@@ -828,6 +828,23 @@
       </section>
 
       <!-- Developer menu: hidden from players. Open it with the ` key (under Esc) or Ctrl+Shift+D. -->
+      <!-- Rate the calls (Eric, Dec 24): play, score, send. Opened from the developer menu. -->
+      <section class="screen card" data-screen="rate" aria-labelledby="rateTitle" hidden>
+        <div class="card-inner">
+          <div class="screenHead">
+            <button class="back" type="button" data-go="dev">Back</button>
+            <div>
+              <div class="eyebrow devEye">Developer · not shown to players</div>
+              <h2 class="screenTitle" id="rateTitle">Rate the calls</h2>
+              <div class="sub">
+                Pick a call and play it. It is filmed from start to finish, then you give it a score.
+              </div>
+            </div>
+          </div>
+          <div id="rateGrid"></div>
+        </div>
+      </section>
+
       <section class="screen card devCard" data-screen="dev" aria-labelledby="devTitle" hidden>
         <div class="card-inner">
           <div class="screenHead">
@@ -839,7 +856,12 @@
           </div>
           <div class="cols even">
             <div>
-              <h3>Quick start</h3>
+              <h3>Rate the calls</h3>
+              <p class="note">
+                Play one call at a time. The whole call is filmed, then you score it and send it to us.
+              </p>
+              <button class="btn wide" type="button" data-go="rate">Rate the calls</button>
+              <h3 class="devHead">Quick start</h3>
               <div class="devCalls" id="devCalls"></div>
               <div class="field" style="margin-top: 14px">
                 <label for="devDriverSel">Suspect behavior</label>
@@ -1086,6 +1108,7 @@
     <div id="coopHud" hidden></div>
     <button id="bugHint" type="button" title="Report a bug (F8)"><kbd>F8</kbd> Bug?</button>
     <div id="review" class="overlay" hidden></div>
+    <div id="rateAsk" class="overlay" hidden></div>
     <div id="editor" class="overlay editor" hidden></div>
     <div id="videoUi" hidden></div>
     <div id="err" role="alert" hidden></div>

@@ -3387,3 +3387,119 @@ details.byBook .grade {
 .realBody .btn {
   margin-top: auto;
 }
+
+/* Rate the calls: the list of calls, and the score card that comes up after one. */
+.rateHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
+  margin-bottom: 18px;
+}
+.rateDone {
+  margin: 0;
+  font-size: 20px;
+}
+.rateGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 14px;
+}
+.rateCall {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 4px;
+  background: rgba(8, 11, 15, 0.72);
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  overflow: hidden;
+  cursor: pointer;
+}
+.rateCall:hover,
+.rateCall:focus-visible {
+  border-color: #ffd23f;
+}
+.rateCall img {
+  width: 100%;
+  aspect-ratio: 5 / 2;
+  object-fit: cover;
+}
+.rateCall b,
+.rateCall span {
+  padding: 0 12px;
+  font-size: 18px;
+  line-height: 1.25;
+}
+.rateCall span {
+  margin-top: auto;
+  opacity: 0.7;
+}
+.rateCall .has {
+  color: #ffd23f;
+  opacity: 1;
+}
+#rateAsk {
+  z-index: 6;
+  background: rgba(0, 0, 0, 0.72);
+}
+#rateAsk[hidden] {
+  display: none;
+}
+.rateCard {
+  display: grid;
+  gap: 14px;
+  box-sizing: border-box;
+  width: min(760px, 100%);
+  margin: auto;
+  padding: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  background: #0d1116;
+}
+.rateNums {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 6px;
+}
+.rateNum {
+  appearance: none;
+  padding: 12px 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fg);
+  font: 700 22px var(--mono);
+  cursor: pointer;
+}
+.rateNum[aria-pressed='true'] {
+  border-color: #ffd23f;
+  background: #ffd23f;
+  color: #111;
+}
+.rateCard textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+  background: #05070a;
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 18px;
+  line-height: 1.4;
+  resize: vertical;
+}
+.rateGo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.rateCard .note {
+  min-height: 1.4em;
+  margin: 0;
+}

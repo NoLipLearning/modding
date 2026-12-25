@@ -14,8 +14,9 @@ export const REPORTS_PER_WINDOW = 6;
 export const REPORT_WINDOW_MS = 10 * 60 * 1000;
 
 export type Report = {
-  /** feedback = a friend's after-shift form (public/friends.html); voices = Eric's notes from the voice cast sheet (public/cast/). */
-  kind: 'bug' | 'crash' | 'feedback' | 'voices';
+  /** feedback = a friend's after-shift form (public/friends.html); voices = Eric's notes from the voice cast sheet (public/cast/);
+   *  rating = a score for one call (Rate the calls), all kept together in one issue. */
+  kind: 'bug' | 'crash' | 'feedback' | 'voices' | 'rating';
   /** What the player typed (bug), or the error message (crash). */
   text: string;
   /** The error's stack (crash only). */
@@ -36,6 +37,10 @@ export type GitHub = {
   openReports?(): Promise<{ number: number; title: string; url: string }[]>;
 };
 
+const KINDS: readonly Report['kind'][] = ['bug', 'crash', 'feedback', 'voices', 'rating'];
+/** The one issue every call score goes into, a comment each. */
+export const RATINGS_TITLE = '[ratings] Scores for the calls';
+
 /** Parses and cleans a report; null when it isn't one. */
 export function parseReport(raw: string): Report | null {
   let v: unknown;
@@ -46,10 +51,10 @@ export function parseReport(raw: string): Report | null {
   }
   if (!v || typeof v !== 'object') return null;
   const o = v as Record<string, unknown>;
-  if (o.kind !== 'bug' && o.kind !== 'crash' && o.kind !== 'feedback' && o.kind !== 'voices') return null;
+  if (!KINDS.includes(o.kind as Report['kind'])) return null;
   const text = typeof o.text === 'string' ? o.text.trim().slice(0, 4000) : '';
   if (!text) return null;
-  const r: Report = { kind: o.kind, text };
+  const r: Report = { kind: o.kind as Report['kind'], text };
   if (typeof o.stack === 'string') r.stack = o.stack.slice(0, 6000);
   if (o.context && typeof o.context === 'object' && !Array.isArray(o.context))
     r.context = o.context as Record<string, unknown>;
@@ -84,6 +89,12 @@ export function issueFor(r: Report): { title: string; body: string; labels: stri
       labels: ['crash'],
     };
   }
+  if (r.kind === 'rating')
+    return {
+      title: RATINGS_TITLE,
+      body: `**${oneLine(String(ctx.title ?? ctx.call ?? '?'), 60)}: ${oneLine(String(ctx.score ?? '?'), 4)} of 10**${ctx.favorite === true ? ' ★ favorite' : ''}\n\n\`\`\`text\n${fence(r.text)}\n\`\`\`\n\n${context}\n`,
+      labels: ['call-rating'],
+    };
   if (r.kind === 'feedback') {
     const pick = (k: string) =>
       typeof ctx[k] === 'string' || typeof ctx[k] === 'number' ? String(ctx[k]) : '?';
@@ -114,6 +125,7 @@ export function issueFor(r: Report): { title: string; body: string; labels: stri
 export function createReporter(gh: GitHub | null, log: (s: string) => void = console.log) {
   const crashes = new Map<string, number>();
   const seen = new Map<string, number>();
+  let ratings: number | null = null;
   return {
     configured: !!gh,
     async file(r: Report): Promise<{ issue: number; duplicate: boolean } | null> {
@@ -138,6 +150,15 @@ export function createReporter(gh: GitHub | null, log: (s: string) => void = con
         const issue = await gh.createIssue(title, body, labels);
         crashes.set(sig, issue);
         return { issue, duplicate: false };
+      }
+      if (r.kind === 'rating') {
+        ratings ??= await gh.findOpen(RATINGS_TITLE);
+        if (ratings) {
+          await gh.comment(ratings, body);
+          return { issue: ratings, duplicate: false };
+        }
+        ratings = await gh.createIssue(title, body, labels);
+        return { issue: ratings, duplicate: false };
       }
       return { issue: await gh.createIssue(title, body, labels), duplicate: false };
     },

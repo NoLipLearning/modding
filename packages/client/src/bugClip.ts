@@ -157,6 +157,108 @@ export function createBugClipRecorder(
   };
 }
 
+/** A film of a whole call is cut into files of this many seconds: a longer one is too big to send. */
+export const PART_S = 240;
+/** Lower than a bug clip's: a call lasts minutes, about 10 MB for 80 seconds. */
+const CALL_VIDEO_BPS = 900_000;
+const CALL_AUDIO_BPS = 64_000;
+
+export type CallRecorder = {
+  readonly supported: boolean;
+  /** Every frame of the call (`paused`: the pause screen is up). The first one starts the film. */
+  tick(dtMs: number, paused: boolean): void;
+  /** The call is over: the film, in the order it was played. */
+  take(): Promise<BugClip[]>;
+  /** Throws it away. */
+  stop(): void;
+};
+
+/** Films a call from its first frame to its last (Rate the calls). */
+export function createCallRecorder(canvas: HTMLCanvasElement, audio: () => MediaStream | null): CallRecorder {
+  const type = typeof canvas.captureStream === 'function' ? pickClipType() : null;
+  let parts: Slot[] = [];
+  let video: MediaStreamTrack | null = null;
+  let failed = false;
+  const now = () => parts.at(-1);
+  const begin = () => {
+    try {
+      video ??= canvas.captureStream(30).getVideoTracks()[0] ?? null;
+      if (!video || !type) throw new Error('no picture');
+      const rec = new MediaRecorder(new MediaStream([video, ...(audio()?.getAudioTracks() ?? [])]), {
+        mimeType: type[0],
+        videoBitsPerSecond: CALL_VIDEO_BPS,
+        audioBitsPerSecond: CALL_AUDIO_BPS,
+      });
+      const slot: Slot = { rec, chunks: [], ran: 0, stopped: Promise.resolve() };
+      slot.stopped = new Promise<void>((r) => (rec.onstop = () => r()));
+      rec.ondataavailable = (e) => {
+        if (e.data.size) slot.chunks.push(e.data);
+      };
+      rec.start();
+      parts.push(slot);
+    } catch {
+      failed = true;
+    }
+  };
+  const end = (s: Slot | undefined) => {
+    try {
+      if (s && s.rec.state !== 'inactive') s.rec.stop();
+    } catch {
+      /* already stopped */
+    }
+  };
+  const drop = () => {
+    end(now());
+    video?.stop();
+    video = null;
+    failed = false;
+    const all = parts;
+    parts = [];
+    return all;
+  };
+  return {
+    supported: !!type,
+    tick(dtMs, paused) {
+      if (!type || failed) return;
+      const s = now();
+      if (!s) {
+        if (!paused) begin();
+        return;
+      }
+      try {
+        if (paused && s.rec.state === 'recording') s.rec.pause();
+        else if (!paused && s.rec.state === 'paused') s.rec.resume();
+      } catch {
+        /* a recorder that already ended */
+      }
+      if (paused) return;
+      s.ran += dtMs;
+      if (s.ran >= PART_S * 1000) {
+        end(s);
+        begin();
+      }
+    },
+    async take() {
+      const all = drop();
+      await Promise.race([Promise.all(all.map((s) => s.stopped)), new Promise((r) => setTimeout(r, 5000))]);
+      return all.flatMap((s) => {
+        const mime = s.rec.mimeType || type![0];
+        return s.chunks.length
+          ? [
+              {
+                blob: new Blob(s.chunks, { type: mime.split(';')[0]! }),
+                seconds: Math.round(s.ran / 100) / 10,
+                ext: type![1],
+                type: mime,
+              },
+            ]
+          : [];
+      });
+    },
+    stop: () => void drop(),
+  };
+}
+
 /** A file name a player can find in their Downloads: paid-leave-bug-2026-12-19-0042.mp4 */
 export function clipFileName(ext: string, at = new Date()): string {
   const p = (n: number) => String(n).padStart(2, '0');
@@ -173,4 +275,14 @@ export function downloadClip(clip: BugClip, name: string): void {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+/** Anything as squeezed JSON (what everybody did in a call: a tenth of the size). */
+export async function zipJson(v: unknown): Promise<Uint8Array | null> {
+  try {
+    const zipped = new Blob([JSON.stringify(v)]).stream().pipeThrough(new CompressionStream('gzip'));
+    return new Uint8Array(await new Response(zipped).arrayBuffer());
+  } catch {
+    return null;
+  }
 }

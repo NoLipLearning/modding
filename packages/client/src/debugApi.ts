@@ -23,6 +23,8 @@ export type StartOpts = {
   civilians?: CivilianDef[];
   /** Plan 13: the hidden horde arena, "Mandatory Overtime". */
   horde?: boolean;
+  /** Rate the calls: film this run from start to finish and ask for a score after it. */
+  rate?: boolean;
   /** A Patrol Shift on the patrol map instead of one call (`length` in seconds, for tests). */
   /** `spike`: whether this shift gets the pursuit call (tests; left out, the shift's seed decides). */
   shift?: { length?: number; spike?: 'always' | 'never'; pursuitRun?: boolean };
