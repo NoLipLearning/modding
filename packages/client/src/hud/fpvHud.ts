@@ -122,9 +122,10 @@ export function drawFpvHud(
   osd(ctx, `${Math.round(f.speed * 2.237)} MPH`, W - 48, low1, 24, 'right');
   if (!auto) {
     osd(ctx, `${f.score} PTS`, W - 48, 118, 28, 'right', '#ffd23f');
-    // Not under the big words of a pass, or over the first "your turn".
+    // Names not under the big words of a pass, or over the first "your turn".
     const clear = t - f.at > 2 && !(f.close && t - f.close.at < 1.2);
-    if (f.phase === 'fly' && play && clear) for (const m of help?.marks ?? []) mark(ctx, m, f.full, t);
+    if (f.phase === 'fly' && play)
+      for (const m of help?.marks ?? []) if (clear || m.edge) mark(ctx, m, f.full, t);
     if (f.phase === 'fly') goal(ctx, f, play ? nextStep(f, t, help) : '');
     if (f.phase === 'fly') {
       // Nets loaded, drawn as little squares of mesh.
@@ -185,7 +186,7 @@ export function drawFpvHud(
 function goal(ctx: CanvasRenderingContext2D, f: Fpv, next: string): void {
   const all = f.full * 2;
   const out = all - f.left;
-  const [w, x, y] = [600, W / 2 - 300, 98];
+  const [w, x, y] = [600, W / 2 - 300, 114];
   ctx.fillStyle = 'rgba(0,0,0,.45)';
   ctx.fillRect(x - 14, y - 2, w + 28, next ? 112 : 80);
   osd(ctx, 'GOAL: MAKE THEM DROP WHAT THEY STOLE', W / 2, y + 26, 26, 'center');

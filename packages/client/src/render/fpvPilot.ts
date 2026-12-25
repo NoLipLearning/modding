@@ -45,6 +45,8 @@ export function dressPilot(h: HumanView, f: Fpv | undefined, t: number): void {
     const { handR } = h.pivots;
     if (!handR) return;
     g = { face: goggles(), hand: goggles(), box: sticks() };
+    // Hard plastic: it does not bend with his face when he talks.
+    g.face.traverse((m) => (m.userData.stiff = true));
     g.face.position.set(0, GLASSES_Y, GLASSES_Z - 0.02);
     g.hand.position.set(-0.06, -0.12, 0.07);
     g.hand.rotation.set(0.9, 0, 0);

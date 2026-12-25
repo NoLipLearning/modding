@@ -183,7 +183,7 @@ export function createBend() {
         else if (refit) fit(m, list, frame());
       }
       neck.traverse((m) => {
-        if (!isMesh(m)) return;
+        if (!isMesh(m) || m.userData.stiff) return;
         const list = worn.get(m);
         const on = Array.isArray(m.material) ? m.material : [m.material];
         if (list && list.length === on.length && list.every((k, i) => k.mat === on[i])) return;
