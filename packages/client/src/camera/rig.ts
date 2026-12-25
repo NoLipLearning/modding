@@ -1,5 +1,6 @@
 import { clamp, damp, wrapAngle, type Vec3 } from '@ci/shared';
 import { LEAN_OFFSET, type Frame } from '@ci/sim';
+import { createRideFeel, type Ride } from './ride';
 
 export type RigOut = {
   pos: Vec3;
@@ -12,7 +13,7 @@ export type RigOut = {
   bobY: number;
   angVel: number;
   rollShutter: number;
-  /** Degrees to widen the view by: a small kick while sprinting (scaled by the comfort setting). */
+  /** Degrees to widen the view by: a small kick while sprinting, more in a fast car (scaled by the comfort setting). */
   fovKick: number;
 };
 
@@ -56,6 +57,7 @@ export function createCameraRig() {
   let lastSp = 0;
   let settle = 0;
   let settleV = 0;
+  const feel = createRideFeel();
 
   return {
     reset(o: Officer): void {
@@ -69,9 +71,13 @@ export function createCameraRig() {
       kick = 0;
       lastSp = Math.hypot(o.vel.x, o.vel.z);
       settle = settleV = 0;
+      feel.reset();
     },
-    /** `comfort` (0-1) scales head bob, step roll and breathing: the comfort setting. The video uses 1. */
-    update(o: Officer, dt: number, comfort = 1): RigOut {
+    /**
+     * `comfort` (0-1) scales head bob, step roll and breathing: the comfort setting. The video uses 1.
+     * `ride`: the car they sit in (see `rideOf`).
+     */
+    update(o: Officer, dt: number, comfort = 1, ride?: Ride): RigOut {
       time += dt;
       const vx = o.vel.x;
       const vz = o.vel.z;
@@ -131,22 +137,24 @@ export function createCameraRig() {
       const lx = Math.cos(o.yaw) * lean * LEAN_OFFSET;
       const lz = -Math.sin(o.yaw) * lean * LEAN_OFFSET;
       const leanRoll = -lean * 0.2;
-      const pitch = camPitch + o.recoil * 0.02 + settle;
+      const car = feel.update(o.alive ? ride : undefined, o.yaw, dt, comfort);
+      const pitch = camPitch + o.recoil * 0.02 + settle + car.pitch;
+      const tilt = roll + leanRoll + car.roll;
       return {
         pos: {
-          x: o.pos.x + fx * 0.18 + rx * bobX + lx,
-          y: o.pos.y + eyeH + bobY + breathe - Math.abs(lean) * 0.06,
-          z: o.pos.z + fz * 0.18 + rz * bobX + lz,
+          x: o.pos.x + fx * 0.18 + rx * bobX + lx + car.x,
+          y: o.pos.y + eyeH + bobY + breathe - Math.abs(lean) * 0.06 + car.y,
+          z: o.pos.z + fz * 0.18 + rz * bobX + lz + car.z,
         },
         yaw: camYaw,
         pitch,
-        roll: roll + leanRoll,
-        quat: quatYXZ(pitch, camYaw, roll + leanRoll),
+        roll: tilt,
+        quat: quatYXZ(pitch, camYaw, tilt),
         bobX,
         bobY,
         angVel,
         rollShutter,
-        fovKick: o.alive ? kick * SPRINT_FOV * comfort : 0,
+        fovKick: o.alive ? kick * SPRINT_FOV * comfort + car.fov : 0,
       };
     },
   };

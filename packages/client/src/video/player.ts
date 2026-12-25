@@ -42,6 +42,7 @@ import { sceneSound } from '../audio/sceneSound';
 import { muzzleOf } from '../render/worldLongGuns';
 import { callClock, isPhoneVoice, suspectSlot, siteLevel, type SimEvent, type Vec3 } from '@ci/shared';
 import { createCameraRig } from '../camera/rig';
+import { rideOf } from '../camera/ride';
 import { pelletShots } from '../render/pellets';
 import { say, sayMic, stopSpeech } from '../audio/speech';
 import { actorReaction, resetReactions } from '../audio/clips';
@@ -316,7 +317,7 @@ export function createVideoPlayer(d: VideoDeps) {
     if (f0) rig.reset(camOf(f0));
     for (let s = from + STEP; s <= t; s += STEP) {
       const f = frameAt(rec.frames, s);
-      if (f) rig.update(camOf(f), STEP);
+      if (f) rig.update(camOf(f), STEP, 1, rideOf(f, camOf(f)));
     }
   }
 
@@ -708,7 +709,7 @@ export function createVideoPlayer(d: VideoDeps) {
     const prevT = t;
     t = t1;
     const f = frameAt(rec.frames, t);
-    if (f) rig.update(camOf(f), t - prevT);
+    if (f) rig.update(camOf(f), t - prevT, 1, rideOf(f, camOf(f)));
   }
 
   /**
@@ -1054,7 +1055,7 @@ export function createVideoPlayer(d: VideoDeps) {
     const prevT = t;
     t = t1;
     const f = frameAt(rec.frames, t);
-    if (f) rig.update(camOf(f), t - prevT);
+    if (f) rig.update(camOf(f), t - prevT, 1, rideOf(f, camOf(f)));
     while (vi < plan.voiceovers.length && plan.voiceovers[vi]!.t <= t) narrate(plan.voiceovers[vi++]!.text);
     if (nf && t >= nf.t) {
       fi += 1;
@@ -1089,6 +1090,7 @@ export function createVideoPlayer(d: VideoDeps) {
     const origin = shot?.from ?? shooter?.pos;
     const impact = shot?.hit && 'p' in shot.hit ? shot.hit.p : suspect?.pos;
     let secOn = false;
+    let rideFov = 0;
     const dog = !reconstruction && phase === 'play' && dogActive() ? dogShot(rec.frames, t) : null;
     const dashOn = !dog && !reconstruction && phase === 'play' && dashActive();
     const fo = f ? camOf(f) : null;
@@ -1107,6 +1109,7 @@ export function createVideoPlayer(d: VideoDeps) {
       d.views.sceneProps.apply(incident, rec.events, t);
       d.views.applyTeammates(f, true);
       const r = rig.update(fo, 0);
+      if (fo.seated) rideFov = Math.round(r.fovKick * 10) / 10;
       cam.position.set(r.pos.x, r.pos.y, r.pos.z);
       cam.quaternion.set(...r.quat);
       const cu = camOffClockAt(rec.events, t);
@@ -1204,7 +1207,7 @@ export function createVideoPlayer(d: VideoDeps) {
     const fa = rec.frames[i]!;
     const fb = rec.frames[i - 1];
     const av = fb && fa.t > fb.t ? Math.abs(camOf(fa).yaw - camOf(fb).yaw) / (fa.t - fb.t) : 0;
-    const fov = drone ? cam.fov || FPV_FOV : orbit ? 51 : dashOn || dog ? 100 : secOn ? 88 : 74;
+    const fov = drone ? cam.fov || FPV_FOV : orbit ? 51 : dashOn || dog ? 100 : secOn ? 88 : 74 + rideFov;
     if (cam.fov !== fov) {
       cam.fov = fov;
       cam.updateProjectionMatrix();

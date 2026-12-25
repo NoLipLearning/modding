@@ -166,7 +166,16 @@ export function createChestReplay(d: {
         fx: 1,
       });
       // The first frame after a seek snaps into place; after that the hands move at the video's pace.
-      d.chest.set(weapon, fo.aimBlend, fo.recoil, bobX, bobY, fo.fl, reload, snap ? undefined : dt);
+      d.chest.set(
+        weapon,
+        fo.aimBlend,
+        fo.recoil,
+        bobX,
+        bobY,
+        fo.fl && !fo.seated,
+        reload,
+        snap ? undefined : dt,
+      );
       cues.update(
         {
           weapon,

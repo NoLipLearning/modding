@@ -6,6 +6,7 @@ import { buildAmbulance } from './ambulance';
 import { buildFireEngine } from './fireEngine';
 import { buildRailTruck, RAIL_TOP } from './railKit';
 import { buildCar, currentLivery, type CarView } from './car';
+import { createDashStuff } from './dashStuff';
 import { newMotion, skidding, stepMotion, type MotionState } from './carMotion';
 import { carSits } from './terrain';
 import { createSkidMarks } from './skidMarks';
@@ -25,6 +26,8 @@ type Live = {
   /** Body lean and bounce (drawn only), and where the rear tyres were while skidding. */
   motion?: MotionState;
   tyres?: { x: number; z: number }[] | null;
+  /** What lies loose on a patrol car's dashboard. */
+  dash?: ReturnType<typeof createDashStuff>;
 };
 
 /**
@@ -127,11 +130,12 @@ export function createCarViews(scene: THREE.Scene) {
     // More police cars than light rigs (the line of cars in a pursuit): the extra ones make do with
     // glowing bars. A new light mid-scene would rebuild every shader, which is a freeze.
     const rig = spare.pop();
-    if (!rig) return { key, view };
+    const dash = createDashStuff(view.group);
+    if (!rig) return { key, view, dash };
     rig.head.intensity = 120 * lampLevel();
     view.group.add(rig.red, rig.blue, rig.head, rig.head.target, rig.cabin);
     const { red, blue, head, cabin } = rig;
-    return { key, view, red, blue, head, cabin };
+    return { key, view, red, blue, head, cabin, dash };
   }
 
   return {
@@ -156,6 +160,7 @@ export function createCarViews(scene: THREE.Scene) {
         const m = stepMotion((l.motion ??= newMotion()), c, t);
         const seated = !!eye && Math.hypot(eye.x - c.pos.x, eye.z - c.pos.z) < (c.ambulance ? 1.5 : 1.3);
         const sway = c.engine ? 0.5 : seated ? 0.45 : c.ambulance ? 0.8 : 1;
+        l.dash?.update(m, t);
         l.tyres = skids.track(c, skidding(m, c.speed), l.tyres ?? null);
         const sits = carSits(c.pos, c.yaw);
         l.view.group.position.set(
