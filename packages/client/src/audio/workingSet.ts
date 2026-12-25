@@ -1,3 +1,4 @@
+import { takeKey } from '@ci/shared';
 // Separate limits keep optional actor packs from evicting every standard voice.
 export class VoiceCache<T extends { length: number; numberOfChannels: number }> {
   private entries = new Map<string, T>();
@@ -40,11 +41,9 @@ export class VoiceCache<T extends { length: number; numberOfChannels: number }> 
     this.entries.set(id, value);
   }
 }
+/** What loads first: the orders that get repeated (they are the ones with more takes), then whatever is next. */
 export function startupIds(index: Record<string, string>, limit = 24) {
-  const ids: string[] = [];
-  for (const id in index) {
-    if (ids.length >= limit) break;
-    if (Object.hasOwn(index, id)) ids.push(id);
-  }
-  return ids;
+  const all = Object.keys(index);
+  const orders = all.filter((id) => index[takeKey(id, 2)]);
+  return [...new Set([...orders, ...all])].slice(0, limit);
 }

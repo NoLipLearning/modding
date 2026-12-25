@@ -327,6 +327,9 @@ export function playClip(
   const g = audioGraph();
   if (!g) return null;
   const id = clipId(text, voice, slot, reaction, how);
+  // Said again it is the next, angrier recording: fetched now, or it would start as a murmur.
+  const next = clipId(text, voice, slot, reaction, { take: (how?.take ?? 1) + 1 });
+  if (next !== id && !buffers.has(next)) void load(next);
   const buf = buffers.get(id);
   if (!buf) {
     if (fileFor(id)) void load(id);
