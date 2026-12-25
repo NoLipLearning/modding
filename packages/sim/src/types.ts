@@ -218,6 +218,8 @@ export type Procedure = {
   lastOrder: string;
   lastOrderAt: number;
   orderStreak: number;
+  /** Each order's last saying: when, which take (1 calmest), and how many times in a row. */
+  said?: Partial<Record<CommandId, { at: number; take: number; n: number }>>;
   /** Questions already asked (the quick list stops offering them). */
   asked: CommandId[];
   /** Lines worth saying next because of what the person just said, offered until `followUntil`. */

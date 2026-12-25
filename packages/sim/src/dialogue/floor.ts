@@ -220,8 +220,8 @@ export function lineSeconds(text: string, voice: VoiceId, slot?: string, n = 1):
   const take = actorKey(slot, voice, key);
   const secs = (take && voiceCast.seconds[take]) || LENGTHS[`${voice}/${key}`];
   if (secs) return secs;
-  // That take isn't recorded: the first one plays instead.
-  return n > 1 ? lineSeconds(text, voice, slot) : estimateLineSeconds(text);
+  // That take isn't recorded: the nearest calmer one plays instead.
+  return n > 1 ? lineSeconds(text, voice, slot, n - 1) : estimateLineSeconds(text);
 }
 
 const laneOf = (e: SpokenEvent): Lane => (voiceOf(e) === 'dispatch' || e.type === 'radio' ? 'radio' : 'talk');
