@@ -35,6 +35,36 @@ export const CREDITS: readonly Credit[] = [
     licence: 'CC0',
     url: 'https://opengameart.org/content/door-lock-sounds',
   },
+  {
+    what: 'Falls onto things',
+    who: 'rubberduck',
+    licence: 'CC0',
+    url: 'https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx',
+  },
+  {
+    what: 'Punches and falls',
+    who: 'rubberduck',
+    licence: 'CC0',
+    url: 'https://opengameart.org/content/100-cc0-sfx',
+  },
+  {
+    what: 'Splashes',
+    who: 'rubberduck',
+    licence: 'CC0',
+    url: 'https://opengameart.org/content/40-cc0-water-splash-slime-sfx',
+  },
+  {
+    what: 'Swinging fists',
+    who: 'artisticdude',
+    licence: 'CC0',
+    url: 'https://opengameart.org/content/swishes-sound-pack',
+  },
+  {
+    what: 'Car crash',
+    who: 'qubodup',
+    licence: 'CC0',
+    url: 'https://opengameart.org/content/crash-collision',
+  },
   { what: 'Iron gate', who: 'OpenGameArt', licence: 'CC0', url: 'https://opengameart.org/content/iron-door' },
   {
     what: 'Gravel footsteps',

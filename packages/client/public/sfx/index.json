@@ -3,6 +3,10 @@
   "ambience": [
    "ambience.m4a"
   ],
+  "carCrash": [
+   "carCrash_1.m4a",
+   "carCrash_2.m4a"
+  ],
   "click": [
    "click.m4a"
   ],
@@ -59,6 +63,21 @@
   "engine": [
    "engine.m4a"
   ],
+  "fallBin": [
+   "fallBin_1.m4a",
+   "fallBin_2.m4a"
+  ],
+  "fallCar": [
+   "fallCar_1.m4a",
+   "fallCar_2.m4a"
+  ],
+  "fallFence": [
+   "fallFence_1.m4a",
+   "fallFence_2.m4a"
+  ],
+  "fallWater": [
+   "fallWater_1.m4a"
+  ],
   "fear_gasp": [
    "fear_gasp_1.m4a",
    "fear_gasp_2.m4a"
@@ -113,6 +132,11 @@
    "partner_shot_me_1.m4a",
    "partner_shot_me_2.m4a"
   ],
+  "punch": [
+   "punch_1.m4a",
+   "punch_2.m4a",
+   "punch_3.m4a"
+  ],
   "punch_effort": [
    "punch_effort_1.m4a",
    "punch_effort_2.m4a"
@@ -151,6 +175,9 @@
   "shot_gasp": [
    "shot_gasp_1.m4a",
    "shot_gasp_2.m4a"
+  ],
+  "siren": [
+   "siren.wav"
   ],
   "static": [
    "static.m4a"
@@ -213,6 +240,11 @@
   "surrender_wail": [
    "surrender_wail_1.m4a",
    "surrender_wail_2.m4a"
+  ],
+  "swing": [
+   "swing_1.m4a",
+   "swing_2.m4a",
+   "swing_3.m4a"
   ],
   "taser_mama": [
    "taser_mama_1.m4a",

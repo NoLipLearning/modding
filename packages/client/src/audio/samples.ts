@@ -3,7 +3,7 @@
  * packages/client/public/sfx/ (several files = variations, picked at random). Every sound has a
  * synthesized fallback in sfx.ts, used until its recording has loaded or when there is none.
  *
- * Names: shot, shotTail, taser, thud, cuff, click, reload, whiz, kick, locked,
+ * Names: shot, shotTail, taser, thud, punch, swing, carCrash, fallBin, fallCar, fallFence, fallWater, cuff, click, reload, whiz, kick, locked,
  * doorOpen, doorClose, doorPeek, gateOpen, gateClose, radioOn, radioOff,
  * step_grass, step_road, step_concrete, step_gravel, step_wood, step_carpet, step_tile,
  * and the loops: ambience, engine, siren, static.
@@ -73,6 +73,16 @@ export function whenSample(name: string, cb: (b: AudioBuffer) => void): void {
   else waiting.set(name, [...(waiting.get(name) ?? []), cb]);
 }
 
+const lastTake = new Map<string, number>();
+/** Which of `n` takes comes next: any but the one just heard, so a sound never plays twice in a row (Dec 25). */
+export function nextTake(name: string, n: number, random: () => number = Math.random): number {
+  const last = lastTake.get(name) ?? -1;
+  let take = Math.floor(random() * (last >= 0 && last < n && n > 1 ? n - 1 : n));
+  if (n > 1 && last >= 0 && last < n && take >= last) take++;
+  lastTake.set(name, take);
+  return take;
+}
+
 /**
  * Plays one variation of a recorded sound into `dest` and returns true, or returns false when the
  * recording isn't there (the caller then synthesizes it).
@@ -89,7 +99,7 @@ export function playSample(
   const list = buffers.get(name);
   if (!ctx || !dest || !list?.length) return false;
   const src = ctx.createBufferSource();
-  src.buffer = list[pick === undefined ? Math.floor(Math.random() * list.length) : pick % list.length]!;
+  src.buffer = list[pick === undefined ? nextTake(name, list.length) : pick % list.length]!;
   src.playbackRate.value = rate * (0.96 + Math.random() * 0.08);
   const g = ctx.createGain();
   g.gain.value = vol;
