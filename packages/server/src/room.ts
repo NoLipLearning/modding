@@ -37,14 +37,29 @@ export type Send = (msg: ServerMsg) => void;
 
 /** One connected player. `oi` is their officer on the current call (-1 before it starts). */
 /** `ms`: the player's own last reported ping average (for the lobby's connection column). */
-type Peer = { id: string; name: string; send: Send; room: Room | null; oi: number; ms?: number };
+type Peer = {
+  id: string;
+  name: string;
+  send: Send;
+  /** Hangs up on this player's line (it was replaced by a newer one). */
+  drop: () => void;
+  room: Room | null;
+  oi: number;
+  ms?: number;
+  /** Their secret for taking their seat back (see `ClientMsg`). */
+  key?: string;
+  /** Their last input, to tell someone at the keys from a tab left open. */
+  last?: string;
+};
 
 /** Letters that can't be misread for each other (no I, O, 0 or 1). */
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 export const CODE_LENGTH = 4;
 
-/** An empty room is kept this long (server ticks: a minute), so friends who all drop out can get back in. */
-export const EMPTY_TICKS = 60 / DT;
+/** An empty room is kept this long (server ticks: ten minutes), so friends who all drop out can get back in. */
+export const EMPTY_TICKS = (10 * 60) / DT;
+/** A room where nobody has touched anything for this long (five minutes) doesn't hold back an update. */
+export const QUIET_TICKS = (5 * 60) / DT;
 
 /**
  * A co-op room: a short join code, up to five players, and the call they play. The host picks
@@ -69,6 +84,8 @@ export class Room {
   private playing = false;
   /** Ticks since the last player left; the call waits meanwhile. */
   emptyFor = 0;
+  /** Ticks since anybody here did something. */
+  quietFor = 0;
 
   constructor(
     private readonly lobby: Lobby,
@@ -102,11 +119,29 @@ export class Room {
     if (old === undefined && this.playing && this.seats >= MAX_OFFICERS) return false;
     this.players.push(p);
     this.emptyFor = 0;
+    this.quietFor = 0;
     p.room = this;
     p.oi = -1;
     this.seat(p);
     this.sendRoom();
     return true;
+  }
+
+  /**
+   * A player joined again while their old line still looked alive (dead wifi): the new line gets
+   * the seat, the old one is hung up on. Whoever was the host still is.
+   */
+  takeOver(p: Peer): void {
+    const at = p.key ? this.players.findIndex((x) => x.key === p.key) : -1;
+    const old = this.players[at];
+    if (!old || old === p) return;
+    this.remove(old);
+    p.name = old.name;
+    old.drop();
+    if (!this.add(p)) return;
+    this.players.splice(this.players.indexOf(p), 1);
+    this.players.splice(at, 0, p);
+    this.sendRoom();
   }
 
   /** Puts them in the call next tick: back in their own officer, or in a new one. */
@@ -359,6 +394,17 @@ function idleQueue(world: World, i: number): InputQueue {
 /** What the transport calls for one connection. */
 export type Session = { receive(raw: string): void; close(): void };
 
+/** Somebody is there: a choice, or an input that differs from the one before (a game left open repeats itself). */
+function doesSomething(p: Peer, msg: ClientMsg): boolean {
+  if (msg.t === 'ping' || msg.t === 'resync' || msg.t === 'signal') return false;
+  if (msg.t !== 'input') return true;
+  const { q: _q, ...rest } = msg.input;
+  const now = JSON.stringify(rest);
+  const same = now === p.last || p.last === undefined;
+  p.last = now;
+  return !same;
+}
+
 /** Every room on this server, and the connections that play in them. */
 export class Lobby {
   readonly rooms = new Map<string, Room>();
@@ -393,10 +439,16 @@ export class Lobby {
   tickAll(): void {
     const t0 = performance.now();
     for (const room of this.rooms.values()) {
+      room.quietFor++;
       if (!room.players.length && ++room.emptyFor > EMPTY_TICKS) this.close(room);
       else room.tick();
     }
     this.meter.tick(performance.now() - t0, t0);
+  }
+
+  /** Rooms where somebody is playing, or was a moment ago: a new version waits for them (door.ts). */
+  busy(): number {
+    return [...this.rooms.values()].filter((r) => r.quietFor < QUIET_TICKS).length;
   }
 
   load(): ServerLoad {
@@ -404,8 +456,8 @@ export class Lobby {
     return { ...this.meter.read(), rooms };
   }
 
-  connect(send: Send): Session {
-    const peer: Peer = { id: `p${this.nextId++}`, name: '', send, room: null, oi: -1 };
+  connect(send: Send, drop: () => void = () => undefined): Session {
+    const peer: Peer = { id: `p${this.nextId++}`, name: '', send, drop, room: null, oi: -1 };
     const error = (code: Extract<ServerMsg, { t: 'error' }>['code'], text: string) =>
       send({ t: 'error', code, text });
     return {
@@ -430,6 +482,7 @@ export class Lobby {
     error: (code: Extract<ServerMsg, { t: 'error' }>['code'], text: string) => void,
   ): void {
     const room = peer.room;
+    if (room && doesSomething(peer, msg)) room.quietFor = 0;
     switch (msg.t) {
       case 'host':
       case 'join': {
@@ -437,6 +490,7 @@ export class Lobby {
           return error('version', 'This game is a different version. Reload the page.');
         room?.remove(peer);
         peer.name = msg.name;
+        peer.key = msg.key;
         if (msg.t === 'host') {
           const code = this.newCode();
           const r = new Room(this, code, msg.mission);
@@ -446,7 +500,8 @@ export class Lobby {
         }
         const r = this.rooms.get(msg.code.toUpperCase());
         if (!r) return error('noRoom', `No room ${msg.code.toUpperCase()}. Check the code with the host.`);
-        if (!r.add(peer)) return error('full', 'That room is full.');
+        r.takeOver(peer);
+        if (peer.room !== r && !r.add(peer)) return error('full', 'That room is full.');
         return;
       }
       case 'start': {
