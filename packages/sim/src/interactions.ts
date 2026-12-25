@@ -273,8 +273,7 @@ export function updateInteractions(world: World, input: PlayerInput): void {
   if (input.clear && canClear(world)) {
     leaveIt(world);
     endMission(world, 2.4, 'cleared');
-  }
-  else if (input.clear && !world.mission.ended && world.officer.alive)
+  } else if (input.clear && !world.mission.ended && world.officer.alive)
     world.mission.refused = { t: world.t, why: clearRefusal(world) };
 }
 
