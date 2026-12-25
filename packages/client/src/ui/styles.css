@@ -261,6 +261,13 @@ input[type='range'] {
   padding: 8px 10px;
   font: 14px/1.4 var(--body);
 }
+#bugNow {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--amber);
+  background: #0a0d12;
+  font: 600 16px/1.4 var(--body);
+}
 #bugText:focus-visible {
   outline: 2px solid var(--amber);
   outline-offset: -1px;
