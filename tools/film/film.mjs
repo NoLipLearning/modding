@@ -5,6 +5,7 @@
  *   npm run film -- traffic-stop --view side --who suspect --js 'CODE'
  *
  *   --seed 2 --bot 2 (or none) --style impatient --time night --mode comply|flee|...   what happens
+ *   --partner               a second officer is on the call (he stands where he is put with --js or --at)
  *   --view eye|side|front   the bodycam, or a camera beside or in front of --who (suspect|officer|extra1|civilian id)
  *   --dist 4 --up 0.5       where that camera stands
  *   --until 'CODE'          start filming when this is true (`w` is the world), 1 s before; --from is then added to it
@@ -88,6 +89,7 @@ async function open(bot) {
   await page.evaluate(begin, {
     call,
     seed: Number(opt('seed', 2)),
+    partner: args.includes('--partner'),
     time: opt('time', 'night'),
     mode: opt('mode', ''),
     site: opt('site', ''),

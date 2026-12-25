@@ -136,6 +136,16 @@ export type SceneState = {
   lap?: true;
   /** The line whose speaker's face has already answered: part and step (`faceFirst`). */
   led?: string;
+  /** With two officers: the other talk going on, left at a choice of its own (see `startBeside`). */
+  other?: OtherTalk;
+  /** The talk that has just been taken up is owed an answer before the other one can cut in. */
+  turn?: true;
+};
+type OtherTalk = Pick<SceneState, 'on' | 'node' | 'step' | 'by' | 'drawn' | 'told' | 'pose'> & {
+  /** It stopped between two lines, not at a choice: it goes on by itself at the next one. */
+  mid?: true;
+  /** What its officer has already picked, to be said as soon as whoever is talking has finished. */
+  pick?: { i: number; by: number };
 };
 
 /** The usual silence between two lines. */
@@ -387,8 +397,13 @@ export const sceneIf = (w: World, c: SceneIf | undefined): boolean =>
 
 type Open = { id: string; choice: SceneChoice }[];
 /** The choices in front of the player right now (none while people are still talking). */
-export const sceneChoices = (w: World): Open =>
-  (w.scene?.forkAt ?? -1) < 0 || w.scene!.huh ? [] : listChoices(w);
+export const sceneChoices = (w: World): Open => {
+  const s = w.scene;
+  if (!s) return [];
+  // The officer with the other talk doesn't have to wait for a gap to pick: it is said at the next one.
+  if (withOther(w)) return s.other!.mid || s.other!.pick ? [] : listChoices(w);
+  return s.forkAt < 0 || s.huh ? [] : listChoices(w);
+};
 
 /** How much of his last line is heard before he can be cut off (seconds). */
 const CUT_IN = 0.6;
@@ -412,16 +427,127 @@ function lastLine(w: World): boolean {
  * the choices stay (Eric, Dec 24: no bar that forces an answer).
  */
 export const sceneOffers = (w: World): Open =>
-  lastLine(w) ? listChoices(w).filter((c) => c.choice.say && !c.choice.use) : sceneChoices(w);
+  lastLine(w) && !withOther(w)
+    ? listChoices(w).filter((c) => c.choice.say && !c.choice.use)
+    : sceneChoices(w);
 
 function listChoices(w: World): Open {
   const s = w.scene;
   if (!s || s.on < 0 || s.away.since >= 0) return [];
-  return (nodeNow(w).fork?.choices ?? []).flatMap((choice, i) =>
-    sceneIf(w, choice.if) && !s.used?.includes(`${s.on}:${s.node}:${i}`)
-      ? [{ id: `scene:${s.node}:${i}`, choice }]
+  const beside = withOther(w);
+  const at = beside ? s.other! : s;
+  const n = w.incident.scenes![at.on]!.nodes.find((x) => x.id === at.node)!;
+  return (n.fork?.choices ?? []).flatMap((choice, i) =>
+    sceneIf(w, choice.if) && !s.used?.includes(`${at.on}:${at.node}:${i}`)
+      ? [{ id: `scene:${beside ? BESIDE : ''}${at.node}:${i}`, choice }]
       : [],
   );
+}
+
+/** Marks a choice of the other talk, where both could have a part of the same name. */
+const BESIDE = '~';
+const talksTo = (w: World, on: number): string => w.incident.scenes![on]!.with ?? 'driver';
+/**
+ * Two officers can split up: one takes the husband, one the wife (Eric, Dec 25). Each stands by somebody of
+ * their own and has that talk's choices. Only one line is said at a time, so the two talks take turns.
+ */
+function withOther(w: World): boolean {
+  const s = w.scene;
+  if (!s?.other || s.on < 0) return false;
+  const near = (on: number) => {
+    const p = person(w, talksTo(w, on));
+    return p ? dist2d(p.pos, w.officer.pos) : Infinity;
+  };
+  return near(s.other.on) < near(s.on);
+}
+
+/** The talk being had now, as it is put aside. */
+const aside = (w: World, s: SceneState): OtherTalk => ({
+  on: s.on,
+  node: s.node,
+  step: s.step,
+  by: s.by,
+  drawn: s.drawn,
+  ...(s.told ? { told: s.told } : {}),
+  ...(s.pose ? { pose: s.pose } : {}),
+  ...(s.forkAt < 0 && !(nodeNow(w).fork && s.step >= nodeNow(w).steps.length) ? { mid: true as const } : {}),
+});
+/** The other talk goes on from the choice it was left at. */
+function takeUp(world: World, keep: boolean): void {
+  const s = world.scene!;
+  const to = s.other!;
+  if (keep) s.other = aside(world, s);
+  else delete s.other;
+  delete s.told;
+  delete s.pose;
+  delete s.close;
+  delete s.butIn;
+  s.on = to.on;
+  s.node = to.node;
+  s.step = to.step;
+  s.by = to.by;
+  s.drawn = to.drawn;
+  if (to.told) s.told = to.told;
+  if (to.pose) s.pose = to.pose;
+  s.away = { since: -1, next: 0, said: 0 };
+  s.forkAt = to.mid ? -1 : world.t;
+  s.turn = true;
+  s.at = world.t + GAP;
+}
+
+/** Somebody is close enough to whoever talk `on` is with. */
+function attended(world: World, on: number): boolean {
+  const def = world.incident.scenes![on]!;
+  const p = person(world, talksTo(world, on));
+  return !!p && distanceTo(world, p.pos) <= (def.away?.dist ?? Math.max(AWAY, (def.within ?? WITHIN) + 3));
+}
+
+/**
+ * One officer is talking to somebody, and the other one has walked up to somebody else who has something
+ * to say: that talk starts too, in the next gap, and this one waits where it is.
+ */
+function startBeside(world: World): boolean {
+  const s = world.scene!;
+  if (
+    s.on < 0 ||
+    s.other ||
+    world.t < s.at ||
+    !betweenParts(world) ||
+    s.huh ||
+    s.refuse ||
+    s.jump !== undefined ||
+    s.away.since >= 0
+  )
+    return false;
+  if (world.incident.real || world.mission.ended || sceneNow(world)!.anyway || s.dark) return false;
+  // A neighbour who only says their piece is heard out first.
+  if (!sceneNow(world)!.nodes.some((n) => n.fork)) return false;
+  const all = players(world);
+  if (all.length < 2 || (world.floor.now.talk?.until ?? 0) > world.t) return false;
+  const here = person(world, talksTo(world, s.on));
+  if (!here) return false;
+  for (const o of all) {
+    const by = world.officers.indexOf(o);
+    if (by === s.by) continue;
+    const i = world.incident.scenes!.findIndex((d, k) => {
+      const p = person(world, d.with ?? 'driver');
+      if (k === s.on || d.anyway || talksTo(world, k) === talksTo(world, s.on)) return false;
+      if (s.done.some((x) => x.i === k) || !p) return false;
+      const far = dist2d(p.pos, o.pos);
+      if (far > (d.within ?? WITHIN) || far > dist2d(here.pos, o.pos)) return false;
+      return ready(world, d.beside ? { ...d, if: d.beside } : d);
+    });
+    if (i < 0) continue;
+    // Whoever is having this talk has to be standing with it.
+    const mine = world.officers[s.by];
+    if (!mine || dist2d(mine.pos, here.pos) > dist2d(mine.pos, person(world, talksTo(world, i))!.pos))
+      continue;
+    s.other = { on: i, node: '', step: 0, by, drawn: armedPlayer(world) };
+    takeUp(world, true);
+    go(world, sceneNow(world)!.start);
+    return true;
+  }
+  return false;
 }
 /** One of the choices open now, by its id. */
 export const sceneChoice = (w: World, id: string): SceneChoice | undefined =>
@@ -688,9 +814,33 @@ function notHeard(world: World, c: SceneChoice): boolean {
   return true;
 }
 
-function choose(world: World, c: SceneChoice): void {
+/** Nobody is cut off in the middle of a part: a joke and its answer stay together. */
+function betweenParts(world: World): boolean {
   const s = world.scene!;
-  s.by = world.oiTag;
+  return s.forkAt >= 0 || (!s.turn && s.step >= nodeNow(world).steps.length);
+}
+
+/** The other officer's pick is said now that nobody is talking, and that talk has the floor. */
+function takePick(world: World): boolean {
+  const pick = world.scene!.other?.pick;
+  if (!pick || (world.floor.now.talk?.until ?? 0) > world.t) return false;
+  takeUp(world, true);
+  choose(world, nodeNow(world).fork!.choices[pick.i]!, pick.by);
+  return true;
+}
+
+function choose(world: World, c: SceneChoice, by = world.oiTag): void {
+  const s = world.scene!;
+  if (withOther(world) && by === world.oiTag) {
+    const def = world.incident.scenes![s.other!.on]!;
+    const i = def.nodes.find((n) => n.id === s.other!.node)!.fork!.choices.indexOf(c);
+    if (i >= 0) {
+      s.other!.pick = { i, by };
+      return;
+    }
+  }
+  s.by = by;
+  if (s.other) s.turn = true;
   if (notHeard(world, c)) return;
   if (c.once) (s.used ??= []).push(`${s.on}:${s.node}:${nodeNow(world).fork!.choices.indexOf(c)}`);
   const id = c.cmd as CommandId | undefined;
@@ -752,6 +902,7 @@ function finish(world: World, how: 'over' | 'broken', ends = false): void {
   delete s.pose;
   delete s.jump;
   delete s.refuse;
+  if (s.other && ends) delete s.other;
 }
 
 /** Goes off script: the lights come back on, and the ordinary rules have the call from here. */
@@ -766,6 +917,11 @@ function breakOff(world: World, cause: SceneCause): void {
   delete s.acts;
   if (!world.incident.real) faceTrouble(world, cause);
   finish(world, 'broken');
+  // Trouble is trouble for the people the other officer is talking to as well. An order is not.
+  if (s.other && cause !== 'order') {
+    s.done.push({ i: s.other.on, how: 'broken' });
+    delete s.other;
+  }
 }
 
 /** The line about it going wrong, when he has the breath for it. */
@@ -805,6 +961,8 @@ export function sceneKeys<T extends { command?: string; ask?: string }>(world: W
     if (c && atHand(world, c)) choose(world, c);
     return rest as T;
   }
+  // An order is for whoever this officer is standing with, not for the one the other officer has.
+  if (group === 'order' && withOther(world)) takeUp(world, true);
   // Walked away from: only an order still counts as going off script.
   if (!sceneHolds(world) && !(paused(world) && group === 'order')) {
     if (group === 'order') s.free = true;
@@ -1097,6 +1255,7 @@ function run(world: World, st: SceneStep): number {
   if ('say' in st) {
     const over = st.over !== undefined || !!s.lap;
     delete s.lap;
+    if (st.who !== 'officer') delete s.turn;
     return speak(world, st.who, st.say, over, st.beats, st);
   }
   if ('wait' in st) return st.wait;
@@ -1323,6 +1482,11 @@ function leave(world: World, n: SceneNode): boolean {
   const s = world.scene!;
   if (n.fork) {
     if (s.forkAt < 0) s.forkAt = world.t;
+    // Somebody at the other talk was about to go on.
+    if (s.other?.mid) {
+      takeUp(world, true);
+      return true;
+    }
     const quiet = n.fork.silence;
     const to = sceneNow(world)!.with ?? 'driver';
     if (!world.incident.real) whileWaiting(world, to, s.forkAt, canGesture(world, to));
@@ -1394,7 +1558,9 @@ export function updateScene(world: World): void {
   if (sceneHeld(world)) putOff(world);
   const cause = offScript(world);
   sayAfter(world);
-  if (s.on < 0) begin(world);
+  if (s.on < 0 && s.other) {
+    if (world.t >= s.at && !s.after && (world.floor.now.talk?.until ?? 0) <= world.t) takeUp(world, false);
+  } else if (s.on < 0) begin(world);
   else if (cause) breakOff(world, cause);
   const def = sceneNow(world);
   if (!def) return;
@@ -1406,6 +1572,16 @@ export function updateScene(world: World): void {
   }
   if (!def.anyway && (person(world, def.with ?? 'driver')?.hp ?? 0) <= 0 && !world.driver.escaped) {
     finish(world, 'broken');
+    return;
+  }
+  // Left standing by one officer, while the other is still with somebody: that talk goes on.
+  if (s.other && !attended(world, s.on) && attended(world, s.other.on)) {
+    takeUp(world, true);
+    return;
+  }
+  if (startBeside(world)) return;
+  if (s.other?.pick && world.t >= s.at && betweenParts(world) && !s.huh && !s.refuse) {
+    takePick(world);
     return;
   }
   if (walkedOff(world, def) || crowded(world, def)) return;
