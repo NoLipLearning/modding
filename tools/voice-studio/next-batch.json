@@ -131560,6 +131560,13 @@
    "k": "medic/im-writing-down-half-f17858",
    "t": "I'm writing down half.",
    "how": "dry, writing it down"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/stand-em-up-well-go-round-22ab1e",
+   "t": "Stand 'em up. We'll go round.",
+   "how": "calm, busy, mid-lift"
   }
  ]
 }

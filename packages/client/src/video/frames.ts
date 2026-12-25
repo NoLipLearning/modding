@@ -292,6 +292,8 @@ function lerpEms(a: NonNullable<Frame['ems']>, b: Frame['ems'], k: number): NonN
       a.gurney && b?.gurney
         ? {
             up: lerp(a.gurney.up ?? 0, b.gurney.up ?? 0, k),
+            ...(a.gurney.load ? { load: true } : {}),
+            tilt: lerp(a.gurney.tilt ?? 0, b.gurney.tilt ?? 0, k),
             deck: lerp(a.gurney.deck, b.gurney.deck, k),
             pos: lv(a.gurney.pos, b.gurney.pos, k),
             yaw: a.gurney.yaw + wrapAngle(b.gurney.yaw - a.gurney.yaw) * k,

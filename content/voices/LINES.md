@@ -23195,7 +23195,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | this-is-the-k9s-camera-the-9b560c | This is the K9's camera. The hiding place did not work on the K9. |
 | two-for-one-wings-until-close-6b02d7 | Two-for-one wings until close, and our bartender saw nothing. The Alibi Inn. |
 
-## medic (45)
+## medic (46)
 
 | File | Line |
 |---|---|
@@ -23236,6 +23236,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | pinpoint-pupils-narcan-going-in-there-f0dd02 | Pinpoint pupils. Narcan going in. There she is. She's all yours, officer. |
 | shes-fine-vitals-are-good-were-fad370 | She's fine. Vitals are good. We're clearing. |
 | sir-can-you-hear-me-okay-8d6cbf | Sir, can you hear me? Okay. Pressure here. Good work, officer. |
+| stand-em-up-well-go-round-22ab1e | Stand 'em up. We'll go round. |
 | talk-to-me-buddy-youre-going-aa7950 | Talk to me, buddy. You're going for a ride. Nice and easy. |
 | thats-the-whole-street-youre-parked-732425 | That's the whole street you're parked in. |
 | three-wheels-you-were-so-close-4fd86e | Three wheels. You were so close. |

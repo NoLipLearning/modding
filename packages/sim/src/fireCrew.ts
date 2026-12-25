@@ -5,7 +5,8 @@ import { TASED } from './tased';
 import { estimateLineSeconds, wrapAngle, type Vec3, type Zone } from '@ci/shared';
 import { planLane, walkInPoint, type Lane } from './backup';
 import { burstDoors } from './doors';
-import { ahead, standable, stepRound, towards, wayTo } from './emsCrew';
+import { roundCars } from './roundCar';
+import { ahead, clearance, crosses, standable, stepRound, towards, wayTo } from './emsCrew';
 import { burning, douse, family, flareUp, lightFire, putOut, runLine, type Fire } from './fires';
 import { FIRE_RADIO, FIRE_YELLS, type YellWhen } from './fireCrewLines';
 import { GET_UP_S, THROW_AT, THROW_S, type CrewAct } from './fireCrewPose';
@@ -526,9 +527,16 @@ function go(world: World, m: FireMan, act: CrewAct, speed = RUN): boolean {
   doing(world, m, act);
   // They do not knock. That is what the axe is for.
   burstDoors(world, m.pos);
+  const was = { ...m.pos };
+  // A corner on their way that is in the paint of a car: next to it is near enough.
+  const next = m.path[0]!;
+  if (far(m.pos, next) < 0.6 && world.cars.some((c) => clearance(c, next) < RADIUS)) m.path.shift();
+  if (!m.path.length) return true;
   const { yaw, arrived } = walkStep(world, m.pos, m.path, speed, RADIUS, true);
+  roundCars(world, was, m.pos, m.path[0], speed);
   collideCars(world, m.pos, RADIUS);
-  face(m, yaw);
+  const [dx, dz] = [m.pos.x - was.x, m.pos.z - was.z];
+  face(m, Math.hypot(dx, dz) > 0.02 ? Math.atan2(dx, dz) : yaw);
   return arrived;
 }
 
@@ -697,9 +705,14 @@ function circle(world: World, c: FireCrew, m: FireMan, r: number): void {
     const a = towards(c.at, m.pos);
     for (const step of [0.9, 1.5, 2.2, -0.9]) {
       const p = ahead(c.at, a + step, r + world.rng.range(-0.8, 0.8));
-      if (!walkable(world.level, m.pos, p)) continue;
+      if (!walkable(world.level, m.pos, p) || world.cars.some((v) => crosses(v, m.pos, p))) continue;
       m.path = [p];
       break;
+    }
+    // Hemmed in, by their own truck as often as not: out the long way, not up and down on the spot.
+    if (!m.path.length && Math.floor(world.t / DT) % 20 === 0) {
+      const p = ahead(c.at, a + (Math.floor(world.t) % 2 ? 1.9 : -1.9), r);
+      if (standable(world, p)) m.path = route(world, m.pos, p);
     }
   }
   if (go(world, m, 'panic', 4.8)) return;
