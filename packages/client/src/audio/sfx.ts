@@ -477,9 +477,9 @@ function out(at: Vec3 | undefined, bus: AudioNode | null = sfxBus): AudioNode | 
   p.distanceModel = 'inverse';
   p.refDistance = 2;
   p.rolloffFactor = 1;
-  p.positionX.value = at.x;
-  p.positionY.value = at.y;
-  p.positionZ.value = at.z;
+  p.positionX.value = occ.at.x;
+  p.positionY.value = occ.at.y;
+  p.positionZ.value = occ.at.z;
   p.connect(bus);
   return first;
 }

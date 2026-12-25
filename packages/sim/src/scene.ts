@@ -363,10 +363,37 @@ const listOf = (c: SceneIf | undefined): string[] => (c === undefined ? [] : Arr
 export const sceneIf = (w: World, c: SceneIf | undefined): boolean =>
   listOf(c).every((x) => (x.startsWith('!') ? !word(w, x.slice(1)) : word(w, x)));
 
+type Open = { id: string; choice: SceneChoice }[];
 /** The choices in front of the player right now (none while people are still talking). */
-export function sceneChoices(w: World): { id: string; choice: SceneChoice }[] {
+export const sceneChoices = (w: World): Open => ((w.scene?.forkAt ?? -1) < 0 ? [] : listChoices(w));
+
+/** How much of his last line is heard before he can be cut off (seconds). */
+const CUT_IN = 0.6;
+/** Somebody at the scene is on the last line before a choice: the officer can talk over them and choose now. */
+function lastLine(w: World): boolean {
   const s = w.scene;
-  if (!s || s.on < 0 || s.forkAt < 0 || s.away.since >= 0) return [];
+  if (!s || s.on < 0 || s.forkAt >= 0 || w.incident.real) return false;
+  const n = nodeNow(w);
+  const talk = w.floor.now.talk;
+  return (
+    !!n.fork &&
+    n.steps.slice(s.step).every((st) => 'wait' in st) &&
+    !!talk &&
+    talk.voice !== 'officer' &&
+    w.t - talk.from >= CUT_IN
+  );
+}
+/**
+ * What the player can say in the scene: the choices, and the same ones a little early, while the last
+ * line before them is still being said. Picking one then cuts it off. Nothing runs out: say nothing and
+ * the choices stay (Eric, Dec 24: no bar that forces an answer).
+ */
+export const sceneOffers = (w: World): Open =>
+  lastLine(w) ? listChoices(w).filter((c) => c.choice.say && !c.choice.use) : sceneChoices(w);
+
+function listChoices(w: World): Open {
+  const s = w.scene;
+  if (!s || s.on < 0 || s.away.since >= 0) return [];
   return (nodeNow(w).fork?.choices ?? []).flatMap((choice, i) =>
     sceneIf(w, choice.if) && !s.used?.includes(`${s.on}:${s.node}:${i}`)
       ? [{ id: `scene:${s.node}:${i}`, choice }]
@@ -375,7 +402,7 @@ export function sceneChoices(w: World): { id: string; choice: SceneChoice }[] {
 }
 /** One of the choices open now, by its id. */
 export const sceneChoice = (w: World, id: string): SceneChoice | undefined =>
-  sceneChoices(w).find((c) => c.id === id)?.choice;
+  sceneOffers(w).find((c) => c.id === id)?.choice;
 
 /** One of `n`, by the call's seed and the place in the script. */
 const pickAt = (w: World, n: number): number =>

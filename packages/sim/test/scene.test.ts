@@ -321,6 +321,50 @@ describe('scenes in ordinary calls', () => {
     expect(w.events.some((e) => e.type === 'cutOff' && e.t > lines[0]!.t && e.t < end)).toBe(false);
   });
 
+  // Eric, Dec 24: answer while he is still talking, and no bar that forces an answer.
+  const RAMBLE =
+    'And then my cousin said to me, and this is a man who owns two boats, he said to me, listen.';
+  const chat = () =>
+    started([
+      talk({
+        nodes: [
+          {
+            id: 'a',
+            steps: [line('officer', 'What happened?', { gap: 3 }), line('driver', RAMBLE)],
+            fork: { choices: [{ label: 'Boats?', say: 'He owns two boats?', next: 'b' }] },
+          },
+          { id: 'b', steps: [line('driver', 'Two.')], done: true },
+        ],
+      }),
+    ]);
+  const rambling = (w: World) => {
+    run(w, 20, () => texts(w).includes(RAMBLE));
+    return w;
+  };
+
+  it('offers the choices while he is still on his last line, and picking one cuts him off', () => {
+    const w = rambling(chat());
+    expect(quickLines(w)).toEqual([]);
+    run(w, 1);
+    const [id] = quickLines(w);
+    expect(lineLabel(w, id!)).toBe('Boats?');
+    const from = w.t;
+    step(w, input(w, { ask: id!.slice(4) }));
+    run(w, 0.2);
+    expect(w.events.some((e) => e.type === 'cutOff' && e.t >= from - 0.1)).toBe(true);
+    expect(texts(w)).toContain('He owns two boats?');
+    run(w, 20, () => !!how(w));
+    expect(texts(w).at(-1)).toBe('Two.');
+  });
+
+  it('never runs out: say nothing and the choices are still there', () => {
+    const w = rambling(chat());
+    // (A man who came to run or fight still loses patience, below.)
+    w.driver.intent = 'comply';
+    run(w, 90);
+    expect(quickLines(w).map((l) => lineLabel(w, l))).toEqual(['Boats?']);
+  });
+
   const breaks: [string, string, (w: World) => void][] = [
     ['drawing a gun', 'gun', (w) => step(w, input(w, { weapon: 1 }))],
     ['a shot', 'shot', (w) => w.events.push({ t: w.t, type: 'shot', by: 'officer' } as never)],

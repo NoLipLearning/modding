@@ -12,7 +12,7 @@ import {
   type TalkId,
 } from '@ci/shared';
 import { pointAt } from './points';
-import { sceneChoice, sceneChoices, sceneHolds, scenePlaying } from './scene';
+import { sceneChoice, sceneChoices, sceneHolds, sceneOffers, scenePlaying } from './scene';
 import { canSearch, COMMANDS } from './commands';
 import { canCallDog } from './k9Find';
 import { FLEET_IDS, fleetCalls } from './fleet';
@@ -249,7 +249,7 @@ function commandEnabledNow(w: World, id: CommandId): boolean {
   if (w.opts.patrol) return false;
   // A scene answers its own questions, and the radio waits for a gap in it.
   const { group } = COMMANDS[id];
-  if (sceneHolds(w) && group === 'talk') return sceneChoices(w).some((c) => c.choice.cmd === id);
+  if (sceneHolds(w) && group === 'talk') return sceneOffers(w).some((c) => c.choice.cmd === id);
   if (scenePlaying(w) && sceneHolds(w) && group === 'radio' && !sceneChoices(w).length) return false;
   if (id === 'search') return canSearch(w);
   if (id === 'cuff') return canCuff(w);
@@ -428,7 +428,7 @@ function quickLinesNow(w: World): LineId[] {
   };
   if (!w.officer.alive || w.opts.patrol) return out;
   // A scene script is in charge: its choices, and nothing while people are talking.
-  if (sceneHolds(w)) return sceneChoices(w).map((c): LineId => `ask:${c.id}`);
+  if (sceneHolds(w)) return sceneOffers(w).map((c): LineId => `ask:${c.id}`);
   const target = commandTarget(w);
   // A bystander who saw what happened: ask them first.
   if (target.kind === 'civilian' && canAskWitness(w, target.civ)) add('ask:witness');

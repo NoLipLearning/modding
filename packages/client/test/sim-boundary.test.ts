@@ -64,6 +64,8 @@ const ALLOWED = new Set([
   'streetSlot',
   'sceneAhead',
   'sceneChoices',
+  // Read-only: the same choices, a little early (over the last line before them).
+  'sceneOffers',
   // Read-only: where a named point is (preview/talk.ts stands the camera by it).
   'pointAt',
   // The Spike Strip mission's list of endings (read-only text, for the end report).
@@ -118,6 +120,8 @@ const ALLOWED = new Set([
   'hordeCivilians',
   // Pure and cached: the walking grid of a level, worked out during the drive so arriving is smooth.
   'navGrid',
+  // Pure: the way around a wall, so a voice in the next room is heard through the doorway.
+  'findPath',
   // Pure: how a line's own words ask to be said (a shout, a stumble).
   'inflection',
   'PERSONAS',
