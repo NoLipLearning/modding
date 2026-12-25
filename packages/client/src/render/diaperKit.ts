@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { BodyFit } from './bodyFit';
 import { bakedPaint, paint, PartKit, shine } from './partKit';
+import { toon } from './style';
 import type { SetParams, SetView } from './setKit';
 
 /**
@@ -42,6 +43,8 @@ const BROWN = new THREE.Color(0x6e4a1c);
 const DARK = new THREE.Color(0x3a2812);
 /** What gets out: greener than it looks here, or warm lamps turn it red, like blood. */
 const MUCK = new THREE.Color(0x5e451a);
+/** The same on a dark floor, where it has to show. */
+const LYING = new THREE.Color(0x846424);
 
 /** How far out the body goes at height `y` in direction `a`, or 0 where there is none. */
 function reach(fit: BodyFit, a: number, y: number): number {
@@ -399,11 +402,6 @@ export const DIAPER_HOLDS = {
 /** A flat brown puddle with an uneven edge, a wet yellow rim and a few bits round it. */
 function splat(w: number, d: number, bits: number): PartKit {
   const k = new PartKit();
-  const tinted = (geo: THREE.BufferGeometry, c: THREE.Color) => {
-    const n = geo.attributes.position!.count;
-    const col = Float32Array.from({ length: n * 3 }, (_, i) => c.toArray()[i % 3]!);
-    return geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  };
   const flat = (r: number, h: number, seed: number) => {
     const geo = new THREE.SphereGeometry(1, 28, 6, 0, Math.PI * 2, 0, Math.PI / 2);
     const p = geo.attributes.position!;
@@ -415,14 +413,14 @@ function splat(w: number, d: number, bits: number): PartKit {
     return geo;
   };
   const add = (geo: THREE.BufferGeometry, c: THREE.Color, at: [number, number, number]) =>
-    k.add(bakedPaint(), tinted(geo, c), at);
-  add(flat(1.14, 0.005, 0.1), MUCK.clone().lerp(YELLOW, 0.3), [0, 0, 0]);
-  add(flat(1, 0.014, 0.1), MUCK, [0, 0, 0]);
-  add(flat(0.5, 0.024, 0.7), DARK, [w * 0.15, 0, -d * 0.1]);
+    k.add(toon(c.getHex(), { raw: true }), geo, at);
+  add(flat(1.14, 0.005, 0.1), YELLOW, [0, 0, 0]);
+  add(flat(1, 0.014, 0.1), LYING, [0, 0, 0]);
+  add(flat(0.5, 0.024, 0.7), MUCK, [w * 0.15, 0, -d * 0.1]);
   for (let i = 0; i < bits; i++) {
     const a = i * 2.4 + 0.5;
     const bit = new THREE.SphereGeometry(0.012 + 0.006 * (i % 3), 7, 5).scale(1, 0.5, 1);
-    add(bit, MUCK, [Math.sin(a) * w * 1.5, 0.003, Math.cos(a) * d * 1.6]);
+    add(bit, LYING, [Math.sin(a) * w * 1.5, 0.003, Math.cos(a) * d * 1.6]);
   }
   return k;
 }
@@ -467,9 +465,9 @@ export const DIAPER_PIECES: Record<string, (p: SetParams) => THREE.Group | SetVi
     return k.build('set:diaperSpill');
   },
   /** What he leaves where he sat. */
-  diaperSmear: () => splat(0.19, 0.12, 5).build('set:diaperSmear'),
+  diaperSmear: () => splat(0.19, 0.12, 5).bake('set:diaperSmear', false),
   /** And what he leaves behind him on the floor. */
-  diaperSplat: () => splat(0.075, 0.06, 4).build('set:diaperSplat'),
+  diaperSplat: () => splat(0.075, 0.06, 4).bake('set:diaperSplat', false),
   /** The kind of light people film themselves with, on its tripod. */
   ringLight: () => {
     const k = new PartKit();
