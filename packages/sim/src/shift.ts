@@ -40,6 +40,16 @@ import { callKind, districtOf, paceOptions } from './pacing';
 import { updateSights, type SightNow } from './sights';
 import { streetSlot, streetTalk, type StreetState } from './streetTalk';
 import { AFTERMATH_KIND, aftermathCall } from './aftermath';
+import {
+  bigNext,
+  headingHome,
+  HOME_LINE,
+  inFinale,
+  isHome,
+  isShaped,
+  REST,
+  shapeOptions,
+} from './shiftShape';
 import { PERSONALITIES } from './driver/personality';
 import { backOnDuty, upSoon } from './officerDown';
 import { chaseEnding, chaseFacts, type ChaseEnding, type ChaseFacts } from './chase';
@@ -96,6 +106,8 @@ export type ShiftCall = {
   awayTold?: boolean;
   /** Where to go: the site's start point. */
   at: Vec3;
+  /** The shift's big one, its finale (see shiftShape.ts). */
+  big?: true;
   /** Fog of Paperwork: what dispatch said, when it was not quite the truth (`kind` and `address` are real). */
   told?: Told;
   /**
@@ -208,6 +220,8 @@ export type Shift = {
   chase?: ChaseFacts;
   chaseEnding?: ChaseEnding;
   wrapAt?: number;
+  /** The last call is done and they are on their way back to the station, since `at` (see shiftShape.ts). */
+  home?: { at: number };
   /** Ride-along: seconds the skip key has been held. */
   skipHeld?: number;
   /** First shift: the moments Sgt. Dozer has already spoken to. */
@@ -239,14 +253,17 @@ export const LATER_CALLS: ReadonlySet<string> = new Set([
   'report-an-officer',
 ]);
 const nextGap = (shift: Shift) => {
+  if (bigNext(shift, 30) && shift.calls.at(-1)?.state !== 'handedOff')
+    return shift.rng.range(REST[0], REST[1]);
   const g = shift.opts.early || shift.opts.firstShift ? EARLY_GAP : patrolGap(shift.calls);
   return shift.rng.range(g[0], g[1]);
 };
 /** The same on a first shift: a new player should not stand around. */
 const FIRST_SHIFT_CALL: [number, number] = [8, 12];
-/** A first shift is 15 minutes, a normal one 30. */
+/** A shift is 15 minutes (Eric, Dec 25), or 30 if you pick the long one. */
 export const FIRST_SHIFT_LENGTH = 15 * 60;
-export const SHIFT_LENGTH = 30 * 60;
+export const SHIFT_LENGTH = 15 * 60;
+export const LONG_SHIFT_LENGTH = 30 * 60;
 /** The ride-along has no clock to beat; this is only a backstop. */
 export const RIDE_ALONG_LENGTH = 60 * 60;
 /** The first call's driver: one of the funny ones, never a violent record. */
@@ -413,7 +430,7 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   if (quip) say(shift, 'partner', quip);
   const c = pendingCall(shift);
   // In the last stretch no call comes out, so an overdue nextCallAt must not hold the radio silent.
-  const noMoreCalls = shift.t >= shift.length - LAST_CALL_BEFORE_END;
+  const noMoreCalls = !!shift.home || shift.t >= shift.length - LAST_CALL_BEFORE_END;
   // Idle chatter: only in a quiet stretch, never close to a call coming out or on top of a line.
   const due = banterLine(shift.seed, shift.t, DT, shift.time, shift.patrol.officers.length);
   // Calls come quickly, so a line whose moment lands on a busy radio waits (until its window ends).
@@ -500,7 +517,7 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
       // A long drive: the caller has more to say (plan W12, livelier drives).
       const k = (c.updates = (c.updates ?? 0) + 1) - 1;
       say(shift, 'dispatch', enRouteLine(shift.seed, c.n, k, c.address));
-    } else if (shift.t >= shift.length) {
+    } else if (shift.t >= shift.length && !inFinale(shift)) {
       // Time's up and they never got there: dispatch cancels and the shift ends.
       c.state = 'handedOff';
       say(
@@ -518,6 +535,17 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
       );
       shift.nextCallAt = shift.t + nextGap(shift);
     }
+  } else if (headingHome(shift, shift.length - LAST_CALL_BEFORE_END)) {
+    if (!shift.home) {
+      shift.home = { at: shift.t };
+      say(shift, 'dispatch', HOME_LINE);
+    } else if (
+      isHome(
+        shift,
+        inputs.some((i) => i?.answer),
+      )
+    )
+      return endShift(shift, 'End of shift.');
   } else if (shift.t >= shift.length && !tutorial) {
     return endShift(shift, 'End of shift.');
   } else if (shift.t >= shift.nextCallAt && shift.t < shift.length - LAST_CALL_BEFORE_END) {
@@ -697,6 +725,8 @@ function wantsSpike(shift: Shift): boolean {
   if (shift.calls.some((c) => c.pursuit)) return false;
   if (mode === 'always') return true;
   if (shift.opts.firstShift) return shift.calls.length >= FINALE_AFTER && shift.length - shift.t <= FINALE_S;
+  // One finale in four is the runaway; by day, with fewer big calls to pick from, every other one.
+  if (isShaped(shift)) return bigNext(shift) && !seeded(shift.seed, 77, shift.time === 'day' ? 2 : 4);
   return shift.calls.length === spikeCallIndex(shift.seed);
 }
 
@@ -740,6 +770,7 @@ function offerSpike(shift: Shift): void {
     offeredAt: shift.t,
     at: { x: point.at.x, y: 0, z: point.at.z },
     pursuit: true,
+    ...(shift.opts.firstShift || bigNext(shift) ? { big: true as const } : {}),
   });
   say(
     shift,
@@ -783,7 +814,7 @@ function offerCall(shift: Shift): void {
     const inc = shift.opts.incidents.find((i) => i.id === c.incidentId);
     return inc ? toneOf(inc) : 'wry';
   });
-  options = toneOptions(tones, options);
+  options = shapeOptions(shift, bigNext(shift) ? options : toneOptions(tones, options));
   // Pacing (plan P8): no kind or place twice running, and spread over the town's districts. A first
   // shift keeps its picked, close-by calls and only avoids the same place twice.
   const last = shift.calls.at(-1)?.siteId;
@@ -816,6 +847,7 @@ function offerCall(shift: Shift): void {
     state: 'offered',
     offeredAt: shift.t,
     at: { ...at },
+    ...(bigNext(shift) ? { big: true } : {}),
   };
   if (opening && inc.id === FIRST_SHIFT_INCIDENT) {
     const known = FIRST_SHIFT_PERSONALITIES.filter((id) => PERSONALITIES.some((p) => p.id === id));
@@ -1050,6 +1082,7 @@ function updateSpeeder(shift: Shift): void {
     !roadsideCall(shift) ||
     shift.t < shift.nextOnViewAt ||
     pendingCall(shift) ||
+    shift.home ||
     shift.t >= shift.length - LAST_CALL_BEFORE_END
   )
     return;

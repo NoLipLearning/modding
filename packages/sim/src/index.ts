@@ -166,6 +166,7 @@ export {
 export { meetBody, driverSkeletonFromFrame } from './raycast';
 export { snapshot, restore, type Snapshot } from './snapshot';
 export * from './net';
+export { BIG_CALLS, EASY_CALLS, HOME_LINE, stationAt } from './shiftShape';
 export {
   createShift,
   LATER_CALLS,
@@ -183,6 +184,7 @@ export {
   FIRST_SHIFT_LENGTH,
   FIRST_SHIFT_LINE,
   SHIFT_LENGTH,
+  LONG_SHIFT_LENGTH,
   EN_ROUTE_FOR,
   ARRIVE_RADIUS,
   type Shift,

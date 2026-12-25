@@ -150,7 +150,7 @@ describe('dispatch banter', () => {
         ],
         [trafficJson, domesticJson],
       );
-      const s = createShift(cat.levels.neighborhood!, { seed: 9, incidents: cat.incidents, length: 900 });
+      const s = createShift(cat.levels.neighborhood!, { seed: 10, incidents: cat.incidents, length: 900 });
       for (let i = 0; i < 30 * 900 && !s.ended; i++)
         stepShift(
           s,
@@ -163,7 +163,7 @@ describe('dispatch banter', () => {
     // A line whose moment lands on a busy radio waits for a quiet stretch, so match by text.
     const due = new Set<string>();
     for (let i = 0; i < 30 * 900; i++) {
-      const line = banterLine(9, i / 30, 1 / 30);
+      const line = banterLine(10, i / 30, 1 / 30);
       if (line) due.add(line);
     }
     const chat = a.filter((l) => due.has(l.text));

@@ -604,21 +604,31 @@ export function bindMenu(
   const playBtn = $('playBtn');
   let rideDone = false;
   playBtn.addEventListener('click', () => (rideDone ? onShift() : onRideAlong()));
-  let shiftLine = 'Thirty minutes on patrol';
+  let firstOne = false;
   const setRideAlongDone = (done: boolean) => {
     rideDone = done;
     playBtn.querySelector<HTMLElement>('.newTag')!.hidden = done;
     playBtn.querySelector('#playNote')!.lastChild!.textContent = done
-      ? shiftLine
+      ? firstOne
+        ? 'Fifteen minutes, to start'
+        : `${settings.longShift ? 'Thirty' : 'Fifteen'} minutes on patrol`
       : ' Starts with a ride-along';
   };
   setRideAlongDone(false);
+  const longBox = $<HTMLInputElement>('longShift');
+  longBox.checked = settings.longShift;
+  longBox.addEventListener('change', () => {
+    settings.longShift = longBox.checked;
+    onChange();
+    setFirstShift(firstOne);
+  });
   const setFirstShift = (first: boolean) => {
-    shiftLine = first ? 'Fifteen minutes, to start' : 'Thirty minutes on patrol';
+    firstOne = first;
+    longBox.closest('label')!.hidden = first;
     setRideAlongDone(rideDone);
     $('shiftNote').textContent = first
       ? 'Your first shift is a short one: fifteen minutes on the open map, and dispatch has an easy call for you almost at once. After that, calls come when they come and you decide how bad the night gets.'
-      : 'Thirty minutes on the open map. Dispatch sends calls, you decide how bad the night gets.';
+      : `${settings.longShift ? 'Thirty' : 'Fifteen'} minutes on the open map. It starts easy and ends with a big one.`;
   };
   setFirstShift(false);
   // An invite link (?room=CODE) opens straight on the co-op screen.

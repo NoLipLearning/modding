@@ -19,6 +19,7 @@ import {
   computeReview,
   shiftAwards,
   createShift,
+  LONG_SHIFT_LENGTH,
   createWorld,
   rookieBot,
   PERSONAS,
@@ -896,7 +897,12 @@ export function createApp(screen: HTMLCanvasElement) {
       ...(ride ? { tutorial: ride, time: o.time ?? 'dusk' } : {}),
       seed: lastRun.seed!,
       incidents: PLAY_INCIDENTS,
-      ...(o.shift?.length ? { length: o.shift.length } : {}),
+      // The Daily is the same length for everyone.
+      ...(o.shift?.length
+        ? { length: o.shift.length }
+        : settings.longShift && !o.daily && !ride && !firstShift && !o.shift?.pursuitRun
+          ? { length: LONG_SHIFT_LENGTH }
+          : {}),
       ...(o.shift?.spike ? { spike: o.shift.spike } : {}),
       ...(o.shift?.pursuitRun ? { pursuitRun: true } : {}),
       ...(firstShift ? { firstShift } : {}),
@@ -1660,7 +1666,13 @@ export function createApp(screen: HTMLCanvasElement) {
     join: (code, name) => coop.join(code, name),
     start: () => coop.start(coopPick()),
     startShift: () =>
-      coop.start({ ...coopPick(), shift: settings.mutators.length ? { mods: settings.mutators } : {} }),
+      coop.start({
+        ...coopPick(),
+        shift: {
+          ...(settings.mutators.length ? { mods: settings.mutators } : {}),
+          ...(settings.longShift ? { length: LONG_SHIFT_LENGTH } : {}),
+        },
+      }),
     startHorde: () => coop.start({ ...coopPick(), horde: true, driverMode: 'comply' }),
     hordeFound,
     stepIn: () => coop.stepIn(),

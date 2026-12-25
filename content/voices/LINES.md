@@ -290,6 +290,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | that-wasnt-bad-ive-seen-worse-8dd9a2 | That wasn't bad. I've seen worse. I've done worse. Don't write that down. |
 | thats-dispatch-press-y-and-pick-d11550 | That's dispatch. Press Y and pick it up. |
 | thats-him-in-the-sedan-walk-a3868e | That's him, in the sedan. Walk up to his window. Don't run at him. |
+| thats-it-thats-the-last-one-52f4b4 | That's it, that's the last one. Bring the car back. |
 | thats-right-its-closed-7e5b13 | That's right. It's closed. |
 | thats-us-hit-y-and-answer-464788 | That's us. Hit Y and answer it. If you don't, it goes to Fourteen, and then I gotta hear about it. |
 | thats-us-y-to-answer-or-bb4718 | That's us. Y to answer. Or don't, and Unit 14 gets the glory. He loves glory. |
