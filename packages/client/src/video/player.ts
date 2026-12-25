@@ -500,6 +500,7 @@ export function createVideoPlayer(d: VideoDeps) {
       const dr = level.doors?.find((x) => x.id === e.id);
       const at = dr ? { ...dr.hinge, y: 1 } : undefined;
       if (e.how === 'kick') sfx.kick(at);
+      else if (e.how === 'slam' || e.how === 'wedge' || e.how === 'creak') sfx.stickyDoor(at, e.how);
       else sfx.door(at, dr?.kind ?? 'door', e.open, e.how === 'peek');
     } else if (e.type === 'cuffed') sfx.cuff(suspectAtNow(e));
     else if (e.type === 'camOff') sfx.camOff();

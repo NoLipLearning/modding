@@ -986,6 +986,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       (f.doors ?? []).forEach((a, i) => {
         const g = level.doors[i];
         if (g) g.rotation.y = (levelData.doors?.[i]?.rotY ?? 0) + a;
+        const wedge = g?.getObjectByName('wedge');
+        if (wedge) wedge.visible = !!f.wedged?.includes(i);
       });
       const stopped = f.cars?.find((c) => c.stopped);
       level.breakGlass(f.glass);

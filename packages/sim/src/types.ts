@@ -707,6 +707,8 @@ export type Frame = {
   groundGun: GroundGun;
   /** Door angles, same order as `level.doors`. */
   doors: number[];
+  /** The doors with a wedge under them just now. */
+  wedged?: number[];
   /** The other officers on a co-op call, same order as `world.officers` minus the first. */
   others?: Frame['officer'][];
   /** Civilians, same order as `incident.civilians` (missing in older recordings). */
@@ -1113,4 +1115,10 @@ export type DoorState = {
   fast: boolean;
   /** -1 when an officer opened it and it swings the other way from the level's `openAngle` (away from them). */
   dir?: -1;
+  /** It swings shut by itself unless somebody holds it or it is wedged (`stickyDoors.ts`). */
+  sticky?: true;
+  /** When the wedge under it slips out, when it was let go of, and whether it has slammed on him before. */
+  wedgeUntil?: number;
+  letGo?: number;
+  slammed?: boolean;
 };

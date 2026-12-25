@@ -995,6 +995,8 @@ export const IncidentSchema = z
     maxTwists: z.number().int().min(0).optional(),
     /** Doors (by id, building prefix not needed) that start locked while this call runs. */
     lockedDoors: z.array(z.string()).optional(),
+    /** Doors that swing shut again unless somebody holds them or puts a wedge under them. */
+    stickyDoors: z.array(z.string()).optional(),
     beats: z.array(
       z.object({
         id: z.literal('reach'),
