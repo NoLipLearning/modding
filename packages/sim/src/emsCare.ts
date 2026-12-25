@@ -1,17 +1,7 @@
 import { judgeParking } from './townJokes';
 import { aboutPerson, dist2d, type Vec3 } from '@ci/shared';
 import { say } from './dialogue/floor';
-import {
-  ahead,
-  clearance,
-  doing,
-  goTo,
-  GURNEY_REACH,
-  sideStep,
-  standable,
-  TREAT,
-  type Medic,
-} from './emsCrew';
+import { ahead, clearance, doing, goTo, cotReach, sideStep, standable, TREAT, type Medic } from './emsCrew';
 import { ease, type MedicAct } from './emsPose';
 import type { EmsCall, EmsOutcome } from './ems';
 import { civOf, deadNow, lying, officerOf, patientPos, sexOf, suspectOf, type Stations } from './emsPatient';
@@ -280,10 +270,10 @@ export function work(world: World, e: EmsCall, m: Medic): boolean {
 export function takeGurney(world: World, e: EmsCall, b: Medic): boolean {
   if (e.grip) return true;
   const g = e.gurney;
-  if (!goTo(world, b, ahead(g.pos, g.yaw, -GURNEY_REACH), g.yaw, 8)) return false;
+  if (!goTo(world, b, ahead(g.pos, g.yaw, -cotReach(g.tilt)), g.yaw, 8)) return false;
   if (Math.abs(Math.sin((b.yaw - g.yaw) / 2)) > 0.1) return false;
   // If something kept them from the handles, the gurney comes to them.
-  if (dist2d(b.pos, ahead(g.pos, g.yaw, -GURNEY_REACH)) > 0.3) b.yaw = g.yaw;
+  if (dist2d(b.pos, ahead(g.pos, g.yaw, -cotReach(g.tilt))) > 0.3) b.yaw = g.yaw;
   e.grip = true;
   return true;
 }

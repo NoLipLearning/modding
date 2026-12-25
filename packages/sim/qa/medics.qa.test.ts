@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { cotHalf } from '../src/emsCrew';
 import { createWorld, emptyInput, issueCommand, lightFire, step, type World } from '../src/index';
 import { shootMedic } from '../src/ems';
 import { shootFireman } from '../src/fireCrew';
@@ -69,7 +70,7 @@ function play(w: World, each?: (w: World) => void, most = 150): Seen {
       const list = n ? seen.b : seen.a;
       if (!m.gone && list.at(-1) !== m.act) list.push(m.act);
       if (m.gone || m.seat || m.up || m.busy || m.down) return;
-      if (e.gurney.visible && inBox(m.pos, e.gurney.pos, e.gurney.yaw, 0.28, 0.85))
+      if (e.gurney.visible && inBox(m.pos, e.gurney.pos, e.gurney.yaw, 0.28, cotHalf(e.gurney.tilt) - 0.1))
         seen.wrong.add(`medic ${n} in the stretcher (${m.act})`);
       if (car && inBox(m.pos, car.pos, car.yaw, car.half!.x - 0.1, car.half!.z - 0.3))
         seen.wrong.add(`medic ${n} inside the ambulance (${m.act})`);
