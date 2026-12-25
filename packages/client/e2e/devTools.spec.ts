@@ -51,7 +51,8 @@ test('dev menu: Patrol Shift quick start takes the chosen modifiers and the firs
   await page.locator('#devFirstShift').evaluate((e: HTMLInputElement) => e.click());
   await expect(page.locator('#devFirstShift')).not.toBeChecked();
   await page.locator('#devShiftBtn').evaluate((e: HTMLButtonElement) => e.click());
-  await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
+  // Usually two seconds; a shift's first picture once held a GitHub machine for over a minute.
+  await expect.poll(() => page.evaluate(() => window.__ci.mode()), { timeout: 150_000 }).toBe('play');
   expect(await page.evaluate(() => window.__ci.shift()!.length)).toBe(1800);
   expect(errors).toEqual([]);
 });

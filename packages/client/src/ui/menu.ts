@@ -418,7 +418,9 @@ export function bindMenu(
         : tabbed(next) && tabbed(from)
           ? sec.querySelector<HTMLElement>('.pickTabs [aria-current]')
           : sec.querySelector<HTMLElement>('.back');
-    if (!menu.hidden) target?.focus({ preventScroll: true });
+    // A bug report being written over the menu keeps the keyboard (a call can end under it).
+    const writing = document.activeElement?.closest('#pause:not([hidden])');
+    if (!menu.hidden && !writing) target?.focus({ preventScroll: true });
   }
   // Polish: a quiet tick on hover and a click on press, for every menu button.
   const BTN = 'button, .btn, .btn2, .navBtn';
