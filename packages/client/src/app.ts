@@ -9,6 +9,7 @@ import {
   callTime,
   SHIFT_NAMES,
   SHIFT_TAGLINES,
+  siteLevel,
   TOWN_SECRETS,
   type SimEvent,
   type TownSecret,
@@ -16,6 +17,7 @@ import {
 import * as THREE from 'three';
 import {
   addOfficer,
+  clearAt,
   computeReview,
   shiftAwards,
   createShift,
@@ -166,11 +168,11 @@ import {
   stampCase,
   xpProgress,
 } from '@ci/sim';
-import { pickBestMoment, pickMoments, planReel, type Moment } from '@ci/director';
+import { pickBestMoment, pickMoments, planBest, type Moment } from '@ci/director';
 import { presetKey, QUALITY, type QualityPreset } from './quality';
 import { sculptStats, setSculptQuality } from './render/sculpt';
 import { stopSpeech } from './audio/speech';
-import { createVideoPlayer, type ClipResult } from './video/player';
+import { createVideoPlayer, type ClipResult, type ReelPart } from './video/player';
 import { createCoop } from './net/coop';
 import { savedSeat } from './net/savedSeat';
 import { createVoice } from './net/voice';
@@ -1014,17 +1016,55 @@ export function createApp(screen: HTMLCanvasElement) {
           ...(run.official ? { best: dailyVsBest(save, run.date) } : {}),
         }
       : undefined;
-    mode = 'review';
-    setScene('quiet');
-    endSting(lastGain, rec.grades.includes('F'));
     lastTomorrow = coop.shift ? undefined : tomorrowLines(save.career.xp, CASE_INCIDENTS);
-    showShiftReport(shift, shiftHandlers, lastGain, lastDaily, lastTomorrow, endingNotes);
-    labelAgain();
+    // The shift ends in a clip: your three best moments, then the report.
+    const parts = bestOn ? bestParts(shift) : [];
+    if (!parts.length) return report();
+    showBest(parts, report);
+    function report(): void {
+      mode = 'review';
+      setScene('quiet');
+      endSting(lastGain, rec.grades.includes('F'));
+      showShiftReport(shift, shiftHandlers, lastGain, lastDaily, lastTomorrow, endingNotes);
+      labelAgain();
+      afterReport(shift);
+    }
+  }
+  function afterReport(shift: Shift): void {
     if (DEMO && !shift.opts.tutorial && save.career.shifts >= DEMO_SHIFTS)
       showDemoEnd(FULL_COUNTS.calls, FULL_COUNTS.cases);
     if (betaAllowed && settings.shareNumbers) addQuestions('shift', save.career.shifts, beta.track);
   }
   let lastTomorrow: string[] | undefined;
+  /** Test pages go straight to the report, unless asked. */
+  const bestOn = !params.has('test') || params.has('best');
+  /** The shift's best moments, the best one last, with the fall of the night in slow motion. */
+  function bestParts(shift: Shift, asked = false): ReelPart[] {
+    const recs = shift.calls.flatMap((c) => (c.recording ? [c.recording] : []));
+    const levels = recs.map((r) => {
+      const base = levelById(r.levelId);
+      return siteLevel(base, r.site ?? base.sites?.find((x) => x.id === r.siteId) ?? null);
+    });
+    const best = planBest(recs, (i, f, from, to) => clearAt(levels[i]!, f, from, to));
+    // Asked for by hand on a shift where nothing happened: the last call's talk.
+    if (!best.length && asked && recs.length) {
+      const { start, label } = pickBestMoment(recs.at(-1)!);
+      best.push({
+        index: recs.length - 1,
+        start,
+        end: Math.min(start + 8, recs.at(-1)!.duration),
+        label,
+      });
+    }
+    return best.map(({ index, ...p }) => ({ ...p, rec: recs[index]!, review: computeReview(recs[index]!) }));
+  }
+  function showBest(parts: ReelPart[], done: () => void): void {
+    initAudio();
+    hideReview();
+    mode = 'video';
+    setScene('world');
+    video.playBest(parts, play.coop?.me ?? 0, done);
+  }
   /** The sting under a review: a promotion beats everything, then a disaster, else a clean finish. */
   function endSting(gain: { from: number; to: number } | undefined, bad: boolean, good = !bad): void {
     if (gain && gain.to > gain.from) sting('rankUp');
@@ -1053,6 +1093,16 @@ export function createApp(screen: HTMLCanvasElement) {
     },
     menu: toMenu,
     reel: () => void shareReel(),
+    best: () => {
+      const shift = lastShift;
+      if (!shift) return;
+      showBest(bestParts(shift, true), () => {
+        mode = 'review';
+        setScene('quiet');
+        showShiftReport(shift, shiftHandlers, lastGain, lastDaily, lastTomorrow);
+        labelAgain();
+      });
+    },
   };
   document.getElementById('shiftBtn')?.addEventListener('click', () => startShift());
   // Test pages keep the plain 3D menu (a film on top of software drawing starves everything), unless asked.
@@ -1396,7 +1446,7 @@ export function createApp(screen: HTMLCanvasElement) {
       });
     }
   }
-  /** The shift recap reel (plan V7): every call's best moment, then the awards card, as one file. */
+  /** The shift's best moments, then the awards card, as one file. */
   async function shareReel(): Promise<void> {
     const shift = lastShift;
     if (clipRun || mode !== 'review' || !shift) return;
@@ -1414,11 +1464,7 @@ export function createApp(screen: HTMLCanvasElement) {
     hideReview();
     const bad = clipUnsupported(screen);
     if (bad) return clipPanel.done(bad, false, back);
-    const plan = planReel(calls.map((x) => x.rec));
-    const parts = plan.map((p) => {
-      const rec = calls[p.index]!.rec;
-      return { rec, review: computeReview(rec), range: { start: p.start, end: p.end }, label: p.label };
-    });
+    const parts = bestParts(shift, true);
     const names = shift.patrol.officers.map((o, i) => o.name ?? `Unit ${i + 1}`);
     const awards = shiftAwards(
       calls.map((x) => x.rec),
@@ -1439,7 +1485,7 @@ export function createApp(screen: HTMLCanvasElement) {
           testClipMax
             ? {
                 ...p,
-                range: { start: p.range.start, end: Math.min(p.range.end, p.range.start + testClipMax) },
+                end: Math.min(p.end, p.start + testClipMax),
               }
             : p,
         ),
@@ -1456,7 +1502,7 @@ export function createApp(screen: HTMLCanvasElement) {
       const mb = (res.blob.size / 1e6).toFixed(1);
       clipPanel.done(
         ok
-          ? `Saved ${name} (${res.seconds.toFixed(0)} s, ${mb} MB): the shift in ${parts.length} moment${parts.length === 1 ? '' : 's'}.`
+          ? `Saved ${name} (${res.seconds.toFixed(0)} s, ${mb} MB): your ${parts.length} best moment${parts.length === 1 ? '' : 's'}.`
           : 'The browser would not start the download. Try again, or allow downloads for this page.',
         ok,
         back,
@@ -1836,7 +1882,7 @@ export function createApp(screen: HTMLCanvasElement) {
     if (mode === 'video') {
       video.tick(dt);
       video.render(dt);
-      if (hostingWatch()) {
+      if (hostingWatch() && !video.showing()) {
         // Send edges immediately. A heartbeat covers late arrivals and clients coming back from stalls.
         watchClock += dt;
         const state = video.watchState();
@@ -2035,6 +2081,7 @@ export function createApp(screen: HTMLCanvasElement) {
       },
       save: () => save,
       video: () => video.info(),
+      showing: () => video.showing(),
       /** The Patrol Shift under way (or just finished), if any. */
       shift: () => play.shift ?? lastShift,
       /** Test only: what the frames of the drive to a call build ahead, all at once; ms for each frame's share. */

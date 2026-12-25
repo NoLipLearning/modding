@@ -58,6 +58,10 @@ function placeAt(level: Level, f: Frame): Place {
   };
 }
 
+/** Whether nothing solid stands between two points at a recorded moment. */
+export const clearAt = (level: Level, f: Frame, from: Vec3, to: Vec3): boolean =>
+  clearView(placeAt(level, f), from, to);
+
 /** Whether a camera at `from` has a clear look at that part of a recorded suspect (not whether it points there). */
 export function cameraSees(level: Level, f: Frame, from: Vec3, body: Body, part: SightTarget): boolean {
   const s = driverSkeletonFromFrame(body);

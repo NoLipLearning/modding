@@ -7,8 +7,11 @@ import {
   skipAt,
   slowExtra,
   speedAt,
+  bestSeconds,
+  bestSpeed,
   REEL_AWARDS_S,
   REEL_CARD_S,
+  type BestPart,
   type Freeze,
   type VideoPlan,
 } from '@ci/director';
@@ -115,6 +118,8 @@ const yieldToUi = () =>
     c.port1.onmessage = () => resolve();
     c.port2.postMessage(0);
   });
+/** One of the shift's best moments, with the call it is from. */
+export type ReelPart = Omit<BestPart, 'index'> & { rec: Recording; review: Review };
 type Phase = 'intro' | 'dispatch' | 'play' | 'outro';
 const STEP = 1 / 30;
 /** Points on a body (offset x, height, offset z) the 3D reconstruction keeps in clear view. */
@@ -183,6 +188,13 @@ export function createVideoPlayer(d: VideoDeps) {
   let active = false;
   /** Rendering a share clip: steady 1x speed, no player chrome. */
   let clipMode = false;
+  /** The end of a shift: its best moments on show, one after the other, each behind a short card. */
+  let show: { parts: readonly ReelPart[]; k: number; el: number; age: number; done(): void } | null = null;
+  /** The moment being shown or saved, when the footage is one of the shift's best. */
+  let part: ReelPart | null = null;
+  /** The bodycam only: no buttons, no dashcam, no director's cut to another camera. */
+  const bare = () => clipMode || !!show;
+  const pace = (at: number) => (part ? bestSpeed(part, at) : clipMode ? 1 : plan ? speedAt(plan, at) : 1);
   /** Marked start and end of a clip range, in call seconds. */
   const marks: { in: number | null; out: number | null } = { in: null, out: null };
   /** Whose bodycam is on show (co-op recordings have one per officer). */
@@ -201,12 +213,12 @@ export function createVideoPlayer(d: VideoDeps) {
   let angle: 'auto' | 'body' | 'dash' = 'auto';
   let viewList: { id: string; label: string }[] = [];
   const dashActive = () =>
-    !clipMode &&
+    !bare() &&
     !!dash &&
     (angle === 'dash' || (angle === 'auto' && !!plan?.dashCuts.some(([a, b]) => t >= a && t < b)));
   /** The director's cut is on the K9's own camera right now. */
   const dogActive = () =>
-    !clipMode &&
+    !bare() &&
     !!plan?.dogCut &&
     t >= plan.dogCut[0] &&
     t < plan.dogCut[1] &&
@@ -223,7 +235,7 @@ export function createVideoPlayer(d: VideoDeps) {
   const secTargets = Array.from({ length: 4 }, () => new THREE.Vector3());
   /** The security shot for footage time `t`, when the director cut to one and the camera sees it all. */
   function secAt(f: Frame, fo: Frame['officer']): FixedShot | null {
-    if (!secTag || clipMode || !plan?.secCuts) return null;
+    if (!secTag || bare() || !plan?.secCuts) return null;
     const i = plan.secCuts.findIndex(([a, b]) => t >= a && t < b);
     if (i < 0) return null;
     if (!secShots.has(i)) {
@@ -270,6 +282,13 @@ export function createVideoPlayer(d: VideoDeps) {
   }
   window.addEventListener('keydown', (e) => {
     if (!active) return;
+    if (show) {
+      if (/^(Space|Enter|Escape)$/.test(e.code)) {
+        e.preventDefault();
+        skipShow();
+      }
+      return;
+    }
     if (e.code === 'Space') {
       e.preventDefault();
       paused = !paused;
@@ -279,6 +298,8 @@ export function createVideoPlayer(d: VideoDeps) {
     else if (e.code === 'Escape') exit();
     else if (/^Digit[1-5]$/.test(e.code)) setCamera(Number(e.code.slice(5)) - 1);
   });
+
+  window.addEventListener('pointerdown', () => active && show && skipShow());
 
   function setView(id: string): void {
     if (rec?.officers && id === 'auto') {
@@ -618,6 +639,7 @@ export function createVideoPlayer(d: VideoDeps) {
   }
 
   function exit(): void {
+    if (show) return endShow();
     exporter.stop();
     partyMusic.stop();
     hush();
@@ -630,6 +652,7 @@ export function createVideoPlayer(d: VideoDeps) {
   /** Plays a recording; on a co-op call, from bodycam `startCam` (your own). */
   function start(r: Recording, rv: Review, startCam = 0, quiet = false): void {
     runs++;
+    part = null;
     pendingImpact.length = 0;
     rec = r;
     camIdx = r.officers && startCam < r.officers.length ? startCam : 0;
@@ -852,17 +875,12 @@ export function createVideoPlayer(d: VideoDeps) {
   }
 
   /**
-   * The shift recap reel (plan V7): each call's best moment after a short "Call N" card, then the
+   * The shift's best moments as one file: the three that end the shift, each after a short card, then the
    * awards card, in one file. Like a clip, it is drawn off the clock and frame by frame, so it is the
    * same however slow the device. The video is left on the last call (only the shift report is up).
    */
   async function makeReel(
-    parts: readonly {
-      rec: Recording;
-      review: Review;
-      range: { start: number; end: number };
-      label: string;
-    }[],
+    parts: readonly ReelPart[],
     awards: AwardsCardInfo,
     o: ClipOptions & { startCam?: number } = {},
   ): Promise<ClipResult> {
@@ -883,7 +901,7 @@ export function createVideoPlayer(d: VideoDeps) {
     if (!enc) throw new Error('This browser cannot encode video.');
     const nCard = Math.round(REEL_CARD_S * fps);
     const nAwards = Math.round(REEL_AWARDS_S * fps);
-    const lens = parts.map((p) => Math.max(1, Math.round((p.range.end - p.range.start) * fps)));
+    const lens = parts.map((p) => Math.max(1, Math.round(bestSeconds(p) * fps)));
     const total = lens.reduce((s, n) => s + n + nCard, nAwards);
     let idx = 0;
     let vText = { title: awards.title, footer: 'Paid Leave PD' };
@@ -903,25 +921,19 @@ export function createVideoPlayer(d: VideoDeps) {
     setSilenced(true);
     hush();
     try {
-      for (const [k, part] of parts.entries()) {
-        start(part.rec, part.review, o.startCam ?? 0, true);
+      for (const [k, p] of parts.entries()) {
+        openPart(p, o.startCam ?? 0);
         mine = runs;
         paused = false;
-        const card = {
-          n: k + 1,
-          of: parts.length,
-          title: incident.title,
-          grade: part.review.grade,
-          label: part.label,
-        };
-        vText = { title: incident.title, footer: headlineFor(part.review).headline };
+        const card = cardOf(parts, k);
+        vText = { title: incident.title, footer: headlineFor(p.review).headline };
         for (let i = 0; i < nCard; i++) {
           drawReelCard(d.renderer.ctx, card, i / fps, REEL_CARD_S);
           await push();
         }
-        seek(part.range.start);
+        seek(p.start);
         for (let i = 0; i < lens[k]!; i++) {
-          if (i > 0) clipStep(1 / fps);
+          if (i > 0) clipStep(pace(t) / fps);
           render(1 / fps);
           await push();
         }
@@ -938,9 +950,65 @@ export function createVideoPlayer(d: VideoDeps) {
       throw e;
     } finally {
       clipMode = false;
+      part = null;
       setSilenced(false);
       active = false;
     }
+  }
+
+  /** Sets the scene for one of the best moments; the footage waits behind its card. */
+  function openPart(p: ReelPart, ownView: number): void {
+    start(p.rec, p.review, p.cam ?? ownView, true);
+    if (p.cam !== undefined) autoCam = false;
+    part = p;
+  }
+  const cardOf = (parts: readonly ReelPart[], k: number) => ({
+    n: k + 1,
+    of: parts.length,
+    title: incident.title,
+    grade: parts[k]!.review.grade,
+    label: parts[k]!.label,
+  });
+  /** Your three best moments, played as the shift ends. `done` is called once, however it ends. */
+  function playBest(parts: readonly ReelPart[], ownView: number, done: () => void): void {
+    if (!parts.length) return done();
+    hush();
+    showCam = ownView;
+    openPart(parts[0]!, ownView);
+    show = { parts, k: 0, el: 0, age: 0, done };
+    active = true;
+    controls.hide();
+  }
+  let showCam = 0;
+  /** A key held over from the last call must not skip it. */
+  const skipShow = () => show && show.age > 0.8 && endShow();
+  function endShow(): void {
+    const s = show;
+    show = null;
+    part = null;
+    active = false;
+    partyMusic.stop();
+    hush();
+    d.views.officer.root.visible = false;
+    s?.done();
+  }
+  function tickShow(s: NonNullable<typeof show>, dt: number): void {
+    const p = s.parts[s.k]!;
+    s.age += dt;
+    if (s.el < REEL_CARD_S) {
+      s.el += dt;
+      if (s.el >= REEL_CARD_S) seek(p.start);
+      return;
+    }
+    clipStep(dt * pace(t));
+    voices.update(t, !darkAt(p.rec.events, t), pace(t) === 1, false);
+    if (t < Math.min(p.end, p.rec.duration) - 1e-6) return;
+    hush();
+    if (s.k + 1 >= s.parts.length) return endShow();
+    s.k += 1;
+    s.el = 0;
+    openPart(s.parts[s.k]!, showCam);
+    active = true;
   }
 
   /** Advances by real time `dt`. */
@@ -1008,6 +1076,7 @@ export function createVideoPlayer(d: VideoDeps) {
 
   function tick(dt: number): void {
     if (!plan || !rec) return;
+    if (show) return tickShow(show, dt);
     if (!paused) advance(dt);
     const on = active && !paused && phase === 'play' && !frozen && !darkAt(rec.events, t);
     const speed = speedAt(plan, t);
@@ -1078,6 +1147,10 @@ export function createVideoPlayer(d: VideoDeps) {
 
   function render(dt: number): void {
     if (!plan || !rec || !review) return;
+    if (show && show.el < REEL_CARD_S) {
+      drawReelCard(d.renderer.ctx, { ...cardOf(show.parts, show.k), skip: true }, show.el, REEL_CARD_S);
+      return;
+    }
     followCut();
     const cam = d.views.camera;
     const raw = frameAt(rec.frames, frozen?.f.orbit?.shot?.t ?? t);
@@ -1094,7 +1167,7 @@ export function createVideoPlayer(d: VideoDeps) {
     const dog = !reconstruction && phase === 'play' && dogActive() ? dogShot(rec.frames, t) : null;
     const dashOn = !dog && !reconstruction && phase === 'play' && dashActive();
     const fo = f ? camOf(f) : null;
-    const speed = clipMode ? 1 : speedAt(plan, t);
+    const speed = pace(t);
     const live = phase === 'play' && !frozen && !paused;
     // While he flew it, the footage is the drone's.
     const drone = !reconstruction && !dog && !dashOn && phase === 'play' && camIdx === 0 ? f?.fpv : undefined;
@@ -1286,9 +1359,9 @@ export function createVideoPlayer(d: VideoDeps) {
       ...(dark ? { later: laterAt(rec.events, t) } : {}),
       faceBlur: d.faceBlur(),
       caption: incident.briefing.caption,
-      ...(clipMode ? { clip: true } : {}),
+      ...(bare() ? { clip: true } : {}),
     });
-    if (clipMode) return;
+    if (bare()) return;
     controls.update({
       phase,
       t,
@@ -1309,6 +1382,9 @@ export function createVideoPlayer(d: VideoDeps) {
     /** Which camera the last frame came from (test hook). */
     shot: () => (shotNow === 'body' && fallen ? 'fall' : shotNow),
     makeReel,
+    playBest,
+    /** The shift's best moments are on (test hook too): which one, and how fast it plays right now. */
+    showing: () => show && { k: show.k, of: show.parts.length, card: show.el < REEL_CARD_S, speed: pace(t) },
     makeStill,
     /** Shows or hides the player's buttons (hidden while a clip renders). */
     chrome: (on: boolean) => (on ? controls.show() : controls.hide()),

@@ -77,7 +77,7 @@ export {
   walkerIndex,
   type RayHit,
 } from './raycast';
-export { bodycamSees, cameraSees, clearView, seesSuspect, type SightTarget } from './sight';
+export { bodycamSees, cameraSees, clearAt, clearView, seesSuspect, type SightTarget } from './sight';
 export { commandTarget, someoneInView } from './civilians/target';
 export {
   issueCommand,
