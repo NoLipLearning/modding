@@ -11,6 +11,8 @@ import type { Civilian, Driver, World } from '../types';
 const HEAR_M = 9;
 /** Heads turn one after another, not like a tennis crowd (seconds after the line starts). */
 const TURN_S = 0.18;
+/** After the last word they stay with whoever said it, in case there is more, not straight back to the officer. */
+const STAY_S = 2.5;
 
 const everyone = (w: World): string[] => [
   'driver',
@@ -45,9 +47,11 @@ export function speakerNow(world: World): string | undefined {
 
 /** Once a tick, after everyone has moved: who looks at whom. */
 export function updateAttention(world: World): void {
-  const who = speakerNow(world);
+  const now = speakerNow(world);
   const f = world.floor;
-  if (who && who !== f.heard?.who) f.heard = { who, ...(f.heard ? { before: f.heard.who } : {}) };
+  if (now && now !== f.heard?.who) f.heard = { who: now, ...(f.heard ? { before: f.heard.who } : {}) };
+  if (now) f.heard!.until = f.now.talk!.until;
+  const who = now ?? (f.heard && world.t < (f.heard.until ?? 0) + STAY_S ? f.heard.who : undefined);
   const since = world.t - (f.now.talk?.from ?? 0);
   const said = who && who !== 'officer' ? (personOf(world, who) ?? otherOf(world, who)) : undefined;
   everyone(world).forEach((id, i) => {
@@ -58,6 +62,7 @@ export function updateAttention(world: World): void {
       delete s.gaze;
       delete s.attends;
     }
+    if (s) delete s.hears;
     // What the scene has them look at (or not look at) comes first.
     if (s?.gaze !== undefined || s?.look || s?.shy || s?.move || s?.walk || !free(p)) return;
     let at: Vec3 | undefined;
@@ -69,6 +74,7 @@ export function updateAttention(world: World): void {
     const body = (p.stage ??= { body: 'stand', arms: 'free', busy: false });
     body.gaze = { x: at.x, z: at.z };
     body.attends = true;
+    body.hears = { ...body.gaze };
   });
 }
 

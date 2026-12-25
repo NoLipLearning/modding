@@ -365,11 +365,13 @@ faint by day, and heads don't throw shadow on their own faces. Put `ownLit` on a
 People look at each other by themselves; a scene only says so when it wants something special.
 
 - **Whoever is talking.** The sim picks the main target (`packages/sim/src/dialogue/attention.ts`):
-  while a suspect or bystander talks, everybody free within 9 m looks at them.
+  while a suspect or bystander talks, and for 2.5 s after, everybody free within 9 m looks at them, and turns
+  the shoulders when that is farther round than a neck goes. The client does the same for medics, the crew
+  and the dog's handler.
 - **The small looks** are drawn by the client (`packages/client/src/render/gaze.ts`): a talker glances at the
   person they mention, that person looks up, the others check how they take it. A bang turns heads, a
-  drawn gun holds them. Any look lasts at least 0.4 s.
-- **You**, when you talk, when they answer you, and most of the time when it is quiet.
+  drawn gun holds them (an officer's pointed at somebody else can wait until the talking is done). Any look lasts at least 0.4 s.
+- **You**, when you talk and when they answer you. When it is quiet: you under half the time, else each other or nothing much.
 - The eyes go first and the head follows; a glance is mostly eyes. Eyes turned aside show their whites.
 - A scene's own `gaze`, `look` or `shy` always wins: nothing here touches it.
 
