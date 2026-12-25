@@ -74,8 +74,8 @@ function follow(w: World): Partial<PlayerInput> {
   };
 }
 
-/** The stop as it went: says nothing, so everything happens the way it did. */
-function asItWas(seed = 1, taser = true, look: (w: World) => void = () => {}, talk = false): World {
+/** The stop as it went, up to her sitting in the truck in the yard with the officer at her door. */
+function inTheYard(seed: number): World {
   const w = make(seed);
   walkTo(w, 'driverDoor', 0.6);
   expect(
@@ -135,6 +135,12 @@ function asItWas(seed = 1, taser = true, look: (w: World) => void = () => {}, ta
       () => face(w, w.driver.pos),
     ),
   ).toBe(true);
+  return w;
+}
+
+/** The stop as it went: says nothing, so everything happens the way it did. */
+function asItWas(seed = 1, taser = true, look: (w: World) => void = () => {}, talk = false): World {
+  const w = inTheYard(seed);
   if (talk) {
     go(w, { ask: sceneChoices(w).find((x) => x.choice.label === 'Talk her out')!.id });
     until(
@@ -213,6 +219,54 @@ describe('the eighty dollar ticket', { timeout: 90_000 }, () => {
     expect(scenePlaying(w)).toBe(false);
     // Sitting in the back of the officer's car, wherever that was left.
     expect(dist2d(w.driver.pos, unit(w).pos)).toBeLessThan(1.5);
+  });
+
+  it('rarely, the man by the door walks over while she sits in the truck (Eric, Dec 24)', () => {
+    const wait = (seed: number) => {
+      const w = inTheYard(seed);
+      until(
+        w,
+        60,
+        () => flag(w, 'nosy') || (scenePlaying(w) && texts(w).at(-1) === 'No.'),
+        () => face(w, w.driver.pos),
+      );
+      return w;
+    };
+    const came = Array.from({ length: 12 }, (_, i) => 21 + i).filter((n) => flag(wait(n), 'nosy'));
+    console.info(`he came over in ${came.length} of 12`);
+    expect(came.length).toBeGreaterThan(0);
+    expect(came.length).toBeLessThan(6);
+    const answers = ['Go back inside', "She won't sign a ticket", ''];
+    const ends = ['I was standing over there.', 'I got twenty.', "Okay. Well, I'm filming."];
+    answers.forEach((label, k) => {
+      const w = wait(came[0]!);
+      const man = () => w.civilians.find((c) => c.id === 'onlooker')!;
+      expect(
+        until(
+          w,
+          40,
+          () => texts(w).includes(ends[k]!),
+          () => {
+            // He is close enough to talk to when he opens his mouth.
+            if (texts(w).at(-1) === "What'd she do?")
+              expect(dist2d(man().pos, w.officer.pos)).toBeLessThan(7);
+            const c = sceneChoices(w).find((x) => x.choice.label === label);
+            return { ...face(w, w.driver.pos), ...(c ? { ask: c.id } : {}) };
+          },
+        ),
+        label,
+      ).toBe(true);
+      expect(dist2d(man().pos, w.officer.pos), label).toBeLessThan(7);
+      // Then the stop goes on as it always did: she can still be pulled out.
+      expect(
+        until(
+          w,
+          40,
+          () => texts(w).at(-1) === 'No.' && sceneChoices(w).some((x) => x.choice.use),
+          () => face(w, w.driver.pos),
+        ),
+      ).toBe(true);
+    });
   });
 
   it('can be done without the taser', () => {
