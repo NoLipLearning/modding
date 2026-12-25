@@ -39,6 +39,12 @@ export function createFpvSound(): { event(e: SimEvent): void; update(f: Frame, f
           for (let i = 0; i < 4; i++)
             synth.noiseHit(d, 0.05, 2600, 1500, 0.2, 'bandpass', 4, 0.04 + i * 0.05);
         }
+      } else if (e.type === 'fpvBonk') {
+        // Two heads, one hollow knock.
+        const d = synth.out(e.at);
+        synth.tone(d, 310, 0.16, 0.5, 'sine', 170);
+        synth.tone(d, 640, 0.07, 0.25, 'triangle', 420);
+        synth.noiseHit(d, 0.05, 900, 300, 0.5, 'bandpass', 2);
       } else if (e.type === 'fpvPhase' && (e.to === 'fly' || e.to === 'spare')) {
         // The three notes the motors play when they are armed.
         [523, 659, 784].forEach((n, i) =>

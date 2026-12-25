@@ -818,6 +818,24 @@
  "lines": [
   {
    "call": "real-drone-shoplifters",
+   "who": "dispatch",
+   "k": "dispatch/twelve-shoplifting-at-bargain-plaza-two-607c18",
+   "t": "Twelve, shoplifting at Bargain Plaza. Two people, two big bags."
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "dispatch",
+   "k": "dispatch/store-says-its-lorna-and-keith-65299f",
+   "t": "Store says it's Lorna and Keith. Third time this week."
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "officer",
+   "k": "officer/usual-suspects-as-always-ad2666",
+   "t": "Usual suspects, as always."
+  },
+  {
+   "call": "real-drone-shoplifters",
    "who": "officer",
    "k": "officer/okay-i-got-eyes-on-both-eb33c3",
    "t": "Okay, I got eyes on both of them."
@@ -1100,6 +1118,132 @@
   {
    "call": "real-drone-shoplifters",
    "who": "s-real-drone-shoplifters",
+   "k": "driver/aah-hold-me-hold-me-41100b",
+   "t": "Aah! Hold me! Hold me!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/oh-my-god-i-love-you-17f3de",
+   "t": "Oh my God, I love you!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/dont-let-go-dont-let-go-f40c5d",
+   "t": "Don't let go! Don't let go!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/i-love-you-i-love-you-83c529",
+   "t": "I love you! I love you too!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/aah-not-so-tight-2f3e31",
+   "t": "Aah! Not so tight!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/is-it-gone-are-we-dead-44ed22",
+   "t": "Is it gone? Are we dead?",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/take-him-take-keith-3e7b69",
+   "t": "Take him! Take Keith!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/he-carried-the-bags-get-him-0b9c76",
+   "t": "He carried the bags! Get him!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/stay-there-youre-wider-46d243",
+   "t": "Stay there! You're wider!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/get-her-it-was-her-idea-c3ea26",
+   "t": "Get her! It was her idea!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/you-go-first-you-go-first-237760",
+   "t": "You go first! You go first!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/why-am-i-in-front-d16716",
+   "t": "Why am I in front?",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/get-up-keith-get-up-ba416a",
+   "t": "Get up! Keith, get up!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/youre-fine-walk-it-off-eb82fb",
+   "t": "You're fine! Walk it off!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/come-on-come-on-come-on-ed3de4",
+   "t": "Come on, come on, come on!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/up-up-up-83e614",
+   "t": "Up! Up! Up!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/lorna-are-you-dead-03d59d",
+   "t": "Lorna! Are you dead?",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/i-got-you-come-on-e71126",
+   "t": "I got you! Come on!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
    "k": "driver/get-down-get-down-3426df",
    "t": "Get down. Get down.",
    "how": "whispering loudly, out of breath"
@@ -1152,6 +1296,90 @@
    "k": "driver/im-not-built-for-this-e41656",
    "t": "I'm not built for this.",
    "how": "whispering loudly, out of breath"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/freeze-dont-move-it-cant-see-727d5c",
+   "t": "Freeze! Don't move! It can't see us!",
+   "how": "hissing under the breath, out of breath"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/stop-moving-were-mannequins-1b0875",
+   "t": "Stop moving. We're mannequins.",
+   "how": "hissing under the breath, out of breath"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/hold-it-hold-it-hold-it-d29cdf",
+   "t": "Hold it. Hold it. Hold it.",
+   "how": "hissing under the breath, out of breath"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/thats-dinosaurs-lorna-251723",
+   "t": "That's dinosaurs, Lorna!",
+   "how": "hissing under the breath, out of breath"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/my-arms-getting-tired-565be9",
+   "t": "My arm's getting tired.",
+   "how": "hissing under the breath, out of breath"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/i-have-to-sneeze-c7fbaa",
+   "t": "I have to sneeze.",
+   "how": "hissing under the breath, out of breath"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/okay-act-normal-891e66",
+   "t": "Okay. Act normal.",
+   "how": "hissing under the breath, out of breath"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/walk-normal-keith-2e854c",
+   "t": "Walk normal, Keith.",
+   "how": "hissing under the breath, out of breath"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/just-shopping-were-just-shopping-406b6e",
+   "t": "Just shopping. We're just shopping.",
+   "how": "hissing under the breath, out of breath"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/this-is-how-i-walk-94601f",
+   "t": "This is how I walk.",
+   "how": "hissing under the breath, out of breath"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/i-am-acting-normal-628daf",
+   "t": "I am acting normal.",
+   "how": "hissing under the breath, out of breath"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/is-it-looking-dont-look-8665e8",
+   "t": "Is it looking? Don't look.",
+   "how": "hissing under the breath, out of breath"
   },
   {
    "call": "real-drone-shoplifters",

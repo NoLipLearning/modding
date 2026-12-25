@@ -285,6 +285,9 @@ costs you time, in the form "do this, because that happened".
 - The drone call (Dec 24, `real-drone-shoplifters`): the flying is `fpv.ts` in the sim, the nets `fpvNets.ts`, the moves `fpvPoses.ts`, the first flight `fpvTour.ts`; look at
   `/fpv.html?do=tour|buzz|net&seed=3&cam=drone|side|walk`. Bots that only drive straight at people hid that the chase was over in ten seconds: time a call with a bot that plays well.
   Inside `asSuspect` the main suspect and the extra are swapped, so "the other one" has to come from `allSuspects(world)`. Real Calls are not in `voices.ts`: their lines go on the recording list by hand.
+- The drone call again (Dec 24): Eric liked the flying and "didn't know what to do". A new kind of play needs its goal, how far along it is and the
+  one next step on the screen the whole time (`hud/fpvHud.ts`), not in a briefing. Things worn on the head hang on `HumanView.headMount`: on the
+  neck joint they are lost inside a big head. What sits between two hands is placed after the pose is drawn, not before.
 - Hands, arms and what they hold belong together (Dec 24): `HAND_SIZE` (sim `skeleton.ts`) is the one place for how big people's hands are, and
   `AT_WHEEL` with `WHEEL_WRISTS` puts them on the steering wheel, 31 cm ahead of the seat in every vehicle. `handsOnWheel.test` and `holding.test` notice.
 - Hair, beards, cap rims and necklines met the skin in a chewed edge (Dec 24), because each corner of a body was one or the other. `edges.ts`

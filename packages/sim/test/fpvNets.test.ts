@@ -19,7 +19,7 @@ const netter = (w: World, i: 0 | 1, shoot = true): PlayerInput => {
 };
 const ready = (seed: number) => {
   const w = fpvCall(seed);
-  while (w.fpv!.phase === 'tour') step(w, emptyInput(w));
+  while (w.fpv!.phase !== 'fly') step(w, emptyInput(w));
   return w;
 };
 const run = (w: World, s: number, input: () => PlayerInput, until: () => boolean) => {
@@ -31,17 +31,22 @@ describe("the drone's nets", () => {
     let freed = 0;
     for (const seed of [1, 2, 3, 4]) {
       const w = ready(seed);
-      const [a, b] = w.fpv!.runners;
-      run(w, 40, () => netter(w, 0), () => !!a.net); // prettier-ignore
+      const f = w.fpv!;
+      // Shoulder to shoulder, either of them can be the one who gets it.
+      run(w, 40, () => netter(w, 0), () => f.runners.some((r) => r.net)); // prettier-ignore
+      const i = f.runners[0].net ? 0 : 1;
+      const [a, b] = [f.runners[i]!, f.runners[1 - i]!];
+      const d = i ? w.extras[0]! : w.driver;
       expect(a.net, `seed ${seed}`).toBeGreaterThan(0);
-      expect(w.driver.ragdoll).toBeTruthy();
+      expect(b.net, 'one net, one of them').toBe(0);
+      expect(d.ragdoll).toBeTruthy();
       const at = a.net;
       let helped = false;
       run(w, 14, () => emptyInput(w), () => { helped ||= b.mode === 'help'; return !a.net; }); // prettier-ignore
       if (helped && w.t - at < 12.5) freed++;
-      run(w, 6, () => emptyInput(w), () => w.driver.state === 'flee'); // prettier-ignore
-      expect(w.driver.state).toBe('flee');
-      expect(w.driver.hp).toBe(100);
+      run(w, 6, () => emptyInput(w), () => d.state === 'flee'); // prettier-ignore
+      expect(d.state).toBe('flee');
+      expect(d.hp).toBe(100);
       expect(w.litter!.some((l) => l.item === 'droneNet')).toBe(true);
     }
     expect(freed).toBeGreaterThan(1);

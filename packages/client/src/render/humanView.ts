@@ -80,6 +80,8 @@ export type HumanView = {
   /** Joint groups named like the sim skeleton, so wounds attach to the same pivot the sim reports. */
   pivots: Partial<Record<JointName, THREE.Object3D>>;
   head: THREE.Mesh;
+  /** What sits on the head hangs on this: it has the head's own size. */
+  headMount: THREE.Object3D;
   gun: THREE.Group;
   /** Which tool the gun hand shows (pistol, taser or spray), with its draw and kick. */
   tools: MateTools;
@@ -833,6 +835,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     tools,
     knife,
     phone,
+    headMount,
     pivots,
     bodyMeshes,
     carry,
