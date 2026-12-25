@@ -824,11 +824,13 @@ function offerCall(shift: Shift): void {
     siteId: c.siteId,
     district: districtOf(shift.level, c.siteId),
   }));
-  const pool = shift.opts.firstShift
-    ? fresh.length
-      ? fresh
-      : options
-    : paceOptions(shift.level, earlier, options);
+  // The finale goes where it goes: spreading it over the town sent the same far district every night.
+  const pool =
+    shift.opts.firstShift || bigNext(shift)
+      ? fresh.length
+        ? fresh
+        : options
+      : paceOptions(shift.level, earlier, options);
   if (!pool.length) {
     shift.nextCallAt = shift.t + 60;
     return;

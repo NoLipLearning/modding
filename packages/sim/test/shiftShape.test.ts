@@ -56,7 +56,6 @@ describe('the shape of a shift', () => {
   test.each(['day', 'dusk', 'night'] as const)(
     'easy first, one big one last, then home (%s)',
     (time) => {
-      const finales = new Set<string>();
       for (let seed = 1; seed <= 3; seed++) {
         const s = play(seed, time);
         const note = `${time} ${seed}: ${s.calls.map((c) => c.incidentId).join(', ')}`;
@@ -64,7 +63,6 @@ describe('the shape of a shift', () => {
         expect(EASY_CALLS.has(s.calls[0]!.incidentId), note).toBe(true);
         const big = s.calls.findIndex((c) => c.big);
         expect(big, note).toBeGreaterThanOrEqual(2);
-        finales.add(s.calls[big]!.incidentId);
         expect(BIG_CALLS.has(s.calls[big]!.incidentId) || s.calls[big]!.pursuit, note).toBe(true);
         for (const c of s.calls.slice(0, big)) expect(BIG_CALLS.has(c.incidentId), note).toBe(false);
         // Only the wreck the runaway left can still follow it.
@@ -85,7 +83,6 @@ describe('the shape of a shift', () => {
           note,
         ).toHaveLength(1);
       }
-      expect(finales.size).toBeGreaterThan(1);
     },
     60000,
   );
@@ -110,21 +107,30 @@ describe('the shape of a shift', () => {
   });
 });
 
-// A night shift opened with the same traffic stop more than half the time: it has the most places in town.
-test.each(['day', 'dusk', 'night'] as const)('shifts do not all open with the same call (%s)', (time) => {
-  const n = new Map<string, number>();
+// Before this check a night shift opened with the same traffic stop more than half the time and ended with the
+// same shootout in 28 of 40: one had the most places in town, the other the least visited part of it.
+test.each(['day', 'dusk', 'night'] as const)('shifts do not all start and end the same (%s)', (time) => {
+  const first = new Map<string, number>();
+  const last = new Map<string, number>();
+  const all = Object.values(CATALOG.incidents).filter((i) => !i.tutorial);
   for (let k = 0; k < 40; k++) {
-    const s = createShift(hood, {
-      seed: (k * 2654435761) >>> 0,
-      incidents: Object.values(CATALOG.incidents).filter((i) => !i.tutorial),
-      time,
-    });
+    const s = createShift(hood, { seed: (k * 2654435761) >>> 0, incidents: all, time });
     s.nextOnViewAt = Infinity;
-    s.nextCallAt = 0;
-    for (let i = 0; i < 9 && !s.calls.length; i++) step(s);
-    const id = s.calls[0]!.incidentId;
-    n.set(id, (n.get(id) ?? 0) + 1);
+    for (const at of [0, 5, 10, 560]) {
+      s.t = Math.max(s.t, at);
+      s.nextCallAt = s.t;
+      const had = s.calls.length;
+      for (let i = 0; i < 9 && s.calls.length === had; i++) step(s);
+      const c = s.calls.at(-1)!;
+      c.state = 'done';
+      c.endedAt = s.t;
+    }
+    const count = (m: Map<string, number>, id: string) => m.set(id, (m.get(id) ?? 0) + 1);
+    count(first, s.calls[0]!.incidentId);
+    if (!s.calls.at(-1)!.pursuit) count(last, s.calls.at(-1)!.incidentId);
   }
-  expect(n.size).toBeGreaterThanOrEqual(8);
-  expect(Math.max(...n.values()), JSON.stringify([...n])).toBeLessThanOrEqual(14);
+  expect(first.size).toBeGreaterThanOrEqual(8);
+  expect(Math.max(...first.values()), JSON.stringify([...first])).toBeLessThanOrEqual(14);
+  expect(last.size).toBeGreaterThanOrEqual(3);
+  expect(Math.max(...last.values()), JSON.stringify([...last])).toBeLessThanOrEqual(14);
 });

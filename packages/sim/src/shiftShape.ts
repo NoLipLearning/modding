@@ -76,7 +76,7 @@ function onePerCall<T extends { inc: { id: string } }>(options: T[], seed: numbe
 export function shapeOptions<T extends { inc: { id: string } }>(s: Shift, options: T[]): T[] {
   if (!shaped(s)) return options;
   const big = options.filter((o) => BIG_CALLS.has(o.inc.id));
-  if (bigNext(s)) return big.length ? big : options;
+  if (bigNext(s)) return big.length ? onePerCall(big, s.opts.seed) : options;
   const small = options.filter((o) => !BIG_CALLS.has(o.inc.id));
   const easy = small.filter((o) => EASY_CALLS.has(o.inc.id));
   if (!s.calls.length && easy.length) return onePerCall(easy, s.opts.seed);
