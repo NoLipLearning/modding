@@ -218,12 +218,14 @@ export function createFpvDrone(
     const b = body(si);
     if (!b) return false;
     if (n.since !== since || !n.parts) n.parts = measureBody(b.root, b.pivots);
+    // `by` themselves: off over their own head.
+    const self = by === si;
     const helper = by === undefined ? undefined : body(by);
     b.setNet('caught');
     helper?.setNet('pulling');
     // Round whoever pulls at it as well, but not round the arms that do.
-    const limbs = limbsOf(b, n.parts);
-    if (helper) limbs.push(...limbsOf(helper, partsOf(helper), false));
+    const limbs = limbsOf(b, n.parts, !self);
+    if (helper && !self) limbs.push(...limbsOf(helper, partsOf(helper), false));
     const floor = b.root.position.y;
     const dt = t - n.t;
     if (n.since !== since || dt < 0 || dt > 0.5) start(n, limbs, floor, t);
@@ -231,7 +233,7 @@ export function createFpvDrone(
     // It goes along with whoever wears it: somebody running doesn't run out from under it.
     const hips = b.pivots.hips!.getWorldPosition(new THREE.Vector3());
     if (n.hips && dt > 0 && dt <= 0.5)
-      n.cloth.shift(v.subVectors(hips, n.hips).multiplyScalar(helper ? 0.4 : 0.9));
+      n.cloth.shift(v.subVectors(hips, n.hips).multiplyScalar(helper && !self ? 0.4 : 0.9));
     n.hips = dt > 0.5 || dt < 0 ? undefined : hips;
     if (n.landed && !n.snags.length) waist(n, b.pivots.hips!);
     if (n.landed && t - since > 0.3) hook(n, b);
@@ -244,7 +246,9 @@ export function createFpvDrone(
       return { k: s.k, at: at.add(off.clampLength(0, give)), pull: s.pull };
     });
     const hooked = n.hooks.map((s) => ({ k: s.k, at: s.on.localToWorld(s.at.clone()), pull: s.pull }));
-    const caught = [...loose, ...hooked];
+    // Off over their own head: it stays put round them until the hands have the front of it up.
+    const up = self && n.held?.by === by && t - n.held.at > 0.42;
+    const caught = up ? [] : self ? loose : [...loose, ...hooked];
     if (!n.landed) {
       const left = LAND_S - (t - since);
       if (dt > 0) land(n, limbs[0]!, dt, left);

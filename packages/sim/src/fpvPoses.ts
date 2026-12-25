@@ -8,7 +8,19 @@ import { pullAt } from './fpvNetActs';
  * a swing with the bag, down behind a car, and bent over with nothing left.
  */
 export type FpvMode =
-  'run' | 'look' | 'duck' | 'swat' | 'hide' | 'help' | 'tangle' | 'hood' | 'fallen' | 'spent' | PairMode;
+  | 'run'
+  | 'look'
+  | 'duck'
+  | 'swat'
+  | 'hide'
+  | 'help'
+  | 'tangle'
+  | 'netrun'
+  | 'peel'
+  | 'hood'
+  | 'fallen'
+  | 'spent'
+  | PairMode;
 /** What two of them do together: pull the other one up, hold on to each other, stand like shop dummies, hide
  * behind the other one, and tiptoe off as if nothing happened. */
 type PairMode = 'tug' | 'hug' | 'statue' | 'shield' | 'sneak';
@@ -83,6 +95,12 @@ const BOOT_UP = over(BOOT_ON, { spineX: -0.3, headX: -0.25, shLx: -1.75, elL: -0
 // Inside one: both hands out against it with the knees together, and blind under it, feeling about.
 const TANGLE = pose({ ...crouched(0.45), spineX: 0.15, headX: -0.15, shLx: -1.6, shLz: 0.75, elL: -0.7, shRx: -1.6, shRz: -0.75, elR: -0.7 }); // prettier-ignore
 const HOOD = pose({ ...crouched(0.25), spineX: -0.08, headX: -0.2, shLx: -1.5, shLz: 0.25, elL: -0.15, shRx: -1.5, shRz: -0.25, elR: -0.15 }); // prettier-ignore
+
+// Running on in one, and getting out of it: both hands to the edge at the waist, up over the head, and away behind.
+const NETRUN = pose({ spineX: 0.32, headX: -0.1, shLx: -1.45, shLz: 0.6, elL: -1.0, shRx: -1.45, shRz: -0.6, elR: -1.0 }); // prettier-ignore
+const EDGE = pose({ spineX: 0.42, headX: 0.25, shLx: -0.35, shLz: 0.12, elL: -0.75, shRx: -0.35, shRz: -0.12, elR: -0.75 }); // prettier-ignore
+const OVERHEAD = pose({ spineX: 0.05, headX: 0.3, shLx: -2.85, shLz: 0.3, elL: -0.35, shRx: -2.85, shRz: -0.3, elR: -0.35 }); // prettier-ignore
+const BEHIND_HEAD = pose({ spineX: 0.38, headX: 0.35, shLx: -3.1, shLz: 0.5, elL: -1.5, shRx: -3.1, shRz: -0.5, elR: -1.5 }); // prettier-ignore
 
 // 5: elbows out and flapping. 6: a hand over the eyes and the other one feeling the way.
 const CHICKEN = pose({ spineX: 0.42, headX: -0.3, shLx: -0.35, shLz: 1.15, elL: -2.2, shRx: -0.35, shRz: -1.15, elR: -2.2 }); // prettier-ignore
@@ -268,6 +286,25 @@ function shape(
       add(o, 'shLx', 0.35 * l + 0.08 * sin(t * 43) * l);
       add(o, 'shRx', 0.35 * r + 0.08 * sin(t * 41) * r);
       return o;
+    }
+    case 'netrun': {
+      const o = mix(RUN, NETRUN, t / 0.15);
+      // Legs run, arms look for the way out: one shoves out and is snapped back, then the other.
+      const [l, r] = [punch(t * 1.9), punch(t * 1.9 + 0.5)];
+      add(o, 'elL', 0.8 * l - 0.7 * (1 - l));
+      add(o, 'elR', 0.8 * r - 0.7 * (1 - r));
+      add(o, 'shLx', -0.45 * l + 0.07 * sin(t * 43) * l);
+      add(o, 'shRx', -0.45 * r + 0.07 * sin(t * 41) * r);
+      add(o, 'spineY', 0.35 * sin(t * 6));
+      add(o, 'headY', 0.45 * sin(t * 8.5));
+      return o;
+    }
+    case 'peel': {
+      const e = (from: number, secs: number) => {
+        const k = Math.min(1, Math.max(0, (t - from) / secs));
+        return k * k * (3 - 2 * k);
+      };
+      return mix(mix(mix(NETRUN, EDGE, e(0, 0.18)), OVERHEAD, e(0.3, 0.26)), BEHIND_HEAD, e(0.62, 0.3));
     }
     case 'hood': {
       const o = mix(HAUL, HOOD, t / 0.25);

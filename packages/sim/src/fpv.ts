@@ -5,7 +5,7 @@ import { standUp } from './driver/struggle';
 import { roll } from './fpvDice';
 import { CAR_ROOF } from './ragdoll/carSolid';
 import { NET_EVERY, NET_MAX, NET_START, netOpen, rescue, updateNets, type NetShot } from './fpvNets';
-import { blunder, helperWalk, type Rescue } from './fpvNetActs';
+import { blunder, helperWalk, runsInNet, type Rescue } from './fpvNetActs';
 import { fpvPose, HOP, SPIN, VARIANTS, type FpvMode } from './fpvPoses';
 import {
   OPEN_S,
@@ -528,9 +528,9 @@ export function fpvRun(world: World): { pose: number[]; yaw: number; rate: numbe
     const hover = Math.hypot(f.vel.x, f.vel.z) < 3.4 && near < 2.6 && f.pos.y < 3 && !f.spareAt;
     const helping = rescue(world, i);
     // The one in front picks the way. The other one stays at their elbow.
-    const leads = i === 0 || mate.out || mate.net > 0;
+    const leads = i === 0 || mate.out || (mate.net > 0 && !runsInNet(mate.mode));
     const down = !mate.out && !mate.net && mate.mode === 'fallen';
-    if (!helping && world.t > r.until && r.mode !== 'run') {
+    if (!helping && world.t > r.until && r.mode !== 'run' && !runsInNet(r.mode)) {
       const together = r.mode === 'hide' && !leads && mate.mode === 'hide';
       const nerve = !(near < 4.5 && roll(f) < DT * 3) && world.t < r.at + 6;
       if (
@@ -624,6 +624,8 @@ export function fpvRun(world: World): { pose: number[]; yaw: number; rate: numbe
         } else nextGoal(world, i);
       }
     }
+    // Can't see where they are going in there.
+    if (r.mode === 'netrun') yaw += 0.3 * Math.sin(world.t * 6);
     // Round and round with the arms out.
     if (r.mode === 'duck' && r.v === SPIN) yaw = d.yaw + 1.5;
   }
@@ -1141,7 +1143,7 @@ export type FpvFrame = {
   /** Nets in the air: where, which way, how far open. */
   nets?: { pos: Vec3; yaw: number; pitch: number; open: number }[];
   /** Runners under a net, and since when. */
-  netted?: { si: number; at: number; by?: number }[];
+  netted?: { si: number; at: number; by?: number; up?: true }[];
   /** A net coming off `from`: into the hands of `by` (-1: nobody), or over their head (`on`), and down at `to`. */
   shed?: { at: number; from: number; by: number; on: boolean; to: Vec3 };
 };
@@ -1182,7 +1184,20 @@ export function fpvFrame(world: World): FpvFrame | undefined {
     ...(f.runners.some((r) => r.net)
       ? {
           netted: f.runners.flatMap((r, si) =>
-            r.net ? [{ si, at: r.net, ...(f.runners[1 - si]!.mode === 'help' ? { by: 1 - si } : {}) }] : [],
+            r.net
+              ? [
+                  {
+                    si,
+                    at: r.net,
+                    ...(r.mode === 'peel'
+                      ? { by: si }
+                      : f.runners[1 - si]!.mode === 'help'
+                        ? { by: 1 - si }
+                        : {}),
+                    ...(runsInNet(r.mode) ? { up: true as const } : {}),
+                  },
+                ]
+              : [],
           ),
         }
       : {}),

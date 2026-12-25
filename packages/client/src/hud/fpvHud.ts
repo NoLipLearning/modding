@@ -213,6 +213,8 @@ export function nextStep(f: Fpv, t: number, help?: FpvHelp): string {
   const netted = f.netted?.[0]?.si;
   if (netted !== undefined) {
     const other = help.names[1 - netted] ?? 'THE OTHER ONE';
+    // Still running: it is off again in a few seconds.
+    if (f.netted![0]!.up) return f.ammo ? `QUICK! NET ${other} TOO!` : 'SAVE UP TWO NETS TO CATCH THEM BOTH.';
     return f.ammo
       ? `${help.names[netted]} IS STUCK. NOW NET ${other}!`
       : `${help.names[netted]} IS STUCK. FLY CLOSE PAST ${other} TO LOAD A NET.`;
@@ -276,7 +278,7 @@ function mark(ctx: CanvasRenderingContext2D, m: FpvMark, full: number, t: number
   const px = Math.max(15, Math.min(24, 150 / Math.max(m.dist, 1)));
   const cell = px * 0.42;
   const w = full * cell;
-  osd(ctx, m.netted ? `${m.name}: STUCK` : m.name, m.x, m.y - cell - 5, px, 'center', ink);
+  osd(ctx, m.netted ? `${m.name}: NETTED` : m.name, m.x, m.y - cell - 5, px, 'center', ink);
   ctx.fillStyle = 'rgba(0,0,0,.65)';
   ctx.fillRect(m.x - w / 2 - 2, m.y - cell - 1, w + 4, cell + 2);
   for (let i = 0; i < m.bag; i++) {
