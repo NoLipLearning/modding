@@ -26,7 +26,47 @@ const run = (w: World, s: number, input: () => PlayerInput, until: () => boolean
   for (let k = 0; k < 30 * s && !until(); k++) step(w, input());
 };
 
+/** The catch that takes somebody down, whatever the dice said. */
+const goesDown = (w: World, i: 0 | 1) => {
+  const r = w.fpv!.runners[i];
+  if (r.mode === 'netrun') Object.assign(r, { mode: 'tangle', at: w.t, until: w.t + 10 });
+};
+
 describe("the drone's nets", () => {
+  it('mostly leaves them running in it, and off it comes over the head in one go (Eric, Dec 25)', () => {
+    let ran = 0;
+    const N = 40;
+    for (let seed = 1; seed <= N; seed++) {
+      const w = ready(seed);
+      const f = w.fpv!;
+      const p = w.driver.pos;
+      f.nets.push({ pos: { ...p, y: p.y + 0.8 }, vel: { x: 0, y: -0.1, z: 0 }, at: w.t - 1 });
+      run(w, 0.3, () => emptyInput(w), () => f.runners.some((r) => r.net)); // prettier-ignore
+      const i = f.runners[0].net ? 0 : 1;
+      const r = f.runners[i]!;
+      const d = i ? w.extras[0]! : w.driver;
+      if (r.mode !== 'netrun') continue;
+      ran++;
+      const at = w.t;
+      let went = 0;
+      let peeled = false;
+      for (let k = 0; k < 30 * 6 && r.net; k++) {
+        const was = { ...d.pos };
+        step(w, emptyInput(w));
+        went += Math.hypot(d.pos.x - was.x, d.pos.z - was.z);
+        peeled ||= (r.mode as string) === 'peel';
+        expect(d.ragdoll, `seed ${seed}`).toBeNull();
+      }
+      expect(peeled).toBe(true);
+      expect(w.t - at).toBeLessThan(4.2);
+      expect(went, `seed ${seed}`).toBeGreaterThan(4);
+      run(w, 2, () => emptyInput(w), () => !f.shed); // prettier-ignore
+      expect(w.litter!.some((l) => l.item === 'droneNet')).toBe(true);
+    }
+    expect(ran / N).toBeGreaterThan(0.6);
+    expect(ran / N).toBeLessThan(0.9);
+  });
+
   it('takes somebody down unhurt, and the other one comes back and gets them out', () => {
     let freed = 0;
     for (const seed of [1, 2, 3, 4]) {
@@ -40,12 +80,13 @@ describe("the drone's nets", () => {
       expect(a.net, `seed ${seed}`).toBeGreaterThan(0);
       expect(b.net, 'one net, one of them').toBe(0);
       const at = a.net;
+      goesDown(w, i);
       // On their feet in it for a moment, then down.
       run(w, 2, () => emptyInput(w), () => !!d.ragdoll); // prettier-ignore
       expect(d.ragdoll).toBeTruthy();
       let helped = false;
       run(w, 18, () => emptyInput(w), () => { helped ||= b.mode === 'help'; return !a.net; }); // prettier-ignore
-      if (helped && w.t - at < 16.5) freed++;
+      if (helped && w.t - at < 9.5) freed++;
       run(w, 6, () => emptyInput(w), () => d.state === 'flee'); // prettier-ignore
       expect(d.state).toBe('flee');
       expect(d.hp).toBe(100);
@@ -71,6 +112,7 @@ describe("the drone's nets", () => {
       const i = f.runners[0].net ? 0 : 1;
       const [a, b] = [f.runners[i]!, f.runners[1 - i]!];
       const [d, h] = i ? [w.extras[0]!, w.driver] : [w.driver, w.extras[0]!];
+      goesDown(w, i);
       expect([a.mode, d.ragdoll]).toEqual(['tangle', null]);
       let down = 0;
       for (let k = 0; k < 30 * 20 && (a.net || f.shed); k++) {
@@ -158,6 +200,7 @@ describe("the drone's nets", () => {
     w.fpv!.nets.push({ pos: { ...p, y: p.y + 0.8 }, vel: { x: 0, y: -0.1, z: 0 }, at: w.t - 0.4 });
     for (let k = 0; k < 5 && !w.fpv!.runners[i].net; k++) step(w, emptyInput(w));
     expect(w.fpv!.runners[i].net).toBeGreaterThan(0);
+    goesDown(w, i);
   };
 
   it('holds somebody who was just getting up', () => {

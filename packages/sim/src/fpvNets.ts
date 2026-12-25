@@ -2,14 +2,14 @@ import { clamp, dist2d, heightAt, type Vec3 } from '@ci/shared';
 import { say } from './dialogue/floor';
 import { drop, finish, mode, trip, who, yell, type Fpv } from './fpv';
 import { roll } from './fpvDice';
-import { HOOD_S, RESCUES, TANGLE_S, TRIES, TRY_S } from './fpvNetActs';
+import { HOOD_S, NETRUN_S, PEEL_S, RESCUES, runsInNet, TANGLE_S, TRIES, TRY_S } from './fpvNetActs';
 import { geometryNow } from './stopCar';
 import { DT, type PlayerInput, type World } from './types';
 
 /**
- * The net launcher under the drone. A net flies where the camera points, opens in the air and takes whoever it
- * lands on off their feet: a loose fall, then thrashing about under it. The other one comes back to pull them out,
- * which is the moment to catch both. Nets come back by flying close: every third pass loads one.
+ * The net launcher under the drone. A net flies where the camera points and opens in the air. Whoever it lands on
+ * mostly runs on in it and has it off over their head a few seconds later. Now and then it takes them off their feet:
+ * a loose fall, thrashing about under it, and the other one comes back to pull them out. Both at once wins it. Nets come back by flying close: every third pass loads one.
  */
 export type NetShot = { pos: Vec3; vel: Vec3; at: number };
 export const NET_MAX = 4;
@@ -17,9 +17,11 @@ export const NET_START = 1;
 /** Close passes it takes to load another. */
 export const NET_EVERY = 3;
 /** Seconds somebody needs to get out from under one alone. */
-const ALONE_S = 17;
+const ALONE_S = 10;
+/** How often it takes somebody down. The rest of the time they keep running. */
+const FALLS = 0.25;
 /** The other one is this long gone before it sinks in, and comes back (seconds after the catch). */
-const MISSED_S = TANGLE_S + 2.3;
+const MISSED_S = TANGLE_S + 1.3;
 const SPEED = 21;
 const OPEN_S = 0.22;
 const EVERY_S = 0.7;
@@ -72,6 +74,7 @@ function shoot(world: World, f: Fpv): void {
 
 function caught(world: World, f: Fpv, i: 0 | 1): void {
   const r = f.runners[i];
+  const other = f.runners[1 - i]!;
   r.net = world.t;
   r.pulls = 0;
   r.fit = Math.floor(roll(f) * 4);
@@ -84,11 +87,15 @@ function caught(world: World, f: Fpv, i: 0 | 1): void {
   // Somebody halfway up again goes back down under it.
   if (r.mode === 'fallen') {
     if (who(world, i)!.state !== 'prone') trip(world, i);
-  } else mode(world, r, 'tangle', ALONE_S);
-  r.until = world.t + ALONE_S;
+  } else if (other.net || other.out || roll(f) < FALLS) mode(world, r, 'tangle', ALONE_S);
+  else mode(world, r, 'netrun', NETRUN_S + roll(f));
+  if (!runsInNet(r.mode)) r.until = world.t + ALONE_S;
   yell(world, i, 'netted', true);
-  const other = f.runners[1 - i]!;
-  if (other.net || other.out) return finish(world, f, 'netted');
+  if (other.net || other.out) {
+    // That is both of them: the one still running in theirs goes down as well.
+    if (runsInNet(other.mode)) mode(world, other, 'tangle', ALONE_S);
+    return finish(world, f, 'netted');
+  }
   other.goal = null;
   const lines = world.incident.fpv!.net;
   say(
@@ -103,15 +110,17 @@ export function freeNet(world: World, i: 0 | 1, by: 0 | 1 | -1 = -1, on = false)
   const f = world.fpv!;
   const r = f.runners[i];
   if (!r.net) return;
-  if (r.mode === 'tangle') mode(world, r, 'run', 0);
+  const ran = runsInNet(r.mode);
+  if (r.mode === 'tangle' || ran) mode(world, r, 'run', 0);
   dropShed(world, f);
   const at = who(world, i)!.pos;
   r.net = 0;
   r.until = world.t;
   r.safe = world.t + 2;
-  // Thrown off to one side, or past whoever pulled.
-  const a = roll(f) * 6.28;
-  let to = { x: at.x + Math.cos(a) * 0.9, y: 0, z: at.z + Math.sin(a) * 0.9 };
+  // Thrown off to one side, back over the shoulder of somebody running, or past whoever pulled.
+  const a = ran ? who(world, i)!.yaw + Math.PI : roll(f) * 6.28;
+  const far = ran ? 0.6 : 0.9;
+  let to = { x: at.x + Math.sin(a) * far, y: 0, z: at.z + Math.cos(a) * far };
   if (by >= 0) {
     const h = who(world, by)!.pos;
     const l = dist2d(h, at) || 1;
@@ -208,7 +217,9 @@ export function updateNets(world: World, f: Fpv, input: PlayerInput): void {
   wear(world, f);
   for (const i of [0, 1] as const) {
     const r = f.runners[i];
-    if (r.net && (r.out || world.t >= r.until)) freeNet(world, i);
+    if (!r.net || (!r.out && world.t < r.until)) continue;
+    if (r.mode === 'netrun' && !r.out) mode(world, r, 'peel', PEEL_S);
+    else freeNet(world, i);
   }
 }
 

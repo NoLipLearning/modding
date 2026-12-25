@@ -48,6 +48,9 @@ function pilot(w: World): PlayerInput {
     const p = body(on).pos;
     if (!f.caught && w.t > f.at + 1)
       f.nets.push({ pos: { ...p, y: p.y + 1.7 }, vel: { x: 0, y: -3, z: 0 }, at: w.t - 0.4 });
+    // `fall=1`: always the catch that takes them down.
+    const r = f.runners[on]!;
+    if (q.has('fall') && r.mode === 'netrun') Object.assign(r, { mode: 'tangle', until: w.t + 10 });
     return { ...emptyInput(w), jump: f.pos.y < 7, yaw: f.yaw };
   }
   const net = how === 'net' && (f.ammo > 0 || w.t < 4);

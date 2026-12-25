@@ -19,7 +19,7 @@ describe('the next step in the drone call', () => {
     for (const marks of [[], [mark(4)], [mark(20)], [mark(6, 1)]])
       for (const swipes of [0, 1, 6])
         for (const ammo of [0, 2])
-          for (const netted of [undefined, [{ si: 0 }], [{ si: 1 }]] as F['netted'][])
+          for (const netted of [undefined, [{ si: 0 }], [{ si: 1 }], [{ si: 1, up: true }]] as F['netted'][])
             for (let t = 0; t < 30; t += 3) {
               const s = nextStep(
                 fly({ swipes, ammo, speed: t, ...(netted ? { netted } : {}) }),

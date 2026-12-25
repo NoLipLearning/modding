@@ -15,11 +15,16 @@ import type { World } from './types';
 export const RESCUES = ['haul', 'unwind', 'legs', 'boot'] as const;
 export type Rescue = (typeof RESCUES)[number];
 /** Seconds one try takes, and how many it takes. */
-export const TRY_S = 1.9;
-export const TRIES = 3;
+export const TRY_S = 1.4;
+export const TRIES = 2;
 /** On their feet in it before they go over, and blind under it when it lands on the wrong one (seconds). */
 export const TANGLE_S = 1.25;
 export const HOOD_S = 2;
+/** Running on in it, and then off with it over the head in one go (seconds). */
+export const NETRUN_S = 2;
+export const PEEL_S = 1.1;
+/** In a net and still on their feet, running. */
+export const runsInNet = (m: string): boolean => m === 'netrun' || m === 'peel';
 /** Each way of fighting it lasts this long. */
 const FIT_S = 1.7;
 /** Pulls per second (radians). */
