@@ -31,7 +31,7 @@ export function fpvMarks(w: World, f: NonNullable<Frame['fpv']>, project: Projec
       // Under the goal box, never on it.
       // Right in front of the lens there is no doubt who it is, and the name would sit on something else.
       if (inside && base.dist < 1.8) return [];
-      if (inside) return [{ ...base, x: p.x, y: Math.max(246, p.y) }];
+      if (inside) return [{ ...base, x: p.x, y: Math.max(264, p.y) }];
       const right = dx * Math.cos(f.yaw) - dz * Math.sin(f.yaw);
       return [{ ...base, x: 0, y: H / 2 - 70 + si * 52, edge: right < 0 ? -1 : 1 }];
     });

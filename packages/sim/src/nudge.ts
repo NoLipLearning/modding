@@ -14,7 +14,17 @@ import type { PlayerInput, World } from './types';
 export const NUDGE_AT = [40, 80, 150] as const;
 
 /** Events that count as moving the call along (things the officer does; not timers). */
-const PROGRESS = new Set(['objective', 'cmd', 'ask', 'cuffed', 'search', 'secured', 'note']);
+const PROGRESS = new Set([
+  'objective',
+  'cmd',
+  'ask',
+  'cuffed',
+  'search',
+  'secured',
+  'note',
+  'fpvPhase',
+  'fpvSwipe',
+]);
 
 const OPENERS = [
   (x: string) => `Unit 12, the Sergeant is watching your feed live. He says ${x}.`,
