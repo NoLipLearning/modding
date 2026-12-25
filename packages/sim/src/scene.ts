@@ -25,7 +25,7 @@ import { applyImpulse } from './ragdoll/forces';
 import { breakOut } from './driver/shootout';
 import { nearestPlayer } from './player';
 import { COMMANDS, radioCall } from './commands';
-import { say, sceneLine, type Line, type SpokenEvent } from './dialogue/floor';
+import { roughSeconds, say, sceneLine, type Line, type SpokenEvent } from './dialogue/floor';
 import { dropGun, dropPhone, pullOut, setState, startExit, turnForCuffs } from './driver/actions';
 import { GENTLE, isPaced, paceGap, type PaceLine } from './dialogue/pace';
 import { CAM_OFF_SECONDS, checkCondition, endMission, fillLine, hasCamOff, raiseFlag } from './mission';
@@ -38,7 +38,7 @@ import { officerWho } from './others';
 import { actBeat, endDoing, faceFresh, faceUntil, personOf, placeOf, runAct } from './stage';
 import { canAct, canGesture, safeBeat } from './dialogue/gestures';
 import { faceTrouble, whileWaiting } from './dialogue/attention';
-import { LINGER } from './dialogue/reactions';
+import { FACE_FIRST, faceFirst, LINGER } from './dialogue/reactions';
 import { standUp } from './driver/struggle';
 import { freshLine } from './driver/lines';
 import { sendPassing } from './passing';
@@ -127,6 +127,8 @@ export type SceneState = {
   mute?: number;
   /** The next line starts before the last one has ended, and both are heard (dialogue/pace.ts). */
   lap?: true;
+  /** The line whose speaker's face has already answered: part and step (`faceFirst`). */
+  led?: string;
 };
 
 /** The usual silence between two lines. */
@@ -1294,6 +1296,28 @@ function lineNext(
   return undefined;
 }
 
+/** Whoever speaks next hears it first: their face goes just ahead of their words. */
+function leadFace(world: World): void {
+  const s = world.scene!;
+  const at = `${s.on}:${s.node}:${s.step}`;
+  if (s.led === at) return;
+  const st = lineNext(world, nodeNow(world), s.step);
+  if (!st || st.beats) return;
+  const soon = s.at - world.t + Math.max(0, st.gap === undefined ? 0 : st.gap - GAP);
+  if (soon > FACE_FIRST) return;
+  const face = (readActing(st.acting ?? '') ?? []).find(
+    (b) => b.face && !b.on && (b.who ?? st.who) === st.who,
+  );
+  // A line picked out of several isn't known yet: only the face the script gives it.
+  const raw = typeof st.say === 'string' ? fillLine(world, st.say) : face ? '' : undefined;
+  const e = lineFor(st.who, raw ?? '', s.by);
+  if (raw === undefined || e.type !== 'speak' || e.who === 'officer' || !person(world, st.who)) s.led = at;
+  else if (
+    faceFirst(world, e, soon + (raw ? roughSeconds(world, { ...e, t: world.t }) : 2), face?.face ?? undefined)
+  )
+    s.led = at;
+}
+
 export function updateScene(world: World): void {
   const s = world.scene;
   if (!s || world.mission.endReason === 'scene') return;
@@ -1342,6 +1366,7 @@ export function updateScene(world: World): void {
     s.at = world.t + speak(world, def.with ?? 'driver', freshLine(world, 'refuse')) + GAP;
     if (s.forkAt >= 0 && (s.butIn ?? 0) <= BUT_IN) s.forkAt = s.at;
   }
+  if (world.t < s.at) leadFace(world);
   // Parts can be empty, so it is the number of them that is limited, not the time.
   for (let hops = 0; s.on >= 0 && world.t >= s.at && hops < 60; hops++) {
     const n = nodeNow(world);

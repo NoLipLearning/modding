@@ -148,20 +148,54 @@ function officerSays(world: World, e: SpokenEvent, duration: number): void {
   const name = loud ? 'yelling' : (faceOfLine(e.text) ?? plainFace(e.text));
   if (name && !faceFresh(world, who)) faceUntil(world, who, name, world.t + duration + (loud ? 0.4 : LINGER));
 }
+/** How long before the first word a face shows what it has just heard (Eric, Dec 25). */
+export const FACE_FIRST = 0.45;
+/** Who says a line, as the stage knows them ('' for somebody who isn't standing here). */
+const speakerOf = (world: World, e: Pick<Extract<SpokenEvent, { type: 'speak' }>, 'who' | 'civ' | 'si'>) =>
+  e.who === 'civilian'
+    ? (e.civ ?? '')
+    : e.who === 'driver'
+      ? e.si
+        ? `extra${e.si}`
+        : 'driver'
+      : e.who === 'medic'
+        ? talkingMedic(world)
+        : '';
+/**
+ * The face hears it before the mouth answers: called when a line is about to start, `secs` before its end.
+ * `acting`: the face the script gave the line. Returns false while an earlier face is too fresh to change.
+ */
+export function faceFirst(
+  world: World,
+  e: Omit<Extract<SpokenEvent, { type: 'speak' }>, 't'>,
+  secs: number,
+  acting?: Expression,
+): boolean {
+  if (world.incident.real) return true;
+  const who = speakerOf(world, e);
+  const p = who ? personOf(world, who) : undefined;
+  if (!who || (p && p.hp <= 0)) return true;
+  if (faceFresh(world, who)) return false;
+  const guess = faceOfLine(e.text);
+  const own = p && 'temper' in p ? p : undefined;
+  if (own && guess && !acting) {
+    if (own.slump) return true;
+    const cue = nextReaction(own, world.t, secs, { line: e.text });
+    if (cue) {
+      own.reaction = cue;
+      world.floor.led = { who, text: e.text };
+    }
+    return true;
+  }
+  const name = acting ?? guess ?? plainFace(e.text, own?.temper.kind);
+  faceUntil(world, who, name, world.t + secs + LINGER);
+  return true;
+}
 export function reactToTurn(world: World, e: SpokenEvent, duration: number) {
   if (e.type === 'cmd' || e.type === 'ask' || (e.type === 'speak' && e.who === 'officer'))
     officerSays(world, e, duration);
   if (e.type === 'speak' && !world.incident.real) {
-    const who =
-      e.who === 'civilian'
-        ? (e.civ ?? '')
-        : e.who === 'driver'
-          ? e.si
-            ? `extra${e.si}`
-            : 'driver'
-          : e.who === 'medic'
-            ? talkingMedic(world)
-            : '';
+    const who = speakerOf(world, e);
     // Still in the face of their last line: it goes on. A bystander's comes from the words.
     const p = who ? personOf(world, who) : undefined;
     const own = p && 'temper' in p ? p : undefined;
@@ -185,6 +219,20 @@ export function reactToTurn(world: World, e: SpokenEvent, duration: number) {
   const i = e.si ?? 0;
   const d = i === world.si ? world.driver : world.extras[(i || world.si) - 1];
   if (!d || d.hp <= 0 || d.slump) return;
+  const led = world.floor.led;
+  delete world.floor.led;
+  if (
+    led &&
+    d.reaction &&
+    'line' in turn &&
+    led.text === turn.line &&
+    led.who === (i ? `extra${i}` : 'driver')
+  ) {
+    // His face got there first: it goes on, for as long as the words take.
+    const until = Math.max(d.reaction.until, world.t + duration);
+    d.reaction = { ...d.reaction, until, release: until + 1.1 };
+    return;
+  }
   const cue = nextReaction(d, world.t, duration, turn);
   if (cue) d.reaction = cue;
 }

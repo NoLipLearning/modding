@@ -23,6 +23,7 @@ import {
   POSES,
   ragdollSkeleton,
   rollLook,
+  streetLook,
   walkerId,
   walkerIndex,
   walkerWho,
@@ -1157,8 +1158,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       const blendDt = Math.min(0.1, Math.max(0, f.t - walkerBlendT));
       walkerBlendT = f.t;
       while (walkers.length < ws.length) {
-        // Passers-by roll an outfit and a build too (plan C8), the same for everyone who sees them.
-        const h = createHumanView(rollLook(walkers.length * 7919 + 13, 'walker'), scene);
+        // Passers-by are dressed by hand (`streetLook`), the same for everyone who sees them.
+        const h = createHumanView(streetLook(walkers.length), scene);
         h.gun.visible = h.phone.visible = h.knife.visible = false;
         walkers.push(h);
       }
