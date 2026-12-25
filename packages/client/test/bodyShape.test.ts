@@ -35,8 +35,41 @@ describe("women's tops and sizes (Eric, Dec 23)", () => {
       for (let d = 0; d < 0.35; d += 0.001) if (seg('spine').sample(0.1, 0.3, d, v) < 0) z = d;
       return z;
     });
-    expect(front[1]! - front[0]!).toBeGreaterThan(0.02);
-    expect(front[2]! - front[1]!).toBeGreaterThan(0.02);
+    expect(front[1]! - front[0]!).toBeGreaterThan(0.01);
+    expect(front[2]! - front[1]!).toBeGreaterThan(0.01);
+  });
+
+  // Eric, Dec 25: "Why do some of the boobs look so weirdly big shaped again?"
+  it('every chest is part of the body: no balls standing off it, wider than it, or with a ledge under them', () => {
+    const sample = seg('spine').sample;
+    const base = { ...variantFor(looks('f')[0]!), wear: undefined, neckline: undefined };
+    const front = (v: ReturnType<typeof variantFor>, x: number, y: number) => {
+      let z = 0;
+      for (let d = 0; d < 0.35; d += 0.001) if (sample(x, y, d, v) < 0) z = d;
+      return z;
+    };
+    for (const old of [undefined, true])
+      for (const belly of [0, 1, 2] as const)
+        for (const bust of [0, 1, 2] as const) {
+          const v = { ...base, belly, bust, old };
+          const flat = { ...v, fem: false };
+          const name = `belly ${belly} bust ${bust} ${old ? 'old' : ''}`;
+          for (let y = 0.16; y < 0.44; y += 0.01) {
+            for (const x of [0, 0.04, 0.08, 0.12, 0.16])
+              expect(front(v, x, y) - front(flat, x, y), `${name} stands off`).toBeLessThan(0.085);
+            // Never steeper than a slope: a ball has an overhang under it.
+            expect(Math.abs(front(v, 0.09, y) - front(v, 0.09, y - 0.01)), `${name} ledge`).toBeLessThan(
+              0.016,
+            );
+            // The cloth spans the middle instead of diving between two balls.
+            expect(front(v, 0.09, y) - front(v, 0, y), `${name} gap`).toBeLessThan(0.03);
+          }
+          let wide = 0;
+          for (let y = 0.16; y < 0.4; y += 0.01)
+            for (let z = 0; z < 0.25; z += 0.01)
+              for (let x = 0.15; x < 0.28; x += 0.002) if (sample(x, y, z, v) < 0) wide = Math.max(wide, x);
+          expect(wide, `${name} width`).toBeLessThan(0.216); // the shoulders are 0.212
+        }
   });
 
   it('a cut neckline shows skin, and men keep their collars', () => {

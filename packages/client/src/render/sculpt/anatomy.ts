@@ -28,9 +28,9 @@ export type Variant = {
   belly: 0 | 1 | 2;
   /** Shirt: 0 plain, 1 striped, 2 zip jacket. */
   shirt: 0 | 1 | 2;
-  /** A woman: a comically big chest, a nipped waist and wider hips (Eric, Dec 20). */
+  /** A woman: her own chest, a nipped waist and wider hips. */
   fem?: boolean;
-  /** A woman's chest: 0 small, 1 medium, 2 large (missing: large). */
+  /** A woman's chest: 0 small, 1 medium, 2 large (missing: medium). */
   bust?: 0 | 1 | 2;
   neckline?: Neckline;
   /** The shirt hangs loose over the waistband instead of being tucked into a belt. */
@@ -350,6 +350,14 @@ function waistHalf(y: number, v: Variant): [number, number] {
   return HALF;
 }
 
+/** A woman's chest, by size: the fullest point's distance from the middle, height, depth and roundness. */
+const BUST = [
+  [0.082, 1.36, 0.066, 0.076],
+  [0.084, 1.352, 0.08, 0.081],
+  [0.086, 1.344, 0.094, 0.086],
+] as const;
+const BUST_OLD = [0.082, 1.3, 0.076, 0.084] as const;
+
 /** The bare trunk (shirt surface), without anything worn over it. */
 function trunk(x: number, y: number, z: number, v: Variant): number {
   const ax = Math.abs(x);
@@ -368,17 +376,13 @@ function trunk(x: number, y: number, z: number, v: Variant): number {
   t = smin(t, cone(ax, y, z, 0.035, 1.575, -0.015, 0.215, 1.55, -0.01, 0.062, 0.056), 0.06); // traps
   if (v.old) t = smin(t, ell(x, y, z, 0, 1.5, -0.085, 0.15, 0.1, 0.075), 0.06); // a rounded back
   if (v.fem) {
-    // The chest: two big round lumps, goofy rather than sexy, like the big head and the mitts. They stay
-    // inside the sim's torso hit zone, so a round that hits them hits the torso and carves them.
-    // An older woman's is lower, softer and part of one round front.
-    const bust = v.old
-      ? ell(ax, y, z, 0.085, 1.275, 0.085 + 0.012 * b, 0.115, 0.1, 0.085)
-      : v.bust === 0
-        ? ell(ax, y, z, 0.088, 1.365, 0.088 + 0.01 * b, 0.092, 0.085, 0.066)
-        : v.bust === 1
-          ? ell(ax, y, z, 0.098, 1.352, 0.112 + 0.01 * b, 0.108, 0.1, 0.085)
-          : ell(ax, y, z, 0.11, 1.34, 0.135 + 0.01 * b, 0.125, 0.115, 0.105);
-    t = smin(t, bust, v.old ? 0.07 : 0.03);
+    // The chest slopes out from under the collarbone to its fullest point and runs softly back into the
+    // ribs, and the cloth spans the middle. It used to be two balls stuck on the front, which stood out as
+    // knobs when she bent over or lay down (Eric, Dec 25). It stays inside the shoulders' width and the
+    // sim's torso hit zone. An older woman's is lower and softer.
+    const [bx, by, bz, r] = v.old ? BUST_OLD : BUST[v.bust ?? 1];
+    const side = (sx: number) => cone(sx, y, z, bx * 0.8, by + 0.11, 0.055, bx, by, bz + 0.01 * b, 0.055, r);
+    t = smin(t, smin(side(x), side(-x), 0.07), 0.07);
   }
   return t;
 }
@@ -506,7 +510,7 @@ function spineSdf(x: number, y: number, z: number, v: Variant): number {
  * (Eric, Dec 20: "more detail and fitting to their body").
  */
 const shape = (v: Variant) =>
-  `${v.belly}${v.fem ? `f${v.bust ?? 2}` : ''}${v.old ? 'o' : ''}${v.loose ? 'l' : ''}`;
+  `${v.belly}${v.fem ? `f${v.bust ?? 1}` : ''}${v.old ? 'o' : ''}${v.loose ? 'l' : ''}`;
 const FRONT = new Map<string, Map<number, number>>();
 /** The body being sampled and its fronts: naming it afresh for each of 100,000 points cost more than the maths. */
 let frontOf: Variant | null = null;
