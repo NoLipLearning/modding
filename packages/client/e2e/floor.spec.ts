@@ -26,12 +26,14 @@ test('lines take their turns, captions follow them, and cutting in breaks a capt
   await page.evaluate(() => window.__ci.start({ seed: 11, driverMode: 'comply' }));
   await noScript(page);
   await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
-  /** Captions as they stand right after the game has drawn its next frame (it reads new lines then). */
+  /** Captions once the game has drawn (it reads new lines then); two ticks, as one can come just before its picture. */
   const shown = () =>
     page.evaluate(
       () =>
         new Promise<string[]>((done) =>
-          requestAnimationFrame(() => done(window.__ci.captions().map((c) => `${c.who}: ${c.text}`))),
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => done(window.__ci.captions().map((c) => `${c.who}: ${c.text}`))),
+          ),
         ),
     );
   // Out of the car, face to face, nobody mid-line; then a question.
@@ -183,11 +185,13 @@ test('short reactions are heard and captioned, and hold nothing up', async ({ pa
         lines: { t: number; text: string }[];
       }>((done) =>
         requestAnimationFrame(() =>
-          done({
-            captions: window.__ci.captions().map((c) => c.text),
-            reactions: window.__ci.reactions(),
-            lines: window.__ci.lines(),
-          }),
+          requestAnimationFrame(() =>
+            done({
+              captions: window.__ci.captions().map((c) => c.text),
+              reactions: window.__ci.reactions(),
+              lines: window.__ci.lines(),
+            }),
+          ),
         ),
       ),
   );
@@ -221,7 +225,10 @@ test('a question over an answer cuts it off, and the person reacts', async ({ pa
   await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
   const frame = <T>(read: () => T) =>
     page.evaluate(
-      (src) => new Promise<T>((done) => requestAnimationFrame(() => done((0, eval)(`(${src})()`) as T))),
+      (src) =>
+        new Promise<T>((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => done((0, eval)(`(${src})()`) as T))),
+        ),
       read.toString(),
     );
   const answer = await page.evaluate(() => {
@@ -342,7 +349,9 @@ test('left in silence after a question, the person says something about it', asy
   const shown = await page.evaluate(
     () =>
       new Promise<string[]>((done) =>
-        requestAnimationFrame(() => done(window.__ci.captions().map((c) => c.text))),
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => done(window.__ci.captions().map((c) => c.text))),
+        ),
       ),
   );
   expect(shown).toContain(out.text);

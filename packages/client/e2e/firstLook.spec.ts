@@ -1,4 +1,4 @@
-import { expect, openGame, test } from './fixtures';
+import { drawnFrames, expect, openGame, test } from './fixtures';
 import type { Page } from '@playwright/test';
 
 type P = { x: number; y: number; z: number };
@@ -28,7 +28,8 @@ const drawn = (page: Page, text: string) =>
     const hit = [...log].reverse().find((e) => e.text === t);
     return hit ? Number(/(\d+(?:\.\d+)?)px/.exec(hit.font)?.[1] ?? 0) : 0;
   }, text);
-const frame = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r(null))));
+/** The game has drawn: one tick can come just before its picture, with the view still where the menu left it. */
+const frame = (page: Page) => drawnFrames(page, 1);
 
 test('a loading screen with a bar shows until the title screen draws', async ({ page }) => {
   // It is in the page itself, so it is there before any code has loaded.

@@ -1,4 +1,4 @@
-import { centreLuminance, expect, menuTo, openGame, test } from './fixtures';
+import { centreLuminance, drawnFrames, expect, menuTo, openGame, test } from './fixtures';
 
 test('menu loads with no page errors', async ({ page, errors }) => {
   await openGame(page);
@@ -14,7 +14,7 @@ test('the 3D bodycam view renders after starting', async ({ page, errors }) => {
     window.__ci.start({ seed: 1, driverMode: 'comply' });
     window.__ci.advance(1);
   });
-  await page.waitForTimeout(2500);
+  await drawnFrames(page, 3);
   expect(await page.evaluate(() => window.__ci.mode())).toBe('play');
   expect(await centreLuminance(page)).toBeGreaterThan(3);
   await page.screenshot({ path: 'test-results/boot-play.png' });
