@@ -34,6 +34,7 @@ import {
 import { buildLevelView, type LevelView } from './render/levelView';
 import type { NightLook } from './render/style';
 import { lookFrom } from './render/faceRig';
+import { officerLook } from './render/officerLooks';
 import { prebuild } from './render/sculpt';
 import { createHumanView, NECK, type HumanView } from './render/humanView';
 import type { LifeInput } from './render/life';
@@ -184,15 +185,6 @@ function nameTag(text: string): THREE.Sprite {
   sprite.renderOrder = 10;
   return sprite;
 }
-
-const OFFICER_LOOK = {
-  skin: 0xc59374,
-  top: 0x1b2234,
-  bottom: 0x1b2234,
-  hair: 0x2a2018,
-  vest: true,
-  gloves: true,
-};
 
 /** How long a hit shows on the face of somebody who is on their feet (again). */
 const SORE_S = 1.5;
@@ -456,7 +448,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   scene.add(camera);
   const rain = createRain(scene);
   const driver = createHumanView({ skin: 0x8a5a3c, top: 0x2d3138, bottom: 0x2b3552, hair: 0x14110f }, scene);
-  const officer = createHumanView(OFFICER_LOOK, scene);
+  const officer = createHumanView(officerLook(0), scene);
   officer.root.visible = false;
   officer.gun.visible = true;
   // Skinned characters replace the box bodies once the packs load (they stay boxes without them).
@@ -535,6 +527,10 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   };
   let mates: (HumanView | null)[] = [];
   let mateKey = '';
+  /** Your own officer, seen in the incident video: the body of your seat in the uniform you picked. */
+  let seat = 0;
+  let uniform: { top: number; bottom: number } | null = null;
+  const dressOwn = () => officer.setLook({ ...officerLook(seat), ...uniform });
   let speechScene = '';
   let speechSeed = 0;
   let civDefs: readonly CivilianDef[] = [];
@@ -810,7 +806,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     },
     prewarmShapes(looks) {
       // The ambulance crew, the K9 unit and the fire department may turn up halfway through any call.
-      if ([...looks, ...MEDIC_LOOKS, HANDLER_LOOK, ...CREW_LOOKS].some((l) => prebuild(l))) return true;
+      if ([...looks, officerLook(1), ...MEDIC_LOOKS, HANDLER_LOOK, ...CREW_LOOKS].some((l) => prebuild(l)))
+        return true;
       const made = !!k9Dog;
       bringDog();
       return !made;
@@ -832,7 +829,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       for (const h of this.people()) h?.setBig(on);
     },
     prewarmBig(looks) {
-      return [...looks, OFFICER_LOOK, ...walkers.map((h) => h.look()), ...MEDIC_LOOKS].some((l) =>
+      return [...looks, officerLook(0), ...walkers.map((h) => h.look()), ...MEDIC_LOOKS].some((l) =>
         prebuild({ ...l, big: true }),
       );
     },
@@ -859,16 +856,21 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       return mates;
     },
     setUniform(top, bottom) {
-      officer.setLook({ skin: OFFICER_LOOK.skin, top, bottom, hair: OFFICER_LOOK.hair });
+      uniform = { top, bottom };
+      dressOwn();
     },
     setTeammates(names, me) {
       const key = `${me}|${names.join('|')}`;
       if (key === mateKey) return;
       mateKey = key;
+      if (seat !== Math.max(0, me)) {
+        seat = Math.max(0, me);
+        dressOwn();
+      }
       for (const h of mates) if (h) dropBody(h);
       mates = names.map((name, i) => {
         if (i === me) return null;
-        const h = createHumanView(OFFICER_LOOK, scene);
+        const h = createHumanView(officerLook(i), scene);
         h.gun.visible = true;
         h.phone.visible = false;
         h.knife.visible = false;

@@ -129,11 +129,11 @@ export const GLASSES_Y = 0.185;
 export const GLASSES_Z = 0.15;
 
 const masks = new Map<string, ReturnType<typeof skiMaskGeometry>>();
+const POLICE_NAVY = 0x1b2234;
 const CAP_COLORS = [0xd23a3a, 0x2f5d7a, 0x1c1c20, 0x3e5a36, 0xf0f0ec, 0xe0a020];
 
 export function addWear(c: SculptColors, at: DetailMounts): Wear {
   const out: Wear = { meshes: [], loose: [] };
-  if (c.vest) return out; // officers wear the uniform (see `humanDetail.ts`)
   const seed = lookSeed(c);
   const tint = (list: readonly number[], salt: number) => list[((seed >>> salt) ^ salt) % list.length]!;
   const v = variantFor(c);
@@ -173,7 +173,8 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
     return keep(m, at.hips);
   };
   const fx = (x: number) => x * w; // across the chest, the build's width
-  const outfit: Outfit = c.outfit ?? 'tee';
+  // Officers wear the uniform (see `humanDetail.ts`), and what they have on their head.
+  const outfit: Outfit = (!c.vest && c.outfit) || 'tee';
   // Vests, hi-vis, the bib of an apron, ties, collars, pockets and buttons are sculpted into the
   // trunk itself (anatomy.ts, `wearOver`), so they fit every body. Only what hangs free or sits on
   // another part is added here.
@@ -259,7 +260,7 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
     const size = hatSize(v.hair);
     seat.scale.set(size, 1, size);
     loose('hat').add(seat);
-    hat(c.hat, seat, tint(CAP_COLORS, 11), (geo, hex, p, x, y, z) =>
+    hat(c.hat, seat, c.vest ? POLICE_NAVY : tint(CAP_COLORS, 11), (geo, hex, p, x, y, z) =>
       add(geo, hex, p, x, y - EDGE_Y, z - EDGE_Z),
     );
   }
