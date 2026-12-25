@@ -1,5 +1,6 @@
 {
  "calls": [
+  "data-center",
   "real-drone-shoplifters",
   "real-in-use",
   "bank-heist",
@@ -65,6 +66,24 @@
   "ride-along"
  ],
  "people": [
+  {
+   "id": "s-data-center",
+   "group": "suspect",
+   "name": "Kip",
+   "call": "Ninety Percent of the Water",
+   "bio": "He runs the building. He is not sure what the building does.",
+   "quote": "I have a badge. It just opens doors.",
+   "where": "Ninety Percent of the Water",
+   "slot": "data-center/driver",
+   "sex": "m",
+   "look": {
+    "incident": "data-center",
+    "who": "driver",
+    "seed": 7
+   },
+   "hint": "A man in his late twenties with a light, soft, nervous voice, polite and out of his depth, plain American accent",
+   "lines": []
+  },
   {
    "id": "s-real-drone-shoplifters",
    "group": "suspect",
@@ -889,6 +908,862 @@
   }
  ],
  "lines": [
+  {
+   "call": "data-center",
+   "who": "dispatch",
+   "k": "dispatch/they-use-ninety-percent-of-our-21ce2d",
+   "t": "They use ninety percent of our water, but they pay all the taxes. So, you know. Be nice."
+  },
+  {
+   "call": "data-center",
+   "who": "dispatch",
+   "k": "dispatch/theyre-dancing-twelve-i-dont-think-e8a34e",
+   "t": "They're dancing, Twelve. I don't think I'm gonna say anything."
+  },
+  {
+   "call": "data-center",
+   "who": "dispatch",
+   "k": "dispatch/twelve-everybodys-water-just-came-back-742840",
+   "t": "Twelve, everybody's water just came back on. There's people out in the street."
+  },
+  {
+   "call": "data-center",
+   "who": "dispatch",
+   "k": "dispatch/twelve-the-data-centers-calling-somebody-0d07e5",
+   "t": "Twelve, the data center's calling. Somebody's flying drones into the building."
+  },
+  {
+   "call": "data-center",
+   "who": "dispatch",
+   "k": "dispatch/twelve-the-lights-just-went-out-bbd9ef",
+   "t": "Twelve, the lights just went out down here. Is that you?"
+  },
+  {
+   "call": "data-center",
+   "who": "dispatch",
+   "k": "dispatch/twelve-weve-got-people-parking-on-21e5c6",
+   "t": "Twelve, we've got people parking on the highway to watch. Do you need anything?"
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/a-normal-amount-235e7e",
+   "t": "A normal amount."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/a-normal-amount-for-a-building-3a5b4d",
+   "t": "A normal amount. For a building."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/aah-my-eyes-i-need-water-911a00",
+   "t": "Aah! My eyes! I need water! We have water!",
+   "how": "shouting, panicked"
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/aah-oh-my-god-im-on-052586",
+   "t": "Aah! Oh my God! I'm on your side!",
+   "how": "shouting, panicked"
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/aah-you-shot-me-i-called-90fc46",
+   "t": "Aah! You shot me? I called you!",
+   "how": "shouting, panicked"
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/are-you-dead-please-dont-be-e4bb81",
+   "t": "Are you dead? Please don't be dead!",
+   "how": "shouting, panicked"
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/can-i-do-that-oh-yeah-266430",
+   "t": "Can I do that? Oh. Yeah, it's in the contract."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/can-i-finish-this-first-its-f7b8ee",
+   "t": "Can I finish this first? It's a chat with Legal."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/can-you-not-film-the-sign-234968",
+   "t": "Can you not film the sign?"
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/did-yours-go-off-mine-went-44d666",
+   "t": "Did yours go off? Mine went off. It says the trial's over and it wants a card."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/everybody-i-get-letters-882c98",
+   "t": "Everybody? I get letters."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/for-you-nothing-i-think-the-7eafff",
+   "t": "For you? Nothing. I think the water comes back."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/get-off-the-roof-2de027",
+   "t": "Get off the roof!",
+   "how": "shouting, panicked"
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/hang-on-im-getting-an-email-0e1533",
+   "t": "Hang on, I'm getting an email."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/here-they-come-some-of-those-308a66",
+   "t": "Here they come. Some of those are carrying something."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/here-we-have-a-tracking-thing-5e40dc",
+   "t": "Here, we have a tracking thing. It's a free trial. It puts triangles on them."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/hi-kip-im-the-site-manager-e595dd",
+   "t": "Hi. Kip. I'm the site manager. Are there more of you coming?"
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/i-called-you-guys-967365",
+   "t": "I called you guys!"
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/i-can-put-in-a-ticket-2b2d05",
+   "t": "I can put in a ticket."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/i-cant-id-have-to-ask-86ca51",
+   "t": "I can't. I'd have to ask Legal."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/i-cant-shoot-at-them-legal-9a014f",
+   "t": "I can't shoot at them. Legal says it's an aircraft. But there's a gun cabinet. I'm not supposed to know about the cabinet."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/i-dont-think-it-knows-its-ed75ee",
+   "t": "I don't think it knows. It's just doing a really good job."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/i-dont-think-thats-in-the-6dce7c",
+   "t": "I don't think that's in the contract."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/i-dont-think-you-can-do-3da3fe",
+   "t": "I don't think you can do that on a roof."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/i-got-it-i-pulled-the-859412",
+   "t": "I got it! I pulled the plug! I pulled a few plugs!",
+   "how": "shouting, panicked"
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/i-have-a-badge-it-just-86ebfd",
+   "t": "I have a badge. It just opens doors."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/i-sign-for-that-one-please-cda524",
+   "t": "I sign for that one. Please don't lose that one."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/i-threw-up-in-the-elevator-7bce96",
+   "t": "I threw up in the elevator. I'm good."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/i-went-to-school-for-lighting-bf0f8a",
+   "t": "I went to school for lighting."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/ill-be-calm-when-theres-less-25b6e2",
+   "t": "I'll be calm when there's less of them."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/im-breathing-it-smells-like-diesel-0d7a8d",
+   "t": "I'm breathing. It smells like diesel."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/im-calm-this-is-me-calm-47ff64",
+   "t": "I'm calm. This is me calm."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/im-getting-my-badge-for-the-0c2a86",
+   "t": "I'm getting my badge. For the door."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/im-going-inside-045e1b",
+   "t": "I'm going inside!",
+   "how": "shouting, panicked"
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/im-gonna-have-to-run-that-a5fae7",
+   "t": "I'm gonna have to run that by somebody."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/im-not-supposed-to-say-it-c31d4f",
+   "t": "I'm not supposed to say. It writes emails. And then it reads them, for the other person."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/im-not-supposed-to-say-people-d7a6eb",
+   "t": "I'm not supposed to say. People ask it if their mole is bad. That's about half."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/im-not-supposed-to-say-pictures-97dfc1",
+   "t": "I'm not supposed to say. Pictures of dogs, mostly. Dogs with jobs."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/is-that-it-is-it-over-cf0949",
+   "t": "Is that it? Is it over?"
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/is-that-on-my-mom-watches-60ec63",
+   "t": "Is that on? My mom watches these."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/is-that-one-is-that-a-3df2d1",
+   "t": "Is that one? Is that a bird?"
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/it-gets-hot-in-there-c48ff6",
+   "t": "It gets hot in there."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/it-writes-emails-and-then-it-36c346",
+   "t": "It writes emails. And then it reads them, for the other person."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/its-a-granola-bar-sorry-im-f4053b",
+   "t": "It's a granola bar. Sorry. I'm stressed."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/its-four-thousand-a-month-i-fe2dc4",
+   "t": "It's four thousand a month. I can sign for fifty."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/its-getting-warm-in-there-it-06c258",
+   "t": "It's getting warm in there! It can't be warm!",
+   "how": "shouting, panicked"
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/its-my-phone-its-buzzing-ef4279",
+   "t": "It's my phone. It's buzzing."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/its-running-downstairs-row-forty-one-e67551",
+   "t": "It's running downstairs. Row forty-one. They're on the good plan."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/its-so-quiet-ive-never-heard-c018b9",
+   "t": "It's so quiet. I've never heard it be quiet."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/legals-gonna-want-a-copy-of-119546",
+   "t": "Legal's gonna want a copy of that."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/me-and-a-guy-on-tuesdays-8faa69",
+   "t": "Me. And a guy on Tuesdays."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/me-and-a-guy-on-tuesdays-d31e39",
+   "t": "Me. And a guy on Tuesdays. He does the filters."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/my-moms-really-mad-about-her-7f3a54",
+   "t": "My mom's really mad about her garden, but she can't fly those."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/ninety-percent-its-on-the-sign-661049",
+   "t": "Ninety percent. It's on the sign."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/ninety-percent-its-on-the-sign-c14cc3",
+   "t": "Ninety percent. It's on the sign. They wanted it bigger."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/no-i-heard-you-i-just-ec4f49",
+   "t": "No, I heard you. I just don't get it."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/no-im-on-shift-82131e",
+   "t": "No, I'm on shift."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/no-theres-a-copy-in-ohio-906baf",
+   "t": "No, there's a copy in Ohio."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/not-all-of-it-ninety-percent-fca60f",
+   "t": "Not all of it. Ninety percent. But we try to recycle it, it's on the tanks."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/not-the-generators-those-are-leased-91843f",
+   "t": "Not the generators! Those are leased!",
+   "how": "shouting, panicked"
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/oh-oh-god-thats-them-north-bae27d",
+   "t": "Oh. Oh God, that's them. North side."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/oh-okay-i-can-put-that-4196fe",
+   "t": "Oh. Okay. I can put that in the report."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/oh-okay-is-that-for-them-0530db",
+   "t": "Oh. Okay. Is that for them?"
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/okay-god-okay-cef0bd",
+   "t": "Okay! God! Okay!",
+   "how": "shouting, panicked"
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/okay-i-mean-i-couldnt-but-de9dc6",
+   "t": "Okay. I mean, I couldn't. But okay."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/okay-im-okay-56d6ab",
+   "t": "Okay. I'm okay."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/okay-im-sorry-i-dont-know-505487",
+   "t": "Okay! I'm sorry! I don't know why!",
+   "how": "shouting, panicked"
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/okay-its-a-long-walk-its-52b031",
+   "t": "Okay. It's a long walk. It's a really long building. Okay, I'm going."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/okay-no-thats-good-im-glad-402d7a",
+   "t": "Okay. No, that's good. I'm glad you said it."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/okay-no-thats-okay-thats-one-ed0f68",
+   "t": "Okay. No, that's, okay. That's one."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/okay-oh-my-god-okay-1363ec",
+   "t": "Okay. Oh my God. Okay."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/okay-okay-im-down-4cdc1e",
+   "t": "Okay! Okay. I'm down.",
+   "how": "shouting, panicked"
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/okay-that-makes-sense-f70249",
+   "t": "Okay. That makes sense."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/okay-that-ones-really-loud-theres-0c9a5d",
+   "t": "Okay. That one's really loud. There's more bullets in the crate."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/okay-thats-um-thats-elm-heights-d7d987",
+   "t": "Okay. That's, um. That's Elm Heights till about Thursday."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/okay-the-shells-are-in-the-b00af7",
+   "t": "Okay. The shells are in the crate. That one, by the, yeah."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/okay-theyre-painted-green-thats-what-4ffabf",
+   "t": "Okay. They're painted green. That's what the sign's about."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/okay-yeah-its-ninety-b67562",
+   "t": "Okay. Yeah. It's ninety."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/one-second-its-making-me-do-eb5cd3",
+   "t": "One second. It's making me do the passcode."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/ow-im-the-manager-b83b6a",
+   "t": "Ow! I'm the manager!",
+   "how": "shouting, panicked"
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/ow-my-shoulder-470464",
+   "t": "Ow! My shoulder!",
+   "how": "shouting, panicked"
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/people-ask-it-if-their-mole-8a5e2d",
+   "t": "People ask it if their mole is bad. That's about half."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/pictures-mostly-you-type-in-a-7610b4",
+   "t": "Pictures, mostly. You type in a dog and you get a dog. You can put a hat on it."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/pictures-of-dogs-mostly-dogs-with-872e0d",
+   "t": "Pictures of dogs, mostly. Dogs with jobs."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/right-no-totally-id-feel-terrible-495528",
+   "t": "Right. No, totally. I'd feel terrible."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/so-is-that-a-no-c695b6",
+   "t": "So is that a no?"
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/so-somebody-flew-a-drone-into-b80248",
+   "t": "So somebody flew a drone into the lobby this morning. And then it was two. And now the guard says there's a lot."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/so-this-is-weird-i-looked-15f5e0",
+   "t": "So this is weird. I looked up what's flying them, and it's us."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/sure-yeah-id-do-that-too-41818c",
+   "t": "Sure. Yeah. I'd do that too."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/thank-you-they-just-renewed-7f2903",
+   "t": "Thank you. They just renewed."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/thanks-nobodys-asked-me-that-today-56226d",
+   "t": "Thanks. Nobody's asked me that today."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/the-water-thats-the-good-water-3d40e1",
+   "t": "The water! That's the good water!",
+   "how": "shouting, panicked"
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/theres-more-theyre-on-both-sides-dee05f",
+   "t": "There's more. They're on both sides now."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/they-got-the-power-line-though-03f474",
+   "t": "They got the power line, though. I can start the diesels, but we're a green facility. It's on the sign."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/they-run-hot-right-drones-i-42254f",
+   "t": "They run hot, right? Drones? I could open the tanks. Just get everything wet. It'd slow them down."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/we-never-went-down-the-whole-cb7f2c",
+   "t": "We never went down. The whole time. Nobody's even gonna know."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/we-said-four-hundred-that-was-a7dcf0",
+   "t": "We said four hundred. That was the building part."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/what-is-that-thats-a-big-35a4d6",
+   "t": "What is that? That's a big one."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/why-are-you-yelling-i-called-da6ff7",
+   "t": "Why are you yelling? I called you!",
+   "how": "shouting, panicked"
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/yeah-me-and-a-guy-on-b0714f",
+   "t": "Yeah. Me. And a guy on Tuesdays."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/yeah-we-get-a-lot-of-eefb60",
+   "t": "Yeah. We get a lot of letters."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/you-sure-he-said-a-lot-c9bf8d",
+   "t": "You sure? He said a lot. He's not a guy who says a lot."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/you-too-thanks-drink-some-water-ca0dfb",
+   "t": "You too. Thanks. Drink some water."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/youre-gonna-point-that-up-right-849b36",
+   "t": "You're gonna point that up, right?"
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/can-you-do-something-about-my-018e52",
+   "t": "Can you do something about my shower?"
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/dispatch-says-its-ninety-percent-88df96",
+   "t": "Dispatch says it's ninety percent."
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/do-it-a1f689",
+   "t": "Do it."
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/fine-open-them-dbd0d1",
+   "t": "Fine. Open them."
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/give-me-the-rifle-5d8a74",
+   "t": "Give me the rifle."
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/give-me-the-shotgun-060b27",
+   "t": "Give me the shotgun."
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/go-unplug-it-ccc0e6",
+   "t": "Go unplug it."
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/how-many-people-work-here-88c0a4",
+   "t": "How many people work here?"
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/how-much-water-does-this-place-cc764e",
+   "t": "How much water does this place use?"
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/i-brought-my-own-2362e1",
+   "t": "I brought my own."
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/i-only-see-you-up-here-b955c3",
+   "t": "I only see you up here."
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/ill-do-it-without-4f07de",
+   "t": "I'll do it without."
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/is-all-the-data-gone-a34256",
+   "t": "Is all the data gone?"
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/is-this-where-all-our-water-7817d8",
+   "t": "Is this where all our water goes?"
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/its-bombing-its-own-computer-6d8ea2",
+   "t": "It's bombing its own computer?"
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/just-me-9be4bc",
+   "t": "Just me."
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/leave-it-ill-shoot-them-451bd4",
+   "t": "Leave it. I'll shoot them."
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/my-shower-drips-56cc86",
+   "t": "My shower drips."
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/so-put-in-a-card-cbda80",
+   "t": "So put in a card."
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/start-the-diesels-bbcbbd",
+   "t": "Start the diesels."
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/take-the-towns-power-59579b",
+   "t": "Take the town's power."
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/tell-them-youre-welcome-6fa49f",
+   "t": "Tell them you're welcome."
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/thats-a-no-7ea3ed",
+   "t": "That's a no."
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/thats-peoples-water-ca64f2",
+   "t": "That's people's water."
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/then-unplug-it-d69cb5",
+   "t": "Then unplug it."
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/what-do-you-even-do-here-83a52b",
+   "t": "What do you even do here?"
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/what-does-it-do-in-there-42e34d",
+   "t": "What does it do in there, anyway?"
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/what-happens-if-this-place-goes-14ef6a",
+   "t": "What happens if this place goes down?"
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/whod-want-to-fly-drones-into-e9e434",
+   "t": "Who'd want to fly drones into this?"
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/you-okay-cb402a",
+   "t": "You okay?"
+  },
   {
    "call": "real-drone-shoplifters",
    "who": "dispatch",

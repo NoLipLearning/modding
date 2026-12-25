@@ -1,5 +1,5 @@
 import { eachBoxOver } from './colliderGrid';
-import { heightAt, hilly, levelGeometry, overWater, type Aabb2, type Level } from '@ci/shared';
+import { dropAt, heightAt, hilly, levelGeometry, type Aabb2, type Level } from '@ci/shared';
 import { geometryNow } from './stopCar';
 import { bandaging, limping } from './officerWounds';
 import { DT, type Officer, type PlayerInput, type World } from './types';
@@ -168,7 +168,7 @@ function tryMantle(world: World, o: Officer, j: OfficerJump): boolean {
     const x1 = o.pos.x + fx * (JUMP.mantleReach + 0.35);
     const z1 = o.pos.z + fz * (JUMP.mantleReach + 0.35);
     // Not over the railing into the sea: there is no way back up.
-    if (overWater(world.level, o.pos.x + fx * 1.4, o.pos.z + fz * 1.4)) continue;
+    if (dropAt(world.level, o.pos.x + fx * 1.4, o.pos.z + fz * 1.4)) continue;
     j.mantle = { t: 0, y0: o.pos.y, y1: t[i]!, x0: o.pos.x, z0: o.pos.z, x1, z1 };
     world.events.push({ t: world.t, type: 'mantle', ...tag(world) });
     return true;

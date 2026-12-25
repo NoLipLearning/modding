@@ -76,7 +76,12 @@ function apart(w: World): number {
 }
 
 const off = (w: World): boolean =>
-  !!w.opts.patrol || !!w.opts.horde || !!w.mission.tut || !!w.incident.tutorial || !!w.incident.fpv;
+  !!w.opts.patrol ||
+  !!w.opts.horde ||
+  !!w.mission.tut ||
+  !!w.incident.tutorial ||
+  !!w.incident.fpv ||
+  !!w.incident.swarm;
 
 export function updateClosing(w: World): void {
   const m = w.mission;

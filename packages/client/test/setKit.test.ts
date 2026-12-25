@@ -54,7 +54,9 @@ describe('what calls dress their scenes with', () => {
       if (/^bank/.test(kind)) withCanvas();
       const { group } = buildSet(kind)!;
       const box = new THREE.Box3().setFromObject(group);
-      expect(box.min.y).toBeGreaterThan(-0.03);
+      // The data center is played on its roof: 0 is the roof, and the building and its car park are below it.
+      const below = /^dc(Grounds|Building|Roof|Corner)$/.test(kind);
+      if (!below) expect(box.min.y).toBeGreaterThan(-0.03);
       // Things lying in a stopped car, round a pump or on the track's gravel bed are up in the air.
       if (/^(car[A-Z]\w*|pumpLock|weedyRails)$/.test(kind)) expect(box.max.y).toBeLessThan(1.5);
       // A roof whose posts are on the islands, and a tailgate at the back of a truck.
@@ -62,7 +64,7 @@ describe('what calls dress their scenes with', () => {
       const c = cost(group);
       expect(c.draws).toBeLessThanOrEqual(6);
       // A whole room of a building is one piece, and so is a car park with the 44 trees round it.
-      const whole = /^(bank(Lobby|Tellers|Vault)|plazaGround)$/.test(kind);
+      const whole = /^(bank(Lobby|Tellers|Vault)|plazaGround|dcGrounds)$/.test(kind);
       expect(c.tris).toBeLessThan(whole ? 16000 : 4000);
     },
   );

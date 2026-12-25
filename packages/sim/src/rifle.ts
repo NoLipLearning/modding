@@ -42,7 +42,7 @@ function passes(world: World, hit: RayHit, tags: readonly string[]): boolean {
   if (hit.kind !== 'world') return tags.includes('person');
   const tag = hit.tag;
   if (tag === 'ground') return false;
-  if (tag.startsWith('critter:')) return true;
+  if (tag.startsWith('critter:') || tag.startsWith('drone:')) return true;
   if (tag.startsWith('door:')) return tags.includes('door');
   if (tag.startsWith('furniture')) return tags.includes('furniture');
   if (tag === 'wall') return tags.includes('wall:inner') && innerWall(world.level, hit.p, hit.n);
@@ -71,7 +71,7 @@ const personOf = (h: RayHit): string | null =>
     ? `s${h.si ?? 0}`
     : h.kind === 'civilian'
       ? h.id
-      : h.tag.startsWith('critter:') || h.tag === K9_TAG
+      : h.tag.startsWith('critter:') || h.tag.startsWith('drone:') || h.tag === K9_TAG
         ? h.tag
         : null;
 

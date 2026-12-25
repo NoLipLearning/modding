@@ -504,8 +504,34 @@ export function buildPlan(
       k9.by === 'car' ? 'runs over' : k9.by === 'taser' ? 'tases' : k9.by === 'punch' ? 'hits' : 'shoots';
     vo.push({ t: k9.t, text: `The officer ${did} the police dog. The dog is a sergeant.` });
   }
+  // The drones: each wave, the first one that lands on the officer, and how it came out.
+  for (const w of ev)
+    if (w.type === 'swarmWave')
+      vo.push({
+        t: w.t,
+        text: [
+          'Drones approach the building.',
+          'A second wave arrives.',
+          'A third wave arrives. Some are carrying something.',
+          'The last wave arrives.',
+        ][w.n - 1]!,
+      });
+  const flattened = first('swarmHurt');
+  if (flattened) vo.push({ t: flattened.t, text: 'A drone finds the officer.' });
+  const stood = first('swarmEnd');
+  if (stood)
+    vo.push({
+      t: stood.t,
+      text: stood.held
+        ? 'The building stays online.'
+        : 'The data center goes dark. Water returns to the rest of the town.',
+    });
   const vermin = os.find((e) => e.critter && !ev.some((x) => x.type === 'k9Hit' && x.t === e.t));
-  if (vermin) vo.push({ t: vermin.t, text: 'The officer opens fire on the raccoons.' });
+  if (vermin)
+    vo.push({
+      t: vermin.t,
+      text: `The officer opens fire on the ${ev.some((x) => x.type === 'swarmWave') ? 'drones' : 'raccoons'}.`,
+    });
   const s0 = os.find((e) => !e.critter);
   if (s0) {
     const burst = os.filter((e) => !e.critter && e.t >= s0.t && e.t - s0.t < 4).length;
@@ -528,7 +554,8 @@ export function buildPlan(
   }
   let lastShot = -9;
   for (const e of ev)
-    if (e.type === 'shot' && e.t - lastShot > 0.6) {
+    // A round at a raccoon or a drone is not a round at him.
+    if (e.type === 'shot' && !e.critter && e.t - lastShot > 0.6) {
       lastShot = e.t;
       hl.push(
         e.by === 'officer'

@@ -27,6 +27,7 @@ import { createPieceMusic, musicPiece } from '../audio/pieceMusic';
 import { smokeSeen } from '../render/smokeEye';
 import { createFleetSound } from '../audio/fleetSound';
 import { createFpvSound } from '../audio/fpvSound';
+import { createSwarmSound } from '../audio/swarmSound';
 import { FPV_FOV, fpvCamera } from '../fpvCam';
 import { createBodyFalls } from '../audio/bodyFalls';
 import { lastBreath, smallSound } from '../audio/smallSounds';
@@ -146,6 +147,7 @@ export function createVideoPlayer(d: VideoDeps) {
   const fireSound = createFireSound();
   const fleetSound = createFleetSound();
   const fpvSound = createFpvSound();
+  const swarmSound = createSwarmSound();
   const bodyFalls = createBodyFalls(sfx.thud);
   let wetAt = -99;
   let cutaway = createCutaway(d.views.level.root);
@@ -450,6 +452,7 @@ export function createVideoPlayer(d: VideoDeps) {
     fireSound.event(e, d.views.camera.position, rec!.incidentId);
     fleetSound.event(e, (e.oi ?? 0) === camIdx);
     fpvSound.event(e);
+    swarmSound.event(e);
     if (e.type === 'shot') {
       const mate = e.by === 'officer' && (e.oi ?? 0) !== camIdx ? d.views.teammates[e.oi ?? 0] : null;
       if (mate) {
@@ -1092,6 +1095,8 @@ export function createVideoPlayer(d: VideoDeps) {
       d.views.setBig(false);
       d.views.applyFrame(f);
       if (live) raccoonChatter(f.critters, f.t, f.officer.pos);
+      d.views.applySwarm(f, incident?.swarm?.targets ?? []);
+      if (live) swarmSound.update(f, d.views.camera.position);
       d.views.sceneProps.apply(incident, rec.events, t);
       d.views.applyTeammates(f, true);
       const r = rig.update(fo, 0);

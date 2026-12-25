@@ -325,3 +325,6 @@ costs you time, in the form "do this, because that happened".
   included. The drone's net knew only a round head, so the hair stuck out of it. A bag stays on because its edge is drawn shut under what is in it.
 - `flat()` paint on the ground ignores depth: never make it `transparent`, it is then drawn over people's faces. `alphaTest` is fine.
 - Look whether a test file of that name exists before you write a new one: writing over it takes somebody else's checks away without a sound.
+- Marks drawn on the HUD over something in the world (the green drone triangles, Dec 25) sit beside it near the edges unless they are bent like the
+  lens: use `bent()` in `hud/swarmHud.ts`. Film calls that only happen by day with `--time day`: the film tool's default is night.
+- The sun's shadows only reach so far from the officer. On one very big wall (the data center) that shows as a hard edge: turn `receiveShadow` off there.

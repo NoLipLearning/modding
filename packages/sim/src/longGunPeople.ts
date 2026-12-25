@@ -49,6 +49,8 @@ export function updateLongGunPeople(world: World): void {
   if (Math.hypot(d.pos.x - o.pos.x, d.pos.z - o.pos.z) > SEES_LONG_GUN_M) return;
   if (!lineOfSight(world, eyeOf(o), above(world, d.pos, 1.4))) return;
   world.longGunSeen = true;
+  // Whoever called about the drones is glad to see it.
+  if (world.swarm) return;
   const warranted = world.incident.longGun === 'warranted';
   const gun = o.longGun!.id;
   const k = d.temper.kind;

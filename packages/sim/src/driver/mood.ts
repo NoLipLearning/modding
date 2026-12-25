@@ -1,3 +1,4 @@
+import { swarmUp } from '../swarm';
 import { clamp, dist2d, type Intent } from '@ci/shared';
 import { aimedAtDriver, driverSay } from './actions';
 import { gunInTheFace, temperListen, updateTemper } from './temper';
@@ -40,7 +41,7 @@ export function updateMood(world: World): void {
   const d = world.driver;
   const o = world.officer;
   const p = world.proc;
-  if (!o.alive || d.state === 'down' || d.ragdolled) return;
+  if (!o.alive || d.state === 'down' || d.ragdolled || swarmUp(world)) return;
   if (aimedAtDriver(world) && SUBMITTING.includes(d.state)) {
     p.aimAggroT += DT;
     bump(world, 'panic', 3 * DT);

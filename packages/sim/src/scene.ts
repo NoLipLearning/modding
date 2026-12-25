@@ -259,7 +259,9 @@ export const sceneBegun = (w: World): boolean => !!w.scene && (w.scene.on >= 0 |
  * back to what they were saying or doing before it.
  */
 export const talkedOut = (w: World): boolean =>
-  w.mission.ended || (!!w.scene && w.scene.on < 0 && w.scene.done.some((x) => x.how === 'over'));
+  w.mission.ended ||
+  w.swarm?.phase === 'open' ||
+  (!!w.scene && w.scene.on < 0 && w.scene.done.some((x) => x.how === 'over'));
 
 /** How long a choice has been open before dispatch's news comes through, in seconds. */
 export const RADIO_FORK_QUIET = 2.5;

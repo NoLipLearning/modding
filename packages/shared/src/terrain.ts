@@ -20,6 +20,19 @@ export function overWater(level: Level, x: number, z: number): boolean {
   return s.water.some(on) && !s.piers.some(on);
 }
 
+/**
+ * How far below the streets the ground is where there is a drop: the sea, or everything past the edge of the
+ * `roof` a call is played on. 0 anywhere else.
+ */
+export function dropAt(level: Level, x: number, z: number): number {
+  const r = level.roof;
+  if (r) {
+    const a = r.area;
+    return x >= a.minX && x <= a.maxX && z >= a.minZ && z <= a.maxZ ? 0 : -r.drop;
+  }
+  return overWater(level, x, z) ? SEA : 0;
+}
+
 /** The little hills of a level (`hills`), each a smooth hump that meets the flat ground without an edge. */
 function humpsAt(level: Level, x: number, z: number): number {
   let y = 0;
@@ -37,7 +50,8 @@ function humpsAt(level: Level, x: number, z: number): number {
  * smoothed between its points. Off the grid the ground is flat at 0, so end a hill at 0 or behind something solid.
  */
 export function heightAt(level: Level, x: number, z: number): number {
-  if (overWater(level, x, z)) return SEA;
+  const drop = dropAt(level, x, z);
+  if (drop) return drop;
   const y = level.hills ? humpsAt(level, x, z) : 0;
   const t = level.terrain;
   return t ? y + gridAt(t, x, z) : y;

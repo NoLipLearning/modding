@@ -357,11 +357,21 @@ export function computeReview(rec: Recording): Review {
   if (force && !ev.some((e) => e.type === 'cmd' && e.t <= force.t))
     add('Force used before any verbal command', -10);
   if (cmds >= 2) add('Clear verbal commands given', 5);
-  else if (cmds === 0) add('No verbal commands given', -10);
+  else if (cmds === 0 && !ev.some((e) => e.type === 'swarmWave')) add('No verbal commands given', -10);
   if (missed.length)
     add(`${plural(missed.length, 'round')} missed and unaccounted for`, -Math.min(15, missed.length * 3));
   const pests = ev.filter((e) => e.type === 'critterHit' && e.dead).length;
   if (pests) add(`${plural(pests, 'raccoon')} neutralized. Nobody has a form for this`, 0);
+  const drones = ev.filter((e) => e.type === 'swarmHit' && e.dead && e.kind < 3).length;
+  if (drones) add(`${plural(drones, 'drone')} shot down. The FAA would like a word`, 0);
+  const held = ev.find((e) => e.type === 'swarmEnd');
+  if (held?.type === 'swarmEnd')
+    add(
+      held.held
+        ? `Data center kept online (${held.hp}% left). The water stays with it`
+        : 'Data center lost. Water pressure in town is up 900%',
+      held.held ? 5 : -10,
+    );
   const dog = ev.filter((e) => e.type === 'k9Hit' && e.from === 'officer' && !e.body);
   if (dog.length)
     add(

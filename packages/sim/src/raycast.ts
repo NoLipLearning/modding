@@ -2,10 +2,9 @@ import { HANDLER, bodyOf } from './bodies';
 import { crewPose } from './fireCrewPose';
 import {
   dot,
+  dropAt,
   heightAt,
   normalize,
-  overWater,
-  SEA,
   sub,
   type AnimalPart,
   type Level,
@@ -16,6 +15,7 @@ import { geometryNow } from './stopCar';
 import { anyBoxNearRay, boxesNearRay } from './colliderGrid';
 import { throughCars, type PaneHit } from './carGlass';
 import { CRITTER_TAG, type Critter } from './critters';
+import { DRONE_TAG, meetDrone } from './swarmShape';
 import { DOG, RACCOON, hitAnimal, type Stance } from './animalShape';
 import { DOG_SIZE, K9_TAG, dogStance } from './k9Hurt';
 import { doorNearRay, doorSegment } from './doors';
@@ -227,7 +227,8 @@ export function lineOfSight(world: Place, from: Vec3, to: Vec3, glass = false): 
 /** How far down a ray the flat ground is, or the sea where that is what it comes down on. */
 function toGround(level: Level, from: Vec3, rd: Vec3): number {
   const t = -from.y / rd.y;
-  return overWater(level, from.x + rd.x * t, from.z + rd.z * t) ? (SEA - from.y) / rd.y : t;
+  const drop = dropAt(level, from.x + rd.x * t, from.z + rd.z * t);
+  return drop ? (drop - from.y) / rd.y : t;
 }
 
 /** Which way the ground faces at a point of a level with hills. */
@@ -479,6 +480,13 @@ export function raycast(
       if (c.st !== 'dead')
         raccoon(c, c.st === 'down' ? 'down' : c.st === 'beg' || c.st === 'eat' ? 'up' : 'stand');
   if (dog && !dog.down) biscuit();
+  if (animals)
+    for (const c of world.swarm?.list ?? []) {
+      const t = meetDrone(c, origin, rd);
+      if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
+      const n = { x: -rd.x, y: -rd.y, z: -rd.z };
+      best = { kind: 'world', p: at(origin, rd, t), n, dist: t, tag: `${DRONE_TAG}${c.id}`, part: 'body' };
+    }
   const solid = geometryNow(world).colliders;
   const cars = opts.glass ? throughCars(world, solid, origin, rd, maxDist) : null;
   if (cars) {
