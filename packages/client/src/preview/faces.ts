@@ -1,11 +1,14 @@
 // PREVIEW ONLY: a row of heads, each in its own state, for looking at the faces up close.
-// /faces.html?show=moods|wear|hurt|crowd (add &faces=old for the flat stamped faces). `__at(t)` draws one moment.
+// /faces.html?show=moods|wear|hurt|shot|guns|kinds|crowd (add &faces=old for the flat stamped faces). `__at(t)` draws one moment.
 import * as THREE from 'three';
-import { POSES } from '@ci/sim';
+import { BODY_SCALE, HIT_PARTS, POSES } from '@ci/sim';
+import type { SimEvent } from '@ci/shared';
 import type { Face } from '@ci/sim';
 import { performanceAt as samplePerformance, type Performance } from '../render/expression';
 import { facesDrawn, lookFrom } from '../render/faceRig';
+import { createGore } from '../render/gore';
 import { createHumanView, type HumanColors } from '../render/humanView';
+import { CREW_LOOKS } from '../render/fireCrewKit';
 
 const q = new URLSearchParams(location.search);
 const show = q.get('show') ?? 'moods';
@@ -16,6 +19,10 @@ type One = {
   shot?: [number, number, number, number][];
   belly?: boolean;
   shock?: boolean;
+  /** Real rounds through the game's own gore: where on the head (as `shot`), with what, from which side. */
+  rounds?: { x: number; y: number; gun?: 'shotgun' | 'rifle'; side?: number; at?: number }[];
+  /** Talks all the time. */
+  talk?: boolean;
   open?: number;
   /** Changes along the way: from this second on, this face. */
   cues?: [from: number, act: Performance['name'] | Face][];
@@ -108,12 +115,101 @@ const SETS: Record<string, One[]> = {
       zap: 2,
     },
   ],
+  // Shot at one second, then the face goes on moving: does the wound stay on the skin and the picture round it?
+  shot: [
+    { rounds: [{ x: 0.06, y: 0.12 }], talk: true, cues: [[2, 'furious']] },
+    { rounds: [{ x: -0.06, y: 0.176 }], talk: true, cues: [[2, 'terrified']] },
+    { rounds: [{ x: 0, y: 0.07 }], talk: true, cues: [[2, 'laughing']] },
+    { rounds: [{ x: 0.02, y: 0.25 }], talk: true, cues: [[2, 'disbelief']] },
+    { rounds: [{ x: 0.03, y: 0.03 }], talk: true, look: { old: true }, cues: [[2, 'furious']] },
+    { rounds: [{ x: 0, y: 0.13 }], talk: true, cues: [[2, 'pleading']] },
+    { rounds: [{ x: 0.06, y: 0.15, side: 1.2 }], talk: true, look: { hat: 'cap' }, cues: [[2, 'alarmed']] },
+    { rounds: [{ x: 0.05, y: 0.1, side: -0.9 }], talk: true, look: { glasses: true }, cues: [[2, 'smug']] },
+    { rounds: [{ x: -0.05, y: 0.175 }], look: { glasses: true }, talk: true, cues: [[2, 'terrified']] },
+    {
+      rounds: [
+        { x: 0.06, y: 0.12 },
+        { x: -0.05, y: 0.07, at: 1.5 },
+        { x: 0, y: 0.24, at: 2 },
+      ],
+      talk: true,
+      cues: [[2, 'furious']],
+    },
+    {
+      rounds: [{ x: 0.03, y: 0.14 }],
+      cues: [
+        [1, 'pain'],
+        [2.5, 'out'],
+      ],
+    },
+    { rounds: [{ x: 0, y: 0.07, side: Math.PI }], talk: true, cues: [[2, 'furious']] },
+  ],
+  guns: [
+    { rounds: [{ x: 0.05, y: 0.14, gun: 'shotgun' }], talk: true, cues: [[2, 'furious']] },
+    { rounds: [{ x: 0, y: 0.08, gun: 'shotgun' }], talk: true, cues: [[2, 'terrified']] },
+    {
+      rounds: [{ x: -0.04, y: 0.22, gun: 'shotgun' }],
+      look: { hat: 'cap' },
+      cues: [
+        [1, 'pain'],
+        [2.5, 'out'],
+      ],
+    },
+    { rounds: [{ x: 0.05, y: 0.14, gun: 'rifle' }], talk: true, cues: [[2, 'laughing']] },
+    { rounds: [{ x: 0, y: 0.08, gun: 'rifle' }], talk: true, cues: [[2, 'furious']] },
+    {
+      rounds: [{ x: -0.04, y: 0.22, gun: 'rifle' }],
+      cues: [
+        [1, 'pain'],
+        [2.5, 'out'],
+      ],
+    },
+  ],
+  // The same wounds on everybody else: masks, big heads, the crews and the officer.
+  kinds: [
+    { look: { hat: 'skiMask' }, rounds: [{ x: 0, y: 0.07 }], talk: true },
+    { look: { hat: 'skiMask' }, rounds: [{ x: 0.05, y: 0.14, gun: 'shotgun' }], talk: true },
+    { look: { big: true }, rounds: [{ x: 0.06, y: 0.12 }], talk: true },
+    { look: { big: true }, rounds: [{ x: 0, y: 0.08, gun: 'rifle' }], talk: true },
+    { look: { big: true, sex: 'f' }, rounds: [{ x: 0, y: 0.07 }], talk: true },
+    { look: CREW_LOOKS[0]!, rounds: [{ x: 0.05, y: 0.14, gun: 'shotgun' }], talk: true },
+    {
+      look: CREW_LOOKS[1]!,
+      rounds: [
+        { x: 0, y: 0.07 },
+        { x: 0.02, y: 0.27, at: 1.5 },
+      ],
+      talk: true,
+    },
+    { look: { skin: 0xc59374, top: 0x26375a, hair: 0x2a2018 }, rounds: [{ x: -0.05, y: 0.13 }], talk: true },
+    {
+      look: { skin: 0x7a5038, top: 0x26375a, hair: 0x0f0c0a },
+      rounds: [{ x: 0, y: 0.08, gun: 'shotgun' }],
+      talk: true,
+    },
+    {
+      look: { skin: 0x8d5a3b, top: 0x1d2b4f, hair: 0x1a1410, vest: true },
+      rounds: [{ x: -0.04, y: 0.2, gun: 'rifle' }],
+      talk: true,
+    },
+    {
+      look: { skin: 0xc59374, top: 0x1b2234, hair: 0x2a2018, vest: true },
+      rounds: [{ x: 0.05, y: 0.12 }],
+      talk: true,
+    },
+    {
+      look: { hairdo: 'long', sex: 'f', old: true },
+      rounds: [{ x: -0.05, y: 0.13, gun: 'rifle' }],
+      talk: true,
+    },
+  ],
   crowd: Array.from({ length: 24 }, () => ({})),
 };
-const set = SETS[show]!;
+const only = q.get('only')?.split(',').map(Number);
+const set = SETS[show]!.filter((_, i) => !only || only.includes(i));
 const cols = Math.min(6, set.length);
 const rows = Math.ceil(set.length / cols);
-const S = 300;
+const S = Number(q.get('size') ?? 300);
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(cols * S, rows * S);
 document.body.append(renderer.domElement);
@@ -140,8 +236,43 @@ const people = set.map((o, i) => {
   v.root.rotation.y = 0.25;
   return v;
 });
+const gore = createGore(scene, () => 1);
+const spec = HIT_PARTS[0]!;
+/** One round into the head where the sim would report it: on the round hit zone, seen from `side`. */
+const shoot = (v: (typeof people)[number], r: NonNullable<One['rounds']>[number], t: number) => {
+  v.root.updateMatrixWorld(true);
+  const pivot = v.pivots[spec.pivot]!;
+  const side = r.side ?? 0;
+  const out = new THREE.Vector3(Math.sin(side), 0.05, Math.cos(side)).normalize();
+  const mid = new THREE.Vector3(side ? 0 : r.x, r.y, side ? 0 : 0.02).multiplyScalar(v.head.scale.x);
+  const p = pivot.localToWorld(mid.addScaledVector(out, spec.r));
+  const n = out.clone().transformDirection(pivot.matrixWorld);
+  const at = pivot.worldToLocal(p.clone()).multiplyScalar(BODY_SCALE);
+  gore.applyEvent(
+    {
+      t,
+      type: 'shot',
+      by: 'officer',
+      weapon: 'pistol',
+      ...(r.gun ? { gun: r.gun } : {}),
+      o: { x: p.x + n.x * 4, y: p.y, z: p.z + n.z * 4 },
+      dir: { x: -n.x, y: -n.y, z: -n.z },
+      hit: {
+        kind: 'driver',
+        zone: spec.zone,
+        part: 0,
+        local: { x: at.x, y: at.y, z: at.z },
+        p: { x: p.x, y: p.y, z: p.z },
+        n: { x: n.x, y: n.y, z: n.z },
+      },
+    } as unknown as SimEvent,
+    v,
+    true,
+  );
+};
 const head = new THREE.Vector3();
 let hit = false;
+const fired = new Set<object>();
 const pose = (t: number) => {
   lookFrom(cam);
   scene.updateMatrixWorld();
@@ -154,9 +285,14 @@ const pose = (t: number) => {
     const act = cue && !CALM.includes(cue[1]) ? (cue[1] as Performance['name']) : o.act;
     const face = cue ? (CALM.includes(cue[1]) ? (cue[1] as Face) : undefined) : o.face;
     if (o.jolt && t >= o.jolt && t - o.jolt < 1 / 31) v.jolt(t, 1, 0, -1);
+    for (const r of o.rounds ?? [])
+      if (t >= (r.at ?? 1) && !fired.has(r)) {
+        fired.add(r);
+        shoot(v, r, t);
+      }
     v.setFace(
       face,
-      o.open ?? 0,
+      o.talk ? Math.round(1.5 + 1.5 * Math.sin(t * 17 + i)) : (o.open ?? 0),
       0,
       act
         ? samplePerformance(
@@ -167,6 +303,7 @@ const pose = (t: number) => {
       { shock: !!o.shock || (!!o.zap && t > o.zap && t < o.zap + 1.4) },
     );
   });
+  gore.update(1 / 30);
   if (t >= 1 && !hit) {
     hit = true;
     people.forEach((v, i) => {
@@ -184,7 +321,7 @@ const draw = () => {
     const y = (rows - 1 - Math.floor(i / cols)) * S;
     renderer.setViewport(x, y, S, S);
     renderer.setScissor(x, y, S, S);
-    cam.position.set(head.x + 0.05, head.y + 0.25, head.z + 2.5);
+    cam.position.set(head.x + Number(q.get('side') ?? 0.05), head.y + 0.25, head.z + 2.5);
     cam.lookAt(head.x, head.y + 0.24, head.z);
     renderer.render(scene, cam);
   });

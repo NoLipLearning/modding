@@ -1,6 +1,7 @@
 /** The drawn features, laid out fresh for every picture from the actor's controls: nothing snaps. */
 import type { ActorFrame } from './faceActing';
 import { MOUTH_Y } from './faceBend';
+import type { Torn } from './faceTorn';
 
 const INK = '#17100d';
 const BLOOD = '#8e0f12';
@@ -11,6 +12,8 @@ const sm = (a: number, b: number, x: number) => {
   const k = clamp((x - a) / (b - a));
   return k * k * (3 - 2 * k);
 };
+/** More than this much of a mouth or an eye shot away, and none of it is drawn. */
+const GONE = 0.55;
 type Pt = [number, number];
 export type FaceStyle = {
   fem?: boolean;
@@ -42,7 +45,15 @@ export function drawFace(
   a: ActorFrame,
   st: FaceStyle,
   rubber: number,
-  blood?: { runs: readonly Bleed[]; /** Blood in the mouth, 0 to 1. */ mouth: number },
+  blood?: {
+    runs: readonly Bleed[];
+    /** Blood in the mouth, 0 to 1. */
+    mouth: number;
+    /** What is gone altogether. */
+    torn?: Torn | null;
+    /** Hit by the mouth with something bigger than one handgun round. */
+    big?: boolean;
+  },
 ) {
   const k = g.canvas.width / 320;
   g.setTransform(k, 0, 0, k, 0, 0);
@@ -86,27 +97,7 @@ export function drawFace(
     g.globalAlpha = 1;
   };
 
-  for (const w of blood?.runs ?? []) {
-    // Under the ink, so the eyes and mouth stay readable through it.
-    const far = w.r + 0.08 * w.k * (1 - Math.exp(-w.age / 2.2));
-    for (const [side, len, wide] of [
-      [-0.011, 0.6, 0.0065],
-      [0.002, 1, 0.009],
-      [0.013, 0.42, 0.005],
-    ] as const) {
-      const sx = w.x + side * w.dy,
-        sy = w.y - side * w.dx;
-      const ex = sx + w.dx * far * len,
-        ey = sy + w.dy * far * len;
-      g.strokeStyle = BLOOD;
-      g.lineWidth = wide * U;
-      g.beginPath();
-      g.moveTo(px(sx), py(sy));
-      g.quadraticCurveTo(px((sx + ex) / 2 + side * 0.3), py((sy + ey) / 2), px(ex), py(ey));
-      g.stroke();
-      ell(ex, ey, wide * 0.72, wide * 0.8, BLOOD);
-    }
-  }
+  const torn = blood?.torn;
   if (a.drunk > 0.03) {
     const b = g.createRadialGradient(px(0), py(0.124), 1, px(0), py(0.124), 0.036 * U);
     b.addColorStop(0, `rgba(214,58,58,${0.75 * clamp(a.drunk)})`);
@@ -297,6 +288,12 @@ export function drawFace(
         0.6,
       );
     }
+    if (torn && (s > 0 ? torn.eyeL : torn.eyeR) > GONE) {
+      // Shot out: no bits of an eye left hanging round the hole.
+      g.globalCompositeOperation = 'destination-out';
+      ell(ex, ey - 0.002, 0.037, 0.034, '#000');
+      g.globalCompositeOperation = 'source-over';
+    }
     const by = 0.2215 + (lift > 0 ? 0.0115 * Math.tanh(lift * 0.8) : 0.016 * lift);
     const w = (st.browW ?? 0.0145) * (1 + 0.12 * Math.max(0, -lift));
     brush(
@@ -403,6 +400,57 @@ export function drawFace(
       0.15,
       0.6 * clamp(up),
     );
+
+  // Under the ink, so the eyes and mouth stay readable through it. No halo: painted underneath, it would
+  // come out on top of the blood and turn it pink on dark skin.
+  g.save();
+  g.shadowColor = 'transparent';
+  g.globalCompositeOperation = 'destination-over';
+  for (const w of blood?.runs ?? []) {
+    const far = w.r + 0.08 * w.k * (1 - Math.exp(-w.age / 2.2));
+    for (const [side, len, wide] of [
+      [-0.011, 0.6, 0.0065],
+      [0.002, 1, 0.009],
+      [0.013, 0.42, 0.005],
+    ] as const) {
+      const sx = w.x + side * w.dy,
+        sy = w.y - side * w.dx;
+      const ex = sx + w.dx * far * len,
+        ey = sy + w.dy * far * len;
+      g.strokeStyle = BLOOD;
+      g.lineWidth = wide * U;
+      g.beginPath();
+      g.moveTo(px(sx), py(sy));
+      g.quadraticCurveTo(px((sx + ex) / 2 + side * 0.3), py((sy + ey) / 2), px(ex), py(ey));
+      g.stroke();
+      ell(ex, ey, wide * 0.72, wide * 0.8, BLOOD);
+    }
+  }
+  g.restore();
+  /** Rubs the open holes out of the picture. */
+  const rub = () => {
+    if (!torn?.shapes.length) return;
+    g.save();
+    g.shadowColor = 'transparent';
+    g.globalCompositeOperation = 'destination-out';
+    g.fillStyle = g.strokeStyle = '#000';
+    g.lineWidth = 0.004 * U;
+    g.beginPath();
+    for (const o of torn.shapes) {
+      for (let i = 0; i < o.length; i += 2)
+        if (i) g.lineTo(px(o[i]!), py(o[i + 1]!));
+        else g.moveTo(px(o[0]!), py(o[1]!));
+      g.closePath();
+    }
+    // The stroke joins the pieces up and rounds the corners off.
+    g.fill();
+    g.stroke();
+    g.restore();
+  };
+  // One handgun's hole in the lips leaves a mouth that can still talk; a bigger one takes its share of it.
+  const spared = !torn || !blood?.big;
+  if (!spared && torn.mouth > GONE) return rub();
+  if (spared) rub();
 
   // ---- the mouth: one outline that slides between every shape ----
   const L = a.lip;
@@ -602,4 +650,5 @@ export function drawFace(
     0.2,
     0.5 + 0.3 * L.shut,
   );
+  if (!spared) rub();
 }
