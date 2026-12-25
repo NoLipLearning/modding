@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { ownLit } from './bodyLight';
 import { std } from './materials';
 import type { HumanColors } from './humanView';
-import { variantFor } from './sculpt';
+import { BUILD_WIDTH, variantFor } from './sculpt/body';
 
 /**
  * Small extra blocks on officers: badge, radio, name tag, shoulder patches and a holster. The face,
@@ -50,6 +50,8 @@ export function addHumanDetail(c: HumanColors, at: DetailMounts): THREE.Mesh[] {
   const out: THREE.Mesh[] = [];
   if (!c.vest) return out;
   const belly = variantFor(c).belly;
+  // A broader build carries its vest and belt further out, and everything pinned to them with it.
+  const wide = BUILD_WIDTH[c.build ?? 'average'];
   const add = (
     geo: THREE.BufferGeometry,
     m: THREE.Material,
@@ -59,7 +61,8 @@ export function addHumanDetail(c: HumanColors, at: DetailMounts): THREE.Mesh[] {
     z: number,
   ) => {
     const mesh = new THREE.Mesh(geo, m);
-    mesh.position.set(x, y, z);
+    const k = p === at.spine || p === at.hips ? wide : 1;
+    mesh.position.set(x * k, y, z * k);
     mesh.castShadow = false;
     mesh.receiveShadow = true;
     p.add(mesh);

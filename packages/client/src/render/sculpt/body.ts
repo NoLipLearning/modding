@@ -492,7 +492,7 @@ export function variantFor(c: SculptColors): Variant {
       ? c.hairdo === 'bald'
         ? 'bald'
         : 'buzz'
-      : c.hairdo && !officer
+      : c.hairdo
         ? c.hairdo
         : c.hat && hair === 'cap'
           ? 'short'
