@@ -678,6 +678,8 @@ export function createApp(screen: HTMLCanvasElement) {
    */
   let bugOnPause = false;
   const openBugReport = () => {
+    // A new report never carries the last one's video, even if no frame was drawn since that closed.
+    if (!pauseUi.visible) pendingClip = null;
     if (mode === 'play' && play.world) {
       if (pauseUi.visible) pauseUi.openBug();
       else {

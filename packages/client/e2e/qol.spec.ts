@@ -209,11 +209,17 @@ test('a bug report being written stays open when a call starts or ends', async (
   await expect(page.locator('#bugNow')).toContainText('The call ended');
   await expect(clip).toContainText('seconds is attached');
   await page.screenshot({ path: 'test-results/qol-bug-stays-end.png' });
-  // Esc closes it, and nothing of the old pause is left behind.
-  await page.keyboard.press('Escape');
-  await expect(page.locator('#pause')).toBeHidden();
+  // Esc closes it and F8 opens a new one before the game draws another picture (a slow computer).
   // The next report starts clean: not the old call's video, and no old message.
-  await page.keyboard.press('F8');
+  const closed = await page.evaluate(() => {
+    const press = (code: string, key: string) =>
+      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { code, key, bubbles: true }));
+    press('Escape', 'Escape');
+    const hidden = document.getElementById('pause')!.hidden;
+    press('F8', 'F8');
+    return hidden;
+  });
+  expect(closed).toBe(true);
   await expect(page.locator('#bugText')).toBeVisible();
   await expect(clip).toContainText('Not in a call');
   await expect(page.locator('#bugNow')).toBeHidden();
