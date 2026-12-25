@@ -1,7 +1,8 @@
 import * as THREE from 'three';
+import { cellOf, type Shape } from './bodyShape';
 
 /** Knots along one side, and the side of a net laid out (m). */
-export const KNOTS = 14;
+export const KNOTS = 21;
 export const NET_SIDE = 2.5;
 const N = KNOTS * KNOTS;
 const GAP = NET_SIDE / (KNOTS - 1);
@@ -26,8 +27,19 @@ export const RIM: readonly number[] = Array.from({ length: N }, (_, k) => k).fil
   return i === 0 || j === 0 || i === KNOTS - 1 || j === KNOTS - 1;
 });
 
-/** A thick line through a body that the net can't get into. */
-export type Limb = { a: THREE.Vector3; b: THREE.Vector3; r: number };
+/**
+ * A thick line through a body that the net can't get into. `shape`: how thick it is each way round, `r` at most;
+ * `turn` takes a direction in the world to the part's own space.
+ */
+export type Limb = {
+  a: THREE.Vector3;
+  b: THREE.Vector3;
+  r: number;
+  shape?: Shape;
+  turn?: THREE.Matrix3;
+};
+/** Half a cord, and a hair's breadth. */
+const CLEAR = 0.012;
 
 /**
  * A net of cord, second by second: it falls, lies on whoever is in it and moves with them, draws together round
@@ -48,17 +60,31 @@ export function createNetCloth() {
   /** How far (x, y, z) has to move to be out of a limb, in `push`; `along` says where on it. */
   const push = [0, 0, 0];
   let along = 0;
-  const inside = (x: number, y: number, z: number, l: Limb): boolean => {
+  const inside = (x: number, y: number, z: number, l: Limb, more = 0): boolean => {
     const { a, b, r } = l;
     const [ux, uy, uz] = [b.x - a.x, b.y - a.y, b.z - a.z];
     const [px, py, pz] = [x - a.x, y - a.y, z - a.z];
     along = Math.min(1, Math.max(0, (px * ux + py * uy + pz * uz) / (ux * ux + uy * uy + uz * uz || 1)));
     const [dx, dy, dz] = [px - ux * along, py - uy * along, pz - uz * along];
     const d2 = dx * dx + dy * dy + dz * dz;
-    if (d2 >= r * r) return false;
+    if (d2 >= (r + more) * (r + more)) return false;
     const d = Math.sqrt(d2);
-    if (d < 1e-4) [push[0], push[1], push[2]] = [0, r, 0];
-    else for (const [n, v] of [dx, dy, dz].entries()) push[n] = (v / d) * (r - d);
+    let thick = r + more;
+    if (l.shape) {
+      const m = l.turn!.elements;
+      const x1 = m[0]! * dx + m[3]! * dy + m[6]! * dz;
+      const y1 = m[1]! * dx + m[4]! * dy + m[7]! * dz;
+      const z1 = m[2]! * dx + m[5]! * dy + m[8]! * dz;
+      thick = l.shape[cellOf(along, x1, y1, z1)]! + CLEAR + more;
+      if (d >= thick) return false;
+    }
+    if (d < 1e-4) [push[0], push[1], push[2]] = [0, thick, 0];
+    else {
+      const k = (thick - d) / d;
+      push[0] = dx * k;
+      push[1] = dy * k;
+      push[2] = dz * k;
+    }
     return true;
   };
   /** Knots and cords out of the bodies: a cord counts too, or a head comes up through the mesh. */
@@ -81,9 +107,8 @@ export function createNetCloth() {
   const cling = (now: readonly Limb[], before: readonly Limb[]) =>
     now.forEach((l, n) => {
       const from = before[n]!;
-      const near = { ...l, r: l.r + 0.02 };
       for (let o = 0; o < N * 3; o += 3) {
-        if (!inside(pos[o]!, pos[o + 1]!, pos[o + 2]!, near)) continue;
+        if (!inside(pos[o]!, pos[o + 1]!, pos[o + 2]!, l, 0.02)) continue;
         for (const [x, k] of (['x', 'y', 'z'] as const).entries()) {
           const m = (l.a[k] - from.a[k]) * (1 - along) + (l.b[k] - from.b[k]) * along;
           const v = pos[o + x]! - was[o + x]!;
@@ -94,6 +119,7 @@ export function createNetCloth() {
 
   return {
     pos,
+    clear,
     /** Lays it out: knot k at `at(u, v)`, u and v from -0.5 to 0.5, moving at `vel`. */
     lay(at: (u: number, v: number, k: number) => THREE.Vector3, vel?: THREE.Vector3): void {
       for (let k = 0; k < N; k++) {
@@ -101,6 +127,14 @@ export function createNetCloth() {
         put(k, c.x, c.y, c.z, vel?.x, vel?.y, vel?.z);
       }
       old = [];
+    },
+    /** All of it goes along by this much. */
+    shift(by: THREE.Vector3): void {
+      for (let k = 0; k < N * 3; k += 3)
+        for (const [x, m] of [by.x, by.y, by.z].entries()) {
+          pos[k + x]! += m;
+          was[k + x]! += m;
+        }
     },
     /** Gives all of it a speed: `v` for the middle, a bit more or less for every knot. */
     throwAt(v: THREE.Vector3): void {
@@ -134,6 +168,7 @@ export function createNetCloth() {
             a: new THREE.Vector3().lerpVectors(from[i]!.a, l.a, k / n),
             b: new THREE.Vector3().lerpVectors(from[i]!.b, l.b, k / n),
             r: l.r,
+            ...(l.shape ? { shape: l.shape, turn: l.turn! } : {}),
           }));
         const [prev, now] = [mid(s - 1), mid(s)];
         for (let i = 0; i < N * 3; i++) {
@@ -156,7 +191,7 @@ export function createNetCloth() {
             const [i, j] = [a * 3, b * 3];
             const [dx, dy, dz] = [pos[j]! - pos[i]!, pos[j + 1]! - pos[i + 1]!, pos[j + 2]! - pos[i + 2]!];
             const d = Math.hypot(dx, dy, dz) || 1e-5;
-            const max = GAP * (rim ? 1 - 0.72 * o.drawn : 1) * (1 - 0.35 * heap);
+            const max = GAP * (rim ? 1 - 0.77 * o.drawn : 1) * (1 - 0.35 * heap);
             const min = GAP * 0.22;
             const want = d > max ? max : d < min ? min : d;
             if (want === d) continue;
@@ -181,15 +216,15 @@ export function createNetCloth() {
       }
       old = limbs.map((l) => ({ a: l.a.clone(), b: l.b.clone(), r: l.r }));
     },
-    /** The two knots nearest to two hands, never the same one. */
-    grab(hands: readonly THREE.Vector3[]): number[] {
+    /** The knots nearest to these spots, never the same one twice; `edge` for only those of the edge. */
+    grab(hands: readonly THREE.Vector3[], edge = false): number[] {
       const out: number[] = [];
       for (const h of hands) {
         let best = Infinity;
         let k = 0;
         for (let i = 0; i < N; i++) {
           const d = h.distanceToSquared(p.fromArray(pos, i * 3));
-          if (d < best && !out.includes(i)) [best, k] = [d, i];
+          if (d < best && !out.includes(i) && (!edge || RIM.includes(i))) [best, k] = [d, i];
         }
         out.push(k);
       }

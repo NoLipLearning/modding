@@ -156,7 +156,7 @@ function painted(g: THREE.Group, text: string, w: number, d: number, x: number, 
   map.anisotropy = 8;
   const m = new THREE.Mesh(
     new THREE.PlaneGeometry(w, d).rotateX(-H).rotateY(ry),
-    flat(0xffffff, 5, { map, transparent: true, raw: true }),
+    flat(0xffffff, 5, { map, alphaTest: 0.4, raw: true }),
   );
   m.position.set(x, 0.012, z);
   m.renderOrder = -54;

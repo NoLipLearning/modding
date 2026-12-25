@@ -321,3 +321,7 @@ costs you time, in the form "do this, because that happened".
 - `--until` in the film tool plays up to the moment at full speed, so old radio captions show late in the film. They are on time in the game.
 - The drone's net (Dec 25) fell straight through people when only its knots were solid: the cords in between have to push off the body too
   (`netCloth.ts`). And a film from the side said it was fine while a real shot flung it over in one frame: film both `do=drape` and `do=net`.
+- Something soft on somebody (a net, a sheet) goes round `measureBody` (`render/bodyShape.ts`): it measures the body as it is drawn, hair and hat
+  included. The drone's net knew only a round head, so the hair stuck out of it. A bag stays on because its edge is drawn shut under what is in it.
+- `flat()` paint on the ground ignores depth: never make it `transparent`, it is then drawn over people's faces. `alphaTest` is fine.
+- Look whether a test file of that name exists before you write a new one: writing over it takes somebody else's checks away without a sound.

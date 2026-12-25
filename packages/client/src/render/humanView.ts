@@ -173,6 +173,8 @@ export type HumanView = {
   /** Where a spot in a pivot's space is once the face has stretched it (only the head stretches). */
   bent(pivot: THREE.Object3D, local: THREE.Vector3): THREE.Vector3;
   disposePerformance(): void;
+  /** Fingers in a net: caught in it (they open, hook a cord and let go again, each hand by itself), or pulling at it. */
+  setNet(hands: 'caught' | 'pulling' | null): void;
   /** What the call's stage has them holding and wearing (see `carryKit.ts`). */
   carry: Carry;
   /** Call once per rendered frame after posing, with the sim (or replay) time. */
@@ -333,6 +335,11 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     () => colors.sex === 'f' && !colors.vest,
   );
   let doing: HandUse['doing'];
+  let net: 'caught' | 'pulling' | null = null;
+  const inNet = (t: number, i: number) =>
+    net === 'pulling'
+      ? 'clasp'
+      : (['fling', 'clasp', 'scratch', 'clasp'] as const)[Math.floor(t * 2.3 + i * 1.5) % 4]!;
   const mounts = {
     hips,
     spine,
@@ -1105,7 +1112,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         mine && viewerNear(root.position),
         {
           ...(hold ? { hold } : {}),
-          ...(doing ? { doing } : {}),
+          ...(net ? { doing: [inNet(t, 0), inNet(t, 1)] as const } : doing ? { doing } : {}),
           wheel,
           bent: [Math.abs(L.el.rotation.x), Math.abs(R.el.rotation.x)],
         },
@@ -1166,6 +1173,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       settle(t);
       if (colors.hat === 'fireHelmet' || (colors.hairdo === 'bun' && colors.sex === 'f')) lollOver(neck);
       offFloor(true);
+    },
+    setNet(hands) {
+      net = hands;
     },
     jolt(t, k, dx, dz) {
       if (Math.abs(t - clock) < 0.3) rig?.flinch(k, dx, dz);
