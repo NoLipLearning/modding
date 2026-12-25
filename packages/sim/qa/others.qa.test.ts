@@ -16,6 +16,7 @@ import {
   type PlayerInput,
   type World,
 } from '../src/index';
+import { cotHalf } from '../src/emsCrew';
 import { CATALOG } from '../test/content';
 
 /**
@@ -227,13 +228,14 @@ describe('the medics and their stretcher', () => {
         const [s, c] = [Math.sin(g.yaw), Math.cos(g.yaw)];
         return { along: Math.abs(dx * s + dz * c), side: Math.abs(dx * c - dz * s) };
       };
-      // How far a body 15 cm deep reaches into a stretcher 2.08 m long and 66 cm wide.
+      // How far a body 15 cm deep reaches into a stretcher 2.08 m long and 66 cm wide, less when it is stood up.
+      const long = cotHalf(g.tilt) + 0.24;
       const lead = at(e.medics[0]!);
-      if (!e.medics[0]!.gone && Math.min(1.19 - lead.along, 0.48 - lead.side) > 0.05) inside++;
+      if (!e.medics[0]!.gone && Math.min(long - lead.along, 0.48 - lead.side) > 0.05) inside++;
       // The other one is at its handles, or has let go of it to help; either way never in it.
       const other = at(e.medics[1]!);
-      if (e.phase !== 'board' && Math.min(1.19 - other.along, 0.48 - other.side) > 0.05) inside++;
-      if (e.grip && e.phase !== 'board') expect(other.along).toBeGreaterThan(1.3);
+      if (e.phase !== 'board' && Math.min(long - other.along, 0.48 - other.side) > 0.05) inside++;
+      if (e.grip && e.phase !== 'board') expect(other.along).toBeGreaterThan(cotHalf(g.tilt) + 0.35);
     }
     expect(loaded).toBe(true);
     // Brushing past as it swings round is all right; walking along inside it is not.

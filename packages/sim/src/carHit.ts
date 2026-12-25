@@ -18,7 +18,7 @@ import { walkerId } from './raycast';
 import { geometryNow } from './stopCar';
 import { asSuspect } from './suspects';
 import { DT, type Driver, type Frame, type Vehicle, type World } from './types';
-import { CAR_HALF } from './vehicle';
+import { CAR_HALF, collideCars } from './vehicle';
 
 /**
  * Cars and people (Eric, Dec 23: "ragdoll from a car hit, stumble from a car tap"). The same for everybody:
@@ -246,6 +246,7 @@ function stepReels(world: World): void {
     p.pos.x += r.vx * DT;
     p.pos.z += r.vz * DT;
     collide(p.pos, CAR_HIT.person, geometryNow(world).solids, world.level.bounds);
+    collideCars(world, p.pos, CAR_HIT.person);
     const k = Math.exp(-3.2 * DT);
     r.vx *= k;
     r.vz *= k;
