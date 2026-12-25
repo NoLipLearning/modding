@@ -154,7 +154,8 @@ test('the pistol: sights on the crosshair, the slide cycles, locks open when emp
   expect(fired.slide).toBeGreaterThan(0.85);
   expect(fired.casings).toBe(1);
   await step({ aim: true }, 0.5);
-  await expect.poll(async () => (await look()).slide, { timeout: 10_000 }).toBe(0);
+  await drawnFrames(page, 6);
+  expect((await look()).slide).toBe(0);
 
   // The last round: the slide stays locked back, and pulling the trigger again only clicks.
   await step({ aim: true, fire: true }, 1 / 30);
@@ -169,7 +170,8 @@ test('the pistol: sights on the crosshair, the slide cycles, locks open when emp
   // A reload ends with the slide forward again.
   await step({ aim: true, reload: true }, 1 / 30);
   await step({ aim: true }, 2.2);
-  await expect.poll(async () => (await look()).slide, { timeout: 10_000 }).toBe(0);
+  await drawnFrames(page, 6);
+  expect((await look()).slide).toBe(0);
   expect(errors).toEqual([]);
 });
 
