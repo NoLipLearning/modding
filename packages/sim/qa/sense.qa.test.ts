@@ -113,4 +113,20 @@ describe('what people say fits what has happened', () => {
     const w = talk('checkout-time', 60);
     expect(spoken(w).filter((e) => / clear!$/.test(e.text))).toEqual([]);
   });
+
+  test('dispatch says the name of the place once ("Spin Cycle, Spin Cycle, 44 Market St")', () => {
+    const places = Object.values(CATALOG.levels).flatMap((l) =>
+      (l.sites ?? []).flatMap((x) => x.address ?? []),
+    );
+    expect(places).toContain('Spin Cycle, 44 Market St');
+    const twice = CATALOG.incidents.flatMap((i) =>
+      (i.dispatch ?? []).flatMap((d) =>
+        places
+          .map((a) => d.text.replace('{address}', a))
+          .filter((t) => /\b([A-Z][\w'-]+(?: [A-Z][\w'-]+)*), \1\b/.test(t))
+          .map((t) => `${i.id}: ${t}`),
+      ),
+    );
+    expect(twice).toEqual([]);
+  });
 });

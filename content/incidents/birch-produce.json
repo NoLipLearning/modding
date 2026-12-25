@@ -54,7 +54,7 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit twelve, Birch Market, {address}. Vendor won't pack up. The manager says his peaches aren't local."
+      "text": "Unit twelve, {address}. Vendor won't pack up. The manager says his peaches aren't local."
     },
     {
       "at": 34,

@@ -77,7 +77,7 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit twelve, Alibi Inn, {address}. Guest in room two won't check out. He's locked himself in the bathroom."
+      "text": "Unit twelve, {address}. Guest won't check out. He's locked himself in the bathroom."
     },
     {
       "at": 32,

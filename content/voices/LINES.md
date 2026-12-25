@@ -1000,18 +1000,18 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | unit-three-your-body-camera-from-c9faf7 | Unit three, your body camera from Sunday, did you turn that in? They can't find it. |
 | unit-twelve-1180-park-lane-male-8d573d | Unit twelve, 1180 Park Lane. Male, forty-one, locked in the house. Threatened his sister. He owns a handgun. She's out front. |
 | unit-twelve-alder-court-three-b-9e0933 | Unit twelve, Alder Court, three B. Neighbor's got a male and female yelling and something breaking. We've been there twice this year. |
-| unit-twelve-alibi-inn-alibi-inn-a3509e | Unit twelve, Alibi Inn, Alibi Inn, room 2. Guest in room two won't check out. He's locked himself in the bathroom. |
-| unit-twelve-alibi-inn-alibi-inn-ce5ab5 | Unit twelve, Alibi Inn, Alibi Inn, room 2, room two. Guest won't leave. She says it's been forty-one nights. |
+| unit-twelve-alibi-inn-room-2-706770 | Unit twelve, Alibi Inn, room 2. Guest won't leave. She says it's been forty-one nights. |
+| unit-twelve-alibi-inn-room-2-d35276 | Unit twelve, Alibi Inn, room 2. Guest won't check out. He's locked himself in the bathroom. |
 | unit-twelve-alley-behind-main-st-ceba65 | Unit twelve, Alley behind Main St. Male with a headlamp trying car doors. Caller can see him from his window. |
 | unit-twelve-barricaded-subject-1180-park-6f49d4 | Unit twelve, barricaded subject, 1180 Park Lane. Male, forty-one. He owns a handgun. His sister's out front. |
 | unit-twelve-behind-the-alibi-inn-cd2cf9 | Unit twelve, Behind the Alibi Inn, Elm St. Male with a headlamp trying car doors. Caller can see him from his window. |
-| unit-twelve-birch-market-birch-market-7498a4 | Unit twelve, Birch Market, Birch Market, 18 Market St. Vendor won't pack up. The manager says his peaches aren't local. |
+| unit-twelve-birch-market-18-market-a2be6f | Unit twelve, Birch Market, 18 Market St. Vendor won't pack up. The manager says his peaches aren't local. |
 | unit-twelve-can-you-go-to-08921c | Unit twelve, can you go to the front lobby? The desk says there's a man doing something to the wall. |
 | unit-twelve-can-you-go-to-a35799 | Unit twelve, can you go to the lobby? There's a man yelling. The desk asked for you. |
-| unit-twelve-dispute-at-u-hide-f3eb2b | Unit twelve, dispute at U-Hide-It, U-Hide-It Self Storage, Mill Ln. Caller bought a storage unit today and there's a man in it. |
+| unit-twelve-dispute-at-u-hide-155156 | Unit twelve, dispute at U-Hide-It Self Storage, Mill Ln. Caller bought a storage unit today and there's a man in it. |
 | unit-twelve-disturbance-at-first-church-4603ab | Unit twelve, disturbance at First Church of the Deductible, Church St. It's a bake sale. Caller says there's a man at one of the tables and he won't leave. |
 | unit-twelve-disturbance-first-church-aga-6719f5 | Unit twelve, disturbance, First Church again. A woman says somebody put raisins in her brownies. |
-| unit-twelve-fight-at-the-anchor-02cc44 | Unit twelve, fight at The Anchor, The Anchor, 216 Main St. Two males, one's bleeding. The other one's singing. |
+| unit-twelve-fight-at-the-anchor-0b036e | Unit twelve, fight at The Anchor, 216 Main St. Two males, one's bleeding. The other one's singing. |
 | unit-twelve-fight-at-the-anchor-19a071 | Unit twelve, fight at The Anchor, 216 Main St. Two males, one bleeding from the face. Bartender says one of them had a bottle. |
 | unit-twelve-fourteen-says-you-drove-7382df | Unit twelve, Fourteen says you drove right past him. He was waving. |
 | unit-twelve-front-lobby-its-dennis-6acf09 | Unit twelve, front lobby. It's Dennis Fogg. It's about you. |
@@ -1027,15 +1027,15 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | unit-twelve-noise-complaint-apt-3b-21eb4a | Unit twelve, noise complaint, Apt 3B, 12 Alder Court, three B. It's the neighbor again. You're the only one I've got. |
 | unit-twelve-one-at-a-time-abaa96 | Unit twelve, one at a time. I can't hear either one of you. |
 | unit-twelve-one-of-you-is-fb56ce | Unit twelve, one of you is sitting on the mic. |
-| unit-twelve-probable-cause-donuts-probab-c04dad | Unit twelve, Probable Cause Donuts, Probable Cause Donuts, Main St. Customer won't leave. He's been on the same coffee since nine. |
+| unit-twelve-probable-cause-donuts-main-66c64b | Unit twelve, Probable Cause Donuts, Main St. Customer won't leave. He's been on the same coffee since nine. |
 | unit-twelve-shoplifting-at-the-corner-eab7f0 | Unit twelve, shoplifting at the corner store, two twenty Main. Grey hoodie, white backpack. Clerk says he's still inside. |
-| unit-twelve-spin-cycle-spin-cycle-d3d3f6 | Unit twelve, Spin Cycle, Spin Cycle, 44 Market St. Two customers fighting over a bag of clothes. |
+| unit-twelve-spin-cycle-44-market-c13764 | Unit twelve, Spin Cycle, 44 Market St. Two customers fighting over a bag of clothes. |
 | unit-twelve-sunset-trailer-court-mill-5f1a3c | Unit twelve, Sunset Trailer Court, Mill Rd. Two males arguing at a shared grill, one of them's got tongs in his hand. Caller's the manager. |
 | unit-twelve-the-mayors-office-wants-9d1be7 | Unit twelve, the Mayor's office wants somebody at Millbrook Park, Oak St. It's his brother-in-law. He's in the duck pond. |
 | unit-twelve-theres-a-van-in-ecf1d0 | Unit twelve, there's a van in the Chief's spot. In our lot. Driver's not moving. |
 | unit-twelve-u-hide-it-self-209c4c | Unit twelve, U-Hide-It Self Storage, Mill Ln. Male with a headlamp trying car doors. Caller can see him from his window. |
 | unit-twelve-welfare-check-alibi-inn-099c1d | Unit twelve, welfare check, Alibi Inn, room four. Caller in three heard a thud. There's tape on the door and nobody's answering. |
-| unit-twelve-welfare-concern-the-end-9c7820 | Unit twelve, welfare concern, The end of the harbor pier. Man at the end of the pier won't come in. Harbor master says it's been three days. He's got a bait knife. |
+| unit-twelve-welfare-concern-the-end-f1a258 | Unit twelve, welfare concern, The end of the harbor pier. There's a man out there who won't come in. Harbor master says it's been three days. He's got a bait knife. |
 | unit-twelve-which-one-of-yous-7cea1f | Unit twelve, which one of you's driving? Okay. Just asking. |
 | unit-twelve-your-other-cars-still-b51104 | Unit twelve, your other car's still running at the last one. Did you both ride back? |
 | unit-two-are-you-out-of-8ef1bc | Unit two, are you out of breath or are you crying? |

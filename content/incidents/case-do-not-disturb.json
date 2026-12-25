@@ -91,7 +91,7 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit twelve, Alibi Inn, {address}, room two. Guest won't leave. She says it's been forty-one nights."
+      "text": "Unit twelve, {address}. Guest won't leave. She says it's been forty-one nights."
     },
     {
       "at": 40,
