@@ -1344,7 +1344,7 @@
           "id": "cuff_5",
           "steps": [
             {
-              "do": "handsUp"
+              "do": "giveUp"
             },
             {
               "who": "driver",

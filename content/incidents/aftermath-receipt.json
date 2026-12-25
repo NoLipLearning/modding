@@ -1520,7 +1520,8 @@
               "who": "driver",
               "say": "Thank you. That's all I've been asking for.",
               "acting": "grateful, slowNod@Thank you, relieved@all I've"
-            }
+            },
+            { "do": "giveUp" }
           ],
           "done": true
         },

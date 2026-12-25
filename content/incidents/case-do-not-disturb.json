@@ -1487,7 +1487,7 @@
               "acting": "stubborn, chinUp"
             },
             {
-              "do": "handsUp",
+              "do": "giveUp",
               "if": ["!fight", "!flee"]
             }
           ],

@@ -1539,7 +1539,8 @@
               "who": "driver",
               "say": "I was in character!",
               "acting": "defiant"
-            }
+            },
+            { "do": "giveUp" }
           ],
           "done": true
         }

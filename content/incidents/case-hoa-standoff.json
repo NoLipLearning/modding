@@ -1996,7 +1996,7 @@
               "acting": "resigned, chinUp@Denise"
             },
             {
-              "do": "handsUp",
+              "do": "giveUp",
               "if": ["!fight", "!flee"]
             }
           ],

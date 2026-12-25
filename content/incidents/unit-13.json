@@ -1825,7 +1825,7 @@
               "acting": "mockShock, cock"
             },
             {
-              "do": "handsUp",
+              "do": "giveUp",
               "if": ["!fight", "!flee"]
             }
           ],

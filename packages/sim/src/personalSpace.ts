@@ -181,6 +181,6 @@ export function standClear(world: World): void {
     if (d.ragdoll || d.loaded || d.state === 'in_car' || d.state === 'exiting' || d.state === 'down')
       continue;
     if (d.state === 'standing' && ON_IT.includes(d.stage?.body ?? '')) continue;
-    stepOut(world, d, FLOORED.includes(d.state));
+    stepOut(world, d, FLOORED.includes(d.state) && !d.onFeet);
   }
 }

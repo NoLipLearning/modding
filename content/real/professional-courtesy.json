@@ -208,6 +208,14 @@
    }
   },
   {
+   "id": "left",
+   "name": "Not My Stop",
+   "text": "The officer left. He drove himself home. It took two hours and most of a hedge.",
+   "when": {
+    "flag": "walkedOff"
+   }
+  },
+  {
    "id": "worse",
    "name": "It Got Worse",
    "text": "The department is reviewing the footage. The department would like there to be less of it.",
@@ -737,8 +745,27 @@
         "say": "Come on. I'll run you home.",
         "next": "home"
        }
-      ]
+      ],
+      "silence": {
+       "after": 14,
+       "next": "nobody"
+      }
      }
+    },
+    {
+     "id": "nobody",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "You're not gonna say anything?"
+      },
+      {
+       "who": "officer",
+       "say": "Come on. I'll run you home.",
+       "gap": 2.5
+      }
+     ],
+     "next": "home"
     },
     {
      "id": "arrest",

@@ -482,6 +482,14 @@
       }
     },
     {
+      "id": "left",
+      "name": "Somewhere to Be",
+      "text": "The officer left. The man pumped his gas. Both of them think they won.",
+      "when": {
+        "flag": "walkedOff"
+      }
+    },
+    {
       "id": "worse",
       "name": "It Got Worse",
       "text": "It was a ten dollar-",

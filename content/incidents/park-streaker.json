@@ -1606,7 +1606,7 @@
               "acting": "pleading, outThere, chokingUp@Paul and Steph"
             },
             {
-              "do": "handsUp",
+              "do": "giveUp",
               "if": ["!fight", "!flee"]
             }
           ],

@@ -1799,7 +1799,7 @@
               "acting": "panicked, stop"
             },
             {
-              "do": "handsUp",
+              "do": "giveUp",
               "if": [
                 "!fight",
                 "!flee"

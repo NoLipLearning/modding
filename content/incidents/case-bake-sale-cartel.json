@@ -1653,7 +1653,7 @@
               "acting": "scheming, point@Earl, pizza:dreading"
             },
             {
-              "do": "handsUp",
+              "do": "giveUp",
               "if": ["!fight", "!flee"]
             }
           ],

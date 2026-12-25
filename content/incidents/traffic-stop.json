@@ -13341,7 +13341,8 @@
               "who": "driver",
               "say": "Okay. Craig's gonna be so nice about it. That's the worst part.",
               "acting": "resigned, dreading@so nice about it, sniffling@worst part"
-            }
+            },
+            { "do": "giveUp" }
           ],
           "done": true
         },
@@ -15154,7 +15155,8 @@
               "who": "driver",
               "say": "Yeah. Okay. The lid's on the floor, tell her. The lid's fine.",
               "acting": "resigned, thumb"
-            }
+            },
+            { "do": "giveUp" }
           ],
           "done": true
         },

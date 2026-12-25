@@ -1,5 +1,5 @@
 import { fillText, type Action, type Condition, type SimEvent } from '@ci/shared';
-import { mainSuspect } from './suspects';
+import { mainSuspect, unresolved } from './suspects';
 import { DT, type World } from './types';
 import { pointAt } from './points';
 import { hasMod } from './modifiers';
@@ -78,8 +78,10 @@ export function updateDispatch(world: World): void {
     // Once you've called backup yourself, the script's own "Unit 14 is on the way" line is old news.
     if ((world.backup || hasMod(world.opts.mods, 'budget')) && /Unit 14/.test(next.text)) return;
     // The briefing is news. The later lines are mostly the caller's running jokes: they wait for a
-    // quiet moment and are let go if there is none.
-    radio(world, next.text, world.mission.dispatchIdx > 1 && !NEWS.test(next.text));
+    // quiet moment and are let go if there is none, or once he is cuffed, hurt or gone.
+    const aside = world.mission.dispatchIdx > 1 && !NEWS.test(next.text);
+    if (aside && !unresolved(mainSuspect(world))) return;
+    radio(world, next.text, aside);
   }
 }
 

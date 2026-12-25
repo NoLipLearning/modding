@@ -1466,7 +1466,7 @@
               "acting": "exhausted, spacedOut@just me"
             },
             {
-              "do": "handsUp",
+              "do": "giveUp",
               "if": ["!fight", "!flee"]
             }
           ],

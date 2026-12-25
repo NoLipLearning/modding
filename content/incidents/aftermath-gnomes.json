@@ -1685,7 +1685,7 @@
         },
         {
           "id": "last_turnaroundhand_5",
-          "steps": [],
+          "steps": [{ "do": "giveUp" }],
           "done": true
         },
         {
