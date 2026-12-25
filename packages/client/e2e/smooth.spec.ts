@@ -122,6 +122,8 @@ test('ten calls in a row: the scene does not grow and little is left on the grap
   errors,
 }) => {
   test.slow();
+  // Only counted, never looked at: a small picture, or ten calls take a slow machine over 15 minutes.
+  await page.setViewportSize({ width: 320, height: 180 });
   await openGame(page);
   await page.locator('#playBtn').waitFor();
   await startShift(page, 'day', 33);
