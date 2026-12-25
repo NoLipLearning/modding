@@ -127776,6 +127776,102 @@
    "t": "No. I mean, I know him from, like, around."
   },
   {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/is-that-a-chicken-15332c",
+   "t": "Is that a chicken?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/sir-i-can-smell-it-0769c6",
+   "t": "Sir, I can smell it."
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/open-it-for-me-c9808c",
+   "t": "Open it for me."
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/its-open-right-now-99bba6",
+   "t": "It's open right now."
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/somethings-dripping-out-of-your-bag-1c7d8e",
+   "t": "Something's dripping out of your bag."
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/thats-blood-man-956053",
+   "t": "That's blood, man."
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/are-you-hurt-theres-blood-on-b8409c",
+   "t": "Are you hurt? There's blood on your shoe."
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/where-are-you-hurt-a80418",
+   "t": "Where are you hurt?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/no-what-no-bd4ed8",
+   "t": "No. What? No."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/i-had-chicken-before-like-earlier-4ff0c9",
+   "t": "I had chicken before. Like, earlier."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/i-cant-the-zippers-messed-up-d4f788",
+   "t": "I can't. The zipper's messed up."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/yeah-thats-how-its-messed-up-e662f9",
+   "t": "Yeah. That's how it's messed up."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/where-oh-yeah-it-does-that-abbc59",
+   "t": "Where? Oh. Yeah, it does that."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/no-yeah-a-little-im-fine-2b219a",
+   "t": "No. Yeah. A little. I'm fine."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/my-foot-i-think-i-dont-b0989e",
+   "t": "My foot, I think. I don't want to look at it."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/its-not-mine-5d1c95",
+   "t": "It's not mine."
+  },
+  {
    "call": "drunk-disorderly",
    "who": "s-drunk-disorderly",
    "k": "driver/no-no-those-two-are-together-eb3783",
