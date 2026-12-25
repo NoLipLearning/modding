@@ -839,7 +839,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         return h;
       });
     },
-    applyFpv: (f, flown) => racer.apply(f.fpv, flown),
+    applyFpv: (f, flown) => racer.apply(f.fpv, flown, f.t),
     drawOfficer,
     officerAct(e) {
       attention.note(e);

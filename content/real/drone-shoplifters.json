@@ -188,6 +188,26 @@
       "driver": ["Hold still. Keith, hold still!", "Stop rolling!", "Give me your arm. The other arm."],
       "extra1": ["I got you. I got you.", "Where's the end of it?", "Lift your leg. No, your leg."]
     },
+    "haul": {
+      "driver": ["That's my hair! That's my hair!", "You're making it tighter!"],
+      "extra1": ["Ow! That's me! That part's me!", "Pull the net, Lorna! The net!"]
+    },
+    "unwind": {
+      "driver": ["Why am I spinning? Keith! Why am I spinning?", "Other way! Other way!"],
+      "extra1": ["I'm gonna be sick! Lorna, I'm gonna be sick!", "Slow down! Slow down!"]
+    },
+    "legs": {
+      "driver": ["Where are you taking me?", "My shirt's coming up! Keith!"],
+      "extra1": ["Not the legs! Not the legs!", "Ow! That's a road! That's a road!"]
+    },
+    "boot": {
+      "driver": ["Is that your foot?", "Get your foot off my ass!"],
+      "extra1": ["Are you standing on me?", "My back! Lorna, my back!"]
+    },
+    "hood": {
+      "driver": ["Now I'm in it! Now I'm in it!", "Who turned the lights off?"],
+      "extra1": ["It's on me! It's on me!", "Lorna? Lorna, where'd you go?"]
+    },
     "net": ["Got one. I got one.", "We should've bought these years ago.", "And back in the net."],
     "hug": {
       "driver": ["Aah! Hold me! Hold me!", "Oh my God, I love you!", "Don't let go! Don't let go!"],

@@ -515,6 +515,8 @@ export type SimEvent =
   | E<'fpvSwat', { si: number; at: Vec3 }>
   /** The two of them ran into each other, heads first. */
   | E<'fpvBonk', { at: Vec3 }>
+  /** The net came off somebody all at once; `si` pulled. */
+  | E<'fpvPop', { at: Vec3; si: number }>
   /** The drone's net launcher: a net off (`left` still loaded; -1 a click with none), or on runner `si`. */
   | E<'fpvNet', { at: Vec3; left: number; si?: number }>
   /** The goggles are on, the player has it now, a spare went up, or the goggles are off. */
@@ -667,6 +669,7 @@ export const SIM_EVENT_TYPES = [
   'fpvSwat',
   'fpvNet',
   'fpvBonk',
+  'fpvPop',
   'fpvPhase',
   'tell',
 ] as const satisfies readonly SimEventType[];
