@@ -28,6 +28,8 @@ const musicBy = (world: World, at: Vec3): boolean =>
 /** What `who` says when the officer's words don't reach him; undefined when they do, or he has asked once already. */
 export function huh(world: World, who: string, at: Vec3): string | undefined {
   if (world.incident.real || GENTLE.includes(world.incident.id) || world.mission.ended) return undefined;
+  // Between two waves of drones every second counts: asking again would eat the break.
+  if (world.swarm) return undefined;
   const f = world.floor;
   if (f.huh?.includes(who)) return undefined;
   if (dist2d(world.officer.pos, at) <= FAR_M && !musicBy(world, at)) return undefined;
