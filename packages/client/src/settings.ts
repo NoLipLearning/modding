@@ -47,6 +47,8 @@ export type Settings = {
   captionSize: CaptionSize;
   /** On-screen text (the HUD's prompts, captions, objectives): 1, 1.25 or 1.5 times. */
   textScale: TextScale;
+  /** The menus pick their own size from the screen; off once the player picks a text size. */
+  textAuto: boolean;
   /** 0-1: world sounds, and the shoulder radio (dispatch). */
   sfxVolume: number;
   radioVolume: number;
@@ -100,6 +102,7 @@ export const DEFAULT_SETTINGS: Settings = {
   fov: 74,
   captionSize: 'medium',
   textScale: 1,
+  textAuto: true,
   sfxVolume: 1,
   radioVolume: 1,
   musicVolume: 0.7,
@@ -170,6 +173,9 @@ export function loadSettings(): Settings {
       textScale: TEXT_SCALES.includes(raw.textScale as TextScale)
         ? (raw.textScale as TextScale)
         : DEFAULT_SETTINGS.textScale,
+      // Saved before there was an automatic size: 100 percent was just the default, more was a choice.
+      textAuto:
+        typeof raw.textAuto === 'boolean' ? raw.textAuto : raw.textScale !== 1.25 && raw.textScale !== 1.5,
       sfxVolume: unit(raw.sfxVolume, DEFAULT_SETTINGS.sfxVolume),
       radioVolume: unit(raw.radioVolume, DEFAULT_SETTINGS.radioVolume),
       musicVolume: unit(raw.musicVolume, DEFAULT_SETTINGS.musicVolume),

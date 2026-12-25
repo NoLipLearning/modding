@@ -56,6 +56,7 @@ import { createRenderer } from './render/renderer';
 import { createWorldViews } from './views';
 import type { HumanView } from './render/humanView';
 import { bindMenu } from './ui/menu';
+import { bindUiScale, uiScale } from './ui/uiScale';
 import { bindPause } from './ui/pause';
 import {
   hideReview,
@@ -232,7 +233,9 @@ export function createApp(screen: HTMLCanvasElement) {
     const info = gl.getExtension('WEBGL_debug_renderer_info');
     return info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
   };
+  const applyUiScale = bindUiScale(settings);
   const applyQuality = () => {
+    applyUiScale();
     if (settings.quality !== 'auto' && settings.quality !== 'custom') governor.reset(settings.quality);
     if (settings.quality === 'auto' && !wasAuto) {
       probe = createProbe();
@@ -1401,7 +1404,7 @@ export function createApp(screen: HTMLCanvasElement) {
     const waits = !!radio && !lost && !voice.talking;
     coopHud.hidden = mode !== 'play' || !play.coop || pauseUi.visible || waits;
     const r = radio && !coopHud.hidden ? screen.getBoundingClientRect() : null;
-    coopHud.style.top = r ? `${Math.round(r.top + (radio!.bottom / 720) * r.height + 8)}px` : '';
+    coopHud.style.top = r ? `${Math.round(r.top + (radio!.bottom / 720) * r.height + 8) / uiScale()}px` : '';
     coopHud.classList.toggle('lost', lost);
     coopHud.dataset.lag = lost ? 'bad' : coop.lag.summary().grade;
     if (lost) coopHud.textContent = 'Connection lost. Your officer is safe. Getting you back in…';
