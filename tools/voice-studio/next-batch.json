@@ -30334,6 +30334,80 @@
    "t": "Nine to Twelve."
   },
   {
+   "call": "real-eighty-dollar-ticket",
+   "who": "b-real-eighty-dollar-ticket-onlooker",
+   "k": "civilian/whatd-she-do-80ce4a",
+   "t": "What'd she do?",
+   "how": "curious, in no hurry"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/sir-go-back-inside-903fe1",
+   "t": "Sir, go back inside."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/she-wont-sign-a-ticket-8b2706",
+   "t": "She won't sign a ticket."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "b-real-eighty-dollar-ticket-onlooker",
+   "k": "civilian/im-just-standing-here-6528fa",
+   "t": "I'm just standing here."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/then-stand-over-there-5d3a9d",
+   "t": "Then stand over there."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "b-real-eighty-dollar-ticket-onlooker",
+   "k": "civilian/i-was-standing-over-there-f64228",
+   "t": "I was standing over there."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "b-real-eighty-dollar-ticket-onlooker",
+   "k": "civilian/for-how-much-c7e6b2",
+   "t": "For how much?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/eighty-dollars-46eab3",
+   "t": "Eighty dollars."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "b-real-eighty-dollar-ticket-onlooker",
+   "k": "civilian/i-got-twenty-3fe53b",
+   "t": "I got twenty."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/dont-you-give-him-nothing-df3fd1",
+   "t": "Don't you give him nothing.",
+   "how": "annoyed, quick"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "b-real-eighty-dollar-ticket-onlooker",
+   "k": "civilian/okay-well-im-filming-f1912c",
+   "t": "Okay. Well, I'm filming."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/hes-filming-good-fbf24c",
+   "t": "He's filming. Good."
+  },
+  {
    "call": "bar-fight",
    "who": "b-bar-fight-lawyer",
    "k": "civilian/can-i-get-another-one-of-7d826a",
