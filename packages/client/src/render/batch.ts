@@ -80,7 +80,8 @@ export class Batch {
     this.piles.clear();
     this.square.clear();
   }
-  flush(root: THREE.Object3D, cast: boolean): void {
+  /** `least`: how many triangles of plain colour it takes before they are cut into map tiles. */
+  flush(root: THREE.Object3D, cast: boolean, least = 20_000): void {
     // Plain one-colour toon piles share one material and carry their colour per vertex, so the
     // whole town's solid colours cost one draw call (two with smooth parts) instead of one each.
     const plain = new Map<boolean, THREE.BufferGeometry[]>();
@@ -113,7 +114,7 @@ export class Batch {
     // and every new building anywhere added to every view's triangles). So are the other
     // big piles: the goods on shop shelves are thousands of small parts in a handful of shops.
     const cuts: [THREE.Material, THREE.BufferGeometry[][]][] = [];
-    for (const [flat, geos] of plain) cuts.push([paletteMaterial(flat), tiles(geos, 9000)]);
+    for (const [flat, geos] of plain) cuts.push([paletteMaterial(flat), tiles(geos, least)]);
     for (const [mat, geos] of this.piles) cuts.push([mat, mat.transparent ? [geos] : tiles(geos, 5000)]);
     for (const [mat, cut] of cuts)
       for (const tile of cut) {
@@ -215,6 +216,8 @@ function twoDetail(near: THREE.Mesh, far: THREE.Mesh): THREE.LOD {
   return lod;
 }
 
+/** `least` for a town full of rooms: worth cutting early, most of it is behind you or behind a wall. */
+export const BUILT_UP = 9000;
 /** Size of a map tile for the shared-colour piles, in metres. */
 export const TILE = 48;
 /** Groups geometries by the map tile their middle is in (only piles of `least` triangles or more are cut). */

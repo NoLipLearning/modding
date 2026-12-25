@@ -21,7 +21,7 @@ import { buildCar, type CarParams, type CarView } from './car';
 import { buildInterior } from './interiorView';
 import { buildWorldDetail } from './worldDetail';
 import { GROUND_ORDER, mesh, noiseTex, std } from './materials';
-import { Batch } from './batch';
+import { Batch, BUILT_UP } from './batch';
 import { buildItem } from './itemModels';
 import { lyingLongGun } from './worldLongGuns';
 import { Scatter, addBin, addMailbox, addTree, dressKnolls } from './streetKit';
@@ -434,7 +434,7 @@ export function buildLevelView(
   }
   scatter.flush(root);
   const detail = only ? null : buildWorldDetail(level, root, maxAniso, props);
-  props.flush(root, true);
+  props.flush(root, true, level.interior ? BUILT_UP : undefined);
   let armHidden = false;
   const townArms = (shown: boolean) => {
     armHidden = !shown;

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { everyRoom, FURNITURE, type Level, type Piece } from '@ci/shared';
-import { Batch } from './batch';
+import { Batch, BUILT_UP } from './batch';
 import { std } from './materials';
 
 export type InteriorView = { update(t: number): void };
@@ -335,7 +335,7 @@ export function clutter(level: Level, pieces: Piece[], root: THREE.Object3D): In
   }
   void n;
   // By map tile, or a book in every house in town is drawn whichever way you look.
-  batch.flush(root, true);
+  batch.flush(root, true, BUILT_UP);
   return {
     update(t) {
       tvGlow.opacity = 0.3 + Math.sin(t * 6) * 0.06 + Math.sin(t * 17.3) * 0.05;

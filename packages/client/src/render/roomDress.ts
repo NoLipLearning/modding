@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { everyRoom, type Level } from '@ci/shared';
-import { Batch } from './batch';
+import { Batch, BUILT_UP } from './batch';
 import { std } from './materials';
 
 /**
@@ -288,5 +288,5 @@ export function dressRooms(level: Level, root: THREE.Object3D): void {
     }
   }
 
-  batch.flush(root, false);
+  batch.flush(root, false, BUILT_UP);
 }
