@@ -1,0 +1,3082 @@
+[
+ {
+  "clip": "vox/officer/step-out-of-the-vehicle-keep-cd522b-t2",
+  "text": "Step out of the vehicle! Keep your hands where I can see them!",
+  "force": 3.93,
+  "hz": 414,
+  "tilt": 3.3,
+  "seconds": 3.52,
+  "seed": 4208552064,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/step-out-of-the-vehicle-keep-cd522b-t3",
+  "text": "Step out of the vehicle! Keep your hands where I can see them!",
+  "force": 3.99,
+  "hz": 414,
+  "tilt": 3.5,
+  "seconds": 3.68,
+  "seed": 2113224813,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/step-out-of-the-vehicle-keep-cd522b-t4",
+  "text": "Step out of the vehicle! Keep your hands where I can see them!",
+  "force": 4.07,
+  "hz": 400,
+  "tilt": 4.5,
+  "seconds": 3.68,
+  "seed": 3486597652,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/step-out-of-the-vehicle-keep-cd522b-t5",
+  "text": "Step out of the vehicle! Keep your hands where I can see them!",
+  "force": 4.21,
+  "hz": 444,
+  "tilt": 2.5,
+  "seconds": 3.2,
+  "seed": 2327026703,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/step-out-of-the-vehicle-keep-cd522b-t6",
+  "text": "Step out of the vehicle! Keep your hands where I can see them!",
+  "force": 4.28,
+  "hz": 387,
+  "tilt": 5.8,
+  "seconds": 3.04,
+  "seed": 3841724887,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/step-out-of-the-vehicle-keep-cd522b-t7",
+  "text": "Step out of the vehicle! Keep your hands where I can see them!",
+  "force": 4.51,
+  "hz": 400,
+  "tilt": 5.8,
+  "seconds": 3.04,
+  "seed": 492914055,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/step-out-of-the-vehicle-keep-cd522b-t8",
+  "text": "Step out of the vehicle! Keep your hands where I can see them!",
+  "force": 4.64,
+  "hz": 387,
+  "tilt": 6.9,
+  "seconds": 3.2,
+  "seed": 3367798285,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/turn-off-the-engine-do-it-f269fe-t2",
+  "text": "Turn off the engine! Do it now!",
+  "force": 3.82,
+  "hz": 414,
+  "tilt": 3.0,
+  "seconds": 1.92,
+  "seed": 1017038878,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/turn-off-the-engine-do-it-f269fe-t3",
+  "text": "Turn off the engine! Do it now!",
+  "force": 3.82,
+  "hz": 414,
+  "tilt": 3.0,
+  "seconds": 2.24,
+  "seed": 3695911168,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/turn-off-the-engine-do-it-f269fe-t4",
+  "text": "Turn off the engine! Do it now!",
+  "force": 3.97,
+  "hz": 400,
+  "tilt": 4.2,
+  "seconds": 2.08,
+  "seed": 2627548931,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/turn-off-the-engine-do-it-f269fe-t5",
+  "text": "Turn off the engine! Do it now!",
+  "force": 4.0,
+  "hz": 429,
+  "tilt": 2.7,
+  "seconds": 2.24,
+  "seed": 1268381832,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/turn-off-the-engine-do-it-f269fe-t6",
+  "text": "Turn off the engine! Do it now!",
+  "force": 4.13,
+  "hz": 400,
+  "tilt": 4.6,
+  "seconds": 2.08,
+  "seed": 4189977329,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/turn-off-the-engine-do-it-f269fe-t7",
+  "text": "Turn off the engine! Do it now!",
+  "force": 4.72,
+  "hz": 387,
+  "tilt": 7.1,
+  "seconds": 2.4,
+  "seed": 2502654760,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/turn-off-the-engine-do-it-f269fe-t8",
+  "text": "Turn off the engine! Do it now!",
+  "force": 5.02,
+  "hz": 462,
+  "tilt": 4.0,
+  "seconds": 2.08,
+  "seed": 2873889174,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/put-both-hands-on-the-steering-a10a37-t2",
+  "text": "Put both hands on the steering wheel!",
+  "force": 3.55,
+  "hz": 400,
+  "tilt": 2.9,
+  "seconds": 2.24,
+  "seed": 834633505,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/put-both-hands-on-the-steering-a10a37-t3",
+  "text": "Put both hands on the steering wheel!",
+  "force": 3.74,
+  "hz": 400,
+  "tilt": 3.5,
+  "seconds": 2.4,
+  "seed": 3638352404,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/put-both-hands-on-the-steering-a10a37-t4",
+  "text": "Put both hands on the steering wheel!",
+  "force": 3.82,
+  "hz": 364,
+  "tilt": 5.7,
+  "seconds": 2.24,
+  "seed": 1838488692,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/put-both-hands-on-the-steering-a10a37-t5",
+  "text": "Put both hands on the steering wheel!",
+  "force": 3.86,
+  "hz": 414,
+  "tilt": 3.1,
+  "seconds": 2.4,
+  "seed": 3513423423,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/put-both-hands-on-the-steering-a10a37-t6",
+  "text": "Put both hands on the steering wheel!",
+  "force": 3.95,
+  "hz": 375,
+  "tilt": 5.5,
+  "seconds": 2.24,
+  "seed": 3656809123,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/put-both-hands-on-the-steering-a10a37-t7",
+  "text": "Put both hands on the steering wheel!",
+  "force": 4.12,
+  "hz": 375,
+  "tilt": 6.0,
+  "seconds": 1.92,
+  "seed": 2208005464,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/put-both-hands-on-the-steering-a10a37-t8",
+  "text": "Put both hands on the steering wheel!",
+  "force": 4.22,
+  "hz": 429,
+  "tilt": 3.4,
+  "seconds": 1.92,
+  "seed": 939006863,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/police-show-me-your-hands-2b9b57-t2",
+  "text": "Police! Show me your hands!",
+  "force": 4.42,
+  "hz": 400,
+  "tilt": 5.5,
+  "seconds": 1.76,
+  "seed": 3405116432,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/police-show-me-your-hands-2b9b57-t3",
+  "text": "Police! Show me your hands!",
+  "force": 4.49,
+  "hz": 444,
+  "tilt": 3.3,
+  "seconds": 2.08,
+  "seed": 2027026025,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/police-show-me-your-hands-2b9b57-t4",
+  "text": "Police! Show me your hands!",
+  "force": 4.6,
+  "hz": 429,
+  "tilt": 4.5,
+  "seconds": 1.92,
+  "seed": 2839498705,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/police-show-me-your-hands-2b9b57-t5",
+  "text": "Police! Show me your hands!",
+  "force": 4.7,
+  "hz": 444,
+  "tilt": 3.9,
+  "seconds": 1.92,
+  "seed": 3789072339,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/police-show-me-your-hands-2b9b57-t6",
+  "text": "Police! Show me your hands!",
+  "force": 4.98,
+  "hz": 462,
+  "tilt": 3.8,
+  "seconds": 1.92,
+  "seed": 808853099,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/police-show-me-your-hands-2b9b57-t7",
+  "text": "Police! Show me your hands!",
+  "force": 5.04,
+  "hz": 407,
+  "tilt": 7.0,
+  "seconds": 1.6,
+  "seed": 706747662,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/police-show-me-your-hands-2b9b57-t8",
+  "text": "Police! Show me your hands!",
+  "force": 5.45,
+  "hz": 480,
+  "tilt": 4.2,
+  "seconds": 2.08,
+  "seed": 1562848664,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/stop-dont-move-2dd18d-t2",
+  "text": "Stop! Don't move!",
+  "force": 2.99,
+  "hz": 421,
+  "tilt": 0.1,
+  "seconds": 1.6,
+  "seed": 286686233,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/stop-dont-move-2dd18d-t3",
+  "text": "Stop! Don't move!",
+  "force": 3.25,
+  "hz": 400,
+  "tilt": 2.0,
+  "seconds": 1.28,
+  "seed": 2283744675,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/stop-dont-move-2dd18d-t4",
+  "text": "Stop! Don't move!",
+  "force": 3.26,
+  "hz": 429,
+  "tilt": 0.5,
+  "seconds": 1.6,
+  "seed": 1789473082,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/stop-dont-move-2dd18d-t5",
+  "text": "Stop! Don't move!",
+  "force": 3.37,
+  "hz": 421,
+  "tilt": 1.2,
+  "seconds": 1.76,
+  "seed": 2833762252,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/stop-dont-move-2dd18d-t6",
+  "text": "Stop! Don't move!",
+  "force": 3.41,
+  "hz": 429,
+  "tilt": 0.9,
+  "seconds": 1.44,
+  "seed": 1712409743,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/stop-dont-move-2dd18d-t7",
+  "text": "Stop! Don't move!",
+  "force": 3.54,
+  "hz": 462,
+  "tilt": -0.5,
+  "seconds": 1.6,
+  "seed": 2406672826,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/stop-dont-move-2dd18d-t8",
+  "text": "Stop! Don't move!",
+  "force": 3.75,
+  "hz": 444,
+  "tilt": 1.1,
+  "seconds": 1.6,
+  "seed": 3756062554,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/turn-around-face-away-from-me-7d8073-t2",
+  "text": "Turn around! Face away from me!",
+  "force": 3.81,
+  "hz": 400,
+  "tilt": 3.7,
+  "seconds": 2.24,
+  "seed": 369629408,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/turn-around-face-away-from-me-7d8073-t3",
+  "text": "Turn around! Face away from me!",
+  "force": 3.81,
+  "hz": 400,
+  "tilt": 3.7,
+  "seconds": 2.08,
+  "seed": 1973068369,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/turn-around-face-away-from-me-7d8073-t4",
+  "text": "Turn around! Face away from me!",
+  "force": 3.88,
+  "hz": 400,
+  "tilt": 3.9,
+  "seconds": 2.08,
+  "seed": 1589113234,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/turn-around-face-away-from-me-7d8073-t5",
+  "text": "Turn around! Face away from me!",
+  "force": 3.97,
+  "hz": 414,
+  "tilt": 3.4,
+  "seconds": 1.76,
+  "seed": 4285251029,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/turn-around-face-away-from-me-7d8073-t6",
+  "text": "Turn around! Face away from me!",
+  "force": 4.29,
+  "hz": 414,
+  "tilt": 4.4,
+  "seconds": 2.4,
+  "seed": 99636958,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/turn-around-face-away-from-me-7d8073-t7",
+  "text": "Turn around! Face away from me!",
+  "force": 4.37,
+  "hz": 421,
+  "tilt": 4.2,
+  "seconds": 2.08,
+  "seed": 4161173964,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/turn-around-face-away-from-me-7d8073-t8",
+  "text": "Turn around! Face away from me!",
+  "force": 4.49,
+  "hz": 444,
+  "tilt": 3.3,
+  "seconds": 2.24,
+  "seed": 2964951230,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/walk-backwards-toward-my-voice-slowly-6d1f02-t2",
+  "text": "Walk backwards toward my voice! Slowly!",
+  "force": 2.0,
+  "hz": 414,
+  "tilt": -2.5,
+  "seconds": 2.56,
+  "seed": 1468983227,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/walk-backwards-toward-my-voice-slowly-6d1f02-t3",
+  "text": "Walk backwards toward my voice! Slowly!",
+  "force": 2.04,
+  "hz": 414,
+  "tilt": -2.4,
+  "seconds": 3.04,
+  "seed": 5983060,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/walk-backwards-toward-my-voice-slowly-6d1f02-t4",
+  "text": "Walk backwards toward my voice! Slowly!",
+  "force": 2.05,
+  "hz": 400,
+  "tilt": -1.6,
+  "seconds": 2.88,
+  "seed": 3912822369,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/walk-backwards-toward-my-voice-slowly-6d1f02-t5",
+  "text": "Walk backwards toward my voice! Slowly!",
+  "force": 2.06,
+  "hz": 400,
+  "tilt": -1.6,
+  "seconds": 2.56,
+  "seed": 545904429,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/walk-backwards-toward-my-voice-slowly-6d1f02-t6",
+  "text": "Walk backwards toward my voice! Slowly!",
+  "force": 2.09,
+  "hz": 375,
+  "tilt": -0.1,
+  "seconds": 2.88,
+  "seed": 3112208023,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/walk-backwards-toward-my-voice-slowly-6d1f02-t7",
+  "text": "Walk backwards toward my voice! Slowly!",
+  "force": 2.16,
+  "hz": 429,
+  "tilt": -2.8,
+  "seconds": 2.72,
+  "seed": 3227270707,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/walk-backwards-toward-my-voice-slowly-6d1f02-t8",
+  "text": "Walk backwards toward my voice! Slowly!",
+  "force": 2.28,
+  "hz": 387,
+  "tilt": -0.2,
+  "seconds": 2.56,
+  "seed": 3998558840,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/get-on-your-knees-now-74817f-t2",
+  "text": "Get on your knees! Now!",
+  "force": 4.68,
+  "hz": 429,
+  "tilt": 4.7,
+  "seconds": 1.76,
+  "seed": 4098003444,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/get-on-your-knees-now-74817f-t3",
+  "text": "Get on your knees! Now!",
+  "force": 4.72,
+  "hz": 444,
+  "tilt": 4.0,
+  "seconds": 1.76,
+  "seed": 1181127565,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/get-on-your-knees-now-74817f-t4",
+  "text": "Get on your knees! Now!",
+  "force": 4.74,
+  "hz": 394,
+  "tilt": 6.8,
+  "seconds": 1.76,
+  "seed": 828482331,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/get-on-your-knees-now-74817f-t5",
+  "text": "Get on your knees! Now!",
+  "force": 4.8,
+  "hz": 429,
+  "tilt": 5.1,
+  "seconds": 1.76,
+  "seed": 2936354488,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/get-on-your-knees-now-74817f-t6",
+  "text": "Get on your knees! Now!",
+  "force": 4.91,
+  "hz": 414,
+  "tilt": 6.2,
+  "seconds": 1.76,
+  "seed": 1882026038,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/get-on-your-knees-now-74817f-t7",
+  "text": "Get on your knees! Now!",
+  "force": 4.91,
+  "hz": 414,
+  "tilt": 6.2,
+  "seconds": 1.76,
+  "seed": 3624011310,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/get-on-your-knees-now-74817f-t8",
+  "text": "Get on your knees! Now!",
+  "force": 5.07,
+  "hz": 414,
+  "tilt": 6.7,
+  "seconds": 1.76,
+  "seed": 3911459212,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/get-on-the-ground-get-down-62a600-t2",
+  "text": "Get on the ground! Get down!",
+  "force": 3.8,
+  "hz": 429,
+  "tilt": 2.1,
+  "seconds": 2.24,
+  "seed": 4144976718,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/get-on-the-ground-get-down-62a600-t3",
+  "text": "Get on the ground! Get down!",
+  "force": 3.85,
+  "hz": 400,
+  "tilt": 3.8,
+  "seconds": 2.08,
+  "seed": 419508834,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/get-on-the-ground-get-down-62a600-t4",
+  "text": "Get on the ground! Get down!",
+  "force": 3.88,
+  "hz": 400,
+  "tilt": 3.9,
+  "seconds": 1.92,
+  "seed": 841769377,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/get-on-the-ground-get-down-62a600-t5",
+  "text": "Get on the ground! Get down!",
+  "force": 3.93,
+  "hz": 444,
+  "tilt": 1.6,
+  "seconds": 2.08,
+  "seed": 3679437972,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/get-on-the-ground-get-down-62a600-t6",
+  "text": "Get on the ground! Get down!",
+  "force": 4.05,
+  "hz": 462,
+  "tilt": 1.1,
+  "seconds": 1.92,
+  "seed": 302290701,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/get-on-the-ground-get-down-62a600-t7",
+  "text": "Get on the ground! Get down!",
+  "force": 4.07,
+  "hz": 364,
+  "tilt": 6.4,
+  "seconds": 1.92,
+  "seed": 893494712,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/get-on-the-ground-get-down-62a600-t8",
+  "text": "Get on the ground! Get down!",
+  "force": 4.33,
+  "hz": 400,
+  "tilt": 5.2,
+  "seconds": 2.08,
+  "seed": 1694738331,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/drop-the-gun-drop-it-a4ec79-t2",
+  "text": "Drop the gun! Drop it!",
+  "force": 2.5,
+  "hz": 407,
+  "tilt": -0.6,
+  "seconds": 1.44,
+  "seed": 1454950080,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/drop-the-gun-drop-it-a4ec79-t3",
+  "text": "Drop the gun! Drop it!",
+  "force": 2.53,
+  "hz": 429,
+  "tilt": -1.7,
+  "seconds": 1.76,
+  "seed": 3098978284,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/drop-the-gun-drop-it-a4ec79-t4",
+  "text": "Drop the gun! Drop it!",
+  "force": 2.58,
+  "hz": 429,
+  "tilt": -1.6,
+  "seconds": 1.92,
+  "seed": 3369882467,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/drop-the-gun-drop-it-a4ec79-t5",
+  "text": "Drop the gun! Drop it!",
+  "force": 2.81,
+  "hz": 414,
+  "tilt": -0.1,
+  "seconds": 1.6,
+  "seed": 651309647,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/drop-the-gun-drop-it-a4ec79-t6",
+  "text": "Drop the gun! Drop it!",
+  "force": 2.81,
+  "hz": 387,
+  "tilt": 1.4,
+  "seconds": 2.08,
+  "seed": 2696565611,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/drop-the-gun-drop-it-a4ec79-t7",
+  "text": "Drop the gun! Drop it!",
+  "force": 3.26,
+  "hz": 375,
+  "tilt": 3.4,
+  "seconds": 1.76,
+  "seed": 2969627591,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/drop-the-gun-drop-it-a4ec79-t8",
+  "text": "Drop the gun! Drop it!",
+  "force": 3.44,
+  "hz": 429,
+  "tilt": 1.0,
+  "seconds": 1.92,
+  "seed": 1372914393,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/put-your-hands-behind-your-back-bcdea6-t6",
+  "text": "Put your hands behind your back!",
+  "force": 3.79,
+  "hz": 375,
+  "tilt": 5.0,
+  "seconds": 1.76,
+  "seed": 2874018700,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/put-your-hands-behind-your-back-bcdea6-t7",
+  "text": "Put your hands behind your back!",
+  "force": 3.9,
+  "hz": 414,
+  "tilt": 3.2,
+  "seconds": 1.76,
+  "seed": 1829349988,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/put-your-hands-behind-your-back-bcdea6-t8",
+  "text": "Put your hands behind your back!",
+  "force": 5.5,
+  "hz": 400,
+  "tilt": 8.7,
+  "seconds": 1.76,
+  "seed": 891985455,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/you-come-here-come-to-me-f5f755-t2",
+  "text": "You! Come here, come to me!",
+  "force": 4.12,
+  "hz": 414,
+  "tilt": 3.9,
+  "seconds": 1.92,
+  "seed": 14989367,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/you-come-here-come-to-me-f5f755-t3",
+  "text": "You! Come here, come to me!",
+  "force": 4.12,
+  "hz": 414,
+  "tilt": 3.9,
+  "seconds": 2.08,
+  "seed": 388053466,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/you-come-here-come-to-me-f5f755-t4",
+  "text": "You! Come here, come to me!",
+  "force": 4.14,
+  "hz": 387,
+  "tilt": 5.4,
+  "seconds": 2.08,
+  "seed": 2385012832,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/you-come-here-come-to-me-f5f755-t5",
+  "text": "You! Come here, come to me!",
+  "force": 4.27,
+  "hz": 400,
+  "tilt": 5.1,
+  "seconds": 1.92,
+  "seed": 2582505869,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/you-come-here-come-to-me-f5f755-t6",
+  "text": "You! Come here, come to me!",
+  "force": 4.33,
+  "hz": 444,
+  "tilt": 2.8,
+  "seconds": 1.44,
+  "seed": 1733021013,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/you-come-here-come-to-me-f5f755-t7",
+  "text": "You! Come here, come to me!",
+  "force": 4.5,
+  "hz": 400,
+  "tilt": 5.7,
+  "seconds": 1.6,
+  "seed": 4265778415,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/you-come-here-come-to-me-f5f755-t8",
+  "text": "You! Come here, come to me!",
+  "force": 5.01,
+  "hz": 462,
+  "tilt": 3.9,
+  "seconds": 1.92,
+  "seed": 2724790202,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/get-out-of-here-go-leave-22fb61-t2",
+  "text": "Get out of here! Go, leave the area!",
+  "force": 3.64,
+  "hz": 429,
+  "tilt": 1.6,
+  "seconds": 2.56,
+  "seed": 3614983085,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/get-out-of-here-go-leave-22fb61-t3",
+  "text": "Get out of here! Go, leave the area!",
+  "force": 3.66,
+  "hz": 444,
+  "tilt": 0.8,
+  "seconds": 2.56,
+  "seed": 3820339881,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/get-out-of-here-go-leave-22fb61-t4",
+  "text": "Get out of here! Go, leave the area!",
+  "force": 3.7,
+  "hz": 444,
+  "tilt": 0.9,
+  "seconds": 2.24,
+  "seed": 2494755391,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/get-out-of-here-go-leave-22fb61-t5",
+  "text": "Get out of here! Go, leave the area!",
+  "force": 4.03,
+  "hz": 414,
+  "tilt": 3.6,
+  "seconds": 1.92,
+  "seed": 3839362736,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/get-out-of-here-go-leave-22fb61-t6",
+  "text": "Get out of here! Go, leave the area!",
+  "force": 4.14,
+  "hz": 429,
+  "tilt": 3.1,
+  "seconds": 2.4,
+  "seed": 3214909948,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/get-out-of-here-go-leave-22fb61-t7",
+  "text": "Get out of here! Go, leave the area!",
+  "force": 4.33,
+  "hz": 429,
+  "tilt": 3.7,
+  "seconds": 2.56,
+  "seed": 2110871306,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/get-out-of-here-go-leave-22fb61-t8",
+  "text": "Get out of here! Go, leave the area!",
+  "force": 4.6,
+  "hz": 444,
+  "tilt": 3.6,
+  "seconds": 2.24,
+  "seed": 230400901,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/get-back-back-up-now-1586b9-t2",
+  "text": "Get back! Back up, now!",
+  "force": 3.91,
+  "hz": 421,
+  "tilt": 2.8,
+  "seconds": 1.92,
+  "seed": 320867919,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/get-back-back-up-now-1586b9-t3",
+  "text": "Get back! Back up, now!",
+  "force": 3.91,
+  "hz": 400,
+  "tilt": 4.0,
+  "seconds": 1.92,
+  "seed": 3027118321,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/get-back-back-up-now-1586b9-t4",
+  "text": "Get back! Back up, now!",
+  "force": 4.02,
+  "hz": 429,
+  "tilt": 2.8,
+  "seconds": 2.08,
+  "seed": 1516259805,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/get-back-back-up-now-1586b9-t5",
+  "text": "Get back! Back up, now!",
+  "force": 4.03,
+  "hz": 444,
+  "tilt": 1.9,
+  "seconds": 2.56,
+  "seed": 503023229,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/get-back-back-up-now-1586b9-t6",
+  "text": "Get back! Back up, now!",
+  "force": 4.08,
+  "hz": 429,
+  "tilt": 2.9,
+  "seconds": 2.4,
+  "seed": 105523848,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/get-back-back-up-now-1586b9-t7",
+  "text": "Get back! Back up, now!",
+  "force": 4.22,
+  "hz": 387,
+  "tilt": 5.6,
+  "seconds": 2.08,
+  "seed": 2230507463,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/get-back-back-up-now-1586b9-t8",
+  "text": "Get back! Back up, now!",
+  "force": 4.52,
+  "hz": 462,
+  "tilt": 2.5,
+  "seconds": 2.24,
+  "seed": 705346898,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/drop-the-knife-drop-it-now-b4ad8a-t2",
+  "text": "Drop the knife! Drop it now!",
+  "force": 3.52,
+  "hz": 414,
+  "tilt": 2.1,
+  "seconds": 2.08,
+  "seed": 1846391581,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/drop-the-knife-drop-it-now-b4ad8a-t3",
+  "text": "Drop the knife! Drop it now!",
+  "force": 3.58,
+  "hz": 414,
+  "tilt": 2.3,
+  "seconds": 2.08,
+  "seed": 1267449317,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/drop-the-knife-drop-it-now-b4ad8a-t4",
+  "text": "Drop the knife! Drop it now!",
+  "force": 3.65,
+  "hz": 387,
+  "tilt": 3.9,
+  "seconds": 2.08,
+  "seed": 396484272,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/drop-the-knife-drop-it-now-b4ad8a-t5",
+  "text": "Drop the knife! Drop it now!",
+  "force": 3.67,
+  "hz": 400,
+  "tilt": 3.3,
+  "seconds": 2.24,
+  "seed": 2272138792,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "vox/officer/drop-the-knife-drop-it-now-b4ad8a-t6",
+  "text": "Drop the knife! Drop it now!",
+  "force": 3.69,
+  "hz": 400,
+  "tilt": 3.3,
+  "seconds": 1.92,
+  "seed": 4189044636,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/drop-the-knife-drop-it-now-b4ad8a-t7",
+  "text": "Drop the knife! Drop it now!",
+  "force": 3.71,
+  "hz": 414,
+  "tilt": 2.6,
+  "seconds": 2.24,
+  "seed": 281811625,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/drop-the-knife-drop-it-now-b4ad8a-t8",
+  "text": "Drop the knife! Drop it now!",
+  "force": 3.85,
+  "hz": 387,
+  "tilt": 4.5,
+  "seconds": 2.08,
+  "seed": 1621552678,
+  "how": "shouting an order, furious"
+ },
+ {
+  "clip": "cast/p-bored/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 1.86,
+  "hz": 308,
+  "tilt": 2.9,
+  "seconds": 2.24,
+  "seed": 3638671791,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-bored/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 6.12,
+  "hz": 387,
+  "tilt": 11.3,
+  "seconds": 0.8,
+  "seed": 688860062,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/p-bored/reaction/yelp-t3",
+  "text": "Oww! Ow-ow-ow!",
+  "force": 3.93,
+  "hz": 343,
+  "tilt": 7.2,
+  "seconds": 2.08,
+  "seed": 688860062,
+  "how": "a sudden yelp of pain, hopping about"
+ },
+ {
+  "clip": "cast/p-chief/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 4.55,
+  "hz": 462,
+  "tilt": 2.6,
+  "seconds": 4.32,
+  "seed": 1207431859,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 6.2,
+  "hz": 400,
+  "tilt": 10.9,
+  "seconds": 0.64,
+  "seed": 3558235998,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/p-chief/reaction/yelp-t3",
+  "text": "Oww! Ow-ow-ow!",
+  "force": 2.59,
+  "hz": 414,
+  "tilt": -0.7,
+  "seconds": 1.6,
+  "seed": 3558235998,
+  "how": "a sudden yelp of pain, hopping about"
+ },
+ {
+  "clip": "cast/p-drunk/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 3.29,
+  "hz": 414,
+  "tilt": 1.4,
+  "seconds": 3.2,
+  "seed": 1981602746,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 4.72,
+  "hz": 414,
+  "tilt": 5.7,
+  "seconds": 1.6,
+  "seed": 381692172,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/p-hurry/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 2.08,
+  "hz": 400,
+  "tilt": -1.5,
+  "seconds": 2.24,
+  "seed": 784411170,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-hurry/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 9.24,
+  "hz": 600,
+  "tilt": 9.1,
+  "seconds": 0.64,
+  "seed": 2072389041,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/p-hurry/reaction/yelp-t3",
+  "text": "Oww! Ow-ow-ow!",
+  "force": 0.58,
+  "hz": 316,
+  "tilt": -1.4,
+  "seconds": 2.08,
+  "seed": 209786151,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-nervous/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 4.12,
+  "hz": 445,
+  "tilt": 2.2,
+  "seconds": 1.44,
+  "seed": 1027459002,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-nervous/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 5.97,
+  "hz": 475,
+  "tilt": 6.1,
+  "seconds": 0.8,
+  "seed": 3327302696,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-over/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": -0.39,
+  "hz": 261,
+  "tilt": -1.3,
+  "seconds": 1.76,
+  "seed": 642035086,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-over/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": -0.65,
+  "hz": 214,
+  "tilt": 0.4,
+  "seconds": 0.8,
+  "seed": 248802144,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 5.63,
+  "hz": 444,
+  "tilt": 6.7,
+  "seconds": 4.32,
+  "seed": 3642445746,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 5.76,
+  "hz": 480,
+  "tilt": 5.2,
+  "seconds": 1.28,
+  "seed": 2213121552,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stoner/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 2.84,
+  "hz": 333,
+  "tilt": 4.4,
+  "seconds": 1.92,
+  "seed": 1286957057,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stoner/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 8.22,
+  "hz": 545,
+  "tilt": 9.0,
+  "seconds": 1.44,
+  "seed": 4023589579,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stoner/reaction/yelp-t3",
+  "text": "Oww! Ow-ow-ow!",
+  "force": 4.69,
+  "hz": 462,
+  "tilt": 3.0,
+  "seconds": 1.92,
+  "seed": 4023589579,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-streamer/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 3.09,
+  "hz": 364,
+  "tilt": 3.5,
+  "seconds": 2.4,
+  "seed": 686478151,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/p-streamer/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 6.64,
+  "hz": 414,
+  "tilt": 11.4,
+  "seconds": 0.96,
+  "seed": 3851144244,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/p-theater/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 1.0,
+  "hz": 343,
+  "tilt": -1.6,
+  "seconds": 2.08,
+  "seed": 229079689,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/p-theater/reaction/scream-t3",
+  "text": "GAAAH! Aaah-ah-ah!",
+  "force": -0.18,
+  "hz": 250,
+  "tilt": -0.1,
+  "seconds": 3.2,
+  "seed": 3819510693,
+  "how": "screaming in agony, voice cracking, out of breath"
+ },
+ {
+  "clip": "cast/p-theater/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 1.88,
+  "hz": 300,
+  "tilt": 3.3,
+  "seconds": 2.08,
+  "seed": 3958699284,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-traveler/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 0.9,
+  "hz": 414,
+  "tilt": -5.8,
+  "seconds": 2.56,
+  "seed": 2439179399,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-traveler/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": -1.02,
+  "hz": 168,
+  "tilt": 1.9,
+  "seconds": 0.8,
+  "seed": 3995989018,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/p-wanted/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 6.34,
+  "hz": 480,
+  "tilt": 6.9,
+  "seconds": 2.24,
+  "seed": 2894755179,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-wanted/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 4.71,
+  "hz": 353,
+  "tilt": 9.0,
+  "seconds": 1.12,
+  "seed": 1474918645,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-aftermath-drive-through/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 0.38,
+  "hz": 267,
+  "tilt": 0.7,
+  "seconds": 2.72,
+  "seed": 2650367275,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-aftermath-drive-through/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 1.98,
+  "hz": 300,
+  "tilt": 3.6,
+  "seconds": 2.4,
+  "seed": 2119611365,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-aftermath-flip-flops/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 3.58,
+  "hz": 364,
+  "tilt": 5.0,
+  "seconds": 2.56,
+  "seed": 2618276467,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-aftermath-flip-flops/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 3.57,
+  "hz": 364,
+  "tilt": 5.0,
+  "seconds": 0.64,
+  "seed": 3538386458,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-aftermath-flip-flops/reaction/yelp-t3",
+  "text": "Oww! Ow-ow-ow!",
+  "force": -0.26,
+  "hz": 364,
+  "tilt": -6.5,
+  "seconds": 1.76,
+  "seed": 1021910838,
+  "how": "a sudden yelp of pain, hopping about"
+ },
+ {
+  "clip": "cast/s-aftermath-gnomes/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 4.33,
+  "hz": 462,
+  "tilt": 1.9,
+  "seconds": 3.84,
+  "seed": 3079452330,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-aftermath-gnomes/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 6.77,
+  "hz": 511,
+  "tilt": 6.5,
+  "seconds": 0.96,
+  "seed": 1553414129,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-aftermath-receipt/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 2.64,
+  "hz": 0,
+  "tilt": 9.1,
+  "seconds": 4.48,
+  "seed": 3466692849,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-aftermath-receipt/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 5.64,
+  "hz": 316,
+  "tilt": 13.8,
+  "seconds": 1.6,
+  "seed": 243957536,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-alley-prowler/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 3.95,
+  "hz": 444,
+  "tilt": 1.7,
+  "seconds": 1.76,
+  "seed": 2899097699,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-alley-prowler/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 3.32,
+  "hz": 400,
+  "tilt": 2.2,
+  "seconds": 0.96,
+  "seed": 1784041952,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-bake-sale/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 4.4,
+  "hz": 462,
+  "tilt": 2.1,
+  "seconds": 1.76,
+  "seed": 1326172965,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-bake-sale/reaction/scream-t3",
+  "text": "GAAAH! Aaah-ah-ah!",
+  "force": 3.11,
+  "hz": 414,
+  "tilt": 0.8,
+  "seconds": 2.88,
+  "seed": 1326172965,
+  "how": "screaming in agony, voice cracking, out of breath"
+ },
+ {
+  "clip": "cast/s-bake-sale/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 8.07,
+  "hz": 522,
+  "tilt": 9.8,
+  "seconds": 0.96,
+  "seed": 1523574588,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-bank-heist/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 2.22,
+  "hz": 429,
+  "tilt": -2.6,
+  "seconds": 3.36,
+  "seed": 3480305122,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-bank-heist/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 0.8,
+  "hz": 300,
+  "tilt": 0.1,
+  "seconds": 1.12,
+  "seed": 289414383,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-bank-heist-extra1/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 3.8,
+  "hz": 444,
+  "tilt": 1.2,
+  "seconds": 2.24,
+  "seed": 1392405349,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-bank-heist-extra1/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 4.78,
+  "hz": 444,
+  "tilt": 4.2,
+  "seconds": 1.28,
+  "seed": 3061708857,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-bank-heist-extra2/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 6.01,
+  "hz": 429,
+  "tilt": 8.7,
+  "seconds": 2.88,
+  "seed": 4054379980,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-bank-heist-extra2/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 8.55,
+  "hz": 571,
+  "tilt": 8.5,
+  "seconds": 0.8,
+  "seed": 2464191275,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-bar-fight/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 3.26,
+  "hz": 387,
+  "tilt": 2.7,
+  "seconds": 2.08,
+  "seed": 3259427684,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-bar-fight/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 3.75,
+  "hz": 387,
+  "tilt": 4.2,
+  "seconds": 0.8,
+  "seed": 2821164561,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-barricaded-man/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 4.36,
+  "hz": 480,
+  "tilt": 1.0,
+  "seconds": 2.72,
+  "seed": 2441434480,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-barricaded-man/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 7.23,
+  "hz": 522,
+  "tilt": 7.3,
+  "seconds": 0.8,
+  "seed": 33133112,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-barricaded-man/reaction/yelp-t3",
+  "text": "Oww! Ow-ow-ow!",
+  "force": 1.55,
+  "hz": 414,
+  "tilt": -3.9,
+  "seconds": 1.28,
+  "seed": 1996399278,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-birch-produce/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 3.32,
+  "hz": 353,
+  "tilt": 4.8,
+  "seconds": 2.4,
+  "seed": 892185179,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-birch-produce/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 3.46,
+  "hz": 429,
+  "tilt": 1.1,
+  "seconds": 0.96,
+  "seed": 2432721063,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-birch-produce/reaction/yelp-t3",
+  "text": "Oww! Ow-ow-ow!",
+  "force": 1.44,
+  "hz": 289,
+  "tilt": 2.6,
+  "seconds": 1.76,
+  "seed": 3859238961,
+  "how": "a sudden yelp of pain, hopping about"
+ },
+ {
+  "clip": "cast/s-cartel-shootout/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 3.99,
+  "hz": 444,
+  "tilt": 1.8,
+  "seconds": 3.2,
+  "seed": 2639472368,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-cartel-shootout/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 5.05,
+  "hz": 462,
+  "tilt": 4.0,
+  "seconds": 0.8,
+  "seed": 935456395,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-case-bake-sale-cartel/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 10.22,
+  "hz": 571,
+  "tilt": 13.6,
+  "seconds": 3.84,
+  "seed": 4210429846,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-bake-sale-cartel/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 1.12,
+  "hz": 297,
+  "tilt": 1.2,
+  "seconds": 1.6,
+  "seed": 1403180227,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-case-captains-father/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 2.38,
+  "hz": 414,
+  "tilt": -1.4,
+  "seconds": 2.72,
+  "seed": 925109771,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-case-captains-father/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 3.18,
+  "hz": 414,
+  "tilt": 1.0,
+  "seconds": 0.96,
+  "seed": 1425748740,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-case-chiefs-parking-spot/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 3.55,
+  "hz": 387,
+  "tilt": 3.6,
+  "seconds": 2.72,
+  "seed": 3902861738,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-case-chiefs-parking-spot/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 1.62,
+  "hz": 286,
+  "tilt": 3.3,
+  "seconds": 0.64,
+  "seed": 3546268978,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-complaint-unit-12/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 1.71,
+  "hz": 353,
+  "tilt": -0.1,
+  "seconds": 1.92,
+  "seed": 4136430468,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-complaint-unit-12/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 2.07,
+  "hz": 353,
+  "tilt": 1.0,
+  "seconds": 1.12,
+  "seed": 1324477275,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-case-do-not-disturb/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 4.06,
+  "hz": 444,
+  "tilt": 2.0,
+  "seconds": 4.0,
+  "seed": 3468086604,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-case-do-not-disturb/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 4.54,
+  "hz": 387,
+  "tilt": 6.6,
+  "seconds": 0.96,
+  "seed": 1702915076,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-duck-pond-accords/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 2.54,
+  "hz": 293,
+  "tilt": 5.7,
+  "seconds": 2.56,
+  "seed": 1523235437,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-case-duck-pond-accords/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 6.49,
+  "hz": 369,
+  "tilt": 13.4,
+  "seconds": 1.44,
+  "seed": 2657259731,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-duck-pond-accords/reaction/yelp-t3",
+  "text": "Oww! Ow-ow-ow!",
+  "force": 1.02,
+  "hz": 279,
+  "tilt": 1.9,
+  "seconds": 2.72,
+  "seed": 124502377,
+  "how": "a sudden yelp of pain, hopping about"
+ },
+ {
+  "clip": "cast/s-case-hoa-standoff/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 3.65,
+  "hz": 353,
+  "tilt": 5.8,
+  "seconds": 4.48,
+  "seed": 2003806318,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-hoa-standoff/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 1.84,
+  "hz": 300,
+  "tilt": 3.2,
+  "seconds": 0.8,
+  "seed": 2646826125,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-case-influencer-hostage/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 3.42,
+  "hz": 375,
+  "tilt": 3.9,
+  "seconds": 2.08,
+  "seed": 2353261315,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-case-influencer-hostage/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 9.0,
+  "hz": 571,
+  "tilt": 9.9,
+  "seconds": 0.8,
+  "seed": 510331004,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-case-influencer-hostage/reaction/yelp-t3",
+  "text": "Oww! Ow-ow-ow!",
+  "force": 2.82,
+  "hz": 414,
+  "tilt": -0.0,
+  "seconds": 2.08,
+  "seed": 510331004,
+  "how": "a sudden yelp of pain, hopping about"
+ },
+ {
+  "clip": "cast/s-case-karaoke-night/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 3.74,
+  "hz": 462,
+  "tilt": 0.1,
+  "seconds": 3.04,
+  "seed": 3962393567,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-case-karaoke-night/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 6.64,
+  "hz": 522,
+  "tilt": 5.5,
+  "seconds": 0.96,
+  "seed": 2113024957,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-case-last-cruller/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 4.6,
+  "hz": 414,
+  "tilt": 5.3,
+  "seconds": 1.6,
+  "seed": 1023960253,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-case-last-cruller/reaction/scream-t3",
+  "text": "GAAAH! Aaah-ah-ah!",
+  "force": 5.38,
+  "hz": 296,
+  "tilt": 14.0,
+  "seconds": 1.76,
+  "seed": 2751542535,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-last-cruller/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 2.95,
+  "hz": 308,
+  "tilt": 6.1,
+  "seconds": 1.6,
+  "seed": 3506267392,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-last-cruller/reaction/yelp-t3",
+  "text": "Oww! Ow-ow-ow!",
+  "force": 0.41,
+  "hz": 286,
+  "tilt": -0.3,
+  "seconds": 2.08,
+  "seed": 1240741050,
+  "how": "a sudden yelp of pain, hopping about"
+ },
+ {
+  "clip": "cast/s-case-mailbox-bandit/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 1.74,
+  "hz": 364,
+  "tilt": -0.5,
+  "seconds": 1.76,
+  "seed": 2975457632,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-mailbox-bandit/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 4.18,
+  "hz": 348,
+  "tilt": 7.6,
+  "seconds": 1.12,
+  "seed": 556267862,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-mailbox-bandit/reaction/yelp-t3",
+  "text": "Oww! Ow-ow-ow!",
+  "force": -0.06,
+  "hz": 308,
+  "tilt": -2.9,
+  "seconds": 1.76,
+  "seed": 3090065644,
+  "how": "a sudden yelp of pain, hopping about"
+ },
+ {
+  "clip": "cast/s-case-pump-three/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 5.43,
+  "hz": 500,
+  "tilt": 3.1,
+  "seconds": 2.56,
+  "seed": 1881093692,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-case-pump-three/reaction/scream-t3",
+  "text": "GAAAH! Aaah-ah-ah!",
+  "force": 4.41,
+  "hz": 480,
+  "tilt": 1.1,
+  "seconds": 1.92,
+  "seed": 2651936528,
+  "how": "screaming in agony, voice cracking, out of breath"
+ },
+ {
+  "clip": "cast/s-case-pump-three/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 10.92,
+  "hz": 545,
+  "tilt": 17.1,
+  "seconds": 0.8,
+  "seed": 2660654257,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-case-the-will/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 1.43,
+  "hz": 369,
+  "tilt": -1.8,
+  "seconds": 1.92,
+  "seed": 2287649814,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-the-will/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 2.31,
+  "hz": 324,
+  "tilt": 3.3,
+  "seconds": 0.96,
+  "seed": 3230935744,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-case-the-will/reaction/yelp-t3",
+  "text": "Oww! Ow-ow-ow!",
+  "force": -0.33,
+  "hz": 226,
+  "tilt": 0.7,
+  "seconds": 2.24,
+  "seed": 781863916,
+  "how": "a sudden yelp of pain, hopping about"
+ },
+ {
+  "clip": "cast/s-case-union-party/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 4.87,
+  "hz": 500,
+  "tilt": 1.4,
+  "seconds": 5.12,
+  "seed": 3693164510,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-case-union-party/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 3.7,
+  "hz": 327,
+  "tilt": 7.3,
+  "seconds": 1.12,
+  "seed": 432506481,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-checkout-time/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 6.41,
+  "hz": 522,
+  "tilt": 4.8,
+  "seconds": 2.08,
+  "seed": 1119758708,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-checkout-time/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 6.66,
+  "hz": 522,
+  "tilt": 5.6,
+  "seconds": 1.76,
+  "seed": 1182983726,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-domestic-3b/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 2.8,
+  "hz": 267,
+  "tilt": 7.9,
+  "seconds": 2.24,
+  "seed": 3983179102,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-domestic-3b/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 5.41,
+  "hz": 364,
+  "tilt": 10.5,
+  "seconds": 0.96,
+  "seed": 2994374851,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-domestic-3b/reaction/yelp-t3",
+  "text": "Oww! Ow-ow-ow!",
+  "force": 1.78,
+  "hz": 333,
+  "tilt": 1.2,
+  "seconds": 1.92,
+  "seed": 2994374851,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-donut-heist/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 4.02,
+  "hz": 343,
+  "tilt": 7.4,
+  "seconds": 2.56,
+  "seed": 2225029709,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-donut-heist/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 6.41,
+  "hz": 522,
+  "tilt": 4.8,
+  "seconds": 0.96,
+  "seed": 2179031879,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-drunk-disorderly/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 4.08,
+  "hz": 353,
+  "tilt": 7.1,
+  "seconds": 4.0,
+  "seed": 3499853167,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-drunk-disorderly/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 6.57,
+  "hz": 429,
+  "tilt": 10.4,
+  "seconds": 1.44,
+  "seed": 2673616128,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-end-of-the-pier/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 2.69,
+  "hz": 444,
+  "tilt": -2.1,
+  "seconds": 2.08,
+  "seed": 3352947091,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-end-of-the-pier/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 8.03,
+  "hz": 571,
+  "tilt": 7.0,
+  "seconds": 0.96,
+  "seed": 2888404347,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-end-of-the-pier/reaction/yelp-t3",
+  "text": "Oww! Ow-ow-ow!",
+  "force": -1.17,
+  "hz": 250,
+  "tilt": -3.1,
+  "seconds": 2.72,
+  "seed": 2888404347,
+  "how": "a sudden yelp of pain, hopping about"
+ },
+ {
+  "clip": "cast/s-evidence-return/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 2.53,
+  "hz": 387,
+  "tilt": 0.5,
+  "seconds": 1.92,
+  "seed": 1981439958,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-evidence-return/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 3.01,
+  "hz": 329,
+  "tilt": 5.2,
+  "seconds": 0.96,
+  "seed": 605631817,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-flamingo-violation/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 4.78,
+  "hz": 429,
+  "tilt": 5.0,
+  "seconds": 2.4,
+  "seed": 2213660124,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-flamingo-violation/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 9.86,
+  "hz": 571,
+  "tilt": 12.5,
+  "seconds": 1.12,
+  "seed": 59529555,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-flamingo-violation/reaction/yelp-t3",
+  "text": "Oww! Ow-ow-ow!",
+  "force": 4.46,
+  "hz": 400,
+  "tilt": 5.6,
+  "seconds": 1.6,
+  "seed": 59529555,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-free-refill/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 7.34,
+  "hz": 400,
+  "tilt": 14.3,
+  "seconds": 3.2,
+  "seed": 185415990,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-free-refill/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 7.01,
+  "hz": 400,
+  "tilt": 13.3,
+  "seconds": 0.8,
+  "seed": 103998419,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-gamer-welfare/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 7.57,
+  "hz": 522,
+  "tilt": 8.3,
+  "seconds": 1.92,
+  "seed": 3576564027,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-gamer-welfare/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 6.53,
+  "hz": 444,
+  "tilt": 9.4,
+  "seconds": 1.6,
+  "seed": 232620807,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-gas-station-armed/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 3.03,
+  "hz": 400,
+  "tilt": 1.4,
+  "seconds": 2.08,
+  "seed": 3379350818,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-gas-station-armed/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 2.21,
+  "hz": 255,
+  "tilt": 6.8,
+  "seconds": 1.12,
+  "seed": 2241987264,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-grill-incident/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 6.49,
+  "hz": 353,
+  "tilt": 14.3,
+  "seconds": 3.36,
+  "seed": 2318328692,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-grill-incident/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 5.83,
+  "hz": 437,
+  "tilt": 7.8,
+  "seconds": 1.12,
+  "seed": 415931222,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-hedge-feud/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 5.65,
+  "hz": 500,
+  "tilt": 3.7,
+  "seconds": 2.56,
+  "seed": 1561213054,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-hedge-feud/reaction/scream-t3",
+  "text": "GAAAH! Aaah-ah-ah!",
+  "force": 3.58,
+  "hz": 286,
+  "tilt": 9.2,
+  "seconds": 2.08,
+  "seed": 705235176,
+  "how": "screaming in agony, voice cracking, out of breath"
+ },
+ {
+  "clip": "cast/s-hedge-feud/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 9.16,
+  "hz": 522,
+  "tilt": 13.1,
+  "seconds": 0.96,
+  "seed": 331478185,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-hedge-feud/reaction/yelp-t3",
+  "text": "Oww! Ow-ow-ow!",
+  "force": 4.56,
+  "hz": 429,
+  "tilt": 4.4,
+  "seconds": 1.28,
+  "seed": 1690747967,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-motel-noise/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 9.57,
+  "hz": 571,
+  "tilt": 11.6,
+  "seconds": 2.08,
+  "seed": 1755176095,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-motel-noise/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 12.78,
+  "hz": 571,
+  "tilt": 21.2,
+  "seconds": 0.8,
+  "seed": 2263511449,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-noise-complaint/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 4.49,
+  "hz": 444,
+  "tilt": 3.3,
+  "seconds": 1.92,
+  "seed": 126892077,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-noise-complaint/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 8.29,
+  "hz": 462,
+  "tilt": 13.8,
+  "seconds": 1.12,
+  "seed": 1178983237,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-noise-complaint/reaction/yelp-t3",
+  "text": "Oww! Ow-ow-ow!",
+  "force": 2.54,
+  "hz": 293,
+  "tilt": 5.7,
+  "seconds": 2.72,
+  "seed": 3746335487,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-park-streaker/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 6.1,
+  "hz": 387,
+  "tilt": 11.3,
+  "seconds": 3.84,
+  "seed": 893139437,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-park-streaker/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 6.32,
+  "hz": 400,
+  "tilt": 11.2,
+  "seconds": 0.96,
+  "seed": 2595515590,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-park-streaker/reaction/yelp-t3",
+  "text": "Oww! Ow-ow-ow!",
+  "force": 0.71,
+  "hz": 255,
+  "tilt": 2.3,
+  "seconds": 1.92,
+  "seed": 62733692,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-person-in-crisis/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 3.02,
+  "hz": 375,
+  "tilt": 2.7,
+  "seconds": 3.36,
+  "seed": 3609233795,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-person-in-crisis/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 3.84,
+  "hz": 353,
+  "tilt": 6.4,
+  "seconds": 1.28,
+  "seed": 2164968096,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-pump-dispute/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 4.86,
+  "hz": 480,
+  "tilt": 2.5,
+  "seconds": 2.4,
+  "seed": 3138803513,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-pump-dispute/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 6.77,
+  "hz": 522,
+  "tilt": 5.9,
+  "seconds": 0.8,
+  "seed": 2443973987,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-pump-dispute/reaction/yelp-t3",
+  "text": "Oww! Ow-ow-ow!",
+  "force": 3.31,
+  "hz": 375,
+  "tilt": 3.5,
+  "seconds": 1.92,
+  "seed": 3869976053,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-eighty-dollar-ticket/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 5.61,
+  "hz": 500,
+  "tilt": 3.6,
+  "seconds": 3.36,
+  "seed": 573767032,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-real-eighty-dollar-ticket/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 10.84,
+  "hz": 571,
+  "tilt": 15.4,
+  "seconds": 0.8,
+  "seed": 2260138416,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-real-raccoon-flood/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 3.37,
+  "hz": 333,
+  "tilt": 6.0,
+  "seconds": 2.72,
+  "seed": 1637766026,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-raccoon-flood/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 6.38,
+  "hz": 444,
+  "tilt": 9.0,
+  "seconds": 3.36,
+  "seed": 2064985096,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-real-ten-dollars-of-regular/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 4.23,
+  "hz": 414,
+  "tilt": 4.2,
+  "seconds": 2.72,
+  "seed": 1258842696,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-real-ten-dollars-of-regular/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 4.6,
+  "hz": 353,
+  "tilt": 8.6,
+  "seconds": 0.96,
+  "seed": 3499932052,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-real-third-time-today/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 0.36,
+  "hz": 316,
+  "tilt": -2.1,
+  "seconds": 2.24,
+  "seed": 1946492454,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-third-time-today/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 6.88,
+  "hz": 511,
+  "tilt": 6.9,
+  "seconds": 2.4,
+  "seed": 2256748569,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-third-time-today/reaction/yelp-t3",
+  "text": "Oww! Ow-ow-ow!",
+  "force": -1.1,
+  "hz": 279,
+  "tilt": -4.5,
+  "seconds": 3.52,
+  "seed": 4051988623,
+  "how": "a sudden yelp of pain, hopping about"
+ },
+ {
+  "clip": "cast/s-report-an-officer/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 3.99,
+  "hz": 343,
+  "tilt": 7.4,
+  "seconds": 2.72,
+  "seed": 2815944644,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-report-an-officer/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 5.11,
+  "hz": 375,
+  "tilt": 9.0,
+  "seconds": 0.64,
+  "seed": 666567177,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-ride-along/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 6.46,
+  "hz": 571,
+  "tilt": 2.3,
+  "seconds": 2.08,
+  "seed": 872439205,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-ride-along/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 2.16,
+  "hz": 233,
+  "tilt": 7.8,
+  "seconds": 0.64,
+  "seed": 936847560,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-robbery-in-progress/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 1.96,
+  "hz": 400,
+  "tilt": -1.9,
+  "seconds": 4.48,
+  "seed": 2228080436,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-robbery-in-progress/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 2.77,
+  "hz": 437,
+  "tilt": -1.4,
+  "seconds": 0.96,
+  "seed": 2322871512,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-room-four/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 2.14,
+  "hz": 267,
+  "tilt": 5.9,
+  "seconds": 3.04,
+  "seed": 3431055541,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-room-four/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 5.32,
+  "hz": 353,
+  "tilt": 10.8,
+  "seconds": 0.96,
+  "seed": 2309719148,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-room-four/reaction/yelp-t3",
+  "text": "Oww! Ow-ow-ow!",
+  "force": 2.0,
+  "hz": 286,
+  "tilt": 4.5,
+  "seconds": 2.08,
+  "seed": 4272731386,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-shoplifter/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 7.75,
+  "hz": 444,
+  "tilt": 13.1,
+  "seconds": 2.4,
+  "seed": 3230073251,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-shoplifter/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 8.19,
+  "hz": 444,
+  "tilt": 14.4,
+  "seconds": 1.6,
+  "seed": 4095369088,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-shoplifter/reaction/yelp-t3",
+  "text": "Oww! Ow-ow-ow!",
+  "force": 7.69,
+  "hz": 462,
+  "tilt": 12.0,
+  "seconds": 2.56,
+  "seed": 4095369088,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-shoplifter-extra1/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 3.24,
+  "hz": 353,
+  "tilt": 4.5,
+  "seconds": 2.56,
+  "seed": 1546479573,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-shoplifter-extra1/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 5.18,
+  "hz": 364,
+  "tilt": 9.8,
+  "seconds": 1.44,
+  "seed": 684060130,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-slumped-driver/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": -0.62,
+  "hz": 214,
+  "tilt": 0.5,
+  "seconds": 2.88,
+  "seed": 540189418,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-slumped-driver/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 2.26,
+  "hz": 353,
+  "tilt": 1.6,
+  "seconds": 1.12,
+  "seed": 2042933897,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-spin-cycle/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 4.54,
+  "hz": 500,
+  "tilt": 0.4,
+  "seconds": 1.92,
+  "seed": 773754051,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-spin-cycle/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 5.09,
+  "hz": 364,
+  "tilt": 9.5,
+  "seconds": 0.64,
+  "seed": 1401325105,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-stuck-at-crossing/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": -1.45,
+  "hz": 279,
+  "tilt": -5.5,
+  "seconds": 3.68,
+  "seed": 3042069276,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-stuck-at-crossing/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": -2.26,
+  "hz": 231,
+  "tilt": -5.3,
+  "seconds": 0.96,
+  "seed": 3126835493,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-test-drive/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 2.03,
+  "hz": 343,
+  "tilt": 1.5,
+  "seconds": 2.24,
+  "seed": 462191164,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-test-drive/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 2.51,
+  "hz": 324,
+  "tilt": 3.9,
+  "seconds": 0.8,
+  "seed": 264373824,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-unit-13/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 4.2,
+  "hz": 453,
+  "tilt": 2.0,
+  "seconds": 1.76,
+  "seed": 1292538831,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-unit-13/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 9.36,
+  "hz": 571,
+  "tilt": 11.0,
+  "seconds": 1.28,
+  "seed": 2545601384,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/s-welfare-check/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 2.43,
+  "hz": 400,
+  "tilt": -0.5,
+  "seconds": 2.4,
+  "seed": 666884129,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/s-welfare-check/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 0.2,
+  "hz": 0,
+  "tilt": 1.8,
+  "seconds": 1.76,
+  "seed": 318744707,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/w-appMom/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 3.25,
+  "hz": 462,
+  "tilt": -1.4,
+  "seconds": 2.08,
+  "seed": 2886334790,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-appMom/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 4.1,
+  "hz": 369,
+  "tilt": 6.2,
+  "seconds": 1.12,
+  "seed": 138526690,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/w-candidate/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 3.79,
+  "hz": 462,
+  "tilt": 0.3,
+  "seconds": 2.4,
+  "seed": 4082228606,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/w-candidate/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 5.05,
+  "hz": 444,
+  "tilt": 5.0,
+  "seconds": 0.96,
+  "seed": 3429532952,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/w-conspiracyUncle/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 0.16,
+  "hz": 231,
+  "tilt": 2.0,
+  "seconds": 2.72,
+  "seed": 2735238914,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/w-conspiracyUncle/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 1.21,
+  "hz": 226,
+  "tilt": 5.4,
+  "seconds": 0.96,
+  "seed": 1380881039,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/w-conspiracyUncle/reaction/yelp-t3",
+  "text": "Oww! Ow-ow-ow!",
+  "force": -1.15,
+  "hz": 154,
+  "tilt": 2.2,
+  "seconds": 2.4,
+  "seed": 625582617,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-cryptoBro/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 7.42,
+  "hz": 400,
+  "tilt": 14.5,
+  "seconds": 1.76,
+  "seed": 3394180225,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/w-cryptoBro/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 7.9,
+  "hz": 387,
+  "tilt": 16.6,
+  "seconds": 0.64,
+  "seed": 21430280,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/w-cryptoBro/reaction/yelp-t3",
+  "text": "Oww! Ow-ow-ow!",
+  "force": 5.81,
+  "hz": 400,
+  "tilt": 9.7,
+  "seconds": 1.6,
+  "seed": 2555269554,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-delivery/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 9.84,
+  "hz": 522,
+  "tilt": 15.1,
+  "seconds": 2.08,
+  "seed": 318230157,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/w-delivery/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 9.29,
+  "hz": 500,
+  "tilt": 14.7,
+  "seconds": 0.8,
+  "seed": 3461413529,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/w-detector/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 3.63,
+  "hz": 316,
+  "tilt": 7.7,
+  "seconds": 2.24,
+  "seed": 2606372032,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/w-detector/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 6.32,
+  "hz": 444,
+  "tilt": 8.8,
+  "seconds": 0.8,
+  "seed": 4186369026,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-detector/reaction/yelp-t3",
+  "text": "Oww! Ow-ow-ow!",
+  "force": 5.0,
+  "hz": 421,
+  "tilt": 6.1,
+  "seconds": 1.6,
+  "seed": 4186369026,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-gymGuy/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 1.07,
+  "hz": 261,
+  "tilt": 3.1,
+  "seconds": 3.36,
+  "seed": 655072267,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/w-gymGuy/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 1.96,
+  "hz": 261,
+  "tilt": 5.7,
+  "seconds": 0.96,
+  "seed": 3009805907,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/w-hoaPresident/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 4.07,
+  "hz": 400,
+  "tilt": 4.5,
+  "seconds": 2.08,
+  "seed": 3215193979,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/w-hoaPresident/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 4.39,
+  "hz": 343,
+  "tilt": 8.5,
+  "seconds": 0.64,
+  "seed": 2096985588,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/w-influencer/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 1.91,
+  "hz": 364,
+  "tilt": -0.0,
+  "seconds": 1.92,
+  "seed": 4240142790,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/w-influencer/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 3.37,
+  "hz": 300,
+  "tilt": 7.8,
+  "seconds": 2.08,
+  "seed": 2729415856,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/w-influencer/reaction/yelp-t3",
+  "text": "Oww! Ow-ow-ow!",
+  "force": -0.49,
+  "hz": 279,
+  "tilt": -2.6,
+  "seconds": 1.76,
+  "seed": 1285682588,
+  "how": "a sudden yelp of pain, hopping about"
+ },
+ {
+  "clip": "cast/w-manager/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": -1.21,
+  "hz": 364,
+  "tilt": -9.4,
+  "seconds": 3.52,
+  "seed": 1819057091,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-manager/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 5.85,
+  "hz": 429,
+  "tilt": 8.2,
+  "seconds": 1.44,
+  "seed": 1720058702,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/w-nosyNeighbor/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 7.13,
+  "hz": 545,
+  "tilt": 5.7,
+  "seconds": 4.64,
+  "seed": 2308497590,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/w-nosyNeighbor/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 11.88,
+  "hz": 571,
+  "tilt": 18.5,
+  "seconds": 2.72,
+  "seed": 386562682,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/w-podcaster/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 10.27,
+  "hz": 545,
+  "tilt": 15.1,
+  "seconds": 2.08,
+  "seed": 801024948,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/w-podcaster/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 8.99,
+  "hz": 571,
+  "tilt": 9.9,
+  "seconds": 1.12,
+  "seed": 1523714263,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/w-sovereign/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 4.41,
+  "hz": 444,
+  "tilt": 3.0,
+  "seconds": 2.08,
+  "seed": 2089409238,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/w-sovereign/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 1.11,
+  "hz": 333,
+  "tilt": -0.8,
+  "seconds": 1.12,
+  "seed": 113321668,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/w-stoner/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 4.56,
+  "hz": 480,
+  "tilt": 1.6,
+  "seconds": 4.0,
+  "seed": 3815842737,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/w-stoner/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 1.2,
+  "hz": 308,
+  "tilt": 0.9,
+  "seconds": 3.04,
+  "seed": 2848726314,
+  "how": "a sudden sharp yelp of pain, startled"
+ },
+ {
+  "clip": "cast/w-tourist/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 8.27,
+  "hz": 545,
+  "tilt": 9.1,
+  "seconds": 3.84,
+  "seed": 312278015,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-tourist/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 6.82,
+  "hz": 500,
+  "tilt": 7.3,
+  "seconds": 0.96,
+  "seed": 3883155295,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-unionRep/reaction/scream-t2",
+  "text": "AAAAAH! OOOOW!",
+  "force": 4.54,
+  "hz": 400,
+  "tilt": 5.9,
+  "seconds": 3.68,
+  "seed": 3607606254,
+  "how": "screaming in agony, raw strained throat, desperate"
+ },
+ {
+  "clip": "cast/w-unionRep/reaction/yelp-t2",
+  "text": "Aagh!",
+  "force": 8.61,
+  "hz": 545,
+  "tilt": 10.1,
+  "seconds": 1.76,
+  "seed": 3106300113,
+  "how": "a sudden sharp yelp of pain, startled"
+ }
+]
