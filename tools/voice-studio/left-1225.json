@@ -1,0 +1,11 @@
+{"branch": "voices/left-1225", "refs": {}, "lines": [
+  {"to": "cast/b-real-in-use-brant/civilian/front-e179db", "takes": 1, "from": 1, "text": "Front.", "ref": "cast:b-real-in-use-brant", "how": "", "tries": 8, "calm": true},
+  {"to": "cast/b-real-in-use-brant/civilian/okay-im-gonna-put-that-you-5d9649", "takes": 1, "from": 1, "text": "Okay. I'm gonna put that you did.", "ref": "cast:b-real-in-use-brant", "how": "", "tries": 8, "calm": true},
+  {"to": "cast/s-real-in-use/driver/whoa-whoa-okay-dd6e73", "takes": 1, "from": 1, "text": "Whoa. Whoa. Okay.", "ref": "cast:s-real-in-use", "how": "", "tries": 8, "calm": true},
+  {"to": "cast/s-real-drone-shoplifters-extra1/driver/oh-my-god-oh-my-god-7c4e12", "takes": 1, "from": 1, "text": "Oh my God! Oh my God!", "ref": "cast:s-real-drone-shoplifters-extra1", "how": "", "tries": 8, "calm": true},
+  {"to": "cast/s-real-drone-shoplifters-extra1/driver/aah-lorna-lorna-3ab8a9", "takes": 1, "from": 1, "text": "Aah! Lorna! Lorna!", "ref": "cast:s-real-drone-shoplifters-extra1", "how": "", "tries": 8, "calm": true},
+  {"to": "cast/s-real-drone-shoplifters/driver/aah-my-eyes-my-contacts-6394e6", "takes": 1, "from": 1, "text": "Aah! My eyes! My contacts!", "ref": "cast:s-real-drone-shoplifters", "how": "", "tries": 8, "calm": true},
+  {"to": "cast/s-real-drone-shoplifters-extra1/driver/ow-okay-you-got-me-ade1f7", "takes": 1, "from": 1, "text": "Ow! Okay! You got me!", "ref": "cast:s-real-drone-shoplifters-extra1", "how": "", "tries": 8, "calm": true},
+  {"to": "vox/officer/thats-thirty-minutes-1f7bdf", "takes": 1, "from": 1, "text": "That's thirty minutes.", "ref": "voice:officer", "how": "", "tries": 8, "calm": true, "hear": ["That's 30 minutes."]},
+  {"to": "cast/b-case-mailbox-bandit-shopper/civilian/im-not-saying-anything-im-just-7d7408", "takes": 1, "from": 1, "text": "I'm not saying anything. I'm just standing here with a baguette.", "ref": "cast:b-case-mailbox-bandit-shopper", "how": "", "tries": 8, "calm": true}
+]}
