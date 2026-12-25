@@ -193,6 +193,7 @@ const ALLOWED = new Set([
   'contradicted',
   'callLooks',
   'rollLook',
+  'streetLook',
   'lightSkin',
   'walkerId',
   'walkerIndex',
