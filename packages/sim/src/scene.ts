@@ -21,6 +21,7 @@ import {
 import { asSuspect, mainSuspect } from './suspects';
 import { startRagdoll } from './ragdoll/control';
 import { P } from './ragdoll/body';
+import { applyImpulse } from './ragdoll/forces';
 import { breakOut } from './driver/shootout';
 import { nearestPlayer } from './player';
 import { COMMANDS, radioCall } from './commands';
@@ -820,6 +821,28 @@ function blown(world: World): void {
   world.events.push({ t: world.t, type: 'fall', pos: { ...d.pos }, ragdoll: true });
 }
 
+/** His feet go out from under him at a run: up in front of him, and he comes down flat on his back. */
+function slip(world: World): void {
+  const d = world.driver;
+  if (d.state === 'in_car') return;
+  const on = { x: Math.sin(d.yaw), y: 0, z: Math.cos(d.yaw) };
+  startRagdoll(world, 'fall', { particle: P.pelvis, dir: { x: -on.x, y: 1.6, z: -on.z }, speed: 2.2 });
+  if (d.ragdoll) {
+    for (const [p, v] of [
+      [P.footL, 7],
+      [P.footR, 8.2],
+      [P.kneeL, 3.4],
+      [P.kneeR, 4],
+    ] as const)
+      applyImpulse(d.ragdoll, p, { ...on, y: 1.5 }, v);
+    for (const p of [P.handL, P.handR]) applyImpulse(d.ragdoll, p, { x: 0, y: 1, z: 0 }, 3);
+  }
+  setState(world, 'prone');
+  d.beatDone = true;
+  if (d.intent !== 'comply') d.intent = 'comply';
+  world.events.push({ t: world.t, type: 'fall', pos: { ...d.pos }, ragdoll: true });
+}
+
 /** The main suspect has gone off on his own: the scene is over. One of the others doing it doesn't end it. */
 function partDone(world: World): void {
   if (!world.si) finish(world, 'over');
@@ -864,6 +887,10 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
   }
   if (what === 'blown') {
     blown(world);
+    return 1.2;
+  }
+  if (what === 'slip') {
+    slip(world);
     return 1.2;
   }
   if (what === 'shootout') {

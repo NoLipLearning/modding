@@ -33,6 +33,7 @@ export const SCENE_ACTS = [
   'getUp',
   'shootout',
   'blown',
+  'slip',
 ] as const;
 
 /** What a script can ask about without raising a flag for it. Anything else in an `if` is a flag. */

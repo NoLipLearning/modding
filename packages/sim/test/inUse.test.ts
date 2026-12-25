@@ -13,6 +13,7 @@ import {
   type PlayerInput,
   type World,
 } from '../src/index';
+import { P } from '../src/ragdoll/body';
 import { contentFolder } from './content';
 import { PERSONAS } from '../qa/personas';
 
@@ -36,7 +37,7 @@ const wears = (w: World) => w.driver.stage?.wear ?? [];
 const ROOM = { x: 7.6, y: 0, z: 3.5 };
 const KITCHEN = [
   { x: 5.8, y: 0, z: 4.2 },
-  { x: 5.6, y: 0, z: 5.6 },
+  { x: 6.4, y: 0, z: 5.6 },
 ];
 
 /** Plays it like a person: goes where the goals say, takes these choices, cuffs him when told. */
@@ -63,6 +64,18 @@ function play(w: World, wants: string[], done = () => w.mission.ended, seconds =
 }
 
 describe('in use', { timeout: 90_000 }, () => {
+  it('goes down at a run on the evidence, feet first', () => {
+    const w = make();
+    play(w, ['Fine. Two minutes'], () => !!w.driver.ragdoll);
+    const from = { ...w.driver.pos };
+    let feet = 0;
+    for (let i = 0; i < 45; i++) {
+      go(w);
+      feet = Math.max(feet, w.driver.ragdoll!.pos[P.footR * 3 + 1]!);
+    }
+    expect(feet).toBeGreaterThan(0.4);
+    expect(dist2d(from, w.driver.pos)).toBeGreaterThan(1);
+  });
   it('goes from the couch to the wrong back seat', () => {
     const w = make();
     expect(play(w, ['The door stays open'])).toBe(true);
