@@ -8,6 +8,7 @@ import { BANK_ROOM } from './bankRoom';
 import { POND_PIECES } from './pondKit';
 import { QUIK_FUEL_PIECES } from './quikFuelKit';
 import { CRASH_PIECES } from './crashKit';
+import { DIAPER_PIECES } from './diaperKit';
 import { FIRE_PIECES } from './fireKit';
 import { FUEL_PIECES } from './fuelPlace';
 import { PLAZA_PIECES } from './plazaPlace';
@@ -301,6 +302,7 @@ const PIECES: Record<string, Make> = {
   ...FIRE_PIECES,
   ...PUMP_PIECES,
   ...HOME_PIECES,
+  ...DIAPER_PIECES,
   ...SLUMP_PIECES,
   ...RAIL_PIECES,
   ...ANCHOR_PIECES,

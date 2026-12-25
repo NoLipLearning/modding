@@ -9,6 +9,7 @@ import { FIRE_WEARS } from './fireKit';
 import { airTank, FIRE_HOLDS, harness } from './fireCrewKit';
 import { MEDIC_HOLDS, MEDIC_WEARS } from './medicKit';
 import { boxCutter } from './pondKit';
+import { DIAPER_HOLDS, DIAPER_WEARS } from './diaperKit';
 import { lanyard, neckBrace, ODDBALL_HOLDS } from './setOddball';
 import { bikeLock, PUMP_HOLDS } from './pumpCallKit';
 import { HOME_HOLDS } from './homeKit';
@@ -126,6 +127,7 @@ const HOLDS: Record<string, () => THREE.Group> = {
   ...CRASH_HOLDS,
   ...PUMP_HOLDS,
   ...HOME_HOLDS,
+  ...DIAPER_HOLDS,
   shotgun: () => lyingLongGun('shotgun', 'hold:shotgun'),
   rifle: () => lyingLongGun('rifle', 'hold:rifle'),
   lmg: () => lyingLongGun('lmg', 'hold:lmg'),
@@ -359,6 +361,7 @@ const WEARS: Record<string, Worn> = {
   waistGrip: { on: 'hips', make: waistGrip },
   dyed: { on: 'spine', make: dyed },
   ...DUFFEL_WEARS,
+  ...DIAPER_WEARS,
   backpack: { on: 'spine', make: (fit) => backpack(0x2c4a7a, 0x1a2c4c, fit).k.build('wear:backpack') },
   whiteBackpack: {
     on: 'spine',

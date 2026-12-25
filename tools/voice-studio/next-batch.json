@@ -1,5 +1,6 @@
 {
  "calls": [
+  "real-in-use",
   "real-drone-shoplifters",
   "bank-heist",
   "real-third-time-today",
@@ -64,6 +65,78 @@
   "ride-along"
  ],
  "people": [
+  {
+   "id": "s-real-in-use",
+   "group": "suspect",
+   "name": "Mr. Tibble",
+   "call": "In Use",
+   "bio": "He brought eighteen.",
+   "quote": "It's not a rental.",
+   "where": "In Use",
+   "slot": "real-in-use/driver",
+   "sex": "m",
+   "look": {
+    "incident": "real-in-use",
+    "who": "driver",
+    "seed": 7
+   },
+   "hint": "A man in his fifties with a nasal, prissy, flat, put-upon voice, plain American accent",
+   "lines": []
+  },
+  {
+   "id": "b-real-in-use-brant",
+   "group": "bystander",
+   "name": "Brant",
+   "call": "In Use",
+   "bio": "He runs Porch Light Patrol. There is a logo.",
+   "quote": "That's us. That's the group.",
+   "where": "In Use",
+   "slot": "real-in-use/brant",
+   "sex": "m",
+   "look": {
+    "incident": "real-in-use",
+    "who": "civ:brant",
+    "seed": 7
+   },
+   "hint": "A man in his thirties with a loud, eager, self-important voice, like a gym podcast host",
+   "lines": []
+  },
+  {
+   "id": "b-real-in-use-kiki",
+   "group": "bystander",
+   "name": "Kiki",
+   "call": "In Use",
+   "bio": "She films. She has been live for an hour.",
+   "quote": "It is open.",
+   "where": "In Use",
+   "slot": "real-in-use/kiki",
+   "sex": "f",
+   "look": {
+    "incident": "real-in-use",
+    "who": "civ:kiki",
+    "seed": 7
+   },
+   "hint": "A woman in her twenties with a quick, deadpan, slightly bored voice",
+   "lines": []
+  },
+  {
+   "id": "b-real-in-use-lorraine",
+   "group": "bystander",
+   "name": "Lorraine",
+   "call": "In Use",
+   "bio": "Retired. She did all the talking and all the filing.",
+   "quote": "It's all in here, with the dates.",
+   "where": "In Use",
+   "slot": "real-in-use/lorraine",
+   "sex": "f",
+   "look": {
+    "incident": "real-in-use",
+    "who": "civ:lorraine",
+    "seed": 7
+   },
+   "hint": "A woman in her sixties with a dry, patient, precise voice, like a school secretary",
+   "lines": []
+  },
   {
    "id": "s-real-drone-shoplifters",
    "group": "suspect",
@@ -816,6 +889,1632 @@
   }
  ],
  "lines": [
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/twelve-citizens-holding-a-man-one-ea4bd2",
+   "t": "Twelve, citizens holding a man, one eighteen Cobbler Court."
+  },
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/they-said-hes-on-the-couch-548301",
+   "t": "They said he's on the couch. They said bring gloves."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-brant",
+   "k": "civilian/okay-we-got-an-officer-we-80b4f3",
+   "t": "Okay, we got an officer. We have an officer in the house."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/hi-who-called-e913ed",
+   "t": "Hi. Who called?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-brant",
+   "k": "civilian/porch-light-patrol-e835f1",
+   "t": "Porch Light Patrol."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/what-856e94",
+   "t": "What?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-brant",
+   "k": "civilian/thats-us-thats-the-group-192979",
+   "t": "That's us. That's the group."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/okay-and-who-is-uh-41c3f3",
+   "t": "Okay. And who is, uh..."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/what-is-he-wearing-01de75",
+   "t": "What is he wearing?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-brant",
+   "k": "civilian/thats-a-diaper-27a039",
+   "t": "That's a diaper."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/no-on-the-e38f0a",
+   "t": "No, on the..."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-kiki",
+   "k": "civilian/its-a-diaper-62efa4",
+   "t": "It's a diaper."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/whys-he-got-a-diaper-on-3a8a08",
+   "t": "Why's he got a diaper on?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/sir-is-that-yours-6e53e3",
+   "t": "Sir. Is that yours?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-brant",
+   "k": "civilian/we-didnt-ask-7efbe0",
+   "t": "We didn't ask."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-kiki",
+   "k": "civilian/i-asked-he-said-its-for-63be93",
+   "t": "I asked. He said it's for the drive."
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/well-its-not-a-rental-798c47",
+   "t": "Well, it's not a rental."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/okay-whats-it-for-e2d8b4",
+   "t": "Okay. What's it for?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/its-for-the-drive-e83198",
+   "t": "It's for the drive."
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/what-856e94",
+   "t": "What."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-kiki",
+   "k": "civilian/yeah-we-did-that-too-for-61ae00",
+   "t": "Yeah, we did that too. For like ten minutes."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/where-did-you-drive-from-f0cdcd",
+   "t": "Where did you drive from?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/dunmore-1fef7c",
+   "t": "Dunmore."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/thats-thirty-minutes-1f7bdf",
+   "t": "That's thirty minutes."
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/theres-construction-30c843",
+   "t": "There's construction."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/there-are-gas-stations-d6d12b",
+   "t": "There are gas stations."
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/i-dont-use-those-theyre-filthy-a48021",
+   "t": "I don't use those. They're filthy."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/you-know-its-over-your-pants-b34f91",
+   "t": "You know it's over your pants."
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/i-was-in-a-hurry-ab85e3",
+   "t": "I was in a hurry."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/how-does-that-even-work-8f7099",
+   "t": "How does that even work?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/it-doesnt-76c723",
+   "t": "It doesn't."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/somebody-tell-me-why-hes-here-d4f016",
+   "t": "Somebody tell me why he's here."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-lorraine",
+   "k": "civilian/he-came-here-to-meet-a-ef52de",
+   "t": "He came here to meet a kid."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-lorraine",
+   "k": "civilian/theres-no-kid-it-was-me-51b053",
+   "t": "There's no kid. It was me on the phone. The whole time."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-lorraine",
+   "k": "civilian/its-all-in-here-with-the-11dbf8",
+   "t": "It's all in here, with the dates."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/sir-youre-under-arrest-8d1234",
+   "t": "Sir, you're under arrest."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/sir-you-got-anything-to-say-c1d19f",
+   "t": "Sir? You got anything to say?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/i-was-just-leaving-40f4a4",
+   "t": "I was just leaving."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/no-youre-under-arrest-341bc1",
+   "t": "No. You're under arrest."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/okay-sir-youre-under-arrest-7ea3b7",
+   "t": "Okay. Sir, you're under arrest."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/stay-on-that-couch-45301b",
+   "t": "Stay on that couch."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/what-is-that-5fc49e",
+   "t": "What is that?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/do-you-guys-have-a-dog-3c8322",
+   "t": "Do you guys have a dog?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-brant",
+   "k": "civilian/theres-no-dog-b5ca4e",
+   "t": "There's no dog."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/sir-c42ffe",
+   "t": "Sir."
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/you-did-the-thing-with-the-f7f6db",
+   "t": "You did the thing with the lights."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/what-thing-f05ddd",
+   "t": "What thing?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/outside-the-whoop-ce5cd3",
+   "t": "Outside. The whoop."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-kiki",
+   "k": "civilian/oh-my-god-08795a",
+   "t": "Oh my God."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-brant",
+   "k": "civilian/can-we-open-a-window-dd380a",
+   "t": "Can we open a window?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-kiki",
+   "k": "civilian/it-is-open-78cacf",
+   "t": "It is open."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/is-it-uh-is-it-full-5ff74b",
+   "t": "Is it, uh. Is it full?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/how-long-ago-was-this-b03445",
+   "t": "How long ago was this?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/its-not-empty-30e26a",
+   "t": "It's not empty."
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/which-one-2d0f52",
+   "t": "Which one?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/okay-ba9eeb",
+   "t": "Okay."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/dispatch-twelve-one-in-custody-54e75e",
+   "t": "Dispatch, Twelve. One in custody."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/hes-uh-hes-wearing-a-diaper-f91df2",
+   "t": "He's, uh. He's wearing a diaper."
+  },
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/twelve-say-again-eea02b",
+   "t": "Twelve, say again?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/a-diaper-136f6f",
+   "t": "A diaper."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/hes-in-an-adult-undergarment-470650",
+   "t": "He's in an adult undergarment."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/never-mind-ddc20a",
+   "t": "Never mind."
+  },
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/is-that-a-code-2c7137",
+   "t": "Is that a code?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/no-its-a-diaper-024ce6",
+   "t": "No. It's a diaper."
+  },
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/i-dont-have-anything-under-diaper-f80fdf",
+   "t": "I don't have anything under diaper."
+  },
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/twelve-im-in-one-of-those-9e76f4",
+   "t": "Twelve, I'm in one of those."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/a-diaper-dispatch-dc0ced",
+   "t": "A diaper, dispatch."
+  },
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/no-we-heard-it-we-need-2859ad",
+   "t": "No, we heard it. We need you to say it again."
+  },
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/thats-what-i-told-him-okay-3bce13",
+   "t": "That's what I told him. Okay."
+  },
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/is-it-in-use-030ac3",
+   "t": "Is it in use?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/yeah-a87f43",
+   "t": "Yeah."
+  },
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/copy-in-use-31db46",
+   "t": "Copy. In use."
+  },
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/twelve-sergeant-says-he-cant-go-71e89d",
+   "t": "Twelve, sergeant says he can't go in a car like that."
+  },
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/he-needs-a-fresh-one-section-0ffa69",
+   "t": "He needs a fresh one. Section nine."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/we-have-a-section-for-this-e7469e",
+   "t": "We have a section for this?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/since-march-cd061d",
+   "t": "Since March."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/what-about-a-towel-bad213",
+   "t": "What about a towel?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/we-dont-have-the-towel-anymore-1f070c",
+   "t": "We don't have the towel anymore. That was March."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/sir-did-you-bring-another-one-1539e5",
+   "t": "Sir, did you bring another one?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/can-somebody-else-take-this-one-c7240c",
+   "t": "Can somebody else take this one?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "unit14",
+   "k": "civilian/fourteen-negative-8fbfec",
+   "t": "Fourteen, negative."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/i-didnt-ask-you-yet-99b6df",
+   "t": "I didn't ask you yet."
+  },
+  {
+   "call": "real-in-use",
+   "who": "unit14",
+   "k": "civilian/still-negative-4c8cc2",
+   "t": "Still negative."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/sir-did-you-bring-another-one-1539e5",
+   "t": "Sir. Did you bring another one?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/i-brought-eighteen-790f8b",
+   "t": "I brought eighteen."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/for-a-thirty-minute-drive-f48696",
+   "t": "For a thirty minute drive."
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/they-come-in-a-pack-0d86ab",
+   "t": "They come in a pack."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-lorraine",
+   "k": "civilian/theyre-in-the-kitchen-i-numbered-7354da",
+   "t": "They're in the kitchen. I numbered them."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/you-numbered-them-f9871b",
+   "t": "You numbered them."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-lorraine",
+   "k": "civilian/theyre-evidence-ff87a3",
+   "t": "They're evidence."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-lorraine",
+   "k": "civilian/which-one-are-you-taking-f082ec",
+   "t": "Which one are you taking?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/seven-3583ac",
+   "t": "Seven."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/which-ones-the-least-evidence-4578d6",
+   "t": "Which one's the least evidence?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/whatevers-on-top-1ea942",
+   "t": "Whatever's on top."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-lorraine",
+   "k": "civilian/seven-has-his-name-on-it-2f2464",
+   "t": "Seven has his name on it."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/whys-it-got-his-name-on-c104ed",
+   "t": "Why's it got his name on it?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/theres-a-guy-at-work-7402e4",
+   "t": "There's a guy at work."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/okay-not-seven-f4c3d8",
+   "t": "Okay. Not seven."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-lorraine",
+   "k": "civilian/eleven-8ff536",
+   "t": "Eleven."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/whats-wrong-with-eleven-dabf32",
+   "t": "What's wrong with eleven?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-lorraine",
+   "k": "civilian/nothings-wrong-with-it-thats-what-de274f",
+   "t": "Nothing's wrong with it. That's what I'm saying."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-lorraine",
+   "k": "civilian/i-need-you-to-sign-for-0c2435",
+   "t": "I need you to sign for it."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/im-not-signing-for-a-diaper-82717f",
+   "t": "I'm not signing for a diaper."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-lorraine",
+   "k": "civilian/initials-then-cc541a",
+   "t": "Initials, then."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/okay-sir-this-is-a-lawful-efebce",
+   "t": "Okay. Sir. This is a lawful order."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/take-the-fresh-diaper-a0685b",
+   "t": "Take the fresh diaper."
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/what-here-df8368",
+   "t": "What, here?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-brant",
+   "k": "civilian/not-on-the-couch-we-lose-7d60b8",
+   "t": "Not on the couch! We lose the deposit."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/in-the-bathroom-by-yourself-3a9dbf",
+   "t": "In the bathroom. By yourself."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-kiki",
+   "k": "civilian/you-can-hear-it-99a76f",
+   "t": "You can hear it."
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/can-i-shut-the-door-d8e6d1",
+   "t": "Can I shut the door?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/the-door-stays-open-2c77c0",
+   "t": "The door stays open."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/fine-you-got-two-minutes-a97894",
+   "t": "Fine. You got two minutes."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/fourteen-you-want-to-go-in-34b35f",
+   "t": "Fourteen, you want to go in there with him?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/id-like-some-dignity-abaa0a",
+   "t": "I'd like some dignity."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/so-would-i-c035d9",
+   "t": "So would I."
+  },
+  {
+   "call": "real-in-use",
+   "who": "unit14",
+   "k": "civilian/im-tied-up-56346a",
+   "t": "I'm tied up."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/with-what-a3a7f8",
+   "t": "With what?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "unit14",
+   "k": "civilian/just-in-general-0976ea",
+   "t": "Just, in general."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/door-stays-open-sir-a4f47f",
+   "t": "Door stays open, sir."
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/thank-you-3c6945",
+   "t": "Thank you."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-kiki",
+   "k": "civilian/hes-gonna-run-32aae9",
+   "t": "He's gonna run."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/in-that-e33cee",
+   "t": "In that?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/which-one-is-the-front-5f02ac",
+   "t": "Which one is the front?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/it-doesnt-say-front-0cd3d7",
+   "t": "It doesn't say front."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-kiki",
+   "k": "civilian/the-tape-goes-in-the-back-203863",
+   "t": "The tape goes in the back."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-brant",
+   "k": "civilian/front-e179db",
+   "t": "Front."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-kiki",
+   "k": "civilian/back-5bb421",
+   "t": "Back!",
+   "how": "shouting"
+  },
+  {
+   "call": "real-in-use",
+   "who": "unit14",
+   "k": "civilian/tape-goes-in-the-front-guys-081600",
+   "t": "Tape goes in the front, guys."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/how-do-you-know-that-2abf8a",
+   "t": "How do you know that?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "unit14",
+   "k": "civilian/it-says-on-the-box-i-123fd9",
+   "t": "It says on the box. I can see it from here."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/from-where-fbd940",
+   "t": "From where?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/what-do-i-do-with-the-449646",
+   "t": "What do I do with the old one?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/bag-it-8b3a40",
+   "t": "Bag it."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-lorraine",
+   "k": "civilian/that-ones-evidence-b58983",
+   "t": "That one's evidence."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/then-you-bag-it-056973",
+   "t": "Then you bag it."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-lorraine",
+   "k": "civilian/its-not-evidence-648a79",
+   "t": "It's not evidence."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-kiki",
+   "k": "civilian/hes-running-hes-running-e7a2e3",
+   "t": "He's running! He's running!",
+   "how": "shouting"
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-brant",
+   "k": "civilian/get-the-feet-get-his-feet-8c822d",
+   "t": "Get the feet! Get his feet!",
+   "how": "shouting"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/aah-my-back-64c507",
+   "t": "Aah! My back!",
+   "how": "shouting"
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-lorraine",
+   "k": "civilian/that-was-number-twelve-af04be",
+   "t": "That was number twelve."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/get-up-slowly-1a5d26",
+   "t": "Get up. Slowly."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/are-you-done-861088",
+   "t": "Are you done?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/i-slipped-on-one-5ddbe5",
+   "t": "I slipped on one."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/i-saw-4e8ce0",
+   "t": "I saw."
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/i-thought-itd-be-quieter-861ab4",
+   "t": "I thought it'd be quieter."
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/its-on-7c2fa9",
+   "t": "It's on."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-kiki",
+   "k": "civilian/its-on-backwards-63d535",
+   "t": "It's on backwards."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/its-fine-a9046b",
+   "t": "It's fine."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/okay-somebodys-gotta-pat-him-down-f7355f",
+   "t": "Okay. Somebody's gotta pat him down."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/fourteen-you-there-184fe8",
+   "t": "Fourteen, you there?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "unit14",
+   "k": "civilian/negative-fe9386",
+   "t": "Negative."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/i-can-see-your-car-d88a99",
+   "t": "I can see your car."
+  },
+  {
+   "call": "real-in-use",
+   "who": "unit14",
+   "k": "civilian/thats-not-me-c9103f",
+   "t": "That's not me."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/it-says-fourteen-on-it-01a5b4",
+   "t": "It says fourteen on it."
+  },
+  {
+   "call": "real-in-use",
+   "who": "unit14",
+   "k": "civilian/rock-paper-scissors-232ef8",
+   "t": "Rock paper scissors."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/rock-3a1b4a",
+   "t": "Rock."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/paper-2cacaa",
+   "t": "Paper."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/scissors-09f0bc",
+   "t": "Scissors."
+  },
+  {
+   "call": "real-in-use",
+   "who": "unit14",
+   "k": "civilian/paper-2cacaa",
+   "t": "Paper."
+  },
+  {
+   "call": "real-in-use",
+   "who": "unit14",
+   "k": "civilian/scissors-09f0bc",
+   "t": "Scissors."
+  },
+  {
+   "call": "real-in-use",
+   "who": "unit14",
+   "k": "civilian/rock-3a1b4a",
+   "t": "Rock."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/you-went-after-me-da6859",
+   "t": "You went after me."
+  },
+  {
+   "call": "real-in-use",
+   "who": "unit14",
+   "k": "civilian/theres-a-delay-e23de2",
+   "t": "There's a delay."
+  },
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/twelve-thats-you-1bd264",
+   "t": "Twelve, that's you."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/you-got-anything-on-you-thats-a434ea",
+   "t": "You got anything on you that's gonna poke me?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/like-what-212fe3",
+   "t": "Like what?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/i-dont-want-to-guess-a31e3f",
+   "t": "I don't want to guess."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/whats-this-b613a7",
+   "t": "What's this?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/spare-312f0b",
+   "t": "Spare."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/whats-this-one-a5b79d",
+   "t": "What's this one?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/and-this-5f358a",
+   "t": "And this?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/receipt-eae6b2",
+   "t": "Receipt."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/you-kept-the-receipt-d7e474",
+   "t": "You kept the receipt."
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/in-case-they-didnt-fit-0d1e07",
+   "t": "In case they didn't fit."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/turn-around-hands-behind-your-back-1f34f2",
+   "t": "Turn around. Hands behind your back."
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/is-he-coming-back-294119",
+   "t": "Is he coming back?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/dont-leave-me-with-them-50828b",
+   "t": "Don't leave me with them."
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/okay-okay-301c36",
+   "t": "Okay! Okay!"
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-brant",
+   "k": "civilian/can-you-say-our-name-when-4ffe73",
+   "t": "Can you say our name when you walk him out?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-brant",
+   "k": "civilian/like-thanks-to-porch-light-patrol-4954b3",
+   "t": "Like, \"thanks to Porch Light Patrol.\""
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/thanks-to-porch-light-patrol-a40d08",
+   "t": "Thanks to Porch Light Patrol."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/no-62366f",
+   "t": "No."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/thanks-to-uh-night-light-f9f8a2",
+   "t": "Thanks to, uh. Night Light."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-kiki",
+   "k": "civilian/sorry-can-we-go-again-he-dc86d0",
+   "t": "Sorry. Can we go again? He crinkled."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-brant",
+   "k": "civilian/okay-im-gonna-put-that-you-5d9649",
+   "t": "Okay. I'm gonna put that you did."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-brant",
+   "k": "civilian/porch-light-9c3a65",
+   "t": "Porch Light."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/thats-what-i-said-38a2ec",
+   "t": "That's what I said."
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/do-i-get-the-rest-of-62f010",
+   "t": "Do I get the rest of them back?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/walk-a02622",
+   "t": "Walk."
+  },
+  {
+   "call": "real-in-use",
+   "who": "unit14",
+   "k": "civilian/twelve-which-car-is-he-in-79fa3f",
+   "t": "Twelve, which car is he in?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/the-close-one-18ba6d",
+   "t": "The close one."
+  },
+  {
+   "call": "real-in-use",
+   "who": "unit14",
+   "k": "civilian/which-close-one-50b99c",
+   "t": "Which close one?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "unit14",
+   "k": "civilian/is-that-my-car-c3981f",
+   "t": "Is that my car?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/you-said-that-wasnt-you-a752f7",
+   "t": "You said that wasn't you."
+  },
+  {
+   "call": "real-in-use",
+   "who": "unit14",
+   "k": "civilian/did-you-put-a-bag-down-91d922",
+   "t": "Did you put a bag down?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/i-put-four-bags-down-8d0630",
+   "t": "I put four bags down."
+  },
+  {
+   "call": "real-in-use",
+   "who": "unit14",
+   "k": "civilian/my-lunch-is-back-there-75a652",
+   "t": "My lunch is back there."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/sir-do-you-see-a-lunch-cddb34",
+   "t": "Sir, do you see a lunch?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/im-on-it-21d515",
+   "t": "I'm on it."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/it-was-the-close-one-man-51e5f4",
+   "t": "It was the close one, man."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/what-kind-of-sandwich-0456d7",
+   "t": "What kind of sandwich?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "unit14",
+   "k": "civilian/i-was-right-there-i-was-5c9884",
+   "t": "I was right there. I was watching you do it."
+  },
+  {
+   "call": "real-in-use",
+   "who": "unit14",
+   "k": "civilian/egg-597d11",
+   "t": "Egg."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/then-nobodys-gonna-know-4312fc",
+   "t": "Then nobody's gonna know."
+  },
+  {
+   "call": "real-in-use",
+   "who": "unit14",
+   "k": "civilian/he-can-have-it-dc5c13",
+   "t": "He can have it."
+  },
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/twelve-for-the-report-how-many-062766",
+   "t": "Twelve, for the report. How many diapers?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/eighteen-a57e9c",
+   "t": "Eighteen."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/seventeen-and-one-in-use-433aa3",
+   "t": "Seventeen. And one in use."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/put-several-0d97d7",
+   "t": "Put several."
+  },
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/ive-got-seventeen-on-the-sheet-4cc127",
+   "t": "I've got seventeen on the sheet."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/hes-wearing-one-1ba0fd",
+   "t": "He's wearing one."
+  },
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/theres-no-box-for-in-use-17f879",
+   "t": "There's no box for in use."
+  },
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/it-wants-a-number-55e908",
+   "t": "It wants a number."
+  },
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/the-one-he-has-on-is-34bfb0",
+   "t": "The one he has on. Is that property, or is that clothing?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/what-does-section-nine-say-9fb4b8",
+   "t": "What does section nine say?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/section-nine-says-see-section-four-f2fae8",
+   "t": "Section nine says see section four."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/whats-section-four-55e339",
+   "t": "What's section four?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/towels-968dad",
+   "t": "Towels."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/okay-youre-under-arrest-1d5afa",
+   "t": "Okay. You're under arrest."
+  },
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/twelve-is-he-in-a-diaper-c22aa2",
+   "t": "Twelve, is he in a diaper?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/youre-live-cf18dd",
+   "t": "You're live."
+  },
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/he-needs-a-fresh-one-before-248a1d",
+   "t": "He needs a fresh one before he goes in a car."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/hes-in-cuffs-cb081e",
+   "t": "He's in cuffs."
+  },
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/then-hes-gonna-need-help-ccaac9",
+   "t": "Then he's gonna need help."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/does-one-of-you-guys-want-9efbb2",
+   "t": "Does one of you guys want to-"
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/fourteen-you-busy-ea6c97",
+   "t": "Fourteen, you busy?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-brant",
+   "k": "civilian/im-on-camera-eb4494",
+   "t": "I'm on camera."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-kiki",
+   "k": "civilian/im-the-camera-275026",
+   "t": "I'm the camera."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-lorraine",
+   "k": "civilian/im-retired-87e1c0",
+   "t": "I'm retired."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/fourteen-01a53a",
+   "t": "Fourteen?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "unit14",
+   "k": "civilian/super-busy-83cfc1",
+   "t": "Super busy."
+  },
+  {
+   "call": "real-in-use",
+   "who": "unit14",
+   "k": "civilian/what-if-you-just-put-the-15cb78",
+   "t": "What if you just put the new one on top?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/on-top-of-the-old-one-02316b",
+   "t": "On top of the old one?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "unit14",
+   "k": "civilian/like-a-lid-3e46e1",
+   "t": "Like a lid."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/dispatch-twelve-we-doubled-up-f4507d",
+   "t": "Dispatch, Twelve. We doubled up."
+  },
+  {
+   "call": "real-in-use",
+   "who": "dispatch",
+   "k": "dispatch/copy-double-81643b",
+   "t": "Copy. Double."
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/okay-okay-its-worse-now-ea7df2",
+   "t": "Okay! Okay. It's worse now."
+  },
+  {
+   "call": "real-in-use",
+   "who": "officer",
+   "k": "officer/on-your-knees-47f038",
+   "t": "On your knees."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-brant",
+   "k": "civilian/are-you-gonna-cuff-him-609257",
+   "t": "Are you gonna cuff him?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/aah-its-not-gonna-hold-3c6534",
+   "t": "Aah! It's not gonna hold!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/aaah-its-leaking-bc130b",
+   "t": "Aaah! It's leaking!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/ow-careful-50c6bc",
+   "t": "Ow! Careful!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/ow-not-the-front-74c1f8",
+   "t": "Ow! Not the front!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/aaah-53eb38",
+   "t": "Aaah!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/aah-oh-god-48bffe",
+   "t": "Aah! Oh God!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/aah-my-eyes-351db4",
+   "t": "Aah! My eyes!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/ow-ow-easy-e821d5",
+   "t": "Ow. Ow. Easy.",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/no-no-no-b453c8",
+   "t": "No, no, no.",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/get-off-me-d4c69f",
+   "t": "Get off me!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/okay-okay-im-done-25ed2a",
+   "t": "Okay! Okay, I'm done.",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-brant",
+   "k": "civilian/whoa-are-we-still-live-4475ce",
+   "t": "Whoa! Are we still live?",
+   "how": "startled, loud"
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-kiki",
+   "k": "civilian/oh-my-god-oh-my-god-7c4e12",
+   "t": "Oh my God, oh my God.",
+   "how": "startled, loud"
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-lorraine",
+   "k": "civilian/hey-hey-d5ff93",
+   "t": "Hey! Hey!",
+   "how": "startled, loud"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/id-like-to-go-home-e59090",
+   "t": "I'd like to go home."
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/can-somebody-turn-that-light-off-86b66c",
+   "t": "Can somebody turn that light off?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/whoa-whoa-okay-dd6e73",
+   "t": "Whoa. Whoa. Okay."
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/its-my-phone-1da481",
+   "t": "It's my phone."
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/stop-filming-this-7c6e6e",
+   "t": "Stop filming this."
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/if-i-move-its-gonna-get-1dfa28",
+   "t": "If I move it's gonna get worse."
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/i-cant-itll-shift-12f393",
+   "t": "I can't. It'll shift."
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/okay-okay-301c36",
+   "t": "Okay. Okay!"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/okay-ba9eeb",
+   "t": "Okay."
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/how-is-this-calm-e33f26",
+   "t": "How is this calm?"
+  },
+  {
+   "call": "real-in-use",
+   "who": "s-real-in-use",
+   "k": "driver/i-get-it-8f8e25",
+   "t": "I get it."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-brant",
+   "k": "civilian/were-still-live-ee0046",
+   "t": "We're still live."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-kiki",
+   "k": "civilian/i-got-all-of-that-0b0023",
+   "t": "I got all of that."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-lorraine",
+   "k": "civilian/its-all-in-the-folder-579d18",
+   "t": "It's all in the folder."
+  },
   {
    "call": "real-drone-shoplifters",
    "who": "dispatch",
@@ -2710,21 +4409,9 @@
   },
   {
    "call": "bank-heist",
-   "who": "officer",
-   "k": "officer/yeah-a87f43",
-   "t": "Yeah."
-  },
-  {
-   "call": "bank-heist",
    "who": "s-bank-heist-extra2",
    "k": "driver/like-for-the-app-16932d",
    "t": "Like, for the app?"
-  },
-  {
-   "call": "bank-heist",
-   "who": "officer",
-   "k": "officer/no-62366f",
-   "t": "No."
   },
   {
    "call": "bank-heist",
@@ -10311,12 +11998,6 @@
   {
    "call": "traffic-stop",
    "who": "officer",
-   "k": "officer/never-mind-ddc20a",
-   "t": "Never mind"
-  },
-  {
-   "call": "traffic-stop",
-   "who": "officer",
    "k": "officer/next-time-just-pull-over-f9d4dd",
    "t": "Next time just pull over"
   },
@@ -10787,12 +12468,6 @@
    "who": "officer",
    "k": "officer/what-house-591d84",
    "t": "What house?"
-  },
-  {
-   "call": "traffic-stop",
-   "who": "officer",
-   "k": "officer/what-kind-of-sandwich-0456d7",
-   "t": "What kind of sandwich?"
   },
   {
    "call": "traffic-stop",
@@ -26454,12 +28129,6 @@
   },
   {
    "call": "real-ten-dollars-of-regular",
-   "who": "officer",
-   "k": "officer/turn-around-hands-behind-your-back-1f34f2",
-   "t": "Turn around. Hands behind your back."
-  },
-  {
-   "call": "real-ten-dollars-of-regular",
    "who": "s-real-ten-dollars-of-regular",
    "k": "driver/you-still-didnt-say-4061f0",
    "t": "You still didn't say."
@@ -26994,12 +28663,6 @@
   },
   {
    "call": "real-raccoon-flood",
-   "who": "officer",
-   "k": "officer/okay-ba9eeb",
-   "t": "Okay."
-  },
-  {
-   "call": "real-raccoon-flood",
    "who": "s-real-raccoon-flood",
    "k": "driver/i-have-a-guy-that-can-ceb625",
    "t": "I have a guy that can euthanize them. He's, I got the license for..."
@@ -27015,12 +28678,6 @@
    "who": "s-real-raccoon-flood",
    "k": "driver/these-are-all-young-ones-theyre-ffdeb4",
    "t": "These are all young ones. They're not part of the normal-"
-  },
-  {
-   "call": "real-raccoon-flood",
-   "who": "officer",
-   "k": "officer/yeah-a87f43",
-   "t": "Yeah."
   },
   {
    "call": "real-raccoon-flood",
@@ -28853,12 +30510,6 @@
    "who": "s-real-eighty-dollar-ticket",
    "k": "driver/so-i-dont-have-to-sign-a64b03",
    "t": "So I don't have to sign it."
-  },
-  {
-   "call": "real-eighty-dollar-ticket",
-   "who": "officer",
-   "k": "officer/no-62366f",
-   "t": "No."
   },
   {
    "call": "real-eighty-dollar-ticket",
@@ -31490,12 +33141,6 @@
   {
    "call": "bar-fight",
    "who": "officer",
-   "k": "officer/what-856e94",
-   "t": "What?"
-  },
-  {
-   "call": "bar-fight",
-   "who": "officer",
    "k": "officer/what-happened-tonight-4cabd8",
    "t": "What happened tonight?"
   },
@@ -32626,12 +34271,6 @@
    "who": "officer",
    "k": "officer/she-says-you-both-put-one-d70b2e",
    "t": "She says you both put one on."
-  },
-  {
-   "call": "grill-incident",
-   "who": "officer",
-   "k": "officer/sir-c42ffe",
-   "t": "Sir."
   },
   {
    "call": "grill-incident",
@@ -37732,12 +39371,6 @@
    "who": "officer",
    "k": "officer/did-you-break-into-any-of-31d582",
    "t": "Did you break into any of these?"
-  },
-  {
-   "call": "alley-prowler",
-   "who": "officer",
-   "k": "officer/from-where-fbd940",
-   "t": "From where?"
   },
   {
    "call": "alley-prowler",
@@ -44882,12 +46515,6 @@
   {
    "call": "aftermath-drive-through",
    "who": "officer",
-   "k": "officer/what-is-that-5fc49e",
-   "t": "What is that?"
-  },
-  {
-   "call": "aftermath-drive-through",
-   "who": "officer",
    "k": "officer/whats-this-in-your-jacket-2f5671",
    "t": "What's this in your jacket?"
   },
@@ -45568,12 +47195,6 @@
    "who": "s-aftermath-drive-through",
    "k": "driver/youre-filming-this-ive-got-sauce-6d2aee",
    "t": "You're filming this? I've got sauce on me."
-  },
-  {
-   "call": "aftermath-flip-flops",
-   "who": "officer",
-   "k": "officer/are-you-done-861088",
-   "t": "Are you done?"
   },
   {
    "call": "aftermath-flip-flops",
@@ -52478,12 +54099,6 @@
   {
    "call": "stuck-at-crossing",
    "who": "officer",
-   "k": "officer/its-fine-a9046b",
-   "t": "It's fine."
-  },
-  {
-   "call": "stuck-at-crossing",
-   "who": "officer",
    "k": "officer/okay-go-ahead-straight-home-d8359c",
    "t": "Okay. Go ahead. Straight home."
   },
@@ -52492,12 +54107,6 @@
    "who": "officer",
    "k": "officer/okay-i-looked-891d1e",
    "t": "Okay! I looked!"
-  },
-  {
-   "call": "stuck-at-crossing",
-   "who": "officer",
-   "k": "officer/seven-3583ac",
-   "t": "Seven."
   },
   {
    "call": "stuck-at-crossing",

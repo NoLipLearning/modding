@@ -1,0 +1,250 @@
+{
+  "version": 1,
+  "id": "cobbler-court",
+  "bounds": { "minX": -6, "maxX": 26, "minZ": -14, "maxZ": 20 },
+  "solids": [],
+  "colliders": [],
+  "props": [
+    {
+      "kind": "car",
+      "id": "patrol",
+      "pos": { "x": 17.9, "y": 0, "z": -3.4 },
+      "rotY": 0,
+      "params": { "type": "patrolSuv", "police": true, "headOn": true, "color": 1316380, "plate": "PL-12" }
+    },
+    {
+      "kind": "car",
+      "pos": { "x": 22.4, "y": 0, "z": 10.5 },
+      "rotY": 3.141593,
+      "params": { "type": "hatch", "color": 8096404, "plate": "KX-4471" }
+    },
+    {
+      "kind": "car",
+      "pos": { "x": 22.4, "y": 0, "z": -8 },
+      "rotY": 3.141593,
+      "params": { "type": "pickup", "color": 7227956, "plate": "KX-9102" }
+    },
+    { "kind": "mailbox", "pos": { "x": 14.7, "y": 0, "z": 5.0 } },
+    { "kind": "trashcan", "pos": { "x": 10.2, "y": 0, "z": 7.6 } },
+    { "kind": "streetlight", "pos": { "x": 15.0, "y": 0, "z": 9.4 }, "params": { "dir": 1 } },
+    { "kind": "streetlight", "pos": { "x": 15.0, "y": 0, "z": -8.5 }, "params": { "dir": 1 } },
+    { "kind": "tree", "pos": { "x": 12.2, "y": 0, "z": -3.4 }, "params": { "s": 0.9 } },
+    { "kind": "tree", "pos": { "x": 12.6, "y": 0, "z": 12.4 }, "params": { "s": 1.05 } },
+    { "kind": "tree", "pos": { "x": -3.6, "y": 0, "z": -4.5 }, "params": { "s": 1.1 } },
+    { "kind": "tree", "pos": { "x": -3.8, "y": 0, "z": 12.5 }, "params": { "s": 0.95 } }
+  ],
+  "doors": [
+    {
+      "id": "frontDoor",
+      "hinge": { "x": 9, "y": 0, "z": 3 },
+      "width": 0.9,
+      "rotY": -1.570796,
+      "openAngle": -1.570796,
+      "kind": "door",
+      "open": true
+    },
+    {
+      "id": "sideDoor",
+      "hinge": { "x": 6.5, "y": 0, "z": 8 },
+      "width": 0.9,
+      "rotY": 0,
+      "openAngle": 1.570796,
+      "kind": "door"
+    },
+    {
+      "id": "bed1Door",
+      "hinge": { "x": 3, "y": 0, "z": 1.2 },
+      "width": 0.9,
+      "rotY": -1.570796,
+      "openAngle": -1.570796,
+      "kind": "door"
+    },
+    {
+      "id": "bathDoor",
+      "hinge": { "x": 3, "y": 0, "z": 3.8 },
+      "width": 0.9,
+      "rotY": -1.570796,
+      "openAngle": -1.570796,
+      "open": true,
+      "kind": "door"
+    },
+    {
+      "id": "bed2Door",
+      "hinge": { "x": 3, "y": 0, "z": 6 },
+      "width": 0.9,
+      "rotY": -1.570796,
+      "openAngle": -1.570796,
+      "kind": "door"
+    }
+  ],
+  "points": {
+    "playerStart": { "x": 13.6, "y": 0, "z": 3.45 },
+    "couch": { "x": 6.35, "y": 0, "z": 0.78 },
+    "standSpot": { "x": 6.8, "y": 0, "z": 2.5 },
+    "spareA": { "x": 6.32, "y": 0, "z": 2.14 },
+    "spareB": { "x": 5.94, "y": 0, "z": 2.88 },
+    "bathSpot": { "x": 2.15, "y": 0, "z": 4.45 },
+    "bathDoor": { "x": 3.6, "y": 0, "z": 4.25 },
+    "pack": { "x": 7.8, "y": 0, "z": 5.95 },
+    "rowSpot": { "x": 6.4, "y": 0, "z": 6.92 },
+    "slipSpot": { "x": 6.3, "y": 0, "z": 6.92 },
+    "sideOut": { "x": 6.95, "y": 0, "z": 9.5 },
+    "brantSpot": { "x": 5.35, "y": 0, "z": 3.7 },
+    "kikiSpot": { "x": 8.35, "y": 0, "z": 1.1 },
+    "lorraineSpot": { "x": 5.05, "y": 0, "z": 2.95 },
+    "ringSpot": { "x": 8.45, "y": 0, "z": 0.45 },
+    "crewOut": { "x": 12.4, "y": 0, "z": 6.4 },
+    "patrolCar": { "x": 17.9, "y": 0, "z": 4.6 },
+    "unitDoor": { "x": 16.15, "y": 0, "z": 3.6 },
+    "unitSeat": { "x": 17.62, "y": 0.04, "z": 3.5 },
+    "curb": { "x": 16.05, "y": 0, "z": 3.62 },
+    "menuCam": { "x": 8, "y": 1.65, "z": 1 },
+    "menuLook": { "x": 3, "y": 1, "z": 5 }
+  },
+  "sites": [{ "id": "cobbler", "address": "118 Cobbler Court", "kinds": ["sting"] }],
+  "env": {
+    "background": "#020307",
+    "fog": { "color": "#05070c", "density": 0.02 },
+    "hemi": { "sky": "#1c2230", "ground": "#060606", "intensity": 0.35 },
+    "moon": { "color": "#6c7fa8", "intensity": 0.25, "pos": { "x": -30, "y": 40, "z": -20 } }
+  },
+  "lights": [
+    {
+      "id": "porchLight",
+      "kind": "point",
+      "color": "#ffc070",
+      "intensity": 24,
+      "range": 9,
+      "pos": { "x": 9.5, "y": 2.5, "z": 2.2 },
+      "nightOnly": true
+    },
+    {
+      "id": "livingLight",
+      "kind": "point",
+      "color": "#ffe2b8",
+      "intensity": 17,
+      "range": 7.5,
+      "pos": { "x": 6.6, "y": 2.4, "z": 2.7 },
+      "shadow": true
+    },
+    {
+      "id": "kitchenLight",
+      "kind": "point",
+      "color": "#dfe8ff",
+      "intensity": 15,
+      "range": 6.5,
+      "pos": { "x": 6.6, "y": 2.4, "z": 6.6 }
+    },
+    {
+      "id": "bathLight",
+      "kind": "point",
+      "color": "#e6f0ff",
+      "intensity": 8,
+      "range": 4,
+      "pos": { "x": 1.5, "y": 2.3, "z": 4.3 }
+    }
+  ],
+  "ground": "plain",
+  "interior": {
+    "height": 2.7,
+    "ceiling": true,
+    "walls": [
+      {
+        "from": { "x": 0, "z": 0 },
+        "to": { "x": 9, "z": 0 },
+        "openings": [{ "at": 6.2, "width": 1.4, "kind": "window" }],
+        "color": "#8a7d6a"
+      },
+      {
+        "from": { "x": 0, "z": 8 },
+        "to": { "x": 9, "z": 8 },
+        "openings": [
+          { "at": 1, "width": 1.2, "kind": "window" },
+          { "at": 6.5, "width": 0.9, "kind": "door" }
+        ],
+        "color": "#8a7d6a"
+      },
+      {
+        "from": { "x": 0, "z": 0 },
+        "to": { "x": 0, "z": 8 },
+        "openings": [
+          { "at": 1.2, "width": 1.2, "kind": "window" },
+          { "at": 5.8, "width": 1.2, "kind": "window" }
+        ],
+        "color": "#8a7d6a"
+      },
+      {
+        "from": { "x": 9, "z": 0 },
+        "to": { "x": 9, "z": 8 },
+        "openings": [
+          { "at": 0.8, "width": 1.4, "kind": "window" },
+          { "at": 3, "width": 0.9, "kind": "door" },
+          { "at": 5.8, "width": 1.2, "kind": "window" }
+        ],
+        "color": "#8a7d6a"
+      },
+      {
+        "from": { "x": 4.5, "z": 0 },
+        "to": { "x": 4.5, "z": 8 },
+        "openings": [
+          { "at": 1.4, "width": 1.4, "kind": "gap", "top": 2.3 },
+          { "at": 5.6, "width": 1.2, "kind": "gap", "top": 2.3 }
+        ]
+      },
+      {
+        "from": { "x": 4.5, "z": 5 },
+        "to": { "x": 9, "z": 5 },
+        "openings": [{ "at": 0.6, "width": 2.4, "kind": "gap", "top": 2.3 }]
+      },
+      {
+        "from": { "x": 3, "z": 0 },
+        "to": { "x": 3, "z": 8 },
+        "openings": [
+          { "at": 1.2, "width": 0.9, "kind": "door" },
+          { "at": 3.8, "width": 0.9, "kind": "door" },
+          { "at": 6, "width": 0.9, "kind": "door" }
+        ]
+      },
+      { "from": { "x": 0, "z": 3.5 }, "to": { "x": 3, "z": 3.5 } },
+      { "from": { "x": 0, "z": 5 }, "to": { "x": 3, "z": 5 } }
+    ],
+    "floors": [
+      { "area": { "minX": 4.5, "maxX": 9, "minZ": 0, "maxZ": 5 }, "kind": "wood" },
+      { "area": { "minX": 4.5, "maxX": 9, "minZ": 5, "maxZ": 8 }, "kind": "tile" },
+      { "area": { "minX": 3, "maxX": 4.5, "minZ": 0, "maxZ": 8 }, "kind": "wood" },
+      { "area": { "minX": 0, "maxX": 3, "minZ": 0, "maxZ": 3.5 }, "kind": "carpet" },
+      { "area": { "minX": 0, "maxX": 3, "minZ": 3.5, "maxZ": 5 }, "kind": "tile" },
+      { "area": { "minX": 0, "maxX": 3, "minZ": 5, "maxZ": 8 }, "kind": "carpet", "color": "#6d6275" }
+    ],
+    "rooms": [
+      { "id": "living", "name": "Living room", "areas": [{ "minX": 4.5, "maxX": 9, "minZ": 0, "maxZ": 5 }] },
+      { "id": "kitchen", "name": "Kitchen", "areas": [{ "minX": 4.5, "maxX": 9, "minZ": 5, "maxZ": 8 }] },
+      { "id": "hall", "name": "Hallway", "areas": [{ "minX": 3, "maxX": 4.5, "minZ": 0, "maxZ": 8 }] },
+      { "id": "bedroom", "name": "Bedroom", "areas": [{ "minX": 0, "maxX": 3, "minZ": 0, "maxZ": 3.5 }] },
+      { "id": "bathroom", "name": "Bathroom", "areas": [{ "minX": 0, "maxX": 3, "minZ": 3.5, "maxZ": 5 }] },
+      { "id": "master", "name": "Back bedroom", "areas": [{ "minX": 0, "maxX": 3, "minZ": 5, "maxZ": 8 }] }
+    ],
+    "furniture": [
+      { "kind": "sofa", "pos": { "x": 6.8, "y": 0, "z": 0.5 } },
+      { "kind": "counter", "pos": { "x": 8.6, "y": 0, "z": 6.6 }, "rotY": -1.570796 },
+      { "kind": "fridge", "pos": { "x": 5, "y": 0, "z": 7.55 }, "rotY": 3.141593 },
+      { "kind": "stove", "pos": { "x": 5.9, "y": 0, "z": 7.6 }, "rotY": 3.141593 },
+      { "kind": "table", "pos": { "x": 7.9, "y": 0, "z": 5.95 } },
+      { "kind": "bed", "pos": { "x": 1.1, "y": 0, "z": 1.8 }, "rotY": 1.570796 },
+      { "kind": "dresser", "pos": { "x": 2.6, "y": 0, "z": 0.35 } },
+      { "kind": "toilet", "pos": { "x": 0.4, "y": 0, "z": 4.25 }, "rotY": 1.570796 },
+      { "kind": "sink", "pos": { "x": 1.6, "y": 0, "z": 3.8 } },
+      { "kind": "bed", "pos": { "x": 1.1, "y": 0, "z": 6.5 }, "rotY": 1.570796 },
+      { "kind": "dresser", "pos": { "x": 2.1, "y": 0, "z": 7.65 }, "rotY": 3.141593 }
+    ]
+  },
+  "surfaces": [
+    {
+      "kind": "road",
+      "area": { "minX": 16.6, "maxX": 24, "minZ": -14, "maxZ": 20 },
+      "name": "Cobbler Court"
+    },
+    { "kind": "concrete", "area": { "minX": 15.2, "maxX": 16.6, "minZ": -14, "maxZ": 20 } },
+    { "kind": "concrete", "area": { "minX": 9.2, "maxX": 15.2, "minZ": 2.8, "maxZ": 4.1 } }
+  ]
+}

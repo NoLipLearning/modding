@@ -316,3 +316,6 @@ costs you time, in the form "do this, because that happened".
 - The incident video showed everybody's words and played nobody's voice, on every call (Eric, Dec 25: "i dont hear the audio in the 80 ticket replay").
   Captions looked right, so no picture check could catch it. The video is its own player: a new sound or voice in live play needs its line in
   `video/player.ts` or `video/replayVoices.ts` too. `replayVoices.test.ts` keeps the voices in.
+- People only walk through a doorway at least 0.9 m wide. A 0.7 m bathroom door in "In Use" (Dec 25) left him standing on the spot for
+  ever, with nothing in the logs: when somebody in a scene won't go where he is told, measure the doors and the furniture first.
+- `--until` in the film tool plays up to the moment at full speed, so old radio captions show late in the film. They are on time in the game.

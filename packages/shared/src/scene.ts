@@ -13,7 +13,7 @@ const At = z.object({ x: z.number(), y: z.number(), z: z.number() });
 
 /** Small things a person does with their body while the script runs (see `scenePose` in the sim). */
 export const SCENE_POSES = ['chest', 'phone', 'reachOver', 'eat', 'none'] as const;
-export const SCENE_SOUNDS = ['phone', 'carDoor'] as const;
+export const SCENE_SOUNDS = ['phone', 'carDoor', 'crinkle'] as const;
 export const SCENE_PROPS = ['cake'] as const;
 export const SCENE_ACTS = [
   'exit',
@@ -33,6 +33,7 @@ export const SCENE_ACTS = [
   'getUp',
   'shootout',
   'blown',
+  'slip',
 ] as const;
 
 /** What a script can ask about without raising a flag for it. Anything else in an `if` is a flag. */
