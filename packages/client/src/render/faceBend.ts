@@ -57,6 +57,9 @@ type Bent = {
  * thrown away: a body that comes and goes builds nothing, and its shader is never built a second time.
  */
 const spare = new WeakMap<THREE.Material, Bent[]>();
+const straight = new WeakMap<THREE.Material, THREE.Material>();
+/** The material a bent one was made from (any other: itself). Change that one, and the bend goes on top of it. */
+export const unbent = <T extends THREE.Material>(m: T): T => (straight.get(m) as T | undefined) ?? m;
 let built = 0;
 /** For tests: how many bent materials have ever been made. */
 export const bentMade = (): number => built;
@@ -66,6 +69,7 @@ function bent(src: THREE.Material): Bent {
   if (free) return free;
   built++;
   const mat = src.clone();
+  straight.set(mat, src);
   const k: Bent = {
     mat,
     from: src,

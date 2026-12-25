@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { LIP_H, LIP_W, mouthShape } from '../audio/mouthTrack';
 import { DecalGeometry } from 'three/examples/jsm/geometries/DecalGeometry.js';
 import type { Face } from '@ci/sim';
+import { tornFace, type Torn } from './faceTorn';
 import { Slot } from './sculpt/palette';
 import { toonGradient } from './style';
 
@@ -24,12 +25,19 @@ export type FaceKit = {
   setOld(old: boolean): void;
   /** Re-wraps the face when the head was rebuilt or carved. Cheap when nothing changed. */
   sync(): void;
+  /** What wounds have taken out of the face (none: null). A new one after every shot. */
+  torn(): Torn | null;
   /** Every mesh, for hiding with the body. */
   meshes: THREE.Mesh[];
 };
 
 /** The head the face sits on, and the material slots of its vertices as they stand. */
-export type FaceHead = { mesh: THREE.Mesh; slots: Float32Array };
+export type FaceHead = {
+  mesh: THREE.Mesh;
+  slots: Float32Array;
+  /** The same head before anything was shot out of it. */
+  whole: { geometry: THREE.BufferGeometry; slots: ArrayLike<number> };
+};
 
 const W = 320;
 const H = 384;
@@ -492,8 +500,8 @@ const SIZE = new THREE.Vector3(SX, SY, 0.17);
 const NO_TURN = new THREE.Euler();
 
 /** The patch of the head's skin the picture lands on (hats and open wounds are left out). */
-function wrap(head: FaceHead): THREE.BufferGeometry {
-  const src = head.mesh.geometry;
+function wrap(head: { geometry: THREE.BufferGeometry; slots: ArrayLike<number> }): THREE.BufferGeometry {
+  const src = head.geometry;
   const position = src.getAttribute('position');
   const cached = wraps.get(position);
   if (cached) return cached;
@@ -531,6 +539,8 @@ export function createFaceKit(
   quirk = 0,
   femStart = false,
   oldStart = false,
+  /** A living face keeps its whole picture and rubs the holes out of it; a stamped one loses its skin. */
+  living = false,
 ): FaceKit {
   let fem = femStart;
   let old = oldStart;
@@ -547,14 +557,20 @@ export function createFaceKit(
   mesh.castShadow = false;
   mesh.receiveShadow = true;
   let pristine: THREE.BufferGeometry | null = null;
+  let torn: Torn | null = null;
   const sync = () => {
     const h = head();
     if (h.mesh === on && h.mesh.geometry === geoOf) return;
     if (h.mesh !== on) h.mesh.add(mesh);
     on = h.mesh;
     geoOf = h.mesh.geometry;
+    if (living) {
+      mesh.geometry = wrap(h.whole);
+      torn = geoOf === h.whole.geometry ? null : tornFace(geoOf, h.slots);
+      return;
+    }
     const was = mesh.geometry;
-    mesh.geometry = wrap(h);
+    mesh.geometry = wrap({ geometry: geoOf, slots: h.slots });
     // A wounded head's face belongs to this body alone: free it once the head has moved on, or every
     // head shot leaves a face's worth of graphics memory behind (the shared unhurt one is kept).
     if (was !== mesh.geometry && was !== pristine) was.dispose();
@@ -564,6 +580,7 @@ export function createFaceKit(
   return {
     meshes: [mesh],
     sync,
+    torn: () => torn,
     disposePerformance() {
       live?.map?.dispose();
       live?.dispose();

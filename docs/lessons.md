@@ -107,7 +107,7 @@ costs you time, in the form "do this, because that happened".
   people three times. New line lengths moved the timing and it failed. When a seeded check fails after a change of length, look at 20 seeds first.
 - Anything stuck on a head has to bend with it (Dec 23): faces are rubber now (`faceRig.ts`), so hats, glasses, beards and wounds hang from the
   neck pivot and are picked up by themselves. Work out a spot on the head with `HumanView.bent`, not from the pivot alone. Look at every mood, hat
-  and wound at `/faces.html?show=moods|wear|hurt|crowd` (add `&faces=old` for the flat faces).
+  and wound at `/faces.html?show=moods|wear|hurt|shot|guns|kinds|crowd` (add `&faces=old` for the flat faces).
 - The officer's own hands (Dec 23): moves are keys in `gestureKeys.ts`, smoothed by a spring in `handMath.ts` and drawn by one bending hand
   and arm a side (`handRig.ts`). Look at them all at `/hands.html?play`, or in a call with `/talk.html` and `handAt('wag', 0.5)`. Write a
   hand's turn as quaternions along the short way round: blending two directions flipped the hand over in one frame, which only a test saw.
@@ -301,3 +301,7 @@ costs you time, in the form "do this, because that happened".
   check on one point of a hand flickers, because the own hip covers it: look at the whole hand and what it holds. `noXray.test.ts` keeps it so.
 - Things drawn on a wall ask where the wall's holes are (`levelGeometry(level).glass`), never fixed spots, and a lamp outside a door is
   `nightOnly` (Dec 24, `houseFront.test.ts`): a call by day had window frames beside its windows and a porch lamp glaring at 2 PM.
+- A wound in a living face is rubbed out of its picture (`faceTorn.ts`), the picture itself stays whole: cut along the
+  skin's cells it left shards of mouth. After any change to wounds, faces or hats look at `/faces.html?show=shot|guns|kinds`.
+- Whatever hangs on the head wears a bent material (`faceBend.ts`). To change it, start from `unbent(material)`: patched on top of the
+  bend the shader has everything twice, does not build, and the thing is silently not drawn (Dec 25, ski masks).

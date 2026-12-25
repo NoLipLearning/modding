@@ -410,6 +410,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     (c.top ^ c.hair ^ (c.bottom >> 3)) & 3,
     c.sex === 'f' && !c.vest,
     !!c.old,
+    liveFaces(),
   );
   /** Badges, pockets and belts were placed on the slim trunk: push them out with the wide one. */
   const fitTrunk = () => {
@@ -504,6 +505,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         root,
         head: () => sculpt.head,
         mesh: face.meshes[0]!,
+        torn: face.torn,
       })
     : null;
   rig?.dressAs(c.skin, c.sex === 'f' && !c.vest, !!c.old);

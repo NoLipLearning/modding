@@ -10,8 +10,9 @@ import type { Speaking } from '../audio/mouthTrack';
 import type { Eyes } from './attention';
 import type { Performance } from './expression';
 import { createActor, restingFace, type ActorFrame, type Input } from './faceActing';
-import { bendPoint, createBend, type Bend } from './faceBend';
+import { bendPoint, createBend, MOUTH_Y, type Bend } from './faceBend';
 import { drawFace, type Bleed, type FaceStyle } from './faceDraw';
+import type { Torn } from './faceTorn';
 import { toonGradient } from './style';
 
 /** `?faces=old` puts the flat stamped faces back, for comparing. */
@@ -88,6 +89,8 @@ export type FaceInput = {
   /** Who they are watching (world), for eyes that stay on them while the head catches up. */
   gaze?: { x: number; z: number; y?: number } | null;
 };
+/** The widest hole one handgun round leaves, going in or coming out (gore.ts), in the head's own units. */
+const ONE_ROUND = 0.0205;
 type Hurt = { x: number; y: number; z: number; t: number; k: number; r: number };
 const _p = new THREE.Vector3();
 const _q = new THREE.Quaternion();
@@ -162,6 +165,8 @@ export function createFaceRig(o: {
   head: () => THREE.Mesh;
   /** The mesh the picture is wrapped on. */
   mesh: THREE.Mesh;
+  /** What wounds have taken out of the picture. */
+  torn?: () => Torn | null;
 }) {
   const bend = createBend();
   let style: FaceStyle = {};
@@ -232,6 +237,8 @@ export function createFaceRig(o: {
     drawFace(pic.g, a, style, RUBBER, {
       runs,
       mouth: Math.max(0, Math.min(1, (t - mouthAt) / 2.5)),
+      torn: o.torn?.(),
+      big: front.some((h) => h.r > ONE_ROUND && Math.hypot(h.x, h.y - MOUTH_Y) < h.r + 0.05),
     });
     pic.tex.needsUpdate = true;
     crowd.drawn++;
@@ -370,7 +377,8 @@ export function createFaceRig(o: {
         old.r = Math.max(old.r, Math.min(0.06, r + Math.hypot(old.x - x, old.y - y) * 0.7));
         return;
       }
-      const k = Math.min(1, r / 0.03);
+      // A handgun's hole is small (gore.ts), but a face still bleeds and swells from one.
+      const k = Math.min(1, Math.max(0.65, r / 0.03));
       if (hurts.length < 6) hurts.push({ x, y, z, t, k, r });
       if (z > -0.02 && y > 0) {
         if (x > -0.02) hurtL = Math.min(1, hurtL + 0.75 * k);

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Hat, Outfit } from '@ci/shared';
-import { asCloth } from './clothHoles';
+import { asCloth, isCloth } from './clothHoles';
 import { bodyLit, ownLit } from './bodyLight';
 import { std } from './materials';
 import type { DetailMounts } from './humanDetail';
@@ -243,8 +243,10 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
     let made = masks.get(key);
     if (!made) masks.set(key, (made = skiMaskGeometry(v, cut)));
     const wool = [0x1a1a1b, 0x202125, 0x2a2a2a][(seed >>> 7) % 3]!;
-    keep(new THREE.Mesh(made.knit, cloth(wool, 'wool')), g);
-    for (const r of made.rims) keep(new THREE.Mesh(r, cloth(shade(wool, 1.45), 'wool')), g);
+    const knit = new THREE.Mesh(made.knit, cloth(wool, 'wool'));
+    const rims = made.rims.map((r) => new THREE.Mesh(r, cloth(shade(wool, 1.45), 'wool')));
+    for (const m of [knit, ...rims]) keep(m, g);
+    asCloth(knit, rims);
   } else if (c.hat) {
     // Tipped so the back sits lower, like the line the hair is pressed along.
     const seat = new THREE.Group();
@@ -257,6 +259,11 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
       add(geo, hex, p, x, y - EDGE_Y, z - EDGE_Z),
     );
   }
+  // A hat that is shot gets a hole like any cloth: piece by piece gone, the hair stood out through the rest.
+  for (const l of out.loose)
+    l.obj.traverse((m) => {
+      if (m instanceof THREE.Mesh && !isCloth(m)) asCloth(m);
+    });
   if (c.glasses) {
     // Open frames, so the eyes still do the talking: round ones or square ones.
     const g = loose('glasses');
