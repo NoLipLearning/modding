@@ -61,6 +61,7 @@ export function netBody(world: World, rd: Ragdoll): boolean {
 /** Fighting it alone. */
 function fit(world: World, rd: Ragdoll, t: number, first: number): void {
   if (t < 0) return;
+  strain(world, rd, t);
   const k = (first + Math.floor(t / FIT_S)) % 4;
   const u = t % FIT_S;
   const floor = heightAt(world.level, rd.pos[P.pelvis * 3]!, rd.pos[P.pelvis * 3 + 2]!);
@@ -87,8 +88,6 @@ function fit(world: World, rd: Ragdoll, t: number, first: number): void {
       return { x: along.x * Math.cos(a) * v, y: Math.sin(a) * v * 0.8 + low, z: along.z * Math.cos(a) * v };
     };
     steer(rd, [P.kneeL, P.footL, P.kneeR, P.footR], 0.3, turn);
-    const wave = (i: number) => ({ x: undefined, y: Math.sin(u * 19 + i) * 1.6, z: undefined });
-    steer(rd, [P.handL, P.handR], 0.25, wave);
   } else if (k === 2) {
     // Rolling out of it, which rolls them in. Then the other way.
     logRoll(rd, u < FIT_S * 0.55 ? 6.5 : -6.5, 0.22);
@@ -101,11 +100,39 @@ function fit(world: World, rd: Ragdoll, t: number, first: number): void {
   }
 }
 
+/**
+ * Trying to get their hands out: one arm shoves out against the net as far as it goes, shakes there, and the net
+ * snaps it back. Then the other one.
+ */
+function strain(world: World, rd: Ragdoll, t: number, k = 1): void {
+  const neck = at(rd, P.neck);
+  const across = flat(at(rd, P.shoulderR), at(rd, P.shoulderL));
+  for (const [hand, side] of [
+    [P.handL, 1],
+    [P.handR, -1],
+  ] as const) {
+    const u = (t * 0.95 + (side > 0 ? 0 : 0.5)) % 1;
+    const h = at(rd, hand);
+    const floor = heightAt(world.level, h.x, h.z);
+    // Out to the side and up, or back in to the chest.
+    const out = { x: neck.x + across.x * side * 0.42, y: floor + 0.5, z: neck.z + across.z * side * 0.42 };
+    const to = u < 0.7 ? out : { ...neck, y: neck.y - 0.05 };
+    const shake = u > 0.35 && u < 0.7 ? Math.sin(t * 43) * 0.9 : 0;
+    const by = u < 0.7 ? 6 : 11;
+    steer(rd, [hand], 0.35 * k, () => ({
+      x: clamp((to.x - h.x) * by, -3, 3) + shake * across.x,
+      y: clamp((to.y - h.y) * by, -3, 3) + shake * 0.6,
+      z: clamp((to.z - h.z) * by, -3, 3) + shake * across.z,
+    }));
+  }
+}
+
 /** Being helped. `by`: where the helper stands, `t` seconds into this try. */
 function pulled(world: World, rd: Ragdoll, how: Rescue, t: number, by: Vec3): void {
   const ease = clamp(t / 0.3, 0, 1);
   const tug = Math.sin(t * PULL) > 0 ? pullAt(t) : 0;
   const to = flat(at(rd, P.pelvis), by);
+  if (how !== 'legs') strain(world, rd, t, 0.8);
   if (how === 'haul') {
     // Jerked along, and turned over by every pull like a carpet.
     logRoll(rd, 7 * tug * (Math.floor((t * PULL) / 6.283) % 2 ? -1 : 1), 0.2 * tug);

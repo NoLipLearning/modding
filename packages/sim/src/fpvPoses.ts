@@ -116,6 +116,12 @@ const SWATS = [[WIND, SWING, WIND], [SLAP_R, SLAP_L, SLAP_R], [CHAMBER, KICK, CH
 const mix = (a: readonly number[], b: readonly number[], k: number): number[] =>
   a.map((v, i) => v + (b[i]! - v) * Math.min(1, Math.max(0, k)));
 
+/** Out against the net, shaking there, and snapped back (0 in, 1 out), once a turn. */
+const punch = (turn: number): number => {
+  const u = turn % 1;
+  return u < 0.2 ? u / 0.2 : u < 0.65 ? 1 : Math.max(0, 1 - (u - 0.65) / 0.12);
+};
+
 /**
  * The pose for `mode`, `t` seconds in. `clock` runs on, for what never stops moving. `up` and `side`: where the
  * drone is, from their eyes. `bag`: there is still something to hold on to.
@@ -255,15 +261,25 @@ function shape(
       add(o, 'hipsY', 0.09 * abs(sin(t * 9)));
       add(o, 'spineX', 0.3 * sin(t * 7));
       add(o, 'spineY', 0.55 * sin(t * 11));
-      add(o, 'shLx', 0.7 * sin(t * 15));
-      add(o, 'shRx', 0.7 * sin(t * 13 + 2));
+      // One arm punches out against it and gets snapped back, then the other.
+      const [l, r] = [punch(t * 1.7), punch(t * 1.7 + 0.5)];
+      add(o, 'elL', 0.65 * l - 0.9 * (1 - l));
+      add(o, 'elR', 0.65 * r - 0.9 * (1 - r));
+      add(o, 'shLx', 0.35 * l + 0.08 * sin(t * 43) * l);
+      add(o, 'shRx', 0.35 * r + 0.08 * sin(t * 41) * r);
       return o;
     }
     case 'hood': {
       const o = mix(HAUL, HOOD, t / 0.25);
-      add(o, 'shLx', 0.4 * sin(t * 6));
-      add(o, 'shRx', 0.4 * sin(t * 6 + 2.5));
-      add(o, 'shLz', 0.3 * sin(t * 4.3));
+      // Feeling the way with one hand, dragging at the net on their face with the other. Then they swap.
+      for (const [s, z, k] of [
+        ['L', 1, (sin(t * 4.5) + 1) / 2],
+        ['R', -1, (1 - sin(t * 4.5)) / 2],
+      ] as const) {
+        add(o, `sh${s}x`, -0.35 * k + 0.12 * sin(t * 21) * k);
+        add(o, `el${s}`, -1.75 * k);
+        add(o, `sh${s}z`, z * 0.35 * k);
+      }
       add(o, 'spineY', 0.4 * sin(t * 5));
       add(o, 'spineX', 0.18 * sin(t * 7.7));
       return o;
