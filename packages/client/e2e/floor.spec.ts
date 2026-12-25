@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, noScript, openGame, test } from './fixtures';
 
 /** The parts of the world this test reads and sets. */
@@ -8,6 +9,13 @@ type FW = {
   events: { t: number; type: string; text?: string; dur?: number; who?: string }[];
   floor: { freeAt: { talk: number }; waiting: unknown[]; held: Record<string, unknown> };
 };
+
+/**
+ * From here the game's clock only moves by `advance`. A broken-off caption is up for half a second,
+ * and on a slow machine that can pass between two calls from the test.
+ */
+const stopClock = (page: Page) =>
+  page.evaluate(() => (window.__ci as unknown as { freeze(on: boolean): void }).freeze(true));
 
 /** A caption's words without the mood tag in front (plan W10). */
 const bare = (s: string) => s.replace(/^\([^)]*\)\s*/, '');
@@ -26,6 +34,7 @@ test('lines take their turns, captions follow them, and cutting in breaks a capt
   await page.evaluate(() => window.__ci.start({ seed: 11, driverMode: 'comply' }));
   await noScript(page);
   await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
+  await stopClock(page);
   /** Captions once the game has drawn (it reads new lines then); two ticks, as one can come just before its picture. */
   const shown = () =>
     page.evaluate(
@@ -173,6 +182,7 @@ test('short reactions are heard and captioned, and hold nothing up', async ({ pa
     await page.evaluate((n) => window.__ci.start({ seed: n, driverMode: 'comply' }), seed);
     await noScript(page, true);
     await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
+    await stopClock(page);
     reacted = await talk(6);
     if (reacted) break;
   }
@@ -223,6 +233,7 @@ test('a question over an answer cuts it off, and the person reacts', async ({ pa
   await page.evaluate(() => window.__ci.start({ seed: 11, driverMode: 'comply' }));
   await noScript(page);
   await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
+  await stopClock(page);
   const frame = <T>(read: () => T) =>
     page.evaluate(
       (src) =>
@@ -313,6 +324,7 @@ test('left in silence after a question, the person says something about it', asy
   await page.evaluate(() => window.__ci.start({ seed: 11, driverMode: 'comply' }));
   await noScript(page);
   await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
+  await stopClock(page);
   const out = await page.evaluate(() => {
     const ci = window.__ci;
     const w = ci.world() as unknown as FW;
@@ -367,6 +379,7 @@ test('a call talks to the officer, and the answers to pick from show up in the q
   await openGame(page);
   await page.evaluate(() => window.__ci.start({ seed: 11, mission: 'traffic-stop', driverMode: 'comply' }));
   await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
+  await stopClock(page);
   /** Which choice of the conversation is open, or null. */
   type SW = FW & { scene?: { on: number; node: string; forkAt: number } };
   const open = await page.evaluate(() => {

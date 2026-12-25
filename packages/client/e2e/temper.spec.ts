@@ -1,4 +1,4 @@
-import { expect, openGame, test } from './fixtures';
+import { drawnFrames, expect, openGame, test } from './fixtures';
 
 type TW = {
   t: number;
@@ -52,6 +52,8 @@ test('a hostile person talked down: the officer hears "calming down"', async ({ 
   test.slow();
   await openGame(page);
   await standOff(page, 'hostile');
+  // The clock only moves by `advance` from here: the caption stays up however slow the machine is.
+  await page.evaluate(() => (window.__ci as unknown as { freeze(on: boolean): void }).freeze(true));
   await page.evaluate(() => {
     const ci = window.__ci;
     const w = ci.world() as unknown as TW;
@@ -67,6 +69,8 @@ test('a hostile person talked down: the officer hears "calming down"', async ({ 
     )
     .toMatchObject({ to: 'calm' });
   await page.evaluate(() => window.__ci.advance(0.3));
+  // The game reads new lines when it draws.
+  await drawnFrames(page, 1);
   expect(await page.evaluate(() => window.__ci.captions().some((c) => /calming down/.test(c.text)))).toBe(
     true,
   );
