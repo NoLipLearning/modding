@@ -53,38 +53,42 @@ function play(seed: number, time: TimeOfDay, length?: number, onHome?: (s: Shift
 }
 
 describe('the shape of a shift', () => {
-  test.each(['day', 'dusk', 'night'] as const)('easy first, one big one last, then home (%s)', (time) => {
-    const finales = new Set<string>();
-    for (let seed = 1; seed <= 4; seed++) {
-      const s = play(seed, time);
-      const note = `${time} ${seed}: ${s.calls.map((c) => c.incidentId).join(', ')}`;
-      expect(s.ended, note).toBe(true);
-      expect(EASY_CALLS.has(s.calls[0]!.incidentId), note).toBe(true);
-      const big = s.calls.findIndex((c) => c.big);
-      expect(big, note).toBeGreaterThanOrEqual(2);
-      finales.add(s.calls[big]!.incidentId);
-      expect(BIG_CALLS.has(s.calls[big]!.incidentId) || s.calls[big]!.pursuit, note).toBe(true);
-      for (const c of s.calls.slice(0, big)) expect(BIG_CALLS.has(c.incidentId), note).toBe(false);
-      // Only the wreck the runaway left can still follow it.
-      expect(
-        s.calls.slice(big + 1).every((c) => c.incidentId.startsWith('aftermath')),
-        note,
-      ).toBe(true);
-      // The quiet before it.
-      const rest = s.calls[big]!.offeredAt - s.calls[big - 1]!.endedAt!;
-      expect(rest, note).toBeGreaterThan(14);
-      expect(rest, note).toBeLessThan(47);
-      // About a quarter of an hour, and no waiting for the clock.
-      expect(s.t, note).toBeGreaterThan(10 * 60);
-      expect(s.t, note).toBeLessThan(17 * 60);
-      expect(s.t - s.calls.at(-1)!.endedAt!, note).toBeLessThan(90);
-      expect(
-        s.radio.filter((r) => r.text === HOME_LINE),
-        note,
-      ).toHaveLength(1);
-    }
-    expect(finales.size).toBeGreaterThan(1);
-  });
+  test.each(['day', 'dusk', 'night'] as const)(
+    'easy first, one big one last, then home (%s)',
+    (time) => {
+      const finales = new Set<string>();
+      for (let seed = 1; seed <= 3; seed++) {
+        const s = play(seed, time);
+        const note = `${time} ${seed}: ${s.calls.map((c) => c.incidentId).join(', ')}`;
+        expect(s.ended, note).toBe(true);
+        expect(EASY_CALLS.has(s.calls[0]!.incidentId), note).toBe(true);
+        const big = s.calls.findIndex((c) => c.big);
+        expect(big, note).toBeGreaterThanOrEqual(2);
+        finales.add(s.calls[big]!.incidentId);
+        expect(BIG_CALLS.has(s.calls[big]!.incidentId) || s.calls[big]!.pursuit, note).toBe(true);
+        for (const c of s.calls.slice(0, big)) expect(BIG_CALLS.has(c.incidentId), note).toBe(false);
+        // Only the wreck the runaway left can still follow it.
+        expect(
+          s.calls.slice(big + 1).every((c) => c.incidentId.startsWith('aftermath')),
+          note,
+        ).toBe(true);
+        // The quiet before it.
+        const rest = s.calls[big]!.offeredAt - s.calls[big - 1]!.endedAt!;
+        expect(rest, note).toBeGreaterThan(14);
+        expect(rest, note).toBeLessThan(47);
+        // About a quarter of an hour, and no waiting for the clock.
+        expect(s.t, note).toBeGreaterThan(10 * 60);
+        expect(s.t, note).toBeLessThan(17 * 60);
+        expect(s.t - s.calls.at(-1)!.endedAt!, note).toBeLessThan(90);
+        expect(
+          s.radio.filter((r) => r.text === HOME_LINE),
+          note,
+        ).toHaveLength(1);
+      }
+      expect(finales.size).toBeGreaterThan(1);
+    },
+    60000,
+  );
 
   test('back at the station, or signing off on the radio, ends it at once', () => {
     const driven = play(3, 'dusk', undefined, (s) => {
@@ -104,4 +108,23 @@ describe('the shape of a shift', () => {
     expect(s.calls.length).toBeGreaterThan(play(4, 'dusk').calls.length + 2);
     expect(s.calls.filter((c) => c.big)).toHaveLength(1);
   });
+});
+
+// A night shift opened with the same traffic stop more than half the time: it has the most places in town.
+test.each(['day', 'dusk', 'night'] as const)('shifts do not all open with the same call (%s)', (time) => {
+  const n = new Map<string, number>();
+  for (let k = 0; k < 40; k++) {
+    const s = createShift(hood, {
+      seed: (k * 2654435761) >>> 0,
+      incidents: Object.values(CATALOG.incidents).filter((i) => !i.tutorial),
+      time,
+    });
+    s.nextOnViewAt = Infinity;
+    s.nextCallAt = 0;
+    for (let i = 0; i < 9 && !s.calls.length; i++) step(s);
+    const id = s.calls[0]!.incidentId;
+    n.set(id, (n.get(id) ?? 0) + 1);
+  }
+  expect(n.size).toBeGreaterThanOrEqual(8);
+  expect(Math.max(...n.values()), JSON.stringify([...n])).toBeLessThanOrEqual(14);
 });

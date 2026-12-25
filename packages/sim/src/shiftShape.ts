@@ -33,6 +33,11 @@ export const EASY_CALLS: ReadonlySet<string> = new Set([
   'evidence-return',
   'pump-dispute',
   'motel-noise',
+  'drunk-disorderly',
+  'unit-13',
+  'case-karaoke-night',
+  'case-chiefs-parking-spot',
+  'case-mailbox-bandit',
 ]);
 
 /** With this much of the shift left (seconds) the next call is the big one. */
@@ -60,6 +65,13 @@ const bigOut = (s: Shift): boolean => s.calls.some((c) => c.big && c.state !== '
 export const bigNext = (s: Shift, ahead = 0): boolean =>
   shaped(s) && !bigOut(s) && s.t + ahead >= s.length - BIG_LEFT;
 
+/** One place for each call, so the opener with the most places does not open half of all shifts. */
+function onePerCall<T extends { inc: { id: string } }>(options: T[], seed: number): T[] {
+  const by = new Map<string, T[]>();
+  for (const o of options) by.set(o.inc.id, [...(by.get(o.inc.id) ?? []), o]);
+  return [...by.values()].map((places) => places[seed % places.length]!);
+}
+
 /** Narrows the options for the next call to where the shift is. Leaves them alone when nothing fits. */
 export function shapeOptions<T extends { inc: { id: string } }>(s: Shift, options: T[]): T[] {
   if (!shaped(s)) return options;
@@ -67,7 +79,7 @@ export function shapeOptions<T extends { inc: { id: string } }>(s: Shift, option
   if (bigNext(s)) return big.length ? big : options;
   const small = options.filter((o) => !BIG_CALLS.has(o.inc.id));
   const easy = small.filter((o) => EASY_CALLS.has(o.inc.id));
-  if (!s.calls.length && easy.length) return easy;
+  if (!s.calls.length && easy.length) return onePerCall(easy, s.opts.seed);
   return small.length ? small : options;
 }
 
