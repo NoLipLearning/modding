@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { DIAPER_WEARS } from '../src/render/diaperKit';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { Act } from '@ci/shared';
 import { buildHold, createCarry, createLitter, HOLD_KINDS, WEAR_KINDS } from '../src/render/carryKit';
@@ -74,21 +75,28 @@ describe('what calls dress their scenes with', () => {
   });
 
   test('changing what is held and worn thirty times leaves nothing behind', () => {
-    const joints = [0, 1, 2, 3, 4, 5, 6, 7].map(() => new THREE.Group());
-    const [hand, spine, neck, hips, footL, footR, handL, head] = joints as THREE.Group[] &
-      Record<0 | 1 | 2 | 3 | 4 | 5 | 6 | 7, THREE.Group>;
-    const carry = createCarry(hand, { spine, neck, head, hips, footL, footR, handL }, (f) => (feet = f));
+    const joints = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(() => new THREE.Group());
+    const [hand, spine, neck, hips, footL, footR, handL, head, thighL, thighR, shinL, shinR] =
+      joints as THREE.Group[] & Record<0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11, THREE.Group>;
+    const carry = createCarry(
+      hand,
+      { spine, neck, head, hips, footL, footR, handL, thighL, thighR, shinL, shinR },
+      (f) => (feet = f),
+    );
     let feet: object | undefined;
     const root = new THREE.Group();
     const litter = createLitter(root);
     const count = () => joints.reduce((n, j) => n + j.children.length, root.children.length);
     for (let i = 0; i < 30; i++) {
       carry.hold(HOLD_KINDS[i % HOLD_KINDS.length]);
-      carry.wear([WEAR_KINDS[i % WEAR_KINDS.length]!]);
+      const kind = WEAR_KINDS[i % WEAR_KINDS.length]!;
+      carry.wear([kind]);
       carry.update(i);
       litter.apply([{ item: 'glass', pos: { x: i, y: 0, z: 0 }, ry: 0 }]);
       // Held, worn and lying there. What goes on a foot is part of the leg instead.
-      expect(count() + (feet ? 1 : 0)).toBe(3);
+      // A diaper has a part on each leg as well.
+      const more = (DIAPER_WEARS as Record<string, { more?: readonly unknown[] }>)[kind]?.more?.length ?? 0;
+      expect(count() + (feet ? 1 : 0)).toBe(3 + more);
     }
     carry.hold(undefined);
     carry.wear(undefined);

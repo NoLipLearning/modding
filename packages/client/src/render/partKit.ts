@@ -81,7 +81,7 @@ export const paint = (hex: number, glow = 0.18): THREE.Material =>
   toon(hex, { raw: false, emissive: hex, emissiveIntensity: glow });
 let baked: THREE.Material | undefined;
 /** `paint` for a model whose colours are in its corners, with the same little light of its own. */
-function bakedPaint(): THREE.Material {
+export function bakedPaint(): THREE.Material {
   if (baked) return baked;
   const m = toonUnique({ color: 0xffffff, raw: true });
   m.vertexColors = true;
