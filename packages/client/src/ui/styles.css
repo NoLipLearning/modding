@@ -3296,10 +3296,21 @@ details.byBook .grade {
 }
 
 .realShot {
-  display: block;
-  width: 100%;
+  position: relative;
   aspect-ratio: 5 / 2;
+}
+.realShot > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+}
+.realShot video {
+  opacity: 0;
+}
+.realShot video.on {
+  opacity: 1;
 }
 
 /* Real Calls: a dark strip of footage on each card, with its recording light. */
@@ -3329,6 +3340,7 @@ details.byBook .grade {
   text-transform: uppercase;
 }
 .realRec {
+  flex: none;
   width: 10px;
   height: 10px;
   border-radius: 50%;

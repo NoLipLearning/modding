@@ -10,6 +10,7 @@
  *   --until 'CODE'          start filming when this is true (`w` is the world), 1 s before; --from is then added to it
  *   --js 'CODE'             run in the page once the call has started
  *   --at 'SECOND:CODE'      run in the page at that second of the call (may be given several times)
+ *   --clean                 the picture only: no goals, captions or marks on it
  *   --fps 10 --size 1|1.5   pictures a second; 1280x720 or 1920x1080
  *   --pages 1               how many browsers share the work (picked by itself)
  *   --part 1/8              only that share of the film (for several machines; join.mjs puts the pictures together)
@@ -34,6 +35,7 @@ if (!call) throw new Error('Say which call: npm run film -- traffic-stop');
 const began = Date.now();
 const since = () => `${((Date.now() - began) / 1000).toFixed(0)}s`;
 
+const clean = args.includes('--clean');
 const fps = Number(opt('fps', 10));
 const steps = Math.round(30 / fps); // rule steps between two pictures
 if (![1, 2, 3, 5, 6, 10, 15, 30].includes(steps)) throw new Error('--fps must divide 30');
@@ -92,6 +94,7 @@ async function open(bot) {
     bot: bot === 'none' ? null : Number(bot),
     style: opt('style', 'impatient'),
     js: opt('js', ''),
+    clean,
   });
   return got;
 }
