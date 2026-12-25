@@ -1878,6 +1878,7 @@ export function createPlay(d: PlayDeps) {
         else if (mine) input.face(seatYaw(mine.car));
         lastCarYaw = mine ? mine.car.yaw : NaN;
         d.views.level.strobe(w.t);
+        d.views.level.shiftAt(shift ? shift.t / shift.length : undefined);
         gore.update(input.paused ? 0 : dt);
         d.views.flashes.update(dt);
         if (warmNext) {

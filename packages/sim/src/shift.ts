@@ -916,6 +916,8 @@ function startCall(shift: Shift, c: ShiftCall): void {
   // played right in front of it). Times are moved onto the call's clock, so their age carries on.
   if (shift.patrol.crashes?.length)
     w.crashes = shift.patrol.crashes.map((k) => ({ ...k, at: { ...k.at }, t: k.t - shift.patrol.t + w.t }));
+  if (shift.patrol.told) w.told = [...shift.patrol.told];
+  if (!staged) w.drove = true;
   // A drone on its way comes to the call too, unless the car it is for stays behind.
   if (!staged || !shift.patrol.fleet?.jobs.some((j) => j.kind === 'repair')) moveFleet(shift.patrol, w);
   if (c.carId) shift.patrol.cars = shift.patrol.cars.filter((car) => car.id !== c.carId);
@@ -938,6 +940,7 @@ function closeCall(shift: Shift): void {
   c.recording = recording;
   if (w.k9 && !w.k9.asked && w.k9.phase !== 'waiting') c.k9 = true;
   if (w.k9Asked) c.k9Asked = true;
+  if (w.told) shift.patrol.told = w.told;
   noteWhatHappened(c);
   c.result = {
     grade: review.grade,

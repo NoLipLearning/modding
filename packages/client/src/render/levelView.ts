@@ -33,6 +33,8 @@ export type LevelView = {
   root: THREE.Group;
   /** Light-bar strobe, flickering TV windows. `t` is mission (or replay) time in seconds. */
   strobe(t: number): void;
+  /** The church sign, by how far the shift is (0 to 1); `undefined` outside a shift. */
+  shiftAt(k: number | undefined): void;
   /** The suspect's car door, when the level has a sedan. */
   sedanDoor: THREE.Group | null;
   /** Puts that car where it has driven to, with its window as far up as it is (a call where it can leave). */
@@ -586,6 +588,7 @@ export function buildLevelView(
         p.view.update?.(s?.set, s ? t - s.t : t, t);
       }
     },
+    shiftAt: (k) => park?.shiftAt(k),
     strobe(t) {
       const ph = (t * 1.6) % 1;
       const on = Math.sin(t * 44) > -0.2;

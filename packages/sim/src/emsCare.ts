@@ -1,3 +1,4 @@
+import { judgeParking } from './townJokes';
 import { aboutPerson, dist2d, type Vec3 } from '@ci/shared';
 import { say } from './dialogue/floor';
 import {
@@ -258,6 +259,7 @@ export function work(world: World, e: EmsCall, m: Medic): boolean {
     m.act = step.act;
     m.since = world.t;
     if (step.say) medicSay(world, step.say);
+    if (step.act === 'notes') judgeParking(world);
     happen(world, e, m, step.starts);
   }
   doing(world, m, step.act);

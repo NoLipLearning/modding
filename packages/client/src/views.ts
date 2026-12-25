@@ -21,6 +21,7 @@ import {
   officerWho,
   ON_COT,
   POSES,
+  pose,
   ragdollSkeleton,
   rollLook,
   streetLook,
@@ -232,6 +233,8 @@ export function dropBody(h: HumanView): void {
   });
 }
 
+/** The handler with his donut out, low enough for a dog. */
+const SNACK = pose({ shRx: -0.5, shRz: -0.3, elR: -0.85, headX: 0.15 });
 const _eye = new THREE.Vector3();
 /** How high their eyes were when last drawn. */
 const eyesOf = (h: HumanView) =>
@@ -1131,8 +1134,9 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           }
           k9Handler.root.position.set(handler.pos.x, groundY(handler.pos.x, handler.pos.z), handler.pos.z);
           k9Handler.root.rotation.set(0, handler.yaw, 0);
+          k9Handler.carry.hold(handler.down ? undefined : handler.item);
           drawOther(k9Handler, HANDLER, f, 351, {
-            pose: handler.down ? POSES.down : POSES.idle,
+            pose: handler.down ? POSES.down : handler.item ? SNACK : POSES.idle,
             limp: handler.body,
             x: handler.pos.x,
             z: handler.pos.z,
@@ -1289,6 +1293,7 @@ function withExtras(base: LevelView, extra: LevelView | null): LevelView {
       base.strobe(t);
       extra.strobe(t);
     },
+    shiftAt: (k) => base.shiftAt(k),
     get shadowMapSize() {
       return base.shadowMapSize;
     },

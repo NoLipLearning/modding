@@ -14946,6 +14946,30 @@
    "rotY": 0
   },
   {
+   "kind": "manholeParty",
+   "at": {
+    "x": -37.4,
+    "z": -20.4
+   },
+   "rotY": 0
+  },
+  {
+   "kind": "googly",
+   "at": {
+    "x": -7,
+    "z": -34
+   },
+   "rotY": 0
+  },
+  {
+   "kind": "bottleNote",
+   "at": {
+    "x": 96.2,
+    "z": -20
+   },
+   "rotY": 0.6
+  },
+  {
    "kind": "lettersign",
    "at": {
     "x": 62,

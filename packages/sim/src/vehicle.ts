@@ -1,3 +1,4 @@
+import { hitBuilding } from './townJokes';
 import { carOnGround, levelGeometry, type Aabb2, type Vec3 } from '@ci/shared';
 import { strikePeople } from './carHit';
 import { solidsNearPoint } from './colliderGrid';
@@ -332,6 +333,7 @@ export function updateCars(world: World): void {
           at: { ...car.pos },
         });
         wearCar(car, Math.abs(car.speed));
+        if (!car.ai && !byCrew(car)) hitBuilding(world, car.pos);
       }
       const hitAt = car.speed;
       car.pos = was.pos;

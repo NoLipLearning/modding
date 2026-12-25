@@ -1,3 +1,4 @@
+import { stealDonut } from './townJokes';
 import { dist2d, type Vec3, type Zone } from '@ci/shared';
 import { getsUp } from './bleed';
 import { FALLS, HANDLER, dropPerson, hitAgain, type Blow, type Weapon } from './bodies';
@@ -94,6 +95,8 @@ export type K9Unit = {
   /** Following somebody who hid (k9Track.ts), and the ones he could not get to. */
   track?: K9Track;
   tracked?: number[];
+  /** The donut (townJokes.ts): out since `at`, who has it, which way he goes with it, and whether he has been told on. */
+  donut?: { at: number; by: 'handler' | 'dog'; to?: { x: number; z: number }; said?: true };
   /** Drugs on the driver: the dog will alert. */
   hit: boolean;
   /** Going round somebody who stands in his way (k9Round.ts). */
@@ -417,6 +420,8 @@ export function updateK9(world: World): void {
 
 /** Whichever of his jobs is the one that counts just now. */
 function visit(world: World, k: K9Unit): void {
+  const donut = k.donut;
+  delete k.donut;
   if (updateHurt(world)) return heel(world);
   if (updateBolt(world)) return heel(world);
   if (updateChase(world)) {
@@ -430,6 +435,9 @@ function visit(world: World, k: K9Unit): void {
   if (updateTrack(world)) return heel(world);
   if (!k.find && updateCalm(world)) return;
   if (updateFind(world)) return heel(world);
+  // Nobody needs him for anything: back to the donut.
+  if (donut) k.donut = donut;
+  if (stealDonut(world)) return donut?.by === 'dog' ? clearOfThings(world, k.dog.pos, DOG_R) : heel(world);
   switch (k.phase) {
     case 'waiting':
       if (world.t < k.at) return;

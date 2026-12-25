@@ -1,3 +1,4 @@
+import { updateTownJokes } from './townJokes';
 import { stepBodies } from './bodies';
 import { standClear } from './personalSpace';
 import { updateCarHits } from './carHit';
@@ -683,6 +684,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateCarHits(world);
   updateSpikes(world);
   updateFleet(world);
+  updateTownJokes(world);
   updateTries(world);
   updateWalkers(world);
   updateFires(world);
