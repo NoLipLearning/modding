@@ -1742,6 +1742,7 @@
       "id": "hall",
       "within": 3.5,
       "if": ["karaTold", "!hallDone"],
+      "beside": ["sentOut", "!hallDone"],
       "start": "start",
       "nodes": [
         {
@@ -1750,6 +1751,7 @@
             {
               "who": "driver",
               "say": "What'd she say?",
+              "if": "karaTold",
               "acting": "suspicious, chinUp"
             }
           ],
@@ -1761,7 +1763,15 @@
           "fork": {
             "choices": [
               {
+                "label": "What happened tonight?",
+                "say": "What happened tonight?",
+                "if": "!karaTold",
+                "acting": "driver:evasive",
+                "next": "start_2"
+              },
+              {
                 "label": "Never mind her. Tell me what happened",
+                "if": "karaTold",
                 "say": "Don't worry about what she said. I'm talking to you now, and I want you to tell me what happened in there.",
                 "acting": "driver:sulking",
                 "next": "start_2"
@@ -1774,6 +1784,7 @@
               },
               {
                 "label": "What do you think she said?",
+                "if": "karaTold",
                 "say": "What do you think she said?",
                 "acting": "driver:evasive",
                 "next": "start_1b"

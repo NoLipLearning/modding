@@ -2,12 +2,13 @@
 /** What tools/film/film.mjs runs inside the game's page. Each of these is sent over whole: no outside names. */
 
 /** Starts the call. */
-export async function begin({ call, seed, time, mode, site, bot, style, js, clean }) {
+export async function begin({ call, seed, time, mode, site, bot, style, js, clean, partner }) {
   const ci = window.__ci;
   window.__reseed(7);
   ci.start({
     mission: call,
     seed,
+    ...(partner ? { officers: ['Partner'] } : {}),
     time,
     twists: 'none',
     ...(mode ? { driverMode: mode } : {}),

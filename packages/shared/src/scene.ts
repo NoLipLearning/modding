@@ -239,6 +239,8 @@ export const sceneSchema = <C extends z.ZodType>(condition: C) =>
       within: z.number().positive().optional(),
       /** ...and this holds, */
       if: If.optional(),
+      /** With a second officer free to have this talk while another one is going on, this instead of `if`. */
+      beside: If.optional(),
       /** ...and so does this. */
       when: condition.optional(),
       /** The talk keys do nothing until it has started (a call built around its opening scene). */
