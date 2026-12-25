@@ -499,7 +499,7 @@ function orderFor(world: World): CommandId | null {
     case 'reaching':
       return 'hands';
     case 'hands_up':
-      return 'knees';
+      return d.handsBehind ? null : 'knees';
     case 'kneeling':
       return d.handsBehind ? null : 'behind';
     case 'flee':
@@ -589,6 +589,7 @@ export function backupInput(world: World, o: Officer): PlayerInput {
   const cuffable =
     d.state === 'prone' ||
     d.state === 'kneeling' ||
+    (d.state === 'hands_up' && d.handsBehind) ||
     d.state === 'struggling' ||
     (d.state === 'tased' && d.t > 1);
 

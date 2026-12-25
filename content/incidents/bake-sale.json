@@ -1895,7 +1895,7 @@
               "acting": "guilty, whoa@doesn't need, ashamed@go home"
             },
             {
-              "do": "handsUp",
+              "do": "giveUp",
               "if": ["!fight", "!flee"]
             }
           ],

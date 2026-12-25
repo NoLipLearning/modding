@@ -1,5 +1,6 @@
 import type { SceneState } from './scene';
 import type { OfficerJump } from './jump';
+import type { Closing } from './closing';
 import type { Critters } from './critters';
 import type { Fpv, FpvFrame } from './fpv';
 import type { K9Mode, K9Unit } from './k9';
@@ -473,6 +474,8 @@ export type Driver = {
   /** An answer held back by a hesitation. */
   pending: { at: number; text: string } | null;
   handsBehind: boolean;
+  /** Cuffed standing up, and still on his feet. */
+  onFeet?: boolean;
   /** Gun hidden in his waistband (twist), until found or drawn. */
   waistGun: boolean;
   /** Time he pulls the waistband gun (0 = not scheduled). */
@@ -574,6 +577,8 @@ export type Mission = {
   finalized: boolean;
   /** Never-stuck help (see `nudge.ts`): when the call last moved, how far the help has gone, events read. */
   nudge?: { since: number; level: number; seen: number };
+  /** What closes a call the script can't (see `closing.ts`). */
+  closing?: Closing;
   /** Why the last Code 4 was refused, and when (the HUD shows it for a few seconds). */
   refused?: { t: number; why: string };
   /** Ride-along tutorial progress: the current step, when it came up (-1 until announced), and where the officer started. */

@@ -307,7 +307,8 @@ function smartDefaultNow(w: World): CommandId | null {
       // because you asked gets talked to; the talk line (why, license...) comes first instead.
       return threatShown(w) ? 'hands' : null;
     case 'hands_up':
-      return 'ground';
+      // Hands behind him already: there is nothing left to order, only the cuffs.
+      return d.handsBehind ? (canCuff(w) ? 'cuff' : null) : 'ground';
     case 'kneeling':
     case 'prone':
     case 'tased':
@@ -347,7 +348,7 @@ function visibleCuesNow(w: World): string[] {
   else if (d.knifeOut) out.push('KNIFE');
   else if (d.phoneOut) out.push('object in hand');
   else if (d.state === 'reaching') out.push('reaching');
-  else if (d.state === 'hands_up') out.push('hands up');
+  else if (d.state === 'hands_up') out.push(d.handsBehind ? 'hands behind back' : 'hands up');
   else if (d.handsBehind && (d.state === 'kneeling' || d.state === 'prone')) out.push('hands behind back');
   else if (d.state === 'in_car' && atSeatedWindow(w)) out.push(seatHandsCue(d));
   else if (d.state === 'standing' || d.state === 'exiting' || d.state === 'in_car')

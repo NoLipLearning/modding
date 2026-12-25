@@ -1333,7 +1333,8 @@
               "who": "driver",
               "say": "What'd I do? I'm getting arrested. No, for real.",
               "acting": "stunned, whispering, disbelief@for real"
-            }
+            },
+            { "do": "giveUp" }
           ],
           "done": true
         }

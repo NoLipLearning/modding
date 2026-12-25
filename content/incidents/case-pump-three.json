@@ -1541,7 +1541,8 @@
               "who": "driver",
               "say": "Bring the binder. I'm not going without the binder.",
               "acting": "proud, point"
-            }
+            },
+            { "do": "giveUp" }
           ],
           "done": true
         },

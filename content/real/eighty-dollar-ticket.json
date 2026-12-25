@@ -571,6 +571,14 @@
       }
     },
     {
+      "id": "left",
+      "name": "Out Eighty Dollars",
+      "text": "The officer left. She changed the bulb herself. The department is out eighty dollars.",
+      "when": {
+        "flag": "walkedOff"
+      }
+    },
+    {
       "id": "worse",
       "name": "It Got Worse",
       "text": "It was a taillight.",

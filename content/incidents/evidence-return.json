@@ -2159,7 +2159,7 @@
               "acting": "bored, thumb"
             },
             {
-              "do": "handsUp",
+              "do": "giveUp",
               "if": [
                 "!fight",
                 "!flee"

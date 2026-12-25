@@ -570,7 +570,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       }
       break;
     case 'hands_up':
-      target = POSES.handsUp;
+      target = d.handsBehind ? cuffedArms(POSES.idle) : POSES.handsUp;
       yawT = faceYaw;
       if (d.compliance < 22) setState(world, 'standing');
       else if (d.intent === 'flee' && d.compliance < 60) checkFlee(world, dist);
@@ -725,7 +725,9 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       }
       break;
     case 'cuffed':
-      target = POSES.cuffed;
+      // Cuffed standing up, he stays on his feet until something puts him on the ground.
+      if (d.ragdoll || d.wounded) d.onFeet = false;
+      target = d.onFeet ? cuffedArms(POSES.idle) : POSES.cuffed;
       openRear(world);
       if (d.ragdoll && (d.loaded || d.stage?.busy) && d.t > 1) offTheGround(world);
       if (d.loaded) {

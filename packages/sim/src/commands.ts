@@ -7,6 +7,7 @@ import {
   aimedAtDriver,
   driverSay,
   dropGun,
+  turnForCuffs,
   dropPhone,
   setState,
   startExit,
@@ -285,7 +286,8 @@ export function issueCommand(world: World, id: CommandId, firm = false): void {
       if (st === 'struggling') stopResisting(world, aimed, dist, rep);
       else if (SUBMITTING.includes(st) && st !== 'cuffed') {
         d.compliance += 8 * factor;
-        d.handsBehind = true;
+        if (st === 'hands_up') turnForCuffs(d);
+        else d.handsBehind = true;
         driverSay(world, "Okay, they're behind my back.", true);
       } else d.compliance += 3 * factor;
       break;

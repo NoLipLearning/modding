@@ -2054,7 +2054,7 @@
           "id": "arrest_4",
           "steps": [
             {
-              "do": "handsUp"
+              "do": "giveUp"
             },
             {
               "who": "driver",

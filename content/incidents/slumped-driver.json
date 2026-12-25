@@ -2096,7 +2096,8 @@
                 "who": "driver",
                 "arms": "handsBack"
               }
-            }
+            },
+            { "do": "giveUp" }
           ],
           "done": true
         }

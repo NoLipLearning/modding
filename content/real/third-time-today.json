@@ -418,6 +418,14 @@
       }
     },
     {
+      "id": "left",
+      "name": "Marked as Handled",
+      "text": "He asked for help and the officer had somewhere to be.",
+      "when": {
+        "flag": "walkedOff"
+      }
+    },
+    {
       "id": "open",
       "name": "Still Holding",
       "text": "The call is still open. So is the window.",

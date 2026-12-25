@@ -1858,7 +1858,7 @@
               "acting": "judgmental, slowNod"
             },
             {
-              "do": "handsUp",
+              "do": "giveUp",
               "if": ["!fight", "!flee"]
             }
           ],
