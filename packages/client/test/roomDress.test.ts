@@ -17,10 +17,11 @@ describe('room dressing', () => {
   it('fills the town buildings and the apartment, merged into a few meshes', () => {
     for (const json of [hoodJson, aptJson]) {
       const root = dressed(json);
-      expect(root.children.length).toBeGreaterThan(3);
+      expect(root.children.length).toBeGreaterThan(0);
       expect(root.children.length).toBeLessThan(60);
       let tris = 0;
-      for (const m of root.children as THREE.Mesh[]) tris += (m.geometry.getIndex()?.count ?? 0) / 3;
+      for (const m of root.children as THREE.Mesh[])
+        tris += (m.geometry.getIndex() ?? m.geometry.getAttribute('position')).count / 3;
       expect(tris).toBeGreaterThan(500);
       expect(tris).toBeLessThan(60_000);
     }

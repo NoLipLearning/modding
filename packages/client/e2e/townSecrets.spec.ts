@@ -1,4 +1,4 @@
-import { expect, openGame, test } from './fixtures';
+import { drawnFrames, expect, openGame, test } from './fixtures';
 
 test('looking at a town secret finds it once, and the personnel file counts it', async ({ page }) => {
   await openGame(page);
@@ -31,28 +31,33 @@ test('pressing use on the porta-potty finds the "Occupied" secret', async ({ pag
     const ci = window.__ci;
     ci.start({ shift: { length: 600 }, seed: 11, driverMode: 'comply' });
   });
+  // The note is up for under five seconds, which a slow machine can spend on one picture: write down every note
+  // as it goes up instead of looking for one on screen afterwards.
+  await page.evaluate(() => {
+    const seen: string[] = ((window as unknown as { notes: string[] }).notes = []);
+    new MutationObserver((list) => {
+      for (const m of list)
+        for (const n of m.addedNodes)
+          if ((n as HTMLElement).id === 'secretToast') seen.push(n.textContent ?? '');
+    }).observe(document.body, { childList: true });
+  });
+  await drawnFrames(page, 1);
   // Just north of the Millbrook Park porta-potty (-24.4, 37.1), facing it (yaw 0 looks toward -z).
-  // Placed again on every try: on a slow machine the first frames after start could still move
-  // the officer, and a press that lands then finds nothing (this was flaky about half the time).
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    const o = ci.world().officer;
+    o.pos.x = -24.4;
+    o.pos.z = 37.5;
+    ci.input({ yaw: 0, interact: false });
+    ci.advance(0.1);
+    ci.input({ yaw: 0, interact: true });
+    ci.advance(0.1);
+    ci.input({});
+  });
   await expect
-    .poll(
-      async () => {
-        await page.evaluate(() => {
-          const ci = window.__ci;
-          const o = ci.world().officer;
-          o.pos.x = -24.4;
-          o.pos.z = 37.5;
-          ci.input({ yaw: 0, interact: false });
-        });
-        await page.waitForTimeout(150);
-        await page.evaluate(() => window.__ci.input({ yaw: 0, interact: true }));
-        await page.waitForTimeout(400);
-        return page.locator('#secretToast').count();
-      },
-      { timeout: 60_000 },
-    )
-    .toBeGreaterThan(0);
-  await expect(page.locator('#secretToast')).toContainText('Occupied');
-  await page.evaluate(() => window.__ci.input({}));
+    .poll(() => page.evaluate(() => (window as unknown as { notes: string[] }).notes.join('|')), {
+      timeout: 60_000,
+    })
+    .toContain('Occupied');
   expect(await page.evaluate(() => localStorage.getItem('ci-save-v3') ?? '')).toContain('occupied');
 });

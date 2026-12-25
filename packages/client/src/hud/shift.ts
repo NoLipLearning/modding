@@ -1,6 +1,6 @@
 import { modById, OFFER_FOR, pendingCall, shiftWorld, type Shift } from '@ci/sim';
 import { H, W } from '../render/renderer';
-import { txt } from './draw';
+import { radioStrip, txt } from './draw';
 import { drawPrompt } from './prompt';
 import { fs } from './scale';
 
@@ -49,7 +49,9 @@ export function drawShiftHud(ctx: CanvasRenderingContext2D, shift: Shift, answer
     // The ride-along never times out, and the sergeant's panel sits where the prompt goes.
     const ride = !!shift.opts.tutorial;
     const left = ride ? 1 : 1 - (shift.t - c.offeredAt) / OFFER_FOR;
-    drawPrompt(ctx, [{ key: answerKey, text: 'Answer the call' }], W / 2, ride ? 340 : 150, {
+    // Under dispatch's line, never on it: with big text that strip reaches further down.
+    const y = ride ? 340 : Math.max(150, (radioStrip()?.bottom ?? 0) + fs(24) + 8);
+    drawPrompt(ctx, [{ key: answerKey, text: 'Answer the call' }], W / 2, y, {
       size: 24,
       ring: left,
       pulse: 0.5 + 0.5 * Math.sin(shift.t * 3.2),

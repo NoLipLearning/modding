@@ -1817,6 +1817,7 @@ export function createPlay(d: PlayDeps) {
           // changing over, so none is built the first time the player turns to look at something.
           warmNext = false;
           d.renderer.gl.compile(d.views.scene, cam);
+          d.renderer.warmShadows();
         }
         d.renderer.render(
           d.views.scene,

@@ -21,7 +21,7 @@ import { buildCar, type CarParams, type CarView } from './car';
 import { buildInterior } from './interiorView';
 import { buildWorldDetail } from './worldDetail';
 import { GROUND_ORDER, mesh, noiseTex, std } from './materials';
-import { Batch } from './batch';
+import { Batch, BUILT_UP } from './batch';
 import { buildItem } from './itemModels';
 import { lyingLongGun } from './worldLongGuns';
 import { Scatter, addBin, addMailbox, addTree, dressKnolls } from './streetKit';
@@ -253,10 +253,15 @@ export function buildLevelView(
       land.receiveShadow = true;
     }
     const centre = { x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2 };
-    const knolls = knollGeometry(level, { ...centre, size });
-    if (knolls) {
+    if (level.hills?.length) {
       const grass = toonUnique({ map: lot, roughness: 1, color: 0x6f9a68, vertexColors: true });
-      mesh(knolls, grass, V(0, 0, 0), root, false).receiveShadow = true;
+      // A mesh for each quarter of town, so the hills behind you are not drawn.
+      for (const east of [false, true])
+        for (const south of [false, true]) {
+          const part = level.hills.filter((h) => h.x > centre.x === east && h.z > centre.z === south);
+          const knolls = knollGeometry(level, { ...centre, size }, part);
+          if (knolls) mesh(knolls, grass, V(0, 0, 0), root, false);
+        }
       dressKnolls(level, props);
     }
     buildStreets(level, root, maxAniso);
@@ -308,8 +313,8 @@ export function buildLevelView(
         // `color` tints the lamp by district, `flicker` makes it stutter, `dead` leaves it dark.
         const dir = prm.dir === -1 ? -1 : 1;
         const tint = typeof prm.color === 'number' ? prm.color : 0xffd6a0;
-        mesh(new THREE.CylinderGeometry(0.09, 0.13, 7, 10), pole, V(x, 3.5, z), root);
-        mesh(new THREE.BoxGeometry(2.4, 0.1, 0.12), pole, V(x + dir * 1.2, 6.9, z), root);
+        props.add(pole, new THREE.CylinderGeometry(0.09, 0.13, 7, 10), x, 3.5, z);
+        props.box(pole, 2.4, 0.1, 0.12, x + dir * 1.2, 6.9, z);
         const head = toonUnique({
           color: 0x221a10,
           emissive: tint,
@@ -429,7 +434,7 @@ export function buildLevelView(
   }
   scatter.flush(root);
   const detail = only ? null : buildWorldDetail(level, root, maxAniso, props);
-  props.flush(root, true);
+  props.flush(root, true, level.interior ? BUILT_UP : undefined);
   let armHidden = false;
   const townArms = (shown: boolean) => {
     armHidden = !shown;

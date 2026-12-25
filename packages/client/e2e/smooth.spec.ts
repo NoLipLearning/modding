@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, openGame, test } from './fixtures';
+import { drawnFrames, expect, openGame, test } from './fixtures';
 
 /**
  * Smooth (whole-game plan, step W15), measured where a headless test can measure it honestly:
@@ -13,7 +13,7 @@ import { expect, openGame, test } from './fixtures';
 type Mem = { geometries: number; textures: number; objects: number; heap: number };
 
 /** Plays the next call of the running shift: offered, taken, arrived, a few seconds on scene, cleared. */
-async function playCall(page: Page, n: number) {
+async function playCall(page: Page, n: number, brief = false) {
   await page.evaluate(() => {
     const ci = window.__ci;
     const s = ci.shift()!;
@@ -39,7 +39,7 @@ async function playCall(page: Page, n: number) {
   }, n);
   expect(await page.evaluate(() => !!window.__ci.shift()!.call)).toBe(true);
   // Let the scene draw so every program it starts with is built.
-  await page.waitForTimeout(1500);
+  await drawnFrames(page, brief ? 0 : 6);
   const before = await page.evaluate(() => ({
     n: window.__ci.programs(),
     names: window.__ci.programNames(),
@@ -49,7 +49,7 @@ async function playCall(page: Page, n: number) {
       window.__ci.input({ yaw: i * 1.6, pitch: 0 });
       window.__ci.advance(1.5);
     }, i);
-    await page.waitForTimeout(300);
+    await drawnFrames(page, brief ? 0 : 2);
   }
   const after = await page.evaluate(() => ({
     n: window.__ci.programs(),
@@ -107,7 +107,8 @@ for (const time of ['day', 'dusk', 'night'])
       `smooth ${time}: ${JSON.stringify(rows.map((r) => ({ ...r, loadMs: Math.round(r.loadMs), driveMs: Math.round(r.driveMs) })))}`,
     );
     for (const r of rows) {
-      expect(r.newPrograms, `${r.id}: ${r.fresh.join(' ; ')}`).toBe(0);
+      // By name, not by count: ones the last call no longer needs may be let go meanwhile.
+      expect(r.fresh, `${r.id} built these mid-call`).toEqual([]);
       expect(r.loadMs, `${r.id} took ${Math.round(r.loadMs)} ms to load`).toBeLessThan(LOAD_MS);
     }
     expect(errors).toEqual([]);
@@ -121,6 +122,9 @@ test('ten calls in a row: the scene does not grow and little is left on the grap
   errors,
 }) => {
   test.slow();
+  // Only counted, never looked at: a small picture and one of each view, or ten calls take a slow
+  // machine over 15 minutes.
+  await page.setViewportSize({ width: 320, height: 180 });
   await openGame(page);
   await page.locator('#playBtn').waitFor();
   await startShift(page, 'day', 33);
@@ -131,10 +135,10 @@ test('ten calls in a row: the scene does not grow and little is left on the grap
       for (let i = 0; i < 3; i++) await new Promise((next) => requestAnimationFrame(next));
       return window.__ci.memory();
     }) as Promise<Mem>;
-  await playCall(page, 0);
+  await playCall(page, 0, true);
   const one = await mem();
   const ids = [];
-  for (let n = 1; n < 10; n++) ids.push((await playCall(page, n)).id);
+  for (let n = 1; n < 10; n++) ids.push((await playCall(page, n, true)).id);
   const ten = await mem();
   console.log(
     `smooth memory: after one ${JSON.stringify(one)}, after ten ${JSON.stringify(ten)}, calls ${ids.join(',')}`,

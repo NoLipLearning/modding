@@ -110,14 +110,16 @@ const SPOKES = 28;
 export function knollGeometry(
   l: Level,
   lot: { x: number; z: number; size: number },
+  /** Only these of the level's hills (all of them if left out). */
+  some = l.hills,
 ): THREE.BufferGeometry | null {
-  if (!l.hills?.length) return null;
+  if (!some?.length) return null;
   const pos: number[] = [];
   const nor: number[] = [];
   const uv: number[] = [];
   const col: number[] = [];
   const index: number[] = [];
-  for (const k of l.hills) {
+  for (const k of some) {
     const first = pos.length / 3;
     for (let r = 0; r <= RINGS; r++)
       for (let s = 0; s < SPOKES; s++) {

@@ -123,6 +123,11 @@ costs you time, in the form "do this, because that happened".
 - Anything merged by material alone is one mesh the size of the town, so it is drawn whichever way you look (Dec 23): shelf goods, cushions and
   240 unused blood splashes made up half of every view on Low. Cut merged piles with `tiles()` in `batch.ts`, keep an instanced mesh's `count` at what
   is in use, and give small rounded boxes to `Batch`, which draws them square past 44 m. `npx playwright test townBudget` shows the numbers.
+- A browser test that waits a number of milliseconds is a coin toss on a slow machine (Dec 25): one picture can take seconds there, so nothing had been
+  drawn yet, or a note that is up for five seconds had already gone. Wait for pictures (`drawnFrames` in `e2e/fixtures.ts`), run the game's own clock
+  with `advance`, and write down what appears instead of looking for it later. Use a 320 x 180 window when only numbers matter.
+- `gl.compile` does not build the shaders for shadows (Dec 25): the first person to walk into a lamp's light made the game stutter. `warmShadows` in
+  `renderer.ts` draws a speck under the ground once per new place. A material made without `toon()` or `std()` is its own shader and stutters the same way.
 - What a test compares between two players has to come from the sim (Dec 23): the co-op check failed half the time because a radio line that waited for
   this computer's own sound to finish was left out of `lines()`. Both games agreed all along.
 - Say a suspect's label through `calledInText` (Dec 23): lowercasing it gave "the mr. rudd falls to the ground" in the video and "the dale" on the review.

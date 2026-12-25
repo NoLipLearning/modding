@@ -1,4 +1,4 @@
-import { createWorld, step, rookieBot, type World } from '@ci/sim';
+import { createShift, createWorld, step, rookieBot, shiftWorld, type Shift, type World } from '@ci/sim';
 import { afterEach, describe, expect, test } from 'vitest';
 import { incidentById, levelById, EQUIPMENT } from '../src/content';
 import { drawPlayHud, type HudState } from '../src/hud/hud';
@@ -190,6 +190,30 @@ describe('HUD words never print over each other', () => {
         ).toEqual([]);
       }
     expect(lists).toBeGreaterThan(2);
+  });
+
+  // The browser test for the text size found it (Dec 24): the prompt sat on dispatch's words and shrank to fit.
+  test.each([1, 1.25, 1.5])('the answer prompt is full size under the offer (text x%s)', (k) => {
+    setTextScale(k);
+    const inc = incidentById('traffic-stop')!;
+    const shift: Shift = createShift(levelById('neighborhood')!, { seed: 3, incidents: [inc] });
+    shift.calls.push({ state: 'offered', offeredAt: shift.t } as never);
+    for (const chars of [60, 110]) {
+      const all = words(shiftWorld(shift), {
+        shift,
+        captionPx: Math.round(22 * k),
+        captions: [{ who: 'DISPATCH', text: RADIO.slice(0, chars), until: 99 }],
+      });
+      const [answer] = pick(all, /Answer the call/);
+      // The words are measured from their baseline up: 0.7 of the letter size.
+      expect(Math.round((answer!.y1 - answer!.y0) / 0.7)).toBe(24 * k);
+      expect(
+        hits(
+          [answer!],
+          all.filter((x) => x !== answer),
+        ),
+      ).toEqual([]);
+    }
   });
 
   test('big text: what has room keeps its size', () => {

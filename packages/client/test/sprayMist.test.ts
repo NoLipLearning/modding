@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, test } from 'vitest';
 import { createSprayMist, MIST_LIFE } from '../src/render/sprayMist';
+import { DEFAULT_EQUIPMENT } from '@ci/sim';
 import { createSprayRig, GAUGE_PIPS } from '../src/render/sprayModel';
 
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -81,6 +82,8 @@ describe('pepper spray mist', () => {
 
 describe('the spray can', () => {
   test('the gauge shows the bursts left', () => {
+    // A full can lights the whole gauge, and the first burst already puts one out.
+    expect(GAUGE_PIPS).toBe(DEFAULT_EQUIPMENT.pepper.charges);
     const rig = createSprayRig();
     for (const [charges, lit] of [
       [3, 3],

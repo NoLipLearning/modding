@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { PAPERWORK } from './paperwork';
 import { PartKit } from './partKit';
+import { toon } from './style';
 
 /**
  * What the officer's own hands hold during a gesture, placed in hand space (handRig.ts: wrist at the
@@ -74,7 +75,7 @@ const MAKE: Record<string, Make> = {
   },
   cuffs: (f) => {
     const g = new THREE.Group();
-    const m = new THREE.MeshToonMaterial({ color: 0xb8bec8 });
+    const m = toon(0xb8bec8, { smooth: true });
     const ring = (y: number, turn: number) => {
       const o = new THREE.Mesh(new THREE.TorusGeometry(0.031, 0.0052, 6, 18, Math.PI * 1.75), m);
       o.position.set(0, y, 0);
@@ -105,7 +106,7 @@ const MAKE: Record<string, Make> = {
     for (let i = 0; i < 9; i++) {
       const r = new THREE.Mesh(
         new THREE.TorusGeometry(0.0075, 0.0026, 5, 9),
-        new THREE.MeshToonMaterial({ color: 0x15181e }),
+        toon(0x15181e, { smooth: true }),
       );
       r.rotation.x = Math.PI / 2;
       r.position.set(0, -0.043 - i * 0.0075, i * 0.0022);

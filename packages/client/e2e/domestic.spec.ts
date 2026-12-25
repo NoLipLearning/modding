@@ -31,7 +31,11 @@ test('mission 2: the suspect in the apartment grabs a knife and comes at the off
       .map((e) => (e as unknown as { item: string }).item),
   );
   expect(said).toEqual(['knife']);
-  await page.evaluate(() => window.__ci.advance(6));
+  // He comes at him and cuts: how soon depends on where the two stood when the picture was taken.
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    for (let i = 0; i < 40 && ci.world().officer.hp >= 100; i++) ci.advance(0.5);
+  });
   expect(await page.evaluate(() => window.__ci.world().officer.hp)).toBeLessThan(100);
   expect(errors).toEqual([]);
 });

@@ -60,8 +60,8 @@ export function buildEdges(level: Level, root: THREE.Object3D, into?: Batch): Ed
     blinkCache.set(key, mat);
     return mat;
   };
-  const pool = (color: number, opacity: number) =>
-    new THREE.MeshBasicMaterial({
+  const pool = (color: number, opacity: number) => {
+    const m = new THREE.MeshBasicMaterial({
       color,
       transparent: true,
       opacity,
@@ -71,6 +71,11 @@ export function buildEdges(level: Level, root: THREE.Object3D, into?: Batch): Ed
       polygonOffsetFactor: -4,
       polygonOffsetUnits: -4,
     });
+    // Drawn after the planks and the water it lies on.
+    m.userData.order = 2;
+    return m;
+  };
+  const globe = toonUnique({ color: 0xfff0d8, emissive: 0xffd9a0, emissiveIntensity: 2.4 });
   const lampPool = pool(0xffc78a, 0.32);
   const streaks = pool(0xffc070, 0.4);
   const extra: THREE.Mesh[] = [];
@@ -90,13 +95,8 @@ export function buildEdges(level: Level, root: THREE.Object3D, into?: Batch): Ed
     mesh.castShadow = true;
     extra.push(mesh);
   };
-  const disc = (m: THREE.Material, x: number, z: number, r: number, y = 0.03) => {
-    const d = new THREE.Mesh(new THREE.CircleGeometry(r, 18), m);
-    d.rotation.x = -Math.PI / 2;
-    d.position.set(x, y, z);
-    d.renderOrder = 2;
-    extra.push(d);
-  };
+  const disc = (m: THREE.Material, x: number, z: number, r: number, y = 0.03) =>
+    b.add(m, new THREE.CircleGeometry(r, 18), x, y, z, { rx: -Math.PI / 2 });
 
   for (const e of edges) {
     const a = e.area;
@@ -342,19 +342,9 @@ export function buildEdges(level: Level, root: THREE.Object3D, into?: Batch): Ed
       if (gap(z)) continue;
       const lx = a.minX + 0.6;
       b.box(toon(0x2a2d33), 0.12, 3.6, 0.12, lx, 1.8, z);
-      b.add(
-        toonUnique({ color: 0xfff0d8, emissive: 0xffd9a0, emissiveIntensity: 2.4 }),
-        new THREE.SphereGeometry(0.32, 12, 10),
-        lx,
-        3.8,
-        z,
-      );
+      b.add(globe, new THREE.SphereGeometry(0.32, 12, 10), lx, 3.8, z);
       disc(lampPool, lx + 1, z, 3.2, PLANKS + 0.015);
-      const st = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 14), streaks);
-      st.rotation.x = -Math.PI / 2;
-      st.position.set(a.maxX + 8, SEA + 0.03, z);
-      st.renderOrder = 2;
-      extra.push(st);
+      b.add(streaks, new THREE.PlaneGeometry(1.1, 14), a.maxX + 8, SEA + 0.03, z, { rx: -Math.PI / 2 });
     }
     // Benches facing the water every 20 m, and two coin telescopes.
     for (let z = a.minZ + 6; z < a.maxZ; z += 20) {

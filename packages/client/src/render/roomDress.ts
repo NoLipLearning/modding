@@ -1,7 +1,6 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { everyRoom, type Level } from '@ci/shared';
-import { tiles } from './batch';
+import { Batch, BUILT_UP } from './batch';
 import { std } from './materials';
 
 /**
@@ -28,7 +27,7 @@ const themeOf = (r: Room): Theme =>
 export function dressRooms(level: Level, root: THREE.Object3D): void {
   const interior = level.interior;
   if (!interior) return;
-  const piles = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  const batch = new Batch();
   const mats = new Map<string, THREE.Material>();
   const M = (c: number, r = 0.85) => {
     let m = mats.get(`${c}:${r}`);
@@ -41,18 +40,8 @@ export function dressRooms(level: Level, root: THREE.Object3D): void {
     if (!m) mats.set(`g${c}`, (m = new THREE.MeshBasicMaterial({ color: c })));
     return m;
   };
-  const put = (m: THREE.Material, g: THREE.BufferGeometry, x: number, y: number, z: number, ry = 0) => {
-    g.applyMatrix4(
-      new THREE.Matrix4().compose(
-        new THREE.Vector3(x, y, z),
-        new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)),
-        new THREE.Vector3(1, 1, 1),
-      ),
-    );
-    const a = piles.get(m);
-    if (a) a.push(g);
-    else piles.set(m, [g]);
-  };
+  const put = (m: THREE.Material, g: THREE.BufferGeometry, x: number, y: number, z: number, ry = 0) =>
+    batch.add(m, g, x, y, z, { ry });
   const hs = (x: number, z: number, k = 0) => {
     const v = Math.sin(x * 127.1 + z * 311.7 + k * 74.7) * 43758.5453;
     return v - Math.floor(v);
@@ -299,13 +288,5 @@ export function dressRooms(level: Level, root: THREE.Object3D): void {
     }
   }
 
-  for (const [mat, all] of piles)
-    for (const geos of tiles(all, 5000)) {
-      const merged = geos.length === 1 ? geos[0]! : mergeGeometries(geos, false);
-      if (!merged) continue;
-      const m = new THREE.Mesh(merged, mat);
-      m.castShadow = false;
-      m.receiveShadow = !(mat instanceof THREE.MeshBasicMaterial);
-      root.add(m);
-    }
+  batch.flush(root, false, BUILT_UP);
 }

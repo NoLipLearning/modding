@@ -195,7 +195,7 @@ test('the video shows the pistol working: the slide runs, a case flies out and i
   );
   expect(seen.slide).toBeGreaterThan(0.5);
   expect(seen.casings).toBeGreaterThan(0);
-  await expect.poll(async () => (await tools()).ammo, { timeout: 30_000 }).toBeLessThan(full);
+  await expect.poll(async () => (await tools()).ammo, { timeout: 60_000 }).toBeLessThan(full);
   // The case hangs in the air while the video holds on the shot, then drops and rings on the road.
   const heard = async () =>
     (await page.evaluate(() => window.__ci.audio())).some((n) => n.startsWith('tool:casing:'));

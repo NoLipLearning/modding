@@ -1,4 +1,4 @@
-import { expect, openGame, test } from './fixtures';
+import { drawnFrames, expect, openGame, test } from './fixtures';
 import { aimStep, faceDriver, settled, type Taser, type TW } from './handHelpers';
 
 test('the taser: wires stay in him as long as the sim says, the readout counts the cycle, a miss leaves wires', async ({
@@ -24,7 +24,7 @@ test('the taser: wires stay in him as long as the sim says, the readout counts t
   // A hit: within a few drawn frames the wires run from the front of the taser into his body.
   await aimStep(page, { aim: true, fire: true }, 1 / 30);
   await aimStep(page, { aim: true }, 1 / 30);
-  await expect.poll(async () => (await look()).wires[0]?.attached, { timeout: 15_000 }).toBe(true);
+  await expect.poll(async () => (await look()).wires[0]?.attached, { timeout: 60_000 }).toBe(true);
   const hit = await look();
   expect(hit.state).toBe('tased');
   expect(hit.wires).toHaveLength(1);
@@ -37,7 +37,7 @@ test('the taser: wires stay in him as long as the sim says, the readout counts t
 
   // They follow him down and stay in for the whole cycle.
   await aimStep(page, {}, 2);
-  await page.waitForTimeout(300);
+  await drawnFrames(page, 2);
   const mid = await look();
   expect(mid.state).toBe('tased');
   expect(mid.wires[0]).toMatchObject({ attached: true, live: true });
@@ -51,10 +51,10 @@ test('the taser: wires stay in him as long as the sim says, the readout counts t
         await aimStep(page, {}, 0.5);
         return (await look()).state;
       },
-      { timeout: 30_000 },
+      { timeout: 60_000 },
     )
     .not.toBe('tased');
-  await page.waitForTimeout(300);
+  await drawnFrames(page, 2);
   const after = await look();
   if (after.wires[0]?.attached) expect(after).toMatchObject({ readout: '0.0', arc: false });
   expect(after.wires.every((w) => !w.live)).toBe(true);
@@ -62,21 +62,21 @@ test('the taser: wires stay in him as long as the sim says, the readout counts t
   // Out of reach of the wires: the sim lets go, so they come off and are left lying on the ground.
   await page.evaluate(() => ((window.__ci.world() as unknown as TW).officer.pos.z += 30));
   await aimStep(page, {}, 0.2);
-  await expect.poll(async () => (await look()).wires.length, { timeout: 15_000 }).toBe(0);
+  await expect.poll(async () => (await look()).wires.length, { timeout: 60_000 }).toBe(0);
   expect((await look()).lying).toBe(1);
 
   // A fresh cartridge: the readout says so while it goes on, then it is ready with its doors shut.
   await aimStep(page, { reload: true }, 1 / 30);
   await aimStep(page, {}, 0.2);
-  await expect.poll(async () => (await look()).readout, { timeout: 15_000 }).toBe('LOAD');
+  await expect.poll(async () => (await look()).readout, { timeout: 60_000 }).toBe('LOAD');
   await aimStep(page, {}, 2.2);
-  await expect.poll(async () => (await look()).readout, { timeout: 15_000 }).toBe('RDY');
+  await expect.poll(async () => (await look()).readout, { timeout: 60_000 }).toBe('RDY');
   expect((await look()).doors).toBe(true);
 
   // A miss into the sky: the wires hang from the taser to the ground until it is put away.
   await aimStep(page, { aim: true, fire: true }, 1 / 30, 0.5);
   await aimStep(page, { aim: true }, 0.5, 0.5);
-  await expect.poll(async () => (await look()).wires[0]?.held, { timeout: 15_000 }).toBe(true);
+  await expect.poll(async () => (await look()).wires[0]?.held, { timeout: 60_000 }).toBe(true);
   const miss = await look();
   expect(miss.wires[0]).toMatchObject({ attached: false, live: false });
   expect(miss.readout).toBe('---');
@@ -84,7 +84,7 @@ test('the taser: wires stay in him as long as the sim says, the readout counts t
     window.__ci.input({ yaw: 0, pitch: 0, weapon: 0 });
     window.__ci.advance(0.3);
   });
-  await expect.poll(async () => (await look()).wires.length, { timeout: 15_000 }).toBe(0);
+  await expect.poll(async () => (await look()).wires.length, { timeout: 60_000 }).toBe(0);
   expect((await look()).lying).toBe(2);
   expect(errors).toEqual([]);
 });

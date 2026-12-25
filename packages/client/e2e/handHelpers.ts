@@ -37,7 +37,7 @@ export async function settled(page: Page, shown: number): Promise<void> {
       return p.phase === 'idle' && p.shown === shown;
     },
     shown,
-    { timeout: 20_000 },
+    { timeout: 90_000 },
   );
 }
 

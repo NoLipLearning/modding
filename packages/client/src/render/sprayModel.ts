@@ -14,12 +14,12 @@ export type SprayRig = {
 };
 
 /** How many bursts the gauge can show. */
-export const GAUGE_PIPS = 3;
+export const GAUGE_PIPS = 5;
 const GUARD_OPEN = -1.9;
 
 /**
  * A can of pepper spray held in the right fist: orange body, a tall black head with the nozzle, a
- * yellow flip-top guard over the button, and a gauge of three lights facing you, one per burst left.
+ * yellow flip-top guard over the button, and a gauge of lights facing you, one per burst left.
  */
 export function createSprayRig(): SprayRig {
   const M = mats();
@@ -73,13 +73,13 @@ export function createSprayRig(): SprayRig {
   hinge.add(guard);
   group.add(hinge);
 
-  // The gauge: three lights down the back of the head, facing the camera. Lit = a burst left.
+  // The gauge: a row of lights on the back of the head, facing the camera. Lit = a burst left.
   const pips: THREE.Mesh[] = [];
   const on = toonUnique({ color: 0x1c7a30, emissive: 0x2cff55, emissiveIntensity: 2.4, raw: true });
   const off = toonUnique({ color: 0x1a1d1a, emissive: 0x000000, emissiveIntensity: 0, raw: true });
   for (let i = 0; i < GAUGE_PIPS; i++) {
-    const at = gs((i - 1) * 0.011, 0.068, 0.0185);
-    const pip = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.012, 0.003), on);
+    const at = gs((i - (GAUGE_PIPS - 1) / 2) * 0.0068, 0.068, 0.0185);
+    const pip = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.012, 0.003), on);
     pip.position.copy(at);
     pip.rotation.x = GRIP.tilt;
     pip.frustumCulled = false;

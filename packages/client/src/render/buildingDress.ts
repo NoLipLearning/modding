@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Level } from '@ci/shared';
-import { Batch } from './batch';
+import { Batch, BUILT_UP } from './batch';
 import { toon, toonUnique } from './style';
 
 /**
@@ -163,5 +163,5 @@ export function dressOutside(inside: NonNullable<Level['interior']>, root: THREE
       b.mbox(unit, 0.5, 0.7, 0.5, cx - (k - 0.5) * (w - 4), H + 0.45, cz + d * 0.25);
     }
   }
-  b.flush(root, true);
+  b.flush(root, true, BUILT_UP);
 }

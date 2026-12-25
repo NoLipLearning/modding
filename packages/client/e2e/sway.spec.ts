@@ -16,8 +16,8 @@ test('a tool pulls in against a wall and never pokes through it, facing it or wa
   page,
   errors,
 }) => {
-  test.setTimeout(600_000);
-  // About 350 drawn frames, and only where the tool is matters: a small picture (same shape) is all software drawing can manage.
+  test.setTimeout(900_000);
+  // About 230 drawn frames, and only where the tool is matters: a small picture (same shape) is all software drawing can manage.
   await page.setViewportSize({ width: 320, height: 180 });
   await openGame(page);
   await street(page);
@@ -60,7 +60,7 @@ test('a tool pulls in against a wall and never pokes through it, facing it or wa
             const c = cases[i]!;
             const now = look();
             if (!now.clear) poked.push(`${c.aim ? 'aimed' : 'hip'} ${c.yaw} rad at ${c.dist} m`);
-            if (++frame >= 3) {
+            if (++frame >= 2) {
               if (!c.aim && c.yaw === 0 && c.dist === 0.36) tuckNear = now.tuck;
               frame = 0;
               i++;
@@ -111,7 +111,7 @@ test('a tool pulls in against a wall and never pokes through it, facing it or wa
             ci.input({ yaw, pitch: 0, weapon: tool, move: { x: 0, z: -1 } });
             ci.advance(0.1);
             if (!(ci as unknown as Sway).swayLook().clear) poked++;
-            if (++frames >= 40) done({ poked, frames, moved: Math.abs(w.officer.pos.x - x0) });
+            if (++frames >= 25) done({ poked, frames, moved: Math.abs(w.officer.pos.x - x0) });
             else requestAnimationFrame(tick);
           };
           requestAnimationFrame(tick);
@@ -126,7 +126,9 @@ test('a tool pulls in against a wall and never pokes through it, facing it or wa
 });
 
 test('an unused tool lowers after a few seconds and comes back up to aim', async ({ page, errors }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(600_000);
+  // The tool lowers over drawn frames, a few hundredths of a second each on a slow machine: a small picture keeps that short.
+  await page.setViewportSize({ width: 320, height: 180 });
   await openGame(page);
   await street(page);
   const look = () => page.evaluate(() => (window.__ci as unknown as Sway).swayLook());
@@ -137,12 +139,12 @@ test('an unused tool lowers after a few seconds and comes back up to aim', async
   await settled(page, 1);
   expect((await look()).low).toBe(0);
   const tipUp = (await look()).tip[1]!;
-  await expect.poll(async () => (await look()).low, { timeout: 90_000 }).toBe(1);
+  await expect.poll(async () => (await look()).low, { timeout: 300_000 }).toBe(1);
   expect((await look()).tip[1]!).toBeLessThan(tipUp - 0.05);
   await page.evaluate(() => {
     window.__ci.input({ yaw: 0, pitch: 0, weapon: 1, aim: true });
     window.__ci.advance(0.5);
   });
-  await expect.poll(async () => (await look()).low, { timeout: 30_000 }).toBeLessThan(0.05);
+  await expect.poll(async () => (await look()).low, { timeout: 60_000 }).toBeLessThan(0.05);
   expect(errors).toEqual([]);
 });

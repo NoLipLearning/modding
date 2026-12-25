@@ -47,14 +47,17 @@ test('quitting a co-op call goes back to the lobby, not out of the room', async 
   await quitToLobby(b);
   await poll(() => mode(b)).toBe('menu');
   await expect(b.locator('#lobbyCode')).toHaveText(code);
-  expect((await ci(b)).status).toBe('playing');
+  // Out of the call, with the way back in on screen for as long as the call goes on.
+  expect((await ci(b)).status).toBe('lobby');
+  await expect(b.locator('#coopBack')).toBeVisible();
   expect(await mode(a)).toBe('play');
 
   // The host leaves: the call ends for everyone, all in the lobby, and the next call takes both.
   await quitToLobby(a);
   await poll(() => mode(a)).toBe('menu');
   await expect(a.locator('#lobbyCode')).toHaveText(code);
-  await poll(async () => (await ci(b)).status).toBe('ended');
+  await expect(b.locator('#coopBack')).toBeHidden();
+  expect((await ci(b)).status).toBe('lobby');
   await expect(a.locator('#lobbyPlayers li')).toHaveCount(2);
   await a.click('#coopStart');
   await poll(() => mode(a)).toBe('play');

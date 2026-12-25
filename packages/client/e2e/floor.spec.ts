@@ -105,15 +105,17 @@ test('lines take their turns, captions follow them, and cutting in breaks a capt
   // The words, without the speaker or the mood tag a caption can start with ("(won't look at you) ").
   const text = (c: string) => bare(c.slice(c.indexOf(': ') + 2));
   // The question is on screen as it is asked, then the answer starts once it is done.
-  expect(said.duringQuestion.at(-1)).toMatch(/^YOU: /);
+  // (Dispatch has a lane of its own at the top of the screen and may be on the air meanwhile.)
+  const talked = said.duringQuestion.filter((c) => !c.startsWith('DISPATCH: '));
+  expect(talked.at(-1)).toMatch(/^YOU: /);
   expect(said.pair.map((e) => e.type)).toEqual(['ask', 'speak']);
   expect(said.pair[1]!.t).toBeGreaterThanOrEqual(said.pair[0]!.t + said.pair[0]!.dur!);
   // Every line the sim timed was played on its cue: the log is the sim's schedule.
   expect(said.lines.length).toBeGreaterThan(3);
   expect(said.lines).toEqual(said.events.slice(0, said.lines.length));
   expect(said.events.length - said.lines.length).toBeLessThan(3);
-  // The answer was more than a second long, was on screen whole, and broke off when the order came.
-  expect(said.answer.dur).toBeGreaterThan(1.5);
+  // The answer was still going when the order came (0.6 s in): on screen whole, then broken off.
+  expect(said.answer.dur).toBeGreaterThan(1);
   expect(said.before.map(text)).toContain(said.answer.text);
   expect(said.cut).toBe(true);
   expect(said.after.map(text)).not.toContain(said.answer.text);

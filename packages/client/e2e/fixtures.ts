@@ -169,6 +169,17 @@ export async function openGame(page: Page, init?: () => void): Promise<void> {
   await page.waitForFunction(() => (window as unknown as { __ci?: unknown }).__ci !== undefined);
 }
 
+/**
+ * Waits until the game has drawn `n` more pictures. Use this and not a number of milliseconds: a busy
+ * machine can take seconds for one picture, and a test that did not wait for it saw nothing happen.
+ */
+export async function drawnFrames(page: Page, n: number): Promise<void> {
+  await page.evaluate(async (n) => {
+    // One extra: the first may already have been under way.
+    for (let i = 0; i <= n; i++) await new Promise((next) => requestAnimationFrame(next));
+  }, n);
+}
+
 /** Mean luminance (0-255) of the centre third of the bodycam canvas. */
 export async function centreLuminance(page: Page): Promise<number> {
   return page.evaluate(() => {

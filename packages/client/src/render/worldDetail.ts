@@ -3,7 +3,7 @@ import { serviceAprons } from '@ci/shared';
 import * as THREE from 'three';
 import { litLevel } from './timeOfDay';
 import { setFlat, toon, toonUnique } from './style';
-import { Batch, type Frame } from './batch';
+import { Batch, BUILT_UP, type Frame } from './batch';
 import { addHouse } from './houseKit';
 import { KERB } from './groundKit';
 import { BUSH, Scatter, addBin, addChainLink, addHydrant, addMailbox, addPlanter } from './streetKit';
@@ -625,7 +625,7 @@ export function buildWorldDetail(
   }
 
   scatter.flush(out);
-  if (!into) solid.flush(out, true);
+  if (!into) solid.flush(out, true, BUILT_UP);
   decals.flush(out, false);
   glows.flush(out, false);
   for (const o of out.children)

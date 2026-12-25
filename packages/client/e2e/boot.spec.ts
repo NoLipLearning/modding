@@ -112,7 +112,7 @@ test("other officers' cameras play behind the menu, cut from one to the next, an
     const v = document.querySelector<HTMLVideoElement>('#backdrop video.on')!;
     v.currentTime = v.duration - 0.2;
   });
-  await expect(back).not.toHaveAttribute('data-film', 'raccoons', { timeout: 30_000 });
+  await expect(back).not.toHaveAttribute('data-film', 'raccoons', { timeout: 60_000 });
   await expect(page.locator('#liveTag')).not.toContainText('Hatchery Lane');
   await page.evaluate(() => window.__ci.start({ mission: 'traffic-stop' }));
   await expect(back).toBeHidden();

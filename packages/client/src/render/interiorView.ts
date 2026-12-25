@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { toon, toonUnique } from './style';
-import { Batch, type Frame } from './batch';
+import { Batch, BUILT_UP, type Frame } from './batch';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { rb } from './weaponModels';
 import { FURNITURE, levelGeometry, type Level, type Piece } from '@ci/shared';
@@ -287,7 +287,7 @@ export function buildInterior(level: Level, root: THREE.Object3D, maxAniso: numb
     }
     wallBatch.mbox(mat, p.half.x * 2, p.half.y * 2, p.half.z * 2, p.center.x, p.center.y, p.center.z);
   }
-  wallBatch.flush(root, true);
+  wallBatch.flush(root, true, BUILT_UP);
   const glass = toonUnique({
     color: 0x0b1420,
     raw: true,
@@ -348,7 +348,7 @@ export function buildInterior(level: Level, root: THREE.Object3D, maxAniso: numb
     mesh(mergeGeometries(ceilings, false)!, std(0xe4e0d8, 0.95), V(0, 0, 0), root, false);
     for (const g of ceilings) g.dispose();
   }
-  furnishings.flush(root, true);
+  furnishings.flush(root, true, BUILT_UP);
   dressOutside(inside, root);
   dressRooms(level, root);
   return clutter(level, geo.pieces, root);

@@ -1,4 +1,4 @@
-import { expect, openGame, test } from './fixtures';
+import { drawnFrames, expect, openGame, test } from './fixtures';
 
 /**
  * A new shader program mid-call means a frame stalls while the GPU builds it (a second or so on
@@ -13,7 +13,7 @@ test('flashlight, backup and orders build no new shaders mid-call', async ({ pag
     ci.advance(1);
   });
   // Let a few frames draw so every program the scene starts with is built.
-  await page.waitForTimeout(1500);
+  await drawnFrames(page, 6);
   const before = await page.evaluate(() => window.__ci.programs());
   const namesBefore = await page.evaluate(() => window.__ci.programNames());
   const step = async (input: object, seconds: number) => {
@@ -26,7 +26,7 @@ test('flashlight, backup and orders build no new shaders mid-call', async ({ pag
       },
       [input, seconds] as const,
     );
-    await page.waitForTimeout(500);
+    await drawnFrames(page, 3);
   };
   await step({ flashlightToggle: true }, 0.2);
   await step({ flashlightToggle: true }, 0.2);
@@ -53,7 +53,7 @@ test('bullet impacts build no new shaders', async ({ page, errors }) => {
     w.driver.exitAt = 999;
     ci.advance(1);
   });
-  await page.waitForTimeout(1500);
+  await drawnFrames(page, 6);
   const before = await page.evaluate(() => window.__ci.programs());
   const namesBefore = await page.evaluate(() => window.__ci.programNames());
   const fire = (from: [number, number], to: [number, number, number], n: number) =>
@@ -86,7 +86,7 @@ test('bullet impacts build no new shaders', async ({ page, errors }) => {
   await fire([-0.6, 6.1], [-3.8, 1.2, 6.1], 3); // a car window, until it goes
   await fire([-4.5, 14.5], [-8.1, 0.55, 12.4], 1); // a bin
   await fire([-0.6, 5.6], [-3, 0, 4], 1); // the road
-  await page.waitForTimeout(3000);
+  await drawnFrames(page, 6);
   const after = await page.evaluate(() => window.__ci.programs());
   const fresh = (await page.evaluate(() => window.__ci.programNames())).filter(
     (n) => !namesBefore.includes(n),
