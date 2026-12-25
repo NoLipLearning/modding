@@ -401,11 +401,13 @@ export function recordFrame(world: World): void {
               mode: world.k9.dog.mode,
               ...(world.k9.down?.y ? { up: world.k9.down.y } : {}),
               ...(world.k9.find?.item && !world.k9.chase ? { item: world.k9.find.item } : {}),
+              ...(world.k9.donut?.took ? { item: 'donut' } : {}),
             },
             handler: {
               pos: { ...world.k9.handler.pos },
               yaw: world.k9.handler.yaw,
               ...(world.k9.handler.down ? { down: true } : {}),
+              ...(world.k9.donut && !world.k9.donut.took ? { item: 'donut' } : {}),
               ...bodyFrame(world, HANDLER),
             },
           },

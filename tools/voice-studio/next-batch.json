@@ -131490,6 +131490,76 @@
    "who": "unit14",
    "k": "civilian/unit-14-on-scene-ive-got-20fe1e",
    "t": "Unit 14, on scene. I've got cover, go ahead."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/twelve-the-mayor-says-you-hit-4fb13f",
+   "t": "Twelve, the mayor says you hit his building. He was in it.",
+   "how": "flat, tired"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/k9-unit-9-i-had-a-e89132",
+   "t": "K9 Unit 9: I had a donut.",
+   "how": "quiet, owning up"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/none-of-thats-on-the-road-0b7faf",
+   "t": "None of that's on the road.",
+   "how": "dry, writing it down"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/im-writing-down-parked-86a632",
+   "t": "I'm writing down parked.",
+   "how": "dry, writing it down"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/one-wheel-on-the-road-this-bfba87",
+   "t": "One wheel on the road this time.",
+   "how": "dry, writing it down"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/im-writing-down-four-82571f",
+   "t": "I'm writing down four.",
+   "how": "dry, writing it down"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/two-wheels-on-the-road-this-43a75a",
+   "t": "Two wheels on the road this time.",
+   "how": "dry, writing it down"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/three-wheels-you-were-so-close-4fd86e",
+   "t": "Three wheels. You were so close.",
+   "how": "dry, writing it down"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/thats-the-whole-street-youre-parked-732425",
+   "t": "That's the whole street you're parked in.",
+   "how": "dry, writing it down"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/im-writing-down-half-f17858",
+   "t": "I'm writing down half.",
+   "how": "dry, writing it down"
   }
  ]
 }

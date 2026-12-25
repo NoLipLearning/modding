@@ -207,6 +207,8 @@ export const WHEEL_WRISTS = [1, -1].map((s) =>
 
 /** What has a grip of its own: everything anybody holds. */
 export const GRIPS: Partial<Record<string, Grip>> = {
+  // Round the bottom of the ring, the rest of it standing up out of the fist.
+  donut: { as: 'bar', r: 0.034, mid: [0, 0.024, 0], thumb: [1, 0, 0], fingers: [0, 0, 1], size: 1.5 },
   nozzle: { as: 'bar', r: 0.029 },
   cup: { as: 'bar', r: 0.036, mid: [0, 0.04, 0], size: 1.3 },
   glass: { as: 'bar', r: 0.049, mid: [0, 0.085, 0], size: 0.9 },

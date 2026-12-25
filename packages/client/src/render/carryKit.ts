@@ -55,6 +55,16 @@ const HOLDS: Record<string, () => THREE.Group> = {
       // The last of the foam, dried on the inside.
       .tube(0xf4ead0, [0.051, 0.049, 0.012], [0, 0.15, 0], [0, 0, 0], 12)
       .build('hold:glass'),
+  // Pink, with a bite's worth of icing over the edge. Lies flat in the fist and stands up in a dog's teeth.
+  donut: () =>
+    new PartKit()
+      .add(paint(0xc98a45), new THREE.TorusGeometry(0.062, 0.034, 10, 18), [0, 0.09, 0])
+      .add(
+        paint(0xf07fb4),
+        new THREE.TorusGeometry(0.062, 0.03, 10, 18).scale(1.02, 1.02, 1),
+        [0, 0.09, 0.009],
+      )
+      .build('hold:donut'),
   cup: () =>
     new PartKit()
       .tube(0xf0ece0, [0.038, 0.028, 0.11], [0, 0.055, 0])

@@ -8,9 +8,9 @@ const town = LevelSchema.parse(
 
 describe('town secrets', () => {
   test('36 on the list, numbered 1 to 36, ids unique', () => {
-    expect(TOWN_SECRETS.length).toBe(36);
-    expect(TOWN_SECRETS.map((s) => s.n)).toEqual(Array.from({ length: 36 }, (_, i) => i + 1));
-    expect(new Set(TOWN_SECRETS.map((s) => s.id)).size).toBe(36);
+    expect(TOWN_SECRETS.length).toBe(37);
+    expect(TOWN_SECRETS.map((s) => s.n)).toEqual(Array.from({ length: 37 }, (_, i) => i + 1));
+    expect(new Set(TOWN_SECRETS.map((s) => s.id)).size).toBe(37);
   });
 
   test('every built one has a spot inside the town', () => {

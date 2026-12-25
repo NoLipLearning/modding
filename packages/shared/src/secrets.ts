@@ -75,11 +75,11 @@ export const TOWN_SECRETS: readonly TownSecret[] = [
   look(16, 'reviews', 'Reviews', -9.5, 22, 7),
   look(17, 'free-cursed', 'Free, cursed', 68.1, -31.5),
   later(18, 'under-the-pier', 'Something under the pier', 'look'),
-  later(19, 'bottle', 'Message in a bottle', 'look'),
+  look(19, 'bottle', 'Message in a bottle', 96.2, -20, 5),
   later(20, 'bell', 'Bell', 'look'),
   later(21, 'the-cat', 'The cat', 'look'),
   look(22, 'initials', 'Initials', -23.5, 30, 7),
-  later(23, 'googly', 'Googly', 'look'),
+  look(23, 'googly', 'Googly', -7, -34, 5),
   act(24, 'evidence-return', 'Evidence return', 23.5, -88.7, 1.6, { kind: 'use' }, 'EVIDENCE SLOT', [
     '*tape rewinding* ... *thunk*',
   ]),
@@ -115,6 +115,7 @@ export const TOWN_SECRETS: readonly TownSecret[] = [
   ]),
   later(35, 'pet-the-cat', 'Pet the cat'),
   later(36, 'the-ducks', 'The ducks'),
+  look(37, 'down-here', 'Somebody down there', -37.4, -20.4, 8),
 ];
 
 /** How far off straight ahead (radians) a secret can be and still count as looked at. */

@@ -186,6 +186,8 @@ export const POSES = {
     hipRx: -0.1,
     kneeR: 0.2,
   }),
+  /** Something to eat in the right hand, low enough for a dog. */
+  snack: pose({ shRx: -0.5, shRz: -0.3, elR: -0.85, headX: 0.15 }),
   holdPhone: pose({ shRx: -1.3, shRz: 0.2, elR: -0.5, shLx: -0.3, shLz: 0.35, elL: -1.0 }),
   aim: pose({
     shRx: -1.55,

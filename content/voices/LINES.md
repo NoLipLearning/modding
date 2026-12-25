@@ -4,7 +4,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 `packages/client/public/voice/mine/<who>/<file>.mp3` (or .wav), using the file name below. Then run
 `npm run voices -- --index`. Your recording replaces the AI voice for that line only.
 
-## dispatch (1085)
+## dispatch (1088)
 
 | File | Line |
 |---|---|
@@ -232,6 +232,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | k9-unit-9-hes-hit-hes-36d2be | K9 Unit 9: he's hit, he's walking. Everybody stop shooting for a second! |
 | k9-unit-9-hes-sitting-that-f400ca | K9 Unit 9: he's sitting. That means somebody's in there. |
 | k9-unit-9-hey-hey-thats-02ac3a | K9 Unit 9: hey! Hey! That's my dog! Quit shooting my dog! |
+| k9-unit-9-i-had-a-e89132 | K9 Unit 9: I had a donut. |
 | k9-unit-9-knife-on-the-357f47 | K9 Unit 9: knife on the ground, by the dog. Can somebody grab that, please? |
 | k9-unit-9-my-dogs-been-264008 | K9 Unit 9: my dog's been shot! I need a vet out here, right now! |
 | k9-unit-9-negative-ignore-the-344cf4 | K9 Unit 9: negative. Ignore the drool. He smells fries. |
@@ -389,6 +390,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | twelve-the-desk-says-take-your-af03a5 | Twelve, the desk says take your time. |
 | twelve-the-lights-just-went-out-bbd9ef | Twelve, the lights just went out down here. Is that you? |
 | twelve-the-manager-called-back-she-b63f6a | Twelve, the manager called back. She says it's another night if he goes past noon. |
+| twelve-the-mayor-says-you-hit-4fb13f | Twelve, the mayor says you hit his building. He was in it. |
 | twelve-the-mothers-still-on-the-3cce7b | Twelve, the mother's still on the other line. She wants to know if he's eating. |
 | twelve-they-called-again-they-want-9bb117 | Twelve, they called again. They want to know if you can turn your camera off. |
 | twelve-two-more-callers-they-wont-fe02b9 | Twelve, two more callers. They won't give a name. They said she'd know. |
@@ -23193,7 +23195,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | this-is-the-k9s-camera-the-9b560c | This is the K9's camera. The hiding place did not work on the K9. |
 | two-for-one-wings-until-close-6b02d7 | Two-for-one wings until close, and our bartender saw nothing. The Alibi Inn. |
 
-## medic (37)
+## medic (45)
 
 | File | Line |
 |---|---|
@@ -23207,11 +23209,15 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | hes-fine-vitals-are-good-were-dc509a | He's fine. Vitals are good. We're clearing. |
 | hey-thats-our-ambulance-1fec32 | Hey! That's our ambulance! |
 | im-sorry-officer-theres-nothing-we-d03713 | I'm sorry, officer. There's nothing we can do. Calling it. |
+| im-writing-down-four-82571f | I'm writing down four. |
+| im-writing-down-half-f17858 | I'm writing down half. |
+| im-writing-down-parked-86a632 | I'm writing down parked. |
 | maam-can-you-hear-me-okay-db700c | Ma'am, can you hear me? Okay. Pressure here. Good work, officer. |
 | medic-7-coming-through-who-are-824aaa | Medic 7, coming through. Who are we here for? |
 | medic-7-where-is-our-patient-9ebcac | Medic 7. Where is our patient? |
 | no-pulse-hes-gone-well-leave-848c2f | No pulse. He's gone. We'll leave him for the coroner. |
 | no-pulse-shes-gone-well-leave-fd4370 | No pulse. She's gone. We'll leave her for the coroner. |
+| none-of-thats-on-the-road-0b7faf | None of that's on the road. |
 | nose-is-broken-but-youll-live-07fc0b | Nose is broken, but you'll live. Ice and a lawyer, my friend. |
 | not-breathing-starting-compressions-5e3773 | Not breathing. Starting compressions. |
 | nothing-a-few-stitches-wont-fix-9b0c84 | Nothing a few stitches won't fix. You can make your own way to the E.R. |
@@ -23224,12 +23230,16 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | okay-shes-breathing-pulse-is-weak-0c3c02 | Okay, she's breathing. Pulse is weak. Let's get her on the cot. |
 | okay-we-are-coming-in-8c8d31 | Okay, we are coming in. |
 | on-the-cot-on-three-one-6d2119 | On the cot. On three. One, two, three. |
+| one-wheel-on-the-road-this-bfba87 | One wheel on the road this time. |
 | out-officer-this-is-not-a-86008a | Out, officer. This is not a taxi. A taxi is cheaper. |
 | pinpoint-pupils-narcan-going-in-there-a547ac | Pinpoint pupils. Narcan going in. There he is. He's all yours, officer. |
 | pinpoint-pupils-narcan-going-in-there-f0dd02 | Pinpoint pupils. Narcan going in. There she is. She's all yours, officer. |
 | shes-fine-vitals-are-good-were-fad370 | She's fine. Vitals are good. We're clearing. |
 | sir-can-you-hear-me-okay-8d6cbf | Sir, can you hear me? Okay. Pressure here. Good work, officer. |
 | talk-to-me-buddy-youre-going-aa7950 | Talk to me, buddy. You're going for a ride. Nice and easy. |
+| thats-the-whole-street-youre-parked-732425 | That's the whole street you're parked in. |
+| three-wheels-you-were-so-close-4fd86e | Three wheels. You were so close. |
+| two-wheels-on-the-road-this-43a75a | Two wheels on the road this time. |
 | walking-it-off-okay-less-paperwork-10f574 | Walking it off. Okay. Less paperwork. |
 | whoa-whoa-whoa-the-doors-are-76a8a7 | Whoa, whoa, whoa! The doors are open! |
 | you-shot-my-partner-im-a-442242 | You shot my partner! I'm a paramedic! It says it on my back! |

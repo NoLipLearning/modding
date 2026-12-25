@@ -374,6 +374,7 @@ export * from './chase';
 export { seatHeading, stopCar, stopCarMoving, stopCarWindow, stopCarYaw } from './stopCar';
 export { FOOD_LINES } from './k9';
 export { BOO_LINES } from './k9Bolt';
+export { DONUT_LINE, PARKING_LINES, TOWN_HALL_LINE } from './townJokes';
 export {
   DOG_DOWN_RADIO,
   DOG_HURT_RADIO,

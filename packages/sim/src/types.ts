@@ -733,7 +733,7 @@ export type Frame = {
   k9?: {
     /** `up`: thrown into the air, or lying on a car (m over the ground). */
     dog: { pos: Vec3; yaw: number; mode: K9Mode; item?: string; up?: number };
-    handler: { pos: Vec3; yaw: number; down?: boolean; body?: LimpBody };
+    handler: { pos: Vec3; yaw: number; down?: boolean; body?: LimpBody; item?: string };
   };
   /** Raccoons, `CRITTER_STRIDE` numbers each (see `critters.ts`): the ones up, and the dead lying still. */
   critters?: { up: number[]; dead: number[] };
@@ -1108,6 +1108,10 @@ export type World = {
   k9?: K9Unit | null;
   /** An officer radioed for him, and what dispatch said; and what a runner threw (see `k9Find.ts`). */
   k9Asked?: 'coming' | 'asleep';
+  /** Small jokes already told this shift, when the mayor's office rings, and that you drove here yourself (townJokes.ts). */
+  told?: string[];
+  mayorCallsAt?: number;
+  drove?: true;
   tossed?: Tossed;
 };
 

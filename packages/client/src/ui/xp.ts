@@ -50,8 +50,9 @@ export function xpBlock(g: XpShown): HTMLElement {
     const stamp = el('div', 'rankStamp');
     stamp.id = 'rankStamp';
     stamp.append(
-      el('small', '', 'PROMOTED'),
+      el('small', '', 'PROMOTED.'),
       el('b', '', RANKS[g.to]!.title),
+      el('em', '', 'Nobody else applied.'),
       el('em', '', RANKS[g.to]!.blurb),
     );
     box.append(stamp);

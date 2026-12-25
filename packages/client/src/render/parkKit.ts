@@ -10,7 +10,15 @@ type Landmark = NonNullable<Level['landmarks']>[number];
 export type ParkView = {
   /** Ducks paddle by day, the water tower light blinks, the bus shelter ad changes. `t` is seconds. */
   update(t: number): void;
+  /** Changes the church sign as a shift goes on (0 to 1); `undefined`: its own text. */
+  shiftAt(k: number | undefined): void;
 };
+
+/** The church has had a day too (Eric, Dec 25): a message for the start, the middle and the end of a shift. */
+export const SIGN_NEWS = ['THOU SHALT\nNOT STEAL', 'WHO TOOK\nTHE BELL', 'BELL IS BACK\nWE SAW YOU\nDALE'];
+/** Which text is up: 0 its own, 1 to 3 the news. */
+export const signAt = (k: number | undefined): number =>
+  k === undefined ? 0 : 1 + Math.min(2, Math.max(0, Math.floor(k * 3)));
 
 /**
  * The park, the plaza, the church and the water tower: one-off set pieces from the `landmarks`
@@ -87,6 +95,8 @@ export function buildPark(level: Level, root: THREE.Object3D, into?: Batch): Par
       z,
     );
 
+  /** Each church sign: its own text, then the shift's three. */
+  const signs: THREE.Mesh[][] = [];
   const tmp = new THREE.Object3D();
   type DuckSpot = { cx: number; cz: number; rx: number; rz: number; a: number; speed: number };
   for (const lm of level.landmarks ?? []) landmark(lm);
@@ -245,13 +255,57 @@ export function buildPark(level: Level, root: THREE.Object3D, into?: Batch): Par
         if (lm.text) paint(lm.text, 0x2a2a2a, 0.62, 0.36, f, 0.1, h * 0.6, 0);
         break;
       }
+      case 'manholeParty': {
+        // The lid is off, the light is on, and somebody down there has a balloon.
+        b.add(
+          toonUnique({ color: 0xffb13a, emissive: 0xff9a20, emissiveIntensity: 0.9, raw: true }),
+          new THREE.CircleGeometry(0.44, 22),
+          0,
+          0.03,
+          0,
+          { frame: f, rx: -Math.PI / 2 },
+        );
+        b.add(dark, new THREE.TorusGeometry(0.46, 0.05, 6, 22), 0, 0.03, 0, { frame: f, rx: Math.PI / 2 });
+        b.add(steel, new THREE.CylinderGeometry(0.46, 0.46, 0.06, 20), 0.95, 0.06, 0.25, { frame: f });
+        b.add(white, new THREE.CylinderGeometry(0.008, 0.008, 1.75, 4), 0, 0.9, 0, { frame: f });
+        b.add(toon(0xe0342c), new THREE.SphereGeometry(0.3, 14, 10).scale(1, 1.18, 1), 0, 2.1, 0, {
+          frame: f,
+        });
+        break;
+      }
+      case 'googly': {
+        // Somebody has been round with a bag of eyes.
+        for (const [i, z] of [-0.075, 0.075].entries()) {
+          b.add(white, new THREE.SphereGeometry(0.075, 10, 8), 0.2, 0.62, z, { frame: f });
+          b.add(
+            dark,
+            new THREE.SphereGeometry(0.035, 8, 6),
+            0.255,
+            i ? 0.6 : 0.645,
+            z + (i ? 0.02 : -0.015),
+            { frame: f },
+          );
+        }
+        break;
+      }
+      case 'bottleNote': {
+        const glass = toonUnique({ color: 0x4a9a6a, transparent: true, opacity: 0.6, raw: true });
+        const lie = { frame: f, rx: Math.PI / 2 };
+        b.add(glass, new THREE.CylinderGeometry(0.06, 0.06, 0.26, 10), 0, 0.085, 0, lie);
+        b.add(glass, new THREE.CylinderGeometry(0.025, 0.045, 0.12, 8), 0, 0.085, 0.19, lie);
+        b.add(white, new THREE.CylinderGeometry(0.03, 0.03, 0.2, 8), 0, 0.085, 0, lie);
+        b.add(wood, new THREE.CylinderGeometry(0.025, 0.025, 0.05, 8), 0, 0.085, 0.27, lie);
+        break;
+      }
       case 'lettersign': {
         // A church notice board: white face, black letters, on a brick base.
         const lines = (lm.text ?? '').split('\n');
         const w = Math.max(2.2, Math.max(...lines.map((l) => l.length)) * 0.19);
         b.box(toon(0x8a3a2a), 0.4, 0.7, w + 0.4, 0, 0.35, 0, f);
         b.box(white, 0.18, 1.0, w + 0.2, 0, 1.2, 0, f);
-        paint(lm.text ?? '', 0x111111, w, 0.85, f, 0.1, 1.2, 0);
+        const own = paint(lm.text ?? '', 0x111111, w, 0.85, f, 0.1, 1.2, 0);
+        signs.push([own, ...SIGN_NEWS.map((t) => paint(t, 0x111111, w, 0.85, f, 0.1, 1.2, 0))]);
+        for (const m of signs.at(-1)!.slice(1)) m.visible = false;
         break;
       }
     }
@@ -442,6 +496,10 @@ export function buildPark(level: Level, root: THREE.Object3D, into?: Batch): Par
   if (!into) b.flush(root, true);
   for (const m of extra) root.add(m);
   return {
+    shiftAt(k) {
+      const n = signAt(k);
+      for (const s of signs) s.forEach((m, i) => (m.visible = i === n));
+    },
     update(t) {
       for (const m of blinks) m.emissiveIntensity = (t % 2 < 1 ? 3 : 0.1) * (0.2 + lit);
       if (lit < 0.5) placeDucks(t);

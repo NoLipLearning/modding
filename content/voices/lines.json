@@ -21987,6 +21987,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "k9-unit-9-i-had-a-e89132",
+  "text": "K9 Unit 9: I had a donut."
+ },
+ {
+  "voice": "dispatch",
   "key": "k9-unit-9-knife-on-the-357f47",
   "text": "K9 Unit 9: knife on the ground, by the dog. Can somebody grab that, please?"
  },
@@ -22774,6 +22779,11 @@
   "voice": "dispatch",
   "key": "twelve-the-manager-called-back-she-b63f6a",
   "text": "Twelve, the manager called back. She says it's another night if he goes past noon."
+ },
+ {
+  "voice": "dispatch",
+  "key": "twelve-the-mayor-says-you-hit-4fb13f",
+  "text": "Twelve, the mayor says you hit his building. He was in it."
  },
  {
   "voice": "dispatch",
@@ -110757,6 +110767,21 @@
  },
  {
   "voice": "medic",
+  "key": "im-writing-down-four-82571f",
+  "text": "I'm writing down four."
+ },
+ {
+  "voice": "medic",
+  "key": "im-writing-down-half-f17858",
+  "text": "I'm writing down half."
+ },
+ {
+  "voice": "medic",
+  "key": "im-writing-down-parked-86a632",
+  "text": "I'm writing down parked."
+ },
+ {
+  "voice": "medic",
   "key": "maam-can-you-hear-me-okay-db700c",
   "text": "Ma'am, can you hear me? Okay. Pressure here. Good work, officer."
  },
@@ -110779,6 +110804,11 @@
   "voice": "medic",
   "key": "no-pulse-shes-gone-well-leave-fd4370",
   "text": "No pulse. She's gone. We'll leave her for the coroner."
+ },
+ {
+  "voice": "medic",
+  "key": "none-of-thats-on-the-road-0b7faf",
+  "text": "None of that's on the road."
  },
  {
   "voice": "medic",
@@ -110842,6 +110872,11 @@
  },
  {
   "voice": "medic",
+  "key": "one-wheel-on-the-road-this-bfba87",
+  "text": "One wheel on the road this time."
+ },
+ {
+  "voice": "medic",
   "key": "out-officer-this-is-not-a-86008a",
   "text": "Out, officer. This is not a taxi. A taxi is cheaper."
  },
@@ -110869,6 +110904,21 @@
   "voice": "medic",
   "key": "talk-to-me-buddy-youre-going-aa7950",
   "text": "Talk to me, buddy. You're going for a ride. Nice and easy."
+ },
+ {
+  "voice": "medic",
+  "key": "thats-the-whole-street-youre-parked-732425",
+  "text": "That's the whole street you're parked in."
+ },
+ {
+  "voice": "medic",
+  "key": "three-wheels-you-were-so-close-4fd86e",
+  "text": "Three wheels. You were so close."
+ },
+ {
+  "voice": "medic",
+  "key": "two-wheels-on-the-road-this-43a75a",
+  "text": "Two wheels on the road this time."
  },
  {
   "voice": "medic",
