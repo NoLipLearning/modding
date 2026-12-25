@@ -1088,7 +1088,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | youre-driving-f-on-the-drivers-3e916e | You're driving. F on the driver's door. I'll be on this side. |
 | youre-never-curious-what-do-you-6cac21 | You're never curious. What do you need? |
 
-## officer (4717)
+## officer (4721)
 
 | File | Line |
 |---|---|
@@ -1185,6 +1185,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | are-you-hurt-8975a6 | Are you hurt? |
 | are-you-hurt-anywhere-2bcfbb | Are you hurt anywhere? |
 | are-you-hurt-sir-does-anything-268d2d | Are you hurt, sir? Does anything hurt? |
+| are-you-hurt-theres-blood-on-b8409c | Are you hurt? There's blood on your shoe. |
 | are-you-kevin-04fd69 | Are you Kevin? |
 | are-you-living-in-this-car-499fd0 | Are you living in this car? |
 | are-you-okay-to-drive-f31809 | Are you okay to drive? |
@@ -2382,6 +2383,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | is-something-wrong-08c729 | Is something wrong? |
 | is-that-a-back-brace-10648b | Is that a back brace? |
 | is-that-a-bribe-6ae9e0 | Is that a bribe? |
+| is-that-a-chicken-15332c | Is that a chicken? |
 | is-that-a-crime-da3631 | Is that a crime? |
 | is-that-a-gun-aa5ea3 | Is that a gun? |
 | is-that-a-hot-dog-where-beec72 | Is that a hot dog? Where did you get a hot dog? |
@@ -2585,9 +2587,9 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | its-on-the-back-seat-e1c61e | It's on the back seat. |
 | its-on-the-cup-6c3a53 | It's on the cup. |
 | its-on-your-shirt-its-all-4993fe | It's on your shirt. It's all down your shirt. |
+| its-open-right-now-99bba6 | It's open right now. |
 | its-outside-1b147c | It's outside? |
 | its-over-whatever-youve-got-on-c2fc93 | It's over. Whatever you've got on you, put it down. |
-| its-pink-6ee3bd | It's pink. |
 | its-plastic-1966b8 | It's plastic. |
 | its-pretty-loud-man-5566ee | It's pretty loud, man |
 | its-pretty-slow-f1d4b3 | It's pretty slow. |
@@ -2597,7 +2599,6 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | its-round-sir-a334ef | It's round, sir. |
 | its-running-sir-the-wipers-are-19865b | It's running, sir. The wipers are going. |
 | its-seventy-five-dollars-man-aa0c9f | It's seventy-five dollars, man. |
-| its-steaming-10d589 | It's steaming. |
 | its-still-bleeding-troy-4dd557 | It's still bleeding, Troy |
 | its-still-grass-6ac4d2 | It's still grass! |
 | its-still-on-sir-6e3677 | It's still on, sir |
@@ -3115,6 +3116,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | one-time-and-then-youre-done-13ebb3 | One time. And then you're done? |
 | one-two-three-38512b | One, two, three |
 | only-if-sweating-becomes-illegal-4ef801 | Only if sweating becomes illegal. |
+| open-it-for-me-c9808c | Open it for me. |
 | open-the-bag-f63f4a | Open the bag. |
 | open-the-bag-for-me-659f32 | Open the bag for me. |
 | open-the-door-and-step-out-d4259b | Open the door and step out. |
@@ -3362,6 +3364,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | sir-hey-sir-can-you-hear-301b82 | Sir? Hey. Sir, can you hear me? |
 | sir-hey-turn-around-for-me-939dd8 | Sir! Hey, turn around for me. |
 | sir-i-can-see-your-license-35aa94 | Sir, I can see your license |
+| sir-i-can-smell-it-0769c6 | Sir, I can smell it. |
 | sir-i-clocked-you-at-fifty-bd34fb | Sir, I clocked you at fifty-eight back there. |
 | sir-i-need-you-to-6ac135 | Sir, I need you to- |
 | sir-i-need-you-to-turn-3e49d5 | Sir, I need you to turn around and look at me. |
@@ -3538,6 +3541,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | something-just-went-by-me-10320b | Something just went by me |
 | something-like-that-3001aa | Something like that |
 | something-you-want-to-tell-me-33e314 | Something you want to tell me? |
+| somethings-dripping-out-of-your-bag-1c7d8e | Something's dripping out of your bag. |
 | somewhere-without-a-dog-910117 | Somewhere without a dog |
 | sorry-44f170 | Sorry. |
 | sorry-about-that-didnt-mean-it-b66e8d | Sorry about that. Didn't mean it that way. |
@@ -3665,6 +3669,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | thats-all-of-them-676c21 | That's all of them. |
 | thats-almost-a-good-idea-1eefe2 | That's almost a good idea |
 | thats-an-impressive-dog-03f303 | That's an impressive dog |
+| thats-blood-man-956053 | That's blood, man. |
 | thats-enough-turn-around-ae2a01 | That's enough. Turn around. |
 | thats-fine-ca122d | That's fine. |
 | thats-fine-go-ahead-cc2cfb | That's fine, go ahead. |
@@ -3673,7 +3678,6 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | thats-from-your-car-8021e1 | That's from your car. |
 | thats-got-a-parking-boot-on-89acb0 | That's got a parking boot on it |
 | thats-gotta-be-five-pounds-f5c25f | That's gotta be five pounds |
-| thats-grease-right-there-6aab80 | That's grease, right there. |
 | thats-how-we-do-it-e0d187 | That's how we do it. |
 | thats-it-everybody-out-c81ce4 | That's it. Everybody out. |
 | thats-it-put-it-in-the-bb59d2 | That's it. Put it in the glove box. |
@@ -4693,6 +4697,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | where-are-you-headed-f32a84 | Where are you headed? |
 | where-are-you-headed-now-b52b4a | Where are you headed now? |
 | where-are-you-headed-this-time-4a0b1d | Where are you headed this time of night? |
+| where-are-you-hurt-a80418 | Where are you hurt? |
 | where-are-your-clothes-a7bb98 | Where are your clothes? |
 | where-are-your-clothes-buddy-3abfc3 | Where are your clothes, buddy? |
 | where-are-your-clothes-kevin-62781e | Where are your clothes, Kevin? |
@@ -5343,7 +5348,6 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | youll-be-back-home-before-you-dba4b6 | You'll be back home before you know it |
 | youll-be-free-to-go-in-0d95d9 | You'll be free to go in a few minutes. |
 | youll-have-to-write-it-all-1eb8ca | You'll have to write it all down |
-| your-bags-leaking-b5d110 | Your bag's leaking. |
 | your-binder-says-a-dollar-eighty-458eab | Your binder says a dollar eighty-three. |
 | your-binder-says-a-dollar-eighty-80032a | Your binder says a dollar eighty-three, Ron. |
 | your-brother-in-law-bc7bd6 | Your brother-in-law? |
@@ -5810,7 +5814,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | youve-had-this-car-since-tuesday-e6c7a6 | You've had this car since Tuesday. That's why I'm here. |
 | youve-made-your-point-1e40b1 | You've made your point |
 
-## driver (14092)
+## driver (14096)
 
 | File | Line |
 |---|---|
@@ -9572,6 +9576,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | i-cant-slow-down-thats-the-d08761 | I can't slow down, that's the whole thing. |
 | i-cant-speak-for-ronnie-ab3570 | I can't speak for Ronnie. |
 | i-cant-thats-the-whole-problem-497912 | I can't! That's the whole problem! I can't bend down! |
+| i-cant-the-zippers-messed-up-d4f788 | I can't. The zipper's messed up. |
 | i-cant-they-paid-for-this-c6a2ca | I can't, they paid for this. |
 | i-cant-think-when-you-yell-b90098 | I can't think when you yell! |
 | i-cant-think-with-you-screaming-1afd22 | I can't think with you screaming! |
@@ -9870,6 +9875,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | i-had-a-sandwich-1ea245 | I had a sandwich. |
 | i-had-an-accident-id-like-0bdecc | I had an accident. I'd like to say accident. |
 | i-had-an-olive-5d338e | I had an olive. |
+| i-had-chicken-before-like-earlier-4ff0c9 | I had chicken before. Like, earlier. |
 | i-had-forty-gnomes-in-the-2d08ab | I had forty gnomes in the car! |
 | i-had-forty-three-yesterday-673b5c | I had forty-three yesterday! |
 | i-had-four-dollars-okay-i-adfa27 | I had four dollars. Okay? I had four, so I pumped four, and I looked away for, like, a second. |
@@ -10236,7 +10242,6 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | i-swallowed-the-key-for-justice-2caf58 | I swallowed the key. For justice. |
 | i-swear-ask-anybody-37973d | I swear. Ask anybody. |
 | i-swear-to-god-ask-anybody-fac4e2 | I swear to God. Ask anybody. |
-| i-sweat-a-lot-73d491 | I sweat a lot. |
 | i-switched-with-greg-80218f | I switched with Greg! |
 | i-swung-first-47c915 | I swung first. |
 | i-swung-first-ask-the-stool-9517d8 | I swung first. Ask the stool. |
@@ -13650,6 +13655,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | my-first-day-i-lost-my-7a1a5a | My first day I lost my map. My partner ate the last cruller and gave me the bag. |
 | my-flip-flop-hold-on-my-f2fdeb | My flip-flop! Hold on! My flip-flop! |
 | my-flip-flop-its-right-there-35e693 | My flip-flop. It's right there. It's right behind you. |
+| my-foot-i-think-i-dont-b0989e | My foot, I think. I don't want to look at it. |
 | my-friends-filming-this-ee0c6e | My friend's filming this. |
 | my-girlfriend-she-said-they-both-146aea | My girlfriend. She said they both worked. She said it from inside, though. |
 | my-girlfriends-place-1d1330 | My girlfriend's place. |
@@ -14149,10 +14155,12 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | no-wait-wait-3f401e | No, wait, wait. |
 | no-way-594843 | No way. |
 | no-we-had-a-banner-50f773 | No! We had a banner. |
+| no-what-no-bd4ed8 | No. What? No. |
 | no-whod-buy-them-3b6b33 | No! Who'd buy them? |
 | no-why-do-i-look-hurt-99039f | No. Why, do I look hurt? |
 | no-why-do-you-need-to-6cd23c | No. Why do you need to do that? |
 | no-why-whatd-i-do-6805f7 | No. Why, what'd I do? |
+| no-yeah-a-little-im-fine-2b219a | No. Yeah. A little. I'm fine. |
 | no-yeah-its-just-for-a-cc9a5b | No, yeah. It's just for a second. |
 | no-yeah-the-seats-fine-864051 | No, yeah. The seat's fine. |
 | no-you-cant-1fd14d | No, you can't. |
@@ -16910,7 +16918,6 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | thats-twice-thats-twice-now-02df90 | That's twice! That's twice now! |
 | thats-very-good-289f60 | That's very good. |
 | thats-very-kind-tell-room-3-2d08c9 | That's very kind. Tell room 3 it's a horror film. |
-| thats-water-my-water-bottle-leaks-02963d | That's water. My water bottle leaks. |
 | thats-what-corporate-said-15a706 | That's what corporate said! |
 | thats-what-everybody-says-nobody-checks-51265b | That's what everybody says! Nobody checks! My wife said it, and I said, did you check, and she said go sleep at the lake! |
 | thats-what-his-wife-says-6e7a62 | That's what his wife says. |
@@ -18436,6 +18443,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | where-is-he-whered-he-go-ca95e6 | Where is he? Where'd he go? |
 | where-is-it-d7e682 | Where is it? |
 | where-is-it-whered-it-go-216eb9 | Where is it?! Where'd it go?! |
+| where-oh-yeah-it-does-that-abbc59 | Where? Oh. Yeah, it does that. |
 | where-when-a8e1e5 | Where? When? |
 | where-where-am-i-gonna-go-99561b | Where? Where am I gonna go? It's not even four! |
 | where-would-i-even-hide-one-0604ca | Where would I even hide one?! |
@@ -18987,7 +18995,6 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | yeah-its-merle-kohl-sorry-56abaf | Yeah. It's Merle Kohl. Sorry. |
 | yeah-its-merle-pickens-sorry-76d204 | Yeah. It's Merle Pickens. Sorry. |
 | yeah-its-merle-tolliver-sorry-462392 | Yeah. It's Merle Tolliver. Sorry. |
-| yeah-its-one-of-the-pink-51ad4f | Yeah, it's one of the pink ones. |
 | yeah-its-otis-featherstone-sorry-56c105 | Yeah. It's Otis Featherstone. Sorry. |
 | yeah-its-otis-grubb-sorry-79d7e9 | Yeah. It's Otis Grubb. Sorry. |
 | yeah-its-otis-tolliver-sorry-e3bdee | Yeah. It's Otis Tolliver. Sorry. |
@@ -19226,6 +19233,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | yeah-that-was-me-5c51a3 | ...Yeah. That was me. |
 | yeah-thats-fair-248c98 | Yeah. That's fair. |
 | yeah-thats-fair-she-can-have-f1a3a1 | Yeah. That's fair. She can have it. |
+| yeah-thats-how-its-messed-up-e662f9 | Yeah. That's how it's messed up. |
 | yeah-thats-just-how-it-smells-a610c2 | Yeah. That's just how it smells. |
 | yeah-thats-mine-178f70 | Yeah. That's mine. |
 | yeah-thats-mine-thats-not-a-5af22f | Yeah. That's mine. That's not a gnome thing. |
