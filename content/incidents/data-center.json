@@ -150,6 +150,76 @@
       "givesUp": ["Okay! Okay. I'm down."]
     }
   },
+  "story": {
+    "vars": {
+      "makes": [
+        "Pictures of dogs, mostly. Dogs with jobs",
+        "People ask it if their mole is bad. That's about half",
+        "It writes emails. And then it reads them, for the other person"
+      ]
+    },
+    "facts": [
+      {
+        "id": "water",
+        "label": "The water",
+        "truth": "Ninety percent. It's on the sign",
+        "lie": ["A normal amount"],
+        "lieOdds": { "fight": 0.6, "comply": 0.5, "flee": 0.6 },
+        "evidence": {
+          "near": "A sign on the roof says the building tries to recycle its water",
+          "search": "A water bill in his back pocket, folded nine times"
+        },
+        "callout": "Dispatch says it's ninety percent.",
+        "confess": ["Okay. Yeah. It's ninety.", "It gets hot in there."]
+      },
+      {
+        "id": "jobs",
+        "label": "Jobs here",
+        "truth": "Me. And a guy on Tuesdays",
+        "lie": ["We said four hundred. That was the building part"],
+        "lieOdds": { "fight": 0.6, "comply": 0.5, "flee": 0.6 },
+        "evidence": { "near": "One car in the lot has a staff permit" },
+        "callout": "I only see you up here.",
+        "confess": ["Yeah. {truth}."]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "water",
+        "label": "How much water?",
+        "text": "How much water does this place use?",
+        "fact": "water",
+        "truth": ["{claim}.", "{claim}. They wanted it bigger."],
+        "lie": ["{claim}.", "{claim}. For a building."],
+        "opens": ["jobs"]
+      },
+      {
+        "id": "jobs",
+        "label": "Who works here?",
+        "text": "How many people work here?",
+        "fact": "jobs",
+        "truth": ["{claim}.", "{claim}. He does the filters."],
+        "lie": ["{claim}."]
+      },
+      {
+        "id": "makes",
+        "label": "What's it for?",
+        "text": "What does it do in there, anyway?",
+        "truth": ["{makes}.", "I'm not supposed to say. {makes}."]
+      },
+      {
+        "id": "who",
+        "label": "Who'd do this?",
+        "text": "Who'd want to fly drones into this?",
+        "truth": [
+          "Everybody? I get letters.",
+          "My mom's really mad about her garden, but she can't fly those."
+        ]
+      }
+    ],
+    "witnesses": {}
+  },
   "talk": ["calm", "arrest"],
   "radio": ["shotsFired"],
   "objectives": [

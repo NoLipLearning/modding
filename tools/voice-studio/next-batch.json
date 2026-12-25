@@ -947,6 +947,18 @@
   {
    "call": "data-center",
    "who": "s-data-center",
+   "k": "driver/a-normal-amount-235e7e",
+   "t": "A normal amount."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/a-normal-amount-for-a-building-3a5b4d",
+   "t": "A normal amount. For a building."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
    "k": "driver/aah-my-eyes-i-need-water-911a00",
    "t": "Aah! My eyes! I need water! We have water!",
    "how": "shouting, panicked"
@@ -995,6 +1007,12 @@
    "who": "s-data-center",
    "k": "driver/did-yours-go-off-mine-went-44d666",
    "t": "Did yours go off? Mine went off. It says the trial's over and it wants a card."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/everybody-i-get-letters-882c98",
+   "t": "Everybody? I get letters."
   },
   {
    "call": "data-center",
@@ -1146,6 +1164,24 @@
   {
    "call": "data-center",
    "who": "s-data-center",
+   "k": "driver/im-not-supposed-to-say-it-c31d4f",
+   "t": "I'm not supposed to say. It writes emails. And then it reads them, for the other person."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/im-not-supposed-to-say-people-d7a6eb",
+   "t": "I'm not supposed to say. People ask it if their mole is bad. That's about half."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/im-not-supposed-to-say-pictures-97dfc1",
+   "t": "I'm not supposed to say. Pictures of dogs, mostly. Dogs with jobs."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
    "k": "driver/is-that-it-is-it-over-cf0949",
    "t": "Is that it? Is it over?"
   },
@@ -1160,6 +1196,18 @@
    "who": "s-data-center",
    "k": "driver/is-that-one-is-that-a-3df2d1",
    "t": "Is that one? Is that a bird?"
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/it-gets-hot-in-there-c48ff6",
+   "t": "It gets hot in there."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/it-writes-emails-and-then-it-36c346",
+   "t": "It writes emails. And then it reads them, for the other person."
   },
   {
    "call": "data-center",
@@ -1203,6 +1251,36 @@
    "who": "s-data-center",
    "k": "driver/legals-gonna-want-a-copy-of-119546",
    "t": "Legal's gonna want a copy of that."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/me-and-a-guy-on-tuesdays-8faa69",
+   "t": "Me. And a guy on Tuesdays."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/me-and-a-guy-on-tuesdays-d31e39",
+   "t": "Me. And a guy on Tuesdays. He does the filters."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/my-moms-really-mad-about-her-7f3a54",
+   "t": "My mom's really mad about her garden, but she can't fly those."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/ninety-percent-its-on-the-sign-661049",
+   "t": "Ninety percent. It's on the sign."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/ninety-percent-its-on-the-sign-c14cc3",
+   "t": "Ninety percent. It's on the sign. They wanted it bigger."
   },
   {
    "call": "data-center",
@@ -1343,6 +1421,12 @@
   {
    "call": "data-center",
    "who": "s-data-center",
+   "k": "driver/okay-yeah-its-ninety-b67562",
+   "t": "Okay. Yeah. It's ninety."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
    "k": "driver/one-second-its-making-me-do-eb5cd3",
    "t": "One second. It's making me do the passcode."
   },
@@ -1363,8 +1447,20 @@
   {
    "call": "data-center",
    "who": "s-data-center",
+   "k": "driver/people-ask-it-if-their-mole-8a5e2d",
+   "t": "People ask it if their mole is bad. That's about half."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
    "k": "driver/pictures-mostly-you-type-in-a-7610b4",
    "t": "Pictures, mostly. You type in a dog and you get a dog. You can put a hat on it."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/pictures-of-dogs-mostly-dogs-with-872e0d",
+   "t": "Pictures of dogs, mostly. Dogs with jobs."
   },
   {
    "call": "data-center",
@@ -1442,6 +1538,12 @@
   {
    "call": "data-center",
    "who": "s-data-center",
+   "k": "driver/we-said-four-hundred-that-was-a7dcf0",
+   "t": "We said four hundred. That was the building part."
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
    "k": "driver/what-is-that-thats-a-big-35a4d6",
    "t": "What is that? That's a big one."
   },
@@ -1451,6 +1553,12 @@
    "k": "driver/why-are-you-yelling-i-called-da6ff7",
    "t": "Why are you yelling? I called you!",
    "how": "shouting, panicked"
+  },
+  {
+   "call": "data-center",
+   "who": "s-data-center",
+   "k": "driver/yeah-me-and-a-guy-on-b0714f",
+   "t": "Yeah. Me. And a guy on Tuesdays."
   },
   {
    "call": "data-center",
@@ -1485,6 +1593,12 @@
   {
    "call": "data-center",
    "who": "officer",
+   "k": "officer/dispatch-says-its-ninety-percent-88df96",
+   "t": "Dispatch says it's ninety percent."
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
    "k": "officer/do-it-a1f689",
    "t": "Do it."
   },
@@ -1515,8 +1629,26 @@
   {
    "call": "data-center",
    "who": "officer",
+   "k": "officer/how-many-people-work-here-88c0a4",
+   "t": "How many people work here?"
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/how-much-water-does-this-place-cc764e",
+   "t": "How much water does this place use?"
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
    "k": "officer/i-brought-my-own-2362e1",
    "t": "I brought my own."
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/i-only-see-you-up-here-b955c3",
+   "t": "I only see you up here."
   },
   {
    "call": "data-center",
@@ -1611,8 +1743,20 @@
   {
    "call": "data-center",
    "who": "officer",
+   "k": "officer/what-does-it-do-in-there-42e34d",
+   "t": "What does it do in there, anyway?"
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
    "k": "officer/what-happens-if-this-place-goes-14ef6a",
    "t": "What happens if this place goes down?"
+  },
+  {
+   "call": "data-center",
+   "who": "officer",
+   "k": "officer/whod-want-to-fly-drones-into-e9e434",
+   "t": "Who'd want to fly drones into this?"
   },
   {
    "call": "data-center",

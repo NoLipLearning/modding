@@ -10,7 +10,10 @@ import { restore, snapshot } from '../src/snapshot';
  * playable: nobody starts inside a piece or walled in, whatever people are doing gives way to an
  * order or a shot, and both co-op players see the same scene.
  */
-const town = CATALOG.levels['neighborhood']!;
+const neighborhood = CATALOG.levels['neighborhood']!;
+/** Where a call is played: in town, or in a place of its own (the data center's roof). */
+const levelOf = (kind: string, id: string) =>
+  neighborhood.sites!.some((s) => s.kinds.includes(kind as never)) ? neighborhood : CATALOG.levels[id]!;
 const staged = CATALOG.incidents.filter((i) => i.stage);
 /** A call with every kind of stage thing in it, so this checks something whatever the calls use. */
 const sample = IncidentSchema.parse({
@@ -30,9 +33,11 @@ const calls = [sample, ...staged];
 /** The dressed calls, part `part` of three, so the parts play side by side. */
 export function stagedCalls(part: number): void {
   describe.each(calls.filter((_, n) => n % 3 === part).map((c) => [c.id, c] as const))('%s', (_, call) => {
-    const sites = town.sites!.filter((s) => s.kinds.includes(call.site.kind));
+    const town = levelOf(call.site.kind, call.level);
+    const sites = (town.sites ?? []).filter((s) => s.kinds.includes(call.site.kind));
 
     test('everyone starts clear of walls and pieces, and can be reached', () => {
+      expect(sites.length, 'a place to play it').toBeGreaterThan(0);
       for (const s of sites) {
         const site = dressSite(town, s, call)!;
         const level = siteLevel(town, site);
@@ -76,7 +81,7 @@ export function stagedCalls(part: number): void {
 
 export function stagedMoves(): void {
   describe('whole-body moves and faces the script asks for', () => {
-    const start = () => createWorld(town, sample, { seed: 5, driverMode: 'comply' });
+    const start = () => createWorld(neighborhood, sample, { seed: 5, driverMode: 'comply' });
     const run = (w: ReturnType<typeof start>, secs: number) => {
       for (let i = 0; i < secs * 30; i++) step(w, emptyInput(w));
     };
@@ -92,7 +97,7 @@ export function stagedMoves(): void {
           const at = `${name} while ${state}`;
           expect(w.driver.stage?.move?.name, at).toBe(name);
           expect(w.driver.pose.every(Number.isFinite), at).toBe(true);
-          const copy = restore(town, sample, snapshot(w));
+          const copy = restore(neighborhood, sample, snapshot(w));
           run(w, 0.2);
           run(copy, 0.2);
           expect(stateHash(copy), at).toBe(stateHash(w));

@@ -27124,6 +27124,16 @@
  },
  {
   "voice": "driver",
+  "key": "a-normal-amount-235e7e",
+  "text": "A normal amount."
+ },
+ {
+  "voice": "driver",
+  "key": "a-normal-amount-for-a-building-3a5b4d",
+  "text": "A normal amount. For a building."
+ },
+ {
+  "voice": "driver",
   "key": "a-parishioner-0c479c",
   "text": "A parishioner."
  },
@@ -38301,6 +38311,11 @@
   "voice": "driver",
   "key": "everybody-has-parties-d69fe6",
   "text": "Everybody has parties!"
+ },
+ {
+  "voice": "driver",
+  "key": "everybody-i-get-letters-882c98",
+  "text": "Everybody? I get letters."
  },
  {
   "voice": "driver",
@@ -58033,6 +58048,21 @@
  },
  {
   "voice": "driver",
+  "key": "im-not-supposed-to-say-it-c31d4f",
+  "text": "I'm not supposed to say. It writes emails. And then it reads them, for the other person."
+ },
+ {
+  "voice": "driver",
+  "key": "im-not-supposed-to-say-people-d7a6eb",
+  "text": "I'm not supposed to say. People ask it if their mole is bad. That's about half."
+ },
+ {
+  "voice": "driver",
+  "key": "im-not-supposed-to-say-pictures-97dfc1",
+  "text": "I'm not supposed to say. Pictures of dogs, mostly. Dogs with jobs."
+ },
+ {
+  "voice": "driver",
   "key": "im-not-taking-anything-im-auditing-1050a0",
   "text": "I'm not taking anything. I'm auditing."
  },
@@ -60686,6 +60716,11 @@
  },
  {
   "voice": "driver",
+  "key": "it-gets-hot-in-there-c48ff6",
+  "text": "It gets hot in there."
+ },
+ {
+  "voice": "driver",
   "key": "it-goes-in-it-went-in-cf3fc8",
   "text": "It goes in! It went in a second ago! Who the hell makes a slot like this?",
   "slots": [
@@ -61409,6 +61444,11 @@
   "voice": "driver",
   "key": "it-went-down-the-drain-like-827503",
   "text": "It went down the drain. Like my week."
+ },
+ {
+  "voice": "driver",
+  "key": "it-writes-emails-and-then-it-36c346",
+  "text": "It writes emails. And then it reads them, for the other person."
  },
  {
   "voice": "driver",
@@ -71816,6 +71856,16 @@
  },
  {
   "voice": "driver",
+  "key": "me-and-a-guy-on-tuesdays-8faa69",
+  "text": "Me. And a guy on Tuesdays."
+ },
+ {
+  "voice": "driver",
+  "key": "me-and-a-guy-on-tuesdays-d31e39",
+  "text": "Me. And a guy on Tuesdays. He does the filters."
+ },
+ {
+  "voice": "driver",
   "key": "me-and-nobody-71ad4b",
   "text": "Me and nobody.",
   "slots": [
@@ -73323,6 +73373,11 @@
  },
  {
   "voice": "driver",
+  "key": "my-moms-really-mad-about-her-7f3a54",
+  "text": "My mom's really mad about her garden, but she can't fly those."
+ },
+ {
+  "voice": "driver",
   "key": "my-mum-made-me-shes-in-a8793d",
   "text": "My mum made me. She's in the car. She's watching."
  },
@@ -74349,6 +74404,16 @@
   "voice": "driver",
   "key": "nine-with-photographs-and-theres-a-ca0b18",
   "text": "Nine, with photographs. And there's a diagram of the parking."
+ },
+ {
+  "voice": "driver",
+  "key": "ninety-percent-its-on-the-sign-661049",
+  "text": "Ninety percent. It's on the sign."
+ },
+ {
+  "voice": "driver",
+  "key": "ninety-percent-its-on-the-sign-c14cc3",
+  "text": "Ninety percent. It's on the sign. They wanted it bigger."
  },
  {
   "voice": "driver",
@@ -83055,6 +83120,11 @@
  },
  {
   "voice": "driver",
+  "key": "okay-yeah-its-ninety-b67562",
+  "text": "Okay. Yeah. It's ninety."
+ },
+ {
+  "voice": "driver",
   "key": "okay-yeah-its-right-here-c627d9",
   "text": "Okay. Yeah. It's right here."
  },
@@ -85342,6 +85412,11 @@
  },
  {
   "voice": "driver",
+  "key": "people-ask-it-if-their-mole-8a5e2d",
+  "text": "People ask it if their mole is bad. That's about half."
+ },
+ {
+  "voice": "driver",
   "key": "people-keep-asking-me-that-cf511a",
   "text": "People keep asking me that.",
   "slots": [
@@ -85428,6 +85503,11 @@
   "slots": [
    "data-center/driver"
   ]
+ },
+ {
+  "voice": "driver",
+  "key": "pictures-of-dogs-mostly-dogs-with-872e0d",
+  "text": "Pictures of dogs, mostly. Dogs with jobs."
  },
  {
   "voice": "driver",
@@ -100171,6 +100251,11 @@
  },
  {
   "voice": "driver",
+  "key": "we-said-four-hundred-that-was-a7dcf0",
+  "text": "We said four hundred. That was the building part."
+ },
+ {
+  "voice": "driver",
   "key": "we-skip-some-974ff1",
   "text": "We skip some.",
   "slots": [
@@ -105588,6 +105673,11 @@
   "voice": "driver",
   "key": "yeah-marty-hollis-happy-72e39f",
   "text": "...Yeah. Marty Hollis. Happy?"
+ },
+ {
+  "voice": "driver",
+  "key": "yeah-me-and-a-guy-on-b0714f",
+  "text": "Yeah. Me. And a guy on Tuesdays."
  },
  {
   "voice": "driver",
@@ -112892,6 +112982,11 @@
  },
  {
   "voice": "officer",
+  "key": "dispatch-says-its-ninety-percent-88df96",
+  "text": "Dispatch says it's ninety percent."
+ },
+ {
+  "voice": "officer",
   "key": "dispatch-twelve-i-need-medics-at-31ab6c",
   "text": "Dispatch, twelve, I need medics at the Alibi. Room four."
  },
@@ -115517,6 +115612,11 @@
  },
  {
   "voice": "officer",
+  "key": "how-many-people-work-here-88c0a4",
+  "text": "How many people work here?"
+ },
+ {
+  "voice": "officer",
   "key": "how-many-refills-have-you-had-c62d36",
   "text": "How many refills have you had today?"
  },
@@ -115654,6 +115754,11 @@
   "voice": "officer",
   "key": "how-much-was-in-the-bag-d1ded6",
   "text": "How much was in the bag?"
+ },
+ {
+  "voice": "officer",
+  "key": "how-much-water-does-this-place-cc764e",
+  "text": "How much water does this place use?"
  },
  {
   "voice": "officer",
@@ -116504,6 +116609,11 @@
   "voice": "officer",
   "key": "i-object-3f1417",
   "text": "I object"
+ },
+ {
+  "voice": "officer",
+  "key": "i-only-see-you-up-here-b955c3",
+  "text": "I only see you up here."
  },
  {
   "voice": "officer",
@@ -127887,6 +127997,11 @@
  },
  {
   "voice": "officer",
+  "key": "what-does-it-do-in-there-42e34d",
+  "text": "What does it do in there, anyway?"
+ },
+ {
+  "voice": "officer",
   "key": "what-does-it-start-with-445720",
   "text": "What does it start with?"
  },
@@ -130099,6 +130214,11 @@
   "voice": "officer",
   "key": "whod-steal-a-flamingo-23dfe5",
   "text": "Who'd steal a flamingo?"
+ },
+ {
+  "voice": "officer",
+  "key": "whod-want-to-fly-drones-into-e9e434",
+  "text": "Who'd want to fly drones into this?"
  },
  {
   "voice": "officer",

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Batch } from './batch';
 import type { SetParams, SetView } from './setKit';
-import { addTree } from './streetKit';
 import { toon } from './style';
 import { done, flat, ground, patch, signMat, tex } from './ticketPlace';
 
@@ -46,21 +46,25 @@ function board(
 ): void {
   b.add(signMat(text, ink, back, px, Math.round((px * h) / w)), new THREE.PlaneGeometry(w, h), ...at, { ry });
 }
-/** Words painted straight on: no board, no frame. */
-function painted(text: string, ink: string, w: number, h: number): THREE.Material {
-  const map = tex(`paint ${text} ${ink}`, w, h, 0, (c) => {
-    c.clearRect(0, 0, w, h);
-    const lines = text.split('\n');
-    let size = (h * 0.8) / lines.length;
-    const font = () => (c.font = `900 ${size}px "Arial Black", Impact, sans-serif`);
-    font();
-    const wide = Math.max(...lines.map((l) => c.measureText(l).width));
-    if (wide > w * 0.96) size *= (w * 0.96) / wide;
-    font();
-    c.fillStyle = ink;
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    lines.forEach((l, i) => c.fillText(l, w / 2, h / 2 + (i - (lines.length - 1) / 2) * size * 1.08));
+/** Words painted straight on, no board and no frame: one picture, a row of `h` for each text, the first on top. */
+function painted(texts: string[], ink: string, w: number, h: number): THREE.Material {
+  const map = tex(`paint ${texts.join('|')} ${ink}`, w, h * texts.length, 0, (c) => {
+    c.clearRect(0, 0, w, h * texts.length);
+    texts.forEach((text, row) => {
+      const lines = text.split('\n');
+      let size = (h * 0.8) / lines.length;
+      const font = () => (c.font = `900 ${size}px "Arial Black", Impact, sans-serif`);
+      font();
+      const wide = Math.max(...lines.map((l) => c.measureText(l).width));
+      if (wide > w * 0.96) size *= (w * 0.96) / wide;
+      font();
+      c.fillStyle = ink;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      lines.forEach((l, i) =>
+        c.fillText(l, w / 2, h * (row + 0.5) + (i - (lines.length - 1) / 2) * size * 1.08),
+      );
+    });
   });
   return map ? toon(0xffffff, { raw: true, map, transparent: true, alphaTest: 0.4 }) : toon(0xffffff);
 }
@@ -213,6 +217,7 @@ function corner(): THREE.Group {
   for (let y = 1; y < 7; y += 0.42) b.box(toon(YELLOW), 0.06, 0.05, 0.6, 7.2, y, 3.4);
   // The tanks: at the same places as the ones in the level file.
   const says = ['WE\nTOTALLY', 'TRY TO\nRECYCLE', 'OUR\nWATER'];
+  const words = painted(says, '#12456b', 1024, 720);
   [
     [-3.9, 0],
     [0.4, -0.6],
@@ -229,14 +234,10 @@ function corner(): THREE.Group {
     b.add(toon(0xbac6cb), new THREE.ConeGeometry(2.15, 1, 28), tx, 12.9, tz);
     b.add(toon(STEEL), new THREE.CylinderGeometry(0.2, 0.2, 0.3, 10), tx, 13.45, tz);
     const arc = 1.7;
-    b.add(
-      painted(says[i]!, '#12456b', 1024, 720),
-      new THREE.CylinderGeometry(2.03, 2.03, 2.4, 24, 1, true, -arc / 2, arc),
-      tx,
-      10.45,
-      tz,
-      { ry: 0.55 },
-    );
+    const band = new THREE.CylinderGeometry(2.03, 2.03, 2.4, 24, 1, true, -arc / 2, arc);
+    const uv = band.attributes.uv!;
+    for (let k = 0; k < uv.count; k++) uv.setY(k, (says.length - 1 - i + uv.getY(k)) / says.length);
+    b.add(words, band, tx, 10.45, tz, { ry: 0.55 });
     // The way out is thinner than the way in.
     b.add(toon(0x2f6f9a), new THREE.CylinderGeometry(0.42, 0.42, 1.4, 12), tx - 0.9, 7.6, tz);
   });
@@ -375,16 +376,57 @@ function car(b: Batch, x: number, z: number, ry: number, hex: number): void {
 }
 
 /** Everything thirteen metres down: the lot, the fence, the road, the lake that was, the pool that was, the town. */
+/**
+ * Flat layers of ground as one mesh: painted one after the other, the higher `lift` later, each in the colour of its
+ * corners. Eleven colours used to be eleven drawings.
+ */
+class Layers {
+  private all: { lift: number; geo: THREE.BufferGeometry }[] = [];
+  add(hex: number, lift: number, from: THREE.BufferGeometry, x: number, y: number, z: number): void {
+    const geo = (from.index ? from.toNonIndexed() : from).translate(x, y, z);
+    const c = flat(hex, lift) as THREE.MeshToonMaterial;
+    const n = geo.attributes.position!.count;
+    const col = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) c.color.toArray(col, i * 3);
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    this.all.push({ lift, geo });
+  }
+  done(): THREE.Group {
+    const g = new THREE.Group();
+    const geos = this.all.sort((a, b) => a.lift - b.lift).map((l) => l.geo);
+    const mat = flat(0xffffff, 0, { raw: true, vertexColors: true });
+    const m = new THREE.Mesh(mergeGeometries(geos, false)!, mat);
+    m.renderOrder = mat.userData.order as number;
+    g.add(m);
+    return ground(g);
+  }
+}
+/** A tree nobody gets near: a stick and three lumps, a tenth of a street tree. */
+function farTree(b: Batch, x: number, z: number, s: number, seed: number): void {
+  const f = { x, y: LOW, z, ry: seed * 6 };
+  const leaf = [0x7f8f4a, 0x9a8f4c, 0x6d8a4c, 0xa8874a][Math.floor(seed * 100) % 4]!;
+  b.add(toon(0x5a3d26), new THREE.CylinderGeometry(0.14 * s, 0.24 * s, 2.6 * s, 5, 1, true), 0, 1.3 * s, 0, {
+    frame: f,
+  });
+  for (const [lx, ly, lz, r] of [
+    [0, 3.4, 0, 1.45],
+    [0.9, 2.9, 0.3, 1.05],
+    [-0.8, 3.1, -0.4, 1.1],
+  ] as const)
+    b.add(toon(leaf), new THREE.IcosahedronGeometry(r * s, 0), lx * s, ly * s, lz * s, { frame: f, ry: r });
+}
+
 function grounds(): THREE.Group {
-  const g = new Batch();
+  const g = new Layers();
   const lay = (hex: number, lift: number, w: number, d: number, x: number, z: number) =>
-    g.add(flat(hex, lift), new THREE.PlaneGeometry(w, d).rotateX(-H), x, LOW + lift * 0.004, z);
+    g.add(hex, lift, new THREE.PlaneGeometry(w, d).rotateX(-H), x, LOW + lift * 0.004, z);
   // Nothing in this town has been watered for a while.
   lay(0xa6997a, 1, 760, 760, 0, 0);
   for (let i = 0; i < 26; i++) {
     const [a, r] = [jit(i, 1) * 6.283, 70 + jit(i, 2) * 220];
     g.add(
-      flat(i % 3 ? 0x988a68 : 0xb3a688, 2),
+      i % 3 ? 0x988a68 : 0xb3a688,
+      2,
       patch(26 + jit(i, 3) * 40, 20 + jit(i, 4) * 30, i, 0.35),
       Math.cos(a) * r,
       LOW + 0.008,
@@ -399,14 +441,13 @@ function grounds(): THREE.Group {
   lay(0xe0c23c, 5, 760, 0.2, 0, 78);
   for (let i = 0; i < 28; i++) for (const z of [36, 51]) lay(0xd6d6d6, 5, 0.14, 5.4, -40.5 + i * 3, z);
   // The lake: a bed of cracked mud and what is left in the middle.
-  g.add(flat(0x9a7f58, 3), patch(190, 96, 5, 0.22, 40), -10, LOW + 0.012, -108);
-  g.add(flat(0x86694a, 4), patch(130, 62, 8, 0.25, 34), -8, LOW + 0.016, -108);
-  g.add(flat(0x5d8794, 5), patch(17, 9, 3, 0.2), -4, LOW + 0.02, -106);
+  g.add(0x9a7f58, 3, patch(190, 96, 5, 0.22, 40), -10, LOW + 0.012, -108);
+  g.add(0x86694a, 4, patch(130, 62, 8, 0.25, 34), -8, LOW + 0.016, -108);
+  g.add(0x5d8794, 5, patch(17, 9, 3, 0.2), -4, LOW + 0.02, -106);
   // The town pool, just over the fence.
   lay(0xcfd0cc, 4, 26, 18, 84, 20);
   lay(0x9fc3cc, 5, 19, 11, 84, 20);
-  const out = done(g, 'dcGround');
-  ground(out);
+  const out = g.done();
 
   const b = new Batch();
   const LOT = [0xb23a34, 0xd8d8d8, 0x3a5a86, 0x2e2e2e, 0x8c9096, 0xd8a53a, 0x4c7a58];
@@ -509,7 +550,7 @@ function grounds(): THREE.Group {
   for (let i = 0; i < 44; i++) {
     const a = (i / 44) * Math.PI * 2;
     const r = 118 + jit(i, 11) * 60;
-    addTree(b, Math.cos(a) * r, Math.sin(a) * r * 0.95 - 6, 1.6 + jit(i, 12) * 1.3, jit(i, 13), LOW);
+    farTree(b, Math.cos(a) * r, Math.sin(a) * r * 0.95 - 6, 1.6 + jit(i, 12) * 1.3, jit(i, 13));
   }
   // The rest of the hills, a long way off.
   for (let i = 0; i < 16; i++) {

@@ -142,7 +142,8 @@ describe('more ammo by radio', () => {
       if (places.has(place)) continue;
       places.add(place);
       const step = (x: Partial<PlayerInput> = {}) => stepAll(w, [{ ...emptyInput(w), ...x }]);
-      // Asked for straight away, before anything has happened.
+      // Asked for straight away, before anything has happened (at the data center: once they are on the roof).
+      while (w.swarm?.phase === 'open') step();
       w.mission.cmdReadyAt = 0;
       const o = w.officer;
       step({ command: 'ammo' });

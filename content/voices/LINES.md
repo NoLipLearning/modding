@@ -1094,7 +1094,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | youre-driving-f-on-the-drivers-3e916e | You're driving. F on the driver's door. I'll be on this side. |
 | youre-never-curious-what-do-you-6cac21 | You're never curious. What do you need? |
 
-## officer (4745)
+## officer (4751)
 
 | File | Line |
 |---|---|
@@ -1417,6 +1417,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | dispatch-is-anybody-hurt-d93afe | Dispatch, is anybody hurt? |
 | dispatch-is-the-chief-still-up-999587 | Dispatch, is the chief still up there? |
 | dispatch-says-different-a49a48 | Dispatch says different. |
+| dispatch-says-its-ninety-percent-88df96 | Dispatch says it's ninety percent. |
 | dispatch-twelve-i-need-medics-at-31ab6c | Dispatch, twelve, I need medics at the Alibi. Room four. |
 | dispatch-unit-12-one-in-custody-9c9c59 | Dispatch, Unit 12, one in custody. |
 | dispatch-unit-12-patient-needs-medical-e0040c | Dispatch, Unit 12, patient needs medical help. Start E.M.S. I am giving first aid. |
@@ -1941,6 +1942,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | how-many-people-are-watching-this-b640d1 | How many people are watching this? |
 | how-many-people-d94397 | How many people? |
 | how-many-people-is-that-d92fcb | How many people is that? |
+| how-many-people-work-here-88c0a4 | How many people work here? |
 | how-many-refills-have-you-had-c62d36 | How many refills have you had today? |
 | how-many-songs-is-that-9f7d13 | How many songs is that? |
 | how-many-times-have-you-sung-3da147 | How many times have you sung that song tonight? |
@@ -1969,6 +1971,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | how-much-of-it-were-you-637e4b | How much of it were you gonna eat? |
 | how-much-time-do-you-need-01016f | How much time do you need? |
 | how-much-was-in-the-bag-d1ded6 | How much was in the bag? |
+| how-much-water-does-this-place-cc764e | How much water does this place use? |
 | how-old-are-you-b24323 | How old are you? |
 | how-old-are-you-mark-bbcbd9 | How old are you, Mark? |
 | how-old-is-she-55ef9f | How old is she? |
@@ -2138,6 +2141,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | i-need-your-last-name-sir-1f6588 | I need your last name, sir. |
 | i-need-your-license-man-abc12a | I need your license, man. |
 | i-object-3f1417 | I object |
+| i-only-see-you-up-here-b955c3 | I only see you up here. |
 | i-pay-twenty-one-hundred-3d2d0d | I pay twenty-one hundred |
 | i-promise-come-on-59ee9d | I promise. Come on. |
 | i-pulled-you-over-for-a-9d17be | I pulled you over for a headlight that's out. |
@@ -4414,6 +4418,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | what-do-you-want-to-happen-79e553 | What do you want to happen here, Mr. Fogg? |
 | what-do-you-want-with-the-505d08 | What do you want with the crullers? |
 | what-does-inez-make-cd84e8 | What does Inez make? |
+| what-does-it-do-in-there-42e34d | What does it do in there, anyway? |
 | what-does-it-start-with-445720 | What does it start with? |
 | what-does-not-yet-mean-319abc | What does not yet mean? |
 | what-does-your-heart-say-fee4a1 | What does your heart say? |
@@ -4858,6 +4863,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | whoa-whoa-its-in-drive-put-846ac3 | Whoa, whoa, it's in drive! Put your foot down! Put your foot down! |
 | whoa-whoa-its-rolling-wheres-the-b4039e | Whoa, whoa, it's rolling! Where's the, okay. Okay. I got it. It's in park. |
 | whod-steal-a-flamingo-23dfe5 | Who'd steal a flamingo? |
+| whod-want-to-fly-drones-into-e9e434 | Who'd want to fly drones into this? |
 | whoever-pulls-hardest-can-have-it-28d507 | Whoever pulls hardest can have it |
 | whos-been-jumping-ae99aa | Who's been jumping? |
 | whos-bleeding-e136ee | Who's bleeding? |
@@ -5844,7 +5850,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | youve-had-this-car-since-tuesday-e6c7a6 | You've had this car since Tuesday. That's why I'm here. |
 | youve-made-your-point-1e40b1 | You've made your point |
 
-## driver (14182)
+## driver (14200)
 
 | File | Line |
 |---|---|
@@ -6006,6 +6012,8 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | a-nine-millimeter-in-my-waistband-c89ed9 | A nine-millimeter. In my waistband. It's a lighter. A big lighter. |
 | a-nine-millimeter-in-my-waistband-d7a0a4 | A nine-millimeter. In my waistband. I know how it looks. |
 | a-noise-complaint-thats-what-we-607aa6 | A noise complaint? That's what we call dinner. |
+| a-normal-amount-235e7e | A normal amount. |
+| a-normal-amount-for-a-building-3a5b4d | A normal amount. For a building. |
 | a-parishioner-0c479c | A parishioner. |
 | a-pawn-shop-twelve-dollars-it-79e2a8 | ...a pawn shop. Twelve dollars. It only plays the one song. Sold as seen. Not as heard. |
 | a-pawn-shop-twelve-dollars-it-a7a215 | A pawn shop. Twelve dollars. It only plays the one song. Room service. |
@@ -7815,6 +7823,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | everybody-forgets-that-590834 | Everybody forgets that. |
 | everybody-get-down-46943d | Everybody get down! |
 | everybody-has-parties-d69fe6 | Everybody has parties! |
+| everybody-i-get-letters-882c98 | Everybody? I get letters. |
 | everybody-in-theres-on-leave-852d5f | Everybody in there's on leave! |
 | everybody-its-everybody-its-just-you-af7993 | Everybody. It's everybody. It's just you and the lady on the radio that's not here. |
 | everybody-just-hold-on-bf6b6a | Everybody just hold on. |
@@ -11149,6 +11158,9 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | im-not-stepping-outside-a410cb | I'm not stepping outside. |
 | im-not-stuck-e1ea12 | I'm not stuck. |
 | im-not-stuck-im-patient-f09f4c | I'm not stuck, I'm patient. |
+| im-not-supposed-to-say-it-c31d4f | I'm not supposed to say. It writes emails. And then it reads them, for the other person. |
+| im-not-supposed-to-say-people-d7a6eb | I'm not supposed to say. People ask it if their mole is bad. That's about half. |
+| im-not-supposed-to-say-pictures-97dfc1 | I'm not supposed to say. Pictures of dogs, mostly. Dogs with jobs. |
 | im-not-taking-anything-im-auditing-1050a0 | I'm not taking anything. I'm auditing. |
 | im-not-taking-anything-im-auditing-8053a5 | I'm not taking anything. I'm auditing. Write that down. |
 | im-not-taking-anything-im-looking-c9c26e | I'm not taking anything. I'm looking for mine. |
@@ -11569,6 +11581,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | it-fell-over-by-itself-hedges-0ac2c7 | It fell over by itself. Hedges do that. |
 | it-felt-like-more-475354 | It felt like more. |
 | it-felt-like-the-honest-thing-a1492d | It felt like the honest thing. Then it felt like a trap. Then I was already here. |
+| it-gets-hot-in-there-c48ff6 | It gets hot in there. |
 | it-goes-in-it-went-in-cf3fc8 | It goes in! It went in a second ago! Who the hell makes a slot like this? |
 | it-goes-to-the-roof-just-34efb5 | It goes to the roof. Just put it in with the roof money. |
 | it-got-in-my-mouth-6e400a | It got in my mouth! |
@@ -11671,6 +11684,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | it-wasnt-beer-508d75 | It wasn't beer. |
 | it-wasnt-just-a-job-either-9450f7 | It wasn't just a job, either. We had a beer after. I mean, he had one. |
 | it-went-down-the-drain-like-827503 | It went down the drain. Like my week. |
+| it-writes-emails-and-then-it-36c346 | It writes emails. And then it reads them, for the other person. |
 | itll-be-this-next-one-ed08f6 | It'll be this next one. |
 | itll-fit-if-i-take-the-cce9c1 | It'll fit if I take the nozzle off. Everything fits without the nozzle. |
 | itll-grow-back-its-a-plant-d0773a | It'll grow back. It's a plant. |
@@ -13541,6 +13555,8 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | matt-e28886 | Matt. |
 | mayor-just-put-mayor-e43123 | Mayor. Just put Mayor. |
 | mayor-of-the-anchor-4ab396 | Mayor of The Anchor. |
+| me-and-a-guy-on-tuesdays-8faa69 | Me. And a guy on Tuesdays. |
+| me-and-a-guy-on-tuesdays-d31e39 | Me. And a guy on Tuesdays. He does the filters. |
 | me-and-nobody-71ad4b | Me and nobody. |
 | me-for-real-ec288d | Me? For real? |
 | me-well-regionally-e1e3d4 | Me. Well, regionally. |
@@ -13806,6 +13822,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | my-moms-calling-i-mean-my-797188 | My mom's calling. I mean my phone. |
 | my-moms-gonna-ask-why-b28eb9 | My mom's gonna ask why. |
 | my-moms-gonna-see-that-isnt-94cec5 | My mom's gonna see that, isn't she? |
+| my-moms-really-mad-about-her-7f3a54 | My mom's really mad about her garden, but she can't fly those. |
 | my-mum-made-me-shes-in-a8793d | My mum made me. She's in the car. She's watching. |
 | my-name-probably-hang-on-i-6005bf | My name. Probably. Hang on, I got the key. |
 | my-names-kevin-lund-d1b728 | My name's Kevin Lund! |
@@ -13995,6 +14012,8 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | nine-theres-a-drawing-on-the-f61114 | Nine. There's a drawing on the back of nine. |
 | nine-with-photographs-and-theres-a-599d63 | Nine, with photographs. And there's a diagram of the parking. I left out the appendix. |
 | nine-with-photographs-and-theres-a-ca0b18 | Nine, with photographs. And there's a diagram of the parking. |
+| ninety-percent-its-on-the-sign-661049 | Ninety percent. It's on the sign. |
+| ninety-percent-its-on-the-sign-c14cc3 | Ninety percent. It's on the sign. They wanted it bigger. |
 | no-62366f | No. |
 | no-a-little-86d891 | No. A little. |
 | no-and-you-write-down-that-178188 | No. And you write down that I said no. |
@@ -15421,6 +15440,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | okay-yeah-ill-tell-you-just-813486 | Okay, yeah, I'll tell you. Just gimme a second. |
 | okay-yeah-im-calm-cdaec6 | Okay. Yeah. I'm calm. |
 | okay-yeah-im-done-ce57e7 | Okay. Yeah. I'm done. |
+| okay-yeah-its-ninety-b67562 | Okay. Yeah. It's ninety. |
 | okay-yeah-its-right-here-c627d9 | Okay. Yeah. It's right here. |
 | okay-yeah-just-ask-her-she-8c9221 | Okay. Yeah. Just ask her, she saw it. |
 | okay-yeah-just-tell-me-where-7295ea | Okay. Yeah. Just tell me where to go. |
@@ -15770,6 +15790,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | people-are-filming-man-aa9206 | People are filming, man. |
 | people-are-sleeping-1668d5 | People are sleeping. |
 | people-are-sleeping-man-fa9817 | People are sleeping, man. |
+| people-ask-it-if-their-mole-8a5e2d | People ask it if their mole is bad. That's about half. |
 | people-keep-asking-me-that-cf511a | People keep asking me that. |
 | perfectly-round-is-a-skill-its-c00cb7 | Perfectly round is a skill! It's called talent! |
 | pff-594932 | Pff. |
@@ -15786,6 +15807,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | phil-tull-okay-please-dont-call-bdb5e8 | Phil Tull. Okay? Please don't call my house. |
 | pick-one-of-you-to-talk-08491d | Pick one of you to talk. One. |
 | pictures-mostly-you-type-in-a-7610b4 | Pictures, mostly. You type in a dog and you get a dog. You can put a hat on it. |
+| pictures-of-dogs-mostly-dogs-with-872e0d | Pictures of dogs, mostly. Dogs with jobs. |
 | pink-is-a-neutral-in-nature-f9706e | Pink is a neutral! In nature! |
 | pink-just-put-pink-3dc3d4 | Pink. Just put Pink. |
 | pink-ones-b425d6 | Pink ones. |
@@ -18273,6 +18295,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | we-never-went-down-the-whole-cb7f2c | We never went down. The whole time. Nobody's even gonna know. |
 | we-open-friday-im-not-sleeping-91eaa9 | We open Friday. I'm not sleeping much. |
 | we-rent-this-weve-got-a-c88000 | We rent this! We've got a lease! |
+| we-said-four-hundred-that-was-a7dcf0 | We said four hundred. That was the building part. |
 | we-skip-some-974ff1 | We skip some. |
 | we-still-got-the-bag-from-54c9ff | We still got the bag. From the drawers. |
 | we-still-got-the-bag-though-771675 | We still got the bag, though. From the drawers. |
@@ -19183,6 +19206,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | yeah-martin-sugden-b3341c | Yeah. Martin Sugden. |
 | yeah-marty-daugherty-happy-7529c2 | ...Yeah. Marty Daugherty. Happy? |
 | yeah-marty-hollis-happy-72e39f | ...Yeah. Marty Hollis. Happy? |
+| yeah-me-and-a-guy-on-b0714f | Yeah. Me. And a guy on Tuesdays. |
 | yeah-morris-galvan-c77dc3 | Yeah. Morris Galvan. |
 | yeah-morris-quill-74d192 | Yeah. Morris Quill. |
 | yeah-morris-yates-a5cc3c | Yeah. Morris Yates. |
