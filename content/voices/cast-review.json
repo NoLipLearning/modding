@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-24 01:23",
+ "updated": "2026-12-25 01:43",
  "model": "VoxCPM2 voice design (style words before the line)",
- "loved": 156,
+ "loved": 153,
  "people": [
   {
    "id": "b-alley-prowler-clerk",
@@ -115,7 +115,7 @@
    "id": "b-bank-heist-customer",
    "name": "Next in Line",
    "group": "bystander",
-   "bio": "At Petty Cash Credit Union on Market Street. The call: Silent alarm. The manager is on the line. Three men dressed as Santa, at least one gun..",
+   "bio": "At Petty Cash Credit Union on Market Street. The call: Silent alarm. The manager is on the line. Three men in ski masks with very big guns..",
    "verdict": null,
    "note": null,
    "prompt": "A woman in her forties with a warm, natural voice",
@@ -135,7 +135,7 @@
    "id": "b-bank-heist-manager",
    "name": "Bank Manager",
    "group": "bystander",
-   "bio": "At Petty Cash Credit Union on Market Street. The call: Silent alarm. The manager is on the line. Three men dressed as Santa, at least one gun..",
+   "bio": "At Petty Cash Credit Union on Market Street. The call: Silent alarm. The manager is on the line. Three men in ski masks with very big guns..",
    "verdict": null,
    "note": null,
    "prompt": "A woman in her forties with a nasal, natural voice",
@@ -155,7 +155,7 @@
    "id": "b-bank-heist-ride",
    "name": "Rideshare Driver",
    "group": "bystander",
-   "bio": "At Petty Cash Credit Union on Market Street. The call: Silent alarm. The manager is on the line. Three men dressed as Santa, at least one gun..",
+   "bio": "At Petty Cash Credit Union on Market Street. The call: Silent alarm. The manager is on the line. Three men in ski masks with very big guns..",
    "verdict": null,
    "note": null,
    "prompt": "A man in his forties with a nasal, natural voice. Relaxed and conversational, with small pauses and breaths",
@@ -175,7 +175,7 @@
    "id": "b-bank-heist-teller",
    "name": "Teller",
    "group": "bystander",
-   "bio": "At Petty Cash Credit Union on Market Street. The call: Silent alarm. The manager is on the line. Three men dressed as Santa, at least one gun..",
+   "bio": "At Petty Cash Credit Union on Market Street. The call: Silent alarm. The manager is on the line. Three men in ski masks with very big guns..",
    "verdict": null,
    "note": null,
    "prompt": "A woman in her forties with a bright, natural voice",
@@ -2290,6 +2290,66 @@
    ]
   },
   {
+   "id": "b-real-in-use-brant",
+   "name": "Brant",
+   "group": "bystander",
+   "bio": "He runs Porch Light Patrol. There is a logo.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A man in his thirties with a loud, eager, self-important voice, like a gym podcast host",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-25 01:09",
+     "verdict": "pick",
+     "desc": "A man in his thirties with a loud, eager, self-important voice, like a gym podcast host",
+     "seed": 1462737857,
+     "note": "As written"
+    }
+   ]
+  },
+  {
+   "id": "b-real-in-use-kiki",
+   "name": "Kiki",
+   "group": "bystander",
+   "bio": "She films. She has been live for an hour.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A woman in her twenties with a quick, deadpan, slightly bored voice",
+   "sex": "f",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-25 01:09",
+     "verdict": "pick",
+     "desc": "A woman in her twenties with a quick, deadpan, slightly bored voice",
+     "seed": 924358422,
+     "note": "As written"
+    }
+   ]
+  },
+  {
+   "id": "b-real-in-use-lorraine",
+   "name": "Lorraine",
+   "group": "bystander",
+   "bio": "Retired. She did all the talking and all the filing.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A woman in her sixties with a dry, patient, precise voice, like a school secretary",
+   "sex": "f",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-25 01:11",
+     "verdict": "pick",
+     "desc": "A woman in her sixties with a dry, patient, precise voice, like a school secretary",
+     "seed": 304967856,
+     "note": "As written"
+    }
+   ]
+  },
+  {
    "id": "b-real-raccoon-flood-deputy",
    "name": "Unit 14",
    "group": "bystander",
@@ -2858,11 +2918,11 @@
    "name": "Dale (your partner on the radio)",
    "group": "dept",
    "bio": "Your partner. Chimes in on the radio after calls. He borrows the bystander voice, pitched down to sound like a man.",
-   "verdict": "love",
-   "note": "needs to sound mor authoriave",
-   "prompt": "Needs to sound mor authoriave. Needs to sound mor authoriave. A middle-aged man with a raspy voice, American, natural and a little comic. Dale (your partner on the radio): Your partner. Chimes in on the radio after calls.",
+   "verdict": null,
+   "note": "",
+   "prompt": "a police veteran in his fifties, deep gravelly voice, calm, firm, in charge, dry, unhurried, American",
    "sex": "m",
-   "redos": 2,
+   "redos": 3,
    "history": [
     {
      "when": "2026-12-21 17:15",
@@ -2884,6 +2944,20 @@
      "note": "needs to sound mor authoriave",
      "desc": "Needs to sound mor authoriave. Needs to sound mor authoriave. A middle-aged man with a raspy voice, American, natural and a little comic. Dale (your partner on the radio): Your partner. Chimes in on the radio after calls.",
      "seed": 200148887
+    },
+    {
+     "when": "2026-12-24 23:50",
+     "verdict": "redo",
+     "note": "",
+     "desc": "Needs to sound mor authoriave. Needs to sound mor authoriave. A middle-aged man with a raspy voice, American, natural and a little comic. Dale (your partner on the radio): Your partner. Chimes in on the radio after calls.",
+     "seed": 200148887
+    },
+    {
+     "when": "2026-12-25 00:05",
+     "verdict": "pick",
+     "desc": "a police veteran in his fifties, deep gravelly voice, calm, firm, in charge, dry, unhurried, American",
+     "seed": 1695366618,
+     "note": "As written"
     }
    ]
   },
@@ -3035,10 +3109,10 @@
    "group": "stop",
    "bio": "Twenty-two in a forty-five. Handed me his debit card.",
    "verdict": null,
-   "note": null,
-   "prompt": "A man in his forties with a thick, slow, over-careful voice, a little slurred and very polite",
+   "note": "",
+   "prompt": "a drunk man in his forties, loose and slurring, slow and wobbly, trying to sound sober, American. Relaxed and conversational, with small pauses and breaths",
    "sex": "m",
-   "redos": 0,
+   "redos": 1,
    "history": [
     {
      "when": "2026-12-22 23:34",
@@ -3046,6 +3120,20 @@
      "desc": "A man in his forties with a thick, slow, over-careful voice, a little slurred and very polite",
      "seed": 1739599203,
      "note": "As written"
+    },
+    {
+     "when": "2026-12-24 23:50",
+     "verdict": "redo",
+     "note": "",
+     "desc": "A man in his forties with a thick, slow, over-careful voice, a little slurred and very polite",
+     "seed": 1739599203
+    },
+    {
+     "when": "2026-12-25 00:04",
+     "verdict": "pick",
+     "desc": "a drunk man in his forties, loose and slurring, slow and wobbly, trying to sound sober, American. Relaxed and conversational, with small pauses and breaths",
+     "seed": 70512569,
+     "note": "More relaxed"
     }
    ]
   },
@@ -3437,7 +3525,7 @@
    "id": "s-bank-heist",
    "name": "The One in Charge",
    "group": "suspect",
-   "bio": "Silent alarm. The manager is on the line. Three men dressed as Santa, at least one gun.",
+   "bio": "Silent alarm. The manager is on the line. Three men in ski masks with very big guns.",
    "verdict": null,
    "note": null,
    "prompt": "A man in his forties with a warm, natural voice. Relaxed and conversational, with small pauses and breaths",
@@ -4251,11 +4339,11 @@
    "name": "The Man at the Counter",
    "group": "suspect",
    "bio": "Clerk reports a man showing a handgun at the counter",
-   "verdict": "love",
-   "note": "too robot",
-   "prompt": "A twitchy man in his thirties with a hard, low, hissing voice. Sounding like a real person talking, natural and uneven, with breaths",
+   "verdict": null,
+   "note": "",
+   "prompt": "a nervous ordinary man in his thirties, plain American voice, out of breath, quiet, real",
    "sex": "m",
-   "redos": 1,
+   "redos": 2,
    "history": [
     {
      "when": "2026-12-21 17:43",
@@ -4277,6 +4365,20 @@
      "note": "too robot",
      "desc": "A twitchy man in his thirties with a hard, low, hissing voice. Sounding like a real person talking, natural and uneven, with breaths",
      "seed": 200515406
+    },
+    {
+     "when": "2026-12-24 23:50",
+     "verdict": "redo",
+     "note": "",
+     "desc": "A twitchy man in his thirties with a hard, low, hissing voice. Sounding like a real person talking, natural and uneven, with breaths",
+     "seed": 200515406
+    },
+    {
+     "when": "2026-12-25 00:04",
+     "verdict": "pick",
+     "desc": "a nervous ordinary man in his thirties, plain American voice, out of breath, quiet, real",
+     "seed": 573029881,
+     "note": "As written"
     }
    ]
   },
@@ -4365,11 +4467,11 @@
    "name": "Man in underwear",
    "group": "suspect",
    "bio": "Jogger: a man in his underwear is giving a speech to the ducks",
-   "verdict": "love",
+   "verdict": null,
    "note": "",
-   "prompt": "A thirty-something man with a breathy voice, American, natural and a little comic. Man in underwear: Jogger: a man in his underwear is 'blessing the ducks'",
+   "prompt": "an embarrassed tipsy man of about thirty, light, panicky, natural, American. Relaxed and conversational, with small pauses and breaths",
    "sex": "m",
-   "redos": 0,
+   "redos": 1,
    "history": [
     {
      "when": "2026-12-21 17:45",
@@ -4377,6 +4479,20 @@
      "note": "",
      "desc": "A thirty-something man with a breathy voice, American, natural and a little comic. Man in underwear: Jogger: a man in his underwear is 'blessing the ducks'",
      "seed": 2846885304
+    },
+    {
+     "when": "2026-12-24 23:50",
+     "verdict": "redo",
+     "note": "",
+     "desc": "A thirty-something man with a breathy voice, American, natural and a little comic. Man in underwear: Jogger: a man in his underwear is 'blessing the ducks'",
+     "seed": 2846885304
+    },
+    {
+     "when": "2026-12-25 00:05",
+     "verdict": "pick",
+     "desc": "an embarrassed tipsy man of about thirty, light, panicky, natural, American. Relaxed and conversational, with small pauses and breaths",
+     "seed": 1718402781,
+     "note": "More relaxed"
     }
    ]
   },
@@ -4435,6 +4551,46 @@
    ]
   },
   {
+   "id": "s-real-drone-shoplifters",
+   "name": "Lorna",
+   "group": "suspect",
+   "bio": "She drove. She would like that left out of it.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A woman in her fifties with a low, quick, bossy voice, used to being listened to, plain American accent",
+   "sex": "f",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-25 00:04",
+     "verdict": "pick",
+     "desc": "A woman in her fifties with a low, quick, bossy voice, used to being listened to, plain American accent",
+     "seed": 2176367,
+     "note": "As written"
+    }
+   ]
+  },
+  {
+   "id": "s-real-drone-shoplifters-extra1",
+   "name": "Keith",
+   "group": "suspect",
+   "bio": "He wanted to pay for the bag.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A man in his fifties with a light, worried, easily winded voice, plain American accent",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-25 00:04",
+     "verdict": "pick",
+     "desc": "A man in his fifties with a light, worried, easily winded voice, plain American accent",
+     "seed": 2012498349,
+     "note": "As written"
+    }
+   ]
+  },
+  {
    "id": "s-real-eighty-dollar-ticket",
    "name": "Ms. Dobbins",
    "group": "suspect",
@@ -4451,6 +4607,26 @@
      "desc": "A sturdy country woman in her sixties with a husky, weathered voice, blunt and dry, a slow plains drawl. Bigger and more expressive, full of character",
      "seed": 1857274406,
      "note": "Bigger"
+    }
+   ]
+  },
+  {
+   "id": "s-real-in-use",
+   "name": "Mr. Tibble",
+   "group": "suspect",
+   "bio": "He brought eighteen.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A man in his fifties with a nasal, prissy, flat, put-upon voice, plain American accent",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-25 01:10",
+     "verdict": "pick",
+     "desc": "A man in his fifties with a nasal, prissy, flat, put-upon voice, plain American accent",
+     "seed": 1067940762,
+     "note": "As written"
     }
    ]
   },

@@ -786,8 +786,11 @@ export function sceneKeys<T extends { command?: string; ask?: string }>(world: W
   if (own !== undefined) {
     s.jump = own;
     s.by = world.oiTag;
-  } else if (def.stubborn) s.refuse = true;
-  else if (!def.ignores?.includes('order')) breakOff(world, 'order');
+  } else if (def.stubborn) {
+    // He says no twice. Told again and again, he just gets on with it.
+    s.told = (s.told ?? 0) + 1;
+    if (s.told <= BUT_IN) s.refuse = true;
+  } else if (!def.ignores?.includes('order')) breakOff(world, 'order');
   return keys;
 }
 
