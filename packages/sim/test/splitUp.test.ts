@@ -94,7 +94,14 @@ describe('two officers split up', () => {
     ['motel-noise', 'neighbor'],
   ])('%s: one with %s, one with him, and both talks come to an end', (id, other) => {
     const w = call(id);
-    const picks = both(w, [other, 'driver'], 200);
+    const picks: Said[] = [];
+    let split = 0;
+    for (let k = 0; k < 200; k++) {
+      both(w, [other, 'driver'], 1, picks);
+      if (w.scene!.other) split++;
+    }
+    // Both talks were really open at once, not one of them shared by the two officers.
+    expect(split).toBeGreaterThan(5);
     expect(new Set(picks.map((p) => p.oi))).toEqual(new Set([0, 1]));
     const turns = picks.filter((p, i) => i > 0 && p.oi !== picks[i - 1]!.oi).length;
     expect(turns).toBeGreaterThan(1);
