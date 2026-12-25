@@ -205,7 +205,12 @@ test('a bug report being written stays open when a call starts or ends', async (
   await expect(clip).toContainText('seconds is attached');
   await page.screenshot({ path: 'test-results/qol-bug-stays.png' });
   // And then that call ends.
-  await page.evaluate(() => window.__ci.toMenu());
+  // The menu behind must not take the keyboard, not even until the next drawn picture.
+  const typingIn = await page.evaluate(() => {
+    window.__ci.toMenu();
+    return document.activeElement?.id;
+  });
+  expect(typingIn).toBe('bugText');
   await page.waitForTimeout(500);
   await expect(page.locator('#bugText')).toBeVisible();
   await page.keyboard.type(' again');
