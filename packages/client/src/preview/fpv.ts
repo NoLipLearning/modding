@@ -1,9 +1,11 @@
 // PREVIEW ONLY: the drone call with the real rules, flown by a script.
 // /fpv.html?do=tour|buzz|net&seed=3&cam=drone|side|walk (side: beside runner &on=0|1, walk: over the lot)
 // window.frameAt(seconds since the call began) plays on and draws one picture.
+import { Vector3 } from 'three';
 import { buildCatalog } from '@ci/shared';
 import { fpvCamera } from '../fpvCam';
-import { drawFpvHud, drawFpvKeys } from '../hud/fpvHud';
+import { drawPlayHud } from '../hud/hud';
+import { fpvMarks } from '../hud/fpvMarks';
 import { QUALITY } from '../quality';
 import { createRenderer } from '../render/renderer';
 import { setRenderTime } from '../render/timeOfDay';
@@ -40,7 +42,7 @@ const body = (i: number) => (i ? w.extras[0]! : w.driver);
 function pilot(w: World): PlayerInput {
   const f = w.fpv;
   if (!f || f.phase !== 'fly')
-    return { ...emptyInput(w), fire: how !== 'tour' && w.t > 4.2 && w.tick % 2 === 0 };
+    return { ...emptyInput(w), fire: how !== 'tour' && w.t > 1.6 && w.tick % 2 === 0 };
   const net = how === 'net' && (f.ammo > 0 || w.t < 4);
   const i = f.runners[0].net ? 1 : f.runners[1].net ? 0 : how === 'net' ? 0 : Math.floor(w.t / 5) % 2;
   const d = body(i);
@@ -76,7 +78,7 @@ const frameAt = (t: number): string => {
   o.root.position.set(f.officer.pos.x, f.officer.pos.y, f.officer.pos.z);
   o.root.rotation.y = f.officer.yaw + Math.PI;
   views.drawOfficer(o, 0, f.officer, f, false);
-  if (flown) fpvCamera(cam, f.fpv!, f.t, 1);
+  if (flown) fpvCamera(cam, f.fpv!, f.t, 1, f.officer.pos);
   else {
     const p = body(on).pos;
     const [x, y, z] = (q.get('from') ?? '2.6,1.3,2.6').split(',').map(Number) as [number, number, number];
@@ -88,11 +90,26 @@ const frameAt = (t: number): string => {
     if (q.get('cam') === 'walk') cam.lookAt(lx, ly, lz);
     else cam.lookAt(p.x + lx, ly, p.z + lz);
   }
-  views.applyFpv(f, flown);
+  views.applyFpv(f, flown && f.fpv!.phase !== 'open');
   out.render(views.scene, cam, post, 1 / 30);
   if (flown) {
-    drawFpvHud(out.ctx, f.fpv!, f.t, true);
-    drawFpvKeys(out.ctx, f.fpv!.phase === 'fly' ? f.t - w.fpv!.at : -1, 'W A S D', 'SPACE');
+    cam.updateMatrixWorld();
+    const v = new Vector3();
+    const project = (p: { x: number; y: number; z: number }) => {
+      v.set(p.x, p.y, p.z).project(cam);
+      return v.z > 1 ? null : { x: (v.x * 0.5 + 0.5) * 1280, y: (0.5 - v.y * 0.5) * 720 };
+    };
+    drawPlayHud(out.ctx, w, {
+      fpv: {
+        f: f.fpv!,
+        since: f.fpv!.phase === 'fly' ? f.t - f.fpv!.at : -1,
+        marks: fpvMarks(w, f.fpv!, project),
+      },
+      captions: [],
+      hits: [],
+      showHelp: false,
+      paused: false,
+    });
   }
   return w.fpv!.runners.map((r) => `${r.mode}${r.v}`).join(' ');
 };

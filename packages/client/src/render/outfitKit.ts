@@ -122,8 +122,8 @@ export const HAT = { w: 0.116, d: 0.126, z: 0.003, top: 0.352 } as const;
 export const hatSize = (hair: HairStyle): number => (hair === 'bald' ? 0.94 : hair === 'buzz' ? 0.96 : 1);
 /** Glasses sit over the eyes (at x ±0.061 on the drawn face; the face is at z ~0.14 there). */
 const EYE_X = 0.061;
-const GLASSES_Y = 0.185;
-const GLASSES_Z = 0.15;
+export const GLASSES_Y = 0.185;
+export const GLASSES_Z = 0.15;
 
 const masks = new Map<string, ReturnType<typeof skiMaskGeometry>>();
 const CAP_COLORS = [0xd23a3a, 0x2f5d7a, 0x1c1c20, 0x3e5a36, 0xf0f0ec, 0xe0a020];

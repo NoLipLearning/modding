@@ -44,6 +44,7 @@ export type PersonHands = {
 
 /** What the fingers do in a gesture. Anything not here is an open, talking hand. */
 const DOING: Partial<Record<string, PoseName>> = {
+  clasp: 'hook',
   point: 'point',
   pointDown: 'point',
   noNo: 'point',

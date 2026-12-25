@@ -36,6 +36,7 @@ import { lookFrom } from './render/faceRig';
 import { prebuild } from './render/sculpt';
 import { createHumanView, NECK, type HumanView } from './render/humanView';
 import type { LifeInput } from './render/life';
+import { dressPilot, pilotPose } from './render/fpvPilot';
 import { drawOther, hurtArms, weaponOut } from './render/otherPeople';
 import { actOf, actPose, type OfficerAct } from './render/officerActs';
 import { createFlashLights, type FlashLights } from './render/lights';
@@ -590,7 +591,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     const who = officerWho(i);
     const slot = i === talker ? OFFICER_MOUTH : undefined;
     const up = o.alive && !o.lying;
-    h.gun.visible = o.alive && !o.seated && o.weapon !== 0;
+    h.gun.visible = o.alive && !o.seated && o.weapon !== 0 && !(i === 0 && f.fpv);
     if (o.seated) {
       // Only whoever is on the left has a wheel to hold.
       const yaw = h.root.rotation.y;
@@ -611,18 +612,22 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     h.tools.set(o.weapon, o.recoil, f.t, recorded, o.lg);
     // Their own gesture says it better than the plain arm for "pointing" and "open hand".
     const arm = acts[i];
+    const flying = i === 0 && up ? f.fpv : undefined;
     const plain = arm && f.acting?.[who] && (arm.kind === 'point' || arm.kind === 'palm') ? undefined : arm;
     drawOther(h, who, f, 501 + i, {
-      pose: up ? actPose(officerPose(o), plain, f.t) : POSES.down,
+      pose: flying ? pilotPose(flying, f.t) : up ? actPose(officerPose(o), plain, f.t) : POSES.down,
       limp: o.body,
       x: o.pos.x,
       z: o.pos.z,
       yaw: o.yaw + Math.PI,
       eyes: null,
       armsHeld: up && o.weapon !== 0,
+      clasp: !!flying,
       face: up ? undefined : o.lying ? 'pain' : 'out',
       slot,
     });
+    // After the pose: the box goes where his hands are now.
+    if (i === 0) dressPilot(h, flying, f.t);
   };
   return {
     get level() {

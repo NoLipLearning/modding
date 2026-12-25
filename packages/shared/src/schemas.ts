@@ -848,7 +848,8 @@ export const IncidentSchema = z
       .strict()
       .optional(),
     /**
-     * The officer starts with the drone goggles on (see sim `fpv.ts`): a set flight round two runners, then the
+     * The officer starts at his car and puts the drone goggles on (see sim `fpv.ts`; `open`: the words on the screen
+     * and what is said meanwhile): a set flight round two runners, then the
      * player flies it. The runners are the main suspect and the first extra, both on foot and unarmed.
      * `tour`: lines at set seconds of the first flight. The rest are said when their moment comes, in any
      * order. `loot`: what each has in the bag, a piece falls out at every close pass. Flags raised:
@@ -856,6 +857,15 @@ export const IncidentSchema = z
      */
     fpv: z
       .object({
+        open: z
+          .object({
+            title: z.string(),
+            sub: z.string(),
+            lines: z.array(
+              z.object({ at: z.number(), who: z.enum(['officer', 'dispatch']), text: z.string() }).strict(),
+            ),
+          })
+          .strict(),
         tour: z.array(
           z
             .object({
@@ -870,6 +880,11 @@ export const IncidentSchema = z
         swat: z.object({ driver: z.array(z.string()).min(1), extra1: z.array(z.string()).min(1) }).strict(),
         netted: z.object({ driver: z.array(z.string()).min(1), extra1: z.array(z.string()).min(1) }).strict(),
         help: z.object({ driver: z.array(z.string()).min(1), extra1: z.array(z.string()).min(1) }).strict(),
+        hug: z.object({ driver: z.array(z.string()).min(1), extra1: z.array(z.string()).min(1) }).strict(),
+        statue: z.object({ driver: z.array(z.string()).min(1), extra1: z.array(z.string()).min(1) }).strict(),
+        shield: z.object({ driver: z.array(z.string()).min(1), extra1: z.array(z.string()).min(1) }).strict(),
+        up: z.object({ driver: z.array(z.string()).min(1), extra1: z.array(z.string()).min(1) }).strict(),
+        sneak: z.object({ driver: z.array(z.string()).min(1), extra1: z.array(z.string()).min(1) }).strict(),
         net: z.array(z.string()).min(1),
         crash: z.array(z.string()).min(1),
         spare: z.array(z.string()).min(1),

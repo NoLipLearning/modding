@@ -1,4 +1,4 @@
-import { drawFpvHud, drawFpvKeys } from './fpvHud';
+import { drawFpvHud, drawFpvKeys, type FpvMark } from './fpvHud';
 import {
   BANDAGE_S,
   canBandage,
@@ -140,7 +140,7 @@ export type HudState = {
   /** The bodycam is switched off mid-call (a scene script): black, but what is said is still captioned. */
   dark?: boolean;
   /** Flying the drone: its own readout instead of the bodycam's. `since`: seconds of the player's own flight. */
-  fpv?: { f: NonNullable<Frame['fpv']>; since: number };
+  fpv?: { f: NonNullable<Frame['fpv']>; since: number; marks: readonly FpvMark[] };
   /** Out for the call and watching this partner's bodycam (plan O4). */
   watching?: string;
   /** Caption text size in pixels (settings). */
@@ -177,7 +177,17 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   }
   if (s.fpv) {
     const k = s.keys ?? DEFAULT_KEYS;
-    drawFpvHud(ctx, s.fpv.f, w.t, true);
+    const { roles, fpv } = w.incident;
+    drawFpvHud(ctx, s.fpv.f, w.t, true, {
+      marks: s.paused ? [] : s.fpv.marks,
+      names: [roles.driver.label ?? 'ONE', roles.extras?.[0]?.label ?? 'TWO'].map((n) => n.toUpperCase()) as [
+        string,
+        string,
+      ],
+      up: 'SPACE',
+      go: keyLabel(k.forward),
+      ...(fpv ? { title: fpv.open.title, sub: fpv.open.sub } : {}),
+    });
     if (!s.paused)
       drawFpvKeys(
         ctx,

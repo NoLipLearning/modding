@@ -53,6 +53,11 @@ const ALLOWED = new Set([
   // Read-only: what a drone costs, when the first flight may be skipped, and the drone between two frames.
   'FPV_PRICE',
   'FPV_SKIP_AFTER',
+  // Read-only: how long its battery lasts, when the opening may be skipped, and the pilot's moves with his goggles.
+  'FPV_BATTERY_S',
+  'FPV_OPEN_SKIP',
+  'FPV_GOGGLES_ON',
+  'fpvPilotPose',
   'fpvBetween',
   // Read-only: is the drone up.
   'fpvFlying',
