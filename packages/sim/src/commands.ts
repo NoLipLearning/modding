@@ -125,6 +125,29 @@ export function louderNext(w: World, id: CommandId): boolean {
   );
 }
 
+/** The same order again within this long is the same moment: he gets angrier instead of starting over. */
+const AGAIN_S = 25;
+/** The angriest take of an order (take 1 is the calmest, see tools/voice-studio/takes.py). */
+const ANGRIEST = 8;
+/** Said firmly, he starts this angry. */
+const FIRM_TAKE = 4;
+
+/**
+ * Which take of an order he says now. Each repeat is one angrier; past the top he moves between the
+ * four angriest, so no recording ever plays twice in a row. A new moment starts calm again, and
+ * two calm starts in a row differ too.
+ */
+function nextTake(w: World, id: CommandId, firm: boolean): number {
+  const said = (w.proc.said ??= {});
+  const last = said[id];
+  const again = !!last && w.t - last.at < AGAIN_S;
+  let take = again ? last.take + 1 : last?.take === 1 ? 2 : 1;
+  if (firm && take < FIRM_TAKE) take = FIRM_TAKE;
+  if (take > ANGRIEST) take = ANGRIEST - 3;
+  said[id] = { at: w.t, take, n: again ? last.n + 1 : 1 };
+  return take;
+}
+
 /** Offers these lines on the quick list for a few seconds (what the person just said opened them up). */
 function follow(w: World, ...ids: CommandId[]): void {
   w.proc.followUps = ids;
@@ -158,17 +181,23 @@ export function issueCommand(world: World, id: CommandId, firm = false): void {
   // A shouted order cuts in on anyone, and a pat-down or a radio call is done now with its line
   // said when there is room. Conversation waits for the officer's own mouth to be free.
   if (info.group === 'talk' && !officerMayTalk(world)) return;
-  const loud = louderNext(world, id) || (firm && info.group === 'order');
+  const order = info.group === 'order';
+  const take = order ? nextTake(world, id, firm) : 1;
+  const loud = order && (firm || world.proc.said![id]!.n > 1);
   m.cmdReadyAt = world.t + 1.1;
   const said =
     id === 'drop' && d.knifeOut
       ? 'Drop the knife! Drop it now!'
       : (world.incident.commandText?.[id] ??
         (id === 'backup' ? backupText(world) : aboutSuspectText(world, info.text)));
-  // Saying it again right away comes out as a shout.
+  // Said again while they still haven't listened, it comes out as a shout.
   const filled = fillText(said, mainSuspectVars(world));
   const text = loud ? filled.toUpperCase() : filled;
-  say(world, { type: 'cmd', id, text, group: info.group }, { how: info.group === 'order' ? 'cut' : 'wait' });
+  say(
+    world,
+    { type: 'cmd', id, text, group: info.group, ...(take > 1 ? { take } : {}) },
+    { how: order ? 'cut' : 'wait' },
+  );
   if (info.group === 'radio') return radioCall(world, id);
   // Hiding, he keeps his mouth shut and stays down.
   if (d.hide?.phase === 'down' && commandTarget(world).kind === 'driver') return;

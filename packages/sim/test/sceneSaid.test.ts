@@ -48,9 +48,13 @@ describe('how a scene line is said', () => {
     expect(spoken(w).map((e) => e.loud)).toEqual([undefined, undefined]);
   });
 
-  it('a take nobody has recorded lasts as long as the first, which plays in its place', () => {
+  it('a take nobody has recorded lasts as long as the nearest calmer one, which plays in its place', () => {
+    // Six takes of this one are recorded, and only one of the other.
     expect(lineSeconds('Get out of the car!', 'officer', undefined, 9)).toBe(
-      lineSeconds('Get out of the car!', 'officer'),
+      lineSeconds('Get out of the car!', 'officer', undefined, 6),
+    );
+    expect(lineSeconds("You're under arrest.", 'officer', undefined, 9)).toBe(
+      lineSeconds("You're under arrest.", 'officer'),
     );
   });
 

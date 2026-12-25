@@ -248,6 +248,7 @@ function whoIsThere(
       side: 'officer',
       out: !o.alive,
       armed: o.alive && (o.weapon === 1 || o.weapon === 4) && o.aimBlend > 0.5,
+      aim: o.yaw + Math.PI,
     }),
   );
   const suspect = (d: Frame['driver'] | undefined, h: HumanView | undefined, i: number) => {
@@ -283,6 +284,9 @@ function whoIsThere(
   const crew = f.ems?.medics.filter((m) => !m.down && !m.body) ?? [];
   crew.forEach((m, i) =>
     all.set(i ? `m${i}` : 'm', { x: m.pos.x, z: m.pos.z, y: m.pos.y + 1.4, side: 'other' }),
+  );
+  f.fireCrew?.men.forEach((m) =>
+    all.set(`f${m.i}`, { x: m.x, z: m.z, y: 1.4, side: 'other', out: !!m.body || m.act === 'down' }),
   );
   if (f.k9) all.set('h', { x: f.k9.handler.pos.x, z: f.k9.handler.pos.z, y: 1.4, side: 'other' });
   return all;
@@ -1001,6 +1005,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         camera.position,
         (id) => (wasHit.has(id) ? lyingFace(id, f.t) : undefined),
         (id) => soreFace(id, f),
+        (i) => attention.hears(`f${i}`, f.t, 501 + i),
       );
       const crew = f.ems?.medics ?? [];
       while (crew.length && medics.length < MEDIC_LOOKS.length) {

@@ -35,11 +35,53 @@ const watch = (
 const share = (l: string[], k: string) => l.filter((x) => x === k).length / l.length;
 
 describe('who people look at', () => {
-  it('mostly the officer when it is quiet, with looks round at the others', () => {
-    const l = watch(createAttention(), who(), 's0', 0, 60);
-    expect(share(l, 'o0')).toBeGreaterThan(0.7);
-    expect(share(l, 'o0')).toBeLessThan(0.97);
-    expect(share(l, 'c:karen') + share(l, 'c:dave')).toBeGreaterThan(0.03);
+  it('the officer only some of the time when it is quiet: the others too, and nothing much', () => {
+    const l = watch(createAttention(), who(), 's0', 0, 120);
+    expect(share(l, 'o0')).toBeGreaterThan(0.3);
+    expect(share(l, 'o0')).toBeLessThan(0.65);
+    expect(share(l, 'c:karen') + share(l, 'c:dave')).toBeGreaterThan(0.2);
+    expect(share(l, 'thing')).toBeGreaterThan(0.03);
+    // Alone with the officer it is mostly the officer, but not only.
+    const two = who();
+    for (const k of ['c:karen', 'c:dave']) two.delete(k);
+    const alone = share(watch(createAttention(), two, 's0', 0, 120), 'o0');
+    expect(alone).toBeGreaterThan(0.55);
+    expect(alone).toBeLessThan(0.9);
+  });
+
+  it('whoever is talking, whatever kind of person listens, and still just after', () => {
+    // Medics, firefighters and the dog's handler only ever looked at the officer.
+    const p = who({
+      m: { x: 2, z: 1, y: 1.4, side: 'other' },
+      h: { x: -2, z: 1, y: 1.4, side: 'other' },
+      f2: { x: 0, z: 4, y: 1.4, side: 'other' },
+    });
+    const a = createAttention();
+    a.note(says({ who: 'civilian', civ: 'dave', dur: 4, text: 'So anyway, the goat got in.' }));
+    for (const key of ['m', 'h', 'f2', 's0', 'c:karen'])
+      expect(share(watch(a, p, key, 10.5, 16), 'c:dave'), key).toBeGreaterThan(0.75);
+    expect(a.hears('f2', 12, 5)?.who).toBe('c:dave');
+    // A medic, and a man shouting over the hoses.
+    a.note(says({ who: 'medic', t: 20, text: 'Give me some room.' }));
+    expect(share(watch(a, p, 'h', 20.5, 23.9), 'm')).toBeGreaterThan(0.75);
+    a.note({ type: 'yell', t: 30, man: 2, at: { x: 0, y: 1, z: 4 }, words: 'Water on!', dur: 2 } as never);
+    expect(share(watch(a, p, 's0', 30.5, 31.9), 'f2')).toBeGreaterThan(0.75);
+  });
+
+  it('the one they are answering', () => {
+    const a = createAttention();
+    a.note(says({ who: 'civilian', civ: 'karen', text: 'You took my chair.' }));
+    a.note(says({ who: 'medic', t: 14.5, text: 'Nobody took a chair.' }));
+    const p = who({ m: { x: 2, z: 1, y: 1.4, side: 'other' } });
+    expect(share(watch(a, p, 'm', 15, 18), 'c:karen')).toBeGreaterThan(0.75);
+  });
+
+  it('whoever is talking while the officer aims at somebody else, but not while the gun is on them', () => {
+    const a = createAttention();
+    a.note(says({ who: 'civilian', civ: 'dave', text: 'So anyway, the goat got in.' }));
+    const aimed = (x: number, z: number) => who({ o0: { armed: true, aim: Math.atan2(x, z) } });
+    expect(share(watch(a, aimed(-1, 2), 'c:karen', 10.5, 13.9), 'c:dave')).toBeGreaterThan(0.75);
+    expect(share(watch(a, aimed(1, 2), 'c:karen', 10.5, 13.9), 'o0')).toBe(1);
   });
 
   it('the woman he is talking about, on the word, and she looks up at him', () => {

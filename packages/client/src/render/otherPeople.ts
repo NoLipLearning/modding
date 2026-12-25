@@ -41,6 +41,8 @@ export function drawOther(
     yaw: number;
     /** Where they look, unless what they are doing has them look at something. */
     eyes: Look | LifeInput['lookAt'];
+    /** Somebody talking near them, who comes before what they are watching. */
+    heard?: Look | null | undefined;
     /** How high their own eyes are. */
     tall?: number;
     armsHeld?: boolean;
@@ -62,7 +64,7 @@ export function drawOther(
   const fingers = a?.beats && layGestures(pose, a.beats, f.t, { arms: a.hands ?? 'both', seed });
   const grip = p.clasp ? (['clasp', 'clasp'] as const) : fingers;
   const mouth = (p.slot ? mouths.read(p.slot) : 0) || (p.open ?? 0);
-  const eyes = face ? null : (a?.gaze ?? p.eyes);
+  const eyes = face ? null : (p.heard ?? a?.gaze ?? p.eyes);
   if (p.limp) h.applySkeleton(ragdollSkeleton(p.limp), f.t);
   else
     h.applyLivePose(pose, {

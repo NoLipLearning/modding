@@ -24,6 +24,8 @@ const ALLOWED = new Set([
   'WEAR_SMOKE',
   'WEAR_BAD',
   'lowOnAmmo',
+  // Read-only: what the AI partner is called (he has his own voice in the video).
+  'BACKUP_NAME',
   // Read-only: how big hands are, and the arms of somebody at a steering wheel.
   'HAND_SIZE',
   'AT_WHEEL',

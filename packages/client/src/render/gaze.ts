@@ -18,6 +18,8 @@ export type Person = {
   out?: boolean;
   /** Pointing a gun. */
   armed?: boolean;
+  /** Which way an officer's gun points. */
+  aim?: number;
 };
 export type Look = {
   x: number;
@@ -30,12 +32,21 @@ export type Look = {
   /** Worth breaking off anything for. */
   now?: boolean;
 };
-type Talk = { key: string; from: number; until: number; text: string; names: { at: number; who: Name }[] };
+type Talk = {
+  key: string;
+  from: number;
+  until: number;
+  text: string;
+  names: { at: number; who: Name }[];
+  /** Whoever spoke before them, and when that ended: who they are answering. */
+  to?: { key: string; until: number };
+};
 type Name = 'm' | 'f' | 'any' | 'officer';
 
 /** Who `who` is on the page: s0 the suspect, s1 the next, c:id a bystander, o0 an officer. */
 export const speakerKey = (e: SimEvent): string | undefined => {
   if (e.type === 'ask' || e.type === 'cmd') return `o${e.oi ?? 0}`;
+  if (e.type === 'yell') return `f${e.man}`;
   if (e.type !== 'speak' && e.type !== 'cutOff') return;
   return e.who === 'officer'
     ? `o${e.oi ?? 0}`
@@ -79,6 +90,15 @@ const GLANCE = 0.8;
 const APART = 1.9;
 const BANG = 1.5;
 const HOLD = 0.4;
+/** After the last word: how long people stay with whoever said it. */
+const STAY = 2.5;
+/** An answer comes within this long of what it answers. */
+const ANSWERS = 8;
+/** With nothing being said: how often they look at the officer, and at each other (the rest of the time, about them). */
+const AT_OFFICER = 0.45;
+const AT_OTHERS = 0.4;
+/** How near an officer's gun has to point to hold their eyes while somebody else talks. */
+const AT_ME = 0.4;
 
 export function createAttention() {
   let people = new Map<string, Person>();
@@ -181,6 +201,39 @@ export function createAttention() {
     return;
   }
 
+  /** Near enough to somebody else's line, and their head has had time to come round. */
+  function canHear(me: Person, line: Talk, t: number): boolean {
+    const p = people.get(line.key);
+    return !!p && !p.out && t >= line.from && far(me, p) < REACH;
+  }
+  /** An officer's gun, pointed well past `me`. */
+  const elsewhere = (gun: Person, me: Person): boolean => {
+    if (gun.side !== 'officer' || gun.aim === undefined) return false;
+    const a = Math.atan2(me.x - gun.x, me.z - gun.z) - gun.aim;
+    return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) > AT_ME;
+  };
+  /** Nothing is being said: a while at the officer, a while at somebody else, a while at nothing much. */
+  function about(key: string, t: number, seed: number, officer: string | undefined): Look | null {
+    const me = people.get(key)!;
+    const every = 2.6 + 1.4 * chance(seed, 2);
+    const n = Math.floor(t / every + chance(seed, 4));
+    const dice = chance(seed, n + 11);
+    const you = officer ? people.get(officer) : undefined;
+    const others = [...people].filter(
+      ([k, x]) => k !== key && x.side !== 'officer' && !x.out && far(me, x) < 7,
+    );
+    if (you && dice < AT_OFFICER) return at(you, 1);
+    const pick = others[Math.floor(chance(seed, n + 29) * others.length)];
+    if (pick && dice < AT_OFFICER + AT_OTHERS) return at(pick[1], 0.8);
+    if (!you) return pick ? at(pick[1], 0.8) : null;
+    // Alone with the officer, most of the time it is still the officer.
+    if (!pick && dice < 0.7) return at(you, 1);
+    // Off to one side of them, at eye height.
+    const way =
+      Math.atan2(you.x - me.x, you.z - me.z) +
+      ((dice * 1000) % 1 < 0.5 ? -1 : 1) * (0.5 + 0.5 * chance(seed, n + 47));
+    return { x: me.x + Math.sin(way) * 5, z: me.z + Math.cos(way) * 5, y: me.y - 0.25, head: 0.7 };
+  }
   function choose(
     key: string,
     t: number,
@@ -203,14 +256,22 @@ export function createAttention() {
 
     let main: string | undefined;
     if (given) main = nearest(key, (p) => far(p, given) < 0.6);
-    const line = talk && t >= talk.from - 0.15 && t < talk.until + 0.9 ? talk : undefined;
+    const line = talk && t >= talk.from - 0.15 && t < talk.until + STAY ? talk : undefined;
     // With two officers there: the one who is talking.
     const boss = line && people.get(line.key);
     if (!main && boss?.side === 'officer' && far(me, boss) < REACH) withOfficer.set(key, (main = line!.key));
+    // Somebody else is talking: at them, and the one talking at whoever they answer. Never just at the officer.
+    if (!main && line && line.key !== key) main = canHear(me, line, t - late) ? line.key : undefined;
+    if (!main && line?.key === key && line.to && line.from - line.to.until < ANSWERS) {
+      const p = people.get(line.to.key);
+      if (p && !p.out && p.side !== 'officer' && far(me, p) < NEAR) main = line.to.key;
+    }
+    const listens = !!main;
     main ??= officerFor(key);
     const gun = gunFor(key);
-    // Nobody takes their eyes off a gun that is out.
-    if (gun) return { ...at(people.get(gun)!, 1), now: true };
+    // Nobody takes their eyes off a gun that is out, but an officer's that points at somebody else can wait.
+    if (gun && !(listens && line && t < line.until && elsewhere(people.get(gun)!, me)))
+      return { ...at(people.get(gun)!, 1), now: true };
     const to = main ? people.get(main) : undefined;
     const glanceAt = (k: string | undefined, head = 0.55) =>
       k && k !== key && k !== main && people.has(k) ? at(people.get(k)!, head) : undefined;
@@ -218,6 +279,7 @@ export function createAttention() {
 
     if (line?.key === key) {
       // Talking: at whoever they talk about on the word, and once in a long line at how it is going down.
+      if (t > line.until + 0.9 && !listens) return about(key, t, seed, main);
       const g = glanceAt(t < line.until ? pointedAt(line, t, GLANCE) : undefined, 0.7);
       if (g) return g;
       const len = line.until - line.from;
@@ -233,11 +295,12 @@ export function createAttention() {
       const them = glanceAt(pointedAt(line, t - late - 0.25, 0.9));
       if (them && chance(seed, Math.round(line.from * 10) + 3) < 0.7) return them;
     }
-    // Now and then, a look round at the others: more often when nothing is being said.
-    const every = (line ? 3.6 : 5.2) + 1.6 * chance(seed, 2);
+    if (!line) return about(key, t, seed, main);
+    // Now and then, a look round at the others.
+    const every = 3.6 + 1.6 * chance(seed, 2);
     const n = Math.floor(t / every + chance(seed, 4));
     const p = (t / every + chance(seed, 4) - n) * every;
-    if (p < (line ? 0.7 : 1.1) && chance(seed, n + 11) < 0.75) {
+    if (p < 0.7 && chance(seed, n + 11) < 0.75) {
       const others = [...people].filter(([k, x]) => k !== key && k !== main && !x.out && far(me, x) < 7);
       const pick = others[Math.floor(chance(seed, n + 29) * others.length)];
       if (pick) return at(pick[1], 0.55);
@@ -271,11 +334,13 @@ export function createAttention() {
         // The sim doesn't say which suspect was cut off; only one of them talks at a time.
         if (talk && (talk.key === key || (e.who === 'driver' && talk.key[0] === 's')))
           talk.until = Math.min(talk.until, e.t);
-      } else if (e.type === 'speak' || e.type === 'ask' || e.type === 'cmd') {
+      } else if (e.type === 'speak' || e.type === 'ask' || e.type === 'cmd' || e.type === 'yell') {
         // `t` is when it is really said; `wait` is how long it had waited by then.
         const from = e.t;
-        const until = from + (e.dur ?? Math.max(0.8, e.text.length * 0.06));
-        talk = { key, from, until, text: e.text, names: namesIn(e.text) };
+        const until = from + (e.dur ?? Math.max(0.8, (e.type === 'yell' ? 12 : e.text.length) * 0.06));
+        const text = e.type === 'yell' ? (e.words ?? '') : e.text;
+        const to = talk && talk.key !== key ? { key: talk.key, until: talk.until } : talk?.to;
+        talk = { key, from, until, text, names: namesIn(text), ...(to ? { to } : {}) };
       }
     },
     /** Everybody there, once a picture, before anybody is asked where they look. */
@@ -295,6 +360,12 @@ export function createAttention() {
     ): Look | null {
       wound(t);
       return hold(key, t, choose(key, t, seed, given, attends));
+    },
+    /** Whoever else is talking near `key`, for somebody busy watching something (a firefighter, the fire). */
+    hears(key: string, t: number, seed: number): Look | null {
+      const me = people.get(key);
+      if (!me || me.out || !talk || talk.key === key || t >= talk.until + 0.6) return null;
+      return canHear(me, talk, t - 0.14 - 0.2 * chance(seed, 1)) ? at(people.get(talk.key)!, 1) : null;
     },
     /** Somebody walking by: a look at whoever is talking or shouting, then back to where they are going. */
     passing(key: string, t: number, seed: number): Look | null {

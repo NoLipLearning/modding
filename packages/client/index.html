@@ -226,11 +226,11 @@
             <div>
               <h3>Call details</h3>
               <div class="report" id="briefRows"></div>
+              <button class="btn" id="startBtn" type="button">Start call</button>
               <p class="note">
                 Inspired by real incidents. All names, faces and places are fictional. Resolve the call by
                 procedure. After the call you get a narrated incident video of your run.
               </p>
-              <button class="btn" id="startBtn" type="button">Start call</button>
             </div>
           </div>
         </div>
@@ -612,7 +612,8 @@
               <div class="field">
                 <label for="textScaleSel">Text size</label>
                 <select id="textScaleSel">
-                  <option value="1" selected>100%</option>
+                  <option value="auto" selected>Fits my screen</option>
+                  <option value="1">100%</option>
                   <option value="1.25">125%</option>
                   <option value="1.5">150%</option>
                 </select>
@@ -1083,7 +1084,7 @@
     </div>
 
     <div id="coopHud" hidden></div>
-    <button id="bugHint" type="button" title="Report a bug (F8)"><kbd>F8</kbd> Bug? Report it</button>
+    <button id="bugHint" type="button" title="Report a bug (F8)"><kbd>F8</kbd> Bug?</button>
     <div id="review" class="overlay" hidden></div>
     <div id="editor" class="overlay editor" hidden></div>
     <div id="videoUi" hidden></div>
