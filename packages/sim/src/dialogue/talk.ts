@@ -17,8 +17,10 @@ import {
 } from './story';
 import { officerMayTalk, say, talkDoneAt } from './floor';
 import { firmly, saidAlready } from './onekey';
+import { huh } from './hearing';
 import { callback, chatVariant } from './personal';
 import { checkin, type Turn } from './checkin';
+import { chance } from './beats';
 import { answerBack } from './unasked';
 
 /**
@@ -35,6 +37,8 @@ const NEAR_M = 1.8;
 const TELL_S = 2.6;
 /** A hesitation adds this much silence before the answer. */
 const HESITATE_S = 1.1;
+/** A lie has to be made up first: this much more silence before it, so a slow answer is a clue (Eric, Dec 25). */
+export const LIE_THINKS_S: readonly [number, number] = [0.6, 1];
 
 export type TellKind = 'hesitate' | 'eyes' | 'fidget' | 'overshare' | 'bailed';
 /** What the cue bar says while a tell shows. */
@@ -78,6 +82,9 @@ export function askQuestion(world: World, id: string, firm = false): void {
   // Out cold at the wheel: no answer (a sleeper wakes at the sound; an overdose doesn't).
   if (d.slump) return;
   if (firm) firmly(world, 'ask');
+  // Too far off, or next to a loud speaker: the question stays on the list. Said firmly, it carries.
+  const lost = firm ? undefined : huh(world, world.si ? `extra${world.si}` : 'driver', d.pos);
+  if (lost) return driverSay(world, lost, true);
   // Already answered (and nothing has changed since): they say so.
   if (d.askedQ.includes(id) && d.mood.anger <= 70 && !factOf(story, q.fact)?.caught)
     return saidAlready(world);
@@ -117,8 +124,9 @@ function respond(world: World, answer: string, lie: boolean): void {
     if (!lie) return r < 0.6 ? 'hesitate' : 'fidget';
     return r < 0.4 ? 'hesitate' : r < 0.7 ? 'eyes' : r < 0.9 ? 'fidget' : 'overshare';
   });
+  const pause = lie ? LIE_THINKS_S[0] + (LIE_THINKS_S[1] - LIE_THINKS_S[0]) * chance(world, 62) : 0;
   if (!kind) {
-    driverSay(world, answer, true, { lying: lie });
+    driverSay(world, answer, true, { lying: lie, pause });
     return;
   }
   // The tell shows while the question is asked and through the start of the answer.
@@ -127,11 +135,11 @@ function respond(world: World, answer: string, lie: boolean): void {
   if (kind === 'hesitate') {
     const um = withStoryRng(story, (rng) => rng.pick(COMMON.lines.hesitate));
     // The hesitation is a longer silence after the question, then the "um".
-    driverSay(world, `${um} ${answer}`, true, { lying: lie, pause: HESITATE_S });
+    driverSay(world, `${um} ${answer}`, true, { lying: lie, pause: Math.max(HESITATE_S, pause) });
   } else if (kind === 'overshare') {
     const extra = withStoryRng(story, (rng) => rng.pick(COMMON.lines.overshare));
-    driverSay(world, `${answer} ${extra}`, true, { lying: lie });
-  } else driverSay(world, answer, true, { lying: lie });
+    driverSay(world, `${answer} ${extra}`, true, { lying: lie, pause });
+  } else driverSay(world, answer, true, { lying: lie, pause });
 }
 
 /** Whether a source would show anything about this fact. */

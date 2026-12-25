@@ -6673,6 +6673,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | am-i-free-i-feel-pretty-6d7ead | Am I free? I feel pretty free. |
 | am-i-going-to-jail-0c187f | Am I going to jail? |
 | am-i-going-to-jail-be-f7d316 | Am I going to jail? Be honest. I can take it. I can't take it. |
+| am-i-gonna-be-on-the-c10c66 | Am I gonna be on the news? |
 | am-i-in-trouble-f8cb97 | Am I in trouble? |
 | am-i-in-trouble-or-not-74b82f | Am I in trouble or not? |
 | am-i-on-is-this-on-a8de5a | Am I on? Is this on my stream? |
@@ -6731,6 +6732,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | apples-24375f | Apples! |
 | appreciate-it-officer-real-nice-dont-b5d039 | Appreciate it, officer. Real nice. Don't look in the trunk. I mean, you didn't. Bye. |
 | are-these-the-good-ones-these-1c5c3d | Are these the good ones? These feel like the cheap ones. |
+| are-these-yours-theyre-cold-397f95 | Are these yours? They're cold. |
 | are-those-for-me-135d2b | Are those for me? |
 | are-we-doing-a-staring-thing-4b560c | Are we doing a staring thing? I'm great at this. |
 | are-we-done-can-i-sit-ba9ecf | Are we done? Can I sit down? |
@@ -7119,6 +7121,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | can-you-blur-me-out-you-7e7086 | Can you blur me out? You guys can do that, right? |
 | can-you-call-me-a-tow-f1a04f | Can you call me a tow? A nice one? |
 | can-you-come-back-with-a-e7935e | Can you come back with a form? I'd like a form. |
+| can-you-do-these-a-little-84b5d4 | Can you do these a little looser? |
 | can-you-drive-kind-of-slow-9d6878 | Can you drive kind of slow, then? |
 | can-you-email-me-that-footage-936e50 | Can you email me that footage? |
 | can-you-even-see-me-i-dd445d | Can you even see me? I can't see you. |
@@ -7553,6 +7556,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | does-it-come-to-the-house-74cffc | Does it come to the house? |
 | does-it-have-a-spare-5a5bf6 | Does it have a spare? |
 | does-it-have-the-time-on-b457f0 | Does it have the time on it? |
+| does-my-mom-have-to-know-c93b47 | Does my mom have to know about this? |
 | does-she-8bc1cc | Does she? |
 | does-that-go-to-me-or-6e4138 | Does that go to me, or does it go to the car? |
 | does-that-go-with-the-car-b489d7 | Does that go with the car? |
@@ -7812,6 +7816,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | elm-heights-1fc1f8 | Elm Heights. |
 | elm-heights-long-night-ae6f31 | Elm Heights. Long night. |
 | elm-i-found-it-on-elm-bedf4c | Elm! I found it on Elm! |
+| enjoy-your-two-weeks-off-b4f78a | Enjoy your two weeks off. |
 | enjoy-yourself-find-anything-didnt-think-43c12d | Enjoy yourself? Find anything? Didn't think so. |
 | enough-8003a1 | Enough. |
 | enough-its-been-a-bad-week-c976e3 | Enough. It's been a bad week. |
@@ -9274,6 +9279,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | hey-man-all-good-77c455 | Hey, man. All good. |
 | hey-man-is-this-about-the-15d3b3 | Hey, man. Is this about the sign? |
 | hey-mom-no-im-fine-no-ce2003 | Hey, Mom. No, I'm fine. No, he's right here. He's nice. |
+| hey-my-hands-are-stuck-f29e71 | Hey. My hands are stuck. |
 | hey-no-shoving-5fb305 | Hey! No shoving! |
 | hey-not-in-front-of-her-0602ec | Hey! Not in front of her! |
 | hey-not-the-hands-6b957a | Hey! Not the hands! |
@@ -9454,6 +9460,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | how-fard-i-get-82b27b | How far'd I get? |
 | how-fast-was-i-going-like-cdb474 | How fast was I going? Like, emotionally? |
 | how-long-6206eb | How long? |
+| how-long-does-this-part-take-c451b3 | How long does this part take? |
 | how-long-does-this-take-like-694499 | How long does this take? Like a ballpark. |
 | how-long-have-we-been-here-a5c545 | How long have we been here? |
 | how-long-have-you-been-filming-a8f910 | How long have you been filming me? |
@@ -9911,6 +9918,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | i-gotta-go-i-got-a-e979eb | I gotta go! I got a thing! |
 | i-gotta-go-i-got-people-366a12 | I gotta go! I got people at my house! |
 | i-gotta-pee-im-just-telling-617567 | I gotta pee. I'm just telling you. |
+| i-gotta-pee-like-right-now-e63e1a | I gotta pee. Like, right now. |
 | i-gotta-sit-down-everythings-going-52b628 | I gotta sit down. Everything's going around. |
 | i-grabbed-a-bottle-i-didnt-1de90f | I grabbed a bottle. I didn't swing it, though. |
 | i-grabbed-her-and-the-plate-f9e2fb | ...I grabbed her. And the plate. I didn't mean it. |
@@ -10590,6 +10598,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | ill-be-honest-ive-had-better-83fe52 | I'll be honest. I've had better mornings. |
 | ill-be-in-touch-ill-be-1782c3 | I'll be in touch! I'll be in touch! |
 | ill-be-mentioning-how-long-this-74bae9 | I'll be mentioning how long this took. Favourably, I hope. Up to you. |
+| ill-be-out-by-breakfast-watch-6d4f32 | I'll be out by breakfast. Watch. |
 | ill-be-requesting-this-footage-form-8ccea9 | I'll be requesting this footage. Form nine. |
 | ill-be-right-back-i-have-66e12d | I'll be right back. I have the second verse. |
 | ill-be-right-back-i-swear-8ca777 | I'll be right back! I swear to God, I'll be right back! |
@@ -12972,6 +12981,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | ive-got-the-shower-running-and-47f7c6 | I've got the shower running and a lot of opinions. |
 | ive-got-work-in-the-morning-2a6efd | I've got work in the morning. |
 | ive-got-work-in-the-morning-8da005 | I've got work in the morning, man. |
+| ive-got-work-in-the-morning-f7a479 | I've got work in the morning. What do I tell them? |
 | ive-gotta-cover-these-first-c4fa02 | I've gotta cover these first. |
 | ive-gotta-get-ruth-3fc0e2 | I've gotta get Ruth. |
 | ive-had-worse-pointed-at-me-ca9b3d | I've had worse pointed at me. By my wife. |
@@ -13714,6 +13724,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | my-cousins-2afe0a | My cousin's. |
 | my-cousins-a-cop-hes-in-506280 | My cousin's a cop. He's in Ohio. |
 | my-cousins-a-cop-well-a-f94f69 | My cousin's a cop. Well, a mall cop. Well, he applied. |
+| my-cousins-a-lawyer-5117cf | My cousin's a lawyer. |
 | my-cousins-birthday-thing-83bcfc | My cousin's birthday thing. |
 | my-cousins-birthday-thing-long-night-b66b56 | My cousin's birthday thing. Long night. |
 | my-cousins-birthday-thing-yeah-my-391192 | My cousin's birthday thing. Yeah. my cousin's birthday thing. |
@@ -13836,6 +13847,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | my-neighbours-shed-he-has-three-a9e5be | My neighbour's shed. He has three. Nobody needs three. |
 | my-neighbours-shed-he-has-three-f1d2d7 | ...my neighbour's shed. He has three. Nobody needs three. I felt bad. I came back. |
 | my-nose-is-fine-its-the-8ff90c | My nose is fine. It's the same shape as before. Mostly. |
+| my-nose-itches-of-course-it-69b433 | My nose itches. Of course it does. |
 | my-old-bowling-team-every-thursday-4ae011 | My old bowling team. Every Thursday. |
 | my-old-bowling-team-we-used-243490 | My old bowling team. We used to come here every Thursday, win or lose. |
 | my-other-glasses-the-ones-for-c5b3e3 | My other glasses. The ones for finding the glasses. |
@@ -16443,6 +16455,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | so-whats-everybody-doing-for-christmas-926050 | So what's everybody doing for Christmas? |
 | so-whats-the-plan-buddy-ed3120 | So what's the plan, buddy? |
 | so-when-he-calls-me-what-2c1159 | So when he calls me, what do I say? |
+| so-who-gets-my-car-e46d48 | So who gets my car? |
 | so-you-been-busy-0cbc11 | So. You been busy? |
 | so-youre-acknowledging-it-c2d9fd | So you're acknowledging it. |
 | sold-it-in-1991-oh-i-7b98f4 | Sold it? In 1991? ...Oh. I did, didn't I. |
@@ -17448,6 +17461,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | theres-two-sauces-tell-him-theres-17311f | There's two sauces. Tell him there's two in there, he's gonna say there was one. |
 | these-and-whatevers-under-the-car-13b18c | These. And whatever's under the car. |
 | these-are-evidence-im-holding-them-b049f3 | These are evidence. I'm holding them as evidence. |
+| these-are-too-tight-man-1d59ef | These are too tight, man! |
 | these-arent-double-locked-youre-supposed-7585b3 | These aren't double locked. You're supposed to double lock them. |
 | these-cars-all-look-the-same-ee19c1 | These cars all look the same now. Like jellybeans. |
 | they-all-go-back-i-promise-b09ac8 | They all go back. I promise. |
@@ -17604,6 +17618,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | theyre-not-for-sale-i-asked-f538ce | They're not for sale. I asked. |
 | theyre-not-gonna-be-able-to-5c4d28 | They're not gonna be able to hear, though. |
 | theyre-not-ornaments-theyre-residents-a3534c | They're not ornaments, they're residents! |
+| theyre-not-supposed-to-hurt-right-cebea1 | They're not supposed to hurt, right? |
 | theyre-off-right-now-bf949d | They're off right now? |
 | theyre-on-the-bench-i-folded-367af1 | They're on the bench. I folded them, I'm not an animal. |
 | theyre-on-the-duck-the-big-8aca27 | They're on the duck. The big one. |
@@ -18737,6 +18752,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | whos-gonna-buy-a-birdhouse-541084 | Who's gonna buy a birdhouse? |
 | whos-gonna-see-that-3eeee0 | Who's gonna see that? |
 | whos-gonna-write-us-up-you-7deaed | Who's gonna write us up? You? |
+| whos-got-my-beer-1980d6 | Who's got my beer? |
 | whos-got-the-gun-now-bf6da1 | Who's got the gun now?! |
 | whos-got-twelve-twelve-was-hobart-ac4e64 | Who's got twelve? Twelve was Hobart. |
 | whos-in-charge-here-is-it-5d3973 | Who's in charge here? Is it you? |

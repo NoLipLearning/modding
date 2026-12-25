@@ -88,6 +88,12 @@ export function driverSay(
   else say(world, line, { beat: replyBeat(world, reply.lying) + (reply.pause ?? 0) });
 }
 
+/** What he says as the cuffs go on, by mood. */
+export function cuffWords(world: World): void {
+  const lines = COMMON.cuffing[world.driver.temper.kind];
+  driverSay(world, lines[Math.floor(chance(world, 63) * lines.length)]!, true);
+}
+
 export function startExit(world: World): void {
   // Nobody steps out of a moving car. Standing (somebody is in front of it), he can still be got out.
   if (world.driver.state !== 'in_car' || stopCarMoving(world)) return;

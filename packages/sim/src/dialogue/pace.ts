@@ -22,6 +22,8 @@ export const LONGEST_HANG = 1.5;
 
 const AWKWARD =
   /caught|sheepish|embarrass|guilty|asham|confus|evasive|regret|remember|thinking|nervous|resigned/i;
+/** Making it up as he goes: the slowest answers of all, so a slow one is a clue (Eric, Dec 25). */
+const MAKING_IT_UP = /evasive|\blying\b/i;
 const HEDGE = /^(uh|um|well|i mean|i guess|like,|so,|okay, so)\b/i;
 const RADIO = new Set(['dispatch', 'unit14']);
 
@@ -51,6 +53,7 @@ export function paceGap(last: PaceLine, next: PaceLine, lastSecs: number): numbe
     return asked ? 0.02 + r * 0.15 : over(0.12 + r * 0.2);
   }
   if (asked) {
+    if (MAKING_IT_UP.test(next.acting?.split(',')[0] ?? '')) return LONGEST_HANG - r * 0.3;
     if (AWKWARD.test(next.acting?.split(',')[0] ?? '') || HEDGE.test(next.text))
       return Math.min(LONGEST_HANG, 0.75 + r * 0.7);
     if (words <= 2) return r < 0.3 ? over(0.1 + r * 0.3) : 0.03 + r * 0.2;

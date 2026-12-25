@@ -2,7 +2,7 @@ import { GRAB } from './grab';
 import { takedownBonus } from './fists';
 import { giveAid } from './driver/slump';
 import { aboutPerson, dist2d } from '@ci/shared';
-import { driverSay, dropGun, setState } from './driver/actions';
+import { cuffWords, driverSay, dropGun, setState } from './driver/actions';
 import { noteForce } from './combat';
 import { endMission, officerSay } from './mission';
 import {
@@ -258,7 +258,7 @@ export function updateInteractions(world: World, input: PlayerInput): void {
       setState(world, 'cuffed');
       world.events.push({ t: world.t, type: 'cuffed' });
       // A man who has just had the whole talk has said his piece about it.
-      if (!talkedOut(world)) driverSay(world, 'Man, this is messed up.', true);
+      if (!talkedOut(world)) cuffWords(world);
       officerSay(
         world,
         `Dispatch, ${world.officer.ai ? (world.officer.name ?? 'Unit 14') : 'Unit 12'}, one in custody.`,

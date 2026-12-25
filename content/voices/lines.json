@@ -31562,6 +31562,11 @@
  },
  {
   "voice": "driver",
+  "key": "am-i-gonna-be-on-the-c10c66",
+  "text": "Am I gonna be on the news?"
+ },
+ {
+  "voice": "driver",
   "key": "am-i-in-trouble-f8cb97",
   "text": "Am I in trouble?"
  },
@@ -31930,6 +31935,11 @@
   "slots": [
    "case-chiefs-parking-spot/driver"
   ]
+ },
+ {
+  "voice": "driver",
+  "key": "are-these-yours-theyre-cold-397f95",
+  "text": "Are these yours? They're cold."
  },
  {
   "voice": "driver",
@@ -34253,6 +34263,11 @@
   "voice": "driver",
   "key": "can-you-come-back-with-a-e7935e",
   "text": "Can you come back with a form? I'd like a form."
+ },
+ {
+  "voice": "driver",
+  "key": "can-you-do-these-a-little-84b5d4",
+  "text": "Can you do these a little looser?"
  },
  {
   "voice": "driver",
@@ -36760,6 +36775,11 @@
  },
  {
   "voice": "driver",
+  "key": "does-my-mom-have-to-know-c93b47",
+  "text": "Does my mom have to know about this?"
+ },
+ {
+  "voice": "driver",
   "key": "does-she-8bc1cc",
   "text": "Does she?",
   "slots": [
@@ -38247,6 +38267,11 @@
   "slots": [
    "evidence-return/driver"
   ]
+ },
+ {
+  "voice": "driver",
+  "key": "enjoy-your-two-weeks-off-b4f78a",
+  "text": "Enjoy your two weeks off."
  },
  {
   "voice": "driver",
@@ -46557,6 +46582,11 @@
  },
  {
   "voice": "driver",
+  "key": "hey-my-hands-are-stuck-f29e71",
+  "text": "Hey. My hands are stuck."
+ },
+ {
+  "voice": "driver",
   "key": "hey-no-shoving-5fb305",
   "text": "Hey! No shoving!"
  },
@@ -47580,6 +47610,11 @@
   "slots": [
    "spin-cycle/driver"
   ]
+ },
+ {
+  "voice": "driver",
+  "key": "how-long-does-this-part-take-c451b3",
+  "text": "How long does this part take?"
  },
  {
   "voice": "driver",
@@ -50513,6 +50548,11 @@
   "voice": "driver",
   "key": "i-gotta-pee-im-just-telling-617567",
   "text": "I gotta pee. I'm just telling you."
+ },
+ {
+  "voice": "driver",
+  "key": "i-gotta-pee-like-right-now-e63e1a",
+  "text": "I gotta pee. Like, right now."
  },
  {
   "voice": "driver",
@@ -54653,6 +54693,11 @@
   "voice": "driver",
   "key": "ill-be-mentioning-how-long-this-74bae9",
   "text": "I'll be mentioning how long this took. Favourably, I hope. Up to you."
+ },
+ {
+  "voice": "driver",
+  "key": "ill-be-out-by-breakfast-watch-6d4f32",
+  "text": "I'll be out by breakfast. Watch."
  },
  {
   "voice": "driver",
@@ -68575,6 +68620,11 @@
  },
  {
   "voice": "driver",
+  "key": "ive-got-work-in-the-morning-f7a479",
+  "text": "I've got work in the morning. What do I tell them?"
+ },
+ {
+  "voice": "driver",
   "key": "ive-gotta-cover-these-first-c4fa02",
   "text": "I've gotta cover these first."
  },
@@ -72755,6 +72805,11 @@
  },
  {
   "voice": "driver",
+  "key": "my-cousins-a-lawyer-5117cf",
+  "text": "My cousin's a lawyer."
+ },
+ {
+  "voice": "driver",
   "key": "my-cousins-birthday-thing-83bcfc",
   "text": "My cousin's birthday thing."
  },
@@ -73446,6 +73501,11 @@
   "voice": "driver",
   "key": "my-nose-is-fine-its-the-8ff90c",
   "text": "My nose is fine. It's the same shape as before. Mostly."
+ },
+ {
+  "voice": "driver",
+  "key": "my-nose-itches-of-course-it-69b433",
+  "text": "My nose itches. Of course it does."
  },
  {
   "voice": "driver",
@@ -89235,6 +89295,11 @@
  },
  {
   "voice": "driver",
+  "key": "so-who-gets-my-car-e46d48",
+  "text": "So who gets my car?"
+ },
+ {
+  "voice": "driver",
   "key": "so-you-been-busy-0cbc11",
   "text": "So. You been busy?",
   "slots": [
@@ -95469,6 +95534,11 @@
  },
  {
   "voice": "driver",
+  "key": "these-are-too-tight-man-1d59ef",
+  "text": "These are too tight, man!"
+ },
+ {
+  "voice": "driver",
   "key": "these-arent-double-locked-youre-supposed-7585b3",
   "text": "These aren't double locked. You're supposed to double lock them.",
   "slots": [
@@ -96409,6 +96479,11 @@
   "voice": "driver",
   "key": "theyre-not-ornaments-theyre-residents-a3534c",
   "text": "They're not ornaments, they're residents!"
+ },
+ {
+  "voice": "driver",
+  "key": "theyre-not-supposed-to-hurt-right-cebea1",
+  "text": "They're not supposed to hurt, right?"
  },
  {
   "voice": "driver",
@@ -103101,6 +103176,11 @@
   "voice": "driver",
   "key": "whos-gonna-write-us-up-you-7deaed",
   "text": "Who's gonna write us up? You?"
+ },
+ {
+  "voice": "driver",
+  "key": "whos-got-my-beer-1980d6",
+  "text": "Who's got my beer?"
  },
  {
   "voice": "driver",

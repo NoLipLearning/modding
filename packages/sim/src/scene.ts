@@ -27,6 +27,9 @@ import { nearestPlayer } from './player';
 import { COMMANDS, radioCall } from './commands';
 import { roughSeconds, say, sceneLine, type Line, type SpokenEvent } from './dialogue/floor';
 import { dropGun, dropPhone, pullOut, setState, startExit, turnForCuffs } from './driver/actions';
+import { askedWhat, huh } from './dialogue/hearing';
+import { CAN_TALK, SILENCE_RANGE } from './dialogue/silence';
+import { COMMON } from './dialogue/story';
 import { GENTLE, isPaced, paceGap, type PaceLine } from './dialogue/pace';
 import { CAM_OFF_SECONDS, checkCondition, endMission, fillLine, hasCamOff, raiseFlag } from './mission';
 import { hashSeed } from './modifiers';
@@ -115,6 +118,10 @@ export type SceneState = {
   jump?: string;
   /** Told to do something in a scene where he won't (`stubborn`): his answer is due. */
   refuse?: boolean;
+  /** The choice wasn't heard: what they say to that is due, and the choice stays open. */
+  huh?: { who: string; text?: string };
+  /** The choices he has said something into the silence of, as they were left standing. */
+  waited?: string[];
   /** How many times the officer has said something else over the choice that is open. */
   butIn?: number;
   /** How many times an order with its own part has been given: after that it falls on deaf ears. */
@@ -380,7 +387,8 @@ export const sceneIf = (w: World, c: SceneIf | undefined): boolean =>
 
 type Open = { id: string; choice: SceneChoice }[];
 /** The choices in front of the player right now (none while people are still talking). */
-export const sceneChoices = (w: World): Open => ((w.scene?.forkAt ?? -1) < 0 ? [] : listChoices(w));
+export const sceneChoices = (w: World): Open =>
+  (w.scene?.forkAt ?? -1) < 0 || w.scene!.huh ? [] : listChoices(w);
 
 /** How much of his last line is heard before he can be cut off (seconds). */
 const CUT_IN = 0.6;
@@ -429,6 +437,7 @@ function go(world: World, node: string): void {
   s.step = 0;
   s.forkAt = -1;
   delete s.butIn;
+  delete s.huh;
 }
 
 /** Whoever the scene is with: where they are, and whether they can still take part. */
@@ -642,9 +651,47 @@ function doBeats(world: World): void {
   s.acts = s.acts.filter((a) => world.t < a.at || waits(a));
 }
 
+/** The call's own words have him say "What?" from here on: that joke is told once, in the better words. */
+function writtenIn(def: SceneScript, from: string, who: string): boolean {
+  const seen = new Set<string>();
+  const left = [from];
+  for (let id = left.pop(); id !== undefined; id = left.pop()) {
+    const n = seen.has(id) ? undefined : def.nodes.find((x) => x.id === id);
+    seen.add(id);
+    if (!n) continue;
+    if (n.steps.some((st) => 'say' in st && st.who === who && [st.say].flat().some(askedWhat))) return true;
+    left.push(
+      ...(n.next ? [n.next] : []),
+      ...(n.fork?.choices ?? []).map((x) => x.next),
+      ...(n.branch ?? []).map((b) => b.next),
+      ...(n.random ?? []),
+    );
+  }
+  return false;
+}
+
+/** From too far off, or over loud music: he says it, they ask what he said, and the choice is still open. */
+function notHeard(world: World, c: SceneChoice): boolean {
+  const s = world.scene!;
+  if (s.forkAt < 0 || !c.say || c.use || c.cmd) return false;
+  const who = sceneNow(world)?.with ?? 'driver';
+  const p = person(world, who);
+  if (!p || p.hp <= 0 || writtenIn(sceneNow(world)!, c.next, who)) return false;
+  // Or he has said it already.
+  const by = who === 'driver' ? who : 'civilian';
+  if (world.events.some((e) => e.type === 'speak' && e.who === by && askedWhat(e.text))) return false;
+  const text = huh(world, who, p.pos);
+  if (!text) return false;
+  s.at = world.t + speak(world, 'officer', c.say, false, c.beats, c.acting ? { acting: c.acting } : {}) + GAP;
+  s.huh = { who, text };
+  s.forkAt = s.at;
+  return true;
+}
+
 function choose(world: World, c: SceneChoice): void {
   const s = world.scene!;
   s.by = world.oiTag;
+  if (notHeard(world, c)) return;
   if (c.once) (s.used ??= []).push(`${s.on}:${s.node}:${nodeNow(world).fork!.choices.indexOf(c)}`);
   const id = c.cmd as CommandId | undefined;
   let said = 0;
@@ -1251,6 +1298,26 @@ function putOff(world: World): void {
   }
 }
 
+/** How long (seconds) a choice stands open before he says something about it, and how often in one call. */
+const WAIT_WORD = 10;
+const WAIT_WORDS = 2;
+/** The player is taking his time over a choice: the man he is talking to notices (Eric, Dec 25). */
+function fillWait(world: World, who: string): void {
+  const s = world.scene!;
+  const d = world.driver;
+  const f = world.floor;
+  if (who !== 'driver' || world.incident.real || GENTLE.includes(world.incident.id)) return;
+  if (world.t - s.forkAt < WAIT_WORD || (f.now.talk?.until ?? 0) > world.t) return;
+  const at = `${s.on}:${s.node}`;
+  if (s.waited?.includes(at) || (s.waited?.length ?? 0) >= WAIT_WORDS) return;
+  // Only the one who spoke last, face to face: not through a door, asleep, or while somebody else has the floor.
+  if (f.heard?.who !== 'driver' || !CAN_TALK.includes(d.state) || d.slump || d.hide?.phase === 'down') return;
+  if (distanceTo(world, d.pos) > SILENCE_RANGE) return;
+  const lines = (d.state === 'cuffed' ? COMMON.cuffed : COMMON.waiting)[d.temper.kind];
+  s.waited = [...(s.waited ?? []), at];
+  speak(world, who, lines[pickAt(world, lines.length)]!);
+}
+
 /** Moves on from a part whose steps are done. Returns false while it waits for the player. */
 function leave(world: World, n: SceneNode): boolean {
   const s = world.scene!;
@@ -1259,6 +1326,7 @@ function leave(world: World, n: SceneNode): boolean {
     const quiet = n.fork.silence;
     const to = sceneNow(world)!.with ?? 'driver';
     if (!world.incident.real) whileWaiting(world, to, s.forkAt, canGesture(world, to));
+    if (!quiet) fillWait(world, to);
     if (!quiet || world.t - s.forkAt < quiet.after) return false;
     go(world, quiet.next);
   } else if (n.next) go(world, n.next);
@@ -1360,6 +1428,16 @@ export function updateScene(world: World): void {
     s.at = world.t + GAP;
   }
   if (s.jump !== undefined) return;
+  if (s.huh) {
+    if (world.t < s.at) return;
+    const { who, text } = s.huh;
+    if (text) {
+      s.at = s.forkAt = world.t + speak(world, who, text);
+      s.huh = { who };
+      return;
+    }
+    delete s.huh;
+  }
   if (s.refuse) {
     if ((world.floor.now.talk?.until ?? 0) > world.t) return;
     delete s.refuse;

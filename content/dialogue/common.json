@@ -353,6 +353,49 @@
       "This is taking forever."
     ]
   },
+  "cuffed": {
+    "calm": [
+      "Can you do these a little looser?",
+      "My nose itches. Of course it does.",
+      "So who gets my car?",
+      "How long does this part take?"
+    ],
+    "nervous": [
+      "They're not supposed to hurt, right?",
+      "Does my mom have to know about this?",
+      "I've got work in the morning. What do I tell them?",
+      "Am I gonna be on the news?"
+    ],
+    "drunk": [
+      "Hey. My hands are stuck.",
+      "Are these yours? They're cold.",
+      "I gotta pee. Like, right now.",
+      "Who's got my beer?"
+    ],
+    "hostile": [
+      "These are too tight, man!",
+      "My cousin's a lawyer.",
+      "Enjoy your two weeks off.",
+      "I'll be out by breakfast. Watch."
+    ]
+  },
+  "cuffing": {
+    "calm": ["Man, this is messed up.", "Oh man.", "Wow."],
+    "nervous": ["Oh my God.", "Oh no.", "This is so embarrassing."],
+    "drunk": ["Man, this is messed up.", "Hey. That hurts my feelings, man."],
+    "hostile": ["Unbelievable.", "This is harassment!", "Oh, that's real professional."]
+  },
+  "waiting": {
+    "calm": ["Take your time.", "Did you forget what you were gonna say?", "Did you need something else?"],
+    "nervous": [
+      "Why aren't you saying anything?",
+      "Did I say something wrong?",
+      "You're really quiet.",
+      "Can you say something? Please?"
+    ],
+    "drunk": ["Why are you staring at me?", "What were we talking about?", "Is it my turn?"],
+    "hostile": ["What? You got something to say?", "Say something, then.", "You're just gonna stand there?"]
+  },
   "comments": {
     "drawn": {
       "calm": [
