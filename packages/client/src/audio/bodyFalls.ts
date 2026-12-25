@@ -40,7 +40,7 @@ export function* limpBodies(f: Frame): Generator<[id: string, body: LimpBody]> {
  * The sound of a body hitting the ground, for everybody who can fall, at the moment the picture shows it: the
  * falling body itself is watched, so no kind of person and no way of going down can be left out.
  */
-export function createBodyFalls(thud: (at: Vec3) => void): { update(f: Frame): void } {
+export function createBodyFalls(thud: (at: Vec3, f: Frame) => void): { update(f: Frame): void } {
   let seen = new Map<string, Seen>();
   let last = NaN;
   return {
@@ -64,7 +64,7 @@ export function createBodyFalls(thud: (at: Vec3) => void): { update(f: Frame): v
         s.fell = 0;
         if (f.t - s.heard < AGAIN || ++now > AT_ONCE) continue;
         s.heard = f.t;
-        thud({ x: body[HIPS]!, y: hips, z: body[HIPS + 2]! });
+        thud({ x: body[HIPS]!, y: hips, z: body[HIPS + 2]! }, f);
       }
       seen = next;
     },

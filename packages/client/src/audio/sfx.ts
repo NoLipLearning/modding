@@ -38,7 +38,7 @@ let staticLevel = 0.025;
 let bedOn = false;
 /** Recorded engine and siren loops, once loaded (they replace the synthesized ones). */
 let engineRec: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
-let sirenRec: GainNode | null = null;
+let sirenRec: { src: AudioBufferSourceNode; gain: GainNode; place: PannerNode } | null = null;
 /** The night ambience loop (crickets), restarted from its top each time a call begins. */
 let ambRec: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
 let ambBuf: AudioBuffer | null = null;
@@ -63,6 +63,12 @@ export const OUTPUT_TRIM = 0.5;
  */
 export type Scene = 'world' | 'menu' | 'quiet';
 let scene: Scene = 'menu';
+
+/** What a body can land on that has a sound of its own. */
+export type FallSurface = 'ground' | 'bin' | 'car' | 'fence' | 'water';
+const FALLS = { bin: 'fallBin', car: 'fallCar', fence: 'fallFence', water: 'fallWater' } as const;
+/** The siren's loudness at the car: measured to be as loud as the plain two-note one it replaced. */
+const SIREN_LEVEL = 0.1;
 
 export type Volumes = { master: number; sfx: number; radio: number; voice: number; music: number };
 const volumes: Volumes = { master: 0.8, sfx: 1, radio: 1, voice: 1, music: 0.7 };
@@ -353,7 +359,16 @@ export function initAudio(): void {
     staticLevel = 0.2;
   });
   whenSample('engine', (b) => (engineRec = loopSample(b, ambBus!)));
-  whenSample('siren', (b) => (sirenRec = loopSample(b, sfxBus!)?.gain ?? null));
+  whenSample('siren', (b) => {
+    // Its loudness by distance is worked out by the caller: the panner only says which side it is on.
+    const place = ctx!.createPanner();
+    place.panningModel = 'equalpower';
+    place.rolloffFactor = 0;
+    place.connect(sfxBus!);
+    const l = loopSample(b, place);
+    if (l) sirenRec = { ...l, place };
+    siren?.gain.setValueAtTime(0, ctx!.currentTime);
+  });
 
   const eng = ctx.createOscillator();
   eng.type = 'sawtooth';
@@ -1022,6 +1037,39 @@ export const sfx = {
     tone(d, 80, 0.12, 0.5, 'sine', 40);
     noiseHit(d, 0.08, 900, 200, 0.3);
   },
+  /** A body landing: what it lands on is what is heard (see `fallSurface.ts`). */
+  fall(on: FallSurface, at?: Vec3) {
+    if (on === 'ground') return sfx.thud(at);
+    log(`fall:${on}`);
+    const d = out(at);
+    if (playSample(FALLS[on], d, 0.7)) return;
+    tone(d, 80, 0.12, 0.5, 'sine', 40);
+    if (on === 'water') noiseHit(d, 0.6, 1800, 500, 0.4, 'bandpass', 0.8);
+    else for (let i = 0; i < 4; i++) noiseHit(d, 0.08, 2600, 900, 0.28 - i * 0.05, 'bandpass', 4, i * 0.09);
+  },
+  /** A fist that lands. */
+  punch(at?: Vec3) {
+    log('punch');
+    const d = out(at);
+    if (playSample('punch', d, 0.75)) return;
+    tone(d, 90, 0.12, 0.6, 'sine', 45);
+    noiseHit(d, 0.07, 1400, 300, 0.4);
+  },
+  /** An arm going through the air, `delay` seconds from now: all there is to hear of a punch that misses. */
+  swing(at?: Vec3, delay = 0) {
+    log('swing');
+    const d = out(at);
+    if (!playSample('swing', d, 0.45, delay)) noiseHit(d, 0.24, 500, 1500, 0.2, 'bandpass', 1.2, delay);
+  },
+  /** A car into something hard: a scrape is a knock, full speed is the whole front of the car. */
+  carCrash(at?: Vec3, speed = 12) {
+    log('carCrash');
+    const d = out(at);
+    const hard = Math.min(1, Math.max(0.35, speed / 18));
+    if (playSample('carCrash', d, 0.95 * hard)) return;
+    tone(d, 70, 0.3, hard, 'sine', 34);
+    noiseHit(d, 0.45, 1800, 200, 0.9 * hard, 'lowpass', 0.8);
+  },
   cuff(at?: Vec3) {
     log('cuff');
     const d = out(at);
@@ -1096,6 +1144,7 @@ export const sfx = {
   crash(at?: Vec3) {
     log('crash');
     const d = out(at);
+    playSample('carCrash', d, 0.8);
     tone(d, 70, 0.35, 1, 'sine', 32);
     noiseHit(d, 0.5, 900, 120, 1, 'lowpass', 0.8);
     noiseHit(d, 0.9, 2600, 500, 0.5, 'bandpass', 0.9, 0.04);
@@ -1199,9 +1248,20 @@ export const sfx = {
     // Idle at 46 Hz, up to about 120 Hz at full speed.
     if (engineOsc && ctx) engineOsc.frequency.setTargetAtTime(46 + rev * 75, ctx.currentTime, 0.1);
   },
-  /** Siren loudness, 0 (off) to 1. */
-  setSiren(v: number) {
-    if (sirenRec && ctx) sirenRec.gain.setTargetAtTime(v * 0.5, ctx.currentTime, 0.05);
-    else if (siren && ctx) siren.gain.setTargetAtTime(v * 0.09, ctx.currentTime, 0.05);
+  /**
+   * Siren loudness, 0 (off) to 1; `at`: where that car is, so it goes by from one side to the other; `rate`: its
+   * pitch, higher coming at you and lower going away.
+   */
+  setSiren(v: number, at?: Vec3, rate = 1) {
+    if (sirenRec && ctx) {
+      const t = ctx.currentTime;
+      sirenRec.gain.gain.setTargetAtTime(v * SIREN_LEVEL, t, 0.05);
+      sirenRec.src.playbackRate.setTargetAtTime(rate, t, 0.08);
+      if (!at) return;
+      const p = sirenRec.place;
+      p.positionX.setTargetAtTime(at.x, t, 0.04);
+      p.positionY.setTargetAtTime(at.y, t, 0.04);
+      p.positionZ.setTargetAtTime(at.z, t, 0.04);
+    } else if (siren && ctx) siren.gain.setTargetAtTime(v * 0.09, ctx.currentTime, 0.05);
   },
 };

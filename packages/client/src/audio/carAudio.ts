@@ -1,29 +1,61 @@
-import type { World } from '@ci/sim';
+import type { Frame, World } from '@ci/sim';
+import { clipsPlaying } from './clips';
 import { sfx } from './sfx';
+
+type Near = { officer: { pos: { x: number; z: number } }; cars?: World['cars'] | Frame['cars'] };
+
+/** How far the siren drops while anybody is talking: it never drowns a line. */
+const SIREN_UNDER = 0.5;
+/** The speed of sound (m/s), and how much more than real the pitch bends as a car goes by. */
+const SOUND = 343;
+const BEND = 1.3;
+
+/** The pitch a car's siren has here: over 1 coming at you, under 1 going away. */
+export function passingPitch(
+  car: { pos: { x: number; z: number }; yaw: number; speed: number },
+  ear: { x: number; z: number },
+): number {
+  const dx = car.pos.x - ear.x;
+  const dz = car.pos.z - ear.z;
+  const d = Math.hypot(dx, dz);
+  // In the car, or on top of it: it isn't coming or going.
+  if (d < 1.5) return 1;
+  const away = ((dx * Math.sin(car.yaw) + dz * Math.cos(car.yaw)) / d) * car.speed;
+  return SOUND / (SOUND + Math.max(-60, Math.min(60, away)) * BEND);
+}
 
 /**
  * Engines and sirens: the nearest car's engine by distance and speed, and the siren of the
- * nearest car that has it on. With no cars, the idling engine of the call's parked car.
- * `held`: the game is paused, so they all wait.
+ * nearest car that has it on, heard from where that car is. With no cars, the idling engine of the
+ * call's parked car. `held`: the game is paused, so they all wait.
  */
-export function carSounds(w: Pick<World, 'officer' | 'cars'>, held = false): void {
+export function carSounds(w: Near, held = false): void {
   if (held) {
     sfx.setSiren(0);
     sfx.setEngine(0);
     return;
   }
   const o = w.officer.pos;
+  const cars = w.cars ?? [];
   const dist = (c: { pos: { x: number; z: number } }) => Math.hypot(c.pos.x - o.x, c.pos.z - o.z);
-  if (!w.cars.length) {
+  if (!cars.length) {
     sfx.setSiren(0);
     sfx.setEngine(Math.min(0.05, 0.05 / (1 + Math.hypot(o.x + 4.4, o.z + 3) * 0.25)));
     return;
   }
-  let car = w.cars[0]!;
-  for (const c of w.cars) if (dist(c) < dist(car)) car = c;
+  let car = cars[0]!;
+  let loud: (typeof cars)[number] | null = null;
+  for (const c of cars) {
+    if (dist(c) < dist(car)) car = c;
+    if (c.siren && (!loud || dist(c) < dist(loud))) loud = c;
+  }
   const rev = Math.min(1, Math.abs(car.speed) / 24);
   sfx.setEngine(Math.min(0.08, (0.05 + rev * 0.05) / (1 + dist(car) * 0.25)), rev);
-  let siren = Infinity;
-  for (const c of w.cars) if (c.siren) siren = Math.min(siren, dist(c));
-  sfx.setSiren(siren < Infinity ? 1 / (1 + siren * 0.08) : 0);
+  if (!loud) return sfx.setSiren(0);
+  const under = clipsPlaying() > 0 ? SIREN_UNDER : 1;
+  sfx.setSiren(
+    under / (1 + dist(loud) * 0.08),
+    { x: loud.pos.x, y: loud.pos.y + 1.6, z: loud.pos.z },
+    passingPitch(loud, o),
+  );
 }
