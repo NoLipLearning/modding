@@ -26,7 +26,7 @@ import { DT, type DriverState, type PlayerInput, type World } from './types';
 import { secretToUse, useSecret } from './secrets';
 import { spikeHint, useSpikes } from './spikes';
 import { reviveHint, updateOfficerDown } from './officerDown';
-import { sceneHasCall, sceneUse, useScene } from './scene';
+import { sceneHasCall, sceneUse, talkedOut, useScene } from './scene';
 import { canPet, DOG_NAME, petDog } from './k9';
 import { canSendDog, sendDog } from './k9Chase';
 import { playingDead } from './driver/wildcards';
@@ -248,7 +248,8 @@ export function updateInteractions(world: World, input: PlayerInput): void {
       world.driver.onFeet = world.driver.state === 'hands_up';
       setState(world, 'cuffed');
       world.events.push({ t: world.t, type: 'cuffed' });
-      driverSay(world, 'Man, this is messed up.', true);
+      // A man who has just had the whole talk has said his piece about it.
+      if (!talkedOut(world)) driverSay(world, 'Man, this is messed up.', true);
       officerSay(
         world,
         `Dispatch, ${world.officer.ai ? (world.officer.name ?? 'Unit 14') : 'Unit 12'}, one in custody.`,

@@ -79,6 +79,22 @@ export function promptDue(world: World): boolean {
   return s.prompts < PROMPT_MAX && world.t - s.from >= (s.prompts ? PROMPT_EVERY : PROMPT_S);
 }
 
+/**
+ * Not once it is over, and not from a man in the middle of a robbery: he has no question for the police
+ * until one of them has spoken to him or he has given up.
+ */
+function wouldAsk(world: World): boolean {
+  const d = world.driver;
+  if (world.mission.ended) return false;
+  if (
+    !world.incident.shootout ||
+    d.lastCmd > 0 ||
+    ['hands_up', 'kneeling', 'prone', 'cuffed'].includes(d.state)
+  )
+    return true;
+  return world.events.some((e) => e.type === 'speak' && e.who === 'officer' && e.to === 'driver');
+}
+
 /** Once a tick, after the floor. */
 export function updateSilence(world: World): void {
   const f = world.floor;
@@ -147,7 +163,7 @@ export function updateSilence(world: World): void {
   }
 
   // Nothing said to them for a long while: they ask what happens now.
-  if (promptDue(world) && quiet >= PROMPT_GAP) {
+  if (promptDue(world) && quiet >= PROMPT_GAP && wouldAsk(world)) {
     const text = pick(world, COMMON.prompts[mood], 23);
     if (!text) return;
     s.prompts++;

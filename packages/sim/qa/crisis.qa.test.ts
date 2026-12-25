@@ -54,7 +54,8 @@ describe('the man by the pond', () => {
   });
   test('crowded, he asks for room and goes quiet; given it, he goes on sooner', () => {
     const next = (w: World) => {
-      const line = w.events.filter((e) => 'text' in e && e.text);
+      // What is only noted for the record (the briefing, once they are talking) is not said out loud.
+      const line = w.events.filter((e) => 'text' in e && e.text && !('heard' in e && e.heard));
       const i = line.findIndex((e) => (e as { text: string }).text === 'Can you go back a little? Please.');
       expect(i).toBeGreaterThanOrEqual(0);
       return line[i + 1]!.t - line[i]!.t;
