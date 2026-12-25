@@ -2,6 +2,7 @@ import { stepBodies } from './bodies';
 import { standClear } from './personalSpace';
 import { updateCarHits } from './carHit';
 import { bandaging, updateWounds } from './officerWounds';
+import { placeSwarm, swarmHash, updateSwarm } from './swarm';
 import { placeCritters, updateCritters } from './critters';
 import { fpvFlying, fpvHash, placeFpv, standBeside, updateFpv } from './fpv';
 import { planK9, updateK9 } from './k9';
@@ -418,6 +419,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   // The story is the main suspect's: a lookout or second suspect has none of their own yet.
   placeStopCar(world);
   placeCritters(world);
+  placeSwarm(world);
   startStage(world);
   placeFpv(world);
   if (opts.horde) startHorde(world);
@@ -610,6 +612,8 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
     updateFpv(world, inputs[0] ?? idleInput(world.officer));
     inputs = [idleInput(world.officer), ...inputs.slice(1)];
   }
+  // The picture is still outside, coming in: nobody walks off meanwhile.
+  if (world.swarm?.phase === 'open') inputs = world.officers.map((o) => idleInput(o));
   world.officers.forEach((o, i) => {
     asOfficer(world, i, () => {
       // The backup officer thinks for himself; everyone else is a player.
@@ -743,6 +747,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateHide(world);
   updateK9(world);
   updateCritters(world);
+  updateSwarm(world);
   world.officers.forEach((o, i) => !o.ai && asOfficer(world, i, () => updateRooms(world)));
   updateScene(world);
   updateBreakOut(world);
@@ -917,6 +922,7 @@ export function stateHash(world: World): string {
       : []),
     ...world.walkers.flatMap((w) => [w.pos.x, w.pos.z, w.life?.phase ?? '', w.life?.goal?.dest ?? -1]),
     ...(world.fpv ? fpvHash(world.fpv) : []),
+    ...(world.swarm ? swarmHash(world.swarm) : []),
     ...(world.critters
       ? [
           world.critters.rng,

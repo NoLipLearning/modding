@@ -101,6 +101,9 @@ import { createPieceMusic, musicPiece } from './audio/pieceMusic';
 import { smokeSeen } from './render/smokeEye';
 import { createFleetSound } from './audio/fleetSound';
 import { createFpvSound } from './audio/fpvSound';
+import { createSwarmSound } from './audio/swarmSound';
+import { swarmOpen, swarmZoom, ZOOM_FOV } from './swarmCam';
+import { swarmHud } from './hud/swarmHud';
 import { fpvMarks } from './hud/fpvMarks';
 import { fpvCamera } from './fpvCam';
 import { createFireSound, WET_S, yellerName } from './audio/fireSound';
@@ -284,6 +287,7 @@ export function createPlay(d: PlayDeps) {
   const fireSound = createFireSound();
   const fleetSound = createFleetSound();
   const fpvSound = createFpvSound();
+  const swarmSound = createSwarmSound();
   let fpvWas = false;
   const bodyFalls = createBodyFalls(sfx.thud);
   /** When the fire department last hosed our own lens. */
@@ -876,6 +880,7 @@ export function createPlay(d: PlayDeps) {
     fireSound.event(e, w.officer.pos, w.incident.id);
     fleetSound.event(e, mine(e));
     fpvSound.event(e);
+    swarmSound.event(e);
     smallSound(e, mine(e) ? undefined : matePos(w, e));
     switch (e.type) {
       case 'soaked':
@@ -1158,6 +1163,25 @@ export function createPlay(d: PlayDeps) {
         d.views.animalHit(e);
         gore.applyEvent(e, d.views.driver);
         if (mine(e) && e.by !== 'car' && !(e.type === 'k9Hit' && e.from === 'driver')) sfx.hitConfirm();
+        break;
+      case 'swarmHit':
+        d.views.animalHit(e);
+        if (mine(e)) sfx.hitConfirm();
+        break;
+      case 'swarmBoom': {
+        d.views.animalHit(e);
+        // The whole roof feels a close one.
+        const far = Math.hypot(e.at.x - w.officer.pos.x, e.at.y - 1, e.at.z - w.officer.pos.z);
+        const k = Math.max(0, 1 - far / 26) * (e.what === 'scrap' ? 0.3 : 1) * d.settings.camFx;
+        if (k > 0) input.kick(0.035 * k, (Math.random() - 0.5) * 0.06 * k);
+        break;
+      }
+      case 'swarmHurt':
+        if (!mine(e)) break;
+        damage = 0.8;
+        hitMarks.push({ x: e.at.x, z: e.at.z, age: 0 });
+        chest.rattle(1);
+        sfx.voice(['officer_hurt'], undefined, 0.8, 0.8);
         break;
       case 'critterFood':
       case 'critterWave':
@@ -1646,6 +1670,7 @@ export function createPlay(d: PlayDeps) {
         d.views.setBig(high);
         d.views.applyFrame(f);
         raccoonChatter(f.critters, f.t, f.officer.pos);
+        d.views.applySwarm(f, w.incident.swarm?.targets ?? []);
         d.views.strips.setGhost(stripGhost(w, net ? net.me : 0));
         const own = net ? ownFrame(f) : f.officer;
         // Other players, and the backup officer once he's on the call.
@@ -1659,7 +1684,15 @@ export function createPlay(d: PlayDeps) {
         const r = rig.update(own, input.paused ? 0 : dt, d.settings.camFx);
         const cam = d.views.camera;
         // The sprint kick widens the view a touch (plan 16 Track M); the setting is the base.
-        const fov = d.settings.fov + Math.round(r.fovKick * 10) / 10;
+        // The first wave is a long way off: the picture closes in on it, and turns that way by itself.
+        const zoom = own.alive && !own.lying ? swarmZoom(f, r.pos) : undefined;
+        if (zoom) {
+          const o = w.officer;
+          const ease = Math.min(1, dt * 3.2) * zoom.k;
+          input.face(o.yaw + wrapAngle(zoom.yaw - o.yaw) * ease, o.pitch + (zoom.pitch - o.pitch) * ease);
+        }
+        const base = d.settings.fov + (ZOOM_FOV - d.settings.fov) * (zoom?.k ?? 0);
+        const fov = Math.round((base + r.fovKick) * 10) / 10;
         if (cam.fov !== fov) {
           cam.fov = fov;
           cam.updateProjectionMatrix();
@@ -1703,6 +1736,17 @@ export function createPlay(d: PlayDeps) {
           o.root.rotation.y = f.officer.yaw + Math.PI;
           d.views.drawOfficer(o, 0, f.officer, f, false);
         }
+        // The call opens outside, on the building, and comes up over the wall to the officer.
+        const flyIn =
+          f.swarm?.phase === 'open' && !seen ? Math.min(1, f.t / (w.incident.swarm?.open || 1)) : undefined;
+        if (flyIn !== undefined) {
+          swarmOpen(cam, flyIn);
+          const o = d.views.officer;
+          o.root.visible = flyIn < 0.93;
+          o.root.position.set(f.officer.pos.x, f.officer.pos.y, f.officer.pos.z);
+          o.root.rotation.y = f.officer.yaw + Math.PI;
+          d.views.drawOfficer(o, 0, f.officer, f, false);
+        }
         if (f.fpv || fpvWas) d.views.applyFpv(f, !!drone && drone.phase !== 'open');
         fpvWas = !!f.fpv;
         d.views.sceneProps.apply(w.incident, w.events, w.t);
@@ -1721,6 +1765,7 @@ export function createPlay(d: PlayDeps) {
         fireSound.update(f);
         fleetSound.update(f);
         fpvSound.update(f, !!drone && drone.phase !== 'open');
+        swarmSound.update(f, cam.position);
         const now = w.frames[n - 1];
         if (now) bodyFalls.update(now);
         const rd = w.officer.reloadUntil - w.t;
@@ -1768,7 +1813,7 @@ export function createPlay(d: PlayDeps) {
         showBulge(w);
         showProps(w);
         // Both hands are on the patient: the weapon is out of sight until the dressing is on.
-        if (gore.aiding() || drone) chest.camOff(1, 0, 0);
+        if (gore.aiding() || drone || flyIn !== undefined || (zoom && zoom.k > 0.12)) chest.camOff(1, 0, 0);
         tasers.after(w, input.paused ? 0 : dt);
         cues.update(
           {
@@ -1827,7 +1872,8 @@ export function createPlay(d: PlayDeps) {
             angVel: r.angVel * d.settings.camFx,
             rollShutter: r.rollShutter * d.settings.camFx,
             fx: d.settings.camFx,
-            flash,
+            // Hundreds of rounds at a bright sky: a full flash for each would be a strobe.
+            flash: f.swarm ? flash * 0.22 : flash,
             recon: false,
             drops: gore.lens,
             trip,
@@ -1875,7 +1921,11 @@ export function createPlay(d: PlayDeps) {
           waypoint = { wp, spot: waypointScreen(at, !ahead, side), side, dist: Math.hypot(dx, dz) };
         }
         setTextScale(d.settings.textScale);
+        if (f.swarm) cam.updateMatrixWorld();
+        const sky = f.swarm && !seen ? swarmHud(w, f, cam, own.yaw, project, d.settings.camFx) : undefined;
         drawPlayHud(d.renderer.ctx, w, {
+          ...(sky && !input.paused ? { swarm: sky } : {}),
+          ...(flyIn !== undefined && !input.paused ? { flyIn: true } : {}),
           ...(drone
             ? {
                 fpv: {

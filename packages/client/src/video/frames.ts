@@ -1,5 +1,5 @@
 import { lerp, wrapAngle } from '@ci/shared';
-import { fpvBetween, swing, type Frame } from '@ci/sim';
+import { fpvBetween, swarmBetween, swing, type Frame } from '@ci/sim';
 
 /** Index of the last frame at or before t (binary search). */
 export function frameIndex(frames: readonly Frame[], t: number): number {
@@ -177,6 +177,7 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
     ...(a.ems ? { ems: lerpEms(a.ems, b.ems, at) } : {}),
     ...(a.k9 ? { k9: lerpK9(a.k9, b.k9, at) } : {}),
     ...(a.critters ? { critters: a.critters } : {}),
+    ...(a.swarm ? { swarm: swarmBetween(a.swarm, b.swarm, at) } : {}),
     ...(a.fpv ? { fpv: fpvBetween(a.fpv, b.fpv, at) } : {}),
     ...(a.fires ? { fires: a.fires } : {}),
     ...(a.fireLines ? { fireLines: a.fireLines } : {}),

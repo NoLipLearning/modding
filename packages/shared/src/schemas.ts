@@ -234,6 +234,11 @@ export const LevelSchema = z.object({
   /** What's drawn under everything: the original roadside scene (default) or a plain lot. */
   ground: z.enum(['route', 'plain']).optional(),
   /**
+   * The level is the flat roof of a building: 0 is the roof, and everything outside `area` is `drop` metres
+   * lower. Shots, wrecks and things thrown over the edge go all the way down; a parapet keeps people on it.
+   */
+  roof: z.object({ area: Aabb2S, drop: z.number().positive() }).strict().optional(),
+  /**
    * Hills: heights (m, 0 or more) on a square grid from the corner `at`, one row per step along z. People, bodies,
    * shots and the drawn ground all follow it. Left out, the level is flat. Cars and paths ignore it.
    */
@@ -849,6 +854,44 @@ export const IncidentSchema = z
         from: z.array(XZ).min(1),
         big: z.number().int().min(0).optional(),
         carYaw: z.number().optional(),
+      })
+      .strict()
+      .optional(),
+    /**
+     * Waves of drones after a building (see sim `swarm.ts`). `targets` are what they fly into, `from` where they
+     * come from, `waves` how many of each kind and how many are up at once. The camera flies in for `open` seconds,
+     * then the flag `arrived` goes up. The flag `ready` starts the next wave (it comes by itself after a while).
+     * Raised: `swarmOn` while a wave is up, `clear1`, `clear2`..., `swarmDone` after the last, `dataDown` when the
+     * building has had enough. Listened to: `giveRifle`, `giveShotgun`, `gens`, `townPower`, `deluge`, `unplug`.
+     */
+    swarm: z
+      .object({
+        open: z.number().min(0),
+        targets: z
+          .array(
+            z
+              .object({
+                id: z.string(),
+                kind: z.enum(['generator', 'chiller', 'tank']),
+                at: Vec3S,
+              })
+              .strict(),
+          )
+          .min(1),
+        from: z.array(XZ).min(1),
+        waves: z
+          .array(
+            z
+              .object({
+                racer: z.number().int().min(0),
+                bomber: z.number().int().min(0).optional(),
+                boss: z.number().int().min(0).optional(),
+                up: z.number().int().min(1).max(16),
+                from: z.array(z.number().int().min(0)).min(1),
+              })
+              .strict(),
+          )
+          .min(1),
       })
       .strict()
       .optional(),

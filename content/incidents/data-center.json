@@ -1,0 +1,781 @@
+{
+  "id": "data-center",
+  "walkOns": false,
+  "title": "Ninety Percent of the Water",
+  "mission": 240,
+  "level": "data-center",
+  "site": { "kind": "dataCenter" },
+  "place": "Stillwater Data Center",
+  "when": ["day"],
+  "clock": "15:41:10",
+  "longGun": "warranted",
+  "swarm": {
+    "open": 10,
+    "targets": [
+      { "id": "gen1", "kind": "generator", "at": { "x": 23.5, "y": 3.4, "z": -15 } },
+      { "id": "gen2", "kind": "generator", "at": { "x": 23.5, "y": 3.4, "z": -7 } },
+      { "id": "gen3", "kind": "generator", "at": { "x": 23.5, "y": 3.4, "z": 1 } },
+      { "id": "gen4", "kind": "generator", "at": { "x": 23.5, "y": 3.4, "z": 9 } },
+      { "id": "chiller1", "kind": "chiller", "at": { "x": -21, "y": 2.6, "z": 17.6 } },
+      { "id": "chiller2", "kind": "chiller", "at": { "x": -13.5, "y": 2.6, "z": 17.6 } },
+      { "id": "chiller3", "kind": "chiller", "at": { "x": -6, "y": 2.6, "z": 17.6 } },
+      { "id": "chiller4", "kind": "chiller", "at": { "x": 1.5, "y": 2.6, "z": 17.6 } },
+      { "id": "chiller5", "kind": "chiller", "at": { "x": -27.4, "y": 2.6, "z": -3.5 } },
+      { "id": "chiller6", "kind": "chiller", "at": { "x": -27.4, "y": 2.6, "z": 4 } },
+      { "id": "tank1", "kind": "tank", "at": { "x": -28.4, "y": 11, "z": -16 } },
+      { "id": "tank2", "kind": "tank", "at": { "x": -24.1, "y": 11, "z": -16.6 } },
+      { "id": "tank3", "kind": "tank", "at": { "x": -19.8, "y": 11, "z": -16 } }
+    ],
+    "from": [
+      { "x": -6, "z": -150 },
+      { "x": 150, "z": -20 },
+      { "x": -150, "z": 10 },
+      { "x": 20, "z": 150 },
+      { "x": -110, "z": -120 }
+    ],
+    "waves": [
+      { "racer": 10, "up": 7, "from": [0] },
+      { "racer": 20, "up": 9, "from": [1, 2] },
+      { "racer": 16, "bomber": 3, "up": 9, "from": [3, 0, 2] },
+      { "racer": 20, "bomber": 3, "boss": 1, "up": 11, "from": [4, 1, 3, 0, 2] }
+    ]
+  },
+  "briefing": {
+    "rows": [
+      { "k": "Time", "v": "15:41 · Day shift" },
+      { "k": "Location", "v": "Stillwater Data Center, 1 Cloud Way. The roof" },
+      { "k": "Caller", "v": "Site manager. Drones are attacking the building" },
+      { "k": "Note", "v": "Uses 90% of the town's water. Pays 80% of the town's taxes. Be polite" }
+    ],
+    "caption": "Drones at the data center"
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. At approximately 3:41 p.m., an officer responded to the Stillwater Data Center, which was being attacked by drones. The data center uses ninety percent of the town's water and pays most of its taxes. The following video was captured by the officer's body-worn camera.",
+  "roles": {
+    "driver": {
+      "exitAfter": [900, 900],
+      "seat": "kipStart",
+      "onFoot": true,
+      "label": "Kip",
+      "temper": "nervous",
+      "look": {
+        "sex": "m",
+        "skin": 14922641,
+        "top": 4872810,
+        "bottom": 9075810,
+        "hair": 5914672,
+        "build": "slim",
+        "glasses": true,
+        "hairdo": "short"
+      }
+    }
+  },
+  "intents": { "fight": 0, "comply": 1, "flee": 0 },
+  "asHappened": { "intent": "comply" },
+  "twists": [
+    { "id": "fakeSurrender", "odds": 0.1, "intents": ["fight"] },
+    { "id": "stall", "odds": 0.1, "intents": ["fight"] }
+  ],
+  "maxTwists": 1,
+  "beats": [],
+  "reachItem": { "fight": "phone", "comply": "phone", "flee": "phone" },
+  "dispatch": [
+    { "at": 0.3, "text": "Twelve, the data center's calling. Somebody's flying drones into the building." },
+    {
+      "at": 4.8,
+      "text": "They use ninety percent of our water, but they pay all the taxes. So, you know. Be nice."
+    }
+  ],
+  "lines": {
+    "agit": [
+      "Is that one? Is that a bird?",
+      "I went to school for lighting.",
+      "I have a badge. It just opens doors."
+    ],
+    "gunOut": [
+      "Oh. Okay. Is that for them?",
+      "You're gonna point that up, right?",
+      "I sign for that one. Please don't lose that one."
+    ],
+    "reach": [
+      "It's my phone. It's buzzing.",
+      "I'm getting my badge. For the door.",
+      "It's a granola bar. Sorry. I'm stressed."
+    ],
+    "recording": [
+      "Legal's gonna want a copy of that.",
+      "Can you not film the sign?",
+      "Is that on? My mom watches these."
+    ],
+    "stall": [
+      "Hang on, I'm getting an email.",
+      "Can I finish this first? It's a chat with Legal.",
+      "One second. It's making me do the passcode."
+    ],
+    "refuse": [
+      "I can't. I'd have to ask Legal.",
+      "No, I'm on shift.",
+      "I don't think you can do that on a roof."
+    ],
+    "yelled": [
+      "Okay! I'm sorry! I don't know why!",
+      "Why are you yelling? I called you!",
+      "Okay! God! Okay!"
+    ],
+    "calmOk": ["Okay. I'm okay.", "Yeah. Yeah, no, you're right.", "Thanks. Nobody's asked me that today."],
+    "calmMeh": [
+      "I'm calm. This is me calm.",
+      "I'll be calm when there's less of them.",
+      "I'm breathing. It smells like diesel."
+    ],
+    "explainOk": [
+      "Okay. That makes sense.",
+      "Oh. Okay. I can put that in the report.",
+      "Sure. Yeah. I'd do that too."
+    ],
+    "explainNo": [
+      "I don't think that's in the contract.",
+      "I'm gonna have to run that by somebody.",
+      "No, I heard you. I just don't get it."
+    ]
+  },
+  "pain": {
+    "driver": {
+      "shot": ["Aah! Oh my God! I'm on your side!", "Aah! You shot me? I called you!"],
+      "hit": ["Ow! What was that for?", "Ow! I'm the manager!"],
+      "tased": ["Aah! Turn it off! Turn it off!"],
+      "sprayed": ["Aah! My eyes! I need water! We have water!"],
+      "held": ["Ow! My shoulder!", "I called you guys!"],
+      "running": ["I'm going inside!"],
+      "charging": ["Get off the roof!"],
+      "givesUp": ["Okay! Okay. I'm down."]
+    }
+  },
+  "talk": ["calm", "arrest"],
+  "radio": ["shotsFired"],
+  "objectives": [
+    {
+      "id": "kip",
+      "text": "Talk to Kip",
+      "done": {
+        "any": [
+          { "flag": "swarmOn" },
+          { "flag": "clear1" },
+          { "any": [{ "event": "cuffed" }, { "event": "down" }] }
+        ]
+      }
+    },
+    {
+      "id": "first",
+      "text": "Shoot down the drones",
+      "optional": true,
+      "now": "swarmOn",
+      "done": { "flag": "clear1" }
+    },
+    {
+      "id": "hold",
+      "text": "Keep the data center online",
+      "done": { "flag": "swarmDone" },
+      "failed": { "any": [{ "flag": "dataDown" }, { "event": "officerDown" }] }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "hides",
+      "when": { "flag": "swarmOn" },
+      "do": [{ "act": { "who": "driver", "do": "walk", "to": "kipSafe", "stop": 0.3 } }]
+    },
+    {
+      "id": "back1",
+      "when": { "event": "swarmClear", "where": { "n": 1 } },
+      "do": [{ "act": { "who": "driver", "do": "walk", "to": "kipStart", "stop": 0.3 } }]
+    },
+    {
+      "id": "back2",
+      "when": { "event": "swarmClear", "where": { "n": 2 } },
+      "do": [{ "act": { "who": "driver", "do": "walk", "to": "kipStart", "stop": 0.3 } }]
+    },
+    {
+      "id": "back3",
+      "when": { "event": "swarmClear", "where": { "n": 3 } },
+      "do": [{ "act": { "who": "driver", "do": "walk", "to": "kipStart", "stop": 0.3 } }]
+    },
+    {
+      "id": "wave2",
+      "when": { "event": "swarmWave", "where": { "n": 2 } },
+      "do": [{ "act": { "who": "driver", "do": "walk", "to": "kipSafe", "stop": 0.3 } }]
+    },
+    {
+      "id": "wave3",
+      "when": { "event": "swarmWave", "where": { "n": 3 } },
+      "do": [
+        { "act": { "who": "driver", "do": "walk", "to": "kipSafe", "stop": 0.3 } },
+        {
+          "say": {
+            "who": "dispatch",
+            "text": "Twelve, we've got people parking on the highway to watch. Do you need anything?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wave4",
+      "when": { "event": "swarmWave", "where": { "n": 4 } },
+      "do": [{ "act": { "who": "driver", "do": "walk", "to": "kipSafe", "stop": 0.3 } }]
+    },
+    {
+      "id": "gen",
+      "when": { "event": "swarmBoom", "where": { "what": "generator" } },
+      "do": [{ "say": { "who": "driver", "text": "Not the generators! Those are leased!" } }]
+    },
+    {
+      "id": "tank",
+      "when": { "event": "swarmBoom", "where": { "what": "tank" } },
+      "do": [{ "say": { "who": "driver", "text": "The water! That's the good water!" } }]
+    },
+    {
+      "id": "chill",
+      "when": { "event": "swarmBoom", "where": { "what": "chiller" } },
+      "do": [{ "say": { "who": "driver", "text": "It's getting warm in there! It can't be warm!" } }]
+    },
+    {
+      "id": "flat",
+      "when": { "event": "swarmHurt" },
+      "do": [{ "say": { "who": "driver", "text": "Are you dead? Please don't be dead!" } }]
+    },
+    {
+      "id": "pulled",
+      "when": { "event": "swarmUnplug" },
+      "do": [{ "say": { "who": "driver", "text": "I got it! I pulled the plug! I pulled a few plugs!" } }]
+    },
+    {
+      "id": "nobodyLeft",
+      "when": {
+        "all": [
+          { "any": [{ "flag": "swarmDone" }, { "flag": "dataDown" }] },
+          { "any": [{ "event": "cuffed" }, { "event": "down" }] }
+        ]
+      },
+      "do": [{ "end": 9, "reason": "cleared" }]
+    }
+  ],
+  "grading": { "goodEndings": ["talked", "ems", "aided"] },
+  "endings": [
+    {
+      "id": "dead",
+      "name": "Position Open",
+      "text": "The site manager did not survive the defense of the site. His badge still works.",
+      "when": { "dead": true }
+    },
+    {
+      "id": "arrested",
+      "name": "Access Revoked",
+      "text": "The department arrested the man who called. He is the only one who knows the password.",
+      "when": { "cuffed": true }
+    },
+    {
+      "id": "dark",
+      "name": "Water Pressure",
+      "text": "The data center went dark at 3:52. By four o'clock every shower in town worked. The mayor called it a tragedy and went home to take one.",
+      "when": { "flag": "dataDown" }
+    },
+    {
+      "id": "unplugged",
+      "name": "Service Outage",
+      "text": "The drones were being flown by the building they were attacking. The customer has been offered a credit.",
+      "when": { "flag": "unplug" }
+    },
+    {
+      "id": "powered",
+      "name": "Load Sharing",
+      "text": "The data center stayed on. The rest of town is expected back by the weekend.",
+      "when": { "flag": "townPower" }
+    },
+    {
+      "id": "soaked",
+      "name": "Shared Resource",
+      "text": "The drones were put out with the town's water. Residents have been asked to think about why they need any.",
+      "when": { "flag": "soaked" }
+    },
+    {
+      "id": "held",
+      "name": "Ninety-Nine Point Nine",
+      "text": "The data center never went down. Nobody in town has noticed.",
+      "when": {}
+    }
+  ],
+  "stage": { "pieces": [], "people": { "driver": { "do": "stand", "to": "officer" } } },
+  "scenes": [
+    {
+      "id": "roof",
+      "when": { "flag": "arrived" },
+      "within": 70,
+      "first": true,
+      "start": "hello",
+      "ignores": ["gun", "order", "shot"],
+      "if": ["arrived", "!swarmOn", "!clear1"],
+      "nodes": [
+        {
+          "id": "hello",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Hi. Kip. I'm the site manager. Are there more of you coming?",
+              "acting": "alarmed"
+            }
+          ],
+          "fork": {
+            "choices": [
+              { "label": "Just me", "next": "one", "say": "Just me." },
+              { "label": "What's going on?", "next": "what", "say": "What's going on?" },
+              {
+                "label": "Is this where our water goes?",
+                "next": "water",
+                "say": "Is this where all our water goes?"
+              },
+              { "label": "What is this place?", "next": "do", "say": "What do you even do here?" }
+            ]
+          }
+        },
+        {
+          "id": "one",
+          "steps": [{ "who": "driver", "say": "Okay. No, that's, okay. That's one.", "acting": "dreading" }],
+          "next": "cabinet"
+        },
+        {
+          "id": "what",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "So somebody flew a drone into the lobby this morning. And then it was two. And now the guard says there's a lot.",
+              "acting": "alarmed"
+            }
+          ],
+          "next": "cabinet"
+        },
+        {
+          "id": "water",
+          "steps": [
+            { "act": { "who": "driver", "do": "point", "to": "tankLook" } },
+            {
+              "who": "driver",
+              "say": "Not all of it. Ninety percent. But we try to recycle it, it's on the tanks."
+            },
+            { "who": "officer", "say": "My shower drips." },
+            { "who": "driver", "say": "Yeah. We get a lot of letters.", "acting": "sheepish" }
+          ],
+          "next": "cabinet"
+        },
+        {
+          "id": "cabinet",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I can't shoot at them. Legal says it's an aircraft. But there's a gun cabinet. I'm not supposed to know about the cabinet.",
+              "acting": "evasive"
+            }
+          ],
+          "fork": {
+            "choices": [
+              { "label": "Give me the shotgun", "next": "shotgun", "say": "Give me the shotgun." },
+              { "label": "Give me the rifle", "next": "rifle", "say": "Give me the rifle." },
+              { "label": "I brought my own", "next": "own", "say": "I brought my own." }
+            ]
+          }
+        },
+        {
+          "id": "shotgun",
+          "steps": [
+            { "flag": "giveShotgun" },
+            { "act": { "who": "driver", "do": "point", "to": "ammoCrate" } },
+            { "who": "driver", "say": "Okay. The shells are in the crate. That one, by the, yeah." }
+          ],
+          "next": "here"
+        },
+        {
+          "id": "rifle",
+          "steps": [
+            { "flag": "giveRifle" },
+            { "act": { "who": "driver", "do": "point", "to": "ammoCrate" } },
+            { "who": "driver", "say": "Okay. That one's really loud. There's more bullets in the crate." }
+          ],
+          "next": "here"
+        },
+        {
+          "id": "own",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "You sure? He said a lot. He's not a guy who says a lot.",
+              "acting": "alarmed"
+            }
+          ],
+          "next": "here"
+        },
+        {
+          "id": "do",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Pictures, mostly. You type in a dog and you get a dog. You can put a hat on it."
+            }
+          ],
+          "next": "cabinet"
+        },
+        {
+          "id": "here",
+          "steps": [
+            { "act": { "who": "driver", "do": "point", "to": "northEdge" } },
+            { "who": "driver", "say": "Oh. Oh God, that's them. North side.", "acting": "terrified" },
+            { "flag": "ready" },
+            {
+              "who": "driver",
+              "say": "Here, we have a tracking thing. It's a free trial. It puts triangles on them."
+            },
+            { "act": { "who": "driver", "do": "walk", "to": "kipSafe", "stop": 0.3 } }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "trial",
+      "when": { "flag": "arrived" },
+      "within": 70,
+      "start": "off",
+      "ignores": ["gun", "order", "shot"],
+      "if": ["clear1", "!swarmOn", "!clear2"],
+      "nodes": [
+        {
+          "id": "off",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Did yours go off? Mine went off. It says the trial's over and it wants a card.",
+              "acting": "confused"
+            }
+          ],
+          "fork": {
+            "choices": [
+              { "label": "So put in a card", "next": "card", "say": "So put in a card." },
+              { "label": "I'll do it without", "next": "without", "say": "I'll do it without." }
+            ]
+          }
+        },
+        {
+          "id": "card",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's four thousand a month. I can sign for fifty.",
+              "acting": "sheepish"
+            }
+          ],
+          "next": "power"
+        },
+        {
+          "id": "without",
+          "steps": [{ "who": "driver", "say": "Okay. I mean, I couldn't. But okay." }],
+          "next": "power"
+        },
+        {
+          "id": "power",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "They got the power line, though. I can start the diesels, but we're a green facility. It's on the sign.",
+              "acting": "alarmed"
+            }
+          ],
+          "fork": {
+            "choices": [
+              { "label": "Start the diesels", "next": "diesel", "say": "Start the diesels." },
+              { "label": "Take the town's power", "next": "town", "say": "Take the town's power." },
+              {
+                "label": "What if it goes down?",
+                "next": "down",
+                "say": "What happens if this place goes down?",
+                "once": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "down",
+          "steps": [
+            { "who": "driver", "say": "For you? Nothing. I think the water comes back." },
+            { "who": "officer", "say": "What?", "gap": 0.1 },
+            { "who": "driver", "say": "Nothing.", "acting": "evasive" }
+          ],
+          "next": "pick"
+        },
+        {
+          "id": "pick",
+          "steps": [],
+          "fork": {
+            "choices": [
+              { "label": "Start the diesels", "next": "diesel", "say": "Start the diesels." },
+              { "label": "Take the town's power", "next": "town", "say": "Take the town's power." }
+            ]
+          }
+        },
+        {
+          "id": "diesel",
+          "steps": [
+            { "flag": "gens" },
+            {
+              "who": "driver",
+              "say": "Okay. They're painted green. That's what the sign's about.",
+              "acting": "evasive"
+            }
+          ],
+          "next": "more"
+        },
+        {
+          "id": "town",
+          "steps": [
+            { "flag": "townPower" },
+            { "who": "driver", "say": "Can I do that? Oh. Yeah, it's in the contract." },
+            { "wait": 0.6 },
+            { "who": "dispatch", "say": "Twelve, the lights just went out down here. Is that you?" }
+          ],
+          "next": "more"
+        },
+        {
+          "id": "more",
+          "steps": [
+            { "who": "driver", "say": "There's more. They're on both sides now." },
+            { "flag": "ready" }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "tanks",
+      "when": { "flag": "arrived" },
+      "within": 70,
+      "start": "hot",
+      "ignores": ["gun", "order", "shot"],
+      "if": ["clear2", "!swarmOn", "!clear3"],
+      "nodes": [
+        {
+          "id": "hot",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "They run hot, right? Drones? I could open the tanks. Just get everything wet. It'd slow them down.",
+              "acting": "alarmed"
+            }
+          ],
+          "fork": {
+            "choices": [
+              { "label": "Do it", "next": "wet", "say": "Do it." },
+              { "label": "That's people's water", "next": "no", "say": "That's people's water." }
+            ]
+          }
+        },
+        {
+          "id": "wet",
+          "steps": [
+            { "flag": "soaked" },
+            { "flag": "deluge" },
+            {
+              "who": "driver",
+              "say": "Okay. That's, um. That's Elm Heights till about Thursday.",
+              "acting": "sheepish"
+            }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "no",
+          "steps": [
+            { "who": "driver", "say": "Right. No, totally. I'd feel terrible." },
+            { "wait": 1 },
+            { "who": "driver", "say": "So is that a no?" }
+          ],
+          "fork": {
+            "choices": [
+              { "label": "That's a no", "next": "dry", "say": "That's a no." },
+              { "label": "Fine. Open them", "next": "wet", "say": "Fine. Open them." }
+            ]
+          }
+        },
+        {
+          "id": "dry",
+          "steps": [
+            { "who": "driver", "say": "Okay. No, that's good. I'm glad you said it.", "acting": "relieved" }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "go",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Here they come. Some of those are carrying something.",
+              "acting": "terrified"
+            },
+            { "flag": "ready" }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "us",
+      "when": { "flag": "arrived" },
+      "within": 70,
+      "start": "odd",
+      "ignores": ["gun", "order", "shot"],
+      "if": ["clear3", "!swarmOn", "!clear4"],
+      "nodes": [
+        {
+          "id": "odd",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "So this is weird. I looked up what's flying them, and it's us.",
+              "acting": "confused"
+            },
+            { "who": "driver", "say": "It's running downstairs. Row forty-one. They're on the good plan." }
+          ],
+          "fork": {
+            "choices": [
+              { "label": "Then unplug it", "next": "pull", "say": "Then unplug it." },
+              { "label": "It's bombing itself?", "next": "self", "say": "It's bombing its own computer?" }
+            ]
+          }
+        },
+        {
+          "id": "self",
+          "steps": [{ "who": "driver", "say": "I don't think it knows. It's just doing a really good job." }],
+          "fork": {
+            "choices": [
+              { "label": "Go unplug it", "next": "pull", "say": "Go unplug it." },
+              { "label": "Leave it. I'll shoot them", "next": "leave", "say": "Leave it. I'll shoot them." }
+            ]
+          }
+        },
+        {
+          "id": "pull",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Okay. It's a long walk. It's a really long building. Okay, I'm going.",
+              "acting": "alarmed"
+            },
+            { "flag": "unplug" },
+            { "flag": "ready" },
+            { "act": { "who": "driver", "do": "walk", "to": "kipSafe", "stop": 0.3 } }
+          ],
+          "done": true
+        },
+        {
+          "id": "leave",
+          "steps": [
+            { "who": "driver", "say": "Thank you. They just renewed.", "acting": "relieved" },
+            { "who": "driver", "say": "What is that? That's a big one.", "acting": "terrified" },
+            { "flag": "ready" },
+            { "act": { "who": "driver", "do": "walk", "to": "kipSafe", "stop": 0.3 } }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "after",
+      "when": { "flag": "arrived" },
+      "within": 70,
+      "start": "over",
+      "ignores": ["gun", "order", "shot"],
+      "if": ["swarmDone"],
+      "nodes": [
+        {
+          "id": "over",
+          "steps": [
+            { "act": { "who": "driver", "do": "walk", "to": "kipStart", "stop": 0.3 } },
+            { "who": "driver", "say": "Is that it? Is it over?", "acting": "terrified" }
+          ],
+          "fork": {
+            "choices": [
+              { "label": "That's all of them", "next": "all", "say": "That's all of them." },
+              { "label": "You okay?", "next": "okay", "say": "You okay?" }
+            ]
+          }
+        },
+        {
+          "id": "all",
+          "steps": [{ "who": "driver", "say": "Okay. Oh my God. Okay.", "acting": "relieved" }],
+          "next": "up"
+        },
+        {
+          "id": "okay",
+          "steps": [
+            { "who": "driver", "say": "I threw up in the elevator. I'm good.", "acting": "sheepish" }
+          ],
+          "next": "up"
+        },
+        {
+          "id": "up",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "We never went down. The whole time. Nobody's even gonna know.",
+              "acting": "proud"
+            }
+          ],
+          "fork": {
+            "choices": [
+              { "label": "Fix my shower", "next": "shower", "say": "Can you do something about my shower?" },
+              { "label": "Have a good one", "next": "bye", "say": "Have a good one." }
+            ]
+          }
+        },
+        { "id": "shower", "steps": [{ "who": "driver", "say": "I can put in a ticket." }], "next": "end" },
+        {
+          "id": "bye",
+          "steps": [{ "who": "driver", "say": "You too. Thanks. Drink some water." }],
+          "next": "end"
+        },
+        { "id": "end", "steps": [{ "wait": 1 }], "end": 2, "reason": "cleared" }
+      ]
+    },
+    {
+      "id": "dark",
+      "when": { "flag": "arrived" },
+      "within": 70,
+      "start": "quiet",
+      "ignores": ["gun", "order", "shot"],
+      "if": ["dataDown"],
+      "nodes": [
+        {
+          "id": "quiet",
+          "steps": [
+            { "wait": 1.5 },
+            { "who": "driver", "say": "It's so quiet. I've never heard it be quiet.", "acting": "dreading" },
+            {
+              "who": "dispatch",
+              "say": "Twelve, everybody's water just came back on. There's people out in the street."
+            }
+          ],
+          "fork": {
+            "choices": [
+              { "label": "Tell them you're welcome", "next": "welcome", "say": "Tell them you're welcome." },
+              { "label": "Is all the data gone?", "next": "gone", "say": "Is all the data gone?" }
+            ]
+          }
+        },
+        {
+          "id": "welcome",
+          "steps": [
+            { "who": "dispatch", "say": "They're dancing, Twelve. I don't think I'm gonna say anything." }
+          ],
+          "next": "end"
+        },
+        { "id": "gone", "steps": [{ "who": "driver", "say": "No, there's a copy in Ohio." }], "next": "end" },
+        { "id": "end", "steps": [{ "wait": 1 }], "end": 2, "reason": "cleared" }
+      ]
+    }
+  ]
+}

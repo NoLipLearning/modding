@@ -1,3 +1,4 @@
+import { drawSwarmHud, type SwarmHud } from './swarmHud';
 import { drawFpvHud, drawFpvKeys, type FpvMark } from './fpvHud';
 import {
   BANDAGE_S,
@@ -141,6 +142,10 @@ export type HudState = {
   dark?: boolean;
   /** Flying the drone: its own readout instead of the bodycam's. `since`: seconds of the player's own flight. */
   fpv?: { f: NonNullable<Frame['fpv']>; since: number; marks: readonly FpvMark[] };
+  /** Drones after a building: what is up, and how much of it is left. */
+  swarm?: SwarmHud;
+  /** The camera is flying in: only what is said is on the picture. */
+  flyIn?: boolean;
   /** Out for the call and watching this partner's bodycam (plan O4). */
   watching?: string;
   /** Caption text size in pixels (settings). */
@@ -175,6 +180,11 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
     drawCaptions(ctx, s.captions, w.t, undefined, s.captionPx, true);
     return;
   }
+  if (s.flyIn) {
+    drawCaptions(ctx, s.captions, w.t, undefined, s.captionPx, true);
+    return;
+  }
+  if (s.swarm) drawSwarmHud(ctx, s.swarm);
   if (s.fpv) {
     const k = s.keys ?? DEFAULT_KEYS;
     const { roles, fpv } = w.incident;

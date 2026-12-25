@@ -231,7 +231,7 @@ export function buildLevelView(
     lot.repeat.set(size / 5, size / 5);
     // Hill country is all leaf litter lying on this: lower and in smaller squares there, or it shows
     // through the leaves in big dark patches.
-    const under = level.terrain ? { y: -0.05, n: 40 } : { y: -0.01, n: 1 };
+    const under = level.terrain ? { y: -0.05, n: 40 } : { y: -0.01 - (level.roof?.drop ?? 0), n: 1 };
     lay(
       mesh(
         dryGround(level, size, under.n),

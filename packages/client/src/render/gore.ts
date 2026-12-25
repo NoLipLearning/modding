@@ -779,7 +779,7 @@ export function createGore(
       } else if (
         e.type === 'shot' &&
         e.hit?.kind === 'world' &&
-        (e.hit.tag?.startsWith('critter:') || e.hit.tag === 'k9')
+        (e.hit.tag?.startsWith('critter:') || e.hit.tag?.startsWith('drone:') || e.hit.tag === 'k9')
       ) {
         // The animal takes it (see `critterHit`), not the scenery.
       } else if (e.type === 'shot' && e.hit?.kind === 'world') {

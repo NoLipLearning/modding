@@ -371,6 +371,7 @@ export function createApp(screen: HTMLCanvasElement) {
   document
     .getElementById('spikeBtn')
     ?.addEventListener('click', () => start({ shift: { pursuitRun: true } }));
+  document.getElementById('swarmBtn')?.addEventListener('click', () => start({ mission: 'data-center' }));
   /** Done or skipped: the title screen stops pushing it. */
   const markRideAlong = () => {
     save = withTutorial(save, 'rideAlong', true);

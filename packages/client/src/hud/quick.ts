@@ -5,6 +5,7 @@ import {
   louderNext,
   quickLines,
   sceneOffers,
+  swarmUp,
   type LineId,
   type World,
 } from '@ci/sim';
@@ -88,7 +89,8 @@ export function drawQuick(
   leftTaken = false,
 ): void {
   const lines = q.lines;
-  if (!lines.length) return;
+  // Nobody is told to show their hands with a sky full of drones.
+  if (!lines.length || (swarmUp(w) && !sceneOffers(w).length)) return;
   const fresh = followUps(w);
   const sel = q.sel;
   const rowH = fs(24);

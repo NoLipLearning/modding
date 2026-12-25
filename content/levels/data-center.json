@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "id": "data-center",
+  "bounds": { "minX": -31.4, "maxX": 31.4, "minZ": -21.4, "maxZ": 21.4 },
+  "roof": { "area": { "minX": -32, "maxX": 32, "minZ": -22, "maxZ": 22 }, "drop": 13 },
+  "solids": [
+    { "minX": -32.0, "maxX": 32.0, "minZ": -22.0, "maxZ": -21.5 },
+    { "minX": -32.0, "maxX": 32.0, "minZ": 21.5, "maxZ": 22.0 },
+    { "minX": -32.0, "maxX": -31.5, "minZ": -22.0, "maxZ": 22.0 },
+    { "minX": 31.5, "maxX": 32.0, "minZ": -22.0, "maxZ": 22.0 },
+    { "minX": -31.5, "maxX": -17.5, "minZ": -21.5, "maxZ": -10.5 },
+    { "minX": 18.25, "maxX": 28.75, "minZ": -16.8, "maxZ": -13.2 },
+    { "minX": 18.25, "maxX": 28.75, "minZ": -8.8, "maxZ": -5.2 },
+    { "minX": 18.25, "maxX": 28.75, "minZ": -0.8, "maxZ": 2.8 },
+    { "minX": 18.25, "maxX": 28.75, "minZ": 7.2, "maxZ": 10.8 },
+    { "minX": -23.7, "maxX": -18.3, "minZ": 16.1, "maxZ": 19.1 },
+    { "minX": -16.2, "maxX": -10.8, "minZ": 16.1, "maxZ": 19.1 },
+    { "minX": -8.7, "maxX": -3.3, "minZ": 16.1, "maxZ": 19.1 },
+    { "minX": -1.2, "maxX": 4.2, "minZ": 16.1, "maxZ": 19.1 },
+    { "minX": -28.9, "maxX": -25.9, "minZ": -6.2, "maxZ": -0.8 },
+    { "minX": -28.9, "maxX": -25.9, "minZ": 1.3, "maxZ": 6.7 },
+    { "minX": 10.3, "maxX": 14.7, "minZ": 15.2, "maxZ": 18.8 },
+    { "minX": 3.85, "maxX": 5.35, "minZ": 4.8, "maxZ": 5.6 }
+  ],
+  "colliders": [
+    {
+      "center": { "x": 0, "y": 0.475, "z": -21.75 },
+      "half": { "x": 32.0, "y": 0.475, "z": 0.25 },
+      "tag": "wall"
+    },
+    {
+      "center": { "x": 0, "y": 0.475, "z": 21.75 },
+      "half": { "x": 32.0, "y": 0.475, "z": 0.25 },
+      "tag": "wall"
+    },
+    {
+      "center": { "x": -31.75, "y": 0.475, "z": 0 },
+      "half": { "x": 0.25, "y": 0.475, "z": 22.0 },
+      "tag": "wall"
+    },
+    {
+      "center": { "x": 31.75, "y": 0.475, "z": 0 },
+      "half": { "x": 0.25, "y": 0.475, "z": 22.0 },
+      "tag": "wall"
+    },
+    { "center": { "x": -24.5, "y": 3.5, "z": -16 }, "half": { "x": 7.0, "y": 3.5, "z": 5.5 }, "tag": "wall" },
+    {
+      "center": { "x": 23.5, "y": 1.8, "z": -15 },
+      "half": { "x": 5.25, "y": 1.8, "z": 1.8 },
+      "tag": "metal"
+    },
+    { "center": { "x": 23.5, "y": 1.8, "z": -7 }, "half": { "x": 5.25, "y": 1.8, "z": 1.8 }, "tag": "metal" },
+    { "center": { "x": 23.5, "y": 1.8, "z": 1 }, "half": { "x": 5.25, "y": 1.8, "z": 1.8 }, "tag": "metal" },
+    { "center": { "x": 23.5, "y": 1.8, "z": 9 }, "half": { "x": 5.25, "y": 1.8, "z": 1.8 }, "tag": "metal" },
+    { "center": { "x": -21, "y": 1.3, "z": 17.6 }, "half": { "x": 2.7, "y": 1.3, "z": 1.5 }, "tag": "metal" },
+    {
+      "center": { "x": -13.5, "y": 1.3, "z": 17.6 },
+      "half": { "x": 2.7, "y": 1.3, "z": 1.5 },
+      "tag": "metal"
+    },
+    { "center": { "x": -6, "y": 1.3, "z": 17.6 }, "half": { "x": 2.7, "y": 1.3, "z": 1.5 }, "tag": "metal" },
+    { "center": { "x": 1.5, "y": 1.3, "z": 17.6 }, "half": { "x": 2.7, "y": 1.3, "z": 1.5 }, "tag": "metal" },
+    {
+      "center": { "x": -27.4, "y": 1.3, "z": -3.5 },
+      "half": { "x": 1.5, "y": 1.3, "z": 2.7 },
+      "tag": "metal"
+    },
+    { "center": { "x": -27.4, "y": 1.3, "z": 4 }, "half": { "x": 1.5, "y": 1.3, "z": 2.7 }, "tag": "metal" },
+    { "center": { "x": 12.5, "y": 1.65, "z": 17 }, "half": { "x": 2.2, "y": 1.65, "z": 1.8 }, "tag": "wall" },
+    {
+      "center": { "x": 4.6, "y": 0.375, "z": 5.2 },
+      "half": { "x": 0.75, "y": 0.375, "z": 0.4 },
+      "tag": "crate"
+    },
+    {
+      "center": { "x": -28.4, "y": 10.2, "z": -16 },
+      "half": { "x": 2.0, "y": 3.2, "z": 2.0 },
+      "tag": "tank"
+    },
+    {
+      "center": { "x": -24.1, "y": 10.2, "z": -16.6 },
+      "half": { "x": 2.0, "y": 3.2, "z": 2.0 },
+      "tag": "tank"
+    },
+    { "center": { "x": -19.8, "y": 10.2, "z": -16 }, "half": { "x": 2.0, "y": 3.2, "z": 2.0 }, "tag": "tank" }
+  ],
+  "props": [
+    { "kind": "set", "pos": { "x": 0, "y": 0, "z": 0 }, "rotY": 0, "params": { "model": "dcGrounds" } },
+    { "kind": "set", "pos": { "x": 0, "y": 0, "z": 0 }, "rotY": 0, "params": { "model": "dcBuilding" } },
+    { "kind": "set", "pos": { "x": 0, "y": 0, "z": 0 }, "rotY": 0, "params": { "model": "dcRoof" } },
+    { "kind": "set", "pos": { "x": -24.5, "y": 0, "z": -16 }, "rotY": 0, "params": { "model": "dcCorner" } },
+    {
+      "kind": "set",
+      "pos": { "x": 23.5, "y": 0, "z": -15 },
+      "rotY": 0,
+      "params": { "model": "dcGenerator", "n": 1 }
+    },
+    {
+      "kind": "set",
+      "pos": { "x": 23.5, "y": 0, "z": -7 },
+      "rotY": 0,
+      "params": { "model": "dcGenerator", "n": 2 }
+    },
+    {
+      "kind": "set",
+      "pos": { "x": 23.5, "y": 0, "z": 1 },
+      "rotY": 0,
+      "params": { "model": "dcGenerator", "n": 3 }
+    },
+    {
+      "kind": "set",
+      "pos": { "x": 23.5, "y": 0, "z": 9 },
+      "rotY": 0,
+      "params": { "model": "dcGenerator", "n": 4 }
+    },
+    { "kind": "set", "pos": { "x": -21, "y": 0, "z": 17.6 }, "rotY": 0, "params": { "model": "dcChiller" } },
+    {
+      "kind": "set",
+      "pos": { "x": -13.5, "y": 0, "z": 17.6 },
+      "rotY": 0,
+      "params": { "model": "dcChiller" }
+    },
+    { "kind": "set", "pos": { "x": -6, "y": 0, "z": 17.6 }, "rotY": 0, "params": { "model": "dcChiller" } },
+    { "kind": "set", "pos": { "x": 1.5, "y": 0, "z": 17.6 }, "rotY": 0, "params": { "model": "dcChiller" } },
+    {
+      "kind": "set",
+      "pos": { "x": -27.4, "y": 0, "z": -3.5 },
+      "rotY": 1.570796,
+      "params": { "model": "dcChiller" }
+    },
+    {
+      "kind": "set",
+      "pos": { "x": -27.4, "y": 0, "z": 4 },
+      "rotY": 1.570796,
+      "params": { "model": "dcChiller" }
+    },
+    { "kind": "set", "pos": { "x": 12.5, "y": 0, "z": 17 }, "rotY": 0, "params": { "model": "dcHut" } },
+    { "kind": "set", "pos": { "x": 4.6, "y": 0, "z": 5.2 }, "rotY": 0, "params": { "model": "dcCrate" } }
+  ],
+  "points": {
+    "playerStart": { "x": 0, "y": 0, "z": 8.6 },
+    "driverSeat": { "x": 1.2, "y": 0, "z": 5.8 },
+    "driverStand": { "x": 1.2, "y": 0, "z": 5.8 },
+    "kipStart": { "x": 1.2, "y": 0, "z": 5.8 },
+    "kipSafe": { "x": 9.2, "y": 0, "z": 18.2 },
+    "northEdge": { "x": 3, "y": 0, "z": -19 },
+    "tankLook": { "x": -17, "y": 0, "z": -9 },
+    "ammoCrate": { "x": 4.6, "y": 0, "z": 5.9 },
+    "menuCam": { "x": 6, "y": 3, "z": 14 },
+    "menuLook": { "x": -14, "y": 4, "z": -12 }
+  },
+  "sites": [
+    {
+      "id": "data-center-roof",
+      "address": "Stillwater Data Center, 1 Cloud Way",
+      "kinds": ["dataCenter"],
+      "yaw": 0
+    }
+  ],
+  "env": {
+    "background": "#86b2df",
+    "fog": { "color": "#c9d8e6", "density": 0.0016 },
+    "hemi": { "sky": "#dbe8f7", "ground": "#8c8a86", "intensity": 1.45 },
+    "moon": { "color": "#fffaf2", "intensity": 2.8, "pos": { "x": -26, "y": 48, "z": 30 } }
+  },
+  "ground": "plain",
+  "surfaces": [{ "kind": "concrete", "area": { "minX": -32, "maxX": 32, "minZ": -22, "maxZ": 22 } }],
+  "lots": [],
+  "buildings": [],
+  "landmarks": [],
+  "edges": []
+}

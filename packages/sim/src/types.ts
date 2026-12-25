@@ -2,6 +2,7 @@ import type { SceneState } from './scene';
 import type { OfficerJump } from './jump';
 import type { Closing } from './closing';
 import type { Critters } from './critters';
+import type { Swarm, SwarmFrame } from './swarm';
 import type { Fpv, FpvFrame } from './fpv';
 import type { K9Mode, K9Unit } from './k9';
 import type { Tossed } from './k9Find';
@@ -736,6 +737,8 @@ export type Frame = {
   };
   /** Raccoons, `CRITTER_STRIDE` numbers each (see `critters.ts`): the ones up, and the dead lying still. */
   critters?: { up: number[]; dead: number[] };
+  /** The drones and what is left of the building (see `swarm.ts`). */
+  swarm?: SwarmFrame;
   /** The drone the officer is flying (see `fpv.ts`); gone once the goggles are off. */
   fpv?: FpvFrame;
   ems?: {
@@ -1097,6 +1100,8 @@ export type World = {
   smoke?: import('./smoke').Smoke;
   /** The call's raccoons (see `critters.ts`); missing on a call without any. */
   critters?: Critters;
+  /** The drones after a building (see `swarm.ts`); missing on a call without any. */
+  swarm?: Swarm;
   /** The drone call's flight and the two running from it (see `fpv.ts`). */
   fpv?: Fpv;
   /** The K9 unit on a traffic stop (see `k9.ts`): undefined until decided, null when there is none. */

@@ -507,6 +507,27 @@ export type SimEvent =
   | E<'critterFood', { at: Vec3 }>
   | E<'critterSupply', { heal?: true }>
   | E<'crittersCleared', { killed: number; bites: number }>
+  /** Drones after a building (see sim `swarm.ts`): wave `n` of `of` is on its way, `left` of them. */
+  | E<'swarmWave', { n: number; of: number; left: number }>
+  /** One was hit. `kind`: 0 racer, 1 bomber, 2 the big one, 3 a bomb in the air. */
+  | E<'swarmHit', { drone: number; kind: number; dead: boolean; p: Vec3; dir: Vec3 }>
+  /** One blew up, or came down as scrap (`what` `ground`). `hp`: what is left of the building's uptime. */
+  | E<
+      'swarmBoom',
+      {
+        at: Vec3;
+        what: 'generator' | 'chiller' | 'tank' | 'officer' | 'air' | 'ground' | 'scrap';
+        kind: number;
+        hp: number;
+        target?: string;
+      }
+    >
+  | E<'swarmHurt', { hp: number; at: { x: number; z: number } }>
+  | E<'swarmClear', { n: number }>
+  | E<'swarmSupply', { heal?: true }>
+  /** They all lose their guidance at once. */
+  | E<'swarmUnplug', { n: number }>
+  | E<'swarmEnd', { held: boolean; killed: number; hp: number }>
   /** The drone (see sim `fpv.ts`): a close pass on runner `si`, `dist` metres off, the `n`th of the call. */
   | E<'fpvSwipe', { si: number; dist: number; speed: number; n: number; fell?: true }>
   /** It touched something hard and flew on, or (`dead`) didn't. `by`: what it hit. */
@@ -664,6 +685,14 @@ export const SIM_EVENT_TYPES = [
   'critterFood',
   'critterSupply',
   'crittersCleared',
+  'swarmWave',
+  'swarmHit',
+  'swarmBoom',
+  'swarmHurt',
+  'swarmClear',
+  'swarmSupply',
+  'swarmUnplug',
+  'swarmEnd',
   'fpvSwipe',
   'fpvBump',
   'fpvSwat',

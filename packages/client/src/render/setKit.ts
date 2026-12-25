@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { DATA_CENTER_PIECES } from './dataCenterPlace';
 import { buildCar } from './car';
 import type { CarType } from './carShapes';
 import { paint, PartKit, shine } from './partKit';
@@ -311,6 +312,8 @@ const PIECES: Record<string, Make> = {
   ...QUIK_FUEL_PIECES,
   ...POND_PIECES,
   ...ODDBALL_PIECES,
+  // The data center the drones are after, and its roof.
+  ...DATA_CENTER_PIECES,
 };
 /** Every name a piece's `kind` may use. */
 export const SET_KINDS: readonly string[] = Object.keys(PIECES);

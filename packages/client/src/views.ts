@@ -1,3 +1,4 @@
+import { createSwarmView, type SwarmTargets, type SwarmView } from './render/swarmView';
 import { RAIL_TOP } from './render/railKit';
 import { act, performanceAt } from './render/expression';
 import { eyeState } from './render/attention';
@@ -139,6 +140,8 @@ export type WorldViews = {
   /** Draws officer `i` of the recording on body `h`, already put in place: moves, tools, face and voice. */
   /** The drone call: after everybody is posed. `flown`: this picture is the drone's own. */
   applyFpv(f: Frame, flown: boolean): void;
+  /** The drones after the building, and what they are after. */
+  applySwarm(f: Frame, targets: SwarmTargets): void;
   drawOfficer(h: HumanView, i: number, o: Frame['officer'], f: Frame, recorded: boolean): void;
 };
 
@@ -488,6 +491,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   ];
   /** The K9 unit on a traffic stop: the dog and its handler, made on first sight. */
   let raccoons: RaccoonView | null = null;
+  let drones: SwarmView | null = null;
   /** The drone call's little racer and its nets. */
   const racer = createFpvDrone(scene, (si) => (si ? extras[si - 1] : driver));
   let k9Dog: DogView | null = null;
@@ -643,7 +647,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     sceneProps,
     dogCrown: (out) => k9Dog?.crown(out) ?? null,
     animalHit(e) {
-      if (e.type === 'critterHit') (raccoons ??= createRaccoonView(scene)).hit(e);
+      if (e.type === 'swarmHit' || e.type === 'swarmBoom') (drones ??= createSwarmView(scene)).event(e);
+      else if (e.type === 'critterHit') (raccoons ??= createRaccoonView(scene)).hit(e);
       else if (e.type === 'k9Hit') {
         bringDog();
         k9Dog?.hit(e);
@@ -838,6 +843,10 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         dressMate(h, i);
         return h;
       });
+    },
+    applySwarm(f, targets) {
+      if (f.swarm) drones ??= createSwarmView(scene);
+      drones?.apply(f.swarm, targets, f.t, camera.position);
     },
     applyFpv: (f, flown) => racer.apply(f.fpv, flown, f.t),
     drawOfficer,

@@ -5,6 +5,8 @@ import { onFoot } from './carHit';
 import { FALLS, HANDLER, WINDED_S, dropPerson, hitAgain, type Blow, type Weapon } from './bodies';
 import { startBolt } from './k9Bolt';
 import { K9_TAG, hurtDog } from './k9Hurt';
+import { hurtDrone, swarmUp } from './swarm';
+import { droneIndex } from './swarmShape';
 import { critterIndex, crittersInFront, hurtCritter, scareCritters, type HurtBy } from './critters';
 import { rememberShot } from './recorder';
 import { fakeDown, wildDamage } from './driver/wildcards';
@@ -420,6 +422,7 @@ export function atCritters(world: World, hits: readonly (RayHit | null)[]): bool
     hits.every((h) => !h || h.kind === 'world')
   )
     return true;
+  if (swarmUp(world) && !hits.some((h) => h && h.kind !== 'world')) return true;
   if (!world.critters || hits.some((h) => h && h.kind !== 'world')) return false;
   if (hits.some((h) => h?.kind === 'world' && critterIndex(h.tag) >= 0)) return true;
   if (world.critters.flood && !world.critters.cleared) return true;
@@ -427,11 +430,16 @@ export function atCritters(world: World, hits: readonly (RayHit | null)[]): bool
   return crittersInFront(world, world.officer, 25, 0.12).length > 0;
 }
 
-/** A round (or the taser's probes) that found a raccoon, or the K9. */
+/** A round (or the taser's probes) that found a raccoon, a drone or the K9. */
 export function critterShot(world: World, hit: RayHit, by: HurtBy, dir: Vec3, dmg = 1): boolean {
   if (hit.kind !== 'world') return false;
   if (hit.tag === K9_TAG) {
     hurtDog(world, by, hit.part ?? 'body', dir, hit.p);
+    return true;
+  }
+  const drone = droneIndex(hit.tag);
+  if (drone >= 0) {
+    hurtDrone(world, drone, dir, hit.p, dmg);
     return true;
   }
   const id = critterIndex(hit.tag);
