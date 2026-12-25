@@ -91,6 +91,9 @@ It writes `film-out/NAME.mp4`, `NAME.jpg` (up to twenty stills on one sheet, the
 - Measured Dec 24 on a 4-core cloud machine: 5 seconds of a call (10 pictures a second) in about 30 seconds, 15 to 20 of them
   start-up, then 0.25 to 0.4 s a picture. `--fps 30` for a clip somebody will watch.
 
+**The loops on the Real Calls cards** are filmed the same way: `node tools/film/cards.mjs [CALL]` cuts one to three moments
+together and writes `public/menu/calls/CALL.webm` and its still, `CALL.webp`. A new Real Call needs a line in its `CARDS`.
+
 **Many films at once:** write them in the pull request's description, one a line, and GitHub's machines make them side by side:
 
 ```
