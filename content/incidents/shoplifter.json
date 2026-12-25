@@ -951,27 +951,63 @@
         },
         {
           "id": "chicken",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Is that a chicken?",
+                "say": "Is that a chicken?",
+                "acting": "driver:caught",
+                "next": "chicken_a"
+              },
+              {
+                "label": "Open it for me.",
+                "say": "Open it for me.",
+                "acting": "driver:evasive",
+                "next": "chicken_b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "chicken_a",
           "steps": [
             {
+              "who": "driver",
+              "say": "No. What? No.",
+              "acting": "innocent, shake"
+            },
+            {
               "who": "officer",
-              "say": "It's steaming.",
+              "say": "Sir, I can smell it.",
               "acting": "driver:caught"
             },
             {
               "who": "driver",
-              "say": "I sweat a lot.",
-              "gap": 2,
+              "say": "I had chicken before. Like, earlier.",
               "acting": "sheepish"
+            }
+          ],
+          "next": "pick"
+        },
+        {
+          "id": "chicken_b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I can't. The zipper's messed up.",
+              "acting": "evasive"
             },
             {
               "who": "officer",
-              "say": "That's grease, right there.",
+              "say": "It's open right now.",
               "acting": "driver:caught"
             },
             {
               "who": "driver",
-              "say": "Where?",
-              "acting": "innocent, lookDown"
+              "say": "Yeah. That's how it's messed up.",
+              "gap": 1,
+              "acting": "sheepish, lookDown"
             }
           ],
           "next": "pick"
@@ -1006,27 +1042,64 @@
         },
         {
           "id": "steaks",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Something's dripping out of your bag.",
+                "say": "Something's dripping out of your bag.",
+                "acting": "driver:caught, clerk:judgmental",
+                "next": "steaks_a"
+              },
+              {
+                "label": "Are you hurt? There's blood on your shoe.",
+                "say": "Are you hurt? There's blood on your shoe.",
+                "acting": "driver:caught, clerk:judgmental",
+                "next": "steaks_b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "steaks_a",
           "steps": [
             {
-              "who": "officer",
-              "say": "Your bag's leaking.",
-              "acting": "driver:caught, clerk:judgmental"
-            },
-            {
               "who": "driver",
-              "say": "That's water. My water bottle leaks.",
-              "acting": "evasive, lookDown"
+              "say": "Where? Oh. Yeah, it does that.",
+              "acting": "innocent, lookDown"
             },
             {
               "who": "officer",
-              "say": "It's pink.",
+              "say": "That's blood, man.",
               "acting": "driver:dreading"
             },
             {
               "who": "driver",
-              "say": "Yeah, it's one of the pink ones.",
-              "gap": 2,
-              "acting": "forcedSmile, nods"
+              "say": "It's not mine.",
+              "gap": 1,
+              "acting": "forcedSmile, shake"
+            }
+          ],
+          "next": "pick"
+        },
+        {
+          "id": "steaks_b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No. Yeah. A little. I'm fine.",
+              "acting": "evasive, lookDown"
+            },
+            {
+              "who": "officer",
+              "say": "Where are you hurt?",
+              "acting": "driver:dreading"
+            },
+            {
+              "who": "driver",
+              "say": "My foot, I think. I don't want to look at it.",
+              "gap": 1,
+              "acting": "forcedSmile"
             }
           ],
           "next": "pick"
