@@ -210,14 +210,15 @@ export function updateMission(world: World): void {
     m.finalized = true;
     // Settled by talking: whoever was not sent home or taken in did not need to be. That is no failure.
     if (settledByTalk(world)) return;
-    // The same goes for somebody nobody had to get away from him any more, because he is in handcuffs.
+    // Somebody who had to be got away from him is away from him once he is in handcuffs and nobody was hit.
     const unneeded = (ob: (typeof obs)[number]): boolean =>
       'event' in ob.done &&
       ob.done.event === 'civilianLeft' &&
       !unresolved(mainSuspect(world)) &&
       !world.events.some((e) => e.type === 'civilianHit');
     obs.forEach((ob, i) => {
-      if (m.objectives[i] === 'active' && !ob.optional && !unneeded(ob)) setObjective(world, i, 'failed');
+      if (m.objectives[i] === 'active' && !ob.optional)
+        setObjective(world, i, unneeded(ob) ? 'done' : 'failed');
     });
   }
 }
