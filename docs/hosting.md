@@ -40,13 +40,17 @@ That address is the game. Bookmark it. Ours is <https://critical-incident.onrend
 ## Updates
 
 Every time a change is merged into the game branch, Render rebuilds and the link gets the new
-version on its own, in a few minutes. Anyone in a game at that moment is disconnected and can
-just host again.
+version on its own. The new copy waits until nobody has touched a co-op game for five minutes
+(`packages/server/src/door.ts`), so an update does not throw anyone out. If people play on for more
+than 15 minutes Render drops that update and shows it as failed; that is fine, the next merge (or
+**Manual Deploy**) brings it.
 
 ## If something goes wrong
 
 - **The page takes a minute to load**: the server was asleep. Wait for it.
-- **"Connection to the co-op server lost"**: the server restarted (usually an update). Host a new room.
+- **"Connection lost. Your seat is saved."**: wait, the game keeps trying for five minutes, and the
+  server keeps the room for ten. Reloading the page also puts you back. "The room is gone" means the
+  server itself restarted: host a new room.
 - **The service won't build**: in Render open the service, click **Logs**, and paste the last
   lines into the project chat.
 

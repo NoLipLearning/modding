@@ -171,6 +171,7 @@ import { sculptStats, setSculptQuality } from './render/sculpt';
 import { stopSpeech } from './audio/speech';
 import { createVideoPlayer, type ClipResult } from './video/player';
 import { createCoop } from './net/coop';
+import { savedSeat } from './net/savedSeat';
 import { createVoice } from './net/voice';
 import { coopHudText } from './ui/coopHud';
 import { teammateRows } from './ui/voiceUi';
@@ -1493,7 +1494,7 @@ export function createApp(screen: HTMLCanvasElement) {
     coopHud.style.top = r ? `${Math.round(r.top + (radio!.bottom / 720) * r.height + 8) / uiScale()}px` : '';
     coopHud.classList.toggle('lost', lost);
     coopHud.dataset.lag = lost ? 'bad' : coop.lag.summary().grade;
-    if (lost) coopHud.textContent = 'Connection lost. Your officer is safe. Getting you back in…';
+    if (lost) coopHud.textContent = 'Connection lost. Your seat is saved. Getting you back in.';
     else coopHud.textContent = coopHudText(coop, voice);
   };
   // The pause screen's connection box, and the report Eric pastes after a laggy session.
@@ -1587,9 +1588,7 @@ export function createApp(screen: HTMLCanvasElement) {
       voice.stop();
       panel.status(
         coop.rejoining
-          ? coop.inLobbyDrop
-            ? 'Connection lost. Trying to get you back in the room...'
-            : 'Connection lost. Your officer is safe; trying to get you back in...'
+          ? 'Connection lost. Your seat is saved. Getting you back in.'
           : 'Disconnected from the co-op server.',
       );
       if (mode === 'play' && play.coop) showCoopHud(true);
@@ -2226,6 +2225,13 @@ export function createApp(screen: HTMLCanvasElement) {
     },
   };
   installDebugApi(host);
+  // The page was reloaded in the middle of a co-op game: straight back in, unless the link is for another room.
+  const invited = new URLSearchParams(location.search).get('room')?.toUpperCase();
+  const seat = savedSeat();
+  if (seat && (!invited || invited === seat.code) && coop.comeBack()) {
+    menu.go('coop');
+    panel.status('Your seat is saved. Getting you back in.');
+  }
   return {
     frame,
     host,

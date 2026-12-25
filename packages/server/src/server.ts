@@ -1,17 +1,20 @@
 import { createServer, type Server } from 'node:http';
 import { WebSocketServer, type WebSocket } from 'ws';
-import { DT } from '@ci/sim';
+import { DT, TAKEN_OVER } from '@ci/sim';
 import { loadContent, type Content } from './content';
 import { Lobby } from './room';
 import { staticFiles } from './static';
 import { createReporter, githubApi, reportRoute, type GitHub } from './reports';
 import { createStats, FLUSH_MS, issueStore, statsRoute } from './stats';
 import { numbersRoute } from './numbers';
+import { createDoor } from './door';
 
 /** Biggest message a player may send (voice set-up data is the largest, a few KB). */
 const MAX_MESSAGE = 64 * 1024;
 /** Messages a second before a connection counts as flooding and is dropped. */
 const MAX_RATE = 240;
+/** Every line is asked for a sign of life this often; one that misses it twice is dead, so its officer is put safe. */
+const ALIVE_MS = 5000;
 
 export type GameServer = {
   port: number;
@@ -33,8 +36,11 @@ export function startServer(opts: {
   staticDir?: string;
   /** Where bug and crash reports go; default: GitHub issues when GITHUB_TOKEN and GITHUB_REPO are set. */
   github?: GitHub | null;
+  /** The game's public address: a new copy waits there until nobody plays (door.ts). */
+  site?: string;
 }): Promise<GameServer> {
   const lobby = new Lobby(opts.content ?? loadContent());
+  const door = createDoor(opts.site);
   const { GITHUB_TOKEN, GITHUB_REPO } = process.env;
   const github =
     opts.github !== undefined
@@ -53,8 +59,11 @@ export function startServer(opts: {
   const page = opts.staticDir ? staticFiles(opts.staticDir) : null;
   const http: Server = createServer((req, res) => {
     if (req.url === '/health') {
-      res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' });
-      res.end(JSON.stringify({ ok: true, rooms: lobby.rooms.size }));
+      res.writeHead(door.open ? 200 : 503, {
+        'content-type': 'application/json',
+        'access-control-allow-origin': '*',
+      });
+      res.end(JSON.stringify({ ok: door.open, rooms: lobby.rooms.size, playing: lobby.busy() }));
       return;
     }
     if (reports(req, res)) return;
@@ -65,9 +74,18 @@ export function startServer(opts: {
   });
   const wss = new WebSocketServer({ server: http, path: '/ws', maxPayload: MAX_MESSAGE });
   wss.on('connection', (ws: WebSocket) => {
-    const session = lobby.connect((msg) => {
-      if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(msg));
-    });
+    const session = lobby.connect(
+      (msg) => {
+        if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(msg));
+      },
+      () => ws.close(TAKEN_OVER, 'playing from another window'),
+    );
+    let missed = 0;
+    const alive = setInterval(() => {
+      if (missed++ >= 2) return ws.terminate();
+      ws.ping();
+    }, ALIVE_MS);
+    ws.on('pong', () => (missed = 0));
     let windowStart = Date.now();
     let count = 0;
     ws.on('message', (data, isBinary) => {
@@ -80,7 +98,10 @@ export function startServer(opts: {
       if (isBinary) return;
       session.receive(data.toString());
     });
-    ws.on('close', () => session.close());
+    ws.on('close', () => {
+      clearInterval(alive);
+      session.close();
+    });
     ws.on('error', () => ws.close());
   });
 

@@ -16,7 +16,7 @@ import {
   type World,
 } from '@ci/sim';
 import { officerHit } from '../../sim/src/combat';
-import { EMPTY_TICKS, Lobby, loadContent, TickMeter, type Session } from '../src/index';
+import { EMPTY_TICKS, QUIET_TICKS, Lobby, loadContent, TickMeter, type Session } from '../src/index';
 
 const content = loadContent();
 
@@ -29,9 +29,14 @@ class Player {
   code = '';
   session: Session;
   mismatches = 0;
+  /** The server hung up on this line. */
+  dropped = false;
 
   constructor(lobby: Lobby) {
-    this.session = lobby.connect((m) => this.onMsg(m));
+    this.session = lobby.connect(
+      (m) => this.onMsg(m),
+      () => (this.dropped = true),
+    );
   }
 
   send(msg: object): void {
@@ -281,6 +286,82 @@ describe('co-op server: rooms', () => {
     }
   });
 
+  test('a dead line: joining again with the same key takes the old seat over at once', () => {
+    const lobby = new Lobby(content, seq());
+    const host = new Player(lobby);
+    host.send({ t: 'host', v: NET_VERSION, name: 'Eric', mission, key: 'host-key-1' });
+    const guest = new Player(lobby);
+    guest.send({ t: 'join', v: NET_VERSION, code: host.code, name: 'Sam', key: 'guest-key-1' });
+    host.send({ t: 'start' });
+    for (let k = 0; k < 20; k++) lobby.tickAll();
+    const r = lobby.rooms.get(host.code)!;
+    // The guest's wifi died: the server has not noticed, so the old line still holds the seat.
+    const again = new Player(lobby);
+    again.send({ t: 'join', v: NET_VERSION, code: host.code, name: 'Sam', key: 'guest-key-1' });
+    for (let k = 0; k < 5; k++) lobby.tickAll();
+    expect(again.you).toBe(1);
+    expect(guest.dropped).toBe(true);
+    expect(r.players.map((p) => p.name)).toEqual(['Eric', 'Sam']);
+    expect(r.world!.officers).toHaveLength(2);
+    expect(r.world!.officers[1]!.away).toBeUndefined();
+    // The host, too, and is still the host.
+    const hostAgain = new Player(lobby);
+    hostAgain.send({ t: 'join', v: NET_VERSION, code: host.code, name: 'Eric', key: 'host-key-1' });
+    for (let k = 0; k < 5; k++) lobby.tickAll();
+    expect(hostAgain.you).toBe(0);
+    expect(hostAgain.last('room')!.players[0]!.name).toBe('Eric');
+    // The old line closing later changes nothing.
+    host.session.close();
+    guest.session.close();
+    lobby.tickAll();
+    expect(r.players).toHaveLength(2);
+    expect(r.world!.officers.some((o) => o.away)).toBe(false);
+    for (const p of [again, hostAgain]) {
+      expect(stateHash(p.world!)).toBe(stateHash(r.world!));
+      expect(p.mismatches).toBe(0);
+    }
+    // A stranger who only knows the name gets an officer of their own.
+    const other = new Player(lobby);
+    other.send({ t: 'join', v: NET_VERSION, code: host.code, name: 'Sam', key: 'other-key-1' });
+    expect(other.last('room')!.players.map((p) => p.name)).toEqual(['Eric', 'Sam', 'Sam 2']);
+  });
+
+  test('nine minutes away: the seat is still there', () => {
+    const { lobby, players } = room(1);
+    const [host] = players as [Player];
+    host.send({ t: 'start', mission: { ...mission, shift: {} } });
+    for (let k = 0; k < 20; k++) lobby.tickAll();
+    const { code } = host;
+    host.session.close();
+    for (let k = 0; k < 30 * 60 * 9; k++) lobby.tickAll();
+    const again = new Player(lobby);
+    again.send({ t: 'join', v: NET_VERSION, code, name: 'Eric' });
+    lobby.tickAll();
+    expect(again.you).toBe(0);
+    expect(again.shift).not.toBeNull();
+  });
+
+  test('knows whether anybody is playing: someone at the keys, or just dropped; not an idle tab', () => {
+    const { lobby, players } = room(1);
+    const [host] = players as [Player];
+    expect(new Lobby(content).busy()).toBe(0);
+    host.send({ t: 'start' });
+    lobby.tickAll();
+    expect(lobby.busy()).toBe(1);
+    const still = toWire(emptyInput(host.world!, 1));
+    // Left alone: the game keeps sending the same input, and the call goes on (or ends) without them.
+    for (let k = 0; k < QUIET_TICKS + 2; k++) {
+      if (k % 30 === 0) host.send({ t: 'input', input: { ...still, q: k } });
+      lobby.tickAll();
+    }
+    expect(lobby.busy()).toBe(0);
+    host.send({ t: 'input', input: { ...still, y: 1, q: 99999 } });
+    expect(lobby.busy()).toBe(1);
+    host.session.close();
+    for (let k = 0; k < 30 * 60; k++) lobby.tickAll();
+    expect(lobby.busy()).toBe(1);
+  });
+
   test('when everybody drops, the room and the call wait for them', () => {
     const { lobby, players } = room(2);
     players[0]!.send({ t: 'start' });
@@ -306,7 +387,7 @@ describe('co-op server: rooms', () => {
       expect(stateHash(p.world!)).toBe(stateHash(r.world!));
       expect(p.mismatches).toBe(0);
     }
-    // The minute starts over each time.
+    // The wait starts over each time.
     for (const p of back) p.session.close();
     for (let k = 0; k < 30 * 40; k++) lobby.tickAll();
     expect(lobby.rooms.size).toBe(1);
