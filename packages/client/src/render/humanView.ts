@@ -1,4 +1,5 @@
 import type { Feet } from './sculpt/palette';
+import { drapeFlap } from './apron';
 import { copyHoles, isCloth, mendCloth, pierce } from './clothHoles';
 import { stumpMesh } from './stump';
 import { NO_BODY, type BodyFit } from './bodyFit';
@@ -26,7 +27,7 @@ import { addHumanDetail } from './humanDetail';
 import { createSculptBody } from './sculpt';
 import { toonUnique } from './style';
 import { chunkOf, variantFor } from './sculpt/body';
-import { addWear, hatSize, shapeHat, drapeFlap, type Wear } from './outfitKit';
+import { addWear, hatSize, shapeHat, type Wear } from './outfitKit';
 import { viewerNear, createFaceRig, liveFaces, type FaceRig } from './faceRig';
 import { createFaceKit } from './faceKit';
 import { holeStyle } from './goreStyle';
