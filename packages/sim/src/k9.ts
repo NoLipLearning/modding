@@ -95,8 +95,8 @@ export type K9Unit = {
   /** Following somebody who hid (k9Track.ts), and the ones he could not get to. */
   track?: K9Track;
   tracked?: number[];
-  /** The donut (townJokes.ts): out since `at`, who has it, which way he goes with it, and whether he has been told on. */
-  donut?: { at: number; by: 'handler' | 'dog'; to?: { x: number; z: number }; said?: true };
+  /** The donut (townJokes.ts): out since `at`, when he got it and which way he went with it, and whether his handler has owned up. */
+  donut?: { at: number; took?: { at: number; x: number; z: number }; said?: true };
   /** Drugs on the driver: the dog will alert. */
   hit: boolean;
   /** Going round somebody who stands in his way (k9Round.ts). */
@@ -239,6 +239,10 @@ function clearOfThings(world: World, p: Vec3, r: number): void {
   collide(p, r, solidsNearPoint(geometryNow(world).solids, p.x, p.z, r + 0.2), world.level.bounds);
   collideCars(world, p, r);
 }
+
+/** The same for the dog and for his handler, for whoever else moves them. */
+export const dogClear = (world: World, p: Vec3): void => clearOfThings(world, p, DOG_R);
+export const handlerClear = (world: World, p: Vec3): void => clearOfThings(world, p, HANDLER_R);
 
 /** The next spot on the handler's way round whatever is between him and the dog, if anything is. */
 function wayRound(world: World): Vec3 | undefined {
@@ -437,7 +441,7 @@ function visit(world: World, k: K9Unit): void {
   if (updateFind(world)) return heel(world);
   // Nobody needs him for anything: back to the donut.
   if (donut) k.donut = donut;
-  if (stealDonut(world)) return donut?.by === 'dog' ? clearOfThings(world, k.dog.pos, DOG_R) : heel(world);
+  if (stealDonut(world)) return k.donut?.took ? undefined : heel(world);
   switch (k.phase) {
     case 'waiting':
       if (world.t < k.at) return;

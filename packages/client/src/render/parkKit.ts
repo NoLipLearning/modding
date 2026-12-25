@@ -291,10 +291,10 @@ export function buildPark(level: Level, root: THREE.Object3D, into?: Batch): Par
       case 'bottleNote': {
         const glass = toonUnique({ color: 0x4a9a6a, transparent: true, opacity: 0.6, raw: true });
         const lie = { frame: f, rx: Math.PI / 2 };
-        b.add(glass, new THREE.CylinderGeometry(0.06, 0.06, 0.26, 10), 0, 0.27, 0, lie);
-        b.add(glass, new THREE.CylinderGeometry(0.025, 0.045, 0.12, 8), 0, 0.27, 0.19, lie);
-        b.add(white, new THREE.CylinderGeometry(0.03, 0.03, 0.2, 8), 0, 0.27, 0, lie);
-        b.add(wood, new THREE.CylinderGeometry(0.025, 0.025, 0.05, 8), 0, 0.27, 0.27, lie);
+        b.add(glass, new THREE.CylinderGeometry(0.06, 0.06, 0.26, 10), 0, 0.085, 0, lie);
+        b.add(glass, new THREE.CylinderGeometry(0.025, 0.045, 0.12, 8), 0, 0.085, 0.19, lie);
+        b.add(white, new THREE.CylinderGeometry(0.03, 0.03, 0.2, 8), 0, 0.085, 0, lie);
+        b.add(wood, new THREE.CylinderGeometry(0.025, 0.025, 0.05, 8), 0, 0.085, 0.27, lie);
         break;
       }
       case 'lettersign': {

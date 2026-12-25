@@ -1,6 +1,8 @@
-import type { Level } from '@ci/shared';
+import type { Level, Vec3 } from '@ci/shared';
 import { medicSay } from './emsCare';
+import { dogClear, handlerClear } from './k9';
 import { radio } from './mission';
+import { scenePlaying } from './scene';
 import { DT, type World } from './types';
 
 /**
@@ -74,7 +76,7 @@ export function parking(
 
 /** The medic who has nothing to do but write looks at how you parked. Only about a car you drove here yourself. */
 export function judgeParking(world: World): void {
-  if (!world.drove || !world.officers.some((o) => o.alive && !o.seated)) return;
+  if (!world.drove || scenePlaying(world) || !world.officers.some((o) => o.alive && !o.seated)) return;
   const car = world.cars.find((c) => !c.ai && c.rail === undefined && !c.seats.some((s) => s >= 0));
   const seen = car && parking(world.level, car);
   if (seen === undefined || seen === null || !once(world, 'parking')) return;
@@ -82,8 +84,33 @@ export function judgeParking(world: World): void {
 }
 
 export const DONUT_LINE = 'K9 Unit 9: I had a donut.';
-/** After his sniff: when the donut comes out, when he takes it, and when it is gone (seconds). */
-const DONUT = { out: 3, step: 5, take: 6.6, away: 1.3, says: 8.4, gone: 13 };
+/**
+ * Seconds: how long after his sniff the donut comes out, how long he only looks at it, how long he has to
+ * get to it, and after he has it how long he trots, when his handler owns up, and when it is gone.
+ */
+const DONUT = { out: 3, looks: 1.6, tries: 6.5, trot: 1.3, says: 1.8, gone: 6 };
+
+/** He takes it from here (m between the middle of him and of his handler). */
+const REACH = 0.68;
+
+/** One step that way, or along whatever car or wall is there. False when there is no going on. */
+function creep(world: World, p: Vec3, x: number, z: number, speed: number, clear = dogClear): boolean {
+  for (const [dx, dz] of [
+    [x, z],
+    [0, z],
+    [x, 0],
+  ] as const) {
+    if (Math.hypot(dx, dz) < 0.3) continue;
+    const go = { x: p.x + dx * speed * DT, y: 0, z: p.z + dz * speed * DT };
+    const stood = { ...go };
+    clear(world, stood);
+    if (Math.hypot(stood.x - go.x, stood.z - go.z) > 0.005) continue;
+    p.x = go.x;
+    p.z = go.z;
+    return true;
+  }
+  return false;
+}
 
 /**
  * The dog's work is done and there was nothing in the car, so his handler gets out a donut. Biscuit has
@@ -95,49 +122,46 @@ export function stealDonut(world: World): boolean {
     delete k.donut;
     return false;
   }
+  const { dog, handler } = k;
   const t = world.t - k.since;
   if (!k.donut) {
-    if (t < DONUT.out || t > DONUT.out + 4 || k.dog.mode === 'drool' || !once(world, 'donut')) return false;
-    k.donut = { at: world.t, by: 'handler' };
+    if (t < DONUT.out || t > DONUT.out + 4 || dog.mode === 'drool' || !once(world, 'donut')) return false;
+    k.donut = { at: world.t };
   }
-  const u = world.t - k.donut.at + DONUT.out;
-  const { dog, handler } = k;
-  const dx = handler.pos.x - dog.pos.x;
-  const dz = handler.pos.z - dog.pos.z;
-  const d = Math.hypot(dx, dz) || 1;
-  if (u < DONUT.step) {
-    dog.mode = 'sit';
+  if (!k.donut.took) {
+    const u = world.t - k.donut.at;
+    const dx = handler.pos.x - dog.pos.x;
+    const dz = handler.pos.z - dog.pos.z;
+    const d = Math.hypot(dx, dz) || 1;
     dog.yaw = Math.atan2(dx, dz);
-  } else if (u < DONUT.take) {
-    dog.yaw = Math.atan2(dx, dz);
-    if (d > 0.62) {
-      dog.mode = 'walk';
-      const s = Math.min(d - 0.62, 1.1 * DT) / d;
-      dog.pos.x += dx * s;
-      dog.pos.z += dz * s;
-    } else dog.mode = 'stand';
-  } else if (u < DONUT.gone) {
-    if (k.donut.by === 'handler') {
-      k.donut.by = 'dog';
+    if (u < DONUT.looks) dog.mode = 'sit';
+    else if (d > REACH) {
+      dog.mode = creep(world, dog.pos, dx / d, dz / d, 1.2) ? 'walk' : 'stand';
+      // He holds it out, the fool.
+      creep(world, handler.pos, -dx / d, -dz / d, 0.7, handlerClear);
+    } else {
       // Off with it, the way he has the most room: back where they came from.
-      k.donut.to = { x: k.home.x - dog.pos.x, z: k.home.z - dog.pos.z };
+      const [hx, hz] = [k.home.x - dog.pos.x, k.home.z - dog.pos.z];
+      const l = Math.hypot(hx, hz) || 1;
+      k.donut.took = { at: world.t, x: hx / l, z: hz / l };
     }
-    if (u < DONUT.take + DONUT.away) {
-      const to = k.donut.to!;
-      const l = Math.hypot(to.x, to.z) || 1;
-      dog.mode = 'walk';
-      dog.yaw = Math.atan2(to.x, to.z);
-      dog.pos.x += (to.x / l) * 1.9 * DT;
-      dog.pos.z += (to.z / l) * 1.9 * DT;
-    } else dog.mode = 'play';
-    if (u >= DONUT.says && !k.donut.said) {
-      k.donut.said = true;
-      radio(world, DONUT_LINE);
-    }
-  } else {
+    // Something is in between them. No donut, no line.
+    if (u < DONUT.tries) return true;
+  }
+  const { took } = k.donut;
+  const u = took ? world.t - took.at : DONUT.gone;
+  if (!took || u >= DONUT.gone) {
     delete k.donut;
     dog.mode = 'sit';
     return false;
+  }
+  if (u < DONUT.trot) {
+    dog.yaw = Math.atan2(took.x, took.z);
+    dog.mode = creep(world, dog.pos, took.x, took.z, 1.9) ? 'walk' : 'stand';
+  } else dog.mode = 'play';
+  if (u >= DONUT.says && !k.donut.said) {
+    k.donut.said = true;
+    radio(world, DONUT_LINE);
   }
   return true;
 }
