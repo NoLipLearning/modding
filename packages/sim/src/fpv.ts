@@ -5,6 +5,7 @@ import { standUp } from './driver/struggle';
 import { roll } from './fpvDice';
 import { CAR_ROOF } from './ragdoll/carSolid';
 import { NET_EVERY, NET_MAX, NET_START, netOpen, rescue, updateNets, type NetShot } from './fpvNets';
+import { blunder, helperWalk, type Rescue } from './fpvNetActs';
 import { fpvPose, HOP, SPIN, VARIANTS, type FpvMode } from './fpvPoses';
 import {
   OPEN_S,
@@ -44,6 +45,9 @@ type Runner = {
   last: Partial<Record<FpvMode, number>>;
   /** Under a net since then; 0 when not. */
   net: number;
+  /** How many tries at getting them out it has had so far, and which way of fighting it they start with. */
+  pulls: number;
+  fit: number;
   /** When this mode began and when it is over. */
   at: number;
   until: number;
@@ -90,6 +94,8 @@ export type Fpv = {
   /** Nets loaded, in the air, when the last one went, and how many landed on somebody. */
   ammo: number;
   nets: NetShot[];
+  /** One that is coming off somebody: pulled away by `by`, or down over that one's own head (`on`). */
+  shed: { at: number; until: number; from: 0 | 1; by: 0 | 1 | -1; on: boolean; to: Vec3 } | null;
   shotAt: number;
   fireHeld: boolean;
   caught: number;
@@ -134,6 +140,8 @@ const newRunner = (bag: readonly string[]): Runner => ({
   v: 0,
   last: {},
   net: 0,
+  pulls: 0,
+  fit: 0,
   at: 0,
   until: 0,
   bag: [...bag],
@@ -181,6 +189,7 @@ export function placeFpv(world: World): void {
     told: 0,
     ammo: NET_START,
     nets: [],
+    shed: null,
     shotAt: -9,
     fireHeld: false,
     caught: 0,
@@ -222,7 +231,7 @@ const pick = (r: Runner, key: string, list: readonly string[]): string => {
 export function yell(
   world: World,
   i: 0 | 1,
-  kind: 'swipe' | 'hide' | 'swat' | 'netted' | 'help' | PairLine,
+  kind: 'swipe' | 'hide' | 'swat' | 'netted' | 'help' | 'hood' | Rescue | PairLine,
   cut = false,
 ): void {
   const f = world.fpv!;
@@ -304,7 +313,7 @@ const VERY_CLOSE = 0.75;
 const TOGETHER_M = 2.4;
 
 /** On their feet and able to do something silly about it. */
-const nimble = (r: Runner) => !r.out && !r.net && !['fallen', 'help', 'tug'].includes(r.mode);
+const nimble = (r: Runner) => !r.out && !r.net && !['fallen', 'help', 'tug', 'hood'].includes(r.mode);
 
 const GAGS = ['bonk', 'hug', 'statue', 'shield', 'pile'] as const;
 /**
@@ -497,7 +506,9 @@ export function fpvRun(world: World): { pose: number[]; yaw: number; rate: numbe
           ? Math.floor(t / 6.5 + i) % 2
           : 0;
     yaw = r.mode === 'swat' || p.speed < 0.1 ? toDrone : p.yaw;
-  } else if (f.phase === 'fall') {
+  } else if (r.mode === 'tangle') yaw = blunder(world, 1.3, 0.5);
+  else if (r.mode === 'hood') yaw = blunder(world, 1.7, 1.1);
+  else if (f.phase === 'fall') {
     // Over: they find each other first, then stand there and look at it.
     const other = f.runners[(1 - i) as 0 | 1].out ? null : who(world, 1 - i)!.pos;
     const apart = other && !r.net && r.mode !== 'fallen' && dist2d(d.pos, other) > GATHER_M;
@@ -517,7 +528,7 @@ export function fpvRun(world: World): { pose: number[]; yaw: number; rate: numbe
     const hover = Math.hypot(f.vel.x, f.vel.z) < 3.4 && near < 2.6 && f.pos.y < 3 && !f.spareAt;
     const helping = rescue(world, i);
     // The one in front picks the way. The other one stays at their elbow.
-    const leads = i === 0 || mate.out;
+    const leads = i === 0 || mate.out || mate.net > 0;
     const down = !mate.out && !mate.net && mate.mode === 'fallen';
     if (!helping && world.t > r.until && r.mode !== 'run') {
       const together = r.mode === 'hide' && !leads && mate.mode === 'hide';
@@ -568,7 +579,8 @@ export function fpvRun(world: World): { pose: number[]; yaw: number; rate: numbe
       // A kick that finds nothing: the other foot was not ready for that.
       if (r.v === 2 && world.t - r.at > 0.8 && world.t - r.at - DT <= 0.8 && roll(f) < 0.55)
         trip(world, i, 'back');
-    } else if (r.mode === 'help' || r.mode === 'tug') yaw = toYou;
+    } else if (r.mode === 'help') yaw = helperWalk(world, f, i);
+    else if (r.mode === 'tug') yaw = toYou;
     else if (r.mode === 'hug') yaw = gap > 0.8 ? chase(world, you.pos, 2.4) : toYou;
     else if (r.mode === 'statue') yaw = d.yaw;
     else if (r.mode === 'shield') {
@@ -906,7 +918,7 @@ function passes(world: World, f: Fpv): void {
   for (const i of [0, 1] as const) {
     const r = f.runners[i];
     const d = who(world, i)!;
-    if (r.out || world.t < r.safe || r.mode === 'fallen') continue;
+    if (r.out || r.net || world.t < r.safe || r.mode === 'fallen') continue;
     const dy = f.pos.y - clamp(f.pos.y, d.pos.y, d.pos.y + 1.4);
     const dist = Math.max(0, Math.hypot(f.pos.x - d.pos.x, dy, f.pos.z - d.pos.z) - 0.25);
     const speed = Math.hypot(
@@ -1066,7 +1078,10 @@ export function updateFpv(world: World, input: PlayerInput): void {
   solids(world, f);
   if (f.spareAt) return;
   passes(world, f);
-  if (f.runners.every((r) => r.out || !r.bag.length) && f.runners.every((r) => r.mode !== 'fallen'))
+  if (
+    f.runners.every((r) => r.out || !r.bag.length) &&
+    f.runners.every((r) => !r.net && !['fallen', 'hood'].includes(r.mode))
+  )
     finish(world, f, 'dropped');
   else if (f.battery <= 0) finish(world, f, 'battery');
 }
@@ -1126,7 +1141,9 @@ export type FpvFrame = {
   /** Nets in the air: where, which way, how far open. */
   nets?: { pos: Vec3; yaw: number; pitch: number; open: number }[];
   /** Runners under a net, and since when. */
-  netted?: { si: number; at: number }[];
+  netted?: { si: number; at: number; by?: number }[];
+  /** A net coming off `from`: into the hands of `by` (-1: nobody), or over their head (`on`), and down at `to`. */
+  shed?: { at: number; from: number; by: number; on: boolean; to: Vec3 };
 };
 export function fpvFrame(world: World): FpvFrame | undefined {
   const f = world.fpv;
@@ -1163,7 +1180,14 @@ export function fpvFrame(world: World): FpvFrame | undefined {
         }
       : {}),
     ...(f.runners.some((r) => r.net)
-      ? { netted: f.runners.flatMap((r, si) => (r.net ? [{ si, at: r.net }] : [])) }
+      ? {
+          netted: f.runners.flatMap((r, si) =>
+            r.net ? [{ si, at: r.net, ...(f.runners[1 - si]!.mode === 'help' ? { by: 1 - si } : {}) }] : [],
+          ),
+        }
+      : {}),
+    ...(f.shed
+      ? { shed: { at: f.shed.at, from: f.shed.from, by: f.shed.by, on: f.shed.on, to: f.shed.to } }
       : {}),
     bags: [f.runners[0].bag.length, f.runners[1].bag.length],
     full: Math.max(...(['driver', 'extra1'] as const).map((k) => world.incident.fpv!.loot[k].length)),
@@ -1229,6 +1253,11 @@ export function fpvLines(def: NonNullable<World['incident']['fpv']>): [who: stri
     def.hide,
     def.netted,
     def.help,
+    def.haul,
+    def.unwind,
+    def.legs,
+    def.boot,
+    def.hood,
     def.hug,
     def.statue,
     def.shield,

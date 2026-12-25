@@ -139,3 +139,40 @@ export function cartwheel(rd: Ragdoll, dx: number, dz: number, w: number, twist 
     rd.prev[o + 2]! -= (dz * w * y - twist * (rd.pos[o]! - mid[0]!)) * H;
   }
 }
+
+/** Draws the motion of some parts (all of them: null) toward a wanted speed (m/s), `k` of the way each tick. */
+export function steer(
+  rd: Ragdoll,
+  parts: readonly number[] | null,
+  k: number,
+  want: (i: number) => { x: number | undefined; y: number | undefined; z: number | undefined } | null,
+): void {
+  if (k <= 0) return;
+  rd.sleeping = false;
+  rd.calmTime = 0;
+  for (const i of parts ?? Array.from({ length: rd.pos.length / 3 }, (_, n) => n)) {
+    const v = want(i);
+    if (!v) continue;
+    [v.x, v.y, v.z].forEach((to, x) => {
+      const o = i * 3 + x;
+      if (to !== undefined) rd.prev[o]! -= (to * H - (rd.pos[o]! - rd.prev[o]!)) * k;
+    });
+  }
+}
+
+/** Rolls a lying body over the ground about its own length, `w` radians a second. */
+export function logRoll(rd: Ragdoll, w: number, k: number): void {
+  const at = (i: number, x: number) => rd.pos[i * 3 + x]!;
+  const a = [0, 1, 2].map((x) => at(P.neck, x) - (at(P.kneeL, x) + at(P.kneeR, x)) / 2);
+  const l = Math.hypot(a[0]!, a[2]!);
+  if (l < 0.2) return;
+  const [ax, az] = [a[0]! / l, a[2]! / l];
+  const [cx, cy, cz] = [0, 1, 2].map((x) => at(P.pelvis, x)) as [number, number, number];
+  // Sideways, off the axis, and the whole of it moves along as it turns.
+  steer(rd, null, k, (i) => {
+    const side = (at(i, 0) - cx) * az - (at(i, 2) - cz) * ax;
+    const up = at(i, 1) - cy;
+    const v = w * (up + 0.17);
+    return { x: az * v, y: -w * side, z: -ax * v };
+  });
+}

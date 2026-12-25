@@ -319,3 +319,5 @@ costs you time, in the form "do this, because that happened".
 - People only walk through a doorway at least 0.9 m wide. A 0.7 m bathroom door in "In Use" (Dec 25) left him standing on the spot for
   ever, with nothing in the logs: when somebody in a scene won't go where he is told, measure the doors and the furniture first.
 - `--until` in the film tool plays up to the moment at full speed, so old radio captions show late in the film. They are on time in the game.
+- The drone's net (Dec 25) fell straight through people when only its knots were solid: the cords in between have to push off the body too
+  (`netCloth.ts`). And a film from the side said it was fine while a real shot flung it over in one frame: film both `do=drape` and `do=net`.

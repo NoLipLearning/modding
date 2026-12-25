@@ -1,12 +1,14 @@
 import { add, ix, over, type Angles } from './moveKit';
 import { pose, POSES } from './skeleton';
+import { pullAt } from './fpvNetActs';
 
 /**
  * How somebody runs from a drone (made for the drone call, any runner can use them): bag swinging,
  * neck pulled in, a look back over the shoulder, arms over the head and folded nearly double when it comes past,
  * a swing with the bag, down behind a car, and bent over with nothing left.
  */
-export type FpvMode = 'run' | 'look' | 'duck' | 'swat' | 'hide' | 'help' | 'fallen' | 'spent' | PairMode;
+export type FpvMode =
+  'run' | 'look' | 'duck' | 'swat' | 'hide' | 'help' | 'tangle' | 'hood' | 'fallen' | 'spent' | PairMode;
 /** What two of them do together: pull the other one up, hold on to each other, stand like shop dummies, hide
  * behind the other one, and tiptoe off as if nothing happened. */
 type PairMode = 'tug' | 'hug' | 'statue' | 'shield' | 'sneak';
@@ -29,7 +31,7 @@ const HIDE = pose({ hipsY: 0.42, hipsRX: 0.35, spineX: 0.4, headX: -0.25, shLx: 
 const SPENT = pose({ ...crouched(0.5), hipsRX: 0.4, spineX: 0.5, headX: -0.4, shLx: -1.0, shLz: 0.12, elL: -0.25, shRx: -1.0, shRz: -0.12, elR: -0.25 }); // prettier-ignore
 
 /** How many different ways there are of doing it. The caller picks, never the same one twice running. */
-export const VARIANTS = { run: 7, duck: 8, swat: 5, hide: 3, statue: 4 } as const satisfies Partial<
+export const VARIANTS = { run: 7, duck: 8, swat: 5, hide: 3, statue: 4, help: 4 } as const satisfies Partial<
   Record<FpvMode, number>
 >;
 
@@ -71,6 +73,16 @@ const BALL = over(HIDE, { hipsY: 0.38, spineX: 0.8, headX: 0.55, shLx: -2.2, shL
 // Pulling a net off somebody on the ground: down with both hands, and lean back.
 const REACH = pose({ ...crouched(0.95), hipsRX: 0.35, spineX: 0.8, headX: -0.3, shLx: -1.3, shLz: 0.12, elL: -0.2, shRx: -1.3, shRz: -0.12, elR: -0.2 }); // prettier-ignore
 const HAUL = pose({ ...crouched(0.8), spineX: 0.1, headX: 0.15, shLx: -1.15, shLz: 0.25, elL: -1.2, shRx: -1.15, shRz: -0.25, elR: -1.2 }); // prettier-ignore
+
+// The other ways to get somebody out of it: run round them with an end of it, walk off backward with their ankles, and
+// one foot on them.
+const UNWIND = pose({ spineX: 0.25, spineY: 0.5, headX: 0.1, headY: 0.55, shLx: -1.0, shLz: 0.95, elL: -0.25, shRx: -1.35, shRz: 0.35, elR: -0.7 }); // prettier-ignore
+const ANKLES = pose({ ...crouched(0.7), spineX: -0.12, headX: 0.3, shLx: -0.75, shLz: 0.08, elL: -0.45, shRx: -0.75, shRz: -0.08, elR: -0.45 }); // prettier-ignore
+const BOOT_ON = pose({ ...crouched(0.25), spineX: 0.55, headX: -0.1, hipRx: -1.15, kneeR: 0.95, shLx: -1.0, shLz: 0.1, elL: -0.15, shRx: -1.0, shRz: -0.1, elR: -0.15 }); // prettier-ignore
+const BOOT_UP = over(BOOT_ON, { spineX: -0.3, headX: -0.25, shLx: -1.75, elL: -0.9, shRx: -1.75, elR: -0.9 });
+// Inside one: both hands out against it with the knees together, and blind under it, feeling about.
+const TANGLE = pose({ ...crouched(0.45), spineX: 0.15, headX: -0.15, shLx: -1.6, shLz: 0.75, elL: -0.7, shRx: -1.6, shRz: -0.75, elR: -0.7 }); // prettier-ignore
+const HOOD = pose({ ...crouched(0.25), spineX: -0.08, headX: -0.2, shLx: -1.5, shLz: 0.25, elL: -0.15, shRx: -1.5, shRz: -0.25, elR: -0.15 }); // prettier-ignore
 
 // 5: elbows out and flapping. 6: a hand over the eyes and the other one feeling the way.
 const CHICKEN = pose({ spineX: 0.42, headX: -0.3, shLx: -0.35, shLz: 1.15, elL: -2.2, shRx: -0.35, shRz: -1.15, elR: -2.2 }); // prettier-ignore
@@ -237,8 +249,44 @@ function shape(
       add(o, 'headY', 0.75 * sin(clock * 1.5));
       return o;
     }
-    case 'tug':
-    case 'help': {
+    case 'tangle': {
+      const o = mix(RUN, TANGLE, t / 0.15);
+      // Little hops, elbows and knees poking out all over it.
+      add(o, 'hipsY', 0.09 * abs(sin(t * 9)));
+      add(o, 'spineX', 0.3 * sin(t * 7));
+      add(o, 'spineY', 0.55 * sin(t * 11));
+      add(o, 'shLx', 0.7 * sin(t * 15));
+      add(o, 'shRx', 0.7 * sin(t * 13 + 2));
+      return o;
+    }
+    case 'hood': {
+      const o = mix(HAUL, HOOD, t / 0.25);
+      add(o, 'shLx', 0.4 * sin(t * 6));
+      add(o, 'shRx', 0.4 * sin(t * 6 + 2.5));
+      add(o, 'shLz', 0.3 * sin(t * 4.3));
+      add(o, 'spineY', 0.4 * sin(t * 5));
+      add(o, 'spineX', 0.18 * sin(t * 7.7));
+      return o;
+    }
+    case 'help':
+      if (v === 1) {
+        const o = mix(REACH, UNWIND, t / 0.3);
+        add(o, 'spineX', 0.06 * sin(clock * 13));
+        return o;
+      }
+      if (v === 2) {
+        const o = mix(REACH, ANKLES, t / 0.35);
+        add(o, 'spineX', -0.14 * pullAt(t));
+        add(o, 'headY', 0.6 * sin(t * 3));
+        return o;
+      }
+      if (v === 3) {
+        const o = mix(REACH, mix(BOOT_ON, BOOT_UP, pullAt(t)), t / 0.25);
+        add(o, 'spineY', 0.12 * sin(t * 23) * pullAt(t));
+        return o;
+      }
+      return mix(REACH, HAUL, pullAt(t) * 1.15);
+    case 'tug': {
       // Three pulls, each worse than the last, and a look up for the noise.
       const pull = (1 - Math.cos(clock * 7)) / 2;
       const o = mix(REACH, HAUL, pull);

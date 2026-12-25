@@ -1,5 +1,6 @@
 // PREVIEW ONLY: the drone call with the real rules, flown by a script.
-// /fpv.html?do=tour|buzz|net&seed=3&cam=drone|side|walk (side: beside runner &on=0|1, walk: over the lot)
+// /fpv.html?do=tour|buzz|net|drape&seed=3&cam=drone|side|walk (side: beside runner &on=0|1, walk: over the lot)
+// drape: puts a net on runner &on= one second in and keeps the drone out of it, to watch them get out.
 // window.frameAt(seconds since the call began) plays on and draws one picture.
 import { Vector3 } from 'three';
 import { buildCatalog } from '@ci/shared';
@@ -43,6 +44,12 @@ function pilot(w: World): PlayerInput {
   const f = w.fpv;
   if (!f || f.phase !== 'fly')
     return { ...emptyInput(w), fire: how !== 'tour' && w.t > 1.6 && w.tick % 2 === 0 };
+  if (how === 'drape') {
+    const p = body(on).pos;
+    if (!f.caught && w.t > f.at + 1)
+      f.nets.push({ pos: { ...p, y: p.y + 1.7 }, vel: { x: 0, y: -3, z: 0 }, at: w.t - 0.4 });
+    return { ...emptyInput(w), jump: f.pos.y < 7, yaw: f.yaw };
+  }
   const net = how === 'net' && (f.ammo > 0 || w.t < 4);
   const i = f.runners[0].net ? 1 : f.runners[1].net ? 0 : how === 'net' ? 0 : Math.floor(w.t / 5) % 2;
   const d = body(i);
@@ -68,6 +75,7 @@ const frameAt = (t: number): string => {
       if (e.type === 'speak') say.push(`${w.t.toFixed(1)} ${e.who}${e.si ?? ''}: ${e.text}`);
     }
     views.applyFrame(w.frames.at(-1)!);
+    views.applyFpv(w.frames.at(-1)!, false);
   }
   const f = w.frames.at(-1)!;
   const cam = views.camera;

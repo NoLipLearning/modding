@@ -2,7 +2,7 @@ import { clamp, dist2d, heightAt, type Vec3 } from '@ci/shared';
 import { say } from './dialogue/floor';
 import { drop, finish, mode, trip, who, yell, type Fpv } from './fpv';
 import { roll } from './fpvDice';
-import { twitch } from './ragdoll/forces';
+import { HOOD_S, RESCUES, TANGLE_S, TRIES, TRY_S } from './fpvNetActs';
 import { geometryNow } from './stopCar';
 import { DT, type PlayerInput, type World } from './types';
 
@@ -16,12 +16,15 @@ export const NET_MAX = 4;
 export const NET_START = 1;
 /** Close passes it takes to load another. */
 export const NET_EVERY = 3;
-/** Seconds somebody needs to get out from under one alone, and with help. */
-const ALONE_S = 13;
-const HELP_S = 2.6;
+/** Seconds somebody needs to get out from under one alone. */
+const ALONE_S = 17;
+/** The other one is this long gone before it sinks in, and comes back (seconds after the catch). */
+const MISSED_S = TANGLE_S + 2.3;
 const SPEED = 21;
 const OPEN_S = 0.22;
 const EVERY_S = 0.7;
+/** How long one takes to come down once it is off somebody. */
+const SHED_S = 1.3;
 
 /** 0 (a bundle) to 1 (all of it, 1.2 m to each side). */
 export const netOpen = (world: World, n: NetShot): number => clamp((world.t - n.at) / OPEN_S, 0, 1);
@@ -70,6 +73,8 @@ function shoot(world: World, f: Fpv): void {
 function caught(world: World, f: Fpv, i: 0 | 1): void {
   const r = f.runners[i];
   r.net = world.t;
+  r.pulls = 0;
+  r.fit = Math.floor(roll(f) * 4);
   f.caught++;
   f.score += 250;
   r.panic = 1;
@@ -77,7 +82,9 @@ function caught(world: World, f: Fpv, i: 0 | 1): void {
   drop(world, i);
   world.events.push({ t: world.t, type: 'fpvNet', at: { ...who(world, i)!.pos }, left: f.ammo, si: i });
   // Somebody halfway up again goes back down under it.
-  if (r.mode !== 'fallen' || who(world, i)!.state !== 'prone') trip(world, i);
+  if (r.mode === 'fallen') {
+    if (who(world, i)!.state !== 'prone') trip(world, i);
+  } else mode(world, r, 'tangle', ALONE_S);
   r.until = world.t + ALONE_S;
   yell(world, i, 'netted', true);
   const other = f.runners[1 - i]!;
@@ -91,17 +98,57 @@ function caught(world: World, f: Fpv, i: 0 | 1): void {
   );
 }
 
-/** The net on `i` comes off. */
-export function freeNet(world: World, i: 0 | 1): void {
-  const r = world.fpv!.runners[i];
+/** The net on `i` comes off: `by` themselves (-1), or it goes with whoever pulled at it, over their head (`on`). */
+export function freeNet(world: World, i: 0 | 1, by: 0 | 1 | -1 = -1, on = false): void {
+  const f = world.fpv!;
+  const r = f.runners[i];
   if (!r.net) return;
-  const a = roll(world.fpv!) * 6.28;
+  if (r.mode === 'tangle') mode(world, r, 'run', 0);
+  dropShed(world, f);
   const at = who(world, i)!.pos;
   r.net = 0;
   r.until = world.t;
   r.safe = world.t + 2;
-  // Thrown off to one side.
-  leaveNet(world, { x: at.x + Math.cos(a) * 0.9, y: at.y, z: at.z + Math.sin(a) * 0.9 });
+  // Thrown off to one side, or past whoever pulled.
+  const a = roll(f) * 6.28;
+  let to = { x: at.x + Math.cos(a) * 0.9, y: 0, z: at.z + Math.sin(a) * 0.9 };
+  if (by >= 0) {
+    const h = who(world, by)!.pos;
+    const l = dist2d(h, at) || 1;
+    to = { x: h.x + ((h.x - at.x) / l) * 1.3, y: 0, z: h.z + ((h.z - at.z) / l) * 1.3 };
+  }
+  to.y = heightAt(world.level, to.x, to.z);
+  f.shed = { at: world.t, until: world.t + (on ? HOOD_S : SHED_S), from: i, by, on, to };
+}
+
+/** The one that was coming off lies on the ground now. */
+function dropShed(world: World, f: Fpv): void {
+  if (!f.shed) return;
+  leaveNet(world, f.shed.to);
+  f.shed = null;
+}
+
+/** Nets on their way off, and people blundering about in one on their feet. */
+function wear(world: World, f: Fpv): void {
+  for (const i of [0, 1] as const) {
+    const r = f.runners[i];
+    if (r.mode !== 'tangle' || !r.net || world.t - r.at < TANGLE_S) continue;
+    const { until } = r;
+    trip(world, i, 'over');
+    r.until = until;
+  }
+  const s = f.shed;
+  if (!s) return;
+  if (s.on && s.by >= 0) {
+    // It comes off the second one when they have had enough, or when they go over in it.
+    const r = f.runners[s.by as 0 | 1];
+    if (r.mode === 'hood' && !r.out && world.t < s.until) return;
+    const at = who(world, s.by)!;
+    const a = at.yaw + Math.PI;
+    s.to = { x: at.pos.x + Math.sin(a) * 0.9, y: at.pos.y, z: at.pos.z + Math.cos(a) * 0.9 };
+    Object.assign(s, { on: false, at: world.t, until: world.t + SHED_S, from: s.by, by: -1 });
+    if (r.mode === 'hood') mode(world, r, 'run', 0);
+  } else if (world.t >= s.until) dropShed(world, f);
 }
 
 function leaveNet(world: World, at: Vec3): void {
@@ -158,17 +205,10 @@ export function updateNets(world: World, f: Fpv, input: PlayerInput): void {
     leaveNet(world, n.pos);
     return false;
   });
+  wear(world, f);
   for (const i of [0, 1] as const) {
     const r = f.runners[i];
-    if (!r.net) continue;
-    if (r.out || world.t >= r.until) {
-      freeNet(world, i);
-      continue;
-    }
-    const rd = who(world, i)!.ragdoll;
-    // Fits of kicking, with a rest in between to think about it.
-    if (rd && world.t - r.net > 0.7 && Math.sin((world.t - r.net) * 2.4) > -0.35 && roll(f) < DT * 7)
-      twitch(rd, world.rngFx, 1.5);
+    if (r.net && (r.out || world.t >= r.until)) freeNet(world, i);
   }
 }
 
@@ -177,24 +217,39 @@ export function rescue(world: World, i: 0 | 1): boolean {
   const f = world.fpv!;
   const r = f.runners[i];
   const other = f.runners[1 - i]!;
-  if (!other.net || f.phase !== 'fly' || world.t - other.net < 0.6) {
+  if (!other.net || f.phase !== 'fly' || other.mode !== 'fallen' || world.t - other.net < MISSED_S) {
     if (r.mode === 'help') mode(world, r, 'run', 0);
     return false;
   }
   const at = who(world, 1 - i)!.pos;
   const d = who(world, i)!;
   if (r.mode === 'help') {
+    const j = (1 - i) as 0 | 1;
+    // Halfway through every try the one inside has a complaint.
+    if (world.t - r.at >= 0.8 && world.t - r.at - DT < 0.8) yell(world, j, RESCUES[r.v]!, true);
     if (world.t < r.until) return true;
-    freeNet(world, (1 - i) as 0 | 1);
-    // It comes away all at once, and whoever was pulling goes over backward.
-    if (roll(f) < 0.45) trip(world, i, 'back');
-    else mode(world, r, 'run', 0);
+    if (++other.pulls < TRIES) {
+      mode(world, r, 'help', TRY_S);
+      yell(world, i, 'help', true);
+      return true;
+    }
+    // It comes away all at once: over their own head, or they go over backward with it.
+    const hood = roll(f) < 0.5;
+    world.events.push({ t: world.t, type: 'fpvPop', at: { ...at }, si: i });
+    freeNet(world, j, i, hood);
+    if (hood) {
+      mode(world, r, 'hood', HOOD_S);
+      yell(world, i, 'hood', true);
+    } else {
+      const l = dist2d(d.pos, at) || 1;
+      trip(world, i, 'flop', { x: (d.pos.x - at.x) / l, y: 0.5, z: (d.pos.z - at.z) / l });
+    }
     return true;
   }
   if (r.mode !== 'run') return false;
   r.goal = { ...at };
   if (dist2d(d.pos, at) < 1.05) {
-    mode(world, r, 'help', HELP_S);
+    mode(world, r, 'help', TRY_S);
     r.goal = null;
     yell(world, i, 'help', true);
   }
