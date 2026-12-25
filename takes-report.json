@@ -1,0 +1,2452 @@
+[
+ {
+  "clip": "cast/p-drunk/driver/a-couple-beers-officer-d672cd",
+  "text": "A couple beers, officer.",
+  "force": -4.71,
+  "hz": 98,
+  "tilt": -5.4,
+  "seconds": 1.6,
+  "seed": 3158368379,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/a-couple-beers-thats-all-995033",
+  "text": "A couple beers. That's all.",
+  "force": -4.28,
+  "hz": 98,
+  "tilt": -4.1,
+  "seconds": 2.08,
+  "seed": 2529166718,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/a-friends-house-e145ca",
+  "text": "A friend's house.",
+  "force": -3.41,
+  "hz": 130,
+  "tilt": -3.3,
+  "seconds": 1.28,
+  "seed": 1720744465,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/a-friends-house-long-night-ccda34",
+  "text": "A friend's house. Long night.",
+  "force": -4.24,
+  "hz": 104,
+  "tilt": -4.3,
+  "seconds": 2.88,
+  "seed": 262152843,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/aah-aah-im-sober-im-sober-f37c27",
+  "text": "Aah! Aah, I'm sober! I'm sober!",
+  "force": 0.58,
+  "hz": 235,
+  "tilt": 3.0,
+  "seconds": 3.84,
+  "seed": 2102719505,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/aah-it-was-six-it-was-093c3a",
+  "text": "Aah! It was six! It was six beers!",
+  "force": 2.37,
+  "hz": 273,
+  "tilt": 6.3,
+  "seconds": 3.68,
+  "seed": 1971217882,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/aah-oh-god-im-gonna-throw-d54eba",
+  "text": "Aah! Oh, God, I'm gonna throw up! I'm gonna throw up!",
+  "force": -3.15,
+  "hz": 140,
+  "tilt": -3.0,
+  "seconds": 4.8,
+  "seed": 3088686899,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/aah-okay-it-was-six-it-6e2814",
+  "text": "Aah! Okay! It was six! It was six!",
+  "force": 0.71,
+  "hz": 316,
+  "tilt": -1.0,
+  "seconds": 4.8,
+  "seed": 1247275494,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/aah-what-was-that-what-was-08ca83",
+  "text": "Aah! What was that? What was that? Was that me?",
+  "force": -4.47,
+  "hz": 112,
+  "tilt": -5.5,
+  "seconds": 3.26,
+  "seed": 1702173804,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/again-whatever-i-said-last-time-2d64fe",
+  "text": "Again? Whatever I said last time.",
+  "force": -5.21,
+  "hz": 100,
+  "tilt": -7.0,
+  "seconds": 3.2,
+  "seed": 1032903442,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/ahmed-kowalski-72225d",
+  "text": "Ahmed Kowalski.",
+  "force": -5.18,
+  "hz": 93,
+  "tilt": -6.5,
+  "seconds": 1.44,
+  "seed": 3015631141,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/alright-i-aint-moving-ca4c14",
+  "text": "Alright, I ain't moving!",
+  "force": -5.41,
+  "hz": 101,
+  "tilt": -7.7,
+  "seconds": 1.44,
+  "seed": 352528722,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/alright-im-getting-down-2b1529",
+  "text": "Alright! I'm getting down!",
+  "force": -2.31,
+  "hz": 141,
+  "tilt": -0.5,
+  "seconds": 2.56,
+  "seed": 1788723081,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/alright-im-turning-a2199c",
+  "text": "Alright, I'm turning.",
+  "force": -4.28,
+  "hz": 100,
+  "tilt": -4.2,
+  "seconds": 1.6,
+  "seed": 1604037925,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/alright-man-alright-207ab3",
+  "text": "Alright, man. Alright.",
+  "force": -3.26,
+  "hz": 117,
+  "tilt": -2.1,
+  "seconds": 2.08,
+  "seed": 4056883097,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/appreciate-it-officer-real-nice-dont-b5d039",
+  "text": "Appreciate it, officer. Real nice. Don't look in the trunk. I mean, you didn't. Bye.",
+  "force": -4.74,
+  "hz": 91,
+  "tilt": -5.1,
+  "seconds": 6.11,
+  "seed": 1973780031,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/back-up-back-up-3fb127",
+  "text": "Back up! Back up!",
+  "force": -2.04,
+  "hz": 156,
+  "tilt": -0.5,
+  "seconds": 1.44,
+  "seed": 2409853556,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/be-cool-youre-cool-youre-just-a215fb",
+  "text": "Be cool. You're cool. You're just sitting here.",
+  "force": -5.4,
+  "hz": 96,
+  "tilt": -7.4,
+  "seconds": 4.16,
+  "seed": 1823465664,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/but-you-already-said-it-6205b8",
+  "text": "But you already said it!",
+  "force": -4.45,
+  "hz": 124,
+  "tilt": -6.0,
+  "seconds": 1.92,
+  "seed": 188020829,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/can-i-go-again-i-know-405fac",
+  "text": "Can I go again? I know how it goes now.",
+  "force": -5.41,
+  "hz": 92,
+  "tilt": -7.2,
+  "seconds": 2.88,
+  "seed": 1067411739,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/can-i-sit-down-im-gonna-01138f",
+  "text": "Can I sit down? I'm gonna sit down.",
+  "force": -3.53,
+  "hz": 135,
+  "tilt": -3.9,
+  "seconds": 3.04,
+  "seed": 1941024699,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/can-you-leave-one-off-im-4c6bbf",
+  "text": "Can you leave one off? I'm gonna fall over.",
+  "force": -4.37,
+  "hz": 115,
+  "tilt": -5.3,
+  "seconds": 3.36,
+  "seed": 1183979281,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/craig-and-then-craigs-wife-and-9cd78a",
+  "text": "Craig. And then Craig's wife. And the guy at the door.",
+  "force": -4.66,
+  "hz": 95,
+  "tilt": -5.1,
+  "seconds": 4.96,
+  "seed": 801420431,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/dale-whitfield-794f42",
+  "text": "Dale Whitfield.",
+  "force": -4.27,
+  "hz": 136,
+  "tilt": -6.2,
+  "seconds": 1.6,
+  "seed": 2482278224,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/did-i-not-pass-d53a37",
+  "text": "Did I not pass?",
+  "force": -4.46,
+  "hz": 85,
+  "tilt": -3.9,
+  "seconds": 2.72,
+  "seed": 3897969059,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/dont-do-that-now-i-have-4cde9a",
+  "text": "Don't do that. Now I have to start over.",
+  "force": -5.1,
+  "hz": 107,
+  "tilt": -7.1,
+  "seconds": 3.04,
+  "seed": 39510595,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/dont-fall-asleep-dont-fall-asleep-71e198",
+  "text": "Don't fall asleep, don't fall asleep.",
+  "force": -5.97,
+  "hz": 122,
+  "tilt": -10.5,
+  "seconds": 2.56,
+  "seed": 3320940777,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/dont-give-me-a-speech-man-9d7b49",
+  "text": "Don't give me a speech, man.",
+  "force": -5.59,
+  "hz": 95,
+  "tilt": -7.9,
+  "seconds": 1.92,
+  "seed": 932427865,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/every-time-every-time-man-82dca8",
+  "text": "Every time. Every time, man.",
+  "force": -2.83,
+  "hz": 121,
+  "tilt": -1.0,
+  "seconds": 2.88,
+  "seed": 1055770744,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/everybody-said-dont-so-i-waited-2a21f6",
+  "text": "Everybody said don't. So I waited.",
+  "force": -3.54,
+  "hz": 132,
+  "tilt": -3.7,
+  "seconds": 2.72,
+  "seed": 4130743294,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/everythings-in-order-af3d0a",
+  "text": "Everything's in order.",
+  "force": -4.86,
+  "hz": 132,
+  "tilt": -7.7,
+  "seconds": 1.44,
+  "seed": 774203324,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/everythings-in-order-thats-it-2349da",
+  "text": "Everything's in order. That's it.",
+  "force": -4.58,
+  "hz": 119,
+  "tilt": -6.1,
+  "seconds": 2.56,
+  "seed": 3019377423,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/from-home-6ddbff",
+  "text": "From home.",
+  "force": -7.34,
+  "hz": 106,
+  "tilt": -13.7,
+  "seconds": 1.12,
+  "seed": 1230772306,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/from-home-my-cousins-a-cop-93c810",
+  "text": "From home. My cousin's a cop. He's in Ohio.",
+  "force": -4.1,
+  "hz": 118,
+  "tilt": -4.7,
+  "seconds": 3.84,
+  "seed": 1547136114,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/from-where-fbd940",
+  "text": "From where?",
+  "force": -5.1,
+  "hz": 90,
+  "tilt": -6.1,
+  "seconds": 1.12,
+  "seed": 602083944,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/from-work-ce6752",
+  "text": "From work.",
+  "force": -1.67,
+  "hz": 0,
+  "tilt": -3.8,
+  "seconds": 0.96,
+  "seed": 1105547890,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/get-off-me-d4c69f",
+  "text": "Get off me!",
+  "force": -2.52,
+  "hz": 164,
+  "tilt": -2.5,
+  "seconds": 1.12,
+  "seed": 2940703556,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/get-out-get-out-of-my-c58601",
+  "text": "Get out! Get out of my house!",
+  "force": -2.86,
+  "hz": 140,
+  "tilt": -2.1,
+  "seconds": 2.24,
+  "seed": 3814491421,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/go-ahead-shoot-me-youll-get-738359",
+  "text": "Go ahead! Shoot me! You'll get two weeks off for it!",
+  "force": -3.36,
+  "hz": 151,
+  "tilt": -4.2,
+  "seconds": 3.68,
+  "seed": 1897169362,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/good-good-how-are-you-6858ec",
+  "text": "Good. Good, how are you?",
+  "force": -5.58,
+  "hz": 98,
+  "tilt": -8.0,
+  "seconds": 2.24,
+  "seed": 3396960101,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/greg-alvarez-0a0567",
+  "text": "Greg Alvarez.",
+  "force": -4.02,
+  "hz": 94,
+  "tilt": -3.2,
+  "seconds": 2.08,
+  "seed": 2188723989,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/he-was-really-good-285a1c",
+  "text": "He was really good.",
+  "force": -6.19,
+  "hz": 86,
+  "tilt": -9.2,
+  "seconds": 1.28,
+  "seed": 3641772757,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/heading-home-b38cc0",
+  "text": "Heading Home.",
+  "force": -6.11,
+  "hz": 91,
+  "tilt": -9.2,
+  "seconds": 1.12,
+  "seed": 3589920504,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/hector-fitzgerald-adb78c",
+  "text": "Hector Fitzgerald.",
+  "force": -3.25,
+  "hz": 152,
+  "tilt": -4.0,
+  "seconds": 1.6,
+  "seed": 446621101,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/heel-to-toe-okay-which-ones-9e1b3a",
+  "text": "Heel to toe. Okay. Which one's first?",
+  "force": -4.33,
+  "hz": 129,
+  "tilt": -5.9,
+  "seconds": 4.16,
+  "seed": 4201435262,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/here-in-the-car-let-me-0acdfb",
+  "text": "Here? In the car? Let me out first, I guess?",
+  "force": -3.77,
+  "hz": 117,
+  "tilt": -3.6,
+  "seconds": 4.0,
+  "seed": 1004428858,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/here-you-go-b27752",
+  "text": "Here you go.",
+  "force": -5.04,
+  "hz": 105,
+  "tilt": -6.8,
+  "seconds": 0.96,
+  "seed": 1339973133,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/hey-can-i-tell-you-something-568855",
+  "text": "Hey, can I tell you something?",
+  "force": -4.85,
+  "hz": 110,
+  "tilt": -6.5,
+  "seconds": 1.76,
+  "seed": 789664079,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/hey-hey-no-come-here-its-da3ac1",
+  "text": "Hey. Hey, no. Come here. It's okay.",
+  "force": -3.15,
+  "hz": 132,
+  "tilt": -2.6,
+  "seconds": 3.92,
+  "seed": 3864830218,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/hey-is-that-a-real-badge-b0adb3",
+  "text": "Hey. Is that a real badge?",
+  "force": -5.05,
+  "hz": 103,
+  "tilt": -6.7,
+  "seconds": 2.4,
+  "seed": 4263109101,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/hold-on-man-cd4ed1",
+  "text": "Hold on, man!",
+  "force": -2.61,
+  "hz": 154,
+  "tilt": -2.1,
+  "seconds": 1.44,
+  "seed": 1408322799,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/home-d2c8c2",
+  "text": "Home.",
+  "force": -6.69,
+  "hz": 129,
+  "tilt": -13.0,
+  "seconds": 0.8,
+  "seed": 4208403063,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/home-yeah-74a84f",
+  "text": "Home. Yeah.",
+  "force": -4.5,
+  "hz": 112,
+  "tilt": -5.5,
+  "seconds": 1.12,
+  "seed": 3135704918,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/honestly-a-couple-beers-dcd59b",
+  "text": "Honestly? A couple beers.",
+  "force": -3.75,
+  "hz": 148,
+  "tilt": -5.2,
+  "seconds": 2.4,
+  "seed": 3541201810,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/honestly-three-beers-four-small-ones-25405e",
+  "text": "Honestly? Three beers. Four. Small ones.",
+  "force": -6.16,
+  "hz": 114,
+  "tilt": -10.7,
+  "seconds": 4.8,
+  "seed": 830867045,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/how-do-you-know-craig-8cc99e",
+  "text": "How do you know Craig?",
+  "force": -3.17,
+  "hz": 128,
+  "tilt": -2.4,
+  "seconds": 1.44,
+  "seed": 2316977073,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/how-long-is-this-gonna-take-e100fa",
+  "text": "How long is this gonna take?",
+  "force": -6.51,
+  "hz": 83,
+  "tilt": -10.0,
+  "seconds": 1.92,
+  "seed": 1479269741,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/how-many-of-you-guys-are-ac5a4d",
+  "text": "How many of you guys are there?",
+  "force": -3.47,
+  "hz": 126,
+  "tilt": -3.2,
+  "seconds": 2.08,
+  "seed": 3904530787,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/i-aint-giving-you-nothing-671045",
+  "text": "I ain't giving you nothing.",
+  "force": -4.31,
+  "hz": 119,
+  "tilt": -5.4,
+  "seconds": 1.6,
+  "seed": 2630542731,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/i-can-hear-you-fine-from-ac94be",
+  "text": "I can hear you fine from in here.",
+  "force": -4.16,
+  "hz": 115,
+  "tilt": -4.7,
+  "seconds": 2.24,
+  "seed": 441788715,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/i-did-im-doing-it-now-5a3d07",
+  "text": "I did. I'm doing it now.",
+  "force": -4.82,
+  "hz": 101,
+  "tilt": -5.9,
+  "seconds": 2.56,
+  "seed": 2909629955,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/i-didnt-do-nothing-8ad476",
+  "text": "I didn't do nothing!",
+  "force": -4.14,
+  "hz": 111,
+  "tilt": -4.4,
+  "seconds": 1.44,
+  "seed": 2752005640,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/i-didnt-really-it-was-more-e266db",
+  "text": "I didn't really, it was more like there was food there. Other people were having dinner.",
+  "force": -4.87,
+  "hz": 113,
+  "tilt": -6.7,
+  "seconds": 6.4,
+  "seed": 4208612117,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/i-dont-know-just-in-general-ea1bb6",
+  "text": "I don't know. Just in general.",
+  "force": -5.24,
+  "hz": 90,
+  "tilt": -6.6,
+  "seconds": 2.72,
+  "seed": 2406903572,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/i-dont-know-was-it-something-44209e",
+  "text": "I don't know. Was it something back at the light? You can call my mom. Don't, though. It's late.",
+  "force": -5.21,
+  "hz": 92,
+  "tilt": -6.6,
+  "seconds": 6.72,
+  "seed": 2069245296,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/i-dont-know-was-it-something-c6a858",
+  "text": "I don't know. Was it something back at the light?",
+  "force": -4.38,
+  "hz": 110,
+  "tilt": -5.1,
+  "seconds": 3.36,
+  "seed": 1358284243,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/i-got-work-in-the-morning-7e0ee2",
+  "text": "I got work in the morning! How do I get to work?",
+  "force": -2.63,
+  "hz": 188,
+  "tilt": -4.0,
+  "seconds": 3.04,
+  "seed": 1658205810,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/i-gotta-sit-down-everythings-going-52b628",
+  "text": "I gotta sit down. Everything's going around.",
+  "force": -4.41,
+  "hz": 100,
+  "tilt": -4.6,
+  "seconds": 3.2,
+  "seed": 49864510,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/i-had-like-two-with-dinner-605654",
+  "text": "I had like two. With dinner.",
+  "force": -6.3,
+  "hz": 92,
+  "tilt": -9.8,
+  "seconds": 3.2,
+  "seed": 4125350000,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/i-had-the-fish-you-ever-dda959",
+  "text": "I had the fish. You ever have the fish there?",
+  "force": -4.24,
+  "hz": 124,
+  "tilt": -5.4,
+  "seconds": 3.2,
+  "seed": 2175256511,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/i-hear-what-youre-saying-im-78a681",
+  "text": "I hear what you're saying. I'm hearing it.",
+  "force": -5.36,
+  "hz": 97,
+  "tilt": -7.3,
+  "seconds": 2.47,
+  "seed": 1883238186,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/i-honestly-dont-know-i-was-35bce1",
+  "text": "I honestly don't know. I was just driving. You can call my mom. Don't, though. It's late.",
+  "force": -4.06,
+  "hz": 121,
+  "tilt": -4.7,
+  "seconds": 8.0,
+  "seed": 658745468,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/i-honestly-dont-know-i-was-82ccaf",
+  "text": "I honestly don't know. I was just driving.",
+  "force": -4.37,
+  "hz": 121,
+  "tilt": -5.6,
+  "seconds": 3.17,
+  "seed": 2453927523,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/i-know-its-the-window-im-6d771f",
+  "text": "I know it's the window. I'm getting some air first.",
+  "force": -5.55,
+  "hz": 93,
+  "tilt": -7.7,
+  "seconds": 3.36,
+  "seed": 4276564550,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/i-left-it-at-home-man-660d6c",
+  "text": "I left it at home, man.",
+  "force": -5.14,
+  "hz": 103,
+  "tilt": -7.0,
+  "seconds": 1.76,
+  "seed": 3934841760,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/i-love-you-man-im-serious-035581",
+  "text": "I love you, man. I'm serious.",
+  "force": -5.23,
+  "hz": 85,
+  "tilt": -6.3,
+  "seconds": 2.56,
+  "seed": 1758262208,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/i-pay-your-salary-man-like-f872a2",
+  "text": "I pay your salary, man. Like a nickel of it.",
+  "force": -3.63,
+  "hz": 130,
+  "tilt": -3.9,
+  "seconds": 3.2,
+  "seed": 625699951,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/i-swear-to-god-ask-anybody-fac4e2",
+  "text": "I swear to God. Ask anybody.",
+  "force": -4.82,
+  "hz": 83,
+  "tilt": -4.9,
+  "seconds": 2.88,
+  "seed": 2650994924,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/i-think-so-i-saw-you-9ea979",
+  "text": "I think so. I saw you right after I did it.",
+  "force": -5.05,
+  "hz": 93,
+  "tilt": -6.2,
+  "seconds": 3.52,
+  "seed": 3554520485,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/i-told-you-three-61084f",
+  "text": "I told you. Three.",
+  "force": -7.04,
+  "hz": 109,
+  "tilt": -13.0,
+  "seconds": 2.24,
+  "seed": 454018853,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/i-waited-till-they-stopped-saying-728e5f",
+  "text": "I waited till they stopped saying it.",
+  "force": -3.53,
+  "hz": 123,
+  "tilt": -3.2,
+  "seconds": 2.24,
+  "seed": 4119031339,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/i-was-doing-the-speed-limit-8f5686",
+  "text": "I was doing the speed limit!",
+  "force": -4.67,
+  "hz": 143,
+  "tilt": -7.7,
+  "seconds": 1.92,
+  "seed": 821901270,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/i-wasnt-speeding-if-thats-what-89a5fa",
+  "text": "I wasn't speeding, if that's what you're gonna say.",
+  "force": -5.76,
+  "hz": 78,
+  "tilt": -7.5,
+  "seconds": 2.72,
+  "seed": 2138550447,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/im-calm-im-calm-5b3ea0",
+  "text": "I'm calm. I'm calm.",
+  "force": -5.69,
+  "hz": 109,
+  "tilt": -8.9,
+  "seconds": 2.4,
+  "seed": 3464965017,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/im-just-gonna-lay-here-ow-91d366",
+  "text": "I'm just gonna lay here. Ow. I'm just gonna lay here.",
+  "force": -2.46,
+  "hz": 125,
+  "tilt": -0.1,
+  "seconds": 4.48,
+  "seed": 463884262,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/im-just-trying-to-get-home-ea18b9",
+  "text": "I'm just trying to get home.",
+  "force": -5.01,
+  "hz": 109,
+  "tilt": -6.9,
+  "seconds": 1.6,
+  "seed": 4108871314,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/im-not-lying-this-is-just-281eb4",
+  "text": "I'm not lying! This is just my face!",
+  "force": -3.66,
+  "hz": 89,
+  "tilt": -1.7,
+  "seconds": 3.52,
+  "seed": 2488740803,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/im-not-lying-why-would-i-69238f",
+  "text": "I'm not lying! Why would I lie?",
+  "force": -2.61,
+  "hz": 140,
+  "tilt": -1.4,
+  "seconds": 2.88,
+  "seed": 3311537663,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/im-not-walking-anywhere-man-e178d1",
+  "text": "I'm not walking anywhere, man.",
+  "force": -4.59,
+  "hz": 101,
+  "tilt": -5.2,
+  "seconds": 2.24,
+  "seed": 4139639473,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/im-recording-this-im-recording-you-807193",
+  "text": "I'm recording this! I'm recording you!",
+  "force": -2.22,
+  "hz": 174,
+  "tilt": -2.1,
+  "seconds": 3.36,
+  "seed": 3630276042,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/im-so-glad-youre-here-369f71",
+  "text": "I'm so glad you're here.",
+  "force": -4.72,
+  "hz": 94,
+  "tilt": -5.2,
+  "seconds": 2.24,
+  "seed": 1115979683,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/im-so-good-at-walking-ec45aa",
+  "text": "I'm so good at walking.",
+  "force": -5.43,
+  "hz": 121,
+  "tilt": -8.8,
+  "seconds": 1.76,
+  "seed": 224029990,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/im-so-good-im-so-good-8e1689",
+  "text": "I'm so good. I'm so good, how are you?",
+  "force": -4.2,
+  "hz": 119,
+  "tilt": -5.0,
+  "seconds": 2.8,
+  "seed": 111479189,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/im-telling-you-what-happened-man-a0d877",
+  "text": "I'm telling you what happened, man.",
+  "force": -4.26,
+  "hz": 105,
+  "tilt": -4.4,
+  "seconds": 2.24,
+  "seed": 921684002,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/im-walking-this-is-just-how-b33534",
+  "text": "I'm walking! This is just how I walk!",
+  "force": -4.5,
+  "hz": 119,
+  "tilt": -6.0,
+  "seconds": 2.88,
+  "seed": 608132879,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/is-he-gone-is-that-it-d79308",
+  "text": "Is he gone? Is that it?",
+  "force": -4.38,
+  "hz": 106,
+  "tilt": -4.9,
+  "seconds": 2.25,
+  "seed": 1503024780,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/is-it-like-a-written-test-d91b08",
+  "text": "Is it like a written test?",
+  "force": -4.21,
+  "hz": 128,
+  "tilt": -5.5,
+  "seconds": 1.92,
+  "seed": 3576396532,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/is-it-me-or-is-it-0aea6a",
+  "text": "Is it me or is it loud?",
+  "force": -6.32,
+  "hz": 95,
+  "tilt": -10.1,
+  "seconds": 2.08,
+  "seed": 4032908472,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/is-that-part-of-it-5c4de6",
+  "text": "Is that part of it?",
+  "force": -5.35,
+  "hz": 133,
+  "tilt": -9.2,
+  "seconds": 0.96,
+  "seed": 1211324744,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/is-this-how-you-talk-to-a111bd",
+  "text": "Is this how you talk to everybody?",
+  "force": -4.73,
+  "hz": 105,
+  "tilt": -5.8,
+  "seconds": 2.08,
+  "seed": 1789410466,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/its-devon-okafor-91a34e",
+  "text": "It's Devon Okafor.",
+  "force": -4.59,
+  "hz": 121,
+  "tilt": -6.3,
+  "seconds": 1.6,
+  "seed": 3175444904,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/its-greg-alvarez-1d1a1f",
+  "text": "It's Greg Alvarez.",
+  "force": -4.01,
+  "hz": 110,
+  "tilt": -4.0,
+  "seconds": 1.76,
+  "seed": 8526143,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/its-kevin-duarte-ae7994",
+  "text": "It's Kevin Duarte.",
+  "force": -5.03,
+  "hz": 112,
+  "tilt": -7.1,
+  "seconds": 1.44,
+  "seed": 2506147914,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/its-marcus-hale-fc4888",
+  "text": "It's Marcus Hale.",
+  "force": -4.39,
+  "hz": 113,
+  "tilt": -5.3,
+  "seconds": 2.4,
+  "seed": 4294826078,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/its-mine-6d0a11",
+  "text": "It's Mine.",
+  "force": -4.38,
+  "hz": 92,
+  "tilt": -4.0,
+  "seconds": 1.44,
+  "seed": 2058048886,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/its-mine-why-48f1c7",
+  "text": "It's mine. Why?",
+  "force": -3.31,
+  "hz": 123,
+  "tilt": -2.6,
+  "seconds": 1.76,
+  "seed": 297515131,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/its-off-its-off-51450c",
+  "text": "It's off, it's off.",
+  "force": -3.85,
+  "hz": 122,
+  "tilt": -4.1,
+  "seconds": 2.56,
+  "seed": 1976716471,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/its-on-my-phone-my-phones-7af1d1",
+  "text": "It's on my phone. My phone's dead.",
+  "force": -4.66,
+  "hz": 109,
+  "tilt": -5.8,
+  "seconds": 3.04,
+  "seed": 4226514640,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/its-on-my-phone-my-phones-e57716",
+  "text": "It's on my phone. My phone's dead. My cousin's a cop. He's in Ohio.",
+  "force": -4.29,
+  "hz": 108,
+  "tilt": -4.7,
+  "seconds": 5.12,
+  "seed": 4252741822,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/its-right-here-its-like-what-64cc75",
+  "text": "It's right here. It's like, what road is this?",
+  "force": -3.58,
+  "hz": 136,
+  "tilt": -4.1,
+  "seconds": 3.52,
+  "seed": 150141408,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/jay-hollis-870ab4",
+  "text": "Jay Hollis.",
+  "force": -3.78,
+  "hz": 108,
+  "tilt": -3.2,
+  "seconds": 1.44,
+  "seed": 4288773962,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/jay-hollis-thats-my-name-c547a7",
+  "text": "Jay Hollis. That's my name.",
+  "force": -4.73,
+  "hz": 111,
+  "tilt": -6.2,
+  "seconds": 2.4,
+  "seed": 3855047351,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/just-coming-from-a-friends-house-b67b05",
+  "text": "Just coming from A friend's house.",
+  "force": -5.53,
+  "hz": 85,
+  "tilt": -7.2,
+  "seconds": 1.92,
+  "seed": 1664541427,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/just-give-me-my-ticket-man-2dd26a",
+  "text": "Just give me my ticket, man.",
+  "force": -3.58,
+  "hz": 124,
+  "tilt": -3.4,
+  "seconds": 1.6,
+  "seed": 2970947393,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/kevin-duarte-7fee33",
+  "text": "Kevin Duarte.",
+  "force": -4.46,
+  "hz": 133,
+  "tilt": -6.5,
+  "seconds": 1.6,
+  "seed": 194372290,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/kevin-duarte-why-09d1f7",
+  "text": "Kevin Duarte. Why?",
+  "force": -5.29,
+  "hz": 89,
+  "tilt": -6.7,
+  "seconds": 2.24,
+  "seed": 1419006409,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/license-and-registration-f8cc34",
+  "text": "License and registration.",
+  "force": -4.05,
+  "hz": 130,
+  "tilt": -5.2,
+  "seconds": 1.76,
+  "seed": 616496412,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/lying-i-just-told-you-the-e9a9ee",
+  "text": "Lying? I just told you the truth, man.",
+  "force": -3.54,
+  "hz": 142,
+  "tilt": -4.3,
+  "seconds": 3.68,
+  "seed": 1711691686,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/man-forget-you-ba1c45",
+  "text": "Man, forget you.",
+  "force": -3.61,
+  "hz": 119,
+  "tilt": -3.2,
+  "seconds": 1.28,
+  "seed": 660565431,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/man-this-is-messed-up-91121b",
+  "text": "Man, this is messed up.",
+  "force": -4.59,
+  "hz": 97,
+  "tilt": -5.0,
+  "seconds": 2.88,
+  "seed": 1950225498,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/marcus-hale-fd35fa",
+  "text": "Marcus Hale.",
+  "force": -3.58,
+  "hz": 108,
+  "tilt": -2.5,
+  "seconds": 1.44,
+  "seed": 914879845,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/mark-cole-thats-my-name-04f061",
+  "text": "Mark Cole. That's my name.",
+  "force": -5.39,
+  "hz": 96,
+  "tilt": -7.3,
+  "seconds": 2.88,
+  "seed": 164943859,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/mine-why-5cfad5",
+  "text": "Mine. Why?",
+  "force": -3.92,
+  "hz": 112,
+  "tilt": -3.8,
+  "seconds": 1.6,
+  "seed": 3169041355,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/nah-im-good-right-here-e6c77e",
+  "text": "Nah. I'm good right here.",
+  "force": -3.69,
+  "hz": 124,
+  "tilt": -3.8,
+  "seconds": 2.24,
+  "seed": 2562132776,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/no-i-mean-which-foot-a90092",
+  "text": "No, I mean which foot.",
+  "force": -5.98,
+  "hz": 97,
+  "tilt": -9.1,
+  "seconds": 2.08,
+  "seed": 3695808620,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/no-its-not-thats-you-49a1e4",
+  "text": "No, it's not. That's you.",
+  "force": -4.18,
+  "hz": 98,
+  "tilt": -3.8,
+  "seconds": 3.04,
+  "seed": 2140882968,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/no-man-nothing-i-swear-45c22c",
+  "text": "No, man. Nothing. I swear.",
+  "force": -4.34,
+  "hz": 100,
+  "tilt": -4.4,
+  "seconds": 3.2,
+  "seed": 2048235164,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/no-no-come-here-youre-alright-9ca614",
+  "text": "No, no, come here. You're alright. I'm not mad.",
+  "force": -3.48,
+  "hz": 112,
+  "tilt": -2.5,
+  "seconds": 5.28,
+  "seed": 2445271831,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/no-no-i-wanna-do-it-5b225b",
+  "text": "No! No, I wanna do it. I practiced.",
+  "force": -5.38,
+  "hz": 96,
+  "tilt": -7.3,
+  "seconds": 3.84,
+  "seed": 1124622669,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/no-nothing-8796ab",
+  "text": "No. Nothing.",
+  "force": -5.43,
+  "hz": 80,
+  "tilt": -6.6,
+  "seconds": 2.24,
+  "seed": 186279836,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/no-sir-081b1c",
+  "text": "No, sir.",
+  "force": -3.79,
+  "hz": 106,
+  "tilt": -3.1,
+  "seconds": 0.96,
+  "seed": 1856812910,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/no-sir-i-was-being-so-992fad",
+  "text": "No, sir. I was being so careful.",
+  "force": -4.23,
+  "hz": 90,
+  "tilt": -3.5,
+  "seconds": 2.88,
+  "seed": 2564461549,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/no-thank-you-thank-you-85225b",
+  "text": "No, thank you. Thank you.",
+  "force": -4.39,
+  "hz": 109,
+  "tilt": -5.0,
+  "seconds": 2.56,
+  "seed": 2453571553,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/no-why-whatd-i-do-6805f7",
+  "text": "No. Why, what'd I do?",
+  "force": -5.1,
+  "hz": 101,
+  "tilt": -6.7,
+  "seconds": 2.72,
+  "seed": 2297900099,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/no-why-whatd-i-do-i-33f3b2",
+  "text": "No. Why, what'd I do? I coach my kid's soccer team.",
+  "force": -3.65,
+  "hz": 116,
+  "tilt": -3.2,
+  "seconds": 5.44,
+  "seed": 3495645845,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/nope-thats-the-truth-8c057c",
+  "text": "Nope. That's the truth.",
+  "force": -5.66,
+  "hz": 90,
+  "tilt": -7.8,
+  "seconds": 1.92,
+  "seed": 199260672,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/not-till-you-tell-me-why-8cd3a7",
+  "text": "Not till you tell me why.",
+  "force": -4.21,
+  "hz": 118,
+  "tilt": -5.0,
+  "seconds": 2.08,
+  "seed": 3765944450,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/nothing-527dae",
+  "text": "Nothing.",
+  "force": -5.17,
+  "hz": 78,
+  "tilt": -5.7,
+  "seconds": 0.8,
+  "seed": 1415637431,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/nothing-at-all-8f669d",
+  "text": "Nothing at all.",
+  "force": -5.07,
+  "hz": 96,
+  "tilt": -6.4,
+  "seconds": 1.12,
+  "seed": 717575287,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/nothing-i-dont-really-drink-2cfed1",
+  "text": "Nothing. I don't really drink.",
+  "force": -3.66,
+  "hz": 110,
+  "tilt": -2.9,
+  "seconds": 2.88,
+  "seed": 1728195393,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/nothing-i-forgot-that-was-in-350716",
+  "text": "Nothing. I forgot that was in there.",
+  "force": -4.03,
+  "hz": 92,
+  "tilt": -3.0,
+  "seconds": 2.56,
+  "seed": 2703274132,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/nothing-officer-258e73",
+  "text": "Nothing, officer.",
+  "force": -4.49,
+  "hz": 94,
+  "tilt": -4.5,
+  "seconds": 1.28,
+  "seed": 3907364227,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/nothing-somebody-spilled-one-on-me-82b468",
+  "text": "Nothing. Somebody spilled one on me.",
+  "force": -5.0,
+  "hz": 104,
+  "tilt": -6.6,
+  "seconds": 3.04,
+  "seed": 923674003,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/nothing-why-do-i-look-drunk-954dd9",
+  "text": "Nothing. Why, do I look drunk?",
+  "force": -3.76,
+  "hz": 121,
+  "tilt": -3.8,
+  "seconds": 3.68,
+  "seed": 4283782100,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/nowhere-home-c30025",
+  "text": "Nowhere. Home.",
+  "force": -5.5,
+  "hz": 103,
+  "tilt": -8.1,
+  "seconds": 1.76,
+  "seed": 3340411863,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/oh-come-on-i-was-so-acc6f4",
+  "text": "Oh, come on. I was so close.",
+  "force": -5.91,
+  "hz": 92,
+  "tilt": -8.7,
+  "seconds": 2.72,
+  "seed": 2523031420,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/oh-i-start-at-l-05abac",
+  "text": "Oh, I start at L.",
+  "force": -5.29,
+  "hz": 104,
+  "tilt": -7.5,
+  "seconds": 2.88,
+  "seed": 1028612097,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/oh-no-oh-no-look-at-cbab5d",
+  "text": "Oh, no. Oh, no, look at my shirt.",
+  "force": -3.86,
+  "hz": 128,
+  "tilt": -4.5,
+  "seconds": 2.4,
+  "seed": 3084829868,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/oh-shit-shit-sorry-im-sorry-f986d4",
+  "text": "Oh, shit. Shit. Sorry. I'm sorry.",
+  "force": -3.66,
+  "hz": 104,
+  "tilt": -2.6,
+  "seconds": 4.32,
+  "seed": 4214335564,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/okay-and-is-that-whats-the-8707e8",
+  "text": "Okay. And is that, what's the regular amount?",
+  "force": -4.38,
+  "hz": 105,
+  "tilt": -4.8,
+  "seconds": 4.0,
+  "seed": 3699576217,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/okay-craigs-gonna-be-so-nice-0b1b37",
+  "text": "Okay. Craig's gonna be so nice about it. That's the worst part.",
+  "force": -4.75,
+  "hz": 103,
+  "tilt": -5.8,
+  "seconds": 4.96,
+  "seed": 260469272,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/okay-good-im-good-at-this-7cb87c",
+  "text": "Okay, good. I'm good at this one.",
+  "force": -4.75,
+  "hz": 103,
+  "tilt": -5.8,
+  "seconds": 2.56,
+  "seed": 1207395417,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/okay-hands-are-on-the-wheel-a2c575",
+  "text": "Okay. Hands are on the wheel.",
+  "force": -4.49,
+  "hz": 105,
+  "tilt": -5.1,
+  "seconds": 3.04,
+  "seed": 1448590452,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/okay-im-coming-back-d0f5d6",
+  "text": "Okay, I'm coming back.",
+  "force": -3.62,
+  "hz": 115,
+  "tilt": -3.1,
+  "seconds": 1.6,
+  "seed": 3255638234,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/okay-im-on-my-knees-b880e1",
+  "text": "Okay, I'm on my knees!",
+  "force": -3.93,
+  "hz": 130,
+  "tilt": -4.8,
+  "seconds": 2.24,
+  "seed": 4083865389,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/okay-is-this-the-handle-da94c6",
+  "text": "Okay. Is this the handle?",
+  "force": -4.65,
+  "hz": 136,
+  "tilt": -7.3,
+  "seconds": 1.92,
+  "seed": 2618175510,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/okay-okay-301c36",
+  "text": "Okay... okay.",
+  "force": -5.36,
+  "hz": 86,
+  "tilt": -6.7,
+  "seconds": 1.6,
+  "seed": 2045267356,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/okay-okay-my-hands-are-up-6e9f8d",
+  "text": "Okay! Okay! My hands are up!",
+  "force": -2.87,
+  "hz": 152,
+  "tilt": -2.8,
+  "seconds": 2.88,
+  "seed": 1347547653,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/okay-okay-okay-okay-yes-sir-e0cc03",
+  "text": "Okay. Okay, okay, okay. Yes, sir.",
+  "force": -4.79,
+  "hz": 95,
+  "tilt": -5.5,
+  "seconds": 3.94,
+  "seed": 27133234,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/okay-okay-youre-squishing-me-5d0a34",
+  "text": "Okay, okay! You're squishing me!",
+  "force": -4.59,
+  "hz": 105,
+  "tilt": -5.4,
+  "seconds": 2.88,
+  "seed": 785734749,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/okay-sure-and-then-i-just-a2b571",
+  "text": "Okay. Sure. And then I just keep going?",
+  "force": -5.56,
+  "hz": 94,
+  "tilt": -7.8,
+  "seconds": 3.2,
+  "seed": 3109215784,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/okay-thank-you-good-night-is-27ea10",
+  "text": "Okay. Thank you. Good night. Is it that pedal?",
+  "force": -5.56,
+  "hz": 100,
+  "tilt": -8.1,
+  "seconds": 5.22,
+  "seed": 2817094791,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/okay-theyre-behind-my-back-cde709",
+  "text": "Okay, they're behind my back.",
+  "force": -3.45,
+  "hz": 119,
+  "tilt": -2.8,
+  "seconds": 2.88,
+  "seed": 1799806528,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/okay-what-you-need-c85d79",
+  "text": "Okay. What you need?",
+  "force": -5.04,
+  "hz": 113,
+  "tilt": -7.2,
+  "seconds": 2.4,
+  "seed": 9112685,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/one-two-four-youre-standing-on-95324a",
+  "text": "One. Two. Four. You're standing on it.",
+  "force": -5.02,
+  "hz": 114,
+  "tilt": -7.2,
+  "seconds": 3.52,
+  "seed": 2596918071,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/one-two-whoa-who-moved-the-c8a5ff",
+  "text": "One... two... whoa. Who moved the line?",
+  "force": -6.23,
+  "hz": 90,
+  "tilt": -9.5,
+  "seconds": 4.96,
+  "seed": 3869849298,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/ow-hey-we-were-getting-along-78e6cf",
+  "text": "Ow! Hey! We were getting along!",
+  "force": -3.73,
+  "hz": 138,
+  "tilt": -4.6,
+  "seconds": 2.88,
+  "seed": 775369362,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/really-wow-okay-thanks-ill-be-2e42e2",
+  "text": "Really? Wow. Okay. Thanks. I'll be, uh, going. Far.",
+  "force": -4.1,
+  "hz": 109,
+  "tilt": -4.2,
+  "seconds": 6.72,
+  "seed": 3648733703,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/really-youd-do-that-1f0b80",
+  "text": "Really? You'd do that?",
+  "force": -4.73,
+  "hz": 132,
+  "tilt": -7.3,
+  "seconds": 2.56,
+  "seed": 3048815502,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/sam-hale-why-dde08c",
+  "text": "Sam Hale. Why?",
+  "force": -3.83,
+  "hz": 93,
+  "tilt": -2.5,
+  "seconds": 1.92,
+  "seed": 2235503548,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/shh-shh-shh-i-know-3a985a",
+  "text": "Shh, shh, shh. I know.",
+  "force": -2.98,
+  "hz": 109,
+  "tilt": -0.8,
+  "seconds": 2.88,
+  "seed": 1957030921,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/so-is-that-too-slow-or-03892d",
+  "text": "So is that too slow, or is that-",
+  "force": -4.31,
+  "hz": 128,
+  "tilt": -5.8,
+  "seconds": 2.56,
+  "seed": 1888081755,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/stop-asking-me-the-same-thing-06ab4e",
+  "text": "Stop asking me the same thing!",
+  "force": -3.12,
+  "hz": 130,
+  "tilt": -2.4,
+  "seconds": 1.92,
+  "seed": 703424113,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/swear-on-my-life-man-12cbe5",
+  "text": "Swear on my life, man.",
+  "force": -3.95,
+  "hz": 109,
+  "tilt": -3.7,
+  "seconds": 2.08,
+  "seed": 2730047975,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/take-your-time-im-just-gonna-26d276",
+  "text": "Take your time. I'm just gonna be real normal over here.",
+  "force": -6.36,
+  "hz": 92,
+  "tilt": -10.0,
+  "seconds": 3.68,
+  "seed": 936963822,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/thank-you-3c6945",
+  "text": "Thank you.",
+  "force": -5.32,
+  "hz": 101,
+  "tilt": -7.4,
+  "seconds": 0.8,
+  "seed": 145496943,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/thank-you-do-i-tip-you-ddfdcb",
+  "text": "Thank you. Do I tip you, or?",
+  "force": -2.86,
+  "hz": 177,
+  "tilt": -4.1,
+  "seconds": 3.2,
+  "seed": 260745706,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/thank-you-dont-talk-to-me-ad8cd6",
+  "text": "Thank you! Don't talk to me.",
+  "force": -6.19,
+  "hz": 108,
+  "tilt": -10.4,
+  "seconds": 2.56,
+  "seed": 1045411990,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/thats-craigs-jacket-94140d",
+  "text": "That's Craig's jacket.",
+  "force": -5.22,
+  "hz": 94,
+  "tilt": -6.7,
+  "seconds": 1.44,
+  "seed": 3578168780,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/thats-craigs-thats-not-even-mine-48f6c1",
+  "text": "That's Craig's. That's not even mine.",
+  "force": -4.22,
+  "hz": 96,
+  "tilt": -3.8,
+  "seconds": 3.36,
+  "seed": 808626628,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/thats-not-nice-ive-been-nice-ac2a52",
+  "text": "That's not nice. I've been nice.",
+  "force": -4.97,
+  "hz": 83,
+  "tilt": -5.4,
+  "seconds": 2.72,
+  "seed": 1145736395,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/thats-not-nice-my-brothers-a-5e0ebe",
+  "text": "That's not nice. My brother's a cop. He's not, but he could've been.",
+  "force": -3.39,
+  "hz": 101,
+  "tilt": -1.6,
+  "seconds": 4.57,
+  "seed": 4044223878,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/thats-what-i-oh-shit-hang-7c57ee",
+  "text": "That's what I, oh. Shit. Hang on.",
+  "force": -4.2,
+  "hz": 80,
+  "tilt": -2.9,
+  "seconds": 3.36,
+  "seed": 2824560493,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/the-regular-amount-0e2c31",
+  "text": "The regular amount.",
+  "force": -3.87,
+  "hz": 115,
+  "tilt": -3.8,
+  "seconds": 1.6,
+  "seed": 990796079,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/the-whole-way-fd3cfa",
+  "text": "The whole way.",
+  "force": -7.14,
+  "hz": 102,
+  "tilt": -12.9,
+  "seconds": 1.28,
+  "seed": 1931196145,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/then-i-did-extra-b0624d",
+  "text": "Then I did extra.",
+  "force": -4.34,
+  "hz": 86,
+  "tilt": -3.6,
+  "seconds": 1.12,
+  "seed": 1530762722,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/there-wasnt-a-last-guy-e36535",
+  "text": "There wasn't a last guy.",
+  "force": -4.84,
+  "hz": 98,
+  "tilt": -5.8,
+  "seconds": 1.76,
+  "seed": 3959034757,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/theyre-in-the-car-2db691",
+  "text": "They're in the car.",
+  "force": -4.62,
+  "hz": 106,
+  "tilt": -5.5,
+  "seconds": 1.12,
+  "seed": 7030884,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/three-beers-four-small-ones-officer-876ba9",
+  "text": "Three beers. Four. Small ones., officer.",
+  "force": -6.3,
+  "hz": 108,
+  "tilt": -10.7,
+  "seconds": 4.96,
+  "seed": 50964429,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/three-beers-four-small-ones-that-aef875",
+  "text": "Three beers. Four. Small ones. That was a while ago, though.",
+  "force": -5.42,
+  "hz": 112,
+  "tilt": -8.3,
+  "seconds": 4.67,
+  "seed": 2686366156,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/two-and-then-one-the-one-c4cb02",
+  "text": "Two and then one. The one was from before, though, so I don't count it with these.",
+  "force": -6.1,
+  "hz": 92,
+  "tilt": -9.3,
+  "seconds": 6.08,
+  "seed": 1801911365,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/two-margaritas-large-ones-officer-94bac8",
+  "text": "Two margaritas. Large ones., officer.",
+  "force": -4.58,
+  "hz": 134,
+  "tilt": -7.0,
+  "seconds": 2.74,
+  "seed": 3875278118,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/two-margaritas-large-ones-thats-all-e2be11",
+  "text": "Two margaritas. Large ones. That's all.",
+  "force": -4.81,
+  "hz": 98,
+  "tilt": -5.7,
+  "seconds": 3.68,
+  "seed": 3893759446,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/two-of-them-0e5d8b",
+  "text": "Two of them.",
+  "force": -6.85,
+  "hz": 124,
+  "tilt": -13.2,
+  "seconds": 1.12,
+  "seed": 276185552,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/uh-its-darnell-price-5d8004",
+  "text": "Uh, it's Darnell Price.",
+  "force": -4.48,
+  "hz": 98,
+  "tilt": -4.7,
+  "seconds": 2.4,
+  "seed": 2363149932,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/uh-its-jay-hollis-50087d",
+  "text": "Uh, it's Jay Hollis.",
+  "force": -3.78,
+  "hz": 112,
+  "tilt": -3.4,
+  "seconds": 2.08,
+  "seed": 4023788354,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/uh-nothing-thats-it-124d1a",
+  "text": "Uh, Nothing. That's it.",
+  "force": -2.7,
+  "hz": 150,
+  "tilt": -2.2,
+  "seconds": 2.4,
+  "seed": 1252674571,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/wait-do-i-know-you-aa661c",
+  "text": "Wait. Do I know you?",
+  "force": -6.0,
+  "hz": 88,
+  "tilt": -8.7,
+  "seconds": 2.72,
+  "seed": 1784549775,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/walt-nguyen-a6cdbe",
+  "text": "Walt Nguyen.",
+  "force": -7.03,
+  "hz": 103,
+  "tilt": -12.6,
+  "seconds": 1.76,
+  "seed": 1413118607,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/walt-nguyen-why-3f8dea",
+  "text": "Walt Nguyen. Why?",
+  "force": -6.37,
+  "hz": 92,
+  "tilt": -10.1,
+  "seconds": 2.72,
+  "seed": 2845533899,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/we-did-this-one-already-f4ca80",
+  "text": "We did this one already.",
+  "force": -5.31,
+  "hz": 109,
+  "tilt": -7.8,
+  "seconds": 1.92,
+  "seed": 1971401244,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/well-its-dark-9d5bfd",
+  "text": "Well, it's dark.",
+  "force": -4.25,
+  "hz": 93,
+  "tilt": -3.7,
+  "seconds": 1.6,
+  "seed": 2224975646,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/were-doing-good-are-we-doing-7242b0",
+  "text": "We're doing good. Are we doing good?",
+  "force": -4.89,
+  "hz": 115,
+  "tilt": -6.9,
+  "seconds": 2.34,
+  "seed": 839828360,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/what-do-you-mean-8c05ca",
+  "text": "What do you mean?",
+  "force": -5.99,
+  "hz": 119,
+  "tilt": -10.4,
+  "seconds": 1.28,
+  "seed": 2387573754,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/what-no-323b8f",
+  "text": "What? No!",
+  "force": -3.54,
+  "hz": 113,
+  "tilt": -2.7,
+  "seconds": 2.24,
+  "seed": 2128484342,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/whatd-i-do-2b75f1",
+  "text": "What'd I do?",
+  "force": -5.0,
+  "hz": 143,
+  "tilt": -8.7,
+  "seconds": 0.96,
+  "seed": 2893071583,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/whats-this-about-i-aint-getting-bcb422",
+  "text": "What's this about? I ain't getting out.",
+  "force": -3.57,
+  "hz": 125,
+  "tilt": -3.5,
+  "seconds": 2.88,
+  "seed": 285281385,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/who-are-you-talking-to-who-cb7cd9",
+  "text": "Who are you talking to? Who is that?",
+  "force": -4.86,
+  "hz": 127,
+  "tilt": -7.4,
+  "seconds": 3.04,
+  "seed": 3093226290,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/who-said-four-did-craig-say-5c398d",
+  "text": "Who said four? Did Craig say four?",
+  "force": -5.69,
+  "hz": 104,
+  "tilt": -8.7,
+  "seconds": 4.0,
+  "seed": 667004551,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/whoa-no-no-ill-take-the-7ad6d4",
+  "text": "Whoa, no, no! I'll take the ride! I'll take the ride!",
+  "force": -2.56,
+  "hz": 161,
+  "tilt": -2.4,
+  "seconds": 5.6,
+  "seed": 2960288208,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/why-are-you-stopping-me-man-3429d4",
+  "text": "Why are you stopping me, man?",
+  "force": -3.78,
+  "hz": 147,
+  "tilt": -5.3,
+  "seconds": 1.76,
+  "seed": 995779492,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/why-i-gotta-get-out-just-7020b6",
+  "text": "Why I gotta get out? Just tell me what I did.",
+  "force": -3.19,
+  "hz": 129,
+  "tilt": -2.5,
+  "seconds": 3.04,
+  "seed": 3845070037,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/why-should-i-57db53",
+  "text": "Why should I?",
+  "force": -3.64,
+  "hz": 116,
+  "tilt": -3.2,
+  "seconds": 1.12,
+  "seed": 3992769367,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/why-what-for-d7c56e",
+  "text": "Why? What for?",
+  "force": -3.82,
+  "hz": 143,
+  "tilt": -5.2,
+  "seconds": 1.76,
+  "seed": 821763162,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/why-would-i-lie-about-that-e787e9",
+  "text": "Why would I lie about that?",
+  "force": -4.6,
+  "hz": 101,
+  "tilt": -5.3,
+  "seconds": 2.24,
+  "seed": 2166405919,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/why-would-you-do-that-cb251b",
+  "text": "Why would you do that?",
+  "force": -5.81,
+  "hz": 79,
+  "tilt": -7.7,
+  "seconds": 1.6,
+  "seed": 4127735748,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/why-you-shining-that-light-in-ef2d10",
+  "text": "Why you shining that light in my face?",
+  "force": -4.92,
+  "hz": 115,
+  "tilt": -7.0,
+  "seconds": 2.4,
+  "seed": 2399778551,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/work-yeah-84e1e7",
+  "text": "Work. Yeah.",
+  "force": 4.8,
+  "hz": 571,
+  "tilt": -2.7,
+  "seconds": 2.08,
+  "seed": 3253508330,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/work-yeah-i-coach-my-kids-e94d0b",
+  "text": "Work. Yeah. I coach my kid's soccer team.",
+  "force": -4.46,
+  "hz": 104,
+  "tilt": -5.0,
+  "seconds": 4.16,
+  "seed": 3610142418,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/yeah-a87f43",
+  "text": "Yeah.",
+  "force": -4.93,
+  "hz": 92,
+  "tilt": -5.7,
+  "seconds": 1.12,
+  "seed": 757177203,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/yeah-good-thats-so-good-8db9c3",
+  "text": "Yeah? Good. That's so good.",
+  "force": -4.52,
+  "hz": 86,
+  "tilt": -4.1,
+  "seconds": 3.36,
+  "seed": 2374142911,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/yeah-hang-on-its-in-here-236d9e",
+  "text": "Yeah. Hang on. It's in here somewhere.",
+  "force": -4.82,
+  "hz": 105,
+  "tilt": -6.1,
+  "seconds": 2.4,
+  "seed": 3251530576,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/yeah-here-5ff02e",
+  "text": "Yeah, here.",
+  "force": -4.28,
+  "hz": 93,
+  "tilt": -3.9,
+  "seconds": 0.96,
+  "seed": 1163569160,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/yeah-i-know-what-i-did-54d53f",
+  "text": "Yeah. I know what I did.",
+  "force": -4.67,
+  "hz": 103,
+  "tilt": -5.5,
+  "seconds": 3.2,
+  "seed": 395462873,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/yeah-i-was-kind-of-hoping-3df187",
+  "text": "Yeah. I was kind of hoping you didn't see that.",
+  "force": -4.75,
+  "hz": 112,
+  "tilt": -6.3,
+  "seconds": 3.84,
+  "seed": 669339831,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/yeah-its-in-park-9dcd39",
+  "text": "Yeah, it's in park.",
+  "force": -4.67,
+  "hz": 106,
+  "tilt": -5.7,
+  "seconds": 3.52,
+  "seed": 3280857544,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/yeah-ive-got-a-pretty-good-c028b9",
+  "text": "Yeah, I've got a pretty good idea.",
+  "force": -5.8,
+  "hz": 92,
+  "tilt": -8.4,
+  "seconds": 2.56,
+  "seed": 948460245,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/yeah-no-i-know-i-was-5388b3",
+  "text": "Yeah. No, I know. I was getting ready for it.",
+  "force": -4.91,
+  "hz": 102,
+  "tilt": -6.2,
+  "seconds": 4.8,
+  "seed": 1502891135,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/yeah-okay-its-in-my-wallet-4bb094",
+  "text": "Yeah, okay. It's in my wallet.",
+  "force": -4.89,
+  "hz": 98,
+  "tilt": -6.0,
+  "seconds": 3.54,
+  "seed": 1780525744,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/yep-yep-there-you-go-65aba2",
+  "text": "Yep. Yep, there you go.",
+  "force": -3.54,
+  "hz": 122,
+  "tilt": -3.2,
+  "seconds": 2.24,
+  "seed": 2897713516,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/you-aint-taking-me-in-e2fe88",
+  "text": "You ain't taking me in!",
+  "force": -3.86,
+  "hz": 117,
+  "tilt": -3.9,
+  "seconds": 1.76,
+  "seed": 1790583645,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/you-already-asked-me-that-write-a4e630",
+  "text": "You already asked me that! Write it down!",
+  "force": -3.39,
+  "hz": 127,
+  "tilt": -3.0,
+  "seconds": 2.88,
+  "seed": 2989242525,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/you-asked-me-that-somebody-asked-213e64",
+  "text": "You asked me that. Somebody asked me that.",
+  "force": -4.07,
+  "hz": 136,
+  "tilt": -5.6,
+  "seconds": 3.36,
+  "seed": 1597164602,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/you-look-like-my-brother-in-d04d58",
+  "text": "You look like my brother-in-law.",
+  "force": -4.92,
+  "hz": 90,
+  "tilt": -5.6,
+  "seconds": 2.08,
+  "seed": 2849159659,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/you-pulled-me-over-for-nothing-f5ee5f",
+  "text": "You pulled me over for nothing.",
+  "force": -5.66,
+  "hz": 106,
+  "tilt": -8.7,
+  "seconds": 1.92,
+  "seed": 629911326,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/you-said-nine-d10cda",
+  "text": "You said nine!",
+  "force": -3.39,
+  "hz": 136,
+  "tilt": -3.5,
+  "seconds": 2.88,
+  "seed": 3628562524,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/you-talk-a-lot-man-b397b1",
+  "text": "You talk a lot, man.",
+  "force": -4.73,
+  "hz": 110,
+  "tilt": -6.1,
+  "seconds": 1.92,
+  "seed": 612414822,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/you-wont-regret-this-you-will-302da5",
+  "text": "You won't regret this. You will, a little. Bye!",
+  "force": -4.18,
+  "hz": 110,
+  "tilt": -4.5,
+  "seconds": 3.4,
+  "seed": 734429321,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/youre-a-good-guy-you-got-a4ae93",
+  "text": "You're a good guy. You got a good face.",
+  "force": -4.99,
+  "hz": 103,
+  "tilt": -6.5,
+  "seconds": 2.72,
+  "seed": 1073616621,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/youre-kind-of-on-it-ill-c811f2",
+  "text": "You're kind of on it. I'll go around.",
+  "force": -4.4,
+  "hz": 89,
+  "tilt": -3.9,
+  "seconds": 2.6,
+  "seed": 3464892374,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/youre-really-nice-you-know-that-bdfe9f",
+  "text": "You're really nice, you know that? The last guy was so mean.",
+  "force": -3.95,
+  "hz": 99,
+  "tilt": -3.2,
+  "seconds": 4.32,
+  "seed": 274719654,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/youre-the-best-i-mean-it-78e7a3",
+  "text": "You're the best. I mean it.",
+  "force": -4.59,
+  "hz": 109,
+  "tilt": -5.7,
+  "seconds": 1.92,
+  "seed": 846350577,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/youve-just-got-one-of-those-de7033",
+  "text": "You've just got one of those faces.",
+  "force": -4.72,
+  "hz": 84,
+  "tilt": -4.6,
+  "seconds": 2.08,
+  "seed": 4266753768,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/z-y-uh-w-no-hold-4b50dd",
+  "text": "Z, Y, ... uh ... W? ...No. Hold on. Start over.",
+  "force": -4.35,
+  "hz": 126,
+  "tilt": -5.9,
+  "seconds": 4.22,
+  "seed": 303583545,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/reaction/scream",
+  "text": "AAAAAH! OOOOW!",
+  "force": 0.13,
+  "hz": 261,
+  "tilt": 0.2,
+  "seconds": 3.36,
+  "seed": 18606892,
+  "how": "screaming in agony, raw strained throat, desperate"
+ }
+]
