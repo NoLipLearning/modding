@@ -1509,7 +1509,7 @@
               "acting": "offended, point"
             },
             {
-              "do": "handsUp",
+              "do": "giveUp",
               "if": ["!fight", "!flee"]
             }
           ],

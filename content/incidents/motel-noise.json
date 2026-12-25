@@ -1786,7 +1786,7 @@
               "acting": "guilty, whoa"
             },
             {
-              "do": "handsUp",
+              "do": "giveUp",
               "if": ["!fight", "!flee"]
             }
           ],

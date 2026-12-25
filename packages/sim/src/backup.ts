@@ -2,6 +2,7 @@ import { BACKUP_HINT, makeBrain } from './brain';
 import { CHEST_Y } from './skeleton';
 import { dist2d, type CommandId, type Vec3 } from '@ci/shared';
 import { doorSegment } from './doors';
+import { doorToHold } from './stickyDoors';
 import { copBarks, type CopBarks } from './copBarks';
 import { canTakedown } from './interactions';
 import { officerSay, radio } from './mission';
@@ -499,7 +500,7 @@ function orderFor(world: World): CommandId | null {
     case 'reaching':
       return 'hands';
     case 'hands_up':
-      return 'knees';
+      return d.handsBehind ? null : 'knees';
     case 'kneeling':
       return d.handsBehind ? null : 'behind';
     case 'flee':
@@ -582,6 +583,7 @@ export function backupInput(world: World, o: Officer): PlayerInput {
   input.pitch = Math.atan2(chest.y - eye.y, Math.max(0.5, dist));
 
   const done = d.state === 'cuffed' || d.state === 'down';
+  const hold = doorToHold(world);
   const threat = d.gunOut || (d.knifeOut && d.state === 'armed');
   const meCuffing = humanOfficers(world).some(
     (x) => x.cuffProg > 0 || (x.alive && dist2d(x.pos, d.pos) < 1.6),
@@ -589,6 +591,7 @@ export function backupInput(world: World, o: Officer): PlayerInput {
   const cuffable =
     d.state === 'prone' ||
     d.state === 'kneeling' ||
+    (d.state === 'hands_up' && d.handsBehind) ||
     d.state === 'struggling' ||
     (d.state === 'tased' && d.t > 1);
 
@@ -623,6 +626,10 @@ export function backupInput(world: World, o: Officer): PlayerInput {
   } else if (done) {
     input.weapon = 0;
     moveTo(world, o, brain, input, d.pos, 2.6);
+  } else if (hold) {
+    // You go in and talk; he has the door.
+    input.weapon = 0;
+    moveTo(world, o, brain, input, hold.at, 0.35);
   } else {
     // Cover: pistol out at low ready, from off to your side.
     input.weapon = 1;

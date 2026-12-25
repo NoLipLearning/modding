@@ -6,7 +6,10 @@ import { pose, POSES } from './skeleton';
  * neck pulled in, a look back over the shoulder, arms over the head and folded nearly double when it comes past,
  * a swing with the bag, down behind a car, and bent over with nothing left.
  */
-export type FpvMode = 'run' | 'look' | 'duck' | 'swat' | 'hide' | 'help' | 'fallen' | 'spent';
+export type FpvMode = 'run' | 'look' | 'duck' | 'swat' | 'hide' | 'help' | 'fallen' | 'spent' | PairMode;
+/** What two of them do together: pull the other one up, hold on to each other, stand like shop dummies, hide
+ * behind the other one, and tiptoe off as if nothing happened. */
+type PairMode = 'tug' | 'hug' | 'statue' | 'shield' | 'sneak';
 
 const { sin, abs } = Math;
 const crouched = (b: number): Angles => ({
@@ -26,7 +29,7 @@ const HIDE = pose({ hipsY: 0.42, hipsRX: 0.35, spineX: 0.4, headX: -0.25, shLx: 
 const SPENT = pose({ ...crouched(0.5), hipsRX: 0.4, spineX: 0.5, headX: -0.4, shLx: -1.0, shLz: 0.12, elL: -0.25, shRx: -1.0, shRz: -0.12, elR: -0.25 }); // prettier-ignore
 
 /** How many different ways there are of doing it. The caller picks, never the same one twice running. */
-export const VARIANTS = { run: 5, duck: 5, swat: 5, hide: 3 } as const satisfies Partial<
+export const VARIANTS = { run: 7, duck: 8, swat: 5, hide: 3, statue: 4 } as const satisfies Partial<
   Record<FpvMode, number>
 >;
 
@@ -69,8 +72,31 @@ const BALL = over(HIDE, { hipsY: 0.38, spineX: 0.8, headX: 0.55, shLx: -2.2, shL
 const REACH = pose({ ...crouched(0.95), hipsRX: 0.35, spineX: 0.8, headX: -0.3, shLx: -1.3, shLz: 0.12, elL: -0.2, shRx: -1.3, shRz: -0.12, elR: -0.2 }); // prettier-ignore
 const HAUL = pose({ ...crouched(0.8), spineX: 0.1, headX: 0.15, shLx: -1.15, shLz: 0.25, elL: -1.2, shRx: -1.15, shRz: -0.25, elR: -1.2 }); // prettier-ignore
 
-const RUNS = [RUN, FLAIL, UMBRELLA, TRAIL, EARS];
-const DUCKS = [DUCK, DIVE, KNEE, LIMBO, FLINCH];
+// 5: elbows out and flapping. 6: a hand over the eyes and the other one feeling the way.
+const CHICKEN = pose({ spineX: 0.42, headX: -0.3, shLx: -0.35, shLz: 1.15, elL: -2.2, shRx: -0.35, shRz: -1.15, elR: -2.2 }); // prettier-ignore
+const BLIND = pose({ spineX: 0.05, headX: 0.25, shLx: -1.95, shLz: -0.3, elL: -2.05, shRx: -1.6, shRz: -0.15, elR: -0.1 }); // prettier-ignore
+
+/** Ducks that need more than a pose: right round with the arms out, and hopping on one leg. */
+export const SPIN = 5;
+export const HOP = 6;
+const TWIRL = pose({ ...crouched(0.3), spineX: -0.1, headX: -0.35, shLx: -0.3, shLz: 1.5, elL: -0.15, shRx: -0.3, shRz: -1.5, elR: -0.15 }); // prettier-ignore
+const HOPPING = pose({ ...crouched(0.35), spineX: 0.2, headX: 0.1, hipRx: -1.6, kneeR: 1.7, shLx: -2.5, shLz: 0.35, elL: -1.9, shRx: -2.5, shRz: -0.35, elR: -1.9 }); // prettier-ignore
+/** 7: nearly sitting, both hands up and shaking. */
+const NOPE = pose({ ...crouched(1.25), spineX: 0.15, headX: 0.35, headY: 0.4, shLx: -1.7, shLz: 0.55, elL: -1.0, shRx: -1.7, shRz: -0.55, elR: -1.0 }); // prettier-ignore
+
+// Shop dummies: hand on hip and one out, a wave, a stroll that stopped, and arms straight out.
+const STATUES = [
+  pose({ spineX: -0.05, headY: 0.35, shLx: -0.2, shLz: 0.75, elL: -1.75, shRx: -0.7, shRz: -0.5, elR: -0.7 }),
+  pose({ spineX: -0.06, headY: -0.3, shRx: -2.5, shRz: -0.45, elR: -0.7, shLx: 0.1, shLz: 0.18, elL: -0.3 }),
+  pose({ hipLx: -0.45, kneeL: 0.25, hipRx: 0.35, kneeR: 0.3, hipsY: 0.92, shRx: -0.75, elR: -0.9, shLx: 0.5, elL: -0.7 }), // prettier-ignore
+  pose({ headX: -0.1, shLx: -0.1, shLz: 1.4, elL: -0.05, shRx: -0.1, shRz: -1.4, elR: -0.05 }),
+] as const;
+const HUG = pose({ ...crouched(0.45), spineX: 0.12, headX: 0.15, headY: 0.5, shLx: -1.35, shLz: 0.05, elL: -1.15, shRx: -1.35, shRz: -0.05, elR: -1.15 }); // prettier-ignore
+const BEHIND = pose({ ...crouched(0.85), spineX: 0.2, headX: 0.05, headY: 0.35, shLx: -1.5, shLz: 0.15, elL: -0.75, shRx: -1.5, shRz: -0.15, elR: -0.75 }); // prettier-ignore
+const TIPTOE = pose({ ...crouched(0.5), spineX: 0.35, headX: -0.25, shLx: -0.95, shLz: 0.2, elL: -1.6, shRx: -0.95, shRz: -0.2, elR: -1.6 }); // prettier-ignore
+
+const RUNS = [RUN, FLAIL, UMBRELLA, TRAIL, EARS, CHICKEN, BLIND];
+const DUCKS = [DUCK, DIVE, KNEE, LIMBO, FLINCH, TWIRL, HOPPING, NOPE];
 const HIDES = [HIDE, PEEK, BALL];
 /** Wind up, land it at 0.45 s, and what the arm does after. */
 const SWATS = [[WIND, SWING, WIND], [SLAP_R, SLAP_L, SLAP_R], [CHAMBER, KICK, CHAMBER], [RAISED, SLAM, RAISED], [FEND, over(FEND, { elR: -1.5, spineX: -0.3 }), FEND]] as const; // prettier-ignore
@@ -116,6 +142,14 @@ function shape(
         add(o, 'shLz', 0.2 * sin(clock * 9));
         add(o, 'shRz', 0.2 * sin(clock * 9));
       }
+      if (v === 5) {
+        const flap = 0.4 * sin(clock * 15);
+        add(o, 'shLz', flap);
+        add(o, 'shRz', -flap);
+      } else if (v === 6) {
+        add(o, 'shRz', 0.5 * sin(clock * 4.5));
+        add(o, 'spineY', 0.25 * sin(clock * 3));
+      }
       // Shoulders up, head going from side to side to find where the noise is.
       add(o, 'headY', 0.4 * sin(clock * 2.1) + 0.12 * sin(clock * 5.3));
       add(o, 'spineX', 0.08 * panic + 0.05 * sin(clock * 1.3));
@@ -136,6 +170,19 @@ function shape(
         // Arms going round to stay up.
         add(o, 'shLx', 0.5 * sin(clock * 12));
         add(o, 'shRx', 0.5 * sin(clock * 12 + 1.6));
+        return o;
+      }
+      if (v === SPIN) return o;
+      if (v === HOP) {
+        const up = abs(sin(clock * 9));
+        add(o, 'hipsY', 0.07 * up);
+        add(o, 'spineX', 0.12 * sin(clock * 9));
+        return o;
+      }
+      if (v === 7) {
+        add(o, 'shLz', 0.3 * sin(clock * 20));
+        add(o, 'shRz', 0.3 * sin(clock * 20));
+        add(o, 'headY', 0.45 * sin(clock * 11));
         return o;
       }
       // Comes up for a peek and goes straight back down.
@@ -160,6 +207,37 @@ function shape(
       add(o, 'shRx', 0.05 * sin(clock * 19));
       return o;
     }
+    case 'statue': {
+      const o = mix(RUN, STATUES[v]!, t / 0.12);
+      // Not a muscle. Well, one: the head follows it a little, and the knees go.
+      if (t > 0.5) add(o, 'headY', Math.max(-0.5, Math.min(0.5, side)) * Math.min(1, (t - 0.5) * 2) * 0.5);
+      add(o, 'spineY', 0.012 * sin(clock * 34));
+      return o;
+    }
+    case 'hug': {
+      const o = mix(RUN, HUG, t / 0.2);
+      // Up and down together, screaming.
+      add(o, 'spineX', 0.07 * sin(clock * 14));
+      add(o, 'spineY', 0.16 * sin(clock * 6));
+      return o;
+    }
+    case 'shield': {
+      const o = mix(RUN, BEHIND, t / 0.2);
+      // Out from behind on one side, then on the other.
+      add(o, 'spineY', 0.4 * sin(clock * 5));
+      add(o, 'headY', 0.3 * sin(clock * 5));
+      return o;
+    }
+    case 'sneak': {
+      const o = TIPTOE.slice();
+      const step = sin(clock * 4.6);
+      add(o, 'shLx', 0.35 * step);
+      add(o, 'shRx', -0.35 * step);
+      add(o, 'hipsY', 0.045 * abs(step));
+      add(o, 'headY', 0.75 * sin(clock * 1.5));
+      return o;
+    }
+    case 'tug':
     case 'help': {
       // Three pulls, each worse than the last, and a look up for the noise.
       const pull = (1 - Math.cos(clock * 7)) / 2;
@@ -178,4 +256,35 @@ function shape(
     default:
       return POSES.prone.slice();
   }
+}
+
+/** The pilot's goggles are on his face from here (seconds into the opening). */
+export const FPV_GOGGLES_ON = 7.3;
+const CARRY = over(POSES.idle, {
+  headX: 0.05,
+  shRx: -0.55,
+  shRz: -0.1,
+  elR: -1.25,
+  shLx: 0.05,
+  shLz: 0.14,
+  elL: -0.2,
+});
+const RADIO = over(CARRY, { headX: 0.1, headY: 0.25, shLx: -0.95, shLz: -0.3, elL: -2.15 });
+const FACE = over(POSES.idle, { headX: 0.12, shLx: -1.55, shLz: 0.12, elL: -1.75, shRx: -1.55, shRz: -0.12, elR: -1.75 }); // prettier-ignore
+const STICKS = over(POSES.idle, { headX: 0.02, shLx: -0.45, shLz: -0.2, elL: -1.4, shRx: -0.45, shRz: 0.2, elR: -1.4 }); // prettier-ignore
+/** The officer who flies it, `t` seconds into the opening: a hand to the radio, goggles up and on, thumbs on the sticks. */
+export function fpvPilotPose(t: number, clock: number): number[] {
+  const ease = (from: number, secs: number) => {
+    const k = Math.min(1, Math.max(0, (t - from) / secs));
+    return k * k * (3 - 2 * k);
+  };
+  let o = mix(CARRY, RADIO, ease(0.2, 0.5) * (1 - ease(5.2, 0.5)));
+  o = mix(o, FACE, ease(6.2, 0.9));
+  // Pulled down over the eyes, then a shake of the head to see that they stay.
+  add(o, 'headY', 0.22 * sin((t - 7.6) * 11) * ease(7.6, 0.1) * (1 - ease(8.05, 0.3)));
+  o = mix(o, STICKS, ease(8, 0.6));
+  // He leans with it, as they all do.
+  add(o, 'headY', 0.12 * sin(clock * 0.9) * ease(9, 1));
+  add(o, 'spineY', 0.06 * sin(clock * 0.9) * ease(9, 1));
+  return o;
 }

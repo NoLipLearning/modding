@@ -14,7 +14,16 @@ import { DT, type DriverState, type World } from '../types';
 import { painOf } from './yelps';
 import { freshLine } from './lines';
 import { moodPose } from '../faces';
-import { aimedAtDriver, chase, driverSay, dropPhone, setState, startExit, WALKBACK_STOP } from './actions';
+import {
+  aimedAtDriver,
+  chase,
+  driverSay,
+  dropPhone,
+  setState,
+  startExit,
+  turnForCuffs,
+  WALKBACK_STOP,
+} from './actions';
 import { brawl } from './brawl';
 import {
   actedPose,
@@ -52,7 +61,7 @@ import {
 import { lockedPose, zapped } from '../tased';
 import { seedOf, staggerPose, swayTo, twitchPose } from '../unsteady';
 import { LIMP_PACE, setOff, strideAmount, strideRate, strideUnder, WALK_FROM } from '../gait';
-import { sceneHeld, scenePose } from '../scene';
+import { sceneHeld, scenePose, talkedOut } from '../scene';
 import { temperPose } from './temper';
 import { seatLook, seatPose, updateSeated } from './personality';
 import { officerConversing } from '../dialogue/floor';
@@ -161,6 +170,8 @@ function checkBeat(world: World): void {
   }
   if (world.t < d.beatAt) return;
   d.beatDone = true;
+  // It is all said and he means to come quietly: a hand going into a pocket now has nothing to do with it.
+  if (talkedOut(world) && d.intent === 'comply') return;
   const beat = world.incident.beats.find((b) => b.id === 'reach');
   if (!beat) return;
   // Faithfulness rule: the real incident's beat fires only if its preconditions still hold.
@@ -223,6 +234,15 @@ function waitingForOfficer(world: World, dist: number): boolean {
   d.beatAt = beat ? world.t + world.rng.range(beat.after[0], beat.after[1]) : 1e9;
   driverSay(world, freshLine(world, 'agit'), true);
   return false;
+}
+
+/** Muttering to himself: nobody says the same thing over and over, nor what the man next to him keeps saying. */
+const MUTTER_AGAIN = 2;
+function mutter(world: World, about: 'agit' | 'recording'): void {
+  const line = freshLine(world, about);
+  let n = 0;
+  for (const e of world.events) if (e.type === 'speak' && e.who === 'driver' && e.text === line) n++;
+  if (n < MUTTER_AGAIN) driverSay(world, line);
 }
 
 /**
@@ -385,11 +405,15 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         d.pos = { x: lerp(seat.x, stand.x, k), y: lerp(seat.y, 0, k), z: lerp(seat.z, stand.z, k) };
         yawT = k < 0.5 ? ahead + Math.PI / 2 : faceYaw;
       }
-      if (d.t > 1.9) {
+      if (d.t > 1.9 && d.givesUp) {
+        delete d.givesUp;
+        setState(world, 'hands_up');
+        turnForCuffs(d);
+      } else if (d.t > 1.9) {
         setState(world, 'standing');
         const beat = world.incident.beats.find((b) => b.id === 'reach');
         if (beat && d.beatAt <= 0) d.beatAt = world.t + world.rng.range(beat.after[0], beat.after[1]);
-        driverSay(world, freshLine(world, 'agit'), true);
+        if (!talkedOut(world)) driverSay(world, freshLine(world, 'agit'), true);
       }
       break;
     }
@@ -469,9 +493,10 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       if (aimedAtDriver(world) && world.rng.next() < DT * 0.2) driverSay(world, freshLine(world, 'gunOut'));
       else if (
         world.rng.next() < DT * (d.temper.kind === 'hostile' ? 0.25 : 0.15) &&
-        !tooFarToMutter(world, dist)
+        !tooFarToMutter(world, dist) &&
+        !talkedOut(world)
       )
-        driverSay(world, freshLine(world, 'agit'));
+        mutter(world, 'agit');
       checkFlee(world, dist);
       if (windingUp(d, 'bolt')) target = POSES.agitated;
       if (slyHolding(d)) target = POSES.handsUp;
@@ -511,7 +536,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
     case 'holding':
       target = POSES.holdPhone;
       yawT = faceYaw;
-      if (world.rng.next() < DT * 0.12) driverSay(world, freshLine(world, 'recording'));
+      if (world.rng.next() < DT * 0.12 && !talkedOut(world)) mutter(world, 'recording');
       checkFlee(world, dist);
       break;
     case 'armed':
@@ -572,7 +597,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       }
       break;
     case 'hands_up':
-      target = POSES.handsUp;
+      target = d.handsBehind ? cuffedArms(POSES.idle) : POSES.handsUp;
       yawT = faceYaw;
       if (d.compliance < 22) setState(world, 'standing');
       else if (d.intent === 'flee' && d.compliance < 60) checkFlee(world, dist);
@@ -727,7 +752,9 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       }
       break;
     case 'cuffed':
-      target = POSES.cuffed;
+      // Cuffed standing up, he stays on his feet until something puts him on the ground.
+      if (d.ragdoll || d.wounded) d.onFeet = false;
+      target = d.onFeet ? cuffedArms(POSES.idle) : POSES.cuffed;
       openRear(world);
       if (d.ragdoll && (d.loaded || d.stage?.busy) && d.t > 1) offTheGround(world);
       if (d.loaded) {

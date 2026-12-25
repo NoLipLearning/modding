@@ -59,7 +59,7 @@ describe('the lines a scene is about to say', () => {
   it('in the air, every line of the flight is known from the start', () => {
     const w = fpvCall(3);
     const known = new Set(sceneAhead(w).map((e) => e.text));
-    while (w.fpv!.phase === 'tour') step(w, emptyInput(w));
+    while (w.fpv!.phase !== 'fly') step(w, emptyInput(w));
     const said = w.events.flatMap((e) => (e.type === 'speak' ? [e.text] : []));
     expect(said.length).toBeGreaterThan(8);
     for (const text of said) expect(known, text).toContain(text);

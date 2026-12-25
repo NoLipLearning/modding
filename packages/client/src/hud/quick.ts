@@ -4,7 +4,7 @@ import {
   lineLabel,
   louderNext,
   quickLines,
-  sceneChoices,
+  sceneOffers,
   type LineId,
   type World,
 } from '@ci/sim';
@@ -44,7 +44,7 @@ export function createQuick() {
     update(w: World, dt: number) {
       lines = quickLines(w);
       // In a scene the choice is the player's to think about: it stays where they put it.
-      idle = sceneChoices(w).length ? 0 : idle + dt;
+      idle = sceneOffers(w).length ? 0 : idle + dt;
       if (!chosen || !lines.includes(chosen) || idle > IDLE_S) reset();
     },
     /** Mouse wheel: down moves to the next line, up to the one before, wrapping around. */
@@ -114,7 +114,7 @@ export function drawQuick(
     y0 = spots[q.spot]!.y + fs(26);
   }
   // A dark panel keeps the list readable over a shirt or a bright wall; darker for a choice that waits.
-  const choice = sceneChoices(w).length > 0;
+  const choice = sceneOffers(w).length > 0;
   if (choice || lines.length > 1) {
     ctx.fillStyle = choice ? 'rgba(0,0,0,.62)' : 'rgba(0,0,0,.45)';
     ctx.beginPath();

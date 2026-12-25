@@ -818,6 +818,24 @@
  "lines": [
   {
    "call": "real-drone-shoplifters",
+   "who": "dispatch",
+   "k": "dispatch/twelve-shoplifting-at-bargain-plaza-two-607c18",
+   "t": "Twelve, shoplifting at Bargain Plaza. Two people, two big bags."
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "dispatch",
+   "k": "dispatch/store-says-its-lorna-and-keith-65299f",
+   "t": "Store says it's Lorna and Keith. Third time this week."
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "officer",
+   "k": "officer/usual-suspects-as-always-ad2666",
+   "t": "Usual suspects, as always."
+  },
+  {
+   "call": "real-drone-shoplifters",
    "who": "officer",
    "k": "officer/okay-i-got-eyes-on-both-eb33c3",
    "t": "Okay, I got eyes on both of them."
@@ -1100,6 +1118,132 @@
   {
    "call": "real-drone-shoplifters",
    "who": "s-real-drone-shoplifters",
+   "k": "driver/aah-hold-me-hold-me-41100b",
+   "t": "Aah! Hold me! Hold me!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/oh-my-god-i-love-you-17f3de",
+   "t": "Oh my God, I love you!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/dont-let-go-dont-let-go-f40c5d",
+   "t": "Don't let go! Don't let go!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/i-love-you-i-love-you-83c529",
+   "t": "I love you! I love you too!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/aah-not-so-tight-2f3e31",
+   "t": "Aah! Not so tight!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/is-it-gone-are-we-dead-44ed22",
+   "t": "Is it gone? Are we dead?",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/take-him-take-keith-3e7b69",
+   "t": "Take him! Take Keith!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/he-carried-the-bags-get-him-0b9c76",
+   "t": "He carried the bags! Get him!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/stay-there-youre-wider-46d243",
+   "t": "Stay there! You're wider!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/get-her-it-was-her-idea-c3ea26",
+   "t": "Get her! It was her idea!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/you-go-first-you-go-first-237760",
+   "t": "You go first! You go first!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/why-am-i-in-front-d16716",
+   "t": "Why am I in front?",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/get-up-keith-get-up-ba416a",
+   "t": "Get up! Keith, get up!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/youre-fine-walk-it-off-eb82fb",
+   "t": "You're fine! Walk it off!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/come-on-come-on-come-on-ed3de4",
+   "t": "Come on, come on, come on!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/up-up-up-83e614",
+   "t": "Up! Up! Up!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/lorna-are-you-dead-03d59d",
+   "t": "Lorna! Are you dead?",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/i-got-you-come-on-e71126",
+   "t": "I got you! Come on!",
+   "how": "shouting, panicked, out of breath, running"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
    "k": "driver/get-down-get-down-3426df",
    "t": "Get down. Get down.",
    "how": "whispering loudly, out of breath"
@@ -1152,6 +1296,90 @@
    "k": "driver/im-not-built-for-this-e41656",
    "t": "I'm not built for this.",
    "how": "whispering loudly, out of breath"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/freeze-dont-move-it-cant-see-727d5c",
+   "t": "Freeze! Don't move! It can't see us!",
+   "how": "hissing under the breath, out of breath"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/stop-moving-were-mannequins-1b0875",
+   "t": "Stop moving. We're mannequins.",
+   "how": "hissing under the breath, out of breath"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/hold-it-hold-it-hold-it-d29cdf",
+   "t": "Hold it. Hold it. Hold it.",
+   "how": "hissing under the breath, out of breath"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/thats-dinosaurs-lorna-251723",
+   "t": "That's dinosaurs, Lorna!",
+   "how": "hissing under the breath, out of breath"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/my-arms-getting-tired-565be9",
+   "t": "My arm's getting tired.",
+   "how": "hissing under the breath, out of breath"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/i-have-to-sneeze-c7fbaa",
+   "t": "I have to sneeze.",
+   "how": "hissing under the breath, out of breath"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/okay-act-normal-891e66",
+   "t": "Okay. Act normal.",
+   "how": "hissing under the breath, out of breath"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/walk-normal-keith-2e854c",
+   "t": "Walk normal, Keith.",
+   "how": "hissing under the breath, out of breath"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters",
+   "k": "driver/just-shopping-were-just-shopping-406b6e",
+   "t": "Just shopping. We're just shopping.",
+   "how": "hissing under the breath, out of breath"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/this-is-how-i-walk-94601f",
+   "t": "This is how I walk.",
+   "how": "hissing under the breath, out of breath"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/i-am-acting-normal-628daf",
+   "t": "I am acting normal.",
+   "how": "hissing under the breath, out of breath"
+  },
+  {
+   "call": "real-drone-shoplifters",
+   "who": "s-real-drone-shoplifters-extra1",
+   "k": "driver/is-it-looking-dont-look-8665e8",
+   "t": "Is it looking? Don't look.",
+   "how": "hissing under the breath, out of breath"
   },
   {
    "call": "real-drone-shoplifters",
@@ -30104,6 +30332,80 @@
    "who": "dispatch",
    "k": "dispatch/nine-to-twelve-9674ce",
    "t": "Nine to Twelve."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "b-real-eighty-dollar-ticket-onlooker",
+   "k": "civilian/whatd-she-do-80ce4a",
+   "t": "What'd she do?",
+   "how": "curious, in no hurry"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/sir-go-back-inside-903fe1",
+   "t": "Sir, go back inside."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/she-wont-sign-a-ticket-8b2706",
+   "t": "She won't sign a ticket."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "b-real-eighty-dollar-ticket-onlooker",
+   "k": "civilian/im-just-standing-here-6528fa",
+   "t": "I'm just standing here."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/then-stand-over-there-5d3a9d",
+   "t": "Then stand over there."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "b-real-eighty-dollar-ticket-onlooker",
+   "k": "civilian/i-was-standing-over-there-f64228",
+   "t": "I was standing over there."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "b-real-eighty-dollar-ticket-onlooker",
+   "k": "civilian/for-how-much-c7e6b2",
+   "t": "For how much?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/eighty-dollars-46eab3",
+   "t": "Eighty dollars."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "b-real-eighty-dollar-ticket-onlooker",
+   "k": "civilian/i-got-twenty-3fe53b",
+   "t": "I got twenty."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/dont-you-give-him-nothing-df3fd1",
+   "t": "Don't you give him nothing.",
+   "how": "annoyed, quick"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "b-real-eighty-dollar-ticket-onlooker",
+   "k": "civilian/okay-well-im-filming-f1912c",
+   "t": "Okay. Well, I'm filming."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/hes-filming-good-fbf24c",
+   "t": "He's filming. Good."
   },
   {
    "call": "bar-fight",
@@ -92202,8 +92504,20 @@
   {
    "call": "shared",
    "who": "dispatch",
+   "k": "dispatch/unit-twelve-alibi-inn-room-2-d35276",
+   "t": "Unit twelve, Alibi Inn, room 2. Guest won't check out. He's locked himself in the bathroom."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
    "k": "dispatch/unit-twelve-alibi-inn-alibi-inn-ce5ab5",
    "t": "Unit twelve, Alibi Inn, Alibi Inn, room 2, room two. Guest won't leave. She says it's been forty-one nights."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-twelve-alibi-inn-room-2-706770",
+   "t": "Unit twelve, Alibi Inn, room 2. Guest won't leave. She says it's been forty-one nights."
   },
   {
    "call": "shared",
@@ -92220,8 +92534,20 @@
   {
    "call": "shared",
    "who": "dispatch",
+   "k": "dispatch/unit-twelve-birch-market-18-market-a2be6f",
+   "t": "Unit twelve, Birch Market, 18 Market St. Vendor won't pack up. The manager says his peaches aren't local."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
    "k": "dispatch/unit-twelve-dispute-at-u-hide-f3eb2b",
    "t": "Unit twelve, dispute at U-Hide-It, U-Hide-It Self Storage, Mill Ln. Caller bought a storage unit today and there's a man in it."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-twelve-dispute-at-u-hide-155156",
+   "t": "Unit twelve, dispute at U-Hide-It Self Storage, Mill Ln. Caller bought a storage unit today and there's a man in it."
   },
   {
    "call": "shared",
@@ -92234,6 +92560,12 @@
    "who": "dispatch",
    "k": "dispatch/unit-twelve-fight-at-the-anchor-02cc44",
    "t": "Unit twelve, fight at The Anchor, The Anchor, 216 Main St. Two males, one's bleeding. The other one's singing."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-twelve-fight-at-the-anchor-0b036e",
+   "t": "Unit twelve, fight at The Anchor, 216 Main St. Two males, one's bleeding. The other one's singing."
   },
   {
    "call": "shared",
@@ -92268,8 +92600,20 @@
   {
    "call": "shared",
    "who": "dispatch",
+   "k": "dispatch/unit-twelve-probable-cause-donuts-main-66c64b",
+   "t": "Unit twelve, Probable Cause Donuts, Main St. Customer won't leave. He's been on the same coffee since nine."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
    "k": "dispatch/unit-twelve-spin-cycle-spin-cycle-d3d3f6",
    "t": "Unit twelve, Spin Cycle, Spin Cycle, 44 Market St. Two customers fighting over a bag of clothes."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-twelve-spin-cycle-44-market-c13764",
+   "t": "Unit twelve, Spin Cycle, 44 Market St. Two customers fighting over a bag of clothes."
   },
   {
    "call": "shared",
@@ -92288,6 +92632,12 @@
    "who": "dispatch",
    "k": "dispatch/unit-twelve-welfare-concern-the-end-9c7820",
    "t": "Unit twelve, welfare concern, The end of the harbor pier. Man at the end of the pier won't come in. Harbor master says it's been three days. He's got a bait knife."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-twelve-welfare-concern-the-end-f1a258",
+   "t": "Unit twelve, welfare concern, The end of the harbor pier. There's a man out there who won't come in. Harbor master says it's been three days. He's got a bait knife."
   },
   {
    "call": "traffic-stop",

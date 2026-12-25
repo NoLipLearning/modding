@@ -453,7 +453,7 @@ export function rookieBot(seed: number, persona: Persona = PERSONAS.rookie): Roo
         return;
       case 'hands_up':
         // Told once that he can't kneel, a new player walks up and cuffs him as he is.
-        if (lastCmdId === 'knees' && tied(d)) {
+        if (d.handsBehind || (lastCmdId === 'knees' && tied(d))) {
           if (walkTo(w, input, d.pos, 1.5, false)) input.interact = true;
         } else say(input, 'knees');
         return;

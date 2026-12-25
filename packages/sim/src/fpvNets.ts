@@ -187,7 +187,7 @@ export function rescue(world: World, i: 0 | 1): boolean {
     if (world.t < r.until) return true;
     freeNet(world, (1 - i) as 0 | 1);
     // It comes away all at once, and whoever was pulling goes over backward.
-    if (roll(f) < 0.45) trip(world, i, true);
+    if (roll(f) < 0.45) trip(world, i, 'back');
     else mode(world, r, 'run', 0);
     return true;
   }

@@ -8,8 +8,33 @@ import { wrapAngle, type Vec3 } from '@ci/shared';
  */
 export const TOUR_S = 30.5;
 
+/** The opening before it: he gets the call, puts the goggles on, and the drone goes up behind him (seconds). */
+export const OPEN_S = 12.4;
+/** When it leaves the hood of his car. */
+export const OPEN_UP = 8.6;
+/** What falls out of the bags during the first flight, so everybody sees what a close pass does: [when, whose]. */
+export const TOUR_DROPS: readonly (readonly [number, 0 | 1])[] = [
+  [10.7, 0],
+  [11.1, 1],
+  [20.6, 1],
+];
+
+/** The drone at `t` seconds of the opening, by a pilot who stands at `o` with his back to the car. */
+export function openDrone(t: number, o: Vec3): Vec3 {
+  const up = Math.max(0, t - OPEN_UP);
+  const k = Math.min(1, up / 1.5);
+  const s = k * k * (3 - 2 * k);
+  // Up, a look around, and away over his head.
+  const go = Math.max(0, up - 2.1);
+  return {
+    x: o.x - 1.75 + go * go * 3.2,
+    y: 1.13 + s * 1.15 + 0.04 * Math.sin(up * 5) * k + go * go * 0.35,
+    z: o.z - 0.42,
+  };
+}
+
 type Way = readonly (readonly [t: number, x: number, z: number])[];
-/** [0] is the main suspect, ahead; [1] is the one lagging behind. */
+/** [0] is the main suspect; [1] runs at her elbow the whole way, on whichever side the drone isn't. */
 export const TOUR_WAYS: readonly [Way, Way] = [
   [
     [0, -4.6, 18.6],
@@ -32,24 +57,50 @@ export const TOUR_WAYS: readonly [Way, Way] = [
     [60, 16.75, -27.9],
   ],
   [
-    [0, -6.5, 20],
-    [3.2, -6.3, 10.2],
-    [5, -5.6, 5.4],
-    [6.7, -2.9, 1],
-    [8.4, 2.3, -2.6],
-    [9.8, 3.3, -6.6],
-    [12, 3.35, -11.6],
-    [13.5, 3.4, -15.5],
-    [15.4, 2.9, -21.3],
-    [17, 5, -22.9],
-    [19.8, 12.8, -21.2],
-    [21.2, 16.4, -20.9],
-    [22.2, 16.9, -20.4],
-    [24, 12.9, -20.4],
-    [26.4, 17.5, -23.3],
-    [28.6, 18, -26.1],
-    [29.7, 16.75, -26],
-    [60, 16.75, -26],
+    [0, -5.54, 18.76],
+    [3, -5.18, 9.52],
+    [3.5, -5, 8.29],
+    [4.5, -5.01, 4.74],
+    [5, -3.18, 3.68],
+    [6, -1.62, 1.35],
+    [6.5, -0.75, 0.44],
+    [7, 0.72, -0.18],
+    [7.5, 2.21, -1.25],
+    [8, 3.25, -2.56],
+    [9, 4.36, -5.35],
+    [9.5, 4.48, -6.76],
+    [11.5, 4.48, -11.56],
+    [12.5, 4.52, -14.66],
+    [13, 4.29, -16.26],
+    [14, 4.15, -19.36],
+    [14.5, 4.04, -20.75],
+    [15, 4.08, -21.43],
+    [15.5, 4.55, -21.61],
+    [16, 5.46, -22],
+    [16.5, 6.05, -22.39],
+    [17, 7.15, -21.95],
+    [17.5, 8.5, -21.74],
+    [19.5, 14.24, -19.87],
+    [20, 15.52, -19.35],
+    [20.5, 16.66, -19.13],
+    [21, 17.73, -19.18],
+    [21.5, 17.53, -19.45],
+    [22, 18.4, -20.54],
+    [23, 16.62, -20.43],
+    [23.5, 15.68, -20.58],
+    [24, 15.65, -19.4],
+    [24.5, 14.4, -20.86],
+    [25.5, 15.99, -23.13],
+    [26, 16.6, -24.34],
+    [26.5, 17.31, -25.2],
+    [27, 17.52, -26.3],
+    [27.5, 17.91, -27.16],
+    [28, 18.39, -27.16],
+    [28.5, 18.05, -26.97],
+    [29, 17.66, -27.38],
+    [29.5, 17.64, -27.25],
+    [30, 17.66, -27.52],
+    [60, 17.66, -27.52],
   ],
 ];
 /** When each of them ducks in the first flight (the drone is right over them): [from, seconds]. */

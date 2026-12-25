@@ -14,7 +14,17 @@ import type { PlayerInput, World } from './types';
 export const NUDGE_AT = [40, 80, 150] as const;
 
 /** Events that count as moving the call along (things the officer does; not timers). */
-const PROGRESS = new Set(['objective', 'cmd', 'ask', 'cuffed', 'search', 'secured', 'note']);
+const PROGRESS = new Set([
+  'objective',
+  'cmd',
+  'ask',
+  'cuffed',
+  'search',
+  'secured',
+  'note',
+  'fpvPhase',
+  'fpvSwipe',
+]);
 
 const OPENERS = [
   (x: string) => `Unit 12, the Sergeant is watching your feed live. He says ${x}.`,
@@ -43,7 +53,8 @@ export function updateNudge(w: World, inputs: readonly PlayerInput[]): void {
       n.level = 0;
     }
   // People are in the middle of a scripted conversation: dispatch keeps out of it.
-  if (scenePlaying(w)) {
+  // Left hanging with a choice open, the officer gets the same help as anywhere else.
+  if (scenePlaying(w) && (w.incident.real || w.scene!.forkAt < 0)) {
     n.since = w.t;
     n.level = 0;
     return;
@@ -52,8 +63,14 @@ export function updateNudge(w: World, inputs: readonly PlayerInput[]): void {
   if (n.level < 3 && quiet >= NUDGE_AT[n.level]!) {
     n.level += 1;
     const next = nextObjective(w);
+    // Some are written as the whole thing dispatch says; the rest are what to do, and get a way in.
     if (n.level === 1 && next)
-      radio(w, OPENERS[Math.floor(w.t / 7) % OPENERS.length]!(lower(next.nudge.replace(/\.$/, ''))));
+      radio(
+        w,
+        /^(twelve|unit 12)\b/i.test(next.nudge)
+          ? next.nudge
+          : OPENERS[Math.floor(w.t / 7) % OPENERS.length]!(lower(next.nudge.replace(/\.$/, ''))),
+      );
     if (n.level === 3 && !w.backup) radio(w, 'Unit 12, need a hand? Answer and we will send Unit 14.');
     n.seen = w.events.length; // our own radio line is not progress
   }

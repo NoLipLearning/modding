@@ -1539,7 +1539,8 @@
               "who": "officer",
               "say": "I got you.",
               "acting": "driver:relieved, driver:nod"
-            }
+            },
+            { "do": "giveUp" }
           ],
           "done": true
         },

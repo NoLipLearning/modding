@@ -6,6 +6,7 @@ import { clothed, dress } from './fabric';
 import { createDots, type Dots } from './dots';
 import { edgeAttribute, edgeOf, setEdge, sharpEdges } from './edges';
 import { bakeTile, paintPicture, PARTS } from './paint';
+import type { FaceHead } from '../faceKit';
 import { setFlat, toonGradient } from '../style';
 import { BODY_SCALE, HAND_SIZE, type JointName } from '@ci/sim';
 import {
@@ -278,7 +279,7 @@ export type SculptBody = {
   /** The neck-and-head mesh. */
   head: THREE.Mesh;
   /** The head and the material slots of its vertices as they stand, for the drawn face. */
-  faceHead(): { mesh: THREE.Mesh; slots: Float32Array };
+  faceHead(): FaceHead;
   setLook(c: SculptColors): void;
   /** Turns a shoe on its ankle: `turn` is the foot against the shin. */
   setAnkle(side: 'L' | 'R', turn: THREE.Quaternion): void;
@@ -820,6 +821,7 @@ export function createSculptBody(
     faceHead: () => ({
       mesh: headPart.mesh,
       slots: (headPart.wound?.slots.array ?? headPart.built.mesh.slots) as Float32Array,
+      whole: { geometry: headPart.base, slots: headPart.built.mesh.slots },
     }),
     setAnkle(side, turn) {
       const a = ankle[side];

@@ -1852,7 +1852,7 @@
               "acting": "bragging, count@L, confused@Like the pond"
             },
             {
-              "do": "handsUp",
+              "do": "giveUp",
               "if": ["!fight", "!flee"]
             }
           ],

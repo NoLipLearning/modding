@@ -50,6 +50,7 @@ export async function sendClipToSentry(
   clip: { blob: Blob; type: string },
   filename: string,
   tags: Record<string, string | number | boolean | undefined>,
+  more: { filename: string; data: Uint8Array; contentType: string }[] = [],
 ): Promise<string | null> {
   if (!sentry) return null;
   try {
@@ -60,7 +61,7 @@ export async function sendClipToSentry(
     >;
     const id = sentry.captureFeedback(
       { message: text.slice(0, 4000), source: 'bug-clip', tags: { ...clean, clip: filename } },
-      { attachments: [{ filename, data, contentType: clip.type.split(';')[0] }] },
+      { attachments: [{ filename, data, contentType: clip.type.split(';')[0] }, ...more] },
     );
     return id || null;
   } catch {

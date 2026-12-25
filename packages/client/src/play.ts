@@ -101,6 +101,7 @@ import { createPieceMusic, musicPiece } from './audio/pieceMusic';
 import { smokeSeen } from './render/smokeEye';
 import { createFleetSound } from './audio/fleetSound';
 import { createFpvSound } from './audio/fpvSound';
+import { fpvMarks } from './hud/fpvMarks';
 import { fpvCamera } from './fpvCam';
 import { createFireSound, WET_S, yellerName } from './audio/fireSound';
 import { createPieceSounds } from './audio/pieceSounds';
@@ -995,7 +996,8 @@ export function createPlay(d: PlayDeps) {
       case 'mood':
         // The officer's read of the person: a caption only, so a line being spoken never drops it.
         // Not in the middle of a written scene, where it reads as a line of the officer's own.
-        if (!e.si && !(w.scene && w.scene.on >= 0)) caption('YOU', e.text, { seconds: 3.2, ended: null });
+        if (!e.si && !(w.scene && w.scene.on >= 0) && !captions.some((c) => c.text === e.text))
+          caption('YOU', e.text, { seconds: 3.2, ended: null });
         if (e.why === 'gun')
           reaction(w, e, 'gasp', (p) =>
             quietVoice(['fear_gasp', 'fear_nervous_laugh'], driverAt(w, e), 0.8, 0.3, p),
@@ -1290,10 +1292,20 @@ export function createPlay(d: PlayDeps) {
         if (dr) {
           const at = { ...dr.hinge, y: 1 };
           if (e.how === 'kick') sfx.kick(at);
+          else if (e.how === 'slam' || e.how === 'wedge' || e.how === 'creak') sfx.stickyDoor(at, e.how);
           else sfx.door(at, dr.kind ?? 'door', e.open, e.how === 'peek');
           const o = w.officer;
-          if (mine(e) && Math.hypot(at.x - o.pos.x, at.z - o.pos.z) < 3 && e.how !== 'peek')
-            startGesture(e.how === 'kick' ? 'kick' : e.open ? 'doorPush' : 'doorPull', e.t);
+          if (
+            mine(e) &&
+            Math.hypot(at.x - o.pos.x, at.z - o.pos.z) < 3 &&
+            e.how !== 'peek' &&
+            e.how !== 'slam' &&
+            e.how !== 'creak'
+          )
+            startGesture(
+              e.how === 'kick' || e.how === 'wedge' ? 'kick' : e.open ? 'doorPush' : 'doorPull',
+              e.t,
+            );
         }
         break;
       }
@@ -1680,7 +1692,7 @@ export function createPlay(d: PlayDeps) {
         if (drone?.phase === 'tour') input.face(drone.yaw, drone.pitch);
         else if (fpvWas && !f.fpv && (!net || net.me === 0)) input.face(f.officer.yaw);
         if (drone) {
-          fpvCamera(cam, drone, f.t, d.settings.camFx);
+          fpvCamera(cam, drone, f.t, d.settings.camFx, f.officer.pos);
           fallK = 0;
         }
         // He is a person standing by his car, seen from up there.
@@ -1691,7 +1703,7 @@ export function createPlay(d: PlayDeps) {
           o.root.rotation.y = f.officer.yaw + Math.PI;
           d.views.drawOfficer(o, 0, f.officer, f, false);
         }
-        if (f.fpv || fpvWas) d.views.applyFpv(f, !!drone);
+        if (f.fpv || fpvWas) d.views.applyFpv(f, !!drone && drone.phase !== 'open');
         fpvWas = !!f.fpv;
         d.views.sceneProps.apply(w.incident, w.events, w.t);
         // The officer switches the bodycam off by hand at the end of a cleared / escaped call.
@@ -1708,7 +1720,7 @@ export function createPlay(d: PlayDeps) {
         pieceSounds.update(w.site?.adds?.props, w.pieces, w.t);
         fireSound.update(f);
         fleetSound.update(f);
-        fpvSound.update(f, !!drone);
+        fpvSound.update(f, !!drone && drone.phase !== 'open');
         const now = w.frames[n - 1];
         if (now) bodyFalls.update(now);
         const rd = w.officer.reloadUntil - w.t;
@@ -1865,7 +1877,13 @@ export function createPlay(d: PlayDeps) {
         setTextScale(d.settings.textScale);
         drawPlayHud(d.renderer.ctx, w, {
           ...(drone
-            ? { fpv: { f: drone, since: drone.phase === 'fly' ? w.t - (w.fpv?.at ?? w.t) : -1 } }
+            ? {
+                fpv: {
+                  f: drone,
+                  since: drone.phase === 'fly' ? w.t - drone.at : -1,
+                  marks: fpvMarks(w, drone, project),
+                },
+              }
             : {}),
           hint,
           outline,

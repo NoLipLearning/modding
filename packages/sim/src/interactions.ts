@@ -15,17 +15,19 @@ import {
 } from './suspects';
 import { kickableDoor, kickDoor, nearestDoor, peekDoor, toggleDoor } from './doors';
 import { startleFromKick } from './rooms';
+import { isSticky, SLIPPING_S, wedgeDoor, wedgeLeft } from './stickyDoors';
 import { tied } from './stage';
 import { startRagdoll } from './ragdoll/control';
 import { fireTwist, hasTwist } from './driver/twists';
 import { bump } from './driver/mood';
 import { carHint, reachableSeat, useCar } from './vehicle';
 import { handsFull, refuseTwoHands, slingFirst, trunkGun } from './longGuns';
+import { hurtUnsaid, leaveIt, mayLeave } from './closing';
 import { DT, type DriverState, type PlayerInput, type World } from './types';
 import { secretToUse, useSecret } from './secrets';
 import { spikeHint, useSpikes } from './spikes';
 import { reviveHint, updateOfficerDown } from './officerDown';
-import { sceneHasCall, sceneUse, useScene } from './scene';
+import { sceneHasCall, sceneUse, talkedOut, useScene } from './scene';
 import { canPet, DOG_NAME, petDog } from './k9';
 import { canSendDog, sendDog } from './k9Chase';
 import { playingDead } from './driver/wildcards';
@@ -50,7 +52,7 @@ export const canCuff = (w: World): boolean => {
     (s === 'prone' ||
       s === 'kneeling' ||
       // Locked to something, he can't kneel: hands up is as far as he can go.
-      (s === 'hands_up' && tied(w.driver)) ||
+      (s === 'hands_up' && (tied(w.driver) || w.driver.handsBehind)) ||
       s === 'struggling' ||
       (s === 'tased' && w.driver.t > 1) ||
       (s === 'down' && playingDead(w)))
@@ -77,7 +79,8 @@ export const canClear = (w: World): boolean =>
   !w.mission.ended &&
   w.officer.alive &&
   !sceneHasCall(w) &&
-  !unresolved(mainSuspect(w)) &&
+  !hurtUnsaid(w) &&
+  (!unresolved(mainSuspect(w)) || mayLeave(w)) &&
   !extraSuspects(w).some(
     (x) =>
       unresolved(x) &&
@@ -180,6 +183,12 @@ function useHintNow(w: World): string | null {
     const def = w.level.doors![i]!;
     const st = w.doors[i]!;
     if (def.kind === 'gate') return `F  ${st.open ? 'Close' : 'Open'} gate`;
+    if (isSticky(w, i)) {
+      const left = wedgeLeft(w, i);
+      if (st.open && left > 0) return `F  Kick the wedge back in${left < SLIPPING_S ? ' (slipping)' : ''}`;
+      if (st.open) return 'Holding the door   F  Kick a wedge under it';
+      return "F  Open door (it won't stay open)   G  Peek   V  Kick";
+    }
     if (st.open) return 'F  Close door';
     if (st.locked) return 'Locked   V  Kick';
     return `F  Open door   G  ${st.peek ? 'Close' : 'Peek'}   V  Kick`;
@@ -213,7 +222,8 @@ export function updateInteractions(world: World, input: PlayerInput): void {
     officerSay(world, 'Weapon secured.');
   } else if (pressed && !canCuff(world) && useScene(world)) {
     // A choice of the scene's, made with the hands.
-  } else if (pressed && canTakedown(world)) {
+  } else if (pressed && canTakedown(world) && !(world.driver.state === 'hands_up' && canCuff(world))) {
+    // (A man standing there with his hands behind his back is cuffed, not thrown on the ground.)
     takedown(world);
   } else if (pressed && !canCuff(world) && canSendDog(world)) {
     sendDog(world);
@@ -226,7 +236,9 @@ export function updateInteractions(world: World, input: PlayerInput): void {
   } else if (pressed && reachableSeat(world)) {
     useCar(world);
   } else if (pressed && !canCuff(world) && nearestDoor(world) >= 0) {
-    toggleDoor(world, nearestDoor(world));
+    const i = nearestDoor(world);
+    if (world.doors[i]!.open && isSticky(world, i)) wedgeDoor(world, i);
+    else toggleDoor(world, i);
   }
   if (input.peek && o.alive && nearestDoor(world) >= 0) peekDoor(world, nearestDoor(world));
   if (input.kick) {
@@ -242,9 +254,11 @@ export function updateInteractions(world: World, input: PlayerInput): void {
     if (o.cuffProg >= 1) {
       o.cuffProg = 0;
       o.autoCuff = false;
+      world.driver.onFeet = world.driver.state === 'hands_up';
       setState(world, 'cuffed');
       world.events.push({ t: world.t, type: 'cuffed' });
-      driverSay(world, 'Man, this is messed up.', true);
+      // A man who has just had the whole talk has said his piece about it.
+      if (!talkedOut(world)) driverSay(world, 'Man, this is messed up.', true);
       officerSay(
         world,
         `Dispatch, ${world.officer.ai ? (world.officer.name ?? 'Unit 14') : 'Unit 12'}, one in custody.`,
@@ -266,8 +280,10 @@ export function updateInteractions(world: World, input: PlayerInput): void {
           : "Dispatch, Unit 12, suspect is injured. Start E.M.S. I'm applying pressure.",
     );
   }
-  if (input.clear && canClear(world)) endMission(world, 2.4, 'cleared');
-  else if (input.clear && !world.mission.ended && world.officer.alive)
+  if (input.clear && canClear(world)) {
+    leaveIt(world);
+    endMission(world, 2.4, 'cleared');
+  } else if (input.clear && !world.mission.ended && world.officer.alive)
     world.mission.refused = { t: world.t, why: clearRefusal(world) };
 }
 

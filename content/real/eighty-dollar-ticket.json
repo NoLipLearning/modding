@@ -571,6 +571,14 @@
       }
     },
     {
+      "id": "left",
+      "name": "Out Eighty Dollars",
+      "text": "The officer left. She changed the bulb herself. The department is out eighty dollars.",
+      "when": {
+        "flag": "walkedOff"
+      }
+    },
+    {
       "id": "worse",
       "name": "It Got Worse",
       "text": "It was a taillight.",
@@ -3981,7 +3989,7 @@
             ],
             "silence": {
               "after": 9,
-              "next": "sits"
+              "next": "hush"
             }
           }
         },
@@ -4236,6 +4244,256 @@
                   "on": "getting"
                 }
               ]
+            }
+          ],
+          "next": "hush"
+        },
+        {
+          "id": "hush",
+          "steps": [],
+          "branch": [
+            {
+              "if": "inYard",
+              "next": "quiet"
+            },
+            {
+              "next": "sits"
+            }
+          ]
+        },
+        {
+          "id": "quiet",
+          "steps": [],
+          "random": ["sits", "sits", "sits", "sits", "watched"]
+        },
+        {
+          "id": "watched",
+          "steps": [
+            {
+              "flag": "nosy"
+            },
+            {
+              "act": {
+                "who": "onlooker",
+                "do": "walk",
+                "to": "driver",
+                "stop": 5
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "wheel",
+                "face": "defiant"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Get out of the car.",
+              "gap": 0.2,
+              "beats": [
+                {
+                  "do": "beckon"
+                },
+                {
+                  "who": "driver",
+                  "do": "shake",
+                  "on": "car"
+                }
+              ]
+            },
+            {
+              "who": "driver",
+              "say": "No.",
+              "beats": [
+                {
+                  "do": "shake"
+                }
+              ]
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Pull her out",
+                "next": "pull",
+                "use": true
+              }
+            ],
+            "silence": {
+              "after": 8.5,
+              "next": "nosy"
+            }
+          }
+        },
+        {
+          "id": "nosy",
+          "steps": [
+            {
+              "who": "onlooker",
+              "say": "What'd she do?",
+              "beats": [
+                {
+                  "do": "chinUp",
+                  "on": "she"
+                },
+                {
+                  "who": "driver",
+                  "do": "lookAway",
+                  "on": "do"
+                }
+              ]
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Pull her out",
+                "next": "pull",
+                "use": true
+              },
+              {
+                "label": "Go back inside",
+                "say": "Sir, go back inside.",
+                "next": "nosyInside"
+              },
+              {
+                "label": "She won't sign a ticket",
+                "say": "She won't sign a ticket.",
+                "next": "nosyTicket"
+              }
+            ],
+            "silence": {
+              "after": 5,
+              "next": "nosyFilms"
+            }
+          }
+        },
+        {
+          "id": "nosyInside",
+          "steps": [
+            {
+              "who": "onlooker",
+              "say": "I'm just standing here.",
+              "beats": [
+                {
+                  "do": "palm",
+                  "on": "standing"
+                }
+              ]
+            },
+            {
+              "who": "officer",
+              "say": "Then stand over there.",
+              "beats": [
+                {
+                  "do": "point",
+                  "on": "over there"
+                }
+              ]
+            },
+            {
+              "who": "onlooker",
+              "say": "I was standing over there.",
+              "beats": [
+                {
+                  "do": "thumb",
+                  "on": "over there"
+                }
+              ]
+            },
+            {
+              "act": {
+                "who": "onlooker",
+                "do": "walk",
+                "to": "bystander1",
+                "stop": 0.8
+              }
+            }
+          ],
+          "next": "sits"
+        },
+        {
+          "id": "nosyTicket",
+          "steps": [
+            {
+              "who": "onlooker",
+              "say": "For how much?",
+              "beats": [
+                {
+                  "do": "chinUp",
+                  "on": "much"
+                }
+              ]
+            },
+            {
+              "who": "officer",
+              "say": "Eighty dollars.",
+              "beats": [
+                {
+                  "do": "palm",
+                  "on": "Eighty"
+                }
+              ]
+            },
+            {
+              "who": "onlooker",
+              "say": "I got twenty.",
+              "beats": [
+                {
+                  "do": "shrug",
+                  "on": "twenty"
+                }
+              ],
+              "gap": 1.2
+            },
+            {
+              "who": "driver",
+              "say": "Don't you give him nothing.",
+              "beats": [
+                {
+                  "do": "shake",
+                  "on": "nothing"
+                }
+              ],
+              "gap": 0.1
+            },
+            {
+              "act": {
+                "who": "onlooker",
+                "do": "walk",
+                "to": "bystander1",
+                "stop": 0.8
+              }
+            }
+          ],
+          "next": "sits"
+        },
+        {
+          "id": "nosyFilms",
+          "steps": [
+            {
+              "act": {
+                "who": "onlooker",
+                "do": "photo",
+                "hold": "phoneUp"
+              }
+            },
+            {
+              "who": "onlooker",
+              "say": "Okay. Well, I'm filming.",
+              "beats": []
+            },
+            {
+              "who": "driver",
+              "say": "He's filming. Good.",
+              "beats": [
+                {
+                  "do": "nods",
+                  "on": "Good"
+                }
+              ],
+              "gap": 0.3
             }
           ],
           "next": "sits"

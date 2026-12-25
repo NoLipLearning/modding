@@ -12,7 +12,7 @@ import {
   type TalkId,
 } from '@ci/shared';
 import { pointAt } from './points';
-import { sceneChoice, sceneChoices, sceneHolds, scenePlaying } from './scene';
+import { sceneChoice, sceneChoices, sceneHolds, sceneOffers, scenePlaying } from './scene';
 import { canSearch, COMMANDS } from './commands';
 import { canCallDog } from './k9Find';
 import { FLEET_IDS, fleetCalls } from './fleet';
@@ -249,7 +249,7 @@ function commandEnabledNow(w: World, id: CommandId): boolean {
   if (w.opts.patrol) return false;
   // A scene answers its own questions, and the radio waits for a gap in it.
   const { group } = COMMANDS[id];
-  if (sceneHolds(w) && group === 'talk') return sceneChoices(w).some((c) => c.choice.cmd === id);
+  if (sceneHolds(w) && group === 'talk') return sceneOffers(w).some((c) => c.choice.cmd === id);
   if (scenePlaying(w) && sceneHolds(w) && group === 'radio' && !sceneChoices(w).length) return false;
   if (id === 'search') return canSearch(w);
   if (id === 'cuff') return canCuff(w);
@@ -307,7 +307,8 @@ function smartDefaultNow(w: World): CommandId | null {
       // because you asked gets talked to; the talk line (why, license...) comes first instead.
       return threatShown(w) ? 'hands' : null;
     case 'hands_up':
-      return 'ground';
+      // Hands behind him already: there is nothing left to order, only the cuffs.
+      return d.handsBehind ? (canCuff(w) ? 'cuff' : null) : 'ground';
     case 'kneeling':
     case 'prone':
     case 'tased':
@@ -347,7 +348,7 @@ function visibleCuesNow(w: World): string[] {
   else if (d.knifeOut) out.push('KNIFE');
   else if (d.phoneOut) out.push('object in hand');
   else if (d.state === 'reaching') out.push('reaching');
-  else if (d.state === 'hands_up') out.push('hands up');
+  else if (d.state === 'hands_up') out.push(d.handsBehind ? 'hands behind back' : 'hands up');
   else if (d.handsBehind && (d.state === 'kneeling' || d.state === 'prone')) out.push('hands behind back');
   else if (d.state === 'in_car' && atSeatedWindow(w)) out.push(seatHandsCue(d));
   else if (d.state === 'standing' || d.state === 'exiting' || d.state === 'in_car')
@@ -427,7 +428,7 @@ function quickLinesNow(w: World): LineId[] {
   };
   if (!w.officer.alive || w.opts.patrol) return out;
   // A scene script is in charge: its choices, and nothing while people are talking.
-  if (sceneHolds(w)) return sceneChoices(w).map((c): LineId => `ask:${c.id}`);
+  if (sceneHolds(w)) return sceneOffers(w).map((c): LineId => `ask:${c.id}`);
   const target = commandTarget(w);
   // A bystander who saw what happened: ask them first.
   if (target.kind === 'civilian' && canAskWitness(w, target.civ)) add('ask:witness');

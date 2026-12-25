@@ -43,6 +43,7 @@ import { onGurney } from '../ems';
 import { bystanderBeat } from '../dialogue/beats';
 import { promptDue } from '../dialogue/silence';
 import { say } from '../dialogue/floor';
+import { talkedOut } from '../scene';
 import { endDoing, layBeats, stageTick, turnToTalk, walkedFor } from '../stage';
 import { shotAtWheel } from '../stopCar';
 import { seedOf, staggerPose, swayTo, twitchPose } from '../unsteady';
@@ -129,11 +130,20 @@ export const stungLine = (world: World, c: Civilian, weapon: Weapon): string =>
 
 export const civActive = (c: Civilian) => c.state !== 'gone' && c.state !== 'down';
 
+/** The same remark twice is a person; the same remark eight times is a broken record. */
+const SAY_AGAIN = 2;
+function saidEnough(world: World, c: Civilian, text: string): boolean {
+  let n = 0;
+  for (const e of world.events) if (e.type === 'speak' && e.civ === c.id && e.text === text) n++;
+  return n >= SAY_AGAIN;
+}
+
 export function civSay(world: World, c: Civilian, text: string, force = false): void {
   if (!force && world.t < c.speakAt) return;
   c.speakAt = world.t + 6 + world.rng.range(0, 4);
   // Leave space for an overdue suspect prompt. Direct replies and alarms still take priority.
   if (!force && promptDue(world)) return;
+  if (!force && (talkedOut(world) || saidEnough(world, c, text))) return;
   say(
     world,
     { type: 'speak', who: 'civilian', civ: c.id, text },

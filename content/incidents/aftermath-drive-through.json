@@ -1497,7 +1497,8 @@
               "who": "driver",
               "say": "It's a podcast. It's about sleep.",
               "acting": "embarrassed, whispering@sleep"
-            }
+            },
+            { "do": "giveUp" }
           ],
           "done": true
         },

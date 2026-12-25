@@ -12,6 +12,8 @@ import {
   type VoiceId,
 } from '@ci/shared';
 import { record } from './ledger';
+import { follow, occlusionAt } from './acoustics';
+import { voicePick } from './voicePick';
 import { castTone, loudness, micGain, TALK, toneFor } from './voiceTone';
 import { audioGraph, audioLog, getVolumes, PLACED_MAKE_UP, whenAudioReady } from './sfx';
 
@@ -54,16 +56,33 @@ function clipId(
   reaction?: VocalReaction,
   how?: Delivery,
 ): string {
-  if (how?.take) {
-    const again = takeKey(lineKey(text), how.take);
-    const own = actorTake(slot, voice, again);
-    if (own) return 'cast/' + own;
-    if (!actorTake(slot, voice, lineKey(text)) && index?.[voice + '/' + again]) return voice + '/' + again;
-  }
   const key = reaction ?? lineKey(text);
-  const take = actorTake(slot, reaction ? 'reaction' : voice, key);
-  return take ? 'cast/' + take : voice + '/' + key;
+  const kind = reaction ? 'reaction' : voice;
+  const first = actorTake(slot, kind, key);
+  // A take nobody has recorded yet: the nearest calmer one plays (the sim times it the same way).
+  for (let n = how?.take ?? 1; n > 1; n--) {
+    const again = takeKey(key, n);
+    const own = actorTake(slot, kind, again);
+    if (own) return 'cast/' + own;
+    if (!first && !reaction && index?.[voice + '/' + again]) return voice + '/' + again;
+  }
+  return first ? 'cast/' + first : voice + '/' + key;
 }
+
+/** How many different takes this person has of a wordless sound: "scream", "scream-t2" and so on. */
+const reactionTakes = (slot: string, cue: VocalReaction): number => {
+  let n = 1;
+  while (actorTake(slot, 'reaction', takeKey(cue, n + 1))) n++;
+  return n;
+};
+/** The next take of a person's sound: each one in turn, so the same scream never comes twice in a row. */
+const reactionTurn = new Map<string, number>();
+export function nextReaction(slot: string, cue: VocalReaction, takes = reactionTakes(slot, cue)): number {
+  const turn = reactionTurn.get(`${slot}/${cue}`) ?? voicePick(slot);
+  reactionTurn.set(`${slot}/${cue}`, turn + 1);
+  return (turn % takes) + 1;
+}
+
 /** Starts loading the clip list and a bounded starter set. Safe to call repeatedly. */
 export function preloadClips(): void {
   if (started || typeof fetch === 'undefined') return;
@@ -349,12 +368,28 @@ export function playClip(
   src.playbackRate.value = rate;
   // The officer's own voice stays dry (no room reverb); everyone else sits in the room's space.
   const bus = radio ? g.radio : voice === 'officer' && muffle === undefined ? g.dry : g.sfx;
-  const dest = radio ? bus : placed(g.ctx, at, bus, PLACED_MAKE_UP);
-  if (muffle) {
+  const spot = !radio && at ? occlusionAt('clip', at.x, at.y || 1.5, at.z) : null;
+  const dest = radio ? bus : placed(g.ctx, spot?.at ?? at, bus, PLACED_MAKE_UP);
+  let unfollow: (() => void) | undefined;
+  if (muffle || spot) {
     const lp = g.ctx.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.value = muffle;
-    src.connect(lp).connect(gain).connect(dest);
+    lp.frequency.value = muffle || OPEN_HZ;
+    src.connect(lp).connect(gain);
+    if (spot && muffle !== undefined) {
+      const left = g.ctx.createGain();
+      gain.connect(left).connect(dest);
+      unfollow = follow(() => {
+        const h = occlusionAt('clip', at!.x, at!.y || 1.5, at!.z);
+        const t = g.ctx.currentTime;
+        lp.frequency.setTargetAtTime(h.cutoff || OPEN_HZ, t, 0.12);
+        left.gain.setTargetAtTime(h.gain / spot.gain, t, 0.12);
+        if (dest instanceof PannerNode) {
+          dest.positionX.setTargetAtTime(h.at.x, t, 0.12);
+          dest.positionZ.setTargetAtTime(h.at.z, t, 0.12);
+        }
+      });
+    } else gain.connect(dest);
   } else src.connect(gain).connect(dest);
   if (radio) radioGains.set(gain, base);
   if (voice === 'officer') officerGains.set(gain, base);
@@ -382,6 +417,7 @@ export function playClip(
         )
       : undefined;
   src.onended = () => {
+    unfollow?.();
     closeMouth?.();
     if (actorSlot && speaking.get(actorSlot) === src) speaking.delete(actorSlot);
     playing.delete(src);
@@ -432,6 +468,8 @@ export function playClip(
   };
 }
 
+/** The low-pass wide open: nothing in the way. */
+const OPEN_HZ = 20_000;
 const speaking = new Map<string, AudioBufferSourceNode>();
 let sceneEpoch = 0;
 const reactions = new Map<string, { stop?: () => void }>();
@@ -453,7 +491,8 @@ export function actorReaction(
 ): boolean {
   if (!actorFor(slot)) return false;
   if (speaking.has(slot)) return true;
-  const id = clipId('', 'driver', slot, cue);
+  const how = { take: nextReaction(slot, cue) };
+  const id = clipId('', 'driver', slot, cue, how);
   // No scream of their own yet: Eric's recorded ones play, pitched for the person (Eric, Dec 21).
   if (!fileFor(id)) return false;
   const epoch = sceneEpoch;
@@ -463,7 +502,7 @@ export function actorReaction(
   reactions.set(slot, entry);
   const start = () => {
     if (epoch !== sceneEpoch || reactions.get(slot) !== entry || performance.now() - began > 250) return;
-    const take = playClip(cue, 'driver', volume, muffle, 1, at, 0, slot, cue);
+    const take = playClip(cue, 'driver', volume, muffle, 1, at, 0, slot, cue, how);
     entry.stop = take?.stop;
     if (take)
       setTimeout(

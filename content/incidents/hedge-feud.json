@@ -1694,7 +1694,8 @@
               "who": "driver",
               "say": "You didn't even look at the survey.",
               "acting": "hurt, sulking@survey"
-            }
+            },
+            { "do": "giveUp" }
           ],
           "done": true
         }

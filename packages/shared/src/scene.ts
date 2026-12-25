@@ -19,6 +19,7 @@ export const SCENE_ACTS = [
   'exit',
   'pull',
   'handsUp',
+  'giveUp',
   'kneel',
   'layDown',
   'load',

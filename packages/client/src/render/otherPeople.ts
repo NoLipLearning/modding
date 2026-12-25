@@ -52,6 +52,8 @@ export function drawOther(
     /** Whose recording moves their mouth, and how far it is open for a noise with no recording. */
     slot?: string | undefined;
     open?: number;
+    /** Both hands closed round something of their own (the drone pilot's goggles and sticks). */
+    clasp?: boolean;
   },
 ): void {
   // A face full of pepper spray hurts, whoever's it is.
@@ -60,6 +62,7 @@ export function drawOther(
   const a = face ? undefined : f.acting?.[who];
   const pose = p.pose.slice();
   const fingers = a?.beats && layGestures(pose, a.beats, f.t, { arms: a.hands ?? 'both', seed });
+  const grip = p.clasp ? (['clasp', 'clasp'] as const) : fingers;
   const mouth = (p.slot ? mouths.read(p.slot) : 0) || (p.open ?? 0);
   const eyes = face ? null : (p.heard ?? a?.gaze ?? p.eyes);
   if (p.limp) h.applySkeleton(ragdollSkeleton(p.limp), f.t);
@@ -77,7 +80,7 @@ export function drawOther(
       ...hurtArms(f, who, !!p.holding || !!h.carry.kind()),
       ...(p.tall ? { eyes: p.tall } : {}),
       ...(p.armsHeld ? { armsHeld: true } : {}),
-      ...(fingers ? { fingers } : {}),
+      ...(grip ? { fingers: grip } : {}),
       ...(a ? { acting: { off: weaponOut(f), holding: !!p.holding } } : {}),
     });
   h.update(f.t);

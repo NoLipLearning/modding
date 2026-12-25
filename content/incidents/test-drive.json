@@ -2033,6 +2033,8 @@
             {
               "do": "exit"
             },
+            { "until": "standing", "max": 5 },
+            { "do": "giveUp" },
             {
               "who": "dale",
               "say": "So is that a no on the car?",

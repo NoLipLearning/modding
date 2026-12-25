@@ -104,7 +104,7 @@ export const PEEK_ANGLE = 0.32;
 const KICK_SWING = 4;
 const KICK_COOLDOWN = 0.9;
 
-const doorEvent = (world: World, i: number, how?: 'peek' | 'kick') => {
+export const doorEvent = (world: World, i: number, how?: 'peek' | 'kick' | 'slam' | 'wedge' | 'creak') => {
   const st = world.doors[i]!;
   world.events.push({
     t: world.t,
@@ -192,6 +192,8 @@ export function kickDoor(world: World, i: number): boolean {
   st.peek = false;
   st.open = true;
   st.fast = true;
+  // Off its hinges now: it stays where it is.
+  delete st.sticky;
   doorEvent(world, i, 'kick');
   return true;
 }

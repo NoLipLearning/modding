@@ -303,6 +303,9 @@
               },
               {
                 "event": "beanbag"
+              },
+              {
+                "event": "takedown"
               }
             ]
           },
@@ -332,14 +335,7 @@
             }
           },
           {
-            "any": [
-              {
-                "flag": "broke:back"
-              },
-              {
-                "flag": "raccoonsLeft"
-              }
-            ]
+            "flag": "raccoonsLeft"
           }
         ]
       },

@@ -15,7 +15,7 @@ const chaser = (w: World, i: 0 | 1, sprint = false): PlayerInput => {
   return { ...emptyInput(w), yaw, pitch: Math.atan2(dy, Math.max(near, 2)), move: { x: 0, z: 1 }, sprint };
 };
 const tour = (w: World) => {
-  while (w.fpv!.phase === 'tour') step(w, emptyInput(w));
+  while (w.fpv!.phase !== 'fly') step(w, emptyInput(w));
 };
 
 describe('the drone call', () => {
@@ -68,6 +68,13 @@ describe('the drone call', () => {
       }
   });
 
+  it('is not nagged by dispatch during the first flight or while the player is buzzing them', () => {
+    const w = fpvCall(3);
+    tour(w);
+    for (let k = 0; k < 600 && w.fpv!.phase === 'fly'; k++) step(w, chaser(w, k % 300 < 150 ? 0 : 1));
+    expect(w.events.filter((e) => e.type === 'radio' && /reminder|Sergeant/.test(e.text))).toEqual([]);
+  });
+
   it('flies itself first, hands over, and buzzing them empties the bags', () => {
     const w = fpvCall(3);
     tour(w);
@@ -88,6 +95,9 @@ describe('the drone call', () => {
 
   it('lets an impatient player take over early, but not at once', () => {
     const w = fpvCall(4);
+    // The opening goes first.
+    for (let k = 0; k < 40; k++) step(w, { ...emptyInput(w), interact: true });
+    expect(w.fpv!.phase).toBe('open');
     for (let k = 0; k < 60; k++) step(w, { ...emptyInput(w), interact: true });
     expect(w.fpv!.phase).toBe('tour');
     for (let k = 0; k < 75; k++) step(w, { ...emptyInput(w), interact: true });
@@ -126,6 +136,60 @@ describe('the drone call', () => {
       const dy = Math.max(0, f.y - (d.y + 1.5));
       expect(Math.hypot(f.x - d.x, dy, f.z - d.z)).toBeGreaterThan(0.55);
     }
+  });
+
+  it('opens on the call itself: a shoplifting, the usual suspects, goggles on and the drone up', () => {
+    const w = fpvCall(3);
+    const { x, y } = w.fpv!.pos;
+    while (w.fpv!.phase === 'open') step(w, emptyInput(w));
+    const said = w.events.flatMap((e) => (e.type === 'radio' || e.type === 'speak' ? [e.text] : []));
+    expect(said[0]).toMatch(/shoplifting/i);
+    expect(said.at(-1)).toMatch(/usual suspects/i);
+    expect(w.fpv!.phase).toBe('tour');
+    const up = w.frames.filter((f) => f.fpv?.phase === 'open').map((f) => f.fpv!.pos);
+    expect(up[0]).toEqual({ x: expect.closeTo(x, 2), y: expect.closeTo(y, 2), z: expect.any(Number) });
+    expect(Math.max(...up.map((p) => p.y))).toBeGreaterThan(y + 1);
+    // Nothing is lost by not touching anything: both bags are still full.
+    expect(w.fpv!.runners.map((r) => r.bag.length)).toEqual([8, 8]);
+  });
+
+  it.each([1, 2, 3, 4, 5, 6])('they run as a pair, whoever is chased (seed %i)', (seed) => {
+    const w = fpvCall(seed);
+    const gap = () => Math.hypot(w.driver.pos.x - w.extras[0]!.pos.x, w.driver.pos.z - w.extras[0]!.pos.z);
+    while (w.fpv!.phase !== 'fly') {
+      step(w, emptyInput(w));
+      if (w.fpv!.phase === 'tour') expect(gap(), `first flight ${w.t}`).toBeLessThan(1.6);
+    }
+    let [n, near, far] = [0, 0, 0];
+    for (let k = 0; k < 30 * 45 && w.fpv!.phase === 'fly'; k++) {
+      // Keep the bags full so the chase lasts.
+      for (const r of w.fpv!.runners) if (r.bag.length < 4) r.bag.push('towelRoll', 'shampoo');
+      step(w, chaser(w, (Math.floor(w.t / 6) % 2) as 0 | 1));
+      // Somebody on the ground is being picked up; the rest of the time they are shoulder to shoulder.
+      if (w.fpv!.runners.every((r) => r.mode !== 'fallen')) {
+        n++;
+        if (gap() < 2) near++;
+      }
+      far = Math.max(far, gap());
+    }
+    expect(near / n).toBeGreaterThan(0.9);
+    expect(far).toBeLessThan(6);
+  });
+
+  it('they get up to more than ducking: over thirty dodges, every kind of nonsense comes round', () => {
+    const seen = new Set<string>();
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const w = fpvCall(seed);
+      tour(w);
+      for (let k = 0; k < 30 * 60 && w.fpv!.phase === 'fly'; k++) {
+        for (const r of w.fpv!.runners) if (r.bag.length < 4) r.bag.push('towelRoll', 'shampoo');
+        step(w, chaser(w, (k >> 7) % 2 ? 1 : 0));
+        for (const r of w.fpv!.runners) seen.add(r.mode === 'duck' ? `duck${r.v}` : r.mode);
+      }
+      if (w.events.some((e) => e.type === 'fpvBonk')) seen.add('bonk');
+    }
+    for (const m of ['hug', 'statue', 'shield', 'tug', 'fallen', 'bonk', 'duck5', 'duck6', 'duck7'])
+      expect([...seen]).toContain(m);
   });
 
   it('plays the same for the same seed and the same keys', () => {

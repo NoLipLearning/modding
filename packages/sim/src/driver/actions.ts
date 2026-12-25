@@ -23,6 +23,13 @@ const BODY_RADIUS = 0.3;
 export const OUT_OF_SEAT_S = 0.6;
 const SLUMP_S = 0.45;
 
+/** On his feet with his back to the officer and his hands behind him: he can be cuffed as he stands. */
+export function turnForCuffs(d: World['driver']): void {
+  d.handsBehind = true;
+  d.facingAway = true;
+  d.walkBack = false;
+}
+
 export function setState(world: World, s: DriverState): void {
   const d = world.driver;
   if (tied(d) && (s === 'flee' || s === 'kneeling' || s === 'prone')) s = 'hands_up';
@@ -37,6 +44,7 @@ export function setState(world: World, s: DriverState): void {
   if (s === 'down' || s === 'prone' || s === 'tased')
     if (d.state === 'in_car' || (d.state === 'exiting' && d.t < OUT_OF_SEAT_S)) d.fallOut = world.t + SLUMP_S;
     else if (d.state === 'exiting') d.fallOut = world.t;
+  if (d.state === 'hands_up' && !['cuffed', 'kneeling', 'prone'].includes(s)) d.handsBehind = false;
   if (s !== 'standing') endDoing(world, d, s !== 'flee');
   d.state = s;
   d.t = 0;

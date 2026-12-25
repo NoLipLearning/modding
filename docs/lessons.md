@@ -107,7 +107,7 @@ costs you time, in the form "do this, because that happened".
   people three times. New line lengths moved the timing and it failed. When a seeded check fails after a change of length, look at 20 seeds first.
 - Anything stuck on a head has to bend with it (Dec 23): faces are rubber now (`faceRig.ts`), so hats, glasses, beards and wounds hang from the
   neck pivot and are picked up by themselves. Work out a spot on the head with `HumanView.bent`, not from the pivot alone. Look at every mood, hat
-  and wound at `/faces.html?show=moods|wear|hurt|crowd` (add `&faces=old` for the flat faces).
+  and wound at `/faces.html?show=moods|wear|hurt|shot|guns|kinds|crowd` (add `&faces=old` for the flat faces).
 - The officer's own hands (Dec 23): moves are keys in `gestureKeys.ts`, smoothed by a spring in `handMath.ts` and drawn by one bending hand
   and arm a side (`handRig.ts`). Look at them all at `/hands.html?play`, or in a call with `/talk.html` and `handAt('wag', 0.5)`. Write a
   hand's turn as quaternions along the short way round: blending two directions flipped the hand over in one frame, which only a test saw.
@@ -290,6 +290,9 @@ costs you time, in the form "do this, because that happened".
 - The drone call (Dec 24, `real-drone-shoplifters`): the flying is `fpv.ts` in the sim, the nets `fpvNets.ts`, the moves `fpvPoses.ts`, the first flight `fpvTour.ts`; look at
   `/fpv.html?do=tour|buzz|net&seed=3&cam=drone|side|walk`. Bots that only drive straight at people hid that the chase was over in ten seconds: time a call with a bot that plays well.
   Inside `asSuspect` the main suspect and the extra are swapped, so "the other one" has to come from `allSuspects(world)`. Real Calls are not in `voices.ts`: their lines go on the recording list by hand.
+- The drone call again (Dec 24): Eric liked the flying and "didn't know what to do". A new kind of play needs its goal, how far along it is and the
+  one next step on the screen the whole time (`hud/fpvHud.ts`), not in a briefing. Things worn on the head hang on `HumanView.headMount`: on the
+  neck joint they are lost inside a big head. What sits between two hands is placed after the pose is drawn, not before.
 - Hands, arms and what they hold belong together (Dec 24): `HAND_SIZE` (sim `skeleton.ts`) is the one place for how big people's hands are, and
   `AT_WHEEL` with `WHEEL_WRISTS` puts them on the steering wheel, 31 cm ahead of the seat in every vehicle. `handsOnWheel.test` and `holding.test` notice.
 - Hair, beards, cap rims and necklines met the skin in a chewed edge (Dec 24), because each corner of a body was one or the other. `edges.ts`
@@ -306,6 +309,10 @@ costs you time, in the form "do this, because that happened".
   check on one point of a hand flickers, because the own hip covers it: look at the whole hand and what it holds. `noXray.test.ts` keeps it so.
 - Things drawn on a wall ask where the wall's holes are (`levelGeometry(level).glass`), never fixed spots, and a lamp outside a door is
   `nightOnly` (Dec 24, `houseFront.test.ts`): a call by day had window frames beside its windows and a porch lamp glaring at 2 PM.
+- A wound in a living face is rubbed out of its picture (`faceTorn.ts`), the picture itself stays whole: cut along the
+  skin's cells it left shards of mouth. After any change to wounds, faces or hats look at `/faces.html?show=shot|guns|kinds`.
+- Whatever hangs on the head wears a bent material (`faceBend.ts`). To change it, start from `unbent(material)`: patched on top of the
+  bend the shader has everything twice, does not build, and the thing is silently not drawn (Dec 25, ski masks).
 - The incident video showed everybody's words and played nobody's voice, on every call (Eric, Dec 25: "i dont hear the audio in the 80 ticket replay").
   Captions looked right, so no picture check could catch it. The video is its own player: a new sound or voice in live play needs its line in
   `video/player.ts` or `video/replayVoices.ts` too. `replayVoices.test.ts` keeps the voices in.

@@ -14,7 +14,7 @@ import {
 } from '@ci/shared';
 import lengthsJson from '../../../../content/dialogue/lineLengths.json' with { type: 'json' };
 import type { World } from '../types';
-import { sceneSilences } from '../scene';
+import { sceneBegun, sceneSilences } from '../scene';
 import { lineActs, type LineAct } from './gestures';
 import { deliveryRate, inflection, radioHeld, sceneBusy, RADIO_ASIDE_KEEP } from './delivery';
 
@@ -40,7 +40,7 @@ const NEVER = 1e9;
 
 /** Help or the dog announcing itself: no news once the call is over. What the dog found, or a dog hurt, still is. */
 export const ON_THE_WAY =
-  /\b(unit 14|fourteen|backup)\b.*\b(en route|minutes? out|on the way)\b|^K9 Unit \d( on scene|, we're here)|K9 Unit \d is coming/i;
+  /\b(unit 14|fourteen|backup|counselor)\b.*\b(en route|minutes? out|on the way)\b|^K9 Unit \d( on scene|, we're here)|K9 Unit \d is coming/i;
 
 export type SpokenEvent = Extract<SimEvent, { type: 'speak' | 'cmd' | 'ask' | 'radio' }>;
 /** A line to say: its event without the time, which the floor fills in. */
@@ -65,6 +65,7 @@ type Waiting = {
   lane: Lane;
   beat?: number;
   aside?: boolean;
+  briefing?: boolean;
 };
 
 export type Floor = {
@@ -220,8 +221,8 @@ export function lineSeconds(text: string, voice: VoiceId, slot?: string, n = 1):
   const take = actorKey(slot, voice, key);
   const secs = (take && voiceCast.seconds[take]) || LENGTHS[`${voice}/${key}`];
   if (secs) return secs;
-  // That take isn't recorded: the first one plays instead.
-  return n > 1 ? lineSeconds(text, voice, slot) : estimateLineSeconds(text);
+  // That take isn't recorded: the nearest calmer one plays instead.
+  return n > 1 ? lineSeconds(text, voice, slot, n - 1) : estimateLineSeconds(text);
 }
 
 const laneOf = (e: SpokenEvent): Lane => (voiceOf(e) === 'dispatch' || e.type === 'radio' ? 'radio' : 'talk');
@@ -368,6 +369,8 @@ export type SayOpts = {
    * for a real gap at the scene and is let go if none comes, so it never talks over anyone.
    */
   aside?: boolean;
+  /** Dispatch saying what the call is: let go once the officer is in the middle of it. */
+  briefing?: boolean;
   /**
    * The pause before this line once the last one has ended, when that is longer than a breath: how
    * long this person takes to answer (see beats.ts).
@@ -483,6 +486,7 @@ export function say(world: World, line: Line, opts: SayOpts = {}): boolean {
     keepUntil: aside ? world.t + RADIO_ASIDE_KEEP : how === 'remark' ? world.t + REMARK_KEEP : NEVER,
     lane,
     ...(aside ? { aside } : {}),
+    ...(opts.briefing ? { briefing: true } : {}),
     ...(beat === undefined ? {} : { beat }),
   });
   return false;
@@ -537,6 +541,11 @@ export function updateFloor(world: World): void {
   f.waiting = f.waiting.filter((w) => {
     // Help on its way, or a dog still sniffing, is no news once the call is over.
     if (world.mission.ended && w.lane === 'radio' && ON_THE_WAY.test(w.e.text)) return false;
+    // Nor is what the call is about, to an officer who is in the middle of it.
+    if (w.lane === 'radio' && w.briefing && (world.mission.ended || sceneBegun(world))) {
+      world.events.push({ t: world.t, type: 'radio', text: w.e.text, heard: true });
+      return false;
+    }
     if (!speakerDead(world, w.e)) return true;
     if (w.e.type === 'speak' && w.e.checkin) f.exchange = { step: 'done', reply: '', until: world.t };
     return false;

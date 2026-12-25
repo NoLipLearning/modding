@@ -1,5 +1,6 @@
 import type { SceneState } from './scene';
 import type { OfficerJump } from './jump';
+import type { Closing } from './closing';
 import type { Critters } from './critters';
 import type { Fpv, FpvFrame } from './fpv';
 import type { K9Mode, K9Unit } from './k9';
@@ -218,6 +219,8 @@ export type Procedure = {
   lastOrder: string;
   lastOrderAt: number;
   orderStreak: number;
+  /** Each order's last saying: when, which take (1 calmest), and how many times in a row. */
+  said?: Partial<Record<CommandId, { at: number; take: number; n: number }>>;
   /** Questions already asked (the quick list stops offering them). */
   asked: CommandId[];
   /** Lines worth saying next because of what the person just said, offered until `followUntil`. */
@@ -473,6 +476,10 @@ export type Driver = {
   /** An answer held back by a hesitation. */
   pending: { at: number; text: string } | null;
   handsBehind: boolean;
+  /** Told to turn round while still in the car: he does it as soon as he is out and on his feet. */
+  givesUp?: true;
+  /** Cuffed standing up, and still on his feet. */
+  onFeet?: boolean;
   /** Gun hidden in his waistband (twist), until found or drawn. */
   waistGun: boolean;
   /** Time he pulls the waistband gun (0 = not scheduled). */
@@ -574,6 +581,8 @@ export type Mission = {
   finalized: boolean;
   /** Never-stuck help (see `nudge.ts`): when the call last moved, how far the help has gone, events read. */
   nudge?: { since: number; level: number; seen: number };
+  /** What closes a call the script can't (see `closing.ts`). */
+  closing?: Closing;
   /** Why the last Code 4 was refused, and when (the HUD shows it for a few seconds). */
   refused?: { t: number; why: string };
   /** Ride-along tutorial progress: the current step, when it came up (-1 until announced), and where the officer started. */
@@ -698,6 +707,8 @@ export type Frame = {
   groundGun: GroundGun;
   /** Door angles, same order as `level.doors`. */
   doors: number[];
+  /** The doors with a wedge under them just now. */
+  wedged?: number[];
   /** The other officers on a co-op call, same order as `world.officers` minus the first. */
   others?: Frame['officer'][];
   /** Civilians, same order as `incident.civilians` (missing in older recordings). */
@@ -1104,4 +1115,10 @@ export type DoorState = {
   fast: boolean;
   /** -1 when an officer opened it and it swings the other way from the level's `openAngle` (away from them). */
   dir?: -1;
+  /** It swings shut by itself unless somebody holds it or it is wedged (`stickyDoors.ts`). */
+  sticky?: true;
+  /** When the wedge under it slips out, when it was let go of, and whether it has slammed on him before. */
+  wedgeUntil?: number;
+  letGo?: number;
+  slammed?: boolean;
 };

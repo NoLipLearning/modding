@@ -15,6 +15,27 @@
     "basis": "Inspired by a viral clip of a small drone chasing two people round a parking lot. It was passed around as police footage and it wasn't, and nobody showed that they stole anything. The people, the names, the talk and the theft here are all made up."
   },
   "fpv": {
+    "open": {
+      "title": "SHOPLIFTING",
+      "sub": "Bargain Plaza, 2:07 PM. Two people. Two bags.",
+      "lines": [
+        {
+          "at": 0.5,
+          "who": "dispatch",
+          "text": "Twelve, shoplifting at Bargain Plaza. Two people, two big bags."
+        },
+        {
+          "at": 4.9,
+          "who": "dispatch",
+          "text": "Store says it's Lorna and Keith. Third time this week."
+        },
+        {
+          "at": 9.0,
+          "who": "officer",
+          "text": "Usual suspects, as always."
+        }
+      ]
+    },
     "tour": [
       {
         "at": 0.5,
@@ -67,12 +88,12 @@
         "text": "It's like Ukraine, but for a clearance rack."
       },
       {
-        "at": 27.4,
+        "at": 25.2,
         "who": "dispatch",
         "text": "What did they take?"
       },
       {
-        "at": 28.4,
+        "at": 26.4,
         "who": "officer",
         "text": "Towels. I think it's mostly towels."
       }
@@ -167,7 +188,31 @@
       "driver": ["Hold still. Keith, hold still!", "Stop rolling!", "Give me your arm. The other arm."],
       "extra1": ["I got you. I got you.", "Where's the end of it?", "Lift your leg. No, your leg."]
     },
-    "net": ["Got one. I got one.", "We should've bought these years ago.", "And back in the net."]
+    "net": ["Got one. I got one.", "We should've bought these years ago.", "And back in the net."],
+    "hug": {
+      "driver": ["Aah! Hold me! Hold me!", "Oh my God, I love you!", "Don't let go! Don't let go!"],
+      "extra1": ["I love you! I love you too!", "Aah! Not so tight!", "Is it gone? Are we dead?"]
+    },
+    "statue": {
+      "driver": [
+        "Freeze! Don't move! It can't see us!",
+        "Stop moving. We're mannequins.",
+        "Hold it. Hold it. Hold it."
+      ],
+      "extra1": ["That's dinosaurs, Lorna!", "My arm's getting tired.", "I have to sneeze."]
+    },
+    "shield": {
+      "driver": ["Take him! Take Keith!", "He carried the bags! Get him!", "Stay there! You're wider!"],
+      "extra1": ["Get her! It was her idea!", "You go first! You go first!", "Why am I in front?"]
+    },
+    "up": {
+      "driver": ["Get up! Keith, get up!", "You're fine! Walk it off!", "Come on, come on, come on!"],
+      "extra1": ["Up! Up! Up!", "Lorna! Are you dead?", "I got you! Come on!"]
+    },
+    "sneak": {
+      "driver": ["Okay. Act normal.", "Walk normal, Keith.", "Just shopping. We're just shopping."],
+      "extra1": ["This is how I walk.", "I am acting normal.", "Is it looking? Don't look."]
+    }
   },
   "briefing": {
     "rows": [
@@ -177,7 +222,7 @@
       },
       {
         "k": "Call",
-        "v": "Shoplifting. Two people, on foot"
+        "v": "Shoplifting. Lorna and Keith, again"
       },
       {
         "k": "Where",
@@ -186,6 +231,10 @@
       {
         "k": "Taken",
         "v": "Towels, shampoo, a candle, slippers"
+      },
+      {
+        "k": "Goal",
+        "v": "Fly close until they drop it all, or net them both"
       },
       {
         "k": "Trunk",
@@ -293,7 +342,7 @@
   "objectives": [
     {
       "id": "chase",
-      "text": "Buzz them until the bags are empty, or net them both",
+      "text": "Fly close to Lorna and Keith until they drop everything, or net them both",
       "now": "fpvFly",
       "done": {
         "flag": "fpvDone"
@@ -426,7 +475,7 @@
       "when": {}
     }
   ],
-  "intro": "Shoplifting at Bargain Plaza. The drone is already up.",
+  "intro": "Shoplifting at Bargain Plaza. Third time this week.",
   "stage": {
     "people": {
       "driver": {

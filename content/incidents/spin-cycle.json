@@ -1159,7 +1159,7 @@
           "fork": {
             "choices": [
               {
-                "label": "Where are your clothes?",
+                "label": "Which one's yours?",
                 "say": "Which one's yours? Show me.",
                 "next": "five",
                 "acting": "driver:hopeful"
@@ -1576,7 +1576,7 @@
           "id": "arrest_5",
           "steps": [
             {
-              "do": "handsUp",
+              "do": "giveUp",
               "if": ["!fight", "!flee"]
             }
           ],

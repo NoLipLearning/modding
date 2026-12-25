@@ -477,9 +477,9 @@ function out(at: Vec3 | undefined, bus: AudioNode | null = sfxBus): AudioNode | 
   p.distanceModel = 'inverse';
   p.refDistance = 2;
   p.rolloffFactor = 1;
-  p.positionX.value = at.x;
-  p.positionY.value = at.y;
-  p.positionZ.value = at.z;
+  p.positionX.value = occ.at.x;
+  p.positionY.value = occ.at.y;
+  p.positionZ.value = occ.at.z;
   p.connect(bus);
   return first;
 }
@@ -1021,6 +1021,22 @@ export const sfx = {
     } else {
       tone(d, 300, 0.4, 0.06, 'sawtooth', 220);
       tone(d, 90, 0.1, 0.4, 'sine', 50, open ? 0.5 : 0.35);
+    }
+  },
+  /** One that won't stay open: it slams, a boot knocks a wedge in under it, or it creaks against the wedge. */
+  stickyDoor(at: Vec3 | undefined, how: 'slam' | 'wedge' | 'creak') {
+    log(`door:${how}`);
+    const d = out(at);
+    if (how === 'creak') {
+      if (playSample('doorPeek', d, 0.6)) return;
+      tone(d, 300, 0.5, 0.05, 'sawtooth', 235);
+    } else if (how === 'wedge') {
+      tone(d, 150, 0.08, 0.5, 'sine', 80);
+      noiseHit(d, 0.1, 1900, 700, 0.35, 'bandpass', 2, 0.05);
+    } else {
+      tone(d, 82, 0.2, 1, 'sine', 38);
+      noiseHit(d, 0.14, 2200, 320, 0.8, 'lowpass', 0.8);
+      noiseHit(d, 0.25, 900, 500, 0.15, 'bandpass', 4, 0.12);
     }
   },
   /** A door kicked in: boot thud, splintering frame, the door slamming the wall. */

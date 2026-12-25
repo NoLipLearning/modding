@@ -80,6 +80,8 @@ export type HumanView = {
   /** Joint groups named like the sim skeleton, so wounds attach to the same pivot the sim reports. */
   pivots: Partial<Record<JointName, THREE.Object3D>>;
   head: THREE.Mesh;
+  /** What sits on the head hangs on this: it has the head's own size. */
+  headMount: THREE.Object3D;
   gun: THREE.Group;
   /** Which tool the gun hand shows (pistol, taser or spray), with its draw and kick. */
   tools: MateTools;
@@ -410,6 +412,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     (c.top ^ c.hair ^ (c.bottom >> 3)) & 3,
     c.sex === 'f' && !c.vest,
     !!c.old,
+    liveFaces(),
   );
   /** Badges, pockets and belts were placed on the slim trunk: push them out with the wide one. */
   const fitTrunk = () => {
@@ -504,6 +507,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         root,
         head: () => sculpt.head,
         mesh: face.meshes[0]!,
+        torn: face.torn,
       })
     : null;
   rig?.dressAs(c.skin, c.sex === 'f' && !c.vest, !!c.old);
@@ -831,6 +835,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     tools,
     knife,
     phone,
+    headMount,
     pivots,
     bodyMeshes,
     carry,

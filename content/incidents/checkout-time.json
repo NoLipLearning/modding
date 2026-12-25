@@ -1816,7 +1816,7 @@
               "acting": "alarmed, pointDown, irritated@Hello"
             },
             {
-              "do": "handsUp",
+              "do": "giveUp",
               "if": ["!fight", "!flee"]
             }
           ],

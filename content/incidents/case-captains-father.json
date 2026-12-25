@@ -1239,7 +1239,7 @@
               "acting": "resigned, slowNod"
             },
             {
-              "do": "handsUp"
+              "do": "giveUp"
             },
             {
               "wait": 1

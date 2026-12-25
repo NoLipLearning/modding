@@ -1933,7 +1933,7 @@
               "acting": "deadpan, shake"
             },
             {
-              "do": "handsUp",
+              "do": "giveUp",
               "if": ["!fight", "!flee"]
             }
           ],
