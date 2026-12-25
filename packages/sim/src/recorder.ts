@@ -327,6 +327,9 @@ export function recordFrame(world: World): void {
     ...(extras.length ? { extras } : {}),
     groundGun: { ...world.groundGun, pos: { ...world.groundGun.pos } },
     doors: world.doors.map((d) => d.angle),
+    ...(world.doors.some((d) => d.wedgeUntil && d.open)
+      ? { wedged: world.doors.flatMap((d, i) => (d.wedgeUntil && d.open ? [i] : [])) }
+      : {}),
     ...(world.cars.length
       ? {
           cars: world.cars.map((c) => ({

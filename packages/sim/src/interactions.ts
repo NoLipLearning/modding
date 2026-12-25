@@ -15,6 +15,7 @@ import {
 } from './suspects';
 import { kickableDoor, kickDoor, nearestDoor, peekDoor, toggleDoor } from './doors';
 import { startleFromKick } from './rooms';
+import { isSticky, SLIPPING_S, wedgeDoor, wedgeLeft } from './stickyDoors';
 import { tied } from './stage';
 import { startRagdoll } from './ragdoll/control';
 import { fireTwist, hasTwist } from './driver/twists';
@@ -182,6 +183,12 @@ function useHintNow(w: World): string | null {
     const def = w.level.doors![i]!;
     const st = w.doors[i]!;
     if (def.kind === 'gate') return `F  ${st.open ? 'Close' : 'Open'} gate`;
+    if (isSticky(w, i)) {
+      const left = wedgeLeft(w, i);
+      if (st.open && left > 0) return `F  Kick the wedge back in${left < SLIPPING_S ? ' (slipping)' : ''}`;
+      if (st.open) return 'Holding the door   F  Kick a wedge under it';
+      return "F  Open door (it won't stay open)   G  Peek   V  Kick";
+    }
     if (st.open) return 'F  Close door';
     if (st.locked) return 'Locked   V  Kick';
     return `F  Open door   G  ${st.peek ? 'Close' : 'Peek'}   V  Kick`;
@@ -229,7 +236,9 @@ export function updateInteractions(world: World, input: PlayerInput): void {
   } else if (pressed && reachableSeat(world)) {
     useCar(world);
   } else if (pressed && !canCuff(world) && nearestDoor(world) >= 0) {
-    toggleDoor(world, nearestDoor(world));
+    const i = nearestDoor(world);
+    if (world.doors[i]!.open && isSticky(world, i)) wedgeDoor(world, i);
+    else toggleDoor(world, i);
   }
   if (input.peek && o.alive && nearestDoor(world) >= 0) peekDoor(world, nearestDoor(world));
   if (input.kick) {

@@ -1292,10 +1292,20 @@ export function createPlay(d: PlayDeps) {
         if (dr) {
           const at = { ...dr.hinge, y: 1 };
           if (e.how === 'kick') sfx.kick(at);
+          else if (e.how === 'slam' || e.how === 'wedge' || e.how === 'creak') sfx.stickyDoor(at, e.how);
           else sfx.door(at, dr.kind ?? 'door', e.open, e.how === 'peek');
           const o = w.officer;
-          if (mine(e) && Math.hypot(at.x - o.pos.x, at.z - o.pos.z) < 3 && e.how !== 'peek')
-            startGesture(e.how === 'kick' ? 'kick' : e.open ? 'doorPush' : 'doorPull', e.t);
+          if (
+            mine(e) &&
+            Math.hypot(at.x - o.pos.x, at.z - o.pos.z) < 3 &&
+            e.how !== 'peek' &&
+            e.how !== 'slam' &&
+            e.how !== 'creak'
+          )
+            startGesture(
+              e.how === 'kick' || e.how === 'wedge' ? 'kick' : e.open ? 'doorPush' : 'doorPull',
+              e.t,
+            );
         }
         break;
       }

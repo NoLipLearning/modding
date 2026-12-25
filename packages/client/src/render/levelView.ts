@@ -536,6 +536,15 @@ export function buildLevelView(
         mesh(new THREE.BoxGeometry(0.06, 1.05, 0.06), fence, V((d.width * k) / 3, 0.53, 0), g);
     } else {
       mesh(new THREE.BoxGeometry(d.width, 2.05, 0.05), std(0x4a3524, 0.7), V(d.width / 2, 1.03, 0), g);
+      // The wedge an officer kicks under one that won't stay open: out of sight until then.
+      const wedge = mesh(
+        new THREE.BoxGeometry(0.09, 0.06, 0.34),
+        std(0xf08a24, 0.8),
+        V(d.width - 0.16, 0.035, 0),
+        g,
+      );
+      wedge.name = 'wedge';
+      wedge.visible = false;
     }
     root.add(g);
     return g;

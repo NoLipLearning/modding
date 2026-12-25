@@ -104,6 +104,15 @@ function worthCalling(world: World, room: string): boolean {
 
 /** A kicked-in door startles a suspect who can see or hear it close by. */
 export function startleFromKick(world: World, i: number): void {
+  startle(world, i, 1, true);
+}
+
+/** One slamming shut goes right through a small house: he hears it in the next room too. He shouts about it once. */
+export function startleFromSlam(world: World, i: number, aloud: boolean): void {
+  startle(world, i, 0.6, aloud, true);
+}
+
+function startle(world: World, i: number, hard: number, aloud: boolean, through = false): void {
   const def = world.level.doors![i]!;
   const d = world.driver;
   const mid = {
@@ -113,10 +122,10 @@ export function startleFromKick(world: World, i: number): void {
   };
   const dist = Math.hypot(d.pos.x - mid.x, d.pos.z - mid.z);
   if (dist > 8 || d.state === 'cuffed' || d.state === 'down' || d.state === 'in_car') return;
-  const close = dist < 4 || lineOfSight(world, mid, { x: d.pos.x, y: 1.2, z: d.pos.z });
+  const close = through || dist < 4 || lineOfSight(world, mid, { x: d.pos.x, y: 1.2, z: d.pos.z });
   if (!close) return;
-  bump(world, 'fear', 12);
-  bump(world, 'panic', 10);
-  d.flinch = Math.max(d.flinch, 0.6);
-  driverSay(world, 'Whoa! What the hell!', true);
+  bump(world, 'fear', 12 * hard);
+  bump(world, 'panic', 10 * hard);
+  d.flinch = Math.max(d.flinch, 0.6 * hard);
+  if (aloud) driverSay(world, 'Whoa! What the hell!', true);
 }

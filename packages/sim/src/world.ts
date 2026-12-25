@@ -68,6 +68,7 @@ import { updateTries } from './pursuitTries';
 import { updateDowned } from './officerDown';
 import { createCivilians, updateCivilians } from './civilians/ai';
 import { shutDoorAt, updateDoors } from './doors';
+import { updateStickyDoors } from './stickyDoors';
 import { backupInput, updateBackupArrival } from './backup';
 import { modIntentOdds, modMood, moonLine, partnerQuip, PARTNER, weatherLine } from './modifiers';
 import { updateEms } from './ems';
@@ -266,6 +267,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   // time someone walks somewhere (which stalled a frame mid-call).
   navGrid(lv);
   const locks = incident.lockedDoors ?? [];
+  const sticks = incident.stickyDoors ?? [];
   const onFoot = !!incident.roles.driver.onFoot;
   const world: World = {
     t: 0,
@@ -320,6 +322,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
       peek: false,
       locked: (!!d.locked || locks.some((id) => d.id === id || d.id.endsWith(`:${id}`))) && !d.open,
       fast: false,
+      ...(sticks.some((id) => d.id === id || d.id.endsWith(`:${id}`)) ? { sticky: true as const } : {}),
     })),
     rooms: initRooms(lv),
     civilians: [],
@@ -599,6 +602,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   world.officer = world.officers[0]!;
   world.t += DT;
   world.tick += 1;
+  updateStickyDoors(world);
   updateDoors(world);
   updateBackupArrival(world, (at) => newOfficer(world.equipment, at));
   if (fpvFlying(world)) {
@@ -893,6 +897,7 @@ export function stateHash(world: World): string {
           ...world.ems.medics.flatMap((m) => [m.act, m.pos.x, m.pos.z, m.yaw]),
         ]
       : []),
+    ...world.doors.flatMap((x) => (x.sticky ? [x.open ? 1 : 0, x.wedgeUntil ?? -1, x.letGo ?? -1] : [])),
     ...(world.fires ?? []).flatMap((f) => [f.x, f.z, f.heat, f.outAt ?? -1]),
     ...(world.fireLines ?? []).flatMap((l) => [l.id, ...l.lit]),
     ...(world.fireWays ? waysHash(world.fireWays) : []),

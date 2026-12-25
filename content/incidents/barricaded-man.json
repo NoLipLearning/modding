@@ -67,6 +67,7 @@
       "intents": ["fight"]
     }
   ],
+  "stickyDoors": ["sideDoor"],
   "lockedDoors": ["frontDoor", "bed2Door"],
   "beats": [
     {
