@@ -91,7 +91,7 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit twelve, Probable Cause Donuts, {address}. Customer won't leave. He's been on the same coffee since nine."
+      "text": "Unit twelve, {address}. Customer won't leave. He's been on the same coffee since nine."
     },
     {
       "at": 35,

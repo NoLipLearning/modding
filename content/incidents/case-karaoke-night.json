@@ -88,7 +88,7 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit twelve, fight at The Anchor, {address}. Two males, one's bleeding. The other one's singing."
+      "text": "Unit twelve, fight at {address}. Two males, one's bleeding. The other one's singing."
     },
     {
       "at": 18,

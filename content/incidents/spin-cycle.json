@@ -54,7 +54,7 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit twelve, Spin Cycle, {address}. Two customers fighting over a bag of clothes."
+      "text": "Unit twelve, {address}. Two customers fighting over a bag of clothes."
     },
     {
       "at": 34,

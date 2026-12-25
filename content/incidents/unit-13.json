@@ -132,7 +132,7 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit twelve, dispute at U-Hide-It, {address}. Caller bought a storage unit today and there's a man in it."
+      "text": "Unit twelve, dispute at {address}. Caller bought a storage unit today and there's a man in it."
     },
     {
       "at": 35,
