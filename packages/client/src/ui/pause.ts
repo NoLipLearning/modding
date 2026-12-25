@@ -32,10 +32,10 @@ export type PauseKind = {
 export type PauseUi = {
   show(kind: PauseKind): void;
   hide(): void;
-  /** Straight to the bug report (F8). */
-  openBug(): void;
+  /** Straight to the bug report (F8). `now`: what changed in the game while it was being written. */
+  openBug(now?: string): void;
   /** The bug report on its own, outside a call (menus, lobby, results): Back and Esc close it. */
-  openBugAlone(): void;
+  openBugAlone(now?: string): void;
   /** Open as the bug report on its own, not as a pause screen. */
   readonly alone: boolean;
   readonly visible: boolean;
@@ -66,6 +66,12 @@ export function bindPause(settings: Settings, onChange: () => void, hooks: Pause
   let alone = false;
   const noun = () => (kind.shift ? 'shift' : 'call');
 
+  /** The strip over the report: what happened in the game meanwhile. */
+  const say = (now: string) => {
+    $('bugNow').textContent = now;
+    $('bugNow').hidden = !now;
+  };
+
   function setView(v: View): void {
     views.forEach((s) => (s.hidden = s.dataset.view !== v));
     root.scrollTop = 0;
@@ -75,6 +81,7 @@ export function bindPause(settings: Settings, onChange: () => void, hooks: Pause
     );
     if (v === 'bug') {
       $('bugStatus').textContent = '';
+      say('');
       hooks.openBug?.();
     }
     first?.focus({ preventScroll: true });
@@ -206,13 +213,16 @@ export function bindPause(settings: Settings, onChange: () => void, hooks: Pause
       root.hidden = false;
       setView('main');
     },
-    openBug() {
-      if (!root.hidden) setView('bug');
+    openBug(now = '') {
+      if (root.hidden) return;
+      setView('bug');
+      say(now);
     },
-    openBugAlone() {
+    openBugAlone(now = '') {
       alone = true;
       root.hidden = false;
       setView('bug');
+      say(now);
     },
     get alone() {
       return alone && !root.hidden;
