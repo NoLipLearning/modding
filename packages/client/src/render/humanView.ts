@@ -1,4 +1,5 @@
 import type { Feet } from './sculpt/palette';
+import { drapeFlap } from './apron';
 import { copyHoles, isCloth, mendCloth, pierce } from './clothHoles';
 import { stumpMesh } from './stump';
 import { NO_BODY, type BodyFit } from './bodyFit';
@@ -465,10 +466,12 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     for (const l of wear.loose) l.obj.removeFromParent();
     flying.length = 0;
     const old = wear.meshes;
+    const flap = wear.flap;
     wear = addWear(colors, mounts);
     for (const m of wear.meshes) m.visible = shown;
     wear.meshes.filter(isCloth).forEach((m, i) => cloth[i] && copyHoles(cloth[i], m));
     old.forEach(mendCloth);
+    flap?.geometry.dispose();
     bodyMeshes.push(...wear.meshes);
     wearing = wearKey(colors);
   };
@@ -1080,6 +1083,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
           stump.quaternion.copy(pv.quaternion);
         }
       sculpt.update(t);
+      if (wear.flap) drapeFlap(wear.flap, legs);
       const wheel = [driving && onWheel(L), driving && onWheel(R)] as const;
       [L, R].forEach((a, i) => {
         if (wheel[i]) a.hand.quaternion.copy(WHEEL_WRISTS[i]!);

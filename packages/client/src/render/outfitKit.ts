@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Hat, Outfit } from '@ci/shared';
+import { FLAP, ownFlap } from './apron';
 import { asCloth, isCloth } from './clothHoles';
 import { bodyLit, ownLit } from './bodyLight';
 import { std } from './materials';
@@ -26,6 +27,8 @@ export type Wear = {
   meshes: THREE.Mesh[];
   /** Things that can come off, with what they are and the group they sit on. */
   loose: { what: 'hat' | 'glasses'; obj: THREE.Object3D; home: THREE.Object3D }[];
+  /** An apron's skirt, which hangs from the waist and is laid over the knees. */
+  flap?: THREE.Mesh;
 };
 
 const geos = new Map<string, THREE.BufferGeometry>();
@@ -179,11 +182,11 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
       // The skirt wraps round the front of the hips; a flat board stood off them at both sides.
       const half = fx(0.17);
       const panel = shared(`apron${half}|${v.belly}`, () => {
-        const g = new THREE.BoxGeometry(half * 2, 0.42, 0.012, 34, 42);
+        const g = new THREE.BoxGeometry(half * 2, FLAP.long, 0.012, 34, 42);
         const p = g.getAttribute('position');
         for (let i = 0; i < p.count; i++) {
           const [x, y] = [p.getX(i), p.getY(i)];
-          const down = 0.5 - y / 0.42;
+          const down = 0.5 - y / FLAP.long;
           p.setZ(
             i,
             p.getZ(i) - 0.058 * (x / half) ** 2 + 0.007 * down * (1 + Math.sin((x / half) * 9 + 0.6)),
@@ -198,7 +201,8 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
         });
         return g;
       });
-      asCloth(hang(panel, tint(APRON_COLORS, 3), 'cotton', 0, -0.16, front + 0.016));
+      out.flap = hang(ownFlap(panel), tint(APRON_COLORS, 3), 'cotton', 0, FLAP.y, front + 0.016);
+      asCloth(out.flap);
       break;
     }
     case 'bartender':
