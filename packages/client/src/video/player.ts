@@ -29,7 +29,10 @@ import { createFleetSound } from '../audio/fleetSound';
 import { createFpvSound } from '../audio/fpvSound';
 import { createSwarmSound } from '../audio/swarmSound';
 import { FPV_FOV, fpvCamera } from '../fpvCam';
+import { carSounds } from '../audio/carAudio';
 import { createBodyFalls } from '../audio/bodyFalls';
+import { fallSound } from '../audio/fallSurface';
+import { fistSound } from '../audio/fistSound';
 import { lastBreath, smallSound } from '../audio/smallSounds';
 import { voicePick } from '../audio/voicePick';
 import { createFireSound, WET_S, yellerName } from '../audio/fireSound';
@@ -149,7 +152,7 @@ export function createVideoPlayer(d: VideoDeps) {
   const fleetSound = createFleetSound();
   const fpvSound = createFpvSound();
   const swarmSound = createSwarmSound();
-  const bodyFalls = createBodyFalls(sfx.thud);
+  const bodyFalls = createBodyFalls(fallSound(() => level));
   let wetAt = -99;
   let cutaway = createCutaway(d.views.level.root);
   let cutRoot = d.views.level.root;
@@ -347,7 +350,7 @@ export function createVideoPlayer(d: VideoDeps) {
     )
       wound(e);
     for (const p of pelletShots(e)) wound(p);
-    if (e.type === 'shot' || e.type === 'brawlHit') d.views.jolt(e);
+    if (e.type === 'shot' || e.type === 'brawlHit' || e.type === 'punch') d.views.jolt(e);
     d.views.animalHit(e);
   }
   /** Where the recording has somebody at this moment, chest high; nowhere for the one wearing the camera. */
@@ -482,7 +485,7 @@ export function createVideoPlayer(d: VideoDeps) {
     } else if (e.type.startsWith('critter') || e.type === 'k9Hit') raccoonEvent(e);
     else if (e.type === 'taser') sfx.taser();
     else if (e.type === 'spray') sfx.spray();
-    else if (e.type === 'brawlHit') sfx.thud(personAt(e.id, e.t));
+    else if (e.type === 'brawlHit') sfx.punch(personAt(e.id, e.t));
     else if (e.type === 'radio' && voices.heardAt(e) === undefined)
       sfx.radio(Math.min(1.2, e.text.length * 0.06));
     else if (e.type === 'cmd' || (e.type === 'ask' && e.spoken)) {
@@ -519,15 +522,19 @@ export function createVideoPlayer(d: VideoDeps) {
       )
         sfx.tasedScream(suspectAtNow(e), 1.6);
     } else if (e.type === 'takedown' || (e.type === 'shove' && e.hit)) sfx.thud(suspectAtNow(e));
-    else if (e.type === 'punch' && e.phase === 'land' && e.hit)
-      sfx.thud(e.by === 'officer' ? suspectAtNow(e) : officerAt(e));
+    else if (e.type === 'punch')
+      fistSound(
+        e,
+        e.by === 'officer' ? officerAt(e) : e.from ? personAt(e.from, e.t) : suspectAtNow(e),
+        e.target && e.target !== 'driver' ? personAt(e.target, e.t) : suspectAtNow(e),
+      );
     else if (e.type === 'stab' && e.hit) sfx.thud(officerAt(e));
-    else if (e.type === 'officerHit') sfx.thud(officerAt(e));
+    else if (e.type === 'officerHit') (e.by === 'fist' ? sfx.punch : sfx.thud)(officerAt(e));
     else if (e.type === 'civilianHit') {
       const at = personAt(e.id, e.t);
       if (at && e.weapon !== 'spray' && e.weapon !== 'taser') sfx.thud(at);
       if (at && e.dead) lastBreath(at, voicePick(e.id));
-    } else if (e.type === 'carCrash') sfx.kick(e.at ? { ...e.at, y: 0.8 } : undefined);
+    } else if (e.type === 'carCrash') sfx.carCrash(e.at ? { ...e.at, y: 0.8 } : undefined, e.speed);
     else if (e.type === 'spiked') sfx.tyre({ ...e.pos, y: 0.3 });
     else if (e.type === 'stripLaid') sfx.strip({ ...e.a, y: 0.1 });
     smallSound(e, officerAt(e));
@@ -1115,6 +1122,7 @@ export function createVideoPlayer(d: VideoDeps) {
         earsUp.set(0, 1, 0).applyQuaternion(cam.quaternion),
       );
       partyMusic.update(live && !dark ? musicPiece(level?.props) : undefined, f.pieces, cam.position);
+      carSounds(f, !live || dark);
       if (live && !dark) pieceSounds.update(level?.props, f.pieces, f.t);
       if (live && !dark) {
         fireSound.update(f);

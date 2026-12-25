@@ -95,6 +95,8 @@ import { createSprayMist, mistFromEvent } from './render/sprayMist';
 import { createInput, type InputPrefs } from './input';
 import { resolveKeys } from './keys';
 import { createBodyFalls } from './audio/bodyFalls';
+import { fallSound } from './audio/fallSurface';
+import { fistSound, punchedAt } from './audio/fistSound';
 import { crashFelt, lastBreath, smallSound } from './audio/smallSounds';
 import { holdAlarms, setListener, sfx, sting } from './audio/sfx';
 import { createCarRadio } from './audio/carRadio';
@@ -290,7 +292,7 @@ export function createPlay(d: PlayDeps) {
   const fpvSound = createFpvSound();
   const swarmSound = createSwarmSound();
   let fpvWas = false;
-  const bodyFalls = createBodyFalls(sfx.thud);
+  const bodyFalls = createBodyFalls(fallSound(() => world?.level));
   /** When the fire department last hosed our own lens. */
   let wetAt = -99;
   const carRadio = createCarRadio((text) => caption('KPLD 88.1', text, say(text, 'narrator', false)));
@@ -601,7 +603,8 @@ export function createPlay(d: PlayDeps) {
         mistFromEvent(mist, new THREE.Vector3(at.x, at.y, at.z), e, w.equipment.pepper);
         break;
       case 'officerHit':
-        sfx.thud(at);
+        if (e.by === 'fist') sfx.punch(at);
+        else sfx.thud(at);
         sfx.voice(['officer_hurt'], at, 0.9, 0.1);
         break;
       case 'reload':
@@ -833,6 +836,16 @@ export function createPlay(d: PlayDeps) {
     return si ? (suspectAt(w, si) ?? w.driver) : w.driver;
   };
   const driverAt = (w: World, e: SimEvent): Vec3 => ({ ...suspectOf(w, e).pos, y: 0.9 });
+  /** Where a punch comes from: nowhere for your own arm. */
+  const swungFrom = (w: World, e: Extract<SimEvent, { type: 'punch' }>): Vec3 | undefined => {
+    const p =
+      e.by === 'officer'
+        ? mine(e)
+          ? undefined
+          : w.officers[e.oi ?? 0]
+        : ((e.from && w.civilians.find((x) => x.id === e.from)) ?? suspectOf(w, e));
+    return p ? { ...p.pos, y: p.pos.y + 1.2 } : undefined;
+  };
   /** An event's wounds and blood, on the body they belong to. */
   const wound = (e: SimEvent) => {
     const h = woundedBody(e, d.views);
@@ -1015,7 +1028,7 @@ export function createPlay(d: PlayDeps) {
         break;
       case 'brawlHit': {
         const c = w.civilians.find((x) => x.id === e.id);
-        if (c) sfx.thud({ ...c.pos, y: 1.5 });
+        if (c) sfx.punch({ ...c.pos, y: 1.5 });
         d.views.jolt(e);
         break;
       }
@@ -1130,7 +1143,8 @@ export function createPlay(d: PlayDeps) {
           flash = 1.6;
           chest.rattle(1);
         }
-        sfx.thud();
+        if (e.by === 'fist') sfx.punch();
+        else sfx.thud();
         // Shot by your own partner: your recorded "you shot me!" line (Eric's Dec 13 session) instead of a grunt.
         if (e.ff === undefined || !sfx.voice(['partner_shot_me'], undefined, 0.95, 0.1))
           sfx.voice(['officer_hurt'], undefined, 0.9, 0.1);
@@ -1205,13 +1219,20 @@ export function createPlay(d: PlayDeps) {
         sceneSound(e, driverAt(w, e));
         break;
       case 'punch':
-        // Plan 13: our own hook is drawn from the chest camera; a fist that lands thuds.
+        // Plan 13: our own hook is drawn from the chest camera; a fist that lands is heard, and felt.
         if (e.by === 'officer' && mine(e) && e.phase === 'windup') fistAt = { t: e.t, hand: e.hand };
         if (e.by !== 'officer' && e.phase === 'windup')
           reaction(w, e, 'gasp', (p) => quietVoice(['punch_effort'], driverAt(w, e), 0.9, 0, p));
-        if (e.phase === 'land' && e.hit) {
-          sfx.thud(e.by === 'officer' ? driverAt(w, e) : undefined);
-          if (e.by === 'officer' && suspectOf(w, e).hp > 0)
+        fistSound(e, swungFrom(w, e), punchedAt(w, e, suspectOf(w, e).pos));
+        d.views.jolt(e);
+        if (e.phase === 'land' && e.hit && e.by === 'officer') {
+          if (mine(e)) {
+            const side = e.hand === 'L' ? -1 : 1;
+            input.kick(0.03 * d.settings.camFx, side * 0.045 * d.settings.camFx);
+            chest.rattle(0.55);
+          }
+          // Only the suspect grunts here: a bystander has words for it (`civSay`), and it isn't his face.
+          if (e.target === 'driver' && suspectOf(w, e).hp > 0)
             reaction(w, e, 'yelp', (p) => quietVoice(HIT_VOICES, driverAt(w, e), 0.9, 0.05, p));
         }
         break;
@@ -1360,7 +1381,7 @@ export function createPlay(d: PlayDeps) {
       }
       case 'carCrash': {
         const at = { ...(e.at ?? w.officer.pos), y: 0.8 };
-        sfx.kick(at);
+        sfx.carCrash(at, e.speed);
         // Polish: a car crash shoves the camera (a comfort setting scales it) and flashes the lens.
         const inside = !e.car || !!w.cars.find((c) => c.id === e.car)?.seats.includes(net ? net.me : 0);
         const felt = crashFelt(at, w.officer.pos, inside);

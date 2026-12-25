@@ -41,6 +41,7 @@ import type { LifeInput } from './render/life';
 import { dressPilot, pilotPose } from './render/fpvPilot';
 import { drawOther, hurtArms, weaponOut } from './render/otherPeople';
 import { actOf, actPose, type OfficerAct } from './render/officerActs';
+import { createHitStars } from './render/hitStars';
 import { createFlashLights, type FlashLights } from './render/lights';
 import { createCarViews } from './render/carViews';
 import { createSpikeStrips, type SpikeStrips } from './render/spikeStrip';
@@ -148,6 +149,17 @@ export type WorldViews = {
 
 /** The driver's seat in a car's own frame (matches the suspect's seat in the stopped sedan). */
 const SEAT = { x: 0.42, z: 0.15 };
+
+/** What a fist hits, for `bodyHit`: only whose body it is matters. */
+const FIST = {
+  zone: 'head',
+  part: 0,
+  local: { x: 0, y: 0, z: 0 },
+  p: { x: 0, y: 0, z: 0 },
+  n: { x: 0, y: 1, z: 0 },
+} as const;
+/** Where on somebody a punch lands: this high, and this far out of their face, toward the fist (metres). */
+const JAW = { up: 1.3, out: 0.2 };
 
 /** A name floating over a teammate's head. */
 function nameTag(text: string): THREE.Sprite {
@@ -633,6 +645,17 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     // After the pose: the box goes where his hands are now.
     if (i === 0) dressPilot(h, flying, f.t);
   };
+  const hitStars = createHitStars(scene);
+  /** A fist on somebody's jaw: the head goes, the hat with it, and a star says where it landed. */
+  const struck = (t: number, h: HumanView, from: THREE.Vector3, k: number) => {
+    const { x, y, z } = h.root.position;
+    const dx = x - from.x;
+    const dz = z - from.z;
+    const l = Math.hypot(dx, dz) || 1;
+    h.jolt(t, k, dx, dz);
+    h.knockOff(t, dx, dz);
+    hitStars.add(t, new THREE.Vector3(x - (dx / l) * JAW.out, y + JAW.up, z - (dz / l) * JAW.out));
+  };
   return {
     get level() {
       return level;
@@ -722,7 +745,17 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         const h = civilians[civDefs.findIndex((c) => c.id === e.id)];
         if (!h) return;
         const from = driver.root.position;
-        h.jolt(e.t, 1.1, h.root.position.x - from.x, h.root.position.z - from.z);
+        struck(e.t, h, from, 1.1);
+      } else if (e.type === 'punch' && e.phase === 'land' && e.hit && e.by === 'officer') {
+        const id = e.target ?? '';
+        const h =
+          id === 'driver'
+            ? e.si
+              ? extras[e.si - 1]
+              : driver
+            : this.bodyHit({ ...FIST, kind: 'civilian', id });
+        if (!h) return;
+        struck(e.t, h, (this.teammates[e.oi ?? 0]?.root ?? camera).position, 1.3);
       }
     },
     setDriverLook(look) {
@@ -905,6 +938,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     },
     applyFrame(f) {
       lookFrom(camera);
+      hitStars.update(f.t, camera);
       setCarsAt(f.cars);
       const shocked = (si: number) => {
         const s = f.t - (tasedAt[si] ?? Infinity);

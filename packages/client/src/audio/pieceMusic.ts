@@ -7,7 +7,7 @@ import { audioGraph, audioLog, getVolumes } from './sfx';
 
 /** How loud a party is a couple of metres from its speaker, and how far it dips under speech. */
 const LEVEL = 0.5;
-const UNDER = 0.45;
+const UNDER = 0.3;
 /** Nobody is a whole song from the speaker: at this distance (metres) it is half as loud. */
 const REF = 3;
 
