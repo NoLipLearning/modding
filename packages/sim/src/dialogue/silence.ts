@@ -30,6 +30,8 @@ export const SILENCE_MOOD: Record<Temper, { anger: number; panic: number }> = {
 export const PROMPT_S = 20;
 export const PROMPT_EVERY = 30;
 export const PROMPT_MAX = 3;
+/** In handcuffs there is nothing left to wait for: he starts sooner. */
+export const CUFFED_S = 8;
 /** They wait for this much quiet at the scene first, so the question is not lost in the noise. */
 const PROMPT_GAP = 1.5;
 /** How close an officer has to be for either, and how squarely he has to face them for silence to count. */
@@ -76,7 +78,10 @@ const THEN_WAIT = 10;
 /** Let the suspect ask for direction before another idle remark. */
 export function promptDue(world: World): boolean {
   const s = world.floor.silence;
-  return s.prompts < PROMPT_MAX && world.t - s.from >= (s.prompts ? PROMPT_EVERY : PROMPT_S);
+  return (
+    s.prompts < PROMPT_MAX &&
+    world.t - s.from >= (s.prompts ? PROMPT_EVERY : world.driver.state === 'cuffed' ? CUFFED_S : PROMPT_S)
+  );
 }
 
 /**
@@ -164,7 +169,8 @@ export function updateSilence(world: World): void {
 
   // Nothing said to them for a long while: they ask what happens now.
   if (promptDue(world) && quiet >= PROMPT_GAP && wouldAsk(world)) {
-    const text = pick(world, COMMON.prompts[mood], 23);
+    // "So can I go?" is no question from a man in handcuffs: he has his own (Eric, Dec 25).
+    const text = pick(world, (d.state === 'cuffed' ? COMMON.cuffed : COMMON.prompts)[mood], 23);
     if (!text) return;
     s.prompts++;
     s.from = world.t;

@@ -140,6 +140,8 @@ export type Floor = {
     seen: number;
     drawnAt: number;
   };
+  /** Who has already asked what the officer said (hearing.ts): everybody does it once. */
+  huh?: string[];
   /** The last officer to ask or say something to the person, and when (see delivery.ts). */
   lastAsk: { by: number; at: number };
   /** Two officers asked at once: the person's next reply starts with "One at a time!". */

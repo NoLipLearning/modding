@@ -12,6 +12,7 @@ import {
   setState,
   startExit,
   WALKBACK_STOP,
+  cuffWords,
 } from './driver/actions';
 import { freshLine } from './driver/lines';
 import { giveUp } from './driver/struggle';
@@ -424,7 +425,7 @@ function talk(world: World, id: CommandId): void {
       return sobriety(world);
     case 'arrest': {
       if (d.state === 'cuffed') {
-        driverSay(world, 'Man, this is messed up.', true);
+        cuffWords(world);
         break;
       }
       const loose = d.state === 'standing' || d.state === 'hands_up' || d.state === 'holding';
