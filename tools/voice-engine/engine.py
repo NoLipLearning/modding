@@ -506,6 +506,40 @@ def shape(a, text: str) -> list[str]:
     return out
 
 
+def breathe(a, text: str, least: float = 0.35):
+    """A real pause at the end of a sentence (Eric, Dec 24: they must not rush through sentences). Where the voice ran on past
+    a full stop, the short gap it did leave is made longer. A shout runs on by nature, so one ending in ! is left alone."""
+    import numpy as np
+    text = re.sub(r'\s+', ' ', text).strip()
+    ends = [m for m in re.finditer(r'[.?]+["\']?\s+(?=\S)', text)]
+    n = SR // 100
+    if not ends or len(a) < 40 * n:
+        return a
+    a = np.asarray(a, np.float32)
+    e = np.sqrt((a[:len(a) // n * n].reshape(-1, n) ** 2).mean(1))
+    on = np.flatnonzero(e > 0.1 * float(np.percentile(e, 95)))
+    if len(on) < 2:
+        return a
+    gaps = [(int(x), int(y)) for x, y in zip(on, on[1:]) if y - x > 8]  # a consonant closes the mouth for less than that
+    said, add = on[-1] - on[0] + 1, {}
+    for m in ends:
+        at = on[0] + said * m.start() / len(text)
+        near = [g for g in gaps if abs((g[0] + g[1]) / 2 - at) < 0.15 * said and g not in add]
+        if near:
+            g = max(near, key=lambda g: g[1] - g[0])
+            add[g] = max(0, round(least * 100) - (g[1] - g[0]))
+    out, last, fade = [], 0, np.linspace(1, 0, n // 2, dtype=np.float32)
+    for (x, y), more in sorted(add.items()):
+        if more:
+            cut = (x + y + 1) * n // 2
+            head, tail = a[last:cut].copy(), a[cut:cut + n // 2] * fade[::-1]
+            head[-len(fade):] *= fade
+            a = np.concatenate([a[:cut], tail, a[cut + n // 2:]])
+            out += [head, np.zeros(more * n, np.float32)]
+            last = cut
+    return np.concatenate([*out, a[last:]]) if out else a
+
+
 class Checker:
     def __init__(self, live: Live, ear: Ear | None):
         self.live, self.ear, self.unheard = live, ear, 0
@@ -708,7 +742,7 @@ class Voice:
              fast: bool | None = None):
         """One clip. ref: voice name, WAV path, or None to design a voice from the style words alone."""
         import numpy as np
-        text = re.sub(r'\s+', ' ', text.replace('\n', ' ')).strip()
+        text = said = re.sub(r'\s+', ' ', text.replace('\n', ' ')).strip()
         if style:
             text = f'({style.strip().strip("()")}){text}'
         if self.fake:
@@ -727,7 +761,7 @@ class Voice:
         np.random.seed(seed)
         fast = (self.fast if fast is None else fast) or ref is None or style
         try:
-            return self._gen(text, ref, steps, cfg, fast)
+            return breathe(self._gen(text, ref, steps, cfg, fast), said)
         except Exception as e:
             if not self.graphs:
                 raise
@@ -735,7 +769,7 @@ class Voice:
             self._graphs(False)
             torch.cuda.empty_cache()
             torch.manual_seed(seed)
-            return self._gen(text, ref, steps, cfg, fast)
+            return breathe(self._gen(text, ref, steps, cfg, fast), said)
 
     def _gen(self, text, ref, steps, cfg, fast):
         import numpy as np

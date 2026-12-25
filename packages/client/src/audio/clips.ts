@@ -12,6 +12,7 @@ import {
   type VoiceId,
 } from '@ci/shared';
 import { record } from './ledger';
+import { voicePick } from './voicePick';
 import { castTone, loudness, micGain, TALK, toneFor } from './voiceTone';
 import { audioGraph, audioLog, getVolumes, PLACED_MAKE_UP, whenAudioReady } from './sfx';
 
@@ -54,16 +55,33 @@ function clipId(
   reaction?: VocalReaction,
   how?: Delivery,
 ): string {
-  if (how?.take) {
-    const again = takeKey(lineKey(text), how.take);
-    const own = actorTake(slot, voice, again);
-    if (own) return 'cast/' + own;
-    if (!actorTake(slot, voice, lineKey(text)) && index?.[voice + '/' + again]) return voice + '/' + again;
-  }
   const key = reaction ?? lineKey(text);
-  const take = actorTake(slot, reaction ? 'reaction' : voice, key);
-  return take ? 'cast/' + take : voice + '/' + key;
+  const kind = reaction ? 'reaction' : voice;
+  const first = actorTake(slot, kind, key);
+  // A take nobody has recorded yet: the nearest calmer one plays (the sim times it the same way).
+  for (let n = how?.take ?? 1; n > 1; n--) {
+    const again = takeKey(key, n);
+    const own = actorTake(slot, kind, again);
+    if (own) return 'cast/' + own;
+    if (!first && !reaction && index?.[voice + '/' + again]) return voice + '/' + again;
+  }
+  return first ? 'cast/' + first : voice + '/' + key;
 }
+
+/** How many different takes this person has of a wordless sound: "scream", "scream-t2" and so on. */
+const reactionTakes = (slot: string, cue: VocalReaction): number => {
+  let n = 1;
+  while (actorTake(slot, 'reaction', takeKey(cue, n + 1))) n++;
+  return n;
+};
+/** The next take of a person's sound: each one in turn, so the same scream never comes twice in a row. */
+const reactionTurn = new Map<string, number>();
+export function nextReaction(slot: string, cue: VocalReaction, takes = reactionTakes(slot, cue)): number {
+  const turn = reactionTurn.get(`${slot}/${cue}`) ?? voicePick(slot);
+  reactionTurn.set(`${slot}/${cue}`, turn + 1);
+  return (turn % takes) + 1;
+}
+
 /** Starts loading the clip list and a bounded starter set. Safe to call repeatedly. */
 export function preloadClips(): void {
   if (started || typeof fetch === 'undefined') return;
@@ -304,7 +322,7 @@ export function playClip(
   how?: Delivery,
   /** The most time the clip has: one that would run longer is said a little quicker, never cut short. */
   within = Infinity,
-): { seconds: number; stop: () => void } | null {
+): { seconds: number; stop: () => void; level: (k: number) => void } | null {
   const g = audioGraph();
   if (!g) return null;
   const id = clipId(text, voice, slot, reaction, how);
@@ -411,10 +429,18 @@ export function playClip(
   if (audioLog.length > 60) audioLog.shift();
   return {
     seconds: (Math.min(length, buf.duration) - late) / rate,
+    /** Turns the line down (or back up to 1) while it plays: somebody talks over the footage. */
+    level: (k) => {
+      if (radio) radioGains.set(gain, base * k);
+      if (voice === 'officer') officerGains.set(gain, base * k);
+      const now = radio ? radioDuck : voice === 'officer' && sceneVoices > 0 ? OFFICER_UNDER : 1;
+      gain.gain.setTargetAtTime(base * k * now, g.ctx.currentTime, 0.08);
+    },
     // End at the handoff. A fade would play part of the old word under the next speaker.
     stop: () => {
       closeMouth?.();
       try {
+        gain.gain.cancelScheduledValues?.(g.ctx.currentTime);
         gain.gain.setValueAtTime(0, g.ctx.currentTime);
         src.stop();
       } catch {
@@ -445,7 +471,8 @@ export function actorReaction(
 ): boolean {
   if (!actorFor(slot)) return false;
   if (speaking.has(slot)) return true;
-  const id = clipId('', 'driver', slot, cue);
+  const how = { take: nextReaction(slot, cue) };
+  const id = clipId('', 'driver', slot, cue, how);
   // No scream of their own yet: Eric's recorded ones play, pitched for the person (Eric, Dec 21).
   if (!fileFor(id)) return false;
   const epoch = sceneEpoch;
@@ -455,7 +482,7 @@ export function actorReaction(
   reactions.set(slot, entry);
   const start = () => {
     if (epoch !== sceneEpoch || reactions.get(slot) !== entry || performance.now() - began > 250) return;
-    const take = playClip(cue, 'driver', volume, muffle, 1, at, 0, slot, cue);
+    const take = playClip(cue, 'driver', volume, muffle, 1, at, 0, slot, cue, how);
     entry.stop = take?.stop;
     if (take)
       setTimeout(

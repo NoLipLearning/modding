@@ -25,6 +25,7 @@ import {
   runAct,
   seatedArms,
   stageTick,
+  turnToTalk,
   tied,
   walkedFor,
 } from '../stage';
@@ -464,6 +465,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         if (!staged) yawT = d.yaw;
         break;
       }
+      if (!d.facingAway && !aimedAtDriver(world)) yawT = turnToTalk(d, yawT);
       if (aimedAtDriver(world) && world.rng.next() < DT * 0.2) driverSay(world, freshLine(world, 'gunOut'));
       else if (
         world.rng.next() < DT * (d.temper.kind === 'hostile' ? 0.25 : 0.15) &&
