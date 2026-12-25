@@ -74,6 +74,53 @@
       },
       { "id": "row", "kind": "diaperRow", "at": "rowSpot" },
       { "id": "spill", "kind": "diaperSpill", "at": "rowSpot", "gone": true },
+      {
+        "id": "smear",
+        "kind": "diaperSmear",
+        "at": "couch",
+        "off": { "x": 0, "y": 0.466, "z": -0.1 },
+        "gone": true
+      },
+      {
+        "id": "drip1",
+        "kind": "diaperSplat",
+        "at": "drip1",
+        "off": { "x": 0, "y": 0.004, "z": 0 },
+        "rotY": 0.0,
+        "gone": true
+      },
+      {
+        "id": "drip2",
+        "kind": "diaperSplat",
+        "at": "drip2",
+        "off": { "x": 0, "y": 0.022, "z": 0 },
+        "rotY": 1.3,
+        "gone": true
+      },
+      {
+        "id": "drip3",
+        "kind": "diaperSplat",
+        "at": "drip3",
+        "off": { "x": 0, "y": 0.022, "z": 0 },
+        "rotY": 2.6,
+        "gone": true
+      },
+      {
+        "id": "drip4",
+        "kind": "diaperSplat",
+        "at": "drip4",
+        "off": { "x": 0, "y": 0.004, "z": 0 },
+        "rotY": 3.9000000000000004,
+        "gone": true
+      },
+      {
+        "id": "drip5",
+        "kind": "diaperSplat",
+        "at": "drip5",
+        "off": { "x": 0, "y": 0.004, "z": 0 },
+        "rotY": 5.2,
+        "gone": true
+      },
       { "id": "ring", "kind": "ringLight", "at": "ringSpot", "rotY": -0.75 },
       {
         "id": "bags",
@@ -374,7 +421,7 @@
           "id": "smell",
           "steps": [
             { "act": { "who": "driver", "face": "caught", "do": "slouch", "h": 0.45 } },
-            { "sound": "crinkle" },
+            { "sound": "squish" },
             { "who": "officer", "say": "What is that?", "gap": 1.0 },
             { "who": "officer", "say": "Do you guys have a dog?", "gap": 0.8 },
             { "act": { "who": "kiki", "face": "suspicious" } },
@@ -581,7 +628,8 @@
             { "who": "brant", "say": "Not on the couch! We lose the deposit.", "gap": 0.0 },
             { "who": "officer", "say": "In the bathroom. By yourself.", "gap": 0.4 },
             { "act": { "who": "driver", "do": "stand", "to": "officer", "face": "sulking" } },
-            { "sound": "crinkle" },
+            { "act": { "piece": "smear", "set": "here" } },
+            { "sound": "squish" },
             { "who": "kiki", "say": "You can hear it.", "gap": 0.8 },
             { "who": "driver", "say": "Can I shut the door?", "gap": 0.5 }
           ],
@@ -630,11 +678,19 @@
           "id": "bath",
           "steps": [
             { "act": { "who": "driver", "do": "walk", "to": "bathSpot", "stop": 0.2, "pace": 2 } },
-            { "sound": "crinkle" },
-            { "wait": 1.4 },
-            { "sound": "crinkle" },
-            { "wait": 1.3 },
-            { "sound": "crinkle" },
+            { "sound": "squish" },
+            { "wait": 0.7 },
+            { "act": { "piece": "drip1", "set": "here" } },
+            { "wait": 0.5 },
+            { "act": { "piece": "drip2", "set": "here" } },
+            { "sound": "squish" },
+            { "wait": 0.5 },
+            { "act": { "piece": "drip3", "set": "here" } },
+            { "wait": 0.5 },
+            { "act": { "piece": "drip4", "set": "here" } },
+            { "sound": "squish" },
+            { "wait": 0.5 },
+            { "act": { "piece": "drip5", "set": "here" } },
             { "until": "!apart:driver,bathSpot,.7", "max": 9 },
             { "wait": 1.0 },
             { "who": "driver", "say": "Which one is the front?", "gap": 0.4 },
@@ -1033,7 +1089,7 @@
             { "wait": 0.6 },
             { "act": { "who": "driver", "unwear": "diaperFull", "wear": "diaperLid" } },
             { "flag": "lid" },
-            { "sound": "crinkle" },
+            { "sound": "squish" },
             { "wait": 0.6 },
             { "sound": "crinkle" },
             { "cam": "on" },

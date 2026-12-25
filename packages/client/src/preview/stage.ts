@@ -21,6 +21,18 @@ import { buildSet, SET_KINDS } from '../render/setKit';
 const q = new URLSearchParams(location.search);
 /** Dress everyone as one person: &as=driver|helper|bystander1|bystander2 (the $80 ticket stop). */
 const AS: Record<string, HumanColors> = {
+  tibble: {
+    skin: 0xe0b193,
+    top: 0x7d5a86,
+    bottom: 0x8d9298,
+    hair: 0x6b5a48,
+    sex: 'm',
+    build: 'stocky',
+    outfit: 'tee',
+    glasses: true,
+    hairdo: 'bald',
+    old: true,
+  },
   driver: {
     skin: 0xe3b596,
     top: 0x74786c,
@@ -203,6 +215,14 @@ const LISTS: Record<string, Shown[]> = {
   faces: FACES.map((face) => ({ name: face, pose: {}, face })),
   holds: HOLD_KINDS.map((hold) => ({ name: hold, pose: { hold } })),
   wears: WEAR_KINDS.map((wear) => ({ name: wear, pose: {}, wear })),
+  // The diaper on somebody standing, sitting and running: does it stay on him?
+  diaper: (['diaper', 'diaperFull', 'diaperLid'] as const).flatMap((wear) =>
+    (['stand', 'sit', 'squat'] as const).map((body) => ({
+      name: `${wear} ${body}`,
+      pose: body === 'stand' ? {} : { body },
+      wear,
+    })),
+  ),
   // Somebody alight, on their feet and on the ground, and put out again; and the ground itself.
   fire: [
     { name: 'flames', pose: {}, wear: 'flames', piece: 'groundFire' },
