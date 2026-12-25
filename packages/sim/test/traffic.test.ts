@@ -206,7 +206,8 @@ describe('a call you have not answered is not a traffic stop (playtest Dec 13)',
       unit.yaw = target.yaw;
       stepShift(s, idle(s));
     }
-    expect(s.calls.filter((c) => c.kind === 'Traffic stop')).toHaveLength(0);
+    // (The call itself may be a traffic stop: a shift opens with an easy one.)
+    expect(s.calls.filter((c) => c.place === 'on view')).toHaveLength(0);
     expect(s.calls.at(-1)!.state).toBe('enRoute');
   });
 });

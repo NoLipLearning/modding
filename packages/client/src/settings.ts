@@ -61,6 +61,8 @@ export type Settings = {
   keys: Partial<Record<string, string>>;
   /** Modifiers switched on for a normal Patrol Shift ("mutators"). */
   mutators: ModId[];
+  /** Thirty minutes on patrol instead of fifteen. */
+  longShift: boolean;
   /** Anonymous beta numbers (plan B2): on unless the player turns it off. */
   shareNumbers: boolean;
   /** Keep the last ~15 seconds of play (picture and sound) ready to attach to a bug report (F8). */
@@ -110,6 +112,7 @@ export const DEFAULT_SETTINGS: Settings = {
   aimToggle: false,
   keys: {},
   mutators: [],
+  longShift: false,
 };
 
 const KEY = 'ci-settings-v1';
@@ -183,6 +186,7 @@ export function loadSettings(): Settings {
       aimToggle: raw.aimToggle === true,
       keys: cleanKeys(raw.keys),
       mutators: cleanMods(raw.mutators),
+      longShift: raw.longShift === true,
     };
   } catch {
     return { ...DEFAULT_SETTINGS };

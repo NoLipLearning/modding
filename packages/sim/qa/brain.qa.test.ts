@@ -146,20 +146,22 @@ describe('NPC brain (plan 16, N1)', () => {
     // unchanged.)
     // (Call ids re-recorded Dec 24: the union party moved to the night, so the night pool has one call more. Cars and
     // rng unchanged.)
+    // (Call ids re-recorded Dec 25: a shift now builds from easy calls to a big one, so each slot picks from its own part of
+    // the pool. Call seeds, cars and rng unchanged.)
     const GOLD: { calls: string[]; carsHash: number; rng: number }[] = [
       {
         calls: [
-          'motel-noise|327514339|handedOff',
-          'traffic-stop|312604012|handedOff',
-          'slumped-driver|1589330206|handedOff',
+          'unit-13|327514339|handedOff',
+          'drunk-disorderly|312604012|handedOff',
+          'traffic-stop|1589330206|handedOff',
         ],
         carsHash: 2476381506,
         rng: 3151602051,
       },
       {
         calls: [
-          'case-karaoke-night|528101305|handedOff',
-          'unit-13|1645681693|handedOff',
+          'case-chiefs-parking-spot|528101305|handedOff',
+          'stuck-at-crossing|1645681693|handedOff',
           'ride-along|1448819478|handedOff',
         ],
         carsHash: 102308286,
@@ -167,8 +169,8 @@ describe('NPC brain (plan 16, N1)', () => {
       },
       {
         calls: [
-          'case-karaoke-night|750861087|handedOff',
-          'domestic-3b|464025670|handedOff',
+          'case-chiefs-parking-spot|750861087|handedOff',
+          'traffic-stop|464025670|handedOff',
           'slumped-driver|493406326|handedOff',
         ],
         carsHash: 3720645976,
@@ -176,7 +178,7 @@ describe('NPC brain (plan 16, N1)', () => {
       },
       {
         calls: [
-          'case-influencer-hostage|468976386|handedOff',
+          'case-chiefs-parking-spot|468976386|handedOff',
           'traffic-stop|84389518|handedOff',
           'alley-prowler|761358385|handedOff',
         ],
@@ -187,7 +189,7 @@ describe('NPC brain (plan 16, N1)', () => {
         calls: [
           'traffic-stop|1415301091|handedOff',
           'case-influencer-hostage|1620049277|handedOff',
-          'case-hoa-standoff|135235241|handedOff',
+          'ride-along|135235241|handedOff',
         ],
         carsHash: 1442962950,
         rng: 688200572,

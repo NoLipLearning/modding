@@ -1,4 +1,4 @@
-import { modById, OFFER_FOR, pendingCall, shiftWorld, type Shift } from '@ci/sim';
+import { modById, OFFER_FOR, pendingCall, shiftWorld, stationAt, type Shift } from '@ci/sim';
 import { H, W } from '../render/renderer';
 import { radioStrip, txt } from './draw';
 import { drawPrompt } from './prompt';
@@ -57,6 +57,15 @@ export function drawShiftHud(ctx: CanvasRenderingContext2D, shift: Shift, answer
       pulse: 0.5 + 0.5 * Math.sin(shift.t * 3.2),
     });
   }
+  // The last call is done: drive back, or say so on the radio and be done.
+  if (shift.home && !shift.call)
+    drawPrompt(
+      ctx,
+      [{ key: answerKey, text: 'Sign off' }],
+      W / 2,
+      Math.max(150, (radioStrip()?.bottom ?? 0) + fs(24) + 8),
+      { size: 22 },
+    );
   if (!w.officer.seated) return;
   const onScene = shift.call ? shift.calls.find((x) => x.state === 'onScene') : undefined;
   const call = onScene ?? (c?.state === 'enRoute' ? c : undefined);
@@ -67,8 +76,11 @@ export function drawShiftHud(ctx: CanvasRenderingContext2D, shift: Shift, answer
     for (const l of [...mdtLines(heard.kind.toUpperCase()), ...mdtLines(heard.address)])
       lines.push([l, '#d8ffe2']);
     if (!onScene) lines.push([bearing(w.officer.pos, call.at), '#d8ffe2']);
+  } else if (shift.home) {
+    lines.push(['BACK TO THE STATION', '#d8ffe2']);
+    lines.push([bearing(w.officer.pos, stationAt(shift)), '#d8ffe2']);
   } else lines.push(['NO ACTIVE CALL', 'rgba(216,255,226,.6)']);
-  lines.push([`SHIFT ${hm(shift.length - shift.t)} LEFT`, 'rgba(216,255,226,.6)']);
+  if (!shift.home) lines.push([`SHIFT ${hm(shift.length - shift.t)} LEFT`, 'rgba(216,255,226,.6)']);
   for (const id of shift.opts.mods ?? []) lines.push([`+ ${modById(id).name.toUpperCase()}`, '#e8c26a']);
   const bw = fs(300);
   const lh = fs(22);

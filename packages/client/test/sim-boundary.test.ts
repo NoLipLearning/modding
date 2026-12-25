@@ -227,6 +227,8 @@ const ALLOWED = new Set([
   'fromWire',
   'NET_VERSION',
   'TAKEN_OVER',
+  'LONG_SHIFT_LENGTH',
+  'stationAt',
   'emptyInput',
   'isFinished',
   'computeReview',
