@@ -92430,8 +92430,20 @@
   {
    "call": "shared",
    "who": "dispatch",
+   "k": "dispatch/unit-twelve-alibi-inn-room-2-d35276",
+   "t": "Unit twelve, Alibi Inn, room 2. Guest won't check out. He's locked himself in the bathroom."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
    "k": "dispatch/unit-twelve-alibi-inn-alibi-inn-ce5ab5",
    "t": "Unit twelve, Alibi Inn, Alibi Inn, room 2, room two. Guest won't leave. She says it's been forty-one nights."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-twelve-alibi-inn-room-2-706770",
+   "t": "Unit twelve, Alibi Inn, room 2. Guest won't leave. She says it's been forty-one nights."
   },
   {
    "call": "shared",
@@ -92448,8 +92460,20 @@
   {
    "call": "shared",
    "who": "dispatch",
+   "k": "dispatch/unit-twelve-birch-market-18-market-a2be6f",
+   "t": "Unit twelve, Birch Market, 18 Market St. Vendor won't pack up. The manager says his peaches aren't local."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
    "k": "dispatch/unit-twelve-dispute-at-u-hide-f3eb2b",
    "t": "Unit twelve, dispute at U-Hide-It, U-Hide-It Self Storage, Mill Ln. Caller bought a storage unit today and there's a man in it."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-twelve-dispute-at-u-hide-155156",
+   "t": "Unit twelve, dispute at U-Hide-It Self Storage, Mill Ln. Caller bought a storage unit today and there's a man in it."
   },
   {
    "call": "shared",
@@ -92462,6 +92486,12 @@
    "who": "dispatch",
    "k": "dispatch/unit-twelve-fight-at-the-anchor-02cc44",
    "t": "Unit twelve, fight at The Anchor, The Anchor, 216 Main St. Two males, one's bleeding. The other one's singing."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-twelve-fight-at-the-anchor-0b036e",
+   "t": "Unit twelve, fight at The Anchor, 216 Main St. Two males, one's bleeding. The other one's singing."
   },
   {
    "call": "shared",
@@ -92496,8 +92526,20 @@
   {
    "call": "shared",
    "who": "dispatch",
+   "k": "dispatch/unit-twelve-probable-cause-donuts-main-66c64b",
+   "t": "Unit twelve, Probable Cause Donuts, Main St. Customer won't leave. He's been on the same coffee since nine."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
    "k": "dispatch/unit-twelve-spin-cycle-spin-cycle-d3d3f6",
    "t": "Unit twelve, Spin Cycle, Spin Cycle, 44 Market St. Two customers fighting over a bag of clothes."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-twelve-spin-cycle-44-market-c13764",
+   "t": "Unit twelve, Spin Cycle, 44 Market St. Two customers fighting over a bag of clothes."
   },
   {
    "call": "shared",
@@ -92516,6 +92558,12 @@
    "who": "dispatch",
    "k": "dispatch/unit-twelve-welfare-concern-the-end-9c7820",
    "t": "Unit twelve, welfare concern, The end of the harbor pier. Man at the end of the pier won't come in. Harbor master says it's been three days. He's got a bait knife."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-twelve-welfare-concern-the-end-f1a258",
+   "t": "Unit twelve, welfare concern, The end of the harbor pier. There's a man out there who won't come in. Harbor master says it's been three days. He's got a bait knife."
   },
   {
    "call": "traffic-stop",
