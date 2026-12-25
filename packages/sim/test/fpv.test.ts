@@ -68,6 +68,13 @@ describe('the drone call', () => {
       }
   });
 
+  it('is not nagged by dispatch during the first flight or while the player is buzzing them', () => {
+    const w = fpvCall(3);
+    tour(w);
+    for (let k = 0; k < 600 && w.fpv!.phase === 'fly'; k++) step(w, chaser(w, k % 300 < 150 ? 0 : 1));
+    expect(w.events.filter((e) => e.type === 'radio' && /reminder|Sergeant/.test(e.text))).toEqual([]);
+  });
+
   it('flies itself first, hands over, and buzzing them empties the bags', () => {
     const w = fpvCall(3);
     tour(w);

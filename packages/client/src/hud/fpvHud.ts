@@ -122,11 +122,11 @@ export function drawFpvHud(
   osd(ctx, `${Math.round(f.speed * 2.237)} MPH`, W - 48, low1, 24, 'right');
   if (!auto) {
     osd(ctx, `${f.score} PTS`, W - 48, 118, 28, 'right', '#ffd23f');
-    // Names not under the big words of a pass, or over the first "your turn".
-    const clear = t - f.at > 2 && !(f.close && t - f.close.at < 1.2);
+    // Not over the first "your turn".
+    const clear = t - f.at > 2;
     if (f.phase === 'fly' && play)
       for (const m of help?.marks ?? []) if (clear || m.edge) mark(ctx, m, f.full, t);
-    if (f.phase === 'fly') goal(ctx, f, play ? nextStep(f, t, help) : '');
+    if (f.phase === 'fly') goal(ctx, f, play ? nextStep(f, t, help) : '', justNow(f, t));
     if (f.phase === 'fly') {
       // Nets loaded, drawn as little squares of mesh.
       for (let i = 0; i < 4; i++) {
@@ -158,21 +158,6 @@ export function drawFpvHud(
       if (play) osd(ctx, nets, 48, low1 - 118, 18, 'left', '#ffd23f');
     }
     if (f.phase === 'fall') result(ctx, f, t - f.at, play);
-    const since = f.close ? t - f.close.at : 9;
-    if (f.close && since < 1.4) {
-      ctx.globalAlpha = Math.min(1, (1.4 - since) * 2.5);
-      const px = 40 + 16 * Math.max(0, 1 - since * 6);
-      const word = f.close.d < 0.6 ? 'WAY TOO CLOSE' : f.close.d < 1.1 ? 'TOO CLOSE' : 'CLOSE';
-      const who = f.close.both ? 'BOTH OF THEM' : word;
-      osd(ctx, f.combo > 1 ? `${who}  X${Math.min(5, f.combo)}` : who, W / 2, 262, px, 'center', '#ffd23f');
-      if (f.close.items && f.phase === 'fly') {
-        const n = f.close.items;
-        osd(ctx, `${n} ${n === 1 ? 'THING' : 'THINGS'} DROPPED`, W / 2, 294, 24, 'center', '#9dff8a');
-      }
-      ctx.globalAlpha = 1;
-    }
-    const net = Math.max(-9, ...(f.netted ?? []).map((n) => n.at));
-    if (t - net < 1.6) osd(ctx, f.netted!.length > 1 ? 'NETTED BOTH' : 'NETTED  +250', W / 2, 336, 40, 'center', '#8fe3ff'); // prettier-ignore
   }
   if (play && auto) {
     goal(ctx, f, 'WATCH HOW IT IS DONE. YOU FLY NEXT.');
@@ -182,22 +167,43 @@ export function drawFpvHud(
   ctx.restore();
 }
 
+type Fresh = { text: string; ink: string; items: number; age: number };
+/** What just happened: a close pass or a net that landed, for a second and a half. */
+function justNow(f: Fpv, t: number): Fresh | undefined {
+  const net = Math.max(-9, ...(f.netted ?? []).map((n) => n.at));
+  if (t - net < 1.6) {
+    const text = f.netted!.length > 1 ? 'NETTED BOTH OF THEM!' : 'NETTED!  +250';
+    return { text, ink: '#8fe3ff', items: 0, age: t - net };
+  }
+  const age = f.close ? t - f.close.at : 9;
+  if (!f.close || age >= 1.4) return undefined;
+  const { d, both, items } = f.close;
+  const word = both ? 'BOTH OF THEM' : d < 0.6 ? 'WAY TOO CLOSE' : d < 1.1 ? 'TOO CLOSE' : 'CLOSE';
+  const streak = f.combo > 1 ? `  X${Math.min(5, f.combo)}` : '';
+  const fell = items ? `:  ${items} ${items === 1 ? 'THING' : 'THINGS'} DROPPED` : '';
+  return { text: `${word}${streak}${fell}`, ink: '#9dff8a', items: items ?? 0, age };
+}
+
 /** What the player is after, always in the same place: the task, how far along it is, and the next thing to do. */
-function goal(ctx: CanvasRenderingContext2D, f: Fpv, next: string): void {
+function goal(ctx: CanvasRenderingContext2D, f: Fpv, next: string, now?: Fresh): void {
   const all = f.full * 2;
   const out = all - f.left;
   const [w, x, y] = [600, W / 2 - 300, 114];
   ctx.fillStyle = 'rgba(0,0,0,.45)';
-  ctx.fillRect(x - 14, y - 2, w + 28, next ? 112 : 80);
+  ctx.fillRect(x - 14, y - 2, w + 28, next || now ? 112 : 80);
   osd(ctx, 'GOAL: MAKE THEM DROP WHAT THEY STOLE', W / 2, y + 26, 26, 'center');
   const step = w / all;
   for (let i = 0; i < all; i++) {
-    ctx.fillStyle = i < out ? '#9dff8a' : 'rgba(255,255,255,.22)';
+    // What fell out just now flashes white.
+    const fresh = now && i < out && i >= out - now.items && now.age < 0.5;
+    ctx.fillStyle = fresh ? '#fff' : i < out ? '#9dff8a' : 'rgba(255,255,255,.22)';
     ctx.fillRect(x + i * step + 2, y + 38, step - 4, 14);
   }
   osd(ctx, `${out} OF ${all} DROPPED`, x, y + 74, 18, 'left', '#9dff8a');
   osd(ctx, 'OR NET THEM BOTH', x + w, y + 74, 18, 'right', '#8fe3ff');
-  if (next) osd(ctx, next, W / 2, y + 101, 20, 'center', '#ffd23f');
+  // How the last pass went takes the place of the next step for a moment: never over the two of them.
+  if (now) osd(ctx, now.text, W / 2, y + 103, 25 + 7 * Math.max(0, 1 - now.age * 6), 'center', now.ink);
+  else if (next) osd(ctx, next, W / 2, y + 101, 20, 'center', '#ffd23f');
 }
 
 /** One thing to do next, for whoever has never flown it. */
@@ -300,19 +306,21 @@ function result(ctx: CanvasRenderingContext2D, f: Fpv, since: number, play: bool
 /** Before the flight: black bars like a film, and what the call is. */
 function drawOpening(ctx: CanvasRenderingContext2D, s: number, help?: FpvHelp): void {
   ctx.save();
-  const bar = 62 * Math.min(1, s * 2.5);
+  // The top one is deep enough for the radio's words.
+  const k = Math.min(1, s * 2.5);
+  const bar = 62 * k;
   ctx.fillStyle = '#000';
-  ctx.fillRect(0, 0, W, bar);
+  ctx.fillRect(0, 0, W, 92 * k);
   ctx.fillRect(0, H - bar, W, bar);
   if (help?.title) {
     ctx.globalAlpha = Math.min(1, Math.max(0, (s - 0.4) * 3), Math.max(0, (8 - s) * 2));
     ctx.fillStyle = 'rgba(0,0,0,.55)';
-    ctx.fillRect(44, 84, 446, 176);
-    osd(ctx, help.title, 60, 150, 62, 'left', '#ffd23f');
-    (help.sub ?? '').split('. ').forEach((l, i) => osd(ctx, l.replace(/\.$/, ''), 62, 188 + i * 30, 23));
+    ctx.fillRect(44, 104, 446, 176);
+    osd(ctx, help.title, 60, 170, 62, 'left', '#ffd23f');
+    (help.sub ?? '').split('. ').forEach((l, i) => osd(ctx, l.replace(/\.$/, ''), 62, 208 + i * 30, 23));
     ctx.globalAlpha = 1;
   }
-  if (help && s > FPV_OPEN_SKIP) osd(ctx, 'CLICK TO SKIP', W - 84, H - 24, 18, 'right', '#c9ced6');
+  if (help && s > FPV_OPEN_SKIP) osd(ctx, 'CLICK TO SKIP', W - 112, H - 24, 18, 'right', '#c9ced6');
   // The goggles come on: the picture tears, and the next thing you see is what the drone sees.
   snow(ctx, s, Math.max(0, (s - 11.9) * 2));
   ctx.restore();
@@ -325,7 +333,7 @@ export function drawFpvKeys(ctx: CanvasRenderingContext2D, since: number, move: 
   if (since < 0 || since > KEYS_S) return;
   ctx.save();
   ctx.globalAlpha = Math.min(1, since * 3, (KEYS_S - since) * 1.5);
-  if (since < 2) osd(ctx, 'YOUR TURN', W / 2, 330, 72, 'center', '#ffd23f');
+  if (since < 2) osd(ctx, 'YOUR TURN', W / 2, 296, 60, 'center', '#ffd23f');
   const rows = [
     ['MOUSE', 'STEER'],
     [move, 'FLY'],
