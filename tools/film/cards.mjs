@@ -43,6 +43,8 @@ function officer({ who = 'driver', gap, left, ahead = 0, picks = [], pitch = -0.
     go(s);
   };
 }
+/** Puts the officer inside at once: walls would stop him on the way in. */
+const inside = (x, z) => `;Object.assign(window.__ci.world().officer.pos,{x:${x},z:${z}})`;
 const stand = (o) => `(${officer})(${JSON.stringify(o)})`;
 
 /** The pieces of each film, cut together: film.mjs's own options, and `y`, how far down the picture the strip sits (0 to 1). */
@@ -73,6 +75,24 @@ const CARDS = {
   'real-professional-courtesy': [
     { time: 'night', js: stand({ left: 1.15, ahead: 0.75, picks: ['itsOn'] }), from: 26, for: 2.4, y: 0.6 },
     { time: 'night', js: stand({ left: 1.15, ahead: 0.75, picks: ['itsOn'] }), from: 30.8, for: 2.8, y: 0.6 },
+  ],
+  'real-in-use': [
+    {
+      time: 'night',
+      js: stand({ picks: 'first', pitch: -0.25 }) + inside(6.5, 2.9),
+      from: 28,
+      for: 2.6,
+      y: 0.35,
+    },
+    // Skips to his run for the kitchen door; stops while he is still in the air.
+    {
+      time: 'night',
+      js: stand({ look: { x: 5.9, z: 6.9 }, pitch: -0.2 }) + inside(6.9, 3.4),
+      at: "20:Object.assign(w.officer.pos,{x:6.9,z:4.9});Object.assign(w.driver.pos,{x:3.75,z:4.3});Object.assign(w.scene,{node:'bolt',step:0,forkAt:-1,at:w.t})",
+      from: 21.5,
+      for: 1.3,
+      y: 0.3,
+    },
   ],
   // The serious one: one quiet moment, no cuts, nothing of how it ends.
   'real-third-time-today': [{ js: stand({ gap: 1.6, pitch: -0.45 }), from: 15.5, for: 4.6, y: 0.75 }],
