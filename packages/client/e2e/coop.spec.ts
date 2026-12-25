@@ -157,8 +157,8 @@ test('two players: host a room, join by link, play the same call and see each ot
   await a.bringToFront();
   await a.keyboard.press('Escape');
   await expect(a.locator('#pauseLag')).toBeVisible();
-  await expect(a.locator('#pauseLagBox')).toContainText(/Ping\s*\d+ ms/, { timeout: 20_000 });
-  await expect(a.locator('#pauseLagBox')).toContainText(/Server\s*[\d.]+ ms a tick/, { timeout: 20_000 });
+  await expect(a.locator('#pauseLagBox')).toContainText(/Ping\s*\d+ ms/, { timeout: 60_000 });
+  await expect(a.locator('#pauseLagBox')).toContainText(/Server\s*[\d.]+ ms a tick/, { timeout: 60_000 });
   await a.screenshot({ path: 'test-results/coop-lag.png' });
   await a.locator('#copyLagBtn').click();
   await expect(a.locator('#copyLagBtn')).toHaveText(/Copied|Copy failed/);

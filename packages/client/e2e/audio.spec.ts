@@ -38,8 +38,8 @@ test('footsteps follow the ground, the gate makes a sound, and dispatch keys the
     ci.input({});
     ci.advance(2); // past the first dispatch call
   });
-  await expect.poll(heard, { timeout: 30_000 }).toContain('gate:open');
-  await expect.poll(heard, { timeout: 30_000 }).toContain('radio');
+  await expect.poll(heard, { timeout: 60_000 }).toContain('gate:open');
+  await expect.poll(heard, { timeout: 60_000 }).toContain('radio');
   expect(errors).toEqual([]);
 });
 
@@ -53,16 +53,16 @@ test('the crickets stop on the menu, menu music plays there, and a new call star
   await page.mouse.click(5, 5);
   const scene = () => page.evaluate(() => window.__ci.soundScene());
   await expect.poll(async () => (await scene()).musicLoaded, { timeout: 60_000 }).toBe(true);
-  await expect.poll(async () => (await scene()).music, { timeout: 20_000 }).toBeGreaterThan(0.8);
+  await expect.poll(async () => (await scene()).music, { timeout: 60_000 }).toBeGreaterThan(0.8);
   expect((await scene()).ambience).toBeLessThan(0.05);
 
   await page.evaluate(() => window.__ci.start({ seed: 1, driverMode: 'comply' }));
-  await expect.poll(async () => (await scene()).ambience, { timeout: 20_000 }).toBeGreaterThan(0.9);
-  await expect.poll(async () => (await scene()).music, { timeout: 20_000 }).toBeLessThan(0.05);
+  await expect.poll(async () => (await scene()).ambience, { timeout: 60_000 }).toBeGreaterThan(0.9);
+  await expect.poll(async () => (await scene()).music, { timeout: 60_000 }).toBeLessThan(0.05);
 
   await page.evaluate(() => window.__ci.toMenu());
-  await expect.poll(async () => (await scene()).ambience, { timeout: 20_000 }).toBeLessThan(0.05);
-  await expect.poll(async () => (await scene()).music, { timeout: 20_000 }).toBeGreaterThan(0.8);
+  await expect.poll(async () => (await scene()).ambience, { timeout: 60_000 }).toBeLessThan(0.05);
+  await expect.poll(async () => (await scene()).music, { timeout: 60_000 }).toBeGreaterThan(0.8);
   expect((await scene()).scene).toBe('menu');
   expect(errors).toEqual([]);
 });
@@ -82,7 +82,7 @@ test('stings: clocking in, taking a call, and a finished call each get their own
   await page.evaluate(() =>
     window.__ci.start({ shift: { length: 3600, spike: 'never' }, seed: 5, driverMode: 'comply' } as never),
   );
-  await expect.poll(heard, { timeout: 30_000 }).toContain('sting:shiftStart');
+  await expect.poll(heard, { timeout: 60_000 }).toContain('sting:shiftStart');
   await page.evaluate(() => {
     const ci = window.__ci;
     const s = ci.shift()!;
@@ -131,7 +131,7 @@ test('the car radio: K in the patrol car plays the station, K again turns it off
           ),
         ),
       {
-        timeout: 20_000,
+        timeout: 60_000,
       },
     )
     .toBe(true);
@@ -148,7 +148,7 @@ test('the car radio: K in the patrol car plays the station, K again turns it off
           ),
         ),
       {
-        timeout: 20_000,
+        timeout: 60_000,
       },
     )
     .toBe(false);

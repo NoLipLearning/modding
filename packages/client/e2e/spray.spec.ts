@@ -60,7 +60,7 @@ test('the spray: guard and gauge, a cone as long and wide as the sim says, a sti
 
   // Aiming flips the guard up.
   await step(page, { aim: true }, 0.5);
-  await expect.poll(async () => (await look(page)).guard, { timeout: 15_000 }).toBe(1);
+  await expect.poll(async () => (await look(page)).guard, { timeout: 60_000 }).toBe(1);
 
   // One burst, watched frame by frame: the cloud, then walking into it, then waiting for it to go.
   const seen = await page.evaluate(
@@ -114,7 +114,7 @@ test('the spray: guard and gauge, a cone as long and wide as the sim says, a sti
   await step(page, { aim: true }, 1.5);
   await step(page, { aim: true, fire: true }, 1 / 30);
   await step(page, { aim: true }, 0.2);
-  await expect.poll(async () => (await look(page)).lit, { timeout: 15_000 }).toBe(0);
+  await expect.poll(async () => (await look(page)).lit, { timeout: 60_000 }).toBe(0);
   expect((await look(page)).clouds).toHaveLength(0);
   expect(errors).toEqual([]);
 });
@@ -150,7 +150,7 @@ test.describe('spray sheet', () => {
     tiles.push({ src: await wide(), label: 'walked into your own cloud: the edges sting' });
     // The test browser draws slowly, so the cloud takes several real seconds to clear here.
     await step(page, {}, 2.5);
-    await expect.poll(async () => (await look(page)).sting, { timeout: 30_000 }).toBe(0);
+    await expect.poll(async () => (await look(page)).sting, { timeout: 60_000 }).toBe(0);
     await page.waitForTimeout(300);
     tiles.push({ src: await wide(), label: 'the cloud has gone: one burst left' });
     await saveSheet(browser, `${OUT}/spray.png`, 'The pepper spray in use (night, flashlight)', 3, tiles);

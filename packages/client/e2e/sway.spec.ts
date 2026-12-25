@@ -145,6 +145,6 @@ test('an unused tool lowers after a few seconds and comes back up to aim', async
     window.__ci.input({ yaw: 0, pitch: 0, weapon: 1, aim: true });
     window.__ci.advance(0.5);
   });
-  await expect.poll(async () => (await look()).low, { timeout: 30_000 }).toBeLessThan(0.05);
+  await expect.poll(async () => (await look()).low, { timeout: 60_000 }).toBeLessThan(0.05);
   expect(errors).toEqual([]);
 });

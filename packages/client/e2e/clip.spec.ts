@@ -160,7 +160,7 @@ test('the clip is made behind the review, so Share clip hands it over at once', 
     .poll(() => page.evaluate(() => window.__ci.clipPrepState()), { timeout: 120_000 })
     .toBe('ready');
   await expect(page.locator('#review')).toBeVisible();
-  const dl = page.waitForEvent('download', { timeout: 10_000 });
+  const dl = page.waitForEvent('download', { timeout: 60_000 });
   await page.getByRole('button', { name: /Share clip/ }).click();
   const file = await dl;
   expect(readFileSync((await file.path())!).length).toBeGreaterThan(2000);

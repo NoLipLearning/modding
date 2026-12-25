@@ -97,7 +97,11 @@ test('Space puts the shift start card away', async ({ page, errors }) => {
   await expect(page.locator('#shiftCard')).toBeVisible();
   await expect(page.locator('#shiftCard kbd')).toHaveText('Space');
   await page.keyboard.press('Space');
-  await expect(page.locator('#shiftCard')).toBeHidden({ timeout: 5000 });
+  // It starts to fade on the key itself; the fade then takes a few drawn frames.
+  expect(
+    await page.evaluate(() => document.querySelector('#shiftCard')?.classList.contains('out') ?? true),
+  ).toBe(true);
+  await expect(page.locator('#shiftCard')).toBeHidden();
   expect(errors).toEqual([]);
 });
 
