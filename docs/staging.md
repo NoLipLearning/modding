@@ -92,6 +92,13 @@ In the hand: `nozzle`, `extinguisher`. On the feet: `sandalL`, `sandalR`, `flipF
 A driver who stands `at` `suspectCar` after a chase must be behind it (`off.z` below -2.5): the front of
 the car is inside whatever building it hit.
 
+### In Use (the sting house)
+
+Worn over the trousers: `diaper` (clean), `diaperFull` (it hangs, with green puffs and flies) and `diaperLid` (a clean one on
+top of that). In the hand: `diaper`. Pieces: `diaperPack` (for a table), `diaperOne`, `diaperRow` (ten, numbered, on the floor),
+`diaperSpill` (the same after somebody ran through them), `ringLight` and `baggedSeat` (bin bags on a car's back seat).
+`"unitCar": { "yaw": 0 }` in a call's file puts the other unit's car, open and lit, at the level's point `patrolCar`.
+
 ### The raccoon yard
 
 `firWood` (a belt of forest along x: `len`, `d`, `seed`), `firTree` (`h`, `seed`), `burlTree`, `ferns` (`w`, `d`, `n`), `shingleShed`,

@@ -35,6 +35,9 @@ export const stopCarWindow = (w: World): number => stopCar(w)?.window ?? 0;
 
 /** Puts the stopped car and the officer's own on the road, for a call that wants them. */
 export function placeStopCar(world: World): void {
+  const unit = world.incident.unitCar;
+  const spot = unit && (world.site?.points?.patrolCar ?? world.level.points.patrolCar);
+  if (spot) world.cars.push({ ...newCar('unit', { ...spot, y: 0 }, unit.yaw), lights: true, suv: true });
   const def = world.incident.stopCar;
   // One that only ever goes straight on is scenery until it does.
   if (!def || Object.values(def.routes).every((r) => !Array.isArray(r))) return;

@@ -8,4 +8,5 @@ export function sceneSound(e: Extract<SimEvent, { type: 'scene' }>, at?: Vec3): 
   if (e.cue === 'camOff' || e.cue === 'camOn') sfx.camOff();
   else if (e.cue === 'sound' && e.id === 'phone') sfx.phone(at);
   else if (e.cue === 'sound' && e.id === 'carDoor') sfx.door(at, 'door', false);
+  else if (e.cue === 'sound' && e.id === 'crinkle') sfx.crinkle(at);
 }

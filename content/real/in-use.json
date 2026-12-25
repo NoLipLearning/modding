@@ -1,0 +1,1261 @@
+{
+  "id": "real-in-use",
+  "walkOns": false,
+  "title": "In Use",
+  "mission": 7,
+  "level": "cobbler-court",
+  "site": { "kind": "sting" },
+  "place": "Cobbler Court",
+  "when": ["night"],
+  "clock": "22:41:00",
+  "longGun": "unwarranted",
+  "unitCar": { "yaw": 0 },
+  "real": {
+    "blurb": "A sting crew has a man on their couch. He wore an adult diaper for the drive, and he brought eighteen. Somebody has to pat him down.",
+    "basis": "Inspired by the arrest of a man who turned up to a sting in an adult diaper. The people, the place and every word are made up."
+  },
+  "briefing": {
+    "rows": [
+      { "k": "Unit", "v": "12, solo" },
+      { "k": "Call", "v": "Citizens holding a man, he came to meet a decoy" },
+      { "k": "Where", "v": "118 Cobbler Court" },
+      { "k": "Notes", "v": "Caller says bring gloves" }
+    ],
+    "caption": "Man held, Cobbler Court"
+  },
+  "roles": {
+    "driver": {
+      "exitAfter": [900, 900],
+      "onFoot": true,
+      "seat": "couch",
+      "label": "Mr. Tibble",
+      "temper": "nervous",
+      "look": {
+        "sex": "m",
+        "skin": 14725523,
+        "top": 8215174,
+        "bottom": 9278104,
+        "hair": 7035464,
+        "build": "stocky",
+        "outfit": "tee",
+        "glasses": true,
+        "hairdo": "bald",
+        "old": true
+      }
+    }
+  },
+  "intents": { "fight": 0, "comply": 1, "flee": 0 },
+  "asHappened": { "intent": "comply" },
+  "beats": [],
+  "reachItem": { "fight": "phone", "comply": "phone", "flee": "phone" },
+  "pain": {
+    "driver": {
+      "tased": ["Aah! It's not gonna hold!", "Aaah! It's leaking!"],
+      "hit": ["Ow! Careful!", "Ow! Not the front!"],
+      "shot": ["Aaah!", "Aah! Oh God!"],
+      "sprayed": ["Aah! My eyes!"],
+      "held": ["Ow. Ow. Easy."],
+      "running": ["No, no, no."],
+      "charging": ["Get off me!"],
+      "givesUp": ["Okay! Okay, I'm done."]
+    },
+    "brant": { "scared": ["Whoa! Are we still live?"] },
+    "kiki": { "scared": ["Oh my God, oh my God."] },
+    "lorraine": { "scared": ["Hey! Hey!"] }
+  },
+  "stage": {
+    "pieces": [
+      {
+        "id": "pack",
+        "kind": "diaperPack",
+        "at": "pack",
+        "off": { "x": 0.1, "y": 0.75, "z": 0 },
+        "rotY": -2.2
+      },
+      { "id": "row", "kind": "diaperRow", "at": "rowSpot" },
+      { "id": "spill", "kind": "diaperSpill", "at": "rowSpot", "gone": true },
+      { "id": "spare1", "kind": "diaperOne", "at": "spareSpot", "rotY": 0.4, "gone": true },
+      {
+        "id": "spare2",
+        "kind": "diaperOne",
+        "at": "spareSpot",
+        "off": { "x": 0.12, "y": 0.045, "z": 0.03 },
+        "rotY": -0.7,
+        "gone": true
+      },
+      { "id": "ring", "kind": "ringLight", "at": "ringSpot", "rotY": -0.75 },
+      {
+        "id": "bags",
+        "kind": "baggedSeat",
+        "at": "unitSeat",
+        "off": { "x": 0, "y": 0.5, "z": 0 },
+        "gone": true
+      }
+    ],
+    "people": {
+      "driver": { "do": "slouch", "h": 0.45, "to": "officer", "wear": ["diaperFull"] },
+      "brant": { "do": "stand", "arms": "foldArms", "to": "officer" },
+      "kiki": { "do": "stand", "arms": "photo", "hold": "phoneUp", "to": "driver" },
+      "lorraine": { "do": "stand", "hold": "folder", "to": "driver" }
+    }
+  },
+  "dispatch": [
+    { "at": 1.2, "text": "Twelve, citizens holding a man, one eighteen Cobbler Court." },
+    { "at": 6, "text": "They said he's on the couch. They said bring gloves." }
+  ],
+  "civilians": [
+    {
+      "id": "brant",
+      "name": "Brant",
+      "sex": "m",
+      "start": "brantSpot",
+      "exit": "crewOut",
+      "odds": { "calm": 1 },
+      "asHappened": "calm",
+      "say": ["We're still live."],
+      "look": {
+        "skin": 14264710,
+        "top": 14721564,
+        "bottom": 2895936,
+        "hair": 3811868,
+        "build": "slim",
+        "outfit": "polo",
+        "glasses": false,
+        "hairdo": "short"
+      }
+    },
+    {
+      "id": "kiki",
+      "name": "Kiki",
+      "sex": "f",
+      "start": "kikiSpot",
+      "exit": "crewOut",
+      "odds": { "calm": 1 },
+      "asHappened": "calm",
+      "say": ["I got all of that."],
+      "look": {
+        "skin": 9067068,
+        "top": 2067084,
+        "bottom": 3881542,
+        "hair": 1315087,
+        "build": "average",
+        "outfit": "jogger",
+        "glasses": false,
+        "hairdo": "bun"
+      }
+    },
+    {
+      "id": "lorraine",
+      "name": "Lorraine",
+      "sex": "f",
+      "start": "lorraineSpot",
+      "exit": "crewOut",
+      "odds": { "calm": 1 },
+      "asHappened": "calm",
+      "say": ["It's all in the folder."],
+      "look": {
+        "skin": 15120796,
+        "top": 10238779,
+        "bottom": 5001047,
+        "hair": 11576726,
+        "build": "stocky",
+        "outfit": "sweatshirt",
+        "glasses": true,
+        "hairdo": "bob",
+        "old": true
+      }
+    }
+  ],
+  "lines": {
+    "agit": ["I'd like to go home.", "Can somebody turn that light off?"],
+    "gunOut": ["Whoa. Whoa. Okay."],
+    "reach": ["It's my phone."],
+    "recording": ["Stop filming this."],
+    "stall": ["If I move it's gonna get worse."],
+    "refuse": ["If I move it's gonna get worse.", "I can't. It'll shift."],
+    "yelled": ["Okay. Okay!"],
+    "calmOk": ["Okay."],
+    "calmMeh": ["How is this calm?"],
+    "explainOk": ["I get it."],
+    "explainNo": ["I was just leaving."]
+  },
+  "talk": ["calm", "arrest"],
+  "radio": ["backup", "ems", "shotsFired"],
+  "objectives": [
+    {
+      "id": "contact",
+      "text": "Go in and find out who is on the couch",
+      "done": { "near": "couch", "radius": 4.6 }
+    },
+    {
+      "id": "clean",
+      "text": "Get a clean diaper from the kitchen",
+      "optional": true,
+      "now": "needOne",
+      "done": { "flag": "gotOne" }
+    },
+    {
+      "id": "hand",
+      "text": "Give it to him",
+      "optional": true,
+      "now": "gotOne",
+      "done": { "flag": "handed" }
+    },
+    { "id": "pat", "text": "Pat him down", "optional": true, "now": "patTime", "done": { "flag": "patted" } },
+    {
+      "id": "resolve",
+      "text": "Take him out of there in handcuffs",
+      "nudge": "Twelve, how's that diaper coming?",
+      "done": { "any": [{ "flag": "inCar" }] },
+      "failed": { "any": [{ "event": "down", "where": { "dead": true } }, { "event": "officerDown" }] }
+    }
+  ],
+  "triggers": [],
+  "grading": { "goodEndings": ["cuffed", "talked"] },
+  "endings": [
+    {
+      "id": "lid",
+      "name": "Like a Lid",
+      "text": "One man in custody, wearing two diapers. The department is calling it a best practice. Unit 14 is calling it his car.",
+      "when": { "flag": "bookedLid" }
+    },
+    {
+      "id": "twelve",
+      "name": "Number Twelve",
+      "text": "He made it as far as the kitchen. Evidence item twelve has been put forward for a commendation.",
+      "when": { "flag": "bookedSlip" }
+    },
+    {
+      "id": "inUse",
+      "name": "In Use",
+      "text": "One man in custody. Seventeen diapers in evidence, one in use. The department thanks Unit 14 for the car, which it may keep.",
+      "when": { "flag": "booked" }
+    },
+    {
+      "id": "left",
+      "name": "Not My Section",
+      "text": "The officer left. Unit 14 had to come inside. The man still went to jail, in handcuffs, in the good car.",
+      "when": { "flag": "walkedOff" }
+    },
+    {
+      "id": "worse",
+      "name": "It Got Worse",
+      "text": "The department is reviewing the footage. It has asked for a volunteer.",
+      "when": {}
+    }
+  ],
+  "scenes": [
+    {
+      "id": "room",
+      "within": 7,
+      "first": true,
+      "stubborn": true,
+      "start": "hello",
+      "nodes": [
+        {
+          "id": "hello",
+          "steps": [
+            { "act": { "who": "kiki", "arms": "photo", "hold": "phoneUp", "to": "officer" } },
+            { "who": "brant", "say": "Okay, we got an officer. We have an officer in the house." },
+            { "who": "officer", "say": "Hi. Who called?", "gap": 0.4 },
+            { "who": "brant", "say": "Porch Light Patrol.", "gap": 0.3 },
+            { "who": "officer", "say": "What?", "gap": 0.3 },
+            { "who": "brant", "say": "That's us. That's the group.", "gap": 0.3 },
+            { "who": "officer", "say": "Okay. And who is, uh...", "gap": 0.4 },
+            { "act": { "who": "kiki", "arms": "photo", "hold": "phoneUp", "to": "driver" } },
+            { "act": { "who": "driver", "face": "caught" } },
+            { "wait": 1.4 },
+            { "who": "officer", "say": "What is he wearing?", "gap": 0.2 },
+            { "who": "brant", "say": "That's a diaper.", "gap": 0.6 },
+            { "who": "officer", "say": "No, on the...", "gap": 0.4 },
+            { "who": "kiki", "say": "It's a diaper.", "gap": 0.0 }
+          ],
+          "fork": {
+            "choices": [
+              { "label": "Why is he in a diaper?", "say": "Why's he got a diaper on?", "next": "why" },
+              { "label": "Sir, is that yours?", "say": "Sir. Is that yours?", "next": "yours" },
+              { "label": "Say nothing", "next": "nothing" }
+            ],
+            "silence": { "after": 9, "next": "nothing" }
+          }
+        },
+        {
+          "id": "why",
+          "steps": [
+            { "who": "brant", "say": "We didn't ask.", "gap": 0.5 },
+            { "who": "kiki", "say": "I asked. He said it's for the drive.", "gap": 0.4 }
+          ],
+          "next": "drive"
+        },
+        {
+          "id": "yours",
+          "steps": [
+            { "act": { "who": "driver", "face": "stubborn" } },
+            { "who": "driver", "say": "Well, it's not a rental.", "gap": 0.8 },
+            { "who": "officer", "say": "Okay. What's it for?", "gap": 0.5 },
+            { "who": "driver", "say": "It's for the drive.", "gap": 0.4 }
+          ],
+          "next": "drive"
+        },
+        {
+          "id": "nothing",
+          "steps": [
+            { "wait": 1.6 },
+            { "who": "driver", "say": "What.", "gap": 0.6 },
+            { "who": "kiki", "say": "Yeah, we did that too. For like ten minutes.", "gap": 0.8 },
+            { "who": "driver", "say": "It's for the drive.", "gap": 0.6 }
+          ],
+          "next": "drive"
+        },
+        {
+          "id": "drive",
+          "steps": [
+            { "who": "officer", "say": "Where did you drive from?", "gap": 0.5 },
+            { "who": "driver", "say": "Dunmore.", "gap": 0.4 },
+            { "who": "officer", "say": "That's thirty minutes.", "gap": 0.6 },
+            { "who": "driver", "say": "There's construction.", "gap": 0.6 },
+            { "who": "officer", "say": "There are gas stations.", "gap": 0.5 },
+            { "act": { "who": "driver", "face": "scoffing" } },
+            { "who": "driver", "say": "I don't use those. They're filthy.", "gap": 0.5 },
+            { "wait": 1.2 },
+            { "who": "officer", "say": "You know it's over your pants.", "gap": 0.4 },
+            { "who": "driver", "say": "I was in a hurry.", "gap": 0.5 },
+            { "who": "officer", "say": "How does that even work?", "gap": 0.4 },
+            { "act": { "who": "driver", "face": "resigned" } },
+            { "who": "driver", "say": "It doesn't.", "gap": 1.3 }
+          ],
+          "next": "crime"
+        },
+        {
+          "id": "crime",
+          "steps": [
+            { "wait": 1.2 },
+            { "act": { "who": "driver", "face": "caught" } },
+            { "act": { "who": "lorraine", "to": "officer", "face": "stubborn" } },
+            { "who": "officer", "say": "Somebody tell me why he's here.", "gap": 0.4 },
+            { "who": "lorraine", "say": "He came here to meet a kid.", "gap": 0.6 },
+            {
+              "who": "lorraine",
+              "say": "There's no kid. It was me on the phone. The whole time.",
+              "gap": 0.5
+            },
+            { "who": "lorraine", "say": "It's all in here, with the dates.", "gap": 0.5 },
+            { "wait": 1.4 }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sir, you're under arrest",
+                "say": "Sir, you're under arrest.",
+                "next": "arrest",
+                "cmd": "arrest"
+              },
+              { "label": "You got anything to say?", "say": "Sir? You got anything to say?", "next": "say" }
+            ],
+            "silence": { "after": 9, "next": "under" }
+          }
+        },
+        {
+          "id": "say",
+          "steps": [
+            { "who": "driver", "say": "I was just leaving.", "gap": 0.8 },
+            { "who": "officer", "say": "No. You're under arrest.", "gap": 0.4 }
+          ],
+          "next": "arrested"
+        },
+        {
+          "id": "under",
+          "steps": [{ "who": "officer", "say": "Okay. Sir, you're under arrest." }],
+          "next": "arrested"
+        },
+        { "id": "arrest", "steps": [], "next": "arrested" },
+        {
+          "id": "arrested",
+          "steps": [
+            { "flag": "told" },
+            { "act": { "who": "driver", "face": "sulking" } },
+            { "who": "officer", "say": "Stay on that couch.", "gap": 0.4 },
+            { "wait": 2.4 }
+          ],
+          "next": "smell"
+        },
+        {
+          "id": "smell",
+          "steps": [
+            { "act": { "who": "driver", "face": "caught", "do": "slouch", "h": 0.45 } },
+            { "sound": "crinkle" },
+            { "who": "officer", "say": "What is that?", "gap": 1.0 },
+            { "who": "officer", "say": "Do you guys have a dog?", "gap": 0.8 },
+            { "act": { "who": "kiki", "face": "suspicious" } },
+            { "who": "brant", "say": "There's no dog.", "gap": 0.8 },
+            { "wait": 1.6 },
+            { "who": "officer", "say": "Sir.", "gap": 0.2 },
+            { "act": { "who": "driver", "do": "look", "to": "ringSpot", "secs": 5 } },
+            { "who": "driver", "say": "You did the thing with the lights.", "gap": 0.9 },
+            { "who": "officer", "say": "What thing?", "gap": 0.4 },
+            { "who": "driver", "say": "Outside. The whoop.", "gap": 0.5 },
+            { "act": { "who": "kiki", "face": "gagging" } },
+            { "who": "kiki", "say": "Oh my God.", "gap": 0.5 },
+            { "act": { "who": "brant", "arms": "holdNose" } },
+            { "who": "brant", "say": "Can we open a window?", "gap": 0.4 },
+            { "who": "kiki", "say": "It is open.", "gap": 0.3 }
+          ],
+          "fork": {
+            "choices": [
+              { "label": "Is it full?", "say": "Is it, uh. Is it full?", "next": "full" },
+              { "label": "Call it in", "next": "call" },
+              { "label": "How long ago was this?", "say": "How long ago was this?", "next": "ago" }
+            ],
+            "silence": { "after": 9, "next": "call" }
+          }
+        },
+        {
+          "id": "full",
+          "steps": [{ "who": "driver", "say": "It's not empty.", "gap": 0.9 }],
+          "next": "call"
+        },
+        {
+          "id": "ago",
+          "steps": [
+            { "who": "driver", "say": "Which one?", "gap": 1.0 },
+            { "who": "officer", "say": "Okay.", "gap": 0.6 }
+          ],
+          "next": "call"
+        },
+        {
+          "id": "call",
+          "steps": [
+            { "flag": "radioed" },
+            { "who": "officer", "say": "Dispatch, Twelve. One in custody.", "gap": 0.7 },
+            { "who": "officer", "say": "He's, uh. He's wearing a diaper.", "gap": 0.6 },
+            { "who": "dispatch", "say": "Twelve, say again?", "gap": 1.2 }
+          ],
+          "fork": {
+            "choices": [
+              { "label": "A diaper", "say": "A diaper.", "next": "sayA" },
+              { "label": "An adult undergarment", "say": "He's in an adult undergarment.", "next": "sayB" },
+              { "label": "Never mind", "say": "Never mind.", "next": "sayC" }
+            ],
+            "silence": { "after": 9, "next": "sayA" }
+          }
+        },
+        {
+          "id": "sayA",
+          "steps": [
+            { "who": "dispatch", "say": "Is that a code?", "gap": 0.7 },
+            { "who": "officer", "say": "No. It's a diaper.", "gap": 0.4 },
+            { "who": "dispatch", "say": "I don't have anything under diaper.", "gap": 0.8 }
+          ],
+          "next": "inUse"
+        },
+        {
+          "id": "sayB",
+          "steps": [
+            { "who": "dispatch", "say": "Twelve, I'm in one of those.", "gap": 0.9 },
+            { "who": "officer", "say": "A diaper, dispatch.", "gap": 0.5 }
+          ],
+          "next": "inUse"
+        },
+        {
+          "id": "sayC",
+          "steps": [
+            { "who": "dispatch", "say": "No, we heard it. We need you to say it again.", "gap": 0.7 },
+            { "who": "officer", "say": "A diaper.", "gap": 0.6 },
+            { "who": "dispatch", "say": "That's what I told him. Okay.", "gap": 0.4 }
+          ],
+          "next": "inUse"
+        },
+        {
+          "id": "inUse",
+          "steps": [
+            { "who": "dispatch", "say": "Is it in use?", "gap": 1.0 },
+            { "act": { "who": "driver", "face": "sulking" } },
+            { "who": "officer", "say": "Yeah.", "gap": 1.2 },
+            { "who": "dispatch", "say": "Copy. In use.", "gap": 0.6 },
+            { "wait": 1.4 },
+            { "who": "dispatch", "say": "Twelve, sergeant says he can't go in a car like that.", "gap": 0.3 },
+            { "who": "dispatch", "say": "He needs a fresh one. Section nine.", "gap": 0.5 },
+            { "who": "officer", "say": "We have a section for this?", "gap": 0.5 },
+            { "who": "dispatch", "say": "Since March.", "gap": 0.6 },
+            { "who": "officer", "say": "What about a towel?", "gap": 0.6 },
+            { "who": "dispatch", "say": "We don't have the towel anymore. That was March.", "gap": 0.7 }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sir, did you bring another one?",
+                "say": "Sir, did you bring another one?",
+                "next": "another"
+              },
+              {
+                "label": "Can somebody else take this call?",
+                "say": "Can somebody else take this one?",
+                "next": "else"
+              }
+            ],
+            "silence": { "after": 9, "next": "another" }
+          }
+        },
+        {
+          "id": "else",
+          "steps": [
+            { "who": "unit14", "say": "Fourteen, negative.", "gap": 0.3 },
+            { "who": "officer", "say": "I didn't ask you yet.", "gap": 0.4 },
+            { "who": "unit14", "say": "Still negative.", "gap": 0.5 },
+            { "who": "officer", "say": "Sir. Did you bring another one?", "gap": 0.8 }
+          ],
+          "next": "eighteen"
+        },
+        { "id": "another", "steps": [], "next": "eighteen" },
+        {
+          "id": "eighteen",
+          "steps": [
+            { "who": "driver", "say": "I brought eighteen.", "gap": 0.8 },
+            { "who": "officer", "say": "For a thirty minute drive.", "gap": 0.7 },
+            { "who": "driver", "say": "They come in a pack.", "gap": 0.4 },
+            { "who": "lorraine", "say": "They're in the kitchen. I numbered them.", "gap": 0.4 },
+            { "who": "officer", "say": "You numbered them.", "gap": 0.6 },
+            { "who": "lorraine", "say": "They're evidence.", "gap": 0.4 },
+            { "flag": "needOne" },
+            { "until": "!apart:officer,pack,1.9", "max": 30 }
+          ],
+          "next": "pick"
+        },
+        {
+          "id": "pick",
+          "steps": [{ "who": "lorraine", "say": "Which one are you taking?", "gap": 0.4 }],
+          "fork": {
+            "choices": [
+              { "label": "Number seven", "say": "Seven.", "next": "seven" },
+              {
+                "label": "Which one's the least evidence?",
+                "say": "Which one's the least evidence?",
+                "next": "least"
+              },
+              { "label": "Whatever is on top", "say": "Whatever's on top.", "next": "top" }
+            ],
+            "silence": { "after": 9, "next": "seven" }
+          }
+        },
+        {
+          "id": "seven",
+          "steps": [
+            { "who": "lorraine", "say": "Seven has his name on it.", "gap": 0.5 },
+            { "who": "officer", "say": "Why's it got his name on it?", "gap": 0.6 },
+            { "who": "driver", "say": "There's a guy at work.", "gap": 0.7 },
+            { "who": "officer", "say": "Okay. Not seven.", "gap": 1.0 }
+          ],
+          "next": "got"
+        },
+        {
+          "id": "least",
+          "steps": [
+            { "who": "lorraine", "say": "Eleven.", "gap": 1.0 },
+            { "who": "officer", "say": "What's wrong with eleven?", "gap": 0.5 },
+            { "who": "lorraine", "say": "Nothing's wrong with it. That's what I'm saying.", "gap": 0.5 }
+          ],
+          "next": "got"
+        },
+        {
+          "id": "top",
+          "steps": [
+            { "who": "lorraine", "say": "I need you to sign for it.", "gap": 0.5 },
+            { "who": "officer", "say": "I'm not signing for a diaper.", "gap": 0.4 },
+            { "who": "lorraine", "say": "Initials, then.", "gap": 0.5 }
+          ],
+          "next": "got"
+        },
+        {
+          "id": "got",
+          "steps": [
+            { "act": { "piece": "pack", "set": "knock" } },
+            { "flag": "gotOne" },
+            { "wait": 0.5 },
+            { "until": "!apart:officer,driver,3.4", "max": 30 }
+          ],
+          "next": "order"
+        },
+        {
+          "id": "order",
+          "steps": [
+            { "act": { "who": "kiki", "arms": "photo", "hold": "phoneUp", "to": "officer" } },
+            { "act": { "who": "driver", "face": "stubborn" } },
+            { "who": "officer", "say": "Okay. Sir. This is a lawful order.", "gap": 0.5 },
+            { "who": "officer", "say": "Take the fresh diaper.", "gap": 0.7 },
+            { "act": { "who": "driver", "hold": "diaper" } },
+            { "sound": "crinkle" },
+            { "flag": "handed" },
+            { "wait": 1.0 },
+            { "who": "driver", "say": "What, here?", "gap": 0.4 },
+            { "who": "brant", "say": "Not on the couch! We lose the deposit.", "gap": 0.0 },
+            { "who": "officer", "say": "In the bathroom. By yourself.", "gap": 0.4 },
+            { "act": { "who": "driver", "do": "stand", "to": "officer", "face": "sulking" } },
+            { "sound": "crinkle" },
+            { "who": "kiki", "say": "You can hear it.", "gap": 0.8 },
+            { "who": "driver", "say": "Can I shut the door?", "gap": 0.5 }
+          ],
+          "fork": {
+            "choices": [
+              { "label": "The door stays open", "say": "The door stays open.", "next": "open" },
+              { "label": "Fine. Two minutes", "say": "Fine. You got two minutes.", "next": "shut" },
+              {
+                "label": "Fourteen, go in there with him",
+                "say": "Fourteen, you want to go in there with him?",
+                "next": "fourteen"
+              }
+            ],
+            "silence": { "after": 9, "next": "open" }
+          }
+        },
+        {
+          "id": "open",
+          "steps": [
+            { "who": "driver", "say": "I'd like some dignity.", "gap": 0.5 },
+            { "who": "officer", "say": "So would I.", "gap": 0.6 }
+          ],
+          "next": "bath"
+        },
+        {
+          "id": "fourteen",
+          "steps": [
+            { "who": "unit14", "say": "I'm tied up.", "gap": 0.7 },
+            { "who": "officer", "say": "With what?", "gap": 0.4 },
+            { "who": "unit14", "say": "Just, in general.", "gap": 0.8 },
+            { "who": "officer", "say": "Door stays open, sir.", "gap": 0.6 }
+          ],
+          "next": "bath"
+        },
+        {
+          "id": "shut",
+          "steps": [
+            { "flag": "trusted" },
+            { "who": "driver", "say": "Thank you.", "gap": 0.5 },
+            { "who": "kiki", "say": "He's gonna run.", "gap": 0.6 },
+            { "who": "officer", "say": "In that?", "gap": 0.5 }
+          ],
+          "next": "bath"
+        },
+        {
+          "id": "bath",
+          "steps": [
+            { "act": { "who": "driver", "do": "walk", "to": "bathSpot", "stop": 0.2, "pace": 2 } },
+            { "sound": "crinkle" },
+            { "wait": 1.4 },
+            { "sound": "crinkle" },
+            { "wait": 1.3 },
+            { "sound": "crinkle" },
+            { "until": "!apart:driver,bathSpot,.7", "max": 9 },
+            { "wait": 1.0 },
+            { "who": "driver", "say": "Which one is the front?", "gap": 0.4 },
+            { "who": "officer", "say": "What?", "gap": 0.4 },
+            { "who": "driver", "say": "It doesn't say front.", "gap": 0.4 },
+            { "sound": "crinkle" },
+            { "who": "kiki", "say": "The tape goes in the back.", "gap": 0.5 },
+            { "who": "brant", "say": "Front.", "gap": 0.3 },
+            { "who": "kiki", "say": "Back!", "gap": 0.2 },
+            { "who": "unit14", "say": "Tape goes in the front, guys.", "gap": 0.6 },
+            { "who": "officer", "say": "How do you know that?", "gap": 0.6 },
+            { "who": "unit14", "say": "It says on the box. I can see it from here.", "gap": 0.6 },
+            { "who": "officer", "say": "From where?", "gap": 0.6 },
+            { "wait": 1.8 },
+            { "act": { "who": "driver", "unwear": "diaperFull", "wear": "diaper", "hold": null } },
+            { "flag": "fresh" },
+            { "sound": "crinkle" },
+            { "who": "driver", "say": "What do I do with the old one?", "gap": 0.4 },
+            { "who": "officer", "say": "Bag it.", "gap": 0.4 },
+            { "who": "lorraine", "say": "That one's evidence.", "gap": 0.4 },
+            { "who": "officer", "say": "Then you bag it.", "gap": 0.6 },
+            { "who": "lorraine", "say": "It's not evidence.", "gap": 1.0 }
+          ],
+          "branch": [{ "if": "trusted", "next": "bolt" }, { "next": "out" }]
+        },
+        {
+          "id": "bolt",
+          "steps": [
+            { "wait": 1.6 },
+            { "sound": "crinkle" },
+            { "act": { "who": "driver", "face": "scheming" } },
+            { "act": { "who": "driver", "do": "walk", "to": "slipSpot", "stop": 0.1, "pace": 3.6 } },
+            { "wait": 0.7 },
+            { "who": "kiki", "say": "He's running! He's running!", "gap": 0 },
+            { "who": "brant", "say": "Get the feet! Get his feet!", "gap": 0.1 },
+            { "until": "!apart:driver,slipSpot,.8", "max": 6 },
+            { "act": { "piece": "row", "set": "gone" } },
+            { "act": { "piece": "spill", "set": "here" } },
+            { "sound": "crinkle" },
+            { "do": "blown" },
+            { "flag": "slipped" },
+            { "who": "driver", "say": "Aah! My back!", "gap": 0.5 },
+            { "wait": 1.6 },
+            { "who": "lorraine", "say": "That was number twelve.", "gap": 0.5 }
+          ],
+          "fork": {
+            "choices": [
+              { "label": "Get up. Slowly", "say": "Get up. Slowly.", "next": "stay" },
+              { "label": "Are you done?", "say": "Are you done?", "next": "done" }
+            ],
+            "silence": { "after": 9, "next": "stay" }
+          }
+        },
+        {
+          "id": "stay",
+          "steps": [
+            { "do": "getUp" },
+            { "who": "driver", "say": "I slipped on one.", "gap": 0.6 },
+            { "who": "officer", "say": "I saw.", "gap": 0.5 }
+          ],
+          "next": "out"
+        },
+        {
+          "id": "done",
+          "steps": [{ "who": "driver", "say": "I thought it'd be quieter.", "gap": 0.8 }, { "do": "getUp" }],
+          "next": "out"
+        },
+        {
+          "id": "out",
+          "steps": [
+            { "act": { "who": "driver", "face": "sulking" } },
+            { "act": { "who": "driver", "do": "walk", "to": "standSpot", "stop": 0.2 } },
+            { "sound": "crinkle" },
+            { "wait": 1.5 },
+            { "sound": "crinkle" },
+            { "until": "!apart:driver,standSpot,.8", "max": 12 },
+            { "act": { "who": "driver", "do": "stand", "to": "officer" } },
+            { "who": "driver", "say": "It's on.", "gap": 0.5 },
+            { "act": { "who": "kiki", "arms": "photo", "hold": "phoneUp", "to": "driver" } },
+            { "who": "kiki", "say": "It's on backwards.", "gap": 0.8 },
+            { "who": "officer", "say": "It's fine.", "gap": 0.3 },
+            { "act": { "who": "brant", "arms": "foldArms" } },
+            { "wait": 0.8 },
+            { "who": "officer", "say": "Okay. Somebody's gotta pat him down.", "gap": 0.4 },
+            { "who": "officer", "say": "Fourteen, you there?", "gap": 1.2 },
+            { "who": "unit14", "say": "Negative.", "gap": 0.5 },
+            { "who": "officer", "say": "I can see your car.", "gap": 0.6 },
+            { "who": "unit14", "say": "That's not me.", "gap": 0.7 },
+            { "who": "officer", "say": "It says fourteen on it.", "gap": 0.4 },
+            { "wait": 1.2 },
+            { "who": "unit14", "say": "Rock paper scissors.", "gap": 0.4 }
+          ],
+          "fork": {
+            "choices": [
+              { "label": "Rock", "say": "Rock.", "next": "rock" },
+              { "label": "Paper", "say": "Paper.", "next": "paper" },
+              { "label": "Scissors", "say": "Scissors.", "next": "scissors" }
+            ],
+            "silence": { "after": 9, "next": "rock" }
+          }
+        },
+        { "id": "rock", "steps": [{ "who": "unit14", "say": "Paper.", "gap": 0.9 }], "next": "lost" },
+        { "id": "paper", "steps": [{ "who": "unit14", "say": "Scissors.", "gap": 0.9 }], "next": "lost" },
+        { "id": "scissors", "steps": [{ "who": "unit14", "say": "Rock.", "gap": 0.9 }], "next": "lost" },
+        {
+          "id": "lost",
+          "steps": [
+            { "who": "officer", "say": "You went after me.", "gap": 0.4 },
+            { "who": "unit14", "say": "There's a delay.", "gap": 0.5 },
+            { "who": "dispatch", "say": "Twelve, that's you.", "gap": 0.7 },
+            { "flag": "patTime" },
+            { "act": { "who": "driver", "do": "stand", "to": "officer" } },
+            { "who": "officer", "say": "You got anything on you that's gonna poke me?", "gap": 0.8 },
+            { "who": "driver", "say": "Like what?", "gap": 0.7 }
+          ],
+          "fork": {
+            "choices": [{ "label": "Pat him down", "next": "pat", "use": true, "at": "driver" }],
+            "silence": { "after": 22, "next": "pat" }
+          }
+        },
+        {
+          "id": "pat",
+          "steps": [
+            { "flag": "patted" },
+            { "act": { "who": "driver", "arms": "onHead", "face": "sulking" } },
+            { "sound": "crinkle" },
+            { "who": "officer", "say": "I don't want to guess.", "gap": 0.3 },
+            { "sound": "crinkle" },
+            { "who": "officer", "say": "What's this?", "gap": 1.2 },
+            { "act": { "piece": "spare1", "set": "here" } },
+            { "who": "driver", "say": "Spare.", "gap": 0.4 },
+            { "sound": "crinkle" },
+            { "who": "officer", "say": "What's this one?", "gap": 1.0 },
+            { "act": { "piece": "spare2", "set": "here" } },
+            { "who": "driver", "say": "Spare.", "gap": 0.4 },
+            { "sound": "crinkle" },
+            { "who": "officer", "say": "And this?", "gap": 1.1 },
+            { "who": "driver", "say": "Receipt.", "gap": 0.5 },
+            { "who": "officer", "say": "You kept the receipt.", "gap": 0.8 },
+            { "who": "driver", "say": "In case they didn't fit.", "gap": 0.5 },
+            { "wait": 0.8 },
+            { "who": "officer", "say": "Turn around. Hands behind your back.", "gap": 0.3 },
+            { "flag": "ready" },
+            { "do": "giveUp" }
+          ],
+          "done": true
+        }
+      ],
+      "ignores": ["gun", "order"],
+      "acted": true,
+      "away": { "dist": 9, "lines": ["Is he coming back?", "Don't leave me with them."] },
+      "broken": { "any": ["Okay! Okay!"] }
+    },
+    {
+      "id": "take",
+      "within": 9,
+      "if": ["cuffed", "ready"],
+      "ignores": ["gun", "order", "cuffed"],
+      "acted": true,
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [{ "wait": 0.8 }, { "who": "officer", "say": "Okay.", "gap": 0.4 }],
+          "next": "credit"
+        },
+        {
+          "id": "credit",
+          "steps": [
+            { "act": { "who": "brant", "do": "stand", "to": "officer" } },
+            { "who": "brant", "say": "Can you say our name when you walk him out?", "gap": 0.6 },
+            { "who": "officer", "say": "What?", "gap": 0.4 },
+            { "who": "brant", "say": "Like, \"thanks to Porch Light Patrol.\"", "gap": 0.4 }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Thanks to Porch Light Patrol",
+                "say": "Thanks to Porch Light Patrol.",
+                "next": "thanks"
+              },
+              { "label": "No", "say": "No.", "next": "no" },
+              { "label": "Get it wrong", "say": "Thanks to, uh. Night Light.", "next": "wrong" }
+            ],
+            "silence": { "after": 9, "next": "no" }
+          }
+        },
+        {
+          "id": "thanks",
+          "steps": [{ "who": "kiki", "say": "Sorry. Can we go again? He crinkled.", "gap": 0.6 }],
+          "next": "go"
+        },
+        {
+          "id": "no",
+          "steps": [{ "who": "brant", "say": "Okay. I'm gonna put that you did.", "gap": 0.8 }],
+          "next": "go"
+        },
+        {
+          "id": "wrong",
+          "steps": [
+            { "who": "brant", "say": "Porch Light.", "gap": 0.3 },
+            { "who": "officer", "say": "That's what I said.", "gap": 0.3 }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "go",
+          "steps": [
+            { "who": "driver", "say": "Do I get the rest of them back?", "gap": 0.7 },
+            { "who": "officer", "say": "Walk.", "gap": 0.8 },
+            { "cam": "off", "later": "Six minutes later, out front" },
+            { "wait": 0.6 },
+            { "place": { "officer": "curb", "driver": "unitDoor" }, "look": "unitSeat", "clock": "22:54:10" },
+            { "act": { "piece": "bags", "set": "here" } },
+            { "do": "load" },
+            { "act": { "who": "driver", "do": "backSeatAway", "face": "sulking" } },
+            { "cam": "on" },
+            { "flag": "inCar" },
+            { "sound": "crinkle" },
+            { "wait": 1.4 },
+            { "who": "unit14", "say": "Twelve, which car is he in?", "gap": 0.4 },
+            { "who": "officer", "say": "The close one.", "gap": 0.5 },
+            { "who": "unit14", "say": "Which close one?", "gap": 0.7 },
+            { "wait": 1.6 },
+            { "who": "unit14", "say": "Is that my car?", "gap": 0.3 },
+            { "who": "officer", "say": "You said that wasn't you.", "gap": 0.6 },
+            { "wait": 1.6 },
+            { "who": "unit14", "say": "Did you put a bag down?", "gap": 0.3 },
+            { "who": "officer", "say": "I put four bags down.", "gap": 0.5 },
+            { "sound": "crinkle" },
+            { "who": "unit14", "say": "My lunch is back there.", "gap": 1.0 },
+            { "act": { "who": "driver", "do": "backSeat", "face": "caught" } },
+            { "who": "officer", "say": "Sir, do you see a lunch?", "gap": 0.7 },
+            { "wait": 1.2 },
+            { "who": "driver", "say": "I'm on it.", "gap": 0.4 }
+          ],
+          "fork": {
+            "choices": [
+              { "label": "It was the close one", "say": "It was the close one, man.", "next": "close" },
+              { "label": "What kind of sandwich?", "say": "What kind of sandwich?", "next": "kind" },
+              { "label": "Say nothing", "next": "quiet" }
+            ],
+            "silence": { "after": 9, "next": "report" }
+          }
+        },
+        {
+          "id": "close",
+          "steps": [{ "who": "unit14", "say": "I was right there. I was watching you do it.", "gap": 0.8 }],
+          "next": "report"
+        },
+        {
+          "id": "kind",
+          "steps": [
+            { "who": "unit14", "say": "Egg.", "gap": 0.8 },
+            { "who": "officer", "say": "Then nobody's gonna know.", "gap": 0.7 }
+          ],
+          "next": "report"
+        },
+        {
+          "id": "quiet",
+          "steps": [{ "wait": 1.8 }, { "who": "unit14", "say": "He can have it.", "gap": 0.4 }],
+          "next": "report"
+        },
+        {
+          "id": "report",
+          "steps": [
+            { "wait": 1.0 },
+            { "who": "dispatch", "say": "Twelve, for the report. How many diapers?", "gap": 0.4 }
+          ],
+          "fork": {
+            "choices": [
+              { "label": "Eighteen", "say": "Eighteen.", "next": "eighteen" },
+              { "label": "Seventeen, and one in use", "say": "Seventeen. And one in use.", "next": "sevent" },
+              { "label": "Several", "say": "Put several.", "next": "several" }
+            ],
+            "silence": { "after": 9, "next": "eighteen" }
+          }
+        },
+        {
+          "id": "eighteen",
+          "steps": [
+            { "who": "dispatch", "say": "I've got seventeen on the sheet.", "gap": 0.8 },
+            { "who": "officer", "say": "He's wearing one.", "gap": 0.5 }
+          ],
+          "next": "wearing"
+        },
+        {
+          "id": "sevent",
+          "steps": [{ "who": "dispatch", "say": "There's no box for in use.", "gap": 0.8 }],
+          "next": "wearing"
+        },
+        {
+          "id": "several",
+          "steps": [
+            { "who": "dispatch", "say": "It wants a number.", "gap": 0.8 },
+            { "who": "officer", "say": "Eighteen.", "gap": 0.8 }
+          ],
+          "next": "wearing"
+        },
+        {
+          "id": "wearing",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "The one he has on. Is that property, or is that clothing?",
+              "gap": 0.7
+            },
+            { "wait": 1.0 },
+            { "who": "officer", "say": "What does section nine say?", "gap": 0.4 },
+            { "who": "dispatch", "say": "Section nine says see section four.", "gap": 1.0 },
+            { "who": "officer", "say": "What's section four?", "gap": 0.5 },
+            { "who": "dispatch", "say": "Towels.", "gap": 1.1 },
+            { "flag": "bookedLid", "if": "lid" },
+            { "flag": "bookedSlip", "if": "slipped" },
+            { "flag": "booked" },
+            { "wait": 2.2 }
+          ],
+          "end": 2.5,
+          "reason": "cleared"
+        }
+      ]
+    },
+    {
+      "id": "early",
+      "within": 9,
+      "if": ["cuffed", "!ready"],
+      "ignores": ["gun", "order", "cuffed"],
+      "acted": true,
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [{ "wait": 1.4 }, { "act": { "who": "driver", "face": "sulking" } }],
+          "branch": [{ "if": "told", "next": "live" }, { "next": "told" }]
+        },
+        {
+          "id": "told",
+          "steps": [
+            { "who": "officer", "say": "Somebody tell me why he's here.", "gap": 0.6 },
+            { "who": "lorraine", "say": "He came here to meet a kid.", "gap": 0.6 },
+            {
+              "who": "lorraine",
+              "say": "There's no kid. It was me on the phone. The whole time.",
+              "gap": 0.5
+            },
+            { "who": "officer", "say": "Okay. You're under arrest.", "gap": 0.7 },
+            { "flag": "told" },
+            { "wait": 2.0 }
+          ],
+          "next": "live"
+        },
+        {
+          "id": "live",
+          "steps": [{ "sound": "crinkle" }],
+          "branch": [{ "if": "fresh", "next": "credit" }, { "next": "heads" }]
+        },
+        {
+          "id": "heads",
+          "steps": [
+            { "who": "dispatch", "say": "Twelve, is he in a diaper?", "gap": 0.6 },
+            { "who": "officer", "say": "How do you know that?", "gap": 0.7 },
+            { "who": "dispatch", "say": "You're live.", "gap": 0.6 },
+            { "who": "dispatch", "say": "He needs a fresh one before he goes in a car.", "gap": 0.7 },
+            { "who": "officer", "say": "He's in cuffs.", "gap": 0.6 },
+            { "who": "dispatch", "say": "Then he's gonna need help.", "gap": 0.8 }
+          ],
+          "fork": {
+            "choices": [
+              { "label": "Ask the crew", "say": "Does one of you guys want to-", "next": "crew" },
+              { "label": "Ask Fourteen", "say": "Fourteen, you busy?", "next": "ask14" }
+            ],
+            "silence": { "after": 9, "next": "crew" }
+          }
+        },
+        {
+          "id": "crew",
+          "steps": [
+            { "who": "brant", "say": "I'm on camera.", "gap": 0.1 },
+            { "who": "kiki", "say": "I'm the camera.", "gap": 0.3 },
+            { "who": "lorraine", "say": "I'm retired.", "gap": 0.5 },
+            { "who": "officer", "say": "Fourteen?", "gap": 0.8 }
+          ],
+          "next": "lid"
+        },
+        { "id": "ask14", "steps": [{ "who": "unit14", "say": "Super busy.", "gap": 0.5 }], "next": "lid" },
+        {
+          "id": "lid",
+          "steps": [
+            { "who": "unit14", "say": "What if you just put the new one on top?", "gap": 0.9 },
+            { "who": "officer", "say": "On top of the old one?", "gap": 0.5 },
+            { "who": "unit14", "say": "Like a lid.", "gap": 0.6 },
+            { "wait": 1.8 },
+            { "cam": "off", "later": "Four minutes later" },
+            { "wait": 0.6 },
+            { "act": { "who": "driver", "unwear": "diaperFull", "wear": "diaperLid" } },
+            { "flag": "lid" },
+            { "sound": "crinkle" },
+            { "wait": 0.6 },
+            { "sound": "crinkle" },
+            { "cam": "on" },
+            { "wait": 1.0 },
+            { "who": "officer", "say": "Dispatch, Twelve. We doubled up.", "gap": 0.5 },
+            { "who": "dispatch", "say": "Copy. Double.", "gap": 0.8 }
+          ],
+          "next": "credit"
+        },
+        {
+          "id": "credit",
+          "steps": [
+            { "act": { "who": "brant", "do": "stand", "to": "officer" } },
+            { "who": "brant", "say": "Can you say our name when you walk him out?", "gap": 0.6 },
+            { "who": "officer", "say": "What?", "gap": 0.4 },
+            { "who": "brant", "say": "Like, \"thanks to Porch Light Patrol.\"", "gap": 0.4 }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Thanks to Porch Light Patrol",
+                "say": "Thanks to Porch Light Patrol.",
+                "next": "thanks"
+              },
+              { "label": "No", "say": "No.", "next": "no" },
+              { "label": "Get it wrong", "say": "Thanks to, uh. Night Light.", "next": "wrong" }
+            ],
+            "silence": { "after": 9, "next": "no" }
+          }
+        },
+        {
+          "id": "thanks",
+          "steps": [{ "who": "kiki", "say": "Sorry. Can we go again? He crinkled.", "gap": 0.6 }],
+          "next": "go"
+        },
+        {
+          "id": "no",
+          "steps": [{ "who": "brant", "say": "Okay. I'm gonna put that you did.", "gap": 0.8 }],
+          "next": "go"
+        },
+        {
+          "id": "wrong",
+          "steps": [
+            { "who": "brant", "say": "Porch Light.", "gap": 0.3 },
+            { "who": "officer", "say": "That's what I said.", "gap": 0.3 }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "go",
+          "steps": [
+            { "who": "driver", "say": "Do I get the rest of them back?", "gap": 0.7 },
+            { "who": "officer", "say": "Walk.", "gap": 0.8 },
+            { "cam": "off", "later": "Six minutes later, out front" },
+            { "wait": 0.6 },
+            { "place": { "officer": "curb", "driver": "unitDoor" }, "look": "unitSeat", "clock": "22:54:10" },
+            { "act": { "piece": "bags", "set": "here" } },
+            { "do": "load" },
+            { "act": { "who": "driver", "do": "backSeatAway", "face": "sulking" } },
+            { "cam": "on" },
+            { "flag": "inCar" },
+            { "sound": "crinkle" },
+            { "wait": 1.4 },
+            { "who": "unit14", "say": "Twelve, which car is he in?", "gap": 0.4 },
+            { "who": "officer", "say": "The close one.", "gap": 0.5 },
+            { "who": "unit14", "say": "Which close one?", "gap": 0.7 },
+            { "wait": 1.6 },
+            { "who": "unit14", "say": "Is that my car?", "gap": 0.3 },
+            { "who": "officer", "say": "You said that wasn't you.", "gap": 0.6 },
+            { "wait": 1.6 },
+            { "who": "unit14", "say": "Did you put a bag down?", "gap": 0.3 },
+            { "who": "officer", "say": "I put four bags down.", "gap": 0.5 },
+            { "sound": "crinkle" },
+            { "who": "unit14", "say": "My lunch is back there.", "gap": 1.0 },
+            { "act": { "who": "driver", "do": "backSeat", "face": "caught" } },
+            { "who": "officer", "say": "Sir, do you see a lunch?", "gap": 0.7 },
+            { "wait": 1.2 },
+            { "who": "driver", "say": "I'm on it.", "gap": 0.4 }
+          ],
+          "fork": {
+            "choices": [
+              { "label": "It was the close one", "say": "It was the close one, man.", "next": "close" },
+              { "label": "What kind of sandwich?", "say": "What kind of sandwich?", "next": "kind" },
+              { "label": "Say nothing", "next": "quiet" }
+            ],
+            "silence": { "after": 9, "next": "report" }
+          }
+        },
+        {
+          "id": "close",
+          "steps": [{ "who": "unit14", "say": "I was right there. I was watching you do it.", "gap": 0.8 }],
+          "next": "report"
+        },
+        {
+          "id": "kind",
+          "steps": [
+            { "who": "unit14", "say": "Egg.", "gap": 0.8 },
+            { "who": "officer", "say": "Then nobody's gonna know.", "gap": 0.7 }
+          ],
+          "next": "report"
+        },
+        {
+          "id": "quiet",
+          "steps": [{ "wait": 1.8 }, { "who": "unit14", "say": "He can have it.", "gap": 0.4 }],
+          "next": "report"
+        },
+        {
+          "id": "report",
+          "steps": [
+            { "wait": 1.0 },
+            { "who": "dispatch", "say": "Twelve, for the report. How many diapers?", "gap": 0.4 }
+          ],
+          "fork": {
+            "choices": [
+              { "label": "Eighteen", "say": "Eighteen.", "next": "eighteen" },
+              { "label": "Seventeen, and one in use", "say": "Seventeen. And one in use.", "next": "sevent" },
+              { "label": "Several", "say": "Put several.", "next": "several" }
+            ],
+            "silence": { "after": 9, "next": "eighteen" }
+          }
+        },
+        {
+          "id": "eighteen",
+          "steps": [
+            { "who": "dispatch", "say": "I've got seventeen on the sheet.", "gap": 0.8 },
+            { "who": "officer", "say": "He's wearing one.", "gap": 0.5 }
+          ],
+          "next": "wearing"
+        },
+        {
+          "id": "sevent",
+          "steps": [{ "who": "dispatch", "say": "There's no box for in use.", "gap": 0.8 }],
+          "next": "wearing"
+        },
+        {
+          "id": "several",
+          "steps": [
+            { "who": "dispatch", "say": "It wants a number.", "gap": 0.8 },
+            { "who": "officer", "say": "Eighteen.", "gap": 0.8 }
+          ],
+          "next": "wearing"
+        },
+        {
+          "id": "wearing",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "The one he has on. Is that property, or is that clothing?",
+              "gap": 0.7
+            },
+            { "wait": 1.0 },
+            { "who": "officer", "say": "What does section nine say?", "gap": 0.4 },
+            { "who": "dispatch", "say": "Section nine says see section four.", "gap": 1.0 },
+            { "who": "officer", "say": "What's section four?", "gap": 0.5 },
+            { "who": "dispatch", "say": "Towels.", "gap": 1.1 },
+            { "flag": "bookedLid", "if": "lid" },
+            { "flag": "bookedSlip", "if": "slipped" },
+            { "flag": "booked" },
+            { "wait": 2.2 }
+          ],
+          "end": 2.5,
+          "reason": "cleared"
+        }
+      ]
+    },
+    {
+      "id": "rough",
+      "within": 16,
+      "if": ["broke:room", "!cuffed", "!down"],
+      "ignores": ["gun", "order", "cuffed", "hit", "tased"],
+      "start": "a",
+      "acted": true,
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            { "wait": 2.6 },
+            { "do": "getUp" },
+            { "act": { "who": "driver", "face": "hurt" } },
+            { "who": "driver", "say": "Okay! Okay. It's worse now.", "gap": 0.5 },
+            { "who": "officer", "say": "On your knees.", "gap": 0.5 },
+            { "do": "kneel" },
+            { "sound": "crinkle" },
+            { "who": "brant", "say": "Are you gonna cuff him?", "gap": 1.6 },
+            { "until": "cuffed", "max": 40 }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "rough2",
+      "within": 16,
+      "if": ["broke:rough", "!cuffed", "!down"],
+      "ignores": ["gun", "order", "cuffed", "hit", "tased"],
+      "start": "a",
+      "acted": true,
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            { "wait": 2.6 },
+            { "do": "getUp" },
+            { "act": { "who": "driver", "face": "hurt" } },
+            { "who": "driver", "say": "Okay! Okay. It's worse now.", "gap": 0.5 },
+            { "who": "officer", "say": "On your knees.", "gap": 0.5 },
+            { "do": "kneel" },
+            { "sound": "crinkle" },
+            { "who": "brant", "say": "Are you gonna cuff him?", "gap": 1.6 },
+            { "until": "cuffed", "max": 40 }
+          ],
+          "done": true
+        }
+      ]
+    }
+  ],
+  "intro": "Citizens holding a man on Cobbler Court."
+}

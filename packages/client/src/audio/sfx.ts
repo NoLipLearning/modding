@@ -771,6 +771,20 @@ export const sfx = {
       noiseHit(d, 0.03, 2600, 900, 0.4, 'bandpass', 1.4, start);
     }
   },
+  /** A diaper on the move: thin plastic, three uneven rustles. */
+  crinkle(at?: Vec3) {
+    log('crinkle');
+    const d = out(at);
+    for (const [start, len, vol] of [
+      [0, 0.09, 0.3],
+      [0.13, 0.05, 0.2],
+      [0.24, 0.12, 0.34],
+      [0.42, 0.06, 0.18],
+    ] as const) {
+      noiseHit(d, len, 5200, 3000, vol, 'bandpass', 0.9, start);
+      noiseHit(d, len * 0.4, 7600, 5200, vol * 0.6, 'highpass', 0.7, start + len * 0.5);
+    }
+  },
   /** Petrol catching: a soft heavy whoomp, then air rushing in. */
   fireUp(at?: Vec3) {
     log('fireUp');

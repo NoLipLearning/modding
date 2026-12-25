@@ -37,7 +37,7 @@ export const REAL_SOURCES: Readonly<Record<string, readonly { title: string; url
 };
 
 /** Real Calls with no video listed: left out on purpose. */
-export const UNLISTED: readonly string[] = ['real-third-time-today'];
+export const UNLISTED: readonly string[] = ['real-third-time-today', 'real-in-use'];
 
 /** One line per Real Call: its name, and the video behind it. */
 export function showRealSources(root: HTMLElement, calls: readonly Incident[]): void {

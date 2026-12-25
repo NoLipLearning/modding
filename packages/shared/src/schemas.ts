@@ -830,6 +830,11 @@ export const IncidentSchema = z
       .strict()
       .optional(),
     /**
+     * The officer's patrol car is a real car at the level's `patrolCar` point, standing at `yaw` with its
+     * lights on: somebody in cuffs can be put in the back of it (`{ "do": "load" }`).
+     */
+    unitCar: z.object({ yaw: z.number() }).strict().optional(),
+    /**
      * Raccoons (see sim `critters.ts`): `count` in the whole call, `up` at most at once. They sit round the
      * `spots` until the call raises the flag `flood` or one is hurt, then more run in at `from`. The flag
      * `kibble` drops food by the main person; `goHome` sends them off for good. `raccoonsDone` is raised
