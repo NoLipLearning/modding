@@ -182,7 +182,7 @@ function squareOf(geo: THREE.BufferGeometry): THREE.BufferGeometry {
   return had.box;
 }
 
-function paint(g: THREE.BufferGeometry, c: THREE.Color): void {
+export function paint(g: THREE.BufferGeometry, c: THREE.Color): void {
   const col = new Float32Array(g.attributes.position!.count * 3);
   for (let i = 0; i < col.length; i += 3) {
     col[i] = c.r;
@@ -252,14 +252,18 @@ function paletteMaterial(flat: boolean): THREE.MeshToonMaterial {
 
 /**
  * Whether a material is nothing but a colour on the toon ramp (so it can become vertex colour),
- * and if so whether it is faceted. null when it has a texture, glows, blends or draws specially.
+ * and if so whether it is faceted. null when it has a texture, glows (unless `mayGlow`), blends or draws specially.
  */
-function plainFlat(mat: THREE.Material): boolean | null {
+export function plainFlat(
+  mat: THREE.Material,
+  side: THREE.Side = THREE.FrontSide,
+  mayGlow = false,
+): boolean | null {
   const t = mat as THREE.MeshToonMaterial;
   if (!t.isMeshToonMaterial || mat.constructor !== THREE.MeshToonMaterial) return null;
   if (t.map || t.alphaMap || t.normalMap || t.bumpMap || t.lightMap || t.aoMap || t.emissiveMap) return null;
   if (t.displacementMap || t.vertexColors || t.wireframe) return null;
-  if (t.transparent || t.opacity !== 1 || t.alphaTest !== 0 || t.side !== THREE.FrontSide) return null;
+  if (t.transparent || t.opacity !== 1 || t.alphaTest !== 0 || t.side !== side) return null;
   if (
     !t.depthWrite ||
     !t.depthTest ||
@@ -268,7 +272,7 @@ function plainFlat(mat: THREE.Material): boolean | null {
     t.depthFunc !== THREE.LessEqualDepth
   )
     return null;
-  if (t.emissive.r + t.emissive.g + t.emissive.b > 0) return null;
+  if (!mayGlow && t.emissive.r + t.emissive.g + t.emissive.b > 0) return null;
   if (t.gradientMap !== toonGradient() || !t.fog || !t.toneMapped) return null;
   if (t.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile) return null;
   return (t as THREE.MeshToonMaterial & { flatShading: boolean }).flatShading;

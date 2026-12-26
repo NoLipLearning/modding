@@ -18,6 +18,7 @@ import { signFaces, signTexture, stripeTexture } from './signKit';
 import { STYLE_LIGHT, toonUnique, type NightLook } from './style';
 import { TOWN_ENVS, type BigGun, type Level, type LevelEnv } from '@ci/shared';
 import { loadCityModel, loadStreetProp } from './assets';
+import { glueProps, roomUpClose, ROOMS, upClose } from './streetProps';
 import { buildCar, type CarParams, type CarView } from './car';
 import { buildInterior } from './interiorView';
 import { buildWorldDetail } from './worldDetail';
@@ -289,6 +290,8 @@ export function buildLevelView(
   const riders: THREE.Group[] = [];
   /** The call has a barrier that moves: the town's own is hidden near it. */
   let movingArm = false;
+  /** Street props on their way: glued together once the last one is here. */
+  const loose: Promise<THREE.Group | null>[] = [];
   const scatter = new Scatter();
   const hash2 = (a: number, b: number) => {
     const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
@@ -380,13 +383,15 @@ export function buildLevelView(
         const name = String(prm.model);
         // These come apart when they are hit: `messView.ts` draws them.
         if (name === 'hydrant' || name === 'fruit_stand') break;
-        void loadStreetProp(name, maxAniso).then((m) => {
-          if (!m || disposed) return;
-          m.position.set(x, y, z);
-          m.rotation.y = p.rotY ?? 0;
-          if (p.scale) m.scale.multiplyScalar(p.scale);
-          root.add(m);
-        });
+        loose.push(
+          loadStreetProp(name, maxAniso).then((m) => {
+            if (!m) return null;
+            m.position.set(x, y, z);
+            m.rotation.y = p.rotY ?? 0;
+            if (p.scale) m.scale.multiplyScalar(p.scale);
+            return m;
+          }),
+        );
         break;
       }
       case 'block': {
@@ -423,6 +428,7 @@ export function buildLevelView(
         piece.group.scale.setScalar(Number(prm.scale ?? 1));
         piece.group.visible = !prm.gone;
         if (p.id) pieces.push({ id: p.id, view: piece, hidden: !!prm.gone });
+        if (ROOMS.has(String(prm.model))) root.add(roomUpClose(piece.group));
         if (prm.rides) riders.push(piece.group);
         if (prm.model === 'crossingArm') movingArm = true;
         break;
@@ -438,6 +444,14 @@ export function buildLevelView(
     }
   }
   scatter.flush(root);
+  if (loose.length)
+    void Promise.all(loose).then((all) => {
+      if (!disposed)
+        glueProps(
+          all.filter((m) => m !== null),
+          root,
+        );
+    });
   const detail = only ? null : buildWorldDetail(level, root, maxAniso, props);
   props.flush(root, true, level.interior ? BUILT_UP : undefined);
   let armHidden = false;
@@ -539,7 +553,7 @@ export function buildLevelView(
     const g = new THREE.Group();
     g.position.set(d.hinge.x, 0, d.hinge.z);
     g.rotation.y = d.rotY + (d.open ? d.openAngle : 0);
-    if (d.bars) g.add(cellDoor(d.width));
+    if (d.bars) g.add(upClose(cellDoor(d.width)));
     else if (d.kind === 'gate') {
       for (const fy of [0.4, 0.9])
         mesh(new THREE.BoxGeometry(d.width, 0.07, 0.05), fence, V(d.width / 2, fy, 0), g);

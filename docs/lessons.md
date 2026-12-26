@@ -128,6 +128,9 @@ costs you time, in the form "do this, because that happened".
 - Anything merged by material alone is one mesh the size of the town, so it is drawn whichever way you look (Dec 23): shelf goods, cushions and
   240 unused blood splashes made up half of every view on Low. Cut merged piles with `tiles()` in `batch.ts`, keep an instanced mesh's `count` at what
   is in use, and give small rounded boxes to `Batch`, which draws them square past 44 m. `npx playwright test townBudget` shows the numbers.
+- Blender props come in three to eight colours, and each colour is a draw (Dec 26: 90 new ones made Main Street 17% dearer). Whatever never moves goes
+  through `glueProps`, small things on the ground through `glueLitter`, and the furniture of a building in the town goes in `ROOMS` so that nobody pays
+  for it from down the road (all in `render/streetProps.ts`). A merged glow has to follow `emissiveIntensity`, or daylight can't switch it off.
 - A browser test that waits a number of milliseconds is a coin toss on a slow machine (Dec 25): one picture can take seconds there, so nothing had been
   drawn yet, or a note that is up for five seconds had already gone. Wait for pictures (`drawnFrames` in `e2e/fixtures.ts`), run the game's own clock
   with `advance`, and write down what appears instead of looking for it later. Use a 320 x 180 window when only numbers matter.

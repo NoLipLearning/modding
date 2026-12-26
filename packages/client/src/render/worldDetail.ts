@@ -9,6 +9,7 @@ import { KERB } from './groundKit';
 import { BUSH, Scatter, addBin, addChainLink, addMailbox, addPlanter } from './streetKit';
 import { slabTex } from './worldTex';
 import { itemParts, type ItemKind } from './itemModels';
+import { glueLitter } from './streetProps';
 import { metreBox } from './batch';
 import { levelGeometry, seededRng, type Level } from '@ci/shared';
 import { std } from './materials';
@@ -571,6 +572,7 @@ export function buildWorldDetail(
     'licence',
     'phone',
   ];
+  const dropped: { mat: THREE.Material; geo: THREE.BufferGeometry }[] = [];
   for (const a of strips) {
     const w = a.maxX - a.minX;
     const d = a.maxZ - a.minZ;
@@ -581,10 +583,13 @@ export function buildWorldDetail(
       const z = a.minZ + 0.3 + rand() * Math.max(0.1, d - 0.6);
       const ry = rand() * Math.PI * 2;
       const tip = (k === 'bottle' || k === 'can') && rand() < 0.5;
-      for (const part of itemParts(k))
-        solid.add(part.mat, part.geo, x, tip ? 0.034 : 0.012, z, { ry, rz: tip ? Math.PI / 2 : 0 });
+      const put = new THREE.Matrix4()
+        .makeRotationFromEuler(new THREE.Euler(0, ry, tip ? Math.PI / 2 : 0, 'YXZ'))
+        .setPosition(x, tip ? 0.034 : 0.012, z);
+      for (const part of itemParts(k)) dropped.push({ mat: part.mat, geo: part.geo.applyMatrix4(put) });
     }
   }
+  glueLitter(dropped, out);
   // Leaves and litter: one instanced quad mesh scattered over sidewalks and gutters.
   const spots: { x: number; z: number; kind: number }[] = [];
   for (const a of strips) {
