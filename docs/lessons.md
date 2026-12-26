@@ -381,3 +381,9 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 - Two people who answer each other need their lines matched by number; two lists drawn from freely gave "Split up!" and "Yes, they can!" (Dec 26).
 - Whose bodycam a co-op replay shows is decided in `packages/director/src/partnerCams.ts` (Dec 26). An event it does not know (`subjectOf`, `WORTH`) gets no
   camera: a new event worth seeing has to be added there, with who or what it happens to. Until then it only ever looked at the main suspect, and through walls.
+- **A voice call rings more than once** (Dec 26): the co-op voice link made one offer, and a friend who was not on the call yet (still in the lobby, reloading)
+  threw it away, so the two never heard each other. Whoever starts says hello, and the other side rings again. The same goes for any message two browsers need: ask what happens
+  when the other one is not listening yet.
+- **A dent needs corners to bend** (Dec 26): the ambulance and fire engine have a few very large flat sheets, so `dents.ts` cuts them finer near a hit first. Layers a finger
+  apart (paint, frame, glass) must get the same smooth push, or the paint comes out through the windscreen.
+- Anyone who gets up off a knee must be up before they move (`UP` in `driver/shootout.ts`): kneeling legs take no steps, so they slide. `npm run film -- patrol` films between calls.

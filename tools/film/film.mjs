@@ -3,6 +3,7 @@
  *   npm run film -- traffic-stop                      20 seconds from the start of the call, as the player sees it
  *   npm run film -- bank-heist --from 40 --for 10     only seconds 40 to 50
  *   npm run film -- traffic-stop --view side --who suspect --js 'CODE'
+ *   npm run film -- patrol --js 'CODE'                driving round town between calls
  *
  *   --seed 2 --bot 2 (or none) --style impatient --time night --mode comply|flee|...   what happens
  *   --partner               a second officer is on the call (he stands where he is put with --js or --at)

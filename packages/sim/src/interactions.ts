@@ -82,10 +82,7 @@ export const canCuff = (w: World): boolean => {
   );
 };
 export const canTakedown = (w: World): boolean =>
-  w.officer.alive &&
-  distDriver(w) < 1.7 &&
-  TAKEDOWN_CHANCE[w.driver.state] !== undefined &&
-  handsReach(w);
+  w.officer.alive && distDriver(w) < 1.7 && TAKEDOWN_CHANCE[w.driver.state] !== undefined && handsReach(w);
 export const canSecure = (w: World): boolean =>
   w.officer.alive && w.groundGun.visible && dist2d(w.officer.pos, w.groundGun.pos) < 1.6;
 export const canAid = (w: World): boolean =>

@@ -6,7 +6,7 @@ export async function begin({ call, seed, time, mode, site, bot, style, js, clea
   const ci = window.__ci;
   window.__reseed(7);
   ci.start({
-    mission: call,
+    ...(call === 'patrol' ? { shift: { length: 3600 } } : { mission: call }),
     seed,
     ...(crew > 1 ? { officers: ['Partner', 'Third', 'Fourth'].slice(0, crew - 1) } : {}),
     time,
