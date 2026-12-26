@@ -31,6 +31,7 @@ import { hurtUnsaid, leaveIt, mayLeave } from './closing';
 import { DT, type DriverState, type PlayerInput, type World } from './types';
 import { secretToUse, useSecret } from './secrets';
 import { spikeHint, useSpikes } from './spikes';
+import { alight, extinguisherHint, takeExtinguisher } from './extinguisher';
 import { hoseHint, takeHose } from './hoseHold';
 import { reviveHint, updateOfficerDown } from './officerDown';
 import { sceneHasCall, sceneUse, talkedOut, useScene } from './scene';
@@ -71,6 +72,8 @@ export const canCuff = (w: World): boolean => {
   return (
     w.officer.alive &&
     distDriver(w) < 1.9 &&
+    // Put him out first.
+    !alight(w.driver) &&
     (s === 'prone' ||
       s === 'kneeling' ||
       // Locked to something, he can't kneel: hands up is as far as he can go.
@@ -184,6 +187,7 @@ function useHintNow(w: World): string | null {
   }
   if (w.officer.seated) return carHint(w);
   if (w.officer.hose) return hoseHint(w);
+  if (w.officer.ext) return extinguisherHint(w);
   const up = reviveHint(w);
   if (up) return up;
   if (w.critters && onMate(w)) return 'F  Pull the raccoon off your partner!';
@@ -208,6 +212,8 @@ function useHintNow(w: World): string | null {
   if (canTakedown(w)) return 'F  Take down';
   const hose = hoseHint(w);
   if (hose) return hose;
+  const ext = extinguisherHint(w);
+  if (ext) return ext;
   if (canSendDog(w)) return `F  Send ${DOG_NAME}`;
   if (canPet(w)) return `F  Pet ${DOG_NAME}`;
   const spikes = spikeHint(w);
@@ -271,6 +277,8 @@ export function updateInteractions(world: World, input: PlayerInput): void {
     takedown(world);
   } else if (pressed && !canCuff(world) && takeHose(world)) {
     // Took a nozzle off the fire department.
+  } else if (pressed && !canCuff(world) && takeExtinguisher(world)) {
+    // Out of the trunk.
   } else if (pressed && !canCuff(world) && canSendDog(world)) {
     sendDog(world);
   } else if (pressed && !canCuff(world) && canPet(world)) {

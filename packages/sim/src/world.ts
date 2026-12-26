@@ -85,6 +85,7 @@ import { waysHash } from './fireWays';
 import { updateMess } from './mess';
 import { updateSmoke } from './smoke';
 import { updateFireCrew } from './fireCrew';
+import { holdExtinguisher } from './extinguisher';
 import { holdHose } from './hoseHold';
 import { asSuspect, nearestSuspect, targetSuspect } from './suspects';
 import { updateReactions } from './dialogue/beats';
@@ -645,7 +646,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       // The backup officer thinks for himself; everyone else is a player.
       // Plan 13: a grab for the gun takes over the officer's hands (and the use key) while it lasts.
       const keyed = o.ai ? backupInput(world, o) : actInput(world, i, inputs[i] ?? idleInput(o));
-      const input = holdHose(world, updateGrab(world, i, keyed));
+      const input = holdExtinguisher(world, holdHose(world, updateGrab(world, i, keyed)));
       const seated = updateSeated(world, input);
       if (!seated) updateOfficerMovement(world, input);
       updateWounds(world, input);
@@ -957,6 +958,7 @@ export function stateHash(world: World): string {
         ]
       : []),
     ...world.doors.flatMap((x) => (x.sticky ? [x.open ? 1 : 0, x.wedgeUntil ?? -1, x.letGo ?? -1] : [])),
+    ...world.officers.flatMap((x) => (x.ext ? [x.ext.left, x.ext.next] : [])),
     ...(world.fires ?? []).flatMap((f) => [f.x, f.z, f.heat, f.outAt ?? -1]),
     ...(world.fireLines ?? []).flatMap((l) => [l.id, ...l.lit]),
     ...(world.fireWays ? waysHash(world.fireWays) : []),

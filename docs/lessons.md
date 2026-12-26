@@ -392,3 +392,7 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 - **A dent needs corners to bend** (Dec 26): the ambulance and fire engine have a few very large flat sheets, so `dents.ts` cuts them finer near a hit first. Layers a finger
   apart (paint, frame, glass) must get the same smooth push, or the paint comes out through the windscreen.
 - Anyone who gets up off a knee must be up before they move (`UP` in `driver/shootout.ts`): kneeling legs take no steps, so they slide. `npm run film -- patrol` films between calls.
+- **Three jobs at once needs a hub, not a chain** (Dec 26, gas station fire): a node with no steps holding only the choices, each job raising its flag and
+  coming straight back. The first version waited for the truck to arrive before anybody could roll the man over, so two officers stood and watched.
+- A left hand in `gestureKeys.ts` is written as a right one in a mirror: a positive x is to the LEFT. With a minus it lands on top of the right hand and looks missing.
+- Powder and spray that come in a stream need thin puffs: ten at 0.42 on top of each other were a solid white ball (`thick` in `sprayMist.ts`).

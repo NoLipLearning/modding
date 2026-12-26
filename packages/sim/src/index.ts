@@ -244,6 +244,7 @@ export {
   type Fight,
   type FireCrew,
 } from './fireCrew';
+export { EXTINGUISHER } from './extinguisher';
 export { HOSE, NOZZLE, nozzleFight, hoseToTake, type HeldHose, type HoseHold } from './hoseHold';
 export { crewPose, CHOP_S, THROW_AT, type CrewAct } from './fireCrewPose';
 export { FIRE_RADIO, FIRE_YELLS, FIRE_SEX, SMOKE_LINES } from './fireCrewLines';

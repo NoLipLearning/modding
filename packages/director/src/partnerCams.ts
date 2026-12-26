@@ -138,6 +138,10 @@ function subjectOf(e: SimEvent): string | Vec3 | undefined {
     case 'crash':
     case 'rammed':
       return e.pos;
+    case 'extinguisher':
+      return e.phase === 'puff' ? e.b : undefined;
+    case 'heave':
+      return suspect;
     case 'critterHit':
     case 'k9Hit':
       return e.p;
@@ -179,6 +183,8 @@ const WORTH: Partial<Record<SimEvent['type'], number>> = {
   getUp: 3,
   critterHit: 3,
   swarmBoom: 3,
+  extinguisher: 3,
+  heave: 4,
   speak: 2.5,
 };
 /** Better seen by the one who does it, and better seen by somebody else (theirs is full of a shirt). */
