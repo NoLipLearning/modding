@@ -424,6 +424,8 @@ describe('cheap and in step', () => {
     const w = shiftWorld(s);
     w.cars = w.cars.filter((c) => !c.ai);
     run(s, 2);
+    // (The people in the courthouse and the jail have a post instead of errands.)
+    w.walkers = w.walkers.filter((p) => !p.post);
     const timers = new Set(w.walkers.map((p) => p.life!.think.toFixed(2)));
     expect(timers.size).toBeGreaterThanOrEqual(w.walkers.length - 2);
     // Each walker's own dice, not the world's: starts differ walker to walker.
@@ -447,11 +449,10 @@ describe('cheap and in step', () => {
       expect(JSON.stringify(wa.walkers.map((p) => p.life))).toBe(
         JSON.stringify(wb.walkers.map((p) => p.life)),
       );
-      expect(wa.walkers.every((p) => p.life)).toBe(true);
+      expect(wa.walkers.every((p) => p.post || p.life)).toBe(true);
       // Plain data: it survives a snapshot round trip.
-      expect(JSON.parse(JSON.stringify(wa.walkers.map((p) => p.life)))).toEqual(
-        wa.walkers.map((p) => p.life),
-      );
+      const lives = wa.walkers.flatMap((p) => (p.life ? [p.life] : []));
+      expect(JSON.parse(JSON.stringify(lives))).toEqual(lives);
     }
   });
 });
