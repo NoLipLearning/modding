@@ -347,6 +347,8 @@ const PREVIEW_ONLY: Record<string, string[]> = {
   '../src/preview/medics.ts': ['issueCommand', 'stagePatient'],
   // The staged menu films: poses it makes itself, no world.
   '../src/preview/menuFilm.ts': ['POSE_KEYS', 'pose'],
+  // Eric's preview clips (Dec 24): poses it makes itself, no world.
+  '../src/preview/picks/kit.ts': ['forwardKinematics', 'pose'],
 };
 /** Preview pages that stand people and cars somewhere before filming. Never the game's own files. */
 const PREVIEW_STAGES = ['../src/preview/fleet.ts', '../src/preview/carHit.ts', '../src/preview/bank.ts'];
