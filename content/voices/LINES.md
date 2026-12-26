@@ -152,7 +152,6 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | copy-unit-12-hes-on-foot-0467e3 | Copy, Unit 12. He's on foot with a box of donuts. We'll look for him. |
 | copy-unit-12-hes-on-foot-9d30e0 | Copy, Unit 12. He's on foot. He's eighty-one, he can't have gotten far. |
 | copy-unit-12-medic-7-has-007f82 | Copy, Unit 12. Medic 7 has cleared. Starting another unit. |
-| copy-unit-12-medic-7-is-7e2b49 | Copy, Unit 12. Medic 7 is en route to you, about forty-five seconds out. |
 | copy-unit-12-medic-7-is-7e6160 | Copy, Unit 12. Medic 7 is still en route, about 5 seconds out. |
 | copy-unit-12-medic-7-is-a07b0b | Copy, Unit 12. Medic 7 is still en route, about 15 seconds out. |
 | copy-unit-12-no-units-available-589b1c | Copy, Unit 12. No units available right now. Hold what you have. |
