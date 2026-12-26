@@ -27,6 +27,8 @@ export function bindCoopPanel(
     start(): void;
     /** Host only: a Patrol Shift for the whole room instead of one call. */
     startShift(): void;
+    /** Host only: free roam for the whole room. */
+    startRoam(): void;
     /** Host only, once this computer has found the secret horde: Mandatory Overtime for the whole room. */
     startHorde(): void;
     hordeFound(): boolean;
@@ -124,6 +126,7 @@ export function bindCoopPanel(
   });
   $('coopStart').addEventListener('click', () => on.start());
   $('coopShift').addEventListener('click', () => on.startShift());
+  $('coopRoam').addEventListener('click', () => on.startRoam());
   $('coopHorde').addEventListener('click', () => on.startHorde());
   $('coopBack').addEventListener('click', () => {
     wait('Getting you back in…');
@@ -166,6 +169,7 @@ export function bindCoopPanel(
     start.hidden = !coop.isHost || coop.status === 'playing';
     start.textContent = coop.status === 'lobby' ? 'Start the call together' : 'Run the call again';
     $('coopShift').hidden = start.hidden;
+    $('coopRoam').hidden = start.hidden;
     // The horde stays a secret: the button shows only for a host who has already found it.
     $('coopHorde').hidden = start.hidden || !on.hordeFound();
     $('coopCallField').hidden = start.hidden;

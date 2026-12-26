@@ -272,9 +272,14 @@ export function updateSights(
   const o = shift.patrol.officers[0]!;
   const near = walkers
     .map((w, i) => ({ w, i, d: Math.hypot(w.pos.x - o.pos.x, w.pos.z - o.pos.z) }))
-    .filter((x) => !x.w.down && !x.w.post && x.w.job === undefined && x.d >= SIGHT_NEAR && x.d <= SIGHT_FAR);
+    .filter(
+      (x) =>
+        !x.w.down && !x.w.post && !x.w.stop && x.w.job === undefined && x.d >= SIGHT_NEAR && x.d <= SIGHT_FAR,
+    );
   if (!fresh.length) {
-    shift.nextSightAt = Infinity;
+    // Free roam has no end to it, so the odd sights come round again.
+    if (shift.opts.freeRoam) seen.length = 0;
+    shift.nextSightAt = shift.opts.freeRoam ? shift.t + 60 : Infinity;
     return;
   }
   if (!near.length) {

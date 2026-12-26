@@ -4,6 +4,7 @@
  * not a number, a review that makes no sense, two runs of the same seed and inputs that disagree,
  * someone outside the map, a car driving through a person, or a call that never ends. `tools/chaos.ts` runs it over every call type many times.
  */
+import { offStreet } from './streetStop';
 import type { Incident, Level, TimeOfDay, Vec3 } from '@ci/shared';
 import { COMMANDS } from './commands';
 import { toRecording } from './recorder';
@@ -348,7 +349,7 @@ export function sanity(w: World): [ChaosProblemKind, string][] {
       pos: c.pos,
       up: c.state !== 'gone' && c.state !== 'down',
     })),
-    ...w.walkers.map((x, k) => ({ what: `walker ${k}`, pos: x.pos, up: !x.down })),
+    ...w.walkers.map((x, k) => ({ what: `walker ${k}`, pos: x.pos, up: !x.down && !offStreet(x) })),
   ];
   const lost = people.find((p) => outside(p.pos)) ?? null;
   if (lost) out.push(['outOfMap', `${lost.what} at ${fmt(lost.pos)}`]);

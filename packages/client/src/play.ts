@@ -1351,6 +1351,9 @@ export function createPlay(d: PlayDeps) {
             reaction(w, e, 'yelp', (p) => quietVoice(HIT_VOICES, driverAt(w, e), 0.9, 0.05, p));
         }
         break;
+      case 'streetCuffs':
+        sfx.cuff({ ...e.at, y: 1 });
+        break;
       case 'cuffed':
         sfx.cuff(driverAt(w, e));
         if (suspectOf(w, e).hp > 0)
@@ -1940,7 +1943,9 @@ export function createPlay(d: PlayDeps) {
         else if (mine) input.face(seatYaw(mine.car));
         lastCarYaw = mine ? mine.car.yaw : NaN;
         d.views.level.strobe(w.t);
-        d.views.level.shiftAt(shift ? shift.t / shift.length : undefined);
+        d.views.level.shiftAt(
+          shift ? (shift.opts.freeRoam ? (shift.t / 3600) % 1 : shift.t / shift.length) : undefined,
+        );
         gore.update(input.paused ? 0 : dt);
         d.views.flashes.update(dt);
         if (warmNext) {

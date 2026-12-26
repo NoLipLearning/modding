@@ -184,6 +184,8 @@ export type WorldOpts = {
    * bystanders, dispatch, objectives or recording; the incident is only a placeholder.
    */
   patrol?: boolean;
+  /** Free roam (with `patrol`): anybody on the street can be stopped and cuffed. */
+  freeRoam?: boolean;
   /** Two friends act out a call of their own on the empty map (with `patrol`; see `actScene.ts`). */
   act?: ActPick;
   /** Plan 13: the hidden horde arena, "Mandatory Overtime" (see `horde.ts`). */
@@ -1037,6 +1039,8 @@ export type Walker = {
   post?: import('./residents').Post;
   /** Sitting up on something: this far off the ground (m). */
   up?: number;
+  /** Free roam: stopped by an officer, or in cuffs (see `streetStop.ts`). */
+  stop?: import('./streetStop').Stop;
 };
 
 export type World = {
@@ -1101,6 +1105,10 @@ export type World = {
   cars: Vehicle[];
   /** Pedestrians on the patrol map (empty on a call). */
   walkers: Walker[];
+  /** Free roam: how many people have been stopped, how many dropped off, and who has something to say about it. */
+  stopsMade?: number;
+  booked?: number;
+  stopSays?: { wi: number; cue: 'stare' | 'bump'; t: number }[];
   /** Plan 16 N1: how many of `events` the people's memories have already heard. */
   brainAt?: number;
   /** Spike strips lying on the road (missing until one is laid). */

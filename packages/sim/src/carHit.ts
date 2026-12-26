@@ -1,3 +1,4 @@
+import { offStreet } from './streetStop';
 import { heightAt, type Vec3 } from '@ci/shared';
 import { HANDLER, dropPerson } from './bodies';
 import { civUp } from './civilians/ai';
@@ -85,7 +86,7 @@ export function onFoot(world: World): OnFoot[] {
   if (!world.opts.patrol)
     [world.driver, ...world.extras].forEach((d, i) => onFeet(d) && add('suspect', i, `suspect:${i}`, d.pos));
   world.civilians.forEach((c, i) => c.state !== 'gone' && c.state !== 'down' && add('civ', i, c.id, c.pos));
-  world.walkers.forEach((w, i) => !w.down && add('walker', i, walkerId(i), w.pos));
+  world.walkers.forEach((w, i) => !w.down && !offStreet(w) && add('walker', i, walkerId(i), w.pos));
   world.ems?.medics.forEach((m, i) => !m.gone && !m.down && !m.seat && add('medic', i, `medic:${i}`, m.pos));
   world.fireCrew?.men.forEach(
     (m, i) => !m.gone && !['down', 'fallen', 'tased'].includes(m.act) && add('fire', i, `fire:${i}`, m.pos),

@@ -288,6 +288,7 @@ export class Room {
         names: this.players.map((p) => p.name),
         ...(pick.shift?.length ? { length: pick.shift.length } : {}),
         ...(pick.shift?.pursuitRun ? { pursuitRun: true } : {}),
+        ...(pick.shift?.freeRoam ? { freeRoam: true } : {}),
         ...(pick.shift?.mods?.length ? { mods: cleanMods(pick.shift.mods) } : {}),
         driverMode: pick.driverMode ?? 'random',
         twists: 'random',

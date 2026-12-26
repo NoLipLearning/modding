@@ -65,7 +65,7 @@ export function showShiftReport(
     el(
       'div',
       'eyebrow',
-      `${shift.opts.daily ? `Daily shift ${shift.opts.daily}` : shift.opts.pursuitRun ? 'Spike Strip' : 'Patrol shift'} · ${mmss(shift.t)} · Paid Leave PD`,
+      `${shift.opts.daily ? `Daily shift ${shift.opts.daily}` : shift.opts.pursuitRun ? 'Spike Strip' : shift.opts.freeRoam ? 'Free roam' : 'Patrol shift'} · ${mmss(shift.t)} · Paid Leave PD`,
     ),
     el('h1', '', shift.endReason === 'End of shift.' ? 'Shift over' : shift.endReason.replace(/\.$/, '')),
   );
