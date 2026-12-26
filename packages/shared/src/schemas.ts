@@ -792,6 +792,18 @@ const ShooterStyleS = z.enum(SHOOTER_STYLES);
 /** What there is to do for more officers than the talk keeps busy (sim `crew.ts`, docs/scenes.md). */
 export const CrewSchema = z
   .object({
+    /**
+     * A fight that takes every officer there is: each has to pull somebody out of it ("driver" or a bystander's
+     * id) and stay with him. `label`: on the use key; `off`: what he says to that; `back`: when he is let go of.
+     */
+    pull: z
+      .record(z.string(), z.object({ label: z.string().max(40), off: z.string(), back: z.string() }).strict())
+      .optional(),
+    /**
+     * The flag that says the case is settled: until then the suspect waits between the talks, as long as
+     * somebody (with two officers or more) stays anywhere near him.
+     */
+    until: z.string().optional(),
     /** Who is sure to walk in with the third officer, the fourth...: a bystander's id, or `any` shared walk-on. */
     strangers: z.array(z.string()).max(3).optional(),
     /** Pieces of the stage an officer can pick up: raises the flag `id`, which a scene's choice asks for. */

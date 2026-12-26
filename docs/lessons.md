@@ -353,6 +353,12 @@ costs you time, in the form "do this, because that happened".
   hands (search, mind the door), not more talk. What the searcher finds has to pay off in the talk within a minute: at first
   it came at the very end of the call, two and a half minutes later. Play it through with one, three and four pretend officers and read the
   whole transcript: that showed quips nobody heard and a man called a lawyer before he had said he was one. New: `crew` in `docs/scenes.md`.
+- **Film a call with every officer moving, not only with officers put in place** (Dec 26). Tests that stood four officers exactly where they should be all
+  passed; four who walked in and pressed F showed a stray press throwing a man on the floor and ending it for everybody, a prompt that said the wrong
+  thing, and men dragged through the camera. `__ci.crew((w, oi) => input)` plays every officer on a call, with `npm run film -- CALL --crew 4 --js`.
+- People walk off in the middle of a talk. Test a call with officers who leave as soon as they have heard what they came for: the bar fight could not
+  be finished that way, alone either, because the talk they had left kept everybody else's from starting.
+- What a crew is for, in the order Eric gave (Dec 26): help together first, then split up, then put together what each of them heard.
 - Bodies are matched to people by their place in line. The game built them in the order of the file and the walk-ons turned up in another, so the
   stoner was drawn as the lawyer (Dec 26). Use `inPictureOrder` wherever bystanders are drawn.
 - A thing laid on the floor by numbers can be inside the furniture: the tooth was in the bar counter. `walkable(level, at, at)` in a test finds it.

@@ -42,6 +42,8 @@ import {
   type Recording,
   type Review,
   type Shift,
+  sceneChoices,
+  type PlayerInput,
   type World,
   ACT_S,
   actRole,
@@ -2198,6 +2200,18 @@ export function createApp(screen: HTMLCanvasElement) {
       /** Test only: a new-player bot plays from now on (null: the keyboard again), as a persona. */
       autopilot: (seed: number | null, persona: PersonaId = 'rookie') => {
         play.autopilot = seed === null ? null : rookieBot(seed, PERSONAS[persona] ?? PERSONAS.rookie);
+      },
+      /** Test only: every officer on the call played by `f` (film.mjs --crew), and what each could say now. */
+      crew: (f: ((w: World, oi: number) => Partial<PlayerInput>) | null) => {
+        play.crewInput = f;
+      },
+      choicesOf: (oi: number) => {
+        const w = play.world!;
+        const was = w.officer;
+        w.officer = w.officers[oi]!;
+        const open = sceneChoices(w);
+        w.officer = was;
+        return open;
       },
       /** Test only: the seeds the next runs started from the menu get, in order. */
       pinSeeds: (seeds: number[]) => {

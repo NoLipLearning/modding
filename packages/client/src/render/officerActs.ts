@@ -25,6 +25,7 @@ export type OfficerAct = {
 
 const HANDS_ON = new Set<SimEvent['type']>([
   'search',
+  'pulled',
   'cuffed',
   'aid',
   'bandaged',

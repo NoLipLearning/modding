@@ -315,32 +315,77 @@
       "done": {
         "any": [
           {
-            "event": "cmd",
-            "where": {
-              "group": "order"
-            }
+            "flag": "brokenUp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "other",
+      "text": "Get one of the two outside, and keep one inside",
+      "done": {
+        "any": [
+          {
+            "flag": "apart"
           },
           {
-            "event": "cmd",
+            "event": "civilianLeft",
             "where": {
-              "group": "talk"
+              "id": "otherMan"
             }
+          }
+        ]
+      },
+      "failed": {
+        "event": "civilianHit",
+        "where": {
+          "id": "otherMan"
+        }
+      }
+    },
+    {
+      "id": "hear",
+      "text": "Hear both of them out",
+      "now": "apart",
+      "done": {
+        "all": [
+          {
+            "flag": "heardHis"
           },
           {
-            "event": "speak",
-            "where": {
-              "who": "officer",
-              "to": "driver"
-            }
+            "flag": "heardNose"
+          }
+        ]
+      }
+    },
+    {
+      "id": "proof",
+      "text": "Find out who is lying: the video, the bartender, the floor",
+      "optional": true,
+      "now": "apart",
+      "done": {
+        "any": [
+          {
+            "flag": "video"
+          },
+          {
+            "flag": "heardBar"
           }
         ]
       }
     },
     {
       "id": "custody",
-      "text": "Detain the aggressor",
+      "text": "Tell the bartender who is getting charged, then tell them",
       "done": {
-        "event": "cuffed"
+        "any": [
+          {
+            "event": "cuffed"
+          },
+          {
+            "flag": "settled"
+          }
+        ]
       },
       "failed": {
         "any": [
@@ -360,22 +405,37 @@
             "event": "officerDown"
           }
         ]
+      },
+      "now": "heardBoth"
+    },
+    {
+      "id": "search",
+      "text": "Look over the floor",
+      "optional": true,
+      "done": {
+        "any": [
+          {
+            "flag": "lostPhone"
+          },
+          {
+            "flag": "tooth"
+          },
+          {
+            "flag": "bottle"
+          }
+        ]
       }
     },
     {
-      "id": "other",
-      "text": "Get the other man out of the bar",
+      "id": "door",
+      "text": "Nobody walks out with the bar's stuff",
+      "optional": true,
+      "now": "sneaking",
       "done": {
-        "event": "civilianLeft",
-        "where": {
-          "id": "otherMan"
-        }
+        "flag": "caughtOne"
       },
       "failed": {
-        "event": "civilianHit",
-        "where": {
-          "id": "otherMan"
-        }
+        "flag": "gotAway"
       }
     },
     {
@@ -413,36 +473,6 @@
             }
           }
         ]
-      }
-    },
-    {
-      "id": "search",
-      "text": "Look over the floor",
-      "optional": true,
-      "done": {
-        "any": [
-          {
-            "flag": "lostPhone"
-          },
-          {
-            "flag": "tooth"
-          },
-          {
-            "flag": "bottle"
-          }
-        ]
-      }
-    },
-    {
-      "id": "door",
-      "text": "Nobody walks out with the bar's stuff",
-      "optional": true,
-      "now": "sneaking",
-      "done": {
-        "flag": "caughtOne"
-      },
-      "failed": {
-        "flag": "gotAway"
       }
     },
     {
@@ -499,6 +529,99 @@
       "do": [
         {
           "radio": "Fourteen's a minute out."
+        }
+      ]
+    },
+    {
+      "id": "noseGone",
+      "when": {
+        "any": [
+          {
+            "event": "civilianLeft",
+            "where": {
+              "id": "otherMan"
+            }
+          },
+          {
+            "event": "civilianHit",
+            "where": {
+              "id": "otherMan"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "flag": "noseGone"
+        },
+        {
+          "flag": "heardNose"
+        }
+      ]
+    },
+    {
+      "id": "boyGone",
+      "when": {
+        "any": [
+          {
+            "event": "civilianLeft",
+            "where": {
+              "id": "birthdayBoy"
+            }
+          },
+          {
+            "event": "civilianHit",
+            "where": {
+              "id": "birthdayBoy"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "flag": "boyGone"
+        }
+      ]
+    },
+    {
+      "id": "fishGone",
+      "when": {
+        "any": [
+          {
+            "event": "civilianLeft",
+            "where": {
+              "id": "fisherman"
+            }
+          },
+          {
+            "event": "civilianHit",
+            "where": {
+              "id": "fisherman"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "flag": "fishGone"
+        }
+      ]
+    },
+    {
+      "id": "heardBoth",
+      "when": {
+        "all": [
+          {
+            "flag": "heardHis"
+          },
+          {
+            "flag": "heardNose"
+          }
+        ]
+      },
+      "do": [
+        {
+          "flag": "heardBoth"
         }
       ]
     }
@@ -573,6 +696,23 @@
           "patron": ["The bleeding guy shoved him first, I have it, you wanna see?"]
         },
         "id": "shoved"
+      },
+      {
+        "weight": {
+          "fight": 1,
+          "comply": 1,
+          "flee": 1
+        },
+        "vars": {
+          "started": ["He did. I got up and he was right there."],
+          "startedSeen": ["the bartender heard a chair before the punch"],
+          "bottle": ["No. Just my hands."],
+          "bottleSeen": [""],
+          "bottleNear": [""],
+          "bartender": ["I heard a chair, and then the big one was on the floor."],
+          "patron": ["There's a chair in it. I don't know whose arm that is."]
+        },
+        "id": "cake"
       }
     ],
     "facts": [
@@ -686,6 +826,83 @@
   "intro": "Paid Leave Police Department. Critical incident briefing. On November 28th, at approximately 1:12 a.m., an officer responded to a report of a fight in progress at The Anchor bar on Main Street. The following video was captured by the officer's body-worn camera. It contains graphic content.",
   "place": "The Anchor, 216 Main St",
   "endings": [
+    {
+      "id": "himShoved",
+      "name": "Wrong Nose",
+      "text": "He was charged. On the video, the other man goes first. Nobody asked for the video until March.",
+      "when": {
+        "flag": "himShoved",
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "himCake",
+      "name": "Piece of Cake",
+      "text": "He was charged. The man who hit him with a chair stayed for cake.",
+      "when": {
+        "flag": "himCake",
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "noseRight",
+      "name": "He Moved Him",
+      "text": "The man with the broken nose started it, and was charged. His nose is still broken.",
+      "when": {
+        "flag": "noseRight",
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "noseWrong",
+      "name": "Insult to Injury",
+      "text": "The man who got hit was charged for it. He signed the form with a napkin in each nostril.",
+      "when": {
+        "flag": "noseWrong",
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "boyRight",
+      "name": "Happy Birthday",
+      "text": "The birthday boy started it, with a folding chair. The other two shared a cab home.",
+      "when": {
+        "flag": "boyRight",
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "boyWrong",
+      "name": "Party Foul",
+      "text": "The birthday boy was charged. He had hit four people that night, but never those two.",
+      "when": {
+        "flag": "boyWrong",
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fishCharged",
+      "name": "Catch of the Day",
+      "text": "Nobody answered for the nose. The fish went back on the wall, facing the other way.",
+      "when": {
+        "flag": "fishCharged",
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
     {
       "id": "talked",
       "name": "Last Round",
@@ -1060,20 +1277,26 @@
               {
                 "label": "Okay. Where were you Saturday?",
                 "say": "Okay. Where were you Saturday?",
-                "next": "saturday",
-                "acting": "driver:guilty, driver:suspicious"
+                "acting": "driver:guilty, driver:suspicious",
+                "next": "saturday"
               },
               {
                 "label": "Who threw the first punch?",
                 "say": "Who threw the first punch?",
-                "next": "punch",
-                "acting": "driver:evasive, otherMan:smug"
+                "acting": "driver:evasive, otherMan:smug",
+                "next": "punch"
               },
               {
-                "label": "Was something in your hand?",
-                "say": "Did you have something in your hand?",
-                "next": "hand",
-                "acting": "driver:caught"
+                "label": "You, big guy. Outside",
+                "say": "Okay, big guy. Outside. Let's go.",
+                "acting": "driver:offended",
+                "next": "out_him"
+              },
+              {
+                "label": "You with the nose. Outside",
+                "say": "You with the nose. Outside. Get some air.",
+                "acting": "otherMan:confused",
+                "next": "out_nose"
               }
             ]
           }
@@ -1136,6 +1359,18 @@
           "next": "saturday_3z"
         },
         {
+          "id": "saturday_3z",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "You had sandwiches! I saw the picture, man! You had the big cooler, the one I bought, you had my fucking cooler, and it's full of sandwiches!",
+              "gap": 0,
+              "acting": "jealous, thisBig@big cooler, hurt@I bought, yelling@fucking cooler, fling@full of"
+            }
+          ],
+          "next": "saturday_3"
+        },
+        {
           "id": "saturday_3",
           "steps": [],
           "fork": {
@@ -1167,18 +1402,6 @@
           "next": "saturday_4"
         },
         {
-          "id": "saturday_3z",
-          "steps": [
-            {
-              "who": "driver",
-              "say": "You had sandwiches! I saw the picture, man! You had the big cooler, the one I bought, you had my fucking cooler, and it's full of sandwiches!",
-              "gap": 0,
-              "acting": "jealous, thisBig@big cooler, hurt@I bought, yelling@fucking cooler, fling@full of"
-            }
-          ],
-          "next": "saturday_3"
-        },
-        {
           "id": "saturday_4",
           "steps": [
             {
@@ -1188,229 +1411,17 @@
               "acting": "innocent, thumb, driver:hurt"
             }
           ],
-          "next": "proof"
-        },
-        {
-          "id": "punch",
-          "steps": [],
-          "branch": [
-            {
-              "if": "version:swung",
-              "next": "swung"
-            },
-            {
-              "next": "shoved"
-            }
-          ]
-        },
-        {
-          "id": "swung",
-          "steps": [
-            {
-              "who": "driver",
-              "say": "Him. Basically.",
-              "acting": "evasive, point, forcedSmile@Basically"
-            }
-          ],
-          "next": "swung_1"
-        },
-        {
-          "id": "swung_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Basically?",
-                "say": "Basically?",
-                "acting": "driver:caught",
-                "next": "swung_1z"
-              },
-              {
-                "label": "Did he hit you back?",
-                "say": "Did he hit you back?",
-                "acting": "driver:defiant",
-                "next": "swung_1b"
-              }
-            ]
-          }
-        },
-        {
-          "id": "swung_1b",
-          "steps": [
-            {
-              "who": "driver",
-              "say": "With his face.",
-              "acting": "defiant"
-            }
-          ],
-          "next": "proof"
-        },
-        {
-          "id": "swung_1z",
-          "steps": [
-            {
-              "who": "bartender",
-              "say": "No.",
-              "acting": "deadpan, shake"
-            },
-            {
-              "who": "driver",
-              "say": "I said basically. It started Saturday.",
-              "acting": "irritated, count@Saturday"
-            }
-          ],
-          "next": "proof"
-        },
-        {
-          "id": "shoved",
-          "steps": [
-            {
-              "who": "driver",
-              "say": "He put me on the floor first! I'm sitting there, I'm not even looking at him, I'm telling the guy next to me about my truck, and I'm on the ground!",
-              "acting": "offended, pointDown@floor, openUp@telling the guy, yelling@on the ground"
-            }
-          ],
-          "next": "shoved_1"
-        },
-        {
-          "id": "shoved_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Why'd you shove him?",
-                "say": "Why'd you shove him?",
-                "acting": "otherMan:sheepish, driver:offended",
-                "next": "shoved_1z"
-              },
-              {
-                "label": "So he started it",
-                "say": "So he started it",
-                "acting": "driver:smug, otherMan:offended",
-                "next": "shoved_1z"
-              }
-            ]
-          }
-        },
-        {
-          "id": "shoved_1z",
-          "steps": [
-            {
-              "who": "otherMan",
-              "say": "I moved you.",
-              "acting": "innocent, pinch"
-            },
-            {
-              "who": "bartender",
-              "say": "He did shove him. The stool went over. That's a two hundred dollar stool.",
-              "acting": "judgmental, slowNod, point@went over, resentful@two hundred"
-            }
-          ],
-          "next": "proof"
-        },
-        {
-          "id": "hand",
-          "steps": [],
-          "branch": [
-            {
-              "if": "version:swung",
-              "next": "bottle"
-            },
-            {
-              "next": "empty"
-            }
-          ]
-        },
-        {
-          "id": "bottle",
-          "steps": [
-            {
-              "who": "driver",
-              "say": "When?",
-              "acting": "evasive"
-            },
-            {
-              "who": "officer",
-              "say": "When you hit him. The guy who called it in said one of you had a bottle.",
-              "acting": "driver:caught"
-            },
-            {
-              "who": "driver",
-              "say": "I had a beer. I was holding a beer. I'm at a bar.",
-              "acting": "innocent, openUp, disbelief@at a bar"
-            },
-            {
-              "who": "bartender",
-              "say": "He had it by the neck.",
-              "acting": "smug, driver:caught"
-            }
-          ],
-          "next": "proof"
-        },
-        {
-          "id": "empty",
-          "steps": [
-            {
-              "who": "driver",
-              "say": "No. Look at them. Look, that's it, that's all I've got. I don't know what that is over there, that was already down there.",
-              "acting": "innocent, evasive@over there, wave@over there"
-            }
-          ],
-          "next": "empty_1"
-        },
-        {
-          "id": "empty_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Whose tooth is that?",
-                "say": "Whose tooth is that?",
-                "acting": "driver:panicked, otherMan:panicked",
-                "next": "empty_1a",
-                "if": "!tooth"
-              },
-              {
-                "label": "Okay. Sit back down",
-                "say": "Okay. Sit back down",
-                "acting": "driver:defiant",
-                "next": "empty_1z"
-              }
-            ]
-          }
-        },
-        {
-          "id": "empty_1a",
-          "steps": [
-            {
-              "who": "otherMan",
-              "say": "Is it mine?"
-            },
-            {
-              "who": "driver",
-              "say": "It's a peanut. It's a peanut, man.",
-              "acting": "relieved"
-            }
-          ],
-          "next": "proof"
-        },
-        {
-          "id": "empty_1z",
-          "steps": [],
-          "next": "proof"
+          "next": "split"
         },
         {
           "id": "drift",
           "steps": [
             {
-              "flag": "drifted"
-            },
-            {
               "act": {
                 "who": "driver",
-                "stop": 0.9,
                 "do": "walk",
-                "to": "otherMan"
+                "to": "otherMan",
+                "stop": 0.9
               }
             }
           ],
@@ -1523,732 +1534,284 @@
               "acting": "sheepish, stop"
             }
           ],
+          "next": "split"
+        },
+        {
+          "id": "punch",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "Him.",
+              "acting": "fuming, point"
+            },
+            {
+              "who": "driver",
+              "say": "Him.",
+              "acting": "offended, point",
+              "gap": 0.2
+            },
+            {
+              "who": "bartender",
+              "say": "Every time.",
+              "acting": "exhausted, eyeRoll"
+            }
+          ],
+          "next": "drift"
+        },
+        {
+          "id": "split",
+          "steps": [],
           "fork": {
             "choices": [
               {
-                "label": "You with the nose. Can you stand?",
-                "say": "You with the nose. Can you stand up?",
-                "next": "outside",
-                "acting": "driver:wincing, otherMan:exhausted"
+                "label": "You, big guy. Outside",
+                "say": "Okay, big guy. Outside. Let's go.",
+                "acting": "driver:offended",
+                "next": "out_him"
               },
               {
-                "label": "I'm getting you a medic.",
-                "say": "Twelve, can I get a medic in here?",
-                "next": "medic",
-                "cmd": "ems",
-                "acting": "otherMan:alarmed"
-              },
-              {
-                "label": "So nobody told him about it?",
-                "say": "So nobody told him you guys were going?",
-                "next": "invite",
-                "acting": "driver:hurt, otherMan:guilty"
+                "label": "You with the nose. Outside",
+                "say": "You with the nose. Outside. Get some air.",
+                "acting": "otherMan:confused",
+                "next": "out_nose"
               }
             ]
           }
         },
         {
-          "id": "outside",
+          "id": "out_him",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's cold out there.",
+              "acting": "sulking"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "curb"
+              }
+            },
+            {
+              "who": "otherMan",
+              "say": "Good.",
+              "acting": "smug"
+            },
+            {
+              "flag": "apart"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "out_nose",
           "steps": [
             {
               "act": {
                 "who": "otherMan",
-                "do": "stand"
+                "do": "walk",
+                "to": "curb"
               }
             },
             {
               "who": "otherMan",
-              "say": "How long's this gonna take? Because he drove.",
-              "acting": "confused, thumb@he drove"
-            },
-            {
-              "who": "officer",
-              "say": "Who drove?",
-              "acting": "otherMan:innocent"
-            },
-            {
-              "who": "otherMan",
-              "say": "Him. He's my ride.",
-              "acting": "innocent, thumb, driver:caught"
+              "say": "I was going out anyway.",
+              "acting": "sulking"
             },
             {
               "who": "driver",
-              "say": "I'm not taking him home. No. He can call one of his boat friends.",
-              "gap": 3,
-              "acting": "stubborn, shake, jealous@boat friends"
+              "say": "Where's he going? Is he going to my truck?",
+              "acting": "suspicious, leanIn"
             },
             {
-              "who": "otherMan",
-              "say": "My jacket's in your truck.",
-              "acting": "sheepish"
+              "flag": "apart"
             }
           ],
-          "next": "stool"
-        },
+          "done": true
+        }
+      ],
+      "broken": {
+        "gun": ["Whoa! What the fuck! Look, look, there's nothing in my hands!"],
+        "cuffed": ["What? Hang on, hang on. You're cuffing me? For this?"],
+        "order": ["What? What'd I do?"]
+      },
+      "away": {
+        "dist": 9,
+        "lines": ["Are we done? Can I sit down?"]
+      },
+      "if": ["brokenUp"]
+    },
+    {
+      "id": "again",
+      "within": 4,
+      "if": ["brokenUp", "broke:fight", "!apart", "!settled", "!cuffed"],
+      "start": "split",
+      "nodes": [
         {
-          "id": "medic",
-          "steps": [
-            {
-              "who": "otherMan",
-              "say": "No, no, I don't need an ambulance. My neighbor took one, like, six blocks, and it was nine hundred bucks, and they didn't even turn the thing on.",
-              "acting": "alarmed, whoa, thisBig@nine hundred, disbelief@turn the thing"
-            },
-            {
-              "who": "driver",
-              "say": "Let them look at it, you big baby.",
-              "acting": "irritated, wave, judgmental@baby"
-            },
-            {
-              "who": "otherMan",
-              "say": "Are you paying for it?",
-              "acting": "skeptical, cock"
-            },
-            {
-              "who": "driver",
-              "say": "I'll pay half.",
-              "acting": "resigned, guilty@half"
-            }
-          ],
-          "next": "stool"
-        },
-        {
-          "id": "invite",
-          "steps": [
-            {
-              "who": "otherMan",
-              "say": "Because he gets like this.",
-              "gap": 2,
-              "acting": "guilty, thumb"
-            }
-          ],
-          "next": "invite_1"
-        },
-        {
-          "id": "invite_1",
+          "id": "split",
           "steps": [],
           "fork": {
             "choices": [
               {
-                "label": "Like what?",
-                "say": "Like what?",
-                "acting": "otherMan:sheepish, driver:offended",
-                "next": "invite_2"
+                "label": "You, big guy. Outside",
+                "say": "Okay, big guy. Outside. Let's go.",
+                "acting": "driver:offended",
+                "next": "out_him"
               },
               {
-                "label": "Did you tell him that before today?",
-                "say": "Did you tell him that before today?",
-                "acting": "otherMan:ashamed, driver:hurt",
-                "next": "invite_1b"
+                "label": "You with the nose. Outside",
+                "say": "You with the nose. Outside. Get some air.",
+                "acting": "otherMan:confused",
+                "next": "out_nose"
               }
             ]
           }
         },
         {
-          "id": "invite_1b",
+          "id": "out_him",
           "steps": [
-            {
-              "who": "otherMan",
-              "say": "No. Nobody wanted to be the guy."
-            },
             {
               "who": "driver",
-              "say": "So I had to see it on my phone.",
-              "acting": "hurt"
-            }
-          ],
-          "next": "stool"
-        },
-        {
-          "id": "invite_2",
-          "steps": [
-            {
-              "who": "otherMan",
-              "say": "I don't know. Like this. You get a few in you and, I mean, remember Dean's? We had to leave Dean's. Everybody had to get their coats.",
-              "gap": 2,
-              "acting": "evasive, sheepish@Like this, remembering@Dean's, count@coats, driver:caught@Dean's"
+              "say": "It's cold out there.",
+              "acting": "sulking"
             },
             {
-              "who": "driver",
-              "say": "That was one time.",
-              "acting": "embarrassed, count"
-            }
-          ],
-          "next": "stool"
-        },
-        {
-          "id": "stool",
-          "steps": [
-            {
-              "who": "bartender",
-              "say": "Hey, who's writing down the stool? Is anybody writing down the stool?",
-              "acting": "irritated, write, yelling@Is anybody"
-            }
-          ],
-          "next": "stool_1"
-        },
-        {
-          "id": "stool_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "We'll get to the stool",
-                "say": "We'll get to the stool.",
-                "acting": "bartender:resentful",
-                "next": "stool_2"
-              },
-              {
-                "label": "What stool?",
-                "say": "What stool?",
-                "acting": "bartender:offended",
-                "next": "stool_1a"
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "curb"
               }
-            ]
-          }
-        },
-        {
-          "id": "stool_1a",
-          "steps": [
+            },
             {
-              "who": "bartender",
-              "say": "The one on the floor!"
+              "who": "otherMan",
+              "say": "Good.",
+              "acting": "smug"
+            },
+            {
+              "flag": "apart"
             }
           ],
-          "next": "stool_2"
+          "done": true
         },
         {
-          "id": "stool_2",
+          "id": "out_nose",
           "steps": [
             {
-              "who": "bartender",
-              "say": "'Cause the last guy told me fill out the thing online, so I'm sitting here at four in the morning, I fill out the whole thing, I hit submit, and it goes right back to the first page.",
-              "acting": "exhausted, remembering@last guy, disbelief@first page"
-            }
-          ],
-          "next": "stool_3"
-        },
-        {
-          "id": "stool_3",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Let me sort these two out first",
-                "say": "Okay. Sir, I hear you. Let me get these two sorted out, and then I'll come over there and I'll write down the stool.",
-                "acting": "bartender:skeptical",
-                "next": "stool_4"
-              },
-              {
-                "label": "I'm not writing down the stool",
-                "say": "I'm not writing down the stool",
-                "acting": "bartender:furious",
-                "next": "stool_3a"
+              "act": {
+                "who": "otherMan",
+                "do": "walk",
+                "to": "curb"
               }
-            ]
-          }
-        },
-        {
-          "id": "stool_3a",
-          "steps": [
-            {
-              "who": "bartender",
-              "say": "Then who is?"
-            }
-          ],
-          "next": "stool_4"
-        },
-        {
-          "id": "stool_4",
-          "steps": [
-            {
-              "who": "driver",
-              "say": "I didn't touch the stool.",
-              "acting": "innocent, whoa"
-            },
-            {
-              "who": "bartender",
-              "say": "Somebody touched it.",
-              "acting": "judgmental, cock"
-            },
-            {
-              "who": "patron2",
-              "say": "You said one second.",
-              "acting": "bored, sideeye@one second, patron:caught"
-            }
-          ],
-          "branch": [
-            {
-              "if": "!apart:lawyer,driver,90",
-              "next": "suit"
-            },
-            {
-              "next": "proof"
-            }
-          ]
-        },
-        {
-          "id": "suit",
-          "steps": [
-            {
-              "who": "lawyer",
-              "say": "Don't answer that.",
-              "acting": "proud, stop, driver:confused"
-            }
-          ],
-          "next": "suit_1"
-        },
-        {
-          "id": "suit_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "I didn't ask him anything",
-                "say": "I didn't ask him anything.",
-                "acting": "lawyer:smug",
-                "next": "suit_2"
-              },
-              {
-                "label": "Who are you?",
-                "say": "Who are you?",
-                "acting": "lawyer:proud",
-                "next": "suit_2"
-              },
-              {
-                "label": "He can talk if he wants to",
-                "say": "He can talk if he wants to",
-                "acting": "lawyer:judgmental, driver:confused",
-                "next": "suit_1b"
-              }
-            ]
-          }
-        },
-        {
-          "id": "suit_1b",
-          "steps": [
-            {
-              "who": "driver",
-              "say": "Can I?",
-              "acting": "confused"
-            }
-          ],
-          "next": "suit_2"
-        },
-        {
-          "id": "suit_2",
-          "steps": [
-            {
-              "who": "lawyer",
-              "say": "Whatever he asks you, you say, I want my lawyer, and that's me, I'm a lawyer. I've got a card. I had a card.",
-              "acting": "bragging, self@lawyer, count@you say, confused@had a card"
-            },
-            {
-              "who": "driver",
-              "say": "How much is that?",
-              "acting": "suspicious, cock"
-            },
-            {
-              "who": "lawyer",
-              "say": "I do closings. I do houses, mostly. But it's all, you know. It's all the same book.",
-              "acting": "sheepish, wave@houses, forcedSmile@same book"
-            }
-          ],
-          "next": "suit_5"
-        },
-        {
-          "id": "suit_5",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Sir, sit down. Everybody just sit down for me",
-                "say": "Sir, sit down. Everybody just sit down for me.",
-                "acting": "lawyer:offended",
-                "next": "suit_6"
-              },
-              {
-                "label": "What kind of lawyer?",
-                "say": "What kind of lawyer?",
-                "acting": "lawyer:proud",
-                "next": "suit_5a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "suit_5a",
-          "steps": [
-            {
-              "who": "lawyer",
-              "say": "The kind with a card. I had it."
-            },
-            {
-              "who": "officer",
-              "say": "Sit down for me, sir."
-            }
-          ],
-          "next": "suit_6"
-        },
-        {
-          "id": "suit_6",
-          "steps": [
-            {
-              "who": "lawyer",
-              "say": "I'm sitting. I am sitting.",
-              "acting": "sulking, whoa"
-            }
-          ],
-          "next": "proof"
-        },
-        {
-          "id": "proof",
-          "steps": [],
-          "branch": [
-            {
-              "if": ["lostPhone", "!phoneAsked"],
-              "next": "show"
-            },
-            {
-              "if": ["bottle", "!bottleAsked"],
-              "next": "show"
-            },
-            {
-              "if": ["tooth", "!toothAsked", "drifted"],
-              "next": "show"
-            },
-            {
-              "if": "!drifted",
-              "next": "drift"
-            },
-            {
-              "next": "decide"
-            }
-          ]
-        },
-        {
-          "id": "show",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "This your phone?",
-                "say": "This your phone? There's a boat on it.",
-                "if": ["lostPhone", "!phoneAsked"],
-                "acting": "driver:caught, otherMan:sheepish",
-                "next": "phone"
-              },
-              {
-                "label": "Whose tooth is this?",
-                "say": "Whose tooth is this?",
-                "if": ["tooth", "!toothAsked", "drifted"],
-                "acting": "driver:disgusted, otherMan:alarmed",
-                "next": "tooth"
-              },
-              {
-                "label": "Whose bottle is this?",
-                "say": "Whose bottle is this?",
-                "if": ["bottle", "!bottleAsked"],
-                "acting": "driver:caught",
-                "next": "bottle2"
-              },
-              {
-                "label": "Okay. Moving on",
-                "say": "Okay. Moving on.",
-                "acting": "driver:dreading",
-                "next": "move"
-              }
-            ]
-          }
-        },
-        {
-          "id": "move",
-          "steps": [],
-          "branch": [
-            {
-              "if": "!drifted",
-              "next": "drift"
-            },
-            {
-              "next": "decide"
-            }
-          ]
-        },
-        {
-          "id": "phone",
-          "steps": [
-            {
-              "flag": "phoneAsked"
-            },
-            {
-              "who": "driver",
-              "say": "Don't look at that.",
-              "acting": "caught, stop"
             },
             {
               "who": "otherMan",
-              "say": "Is that the picture?",
-              "acting": "sheepish, leanIn"
+              "say": "I was going out anyway.",
+              "acting": "sulking"
             },
             {
               "who": "driver",
-              "say": "I was zooming in on the cooler. That's all I was doing.",
-              "acting": "embarrassed, pinch@zooming"
+              "say": "Where's he going? Is he going to my truck?",
+              "acting": "suspicious, leanIn"
+            },
+            {
+              "flag": "apart"
             }
           ],
-          "next": "phone_1"
-        },
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "bookHim",
+      "within": 3.2,
+      "if": ["chargeHim", "!settled", "!cuffed"],
+      "start": "start",
+      "nodes": [
         {
-          "id": "phone_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "You never sent this one to Terry",
-                "say": "You never sent this one to Terry",
-                "acting": "driver:embarrassed, otherMan:guilty",
-                "next": "phone_2"
+          "id": "start",
+          "steps": [
+            {
+              "act": {
+                "who": "otherMan",
+                "do": "walk",
+                "to": "driver",
+                "stop": 2.2
               },
-              {
-                "label": "You want it back?",
-                "say": "You want it back?",
-                "acting": "driver:sulking",
-                "next": "phone_3"
-              }
-            ]
-          }
-        },
-        {
-          "id": "phone_2",
-          "steps": [
-            {
-              "who": "driver",
-              "say": "I didn't send it. It says I didn't send it.",
-              "acting": "embarrassed, openUp"
-            },
-            {
-              "who": "otherMan",
-              "say": "What's it say?",
-              "acting": "guilty"
-            },
-            {
-              "who": "driver",
-              "say": "It says have a good time. Okay? It says have a good time.",
-              "gap": 1.5,
-              "acting": "hurt"
+              "if": "!noseGone"
             }
           ],
-          "next": "proof"
-        },
-        {
-          "id": "phone_3",
-          "steps": [
-            {
-              "who": "driver",
-              "say": "Is it cracked? It wasn't cracked.",
-              "acting": "dreading, leanIn"
-            }
-          ],
-          "next": "proof"
-        },
-        {
-          "id": "tooth",
-          "steps": [
-            {
-              "flag": "toothAsked"
-            },
-            {
-              "who": "otherMan",
-              "say": "Hang on. No. No, mine are all in there.",
-              "acting": "confused, relieved@all in there"
-            },
-            {
-              "who": "driver",
-              "say": "Well, it's not mine.",
-              "acting": "innocent"
-            }
-          ],
-          "branch": [
-            {
-              "if": "!apart:lawyer,driver,90",
-              "next": "tooth_1"
-            },
-            {
-              "next": "tooth_2"
-            }
-          ]
-        },
-        {
-          "id": "tooth_1",
-          "steps": [
-            {
-              "who": "lawyer",
-              "say": "That's a molar. Upper left. Whoever that is, he grinds.",
-              "acting": "proud, leanIn, point@molar"
-            },
-            {
-              "who": "driver",
-              "say": "How do you know that?",
-              "acting": "suspicious, cock"
-            },
-            {
-              "who": "lawyer",
-              "say": "I'm a dentist.",
-              "gap": 1,
-              "acting": "sheepish"
-            },
-            {
-              "who": "otherMan",
-              "say": "You said you were a lawyer.",
-              "acting": "disbelief"
-            },
-            {
-              "who": "lawyer",
-              "say": "I said I had a card.",
-              "acting": "evasive, shrug"
-            }
-          ],
-          "next": "proof"
-        },
-        {
-          "id": "tooth_2",
-          "steps": [
-            {
-              "who": "bartender",
-              "say": "Oh, that's from Tuesday. Just put it with the other ones.",
-              "acting": "bored, thumb@other ones"
-            }
-          ],
-          "next": "proof"
-        },
-        {
-          "id": "bottle2",
-          "steps": [
-            {
-              "flag": "bottleAsked"
-            }
-          ],
-          "branch": [
-            {
-              "if": "version:swung",
-              "next": "bottle_1"
-            },
-            {
-              "next": "bottle_2"
-            }
-          ]
-        },
-        {
-          "id": "bottle_1",
-          "steps": [
-            {
-              "who": "driver",
-              "say": "Okay. I picked it up. I didn't do anything with it.",
-              "acting": "guilty, whoa"
-            },
-            {
-              "who": "otherMan",
-              "say": "You were gonna.",
-              "acting": "hurt"
-            },
-            {
-              "who": "driver",
-              "say": "I thought about it! And then I used my hand, like a normal person.",
-              "acting": "defiant, self@my hand"
-            }
-          ],
-          "next": "proof"
-        },
-        {
-          "id": "bottle_2",
-          "steps": [
-            {
-              "who": "bartender",
-              "say": "That's from the bachelorette party. I haven't gotten over there yet.",
-              "acting": "exhausted, wave@over there"
-            }
-          ],
-          "next": "proof"
-        },
-        {
-          "id": "onVideo",
-          "steps": [],
-          "branch": [
-            {
-              "if": "version:swung",
-              "next": "onVideo_1"
-            },
-            {
-              "next": "onVideo_2"
-            }
-          ]
-        },
-        {
-          "id": "onVideo_1",
-          "steps": [
-            {
-              "who": "driver",
-              "say": "Okay. Yeah. I hit him.",
-              "acting": "guilty, lookDown"
-            },
-            {
-              "who": "driver",
-              "say": "Can you see my face in it? Because I'm supposed to be sick today.",
-              "gap": 1,
-              "acting": "dreading"
-            }
-          ],
-          "next": "decide"
-        },
-        {
-          "id": "onVideo_2",
-          "steps": [
-            {
-              "who": "otherMan",
-              "say": "Okay, I moved him kinda hard.",
-              "acting": "guilty, pinch@kinda"
-            },
-            {
-              "who": "driver",
-              "say": "Thank you!",
-              "acting": "furious, fling"
-            }
-          ],
-          "next": "decide"
-        },
-        {
-          "id": "decide",
-          "steps": [],
           "fork": {
             "choices": [
               {
                 "label": "Turn around. Hands behind you.",
                 "say": "Turn around. Hands behind your back.",
-                "cmd": "behind",
-                "next": "arrest",
-                "acting": "driver:stunned, otherMan:guilty"
+                "acting": "driver:stunned",
+                "next": "truth",
+                "cmd": "behind"
               },
               {
-                "label": "Nobody's driving. Call somebody.",
-                "say": "Nobody's driving anywhere tonight. Not you, and not him. So who can you call to come get you?",
-                "next": "nobody",
-                "acting": "driver:sulking, otherMan:resigned"
-              },
-              {
-                "label": "Do you want him arrested?",
-                "say": "Do you want him arrested?",
-                "next": "press",
-                "acting": "otherMan:stunned, driver:dreading"
-              },
-              {
-                "label": "She got all of it on video",
-                "say": "That lady got the whole thing on video. You wanna tell me again who started it?",
-                "once": true,
-                "if": "video",
-                "acting": "driver:caught, otherMan:dreading",
-                "next": "onVideo"
+                "label": "You're the one getting charged",
+                "say": "You're the one getting charged",
+                "acting": "driver:stunned",
+                "next": "truth"
               }
             ]
           }
+        },
+        {
+          "id": "truth",
+          "steps": [],
+          "branch": [
+            {
+              "if": "version:swung",
+              "next": "t_s"
+            },
+            {
+              "if": "version:shoved",
+              "next": "t_v"
+            },
+            {
+              "next": "t_c"
+            }
+          ]
+        },
+        {
+          "id": "t_s",
+          "steps": [
+            {
+              "flag": "himRight"
+            }
+          ],
+          "next": "arrest"
+        },
+        {
+          "id": "t_v",
+          "steps": [
+            {
+              "flag": "himShoved"
+            },
+            {
+              "who": "driver",
+              "say": "He shoved me first! She filmed it!",
+              "acting": "offended, yelling@filmed"
+            }
+          ],
+          "next": "arrest"
+        },
+        {
+          "id": "t_c",
+          "steps": [
+            {
+              "flag": "himCake"
+            },
+            {
+              "who": "driver",
+              "say": "Then who hit me?",
+              "acting": "confused"
+            }
+          ],
+          "next": "arrest"
         },
         {
           "id": "arrest",
@@ -2367,6 +1930,380 @@
             }
           ],
           "done": true
+        }
+      ]
+    },
+    {
+      "id": "bookNose",
+      "with": "otherMan",
+      "within": 3.2,
+      "if": ["chargeNose", "!settled"],
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You're the one getting charged",
+                "say": "You're the one getting charged",
+                "acting": "otherMan:stunned",
+                "next": "truth"
+              },
+              {
+                "label": "You started it",
+                "say": "You started it",
+                "acting": "otherMan:caught",
+                "next": "truth"
+              }
+            ]
+          }
+        },
+        {
+          "id": "truth",
+          "steps": [],
+          "branch": [
+            {
+              "if": "version:swung",
+              "next": "t_s"
+            },
+            {
+              "if": "version:shoved",
+              "next": "t_v"
+            },
+            {
+              "next": "t_c"
+            }
+          ]
+        },
+        {
+          "id": "t_s",
+          "steps": [
+            {
+              "flag": "noseWrong"
+            },
+            {
+              "who": "otherMan",
+              "say": "Me? I'm the one bleeding!",
+              "acting": "disbelief, self"
+            }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "t_v",
+          "steps": [
+            {
+              "flag": "noseRight"
+            },
+            {
+              "who": "otherMan",
+              "say": "Okay, I moved him kinda hard.",
+              "acting": "guilty, pinch@kinda"
+            }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "t_c",
+          "steps": [
+            {
+              "flag": "noseWrong"
+            },
+            {
+              "who": "otherMan",
+              "say": "Me? I'm the one bleeding!",
+              "acting": "disbelief, self"
+            }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "go",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Fourteen will give you a ride",
+                "say": "Fourteen will give you a ride",
+                "acting": "otherMan:resigned",
+                "next": "ride"
+              },
+              {
+                "label": "You can sit in the car",
+                "say": "You can sit in the car",
+                "acting": "otherMan:resigned",
+                "next": "ride"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ride",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "Does the car have napkins?",
+              "acting": "resigned"
+            },
+            {
+              "flag": "settled"
+            }
+          ],
+          "end": 3,
+          "reason": "ticketed"
+        }
+      ]
+    },
+    {
+      "id": "bookBoy",
+      "with": "birthdayBoy",
+      "within": 3.2,
+      "if": ["chargeBoy", "!settled"],
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Party's over. You're charged",
+                "say": "Party's over. You're getting charged.",
+                "acting": "birthdayBoy:stunned",
+                "next": "truth"
+              },
+              {
+                "label": "Put the chair down",
+                "say": "Put the chair down",
+                "acting": "birthdayBoy:caught",
+                "next": "truth"
+              }
+            ]
+          }
+        },
+        {
+          "id": "truth",
+          "steps": [],
+          "branch": [
+            {
+              "if": "version:swung",
+              "next": "t_s"
+            },
+            {
+              "if": "version:shoved",
+              "next": "t_s"
+            },
+            {
+              "next": "t_c"
+            }
+          ]
+        },
+        {
+          "id": "t_s",
+          "steps": [
+            {
+              "flag": "boyWrong"
+            },
+            {
+              "who": "birthdayBoy",
+              "say": "For what? I hit the fish guy!",
+              "acting": "offended"
+            }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "t_c",
+          "steps": [
+            {
+              "flag": "boyRight"
+            },
+            {
+              "who": "birthdayBoy",
+              "say": "It was one chair.",
+              "acting": "guilty"
+            }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "go",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Let's go",
+                "say": "Let's go",
+                "acting": "birthdayBoy:resigned",
+                "next": "ride"
+              },
+              {
+                "label": "How old are you?",
+                "say": "How old are you?",
+                "acting": "birthdayBoy:embarrassed",
+                "next": "old"
+              }
+            ]
+          }
+        },
+        {
+          "id": "old",
+          "steps": [
+            {
+              "who": "birthdayBoy",
+              "say": "Forty one.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "ride"
+        },
+        {
+          "id": "ride",
+          "steps": [
+            {
+              "who": "birthdayBoy",
+              "say": "Can I blow the candles out first?",
+              "acting": "pleading"
+            },
+            {
+              "flag": "settled"
+            }
+          ],
+          "end": 3,
+          "reason": "ticketed"
+        }
+      ]
+    },
+    {
+      "id": "bookFish",
+      "with": "fisherman",
+      "within": 3.2,
+      "if": ["chargeFish", "!settled"],
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You're getting charged for the fish",
+                "say": "You're getting charged for the fish",
+                "acting": "fisherman:stunned",
+                "next": "truth"
+              },
+              {
+                "label": "Give me the fish",
+                "say": "Give me the fish",
+                "acting": "fisherman:stubborn",
+                "next": "truth"
+              }
+            ]
+          }
+        },
+        {
+          "id": "truth",
+          "steps": [
+            {
+              "flag": "fishCharged"
+            },
+            {
+              "who": "fisherman",
+              "say": "I wasn't stealing him. I was getting him out.",
+              "acting": "hurt"
+            }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "go",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "The fish stays",
+                "say": "The fish stays",
+                "acting": "fisherman:devastated",
+                "next": "ride"
+              },
+              {
+                "label": "Bring the fish",
+                "say": "Bring the fish. He's evidence.",
+                "acting": "fisherman:relieved",
+                "next": "ride2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ride",
+          "steps": [
+            {
+              "who": "fisherman",
+              "say": "Can I say bye?",
+              "acting": "hurt"
+            },
+            {
+              "flag": "settled"
+            }
+          ],
+          "end": 3,
+          "reason": "ticketed"
+        },
+        {
+          "id": "ride2",
+          "steps": [
+            {
+              "who": "fisherman",
+              "say": "He gets the window.",
+              "acting": "proud"
+            },
+            {
+              "flag": "settled"
+            }
+          ],
+          "end": 3,
+          "reason": "ticketed"
+        }
+      ]
+    },
+    {
+      "id": "letGo",
+      "within": 3.2,
+      "if": ["chargeNobody", "!settled", "!cuffed"],
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "act": {
+                "who": "otherMan",
+                "do": "walk",
+                "to": "driver",
+                "stop": 2.2
+              },
+              "if": "!noseGone"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Nobody's driving. Call somebody.",
+                "say": "Nobody's driving anywhere tonight. Not you, and not him. So who can you call to come get you?",
+                "acting": "driver:sulking, otherMan:resigned",
+                "next": "nobody"
+              },
+              {
+                "label": "Do you want him arrested?",
+                "say": "Do you want him arrested?",
+                "next": "press",
+                "acting": "otherMan:stunned, driver:dreading"
+              }
+            ]
+          }
         },
         {
           "id": "nobody",
@@ -2583,22 +2520,670 @@
           "end": 3,
           "reason": "warned"
         }
-      ],
-      "broken": {
-        "gun": ["Whoa! What the fuck! Look, look, there's nothing in my hands!"],
-        "cuffed": ["What? Hang on, hang on. You're cuffing me? For this?"],
-        "order": ["What? What'd I do?"]
-      },
+      ]
+    },
+    {
+      "id": "his",
+      "within": 3.2,
+      "if": ["apart", "!settled", "!cuffed"],
+      "start": "start",
       "away": {
-        "dist": 9,
-        "lines": ["Are we done? Can I sit down?"]
-      }
+        "dist": 7,
+        "lines": ["So do I just stand here?"]
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "So what happened?",
+                "say": "So what happened?",
+                "acting": "driver:resentful",
+                "next": "claim"
+              },
+              {
+                "label": "Who hit who?",
+                "say": "Who hit who?",
+                "acting": "driver:evasive",
+                "next": "claim"
+              }
+            ]
+          }
+        },
+        {
+          "id": "claim",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "He put me on the floor first! I'm sitting there, I'm not even looking at him, I'm telling the guy next to me about my truck, and I'm on the ground!",
+              "acting": "offended, pointDown@floor, openUp@telling the guy, yelling@on the ground"
+            },
+            {
+              "flag": "heardHis"
+            }
+          ],
+          "next": "claim_1"
+        },
+        {
+          "id": "claim_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Show me where you landed",
+                "say": "Show me where you landed",
+                "acting": "driver:evasive",
+                "next": "land"
+              },
+              {
+                "label": "Did you see him do it?",
+                "say": "Did you see him do it?",
+                "acting": "driver:suspicious",
+                "next": "see"
+              }
+            ]
+          }
+        },
+        {
+          "id": "land",
+          "steps": [],
+          "branch": [
+            {
+              "if": "version:swung",
+              "next": "land_s"
+            },
+            {
+              "if": "version:shoved",
+              "next": "land_v"
+            },
+            {
+              "next": "land_c"
+            }
+          ]
+        },
+        {
+          "id": "land_s",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm not showing you that. It's a bruise. It's in a place.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "hand"
+        },
+        {
+          "id": "land_v",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Look at that. That's skin. That's my elbow.",
+              "acting": "offended, disbelief"
+            }
+          ],
+          "next": "hand"
+        },
+        {
+          "id": "land_c",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "My back. What is that? Is that frosting?",
+              "acting": "confused, disbelief"
+            }
+          ],
+          "next": "hand"
+        },
+        {
+          "id": "see",
+          "steps": [],
+          "branch": [
+            {
+              "if": "version:swung",
+              "next": "see_s"
+            },
+            {
+              "if": "version:shoved",
+              "next": "see_v"
+            },
+            {
+              "next": "see_c"
+            }
+          ]
+        },
+        {
+          "id": "see_s",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Who else would it be?",
+              "acting": "evasive, openUp"
+            }
+          ],
+          "next": "hand"
+        },
+        {
+          "id": "see_v",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I saw his watch. He's got that stupid watch.",
+              "acting": "resentful"
+            }
+          ],
+          "next": "hand"
+        },
+        {
+          "id": "see_c",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No. I got up, and he was standing there.",
+              "acting": "confused, openUp"
+            }
+          ],
+          "next": "hand"
+        },
+        {
+          "id": "hand",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Was something in your hand?",
+                "say": "Did you have something in your hand?",
+                "acting": "driver:caught",
+                "next": "what"
+              },
+              {
+                "label": "How much did you drink?",
+                "say": "How much did you drink?",
+                "acting": "driver:caught",
+                "next": "drank"
+              }
+            ]
+          }
+        },
+        {
+          "id": "drank",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Tonight?",
+              "acting": "evasive"
+            }
+          ],
+          "next": "suit0"
+        },
+        {
+          "id": "what",
+          "steps": [],
+          "branch": [
+            {
+              "if": "version:swung",
+              "next": "bottle"
+            },
+            {
+              "next": "empty"
+            }
+          ]
+        },
+        {
+          "id": "bottle",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "When?",
+              "acting": "evasive"
+            },
+            {
+              "who": "officer",
+              "say": "When you hit him. The guy who called it in said one of you had a bottle.",
+              "acting": "driver:caught"
+            },
+            {
+              "who": "driver",
+              "say": "I had a beer. I was holding a beer. I'm at a bar.",
+              "acting": "innocent, openUp, disbelief@at a bar"
+            }
+          ],
+          "next": "suit0"
+        },
+        {
+          "id": "empty",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No. Look at them. That's it, that's all I've got.",
+              "acting": "innocent, openUp"
+            }
+          ],
+          "next": "suit0"
+        },
+        {
+          "id": "suit0",
+          "steps": [],
+          "branch": [
+            {
+              "if": "!apart:lawyer,driver,90",
+              "next": "suit"
+            },
+            {
+              "next": "bye"
+            }
+          ]
+        },
+        {
+          "id": "suit",
+          "steps": [
+            {
+              "act": {
+                "who": "lawyer",
+                "do": "walk",
+                "to": "driver",
+                "stop": 1.6
+              }
+            },
+            {
+              "who": "lawyer",
+              "say": "Don't answer that.",
+              "acting": "proud, stop, driver:confused"
+            }
+          ],
+          "next": "suit_1"
+        },
+        {
+          "id": "suit_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I didn't ask him anything",
+                "say": "I didn't ask him anything.",
+                "acting": "lawyer:smug",
+                "next": "suit_2"
+              },
+              {
+                "label": "Who are you?",
+                "say": "Who are you?",
+                "acting": "lawyer:proud",
+                "next": "suit_2"
+              },
+              {
+                "label": "He can talk if he wants to",
+                "say": "He can talk if he wants to",
+                "acting": "lawyer:judgmental, driver:confused",
+                "next": "suit_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "suit_1b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Can I?",
+              "acting": "confused"
+            }
+          ],
+          "next": "suit_2"
+        },
+        {
+          "id": "suit_2",
+          "steps": [
+            {
+              "who": "lawyer",
+              "say": "Whatever he asks you, you say, I want my lawyer, and that's me, I'm a lawyer. I've got a card. I had a card.",
+              "acting": "bragging, self@lawyer, count@you say, confused@had a card"
+            },
+            {
+              "who": "driver",
+              "say": "How much is that?",
+              "acting": "suspicious, cock"
+            },
+            {
+              "who": "lawyer",
+              "say": "I do closings. I do houses, mostly. But it's all, you know. It's all the same book.",
+              "acting": "sheepish, wave@houses, forcedSmile@same book"
+            }
+          ],
+          "next": "suit_5"
+        },
+        {
+          "id": "suit_5",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sir, sit down. Everybody just sit down for me",
+                "say": "Sir, sit down. Everybody just sit down for me.",
+                "acting": "lawyer:offended",
+                "next": "suit_6"
+              },
+              {
+                "label": "What kind of lawyer?",
+                "say": "What kind of lawyer?",
+                "acting": "lawyer:proud",
+                "next": "suit_5a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "suit_5a",
+          "steps": [
+            {
+              "who": "lawyer",
+              "say": "The kind with a card. I had it."
+            },
+            {
+              "who": "officer",
+              "say": "Sit down for me, sir."
+            }
+          ],
+          "next": "suit_6"
+        },
+        {
+          "id": "suit_6",
+          "steps": [
+            {
+              "who": "lawyer",
+              "say": "I'm sitting. I am sitting.",
+              "acting": "sulking, whoa"
+            }
+          ],
+          "next": "bye"
+        },
+        {
+          "id": "bye",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Is his nose okay? Don't tell him I asked.",
+              "acting": "guilty, embarrassed"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "nose",
+      "with": "otherMan",
+      "within": 3.2,
+      "if": ["apart", "!settled", "!cuffed"],
+      "start": "start",
+      "away": {
+        "dist": 7,
+        "lines": ["I'm still bleeding over here."]
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What happened to your face?",
+                "say": "What happened to your face?",
+                "acting": "otherMan:hurt",
+                "next": "claim"
+              },
+              {
+                "label": "I'm getting you a medic",
+                "say": "Twelve, can I get a medic in here?",
+                "acting": "otherMan:alarmed",
+                "next": "medic",
+                "cmd": "ems"
+              }
+            ]
+          }
+        },
+        {
+          "id": "medic",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "No, no, I don't need an ambulance. My neighbor took one, like, six blocks, and it was nine hundred bucks, and they didn't even turn the thing on.",
+              "acting": "alarmed, whoa, thisBig@nine hundred, disbelief@turn the thing"
+            },
+            {
+              "who": "officer",
+              "say": "You don't have to get in it.",
+              "acting": "otherMan:skeptical"
+            }
+          ],
+          "next": "claim"
+        },
+        {
+          "id": "claim",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "I was getting a drink. I turn around, and, bam.",
+              "acting": "innocent, fling@bam"
+            },
+            {
+              "flag": "heardNose"
+            }
+          ],
+          "next": "claim_1"
+        },
+        {
+          "id": "claim_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Did you touch him first?",
+                "say": "Did you touch him first?",
+                "acting": "otherMan:offended",
+                "next": "touch"
+              },
+              {
+                "label": "Who else was standing there?",
+                "say": "Who else was standing there?",
+                "acting": "otherMan:remembering",
+                "next": "else"
+              }
+            ]
+          }
+        },
+        {
+          "id": "touch",
+          "steps": [],
+          "branch": [
+            {
+              "if": "version:swung",
+              "next": "touch_s"
+            },
+            {
+              "if": "version:shoved",
+              "next": "touch_v"
+            },
+            {
+              "next": "touch_c"
+            }
+          ]
+        },
+        {
+          "id": "touch_s",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "I said hey. That's all I said. Hey.",
+              "acting": "hurt"
+            }
+          ],
+          "next": "why"
+        },
+        {
+          "id": "touch_v",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "I moved him. A little. He was in the way.",
+              "acting": "evasive, pinch@A little"
+            }
+          ],
+          "next": "why"
+        },
+        {
+          "id": "touch_c",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "I never got to him. He was already on the floor.",
+              "acting": "confused"
+            }
+          ],
+          "next": "why"
+        },
+        {
+          "id": "else",
+          "steps": [],
+          "branch": [
+            {
+              "if": "version:swung",
+              "next": "else_s"
+            },
+            {
+              "if": "version:shoved",
+              "next": "else_v"
+            },
+            {
+              "next": "else_c"
+            }
+          ]
+        },
+        {
+          "id": "else_s",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "Nobody. Just him. Oh, and the bartender.",
+              "acting": "innocent"
+            }
+          ],
+          "next": "why"
+        },
+        {
+          "id": "else_v",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "Why, did somebody say something?",
+              "acting": "suspicious"
+            }
+          ],
+          "next": "why"
+        },
+        {
+          "id": "else_c",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "The birthday people. One of them had a chair up in the air.",
+              "acting": "remembering, confused"
+            }
+          ],
+          "next": "why"
+        },
+        {
+          "id": "why",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Why not invite him Saturday?",
+                "say": "Why didn't you invite him Saturday?",
+                "acting": "otherMan:guilty",
+                "next": "invite"
+              },
+              {
+                "label": "Okay. Stay right there",
+                "say": "Okay. Stay right there",
+                "acting": "otherMan:resigned",
+                "next": "bye"
+              }
+            ]
+          }
+        },
+        {
+          "id": "invite",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "Because he gets like this.",
+              "gap": 2,
+              "acting": "guilty, thumb"
+            }
+          ],
+          "next": "invite_1"
+        },
+        {
+          "id": "invite_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Like what?",
+                "say": "Like what?",
+                "acting": "otherMan:sheepish, driver:offended",
+                "next": "invite_2"
+              },
+              {
+                "label": "Did you tell him that before today?",
+                "say": "Did you tell him that before today?",
+                "acting": "otherMan:ashamed, driver:hurt",
+                "next": "invite_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "invite_1b",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "No. Nobody wanted to be the guy."
+            }
+          ],
+          "next": "bye"
+        },
+        {
+          "id": "invite_2",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "I don't know. Like this. You get a few in you and, I mean, remember Dean's? We had to leave Dean's. Everybody had to get their coats.",
+              "gap": 2,
+              "acting": "evasive, sheepish@Like this, remembering@Dean's, count@coats, driver:caught@Dean's"
+            }
+          ],
+          "next": "bye"
+        },
+        {
+          "id": "bye",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "My jacket's in his truck.",
+              "acting": "sheepish"
+            }
+          ],
+          "done": true
+        }
+      ]
     },
     {
       "id": "video",
       "with": "patron",
       "within": 3,
-      "if": ["coop", "!settled", "!cuffed"],
+      "if": ["apart", "!settled", "!cuffed"],
       "start": "start",
       "nodes": [
         {
@@ -2714,7 +3299,11 @@
               "next": "watch_1"
             },
             {
+              "if": "version:shoved",
               "next": "watch_2"
+            },
+            {
+              "next": "watch_3"
             }
           ]
         },
@@ -2739,6 +3328,20 @@
               "who": "patron",
               "say": "Here. The bleeding one goes first, he takes him right off the stool, and then somebody goes oh my God. That's me.",
               "acting": "proud, self@me"
+            },
+            {
+              "flag": "video"
+            }
+          ],
+          "next": "keep"
+        },
+        {
+          "id": "watch_3",
+          "steps": [
+            {
+              "who": "patron",
+              "say": "Here. The big guy goes down, and there's a chair. I don't know whose arm that is.",
+              "acting": "confused, point@chair"
             },
             {
               "flag": "video"
@@ -2795,6 +3398,1015 @@
       }
     },
     {
+      "id": "phone",
+      "within": 3.2,
+      "if": ["heardHis", "lostPhone", "!settled", "!cuffed"],
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "This your phone?",
+                "say": "This your phone? There's a boat on it.",
+                "acting": "driver:caught",
+                "next": "phone"
+              },
+              {
+                "label": "You want it back?",
+                "say": "You want it back?",
+                "acting": "driver:sulking",
+                "next": "phone_3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "phone",
+          "steps": [
+            {
+              "flag": "phoneAsked"
+            },
+            {
+              "who": "driver",
+              "say": "Don't look at that.",
+              "acting": "caught, stop"
+            },
+            {
+              "who": "driver",
+              "say": "I was zooming in on the cooler. That's all I was doing.",
+              "acting": "embarrassed, pinch@zooming"
+            }
+          ],
+          "next": "phone_1"
+        },
+        {
+          "id": "phone_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You never sent this one to Terry",
+                "say": "You never sent this one to Terry",
+                "acting": "driver:embarrassed",
+                "next": "phone_2"
+              },
+              {
+                "label": "You want it back?",
+                "say": "You want it back?",
+                "acting": "driver:sulking",
+                "next": "phone_3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "phone_2",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I didn't send it. It says I didn't send it.",
+              "acting": "embarrassed, openUp"
+            },
+            {
+              "who": "officer",
+              "say": "What's it say?",
+              "acting": "driver:embarrassed"
+            },
+            {
+              "who": "driver",
+              "say": "It says have a good time. Okay? It says have a good time.",
+              "gap": 1.5,
+              "acting": "hurt"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "phone_3",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Is it cracked? It wasn't cracked.",
+              "acting": "dreading, leanIn"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "bottle",
+      "within": 3.2,
+      "if": ["heardHis", "bottle", "!settled", "!cuffed"],
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Whose bottle is this?",
+                "say": "Whose bottle is this?",
+                "acting": "driver:caught",
+                "next": "ask"
+              },
+              {
+                "label": "This was by your feet",
+                "say": "This was by your feet",
+                "acting": "driver:caught",
+                "next": "ask"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ask",
+          "steps": [],
+          "branch": [
+            {
+              "if": "version:swung",
+              "next": "his"
+            },
+            {
+              "next": "none"
+            }
+          ]
+        },
+        {
+          "id": "his",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Okay. I picked it up. I didn't do anything with it.",
+              "acting": "guilty, whoa"
+            },
+            {
+              "who": "officer",
+              "say": "Were you gonna?",
+              "acting": "driver:caught"
+            },
+            {
+              "who": "driver",
+              "say": "I thought about it! And then I used my hand, like a normal person.",
+              "acting": "defiant, self@my hand"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "none",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "That's not mine. I drink out of a glass.",
+              "acting": "offended"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "tooth",
+      "with": "otherMan",
+      "within": 3.2,
+      "if": ["heardNose", "tooth", "!settled"],
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Whose tooth is this?",
+                "say": "Whose tooth is this?",
+                "acting": "otherMan:alarmed",
+                "next": "mine"
+              },
+              {
+                "label": "You missing one of these?",
+                "say": "You missing one of these?",
+                "acting": "otherMan:alarmed",
+                "next": "mine"
+              }
+            ]
+          }
+        },
+        {
+          "id": "mine",
+          "steps": [
+            {
+              "flag": "toothAsked"
+            },
+            {
+              "who": "otherMan",
+              "say": "Hang on. No. No, mine are all in there.",
+              "acting": "confused, relieved@all in there"
+            }
+          ],
+          "branch": [
+            {
+              "if": "!apart:lawyer,otherMan,7",
+              "next": "tooth_1"
+            },
+            {
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "tooth_1",
+          "steps": [
+            {
+              "who": "lawyer",
+              "say": "That's a molar. Upper left. Whoever that is, he grinds.",
+              "acting": "proud, leanIn, point@molar"
+            },
+            {
+              "who": "driver",
+              "say": "How do you know that?",
+              "acting": "suspicious, cock"
+            },
+            {
+              "who": "lawyer",
+              "say": "I'm a dentist.",
+              "gap": 1,
+              "acting": "sheepish"
+            },
+            {
+              "who": "otherMan",
+              "say": "You said you were a lawyer.",
+              "acting": "disbelief"
+            },
+            {
+              "who": "lawyer",
+              "say": "I said I had a card.",
+              "acting": "evasive, shrug"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "end",
+          "steps": [],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "bar",
+      "with": "bartender",
+      "within": 2.8,
+      "if": ["apart", "!settled", "!cuffed"],
+      "start": "start",
+      "away": {
+        "dist": 7,
+        "lines": ["Nobody wrote down the stool."]
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What did you see?",
+                "say": "What did you see?",
+                "acting": "bartender:exhausted",
+                "next": "saw"
+              },
+              {
+                "label": "Who started it?",
+                "say": "Who started it?",
+                "acting": "bartender:bored",
+                "next": "saw"
+              }
+            ]
+          }
+        },
+        {
+          "id": "saw",
+          "steps": [],
+          "branch": [
+            {
+              "if": "version:swung",
+              "next": "saw_s"
+            },
+            {
+              "if": "version:shoved",
+              "next": "saw_v"
+            },
+            {
+              "next": "saw_c"
+            }
+          ]
+        },
+        {
+          "id": "saw_s",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "The big one came over with a bottle. He had it by the neck.",
+              "acting": "judgmental"
+            }
+          ],
+          "next": "saw_2"
+        },
+        {
+          "id": "saw_v",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "I heard the stool go. I look up, the big one's on the floor.",
+              "acting": "exhausted"
+            }
+          ],
+          "next": "saw_2"
+        },
+        {
+          "id": "saw_c",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "I was in the back getting candles. I heard a chair.",
+              "acting": "remembering"
+            }
+          ],
+          "next": "saw_2"
+        },
+        {
+          "id": "saw_2",
+          "steps": [
+            {
+              "flag": "heardBar"
+            }
+          ],
+          "next": "stool"
+        },
+        {
+          "id": "stool",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "Hey, who's writing down the stool? Is anybody writing down the stool?",
+              "acting": "irritated, write, yelling@Is anybody"
+            }
+          ],
+          "next": "stool_1"
+        },
+        {
+          "id": "stool_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "We'll get to the stool",
+                "say": "We'll get to the stool.",
+                "acting": "bartender:resentful",
+                "next": "stool_2"
+              },
+              {
+                "label": "What stool?",
+                "say": "What stool?",
+                "acting": "bartender:offended",
+                "next": "stool_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "stool_1a",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "The one on the floor!"
+            }
+          ],
+          "next": "stool_2"
+        },
+        {
+          "id": "stool_2",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "'Cause the last guy told me fill out the thing online, so I'm sitting here at four in the morning, I fill out the whole thing, I hit submit, and it goes right back to the first page.",
+              "acting": "exhausted, remembering@last guy, disbelief@first page"
+            }
+          ],
+          "next": "stool_3"
+        },
+        {
+          "id": "stool_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Let me sort these two out first",
+                "say": "Let me get these two sorted out, and then I'll write down the stool.",
+                "acting": "bartender:skeptical",
+                "next": "stool_4"
+              },
+              {
+                "label": "I'm not writing down the stool",
+                "say": "I'm not writing down the stool",
+                "acting": "bartender:furious",
+                "next": "stool_3a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "stool_3a",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "Then who is?"
+            }
+          ],
+          "next": "stool_4"
+        },
+        {
+          "id": "stool_4",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "I'll be right here. With no stool.",
+              "acting": "judgmental"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "charge",
+      "with": "bartender",
+      "within": 2.8,
+      "if": ["heardHis", "heardNose", "!settled", "!cuffed"],
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "So who do I put down for the stool?",
+              "acting": "bored, write"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "The big guy",
+                "say": "The big guy.",
+                "next": "him"
+              },
+              {
+                "label": "The one with the nose",
+                "say": "The one with the nose.",
+                "next": "nose",
+                "if": "!noseGone"
+              },
+              {
+                "label": "Somebody else",
+                "say": "Neither of them.",
+                "next": "else"
+              },
+              {
+                "label": "Nobody",
+                "say": "Nobody's getting charged.",
+                "next": "nobody"
+              }
+            ]
+          }
+        },
+        {
+          "id": "else",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "Then who?",
+              "acting": "confused"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "The birthday boy",
+                "say": "The birthday boy.",
+                "next": "boy",
+                "if": "!boyGone"
+              },
+              {
+                "label": "The guy with the fish",
+                "say": "The guy with the fish.",
+                "next": "fish",
+                "if": "!fishGone"
+              },
+              {
+                "label": "Never mind. Nobody",
+                "say": "Never mind. Nobody.",
+                "next": "nobody"
+              },
+              {
+                "label": "Okay, the big guy",
+                "say": "Okay, the big guy.",
+                "next": "him"
+              }
+            ]
+          }
+        },
+        {
+          "id": "him",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "For assault",
+                "say": "For assault.",
+                "next": "him_a"
+              },
+              {
+                "label": "For the stool",
+                "say": "For the stool.",
+                "next": "him_s"
+              }
+            ]
+          }
+        },
+        {
+          "id": "him_a",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "And the stool?",
+              "acting": "skeptical"
+            },
+            {
+              "flag": "chargeHim"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "him_s",
+          "steps": [
+            {
+              "flag": "forStool"
+            },
+            {
+              "who": "bartender",
+              "say": "Finally. Thank you.",
+              "acting": "relieved"
+            },
+            {
+              "flag": "chargeHim"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "nose",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "For assault",
+                "say": "For assault.",
+                "next": "nose_a"
+              },
+              {
+                "label": "For the stool",
+                "say": "For the stool.",
+                "next": "nose_s"
+              }
+            ]
+          }
+        },
+        {
+          "id": "nose_a",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "And the stool?",
+              "acting": "skeptical"
+            },
+            {
+              "flag": "chargeNose"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "nose_s",
+          "steps": [
+            {
+              "flag": "forStool"
+            },
+            {
+              "who": "bartender",
+              "say": "Finally. Thank you.",
+              "acting": "relieved"
+            },
+            {
+              "flag": "chargeNose"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "boy",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "For assault",
+                "say": "For assault.",
+                "next": "boy_a"
+              },
+              {
+                "label": "For the stool",
+                "say": "For the stool.",
+                "next": "boy_s"
+              }
+            ]
+          }
+        },
+        {
+          "id": "boy_a",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "And the stool?",
+              "acting": "skeptical"
+            },
+            {
+              "flag": "chargeBoy"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "boy_s",
+          "steps": [
+            {
+              "flag": "forStool"
+            },
+            {
+              "who": "bartender",
+              "say": "Finally. Thank you.",
+              "acting": "relieved"
+            },
+            {
+              "flag": "chargeBoy"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "fish",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "For my fish? Good. That's Gary.",
+              "acting": "proud"
+            },
+            {
+              "flag": "chargeFish"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "nobody",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "So it's me. I'm paying for the stool.",
+              "acting": "resigned"
+            },
+            {
+              "flag": "chargeNobody"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "boy",
+      "with": "birthdayBoy",
+      "within": 2.2,
+      "if": ["apart", "!settled", "!cuffed"],
+      "start": "start",
+      "away": {
+        "dist": 5,
+        "lines": ["So can I go?"]
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Where were you for this?",
+                "say": "Where were you for this?",
+                "acting": "birthdayBoy:innocent",
+                "next": "where"
+              },
+              {
+                "label": "What's with the chair?",
+                "say": "What's with the chair?",
+                "acting": "birthdayBoy:caught",
+                "next": "where"
+              }
+            ]
+          }
+        },
+        {
+          "id": "where",
+          "steps": [],
+          "branch": [
+            {
+              "if": "version:swung",
+              "next": "where_s"
+            },
+            {
+              "if": "version:shoved",
+              "next": "where_v"
+            },
+            {
+              "next": "where_c"
+            }
+          ]
+        },
+        {
+          "id": "where_s",
+          "steps": [
+            {
+              "who": "birthdayBoy",
+              "say": "Over there. With the cake. Then I came over to help.",
+              "acting": "proud"
+            }
+          ],
+          "next": "w2"
+        },
+        {
+          "id": "where_v",
+          "steps": [
+            {
+              "who": "birthdayBoy",
+              "say": "Over there. With the cake. Then I came over to help.",
+              "acting": "proud"
+            }
+          ],
+          "next": "w2"
+        },
+        {
+          "id": "where_c",
+          "steps": [
+            {
+              "who": "birthdayBoy",
+              "say": "Over there. The whole time. Ask anybody. Not her.",
+              "acting": "evasive, noNo@Not her"
+            }
+          ],
+          "next": "w2"
+        },
+        {
+          "id": "w2",
+          "steps": [
+            {
+              "flag": "heardBoy"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Did you hit anybody with it?",
+                "say": "Did you hit anybody with it?",
+                "acting": "birthdayBoy:caught",
+                "next": "hit"
+              },
+              {
+                "label": "Happy birthday",
+                "say": "Happy birthday",
+                "acting": "birthdayBoy:proud",
+                "next": "happy"
+              }
+            ]
+          }
+        },
+        {
+          "id": "hit",
+          "steps": [],
+          "branch": [
+            {
+              "if": "version:swung",
+              "next": "hit_s"
+            },
+            {
+              "if": "version:shoved",
+              "next": "hit_v"
+            },
+            {
+              "next": "hit_c"
+            }
+          ]
+        },
+        {
+          "id": "hit_s",
+          "steps": [
+            {
+              "who": "birthdayBoy",
+              "say": "The guy with the fish. We're fine now.",
+              "acting": "sheepish"
+            }
+          ],
+          "next": "z"
+        },
+        {
+          "id": "hit_v",
+          "steps": [
+            {
+              "who": "birthdayBoy",
+              "say": "The guy with the fish. We're fine now.",
+              "acting": "sheepish"
+            }
+          ],
+          "next": "z"
+        },
+        {
+          "id": "hit_c",
+          "steps": [
+            {
+              "who": "birthdayBoy",
+              "say": "I was dancing with it. He walked into the dance.",
+              "acting": "guilty, evasive"
+            }
+          ],
+          "next": "z"
+        },
+        {
+          "id": "happy",
+          "steps": [],
+          "branch": [
+            {
+              "if": "version:swung",
+              "next": "happy_s"
+            },
+            {
+              "if": "version:shoved",
+              "next": "happy_v"
+            },
+            {
+              "next": "happy_c"
+            }
+          ]
+        },
+        {
+          "id": "happy_s",
+          "steps": [
+            {
+              "who": "birthdayBoy",
+              "say": "Thank you. You're the first one who said it.",
+              "acting": "hurt"
+            }
+          ],
+          "next": "z"
+        },
+        {
+          "id": "happy_v",
+          "steps": [
+            {
+              "who": "birthdayBoy",
+              "say": "Thank you. You're the first one who said it.",
+              "acting": "hurt"
+            }
+          ],
+          "next": "z"
+        },
+        {
+          "id": "happy_c",
+          "steps": [
+            {
+              "who": "birthdayBoy",
+              "say": "Thanks. Can I go? I feel like I should go.",
+              "acting": "dreading"
+            }
+          ],
+          "next": "z"
+        },
+        {
+          "id": "z",
+          "steps": [],
+          "done": true
+        }
+      ],
+      "beside": ["brokenUp", "!settled", "!cuffed"]
+    },
+    {
+      "id": "fish",
+      "with": "fisherman",
+      "within": 2.2,
+      "if": ["apart", "!settled", "!cuffed"],
+      "start": "start",
+      "away": {
+        "dist": 5,
+        "lines": ["Are we done?"]
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Where'd you get the fish?",
+                "say": "Where'd you get the fish?",
+                "acting": "fisherman:innocent",
+                "next": "got"
+              },
+              {
+                "label": "Is that the bar's fish?",
+                "say": "Is that the bar's fish?",
+                "acting": "fisherman:caught",
+                "next": "got"
+              }
+            ]
+          }
+        },
+        {
+          "id": "got",
+          "steps": [
+            {
+              "who": "fisherman",
+              "say": "He was on the wall. Then he wasn't.",
+              "acting": "evasive"
+            },
+            {
+              "flag": "heardFish"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Put it back",
+                "say": "Put it back",
+                "acting": "fisherman:sulking",
+                "next": "back"
+              },
+              {
+                "label": "Did you hit anybody with it?",
+                "say": "Did you hit anybody with it?",
+                "acting": "fisherman:caught",
+                "next": "hit"
+              }
+            ]
+          }
+        },
+        {
+          "id": "back",
+          "steps": [
+            {
+              "who": "fisherman",
+              "say": "He hates it up there.",
+              "acting": "stubborn"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "hit",
+          "steps": [
+            {
+              "who": "fisherman",
+              "say": "Everybody. I hit everybody. It's a big fish.",
+              "acting": "guilty"
+            }
+          ],
+          "done": true
+        }
+      ],
+      "beside": ["brokenUp", "!settled", "!cuffed"]
+    },
+    {
       "id": "gunOut",
       "with": "patron",
       "within": 12,
@@ -2829,7 +4441,7 @@
       "id": "cuffedEarly",
       "with": "otherMan",
       "within": 9,
-      "if": ["cuffed", "!settled"],
+      "if": ["cuffed", "!settled", "!chargeHim"],
       "start": "start",
       "nodes": [
         {
@@ -3065,6 +4677,34 @@
           "text": "He can have the cone. I don't know where that cone came from."
         }
       }
-    ]
+    ],
+    "pull": {
+      "driver": {
+        "label": "Pull the big guy off",
+        "off": "Get off me! I'm not done!",
+        "back": "Come here. Come here!"
+      },
+      "otherMan": {
+        "label": "Pull the bleeding guy out",
+        "off": "Why are you grabbing me? Grab him!",
+        "back": "Say it again. Say it to my face."
+      },
+      "birthdayBoy": {
+        "label": "Pull the guy with the chair",
+        "off": "It's my birthday, man!",
+        "back": "I'm not finished with this chair."
+      },
+      "fisherman": {
+        "label": "Pull the guy with the fish",
+        "off": "Watch the fish! Watch the fish!",
+        "back": "He bent my fish!"
+      },
+      "roadWorker": {
+        "label": "Pull the guy with the cone",
+        "off": "I don't even know these guys.",
+        "back": "Okay, one more."
+      }
+    },
+    "until": "settled"
   }
 }
