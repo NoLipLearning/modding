@@ -46,3 +46,37 @@ export function newKey(): string {
     '',
   );
 }
+
+/** The same seat for a tab opened later: you left, or closed this one. Only one tab ever gets it. */
+const LEFT = 'plpd.seatLeft';
+const shared = (): Storage | null => {
+  try {
+    return globalThis.localStorage ?? null;
+  } catch {
+    return null;
+  }
+};
+
+/** You are leaving (the button, or the tab closes): typing the same name again finds your officer. */
+export function keepForLater(seat: Omit<SavedSeat, 'at'> | null = savedSeat(), now = Date.now()): void {
+  if (!seat?.code || !seat.name || !seat.key) return;
+  try {
+    shared()?.setItem(LEFT, JSON.stringify({ ...seat, at: now }));
+  } catch {
+    // Full or refused: they get a new officer.
+  }
+}
+
+/** The secret of the seat left in room `code` under `name` ("Officer" may have been "Officer 2" there), once. */
+export function takeLeft(code: string, name: string, now = Date.now()): string | null {
+  try {
+    const s = JSON.parse(shared()?.getItem(LEFT) ?? 'null') as SavedSeat | null;
+    if (!s || s.code !== code || now - s.at >= SEAT_MS) return null;
+    if (s.name !== name && !(s.name.startsWith(`${name} `) && /^\d+$/.test(s.name.slice(name.length + 1))))
+      return null;
+    shared()?.removeItem(LEFT);
+    return s.key;
+  } catch {
+    return null;
+  }
+}

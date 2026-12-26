@@ -326,6 +326,36 @@ describe('co-op server: rooms', () => {
     expect(other.last('room')!.players.map((p) => p.name)).toEqual(['Eric', 'Sam', 'Sam 2']);
   });
 
+  test('a second person who types the same name does not get the seat of someone who dropped', () => {
+    const lobby = new Lobby(content, seq());
+    const come = (msg: object) => {
+      const p = new Player(lobby);
+      p.send({ v: NET_VERSION, ...msg });
+      for (let k = 0; k < 5; k++) lobby.tickAll();
+      return p;
+    };
+    // Nobody typed a name, so all of them are "Officer".
+    const host = come({ t: 'host', name: 'Officer', mission, key: 'host-key-1' });
+    const { code } = host;
+    const guest = come({ t: 'join', code, name: 'Officer', key: 'guest-key-1' });
+    host.send({ t: 'start' });
+    for (let k = 0; k < 20; k++) lobby.tickAll();
+    host.session.close();
+    for (let k = 0; k < 20; k++) lobby.tickAll();
+    const other = come({ t: 'join', code, name: 'Officer', key: 'other-key-1' });
+    expect(other.you).toBe(2);
+    const w = lobby.rooms.get(code)!.world!;
+    expect(w.officers[0]!.away).toBe(true);
+    const back = come({ t: 'join', code, name: 'Officer', key: 'host-key-1' });
+    expect(back.you).toBe(0);
+    expect(w.officers.map((o) => o.name)).toEqual(['Officer', 'Officer 2', 'Officer 3']);
+    expect(w.officers.some((o) => o.away)).toBe(false);
+    for (const p of [guest, other, back]) {
+      expect(stateHash(p.world!)).toBe(stateHash(w));
+      expect(p.mismatches).toBe(0);
+    }
+  });
+
   test('nine minutes away: the seat is still there', () => {
     const { lobby, players } = room(1);
     const [host] = players as [Player];

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { emptyInput, NET_VERSION as V, type ServerMsg } from '@ci/sim';
-import { BUFFER_TARGET, createCoop } from '../src/net/coop';
+import { BUFFER_TARGET, createCoop, REJOIN_MS, REJOIN_TRIES } from '../src/net/coop';
+import { keepForLater, SEAT_MS } from '../src/net/savedSeat';
 
 /** Playtest round 2: lag and rubberbanding on co-op calls. Ticks that land in a bunch play out evenly. */
 
@@ -240,6 +241,59 @@ test('after a page reload the same tab takes its officer back', async () => {
   // Leaving on purpose forgets it.
   fresh.coop.leave();
   expect(setup(false, s.lobby).coop.comeBack()).toBe(false);
+  vi.unstubAllGlobals();
+});
+
+test('it keeps trying for as long as the server keeps the seat', () => {
+  expect(REJOIN_TRIES * REJOIN_MS).toBeGreaterThanOrEqual(SEAT_MS);
+});
+
+test('left, or the tab was closed: joining again under your own name gets your officer back', async () => {
+  const storage = () => {
+    const kept = new Map<string, string>();
+    return {
+      getItem: (k: string) => kept.get(k) ?? null,
+      setItem: (k: string, v: string) => void kept.set(k, v),
+      removeItem: (k: string) => void kept.delete(k),
+    };
+  };
+  vi.stubGlobal('localStorage', storage());
+  vi.stubGlobal('sessionStorage', storage());
+  const tick = async (l: LobbyT, n: number) => {
+    await new Promise((r) => setTimeout(r, 0));
+    for (let i = 0; i < n; i++) l.tickAll();
+  };
+  const s = setup();
+  s.coop.host('Officer', { incidentId: 'traffic-stop', seed: 3 });
+  await tick(s.lobby, 1);
+  const { code } = s.coop;
+  const guest = setup(false, s.lobby);
+  guest.coop.join(code, 'Officer');
+  await tick(s.lobby, 1);
+  s.coop.start();
+  await tick(s.lobby, 5);
+  // The guest is "Officer 2", closes the tab, and types what they typed before in a new one.
+  keepForLater();
+  guest.socks[0]!.cut();
+  guest.coop.leave();
+  vi.stubGlobal('sessionStorage', storage());
+  const again = setup(false, s.lobby);
+  again.coop.join(code, 'Officer');
+  await tick(s.lobby, 5);
+  expect([again.coop.status, again.coop.me]).toEqual(['playing', 1]);
+  // Left with the button, and back in.
+  again.coop.leave();
+  again.socks[0]!.cut();
+  await tick(s.lobby, 5);
+  again.coop.join(code, 'Officer');
+  await tick(s.lobby, 5);
+  expect([again.coop.status, again.coop.me]).toEqual(['playing', 1]);
+  // A second window on the same computer is somebody else.
+  vi.stubGlobal('sessionStorage', storage());
+  const window2 = setup(false, s.lobby);
+  window2.coop.join(code, 'Officer');
+  await tick(s.lobby, 5);
+  expect([window2.coop.status, window2.coop.me, again.coop.status]).toEqual(['playing', 2, 'playing']);
   vi.unstubAllGlobals();
 });
 

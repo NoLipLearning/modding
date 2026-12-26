@@ -27,7 +27,7 @@ import {
 import { CATALOG } from '../content';
 import { sameScene } from './sameScene';
 import { LagMeter } from './lag';
-import { clearSeat, newKey, savedSeat, saveSeat } from './savedSeat';
+import { clearSeat, keepForLater, newKey, savedSeat, saveSeat, SEAT_MS, takeLeft } from './savedSeat';
 
 /** How many server ticks the jitter buffer aims to hold (2 = about 66 ms of smoothing). */
 export const BUFFER_TARGET = 2;
@@ -123,9 +123,9 @@ function shiftFrom(snap: ShiftSnapshot): Shift {
   return restoreShift(level, CATALOG.incidents, snap);
 }
 
-/** After the connection drops: how often, and how many times, to try getting back in (five minutes). */
+/** After the connection drops: how often, and how many times, to try getting back in (as long as the seat is kept). */
 export const REJOIN_MS = 3000;
-export const REJOIN_TRIES = 100;
+export const REJOIN_TRIES = Math.ceil(SEAT_MS / REJOIN_MS);
 /** Pings in a row (one every two seconds) with nothing at all from the server before the line counts as dead. */
 const DEAD_PINGS = 5;
 
@@ -427,6 +427,8 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
       const seat = savedSeat();
       if (!seat || status !== 'idle') return false;
       ({ code, name: myName, key, lobby: fromLobby } = seat);
+      // This tab has it: another one must not find it as well.
+      takeLeft(code, myName);
       status = 'closed';
       gettingBack = true;
       rejoinLeft = REJOIN_TRIES;
@@ -442,12 +444,13 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
       send({ t: 'host', v: NET_VERSION, name, mission: pick, key });
     },
     join(roomCode: string, name: string): void {
+      const room = roomCode.trim().toUpperCase();
       myName = name;
-      key = newKey();
+      key = takeLeft(room, name) ?? newKey();
       gettingBack = false;
       rejoinLeft = 0;
       open();
-      send({ t: 'join', v: NET_VERSION, code: roomCode.trim().toUpperCase(), name, key });
+      send({ t: 'join', v: NET_VERSION, code: room, name, key });
     },
     /** Host only: start the call (again). */
     start(pick?: MissionPick): void {
@@ -515,6 +518,7 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
     },
     leave(): void {
       clearSeat();
+      if (code) keepForLater({ code, name: myName, key, lobby: status === 'lobby' });
       status = 'idle';
       rejoinLeft = 0;
       gettingBack = false;

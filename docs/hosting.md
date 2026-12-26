@@ -48,8 +48,9 @@ than 15 minutes Render drops that update and shows it as failed; that is fine, t
 ## If something goes wrong
 
 - **The page takes a minute to load**: the server was asleep. Wait for it.
-- **"Connection lost. Your seat is saved."**: wait, the game keeps trying for five minutes, and the
-  server keeps the room for ten. Reloading the page also puts you back. "The room is gone" means the
+- **"Connection lost. Your seat is saved."**: wait, the game keeps trying for ten minutes, as long as
+  the server keeps the room. Reloading the page also puts you back, and so does joining again on the same
+  computer under the same name. Nobody else gets your officer by typing your name. "The room is gone" means the
   server itself restarted: host a new room.
 - **The service won't build**: in Render open the service, click **Logs**, and paste the last
   lines into the project chat.

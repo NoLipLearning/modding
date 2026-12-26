@@ -180,7 +180,7 @@ import { sculptStats, setSculptQuality } from './render/sculpt';
 import { stopSpeech } from './audio/speech';
 import { createVideoPlayer, type ClipResult, type ReelPart } from './video/player';
 import { createCoop } from './net/coop';
-import { savedSeat } from './net/savedSeat';
+import { keepForLater, savedSeat } from './net/savedSeat';
 import { createVoice } from './net/voice';
 import { coopHudText } from './ui/coopHud';
 import { teammateRows } from './ui/voiceUi';
@@ -2365,6 +2365,7 @@ export function createApp(screen: HTMLCanvasElement) {
     },
   };
   installDebugApi(host);
+  addEventListener('pagehide', () => keepForLater());
   // The page was reloaded in the middle of a co-op game: straight back in, unless the link is for another room.
   const invited = new URLSearchParams(location.search).get('room')?.toUpperCase();
   const seat = savedSeat();
