@@ -278,3 +278,19 @@ export function callLooks(
   }
   return { driver: dressedDriver, civilians, extras };
 }
+
+/**
+ * The call's people and their looks in the order they stand in a picture of it: whoever is there first, as the
+ * world has them, then the rest. A picture knows people only by their place in line, and most walk-ons don't
+ * turn up: drawn in the order of the file, the stoner had the lawyer's body.
+ */
+export function inPictureOrder<D extends { id: string }, L>(
+  defs: readonly D[] | undefined,
+  looks: readonly L[],
+  there: readonly { id: string }[] | undefined,
+): { defs: D[]; looks: L[] } {
+  const all = (defs ?? []).map((d, i) => ({ d, look: looks[i]! }));
+  const first = (there ?? []).flatMap((c) => all.find((x) => x.d.id === c.id) ?? []);
+  const line = [...first, ...all.filter((x) => !first.includes(x))];
+  return { defs: line.map((x) => x.d), looks: line.map((x) => x.look) };
+}

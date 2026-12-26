@@ -346,6 +346,14 @@ costs you time, in the form "do this, because that happened".
   still running, with four parts already red, and had to come straight back out.
 - A test with a random officer (`chaosBot`) plays out differently after any change of timing: look at what happened in it before blaming the change, and
   before picking another seed. And moving where one medic waits by 80 cm made him and the stretcher block each other in a doorway (Dec 26).
+- **Building a call for three or four officers** (the bar fight, Dec 26). A talk holds two people; give the rest things to do with their feet and
+  hands (search, mind the door), not more talk. What the searcher finds has to pay off in the talk within a minute: at first
+  it came at the very end of the call, two and a half minutes later. Play it through with one, three and four pretend officers and read the
+  whole transcript: that showed quips nobody heard and a man called a lawyer before he had said he was one. New: `crew` in `docs/scenes.md`.
+- Bodies are matched to people by their place in line. The game built them in the order of the file and the walk-ons turned up in another, so the
+  stoner was drawn as the lawyer (Dec 26). Use `inPictureOrder` wherever bystanders are drawn.
+- A thing laid on the floor by numbers can be inside the furniture: the tooth was in the bar counter. `walkable(level, at, at)` in a test finds it.
+- A call's new lines go on the recording list with `npx tsx tools/queue-lines.ts CALL`.
 - A room's wall that faces away from the sun gets dotted stripes on its inner side by day (its own shadow lands right on it). Hide a thin sheet
   inside the wall: `shade()` in `render/roomKit.ts`. And a building placed in the town has to be added to the hand lists of levels in about
   26 test files (search for `levels/bank`), or they all fail with "which doesn't exist" (the courthouse, Dec 26).

@@ -388,6 +388,8 @@ export type SimEvent =
   | E<'sobriety', { pass: boolean }>
   /** A town secret went off here (`who` answered with `text`); changes nothing in play. */
   | E<'secret', { id: string; who: string; text: string }>
+  /** An officer picked something up that the ones talking can use (sim `crew.ts`). */
+  | E<'found', { id: string; text: string }>
   /** A long gun taken from a patrol car's trunk or put back (plan 08, step L2). */
   | E<'longGun', { gun: 'beanbag' | 'shotgun' | 'rifle'; how: 'taken' | 'returned' }>
   /**
@@ -672,6 +674,7 @@ export const SIM_EVENT_TYPES = [
   'licenseRun',
   'sobriety',
   'secret',
+  'found',
   'trunkOpened',
   'officerFell',
   'officerUp',

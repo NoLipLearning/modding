@@ -1,0 +1,83 @@
+/**
+ * Puts what a call says for the first time on the recording list: `npx tsx tools/queue-lines.ts bar-fight`.
+ * Reads the call's scenes and its `crew` lines, and adds each one that has no clip and is on no list yet to
+ * content/voices (lines.json, LINES.md, waiting.json) and to the studio's next batch. Safe to run again.
+ * The whole listing, replies made up while playing included, is still `npm run voices` (slow).
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { IncidentSchema, lineKey } from '../packages/shared/src/index';
+
+type Line = { voice: string; key: string; text: string; slots?: string[] };
+const read = <T>(p: string): T => JSON.parse(readFileSync(p, 'utf8')) as T;
+const write = (p: string, x: unknown, end = '\n') => writeFileSync(p, JSON.stringify(x, null, 1) + end);
+const V = 'content/voices/';
+const BATCH = 'tools/voice-studio/next-batch.json';
+
+const id = process.argv[2]!;
+const inc = IncidentSchema.parse(read(`content/incidents/${id}.json`));
+const lines = read<Line[]>(`${V}lines.json`);
+const waiting = read<string[]>(`${V}waiting.json`);
+const clips = JSON.stringify(read(`packages/client/public/voice/index.json`));
+const cast = readFileSync('tools/voice-studio/voices.json', 'utf8');
+const batch = read<{ lines: { call: string; who: string; k: string; t: string }[] }>(BATCH);
+let md = readFileSync(`${V}LINES.md`, 'utf8');
+
+const said: [string, string][] = [];
+const add = (who: string, words: unknown) => {
+  for (const t of [words].flat() as string[])
+    if (typeof t === 'string' && !t.includes('{')) said.push([who, t]);
+};
+for (const s of inc.scenes ?? []) {
+  for (const n of s.nodes) {
+    for (const st of n.steps) if ('say' in st) add(st.who, st.say);
+    for (const c of n.fork?.choices ?? []) if (c.say) add('officer', c.say);
+  }
+  if (s.away) add(s.with ?? 'driver', s.away.lines);
+}
+for (const s of inc.crew?.sneaks ?? []) {
+  add(s.who, s.caught);
+  if (s.gone) add(s.gone.who, s.gone.text);
+}
+
+let fresh = 0;
+for (const [who, text] of said) {
+  const voice = ['officer', 'dispatch', 'driver'].includes(who)
+    ? who
+    : /^extra\d$/.test(who)
+      ? 'driver'
+      : 'civilian';
+  // Somebody without a voice of their own talks in the shared one.
+  const own = voice === 'driver' || (voice === 'civilian' && cast.includes(`"b-${id}-${who}"`));
+  const key = lineKey(text);
+  const full = `${voice}/${key}`;
+  const slot = own ? `${id}/${who}` : undefined;
+  const have = lines.find((l) => l.voice === voice && l.key === key);
+  if (have) {
+    if (slot && have.slots && !have.slots.includes(slot)) have.slots.push(slot);
+  } else {
+    fresh++;
+    let i = lines.findIndex((l) => l.voice === voice && l.key > key);
+    if (i < 0) i = lines.findLastIndex((l) => l.voice === voice) + 1;
+    lines.splice(i, 0, { voice, key, text, ...(slot ? { slots: [slot] } : {}) });
+    if (!clips.includes(full) && !waiting.includes(full)) waiting.push(full);
+    const from = md.indexOf(`## ${voice} (`);
+    const next = md.indexOf('\n## ', from + 1);
+    const part = md.slice(from, next < 0 ? undefined : next);
+    const rows = part.split('\n');
+    const first = rows.findIndex((l) => l.startsWith('|---')) + 1;
+    let at = rows.findIndex((l, i) => i >= first && l.startsWith('| ') && l.slice(2).split(' |')[0]! > key);
+    if (at < 0) at = rows.findLastIndex((l) => l.startsWith('| ')) + 1;
+    rows.splice(at, 0, `| ${key} | ${text} |`);
+    rows[0] = rows[0]!.replace(/\d+/, (n) => String(Number(n) + 1));
+    md = md.slice(0, from) + rows.join('\n') + (next < 0 ? '' : md.slice(next));
+  }
+  const by = own ? (voice === 'driver' ? `s-${id}` : `b-${id}-${who}`) : voice;
+  if (!have && !batch.lines.some((l) => l.k === full && l.who === by))
+    batch.lines.unshift({ call: by === 'civilian' ? 'shared' : id, who: by, k: full, t: text });
+}
+write(`${V}lines.json`, lines);
+writeFileSync(`${V}LINES.md`, md);
+write(BATCH, batch, readFileSync(BATCH, 'utf8').endsWith('\n') ? '\n' : '');
+waiting.sort();
+writeFileSync(`${V}waiting.json`, JSON.stringify(waiting, null, 2) + '\n');
+console.log(`${said.length} lines on ${id}, ${fresh} of them new`);

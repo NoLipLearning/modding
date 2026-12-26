@@ -1,6 +1,6 @@
 import type { GestureId } from './render/gestures';
 import { photoTools } from './photo';
-import { showSearchToast } from './ui/searchToast';
+import { showFoundToast, showSearchToast } from './ui/searchToast';
 import { clearCallToasts, showCode4Toast } from './ui/code4Toast';
 import { createHordeHud, hordeFound } from './hordeHud';
 import { createRaccoonHud } from './raccoonHud';
@@ -1846,6 +1846,10 @@ export function createApp(screen: HTMLCanvasElement) {
       const e = w.events[searchSeen]!;
       // Only your own pat-down gets a card (a partner's is theirs).
       if (e.type === 'search' && (e.oi ?? 0) === (play.coop?.me ?? 0)) showSearchToast(e.finds ?? []);
+      if (e.type === 'found') {
+        const by = e.oi ?? 0;
+        showFoundToast(e.text, by === (play.coop?.me ?? 0) ? undefined : play.world?.officers[by]?.name);
+      }
     }
   }
   // Code 4 on patrol (Dec 20 audit): the moment a shift's call ends, the department covers for you.

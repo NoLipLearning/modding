@@ -1,3 +1,4 @@
+import { crewSize } from './crew';
 import { fpvFlying, fpvLines } from './fpv';
 import { bigTake, holdStill } from './dialogue/takes';
 import {
@@ -151,6 +152,10 @@ export type SceneState = {
   led?: string;
   /** With two officers: the other talk going on, left at a choice of its own (see `startBeside`). */
   other?: OtherTalk;
+  /** Somebody outside the talk is saying something in a gap (`remark`) until then. */
+  remark?: number;
+  /** What the officer picked meanwhile: said when they have finished. */
+  held?: { i: number; by: number; node: string };
   /** The talk that has just been taken up is owed an answer before the other one can cut in. */
   turn?: true;
 };
@@ -398,7 +403,11 @@ function word(w: World, text: string): boolean {
         (o) => !!o.seated && !!w.cars.find((c) => c.id === 'unit' && dist2d(c.pos, o.pos) < 3),
       );
     case 'coop':
-      return w.officers.filter((o) => !o.ai).length > 1;
+      return crewSize(w) > 1;
+    case 'crew3':
+      return crewSize(w) > 2;
+    case 'crew4':
+      return crewSize(w) > 3;
     default:
       return w.mission.flags.includes(text);
   }
@@ -890,6 +899,23 @@ function betweenParts(world: World): boolean {
   return s.forkAt >= 0 || (!s.turn && s.step >= nodeNow(world).steps.length);
 }
 
+/**
+ * Somebody who isn't part of the talk says something in a gap of it (crew.ts), and the talk waits for them.
+ * Returns false while there is no gap.
+ */
+export function remark(world: World, who: string, text: string): boolean {
+  const s = world.scene;
+  if ((world.floor.now.talk?.until ?? 0) > world.t) return false;
+  if (s && s.on >= 0) {
+    if (world.t < s.at || !betweenParts(world) || s.huh || s.refuse || s.heard?.until !== undefined)
+      return false;
+  }
+  if (!person(world, who)) return true;
+  const secs = sceneLine(world, lineFor(who, text));
+  if (s) s.at = s.remark = Math.max(s.at, world.t + secs + GAP);
+  return true;
+}
+
 /** The other officer's pick is said now that nobody is talking, and that talk has the floor. */
 function takePick(world: World): boolean {
   const pick = world.scene!.other?.pick;
@@ -913,6 +939,10 @@ function choose(world: World, c: SceneChoice, by = world.oiTag): void {
       s.other!.pick = { i, by };
       return;
     }
+  }
+  if ((s.remark ?? 0) > world.t && s.forkAt >= 0) {
+    s.held ??= { i: nodeNow(world).fork!.choices.indexOf(c), by, node: s.node };
+    return;
   }
   s.by = by;
   if (s.other) s.turn = true;
@@ -1654,6 +1684,13 @@ export function updateScene(world: World): void {
   // Left standing by one officer, while the other is still with somebody: that talk goes on.
   if (s.other && !attended(world, s.on) && attended(world, s.other.on)) {
     takeUp(world, true);
+    return;
+  }
+  if (s.held) {
+    if (world.t < (s.remark ?? 0)) return;
+    const { i, by, node } = s.held;
+    delete s.held;
+    if (s.node === node && s.forkAt >= 0) choose(world, nodeNow(world).fork!.choices[i]!, by);
     return;
   }
   if (startBeside(world)) return;

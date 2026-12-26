@@ -67,6 +67,9 @@ export const SCENE_WORDS = [
   'driving',
   // More than one player.
   'coop',
+  // Three of them or more, and four.
+  'crew3',
+  'crew4',
 ] as const;
 export type SceneWord = (typeof SCENE_WORDS)[number];
 

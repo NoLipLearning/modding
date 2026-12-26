@@ -163,7 +163,7 @@ One of these words, or a flag's name. Put `!` in front for "not". A list means a
 - What he is doing: `asleep` (slumped at the wheel; he says nothing until he wakes) `seated` `standing` `handsUp` `kneeling` `prone` `cuffed` `down` `armed`
 - The officer has something drawn: `gunOut`
 - An officer is in the patrol car: `driving`
-- More than one player: `coop`
+- More than one player: `coop`. Three or more: `crew3`. Four: `crew4`
 - Which driver it is: `type:stoner` (any id in `content/dialogue/personalities.json`)
 - A rolled word of the call's `story`: `var:record=suspended` (for `record` there is a shorter way:
   `record:suspended`)
@@ -212,6 +212,22 @@ Everything works in co-op; any officer can make a choice.
 
 A scene with `"ignores": ["gun", "order", "tased"]` plays on through those: for a struggle whose script already
 has them in it.
+
+## Something for the third and fourth officer (`crew`)
+
+A scene keeps two officers busy at most (`beside`, or a second talk of its own). The `crew` field of a call gives the others
+jobs. Every call must still play from start to finish with one officer, so nothing the call needs may hang on it. The
+example is `bar-fight.json`; the rules are in `packages/sim/src/crew.ts`.
+
+- `strangers`: who is sure to walk in with the third officer, then the fourth. An id, or `any` for one of the shared walk-ons.
+- `finds`: pieces of the `stage` that can be picked up with F, by anybody, alone too. Each raises its `id` as a flag, and
+  everybody sees who found what. Give a choice in the talk `if: ["phone", "!phoneAsked"]`: what the searcher finds is
+  a new thing for the talker to say. Pay it off soon, not at the end of the call.
+- `sneaks`: people who try to walk out with something, one at a time, with three officers or more. `caught` is what they
+  say each time somebody is in the way, `gone` what somebody else says when one gets out. The flags are `sneaking`,
+  `caughtOne` and `gotAway`.
+
+New officers' lines are for the people they talk to. Nobody writes lines for the officers to each other: friends are on their mics.
 
 ## Trouble during a scene
 

@@ -1103,7 +1103,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | youre-driving-f-on-the-drivers-3e916e | You're driving. F on the driver's door. I'll be on this side. |
 | youre-never-curious-what-do-you-6cac21 | You're never curious. What do you need? |
 
-## officer (4765)
+## officer (4778)
 
 | File | Line |
 |---|---|
@@ -1261,6 +1261,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | can-i-get-your-license-4f2d9b | Can I get your license? |
 | can-i-help-you-e1a816 | Can I help you? |
 | can-i-keep-it-4672ba | Can I keep it? |
+| can-i-see-it-f6f6c2 | Can I see it? |
 | can-i-see-some-id-40e647 | Can I see some ID? |
 | can-i-see-some-id-for-3f1daf | Can I see some ID, for the complaint? |
 | can-i-see-them-3a2fcb | Can I see them? |
@@ -1368,6 +1369,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | did-you-cut-her-hedge-5fd83b | Did you cut her hedge? |
 | did-you-cut-it-99904b | Did you cut it? |
 | did-you-drive-here-like-this-0b38a4 | Did you drive here like this? |
+| did-you-film-this-284792 | Did you film this? |
 | did-you-find-it-5ca12d | Did you find it? |
 | did-you-get-a-fine-from-16ed04 | Did you get a fine from the HOA? |
 | did-you-get-a-receipt-2003ae | Did you get a receipt? |
@@ -1505,6 +1507,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | dont-lie-to-me-whatd-you-1142eb | Don't lie to me. What'd you take? |
 | dont-move-f225a4 | Don't move! |
 | dont-move-im-gonna-take-it-998a50 | Don't move. I'm gonna take it out. Okay. I got it. Let's go get some air. |
+| dont-post-it-1d811d | Don't post it |
 | dont-talk-just-breathe-62f689 | Don't talk. Just breathe. |
 | dont-talk-to-them-afa4c4 | Don't talk to them. |
 | dont-tell-the-others-i-like-163503 | Don't tell the others I like you. |
@@ -2145,6 +2148,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | i-need-you-to-do-a-63dc2f | I need you to do a few tests for me. |
 | i-need-you-to-help-me-824aad | I need you to help me out here |
 | i-need-you-to-say-it-3c0262 | I need you to say it. |
+| i-need-you-to-send-me-3baa0d | I need you to send me that |
 | i-need-you-to-set-that-bfcf97 | I need you to set that down |
 | i-need-you-to-step-back-e4615f | I need you to step back, sir. |
 | i-need-you-to-stop-talking-e7171d | I need you to stop talking. |
@@ -2468,6 +2472,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | is-there-a-dish-fafd98 | Is there a dish? |
 | is-there-a-gun-in-the-11e34e | Is there a gun in the car? |
 | is-there-a-line-for-these-af476e | Is there a line for these? |
+| is-there-a-part-without-the-b2cf63 | Is there a part without the thumb? |
 | is-there-anybody-else-in-the-b216a5 | Is there anybody else in the movie? |
 | is-there-anybody-hurt-in-here-2250df | Is there anybody hurt in here? |
 | is-there-anything-in-there-with-bf1c3c | Is there anything in there with your name on it? A bill or something? |
@@ -3037,6 +3042,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | okay-maam-give-him-that-one-89624e | Okay. Ma'am, give him that one back, and he'll think about the roof. |
 | okay-maam-just-give-me-a-4c6197 | Okay, ma'am. Just give me a minute. |
 | okay-maam-sir-both-of-you-431ea9 | Okay. Ma'am. Sir. Both of you, hang on. |
+| okay-moving-on-f76b3b | Okay. Moving on. |
 | okay-mr-mayor-lets-get-some-6bce07 | Okay, Mr. Mayor. Let's get some air. |
 | okay-no-forget-it-step-out-615fb7 | Okay, no. Forget it. Step out of the car. |
 | okay-nobodys-in-trouble-yet-257185 | Okay. Nobody's in trouble yet |
@@ -3228,6 +3234,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | put-the-gun-down-put-it-1fde79 | Put the gun down! Put it down now! |
 | put-the-phone-away-and-drive-15bec2 | Put the phone away and drive. |
 | put-the-phone-away-for-me-e823b0 | Put the phone away for me |
+| put-the-phone-down-a-second-02fe19 | Put the phone down a second |
 | put-the-phone-down-and-focus-075213 | Put the phone down and focus. |
 | put-the-spicy-down-91d9f8 | Put the spicy down. |
 | put-what-a61b6d | Put what? |
@@ -3672,6 +3679,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | that-doesnt-matter-3a676c | That doesn't matter. |
 | that-happens-d6553c | That happens |
 | that-jars-got-about-forty-dollars-6804f9 | That jar's got about forty dollars in it. |
+| that-lady-got-the-whole-thing-e1a70a | That lady got the whole thing on video. You wanna tell me again who started it? |
 | that-looked-like-it-hurt-3e6b6a | That looked like it hurt |
 | that-says-nineteen-eighty-eight-2ea860 | That says nineteen eighty-eight. |
 | that-slots-for-envelopes-7735a6 | That slot's for envelopes. |
@@ -4091,6 +4099,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | this-lines-been-closed-since-two-5a92a0 | This line's been closed since two thousand nine. |
 | this-says-dale-e6a65c | This says Dale. |
 | this-says-welcome-5ebc07 | This says "welcome" |
+| this-your-phone-theres-a-boat-bcc702 | This your phone? There's a boat on it. |
 | those-are-just-the-two-things-06c7d6 | Those are just the two things I can do. |
 | those-your-coffees-26acb1 | Those your coffees? |
 | three-days-is-a-long-time-e46860 | Three days is a long time to sit out here. |
@@ -4917,6 +4926,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | whos-your-sister-72fa0a | Who's your sister? |
 | whose-beers-are-those-3ba96a | Whose beers are those? |
 | whose-bike-67e45a | Whose bike? |
+| whose-bottle-is-this-4fea27 | Whose bottle is this? |
 | whose-car-is-it-e2742f | Whose car is it? |
 | whose-car-is-this-41eff8 | Whose car is this? |
 | whose-chair-is-it-delphine-b1cae4 | Whose chair is it, Delphine? |
@@ -4936,6 +4946,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | whose-side-d1e8d3 | Whose side? |
 | whose-spot-1cee7d | Whose spot? |
 | whose-tooth-is-that-cdf195 | Whose tooth is that? |
+| whose-tooth-is-this-dd0534 | Whose tooth is this? |
 | why-18f40e | Why? |
 | why-are-his-brake-lights-on-a7f698 | Why are his brake lights on? |
 | why-are-you-clapping-354b6e | Why are you clapping? |
@@ -5247,6 +5258,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | you-nearly-killed-somebody-back-there-d75946 | You nearly killed somebody back there |
 | you-need-a-hand-with-that-07a516 | You need a hand with that? |
 | you-need-a-hand-with-those-ebabe7 | You need a hand with those? |
+| you-never-sent-this-one-to-d9d6b2 | You never sent this one to Terry |
 | you-okay-cb402a | You okay? |
 | you-on-the-floor-are-you-1d6bc8 | You on the floor. Are you actually hurt? |
 | you-paid-forty-dollars-for-that-a65d76 | You paid forty dollars for that? |
@@ -5349,6 +5361,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | you-want-a-hand-with-those-c2f3ad | You want a hand with those? |
 | you-want-a-pen-4d7af9 | You want a pen? |
 | you-want-her-to-know-where-7bc0b7 | You want her to know where to find you. |
+| you-want-it-back-c9d8cf | You want it back? |
 | you-want-me-to-stop-this-de89b6 | You want me to stop this, sir? |
 | you-want-my-arm-af804f | You want my arm? |
 | you-want-the-lights-d4f8c5 | You want the lights? |
@@ -5862,7 +5875,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | youve-had-this-car-since-tuesday-e6c7a6 | You've had this car since Tuesday. That's why I'm here. |
 | youve-made-your-point-1e40b1 | You've made your point |
 
-## driver (14200)
+## driver (14212)
 
 | File | Line |
 |---|---|
@@ -5967,6 +5980,15 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | a-flock-e7084d | A flock! |
 | a-flock-is-one-ornament-19a084 | A flock is ONE ornament! |
 | a-friendly-one-like-this-3f6c48 | A friendly one! Like this! |
+| can-you-see-my-face-in-5640fa | Can you see my face in it? Because I'm supposed to be sick today. |
+| dont-look-at-that-113118 | Don't look at that. |
+| how-do-you-know-that-2abf8a | How do you know that? |
+| i-didnt-send-it-it-says-5680f2 | I didn't send it. It says I didn't send it. |
+| i-thought-about-it-and-then-8686ea | I thought about it! And then I used my hand, like a normal person. |
+| i-was-zooming-in-on-the-5a17f6 | I was zooming in on the cooler. That's all I was doing. |
+| is-it-cracked-it-wasnt-cracked-ef3b09 | Is it cracked? It wasn't cracked. |
+| it-says-have-a-good-time-a7f51d | It says have a good time. Okay? It says have a good time. |
+| it-took-four-of-you-b6aa3e | It took four of you? |
 | my-friends-he-knows-ive-got-35cf80 | My friend's. He knows I've got it. Obviously. |
 | my-friends-he-knows-ive-got-9b16f7 | My friend's. He knows I've got it. Why? |
 | a-friends-house-e145ca | A friend's house. |
@@ -10014,6 +10036,9 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | i-have-a-right-to-pink-6aa3ba | I have a right to pink! |
 | i-have-a-sponsor-684bbc | I have a sponsor! |
 | i-have-a-survey-a-professional-841503 | I have a survey! A professional survey! I did it myself! |
+| okay-i-picked-it-up-i-a9dfb9 | Okay. I picked it up. I didn't do anything with it. |
+| okay-yeah-i-hit-him-aaf5c3 | Okay. Yeah. I hit him. |
+| well-its-not-mine-d0482f | Well, it's not mine. |
 | you-already-explained-it-in-august-17a8df | You already explained it. In August. |
 | i-have-a-whole-answer-you-07ea28 | I have a whole answer. You won't like it. |
 | i-have-asthma-cd6ab0 | I have asthma! |
@@ -20120,7 +20145,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | youve-just-got-one-of-those-de7033 | You've just got one of those faces. |
 | yup-squeaky-unlike-your-brakes-639a2f | Yup. Squeaky. Unlike your brakes. |
 
-## civilian (3113)
+## civilian (3144)
 
 | File | Line |
 |---|---|
@@ -20375,6 +20400,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | did-he-get-it-she-wants-4d0477 | Did he get it? She wants to know did he get it. |
 | did-he-leave-is-it-over-d0d349 | Did he leave? Is it over? |
 | did-he-say-anything-about-them-5984ee | Did he say anything about them? |
+| did-that-guy-just-walk-out-889bee | Did that guy just walk out with my fish? |
 | did-you-bring-the-painted-one-8fd204 | Did you bring the painted one or the other one? |
 | did-you-eat-anything-d21fda | Did you eat anything? |
 | did-you-find-it-5ca12d | Did you find it? |
@@ -20411,9 +20437,26 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | do-you-know-what-pink-does-9f4888 | Do you know what pink does to property values? |
 | do-you-know-who-i-am-9a841b | Do you know who I am? I am the president. |
 | do-you-like-golf-do-you-133595 | Do you like golf? Do you golf at all? |
+| do-you-still-need-this-or-4c3849 | Do you still need this, or... |
 | do-you-want-me-to-stay-75c0de | Do you want me to stay, or can I go? I've got his car. |
 | do-you-want-to-see-my-4c669f | Do you want to see my passport? Is that it? |
 | do-you-want-your-five-dollars-2b8392 | Do you want your five dollars? |
+| hang-on-no-no-mine-are-82d1e1 | Hang on. No. No, mine are all in there. |
+| he-can-have-the-cone-i-81dc32 | He can have the cone. I don't know where that cone came from. |
+| here-he-just-walks-up-and-f5d88a | Here. He just walks up and hits him, and then somebody goes oh my God. That's me. |
+| here-the-bleeding-one-goes-first-c826f5 | Here. The bleeding one goes first, he takes him right off the stool, and then somebody goes oh my God. That's me. |
+| i-already-posted-it-its-got-d68181 | I already posted it. It's got nine likes. |
+| i-asked-for-one-cop-theres-128604 | I asked for one cop. There's four of you. |
+| i-asked-for-one-cop-theres-9f42d4 | I asked for one cop. There's, what, three of you? |
+| i-cant-im-live-no-im-3c6691 | I can't, I'm live. No, I'm not live. Am I live? |
+| i-got-the-whole-thing-its-0c0717 | I got the whole thing. It's like four minutes. |
+| i-said-i-had-a-card-261e94 | I said I had a card. |
+| i-was-gonna-bring-it-back-d2b504 | I was gonna bring it back. |
+| i-was-just-taking-him-outside-4ec366 | I was just taking him outside. He needs air. |
+| im-a-dentist-973350 | I'm a dentist. |
+| is-that-the-picture-cc7857 | Is that the picture? |
+| it-says-its-too-big-a8a745 | It says it's too big. |
+| its-my-birthday-i-get-a-a6b19e | It's my birthday. I get a chair. |
 | look-it-up-im-serious-its-061a5c | Look it up. I'm serious. It's all on there, look it up. |
 | does-anybody-know-which-coat-is-54b78b | Does anybody know which coat is mine? |
 | does-your-mother-know-you-do-b4c2e2 | Does your mother know you do this? |
@@ -20472,6 +20515,9 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | eleven-no-twelve-twelve-314081 | Eleven. No, twelve! Twelve! |
 | eleven-times-8855b8 | Eleven times! |
 | eleven-times-i-called-eleven-goddamn-d54e1f | Eleven times! I called eleven goddamn times, and it's you? One guy? |
+| oh-thats-from-tuesday-just-put-07d0fa | Oh, that's from Tuesday. Just put it with the other ones. |
+| okay-i-came-in-with-a-9d7e17 | Okay, I came in with a different one. |
+| okay-i-moved-him-kinda-hard-e6d45b | Okay, I moved him kinda hard. |
 | okay-so-im-here-with-an-269c41 | Okay, so I'm here with an officer. He's, um. He's just standing there. |
 | ever-f6dc9f | Ever. |
 | every-one-he-was-in-mine-554b2a | Every one! He was in mine twice! |
@@ -21621,6 +21667,14 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | im-not-pressing-anything-im-not-a5d066 | I'm not pressing anything. I'm not. |
 | im-not-running-this-is-my-358323 | I'm not running. This is my rest day. Oh, my God, I'm running. |
 | im-not-saying-anything-im-just-7d7408 | I'm not saying anything. I'm just standing here with a baguette. |
+| okay-so-thats-my-thumb-thats-cedfa0 | Okay, so that's my thumb. That's my thumb. That's the floor. |
+| thats-a-molar-upper-left-whoever-5035a4 | That's a molar. Upper left. Whoever that is, he grinds. |
+| thats-another-chair-thats-three-chairs-08d318 | That's another chair. That's three chairs this year. |
+| thats-from-the-bachelorette-party-i-3b4343 | That's from the bachelorette party. I haven't gotten over there yet. |
+| this-ones-mine-i-came-in-03c3bc | This one's mine. I came in with it. |
+| what-if-i-buy-it-what-9b6866 | What if I buy it? What do you want for it? |
+| whats-it-say-7c6bf3 | What's it say? |
+| which-time-78d243 | Which time? |
 | you-guys-get-paid-to-stay-fae6b2 | You guys get paid to stay home. Where do they send you? Where do you really go? |
 | im-not-selling-anything-im-just-c7440e | I'm not selling anything. I'm just telling you what I did. |
 | im-traveling-you-cant-stop-somebody-8308ca | I'm traveling. You can't stop somebody that's traveling. |
@@ -22659,6 +22713,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | thats-my-robe-5e2e69 | That's my robe! |
 | thats-my-sons-shirt-60e5a7 | That's my son's shirt. |
 | thats-my-towel-723fef | That's my towel. |
+| you-said-you-were-a-lawyer-fd32e5 | You said you were a lawyer. |
 | you-see-that-hydrant-they-put-d8b730 | You see that hydrant? They put that in at night. Who does that at night? |
 | thats-not-all-it-was-37a7db | That's not all it was. |
 | thats-not-my-name-thats-the-e2de02 | That's not my name. That's the name they gave me. |
@@ -23197,6 +23252,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | you-want-me-to-turn-off-ba2923 | You want me to turn off five? |
 | you-want-to-read-it-first-b630a1 | You want to read it first? There's a drawing. |
 | you-waved-at-him-2cc0d5 | You waved at him. |
+| you-were-gonna-2a5f7b | You were gonna. |
 | you-were-in-my-garage-529d34 | You were in my garage? |
 | you-were-yelling-af23d9 | You were yelling. |
 | you-werent-even-invited-009412 | You weren't even invited! |

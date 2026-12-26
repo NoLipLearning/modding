@@ -20,6 +20,7 @@ import {
   cameraSees,
   type SightTarget,
   callLooks,
+  inPictureOrder,
   darkAt,
   headlineFor,
   laterAt,
@@ -732,7 +733,8 @@ export function createVideoPlayer(d: VideoDeps) {
     d.views.setSpeechScene(r.incidentId, r.seed);
     const looks = callLooks(incident, r.seed);
     tellSexes(incident, looks);
-    d.views.setCivilians(incident.civilians, looks.civilians);
+    const line = inPictureOrder(incident.civilians, looks.civilians, r.civilians);
+    d.views.setCivilians(line.defs, line.looks);
     d.views.setExtras(r.extras?.map((x, i) => x.look ?? looks.extras[i]) ?? []);
     d.views.setDriverLook(looks.driver);
     // Lines heard in recent videos of this call are skipped where another fits (plan V4).

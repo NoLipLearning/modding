@@ -291,7 +291,16 @@ export {
   type Floor,
   type SpokenEvent,
 } from './dialogue/floor';
-export { callLooks, describeWear, lightSkin, rollLook, streetLook, workLook, type Look } from './looks';
+export {
+  callLooks,
+  describeWear,
+  inPictureOrder,
+  lightSkin,
+  rollLook,
+  streetLook,
+  workLook,
+  type Look,
+} from './looks';
 export {
   RANKS,
   SHOWING_UP_XP,
