@@ -315,10 +315,12 @@ function sweep(
   side: number,
   hard: number,
   off: number,
+  /** Thrown clear, whatever the dice say: there is no car to go over. */
+  thrown = false,
 ): void {
   const rng = world.rngFx;
   const corner = off > 0.7;
-  const clear = !corner && hard > CAR_HIT.launchFrom && rng.next() < CAR_HIT.launch;
+  const clear = thrown || (!corner && hard > CAR_HIT.launchFrom && rng.next() < CAR_HIT.launch);
   const go = hard * (clear ? rng.range(1.5, 1.75) : corner ? rng.range(0.4, 0.6) : rng.range(0.25, 0.5));
   const up = clear ? 2.4 + hard * rng.range(0.2, 0.32) : rng.range(1.9, 2.7) + hard * 0.06;
   // Off a corner they go out to the side they were standing on.
@@ -349,7 +351,7 @@ export function bowlOver(
   p: OnFoot,
   dir: { x: number; z: number },
   speed: number,
-  by: 'tyre' | 'cannon' | 'foam' | 'blanket' | 'hose' | 'skid',
+  by: 'tyre' | 'cannon' | 'foam' | 'blanket' | 'hose' | 'skid' | 'blast',
 ): void {
   const vel = { x: dir.x, y: 0.4, z: dir.z };
   const side = world.rngFx.next() < 0.5 ? 1 : -1;
@@ -372,7 +374,7 @@ export function bowlOver(
   }
   const rd =
     p.kind === 'suspect' ? (p.i ? world.extras[p.i - 1]! : world.driver).ragdoll : world.bodies?.[p.id]?.rd;
-  if (rd) sweep(world, rd, dir, side, speed, 0.3);
+  if (rd) sweep(world, rd, dir, side, speed, 0.3, by === 'blast');
   note(world, { id: by }, p, 'hit', speed, dir, false);
 }
 /** An officer is back up sooner than after a car (s). */

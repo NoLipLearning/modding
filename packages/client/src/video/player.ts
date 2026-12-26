@@ -1,3 +1,4 @@
+import { boomSound } from '../audio/boomSound';
 import { walkerIndex, type WatchState } from '@ci/sim';
 import * as THREE from 'three';
 import { tellSexes } from '../audio/voiceTone';
@@ -514,6 +515,7 @@ export function createVideoPlayer(d: VideoDeps) {
       const own = ownVoice(e);
       if (own && replayVoice() === 'real') sayMic(e.text, own.clip);
     } else if (e.type === 'crash' || e.type === 'rammed') sfx.crash({ ...e.pos, y: 1 });
+    else if (e.type === 'emsBoom') boomSound(e);
     else if (e.type === 'carGlass') sfx.carGlass(e.p);
     else if (e.type === 'carHit') {
       const at = { ...e.at, y: 0.8 };

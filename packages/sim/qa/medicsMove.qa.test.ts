@@ -19,7 +19,7 @@ describe('a whole ambulance visit', () => {
     // prettier-ignore
     test(`${id}: nobody on the crew, and no patient, moves faster than a person can`, () => {
       const inc = CATALOG.incidents.find((x) => x.id === id)!;
-      const w = createWorld(CATALOG.levels[inc.level]!, inc, { seed, driverMode: 'comply', twists: 'none' });
+      const w = createWorld(CATALOG.levels[inc.level]!, inc, { seed, driverMode: 'comply', twists: 'none', boom: 0 });
       for (let i = 0; i < 60; i++) step(w, emptyInput(w));
       const d = w.driver;
       if (d.state === 'in_car') d.pos = { ...w.officer.pos, z: w.officer.pos.z + 3 };
@@ -77,7 +77,8 @@ describe('a whole ambulance visit', () => {
         step(w, emptyInput(w));
         w.ems!.medics.forEach((m, n) => {
           most = Math.max(most, Math.hypot(m.pos.x - was[n]!.x, m.pos.z - was[n]!.z));
-          if (i > 15) expect(m.up ?? 0, `medic ${n} in the air`).toBe(0);
+          // (Their door opens first, then they step down.)
+          if (i > 26) expect(m.up ?? 0, `medic ${n} in the air`).toBe(0);
         });
         was = w.ems!.medics.map((m) => ({ ...m.pos }));
       }

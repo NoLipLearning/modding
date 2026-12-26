@@ -212,7 +212,7 @@ export function reachableSeat(world: World): { car: Vehicle; seat: number } | nu
   if (!o.alive || seatOf(world, officerIndex(world))) return null;
   let best: { car: Vehicle; seat: number; d: number } | null = null;
   for (const car of world.cars)
-    if (!car.engine && !car.crewed)
+    if (!car.engine && !car.crewed && car.wreck === undefined)
       doorsOf(car).forEach((door, seat) => {
         if (car.seats[seat]! >= 0 || Math.abs(car.speed) > EXIT_SPEED || car.rail !== undefined) return;
         const p = carPoint(car, door);

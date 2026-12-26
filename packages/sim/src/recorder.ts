@@ -195,6 +195,7 @@ const KEY_EVENTS = new Set([
   'crash',
   'cuffed',
   'grab',
+  'emsBoom',
 ]);
 
 /** Arms that a pose alone can't show (foldArms.ts in the client). */
@@ -359,6 +360,8 @@ export function recordFrame(world: World): void {
             ...(c.hirail ? { hirail: true } : {}),
             ...(c.suv ? { suv: true, rear: c.rear ?? 0 } : {}),
             ...(c.ambulance && c.rear ? { rear: c.rear } : {}),
+            ...(c.leaves ? { leaves: c.leaves } : {}),
+            ...(c.wreck !== undefined ? { wreck: c.wreck } : {}),
             ...(c.trunkAt !== undefined ? { trunkAt: c.trunkAt } : {}),
             ...(c.police && !c.ambulance ? { strips: stripsIn(c) } : {}),
           })),

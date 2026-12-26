@@ -107,6 +107,7 @@ import { createPieceMusic, musicPiece } from './audio/pieceMusic';
 import { smokeSeen } from './render/smokeEye';
 import { createFleetSound } from './audio/fleetSound';
 import { createFpvSound } from './audio/fpvSound';
+import { boomSound } from './audio/boomSound';
 import { createSwarmSound } from './audio/swarmSound';
 import { swarmOpen, swarmZoom, ZOOM_FOV } from './swarmCam';
 import { swarmHud } from './hud/swarmHud';
@@ -908,6 +909,7 @@ export function createPlay(d: PlayDeps) {
     fleetSound.event(e, mine(e));
     fpvSound.event(e);
     swarmSound.event(e);
+    boomSound(e);
     smallSound(e, mine(e) ? undefined : matePos(w, e));
     switch (e.type) {
       case 'soaked':
@@ -918,6 +920,13 @@ export function createPlay(d: PlayDeps) {
         if (e.got.includes(`officer:${net ? net.me : 0}`))
           input.kick(0.08 * d.settings.camFx, (Math.random() - 0.5) * 0.16 * d.settings.camFx);
         break;
+      case 'emsBoom': {
+        // Felt from a street away.
+        const far = Math.hypot(e.at.x - w.officer.pos.x, e.at.z - w.officer.pos.z);
+        const k = Math.max(0, 1 - far / 45) * d.settings.camFx;
+        if (k > 0) input.kick(0.07 * k, (Math.random() - 0.5) * 0.12 * k);
+        break;
+      }
       case 'hose':
         // It has you: the view goes with it.
         if (mine(e) && (e.phase === 'drag' || e.phase === 'flung'))

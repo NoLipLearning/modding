@@ -208,6 +208,8 @@ export type WorldOpts = {
   record?: string;
   /** The ride-along's patrol world: its tutorial steps run between calls too (see rideAlong.ts). */
   rideAlong?: boolean;
+  /** How often an ambulance blows up as it drives off with somebody, 0 to 1 (tests, previews, the developer menu). */
+  boom?: number;
 };
 
 /** The suspect's hidden state (0-100). Never shown directly; the hint bar shows visible cues. */
@@ -667,6 +669,9 @@ export type Frame = {
     /** Drawn as the patrol SUV, and how far its rear door is open (radians). */
     suv?: true;
     rear?: number;
+    /** The ambulance's four doors, and when it blew up. */
+    leaves?: [number, number, number, number];
+    wreck?: number;
     /** Patrol cars: when the trunk was last opened, and the strips left inside (for the model). */
     trunkAt?: number;
     strips?: number;
@@ -860,6 +865,11 @@ export type Vehicle = {
   /** A patrol SUV with a back seat to put someone in, and how far its rear door is open (radians). The ambulance's back doors too. */
   suv?: true;
   rear?: number;
+  /** The ambulance's doors, each on its own: back left, back right, cab left, cab right (radians; see `emsDoors.ts`). */
+  leaves?: [number, number, number, number];
+  /** It is going to blow up at `at`, once it has got away from here; and when it did (see `emsBoom.ts`). */
+  fuse?: { at: number; from: { x: number; z: number }; call: number; patient: string; say: number };
+  wreck?: number;
   /** Seconds a player has driven it into a wall without getting anywhere (see `unstick`). */
   stuck?: number;
   /** Nose (1) or tail (-1) first in the hole in the road: how far in, and how long its driver has pulled the other way (see `roadwork.ts`). */

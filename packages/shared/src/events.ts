@@ -192,6 +192,8 @@ export type SimEvent =
   | E<'emsShock', { at: Vec3; got: string[] }>
   /** The patient is on the gurney and in the ambulance. */
   | E<'emsTransport', { patient: string }>
+  /** It had not got far when it blew up, all by itself, with this patient aboard. */
+  | E<'emsBoom', { at: Vec3; patient: string }>
   /** The ambulance has gone. */
   | E<'emsLeft'>
   /** Something caught fire, flared up again (somebody threw the wrong bucket) or went out. */
@@ -602,6 +604,7 @@ export const SIM_EVENT_TYPES = [
   'emsTreat',
   'emsShock',
   'emsTransport',
+  'emsBoom',
   'emsLeft',
   'fire',
   'fireCrew',

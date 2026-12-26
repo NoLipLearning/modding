@@ -22,6 +22,8 @@ const w = createWorld(catalog.levels[call.level]!, call, {
   // The one at the wheel who would have run is the overdose.
   driverMode: q.get('do') === 'od' ? 'flee' : 'comply',
   twists: 'none',
+  // &boom=1: the ambulance blows up as it drives off.
+  ...(q.has('boom') ? { boom: Number(q.get('boom')) } : {}),
 });
 setRenderTime(q.has('night') ? 'night' : 'day');
 const views = createWorldViews(w.level, 8);

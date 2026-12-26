@@ -77,6 +77,7 @@ import { updateStickyDoors } from './stickyDoors';
 import { backupInput, updateBackupArrival } from './backup';
 import { modIntentOdds, modMood, moonLine, partnerQuip, PARTNER, weatherLine } from './modifiers';
 import { updateEms } from './ems';
+import { updateBooms } from './emsBoom';
 import { civOf, HIDDEN_Y, suspectOf } from './emsPatient';
 import { updateFires } from './fires';
 import { waysHash } from './fireWays';
@@ -762,6 +763,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
     ),
   );
   updateTrip(world);
+  updateBooms(world);
   updateEms(world);
   planK9(world, !!world.opts.k9);
   updateToss(world);

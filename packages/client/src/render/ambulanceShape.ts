@@ -22,6 +22,15 @@ const HEAD = 0.55;
 export const TAIL = -2.9;
 /** The back doors: where they hinge, how wide and tall they are. */
 export const DOOR = { x: 0.99, z: TAIL - 0.02, w: 0.98, lo: 0.6, hi: 2.4 };
+/** The cab doors: hinged at the front, `w` long, and where their windows are along them. The rules' `HINGE` agrees. */
+export const CAB_DOOR = {
+  x: CW,
+  z: 1.47,
+  w: 0.77,
+  lo: 0.64,
+  hi: 2.04,
+  win: { a: 0.08, b: 0.69, lo: 1.36, hi: 1.98 },
+};
 const WIN = { x0: 0.2, x1: 0.8, lo: 1.55, hi: 2.15 };
 
 /** A side profile (z, y) pushed out `w` across, about `x`, with rounded edges. */
@@ -43,7 +52,7 @@ function across(s: THREE.Shape, w: number, round: number, x = 0): THREE.BufferGe
 }
 const hole = (...p: [number, number][]) => new THREE.Path(p.map(([z, y]) => new THREE.Vector2(z, y)));
 
-/** One side of the cab, with its window cut out. */
+/** One side of the cab, with the doorway and the little window ahead of it cut out. */
 function cabSide(): THREE.Shape {
   const s = new THREE.Shape();
   s.moveTo(HEAD, SILL);
@@ -58,7 +67,9 @@ function cabSide(): THREE.Shape {
   s.quadraticCurveTo(1.55, 2.14, 1.4, 2.14);
   s.lineTo(HEAD, 2.14);
   s.closePath();
-  s.holes.push(hole([0.78, 1.36], [1.9, 1.36], [1.5, 1.98], [0.78, 1.98]));
+  const { z, w, lo, hi } = CAB_DOOR;
+  s.holes.push(hole([z - w, lo], [z, lo], [z, hi], [z - w, hi]));
+  s.holes.push(hole([1.54, 1.36], [1.9, 1.36], [1.54, 1.92]));
   return s;
 }
 /** The hood and everything under it, as wide as the cab. */
@@ -159,14 +170,14 @@ function cab(k: Kit): void {
   for (const s of [-1, 1]) {
     k.put('white', across(cabSide(), 0.06, 0.012, s * (CW - 0.03)));
     const x = s * (CW + 0.002);
-    // The door: seams, a handle, the window's rubber, a step under it.
-    k.box('dark', 0.01, 1.4, 0.014, x, 1.34, 0.7);
-    k.box('dark', 0.01, 0.72, 0.014, x, 1.0, 1.47);
-    k.box('dark', 0.01, 0.014, 0.78, x, 0.64, 1.085);
-    k.box('chrome', 0.035, 0.04, 0.16, x + s * 0.012, 1.24, 0.86);
-    k.quad('tint2', V(s * (CW - 0.03), 1.36, 0.78), V(s * (CW - 0.03), 1.36, 1.9), V(s * (CW - 0.03), 1.98, 1.5), V(s * (CW - 0.03), 1.98, 0.78), V(s, 0, 0)); // prettier-ignore
-    k.box('trim', 0.03, 0.03, 1.14, x - s * 0.01, 1.35, 1.34);
-    k.box('trim', 0.03, 0.62, 0.025, x - s * 0.01, 1.67, 0.77);
+    // The little window ahead of the door, and the rubber round it. (The door itself: `cabDoor`.)
+    k.quad('tint2', V(s * (CW - 0.03), 1.36, 1.54), V(s * (CW - 0.03), 1.36, 1.9), V(s * (CW - 0.03), 1.9, 1.56), V(s * (CW - 0.03), 1.92, 1.54), V(s, 0, 0)); // prettier-ignore
+    k.box('trim', 0.03, 0.03, 0.38, x - s * 0.01, 1.35, 1.72);
+    // Round the doorway: a dark rubber, so an open door has a frame behind it.
+    for (const z of [CAB_DOOR.z - 0.01, CAB_DOOR.z - CAB_DOOR.w + 0.01])
+      k.box('dark', 0.05, CAB_DOOR.hi - CAB_DOOR.lo, 0.02, s * (CW - 0.03), 1.34, z);
+    for (const y of [CAB_DOOR.lo + 0.01, CAB_DOOR.hi - 0.01])
+      k.box('dark', 0.05, 0.02, CAB_DOOR.w, s * (CW - 0.03), y, CAB_DOOR.z - CAB_DOOR.w / 2);
     k.box('plate', 0.2, 0.04, 0.72, s * (CW - 0.04), 0.4, 1.1);
     // Its two seats, high ones.
     const sx = s * 0.46;
@@ -320,6 +331,32 @@ export function ambulanceParts(k: Kit): void {
   shell(k);
   inside(k);
   outside(k);
+}
+
+/** One cab door, hung from its front edge at the origin and running back from it; `s` is the side it is on. */
+export function cabDoor(k: Kit, s: 1 | -1): void {
+  const { w, lo, hi, win } = CAB_DOOR;
+  const shape = new THREE.Shape();
+  const gap = 0.008;
+  shape.moveTo(-w + gap, lo + gap);
+  shape.lineTo(-gap, lo + gap);
+  shape.lineTo(-gap, hi - gap);
+  shape.lineTo(-w + gap, hi - gap);
+  shape.closePath();
+  shape.holes.push(hole([-win.b, win.lo], [-win.a, win.lo], [-win.a, win.hi], [-win.b, win.hi]));
+  k.put('white', across(shape, 0.055, 0.012, -s * 0.029));
+  const mid = -(win.a + win.b) / 2;
+  const long = win.b - win.a;
+  const x = -s * 0.03;
+  k.quad('tint2', V(x, win.lo, -win.b), V(x, win.lo, -win.a), V(x, win.hi, -win.a), V(x, win.hi, -win.b), V(s, 0, 0)); // prettier-ignore
+  for (const y of [win.lo, win.hi]) k.box('trim', 0.066, 0.026, long + 0.03, x, y, mid);
+  for (const z of [-win.a, -win.b]) k.box('trim', 0.066, win.hi - win.lo, 0.026, x, (win.lo + win.hi) / 2, z);
+  // Outside a handle; inside a dark card, an armrest, a pocket with a clipboard in it.
+  k.box('chrome', 0.035, 0.04, 0.16, s * 0.014, 1.24, -0.61);
+  k.box('dark', 0.012, 0.62, w - 0.1, -s * 0.062, 1.0, -w / 2);
+  k.box('trim', 0.07, 0.05, 0.4, -s * 0.095, 1.16, -0.4);
+  k.box('trim', 0.05, 0.16, 0.46, -s * 0.085, 0.79, -0.4);
+  k.box('white', 0.012, 0.18, 0.14, -s * 0.085, 0.9, -0.32);
 }
 
 /** One back door, hung from its hinge at the origin; `s` is the side it hangs on. It runs toward -s. */

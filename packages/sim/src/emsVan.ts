@@ -1,21 +1,50 @@
 import { dist2d, wrapAngle, type Vec3 } from '@ci/shared';
-import { ahead, clearance, cotReach, goTo, GURNEY_REACH, settle, standable, type Medic } from './emsCrew';
+import {
+  ahead,
+  clearance,
+  cotReach,
+  goTo,
+  GURNEY_REACH,
+  RADIUS,
+  settle,
+  standable,
+  type Medic,
+  toLocal,
+} from './emsCrew';
 import { DECK_HIGH, DECK_LOW, medicSay } from './emsCare';
 import { ease, medicPose, type MedicAct } from './emsPose';
 import type { EmsCall } from './ems';
+import {
+  BACK,
+  CAB_OPEN,
+  HINGE,
+  hold,
+  leafAt,
+  OPEN,
+  onLeaf,
+  reach,
+  stand,
+  swing,
+  type Leaf,
+} from './emsDoors';
+import { collide } from './player';
+import { solidsNearPoint } from './colliderGrid';
+import { geometryNow } from './stopCar';
 import { takeAway } from './emsPatient';
-import { AMBULANCE_HALF, carBlocked, carPoint, seatsIn, VAN_PERCH } from './vehicle';
+import { carBlocked, carPoint, seatsIn, VAN_PERCH } from './vehicle';
 import { DT, type Vehicle, type World } from './types';
 
 /** The two medics and their ambulance: getting in and out, its back doors, and the stretcher through them. */
 
 /** How high the floor in the back is (m). */
 const FLOOR = 0.56;
-/** How far the back doors swing open (radians). */
-const OPEN = 2.1;
-const BACK = -AMBULANCE_HALF.z;
-/** Where whoever works the back doors stands, and where they stand with the stretcher right out of it. */
-const AT_DOORS = BACK - 1.05;
+/** Where whoever works the back doors walks up to, up close to the handles, and out of the way of them. */
+const AT_DOORS = BACK - 0.95;
+const CLOSE = BACK - 0.34;
+const CLEAR = BACK - 0.98;
+/** Beside the door that is shut next, well clear of whoever climbs in. */
+const BY_LEAF = { x: 1.23, z: BACK - 1.22 };
+/** Where they stand with the stretcher right out of it. */
 export const AT_BACK = BACK - 2.6;
 /** And with it right in. */
 const STOWED = BACK - 0.22;
@@ -39,11 +68,25 @@ export function ride(world: World, car: Vehicle | undefined, m: Medic): void {
   if (!m.seat || !car) return;
   const up = m.act === 'attend' ? FLOOR - 0.12 : VAN_PERCH;
   hopTo(world, m, carPoint(car, m.seat), wrapAngle(car.yaw + m.seat.turn), up);
-  settle(m, medicPose(m.act, world.t));
+  const pose = medicPose(m.act, world.t).slice();
+  // In: the door after them, pulled by its handle.
+  const d = m.door;
+  if (d?.way === 'in' && !m.hop) {
+    d.sat ??= world.t;
+    const t = world.t - d.sat;
+    const leaf = leafOf(d.side);
+    swing(car, leaf, Math.min(leafAt(car, leaf), CAB_OPEN * (1 - ease((t - 0.12) / 0.38))));
+    if (d.side) hold(car, m, pose, { hand: d.side > 0 ? 'L' : 'R', leaf, ...CAB_GRIP, k: Math.min(t / 0.15, (0.62 - t) / 0.15) }); // prettier-ignore
+    if (t > 0.62) delete m.door;
+  }
+  settle(m, pose, d ? 18 : 10);
 }
+/** The door they use on that side (at the back, the one on the bench's side). */
+const leafOf = (side: 1 | -1 | 0): Leaf => (side > 0 ? 2 : side < 0 ? 3 : 1);
+const CAB_GRIP = { r: HINGE.cab.edge, y: HINGE.cab.y };
 
 /** Seconds into or out of a seat. */
-const HOP_S = 0.45;
+const HOP_S = 0.5;
 const hopFrom = (world: World, m: Medic) => {
   m.hop = { pos: { ...m.pos }, yaw: m.yaw, up: m.up ?? 0, at: world.t };
 };
@@ -62,12 +105,55 @@ function hopTo(world: World, m: Medic, pos: Vec3, yaw: number, up: number): void
   m.yaw = wrapAngle(h.yaw + wrapAngle(yaw - h.yaw) * k);
   m.up = h.up + (up - h.up) * k;
 }
-/** Stepping down beside the ambulance. True while they are at it: nothing else moves them. */
+/** Seconds till the cab door is open enough to step out; and from their feet landing to its being shut. */
+const DOOR_S = 0.38;
+const SHUT_S = 0.62;
+/** Beside the cab, in its own frame (the driver's side): where they land, and out of the way of the door. */
+const LAND = { x: 1.45, z: 0.78 };
+const BY_CAB = { x: 1.78, z: 0.66 };
+/**
+ * Getting out of the cab: its door open, a step down, and the door shut behind them. True while they are at it:
+ * nothing else moves them.
+ */
 export function hopping(world: World, m: Medic): boolean {
-  if (!m.hop || m.seat || !m.out) return false;
-  hopTo(world, m, m.out.pos, m.out.yaw, 0);
-  settle(m, medicPose('stand', world.t));
-  if (m.hop) return true;
+  if (m.seat || !m.out) return false;
+  const d = m.door;
+  const car = d && world.cars.find((c) => c.ambulance && !c.engine && dist2d(c.pos, m.pos) < 4);
+  if (d && car && d.side) {
+    const t = world.t - d.at;
+    const leaf = leafOf(d.side);
+    const s = d.side;
+    const hand = s > 0 ? 'L' : 'R';
+    const down = t - DOOR_S - HOP_S;
+    if (down < 0) {
+      swing(car, leaf, CAB_OPEN * ease(t / DOOR_S));
+      hopTo(world, m, m.out.land, car.yaw, 0);
+      if (t > DOOR_S && m.act !== 'stepOut') [m.act, m.since] = ['stepOut', world.t];
+      const pose = medicPose(
+        t > DOOR_S ? 'stepOut' : 'ride',
+        t > DOOR_S ? world.t - m.since : world.t,
+      ).slice();
+      hold(car, m, pose, { hand, leaf, ...CAB_GRIP, k: Math.min(t / 0.12, 1) });
+      settle(m, pose, 18);
+      return true;
+    }
+    delete m.hop;
+    if (down < SHUT_S) {
+      // Back out of its way, and it swings shut past them.
+      const k = ease(down / 0.42);
+      swing(car, leaf, CAB_OPEN * (1 - ease((down - 0.12) / 0.4)));
+      const [from, to] = [toLocal(car, m.out.land), toLocal(car, m.out.pos)];
+      const spot = { x: from.x + (to.x - from.x) * k, z: from.z + (to.z - from.z) * k, turn: -s * 0.75 * k };
+      const grip = Math.min(1, (0.48 - down) / 0.12);
+      stand(world, car, m, spot, 'cabDoor', [{ hand: s > 0 ? 'R' : 'L', leaf, ...CAB_GRIP, k: grip }]);
+      delete m.up;
+      return true;
+    }
+    swing(car, leaf, 0);
+  }
+  m.act = 'stand';
+  delete m.door;
+  delete m.hop;
   delete m.out;
   delete m.up;
   // The way they planned from their seat starts here now.
@@ -78,8 +164,17 @@ export function hopping(world: World, m: Medic): boolean {
 /** Out of the cab, beside their own door. */
 export function getOut(world: World, car: Vehicle, m: Medic, side: 1 | -1): void {
   hopFrom(world, m);
+  // Not before the door is open.
+  m.hop!.at = world.t + DOOR_S;
+  m.door = { side, way: 'out', at: world.t };
   delete m.seat;
-  m.out = { pos: carPoint(car, { x: side * (AMBULANCE_HALF.x + 0.5), z: 1.3 }), yaw: car.yaw };
+  // Parked up against a post or a hedge: beside it, not in it.
+  const clear = (at: { x: number; z: number }) => {
+    const p = carPoint(car, { x: side * at.x, z: at.z });
+    collide(p, RADIUS, solidsNearPoint(geometryNow(world).solids, p.x, p.z, 0.4), world.level.bounds);
+    return p;
+  };
+  m.out = { pos: clear(BY_CAB), yaw: car.yaw, land: clear(LAND) };
   m.act = 'stand';
 }
 
@@ -105,6 +200,19 @@ export function threshold(e: EmsCall, car: Vehicle): void {
   e.gurney.deck = DECK_HIGH + (DECK_LOW - DECK_HIGH) * k;
 }
 
+const BACK_GRIP = { r: HINGE.back.handle, y: HINGE.back.y };
+/** Shutting one back door: they take it by its edge and walk it round, always behind it. `u` 0 to 1. */
+function shutLeaf(world: World, car: Vehicle, m: Medic, leaf: 0 | 1, t: number, secs: number): void {
+  const s = leaf ? -1 : 1;
+  swing(car, leaf, OPEN * (1 - ease(t / secs)));
+  const a = leafAt(car, leaf);
+  const edge = onLeaf(leaf, a, HINGE.back.edge);
+  const k = ease((1.5 - a) / 1.5);
+  stand(world, car, m, { x: edge.x - s * 0.25, z: BY_LEAF.z + (CLOSE - BY_LEAF.z) * k }, 'shut', [
+    { hand: s > 0 ? 'L' : 'R', leaf, r: HINGE.back.edge, y: HINGE.back.y, k: Math.min(1, (t + 0.15) / 0.15) },
+  ]);
+}
+
 /** The next step of a little routine, and how long this one has gone on. */
 const next = (world: World, e: EmsCall) => {
   e.part++;
@@ -117,25 +225,33 @@ const next = (world: World, e: EmsCall) => {
  */
 export function unload(world: World, e: EmsCall, car: Vehicle, m: Medic): boolean {
   const t = world.t - e.partAt;
-  const across = 0;
   switch (e.part) {
     case 0:
-      if (!goTo(world, m, carPoint(car, { x: across, z: AT_DOORS }), car.yaw, 12)) return false;
+      if (!goTo(world, m, carPoint(car, { x: 0, z: AT_DOORS }), car.yaw, 12)) return false;
       if (Math.abs(wrapAngle(m.yaw - car.yaw)) > 0.25) return false;
       e.gurney = { pos: carPoint(car, { x: 0, z: STOWED + GURNEY_REACH }), yaw: car.yaw, visible: true, up: FLOOR, deck: DECK_LOW }; // prettier-ignore
       next(world, e);
       return false;
-    case 1:
+    case 1: {
+      // A step in, a hand on each handle, back with them, and let them fly.
       m.busy = car.loading = true;
-      put(world, car, m, across, AT_DOORS, 'doors', world.t);
-      car.rear = OPEN * ease((t - 0.2) / 0.55);
-      if (t > 0.85) next(world, e);
+      swing(car, 0, OPEN * ease((t - 0.36) / 0.8));
+      swing(car, 1, OPEN * ease((t - 0.44) / 0.8));
+      const back = ease(leafAt(car, 0) / 0.75);
+      const z = t < 0.4 ? AT_DOORS + (CLOSE - AT_DOORS) * ease(t / 0.34) : CLOSE + (CLEAR - CLOSE) * back;
+      const grip = (leaf: Leaf) => Math.min(t / 0.3, 1, (1.05 - leafAt(car, leaf)) / 0.25);
+      stand(world, car, m, { x: 0, z }, 'doors', [
+        { hand: 'L', leaf: 0, ...BACK_GRIP, k: grip(0) },
+        { hand: 'R', leaf: 1, ...BACK_GRIP, k: grip(1) },
+      ]);
+      if (t > 1.4) next(world, e);
       return false;
+    }
     case 2: {
       // In for its handles, then back with it.
       const k = ease(t / 0.45);
       car.loading = true;
-      put(world, car, m, 0, AT_DOORS + (STOWED - AT_DOORS) * k, 'push', world.t);
+      put(world, car, m, 0, CLEAR + (STOWED - CLEAR) * k, 'push', world.t);
       if (t > 0.55) next(world, e);
       return false;
     }
@@ -161,6 +277,8 @@ export function loadUp(world: World, e: EmsCall, car: Vehicle, a: Medic, b: Medi
   const t = world.t - e.partAt;
   const taking = e.held;
   if (e.part < 3) car.loading = true;
+  const way = e.clear ?? 1;
+  const [first, last] = way > 0 ? ([0, 1] as const) : ([1, 0] as const);
   switch (e.part) {
     case 0: {
       const k = ease(t / 1.4);
@@ -168,19 +286,25 @@ export function loadUp(world: World, e: EmsCall, car: Vehicle, a: Medic, b: Medi
       put(world, car, b, 0, AT_BACK + (STOWED - AT_BACK) * k, 'push', world.t);
       e.grip = true;
       car.rear = OPEN;
-      if (t > 1.5) next(world, e);
+      if (t > 1.5) {
+        // Out of it on the side their partner is not on, and that is the door they shut first.
+        const [dx, dz] = [a.pos.x - car.pos.x, a.pos.z - car.pos.z];
+        e.clear = dx * Math.cos(car.yaw) - dz * Math.sin(car.yaw) > 0 ? -1 : 1;
+        next(world, e);
+      }
       return false;
     }
     case 1: {
-      // Clear of the back, for the other to get in.
+      // Right out of the way, beside the first door to shut, and only then does the other one get in.
       e.grip = false;
-      const k = ease(t / 0.5);
-      put(world, car, b, 0.5 * k * (taking ? 1 : 0), STOWED + (AT_DOORS - STOWED) * k, 'push', world.t);
+      const k = ease((t - 0.32) / 0.6);
+      const z = STOWED + (BY_LEAF.z - STOWED) * ease(t / 0.55);
+      stand(world, car, b, { x: way * BY_LEAF.x * k, z }, t < 0.3 ? 'push' : 'shut');
       if (!taking) {
-        if (t > 0.5) next(world, e);
+        if (t > 0.95) next(world, e);
         return false;
       }
-      const up = (t - 0.45) / 1.5;
+      const up = (t - 0.6) / 1.7;
       if (up < 0) return false;
       a.busy = true;
       // Up to the bumper, then one big step in between the doors and round to the bench.
@@ -205,10 +329,31 @@ export function loadUp(world: World, e: EmsCall, car: Vehicle, a: Medic, b: Medi
       return false;
     }
     case 2: {
-      put(world, car, b, taking ? 0.5 * (1 - ease(t / 0.3)) : 0, AT_DOORS, 'shut', world.t);
-      car.rear = OPEN * (1 - ease((t - 0.1) / 0.5));
-      if (t < 0.75) return false;
-      delete car.rear;
+      // One door, across, the other one, and two slaps on it: good to go.
+      if (t < 0.7) {
+        shutLeaf(world, car, b, first, t, 0.7);
+        return false;
+      }
+      swing(car, first, 0);
+      if (t < 1.3) {
+        const k = ease((t - 0.7) / 0.6);
+        const x = way * (-0.22 + (0.22 - BY_LEAF.x) * k);
+        stand(world, car, b, { x, z: CLOSE + (BY_LEAF.z - CLOSE) * Math.min(1, k * 1.5) }, 'shut');
+        return false;
+      }
+      if (t < 2.0) {
+        shutLeaf(world, car, b, last, t - 1.3, 0.7);
+        return false;
+      }
+      swing(car, last, 0);
+      const slap = Math.abs(Math.sin(((t - 2.0) / 0.5) * Math.PI * 2));
+      const flat = onLeaf(last, 0, 0.62);
+      const palm = carPoint(car, { x: flat.x, z: flat.z - 0.06 - 0.2 * slap });
+      stand(world, car, b, { x: way * 0.12, z: CLOSE }, 'shut');
+      const pose = medicPose('shut', 0).slice();
+      reach(pose, { ...b.pos }, b.yaw, way > 0 ? 'R' : 'L', { ...palm, y: 1.22 });
+      settle(b, pose, 30);
+      if (t < 2.5) return false;
       b.busy = false;
       e.gurney.visible = false;
       tookThem(world, e);
@@ -217,7 +362,14 @@ export function loadUp(world: World, e: EmsCall, car: Vehicle, a: Medic, b: Medi
     }
     default: {
       // Off without them? They stand there until it stops.
-      if (isMoving(car)) return false;
+      if (isMoving(car)) {
+        for (const m of [a, b])
+          if (m.door && !m.seat) {
+            delete m.door;
+            m.busy = false;
+          }
+        return false;
+      }
       // An officer at the wheel of it: they don't argue, they get in the other side.
       const taken = car.seats[0]! >= 0;
       if (taken && !e.done.includes('lift')) {
@@ -231,14 +383,37 @@ export function loadUp(world: World, e: EmsCall, car: Vehicle, a: Medic, b: Medi
           ? 'back'
           : 'side';
       if (!b.seat && climbIn(world, car, b, mine)) seat(world, car, b, mine);
-      return !!a.seat && !!b.seat;
+      return [a, b].every((m) => m.seat && !m.hop && !m.door);
     }
   }
 }
+/** Seconds from a hand on the cab door to a foot on the step. */
+const OPEN_S = 0.55;
+/** To their door, and it open. True once they can get in: it is shut after them from the seat (`ride`). */
 function climbIn(world: World, car: Vehicle, m: Medic, where: 'wheel' | 'side' | 'back'): boolean {
-  const door = { wheel: { x: 1.75, z: 1.3 }, side: { x: -1.75, z: 1.3 }, back: { x: 0, z: AT_DOORS } }[where];
-  const at = carPoint(car, door);
-  return goTo(world, m, at, car.yaw, 12) && dist2d(m.pos, at) < 4;
+  const s = where === 'wheel' ? 1 : where === 'side' ? -1 : 0;
+  if (m.door?.way !== 'in' || m.door.side !== s) {
+    const at = carPoint(car, s ? { x: s * 1.75, z: 0.5 } : { x: 0, z: AT_DOORS });
+    if (!goTo(world, m, at, car.yaw - s * 0.7, 12) || dist2d(m.pos, at) >= 4) return false;
+    m.door = { side: s, way: 'in', at: world.t };
+    m.climbFrom = { ...m.pos, yaw: m.yaw };
+  }
+  const t = world.t - m.door.at;
+  const leaf = leafOf(s);
+  m.busy = true;
+  swing(car, leaf, CAB_OPEN * ease((t - 0.18) / (OPEN_S - 0.18)));
+  const to = s ? { x: s * 1.36, z: 0.5 } : { x: 0, z: AT_DOORS };
+  const k = ease(t / 0.25);
+  const r = s ? HINGE.cab.handle : HINGE.back.handle;
+  const y = s ? HINGE.cab.y : HINGE.back.y;
+  stand(world, car, m, { ...to, turn: -s * 0.7 }, 'cabDoor', [{ hand: s < 0 ? 'L' : 'R', leaf, r, y, k: t / 0.15 }]); // prettier-ignore
+  const from = m.climbFrom ?? m.pos;
+  m.pos = { x: from.x + (m.pos.x - from.x) * k, y: 0, z: from.z + (m.pos.z - from.z) * k };
+  if (m.climbFrom) m.yaw = wrapAngle(m.climbFrom.yaw + wrapAngle(m.yaw - m.climbFrom.yaw) * k);
+  if (t < OPEN_S) return false;
+  delete m.climbFrom;
+  m.busy = false;
+  return true;
 }
 
 /** The doors are shut on whoever they came for: they go where the ambulance goes, and are off this call. */

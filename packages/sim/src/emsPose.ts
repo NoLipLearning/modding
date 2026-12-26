@@ -17,6 +17,9 @@ export type MedicAct =
   | 'doors'
   | 'pull'
   | 'shut'
+  // Out of the cab and back into it, a hand on its door.
+  | 'stepOut'
+  | 'cabDoor'
   // On their knees beside somebody on the ground.
   | 'check'
   | 'press'
@@ -105,24 +108,12 @@ const STRAP = pose({ spineX: 0.45, headX: 0.2, shLx: -0.95, shLz: -0.1, elL: -0.
 /** The bag of fluid held up high, the other hand on the rail. */
 const DRIP = pose({ headX: 0.15, shRx: -2.55, shRz: -0.12, elR: -0.35, shLx: -0.6, shLz: 0.1, elL: -0.4 });
 
-const DOOR_IN = pose({
-  spineX: 0.1,
-  shLx: -1.45,
-  shLz: -0.1,
-  elL: -0.35,
-  shRx: -1.45,
-  shRz: 0.1,
-  elR: -0.35,
-});
-const DOOR_OUT = pose({
-  spineX: -0.08,
-  shLx: -1.3,
-  shLz: 1.0,
-  elL: -0.25,
-  shRx: -1.3,
-  shRz: -1.0,
-  elR: -0.25,
-});
+/** At a door: leant in to it, one foot ahead. Their hands go where the door is (`emsDoors.ts`). */
+const AT_DOOR = pose({ spineX: 0.16, headX: 0.05, shLx: -0.9, shLz: 0.1, elL: -0.6, shRx: -0.9, shRz: -0.1, elR: -0.6, hipLx: -0.22, kneeL: 0.2, hipRx: 0.14, kneeR: 0.12 }); // prettier-ignore
+/** Both doors thrown wide: arms out, chest up. */
+const FLUNG = pose({ spineX: -0.1, headX: -0.08, shLx: -0.95, shLz: 1.15, elL: -0.35, shRx: -0.95, shRz: -1.15, elR: -0.35 }); // prettier-ignore
+/** Out of a high seat: one foot down first, knees giving as it lands. */
+const STEP_OUT = pose({ hipsY: 0.86, spineX: 0.3, headX: -0.1, shLx: -0.7, shLz: 0.5, elL: -0.6, shRx: -0.7, shRz: -0.5, elR: -0.6, hipLx: -0.75, kneeL: 0.9, hipRx: 0.1, kneeR: 0.35 }); // prettier-ignore
 const CLIMB = pose({ spineX: 0.45, headX: -0.2, shLx: -1.9, shLz: 0.35, elL: -0.3, shRx: -1.9, shRz: -0.3, elR: -0.3, hipLx: -1.3, kneeL: 1.35, hipRx: 0.1, kneeR: 0.15 }); // prettier-ignore
 const WHEEL = pose({ hipsY: CAR_HIPS, headX: -0.05, ...AT_WHEEL, hipLx: -1.45, kneeL: 1.0, hipRx: -1.45, kneeR: 1.0 }); // prettier-ignore
 const RIDE = pose({ hipsY: CAR_HIPS, headX: 0.05, shLx: -0.6, elL: -0.7, shRx: -0.6, elR: -0.7, hipLx: -1.45, kneeL: 1.0, hipRx: -1.45, kneeR: 1.0 }); // prettier-ignore
@@ -168,9 +159,13 @@ export function medicPose(act: MedicAct, t: number): number[] {
     case 'attend':
       return stir(ATTEND, t, [6, 0.1, 2.6], [9, 0.12, 3.1], [5, 0.12, 1.1]);
     case 'doors':
-      return mix(DOOR_IN, DOOR_OUT, ease((t - 0.2) / 0.5));
+      // In for the handles, back with both of them, and a flourish.
+      return t < 0.85 ? AT_DOOR : mix(AT_DOOR, FLUNG, Math.sin(Math.min(1, (t - 0.85) / 0.6) * Math.PI));
     case 'shut':
-      return mix(DOOR_OUT, DOOR_IN, ease(t / 0.55));
+    case 'cabDoor':
+      return AT_DOOR;
+    case 'stepOut':
+      return mix(STEP_OUT, STAND, ease((t - 0.35) / 0.3));
     case 'check':
       return stir(CHECK, t, [2, 0.03, 2.4], [9, 0.04, 3.3], [5, 0.12, 1.2]);
     case 'press':

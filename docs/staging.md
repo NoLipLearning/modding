@@ -346,6 +346,11 @@ An officer can do anything to them half way through: take the van (`stolen` in `
 they are at its back doors `car.loading` holds it still. Whoever is on the stretcher belongs to the crew only while `e.held`; a patient who gets
 up is let go (`lostThem`).
 
+Every door is a real one: it opens before anybody goes through it and is pulled or pushed shut by whoever is at it (`emsDoors.ts`, all four
+leaves on `car.leaves`). **One in twenty that drives off with a patient blows up** (`emsBoom.ts`, drawn by `render/boomFx.ts`), settled by the
+call's own seed, never in a serious call. The patient still counts as taken to hospital. See it: `/medics.html?do=hurt&boom=1`, or `?boom` on the
+game's own address for every one of them. A test that measures people's speed near an ambulance needs `boom: 0`.
+
 ### Bodies and big reactions
 
 In the ordinary calls bodies act by themselves, drawn only (`packages/client/src/render/bodyActing.ts`): weight goes

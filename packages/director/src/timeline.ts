@@ -54,6 +54,8 @@ function marker(e: SimEvent): Marker | null {
       return { t: e.t, kind: 'aid', label: 'Ambulance on scene' };
     case 'emsTransport':
       return { t: e.t, kind: 'aid', label: 'Taken to hospital' };
+    case 'emsBoom':
+      return { t: e.t, kind: 'aid', label: 'Ambulance explodes' };
     case 'camOff':
       return { t: e.t, kind: 'camOff', label: 'Camera off' };
     default:

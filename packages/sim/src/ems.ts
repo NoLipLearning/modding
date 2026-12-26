@@ -68,6 +68,8 @@ import {
   tookThem,
   unload,
 } from './emsVan';
+import { CAB_OPEN, letFall, swing } from './emsDoors';
+import { rollBoom } from './emsBoom';
 import { radio } from './mission';
 import { eyeOf } from './player';
 import { lineOfSight } from './raycast';
@@ -150,6 +152,8 @@ export type EmsCall = {
   lift: { from: Vec3; a: Vec3; b: Vec3; was?: { yaw: number; pose: number[] } } | null;
   /** Medic 1 has the stretcher out. */
   out: boolean;
+  /** Which side medic 1 steps out to, clear of the back of the ambulance, for the other one to get in. */
+  clear?: 1 | -1;
   /** Told the officer the door is locked. */
   knocked: boolean;
   /** Dispatch has been asked for another one while this one was pulling away. */
@@ -157,6 +161,8 @@ export type EmsCall = {
   /** Somebody else has been driving their ambulance about since then; and they have given up on it. */
   strayAt?: number;
   onFoot?: true;
+  /** Their ambulance blew up under them (see `emsBoom.ts`): when, and which line they have about it. */
+  blown?: { at: number; say: number; said?: true };
 };
 
 /** The radio call: send an ambulance (or say it's already coming). */
@@ -166,6 +172,9 @@ export function requestEms(world: World): void {
     if (e.phase === 'enRoute' || e.phase === 'driving') {
       const left = Math.max(5, Math.round((e.dueAt - world.t) / 5) * 5);
       radio(world, `Copy, Unit 12. ${MEDIC_NAME} is still en route, about ${left} seconds out.`);
+    } else if (e.blown && e.phase !== 'gone' && !e.again) {
+      radio(world, 'Copy, Unit 12. Sending the other ambulance. There are two. There were two.');
+      e.again = true;
     } else if (e.again) radio(world, 'Copy, Unit 12. Another unit is already starting.');
     else if (e.phase === 'leaving' || e.phase === 'gone')
       radio(world, `Copy, Unit 12. ${MEDIC_NAME} has cleared. Starting another unit.`);
@@ -219,6 +228,7 @@ export function updateEms(world: World): void {
     }
     delete theirs.loading;
   }
+  if (theirs) letFall(theirs, e.medics);
   // Shoved, punched, clipped by a car or sprayed: whatever they had hold of, they let go of it.
   const off = e.medics.filter((m, i) => !m.gone && !m.seat && !m.down && reeling(world, `medic:${i}`));
   for (const m of off) letGoOfAll(world, m);
@@ -793,7 +803,7 @@ function wheel(world: World, e: EmsCall, car: Vehicle | undefined): void {
   } else if (e.held) {
     doing(world, a, 'drip');
     alongside(world, e, a, b);
-  } else if (car) goTo(world, a, carPoint(car, { x: -1.75, z: 1.3 }), car.yaw);
+  } else if (car) goTo(world, a, carPoint(car, { x: -1.75, z: 0.5 }), car.yaw);
   else alongside(world, e, a, b);
   if (!has) return;
   const there = goTo(world, b, e.base, car ? car.yaw : null, 45);
@@ -878,6 +888,7 @@ function giveUp(world: World, e: EmsCall): void {
 
 function setOff(world: World, e: EmsCall, car: Vehicle): void {
   const took = e.done.includes('took');
+  if (took) rollBoom(world, e, car);
   if (car.seats[0]! >= 0) {
     // The officer is driving: it is a car like any other from here, with two people in the back seat of it.
     for (const m of e.medics) m.gone = true;
@@ -927,8 +938,32 @@ function leave(world: World, e: EmsCall, car: Vehicle | undefined): void {
   finish(world, e);
 }
 
+/**
+ * Out of an ambulance that has just blown up, one at each of these spots. On foot from here, when they are back
+ * on their feet, and the call goes on until they have left.
+ */
+export function thrownOut(world: World, e: EmsCall, spots: readonly Vec3[]): void {
+  e.medics.forEach((m, i) => {
+    m.pos = { ...spots[i]!, y: 0 };
+    delete m.seat;
+    delete m.up;
+    delete m.hop;
+    delete m.out;
+    delete m.door;
+    delete m.climbFrom;
+    delete m.goal;
+    m.path = [];
+    m.busy = m.gone = false;
+  });
+  e.gurney.visible = false;
+  e.grip = false;
+  e.onFoot = true;
+  e.base = { ...walkInPoint(world, spots[0]) };
+  setPhase(world, e, 'board');
+}
+
 /** Any officer can see something as tall as an ambulance there (`within`: this near to where they look, rad). */
-const inSight = (world: World, p: Vec3, far: number, within = Math.PI): boolean =>
+export const inSight = (world: World, p: Vec3, far: number, within = Math.PI): boolean =>
   world.officers.some(
     (o) =>
       o.alive &&
@@ -998,6 +1033,7 @@ function helpPartner(world: World, e: EmsCall, car: Vehicle | undefined): void {
     delete m.seat;
     delete m.hop;
     delete m.out;
+    delete m.door;
     delete m.climbFrom;
     m.pos = carPoint(car, ASIDE);
   }
@@ -1047,6 +1083,8 @@ export function shootMedic(
     delete m.hop;
     delete m.out;
     delete m.up;
+    delete m.door;
+    swing(van, side > 0 ? 2 : 3, CAB_OPEN);
     van.speed = 0;
     van.input = { throttle: 0, steer: 0 };
     if (e.phase === 'driving') {
@@ -1061,6 +1099,7 @@ export function shootMedic(
     } else if (e.phase === 'leaving') {
       // They all get back in before it goes: it used to reverse off empty with the other one dragged beside it.
       delete van.crewed;
+      delete van.fuse;
       setPhase(world, e, 'board');
       e.part = 3;
     }
@@ -1101,6 +1140,7 @@ export function letGoOfAll(world: World, m: Medic): void {
   delete m.up;
   delete m.hop;
   delete m.out;
+  delete m.door;
   delete m.climbFrom;
   delete m.goal;
   m.path = [];

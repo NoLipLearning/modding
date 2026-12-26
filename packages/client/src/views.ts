@@ -57,6 +57,7 @@ import { createFireDepartment } from './render/fireDepartment';
 import { CREW_LOOKS } from './render/fireCrewKit';
 import { createLitter } from './render/carryKit';
 import { createMessView } from './render/messView';
+import { createBoomFx } from './render/boomFx';
 import { createCrashFx, type CrashFx } from './render/crashFx';
 import { createRamFx } from './render/ramFx';
 import { buildGurney } from './render/ambulance';
@@ -478,6 +479,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   const cars = createCarViews(scene);
   const strips = createSpikeStrips(scene);
   const crashes = createCrashFx(scene);
+  const booms = createBoomFx(scene);
   const roadwork = createRoadworkView(scene);
   const mess = createMessView(scene);
   mess.setLevel(firstLevel);
@@ -1080,6 +1082,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       level.applyPieces(f.pieces, f.t);
       litter.apply(f.litter);
       crashes.apply(f.crashes);
+      booms.apply(f.cars, f.t);
       roadwork.apply(f.roadwork, f.t);
       mess.apply(f.mess, f.t, camera.position);
       ram.apply(f.ram, f.ram && f.cars?.[f.ram.car]);
@@ -1105,7 +1108,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         h.root.rotation.set(0, m.yaw, 0);
         h.carry.hold(m.item);
         // Arms forward (pushing the gurney, treating): keep them there while the legs walk.
-        const busy = !m.down && Math.abs((m.pose[6] ?? 0) - (POSES.idle[6] ?? 0)) > 0.3;
+        const busy = !m.down && [6, 9].some((n) => Math.abs((m.pose[n] ?? 0) - (POSES.idle[n] ?? 0)) > 0.3);
         const up = crew.filter((x) => !x.down).indexOf(m);
         const talking = up === 0;
         // Hands on the patient: eyes on the patient, unless they are the one talking.
