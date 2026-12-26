@@ -183,6 +183,9 @@
     }
   },
   "objectives": {
+    "window": null,
+    "boots": null,
+    "lift": null,
     "sister": {
       "text": "Talk to Linda, then send her back home"
     },
@@ -195,6 +198,9 @@
     }
   },
   "triggers": {
+    "doorOff": null,
+    "kicked": null,
+    "window": null,
     "arrive": {
       "when": {
         "after": 2.5

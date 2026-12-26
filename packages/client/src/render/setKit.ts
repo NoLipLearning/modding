@@ -6,6 +6,7 @@ import type { CarType } from './carShapes';
 import { paint, PartKit, shine } from './partKit';
 import { ANCHOR_PIECES } from './anchorKit';
 import { BANK_PIECES } from './bankKit';
+import { BROTHER_PIECES } from './brotherKit';
 import { BANK_ROOM } from './bankRoom';
 import { COURT_PIECES } from './courtKit';
 import { JAIL_PIECES } from './jailKit';
@@ -385,6 +386,7 @@ const PIECES: Record<string, Make> = {
   ...FIRE_PIECES,
   ...PUMP_PIECES,
   ...HOME_PIECES,
+  ...BROTHER_PIECES,
   ...DONUT_PIECES,
   ...DIAPER_PIECES,
   ...SLUMP_PIECES,

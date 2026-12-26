@@ -1,6 +1,7 @@
 import { createSwarmView, type SwarmTargets, type SwarmView } from './render/swarmView';
 import { RAIL_TOP } from './render/railKit';
 import { act, performanceAt } from './render/expression';
+import { placeDoor } from './render/doorOff';
 import { eyeState } from './render/attention';
 import * as THREE from 'three';
 import { setCarsAt, setWalls } from './render/offWalls';
@@ -1098,7 +1099,14 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       if (level.sedanDoor) level.sedanDoor.rotation.y = f.driver.doorAngle;
       (f.doors ?? []).forEach((a, i) => {
         const g = level.doors[i];
-        if (g) g.rotation.y = (levelData.doors?.[i]?.rotY ?? 0) + a;
+        const def = levelData.doors?.[i];
+        if (g && def)
+          placeDoor(
+            g,
+            def,
+            a,
+            f.lifted?.find((l) => l.i === i),
+          );
         const wedge = g?.getObjectByName('wedge');
         if (wedge) wedge.visible = !!f.wedged?.includes(i);
       });

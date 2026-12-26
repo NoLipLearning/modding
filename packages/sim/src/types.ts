@@ -759,6 +759,8 @@ export type Frame = {
   doors: number[];
   /** The doors with a wedge under them just now. */
   wedged?: number[];
+  /** The doors that are off their hinges: which, how far along (0 to 1), and to which side. */
+  lifted?: { i: number; k: number; side: number }[];
   /** The other officers on a co-op call, same order as `world.officers` minus the first. */
   others?: Frame['officer'][];
   /** Civilians, same order as `incident.civilians` (missing in older recordings). */
@@ -1237,4 +1239,7 @@ export type DoorState = {
   wedgeUntil?: number;
   letGo?: number;
   slammed?: boolean;
+  /** Lifted clean off its hinges (`liftDoor`): how far along that is (0 to 1), and which side of the wall it goes. */
+  off?: number;
+  offSide?: 1 | -1;
 };

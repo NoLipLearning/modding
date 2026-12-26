@@ -218,7 +218,8 @@ export function lineOfSight(world: Place, from: Vec3, to: Vec3, glass = false): 
   const doors = world.level.doors ?? [];
   for (let i = 0; i < doors.length; i++) {
     const def = doors[i]!;
-    if (def.kind === 'gate' || !doorNearRay(def, from, rd, dist)) continue;
+    if (def.kind === 'gate' || world.doors[i]?.off !== undefined) continue;
+    if (!doorNearRay(def, from, rd, dist)) continue;
     const [a, b] = doorSegment(def, world.doors[i]?.angle ?? 0);
     const r = rayPanel(from, rd, a, b, DOOR_HEIGHT);
     if (r && r.t <= dist && r.t < best) best = r.t;
@@ -533,7 +534,7 @@ export function raycast(
     best = { kind: 'world', p: at(origin, rd, r.t), n: r.n, dist: r.t, tag: c.tag };
   }
   (world.level.doors ?? []).forEach((def, i) => {
-    if (def.kind === 'gate') return; // bars: sight and bullets pass
+    if (def.kind === 'gate' || world.doors[i]?.off !== undefined) return; // bars: sight and bullets pass
     if (!doorNearRay(def, origin, rd, maxDist)) return;
     const [a, b] = doorSegment(def, world.doors[i]?.angle ?? 0);
     const r = rayPanel(origin, rd, a, b, DOOR_HEIGHT);

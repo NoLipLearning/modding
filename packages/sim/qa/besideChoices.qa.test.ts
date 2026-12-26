@@ -25,7 +25,7 @@ test.each(talks.filter(([id]) => !ELSEWHERE.includes(id)))('%s, %s: every choice
     for (const f of [scene.if ?? [], scene.beside!].flat())
       if (/^[a-z]\w+$/i.test(f) && f !== 'apart' && f !== 'coop') w.mission.flags.push(f);
     let quiet = 0;
-    for (let n = 0; n < 60 * 30 && quiet < 25 * 30; n++) {
+    for (let n = 0; n < 110 * 30 && quiet < 25 * 30; n++) {
       const who = personOf(w, scene.with!)!.pos;
       for (const o of w.officers) o.hp = 1e6;
       // The first is with the main man, and lets him talk.

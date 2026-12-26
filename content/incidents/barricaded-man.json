@@ -156,7 +156,8 @@
         "skin": 13738110,
         "top": 6978106,
         "bottom": 2763828,
-        "hair": 4860442
+        "hair": 4860442,
+        "barefoot": true
       }
     }
   ],
@@ -202,6 +203,33 @@
             }
           }
         ]
+      }
+    },
+    {
+      "id": "window",
+      "text": "One of you: watch his window, round the back",
+      "optional": true,
+      "if": "coop",
+      "done": {
+        "flag": "atWindow"
+      }
+    },
+    {
+      "id": "boots",
+      "text": "Find his sister something for her feet",
+      "optional": true,
+      "done": {
+        "flag": "booted"
+      }
+    },
+    {
+      "id": "lift",
+      "text": "All of you: lift his door",
+      "optional": true,
+      "if": "coop",
+      "now": "stuck",
+      "done": {
+        "flag": "doorOff"
       }
     },
     {
@@ -349,6 +377,58 @@
           "flag": "sawBox"
         }
       ]
+    },
+    {
+      "id": "doorOff",
+      "when": {
+        "flag": "doorOff"
+      },
+      "do": [
+        {
+          "lift": "bed2Door"
+        }
+      ]
+    },
+    {
+      "id": "kicked",
+      "when": {
+        "event": "door",
+        "where": {
+          "id": "park-lane:bed2Door",
+          "open": true
+        }
+      },
+      "do": [
+        {
+          "flag": "kicked"
+        }
+      ]
+    },
+    {
+      "id": "window",
+      "when": {
+        "all": [
+          {
+            "near": "tomatoes",
+            "radius": 1.7
+          },
+          {
+            "not": {
+              "flag": "doorOff"
+            }
+          },
+          {
+            "not": {
+              "flag": "kicked"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "flag": "atWindow"
+        }
+      ]
     }
   ],
   "grading": {
@@ -485,6 +565,19 @@
   "intro": "Paid Leave Police Department. Critical incident briefing. On November 26th, at approximately 11:05 p.m., an officer responded to a house on Park Lane after a woman reported that her brother had threatened her and barricaded himself inside with a handgun. The following video was captured by the officer's body-worn camera.",
   "place": "1180 Park Lane",
   "endings": [
+    {
+      "id": "door",
+      "name": "The Whole Door",
+      "text": "Mark was taken to the hospital that night. His sister followed in her own car, wearing his boots. He got the job. The door is still leaning in the hall.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "flag": "booted",
+        "shotsMax": 0
+      }
+    },
     {
       "id": "talked",
       "name": "Door Opened",
@@ -1094,6 +1187,20 @@
           "fork": {
             "choices": [
               {
+                "label": "Look at your window",
+                "next": "window",
+                "say": "Mark, look at your window.",
+                "acting": "driver:suspicious",
+                "if": ["atWindow", "!windowTold", "coop"]
+              },
+              {
+                "label": "Who's Dennis?",
+                "next": "dennis",
+                "say": "Who's Dennis?",
+                "acting": "driver:alarmed",
+                "if": ["staplerFound", "!dennisTold"]
+              },
+              {
                 "label": "How long ago did you lose the job?",
                 "say": "How long ago did you lose the job?",
                 "acting": "driver:dreading",
@@ -1107,6 +1214,92 @@
               }
             ]
           }
+        },
+        {
+          "id": "dennis",
+          "steps": [
+            {
+              "flag": "dennisTold"
+            },
+            {
+              "wait": 1.5
+            },
+            {
+              "who": "driver",
+              "say": "What?",
+              "acting": "stunned"
+            },
+            {
+              "who": "officer",
+              "say": "It says Dennis. On the bottom of your stapler."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Dennis is the one who fired me.",
+              "acting": "stunned"
+            },
+            {
+              "wait": 1.4
+            },
+            {
+              "who": "driver",
+              "say": "I took Dennis's stapler?",
+              "acting": "amused, hopeful@stapler"
+            },
+            {
+              "wait": 0.8
+            },
+            {
+              "who": "driver",
+              "say": "Good.",
+              "acting": "amused, slowNod"
+            }
+          ],
+          "next": "job"
+        },
+        {
+          "id": "window",
+          "steps": [
+            {
+              "flag": "windowTold"
+            },
+            {
+              "wait": 0.8
+            },
+            {
+              "who": "driver",
+              "say": "There's somebody at my window!",
+              "acting": "alarmed, outThere"
+            },
+            {
+              "who": "officer",
+              "say": "That's my partner."
+            },
+            {
+              "wait": 0.9
+            },
+            {
+              "who": "driver",
+              "say": "They're standing in my tomatoes.",
+              "acting": "irritated, outThere"
+            },
+            {
+              "who": "officer",
+              "say": "It's November, Mark."
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "who": "driver",
+              "say": "They were doing really good.",
+              "acting": "sulking, chokingUp@really"
+            }
+          ],
+          "next": "job"
         },
         {
           "id": "job_0a",
@@ -1409,10 +1602,32 @@
           "fork": {
             "choices": [
               {
+                "label": "She's got your boots on",
+                "next": "bootsOn",
+                "say": "Not anymore. She's got your boots on.",
+                "acting": "driver:stunned",
+                "if": "booted"
+              },
+              {
+                "label": "Look at your window",
+                "next": "windowLate",
+                "say": "Mark, look at your window.",
+                "acting": "driver:suspicious",
+                "if": ["atWindow", "!windowTold", "coop"]
+              },
+              {
+                "label": "Who's Dennis?",
+                "next": "dennisLate",
+                "say": "Who's Dennis?",
+                "acting": "driver:alarmed",
+                "if": ["staplerFound", "!dennisTold"]
+              },
+              {
                 "label": "Yeah. She's got no shoes on.",
                 "say": "Yeah. She's got no shoes on.",
                 "next": "shoes",
-                "acting": "driver:ashamed"
+                "acting": "driver:ashamed",
+                "if": "!booted"
               },
               {
                 "label": "She's scared of you, Mark.",
@@ -1428,6 +1643,92 @@
               }
             ]
           }
+        },
+        {
+          "id": "dennisLate",
+          "steps": [
+            {
+              "flag": "dennisTold"
+            },
+            {
+              "wait": 1.5
+            },
+            {
+              "who": "driver",
+              "say": "What?",
+              "acting": "stunned"
+            },
+            {
+              "who": "officer",
+              "say": "It says Dennis. On the bottom of your stapler."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Dennis is the one who fired me.",
+              "acting": "stunned"
+            },
+            {
+              "wait": 1.4
+            },
+            {
+              "who": "driver",
+              "say": "I took Dennis's stapler?",
+              "acting": "amused, hopeful@stapler"
+            },
+            {
+              "wait": 0.8
+            },
+            {
+              "who": "driver",
+              "say": "Good.",
+              "acting": "amused, slowNod"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "windowLate",
+          "steps": [
+            {
+              "flag": "windowTold"
+            },
+            {
+              "wait": 0.8
+            },
+            {
+              "who": "driver",
+              "say": "There's somebody at my window!",
+              "acting": "alarmed, outThere"
+            },
+            {
+              "who": "officer",
+              "say": "That's my partner."
+            },
+            {
+              "wait": 0.9
+            },
+            {
+              "who": "driver",
+              "say": "They're standing in my tomatoes.",
+              "acting": "irritated, outThere"
+            },
+            {
+              "who": "officer",
+              "say": "It's November, Mark."
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "who": "driver",
+              "say": "They were doing really good.",
+              "acting": "sulking, chokingUp@really"
+            }
+          ],
+          "next": "ask"
         },
         {
           "id": "shoes",
@@ -1447,6 +1748,37 @@
               "who": "driver",
               "say": "Okay. I'm gonna open it. Don't, just don't do anything.",
               "gap": 3,
+              "acting": "trembling, dreading@open it, whoa@don't"
+            }
+          ],
+          "next": "opens"
+        },
+        {
+          "id": "bootsOn",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "The work ones? She can't walk in those.",
+              "acting": "amused"
+            },
+            {
+              "who": "officer",
+              "say": "She's not walking great."
+            },
+            {
+              "wait": 1.6
+            },
+            {
+              "who": "driver",
+              "say": "She used to put me in hers. For the bus. When it snowed.",
+              "acting": "remembering, chokingUp@bus"
+            },
+            {
+              "wait": 1.5
+            },
+            {
+              "who": "driver",
+              "say": "Okay. I'm gonna open it. Don't, just don't do anything.",
               "acting": "trembling, dreading@open it, whoa@don't"
             }
           ],
@@ -1497,10 +1829,18 @@
           "fork": {
             "choices": [
               {
+                "label": "She's got your boots on",
+                "next": "bootsOn",
+                "say": "She's out there in your boots, Mark.",
+                "acting": "driver:stunned",
+                "if": "booted"
+              },
+              {
                 "label": "Your sister's got no shoes on.",
                 "say": "Your sister's out there with no shoes on.",
                 "next": "shoes",
-                "acting": "driver:ashamed"
+                "acting": "driver:ashamed",
+                "if": "!booted"
               },
               {
                 "label": "She's scared of you, Mark.",
@@ -1555,18 +1895,176 @@
               "who": "driver",
               "say": "They're empty. They're empty, okay?",
               "acting": "trembling, pleading@okay"
+            }
+          ],
+          "branch": [
+            {
+              "if": "kicked",
+              "next": "out"
             },
             {
-              "do": "handsUp"
+              "next": "tries"
+            }
+          ]
+        },
+        {
+          "id": "tries",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Okay. I'm opening it.",
+              "acting": "dreading"
             },
             {
-              "flag": "doorOpen"
+              "act": {
+                "piece": "bedroomDoor",
+                "set": "knock"
+              }
+            },
+            {
+              "wait": 1.6
+            },
+            {
+              "who": "driver",
+              "say": "Hang on.",
+              "acting": "embarrassed"
+            },
+            {
+              "act": {
+                "piece": "bedroomDoor",
+                "set": "knock"
+              }
+            },
+            {
+              "wait": 1.8
+            },
+            {
+              "act": {
+                "who": "driver",
+                "arms": "onHead"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "It's stuck.",
+              "acting": "embarrassed"
+            },
+            {
+              "who": "officer",
+              "say": "It's stuck?"
+            },
+            {
+              "who": "driver",
+              "say": "You gotta lift it! I told you, everything in this house, you gotta lift it!",
+              "acting": "irritated, headBack@lift it"
+            },
+            {
+              "flag": "stuck"
+            }
+          ],
+          "next": "stuck"
+        },
+        {
+          "id": "stuck",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Lift the door",
+                "next": "off",
+                "use": true,
+                "at": "bedroomDoor",
+                "together": [
+                  "Up! Not out, up!",
+                  "How many of you are out there?",
+                  "It did this to the cable guy!"
+                ]
+              },
+              {
+                "label": "Lift it from your side",
+                "next": "lifting",
+                "say": "Lift it from your side, Mark.",
+                "acting": "driver:irritated"
+              },
+              {
+                "label": "Take your time",
+                "next": "lifting",
+                "say": "Take your time.",
+                "acting": "driver:embarrassed"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lifting",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm trying to surrender! I'm lifting it!",
+              "acting": "irritated"
+            },
+            {
+              "wait": 0.8
+            }
+          ],
+          "next": "off"
+        },
+        {
+          "id": "off",
+          "steps": [
+            {
+              "flag": "doorOff"
             },
             {
               "act": {
                 "piece": "bedroomDoor",
                 "set": "gone"
               }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "arms": "free"
+              }
+            },
+            {
+              "do": "handsUp"
+            },
+            {
+              "wait": 2.2
+            },
+            {
+              "who": "driver",
+              "say": "That's the whole door.",
+              "acting": "stunned"
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "who": "officer",
+              "say": "Yep."
+            },
+            {
+              "wait": 0.8
+            }
+          ],
+          "next": "out"
+        },
+        {
+          "id": "out",
+          "steps": [
+            {
+              "act": {
+                "piece": "bedroomDoor",
+                "set": "gone"
+              }
+            },
+            {
+              "do": "handsUp"
+            },
+            {
+              "flag": "doorOpen"
             },
             {
               "who": "officer",
@@ -1782,6 +2280,141 @@
       }
     },
     {
+      "id": "boots",
+      "with": "sister",
+      "within": 2.6,
+      "beside": ["bootsFound", "!booted", "!cuffed"],
+      "if": ["bootsFound", "!booted", "apart:sister,driver,4"],
+      "start": "start",
+      "acted": true,
+      "away": {
+        "dist": 6,
+        "lines": ["Are those his boots?"]
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Put these on",
+                "next": "on",
+                "say": "Here. Put these on.",
+                "acting": "sister:tearful"
+              },
+              {
+                "label": "Are these any good?",
+                "next": "on",
+                "say": "Are these any good?",
+                "acting": "sister:stunned"
+              },
+              {
+                "label": "What size are you?",
+                "next": "size",
+                "say": "What size are you?",
+                "acting": "sister:confused"
+              }
+            ]
+          }
+        },
+        {
+          "id": "size",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "Seven.",
+              "acting": "confused"
+            },
+            {
+              "who": "officer",
+              "say": "These are elevens."
+            },
+            {
+              "who": "sister",
+              "say": "I don't care.",
+              "acting": "tearful"
+            }
+          ],
+          "next": "on"
+        },
+        {
+          "id": "on",
+          "steps": [
+            {
+              "act": {
+                "who": "sister",
+                "wear": "bootL"
+              }
+            },
+            {
+              "act": {
+                "who": "sister",
+                "wear": "bootR"
+              }
+            },
+            {
+              "flag": "booted"
+            },
+            {
+              "wait": 1.4
+            },
+            {
+              "who": "sister",
+              "say": "He's got an extension cord for a shoelace.",
+              "acting": "amused, tearful@shoelace"
+            },
+            {
+              "wait": 1
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "What do I tell him?",
+                "next": "tell",
+                "say": "What do I tell him?",
+                "acting": "sister:hopeful"
+              },
+              {
+                "label": "What's he like?",
+                "next": "like",
+                "say": "What's he like?",
+                "acting": "sister:remembering"
+              }
+            ]
+          }
+        },
+        {
+          "id": "tell",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "Tell him I'm not mad. No, I'm mad. Tell him I'm here.",
+              "acting": "tearful, shake@not mad, nod@here"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "like",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "He cries at commercials. The tire one.",
+              "acting": "amused, tearful@tire"
+            },
+            {
+              "who": "sister",
+              "say": "Tell him I'm still here. Okay?",
+              "acting": "pleading"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
       "id": "outside",
       "with": "sister",
       "within": 5,
@@ -1955,6 +2588,37 @@
           "z": -0.95
         },
         "rotY": 0.3
+      },
+      {
+        "id": "boots",
+        "kind": "workBoots",
+        "at": "suspectStart",
+        "off": {
+          "x": 6.1,
+          "z": -1.9
+        },
+        "rotY": -1.4
+      },
+      {
+        "id": "stapler",
+        "kind": "stapler",
+        "at": "suspectStart",
+        "off": {
+          "x": 4.1,
+          "y": 0.75,
+          "z": -1.2
+        },
+        "rotY": 0.5
+      },
+      {
+        "id": "tomatoes",
+        "kind": "deadTomatoes",
+        "at": "suspectStart",
+        "off": {
+          "x": -2.85,
+          "z": 0.45
+        },
+        "rotY": -1.5708
       }
     ],
     "people": {
@@ -1963,5 +2627,21 @@
         "to": "officer"
       }
     }
+  },
+  "crew": {
+    "finds": [
+      {
+        "id": "bootsFound",
+        "piece": "boots",
+        "label": "Pick up his boots",
+        "text": "His work boots, size eleven. One of them is laced with a piece of extension cord."
+      },
+      {
+        "id": "staplerFound",
+        "piece": "stapler",
+        "label": "Look at the stapler",
+        "text": "There is a label on the bottom of his stapler. It says DENNIS."
+      }
+    ]
   }
 }

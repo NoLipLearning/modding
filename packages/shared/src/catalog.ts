@@ -159,5 +159,9 @@ export function pointsUsed(inc: Incident): string[] {
 export function missingPoints(level: Level, inc: Incident): string[] {
   const sites = (level.sites ?? []).filter((s) => s.kinds.includes(inc.site.kind));
   const places = sites.length ? sites.map((s) => s.points ?? {}) : [{}];
-  return pointsUsed(inc).filter((p) => places.some((own) => !own[p] && !level.points[p]));
+  // A piece of the call's own scene is a place too.
+  const pieces = (inc.stage?.pieces ?? []).map((p) => p.id);
+  return pointsUsed(inc)
+    .filter((p) => !pieces.includes(p))
+    .filter((p) => places.some((own) => !own[p] && !level.points[p]));
 }

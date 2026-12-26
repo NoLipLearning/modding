@@ -129,6 +129,9 @@
     }
   },
   "objectives": {
+    "window": null,
+    "boots": null,
+    "lift": null,
     "sister": {
       "text": "Talk to the night manager, then send her back to the office"
     },
@@ -147,6 +150,9 @@
     }
   },
   "triggers": {
+    "doorOff": null,
+    "kicked": null,
+    "window": null,
     "arrive": {
       "do": [
         {
