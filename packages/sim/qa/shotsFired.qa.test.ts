@@ -73,6 +73,19 @@ describe('the first shot is called in, and help is sent at once', () => {
     }
   });
 
+  test('missing a raccoon brings nobody, shooting the lady brings everybody', () => {
+    const w = call('real-raccoon-flood');
+    w.officer.weapon = 1;
+    for (let i = 0; i < 200; i++) step(w, { ...emptyInput(w), pitch: 1.2, fire: i % 20 === 3 } as never);
+    expect(w.critters).toBeTruthy();
+    expect(w.events.filter((e) => e.type === 'shot').length).toBeGreaterThan(3);
+    expect(w.mission.shots).toBeUndefined();
+    const hit = { kind: 'driver', zone: 'leg' };
+    w.events.push({ t: w.t, type: 'shot', by: 'officer', weapon: 'pistol', hit } as never);
+    run(w, 3);
+    expect(w.ems).toBeTruthy();
+  });
+
   test('Budget Cuts still means nobody comes to help', () => {
     const w = call('traffic-stop', { mods: ['budget'] });
     shoot(w);

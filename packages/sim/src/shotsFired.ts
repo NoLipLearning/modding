@@ -50,7 +50,11 @@ export function sendEverybody(w: World): void {
 function shotNow(w: World) {
   for (let i = w.events.length - 1; i >= 0 && w.events[i]!.t >= w.t - 0.05; i--) {
     const e = w.events[i]!;
-    if (e.type === 'shot' && !e.critter) return e;
+    if (e.type !== 'shot' || e.critter) continue;
+    // Where there are raccoons the shots are for them, missed or not, until somebody is hit.
+    const person = e.hit?.kind === 'driver' || e.hit?.kind === 'civilian' || e.hit?.kind === 'officer';
+    if (w.critters && e.by === 'officer' && !person) continue;
+    return e;
   }
   return undefined;
 }
