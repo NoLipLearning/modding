@@ -10,6 +10,7 @@ costs you time, in the form "do this, because that happened".
 - Fix what stops a friend finishing 3 shifts first. Build new features when Eric asks for them.
 
 ## Testing
+
 - The game server checks every input against `WireInputSchema` and silently drops what does not fit. A new kind of pick or key needs a test through that check: the pretend co-op in `qa/coopNew.ts` skips it.
 - A client that steps the co-op world ahead of the server (`predictOfficer`) works on copies only: a jump guessed on the real world used the key press up.
 - `captureFeedback` gives an id at once, also for an upload Sentry refused. Wait for its answer before saying "Sent" (`sentry.ts`).
@@ -351,3 +352,5 @@ costs you time, in the form "do this, because that happened".
 - A room's wall that faces away from the sun gets dotted stripes on its inner side by day (its own shadow lands right on it). Hide a thin sheet
   inside the wall: `shade()` in `render/roomKit.ts`. And a building placed in the town has to be added to the hand lists of levels in about
   26 test files (search for `levels/bank`), or they all fail with "which doesn't exist" (the courthouse, Dec 26).
+- A new kind of mission has to be told to the co-op server too (Dec 26): Real Calls and Spike Strip only started alone for days, because the server loads its own
+  copy of the content (`packages/server/src/content.ts`) and the start message only carries what `MissionPick` names. `everyMission.test.ts` starts them all.

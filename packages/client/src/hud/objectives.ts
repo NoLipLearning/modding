@@ -59,6 +59,12 @@ export function currentObjective(
   return req >= 0 ? req : states.findIndex((_, i) => open(i));
 }
 
+/** The list as this player reads it (`w.officer`, see `viewAs`): the drone pilot's partner has their own words. */
+export function objectivesFor(w: Pick<World, 'incident' | 'officer' | 'officers'>) {
+  const mate = w.officer !== w.officers[0];
+  return (w.incident.objectives ?? []).map((o) => (mate && o.mate ? { ...o, text: o.mate } : o));
+}
+
 const watches = new WeakMap<World, ObjectiveWatch>();
 const ROW = 22;
 /** Clear of the last line of the camera stamp (REC): the plate behind the first objective cut into it. */
@@ -76,7 +82,7 @@ const AMBER = '240,165,58';
 const POP = 0.3;
 
 export function drawObjectives(ctx: CanvasRenderingContext2D, w: World, helpUp: boolean): void {
-  const obs = w.incident.objectives ?? [];
+  const obs = objectivesFor(w);
   if (!obs.length) return;
   const states = obs.map((_, i) => (w.mission.objectives[i] ?? 'active') as ObjectiveState);
   let watch = watches.get(w);

@@ -193,6 +193,14 @@ function nearestFree(g: Grid, p: { x: number; z: number }): { i: number; j: numb
   return null;
 }
 
+/** The nearest spot a body has room to stand on: the point itself when it is clear. */
+export function clearSpot(level: Level, p: Vec3): Vec3 {
+  const g = navGrid(level);
+  if (walkable(level, p, p)) return p;
+  const c = nearestFree(g, p);
+  return c ? { ...centre(g, c.i, c.j), y: p.y } : p;
+}
+
 /** True when a straight walk between two points stays on free cells. */
 export function walkable(level: Level, a: { x: number; z: number }, b: { x: number; z: number }): boolean {
   const g = navGrid(level);

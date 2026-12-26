@@ -47,6 +47,7 @@ import {
   actRole,
   actRolling,
   actSpot,
+  type MissionPick,
 } from '@ci/sim';
 import {
   CASE_INCIDENTS,
@@ -190,6 +191,9 @@ import { renderLagPanel } from './ui/lagPanel';
 import { lagReport } from './net/lag';
 import { bindCoopPanel } from './ui/coopPanel';
 
+/** Spike Strip in the co-op room's call list: not a call but a shift with only the chase in it. */
+const SPIKE_STRIP = 'spike-strip';
+
 /** Where a rendered body stands and whether it is on show (test hook). */
 const onShow = (h: HumanView) => ({ visible: h.root.visible, x: h.root.position.x, z: h.root.position.z });
 
@@ -290,8 +294,8 @@ export function createApp(screen: HTMLCanvasElement) {
   let careerUi: { refresh(): void } | null = null;
   let caseBoard: { refresh(): void } | null = null;
   let realCalls: ReturnType<typeof bindRealCalls> | null = null;
-  /** The story call the co-op host picked on the case board or the call list (null: the call list's own pick). */
-  let coopCaseId: string | null = null;
+  /** What the co-op room plays when it is not an ordinary call: a case, a Real Call or the Spike Strip chase. */
+  let coopPickId: string | null = null;
   const daily = { start: () => startShift({ daily: todayUtc() }) };
   const refreshPanel = bindDailyPanel(document.getElementById('dailyPanel')!, daily);
   const refreshStrip = bindDailyStrip(document.getElementById('dailyStrip')!, daily);
@@ -410,8 +414,12 @@ export function createApp(screen: HTMLCanvasElement) {
     { current: preset },
     {
       cases: CASE_INCIDENTS,
-      get: () => coopCaseId,
-      set: (id) => (coopCaseId = id),
+      others: [
+        { label: 'Real Calls', calls: REAL_CALLS.map((c) => ({ id: c.id, title: c.title.split(':')[0]! })) },
+        { label: 'Chase', calls: [{ id: SPIKE_STRIP, title: 'Spike Strip' }] },
+      ],
+      get: () => coopPickId,
+      set: (id) => (coopPickId = id),
       open: (id) => {
         const c = incidentById(id).case;
         return !!c && caseOpen(c, save);
@@ -425,7 +433,7 @@ export function createApp(screen: HTMLCanvasElement) {
   // Hosting a co-op room still in the lobby: the whole room goes into the arena together.
   const startHordeRun = () =>
     coop.isHost && (coop.status === 'lobby' || coop.status === 'ended')
-      ? coop.start({ ...coopPick(), horde: true, driverMode: 'comply' })
+      ? coop.start(hordePick())
       : start({ horde: true, driverMode: 'comply' });
   {
     const badge = document.querySelector<HTMLElement>('section.home .eyebrow');
@@ -459,20 +467,25 @@ export function createApp(screen: HTMLCanvasElement) {
     menu.hide();
     start({ mission: id, driverMode: 'random', twists: 'random' });
   });
+  /** Picks it for the co-op room and opens the co-op screen. */
+  const hostCoop = (id: string) => {
+    coopPickId = id;
+    menu.go('coop');
+  };
+  document.getElementById('spikeCoopBtn')?.addEventListener('click', () => hostCoop(SPIKE_STRIP));
+  document.getElementById('swarmCoopBtn')?.addEventListener('click', () => hostCoop('data-center'));
   caseBoard = bindCases(document.getElementById('caseBoard')!, {
     cases: CASE_INCIDENTS,
     save: () => save,
     play: (id) => start({ mission: id, driverMode: 'random', twists: 'random' }),
-    hostCoop: (id) => {
-      coopCaseId = id;
-      menu.go('coop');
-    },
+    hostCoop,
   });
   caseBoard.refresh();
   realCalls = bindRealCalls(document.getElementById('realGrid')!, {
     calls: REAL_CALLS,
     save: () => save,
     play: (id) => start({ mission: id, driverMode: 'asHappened', twists: 'asHappened' }),
+    hostCoop,
   });
   realCalls.refresh();
   showRealSources(document.getElementById('devRealSources')!, REAL_CALLS);
@@ -1647,11 +1660,17 @@ export function createApp(screen: HTMLCanvasElement) {
       .replaceChildren(...teammateRows(mates, coop.id, coop.players[0]?.id, voice));
     document.getElementById('pauseVoiceNote')!.textContent = voice.trouble();
   };
-  const coopPick = () => ({
-    incidentId: coopCaseId ?? mission().incident.id,
-    driverMode: coopCaseId ? ('random' as const) : settings.driver,
-    ragdoll: settings.ragdoll,
-  });
+  const coopPick = (): MissionPick => {
+    const { ragdoll } = settings;
+    const call = mission().incident.id;
+    if (coopPickId === SPIKE_STRIP)
+      return { incidentId: call, driverMode: settings.driver, ragdoll, shift: { pursuitRun: true } };
+    return { incidentId: coopPickId ?? call, driverMode: coopPickId ? 'random' : settings.driver, ragdoll };
+  };
+  const hordePick = (): MissionPick => {
+    const { shift: _s, ...pick } = coopPick();
+    return { ...pick, horde: true, driverMode: 'comply' };
+  };
   const coop = createCoop({
     onRoom: () => {
       panel.refresh();
@@ -1793,7 +1812,7 @@ export function createApp(screen: HTMLCanvasElement) {
           ...(settings.longShift ? { length: LONG_SHIFT_LENGTH } : {}),
         },
       }),
-    startHorde: () => coop.start({ ...coopPick(), horde: true, driverMode: 'comply' }),
+    startHorde: () => coop.start(hordePick()),
     hordeFound,
     stepIn: () => coop.stepIn(),
     leave: leaveRoom,

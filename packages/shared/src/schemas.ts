@@ -640,6 +640,8 @@ export type SceneScript = z.infer<typeof SceneSchema>;
 export const ObjectiveSchema = z.object({
   id: z.string(),
   text: z.string(),
+  /** What it says to everybody but the first officer, when only he has the controls (the drone). */
+  mate: z.string().optional(),
   /** What dispatch says when the player is stuck on it, in plain words (defaults to `text`). */
   nudge: z.string().optional(),
   done: ConditionSchema,
