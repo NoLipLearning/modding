@@ -384,3 +384,5 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 - **Things laid inside a car go by the car's own numbers**, not by guessing: the cups stood inside the seat and the card hung in front of the dash. The
   bench is 1.03 high and 0.95 behind the middle, the dash top 1.06 high (`CLUTTER` in `render/carInterior.ts`).
 - When a job waits for everybody, never let one person hold it up: whoever is down, away or driving is not counted, and a clock ends the wait.
+- Whose bodycam a co-op replay shows is decided in `packages/director/src/partnerCams.ts` (Dec 26). An event it does not know (`subjectOf`, `WORTH`) gets no
+  camera: a new event worth seeing has to be added there, with who or what it happens to. Until then it only ever looked at the main suspect, and through walls.

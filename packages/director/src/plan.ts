@@ -50,8 +50,8 @@ export type VideoPlan = {
    * and runs. The player uses them only where the scene has a security camera with a clear view.
    */
   secCuts?: [number, number][];
-  /** Co-op only: stretches shown from the partner with the best view (see partnerCams.ts). */
-  camCuts?: CamCut[];
+  /** Co-op only: for each officer's own video, the stretches a partner's camera shows better (see partnerCams.ts). */
+  camCuts?: CamCut[][];
   /** The one stretch shown from the K9's chest camera, when he had a moment on this call (see dogCam.ts). */
   dogCut?: [number, number];
   intro: { text: string; hold: number };
@@ -867,10 +867,13 @@ export function buildPlan(
     ...(rec.officers && rec.officers.length > 1
       ? {
           // The cut to a partner goes with the moment the weapon is seen, not when it came out.
-          camCuts: partnerCuts({
-            ...rec,
-            events: ev.map((e) => (e === shown && rev ? rev : e)).sort((a, b) => a.t - b.t),
-          }),
+          camCuts: partnerCuts(
+            {
+              ...rec,
+              events: ev.map((e) => (e === shown && rev ? rev : e)).sort((a, b) => a.t - b.t),
+            },
+            opts.level,
+          ),
         }
       : {}),
     intro: { text: introText, hold: Math.min(INTRO_CARD_S, Math.max(4, speechSecondsLong(introText))) },
