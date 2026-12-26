@@ -1,7 +1,7 @@
 import { GRAB } from './grab';
 import { takedownBonus } from './fists';
 import { findHere, takeFind } from './crew';
-import { duelHint } from './scene';
+import { duelHint, heaveHint, holdHint } from './scene';
 import { clinging, onMate, pullOff } from './critters';
 import { pullHint, takePull } from './driver/pull';
 import { giveAid } from './driver/slump';
@@ -197,10 +197,10 @@ function useHintNow(w: World): string | null {
       : aboutSuspectText(w, "He's fighting to get up! Hold F to pin and cuff");
   if (canCuff(w)) return w.officer.cuffProg > 0 ? 'Handcuffing…' : 'Hold F to handcuff';
   if (canSecure(w)) return 'F  Secure weapon';
-  const duel = duelHint(w);
+  const duel = duelHint(w) ?? holdHint(w);
   if (duel) return duel;
   const hands = sceneUse(w);
-  if (hands) return `F  ${hands.choice.label}`;
+  if (hands) return heaveHint(w, hands.choice) ?? `F  ${hands.choice.label}`;
   const pull = pullHint(w);
   if (pull) return pull;
   const found = findHere(w);

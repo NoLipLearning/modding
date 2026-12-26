@@ -1273,6 +1273,9 @@ export function createPlay(d: PlayDeps) {
         if (mine(e)) shoveAt = e.t;
         if (e.who === (net ? net.me : 0)) chest.rattle(0.8);
         break;
+      case 'heave':
+        if (mine(e)) shoveAt = e.t;
+        break;
       case 'critterBite':
         raccoonEvent(e);
         if (!mine(e)) break;

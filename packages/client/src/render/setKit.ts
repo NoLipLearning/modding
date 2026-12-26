@@ -127,6 +127,43 @@ const PIECES: Record<string, Make> = {
       );
     return k.build('set:tooth');
   },
+  /** Red party cups on a car seat, in two stacks and one loose, every one with a straw. */
+  partyCups: () => {
+    const k = new PartKit();
+    const red = paint(0xc8281e, 0.45);
+    const white = paint(0xf4f2ea, 0.5);
+    for (const [x, z, n] of [
+      [-0.07, 0, 5],
+      [0.06, 0.05, 4],
+      [0.03, -0.1, 2],
+    ] as const) {
+      for (let i = 0; i < n; i++) {
+        k.add(red, new THREE.CylinderGeometry(0.047, 0.032, 0.11, 14), [x, 0.056 + i * 0.022, z]);
+        k.add(white, new THREE.CylinderGeometry(0.0485, 0.0485, 0.006, 14), [x, 0.111 + i * 0.022, z]);
+      }
+      const top = 0.14 + (n - 1) * 0.022;
+      for (let i = 0; i < n; i++)
+        k.add(
+          i % 2 ? white : red,
+          new THREE.CylinderGeometry(0.004, 0.004, 0.13, 6),
+          [x + 0.018 * Math.cos(i * 1.9), top, z + 0.018 * Math.sin(i * 1.9)],
+          [0.25 * Math.sin(i * 2.3), 0, 0.25 * Math.cos(i * 1.7)],
+        );
+    }
+    return k.build('set:partyCups');
+  },
+  /** A greeting card standing open on a dashboard, with a heart on it. */
+  giftCard: () => {
+    const k = new PartKit();
+    const pink = paint(0xf2b8c6, 0.8);
+    for (const side of [-1, 1])
+      k.add(pink, new THREE.BoxGeometry(0.15, 0.2, 0.004), [side * 0.066, 0.1, 0.035], [0, side * 0.5, 0]);
+    const heart = paint(0xc8281e, 0.6);
+    for (const side of [-1, 1])
+      k.add(heart, new THREE.SphereGeometry(0.02, 10, 8), [0.066 + side * 0.013, 0.12, 0.03], [0, 0.5, 0]);
+    k.add(heart, new THREE.ConeGeometry(0.031, 0.045, 10), [0.066, 0.092, 0.03], [Math.PI, 0, 0]);
+    return k.build('set:giftCard');
+  },
   brokenPlate: () => {
     const k = new PartKit();
     const white = paint(0xf2f0e8, 0.3);

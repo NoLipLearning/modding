@@ -127,6 +127,22 @@
    }
   },
   {
+   "id": "look",
+   "text": "One of you, look in his car from the far side",
+   "optional": true,
+   "now": "lookIn",
+   "done": {
+    "any": [
+     {
+      "flag": "cups"
+     },
+     {
+      "flag": "card"
+     }
+    ]
+   }
+  },
+  {
    "id": "resolve",
    "text": "Decide what happens to him",
    "nudge": "Twelve, what are you doing with that stop?",
@@ -222,6 +238,48 @@
    "when": {}
   }
  ],
+ "stage": {
+  "pieces": [
+   {
+    "id": "cups",
+    "kind": "partyCups",
+    "at": "driverSeat",
+    "off": {
+     "x": -0.8,
+     "y": 1.03,
+     "z": -1.08
+    },
+    "rotY": 0.3
+   },
+   {
+    "id": "card",
+    "kind": "giftCard",
+    "at": "driverSeat",
+    "off": {
+     "x": -0.77,
+     "y": 1.06,
+     "z": 0.66
+    },
+    "rotY": 2.7
+   }
+  ]
+ },
+ "crew": {
+  "finds": [
+   {
+    "id": "cups",
+    "piece": "cups",
+    "label": "Look at the cups",
+    "text": "Eleven red cups. Every one has a straw."
+   },
+   {
+    "id": "card",
+    "piece": "card",
+    "label": "Take the card",
+    "text": "A card for Gary's wife. It is four pages."
+   }
+  ]
+ },
  "scenes": [
   {
    "id": "stop",
@@ -306,6 +364,10 @@
       },
       {
        "pose": "none"
+      },
+      {
+       "flag": "lookIn",
+       "if": "coop"
       }
      ],
      "fork": {
@@ -448,6 +510,11 @@
        "say": "Tell her no."
       }
      ],
+     "next": "joinAsk"
+    },
+    {
+     "id": "joinAsk",
+     "steps": [],
      "fork": {
       "choices": [
        {
@@ -465,6 +532,15 @@
         "cmd": "out",
         "say": "Go ahead and step out for me.",
         "next": "stepOut"
+       },
+       {
+        "label": "Eleven cups in the back",
+        "say": "There's eleven cups in the back.",
+        "if": [
+         "cups",
+         "!askedCups"
+        ],
+        "next": "joinAskCups"
        }
       ],
       "silence": {
@@ -472,6 +548,30 @@
        "next": "again"
       }
      }
+    },
+    {
+     "id": "joinAskCups",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "Those are Gary's.",
+       "gap": 0.7
+      },
+      {
+       "who": "officer",
+       "say": "They all have a straw.",
+       "gap": 0.6
+      },
+      {
+       "who": "driver",
+       "say": "Gary has a thing.",
+       "gap": 0.8
+      },
+      {
+       "flag": "askedCups"
+      }
+     ],
+     "next": "joinAsk"
     },
     {
      "id": "again",
@@ -583,6 +683,11 @@
        "gap": 1
       }
      ],
+     "next": "outAsk"
+    },
+    {
+     "id": "outAsk",
+     "steps": [],
      "fork": {
       "choices": [
        {
@@ -597,6 +702,15 @@
        {
         "label": "Call your supervisor",
         "next": "super"
+       },
+       {
+        "label": "We read the card",
+        "say": "We read the card.",
+        "if": [
+         "card",
+         "!askedCard"
+        ],
+        "next": "outAskCard"
        }
       ],
       "silence": {
@@ -604,6 +718,30 @@
        "next": "camOn"
       }
      }
+    },
+    {
+     "id": "outAskCard",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "No. Don't read the card.",
+       "gap": 0.5
+      },
+      {
+       "who": "officer",
+       "say": "It's four pages.",
+       "gap": 0.9
+      },
+      {
+       "who": "driver",
+       "say": "Gary can't see that.",
+       "gap": 0.7
+      },
+      {
+       "flag": "askedCard"
+      }
+     ],
+     "next": "outAsk"
     },
     {
      "id": "camOff",
@@ -744,6 +882,24 @@
         "label": "I'll run you home",
         "say": "Come on. I'll run you home.",
         "next": "home"
+       },
+       {
+        "label": "Eleven cups in the back",
+        "say": "There's eleven cups in the back.",
+        "if": [
+         "cups",
+         "!askedCups"
+        ],
+        "next": "lastCups"
+       },
+       {
+        "label": "We read the card",
+        "say": "We read the card.",
+        "if": [
+         "card",
+         "!askedCard"
+        ],
+        "next": "lastCard"
        }
       ],
       "silence": {
@@ -751,6 +907,54 @@
        "next": "nobody"
       }
      }
+    },
+    {
+     "id": "lastCups",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "Those are Gary's.",
+       "gap": 0.7
+      },
+      {
+       "who": "officer",
+       "say": "They all have a straw.",
+       "gap": 0.6
+      },
+      {
+       "who": "driver",
+       "say": "Gary has a thing.",
+       "gap": 0.8
+      },
+      {
+       "flag": "askedCups"
+      }
+     ],
+     "next": "last"
+    },
+    {
+     "id": "lastCard",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "No. Don't read the card.",
+       "gap": 0.5
+      },
+      {
+       "who": "officer",
+       "say": "It's four pages.",
+       "gap": 0.9
+      },
+      {
+       "who": "driver",
+       "say": "Gary can't see that.",
+       "gap": 0.7
+      },
+      {
+       "flag": "askedCard"
+      }
+     ],
+     "next": "last"
     },
     {
      "id": "nobody",

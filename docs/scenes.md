@@ -233,6 +233,18 @@ example is `bar-fight.json`; the rules are in `packages/sim/src/crew.ts`.
 - `until`: the call is a case to be put together, and stays open until this flag. The suspect waits between the talks, and an
   officer can walk off in the middle of one and start another. What had been told by then (a flag was raised) stays told.
 
+### Everybody has to take hold (`together`)
+
+A choice that is a job for hands (`packages/sim/src/heave.ts`; the example is "The Eighty Dollar Ticket"):
+
+```json
+{ "label": "Lift her up", "next": "up", "together": ["Don't you drop me."] }
+```
+
+With two officers or more it only happens once every officer who can help has walked up and pressed F. The lines are what the
+person says as the second, third and fourth take hold (at most three). Somebody who is down, away or in a car is not waited
+for, and after `HEAVE.wait` seconds whoever has hold does it without the rest. Alone it is an ordinary choice.
+
 ### Somebody has to do it (`duel`)
 
 Rock, paper, scissors between two or more officers, on the fork of a node (`packages/sim/src/duel.ts`; the example is "In Use"):
