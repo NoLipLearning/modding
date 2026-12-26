@@ -42,8 +42,9 @@ export async function startSentry(): Promise<void> {
 
 /**
  * Sends a bug report's video to Sentry as a "user feedback" entry with the clip attached (GitHub
- * issues can't hold video). Returns the feedback's id, which goes into the GitHub issue, or null
- * where Sentry is off (local and test builds).
+ * issues can't hold video). Returns the feedback's id, which goes into the GitHub issue, once Sentry
+ * has said that it took the film. Null: Sentry is off (local and test builds), it refused the film
+ * (too big, too many), there was no connection, or no answer came within `waitMs`.
  */
 export async function sendClipToSentry(
   text: string,
@@ -51,6 +52,7 @@ export async function sendClipToSentry(
   filename: string,
   tags: Record<string, string | number | boolean | undefined>,
   more: { filename: string; data: Uint8Array; contentType: string }[] = [],
+  waitMs = 60_000,
 ): Promise<string | null> {
   if (!sentry) return null;
   try {
@@ -63,8 +65,24 @@ export async function sendClipToSentry(
       { message: text.slice(0, 4000), source: 'bug-clip', tags: { ...clean, clip: filename } },
       { attachments: [{ filename, data, contentType: clip.type.split(';')[0] }, ...more] },
     );
-    return id || null;
+    return id && (await taken(id, waitMs)) ? id : null;
   } catch {
     return null;
   }
+}
+
+/** Did Sentry take what was just sent? `captureFeedback` gives an id at once, also for a lost upload. */
+function taken(id: string, waitMs: number): Promise<boolean> {
+  return new Promise((done) => {
+    const end = (ok: boolean) => {
+      clearTimeout(timer);
+      off?.();
+      done(ok);
+    };
+    const timer = setTimeout(() => end(false), waitMs);
+    const off = sentry?.getClient()?.on('afterSendEvent', (event, answer) => {
+      const code = answer.statusCode ?? 0;
+      if (event.event_id === id) end(code >= 200 && code < 300);
+    });
+  });
 }
