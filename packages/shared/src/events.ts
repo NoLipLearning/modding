@@ -294,6 +294,8 @@ export type SimEvent =
   | E<'cruiserFixed', { id: string; at: Vec3 }>
   /** A pursued car went into a building front. `name`: what it hit. */
   | E<'crash', { id: string; target: string; name: string; pos: Vec3; yaw: number; speed: number }>
+  /** A runaway backed into the patrol car behind him, tail first. `speed`: how hard (m/s). */
+  | E<'rammed', { id: string; into: string; pos: Vec3; speed: number }>
   /** A pursuit moved on: asked for, on the map, tyres gone or got past, and finished. */
   | E<
       'pursuit',
@@ -634,6 +636,7 @@ export const SIM_EVENT_TYPES = [
   'ammoTaken',
   'cruiserFixed',
   'crash',
+  'rammed',
   'pursuit',
   'tried',
   'ask',

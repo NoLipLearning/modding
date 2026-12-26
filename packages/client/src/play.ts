@@ -1446,9 +1446,10 @@ export function createPlay(d: PlayDeps) {
       case 'stripLaid':
         sfx.strip({ ...e.a, y: 0.1 });
         break;
+      case 'rammed':
       case 'crash':
         sfx.crash({ ...e.pos, y: 1 });
-        sfx.alarm({ ...e.pos, y: 2.5 });
+        if (e.type === 'crash') sfx.alarm({ ...e.pos, y: 2.5 });
         {
           // Polish: the nearer the crash, the harder the camera shakes.
           const near = 1 / (1 + Math.hypot(e.pos.x - w.officer.pos.x, e.pos.z - w.officer.pos.z) * 0.15);

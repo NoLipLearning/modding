@@ -60,7 +60,10 @@ const ownCar = (c: Vehicle) => !!c.police && !c.ai && !c.ambulance && c.rail ===
 /** Whether this is the unit's own patrol car (not traffic, not the chase, not the ambulance). */
 export const isOwnCar = ownCar;
 
-/** An officer on foot inside a moving chase car's footprint is knocked out to the side of it. */
+/**
+ * An officer on foot who is still inside a moving chase car is put out at its side. (The hit itself is in
+ * `carHit.ts`: a fall, as for everybody. It used to depend on the tick which of the two they got.)
+ */
 function knockAside(car: Vehicle, o: Officer): boolean {
   const rx = Math.cos(car.yaw);
   const rz = -Math.sin(car.yaw);
@@ -69,7 +72,7 @@ function knockAside(car: Vehicle, o: Officer): boolean {
   const side = dx * rx + dz * rz;
   const along = dx * -rz + dz * rx;
   const half = CAR_HALF.x + 0.35;
-  if (Math.abs(side) >= half || along < -CAR_HALF.z || along > CAR_HALF.z + 0.6) return false;
+  if (Math.abs(side) >= half || along < -CAR_HALF.z || along > CAR_HALF.z) return false;
   const push = (half + 0.1 - Math.abs(side)) * (side < 0 ? -1 : 1);
   o.pos.x += rx * push;
   o.pos.z += rz * push;

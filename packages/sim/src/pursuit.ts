@@ -1,13 +1,15 @@
 import type { Vec3 } from '@ci/shared';
-import { newCar } from './vehicle';
+import { CAR_HALF, newCar } from './vehicle';
 import { DT, type Pursuit, type Vehicle, type World } from './types';
 import { CHASE_CAST, PURSUIT_LINES, pick, runnerFor, type Cue } from './pursuitLines';
 import { crashPose, crashTargets, planCrash } from './pursuitCrash';
-import { poseAt, railOf, sAtTime, spikePoints, type Rail } from './pursuitRail';
+import { poseAt, railOf, spikePoints, type Rail } from './pursuitRail';
+import { GAP_S, STOP_GAP, planOf, sideAt, spotAt, styleFor, type Plan, type Style } from './pursuitStyles';
 
 export * from './pursuitLines';
 export { RUN_SPEED, spikePoints, type SpikePoint } from './pursuitRail';
 export { pursuitYield } from './pursuitTraffic';
+export { GAP_S, lawnFor, planOf, type Style } from './pursuitStyles';
 export { crashTargets, IMPACT_SPEED, CRASH_CLEAR, type CrashTarget } from './pursuitCrash';
 
 /**
@@ -22,10 +24,6 @@ export { crashTargets, IMPACT_SPEED, CRASH_CLEAR, type CrashTarget } from './pur
  * No dice from the world are used: everything is picked from the pursuit's own seed.
  */
 
-/** Seconds each patrol car runs behind the one in front. */
-export const GAP_S = 1.3;
-/** How far apart they end up when everything stops (m, centre to centre). */
-const STOP_GAP = 7.5;
 /** How hard a car on its rims slows down (m/s²). */
 const RIM_BRAKE = 8;
 /** Seconds from the request to the runner reaching the spike point. */
@@ -57,7 +55,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
  */
 export function startPursuit(
   world: World,
-  opts: { point: string; seed: number; countdown?: number },
+  opts: { point: string; seed: number; countdown?: number; style?: Style },
 ): boolean {
   const point = spikePoints(world.level).find((p) => p.id === opts.point);
   if (!point || (world.pursuit && world.pursuit.phase !== 'over')) return false;
@@ -69,13 +67,16 @@ export function startPursuit(
   const units: string[] = ['Unit 14', others[first]!];
   if (pick(opts.seed, 3, 2))
     units.push(others[(first + 1 + pick(opts.seed, 4, others.length - 1)) % others.length]!);
-  const hitAt = world.t + Math.max(opts.countdown ?? PURSUIT_S, rail.tAt + 6);
+  const style = opts.style ?? styleFor(world.level, point, opts.seed, units.length);
+  const tAt = planOf(world.level, point, style, units.length)?.tAt ?? rail.tAt;
+  const hitAt = world.t + Math.max(opts.countdown ?? PURSUIT_S, tAt + 6);
   world.pursuit = {
     point: point.id,
     seed: opts.seed,
     startedAt: world.t,
     hitAt,
-    enterAt: hitAt - rail.tAt,
+    enterAt: hitAt - tAt,
+    style,
     phase: 'coming',
     what: runner.what,
     color: runner.color,
@@ -95,11 +96,11 @@ export function pursuitCars(world: World): Vehicle[] {
   return world.cars.filter((c) => c.rail !== undefined);
 }
 
-function place(car: Vehicle, rail: Rail, s: number, speed: number): void {
+function place(car: Vehicle, rail: Rail, s: number, speed: number, side = 0, lean = 0): void {
   const p = poseAt(rail, s);
-  car.pos.x = p.x;
-  car.pos.z = p.z;
-  car.yaw = p.yaw;
+  car.pos.x = p.x + Math.cos(p.yaw) * side;
+  car.pos.z = p.z - Math.sin(p.yaw) * side;
+  car.yaw = p.yaw + lean;
   car.speed = speed;
   car.rail = s;
 }
@@ -137,6 +138,9 @@ export function updatePursuit(world: World): void {
   const point = spikePoints(world.level).find((x) => x.id === p.point);
   if (!point) return;
   const rail = railOf(world.level, point);
+  // (A chase from before the styles has none.)
+  const plan = (planOf(world.level, point, p.style ?? 'plain', p.units.length) ??
+    planOf(world.level, point, 'plain', p.units.length))!;
   const tau = world.t - p.enterAt;
   const left = p.hitAt - world.t;
   const cars = pursuitCars(world);
@@ -146,8 +150,8 @@ export function updatePursuit(world: World): void {
   if (p.phase === 'coming') {
     if (world.t - p.startedAt >= 5 && once(p, 0))
       say(world, p, 'coming', 0, { street: rail.legs[0]!.street });
-    if (left <= 40 && left > rail.tAt + 8 && once(p, 1)) say(world, p, 'wait', 1);
-    if (left <= 26 && left > rail.tAt + 8 && once(p, 2)) say(world, p, 'wait', 2);
+    if (left <= 40 && left > plan.tAt + 8 && once(p, 1)) say(world, p, 'wait', 1);
+    if (left <= 26 && left > plan.tAt + 8 && once(p, 2)) say(world, p, 'wait', 2);
   }
   if (p.phase === 'coming' && tau >= 0) {
     p.phase = 'chase';
@@ -178,24 +182,28 @@ export function updatePursuit(world: World): void {
     // On the timetable: the runner, then each car the same journey a little later.
     line.forEach((car) => {
       const i = car.id === RUNNER_ID ? -1 : Number(car.id.slice(5));
-      const u = sAtTime(rail, tau - GAP_S * (i + 1));
+      const at = spotAt(i < 0 ? plan.runner : plan.units[i]!, tau);
+      const u = at.s;
       // Coming up to the end of the road they close up behind the runner instead of piling into it.
       const k = Math.max(0, Math.min(1, (u - (rail.total - 60)) / 60));
       const s = u - STOP_GAP * (i + 1) * k * k * (3 - 2 * k);
       const before = car.rail ?? 0;
-      place(car, rail, s, Math.max(0, (s - before) / DT));
+      place(car, rail, s, (s - before) / DT, at.side, at.lean);
     });
+    scene(world, p, plan, line, tau);
     const rs = runner?.rail ?? 0;
     // Each new street, called out as the runner turns onto it.
     while (p.leg + 1 < rail.legs.length && rs >= rail.legs[p.leg + 1]!.s + 4) {
       p.leg += 1;
       const leg = rail.legs[p.leg]!;
-      if (p.phase === 'chase' && left > 11)
+      if (p.phase === 'chase' && left > 11 && tau < plan.cues.say1 - 2.5)
         say(world, p, 'turn', p.leg, { street: leg.street, way: cap(leg.way) });
     }
     if (p.phase === 'chase') {
-      if (left <= 10 && once(p, 3)) say(world, p, 'ten', 0);
-      if (left <= 7 && once(p, 4)) say(world, p, 'seven', 1);
+      // (In the middle of his little scene nobody is counting.)
+      const busy = tau > plan.cues.say1 - 3;
+      if (left <= 10 && !busy && once(p, 3)) say(world, p, 'ten', 0);
+      if (left <= 7 && !busy && once(p, 4)) say(world, p, 'seven', 1);
       if (left <= 3 && once(p, 5)) say(world, p, 'three', 0);
     }
     if (runner?.flats) {
@@ -215,9 +223,9 @@ export function updatePursuit(world: World): void {
     }
     if (p.phase === 'missed' && runner && rs > rail.sAt + MISSED_RUN) {
       // Past the strip and a couple of blocks on: he loses it on his own, into the next thing going.
-      const plan = planCrash(world, p, runner);
-      if (plan) {
-        p.crash = plan;
+      const into = planCrash(world, p, runner);
+      if (into) {
+        p.crash = into;
         p.stop = brakeLine(world, line, rs + 6);
         return;
       }
@@ -241,7 +249,8 @@ export function updatePursuit(world: World): void {
     const s = Math.min(rail.total, st.s0 + st.v0 * tt - 0.5 * st.a * tt * tt);
     const v = Math.max(0, st.v0 - st.a * tt);
     if (v > 0.05) moving = true;
-    place(car, rail, s, v);
+    const off = sideAt(n ? plan.units[Number(car.id.slice(5))]! : plan.runner, s);
+    place(car, rail, s, v, off.side, off.lean);
     // They do not stop neatly: each ends up a bit sideways, the runner most of all.
     const done = 1 - v / st.v0;
     const skew = (n === 0 ? 0.5 : 0.22) * (n % 2 ? -1 : 1) * done * done;
@@ -251,6 +260,52 @@ export function updatePursuit(world: World): void {
     car.pos.z -= Math.sin(car.yaw) * side;
   });
   if (!moving) finish(world, p, line);
+}
+
+/** What goes on in his scene: the radio, the bump, the grass, the indicator. */
+function scene(world: World, p: Pursuit, plan: Plan, line: Vehicle[], tau: number): void {
+  const { say1, say2, hit, hitSpeed, blink } = plan.cues;
+  const [runner, first] = line;
+  if (p.phase === 'chase' && plan.style !== 'plain') {
+    if (tau >= say1 && once(p, 6)) say(world, p, `${plan.style}1`, 0);
+    if (tau >= say2 && once(p, 7)) say(world, p, `${plan.style}2`, 0);
+  }
+  if (runner && blink) {
+    if (tau >= blink[0] && tau < blink[1]) runner.blink = 1;
+    else delete runner.blink;
+  }
+  if (runner && plan.grass) {
+    const s = runner.rail ?? 0;
+    for (const c of line) delete c.mud;
+    if (s > plan.grass[0] && s < plan.grass[1]) runner.mud = true;
+    const f = first?.rail ?? 0;
+    if (first && f > plan.grass[0] && f < plan.grass[1]) first.mud = true;
+  }
+  if (hit !== undefined && runner && first && tau >= hit && once(p, 8)) {
+    // Into the front of the first car, tail first.
+    const z = CAR_HALF.z;
+    const at = {
+      x: runner.pos.x - Math.sin(runner.yaw) * z,
+      y: 0,
+      z: runner.pos.z - Math.cos(runner.yaw) * z,
+    };
+    bend(runner, 0.2, -z, 0.85);
+    bend(first, -0.25, z, 1);
+    p.ram = { x: at.x, z: at.z, t: world.t, into: first.id };
+    world.events.push({
+      t: world.t,
+      type: 'rammed',
+      id: runner.id,
+      into: first.id,
+      pos: at,
+      speed: hitSpeed ?? 9,
+    });
+  }
+}
+
+/** A dent in a car's bodywork: where on it (its left, its front), and how deep (0 to 1). */
+export function bend(car: Vehicle, x: number, z: number, deep: number): void {
+  car.dents = [...(car.dents ?? []), { x, z, deep }].slice(-6);
 }
 
 /** The cars behind brake to a stop short of `upTo` metres along the road, a gap apart, in a line. */
@@ -293,6 +348,7 @@ function runAtWall(world: World, p: Pursuit, car: Vehicle, rail: Rail): boolean 
   car.speed = pose.done ? 0 : pose.speed;
   if (!pose.done) return true;
   p.crashed = true;
+  bend(car, 0, CAR_HALF.z, 1);
   const target = crashTargets(world.level).find((t) => t.id === p.crash!.target)!;
   (world.crashes ??= []).push({ target: target.id, at: { ...target.at }, yaw: car.yaw, t: world.t });
   world.events.push({

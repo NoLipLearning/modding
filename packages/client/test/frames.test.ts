@@ -122,3 +122,13 @@ describe('legs between two frames of a recording', () => {
     expect(worst).toBeLessThan(0.06);
   });
 });
+
+test('the rammer going into a patrol car reaches the picture, and goes on ageing between two frames', () => {
+  const w = world();
+  for (let i = 0; i < 3; i++) step(w, emptyInput(w));
+  const [a, b] = w.frames.slice(-2) as [Frame, Frame];
+  a.ram = { x: 1, z: 2, age: 0.5, car: 0 };
+  const f = frameAt([a, b], (a.t + b.t) / 2)!;
+  expect(f.ram).toMatchObject({ x: 1, z: 2, car: 0 });
+  expect(f.ram!.age).toBeCloseTo(0.5 + (b.t - a.t) / 2);
+});
