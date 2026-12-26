@@ -131782,6 +131782,48 @@
    "k": "officer/sir-thats-a-mop-d4b5fa",
    "t": "Sir? ... That's a mop.",
    "how": "respectful to somebody important, a pause, then flat: it is a mop in a hat"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/he-touched-my-cake-i-dont-90d8b0",
+   "t": "He touched my cake. I don't know which one of them.",
+   "how": "aggrieved"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/i-dont-know-any-of-these-8f13b1",
+   "t": "I don't know any of these people.",
+   "how": "flat"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/im-just-holding-it-28e1a4",
+   "t": "I'm just holding it.",
+   "how": "innocent"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/im-on-my-break-455cf9",
+   "t": "I'm on my break.",
+   "how": "flat"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/its-my-birthday-24c1f7",
+   "t": "It's my birthday.",
+   "how": "hurt, sulking"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/that-was-already-off-the-wall-89ddb1",
+   "t": "That was already off the wall.",
+   "how": "too quick, guilty"
   }
  ]
 }

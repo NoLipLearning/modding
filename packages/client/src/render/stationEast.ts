@@ -300,7 +300,9 @@ function evidence(s: Station): void {
   for (let i = 0; i < 12; i++) if (i < 7 || i > 8) s.rod(STEEL, 0.008, [20.12 + i * 0.123, 1.0, 2.9], [20.12 + i * 0.123, 2.5, 2.9], 4); // prettier-ignore
   s.box(STEEL, [1.42, 0.04, 0.04], [20.77, 2.5, 2.9]);
   s.box(0x5a4a7a, [2.9, 0.68, 0.1], [21.5, 2.54, 2.9]);
-  // The beads.
+  // The beads, on their strings.
+  for (let i = 0; i < 9; i++)
+    s.add(IRON, new THREE.PlaneGeometry(0.012, 1.84), [21.56 + i * 0.142, 1.62, 2.9]);
   for (let i = 0; i < 9; i++) for (let k = 0; k < 7; k++)
     s.box([PINK, GOLD, 0x40b0c0][(i + k) % 3]!, [0.035, 0.21, 0.03], [21.56 + i * 0.142, 0.72 + k * 0.255, 2.9 + 0.02 * Math.sin(k + i)]); // prettier-ignore
   const shelf = (w: number) => {
