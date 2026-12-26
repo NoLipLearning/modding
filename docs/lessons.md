@@ -10,6 +10,8 @@ costs you time, in the form "do this, because that happened".
 - Fix what stops a friend finishing 3 shifts first. Build new features when Eric asks for them.
 
 ## Testing
+- A client that steps the co-op world ahead of the server (`predictOfficer`) works on copies only: a jump guessed on the real world used the key press up.
+- `captureFeedback` gives an id at once, also for an upload Sentry refused. Wait for its answer before saying "Sent" (`sentry.ts`).
 
 - Browser tests used to reuse a game server that was already running and so tested old code. They
   now start their own. Only set `PW_REUSE=1` when you started the server yourself a moment ago.
