@@ -674,6 +674,8 @@ export type Frame = {
   fleet?: ReturnType<typeof import('./fleet').fleetFrame>;
   /** Smashed fronts: where the car went in, which way it was facing, and how long ago (s). */
   crashes?: { x: number; z: number; yaw: number; age: number }[];
+  /** Hydrants and fruit stands that are down, and for how long (see `mess.ts`). */
+  mess?: (import('./mess').Kerbside & { age: number; vx: number; vz: number })[];
   /** A runaway backed into a patrol car: where, how long ago, and which of `cars` it hit. */
   ram?: { x: number; z: number; age: number; car: number };
   /** Who is stumbling, by id: seconds since, how much of it is left (1 to 0), and `1` for a face full of spray. */
@@ -859,6 +861,8 @@ export type Vehicle = {
   /** Indicating: 1 left, -1 right. And its wheels are churning up a lawn (see `pursuitStyles.ts`). */
   blink?: 1 | -1;
   mud?: true;
+  /** In traffic, sliding on a wet road (see `mess.ts`). */
+  slide?: import('./mess').Slide;
   /** How beaten up a cruiser is from crashing, 0 to 1 (missing: not at all; see `fleet.ts`). */
   wear?: number;
   /** Spike strips still in the car (a patrol car starts with two; missing means untouched). */
@@ -1146,6 +1150,8 @@ export type World = {
   k9Asked?: 'coming' | 'asleep';
   /** Small jokes already told this shift, when the mayor's office rings, and that you drove here yourself (townJokes.ts). */
   told?: string[];
+  /** Hydrants and fruit stands that were hit, and what came of it (see `mess.ts`). */
+  mess?: import('./mess').Mess;
   mayorCallsAt?: number;
   drove?: true;
   tossed?: Tossed;

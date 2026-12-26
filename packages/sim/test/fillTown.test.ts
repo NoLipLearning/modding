@@ -19,6 +19,8 @@ test('there are plenty, and each has its model', () => {
   expect(placed.length).toBeGreaterThan(65);
   expect(things.length).toBeGreaterThan(50);
   for (const p of placed) {
+    // (Fruit stands are built in code: they come apart. See `messView.ts`.)
+    if (p.params!.model === 'fruit_stand') continue;
     const file = `packages/client/public/models/street/${String(p.params!.model)}.glb`;
     expect(existsSync(file), file).toBe(true);
   }

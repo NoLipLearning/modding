@@ -27,6 +27,7 @@ describe('nothing seen to happen is silent (Dec 24)', () => {
     [{ type: 'hordeProp', id: 'b', kind: 'bottle', phase: 'break' }, 'glass'],
     [{ type: 'hordeProp', id: 'c', kind: 'chair', phase: 'break' }, 'door:kick'],
     [{ type: 'land', hard: true }, 'thud'],
+    [{ type: 'carSkid', id: 'traffic1', at: { x: 0, y: 0, z: 0 } }, 'skid'],
   ])('%o', (e, sound) => {
     expect(heard(() => smallSound({ t: 0, ...e } as SimEvent))).toEqual([sound]);
   });

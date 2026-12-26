@@ -22892,6 +22892,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "twelve-ive-got-a-hydrant-down-75f639",
+  "text": "Twelve, I've got a hydrant down and fruit on the road. Were you there for that?"
+ },
+ {
+  "voice": "dispatch",
   "key": "twelve-ive-got-the-market-manager-7f8df7",
   "text": "Twelve, I've got the market manager on the phone. She's out by the fruit."
  },
@@ -23004,6 +23009,11 @@
   "voice": "dispatch",
   "key": "twelve-the-desk-says-take-your-af03a5",
   "text": "Twelve, the desk says take your time."
+ },
+ {
+  "voice": "dispatch",
+  "key": "twelve-the-hydrant-and-the-fruit-5d977d",
+  "text": "Twelve, the hydrant and the fruit. Was that you?"
  },
  {
   "voice": "dispatch",

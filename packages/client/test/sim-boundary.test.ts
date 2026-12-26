@@ -12,6 +12,10 @@ const SOURCES = import.meta.glob<string>('../src/**/*.ts', { query: '?raw', impo
  * call; on a co-op call, build the server's world and step it with the server's ticks).
  */
 const ALLOWED = new Set([
+  // Read-only: where the hydrants and fruit stands are, and how long a broken one runs.
+  'kerbsides',
+  'MESS',
+  'STAND_HALF',
   // Read-only: acting out a scene (places, roles, who is who, whether everybody said yes).
   'ACT_ROLES',
   'ACT_S',

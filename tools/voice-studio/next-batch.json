@@ -131999,6 +131999,20 @@
    "k": "civilian/you-have-fun-035d44",
    "t": "You have fun?",
    "how": "flat"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/twelve-the-hydrant-and-the-fruit-5d977d",
+   "t": "Twelve, the hydrant and the fruit. Was that you?",
+   "how": "tired, already knows the answer"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/twelve-ive-got-a-hydrant-down-75f639",
+   "t": "Twelve, I've got a hydrant down and fruit on the road. Were you there for that?",
+   "how": "flat, reading it off, a bit baffled at the end"
   }
  ]
 }
