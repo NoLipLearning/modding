@@ -433,6 +433,8 @@ export const sceneChoices = (w: World): Open => {
   if (withOther(w)) return s.other!.mid || s.other!.pick ? [] : listChoices(w);
   return s.forkAt < 0 || s.huh ? [] : listChoices(w);
 };
+/** The same for one of the officers on a call. */
+export const choicesFor = (w: World, oi: number): Open => sceneChoices({ ...w, officer: w.officers[oi]! });
 
 /** How much of his last line is heard before he can be cut off (seconds). */
 const CUT_IN = 0.6;

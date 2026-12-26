@@ -42,7 +42,7 @@ import {
   type Recording,
   type Review,
   type Shift,
-  sceneChoices,
+  choicesFor,
   type PlayerInput,
   type World,
   ACT_S,
@@ -2205,14 +2205,7 @@ export function createApp(screen: HTMLCanvasElement) {
       crew: (f: ((w: World, oi: number) => Partial<PlayerInput>) | null) => {
         play.crewInput = f;
       },
-      choicesOf: (oi: number) => {
-        const w = play.world!;
-        const was = w.officer;
-        w.officer = w.officers[oi]!;
-        const open = sceneChoices(w);
-        w.officer = was;
-        return open;
-      },
+      choicesOf: (oi: number) => choicesFor(play.world!, oi),
       /** Test only: the seeds the next runs started from the menu get, in order. */
       pinSeeds: (seeds: number[]) => {
         pinnedSeeds.splice(0, pinnedSeeds.length, ...seeds);
