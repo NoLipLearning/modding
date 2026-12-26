@@ -10,13 +10,15 @@ import { CAR_HALF } from './vehicle';
  *   rammer  stops dead, then backs into the first patrol car, hard
  *   polite  stops at the crossing, signals, waits his turn, and goes the other way
  *   lawn    cuts across the grass
+ *   lot     cuts through a parking lot
+ *   wrong   takes the wrong side of the road, with whoever is coming the other way diving for the kerb
  *   plain   just drives
  *
  * Nothing here is free physics. Every car's whole journey is worked out once as a timetable: metres
  * along the road and metres to the side of it, at any moment. So the runner still reaches the strip
  * when the countdown says, and both co-op players see the same thing.
  */
-export type Style = 'plain' | 'hider' | 'rammer' | 'polite' | 'lawn';
+export type Style = 'plain' | 'hider' | 'rammer' | 'polite' | 'lawn' | 'lot' | 'wrong';
 
 /** Seconds each patrol car runs behind the one in front, and their distance when stopped (m). */
 export const GAP_S = 1.3;
@@ -171,11 +173,20 @@ function crossingBefore(level: Level, rail: Rail, upTo: number): number | null {
 
 /** On the grass at its widest (m off the middle), how long it takes to get over, and how fast. */
 const LAWN = { sides: [9.5, 8.5, 11, -9.5, -8.5, -11], over: 17, hold: [16, 12, 8, 4], v: 14, clear: 1.5 };
-type Lawn = { from: number; to: number; side: number };
-const lawns = new WeakMap<Rail, Lawn | null>();
-/** A lawn beside the road before the strip with nothing on it, all the way over and back. */
-export function lawnFor(level: Level, rail: Rail): Lawn | null {
-  const had = lawns.get(rail);
+/** The same through a parking lot: further in, slower, and tighter past what stands there. */
+const LOT = {
+  sides: [15, 14, -11, -13, 11, 10, -10],
+  over: 15,
+  hold: [14, 8, 4],
+  v: 10,
+  clear: 0.6,
+  wide: 6,
+};
+type Lawn = { from: number; to: number; side: number; over: number };
+const lawns = { grass: new WeakMap<Rail, Lawn | null>(), lot: new WeakMap<Rail, Lawn | null>() };
+/** A lawn (or a parking lot) beside the road before the strip with nothing in the way, all the way over and back. */
+export function lawnFor(level: Level, rail: Rail, on: 'grass' | 'lot' = 'grass'): Lawn | null {
+  const had = lawns[on].get(rail);
   if (had !== undefined) return had;
   const boxes = [...level.solids, ...(level.buildings ?? []).map((b) => b.area)];
   const things = level.props.flatMap((p) => {
@@ -184,37 +195,50 @@ export function lawnFor(level: Level, rail: Rail): Lawn | null {
     return [{ x: p.pos.x, z: p.pos.z, r: Math.max(q.w ?? 0.8, q.d ?? 0.8) / 2 }];
   });
   const paved = (level.surfaces ?? []).map((s) => s.area);
-  const pad = CAR_HALF.x + LAWN.clear;
+  // (Pavements are as good as concrete, but nobody parks on one.)
+  const parks = (level.surfaces ?? [])
+    .filter((s) => s.kind === 'concrete' || s.kind === 'gravel')
+    .map((s) => s.area)
+    .filter((a) => Math.min(a.maxX - a.minX, a.maxZ - a.minZ) > LOT.wide);
+  const within = (p: { x: number; z: number }) => (a: (typeof paved)[number]) =>
+    p.x > a.minX && p.x < a.maxX && p.z > a.minZ && p.z < a.maxZ;
+  const { sides, over: ease, hold: holds, clear } = on === 'lot' ? LOT : LAWN;
+  const pad = CAR_HALF.x + clear;
   const free = (x: number, z: number) =>
-    boxes.every((b) => x < b.minX - pad || x > b.maxX + pad || z < b.minZ - pad || z > b.maxZ + pad) &&
-    things.every((o) => Math.hypot(x - o.x, z - o.z) > o.r + pad);
+    boxes.every((b) => {
+      const dx = Math.max(b.minX - x, 0, x - b.maxX);
+      const dz = Math.max(b.minZ - z, 0, z - b.maxZ);
+      // (Round a corner of something, a lot is tight enough to count the real distance.)
+      return on === 'lot' ? Math.hypot(dx, dz) > pad : dx > pad || dz > pad;
+    }) && things.every((o) => Math.hypot(x - o.x, z - o.z) > o.r + pad);
   let best: Lawn | null = null;
-  look: for (const hold of LAWN.hold)
-    for (let to = rail.sAt - 14; to > cornerBefore(rail) + hold + LAWN.over * 2 + 4; to -= 2)
-      for (const side of LAWN.sides) {
-        const l = { from: to - hold - LAWN.over * 2, to, side };
+  look: for (const hold of holds)
+    for (let to = rail.sAt - 14; to > cornerBefore(rail) + hold + ease * 2 + 4; to -= 2)
+      for (const side of sides) {
+        const l = { from: to - hold - ease * 2, to, side, over: ease };
         let grass = 0;
         let ok = true;
         for (let s = l.from; ok && s <= l.to; s += 1) {
           const p = placeOf(rail, { s, v: 0, side: lawnSide(l, s), lean: 0 });
           const off = Math.abs(lawnSide(l, s));
           if (off > 2.5 && !free(p.x, p.z)) ok = false;
-          if (off > 2.5 && paved.every((a) => p.x < a.minX || p.x > a.maxX || p.z < a.minZ || p.z > a.maxZ))
-            grass += 1;
+          if (off > 2.5 && (on === 'lot' ? parks.some(within(p)) : !paved.some(within(p)))) grass += 1;
         }
-        if (ok && grass >= 10) {
+        if (ok && grass >= (on === 'lot' ? 8 : 10)) {
           best = l;
           break look;
         }
       }
-  lawns.set(rail, best);
+  lawns[on].set(rail, best);
   return best;
 }
 const lawnSide = (l: Lawn, s: number) =>
   s < (l.from + l.to) / 2
-    ? over(s, l.from, l.from + LAWN.over, 0, l.side)
-    : over(s, l.to - LAWN.over, l.to, l.side, 0);
+    ? over(s, l.from, l.from + l.over, 0, l.side)
+    : over(s, l.to - l.over, l.to, l.side, 0);
 
+/** On the wrong side: how far off the middle, how long getting there takes, and for how long (m). */
+const WRONG = { side: 1.75, over: 14, least: 55, most: 110 };
 const HIDE = { kerb: 2.9, past: -0.95, out: 1.35 };
 /** The rammer: bumper to bumper before he backs up (m), how hard he reverses, and what it does. */
 const RAM = { run: 7.2, a: 6.5, keep: 0.375, give: 0.625 };
@@ -234,10 +258,30 @@ function build(level: Level, rail: Rail, style: Style, units: number): Plan | nu
       cues: { say1: Infinity, say2: Infinity },
     };
 
-  if (style === 'lawn') {
-    const l = lawnFor(level, rail);
+  if (style === 'wrong') {
+    // (Too short a stretch after the last corner: he does it before the corner.)
+    const late = rail.sAt - 12 - straight - 6 >= WRONG.least;
+    const to = late ? rail.sAt - 12 : straight - 12;
+    const turn = Math.max(0, ...rail.legs.map((l) => l.s).filter((s) => s < to));
+    const from = Math.max(turn + 12, to - WRONG.most);
+    if (to - from < WRONG.least) return null;
+    const side = (s: number) =>
+      s < to - WRONG.over
+        ? over(s, from, from + WRONG.over, 0, WRONG.side)
+        : over(s, to - WRONG.over, to, WRONG.side, 0);
+    return {
+      style,
+      tAt: rail.tAt,
+      runner: { late: 0, a: rail, side },
+      units: plain(rail),
+      cues: { say1: timeAt(rail, snap(from + WRONG.over * 0.6)), say2: timeAt(rail, snap(to)) + 0.3 },
+    };
+  }
+
+  if (style === 'lawn' || style === 'lot') {
+    const l = lawnFor(level, rail, style === 'lot' ? 'lot' : 'grass');
     if (!l) return null;
-    const slow = limited(rail, undefined, { from: l.from, to: l.to, v: LAWN.v });
+    const slow = limited(rail, undefined, { from: l.from, to: l.to, v: style === 'lot' ? LOT.v : LAWN.v });
     const side = (s: number) => lawnSide(l, s);
     const t = timeAt(slow, snap(l.from));
     return {
@@ -248,7 +292,7 @@ function build(level: Level, rail: Rail, style: Style, units: number): Plan | nu
       units: plain(slow).map((u, i) => (i ? u : { ...u, side })),
       cues: { say1: t + 0.8, say2: t + 4.5 },
       // From the first wheels on the grass: the mud comes off it with him, not onto it before he is there.
-      grass: [snap(l.from + LAWN.over * 0.6), l.to - 5],
+      ...(style === 'lawn' ? { grass: [snap(l.from + l.over * 0.6), l.to - 5] as [number, number] } : {}),
     };
   }
 
@@ -357,11 +401,14 @@ export function planOf(level: Level, point: SpikePoint, style: Style, units: num
   return plan;
 }
 
-const STYLES: Style[] = ['hider', 'rammer', 'polite', 'lawn', 'hider', 'rammer', 'polite', 'lawn', 'plain'];
+const STYLES: Style[] = [
+  ...(['hider', 'rammer', 'lot', 'polite', 'wrong', 'lawn'] as const),
+  ...(['hider', 'rammer', 'wrong', 'polite', 'lot', 'lawn', 'plain'] as const),
+];
 /** The style a chase with this seed has: the first of its own order that fits this road. */
 export function styleFor(level: Level, point: SpikePoint, seed: number, units: number): Style {
   const from = pick(seed, 31, STYLES.length);
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 7; i++) {
     const s = STYLES[(from + i) % STYLES.length]!;
     if (planOf(level, point, s, units)) return s;
   }

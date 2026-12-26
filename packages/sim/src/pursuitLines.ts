@@ -42,7 +42,11 @@ export type Cue =
   | 'polite1'
   | 'polite2'
   | 'lawn1'
-  | 'lawn2';
+  | 'lawn2'
+  | 'lot1'
+  | 'lot2'
+  | 'wrong1'
+  | 'wrong2';
 /** What each unit says at each point of the chase ({street}, {way}, {what} are filled in). */
 export const PURSUIT_LINES: Record<Cue, Record<string, string[]>> = {
   coming: {
@@ -120,6 +124,27 @@ export const PURSUIT_LINES: Record<Cue, Record<string, string[]>> = {
   },
   lawn2: {
     'Unit 14': ["Somebody's gonna be pissed about that lawn.", "That wasn't us. Put down that was him."],
+  },
+  lot1: {
+    'Unit 14': [
+      "He's in the parking lot! He's cutting through!",
+      "He's in the lot. Is he parking? He's not parking.",
+    ],
+  },
+  lot2: {
+    'Unit 14': [
+      "He's back on the road. That didn't even save him any time.",
+      'That sign said customers only.',
+    ],
+  },
+  wrong1: {
+    'Unit 14': [
+      "Wrong side! He's on the wrong side!",
+      "He's in the other lane. I'm not going in the other lane.",
+    ],
+  },
+  wrong2: {
+    'Unit 14': ["Okay, he's back on our side.", 'Did you see that? I closed my eyes.'],
   },
   stopped: {
     'Unit 14': ["He's stopped. We got him. Put down that Fourteen got him."],
