@@ -1034,7 +1034,7 @@ function blown(world: World): void {
 }
 
 /** His feet go out from under him at a run: up in front of him, and he comes down flat on his back. */
-function slip(world: World): void {
+export function slip(world: World): void {
   const d = world.driver;
   if (d.state === 'in_car') return;
   const on = { x: Math.sin(d.yaw), y: 0, z: Math.cos(d.yaw) };

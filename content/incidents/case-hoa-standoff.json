@@ -67,6 +67,7 @@
       "intents": ["comply", "flee"]
     }
   ],
+  "waysOut": ["frontDoor", "sideDoor"],
   "lockedDoors": ["frontDoor", "bed2Door"],
   "beats": [
     {

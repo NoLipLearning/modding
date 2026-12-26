@@ -387,6 +387,8 @@ function move(world: World, p: Person, s: StageBody, act: PersonAct): void {
   const d = act.do;
   // Nobody walks off while still sitting in the car, or lying hurt on the floor.
   if (d === 'walk' && 'state' in p && (p.state === 'in_car' || p.state === 'down')) return;
+  // Hands told to go up are up: nobody points at anybody with them, and it would never have ended.
+  if (d && isGesture(d) && 'temper' in p && ['hands_up', 'kneeling'].includes(p.state)) return;
   s.busy = true;
   if (act.h !== undefined) s.h = act.h;
   if (!d) return;

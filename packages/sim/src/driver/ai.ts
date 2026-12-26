@@ -61,7 +61,8 @@ import {
 import { lockedPose, zapped } from '../tased';
 import { seedOf, staggerPose, swayTo, twitchPose } from '../unsteady';
 import { LIMP_PACE, setOff, strideAmount, strideRate, strideUnder, WALK_FROM } from '../gait';
-import { sceneHeld, scenePose, talkedOut } from '../scene';
+import { sceneHeld, scenePose, slip, talkedOut } from '../scene';
+import { headedOff, wayOut } from './headedOff';
 import { temperPose } from './temper';
 import { seatLook, seatPose, updateSeated } from './personality';
 import { officerConversing } from '../dialogue/floor';
@@ -650,7 +651,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       }
       const fleeTo = d.extra?.fleeTo ?? world.incident.roles.driver.fleeTo;
       const hideAt = d.hide?.phase === 'run' ? d.hide.at : undefined;
-      const goal = hideAt ?? d.dashTo ?? (fleeTo ? pointAt(world, fleeTo) : runOffTo(world));
+      const goal = hideAt ?? d.dashTo ?? wayOut(world) ?? (fleeTo ? pointAt(world, fleeTo) : runOffTo(world));
       // Dec 19: a runner blinded by spray is slow and veers, and may trip; a healthy one gets going over a second.
       const blindRunner = blindRun(world);
       if (blindRunner.quit) {
@@ -662,6 +663,11 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         const ragdoll = startRagdoll(world, 'fall');
         setState(world, 'prone');
         world.events.push({ t: world.t, type: 'fall', pos: { ...d.pos }, ragdoll });
+        break;
+      }
+      if (goal && headedOff(world)) {
+        // He tries to stop, and his feet don't.
+        slip(world);
         break;
       }
       if (goal) {
