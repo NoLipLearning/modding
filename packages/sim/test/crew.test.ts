@@ -11,6 +11,7 @@ import {
   useHint,
   type World,
 } from '../src/index';
+import { isHeld } from '../src/driver/pull';
 import { walkable } from '../src/nav';
 import { placeOf } from '../src/stage';
 import { CATALOG } from './content';
@@ -47,14 +48,24 @@ function play(w: World, secs: number, each: Do = () => {}, use: number[] = [], w
     stepAll(w, inputs);
   }
 }
-/** Up to the end of the fight, with officer 1 next to the one who started it. */
+/** Up to the end of the fight, with officer 1 next to the one who started it, and everybody else on one of the others. */
 function calm(officers: number, seed = 1): World {
   const w = bar(officers, seed);
+  const men = ['driver', 'birthdayBoy', 'otherMan', 'fisherman'].slice(0, officers);
   for (let s = 0; s < 60 && (w.t < 4 || w.driver.brawl); s++)
-    play(w, 1, (x) => {
-      for (let k = 0; k < officers; k++) put(x, k, x.driver.pos, 1.3, 0.8 * k);
-    });
+    play(
+      w,
+      1,
+      (x) =>
+        men.forEach((id, k) => {
+          if (isHeld(x, id)) return;
+          put(x, k, id === 'driver' ? x.driver.pos : civ(x, id).pos, 1.1, 0);
+          x.officers[k]!.yaw = Math.PI / 2;
+        }),
+      officers > 1 && w.driver.brawl ? men.map((_m, k) => k) : [],
+    );
   expect(w.driver.brawl).toBeFalsy();
+  for (let k = 0; k < officers; k++) put(w, k, w.driver.pos, 1.3, 0.8 * k);
   return w;
 }
 
@@ -107,7 +118,11 @@ describe('a call for a crew', () => {
       expect(useHint(w) ?? '').not.toContain('Pick up');
     }
     expect(w.events.filter((e) => e.type === 'found')).toHaveLength(2);
-    play(w, 240, (x) => put(x, 0, x.driver.pos, 1.3), [], ['This your phone?', 'Whose tooth is this?']);
+    // Each is asked about with the man it is about, once he has told his side.
+    play(w, 240, (x) => {
+      const nose = x.mission.flags.includes('heardHis') && x.mission.flags.includes('phoneAsked');
+      put(x, 0, nose ? civ(x, 'otherMan').pos : x.driver.pos, 1.3);
+    });
     expect(w.mission.flags).toEqual(expect.arrayContaining(['phoneAsked', 'toothAsked']));
     expect(w.mission.flags).not.toContain('sneaking');
   });
@@ -149,21 +164,13 @@ describe('a call for a crew', () => {
     expect(said(w).some((t) => gone.includes(t))).toBe(true);
   });
 
-  test('a second officer gets the video, and the first can use it', () => {
+  test('one gets the video while the other hears him out, and the crew has both', () => {
     const w = calm(2);
-    play(
-      w,
-      200,
-      (x) => {
-        put(x, 0, x.driver.pos, 1.3);
-        put(x, 1, civ(x, 'patron').pos, 1.2);
-      },
-      [],
-      ['She got all of it on video'],
-    );
-    expect(w.mission.flags).toContain('video');
-    expect(said(w)).toContain(
-      'That lady got the whole thing on video. You wanna tell me again who started it?',
-    );
+    play(w, 200, (x) => {
+      const split = x.mission.flags.includes('apart');
+      put(x, 0, x.driver.pos, 1.3);
+      put(x, 1, split ? civ(x, 'patron').pos : x.driver.pos, 1.2, split ? 0 : 0.8);
+    });
+    expect(w.mission.flags).toEqual(expect.arrayContaining(['heardHis', 'video']));
   });
 });

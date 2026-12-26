@@ -1,3 +1,4 @@
+import { stopPose } from './streetStop';
 import { postPose } from './residents';
 import { emsFrame } from './ems';
 import { HANDLER, bodyFrame } from './bodies';
@@ -388,7 +389,8 @@ export function recordFrame(world: World): void {
     ...(world.walkers.length
       ? {
           walkers: world.walkers.map((w, i) => {
-            const pose = crowdPose(w) ?? postPose(world.level, w) ?? workPose(w) ?? lifePose(w);
+            const pose =
+              stopPose(w) ?? crowdPose(w) ?? postPose(world.level, w) ?? workPose(w) ?? lifePose(w);
             return {
               pos: { ...w.pos },
               yaw: w.yaw,

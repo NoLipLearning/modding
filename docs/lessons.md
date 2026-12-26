@@ -5,9 +5,12 @@ costs you time, in the form "do this, because that happened".
 
 ## Now
 
-- The game's features are built. The next steps are Eric's voice run, his own 3-shift playthrough,
-  then two waves of friends. Plan: the "Next steps" page Eric approved on Dec 7, 2026.
-- Fix what stops a friend finishing 3 shifts first. Build new features when Eric asks for them.
+As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
+
+- **Rough free roam** (Eric's yes, Dec 26): no clock, sign off any time, stop and cuff anyone, more people out, one ignored
+  call that visibly goes wrong. The 15 minute shift stays in the menu. Eric plays it before anything is built on top.
+- **Calls for 3 to 4 officers:** the bar fight first, then the other Real Calls. New calls are built for co-op and solo.
+- The finish line has not moved: a new friend plays 3 shifts without help, laughs every shift and wants to play tomorrow.
 
 ## Testing
 
@@ -18,7 +21,7 @@ costs you time, in the form "do this, because that happened".
 - Browser tests used to reuse a game server that was already running and so tested old code. They
   now start their own. Only set `PW_REUSE=1` when you started the server yourself a moment ago.
 - The cloud browser draws by software, runs about 8 times slower than a real computer and can run
-  out of memory on long sessions. Long runs belong on Eric's Mac (`bash tools/mac-playtest.sh`).
+  out of memory on long sessions. GitHub runs the browser tests instead.
 - The full set takes 8 minutes or more on one cloud machine and longer when agents share it. GitHub runs it in
   eight parts in about 4 minutes, so run matching files while you work and leave the full set to GitHub.
 - `npm run test:changed` picks nearly every test, because the rules code is all connected. It saves nothing
@@ -68,7 +71,8 @@ costs you time, in the form "do this, because that happened".
 
 ## Voices and hosting
 
-- Voices are made on Eric's Mac (`npm run voices`); don't try to generate them in the cloud.
+- Voices are recorded on Eric's Windows PC with Voice Studio (`docs/windows-voices.md`), only with his yes; don't try to
+  generate them in the cloud.
 - The online game deploys from the game branch by itself. A merge is a release to friends.
 - NPC life part 2: friends who walk together are formed when a chat ends (not by a separate roll), because a pairing check that
   runs before the chat check steals every chat. The part-1 chat tests switch pairing off (`pairCool = 1e9`) so they stay about lone walkers.
@@ -353,6 +357,12 @@ costs you time, in the form "do this, because that happened".
   hands (search, mind the door), not more talk. What the searcher finds has to pay off in the talk within a minute: at first
   it came at the very end of the call, two and a half minutes later. Play it through with one, three and four pretend officers and read the
   whole transcript: that showed quips nobody heard and a man called a lawyer before he had said he was one. New: `crew` in `docs/scenes.md`.
+- **Film a call with every officer moving, not only with officers put in place** (Dec 26). Tests that stood four officers exactly where they should be all
+  passed; four who walked in and pressed F showed a stray press throwing a man on the floor and ending it for everybody, a prompt that said the wrong
+  thing, and men dragged through the camera. `__ci.crew((w, oi) => input)` plays every officer on a call, with `npm run film -- CALL --crew 4 --js`.
+- People walk off in the middle of a talk. Test a call with officers who leave as soon as they have heard what they came for: the bar fight could not
+  be finished that way, alone either, because the talk they had left kept everybody else's from starting.
+- What a crew is for, in the order Eric gave (Dec 26): help together first, then split up, then put together what each of them heard.
 - Bodies are matched to people by their place in line. The game built them in the order of the file and the walk-ons turned up in another, so the
   stoner was drawn as the lawyer (Dec 26). Use `inPictureOrder` wherever bystanders are drawn.
 - A thing laid on the floor by numbers can be inside the furniture: the tooth was in the bar counter. `walkable(level, at, at)` in a test finds it.

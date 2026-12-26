@@ -35,6 +35,7 @@ import {
   seatYaw,
   shiftWorld,
   step,
+  stepAll,
   stepShift,
   type Rookie,
   type Shift,
@@ -276,6 +277,8 @@ export function createPlay(d: PlayDeps) {
   /** When somebody last cried out landing on a car. */
   let lastOof = -9;
   let testInput: Partial<PlayerInput> = {};
+  /** Tests and films: what each officer on a call does this step, instead of the keyboard. */
+  let crewInput: ((w: World, oi: number) => Partial<PlayerInput>) | null = null;
   /** Test only (proof pictures): the sim stops moving on its own; `advance` still steps it. */
   let frozen = false;
   // Road-rage horns: when each angry car is done (world seconds), so its honks play as one long lean.
@@ -508,6 +511,13 @@ export function createPlay(d: PlayDeps) {
     if (shift) {
       stepShift(shift, [inp]);
       follow();
+    } else if (world && crewInput) {
+      const w = world;
+      const ask = crewInput;
+      stepAll(
+        w,
+        w.officers.map((_o, oi) => ({ ...emptyInput(w, oi), ...ask(w, oi) })),
+      );
     } else if (world) step(world, inp);
   }
 
@@ -1343,6 +1353,15 @@ export function createPlay(d: PlayDeps) {
           input.kick(0.04 * d.settings.camFx, 0);
         }
         break;
+      case 'pulled': {
+        // Hauling a man out of a fight: your own arm goes out for him, and you hear him come.
+        if (mine(e)) {
+          shoveAt = e.t;
+          input.kick(0.03 * d.settings.camFx, 0);
+        }
+        sfx.thud(w.civilians.find((c) => c.id === e.id)?.pos ?? w.driver.pos);
+        break;
+      }
       case 'shove':
         if (mine(e)) shoveAt = e.t;
         if (e.hit) {
@@ -1350,6 +1369,9 @@ export function createPlay(d: PlayDeps) {
           if (suspectOf(w, e).hp > 0)
             reaction(w, e, 'yelp', (p) => quietVoice(HIT_VOICES, driverAt(w, e), 0.9, 0.05, p));
         }
+        break;
+      case 'streetCuffs':
+        sfx.cuff({ ...e.at, y: 1 });
         break;
       case 'cuffed':
         sfx.cuff(driverAt(w, e));
@@ -1568,6 +1590,9 @@ export function createPlay(d: PlayDeps) {
     get frozen() {
       return frozen;
     },
+    set crewInput(f: typeof crewInput) {
+      crewInput = f;
+    },
     set testInput(p: Partial<PlayerInput>) {
       testInput = p;
     },
@@ -1662,6 +1687,7 @@ export function createPlay(d: PlayDeps) {
       wetAt = -99;
       stepPhase = 0;
       testInput = {};
+      crewInput = null;
       gore.reset();
       cues.reset();
       mateTool = [];
@@ -1941,7 +1967,9 @@ export function createPlay(d: PlayDeps) {
         else if (mine) input.face(seatYaw(mine.car));
         lastCarYaw = mine ? mine.car.yaw : NaN;
         d.views.level.strobe(w.t);
-        d.views.level.shiftAt(shift ? shift.t / shift.length : undefined);
+        d.views.level.shiftAt(
+          shift ? (shift.opts.freeRoam ? (shift.t / 3600) % 1 : shift.t / shift.length) : undefined,
+        );
         gore.update(input.paused ? 0 : dt);
         d.views.flashes.update(dt);
         if (warmNext) {

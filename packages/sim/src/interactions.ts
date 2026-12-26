@@ -1,6 +1,7 @@
 import { GRAB } from './grab';
 import { takedownBonus } from './fists';
 import { findHere, takeFind } from './crew';
+import { pullHint, takePull } from './driver/pull';
 import { giveAid } from './driver/slump';
 import { aboutPerson, dist2d } from '@ci/shared';
 import { cuffWords, driverSay, dropGun, setState } from './driver/actions';
@@ -33,6 +34,7 @@ import { sceneHasCall, sceneUse, talkedOut, useScene } from './scene';
 import { canPet, DOG_NAME, petDog } from './k9';
 import { canSendDog, sendDog } from './k9Chase';
 import { playingDead } from './driver/wildcards';
+import { stopHint, useStop } from './streetStop';
 
 const TAKEDOWN_CHANCE: Partial<Record<DriverState, number>> = {
   hands_up: 0.85,
@@ -178,6 +180,8 @@ function useHintNow(w: World): string | null {
   if (canSecure(w)) return 'F  Secure weapon';
   const hands = sceneUse(w);
   if (hands) return `F  ${hands.choice.label}`;
+  const pull = pullHint(w);
+  if (pull) return pull;
   const found = findHere(w);
   if (found) return `F  ${found.label}`;
   if (canTakedown(w)) return 'F  Take down';
@@ -187,6 +191,8 @@ function useHintNow(w: World): string | null {
   if (canPet(w)) return `F  Pet ${DOG_NAME}`;
   const spikes = spikeHint(w);
   if (spikes) return spikes;
+  const person = stopHint(w);
+  if (person) return person;
   const car = carHint(w);
   if (car) return car;
   const i = w.officer.alive ? nearestDoor(w) : -1;
@@ -221,6 +227,7 @@ export function updateInteractions(world: World, input: PlayerInput): void {
     return;
   }
   if (input.trunkGun && o.alive) trunkGun(world, input.trunkGun);
+  if (world.opts.freeRoam && useStop(world, input.interact, pressed, !!reachableSeat(world))) return;
   // With a long gun in hand, the use key can't cuff, search, help or take anyone down.
   const busy = handsFull(o) && twoHandedJob(world);
   if (busy && (pressed || (input.aid && canAid(world)))) refuseTwoHands(world);
@@ -233,6 +240,8 @@ export function updateInteractions(world: World, input: PlayerInput): void {
     officerSay(world, 'Weapon secured.');
   } else if (pressed && !canCuff(world) && useScene(world)) {
     // A choice of the scene's, made with the hands.
+  } else if (pressed && !canCuff(world) && takePull(world)) {
+    // Got hold of somebody in the fight.
   } else if (pressed && !canCuff(world) && takeFind(world)) {
     // Picked something up off the floor.
   } else if (pressed && canTakedown(world) && !(world.driver.state === 'hands_up' && canCuff(world))) {

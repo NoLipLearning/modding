@@ -31,6 +31,8 @@ export type ShiftRecord = {
   score: number;
   /** The rookie floor's extra XP, when it paid (see `rookieBonus`). */
   rookie?: number;
+  /** Free roam: no shift served, so a new player still gets their first one. */
+  roam?: true;
 };
 /**
  * One day's Daily Shift. The first attempt of the UTC day is the official one and the only one
@@ -449,7 +451,8 @@ export function recordShift(save: SaveData, shift: Shift, at: number, daily?: Da
     save = recordRun(save, { incidentId: c.incidentId, ...c.result!, at }, review, { countTime: false }).save;
   }
   const scores = done.map((c) => c.result!.score);
-  const rookie = rookieBonus(shiftsBefore, save.career.xp + bonus, !!daily);
+  const roam = !!shift.opts?.freeRoam;
+  const rookie = roam ? 0 : rookieBonus(shiftsBefore, save.career.xp + bonus, !!daily);
   const rec: ShiftRecord = {
     at,
     duration: shift.t,
@@ -457,6 +460,7 @@ export function recordShift(save: SaveData, shift: Shift, at: number, daily?: Da
     grades: done.map((c) => c.result!.grade),
     score: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0,
     ...(rookie ? { rookie } : {}),
+    ...(roam ? { roam } : {}),
   };
   return {
     ...save,
@@ -467,7 +471,7 @@ export function recordShift(save: SaveData, shift: Shift, at: number, daily?: Da
     },
     career: {
       ...save.career,
-      shifts: save.career.shifts + 1,
+      shifts: save.career.shifts + (roam ? 0 : 1),
       xp: save.career.xp + bonus + rookie,
       ...dayOf(save.career, at),
     },
@@ -559,7 +563,7 @@ export function resetSave(): SaveData {
 }
 
 /** The player has never finished a Patrol Shift (Daily or not): the next one is their first. */
-export const isFirstShift = (s: SaveData): boolean => s.career.shifts === 0 && s.shifts.length === 0;
+export const isFirstShift = (s: SaveData): boolean => s.career.shifts === 0 && s.shifts.every((x) => x.roam);
 
 /** True once the ride-along has been finished or skipped. */
 export const rideAlongDone = (s: SaveData): boolean => s.tutorials.rideAlong === true;

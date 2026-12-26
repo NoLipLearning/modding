@@ -1,3 +1,4 @@
+import { offStreet } from './streetStop';
 import { hitBuilding } from './townJokes';
 import { inWorks, keepOffWorks, pitDrop, stepPit } from './roadwork';
 import { carOnGround, levelGeometry, type Aabb2, type Vec3 } from '@ci/shared';
@@ -169,7 +170,7 @@ function peopleOnFoot(world: World): Vec3[] {
   for (const d of [world.driver, ...world.extras])
     if (d.state !== 'in_car' && d.state !== 'prone' && d.state !== 'down' && !d.ragdoll) out.push(d.pos);
   for (const c of world.civilians) if (c.state !== 'gone' && c.state !== 'down') out.push(c.pos);
-  for (const k of world.walkers) if (!k.down) out.push(k.pos);
+  for (const k of world.walkers) if (!k.down && !offStreet(k)) out.push(k.pos);
   for (const o of world.officers) if (o.alive && !o.seated) out.push(o.pos);
   return out;
 }

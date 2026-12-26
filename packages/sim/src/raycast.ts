@@ -1,3 +1,4 @@
+import { offStreet } from './streetStop';
 import { HANDLER, bodyOf } from './bodies';
 import { crewPose } from './fireCrewPose';
 import {
@@ -395,7 +396,7 @@ export function raycast(
   if (opts.civilians !== false)
     world.walkers.forEach((w, i) => {
       const limp = bodyOf(world, walkerId(i));
-      if (w.down && !limp) return;
+      if ((w.down && !limp) || offStreet(w)) return;
       const skel =
         limp ??
         (w.post

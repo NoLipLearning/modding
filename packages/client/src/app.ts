@@ -42,6 +42,8 @@ import {
   type Recording,
   type Review,
   type Shift,
+  choicesFor,
+  type PlayerInput,
   type World,
   ACT_S,
   actRole,
@@ -970,7 +972,11 @@ export function createApp(screen: HTMLCanvasElement) {
     // A new player's first shift is short and starts with an easy call; never on the Daily.
     beta.track({ type: 'start', what: o.rideAlong ? 'ride' : o.daily ? 'daily' : 'shift' });
     const firstShift =
-      !o.daily && !o.rideAlong && !o.shift?.pursuitRun && (o.firstShift ?? isFirstShift(save));
+      !o.daily &&
+      !o.rideAlong &&
+      !o.shift?.pursuitRun &&
+      !o.shift?.freeRoam &&
+      (o.firstShift ?? isFirstShift(save));
     const ride = o.rideAlong ? incidentById(RIDE_ALONG_ID) : undefined;
     const shift = createShift(level, {
       ...(ride ? { tutorial: ride, time: o.time ?? 'dusk' } : {}),
@@ -979,11 +985,12 @@ export function createApp(screen: HTMLCanvasElement) {
       // The Daily is the same length for everyone.
       ...(o.shift?.length
         ? { length: o.shift.length }
-        : settings.longShift && !o.daily && !ride && !firstShift && !o.shift?.pursuitRun
+        : settings.longShift && !o.daily && !ride && !firstShift && !o.shift?.pursuitRun && !o.shift?.freeRoam
           ? { length: LONG_SHIFT_LENGTH }
           : {}),
       ...(o.shift?.spike ? { spike: o.shift.spike } : {}),
       ...(o.shift?.pursuitRun ? { pursuitRun: true } : {}),
+      ...(o.shift?.freeRoam ? { freeRoam: true } : {}),
       ...(firstShift ? { firstShift } : {}),
       // A new player's first three shifts have shorter gaps between calls.
       ...(!o.daily && !o.rideAlong && save.career.shifts < 3 ? { early: true } : {}),
@@ -1013,6 +1020,14 @@ export function createApp(screen: HTMLCanvasElement) {
           ? 'One official run a day. Make it count, or at least make it look like you tried.'
           : "Practice run: it never replaces today's official result.",
         mods,
+      );
+    else if (o.shift?.freeRoam)
+      showShiftCard(
+        'Free roam',
+        'Nobody is timing you.',
+        `${keyLabel(resolveKeys(settings.keys).use)} stops anyone on the street, and holding it puts the cuffs on. Take the calls or don't. Press ${keyLabel(resolveKeys(settings.keys).answer)} twice to sign off.`,
+        mods,
+        true,
       );
     else if (mods.length)
       showShiftCard(
@@ -1182,6 +1197,9 @@ export function createApp(screen: HTMLCanvasElement) {
     },
   };
   document.getElementById('shiftBtn')?.addEventListener('click', () => startShift());
+  document
+    .getElementById('roamBtn')
+    ?.addEventListener('click', () => startShift({ shift: { freeRoam: true } }));
   // Test pages keep the plain 3D menu (a film on top of software drawing starves everything), unless asked.
   const backdrop = bindBackdrop(!params.has('test') || params.has('film'));
   const editing = mountEditor(start, menu);
@@ -1812,6 +1830,11 @@ export function createApp(screen: HTMLCanvasElement) {
           ...(settings.longShift ? { length: LONG_SHIFT_LENGTH } : {}),
         },
       }),
+    startRoam: () =>
+      coop.start({
+        ...coopPick(),
+        shift: { freeRoam: true, ...(settings.mutators.length ? { mods: settings.mutators } : {}) },
+      }),
     startHorde: () => coop.start(hordePick()),
     hordeFound,
     stepIn: () => coop.stepIn(),
@@ -2199,6 +2222,11 @@ export function createApp(screen: HTMLCanvasElement) {
       autopilot: (seed: number | null, persona: PersonaId = 'rookie') => {
         play.autopilot = seed === null ? null : rookieBot(seed, PERSONAS[persona] ?? PERSONAS.rookie);
       },
+      /** Test only: every officer on the call played by `f` (film.mjs --crew), and what each could say now. */
+      crew: (f: ((w: World, oi: number) => Partial<PlayerInput>) | null) => {
+        play.crewInput = f;
+      },
+      choicesOf: (oi: number) => choicesFor(play.world!, oi),
       /** Test only: the seeds the next runs started from the menu get, in order. */
       pinSeeds: (seeds: number[]) => {
         pinnedSeeds.splice(0, pinnedSeeds.length, ...seeds);

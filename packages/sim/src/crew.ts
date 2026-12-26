@@ -29,6 +29,9 @@ export const CREW = {
   /** He stands there caught at least this long (s), and his answer is not kept back longer than `wait`. */
   caught: 2.2,
   wait: 14,
+  /** The suspect gets ideas once no officer has been within `mind` metres of him for this long (s). */
+  alone: 25,
+  mind: 9,
 } as const;
 
 export type Crew = {
@@ -39,6 +42,8 @@ export type Crew = {
   /** Whose turn it is in the list. */
   turn: number;
   now?: { who: string; from: Vec3; caught?: number };
+  /** When somebody was last near the suspect (on two officers or more). */
+  watched?: number;
   /** Waiting for a gap in the talk to be said. */
   say?: { who: string; text: string; until: number };
 };
@@ -46,7 +51,7 @@ export type Crew = {
 /** Players on this call, there or dropped out for a moment. */
 export const crewSize = (w: World): number => w.officers.filter((o) => !o.ai).length;
 /** Players who can stand in a doorway right now. */
-const onDuty = (w: World) => w.officers.filter((o) => !o.ai && !o.away && o.alive);
+export const onDuty = (w: World) => w.officers.filter((o) => !o.ai && !o.away && o.alive);
 const civ = (w: World, id: string) => w.civilians.find((c) => c.id === id);
 
 /** One stranger who is sure to walk in for every officer past the second. */
@@ -97,6 +102,11 @@ const idle = (c: Civilian | undefined): c is Civilian =>
 
 /** People who would like to be gone, one at a time, with something that isn't theirs. */
 export function updateCrew(world: World): void {
+  if (world.incident.crew?.until && crewSize(world) > 1 && !world.horde) {
+    const c = (world.crew ??= { next: -1, tries: {}, turn: 0 });
+    const near = onDuty(world).some((o) => dist2d(o.pos, world.driver.pos) < CREW.mind);
+    if (near || world.driver.brawl) c.watched = world.t;
+  }
   const sneaks = world.incident.crew?.sneaks;
   if (!sneaks?.length || world.horde) return;
   const c = (world.crew ??= { next: -1, tries: {}, turn: 0 });

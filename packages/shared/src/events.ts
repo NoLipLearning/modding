@@ -390,6 +390,8 @@ export type SimEvent =
   | E<'secret', { id: string; who: string; text: string }>
   /** An officer picked something up that the ones talking can use (sim `crew.ts`). */
   | E<'found', { id: string; text: string }>
+  /** An officer dragged somebody out of a fight that takes the whole crew (sim `driver/pull.ts`). */
+  | E<'pulled', { id: string }>
   /** A long gun taken from a patrol car's trunk or put back (plan 08, step L2). */
   | E<'longGun', { gun: 'beanbag' | 'shotgun' | 'rifle'; how: 'taken' | 'returned' }>
   /**
@@ -485,6 +487,8 @@ export type SimEvent =
    * note in the log (no dialogue, no voice, no new call): `walker` is their index, `at` where they stand.
    */
   | E<'witnessCall', { walker: number; at: Vec3 }>
+  /** Free roam: somebody on the street has been handcuffed. */
+  | E<'streetCuffs', { walker: number; at: Vec3 }>
   /** Raccoons (see sim `critters.ts`). One was hit; `burst`: there isn't much of it left. */
   | E<
       'critterHit',
@@ -675,6 +679,7 @@ export const SIM_EVENT_TYPES = [
   'sobriety',
   'secret',
   'found',
+  'pulled',
   'trunkOpened',
   'officerFell',
   'officerUp',
@@ -702,6 +707,7 @@ export const SIM_EVENT_TYPES = [
   'hordeWindup',
   'hordeShot',
   'witnessCall',
+  'streetCuffs',
   'critterHit',
   'k9Hit',
   'critterBite',

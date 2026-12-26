@@ -1,4 +1,4 @@
-import { crewSize } from './crew';
+import { CREW, crewSize } from './crew';
 import { fpvFlying, fpvLines } from './fpv';
 import { bigTake, holdStill } from './dialogue/takes';
 import {
@@ -283,9 +283,16 @@ export const sceneHasCall = (w: World): boolean => {
 };
 /** A scene is on with the officer in it, or about to go on. */
 export const sceneBusy = (w: World): boolean => (scenePlaying(w) && !paused(w)) || (w.scene?.due ?? -1) >= 0;
+/** Between the talks of a call that takes several (`crew.until`): he waits, unless he has been left to himself. */
+const caseOpen = (w: World): boolean =>
+  !!w.incident.crew?.until &&
+  !!w.scene?.done.length &&
+  !w.scene.rough &&
+  !w.mission.flags.includes(w.incident.crew.until) &&
+  w.t - (w.crew?.watched ?? w.t) < CREW.alone;
 /** The suspect puts off anything he was about to do by himself (from the moment a scene is due). */
 export const sceneHeld = (w: World): boolean =>
-  (scenePlaying(w) || sceneHolds(w) || (w.scene?.due ?? -1) >= 0) && !fedUp(w);
+  (scenePlaying(w) || sceneHolds(w) || (w.scene?.due ?? -1) >= 0 || caseOpen(w)) && !fedUp(w);
 /** The bodycam is switched off mid-call. */
 export const sceneDark = (w: World): boolean => !!w.scene?.dark;
 /** The officer and the people of the call have started talking: nobody has to be told what it is about. */
@@ -426,6 +433,8 @@ export const sceneChoices = (w: World): Open => {
   if (withOther(w)) return s.other!.mid || s.other!.pick ? [] : listChoices(w);
   return s.forkAt < 0 || s.huh ? [] : listChoices(w);
 };
+/** The same for one of the officers on a call. */
+export const choicesFor = (w: World, oi: number): Open => sceneChoices({ ...w, officer: w.officers[oi]! });
 
 /** How much of his last line is heard before he can be cut off (seconds). */
 const CUT_IN = 0.6;
@@ -1430,6 +1439,30 @@ function offScript(world: World): SceneCause | undefined {
 const distanceTo = (world: World, pos: Vec3): number =>
   Math.min(99, ...players(world).map((o) => dist2d(o.pos, pos)));
 
+/**
+ * A call with several people to hear (`crew.until`): an officer who walks off in the middle of one talk and
+ * up to somebody else who has something to say is not made to go back first (Dec 26: it blocked the
+ * bartender's question for the whole crew). What had been told by then stays told; otherwise it can be
+ * asked again from the top.
+ */
+const LEFT = 3;
+function leftFor(world: World): boolean {
+  const s = world.scene!;
+  if (!world.incident.crew?.until || s.away.since < 0 || world.t - s.away.since < LEFT) return false;
+  const all = world.incident.scenes!;
+  const next = all.some(
+    (d, k) => k !== s.on && k !== s.other?.on && !s.done.some((x) => x.i === k) && ready(world, d),
+  );
+  if (!next) return false;
+  const on = s.on;
+  const told = all[on]!.nodes.some((n) =>
+    n.steps.some((x) => 'flag' in x && world.mission.flags.includes(x.flag)),
+  );
+  finish(world, 'over');
+  if (!told) s.done = s.done.filter((x) => x.i !== on);
+  return true;
+}
+
 /** Whether the officer has wandered off; if so the scene waits, and he is called after. */
 function walkedOff(world: World, def: SceneScript): boolean {
   const s = world.scene!;
@@ -1698,7 +1731,8 @@ export function updateScene(world: World): void {
     takePick(world);
     return;
   }
-  if (walkedOff(world, def) || crowded(world, def)) return;
+  if (walkedOff(world, def) && leftFor(world)) return;
+  if (paused(world) || crowded(world, def)) return;
   const d = world.driver;
   if (
     fedUp(world) &&

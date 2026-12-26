@@ -15,15 +15,35 @@ friend plays 3 shifts without help, laughs every shift, and wants to play again 
 
 ## Where the game is now
 
-The roadmap is built: first 15 minutes, NPC moods, rank and the case board, the call generator, and the
-friends-beta tools (bug button, numbers page). What is left is the friends beta itself, then shipping
-as a desktop app. The current steps are in `docs/lessons.md` under "Now".
+The calls, the town, co-op and the Real Calls (real bodycam videos rebuilt as scenes) are built and playable. What is
+being worked on, and what comes next, is in `docs/lessons.md` under "Now".
 
-**New features:** when Eric asks for a feature, build it. Don't add features he didn't ask for. Ideas
-that came from research or from your own review (tuning sliders, a color page, and the like) wait
-until later: write them down as a note, don't build them.
+**New features:** when Eric asks for a feature, build it in full, and be creatively bold inside it. An idea he did not ask
+for that changes the game's direction goes to him first, with a short preview and your recommendation.
 
-## Eric's standing rules (do not undo these)
+## Eric's rules (rewritten Dec 26, 2026; they replace every earlier version)
+
+1. **Fun first.** Ask "would this make a friend laugh or want to keep playing?" Be creatively bold, and tell Eric
+   plainly when an idea would hurt the game.
+2. **Ragdolls first for funny**, along with surprise, timing and good lines. A car hit is a ragdoll and a car tap is a
+   stumble. A taser is a shaky tense-up, usually to the ground, with no jump in the air.
+3. **The player stays involved.** They don't have to choose every officer line, but a conversation never just plays by
+   itself without them.
+4. **Physical things work on every kind of character and everywhere in the game**: hits, falls, tasers, spray, wounds,
+   moves. One-off jokes don't have to.
+5. **New calls are built with co-op in mind**, and every call can always be played solo.
+6. **Normal talking is equally loud for everyone.** Only yelling, screaming and people getting loud on purpose are louder.
+7. **Before any change goes in, it passes the quick QA check**, and somebody films the moment it touches and looks at it.
+   Every bug Eric reports gets its own quick check so it can't come back. No long runs.
+8. **Look at the whole picture or clip before sending it to Eric**, and say what you caught: overlapping, cut off,
+   floating, sunk in or out of place.
+9. **When something needs Eric's yes, show a short, quick preview with the question.**
+10. **Ask Eric only when something is hard to undo, changes the game's direction, or gives people a new look.** Settle
+    small things yourself, and show him the before and after.
+11. **On big decisions, think like an expert in that field**, do brief research and give a recommendation. Keep small asks
+    quick and short.
+
+## Decisions that still stand (do not undo these)
 
 - Humor is edgy and satirical. The department is always "Paid Leave PD".
 - Gore is **unblurred by default**. Blur only when the player opts in.
@@ -31,7 +51,8 @@ until later: write them down as a note, don't build them.
 - **Live AI suspects** (speech-to-text plus an AI model in character) are shelved. Don't build them.
 - **Controller/gamepad support** is not needed. Don't build it.
 - It stays a **web app** for now. An Electron desktop wrapper comes later, with no rewrites.
-- The officer voice is Kokoro (Apache-2.0, fine to sell). Don't bring back the old non-commercial voice.
+- Voices are VoxCPM, recorded on Eric's Windows PC. Start a recording run only with his yes. Every voice must be allowed in
+  a game that is sold, so don't bring back the old non-commercial one.
 - Art direction: smooth bodies (no visible cubes) where bullets tear chunks out; a mix of smooth detail,
   low-poly facets and comic/cel outlines. Fun and stylized, but never copy another game's art.
 - Don't recreate any existing game's characters, levels, art or music.
@@ -97,9 +118,9 @@ would notice, add a check to `packages/sim/qa/` so it can never come back. **Kee
 seconds:** one long file holds everybody up, so split it (see `sweep.ts` and `sweep0.qa.test.ts`).
 Known faults it skips are listed, with a reason, in `packages/sim/qa/sweep.ts`; fix and delete them.
 
-Browser tests: there are 77 files and they crawl in the cloud. Run the short set (`npm run test:smoke`,
-5 files) only when your change touches what the player sees. The full set (`npm run test:e2e`), the
-chaos bot and the first-hour run are for Eric's Mac before a friends wave: `bash tools/mac-playtest.sh`.
+Browser tests: there are 80 files and they crawl in the cloud. Run the short set (`npm run test:smoke`,
+5 files) only when your change touches what the player sees. GitHub plays the full set on the game branch
+after each merge, so don't start it yourself, and no long runs on Eric's computers.
 
 Add `?test=1` to the page address to expose the `window.__ci` test hook. Add tests for what you change.
 The browser tests run by themselves on the game branch, on ten machines, one run at a time. Say in the PR what
@@ -135,8 +156,8 @@ can read it. Tools and how to read them: `docs/testing.md`.
   touches plus two others picked at random (six calls at most), lay them out on one sheet and look at it once,
   whole frame: words over faces, things cut off, floating, sunk in, inside each other or out of place. Commands:
   "Contact sheets" in `docs/testing.md`. Keep it to a few minutes: no full run of every call, no extra agents.
-  Fix what is clearly wrong and say what you caught. **Not sure if something is a fault? Show Eric the picture
-  and ask.**
+  Fix what is wrong and say what you caught. Settle small doubts yourself and show Eric the before and after; ask him only
+  when it gives people a new look (rule 10).
 - **Something that happens many times in a shift** (shots, tases, arrivals) is tested many times,
   not once. Most leaks and slowdowns only show on the thirtieth repeat.
 

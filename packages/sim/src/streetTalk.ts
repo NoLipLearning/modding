@@ -1,3 +1,4 @@
+import { offStreet } from './streetStop';
 import { hashSeed } from './modifiers';
 import { rollLook } from './looks';
 import { lineOfSight, walkerId } from './raycast';
@@ -198,7 +199,7 @@ export function streetTalk(
   const ears = world.officers.filter((o) => o.alive);
   const dist = (w: Walker) =>
     Math.min(...ears.map((o) => Math.hypot(o.pos.x - w.pos.x, o.pos.z - w.pos.z)), Infinity);
-  const can = (w: Walker, wi: number) => !w.down && !world.bodies?.[walkerId(wi)];
+  const can = (w: Walker, wi: number) => !w.down && !offStreet(w) && !world.bodies?.[walkerId(wi)];
   /** What somebody at their post has to say to this, if anything. */
   const own = (id: string, cue: StreetCue | 'gun'): readonly string[] =>
     RESIDENTS[id]?.lines?.[cue === 'taser' || cue === 'fight' ? 'shot' : (cue as ResidentCue)] ?? [];
@@ -220,6 +221,14 @@ export function streetTalk(
     st.last = world.t;
     return { text, wi };
   };
+
+  // Free roam: whoever has just been stopped or cuffed answers for themselves.
+  const next = world.stopSays?.[0];
+  if (next && (world.t - next.t > 4 || quiet > 0.3)) {
+    world.stopSays!.shift();
+    const line = world.t - next.t <= 4 && can(world.walkers[next.wi]!, next.wi) && speak(next.wi, next.cue);
+    if (line) return line;
+  }
 
   const fresh = (id: string, cue: StreetCue | 'gun') => own(id, cue).some((l) => !st.said.includes(l));
 
