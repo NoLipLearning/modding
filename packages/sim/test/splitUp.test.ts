@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { addOfficer, createWorld, emptyInput, sceneChoices, stepAll, type World } from '../src/index';
+import { toWire, WireInputSchema } from '../src/net';
 import { shadowed, type Bot } from '../qa/coopNew';
 import { CATALOG } from './content';
 
@@ -119,6 +120,24 @@ describe('two officers split up', () => {
     stay(w, 1, 'driver');
     const { rebuilt } = shadowed(w, 45, stay2, { rebuild: 40 });
     expect(rebuilt).toBeGreaterThan(10);
+  });
+
+  test('the game server takes every pick there is, also from the officer with the other talk', () => {
+    const w = sentOut();
+    // Both have the choice in front of them at the same time: the second one's is marked as the other talk's.
+    let ids: string[] = [];
+    for (let k = 0; k < 200 && !(ids.length > 1 && ids.some((id) => id.includes('~'))); k++) {
+      both(w, ['kara', 'driver'], 0.2);
+      ids = [0, 1].flatMap((oi) => open(w, oi).map((c) => c.id));
+    }
+    expect(ids.some((id) => id.includes('~'))).toBe(true);
+    for (const inc of CATALOG.incidents)
+      for (const def of inc.scenes ?? [])
+        for (const n of def.nodes) n.fork?.choices.forEach((_c, i) => ids.push(`scene:~${n.id}:${i}`));
+    const refused = ids.filter(
+      (ask) => !WireInputSchema.safeParse(toWire({ ...emptyInput(w, 0), ask })).success,
+    );
+    expect(refused).toEqual([]);
   });
 
   test('a shot ends both talks', () => {

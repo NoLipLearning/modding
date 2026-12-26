@@ -10,6 +10,7 @@ costs you time, in the form "do this, because that happened".
 - Fix what stops a friend finishing 3 shifts first. Build new features when Eric asks for them.
 
 ## Testing
+- The game server checks every input against `WireInputSchema` and silently drops what does not fit. A new kind of pick or key needs a test through that check: the pretend co-op in `qa/coopNew.ts` skips it.
 - A client that steps the co-op world ahead of the server (`predictOfficer`) works on copies only: a jump guessed on the real world used the key press up.
 - `captureFeedback` gives an id at once, also for an upload Sentry refused. Wait for its answer before saying "Sent" (`sentry.ts`).
 
