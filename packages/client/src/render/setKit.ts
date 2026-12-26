@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { THIRD_TIME_PIECES } from './thirdTimeKit';
 import { DATA_CENTER_PIECES } from './dataCenterPlace';
 import { buildCar } from './car';
 import type { CarType } from './carShapes';
@@ -376,6 +377,7 @@ const PIECES: Record<string, Make> = {
   ...RACCOON_PIECES,
   // The library, the road, the clinic and the house on the hill of "Third Time Today".
   ...HILL_PIECES,
+  ...THIRD_TIME_PIECES,
   ...CRASH_PIECES,
   ...FUEL_PIECES,
   ...PLAZA_PIECES,

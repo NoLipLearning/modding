@@ -213,6 +213,25 @@ Everything works in co-op; any officer can make a choice.
 A scene with `"ignores": ["gun", "order", "tased"]` plays on through those: for a struggle whose script already
 has them in it.
 
+## The rules for every new call: a crew, and alone
+
+Eric (Dec 26): future calls are built with co-op in mind, "but always able to play solo". Decide this before writing the talk.
+`callsForACrew.test.ts` fails for a new call that has nothing for a second, third or fourth officer.
+
+1. **Alone comes first.** One officer can finish the call and hear all of its best parts. Nothing the call needs may hang on a second
+   pair of hands: the buddy, a bystander, the clock or silence does what nobody got round to. Extra goals show with `if: "coop"`.
+2. **Together, then apart, then together again.** Open with something everybody has to do, split the crew over two or three
+   places or jobs, and end with something that needs what each of them found or heard.
+3. **Work for hands and feet, not more talk.** A talk holds two people. The third and fourth search, carry, hold, mind a door or put something
+   out. Friends are on their mics, so officers three and four need no written lines.
+4. **Jobs are taken by walking up to them.** Nobody is given a role, and anybody can do any job, also when a friend leaves.
+5. **It pays off within a minute.** What the searcher brings gives the talker something new to say.
+6. **It is harder with more officers, or stranger**: a man who starts again when nobody stands by him, a drone for each officer, one more walk-on.
+7. **At least one thing goes wrong for an officer that a partner has to fix**, in a comedy: a raccoon on the camera, powder in the face.
+   A serious call gets quiet jobs instead (his bag, a blanket) and no jokes.
+8. **Check it with one, two and four.** A test that plays it alone and never touches the extra jobs, a test where somebody else does them, and a film with
+   every officer moving (`--crew 4`).
+
 ## Something for the third and fourth officer (`crew`)
 
 A scene keeps two officers busy at most (`beside`, or a second talk of its own). The `crew` field of a call gives the others
@@ -223,6 +242,7 @@ example is `bar-fight.json`; the rules are in `packages/sim/src/crew.ts`.
 - `finds`: pieces of the `stage` that can be picked up with F, by anybody, alone too. Each raises its `id` as a flag, and
   everybody sees who found what. Give a choice in the talk `if: ["phone", "!phoneAsked"]`: what the searcher finds is
   a new thing for the talker to say. Pay it off soon, not at the end of the call.
+  "Third Time Today" shows the quiet kind: his napkins, his bag and a blanket, each handed to him in the talk.
 - `sneaks`: people who try to walk out with something, one at a time, with three officers or more. `caught` is what they
   say each time somebody is in the way, `gone` what somebody else says when one gets out. The flags are `sneaking`,
   `caughtOne` and `gotAway`.

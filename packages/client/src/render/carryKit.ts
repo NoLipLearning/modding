@@ -11,6 +11,7 @@ import { MEDIC_HOLDS, MEDIC_WEARS } from './medicKit';
 import { BRAWL_HOLDS, BRAWL_WEARS, LIES, PRESSES } from './brawlKit';
 import { boxCutter } from './pondKit';
 import { DIAPER_HOLDS, DIAPER_WEARS } from './diaperKit';
+import { THIRD_TIME_WEARS } from './thirdTimeKit';
 import { lanyard, neckBrace, ODDBALL_HOLDS } from './setOddball';
 import { bikeLock, PUMP_HOLDS } from './pumpCallKit';
 import { HOME_HOLDS } from './homeKit';
@@ -368,6 +369,7 @@ const WEARS: Record<string, Worn> = {
   ...FIRE_WEARS,
   ...MEDIC_WEARS,
   ...BRAWL_WEARS,
+  ...THIRD_TIME_WEARS,
   airTank: { on: 'spine', make: airTank },
   neckBrace: { on: 'neck', make: neckBrace },
   lanyard: { on: 'spine', make: lanyard },
