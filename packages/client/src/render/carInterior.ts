@@ -253,6 +253,7 @@ export function buildInterior(g: THREE.Object3D, p: { police?: boolean; suv?: bo
     roughness: 0.3,
     transparent: true,
     opacity: 0.18,
+    depthWrite: false,
   });
   mesh(new THREE.BoxGeometry(1.44, 0.46 + up, 0.01), plex, V(0, 1.22 + up / 2, -0.66), g, false);
   // Laptop on its mount, turned to the driver, and the radio head on the dash.

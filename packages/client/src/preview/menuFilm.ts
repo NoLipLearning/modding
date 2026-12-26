@@ -3,7 +3,7 @@
 // times. None of this is a call: it is a tease, so it gives away none of the calls' own jokes.
 import * as THREE from 'three';
 import { decorateLevel, loadLevel } from '@ci/shared';
-import { CRITTER_POSE, POSE_KEYS, pose, posed, type Expression, type StageBody } from '@ci/sim';
+import { CRITTER_POSE, POSES, POSE_KEYS, pose, posed, type Expression, type StageBody } from '@ci/sim';
 import { QUALITY } from '../quality';
 import { buildCar } from '../render/car';
 import { performanceAt } from '../render/expression';
@@ -48,7 +48,7 @@ const mix = (a: readonly number[], b: readonly number[], k: number): number[] =>
 const K = Object.fromEntries(POSE_KEYS.map((k, i) => [k, i])) as Record<(typeof POSE_KEYS)[number], number>;
 const face = (name: Expression, from = -9) => ({ name, from, until: 99, release: 199, held: true as const });
 
-type Actor = { v: HumanView; put(x: number, z: number, yaw: number, y?: number): void; act(p: number[], t: number, f: Expression, since?: number): void }; // prettier-ignore
+type Actor = { v: HumanView; put(x: number, z: number, yaw: number, y?: number): void; act(p: number[], t: number, f: Expression, since?: number): void; /** At the wheel of a car, fitted under its roof the way the game does it. */ drive(t: number, f: Expression): void }; // prettier-ignore
 function person(look: HumanColors, at: XZ, yaw: number): Actor {
   const v = createHumanView(look, scene);
   v.gun.visible = v.phone.visible = v.knife.visible = false;
@@ -64,6 +64,12 @@ function person(look: HumanColors, at: XZ, yaw: number): Actor {
       const { x, z } = v.root.position;
       v.applyLivePose(p, { t: 100 + t, x, z, yaw: v.root.rotation.y, lookAt: null });
       v.setFace(undefined, 0, 0, performanceAt(face(f, since), t));
+      v.update(100 + t);
+    },
+    drive(t, f) {
+      v.applyPose(POSES.sit);
+      v.fitRoof(100 + t, true);
+      v.setFace(undefined, 0, 0, performanceAt(face(f), t));
       v.update(100 + t);
     },
   };
@@ -306,6 +312,7 @@ async function chase(): Promise<Scene> {
   const cop = person(COP, [0, 0], 0);
   const cop2 = person(COP2, [0, 0], 0);
   const passer = person(APRON, [0, 0], 0);
+  const wheelman = person({ ...COP, hair: 0x8a4a22, skin: 0xe0b08c }, [0, 0], 0);
   cop.v.carry.hold('papers');
   cop2.v.carry.hold('cup');
   passer.v.carry.hold('milk');
@@ -315,15 +322,17 @@ async function chase(): Promise<Scene> {
       const z = z0 + PACE * t;
       truck.position.set(x0, 0, z);
       suv.position.set(x0, 0, z - 7.2);
-      her.put(x0 + 0.42, z + 0.15, 0, 0.2);
-      her.act(posed({ move: { name: 'wheel', from: -1, yaw: 0 } }, t), t, 'smug');
+      her.put(x0 + 0.42, z + 0.15, 0);
+      her.drive(t, 'smug');
+      wheelman.put(x0 + 0.42, z - 7.2 - 0.15, 0);
+      wheelman.drive(t, 'bored');
       cop.put(x0 + 1.72, z + 0.1 + 0.12 * Math.sin(t), -0.25);
       const show = pose({ shRx: -1.35, shRz: 0.25, elR: -0.35 + 0.18 * Math.sin(t * 7), headY: -0.5 });
       cop.act(show, t, 'pleading');
       cop2.put(x0 + 1.75, z - 3.6, 0);
       cop2.act(posed({ arms: 'drink', hold: 'cup' }, t), t, 'bored');
       // Out for a walk, and gaining.
-      passer.put(x0 + 3, z0 - 5.4 + (PACE + 0.85) * t, 0);
+      passer.put(x0 + 2.65, z0 - 5.4 + (PACE + 0.85) * t, 0);
       passer.act(pose({ headY: hold(t, 4.6, 5.2, 7.5, 8) * -0.9 }), t, 'sideeye');
       const on = Math.floor(t * 6) % 2;
       if (patrol.lightMats) {
@@ -333,7 +342,7 @@ async function chase(): Promise<Scene> {
     },
     cam: (t) => {
       const z = z0 + PACE * t;
-      return { p: [x0 + 3.4, 1.4, z + 6.4], l: [x0 - 1.0, 0.95, z - 0.6], f: 46 };
+      return { p: [x0 + 2.3, 1.45, z + 6.4], l: [x0 - 1.0, 0.95, z - 0.6], f: 46 };
     },
   };
 }

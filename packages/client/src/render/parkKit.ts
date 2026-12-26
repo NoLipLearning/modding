@@ -198,7 +198,7 @@ export function buildPark(level: Level, root: THREE.Object3D, into?: Batch): Par
       }
       case 'busshelter': {
         // Posts, a roof, a glass back, a bench, a lit ad that changes and a timetable.
-        const glass = toon(0x9ab8c8, { transparent: true, opacity: 0.35 });
+        const glass = toon(0x9ab8c8, { transparent: true, opacity: 0.35, depthWrite: false });
         for (const z of [-1.6, 1.6]) for (const x of [-0.7, 0.7]) b.box(steel, 0.08, 2.4, 0.08, x, 1.2, z, f);
         b.box(steel, 1.7, 0.1, 3.5, 0, 2.45, 0, f);
         b.box(glass, 0.04, 1.9, 3.2, -0.7, 1.2, 0, f);

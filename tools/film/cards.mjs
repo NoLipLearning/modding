@@ -50,8 +50,8 @@ const stand = (o) => `(${officer})(${JSON.stringify(o)})`;
 /** The pieces of each film, cut together: film.mjs's own options, and `y`, how far down the picture the strip sits (0 to 1). */
 const CARDS = {
   'real-eighty-dollar-ticket': [
-    { js: stand({ left: 1.15, ahead: 0.5, picks: 'first' }), from: 115.6, for: 2.2, y: 0.4 },
-    { js: stand({ left: 1.15, ahead: 0.5, picks: 'first' }), from: 183.4, for: 3.8, y: 0.25 },
+    { js: stand({ left: 1.5, ahead: 0.5, picks: 'first' }), from: 115.6, for: 2.2, y: 0.15 },
+    { js: stand({ left: 1.5, ahead: 0.5, picks: 'first' }), from: 183.4, for: 3.8, y: 0.15 },
   ],
   'real-ten-dollars-of-regular': [
     { js: stand({ gap: 2.2, picks: ['turn', 'cab', 'hands'] }), from: 22.5, for: 2.5 },
@@ -73,8 +73,8 @@ const CARDS = {
     { from: 14, for: 3.2 },
   ],
   'real-professional-courtesy': [
-    { time: 'night', js: stand({ left: 1.15, ahead: 0.75, picks: ['itsOn'] }), from: 26, for: 2.4, y: 0.6 },
-    { time: 'night', js: stand({ left: 1.15, ahead: 0.75, picks: ['itsOn'] }), from: 30.8, for: 2.8, y: 0.6 },
+    { time: 'night', js: stand({ left: 1.4, ahead: 0.75, picks: ['itsOn'] }), from: 26, for: 2.4, y: 0.4 },
+    { time: 'night', js: stand({ left: 1.4, ahead: 0.75, picks: ['itsOn'] }), from: 30.8, for: 2.8, y: 0.4 },
   ],
   'real-in-use': [
     {

@@ -142,14 +142,16 @@ function mats() {
       metalness: 0.25,
       transparent: true,
       opacity: 0.2,
+      // Faces and blood are see-through pictures too: glass that writes depth wipes them off whoever is behind it.
+      depthWrite: false,
     }),
-    pane: toonUnique({ color: 0x9fc0d8, raw: true, transparent: true, opacity: 0.34 }),
+    pane: toonUnique({ color: 0x9fc0d8, raw: true, transparent: true, opacity: 0.34, depthWrite: false }),
     white: std(0xf2f3f6, 0.35, 0.4),
     // The work truck's: blacked-out back glass, a primer panel, the strap and tape holding it together.
     tint: std(0x0c1016, 0.1),
     tintSuv: std(0x0b0c0e, 0.1),
     // The patrol SUV's: a rear door window you can see a face through, and the plastic bench.
-    tint2: toonUnique({ color: 0x0c1016, raw: true, transparent: true, opacity: 0.72 }),
+    tint2: toonUnique({ color: 0x0c1016, raw: true, transparent: true, opacity: 0.72, depthWrite: false }),
     seat: std(0x3a3c42, 0.7),
     primer: std(0x7d7f80, 0.9),
     strap: std(0xe07818, 0.8),

@@ -295,6 +295,7 @@ export function buildInterior(level: Level, root: THREE.Object3D, maxAniso: numb
     metalness: 0.4,
     transparent: true,
     opacity: 0.35,
+    depthWrite: false,
   });
   const panes = geo.glass.map((g) =>
     new THREE.BoxGeometry(g.half.x * 2, g.half.y * 2, g.half.z * 2).translate(
