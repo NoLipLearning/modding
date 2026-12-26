@@ -302,6 +302,8 @@ export type Officer = {
   strip?: boolean;
   /** Has a fire hose in both hands (see `hoseHold.ts`). */
   hose?: import('./hoseHold').HoseHold;
+  /** Has the fire extinguisher out of a cruiser's trunk (see `extinguisher.ts`). */
+  ext?: import('./extinguisher').Extinguisher;
   /** On the ground and able to be got back up (see `officerDown.ts`): since when, until when, how far a partner has got, and the tick they last held on. */
   down?: {
     at: number;
@@ -642,6 +644,8 @@ export type Frame = {
     body?: LimpBody;
     /** The long gun carried (in hand when `weapon` is 4, slung otherwise). */
     lg?: LongGunId;
+    /** Holding a fire extinguisher. */
+    bottle?: true;
   };
   /** Drivable cars, same order as `world.cars` (missing when there are none). */
   cars?: {

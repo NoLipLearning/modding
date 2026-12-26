@@ -909,6 +909,18 @@
  ],
  "lines": [
   {
+   "call": "real-ten-dollars-of-regular",
+   "who": "b-real-ten-dollars-of-regular-clerk",
+   "k": "civilian/oh-you-got-it-54662f",
+   "t": "Oh. You got it."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/im-gonna-pump-my-gas-then-38b540",
+   "t": "I'm gonna pump my gas, then."
+  },
+  {
    "call": "real-professional-courtesy",
    "who": "driver",
    "k": "driver/is-the-cake-coming-8f666b",
