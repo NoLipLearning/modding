@@ -3093,6 +3093,11 @@
  },
  {
   "voice": "civilian",
+  "key": "hang-on-hes-letting-somebody-go-8b6f1c",
+  "text": "Hang on. He's letting somebody go."
+ },
+ {
+  "voice": "civilian",
   "key": "hang-on-im-still-filming-824591",
   "text": "Hang on, I'm still filming."
  },
@@ -3682,6 +3687,11 @@
  },
  {
   "voice": "civilian",
+  "key": "he-hit-me-he-backed-up-3548df",
+  "text": "He hit me! He backed up and hit me!"
+ },
+ {
+  "voice": "civilian",
   "key": "he-hit-my-counter-with-it-8f87c0",
   "text": "He hit my counter with it.",
   "slots": [
@@ -4231,6 +4241,11 @@
  },
  {
   "voice": "civilian",
+  "key": "he-signaled-left-and-went-straight-d2f813",
+  "text": "He signaled left and went straight."
+ },
+ {
+  "voice": "civilian",
   "key": "he-signed-something-does-that-count-aa5bbf",
   "text": "He signed something. Does that count?",
   "slots": [
@@ -4244,6 +4259,11 @@
   "slots": [
    "drunk-disorderly/patron2"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "he-stopped-finally-i-got-this-90131f",
+  "text": "He stopped. Finally. I got this one."
  },
  {
   "voice": "civilian",
@@ -4515,6 +4535,11 @@
   "voice": "civilian",
   "key": "he-was-on-five-she-was-b28f03",
   "text": "He was on five. She was on six. I've got the whole thing on that little camera."
+ },
+ {
+  "voice": "civilian",
+  "key": "he-was-parked-he-was-just-a7efb7",
+  "text": "He was parked! He was just parked there!"
  },
  {
   "voice": "civilian",
@@ -4873,6 +4898,11 @@
   "voice": "civilian",
   "key": "hes-been-very-polite-he-said-05fc99",
   "text": "He's been very polite. He said please before vaulting the counter."
+ },
+ {
+  "voice": "civilian",
+  "key": "hes-behind-us-hes-been-behind-4fe323",
+  "text": "He's behind us. He's been behind us."
  },
  {
   "voice": "civilian",
@@ -5399,6 +5429,16 @@
  },
  {
   "voice": "civilian",
+  "key": "hes-on-the-grass-hes-on-1ad313",
+  "text": "He's on the grass! He's on somebody's grass!"
+ },
+ {
+  "voice": "civilian",
+  "key": "hes-on-the-lawn-im-going-0a0e87",
+  "text": "He's on the lawn. I'm going on the lawn."
+ },
+ {
+  "voice": "civilian",
   "key": "hes-only-paid-through-tonight-8e5d30",
   "text": "He's only paid through tonight.",
   "slots": [
@@ -5498,6 +5538,11 @@
  },
  {
   "voice": "civilian",
+  "key": "hes-stopped-at-the-intersection-hes-2a4ca3",
+  "text": "He's stopped at the intersection. He's got his blinker on."
+ },
+ {
+  "voice": "civilian",
   "key": "hes-stopped-give-me-a-second-1f03c6",
   "text": "He's stopped. Give me a second, I'm coming."
  },
@@ -5510,6 +5555,11 @@
   "voice": "civilian",
   "key": "hes-stopped-we-got-him-put-d4f4a7",
   "text": "He's stopped. We got him. Put down that Fourteen got him."
+ },
+ {
+  "voice": "civilian",
+  "key": "hes-stopping-okay-good-hes-giving-0b3845",
+  "text": "He's stopping. Okay. Good. He's giving up."
  },
  {
   "voice": "civilian",
@@ -7690,6 +7740,11 @@
   "slots": [
    "flamingo-violation/sister"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "i-lost-him-howd-i-lose-18e132",
+  "text": "I lost him. How'd I lose him? It's one road."
  },
  {
   "voice": "civilian",
@@ -14377,6 +14432,11 @@
  },
  {
   "voice": "civilian",
+  "key": "okay-hes-going-again-nice-stop-272af8",
+  "text": "Okay, he's going again. Nice stop, though."
+ },
+ {
+  "voice": "civilian",
   "key": "okay-hes-hit-a-house-by-28c714",
   "text": "Okay, he's hit a house by the park. Can we get fire over here?"
  },
@@ -14972,6 +15032,11 @@
   "voice": "civilian",
   "key": "ow-shoot-darn-it-9d862f",
   "text": "Ow! Shoot! Darn it!"
+ },
+ {
+  "voice": "civilian",
+  "key": "ow-that-was-my-knee-he-346d51",
+  "text": "Ow. That was my knee. He got my knee."
  },
  {
   "voice": "civilian",
@@ -16082,6 +16147,11 @@
  },
  {
   "voice": "civilian",
+  "key": "somebodys-gonna-be-pissed-about-that-4595e3",
+  "text": "Somebody's gonna be pissed about that lawn."
+ },
+ {
+  "voice": "civilian",
   "key": "somebodys-gotta-794bef",
   "text": "Somebody's gotta.",
   "slots": [
@@ -16548,6 +16618,11 @@
   "slots": [
    "case-do-not-disturb/sister"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "that-wasnt-us-put-down-that-9fbf7d",
+  "text": "That wasn't us. Put down that was him."
  },
  {
   "voice": "civilian",
@@ -19564,6 +19639,11 @@
   "slots": [
    "test-drive/dale"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "whered-he-go-did-anybody-see-6f7bbe",
+  "text": "Where'd he go? Did anybody see him turn?"
  },
  {
   "voice": "civilian",

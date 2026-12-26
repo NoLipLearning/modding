@@ -131663,6 +131663,118 @@
    "k": "medic/stand-em-up-well-go-round-22ab1e",
    "t": "Stand 'em up. We'll go round.",
    "how": "calm, busy, mid-lift"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/whered-he-go-did-anybody-see-6f7bbe",
+   "t": "Where'd he go? Did anybody see him turn?",
+   "how": "confused, over the radio"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/i-lost-him-howd-i-lose-18e132",
+   "t": "I lost him. How'd I lose him? It's one road.",
+   "how": "confused, over the radio"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/he-was-parked-he-was-just-a7efb7",
+   "t": "He was parked! He was just parked there!",
+   "how": "shouting, outraged"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/hes-behind-us-hes-been-behind-4fe323",
+   "t": "He's behind us. He's been behind us.",
+   "how": "flat, realising"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/hes-stopping-okay-good-hes-giving-0b3845",
+   "t": "He's stopping. Okay. Good. He's giving up.",
+   "how": "relieved"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/he-stopped-finally-i-got-this-90131f",
+   "t": "He stopped. Finally. I got this one.",
+   "how": "relieved, smug"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/he-hit-me-he-backed-up-3548df",
+   "t": "He hit me! He backed up and hit me!",
+   "how": "shouting, outraged"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/ow-that-was-my-knee-he-346d51",
+   "t": "Ow. That was my knee. He got my knee.",
+   "how": "in pain, sulking"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/hes-stopped-at-the-intersection-hes-2a4ca3",
+   "t": "He's stopped at the intersection. He's got his blinker on.",
+   "how": "puzzled"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/hang-on-hes-letting-somebody-go-8b6f1c",
+   "t": "Hang on. He's letting somebody go.",
+   "how": "puzzled"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/he-signaled-left-and-went-straight-d2f813",
+   "t": "He signaled left and went straight.",
+   "how": "annoyed"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/okay-hes-going-again-nice-stop-272af8",
+   "t": "Okay, he's going again. Nice stop, though.",
+   "how": "impressed"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/hes-on-the-grass-hes-on-1ad313",
+   "t": "He's on the grass! He's on somebody's grass!",
+   "how": "shouting"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/hes-on-the-lawn-im-going-0a0e87",
+   "t": "He's on the lawn. I'm going on the lawn.",
+   "how": "committed"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/somebodys-gonna-be-pissed-about-that-4595e3",
+   "t": "Somebody's gonna be pissed about that lawn.",
+   "how": "dry"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/that-wasnt-us-put-down-that-9fbf7d",
+   "t": "That wasn't us. Put down that was him.",
+   "how": "quick, guilty"
   }
  ]
 }
