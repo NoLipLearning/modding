@@ -1046,6 +1046,9 @@ export type World = {
   reels?: Record<string, Reel>;
   /** Everybody else in the bar fight (`driver/pile.ts`). */
   pile?: Pile;
+  /** People sneaking out past a big crew, and which of its strangers have come (`crew.ts`). */
+  crew?: import('./crew').Crew;
+  strangers?: number[];
   /** People taking each other down (`tumble.ts`): how many so far, and till when. */
   domino?: { n: number; until: number };
   /** Which leg a car or a round hurt, and until when they limp on it, by the same ids (see `carHit.ts`). */

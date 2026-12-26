@@ -80,39 +80,46 @@ export function createCivilians(world: World): Civilian[] {
   const taken: Vec3[] = [];
   return (world.incident.civilians ?? [])
     .filter((def) => (!def.twist || world.twists.includes(def.twist)) && walksOn(world, def))
-    .map((def) => {
-      const p = pointAt(world, spotOf(def.id)) ?? pointAt(world, def.start);
-      if (!p) throw new Error(`level ${world.level.id} has no point "${def.start}" for civilian ${def.id}`);
-      if (!pointAt(world, def.exit))
-        throw new Error(`level ${world.level.id} has no point "${def.exit}" for civilian ${def.id}`);
-      // Only somebody who walks in on the call gives way: the others stand where the call has them.
-      const pos = def.chance === undefined ? { ...p } : freeSpot(world, p, taken);
-      taken.push(pos);
-      const behavior = rollBehavior(world, def);
-      world.events.push({ t: 0, type: 'civilian', id: def.id, behavior });
-      const pose = POSES.idle;
-      return {
-        id: def.id,
-        name: def.name,
-        behavior,
-        state: 'idle' as CivState,
-        t: 0,
-        pos,
-        yaw: 0,
-        hp: 100,
-        pose: pose.slice(),
-        blend: pose.slice(),
-        path: [],
-        goal: null,
-        told: {},
-        scared: false,
-        phoneOut: false,
-        speakAt: 0,
-        runPhase: 0,
-        stagger: 0,
-        brain: makeBrain(world.seed, `civ:${def.id}`, civilianHint(behavior)),
-      };
-    });
+    .map((def) => place(world, def, taken, rollBehavior(world, def)));
+}
+
+/** Somebody who joins the call as it starts, because there are more officers on it (crew.ts). */
+export function arriveLate(world: World, def: CivilianDef): void {
+  const taken = world.civilians.filter((c) => c.state !== 'gone').map((c) => c.pos);
+  world.civilians.push(place(world, def, taken, def.asHappened));
+}
+
+function place(world: World, def: CivilianDef, taken: Vec3[], behavior: CivilianBehavior): Civilian {
+  const p = pointAt(world, spotOf(def.id)) ?? pointAt(world, def.start);
+  if (!p) throw new Error(`level ${world.level.id} has no point "${def.start}" for civilian ${def.id}`);
+  if (!pointAt(world, def.exit))
+    throw new Error(`level ${world.level.id} has no point "${def.exit}" for civilian ${def.id}`);
+  // Only somebody who walks in on the call gives way: the others stand where the call has them.
+  const pos = def.chance === undefined ? { ...p } : freeSpot(world, p, taken);
+  taken.push(pos);
+  world.events.push({ t: 0, type: 'civilian', id: def.id, behavior });
+  const pose = POSES.idle;
+  return {
+    id: def.id,
+    name: def.name,
+    behavior,
+    state: 'idle' as CivState,
+    t: 0,
+    pos,
+    yaw: 0,
+    hp: 100,
+    pose: pose.slice(),
+    blend: pose.slice(),
+    path: [],
+    goal: null,
+    told: {},
+    scared: false,
+    phoneOut: false,
+    speakAt: 0,
+    runPhase: 0,
+    stagger: 0,
+    brain: makeBrain(world.seed, `civ:${def.id}`, civilianHint(behavior)),
+  };
 }
 
 const HURT_BY = {
@@ -209,6 +216,16 @@ function wayOut(world: World, c: Civilian): Vec3 {
     pointAt(world, def.exit)!,
     there.map((o) => o.pos),
   );
+}
+
+/** Off to the way out, or back `to` where they were, without a word (crew.ts). */
+export const stroll = (world: World, c: Civilian, to: Vec3 | null): boolean =>
+  walkTo(world, c, to ?? wayOut(world, c), to ? 'come' : 'leave');
+/** Stopped on the way: they stand there. */
+export function holdUp(world: World, c: Civilian): void {
+  c.path = [];
+  c.goal = null;
+  setState(world, c, 'idle');
 }
 
 function onScared(world: World, c: Civilian): void {

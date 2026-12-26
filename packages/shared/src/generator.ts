@@ -62,6 +62,7 @@ const NOT_INHERITED = [
   'case',
   'endings',
   'stage',
+  'crew',
   'id',
   'mission',
   'from',

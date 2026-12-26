@@ -98,6 +98,7 @@ import { doLineActs, sayActs } from './dialogue/gestures';
 import { actOthers } from './othersActing';
 import { updateAttention } from './dialogue/attention';
 import { settleFaces } from './stage';
+import { bringStrangers, updateCrew } from './crew';
 import { newScene, sceneHeld, sceneKeys, updateScene } from './scene';
 import { updateTrip } from './trip';
 import { newFloor, say, talkKeys, updateFloor } from './dialogue/floor';
@@ -533,6 +534,7 @@ export function addOfficer(world: World, name?: string): number {
   world.officers.splice(at, 0, o);
   for (const car of world.cars) car.seats = car.seats.map((s) => (s >= at ? s + 1 : s));
   placeActor(world, at);
+  bringStrangers(world);
   return at;
 }
 
@@ -774,6 +776,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateSwarm(world);
   world.officers.forEach((o, i) => !o.ai && asOfficer(world, i, () => updateRooms(world)));
   updateScene(world);
+  updateCrew(world);
   updateBreakOut(world);
   doLineActs(world);
   actOthers(world);

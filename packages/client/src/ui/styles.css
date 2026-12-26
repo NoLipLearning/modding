@@ -3104,6 +3104,10 @@ section[data-screen='settings'][data-tab='quick'] .cols > div > :not([data-quick
   pointer-events: none;
   transition: opacity 0.8s;
 }
+/* Something picked up at the scene: under the list of goals, which has just ticked one off. */
+.searchToast.found {
+  top: 46%;
+}
 .searchToast.out {
   opacity: 0;
 }

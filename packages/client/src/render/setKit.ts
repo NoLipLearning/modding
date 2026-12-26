@@ -88,6 +88,45 @@ const PIECES: Record<string, Make> = {
     }
     return k.build('set:brokenBottle');
   },
+  /** Somebody's phone, face up on the floor, cracked and still lit. */
+  lostPhone: () => {
+    const k = new PartKit();
+    k.add(paint(0x16181c, 0.4), new THREE.BoxGeometry(0.1, 0.014, 0.19), [0, 0.012, 0]);
+    k.add(shine(0x4a90c8, 1.1), new THREE.BoxGeometry(0.086, 0.004, 0.165), [0, 0.02, 0]);
+    // The picture on it: a white boat on the lake.
+    k.add(shine(0xf4f2ea, 1.2), new THREE.BoxGeometry(0.05, 0.003, 0.018), [0, 0.0225, 0.015]);
+    k.add(shine(0xf4f2ea, 1.2), new THREE.BoxGeometry(0.024, 0.003, 0.02), [0, 0.0225, -0.004]);
+    const crack = paint(0x0c0d10, 0.6);
+    for (const [x, z, l, r] of [
+      [0.012, -0.04, 0.09, 0.5],
+      [-0.01, -0.03, 0.07, -0.9],
+      [0.02, 0.02, 0.08, 1.2],
+    ] as const)
+      k.add(crack, new THREE.BoxGeometry(0.003, 0.003, l), [x, 0.0235, z], [0, r, 0]);
+    return k.build('set:lostPhone');
+  },
+  /** One back tooth, bigger than life so it can be found, on a bar napkin. */
+  tooth: () => {
+    const k = new PartKit();
+    // A dark napkin, so the tooth shows in the flashlight.
+    k.add(paint(0x23483f, 0.95), new THREE.BoxGeometry(0.2, 0.006, 0.2), [0, 0.006, 0]);
+    k.add(paint(0xb03028, 0.5), new THREE.CylinderGeometry(0.045, 0.05, 0.003, 12), [0.015, 0.0105, 0.015]);
+    const ivory = paint(0xe6d9ae, 0.45);
+    const S = 1.5;
+    k.add(ivory, new THREE.BoxGeometry(0.044 * S, 0.034 * S, 0.044 * S), [-0.02, 0.03 * S, 0]);
+    for (const x of [-0.013, 0.013])
+      for (const z of [-0.013, 0.013])
+        k.add(ivory, new THREE.SphereGeometry(0.0125 * S, 8, 6), [-0.02 + x * S, 0.047 * S, z * S]);
+    // Its roots, lying off to one side.
+    for (const z of [-0.012, 0.012])
+      k.add(
+        ivory,
+        new THREE.ConeGeometry(0.011 * S, 0.045 * S, 6),
+        [-0.02 + 0.042 * S, 0.028 * S, z * S],
+        [0, 0, -H],
+      );
+    return k.build('set:tooth');
+  },
   brokenPlate: () => {
     const k = new PartKit();
     const white = paint(0xf2f0e8, 0.3);

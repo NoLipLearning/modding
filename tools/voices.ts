@@ -537,6 +537,10 @@ function listLines(): void {
       if (s.close) said(who, s.close.lines, type);
       if (s.broken) said(who, Object.values(s.broken), type);
     }
+    for (const x of inc.crew?.sneaks ?? []) {
+      x.caught.forEach((t) => add('civilian', t));
+      if (x.gone) said(x.gone.who, x.gone.text);
+    }
     for (const st of [...(inc.trip?.throw ?? []), ...(inc.trip?.after ?? [])])
       if (st.say) said(st.say.who, st.say.text);
     // What they yell when force is used on them.

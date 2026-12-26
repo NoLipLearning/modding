@@ -19,6 +19,8 @@ const staged = CATALOG.incidents.filter((i) => i.stage);
 const sample = IncidentSchema.parse({
   ...CATALOG.incidents.find((i) => i.id === 'bar-fight')!,
   id: 'staging-sample',
+  // Its things to find lie among the pieces that are swapped out here.
+  crew: undefined,
   stage: {
     pieces: [{ id: 'stool', kind: 'stoolDown', at: 'suspectStart', off: { x: 1 } }],
     people: {

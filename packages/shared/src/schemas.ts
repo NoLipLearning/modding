@@ -789,6 +789,35 @@ export type TutorialStep = z.infer<typeof TutorialStepSchema>;
 export const SHOOTER_STYLES = ['rusher', 'holdout'] as const;
 const ShooterStyleS = z.enum(SHOOTER_STYLES);
 
+/** What there is to do for more officers than the talk keeps busy (sim `crew.ts`, docs/scenes.md). */
+export const CrewSchema = z
+  .object({
+    /** Who is sure to walk in with the third officer, the fourth...: a bystander's id, or `any` shared walk-on. */
+    strangers: z.array(z.string()).max(3).optional(),
+    /** Pieces of the stage an officer can pick up: raises the flag `id`, which a scene's choice asks for. */
+    finds: z
+      .array(
+        z.object({ id: z.string(), piece: z.string(), label: z.string().max(40), text: z.string() }).strict(),
+      )
+      .optional(),
+    /**
+     * People who try to walk out, one at a time, with three officers or more. `caught`: what they say each time
+     * somebody is in the way (after the last they stay). `gone`: what is said when one gets out.
+     */
+    sneaks: z
+      .array(
+        z
+          .object({
+            who: z.string(),
+            caught: z.array(z.string()).min(1),
+            gone: z.object({ who: z.string(), text: z.string() }).strict().optional(),
+          })
+          .strict(),
+      )
+      .optional(),
+  })
+  .strict();
+
 export const IncidentSchema = z
   .object({
     id: z.string(),
@@ -828,6 +857,8 @@ export const IncidentSchema = z
     site: z.object({ kind: z.string() }),
     /** How the scene is dressed and what people are doing in it (see stage.ts). Not inherited by calls built on this one. */
     stage: StageSchema.optional(),
+    /** Jobs for a third and a fourth officer. Not inherited. */
+    crew: CrewSchema.optional(),
     /**
      * The stopped car can leave (see sim `stopCar.ts`): it and the patrol car behind it are real cars on
      * this call. `routes`: the ways a scene can send it (`{ "drive": "name" }`), as points along the road
@@ -1223,6 +1254,18 @@ export const IncidentSchema = z
     intro: z.string(),
   })
   .superRefine((inc, ctx) => {
+    const has = (id: string) => !!inc.civilians?.some((c) => c.id === id);
+    const missing = [
+      ...(inc.crew?.strangers ?? []).filter((id) => id !== 'any' && !has(id)),
+      ...(inc.crew?.sneaks ?? [])
+        .flatMap((s) => [s.who, ...(s.gone ? [s.gone.who] : [])])
+        .filter((id) => !has(id)),
+      ...(inc.crew?.finds ?? [])
+        .map((f) => f.piece)
+        .filter((p) => !inc.stage?.pieces?.some((x) => x.id === p)),
+    ];
+    for (const id of missing)
+      ctx.addIssue({ code: 'custom', message: `crew: there is no "${id}" on this call` });
     const people = sceneCast(inc);
     for (const s of inc.scenes ?? []) {
       const names = [

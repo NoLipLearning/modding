@@ -1,5 +1,6 @@
 import { GRAB } from './grab';
 import { takedownBonus } from './fists';
+import { findHere, takeFind } from './crew';
 import { giveAid } from './driver/slump';
 import { aboutPerson, dist2d } from '@ci/shared';
 import { cuffWords, driverSay, dropGun, setState } from './driver/actions';
@@ -177,6 +178,8 @@ function useHintNow(w: World): string | null {
   if (canSecure(w)) return 'F  Secure weapon';
   const hands = sceneUse(w);
   if (hands) return `F  ${hands.choice.label}`;
+  const found = findHere(w);
+  if (found) return `F  ${found.label}`;
   if (canTakedown(w)) return 'F  Take down';
   const hose = hoseHint(w);
   if (hose) return hose;
@@ -230,6 +233,8 @@ export function updateInteractions(world: World, input: PlayerInput): void {
     officerSay(world, 'Weapon secured.');
   } else if (pressed && !canCuff(world) && useScene(world)) {
     // A choice of the scene's, made with the hands.
+  } else if (pressed && !canCuff(world) && takeFind(world)) {
+    // Picked something up off the floor.
   } else if (pressed && canTakedown(world) && !(world.driver.state === 'hands_up' && canCuff(world))) {
     // (A man standing there with his hands behind his back is cuffed, not thrown on the ground.)
     takedown(world);

@@ -21,6 +21,7 @@ import {
 } from './render/gestures';
 import {
   callLooks,
+  inPictureOrder,
   navGrid,
   lineLabel,
   sceneDark,
@@ -388,6 +389,17 @@ export function createPlay(d: PlayDeps) {
   let warmNext = false;
   /** Everyone on the call dressed as this run rolled them. */
   let inCostume = false;
+  /** Gives every bystander their own body, in the order the world has them; again when somebody joins late. */
+  let linedUp: { w: World; n: number; key: string } | undefined;
+  function lineUp(w: World): void {
+    if (linedUp?.w === w && linedUp.n === w.civilians.length) return;
+    const key = `${w.incident.id}:${w.seed}:${w.civilians.map((c) => c.id).join()}`;
+    const same = linedUp?.key === key;
+    linedUp = { w, n: w.civilians.length, key };
+    if (same) return;
+    const line = inPictureOrder(w.incident.civilians, callLooks(w.incident, w.seed).civilians, w.civilians);
+    d.views.setCivilians(line.defs, line.looks);
+  }
   function dress(w: World): void {
     const costume = w.act && net ? (actRole(w, net.me)?.look ?? null) : null;
     if (costume || inCostume) {
@@ -400,7 +412,8 @@ export function createPlay(d: PlayDeps) {
     d.views.setSpeechScene(w.incident.id, w.seed);
     const looks = callLooks(w.incident, w.seed);
     tellSexes(w.incident, looks);
-    d.views.setCivilians(w.incident.civilians, looks.civilians);
+    linedUp = undefined;
+    lineUp(w);
     d.views.setExtras(looks.extras);
     // Plan 13 wildcard: the tough guy fights shirtless (the top in his own skin colour).
     const tough = w.wildcard?.id === 'tough' && !w.incident.roles.driver.look;
@@ -1732,6 +1745,7 @@ export function createPlay(d: PlayDeps) {
           d.views.prewarmBig([d.views.driver, ...d.views.extras, ...d.views.civilians].map((h) => h.look()));
         d.views.setBig(high);
         d.views.wearer(net ? net.me : 0);
+        lineUp(w);
         d.views.applyFrame(f);
         raccoonChatter(f.critters, f.t, f.officer.pos);
         d.views.applySwarm(f, w.incident.swarm?.targets ?? []);

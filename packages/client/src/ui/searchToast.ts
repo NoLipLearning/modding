@@ -34,3 +34,21 @@ export function showSearchToast(finds: readonly Find[]): void {
   setTimeout(() => t.classList.add('out'), 5200);
   setTimeout(() => t.remove(), 6000);
 }
+
+/** Something picked up off the floor (sim `crew.ts`): everybody on the call sees it, and who found it. */
+export function showFoundToast(text: string, by?: string): void {
+  document.getElementById('searchToast')?.remove();
+  const t = document.createElement('div');
+  t.id = 'searchToast';
+  t.className = 'searchToast found';
+  t.setAttribute('role', 'status');
+  const head = document.createElement('div');
+  head.className = 'eyebrow';
+  head.textContent = by ? `${by} found something` : 'You found something';
+  const b = document.createElement('b');
+  b.textContent = text;
+  t.append(head, b);
+  document.body.append(t);
+  setTimeout(() => t.classList.add('out'), 5200);
+  setTimeout(() => t.remove(), 6000);
+}
