@@ -103,6 +103,7 @@ import {
   type StoryFact,
 } from '../packages/sim/src/dialogue/story';
 import { continuations, fullTopics, prompts, topics } from '../packages/sim/src/dialogue/checkin';
+import { HEARD_LINES } from '../packages/sim/src/dialogue/heardOf';
 import { PERSONALITIES } from '../packages/sim/src/driver/personality';
 import { findsLine } from '../packages/sim/src/search';
 import { BANTER_LINES, CREW_LINES } from '../packages/sim/src/banter';
@@ -359,6 +360,8 @@ function listLines(): void {
   // What people bring up themselves, their questions and replies, and the officer's quick answers (step 6).
   strings(COMMON.alreadyAsked).forEach((t) => add('driver', t));
   strings([COMMON.cuffed, COMMON.cuffing, COMMON.waiting]).forEach((t) => add('driver', t));
+  HEARD_LINES.driver.forEach((t) => add('driver', t));
+  HEARD_LINES.officer.forEach((t) => add('officer', t));
   strings(COMMON.oneAtATime).forEach((t) => add('driver', t));
   strings(COMMON.lines).forEach((t) => add('driver', t));
   Object.values(COMMON.comments).forEach((byMood) => strings(byMood).forEach((t) => add('driver', t)));

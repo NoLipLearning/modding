@@ -27,7 +27,16 @@ import { nearestPlayer } from './player';
 import { COMMANDS, radioCall } from './commands';
 import { roughSeconds, say, sceneLine, type Line, type SpokenEvent } from './dialogue/floor';
 import { dropGun, dropPhone, pullOut, setState, startExit, turnForCuffs } from './driver/actions';
+import { bump } from './driver/mood';
 import { askedWhat, huh } from './dialogue/hearing';
+import {
+  HEARD_ANSWERS,
+  HEARD_OPEN_S,
+  heardAsk,
+  heardReplies,
+  heardReply,
+  heardSpot,
+} from './dialogue/heardOf';
 import { CAN_TALK, SILENCE_RANGE } from './dialogue/silence';
 import { COMMON } from './dialogue/story';
 import { GENTLE, isPaced, paceGap, type PaceLine } from './dialogue/pace';
@@ -120,6 +129,10 @@ export type SceneState = {
   refuse?: boolean;
   /** The choice wasn't heard: what they say to that is due, and the choice stays open. */
   huh?: { who: string; text?: string };
+  /** The player has made a choice, and there is something he has heard (dialogue/heardOf.ts). */
+  picks?: true;
+  /** He asked about an earlier call: how long that stands, or what he says to the answer. Empty: all said. */
+  heard?: { until?: number; reply?: string };
   /** The choices he has said something into the silence of, as they were left standing. */
   waited?: string[];
   /** How many times the officer has said something else over the choice that is open. */
@@ -431,10 +444,55 @@ export const sceneOffers = (w: World): Open =>
     ? listChoices(w).filter((c) => c.choice.say && !c.choice.use)
     : sceneChoices(w);
 
+/** The answers to "Are you the one that tased that guy?", in place of the choices until it is said. */
+const HEARD_CHOICES: Open = HEARD_ANSWERS.map(({ label, say }, i) => ({
+  id: `scene:heard:${i}`,
+  choice: { label, say, next: '' },
+}));
+/** He is about to bring up what the officers did at an earlier call: between two choices, once, face to face. */
+function hasHeard(w: World): boolean {
+  const s = w.scene!;
+  const d = w.driver;
+  // Not while two officers each have their own talk: the turns are hard enough to follow.
+  if (!w.opts.heardOf || s.heard || s.other || s.on < 0 || (sceneNow(w)!.with ?? 'driver') !== 'driver')
+    return false;
+  const fork = nodeNow(w).fork;
+  if (!fork || !s.picks || !heardSpot(w, nodeNow(w).id)) return false;
+  if (!CAN_TALK.includes(d.state) || d.slump || d.gunOut || d.hide?.phase === 'down') return false;
+  return distanceTo(w, d.pos) <= SILENCE_RANGE && !!heardAsk(w);
+}
+/** Returns true while the talk is about the earlier call. */
+function askHeard(world: World): boolean {
+  const s = world.scene!;
+  if (hasHeard(world)) {
+    const secs = speak(world, 'driver', heardAsk(world)!);
+    s.heard = { until: world.t + secs + HEARD_OPEN_S };
+    s.at = world.t + secs;
+    return true;
+  }
+  if (s.heard?.until === undefined) return false;
+  if (world.t < s.heard.until) return true;
+  // No answer: he lets it go.
+  s.heard = {};
+  s.forkAt = world.t;
+  return false;
+}
+function answerHeard(world: World, a: number): void {
+  const s = world.scene!;
+  const { say, fear, anger } = HEARD_ANSWERS[a]!;
+  s.at = world.t + speak(world, 'officer', say) + GAP;
+  s.heard = { reply: heardReply(world, a) };
+  if (fear) bump(world, 'fear', fear);
+  if (anger) bump(world, 'anger', anger);
+}
+
 function listChoices(w: World): Open {
   const s = w.scene;
   if (!s || s.on < 0 || s.away.since >= 0) return [];
   const beside = withOther(w);
+  if (!beside && s.heard?.until !== undefined)
+    return HEARD_CHOICES.filter((_, i) => heardReplies(w, i).length > 0);
+  if (!beside && (s.heard?.reply || hasHeard(w))) return [];
   const at = beside ? s.other! : s;
   const n = w.incident.scenes![at.on]!.nodes.find((x) => x.id === at.node)!;
   return (n.fork?.choices ?? []).flatMap((choice, i) =>
@@ -515,6 +573,9 @@ function startBeside(world: World): boolean {
     !betweenParts(world) ||
     s.huh ||
     s.refuse ||
+    // He is waiting for an answer about the earlier call, or about to have his word on it.
+    s.heard?.until !== undefined ||
+    s.heard?.reply ||
     s.jump !== undefined ||
     s.away.since >= 0
   )
@@ -564,6 +625,8 @@ function go(world: World, node: string): void {
   s.forkAt = -1;
   delete s.butIn;
   delete s.huh;
+  // The talk has moved on: nobody waits for that answer any more.
+  if (s.heard) s.heard = {};
 }
 
 /** Whoever the scene is with: where they are, and whether they can still take part. */
@@ -661,6 +724,13 @@ export function sceneAhead(w: World): SpokenEvent[] {
     return out.slice(0, AHEAD_MAX);
   }
   const n = part(script, s.node, s.step, AHEAD_MAX);
+  if (w.opts.heardOf && s.heard?.until !== undefined)
+    HEARD_ANSWERS.forEach((a, i) => {
+      if (!heardReplies(w, i).length) return;
+      add('officer', a.say);
+      add('driver', heardReply(w, i));
+    });
+  else if (!s.heard && !s.other && heardSpot(w, s.node)) add('driver', heardAsk(w) ?? []);
   const choices = n?.fork?.choices ?? [];
   for (const c of choices) if (c.say) add('officer', c.say);
   const after = [
@@ -831,6 +901,11 @@ function takePick(world: World): boolean {
 
 function choose(world: World, c: SceneChoice, by = world.oiTag): void {
   const s = world.scene!;
+  const heard = HEARD_CHOICES.findIndex((x) => x.choice === c);
+  if (heard >= 0) {
+    s.by = by;
+    return answerHeard(world, heard);
+  }
   if (withOther(world) && by === world.oiTag) {
     const def = world.incident.scenes![s.other!.on]!;
     const i = def.nodes.find((n) => n.id === s.other!.node)!.fork!.choices.indexOf(c);
@@ -842,6 +917,7 @@ function choose(world: World, c: SceneChoice, by = world.oiTag): void {
   s.by = by;
   if (s.other) s.turn = true;
   if (notHeard(world, c)) return;
+  if (world.opts.heardOf) s.picks = true;
   if (c.once) (s.used ??= []).push(`${s.on}:${s.node}:${nodeNow(world).fork!.choices.indexOf(c)}`);
   const id = c.cmd as CommandId | undefined;
   let said = 0;
@@ -1487,6 +1563,7 @@ function leave(world: World, n: SceneNode): boolean {
       takeUp(world, true);
       return true;
     }
+    if (askHeard(world)) return false;
     const quiet = n.fork.silence;
     const to = sceneNow(world)!.with ?? 'driver';
     if (!world.incident.real) whileWaiting(world, to, s.forkAt, canGesture(world, to));
@@ -1613,6 +1690,12 @@ export function updateScene(world: World): void {
       return;
     }
     delete s.huh;
+  }
+  if (s.heard?.reply) {
+    if (world.t < s.at) return;
+    s.at = s.forkAt = world.t + speak(world, 'driver', s.heard.reply) + GAP;
+    s.heard = {};
+    return;
   }
   if (s.refuse) {
     if ((world.floor.now.talk?.until ?? 0) > world.t) return;

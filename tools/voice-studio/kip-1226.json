@@ -1,0 +1,1029 @@
+{
+ "branch": "voices/kip-1226",
+ "refs": {},
+ "lines": [
+  {
+   "to": "cast/s-data-center/driver/a-normal-amount-235e7e",
+   "takes": 1,
+   "from": 1,
+   "text": "A normal amount.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/a-normal-amount-for-a-building-3a5b4d",
+   "takes": 1,
+   "from": 1,
+   "text": "A normal amount. For a building.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/aah-my-eyes-i-need-water-911a00",
+   "takes": 1,
+   "from": 1,
+   "text": "Aah! My eyes! I need water! We have water!",
+   "ref": "cast:s-data-center",
+   "how": "shouting, panicked",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-data-center/driver/aah-oh-my-god-im-on-052586",
+   "takes": 1,
+   "from": 1,
+   "text": "Aah! Oh my God! I'm on your side!",
+   "ref": "cast:s-data-center",
+   "how": "shouting, panicked",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-data-center/driver/aah-you-shot-me-i-called-90fc46",
+   "takes": 1,
+   "from": 1,
+   "text": "Aah! You shot me? I called you!",
+   "ref": "cast:s-data-center",
+   "how": "shouting, panicked",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-data-center/driver/are-you-dead-please-dont-be-e4bb81",
+   "takes": 1,
+   "from": 1,
+   "text": "Are you dead? Please don't be dead!",
+   "ref": "cast:s-data-center",
+   "how": "shouting, panicked",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-data-center/driver/can-i-do-that-oh-yeah-266430",
+   "takes": 1,
+   "from": 1,
+   "text": "Can I do that? Oh. Yeah, it's in the contract.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/can-i-finish-this-first-its-f7b8ee",
+   "takes": 1,
+   "from": 1,
+   "text": "Can I finish this first? It's a chat with Legal.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/can-you-not-film-the-sign-234968",
+   "takes": 1,
+   "from": 1,
+   "text": "Can you not film the sign?",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/did-yours-go-off-mine-went-44d666",
+   "takes": 1,
+   "from": 1,
+   "text": "Did yours go off? Mine went off. It says the trial's over and it wants a card.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/everybody-i-get-letters-882c98",
+   "takes": 1,
+   "from": 1,
+   "text": "Everybody? I get letters.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/for-you-nothing-i-think-the-7eafff",
+   "takes": 1,
+   "from": 1,
+   "text": "For you? Nothing. I think the water comes back.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/get-off-the-roof-2de027",
+   "takes": 1,
+   "from": 1,
+   "text": "Get off the roof!",
+   "ref": "cast:s-data-center",
+   "how": "shouting, panicked",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-data-center/driver/hang-on-im-getting-an-email-0e1533",
+   "takes": 1,
+   "from": 1,
+   "text": "Hang on, I'm getting an email.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/here-they-come-some-of-those-308a66",
+   "takes": 1,
+   "from": 1,
+   "text": "Here they come. Some of those are carrying something.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/here-we-have-a-tracking-thing-5e40dc",
+   "takes": 1,
+   "from": 1,
+   "text": "Here, we have a tracking thing. It's a free trial. It puts triangles on them.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/hi-kip-im-the-site-manager-e595dd",
+   "takes": 1,
+   "from": 1,
+   "text": "Hi. Kip. I'm the site manager. Are there more of you coming?",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/i-called-you-guys-967365",
+   "takes": 1,
+   "from": 1,
+   "text": "I called you guys!",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-data-center/driver/i-can-put-in-a-ticket-2b2d05",
+   "takes": 1,
+   "from": 1,
+   "text": "I can put in a ticket.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/i-cant-id-have-to-ask-86ca51",
+   "takes": 1,
+   "from": 1,
+   "text": "I can't. I'd have to ask Legal.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/i-cant-shoot-at-them-legal-9a014f",
+   "takes": 1,
+   "from": 1,
+   "text": "I can't shoot at them. Legal says it's an aircraft. But there's a gun cabinet. I'm not supposed to know about the cabinet.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/i-dont-think-it-knows-its-ed75ee",
+   "takes": 1,
+   "from": 1,
+   "text": "I don't think it knows. It's just doing a really good job.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/i-dont-think-thats-in-the-6dce7c",
+   "takes": 1,
+   "from": 1,
+   "text": "I don't think that's in the contract.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/i-dont-think-you-can-do-3da3fe",
+   "takes": 1,
+   "from": 1,
+   "text": "I don't think you can do that on a roof.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/i-got-it-i-pulled-the-859412",
+   "takes": 1,
+   "from": 1,
+   "text": "I got it! I pulled the plug! I pulled a few plugs!",
+   "ref": "cast:s-data-center",
+   "how": "shouting, panicked",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-data-center/driver/i-have-a-badge-it-just-86ebfd",
+   "takes": 1,
+   "from": 1,
+   "text": "I have a badge. It just opens doors.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/i-sign-for-that-one-please-cda524",
+   "takes": 1,
+   "from": 1,
+   "text": "I sign for that one. Please don't lose that one.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/i-threw-up-in-the-elevator-7bce96",
+   "takes": 1,
+   "from": 1,
+   "text": "I threw up in the elevator. I'm good.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/i-went-to-school-for-lighting-bf0f8a",
+   "takes": 1,
+   "from": 1,
+   "text": "I went to school for lighting.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/ill-be-calm-when-theres-less-25b6e2",
+   "takes": 1,
+   "from": 1,
+   "text": "I'll be calm when there's less of them.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/im-breathing-it-smells-like-diesel-0d7a8d",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm breathing. It smells like diesel.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/im-calm-this-is-me-calm-47ff64",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm calm. This is me calm.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/im-getting-my-badge-for-the-0c2a86",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm getting my badge. For the door.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/im-going-inside-045e1b",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm going inside!",
+   "ref": "cast:s-data-center",
+   "how": "shouting, panicked",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-data-center/driver/im-gonna-have-to-run-that-a5fae7",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm gonna have to run that by somebody.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/im-not-supposed-to-say-it-c31d4f",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm not supposed to say. It writes emails. And then it reads them, for the other person.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/im-not-supposed-to-say-people-d7a6eb",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm not supposed to say. People ask it if their mole is bad. That's about half.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/im-not-supposed-to-say-pictures-97dfc1",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm not supposed to say. Pictures of dogs, mostly. Dogs with jobs.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/is-that-it-is-it-over-cf0949",
+   "takes": 1,
+   "from": 1,
+   "text": "Is that it? Is it over?",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/is-that-on-my-mom-watches-60ec63",
+   "takes": 1,
+   "from": 1,
+   "text": "Is that on? My mom watches these.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/is-that-one-is-that-a-3df2d1",
+   "takes": 1,
+   "from": 1,
+   "text": "Is that one? Is that a bird?",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/it-gets-hot-in-there-c48ff6",
+   "takes": 1,
+   "from": 1,
+   "text": "It gets hot in there.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/it-writes-emails-and-then-it-36c346",
+   "takes": 1,
+   "from": 1,
+   "text": "It writes emails. And then it reads them, for the other person.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/its-a-granola-bar-sorry-im-f4053b",
+   "takes": 1,
+   "from": 1,
+   "text": "It's a granola bar. Sorry. I'm stressed.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/its-four-thousand-a-month-i-fe2dc4",
+   "takes": 1,
+   "from": 1,
+   "text": "It's four thousand a month. I can sign for fifty.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/its-getting-warm-in-there-it-06c258",
+   "takes": 1,
+   "from": 1,
+   "text": "It's getting warm in there! It can't be warm!",
+   "ref": "cast:s-data-center",
+   "how": "shouting, panicked",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-data-center/driver/its-my-phone-its-buzzing-ef4279",
+   "takes": 1,
+   "from": 1,
+   "text": "It's my phone. It's buzzing.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/its-running-downstairs-row-forty-one-e67551",
+   "takes": 1,
+   "from": 1,
+   "text": "It's running downstairs. Row forty-one. They're on the good plan.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/its-so-quiet-ive-never-heard-c018b9",
+   "takes": 1,
+   "from": 1,
+   "text": "It's so quiet. I've never heard it be quiet.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/legals-gonna-want-a-copy-of-119546",
+   "takes": 1,
+   "from": 1,
+   "text": "Legal's gonna want a copy of that.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/me-and-a-guy-on-tuesdays-8faa69",
+   "takes": 1,
+   "from": 1,
+   "text": "Me. And a guy on Tuesdays.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/me-and-a-guy-on-tuesdays-d31e39",
+   "takes": 1,
+   "from": 1,
+   "text": "Me. And a guy on Tuesdays. He does the filters.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/my-moms-really-mad-about-her-7f3a54",
+   "takes": 1,
+   "from": 1,
+   "text": "My mom's really mad about her garden, but she can't fly those.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/ninety-percent-its-on-the-sign-661049",
+   "takes": 1,
+   "from": 1,
+   "text": "Ninety percent. It's on the sign.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/ninety-percent-its-on-the-sign-c14cc3",
+   "takes": 1,
+   "from": 1,
+   "text": "Ninety percent. It's on the sign. They wanted it bigger.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/no-i-heard-you-i-just-ec4f49",
+   "takes": 1,
+   "from": 1,
+   "text": "No, I heard you. I just don't get it.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/no-im-on-shift-82131e",
+   "takes": 1,
+   "from": 1,
+   "text": "No, I'm on shift.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/no-theres-a-copy-in-ohio-906baf",
+   "takes": 1,
+   "from": 1,
+   "text": "No, there's a copy in Ohio.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/not-all-of-it-ninety-percent-fca60f",
+   "takes": 1,
+   "from": 1,
+   "text": "Not all of it. Ninety percent. But we try to recycle it, it's on the tanks.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/not-the-generators-those-are-leased-91843f",
+   "takes": 1,
+   "from": 1,
+   "text": "Not the generators! Those are leased!",
+   "ref": "cast:s-data-center",
+   "how": "shouting, panicked",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-data-center/driver/oh-oh-god-thats-them-north-bae27d",
+   "takes": 1,
+   "from": 1,
+   "text": "Oh. Oh God, that's them. North side.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/oh-okay-i-can-put-that-4196fe",
+   "takes": 1,
+   "from": 1,
+   "text": "Oh. Okay. I can put that in the report.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/oh-okay-is-that-for-them-0530db",
+   "takes": 1,
+   "from": 1,
+   "text": "Oh. Okay. Is that for them?",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/okay-god-okay-cef0bd",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay! God! Okay!",
+   "ref": "cast:s-data-center",
+   "how": "shouting, panicked",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-data-center/driver/okay-i-mean-i-couldnt-but-de9dc6",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay. I mean, I couldn't. But okay.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/okay-im-okay-56d6ab",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay. I'm okay.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/okay-im-sorry-i-dont-know-505487",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay! I'm sorry! I don't know why!",
+   "ref": "cast:s-data-center",
+   "how": "shouting, panicked",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-data-center/driver/okay-its-a-long-walk-its-52b031",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay. It's a long walk. It's a really long building. Okay, I'm going.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/okay-no-thats-good-im-glad-402d7a",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay. No, that's good. I'm glad you said it.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/okay-no-thats-okay-thats-one-ed0f68",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay. No, that's, okay. That's one.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/okay-oh-my-god-okay-1363ec",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay. Oh my God. Okay.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/okay-okay-im-down-4cdc1e",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay! Okay. I'm down.",
+   "ref": "cast:s-data-center",
+   "how": "shouting, panicked",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-data-center/driver/okay-that-makes-sense-f70249",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay. That makes sense.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/okay-that-ones-really-loud-theres-0c9a5d",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay. That one's really loud. There's more bullets in the crate.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/okay-thats-um-thats-elm-heights-d7d987",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay. That's, um. That's Elm Heights till about Thursday.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/okay-the-shells-are-in-the-b00af7",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay. The shells are in the crate. That one, by the, yeah.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/okay-theyre-painted-green-thats-what-4ffabf",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay. They're painted green. That's what the sign's about.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/okay-yeah-its-ninety-b67562",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay. Yeah. It's ninety.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/one-second-its-making-me-do-eb5cd3",
+   "takes": 1,
+   "from": 1,
+   "text": "One second. It's making me do the passcode.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/ow-im-the-manager-b83b6a",
+   "takes": 1,
+   "from": 1,
+   "text": "Ow! I'm the manager!",
+   "ref": "cast:s-data-center",
+   "how": "shouting, panicked",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-data-center/driver/ow-my-shoulder-470464",
+   "takes": 1,
+   "from": 1,
+   "text": "Ow! My shoulder!",
+   "ref": "cast:s-data-center",
+   "how": "shouting, panicked",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-data-center/driver/people-ask-it-if-their-mole-8a5e2d",
+   "takes": 1,
+   "from": 1,
+   "text": "People ask it if their mole is bad. That's about half.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/pictures-mostly-you-type-in-a-7610b4",
+   "takes": 1,
+   "from": 1,
+   "text": "Pictures, mostly. You type in a dog and you get a dog. You can put a hat on it.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/pictures-of-dogs-mostly-dogs-with-872e0d",
+   "takes": 1,
+   "from": 1,
+   "text": "Pictures of dogs, mostly. Dogs with jobs.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/right-no-totally-id-feel-terrible-495528",
+   "takes": 1,
+   "from": 1,
+   "text": "Right. No, totally. I'd feel terrible.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/so-is-that-a-no-c695b6",
+   "takes": 1,
+   "from": 1,
+   "text": "So is that a no?",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/so-somebody-flew-a-drone-into-b80248",
+   "takes": 1,
+   "from": 1,
+   "text": "So somebody flew a drone into the lobby this morning. And then it was two. And now the guard says there's a lot.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/so-this-is-weird-i-looked-15f5e0",
+   "takes": 1,
+   "from": 1,
+   "text": "So this is weird. I looked up what's flying them, and it's us.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/sure-yeah-id-do-that-too-41818c",
+   "takes": 1,
+   "from": 1,
+   "text": "Sure. Yeah. I'd do that too.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/thank-you-they-just-renewed-7f2903",
+   "takes": 1,
+   "from": 1,
+   "text": "Thank you. They just renewed.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/thanks-nobodys-asked-me-that-today-56226d",
+   "takes": 1,
+   "from": 1,
+   "text": "Thanks. Nobody's asked me that today.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/the-water-thats-the-good-water-3d40e1",
+   "takes": 1,
+   "from": 1,
+   "text": "The water! That's the good water!",
+   "ref": "cast:s-data-center",
+   "how": "shouting, panicked",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-data-center/driver/theres-more-theyre-on-both-sides-dee05f",
+   "takes": 1,
+   "from": 1,
+   "text": "There's more. They're on both sides now.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/they-got-the-power-line-though-03f474",
+   "takes": 1,
+   "from": 1,
+   "text": "They got the power line, though. I can start the diesels, but we're a green facility. It's on the sign.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/they-run-hot-right-drones-i-42254f",
+   "takes": 1,
+   "from": 1,
+   "text": "They run hot, right? Drones? I could open the tanks. Just get everything wet. It'd slow them down.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/we-never-went-down-the-whole-cb7f2c",
+   "takes": 1,
+   "from": 1,
+   "text": "We never went down. The whole time. Nobody's even gonna know.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/we-said-four-hundred-that-was-a7dcf0",
+   "takes": 1,
+   "from": 1,
+   "text": "We said four hundred. That was the building part.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/what-is-that-thats-a-big-35a4d6",
+   "takes": 1,
+   "from": 1,
+   "text": "What is that? That's a big one.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/why-are-you-yelling-i-called-da6ff7",
+   "takes": 1,
+   "from": 1,
+   "text": "Why are you yelling? I called you!",
+   "ref": "cast:s-data-center",
+   "how": "shouting, panicked",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-data-center/driver/yeah-me-and-a-guy-on-b0714f",
+   "takes": 1,
+   "from": 1,
+   "text": "Yeah. Me. And a guy on Tuesdays.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/yeah-we-get-a-lot-of-eefb60",
+   "takes": 1,
+   "from": 1,
+   "text": "Yeah. We get a lot of letters.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/you-sure-he-said-a-lot-c9bf8d",
+   "takes": 1,
+   "from": 1,
+   "text": "You sure? He said a lot. He's not a guy who says a lot.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/you-too-thanks-drink-some-water-ca0dfb",
+   "takes": 1,
+   "from": 1,
+   "text": "You too. Thanks. Drink some water.",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-data-center/driver/youre-gonna-point-that-up-right-849b36",
+   "takes": 1,
+   "from": 1,
+   "text": "You're gonna point that up, right?",
+   "ref": "cast:s-data-center",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  }
+ ]
+}

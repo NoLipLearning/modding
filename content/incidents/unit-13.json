@@ -170,7 +170,7 @@
     "calmOk": ["Alright. Thank you. Have a seat.", "You've been very polite.", "Okay. I'll get my things."],
     "calmMeh": [
       "I'm perfectly calm. He's the one with my lamp.",
-      "I was calm. I was reading.",
+      "I was calm. I was reading my book.",
       "It's hard to be calm with the door up."
     ],
     "explainOk": [
@@ -180,7 +180,7 @@
     ],
     "explainNo": [
       "But I pay!",
-      "He bought the contents. I'm not contents.",
+      "He bought what's in here. He didn't buy me.",
       "Then who's been getting my envelopes?"
     ]
   },

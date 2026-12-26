@@ -829,6 +829,11 @@
  },
  {
   "voice": "civilian",
+  "key": "at-home-the-police-have-a-583f39",
+  "text": "At home the police have a hat. Where's your hat?"
+ },
+ {
+  "voice": "civilian",
   "key": "at-my-house-92fec7",
   "text": "At my house.",
   "slots": [
@@ -1383,6 +1388,11 @@
  },
  {
   "voice": "civilian",
+  "key": "can-you-hold-this-its-just-a8bc2c",
+  "text": "Can you hold this? It's just a mic. Hold it closer."
+ },
+ {
+  "voice": "civilian",
   "key": "can-you-hurry-up-its-getting-36c63e",
   "text": "Can you hurry up? It's getting dark and the dog is getting ideas."
  },
@@ -1418,6 +1428,11 @@
   "voice": "civilian",
   "key": "can-you-move-a-little-youre-e6e9a4",
   "text": "Can you move a little? You're in the light."
+ },
+ {
+  "voice": "civilian",
+  "key": "can-you-scoot-over-its-beeping-637752",
+  "text": "Can you scoot over? It's beeping by your foot."
  },
  {
   "voice": "civilian",
@@ -1569,8 +1584,8 @@
  },
  {
   "voice": "civilian",
-  "key": "could-you-repeat-that-but-slower-3bc33c",
-  "text": "Could you repeat that, but slower, and with more mystery?"
+  "key": "could-you-say-that-again-a-7562df",
+  "text": "Could you say that again? A truck went by."
  },
  {
   "voice": "civilian",
@@ -1938,11 +1953,6 @@
  },
  {
   "voice": "civilian",
-  "key": "do-your-own-research-i-did-6ad449",
-  "text": "Do your own research. I did. It took nine minutes."
- },
- {
-  "voice": "civilian",
   "key": "does-anybody-know-which-coat-is-54b78b",
   "text": "Does anybody know which coat is mine?"
  },
@@ -2056,11 +2066,6 @@
   "slots": [
    "flamingo-violation/sister"
   ]
- },
- {
-  "voice": "civilian",
-  "key": "dont-mind-me-its-beeping-near-85f60f",
-  "text": "Don't mind me. It's beeping near you. Probably your badge."
  },
  {
   "voice": "civilian",
@@ -2310,11 +2315,6 @@
   "slots": [
    "case-union-party/neighbor"
   ]
- },
- {
-  "voice": "civilian",
-  "key": "episode-forty-one-the-officer-approaches-24912a",
-  "text": "Episode forty-one. The officer approaches. The tension is... palpable."
  },
  {
   "voice": "civilian",
@@ -2629,8 +2629,8 @@
  },
  {
   "voice": "civilian",
-  "key": "forty-one-nights-one-coupon-hes-726983",
-  "text": "Forty-one nights. One coupon. He's got a plant now."
+  "key": "forty-one-nights-he-used-a-73518e",
+  "text": "Forty-one nights. He used a coupon. He's got a plant in there now."
  },
  {
   "voice": "civilian",
@@ -6955,11 +6955,6 @@
  },
  {
   "voice": "civilian",
-  "key": "i-dont-have-a-license-i-c50301",
-  "text": "I don't have a license. I have a letter."
- },
- {
-  "voice": "civilian",
   "key": "i-dont-have-forty-on-me-461b21",
   "text": "I don't have forty on me.",
   "slots": [
@@ -7103,6 +7098,11 @@
   "slots": [
    "noise-complaint/kara"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "i-dont-need-a-license-ive-30dcd6",
+  "text": "I don't need a license. I've got a letter in the car that explains it."
  },
  {
   "voice": "civilian",
@@ -9639,6 +9639,14 @@
  },
  {
   "voice": "civilian",
+  "key": "im-just-waiting-on-somebody-20ac6f",
+  "text": "I'm just waiting on somebody.",
+  "slots": [
+   "bank-heist/ride"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "im-late-like-im-really-late-41539b",
   "text": "I'm late. Like, I'm really late."
  },
@@ -9665,8 +9673,8 @@
  },
  {
   "voice": "civilian",
-  "key": "im-looking-for-my-wedding-ring-3280b2",
-  "text": "I'm looking for my wedding ring. Different marriage."
+  "key": "im-looking-for-my-wedding-ring-a32821",
+  "text": "I'm looking for my wedding ring. She doesn't know yet."
  },
  {
   "voice": "civilian",
@@ -9719,11 +9727,6 @@
   "voice": "civilian",
   "key": "im-not-a-hostage-im-a-9d2153",
   "text": "I'm not a hostage. I'm a co-star. I am being paid in nachos."
- },
- {
-  "voice": "civilian",
-  "key": "im-not-a-reporter-im-a-e39003",
-  "text": "I'm not a reporter. I'm a storyteller. With ads."
  },
  {
   "voice": "civilian",
@@ -9859,14 +9862,6 @@
  },
  {
   "voice": "civilian",
-  "key": "im-not-parked-im-waiting-00d6fa",
-  "text": "I'm not parked. I'm waiting.",
-  "slots": [
-   "bank-heist/ride"
-  ]
- },
- {
-  "voice": "civilian",
   "key": "im-not-pouring-it-123c27",
   "text": "I'm not pouring it.",
   "slots": [
@@ -9896,18 +9891,8 @@
  },
  {
   "voice": "civilian",
-  "key": "im-not-saying-its-aliens-im-aac0a5",
-  "text": "I'm not saying it's aliens. I'm saying Paid Leave PD has a lot of paid leave."
- },
- {
-  "voice": "civilian",
   "key": "im-not-selling-anything-im-just-c7440e",
   "text": "I'm not selling anything. I'm just telling you what I did."
- },
- {
-  "voice": "civilian",
-  "key": "im-not-standing-here-im-traveling-2dd295",
-  "text": "I'm not standing here. I'm traveling."
  },
  {
   "voice": "civilian",
@@ -9929,6 +9914,11 @@
   "slots": [
    "unit14"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "im-not-surprised-can-you-write-3c1eac",
+  "text": "I'm not surprised. Can you write that down? That I said that?"
  },
  {
   "voice": "civilian",
@@ -10281,6 +10271,11 @@
  },
  {
   "voice": "civilian",
+  "key": "im-traveling-you-cant-stop-somebody-8308ca",
+  "text": "I'm traveling. You can't stop somebody that's traveling."
+ },
+ {
+  "voice": "civilian",
   "key": "im-under-a-doctors-care-668202",
   "text": "I'm under a doctor's care."
  },
@@ -10328,11 +10323,6 @@
   "slots": [
    "case-duck-pond-accords/jogger"
   ]
- },
- {
-  "voice": "civilian",
-  "key": "in-my-country-the-police-also-db5566",
-  "text": "In my country, the police also do this. Similar, but with hats."
  },
  {
   "voice": "civilian",
@@ -11429,6 +11419,11 @@
   "voice": "civilian",
   "key": "its-a-parking-warning-officer-nine-0e877b",
   "text": "It's a parking warning, officer. Nine pages about a parking warning."
+ },
+ {
+  "voice": "civilian",
+  "key": "its-a-podcast-its-about-this-6e2995",
+  "text": "It's a podcast. It's about this street, actually. There was a murder."
  },
  {
   "voice": "civilian",
@@ -12783,6 +12778,11 @@
  },
  {
   "voice": "civilian",
+  "key": "look-it-up-im-serious-its-061a5c",
+  "text": "Look it up. I'm serious. It's all on there, look it up."
+ },
+ {
+  "voice": "civilian",
   "key": "lord-lord-lord-okay-im-going-f2b6c5",
   "text": "Lord, Lord, Lord. Okay. I'm going inside.",
   "slots": [
@@ -13239,6 +13239,11 @@
   "slots": [
    "bake-sale/pizza"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "no-im-not-a-reporter-i-3317f0",
+  "text": "No, I'm not a reporter. I work at the dentist."
  },
  {
   "voice": "civilian",
@@ -14709,6 +14714,11 @@
  },
  {
   "voice": "civilian",
+  "key": "okay-so-im-here-with-an-269c41",
+  "text": "Okay, so I'm here with an officer. He's, um. He's just standing there."
+ },
+ {
+  "voice": "civilian",
   "key": "okay-so-is-it-do-i-ef1652",
   "text": "Okay. So is it, do I use a different one, or-",
   "slots": [
@@ -16134,8 +16144,8 @@
  },
  {
   "voice": "civilian",
-  "key": "so-what-happened-you-can-tell-368914",
-  "text": "So what happened? You can tell me. I'm basically a detective."
+  "key": "so-what-happened-you-can-tell-556ffc",
+  "text": "So what happened? You can tell me. I won't say anything."
  },
  {
   "voice": "civilian",
@@ -16346,11 +16356,6 @@
   "voice": "civilian",
   "key": "speak-now-pig-0cac55",
   "text": "Speak now, pig!"
- },
- {
-  "voice": "civilian",
-  "key": "sponsored-by-a-mattress-the-officer-3615d3",
-  "text": "Sponsored by a mattress. The officer is not sponsored. Yet."
  },
  {
   "voice": "civilian",
@@ -17116,11 +17121,6 @@
    "case-do-not-disturb/sister",
    "checkout-time/sister"
   ]
- },
- {
-  "voice": "civilian",
-  "key": "thats-not-a-fire-hydrant-thats-8d9804",
-  "text": "That's not a fire hydrant. That's a listening device for dogs."
  },
  {
   "voice": "civilian",
@@ -18535,6 +18535,11 @@
  },
  {
   "voice": "civilian",
+  "key": "this-is-a-good-spot-people-d165ab",
+  "text": "This is a good spot. People drop all kinds of stuff around here."
+ },
+ {
+  "voice": "civilian",
   "key": "this-is-a-peaceful-riot-0067ed",
   "text": "This is a peaceful riot!"
  },
@@ -18561,11 +18566,6 @@
  },
  {
   "voice": "civilian",
-  "key": "this-is-going-to-be-a-a8c73c",
-  "text": "This is going to be a six-part series. You're in part four."
- },
- {
-  "voice": "civilian",
   "key": "this-is-my-home-too-5fd391",
   "text": "This is my home too!"
  },
@@ -18576,11 +18576,6 @@
   "slots": [
    "bank-heist/customer"
   ]
- },
- {
-  "voice": "civilian",
-  "key": "this-is-the-best-spot-in-0081c2",
-  "text": "This is the best spot in town. Lot of dropped keys around police."
  },
  {
   "voice": "civilian",
@@ -20175,11 +20170,6 @@
  },
  {
   "voice": "civilian",
-  "key": "write-down-that-im-not-surprised-e078bf",
-  "text": "Write down that I'm not surprised. Underline it."
- },
- {
-  "voice": "civilian",
   "key": "wrong-bucket-wrong-bucket-1b5550",
   "text": "Wrong bucket! Wrong bucket!",
   "slots": [
@@ -20537,6 +20527,11 @@
  },
  {
   "voice": "civilian",
+  "key": "you-ever-see-a-baby-pigeon-473456",
+  "text": "You ever see a baby pigeon? No. Nobody has. Ask yourself why."
+ },
+ {
+  "voice": "civilian",
   "key": "you-fix-five-and-you-do-8e2de9",
   "text": "You fix five, and you do my carpet, and you're out of here Sunday.",
   "slots": [
@@ -20581,6 +20576,11 @@
   "slots": [
    "walkon/gymGuy"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "you-guys-get-paid-to-stay-fae6b2",
+  "text": "You guys get paid to stay home. Where do they send you? Where do you really go?"
  },
  {
   "voice": "civilian",
@@ -20657,11 +20657,6 @@
   "slots": [
    "grill-incident/otherMan"
   ]
- },
- {
-  "voice": "civilian",
-  "key": "you-know-who-else-had-a-48fea7",
-  "text": "You know who else had a bodycam? Birds. Think about it."
  },
  {
   "voice": "civilian",
@@ -20744,6 +20739,11 @@
   "slots": [
    "case-the-will/grandson"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "you-see-that-hydrant-they-put-d8b730",
+  "text": "You see that hydrant? They put that in at night. Who does that at night?"
  },
  {
   "voice": "civilian",
@@ -27083,16 +27083,6 @@
  },
  {
   "voice": "driver",
-  "key": "a-friends-basically-obviously-ef0219",
-  "text": "A friend's. Basically. Obviously."
- },
- {
-  "voice": "driver",
-  "key": "a-friends-basically-why-f38c6a",
-  "text": "A friend's. Basically. Why?"
- },
- {
-  "voice": "driver",
   "key": "a-friends-house-e145ca",
   "text": "A friend's house."
  },
@@ -27429,13 +27419,13 @@
  },
  {
   "voice": "driver",
-  "key": "a-pitcher-maybe-two-maybe-22abf7",
-  "text": "A pitcher. Maybe two. Maybe."
+  "key": "a-pitcher-maybe-two-and-some-bc64dd",
+  "text": "A pitcher. Maybe two. And some water."
  },
  {
   "voice": "driver",
-  "key": "a-pitcher-maybe-two-mostly-water-2c7405",
-  "text": "A pitcher. Maybe two. Mostly water. Water-adjacent."
+  "key": "a-pitcher-maybe-two-maybe-22abf7",
+  "text": "A pitcher. Maybe two. Maybe."
  },
  {
   "voice": "driver",
@@ -30642,6 +30632,11 @@
  },
  {
   "voice": "driver",
+  "key": "alright-alright-but-im-not-talking-4d3479",
+  "text": "Alright. Alright. But I'm not talking to the Mayor."
+ },
+ {
+  "voice": "driver",
   "key": "alright-alright-dear-you-win-e259b2",
   "text": "Alright. Alright, dear. You win.",
   "slots": [
@@ -30932,11 +30927,6 @@
   "voice": "driver",
   "key": "alright-dont-put-it-in-a-9f5d09",
   "text": "Alright. Don't put it in a report. Put it in a memo."
- },
- {
-  "voice": "driver",
-  "key": "alright-for-the-duck-not-for-41bf16",
-  "text": "Alright. For the duck. Not for the Mayor."
  },
  {
   "voice": "driver",
@@ -31368,11 +31358,6 @@
  },
  {
   "voice": "driver",
-  "key": "alright-its-a-friends-basically-b4219a",
-  "text": "Alright. It's a friend's. Basically."
- },
- {
-  "voice": "driver",
   "key": "alright-its-a-little-better-645956",
   "text": "Alright. It's a little better."
  },
@@ -31388,8 +31373,8 @@
  },
  {
   "voice": "driver",
-  "key": "alright-its-borrowed-long-term-54b251",
-  "text": "Alright. It's borrowed. Long-term."
+  "key": "alright-its-borrowed-im-giving-it-236bd8",
+  "text": "Alright. It's borrowed. I'm giving it back."
  },
  {
   "voice": "driver",
@@ -31415,6 +31400,11 @@
   "voice": "driver",
   "key": "alright-its-my-dads-da0e3e",
   "text": "Alright. It's my dad's."
+ },
+ {
+  "voice": "driver",
+  "key": "alright-its-my-friends-he-knows-9053db",
+  "text": "Alright. It's my friend's. He knows I've got it."
  },
  {
   "voice": "driver",
@@ -32442,6 +32432,61 @@
  },
  {
   "voice": "driver",
+  "key": "are-you-the-one-that-got-3146c0",
+  "text": "Are you the one that got knocked out? It's on my phone."
+ },
+ {
+  "voice": "driver",
+  "key": "are-you-the-one-that-ran-47180f",
+  "text": "Are you the one that ran that guy over?"
+ },
+ {
+  "voice": "driver",
+  "key": "are-you-the-one-that-shot-657d2a",
+  "text": "Are you the one that shot that guy?"
+ },
+ {
+  "voice": "driver",
+  "key": "are-you-the-one-that-shot-7d906d",
+  "text": "Are you the one that shot the guy at the gas station?"
+ },
+ {
+  "voice": "driver",
+  "key": "are-you-the-one-that-sprayed-503149",
+  "text": "Are you the one that sprayed that guy? They said he's still crying."
+ },
+ {
+  "voice": "driver",
+  "key": "are-you-the-one-that-tased-0c4a74",
+  "text": "Are you the one that tased that guy?"
+ },
+ {
+  "voice": "driver",
+  "key": "are-you-the-one-that-tased-330d97",
+  "text": "Are you the one that tased the guy in his underwear?"
+ },
+ {
+  "voice": "driver",
+  "key": "are-you-the-one-that-tased-3e3cdb",
+  "text": "Are you the one that tased the guy at the gas station?"
+ },
+ {
+  "voice": "driver",
+  "key": "are-you-the-one-that-tased-8f01e0",
+  "text": "Are you the one that tased the guy at the donut place?"
+ },
+ {
+  "voice": "driver",
+  "key": "are-you-the-one-that-tased-a2376d",
+  "text": "Are you the one that tased the guy at the Anchor? I was gonna go there tonight."
+ },
+ {
+  "voice": "driver",
+  "key": "are-you-the-one-that-tased-b74a87",
+  "text": "Are you the one that tased the guy over a grill?"
+ },
+ {
+  "voice": "driver",
   "key": "are-you-waiting-for-something-is-6acada",
   "text": "Are you waiting for something? Is someone coming?"
  },
@@ -33064,8 +33109,8 @@
  },
  {
   "voice": "driver",
-  "key": "beers-and-shots-i-lost-count-850bd4",
-  "text": "Beers. And shots. I lost count around the shots. Mostly water. Water-adjacent."
+  "key": "beers-and-shots-i-lost-count-8ef3f5",
+  "text": "Beers. And shots. I lost count around the shots. And some water."
  },
  {
   "voice": "driver",
@@ -33256,13 +33301,13 @@
  },
  {
   "voice": "driver",
-  "key": "borrowed-long-term-obviously-e366c5",
-  "text": "Borrowed. Long-term. Obviously."
+  "key": "borrowed-im-giving-it-back-obviously-af3da6",
+  "text": "Borrowed. I'm giving it back. Obviously."
  },
  {
   "voice": "driver",
-  "key": "borrowed-long-term-why-ac4d38",
-  "text": "Borrowed. Long-term. Why?"
+  "key": "borrowed-im-giving-it-back-why-9b40ee",
+  "text": "Borrowed. I'm giving it back. Why?"
  },
  {
   "voice": "driver",
@@ -34612,6 +34657,11 @@
   "voice": "driver",
   "key": "can-you-make-sure-that-one-82c2b2",
   "text": "Can you make sure that one gets there? It's for Ethel."
+ },
+ {
+  "voice": "driver",
+  "key": "can-you-move-over-a-little-00ec5a",
+  "text": "Can you move over a little? I was looking there."
  },
  {
   "voice": "driver",
@@ -36537,6 +36587,11 @@
  },
  {
   "voice": "driver",
+  "key": "did-you-hit-a-guy-with-af3c02",
+  "text": "Did you hit a guy with your car today? That's what everybody's saying."
+ },
+ {
+  "voice": "driver",
   "key": "did-you-just-say-sorry-did-e2e6f2",
   "text": "Did you just say sorry? Did he just say sorry?"
  },
@@ -36567,6 +36622,16 @@
   "slots": [
    "hedge-feud/driver"
   ]
+ },
+ {
+  "voice": "driver",
+  "key": "did-you-tase-a-guy-in-3f750e",
+  "text": "Did you tase a guy in the duck pond? In the water?"
+ },
+ {
+  "voice": "driver",
+  "key": "did-you-tase-somebody-at-the-403f96",
+  "text": "Did you tase somebody at the bake sale? At the church?"
  },
  {
   "voice": "driver",
@@ -38383,8 +38448,8 @@
  },
  {
   "voice": "driver",
-  "key": "easy-for-you-to-say-youve-d16d44",
-  "text": "Easy for you to say, you've got pants."
+  "key": "easy-for-you-to-say-youre-9fe1a5",
+  "text": "Easy for you to say! You're dry!"
  },
  {
   "voice": "driver",
@@ -44459,6 +44524,11 @@
  },
  {
   "voice": "driver",
+  "key": "hang-on-are-you-the-cop-9390d0",
+  "text": "Hang on. Are you the cop from the thing? With the gun?"
+ },
+ {
+  "voice": "driver",
   "key": "hang-on-can-you-stand-more-530b8a",
   "text": "Hang on, can you stand more over here? It's just your belt. That's all they can see.",
   "slots": [
@@ -44749,13 +44819,13 @@
  },
  {
   "voice": "driver",
-  "key": "he-bought-the-contents-im-not-2858f2",
-  "text": "He bought the contents. I'm not contents."
+  "key": "he-bought-the-contents-im-the-88aff0",
+  "text": "He bought the contents! I'm the contents! You can't sell contents!"
  },
  {
   "voice": "driver",
-  "key": "he-bought-the-contents-im-the-88aff0",
-  "text": "He bought the contents! I'm the contents! You can't sell contents!"
+  "key": "he-bought-whats-in-here-he-31e6fe",
+  "text": "He bought what's in here. He didn't buy me."
  },
  {
   "voice": "driver",
@@ -44840,6 +44910,11 @@
   "slots": [
    "unit-13/driver"
   ]
+ },
+ {
+  "voice": "driver",
+  "key": "he-didnt-look-fine-e6b4b9",
+  "text": "He didn't look fine."
  },
  {
   "voice": "driver",
@@ -46772,6 +46847,11 @@
  },
  {
   "voice": "driver",
+  "key": "hey-is-it-true-you-tased-04caf8",
+  "text": "Hey, is it true you tased a guy today?"
+ },
+ {
+  "voice": "driver",
   "key": "hey-is-that-a-real-badge-b0adb3",
   "text": "Hey. Is that a real badge?"
  },
@@ -47746,8 +47826,8 @@
  },
  {
   "voice": "driver",
-  "key": "honestly-three-beers-four-small-ones-25405e",
-  "text": "Honestly? Three beers. Four. Small ones."
+  "key": "honestly-three-beers-maybe-four-85fc26",
+  "text": "Honestly? Three beers. Maybe four."
  },
  {
   "voice": "driver",
@@ -47956,6 +48036,11 @@
  },
  {
   "voice": "driver",
+  "key": "how-old-are-you-b24323",
+  "text": "How old are you?"
+ },
+ {
+  "voice": "driver",
   "key": "how-pink-636c75",
   "text": "How pink?",
   "slots": [
@@ -48011,6 +48096,11 @@
  },
  {
   "voice": "driver",
+  "key": "huh-looked-like-you-4d7f59",
+  "text": "Huh. Looked like you."
+ },
+ {
+  "voice": "driver",
   "key": "huh-so-the-computer-snitches-cool-a4cd61",
   "text": "...Huh. So the computer snitches. Cool."
  },
@@ -48023,6 +48113,11 @@
   "voice": "driver",
   "key": "huh-wha-whats-going-on-090d92",
   "text": "Huh? Wha... what's going on?"
+ },
+ {
+  "voice": "driver",
+  "key": "huh-you-looked-taller-in-the-c0966b",
+  "text": "Huh. You looked taller in the video."
  },
  {
   "voice": "driver",
@@ -48091,11 +48186,6 @@
  },
  {
   "voice": "driver",
-  "key": "i-am-calm-im-the-calm-c7a3e4",
-  "text": "I am calm! I'm the calm one!"
- },
- {
-  "voice": "driver",
   "key": "i-am-calm-its-stuck-4b76b8",
   "text": "I am calm! It's stuck!"
  },
@@ -48108,6 +48198,11 @@
   "voice": "driver",
   "key": "i-am-calm-my-voice-is-a6c756",
   "text": "I am calm. My voice is shot, that's all."
+ },
+ {
+  "voice": "driver",
+  "key": "i-am-calm-talk-to-him-c38971",
+  "text": "I am calm! Talk to him!"
  },
  {
   "voice": "driver",
@@ -48443,6 +48538,11 @@
   "voice": "driver",
   "key": "i-can-hear-you-im-on-59c099",
   "text": "I can hear you. I'm on the floor, I'm not deaf."
+ },
+ {
+  "voice": "driver",
+  "key": "i-can-hear-you-im-right-169e98",
+  "text": "I can hear you! I'm right here!"
  },
  {
   "voice": "driver",
@@ -51220,11 +51320,6 @@
  },
  {
   "voice": "driver",
-  "key": "i-have-a-tab-for-explanations-5ea3c4",
-  "text": "I have a tab for explanations."
- },
- {
-  "voice": "driver",
   "key": "i-have-a-whole-answer-you-07ea28",
   "text": "I have a whole answer. You won't like it."
  },
@@ -53375,6 +53470,11 @@
  },
  {
   "voice": "driver",
+  "key": "i-thought-you-got-hurt-didnt-65f3b1",
+  "text": "I thought you got hurt. Didn't you get hurt?"
+ },
+ {
+  "voice": "driver",
   "key": "i-thought-you-wanted-to-get-7678e2",
   "text": "I thought you wanted to get past me."
  },
@@ -53788,8 +53888,8 @@
  },
  {
   "voice": "driver",
-  "key": "i-was-calm-i-was-reading-9725a8",
-  "text": "I was calm. I was reading."
+  "key": "i-was-calm-i-was-reading-96270c",
+  "text": "I was calm. I was reading my book."
  },
  {
   "voice": "driver",
@@ -54918,11 +55018,6 @@
  },
  {
   "voice": "driver",
-  "key": "ill-be-here-obviously-e00dd1",
-  "text": "I'll be here. Obviously."
- },
- {
-  "voice": "driver",
   "key": "ill-be-honest-ive-had-better-83fe52",
   "text": "I'll be honest. I've had better mornings."
  },
@@ -55734,11 +55829,6 @@
  },
  {
   "voice": "driver",
-  "key": "im-calm-im-a-calm-person-6d06de",
-  "text": "I'm calm! I'm a calm person in a pond!"
- },
- {
-  "voice": "driver",
   "key": "im-calm-im-a-calm-tenant-7a3424",
   "text": "I'm calm. I'm a calm tenant."
  },
@@ -55751,6 +55841,11 @@
   "voice": "driver",
   "key": "im-calm-im-always-calm-look-0b6cf9",
   "text": "I'm calm. I'm always calm. Look at me."
+ },
+ {
+  "voice": "driver",
+  "key": "im-calm-im-always-calm-when-8fb1a3",
+  "text": "I'm calm. I'm always calm when I'm here."
  },
  {
   "voice": "driver",
@@ -55874,6 +55969,11 @@
  },
  {
   "voice": "driver",
+  "key": "im-calm-its-just-cold-in-148918",
+  "text": "I'm calm! It's just cold in here!"
+ },
+ {
+  "voice": "driver",
   "key": "im-calm-its-just-loud-in-189d0a",
   "text": "I'm calm. It's just loud in there."
  },
@@ -55896,6 +55996,11 @@
   "voice": "driver",
   "key": "im-calm-ive-been-calm-since-ff828d",
   "text": "I'm calm. I've been calm since 1994."
+ },
+ {
+  "voice": "driver",
+  "key": "im-calm-ive-been-yelling-prices-dfae43",
+  "text": "I'm calm! I've been yelling prices all day!"
  },
  {
   "voice": "driver",
@@ -55939,8 +56044,8 @@
  },
  {
   "voice": "driver",
-  "key": "im-calm-my-foots-not-0fa534",
-  "text": "I'm calm. My foot's not."
+  "key": "im-calm-my-foot-hurts-6241a2",
+  "text": "I'm calm. My foot hurts."
  },
  {
   "voice": "driver",
@@ -56014,18 +56119,8 @@
  },
  {
   "voice": "driver",
-  "key": "im-calm-this-is-my-selling-bae457",
-  "text": "I'm calm! This is my selling voice!"
- },
- {
-  "voice": "driver",
   "key": "im-calm-whos-not-calm-c32936",
   "text": "I'm calm. Who's not calm?"
- },
- {
-  "voice": "driver",
-  "key": "im-calm-youre-sweating-0ce948",
-  "text": "I'm calm. You're sweating."
  },
  {
   "voice": "driver",
@@ -56751,8 +56846,8 @@
  },
  {
   "voice": "driver",
-  "key": "im-gonna-say-no-but-in-113667",
-  "text": "I'm gonna say no, but in a nice way."
+  "key": "im-gonna-say-no-no-offense-157b47",
+  "text": "I'm gonna say no. No offense."
  },
  {
   "voice": "driver",
@@ -57535,11 +57630,6 @@
  },
  {
   "voice": "driver",
-  "key": "im-not-deaf-im-caffeinated-be6d5c",
-  "text": "I'm not deaf, I'm caffeinated!"
- },
- {
-  "voice": "driver",
   "key": "im-not-doing-anything-b2123f",
   "text": "I'm not doing anything!"
  },
@@ -57657,8 +57747,8 @@
  },
  {
   "voice": "driver",
-  "key": "im-not-driving-im-waiting-dcae7f",
-  "text": "I'm not driving. I'm waiting.",
+  "key": "im-not-driving-im-stopped-see-e7f2e1",
+  "text": "I'm not driving. I'm stopped. See?",
   "slots": [
    "stuck-at-crossing/driver"
   ]
@@ -58079,13 +58169,13 @@
  },
  {
   "voice": "driver",
-  "key": "im-not-mad-im-just-standing-dd73a4",
-  "text": "I'm not mad. I'm just standing here."
+  "key": "im-not-mad-do-i-look-95d7ad",
+  "text": "I'm not mad. Do I look mad?"
  },
  {
   "voice": "driver",
-  "key": "im-not-mad-im-right-3c561c",
-  "text": "I'm not mad. I'm right."
+  "key": "im-not-mad-im-just-standing-dd73a4",
+  "text": "I'm not mad. I'm just standing here."
  },
  {
   "voice": "driver",
@@ -58465,16 +58555,16 @@
  },
  {
   "voice": "driver",
-  "key": "im-not-upset-im-late-7ce8b9",
-  "text": "I'm not upset. I'm late."
- },
- {
-  "voice": "driver",
   "key": "im-not-upset-ive-got-the-4350c9",
   "text": "I'm not upset. I've got the ladder. I'm going home.",
   "slots": [
    "traffic-stop/driver#over"
   ]
+ },
+ {
+  "voice": "driver",
+  "key": "im-not-upset-ive-just-got-d03c2a",
+  "text": "I'm not upset. I've just got to be somewhere."
  },
  {
   "voice": "driver",
@@ -59007,6 +59097,11 @@
   "voice": "driver",
   "key": "im-staying-in-here-9a5d17",
   "text": "I'm staying in here."
+ },
+ {
+  "voice": "driver",
+  "key": "im-staying-right-here-95e463",
+  "text": "I'm staying right here."
  },
  {
   "voice": "driver",
@@ -59746,6 +59841,11 @@
   "slots": [
    "case-pump-three/driver"
   ]
+ },
+ {
+  "voice": "driver",
+  "key": "is-he-okay-good-5b6c9c",
+  "text": "Is he? Okay. Good."
  },
  {
   "voice": "driver",
@@ -60491,6 +60591,11 @@
  },
  {
   "voice": "driver",
+  "key": "is-that-the-car-is-that-050ddf",
+  "text": "Is that the car? Is that the one you hit him with?"
+ },
+ {
+  "voice": "driver",
   "key": "is-that-the-police-ronnie-its-674950",
   "text": "Is that the police? Ronnie, it's the police!",
   "slots": [
@@ -60555,6 +60660,11 @@
   "voice": "driver",
   "key": "is-the-camera-still-rolling-is-6a428e",
   "text": "Is the camera still rolling? Is it? Tell me it's rolling."
+ },
+ {
+  "voice": "driver",
+  "key": "is-the-dog-here-i-heard-e43357",
+  "text": "Is the dog here? I heard about the dog."
  },
  {
   "voice": "driver",
@@ -61960,11 +62070,6 @@
  },
  {
   "voice": "driver",
-  "key": "its-a-friends-basically-cfc8a5",
-  "text": "It's a friend's. Basically."
- },
- {
-  "voice": "driver",
   "key": "its-a-glass-its-just-a-9e9e76",
   "text": "It's a glass. It's just a glass."
  },
@@ -62664,8 +62769,8 @@
  },
  {
   "voice": "driver",
-  "key": "its-borrowed-long-term-7b1f22",
-  "text": "It's borrowed. Long-term."
+  "key": "its-borrowed-im-giving-it-back-54815e",
+  "text": "It's borrowed. I'm giving it back."
  },
  {
   "voice": "driver",
@@ -65969,6 +66074,11 @@
  },
  {
   "voice": "driver",
+  "key": "its-my-friends-he-knows-ive-543e94",
+  "text": "It's my friend's. He knows I've got it."
+ },
+ {
+  "voice": "driver",
   "key": "its-my-girls-58c48c",
   "text": "It's my girl's."
  },
@@ -66533,11 +66643,6 @@
   "voice": "driver",
   "key": "its-not-robbery-if-its-bread-c510c5",
   "text": "It's not robbery if it's bread!"
- },
- {
-  "voice": "driver",
-  "key": "its-not-robbery-its-a-benefit-9b87d8",
-  "text": "It's not robbery. It's a benefit."
  },
  {
   "voice": "driver",
@@ -69635,6 +69740,11 @@
  },
  {
   "voice": "driver",
+  "key": "just-one-beer-and-some-water-054031",
+  "text": "Just one beer. And some water."
+ },
+ {
+  "voice": "driver",
   "key": "just-one-beer-e5e6d9",
   "text": "Just one beer."
  },
@@ -69642,11 +69752,6 @@
   "voice": "driver",
   "key": "just-one-beer-maybe-40b082",
   "text": "Just one beer. Maybe."
- },
- {
-  "voice": "driver",
-  "key": "just-one-beer-mostly-water-water-baf1fd",
-  "text": "Just one beer. Mostly water. Water-adjacent."
  },
  {
   "voice": "driver",
@@ -72461,8 +72566,8 @@
  },
  {
   "voice": "driver",
-  "key": "mine-mostly-97b47b",
-  "text": "Mine. Mostly.",
+  "key": "mine-most-of-its-mine-b49529",
+  "text": "Mine. Most of it's mine.",
   "slots": [
    "alley-prowler/driver"
   ]
@@ -73031,6 +73136,11 @@
  },
  {
   "voice": "driver",
+  "key": "my-cousin-sent-it-to-me-5288a8",
+  "text": "My cousin sent it to me. I watched it like nine times."
+ },
+ {
+  "voice": "driver",
   "key": "my-cousins-2afe0a",
   "text": "My cousin's.",
   "slots": [
@@ -73052,6 +73162,11 @@
   "voice": "driver",
   "key": "my-cousins-a-lawyer-5117cf",
   "text": "My cousin's a lawyer."
+ },
+ {
+  "voice": "driver",
+  "key": "my-cousins-at-the-motel-she-2997e6",
+  "text": "My cousin's at the motel. She said a cop tased a guy. Was that you?"
  },
  {
   "voice": "driver",
@@ -73255,6 +73370,16 @@
   "voice": "driver",
   "key": "my-friends-filming-this-ee0c6e",
   "text": "My friend's filming this."
+ },
+ {
+  "voice": "driver",
+  "key": "my-friends-he-knows-ive-got-35cf80",
+  "text": "My friend's. He knows I've got it. Obviously."
+ },
+ {
+  "voice": "driver",
+  "key": "my-friends-he-knows-ive-got-9b16f7",
+  "text": "My friend's. He knows I've got it. Why?"
  },
  {
   "voice": "driver",
@@ -75991,6 +76116,14 @@
  },
  {
   "voice": "driver",
+  "key": "no-see-thats-a-notice-youve-768a55",
+  "text": "No, see, that's a notice. You've been notified.",
+  "slots": [
+   "traffic-stop/driver#traveler"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "no-she-doesnt-16259c",
   "text": "No, she doesn't.",
   "slots": [
@@ -76244,11 +76377,6 @@
  },
  {
   "voice": "driver",
-  "key": "no-trust-me-no-377bc7",
-  "text": "No. Trust me. No."
- },
- {
-  "voice": "driver",
   "key": "no-wait-wait-3f401e",
   "text": "No, wait, wait."
  },
@@ -76341,6 +76469,11 @@
   "slots": [
    "case-union-party/driver"
   ]
+ },
+ {
+  "voice": "driver",
+  "key": "no-you-dont-want-to-do-a478d2",
+  "text": "No. You don't want to do that."
  },
  {
   "voice": "driver",
@@ -77359,11 +77492,6 @@
   "voice": "driver",
   "key": "not-without-a-warrant-fc443b",
   "text": "Not without a warrant."
- },
- {
-  "voice": "driver",
-  "key": "not-without-a-warrant-for-the-817ee7",
-  "text": "Not without a warrant for the fruit."
  },
  {
   "voice": "driver",
@@ -79222,8 +79350,8 @@
  },
  {
   "voice": "driver",
-  "key": "okay-a-couple-beers-but-im-f5523c",
-  "text": "Okay. A couple beers. But I'm fine to drive. Mostly."
+  "key": "okay-a-couple-beers-but-im-70893c",
+  "text": "Okay. A couple beers. But I'm fine to drive."
  },
  {
   "voice": "driver",
@@ -80575,6 +80703,11 @@
  },
  {
   "voice": "driver",
+  "key": "okay-im-just-asking-954f08",
+  "text": "Okay. I'm just asking."
+ },
+ {
+  "voice": "driver",
   "key": "okay-im-just-gonna-sit-down-65034e",
   "text": "Okay. I'm just gonna sit down.",
   "slots": [
@@ -80863,11 +80996,6 @@
  },
  {
   "voice": "driver",
-  "key": "okay-its-a-friends-basically-i-4688bb",
-  "text": "Okay, it's a friend's. Basically. I just didn't want trouble."
- },
- {
-  "voice": "driver",
   "key": "okay-its-a-little-short-753b74",
   "text": "Okay. It's a little short."
  },
@@ -80914,8 +81042,8 @@
  },
  {
   "voice": "driver",
-  "key": "okay-its-borrowed-long-term-i-c4b6ff",
-  "text": "Okay, it's borrowed. Long-term. I just didn't want trouble."
+  "key": "okay-its-borrowed-im-giving-it-63fafc",
+  "text": "Okay, it's borrowed. I'm giving it back. I just didn't want trouble."
  },
  {
   "voice": "driver",
@@ -80969,6 +81097,11 @@
   "voice": "driver",
   "key": "okay-its-my-dads-i-just-64acbb",
   "text": "Okay, it's my dad's. I just didn't want trouble."
+ },
+ {
+  "voice": "driver",
+  "key": "okay-its-my-friends-he-knows-107e10",
+  "text": "Okay, it's my friend's. He knows I've got it. I just didn't want trouble."
  },
  {
   "voice": "driver",
@@ -81305,8 +81438,8 @@
  },
  {
   "voice": "driver",
-  "key": "okay-nothing-but-im-fine-to-2b6c96",
-  "text": "Okay. Nothing. But I'm fine to drive. Mostly."
+  "key": "okay-nothing-but-im-fine-to-6a204d",
+  "text": "Okay. Nothing. But I'm fine to drive."
  },
  {
   "voice": "driver",
@@ -81779,6 +81912,11 @@
   "slots": [
    "free-refill/driver"
   ]
+ },
+ {
+  "voice": "driver",
+  "key": "okay-okay-im-gonna-keep-my-4c9ead",
+  "text": "Okay. Okay. I'm gonna keep my hands right here."
  },
  {
   "voice": "driver",
@@ -82989,6 +83127,11 @@
  },
  {
   "voice": "driver",
+  "key": "okay-thats-what-id-say-too-004f5f",
+  "text": "Okay. That's what I'd say, too."
+ },
+ {
+  "voice": "driver",
   "key": "okay-the-beer-was-me-it-7d3de6",
   "text": "Okay, the beer was me. It was a party."
  },
@@ -83211,8 +83354,8 @@
  },
  {
   "voice": "driver",
-  "key": "okay-three-beers-four-small-ones-f0c15f",
-  "text": "Okay. Three beers. Four. Small ones. But I'm fine to drive. Mostly."
+  "key": "okay-three-beers-maybe-four-but-e19dc9",
+  "text": "Okay. Three beers. Maybe four. But I'm fine to drive."
  },
  {
   "voice": "driver",
@@ -83251,8 +83394,8 @@
  },
  {
   "voice": "driver",
-  "key": "okay-two-margaritas-large-ones-but-c7c9ca",
-  "text": "Okay. Two margaritas. Large ones. But I'm fine to drive. Mostly."
+  "key": "okay-two-margaritas-large-ones-but-c2e0d2",
+  "text": "Okay. Two margaritas. Large ones. But I'm fine to drive."
  },
  {
   "voice": "driver",
@@ -83838,6 +83981,11 @@
  },
  {
   "voice": "driver",
+  "key": "one-beer-and-some-water-13bbd6",
+  "text": "One beer. And some water."
+ },
+ {
+  "voice": "driver",
   "key": "one-beer-bcdd5a",
   "text": "One beer."
  },
@@ -83850,11 +83998,6 @@
   "voice": "driver",
   "key": "one-beer-maybe-two-1d169b",
   "text": "One beer. Maybe two."
- },
- {
-  "voice": "driver",
-  "key": "one-beer-mostly-water-water-adjacent-611f38",
-  "text": "One beer. Mostly water. Water-adjacent."
  },
  {
   "voice": "driver",
@@ -88248,8 +88391,8 @@
  },
  {
   "voice": "driver",
-  "key": "shes-gonna-charge-me-for-the-13f92e",
-  "text": "She's gonna charge me for the towels!"
+  "key": "shes-gonna-charge-me-for-all-8a3855",
+  "text": "She's gonna charge me for all this!"
  },
  {
   "voice": "driver",
@@ -89649,6 +89792,16 @@
   "voice": "driver",
   "key": "somebody-get-this-on-video-6a5487",
   "text": "Somebody get this on video!"
+ },
+ {
+  "voice": "driver",
+  "key": "somebody-got-tased-at-the-laundromat-6c3ed7",
+  "text": "Somebody got tased at the laundromat. Was that you?"
+ },
+ {
+  "voice": "driver",
+  "key": "somebody-got-tased-earlier-was-that-150994",
+  "text": "Somebody got tased earlier. Was that you?"
  },
  {
   "voice": "driver",
@@ -91365,6 +91518,11 @@
  },
  {
   "voice": "driver",
+  "key": "that-shooting-before-was-that-you-2a8ad2",
+  "text": "That shooting before. Was that you? My phone's been going off all day."
+ },
+ {
+  "voice": "driver",
   "key": "that-sign-says-free-samples-i-33d374",
   "text": "That sign says 'free samples'. I interpreted it broadly."
  },
@@ -91466,13 +91624,13 @@
  },
  {
   "voice": "driver",
-  "key": "that-was-fireworks-it-was-for-772a44",
-  "text": "That was fireworks. It was for a client. Very festive."
+  "key": "that-was-fireworks-it-was-for-86aed4",
+  "text": "That was fireworks. It was for a client. We've got a permit. I can find it."
  },
  {
   "voice": "driver",
-  "key": "that-was-fireworks-it-was-for-79f7ab",
-  "text": "That was fireworks. It was for a client. We have a permit. Somewhere."
+  "key": "that-was-fireworks-it-was-for-920147",
+  "text": "That was fireworks. It was for a client. Ask anybody."
  },
  {
   "voice": "driver",
@@ -92805,14 +92963,6 @@
   "text": "That's not a little! Why'd you say a little?",
   "slots": [
    "traffic-stop/driver#nervous"
-  ]
- },
- {
-  "voice": "driver",
-  "key": "thats-not-a-plate-thats-a-460178",
-  "text": "That's not a plate. That's a notice.",
-  "slots": [
-   "traffic-stop/driver#traveler"
   ]
  },
  {
@@ -95570,6 +95720,11 @@
  },
  {
   "voice": "driver",
+  "key": "theres-a-video-man-253300",
+  "text": "There's a video, man."
+ },
+ {
+  "voice": "driver",
   "key": "theres-a-video-theres-a-guy-7a9966",
   "text": "There's a video. There's a guy who does it with his kid.",
   "slots": [
@@ -97013,6 +97168,11 @@
  },
  {
   "voice": "driver",
+  "key": "thirty-one-years-they-gave-me-1cc1e1",
+  "text": "Thirty-one years they gave me those. Now it's robbery?"
+ },
+ {
+  "voice": "driver",
   "key": "thirty-six-eb42b6",
   "text": "Thirty-six.",
   "slots": [
@@ -97466,8 +97626,8 @@
  },
  {
   "voice": "driver",
-  "key": "those-are-for-my-back-prescription-4cb312",
-  "text": "Those are for my back. Prescription. From a guy."
+  "key": "those-are-for-my-back-my-11ba53",
+  "text": "Those are for my back. My buddy gets them for me."
  },
  {
   "voice": "driver",
@@ -97544,38 +97704,38 @@
  },
  {
   "voice": "driver",
-  "key": "three-beers-four-small-ones-i-5f5c7c",
-  "text": "Three beers. Four. Small ones. I don't even like the taste."
- },
- {
-  "voice": "driver",
-  "key": "three-beers-four-small-ones-i-8f7c43",
-  "text": "Three beers. Four. Small ones. I know my limits."
- },
- {
-  "voice": "driver",
-  "key": "three-beers-four-small-ones-it-c36eb7",
-  "text": "Three beers. Four. Small ones. It was a long day, man."
- },
- {
-  "voice": "driver",
   "key": "three-beers-four-small-ones-officer-876ba9",
   "text": "Three beers. Four. Small ones, officer."
  },
  {
   "voice": "driver",
-  "key": "three-beers-four-small-ones-smell-3c9d13",
-  "text": "Three beers. Four. Small ones. Smell my breath. Actually, don't."
+  "key": "three-beers-maybe-four-i-dont-cbd64c",
+  "text": "Three beers. Maybe four. I don't even like the taste."
  },
  {
   "voice": "driver",
-  "key": "three-beers-four-small-ones-that-aef875",
-  "text": "Three beers. Four. Small ones. That was a while ago, though."
+  "key": "three-beers-maybe-four-i-know-173779",
+  "text": "Three beers. Maybe four. I know my limits."
  },
  {
   "voice": "driver",
-  "key": "three-beers-four-small-ones-thats-200263",
-  "text": "Three beers. Four. Small ones. That's all."
+  "key": "three-beers-maybe-four-it-was-7c5d16",
+  "text": "Three beers. Maybe four. It was a long day, man."
+ },
+ {
+  "voice": "driver",
+  "key": "three-beers-maybe-four-smell-my-d0e5e9",
+  "text": "Three beers. Maybe four. Smell my breath. Actually, don't."
+ },
+ {
+  "voice": "driver",
+  "key": "three-beers-maybe-four-that-was-f68906",
+  "text": "Three beers. Maybe four. That was a while ago, though."
+ },
+ {
+  "voice": "driver",
+  "key": "three-beers-maybe-four-thats-all-8b177d",
+  "text": "Three beers. Maybe four. That's all."
  },
  {
   "voice": "driver",
@@ -100403,6 +100563,21 @@
  },
  {
   "voice": "driver",
+  "key": "was-that-you-at-the-bank-96303f",
+  "text": "Was that you at the bank? With the ski masks?"
+ },
+ {
+  "voice": "driver",
+  "key": "was-that-you-at-the-corner-5b8461",
+  "text": "Was that you at the corner store? With the taser?"
+ },
+ {
+  "voice": "driver",
+  "key": "was-that-your-dog-that-bit-2871ca",
+  "text": "Was that your dog that bit that guy?"
+ },
+ {
+  "voice": "driver",
   "key": "watch-the-shoulder-i-had-surgery-05a91e",
   "text": "Watch the shoulder! I had surgery!",
   "slots": [
@@ -100879,6 +101054,11 @@
  },
  {
   "voice": "driver",
+  "key": "well-thats-nicer-thank-you-70152f",
+  "text": "Well. That's nicer. Thank you."
+ },
+ {
+  "voice": "driver",
   "key": "well-thats-outside-42d49c",
   "text": "Well, that's outside.",
   "slots": [
@@ -101156,6 +101336,11 @@
   "slots": [
    "case-the-will/driver"
   ]
+ },
+ {
+  "voice": "driver",
+  "key": "were-you-at-that-thing-in-1f0855",
+  "text": "Were you at that thing in the office park? I heard it from my house."
  },
  {
   "voice": "driver",
@@ -102206,6 +102391,11 @@
   "voice": "driver",
   "key": "whats-that-light-on-you-cf4e54",
   "text": "What's that light on you?"
+ },
+ {
+  "voice": "driver",
+  "key": "whats-that-smell-is-that-pepper-b2d5c0",
+  "text": "What's that smell? Is that pepper spray? Did you spray somebody?"
  },
  {
   "voice": "driver",
@@ -107549,6 +107739,11 @@
  },
  {
   "voice": "driver",
+  "key": "you-already-explained-it-in-august-17a8df",
+  "text": "You already explained it. In August."
+ },
+ {
+  "voice": "driver",
   "key": "you-already-know-it-a33578",
   "text": "You already know it.",
   "slots": [
@@ -108864,11 +109059,6 @@
   "slots": [
    "bar-fight/driver"
   ]
- },
- {
-  "voice": "driver",
-  "key": "you-have-good-manners-eventually-33a444",
-  "text": "You have good manners. Eventually."
  },
  {
   "voice": "driver",
@@ -110782,11 +110972,6 @@
  },
  {
   "voice": "driver",
-  "key": "youre-standing-where-i-was-looking-270710",
-  "text": "You're standing where I was looking."
- },
- {
-  "voice": "driver",
   "key": "youre-stretching-the-handles-283225",
   "text": "You're stretching the handles."
  },
@@ -110922,11 +111107,6 @@
   "voice": "driver",
   "key": "youre-yelling-louder-than-we-were-891d84",
   "text": "You're yelling louder than we were!"
- },
- {
-  "voice": "driver",
-  "key": "youre-young-e06426",
-  "text": "You're young."
  },
  {
   "voice": "driver",
@@ -115189,6 +115369,11 @@
   "voice": "officer",
   "key": "hes-clear-no-weapons-c2f44f",
   "text": "He's clear. No weapons."
+ },
+ {
+  "voice": "officer",
+  "key": "hes-fine-hes-gonna-be-fine-a958e6",
+  "text": "He's fine. He's gonna be fine."
  },
  {
   "voice": "officer",
@@ -120804,6 +120989,11 @@
   "voice": "officer",
   "key": "no-sir-thats-what-the-license-1d0046",
   "text": "No, sir. That's what the license is for."
+ },
+ {
+  "voice": "officer",
+  "key": "no-that-was-another-unit-62c8c8",
+  "text": "No. That was another unit."
  },
  {
   "voice": "officer",

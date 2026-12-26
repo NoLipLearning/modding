@@ -79,7 +79,7 @@
     "refuse": [
       "No, sir. You're not going through my truck.",
       "I paid for this spot.",
-      "Not without a warrant for the fruit."
+      "Not without a warrant."
     ],
     "stall": ["Let me ring this lady up.", "One more sale.", "I've gotta cover these first."],
     "recording": [
@@ -97,7 +97,7 @@
       "Okay. You're alright.",
       "Yeah. Let me just turn the soft ones over."
     ],
-    "calmMeh": ["I'm calm! This is my selling voice!", "You'd be mad too.", "Don't pat me on the head."],
+    "calmMeh": ["I'm calm! I've been yelling prices all day!", "You'd be mad too.", "Don't pat me on the head."],
     "explainOk": ["Alright. That's fair. Sign comes down.", "I know. I know it.", "Okay. I'll take it off."],
     "explainNo": ["I paid for the day!", "She's got it in for me!", "Go ask the honey guy where he's from!"]
   },

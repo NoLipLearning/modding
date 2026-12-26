@@ -135,7 +135,7 @@
       "I can hear you. I've got the good one in."
     ],
     "calmOk": ["Alright. You're very kind.", "Alright, officer.", "Yes. Alright. I'll stand here."],
-    "calmMeh": ["I'm not upset. I'm late.", "I'm quite alright.", "I'd be calmer if I had the car."],
+    "calmMeh": ["I'm not upset. I've just got to be somewhere.", "I'm quite alright.", "I'd be calmer if I had the car."],
     "explainOk": [
       "Did they call about me? Oh, I'm sorry.",
       "I didn't mean to wake anybody.",

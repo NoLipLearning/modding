@@ -131,6 +131,57 @@ describe('patrol shift', () => {
     expect(s.radio.at(-1)!.text).toContain('clear');
   });
 
+  test('somebody at the next call has heard about it, until it has been brought up', () => {
+    const s = shift(9);
+    const next = () => {
+      untilOffer(s);
+      const c = pendingCall(s)!;
+      answer(s);
+      s.patrol.officers[0]!.pos = { x: c.at.x + 3, y: 0, z: c.at.z };
+      stepShift(s, idle(s));
+      return { c, w: shiftWorld(s) };
+    };
+    const over = (w: ReturnType<typeof shiftWorld>) => (endMission(w, 0, 'Test over.'), run(s, 0.5));
+    const one = next();
+    expect(one.w.opts.heardOf).toBeUndefined();
+    one.w.events.push({ t: one.w.t, type: 'tased' });
+    over(one.w);
+    const two = next();
+    expect(two.w.opts.heardOf).toEqual({ deed: 'tased', call: one.c.incidentId, n: one.c.n });
+    // He never got to it: it is still news at the next one. Once said, it is not.
+    over(two.w);
+    const three = next();
+    expect(three.w.opts.heardOf).toEqual(two.w.opts.heardOf);
+    three.w.scene!.heard = {};
+    over(three.w);
+    expect(one.c.broughtUp).toBe(true);
+  });
+
+  test('two stops alike: the one that was brought up is done, not the other', () => {
+    const s = shift(9);
+    const next = () => {
+      untilOffer(s);
+      const c = pendingCall(s)!;
+      answer(s);
+      s.patrol.officers[0]!.pos = { x: c.at.x + 3, y: 0, z: c.at.z };
+      stepShift(s, idle(s));
+      return { c, w: shiftWorld(s) };
+    };
+    const over = (w: ReturnType<typeof shiftWorld>) => (endMission(w, 0, 'Test over.'), run(s, 0.5));
+    const quiet = next();
+    over(quiet.w);
+    const loud = next();
+    loud.w.events.push({ t: loud.w.t, type: 'tased' });
+    over(loud.w);
+    // Stops the player makes himself are all "traffic-stop".
+    quiet.c.incidentId = loud.c.incidentId;
+    const last = next();
+    last.w.scene!.heard = {};
+    over(last.w);
+    expect(loud.c.broughtUp).toBe(true);
+    expect(quiet.c.broughtUp).toBeUndefined();
+  });
+
   test('backup called on a shift call comes, and stays behind when you clear', () => {
     const s = shift(9);
     untilOffer(s);

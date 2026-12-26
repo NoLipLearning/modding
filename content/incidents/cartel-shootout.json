@@ -358,7 +358,7 @@
       "Okay. That's reasonable."
     ],
     "calmMeh": [
-      "I am calm! I'm the calm one!",
+      "I am calm! Talk to him!",
       "You try having my week!",
       "I'll be calm when everybody else is calm!"
     ],
@@ -500,7 +500,7 @@
         "text": "What was the shooting about?",
         "fact": "why",
         "truth": ["{claim}.", "{claim}. It's been a rough quarter."],
-        "lie": ["{claim}.", "{claim}. We have a permit. Somewhere.", "{claim}. Very festive."]
+        "lie": ["{claim}.", "{claim}. We've got a permit. I can find it.", "{claim}. Ask anybody."]
       },
       {
         "id": "license",

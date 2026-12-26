@@ -2736,7 +2736,7 @@
             },
             {
               "who": "ride",
-              "say": "I'm not parked. I'm waiting.",
+              "say": "I'm just waiting on somebody.",
               "acting": "irritated, whoa@waiting"
             },
             {

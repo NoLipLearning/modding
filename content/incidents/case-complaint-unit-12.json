@@ -130,14 +130,14 @@
     "calmMeh": [
       "I'm always calm. Look at my handwriting.",
       "Don't tell me to be calm, tell me when the chair gets fixed.",
-      "I'm calm. You're sweating."
+      "I'm calm. I'm always calm when I'm here."
     ],
     "explainOk": [
       "I see. That does change section C.",
       "I hadn't considered that.",
       "Alright. I'll take out the part about your tone."
     ],
-    "explainNo": ["That's what unit nine said.", "I have a tab for explanations.", "The number's the number."]
+    "explainNo": ["That's what unit nine said.", "You already explained it. In August.", "The number's the number."]
   },
   "civilians": {
     "neighbor": {

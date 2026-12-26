@@ -1,3 +1,4 @@
+import type { HeardOf } from './dialogue/heardOf';
 import type { SceneState } from './scene';
 import type { OfficerJump } from './jump';
 import type { Closing } from './closing';
@@ -197,6 +198,8 @@ export type WorldOpts = {
   mods?: readonly ModId[];
   /** Story vars pinned for this run (an on-view stop is always for speeding), over the rolled ones. */
   storyVars?: Record<string, string>;
+  /** What the officers did at an earlier call of the shift: somebody here has heard (dialogue/heardOf.ts). */
+  heardOf?: HeardOf;
   /** Pins the main suspect's temperament (calm, nervous, drunk, hostile) instead of rolling one. */
   temper?: Temper;
   /** Pins the driver's personality (content/dialogue/personalities.json) instead of rolling one. */

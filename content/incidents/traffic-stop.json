@@ -479,7 +479,7 @@
           "car": ["mine"],
           "stash": ["nothing"],
           "found": [""],
-          "drank": ["a couple beers", "three beers. Four. Small ones.", "two margaritas. Large ones."],
+          "drank": ["a couple beers", "three beers. Maybe four.", "two margaritas. Large ones."],
           "smell": ["Smells of alcohol"],
           "drunk": ["yes"],
           "status": ["Everything's in order"],
@@ -565,7 +565,7 @@
           "ofirst": ["Gloria", "Walt", "Ahmed", "Priya"],
           "olast": ["Brennan", "Okafor", "Duarte", "Whitfield"],
           "owner": ["{ofirst} {olast}"],
-          "car": ["my cousin's", "a friend's. Basically.", "borrowed. Long-term."],
+          "car": ["my cousin's", "my friend's. He knows I've got it.", "borrowed. I'm giving it back."],
           "stash": ["nothing"],
           "found": [""],
           "drank": ["nothing"],
@@ -667,7 +667,7 @@
           "tests": "{testResult}"
         },
         "callout": "I can smell it on you. How much have you had?",
-        "confess": ["Okay. {truth}. But I'm fine to drive. Mostly.", "{truth}. It was a long day, man."]
+        "confess": ["Okay. {truth}. But I'm fine to drive.", "{truth}. It was a long day, man."]
       },
       {
         "id": "stash",
@@ -685,7 +685,7 @@
         "callout": "Nothing, huh? Then what's this in your jacket?",
         "confess": [
           "That's... not mine. Okay, it's mine.",
-          "Those are for my back. Prescription. From a guy."
+          "Those are for my back. My buddy gets them for me."
         ]
       },
       {
@@ -3995,7 +3995,7 @@
           "steps": [
             {
               "who": "driver",
-              "say": "That's not a plate. That's a notice.",
+              "say": "No, see, that's a notice. You've been notified.",
               "acting": "smug, noNo"
             }
           ],
