@@ -1,4 +1,4 @@
-import { stopPose } from './streetStop';
+import { inCuffs, stopPose } from './streetStop';
 import { postPose } from './residents';
 import { emsFrame } from './ems';
 import { HANDLER, bodyFrame } from './bodies';
@@ -124,6 +124,7 @@ function suspectFrame(w: World, d: Driver, startedDown = false): Frame['driver']
     ...(d.gunOut && d.big ? { big: d.big } : {}),
     knifeOut: d.knifeOut,
     phoneOut: d.phoneOut,
+    ...(d.state === 'cuffed' ? { cuffs: true as const } : {}),
     doorAngle: d.doorAngle,
     ...(d.state === 'in_car' || d.loaded || slumps ? { inCar: true as const } : {}),
     ...(seat !== undefined ? { seatYaw: seat } : {}),
@@ -395,7 +396,7 @@ export function recordFrame(world: World): void {
       ? {
           walkers: world.walkers.map((w, i) => {
             const pose =
-              stopPose(w) ?? crowdPose(w) ?? postPose(world.level, w) ?? workPose(w) ?? lifePose(w);
+              stopPose(w, world) ?? crowdPose(w) ?? postPose(world.level, w) ?? workPose(w) ?? lifePose(w);
             return {
               pos: { ...w.pos },
               yaw: w.yaw,
@@ -403,6 +404,7 @@ export function recordFrame(world: World): void {
               ...(w.down ? { down: true } : {}),
               ...(w.job !== undefined ? { job: w.job } : {}),
               ...(pose ? { pose } : {}),
+              ...(inCuffs(w) ? { cuffs: true as const } : {}),
               ...(w.ride !== undefined ? { ride: w.ride } : {}),
               ...(w.post ? { who: w.post.id } : {}),
               ...(w.up ? { up: w.up } : {}),

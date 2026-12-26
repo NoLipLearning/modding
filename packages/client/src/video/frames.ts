@@ -153,6 +153,7 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
               phase: lerp(w.phase, n.phase, k),
               ...(w.down ? { down: true } : {}),
               ...(w.pose ? { pose: w.pose } : {}),
+              ...(w.cuffs ? { cuffs: true as const } : {}),
               ...(w.job !== undefined ? { job: w.job } : {}),
               ...(w.who ? { who: w.who } : {}),
               ...(w.up ? { up: w.up } : {}),

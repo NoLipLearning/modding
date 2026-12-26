@@ -162,6 +162,8 @@ function carParts(k: Kit, type: TrafficType, police: boolean): void {
   underCar(k);
   // Greenhouse: roof, pillars (the B-pillar blacked out), glass.
   k.box('paint', 1.56, 0.07, ft - rt + 0.18, 0, roof - 0.035, (ft + rt) / 2);
+  // Pressed up a little in the middle, or it is a slab. A patrol car has its number there.
+  if (!police) k.box('paint', 1.3, 0.02, ft - rt - 0.08, 0, roof + 0.008, (ft + rt) / 2);
   for (const s of [-1, 1]) {
     k.strut('paint', V(s * 0.82, BELT, fb), V(s * 0.72, top, ft), 0.07, 0.07);
     k.strut('paint', V(s * 0.82, BELT, rb), V(s * 0.72, top, rt), 0.1, 0.07);
@@ -178,6 +180,28 @@ function carParts(k: Kit, type: TrafficType, police: boolean): void {
   k.quad('glass', V(-0.8, 0.97, fb), V(0.8, 0.97, fb), V(0.71, gy, ft), V(-0.71, gy, ft), V(0, 0.5, 1));
   k.quad('glass', V(-0.8, 0.97, rb), V(0.8, 0.97, rb), V(0.71, gy, rt), V(-0.71, gy, rt), V(0, 0.4, -1));
   k.box('trim', 1.6, 0.04, 0.1, 0, 0.975, fb + 0.06);
+  // Light on the windscreen (on the passenger's half, clear of the driver's face), and two wipers on it.
+  const pane = (x: number, u: number) =>
+    V(x * (1 - 0.11 * u), 0.97 + (gy - 0.97) * u + 0.006, fb + (ft - fb) * u + 0.018);
+  for (const [x, wide] of [
+    [-0.62, 0.11],
+    [-0.45, 0.045],
+  ] as const)
+    k.quad(
+      'glint',
+      pane(x, 0.12),
+      pane(x + wide, 0.12),
+      pane(x + wide + 0.26, 0.88),
+      pane(x + 0.26, 0.88),
+      V(0, 0.5, 1),
+    );
+  for (const x of [-0.6, 0.12]) k.strut('trim', pane(x, 0.03), pane(x + 0.5, 0.14), 0.02, 0.02);
+  // The gaps round the hood and the trunk lid.
+  for (const s of [-1, 1]) {
+    k.strut('trim', V(s * 0.7, 0.957, 1.12), V(s * 0.68, 0.939, 1.6), 0.014, 0.014);
+    k.strut('trim', V(s * 0.68, 0.939, 1.6), V(s * 0.655, 0.9, 2.05), 0.014, 0.014);
+  }
+  k.box('trim', 1.31, 0.014, 0.014, 0, 0.9, 2.05);
   if (type === 'hatch') {
     // Cargo floor behind the back seat, a roof spoiler and a wiper.
     k.box('trim', 1.5, 0.01, 0.8, 0, BELT + 0.006, -1.78);
@@ -191,7 +215,7 @@ function carParts(k: Kit, type: TrafficType, police: boolean): void {
     for (const s of [-1, 1]) k.box('paint', 0.1, 0.41, 0.84, s * 0.82, 1.035, -1.93, 0, s * 0.087, 0);
     k.box('paint', 1.68, 0.41, 0.07, 0, 1.035, -2.33);
     k.box('trim', 1.7, 0.04, 0.12, 0, 1.25, -2.33);
-    k.box('paint', 0.6, 0.05, 0.9, 0, 0.99, 1.6);
+    k.box('paint', 0.6, 0.07, 0.84, 0, 0.946, 1.58, 0.07);
     k.box('trim', 1.7, 0.1, 0.04, 0, 1.0, rt - 0.07);
   }
   // Patrol cars retain the original solid body.
@@ -199,7 +223,7 @@ function carParts(k: Kit, type: TrafficType, police: boolean): void {
   for (const z of [2.3, -2.3]) {
     k.box('bumper', 1.5, 0.22, 0.2, 0, 0.46, z);
     for (const s of [-1, 1])
-      k.box('bumper', 0.4, 0.22, 0.2, s * 0.8, 0.46, z * 0.955, 0, s * 0.5 * Math.sign(z), 0);
+      k.box('bumper', 0.42, 0.24, 0.3, s * 0.79, 0.46, z * 0.955, 0, s * 0.5 * Math.sign(z), 0);
     k.box('dark', 1.4, 0.06, 0.1, 0, 0.35, z * 1.005);
   }
   k.box('dark', 1.0, 0.17, 0.08, 0, 0.67, 2.35);

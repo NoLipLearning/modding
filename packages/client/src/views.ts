@@ -418,6 +418,7 @@ function placeSuspect(
   }
   h.fitRoof(f.t, !!d.inCar && !d.ragdoll);
   h.setLost(d.lost);
+  h.setCuffs(!!d.cuffs);
   h.setPants(!!d.pantsDown);
   h.update(f.t);
   h.gun.visible = d.gunOut;
@@ -1291,6 +1292,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           walkerBlend[i] = pose as number[];
         }
         h.phone.visible = !w.down && w.pose === 'holdPhone';
+        h.smoke.visible = !w.down && (w.pose === 'smoke' || w.pose === 'drag');
+        h.setCuffs(!!w.cuffs);
         // Somebody hit lies hurt; what everyone still up makes of it comes from the sim.
         drawOther(h, walkerWho(i), f, 401 + i, {
           pose,

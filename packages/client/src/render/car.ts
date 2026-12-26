@@ -57,6 +57,7 @@ let shared: {
   push: THREE.Material;
   glass: THREE.Material;
   /** The work truck's wind-up window: enough sky in it to see that it is shut. */
+  glint: THREE.Material;
   pane: THREE.Material;
   white: THREE.Material;
   bumper: THREE.Material;
@@ -99,8 +100,8 @@ let activeLivery = 'classic';
 const SUV_LIVERY: Livery = {
   ...LIVERIES[0]!,
   id: 'patrolSuv',
-  paint: 0x0b0c0f,
-  door: 0x0b0c0f,
+  paint: 0x151922,
+  door: 0x151922,
   ground: '#12151f',
   ink: '#e8c25a',
   accent: '#8d9098',
@@ -135,7 +136,7 @@ function mats() {
     rubber: std(0x0b0b0d, 0.9),
     amber: toon(0xff9a1a, { emissive: 0xff8010, emissiveIntensity: 0.5 }),
     clear: toon(0xe4ecff, { emissive: 0xcfdcff, emissiveIntensity: 0.4 }),
-    push: std(0x15161a, 0.6, 0.4),
+    push: std(0x3a3f4a, 0.6, 0.4),
     // Clear enough to see the seats, dash and driver through (playtest: at 0.9 metalness and
     // 0.42 opacity the windows read as solid black panels, so the interiors looked solid).
     glass: toonUnique({
@@ -148,6 +149,7 @@ function mats() {
       // Faces and blood are see-through pictures too: glass that writes depth wipes them off whoever is behind it.
       depthWrite: false,
     }),
+    glint: toonUnique({ color: 0xe4f2ff, raw: true, transparent: true, opacity: 0.42, depthWrite: false }),
     pane: toonUnique({ color: 0x9fc0d8, raw: true, transparent: true, opacity: 0.34, depthWrite: false }),
     white: std(0xf2f3f6, 0.35, 0.4),
     // The work truck's: blacked-out back glass, a primer panel, the strap and tape holding it together.
@@ -242,6 +244,8 @@ function buildTrunk(
   lid.position.set(0, DECK + 0.012, -1.62);
   g.add(lid);
   mesh(new THREE.BoxGeometry(1.58, 0.04, 0.72), paint, { x: 0, y: 0.02, z: -0.36 }, lid);
+  // Its back edge comes down over the tail, which slopes away under it.
+  mesh(new THREE.BoxGeometry(1.5, 0.1, 0.04), paint, { x: 0, y: -0.03, z: -0.7 }, lid);
   const num = mesh(new THREE.PlaneGeometry(0.36, 0.36), unit, { x: 0, y: 0.042, z: -0.38 }, lid, false);
   num.rotation.set(-Math.PI / 2, Math.PI, 0, 'YXZ');
   const inside = new THREE.Group();
@@ -314,7 +318,7 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
   const lv = p.police ? liveryMats(suv ? SUV_LIVERY.id : activeLivery) : null;
   const paint = lv ? lv.paint : std(p.color, 0.32, 0.55);
   const head = toonUnique({
-    color: suv ? 0x4a4e55 : 0x222222,
+    color: suv ? 0x4a4e55 : 0xb8bfc4,
     emissive: 0xfff2d8,
     emissiveIntensity: p.headOn ? 7 : 0,
   });

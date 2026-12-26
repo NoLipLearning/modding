@@ -96,7 +96,7 @@ export const LIVERIES: readonly Livery[] = [
     name: 'Classic Black and White',
     blurb: 'Serving. Snoozing.',
     rank: 0,
-    paint: 0x101216,
+    paint: 0x171b26,
     door: 0xf2f3f6,
     ground: '#ffffff',
     ink: '#10131c',

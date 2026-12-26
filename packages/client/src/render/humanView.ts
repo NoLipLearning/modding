@@ -7,6 +7,8 @@ import { NO_BODY, type BodyFit } from './bodyFit';
 import { createCarry, inFist, penInLeft, type Carry, type WornOn } from './carryKit';
 import { createMateTools, type MateTools } from './worldTools';
 import * as THREE from 'three';
+import { wornCuffs } from './cuffKit';
+import { cigarette } from './smokes';
 import { bendClear, bendOut, FOOT_POINTS, HAND_POINTS, liftOut, lollOver, SHIN_POINTS } from './offFloor';
 import { createTip, deepIn, solidsBy, tipUp } from './offWalls';
 import { groundY } from './terrain';
@@ -89,6 +91,10 @@ export type HumanView = {
   tools: MateTools;
   knife: THREE.Group;
   phone: THREE.Group;
+  /** A lit cigarette in the right hand. */
+  smoke: THREE.Group;
+  /** Handcuffs on the wrists, or off again. */
+  setCuffs(on: boolean): void;
   applyPose(p: readonly number[]): void;
   /** Like `applyPose`, but eased and brought to life on screen: walk, breathing, head tracking (see `life.ts`). */
   applyLivePose(p: readonly number[], f: LifeInput): void;
@@ -638,6 +644,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   // Whether their phone is out: the model itself is the carry's, so it comes and goes like everything else.
   const phone = group(held, 0, 0, 0);
   phone.visible = false;
+  const smoke = group(R.hand, 0.02, -0.15, 0.07);
+  smoke.visible = false;
+  const cuffs = wornCuffs(root, [L.el, R.el], RIG.foreArm * 1.17);
   let pen: THREE.Group | null = null;
 
   /** Corners of a small thing in the hand (a phone, a glass), in the hand's space: they stay out of the face too. */
@@ -915,6 +924,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     tools,
     knife,
     phone,
+    smoke,
+    setCuffs: (on) => cuffs.set(on),
     headMount,
     pivots,
     bodyMeshes,
@@ -1161,6 +1172,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
           stump.quaternion.copy(pv.quaternion);
         }
       sculpt.update(t);
+      cuffs.update();
+      if (smoke.visible && !smoke.children.length) smoke.add(cigarette());
       if (wear.flap) drapeFlap(wear.flap, legs);
       for (const m of wear.skirts ?? []) drapeSkirt(m, legs);
       // Put on over the rest later (a gown).

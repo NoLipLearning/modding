@@ -593,6 +593,8 @@ export function createSculptBody(
   const palette = buildPalette(c);
   /** With the pants round the ankles (`setPants`): underwear on the hips and thighs, bare shins, cloth at the hem. */
   let down: { hips: Float32Array; shins: Float32Array } | null = null;
+  /** Trousers the colour of the skin mean none: they had pockets, a fly and hems all the same. */
+  const none = () => !c.bare && c.bottom === c.skin;
   const underwear = () => {
     const hips = palette.slice(),
       shins = palette.slice();
@@ -600,8 +602,12 @@ export function createSculptBody(
     for (const slot of [Slot.bottom, Slot.bottomSeam, Slot.bottomHem]) boxers.toArray(hips, slot * 3);
     for (const slot of [Slot.bottom, Slot.bottomSeam])
       shins.set(palette.subarray(Slot.skin * 3, Slot.skin * 3 + 3), slot * 3);
+    if (none())
+      for (const slot of [Slot.bottomHem, Slot.stitch])
+        shins.set(palette.subarray(Slot.skin * 3, Slot.skin * 3 + 3), slot * 3);
     return { hips, shins };
   };
+  if (none()) down = underwear();
   /** The colours a part is painted with. */
   const colorsOf = (seg: SegmentName) =>
     !down ? palette : /^hip/.test(seg) ? down.hips : /^knee/.test(seg) ? down.shins : palette;
@@ -885,12 +891,13 @@ export function createSculptBody(
     setLook(look) {
       c = look;
       buildPalette(look, palette);
-      if (down) down = underwear();
+      down = down || none() ? underwear() : null;
       repaint();
     },
     setPants(isDown) {
-      if (isDown === !!down) return;
-      down = isDown ? underwear() : null;
+      const show = isDown || none();
+      if (show === !!down) return;
+      down = show ? underwear() : null;
       repaint();
     },
     update(t) {

@@ -78,6 +78,9 @@ export function paneSetter(group: THREE.Object3D, type: BodyType): (broken: numb
   let shown = 0;
   // Now, while its doors are shut: later one may be swinging, and its window is not where it was.
   const panes = findPanes(group, type);
+  // The light on the windscreen goes with it.
+  const glints: THREE.Object3D[] = [];
+  group.traverse((o) => void (o.userData.part === 'glint' && glints.push(o)));
   return (broken) => {
     if (broken === shown) return;
     PANES.forEach((name, k) => {
@@ -92,5 +95,6 @@ export function paneSetter(group: THREE.Object3D, type: BodyType): (broken: numb
       }
     });
     shown = broken;
+    for (const o of glints) o.visible = !((broken >> PANES.indexOf('front')) & 1);
   };
 }

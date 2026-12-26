@@ -315,8 +315,8 @@ function hat(kind: Exclude<Hat, 'skiMask'>, g: THREE.Object3D, color: number, ad
       add(crown(), color, g, 0, top + 0.012, back).scale.setScalar(0.011);
       break;
     case 'visor':
-      band(color, 0.008, EDGE_Y + 0.012, 0.036);
-      brimOf(EDGE_Y + 0.012).scale.set(w * 1.08, w * 0.9, d * 1.15);
+      band(color, 0.02, EDGE_Y + 0.012, 0.036);
+      brimOf(EDGE_Y + 0.012).scale.set(w * 1.12, w * 0.94, d * 1.18);
       break;
     case 'beanie':
       cap(color, 0.012);

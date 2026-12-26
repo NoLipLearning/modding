@@ -1,3 +1,5 @@
+import { collideDoors } from './doors';
+import { openDoors } from './walk';
 import { levelGeometry, wrapAngle, type SimEvent } from '@ci/shared';
 import { createRng, type Rng } from './rng';
 import { collide } from './player';
@@ -345,7 +347,9 @@ export function reactStep(world: World, w: Walker): boolean {
     w.pos.x += dx * speed * DT;
     w.pos.z += dz * speed * DT;
     const { solids } = levelGeometry(world.level);
+    openDoors(world, w.pos);
     collide(w.pos, 0.35, solids, world.level.bounds);
+    collideDoors(world, w.pos, 0.3);
     // A wall in the way: after a moment, turn off to one side (the same way every run) and keep going.
     if (Math.hypot(w.pos.x - x0, w.pos.z - z0) < speed * DT * 0.5) {
       r.stuck = (r.stuck ?? 0) + 1;

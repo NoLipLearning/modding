@@ -83,10 +83,19 @@ function signTex(text: string, bg: string, fg: string, w = 256, h = 64, octagon 
     x.fillStyle = bg;
     x.fillRect(0, 0, w, h);
     x.strokeStyle = fg;
-    x.lineWidth = octagon ? 8 : 4;
-    x.strokeRect(octagon ? 18 : 3, octagon ? 18 : 3, w - (octagon ? 36 : 6), h - (octagon ? 36 : 6));
+    x.lineWidth = 4;
+    if (octagon) {
+      x.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = ((i + 0.5) * Math.PI) / 4;
+        x.lineTo(w / 2 + Math.cos(a) * w * 0.45, h / 2 + Math.sin(a) * h * 0.45);
+      }
+      x.closePath();
+      x.lineWidth = 5;
+      x.stroke();
+    } else x.strokeRect(3, 3, w - 6, h - 6);
     x.fillStyle = fg;
-    x.font = `bold ${octagon ? 54 : 34}px sans-serif`;
+    x.font = `bold ${octagon ? 40 : 34}px sans-serif`;
     x.textAlign = 'center';
     x.textBaseline = 'middle';
     x.fillText(text, w / 2, h / 2 + 2);
@@ -188,8 +197,8 @@ export function buildWorldDetail(
         solid.add(metal, new THREE.CylinderGeometry(0.035, 0.035, 2.8, 6), 0, 1.4, 0, { frame: f });
         const kind = prm.sign;
         if (kind === 'stop') {
-          const geo = new THREE.CircleGeometry(0.4, 8);
-          geo.rotateZ(Math.PI / 8);
+          // Turned by where its corners start, not by turning it: that turns the word too.
+          const geo = new THREE.CircleGeometry(0.4, 8, Math.PI / 8);
           solid.add(stopMat, geo, 0, 2.35, 0.06, { frame: f });
           solid.add(
             metal,

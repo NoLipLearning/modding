@@ -1,5 +1,5 @@
 // PREVIEW ONLY: what everybody wears, one person a cell, near or far, whole or shot.
-// ?set=m|f|crew|rolled|street  &view=front|side|back  &near=chest|legs (close up)  &pose=agitated (any of POSES, or a stance such as sit)  &wound=1  &night=1  &n=6 (how many)  &from=0  &wear=gown,gownTop (put on over the rest)
+// ?set=m|f|crew|rolled|street  &view=front|side|back  &near=chest|legs (close up)  &pose=agitated (any of POSES, or a stance such as sit; cuffed ones wear the cuffs)  &wound=1  &night=1  &n=6 (how many)  &from=0  &wear=gown,gownTop (put on over the rest)
 import * as THREE from 'three';
 import { BUILDS, OUTFITS } from '@ci/shared';
 import { posed, POSES, rollLook, streetLook, type StageBody } from '@ci/sim';
@@ -81,6 +81,8 @@ const people = looks.map((c, i) => {
   const v = createHumanView(c, scene);
   v.root.position.set(i * 6, 0, 0);
   if (q.get('wear')) v.carry.wear(q.get('wear')!.split(','));
+  v.setCuffs(poseName.startsWith('cuffed'));
+  v.smoke.visible = poseName === 'smoke' || poseName === 'drag';
   v.applyPose(pose);
   v.root.updateMatrixWorld(true);
   if (q.get('wound')) {

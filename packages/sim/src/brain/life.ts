@@ -303,18 +303,16 @@ export function placesOf(level: Level): Places {
   for (const p of level.props) {
     const at = { x: p.pos.x, z: p.pos.z };
     if (p.kind === 'house') {
-      // Their stoop: a point just outside the house, on the side facing the nearest walk.
-      const w = p.params as { w?: number; d?: number };
-      const reach = Math.max(w.w ?? 8, w.d ?? 8) / 2 + 1.3;
-      const near = walkPts.length ? nearestOn(walkPts, at).at : null;
-      if (!near) continue;
-      const dx = near.x - at.x;
-      const dz = near.z - at.z;
-      const len = Math.hypot(dx, dz) || 1;
+      // On the path up to their front door, clear of the porch and its rails (houseKit.ts), looking at the door.
+      if (!walkPts.length) continue;
+      const w = p.params as { w?: number };
+      const [sin, cos] = [Math.sin(p.rotY ?? 0), Math.cos(p.rotY ?? 0)];
+      const by = (x: number): XZ => ({ x: at.x + x * cos - sin, z: at.z - x * sin - cos });
+      const front = (w.w ?? 8) / 2;
       add({
         kind: 'stoop',
-        spot: { x: at.x + (dx / len) * reach, z: at.z + (dz / len) * reach },
-        look: at,
+        spot: by(front + 1.95),
+        look: by(front),
         needs: ['home'],
         acts: ['wait', 'phone', 'smoke'],
         dwell: [5, 10],
@@ -495,7 +493,7 @@ export function wasHelped(world: World, w: Walker): boolean {
 /** The pose name the picture uses for a walker who is stopped for their own reasons (undefined: none). */
 export function lifePose(
   w: Walker,
-): 'seated' | 'holdPhone' | 'browse' | 'converse' | 'greet' | 'checkTime' | undefined {
+): 'seated' | 'holdPhone' | 'browse' | 'converse' | 'greet' | 'checkTime' | 'smoke' | 'drag' | undefined {
   const l = w.life;
   if (!l || w.down || w.react) return undefined;
   if (l.phase === 'wary' && l.act === 'greet' && l.t > 0.7) return 'greet';
@@ -503,6 +501,7 @@ export function lifePose(
   if (l.phase === 'report') return 'holdPhone';
   if (l.phase !== 'idle') return undefined;
   if (l.act === 'browse') return 'browse';
+  if (l.act === 'smoke') return l.t % 5.5 < 1.5 ? 'drag' : 'smoke';
   if (l.act === 'wait' && l.t % 6 < 1.4) return 'checkTime';
   return l.act === 'sit' ? 'seated' : l.act === 'phone' ? 'holdPhone' : undefined;
 }
