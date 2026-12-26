@@ -66,3 +66,22 @@ describe('the patrol car by day', () => {
     expect(lampLevel()).toBe(1);
   });
 });
+
+test('the sky closes up all the way round: no straight cut through the clouds or the tree line', () => {
+  const { mesh } = buildSky(DAY_SKY, { x: -40, y: 70, z: -25 });
+  const frag = (mesh.material as THREE.ShaderMaterial).fragmentShader;
+  // The name the shader gives to the direction we look in.
+  const name = /float (\w+) = atan\(d\.z, d\.x\)( \/ 6\.283\d* \+ 0\.5)?;/.exec(frag)!;
+  const perRound = name[2] ? 1 : 2 * Math.PI;
+  const uses = [...frag.matchAll(new RegExp(`\\b${name[1]} \\* ([\\d.]+)`, 'g'))];
+  expect(uses.length).toBeGreaterThan(5);
+  for (const [text, n] of uses) {
+    const times = Number(n) * perRound;
+    expect(Math.abs(times - Math.round(times)), text).toBeLessThan(1e-6);
+  }
+  // The noise has to start again after exactly as many cells as it is stretched over.
+  for (const [text, n, laps] of frag.matchAll(/noise1\(\w+ \* ([\d.]+), ([\d.]+)\)/g))
+    expect(laps, text).toBe(n);
+  for (const [text, n, laps] of frag.matchAll(/vnoise\(vec2\(\w+ \* ([\d.]+)[^;]*?, ([\d.]+)\) \* 0\.\d/g))
+    expect(laps, text).toBe(n);
+});
