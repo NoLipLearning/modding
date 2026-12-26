@@ -43,6 +43,10 @@ import {
   type Review,
   type Shift,
   type World,
+  ACT_S,
+  actRole,
+  actRolling,
+  actSpot,
 } from '@ci/sim';
 import {
   CASE_INCIDENTS,
@@ -110,7 +114,9 @@ import {
   zipJson,
   type BugClip,
 } from './bugClip';
+import { keyLabel, resolveKeys } from './keys';
 import { bindRateCalls, type Played } from './ui/rateCalls';
+import { actSleeve, bindActCard, bindActPicks, createActHud } from './ui/actScene';
 import { sendClipToSentry } from './sentry';
 import { clipStats } from './audio/clips';
 import {
@@ -219,6 +225,10 @@ export function createApp(screen: HTMLCanvasElement) {
     settings,
     screen,
     rideAlongDone: () => rideAlongDone(save),
+    dressHands: (look) => {
+      if (look) setSleeveColor(actSleeve(look));
+      else applyCosmetics();
+    },
     hints: {
       enabled: () => settings.hints,
       uses: (id: HintId) => hintUses(save, id),
@@ -677,6 +687,55 @@ export function createApp(screen: HTMLCanvasElement) {
       menu.go('rate');
     },
   });
+  /** Acting out a scene: the clock over the picture, the film, and the card that sends it. */
+  const actHud = createActHud();
+  let acted: { film: Promise<BugClip[]>; spot: string; role: string } | null = null;
+  const actName = (c: BugClip) => clipFileName(c.ext).replace('bug', 'scene');
+  const actCard = bindActCard(document.getElementById('actAsk')!, {
+    send: async (text) => {
+      const words = text || '(no comment)';
+      const clips = (await acted?.film) ?? [];
+      const about = { build: BUILD_ID, spot: acted?.spot, role: acted?.role };
+      if (!clips.length) return { ok: false, message: 'There is no film: this browser could not record it.' };
+      const sent: string[] = [];
+      for (const c of clips) {
+        const id = await sendClipToSentry(`Acted scene, ${about.spot}: ${words}`, c, actName(c), about);
+        if (id) sent.push(id);
+      }
+      // Without the film there is nothing to make a call from.
+      if (sent.length < clips.length)
+        return { ok: false, message: 'The film could not be sent. Save it to your Downloads instead.' };
+      const secs = clips.reduce((n, c) => n + c.seconds, 0);
+      const film = `${Math.round(secs)} s, Sentry feedback ${sent.join(', ')}`;
+      const r = await sendReport({ kind: 'scene', text: words, context: { ...about, film } });
+      acted = r.ok ? null : acted;
+      return r.ok ? { ok: true, message: 'Sent. Thank you both.' } : { ok: false, message: r.reason };
+    },
+    save: async () => {
+      const clips = (await acted?.film) ?? [];
+      for (const c of clips) downloadClip(c, actName(c));
+      return clips.length ? 'Saved in your Downloads.' : 'There is no film to save.';
+    },
+    leave: () => {
+      acted = null;
+    },
+  });
+  /** The scene is over (or the host stopped it): the film goes to the card, never anywhere by itself. */
+  const endScene = (world: World) => {
+    const mine = (play.coop?.me ?? 0) === 0;
+    const seconds = ACT_S - (world.act?.left ?? ACT_S);
+    const film = mine && seconds > 5 ? callFilm.take() : null;
+    callFilm.stop();
+    play.stop();
+    stopSpeech();
+    toCoop();
+    if (film) {
+      const spot = actSpot(world.opts.act?.spot).name;
+      const role = actRole(world, 1)?.name ?? '';
+      acted = { film, spot, role };
+      actCard.ask({ seconds, spot, role });
+    } else if (!mine && seconds > 5) actCard.done();
+  };
   /**
    * F8, or the bug button that is always in the bottom right, opens the bug report: in a call it
    * pauses first (the clip is kept); anywhere else (menus, lobby, results) it opens on its own.
@@ -775,6 +834,11 @@ export function createApp(screen: HTMLCanvasElement) {
         // A clip taken but not sent belongs to the call being left, not to the next bug report.
         pendingClip = null;
         const inCall = !!play.coop && coop.status === 'playing';
+        if (inCall && coop.isHost && play.world?.act) {
+          coop.stop();
+          endScene(play.world);
+          return;
+        }
         play.stop();
         stopSpeech();
         // Co-op: back to the room's lobby, not out of the room (playtest round 2). The host ends
@@ -1140,6 +1204,7 @@ export function createApp(screen: HTMLCanvasElement) {
   }
 
   function finish(world: World): void {
+    if (world.act) return endScene(world);
     if (world.horde) {
       // No review, career or XP: a results line, then back to the title screen.
       const me = play.coop?.me ?? 0;
@@ -1630,9 +1695,13 @@ export function createApp(screen: HTMLCanvasElement) {
         if (play.shift !== callShift || (!callShift && play.world !== callWorld)) return;
         const done = play.shift ? play.shift.ended : !!play.world && isFinished(play.world);
         if (done) return;
-        play.stop();
-        stopSpeech();
-        toMenu();
+        // A scene of their own: the friend reads where the film went.
+        if (callWorld?.act) endScene(callWorld);
+        else {
+          play.stop();
+          stopSpeech();
+          toMenu();
+        }
         panel.status('The host ended the call. Back in the lobby.');
       }, 400);
     },
@@ -1726,6 +1795,8 @@ export function createApp(screen: HTMLCanvasElement) {
     save: () => saveSettings(settings),
   });
 
+  bindActPicks((act) => coop.start({ incidentId: 'traffic-stop', act }));
+
   let lastNow = 0;
   const secretDir = new THREE.Vector3();
   const markSecret = (found: TownSecret) => {
@@ -1793,7 +1864,7 @@ export function createApp(screen: HTMLCanvasElement) {
       const q = governor.frame(ms);
       if (q) applyPreset(QUALITY[q]);
     }
-    if (bugClips.recording || lastRun.rate) updateClipMics();
+    if (bugClips.recording || lastRun.rate || play.world?.act) updateClipMics();
     if (mode !== toastMode) {
       if (toastMode === 'play') clearCallToasts();
       toastMode = mode;
@@ -1805,10 +1876,20 @@ export function createApp(screen: HTMLCanvasElement) {
     if (!pauseUi.visible) pendingClip = null;
     bugClips.tick(
       ms,
-      settings.bugClips && mode === 'play' && !!play.world && !lastRun.rate,
+      settings.bugClips && mode === 'play' && !!play.world && !lastRun.rate && !play.world.act,
       mode === 'play' && play.input.paused,
     );
-    if (lastRun.rate && mode === 'play' && play.world) callFilm.tick(ms, play.input.paused);
+    const scene = mode === 'play' && play.world?.act ? play.world : null;
+    actHud.update(
+      scene,
+      play.coop?.me ?? 0,
+      keyLabel(resolveKeys(settings.keys).use),
+      ['denied', 'unsupported'].includes(voice.micState),
+    );
+    // Only the host films, and only while everybody in it has said yes.
+    if (scene) {
+      if ((play.coop?.me ?? 0) === 0) callFilm.tick(ms, !actRolling(scene));
+    } else if (lastRun.rate && mode === 'play' && play.world) callFilm.tick(ms, play.input.paused);
     else if (mode === 'menu') callFilm.stop();
     raccoonHud.update(mode === 'play' ? (play.world ?? null) : null);
     if (mode === 'play') {

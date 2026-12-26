@@ -30,7 +30,12 @@ export function isHostedGame(doc: Document | null = globalThis.document ?? null)
 }
 
 export async function sendReport(
-  report: { kind: 'bug' | 'crash' | 'rating'; text: string; stack?: string; context?: ReportContext },
+  report: {
+    kind: 'bug' | 'crash' | 'rating' | 'scene';
+    text: string;
+    stack?: string;
+    context?: ReportContext;
+  },
   url = reportUrl(),
   fetcher: typeof fetch = fetch,
 ): Promise<ReportResult> {

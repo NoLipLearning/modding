@@ -3,6 +3,7 @@ import {
   addShiftOfficer,
   setOfficerAway,
   setShiftOfficerAway,
+  cleanAct,
   cleanMods,
   createShift,
   shiftHash,
@@ -217,7 +218,11 @@ export class Room {
     const { catalog, equipment, ragdolls } = this.lobby.content;
     const found = catalog.incidents.find((x) => x.id === (pick.horde ? HORDE_INCIDENT : pick.incidentId));
     const incident = found && pick.horde ? hordeIncident(found) : found;
-    const level = incident && catalog.levels[pick.horde ? incident.level : (pick.levelId ?? incident.level)];
+    const level =
+      incident &&
+      catalog.levels[
+        pick.act ? 'neighborhood' : pick.horde ? incident.level : (pick.levelId ?? incident.level)
+      ];
     if (!incident || !level) return `no mission "${pick.incidentId}"`;
     const driverMode = pick.driverMode ?? 'random';
     if (pick.shift) return this.startShift(pick);
@@ -230,6 +235,7 @@ export class Room {
         ragdoll: ragdolls[pick.ragdoll ?? 'floppy'],
         equipment,
         ...(pick.horde ? { horde: true } : {}),
+        ...(pick.act ? { patrol: true, act: cleanAct(pick.act) } : {}),
       });
     } catch (e) {
       return (e as Error).message;

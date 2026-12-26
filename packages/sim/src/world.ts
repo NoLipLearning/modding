@@ -53,6 +53,7 @@ import { updateLongGunLoad } from './beanbag';
 import { updateLongGunPeople } from './longGunPeople';
 import { updateInteractions } from './interactions';
 import { updateOfficerFists } from './fists';
+import { ACT_S, actInput, placeActor, updateAct } from './actScene';
 import { hordePickUp, startHorde, updateHorde } from './horde';
 import { updateStop } from './stop';
 import { recordFrame } from './recorder';
@@ -400,6 +401,10 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
     d.exitAt = 1e9;
     world.mission.objectives = [];
     world.mission.triggersFired = [];
+    if (opts.act) {
+      world.act = { yes: [], held: [], left: ACT_S };
+      placeActor(world, 0);
+    }
     return world;
   }
   world.twists = rollTwists(world);
@@ -518,6 +523,7 @@ export function addOfficer(world: World, name?: string): number {
   o.name = name ?? `Unit ${at + 1}`;
   world.officers.splice(at, 0, o);
   for (const car of world.cars) car.seats = car.seats.map((s) => (s >= at ? s + 1 : s));
+  placeActor(world, at);
   return at;
 }
 
@@ -620,7 +626,8 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
     asOfficer(world, i, () => {
       // The backup officer thinks for himself; everyone else is a player.
       // Plan 13: a grab for the gun takes over the officer's hands (and the use key) while it lasts.
-      const input = updateGrab(world, i, o.ai ? backupInput(world, o) : (inputs[i] ?? idleInput(o)));
+      const keyed = o.ai ? backupInput(world, o) : actInput(world, i, inputs[i] ?? idleInput(o));
+      const input = updateGrab(world, i, keyed);
       const seated = updateSeated(world, input);
       if (!seated) updateOfficerMovement(world, input);
       updateWounds(world, input);
@@ -692,6 +699,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateFireCrew(world);
   updateSmoke(world);
   if (world.opts.patrol) {
+    updateAct(world);
     // Nothing to record between calls; keep the last few frames so the view can draw them.
     updateFloor(world);
     sayActs(world);
@@ -874,6 +882,7 @@ export function stateHash(world: World): string {
     world.floor.freeAt.talk,
     world.floor.freeAt.radio,
     world.floor.dropped + world.floor.cuts,
+    ...(world.act ? [world.act.yes.length, world.act.left] : []),
     ...(world.scene
       ? [
           world.scene.on,
