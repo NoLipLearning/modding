@@ -34,6 +34,7 @@ import { asSuspect, targetSuspect } from './suspects';
 import { COMMON, questionById, questionsFor, storyText } from './dialogue/story';
 import { callOuts, canAskWitness, canChat, TALKABLE, TELL_CUE, type ChatKind } from './dialogue/talk';
 import { seatTellKind } from './driver/personality';
+import { lying, pickPatient } from './emsPatient';
 import { backAnswers } from './dialogue/unasked';
 import { checkinLines, prompt } from './dialogue/checkin';
 import { stopNext } from './dialogue/onekey';
@@ -417,6 +418,13 @@ function nextQuestion(w: World): LineId | null {
   );
 }
 
+/** Somebody is lying there hurt, this call has a medical radio, and it has not been used. */
+function needsMedics(w: World): boolean {
+  if (w.proc.emsCalled || w.ems || !(w.incident.radio ?? RADIO).includes('ems')) return false;
+  const id = pickPatient(w);
+  return id !== null && lying(w, id);
+}
+
 /**
  * The short list under the crosshair (at most 4): the best line first (what a tap of Q says),
  * then anything the last answer opened up, then what else fits the moment. Scrolling picks one.
@@ -427,11 +435,18 @@ function quickLinesNow(w: World): LineId[] {
     if (id && out.length < 4 && !out.includes(id) && (isAsk(id) || commandEnabled(w, id))) out.push(id);
   };
   if (!w.officer.alive || w.opts.patrol) return out;
+  // Somebody is on the ground hurt and nobody is coming for them: that goes on top, under a witness's (Eric,
+  // Dec 26: "need EMS option quicker").
+  const medics = needsMedics(w) && commandEnabled(w, 'ems');
   // A scene script is in charge: its choices, and nothing while people are talking.
-  if (sceneHolds(w)) return sceneOffers(w).map((c): LineId => `ask:${c.id}`);
+  if (sceneHolds(w)) {
+    const offers = sceneOffers(w).map((c): LineId => `ask:${c.id}`);
+    return medics ? [...offers, 'ems' as const].slice(0, 4) : offers;
+  }
   const target = commandTarget(w);
   // A bystander who saw what happened: ask them first.
   if (target.kind === 'civilian' && canAskWitness(w, target.civ)) add('ask:witness');
+  if (medics) add('ems');
   add(smartDefault(w));
   if (target.kind === 'civilian') {
     CIV_ORDERS.forEach(add);

@@ -94,13 +94,17 @@ export function leadOfficer(w: World): Officer {
   );
 }
 
-/** The radio call: send backup (or say it's already coming). */
-export function requestBackup(world: World, maxOfficers: number): void {
+/** Backup is turned away once a call already has this many officers (matches `MAX_OFFICERS`). */
+export const MAX_BACKUP_OFFICERS = 5;
+
+/** The radio call: send backup (or say it's already coming). `quiet`: dispatch has said it another way. */
+export function requestBackup(world: World, maxOfficers: number, quiet = false): void {
   if (hasMod(world.opts.mods, 'budget')) {
     // Budget Cuts: the radio call goes out, and nothing comes of it.
-    radio(world, 'Unit 12, copy. Budget cuts: Unit 14 is a rumour. You are the backup.');
+    if (!quiet) radio(world, 'Unit 12, copy. Budget cuts: Unit 14 is a rumour. You are the backup.');
     return;
   }
+  if (quiet && (world.backup || world.officers.length >= maxOfficers)) return;
   if (world.backup) {
     const left = Math.max(5, Math.round((world.backup.dueAt - world.t) / 5) * 5);
     radio(
@@ -116,7 +120,7 @@ export function requestBackup(world: World, maxOfficers: number): void {
     return;
   }
   world.backup = { calledAt: world.t, dueAt: world.t + BACKUP_ETA, spawned: false };
-  radio(world, `Copy, Unit 12. ${BACKUP_NAME} is en route to you, about twenty seconds out.`);
+  if (!quiet) radio(world, `Copy, Unit 12. ${BACKUP_NAME} is en route to you, about twenty seconds out.`);
 }
 
 /** Where the backup car drives in from and where it stops. */

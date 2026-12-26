@@ -2,6 +2,7 @@ import type { HeardOf } from './dialogue/heardOf';
 import type { SceneState } from './scene';
 import type { OfficerJump } from './jump';
 import type { Closing } from './closing';
+import type { ShotsFired } from './shotsFired';
 import type { Critters } from './critters';
 import type { Swarm, SwarmFrame } from './swarm';
 import type { Fpv, FpvFrame } from './fpv';
@@ -464,6 +465,8 @@ export type Driver = {
   grab?: boolean;
   /** How many taser cycles have hit him this call (each one makes fighting on less likely). */
   tasedCount: number;
+  /** On the wire: nothing more is screamed before this moment (`taseScreams`). */
+  screamAt?: number;
   /** Tased through the window: locked up in the seat while it lasts (see `tased.ts`). */
   zapped?: Tased;
   /** Knocked flat by a car: when he has had enough of lying there (see `carHit.ts`). */
@@ -605,6 +608,8 @@ export type Mission = {
   nudge?: { since: number; level: number; seen: number };
   /** What closes a call the script can't (see `closing.ts`). */
   closing?: Closing;
+  /** The first shot of the call, called in and answered (see `shotsFired.ts`). */
+  shots?: ShotsFired;
   /** Why the last Code 4 was refused, and when (the HUD shows it for a few seconds). */
   refused?: { t: number; why: string };
   /** Ride-along tutorial progress: the current step, when it came up (-1 until announced), and where the officer started. */

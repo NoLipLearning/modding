@@ -8,7 +8,7 @@ import { aboutPerson, dist2d, wrapAngle, type Vec3, type Zone } from '@ci/shared
 import { makeRoom } from './personalSpace';
 import { BODY_SCALE, hipHeight, POSES } from './skeleton';
 import { STAND_UP_LINE, standUp } from './cotPath';
-import { planLane, walkInPoint, type Lane } from './backup';
+import { BACKUP_CAR, planLane, walkInPoint, type Lane } from './backup';
 import { doorDistance } from './doors';
 import { findPath } from './nav';
 import { assess, carePlan, DECK_HIGH, DECK_LOW, medicSay, takeGurney, work } from './emsCare';
@@ -99,7 +99,7 @@ export const MEDIC_NAME = 'Medic 7';
 /** Id of the ambulance in `world.cars`. */
 export const AMBULANCE = 'ambulance';
 /** Seconds from the radio call to the ambulance pulling up. */
-export const EMS_ETA = 25;
+export const EMS_ETA = 14;
 const DRIVE_SPEED = 11;
 const BRAKE_DECEL = 5;
 /** The most people one ambulance sees to before it leaves. */
@@ -142,6 +142,8 @@ export type EmsCall = {
   base: Vec3;
   /** Waiting back for the scene to be made safe (and told dispatch so). */
   staged: boolean;
+  /** Times the first one could not get by, and went again. */
+  squeezed?: number;
   /** Where the patient was when they planned their way over, and where each of them goes. */
   plannedAt: Vec3 | null;
   plan: Stations | null;
@@ -167,8 +169,12 @@ export type EmsCall = {
 };
 
 /** The radio call: send an ambulance (or say it's already coming). */
-export function requestEms(world: World): void {
+export function requestEms(world: World, quiet = false): void {
   const e = world.ems;
+  if (quiet) {
+    if (!e) sendOne(world);
+    return;
+  }
   if (e) {
     if (e.phase === 'enRoute' || e.phase === 'driving') {
       const left = Math.max(5, Math.round((e.dueAt - world.t) / 5) * 5);
@@ -185,7 +191,7 @@ export function requestEms(world: World): void {
     if (e.phase !== 'gone') return;
   }
   sendOne(world);
-  if (!e) radio(world, `Copy, Unit 12. ${MEDIC_NAME} is en route to you, about forty-five seconds out.`);
+  if (!e) radio(world, `Copy, Unit 12. ${MEDIC_NAME} is en route to you.`);
 }
 function sendOne(world: World): void {
   const e = world.ems;
@@ -435,16 +441,28 @@ function setPhase(world: World, e: EmsCall, phase: EmsCall['phase'], part = 0): 
 
 // ---------------------------------------------------------------- arriving
 
+/** The road in for the ambulance. A backup car still driving up counts as parked where it is going to stop. */
+function planIn(world: World, target: Vec3): Lane | null {
+  const car = world.cars.find((c) => c.id === BACKUP_CAR);
+  const stop = world.officers.find((o) => o.ai?.phase === 'driving')?.ai?.stop;
+  const at = car?.pos;
+  if (car && stop) car.pos = { ...stop };
+  const lane = planLane(world, target, AMBULANCE_HALF) ?? planLane(world, undefined, AMBULANCE_HALF);
+  if (car && at) car.pos = at;
+  return lane;
+}
+
 function arrive(world: World, e: EmsCall): void {
   if (world.mission.ended) return;
   const target = patientPos(world, pickPatient(world, e.seen));
   // Pull up as near the patient as a straight run allows (playtest: the crew parked 20 m off and
   // took ages on foot); else behind your car, like backup.
-  if (e.lane === undefined)
-    e.lane = planLane(world, target, AMBULANCE_HALF) ?? planLane(world, undefined, AMBULANCE_HALF);
-  const lane = e.lane;
-  const travel = lane ? lane.length / (DRIVE_SPEED * 0.8) + 2 : 0;
+  if (e.lane === undefined) e.lane = planIn(world, target);
+  const travel = e.lane ? e.lane.length / (DRIVE_SPEED * 0.8) + 2 : 0;
   if (world.t < e.dueAt - travel) return;
+  // Sent with the first shot, before anybody was hurt or backup had parked: looked at again as it sets off.
+  if (e.lane && world.t - e.calledAt > 1) e.lane = planIn(world, target) ?? e.lane;
+  const lane = e.lane;
   // One an officer drove off in keeps its place in the world, under another name.
   const old = world.cars.find((c) => c.id === AMBULANCE);
   if (old) old.id = `${AMBULANCE}:${Math.round(e.calledAt * 30)}`;
@@ -522,7 +540,8 @@ function onScene(world: World, e: EmsCall): void {
 /** Medic 1, until there is something else for them to do: the stretcher out, and hold of it. */
 function fetch(world: World, e: EmsCall, car: Vehicle | undefined): boolean {
   const b = e.medics[1]!;
-  if (e.out) return takeGurney(world, e, b);
+  // (Left where it is, when there was no getting by it.)
+  if (e.out) return !!e.squeezed || takeGurney(world, e, b);
   // Somebody has driven off in it with the stretcher inside.
   if (!car || isMoving(car)) return false;
   if (!unload(world, e, car, b)) return false;
@@ -573,7 +592,8 @@ function approach(world: World, e: EmsCall, car: Vehicle | undefined): void {
     e.plan = stations(world, e);
   }
   const there = goTo(world, a, e.plan.treat, e.plan.treatFace, 40);
-  if (ready) goTo(world, b, e.plan.push, e.plan.gurneyYaw, 40);
+  if (ready && e.squeezed) goTo(world, b, ahead(e.plan.treat, e.plan.head, -0.75), e.plan.treatFace, 40);
+  else if (ready) goTo(world, b, e.plan.push, e.plan.gurneyYaw, 40);
   // A locked door in the way: they wait for the officer to open it.
   const locked = world.doors.findIndex(
     (st, i) => st.locked && e.medics.some((m) => doorDistance(world, i, m.pos) < 1.2),
@@ -587,7 +607,16 @@ function approach(world: World, e: EmsCall, car: Vehicle | undefined): void {
     return;
   }
   if (!there) return;
+  // Pinned beside the stretcher in a narrow hallway: it is left there, and in they go. (Sent with every shot now,
+  // they came to more hallways, and looked people over from four metres off. Dec 26.)
+  if (dist2d(a.pos, e.plan.treat) > 1 && (e.squeezed ?? 0) < 2 && e.out) {
+    e.squeezed = (e.squeezed ?? 0) + 1;
+    e.grip = false;
+    delete a.goal;
+    return;
+  }
   // The first one there starts: the stretcher can catch up.
+  delete e.squeezed;
   setPhaseOnly(world, e, 'treat');
   e.outcome = assess(world, e.patient);
   e.done = [];

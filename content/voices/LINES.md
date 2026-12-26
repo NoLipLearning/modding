@@ -37,6 +37,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | all-units-reminder-riding-two-to-a14a35 | All units, reminder: riding two to a car is a partnership, not a hostage situation. Please stop telling dispatch otherwise. |
 | all-units-reminder-shift-change-is-fe7c69 | All units, reminder: shift change is when the shift changes. We are not offering clarification. |
 | all-units-sergeant-biscuit-is-now-4d8908 | All units, Sergeant Biscuit is now on paid leave. With pay. |
+| all-units-shots-fired-units-responding-4b44b2 | All units, shots fired. Units responding code three. |
 | all-units-shots-fired-1180-park-f51ad6 | All units, shots fired, 1180 Park Lane. Units responding code three. |
 | all-units-shots-fired-alder-court-cd683f | All units, shots fired, Alder Court 3B. Units responding code three. |
 | all-units-shots-fired-birch-market-5ad758 | All units, shots fired, Birch Market. Units responding code three. |
@@ -153,7 +154,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | copy-unit-12-hes-on-foot-0467e3 | Copy, Unit 12. He's on foot with a box of donuts. We'll look for him. |
 | copy-unit-12-hes-on-foot-9d30e0 | Copy, Unit 12. He's on foot. He's eighty-one, he can't have gotten far. |
 | copy-unit-12-medic-7-has-007f82 | Copy, Unit 12. Medic 7 has cleared. Starting another unit. |
-| copy-unit-12-medic-7-is-7e2b49 | Copy, Unit 12. Medic 7 is en route to you, about forty-five seconds out. |
+| copy-unit-12-medic-7-is-387cdf | Copy, Unit 12. Medic 7 is en route to you. |
 | copy-unit-12-medic-7-is-7e6160 | Copy, Unit 12. Medic 7 is still en route, about 5 seconds out. |
 | copy-unit-12-medic-7-is-a07b0b | Copy, Unit 12. Medic 7 is still en route, about 15 seconds out. |
 | copy-unit-12-no-units-available-589b1c | Copy, Unit 12. No units available right now. Hold what you have. |

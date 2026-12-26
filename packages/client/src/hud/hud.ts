@@ -47,7 +47,7 @@ import { drawHint, type Hint } from './hints';
 import { drawTutorial } from './tutorial';
 import { drawObjectives } from './objectives';
 import { drawOutline, type Box } from './outline';
-import { drawCrosshair } from './crosshair';
+import { drawCrosshair, type Lens } from './crosshair';
 import { drawHitDir, type HitMark } from './hitDir';
 import { drawWaypoint, type Waypoint } from './waypoint';
 import { drawPrompt, parsePrompt } from './prompt';
@@ -148,6 +148,8 @@ export type HudState = {
     mates: readonly FpvMate[];
   };
   /** Drones after a building: what is up, and how much of it is left. */
+  /** How the picture is taken, for the shotgun's ring. */
+  lens?: Lens;
   swarm?: SwarmHud;
   /** The camera is flying in: only what is said is on the picture. */
   flyIn?: boolean;
@@ -291,7 +293,8 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   if (mic && !s.paused) part('mic', 6, (ctx) => drawMic(ctx, mic, s.keys?.mic ?? 'KeyN'));
   if (!s.paused)
     part('tutorial', 3, (ctx) => drawTutorial(ctx, w, k, { wheel: wheelOpen, help: s.showHelp }));
-  if (o.alive && !o.seated && !s.paused && !wheelOpen && o.cuffProg <= 0) art((ctx) => drawCrosshair(ctx, w));
+  if (o.alive && !o.seated && !s.paused && !wheelOpen && o.cuffProg <= 0)
+    art((ctx) => drawCrosshair(ctx, w, s.lens));
   const hits = s.hits;
   if (hits?.length && !s.paused) art((ctx) => drawHitDir(ctx, o, hits));
   const partner = s.watching;

@@ -73,7 +73,7 @@ describe('slumped driver', () => {
     const outcome = w.mission.objectives[slumped.objectives!.findIndex((o) => o.id === 'outcome')];
     expect(outcome).toBe('done');
     heard(w, 0, true);
-    expect(w.events.some((e) => e.type === 'radio' && /forty-five seconds/.test(e.text))).toBe(true);
+    expect(w.events.some((e) => e.type === 'radio' && /Medic 7 is en route/.test(e.text))).toBe(true);
   });
 
   test('a drunk driver wakes at the door, gets out and can be arrested', () => {

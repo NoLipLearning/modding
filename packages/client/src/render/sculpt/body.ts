@@ -211,9 +211,7 @@ export function buildGrid(seg: SegmentDef, v: Variant, q: SculptQuality): Grid {
   return g;
 }
 
-function toBuilt(grid: Grid, name?: SegmentName, finish?: (m: MeshData) => void): Built {
-  const mesh = meshGrid(grid);
-  finish?.(mesh);
+function toBuilt(grid: Grid, mesh: MeshData, name: SegmentName): Built {
   const position = new THREE.BufferAttribute(mesh.position, 3);
   const sphere = new THREE.Sphere();
   sphere.setFromPoints(
@@ -223,9 +221,9 @@ function toBuilt(grid: Grid, name?: SegmentName, finish?: (m: MeshData) => void)
     }),
   );
   sphere.radius += 0.02;
-  const side = name && ankleSide(name);
+  const side = ankleSide(name);
   return {
-    ...(side ? { skin: skinOf(mesh.position, side, CHUNK[name!]![1], CHUNK[name!]![0]) } : {}),
+    ...(side ? { skin: skinOf(mesh.position, side, CHUNK[name]![1], CHUNK[name]![0]) } : {}),
     grid,
     mesh,
     position,
@@ -252,11 +250,44 @@ export function getBuilt(seg: SegmentDef, v: Variant, q: SculptQuality = quality
   let b = cache.get(key);
   if (!b) {
     const grid = buildGrid(seg, v, q);
-    b = toBuilt(grid, seg.name, (m) => setEdge(m, seg, v, grid.cell));
+    const mesh = meshGrid(grid);
+    setEdge(mesh, seg, v, grid.cell);
+    b = toBuilt(grid, mesh, seg.name);
     cache.set(key, b);
   }
   return b;
 }
+/** One part as `shapeWorker` sends it: its shape, and the picture of its clothes. */
+export type ShapeAnswer = {
+  key: string;
+  name: SegmentName;
+  grid: Grid;
+  mesh: MeshData;
+  tileKey: string;
+  tile: Uint8Array | null;
+};
+/** Builds a look's parts one after another, for whoever takes them (the worker). */
+export function* shapesOf(c: SculptColors, q: SculptQuality): Generator<ShapeAnswer> {
+  const v = variantFor(c);
+  for (const seg of SEGMENTS) {
+    const { grid, mesh } = getBuilt(seg, v, q);
+    const key = `${seg.name}|${seg.variantKey(v)}|${q}`;
+    yield { key, name: seg.name, grid, mesh, tileKey: tileKey(seg, v, q), tile: getTile(seg, v, q) };
+  }
+}
+/** Takes in a part made elsewhere, unless it has been needed and made here since. */
+export function adoptShape(a: ShapeAnswer): void {
+  if (!cache.has(a.key)) cache.set(a.key, toBuilt(a.grid, a.mesh, a.name));
+  if (!tiles.has(a.tileKey)) tiles.set(a.tileKey, a.tile);
+}
+/** Whether every part of this look is there. */
+export function hasShapes(c: SculptColors): boolean {
+  const v = variantFor(c);
+  return SEGMENTS.every(
+    (seg) => cache.has(`${seg.name}|${seg.variantKey(v)}|${quality}`) && tiles.has(tileKey(seg, v, quality)),
+  );
+}
+export const sculptQuality = (): SculptQuality => quality;
 const tiles = new Map<string, Uint8Array | null>();
 /** When the last one was made while the game ran: they are spread out over everybody. */
 let bakedAt = 0;

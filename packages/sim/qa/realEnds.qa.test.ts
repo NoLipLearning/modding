@@ -37,6 +37,10 @@ const CALLS = REAL.incidents.filter((i) => !i.fpv).map((i) => i.id);
 const ending = (w: World) => callEnding(w.incident, computeReview(toRecording(w)))?.id;
 const heard = (w: World) =>
   w.events.flatMap((e) => (e.type === 'radio' || e.type === 'speak' ? [e.text] : []));
+/** Asked for medical, or called in the shots, which sends an ambulance as well (Eric, Dec 26). */
+const calledIn = (w: World) =>
+  heard(w).some((t) => t.includes('I need medical')) ||
+  (!!w.ems && w.events.some((e) => e.type === 'cmd' && e.id === 'shotsFired'));
 const beside = (w: World, m: number) => {
   w.officer.pos = { x: w.driver.pos.x + m, y: 0, z: w.driver.pos.z };
 };
@@ -66,7 +70,7 @@ describe('a Real Call ends whatever the officer does', () => {
         id,
         (x, k) => {
           const hurt = x.driver.hp <= 0 || x.driver.state === 'down';
-          early ||= hurt && canClear(x) && !heard(x).some((t) => t.includes('I need medical'));
+          early ||= hurt && canClear(x) && !calledIn(x);
           return { ...PERSONAS['shoots the suspect']!(x, k), clear: hurt && k % 10 === 0 };
         },
         60,
@@ -74,7 +78,7 @@ describe('a Real Call ends whatever the officer does', () => {
       expect(w.driver.hp).toBeLessThanOrEqual(0);
       expect(early).toBe(false);
       expect(w.mission.ended).toBe(true);
-      expect(heard(w)).toContain('Twelve, I need medical here now.');
+      expect(calledIn(w)).toBe(true);
     },
   );
 

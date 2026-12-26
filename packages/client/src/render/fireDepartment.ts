@@ -110,6 +110,9 @@ function createHose(scene: THREE.Object3D) {
   };
 }
 
+/** How long one of the crew takes to change from one stance to another (s). */
+const CHANGE_S = 0.25;
+
 export type FireDepartment = {
   /** The ground they will be standing on: its walls hold the water in. */
   setLevel(level: Level): void;
@@ -363,6 +366,8 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
     }
   }
 
+  /** What each of them was last shown doing, to ease from it into the next thing. */
+  const posed: { act: string; from: number[]; at: number; shown: number[] }[] = [];
   function drawCrew(f: Frame, dt: number): void {
     const c = f.fireCrew;
     // One body a frame, while the engine is still on its way.
@@ -383,6 +388,18 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       h.carry.hold(toolOf(i, m.act));
       const legs = m.act === 'walk' || m.act === 'run' || m.act === 'panic' || m.act === 'bucketRun';
       const pose = (m.ride ? ON_COT : crewPose(m.act, m.for, i)).slice();
+      // From one thing to the next in a quarter of a second, instead of between two pictures.
+      const p = (posed[i] ??= { act: m.act, from: pose, at: -9, shown: pose });
+      if (p.act !== m.act) {
+        const fresh = m.for < 0.5 && !m.body && !m.ride && f.t >= p.at;
+        Object.assign(p, { act: m.act, from: p.shown, at: fresh ? f.t - m.for : -9 });
+      }
+      const into = (f.t - p.at) / CHANGE_S;
+      if (into >= 0 && into < 1) {
+        const k = into * into * (3 - 2 * into);
+        for (let n = 0; n < pose.length; n++) pose[n] = p.from[n]! + (pose[n]! - p.from[n]!) * k;
+      }
+      p.shown = pose.slice();
       const hack = f.t - (coughs.get(i) ?? -9);
       const choking = hack >= 0 && hack < COUGH_S;
       // A Real Call: the sim leaves faces and gestures to the video, so only the cough and the yell show.

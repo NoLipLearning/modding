@@ -95,3 +95,47 @@ test('bullet impacts build no new shaders', async ({ page, errors }) => {
   expect(await page.evaluate(() => window.__ci.stats().decals)).toBeGreaterThan(5);
   expect(errors).toEqual([]);
 });
+
+/** Report 509, "lag spikes when shooting": the first hit on a person and the car catching fire build nothing either. */
+test('shooting somebody and setting the car alight build no new shaders', async ({ page, errors }) => {
+  await openGame(page);
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    ci.start({ seed: 220085609, mission: 'slumped-driver', time: 'night' });
+    ci.advance(1);
+  });
+  await drawnFrames(page, 6);
+  const namesBefore = await page.evaluate(() => window.__ci.programNames());
+  const seen = await page.evaluate(() => {
+    const ci = window.__ci;
+    const w = ci.world() as unknown as {
+      officer: { pos: { x: number; y: number; z: number }; mag?: number };
+      driver: { pos: { x: number; z: number } };
+      events: { type: string }[];
+    };
+    const [o, d] = [w.officer, w.driver];
+    o.pos.x = d.pos.x - 3;
+    o.pos.z = d.pos.z + 0.5;
+    const at = { weapon: 1, aim: true, yaw: Math.atan2(-(d.pos.x - o.pos.x), -(d.pos.z - o.pos.z)) };
+    for (let i = 0; i < 16; i++) {
+      ci.input({ ...at, pitch: Math.atan2(-0.4, 3) });
+      ci.advance(0.3);
+      o.mag = 15;
+      ci.input({ ...at, pitch: Math.atan2(-0.4, 3), fire: true });
+      ci.advance(1 / 30);
+    }
+    ci.input({ ...at, pitch: -0.1 });
+    return w.events.map((e) => e.type);
+  });
+  expect(seen).toContain('shot');
+  expect(seen).toContain('fire');
+  await drawnFrames(page, 3);
+  // The ambulance and backup that this brings.
+  await page.evaluate(() => window.__ci.advance(25));
+  await drawnFrames(page, 3);
+  const fresh = (await page.evaluate(() => window.__ci.programNames())).filter(
+    (n) => !namesBefore.includes(n),
+  );
+  expect(fresh.join(' ; ')).toBe('');
+  expect(errors).toEqual([]);
+});

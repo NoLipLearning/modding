@@ -33,12 +33,15 @@ function inSomething(w: World): boolean {
 }
 
 for (const [id, seed, until] of [
-  // (Not 84: since Dec 26 the random officer shoots a medic in that one, and that ends the job. Nor 87: since nobody is cuffed through a shut door, the medics are called too late in it.)
+  // (Not 84: since Dec 26 the random officer shoots a medic in that one, and that ends the job. Nor 87: the stretcher
+  // ends up in the only doorway with the officer in the gap, and there is no way in.)
   ['motel-noise', 13, 130],
+  // Dec 26: the medic was pinned beside it in a hallway in these two.
+  ['motel-noise', 2, 190],
   ['noise-complaint', 23, 85],
   ['end-of-the-pier', 2, 80],
 ] as const)
-  it(`the stretcher keeps out of the walls and gets to them: ${id}`, () => {
+  it(`the stretcher keeps out of the walls and gets to them: ${id} ${seed}`, () => {
     const inc = CATALOG.incidents.find((i) => i.id === id)!;
     const w = createWorld(CATALOG.levels[inc.level]!, inc, { seed, driverMode: 'random', twists: 'random' });
     const bot = chaosBot(seed);

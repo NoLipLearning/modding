@@ -202,7 +202,7 @@ describe('they look after everybody, not only suspects', () => {
     const w = stopScene();
     const e0 = { ...w.officer.pos };
     issueCommand(w, 'ems');
-    for (let i = 0; i < 30 * 20; i++) step(w, emptyInput(w));
+    for (let i = 0; i < 30 * 10; i++) step(w, emptyInput(w));
     w.officer.hp = 0;
     officerFalls(w, w.officer);
     w.officer.pos = e0;

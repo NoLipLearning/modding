@@ -538,8 +538,9 @@ function clinicFront(p: SetParams): THREE.Group {
     3.85,
     0.05,
   );
-  // The pavement along it, and the kerb.
-  b.box(toon(0xa9a79f), W, 0.02, 3, 0, 0.01, 1.5);
+  // The pavement along it, and the kerb: painted on the ground, since bare feet sank into a slab.
+  b.add(flat(0xa9a79f, 1), new THREE.PlaneGeometry(W, 3), 0, 0.004, 1.5, { rx: -Math.PI / 2 });
+  b.add(flat(0x86847c, 2), new THREE.PlaneGeometry(W, 0.14), 0, 0.006, 2.93, { rx: -Math.PI / 2 });
   return done(b, 'clinicFront');
 }
 /** A stop sign on a weighted stand, as hospitals put by a drive. */

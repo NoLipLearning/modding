@@ -23,10 +23,11 @@ import { officerSay, radio } from './mission';
 import { commandTarget } from './civilians/target';
 import { civilianOrder } from './civilians/ai';
 import { aboutSuspectText, mainSuspect } from './suspects';
-import { requestBackup } from './backup';
+import { MAX_BACKUP_OFFICERS, requestBackup } from './backup';
 import { callDog } from './k9Find';
 import { callFleet } from './fleet';
 import { requestEms } from './ems';
+import { sendEverybody } from './shotsFired';
 import { gainEvidence } from './dialogue/talk';
 import { explainSay, handsOnWheel, personalSay } from './driver/personality';
 import { isStop, runLicense, sobriety, ticket, warn } from './stop';
@@ -105,9 +106,6 @@ export const COMMANDS: Record<CommandId, CommandInfo> = {
 export const COMMAND_TEXT: Record<CommandId, string> = Object.fromEntries(
   Object.entries(COMMANDS).map(([k, v]) => [k, v.text]),
 ) as Record<CommandId, string>;
-
-/** Backup is turned away once a call already has this many officers (matches `MAX_OFFICERS`). */
-const MAX_BACKUP_OFFICERS = 5;
 
 const INTENT_FACTOR = { fight: 0.5, flee: 0.8, comply: 1.25 } as const;
 const DROP_FACTOR = { fight: 0.6, flee: 1, comply: 1.3 } as const;
@@ -517,13 +515,20 @@ export function radioCall(world: World, id: CommandId): void {
     case 'repair':
       callFleet(world, id);
       break;
-    case 'shotsFired':
+    case 'shotsFired': {
+      const shot = world.events.some((e) => e.type === 'shot');
+      if (shot) {
+        // Said by hand before he got to it himself: it is only called in once.
+        world.mission.shots = { at: world.t, by: world.oiTag, step: 2, answer: world.t };
+        sendEverybody(world);
+      }
       radio(
         world,
-        world.events.some((e) => e.type === 'shot')
+        shot
           ? `All units, shots fired${world.incident.place ? `, ${world.incident.place}` : " at the officer's location"}. Units responding code three.`
           : 'Unit 12, confirm, shots fired? All units stand by.',
       );
       break;
+    }
   }
 }

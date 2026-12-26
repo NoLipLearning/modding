@@ -22041,6 +22041,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "all-units-shots-fired-units-responding-4b44b2",
+  "text": "All units, shots fired. Units responding code three."
+ },
+ {
+  "voice": "dispatch",
   "key": "all-units-somebody-left-the-back-6eae3b",
   "text": "All units, somebody left the back door of the jail open. Can whoever's closest go look?"
  },
@@ -22516,8 +22521,8 @@
  },
  {
   "voice": "dispatch",
-  "key": "copy-unit-12-medic-7-is-7e2b49",
-  "text": "Copy, Unit 12. Medic 7 is en route to you, about forty-five seconds out."
+  "key": "copy-unit-12-medic-7-is-387cdf",
+  "text": "Copy, Unit 12. Medic 7 is en route to you."
  },
  {
   "voice": "dispatch",

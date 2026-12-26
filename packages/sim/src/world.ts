@@ -50,6 +50,7 @@ import { districtLine } from './districts';
 import { updateTutorial } from './tutorial';
 import { updateNudge } from './nudge';
 import { updateClosing } from './closing';
+import { updateShotsFired } from './shotsFired';
 import { driverFire, driverStab, officerFire, updateReload } from './combat';
 import { updateLongGunLoad } from './beanbag';
 import { updateLongGunPeople } from './longGunPeople';
@@ -795,6 +796,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   if (!world.incident.real) updateAttention(world);
   updateMission(world);
   updateNudge(world, inputs);
+  updateShotsFired(world);
   updateClosing(world);
   updateFloor(world);
   updateReactions(world);
