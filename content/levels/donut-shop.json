@@ -7,9 +7,70 @@
   "minZ": -6,
   "maxZ": 17
  },
- "solids": [],
- "colliders": [],
- "props": [],
+ "solids": [
+  {
+   "minX": 14.05,
+   "maxX": 14.75,
+   "minZ": 6.6,
+   "maxZ": 8.2
+  }
+ ],
+ "colliders": [
+  {
+   "center": {
+    "x": 14.4,
+    "y": 0.65,
+    "z": 7.4
+   },
+   "half": {
+    "x": 0.35,
+    "y": 0.65,
+    "z": 0.8
+   },
+   "tag": "townprop"
+  }
+ ],
+ "props": [
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 14.4,
+    "y": 0,
+    "z": 7.4
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "donut_case",
+    "fill": 1
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 5.2,
+    "y": 1.0,
+    "z": 7.2
+   },
+   "rotY": 0,
+   "params": {
+    "model": "donut_tower",
+    "fill": 1
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 9.1,
+    "y": 1.0,
+    "z": 7.2
+   },
+   "rotY": 0,
+   "params": {
+    "model": "coffee_urn",
+    "fill": 1
+   }
+  }
+ ],
  "doors": [
   {
    "id": "frontDoor",
