@@ -1,3 +1,4 @@
+import { hangAxles } from './wheels';
 import { trimSheet, upholstery } from './civilianTrim';
 import * as THREE from 'three';
 import { toon, toonUnique } from './style';
@@ -38,6 +39,8 @@ export type CarView = {
   /** Patrol cars: the trunk lid (turns up about its hinge) and what's inside (spike strips first). */
   trunk?: { lid: THREE.Group; inside: THREE.Group; strips: THREE.Object3D[] };
   lightMats: { red: THREE.MeshToonMaterial; blue: THREE.MeshToonMaterial } | null;
+  /** Turns the wheels for so many metres driven (backwards when below zero). */
+  roll?(metres: number): void;
   /** Its own headlight and tail light materials, for a car that flashes when it is unlocked. */
   lamps?: { head: THREE.MeshToonMaterial; tail: THREE.MeshToonMaterial };
 };
@@ -198,12 +201,12 @@ function addParts(
   for (const [k, geo] of Object.entries(geos)) {
     const m = mat(k);
     if (!m) continue;
-    const part = k.replace(/^[LR]:/, '');
+    const part = k.replace(/^[LRFB]:/, '');
     // Glass panes get their own copy of the shared geometry, so a shot-out pane can be collapsed.
     const glass = isGlass(part);
     const me = new THREE.Mesh(glass ? geo.clone() : geo, m);
     me.userData.part = part;
-    me.castShadow = CASTS.has(k.replace(/^[LR]:/, ''));
+    me.castShadow = CASTS.has(part);
     me.receiveShadow = true;
     into.add(me);
   }
@@ -362,7 +365,13 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
 
   const geo = carGeometry(type, !!p.police);
   // 'L:' and 'R:' parts are the fixed front doors (the driver's is missing when the car has an opening one).
-  addParts(g, geo.body, (k) => (k.startsWith('R:') && p.door ? null : bySide(k.replace(/^[LR]:/, ''))));
+  // 'F:' and 'B:' parts are the wheels, which turn (wheels.ts).
+  addParts(g, geo.body, (k) =>
+    /^[FB]:/.test(k) || (k.startsWith('R:') && p.door) ? null : bySide(k.replace(/^[LR]:/, '')),
+  );
+  const roll = hangAxles(g, geo.axles, (into, at) =>
+    addParts(into, geo.body, (k) => (k.startsWith(`${at}:`) ? bySide(k.slice(2)) : null)),
+  );
 
   // Plates: rear on every car, front where there's no push bar.
   const plateMat = toonUnique({ map: plateTex(plate), roughness: 0.5 });
@@ -407,7 +416,7 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
   shadow.rotation.x = -Math.PI / 2;
   shadow.renderOrder = -1;
   shadow.receiveShadow = false;
-  const view: CarView = { group: g, door: null, lightMats: null, lamps: { head, tail } };
+  const view: CarView = { group: g, door: null, lightMats: null, lamps: { head, tail }, roll };
   const roof = SPEC_OF[suv ? 'patrolSuv' : 'sedan'].roof;
 
   if (p.police) {

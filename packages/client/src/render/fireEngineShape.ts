@@ -77,21 +77,23 @@ function wheels(k: Kit): void {
       [REAR, 0.5],
     ] as const) {
       const x = s * (HW + 0.03 - wide / 2);
-      k.cyl('rubber', R, wide, 22, x, R, wz);
-      // Tread shoulders, a deep bright rim, ten nuts and a hub.
-      k.cyl('trim', R - 0.05, wide + 0.02, 22, x, R, wz);
-      const face = s * (HW + 0.045);
-      k.cyl('chrome', 0.31, 0.03, 20, face, R, wz);
-      k.cyl('dark', 0.24, 0.035, 20, face, R, wz);
-      k.cyl('chrome', 0.13, 0.09, 12, face + s * 0.01, R, wz);
-      for (let i = 0; i < 10; i++) {
-        const a = (i / 10) * Math.PI * 2;
-        k.cyl('chrome', 0.022, 0.05, 6, face + s * 0.012, R + Math.cos(a) * 0.19, wz + Math.sin(a) * 0.19);
-      }
-      for (let i = 0; i < 5; i++) {
-        const a = (i / 5) * Math.PI * 2 + 0.3;
-        k.box('chrome', 0.03, 0.12, 0.07, face, R + Math.cos(a) * 0.245, wz + Math.sin(a) * 0.245, a);
-      }
+      k.axle({ key: wz > 0 ? 'F' : 'B', r: R, z: wz }, () => {
+        k.cyl('rubber', R, wide, 22, x, R, wz);
+        // Tread shoulders, a deep bright rim, ten nuts and a hub.
+        k.cyl('trim', R - 0.05, wide + 0.02, 22, x, R, wz);
+        const face = s * (HW + 0.045);
+        k.cyl('chrome', 0.31, 0.03, 20, face, R, wz);
+        k.cyl('dark', 0.24, 0.035, 20, face, R, wz);
+        k.cyl('chrome', 0.13, 0.09, 12, face + s * 0.01, R, wz);
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2;
+          k.cyl('chrome', 0.022, 0.05, 6, face + s * 0.012, R + Math.cos(a) * 0.19, wz + Math.sin(a) * 0.19);
+        }
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2 + 0.3;
+          k.box('chrome', 0.03, 0.12, 0.07, face, R + Math.cos(a) * 0.245, wz + Math.sin(a) * 0.245, a);
+        }
+      });
       // A polished lip round the arch, and a mudflap.
       k.put(
         'chrome',

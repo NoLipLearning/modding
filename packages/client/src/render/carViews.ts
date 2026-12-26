@@ -15,6 +15,7 @@ import { createSkidMarks } from './skidMarks';
 import { dentCar } from './dents';
 import { createTyreSmoke } from './tyreSmoke';
 import { createClods } from './clods';
+import { drove } from './wheels';
 
 type Car = NonNullable<Frame['cars']>[number];
 /** Police cars a call can have at once: yours and Unit 14's. */
@@ -32,6 +33,8 @@ type Live = {
   motion?: MotionState;
   tyres?: { x: number; z: number }[] | null;
   ruts?: { x: number; z: number }[] | null;
+  /** Where it was in the last picture, so its wheels turn by what it drove. */
+  at?: { x: number; z: number };
   /** Dents already in its panels, and its indicator lamps (made when first used). */
   dented?: number;
   blinkers?: THREE.Mesh[];
@@ -200,6 +203,8 @@ export function createCarViews(scene: THREE.Scene) {
         if (slides) smoke.from(c, t);
         l.ruts = ruts.track(c, !!c.mud, l.ruts ?? null);
         if (c.mud) clods.throw(c, t);
+        l.view.roll?.(drove(l.at, c.pos, c.yaw));
+        l.at = { x: c.pos.x, z: c.pos.z };
         const hurt = c.dents?.length ?? 0;
         if (hurt > (l.dented ?? 0)) {
           dentCar(l.view.group, c.dents!.slice(l.dented ?? 0));

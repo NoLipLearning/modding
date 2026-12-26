@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { AMBULANCE_SIGNS, ambulanceParts, backDoor, CAB_DOOR, cabDoor, DOOR } from './ambulanceShape';
 import type { CarView } from './car';
+import { hangAxles } from './wheels';
 import { Kit } from './carKit';
 import { paneSetter } from './carPanes';
 import { std } from './materials';
@@ -195,18 +196,23 @@ export function buildAmbulance(parent: THREE.Object3D, plain = false): CarView {
   const blue = toonUnique({ color: 0xc9ced6, emissive: 0xffffff, emissiveIntensity: 0 });
   const m: Record<string, THREE.Material> = { ...mats(), red, white2: blue };
   const fill = (kit: Kit, into: THREE.Object3D) => {
-    for (const [key, geo] of Object.entries(kit.build())) {
+    const built = Object.entries(kit.build());
+    const put = (to: THREE.Object3D, key: string, geo: THREE.BufferGeometry) => {
       const o = new THREE.Mesh(geo, m[key] ?? m.trim!);
       o.name = key === 'white' && into === group ? 'ambulanceBox' : `ambulance:${key}`;
       if (key === 'glass' || key === 'tint2') o.userData.part = key;
       o.castShadow = !GLOWS.includes(key);
       o.receiveShadow = !m[key]?.transparent;
-      into.add(o);
-    }
+      to.add(o);
+    };
+    for (const [key, geo] of built) if (!/^[FB]:/.test(key)) put(into, key, geo);
+    return hangAxles(into, kit.axles, (to, at) => {
+      for (const [key, geo] of built) if (key.startsWith(`${at}:`)) put(to, key.slice(2), geo);
+    });
   };
   const kit = new Kit();
   ambulanceParts(kit);
-  fill(kit, group);
+  const roll = fill(kit, group);
   const plane = (
     into: THREE.Object3D,
     mat: THREE.Material,
@@ -259,6 +265,7 @@ export function buildAmbulance(parent: THREE.Object3D, plain = false): CarView {
     group,
     door: null,
     lightMats: { red, blue },
+    roll,
     setGlass: paneSetter(group, 'ambulance'),
     openBack: (l, r = l) => {
       doors[0]!.rotation.y = -l;

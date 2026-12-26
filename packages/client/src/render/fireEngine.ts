@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { CarView } from './car';
+import { hangAxles } from './wheels';
 import { Kit } from './carKit';
 import { ENGINE_SIGNS, engineParts } from './fireEngineShape';
 import { std } from './materials';
@@ -168,13 +169,18 @@ export function buildFireEngine(parent: THREE.Object3D): CarView {
   const red = toonUnique({ color: 0x8c0d0a, emissive: 0xff1010, emissiveIntensity: 0 });
   const blue = toonUnique({ color: 0xc9ced6, emissive: 0xffffff, emissiveIntensity: 0 });
   const m: Record<string, THREE.Material> = { ...mats(), red, white2: blue };
-  for (const [key, geo] of Object.entries(kit.build())) {
+  const built = Object.entries(kit.build());
+  const put = (into: THREE.Object3D, key: string, geo: THREE.BufferGeometry) => {
     const o = new THREE.Mesh(geo, m[key] ?? m.trim!);
     o.name = `engine:${key}`;
     o.castShadow = !['glint', 'red', 'white2', 'amber', 'clear', 'head', 'tail'].includes(key);
     o.receiveShadow = true;
-    group.add(o);
-  }
+    into.add(o);
+  };
+  for (const [key, geo] of built) if (!/^[FB]:/.test(key)) put(group, key, geo);
+  const roll = hangAxles(group, kit.axles, (into, at) => {
+    for (const [key, geo] of built) if (key.startsWith(`${at}:`)) put(into, key.slice(2), geo);
+  });
   const s = lettering();
   const shade = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 8.6), shadow());
   shade.rotation.x = -Math.PI / 2;
@@ -202,5 +208,5 @@ export function buildFireEngine(parent: THREE.Object3D): CarView {
   }
   plane(s.back, 1.3, 1.1, 0, 1.28, ENGINE_SIGNS.back, Math.PI);
   plane(s.nose, 0.7, 0.088, 0, 1.385, 3.425, 0);
-  return { group, door: null, lightMats: { red, blue } };
+  return { group, door: null, lightMats: { red, blue }, roll };
 }
