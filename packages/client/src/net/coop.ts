@@ -117,6 +117,19 @@ function worldFrom(snap: Snapshot): World {
   return restore(level, incident, snap);
 }
 
+/** The same call further on: not another run of it that happens to have the same seed. */
+const goesOn = (a: World, b: World) => sameScene(a, b) && (a.frames.at(-1)?.t ?? 0) <= b.t + 1e-6;
+
+/** A snapshot leaves the films out (too big): the calls this player was on keep theirs. */
+function keepFilms(old: Shift, fresh: Shift): void {
+  fresh.calls.forEach((c, i) => {
+    const was = old.calls[i];
+    if (was?.recording && was.incidentId === c.incidentId && was.offeredAt === c.offeredAt)
+      c.recording = was.recording;
+  });
+  if (fresh.call && old.call && goesOn(old.call, fresh.call)) fresh.call.frames = old.call.frames;
+}
+
 function shiftFrom(snap: ShiftSnapshot): Shift {
   const level = CATALOG.levels[snap.levelId];
   if (!level) throw new Error(`this build has no level ${snap.levelId}`);
@@ -284,9 +297,13 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
         hooks.onRoom();
         if (!m.playing) stranded('over');
         return;
-      case 'start':
+      case 'start': {
+        const [oldShift, oldWorld] = [shift, world];
         shift = m.shift ? shiftFrom(m.shift) : null;
         world = shift ? shiftWorld(shift) : worldFrom(m.snap!);
+        // Back in after the line dropped: what this page filmed so far goes on, also for the shift's end.
+        if (shift && oldShift) keepFilms(oldShift, shift);
+        else if (!shift && oldWorld && goesOn(oldWorld, world)) world.frames = oldWorld.frames;
         me = m.you;
         names = m.names;
         rejoinLeft = 0;
@@ -301,6 +318,7 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
         else hooks.onStart(world, me);
         hooks.onRoom();
         return;
+      }
       case 'tick':
         // Still on its way when you stepped out to the lobby.
         if (status !== 'playing') return;
@@ -311,14 +329,8 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
       case 'snap': {
         if (status !== 'playing') return;
         if (m.shift) {
-          // Keep the videos of calls this player was on; the snapshot leaves them out.
           const fresh = shiftFrom(m.shift);
-          fresh.calls.forEach((c, i) => {
-            const old = shift?.calls[i]?.recording;
-            if (old) c.recording = old;
-          });
-          if (fresh.call && shift?.call && sameScene(shift.call, fresh.call))
-            fresh.call.frames = shift.call.frames;
+          if (shift) keepFilms(shift, fresh);
           shift = fresh;
           world = shiftWorld(fresh);
           viewAs(world, me);

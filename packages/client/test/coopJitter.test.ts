@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { emptyInput, NET_VERSION as V, type ServerMsg } from '@ci/sim';
+import { emptyInput, NET_VERSION as V, type Recording, type ServerMsg, type Shift } from '@ci/sim';
 import { BUFFER_TARGET, createCoop, REJOIN_MS, REJOIN_TRIES } from '../src/net/coop';
 import { keepForLater, SEAT_MS } from '../src/net/savedSeat';
 
@@ -10,7 +10,7 @@ type Session = { receive(d: string): void };
 type LobbyT = {
   connect(send: (m: ServerMsg) => void): Session;
   tickAll(): void;
-  rooms: Map<string, { players: unknown[] }>;
+  rooms: Map<string, { players: unknown[]; shift: Shift | null }>;
 };
 const SERVER = '../../server/src/index';
 const server = (await import(/* @vite-ignore */ SERVER)) as {
@@ -295,6 +295,53 @@ test('left, or the tab was closed: joining again under your own name gets your o
   await tick(s.lobby, 5);
   expect([window2.coop.status, window2.coop.me, again.coop.status]).toEqual(['playing', 2, 'playing']);
   vi.unstubAllGlobals();
+});
+
+test('a line that drops on a shift does not cost the films of its earlier calls', async () => {
+  const s = setup(true);
+  s.coop.host('Host', { incidentId: 'traffic-stop', seed: 3, shift: {} });
+  await new Promise((r) => setTimeout(r, 0));
+  s.coop.start();
+  await new Promise((r) => setTimeout(r, 0));
+  const server = [...s.lobby.rooms.values()][0]!;
+  for (let i = 0; i < 30 * 120 && !server.shift!.calls.length; i++) s.lobby.tickAll();
+  // Everything the server sent is played before the call gets its film.
+  while (!s.coop.shift!.calls.length) s.coop.pump();
+  const film = { events: [], frames: [] } as unknown as Recording;
+  s.coop.shift!.calls[0]!.recording = film;
+  const before = s.coop.shift;
+  s.socks[0]!.cut();
+  await new Promise((r) => setTimeout(r, 30));
+  s.lobby.tickAll();
+  s.lobby.tickAll();
+  expect(s.coop.status).toBe('playing');
+  expect(s.coop.shift).not.toBe(before);
+  // The snapshot leaves films out (too big): the ones this page has are kept, for the three best moments.
+  expect(s.coop.shift!.calls[0]!.recording).toBe(film);
+});
+
+test('a line that drops mid-call: the film goes on where it was, and a new run of the call starts empty', async () => {
+  const s = setup(true);
+  s.coop.host('Host', { incidentId: 'traffic-stop', seed: 3 });
+  await new Promise((r) => setTimeout(r, 0));
+  s.coop.start();
+  await new Promise((r) => setTimeout(r, 0));
+  for (let i = 0; i < 150; i++) s.lobby.tickAll();
+  while (s.coop.world!.t < 3) s.coop.pump();
+  const filmed = s.coop.world!.frames.length;
+  expect(filmed).toBeGreaterThan(10);
+  s.socks[0]!.cut();
+  await new Promise((r) => setTimeout(r, 30));
+  s.lobby.tickAll();
+  s.lobby.tickAll();
+  expect(s.coop.status).toBe('playing');
+  expect(s.coop.world!.frames.length).toBeGreaterThanOrEqual(filmed);
+  expect(s.coop.world!.frames[0]!.t).toBeLessThan(0.2);
+  s.coop.stop();
+  s.coop.start();
+  await new Promise((r) => setTimeout(r, 0));
+  expect(s.coop.world!.t).toBeLessThan(0.2);
+  expect(s.coop.world!.frames.length).toBeLessThan(3);
 });
 
 test('a guest watching an ended call reconnects without losing its recording', async () => {
