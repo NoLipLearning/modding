@@ -115,7 +115,10 @@ export async function sendScene(
   );
   return r.ok
     ? { ok: true, message: 'Sent. Thank you both.' }
-    : { ok: false, message: `The film arrived, your words did not. ${r.reason} Press Send it again.` };
+    : {
+        ok: false,
+        message: `The film arrived, your words did not. ${r.reason.replace(/\.?$/, '.')} Press Send it again.`,
+      };
 }
 export type ActCardUi = { ask(a: ActCard): void; done(): void; hide(): void };
 
