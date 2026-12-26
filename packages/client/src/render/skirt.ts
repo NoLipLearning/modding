@@ -42,6 +42,21 @@ export const COAT: Fall = {
   snug: 1,
 };
 
+/** A hospital gown, over whatever else they have on: from the belly to the knees. */
+export const GOWN: Fall = {
+  rings: [
+    [0.2, 0.302, 0.26],
+    [-0.03, 0.33, 0.284],
+    [-0.28, 0.347, 0.299],
+  ],
+  folds: 7,
+  deep: 0.008,
+  snug: 0,
+};
+
+/** The name of cloth put on later that has to be laid over the legs too. */
+export const LAID = 'laid';
+
 const ROUND = 56;
 /** A little squarer than an oval, as the hips are. */
 const SQUARE = 2 / 2.4;

@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { posed, POSES } from '@ci/sim';
-import { prebuild } from '../src/render/sculpt/body';
 import { createHumanView, type HumanColors } from '../src/render/humanView';
 
 /**

@@ -250,7 +250,20 @@ function roadsideHall(): THREE.Group {
   b.add(roof, quadGeo(V(-hx, H0, hz), V(hx, H0, hz), V(r, T, 0), V(-r, T, 0), V(0, 1, 1)), 0, 0, 0);
   b.add(roof, quadGeo(V(hx, H0, -hz), V(-hx, H0, -hz), V(-r, T, 0), V(r, T, 0), V(0, 1, -1)), 0, 0, 0);
   for (const s of [-1, 1])
-    b.add(roof, triGeo(V(s * hx, H0, s * hz), V(s * hx, H0, -s * hz), V(s * r, T, 0), V(s, 1, 0)), 0, 0, 0);
+    b.add(
+      roof,
+      triGeo(
+        V(s * hx, H0, s * hz),
+        V(s * hx, H0, -s * hz),
+        V(s * r, T, 0),
+        V(s, 1, 0),
+        V(0, 0, 1),
+        V(-s * 0.95, 0.3, 0),
+      ),
+      0,
+      0,
+      0,
+    );
   b.box(toon(0x5a4636), hx * 2, 0.22, hz * 2, 0, H0 - 0.08, 0);
   for (const x of [-4.8, -2.6, 2.8, 5.0]) {
     b.box(white(), 1.3, 1.0, 0.08, x, 1.65, f + 0.02);

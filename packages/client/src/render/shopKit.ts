@@ -232,7 +232,10 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
     if (bd.awning) {
       const [c1, c2] = bd.awning;
       const can = toonUnique({ map: stripeTexture(c1, c2, 14), color: 0xffffff, raw: true });
-      b.add(can, new THREE.BoxGeometry(1.3, 0.08, Math.min(W - 0.6, 12)), 0.6, 2.75, door, {
+      const long = Math.min(W - 0.6, 12);
+      // Over the door, but never past the end of the wall.
+      const room = (W - 0.2 - long) / 2;
+      b.add(can, new THREE.BoxGeometry(1.3, 0.08, long), 0.6, 2.75, Math.max(-room, Math.min(room, door)), {
         frame: f,
         rz: -0.32,
       });
@@ -242,7 +245,9 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
     if (bd.sign) {
       const sw = Math.min(W * 0.8, 9);
       const sx = placed ? 0.4 : 0.12;
-      const sy = placed ? h + 0.42 : Math.min(h - 0.55, fh + 0.2 + 0.6);
+      // With a second line, high enough that the awning does not hide it.
+      const low = bd.awning && bd.sub ? 4.0 : 0;
+      const sy = placed ? h + 0.42 : Math.max(low, Math.min(h - 0.55, fh + 0.2 + 0.6));
       board(bd.sign, bd.signGlow ?? 0xffd060, sw, 1, f, sx, sy, 0);
       if (bd.sub) board(bd.sub, bd.signGlow ?? 0xffd060, sw * 0.9, 0.42, f, sx, sy - 0.78, 0);
       busy.push([-sw / 2, sw / 2, sy - (bd.sub ? 1 : 0.5), sy + 0.5]);
@@ -611,10 +616,20 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
         if (sub) board(sub, 0xffd060, 4.0, 0.6, f, 0.2, h - 1.8, 0);
         break;
       }
-      case 'hut':
+      case 'hut': {
+        const cream = toon(0xf2efe6);
+        b.box(toon(0x7d7a74), 2.34, 0.2, 2.34, 0, 0.1, 0, f);
         b.box(toon(lm.color ?? 0xb8bcc2), 2.2, 2.4, 2.2, 0, 1.2, 0, f);
-        b.box(glassLit, 0.06, 0.8, 1.2, 1.11, 1.6, 0, f);
+        for (const x of [-1.08, 1.08])
+          for (const z of [-1.08, 1.08]) b.box(cream, 0.12, 2.3, 0.12, x, 1.2, z, f);
+        // A lid that leans to the back, a window in a frame and a door round the side.
+        b.add(toon(0x4a4f58), new THREE.BoxGeometry(2.7, 0.12, 2.7), 0, 2.48, 0, { frame: f, rz: 0.07 });
+        b.box(cream, 0.08, 1.0, 1.4, 1.11, 1.6, 0, f);
+        b.box(glassLit, 0.06, 0.8, 1.2, 1.14, 1.6, 0, f);
+        b.box(cream, 1.0, 2.0, 0.08, -0.2, 1.05, 1.1, f);
+        b.box(toon(0x3d5a4a), 0.86, 1.9, 0.1, -0.2, 1.0, 1.11, f);
         break;
+      }
       // --- Yard pieces -------------------------------------------------------------------------
       case 'sofa': {
         const c = toon(lm.color ?? 0x6a5a3a);

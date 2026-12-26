@@ -1,6 +1,6 @@
 import type { Feet } from './sculpt/palette';
 import { drapeFlap } from './apron';
-import { drapeSkirt } from './skirt';
+import { drapeSkirt, LAID } from './skirt';
 import { copyHoles, isCloth, mendCloth, pierce } from './clothHoles';
 import { stumpMesh } from './stump';
 import { NO_BODY, type BodyFit } from './bodyFit';
@@ -1163,6 +1163,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       sculpt.update(t);
       if (wear.flap) drapeFlap(wear.flap, legs);
       for (const m of wear.skirts ?? []) drapeSkirt(m, legs);
+      // Put on over the rest later (a gown).
+      for (const g of pivots.hips?.children ?? [])
+        if (g.children[0]?.name === LAID) drapeSkirt(g.children[0] as THREE.Mesh, legs);
       const wheel = [driving && onWheel(L), driving && onWheel(R)] as const;
       [L, R].forEach((a, i) => {
         if (wheel[i]) a.hand.quaternion.copy(WHEEL_WRISTS[i]!);

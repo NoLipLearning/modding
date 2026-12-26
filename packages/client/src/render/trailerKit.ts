@@ -291,8 +291,8 @@ export function trailerBody(
   b.add(toon(home ? 0x8a4a3a : 0x9aa0aa), new THREE.BoxGeometry(0.75, 0.05, 1.4), 1.66, 2.55, 0.2, { frame: f, rz: -0.28 }); // prettier-ignore
   b.box(toon(0x8a6a48), 0.9, 0.2, 1.1, 1.75, 0.3, 0.2, f);
   b.box(toon(0x755838), 0.45, 0.2, 1.1, 2.0, 0.1, 0.2, f);
+  b.box(toon(home ? 0x4a4640 : 0x8d9299), 2.5, 0.42, 7.9, 0, 0.21, 0, f);
   if (!home) return;
-  b.box(toon(0x4a4640), 2.5, 0.42, 7.9, 0, 0.21, 0, f);
   b.box(toon(0x8a4a3a), 2.66, 0.18, 8.06, 0, 1.12, 0, f);
 }
 

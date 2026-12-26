@@ -115,7 +115,14 @@ export function addHouse(ctx: HouseCtx, s: HouseSpec): void {
       const d1 = doorZ + 0.5;
       mb(m, th, h, d0 + ez, fx, y, (-ez + d0) / 2);
       mb(m, th, h, ez - d1, fx, y, (d1 + ez) / 2);
-      if (y1 > 2.1) mb(m, th, y1 - Math.max(2.1, y0), d1 - d0, fx, (y1 + Math.max(2.1, y0)) / 2, doorZ);
+      if (y1 > 2.1) {
+        const lintel = Math.max(2.1, y0);
+        const over = metreBox(th, y1 - lintel, d1 - d0);
+        // Its boards line up with those either side of the door.
+        const uv = over.getAttribute('uv') as THREE.BufferAttribute;
+        for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) + d1, uv.getY(i) + lintel - y0);
+        B.add(m, over, fx, (y1 + lintel) / 2, doorZ, { frame: f0 });
+      }
     };
     shell(stone, 0.1, 0, 0.42, 0.22);
     shell(siding, 0, 0.42, H, t0);
@@ -267,7 +274,8 @@ export function addHouse(ctx: HouseCtx, s: HouseSpec): void {
   const kindOf = (n: number): 'warm' | 'tv' | 'dark' => (n < 0.2 ? 'tv' : n < 0.45 ? 'warm' : 'dark');
   const front = wallFrame('front');
   const wins = s.windows.map(([wz, wy, c, flick]) => ({
-    wz,
+    // Its frame clear of the door's.
+    wz: wz < doorZ ? Math.min(wz, doorZ - 1.45) : Math.max(wz, doorZ + 1.45),
     wy,
     own: true,
     kind: (c === 0 ? 'dark' : flick ? 'tv' : 'warm') as 'warm' | 'tv' | 'dark',
@@ -291,7 +299,7 @@ export function addHouse(ctx: HouseCtx, s: HouseSpec): void {
   // A small lit window in a front gable.
   if (frontGable) {
     const ww = 0.7;
-    B.add(ctx.glass[kindOf(r(30))], new THREE.PlaneGeometry(ww, 0.6), 0, H + 0.9, 0, {
+    B.add(ctx.glass[kindOf(r(30))], new THREE.PlaneGeometry(ww, 0.6), 0.02, H + 0.9, 0, {
       frame: front,
       ry: Math.PI / 2,
     });
