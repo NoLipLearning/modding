@@ -92,6 +92,7 @@ const ALLOWED = new Set([
   'sceneAhead',
   'sceneChoices',
   'choicesFor',
+  'CLING',
   // Read-only: the same choices, a little early (over the last line before them).
   'sceneOffers',
   // Read-only: where a named point is (preview/talk.ts stands the camera by it).

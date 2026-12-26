@@ -4,7 +4,7 @@
  * content/voices (lines.json, LINES.md, waiting.json) and to the studio's next batch. Safe to run again.
  * The whole listing, replies made up while playing included, is still `npm run voices` (slow).
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { IncidentSchema, lineKey } from '../packages/shared/src/index';
 
 type Line = { voice: string; key: string; text: string; slots?: string[] };
@@ -14,7 +14,9 @@ const V = 'content/voices/';
 const BATCH = 'tools/voice-studio/next-batch.json';
 
 const id = process.argv[2]!;
-const inc = IncidentSchema.parse(read(`content/incidents/${id}.json`));
+// A Real Call is named by its id, `real-in-use`, and its file is `content/real/in-use.json`.
+const real = `content/real/${id.replace(/^real-/, '')}.json`;
+const inc = IncidentSchema.parse(read(existsSync(real) ? real : `content/incidents/${id}.json`));
 const lines = read<Line[]>(`${V}lines.json`);
 const waiting = read<string[]>(`${V}waiting.json`);
 const clips = JSON.stringify(read(`packages/client/public/voice/index.json`));
@@ -51,6 +53,15 @@ for (const [who, text] of said) {
   const key = lineKey(text);
   const full = `${voice}/${key}`;
   const slot = own ? `${id}/${who}` : undefined;
+  // A Real Call's lines are only on the studio's list: what has a clip, or is on it already, is left alone.
+  if (existsSync(real)) {
+    const mine = who === 'unit14' ? who : voice === 'driver' ? `s-${id}` : `b-${id}-${who}`;
+    const who_ = cast.includes(`"${mine}"`) || batch.lines.some((l) => l.who === mine) ? mine : voice;
+    const known = clips.includes(key) || batch.lines.some((l) => l.k === full && l.who === who_);
+    if (!known) batch.lines.unshift({ call: id, who: who_, k: full, t: text });
+    if (!known) fresh++;
+    continue;
+  }
   const have = lines.find((l) => l.voice === voice && l.key === key);
   if (have) {
     if (slot && have.slots && !have.slots.includes(slot)) have.slots.push(slot);
