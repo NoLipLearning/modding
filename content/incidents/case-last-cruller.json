@@ -1686,6 +1686,9 @@
     "faces": null
   },
   "objectives": {
+    "look": null,
+    "sign": null,
+    "case": null,
     "contact": {
       "text": "Find out what he wants"
     },

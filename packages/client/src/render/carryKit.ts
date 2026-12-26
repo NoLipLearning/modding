@@ -5,6 +5,7 @@ import { PLAZA_HOLDS } from './plazaKit';
 import { napkinCollar } from './anchorKit';
 import { deskPlant, DUFFEL_WEARS, dyed } from './bankKit';
 import { CRASH_HOLDS, headphones } from './crashKit';
+import { DONUT_WEARS } from './donutKit';
 import { FIRE_WEARS } from './fireKit';
 import { airTank, FIRE_HOLDS, harness } from './fireCrewKit';
 import { MEDIC_HOLDS, MEDIC_WEARS } from './medicKit';
@@ -381,6 +382,7 @@ const WEARS: Record<string, Worn> = {
   waistGrip: { on: 'hips', make: waistGrip },
   dyed: { on: 'spine', make: dyed },
   ...DUFFEL_WEARS,
+  ...DONUT_WEARS,
   ...DIAPER_WEARS,
   backpack: { on: 'spine', make: (fit) => backpack(0x2c4a7a, 0x1a2c4c, fit).k.build('wear:backpack') },
   whiteBackpack: {

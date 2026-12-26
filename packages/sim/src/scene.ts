@@ -1035,7 +1035,9 @@ const heldWho = (w: World, c: SceneChoice): string =>
   c.at !== undefined && personOf(w, c.at) ? c.at : (sceneNow(w)?.with ?? 'driver');
 /** Got hold of somebody, or just had: another press of the key must not throw him on the floor. */
 export const handsOnHim = (w: World): boolean =>
-  !!w.scene?.heave?.on.includes(w.officers.indexOf(w.officer)) || w.t - (w.scene?.heaved ?? -99) < HEAVE.rest;
+  !!w.scene?.held ||
+  !!w.scene?.heave?.on.includes(w.officers.indexOf(w.officer)) ||
+  w.t - (w.scene?.heaved ?? -99) < HEAVE.rest;
 /** Whether the officer stands where a choice with a place of its own is made. */
 const atHand = (w: World, c: SceneChoice): boolean => {
   const at = c.at === undefined ? undefined : placeOf(w, c.at);
@@ -1832,6 +1834,7 @@ export function updateScene(world: World): void {
     if (world.t < (s.remark ?? 0)) return;
     const { i, by, node } = s.held;
     delete s.held;
+    if (s.heaved !== undefined) s.heaved = world.t;
     if (s.node === node && s.forkAt >= 0) choose(world, nodeNow(world).fork!.choices[i]!, by, true);
     return;
   }

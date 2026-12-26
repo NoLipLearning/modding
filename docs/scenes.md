@@ -221,7 +221,7 @@ Eric (Dec 26): future calls are built with co-op in mind, "but always able to pl
 `callsForACrew.test.ts` fails for a new call that has nothing for a second, third or fourth officer.
 
 1. **Alone comes first.** One officer can finish the call and hear all of its best parts. Nothing the call needs may hang on a second
-   pair of hands: the buddy, a bystander, the clock or silence does what nobody got round to. Extra goals show with `if: "coop"`.
+   pair of hands: the buddy, a bystander, the clock or a word from you does what nobody got round to. Extra goals show with `if: "coop"`.
 2. **Together, then apart, then together again.** Open with something everybody has to do, split the crew over two or three
    places or jobs, and end with something that needs what each of them found or heard.
 3. **Work for hands and feet, not more talk.** A talk holds two people. The third and fourth search, carry, hold, mind a door or put something
@@ -272,7 +272,8 @@ for, and after `HEAVE.wait` seconds whoever has hold does it without the rest. A
 "Ten Dollars of Regular" has three at the same moment: his truck, the man, and the fire. The node `jobs` has no steps and holds
 only the choices. Each job raises its flag first (`truckGoing`, `rolled`), does its thing without waiting for the end of it, and goes
 to `more`, which sends the talk back to `jobs` for whatever is left. Give each job an objective with a `now` flag: a crew sees all of
-those at once, one officer sees the first. Alone, `silence` and the buddy do what nobody got round to.
+those at once, one officer sees the first. Alone, the buddy or a choice ("Take your time") does what
+nobody got round to; `silence` is for the Real Calls only (`choices.qa.test.ts`).
 
 The third job is no choice at all: the **fire extinguisher** in the cruiser's trunk (`packages/sim/src/extinguisher.ts`) works in every call
 with a cruiser that opens, whenever something is burning. It puts out fires and people (`driverDoused`), cools a scene's own `groundFire`
