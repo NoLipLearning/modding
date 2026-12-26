@@ -35,6 +35,7 @@ import {
   type Frame,
   type Look,
   type TasedFrame,
+  fpvPilot,
 } from '@ci/sim';
 import { buildLevelView, type LevelView } from './render/levelView';
 import type { NightLook } from './render/style';
@@ -151,8 +152,8 @@ export type WorldViews = {
   /** Plan 13: an officer's punch, shove, hop or hands-on act, for their body (partners and the video). */
   officerAct(e: SimEvent): void;
   /** Draws officer `i` of the recording on body `h`, already put in place: moves, tools, face and voice. */
-  /** The drone call: after everybody is posed. `flown`: this picture is the drone's own. */
-  applyFpv(f: Frame, flown: boolean): void;
+  /** The drone call: after everybody is posed. `flown`: whose drone this picture comes from (an officer's number), or -1. */
+  applyFpv(f: Frame, flown: number): void;
   /** The drones after the building, and what they are after. */
   applySwarm(f: Frame, targets: SwarmTargets): void;
   /** Whose eyes the next frames are seen through (an officer's number), or nobody's. */
@@ -196,6 +197,7 @@ function nameTag(text: string): THREE.Sprite {
   sprite.scale.set(0.9, 0.225, 1);
   sprite.position.y = 2.15;
   sprite.renderOrder = 10;
+  sprite.name = 'nameTag';
   return sprite;
 }
 
@@ -630,7 +632,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     const who = officerWho(i);
     const slot = i === talker ? OFFICER_MOUTH : undefined;
     const up = o.alive && !o.lying;
-    h.gun.visible = o.alive && !o.seated && o.weapon !== 0 && !(i === 0 && f.fpv);
+    h.gun.visible = o.alive && !o.seated && o.weapon !== 0 && !fpvPilot(f.fpv, i);
     if (o.seated) {
       // Only whoever is on the left has a wheel to hold.
       const yaw = h.root.rotation.y;
@@ -651,7 +653,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     h.tools.set(o.weapon, o.recoil, f.t, recorded, o.lg);
     // Their own gesture says it better than the plain arm for "pointing" and "open hand".
     const arm = acts[i];
-    const flying = i === 0 && up ? f.fpv : undefined;
+    const flying = up && fpvPilot(f.fpv, i) ? f.fpv : undefined;
     const hose = up && !!f.fireCrew?.held?.some((x) => x.oi === i);
     const plain = arm && f.acting?.[who] && (arm.kind === 'point' || arm.kind === 'palm') ? undefined : arm;
     drawOther(h, who, f, 501 + i, {
@@ -673,7 +675,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       slot,
     });
     // After the pose: the box goes where his hands are now.
-    if (i === 0) dressPilot(h, flying, f.t);
+    dressPilot(h, flying, f.t);
   };
   const hitStars = createHitStars(scene);
   /** A fist on somebody's jaw: the head goes, the hat with it, and a star says where it landed. */
@@ -916,7 +918,14 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       if (f.swarm) drones ??= createSwarmView(scene);
       drones?.apply(f.swarm, targets, f.t, camera.position);
     },
-    applyFpv: (f, flown) => racer.apply(f.fpv, flown, f.t),
+    applyFpv(f, flown) {
+      racer.apply(f.fpv, flown, f.t);
+      // The opening is a shot from a film: nobody has a name over their head.
+      for (const h of mates) {
+        const tag = h?.root.getObjectByName('nameTag');
+        if (tag) tag.visible = f.fpv?.phase !== 'open';
+      }
+    },
     wearer: fireDept.mine,
     drawOfficer,
     officerAct(e) {

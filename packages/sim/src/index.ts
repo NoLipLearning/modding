@@ -29,6 +29,8 @@ export {
   FPV_SKIP_AFTER,
   fpvBetween,
   fpvFlying,
+  fpvOf,
+  fpvPilot,
   type FpvFrame,
 } from './fpv';
 export { FPV_GOGGLES_ON, fpvPilotPose, fpvPose, type FpvMode } from './fpvPoses';

@@ -51,6 +51,8 @@ import {
   tripping,
   actRole,
   type ActRole,
+  fpvOf,
+  fpvPilot,
 } from '@ci/sim';
 import type { Coop } from './net/coop';
 import { eventsPast, sameScene } from './net/sameScene';
@@ -112,8 +114,8 @@ import { boomSound } from './audio/boomSound';
 import { createSwarmSound } from './audio/swarmSound';
 import { swarmOpen, swarmZoom, ZOOM_FOV } from './swarmCam';
 import { swarmHud } from './hud/swarmHud';
-import { fpvMarks } from './hud/fpvMarks';
-import { fpvCamera } from './fpvCam';
+import { fpvMarks, fpvMates } from './hud/fpvMarks';
+import { crewSpots, fpvCamera } from './fpvCam';
 import { createFireSound, WET_S, yellerName } from './audio/fireSound';
 import { createPieceSounds } from './audio/pieceSounds';
 import { occlusionAt, tickAcoustics } from './audio/acoustics';
@@ -920,7 +922,7 @@ export function createPlay(d: PlayDeps) {
       startGesture('revive', e.t);
     fireSound.event(e, w.officer.pos, w.incident.id);
     fleetSound.event(e, mine(e));
-    fpvSound.event(e);
+    fpvSound.event(e, net ? net.me : 0);
     swarmSound.event(e);
     boomSound(e);
     smallSound(e, mine(e) ? undefined : matePos(w, e));
@@ -1798,35 +1800,34 @@ export function createPlay(d: PlayDeps) {
           camEuler.order = 'XYZ';
           fallK = 0;
         }
-        // The goggles are on: the picture is the drone's (the pilot's own; a partner still sees with their eyes).
-        const drone = f.fpv && (!net || net.me === 0) ? f.fpv : undefined;
+        // The goggles are on: the picture is the drone's, everybody their own.
+        const flier = net ? net.me : 0;
+        const drone = fpvPilot(f.fpv, flier) ? fpvOf(f.fpv, flier) : undefined;
         // While it flies itself the mouse follows along, so the player starts out looking where it looks.
         if (drone?.phase === 'tour') input.face(drone.yaw, drone.pitch);
-        else if (fpvWas && !f.fpv && (!net || net.me === 0)) input.face(f.officer.yaw);
+        else if (fpvWas && !f.fpv) input.face(own.yaw);
         if (drone) {
-          fpvCamera(cam, drone, f.t, d.settings.camFx, f.officer.pos);
+          fpvCamera(cam, drone, f.t, d.settings.camFx, crewSpots(f));
           fallK = 0;
         }
-        // He is a person standing by his car, seen from up there.
+        // Whoever plays is a person standing by the car, seen from up there.
         d.views.officer.root.visible = !!drone;
-        if (drone) {
+        const fromOutside = () => {
           const o = d.views.officer;
-          o.root.position.set(f.officer.pos.x, f.officer.pos.y, f.officer.pos.z);
-          o.root.rotation.y = f.officer.yaw + Math.PI;
-          d.views.drawOfficer(o, 0, f.officer, f, false);
-        }
+          o.root.position.set(own.pos.x, own.pos.y, own.pos.z);
+          o.root.rotation.y = own.yaw + Math.PI;
+          d.views.drawOfficer(o, flier, own, f, false);
+        };
+        if (drone) fromOutside();
         // The call opens outside, on the building, and comes up over the wall to the officer.
         const flyIn =
           f.swarm?.phase === 'open' && !seen ? Math.min(1, f.t / (w.incident.swarm?.open || 1)) : undefined;
         if (flyIn !== undefined) {
           swarmOpen(cam, flyIn);
-          const o = d.views.officer;
-          o.root.visible = flyIn < 0.93;
-          o.root.position.set(f.officer.pos.x, f.officer.pos.y, f.officer.pos.z);
-          o.root.rotation.y = f.officer.yaw + Math.PI;
-          d.views.drawOfficer(o, 0, f.officer, f, false);
+          d.views.officer.root.visible = flyIn < 0.93;
+          fromOutside();
         }
-        if (f.fpv || fpvWas) d.views.applyFpv(f, !!drone && drone.phase !== 'open');
+        if (f.fpv || fpvWas) d.views.applyFpv(f, drone && drone.phase !== 'open' ? flier : -1);
         fpvWas = !!f.fpv;
         d.views.sceneProps.apply(w.incident, w.events, w.t);
         // The officer switches the bodycam off by hand at the end of a cleared / escaped call.
@@ -1843,7 +1844,7 @@ export function createPlay(d: PlayDeps) {
         pieceSounds.update(w.site?.adds?.props, w.pieces, w.t);
         fireSound.update(f);
         fleetSound.update(f);
-        fpvSound.update(f, !!drone && drone.phase !== 'open');
+        fpvSound.update(f, drone && drone.phase !== 'open' ? flier : -1);
         swarmSound.update(f, cam.position);
         const now = w.frames[n - 1];
         if (now) bodyFalls.update(now);
@@ -2017,6 +2018,7 @@ export function createPlay(d: PlayDeps) {
                   f: drone,
                   since: drone.phase === 'fly' ? w.t - drone.at : -1,
                   marks: fpvMarks(w, drone, project),
+                  mates: fpvMates(w, f.fpv!, flier, project),
                 },
               }
             : {}),

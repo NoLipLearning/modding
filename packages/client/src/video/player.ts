@@ -27,13 +27,15 @@ import {
   type Frame,
   type Recording,
   type Review,
+  fpvOf,
+  fpvPilot,
 } from '@ci/sim';
 import { createPieceMusic, musicPiece } from '../audio/pieceMusic';
 import { smokeSeen } from '../render/smokeEye';
 import { createFleetSound } from '../audio/fleetSound';
 import { createFpvSound } from '../audio/fpvSound';
 import { createSwarmSound } from '../audio/swarmSound';
-import { FPV_FOV, fpvCamera } from '../fpvCam';
+import { crewSpots, FPV_FOV, fpvCamera } from '../fpvCam';
 import { carSounds } from '../audio/carAudio';
 import { createBodyFalls } from '../audio/bodyFalls';
 import { fallSound } from '../audio/fallSurface';
@@ -513,7 +515,7 @@ export function createVideoPlayer(d: VideoDeps) {
     if (!live) return;
     fireSound.event(e, d.views.camera.position, rec!.incidentId);
     fleetSound.event(e, (e.oi ?? 0) === camIdx);
-    fpvSound.event(e);
+    fpvSound.event(e, camIdx);
     swarmSound.event(e);
     if (e.type === 'shot') {
       const mate = e.by === 'officer' && (e.oi ?? 0) !== camIdx ? d.views.teammates[e.oi ?? 0] : null;
@@ -1232,8 +1234,11 @@ export function createVideoPlayer(d: VideoDeps) {
     const fo = f ? camOf(f) : null;
     const speed = pace(t);
     const live = phase === 'play' && !frozen && !paused;
-    // While he flew it, the footage is the drone's.
-    const drone = !reconstruction && !dog && !dashOn && phase === 'play' && camIdx === 0 ? f?.fpv : undefined;
+    // While they flew, the footage is each one's own drone's.
+    const drone =
+      !reconstruction && !dog && !dashOn && phase === 'play' && fpvPilot(f?.fpv, camIdx)
+        ? fpvOf(f?.fpv, camIdx)
+        : undefined;
     const dark = !reconstruction && !dashOn && !dog && darkAt(rec.events, t);
     if (f && fo) {
       // The camera wasn't on anything: the official footage shows everyone as they are.
@@ -1264,7 +1269,7 @@ export function createVideoPlayer(d: VideoDeps) {
       if (live && !dark) {
         fireSound.update(f);
         fleetSound.update(f);
-        fpvSound.update(f, !!drone && drone.phase !== 'open');
+        fpvSound.update(f, drone && drone.phase !== 'open' ? camIdx : -1);
         bodyFalls.update(f);
       }
       tools.pose(fo, camIdx, t, r.bobX * 0.6, r.bobY, live ? dt * speed : 0);
@@ -1286,10 +1291,10 @@ export function createVideoPlayer(d: VideoDeps) {
       }
       if (!orbit && !dashOn && !dog && !sec) tumble.apply(cam, down ? fo.body : undefined, t);
       if (drone) {
-        fpvCamera(cam, drone, t, 1, f.officer.pos);
+        fpvCamera(cam, drone, t, 1, crewSpots(f));
         d.chest.set(0, 0, 0, 0, 0, fo.fl);
       }
-      d.views.applyFpv(f, !!drone && drone.phase !== 'open');
+      d.views.applyFpv(f, drone && drone.phase !== 'open' ? camIdx : -1);
       const wide = orbit || dashOn || !!dog || !!sec || !!drone;
       const off = d.views.officer;
       off.root.visible = wide;

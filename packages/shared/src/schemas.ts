@@ -957,7 +957,7 @@ export const IncidentSchema = z
     /**
      * The officer starts at his car and puts the drone goggles on (see sim `fpv.ts`; `open`: the words on the screen
      * and what is said meanwhile): a set flight round two runners, then the
-     * player flies it. The runners are the main suspect and the first extra, both on foot and unarmed.
+     * player flies it (in co-op every officer has one, and it gets harder). The runners are the main suspect and the first extra, both on foot and unarmed.
      * `tour`: lines at set seconds of the first flight. The rest are said when their moment comes, in any
      * order. `loot`: what each has in the bag, a piece falls out at every close pass. Flags raised:
      * `fpvFly` (your turn), `fpvDone` (goggles off), `droneLost`, `drones3`, `allDropped`, `bothNetted`, `batteryDead`.
@@ -997,6 +997,10 @@ export const IncidentSchema = z
         shield: z.object({ driver: z.array(z.string()).min(1), extra1: z.array(z.string()).min(1) }).strict(),
         up: z.object({ driver: z.array(z.string()).min(1), extra1: z.array(z.string()).min(1) }).strict(),
         sneak: z.object({ driver: z.array(z.string()).min(1), extra1: z.array(z.string()).min(1) }).strict(),
+        /** Co-op: they run different ways. */
+        split: z.object({ driver: z.array(z.string()).min(1), extra1: z.array(z.string()).min(1) }).strict(),
+        /** Co-op: an officer whose drone just met another officer's. */
+        clash: z.array(z.string()).min(1),
         net: z.array(z.string()).min(1),
         crash: z.array(z.string()).min(1),
         spare: z.array(z.string()).min(1),

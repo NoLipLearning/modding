@@ -2,7 +2,6 @@ import { FPV_BATTERY_S, FPV_OPEN_SKIP, FPV_PRICE, FPV_SKIP_AFTER, type Frame } f
 import { H, W } from '../render/renderer';
 
 type Fpv = NonNullable<Frame['fpv']>;
-const NET_EVERY = 3;
 const MONO = '"Share Tech Mono","Consolas",monospace';
 
 /** White letters with a hard black edge, as the chip on a real one burns them into the picture. */
@@ -125,6 +124,8 @@ export function drawFpvHud(
     // Not over the first "your turn".
     const clear = t - f.at > 2;
     if (f.phase === 'fly' && play)
+      for (const m of help?.mates ?? []) osd(ctx, m.name, m.x, m.y, 16, 'center', '#9fd4ff');
+    if (f.phase === 'fly' && play)
       for (const m of help?.marks ?? []) if (clear || m.edge) mark(ctx, m, f.full, t);
     if (f.phase === 'fly') goal(ctx, f, play ? nextStep(f, t, help) : '', justNow(f, t));
     if (f.phase === 'fly') {
@@ -151,7 +152,7 @@ export function drawFpvHud(
         }
       }
       ctx.globalAlpha = 1;
-      const load = NET_EVERY - (f.swipes % NET_EVERY);
+      const load = f.every - (f.swipes % f.every);
       const nets = f.ammo
         ? 'NETS: LEFT CLICK'
         : `NEXT NET IN ${load} CLOSE ${load === 1 ? 'PASS' : 'PASSES'}`;
@@ -219,6 +220,7 @@ export function nextStep(f: Fpv, t: number, help?: FpvHelp): string {
       ? `${help.names[netted]} IS STUCK. NOW NET ${other}!`
       : `${help.names[netted]} IS STUCK. FLY CLOSE PAST ${other} TO LOAD A NET.`;
   }
+  if (f.apart && t % 8 < 4) return 'THEY SPLIT UP. TAKE ONE EACH.';
   if (!seen.length) return `CAN'T SEE THEM? ${up} TO GO UP AND LOOK OVER THE CARS.`;
   if (seen.every((m) => m.edge)) return 'TURN WITH THE MOUSE. THE ARROW IS WHERE THEY ARE.';
   const near = Math.min(...seen.map((m) => m.dist));
@@ -246,9 +248,12 @@ export type FpvMark = {
   dist: number;
   netted?: boolean;
 };
+/** Another officer's drone in the picture. */
+export type FpvMate = { name: string; x: number; y: number };
 /** What the help on screen needs to know that is not in the picture itself. */
 export type FpvHelp = {
   marks: readonly FpvMark[];
+  mates?: readonly FpvMate[];
   names: readonly [string, string];
   /** The keys: up, and forward. */
   up: string;

@@ -545,6 +545,7 @@ export function addOfficer(world: World, name?: string): number {
 export function removeOfficer(world: World, i: number): void {
   if (i <= 0 || i >= world.officers.length) throw new Error(`no officer ${i} to remove`);
   world.officers.splice(i, 1);
+  world.fpv?.wing.splice(i - 1, 1);
   world.officer = world.officers[0]!;
 }
 
@@ -627,9 +628,13 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateDoors(world);
   updateBackupArrival(world, (at) => newOfficer(world.equipment, at));
   if (fpvFlying(world)) {
-    // He has the goggles on: his keys fly the drone and he stands where he is.
-    updateFpv(world, inputs[0] ?? idleInput(world.officer));
-    inputs = [idleInput(world.officer), ...inputs.slice(1)];
+    // They have the goggles on: their keys fly the drones and they stand where they are.
+    const idle = world.officers.map((o) => idleInput(o));
+    updateFpv(
+      world,
+      idle.map((x, i) => inputs[i] ?? x),
+    );
+    inputs = idle;
   }
   // The picture is still outside, coming in: nobody walks off meanwhile.
   if (world.swarm?.phase === 'open') inputs = world.officers.map((o) => idleInput(o));

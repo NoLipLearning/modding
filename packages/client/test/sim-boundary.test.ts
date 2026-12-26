@@ -80,6 +80,9 @@ const ALLOWED = new Set([
   'droneName',
   'fpvPilotPose',
   'fpvBetween',
+  // Read-only: which officers fly a drone, and the chase as one of them sees it.
+  'fpvOf',
+  'fpvPilot',
   // Read-only: is the drone up.
   'fpvFlying',
   'CRITTER_POSE',

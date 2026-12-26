@@ -29,7 +29,7 @@ function partnerAlone(id: string): string[] {
   const w = twoOnCall(id, 5);
   const bot = rookieBot(6);
   let spoke = false;
-  for (let k = 0; k < (LONG.has(id) ? 60 : 200) * 30 && !w.mission.ended; k++) {
+  for (let k = 0; k < (LONG.has(id) ? 60 : 260) * 30 && !w.mission.ended; k++) {
     viewAs(w, 1);
     const mine = bot.input(null, w);
     viewAs(w, 0);

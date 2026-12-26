@@ -362,3 +362,7 @@ costs you time, in the form "do this, because that happened".
   26 test files (search for `levels/bank`), or they all fail with "which doesn't exist" (the courthouse, Dec 26).
 - A new kind of mission has to be told to the co-op server too (Dec 26): Real Calls and Spike Strip only started alone for days, because the server loads its own
   copy of the content (`packages/server/src/content.ts`) and the start message only carries what `MissionPick` names. `everyMission.test.ts` starts them all.
+- **More players on something one person did** (the drone call, Dec 26). Two pretend pilots who each started with a net won in one second, so everybody
+  earns nets instead. "They split up" sent both to the same hiding place until each goal was scored by how far it is from the other's. Time it with one, two, three and
+  four bots, and compare a solo run tick by tick with the old code. Film the opening with four too: the camera was set for one person and cut the fourth one off.
+- Two people who answer each other need their lines matched by number; two lists drawn from freely gave "Split up!" and "Yes, they can!" (Dec 26).

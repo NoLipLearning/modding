@@ -1,5 +1,5 @@
 import { drawSwarmHud, type SwarmHud } from './swarmHud';
-import { drawFpvHud, drawFpvKeys, type FpvMark } from './fpvHud';
+import { drawFpvHud, drawFpvKeys, type FpvMark, type FpvMate } from './fpvHud';
 import {
   BANDAGE_S,
   canBandage,
@@ -141,7 +141,12 @@ export type HudState = {
   /** The bodycam is switched off mid-call (a scene script): black, but what is said is still captioned. */
   dark?: boolean;
   /** Flying the drone: its own readout instead of the bodycam's. `since`: seconds of the player's own flight. */
-  fpv?: { f: NonNullable<Frame['fpv']>; since: number; marks: readonly FpvMark[] };
+  fpv?: {
+    f: NonNullable<Frame['fpv']>;
+    since: number;
+    marks: readonly FpvMark[];
+    mates: readonly FpvMate[];
+  };
   /** Drones after a building: what is up, and how much of it is left. */
   swarm?: SwarmHud;
   /** The camera is flying in: only what is said is on the picture. */
@@ -190,6 +195,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
     const { roles, fpv } = w.incident;
     drawFpvHud(ctx, s.fpv.f, w.t, true, {
       marks: s.paused ? [] : s.fpv.marks,
+      mates: s.paused ? [] : s.fpv.mates,
       names: [roles.driver.label ?? 'ONE', roles.extras?.[0]?.label ?? 'TWO'].map((n) => n.toUpperCase()) as [
         string,
         string,

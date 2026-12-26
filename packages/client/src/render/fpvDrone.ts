@@ -81,11 +81,11 @@ function limbsOf(b: Body, parts: readonly Part[], arms = true): Limb[] {
   return out;
 }
 
-/** `flown`: the picture is the drone's own, so it is not in it. `body`: runner 0 or 1 as drawn right now. */
+/** `flown`: whose drone the picture comes from (an officer's number, or -1): that one is not in it. `body`: runner 0 or 1 as drawn right now. */
 export function createFpvDrone(
   scene: THREE.Scene,
   body: (si: number) => Body | undefined,
-): { apply(f: Frame['fpv'], flown: boolean, t: number): void } {
+): { apply(f: Frame['fpv'], flown: number, t: number): void } {
   const k = new PartKit();
   const CARBON = 0x1e2126;
   for (const s of [-1, 1]) k.box(CARBON, [0.03, 0.012, 0.34], [0, 0, 0], [0, (s * Math.PI) / 4, 0]);
@@ -113,9 +113,13 @@ export function createFpvDrone(
   );
   light.position.set(0, 0.05, 0.088);
   root.add(light);
-  root.visible = false;
-  scene.add(root);
   root.rotation.order = 'YXZ';
+  /** One for each officer, made when somebody first flies it. */
+  const racers: THREE.Object3D[] = [];
+  const racer = (i: number) => {
+    if (!racers[i]) scene.add((racers[i] = i ? root.clone() : root));
+    return racers[i]!;
+  };
   type Net = ReturnType<typeof netMesh>;
   const flying: Net[] = [];
   /** One per runner: on them, or on its way off them. `since`: the catch it belongs to, `off`: when it came off. */
@@ -352,10 +356,15 @@ export function createFpvDrone(
         if (n.t !== t) n.draw();
         n.t = t;
       }
-      root.visible = !!f && !flown;
+      for (const r of racers) r.visible = false;
       if (!f) return;
-      root.position.set(f.pos.x, f.pos.y, f.pos.z);
-      root.rotation.set(-f.tilt[0] * 0.9, f.yaw, f.phase === 'tour' || f.dead ? f.roll : -f.tilt[1] * 0.9);
+      [f, ...(f.wing ?? [])].forEach((n, i) => {
+        const r = racer(i);
+        // The first flight is one drone's, and everybody watches it.
+        r.visible = f.phase === 'tour' ? i === 0 && flown < 0 : i !== flown && !n.off;
+        r.position.set(n.pos.x, n.pos.y, n.pos.z);
+        r.rotation.set(-n.tilt[0] * 0.9, n.yaw, f.phase === 'tour' || n.dead ? n.roll : -n.tilt[1] * 0.9);
+      });
     },
   };
 }
