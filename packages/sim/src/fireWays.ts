@@ -97,7 +97,7 @@ export function spreadOf(world: World, f: Fire): Spread | null {
   return SPIT.includes(f.cause) ? 'embers' : null;
 }
 
-const CELL = 0.62;
+export const CELL = 0.62;
 /** How long a square burns (s), how many burn at once, and how many ever do. */
 const CELL_BURN = 6;
 const CELLS_LIT = 100;

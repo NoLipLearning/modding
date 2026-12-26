@@ -11,6 +11,7 @@ import { GIVE_UP_LINES, PINNED_LINES, STRUGGLE_LINES, TASE_SCREAMS, painOf } fro
 export { GIVE_UP_LINES, PINNED_LINES, STRUGGLE_LINES, TASE_SCREAMS };
 import { adrenaline, pullProbes } from './fight';
 import { scenePlaying } from '../scene';
+import { woozy } from '../woozy';
 import { netBody } from '../fpvNetActs';
 
 /**
@@ -142,6 +143,7 @@ export function standUp(world: World): void {
   const d = world.driver;
   d.handsBehind = false;
   offTheGround(world);
+  woozy(world, `suspect:${world.si}`, false);
   setState(world, 'rising');
   world.events.push({ t: world.t, type: 'getUp', pos: { ...d.pos } });
 }

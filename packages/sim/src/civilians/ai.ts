@@ -1,3 +1,4 @@
+import { swaying } from '../woozy';
 import { getsUp } from '../bleed';
 import { reeling } from '../carHit';
 import { blinded } from '../handsOn';
@@ -286,6 +287,7 @@ export function updateCivilians(world: World): void {
         case 'kneel':
           target = POSES.kneel;
           if (c.state === 'cower') target = COWER;
+          if (swaying(world, c.id)) target = POSES.idle;
           yawT = toOfficer;
           break;
         case 'down':
