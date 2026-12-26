@@ -666,21 +666,25 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     const arm = acts[i];
     const flying = up && fpvPilot(f.fpv, i) ? f.fpv : undefined;
     const hose = up && !!f.fireCrew?.held?.some((x) => x.oi === i);
+    const bottle = up && !!o.bottle;
+    h.carry.hold(bottle ? 'extinguisher' : undefined);
     const plain = arm && f.acting?.[who] && (arm.kind === 'point' || arm.kind === 'palm') ? undefined : arm;
     drawOther(h, who, f, 501 + i, {
       pose: flying
         ? pilotPose(flying, f.t)
         : hose
           ? crewPose('hose', f.t, i)
-          : up
-            ? actPose(officerPose(o), plain, f.t)
-            : POSES.down,
+          : bottle
+            ? crewPose('extinguish', f.t, i)
+            : up
+              ? actPose(officerPose(o), plain, f.t)
+              : POSES.down,
       limp: o.body,
       x: o.pos.x,
       z: o.pos.z,
       yaw: o.yaw + Math.PI,
       eyes: null,
-      armsHeld: up && (o.weapon !== 0 || hose),
+      armsHeld: up && (o.weapon !== 0 || hose || bottle),
       clasp: !!flying,
       face: up ? undefined : o.lying ? 'pain' : 'out',
       slot,

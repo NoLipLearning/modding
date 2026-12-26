@@ -287,12 +287,30 @@
       }
     },
     {
+      "id": "roll",
+      "text": "Roll him over, he is still on fire",
+      "optional": true,
+      "now": "manDown",
+      "done": {
+        "flag": "manOut"
+      }
+    },
+    {
       "id": "truck",
       "text": "Get in his truck and drive it out of the fire",
       "optional": true,
-      "now": "manOut",
+      "now": "manDown",
       "done": {
         "flag": "truckMoved"
+      }
+    },
+    {
+      "id": "fire",
+      "text": "Put the fire out. There's an extinguisher in your trunk",
+      "optional": true,
+      "now": "onFire",
+      "done": {
+        "flag": "fireOut"
       }
     },
     {
@@ -1765,6 +1783,90 @@
               "loud": 2.2
             },
             {
+              "flag": "manDown"
+            }
+          ],
+          "next": "jobs"
+        },
+        {
+          "id": "jobs",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Roll him over",
+                "next": "roll",
+                "use": true,
+                "at": "driver",
+                "if": ["!rolled", "!driverDoused"]
+              },
+              {
+                "label": "Move the truck",
+                "next": "drive",
+                "use": true,
+                "at": "driverDoor",
+                "if": "!truckGoing"
+              },
+              {
+                "label": "Tell his buddy to move it",
+                "say": "You! Move the truck!",
+                "next": "buddyDrives",
+                "if": "!truckGoing"
+              }
+            ],
+            "silence": {
+              "after": 6,
+              "next": "idle"
+            }
+          }
+        },
+        {
+          "id": "idle",
+          "steps": [],
+          "branch": [
+            {
+              "if": ["!rolled", "!driverDoused"],
+              "next": "roll"
+            },
+            {
+              "if": "!truckGoing",
+              "next": "nagTruck"
+            },
+            {
+              "next": "more"
+            }
+          ]
+        },
+        {
+          "id": "nagTruck",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Move the truck",
+                "next": "drive",
+                "use": true,
+                "at": "driverDoor"
+              },
+              {
+                "label": "Tell his buddy to move it",
+                "say": "You! Move the truck!",
+                "next": "buddyDrives"
+              }
+            ],
+            "silence": {
+              "after": 10,
+              "next": "buddySay"
+            }
+          }
+        },
+        {
+          "id": "roll",
+          "steps": [
+            {
+              "flag": "rolled"
+            },
+            {
               "who": "officer",
               "say": "Lay on the ground. Roll over. Roll over.",
               "gap": 0.7
@@ -1810,29 +1912,58 @@
               "gap": 0.6
             }
           ],
-          "fork": {
-            "choices": [
-              {
-                "label": "Move the truck",
-                "next": "drive",
-                "use": true,
-                "at": "driverDoor"
-              },
-              {
-                "label": "Tell his buddy to move it",
-                "say": "You! Move the truck!",
-                "next": "buddyDrives"
-              }
-            ],
-            "silence": {
-              "after": 16,
-              "next": "buddySay"
+          "next": "more"
+        },
+        {
+          "id": "more",
+          "steps": [
+            {
+              "flag": "rolled",
+              "if": "driverDoused"
+            },
+            {
+              "flag": "manOut",
+              "if": "driverDoused"
             }
-          }
+          ],
+          "branch": [
+            {
+              "if": "!truckGoing",
+              "next": "jobs"
+            },
+            {
+              "if": "!rolled",
+              "next": "jobs"
+            },
+            {
+              "next": "truckOut"
+            }
+          ]
+        },
+        {
+          "id": "truckOut",
+          "steps": [
+            {
+              "until": "arrived:clear",
+              "max": 12
+            }
+          ],
+          "branch": [
+            {
+              "if": "arrived:clear",
+              "next": "out"
+            },
+            {
+              "next": "stalled"
+            }
+          ]
         },
         {
           "id": "drive",
           "steps": [
+            {
+              "flag": "truckGoing"
+            },
             {
               "act": {
                 "who": "buddy",
@@ -1852,21 +1983,9 @@
               "who": "officer",
               "say": "Move the truck.",
               "gap": 0.8
-            },
-            {
-              "until": "arrived:clear",
-              "max": 9
             }
           ],
-          "branch": [
-            {
-              "if": "arrived:clear",
-              "next": "out"
-            },
-            {
-              "next": "stalled"
-            }
-          ]
+          "next": "more"
         },
         {
           "id": "stalled",
@@ -1889,7 +2008,7 @@
               "max": 9
             }
           ],
-          "next": "buddyDrives"
+          "next": "buddyLast"
         },
         {
           "id": "buddySay",
@@ -1904,6 +2023,33 @@
         },
         {
           "id": "buddyDrives",
+          "steps": [
+            {
+              "flag": "truckGoing"
+            },
+            {
+              "act": {
+                "who": "buddy",
+                "do": "walk",
+                "to": "driverDoor",
+                "stop": 0.7
+              }
+            },
+            {
+              "wait": 3.2
+            },
+            {
+              "drive": "clear",
+              "by": "buddy"
+            },
+            {
+              "flag": "buddyDrove"
+            }
+          ],
+          "next": "more"
+        },
+        {
+          "id": "buddyLast",
           "steps": [
             {
               "act": {
@@ -2041,21 +2187,31 @@
             {
               "who": "clerk",
               "say": "Hey, partner, how do you put this out?",
-              "gap": 0.3
+              "gap": 0.3,
+              "if": "!foughtFire"
+            },
+            {
+              "who": "clerk",
+              "say": "Oh. You got it.",
+              "gap": 0.3,
+              "if": "foughtFire"
             },
             {
               "who": "officer",
               "say": "Okay, good.",
-              "gap": 0.2
+              "gap": 0.2,
+              "if": "!foughtFire"
             },
             {
               "act": {
                 "piece": "fuelFire",
                 "set": "out"
-              }
+              },
+              "if": "!foughtFire"
             },
             {
-              "flag": "fireOut"
+              "flag": "fireOut",
+              "if": "!foughtFire"
             },
             {
               "who": "driver",

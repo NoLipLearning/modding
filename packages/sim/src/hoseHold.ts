@@ -103,7 +103,7 @@ const oiOf = (world: World, o: Officer) => {
 /** The nozzle this officer could take now: one out of a firefighter's hands, or the spare one on the engine. */
 export function hoseToTake(world: World, o: Officer = world.officer): number | null {
   const c = world.fireCrew;
-  if (!c || !working(c) || !o.alive || o.seated || o.hose || o.strip || o.carry || o.ai) return null;
+  if (!c || !working(c) || !o.alive || o.seated || o.hose || o.ext || o.strip || o.carry || o.ai) return null;
   let best: number | null = null;
   let bestD: number = HOSE.reach;
   for (const i of STREAMS) {

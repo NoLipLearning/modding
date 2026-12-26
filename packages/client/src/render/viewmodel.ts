@@ -3,6 +3,7 @@ import type { HandPose as GestureHand } from './gestures';
 import { handProp } from './handProps';
 import { createJointedHand, stillHand, type JointedHand } from './handRig';
 import { ARMS_SCALE } from './handSleeve';
+import { createHeldExtinguisher } from './heldExtinguisher';
 import { createHeldNozzle } from './heldNozzle';
 import { POSES } from './handPoses';
 import * as THREE from 'three';
@@ -80,6 +81,8 @@ export type ChestRig = {
   gesture(hands: readonly GestureHand[]): void;
   /** The fire hose in both hands (`load`: how hard it fights them), or null. Call after `set`. */
   hose(h: { load?: number; on?: boolean } | null, t: number): void;
+  /** The fire extinguisher in both hands, or null. Call after `set`. */
+  extinguisher(e: { on: boolean } | null, t: number): void;
   /**
    * The fight for the gun (Dec 18): his two bare hands clamp onto the tool and it is wrenched about.
    * `bar` is how much of it you have (0..1), `jolt` the kick of his last yank (1 just now, fading to 0).
@@ -158,6 +161,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
     arms.add(j.group);
   }
   const nozzle = createHeldNozzle(arms);
+  const bottle = createHeldExtinguisher(arms);
   const handQ = new THREE.Quaternion();
   const handE = new THREE.Euler();
   const NOSE_DOWN = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
@@ -460,7 +464,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       const off = jointed.L.group.visible ? 1 : 0;
       leftAway = dt === undefined ? off : leftAway + (off - leftAway) * Math.min(1, dt * 16);
       for (const k of ['L', 'R'] as const) taken[k] = jointed[k].group.visible = false;
-      nozzle.group.visible = false;
+      nozzle.group.visible = bottle.group.visible = false;
       vm.updateMatrix();
       // Whatever the pose, the tip never reaches the wall: this close, the whole tool comes back.
       if (weapon && move.wall < 1.5) {
@@ -564,6 +568,11 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       nozzle.set(h, t);
       this.gesture(nozzle.hands(h, t));
     },
+    extinguisher(e, t) {
+      if (!e) return;
+      bottle.set(e.on, t);
+      this.gesture(bottle.hands(e.on, t));
+    },
     tug(t) {
       theirHands.visible = !!t && vm.visible;
       if (!t || !vm.visible) return;
@@ -582,6 +591,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
     },
     muzzleWorld() {
       camera.updateMatrixWorld();
+      if (bottle.group.visible) return bottle.mouth();
       return pistol.visible
         ? pistol.localToWorld(pistolParts.muzzle.clone())
         : pepperParts.group.visible

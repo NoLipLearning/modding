@@ -245,6 +245,17 @@ With two officers or more it only happens once every officer who can help has wa
 person says as the second, third and fourth take hold (at most three). Somebody who is down, away or in a car is not waited
 for, and after `HEAVE.wait` seconds whoever has hold does it without the rest. Alone it is an ordinary choice.
 
+### Several jobs at once (a hub)
+
+"Ten Dollars of Regular" has three at the same moment: his truck, the man, and the fire. The node `jobs` has no steps and holds
+only the choices. Each job raises its flag first (`truckGoing`, `rolled`), does its thing without waiting for the end of it, and goes
+to `more`, which sends the talk back to `jobs` for whatever is left. Give each job an objective with a `now` flag: a crew sees all of
+those at once, one officer sees the first. Alone, `silence` and the buddy do what nobody got round to.
+
+The third job is no choice at all: the **fire extinguisher** in the cruiser's trunk (`packages/sim/src/extinguisher.ts`) works in every call
+with a cruiser that opens, whenever something is burning. It puts out fires and people (`driverDoused`), cools a scene's own `groundFire`
+(`low`, then `out`, with the flags `fireOut` and `foughtFire`), and blinds whoever gets it in the face, partners too. It holds 12 seconds.
+
 ### Somebody has to do it (`duel`)
 
 Rock, paper, scissors between two or more officers, on the fork of a node (`packages/sim/src/duel.ts`; the example is "In Use"):

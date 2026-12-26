@@ -994,6 +994,13 @@ export const sfx = {
     noiseHit(d, 0.7, 5200, 3800, 0.3, 'highpass', 0.8);
     noiseHit(d, 0.5, 2600, 2200, 0.18, 'bandpass', 2, 0.05);
   },
+  /** One puff of a fire extinguisher; five of them a second run together into a roar. */
+  extinguisher(at?: Vec3) {
+    log('extinguisher');
+    const d = out(at);
+    noiseHit(d, 0.34, 1800, 1100, 0.26, 'lowpass', 0.7);
+    noiseHit(d, 0.3, 5200, 4200, 0.12, 'highpass', 0.8);
+  },
   /** A fistful of powder in the face: a soft slap of air, and the grit after it. */
   powder(at?: Vec3) {
     log('powder');

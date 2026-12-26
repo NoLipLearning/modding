@@ -292,6 +292,7 @@ const ALLOWED = new Set([
   'availableOrders',
   'canAid',
   // Read-only: where the fire hose's nozzle is in the officer's hands and how it swings (Dec 25).
+  'EXTINGUISHER',
   'NOZZLE',
   'nozzleFight',
   // Read-only: the wounded officer's bandage prompt and ring (plan O2).

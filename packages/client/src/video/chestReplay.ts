@@ -3,7 +3,7 @@ import { DEFAULT_EQUIPMENT, type Frame } from '@ci/sim';
 import { surfaceAt, type Level, type SimEvent } from '@ci/shared';
 import { createChestCues } from '../chestCues';
 import type { ChestRig } from '../render/viewmodel';
-import { mistFromEvent, type SprayMist } from '../render/sprayMist';
+import { mistFromEvent, puffFromEvent, type SprayMist } from '../render/sprayMist';
 import type { TaserWires } from '../render/taserWires';
 import type { HumanView } from '../render/humanView';
 import type { WorldViews } from '../views';
@@ -146,7 +146,8 @@ export function createChestReplay(d: {
           ? d.chest.muzzleWorld()
           : (gunTip(d.views.teammates[oi]) ?? v3.set(e.a.x, e.a.y, e.a.z));
         mistFromEvent(d.mist, nozzle, e, eq.pepper);
-      }
+      } else if (e.type === 'extinguisher' && e.phase === 'puff' && live && d.mist && e.a)
+        puffFromEvent(d.mist, own ? d.chest.muzzleWorld() : v3.set(e.a.x, e.a.y, e.a.z), e);
     },
     pose(fo, camIdx, t, bobX, bobY, dt) {
       lastFo = fo;

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { EXTINGUISHER } from '@ci/sim';
 
 export type MistLook = {
   /** Furthest any drop gets from where the burst started, and the widest angle off its line, once it has spread. */
@@ -20,6 +21,7 @@ export type SprayMist = {
     range: number,
     cone: number,
     powder?: number,
+    thick?: number,
   ): void;
   /** Call each frame with where the camera is. */
   update(dt: number, camera: THREE.Vector3): void;
@@ -52,6 +54,8 @@ type Burst = {
   points: THREE.Points;
   /** The grill man's powder: thicker, and it doesn't sting. */
   powder: boolean;
+  /** How solid powder is: many puffs on top of each other have to be thin ones. */
+  thick: number;
 };
 
 let dot: THREE.Texture | null | undefined;
@@ -159,12 +163,12 @@ export function createSprayMist(scene: THREE.Object3D, camera?: THREE.Object3D):
     }
     pos.needsUpdate = true;
     const m = b.points.material as THREE.PointsMaterial;
-    m.opacity = (b.powder ? 0.42 : 0.2) * strength(b);
+    m.opacity = (b.powder ? b.thick : 0.2) * strength(b);
     m.size = 0.16 + 0.34 * out;
   };
 
   return {
-    fired(nozzle, eye, dir, range, cone, powder) {
+    fired(nozzle, eye, dir, range, cone, powder, thick = 0.42) {
       const d = dir.clone().normalize();
       side.set(d.z, 0, -d.x);
       if (side.lengthSq() < 1e-6) side.set(1, 0, 0);
@@ -202,6 +206,7 @@ export function createSprayMist(scene: THREE.Object3D, camera?: THREE.Object3D):
         to,
         points,
         powder: powder !== undefined,
+        thick,
       };
       bursts.push(b);
       draw(b);
@@ -255,4 +260,18 @@ export function mistFromEvent(
 ): void {
   const eye = new THREE.Vector3(e.a.x, e.a.y, e.a.z);
   mist.fired(nozzle, eye, new THREE.Vector3(e.b.x, e.b.y, e.b.z).sub(eye), pepper.range, pepper.cone);
+}
+
+/** What comes out of a fire extinguisher: pale, dry, and gone sooner than spray. */
+export const DRY = 0xeef0ee;
+/** A puff of it (`extinguisher` event), out to where it ends. */
+export function puffFromEvent(
+  mist: SprayMist,
+  nozzle: THREE.Vector3,
+  e: { a?: { x: number; y: number; z: number }; b?: { x: number; y: number; z: number } },
+): void {
+  if (!e.a || !e.b) return;
+  const eye = new THREE.Vector3(e.a.x, e.a.y, e.a.z);
+  const dir = new THREE.Vector3(e.b.x, e.b.y, e.b.z).sub(eye);
+  mist.fired(nozzle, eye, dir, dir.length(), EXTINGUISHER.cone, DRY, 0.1);
 }
