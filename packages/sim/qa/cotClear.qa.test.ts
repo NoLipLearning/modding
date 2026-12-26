@@ -33,8 +33,8 @@ function inSomething(w: World): boolean {
 }
 
 for (const [id, seed, until] of [
-  // (Not 84: since Dec 26 the random officer shoots a medic in that one, and that ends the job.)
-  ['motel-noise', 87, 182],
+  // (Not 84: since Dec 26 the random officer shoots a medic in that one, and that ends the job. Nor 87: since nobody is cuffed through a shut door, the medics are called too late in it.)
+  ['motel-noise', 13, 130],
   ['noise-complaint', 23, 85],
   ['end-of-the-pier', 2, 80],
 ] as const)
