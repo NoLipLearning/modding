@@ -120,6 +120,11 @@ function worldFrom(snap: Snapshot): World {
 /** The same call further on: not another run of it that happens to have the same seed. */
 const goesOn = (a: World, b: World) => sameScene(a, b) && (a.frames.at(-1)?.t ?? 0) <= b.t + 1e-6;
 
+/** A call just built from a snapshot, not in use yet, takes over the film this page has of it (the recording, not how things stand). */
+function keepFrames(old: World, fresh: World): void {
+  if (goesOn(old, fresh)) fresh.frames = old.frames;
+}
+
 /** A snapshot leaves the films out (too big): the calls this player was on keep theirs. */
 function keepFilms(old: Shift, fresh: Shift): void {
   fresh.calls.forEach((c, i) => {
@@ -127,7 +132,7 @@ function keepFilms(old: Shift, fresh: Shift): void {
     if (was?.recording && was.incidentId === c.incidentId && was.offeredAt === c.offeredAt)
       c.recording = was.recording;
   });
-  if (fresh.call && old.call && goesOn(old.call, fresh.call)) fresh.call.frames = old.call.frames;
+  if (fresh.call && old.call) keepFrames(old.call, fresh.call);
 }
 
 function shiftFrom(snap: ShiftSnapshot): Shift {
@@ -303,7 +308,7 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
         world = shift ? shiftWorld(shift) : worldFrom(m.snap!);
         // Back in after the line dropped: what this page filmed so far goes on, also for the shift's end.
         if (shift && oldShift) keepFilms(oldShift, shift);
-        else if (!shift && oldWorld && goesOn(oldWorld, world)) world.frames = oldWorld.frames;
+        else if (!shift && oldWorld) keepFrames(oldWorld, world);
         me = m.you;
         names = m.names;
         rejoinLeft = 0;
