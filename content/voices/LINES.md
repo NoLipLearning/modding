@@ -4,7 +4,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 `packages/client/public/voice/mine/<who>/<file>.mp3` (or .wav), using the file name below. Then run
 `npm run voices -- --index`. Your recording replaces the AI voice for that line only.
 
-## dispatch (1091)
+## dispatch (1095)
 
 | File | Line |
 |---|---|
@@ -25,6 +25,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | all-units-internal-affairs-is-on-2ff2e6 | All units, internal affairs is on the third floor today. So, you know. Third floor. |
 | all-units-it-is-raining-your-979236 | All units, it is raining. Your cruiser windows are not, in fact, closed. |
 | all-units-lost-and-found-has-d32400 | All units, lost and found has a single glove. If you are missing one glove, come get your glove. |
+| all-units-medic-7-is-out-d3c8e1 | All units, Medic 7 is out of service. Very out of service. |
 | all-units-new-policy-the-new-39e36f | All units, new policy: the new policy memo will be summarized in a follow-up memo. |
 | all-units-on-the-horse-guy-b37a60 | All units, on the horse guy. It is not his horse. |
 | all-units-paid-leave-pd-reminds-978adb | All units, Paid Leave PD reminds you that paid leave is a benefit, not a goal. It is a very nice benefit. |
@@ -158,6 +159,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | copy-unit-12-old-man-one-9cb838 | Copy, Unit 12. Old man, one shoe. We will keep an eye out. |
 | copy-unit-12-one-ski-mask-c2ca8a | Copy, Unit 12. One ski mask on foot behind the credit union. Units are looking. It's cold, so that's everybody. |
 | copy-unit-12-one-went-over-d4b77f | Copy, Unit 12. One went over the back fence into Elm Heights. We've already got a complaint. |
+| copy-unit-12-sending-the-other-a159dc | Copy, Unit 12. Sending the other ambulance. There are two. There were two. |
 | copy-unit-12-the-k9s-on-f3a414 | Copy, Unit 12. The K9's on his way. He was already in the car. |
 | copy-unit-12-three-units-are-544186 | Copy, Unit 12. Three units are looking for a man on one leg. |
 | copy-unit-12-unit-14-is-02e264 | Copy, Unit 12. Unit 14 is still en route, about 5 seconds out. |
@@ -396,6 +398,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | twelve-the-mothers-still-on-the-3cce7b | Twelve, the mother's still on the other line. She wants to know if he's eating. |
 | twelve-they-called-again-they-want-9bb117 | Twelve, they called again. They want to know if you can turn your camera off. |
 | twelve-two-more-callers-they-wont-fe02b9 | Twelve, two more callers. They won't give a name. They said she'd know. |
+| twelve-was-that-medic-7-copy-f60325 | Twelve, was that Medic 7? Copy. I will let billing know. |
 | twelve-weve-got-people-parking-on-21e5c6 | Twelve, we've got people parking on the highway to watch. Do you need anything? |
 | twelve-your-callers-still-inside-the-73bd68 | Twelve, your caller's still inside the laundromat. She says she's by the change machine. |
 | twelve-your-drivers-got-a-felony-93a336 | Twelve, your driver's got a felony warrant. Aggravated assault. Use caution. |
@@ -1057,6 +1060,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | unit-two-that-siren-complaint-was-66febd | Unit two, that siren complaint was about you. Two in the morning, you were just sitting there. |
 | unit-two-theres-a-mime-at-45c3a1 | Unit two, there's a mime at the plaza and a man wants him arrested. No, he didn't say for what. |
 | unit-two-they-towed-your-car-ca1dbd | Unit two, they towed your car. You were in the chief's spot. |
+| units-be-advised-medic-7-just-08a28f | Units be advised, Medic 7 just blew up. No, nobody touched it. |
 | units-be-advised-the-vending-machine-e9053a | Units be advised, the vending machine at headquarters is accepting coins again. Repeat, coins. |
 | units-on-this-shift-hr-asks-b4c8ae | Units on this shift, HR asks that you settle seating disputes with a coin toss, not a foot pursuit. |
 | units-there-is-a-charity-bake-6e58b7 | Units, there is a charity bake sale. There is also a charity bake sale scandal. Details at noon. |
@@ -23332,7 +23336,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | this-is-the-k9s-camera-the-9b560c | This is the K9's camera. The hiding place did not work on the K9. |
 | two-for-one-wings-until-close-6b02d7 | Two-for-one wings until close, and our bartender saw nothing. The Alibi Inn. |
 
-## medic (60)
+## medic (63)
 
 | File | Line |
 |---|---|
@@ -23349,6 +23353,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | here-we-go-three-ccbee6 | Here we go. Three. |
 | hes-fine-vitals-are-good-were-dc509a | He's fine. Vitals are good. We're clearing. |
 | hey-thats-our-ambulance-1fec32 | Hey! That's our ambulance! |
+| i-am-fine-i-told-them-28c8da | I am fine. I told them it was making a noise. |
 | i-counted-i-counted-down-533e89 | I counted! I counted down! |
 | i-said-clear-a9bc28 | I said clear! |
 | i-was-counting-dude-e5bdbe | I was counting, dude! |
@@ -23384,6 +23389,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | sir-can-you-hear-me-okay-8d6cbf | Sir, can you hear me? Okay. Pressure here. Good work, officer. |
 | stand-em-up-well-go-round-22ab1e | Stand 'em up. We'll go round. |
 | talk-to-me-buddy-youre-going-aa7950 | Talk to me, buddy. You're going for a ride. Nice and easy. |
+| that-is-the-second-one-this-4fc4bf | That is the second one this month. |
 | thats-the-whole-street-youre-parked-732425 | That's the whole street you're parked in. |
 | three-two-one-what-do-you-3160f4 | Three, two, one! What do you people want? |
 | three-wheels-you-were-so-close-4fd86e | Three wheels. You were so close. |
@@ -23394,5 +23400,6 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | two-wheels-on-the-road-this-43a75a | Two wheels on the road this time. |
 | walking-it-off-okay-less-paperwork-10f574 | Walking it off. Okay. Less paperwork. |
 | whoa-whoa-whoa-the-doors-are-76a8a7 | Whoa, whoa, whoa! The doors are open! |
+| yeah-no-we-will-walk-43dbb5 | Yeah, no, we will walk. |
 | you-shot-my-partner-im-a-442242 | You shot my partner! I'm a paramedic! It says it on my back! |
 | youre-driving-fine-mercy-general-the-0a054c | You're driving? Fine. Mercy General. The brakes are more of a suggestion. |

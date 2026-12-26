@@ -803,7 +803,7 @@ function wheel(world: World, e: EmsCall, car: Vehicle | undefined): void {
   } else if (e.held) {
     doing(world, a, 'drip');
     alongside(world, e, a, b);
-  } else if (car) goTo(world, a, carPoint(car, { x: -1.75, z: 0.5 }), car.yaw);
+  } else if (car) goTo(world, a, carPoint(car, { x: -1.75, z: 1.3 }), car.yaw);
   else alongside(world, e, a, b);
   if (!has) return;
   const there = goTo(world, b, e.base, car ? car.yaw : null, 45);

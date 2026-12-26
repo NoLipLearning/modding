@@ -21347,6 +21347,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "all-units-medic-7-is-out-d3c8e1",
+  "text": "All units, Medic 7 is out of service. Very out of service."
+ },
+ {
+  "voice": "dispatch",
   "key": "all-units-new-policy-the-new-39e36f",
   "text": "All units, new policy: the new policy memo will be summarized in a follow-up memo."
  },
@@ -22009,6 +22014,11 @@
   "voice": "dispatch",
   "key": "copy-unit-12-one-went-over-d4b77f",
   "text": "Copy, Unit 12. One went over the back fence into Elm Heights. We've already got a complaint."
+ },
+ {
+  "voice": "dispatch",
+  "key": "copy-unit-12-sending-the-other-a159dc",
+  "text": "Copy, Unit 12. Sending the other ambulance. There are two. There were two."
  },
  {
   "voice": "dispatch",
@@ -23204,6 +23214,11 @@
   "voice": "dispatch",
   "key": "twelve-two-more-callers-they-wont-fe02b9",
   "text": "Twelve, two more callers. They won't give a name. They said she'd know."
+ },
+ {
+  "voice": "dispatch",
+  "key": "twelve-was-that-medic-7-copy-f60325",
+  "text": "Twelve, was that Medic 7? Copy. I will let billing know."
  },
  {
   "voice": "dispatch",
@@ -26509,6 +26524,11 @@
   "voice": "dispatch",
   "key": "unit-two-they-towed-your-car-ca1dbd",
   "text": "Unit two, they towed your car. You were in the chief's spot."
+ },
+ {
+  "voice": "dispatch",
+  "key": "units-be-advised-medic-7-just-08a28f",
+  "text": "Units be advised, Medic 7 just blew up. No, nobody touched it."
  },
  {
   "voice": "dispatch",
@@ -111447,6 +111467,11 @@
  },
  {
   "voice": "medic",
+  "key": "i-am-fine-i-told-them-28c8da",
+  "text": "I am fine. I told them it was making a noise."
+ },
+ {
+  "voice": "medic",
   "key": "i-counted-i-counted-down-533e89",
   "text": "I counted! I counted down!"
  },
@@ -111622,6 +111647,11 @@
  },
  {
   "voice": "medic",
+  "key": "that-is-the-second-one-this-4fc4bf",
+  "text": "That is the second one this month."
+ },
+ {
+  "voice": "medic",
   "key": "thats-the-whole-street-youre-parked-732425",
   "text": "That's the whole street you're parked in."
  },
@@ -111669,6 +111699,11 @@
   "voice": "medic",
   "key": "whoa-whoa-whoa-the-doors-are-76a8a7",
   "text": "Whoa, whoa, whoa! The doors are open!"
+ },
+ {
+  "voice": "medic",
+  "key": "yeah-no-we-will-walk-43dbb5",
+  "text": "Yeah, no, we will walk."
  },
  {
   "voice": "medic",
