@@ -532,6 +532,8 @@ export type SimEvent =
   /** One hangs on to an officer (`oi`); an officer (`oi`) pulls it off another (`who`). */
   | E<'critterOn', object>
   | E<'critterOff', { who: number }>
+  /** An officer took hold of somebody it takes everybody to move (sim `heave.ts`): `n` of `of` have. */
+  | E<'heave', { n: number; of: number }>
   | E<'critterFood', { at: Vec3 }>
   | E<'critterSupply', { heal?: true }>
   | E<'crittersCleared', { killed: number; bites: number }>
@@ -723,6 +725,7 @@ export const SIM_EVENT_TYPES = [
   'critterWave',
   'critterOn',
   'critterOff',
+  'heave',
   'critterFood',
   'critterSupply',
   'crittersCleared',

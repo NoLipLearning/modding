@@ -459,4 +459,5 @@ export {
 } from './carGlass';
 export { BACKUP_NAME } from './backup';
 export { kerbsides, MESS, MESS_LINES, STAND_HALF, type Kerbside } from './mess';
+export { HEAVE } from './heave';
 export { canDuel, DUEL, losing } from './duel';
