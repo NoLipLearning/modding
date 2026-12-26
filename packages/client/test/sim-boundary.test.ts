@@ -71,6 +71,8 @@ const ALLOWED = new Set([
   'FPV_BATTERY_S',
   'FPV_OPEN_SKIP',
   'FPV_GOGGLES_ON',
+  // Read-only: which body each bystander is drawn on when strangers walk in later.
+  'inPictureOrder',
   // Read-only: how the drones of a swarm are packed in a frame, their names, and whether a wave is up.
   'SWARM_STRIDE',
   'swarmBetween',
