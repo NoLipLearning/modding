@@ -82,7 +82,8 @@ it('the stretcher keeps out of the ambulance, and the dog and his handler out of
 
 it('the stretcher keeps out of the sofa', () => {
   const w = start('domestic-3b');
-  const bad = watch(w, 95);
+  // Asked for here, so it never hangs on whether the bot happens to call one in time.
+  const bad = watch(w, 95, (i) => i === 90 && issueCommand(w, 'ems'));
   expect(w.ems?.seen.length).toBeGreaterThan(0);
   expect(bad.stretcher, 'seconds with the stretcher in something').toBeLessThan(3);
 });
