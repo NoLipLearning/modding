@@ -938,7 +938,16 @@ export function stateHash(world: World): string {
     d.ragdoll ? d.ragdoll.pos[8]! : -1,
     ...world.officers.slice(1).flatMap((x) => [x.pos.x, x.pos.z, x.yaw, x.hp]),
     ...world.extras.flatMap((x) => [x.state, x.pos.x, x.pos.z, x.intent]),
-    ...world.cars.flatMap((c) => [c.pos.x, c.pos.z, c.yaw, c.speed, c.flats ?? 0, c.wear ?? 0, c.glass ?? 0]),
+    ...world.cars.flatMap((c) => [
+      c.pos.x,
+      c.pos.z,
+      c.yaw,
+      c.speed,
+      c.flats ?? 0,
+      c.wear ?? 0,
+      c.glass ?? 0,
+      c.drift ?? 0,
+    ]),
     ...Object.entries(world.glass ?? {}).flat(),
     ...(world.fleet?.jobs ?? []).flatMap((j) => [j.kind, j.phase, j.pos.x, j.pos.y, j.pos.z]),
     ...(world.fleet?.crate
