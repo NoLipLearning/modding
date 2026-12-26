@@ -64,10 +64,12 @@ describe('current objective', () => {
   });
 });
 
-test("the drone pilot's partner is told to go after them on foot, not to fly", () => {
+test('every officer on the drone call is told to fly; a call can still have a line for the partners', () => {
   const officers = [{}, {}] as never[];
-  const incident = { objectives: drone.objectives } as never;
-  const line = (i: number) => objectivesFor({ incident, officers, officer: officers[i]! })[0]!.text;
-  expect(line(0)).toMatch(/^Fly close/);
-  expect(line(1)).toMatch(/on foot/);
+  const line = (i: number, objectives: unknown) =>
+    objectivesFor({ incident: { objectives }, officers, officer: officers[i]! } as never)[0]!.text;
+  expect(line(0, drone.objectives)).toMatch(/^Fly close/);
+  expect(line(1, drone.objectives)).toMatch(/^Fly close/);
+  const own = [{ id: 'a', text: 'Drive', mate: 'Hold on' }];
+  expect([line(0, own), line(1, own)]).toEqual(['Drive', 'Hold on']);
 });
