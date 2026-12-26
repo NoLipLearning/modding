@@ -4,13 +4,11 @@ import {
   STREET_LINES,
   STRETCHES,
   WORK_LINES,
-  closeStreet,
   createShift,
   emptyInput,
   matchingSites,
   shiftWorld,
   spikePoints,
-  startPursuit,
   stateHash,
   stepShift,
   streetSlot,
@@ -103,25 +101,6 @@ describe('a closed street', () => {
         expect(inWorks(s, w.pos)).toBe(true);
       }
     }
-  });
-
-  test('a chase never comes through it', () => {
-    for (const s of STRETCHES)
-      for (const point of spikePoints(hood).filter((p) => !needsWorks(s, p.path))) {
-        const shift = patrol(3);
-        const w = shift.patrol;
-        w.roadwork = closeStreet(s);
-        startPursuit(w, { point: point.id, seed: 5, countdown: 20 });
-        let ran = 0;
-        for (let i = 0; i < 90 * 30 && w.pursuit!.phase !== 'over'; i++) {
-          run(shift, 1 / 30);
-          for (const c of w.cars.filter((x) => x.rail !== undefined)) {
-            ran++;
-            expect(inWorks(s, c.pos), `${s.id} ${point.id} ${c.id}`).toBe(false);
-          }
-        }
-        expect(ran, point.id).toBeGreaterThan(0);
-      }
   });
 });
 

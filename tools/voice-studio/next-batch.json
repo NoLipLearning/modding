@@ -132171,6 +132171,76 @@
   {
    "call": "shared",
    "who": "civilian",
+   "k": "civilian/i-dug-that-by-myself-with-0ade06",
+   "t": "I dug that. By myself. With the small shovel.",
+   "how": "gymGuy (gym guy digging the road): proud, out of breath"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/were-resting-you-rest-between-sets-7de348",
+   "t": "We're resting. You rest between sets.",
+   "how": "gymGuy: as if explaining the obvious"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/backwards-bro-go-backwards-a5933a",
+   "t": "Backwards, bro. Go backwards.",
+   "how": "gymGuy: helpful, like spotting somebody's lift"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/it-was-a-little-hole-and-57aa56",
+   "t": "It was a little hole. And then, I don't know.",
+   "how": "stoner (road worker): trailing off, honestly puzzled"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/im-working-this-is-me-working-1e38af",
+   "t": "I'm working. This is me working.",
+   "how": "stoner: slow, not moving at all"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/whoa-it-fits-bdc925",
+   "t": "Whoa. It fits.",
+   "how": "stoner: quiet wonder at a police car in the hole"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/they-said-dig-nobody-said-what-034707",
+   "t": "They said dig. Nobody said what for.",
+   "how": "conspiracyUncle (road worker): low, looking round"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/dont-write-down-how-deep-it-89399e",
+   "t": "Don't write down how deep it is.",
+   "how": "conspiracyUncle: low, urgent"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/hey-those-were-in-a-line-d38942",
+   "t": "Hey! Those were in a line!",
+   "how": "conspiracyUncle: hurt, about his cones"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/see-now-its-got-a-taste-30aa87",
+   "t": "See, now it's got a taste for it.",
+   "how": "conspiracyUncle: grim, nodding at the hole"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
    "k": "civilian/dropping-off-or-picking-up-71ea83",
    "t": "Dropping off or picking up?",
    "how": "a front desk clerk, flat and polite"
@@ -132265,76 +132335,6 @@
    "k": "civilian/whoa-whoa-im-a-temp-2ed92a",
    "t": "Whoa, whoa. I'm a temp.",
    "how": "a front desk clerk, flat and polite, suddenly frightened"
-  },
-  {
-   "call": "shared",
-   "who": "civilian",
-   "k": "civilian/backwards-bro-go-backwards-a5933a",
-   "t": "Backwards, bro. Go backwards.",
-   "how": "gymGuy: helpful, like spotting somebody's lift"
-  },
-  {
-   "call": "shared",
-   "who": "civilian",
-   "k": "civilian/dont-write-down-how-deep-it-89399e",
-   "t": "Don't write down how deep it is.",
-   "how": "conspiracyUncle: low, urgent"
-  },
-  {
-   "call": "shared",
-   "who": "civilian",
-   "k": "civilian/hey-those-were-in-a-line-d38942",
-   "t": "Hey! Those were in a line!",
-   "how": "conspiracyUncle: hurt, about his cones"
-  },
-  {
-   "call": "shared",
-   "who": "civilian",
-   "k": "civilian/i-dug-that-by-myself-with-0ade06",
-   "t": "I dug that. By myself. With the small shovel.",
-   "how": "gymGuy (gym guy digging the road): proud, out of breath"
-  },
-  {
-   "call": "shared",
-   "who": "civilian",
-   "k": "civilian/im-working-this-is-me-working-1e38af",
-   "t": "I'm working. This is me working.",
-   "how": "stoner: slow, not moving at all"
-  },
-  {
-   "call": "shared",
-   "who": "civilian",
-   "k": "civilian/it-was-a-little-hole-and-57aa56",
-   "t": "It was a little hole. And then, I don't know.",
-   "how": "stoner (road worker): trailing off, honestly puzzled"
-  },
-  {
-   "call": "shared",
-   "who": "civilian",
-   "k": "civilian/see-now-its-got-a-taste-30aa87",
-   "t": "See, now it's got a taste for it.",
-   "how": "conspiracyUncle: grim, nodding at the hole"
-  },
-  {
-   "call": "shared",
-   "who": "civilian",
-   "k": "civilian/they-said-dig-nobody-said-what-034707",
-   "t": "They said dig. Nobody said what for.",
-   "how": "conspiracyUncle (road worker): low, looking round"
-  },
-  {
-   "call": "shared",
-   "who": "civilian",
-   "k": "civilian/were-resting-you-rest-between-sets-7de348",
-   "t": "We're resting. You rest between sets.",
-   "how": "gymGuy: as if explaining the obvious"
-  },
-  {
-   "call": "shared",
-   "who": "civilian",
-   "k": "civilian/whoa-it-fits-bdc925",
-   "t": "Whoa. It fits.",
-   "how": "stoner: quiet wonder at a police car in the hole"
   }
  ]
 }
