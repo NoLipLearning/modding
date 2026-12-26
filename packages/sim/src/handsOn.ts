@@ -10,6 +10,7 @@ import { collide } from './player';
 import { P } from './ragdoll/body';
 import { geometryNow } from './stopCar';
 import { POSES } from './skeleton';
+import { luck } from './woozy';
 import { DT, type Officer, type World } from './types';
 
 /**
@@ -49,13 +50,6 @@ export const BLIND = {
   officer: 4,
   sway: 0.45,
 } as const;
-
-/** Between 0 and 1, and the same on every machine: no dice. */
-const luck = (id: string, t: number, salt: number): number => {
-  let h = Math.imul(Math.round(t * 30) + 1, 2654435761) ^ salt;
-  for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-  return ((h ^ (h >>> 15)) >>> 0) / 4294967296;
-};
 
 /** Away from whoever did it. */
 const awayFrom = (from: Vec3, p: Vec3): { x: number; z: number } => {

@@ -6,6 +6,8 @@ import { P, TICK, createRagdoll, particlesFromSkeleton } from './ragdoll/body';
 import { hitBody, horizontalAwayFromOfficer, limpLimbs, shotPush, styleOf } from './ragdoll/control';
 import type { RagdollKind, WeaponKind } from './ragdoll/control';
 import { applyImpulse, pushBody, twitch } from './ragdoll/forces';
+import { braceStep, startBrace } from './ragdoll/brace';
+import { woozy } from './woozy';
 import { shock, shockStep } from './ragdoll/tase';
 import { ragdollSkeleton } from './ragdoll/skeleton';
 import { stepRagdoll } from './ragdoll/solver';
@@ -162,6 +164,8 @@ export function dropPerson(world: World, id: string, kind: RagdollKind, opts: Dr
   else delete b.upAt;
   if (kind === 'tase')
     return shock(world, rd, { id, yaw, pose: p.pose(), vx: g?.vx ?? 0, vz: g?.vz ?? 0, lying });
+  if ((kind === 'fall' || kind === 'takedown') && !opts.dead && !opts.blow?.dead && !lying)
+    startBrace(rd, world.t);
   const { zone = 'torso', blow } = opts;
   if (blow && !blow.thrown && blow.part >= 3)
     limpLimbs(rd, (k) => blow.part === 3 + k * 2 || blow.part === 4 + k * 2);
@@ -258,13 +262,23 @@ function standUp(world: World, id: string, rd: Ragdoll): void {
   const who = personAt(world, id)?.who;
   if (who) collide(who.pos, UP_ROOM, geometryNow(world).solids, ANYWHERE);
   clearPerson(world, id);
+  // Only somebody unhurt has the time for another go, and the medics have somebody to see to.
+  const sways = woozy(world, id, rd.brace !== undefined && !world.bleeds?.[id] && !id.startsWith('medic:'));
   const yaw = headWay(rd);
   const w = world.walkers[numbered(id, 'walker:')];
   if (w) {
     w.yaw = yaw;
     delete w.down;
     const { x, z } = world.officer.pos;
-    w.react = { mode: 'duck', delay: 0, t: 1.2, then: 6, speed: 3, from: { x, z } };
+    // Swaying they are on their feet, not down behind their hands: they run once they can.
+    w.react = {
+      mode: sways ? 'flee' : 'duck',
+      delay: 0,
+      t: sways ? 6 : 1.2,
+      then: 6,
+      speed: 3,
+      from: { x, z },
+    };
     return;
   }
   const m = world.ems?.medics[numbered(id, 'medic:')];
@@ -328,6 +342,8 @@ export function stepBodies(world: World): void {
     const p = personAt(world, id);
     // Gone, driven away, or the slot is somebody new.
     if (!p?.down) {
+      // A firefighter gets up in his own time (`fireCrew.ts`).
+      if (p && b.upAt !== undefined && id.startsWith('fire:')) woozy(world, id, false);
       clearPerson(world, id);
       continue;
     }
@@ -340,6 +356,7 @@ export function stepBodies(world: World): void {
     }
     if (p.officer) dragAlong(rd, p.who.pos);
     if (rd.tased) shockStep(world, rd);
+    braceStep(rd, world.t, heightAt(world.level, rd.pos[P.pelvis * 3]!, rd.pos[P.pelvis * 3 + 2]!));
     dropOff(world, rd);
     if (rd.sleeping) continue;
     const { colliders, cars } = limpAmong(world, rd);

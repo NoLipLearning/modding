@@ -971,6 +971,8 @@ export type World = {
   bodies?: Record<string, Fallen>;
   /** Knocked off balance and stumbling, by the same ids (see `carHit.ts`). */
   reels?: Record<string, Reel>;
+  /** People taking each other down (`tumble.ts`): how many so far, and till when. */
+  domino?: { n: number; until: number };
   /** Which leg a car or a round hurt, and until when they limp on it, by the same ids (see `carHit.ts`). */
   limps?: Record<string, { leg: 'L' | 'R'; until: number }>;
   /** Which arm a round went into, by the same ids: it hangs from then on (see `bleed.ts`). */

@@ -4,6 +4,7 @@ import { DT, type World } from '../types';
 import { forwardKinematics } from '../skeleton';
 import { driverSkeleton } from '../raycast';
 import { P, createRagdoll, type Ragdoll } from './body';
+import { braceStep, startBrace } from './brace';
 import { stepRagdoll } from './solver';
 import { applyImpulse, cartwheel, pushBody } from './forces';
 import { release, shock, shockStep } from './tase';
@@ -83,6 +84,7 @@ export function startRagdoll(w: World, kind: RagdollKind, push?: Push): boolean 
   if (!d.ragdoll) {
     d.ragdoll = createRagdoll(driverSkeleton(w), forwardKinematics(d.prevPose, d.prevPos, d.prevYaw), style);
     d.ragdolled = true;
+    if ((kind === 'fall' || kind === 'takedown') && d.hp > 0) startBrace(d.ragdoll, w.t);
   }
   const rd = d.ragdoll;
   // The joints of a wounded arm or leg go fully loose: a shot arm flops while the rest still holds.
@@ -255,6 +257,7 @@ export function updateRagdollFollow(w: World): void {
   const hill = hilly(w.level) ? (x: number, z: number) => heightAt(w.level, x, z) : undefined;
   const { colliders, cars } = limpAmong(w, rd);
   const held = rd.handsBehind && !tantrum;
+  braceStep(rd, w.t, heightAt(w.level, rd.pos[P.pelvis * 3]!, rd.pos[P.pelvis * 3 + 2]!));
   dropOff(w, rd);
   if (!rd.sleeping)
     stepRagdoll(rd, DT, w.t, colliders, w.level.bounds, w.rngFx, hill, cars, held, limpBeside(w, rd));

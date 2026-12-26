@@ -60,6 +60,10 @@ export type Reel = {
   vz: number;
   /** How long the whole stumble is (s). */
   secs: number;
+  /** Swaying on their feet after a fall: nobody kneels or cowers till it is over (see `woozy.ts`). */
+  sway?: true;
+  /** Just up from the ground and about to go down once more (see `tumble.ts`). */
+  again?: true;
   /** Pepper spray: blundering about with their hands over their eyes (see `handsOn.ts`). */
   blind?: { way: number; x: number; z: number; trips?: true };
 };
@@ -243,6 +247,8 @@ function stepReels(world: World): void {
       if (p) seesAgain(world, p);
       continue;
     }
+    // Still getting their feet under them.
+    if (world.t < r.at) continue;
     p.pos.x += r.vx * DT;
     p.pos.z += r.vz * DT;
     collide(p.pos, CAR_HIT.person, geometryNow(world).solids, world.level.bounds);

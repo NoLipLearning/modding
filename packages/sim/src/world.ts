@@ -86,6 +86,7 @@ import { updateSilence } from './dialogue/silence';
 import { updateUnasked } from './dialogue/unasked';
 import { updateBleed } from './bleed';
 import { stepBlind } from './handsOn';
+import { stepTumble } from './tumble';
 import { noteTone, twoAtOnce } from './dialogue/delivery';
 import { doLineActs, sayActs } from './dialogue/gestures';
 import { actOthers } from './othersActing';
@@ -701,6 +702,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
     updateBleed(world);
     stepBlind(world);
     stepBodies(world);
+    stepTumble(world);
     recordFrame(world);
     if (world.frames.length > 8) world.frames.splice(0, world.frames.length - 8);
     return;
@@ -769,6 +771,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateBleed(world);
   feedBrains(world);
   stepBodies(world);
+  stepTumble(world);
   standBeside(world);
   standClear(world);
   standOnHills(world);
