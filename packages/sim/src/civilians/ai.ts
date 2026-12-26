@@ -157,7 +157,8 @@ export function setState(world: World, c: Civilian, s: CivState): void {
   if (c.state === s) return;
   c.state = s;
   c.t = 0;
-  endDoing(world, c, s !== 'walk');
+  // Knocked down in the pile he hangs on to the fish.
+  endDoing(world, c, s !== 'walk' && !(s === 'down' && inPile(world, c)));
 }
 
 /** Starts walking (or running) to a point along a path around walls; returns false if there's no way. */
@@ -186,9 +187,13 @@ function frightened(world: World, c: Civilian): boolean {
 /** On hands and knees again after being knocked flat: whatever they were up to, now they are scared. */
 export function civUp(world: World, c: Civilian): void {
   delete c.fighter;
+  if (inPile(world, c)) {
+    // Only bowled over in the pile: straight back into it, fish in hand.
+    c.state = 'idle';
+    c.t = 0;
+    return;
+  }
   setState(world, c, 'idle');
-  // Only bowled over in the pile: straight back into it.
-  if (inPile(world, c)) return;
   onScared(world, c);
 }
 

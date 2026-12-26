@@ -8,7 +8,7 @@ import { CRASH_HOLDS, headphones } from './crashKit';
 import { FIRE_WEARS } from './fireKit';
 import { airTank, FIRE_HOLDS, harness } from './fireCrewKit';
 import { MEDIC_HOLDS, MEDIC_WEARS } from './medicKit';
-import { BRAWL_HOLDS, BRAWL_WEARS, PRESSES } from './brawlKit';
+import { BRAWL_HOLDS, BRAWL_WEARS, LIES, PRESSES } from './brawlKit';
 import { boxCutter } from './pondKit';
 import { DIAPER_HOLDS, DIAPER_WEARS } from './diaperKit';
 import { lanyard, neckBrace, ODDBALL_HOLDS } from './setOddball';
@@ -675,6 +675,12 @@ export function createLitter(scene: THREE.Object3D): { apply(list: Frame['litter
         if (!m) return [];
         m.position.set(pos.x, pos.y, pos.z);
         m.rotation.y = ry;
+        if (item === 'lostShoe') m.scale.setScalar(1.45);
+        const lies = LIES[item];
+        if (lies) {
+          m.rotation.set(H, ry, item === 'bigFish' ? H : 0, 'YXZ');
+          m.position.y += lies;
+        }
         scene.add(m);
         return [m];
       });

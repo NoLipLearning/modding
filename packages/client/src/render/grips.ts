@@ -226,6 +226,7 @@ export const GRIPS: Partial<Record<string, Grip>> = {
     fingers: [0, 0, 1],
     size: 0.85,
   },
+  lostShoe: { as: 'bar', r: 0.042, mid: [0, 0.055, -0.055], fingers: [0, 0, -1] },
   trafficCone: { as: 'bar', r: 0.036, mid: [0, 0.05, 0] },
   keys: { as: 'bar', r: 0.017, mid: [0, 0.035, 0], size: 1.6 },
   towel: { as: 'bar', r: 0.03, mid: [0, 0.02, 0] },

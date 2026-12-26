@@ -6,6 +6,7 @@ import { P } from '../ragdoll/body';
 import { pose } from '../skeleton';
 import { geometryNow } from '../stopCar';
 import type { Civilian, World } from '../types';
+import { runAct } from '../stage';
 import { windingUp } from '../tells';
 
 /**
@@ -24,6 +25,8 @@ export const PILE = {
   out: 1.6,
   /** Close enough to their own spot to fight from it. */
   near: 0.18,
+  /** An arm and a fish (m). */
+  reach: 1.45,
 } as const;
 
 export type Pile = {
@@ -40,13 +43,14 @@ export type Pile = {
   over?: true;
 };
 
+// The arm is out far enough that the fish never goes through its owner's own face (pile.qa.test.ts).
 const GUARD = pose({
   hipsY: 0.92,
   spineX: 0.18,
   spineY: -0.25,
-  shRx: -1.0,
-  shRz: -0.3,
-  elR: -1.3,
+  shRx: -1.4,
+  shRz: -0.8,
+  elR: -0.5,
   shLx: -0.95,
   shLz: 0.35,
   elL: -1.45,
@@ -57,10 +61,10 @@ const GUARD = pose({
 const RAISE = pose({
   hipsY: 0.94,
   spineX: -0.2,
-  spineY: -0.3,
-  shRx: -2.7,
-  shRz: -0.25,
-  elR: -0.5,
+  spineY: 0,
+  shRx: -2.4,
+  shRz: -0.4,
+  elR: 0,
   shLx: -0.8,
   shLz: 0.3,
   elL: -0.8,
@@ -70,16 +74,25 @@ const CHOP = pose({
   hipsY: 0.9,
   spineX: 0.6,
   spineY: 0.35,
-  shRx: -1.75,
-  shRz: 0.15,
-  elR: -0.05,
+  shRx: -1.2,
+  shRz: -0.4,
+  elR: -0.5,
   shLx: 0.4,
   shLz: 0.5,
   elL: -0.6,
   kneeL: 0.4,
   hipLx: -0.5,
 });
-const HURT = pose({ hipsY: 0.9, spineX: 0.4, headX: 0.25, shRx: -1.2, shLx: -1.2, elR: -1.9, elL: -1.9 });
+const HURT = pose({
+  hipsY: 0.9,
+  spineX: 0.4,
+  headX: 0.25,
+  shRx: -1.4,
+  shLx: -1.2,
+  elR: -0.5,
+  elL: -1.9,
+  shRz: -0.9,
+});
 
 /** What each of them got hold of, by the order they stand in. */
 const brawlers = (world: World) => (world.incident.civilians ?? []).filter((d) => d.brawls);
@@ -102,10 +115,10 @@ export function startPile(world: World): void {
   const lay = (side: number) => [at(side, -0.1, 1.05), at(side, 0.95, 1.12), at(-side, 0.45, 0.98)];
   // The two on the side with the room.
   const pushed = (side: number) =>
-    lay(side).reduce((sum, p) => {
+    lay(side).reduce((sum, p, i) => {
       const q = { ...p };
       collide(q, 0.3, solids, ANYWHERE);
-      return sum + dist2d(p, q);
+      return sum + dist2d(p, q) * (i < 2 ? 3 : 1);
     }, 0);
   const spots = lay(pushed(1) <= pushed(-1) ? 1 : -1);
   const pile: Pile = { spots: {}, n: 0, from: world.t, hits: {} };
@@ -118,7 +131,15 @@ export function startPile(world: World): void {
     c.pose = GUARD.slice();
     c.blend = GUARD.slice();
     const def = brawlers(world).find((b) => b.id === c.id)!;
-    c.stage = { body: 'stand', arms: 'free', busy: false, ...c.stage, hold: def.brawls!, ...(def.cap ? { wear: ['bareHead', def.cap] } : {}) };
+    runAct(world, { who: c.id, face: 'furious' });
+    c.stage = {
+      body: 'stand',
+      arms: 'free',
+      busy: false,
+      ...c.stage,
+      hold: def.brawls!,
+      ...(def.cap ? { wear: ['bareHead', def.cap] } : {}),
+    };
   });
   world.pile = pile;
 }
@@ -179,6 +200,9 @@ function mixUp(world: World, by: Civilian, to: Civilian): void {
 function land(world: World, p: Pile, by: Civilian): void {
   p.landed = true;
   const id = p.to!;
+  // They moved: a big swing at nothing.
+  const at = id === 'driver' ? world.driver.pos : civ(world, id)?.pos;
+  if (!at || dist2d(at, by.pos) > PILE.reach) return;
   world.events.push({ t: world.t, type: 'brawlHit', by: by.id, id });
   const to = civ(world, id);
   if (!to) return;
@@ -205,6 +229,7 @@ function calmDown(world: World, p: Pile): void {
     const c = civ(world, id);
     const s = c?.stage;
     if (!c || !s || c.scared || c.state === 'gone') return;
+    runAct(world, { who: id, face: null });
     if (s.hold === 'trafficCone') {
       // It was a hat all along.
       s.wear = [...(s.wear ?? []).filter((w) => !w.startsWith('hat:')), 'coneHat'];

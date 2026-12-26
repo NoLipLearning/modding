@@ -103,7 +103,7 @@ export const BRAWL_WEARS: Record<string, { on: 'head'; make: () => THREE.Group }
       new PartKit()
         .tube(0x3aa0d8, [0.004, 0.075, 0.2], [0, HAT.top + 0.06, HAT.z], [TIP, 0, 0], 20)
         .tube(0xf4d23a, [0.033, 0.045, 0.03], [0, HAT.top + 0.055, HAT.z], [TIP, 0, 0], 20)
-        .add(paint(0xf05a8a), ball(0.022, 1, 1, 1), [0, HAT.top + 0.165, HAT.z - 0.015])
+        .add(paint(0xf05a8a), ball(0.022, 1, 1, 1), [0, HAT.top + 0.165, HAT.z - 0.105 * EDGE_DROP])
         .build('wear:hat:party'),
   },
   /** A road worker's hard hat. */
@@ -132,7 +132,7 @@ export const BRAWL_WEARS: Record<string, { on: 'head'; make: () => THREE.Group }
     make: () =>
       new PartKit()
         .tube(0xf0641e, [0.026, 0.14, 0.44], [0, EDGE + 0.22, HAT.z], [TIP, 0, 0], 20)
-        .tube(0xf4f2ea, [0.081, 0.106, 0.09], [0, EDGE + 0.16, HAT.z - 0.005], [TIP, 0, 0], 20)
+        .tube(0xf4f2ea, [0.089, 0.112, 0.09], [0, EDGE + 0.16, HAT.z + 0.06 * EDGE_DROP], [TIP, 0, 0], 20)
         .box(0xd8541a, [0.34, 0.03, 0.34], [0, EDGE, HAT.z], [TIP, 0, 0])
         .build('wear:coneHat'),
   },
@@ -140,3 +140,10 @@ export const BRAWL_WEARS: Record<string, { on: 'head'; make: () => THREE.Group }
 /** Whatever sits on the hair and presses it flat. */
 export const PRESSES = (k: string): boolean =>
   k === 'headlamp' || k === 'hat:bucket' || k === 'hat:hard' || k === 'coneHat';
+
+/** Things that stand on end in a hand lie on the floor: how far up the middle of them is then. */
+export const LIES: Readonly<Record<string, number>> = {
+  bigFish: 0.055,
+  foldingChair: 0.03,
+  trafficCone: 0.13,
+};

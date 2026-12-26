@@ -2397,7 +2397,12 @@
         "limp": "L",
         "do": "sitFloor",
         "arms": "holdNose",
-        "to": "driver"
+        "to": "driver",
+        "at": "suspectStart",
+        "off": {
+          "x": -1.9,
+          "z": 0.1
+        }
       },
       "driver": {
         "to": "otherMan"
