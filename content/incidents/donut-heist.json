@@ -1915,11 +1915,7 @@
                 "acting": "clerk:irritated",
                 "if": "!debTold"
               }
-            ],
-            "silence": {
-              "after": 14,
-              "next": "kick"
-            }
+            ]
           }
         },
         {

@@ -72,8 +72,16 @@ describe('the donut heist, for a crew and alone', () => {
     expect(lost[0]).toMatchObject({ what: 'sugar', for: crew > 1 ? MUCK.wears : MUCK.alone });
   });
 
-  it('she opens it herself when nobody comes to pull', () => {
-    const { w } = shop(1, [GIVE], (x) => heard(x, "They're strawberry."));
+  it('she opens it herself when she is told to', () => {
+    const { w } = shop(
+      1,
+      [GIVE],
+      (x) => heard(x, "They're strawberry."),
+      (x, inputs) => {
+        const told = sceneChoices(x).find((c) => c.choice.label === "Ma'am, open the case");
+        if (told) inputs[0]!.ask = told.id;
+      },
+    );
     expect(heard(w, 'You have to punch it')).toBe(true);
     expect(heard(w, "They're strawberry.")).toBe(true);
   });
