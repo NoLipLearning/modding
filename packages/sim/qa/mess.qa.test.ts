@@ -153,7 +153,7 @@ describe('one mess sets off the next', () => {
       let most = 0;
       for (let i = 0; i < 45; i++) {
         stepShift(s, [{ ...emptyInput(w, 0), move: { x: i < 20 ? 0.5 : 0, z: 0.3 } }]);
-        most = Math.max(most, Math.abs((car.drift ?? car.yaw) - car.yaw));
+        most = Math.max(most, Math.abs(car.drift ?? 0));
       }
       for (let i = 0; i < 60; i++) step(s);
       return { most, left: car.drift };

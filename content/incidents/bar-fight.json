@@ -220,6 +220,69 @@
       }
     },
     {
+      "id": "birthdayBoy",
+      "name": "Birthday Boy",
+      "sex": "m",
+      "start": "birthdayStart",
+      "exit": "barExit",
+      "odds": {
+        "calm": 0.5,
+        "refuse": 0.5
+      },
+      "asHappened": "calm",
+      "look": {
+        "skin": 14070653,
+        "top": 14183066,
+        "bottom": 3095130,
+        "hair": 5913122
+      },
+      "brawls": "foldingChair",
+      "cap": "hat:party",
+      "say": ["It's my birthday.", "He touched my cake. I don't know which one of them."]
+    },
+    {
+      "id": "fisherman",
+      "name": "Fisherman",
+      "sex": "m",
+      "start": "fishermanStart",
+      "exit": "barExit",
+      "odds": {
+        "calm": 0.5,
+        "refuse": 0.5
+      },
+      "asHappened": "calm",
+      "look": {
+        "skin": 13009244,
+        "top": 5929546,
+        "bottom": 4866102,
+        "hair": 9078400
+      },
+      "brawls": "bigFish",
+      "cap": "hat:bucket",
+      "say": ["That was already off the wall.", "I'm just holding it."]
+    },
+    {
+      "id": "roadWorker",
+      "name": "Road Worker",
+      "sex": "m",
+      "start": "roadWorkerStart",
+      "exit": "barExit",
+      "odds": {
+        "calm": 0.5,
+        "refuse": 0.5
+      },
+      "asHappened": "calm",
+      "look": {
+        "skin": 9067328,
+        "top": 14711328,
+        "bottom": 2764602,
+        "hair": 1709074
+      },
+      "brawls": "trafficCone",
+      "cap": "hat:hard",
+      "say": ["I'm on my break.", "I don't know any of these people."]
+    },
+    {
       "id": "lawyer",
       "name": "Man in a Suit",
       "sex": "m",
@@ -2334,7 +2397,12 @@
         "limp": "L",
         "do": "sitFloor",
         "arms": "holdNose",
-        "to": "driver"
+        "to": "driver",
+        "at": "suspectStart",
+        "off": {
+          "x": -1.9,
+          "z": 0.1
+        }
       },
       "driver": {
         "to": "otherMan"

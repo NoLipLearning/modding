@@ -56,6 +56,9 @@ describe('four new calls on the neighborhood map', () => {
       'bartender',
       'patron',
       'patron2',
+      'birthdayBoy',
+      'fisherman',
+      'roadWorker',
     ]);
   });
 

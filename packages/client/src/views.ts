@@ -21,6 +21,7 @@ import {
   officerWho,
   cotLift,
   ON_COT,
+  crewPose,
   POSES,
   ragdollSkeleton,
   rollLook,
@@ -149,6 +150,8 @@ export type WorldViews = {
   applyFpv(f: Frame, flown: boolean): void;
   /** The drones after the building, and what they are after. */
   applySwarm(f: Frame, targets: SwarmTargets): void;
+  /** Whose eyes the next frames are seen through (an officer's number), or nobody's. */
+  wearer(oi: number | null): void;
   drawOfficer(h: HumanView, i: number, o: Frame['officer'], f: Frame, recorded: boolean): void;
 };
 
@@ -637,15 +640,22 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     // Their own gesture says it better than the plain arm for "pointing" and "open hand".
     const arm = acts[i];
     const flying = i === 0 && up ? f.fpv : undefined;
+    const hose = up && !!f.fireCrew?.held?.some((x) => x.oi === i);
     const plain = arm && f.acting?.[who] && (arm.kind === 'point' || arm.kind === 'palm') ? undefined : arm;
     drawOther(h, who, f, 501 + i, {
-      pose: flying ? pilotPose(flying, f.t) : up ? actPose(officerPose(o), plain, f.t) : POSES.down,
+      pose: flying
+        ? pilotPose(flying, f.t)
+        : hose
+          ? crewPose('hose', f.t, i)
+          : up
+            ? actPose(officerPose(o), plain, f.t)
+            : POSES.down,
       limp: o.body,
       x: o.pos.x,
       z: o.pos.z,
       yaw: o.yaw + Math.PI,
       eyes: null,
-      armsHeld: up && o.weapon !== 0,
+      armsHeld: up && (o.weapon !== 0 || hose),
       clasp: !!flying,
       face: up ? undefined : o.lying ? 'pain' : 'out',
       slot,
@@ -751,9 +761,11 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         // Plan C8: a head hit knocks the hat (and the glasses) off.
         if (e.hit.zone === 'head') h?.knockOff(e.t, e.dir.x, e.dir.z, 'all');
       } else if (e.type === 'brawlHit') {
-        const h = civilians[civDefs.findIndex((c) => c.id === e.id)];
+        const who = (id: string) =>
+          id === 'driver' ? driver : civilians[civDefs.findIndex((c) => c.id === id)];
+        const h = who(e.id);
         if (!h) return;
-        const from = driver.root.position;
+        const from = (who(e.by) ?? driver).root.position;
         struck(e.t, h, from, 1.1);
       } else if (e.type === 'punch' && e.phase === 'land' && e.hit && e.by === 'officer') {
         const id = e.target ?? '';
@@ -893,6 +905,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       drones?.apply(f.swarm, targets, f.t, camera.position);
     },
     applyFpv: (f, flown) => racer.apply(f.fpv, flown, f.t),
+    wearer: fireDept.mine,
     drawOfficer,
     officerAct(e) {
       attention.note(e);
@@ -1035,6 +1048,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         h.phone.visible = c.phone && !c.body;
         h.carry.hold(c.phone || c.body ? undefined : c.hold);
         h.carry.wear(c.wear);
+        h.setBareHead(!!c.wear?.includes('bareHead'));
       });
       if (level.sedanDoor) level.sedanDoor.rotation.y = f.driver.doorAngle;
       (f.doors ?? []).forEach((a, i) => {

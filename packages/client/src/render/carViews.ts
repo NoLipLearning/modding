@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { tyresSlide } from '../audio/carAudio';
 import { lampLevel } from './timeOfDay';
 import { trafficPlate } from '@ci/shared';
 import { TRUNK_OPEN_S, type Frame } from '@ci/sim';
@@ -11,6 +12,7 @@ import { newMotion, skidding, stepMotion, type MotionState } from './carMotion';
 import { carSits } from './terrain';
 import { createSkidMarks } from './skidMarks';
 import { dentCar } from './dents';
+import { createTyreSmoke } from './tyreSmoke';
 import { createClods } from './clods';
 
 type Car = NonNullable<Frame['cars']>[number];
@@ -48,6 +50,7 @@ export function createCarViews(scene: THREE.Scene) {
   let live: Live[] = [];
   const skids = createSkidMarks(root);
   const ruts = createSkidMarks(root, true);
+  const smoke = createTyreSmoke(root);
   const clods = createClods(root);
   const amber = new THREE.MeshBasicMaterial({ color: 0xff9a1f });
   const lampGeo = new THREE.BoxGeometry(0.16, 0.13, 0.08);
@@ -185,7 +188,9 @@ export function createCarViews(scene: THREE.Scene) {
         const seated = !!eye && Math.hypot(eye.x - c.pos.x, eye.z - c.pos.z) < (c.ambulance ? 1.5 : 1.3);
         const sway = c.engine ? 0.5 : seated ? 0.45 : c.ambulance ? 0.8 : 1;
         l.dash?.update(m, t);
-        l.tyres = skids.track(c, !c.mud && skidding(m, c.speed), l.tyres ?? null);
+        const slides = tyresSlide(c);
+        l.tyres = skids.track(c, !c.mud && (slides || skidding(m, c.speed)), l.tyres ?? null);
+        if (slides) smoke.from(c, t);
         l.ruts = ruts.track(c, !!c.mud, l.ruts ?? null);
         if (c.mud) clods.throw(c, t);
         const hurt = c.dents?.length ?? 0;
@@ -243,12 +248,14 @@ export function createCarViews(scene: THREE.Scene) {
         }
       });
       clods.apply(t);
+      smoke.apply(t, eye);
     },
     clear(): void {
       for (const l of live) drop(l);
       live = [];
       skids.clear();
       ruts.clear();
+      smoke.clear();
     },
   };
 }

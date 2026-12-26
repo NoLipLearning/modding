@@ -1598,6 +1598,11 @@
  },
  {
   "voice": "civilian",
+  "key": "dead-no-okay-0ae085",
+  "text": "Dead? No? Okay."
+ },
+ {
+  "voice": "civilian",
   "key": "dennis-dennis-honey-dont-talk-hes-40902f",
   "text": "Dennis! Dennis, honey, don't talk! He's trying to talk!",
   "slots": [
@@ -1711,6 +1716,11 @@
   "slots": [
    "walkon/appMom"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "did-you-lean-e914ca",
+  "text": "Did you lean?"
  },
  {
   "voice": "civilian",
@@ -2012,6 +2022,11 @@
   "slots": [
    "barricaded-man/sister"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "dont-let-go-i-let-go-c97974",
+  "text": "Don't let go! I let go!"
  },
  {
   "voice": "civilian",
@@ -2339,6 +2354,11 @@
   "slots": [
    "birch-produce/clerk"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "everybody-does-that-once-a38dd2",
+  "text": "Everybody does that once."
  },
  {
   "voice": "civilian",
@@ -2826,6 +2846,11 @@
   "slots": [
    "grill-incident/bartender"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "get-low-get-low-2f1d4f",
+  "text": "Get low! Get low!"
  },
  {
   "voice": "civilian",
@@ -4418,6 +4443,11 @@
  },
  {
   "voice": "civilian",
+  "key": "he-touched-my-cake-i-dont-90d8b0",
+  "text": "He touched my cake. I don't know which one of them."
+ },
+ {
+  "voice": "civilian",
   "key": "he-trained-me-228542",
   "text": "He trained me.",
   "slots": [
@@ -5436,6 +5466,11 @@
   "voice": "civilian",
   "key": "hes-on-the-lawn-im-going-0a0e87",
   "text": "He's on the lawn. I'm going on the lawn."
+ },
+ {
+  "voice": "civilian",
+  "key": "hes-one-of-ours-hes-got-a599b5",
+  "text": "He's one of ours! He's got a hat on!"
  },
  {
   "voice": "civilian",
@@ -6949,6 +6984,11 @@
  },
  {
   "voice": "civilian",
+  "key": "i-dont-know-any-of-these-8f13b1",
+  "text": "I don't know any of these people."
+ },
+ {
+  "voice": "civilian",
   "key": "i-dont-know-he-comes-in-f771d2",
   "text": "I don't know. He comes in. He says hi to everybody, he brings me a thing from the farm stand. What am I gonna do, tackle him?",
   "slots": [
@@ -7436,6 +7476,11 @@
   "slots": [
    "domestic-3b/kara"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "i-just-got-here-e386d4",
+  "text": "I just got here!"
  },
  {
   "voice": "civilian",
@@ -9111,6 +9156,11 @@
  },
  {
   "voice": "civilian",
+  "key": "im-calling-the-cops-275f49",
+  "text": "I'm calling the cops!"
+ },
+ {
+  "voice": "civilian",
   "key": "im-calling-the-cops-oh-my-522194",
   "text": "I'm calling the cops! Oh, my God, you are the cops."
  },
@@ -9531,6 +9581,11 @@
   "voice": "civilian",
   "key": "im-just-here-to-help-grandpa-8d48b8",
   "text": "I'm just here to help Grandpa. With the paperwork."
+ },
+ {
+  "voice": "civilian",
+  "key": "im-just-holding-it-28e1a4",
+  "text": "I'm just holding it."
  },
  {
   "voice": "civilian",
@@ -10000,6 +10055,11 @@
   "voice": "civilian",
   "key": "im-on-mile-four-this-is-4b2871",
   "text": "I'm on mile four. This is the most interesting mile."
+ },
+ {
+  "voice": "civilian",
+  "key": "im-on-my-break-455cf9",
+  "text": "I'm on my break."
  },
  {
   "voice": "civilian",
@@ -11761,6 +11821,11 @@
  },
  {
   "voice": "civilian",
+  "key": "its-my-birthday-24c1f7",
+  "text": "It's my birthday."
+ },
+ {
+  "voice": "civilian",
   "key": "its-my-lamp-1584df",
   "text": "It's my lamp!",
   "slots": [
@@ -12539,6 +12604,11 @@
  },
  {
   "voice": "civilian",
+  "key": "lean-into-it-no-into-it-021d0c",
+  "text": "Lean into it! No, into it!"
+ },
+ {
+  "voice": "civilian",
   "key": "leave-it-its-theirs-now-f990d6",
   "text": "Leave it! It's theirs now!",
   "slots": [
@@ -12623,6 +12693,11 @@
   "voice": "civilian",
   "key": "let-me-at-him-man-179584",
   "text": "Let me at him, man!"
+ },
+ {
+  "voice": "civilian",
+  "key": "let-up-let-up-on-it-6cb4ea",
+  "text": "Let up! Let up on it!"
  },
  {
   "voice": "civilian",
@@ -13337,6 +13412,11 @@
  },
  {
   "voice": "civilian",
+  "key": "no-no-no-you-keep-it-ffb8f6",
+  "text": "No, no, no, you keep it!"
+ },
+ {
+  "voice": "civilian",
   "key": "no-no-this-one-says-made-28acac",
   "text": "No. No. This one says made in Ohio.",
   "slots": [
@@ -13772,6 +13852,11 @@
   "slots": [
    "flamingo-violation/sister"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "officer-officer-thats-me-acdb1d",
+  "text": "Officer! Officer, that's me!"
  },
  {
   "voice": "civilian",
@@ -14320,6 +14405,11 @@
  },
  {
   "voice": "civilian",
+  "key": "oh-thank-god-here-36695a",
+  "text": "Oh, thank God. Here."
+ },
+ {
+  "voice": "civilian",
   "key": "oh-thank-god-i-was-just-194af9",
   "text": "Oh, thank God. I was just about to call you guys.",
   "slots": [
@@ -14405,6 +14495,11 @@
   "voice": "civilian",
   "key": "okay-coming-f8ccdb",
   "text": "Okay, coming."
+ },
+ {
+  "voice": "civilian",
+  "key": "okay-give-me-the-hose-b45e5f",
+  "text": "Okay. Give me the hose."
  },
  {
   "voice": "civilian",
@@ -15384,6 +15479,11 @@
  },
  {
   "voice": "civilian",
+  "key": "really-really-5d8451",
+  "text": "Really? Really?"
+ },
+ {
+  "voice": "civilian",
   "key": "red-40f480",
   "text": "Red.",
   "slots": [
@@ -15526,6 +15626,11 @@
   "slots": [
    "alley-prowler/clerk"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "see-see-it-does-that-09ff73",
+  "text": "See? See? It does that!"
  },
  {
   "voice": "civilian",
@@ -16366,6 +16471,11 @@
  },
  {
   "voice": "civilian",
+  "key": "take-it-take-it-take-it-b7443a",
+  "text": "Take it! Take it, take it!"
+ },
+ {
+  "voice": "civilian",
   "key": "take-it-take-whatever-you-want-6e3ab6",
   "text": "Take it. Take whatever you want.",
   "slots": [
@@ -16562,6 +16672,11 @@
   "voice": "civilian",
   "key": "that-thing-took-a-dollar-off-521446",
   "text": "That thing took a dollar off me last week."
+ },
+ {
+  "voice": "civilian",
+  "key": "that-was-already-off-the-wall-89ddb1",
+  "text": "That was already off the wall."
  },
  {
   "voice": "civilian",
@@ -17336,6 +17451,11 @@
  },
  {
   "voice": "civilian",
+  "key": "the-fire-not-my-guys-the-89a7f2",
+  "text": "The fire! Not my guys, the fire!"
+ },
+ {
+  "voice": "civilian",
   "key": "the-first-one-was-fine-can-c03b53",
   "text": "The first one was fine. Can I go?",
   "slots": [
@@ -17359,6 +17479,11 @@
   "voice": "civilian",
   "key": "the-hoa-president-is-on-a-20e80b",
   "text": "The HOA president is on a cruise. He will be back Tuesday. He sent a letter."
+ },
+ {
+  "voice": "civilian",
+  "key": "the-hose-officer-f0e65f",
+  "text": "The hose, officer."
  },
  {
   "voice": "civilian",
@@ -19736,6 +19861,11 @@
  },
  {
   "voice": "civilian",
+  "key": "who-gave-the-cop-a-hose-f8dc50",
+  "text": "Who gave the cop a hose?"
+ },
+ {
+  "voice": "civilian",
   "key": "who-has-the-air-does-anybody-1a72fc",
   "text": "Who has the air? Does anybody have air?",
   "slots": [
@@ -19841,6 +19971,11 @@
   "slots": [
    "fire/4"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "whoa-whoa-whoa-9299f2",
+  "text": "Whoa, whoa, whoa!"
  },
  {
   "voice": "civilian",
@@ -20086,6 +20221,11 @@
  },
  {
   "voice": "civilian",
+  "key": "yeah-no-okay-fine-5a00b4",
+  "text": "Yeah, no, okay. Fine."
+ },
+ {
+  "voice": "civilian",
   "key": "yeah-okay-which-what-glass-does-7bb845",
   "text": "Yeah. Okay. Which, what glass does he, where are the glasses?",
   "slots": [
@@ -20123,6 +20263,11 @@
   "slots": [
    "barricaded-man/sister"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "yes-have-it-its-yours-4f2875",
+  "text": "Yes! Have it! It's yours!"
  },
  {
   "voice": "civilian",
@@ -20413,6 +20558,11 @@
  },
  {
   "voice": "civilian",
+  "key": "you-gotta-lean-cfc5fe",
+  "text": "You gotta lean!"
+ },
+ {
+  "voice": "civilian",
   "key": "you-guys-are-making-it-worse-2c5967",
   "text": "You guys are making it worse!"
  },
@@ -20462,6 +20612,11 @@
   "slots": [
    "birch-produce/clerk"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "you-have-fun-035d44",
+  "text": "You have fun?"
  },
  {
   "voice": "civilian",
@@ -123339,6 +123494,11 @@
   "voice": "officer",
   "key": "sir-thats-a-mail-slot-ab6e41",
   "text": "Sir, that's a mail slot"
+ },
+ {
+  "voice": "officer",
+  "key": "sir-thats-a-mop-d4b5fa",
+  "text": "Sir? ... That's a mop."
  },
  {
   "voice": "officer",

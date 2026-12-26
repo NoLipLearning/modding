@@ -118,8 +118,11 @@ function stepOut(world: World, p: Placed, lying: boolean): void {
   p.pos.z += dz * k;
 }
 
-/** Standing about, able to step aside; and how much room (m) they give: seen coming, so early. */
-const ON_FEET: readonly string[] = ['idle', 'handsUp', 'film', 'argue'];
+/**
+ * Standing about and able to step aside, or scared on the floor and able to shuffle (Dec 26: a man on his knees
+ * in the bar's back door was walked through); and how much room (m) they give: seen coming, so early.
+ */
+const ON_FEET: readonly string[] = ['idle', 'handsUp', 'film', 'argue', 'cower', 'kneel'];
 const BY = 1;
 /**
  * Whoever stands about in a doorway steps aside for the ones on their way out: in the bar fight two patrons

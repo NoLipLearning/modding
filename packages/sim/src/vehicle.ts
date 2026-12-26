@@ -1,9 +1,10 @@
 import { hitBuilding } from './townJokes';
 import { carOnGround, levelGeometry, type Aabb2, type Vec3 } from '@ci/shared';
+import { dentAt } from './carDents';
 import { strikePeople } from './carHit';
 import { solidsNearPoint } from './colliderGrid';
 import { WEAR_BAD, wearCar } from './fleet';
-import { heading, roundStands, sliding } from './mess';
+import { noGrip, roundStands, sliding } from './mess';
 import { DT, type PlayerInput, type Vehicle, type World } from './types';
 
 /**
@@ -64,6 +65,25 @@ export const FLAT_MAX = 1.6;
 export const FLAT_BRAKE = 7;
 /** Top speed of a cruiser that has hit too many things (m/s). Quick enough to be going on with. */
 export const WORN_MAX = 17;
+
+/**
+ * The handbrake (Space at the wheel). It locks the back wheels: held with the wheel turned, the tail comes
+ * round while the car goes on sliding the way it was going. Let go and the tyres bite: the way it is going
+ * swings back to the way it points, at the cost of speed. A tap swings it out, a long pull turns it right round.
+ */
+const HAND_FROM = 4;
+/** How hard the locked wheels slow it, and what sliding sideways costs on top (m/s²). */
+const HAND_BRAKE = 6.5;
+const SCRUB = 6;
+/** How fast the tail comes round at full lock and speed (radians/s), and the speed (m/s) that takes. */
+const SWING = 3.6;
+const SWING_AT = 11;
+/** How fast the tyres find their grip again (1/s), and the slide too small to be one (radians). */
+const GRIP = 3.4;
+/** The same on a wet road (see `mess.ts`), and how much further the wheel brings it round there. */
+const WET_GRIP = 0.9;
+const SPUN = 1.35;
+const NO_SLIDE = 0.02;
 
 /** A point in the car's frame, in world space. */
 export function carPoint(car: Vehicle, local: { x: number; z: number }, y = 0): Vec3 {
@@ -206,7 +226,10 @@ export function reachableSeat(world: World): { car: Vehicle; seat: number } | nu
 export function carHint(world: World): string | null {
   const mine = seatOf(world, officerIndex(world));
   if (mine) {
-    const exit = Math.abs(mine.car.speed) <= EXIT_SPEED ? 'F  Get out' : 'Slow down to get out';
+    const v = Math.abs(mine.car.speed);
+    const slides = mine.seat === 0 && v > HAND_FROM * 2;
+    const exit =
+      v <= EXIT_SPEED ? 'F  Get out' : `Slow down to get out${slides ? '   Space  Handbrake' : ''}`;
     return mine.seat === 0
       ? `${exit}   L  ${mine.car.lights ? 'Lights off' : 'Lights'}   Hold L  ${mine.car.siren ? 'Siren off' : 'Siren'}`
       : exit;
@@ -264,6 +287,7 @@ export function updateSeated(world: World, input: PlayerInput): boolean {
     car.input = {
       throttle: Math.max(-1, Math.min(1, input.move.z)),
       steer: Math.max(-1, Math.min(1, input.move.x)),
+      ...(input.jump ? { handbrake: true } : {}),
     };
     if ((input.flashlightToggle || input.siren) && !car.by) {
       if (input.siren) {
@@ -313,21 +337,37 @@ export function updateCars(world: World): void {
       v -= Math.sign(v) * Math.min(Math.abs(v) - FLAT_MAX, (FLAT_BRAKE + ACCEL) * DT);
     // Beat up badly enough, it won't do its top speed (see `fleet.ts`).
     if ((car.wear ?? 0) >= WEAR_BAD && v > WORN_MAX) v -= Math.min(v - WORN_MAX, (FLAT_BRAKE + ACCEL) * DT);
-    car.speed = Math.max(-MAX_REVERSE, Math.min(MAX_SPEED, v));
+    // The handbrake: no pull while it is on, and whatever slides sideways scrubs speed off.
+    const pulled = !!driving && !car.ai && !!car.input?.handbrake;
+    if (pulled) {
+      v = Math.min(Math.abs(car.speed), Math.abs(v)) * Math.sign(car.speed);
+      v -= Math.sign(v) * Math.min(Math.abs(v), HAND_BRAKE * DT);
+    }
+    if (car.drift) v -= Math.sign(v) * Math.min(Math.abs(v), Math.abs(Math.sin(car.drift)) * SCRUB * DT);
+    // Swung right round it may be sliding backwards faster than it can reverse.
+    car.speed = Math.max(car.drift || pulled ? -MAX_SPEED : -MAX_REVERSE, Math.min(MAX_SPEED, v));
     // Steering: right (+x) turns toward -x when facing +z; less lock at speed.
     const lock = MAX_STEER * (1 - 0.55 * Math.min(1, Math.abs(car.speed) / MAX_SPEED));
     car.steer += (-steer * lock - car.steer) * Math.min(1, 8 * DT);
-    if (Math.abs(car.speed) < 1e-3) continue;
+    if (Math.abs(car.speed) < 1e-3) {
+      delete car.drift;
+      continue;
+    }
     const was = { pos: { ...car.pos }, yaw: car.yaw };
-    car.yaw += (car.speed / WHEELBASE) * Math.tan(car.steer) * DT;
-    const way = car.ai ? car.yaw : heading(world, car);
-    car.pos.x += Math.sin(way) * car.speed * DT;
-    car.pos.z += Math.cos(way) * car.speed * DT;
+    const turn = (car.speed / WHEELBASE) * Math.tan(car.steer) * DT;
+    const wet = !car.ai && noGrip(world, car);
+    if (pulled || car.drift || wet) swing(car, pulled, turn, car.steer / lock, wet);
+    else car.yaw += turn;
+    const course = car.yaw + (car.drift ?? 0);
+    car.pos.x += Math.sin(course) * car.speed * DT;
+    car.pos.z += Math.cos(course) * car.speed * DT;
     if (!car.ai && !byCrew(car) && hits(world, car) && slide(world, car, was)) {
       // Scraped along a wall: kept going (the speed into the wall is gone).
     }
     if (hits(world, car)) {
-      if (Math.abs(car.speed) > 6) {
+      delete car.drift;
+      const hard = Math.abs(car.speed);
+      if (hard > 6) {
         world.events.push({
           t: world.t,
           type: 'carCrash',
@@ -335,7 +375,12 @@ export function updateCars(world: World): void {
           car: car.id,
           at: { ...car.pos },
         });
-        wearCar(car, Math.abs(car.speed));
+        wearCar(car, hard);
+        const hit = touched(world, car);
+        if (hit) {
+          dentAt(car, hit.at, hard);
+          if (hit.other && hit.other.rail === undefined) dentAt(hit.other, hit.at, hard);
+        }
         if (!car.ai && !byCrew(car)) hitBuilding(world, car.pos);
       }
       const hitAt = car.speed;
@@ -362,10 +407,62 @@ export function updateCars(world: World): void {
     });
 }
 
+/** One tick of sliding: `turn` is how far it would have turned on its wheels, `wheel` how far they are over (-1 to 1). */
+function swing(car: Vehicle, pulled: boolean, turn: number, wheel: number, wet = false): void {
+  let drift = car.drift ?? 0;
+  if (pulled && Math.abs(car.speed) > HAND_FROM) {
+    const round = wheel * SWING * Math.min(1, Math.abs(car.speed) / SWING_AT) * Math.sign(car.speed) * DT;
+    car.yaw += round;
+    drift -= round;
+  } else {
+    // On water or fruit it comes round too far, and goes on the way it was going.
+    car.yaw += wet ? turn * SPUN : turn;
+    if (wet) drift -= turn * SPUN;
+    // More than sideways: it is going backwards now, and the tyres bite that way.
+    if (Math.abs(drift) > Math.PI / 2) {
+      car.speed = -car.speed;
+      drift -= Math.sign(drift) * Math.PI;
+    }
+    drift *= Math.exp(-(wet ? WET_GRIP : GRIP) * DT);
+  }
+  drift = Math.atan2(Math.sin(drift), Math.cos(drift));
+  if (Math.abs(drift) < NO_SLIDE) delete car.drift;
+  else car.drift = drift;
+}
+
+/** What the car, where it is now, is touching: the spot, and the other car if it is one. */
+function touched(world: World, car: Vehicle): { at: Vec3; other?: Vehicle } | null {
+  const b = world.level.bounds;
+  const solids = levelGeometry(world.level).solids;
+  const rings = circles(car);
+  // From the end it is going toward, so a car run flat along a wall is hit at the front.
+  if (car.speed > 0) rings.reverse();
+  for (const p of rings) {
+    for (const s of solidsNearPoint(solids, p.x, p.z, R)) {
+      const x = Math.max(s.minX, Math.min(p.x, s.maxX));
+      const z = Math.max(s.minZ, Math.min(p.z, s.maxZ));
+      if ((p.x - x) ** 2 + (p.z - z) ** 2 < R * R) return { at: { x, y: 0, z } };
+    }
+    for (const other of world.cars) {
+      if (other === car || (car.ai && other.ai)) continue;
+      for (const q of circles(other))
+        if (Math.hypot(p.x - q.x, p.z - q.z) < R * 2)
+          return { at: { x: (p.x + q.x) / 2, y: 0, z: (p.z + q.z) / 2 }, other };
+    }
+    const x = Math.max(b.minX, Math.min(b.maxX, p.x + Math.sign(p.x) * R));
+    if (Math.abs(p.x - x) < R - 0.001) return { at: { x, y: 0, z: p.z } };
+    const z = Math.max(b.minZ, Math.min(b.maxZ, p.z + Math.sign(p.z) * R));
+    if (Math.abs(p.z - z) < R - 0.001) return { at: { x: p.x, y: 0, z } };
+  }
+  return null;
+}
+
 /** Below this share of its speed along the wall, a hit is head-on: the car stops (about 70 degrees). */
 const SLIDE_MIN = 0.35;
 /** How much of the gap to the wall's line the car turns each tick while it scrapes along. */
 const SLIDE_ALIGN = 0.3;
+/** Speed into the wall (m/s) from which a scrape leaves a dent. */
+const SCRAPE = 6;
 
 /**
  * A glancing hit: instead of stopping dead, the car keeps the part of its move along the wall
@@ -378,6 +475,7 @@ function slide(world: World, car: Vehicle, was: { pos: Vec3; yaw: number }): boo
   const len = Math.hypot(dx, dz);
   if (len < 1e-6) return false;
   const tried = { pos: { ...car.pos }, yaw: car.yaw };
+  const spot = touched(world, car)?.at;
   // The bigger part of the move first: that is the way along the wall.
   const tries =
     Math.abs(dx) >= Math.abs(dz)
@@ -396,7 +494,16 @@ function slide(world: World, car: Vehicle, was: { pos: Vec3; yaw: number }): boo
       car.pos = { ...was.pos, x: was.pos.x + m.x, z: was.pos.z + m.z };
       car.yaw = yaw;
       if (hits(world, car)) continue;
+      // Went into it hard before it slid off: that side has a dent now.
+      const into = Math.abs(car.speed) * Math.sqrt(Math.max(0, 1 - share * share));
+      if (into > SCRAPE && spot) dentAt(car, spot, into);
       car.speed *= share;
+      // Sliding: it goes on along the wall, whichever way it is pointing.
+      if (car.drift) {
+        const way = Math.atan2(m.x, m.z) + (car.speed < 0 ? Math.PI : 0) - car.yaw;
+        car.drift = Math.atan2(Math.sin(way), Math.cos(way));
+        return true;
+      }
       // Swing the car toward the wall's line (either end of it, whichever is nearer its heading).
       const line = m.x !== 0 ? Math.PI / 2 : 0;
       const turn = wrapHalf(line - car.yaw);

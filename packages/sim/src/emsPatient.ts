@@ -57,7 +57,7 @@ export function pickPatient(world: World, seen: readonly string[] = []): string 
   const suspects = [world.driver, ...world.extras].map((d, i) => ({ d, id: i ? `extra${i}` : 'driver' }));
   const left = (id: string) => !seen.includes(id);
   const fire = world.fireCrew?.men ?? [];
-  const hit = world.events.filter((x) => x.type === 'brawlHit').at(-1);
+  const hit = world.events.filter((x) => x.type === 'brawlHit' && x.by === 'driver').at(-1);
   const beaten = hit?.type === 'brawlHit' ? civOf(world, hit.id) : undefined;
   const order = [
     ...world.officers.flatMap((o, i) => (o.down && !o.down.tased && !o.down.winded ? [`officer:${i}`] : [])),

@@ -349,7 +349,7 @@ export function bowlOver(
   p: OnFoot,
   dir: { x: number; z: number },
   speed: number,
-  by: 'tyre' | 'cannon' | 'foam' | 'blanket' | 'skid',
+  by: 'tyre' | 'cannon' | 'foam' | 'blanket' | 'hose' | 'skid',
 ): void {
   const vel = { x: dir.x, y: 0.4, z: dir.z };
   const side = world.rngFx.next() < 0.5 ? 1 : -1;

@@ -30,6 +30,8 @@ let ambBus: GainNode | null = null;
 let noise: AudioBuffer | null = null;
 let engine: GainNode | null = null;
 let engineOsc: OscillatorNode | null = null;
+/** Sliding tyres (made with the first slide): how loud, and the ringing filters that follow the speed. */
+let squeal: { gain: GainNode; rings: BiquadFilterNode[] } | null = null;
 let siren: GainNode | null = null;
 let staticGain: GainNode | null = null;
 /** How loud the radio static bed plays (the recording needs more than the synthesized hiss). */
@@ -37,6 +39,13 @@ let staticLevel = 0.025;
 /** Whether dispatch's voice has the static on (see `radioBed`). */
 let bedOn = false;
 /** Recorded engine and siren loops, once loaded (they replace the synthesized ones). */
+/** The notes tyres ring at: pitch (Hz), how clean, how loud. Below the pitch of a voice's hiss, and never a pure tone. */
+const SQUEAL_AT = [
+  [820, 22, 3.2],
+  [1130, 26, 2.6],
+  [1690, 18, 1.2],
+  [420, 1.2, 0.5],
+] as const;
 let engineRec: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
 let sirenRec: { src: AudioBufferSourceNode; gain: GainNode; place: PannerNode } | null = null;
 /** The night ambience loop (crickets), restarted from its top each time a call begins. */
@@ -126,6 +135,7 @@ export function setScene(next: Scene): void {
   if (!world) {
     sfx.setSiren(0);
     sfx.setEngine(0);
+    sfx.setSqueal(0);
     staticGain?.gain.cancelScheduledValues(t);
     staticGain?.gain.setValueAtTime(0, t);
   }
@@ -1255,6 +1265,40 @@ export const sfx = {
     if (engine) engine.gain.value = v;
     // Idle at 46 Hz, up to about 120 Hz at full speed.
     if (engineOsc && ctx) engineOsc.frequency.setTargetAtTime(46 + rev * 75, ctx.currentTime, 0.1);
+  },
+  /** Tyres sliding over the road: rubber stuttering, so noise rung at a few pitches. `v` 0 is off, `rev` the speed. */
+  setSqueal(v: number, rev = 0) {
+    if (v > 0 && !squeal?.gain.gain.value) log('squeal');
+    if (!ctx || !sfxBus || !noise || (!squeal && !v)) return;
+    if (!squeal) {
+      const src = ctx.createBufferSource();
+      src.buffer = noise;
+      src.loop = true;
+      const gain = ctx.createGain();
+      gain.gain.value = 0;
+      const rings = SQUEAL_AT.map(([hz, q, loud]) => {
+        const f = ctx!.createBiquadFilter();
+        f.type = 'bandpass';
+        f.frequency.value = hz;
+        f.Q.value = q;
+        const g = ctx!.createGain();
+        g.gain.value = loud;
+        src.connect(f).connect(g).connect(gain);
+        return f;
+      });
+      gain.connect(sfxBus);
+      src.start();
+      squeal = { gain, rings };
+    }
+    const t = ctx.currentTime;
+    squeal.gain.gain.setTargetAtTime(v, t, v ? 0.05 : 0.09);
+    squeal.rings.forEach((f, i) =>
+      f.frequency.setTargetAtTime(
+        SQUEAL_AT[i]![0] * (0.82 + rev * 0.3 + Math.sin(t * (9 + i * 4)) * 0.03),
+        t,
+        0.05,
+      ),
+    );
   },
   /**
    * Siren loudness, 0 (off) to 1; `at`: where that car is, so it goes by from one side to the other; `rate`: its

@@ -293,24 +293,9 @@ export function sliding(world: World, car: Vehicle): boolean {
   return true;
 }
 
-/**
- * The way a car with a player at the wheel really goes: where it points, unless there is water or fruit
- * under it. Then it keeps going the way it went, and comes round far too quickly.
- */
-export function heading(world: World, car: Vehicle): number {
-  if (car.drift === undefined && !world.mess) return car.yaw;
-  const slick = Math.abs(car.speed) > MESS.grip * 1.5 && slippery(world, car.pos);
-  if (!slick && car.drift === undefined) return car.yaw;
-  if (slick) car.yaw = wrapAngle(car.yaw + car.steer * Math.sign(car.speed) * 1.6 * DT);
-  const off = wrapAngle((car.drift ?? car.yaw) - car.yaw);
-  const left = off * (1 - (slick ? 0.9 : 5) * DT);
-  if (!slick && Math.abs(left) < 0.03) {
-    delete car.drift;
-    return car.yaw;
-  }
-  car.drift = wrapAngle(car.yaw + Math.max(-1.1, Math.min(1.1, left)));
-  return car.drift;
-}
+/** A car with a player at the wheel is going too fast for the water or the fruit under it (see `vehicle.ts`). */
+export const noGrip = (world: World, car: Vehicle): boolean =>
+  !!world.mess && Math.abs(car.speed) > MESS.grip * 1.5 && slippery(world, car.pos);
 
 /** A driver who isn't looking: some shifts, once, and only where one of you can see it. */
 function unprompted(world: World): void {
@@ -348,7 +333,7 @@ export function updateMess(world: World): void {
     const v = car.speed;
     if (Math.abs(v) < MESS.knock && !car.slide) continue;
     const ours = !car.ai && car.seats[0]! >= 0;
-    const way = car.slide ? car.slide.yaw : (car.drift ?? car.yaw);
+    const way = car.slide ? car.slide.yaw : car.yaw + (car.drift ?? 0);
     all.forEach((it) => {
       if (down(world, it) || !touches(car, it)) return;
       const s = car.slide ? Math.max(3, Math.abs(v)) : v;
