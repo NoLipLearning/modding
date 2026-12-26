@@ -951,7 +951,11 @@ export function createPlay(d: PlayDeps) {
           if (heard instanceof Promise) void heard.then(key);
           else key(heard);
           caption(e.from, e.text, heard, 'voice');
-        } else dispatchSays(e, /shots? fired|officer down/i.test(e.text));
+        } else {
+          // The caption of the line it breaks off goes with it.
+          if (e.urgent) cutOff(w, 'radio');
+          dispatchSays(e, e.urgent || /shots? fired|officer down/i.test(e.text));
+        }
         break;
       case 'cutOff':
         cutOff(w, e.radio ? 'radio' : 'voice');
