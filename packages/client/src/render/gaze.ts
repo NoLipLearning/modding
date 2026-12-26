@@ -184,6 +184,8 @@ export function createAttention() {
   }
   /** Who a word means, when `key` says it. */
   function meant(key: string, who: Name): string | undefined {
+    // They walked off (or were taken away) with the line still in the air.
+    if (!people.has(key)) return;
     if (who === 'officer') return officerFor(key);
     return nearest(key, (p) => p.side !== 'officer' && (who === 'any' || p.sex === who));
   }
