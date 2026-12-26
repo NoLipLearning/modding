@@ -247,6 +247,8 @@ export type Procedure = {
 };
 
 export type Officer = {
+  /** Something all over the bodycam (muck.ts). */
+  muck?: import('./muck').Muck;
   /** Plan 13: fists and shove. */
   fist?: OfficerFists;
   /** Plan 13 step 4: hop and climb (feet height is `pos.y`). */

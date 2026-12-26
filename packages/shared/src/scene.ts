@@ -87,6 +87,10 @@ export type SceneIf = z.infer<typeof If>;
 const Words = z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]);
 const Only = { if: If.optional() };
 
+/** What can be all over a bodycam. */
+export const MUCK_KINDS = ['dye', 'sugar'] as const;
+export type MuckKind = (typeof MUCK_KINDS)[number];
+
 export const SceneStepSchema = z.union([
   /**
    * Someone speaks. `who`: officer, driver (the main suspect), extra1 to extra3, dispatch, unit14 (on
@@ -167,6 +171,8 @@ export const SceneStepSchema = z.union([
   /** Moves a prop from the scene's `props`. */
   z.object({ prop: z.string(), to: At, ...Only }).strict(),
   z.object({ sound: z.enum(SCENE_SOUNDS), ...Only }).strict(),
+  /** It goes all over the bodycam of every officer within `range` metres of `at` (sim `muck.ts`). */
+  z.object({ splat: z.enum(MUCK_KINDS), at: z.string(), range: z.number().positive(), ...Only }).strict(),
   /** Remembers something. `in`: that many seconds from now, whatever becomes of the scene (a safe on a timer). */
   z.object({ flag: z.string(), in: z.number().positive().optional(), ...Only }).strict(),
   /** Someone does something, or a piece of the scene changes (see stage.ts and docs/staging.md). */
@@ -211,7 +217,8 @@ export const SceneNodeSchema = z
     /** The player decides. `silence`: what happens if they say nothing for this long. */
     fork: z
       .object({
-        choices: z.array(SceneChoiceSchema).min(1).max(4),
+        /** At most four are on offer at a time: the first four that fit. */
+        choices: z.array(SceneChoiceSchema).min(1).max(8),
         silence: z.object({ after: z.number().positive(), next: z.string() }).strict().optional(),
         /**
          * Rock, paper, scissors between the officers (two or more): the three choices are the three hands, in

@@ -3,6 +3,7 @@ import { buildAmbulance, buildGurney } from './ambulance';
 import { bodyLit } from './bodyLight';
 import { createHumanView, type HumanColors } from './humanView';
 import { oxygenMask } from './medicKit';
+import { paint } from './partKit';
 import { toon } from './style';
 import { hanging } from './sculpt/fabric';
 
@@ -35,6 +36,9 @@ export function createWarmKit(look: HumanColors, extra: readonly THREE.Object3D[
   const coat = toon(0xffffff).clone();
   coat.vertexColors = true;
   sample(hanging(bodyLit(coat), 'twill')); // sleeves and coats
+  const sheet = paint(0x5f7f9f);
+  sheet.side = THREE.DoubleSide;
+  sample(sheet); // cloth seen from both sides: a blanket
   kit.add(...extra);
   return kit;
 }

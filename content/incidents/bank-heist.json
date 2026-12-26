@@ -269,6 +269,38 @@
       }
     },
     {
+      "id": "bigGun",
+      "text": "All of you: get the big gun off the big guy",
+      "optional": true,
+      "if": "coop",
+      "now": "boydAsked",
+      "done": {
+        "any": [
+          {
+            "flag": "boydEmpty"
+          },
+          {
+            "flag": "boydOut"
+          }
+        ]
+      }
+    },
+    {
+      "id": "look",
+      "text": "Look around for anything he left behind",
+      "optional": true,
+      "done": {
+        "any": [
+          {
+            "flag": "plantFound"
+          },
+          {
+            "flag": "practice"
+          }
+        ]
+      }
+    },
+    {
       "id": "victim-customer",
       "text": "Keep the customer safe",
       "done": {
@@ -357,6 +389,18 @@
             "flag": "rideGone"
           }
         ]
+      }
+    },
+    {
+      "id": "door",
+      "text": "Nobody goes home with the bank's stuff",
+      "optional": true,
+      "now": "sneaking",
+      "done": {
+        "flag": "caughtOne"
+      },
+      "failed": {
+        "flag": "gotAway"
       }
     }
   ],
@@ -809,7 +853,7 @@
             {
               "who": "manager",
               "say": "Glenn?",
-              "if": "!apart:manager,driver,14",
+              "if": ["!apart:manager,driver,14", "!plantShown"],
               "acting": "stunned, leanIn"
             },
             {
@@ -1558,16 +1602,25 @@
                 "next": "gun",
                 "say": "You. Big guy. Put that gun on the floor.",
                 "acting": "extra1:stubborn",
-                "if": "!boydOut",
+                "if": ["!boydOut", "!boydEmpty"],
                 "cmd": "drop",
                 "once": true
+              },
+              {
+                "label": "Take the big gun off him",
+                "next": "boyd",
+                "use": true,
+                "at": "extra1",
+                "if": ["coop", "boydAsked", "!boydOut", "!boydEmpty"],
+                "together": ["Oh, there's more of you.", "Okay, that's my thumb."]
               },
               {
                 "label": "What's on your face?",
                 "next": "beard",
                 "say": "What's on your face?",
                 "acting": "driver:offended",
-                "once": true
+                "once": true,
+                "if": ["!plantFound"]
               },
               {
                 "label": "Let these people go",
@@ -1579,14 +1632,191 @@
                 "label": "How long is left on it?",
                 "next": "left",
                 "say": "How long is left on it?",
-                "acting": "manager:exhausted"
+                "acting": "manager:exhausted",
+                "if": ["!practice"]
+              },
+              {
+                "label": "Whose plant is this?",
+                "next": "plant",
+                "say": "Whose plant is this?",
+                "acting": "officer:plant, driver:alarmed",
+                "if": ["plantFound", "!plantShown"]
+              },
+              {
+                "label": "Did you practice this note?",
+                "next": "notes",
+                "say": "Did you practice this note?",
+                "acting": "driver:caught",
+                "if": ["practice"],
+                "once": true
               }
             ]
           }
         },
         {
+          "id": "boyd",
+          "steps": [
+            {
+              "flag": "boydEmpty"
+            },
+            {
+              "act": {
+                "who": "extra1",
+                "put": true
+              }
+            },
+            {
+              "do": "disarm",
+              "who": "extra1"
+            },
+            {
+              "who": "extra1",
+              "say": "Glenn! They took it! They all took it!",
+              "acting": "panicked, openUp"
+            },
+            {
+              "who": "driver",
+              "say": "I saw. I was right here.",
+              "acting": "exhausted"
+            },
+            {
+              "who": "extra1",
+              "say": "Do I still get a third?",
+              "acting": "hopeful, leanIn"
+            }
+          ],
+          "branch": [
+            {
+              "if": "burst",
+              "next": "end"
+            },
+            {
+              "next": "ask"
+            }
+          ]
+        },
+        {
+          "id": "plant",
+          "steps": [
+            {
+              "flag": "plantShown"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "officer"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Hey. Careful with her.",
+              "acting": "alarmed, whoa"
+            },
+            {
+              "who": "manager",
+              "say": "That's Glenn's. He used to work here.",
+              "acting": "skeptical, thumb"
+            },
+            {
+              "wait": 1.1
+            },
+            {
+              "who": "driver",
+              "say": "Is she getting enough light?",
+              "acting": "dreading"
+            },
+            {
+              "wait": 0.8
+            },
+            {
+              "who": "manager",
+              "say": "Glenn?",
+              "acting": "stunned, leanIn"
+            },
+            {
+              "who": "driver",
+              "say": "No.",
+              "acting": "evasive, lookAway"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "notes",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No.",
+              "acting": "evasive"
+            },
+            {
+              "who": "officer",
+              "say": "There's four of them. You spelled robbery with one B.",
+              "acting": "driver:caught"
+            },
+            {
+              "who": "driver",
+              "say": "I was in the car! It was bumpy!",
+              "acting": "fuming, fling"
+            },
+            {
+              "who": "extra1",
+              "say": "I told him it was two.",
+              "acting": "deadpan",
+              "if": "!boydOut"
+            }
+          ],
+          "branch": [
+            {
+              "if": "burst",
+              "next": "end"
+            },
+            {
+              "next": "ask"
+            }
+          ]
+        },
+        {
+          "id": "hostage",
+          "steps": [
+            {
+              "flag": "plantShown"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "officer"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "You wouldn't.",
+              "acting": "disbelief"
+            },
+            {
+              "who": "teller",
+              "say": "Oh my God, the plant.",
+              "acting": "terrified, whispering"
+            },
+            {
+              "wait": 1.4
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Okay! Just set her down. Not in the sun!",
+              "acting": "terrified, stop"
+            }
+          ],
+          "next": "give"
+        },
+        {
           "id": "gun",
           "steps": [
+            {
+              "flag": "boydAsked"
+            },
             {
               "who": "extra1",
               "say": "No.",
@@ -2205,6 +2435,11 @@
               }
             },
             {
+              "splat": "dye",
+              "at": "bag",
+              "range": 4.2
+            },
+            {
               "act": {
                 "who": "extra2",
                 "unwear": "duffel"
@@ -2313,6 +2548,11 @@
               }
             },
             {
+              "splat": "dye",
+              "at": "bag",
+              "range": 4.2
+            },
+            {
               "act": {
                 "who": "extra1",
                 "unwear": "duffel"
@@ -2381,6 +2621,14 @@
           "fork": {
             "choices": [
               {
+                "label": "Take the big gun off him",
+                "next": "boyd",
+                "use": true,
+                "at": "extra1",
+                "if": ["coop", "!boydOut", "!boydEmpty"],
+                "together": ["Oh, there's more of you.", "Okay, that's my thumb."]
+              },
+              {
                 "label": "It's over. Put it down.",
                 "next": "over",
                 "say": "It's over. Whatever you've got on you, put it down.",
@@ -2388,21 +2636,38 @@
                 "cmd": "drop"
               },
               {
+                "label": "Worst robbery I've ever seen",
+                "next": "insult",
+                "say": "That's the worst robbery I've ever seen.",
+                "acting": "driver:offended",
+                "if": ["!plantFound"]
+              },
+              {
+                "label": "Say nothing",
+                "next": "quiet",
+                "if": ["!practice"]
+              },
+              {
+                "label": "Put it down or the plant gets it",
+                "next": "hostage",
+                "say": "Put the gun down or the plant gets it.",
+                "acting": "officer:plantTip, driver:terrified",
+                "if": ["plantFound"]
+              },
+              {
+                "label": "Did you practice this note?",
+                "next": "notes",
+                "say": "Did you practice this note?",
+                "acting": "driver:caught",
+                "if": ["practice"],
+                "once": true
+              },
+              {
                 "label": "How much was in the bag?",
                 "next": "much",
                 "say": "How much was in the bag?",
                 "acting": "teller:remembering",
                 "once": true
-              },
-              {
-                "label": "Worst robbery I've ever seen",
-                "next": "insult",
-                "say": "That's the worst robbery I've ever seen.",
-                "acting": "driver:offended"
-              },
-              {
-                "label": "Say nothing",
-                "next": "quiet"
               }
             ]
           }
@@ -2506,7 +2771,7 @@
             {
               "who": "extra1",
               "say": "I'm not going back.",
-              "if": "!boydOut",
+              "if": ["!boydOut", "!boydEmpty"],
               "acting": "defiant, noNo"
             },
             {
@@ -2537,7 +2802,7 @@
             {
               "do": "shootout",
               "who": "extra1",
-              "if": "!boydOut"
+              "if": ["!boydOut", "!boydEmpty"]
             },
             {
               "do": "shootout"
@@ -2659,7 +2924,7 @@
             {
               "who": "driver",
               "say": "We're stopping, Boyd. Put it down.",
-              "if": "!boydOut",
+              "if": ["!boydOut", "!boydEmpty"],
               "acting": "exhausted, pointDown"
             },
             {
@@ -2667,12 +2932,12 @@
                 "who": "extra1",
                 "put": true
               },
-              "if": "!boydOut"
+              "if": ["!boydOut", "!boydEmpty"]
             },
             {
               "do": "disarm",
               "who": "extra1",
-              "if": "!boydOut"
+              "if": ["!boydOut", "!boydEmpty"]
             },
             {
               "do": "handsUp",
@@ -2992,6 +3257,27 @@
           "plate": "STARS49",
           "type": "sedan"
         }
+      },
+      {
+        "id": "deskPlant",
+        "kind": "deskPlant",
+        "at": "tellerStart",
+        "off": {
+          "x": 3.75,
+          "y": 0.765,
+          "z": -0.4
+        }
+      },
+      {
+        "id": "practiceNotes",
+        "kind": "practiceNotes",
+        "at": "doorSpot",
+        "off": {
+          "x": -3.3,
+          "y": 0.992,
+          "z": -0.12
+        },
+        "rotY": 0.3
       }
     ],
     "people": {
@@ -3078,5 +3364,41 @@
       "hit": ["Ow! Where are your manners?"],
       "scared": ["I'm still next. I'm just next down here."]
     }
+  },
+  "crew": {
+    "finds": [
+      {
+        "id": "plantFound",
+        "piece": "deskPlant",
+        "label": "Pick up the plant",
+        "text": "A desk plant. The sticker says GLENN'S, DO NOT WATER."
+      },
+      {
+        "id": "practice",
+        "piece": "practiceNotes",
+        "label": "Pick up the notes",
+        "text": "Four practice holdup notes. None of them can spell robbery."
+      }
+    ],
+    "sneaks": [
+      {
+        "who": "teller",
+        "after": "burst",
+        "caught": ["I'm off at five. It's like, basically five.", "I was gonna clock out by the door."],
+        "gone": {
+          "who": "manager",
+          "text": "Did Tina just leave? Tina has the other key!"
+        }
+      },
+      {
+        "who": "customer",
+        "after": "burst",
+        "caught": ["It's one pen.", "They charge me four dollars a month. This is my pen."],
+        "gone": {
+          "who": "manager",
+          "text": "She took the pen. She took the chain, too."
+        }
+      }
+    ]
   }
 }

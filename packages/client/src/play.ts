@@ -54,6 +54,7 @@ import {
   type ActRole,
   fpvOf,
   fpvPilot,
+  muckAt,
 } from '@ci/sim';
 import type { Coop } from './net/coop';
 import { eventsPast, sameScene } from './net/sameScene';
@@ -1288,6 +1289,16 @@ export function createPlay(d: PlayDeps) {
         if (mine(e)) shoveAt = e.t;
         if (e.who === (net ? net.me : 0)) chest.rattle(0.8);
         break;
+      case 'splat':
+        if (!mine(e)) break;
+        chest.rattle(0.6);
+        sfx.voice(['officer_hurt'], undefined, 0.9, 0.8);
+        break;
+      case 'wiped':
+        if (mine(e)) shoveAt = e.t;
+        if (e.who === (net ? net.me : 0)) chest.rattle(0.4);
+        sfx.squish(w.officers[e.who]?.pos ?? w.officer.pos);
+        break;
       case 'heave':
         if (mine(e)) shoveAt = e.t;
         break;
@@ -2022,6 +2033,7 @@ export function createPlay(d: PlayDeps) {
             recon: false,
             drops: gore.lens,
             trip,
+            muck: muckAt(w.events, net ? net.me : 0, w.t),
             smoke: smokeSeen(w.frames.at(-1), cam),
             wet: Math.max(0, 1 - Math.max(0, w.t - wetAt) / WET_S),
             fade:

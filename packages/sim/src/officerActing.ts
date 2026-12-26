@@ -54,6 +54,8 @@ const SEEN_AS: Record<HandName, BeatName> = {
   gloves: 'rubHands',
   knuckles: 'rubHands',
   dustOff: 'sweep',
+  plant: 'palm',
+  plantTip: 'palm',
 };
 
 /** The hands an order or a question opens with: in front of the bodycam, and on the officer's body. */

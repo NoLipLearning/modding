@@ -120,6 +120,10 @@ function subjectOf(e: SimEvent): string | Vec3 | undefined {
     case 'officerHit':
     case 'officerDown':
       return `officer:${e.oi ?? 0}`;
+    case 'splat':
+      return `officer:${e.oi ?? 0}`;
+    case 'wiped':
+      return `officer:${e.who}`;
     case 'trip':
       return e.phase === 'hit' ? `officer:${e.oi}` : undefined;
     case 'civilianHit':

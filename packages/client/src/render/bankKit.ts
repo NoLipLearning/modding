@@ -19,6 +19,22 @@ const rnd = (i: number, k: number) => {
   return v - Math.floor(v);
 };
 
+/** Glenn's pot plant: on the loan desk, or on an officer's open hand. */
+export function deskPlant(): THREE.Group {
+  const k = new PartKit();
+  k.tube(0xc8643c, [0.085, 0.06, 0.13], [0, 0.065, 0], [0, 0, 0], 14);
+  k.tube(0xb4552f, [0.093, 0.093, 0.025], [0, 0.125, 0], [0, 0, 0], 14);
+  k.tube(0x2a1c12, [0.08, 0.08, 0.01], [0, 0.136, 0], [0, 0, 0], 14);
+  k.box(0xf4f0de, [0.1, 0.05, 0.006], [0, 0.065, 0.078], [-0.16, 0, 0]);
+  for (const y of [0.074, 0.058]) k.box(0x24262c, [0.07, 0.007, 0.004], [0, y, 0.082], [-0.16, 0, 0]);
+  for (let i = 0; i < 9; i++) {
+    const len = 0.2 + 0.09 * rnd(i, 4);
+    const leaf = new THREE.SphereGeometry(0.5, 7, 6).scale(0.07, len, 0.018).translate(0, len / 2, 0);
+    k.add(paint(i % 3 ? 0x4c9a52 : 0x357a42), leaf, [0, 0.13, 0], [0.2 + 0.6 * rnd(i, 5), i * 2.4, 0]);
+  }
+  return k.build('set:deskPlant');
+}
+
 let wetMat: THREE.Material | null = null;
 const dyeWet = () => (wetMat ??= liquidMaterial(LIQUID.dye.pool));
 /** The bag, once it is dyed, and its straps. */
@@ -131,6 +147,23 @@ export const BANK_PIECES: Record<string, (p: SetParams) => THREE.Group | SetView
     );
     k.add(paint(0x8a1c2c, 0.25), new THREE.TubeGeometry(sag, 12, 0.026, 6), [0, 0, 0]);
     return k.build('set:queueRope');
+  },
+  /** Glenn's plant, still on what used to be his desk: a small pot with his name on it. */
+  deskPlant: () => deskPlant(),
+  /** Four tries at a holdup note on the back of deposit slips, crossed out, and the pen. */
+  practiceNotes: () => {
+    const k = new PartKit();
+    for (let i = 0; i < 4; i++) {
+      const turn = (rnd(i, 6) - 0.5) * 1.1;
+      const [x, z] = [(i - 1.5) * 0.085, (rnd(i, 7) - 0.5) * 0.07];
+      k.box(i % 2 ? 0xfffbe8 : 0xf1e3b4, [0.15, 0.003, 0.1], [x, 0.003 + i * 0.004, z], [0, turn, 0]);
+      const [s, co] = [Math.sin(turn), Math.cos(turn)];
+      for (const d of [-0.022, 0.004]) {
+        k.box(0x1c2a6a, [0.11, 0.002, 0.009], [x + s * d, 0.006 + i * 0.004, z + co * d], [0, turn, 0]);
+      }
+      if (i < 3) k.box(0xc02a22, [0.15, 0.002, 0.008], [x, 0.0075 + i * 0.004, z], [0, turn + 0.5, 0]);
+    }
+    return k.build('set:practiceNotes');
   },
   /** A duffel bag on the floor with its mouth open, full of cash. Set to `burst` the dye pack in it goes off; `red` is how it stays. */
   dyeBag: () => {

@@ -1,7 +1,8 @@
 import { GRAB } from './grab';
 import { takedownBonus } from './fists';
-import { findHere, takeFind } from './crew';
-import { duelHint, heaveHint, holdHint } from './scene';
+import { findHere, onDuty, takeFind } from './crew';
+import { muckyMate, wipeMate } from './muck';
+import { duelHint, handsOnHim, heaveHint, holdHint } from './scene';
 import { clinging, onMate, pullOff } from './critters';
 import { pullHint, takePull } from './driver/pull';
 import { giveAid } from './driver/slump';
@@ -193,6 +194,8 @@ function useHintNow(w: World): string | null {
   if (w.critters && onMate(w)) return 'F  Pull the raccoon off your partner!';
   if (w.critters && clinging(w, w.officers.indexOf(w.officer)))
     return "There's a raccoon on you! Get your partner!";
+  if (muckyMate(w)) return "F  Wipe your partner's camera";
+  if (w.officer.muck && onDuty(w).length > 1) return "You can't see! Get a partner to wipe it off";
   // A long gun in hand takes both hands: say so instead of offering what can't be done.
   if (handsFull(w.officer) && twoHandedJob(w)) return slingFirst(w.officer);
   if (canCuff(w) && w.driver.state === 'struggling')
@@ -205,6 +208,7 @@ function useHintNow(w: World): string | null {
   if (duel) return duel;
   const hands = sceneUse(w);
   if (hands) return heaveHint(w, hands.choice) ?? `F  ${hands.choice.label}`;
+  if (handsOnHim(w)) return null;
   const pull = pullHint(w);
   if (pull) return pull;
   const found = findHere(w);
@@ -254,6 +258,7 @@ export function updateInteractions(world: World, input: PlayerInput): void {
     return;
   }
   if (pressed && world.critters && pullOff(world)) return;
+  if (pressed && wipeMate(world)) return;
   if (input.trunkGun && o.alive) trunkGun(world, input.trunkGun);
   if (world.opts.freeRoam && useStop(world, input.interact, pressed, !!reachableSeat(world))) return;
   // With a long gun in hand, the use key can't cuff, search, help or take anyone down.
@@ -268,6 +273,8 @@ export function updateInteractions(world: World, input: PlayerInput): void {
     officerSay(world, 'Weapon secured.');
   } else if (pressed && !canCuff(world) && useScene(world)) {
     // A choice of the scene's, made with the hands.
+  } else if (pressed && !canCuff(world) && handsOnHim(world)) {
+    // Has hold of somebody already, and waits for the rest.
   } else if (pressed && !canCuff(world) && takePull(world)) {
     // Got hold of somebody in the fight.
   } else if (pressed && !canCuff(world) && takeFind(world)) {
