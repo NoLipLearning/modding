@@ -15,7 +15,7 @@ import { record } from './ledger';
 import { follow, occlusionAt } from './acoustics';
 import { voicePick } from './voicePick';
 import { castTone, loudness, micGain, TALK, toneFor } from './voiceTone';
-import { audioGraph, audioLog, getVolumes, PLACED_MAKE_UP, whenAudioReady } from './sfx';
+import { audioGraph, audioLog, getVolumes, onTape, PLACED_MAKE_UP, sameSound, whenAudioReady } from './sfx';
 
 /**
  * Recorded voice lines (see tools/voices.ts). `voice/index.json` lists every clip on disk, your
@@ -188,6 +188,15 @@ export function clipSoon(
 
 const waiting = new Map<string, Promise<void>>();
 
+/** Resolves once every recording asked for has arrived or failed; at once when there is none. Never takes over `most` ms. */
+export async function clipsSettled(most = 4000): Promise<void> {
+  if (!waiting.size) return;
+  const late = new Promise<void>((r) => setTimeout(r, most));
+  await Promise.race([Promise.allSettled([...waiting.values()]), late]);
+  // Whoever asked gets to play it before the next frame is drawn.
+  await new Promise((r) => setTimeout(r));
+}
+
 const retryAfter = new Map<string, number>();
 async function load(id: string): Promise<void> {
   if ((retryAfter.get(id) ?? 0) > performance.now()) return;
@@ -285,6 +294,9 @@ let earAt = 0;
  * the ear, so it is evened out and the way to the speakers taken off.
  */
 function heard(ctx: AudioContext): number {
+  // A clip's tape stands still at the moment being drawn.
+  if (typeof OfflineAudioContext !== 'undefined' && (ctx as BaseAudioContext) instanceof OfflineAudioContext)
+    return ctx.currentTime;
   const now = performance.now() / 1000;
   const s = ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0);
   const guess = ear + now - earAt;
@@ -503,8 +515,11 @@ export function actorReaction(
   reactions.get(slot)?.stop?.();
   const entry: { stop?: () => void } = {};
   reactions.set(slot, entry);
-  const start = () => {
-    if (epoch !== sceneEpoch || reactions.get(slot) !== entry || performance.now() - began > 250) return;
+  // A clip waits for it (`clipsSettled`), however long that takes.
+  const patient = onTape();
+  const start = sameSound(() => {
+    if (epoch !== sceneEpoch || reactions.get(slot) !== entry) return;
+    if (!patient && performance.now() - began > 250) return;
     const take = playClip(cue, 'driver', volume, muffle, 1, at, 0, slot, cue, how);
     entry.stop = take?.stop;
     if (take)
@@ -514,7 +529,7 @@ export function actorReaction(
         },
         take.seconds * 1000 + 50,
       );
-  };
+  });
   if (buffers.has(id)) start();
   else void load(id).then(start);
   return true;

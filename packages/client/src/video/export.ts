@@ -12,7 +12,10 @@ export function canExport(canvas: HTMLCanvasElement): boolean {
   return typeof MediaRecorder !== 'undefined' && typeof canvas.captureStream === 'function' && !isEmbedded();
 }
 
-export function createExporter(canvas: HTMLCanvasElement) {
+const TYPES = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+
+/** `sound`: what the player hears, or null when there is none to record. */
+export function createExporter(canvas: HTMLCanvasElement, sound: () => MediaStream | null = () => null) {
   let rec: MediaRecorder | null = null;
   let chunks: Blob[] = [];
   return {
@@ -22,10 +25,9 @@ export function createExporter(canvas: HTMLCanvasElement) {
     start(): void {
       if (rec || !canExport(canvas)) return;
       try {
-        const type = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-          ? 'video/webm;codecs=vp9'
-          : 'video/webm';
-        rec = new MediaRecorder(canvas.captureStream(30), { mimeType: type });
+        const type = TYPES.find((t) => MediaRecorder.isTypeSupported(t)) ?? 'video/webm';
+        const tracks = [...canvas.captureStream(30).getTracks(), ...(sound()?.getAudioTracks() ?? [])];
+        rec = new MediaRecorder(new MediaStream(tracks), { mimeType: type });
         chunks = [];
         rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
         rec.onstop = () => {

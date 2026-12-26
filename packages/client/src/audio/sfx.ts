@@ -2,7 +2,7 @@ import type { Surface, Vec3 } from '@ci/shared';
 import { ledgerListener, record } from './ledger';
 import { listenerPos, ringStrength, listenerSpace, occlusionAt, type Space } from './acoustics';
 import { SPACES, WET, makeImpulse } from './reverb';
-import { hasSample, initSamples, loopSample, playSample, whenSample } from './samples';
+import { hasSample, initSamples, loopSample, playSample, useSampleContext, whenSample } from './samples';
 import { voiceRate } from './voicePick';
 import { WOMAN_PITCH, WOMAN_SOUND, womanPick } from './voiceTone';
 
@@ -286,6 +286,15 @@ export function initAudio(): void {
   } catch {
     return;
   }
+  buildGraph(ctx);
+}
+
+/** The buses, the mic chain and the loops. `taped`: for a clip's own sound (see `soundFor`), not the speakers. */
+function buildGraph(ctx: AudioContext, taped = false): void {
+  // A tape takes the loops that are here; one that lands later belongs to the speakers.
+  const whenLoop: typeof whenSample = (name, cb) => {
+    if (!taped || hasSample(name)) whenSample(name, cb);
+  };
   const shaper = ctx.createWaveShaper();
   shaper.curve = makeCurve(2.2);
   const comp = ctx.createDynamicsCompressor();
@@ -304,6 +313,7 @@ export function initAudio(): void {
   dryBus = ctx.createGain();
   dryBus.connect(duck);
   ambBus = ctx.createGain();
+  if (taped) ambBus.gain.value = 0;
   ambBus.connect(duck);
   musicBus = ctx.createGain();
   musicBus.connect(ctx.destination);
@@ -335,20 +345,22 @@ export function initAudio(): void {
   crunch.curve = makeCurve(5);
   radioBus.connect(hp).connect(lp).connect(crunch).connect(duck);
   setVolumes({});
-  initSamples(ctx);
-  readyHooks.splice(0).forEach((cb) => cb());
+  if (!taped) {
+    initSamples(ctx);
+    readyHooks.splice(0).forEach((cb) => cb());
+  }
 
   noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
   const d = noise.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const loopNoise = (dest: AudioNode, freq: number, gain: number): GainNode => {
-    const src = ctx!.createBufferSource();
+    const src = ctx.createBufferSource();
     src.buffer = noise;
     src.loop = true;
-    const f = ctx!.createBiquadFilter();
+    const f = ctx.createBiquadFilter();
     f.type = 'lowpass';
     f.frequency.value = freq;
-    const g = ctx!.createGain();
+    const g = ctx.createGain();
     g.gain.value = gain;
     src.connect(f).connect(g).connect(dest);
     src.start();
@@ -357,27 +369,27 @@ export function initAudio(): void {
   const hiss = loopNoise(ambBus, 380, 0.05);
   staticGain = loopNoise(radioBus, 6000, 0);
   // Recorded loops take over from the synthesized ones as they load.
-  whenSample('ambience', (b) => {
+  whenLoop('ambience', (b) => {
     ambBuf = b;
     restartAmbience();
     hiss.gain.value = 0;
   });
-  whenSample('static', (b) => {
+  whenLoop('static', (b) => {
     const l = loopSample(b, radioBus!);
     if (!l) return;
     staticGain = l.gain;
     staticLevel = 0.2;
   });
-  whenSample('engine', (b) => (engineRec = loopSample(b, ambBus!)));
-  whenSample('siren', (b) => {
+  whenLoop('engine', (b) => (engineRec = loopSample(b, ambBus!)));
+  whenLoop('siren', (b) => {
     // Its loudness by distance is worked out by the caller: the panner only says which side it is on.
-    const place = ctx!.createPanner();
+    const place = ctx.createPanner();
     place.panningModel = 'equalpower';
     place.rolloffFactor = 0;
     place.connect(sfxBus!);
     const l = loopSample(b, place);
     if (l) sirenRec = { ...l, place };
-    siren?.gain.setValueAtTime(0, ctx!.currentTime);
+    siren?.gain.setValueAtTime(0, ctx.currentTime);
   });
 
   const eng = ctx.createOscillator();
@@ -1317,3 +1329,122 @@ export const sfx = {
     } else if (siren && ctx) siren.gain.setTargetAtTime(v * 0.09, ctx.currentTime, 0.05);
   },
 };
+
+/** Everything above that belongs to one set of speakers. */
+const wiring = () => ({
+  ctx,
+  master,
+  outTrim,
+  tap,
+  sfxBus,
+  dryBus,
+  duck,
+  reverbSend,
+  ringTill,
+  radioBus,
+  ambBus,
+  noise,
+  engine,
+  engineOsc,
+  squeal,
+  siren,
+  staticGain,
+  staticLevel,
+  bedOn,
+  engineRec,
+  sirenRec,
+  ambRec,
+  ambBuf,
+  musicBus,
+  musicFade,
+  musicStarted,
+  musicLoaded,
+  scene,
+  alarms,
+  lastSting,
+  wetSpace,
+  hum,
+  wet: { ...reverbWet },
+  vol: { ...volumes },
+});
+function rewire(w: ReturnType<typeof wiring>): void {
+  ({
+    ctx,
+    master,
+    outTrim,
+    tap,
+    sfxBus,
+    dryBus,
+    duck,
+    reverbSend,
+    ringTill,
+    radioBus,
+    ambBus,
+    noise,
+    engine,
+    engineOsc,
+    squeal,
+    siren,
+    staticGain,
+    staticLevel,
+    bedOn,
+    engineRec,
+    sirenRec,
+    ambRec,
+    ambBuf,
+    musicBus,
+    musicFade,
+    musicStarted,
+    musicLoaded,
+    scene,
+    alarms,
+    lastSting,
+    wetSpace,
+    hum,
+  } = w);
+  for (const s of SPACES) delete (reverbWet as Partial<typeof reverbWet>)[s];
+  Object.assign(reverbWet, w.wet);
+  Object.assign(volumes, w.vol);
+  useSampleContext(ctx);
+}
+const UNWIRED = wiring();
+
+/** Runs `fn` with every sound it makes going onto a clip's tape instead of to the speakers. */
+export type OnTape = <T>(fn: () => T) => T;
+let taping: OnTape | null = null;
+/** Whether what is played now goes onto a clip's tape. */
+export const onTape = (): boolean => !!taping;
+/** `fn`, for later: what it plays then goes where sounds go now, to the speakers or onto the tape. */
+export function sameSound(fn: () => void): () => void {
+  const t = taping;
+  return t ? () => t(fn) : fn;
+}
+
+/**
+ * A second, complete set of buses on `c`, for the sound of a clip: the same mix as in the game, at the
+ * volumes the game comes with (somebody who plays with the sound off still shares a clip that has it).
+ * It is only switched in while the returned function runs, so the speakers never notice.
+ */
+export function soundFor(c: OfflineAudioContext): OnTape {
+  let wires: ReturnType<typeof wiring> = { ...UNWIRED, scene: 'quiet' };
+  const run: OnTape = (fn) => {
+    if (taping === run) return fn();
+    const live = wiring();
+    const was = taping;
+    rewire(wires);
+    taping = run;
+    try {
+      return fn();
+    } finally {
+      wires = wiring();
+      rewire(live);
+      taping = was;
+    }
+  };
+  run(() => {
+    ctx = c as unknown as AudioContext;
+    useSampleContext(ctx);
+    buildGraph(ctx, true);
+  });
+  return run;
+}

@@ -16,7 +16,7 @@ vi.mock('../src/audio/clips', () => ({
   clipSoon: () => null,
 }));
 vi.mock('../src/audio/speech', () => ({ say() {}, stopSpeech() {}, lineSeconds: () => 1 }));
-vi.mock('../src/audio/sfx', () => ({ sfx: { radio() {} } }));
+vi.mock('../src/audio/sfx', () => ({ sfx: { radio() {} }, gameAudioStream: () => null }));
 vi.mock('@ci/director', async (importOriginal) => {
   const real = await importOriginal<typeof import('@ci/director')>();
   return {
