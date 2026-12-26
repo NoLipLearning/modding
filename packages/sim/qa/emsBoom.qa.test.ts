@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { createWorld, emptyInput, issueCommand, POSES, step, type World } from '../src/index';
 import { onFoot } from '../src/carHit';
-import { BLAST, blowsUp, BOOM } from '../src/emsBoom';
+import { AWAY, BLAST, blowsUp, BOOM, LEAST } from '../src/emsBoom';
+import { radio } from '../src/mission';
 import { carPoint, doorsOf, reachableSeat } from '../src/vehicle';
 import { CATALOG } from '../test/content';
 
@@ -41,13 +42,15 @@ describe('an ambulance that blows up', () => {
     expect(n / of).toBeLessThan(0.055);
   });
 
-  test('it drives off, goes up, throws the crew, and they get up and walk: the call still ends', () => {
+  test('it drives well off, goes up, throws the crew, and they get up and walk: the call still ends', () => {
     const w = hurt(1);
     expect(run(w, 120, () => has(w, 'emsTransport'))).toBe(true);
     const from = { ...van(w)!.pos };
     expect(run(w, 30, () => has(w, 'emsBoom'))).toBe(true);
     const car = wreck(w)!;
-    expect(Math.hypot(car.pos.x - from.x, car.pos.z - from.z)).toBeGreaterThan(6);
+    // Eric: "make sure it explodes a little further down the road".
+    expect(AWAY).toBeGreaterThan(25);
+    expect(Math.hypot(car.pos.x - from.x, car.pos.z - from.z)).toBeGreaterThan(AWAY - 1);
     expect(
       w.events.filter((e) => e.type === 'carHit' && e.car === 'blast' && e.who.startsWith('medic')).length,
     ).toBe(2);
@@ -70,6 +73,46 @@ describe('an ambulance that blows up', () => {
     expect(w.ems!.medics.every((m) => m.gone)).toBe(true);
     expect(w.events.filter((e) => e.type === 'emsBoom').length).toBe(1);
     expect(car.pos).toEqual(at);
+  });
+
+  test('with an officer in its way it waits, and goes up down the road once they step aside', () => {
+    const w = hurt(1);
+    run(w, 150, () => !!van(w)?.fuse);
+    const from = { ...van(w)!.pos };
+    const gone = (p: { x: number; z: number }) => Math.hypot(p.x - from.x, p.z - from.z);
+    const spot = carPoint(van(w)!, { x: 0, z: (w.ems!.part ? 1 : -1) * 6 });
+    run(w, 18, () => {
+      w.officer.pos = { ...spot };
+      return has(w, 'emsBoom');
+    });
+    expect(has(w, 'emsBoom')).toBe(false);
+    expect(gone(van(w)!.pos)).toBeLessThan(LEAST);
+    w.officer.pos = carPoint(van(w)!, { x: 7, z: 0 });
+    expect(run(w, 30, () => has(w, 'emsBoom'))).toBe(true);
+    expect(gone(wreck(w)!.pos)).toBeGreaterThan(LEAST);
+  });
+
+  test('dispatch breaks off whatever they were saying and has the joke out a beat after the bang', () => {
+    const w = hurt(1);
+    expect(run(w, 150, () => !!van(w)?.fuse)).toBe(true);
+    // A busy radio: something always being said and more waiting behind it.
+    const old = 'Unit 12, the Sergeant is watching your feed live. He says make contact with the driver.';
+    let next = 0;
+    run(w, 40, () => {
+      if (w.t > next) {
+        radio(w, old);
+        next = w.t + 2;
+      }
+      return has(w, 'emsBoom');
+    });
+    const bang = w.events.find((e) => e.type === 'emsBoom')!.t;
+    run(w, 2);
+    const joke = w.events.find((e) => e.type === 'radio' && e.t >= bang && /Medic 7/.test(e.text));
+    expect(joke, 'said within two seconds').toBeDefined();
+    expect(joke!.t - bang).toBeGreaterThan(0.5);
+    expect(joke!.t - bang).toBeLessThan(1.2);
+    expect(joke).toMatchObject({ urgent: true });
+    expect(w.events.some((e) => e.type === 'cutOff' && e.radio && Math.abs(e.t - joke!.t) < 0.05)).toBe(true);
   });
 
   test('everybody near it goes over and gets up again; nobody dies of it', () => {
