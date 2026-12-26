@@ -31,9 +31,9 @@ const realFiles = import.meta.glob<unknown>('../../../content/real/*.json', {
 export const CATALOG = buildCatalog(Object.values(levelFiles), Object.values(incidentFiles));
 /**
  * The Real Calls: scenes rebuilt from real bodycam videos, with their own screen. They live in their
- * own folder, apart from the ordinary calls, so no patrol shift, call list or co-op room picks one up.
+ * own folder, apart from the ordinary calls, so no patrol shift or call list picks one up.
  */
-const ALL_REAL = buildCatalog(Object.values(levelFiles), Object.values(realFiles)).incidents;
+export const ALL_REAL = buildCatalog(Object.values(levelFiles), Object.values(realFiles)).incidents;
 export const RAGDOLL_STYLES = RagdollStylesSchema.parse(ragdollJson);
 export const EQUIPMENT = EquipmentSchema.parse(equipmentJson);
 

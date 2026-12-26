@@ -363,6 +363,7 @@
     {
       "id": "chase",
       "text": "Fly close to Lorna and Keith until they drop everything, or net them both",
+      "mate": "Your partner has the drone. Run Lorna and Keith down on foot",
       "now": "fpvFly",
       "done": {
         "flag": "fpvDone"
