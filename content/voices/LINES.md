@@ -1097,7 +1097,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | youre-driving-f-on-the-drivers-3e916e | You're driving. F on the driver's door. I'll be on this side. |
 | youre-never-curious-what-do-you-6cac21 | You're never curious. What do you need? |
 
-## officer (4751)
+## officer (4765)
 
 | File | Line |
 |---|---|
@@ -3443,6 +3443,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | sir-that-was-really-nice-open-e54e34 | Sir, that was really nice. Open up |
 | sir-thats-a-dog-you-cant-c70de9 | Sir, that's a dog. You can't outrun a dog. |
 | sir-thats-a-mail-slot-ab6e41 | Sir, that's a mail slot |
+| sir-thats-a-mop-d4b5fa | Sir? ... That's a mop. |
 | sir-the-bag-440716 | Sir. The bag. |
 | sir-the-clerk-called-because-you-6e2f70 | Sir, the clerk called because you haven't paid. Let's sort out the four dollars and everybody goes home. |
 | sir-the-clerk-called-us-put-c5b085 | Sir, the clerk called us. Put the gun down and let's talk about this. |

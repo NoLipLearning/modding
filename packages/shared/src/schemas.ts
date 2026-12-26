@@ -158,6 +158,8 @@ const InteriorS = z.object({
       clearable: z.boolean().optional(),
       /** Only counts for room clearing while a call runs at this site (a placed building's rooms). */
       site: z.string().optional(),
+      /** Dressed from floor to ceiling by its own piece (the police station): no posters, rugs or lamps added. */
+      own: z.boolean().optional(),
     }),
   ),
   furniture: z.array(FurnitureS),
@@ -190,6 +192,8 @@ export const LevelSchema = z.object({
         kind: z.enum(['door', 'gate']).optional(),
         /** Locked doors don't open with X; a kick breaks them open. */
         locked: z.boolean().optional(),
+        /** What it is painted (left out: dark wood). */
+        color: z.number().optional(),
       }),
     )
     .optional(),

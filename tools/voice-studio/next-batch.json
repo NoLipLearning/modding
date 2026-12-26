@@ -131778,6 +131778,13 @@
   },
   {
    "call": "shared",
+   "who": "officer",
+   "k": "officer/sir-thats-a-mop-d4b5fa",
+   "t": "Sir? ... That's a mop.",
+   "how": "respectful to somebody important, a pause, then flat: it is a mop in a hat"
+  },
+  {
+   "call": "shared",
    "who": "civilian",
    "k": "civilian/he-touched-my-cake-i-dont-90d8b0",
    "t": "He touched my cake. I don't know which one of them.",
