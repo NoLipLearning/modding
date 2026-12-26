@@ -586,6 +586,7 @@ export function createVideoPlayer(d: VideoDeps) {
       )
         sfx.tasedScream(suspectAtNow(e), 1.6);
     } else if (e.type === 'takedown' || (e.type === 'shove' && e.hit)) sfx.thud(suspectAtNow(e));
+    else if (e.type === 'pulled') sfx.thud(personAt(e.id, e.t));
     else if (e.type === 'punch')
       fistSound(
         e,

@@ -54,6 +54,7 @@ export {
   propAt,
   sceneAhead,
   sceneChoices,
+  choicesFor,
   sceneOffers,
   sceneUse,
   sceneDark,

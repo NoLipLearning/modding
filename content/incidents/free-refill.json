@@ -173,8 +173,35 @@
     "lawyer": null
   },
   "objectives": {
+    "hear": null,
+    "proof": null,
+    "search": null,
+    "door": null,
     "contact": {
-      "text": "Talk to the man with the coffee"
+      "text": "Talk to the man with the coffee",
+      "done": {
+        "any": [
+          {
+            "event": "cmd",
+            "where": {
+              "group": "order"
+            }
+          },
+          {
+            "event": "cmd",
+            "where": {
+              "group": "talk"
+            }
+          },
+          {
+            "event": "speak",
+            "where": {
+              "who": "officer",
+              "to": "driver"
+            }
+          }
+        ]
+      }
     },
     "custody": {
       "text": "Detain him or get him out of the shop",

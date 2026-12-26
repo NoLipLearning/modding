@@ -190,6 +190,10 @@
     "lawyer": null
   },
   "objectives": {
+    "hear": null,
+    "proof": null,
+    "search": null,
+    "door": null,
     "contact": {
       "text": "Talk to the regular",
       "done": {

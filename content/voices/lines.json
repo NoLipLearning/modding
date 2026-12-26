@@ -620,6 +620,14 @@
  },
  {
   "voice": "civilian",
+  "key": "and-the-stool-df3e03",
+  "text": "And the stool?",
+  "slots": [
+   "bar-fight/bartender"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "and-then-i-get-the-contents-e8ffc0",
   "text": "And then I get the contents?",
   "slots": [
@@ -680,6 +688,11 @@
   "slots": [
    "bank-heist/customer"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "are-we-done-d961c7",
+  "text": "Are we done?"
  },
  {
   "voice": "civilian",
@@ -1107,6 +1120,11 @@
  },
  {
   "voice": "civilian",
+  "key": "can-i-blow-the-candles-out-6519a3",
+  "text": "Can I blow the candles out first?"
+ },
+ {
+  "voice": "civilian",
   "key": "can-i-borrow-your-phone-im-a08f39",
   "text": "Can I borrow your phone? I'm locked out of mine. It's kind of urgent."
  },
@@ -1221,6 +1239,11 @@
   "slots": [
    "case-hoa-standoff/sister"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "can-i-say-bye-415a90",
+  "text": "Can I say bye?"
  },
  {
   "voice": "civilian",
@@ -1984,6 +2007,14 @@
  },
  {
   "voice": "civilian",
+  "key": "does-the-car-have-napkins-714a48",
+  "text": "Does the car have napkins?",
+  "slots": [
+   "bar-fight/otherMan"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "does-your-mother-know-you-do-b4c2e2",
   "text": "Does your mother know you do this?"
  },
@@ -2385,6 +2416,14 @@
  },
  {
   "voice": "civilian",
+  "key": "every-time-bb6668",
+  "text": "Every time.",
+  "slots": [
+   "bar-fight/bartender"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "everybody-back-up-everybody-please-just-35ffed",
   "text": "Everybody back up. Everybody, please, just back up.",
   "slots": [
@@ -2408,6 +2447,11 @@
   "voice": "civilian",
   "key": "everybody-get-down-46943d",
   "text": "Everybody get down!"
+ },
+ {
+  "voice": "civilian",
+  "key": "everybody-i-hit-everybody-its-a-494c7f",
+  "text": "Everybody. I hit everybody. It's a big fish."
  },
  {
   "voice": "civilian",
@@ -2488,6 +2532,14 @@
   "text": "Finally! He's in there. He can hear us. You can hear us, Glenn!",
   "slots": [
    "hedge-feud/sister"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "finally-thank-you-13e368",
+  "text": "Finally. Thank you.",
+  "slots": [
+   "bar-fight/bartender"
   ]
  },
  {
@@ -2617,12 +2669,25 @@
  },
  {
   "voice": "civilian",
+  "key": "for-my-fish-good-thats-gary-7e939d",
+  "text": "For my fish? Good. That's Gary.",
+  "slots": [
+   "bar-fight/bartender"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "for-what-b034ec",
   "text": "For what?",
   "slots": [
    "room-four/grandson",
    "test-drive/dale"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "for-what-i-hit-the-fish-651e46",
+  "text": "For what? I hit the fish guy!"
  },
  {
   "voice": "civilian",
@@ -2649,6 +2714,11 @@
   "voice": "civilian",
   "key": "forty-dollars-contents-unknown-the-conte-ca97e9",
   "text": "Forty dollars, contents unknown. The contents told me to knock next time."
+ },
+ {
+  "voice": "civilian",
+  "key": "forty-one-d0c7b5",
+  "text": "Forty one."
  },
  {
   "voice": "civilian",
@@ -3014,7 +3084,8 @@
   "key": "good-fa6031",
   "text": "Good.",
   "slots": [
-   "case-bake-sale-cartel/pizza"
+   "case-bake-sale-cartel/pizza",
+   "bar-fight/otherMan"
   ]
  },
  {
@@ -3635,6 +3706,11 @@
  },
  {
   "voice": "civilian",
+  "key": "he-gets-the-window-dbed5d",
+  "text": "He gets the window."
+ },
+ {
+  "voice": "civilian",
   "key": "he-goes-too-high-every-time-d26c68",
   "text": "He goes too high. Every time."
  },
@@ -3733,6 +3809,11 @@
   "voice": "civilian",
   "key": "he-hasnt-put-it-down-58dd32",
   "text": "He hasn't put it down."
+ },
+ {
+  "voice": "civilian",
+  "key": "he-hates-it-up-there-5ec204",
+  "text": "He hates it up there."
  },
  {
   "voice": "civilian",
@@ -4620,6 +4701,11 @@
  },
  {
   "voice": "civilian",
+  "key": "he-was-on-the-wall-then-649071",
+  "text": "He was on the wall. Then he wasn't."
+ },
+ {
+  "voice": "civilian",
   "key": "he-was-parked-he-was-just-a7efb7",
   "text": "He was parked! He was just parked there!"
  },
@@ -4738,6 +4824,14 @@
   "voice": "civilian",
   "key": "here-he-just-walks-up-and-f5d88a",
   "text": "Here. He just walks up and hits him, and then somebody goes oh my God. That's me.",
+  "slots": [
+   "bar-fight/patron"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "here-the-big-guy-goes-down-6ef1a0",
+  "text": "Here. The big guy goes down, and there's a chair. I don't know whose arm that is.",
   "slots": [
    "bar-fight/patron"
   ]
@@ -6003,6 +6097,14 @@
   "voice": "civilian",
   "key": "hi-sorry-is-one-of-you-97b477",
   "text": "Hi. Sorry. Is one of you Kyle?"
+ },
+ {
+  "voice": "civilian",
+  "key": "him-0bd2c6",
+  "text": "Him.",
+  "slots": [
+   "bar-fight/otherMan"
+  ]
  },
  {
   "voice": "civilian",
@@ -7598,6 +7700,14 @@
  },
  {
   "voice": "civilian",
+  "key": "i-heard-the-stool-go-i-4a1322",
+  "text": "I heard the stool go. I look up, the big one's on the floor.",
+  "slots": [
+   "bar-fight/bartender"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "i-just-came-in-for-milk-1c736a",
   "text": "I just came in for milk."
  },
@@ -7993,6 +8103,14 @@
  },
  {
   "voice": "civilian",
+  "key": "i-moved-him-a-little-he-624ac0",
+  "text": "I moved him. A little. He was in the way.",
+  "slots": [
+   "bar-fight/otherMan"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "i-moved-you-c8bdac",
   "text": "I moved you.",
   "slots": [
@@ -8011,6 +8129,14 @@
   "voice": "civilian",
   "key": "i-need-that-pump-back-by-06e483",
   "text": "I need that pump back by six."
+ },
+ {
+  "voice": "civilian",
+  "key": "i-never-got-to-him-he-f8a381",
+  "text": "I never got to him. He was already on the floor.",
+  "slots": [
+   "bar-fight/otherMan"
+  ]
  },
  {
   "voice": "civilian",
@@ -8182,6 +8308,14 @@
   "text": "I said arrest! I said arrest him!",
   "slots": [
    "flamingo-violation/sister"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "i-said-hey-thats-all-i-a0f5ea",
+  "text": "I said hey. That's all I said. Hey.",
+  "slots": [
+   "bar-fight/otherMan"
   ]
  },
  {
@@ -8641,6 +8775,27 @@
  },
  {
   "voice": "civilian",
+  "key": "i-was-dancing-with-it-he-f0ccd9",
+  "text": "I was dancing with it. He walked into the dance."
+ },
+ {
+  "voice": "civilian",
+  "key": "i-was-getting-a-drink-i-f45aa5",
+  "text": "I was getting a drink. I turn around, and, bam.",
+  "slots": [
+   "bar-fight/otherMan"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "i-was-going-out-anyway-7d7631",
+  "text": "I was going out anyway.",
+  "slots": [
+   "bar-fight/otherMan"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "i-was-going-to-i-was-b304fb",
   "text": "I was going to! I was gonna do it right after this take!",
   "slots": [
@@ -8705,6 +8860,14 @@
   "text": "I was in bed! I was in bed at nine-thirty, and then it's this, and I've gotta lay there and listen to it, and-",
   "slots": [
    "domestic-3b/neighbor"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "i-was-in-the-back-getting-59e2c3",
+  "text": "I was in the back getting candles. I heard a chair.",
+  "slots": [
+   "bar-fight/bartender"
   ]
  },
  {
@@ -8779,6 +8942,11 @@
   "slots": [
    "case-the-will/grandson"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "i-wasnt-stealing-him-i-was-94f43f",
+  "text": "I wasn't stealing him. I was getting him out."
  },
  {
   "voice": "civilian",
@@ -9021,6 +9189,14 @@
   "text": "I'll be in the office. I'm locking the office.",
   "slots": [
    "checkout-time/sister"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "ill-be-right-here-with-no-116821",
+  "text": "I'll be right here. With no stool.",
+  "slots": [
+   "bar-fight/bartender"
   ]
  },
  {
@@ -10331,6 +10507,14 @@
  },
  {
   "voice": "civilian",
+  "key": "im-still-bleeding-over-here-6c87ae",
+  "text": "I'm still bleeding over here.",
+  "slots": [
+   "bar-fight/otherMan"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "im-still-here-no-im-still-a42b8b",
   "text": "I'm still here. No, I'm still here."
  },
@@ -11502,6 +11686,11 @@
   "slots": [
    "grill-incident/otherMan"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "it-was-one-chair-be2655",
+  "text": "It was one chair."
  },
  {
   "voice": "civilian",
@@ -13078,6 +13267,14 @@
  },
  {
   "voice": "civilian",
+  "key": "me-im-the-one-bleeding-d680f2",
+  "text": "Me? I'm the one bleeding!",
+  "slots": [
+   "bar-fight/otherMan"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "me-no-im-in-the-choir-6cebfe",
   "text": "Me? No. I'm in the choir.",
   "slots": [
@@ -13195,6 +13392,14 @@
   "voice": "civilian",
   "key": "my-hoa-wont-save-you-109786",
   "text": "My HOA won't save you!"
+ },
+ {
+  "voice": "civilian",
+  "key": "my-jackets-in-his-truck-09a6a4",
+  "text": "My jacket's in his truck.",
+  "slots": [
+   "bar-fight/otherMan"
+  ]
  },
  {
   "voice": "civilian",
@@ -13768,6 +13973,14 @@
  },
  {
   "voice": "civilian",
+  "key": "nobody-just-him-oh-and-the-0fc51c",
+  "text": "Nobody. Just him. Oh, and the bartender.",
+  "slots": [
+   "bar-fight/otherMan"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "nobody-say-anything-7738d3",
   "text": "Nobody say anything!",
   "slots": [
@@ -13811,6 +14024,14 @@
   "text": "Nobody would steal those. They're four dollars at the hardware store.",
   "slots": [
    "flamingo-violation/sister"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "nobody-wrote-down-the-stool-49ef15",
+  "text": "Nobody wrote down the stool.",
+  "slots": [
+   "bar-fight/bartender"
   ]
  },
  {
@@ -15146,6 +15367,16 @@
  },
  {
   "voice": "civilian",
+  "key": "over-there-the-whole-time-ask-f3f1e5",
+  "text": "Over there. The whole time. Ask anybody. Not her."
+ },
+ {
+  "voice": "civilian",
+  "key": "over-there-with-the-cake-then-ed82e4",
+  "text": "Over there. With the cake. Then I came over to help."
+ },
+ {
+  "voice": "civilian",
   "key": "overtime-this-pig-c05716",
   "text": "Overtime this, pig!"
  },
@@ -16281,6 +16512,11 @@
  },
  {
   "voice": "civilian",
+  "key": "so-can-i-go-d35b0f",
+  "text": "So can I go?"
+ },
+ {
+  "voice": "civilian",
   "key": "so-do-i-get-my-stuff-7aae3a",
   "text": "So do I get my stuff back, or does it go with you?",
   "slots": [
@@ -16401,6 +16637,14 @@
  },
  {
   "voice": "civilian",
+  "key": "so-its-me-im-paying-for-7a9ec8",
+  "text": "So it's me. I'm paying for the stool.",
+  "slots": [
+   "bar-fight/bartender"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "so-now-its-mine-993bd6",
   "text": "So now it's mine?",
   "slots": [
@@ -16435,6 +16679,14 @@
   "voice": "civilian",
   "key": "so-what-happened-you-can-tell-556ffc",
   "text": "So what happened? You can tell me. I won't say anything."
+ },
+ {
+  "voice": "civilian",
+  "key": "so-who-do-i-put-down-b0c21c",
+  "text": "So who do I put down for the stool?",
+  "slots": [
+   "bar-fight/bartender"
+  ]
  },
  {
   "voice": "civilian",
@@ -16865,11 +17117,21 @@
  },
  {
   "voice": "civilian",
+  "key": "thank-you-youre-the-first-one-2439b2",
+  "text": "Thank you. You're the first one who said it."
+ },
+ {
+  "voice": "civilian",
   "key": "thanks-a-lot-man-1774f8",
   "text": "Thanks a lot, man.",
   "slots": [
    "case-karaoke-night/otherMan"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "thanks-can-i-go-i-feel-b23cb1",
+  "text": "Thanks. Can I go? I feel like I should go."
  },
  {
   "voice": "civilian",
@@ -17637,6 +17899,22 @@
  },
  {
   "voice": "civilian",
+  "key": "the-big-one-came-over-with-e6dd79",
+  "text": "The big one came over with a bottle. He had it by the neck.",
+  "slots": [
+   "bar-fight/bartender"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "the-birthday-people-one-of-them-69b60e",
+  "text": "The birthday people. One of them had a chair up in the air.",
+  "slots": [
+   "bar-fight/otherMan"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "the-black-shirt-started-it-i-9fb876",
   "text": "The black shirt started it. I got the whole thing."
  },
@@ -17792,6 +18070,11 @@
   "voice": "civilian",
   "key": "the-front-doors-locked-the-side-018eb0",
   "text": "The front door's locked, the side door might be open."
+ },
+ {
+  "voice": "civilian",
+  "key": "the-guy-with-the-fish-were-2b45b9",
+  "text": "The guy with the fish. We're fine now."
  },
  {
   "voice": "civilian",
@@ -18158,6 +18441,14 @@
   "text": "Then what can you do? Because I pay taxes on this street, I pay more than he does, and I have to look at that every single morning.",
   "slots": [
    "flamingo-violation/sister"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "then-who-13fc09",
+  "text": "Then who?",
+  "slots": [
+   "bar-fight/bartender"
   ]
  },
  {
@@ -20411,6 +20702,14 @@
   "voice": "civilian",
   "key": "why-are-you-pointing-at-me-90ae35",
   "text": "Why are you pointing at me?",
+  "slots": [
+   "bar-fight/otherMan"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "why-did-somebody-say-something-acb70c",
+  "text": "Why, did somebody say something?",
   "slots": [
    "bar-fight/otherMan"
   ]
@@ -45706,6 +46005,14 @@
  },
  {
   "voice": "driver",
+  "key": "he-shoved-me-first-she-filmed-8fafc7",
+  "text": "He shoved me first! She filmed it!",
+  "slots": [
+   "bar-fight/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "he-shoved-me-he-came-up-78a77e",
   "text": "He shoved me! He came up on me from behind, I'm in the middle of a song, and he shoves me!",
   "slots": [
@@ -47573,6 +47880,14 @@
   "voice": "driver",
   "key": "high-beams-so-bright-i-saw-a24b18",
   "text": "High beams so bright I saw my whole life flash? Yeah. In my defense, the road was empty."
+ },
+ {
+  "voice": "driver",
+  "key": "him-0bd2c6",
+  "text": "Him.",
+  "slots": [
+   "bar-fight/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -53479,6 +53794,14 @@
  },
  {
   "voice": "driver",
+  "key": "i-saw-his-watch-hes-got-fcc419",
+  "text": "I saw his watch. He's got that stupid watch.",
+  "slots": [
+   "bar-fight/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "i-saw-lights-i-pulled-over-324c5d",
   "text": "I saw lights. I pulled over a little so you could get around.",
   "slots": [
@@ -58857,6 +59180,14 @@
  },
  {
   "voice": "driver",
+  "key": "im-not-showing-you-that-its-85efef",
+  "text": "I'm not showing you that. It's a bruise. It's in a place.",
+  "slots": [
+   "bar-fight/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "im-not-signing-anything-dcddba",
   "text": "I'm not signing anything."
  },
@@ -60332,6 +60663,14 @@
   "text": "Is he working tonight or not?",
   "slots": [
    "traffic-stop/driver#chief"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "is-his-nose-okay-dont-tell-bcd904",
+  "text": "Is his nose okay? Don't tell him I asked.",
+  "slots": [
+   "bar-fight/driver"
   ]
  },
  {
@@ -63674,6 +64013,14 @@
   "text": "It's cold out.",
   "slots": [
    "case-mailbox-bandit/extra1"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "its-cold-out-there-39614b",
+  "text": "It's cold out there.",
+  "slots": [
+   "bar-fight/driver"
   ]
  },
  {
@@ -72032,6 +72379,14 @@
  },
  {
   "voice": "driver",
+  "key": "look-at-that-thats-skin-thats-6b37c0",
+  "text": "Look at that. That's skin. That's my elbow.",
+  "slots": [
+   "bar-fight/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "look-at-the-far-side-see-f31e88",
   "text": "Look at the far side. See that little board sticking out of the water?"
  },
@@ -73450,6 +73805,14 @@
   "voice": "driver",
   "key": "my-back-went-not-in-the-d1bc18",
   "text": "My back went. Not in the script. In real life."
+ },
+ {
+  "voice": "driver",
+  "key": "my-back-what-is-that-is-4b85ff",
+  "text": "My back. What is that? Is that frosting?",
+  "slots": [
+   "bar-fight/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -75628,6 +75991,14 @@
  },
  {
   "voice": "driver",
+  "key": "no-i-got-up-and-he-18ec9f",
+  "text": "No. I got up, and he was standing there.",
+  "slots": [
+   "bar-fight/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "no-i-had-some-of-the-ad727c",
   "text": "No. I had some of the, no.",
   "slots": [
@@ -76199,6 +76570,14 @@
   "voice": "driver",
   "key": "no-look-at-them-look-thats-964feb",
   "text": "No. Look at them. Look, that's it, that's all I've got. I don't know what that is over there, that was already down there.",
+  "slots": [
+   "bar-fight/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "no-look-at-them-thats-it-88ed7f",
+  "text": "No. Look at them. That's it, that's all I've got.",
   "slots": [
    "bar-fight/driver"
   ]
@@ -89899,6 +90278,14 @@
  },
  {
   "voice": "driver",
+  "key": "so-do-i-just-stand-here-749979",
+  "text": "So do I just stand here?",
+  "slots": [
+   "bar-fight/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "so-do-you-do-weddings-0fe15c",
   "text": "So do you do weddings?",
   "slots": [
@@ -93588,6 +93975,14 @@
  },
  {
   "voice": "driver",
+  "key": "thats-not-mine-i-drink-out-897ede",
+  "text": "That's not mine. I drink out of a glass.",
+  "slots": [
+   "bar-fight/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "thats-not-mine-okay-its-mine-c55148",
   "text": "That's... not mine. Okay, it's mine."
  },
@@ -95840,6 +96235,14 @@
   "text": "Then what's everybody honking at?",
   "slots": [
    "case-chiefs-parking-spot/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "then-who-hit-me-265ac7",
+  "text": "Then who hit me?",
+  "slots": [
+   "bar-fight/driver"
   ]
  },
  {
@@ -98656,7 +99059,8 @@
   "key": "tonight-396efb",
   "text": "Tonight?",
   "slots": [
-   "unit-13/driver"
+   "unit-13/driver",
+   "bar-fight/driver"
   ]
  },
  {
@@ -103183,6 +103587,14 @@
  },
  {
   "voice": "driver",
+  "key": "wheres-he-going-is-he-going-04982d",
+  "text": "Where's he going? Is he going to my truck?",
+  "slots": [
+   "bar-fight/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "wheres-he-gonna-put-it-60ca39",
   "text": "Where's he gonna put it?",
   "slots": [
@@ -103447,6 +103859,14 @@
   "text": "Who, Doug? He won't pick up. He doesn't do that for anybody.",
   "slots": [
    "traffic-stop/driver#theater"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "who-else-would-it-be-6b2a8a",
+  "text": "Who else would it be?",
+  "slots": [
+   "bar-fight/driver"
   ]
  },
  {
@@ -113219,6 +113639,11 @@
  },
  {
   "voice": "officer",
+  "key": "bring-the-fish-hes-evidence-294eef",
+  "text": "Bring the fish. He's evidence."
+ },
+ {
+  "voice": "officer",
   "key": "but-you-reported-it-stolen-5a3b0e",
   "text": "But you reported it stolen."
  },
@@ -113899,6 +114324,11 @@
  },
  {
   "voice": "officer",
+  "key": "did-you-hit-anybody-with-it-121fc4",
+  "text": "Did you hit anybody with it?"
+ },
+ {
+  "voice": "officer",
   "key": "did-you-hit-your-head-6de747",
   "text": "Did you hit your head?"
  },
@@ -114004,6 +114434,11 @@
  },
  {
   "voice": "officer",
+  "key": "did-you-see-him-do-it-e6c0b1",
+  "text": "Did you see him do it?"
+ },
+ {
+  "voice": "officer",
   "key": "did-you-take-anything-tonight-eef731",
   "text": "Did you take anything tonight?"
  },
@@ -114076,6 +114511,11 @@
   "voice": "officer",
   "key": "did-you-threaten-your-sister-tonight-99d7c3",
   "text": "Did you threaten your sister tonight?"
+ },
+ {
+  "voice": "officer",
+  "key": "did-you-touch-him-first-e880ca",
+  "text": "Did you touch him first?"
  },
  {
   "voice": "officer",
@@ -114849,6 +115289,11 @@
  },
  {
   "voice": "officer",
+  "key": "for-assault-1a1eff",
+  "text": "For assault."
+ },
+ {
+  "voice": "officer",
   "key": "for-cookies-645af6",
   "text": "For cookies"
  },
@@ -114914,6 +115359,11 @@
  },
  {
   "voice": "officer",
+  "key": "for-the-stool-a7f4e2",
+  "text": "For the stool."
+ },
+ {
+  "voice": "officer",
   "key": "for-three-hours-e6fde5",
   "text": "For three hours?"
  },
@@ -114976,6 +115426,11 @@
   "voice": "officer",
   "key": "fourteen-the-guns-on-the-counter-f8b1dd",
   "text": "Fourteen, the gun's on the counter and he's on the floor. Come on in when you get here."
+ },
+ {
+  "voice": "officer",
+  "key": "fourteen-will-give-you-a-ride-9e7bd7",
+  "text": "Fourteen will give you a ride"
  },
  {
   "voice": "officer",
@@ -115191,6 +115646,11 @@
   "voice": "officer",
   "key": "give-me-a-second-f09d1f",
   "text": "Give me a second."
+ },
+ {
+  "voice": "officer",
+  "key": "give-me-the-fish-c2372f",
+  "text": "Give me the fish"
  },
  {
   "voice": "officer",
@@ -116836,6 +117296,11 @@
   "voice": "officer",
   "key": "how-much-did-you-actually-pay-bfa2ff",
   "text": "How much did you actually pay today?"
+ },
+ {
+  "voice": "officer",
+  "key": "how-much-did-you-drink-690ead",
+  "text": "How much did you drink?"
  },
  {
   "voice": "officer",
@@ -119224,6 +119689,11 @@
  },
  {
   "voice": "officer",
+  "key": "is-that-the-bars-fish-f0c6f3",
+  "text": "Is that the bar's fish?"
+ },
+ {
+  "voice": "officer",
   "key": "is-that-the-first-bag-you-76e061",
   "text": "Is that the first bag you opened?"
  },
@@ -120729,6 +121199,11 @@
  },
  {
   "voice": "officer",
+  "key": "let-me-get-these-two-sorted-a6d689",
+  "text": "Let me get these two sorted out, and then I'll write down the stool."
+ },
+ {
+  "voice": "officer",
   "key": "let-me-see-that-paper-3e45ab",
   "text": "Let me see that paper"
  },
@@ -120781,6 +121256,11 @@
   "voice": "officer",
   "key": "lets-give-it-a-second-nobody-8ff668",
   "text": "Let's give it a second. Nobody explain anything."
+ },
+ {
+  "voice": "officer",
+  "key": "lets-go-a46d49",
+  "text": "Let's go"
  },
  {
   "voice": "officer",
@@ -121379,6 +121859,11 @@
  },
  {
   "voice": "officer",
+  "key": "neither-of-them-2e3c7b",
+  "text": "Neither of them."
+ },
+ {
+  "voice": "officer",
   "key": "neither-sir-ea3741",
   "text": "Neither, sir."
  },
@@ -121386,6 +121871,11 @@
   "voice": "officer",
   "key": "never-mind-ddc20a",
   "text": "Never mind"
+ },
+ {
+  "voice": "officer",
+  "key": "never-mind-nobody-63cefa",
+  "text": "Never mind. Nobody."
  },
  {
   "voice": "officer",
@@ -121744,6 +122234,11 @@
  },
  {
   "voice": "officer",
+  "key": "nobodys-getting-charged-524958",
+  "text": "Nobody's getting charged."
+ },
+ {
+  "voice": "officer",
   "key": "nobodys-getting-shot-tonight-72a73a",
   "text": "Nobody's getting shot tonight"
  },
@@ -121921,6 +122416,11 @@
   "voice": "officer",
   "key": "okay-ba9eeb",
   "text": "Okay."
+ },
+ {
+  "voice": "officer",
+  "key": "okay-big-guy-outside-lets-go-a09575",
+  "text": "Okay, big guy. Outside. Let's go."
  },
  {
   "voice": "officer",
@@ -122444,6 +122944,11 @@
  },
  {
   "voice": "officer",
+  "key": "okay-stay-right-there-085b19",
+  "text": "Okay. Stay right there"
+ },
+ {
+  "voice": "officer",
   "key": "okay-stay-with-me-theyre-on-574bcd",
   "text": "Okay, stay with me. They're on the way."
  },
@@ -122466,6 +122971,11 @@
   "voice": "officer",
   "key": "okay-thats-good-leave-it-right-69d56d",
   "text": "Okay. That's good. Leave it right there, and you come to the front door with nothing in your hands."
+ },
+ {
+  "voice": "officer",
+  "key": "okay-the-big-guy-a622da",
+  "text": "Okay, the big guy."
  },
  {
   "voice": "officer",
@@ -122909,6 +123419,11 @@
  },
  {
   "voice": "officer",
+  "key": "partys-over-youre-getting-charged-63f9f3",
+  "text": "Party's over. You're getting charged."
+ },
+ {
+  "voice": "officer",
   "key": "pay-it-or-youre-under-arrest-c56cdd",
   "text": "Pay it or you're under arrest."
  },
@@ -123104,6 +123619,11 @@
  },
  {
   "voice": "officer",
+  "key": "put-it-back-43efc2",
+  "text": "Put it back"
+ },
+ {
+  "voice": "officer",
   "key": "put-it-down-anyway-b42e8d",
   "text": "Put it down anyway."
  },
@@ -123166,6 +123686,11 @@
   "voice": "officer",
   "key": "put-the-bag-down-please-0f6ec3",
   "text": "Put the bag down, please."
+ },
+ {
+  "voice": "officer",
+  "key": "put-the-chair-down-1568b9",
+  "text": "Put the chair down"
  },
  {
   "voice": "officer",
@@ -123846,6 +124371,11 @@
   "voice": "officer",
   "key": "show-me-the-notebook-4efd74",
   "text": "Show me the notebook."
+ },
+ {
+  "voice": "officer",
+  "key": "show-me-where-you-landed-a49f84",
+  "text": "Show me where you landed"
  },
  {
   "voice": "officer",
@@ -124676,6 +125206,11 @@
   "voice": "officer",
   "key": "so-we-got-a-call-about-f9ab88",
   "text": "So we got a call about the noise. I need you to turn it down for me."
+ },
+ {
+  "voice": "officer",
+  "key": "so-what-happened-eaf6c9",
+  "text": "So what happened?"
  },
  {
   "voice": "officer",
@@ -126289,6 +126824,16 @@
  },
  {
   "voice": "officer",
+  "key": "the-big-guy-695257",
+  "text": "The big guy."
+ },
+ {
+  "voice": "officer",
+  "key": "the-birthday-boy-d1cd0b",
+  "text": "The birthday boy."
+ },
+ {
+  "voice": "officer",
   "key": "the-blue-one-15784b",
   "text": "The blue one?"
  },
@@ -126409,8 +126954,18 @@
  },
  {
   "voice": "officer",
+  "key": "the-fish-stays-b75f97",
+  "text": "The fish stays"
+ },
+ {
+  "voice": "officer",
   "key": "the-guy-with-the-chips-3602cb",
   "text": "The guy with the chips?"
+ },
+ {
+  "voice": "officer",
+  "key": "the-guy-with-the-fish-5f4517",
+  "text": "The guy with the fish."
  },
  {
   "voice": "officer",
@@ -126551,6 +127106,11 @@
   "voice": "officer",
   "key": "the-one-with-the-baby-seat-bfa5b9",
   "text": "The one with the baby seat?"
+ },
+ {
+  "voice": "officer",
+  "key": "the-one-with-the-nose-09d490",
+  "text": "The one with the nose."
  },
  {
   "voice": "officer",
@@ -127511,6 +128071,11 @@
   "voice": "officer",
   "key": "this-says-welcome-5ebc07",
   "text": "This says \"welcome\""
+ },
+ {
+  "voice": "officer",
+  "key": "this-was-by-your-feet-58e036",
+  "text": "This was by your feet"
  },
  {
   "voice": "officer",
@@ -128769,6 +129334,11 @@
  },
  {
   "voice": "officer",
+  "key": "were-you-gonna-04a6a7",
+  "text": "Were you gonna?"
+ },
+ {
+  "voice": "officer",
   "key": "were-you-gonna-pay-for-them-9fc5a3",
   "text": "Were you gonna pay for them?"
  },
@@ -129084,6 +129654,11 @@
  },
  {
   "voice": "officer",
+  "key": "what-did-you-see-183c8a",
+  "text": "What did you see?"
+ },
+ {
+  "voice": "officer",
   "key": "what-did-you-think-was-in-4c8020",
   "text": "What did you think was in it?"
  },
@@ -129351,6 +129926,11 @@
   "voice": "officer",
   "key": "what-happened-to-you-c9b2b3",
   "text": "What happened to you?"
+ },
+ {
+  "voice": "officer",
+  "key": "what-happened-to-your-face-e81d46",
+  "text": "What happened to your face?"
  },
  {
   "voice": "officer",
@@ -130204,6 +130784,11 @@
  },
  {
   "voice": "officer",
+  "key": "whats-it-say-7c6bf3",
+  "text": "What's it say?"
+ },
+ {
+  "voice": "officer",
   "key": "whats-juniors-last-name-9d4987",
   "text": "What's Junior's last name?"
  },
@@ -130461,6 +131046,11 @@
   "voice": "officer",
   "key": "whats-under-that-sign-25b0ad",
   "text": "What's under that sign?"
+ },
+ {
+  "voice": "officer",
+  "key": "whats-with-the-chair-792753",
+  "text": "What's with the chair?"
  },
  {
   "voice": "officer",
@@ -130879,6 +131469,11 @@
  },
  {
   "voice": "officer",
+  "key": "where-were-you-for-this-cfc7f7",
+  "text": "Where were you for this?"
+ },
+ {
+  "voice": "officer",
   "key": "where-were-you-going-30b376",
   "text": "Where were you going?"
  },
@@ -130936,6 +131531,11 @@
   "voice": "officer",
   "key": "whered-you-get-it-331085",
   "text": "Where'd you get it?"
+ },
+ {
+  "voice": "officer",
+  "key": "whered-you-get-the-fish-84a69f",
+  "text": "Where'd you get the fish?"
  },
  {
   "voice": "officer",
@@ -131304,6 +131904,11 @@
  },
  {
   "voice": "officer",
+  "key": "who-else-was-standing-there-950f51",
+  "text": "Who else was standing there?"
+ },
+ {
+  "voice": "officer",
   "key": "who-has-to-shut-up-9a4b2c",
   "text": "Who has to shut up?"
  },
@@ -131371,6 +131976,11 @@
   "voice": "officer",
   "key": "who-signed-it-eedc4d",
   "text": "Who signed it?"
+ },
+ {
+  "voice": "officer",
+  "key": "who-started-it-760f3d",
+  "text": "Who started it?"
  },
  {
   "voice": "officer",
@@ -131801,6 +132411,11 @@
   "voice": "officer",
   "key": "why-didnt-you-call-anybody-2455c4",
   "text": "Why didn't you call anybody?"
+ },
+ {
+  "voice": "officer",
+  "key": "why-didnt-you-invite-him-saturday-509e27",
+  "text": "Why didn't you invite him Saturday?"
  },
  {
   "voice": "officer",
@@ -132549,6 +133164,11 @@
  },
  {
   "voice": "officer",
+  "key": "you-can-sit-in-the-car-7dd6ca",
+  "text": "You can sit in the car"
+ },
+ {
+  "voice": "officer",
   "key": "you-can-talk-to-him-from-dc5333",
   "text": "You can talk to him from there"
  },
@@ -132791,6 +133411,11 @@
   "voice": "officer",
   "key": "you-dont-have-to-do-that-cf3519",
   "text": "You don't have to do that."
+ },
+ {
+  "voice": "officer",
+  "key": "you-dont-have-to-get-in-f99652",
+  "text": "You don't have to get in it."
  },
  {
   "voice": "officer",
@@ -133289,6 +133914,11 @@
  },
  {
   "voice": "officer",
+  "key": "you-missing-one-of-these-d1da9e",
+  "text": "You missing one of these?"
+ },
+ {
+  "voice": "officer",
   "key": "you-nearly-killed-somebody-back-there-d75946",
   "text": "You nearly killed somebody back there"
  },
@@ -133551,6 +134181,11 @@
   "voice": "officer",
   "key": "you-spelled-sovereign-wrong-81e38c",
   "text": "You spelled sovereign wrong"
+ },
+ {
+  "voice": "officer",
+  "key": "you-started-it-f1a6f4",
+  "text": "You started it"
  },
  {
   "voice": "officer",
@@ -134031,6 +134666,11 @@
   "voice": "officer",
   "key": "you-with-the-nose-can-you-366f1c",
   "text": "You with the nose. Can you stand up?"
+ },
+ {
+  "voice": "officer",
+  "key": "you-with-the-nose-outside-get-66a748",
+  "text": "You with the nose. Outside. Get some air."
  },
  {
   "voice": "officer",
@@ -136009,6 +136649,11 @@
  },
  {
   "voice": "officer",
+  "key": "youre-getting-charged-for-the-fish-0e0804",
+  "text": "You're getting charged for the fish"
+ },
+ {
+  "voice": "officer",
   "key": "youre-going-to-the-hospital-sir-838671",
   "text": "You're going to the hospital, sir."
  },
@@ -136216,6 +136861,11 @@
   "voice": "officer",
   "key": "youre-the-captains-dad-50ce44",
   "text": "You're the Captain's dad?"
+ },
+ {
+  "voice": "officer",
+  "key": "youre-the-one-getting-charged-f3c9d8",
+  "text": "You're the one getting charged"
  },
  {
   "voice": "officer",

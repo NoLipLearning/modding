@@ -227,6 +227,12 @@ example is `bar-fight.json`; the rules are in `packages/sim/src/crew.ts`.
   say each time somebody is in the way, `gone` what somebody else says when one gets out. The flags are `sneaking`,
   `caughtOne` and `gotAway`.
 
+- `pull`: the fight at the start takes everybody to break up. With two officers or more each has to pull a man out of it with F
+  (`label` is the prompt, `off` what he says, `back` what he says when he is let go of) and stay with him. The rules are in
+  `driver/pull.ts`. Alone, the fight ends as it always did. The flag `brokenUp` is raised either way: start the talks from it.
+- `until`: the call is a case to be put together, and stays open until this flag. The suspect waits between the talks, and an
+  officer can walk off in the middle of one and start another. What had been told by then (a flag was raised) stays told.
+
 New officers' lines are for the people they talk to. Nobody writes lines for the officers to each other: friends are on their mics.
 
 ## Trouble during a scene

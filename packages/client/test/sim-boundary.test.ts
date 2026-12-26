@@ -91,6 +91,7 @@ const ALLOWED = new Set([
   'streetSlot',
   'sceneAhead',
   'sceneChoices',
+  'choicesFor',
   // Read-only: the same choices, a little early (over the last line before them).
   'sceneOffers',
   // Read-only: where a named point is (preview/talk.ts stands the camera by it).
@@ -222,6 +223,7 @@ const ALLOWED = new Set([
   'officerName',
   'createWorld',
   'step',
+  'stepAll',
   // A Patrol Shift: made and stepped like a call, plus read-only views of where it stands.
   'createShift',
   'stepShift',

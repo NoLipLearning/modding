@@ -390,6 +390,8 @@ export type SimEvent =
   | E<'secret', { id: string; who: string; text: string }>
   /** An officer picked something up that the ones talking can use (sim `crew.ts`). */
   | E<'found', { id: string; text: string }>
+  /** An officer dragged somebody out of a fight that takes the whole crew (sim `driver/pull.ts`). */
+  | E<'pulled', { id: string }>
   /** A long gun taken from a patrol car's trunk or put back (plan 08, step L2). */
   | E<'longGun', { gun: 'beanbag' | 'shotgun' | 'rifle'; how: 'taken' | 'returned' }>
   /**
@@ -675,6 +677,7 @@ export const SIM_EVENT_TYPES = [
   'sobriety',
   'secret',
   'found',
+  'pulled',
   'trunkOpened',
   'officerFell',
   'officerUp',

@@ -909,6 +909,636 @@
  ],
  "lines": [
   {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/are-we-done-d961c7",
+   "t": "Are we done?"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/everybody-i-hit-everybody-its-a-494c7f",
+   "t": "Everybody. I hit everybody. It's a big fish."
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/he-hates-it-up-there-5ec204",
+   "t": "He hates it up there."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/put-it-back-43efc2",
+   "t": "Put it back"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/he-was-on-the-wall-then-649071",
+   "t": "He was on the wall. Then he wasn't."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/is-that-the-bars-fish-f0c6f3",
+   "t": "Is that the bar's fish?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/whered-you-get-the-fish-84a69f",
+   "t": "Where'd you get the fish?"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/so-can-i-go-d35b0f",
+   "t": "So can I go?"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/thanks-can-i-go-i-feel-b23cb1",
+   "t": "Thanks. Can I go? I feel like I should go."
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/thank-you-youre-the-first-one-2439b2",
+   "t": "Thank you. You're the first one who said it."
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/i-was-dancing-with-it-he-f0ccd9",
+   "t": "I was dancing with it. He walked into the dance."
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/the-guy-with-the-fish-were-2b45b9",
+   "t": "The guy with the fish. We're fine now."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/did-you-hit-anybody-with-it-121fc4",
+   "t": "Did you hit anybody with it?"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/over-there-the-whole-time-ask-f3f1e5",
+   "t": "Over there. The whole time. Ask anybody. Not her."
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/over-there-with-the-cake-then-ed82e4",
+   "t": "Over there. With the cake. Then I came over to help."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/whats-with-the-chair-792753",
+   "t": "What's with the chair?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/where-were-you-for-this-cfc7f7",
+   "t": "Where were you for this?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-bartender",
+   "k": "civilian/so-its-me-im-paying-for-7a9ec8",
+   "t": "So it's me. I'm paying for the stool."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-bartender",
+   "k": "civilian/for-my-fish-good-thats-gary-7e939d",
+   "t": "For my fish? Good. That's Gary."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-bartender",
+   "k": "civilian/finally-thank-you-13e368",
+   "t": "Finally. Thank you."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-bartender",
+   "k": "civilian/and-the-stool-df3e03",
+   "t": "And the stool?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/for-the-stool-a7f4e2",
+   "t": "For the stool."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/for-assault-1a1eff",
+   "t": "For assault."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/okay-the-big-guy-a622da",
+   "t": "Okay, the big guy."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/never-mind-nobody-63cefa",
+   "t": "Never mind. Nobody."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/the-guy-with-the-fish-5f4517",
+   "t": "The guy with the fish."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/the-birthday-boy-d1cd0b",
+   "t": "The birthday boy."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-bartender",
+   "k": "civilian/then-who-13fc09",
+   "t": "Then who?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/nobodys-getting-charged-524958",
+   "t": "Nobody's getting charged."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/neither-of-them-2e3c7b",
+   "t": "Neither of them."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/the-one-with-the-nose-09d490",
+   "t": "The one with the nose."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/the-big-guy-695257",
+   "t": "The big guy."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-bartender",
+   "k": "civilian/so-who-do-i-put-down-b0c21c",
+   "t": "So who do I put down for the stool?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-bartender",
+   "k": "civilian/nobody-wrote-down-the-stool-49ef15",
+   "t": "Nobody wrote down the stool."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-bartender",
+   "k": "civilian/ill-be-right-here-with-no-116821",
+   "t": "I'll be right here. With no stool."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/let-me-get-these-two-sorted-a6d689",
+   "t": "Let me get these two sorted out, and then I'll write down the stool."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-bartender",
+   "k": "civilian/i-was-in-the-back-getting-59e2c3",
+   "t": "I was in the back getting candles. I heard a chair."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-bartender",
+   "k": "civilian/i-heard-the-stool-go-i-4a1322",
+   "t": "I heard the stool go. I look up, the big one's on the floor."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-bartender",
+   "k": "civilian/the-big-one-came-over-with-e6dd79",
+   "t": "The big one came over with a bottle. He had it by the neck."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/who-started-it-760f3d",
+   "t": "Who started it?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/what-did-you-see-183c8a",
+   "t": "What did you see?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/you-missing-one-of-these-d1da9e",
+   "t": "You missing one of these?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/thats-not-mine-i-drink-out-897ede",
+   "t": "That's not mine. I drink out of a glass."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/were-you-gonna-04a6a7",
+   "t": "Were you gonna?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/this-was-by-your-feet-58e036",
+   "t": "This was by your feet"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/whats-it-say-7c6bf3",
+   "t": "What's it say?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-patron",
+   "k": "civilian/here-the-big-guy-goes-down-6ef1a0",
+   "t": "Here. The big guy goes down, and there's a chair. I don't know whose arm that is."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/im-still-bleeding-over-here-6c87ae",
+   "t": "I'm still bleeding over here."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/my-jackets-in-his-truck-09a6a4",
+   "t": "My jacket's in his truck."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/okay-stay-right-there-085b19",
+   "t": "Okay. Stay right there"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/why-didnt-you-invite-him-saturday-509e27",
+   "t": "Why didn't you invite him Saturday?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/the-birthday-people-one-of-them-69b60e",
+   "t": "The birthday people. One of them had a chair up in the air."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/why-did-somebody-say-something-acb70c",
+   "t": "Why, did somebody say something?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/nobody-just-him-oh-and-the-0fc51c",
+   "t": "Nobody. Just him. Oh, and the bartender."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/i-never-got-to-him-he-f8a381",
+   "t": "I never got to him. He was already on the floor."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/i-moved-him-a-little-he-624ac0",
+   "t": "I moved him. A little. He was in the way."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/i-said-hey-thats-all-i-a0f5ea",
+   "t": "I said hey. That's all I said. Hey."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/who-else-was-standing-there-950f51",
+   "t": "Who else was standing there?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/did-you-touch-him-first-e880ca",
+   "t": "Did you touch him first?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/i-was-getting-a-drink-i-f45aa5",
+   "t": "I was getting a drink. I turn around, and, bam."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/you-dont-have-to-get-in-f99652",
+   "t": "You don't have to get in it."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/what-happened-to-your-face-e81d46",
+   "t": "What happened to your face?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/so-do-i-just-stand-here-749979",
+   "t": "So do I just stand here?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/is-his-nose-okay-dont-tell-bcd904",
+   "t": "Is his nose okay? Don't tell him I asked."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/no-look-at-them-thats-it-88ed7f",
+   "t": "No. Look at them. That's it, that's all I've got."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/how-much-did-you-drink-690ead",
+   "t": "How much did you drink?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/no-i-got-up-and-he-18ec9f",
+   "t": "No. I got up, and he was standing there."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/i-saw-his-watch-hes-got-fcc419",
+   "t": "I saw his watch. He's got that stupid watch."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/who-else-would-it-be-6b2a8a",
+   "t": "Who else would it be?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/my-back-what-is-that-is-4b85ff",
+   "t": "My back. What is that? Is that frosting?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/look-at-that-thats-skin-thats-6b37c0",
+   "t": "Look at that. That's skin. That's my elbow."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/im-not-showing-you-that-its-85efef",
+   "t": "I'm not showing you that. It's a bruise. It's in a place."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/did-you-see-him-do-it-e6c0b1",
+   "t": "Did you see him do it?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/show-me-where-you-landed-a49f84",
+   "t": "Show me where you landed"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/so-what-happened-eaf6c9",
+   "t": "So what happened?"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/he-gets-the-window-dbed5d",
+   "t": "He gets the window."
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/can-i-say-bye-415a90",
+   "t": "Can I say bye?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/bring-the-fish-hes-evidence-294eef",
+   "t": "Bring the fish. He's evidence."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/the-fish-stays-b75f97",
+   "t": "The fish stays"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/i-wasnt-stealing-him-i-was-94f43f",
+   "t": "I wasn't stealing him. I was getting him out."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/give-me-the-fish-c2372f",
+   "t": "Give me the fish"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/youre-getting-charged-for-the-fish-0e0804",
+   "t": "You're getting charged for the fish"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/can-i-blow-the-candles-out-6519a3",
+   "t": "Can I blow the candles out first?"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/forty-one-d0c7b5",
+   "t": "Forty one."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/lets-go-a46d49",
+   "t": "Let's go"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/it-was-one-chair-be2655",
+   "t": "It was one chair."
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/for-what-i-hit-the-fish-651e46",
+   "t": "For what? I hit the fish guy!"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/put-the-chair-down-1568b9",
+   "t": "Put the chair down"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/partys-over-youre-getting-charged-63f9f3",
+   "t": "Party's over. You're getting charged."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/does-the-car-have-napkins-714a48",
+   "t": "Does the car have napkins?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/you-can-sit-in-the-car-7dd6ca",
+   "t": "You can sit in the car"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/fourteen-will-give-you-a-ride-9e7bd7",
+   "t": "Fourteen will give you a ride"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/me-im-the-one-bleeding-d680f2",
+   "t": "Me? I'm the one bleeding!"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/you-started-it-f1a6f4",
+   "t": "You started it"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/then-who-hit-me-265ac7",
+   "t": "Then who hit me?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/he-shoved-me-first-she-filmed-8fafc7",
+   "t": "He shoved me first! She filmed it!"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/youre-the-one-getting-charged-f3c9d8",
+   "t": "You're the one getting charged"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/wheres-he-going-is-he-going-04982d",
+   "t": "Where's he going? Is he going to my truck?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/i-was-going-out-anyway-7d7631",
+   "t": "I was going out anyway."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/its-cold-out-there-39614b",
+   "t": "It's cold out there."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-bartender",
+   "k": "civilian/every-time-bb6668",
+   "t": "Every time."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/him-0bd2c6",
+   "t": "Him."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/him-0bd2c6",
+   "t": "Him."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/you-with-the-nose-outside-get-66a748",
+   "t": "You with the nose. Outside. Get some air."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/okay-big-guy-outside-lets-go-a09575",
+   "t": "Okay, big guy. Outside. Let's go."
+  },
+  {
    "call": "real-drone-shoplifters",
    "who": "dispatch",
    "k": "dispatch/twelve-shoplifting-at-bargain-plaza-two-607c18",
