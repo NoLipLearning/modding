@@ -29,6 +29,13 @@ export function smallSound(e: SimEvent, at?: Vec3): void {
       // The paddles: the same crackle as a taser.
       sfx.taser(e.at);
       break;
+    case 'mess':
+      sfx.kick(e.at);
+      sfx.clatter(e.at);
+      break;
+    case 'carSkid':
+      sfx.skid(e.at);
+      break;
     case 'land':
       if (e.hard) sfx.thud(at);
       break;

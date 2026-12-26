@@ -132002,10 +132002,31 @@
   },
   {
    "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/twelve-the-hydrant-and-the-fruit-5d977d",
+   "t": "Twelve, the hydrant and the fruit. Was that you?",
+   "how": "tired, already knows the answer"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/twelve-ive-got-a-hydrant-down-75f639",
+   "t": "Twelve, I've got a hydrant down and fruit on the road. Were you there for that?",
+   "how": "flat, reading it off, a bit baffled at the end"
+  },
+  {
+   "call": "shared",
    "who": "medic",
-   "k": "medic/okay-three-de0c5c",
-   "t": "Okay. Three.",
-   "how": "counting down, loud and steady"
+   "k": "medic/again-again-2d3051",
+   "t": "Again? Again?",
+   "how": "to his partner on the ground"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/aw-come-on-man-8b55ac",
+   "t": "Aw, come on, man!",
+   "how": "to his partner on the ground"
   },
   {
    "call": "shared",
@@ -132020,6 +132041,55 @@
    "k": "medic/here-we-go-three-ccbee6",
    "t": "Here we go. Three.",
    "how": "counting down, loud and steady"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/i-counted-i-counted-down-533e89",
+   "t": "I counted! I counted down!",
+   "how": "angry, high"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/i-said-clear-a9bc28",
+   "t": "I said clear!",
+   "how": "angry, can not believe it"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/i-was-counting-dude-e5bdbe",
+   "t": "I was counting, dude!",
+   "how": "to his partner on the ground"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/okay-three-de0c5c",
+   "t": "Okay. Three.",
+   "how": "counting down, loud and steady"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/one-clear-4a096c",
+   "t": "One. Clear!",
+   "how": "loud, the last word shouted"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/three-two-one-what-do-you-3160f4",
+   "t": "Three, two, one! What do you people want?",
+   "how": "angry, tired of the police"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/two-back-up-back-up-4cfbe0",
+   "t": "Two. Back up, back up.",
+   "how": "counting, then a warning"
   },
   {
    "call": "shared",
@@ -132041,62 +132111,6 @@
    "k": "medic/two-officer-hands-3e3969",
    "t": "Two. Officer, hands!",
    "how": "counting, then sharp"
-  },
-  {
-   "call": "shared",
-   "who": "medic",
-   "k": "medic/two-back-up-back-up-4cfbe0",
-   "t": "Two. Back up, back up.",
-   "how": "counting, then a warning"
-  },
-  {
-   "call": "shared",
-   "who": "medic",
-   "k": "medic/one-clear-4a096c",
-   "t": "One. Clear!",
-   "how": "loud, the last word shouted"
-  },
-  {
-   "call": "shared",
-   "who": "medic",
-   "k": "medic/i-said-clear-a9bc28",
-   "t": "I said clear!",
-   "how": "angry, can not believe it"
-  },
-  {
-   "call": "shared",
-   "who": "medic",
-   "k": "medic/i-counted-i-counted-down-533e89",
-   "t": "I counted! I counted down!",
-   "how": "angry, high"
-  },
-  {
-   "call": "shared",
-   "who": "medic",
-   "k": "medic/three-two-one-what-do-you-3160f4",
-   "t": "Three, two, one! What do you people want?",
-   "how": "angry, tired of the police"
-  },
-  {
-   "call": "shared",
-   "who": "medic",
-   "k": "medic/aw-come-on-man-8b55ac",
-   "t": "Aw, come on, man!",
-   "how": "to his partner on the ground"
-  },
-  {
-   "call": "shared",
-   "who": "medic",
-   "k": "medic/again-again-2d3051",
-   "t": "Again? Again?",
-   "how": "to his partner on the ground"
-  },
-  {
-   "call": "shared",
-   "who": "medic",
-   "k": "medic/i-was-counting-dude-e5bdbe",
-   "t": "I was counting, dude!",
-   "how": "to his partner on the ground"
   }
  ]
 }
