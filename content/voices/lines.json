@@ -691,6 +691,14 @@
  },
  {
   "voice": "civilian",
+  "key": "are-those-his-boots-62be74",
+  "text": "Are those his boots?",
+  "slots": [
+   "barricaded-man/sister"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "are-we-done-d961c7",
   "text": "Are we done?"
  },
@@ -1712,6 +1720,14 @@
  },
  {
   "voice": "civilian",
+  "key": "did-he-just-take-a-cruller-0c2ea5",
+  "text": "Did he just take a cruller? He took a cruller.",
+  "slots": [
+   "donut-heist/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "did-he-leave-is-it-over-d0d349",
   "text": "Did he leave? Is it over?",
   "slots": [
@@ -1729,6 +1745,14 @@
   "text": "Did that guy just walk out with my fish?",
   "slots": [
    "bar-fight/bartender"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "did-tina-just-leave-tina-has-b4dc53",
+  "text": "Did Tina just leave? Tina has the other key!",
+  "slots": [
+   "bank-heist/manager"
   ]
  },
  {
@@ -2247,6 +2271,14 @@
  },
  {
   "voice": "civilian",
+  "key": "donut-567b2a",
+  "text": "Donut.",
+  "slots": [
+   "donut-heist/pizza"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "doug-pemberton-city-council-doug-support-868dc7",
   "text": "Doug Pemberton, city council. Doug supports police. Doug supports whatever you support."
  },
@@ -2361,6 +2393,14 @@
   "voice": "civilian",
   "key": "eleven-complaints-ive-got-them-laminated-3c51b7",
   "text": "Eleven complaints. I've got them laminated."
+ },
+ {
+  "voice": "civilian",
+  "key": "eleven-larges-the-rest-is-in-488f6f",
+  "text": "Eleven larges. The rest is in my car.",
+  "slots": [
+   "donut-heist/pizza"
+  ]
  },
  {
   "voice": "civilian",
@@ -2572,6 +2612,14 @@
   "text": "Fine how?",
   "slots": [
    "case-last-cruller/pizza"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "fine-not-the-baguette-db1112",
+  "text": "Fine. Not the baguette.",
+  "slots": [
+   "donut-heist/clerk"
   ]
  },
  {
@@ -3243,6 +3291,14 @@
  },
  {
   "voice": "civilian",
+  "key": "happy-birthday-donut-673896",
+  "text": "Happy birthday, Donut!",
+  "slots": [
+   "donut-heist/pizza"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "harold-get-the-camera-not-that-a1695f",
   "text": "Harold, get the camera. Not that one.",
   "slots": [
@@ -3471,6 +3527,14 @@
   "voice": "civilian",
   "key": "he-checked-in-for-one-night-036240",
   "text": "He checked in for one night in October. He's still here. He put a sign on the bathroom door."
+ },
+ {
+  "voice": "civilian",
+  "key": "he-cries-at-commercials-the-tire-1b10ee",
+  "text": "He cries at commercials. The tire one.",
+  "slots": [
+   "barricaded-man/sister"
+  ]
  },
  {
   "voice": "civilian",
@@ -3765,6 +3829,14 @@
   "voice": "civilian",
   "key": "he-had-it-in-his-belt-09ea09",
   "text": "He had it in his belt when he locked the door. He said he'd shoot me if I called."
+ },
+ {
+  "voice": "civilian",
+  "key": "he-had-it-on-when-he-fd97ab",
+  "text": "He had it on when he hit the counter.",
+  "slots": [
+   "donut-heist/clerk"
+  ]
  },
  {
   "voice": "civilian",
@@ -5280,6 +5352,14 @@
   "text": "He's got a whole tab for it.",
   "slots": [
    "case-complaint-unit-12/neighbor"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "hes-got-an-extension-cord-for-73adc8",
+  "text": "He's got an extension cord for a shoelace.",
+  "slots": [
+   "barricaded-man/sister"
   ]
  },
  {
@@ -7162,6 +7242,14 @@
  },
  {
   "voice": "civilian",
+  "key": "i-dont-care-9961bc",
+  "text": "I don't care.",
+  "slots": [
+   "barricaded-man/sister"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "i-dont-consent-to-this-187ce1",
   "text": "I don't consent to this!"
  },
@@ -7416,6 +7504,14 @@
   "voice": "civilian",
   "key": "i-drove-forty-minutes-for-this-536e61",
   "text": "I drove forty minutes for this. In slippers."
+ },
+ {
+  "voice": "civilian",
+  "key": "i-drove-here-in-the-snow-a6af27",
+  "text": "I drove here in the snow. It's one donut.",
+  "slots": [
+   "donut-heist/pizza"
+  ]
  },
  {
   "voice": "civilian",
@@ -8275,6 +8371,14 @@
  },
  {
   "voice": "civilian",
+  "key": "i-read-it-it-said-donuts-97f71d",
+  "text": "I read it. It said donuts.",
+  "slots": [
+   "donut-heist/pizza"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "i-really-dont-5339ee",
   "text": "I really don't.",
   "slots": [
@@ -8809,6 +8913,14 @@
  },
  {
   "voice": "civilian",
+  "key": "i-was-gonna-clock-out-by-fb1bc4",
+  "text": "I was gonna clock out by the door.",
+  "slots": [
+   "bank-heist/teller"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "i-was-gonna-put-it-in-41021e",
   "text": "I was gonna put it in.",
   "slots": [
@@ -9064,6 +9176,14 @@
   "text": "I'd have to look at the file.",
   "slots": [
    "flamingo-violation/sister"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "id-have-to-ring-them-in-dfcc7c",
+  "text": "I'd have to ring them in.",
+  "slots": [
+   "donut-heist/clerk"
   ]
  },
  {
@@ -9530,6 +9650,14 @@
   "text": "I'm coming! I'm coming!",
   "slots": [
    "fire/8"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "im-deb-250bba",
+  "text": "I'm Deb.",
+  "slots": [
+   "donut-heist/clerk"
   ]
  },
  {
@@ -10333,6 +10461,14 @@
   "voice": "civilian",
   "key": "im-off-at-five-anyway-207246",
   "text": "I'm off at five anyway.",
+  "slots": [
+   "bank-heist/teller"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "im-off-at-five-its-like-41520e",
+  "text": "I'm off at five. It's like, basically five.",
   "slots": [
    "bank-heist/teller"
   ]
@@ -11805,6 +11941,14 @@
  },
  {
   "voice": "civilian",
+  "key": "its-a-long-drive-56e9b5",
+  "text": "It's a long drive.",
+  "slots": [
+   "donut-heist/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "its-a-lot-of-paperwork-87a243",
   "text": "It's a lot of paperwork.",
   "slots": [
@@ -11856,6 +12000,14 @@
   "text": "It's a signature. It's nothing. It's six signatures.",
   "slots": [
    "case-the-will/grandson"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "its-a-signature-its-one-signature-b82b84",
+  "text": "It's a signature. It's one signature.",
+  "slots": [
+   "donut-heist/pizza"
   ]
  },
  {
@@ -12360,6 +12512,14 @@
  },
  {
   "voice": "civilian",
+  "key": "its-one-pen-9459db",
+  "text": "It's one pen.",
+  "slots": [
+   "bank-heist/customer"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "its-out-its-out-a16ebd",
   "text": "It's out! It's out!",
   "slots": [
@@ -12436,6 +12596,14 @@
   "voice": "civilian",
   "key": "its-still-bleeding-385afe",
   "text": "It's still bleeding."
+ },
+ {
+  "voice": "civilian",
+  "key": "its-stuck-he-hit-it-and-1246cc",
+  "text": "It's stuck. He hit it and now it's stuck.",
+  "slots": [
+   "donut-heist/clerk"
+  ]
  },
  {
   "voice": "civilian",
@@ -12811,6 +12979,14 @@
   "voice": "civilian",
   "key": "ive-had-a-few-okay-but-6939c2",
   "text": "I've had a few, okay? But I live here too."
+ },
+ {
+  "voice": "civilian",
+  "key": "ive-had-guns-at-the-door-1d1289",
+  "text": "I've had guns at the door before. They tip.",
+  "slots": [
+   "donut-heist/pizza"
+  ]
  },
  {
   "voice": "civilian",
@@ -14200,6 +14376,14 @@
  },
  {
   "voice": "civilian",
+  "key": "not-without-a-signature-they-dock-5da8e9",
+  "text": "Not without a signature. They dock me.",
+  "slots": [
+   "donut-heist/pizza"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "nothing-he-locked-the-door-hes-4b861a",
   "text": "Nothing. He locked the door. He's got the letter in there with him.",
   "slots": [
@@ -14733,6 +14917,14 @@
  },
  {
   "voice": "civilian",
+  "key": "oh-my-god-the-plant-86042b",
+  "text": "Oh my God, the plant.",
+  "slots": [
+   "bank-heist/teller"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "oh-my-god-we-are-on-c8439a",
   "text": "Oh my God! We are on vacation!",
   "slots": [
@@ -15079,6 +15271,14 @@
  },
  {
   "voice": "civilian",
+  "key": "okay-its-two-90c3c8",
+  "text": "Okay. It's two.",
+  "slots": [
+   "donut-heist/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "okay-maybe-an-hour-0689fc",
   "text": "Okay, maybe an hour.",
   "slots": [
@@ -15263,6 +15463,14 @@
   "text": "On all of them?",
   "slots": [
    "case-the-will/grandson"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "on-eleven-larges-youre-a-good-10c968",
+  "text": "On eleven larges? You're a good cop.",
+  "slots": [
+   "donut-heist/pizza"
   ]
  },
  {
@@ -16180,6 +16388,14 @@
  },
  {
   "voice": "civilian",
+  "key": "seven-3583ac",
+  "text": "Seven.",
+  "slots": [
+   "barricaded-man/sister"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "seven-a-little-before-seven-ce67fa",
   "text": "Seven. A little before seven.",
   "slots": [
@@ -16304,6 +16520,14 @@
   "text": "She told me there was a secret to it.",
   "slots": [
    "bake-sale/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "she-took-the-pen-she-took-87a24f",
+  "text": "She took the pen. She took the chain, too.",
+  "slots": [
+   "bank-heist/manager"
   ]
  },
  {
@@ -17048,6 +17272,22 @@
  },
  {
   "voice": "civilian",
+  "key": "tell-him-im-not-mad-no-4dd291",
+  "text": "Tell him I'm not mad. No, I'm mad. Tell him I'm here.",
+  "slots": [
+   "barricaded-man/sister"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "tell-him-im-still-here-okay-9c1940",
+  "text": "Tell him I'm still here. Okay?",
+  "slots": [
+   "barricaded-man/sister"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "tell-him-its-mine-it-was-68c4c5",
   "text": "Tell him it's mine. It was on fire, and I saved it, and it's mine.",
   "slots": [
@@ -17260,6 +17500,14 @@
  },
  {
   "voice": "civilian",
+  "key": "that-was-the-big-bag-i-cfe500",
+  "text": "That was the big bag. I just filled that.",
+  "slots": [
+   "donut-heist/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "that-was-the-hedge-f913ac",
   "text": "That was the hedge.",
   "slots": [
@@ -17452,6 +17700,14 @@
   "text": "That's from the bachelorette party. I haven't gotten over there yet.",
   "slots": [
    "bar-fight/bartender"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "thats-glenns-he-used-to-work-60e1d7",
+  "text": "That's Glenn's. He used to work here.",
+  "slots": [
+   "bank-heist/manager"
   ]
  },
  {
@@ -17791,6 +18047,14 @@
   "voice": "civilian",
   "key": "thats-the-one-rule-6986b5",
   "text": "That's the one rule."
+ },
+ {
+  "voice": "civilian",
+  "key": "thats-the-worst-part-he-had-39a38f",
+  "text": "That's the worst part. He had it on the whole time.",
+  "slots": [
+   "donut-heist/clerk"
+  ]
  },
  {
   "voice": "civilian",
@@ -18477,10 +18741,26 @@
  },
  {
   "voice": "civilian",
+  "key": "there-and-theres-a-tip-line-70189f",
+  "text": "There. And there's a tip line.",
+  "slots": [
+   "donut-heist/pizza"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "there-are-children-here-there-could-4377a2",
   "text": "There are children here! There could be children here!",
   "slots": [
    "walkon/appMom"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "there-are-six-left-for-the-c20525",
+  "text": "There are six left. For the public.",
+  "slots": [
+   "donut-heist/clerk"
   ]
  },
  {
@@ -18619,6 +18899,14 @@
   "text": "There's a hole in mine!",
   "slots": [
    "fire/7"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "theres-a-police-report-going-on-9e90d4",
+  "text": "There's a police report going on and I'm the one with a deadline.",
+  "slots": [
+   "donut-heist/pizza"
   ]
  },
  {
@@ -18829,6 +19117,14 @@
   "text": "They came in together. They came in together last week, too.",
   "slots": [
    "shoplifter/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "they-charge-me-four-dollars-a-32aa42",
+  "text": "They charge me four dollars a month. This is my pen.",
+  "slots": [
+   "bank-heist/customer"
   ]
  },
  {
@@ -19092,6 +19388,14 @@
  },
  {
   "voice": "civilian",
+  "key": "theyre-two-each-0bed6d",
+  "text": "They're two each.",
+  "slots": [
+   "donut-heist/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "theyre-usually-pretty-quick-f70468",
   "text": "They're usually pretty quick."
  },
@@ -19280,6 +19584,14 @@
   "text": "Those are bolt cutters? I've been using them for the gate.",
   "slots": [
    "case-pump-three/unit14"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "those-are-mine-i-put-them-42f29b",
+  "text": "Those are mine. I put them aside at nine. For the drive home.",
+  "slots": [
+   "donut-heist/clerk"
   ]
  },
  {
@@ -20161,6 +20473,14 @@
  },
  {
   "voice": "civilian",
+  "key": "what-its-a-tip-a4d566",
+  "text": "What? It's a tip.",
+  "slots": [
+   "donut-heist/pizza"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "what-kind-of-sauce-1e501c",
   "text": "What kind of sauce?",
   "slots": [
@@ -20301,6 +20621,14 @@
   "voice": "civilian",
   "key": "whats-going-on-who-called-you-beb9da",
   "text": "What's going on? Who called you?"
+ },
+ {
+  "voice": "civilian",
+  "key": "whats-he-got-781907",
+  "text": "What's he got?",
+  "slots": [
+   "donut-heist/clerk"
+  ]
  },
  {
   "voice": "civilian",
@@ -20838,6 +21166,14 @@
  },
  {
   "voice": "civilian",
+  "key": "wow-in-front-of-everybody-7a70e1",
+  "text": "Wow. In front of everybody.",
+  "slots": [
+   "donut-heist/pizza"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "wrong-bucket-wrong-bucket-1b5550",
   "text": "Wrong bucket! Wrong bucket!",
   "slots": [
@@ -21297,6 +21633,14 @@
   "text": "You have the right to remain silent. Nobody ever does it.",
   "slots": [
    "unit14"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "you-have-to-punch-it-hang-2f8d1c",
+  "text": "You have to punch it. Hang on.",
+  "slots": [
+   "donut-heist/clerk"
   ]
  },
  {
@@ -32897,6 +33241,14 @@
  },
  {
   "voice": "driver",
+  "key": "are-they-okay-27c712",
+  "text": "Are they okay?",
+  "slots": [
+   "donut-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "are-those-for-me-135d2b",
   "text": "Are those for me?",
   "slots": [
@@ -36943,6 +37295,14 @@
  },
  {
   "voice": "driver",
+  "key": "dennis-is-the-one-who-fired-62474a",
+  "text": "Dennis is the one who fired me.",
+  "slots": [
+   "barricaded-man/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "dennis-osgood-2d4e61",
   "text": "Dennis Osgood."
  },
@@ -37483,6 +37843,14 @@
   "voice": "driver",
   "key": "do-i-say-sorry-back-c710a5",
   "text": "Do I say sorry back?"
+ },
+ {
+  "voice": "driver",
+  "key": "do-i-still-get-a-third-c0e112",
+  "text": "Do I still get a third?",
+  "slots": [
+   "bank-heist/extra1"
+  ]
  },
  {
   "voice": "driver",
@@ -39263,6 +39631,22 @@
   "voice": "driver",
   "key": "eleven-beers-twelve-eleven-and-a-9548a6",
   "text": "Eleven beers. Twelve. Eleven and a half. It's a special occasion."
+ },
+ {
+  "voice": "driver",
+  "key": "eleven-dollars-and-a-baguette-520844",
+  "text": "Eleven dollars and a baguette.",
+  "slots": [
+   "donut-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "eleven-dollars-d51545",
+  "text": "Eleven dollars!",
+  "slots": [
+   "donut-heist/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -44547,6 +44931,14 @@
  },
  {
   "voice": "driver",
+  "key": "glenn-they-took-it-they-all-18226f",
+  "text": "Glenn! They took it! They all took it!",
+  "slots": [
+   "bank-heist/extra1"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "glenn-tully-d60e7e",
   "text": "Glenn Tully."
  },
@@ -44757,7 +45149,8 @@
   "text": "Good.",
   "slots": [
    "bar-fight/driver",
-   "welfare-check/driver"
+   "welfare-check/driver",
+   "barricaded-man/driver"
   ]
  },
  {
@@ -45254,7 +45647,8 @@
   "key": "hang-on-009a6d",
   "text": "Hang on!",
   "slots": [
-   "end-of-the-pier/driver"
+   "end-of-the-pier/driver",
+   "barricaded-man/driver"
   ]
  },
  {
@@ -47384,6 +47778,14 @@
  },
  {
   "voice": "driver",
+  "key": "hey-careful-with-her-34b737",
+  "text": "Hey. Careful with her.",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "hey-careful-with-that-buddy-those-e36599",
   "text": "Hey, careful with that, buddy. Those go off."
  },
@@ -48770,6 +49172,14 @@
   "text": "How many is that?",
   "slots": [
    "aftermath-drive-through/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "how-many-of-you-are-out-5dc5a3",
+  "text": "How many of you are out there?",
+  "slots": [
+   "barricaded-man/driver"
   ]
  },
  {
@@ -53812,6 +54222,14 @@
  },
  {
   "voice": "driver",
+  "key": "i-saw-i-was-right-here-6d347a",
+  "text": "I saw. I was right here.",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "i-saw-lights-i-pulled-over-324c5d",
   "text": "I saw lights. I pulled over a little so you could get around.",
   "slots": [
@@ -54326,6 +54744,14 @@
  },
  {
   "voice": "driver",
+  "key": "i-told-him-it-was-two-963569",
+  "text": "I told him it was two.",
+  "slots": [
+   "bank-heist/extra1"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "i-told-him-sunday-i-told-b484a3",
   "text": "I told him Sunday! I told him at the table! I told him all about it, about the foot, and he laughed! He's got a mouthful of my sister's lasagna, and he's laughing!",
   "slots": [
@@ -54380,6 +54806,22 @@
   "text": "I told you. Three.",
   "slots": [
    "traffic-stop/driver#drunk"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "i-took-denniss-stapler-8043a5",
+  "text": "I took Dennis's stapler?",
+  "slots": [
+   "barricaded-man/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "i-took-it-off-nobody-listens-f661de",
+  "text": "I took it off. Nobody listens to you in it.",
+  "slots": [
+   "donut-heist/driver"
   ]
  },
  {
@@ -54917,6 +55359,14 @@
   "text": "I was in it.",
   "slots": [
    "park-streaker/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "i-was-in-the-car-it-9327ae",
+  "text": "I was in the car! It was bumpy!",
+  "slots": [
+   "bank-heist/driver"
   ]
  },
  {
@@ -60039,6 +60489,14 @@
  },
  {
   "voice": "driver",
+  "key": "im-the-public-8717ea",
+  "text": "I'm the public!",
+  "slots": [
+   "donut-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "im-thinking-e440e6",
   "text": "I'm thinking!",
   "slots": [
@@ -60085,6 +60543,14 @@
   "voice": "driver",
   "key": "im-trying-to-remember-how-to-ba0537",
   "text": "I'm trying to remember how to stand normally."
+ },
+ {
+  "voice": "driver",
+  "key": "im-trying-to-surrender-im-lifting-2f678b",
+  "text": "I'm trying to surrender! I'm lifting it!",
+  "slots": [
+   "barricaded-man/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -60982,6 +61448,14 @@
  },
  {
   "voice": "driver",
+  "key": "is-she-getting-enough-light-477039",
+  "text": "Is she getting enough light?",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "is-she-gonna-hear-this-0ede18",
   "text": "Is she gonna hear this?",
   "slots": [
@@ -61824,6 +62298,14 @@
   "slots": [
    "evidence-return/driver",
    "spin-cycle/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "it-did-this-to-the-cable-2a657f",
+  "text": "It did this to the cable guy!",
+  "slots": [
+   "barricaded-man/driver"
   ]
  },
  {
@@ -68538,7 +69020,8 @@
   "key": "its-stuck-d1407d",
   "text": "It's stuck.",
   "slots": [
-   "slumped-driver/driver"
+   "slumped-driver/driver",
+   "barricaded-man/driver"
   ]
  },
  {
@@ -74427,6 +74910,14 @@
  },
  {
   "voice": "driver",
+  "key": "my-house-is-gonna-love-you-a531b7",
+  "text": "My house is gonna love you guys.",
+  "slots": [
+   "donut-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "my-id-is-in-my-other-ff9395",
   "text": "My ID is in my other pants. In my other life."
  },
@@ -75737,7 +76228,8 @@
    "pump-dispute/driver",
    "shoplifter/driver",
    "shoplifter/extra1",
-   "traffic-stop/driver#wanted"
+   "traffic-stop/driver#wanted",
+   "bank-heist/driver"
   ]
  },
  {
@@ -76754,6 +77246,14 @@
   "voice": "driver",
   "key": "no-no-no-go-home-go-73d80e",
   "text": "No. No, no. Go home. Go home!"
+ },
+ {
+  "voice": "driver",
+  "key": "no-no-no-no-5fca7c",
+  "text": "No. No, no, no.",
+  "slots": [
+   "donut-heist/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -80097,6 +80597,14 @@
  },
  {
   "voice": "driver",
+  "key": "oh-theres-more-of-you-fee9e2",
+  "text": "Oh, there's more of you.",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "oh-to-the-miller-boy-yes-f23e6a",
   "text": "Oh. To the Miller boy. Yes."
  },
@@ -81684,6 +82192,14 @@
  },
  {
   "voice": "driver",
+  "key": "okay-im-opening-it-9d3433",
+  "text": "Okay. I'm opening it.",
+  "slots": [
+   "barricaded-man/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "okay-im-out-im-out-29f8bf",
   "text": "Okay. I'm out. I'm out.",
   "slots": [
@@ -83052,6 +83568,14 @@
  },
  {
   "voice": "driver",
+  "key": "okay-okay-just-set-her-down-b62de4",
+  "text": "Okay. Okay! Just set her down. Not in the sun!",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "okay-okay-keep-the-refill-b8facb",
   "text": "Okay! Okay! Keep the refill!"
  },
@@ -83972,6 +84496,14 @@
  },
  {
   "voice": "driver",
+  "key": "okay-thats-my-thumb-aad3f1",
+  "text": "Okay, that's my thumb.",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "okay-thats-not-necessary-81a31e",
   "text": "Okay, that's not necessary.",
   "slots": [
@@ -84764,6 +85296,14 @@
   "voice": "driver",
   "key": "on-the-wheel-yes-ten-and-cd68c5",
   "text": "On the wheel. Yes. Ten and two. Like the test."
+ },
+ {
+  "voice": "driver",
+  "key": "on-three-is-it-on-three-fee4c6",
+  "text": "On three! Is it on three, or after three?",
+  "slots": [
+   "donut-heist/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -87141,6 +87681,14 @@
  },
  {
   "voice": "driver",
+  "key": "pull-from-the-side-theres-six-524572",
+  "text": "Pull from the side! There's six in there!",
+  "slots": [
+   "donut-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "pump-three-is-a-liar-eedbef",
   "text": "Pump three is a liar!"
  },
@@ -89108,6 +89656,14 @@
  },
  {
   "voice": "driver",
+  "key": "she-used-to-put-me-in-65afdd",
+  "text": "She used to put me in hers. For the bus. When it snowed.",
+  "slots": [
+   "barricaded-man/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "she-wants-me-gone-okay-55b204",
   "text": "She wants me gone? ...Okay."
  },
@@ -89998,6 +90554,14 @@
   "voice": "driver",
   "key": "six-beers-its-a-fourteen-hour-f81d43",
   "text": "...six beers. It's a fourteen-hour cook. It's a long cook."
+ },
+ {
+  "voice": "driver",
+  "key": "six-ca3007",
+  "text": "Six?",
+  "slots": [
+   "donut-heist/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -94246,6 +94810,14 @@
  },
  {
   "voice": "driver",
+  "key": "thats-the-whole-door-1c9e32",
+  "text": "That's the whole door.",
+  "slots": [
+   "barricaded-man/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "thats-the-word-b328ba",
   "text": "That's the word.",
   "slots": [
@@ -95927,6 +96499,14 @@
  },
  {
   "voice": "driver",
+  "key": "the-work-ones-she-cant-walk-5574ac",
+  "text": "The work ones? She can't walk in those.",
+  "slots": [
+   "barricaded-man/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "them-e422e7",
   "text": "Them!",
   "slots": [
@@ -96676,6 +97256,14 @@
  },
  {
   "voice": "driver",
+  "key": "theres-more-459f2d",
+  "text": "There's MORE?",
+  "slots": [
+   "donut-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "theres-more-of-you-coming-b5aa5a",
   "text": "There's more of you coming?"
  },
@@ -96804,6 +97392,14 @@
   "voice": "driver",
   "key": "theres-people-eating-b9758a",
   "text": "There's people eating!"
+ },
+ {
+  "voice": "driver",
+  "key": "theres-somebody-at-my-window-07fb95",
+  "text": "There's somebody at my window!",
+  "slots": [
+   "barricaded-man/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -97511,6 +98107,14 @@
  },
  {
   "voice": "driver",
+  "key": "they-were-doing-really-good-511bc4",
+  "text": "They were doing really good.",
+  "slots": [
+   "barricaded-man/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "they-were-just-sitting-there-88e937",
   "text": "They were just sitting there!"
  },
@@ -97645,6 +98249,14 @@
   "text": "They're everywhere, just stay on the road!",
   "slots": [
    "aftermath-gnomes/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "theyre-fine-theyre-fine-theyre-just-3160fa",
+  "text": "They're fine! They're fine, they're just more donut now!",
+  "slots": [
+   "donut-heist/driver"
   ]
  },
  {
@@ -97866,6 +98478,14 @@
   "text": "They're saying it's fake. The chat's saying it's fake. Tell them it's not fake, or, I mean, no-",
   "slots": [
    "case-influencer-hostage/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "theyre-standing-in-my-tomatoes-d82c6e",
+  "text": "They're standing in my tomatoes.",
+  "slots": [
+   "barricaded-man/driver"
   ]
  },
  {
@@ -100863,6 +101483,14 @@
  },
  {
   "voice": "driver",
+  "key": "up-not-out-up-93ed2a",
+  "text": "Up! Not out, up!",
+  "slots": [
+   "barricaded-man/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "up-the-road-aa69aa",
   "text": "Up the road!",
   "slots": [
@@ -102350,7 +102978,8 @@
    "gas-station-armed/driver",
    "noise-complaint/driver",
    "spin-cycle/driver",
-   "test-drive/driver"
+   "test-drive/driver",
+   "barricaded-man/driver"
   ]
  },
  {
@@ -109942,6 +110571,14 @@
  },
  {
   "voice": "driver",
+  "key": "you-gotta-lift-it-i-told-9d36e7",
+  "text": "You gotta lift it! I told you, everything in this house, you gotta lift it!",
+  "slots": [
+   "barricaded-man/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "you-gotta-talk-to-her-a-e09c59",
   "text": "You gotta talk to her a little.",
   "slots": [
@@ -110963,6 +111600,14 @@
   "voice": "driver",
   "key": "you-wont-regret-this-you-will-302da5",
   "text": "You won't regret this. You will, a little. Bye!"
+ },
+ {
+  "voice": "driver",
+  "key": "you-wouldnt-58e20a",
+  "text": "You wouldn't.",
+  "slots": [
+   "bank-heist/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -113374,6 +114019,11 @@
  },
  {
   "voice": "officer",
+  "key": "are-these-any-good-854b82",
+  "text": "Are these any good?"
+ },
+ {
+  "voice": "officer",
   "key": "are-those-real-0d797d",
   "text": "Are those real?"
  },
@@ -114416,6 +115066,11 @@
   "voice": "officer",
   "key": "did-you-pay-them-d7d31a",
   "text": "Did you pay them?"
+ },
+ {
+  "voice": "officer",
+  "key": "did-you-practice-this-note-39cbba",
+  "text": "Did you practice this note?"
  },
  {
   "voice": "officer",
@@ -115649,6 +116304,11 @@
  },
  {
   "voice": "officer",
+  "key": "give-it-here-f454c1",
+  "text": "Give it here"
+ },
+ {
+  "voice": "officer",
   "key": "give-it-to-him-e47095",
   "text": "Give it to him"
  },
@@ -115691,6 +116351,11 @@
   "voice": "officer",
   "key": "give-me-the-license-cc49db",
   "text": "Give me the license."
+ },
+ {
+  "voice": "officer",
+  "key": "give-me-the-pen-11b9fc",
+  "text": "Give me the pen"
  },
  {
   "voice": "officer",
@@ -116401,6 +117066,11 @@
   "voice": "officer",
   "key": "here-heres-your-keys-4d2774",
   "text": "Here. Here's your keys."
+ },
+ {
+  "voice": "officer",
+  "key": "here-put-these-on-735f25",
+  "text": "Here. Put these on."
  },
  {
   "voice": "officer",
@@ -118649,6 +119319,11 @@
  },
  {
   "voice": "officer",
+  "key": "ill-sign-for-it-d5b724",
+  "text": "I'll sign for it"
+ },
+ {
+  "voice": "officer",
   "key": "ill-stand-between-you-755d60",
   "text": "I'll stand between you"
  },
@@ -119934,6 +120609,11 @@
  },
  {
   "voice": "officer",
+  "key": "is-this-your-hat-e6c71f",
+  "text": "Is this your hat?"
+ },
+ {
+  "voice": "officer",
   "key": "is-this-your-insulin-do-you-a56f2a",
   "text": "Is this your insulin? Do you want this?"
  },
@@ -120071,6 +120751,11 @@
   "voice": "officer",
   "key": "it-says-dad-47d89d",
   "text": "It says Dad."
+ },
+ {
+  "voice": "officer",
+  "key": "it-says-dennis-on-the-bottom-c700c0",
+  "text": "It says Dennis. On the bottom of your stapler."
  },
  {
   "voice": "officer",
@@ -120579,6 +121264,11 @@
  },
  {
   "voice": "officer",
+  "key": "its-november-mark-b3fc64",
+  "text": "It's November, Mark."
+ },
+ {
+  "voice": "officer",
   "key": "its-off-1f1b8e",
   "text": "It's off."
  },
@@ -120676,6 +121366,11 @@
   "voice": "officer",
   "key": "its-still-on-sir-6e3677",
   "text": "It's still on, sir"
+ },
+ {
+  "voice": "officer",
+  "key": "its-stuck-d1407d",
+  "text": "It's stuck?"
  },
  {
   "voice": "officer",
@@ -121314,6 +122009,11 @@
  },
  {
   "voice": "officer",
+  "key": "lift-it-from-your-side-mark-e11c86",
+  "text": "Lift it from your side, Mark."
+ },
+ {
+  "voice": "officer",
   "key": "like-a-normal-person-516c2f",
   "text": "Like a normal person."
  },
@@ -121604,6 +122304,11 @@
  },
  {
   "voice": "officer",
+  "key": "maam-open-the-case-c2d86d",
+  "text": "Ma'am, open the case"
+ },
+ {
+  "voice": "officer",
   "key": "maam-stay-there-just-one-second-30b7ce",
   "text": "Ma'am, stay there. Just one second. Stay there."
  },
@@ -121716,6 +122421,11 @@
   "voice": "officer",
   "key": "mark-its-the-police-your-sister-d83053",
   "text": "Mark, it's the police. Your sister called because she's scared for you. Come out with your hands empty and we can talk."
+ },
+ {
+  "voice": "officer",
+  "key": "mark-look-at-your-window-86f868",
+  "text": "Mark, look at your window."
  },
  {
   "voice": "officer",
@@ -122296,6 +123006,11 @@
   "voice": "officer",
   "key": "nope-b18fb1",
   "text": "Nope."
+ },
+ {
+  "voice": "officer",
+  "key": "not-anymore-shes-got-your-boots-a7af53",
+  "text": "Not anymore. She's got your boots on."
  },
  {
   "voice": "officer",
@@ -123344,6 +124059,11 @@
  },
  {
   "voice": "officer",
+  "key": "open-the-case-deb-03cf78",
+  "text": "Open the case, Deb."
+ },
+ {
+  "voice": "officer",
   "key": "open-the-door-and-step-out-d4259b",
   "text": "Open the door and step out."
  },
@@ -123714,6 +124434,11 @@
  },
  {
   "voice": "officer",
+  "key": "put-the-gun-down-or-the-9bff56",
+  "text": "Put the gun down or the plant gets it."
+ },
+ {
+  "voice": "officer",
   "key": "put-the-gun-down-put-it-1fde79",
   "text": "Put the gun down! Put it down now!"
  },
@@ -123796,6 +124521,11 @@
   "voice": "officer",
   "key": "read-me-the-rest-of-it-f1a4e0",
   "text": "Read me the rest of it"
+ },
+ {
+  "voice": "officer",
+  "key": "read-the-room-man-e482cc",
+  "text": "Read the room, man"
  },
  {
   "voice": "officer",
@@ -123951,6 +124681,11 @@
   "voice": "officer",
   "key": "see-thats-good-whats-his-name-839812",
   "text": "See, that's good. What's his name?"
+ },
+ {
+  "voice": "officer",
+  "key": "sell-him-yours-e470a1",
+  "text": "Sell him yours"
  },
  {
   "voice": "officer",
@@ -124306,6 +125041,16 @@
   "voice": "officer",
   "key": "shes-not-mad-at-you-shes-549d32",
   "text": "She's not mad at you. She's scared."
+ },
+ {
+  "voice": "officer",
+  "key": "shes-not-walking-great-517528",
+  "text": "She's not walking great."
+ },
+ {
+  "voice": "officer",
+  "key": "shes-out-there-in-your-boots-26b7eb",
+  "text": "She's out there in your boots, Mark."
  },
  {
   "voice": "officer",
@@ -126229,6 +126974,11 @@
  },
  {
   "voice": "officer",
+  "key": "thats-my-partner-e1695c",
+  "text": "That's my partner."
+ },
+ {
+  "voice": "officer",
   "key": "thats-my-station-772c75",
   "text": "That's my station."
  },
@@ -127479,6 +128229,11 @@
  },
  {
   "voice": "officer",
+  "key": "theres-four-of-them-you-spelled-9e026d",
+  "text": "There's four of them. You spelled robbery with one B."
+ },
+ {
+  "voice": "officer",
   "key": "theres-glass-in-your-knuckles-9d29ab",
   "text": "There's glass in your knuckles."
  },
@@ -127554,6 +128309,11 @@
  },
  {
   "voice": "officer",
+  "key": "these-are-elevens-f1af3a",
+  "text": "These are elevens."
+ },
+ {
+  "voice": "officer",
   "key": "these-arent-yours-sir-140c85",
   "text": "These aren't yours, sir."
  },
@@ -127626,6 +128386,11 @@
   "voice": "officer",
   "key": "theyre-listening-sir-go-on-632fb3",
   "text": "They're listening, sir. Go on"
+ },
+ {
+  "voice": "officer",
+  "key": "theyre-not-in-the-register-deb-1b5363",
+  "text": "They're not in the register, Deb."
  },
  {
   "voice": "officer",
@@ -128569,6 +129334,11 @@
  },
  {
   "voice": "officer",
+  "key": "twenty-percent-its-his-card-83bb6b",
+  "text": "Twenty percent. It's his card."
+ },
+ {
+  "voice": "officer",
   "key": "two-and-a-half-hours-02e7a7",
   "text": "Two and a half hours?"
  },
@@ -128621,6 +129391,11 @@
   "voice": "officer",
   "key": "uh-maam-sorry-to-bother-you-7d21bf",
   "text": "Uh. Ma'am, sorry to bother you. This is the police. He's fine."
+ },
+ {
+  "voice": "officer",
+  "key": "under-what-name-6079ce",
+  "text": "Under what name?"
  },
  {
   "voice": "officer",
@@ -129634,6 +130409,11 @@
  },
  {
   "voice": "officer",
+  "key": "what-did-he-order-76ee16",
+  "text": "What did he order?"
+ },
+ {
+  "voice": "officer",
   "key": "what-did-he-say-to-you-40a7d1",
   "text": "What did he say to you at four?"
  },
@@ -129681,6 +130461,11 @@
   "voice": "officer",
   "key": "what-do-i-say-d0c0b6",
   "text": "What do I say?"
+ },
+ {
+  "voice": "officer",
+  "key": "what-do-i-tell-him-e545bf",
+  "text": "What do I tell him?"
  },
  {
   "voice": "officer",
@@ -130229,6 +131014,11 @@
  },
  {
   "voice": "officer",
+  "key": "what-size-are-you-a347e0",
+  "text": "What size are you?"
+ },
+ {
+  "voice": "officer",
   "key": "what-song-cc336d",
   "text": "What song?"
  },
@@ -130661,6 +131451,11 @@
   "voice": "officer",
   "key": "whats-he-doing-out-here-0a063a",
   "text": "What's he doing out here?"
+ },
+ {
+  "voice": "officer",
+  "key": "whats-he-like-d2cc62",
+  "text": "What's he like?"
  },
  {
   "voice": "officer",
@@ -132084,6 +132879,16 @@
  },
  {
   "voice": "officer",
+  "key": "whos-deb-a66397",
+  "text": "Who's Deb?"
+ },
+ {
+  "voice": "officer",
+  "key": "whos-dennis-21dce9",
+  "text": "Who's Dennis?"
+ },
+ {
+  "voice": "officer",
   "key": "whos-doing-that-then-955af3",
   "text": "Who's doing that, then?"
  },
@@ -132341,6 +133146,11 @@
   "voice": "officer",
   "key": "whose-plant-is-that-9e1a17",
   "text": "Whose plant is that?"
+ },
+ {
+  "voice": "officer",
+  "key": "whose-plant-is-this-93067e",
+  "text": "Whose plant is this?"
  },
  {
   "voice": "officer",
@@ -133131,6 +133941,11 @@
   "voice": "officer",
   "key": "you-can-get-it-at-the-6e29a5",
   "text": "You can get it at the station."
+ },
+ {
+  "voice": "officer",
+  "key": "you-can-go-f64350",
+  "text": "You can go"
  },
  {
   "voice": "officer",
@@ -134276,6 +135091,11 @@
   "voice": "officer",
   "key": "you-timed-me-drinking-a-coffee-8bae99",
   "text": "You timed me drinking a coffee?"
+ },
+ {
+  "voice": "officer",
+  "key": "you-told-him-there-were-six-560556",
+  "text": "You told him there were six left"
  },
  {
   "voice": "officer",
@@ -137096,5 +137916,10 @@
   "voice": "officer",
   "key": "where-are-you-hurt-a80418",
   "text": "Where are you hurt?"
+ },
+ {
+  "voice": "officer",
+  "key": "zero-8b6fe7",
+  "text": "Zero."
  }
 ]

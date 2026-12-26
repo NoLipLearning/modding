@@ -1,5 +1,5 @@
 import { boomSound } from '../audio/boomSound';
-import { walkerIndex, type WatchState } from '@ci/sim';
+import { muckAt, walkerIndex, type WatchState } from '@ci/sim';
 import * as THREE from 'three';
 import { tellSexes } from '../audio/voiceTone';
 import {
@@ -1396,6 +1396,7 @@ export function createVideoPlayer(d: VideoDeps) {
         fade: camOff?.black || (dark && !secOn) ? 1 : 0,
         drops: d.gore.lens,
         smoke: smokeSeen(f, cam),
+        muck: dashOn || dog || secOn || !rec ? null : muckAt(rec.events, camIdx, t),
         wet: dashOn || dog || secOn ? 0 : Math.max(0, 1 - Math.max(0, t - wetAt) / WET_S),
       },
       dt,

@@ -123,6 +123,7 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
     groundGun: a.groundGun,
     doors: (a.doors ?? []).map((v, j) => lerp(v, b.doors?.[j] ?? v, at)),
     ...(a.wedged ? { wedged: a.wedged } : {}),
+    ...(a.lifted ? { lifted: a.lifted } : {}),
     // Things that lie where they are: passed through as they stand.
     ...(a.reels ? { reels: a.reels } : {}),
     ...(a.limps ? { limps: a.limps } : {}),

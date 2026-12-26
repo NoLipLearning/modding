@@ -2,8 +2,15 @@ import * as THREE from 'three';
 import type { SmokeLook } from './smokeEye';
 import { renderTime } from './timeOfDay';
 import { OUTLINE_HEX } from './style';
+import type { LensMuck } from '@ci/sim';
 import { LENS_DROPS, LENS_GLSL } from './lensDrops';
 import { MAX_CUTS } from './waterCuts';
+
+/** The colour of what is on the glass. */
+const MUCK_COL: Record<LensMuck['what'], [number, number, number]> = {
+  dye: [0.87, 0.07, 0.47],
+  sugar: [0.96, 0.95, 0.92],
+};
 
 /** How strongly the chest camera's lens bends the picture (the video overlay bends its marks the same). */
 export const LENS_K = 0.34;
@@ -20,6 +27,50 @@ vec2 barrel(vec2 uv,float k){vec2 p=uv-.5;float a=uRes.x/uRes.y;p.x*=a;float r2=
 float lz(vec2 uv){float zn=texture2D(tDepth,uv).x*2.-1.;return 2.*uNear*uFar/(uFar+uNear-zn*(uFar-uNear));}
 /* Thin depth-edge outline: the far side of a depth jump, found with a second difference of linear depth
    (flat ground at a grazing angle has none), relative to the nearer surface so distance does not matter. */
+/* Something all over the glass (sim muck.ts): blobs, drops and runs, with gaps to peep through. */
+uniform vec4 uMuck;
+uniform float uDust;
+float soft(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
+/* How thick it lies: big blobs thrown at the lens, small drops between, and runs coming down off them. */
+float muckAt(vec2 p){
+  float h=0.;
+  for(int o=0;o<3;o++){
+    float g=o==0?1.6:o==1?3.7:8.5;
+    vec2 q=p*g+float(o)*17.3+vec2(soft(p*g*2.1),soft(p*g*2.1+31.))*.45;
+    vec2 c=floor(q);
+    for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+      vec2 k=c+vec2(float(x),float(y));
+      float r=hash(k+3.1);
+      if(r<(o==0?.12:.45))continue;
+      vec2 d=q-k-vec2(hash(k),hash(k+9.7))*.7-.15;
+      float size=(o==0?.62:.36)*(.55+.6*r);
+      h=max(h,1.-length(d)/size);
+      // It runs down the glass.
+      if(o<2)h=max(h,(1.-abs(d.x+.03*sin(q.y*9.))/(size*.16))*step(d.y,0.)*smoothstep(-1.25*r,-.9*r,d.y)*.7);
+    }
+  }
+  return h;
+}
+/* x: how much of the picture is lost, y: its light. It clears from the thin places first. */
+vec2 muck(vec2 uv){
+  vec2 p=vec2(uv.x*uRes.x/uRes.y,uv.y);
+  float gone=1.-uMuck.w,h=muckAt(p);
+  float a=smoothstep(gone*.9,gone*.9+.12,h);
+  float lit=(muckAt(p+vec2(-.006,.008))-h)*-6.;
+  return vec2(a,clamp(.62+.3*h+lit,.3,1.25));
+}
+/* The same for powder: soft drifts with a grain in them, loose specks round the edges, and no shine. */
+vec2 powder(vec2 uv){
+  vec2 p=vec2(uv.x*uRes.x/uRes.y,uv.y);
+  float gone=1.-uMuck.w;
+  float drift=soft(p*2.6+4.)*.5+soft(p*6.3+11.)*.3+soft(p*17.)*.2;
+  float grain=soft(p*150.),fine=soft(p*320.+7.);
+  float thick=drift+.12*(1.-uv.y)-.36-gone*.7;
+  float a=smoothstep(-.06,.2,thick+(grain-.5)*.22);
+  float speck=step(.83+gone*.17,soft(p*70.+40.))*step(.25,drift);
+  return vec2(max(a,speck*.9),.8+.12*grain+.1*fine+.1*drift);
+}
 float outline(vec2 uv){
   vec2 t=uTexel;
   float c=lz(uv),l=lz(uv-vec2(t.x,0.)),r=lz(uv+vec2(t.x,0.)),u=lz(uv+vec2(0.,t.y)),d=lz(uv-vec2(0.,t.y));
@@ -151,6 +202,7 @@ void main(){
   c=mix(c,vec3(.32,0.,0.),clamp(uDamage,0.,1.)*e*.85);
   c+=beads*.22*min(1.,uWet*2.);
   c=mix(c,vec3(.36,.015,.02)*(.45+.8*l),lensBlood(vUv)*.88*(1.-uRecon));
+  if(uMuck.w>0.){vec2 m=uDust>.5?powder(vUv):muck(vUv);c=mix(c,uMuck.rgb*m.y,m.x*.97*(1.-uRecon));}
   c*=1.-uFade;
   gl_FragColor=vec4(clamp(c,0.,1.),1.);
 }`;
@@ -173,6 +225,8 @@ export type PostParams = {
   trip?: number;
   /** 0-1: how wet the lens is, hosed by the fire department. */
   wet?: number;
+  /** Something all over the glass (sim muck.ts); none when left out. */
+  muck?: LensMuck | null;
   /** The smoke lying about, and the camera looking into it (smokeEye.ts); none when left out. */
   smoke?: SmokeLook | null;
   /** Blood on the lens (lensDrops data); none when left out. */
@@ -229,6 +283,8 @@ export function createBodycamPass(
       uWet: { value: 0 },
       uSmoke: { value: 0 },
       uSmokeCol: { value: new THREE.Color() },
+      uMuck: { value: new THREE.Vector4() },
+      uDust: { value: 0 },
       uSmokeLens: { value: new THREE.Vector2() },
       uSmokeEye: { value: new THREE.Matrix4() },
       uCutFrom: { value: Array.from({ length: MAX_CUTS }, () => new THREE.Vector4()) },
@@ -299,6 +355,10 @@ export function createBodycamPass(
       // The comfort setting calms the swimming, but the colours never go quite back.
       u.uTrip!.value = p.recon ? 0 : (p.trip ?? 0) * (0.35 + 0.65 * (p.fx ?? 1));
       u.uWet!.value = p.recon ? 0 : (p.wet ?? 0);
+      const muck = p.recon ? null : p.muck;
+      if (muck) (u.uMuck!.value as THREE.Vector4).set(...MUCK_COL[muck.what], muck.k);
+      else (u.uMuck!.value as THREE.Vector4).w = 0;
+      u.uDust!.value = muck?.what === 'sugar' ? 1 : 0;
       u.uSmoke!.value = p.smoke ? 1 : 0;
       if (p.smoke) {
         u.uSmokeLens!.value = p.smoke.lens;

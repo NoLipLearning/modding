@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { deskPlant } from './bankKit';
 import { PAPERWORK } from './paperwork';
 import { PartKit } from './partKit';
 import { toon } from './style';
@@ -42,6 +43,16 @@ const MAKE: Record<string, Make> = {
       0.055,
       0.022,
     ),
+  /** Standing on the open palm. */
+  plant: (f) => {
+    const g = new THREE.Group();
+    const p = deskPlant();
+    p.rotation.x = Math.PI / 2;
+    g.add(p);
+    g.position.set(0.004 * f, 0.075, 0.03);
+    g.scale.setScalar(0.72);
+    return g;
+  },
   ticketBook: (f) => lay(PAPERWORK.ticketBook!(), 0.004 * f, 0.045, 0.022),
   license: (f) =>
     lay(

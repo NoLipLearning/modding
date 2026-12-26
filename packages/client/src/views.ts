@@ -1,6 +1,7 @@
 import { createSwarmView, type SwarmTargets, type SwarmView } from './render/swarmView';
 import { RAIL_TOP } from './render/railKit';
 import { act, performanceAt } from './render/expression';
+import { placeDoor } from './render/doorOff';
 import { eyeState } from './render/attention';
 import * as THREE from 'three';
 import { setCarsAt, setWalls } from './render/offWalls';
@@ -49,7 +50,7 @@ import { createHumanView, NECK, type HumanColors, type HumanView } from './rende
 import type { LifeInput } from './render/life';
 import { dressPilot, pilotPose } from './render/fpvPilot';
 import { drawOther, hurtArms, weaponOut } from './render/otherPeople';
-import { actOf, actPose, type OfficerAct } from './render/officerActs';
+import { ACT_LONG, actOf, actPose, type OfficerAct } from './render/officerActs';
 import { createHitStars } from './render/hitStars';
 import { createFlashLights, type FlashLights } from './render/lights';
 import { createCarViews } from './render/carViews';
@@ -662,13 +663,14 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       );
       return;
     }
-    h.tools.set(o.weapon, o.recoil, f.t, recorded, o.lg);
     // Their own gesture says it better than the plain arm for "pointing" and "open hand".
     const arm = acts[i];
     const flying = up && fpvPilot(f.fpv, i) ? f.fpv : undefined;
     const hose = up && !!f.fireCrew?.held?.some((x) => x.oi === i);
     const bottle = up && !!o.bottle;
-    h.carry.hold(bottle ? 'extinguisher' : undefined);
+    const shown = up && arm?.holds && f.t - arm.t < ACT_LONG[arm.kind] ? arm.holds : undefined;
+    h.carry.hold(bottle ? 'extinguisher' : shown);
+    h.tools.set(shown ? 0 : o.weapon, o.recoil, f.t, recorded, o.lg);
     const plain = arm && f.acting?.[who] && (arm.kind === 'point' || arm.kind === 'palm') ? undefined : arm;
     drawOther(h, who, f, 501 + i, {
       pose: flying
@@ -1098,7 +1100,14 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       if (level.sedanDoor) level.sedanDoor.rotation.y = f.driver.doorAngle;
       (f.doors ?? []).forEach((a, i) => {
         const g = level.doors[i];
-        if (g) g.rotation.y = (levelData.doors?.[i]?.rotY ?? 0) + a;
+        const def = levelData.doors?.[i];
+        if (g && def)
+          placeDoor(
+            g,
+            def,
+            a,
+            f.lifted?.find((l) => l.i === i),
+          );
         const wedge = g?.getObjectByName('wedge');
         if (wedge) wedge.visible = !!f.wedged?.includes(i);
       });

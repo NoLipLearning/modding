@@ -631,6 +631,8 @@ export const ActionSchema = z.union([
   z.object({ end: z.number().min(0), reason: z.string() }).strict(),
   /** Unlocks and opens a door (by id, building prefix not needed): a door talked open. */
   z.object({ unlock: z.string() }).strict(),
+  /** The same door, clean off its hinges: they are left holding it, and it ends up against the wall. */
+  z.object({ lift: z.string() }).strict(),
   /** Someone does something, or a piece of the scene changes (see stage.ts). */
   z.object({ act: ActSchema }).strict(),
 ]);
@@ -821,6 +823,8 @@ export const CrewSchema = z
         z
           .object({
             who: z.string(),
+            /** Not before this flag (the robbery is over, the smoke is up). */
+            after: z.string().optional(),
             caught: z.array(z.string()).min(1),
             gone: z.object({ who: z.string(), text: z.string() }).strict().optional(),
           })

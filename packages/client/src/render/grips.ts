@@ -244,6 +244,7 @@ export const GRIPS: Partial<Record<string, Grip>> = {
   droneNet: { as: 'card', thick: 0.03, mid: [0, 0.03, 0.2], fingers: [0, 0, -1], size: 0.8 },
   foodBagArm: { as: 'palm', mid: [0.02, 0.07, -0.072], thumb: [0, 1, 0], fingers: [-1, 0, 0] },
   chips: { as: 'bar', r: 0.028, mid: [0, 0.15, 0] },
+  deskPlant: { as: 'bar', r: 0.07, mid: [0, 0.055, 0] },
   extinguisher: { as: 'bar', r: 0.034, mid: [0, 0.05, 0] },
   fireNozzle: { as: 'bar', r: 0.024, mid: [0, -0.09, 0.04], thumb: [0, 1, 0.25], both: true },
   fireAxe: { as: 'bar', r: 0.0235, mid: [0.02, -0.07, 0], both: true },

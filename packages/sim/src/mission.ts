@@ -5,8 +5,8 @@ import { pointAt } from './points';
 import { hasMod } from './modifiers';
 import { say } from './dialogue/floor';
 import { sceneBegun } from './scene';
-import { unlockDoor } from './doors';
-import { runAct } from './stage';
+import { liftDoor, unlockDoor } from './doors';
+import { placeOf, runAct } from './stage';
 
 /** Seconds the officer takes to switch the bodycam off when a call is cleared or the suspect gets away. */
 export const CAM_OFF_SECONDS = 2.4;
@@ -142,7 +142,7 @@ export function checkCondition(world: World, c: Condition): boolean {
   if ('after' in c) return world.t >= c.after;
   if ('state' in c) return c.state.includes(world.driver.state);
   if ('near' in c) {
-    const p = pointAt(world, c.near);
+    const p = pointAt(world, c.near) ?? placeOf(world, c.near);
     if (!p) return false;
     if (c.who) return Math.hypot(world.driver.pos.x - p.x, world.driver.pos.z - p.z) <= c.radius;
     // Any officer on the call counts (a solo call has just the one).
@@ -164,6 +164,7 @@ function runAction(world: World, a: Action): void {
     if (!world.mission.flags.includes(a.flag)) world.mission.flags.push(a.flag);
     world.events.push({ t: world.t, type: 'flag', name: a.flag });
   } else if ('unlock' in a) unlockDoor(world, a.unlock);
+  else if ('lift' in a) liftDoor(world, a.lift);
   else if ('act' in a) runAct(world, a.act);
   else endMission(world, a.end, a.reason);
 }

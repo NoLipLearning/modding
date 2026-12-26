@@ -25,6 +25,7 @@ describe('acting written on the lines', () => {
       const inc = calls.find((c) => c.id === l.id)!;
       const names = new Set([
         'driver',
+        'officer', // His own hands on his own line (officerActing.ts).
         ...(inc.roles.extras ?? []).map((_, i) => `extra${i + 1}`),
         ...(inc.civilians ?? []).map((c) => (typeof c === 'string' ? c : c.id)),
       ]);

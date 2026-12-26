@@ -322,6 +322,9 @@ export const HANDS = {
   gloves: 0.5,
   knuckles: 0.5,
   dustOff: 0.34,
+  /** A pot plant held up on an open hand; and tipped, slowly, over a hard floor. */
+  plant: 0.5,
+  plantTip: 1.3,
 } as const;
 export type HandName = keyof typeof HANDS;
 

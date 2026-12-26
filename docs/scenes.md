@@ -148,6 +148,8 @@ Only the Real Calls, which play a real video, let the officer talk by himself.
 
 Any step can have an `if`; when it isn't true the step is skipped.
 
+A `fork` may list up to eight choices, and the player is offered the first four that fit. Put the ones that come and go (a thing a searcher found) first.
+
 With `use`, `"at": "driverDoor"` says where: a point, a person or a piece. Without it, it is done beside whoever the scene is with.
 
 A choice may have `"use": true`: it is made with the use key (F), close enough to touch, such as pulling
@@ -171,6 +173,8 @@ One of these words, or a flag's name. Put `!` in front for "not". A list means a
   `cast` (give the entries an `id` if they have none)
 - An earlier scene was cut short (a gun, a shot): `broke:window`, the scene's `id`. For the scene that picks up
   what is left, so the call can't get stuck
+- `{ "lift": "bed2Door" }` in a trigger's `do` takes a door off its hinges and leans it on the wall beside the frame: open for good, for everybody
+  (`liftDoor` in `sim/src/doors.ts`). Follow a `together` choice with it. `near` in a trigger takes a stage piece too: `{ "near": "tomatoes", "radius": 1.7 }`.
 - Two people out of each other's earshot: `apart:kara,driver,8` (at least 8 metres; `officer` works too, for the nearest player). A named point works in place of a person, so `!apart:driver,gateFront,.3` means he has got there
 
 ## What the player can do in the middle of it
@@ -219,7 +223,7 @@ Eric (Dec 26): future calls are built with co-op in mind, "but always able to pl
 `callsForACrew.test.ts` fails for a new call that has nothing for a second, third or fourth officer.
 
 1. **Alone comes first.** One officer can finish the call and hear all of its best parts. Nothing the call needs may hang on a second
-   pair of hands: the buddy, a bystander, the clock or silence does what nobody got round to. Extra goals show with `if: "coop"`.
+   pair of hands: the buddy, a bystander, the clock or a word from you does what nobody got round to. Extra goals show with `if: "coop"`.
 2. **Together, then apart, then together again.** Open with something everybody has to do, split the crew over two or three
    places or jobs, and end with something that needs what each of them found or heard.
 3. **Work for hands and feet, not more talk.** A talk holds two people. The third and fourth search, carry, hold, mind a door or put something
@@ -245,7 +249,7 @@ example is `bar-fight.json`; the rules are in `packages/sim/src/crew.ts`.
   "Third Time Today" shows the quiet kind: his napkins, his bag and a blanket, each handed to him in the talk.
 - `sneaks`: people who try to walk out with something, one at a time, with three officers or more. `caught` is what they
   say each time somebody is in the way, `gone` what somebody else says when one gets out. The flags are `sneaking`,
-  `caughtOne` and `gotAway`.
+  `caughtOne` and `gotAway`. `"after": "burst"` keeps them in their place until that flag is up.
 
 - `pull`: the fight at the start takes everybody to break up. With two officers or more each has to pull a man out of it with F
   (`label` is the prompt, `off` what he says, `back` what he says when he is let go of) and stay with him. The rules are in
@@ -270,7 +274,8 @@ for, and after `HEAVE.wait` seconds whoever has hold does it without the rest. A
 "Ten Dollars of Regular" has three at the same moment: his truck, the man, and the fire. The node `jobs` has no steps and holds
 only the choices. Each job raises its flag first (`truckGoing`, `rolled`), does its thing without waiting for the end of it, and goes
 to `more`, which sends the talk back to `jobs` for whatever is left. Give each job an objective with a `now` flag: a crew sees all of
-those at once, one officer sees the first. Alone, `silence` and the buddy do what nobody got round to.
+those at once, one officer sees the first. Alone, the buddy or a choice ("Take your time") does what
+nobody got round to; `silence` is for the Real Calls only (`choices.qa.test.ts`).
 
 The third job is no choice at all: the **fire extinguisher** in the cruiser's trunk (`packages/sim/src/extinguisher.ts`) works in every call
 with a cruiser that opens, whenever something is burning. It puts out fires and people (`driverDoused`), cools a scene's own `groundFire`
@@ -298,6 +303,12 @@ Rock, paper, scissors between two or more officers, on the fork of a node (`pack
 Everybody picks unseen, then everybody sees all the hands. The losing hands play on until one is left; `tie` is the node in between
 and leads back. A later choice with `"loser": true` is only for the one who lost, or for anybody once he has gone. Someone who
 picks nothing for 12 seconds has a fist out. One officer alone can't play: put a `branch` on `coop` in front of it.
+
+### Something all over your camera (`splat`)
+
+`{ "splat": "dye", "at": "bag", "range": 4.2 }` covers the bodycam of every officer within range of that person or piece
+(`packages/sim/src/muck.ts`; `dye` or `sugar`, the bank heist and the donut heist). A partner wipes it off with F, three wipes. It thins out by
+itself: in 7 seconds alone, in 16 with a partner who should be wiping. Add a kind in `MUCK_KINDS` and its colour in `bodycamPass.ts`.
 
 ### An animal on your camera
 

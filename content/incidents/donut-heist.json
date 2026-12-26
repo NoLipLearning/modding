@@ -221,6 +221,41 @@
       }
     },
     {
+      "id": "look",
+      "text": "Look around: what else did he bring?",
+      "optional": true,
+      "done": {
+        "any": [
+          {
+            "flag": "hatFound"
+          },
+          {
+            "flag": "debFound"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sign",
+      "text": "Somebody sign for the pizza",
+      "optional": true,
+      "if": "coop",
+      "now": "pizzaHere",
+      "done": {
+        "flag": "signed"
+      }
+    },
+    {
+      "id": "case",
+      "text": "All of you: get the donut case open",
+      "optional": true,
+      "if": "coop",
+      "now": "stuck",
+      "done": {
+        "flag": "caseOpen"
+      }
+    },
+    {
       "id": "custody",
       "text": "Take him into custody",
       "done": {
@@ -437,6 +472,29 @@
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 1:47 a.m., an officer responded to a reported robbery at Probable Cause Donuts. The following video was captured by the officer's body-worn camera.",
   "endings": [
+    {
+      "id": "photo",
+      "name": "The Booking Photo",
+      "text": "He was arrested in a party hat. He asked to keep it on for the picture.",
+      "when": {
+        "cuffed": true,
+        "flag": "hatOn",
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "deb",
+      "name": "A Long Drive Home",
+      "text": "Deb sold him her own six for eleven dollars. The pink ones in the case went in the trash at two.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "flag": "debSold",
+        "shotsMax": 0
+      }
+    },
     {
       "id": "talked",
       "name": "Pink Ones for Everyone",
@@ -954,6 +1012,9 @@
           "id": "bell",
           "steps": [
             {
+              "flag": "pizzaHere"
+            },
+            {
               "act": {
                 "piece": "pinks",
                 "set": "bell"
@@ -1115,6 +1176,13 @@
           "fork": {
             "choices": [
               {
+                "label": "Is this your hat?",
+                "next": "hat",
+                "say": "Is this your hat?",
+                "acting": "driver:caught",
+                "if": ["hatFound", "!hatOn"]
+              },
+              {
                 "label": "What's in the bag, birthday boy?",
                 "next": "bread",
                 "say": "What's in the bag, birthday boy?",
@@ -1128,6 +1196,47 @@
               }
             ]
           }
+        },
+        {
+          "id": "hat",
+          "steps": [
+            {
+              "flag": "hatOn"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "officer",
+                "secs": 4
+              }
+            },
+            {
+              "who": "driver",
+              "say": "I took it off. Nobody listens to you in it.",
+              "acting": "guilty"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "wear": "partyHat"
+              }
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "who": "clerk",
+              "say": "He had it on when he hit the counter.",
+              "acting": "deadpan, point"
+            },
+            {
+              "who": "driver",
+              "say": "It's a party!",
+              "acting": "stubborn"
+            }
+          ],
+          "next": "bell_12"
         },
         {
           "id": "bread",
@@ -1417,12 +1526,26 @@
             {
               "who": "pizza",
               "say": "Can somebody sign this?",
-              "if": "!apart:pizza,driver,9",
+              "if": ["!apart:pizza,driver,9", "!signed"],
               "acting": "bored, give"
             }
           ],
           "fork": {
             "choices": [
+              {
+                "label": "Is this your hat?",
+                "next": "hatLate",
+                "say": "Is this your hat?",
+                "acting": "driver:caught",
+                "if": ["hatFound", "!hatOn"]
+              },
+              {
+                "label": "Who's Deb?",
+                "next": "deb",
+                "say": "Who's Deb?",
+                "acting": "clerk:caught, driver:confused",
+                "if": ["debFound", "!debTold"]
+              },
               {
                 "label": "Ma'am, just give him the donuts.",
                 "next": "give",
@@ -1489,6 +1612,20 @@
           "fork": {
             "choices": [
               {
+                "label": "Is this your hat?",
+                "next": "hatLate",
+                "say": "Is this your hat?",
+                "acting": "driver:caught",
+                "if": ["hatFound", "!hatOn"]
+              },
+              {
+                "label": "Who's Deb?",
+                "next": "deb",
+                "say": "Who's Deb?",
+                "acting": "clerk:caught, driver:confused",
+                "if": ["debFound", "!debTold"]
+              },
+              {
                 "label": "Ma'am, just give him the donuts.",
                 "next": "give",
                 "say": "Ma'am, just give him the donuts.",
@@ -1503,6 +1640,186 @@
               }
             ]
           }
+        },
+        {
+          "id": "deb",
+          "steps": [
+            {
+              "flag": "debTold"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "who": "clerk",
+              "say": "I'm Deb.",
+              "acting": "evasive, lookAway"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "clerk",
+                "secs": 6
+              }
+            },
+            {
+              "who": "driver",
+              "say": "There's MORE?",
+              "acting": "disbelief"
+            },
+            {
+              "who": "clerk",
+              "say": "Those are mine. I put them aside at nine. For the drive home.",
+              "acting": "stubborn"
+            },
+            {
+              "who": "driver",
+              "say": "Six?",
+              "acting": "disbelief"
+            },
+            {
+              "who": "clerk",
+              "say": "It's a long drive.",
+              "acting": "irritated"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sell him yours",
+                "next": "debSell",
+                "say": "Sell him yours",
+                "acting": "clerk:dreading"
+              },
+              {
+                "label": "You told him there were six left",
+                "next": "debSix",
+                "say": "You told him there were six left",
+                "acting": "clerk:guilty"
+              }
+            ]
+          }
+        },
+        {
+          "id": "debSix",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "There are six left. For the public.",
+              "acting": "deadpan"
+            },
+            {
+              "who": "driver",
+              "say": "I'm the public!",
+              "acting": "offended"
+            }
+          ],
+          "next": "last"
+        },
+        {
+          "id": "debSell",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "I'd have to ring them in.",
+              "acting": "evasive"
+            },
+            {
+              "who": "officer",
+              "say": "They're not in the register, Deb."
+            },
+            {
+              "wait": 1.4
+            },
+            {
+              "who": "clerk",
+              "say": "What's he got?",
+              "acting": "suspicious"
+            },
+            {
+              "who": "driver",
+              "say": "Eleven dollars!",
+              "acting": "hopeful"
+            },
+            {
+              "who": "clerk",
+              "say": "They're two each.",
+              "acting": "deadpan"
+            },
+            {
+              "who": "driver",
+              "say": "Eleven dollars and a baguette.",
+              "acting": "begging"
+            },
+            {
+              "wait": 1.6
+            },
+            {
+              "who": "clerk",
+              "say": "Fine. Not the baguette.",
+              "acting": "exhausted"
+            },
+            {
+              "flag": "debSold"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "arms": "foldArms"
+              }
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "who": "driver",
+              "say": "Do you want one?",
+              "acting": "hopeful"
+            }
+          ],
+          "next": "give_7"
+        },
+        {
+          "id": "hatLate",
+          "steps": [
+            {
+              "flag": "hatOn"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "officer",
+                "secs": 4
+              }
+            },
+            {
+              "who": "driver",
+              "say": "I took it off. Nobody listens to you in it.",
+              "acting": "guilty"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "wear": "partyHat"
+              }
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "who": "clerk",
+              "say": "That's the worst part. He had it on the whole time.",
+              "acting": "exhausted"
+            },
+            {
+              "who": "driver",
+              "say": "It's a party!",
+              "acting": "stubborn"
+            }
+          ],
+          "next": "last"
         },
         {
           "id": "give",
@@ -1535,6 +1852,132 @@
             },
             {
               "wait": 4
+            },
+            {
+              "who": "clerk",
+              "say": "Okay. It's two.",
+              "acting": "exhausted"
+            },
+            {
+              "act": {
+                "who": "clerk",
+                "do": "look",
+                "to": "case",
+                "secs": 4
+              }
+            },
+            {
+              "wait": 1
+            },
+            {
+              "who": "clerk",
+              "say": "It's stuck. He hit it and now it's stuck.",
+              "acting": "irritated"
+            },
+            {
+              "who": "driver",
+              "say": "No. No, no, no.",
+              "acting": "terrified"
+            },
+            {
+              "flag": "stuck"
+            }
+          ],
+          "next": "stuck"
+        },
+        {
+          "id": "stuck",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Pull the case open",
+                "next": "pop",
+                "use": true,
+                "at": "case",
+                "together": [
+                  "Pull from the side! There's six in there!",
+                  "On three! Is it on three, or after three?",
+                  "My house is gonna love you guys."
+                ]
+              },
+              {
+                "label": "Deb, open the case",
+                "next": "kick",
+                "say": "Open the case, Deb.",
+                "acting": "clerk:irritated",
+                "if": "debTold"
+              },
+              {
+                "label": "Ma'am, open the case",
+                "next": "kick",
+                "say": "Ma'am, open the case",
+                "acting": "clerk:irritated",
+                "if": "!debTold"
+              }
+            ]
+          }
+        },
+        {
+          "id": "kick",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "You have to punch it. Hang on.",
+              "acting": "irritated"
+            },
+            {
+              "wait": 0.8
+            }
+          ],
+          "next": "pop"
+        },
+        {
+          "id": "pop",
+          "steps": [
+            {
+              "flag": "caseOpen"
+            },
+            {
+              "act": {
+                "piece": "case",
+                "set": "open"
+              }
+            },
+            {
+              "splat": "sugar",
+              "at": "case",
+              "range": 2.9
+            },
+            {
+              "wait": 2.2
+            },
+            {
+              "who": "driver",
+              "say": "Are they okay?",
+              "acting": "terrified"
+            },
+            {
+              "wait": 1.4
+            },
+            {
+              "who": "clerk",
+              "say": "That was the big bag. I just filled that.",
+              "acting": "stunned"
+            },
+            {
+              "who": "driver",
+              "say": "They're fine! They're fine, they're just more donut now!",
+              "acting": "manic"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "arms": "foldArms"
+              }
+            },
+            {
+              "wait": 1.6
             },
             {
               "who": "driver",
@@ -1649,6 +2092,219 @@
         "dist": 12,
         "lines": ["So can I have them?", "Is somebody gonna say something?"]
       }
+    },
+    {
+      "id": "sign",
+      "with": "pizza",
+      "within": 2.6,
+      "beside": ["pizzaHere", "!signed", "!cuffed"],
+      "if": ["!signed", "pizzaHere", "apart", "!cuffed"],
+      "start": "start",
+      "acted": true,
+      "away": {
+        "dist": 6,
+        "lines": ["It's a signature. It's one signature."]
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I'll sign for it",
+                "next": "tip",
+                "say": "I'll sign for it",
+                "acting": "pizza:relieved"
+              },
+              {
+                "label": "Read the room, man",
+                "next": "room",
+                "say": "Read the room, man",
+                "acting": "pizza:confused"
+              },
+              {
+                "label": "What did he order?",
+                "next": "order",
+                "say": "What did he order?",
+                "acting": "pizza:deadpan"
+              }
+            ]
+          }
+        },
+        {
+          "id": "room",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "I read it. It said donuts.",
+              "acting": "deadpan"
+            },
+            {
+              "who": "pizza",
+              "say": "I've had guns at the door before. They tip.",
+              "acting": "bored"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "order",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "Eleven larges. The rest is in my car.",
+              "acting": "deadpan"
+            },
+            {
+              "who": "officer",
+              "say": "Under what name?"
+            },
+            {
+              "who": "pizza",
+              "say": "Donut.",
+              "acting": "deadpan"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Give me the pen",
+                "next": "tip",
+                "say": "Give me the pen",
+                "acting": "pizza:relieved"
+              },
+              {
+                "label": "You can go",
+                "next": "go",
+                "say": "You can go",
+                "acting": "pizza:irritated"
+              }
+            ]
+          }
+        },
+        {
+          "id": "go",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "Not without a signature. They dock me.",
+              "acting": "irritated"
+            },
+            {
+              "wait": 0.8
+            },
+            {
+              "who": "pizza",
+              "say": "There's a police report going on and I'm the one with a deadline.",
+              "acting": "exhausted"
+            }
+          ],
+          "next": "pen"
+        },
+        {
+          "id": "pen",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Give me the pen",
+                "next": "tip",
+                "say": "Give me the pen",
+                "acting": "pizza:relieved"
+              },
+              {
+                "label": "Give it here",
+                "next": "tip",
+                "say": "Give it here",
+                "acting": "pizza:relieved"
+              }
+            ]
+          }
+        },
+        {
+          "id": "tip",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "There. And there's a tip line.",
+              "acting": "hopeful"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Twenty percent. It's his card",
+                "next": "big",
+                "say": "Twenty percent. It's his card.",
+                "acting": "pizza:starstruck"
+              },
+              {
+                "label": "Zero",
+                "next": "none",
+                "say": "Zero.",
+                "acting": "pizza:hurt"
+              }
+            ]
+          }
+        },
+        {
+          "id": "big",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "On eleven larges? You're a good cop.",
+              "acting": "stunned"
+            },
+            {
+              "flag": "signed"
+            },
+            {
+              "act": {
+                "who": "pizza",
+                "hold": null
+              }
+            }
+          ],
+          "next": "bye"
+        },
+        {
+          "id": "none",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "Wow. In front of everybody.",
+              "acting": "hurt"
+            },
+            {
+              "flag": "signed"
+            },
+            {
+              "act": {
+                "who": "pizza",
+                "hold": null
+              }
+            }
+          ],
+          "next": "bye"
+        },
+        {
+          "id": "bye",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "Happy birthday, Donut!",
+              "acting": "goofy"
+            }
+          ],
+          "done": true
+        }
+      ]
     },
     {
       "id": "gunOut",
@@ -1803,6 +2459,36 @@
           "y": 0.93,
           "z": -1.05
         }
+      },
+      {
+        "id": "case",
+        "kind": "pinkCase",
+        "at": "clerkStart",
+        "off": {
+          "x": -0.8,
+          "y": 0.93,
+          "z": -1.05
+        }
+      },
+      {
+        "id": "hat",
+        "kind": "partyHat",
+        "at": "clerkStart",
+        "off": {
+          "x": 3.6,
+          "y": 0,
+          "z": -5.6
+        }
+      },
+      {
+        "id": "debBox",
+        "kind": "debBox",
+        "at": "clerkStart",
+        "off": {
+          "x": 4.6,
+          "y": 0.93,
+          "z": -1.05
+        }
       }
     ],
     "people": {
@@ -1852,5 +2538,32 @@
       "hit": ["Ow! Hey!"],
       "scared": ["I'll come back. I'll come back later."]
     }
+  },
+  "crew": {
+    "finds": [
+      {
+        "id": "hatFound",
+        "piece": "hat",
+        "label": "Pick up the party hat",
+        "text": "A party hat with the elastic snapped. Somebody wrote BIG BOY on it."
+      },
+      {
+        "id": "debFound",
+        "piece": "debBox",
+        "label": "Look in the pink box",
+        "text": "Six pink donuts, taped shut. The note says DEB'S. TOUCH THEM AND DIE."
+      }
+    ],
+    "sneaks": [
+      {
+        "who": "pizza",
+        "after": "signed",
+        "caught": ["What? It's a tip.", "I drove here in the snow. It's one donut."],
+        "gone": {
+          "who": "clerk",
+          "text": "Did he just take a cruller? He took a cruller."
+        }
+      }
+    ]
   }
 }

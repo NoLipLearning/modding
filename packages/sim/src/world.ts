@@ -102,6 +102,7 @@ import { actOthers } from './othersActing';
 import { updateAttention } from './dialogue/attention';
 import { settleFaces } from './stage';
 import { bringStrangers, updateCrew } from './crew';
+import { updateMuck } from './muck';
 import { newScene, sceneHeld, sceneKeys, updateScene } from './scene';
 import { updateTrip } from './trip';
 import { newFloor, say, talkKeys, updateFloor } from './dialogue/floor';
@@ -789,6 +790,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   world.officers.forEach((o, i) => !o.ai && asOfficer(world, i, () => updateRooms(world)));
   updateScene(world);
   updateCrew(world);
+  updateMuck(world);
   updateBreakOut(world);
   doLineActs(world);
   actOthers(world);

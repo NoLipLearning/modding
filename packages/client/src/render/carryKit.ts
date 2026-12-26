@@ -3,8 +3,9 @@ import * as THREE from 'three';
 import type { Frame } from '@ci/sim';
 import { PLAZA_HOLDS } from './plazaKit';
 import { napkinCollar } from './anchorKit';
-import { DUFFEL_WEARS, dyed } from './bankKit';
+import { deskPlant, DUFFEL_WEARS, dyed } from './bankKit';
 import { CRASH_HOLDS, headphones } from './crashKit';
+import { DONUT_WEARS } from './donutKit';
 import { FIRE_WEARS } from './fireKit';
 import { airTank, FIRE_HOLDS, harness } from './fireCrewKit';
 import { MEDIC_HOLDS, MEDIC_WEARS } from './medicKit';
@@ -101,6 +102,8 @@ const HOLDS: Record<string, () => THREE.Group> = {
       .box(0x14161a, [0.03, 0.03, 0.14], [0, 0.09, 0.03])
       .tube(0x14161a, [0.012, 0.012, 0.3], [0.08, -0.08, 0.03], [0.15, 0, 0], 6)
       .build('hold:extinguisher'),
+  /** Glenn's pot plant, held by the pot. */
+  deskPlant: () => deskPlant(),
   keys: () =>
     new PartKit()
       .box(0x1c1e26, [0.034, 0.06, 0.016], [0, 0.03, 0])
@@ -382,6 +385,7 @@ const WEARS: Record<string, Worn> = {
   waistGrip: { on: 'hips', make: waistGrip },
   dyed: { on: 'spine', make: dyed },
   ...DUFFEL_WEARS,
+  ...DONUT_WEARS,
   ...DIAPER_WEARS,
   backpack: { on: 'spine', make: (fit) => backpack(0x2c4a7a, 0x1a2c4c, fit).k.build('wear:backpack') },
   whiteBackpack: {

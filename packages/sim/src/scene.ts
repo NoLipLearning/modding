@@ -1,6 +1,6 @@
 import { CREW, crewSize, onDuty } from './crew';
 import { canDuel, DUEL, type Duel, lostDuel, mayPick, openDuel, settleDuel } from './duel';
-import { type Heave, heaveNow, needsAll, takeHold } from './heave';
+import { type Heave, HEAVE, heaveNow, needsAll, takeHold } from './heave';
 import { fpvFlying, fpvLines } from './fpv';
 import { bigTake, holdStill } from './dialogue/takes';
 import {
@@ -59,6 +59,7 @@ import { freshLine } from './driver/lines';
 import { sendPassing } from './passing';
 import { driveOff, stopCar, stopCarMoving } from './stopCar';
 import { noteForce } from './combat';
+import { splat } from './muck';
 import { PULL_S } from './driver/ai';
 import { pointAt } from './points';
 import { DT, type Officer, type World } from './types';
@@ -106,6 +107,8 @@ export type SceneState = {
   loser?: number;
   /** Officers who have hold of somebody it takes all of them to move (`heave.ts`). */
   heave?: Heave;
+  /** When they last had him together. */
+  heaved?: number;
   /** Choices that can be made only once (`once`), and have been. */
   used?: string[];
   /** The officer the scene is talking to (whoever last made a choice, or walked up). */
@@ -523,14 +526,17 @@ function listChoices(w: World): Open {
   const me = w.officers.indexOf(w.officer);
   if (n.fork?.duel && canDuel(w) && !mayPick(w, me)) return [];
   const loser = lostDuel(w);
-  return (n.fork?.choices ?? []).flatMap((choice, i) =>
+  const fits = (n.fork?.choices ?? []).flatMap((choice, i) =>
     sceneIf(w, choice.if) &&
     !(choice.loser && loser !== undefined && loser !== me) &&
+    !(s.held && choice.together) &&
     !(s.heave?.next === choice.next && s.heave.on.includes(me)) &&
     !s.used?.includes(`${at.on}:${at.node}:${i}`)
       ? [{ id: `scene:${beside ? BESIDE : ''}${at.node}:${i}`, choice }]
       : [],
   );
+  // There are four keys for it.
+  return fits.slice(0, 4);
 }
 
 /** Marks a choice of the other talk, where both could have a part of the same name. */
@@ -956,7 +962,8 @@ function takePick(world: World): boolean {
   return true;
 }
 
-function choose(world: World, c: SceneChoice, by = world.oiTag): void {
+/** `ready`: it was picked a moment ago, and only waited for him to finish talking. */
+function choose(world: World, c: SceneChoice, by = world.oiTag, ready = false): void {
   const s = world.scene!;
   const heard = HEARD_CHOICES.findIndex((x) => x.choice === c);
   if (heard >= 0) {
@@ -976,8 +983,10 @@ function choose(world: World, c: SceneChoice, by = world.oiTag): void {
     openDuel(world).picks[Math.max(0, by)] = f.choices.indexOf(c);
     return;
   }
-  if (needsAll(world, c)) {
+  if (!ready && needsAll(world, c)) {
+    if (s.held) return;
     if (!takeHold(world, c, Math.max(0, by), heaveSpot(world, c))) return;
+    s.heaved = world.t;
   }
   delete s.heave;
   if ((s.remark ?? 0) > world.t && s.forkAt >= 0) {
@@ -1021,6 +1030,14 @@ const heaveSpot = (w: World, c: SceneChoice): Vec3 =>
   (c.at === undefined ? undefined : placeOf(w, c.at)) ??
   person(w, sceneNow(w)?.with ?? 'driver')?.pos ??
   w.officer.pos;
+/** Who says something about all those hands: the one they are on, or the person the scene is with. */
+const heldWho = (w: World, c: SceneChoice): string =>
+  c.at !== undefined && personOf(w, c.at) ? c.at : (sceneNow(w)?.with ?? 'driver');
+/** Got hold of somebody, or just had: another press of the key must not throw him on the floor. */
+export const handsOnHim = (w: World): boolean =>
+  !!w.scene?.held ||
+  !!w.scene?.heave?.on.includes(w.officers.indexOf(w.officer)) ||
+  w.t - (w.scene?.heaved ?? -99) < HEAVE.rest;
 /** Whether the officer stands where a choice with a place of its own is made. */
 const atHand = (w: World, c: SceneChoice): boolean => {
   const at = c.at === undefined ? undefined : placeOf(w, c.at);
@@ -1441,6 +1458,11 @@ function run(world: World, st: SceneStep): number {
   if ('wait' in st) return st.wait;
   if ('do' in st) return st.who ? extraActs(world, st.who, st.do) : act(world, st.do);
   if ('until' in st) return 0;
+  if ('splat' in st) {
+    const at = placeOf(world, st.at) ?? personOf(world, st.at)?.pos;
+    if (at) splat(world, st.splat, at, st.range);
+    return 0;
+  }
   if ('pose' in st) {
     if (st.pose === 'none') delete s.pose;
     else s.pose = st.pose;
@@ -1707,10 +1729,11 @@ function leave(world: World, n: SceneNode): boolean {
     else {
       const how = heaveNow(world, heaveSpot(world, lift));
       const owed = s.heave?.owed;
-      if (owed && remark(world, sceneNow(world)!.with ?? 'driver', owed)) delete s.heave!.owed;
+      if (owed && remark(world, heldWho(world, lift), owed)) delete s.heave!.owed;
       if (how === 'wait') return false;
       if (how === 'go') {
         delete s.heave;
+        s.heaved = world.t;
         go(world, lift.next);
         return true;
       }
@@ -1811,7 +1834,8 @@ export function updateScene(world: World): void {
     if (world.t < (s.remark ?? 0)) return;
     const { i, by, node } = s.held;
     delete s.held;
-    if (s.node === node && s.forkAt >= 0) choose(world, nodeNow(world).fork!.choices[i]!, by);
+    if (s.heaved !== undefined) s.heaved = world.t;
+    if (s.node === node && s.forkAt >= 0) choose(world, nodeNow(world).fork!.choices[i]!, by, true);
     return;
   }
   if (startBeside(world)) return;

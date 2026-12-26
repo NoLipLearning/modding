@@ -6,6 +6,7 @@ import type { CarType } from './carShapes';
 import { paint, PartKit, shine } from './partKit';
 import { ANCHOR_PIECES } from './anchorKit';
 import { BANK_PIECES } from './bankKit';
+import { BROTHER_PIECES } from './brotherKit';
 import { BANK_ROOM } from './bankRoom';
 import { COURT_PIECES } from './courtKit';
 import { JAIL_PIECES } from './jailKit';
@@ -19,6 +20,7 @@ import { FUEL_PIECES } from './fuelPlace';
 import { PLAZA_PIECES } from './plazaPlace';
 import { ODDBALL_PIECES } from './setOddball';
 import { PUMP_PIECES } from './pumpCallKit';
+import { DONUT_PIECES } from './donutKit';
 import { HOME_PIECES } from './homeKit';
 import { HILL_PIECES } from './hillPlace';
 import { RACCOON_PIECES } from './raccoonPlace';
@@ -384,6 +386,8 @@ const PIECES: Record<string, Make> = {
   ...FIRE_PIECES,
   ...PUMP_PIECES,
   ...HOME_PIECES,
+  ...BROTHER_PIECES,
+  ...DONUT_PIECES,
   ...DIAPER_PIECES,
   ...SLUMP_PIECES,
   ...RAIL_PIECES,

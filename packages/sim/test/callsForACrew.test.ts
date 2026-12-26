@@ -10,10 +10,10 @@ import { contentFolder } from './content';
 /** From before the rule. Take a call off this list when it is given something; never add one. */
 const OLDER = `
   aftermath-drive-through aftermath-receipt birch-produce cartel-shootout case-karaoke-night gamer-welfare
-  drunk-disorderly free-refill grill-incident noise-complaint spin-cycle aftermath-flip-flops aftermath-gnomes alley-prowler bake-sale bank-heist barricaded-man
+  drunk-disorderly free-refill grill-incident noise-complaint spin-cycle aftermath-flip-flops aftermath-gnomes alley-prowler bake-sale
   case-bake-sale-cartel case-captains-father case-chiefs-parking-spot case-complaint-unit-12 case-do-not-disturb
   case-duck-pond-accords case-hoa-standoff case-influencer-hostage case-last-cruller case-mailbox-bandit
-  case-pump-three case-the-will case-union-party checkout-time data-center donut-heist end-of-the-pier
+  case-pump-three case-the-will case-union-party checkout-time data-center end-of-the-pier
   evidence-return flamingo-violation gas-station-armed hedge-feud motel-noise park-streaker person-in-crisis
   pump-dispute report-an-officer robbery-in-progress room-four shoplifter slumped-driver stuck-at-crossing
   test-drive traffic-stop unit-13 welfare-check
@@ -50,7 +50,7 @@ describe('every new call has something for a crew', () => {
   });
 
   it('the old list only gets shorter', () => {
-    expect(OLDER.length).toBeLessThanOrEqual(52);
+    expect(OLDER.length).toBeLessThanOrEqual(49);
     const ids = CALLS.map((c) => c.id);
     expect(OLDER.filter((id) => !ids.includes(id) || has(CALLS.find((c) => c.id === id)!.text))).toEqual([]);
   });

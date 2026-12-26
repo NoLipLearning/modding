@@ -18,9 +18,11 @@ const PALMS =
  * a licence, a trunk, a spike strip, a climb, getting a partner up).
  */
 export type OfficerAct = {
-  kind: 'windup' | 'hook' | 'shove' | 'reach' | 'jump' | 'point' | 'palm';
+  kind: 'windup' | 'hook' | 'shove' | 'reach' | 'jump' | 'point' | 'palm' | 'show';
   hand: 'L' | 'R';
   t: number;
+  /** What is in that hand meanwhile (carryKit.ts). */
+  holds?: string;
 };
 
 const HANDS_ON = new Set<SimEvent['type']>([
@@ -28,6 +30,7 @@ const HANDS_ON = new Set<SimEvent['type']>([
   'pulled',
   'critterOff',
   'heave',
+  'wiped',
   'cuffed',
   'aid',
   'bandaged',
@@ -55,6 +58,9 @@ export function actOf(e: SimEvent): { oi: number; act: OfficerAct } | null {
       : PALMS.includes(e.hands ?? e.do ?? '')
         ? 'palm'
         : null;
+    // Something held up for him to see: long enough for him to see it.
+    if (e.hands === 'plant' || e.hands === 'plantTip')
+      return { oi, act: { kind: 'show', hand: 'R', t: e.t, holds: 'deskPlant' } };
     return kind && { oi, act: { kind, hand: 'L', t: e.t } };
   }
   if (HANDS_ON.has(e.type) || (e.type === 'k9' && e.result === 'pet'))
@@ -66,8 +72,10 @@ const SHOVE = POSES.offAim.map((v, k) => (k === 8 || k === 11 ? -0.15 : k === 6 
 const JUMP = POSES.offLow.map((v, k) => (k === 6 || k === 9 ? -1.9 : k === 7 ? 0.6 : k === 10 ? -0.6 : v));
 const POINT = POSES.offLow.map((v, k) => (k === 6 ? -1.35 : k === 7 ? 0 : k === 8 ? -0.25 : v));
 const PALM = POSES.offLow.map((v, k) => (k === 6 ? -0.75 : k === 7 ? 0.35 : k === 8 ? -1.0 : v));
+/** The right arm out ahead, for what it holds. */
+const SHOW = POSES.offLow.map((v, k) => (k === 9 ? -0.95 : k === 10 ? -0.25 : k === 11 ? -0.6 : v));
 
-const LONG: Record<OfficerAct['kind'], number> = {
+export const ACT_LONG: Record<OfficerAct['kind'], number> = {
   windup: 0.6,
   hook: 0.45,
   shove: 0.5,
@@ -75,6 +83,7 @@ const LONG: Record<OfficerAct['kind'], number> = {
   jump: 0.45,
   point: 0.95,
   palm: 1.1,
+  show: 3.6,
 };
 
 function targetOf(a: OfficerAct): readonly number[] {
@@ -84,6 +93,7 @@ function targetOf(a: OfficerAct): readonly number[] {
   if (a.kind === 'jump') return JUMP;
   if (a.kind === 'point') return POINT;
   if (a.kind === 'palm') return PALM;
+  if (a.kind === 'show') return SHOW;
   return POSES.reach;
 }
 
@@ -95,7 +105,7 @@ export function actPose(
 ): readonly number[] {
   if (!act) return base;
   const k = now - act.t;
-  const len = LONG[act.kind];
+  const len = ACT_LONG[act.kind];
   if (k < 0 || k > len) return base;
   const w = Math.min(1, k / 0.08, (len - k) / (len * 0.2));
   const to = targetOf(act);

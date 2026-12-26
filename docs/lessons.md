@@ -401,3 +401,12 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
   coming straight back. The first version waited for the truck to arrive before anybody could roll the man over, so two officers stood and watched.
 - A left hand in `gestureKeys.ts` is written as a right one in a mirror: a positive x is to the LEFT. With a minus it lands on top of the right hand and looks missing.
 - Powder and spray that come in a stream need thin puffs: ten at 0.42 on top of each other were a solid white ball (`thick` in `sprayMist.ts`).
+- **A second F press in a hold was a takedown** (Dec 26, bank heist): officers keep pressing while they wait for the rest, and the press after the hold threw the man on the floor.
+  `handsOnHim` in `scene.ts` swallows it. Any new job with F near a suspect needs the same, and only a film of the whole crew showed it.
+- To show a thing in the player's hand for a line, add a hand move that `holds` it (`plant` in `gestureKeys.ts`, `handProps.ts`) and write `officer:plant` in the line's `acting`.
+- **What is done twice in a test can hide a step that never happens** (Dec 26): with the third hand on him while he was still talking, the hold began again from nothing, for as long as they
+  pressed. The test had the third officer wait 3.5 seconds, so it passed. "The Eighty Dollar Ticket" had it too. Test a co-op step at the worst moment as well as at a polite one.
+- **A call built on another takes its new goals and triggers with it** (Dec 26): `checkout-time` and `hedge-feud` got the barricaded man's window and boots. Set each new one to `null` there.
+- Something to pick up within 1.5 m of a door takes the F press away from the door. Put it further off (`stickyDoor.test.ts` caught it).
+- Somebody talking behind a shut door pokes his fingers through it with every gesture. Give him `"arms": "onHead"` until it opens.
+- A trigger's line is dropped while a scene is talking. If the line matters, write it into the scene.

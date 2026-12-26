@@ -24,6 +24,8 @@ export function talkAt(
   more: Partial<WorldOpts> = {},
   /** Every door on the way is already open (kicked in, or a shop's). */
   doorsOpen = false,
+  /** Things already picked up on the way in (their flags). */
+  found: readonly string[] = [],
   /** Stops as soon as someone has said this. */
   until?: string,
 ): World {
@@ -35,6 +37,7 @@ export function talkAt(
     storyVars: { record },
     ...more,
   });
+  w.mission.flags.push(...found);
   if (doorsOpen) for (const d of Object.values(w.doors)) Object.assign(d, { open: true, locked: false });
   // Until a scene with the main person is over (a word with a bystander on the way in doesn't count).
   const scenes = callOf(id).scenes ?? [];
@@ -88,6 +91,8 @@ interface Way {
   doorsOpen?: boolean;
   /** Choices that only come up when something outside the talk happens first. */
   except?: string[];
+  /** Things to pick up that give choices of their own: what has been found already, a different set in each play. */
+  found?: string[][];
   /** Plays in a row that find nothing new before it gives up (more where somebody only sometimes turns up). */
   patience?: number;
 }
@@ -158,6 +163,7 @@ export function neverReached(id: string, sceneId: string, how: Way = {}): string
         ...how.more?.[run % how.more.length],
       },
       how.doorsOpen,
+      how.found?.[run % how.found.length],
     );
     const heard = new Set(w.events.flatMap((e) => ('text' in e && e.text ? [e.text] : [])));
     for (const key of said) {

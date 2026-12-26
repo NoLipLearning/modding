@@ -5,7 +5,8 @@
  * The whole listing, replies made up while playing included, is still `npm run voices` (slow).
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { IncidentSchema, lineKey } from '../packages/shared/src/index';
+import { buildCatalog, IncidentSchema, lineKey } from '../packages/shared/src/index';
+import { contentFolder } from '../packages/sim/test/content';
 
 type Line = { voice: string; key: string; text: string; slots?: string[] };
 const read = <T>(p: string): T => JSON.parse(readFileSync(p, 'utf8')) as T;
@@ -16,7 +17,10 @@ const BATCH = 'tools/voice-studio/next-batch.json';
 const id = process.argv[2]!;
 // A Real Call is named by its id, `real-in-use`, and its file is `content/real/in-use.json`.
 const real = `content/real/${id.replace(/^real-/, '')}.json`;
-const inc = IncidentSchema.parse(read(existsSync(real) ? real : `content/incidents/${id}.json`));
+// An ordinary call leaves out what every call has in common, so it is read the way the game reads it.
+const inc = existsSync(real)
+  ? IncidentSchema.parse(read(real))
+  : buildCatalog(contentFolder('levels'), contentFolder('incidents')).incidents.find((i) => i.id === id)!;
 const lines = read<Line[]>(`${V}lines.json`);
 const waiting = read<string[]>(`${V}waiting.json`);
 const clips = JSON.stringify(read(`packages/client/public/voice/index.json`));
