@@ -48,6 +48,7 @@ import { talkedOut } from '../scene';
 import { endDoing, layBeats, stageTick, turnToTalk, walkedFor } from '../stage';
 import { shotAtWheel } from '../stopCar';
 import { inPile, updatePile } from '../driver/pile';
+import { PULL, pulledTo, updatePull } from '../driver/pull';
 import { seedOf, staggerPose, swayTo, twitchPose } from '../unsteady';
 
 const RADIUS = 0.28;
@@ -254,6 +255,7 @@ const idleLines = (world: World, c: Civilian): readonly string[] =>
 /** One tick for every civilian: react, walk, pose. */
 export function updateCivilians(world: World): void {
   const aid = chooseHelper(world, sceneSafe, lineOfSight);
+  updatePull(world);
   updatePile(world);
   for (const c of world.civilians) {
     c.t += DT;
@@ -274,7 +276,8 @@ export function updateCivilians(world: World): void {
     if (gag && near && !world.events.some((e) => e.type === 'twist' && e.id === 'gag' && e.text === gag))
       world.events.push({ t: world.t, type: 'twist', id: 'gag', text: gag });
     const pace = c.sore ? LIMP_PACE : 1;
-    const piled = c.state === 'idle' && !blind ? inPile(world, c) : null;
+    const drag = pulledTo(world, c.id);
+    const piled = (c.state === 'idle' || (drag && c.state === 'argue')) && !blind ? inPile(world, c) : null;
     let target = POSES.idle;
     let yawT = c.yaw;
     if (aid?.helper === c && (c.state === 'idle' || c.state === 'cower')) {
@@ -283,7 +286,9 @@ export function updateCivilians(world: World): void {
     } else if (piled) {
       target = piled.pose;
       yawT = piled.yaw;
-      if (piled.to) yawT = walkStep(world, c.pos, [{ ...piled.to, y: c.pos.y }], WALK, RADIUS).yaw;
+      if (piled.to)
+        yawT = walkStep(world, c.pos, [{ ...piled.to, y: c.pos.y }], drag ? PULL.speed : WALK, RADIUS).yaw;
+      if (drag && piled.to) yawT = piled.yaw;
     } else if (!blind)
       switch (c.state) {
         case 'idle': {
@@ -330,7 +335,7 @@ export function updateCivilians(world: World): void {
           break;
       }
     const d = world.driver;
-    if (d.brawl === c.id && (c.state === 'idle' || c.state === 'argue')) {
+    if (!piled && d.brawl === c.id && (c.state === 'idle' || c.state === 'argue')) {
       // In the fight: squared up to the suspect, reeling when a punch lands.
       yawT = Math.atan2(d.pos.x - c.pos.x, d.pos.z - c.pos.z);
       target = c.stagger > 0 ? mix(POSES.agitated, POSES.kneel, 0.35) : POSES.agitated;

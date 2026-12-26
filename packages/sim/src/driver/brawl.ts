@@ -6,6 +6,9 @@ import { DT, type World } from '../types';
 import { chase, driverSay } from './actions';
 import { windingUp, windupReady, windupSeconds } from '../tells';
 import { freshLine } from './lines';
+import { raiseFlag } from '../mission';
+import { HAULED } from './pile';
+import { isHeld, PULL, pulledApart, pulledTo, takesAll } from './pull';
 
 /**
  * A fight the officer walks in on (a bar fight's `brawlWith`): the suspect is on the other man,
@@ -49,15 +52,25 @@ export function brawl(world: World, dist: number): { pose: number[]; yaw: number
     !c ||
     !civActive(c) ||
     c.state === 'walk' ||
-    !o.alive ||
-    d.lastCmd > 0 ||
-    dist < SEPARATE_M ||
-    (d.brawlSeenAt >= 0 && world.t - d.brawlSeenAt > NOTICE_S);
+    (takesAll(world)
+      ? pulledApart(world)
+      : !o.alive ||
+        d.lastCmd > 0 ||
+        dist < SEPARATE_M ||
+        (d.brawlSeenAt >= 0 && world.t - d.brawlSeenAt > NOTICE_S));
   if (over) {
     endBrawl(world);
     return null;
   }
   const face = Math.atan2(c.pos.x - d.pos.x, c.pos.z - d.pos.z);
+  const drag = pulledTo(world, 'driver');
+  if (drag && isHeld(world, 'driver')) {
+    const to = { x: drag.x, y: d.pos.y, z: drag.z };
+    if (dist2d(to, d.pos) > 0.15) chase(world, to, PULL.speed);
+    return { pose: HAULED, yaw: face };
+  }
+  // The other man is behind an officer: nobody to hit, so he only squares up.
+  if (isHeld(world, c.id)) return { pose: POSES.agitated, yaw: face };
   if (dist2d(c.pos, d.pos) > REACH_M) {
     return { pose: POSES.agitated, yaw: chase(world, c.pos, 1.6) };
   }
@@ -79,8 +92,9 @@ export function brawl(world: World, dist: number): { pose: number[]; yaw: number
 }
 
 /** Broken up: he turns on the officer, and the call's reach beat starts counting. */
-function endBrawl(world: World): void {
+export function endBrawl(world: World): void {
   const d = world.driver;
+  raiseFlag(world, 'brokenUp');
   d.brawl = null;
   d.punchT = 0;
   d.fireCd = 0;

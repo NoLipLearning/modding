@@ -8,6 +8,7 @@ import { geometryNow } from '../stopCar';
 import type { Civilian, World } from '../types';
 import { runAct } from '../stage';
 import { windingUp } from '../tells';
+import { isHeld, pulledTo } from './pull';
 
 /**
  * The rest of a bar fight (Eric, Dec 24: "more intense and closer together"): whoever has `brawls` in the call is
@@ -44,7 +45,7 @@ export type Pile = {
 };
 
 // The arm is out far enough that the fish never goes through its owner's own face (pile.qa.test.ts).
-const GUARD = pose({
+export const GUARD = pose({
   hipsY: 0.92,
   spineX: 0.18,
   spineY: -0.25,
@@ -92,6 +93,23 @@ const HURT = pose({
   elR: -0.5,
   elL: -1.9,
   shRz: -0.9,
+});
+
+/** Leaning back into it against somebody's grip, both arms out at the other man. */
+export const HAULED = pose({
+  hipsY: 0.93,
+  spineX: 0.28,
+  spineY: 0.2,
+  headX: -0.15,
+  shRx: -1.25,
+  shRz: -0.35,
+  elR: -0.35,
+  shLx: -0.95,
+  shLz: 0.4,
+  elL: -0.6,
+  kneeL: 0.35,
+  hipLx: -0.35,
+  kneeR: 0.15,
 });
 
 /** What each of them got hold of, by the order they stand in. */
@@ -167,7 +185,8 @@ function next(world: World, p: Pile): { by: string; to: string } | undefined {
     const t = turns[(p.n + i) % 4];
     if (!t) continue;
     const [by, to] = t as [string, string];
-    if (!ready(world, by) || (p.spots[to] && !ready(world, to))) continue;
+    if (!ready(world, by) || isHeld(world, by) || isHeld(world, to)) continue;
+    if (p.spots[to] && !ready(world, to)) continue;
     // Not across the big man's own punch.
     if (!p.spots[to] && (windingUp(world.driver, 'swing') || world.driver.punchT > 0)) continue;
     p.n += i;
@@ -278,6 +297,18 @@ export function inPile(
   c: Civilian,
 ): { pose: number[]; yaw: number; to?: { x: number; z: number }; k: number } | null {
   const p = world.pile;
+  const drag = pulledTo(world, c.id);
+  if (drag && !c.scared) {
+    // Hauled off by an officer, still looking at whoever he was hitting; or on his way back to it.
+    const off = Math.hypot(drag.x - c.pos.x, drag.z - c.pos.z);
+    const d = world.driver.pos;
+    return {
+      pose: isHeld(world, c.id) ? HAULED : GUARD,
+      yaw: Math.atan2(d.x - c.pos.x, d.z - c.pos.z),
+      ...(off > 0.12 ? { to: drag } : {}),
+      k: 8,
+    };
+  }
   const spot = p?.spots[c.id];
   if (!p || p.over || !spot || !world.driver.brawl || c.scared) return null;
   const [a, b] = Object.keys(p.spots);

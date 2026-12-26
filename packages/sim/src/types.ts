@@ -1050,6 +1050,8 @@ export type World = {
   reels?: Record<string, Reel>;
   /** Everybody else in the bar fight (`driver/pile.ts`). */
   pile?: Pile;
+  /** Who has been dragged out of it, and by which officer (`driver/pull.ts`). */
+  pull?: import('./driver/pull').Pull;
   /** People sneaking out past a big crew, and which of its strangers have come (`crew.ts`). */
   crew?: import('./crew').Crew;
   strangers?: number[];
