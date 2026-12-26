@@ -913,6 +913,11 @@ export function createPlay(d: PlayDeps) {
       case 'soaked':
         if (e.man === undefined && mine(e)) wetAt = e.t;
         break;
+      case 'emsShock':
+        // Your hand was on him.
+        if (e.got.includes(`officer:${net ? net.me : 0}`))
+          input.kick(0.08 * d.settings.camFx, (Math.random() - 0.5) * 0.16 * d.settings.camFx);
+        break;
       case 'yell':
         // A word or two of it at a time, and never over what somebody in the call is saying.
         if (
