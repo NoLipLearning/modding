@@ -1,6 +1,15 @@
-import { readFileSync } from 'node:fs';
+import { copyFileSync, readFileSync } from 'node:fs';
 import { expect, openGame, test } from './fixtures';
+import type { Page } from '@playwright/test';
 import { armedRun } from './helpers';
+
+/** How loud the sound of a saved clip gets (0 to 1), read back out of the finished file. */
+const loudest = (page: Page, bytes: Buffer) =>
+  page.evaluate(async (data) => {
+    const raw = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+    const sound = await new OfflineAudioContext(1, 1, 48_000).decodeAudioData(raw.buffer);
+    return sound.getChannelData(0).reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+  }, bytes.toString('base64'));
 
 const silentSpeech = () => {
   if (window.speechSynthesis) window.speechSynthesis.speak = () => undefined;
@@ -29,6 +38,9 @@ test('Share clip on the review renders the best moment and downloads a video', a
   expect(bytes.length).toBeGreaterThan(2000);
   if (file.suggestedFilename().endsWith('.webm'))
     expect([...bytes.subarray(0, 4)]).toEqual([0x1a, 0x45, 0xdf, 0xa3]);
+  // Clips used to be saved with no sound at all.
+  expect(await loudest(page, bytes)).toBeGreaterThan(0.03);
+  if (process.env.CLIP_SHOTS) copyFileSync(path, `${process.env.CLIP_SHOTS}clip.webm`);
   await expect(page.locator('#clipDone')).toBeVisible();
   await expect(page.locator('#clipDone')).toHaveAttribute('data-ok', 'true');
   await page.screenshot({ path: 'test-results/clip-done.png' });
@@ -209,7 +221,6 @@ test('when the video cannot be made it says so and offers the moment as a pictur
   await expect(done).toHaveAttribute('data-ok', 'true');
   await expect(done).toContainText('Picture saved');
   if (process.env.CLIP_SHOTS) {
-    const { copyFileSync } = await import('node:fs');
     copyFileSync((await file.path())!, `${process.env.CLIP_SHOTS}clip-still.png`);
   }
   await page.getByRole('button', { name: 'Back', exact: true }).click();
@@ -286,6 +297,7 @@ test('the shift report saves the best moments of the shift, then the end-of-shif
   const file = await dl;
   expect(file.suggestedFilename()).toMatch(/^paid-leave-pd-shift-(vertical|reel)\.(webm|mp4)$/);
   expect(readFileSync((await file.path())!).length).toBeGreaterThan(2000);
+  expect(await loudest(page, readFileSync((await file.path())!))).toBeGreaterThan(0.005);
   await expect(page.locator('#clipDone')).toHaveAttribute('data-ok', 'true');
   await expect(page.locator('#clipDone')).toContainText('1 best moment');
   await page.getByRole('button', { name: 'Back', exact: true }).click();

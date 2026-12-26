@@ -9,7 +9,7 @@ import { medicSay } from './emsCare';
 import { hurtCritter } from './critters';
 import { burning, lightFire } from './fires';
 import { hurtDog } from './k9Hurt';
-import { radio } from './mission';
+import { say } from './dialogue/floor';
 import { createRng } from './rng';
 import { carPoint, outOf } from './vehicle';
 import type { Vehicle, World } from './types';
@@ -24,14 +24,22 @@ import type { Vehicle, World } from './types';
 export const BOOM = 0.05;
 /** How far the bang throws people (m). */
 export const BLAST = 9;
-/** Far enough from where it was parked, and how long after that it goes anyway (s). */
-const AWAY = 7;
-const AWAY_OFFICER = 18;
-const ANYWAY = 8;
+/**
+ * Well down the road from where it was parked (Eric, Dec 26: "make sure it explodes a little further down the
+ * road"). A road that ends first, or something in its way for this long (s): where it is by then, if that is far
+ * enough at all. Somebody in its way where it was parked: it waits for them, fuse and all.
+ */
+export const AWAY = 28;
+const AWAY_OFFICER = 34;
+const ANYWAY = 16;
+export const LEAST = 14;
 /** An officer inside it comes out of it with at least this much health. */
 const FLOOR_HP = 12;
 /** The wreck is towed once nobody is looking and it is out, after this long (s). */
 const TOW_S = 40;
+
+/** The bang gets a moment to itself before dispatch says it (s). */
+const BEAT = 0.8;
 
 /** Whether the one that was called at `n` goes up, for this chance of it. */
 export const blowsUp = (seed: number, n: number, chance: number): boolean =>
@@ -68,6 +76,11 @@ export function updateBooms(world: World): void {
   for (const car of world.cars.slice()) {
     if (car.wreck !== undefined) {
       const age = world.t - car.wreck;
+      if (car.news && age >= BEAT) {
+        // Whatever dispatch was in the middle of can wait: this is the news.
+        say(world, { type: 'radio', text: car.news, urgent: true }, { how: 'cut' });
+        delete car.news;
+      }
       const lit = world.fires?.some((f) => f.on === car.id && burning(f));
       if (age > TOW_S && !lit && !inSight(world, car.pos, 90)) world.cars.splice(world.cars.indexOf(car), 1);
       continue;
@@ -75,9 +88,12 @@ export function updateBooms(world: World): void {
     const f = car.fuse;
     if (!f || world.t < f.at) continue;
     const officer = car.seats[0]! >= 0;
-    if (Math.hypot(car.pos.x - f.from.x, car.pos.z - f.from.z) > (officer ? AWAY_OFFICER : AWAY))
-      goUp(world, car);
-    else if (!officer && world.t > f.at + ANYWAY) goUp(world, car);
+    const gone = Math.hypot(car.pos.x - f.from.x, car.pos.z - f.from.z);
+    if (gone > (officer ? AWAY_OFFICER : AWAY)) goUp(world, car);
+    else if (!officer && (f.end || world.t > f.at + ANYWAY)) {
+      if (gone > LEAST) goUp(world, car);
+      else if (f.end) delete car.fuse;
+    }
   }
   const e = world.ems;
   if (!e?.blown || e.blown.said || e.phase === 'gone') return;
@@ -136,5 +152,5 @@ function goUp(world: World, car: Vehicle): void {
   }
   const lit = lightFire(world, { x: car.pos.x, y: 2.1, z: car.pos.z, size: 0.9, cause: 'car' });
   if (lit) lit.on = car.id;
-  radio(world, RADIO[f.say]!);
+  car.news = RADIO[f.say]!;
 }

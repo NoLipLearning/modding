@@ -254,6 +254,8 @@ const LEG_PARTS: Partial<Record<WornOn, JointName>> = {
 const NOD = 0.4;
 /** From where a car stands to the underside of its roof, less a finger's width. */
 export const HEADROOM = CAR_ROOF - 0.07 - 0.015;
+/** From where somebody sits in a car back to the front of the seat back and headrest: the same in every car (metres). */
+export const SEAT_BACK = 0.31;
 
 export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanView {
   const life = createLife(++made * 7919);
@@ -417,6 +419,59 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       });
     crowned = { of, hat: !!hats.length, r };
     return r;
+  };
+  let skull: { of: THREE.BufferGeometry; hat: boolean; at: THREE.Vector3[] } | null = null;
+  /** The points that stick out furthest on the head and hat, all the way round, from the neck joint. */
+  const outline = (): THREE.Vector3[] => {
+    const of = sculpt.head.geometry;
+    const hats = wear.loose.filter((l) => l.what === 'hat' && l.obj.parent === l.home).map((l) => l.obj);
+    if (skull?.of === of && skull.hat === !!hats.length) return skull.at;
+    root.updateMatrixWorld(true);
+    const back = neck.matrixWorld.clone().invert();
+    const all: THREE.Vector3[] = [];
+    for (const o of [sculpt.head, ...hats])
+      o.traverse((x) => {
+        const at = (x as THREE.Mesh).isMesh ? (x as THREE.Mesh).geometry.attributes.position : undefined;
+        if (!at) return;
+        const to = back.clone().multiply(x.matrixWorld);
+        for (let i = 0; i < at.count; i++)
+          all.push(new THREE.Vector3().fromBufferAttribute(at, i).applyMatrix4(to));
+      });
+    const far = new Set<THREE.Vector3>();
+    for (let i = 0; i < 16; i++)
+      for (let j = -2; j <= 2; j++) {
+        const [a, b] = [(i / 16) * Math.PI * 2, j * 0.4];
+        const way = new THREE.Vector3(Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b));
+        let best = all[0];
+        for (const p of all) if (best && p.dot(way) > best.dot(way)) best = p;
+        if (best) far.add(best);
+      }
+    skull = { of, hat: !!hats.length, at: [...far] };
+    return skull.at;
+  };
+  const inSeat = new THREE.Matrix4();
+  const spot = new THREE.Vector3();
+  /** How far the head is into the seat behind it (metres; below 0 is clear of it). */
+  const intoSeat = (): number => {
+    neck.updateWorldMatrix(true, false);
+    inSeat.copy(root.matrixWorld).invert().multiply(neck.matrixWorld);
+    let z = 9;
+    for (const p of outline()) z = Math.min(z, spot.copy(p).applyMatrix4(inSeat).z);
+    return -z * BODY_SCALE - SEAT_BACK;
+  };
+  /** A seat stops whoever leans back in it: the back comes up straight, then the head tips forward. */
+  const againstSeat = () => {
+    for (const [part, most] of [
+      [spine, Math.max(0, -spine.rotation.x)],
+      [neck, NOD],
+    ] as const) {
+      const from = part.rotation.x;
+      for (let i = 0; i < 4; i++) {
+        const deep = intoSeat();
+        if (deep < 0.002) return;
+        part.rotation.x = Math.min(from + most, part.rotation.x + deep / (part === spine ? 0.75 : 0.35));
+      }
+    }
   };
   const digs: { pivot: JointName; x: number; y: number; z: number; r: number; seed: number }[] = [];
 
@@ -1089,6 +1144,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       const dt = t - sunkAt;
       sunkAt = t;
       if (inCar) {
+        againstSeat();
         const top = neck.getWorldPosition(new THREE.Vector3()).y + crown() * BODY_SCALE;
         sunk = Math.max(0, top - root.position.y - HEADROOM);
       } else if (sunk) sunk = dt < 0 || dt > 0.5 ? 0 : Math.max(0, sunk - dt * 0.4);

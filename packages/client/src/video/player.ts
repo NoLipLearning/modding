@@ -49,11 +49,12 @@ import { createCameraRig } from '../camera/rig';
 import { rideOf } from '../camera/ride';
 import { pelletShots } from '../render/pellets';
 import { say, sayMic, stopSpeech } from '../audio/speech';
-import { actorReaction, resetReactions } from '../audio/clips';
+import { actorReaction, playPcm, resetReactions } from '../audio/clips';
 import { replayVoice, voiceFor } from '../mic/store';
 import { createReplayVoices } from './replayVoices';
 import { heardFor, rememberHeard } from './heardLines';
-import { setListener, setSilenced, sfx } from '../audio/sfx';
+import { gameAudioStream, setListener, setSilenced, sfx } from '../audio/sfx';
+import { createClipTape, type ClipTape } from '../audio/clipTape';
 import { incidentById, levelById } from '../content';
 import { speakerName, type Caption } from '../hud/draw';
 import type { GameRenderer } from '../render/renderer';
@@ -69,7 +70,7 @@ import { canExport, createExporter } from './export';
 import { CUTAWAY_EVERY, createCutaway } from './cutaway';
 import { dogShot } from './dogCam';
 import { fallShot, placeSecurityCam, securityTag, type FixedShot } from './fixedCams';
-import { createClipEncoder } from './clipEncoder';
+import { createClipEncoder, type ClipEncoder } from './clipEncoder';
 import { createChestReplay } from './chestReplay';
 import type { SprayMist } from '../render/sprayMist';
 import type { TaserWires } from '../render/taserWires';
@@ -151,7 +152,7 @@ const BODY_SAMPLES = [
 export function createVideoPlayer(d: VideoDeps) {
   const rig = createCameraRig();
   const tools = createChestReplay(d);
-  const exporter = createExporter(d.screen);
+  const exporter = createExporter(d.screen, gameAudioStream);
   const partyMusic = createPieceMusic();
   const pieceSounds = createPieceSounds();
   const fireSound = createFireSound();
@@ -429,6 +430,40 @@ export function createVideoPlayer(d: VideoDeps) {
     },
     skip: (e) => !!ownVoice(e) && replayVoice() !== 'game',
   });
+  /** The sound of the clip being made, if it gets any. */
+  let tape: ClipTape | null = null;
+  /** Draws one frame of a clip's footage, `at` seconds into the clip, and puts what it sounds like on the tape. */
+  async function clipFrame(at: number, stopped: () => boolean, draw: () => void): Promise<void> {
+    if (!tape) return draw();
+    await tape.to(at);
+    // Somebody pressed Watch meanwhile: the scene and the voices are his now.
+    if (stopped()) throw new DOMException('Clip cancelled', 'AbortError');
+    tape.run(() => {
+      draw();
+      voices.update(t, !darkAt(rec!.events, t), pace(t) === 1, false);
+    });
+    await tape.settled();
+  }
+  /** The footage of a clip is over: people stop talking, and a last bang rings out under the card. */
+  function clipQuiet(): void {
+    tape?.run(() => {
+      voices.stop();
+      partyMusic.stop();
+      stopSpeech();
+    });
+    tape?.footage(false);
+  }
+  /** Ends the file with its sound. */
+  async function finishClip(enc: ClipEncoder) {
+    return enc.finish(await tape?.finish().catch(() => null));
+  }
+  /** `mine`: nothing else has started playing since, so what is still sounding is the clip's. */
+  function dropTape(own: ClipTape | null, mine: boolean): void {
+    own?.cancel();
+    if (!own || tape !== own) return;
+    if (mine) clipQuiet();
+    tape = null;
+  }
   /** The narrator talks until then (seconds on the wall clock): people are turned down under him. */
   let narrating = 0;
   function narrate(text: string, urgent = false): void {
@@ -513,7 +548,10 @@ export function createVideoPlayer(d: VideoDeps) {
     else if (e.type === 'cmd' || (e.type === 'ask' && e.spoken)) {
       // Mic mode: your own voice, as you said it on the call (or the game voice, or silence: the player's pick).
       const own = ownVoice(e);
-      if (own && replayVoice() === 'real') sayMic(e.text, own.clip);
+      if (own && replayVoice() === 'real') {
+        if (tape) playPcm(own.clip.samples, own.clip.rate, 1, e.text);
+        else sayMic(e.text, own.clip);
+      }
     } else if (e.type === 'crash' || e.type === 'rammed') sfx.crash({ ...e.pos, y: 1 });
     else if (e.type === 'emsBoom') boomSound(e);
     else if (e.type === 'carGlass') sfx.carGlass(e.p);
@@ -654,6 +692,7 @@ export function createVideoPlayer(d: VideoDeps) {
   /** Plays a recording; on a co-op call, from bodycam `startCam` (your own). */
   function start(r: Recording, rv: Review, startCam = 0, quiet = false): void {
     runs++;
+    partyMusic.stop();
     part = null;
     pendingImpact.length = 0;
     rec = r;
@@ -827,6 +866,8 @@ export function createVideoPlayer(d: VideoDeps) {
     paused = false;
     setSilenced(true);
     hush();
+    partyMusic.stop();
+    const sound = (tape = enc.takesSound ? createClipTape(total / fps) : null);
     try {
       const clock = callClock(plan.clockJumps ?? [], start, plan.clock);
       for (let i = 0; i < nTitle; i++) {
@@ -844,11 +885,18 @@ export function createVideoPlayer(d: VideoDeps) {
         await push();
       }
       seek(start);
+      if (tape) {
+        await tape.to(idx / fps);
+        tape.footage(true);
+      }
       for (let i = 0; i < nClip; i++) {
-        if (i > 0) clipStep(1 / fps);
-        render(1 / fps);
+        await clipFrame(idx / fps, stopped, () => {
+          if (i > 0) clipStep(1 / fps);
+          render(1 / fps);
+        });
         await push();
       }
+      clipQuiet();
       for (let i = 0; i < nEnd; i++) {
         drawClipEnd(
           d.renderer.ctx,
@@ -857,12 +905,13 @@ export function createVideoPlayer(d: VideoDeps) {
         );
         await push();
       }
-      const { blob, ext } = await enc.finish();
+      const { blob, ext } = await finishClip(enc);
       return { blob, ext, seconds: total / fps };
     } catch (e) {
       enc.cancel();
       throw e;
     } finally {
+      dropTape(sound, runs === mine);
       clipMode = false;
       setSilenced(false);
       if (saved.wasActive && runs === mine) {
@@ -922,6 +971,8 @@ export function createVideoPlayer(d: VideoDeps) {
     clipMode = true;
     setSilenced(true);
     hush();
+    partyMusic.stop();
+    const sound = (tape = enc.takesSound ? createClipTape(total / fps) : null);
     try {
       for (const [k, p] of parts.entries()) {
         openPart(p, o.startCam ?? 0);
@@ -934,23 +985,31 @@ export function createVideoPlayer(d: VideoDeps) {
           await push();
         }
         seek(p.start);
+        if (tape) {
+          await tape.to(idx / fps);
+          tape.footage(true);
+        }
         for (let i = 0; i < lens[k]!; i++) {
-          if (i > 0) clipStep(pace(t) / fps);
-          render(1 / fps);
+          await clipFrame(idx / fps, stopped, () => {
+            if (i > 0) clipStep(pace(t) / fps);
+            render(1 / fps);
+          });
           await push();
         }
+        clipQuiet();
       }
       vText = { title: awards.title, footer: 'Paid Leave PD' };
       for (let i = 0; i < nAwards; i++) {
         drawAwardsCard(d.renderer.ctx, awards, i / fps, REEL_AWARDS_S);
         await push();
       }
-      const { blob, ext } = await enc.finish();
+      const { blob, ext } = await finishClip(enc);
       return { blob, ext, seconds: total / fps };
     } catch (e) {
       enc.cancel();
       throw e;
     } finally {
+      dropTape(sound, runs === mine);
       clipMode = false;
       part = null;
       setSilenced(false);

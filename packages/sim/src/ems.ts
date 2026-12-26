@@ -925,6 +925,11 @@ function leave(world: World, e: EmsCall, car: Vehicle | undefined): void {
   const far = e.part ? 44 : e.lane.length - 0.5;
   const been = world.t - e.since;
   if (gone < far && been < 22) return;
+  // As far as this road goes, and it still has to blow up: here, then, and not once it is out of the game.
+  if (car.fuse) {
+    car.fuse.end = true;
+    return;
+  }
   // Not taken off the road in front of somebody: on it goes while there is road and they can see it, and at
   // the end of the road it stands there until they look away.
   if (been < 45 && !e.again && inSight(world, car.pos, 90)) {
