@@ -71,6 +71,8 @@ export const out = {
   /** How far this spot is from the hair, beard or neckline here, and from the skin: their edge is where they meet. */
   over: 1,
   skin: 1,
+  /** On a shoe: which of its other colours that nearest edge belongs to (sole, lace, or the bare top of the foot). */
+  near: 0,
 };
 /** On while the clothes' picture is made (paint.ts): threads and edges too thin for the sculpt show then. */
 export const fine = { on: false };
@@ -515,12 +517,17 @@ const FRONT = new Map<string, Map<number, number>>();
 /** The body being sampled and its fronts: naming it afresh for each of 100,000 points cost more than the maths. */
 let frontOf: Variant | null = null;
 let fronts = new Map<number, number>();
+/** The height of the arm in the arm hole of a vest. */
+const ARM_Y = 1.47;
 function wearOver(x: number, y: number, z: number, v: Variant, t: number, shirt: number): number {
   const ax = Math.abs(x);
   let d = shirt;
   // A piece: inside `region` (negative inside) the surface stands `th` proud of the body.
+  // It rises over its last centimetre, so an edge is a clean line in the clothes' picture and not a step the
+  // sculpt's grid cuts into teeth (Eric, Dec 26: vests had ragged, pointed edges).
   const put = (region: number, th: number, slot: number) => {
-    const g = Math.max(t - th, region);
+    if (region >= 0) return;
+    const g = d + (t - th - d) * Math.min(1, 0.3 - region / 0.012);
     if (g < d) {
       d = g;
       out.slot = slot;
@@ -561,14 +568,18 @@ function wearOver(x: number, y: number, z: number, v: Variant, t: number, shirt:
   /** The outline of a patch pocket: `w` by `h` from its middle, a little rounded. */
   const pocket = (cx: number, cy: number, w: number, h: number) => rbox(x, y, 0, cx, cy, 0, w, h, 1, 0.012);
   // A sleeveless vest: the whole trunk from the belt up, cut away round the arms and the neck.
-  const vest = Math.max(
-    band(1.1, 1.575),
-    ax - 0.2 - Math.max(0, 1.44 - y) * 0.8, // the arm holes, in one line down to the side
-    y > 1.52 ? 0.11 - Math.hypot(x, z) : -1,
+  // The arm holes go round the arm: a flat cut down to the side left a point sticking out under each one.
+  const armhole = Math.min(
+    Math.max(ARM_Y - y, 0.218 - ax),
+    Math.max(0.15 - ax, Math.hypot(z, y - ARM_Y) - 0.075),
   );
+  const vest = Math.max(band(1.1, 1.575), -armhole, y > 1.52 ? 0.11 - Math.hypot(x, z) : -1);
+  /** Bare skin in the neck of a woman's top: nothing that is sewn on the shirt runs on over it. */
+  const skinHere = v.neckline ? 0.004 - opening(ax, y, z, v.neckline) : -1;
   switch (v.wear) {
     case 'hivis':
       put(vest, 0.012, Slot.wear);
+      if (!v.neckline) [out.over, out.skin] = [vest, 0]; // for a clean edge (edges.ts)
       for (const y0 of [1.2, 1.34]) put(Math.max(vest, band(y0, y0 + 0.035)), 0.017, Slot.wearLight);
       draw(ax < 0.007 && y > 1.1 && y < 1.53, Slot.wearDark); // zip
       draw(Math.abs(pocket(0.1, 1.44, 0.036, 0.04)) < 0.0025, Slot.wearDark);
@@ -592,6 +603,7 @@ function wearOver(x: number, y: number, z: number, v: Variant, t: number, shirt:
       // Open down the front in a V that shows the shirt.
       const open = (v.wear === 'biker' ? 0.05 : 0.03) + Math.max(0, y - 1.3) * 0.45 - ax;
       put(Math.max(vest, z > 0 ? open : -1), 0.012, Slot.wear);
+      if (!v.neckline) [out.over, out.skin] = [Math.max(vest, z > 0 ? open : -1), 0];
       if (v.wear === 'bartender')
         for (const by of [1.17, 1.24, 1.31]) lump(sph(x, y, z, 0.06, by, frontAt(y), 0.013), Slot.wearAccent);
       else {
@@ -646,10 +658,14 @@ function wearOver(x: number, y: number, z: number, v: Variant, t: number, shirt:
       break;
     }
     case 'cardigan':
-      put(Math.max(front, Math.abs(ax - 0.035) - 0.014, band(HEM_LOOSE, 1.585)), 0.009, Slot.topDark); // the button bands
+      put(
+        Math.max(front, Math.abs(ax - 0.035) - 0.014, band(HEM_LOOSE, 1.585), skinHere),
+        0.009,
+        Slot.topDark,
+      ); // the button bands
       put(Math.max(front, Math.abs(ax - 0.11) - 0.045, band(1.11, 1.19)), 0.008, Slot.topDark); // pockets
       draw(Math.abs(ax - 0.11) < 0.045 && Math.abs(y - 1.176) < 0.0025, Slot.topStitch);
-      for (let i = 0; i < 4; i++)
+      for (let i = v.neckline && opening(0.035, 1.455, 0.1, v.neckline) < 0 ? 1 : 0; i < 4; i++)
         lump(sph(x, y, z, 0.035, 1.47 - i * 0.09, frontAt(1.47 - i * 0.09), 0.013), Slot.wearLight);
       break;
     case 'western': {
@@ -855,6 +871,8 @@ function shoulderSdf(x: number, y: number, z: number, v: Variant): number {
   return skin;
 }
 
+/** How much further down a sleeve goes than its cuff was first drawn. */
+const CUFF = 0.026;
 function elbowSdf(x: number, y: number, z: number, v: Variant): number {
   const fore = cone(x, y, z, 0, 0.0, 0, 0, -0.29, 0.01, 0.063, 0.05);
   if (v.bare) {
@@ -862,23 +880,25 @@ function elbowSdf(x: number, y: number, z: number, v: Variant): number {
     return fore;
   }
   if (v.longSleeves) {
-    const sleeve = cone(x, y, z, 0, 0.0, 0, 0, -0.255, 0.008, 0.069, 0.058);
+    const cy = y + CUFF; // the cuff's own height
+    // Down to the hand: a ring of bare wrist showed between a fire coat and its glove.
+    const sleeve = cone(x, y, z, 0, 0.0, 0, 0, -0.255 - CUFF, 0.009, 0.069, 0.058);
     if (sleeve <= fore) {
       out.slot =
-        v.wear === 'turnout' && y < -0.15 && y > -0.2 ? Slot.wear : y < -0.222 ? Slot.topDark : Slot.top;
+        v.wear === 'turnout' && cy < -0.15 && cy > -0.2 ? Slot.wear : cy < -0.222 ? Slot.topDark : Slot.top;
       if (fine.on) {
         const a = Math.atan2(x, z) * 0.065; // round the arm; the outside is at 0.1
         if (v.wear === 'suit') {
-          out.slot = y < -0.247 ? Slot.wearLight : Slot.top; // the shirt's cuff looks out
-          if (Math.hypot(a - 0.1, ((y + 0.247) % 0.02) + 0.01) < 0.0058 && y < -0.18 && y > -0.244)
+          out.slot = cy < -0.247 ? Slot.wearLight : Slot.top; // the shirt's cuff looks out
+          if (Math.hypot(a - 0.1, ((cy + 0.247) % 0.02) + 0.01) < 0.0058 && cy < -0.18 && cy > -0.244)
             out.slot = Slot.wearDark;
-        } else if (v.wear === 'turnout' && y < -0.166 && y > -0.184) out.slot = Slot.wearLight;
+        } else if (v.wear === 'turnout' && cy < -0.166 && cy > -0.184) out.slot = Slot.wearLight;
         else if (v.vest || v.wear === 'western' || v.wear === 'workwear' || v.wear === 'quilted') {
-          if (Math.hypot(a - 0.1, y + 0.238) < 0.0065)
+          if (Math.hypot(a - 0.1, cy + 0.238) < 0.0065)
             out.slot = Slot.wearLight; // the cuff's button
-          else if (Math.abs(a - 0.116) < 0.002 && y < -0.17) out.slot = Slot.topStitch;
-        } else if (v.wear === 'robe' && Math.abs(y + 0.212) < 0.0025) out.slot = Slot.topStitch;
-        if (v.wear === 'quilted' && y > -0.222) plaid(a, y * 0.8);
+          else if (Math.abs(a - 0.116) < 0.002 && cy < -0.17) out.slot = Slot.topStitch;
+        } else if (v.wear === 'robe' && Math.abs(cy + 0.212) < 0.0025) out.slot = Slot.topStitch;
+        if (v.wear === 'quilted' && cy > -0.222) plaid(a, y * 0.8);
       }
       return sleeve;
     }
@@ -1018,12 +1038,32 @@ function shoeSdf(x: number, h: number, z: number, kind: Shoe): number {
   }
   // The sole: a slab with a proud edge.
   const sole = Math.max(plan - l.welt, h - lip, -h);
+  out.skin = 0;
+  out.over = sole < upper ? sole - upper : sole;
+  out.near = Slot.sole;
   if (sole < upper) {
     out.slot = Slot.sole;
     return sole;
   }
   out.slot = Slot.shoe;
   const top = h > l.toe * 0.8;
+  // How far each other colour is from here (less than nothing: inside it), for a clean edge (edges.ts).
+  const mark = (d: number, slot: number) => {
+    if (d < out.over) {
+      out.over = d;
+      out.near = slot;
+    }
+  };
+  const laces = Math.max(
+    l.toe * 0.8 - h,
+    0.03 - z,
+    z - 0.156,
+    ax - (kind === 'boot' ? 0.04 : 0.05),
+    Math.abs(((z - 0.03) % 0.042) - 0.011) - 0.011,
+  );
+  if (kind === 'sneaker' || kind === 'boot') mark(laces, Slot.lace);
+  if (kind === 'sneaker') mark(Math.max(l.at + 0.052 - z, h - 0.062), Slot.sole);
+  if (kind === 'flat') mark(Math.max(0.05 - h, z - 0.13), Slot.skin);
   if (kind === 'sneaker') {
     if (z > l.at + 0.052 && h < 0.062)
       out.slot = Slot.sole; // the rubber toe
@@ -1037,7 +1077,8 @@ function shoeSdf(x: number, h: number, z: number, kind: Shoe): number {
   return upper;
 }
 
-const footwear = (v: Variant, side: 1 | -1): Shoe => (side === 1 ? v.shoeL : v.shoeR) ?? v.shoe ?? 'sneaker';
+export const footwear = (v: Variant, side: 1 | -1): Shoe =>
+  (side === 1 ? v.shoeL : v.shoeR) ?? v.shoe ?? 'sneaker';
 function kneeSdf(xs: number, y: number, z: number, v: Variant, side: 1 | -1 = 1): number {
   const h = (y - SOLE_Y) * LEG_H;
   const hem = SOLE_Y + HEM / LEG_H;

@@ -64,7 +64,7 @@ function legMaterial(picture: Picture): THREE.MeshToonMaterial {
   };
   seen.customProgramCacheKey = () => 'pd-leg';
   setFlat(seen, false);
-  return clothed(bodyLit(seen), picture);
+  return sharpEdges(clothed(bodyLit(seen), picture));
 }
 /** Heads and hands wear no cloth: one plain material for everybody's. */
 let bare: THREE.MeshToonMaterial | null = null;
@@ -406,7 +406,7 @@ const TUCKED = new Set(['suit', 'polo', 'western', 'workwear', 'bartender', 'apr
 const CUTS: Partial<Record<Outfit, readonly (Neckline | 'crew')[]>> = {
   tee: ['v', 'scoop', 'square', 'blouse', 'tank', 'off', 'v', 'scoop', 'crew'],
   tank: ['tank'],
-  jogger: ['tank', 'scoop'],
+  jogger: ['v', 'scoop'], // never a tank top's straps with long sleeves
   biker: ['tank', 'v', 'scoop'],
   cardigan: ['scoop', 'v', 'square'],
   hivis: ['v', 'crew', 'scoop'],

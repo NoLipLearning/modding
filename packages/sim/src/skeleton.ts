@@ -150,6 +150,21 @@ export const POSES = {
     elR: -0.15,
     ...CAR_LEGS,
   }),
+  /** On a bench, a chair or a picnic table's plank: knees over its edge, hands on them. No wheel to hold. */
+  seated: pose({
+    hipsY: seatHips(0.47),
+    spineX: 0.06,
+    shLx: -0.42,
+    shLz: -0.2,
+    elL: -0.16,
+    shRx: -0.36,
+    shRz: 0.22,
+    elR: -0.2,
+    hipLx: -1.5,
+    kneeL: 1.35,
+    hipRx: -1.44,
+    kneeR: 1.2,
+  }),
   /** At the wheel with the window-side hand up: the man in the rail truck. */
   sitHand: pose({
     hipsY: CAR_HIPS,

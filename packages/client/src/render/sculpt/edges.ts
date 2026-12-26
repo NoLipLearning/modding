@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { out, type SegmentDef, type Variant } from './anatomy';
+import { footwear, out, type SegmentDef, type Variant } from './anatomy';
 import type { MeshData } from './mesher';
 import { Slot } from './palette';
 
@@ -24,8 +24,30 @@ const COLLAR: Edge = {
   plain: Slot.topDark,
   reach: 1.5,
 };
-export const edgeOf = (seg: SegmentDef, v: Variant): Edge | null =>
-  seg.head ? HAIR : seg.name === 'spine' && v.neckline && !v.bare ? COLLAR : null;
+/** A vest over a shirt: its arm holes and front edge. */
+const VEST: Edge = {
+  over: new Set([Slot.wear]),
+  skin: new Set([Slot.top, Slot.topRing, Slot.topDark]),
+  plain: Slot.wear,
+  reach: 1.5,
+};
+const VESTS = new Set(['hivis', 'bartender', 'biker']);
+/** The sole, laces and rubber toe of a shoe, and the bare foot in a low one, against its own colour. */
+const SHOE: Edge = {
+  over: new Set([Slot.sole, Slot.lace, Slot.skin]),
+  skin: new Set([Slot.shoe]),
+  plain: Slot.sole,
+  reach: 1,
+};
+const LACED = new Set(['sneaker', 'boot', 'dress', 'flat', 'slipper']);
+export const edgeOf = (seg: SegmentDef, v: Variant): Edge | null => {
+  if (seg.head) return HAIR;
+  if (v.bare) return null;
+  if (seg.name === 'spine') return v.neckline ? COLLAR : VESTS.has(v.wear ?? '') && !v.vest ? VEST : null;
+  if (seg.name === 'kneeL' || seg.name === 'kneeR')
+    return LACED.has(footwear(v, seg.name === 'kneeL' ? 1 : -1)) ? SHOE : null;
+  return null;
+};
 
 /** Sets how much of each there is at every corner by the edge. Wounds, hats and other clothes are left alone. */
 export function setEdge(mesh: MeshData, seg: SegmentDef, v: Variant, cell: number): void {
@@ -39,8 +61,16 @@ export function setEdge(mesh: MeshData, seg: SegmentDef, v: Variant, cell: numbe
     if (!known(a) || !known(b)) continue;
     seg.sample(p[i * 3]!, p[i * 3 + 1]!, p[i * 3 + 2]!, v);
     const much = Math.max(0, Math.min(1, 0.5 - (out.over - out.skin) / (2 * e.reach * cell)));
-    const over = e.over.has(a) ? a : e.over.has(b) ? b : e.plain;
-    const skin = e.skin.has(a) ? a : e.skin.has(b) ? b : Slot.skin;
+    const over = e.over.has(a) ? a : e.over.has(b) ? b : e === SHOE ? out.near : e.plain;
+    const skin = e.skin.has(a)
+      ? a
+      : e.skin.has(b)
+        ? b
+        : e === SHOE
+          ? Slot.shoe
+          : e === VEST
+            ? Slot.top
+            : Slot.skin;
     if (!much && a === skin && e.skin.has(b)) continue;
     // The one there is most of comes first: the drawn face goes on every corner that is skin first.
     slots[i * 3] = much > 0.5 ? over : skin;
@@ -67,9 +97,10 @@ export function edgeAttribute(
     const first = e.over.has(a);
     const on = (first && e.skin.has(b)) || (e.skin.has(a) && e.over.has(b));
     const over = (first ? a : b) * 3;
+    // The face drawn on a head is over its skin; everywhere else the other colour is the one that is there.
+    const under = (e === HAIR ? Slot.skin : first ? b : a) * 3;
     const show = on ? 1 - (wet ? wet[i * 4 + 3]! / 255 : 0) : 0;
-    for (let k = 0; k < 3; k++)
-      to[i * 4 + k] = show && show * (palette[over + k]! - palette[Slot.skin * 3 + k]!);
+    for (let k = 0; k < 3; k++) to[i * 4 + k] = show && show * (palette[over + k]! - palette[under + k]!);
     to[i * 4 + 3] = first ? 1 - slots[i * 3 + 2]! : slots[i * 3 + 2]!;
   }
   if (old) attr.needsUpdate = true;

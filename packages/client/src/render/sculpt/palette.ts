@@ -221,14 +221,16 @@ export function buildPalette(
 ): Float32Array {
   const h = looksHash(c);
   const lip = mix(c.skin, 0x8a3a3a, 0.5);
+  // Pyjamas that go with the robe, not jeans.
+  const legs = c.outfit === 'robe' && !c.vest ? shade(c.top, 0.8) : c.bottom;
   const hex: Record<number, number> = {
     [Slot.skin]: c.skin,
     [Slot.top]: c.top,
     [Slot.topDark]: shade(c.top, 0.8),
     [Slot.topRing]: shade(c.top, 0.78),
-    [Slot.bottom]: c.bottom,
-    [Slot.bottomSeam]: shade(c.bottom, 0.78),
-    [Slot.bottomHem]: shade(c.bottom, 0.85),
+    [Slot.bottom]: legs,
+    [Slot.bottomSeam]: shade(legs, 0.78),
+    [Slot.bottomHem]: shade(legs, 0.85),
     [Slot.stitch]: jeans(c) ? mix(c.bottom, 0xd8913c, 0.72) : shade(c.bottom, 0.6),
     [Slot.topStitch]: shade(c.top, 0.62),
     [Slot.hair]: c.hair,

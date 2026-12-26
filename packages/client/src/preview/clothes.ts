@@ -1,8 +1,8 @@
 // PREVIEW ONLY: what everybody wears, one person a cell, near or far, whole or shot.
-// ?set=m|f|crew|rolled|street  &view=front|side|back  &near=chest|legs (close up)  &pose=agitated  &wound=1  &night=1  &n=6 (how many)  &from=0
+// ?set=m|f|crew|rolled|street  &view=front|side|back  &near=chest|legs (close up)  &pose=agitated (any of POSES, or a stance such as sit)  &wound=1  &night=1  &n=6 (how many)  &from=0
 import * as THREE from 'three';
 import { BUILDS, OUTFITS } from '@ci/shared';
-import { POSES, rollLook, streetLook } from '@ci/sim';
+import { posed, POSES, rollLook, streetLook, type StageBody } from '@ci/sim';
 import { CREW_LOOKS } from '../render/fireCrewKit';
 import { createHumanView, type HumanColors } from '../render/humanView';
 import { prebuild } from '../render/sculpt/body';
@@ -42,7 +42,9 @@ const all: HumanColors[] =
                 ? { top: 0x4a5468, bottom: 0x4a5468 }
                 : { top: COATS[i % COATS.length]!, bottom: PANTS[i % PANTS.length]! }),
             }));
-const looks = all.slice(from, from + n);
+// &outfit=robe,apron: only these.
+const only = q.get('outfit')?.split(',');
+const looks = all.filter((c) => !only || only.includes(c.outfit ?? 'tee')).slice(from, from + n);
 const cols = Math.min(looks.length, Number(q.get('cols') ?? 6));
 const rows = Math.ceil(looks.length / cols);
 const W = Number(q.get('w') ?? 230);
@@ -68,7 +70,12 @@ const DIRS: Record<string, [number, number, number]> = {
   back: [-0.45, 0.15, -1],
 };
 const dir = new THREE.Vector3(...DIRS[view]!).normalize();
-const pose = q.get('pose') === 'agitated' ? POSES.agitated : POSES.idle;
+/** Any pose by name: one of POSES, or a stance the way a scene asks for it (`sit`, `squat`). */
+const poseName = q.get('pose') ?? 'idle';
+const pose =
+  poseName in POSES
+    ? POSES[poseName as keyof typeof POSES]
+    : posed({ body: poseName as StageBody['body'], h: 0.45 }, 0.5);
 const people = looks.map((c, i) => {
   while (prebuild(c)); // as the loading screen does
   const v = createHumanView(c, scene);
@@ -91,7 +98,7 @@ const frame = () => {
     v.applyPose(pose);
     v.update(8 + f / 60);
     const at = new THREE.Vector3(i * 6, near === 'chest' ? 1.02 : near === 'legs' ? 0.36 : 0.78, 0);
-    cam.position.copy(at).addScaledVector(dir, 4.4);
+    cam.position.copy(at).addScaledVector(dir, Number(q.get('dist') ?? 4.4));
     cam.lookAt(at);
     sun.target.position.copy(at);
     sun.position.copy(at).add(new THREE.Vector3(2.5, 4, view === 'back' ? -4 : 4));

@@ -132,7 +132,7 @@ export function postPose(level: Level, w: Walker): string | undefined {
   if (!w.post || w.down) return undefined;
   const r = placeOf(level, w.post.id);
   if (!r || !settled(w)) return undefined;
-  return r.seat !== undefined ? 'ride' : r.pose;
+  return r.seat !== undefined ? 'seated' : r.pose;
 }
 /** How their body really is, for rounds and falls. */
 export const postBody = (level: Level, w: Walker): readonly number[] =>

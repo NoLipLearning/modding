@@ -100,7 +100,7 @@ describe('the courthouse and the jail', () => {
     for (const r of hood.residents!) {
       const w = who(s, r.id);
       expect(Math.hypot(w.pos.x - r.at.x, w.pos.z - r.at.z), r.id).toBeLessThan(0.1);
-      expect(postPose(hood, w), r.id).toBe(r.seat !== undefined ? 'ride' : r.pose);
+      expect(postPose(hood, w), r.id).toBe(r.seat !== undefined ? 'seated' : r.pose);
       // Somebody can get to them (or the bars in front of them) if they are hurt.
       expect(findPath(hood, { x: 30, y: 0, z: -137 }, { ...(r.stand ?? r.at), y: 0 }), r.id).not.toBe(null);
     }

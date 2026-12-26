@@ -246,6 +246,20 @@ export function walksOf(level: Level): readonly Walk[] {
   return out;
 }
 
+/** A seat `back` behind the middle of a prop that faces +z before it is turned, and what somebody on it looks at. */
+function seatOf(at: XZ, turn: number, back: number): { spot: XZ; look: XZ } {
+  const on = (d: number) => ({ x: at.x + Math.sin(turn) * d, z: at.z + Math.cos(turn) * d });
+  return { spot: on(back), look: on(6) };
+}
+/** A picnic table's plank on the side they come from: they face the table, legs under it. */
+function plankOf(at: XZ, turn: number, from: XZ): { spot: XZ; look: XZ } {
+  const side = (from.x - at.x) * Math.sin(turn) + (from.z - at.z) * Math.cos(turn) < 0 ? -1 : 1;
+  const d = side * PLANK;
+  return { spot: { x: at.x + Math.sin(turn) * d, z: at.z + Math.cos(turn) * d }, look: at };
+}
+/** How far a picnic table's seats are from its middle (m). */
+const PLANK = 0.76;
+
 /** Every place on the level a walker might go, and which walks pass close enough to use each. */
 export function placesOf(level: Level): Places {
   const hit = cache.get(level);
@@ -314,8 +328,7 @@ export function placesOf(level: Level): Places {
       case 'bench':
         add({
           kind: 'bench',
-          spot: at,
-          look: near,
+          ...seatOf(at, p.rotY ?? 0, 0),
           needs: ['rest', 'social'],
           acts: ['sit'],
           dwell: [14, 35],
@@ -325,8 +338,7 @@ export function placesOf(level: Level): Places {
       case 'picnic_table':
         add({
           kind: 'table',
-          spot: at,
-          look: near,
+          ...plankOf(at, p.rotY ?? 0, near),
           needs: ['rest', 'social'],
           acts: ['sit'],
           dwell: [15, 35],
@@ -341,6 +353,15 @@ export function placesOf(level: Level): Places {
           needs: ['rest', 'social'],
           acts: ['phone', 'phone', 'smoke', 'wait'],
           dwell: [10, 25],
+          through: true,
+        });
+        // Under its back glass there is a seat.
+        add({
+          kind: 'bus',
+          ...seatOf(at, p.rotY ?? 0, -0.33),
+          needs: ['rest'],
+          acts: ['sit'],
+          dwell: [14, 30],
           through: true,
         });
         break;
@@ -474,7 +495,7 @@ export function wasHelped(world: World, w: Walker): boolean {
 /** The pose name the picture uses for a walker who is stopped for their own reasons (undefined: none). */
 export function lifePose(
   w: Walker,
-): 'sit' | 'holdPhone' | 'browse' | 'converse' | 'greet' | 'checkTime' | undefined {
+): 'seated' | 'holdPhone' | 'browse' | 'converse' | 'greet' | 'checkTime' | undefined {
   const l = w.life;
   if (!l || w.down || w.react) return undefined;
   if (l.phase === 'wary' && l.act === 'greet' && l.t > 0.7) return 'greet';
@@ -483,7 +504,7 @@ export function lifePose(
   if (l.phase !== 'idle') return undefined;
   if (l.act === 'browse') return 'browse';
   if (l.act === 'wait' && l.t % 6 < 1.4) return 'checkTime';
-  return l.act === 'sit' ? 'sit' : l.act === 'phone' ? 'holdPhone' : undefined;
+  return l.act === 'sit' ? 'seated' : l.act === 'phone' ? 'holdPhone' : undefined;
 }
 
 /** A fistfight between others broke out at `at`: walkers close by will turn to look (see `think`). */

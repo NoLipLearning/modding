@@ -4,6 +4,7 @@ import type { SimEvent } from '@ci/shared';
 import { BODY_SCALE, forwardKinematics, hitVolumes, HIT_PARTS, POSES } from '@ci/sim';
 import { holesIn } from '../src/render/clothHoles';
 import { createGore } from '../src/render/gore';
+import { isCloth } from '../src/render/clothHoles';
 import { createGroundLimbs } from '../src/render/groundLimbs';
 import { createHumanView, type HumanColors, type HumanView } from '../src/render/humanView';
 import { createSculptBody, setSculptQuality, Slot } from '../src/render/sculpt';
@@ -108,8 +109,7 @@ describe('gore on every body', () => {
     for (const more of [{ outfit: 'robe', sex: 'f' }, { outfit: 'apron' }] as const) {
       const { v, scene } = person(more);
       const skirt = v.pivots.hips!.children.find(
-        (c) =>
-          (c as THREE.Mesh).geometry?.type.match(/Cylinder|Box/) && v.bodyMeshes.includes(c as THREE.Mesh),
+        (c) => isCloth(c as THREE.Mesh) && v.bodyMeshes.includes(c as THREE.Mesh),
       ) as THREE.Mesh;
       const plain = skirt.material;
       shoot(v, scene, 2, [0.04, -0.12, 0.25]);
