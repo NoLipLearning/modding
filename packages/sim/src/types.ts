@@ -293,6 +293,8 @@ export type Officer = {
   brain?: Brain;
   /** Carrying a spike strip (see `spikes.ts`). */
   strip?: boolean;
+  /** Has a fire hose in both hands (see `hoseHold.ts`). */
+  hose?: import('./hoseHold').HoseHold;
   /** On the ground and able to be got back up (see `officerDown.ts`): since when, until when, how far a partner has got, and the tick they last held on. */
   down?: {
     at: number;
@@ -803,7 +805,9 @@ export type Frame = {
     crew: number;
     men: { i: number; x: number; z: number; yaw: number; act: CrewAct; for: number; ride?: number; y?: number; body?: LimpBody }[]; // prettier-ignore
     /** Water in the air: whose nozzle, how it leaves it, how long it flies and whether it ends on the ground. */
-    jets: (Jet & { man: number; t: number; hit?: true })[];
+    jets: (Jet & { man: number; t: number; hit?: true; by?: number })[];
+    /** Nozzles in an officer's hands, or in nobody's (`hoseHold.ts`). */
+    held?: import('./hoseHold').HeldHose[];
   };
 };
 
