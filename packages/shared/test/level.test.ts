@@ -9,6 +9,8 @@ import donutShop from '../../../content/levels/donut-shop.json';
 import motelRoom from '../../../content/levels/motel-room.json';
 import stationLobby from '../../../content/levels/station-lobby.json';
 import bank from '../../../content/levels/bank.json';
+import courthouseJson from '../../../content/levels/courthouse.json';
+import jailJson from '../../../content/levels/jail.json';
 import cartelYard from '../../../content/levels/cartel-yard.json';
 
 /** The file's text as written (the JSON import keeps key order and numbers). */
@@ -28,6 +30,8 @@ describe('level file format', () => {
       motelRoom,
       stationLobby,
       bank,
+      courthouseJson,
+      jailJson,
       cartelYard,
     ]) {
       const t = `${JSON.stringify(raw, null, 1)}\n`;

@@ -179,6 +179,23 @@ export const LevelSchema = z.object({
   solids: z.array(Aabb2S),
   colliders: z.array(BoxS),
   props: z.array(PropS),
+  /**
+   * People who belong here (the judge, the men in the cells): there on patrol, never during a call. What each one
+   * looks like and says is in the sim's `residents.ts`, by `id`. `seat`: they sit, on something this much higher
+   * than a chair; `stand`: where they get up to, clear of the furniture, when something happens.
+   */
+  residents: z
+    .array(
+      z.object({
+        id: z.string(),
+        at: XZ,
+        yaw: z.number(),
+        seat: z.number().min(0).optional(),
+        stand: XZ.optional(),
+        pose: z.string().optional(),
+      }),
+    )
+    .optional(),
   /** Hinged doors and gates: closed along +X from the hinge when rotY is 0 (axis-aligned only). */
   doors: z
     .array(
@@ -190,6 +207,8 @@ export const LevelSchema = z.object({
         openAngle: z.number(),
         open: z.boolean().optional(),
         kind: z.enum(['door', 'gate']).optional(),
+        /** A gate drawn as a cell door: steel bars from the floor to over your head. */
+        bars: z.boolean().optional(),
         /** Locked doors don't open with X; a kick breaks them open. */
         locked: z.boolean().optional(),
         /** What it is painted (left out: dark wood). */

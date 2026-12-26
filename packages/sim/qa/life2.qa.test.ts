@@ -532,9 +532,8 @@ describe('cheap and in step (part 2)', () => {
       expect(JSON.stringify(wa.walkers.map((p) => [p.life, p.brain]))).toBe(
         JSON.stringify(wb.walkers.map((p) => [p.life, p.brain])),
       );
-      expect(JSON.parse(JSON.stringify(wa.walkers.map((p) => p.life)))).toEqual(
-        wa.walkers.map((p) => p.life),
-      );
+      const lives = wa.walkers.flatMap((p) => (p.life ? [p.life] : []));
+      expect(JSON.parse(JSON.stringify(lives))).toEqual(lives);
     }
   });
 

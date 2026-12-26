@@ -188,6 +188,8 @@ export const POSES = {
   }),
   /** Something to eat in the right hand, low enough for a dog. */
   snack: pose({ shRx: -0.5, shRz: -0.3, elR: -0.85, headX: 0.15 }),
+  /** Both hands round the bars of a cell door, looking out. */
+  holdBars: pose({ shLx: -1.3, shLz: 0.12, elL: -0.75, shRx: -1.3, shRz: -0.12, elR: -0.75, headX: 0.05 }),
   holdPhone: pose({ shRx: -1.3, shRz: 0.2, elR: -0.5, shLx: -0.3, shLz: 0.35, elL: -1.0 }),
   aim: pose({
     shRx: -1.55,

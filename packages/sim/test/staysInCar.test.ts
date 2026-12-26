@@ -7,6 +7,8 @@ import donutJson from '../../../content/levels/donut-shop.json';
 import motelJson from '../../../content/levels/motel-room.json';
 import lobbyJson from '../../../content/levels/station-lobby.json';
 import bankJson from '../../../content/levels/bank.json';
+import courthouseJson from '../../../content/levels/courthouse.json';
+import jailJson from '../../../content/levels/jail.json';
 import cartelJson from '../../../content/levels/cartel-yard.json';
 import route9Json from '../../../content/levels/route9.json';
 import slumpedJson from '../../../content/incidents/slumped-driver.json';
@@ -105,7 +107,19 @@ describe('traffic stop: the driver stays seated', () => {
 
 describe('other calls keep the exit timer', () => {
   const cat = buildCatalog(
-    [route9Json, apartmentJson, houseJson, donutJson, motelJson, lobbyJson, bankJson, cartelJson, hoodJson],
+    [
+      route9Json,
+      apartmentJson,
+      houseJson,
+      donutJson,
+      motelJson,
+      lobbyJson,
+      bankJson,
+      courthouseJson,
+      jailJson,
+      cartelJson,
+      hoodJson,
+    ],
     [slumpedJson],
   );
   test('a call without staysInCar still has a driver who gets out on his own', () => {

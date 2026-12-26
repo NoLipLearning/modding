@@ -131,6 +131,15 @@ export function placeBuildings(level: Level, levels: Record<string, Level>, dept
     out.doors!.push(
       ...(src.doors ?? []).map((dr) => ({ ...dr, id: `${pl.id}:${dr.id}`, hinge: moveV(dr.hinge, d) })),
     );
+    if (src.residents)
+      out.residents = [
+        ...(out.residents ?? []),
+        ...src.residents.map((r) => ({
+          ...r,
+          at: moveV(r.at, d),
+          ...(r.stand ? { stand: moveV(r.stand, d) } : {}),
+        })),
+      ];
     out.surfaces!.unshift(...(src.surfaces ?? []).map((s) => ({ ...s, area: moveA(s.area, d) })));
     const points: Record<string, Level['points']['playerStart']> = {};
     for (const [k, p] of Object.entries(src.points)) if (!MENU_POINTS.has(k)) points[k] = moveV(p, d);

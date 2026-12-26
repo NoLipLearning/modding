@@ -692,6 +692,9 @@ export type Frame = {
     down?: boolean;
     pose?: string;
     ride?: number;
+    /** Who they are, for somebody who belongs there (`residents.ts`), and how high they are sat. */
+    who?: string;
+    up?: number;
     body?: LimpBody;
   }[];
   driver: {
@@ -998,6 +1001,10 @@ export type Walker = {
   react?: Reaction;
   /** NPC life: needs, errands, chats and wariness of the player (see `brain/life.ts`). */
   life?: LifeState;
+  /** Somebody who belongs at one spot and never walks (the judge, a man in a cell): see `residents.ts`. */
+  post?: import('./residents').Post;
+  /** Sitting up on something: this far off the ground (m). */
+  up?: number;
 };
 
 export type World = {

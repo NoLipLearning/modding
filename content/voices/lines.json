@@ -2224,6 +2224,11 @@
  },
  {
   "voice": "civilian",
+  "key": "dropping-off-or-picking-up-71ea83",
+  "text": "Dropping off or picking up?"
+ },
+ {
+  "voice": "civilian",
   "key": "dude-b93efc",
   "text": "Dude.",
   "slots": [
@@ -5796,6 +5801,11 @@
  },
  {
   "voice": "civilian",
+  "key": "hey-how-do-i-get-the-3f171b",
+  "text": "Hey. How do I get the one with the TV?"
+ },
+ {
+  "voice": "civilian",
   "key": "hey-i-didnt-ask-for-that-fa2d54",
   "text": "Hey, I didn't ask for that. I'm going back inside.",
   "slots": [
@@ -6513,6 +6523,11 @@
   "voice": "civilian",
   "key": "i-came-in-to-use-the-7ae94b",
   "text": "I came in to use the bathroom."
+ },
+ {
+  "voice": "civilian",
+  "key": "i-came-in-to-use-the-d1911d",
+  "text": "I came in to use the bathroom. That was Tuesday."
  },
  {
   "voice": "civilian",
@@ -9056,6 +9071,11 @@
  },
  {
   "voice": "civilian",
+  "key": "ill-plead-ill-plead-c745d9",
+  "text": "I'll plead! I'll plead!"
+ },
+ {
+  "voice": "civilian",
   "key": "ill-take-another-bag-2c7ca2",
   "text": "I'll take another bag.",
   "slots": [
@@ -9729,6 +9749,11 @@
   "voice": "civilian",
   "key": "im-nineteen-i-just-work-here-c805f8",
   "text": "I'm nineteen. I just work here."
+ },
+ {
+  "voice": "civilian",
+  "key": "im-ninety-four-what-are-they-38c9f3",
+  "text": "I'm ninety-four. What are they on, forty-one?"
  },
  {
   "voice": "civilian",
@@ -11330,6 +11355,11 @@
  },
  {
   "voice": "civilian",
+  "key": "it-was-one-fish-it-was-524d06",
+  "text": "It was one fish. It was a gift."
+ },
+ {
+  "voice": "civilian",
   "key": "it-was-unanimous-she-wasnt-in-7d29c2",
   "text": "It was unanimous. She wasn't in the room.",
   "slots": [
@@ -12329,6 +12359,11 @@
  },
  {
   "voice": "civilian",
+  "key": "ive-got-a-lunch-everybodys-guilty-74c6fe",
+  "text": "I've got a lunch. Everybody's guilty until one."
+ },
+ {
+  "voice": "civilian",
   "key": "ive-got-a-picture-of-it-a751ee",
   "text": "I've got a picture of it from last week."
  },
@@ -13086,6 +13121,11 @@
  },
  {
   "voice": "civilian",
+  "key": "next-who-brought-the-fish-cc1ff7",
+  "text": "Next. Who brought the fish?"
+ },
+ {
+  "voice": "civilian",
   "key": "nine-months-its-right-there-9966a4",
   "text": "Nine months! It's right there!",
   "slots": [
@@ -13209,6 +13249,11 @@
   "slots": [
    "bar-fight/otherMan"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "no-i-got-out-monday-im-e2258b",
+  "text": "No, I got out Monday. I'm just finishing the season."
  },
  {
   "voice": "civilian",
@@ -13685,6 +13730,11 @@
   "slots": [
    "bar-fight/bartender"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "not-in-here-theres-a-bowl-567eba",
+  "text": "Not in here. There's a bowl."
  },
  {
   "voice": "civilian",
@@ -14691,6 +14741,11 @@
  },
  {
   "voice": "civilian",
+  "key": "okay-okay-take-the-fish-0c9f0c",
+  "text": "Okay, okay! Take the fish!"
+ },
+ {
+  "voice": "civilian",
   "key": "okay-okay-thats-a-wrap-im-412855",
   "text": "Okay. Okay. That's a wrap. I'm wrapping.",
   "slots": [
@@ -15511,6 +15566,11 @@
   "voice": "civilian",
   "key": "really-really-5d8451",
   "text": "Really? Really?"
+ },
+ {
+  "voice": "civilian",
+  "key": "recess-recess-2d118b",
+  "text": "Recess! Recess!"
  },
  {
   "voice": "civilian",
@@ -17465,6 +17525,11 @@
   "voice": "civilian",
   "key": "the-doors-open-i-used-my-8931b8",
   "text": "The door's open, I used my key. The bathroom's another story."
+ },
+ {
+  "voice": "civilian",
+  "key": "the-ducks-mine-i-did-the-699fef",
+  "text": "The duck's mine. I did the duck."
  },
  {
   "voice": "civilian",
@@ -19990,6 +20055,11 @@
   "slots": [
    "test-drive/dale"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "whoa-whoa-im-a-temp-2ed92a",
+  "text": "Whoa, whoa. I'm a temp."
  },
  {
   "voice": "civilian",
