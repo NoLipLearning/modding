@@ -366,7 +366,10 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 - Bodies are matched to people by their place in line. The game built them in the order of the file and the walk-ons turned up in another, so the
   stoner was drawn as the lawyer (Dec 26). Use `inPictureOrder` wherever bystanders are drawn.
 - A thing laid on the floor by numbers can be inside the furniture: the tooth was in the bar counter. `walkable(level, at, at)` in a test finds it.
-- A call's new lines go on the recording list with `npx tsx tools/queue-lines.ts CALL`.
+- A call's new lines go on the recording list with `npx tsx tools/queue-lines.ts CALL` (a Real Call too: `real-in-use`).
+- **`npm run film` only sees the game's own picture** (Dec 26). Cards that are part of the web page (what you found, who lost at rock paper scissors) are not in
+  the clip. To look at one, step the call with `begin` and `play` from `tools/film/inPage.mjs` and take a `page.screenshot`.
+- Something that sits on an officer's camera has to follow the way the camera really looks, not the way his body faces: the raccoon slid off sideways.
 - A room's wall that faces away from the sun gets dotted stripes on its inner side by day (its own shadow lands right on it). Hide a thin sheet
   inside the wall: `shade()` in `render/roomKit.ts`. And a building placed in the town has to be added to the hand lists of levels in about
   26 test files (search for `levels/bank`), or they all fail with "which doesn't exist" (the courthouse, Dec 26).
@@ -376,3 +379,5 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
   earns nets instead. "They split up" sent both to the same hiding place until each goal was scored by how far it is from the other's. Time it with one, two, three and
   four bots, and compare a solo run tick by tick with the old code. Film the opening with four too: the camera was set for one person and cut the fourth one off.
 - Two people who answer each other need their lines matched by number; two lists drawn from freely gave "Split up!" and "Yes, they can!" (Dec 26).
+- Whose bodycam a co-op replay shows is decided in `packages/director/src/partnerCams.ts` (Dec 26). An event it does not know (`subjectOf`, `WORTH`) gets no
+  camera: a new event worth seeing has to be added there, with who or what it happens to. Until then it only ever looked at the main suspect, and through walls.

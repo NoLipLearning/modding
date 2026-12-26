@@ -390,6 +390,11 @@ export type SimEvent =
   | E<'secret', { id: string; who: string; text: string }>
   /** An officer picked something up that the ones talking can use (sim `crew.ts`). */
   | E<'found', { id: string; text: string }>
+  /**
+   * Rock, paper, scissors between the officers (sim `duel.ts`): what each of them held out (0, 1, 2; -1: not in
+   * it any more), who still is, and who lost once it is settled.
+   */
+  | E<'duel', { shown: number[]; still: number[]; loser?: number }>
   /** An officer dragged somebody out of a fight that takes the whole crew (sim `driver/pull.ts`). */
   | E<'pulled', { id: string }>
   /** A long gun taken from a patrol car's trunk or put back (plan 08, step L2). */
@@ -524,6 +529,9 @@ export type SimEvent =
   /** The flood starts (`n` 1), then a third and two thirds of the way through it. */
   | E<'critterWave', { n: number; left: number }>
   /** Kibble hits the ground and they all go for it. */
+  /** One hangs on to an officer (`oi`); an officer (`oi`) pulls it off another (`who`). */
+  | E<'critterOn', object>
+  | E<'critterOff', { who: number }>
   | E<'critterFood', { at: Vec3 }>
   | E<'critterSupply', { heal?: true }>
   | E<'crittersCleared', { killed: number; bites: number }>
@@ -679,6 +687,7 @@ export const SIM_EVENT_TYPES = [
   'sobriety',
   'secret',
   'found',
+  'duel',
   'pulled',
   'trunkOpened',
   'officerFell',
@@ -712,6 +721,8 @@ export const SIM_EVENT_TYPES = [
   'k9Hit',
   'critterBite',
   'critterWave',
+  'critterOn',
+  'critterOff',
   'critterFood',
   'critterSupply',
   'crittersCleared',

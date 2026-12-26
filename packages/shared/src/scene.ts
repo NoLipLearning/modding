@@ -190,6 +190,8 @@ export const SceneChoiceSchema = z
     at: z.string().optional(),
     /** Asked once, then gone: for a side question that comes back to the same choice. */
     once: z.literal(true).optional(),
+    /** Only for the officer who lost the last `duel` on this call (anybody, when there was none). */
+    loser: z.literal(true).optional(),
     next: z.string(),
     ...Only,
   })
@@ -206,6 +208,12 @@ export const SceneNodeSchema = z
       .object({
         choices: z.array(SceneChoiceSchema).min(1).max(4),
         silence: z.object({ after: z.number().positive(), next: z.string() }).strict().optional(),
+        /**
+         * Rock, paper, scissors between the officers (two or more): the three choices are the three hands, in
+         * that order. Everybody picks one unseen, then they are all shown. Whoever is left losing goes to the
+         * choices' `next`; a draw, or more than one still losing, goes to `tie`, which leads back here.
+         */
+        duel: z.object({ tie: z.string() }).strict().optional(),
       })
       .strict()
       .optional(),
@@ -294,6 +302,7 @@ export const sceneExits = (n: SceneNode): string[] => [
   ...(n.random ?? []),
   ...(n.fork?.choices ?? []).map((c) => c.next),
   ...(n.fork?.silence ? [n.fork.silence.next] : []),
+  ...(n.fork?.duel ? [n.fork.duel.tie] : []),
 ];
 
 /** Mistakes in a script: links to nowhere, parts nothing leads to, loops, dead ends, unknown props. */
@@ -312,6 +321,8 @@ export function sceneFaults(s: Shape): string[] {
     if (n.branch?.at(-1)?.if !== undefined) out.push(`the last branch of "${n.id}" must have no "if"`);
     if (n.fork?.choices.every((c) => c.if !== undefined) && !n.fork.silence)
       out.push(`every choice in "${n.id}" has an "if", so it needs a silence too`);
+    if (n.fork?.duel && n.fork.choices.length !== 3)
+      out.push(`"${n.id}" is a duel, so it needs three choices`);
     for (const st of n.steps)
       if ('prop' in st && !s.props?.[st.prop]) out.push(`"${n.id}" moves "${st.prop}", which isn't a prop`);
   }

@@ -483,8 +483,12 @@ export function raycast(
   };
   if (animals)
     for (const c of world.critters?.list ?? [])
-      if (c.st !== 'dead')
-        raccoon(c, c.st === 'down' ? 'down' : c.st === 'beg' || c.st === 'eat' ? 'up' : 'stand');
+      // The one on his own chest is under his gun, not in front of it.
+      if (c.st !== 'dead' && !(c.st === 'cling' && c.on === opts.shooter))
+        raccoon(
+          c,
+          c.st === 'down' ? 'down' : c.st === 'beg' || c.st === 'cling' || c.st === 'eat' ? 'up' : 'stand',
+        );
   if (dog && !dog.down) biscuit();
   if (animals)
     for (const c of world.swarm?.list ?? []) {

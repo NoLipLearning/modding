@@ -122,8 +122,14 @@ const PUSH: Record<Hit['by'], number> = {
 const BLEEDS: Record<string, number> = { head: 0.055, body: 0.075, tail: 0.042, leg: 0.045 };
 const RISE_S = 0.45;
 
+/** Where one hangs on: on somebody's chest, facing him. */
+export type Perch = { x: number; y: number; z: number; yaw: number };
+/** The officer this one is hanging on to, or -1. */
+const heldBy = (pose: number) => (pose >= P.cling && pose < P.cling + 4 ? pose - P.cling : -1);
+
 export type RaccoonView = {
-  apply(c: Frame['critters'], t: number): void;
+  /** `on`: where one hanging on to officer `oi` sits. */
+  apply(c: Frame['critters'], t: number, on?: (oi: number) => Perch | undefined): void;
   /** One of them was hit: it falls from there, and there is a hole where the round went in. */
   hit(e: SimEvent): void;
   /** Where one of them is drawn (x, y, z, which way it faces), and what it is doing. */
@@ -195,6 +201,7 @@ export function createRaccoonView(scene: THREE.Object3D): RaccoonView {
   let closeUps = 0;
   /** When one of them last went for somebody: from then on the rest are angry too. */
   let fight = -99;
+  let perch: ((oi: number) => Perch | undefined) | undefined;
 
   function draw(d: readonly number[], i: number, t: number): void {
     const id = d[i]!;
@@ -254,6 +261,12 @@ export function createRaccoonView(scene: THREE.Object3D): RaccoonView {
       const q0 = c.v[a]! - go + w * off;
       c.at[a] = to + (off + q0 * dt) * fade;
       c.v[a] = go + (c.v[a]! - go - w * q0 * dt) * fade;
+    }
+    // Hanging on to somebody: wherever he is in this very picture, not where the rules last said.
+    const on = heldBy(pose) >= 0 ? perch?.(heldBy(pose)) : undefined;
+    if (on) {
+      c.at = [on.x, on.y - groundY(on.x, on.z), on.z, on.yaw];
+      c.v = [0, 0, 0, 0];
     }
     c.at[1] = Math.max(0, c.at[1]);
     stand(c, size);
@@ -365,7 +378,7 @@ export function createRaccoonView(scene: THREE.Object3D): RaccoonView {
     if (pose === P.dead || pose === P.burst || pose === P.down) return 'crouch';
     if (pose === P.wind) return 'crouch';
     if (pose === P.leap) return 'leap';
-    if (pose === P.beg) return 'beg';
+    if (pose === P.beg || heldBy(pose) >= 0) return 'beg';
     if (pose === P.eat) return 'eat';
     if (pose === SHOW_POSE.praise) return 'praise';
     if (pose === SHOW_POSE.bow) return 'bow';
@@ -403,7 +416,8 @@ export function createRaccoonView(scene: THREE.Object3D): RaccoonView {
       h.wounds.push({ p: flocks[kind]!.skinAt(it, p, part), r, at: e.t });
       if (h.wounds.length > WOUNDS) h.wounds.shift();
     },
-    apply(c, t) {
+    apply(c, t, on) {
+      perch = on;
       if (!c) hurt.clear();
       else if (t < was - 0.01)
         for (const h of hurt.values()) {

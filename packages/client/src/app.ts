@@ -1,6 +1,6 @@
 import type { GestureId } from './render/gestures';
 import { photoTools } from './photo';
-import { showFoundToast, showSearchToast } from './ui/searchToast';
+import { showDuelToast, showFoundToast, showSearchToast } from './ui/searchToast';
 import { clearCallToasts, showCode4Toast } from './ui/code4Toast';
 import { createHordeHud, hordeFound } from './hordeHud';
 import { createRaccoonHud } from './raccoonHud';
@@ -1874,6 +1874,10 @@ export function createApp(screen: HTMLCanvasElement) {
       if (e.type === 'found') {
         const by = e.oi ?? 0;
         showFoundToast(e.text, by === (play.coop?.me ?? 0) ? undefined : play.world?.officers[by]?.name);
+      }
+      if (e.type === 'duel') {
+        const names = play.world?.officers.map((o) => o.name ?? 'Partner') ?? [];
+        showDuelToast(e.shown, e.still, e.loser, play.coop?.me ?? 0, names);
       }
     }
   }

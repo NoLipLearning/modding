@@ -1,6 +1,8 @@
 import { GRAB } from './grab';
 import { takedownBonus } from './fists';
 import { findHere, takeFind } from './crew';
+import { duelHint } from './scene';
+import { clinging, onMate, pullOff } from './critters';
 import { pullHint, takePull } from './driver/pull';
 import { giveAid } from './driver/slump';
 import { aboutPerson, dist2d } from '@ci/shared';
@@ -187,6 +189,9 @@ function useHintNow(w: World): string | null {
   if (w.officer.hose) return hoseHint(w);
   const up = reviveHint(w);
   if (up) return up;
+  if (w.critters && onMate(w)) return 'F  Pull the raccoon off your partner!';
+  if (w.critters && clinging(w, w.officers.indexOf(w.officer)))
+    return "There's a raccoon on you! Get your partner!";
   // A long gun in hand takes both hands: say so instead of offering what can't be done.
   if (handsFull(w.officer) && twoHandedJob(w)) return slingFirst(w.officer);
   if (canCuff(w) && w.driver.state === 'struggling')
@@ -195,6 +200,8 @@ function useHintNow(w: World): string | null {
       : aboutSuspectText(w, "He's fighting to get up! Hold F to pin and cuff");
   if (canCuff(w)) return w.officer.cuffProg > 0 ? 'Handcuffing…' : 'Hold F to handcuff';
   if (canSecure(w)) return 'F  Secure weapon';
+  const duel = duelHint(w);
+  if (duel) return duel;
   const hands = sceneUse(w);
   if (hands) return `F  ${hands.choice.label}`;
   const pull = pullHint(w);
@@ -243,6 +250,7 @@ export function updateInteractions(world: World, input: PlayerInput): void {
     o.cuffProg = 0;
     return;
   }
+  if (pressed && world.critters && pullOff(world)) return;
   if (input.trunkGun && o.alive) trunkGun(world, input.trunkGun);
   if (world.opts.freeRoam && useStop(world, input.interact, pressed, !!reachableSeat(world))) return;
   // With a long gun in hand, the use key can't cuff, search, help or take anyone down.

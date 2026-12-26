@@ -35,7 +35,15 @@ export {
 } from './fpv';
 export { FPV_GOGGLES_ON, fpvPilotPose, fpvPose, type FpvMode } from './fpvPoses';
 export { droneName, swarmBetween, swarmUp, SWARM_STRIDE, type SwarmFrame } from './swarm';
-export { CRITTER_POSE, CRITTER_STRIDE, crittersLeft, crittersUp, startFlood } from './critters';
+export {
+  CLING,
+  CRITTER_POSE,
+  CRITTER_STRIDE,
+  clinging,
+  crittersLeft,
+  crittersUp,
+  startFlood,
+} from './critters';
 export { findPath, navGrid, walkable } from './nav';
 export { pointAt, STOP_CAR } from './points';
 export { pulledOut } from './acting';
@@ -452,3 +460,4 @@ export {
 } from './carGlass';
 export { BACKUP_NAME } from './backup';
 export { kerbsides, MESS, MESS_LINES, STAND_HALF, type Kerbside } from './mess';
+export { canDuel, DUEL, losing } from './duel';
