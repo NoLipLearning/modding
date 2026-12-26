@@ -498,6 +498,8 @@ function spawnPoint(world: World, n: number): Vec3 {
   const tries: [number, number][] = [];
   for (const back of [0, 1, 2, 3])
     for (const side of [n, -n, n + 1, -(n + 1)]) tries.push([side * 0.9, back * 0.9]);
+  // In a room there may be no space that far to the side: behind the others will do.
+  for (const back of [1, 2, 3]) for (const side of [0, 1, -1, 2, -2]) tries.push([side * 0.9, back * 0.9]);
   const { solids } = levelGeometry(world.level);
   const bounds = world.level.bounds;
   const m = OFFICER_RADIUS + 0.05;

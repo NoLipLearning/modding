@@ -2,60 +2,803 @@
  "version": 1,
  "id": "station-lobby",
  "bounds": {
-  "minX": -9,
-  "maxX": 14,
+  "minX": -10,
+  "maxX": 26,
   "minZ": -2,
   "maxZ": 15
  },
- "solids": [],
- "colliders": [],
- "props": [
+ "solids": [
   {
-   "kind": "block",
-   "pos": {
-    "x": 9.9,
-    "y": 1.6,
+   "minX": -7.94,
+   "maxX": -7.04,
+   "minZ": 0.5,
+   "maxZ": 2.6
+  },
+  {
+   "minX": -5.0,
+   "maxX": -4.4,
+   "minZ": 0.95,
+   "maxZ": 1.75
+  },
+  {
+   "minX": -4.0,
+   "maxX": -1.3,
+   "minZ": 0.06,
+   "maxZ": 0.68
+  },
+  {
+   "minX": -1.15,
+   "maxX": -0.4,
+   "minZ": 0.06,
+   "maxZ": 0.72
+  },
+  {
+   "minX": -0.58,
+   "maxX": -0.06,
+   "minZ": 2.6,
+   "maxZ": 7.4
+  },
+  {
+   "minX": -1.55,
+   "maxX": -1.23,
+   "minZ": 3.5,
+   "maxZ": 6.4
+  },
+  {
+   "minX": -3.9,
+   "maxX": -0.75,
+   "minZ": 7.92,
+   "maxZ": 8.44
+  },
+  {
+   "minX": -5.9,
+   "maxX": -5.35,
+   "minZ": 7.5,
+   "maxZ": 8.05
+  },
+  {
+   "minX": -7.62,
+   "maxX": -7.12,
+   "minZ": 3.56,
+   "maxZ": 3.7
+  },
+  {
+   "minX": -7.62,
+   "maxX": -7.12,
+   "minZ": 5.3,
+   "maxZ": 5.44
+  },
+  {
+   "minX": 0.1,
+   "maxX": 1.0,
+   "minZ": 4.2,
+   "maxZ": 8.2
+  },
+  {
+   "minX": 1.0,
+   "maxX": 2.4,
+   "minZ": 5.8,
+   "maxZ": 6.6
+  },
+  {
+   "minX": 9.25,
+   "maxX": 9.94,
+   "minZ": 3.9,
+   "maxZ": 4.7
+  },
+  {
+   "minX": 9.62,
+   "maxX": 9.94,
+   "minZ": 5.4,
+   "maxZ": 7.2
+  },
+  {
+   "minX": 3.72,
+   "maxX": 4.12,
+   "minZ": 8.08,
+   "maxZ": 8.44
+  },
+  {
+   "minX": 6.02,
+   "maxX": 6.56,
+   "minZ": 8.02,
+   "maxZ": 8.44
+  },
+  {
+   "minX": 0.4,
+   "maxX": 7.6,
+   "minZ": 2.29,
+   "maxZ": 2.91
+  },
+  {
+   "minX": 1.0,
+   "maxX": 8.6,
+   "minZ": 0.06,
+   "maxZ": 0.34
+  },
+  {
+   "minX": 2.57,
+   "maxX": 3.03,
+   "minZ": 1.57,
+   "maxZ": 2.03
+  },
+  {
+   "minX": 11.0,
+   "maxX": 13.7,
+   "minZ": 0.06,
+   "maxZ": 0.62
+  },
+  {
+   "minX": 14.05,
+   "maxX": 14.45,
+   "minZ": 0.08,
+   "maxZ": 0.48
+  },
+  {
+   "minX": 11.55,
+   "maxX": 13.05,
+   "minZ": 3.3,
+   "maxZ": 4.8
+  },
+  {
+   "minX": 12.06,
+   "maxX": 12.54,
+   "minZ": 2.71,
+   "maxZ": 3.19
+  },
+  {
+   "minX": 12.06,
+   "maxX": 12.54,
+   "minZ": 4.91,
+   "maxZ": 5.39
+  },
+  {
+   "minX": 13.85,
+   "maxX": 15.35,
+   "minZ": 3.3,
+   "maxZ": 4.8
+  },
+  {
+   "minX": 14.36,
+   "maxX": 14.84,
+   "minZ": 2.71,
+   "maxZ": 3.19
+  },
+  {
+   "minX": 14.36,
+   "maxX": 14.84,
+   "minZ": 4.91,
+   "maxZ": 5.39
+  },
+  {
+   "minX": 10.12,
+   "maxX": 10.8,
+   "minZ": 6.7,
+   "maxZ": 7.6
+  },
+  {
+   "minX": 15.35,
+   "maxX": 17.3,
+   "minZ": 7.45,
+   "maxZ": 8.42
+  },
+  {
+   "minX": 18.25,
+   "maxX": 20,
+   "minZ": 2.86,
+   "maxZ": 2.94
+  },
+  {
+   "minX": 17,
+   "maxX": 17.3,
+   "minZ": 2.86,
+   "maxZ": 2.94
+  },
+  {
+   "minX": 16.96,
+   "maxX": 17.04,
+   "minZ": 0,
+   "maxZ": 2.9
+  },
+  {
+   "minX": 19.0,
+   "maxX": 19.92,
+   "minZ": 0.1,
+   "maxZ": 2.1
+  },
+  {
+   "minX": 17.2,
+   "maxX": 17.65,
+   "minZ": 0.1,
+   "maxZ": 0.75
+  },
+  {
+   "minX": 20.06,
+   "maxX": 21.45,
+   "minZ": 2.84,
+   "maxZ": 2.96
+  },
+  {
+   "minX": 22.75,
+   "maxX": 22.94,
+   "minZ": 2.84,
+   "maxZ": 2.96
+  },
+  {
+   "minX": 20.1,
+   "maxX": 22.9,
+   "minZ": 0.06,
+   "maxZ": 0.5
+  },
+  {
+   "minX": 20.08,
+   "maxX": 20.5,
+   "minZ": 0.7,
+   "maxZ": 2.3
+  },
+  {
+   "minX": 22.3,
+   "maxX": 22.92,
+   "minZ": 0.55,
+   "maxZ": 2.2
+  },
+  {
+   "minX": 20.0,
+   "maxX": 20.85,
+   "minZ": 5.8,
+   "maxZ": 7.6
+  },
+  {
+   "minX": 21.3,
+   "maxX": 21.85,
+   "minZ": 6.42,
+   "maxZ": 6.98
+  },
+  {
+   "minX": 22.3,
+   "maxX": 22.9,
+   "minZ": 7.85,
+   "maxZ": 8.4
+  },
+  {
+   "minX": 22.25,
+   "maxX": 22.9,
+   "minZ": 5.0,
+   "maxZ": 5.6
+  },
+  {
+   "minX": 17.75,
+   "maxX": 18.45,
+   "minZ": 7.85,
+   "maxZ": 8.4
+  }
+ ],
+ "colliders": [
+  {
+   "center": {
+    "x": -7.49,
+    "y": 0.4,
+    "z": 1.55
+   },
+   "half": {
+    "x": 0.45,
+    "y": 0.4,
+    "z": 1.05
+   },
+   "tag": "furniture:sofa"
+  },
+  {
+   "center": {
+    "x": -4.7,
+    "y": 0.65,
+    "z": 1.35
+   },
+   "half": {
+    "x": 0.3,
+    "y": 0.65,
+    "z": 0.4
+   },
+   "tag": "furniture:dresser"
+  },
+  {
+   "center": {
+    "x": -2.65,
+    "y": 0.475,
+    "z": 0.37
+   },
+   "half": {
+    "x": 1.35,
+    "y": 0.475,
+    "z": 0.31
+   },
+   "tag": "furniture:counter"
+  },
+  {
+   "center": {
+    "x": -0.775,
+    "y": 0.9,
+    "z": 0.39
+   },
+   "half": {
+    "x": 0.375,
+    "y": 0.9,
+    "z": 0.33
+   },
+   "tag": "furniture:fridge"
+  },
+  {
+   "center": {
+    "x": -0.32,
+    "y": 0.975,
+    "z": 5.0
+   },
+   "half": {
+    "x": 0.26,
+    "y": 0.975,
+    "z": 2.4
+   },
+   "tag": "furniture:dresser"
+  },
+  {
+   "center": {
+    "x": -1.39,
+    "y": 0.225,
+    "z": 4.95
+   },
+   "half": {
+    "x": 0.16,
+    "y": 0.225,
+    "z": 1.45
+   },
+   "tag": "furniture:bench"
+  },
+  {
+   "center": {
+    "x": -2.325,
+    "y": 0.475,
+    "z": 8.18
+   },
+   "half": {
+    "x": 1.575,
+    "y": 0.475,
+    "z": 0.26
+   },
+   "tag": "furniture:counter"
+  },
+  {
+   "center": {
+    "x": 0.55,
+    "y": 0.425,
+    "z": 6.2
+   },
+   "half": {
+    "x": 0.45,
+    "y": 0.425,
+    "z": 2.0
+   },
+   "tag": "furniture:sofa"
+  },
+  {
+   "center": {
+    "x": 1.7,
+    "y": 0.375,
+    "z": 6.2
+   },
+   "half": {
+    "x": 0.7,
+    "y": 0.375,
+    "z": 0.4
+   },
+   "tag": "furniture:table"
+  },
+  {
+   "center": {
+    "x": 9.595,
+    "y": 0.925,
+    "z": 4.3
+   },
+   "half": {
+    "x": 0.345,
+    "y": 0.925,
+    "z": 0.4
+   },
+   "tag": "furniture:fridge"
+  },
+  {
+   "center": {
+    "x": 9.78,
+    "y": 0.85,
     "z": 6.3
    },
+   "half": {
+    "x": 0.16,
+    "y": 0.85,
+    "z": 0.9
+   },
+   "tag": "furniture:dresser"
+  },
+  {
+   "center": {
+    "x": 3.92,
+    "y": 0.65,
+    "z": 8.26
+   },
+   "half": {
+    "x": 0.2,
+    "y": 0.65,
+    "z": 0.18
+   },
+   "tag": "furniture:dresser"
+  },
+  {
+   "center": {
+    "x": 6.29,
+    "y": 0.55,
+    "z": 8.23
+   },
+   "half": {
+    "x": 0.27,
+    "y": 0.55,
+    "z": 0.21
+   },
+   "tag": "furniture:dresser"
+  },
+  {
+   "center": {
+    "x": 4.0,
+    "y": 0.475,
+    "z": 2.6
+   },
+   "half": {
+    "x": 3.6,
+    "y": 0.475,
+    "z": 0.31
+   },
+   "tag": "furniture:counter"
+  },
+  {
+   "center": {
+    "x": 4.8,
+    "y": 1.0,
+    "z": 0.2
+   },
+   "half": {
+    "x": 3.8,
+    "y": 1.0,
+    "z": 0.14
+   },
+   "tag": "furniture:shelf"
+  },
+  {
+   "center": {
+    "x": 2.8,
+    "y": 0.45,
+    "z": 1.8
+   },
+   "half": {
+    "x": 0.23,
+    "y": 0.45,
+    "z": 0.23
+   },
+   "tag": "furniture:chair"
+  },
+  {
+   "center": {
+    "x": 12.35,
+    "y": 0.65,
+    "z": 0.34
+   },
+   "half": {
+    "x": 1.35,
+    "y": 0.65,
+    "z": 0.28
+   },
+   "tag": "furniture:dresser"
+  },
+  {
+   "center": {
+    "x": 14.25,
+    "y": 0.65,
+    "z": 0.28
+   },
+   "half": {
+    "x": 0.2,
+    "y": 0.65,
+    "z": 0.2
+   },
+   "tag": "furniture:dresser"
+  },
+  {
+   "center": {
+    "x": 12.3,
+    "y": 0.39,
+    "z": 4.05
+   },
+   "half": {
+    "x": 0.75,
+    "y": 0.39,
+    "z": 0.75
+   },
+   "tag": "furniture:table"
+  },
+  {
+   "center": {
+    "x": 12.3,
+    "y": 0.45,
+    "z": 2.95
+   },
+   "half": {
+    "x": 0.24,
+    "y": 0.45,
+    "z": 0.24
+   },
+   "tag": "furniture:chair"
+  },
+  {
+   "center": {
+    "x": 12.3,
+    "y": 0.45,
+    "z": 5.15
+   },
+   "half": {
+    "x": 0.24,
+    "y": 0.45,
+    "z": 0.24
+   },
+   "tag": "furniture:chair"
+  },
+  {
+   "center": {
+    "x": 14.6,
+    "y": 0.39,
+    "z": 4.05
+   },
+   "half": {
+    "x": 0.75,
+    "y": 0.39,
+    "z": 0.75
+   },
+   "tag": "furniture:table"
+  },
+  {
+   "center": {
+    "x": 14.6,
+    "y": 0.45,
+    "z": 2.95
+   },
+   "half": {
+    "x": 0.24,
+    "y": 0.45,
+    "z": 0.24
+   },
+   "tag": "furniture:chair"
+  },
+  {
+   "center": {
+    "x": 14.6,
+    "y": 0.45,
+    "z": 5.15
+   },
+   "half": {
+    "x": 0.24,
+    "y": 0.45,
+    "z": 0.24
+   },
+   "tag": "furniture:chair"
+  },
+  {
+   "center": {
+    "x": 10.46,
+    "y": 0.55,
+    "z": 7.15
+   },
+   "half": {
+    "x": 0.34,
+    "y": 0.55,
+    "z": 0.45
+   },
+   "tag": "furniture:dresser"
+  },
+  {
+   "center": {
+    "x": 16.325,
+    "y": 1.3,
+    "z": 7.935
+   },
+   "half": {
+    "x": 0.975,
+    "y": 1.3,
+    "z": 0.485
+   },
+   "tag": "furniture:dresser"
+  },
+  {
+   "center": {
+    "x": 19.46,
+    "y": 0.275,
+    "z": 1.1
+   },
+   "half": {
+    "x": 0.46,
+    "y": 0.275,
+    "z": 1.0
+   },
+   "tag": "furniture:bed"
+  },
+  {
+   "center": {
+    "x": 17.425,
+    "y": 0.39,
+    "z": 0.425
+   },
+   "half": {
+    "x": 0.225,
+    "y": 0.39,
+    "z": 0.325
+   },
+   "tag": "furniture:toilet"
+  },
+  {
+   "center": {
+    "x": 20.755,
+    "y": 0.5,
+    "z": 2.9
+   },
+   "half": {
+    "x": 0.695,
+    "y": 0.5,
+    "z": 0.06
+   },
+   "tag": "furniture:counter"
+  },
+  {
+   "center": {
+    "x": 21.5,
+    "y": 1.0,
+    "z": 0.28
+   },
+   "half": {
+    "x": 1.4,
+    "y": 1.0,
+    "z": 0.22
+   },
+   "tag": "furniture:shelf"
+  },
+  {
+   "center": {
+    "x": 20.29,
+    "y": 1.0,
+    "z": 1.5
+   },
+   "half": {
+    "x": 0.21,
+    "y": 1.0,
+    "z": 0.8
+   },
+   "tag": "furniture:shelf"
+  },
+  {
+   "center": {
+    "x": 22.61,
+    "y": 0.175,
+    "z": 1.375
+   },
+   "half": {
+    "x": 0.31,
+    "y": 0.175,
+    "z": 0.825
+   },
+   "tag": "furniture:bed"
+  },
+  {
+   "center": {
+    "x": 20.425,
+    "y": 0.39,
+    "z": 6.7
+   },
+   "half": {
+    "x": 0.425,
+    "y": 0.39,
+    "z": 0.9
+   },
+   "tag": "furniture:table"
+  },
+  {
+   "center": {
+    "x": 21.575,
+    "y": 0.6,
+    "z": 6.7
+   },
+   "half": {
+    "x": 0.275,
+    "y": 0.6,
+    "z": 0.28
+   },
+   "tag": "furniture:chair"
+  },
+  {
+   "center": {
+    "x": 22.6,
+    "y": 0.6,
+    "z": 8.125
+   },
+   "half": {
+    "x": 0.3,
+    "y": 0.6,
+    "z": 0.275
+   },
+   "tag": "furniture:dresser"
+  },
+  {
+   "center": {
+    "x": 22.575,
+    "y": 0.6,
+    "z": 5.3
+   },
+   "half": {
+    "x": 0.325,
+    "y": 0.6,
+    "z": 0.3
+   },
+   "tag": "furniture:dresser"
+  },
+  {
+   "center": {
+    "x": 18.1,
+    "y": 0.35,
+    "z": 8.125
+   },
+   "half": {
+    "x": 0.35,
+    "y": 0.35,
+    "z": 0.275
+   },
+   "tag": "furniture:dresser"
+  }
+ ],
+ "props": [
+  {
+   "kind": "set",
+   "pos": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
    "params": {
-    "w": 0.06,
-    "h": 1,
-    "d": 1.7,
-    "color": 12690538,
-    "glow": 15261888,
-    "text": "MOST WANTED\n(by HR)"
+    "model": "stationWest"
    }
   },
   {
-   "kind": "block",
+   "kind": "set",
    "pos": {
-    "x": 5,
-    "y": 2.55,
-    "z": 3.36
+    "x": 0,
+    "y": 0,
+    "z": 0
    },
    "params": {
-    "w": 2.2,
-    "h": 0.3,
-    "d": 0.06,
-    "color": 2375802,
-    "glow": 15790320,
-    "text": "FRONT DESK · TAKE A NUMBER"
+    "model": "stationLobby"
    }
   },
   {
-   "kind": "block",
+   "kind": "set",
    "pos": {
-    "x": 8.75,
-    "y": 2.35,
-    "z": 3.33
+    "x": 0,
+    "y": 0,
+    "z": 0
    },
    "params": {
-    "w": 0.7,
-    "h": 0.22,
-    "d": 0.04,
-    "color": 1710882,
-    "glow": 16763904,
-    "text": "STAFF"
+    "model": "stationEast"
+   }
+  },
+  {
+   "kind": "set",
+   "pos": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "params": {
+    "model": "stationFront"
    }
   }
  ],
@@ -70,7 +813,8 @@
    "width": 1.2,
    "rotY": 0,
    "openAngle": -1.570796,
-   "kind": "door"
+   "kind": "door",
+   "color": 4164754
   },
   {
    "id": "staffDoor",
@@ -83,7 +827,34 @@
    "rotY": 0,
    "openAngle": 1.570796,
    "kind": "door",
-   "locked": true
+   "locked": true,
+   "color": 4884152
+  },
+  {
+   "id": "chiefDoor",
+   "hinge": {
+    "x": 18.0,
+    "y": 0,
+    "z": 4.9
+   },
+   "width": 0.95,
+   "rotY": 0,
+   "openAngle": -1.570796,
+   "kind": "door",
+   "color": 12159573
+  },
+  {
+   "id": "lotDoor",
+   "hinge": {
+    "x": 23,
+    "y": 0,
+    "z": 4.45
+   },
+   "width": 1.1,
+   "rotY": 1.570796,
+   "openAngle": 1.570796,
+   "kind": "door",
+   "color": 4164186
   }
  ],
  "points": {
@@ -205,18 +976,6 @@
     "y": 5.8,
     "z": 3
    }
-  },
-  {
-   "id": "deskLight",
-   "kind": "point",
-   "color": "#fff1d8",
-   "intensity": 10,
-   "range": 6,
-   "pos": {
-    "x": 4,
-    "y": 1.4,
-    "z": 2.8
-   }
   }
  ],
  "ground": "plain",
@@ -226,6 +985,27 @@
   "walls": [
    {
     "from": {
+     "x": -8,
+     "z": 8.5
+    },
+    "to": {
+     "x": 0,
+     "z": 8.5
+    },
+    "height": 4.6,
+    "openings": [
+     {
+      "at": 1.1,
+      "width": 2.4,
+      "kind": "window",
+      "sill": 0.7,
+      "top": 2.6
+     }
+    ],
+    "color": 13616816
+   },
+   {
+    "from": {
      "x": 0,
      "z": 8.5
     },
@@ -233,6 +1013,7 @@
      "x": 10,
      "z": 8.5
     },
+    "height": 4.6,
     "openings": [
      {
       "at": 1,
@@ -258,6 +1039,99 @@
    },
    {
     "from": {
+     "x": 10,
+     "z": 8.5
+    },
+    "to": {
+     "x": 23,
+     "z": 8.5
+    },
+    "height": 4.6,
+    "openings": [
+     {
+      "at": 1.9,
+      "width": 2.8,
+      "kind": "window",
+      "sill": 0.7,
+      "top": 2.6
+     },
+     {
+      "at": 10.4,
+      "width": 2.0,
+      "kind": "window",
+      "sill": 0.7,
+      "top": 2.6
+     }
+    ],
+    "color": 13616816
+   },
+   {
+    "from": {
+     "x": -8,
+     "z": 0
+    },
+    "to": {
+     "x": -8,
+     "z": 8.5
+    },
+    "height": 4.6,
+    "openings": [
+     {
+      "at": 3.7,
+      "width": 1.6,
+      "kind": "gap",
+      "top": 2.3
+     },
+     {
+      "at": 5.9,
+      "width": 2.0,
+      "kind": "window",
+      "sill": 0.7,
+      "top": 2.6
+     }
+    ],
+    "color": 13616816
+   },
+   {
+    "from": {
+     "x": 23,
+     "z": 0
+    },
+    "to": {
+     "x": 23,
+     "z": 8.5
+    },
+    "height": 4.6,
+    "openings": [
+     {
+      "at": 3.35,
+      "width": 1.1,
+      "kind": "door"
+     },
+     {
+      "at": 5.7,
+      "width": 2.0,
+      "kind": "window",
+      "sill": 0.7,
+      "top": 2.6
+     }
+    ],
+    "color": 13616816
+   },
+   {
+    "from": {
+     "x": -8,
+     "z": 0
+    },
+    "to": {
+     "x": 23,
+     "z": 0
+    },
+    "height": 4.6,
+    "color": 13616816
+   },
+   {
+    "from": {
      "x": 0,
      "z": 0
     },
@@ -265,6 +1139,14 @@
      "x": 0,
      "z": 8.5
     },
+    "openings": [
+     {
+      "at": 0.95,
+      "width": 1.2,
+      "kind": "gap",
+      "top": 2.3
+     }
+    ],
     "color": 13616816
    },
    {
@@ -276,17 +1158,14 @@
      "x": 10,
      "z": 8.5
     },
-    "color": 13616816
-   },
-   {
-    "from": {
-     "x": 0,
-     "z": 0
-    },
-    "to": {
-     "x": 10,
-     "z": 0
-    },
+    "openings": [
+     {
+      "at": 0.95,
+      "width": 1.2,
+      "kind": "gap",
+      "top": 2.3
+     }
+    ],
     "color": 13616816
    },
    {
@@ -313,6 +1192,62 @@
      }
     ],
     "color": 14209224
+   },
+   {
+    "from": {
+     "x": 20,
+     "z": 0
+    },
+    "to": {
+     "x": 20,
+     "z": 2.9
+    },
+    "color": 13616816
+   },
+   {
+    "from": {
+     "x": 17.6,
+     "z": 4.9
+    },
+    "to": {
+     "x": 17.6,
+     "z": 8.5
+    },
+    "openings": [
+     {
+      "at": 0.45,
+      "width": 2.6,
+      "kind": "window",
+      "sill": 1.0,
+      "top": 2.3
+     }
+    ],
+    "color": 3112838
+   },
+   {
+    "from": {
+     "x": 17.6,
+     "z": 4.9
+    },
+    "to": {
+     "x": 23,
+     "z": 4.9
+    },
+    "openings": [
+     {
+      "at": 0.4,
+      "width": 0.95,
+      "kind": "door"
+     },
+     {
+      "at": 1.75,
+      "width": 3.2,
+      "kind": "window",
+      "sill": 1.0,
+      "top": 2.3
+     }
+    ],
+    "color": 3112838
    }
   ],
   "floors": [
@@ -324,7 +1259,8 @@
      "maxZ": 8.5
     },
     "kind": "tile",
-    "color": "#c9ccc4"
+    "color": "#c9ccc4",
+    "shell": true
    },
    {
     "area": {
@@ -334,7 +1270,30 @@
      "maxZ": 3.2
     },
     "kind": "carpet",
-    "color": "#3e4a5a"
+    "color": "#3e4a5a",
+    "shell": true
+   },
+   {
+    "area": {
+     "minX": -8,
+     "maxX": 0,
+     "minZ": 0,
+     "maxZ": 8.5
+    },
+    "kind": "carpet",
+    "color": "#3e4a5a",
+    "shell": true
+   },
+   {
+    "area": {
+     "minX": 10,
+     "maxX": 23,
+     "minZ": 0,
+     "maxZ": 8.5
+    },
+    "kind": "carpet",
+    "color": "#3e4a5a",
+    "shell": true
    }
   ],
   "rooms": [
@@ -348,7 +1307,8 @@
       "minZ": 3.2,
       "maxZ": 8.5
      }
-    ]
+    ],
+    "own": true
    },
    {
     "id": "desk",
@@ -360,106 +1320,92 @@
       "minZ": 0,
       "maxZ": 3.2
      }
-    ]
+    ],
+    "own": true
+   },
+   {
+    "id": "ready",
+    "name": "Ready room",
+    "areas": [
+     {
+      "minX": -8,
+      "maxX": 0,
+      "minZ": 0,
+      "maxZ": 8.5
+     }
+    ],
+    "clearable": false,
+    "own": true
+   },
+   {
+    "id": "squad",
+    "name": "Squad room",
+    "areas": [
+     {
+      "minX": 10,
+      "maxX": 17.6,
+      "minZ": 2.9,
+      "maxZ": 8.5
+     },
+     {
+      "minX": 10,
+      "maxX": 17,
+      "minZ": 0,
+      "maxZ": 2.9
+     },
+     {
+      "minX": 17.6,
+      "maxX": 23,
+      "minZ": 2.9,
+      "maxZ": 4.9
+     }
+    ],
+    "clearable": false,
+    "own": true
+   },
+   {
+    "id": "holding",
+    "name": "Holding",
+    "areas": [
+     {
+      "minX": 17,
+      "maxX": 20,
+      "minZ": 0,
+      "maxZ": 2.9
+     }
+    ],
+    "clearable": false,
+    "own": true
+   },
+   {
+    "id": "evidence",
+    "name": "Evidence",
+    "areas": [
+     {
+      "minX": 20,
+      "maxX": 23,
+      "minZ": 0,
+      "maxZ": 2.9
+     }
+    ],
+    "clearable": false,
+    "own": true
+   },
+   {
+    "id": "chief",
+    "name": "Chief's office",
+    "areas": [
+     {
+      "minX": 17.6,
+      "maxX": 23,
+      "minZ": 4.9,
+      "maxZ": 8.5
+     }
+    ],
+    "clearable": false,
+    "own": true
    }
   ],
-  "furniture": [
-   {
-    "kind": "counter",
-    "pos": {
-     "x": 1.6,
-     "y": 0,
-     "z": 2.6
-    }
-   },
-   {
-    "kind": "counter",
-    "pos": {
-     "x": 2.8,
-     "y": 0,
-     "z": 2.6
-    }
-   },
-   {
-    "kind": "counter",
-    "pos": {
-     "x": 4,
-     "y": 0,
-     "z": 2.6
-    }
-   },
-   {
-    "kind": "counter",
-    "pos": {
-     "x": 5.2,
-     "y": 0,
-     "z": 2.6
-    }
-   },
-   {
-    "kind": "counter",
-    "pos": {
-     "x": 6.4,
-     "y": 0,
-     "z": 2.6
-    }
-   },
-   {
-    "kind": "chair",
-    "pos": {
-     "x": 2.8,
-     "y": 0,
-     "z": 1.6
-    },
-    "rotY": 3.141593
-   },
-   {
-    "kind": "shelf",
-    "pos": {
-     "x": 0.4,
-     "y": 0,
-     "z": 1.2
-    },
-    "rotY": 1.570796
-   },
-   {
-    "kind": "sofa",
-    "pos": {
-     "x": 0.55,
-     "y": 0,
-     "z": 5.2
-    },
-    "rotY": 1.570796,
-    "color": "#6a6f7a"
-   },
-   {
-    "kind": "sofa",
-    "pos": {
-     "x": 0.55,
-     "y": 0,
-     "z": 7.2
-    },
-    "rotY": 1.570796,
-    "color": "#6a6f7a"
-   },
-   {
-    "kind": "fridge",
-    "pos": {
-     "x": 9.6,
-     "y": 0,
-     "z": 4.3
-    },
-    "rotY": -1.570796,
-    "color": "#b8322a"
-   },
-   {
-    "kind": "table",
-    "pos": {
-     "x": 1.7,
-     "y": 0,
-     "z": 6.2
-    }
-   }
-  ]
+  "furniture": []
  }
 }

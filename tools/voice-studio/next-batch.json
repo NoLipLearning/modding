@@ -131705,6 +131705,13 @@
    "k": "civilian/i-dont-know-any-of-these-8f13b1",
    "t": "I don't know any of these people.",
    "how": "flat"
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/sir-thats-a-mop-d4b5fa",
+   "t": "Sir? ... That's a mop.",
+   "how": "respectful to somebody important, a pause, then flat: it is a mop in a hat"
   }
  ]
 }

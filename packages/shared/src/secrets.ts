@@ -58,7 +58,7 @@ const later = (n: number, id: string, name: string, how: 'look' | 'do' = 'do'): 
 
 export const TOWN_SECRETS: readonly TownSecret[] = [
   look(1, 'ghost-sign', 'Ghost sign', 24.5, -89, 16),
-  look(2, 'zero-days', 'Zero days', 20.2, -89),
+  look(2, 'zero-days', 'Zero days', 19.2, -89),
   look(3, 'regret', 'Regret', 10.6, -10.8, 12),
   look(4, 'maybe-out', 'In and maybe out', 34.2, -73.5),
   later(5, 'ali-i-inn', 'Ali I Inn', 'look'),
@@ -116,6 +116,12 @@ export const TOWN_SECRETS: readonly TownSecret[] = [
   later(35, 'pet-the-cat', 'Pet the cat'),
   later(36, 'the-ducks', 'The ducks'),
   look(37, 'down-here', 'Somebody down there', -37.4, -20.4, 8),
+  act(38, 'acting-chief', 'Acting Chief', 38.4, -90.8, 2.4, { kind: 'use' }, 'YOU', [
+    "Sir? ... That's a mop.",
+  ]),
+  act(39, 'now-serving', 'Now serving', 20.9, -89.5, 1.3, { kind: 'use' }, 'TICKET MACHINE', [
+    '*prints* ... 904.',
+  ]),
 ];
 
 /** How far off straight ahead (radians) a secret can be and still count as looked at. */

@@ -46,7 +46,7 @@ export function dressRooms(level: Level, root: THREE.Object3D): void {
     const v = Math.sin(x * 127.1 + z * 311.7 + k * 74.7) * 43758.5453;
     return v - Math.floor(v);
   };
-  const rooms = everyRoom(level);
+  const rooms = everyRoom(level).filter((r) => !r.own);
   const roomAt = (x: number, z: number) =>
     rooms.find((r) => r.areas.some((a) => x > a.minX && x < a.maxX && z > a.minZ && z < a.maxZ));
 

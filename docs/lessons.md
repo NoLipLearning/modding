@@ -328,3 +328,7 @@ costs you time, in the form "do this, because that happened".
 - Marks drawn on the HUD over something in the world (the green drone triangles, Dec 25) sit beside it near the edges unless they are bent like the
   lens: use `bent()` in `hud/swarmHud.ts`. Film calls that only happen by day with `--time day`: the film tool's default is night.
 - The sun's shadows only reach so far from the officer. On one very big wall (the data center) that shows as a hard edge: turn `receiveShadow` off there.
+- The police station (Dec 26): its rooms, desks, walls and solids are in `content/levels/station-lobby.json`, what you see in `packages/client/src/render/station*.ts`;
+  a desk that moves has to move in both. Its rooms carry their own light (`selfLit`), because the town's lamps are switched off by day and a real lamp slows the whole
+  town. Walk a new room with the stick before you trust it (`packages/sim/qa/station.qa.test.ts`): the first plan had a doorway nobody fitted through and no place for
+  the fifth friend to stand, and both looked fine in pictures.
