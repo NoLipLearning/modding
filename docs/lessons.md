@@ -410,3 +410,5 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 - Something to pick up within 1.5 m of a door takes the F press away from the door. Put it further off (`stickyDoor.test.ts` caught it).
 - Somebody talking behind a shut door pokes his fingers through it with every gesture. Give him `"arms": "onHead"` until it opens.
 - A trigger's line is dropped while a scene is talking. If the line matters, write it into the scene.
+- **A shooting ends the ordinary talk for good** (Dec 26): the clerk's scene never started in the armed robbery, because a scene without a `when` won't begin once shots were fired. The tests had a robber who gave up at once, so they passed. Film a call the way it really goes.
+- `mission.ts` can't import `civilians/ai.ts`: they end up importing each other and nothing loads. Leave a mark on the person (`sent`) and let their own update act on it.

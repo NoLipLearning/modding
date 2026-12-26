@@ -159,7 +159,10 @@ export function checkCondition(world: World, c: Condition): boolean {
 
 function runAction(world: World, a: Action): void {
   if ('radio' in a) radio(world, a.radio);
-  else if ('say' in a) say(world, { type: 'speak', who: a.say.who, text: a.say.text });
+  else if ('send' in a) {
+    const c = world.civilians.find((x) => x.id === a.send);
+    if (c) c.sent = true;
+  } else if ('say' in a) say(world, { type: 'speak', who: a.say.who, text: a.say.text });
   else if ('flag' in a) {
     if (!world.mission.flags.includes(a.flag)) world.mission.flags.push(a.flag);
     world.events.push({ t: world.t, type: 'flag', name: a.flag });

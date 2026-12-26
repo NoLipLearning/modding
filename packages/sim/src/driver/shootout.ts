@@ -7,9 +7,10 @@ type Pose = number[];
 import { DT, type Driver, type World } from '../types';
 import { windupReady, windupSeconds } from '../tells';
 import { chase as go, driverSay, dropGun, setState } from './actions';
-import { SHOOTER_HIT } from './yelps';
+import { SHOOTER_FLANKED, SHOOTER_HIT } from './yelps';
 import { endDoing } from '../stage';
 import { allSuspects } from '../suspects';
+import { onDuty } from '../crew';
 
 /**
  * Plan 13 step 7: shootouts. On a call marked `shootout`, an armed suspect with a gun fights from
@@ -27,10 +28,13 @@ export const SHOOT = {
   magSize: 6,
   reload: 2.2,
   nerve: [55, 100] as const,
-  /** Nerve lost when a friend goes down, when hit, when backup shows. */
+  /** Nerve lost when a friend goes down, when hit, when there are officers on two sides of him. */
   friendDown: 35,
   hit: 25,
-  backup: 20,
+  flanked: 25,
+  /** How far apart two officers have to be, seen from him (radians), and how near. */
+  flankAngle: 0.9,
+  flankNear: 16,
   coverRange: 16,
   advanceAfter: 3,
   run: 3.4,
@@ -59,6 +63,8 @@ export type Shooter = {
   /** When the peek (the tell) started. */
   peekT: number;
   friendsDown: number;
+  /** He has seen that they are on two sides of him. */
+  flanked?: true;
 };
 
 const covers = new WeakMap<Level, Vec3[]>();
@@ -191,6 +197,19 @@ function downCount(world: World): number {
   return all.filter((x) => x.state === 'down' || x.state === 'cuffed').length;
 }
 
+/** Two officers who can both see him, from different sides: that is what splitting up is for. */
+function flanked(world: World, d: Driver): boolean {
+  if (world.officers.length < 2) return false;
+  const at = onDuty(world).flatMap((o) =>
+    dist2d(o.pos, d.pos) < SHOOT.flankNear && lineOfSight(world, above(world, d.pos, CHEST_Y), eyeOf(o))
+      ? [Math.atan2(o.pos.x - d.pos.x, o.pos.z - d.pos.z)]
+      : [],
+  );
+  return at.some((a) =>
+    at.some((b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) > SHOOT.flankAngle),
+  );
+}
+
 export type ShooterOut = { pose: Pose; yaw: number; moved?: boolean };
 
 /**
@@ -212,6 +231,11 @@ export function shooterTick(world: World, faceYaw: number, fire: (w: World) => v
     s.nerve -= SHOOT.friendDown * (down - s.friendsDown);
     s.friendsDown = down;
     driverSay(world, "Man down! This ain't worth it!", true);
+  }
+  if (!s.flanked && flanked(world, d)) {
+    s.flanked = true;
+    s.nerve -= SHOOT.flanked;
+    driverSay(world, world.rng.pick(SHOOTER_FLANKED), true);
   }
   if (s.nerve <= 0) {
     driverSay(world, world.rng.pick(["I'm done! I'm done!", "Don't shoot! I give up!"]), true);

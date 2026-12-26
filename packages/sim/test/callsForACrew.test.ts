@@ -15,7 +15,7 @@ const OLDER = `
   case-duck-pond-accords case-hoa-standoff case-influencer-hostage case-last-cruller case-mailbox-bandit
   case-pump-three case-the-will case-union-party checkout-time data-center end-of-the-pier
   evidence-return flamingo-violation gas-station-armed hedge-feud motel-noise park-streaker person-in-crisis
-  pump-dispute report-an-officer robbery-in-progress room-four shoplifter slumped-driver stuck-at-crossing
+  pump-dispute report-an-officer room-four shoplifter slumped-driver stuck-at-crossing
   test-drive traffic-stop unit-13 welfare-check
 `
   .trim()
@@ -50,7 +50,7 @@ describe('every new call has something for a crew', () => {
   });
 
   it('the old list only gets shorter', () => {
-    expect(OLDER.length).toBeLessThanOrEqual(49);
+    expect(OLDER.length).toBeLessThanOrEqual(48);
     const ids = CALLS.map((c) => c.id);
     expect(OLDER.filter((id) => !ids.includes(id) || has(CALLS.find((c) => c.id === id)!.text))).toEqual([]);
   });

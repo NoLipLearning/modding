@@ -175,6 +175,10 @@ One of these words, or a flag's name. Put `!` in front for "not". A list means a
   what is left, so the call can't get stuck
 - `{ "lift": "bed2Door" }` in a trigger's `do` takes a door off its hinges and leans it on the wall beside the frame: open for good, for everybody
   (`liftDoor` in `sim/src/doors.ts`). Follow a `together` choice with it. `near` in a trigger takes a stage piece too: `{ "near": "tomatoes", "radius": 1.7 }`.
+- `{ "send": "clerk" }` in a trigger's `do` has a bystander walk out by their own exit, as if told to leave.
+- A bystander with `"until": "rayComing"` is not at the call yet: nothing that happens there scares them before that flag is up.
+- A scene that should start in the middle of a gunfight needs a `when`. With only an `if`, it waits for a call where nobody has shot and no gun is out.
+- In a shootout, two officers who can both see a gunman from different sides shake him (`flanked` in `sim/src/driver/shootout.ts`): splitting up is worth something in every one of them.
 - Two people out of each other's earshot: `apart:kara,driver,8` (at least 8 metres; `officer` works too, for the nearest player). A named point works in place of a person, so `!apart:driver,gateFront,.3` means he has got there
 
 ## What the player can do in the middle of it

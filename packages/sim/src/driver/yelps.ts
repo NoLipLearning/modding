@@ -147,6 +147,13 @@ export const SHOOTER_HIT = [
   'Agh! My side!',
 ];
 
+/** A gunman who sees there are police on two sides of him. */
+export const SHOOTER_FLANKED = [
+  "They're on both sides!",
+  "There's another one! Behind us!",
+  'They got around us!',
+];
+
 /** Everything here that only happens when the player uses force, for the voice tool. */
 export const YELP_LINES = [
   ...Object.values(SHOT_YELPS).flat(),
@@ -158,6 +165,7 @@ export const YELP_LINES = [
   ...PINNED_LINES,
   ...GIVE_UP_LINES,
   ...SHOOTER_HIT,
+  ...SHOOTER_FLANKED,
 ];
 
 /**

@@ -181,6 +181,8 @@ function walkTo(world: World, c: Civilian, to: Vec3, goal: Civilian['goal']): bo
 }
 
 function frightened(world: World, c: Civilian): boolean {
+  const until = world.incident.civilians?.find((d) => d.id === c.id)?.until;
+  if (until && !world.mission.flags.includes(until)) return false;
   const now = world.events.filter((e) => e.t >= world.t - DT / 2);
   if (now.some((e) => e.type === 'shot' || e.type === 'taser' || (e.type === 'door' && e.how === 'kick')))
     return true;
@@ -263,6 +265,10 @@ export function updateCivilians(world: World): void {
     if (onGurney(world, c.id)) {
       delete c.stride;
       continue;
+    }
+    if (c.sent && c.state !== 'down') {
+      delete c.sent;
+      stroll(world, c, null);
     }
     const from = { ...c.pos };
     const blind = blinded(world, c.id);
