@@ -62,3 +62,27 @@ describe('keys held when the game stops listening', () => {
     expect(input.build().siren).toBeUndefined();
   });
 });
+
+describe('the click on Play', () => {
+  beforeEach(() => vi.useFakeTimers({ toFake: ['performance'] }));
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+  it('a mouse moved while a slow computer builds the shift does not turn the view; later moves do', () => {
+    const { input, win } = fakePage();
+    const move = (movementX: number, movementY: number) =>
+      win.dispatchEvent(Object.assign(new Event('mousemove'), { movementX, movementY }));
+    input.begin(1);
+    // Four seconds without a picture, then the moves made meanwhile all arrive at once.
+    vi.advanceTimersByTime(4000);
+    move(-342, -233);
+    input.tick(4);
+    move(-342, -233);
+    expect(input.build()).toMatchObject({ yaw: 1, pitch: 0 });
+    // The mouse was never caught (an embedded page): it aims freely soon after.
+    for (let i = 0; i < 10; i++) input.tick(0.05);
+    move(-10, 0);
+    expect(input.build().yaw).toBeCloseTo(1.022);
+  });
+});
