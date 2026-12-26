@@ -8,6 +8,7 @@ import { clutter, type InteriorView } from './interiorClutter';
 import { dressRooms } from './roomDress';
 import { dressOutside } from './buildingDress';
 import { mesh, noiseTex, std } from './materials';
+import { wallShapes } from './wallShape';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
@@ -268,11 +269,10 @@ export function buildInterior(level: Level, root: THREE.Object3D, maxAniso: numb
   // Walls are merged by colour (a town of walk-in buildings is hundreds of wall blocks), with the
   // plaster texture laid in metres so it repeats the same on a short wall as on a long one.
   const wallBatch = new Batch();
-  for (const p of geo.pieces) {
-    if (p.kind === 'furniture') {
-      furniture(p, furnishings);
-      continue;
-    }
+  for (const p of geo.pieces) if (p.kind === 'furniture') furniture(p, furnishings);
+  const blocks = geo.pieces.filter((p) => p.kind !== 'furniture');
+  const shapes = wallShapes(blocks);
+  for (const [i, p] of blocks.entries()) {
     let mat = plaster;
     if (p.color !== undefined) {
       const key = String(p.color);
@@ -285,7 +285,7 @@ export function buildInterior(level: Level, root: THREE.Object3D, maxAniso: numb
         });
       byColor.set(key, mat);
     }
-    wallBatch.mbox(mat, p.half.x * 2, p.half.y * 2, p.half.z * 2, p.center.x, p.center.y, p.center.z);
+    wallBatch.add(mat, shapes[i]!, 0, 0, 0);
   }
   wallBatch.flush(root, true, BUILT_UP);
   const glass = toonUnique({

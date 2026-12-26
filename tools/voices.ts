@@ -65,6 +65,7 @@ import {
   DONUT_LINE,
   PARKING_LINES,
   STAND_UP_LINE,
+  MESS_LINES,
   TOWN_HALL_LINE,
   RADIO_AD_LINES,
   QUIPS,
@@ -666,7 +667,7 @@ function listLines(): void {
     add('dispatch', t);
   for (const t of DOG_SHOT_BOOS) add('civilian', t);
   // The small jokes around town: a crash into the town hall, the dog's donut, how you parked.
-  for (const t of [TOWN_HALL_LINE, DONUT_LINE]) add('dispatch', t);
+  for (const t of [TOWN_HALL_LINE, DONUT_LINE, ...Object.values(MESS_LINES)]) add('dispatch', t);
   for (const t of [...Object.values(PARKING_LINES).flat(), STAND_UP_LINE]) add('medic', t);
   // The car radio's ads (plan S6), read by the narrator.
   for (const t of RADIO_AD_LINES) add('narrator', t);

@@ -9531,6 +9531,45 @@
   {
    "kind": "prop",
    "pos": {
+    "x": -7.95,
+    "y": 0,
+    "z": 34
+   },
+   "rotY": 1.5708,
+   "params": {
+    "model": "fruit_stand",
+    "fill": 1
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -51.4,
+    "y": 0,
+    "z": 22
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "hydrant",
+    "fill": 1
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -61.9,
+    "y": 0,
+    "z": 30
+   },
+   "rotY": 1.5708,
+   "params": {
+    "model": "fruit_stand",
+    "fill": 1
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
     "x": 28.4,
     "y": 0,
     "z": 69.4
@@ -14975,7 +15014,7 @@
    "notes": [
     {
      "text": "COPS EAT FREE\n(please stop)",
-     "at": 12.2,
+     "at": 11.7,
      "y": 1.75,
      "w": 2.2,
      "h": 0.7,
@@ -14983,10 +15022,10 @@
     },
     {
      "text": "NOW WITH\nEXTRA GLAZE",
-     "at": -68,
+     "at": -67.15,
      "y": 1.7,
-     "w": 2.4,
-     "h": 0.8,
+     "w": 1.84,
+     "h": 0.61,
      "side": "w",
      "paint": 16777215
     }

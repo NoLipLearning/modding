@@ -6,7 +6,7 @@ import { setFlat, toon, toonUnique } from './style';
 import { Batch, BUILT_UP, type Frame } from './batch';
 import { addHouse } from './houseKit';
 import { KERB } from './groundKit';
-import { BUSH, Scatter, addBin, addChainLink, addHydrant, addMailbox, addPlanter } from './streetKit';
+import { BUSH, Scatter, addBin, addChainLink, addMailbox, addPlanter } from './streetKit';
 import { slabTex } from './worldTex';
 import { itemParts, type ItemKind } from './itemModels';
 import { metreBox } from './batch';
@@ -169,9 +169,7 @@ export function buildWorldDetail(
       case 'mailbox':
         addMailbox(solid, f, Number(prm.color));
         break;
-      case 'hydrant':
-        addHydrant(solid, f, hash(p.pos.x, p.pos.z) < 0.6 ? 0xc42a22 : 0xd0a42a);
-        break;
+      // (Hydrants can be driven into: `messView.ts` draws them.)
       case 'pole': {
         solid.add(wood, new THREE.CylinderGeometry(0.11, 0.15, 8.6, 8), 0, 4.3, 0, { frame: f });
         solid.box(wood, 2.0, 0.11, 0.11, 0, 8.1, 0, f);

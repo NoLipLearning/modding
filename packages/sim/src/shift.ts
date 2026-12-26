@@ -1,4 +1,5 @@
 import { moveFleet } from './fleet';
+import { moveMess } from './mess';
 import { PASSING, STOP_CAR } from './points';
 import responses from '../../../content/dialogue/afterCall.json' with { type: 'json' };
 import {
@@ -959,6 +960,7 @@ function startCall(shift: Shift, c: ShiftCall): void {
   if (shift.patrol.crashes?.length)
     w.crashes = shift.patrol.crashes.map((k) => ({ ...k, at: { ...k.at }, t: k.t - shift.patrol.t + w.t }));
   if (shift.patrol.roadwork) w.roadwork = { ...shift.patrol.roadwork };
+  moveMess(shift.patrol, w);
   if (shift.patrol.told) w.told = [...shift.patrol.told];
   if (!staged) w.drove = true;
   // A drone on its way comes to the call too, unless the car it is for stays behind.
@@ -985,6 +987,7 @@ function closeCall(shift: Shift): void {
   if (w.k9Asked) c.k9Asked = true;
   if (w.told) shift.patrol.told = w.told;
   if (w.roadwork) shift.patrol.roadwork!.bits = w.roadwork.bits;
+  moveMess(w, shift.patrol);
   noteWhatHappened(c);
   c.result = {
     grade: review.grade,

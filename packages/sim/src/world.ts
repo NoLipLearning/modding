@@ -80,6 +80,7 @@ import { updateEms } from './ems';
 import { civOf, HIDDEN_Y, suspectOf } from './emsPatient';
 import { updateFires } from './fires';
 import { waysHash } from './fireWays';
+import { updateMess } from './mess';
 import { updateSmoke } from './smoke';
 import { updateFireCrew } from './fireCrew';
 import { holdHose } from './hoseHold';
@@ -700,6 +701,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateSpikes(world);
   updateFleet(world);
   updateTownJokes(world);
+  updateMess(world);
   updateTries(world);
   updateWalkers(world);
   updateFires(world);
@@ -978,6 +980,7 @@ export function stateHash(world: World): string {
     world.crashes?.length ?? 0,
     ...(world.roadwork?.bits ?? []).flatMap((b) => (b.tip ? [b.x, b.z, b.yaw] : [])),
     ...world.cars.flatMap((c) => (c.pit ? [c.pit.deep, c.pit.pull] : [])),
+    ...(world.mess ? [world.mess.slid.length, ...world.mess.knocked.flatMap((k) => [k.x, k.z, k.at])] : []),
     world.tries?.length ?? 0,
     ...world.officers.map((x) => (x.down ? x.down.prog + 1 : 0) + (x.away ? 10 : 0)),
     ...world.officers.map((x) => `${x.weapon}${x.longGun?.id ?? ''}${x.longGun?.mag ?? ''}`),

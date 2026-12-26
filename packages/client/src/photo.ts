@@ -65,6 +65,8 @@ export function photoTools(renderer: GameRenderer, views: WorldViews) {
         const way = from.clone().sub(at).normalize();
         ray.set(at.clone().addScaledVector(way, 0.9), way);
         ray.far = far - 0.6;
+        // A partner's name tag (a sprite) turns to the camera, so the ray has to know where that is.
+        ray.camera = camera(v);
         const hit = ray
           .intersectObjects(views.scene.children, true)
           .find((h) => (h.object as THREE.Mesh).isMesh && shown(h.object));

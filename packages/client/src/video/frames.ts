@@ -132,6 +132,7 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
     ...(a.fleet ? { fleet: lerpFleet(a.fleet, b.fleet, at) } : {}),
     ...(a.roadwork ? { roadwork: a.roadwork } : {}),
     ...(a.crashes ? { crashes: a.crashes.map((c) => ({ ...c, age: c.age + (t - a.t) })) } : {}),
+    ...(a.mess ? { mess: a.mess.map((m) => ({ ...m, age: m.age + (t - a.t) })) } : {}),
     ...(a.ram ? { ram: { ...a.ram, age: a.ram.age + (t - a.t) } } : {}),
     ...(a.cars
       ? {
