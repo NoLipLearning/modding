@@ -44,7 +44,7 @@ export function setState(world: World, s: DriverState): void {
   if (s === 'down' || s === 'prone' || s === 'tased')
     if (d.state === 'in_car' || (d.state === 'exiting' && d.t < OUT_OF_SEAT_S)) d.fallOut = world.t + SLUMP_S;
     else if (d.state === 'exiting') d.fallOut = world.t;
-  if (d.state === 'hands_up' && !['cuffed', 'kneeling', 'prone'].includes(s)) d.handsBehind = false;
+  if (!['cuffed', 'kneeling', 'prone', 'hands_up'].includes(s)) d.handsBehind = false;
   if (s !== 'standing') endDoing(world, d, s !== 'flee');
   d.state = s;
   d.t = 0;

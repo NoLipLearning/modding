@@ -65,7 +65,7 @@ describe('more ammo by radio', () => {
     // On the pavement outside the station. (Asked for indoors, the crate waits outside: qa/station.qa.test.ts.)
     w.officer.pos = { ...w.officer.pos, x: 8.6 };
     spend(w);
-    expect(radioFor(w)).toEqual(['ammo', 'repair']);
+    expect(radioFor(w)).toEqual(['ems', 'ammo', 'repair']);
     go(s, 1, { command: 'ammo' });
     expect(go(s, 25, {}, () => did(w, 'crateDown') > 0)).toBe(true);
     const c = w.fleet!.crate!.pos;
@@ -96,7 +96,7 @@ describe('more ammo by radio', () => {
 
   test('every other radio call still does nothing between calls', () => {
     const s = patrol();
-    for (const command of ['backup', 'ems', 'shotsFired', 'hands'] as const) go(s, 2, { command });
+    for (const command of ['backup', 'shotsFired', 'hands'] as const) go(s, 2, { command });
     expect(did(s.patrol, 'cmd')).toBe(0);
   });
 
@@ -222,7 +222,7 @@ describe('cruiser repairs by radio', () => {
   test('no cruiser, nothing to ask for', () => {
     const s = patrol();
     s.patrol.cars = [];
-    expect(radioFor(s.patrol)).toEqual(['ammo']);
+    expect(radioFor(s.patrol)).toEqual(['ems', 'ammo']);
     expect(commandEnabled(s.patrol, 'repair')).toBe(false);
   });
 });

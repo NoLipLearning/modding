@@ -1,6 +1,17 @@
+import type { MissionPick } from '@ci/sim';
+
 /** Your seat in a co-op room, kept in this browser tab so that a page reload can take it back.
  *  `lobby`: you were in the room's lobby, not on a call. */
-export type SavedSeat = { code: string; name: string; key: string; lobby: boolean; at: number };
+export type SavedSeat = {
+  code: string;
+  name: string;
+  key: string;
+  lobby: boolean;
+  at: number;
+  /** What the room plays and who is in it, host first: enough to open it again after a server restart. */
+  mission?: MissionPick;
+  names?: string[];
+};
 
 const KEY = 'plpd.seat';
 /** As long as the server keeps an empty room (EMPTY_TICKS in the server's room.ts). */

@@ -1,4 +1,5 @@
 import { heightAt, wrapAngle } from '@ci/shared';
+import { shutDoorCrossing } from './doors';
 import { officerSay } from './mission';
 import { hashSeed } from './modifiers';
 import { findPath } from './nav';
@@ -110,6 +111,7 @@ function facing(world: World): number {
     if (rank >= near) continue;
     const y = heightAt(world.level, w.pos.x, w.pos.z);
     if (!w.down && !lineOfSight(world, { ...o.pos, y: o.pos.y + 1.3 }, { ...w.pos, y: y + 1.2 })) continue;
+    if (w.down && shutDoorCrossing(world, o.pos, w.pos) !== null) continue;
     best = i;
     near = rank;
   }

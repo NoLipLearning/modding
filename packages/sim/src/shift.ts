@@ -1,4 +1,5 @@
 import { deedOf, HEARD_MAX, type Deed, type HeardOf } from './dialogue/heardOf';
+import { endPatrolEms } from './ems';
 import { moveFleet } from './fleet';
 import { moveMess } from './mess';
 import { PASSING, STOP_CAR } from './points';
@@ -969,6 +970,7 @@ function heardFrom(shift: Shift): { heardOf?: HeardOf } {
 }
 
 function startCall(shift: Shift, c: ShiftCall): void {
+  endPatrolEms(shift.patrol);
   const tut = shift.opts.tutorial?.id === c.incidentId ? shift.opts.tutorial : undefined;
   const inc = tut ?? shift.opts.incidents.find((i) => i.id === c.incidentId)!;
   const w = createWorld(shift.level, inc, {

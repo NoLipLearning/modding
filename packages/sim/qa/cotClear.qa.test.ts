@@ -33,9 +33,10 @@ function inSomething(w: World): boolean {
 }
 
 for (const [id, seed, until] of [
-  // (Not 84: since Dec 26 the random officer shoots a medic in that one, and that ends the job.)
-  // (Nor 87, since the ambulance comes sooner: the stretcher ends up in the only doorway with the officer in the gap,
-  // and there is no way in. The two below had the medic pinned beside it in a hallway, Dec 26.)
+  // (Not 84: since Dec 26 the random officer shoots a medic in that one, and that ends the job. Nor 87: the stretcher
+  // ends up in the only doorway with the officer in the gap, and there is no way in.)
+  ['motel-noise', 13, 130],
+  // Dec 26: the medic was pinned beside it in a hallway in these two.
   ['motel-noise', 2, 190],
   ['noise-complaint', 23, 85],
   ['end-of-the-pier', 2, 80],

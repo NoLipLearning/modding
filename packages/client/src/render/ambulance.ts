@@ -230,6 +230,7 @@ export function buildAmbulance(parent: THREE.Object3D, plain = false): CarView {
   const shade = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 7.2), shadow());
   shade.rotation.x = -Math.PI / 2;
   shade.position.y = 0.012;
+  shade.userData.noDent = true;
   group.add(shade);
   const s = lettering(plain);
   for (const side of [-1, 1]) {

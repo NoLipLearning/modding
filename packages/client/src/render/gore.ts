@@ -74,6 +74,23 @@ function spareEyes(p: THREE.Vector3, dir: THREE.Vector3, seed: number, k: number
   p.x += Math.sign(p.x || 1) * 0.015 * k * ((seed & 3) / 3);
 }
 
+/**
+ * Drops in the air are drawn as dots, and a dot is a square: right by the camera each one was a big red
+ * tile on the screen. They are cut round, and one that nearly touches the lens stays a drop.
+ */
+export function roundDrops(m: THREE.PointsMaterial): void {
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace(
+      '#include <fog_vertex>',
+      'gl_PointSize = min(gl_PointSize, scale * 0.07);\n#include <fog_vertex>',
+    );
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <clipping_planes_fragment>',
+      '#include <clipping_planes_fragment>\nif (length(gl_PointCoord - 0.5) > 0.5) discard;',
+    );
+  };
+}
+
 export function createGore(
   scene: THREE.Scene,
   amount: () => number,
@@ -127,6 +144,7 @@ export function createGore(
         })
       : new THREE.PointsMaterial({ color: LIQUID.blood.air, size: 0.05 }),
   );
+  roundDrops(points.material);
   points.frustumCulled = false;
   scene.add(points);
   let head = 0;

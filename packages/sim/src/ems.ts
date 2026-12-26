@@ -42,6 +42,7 @@ import {
   lying,
   officerOf,
   patientPos,
+  takeAway,
   pickPatient,
   sceneSafe,
   sexOf,
@@ -572,7 +573,13 @@ function approach(world: World, e: EmsCall, car: Vehicle | undefined): void {
     e.since = world.t;
     medicSay(world, 'Okay, we are coming in.');
   }
-  e.patient ??= pickPatient(world, e.seen) ?? 'driver';
+  e.patient ??= pickPatient(world, e.seen) ?? (world.opts.patrol ? null : 'driver');
+  // Called out on patrol, and nobody is hurt (any more).
+  if (!e.patient) {
+    if (!e.seen.length) medicSay(world, 'Walking it off. Okay. Less paperwork.');
+    onward(world, e);
+    return;
+  }
   // Up again before anybody got to them, or never standing still: they are not chased round the block.
   if ((e.out || e.part === 0) && (upAgain(world, e.patient) || world.t - e.since > 90)) {
     if (!e.seen.length) medicSay(world, 'Walking it off. Okay. Less paperwork.');
@@ -1006,6 +1013,16 @@ export const inSight = (world: World, p: Vec3, far: number, within = Math.PI): b
       Math.abs(wrapAngle(Math.atan2(o.pos.x - p.x, o.pos.z - p.z) - o.yaw)) < within &&
       [0.8, 2].some((y) => lineOfSight(world, eyeOf(o), { x: p.x, y: p.y + y, z: p.z })),
   );
+
+/** A call starts: an ambulance at work between calls has its patient aboard by the time anyone looks again. */
+export function endPatrolEms(world: World): void {
+  const e = world.ems;
+  if (!e) return;
+  if (e.held && e.patient) takeAway(world, e.patient, { ...e.gurney.pos });
+  // One that an officer is sitting in is theirs now.
+  world.cars = world.cars.filter((c) => c.id !== AMBULANCE || (!c.crewed && c.seats.some((s) => s >= 0)));
+  delete world.ems;
+}
 
 function finish(world: World, e: EmsCall): void {
   setPhase(world, e, 'gone');

@@ -185,6 +185,7 @@ export function buildFireEngine(parent: THREE.Object3D): CarView {
   const shade = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 8.6), shadow());
   shade.rotation.x = -Math.PI / 2;
   shade.position.y = 0.012;
+  shade.userData.noDent = true;
   group.add(shade);
   const plane = (
     mat: THREE.Material,

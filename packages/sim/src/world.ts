@@ -66,7 +66,8 @@ import { updateCars, updateSeated } from './vehicle';
 import { placeStopCar, updateStopCar } from './stopCar';
 import { updatePassing } from './passing';
 import { updateTraffic, updateWalkers } from './traffic';
-import { fleetCalls, updateFleet } from './fleet';
+import { updateFleet } from './fleet';
+import { radioFor } from './menu';
 import { updateSpikes } from './spikes';
 import { updatePursuit } from './pursuit';
 import { shoveFromChase } from './pursuitTraffic';
@@ -407,6 +408,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   if (opts.patrol) {
     // Nobody to deal with between calls: the placeholder suspect waits out of sight, under the map.
     d.exitAt = 1e9;
+    d.escaped = true;
     world.mission.objectives = [];
     world.mission.triggersFired = [];
     if (opts.act) {
@@ -687,8 +689,8 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
         asSuspect(world, targetSuspect(world), () =>
           issueCommand(world, keys.command as CommandId, !!keys.firm),
         );
-      // Between calls the radio still reaches fleet services, and nobody else.
-      if (world.opts.patrol && input.command && (fleetCalls(world) as string[]).includes(input.command))
+      // Between calls the radio still reaches fleet services and the ambulance, and nobody else.
+      if (world.opts.patrol && input.command && (radioFor(world) as string[]).includes(input.command))
         issueCommand(world, input.command as CommandId);
       if (keys.ask) asSuspect(world, targetSuspect(world), () => talkInput(world, keys.ask!, !!keys.firm));
       if (keys.spokenAsk) delete world.floor.spokenAsk;
@@ -719,6 +721,9 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateFireCrew(world);
   updateSmoke(world);
   if (world.opts.patrol) {
+    updateBooms(world);
+    updateEms(world);
+    if (world.ems) standOnHills(world);
     updateAct(world);
     // Nothing to record between calls; keep the last few frames so the view can draw them.
     updateFloor(world);

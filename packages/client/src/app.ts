@@ -1759,7 +1759,9 @@ export function createApp(screen: HTMLCanvasElement) {
       const text =
         why === 'over'
           ? 'The call ended while you were away. Back in the lobby.'
-          : 'The room is gone, so the call could not go on. Host a new one or join a friend.';
+          : why === 'reopened'
+            ? 'Your room had closed. It is open again with the same code, so start the call again.'
+            : 'The room is gone, so the call could not go on. Host a new one or join a friend.';
       if (why === 'gone') leaveRoom();
       if (mode === 'play' && play.coop) {
         play.stop();

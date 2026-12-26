@@ -605,10 +605,11 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       break;
     case 'kneeling':
       target = d.hide?.phase === 'down' ? BODY_POSES.crouch : POSES.kneel;
+      if (d.handsBehind && !d.hide) target = cuffedArms(target);
       if (d.t > 1.7 && !d.stayKneel) setState(world, 'prone');
       break;
     case 'prone':
-      target = POSES.prone;
+      target = d.handsBehind ? cuffedArms(POSES.prone) : POSES.prone;
       poseRate = 5;
       // A ragdolled (tased / tackled / shot) driver never gets back up.
       if (

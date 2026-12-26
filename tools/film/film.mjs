@@ -3,11 +3,12 @@
  *   npm run film -- traffic-stop                      20 seconds from the start of the call, as the player sees it
  *   npm run film -- bank-heist --from 40 --for 10     only seconds 40 to 50
  *   npm run film -- traffic-stop --view side --who suspect --js 'CODE'
+ *   npm run film -- patrol --js 'CODE'                driving round town between calls
  *
  *   --seed 2 --bot 2 (or none) --style impatient --time night --mode comply|flee|...   what happens
  *   --partner               a second officer is on the call (he stands where he is put with --js or --at)
  *   --crew 4                that many officers on the call (the same, for one to four)
- *   --view eye|side|front   the bodycam, or a camera beside or in front of --who (suspect|officer|extra1|civilian id)
+ *   --view eye|side|front   the bodycam, or a camera beside or in front of --who (suspect|officer|extra1|medic1|civilian id|car:ID)
  *   --dist 4 --up 0.5       where that camera stands
  *   --until 'CODE'          start filming when this is true (`w` is the world), 1 s before; --from is then added to it
  *   --js 'CODE'             run in the page once the call has started

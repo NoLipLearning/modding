@@ -39,8 +39,8 @@ export type CarView = {
   /** Patrol cars: the trunk lid (turns up about its hinge) and what's inside (spike strips first). */
   trunk?: { lid: THREE.Group; inside: THREE.Group; strips: THREE.Object3D[] };
   lightMats: { red: THREE.MeshToonMaterial; blue: THREE.MeshToonMaterial } | null;
-  /** Turns the wheels for so many metres driven (backwards when below zero). */
-  roll?(metres: number): void;
+  /** Turns the wheels for so many metres driven (backwards when below zero), the front ones steered (rad). */
+  roll?(metres: number, steer?: number): void;
   /** Its own headlight and tail light materials, for a car that flashes when it is unlocked. */
   lamps?: { head: THREE.MeshToonMaterial; tail: THREE.MeshToonMaterial };
 };

@@ -48,7 +48,16 @@ export type RoomPlayer = { id: string; name: string; host: boolean; oi: number }
 export type ClientMsg =
   /** `key`: a secret this player made up; joining again with it takes over their old seat, even if the
    *  server has not noticed yet that the old line is dead. */
-  | { t: 'host'; v: number; name: string; mission: MissionPick; key?: string }
+  /** `again`: the room was there and went with the server when it restarted. Open it under the same code
+   *  (or walk in, if a friend was first), with everybody who was in it, host first. */
+  | {
+      t: 'host';
+      v: number;
+      name: string;
+      mission: MissionPick;
+      key?: string;
+      again?: { code: string; names: string[] };
+    }
   | { t: 'join'; v: number; code: string; name: string; key?: string }
   /** Host only: start the call (or start it again once it has ended), optionally a different one. */
   | { t: 'start'; mission?: MissionPick }
@@ -307,7 +316,16 @@ const mission = z
 const key = z.string().min(8).max(64).optional();
 
 export const ClientMsgSchema = z.discriminatedUnion('t', [
-  z.object({ t: z.literal('host'), v: z.number(), name, mission, key }),
+  z.object({
+    t: z.literal('host'),
+    v: z.number(),
+    name,
+    mission,
+    key,
+    again: z
+      .object({ code: z.string().regex(/^[A-HJ-NP-Z2-9]{4}$/), names: z.array(z.string().max(40)).max(8) })
+      .optional(),
+  }),
   z.object({ t: z.literal('join'), v: z.number(), code: z.string().max(8), name, key }),
   z.object({ t: z.literal('start'), mission: mission.optional() }),
   z.object({ t: z.literal('input'), input: WireInputSchema }),

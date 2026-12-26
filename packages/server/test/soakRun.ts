@@ -159,7 +159,8 @@ export function soakDrop(): void {
     const { bots, server, calls, host } = soak(3, 77, 3 * 60, true);
     expect(server.ended).toBe(true);
     expect(calls).toBeGreaterThan(0);
-    expect(host).toBe('Bot 3');
+    // Bot 2 was there before Bot 3, so it has the room again once it is back.
+    expect(host).toBe('Bot 2');
     // Bot 2 came back to officer 1; the late arrival got a fourth officer.
     expect(bots.map((b) => [b.you, b.gone])).toEqual([
       [0, true],

@@ -173,6 +173,8 @@ describe('HUD words never print over each other', () => {
     for (const id of ['traffic-stop', 'slumped-driver', 'test-drive', 'stuck-at-crossing', 'noise-complaint'])
       for (const t of [2.8, 12.4, 17.2]) {
         const w = world(id, t);
+        // Over already: nothing is refused any more.
+        if (w.mission.ended) continue;
         const why = "Not yet: the suspect isn't cuffed, helped or gone";
         if (what === 'code four') w.mission.refused = { t: w.t, why };
         else w.officer.refused = { t: w.t, why };
