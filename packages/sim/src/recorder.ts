@@ -341,6 +341,13 @@ export function recordFrame(world: World): void {
     ...(world.doors.some((d) => d.wedgeUntil && d.open)
       ? { wedged: world.doors.flatMap((d, i) => (d.wedgeUntil && d.open ? [i] : [])) }
       : {}),
+    ...(world.doors.some((d) => d.off !== undefined)
+      ? {
+          lifted: world.doors.flatMap((d, i) =>
+            d.off === undefined ? [] : [{ i, k: d.off, side: d.offSide ?? 1 }],
+          ),
+        }
+      : {}),
     ...(world.cars.length
       ? {
           cars: world.cars.map((c) => ({

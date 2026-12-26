@@ -51,6 +51,7 @@ export function shutDoorAt(world: World, p: Vec3, reach: number): Vec3 | null {
 
 /** Distance (XZ) from a point to a door panel as it stands now. */
 export function doorDistance(world: World, i: number, p: Vec3): number {
+  if (world.doors[i]!.off !== undefined) return Infinity;
   const def = world.level.doors![i]!;
   const [a, b] = doorSegment(def, world.doors[i]!.angle);
   const c = closestOnSegment(p, a, b);
@@ -81,7 +82,7 @@ export function shutDoorCrossing(world: World, a: Vec3, b: Vec3): number | null 
 export function collideDoors(world: World, p: Vec3, r: number, barge = false): void {
   const defs = world.level.doors ?? [];
   defs.forEach((def, i) => {
-    if (barge && world.doors[i]!.open) return;
+    if ((barge && world.doors[i]!.open) || world.doors[i]!.off !== undefined) return;
     // Too far from the hinge for any part of the panel to reach.
     if (Math.hypot(p.x - def.hinge.x, p.z - def.hinge.z) > def.width + r + THICK + 0.01) return;
     const [a, b] = doorSegment(def, world.doors[i]!.angle);
@@ -121,6 +122,8 @@ export function nearestDoor(world: World): number {
 
 /** How far a peeked door opens (radians), and how much faster a kicked door swings. */
 export const PEEK_ANGLE = 0.32;
+/** How long it takes to carry a door that came off to the wall beside it (s). */
+const LIFT_S = 1.6;
 const KICK_SWING = 4;
 const KICK_COOLDOWN = 0.9;
 
@@ -200,6 +203,33 @@ export function unlockDoor(world: World, id: string): number {
   return n;
 }
 
+/**
+ * Takes a door clean off its hinges (`lift` in a trigger): whoever pulled is left holding it, and it is stood against
+ * the wall on their side. From then on there is only the doorway. Returns how many it took off.
+ */
+export function liftDoor(world: World, id: string): number {
+  let n = 0;
+  (world.level.doors ?? []).forEach((d, i) => {
+    if (d.id !== id && !d.id.endsWith(`:${id}`)) return;
+    const st = world.doors[i]!;
+    if (st.off !== undefined) return;
+    const o = world.officer.pos;
+    const side = (o.x - d.hinge.x) * Math.sin(d.rotY) + (o.z - d.hinge.z) * Math.cos(d.rotY);
+    Object.assign(st, {
+      off: 0,
+      offSide: side < 0 ? -1 : 1,
+      open: true,
+      locked: false,
+      peek: false,
+      angle: 0,
+    });
+    delete st.sticky;
+    doorEvent(world, i, 'kick');
+    n++;
+  });
+  return n;
+}
+
 /** Kicks a door fully open at once, breaking a lock. Returns whether it did anything. */
 export function kickDoor(world: World, i: number): boolean {
   const def = world.level.doors![i]!;
@@ -248,6 +278,10 @@ export function kickableDoor(world: World): number {
 export function updateDoors(world: World): void {
   (world.level.doors ?? []).forEach((def, i) => {
     const st = world.doors[i]!;
+    if (st.off !== undefined) {
+      st.off = Math.min(1, st.off + DT / LIFT_S);
+      return;
+    }
     const to = openTo(def, st);
     const target = st.open ? to : st.peek ? Math.sign(to) * PEEK_ANGLE : 0;
     const d = target - st.angle;

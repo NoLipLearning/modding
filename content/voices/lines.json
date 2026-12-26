@@ -691,6 +691,14 @@
  },
  {
   "voice": "civilian",
+  "key": "are-those-his-boots-62be74",
+  "text": "Are those his boots?",
+  "slots": [
+   "barricaded-man/sister"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "are-we-done-d961c7",
   "text": "Are we done?"
  },
@@ -3522,6 +3530,14 @@
  },
  {
   "voice": "civilian",
+  "key": "he-cries-at-commercials-the-tire-1b10ee",
+  "text": "He cries at commercials. The tire one.",
+  "slots": [
+   "barricaded-man/sister"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "he-cut-it-in-half-i-b4c5de",
   "text": "He cut it in half! I come out to get the paper, and he's standing there with that thing, and then he ran in the house!",
   "slots": [
@@ -5336,6 +5352,14 @@
   "text": "He's got a whole tab for it.",
   "slots": [
    "case-complaint-unit-12/neighbor"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "hes-got-an-extension-cord-for-73adc8",
+  "text": "He's got an extension cord for a shoelace.",
+  "slots": [
+   "barricaded-man/sister"
   ]
  },
  {
@@ -7215,6 +7239,14 @@
   "voice": "civilian",
   "key": "i-dont-ask-what-happens-in-43049a",
   "text": "I don't ask what happens in the rooms. I'm asking now."
+ },
+ {
+  "voice": "civilian",
+  "key": "i-dont-care-9961bc",
+  "text": "I don't care.",
+  "slots": [
+   "barricaded-man/sister"
+  ]
  },
  {
   "voice": "civilian",
@@ -16356,6 +16388,14 @@
  },
  {
   "voice": "civilian",
+  "key": "seven-3583ac",
+  "text": "Seven.",
+  "slots": [
+   "barricaded-man/sister"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "seven-a-little-before-seven-ce67fa",
   "text": "Seven. A little before seven.",
   "slots": [
@@ -17229,6 +17269,22 @@
   "voice": "civilian",
   "key": "technically-hes-not-allowed-to-live-1f3bb5",
   "text": "Technically he's not allowed to live there. Technically I'm not allowed to sleep at the desk."
+ },
+ {
+  "voice": "civilian",
+  "key": "tell-him-im-not-mad-no-4dd291",
+  "text": "Tell him I'm not mad. No, I'm mad. Tell him I'm here.",
+  "slots": [
+   "barricaded-man/sister"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "tell-him-im-still-here-okay-9c1940",
+  "text": "Tell him I'm still here. Okay?",
+  "slots": [
+   "barricaded-man/sister"
+  ]
  },
  {
   "voice": "civilian",
@@ -37239,6 +37295,14 @@
  },
  {
   "voice": "driver",
+  "key": "dennis-is-the-one-who-fired-62474a",
+  "text": "Dennis is the one who fired me.",
+  "slots": [
+   "barricaded-man/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "dennis-osgood-2d4e61",
   "text": "Dennis Osgood."
  },
@@ -45085,7 +45149,8 @@
   "text": "Good.",
   "slots": [
    "bar-fight/driver",
-   "welfare-check/driver"
+   "welfare-check/driver",
+   "barricaded-man/driver"
   ]
  },
  {
@@ -45582,7 +45647,8 @@
   "key": "hang-on-009a6d",
   "text": "Hang on!",
   "slots": [
-   "end-of-the-pier/driver"
+   "end-of-the-pier/driver",
+   "barricaded-man/driver"
   ]
  },
  {
@@ -49106,6 +49172,14 @@
   "text": "How many is that?",
   "slots": [
    "aftermath-drive-through/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "how-many-of-you-are-out-5dc5a3",
+  "text": "How many of you are out there?",
+  "slots": [
+   "barricaded-man/driver"
   ]
  },
  {
@@ -54732,6 +54806,14 @@
   "text": "I told you. Three.",
   "slots": [
    "traffic-stop/driver#drunk"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "i-took-denniss-stapler-8043a5",
+  "text": "I took Dennis's stapler?",
+  "slots": [
+   "barricaded-man/driver"
   ]
  },
  {
@@ -60464,6 +60546,14 @@
  },
  {
   "voice": "driver",
+  "key": "im-trying-to-surrender-im-lifting-2f678b",
+  "text": "I'm trying to surrender! I'm lifting it!",
+  "slots": [
+   "barricaded-man/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "im-trying-to-talk-to-you-0024ae",
   "text": "I'm trying to talk to you, everybody's talking at once!",
   "slots": [
@@ -62208,6 +62298,14 @@
   "slots": [
    "evidence-return/driver",
    "spin-cycle/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "it-did-this-to-the-cable-2a657f",
+  "text": "It did this to the cable guy!",
+  "slots": [
+   "barricaded-man/driver"
   ]
  },
  {
@@ -68922,7 +69020,8 @@
   "key": "its-stuck-d1407d",
   "text": "It's stuck.",
   "slots": [
-   "slumped-driver/driver"
+   "slumped-driver/driver",
+   "barricaded-man/driver"
   ]
  },
  {
@@ -82093,6 +82192,14 @@
  },
  {
   "voice": "driver",
+  "key": "okay-im-opening-it-9d3433",
+  "text": "Okay. I'm opening it.",
+  "slots": [
+   "barricaded-man/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "okay-im-out-im-out-29f8bf",
   "text": "Okay. I'm out. I'm out.",
   "slots": [
@@ -89549,6 +89656,14 @@
  },
  {
   "voice": "driver",
+  "key": "she-used-to-put-me-in-65afdd",
+  "text": "She used to put me in hers. For the bus. When it snowed.",
+  "slots": [
+   "barricaded-man/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "she-wants-me-gone-okay-55b204",
   "text": "She wants me gone? ...Okay."
  },
@@ -94695,6 +94810,14 @@
  },
  {
   "voice": "driver",
+  "key": "thats-the-whole-door-1c9e32",
+  "text": "That's the whole door.",
+  "slots": [
+   "barricaded-man/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "thats-the-word-b328ba",
   "text": "That's the word.",
   "slots": [
@@ -96376,6 +96499,14 @@
  },
  {
   "voice": "driver",
+  "key": "the-work-ones-she-cant-walk-5574ac",
+  "text": "The work ones? She can't walk in those.",
+  "slots": [
+   "barricaded-man/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "them-e422e7",
   "text": "Them!",
   "slots": [
@@ -97264,6 +97395,14 @@
  },
  {
   "voice": "driver",
+  "key": "theres-somebody-at-my-window-07fb95",
+  "text": "There's somebody at my window!",
+  "slots": [
+   "barricaded-man/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "theres-the-big-one-and-then-3f6dea",
   "text": "There's the big one, and then there's the other one.",
   "slots": [
@@ -97968,6 +98107,14 @@
  },
  {
   "voice": "driver",
+  "key": "they-were-doing-really-good-511bc4",
+  "text": "They were doing really good.",
+  "slots": [
+   "barricaded-man/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "they-were-just-sitting-there-88e937",
   "text": "They were just sitting there!"
  },
@@ -98331,6 +98478,14 @@
   "text": "They're saying it's fake. The chat's saying it's fake. Tell them it's not fake, or, I mean, no-",
   "slots": [
    "case-influencer-hostage/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "theyre-standing-in-my-tomatoes-d82c6e",
+  "text": "They're standing in my tomatoes.",
+  "slots": [
+   "barricaded-man/driver"
   ]
  },
  {
@@ -101328,6 +101483,14 @@
  },
  {
   "voice": "driver",
+  "key": "up-not-out-up-93ed2a",
+  "text": "Up! Not out, up!",
+  "slots": [
+   "barricaded-man/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "up-the-road-aa69aa",
   "text": "Up the road!",
   "slots": [
@@ -102815,7 +102978,8 @@
    "gas-station-armed/driver",
    "noise-complaint/driver",
    "spin-cycle/driver",
-   "test-drive/driver"
+   "test-drive/driver",
+   "barricaded-man/driver"
   ]
  },
  {
@@ -110407,6 +110571,14 @@
  },
  {
   "voice": "driver",
+  "key": "you-gotta-lift-it-i-told-9d36e7",
+  "text": "You gotta lift it! I told you, everything in this house, you gotta lift it!",
+  "slots": [
+   "barricaded-man/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "you-gotta-talk-to-her-a-e09c59",
   "text": "You gotta talk to her a little.",
   "slots": [
@@ -113847,6 +114019,11 @@
  },
  {
   "voice": "officer",
+  "key": "are-these-any-good-854b82",
+  "text": "Are these any good?"
+ },
+ {
+  "voice": "officer",
   "key": "are-those-real-0d797d",
   "text": "Are those real?"
  },
@@ -116889,6 +117066,11 @@
   "voice": "officer",
   "key": "here-heres-your-keys-4d2774",
   "text": "Here. Here's your keys."
+ },
+ {
+  "voice": "officer",
+  "key": "here-put-these-on-735f25",
+  "text": "Here. Put these on."
  },
  {
   "voice": "officer",
@@ -120572,6 +120754,11 @@
  },
  {
   "voice": "officer",
+  "key": "it-says-dennis-on-the-bottom-c700c0",
+  "text": "It says Dennis. On the bottom of your stapler."
+ },
+ {
+  "voice": "officer",
   "key": "it-says-four-hundred-f50031",
   "text": "It says four hundred."
  },
@@ -121077,6 +121264,11 @@
  },
  {
   "voice": "officer",
+  "key": "its-november-mark-b3fc64",
+  "text": "It's November, Mark."
+ },
+ {
+  "voice": "officer",
   "key": "its-off-1f1b8e",
   "text": "It's off."
  },
@@ -121174,6 +121366,11 @@
   "voice": "officer",
   "key": "its-still-on-sir-6e3677",
   "text": "It's still on, sir"
+ },
+ {
+  "voice": "officer",
+  "key": "its-stuck-d1407d",
+  "text": "It's stuck?"
  },
  {
   "voice": "officer",
@@ -121812,6 +122009,11 @@
  },
  {
   "voice": "officer",
+  "key": "lift-it-from-your-side-mark-e11c86",
+  "text": "Lift it from your side, Mark."
+ },
+ {
+  "voice": "officer",
   "key": "like-a-normal-person-516c2f",
   "text": "Like a normal person."
  },
@@ -122219,6 +122421,11 @@
   "voice": "officer",
   "key": "mark-its-the-police-your-sister-d83053",
   "text": "Mark, it's the police. Your sister called because she's scared for you. Come out with your hands empty and we can talk."
+ },
+ {
+  "voice": "officer",
+  "key": "mark-look-at-your-window-86f868",
+  "text": "Mark, look at your window."
  },
  {
   "voice": "officer",
@@ -122799,6 +123006,11 @@
   "voice": "officer",
   "key": "nope-b18fb1",
   "text": "Nope."
+ },
+ {
+  "voice": "officer",
+  "key": "not-anymore-shes-got-your-boots-a7af53",
+  "text": "Not anymore. She's got your boots on."
  },
  {
   "voice": "officer",
@@ -124832,6 +125044,16 @@
  },
  {
   "voice": "officer",
+  "key": "shes-not-walking-great-517528",
+  "text": "She's not walking great."
+ },
+ {
+  "voice": "officer",
+  "key": "shes-out-there-in-your-boots-26b7eb",
+  "text": "She's out there in your boots, Mark."
+ },
+ {
+  "voice": "officer",
   "key": "shes-outside-8e507b",
   "text": "She's outside."
  },
@@ -126752,6 +126974,11 @@
  },
  {
   "voice": "officer",
+  "key": "thats-my-partner-e1695c",
+  "text": "That's my partner."
+ },
+ {
+  "voice": "officer",
   "key": "thats-my-station-772c75",
   "text": "That's my station."
  },
@@ -128079,6 +128306,11 @@
   "voice": "officer",
   "key": "theres-three-days-of-mail-back-86d25f",
   "text": "There's three days of mail back there."
+ },
+ {
+  "voice": "officer",
+  "key": "these-are-elevens-f1af3a",
+  "text": "These are elevens."
  },
  {
   "voice": "officer",
@@ -130232,6 +130464,11 @@
  },
  {
   "voice": "officer",
+  "key": "what-do-i-tell-him-e545bf",
+  "text": "What do I tell him?"
+ },
+ {
+  "voice": "officer",
   "key": "what-do-i-tell-people-i-22e4ba",
   "text": "What do I tell people I came for?"
  },
@@ -130777,6 +131014,11 @@
  },
  {
   "voice": "officer",
+  "key": "what-size-are-you-a347e0",
+  "text": "What size are you?"
+ },
+ {
+  "voice": "officer",
   "key": "what-song-cc336d",
   "text": "What song?"
  },
@@ -131209,6 +131451,11 @@
   "voice": "officer",
   "key": "whats-he-doing-out-here-0a063a",
   "text": "What's he doing out here?"
+ },
+ {
+  "voice": "officer",
+  "key": "whats-he-like-d2cc62",
+  "text": "What's he like?"
  },
  {
   "voice": "officer",
@@ -132634,6 +132881,11 @@
   "voice": "officer",
   "key": "whos-deb-a66397",
   "text": "Who's Deb?"
+ },
+ {
+  "voice": "officer",
+  "key": "whos-dennis-21dce9",
+  "text": "Who's Dennis?"
  },
  {
   "voice": "officer",

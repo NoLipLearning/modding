@@ -909,6 +909,228 @@
  ],
  "lines": [
   {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/are-those-his-boots-62be74",
+   "t": "Are those his boots?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/tell-him-im-still-here-okay-9c1940",
+   "t": "Tell him I'm still here. Okay?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/he-cries-at-commercials-the-tire-1b10ee",
+   "t": "He cries at commercials. The tire one."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/tell-him-im-not-mad-no-4dd291",
+   "t": "Tell him I'm not mad. No, I'm mad. Tell him I'm here."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/whats-he-like-d2cc62",
+   "t": "What's he like?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/what-do-i-tell-him-e545bf",
+   "t": "What do I tell him?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/hes-got-an-extension-cord-for-73adc8",
+   "t": "He's got an extension cord for a shoelace."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/i-dont-care-9961bc",
+   "t": "I don't care."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/these-are-elevens-f1af3a",
+   "t": "These are elevens."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/seven-3583ac",
+   "t": "Seven."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/what-size-are-you-a347e0",
+   "t": "What size are you?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/are-these-any-good-854b82",
+   "t": "Are these any good?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/here-put-these-on-735f25",
+   "t": "Here. Put these on."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/thats-the-whole-door-1c9e32",
+   "t": "That's the whole door."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/im-trying-to-surrender-im-lifting-2f678b",
+   "t": "I'm trying to surrender! I'm lifting it!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/lift-it-from-your-side-mark-e11c86",
+   "t": "Lift it from your side, Mark."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/it-did-this-to-the-cable-2a657f",
+   "t": "It did this to the cable guy!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/how-many-of-you-are-out-5dc5a3",
+   "t": "How many of you are out there?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/up-not-out-up-93ed2a",
+   "t": "Up! Not out, up!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/you-gotta-lift-it-i-told-9d36e7",
+   "t": "You gotta lift it! I told you, everything in this house, you gotta lift it!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/its-stuck-d1407d",
+   "t": "It's stuck?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/okay-im-opening-it-9d3433",
+   "t": "Okay. I'm opening it."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/shes-out-there-in-your-boots-26b7eb",
+   "t": "She's out there in your boots, Mark."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/she-used-to-put-me-in-65afdd",
+   "t": "She used to put me in hers. For the bus. When it snowed."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/shes-not-walking-great-517528",
+   "t": "She's not walking great."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/the-work-ones-she-cant-walk-5574ac",
+   "t": "The work ones? She can't walk in those."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/not-anymore-shes-got-your-boots-a7af53",
+   "t": "Not anymore. She's got your boots on."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/they-were-doing-really-good-511bc4",
+   "t": "They were doing really good."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/its-november-mark-b3fc64",
+   "t": "It's November, Mark."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/theyre-standing-in-my-tomatoes-d82c6e",
+   "t": "They're standing in my tomatoes."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/thats-my-partner-e1695c",
+   "t": "That's my partner."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/theres-somebody-at-my-window-07fb95",
+   "t": "There's somebody at my window!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/i-took-denniss-stapler-8043a5",
+   "t": "I took Dennis's stapler?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/dennis-is-the-one-who-fired-62474a",
+   "t": "Dennis is the one who fired me."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/it-says-dennis-on-the-bottom-c700c0",
+   "t": "It says Dennis. On the bottom of your stapler."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/whos-dennis-21dce9",
+   "t": "Who's Dennis?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/mark-look-at-your-window-86f868",
+   "t": "Mark, look at your window."
+  },
+  {
    "call": "donut-heist",
    "who": "b-donut-heist-clerk",
    "k": "civilian/did-he-just-take-a-cruller-0c2ea5",
