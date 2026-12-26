@@ -55,7 +55,7 @@ const BY_ID = new Set(['civilians', 'objectives', 'triggers']);
 const WHOLE = new Set(['story', 'lines', 'commandText', 'radioText']);
 /** Keys replaced whole wherever they are: odds that must add up to 1, and looks. */
 const WHOLE_ANYWHERE = new Set(['odds', 'intents', 'look']);
-/** What a situation never takes from its base: the tutorial, the case file, how the scene is staged and scripted, and its own id. */
+/** What a situation never takes from its base: the tutorial, the case file, how the scene is staged and scripted, and its own id. (Nor its brawlers.) */
 const NOT_INHERITED = [
   'tutorial',
   'trip',
@@ -105,6 +105,8 @@ function mergeById(list: unknown, patch: unknown, where: string): unknown {
 export function assembleSituation(base: Incident, situation: Situation): Obj {
   const out: Obj = clone(base) as unknown as Obj;
   for (const k of NOT_INHERITED) delete out[k];
+  // Nor whoever is only there to throw things in the base's own fight.
+  out.civilians = (base.civilians ?? []).filter((c) => !c.brawls).map(clone);
   const { base: _b, ...changes } = situation as Obj;
   for (const [k, v] of Object.entries(changes)) {
     if (v === null) delete out[k];
