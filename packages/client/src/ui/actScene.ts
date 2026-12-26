@@ -14,6 +14,7 @@ import {
   type World,
 } from '@ci/sim';
 import type { ActPick } from '@ci/sim';
+import type { BugClip } from '../bugClip';
 import { el } from './dom';
 
 /** Fills the two lists in the lobby and hands over what is picked. */
@@ -82,6 +83,43 @@ export function createActHud() {
 
 export type ActCard = { seconds: number; spot: string; role: string };
 type Sent = { ok: boolean; message: string };
+/** A scene's film, and what has already arrived of it: trying again sends only the rest. */
+export type ActedFilm = { film: Promise<BugClip[]>; spot: string; role: string; sent: Map<BugClip, string> };
+
+/** Sends the film, then the words that belong to it. */
+export async function sendScene(
+  a: ActedFilm | null,
+  words: string,
+  d: {
+    film(c: BugClip): Promise<string | null>;
+    words(film: string): Promise<{ ok: true } | { ok: false; reason: string }>;
+  },
+): Promise<Sent> {
+  const clips = (await a?.film) ?? [];
+  if (!a || !clips.length)
+    return { ok: false, message: 'There is no film: this browser could not record it.' };
+  for (const c of clips) {
+    if (a.sent.has(c)) continue;
+    const id = await d.film(c);
+    // Without the film there is nothing to make a call from.
+    if (!id)
+      return {
+        ok: false,
+        message: 'The film could not be sent. Try again, or save it to your Downloads instead.',
+      };
+    a.sent.set(c, id);
+  }
+  const secs = clips.reduce((n, c) => n + c.seconds, 0);
+  const r = await d.words(
+    `${Math.round(secs)} s, Sentry feedback ${clips.map((c) => a.sent.get(c)).join(', ')}`,
+  );
+  return r.ok
+    ? { ok: true, message: 'Sent. Thank you both.' }
+    : {
+        ok: false,
+        message: `The film arrived, your words did not. ${r.reason.replace(/\.?$/, '.')} Press Send it again.`,
+      };
+}
 export type ActCardUi = { ask(a: ActCard): void; done(): void; hide(): void };
 
 /** After the scene. The host decides what happens with the film; everybody else reads that. */

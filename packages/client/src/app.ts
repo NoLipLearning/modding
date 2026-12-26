@@ -115,8 +115,9 @@ import {
   type BugClip,
 } from './bugClip';
 import { keyLabel, resolveKeys } from './keys';
+import { makeWay } from './ui/makeWay';
 import { bindRateCalls, type Played } from './ui/rateCalls';
-import { actSleeve, bindActCard, bindActPicks, createActHud } from './ui/actScene';
+import { actSleeve, bindActCard, bindActPicks, createActHud, sendScene, type ActedFilm } from './ui/actScene';
 import { sendClipToSentry } from './sentry';
 import { clipStats } from './audio/clips';
 import {
@@ -180,7 +181,7 @@ import { sculptStats, setSculptQuality } from './render/sculpt';
 import { stopSpeech } from './audio/speech';
 import { createVideoPlayer, type ClipResult, type ReelPart } from './video/player';
 import { createCoop } from './net/coop';
-import { savedSeat } from './net/savedSeat';
+import { keepForLater, savedSeat } from './net/savedSeat';
 import { createVoice } from './net/voice';
 import { coopHudText } from './ui/coopHud';
 import { teammateRows } from './ui/voiceUi';
@@ -624,6 +625,8 @@ export function createApp(screen: HTMLCanvasElement) {
       : 'The video could not be saved this time.';
     if (wrap) wrap.dataset.has = c ? 'yes' : 'no';
   };
+  /** A whole call or scene is twenty megabytes or more: a slow line needs its time. */
+  const FILM_WAIT_MS = 5 * 60_000;
   /** Rate the calls: the film of the call being scored, and what was played in it. */
   const callFilm = createCallRecorder(screen, gameAudioStream);
   let rated: { film: Promise<BugClip[]>; world: World } | null = null;
@@ -658,6 +661,7 @@ export function createApp(screen: HTMLCanvasElement) {
         replay && i === 0
           ? [{ filename: `${p.id}-replay.json.gz`, data: replay, contentType: 'application/gzip' }]
           : [],
+        FILM_WAIT_MS,
       );
       if (id) sent.push(id);
       if (p.copy || !id) {
@@ -689,27 +693,19 @@ export function createApp(screen: HTMLCanvasElement) {
   });
   /** Acting out a scene: the clock over the picture, the film, and the card that sends it. */
   const actHud = createActHud();
-  let acted: { film: Promise<BugClip[]>; spot: string; role: string } | null = null;
+  let acted: ActedFilm | null = null;
   const actName = (c: BugClip) => clipFileName(c.ext).replace('bug', 'scene');
   const actCard = bindActCard(document.getElementById('actAsk')!, {
     send: async (text) => {
       const words = text || '(no comment)';
-      const clips = (await acted?.film) ?? [];
       const about = { build: BUILD_ID, spot: acted?.spot, role: acted?.role };
-      if (!clips.length) return { ok: false, message: 'There is no film: this browser could not record it.' };
-      const sent: string[] = [];
-      for (const c of clips) {
-        const id = await sendClipToSentry(`Acted scene, ${about.spot}: ${words}`, c, actName(c), about);
-        if (id) sent.push(id);
-      }
-      // Without the film there is nothing to make a call from.
-      if (sent.length < clips.length)
-        return { ok: false, message: 'The film could not be sent. Save it to your Downloads instead.' };
-      const secs = clips.reduce((n, c) => n + c.seconds, 0);
-      const film = `${Math.round(secs)} s, Sentry feedback ${sent.join(', ')}`;
-      const r = await sendReport({ kind: 'scene', text: words, context: { ...about, film } });
-      acted = r.ok ? null : acted;
-      return r.ok ? { ok: true, message: 'Sent. Thank you both.' } : { ok: false, message: r.reason };
+      const r = await sendScene(acted, words, {
+        film: (c) =>
+          sendClipToSentry(`Acted scene, ${about.spot}: ${words}`, c, actName(c), about, [], FILM_WAIT_MS),
+        words: (film) => sendReport({ kind: 'scene', text: words, context: { ...about, film } }),
+      });
+      if (r.ok) acted = null;
+      return r;
     },
     save: async () => {
       const clips = (await acted?.film) ?? [];
@@ -732,7 +728,7 @@ export function createApp(screen: HTMLCanvasElement) {
     if (film) {
       const spot = actSpot(world.opts.act?.spot).name;
       const role = actRole(world, 1)?.name ?? '';
-      acted = { film, spot, role };
+      acted = { film, spot, role, sent: new Map() };
       actCard.ask({ seconds, spot, role });
     } else if (!mine && seconds > 5) actCard.done();
   };
@@ -786,12 +782,14 @@ export function createApp(screen: HTMLCanvasElement) {
         let clipNote = '';
         if (clip) {
           const name = clipFileName(clip.ext);
-          if (bugSaveCopy?.checked !== false) downloadClip(clip, name);
+          const copy = bugSaveCopy?.checked !== false;
+          if (copy) downloadClip(clip, name);
           const id = await sendClipToSentry(text, clip, name, {
             build: BUILD_ID,
             call: String(ctx.call ?? ''),
             seed: String(ctx.seed ?? ''),
           });
+          if (!id && !copy) downloadClip(clip, name);
           const mb = (clip.blob.size / 1e6).toFixed(1);
           ctx.clip = `${clip.seconds} s, ${mb} MB, ${name}${id ? `, Sentry feedback ${id}` : ", not uploaded (saved on the player's computer)"}`;
           clipNote = id ? ' The video clip went with it.' : ` The clip is in your Downloads as ${name}.`;
@@ -1749,8 +1747,13 @@ export function createApp(screen: HTMLCanvasElement) {
   /** A co-op call or shift starts (or you joined one under way). */
   function coopBegin(world: World, shift: Shift | null, me: number): void {
     initAudio();
-    hideReview();
-    if (mode === 'video') video.exit();
+    makeWay({
+      watching: mode === 'video',
+      exitVideo: () => video.exit(),
+      hideReview,
+      // A film that is not sent yet stays on the screen.
+      hideCard: () => !acted && actCard.hide(),
+    });
     declined = false;
     views.setLook(lookFor(shift?.opts.mods), shift?.time ?? callTime(world.incident, world.level), !shift);
     views.setLevel(world.level);
@@ -2365,6 +2368,7 @@ export function createApp(screen: HTMLCanvasElement) {
     },
   };
   installDebugApi(host);
+  addEventListener('pagehide', () => keepForLater());
   // The page was reloaded in the middle of a co-op game: straight back in, unless the link is for another room.
   const invited = new URLSearchParams(location.search).get('room')?.toUpperCase();
   const seat = savedSeat();

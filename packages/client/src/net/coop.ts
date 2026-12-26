@@ -27,7 +27,7 @@ import {
 import { CATALOG } from '../content';
 import { sameScene } from './sameScene';
 import { LagMeter } from './lag';
-import { clearSeat, newKey, savedSeat, saveSeat } from './savedSeat';
+import { clearSeat, keepForLater, newKey, savedSeat, saveSeat, SEAT_MS, takeLeft } from './savedSeat';
 
 /** How many server ticks the jitter buffer aims to hold (2 = about 66 ms of smoothing). */
 export const BUFFER_TARGET = 2;
@@ -117,15 +117,33 @@ function worldFrom(snap: Snapshot): World {
   return restore(level, incident, snap);
 }
 
+/** The same call further on: not another run of it that happens to have the same seed. */
+const goesOn = (a: World, b: World) => sameScene(a, b) && (a.frames.at(-1)?.t ?? 0) <= b.t + 1e-6;
+
+/** A call just built from a snapshot, not in use yet, takes over the film this page has of it (the recording, not how things stand). */
+function keepFrames(old: World, fresh: World): void {
+  if (goesOn(old, fresh)) fresh.frames = old.frames;
+}
+
+/** A snapshot leaves the films out (too big): the calls this player was on keep theirs. */
+function keepFilms(old: Shift, fresh: Shift): void {
+  fresh.calls.forEach((c, i) => {
+    const was = old.calls[i];
+    if (was?.recording && was.incidentId === c.incidentId && was.offeredAt === c.offeredAt)
+      c.recording = was.recording;
+  });
+  if (fresh.call && old.call) keepFrames(old.call, fresh.call);
+}
+
 function shiftFrom(snap: ShiftSnapshot): Shift {
   const level = CATALOG.levels[snap.levelId];
   if (!level) throw new Error(`this build has no level ${snap.levelId}`);
   return restoreShift(level, CATALOG.incidents, snap);
 }
 
-/** After the connection drops: how often, and how many times, to try getting back in (five minutes). */
+/** After the connection drops: how often, and how many times, to try getting back in (as long as the seat is kept). */
 export const REJOIN_MS = 3000;
-export const REJOIN_TRIES = 100;
+export const REJOIN_TRIES = Math.ceil(SEAT_MS / REJOIN_MS);
 /** Pings in a row (one every two seconds) with nothing at all from the server before the line counts as dead. */
 const DEAD_PINGS = 5;
 
@@ -284,9 +302,13 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
         hooks.onRoom();
         if (!m.playing) stranded('over');
         return;
-      case 'start':
+      case 'start': {
+        const [oldShift, oldWorld] = [shift, world];
         shift = m.shift ? shiftFrom(m.shift) : null;
         world = shift ? shiftWorld(shift) : worldFrom(m.snap!);
+        // Back in after the line dropped: what this page filmed so far goes on, also for the shift's end.
+        if (shift && oldShift) keepFilms(oldShift, shift);
+        else if (!shift && oldWorld) keepFrames(oldWorld, world);
         me = m.you;
         names = m.names;
         rejoinLeft = 0;
@@ -301,6 +323,7 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
         else hooks.onStart(world, me);
         hooks.onRoom();
         return;
+      }
       case 'tick':
         // Still on its way when you stepped out to the lobby.
         if (status !== 'playing') return;
@@ -311,14 +334,8 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
       case 'snap': {
         if (status !== 'playing') return;
         if (m.shift) {
-          // Keep the videos of calls this player was on; the snapshot leaves them out.
           const fresh = shiftFrom(m.shift);
-          fresh.calls.forEach((c, i) => {
-            const old = shift?.calls[i]?.recording;
-            if (old) c.recording = old;
-          });
-          if (fresh.call && shift?.call && sameScene(shift.call, fresh.call))
-            fresh.call.frames = shift.call.frames;
+          if (shift) keepFilms(shift, fresh);
           shift = fresh;
           world = shiftWorld(fresh);
           viewAs(world, me);
@@ -427,6 +444,8 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
       const seat = savedSeat();
       if (!seat || status !== 'idle') return false;
       ({ code, name: myName, key, lobby: fromLobby } = seat);
+      // This tab has it: another one must not find it as well.
+      takeLeft(code, myName);
       status = 'closed';
       gettingBack = true;
       rejoinLeft = REJOIN_TRIES;
@@ -442,12 +461,13 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
       send({ t: 'host', v: NET_VERSION, name, mission: pick, key });
     },
     join(roomCode: string, name: string): void {
+      const room = roomCode.trim().toUpperCase();
       myName = name;
-      key = newKey();
+      key = takeLeft(room, name) ?? newKey();
       gettingBack = false;
       rejoinLeft = 0;
       open();
-      send({ t: 'join', v: NET_VERSION, code: roomCode.trim().toUpperCase(), name, key });
+      send({ t: 'join', v: NET_VERSION, code: room, name, key });
     },
     /** Host only: start the call (again). */
     start(pick?: MissionPick): void {
@@ -515,6 +535,7 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
     },
     leave(): void {
       clearSeat();
+      if (code) keepForLater({ code, name: myName, key, lobby: status === 'lobby' });
       status = 'idle';
       rejoinLeft = 0;
       gettingBack = false;

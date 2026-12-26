@@ -238,9 +238,10 @@ export const WireInputSchema = z
       .string()
       .refine((id) => Object.hasOwn(COMMAND_TEXT, id))
       .optional(),
+    // "~" marks a pick of the other officer's talk, when two have split up (scene.ts).
     ak: z
       .string()
-      .regex(/^[a-zA-Z0-9_:-]{1,48}$/)
+      .regex(/^[a-zA-Z0-9_:~-]{1,48}$/)
       .optional(),
     i: one,
     aid: one,

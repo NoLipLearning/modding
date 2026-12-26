@@ -853,7 +853,13 @@ export function viewAs(world: World, i: number): void {
 export function predictOfficer(world: World, i: number, inputs: readonly PlayerInput[]): Officer {
   const real = world.officers[i]!;
   const ghost: Officer = { ...real, pos: { ...real.pos }, vel: { ...real.vel } };
+  // The jump keeps its own clock: guessed on the real one, the press was used up before the server's tick came.
+  if (real.jump)
+    ghost.jump = { ...real.jump, ...(real.jump.mantle ? { mantle: { ...real.jump.mantle } } : {}) };
   const was = world.officer;
+  // A guess makes no sounds and leaves nothing in the record.
+  const events = world.events;
+  world.events = [];
   world.officers[i] = ghost;
   world.officer = ghost;
   try {
@@ -861,6 +867,7 @@ export function predictOfficer(world: World, i: number, inputs: readonly PlayerI
   } finally {
     world.officers[i] = real;
     world.officer = was;
+    world.events = events;
   }
   return ghost;
 }

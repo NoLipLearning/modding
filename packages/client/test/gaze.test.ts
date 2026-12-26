@@ -49,6 +49,15 @@ describe('who people look at', () => {
     expect(alone).toBeLessThan(0.9);
   });
 
+  it('somebody who has left while their words are still in the air: nobody trips over them', () => {
+    // In a browser this stopped the picture: every frame failed until the line was over.
+    for (const text of ['Officer, he did it. She saw them.', 'Ask him. Ask her. Ask the officer.']) {
+      const a = createAttention();
+      a.note(says({ who: 'civilian', civ: 'gone', text }));
+      expect(() => watch(a, who(), 's0', 9.8, 16)).not.toThrow();
+    }
+  });
+
   it('whoever is talking, whatever kind of person listens, and still just after', () => {
     // Medics, firefighters and the dog's handler only ever looked at the officer.
     const p = who({

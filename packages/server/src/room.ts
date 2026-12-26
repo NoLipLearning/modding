@@ -66,7 +66,7 @@ export const QUIET_TICKS = (5 * 60) / DT;
  * A co-op room: a short join code, up to five players, and the call they play. The host picks
  * the mission and starts it. Players who join while a call is under way get an officer of their
  * own next tick. A player who leaves mid-call leaves their officer standing where they were, safe
- * from harm, and gets the same officer back if they join again under the same name.
+ * from harm, and gets the same officer back if they join again (their game remembers a secret for it).
  */
 export class Room {
   readonly players: Peer[] = [];
@@ -76,8 +76,8 @@ export class Room {
   shift: Shift | null = null;
   private queues: InputQueue[] = [];
   private joining: Peer[] = [];
-  /** Officers whose player left mid-call, by player name: the seat they get back on rejoining. */
-  private vacant = new Map<string, number>();
+  /** Officers whose player left mid-call, by player name: the seat they get back on rejoining, and the secret it takes. */
+  private vacant = new Map<string, { oi: number; key?: string }>();
   /** Players on their way back to their old officer, seated next tick. */
   private returning: { p: Peer; oi: number }[] = [];
   /** Officers that became empty since the last tick. */
@@ -109,13 +109,18 @@ export class Room {
 
   add(p: Peer): boolean {
     if (this.players.length >= MAX_OFFICERS) return false;
-    // Seats are kept by name, so two players here never share one ("Officer" is the default name).
-    if (this.players.some((x) => x.name === p.name)) {
+    // Someone who dropped out comes back to their own officer, even when every seat is taken.
+    const mine = p.key && this.playing ? [...this.vacant].find(([, v]) => v.key === p.key) : undefined;
+    if (mine) p.name = mine[0];
+    // Seats are kept by name, so two players here never share one ("Officer" is the default name),
+    // and nobody gets the seat of someone who dropped by typing the same name.
+    const taken = (name: string) =>
+      this.players.some((x) => x.name === name) || (this.playing && !this.mayTake(p, name));
+    if (taken(p.name)) {
       let n = 2;
-      while (this.players.some((x) => x.name === `${p.name} ${n}`)) n++;
+      while (taken(`${p.name} ${n}`)) n++;
       p.name = `${p.name} ${n}`;
     }
-    // Someone who dropped out comes back to their own officer, even when every seat is taken.
     const old = this.playing ? this.vacant.get(p.name) : undefined;
     if (old === undefined && this.playing && this.seats >= MAX_OFFICERS) return false;
     this.players.push(p);
@@ -145,6 +150,12 @@ export class Room {
     this.sendRoom();
   }
 
+  /** A seat kept with a secret goes only to whoever has it. */
+  private mayTake(p: Peer, name: string): boolean {
+    const seat = this.vacant.get(name);
+    return !seat?.key || seat.key === p.key;
+  }
+
   /** Puts them in the call next tick: back in their own officer, or in a new one. */
   private seat(p: Peer): void {
     if (!this.playing) return;
@@ -154,7 +165,7 @@ export class Room {
       return;
     }
     this.vacant.delete(p.name);
-    this.returning.push({ p, oi: old });
+    this.returning.push({ p, oi: old.oi });
   }
 
   /** Stepped back in from the lobby. False when every seat is taken. */
@@ -175,8 +186,9 @@ export class Room {
   }
 
   /** Holds a dropped player's officer under their name (a second drop with the same name keeps its own seat). */
-  private park(name: string, oi: number): void {
-    this.vacant.set(this.vacant.has(name) && this.vacant.get(name) !== oi ? `${name}#${oi}` : name, oi);
+  private park(p: Peer, oi: number): void {
+    const other = this.vacant.has(p.name) && this.vacant.get(p.name)!.oi !== oi;
+    this.vacant.set(other ? `${p.name}#${oi}` : p.name, { oi, key: p.key });
   }
 
   remove(p: Peer): void {
@@ -193,13 +205,13 @@ export class Room {
     // Their officer stops where they are, stands still and cannot be hurt until they come back.
     if (this.world && this.playing && p.oi >= 0) {
       this.queues[p.oi] = idleQueue(this.world, p.oi);
-      this.park(p.name, p.oi);
+      this.park(p, p.oi);
       this.left.push(p.oi);
     }
     // Gone again before they were seated: the seat stays theirs.
     const back = this.returning.find((r) => r.p === p);
     if (back) {
-      this.park(p.name, back.oi);
+      this.park(p, back.oi);
       this.returning = this.returning.filter((r) => r !== back);
     }
     p.oi = -1;

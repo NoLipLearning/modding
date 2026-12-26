@@ -211,6 +211,23 @@ describe('co-op: what a player sees between ticks', () => {
     expect(dist(w.officers[1]!.pos, ghost.pos)).toBeLessThan(1e-9);
   });
 
+  test('a jump guessed ahead of the server leaves the world alone too, so it still happens', () => {
+    const [w, server] = [makeWorld(), makeWorld()];
+    for (const x of [w, server]) {
+      addOfficer(x);
+      stepAll(x, idle(x));
+    }
+    const jump = { ...emptyInput(w, 1), jump: true };
+    // A few frames are drawn before the server's tick with the press in it comes back.
+    for (let k = 0; k < 4; k++) expect(predictOfficer(w, 1, [jump, jump]).pos.y).toBeGreaterThan(0.05);
+    expect(w.events.filter((e) => e.type === 'jump')).toHaveLength(0);
+    for (const x of [w, server]) for (let k = 0; k < 3; k++) stepAll(x, [emptyInput(x, 0), jump]);
+    expect(w.officers[1]!.pos.y).toBeGreaterThan(0.1);
+    expect(w.officers[1]!.jump).toEqual(server.officers[1]!.jump);
+    expect(w.events).toEqual(server.events);
+    expect(stateHash(w)).toBe(stateHash(server));
+  });
+
   test('inputs survive the trip over the wire', () => {
     const w = makeWorld();
     const input: PlayerInput = {
