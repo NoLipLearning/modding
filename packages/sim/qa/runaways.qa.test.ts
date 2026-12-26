@@ -1,5 +1,6 @@
 // Runaway drivers with a style (Eric, Dec 25): each one plays its scene on every road it fits, reaches
 // the strip on time, and no car is ever inside another ("the rammer looked buggy").
+import { levelGeometry } from '@ci/shared';
 import { expect, it } from 'vitest';
 import {
   createShift,
@@ -47,7 +48,7 @@ function into(a: Vehicle, b: Vehicle): number {
     ),
   );
 }
-const STYLES: Style[] = ['hider', 'rammer', 'polite', 'lawn'];
+const STYLES: Style[] = ['hider', 'rammer', 'polite', 'lawn', 'lot', 'wrong'];
 
 it('every style reaches the strip on time, moves like a car, and no two cars overlap', () => {
   const played: Record<string, number> = {};
@@ -86,7 +87,7 @@ it('every style reaches the strip on time, moves like a car, and no two cars ove
         expect(Math.abs(nearT - w.pursuit!.hitAt), label).toBeLessThan(0.6);
         expect(w.pursuit!.outcome, label).toBe('missed');
       }
-  for (const s of STYLES) expect(played[s], s).toBeGreaterThanOrEqual(3);
+  for (const s of STYLES) expect(played[s], s).toBeGreaterThanOrEqual(s === 'wrong' ? 8 : 3);
 }, 60_000);
 
 it('the rammer hits hard, once, and both cars keep the dents', () => {
@@ -115,7 +116,7 @@ it('he only crosses lawns with nothing in the way', () => {
       const r = w.cars.find((c) => c.id === 'runner');
       if (!r?.mud) continue;
       mud += 1;
-      for (const b of [...level.solids, ...(level.buildings ?? []).map((x) => x.area)]) {
+      for (const b of [...levelGeometry(level).solids, ...(level.buildings ?? []).map((x) => x.area)]) {
         const dx = Math.max(b.minX - r.pos.x, 0, r.pos.x - b.maxX);
         const dz = Math.max(b.minZ - r.pos.z, 0, r.pos.z - b.maxZ);
         expect(Math.hypot(dx, dz), `${p.id} at ${r.pos.x.toFixed(1)}, ${r.pos.z.toFixed(1)}`).toBeGreaterThan(
@@ -127,6 +128,62 @@ it('he only crosses lawns with nothing in the way', () => {
   }
   expect(n).toBeGreaterThanOrEqual(2);
 });
+
+it('through a parking lot he is on its ground, and hits nothing that stands there', () => {
+  const lots = (level.surfaces ?? []).filter((s) => s.kind === 'concrete' || s.kind === 'gravel');
+  let n = 0;
+  for (const p of POINTS) {
+    if (!lawnFor(level, railOf(level, p), 'lot')) continue;
+    n += 1;
+    const w = patrol();
+    startPursuit(w, { point: p.id, seed: 3, countdown: 1, style: 'lot' });
+    let inLot = 0;
+    while (w.pursuit!.phase === 'coming' || w.pursuit!.phase === 'chase') {
+      tick(w);
+      const r = w.cars.find((c) => c.id === 'runner');
+      if (!r || r.rail! < 20) continue;
+      const wide = lots.filter((s) => Math.min(s.area.maxX - s.area.minX, s.area.maxZ - s.area.minZ) > 6);
+      if (
+        wide.some(
+          ({ area: a }) => r.pos.x > a.minX && r.pos.x < a.maxX && r.pos.z > a.minZ && r.pos.z < a.maxZ,
+        )
+      )
+        inLot += 1;
+      for (const b of [...levelGeometry(level).solids, ...(level.buildings ?? []).map((x) => x.area)]) {
+        const dx = Math.max(b.minX - r.pos.x, 0, r.pos.x - b.maxX);
+        const dz = Math.max(b.minZ - r.pos.z, 0, r.pos.z - b.maxZ);
+        expect(Math.hypot(dx, dz), `${p.id} at ${r.pos.x.toFixed(1)}, ${r.pos.z.toFixed(1)}`).toBeGreaterThan(
+          1.2,
+        );
+      }
+    }
+    expect(inLot).toBeGreaterThan(10);
+  }
+  expect(n).toBeGreaterThanOrEqual(2);
+});
+
+it('on the wrong side, whoever is coming the other way gets out of it in time', () => {
+  // (Heading for him in their own lane, all along the stretch.)
+  for (const p of POINTS) {
+    const w = patrol();
+    startPursuit(w, { point: p.id, seed: 3, countdown: 1, style: 'wrong' });
+    const plan = planOf(level, p, 'wrong', w.pursuit!.units.length);
+    if (!plan) continue;
+    const s0 = createShift(level, { seed: 5, incidents: CATALOG.incidents }).patrol;
+    w.cars.push(...s0.cars.filter((c) => c.ai));
+    let left = 0;
+    let deepest = -9;
+    while (w.pursuit!.phase === 'coming' || w.pursuit!.phase === 'chase') {
+      tick(w);
+      const r = w.cars.find((c) => c.id === 'runner');
+      if (!r) continue;
+      left = Math.max(left, plan.runner.side(r.rail!, false));
+      for (const c of w.cars) if (c.rail === undefined) deepest = Math.max(deepest, into(r, c));
+    }
+    expect(left, p.id).toBeGreaterThan(1.5);
+    expect(deepest, p.id).toBeLessThan(0.1);
+  }
+}, 60_000);
 
 it('both co-op players see the same chase', () => {
   const go = () => {

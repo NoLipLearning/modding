@@ -40,6 +40,7 @@ import { FILL_AFTER, fillLine, toneOf, toneOptions } from './laughs';
 import { callKind, districtOf, paceOptions } from './pacing';
 import { updateSights, type SightNow } from './sights';
 import { hireWorkers, needsWorks, rollRoadwork } from './roadwork';
+import { spawnResidents } from './residents';
 import { streetSlot, streetTalk, type StreetState } from './streetTalk';
 import { AFTERMATH_KIND, aftermathCall } from './aftermath';
 import {
@@ -336,6 +337,7 @@ export function createShift(level: Level, opts: ShiftOpts): Shift {
   const works = tut || opts.firstShift || opts.pursuitRun ? undefined : rollRoadwork(level, opts.seed);
   if (works) patrol.roadwork = works;
   spawnAmbient(patrol, TRAFFIC_CARS[time], PEDESTRIANS[time]);
+  spawnResidents(patrol);
   hireWorkers(patrol);
   const first = !!opts.firstShift;
   const shift: Shift = {
@@ -428,7 +430,7 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
         who: 'local',
         text: l.text,
         at: { ...shift.patrol.walkers[l.wi]!.pos },
-        slot: streetSlot(l.wi, shift.patrol.walkers[l.wi]!.job),
+        slot: streetSlot(l.wi, shift.patrol.walkers[l.wi]!.post?.id ?? shift.patrol.walkers[l.wi]!.job),
       });
   }
   const quip = tutorial ? null : partnerQuip(shift.opts.mods, shift.seed, shift.t, DT, 55);

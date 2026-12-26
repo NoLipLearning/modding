@@ -1,0 +1,999 @@
+{
+ "version": 1,
+ "id": "courthouse",
+ "bounds": {
+  "minX": -2,
+  "maxX": 19,
+  "minZ": -2,
+  "maxZ": 20
+ },
+ "solids": [
+  {
+   "minX": 6,
+   "maxX": 11,
+   "minZ": 1.95,
+   "maxZ": 2.45
+  },
+  {
+   "minX": 6,
+   "maxX": 6.25,
+   "minZ": 0.95,
+   "maxZ": 1.95
+  },
+  {
+   "minX": 10.75,
+   "maxX": 11,
+   "minZ": 0.95,
+   "maxZ": 1.95
+  },
+  {
+   "minX": 8.15,
+   "maxX": 8.85,
+   "minZ": 0.35,
+   "maxZ": 0.95
+  },
+  {
+   "minX": 3.8,
+   "maxX": 5.3,
+   "minZ": 2.3,
+   "maxZ": 2.42
+  },
+  {
+   "minX": 3.8,
+   "maxX": 3.92,
+   "minZ": 1.1,
+   "maxZ": 2.3
+  },
+  {
+   "minX": 4.3,
+   "maxX": 4.8,
+   "minZ": 1.2,
+   "maxZ": 1.7
+  },
+  {
+   "minX": 2.45,
+   "maxX": 2.6,
+   "minZ": 3,
+   "maxZ": 7
+  },
+  {
+   "minX": 0.06,
+   "maxX": 2.45,
+   "minZ": 3,
+   "maxZ": 3.12
+  },
+  {
+   "minX": 0.35,
+   "maxX": 0.95,
+   "minZ": 3.35,
+   "maxZ": 6.95
+  },
+  {
+   "minX": 5.6,
+   "maxX": 7.4,
+   "minZ": 4.2,
+   "maxZ": 4.95
+  },
+  {
+   "minX": 9.6,
+   "maxX": 11.4,
+   "minZ": 4.2,
+   "maxZ": 4.95
+  },
+  {
+   "minX": 6.2,
+   "maxX": 6.75,
+   "minZ": 5.3,
+   "maxZ": 5.85
+  },
+  {
+   "minX": 11,
+   "maxX": 11.5,
+   "minZ": 5.6,
+   "maxZ": 6.1
+  },
+  {
+   "minX": 3.2,
+   "maxX": 7.6,
+   "minZ": 7.2,
+   "maxZ": 7.32
+  },
+  {
+   "minX": 9.4,
+   "maxX": 13.8,
+   "minZ": 7.2,
+   "maxZ": 7.32
+  },
+  {
+   "minX": 3,
+   "maxX": 7.2,
+   "minZ": 8,
+   "maxZ": 8.55
+  },
+  {
+   "minX": 9.8,
+   "maxX": 14,
+   "minZ": 8,
+   "maxZ": 8.55
+  },
+  {
+   "minX": 3,
+   "maxX": 7.2,
+   "minZ": 9.35,
+   "maxZ": 9.9
+  },
+  {
+   "minX": 9.8,
+   "maxX": 14,
+   "minZ": 9.35,
+   "maxZ": 9.9
+  },
+  {
+   "minX": 0.3,
+   "maxX": 0.76,
+   "minZ": 9.55,
+   "maxZ": 10
+  },
+  {
+   "minX": 9.75,
+   "maxX": 10.15,
+   "minZ": 10.35,
+   "maxZ": 10.75
+  },
+  {
+   "minX": 16.2,
+   "maxX": 16.94,
+   "minZ": 4.5,
+   "maxZ": 6.6
+  },
+  {
+   "minX": 16.5,
+   "maxX": 16.94,
+   "minZ": 8,
+   "maxZ": 8.45
+  },
+  {
+   "minX": 13.1,
+   "maxX": 13.75,
+   "minZ": 0.9,
+   "maxZ": 2.9
+  },
+  {
+   "minX": 15.3,
+   "maxX": 16.9,
+   "minZ": 0.1,
+   "maxZ": 0.5
+  },
+  {
+   "minX": 16.2,
+   "maxX": 16.9,
+   "minZ": 2.5,
+   "maxZ": 3.6
+  },
+  {
+   "minX": 3.04,
+   "maxX": 3.8,
+   "minZ": 11.92,
+   "maxZ": 12.68
+  },
+  {
+   "minX": 6.24,
+   "maxX": 7,
+   "minZ": 11.92,
+   "maxZ": 12.68
+  },
+  {
+   "minX": 10,
+   "maxX": 10.76,
+   "minZ": 11.92,
+   "maxZ": 12.68
+  },
+  {
+   "minX": 13.2,
+   "maxX": 13.96,
+   "minZ": 11.92,
+   "maxZ": 12.68
+  }
+ ],
+ "colliders": [
+  {
+   "center": {
+    "x": 8.5,
+    "y": 0.6,
+    "z": 2.2
+   },
+   "half": {
+    "x": 2.5,
+    "y": 0.6,
+    "z": 0.25
+   },
+   "tag": "furniture:counter"
+  },
+  {
+   "center": {
+    "x": 6.125,
+    "y": 0.5,
+    "z": 1.45
+   },
+   "half": {
+    "x": 0.125,
+    "y": 0.5,
+    "z": 0.5
+   },
+   "tag": "furniture:counter"
+  },
+  {
+   "center": {
+    "x": 10.875,
+    "y": 0.5,
+    "z": 1.45
+   },
+   "half": {
+    "x": 0.125,
+    "y": 0.5,
+    "z": 0.5
+   },
+   "tag": "furniture:counter"
+  },
+  {
+   "center": {
+    "x": 4.55,
+    "y": 0.475,
+    "z": 2.36
+   },
+   "half": {
+    "x": 0.75,
+    "y": 0.475,
+    "z": 0.06
+   },
+   "tag": "furniture:counter"
+  },
+  {
+   "center": {
+    "x": 3.86,
+    "y": 0.475,
+    "z": 1.7
+   },
+   "half": {
+    "x": 0.06,
+    "y": 0.475,
+    "z": 0.6
+   },
+   "tag": "furniture:counter"
+  },
+  {
+   "center": {
+    "x": 4.55,
+    "y": 0.225,
+    "z": 1.45
+   },
+   "half": {
+    "x": 0.25,
+    "y": 0.225,
+    "z": 0.25
+   },
+   "tag": "furniture:chair"
+  },
+  {
+   "center": {
+    "x": 2.525,
+    "y": 0.425,
+    "z": 5
+   },
+   "half": {
+    "x": 0.075,
+    "y": 0.425,
+    "z": 2
+   },
+   "tag": "furniture:counter"
+  },
+  {
+   "center": {
+    "x": 1.255,
+    "y": 0.425,
+    "z": 3.06
+   },
+   "half": {
+    "x": 1.195,
+    "y": 0.425,
+    "z": 0.06
+   },
+   "tag": "furniture:counter"
+  },
+  {
+   "center": {
+    "x": 0.65,
+    "y": 0.21,
+    "z": 5.15
+   },
+   "half": {
+    "x": 0.3,
+    "y": 0.21,
+    "z": 1.8
+   },
+   "tag": "furniture:chair"
+  },
+  {
+   "center": {
+    "x": 6.5,
+    "y": 0.39,
+    "z": 4.575
+   },
+   "half": {
+    "x": 0.9,
+    "y": 0.39,
+    "z": 0.375
+   },
+   "tag": "furniture:table"
+  },
+  {
+   "center": {
+    "x": 10.5,
+    "y": 0.39,
+    "z": 4.575
+   },
+   "half": {
+    "x": 0.9,
+    "y": 0.39,
+    "z": 0.375
+   },
+   "tag": "furniture:table"
+  },
+  {
+   "center": {
+    "x": 6.475,
+    "y": 0.225,
+    "z": 5.575
+   },
+   "half": {
+    "x": 0.275,
+    "y": 0.225,
+    "z": 0.275
+   },
+   "tag": "furniture:chair"
+  },
+  {
+   "center": {
+    "x": 11.25,
+    "y": 0.225,
+    "z": 5.85
+   },
+   "half": {
+    "x": 0.25,
+    "y": 0.225,
+    "z": 0.25
+   },
+   "tag": "furniture:chair"
+  },
+  {
+   "center": {
+    "x": 5.4,
+    "y": 0.425,
+    "z": 7.26
+   },
+   "half": {
+    "x": 2.2,
+    "y": 0.425,
+    "z": 0.06
+   },
+   "tag": "furniture:counter"
+  },
+  {
+   "center": {
+    "x": 11.6,
+    "y": 0.425,
+    "z": 7.26
+   },
+   "half": {
+    "x": 2.2,
+    "y": 0.425,
+    "z": 0.06
+   },
+   "tag": "furniture:counter"
+  },
+  {
+   "center": {
+    "x": 5.1,
+    "y": 0.225,
+    "z": 8.24
+   },
+   "half": {
+    "x": 2.1,
+    "y": 0.225,
+    "z": 0.24
+   },
+   "tag": "furniture:chair"
+  },
+  {
+   "center": {
+    "x": 5.1,
+    "y": 0.475,
+    "z": 8.515
+   },
+   "half": {
+    "x": 2.1,
+    "y": 0.475,
+    "z": 0.035
+   },
+   "tag": "furniture:chair"
+  },
+  {
+   "center": {
+    "x": 11.9,
+    "y": 0.225,
+    "z": 8.24
+   },
+   "half": {
+    "x": 2.1,
+    "y": 0.225,
+    "z": 0.24
+   },
+   "tag": "furniture:chair"
+  },
+  {
+   "center": {
+    "x": 11.9,
+    "y": 0.475,
+    "z": 8.515
+   },
+   "half": {
+    "x": 2.1,
+    "y": 0.475,
+    "z": 0.035
+   },
+   "tag": "furniture:chair"
+  },
+  {
+   "center": {
+    "x": 5.1,
+    "y": 0.225,
+    "z": 9.59
+   },
+   "half": {
+    "x": 2.1,
+    "y": 0.225,
+    "z": 0.24
+   },
+   "tag": "furniture:chair"
+  },
+  {
+   "center": {
+    "x": 5.1,
+    "y": 0.475,
+    "z": 9.865
+   },
+   "half": {
+    "x": 2.1,
+    "y": 0.475,
+    "z": 0.035
+   },
+   "tag": "furniture:chair"
+  },
+  {
+   "center": {
+    "x": 11.9,
+    "y": 0.225,
+    "z": 9.59
+   },
+   "half": {
+    "x": 2.1,
+    "y": 0.225,
+    "z": 0.24
+   },
+   "tag": "furniture:chair"
+  },
+  {
+   "center": {
+    "x": 11.9,
+    "y": 0.475,
+    "z": 9.865
+   },
+   "half": {
+    "x": 2.1,
+    "y": 0.475,
+    "z": 0.035
+   },
+   "tag": "furniture:chair"
+  },
+  {
+   "center": {
+    "x": 0.53,
+    "y": 0.7,
+    "z": 9.775
+   },
+   "half": {
+    "x": 0.23,
+    "y": 0.7,
+    "z": 0.225
+   },
+   "tag": "furniture:dresser"
+  },
+  {
+   "center": {
+    "x": 9.95,
+    "y": 0.5,
+    "z": 10.55
+   },
+   "half": {
+    "x": 0.2,
+    "y": 0.5,
+    "z": 0.2
+   },
+   "tag": "furniture:dresser"
+  },
+  {
+   "center": {
+    "x": 16.57,
+    "y": 0.4,
+    "z": 5.55
+   },
+   "half": {
+    "x": 0.37,
+    "y": 0.4,
+    "z": 1.05
+   },
+   "tag": "furniture:table"
+  },
+  {
+   "center": {
+    "x": 16.72,
+    "y": 0.5,
+    "z": 8.225
+   },
+   "half": {
+    "x": 0.22,
+    "y": 0.5,
+    "z": 0.225
+   },
+   "tag": "furniture:sink"
+  },
+  {
+   "center": {
+    "x": 13.425,
+    "y": 0.375,
+    "z": 1.9
+   },
+   "half": {
+    "x": 0.325,
+    "y": 0.375,
+    "z": 1
+   },
+   "tag": "furniture:sofa"
+  },
+  {
+   "center": {
+    "x": 16.1,
+    "y": 0.5,
+    "z": 0.3
+   },
+   "half": {
+    "x": 0.8,
+    "y": 0.5,
+    "z": 0.2
+   },
+   "tag": "furniture:dresser"
+  },
+  {
+   "center": {
+    "x": 16.55,
+    "y": 0.55,
+    "z": 3.05
+   },
+   "half": {
+    "x": 0.35,
+    "y": 0.55,
+    "z": 0.55
+   },
+   "tag": "furniture:dresser"
+  },
+  {
+   "center": {
+    "x": 3.42,
+    "y": 2.2,
+    "z": 12.3
+   },
+   "half": {
+    "x": 0.34,
+    "y": 2.2,
+    "z": 0.34
+   },
+   "tag": "wall"
+  },
+  {
+   "center": {
+    "x": 6.62,
+    "y": 2.2,
+    "z": 12.3
+   },
+   "half": {
+    "x": 0.34,
+    "y": 2.2,
+    "z": 0.34
+   },
+   "tag": "wall"
+  },
+  {
+   "center": {
+    "x": 10.38,
+    "y": 2.2,
+    "z": 12.3
+   },
+   "half": {
+    "x": 0.34,
+    "y": 2.2,
+    "z": 0.34
+   },
+   "tag": "wall"
+  },
+  {
+   "center": {
+    "x": 13.58,
+    "y": 2.2,
+    "z": 12.3
+   },
+   "half": {
+    "x": 0.34,
+    "y": 2.2,
+    "z": 0.34
+   },
+   "tag": "wall"
+  }
+ ],
+ "props": [
+  {
+   "kind": "set",
+   "pos": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotY": 0,
+   "params": {
+    "model": "courtFront"
+   }
+  },
+  {
+   "kind": "set",
+   "pos": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotY": 0,
+   "params": {
+    "model": "courtRoom"
+   }
+  },
+  {
+   "kind": "set",
+   "pos": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotY": 0,
+   "params": {
+    "model": "courtChambers"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 16.72,
+    "y": 0,
+    "z": 8.22
+   },
+   "rotY": -1.570796,
+   "params": {
+    "model": "water_fountain"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 15.6,
+    "y": 1,
+    "z": 0.3
+   },
+   "rotY": 0,
+   "params": {
+    "model": "coffee_urn"
+   }
+  }
+ ],
+ "residents": [
+  {
+   "id": "judge",
+   "at": {
+    "x": 8.5,
+    "z": 1.15
+   },
+   "yaw": 0,
+   "seat": 0.42,
+   "stand": {
+    "x": 8.5,
+    "z": 1.45
+   }
+  },
+  {
+   "id": "jurorNina",
+   "at": {
+    "x": 0.8,
+    "z": 3.75
+   },
+   "yaw": 1.75,
+   "seat": 0,
+   "stand": {
+    "x": 1.6,
+    "z": 3.75
+   }
+  },
+  {
+   "id": "jurorRobe",
+   "at": {
+    "x": 0.8,
+    "z": 4.6
+   },
+   "yaw": 1.7,
+   "seat": 0,
+   "stand": {
+    "x": 1.6,
+    "z": 4.6
+   }
+  },
+  {
+   "id": "jurorHat",
+   "at": {
+    "x": 0.8,
+    "z": 6.3
+   },
+   "yaw": 1.9,
+   "seat": 0,
+   "stand": {
+    "x": 1.6,
+    "z": 6.3
+   }
+  },
+  {
+   "id": "someGuy",
+   "at": {
+    "x": 10.5,
+    "z": 5.55
+   },
+   "yaw": 3.141593
+  },
+  {
+   "id": "waiting",
+   "at": {
+    "x": 10.7,
+    "z": 8.35
+   },
+   "yaw": 3.141593,
+   "seat": 0,
+   "stand": {
+    "x": 10.7,
+    "z": 7.7
+   }
+  }
+ ],
+ "doors": [
+  {
+   "id": "frontDoor",
+   "hinge": {
+    "x": 7.9,
+    "y": 0,
+    "z": 11
+   },
+   "width": 1.2,
+   "rotY": 0,
+   "openAngle": -1.570796,
+   "kind": "door"
+  },
+  {
+   "id": "chambers",
+   "hinge": {
+    "x": 14.2,
+    "y": 0,
+    "z": 3.8
+   },
+   "width": 0.9,
+   "rotY": 0,
+   "openAngle": 1.570796,
+   "kind": "door"
+  }
+ ],
+ "points": {
+  "playerStart": {
+   "x": 8.5,
+   "y": 0,
+   "z": 16
+  }
+ },
+ "env": {
+  "background": "#020307",
+  "fog": {
+   "color": "#05070c",
+   "density": 0.02
+  },
+  "hemi": {
+   "sky": "#1c2230",
+   "ground": "#060606",
+   "intensity": 0.35
+  },
+  "moon": {
+   "color": "#6c7fa8",
+   "intensity": 0.25,
+   "pos": {
+    "x": -30,
+    "y": 40,
+    "z": -20
+   }
+  }
+ },
+ "ground": "plain",
+ "interior": {
+  "height": 3.2,
+  "ceiling": true,
+  "walls": [
+   {
+    "from": {
+     "x": 0,
+     "z": 11
+    },
+    "to": {
+     "x": 17,
+     "z": 11
+    },
+    "height": 5.5,
+    "openings": [
+     {
+      "at": 1.5,
+      "width": 3.6,
+      "kind": "window",
+      "sill": 0.9,
+      "top": 2.6
+     },
+     {
+      "at": 7.9,
+      "width": 1.2,
+      "kind": "door"
+     },
+     {
+      "at": 11.9,
+      "width": 3.6,
+      "kind": "window",
+      "sill": 0.9,
+      "top": 2.6
+     }
+    ],
+    "color": 15326400
+   },
+   {
+    "from": {
+     "x": 0,
+     "z": 0
+    },
+    "to": {
+     "x": 0,
+     "z": 11
+    },
+    "height": 5.5,
+    "color": 15326400
+   },
+   {
+    "from": {
+     "x": 17,
+     "z": 0
+    },
+    "to": {
+     "x": 17,
+     "z": 11
+    },
+    "height": 5.5,
+    "color": 15326400
+   },
+   {
+    "from": {
+     "x": 0,
+     "z": 0
+    },
+    "to": {
+     "x": 17,
+     "z": 0
+    },
+    "height": 5.5,
+    "color": 15326400
+   },
+   {
+    "from": {
+     "x": 13,
+     "z": 0
+    },
+    "to": {
+     "x": 13,
+     "z": 3.8
+    },
+    "color": 15326400
+   },
+   {
+    "from": {
+     "x": 13,
+     "z": 3.8
+    },
+    "to": {
+     "x": 17,
+     "z": 3.8
+    },
+    "openings": [
+     {
+      "at": 1.2,
+      "width": 0.9,
+      "kind": "door"
+     }
+    ],
+    "color": 15326400
+   }
+  ],
+  "floors": [
+   {
+    "area": {
+     "minX": 0,
+     "maxX": 17,
+     "minZ": 0,
+     "maxZ": 7.26
+    },
+    "kind": "tile",
+    "color": "#c9b48a",
+    "shell": true
+   },
+   {
+    "area": {
+     "minX": 0,
+     "maxX": 17,
+     "minZ": 7.26,
+     "maxZ": 11
+    },
+    "kind": "carpet",
+    "color": "#7a2f3a",
+    "shell": true
+   }
+  ],
+  "rooms": [
+   {
+    "id": "courtroom",
+    "name": "Courtroom",
+    "areas": [
+     {
+      "minX": 0,
+      "maxX": 13,
+      "minZ": 0,
+      "maxZ": 11
+     },
+     {
+      "minX": 13,
+      "maxX": 17,
+      "minZ": 3.8,
+      "maxZ": 11
+     }
+    ],
+    "clearable": false,
+    "own": true
+   },
+   {
+    "id": "chambers",
+    "name": "Chambers",
+    "areas": [
+     {
+      "minX": 13,
+      "maxX": 17,
+      "minZ": 0,
+      "maxZ": 3.8
+     }
+    ],
+    "clearable": false,
+    "own": true
+   }
+  ],
+  "furniture": []
+ }
+}

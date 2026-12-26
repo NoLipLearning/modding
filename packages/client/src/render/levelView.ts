@@ -1,3 +1,4 @@
+import { cellDoor } from './jailKit';
 import { parkedKey, type Frame } from '@ci/sim';
 import { fir } from './raccoonPlace';
 import { buildSet, type SetView } from './setKit';
@@ -538,7 +539,8 @@ export function buildLevelView(
     const g = new THREE.Group();
     g.position.set(d.hinge.x, 0, d.hinge.z);
     g.rotation.y = d.rotY + (d.open ? d.openAngle : 0);
-    if (d.kind === 'gate') {
+    if (d.bars) g.add(cellDoor(d.width));
+    else if (d.kind === 'gate') {
       for (const fy of [0.4, 0.9])
         mesh(new THREE.BoxGeometry(d.width, 0.07, 0.05), fence, V(d.width / 2, fy, 0), g);
       for (let k = 0; k <= 3; k++)

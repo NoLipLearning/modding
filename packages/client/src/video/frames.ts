@@ -154,6 +154,8 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
               ...(w.down ? { down: true } : {}),
               ...(w.pose ? { pose: w.pose } : {}),
               ...(w.job !== undefined ? { job: w.job } : {}),
+              ...(w.who ? { who: w.who } : {}),
+              ...(w.up ? { up: w.up } : {}),
               ...limp(w, n.body, k),
             };
           }),

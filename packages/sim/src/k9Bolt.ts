@@ -141,7 +141,7 @@ export function boo(world: World): string | undefined {
   // Passers-by never speak: they stop, turn round and film it.
   const near = world.walkers
     .map((w) => ({ w, m: dist2d(w.pos, at) }))
-    .filter(({ w, m }) => !w.down && m >= FILM_MIN && m < WATCH_M)
+    .filter(({ w, m }) => !w.down && !w.post && m >= FILM_MIN && m < WATCH_M)
     .sort((a, b) => a.m - b.m);
   for (const { w } of near.slice(0, FILMERS)) {
     const home = w.react?.home;

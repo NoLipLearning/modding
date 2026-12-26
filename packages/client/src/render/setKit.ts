@@ -6,6 +6,8 @@ import { paint, PartKit, shine } from './partKit';
 import { ANCHOR_PIECES } from './anchorKit';
 import { BANK_PIECES } from './bankKit';
 import { BANK_ROOM } from './bankRoom';
+import { COURT_PIECES } from './courtKit';
+import { JAIL_PIECES } from './jailKit';
 import { STATION_PIECES } from './stationLot';
 import { POND_PIECES } from './pondKit';
 import { QUIK_FUEL_PIECES } from './quikFuelKit';
@@ -310,6 +312,8 @@ const PIECES: Record<string, Make> = {
   ...ANCHOR_PIECES,
   ...BANK_PIECES,
   ...BANK_ROOM,
+  ...COURT_PIECES,
+  ...JAIL_PIECES,
   ...STATION_PIECES,
   ...QUIK_FUEL_PIECES,
   ...POND_PIECES,

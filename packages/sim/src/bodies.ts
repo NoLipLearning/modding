@@ -9,6 +9,7 @@ import { applyImpulse, pushBody, twitch } from './ragdoll/forces';
 import { braceStep, startBrace } from './ragdoll/brace';
 import { woozy } from './woozy';
 import { shock, shockStep } from './ragdoll/tase';
+import { postBody } from './residents';
 import { ragdollSkeleton } from './ragdoll/skeleton';
 import { stepRagdoll } from './ragdoll/solver';
 import { POSES, forwardKinematics, type Skeleton } from './skeleton';
@@ -92,7 +93,7 @@ function personAt(world: World, id: string): Found | undefined {
   const wi = numbered(id, 'walker:');
   if (wi >= 0) {
     const w = world.walkers[wi];
-    return w && { who: w, down: !!w.down, pose: () => POSES.idle };
+    return w && { who: w, down: !!w.down, pose: () => (w.post ? postBody(world.level, w) : POSES.idle) };
   }
   const mi = numbered(id, 'medic:');
   if (mi >= 0) {

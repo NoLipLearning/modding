@@ -272,7 +272,7 @@ export function updateSights(
   const o = shift.patrol.officers[0]!;
   const near = walkers
     .map((w, i) => ({ w, i, d: Math.hypot(w.pos.x - o.pos.x, w.pos.z - o.pos.z) }))
-    .filter((x) => !x.w.down && x.w.job === undefined && x.d >= SIGHT_NEAR && x.d <= SIGHT_FAR);
+    .filter((x) => !x.w.down && !x.w.post && x.w.job === undefined && x.d >= SIGHT_NEAR && x.d <= SIGHT_FAR);
   if (!fresh.length) {
     shift.nextSightAt = Infinity;
     return;

@@ -208,6 +208,8 @@ const ALLOWED = new Set([
   'rollLook',
   'streetLook',
   'workLook',
+  // Read-only: what the people in the courthouse and the jail look like.
+  'RESIDENTS',
   'lightSkin',
   'walkerId',
   'walkerIndex',

@@ -40,7 +40,8 @@ describe('NPC brain (plan 16, N1)', () => {
   test('every kind of person has a brain: walkers, driver, dog, backup, civilians', () => {
     const s = patrol(11);
     runShift(s, 60);
-    const walkers = shiftWorld(s).walkers;
+    // (The people in the courthouse and the jail have a post instead of errands.)
+    const walkers = shiftWorld(s).walkers.filter((w) => !w.post);
     expect(walkers.length).toBeGreaterThan(0);
     for (const w of walkers) expect(w.brain, 'walker').toBeDefined();
 

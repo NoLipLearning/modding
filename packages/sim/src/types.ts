@@ -698,6 +698,9 @@ export type Frame = {
     /** One of the men at the roadworks: which. */
     job?: number;
     ride?: number;
+    /** Who they are, for somebody who belongs there (`residents.ts`), and how high they are sat. */
+    who?: string;
+    up?: number;
     body?: LimpBody;
   }[];
   driver: {
@@ -1008,6 +1011,10 @@ export type Walker = {
   life?: LifeState;
   /** One of the men at the roadworks: which (see `WORKERS` in `roadwork.ts`). He has no walk to go on. */
   job?: number;
+  /** Somebody who belongs at one spot and never walks (the judge, a man in a cell): see `residents.ts`. */
+  post?: import('./residents').Post;
+  /** Sitting up on something: this far off the ground (m). */
+  up?: number;
 };
 
 export type World = {

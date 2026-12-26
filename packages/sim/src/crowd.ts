@@ -1,6 +1,7 @@
 import { levelGeometry, wrapAngle, type SimEvent } from '@ci/shared';
 import { createRng, type Rng } from './rng';
 import { collide } from './player';
+import { postsHear } from './residents';
 import { DT, type Walker, type World } from './types';
 
 /**
@@ -37,7 +38,7 @@ export type Reaction = {
   /** A nearby friend broke the initial freeze. Follow after a short beat. */
   followFriend?: boolean;
   /** What set it off, so they can say something about it (see `streetTalk.ts`). */
-  why?: 'shot' | 'taser' | 'fight';
+  why?: 'shot' | 'taser' | 'fight' | 'gun';
   /** What they are doing once `delay` has run out. */
   mode: 'duck' | 'flee' | 'freeze' | 'film' | 'return';
   /** Seconds before they notice (they carry on walking meanwhile). */
@@ -116,14 +117,15 @@ function hear(
   kind: 'shot' | 'taser' | 'fight',
 ): void {
   const loud = kind === 'shot';
+  postsHear(world, at, kind);
   const near: { w: Walker; d: number }[] = [];
   for (const w of world.walkers) {
-    if (w.down) continue;
+    if (w.down || w.post) continue;
     const d = Math.hypot(w.pos.x - at.x, w.pos.z - at.z);
     if (d <= range) near.push({ w, d });
   }
   near.sort((a, b) => a.d - b.d);
-  let busy = world.walkers.filter((w) => w.react && w.react.mode !== 'return' && !w.down).length;
+  let busy = world.walkers.filter((w) => !w.post && w.react && w.react.mode !== 'return' && !w.down).length;
   for (const { w, d } of near) {
     const r = w.react;
     // Someone walking back to the walk is startled all over again (and still remembers the way home).
@@ -221,7 +223,7 @@ function hear(
     const r = w.react;
     if (d < range - 2.6 || r?.mode !== 'flee' || r.indirect) continue;
     for (const other of world.walkers) {
-      if (other.down || other.react) continue;
+      if (other.down || other.react || other.post) continue;
       const a = w.pos,
         b = other.pos;
       if (Math.hypot(a.x - b.x, a.z - b.z) > 2.6 || Math.hypot(b.x - at.x, b.z - at.z) <= range) continue;

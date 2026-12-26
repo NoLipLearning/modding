@@ -7,6 +7,8 @@ import donutJson from '../../../content/levels/donut-shop.json';
 import motelJson from '../../../content/levels/motel-room.json';
 import lobbyJson from '../../../content/levels/station-lobby.json';
 import bankJson from '../../../content/levels/bank.json';
+import courthouseJson from '../../../content/levels/courthouse.json';
+import jailJson from '../../../content/levels/jail.json';
 import cartelJson from '../../../content/levels/cartel-yard.json';
 import hoodJson from '../../../content/levels/neighborhood.json';
 import trafficJson from '../../../content/incidents/traffic-stop.json';
@@ -29,7 +31,19 @@ import {
 
 // Trunk and spike strip plan, step K5: the pursuit's aftermath.
 const cat = buildCatalog(
-  [route9Json, apartmentJson, houseJson, donutJson, motelJson, lobbyJson, bankJson, cartelJson, hoodJson],
+  [
+    route9Json,
+    apartmentJson,
+    houseJson,
+    donutJson,
+    motelJson,
+    lobbyJson,
+    bankJson,
+    courthouseJson,
+    jailJson,
+    cartelJson,
+    hoodJson,
+  ],
   [trafficJson, a1, a2, a3, a4],
 );
 const hood = cat.levels.neighborhood!;

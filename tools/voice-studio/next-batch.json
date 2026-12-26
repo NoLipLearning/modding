@@ -132016,17 +132016,255 @@
   },
   {
    "call": "shared",
-   "who": "civilian",
-   "k": "civilian/i-dug-that-by-myself-with-0ade06",
-   "t": "I dug that. By myself. With the small shovel.",
-   "how": "gymGuy (gym guy digging the road): proud, out of breath"
+   "who": "medic",
+   "k": "medic/again-again-2d3051",
+   "t": "Again? Again?",
+   "how": "to his partner on the ground"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/aw-come-on-man-8b55ac",
+   "t": "Aw, come on, man!",
+   "how": "to his partner on the ground"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/charged-three-277436",
+   "t": "Charged. Three.",
+   "how": "counting down, loud and steady"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/here-we-go-three-ccbee6",
+   "t": "Here we go. Three.",
+   "how": "counting down, loud and steady"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/i-counted-i-counted-down-533e89",
+   "t": "I counted! I counted down!",
+   "how": "angry, high"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/i-said-clear-a9bc28",
+   "t": "I said clear!",
+   "how": "angry, can not believe it"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/i-was-counting-dude-e5bdbe",
+   "t": "I was counting, dude!",
+   "how": "to his partner on the ground"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/okay-three-de0c5c",
+   "t": "Okay. Three.",
+   "how": "counting down, loud and steady"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/one-clear-4a096c",
+   "t": "One. Clear!",
+   "how": "loud, the last word shouted"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/three-two-one-what-do-you-3160f4",
+   "t": "Three, two, one! What do you people want?",
+   "how": "angry, tired of the police"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/two-back-up-back-up-4cfbe0",
+   "t": "Two. Back up, back up.",
+   "how": "counting, then a warning"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/two-be2488",
+   "t": "Two.",
+   "how": "counting down, loud"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/two-hands-off-hands-off-024bee",
+   "t": "Two. Hands off! Hands off!",
+   "how": "counting, then sharp at somebody too close"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/two-officer-hands-3e3969",
+   "t": "Two. Officer, hands!",
+   "how": "counting, then sharp"
   },
   {
    "call": "shared",
    "who": "civilian",
-   "k": "civilian/were-resting-you-rest-between-sets-7de348",
-   "t": "We're resting. You rest between sets.",
-   "how": "gymGuy: as if explaining the obvious"
+   "k": "civilian/did-you-see-that-i-closed-1ab913",
+   "t": "Did you see that? I closed my eyes.",
+   "how": "over the police radio, dry, calming down"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/hes-back-on-the-road-that-06ac54",
+   "t": "He's back on the road. That didn't even save him any time.",
+   "how": "over the police radio, dry, calming down"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/hes-cutting-through-thats-not-a-d63dbe",
+   "t": "He's cutting through! That's not a road!",
+   "how": "over the police radio, driving fast, excited"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/hes-in-the-other-lane-im-f6481e",
+   "t": "He's in the other lane. I'm not going in the other lane.",
+   "how": "over the police radio, driving fast, excited"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/hes-pulled-in-is-he-parking-cdefdd",
+   "t": "He's pulled in. Is he parking? He's not parking.",
+   "how": "over the police radio, driving fast, excited"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/okay-hes-back-on-our-side-b63242",
+   "t": "Okay, he's back on our side.",
+   "how": "over the police radio, dry, calming down"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/there-was-a-sign-he-did-435506",
+   "t": "There was a sign. He did not read the sign.",
+   "how": "over the police radio, dry, calming down"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/wrong-side-hes-on-the-wrong-566007",
+   "t": "Wrong side! He's on the wrong side!",
+   "how": "over the police radio, driving fast, excited"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/dropping-off-or-picking-up-71ea83",
+   "t": "Dropping off or picking up?",
+   "how": "a front desk clerk, flat and polite"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/hey-how-do-i-get-the-3f171b",
+   "t": "Hey. How do I get the one with the TV?",
+   "how": "at the bars, hopeful"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/i-came-in-to-use-the-d1911d",
+   "t": "I came in to use the bathroom. That was Tuesday.",
+   "how": "a juror, tired of it"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/ill-plead-ill-plead-c745d9",
+   "t": "I'll plead! I'll plead!",
+   "how": "a defendant, sheepish, suddenly frightened"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/im-ninety-four-what-are-they-38c9f3",
+   "t": "I'm ninety-four. What are they on, forty-one?",
+   "how": "waiting her turn, fed up"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/it-was-one-fish-it-was-524d06",
+   "t": "It was one fish. It was a gift.",
+   "how": "a defendant, sheepish"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/ive-got-a-lunch-everybodys-guilty-74c6fe",
+   "t": "I've got a lunch. Everybody's guilty until one.",
+   "how": "an old judge, bored, dry"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/next-who-brought-the-fish-cc1ff7",
+   "t": "Next. Who brought the fish?",
+   "how": "an old judge, bored, dry"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/no-i-got-out-monday-im-e2258b",
+   "t": "No, I got out Monday. I'm just finishing the season.",
+   "how": "relaxed, watching TV"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/not-in-here-theres-a-bowl-567eba",
+   "t": "Not in here. There's a bowl.",
+   "how": "an old judge, bored, dry, suddenly frightened"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/okay-okay-take-the-fish-0c9f0c",
+   "t": "Okay, okay! Take the fish!",
+   "how": "relaxed, watching TV, suddenly frightened"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/recess-recess-2d118b",
+   "t": "Recess! Recess!",
+   "how": "an old judge, bored, dry, suddenly frightened"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/the-ducks-mine-i-did-the-699fef",
+   "t": "The duck's mine. I did the duck.",
+   "how": "an old man, quietly proud"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/whoa-whoa-im-a-temp-2ed92a",
+   "t": "Whoa, whoa. I'm a temp.",
+   "how": "a front desk clerk, flat and polite, suddenly frightened"
   },
   {
    "call": "shared",
@@ -132034,34 +132272,6 @@
    "k": "civilian/backwards-bro-go-backwards-a5933a",
    "t": "Backwards, bro. Go backwards.",
    "how": "gymGuy: helpful, like spotting somebody's lift"
-  },
-  {
-   "call": "shared",
-   "who": "civilian",
-   "k": "civilian/it-was-a-little-hole-and-57aa56",
-   "t": "It was a little hole. And then, I don't know.",
-   "how": "stoner (road worker): trailing off, honestly puzzled"
-  },
-  {
-   "call": "shared",
-   "who": "civilian",
-   "k": "civilian/im-working-this-is-me-working-1e38af",
-   "t": "I'm working. This is me working.",
-   "how": "stoner: slow, not moving at all"
-  },
-  {
-   "call": "shared",
-   "who": "civilian",
-   "k": "civilian/whoa-it-fits-bdc925",
-   "t": "Whoa. It fits.",
-   "how": "stoner: quiet wonder at a police car in the hole"
-  },
-  {
-   "call": "shared",
-   "who": "civilian",
-   "k": "civilian/they-said-dig-nobody-said-what-034707",
-   "t": "They said dig. Nobody said what for.",
-   "how": "conspiracyUncle (road worker): low, looking round"
   },
   {
    "call": "shared",
@@ -132080,9 +132290,51 @@
   {
    "call": "shared",
    "who": "civilian",
+   "k": "civilian/i-dug-that-by-myself-with-0ade06",
+   "t": "I dug that. By myself. With the small shovel.",
+   "how": "gymGuy (gym guy digging the road): proud, out of breath"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/im-working-this-is-me-working-1e38af",
+   "t": "I'm working. This is me working.",
+   "how": "stoner: slow, not moving at all"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/it-was-a-little-hole-and-57aa56",
+   "t": "It was a little hole. And then, I don't know.",
+   "how": "stoner (road worker): trailing off, honestly puzzled"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
    "k": "civilian/see-now-its-got-a-taste-30aa87",
    "t": "See, now it's got a taste for it.",
    "how": "conspiracyUncle: grim, nodding at the hole"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/they-said-dig-nobody-said-what-034707",
+   "t": "They said dig. Nobody said what for.",
+   "how": "conspiracyUncle (road worker): low, looking round"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/were-resting-you-rest-between-sets-7de348",
+   "t": "We're resting. You rest between sets.",
+   "how": "gymGuy: as if explaining the obvious"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/whoa-it-fits-bdc925",
+   "t": "Whoa. It fits.",
+   "how": "stoner: quiet wonder at a police car in the hole"
   }
  ]
 }

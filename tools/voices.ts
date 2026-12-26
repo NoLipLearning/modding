@@ -70,6 +70,7 @@ import {
   RADIO_AD_LINES,
   QUIPS,
   SIGHTS,
+  RESIDENTS,
   STREET_LINES,
   WORK_LINES,
   COP_LINES,
@@ -585,6 +586,9 @@ function listLines(): void {
     for (const t of Object.values(cues).flat()) add('civilian', t, `walkon/${who}`);
   for (const [who, cues] of Object.entries(WORK_LINES))
     for (const t of Object.values(cues)) add('civilian', t, `walkon/${who}`);
+  // The people in the courthouse and the jail (residents.ts), the same way.
+  for (const r of Object.values(RESIDENTS))
+    for (const t of Object.values(r.lines ?? {}).flat()) add('civilian', t, `walkon/${r.voice}`);
   for (const t of Object.values(COP_LINES).flat()) add('civilian', t, 'unit14');
 
   // Quiet-stretch dispatch chatter, and the town secrets (said as play.ts voiceSecret cleans them up).

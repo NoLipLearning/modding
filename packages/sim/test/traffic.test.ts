@@ -7,6 +7,8 @@ import donutJson from '../../../content/levels/donut-shop.json';
 import motelJson from '../../../content/levels/motel-room.json';
 import lobbyJson from '../../../content/levels/station-lobby.json';
 import bankJson from '../../../content/levels/bank.json';
+import courthouseJson from '../../../content/levels/courthouse.json';
+import jailJson from '../../../content/levels/jail.json';
 import cartelJson from '../../../content/levels/cartel-yard.json';
 import hoodJson from '../../../content/levels/neighborhood.json';
 import trafficJson from '../../../content/incidents/traffic-stop.json';
@@ -23,7 +25,19 @@ import {
 } from '../src/index';
 
 const cat = buildCatalog(
-  [route9Json, apartmentJson, houseJson, donutJson, motelJson, lobbyJson, bankJson, cartelJson, hoodJson],
+  [
+    route9Json,
+    apartmentJson,
+    houseJson,
+    donutJson,
+    motelJson,
+    lobbyJson,
+    bankJson,
+    courthouseJson,
+    jailJson,
+    cartelJson,
+    hoodJson,
+  ],
   [trafficJson, domesticJson],
 );
 const hood = cat.levels.neighborhood!;
@@ -49,7 +63,8 @@ describe('ambient traffic and pedestrians', () => {
     const w = s.patrol;
     const ai = w.cars.filter((c) => c.ai);
     expect(ai.length).toBeGreaterThanOrEqual(6);
-    expect(w.walkers.length).toBe(10);
+    // (Not counting the people in the courthouse and the jail, who stay put.)
+    expect(w.walkers.filter((x) => !x.post).length).toBe(10);
     const travelled = ai.map(() => 0);
     let last = ai.map((c) => ({ ...c.pos }));
     const walker0 = { ...w.walkers[0]!.pos };
@@ -295,7 +310,7 @@ describe('street life (town step 13)', () => {
     };
     const s = createShift(level, { seed: 3, incidents: cat.incidents, length: 600 });
     expect(s.patrol.walkers.length).toBeGreaterThan(0);
-    expect(s.patrol.walkers.every((w) => w.walk === 'moon' || w.job !== undefined)).toBe(true);
+    expect(s.patrol.walkers.every((w) => w.post || w.job !== undefined || w.walk === 'moon')).toBe(true);
   });
 
   test('a passer-by stops at a wait point for its time, then walks on', () => {
