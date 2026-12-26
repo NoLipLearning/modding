@@ -10,6 +10,8 @@ import { createDashStuff } from './dashStuff';
 import { newMotion, skidding, stepMotion, type MotionState } from './carMotion';
 import { carSits } from './terrain';
 import { createSkidMarks } from './skidMarks';
+import { dentCar } from './dents';
+import { createClods } from './clods';
 
 type Car = NonNullable<Frame['cars']>[number];
 /** Police cars a call can have at once: yours and Unit 14's. */
@@ -26,6 +28,10 @@ type Live = {
   /** Body lean and bounce (drawn only), and where the rear tyres were while skidding. */
   motion?: MotionState;
   tyres?: { x: number; z: number }[] | null;
+  ruts?: { x: number; z: number }[] | null;
+  /** Dents already in its panels, and its indicator lamps (made when first used). */
+  dented?: number;
+  blinkers?: THREE.Mesh[];
   /** What lies loose on a patrol car's dashboard. */
   dash?: ReturnType<typeof createDashStuff>;
 };
@@ -41,6 +47,20 @@ export function createCarViews(scene: THREE.Scene) {
   scene.add(root);
   let live: Live[] = [];
   const skids = createSkidMarks(root);
+  const ruts = createSkidMarks(root, true);
+  const clods = createClods(root);
+  const amber = new THREE.MeshBasicMaterial({ color: 0xff9a1f });
+  const lampGeo = new THREE.BoxGeometry(0.16, 0.13, 0.08);
+  const blinkersOn = (g: THREE.Object3D) =>
+    [-1, 1].flatMap((x) =>
+      [-2.36, 2.3].map((z) => {
+        const m = new THREE.Mesh(lampGeo, amber);
+        m.position.set(x * 0.82, 0.72, z);
+        m.userData.side = x;
+        g.add(m);
+        return m;
+      }),
+    );
 
   type Rig = {
     red: THREE.PointLight;
@@ -77,7 +97,10 @@ export function createCarViews(scene: THREE.Scene) {
   const drop = (l: Live) => {
     root.remove(l.view.group);
     // Free what the car held on the graphics card (plan W15): cars are rebuilt for every call.
-    l.view.group.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
+    l.view.group.traverse((o) => {
+      const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined;
+      if (g && g !== lampGeo) g.dispose();
+    });
     if (l.red && l.blue && l.head && l.cabin)
       park({ red: l.red, blue: l.blue, head: l.head, cabin: l.cabin });
   };
@@ -144,7 +167,8 @@ export function createCarViews(scene: THREE.Scene) {
       const list = cars ?? [];
       while (live.length > list.length) drop(live.pop()!);
       list.forEach((c, i) => {
-        if (live[i]?.key === keyOf(c)) return;
+        // (Fewer dents than are drawn: a replay went back to before the crash.)
+        if (live[i]?.key === keyOf(c) && (live[i]!.dented ?? 0) <= (c.dents?.length ?? 0)) return;
         if (live[i]) drop(live[i]!);
         live[i] = add(c);
       });
@@ -161,7 +185,17 @@ export function createCarViews(scene: THREE.Scene) {
         const seated = !!eye && Math.hypot(eye.x - c.pos.x, eye.z - c.pos.z) < (c.ambulance ? 1.5 : 1.3);
         const sway = c.engine ? 0.5 : seated ? 0.45 : c.ambulance ? 0.8 : 1;
         l.dash?.update(m, t);
-        l.tyres = skids.track(c, skidding(m, c.speed), l.tyres ?? null);
+        l.tyres = skids.track(c, !c.mud && skidding(m, c.speed), l.tyres ?? null);
+        l.ruts = ruts.track(c, !!c.mud, l.ruts ?? null);
+        if (c.mud) clods.throw(c, t);
+        const hurt = c.dents?.length ?? 0;
+        if (hurt > (l.dented ?? 0)) {
+          dentCar(l.view.group, c.dents!.slice(l.dented ?? 0));
+          l.dented = hurt;
+        }
+        if (c.blink) l.blinkers ??= blinkersOn(l.view.group);
+        for (const b of l.blinkers ?? [])
+          b.visible = !!c.blink && b.userData.side === c.blink && (t * 1.5) % 1 < 0.55;
         const sits = carSits(c.pos, c.yaw);
         l.view.group.position.set(
           c.pos.x,
@@ -208,11 +242,13 @@ export function createCarViews(scene: THREE.Scene) {
           l.view.lightMats.blue.emissiveIntensity = b * 11;
         }
       });
+      clods.apply(t);
     },
     clear(): void {
       for (const l of live) drop(l);
       live = [];
       skids.clear();
+      ruts.clear();
     },
   };
 }

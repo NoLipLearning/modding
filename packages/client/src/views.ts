@@ -53,6 +53,7 @@ import { createFireDepartment } from './render/fireDepartment';
 import { CREW_LOOKS } from './render/fireCrewKit';
 import { createLitter } from './render/carryKit';
 import { createCrashFx, type CrashFx } from './render/crashFx';
+import { createRamFx } from './render/ramFx';
 import { buildGurney } from './render/ambulance';
 import { createMedicKit } from './render/medicKit';
 import { createRain } from './render/rain';
@@ -466,6 +467,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   const cars = createCarViews(scene);
   const strips = createSpikeStrips(scene);
   const crashes = createCrashFx(scene);
+  const ram = createRamFx(scene);
   const fleet = createFleetView(scene);
   const litter = createLitter(scene);
   const fireDept = createFireDepartment(scene);
@@ -745,11 +747,9 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         // Plan C8: a head hit knocks the hat (and the glasses) off.
         if (e.hit.zone === 'head') h?.knockOff(e.t, e.dir.x, e.dir.z, 'all');
       } else if (e.type === 'brawlHit') {
-        const who = (id: string) =>
-          id === 'driver' ? driver : civilians[civDefs.findIndex((c) => c.id === id)];
-        const h = who(e.id);
+        const h = civilians[civDefs.findIndex((c) => c.id === e.id)];
         if (!h) return;
-        const from = (who(e.by) ?? driver).root.position;
+        const from = driver.root.position;
         struck(e.t, h, from, 1.1);
       } else if (e.type === 'punch' && e.phase === 'land' && e.hit && e.by === 'officer') {
         const id = e.target ?? '';
@@ -1031,7 +1031,6 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         h.phone.visible = c.phone && !c.body;
         h.carry.hold(c.phone || c.body ? undefined : c.hold);
         h.carry.wear(c.wear);
-        h.setBareHead(!!c.wear?.includes('bareHead'));
       });
       if (level.sedanDoor) level.sedanDoor.rotation.y = f.driver.doorAngle;
       (f.doors ?? []).forEach((a, i) => {
@@ -1053,6 +1052,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       level.applyPieces(f.pieces, f.t);
       litter.apply(f.litter);
       crashes.apply(f.crashes);
+      ram.apply(f.ram, f.ram && f.cars?.[f.ram.car]);
       fireDept.apply(
         f,
         camera.position,

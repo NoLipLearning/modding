@@ -18,19 +18,20 @@ const MAX_SEG = 2.5;
 
 export type SkidCar = { pos: { x: number; z: number }; yaw: number };
 
-export function createSkidMarks(parent: THREE.Object3D) {
-  const geo = new THREE.PlaneGeometry(0.2, 1);
+/** `mud`: brown ruts in a lawn instead of rubber on the road. */
+export function createSkidMarks(parent: THREE.Object3D, mud = false) {
+  const geo = new THREE.PlaneGeometry(mud ? 0.3 : 0.2, 1);
   geo.rotateX(-Math.PI / 2);
   const mat = new THREE.MeshBasicMaterial({
-    color: 0x0c0c0c,
+    color: mud ? 0x3a2412 : 0x0c0c0c,
     transparent: true,
-    opacity: 0.5,
+    opacity: mud ? 0.9 : 0.5,
     depthWrite: false,
     polygonOffset: true,
     polygonOffsetFactor: -2,
   });
   const mesh = new THREE.InstancedMesh(geo, mat, SKID_CAP);
-  mesh.name = 'skidMarks';
+  mesh.name = mud ? 'lawnRuts' : 'skidMarks';
   mesh.count = 0;
   mesh.frustumCulled = false;
   mesh.renderOrder = -1;

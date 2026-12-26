@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { IncidentSchema, siteExtrasOf, siteLevel, type Incident } from '@ci/shared';
 import { CATALOG } from './content';
+import { faceUntil } from '../src/stage';
 import { createWorld, emptyInput, runAct, stateHash, step, toRecording } from '../src/index';
 import { restore, snapshot } from '../src/snapshot';
+import { makeWorld } from './helpers';
 
 const town = CATALOG.levels['neighborhood']!;
 const call = (id: string, stage: unknown): Incident =>
@@ -223,4 +225,20 @@ describe('the stopped car', () => {
     expect(f.hold).toBe('cup');
     expect(f.pose[12]).toBeLessThan(-1.3);
   });
+});
+
+test('a face that goes with a line never becomes the face he is left with', () => {
+  const w = makeWorld({ seed: 1 });
+  const face = () => {
+    const f = w.driver.stage?.face;
+    return f && (f.release ?? 0) > w.t ? f.name : undefined;
+  };
+  w.t = 10;
+  faceUntil(w, 'driver', 'yelling', 12);
+  // His next line starts while that one still melts: a first thought, and the script's own in the same instant.
+  w.t = 12.2;
+  faceUntil(w, 'driver', 'skeptical', 14);
+  faceUntil(w, 'driver', 'proud', 14);
+  expect(face()).toBe('proud');
+  expect(w.driver.stage!.passing).toEqual({});
 });
