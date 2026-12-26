@@ -5977,7 +5977,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | youve-made-your-point-1e40b1 | You've made your point |
 | zero-8b6fe7 | Zero. |
 
-## driver (14280)
+## driver (14283)
 
 | File | Line |
 |---|---|
@@ -10195,11 +10195,14 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | thats-the-whole-door-1c9e32 | That's the whole door. |
 | the-work-ones-she-cant-walk-5574ac | The work ones? She can't walk in those. |
 | then-who-hit-me-265ac7 | Then who hit me? |
+| theres-another-one-behind-us-4ba2c5 | There's another one! Behind us! |
 | theres-more-459f2d | There's MORE? |
 | theres-one-at-the-window-515af6 | There's one at the window! |
 | theres-somebody-at-my-window-07fb95 | There's somebody at my window! |
+| they-got-around-us-b3eb77 | They got around us! |
 | they-were-doing-really-good-511bc4 | They were doing really good. |
 | theyre-fine-theyre-fine-theyre-just-3160fa | They're fine! They're fine, they're just more donut now! |
+| theyre-on-both-sides-fa0d1c | They're on both sides! |
 | theyre-standing-in-my-tomatoes-d82c6e | They're standing in my tomatoes. |
 | theyre-waving-4d60de | They're waving. |
 | up-not-out-up-93ed2a | Up! Not out, up! |

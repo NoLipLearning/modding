@@ -273,6 +273,8 @@ With two officers or more it only happens once every officer who can help has wa
 person says as the second, third and fourth take hold (at most three). Somebody who is down, away or in a car is not waited
 for, and after `HEAVE.wait` seconds whoever has hold does it without the rest. Alone it is an ordinary choice.
 
+Everybody else is drawn with both hands on it, stepped up and side by side, for as long as they hold (client `render/liftCrew.ts`): nothing to set up in the call.
+
 ### Several jobs at once (a hub)
 
 "Ten Dollars of Regular" has three at the same moment: his truck, the man, and the fire. The node `jobs` has no steps and holds

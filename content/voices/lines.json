@@ -97446,6 +97446,11 @@
  },
  {
   "voice": "driver",
+  "key": "theres-another-one-behind-us-4ba2c5",
+  "text": "There's another one! Behind us!"
+ },
+ {
+  "voice": "driver",
   "key": "theres-boots-by-the-washer-tell-ffe311",
   "text": "There's boots by the washer. Tell her there's boots.",
   "slots": [
@@ -98079,6 +98084,11 @@
  },
  {
   "voice": "driver",
+  "key": "they-got-around-us-b3eb77",
+  "text": "They got around us!"
+ },
+ {
+  "voice": "driver",
   "key": "they-got-it-i-got-it-2ac43e",
   "text": "They got it. I got it, too."
  },
@@ -98645,6 +98655,11 @@
   "slots": [
    "traffic-stop/driver#bored"
   ]
+ },
+ {
+  "voice": "driver",
+  "key": "theyre-on-both-sides-fa0d1c",
+  "text": "They're on both sides!"
  },
  {
   "voice": "driver",

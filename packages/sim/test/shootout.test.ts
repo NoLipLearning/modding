@@ -82,4 +82,29 @@ describe('shootouts (plan 13)', () => {
     }
     expect(ends.size).toBeGreaterThanOrEqual(3);
   }, 300_000);
+
+  test('nobody walks into a wall for ever, or stands in his friend, when there is no officer in sight', () => {
+    const w = world(5);
+    w.officer.hp = 1e6;
+    w.officer.pos.x -= 18;
+    let still = 0;
+    let worst = 0;
+    let together = 0;
+    let was = '';
+    for (let i = 0; i < 30 * 90; i++) {
+      step(w, emptyInput(w));
+      const men = [w.driver, ...w.extras].filter((d) => d.state === 'armed' && d.shooter);
+      if (i < 30 * 20) continue;
+      const now = men.map((d) => `${d.shooter!.phase}${d.shooter!.rounds}`).join();
+      still = now === was && men.length ? still + 1 : 0;
+      was = now;
+      worst = Math.max(worst, still);
+      const near = men.some((a, k) =>
+        men.slice(k + 1).some((b) => Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z) < 0.3),
+      );
+      if (near) together++;
+    }
+    expect(worst / 30).toBeLessThan(12);
+    expect(together / 30).toBeLessThan(4);
+  }, 60_000);
 });

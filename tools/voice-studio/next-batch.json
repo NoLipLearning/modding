@@ -910,6 +910,24 @@
  "lines": [
   {
    "call": "shared",
+   "who": "driver",
+   "k": "driver/they-got-around-us-b3eb77",
+   "t": "They got around us!"
+  },
+  {
+   "call": "shared",
+   "who": "driver",
+   "k": "driver/theres-another-one-behind-us-4ba2c5",
+   "t": "There's another one! Behind us!"
+  },
+  {
+   "call": "shared",
+   "who": "driver",
+   "k": "driver/theyre-on-both-sides-fa0d1c",
+   "t": "They're on both sides!"
+  },
+  {
+   "call": "shared",
    "who": "civilian",
    "k": "civilian/guys-its-getting-cold-0876ad",
    "t": "Guys? It's getting cold."
