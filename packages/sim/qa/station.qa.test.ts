@@ -108,6 +108,20 @@ describe('the police station', () => {
       expect(walk(s, at(7.7, -96 + i * 1.3), i), `officer ${i}`).toBeLessThan(0.45);
   });
 
+  test('more ammo asked for indoors is set down outside, a short walk away', () => {
+    const s = shift();
+    const w = shiftWorld(s);
+    w.officer.mags = 0;
+    tick(s, 0, { command: 'ammo' });
+    for (let i = 0; i < 30 * 25 && !w.fleet?.crate; i++) tick(s, 0, {});
+    const crate = { ...w.fleet!.crate!.pos };
+    expect(crate.x, 'outside').toBeLessThan(9);
+    expect(Math.hypot(crate.x - w.officer.pos.x, crate.z - w.officer.pos.z)).toBeLessThan(8.5);
+    walk(s, crate, 0, 0.8, 10);
+    for (let i = 0; i < 30; i++) tick(s, 0, {});
+    expect(w.officer.mags).toBe(w.equipment.pistol.mags);
+  });
+
   test('the Chief is a mop, and the machine is a long way ahead of the desk', () => {
     const s = shift();
     const w = shiftWorld(s);

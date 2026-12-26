@@ -64,7 +64,9 @@ describe('what calls dress their scenes with', () => {
       const c = cost(group);
       expect(c.draws).toBeLessThanOrEqual(6);
       // A whole room of a building is one piece, and so is a car park with the 44 trees round it.
-      const whole = /^(bank(Lobby|Tellers|Vault)|station(West|Lobby|East|Lot)|plazaGround|dcGrounds)$/.test(kind);
+      const whole = /^(bank(Lobby|Tellers|Vault)|station(West|Lobby|East|Lot)|plazaGround|dcGrounds)$/.test(
+        kind,
+      );
       expect(c.tris).toBeLessThan(whole ? 16000 : 4000);
     },
   );
