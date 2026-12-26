@@ -34,7 +34,15 @@ export type Cue =
   | 'spiked'
   | 'missed'
   | 'stopped'
-  | 'crashed';
+  | 'crashed'
+  | 'hider1'
+  | 'hider2'
+  | 'rammer1'
+  | 'rammer2'
+  | 'polite1'
+  | 'polite2'
+  | 'lawn1'
+  | 'lawn2';
 /** What each unit says at each point of the chase ({street}, {way}, {what} are filled in). */
 export const PURSUIT_LINES: Record<Cue, Record<string, string[]>> = {
   coming: {
@@ -85,6 +93,33 @@ export const PURSUIT_LINES: Record<Cue, Record<string, string[]>> = {
       "He stopped. He's in {name}. The car's in {name}.",
       "Okay, he's hit {name}. Can we get fire over here?",
     ],
+  },
+  hider1: {
+    'Unit 14': ["Where'd he go? Did anybody see him turn?", "I lost him. How'd I lose him? It's one road."],
+  },
+  hider2: {
+    'Unit 14': ['He was parked! He was just parked there!', "He's behind us. He's been behind us."],
+  },
+  rammer1: {
+    'Unit 14': ["He's stopping. Okay. Good. He's giving up.", 'He stopped. Finally. I got this one.'],
+  },
+  rammer2: {
+    'Unit 14': ['He hit me! He backed up and hit me!', 'Ow. That was my knee. He got my knee.'],
+  },
+  polite1: {
+    'Unit 14': [
+      "He's stopped at the intersection. He's got his blinker on.",
+      "Hang on. He's letting somebody go.",
+    ],
+  },
+  polite2: {
+    'Unit 14': ['He signaled left and went straight.', "Okay, he's going again. Nice stop, though."],
+  },
+  lawn1: {
+    'Unit 14': ["He's on the grass! He's on somebody's grass!", "He's on the lawn. I'm going on the lawn."],
+  },
+  lawn2: {
+    'Unit 14': ["Somebody's gonna be pissed about that lawn.", "That wasn't us. Put down that was him."],
   },
   stopped: {
     'Unit 14': ["He's stopped. We got him. Put down that Fourteen got him."],
