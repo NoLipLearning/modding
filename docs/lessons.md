@@ -379,3 +379,5 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
   earns nets instead. "They split up" sent both to the same hiding place until each goal was scored by how far it is from the other's. Time it with one, two, three and
   four bots, and compare a solo run tick by tick with the old code. Film the opening with four too: the camera was set for one person and cut the fourth one off.
 - Two people who answer each other need their lines matched by number; two lists drawn from freely gave "Split up!" and "Yes, they can!" (Dec 26).
+- Whose bodycam a co-op replay shows is decided in `packages/director/src/partnerCams.ts` (Dec 26). An event it does not know (`subjectOf`, `WORTH`) gets no
+  camera: a new event worth seeing has to be added there, with who or what it happens to. Until then it only ever looked at the main suspect, and through walls.
