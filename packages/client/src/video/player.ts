@@ -1175,6 +1175,7 @@ export function createVideoPlayer(d: VideoDeps) {
     if (f && fo) {
       // The camera wasn't on anything: the official footage shows everyone as they are.
       d.views.setBig(false);
+      d.views.wearer(reconstruction ? null : camIdx);
       d.views.applyFrame(f);
       if (live) raccoonChatter(f.critters, f.t, f.officer.pos);
       d.views.applySwarm(f, incident?.swarm?.targets ?? []);
@@ -1257,6 +1258,8 @@ export function createVideoPlayer(d: VideoDeps) {
         cam.lookAt(cx, (origin.y + impact.y) / 2 - 0.28, cz);
         d.chest.set(0, 0, 0, 0, 0, fo.fl);
       }
+      const hose = wide ? undefined : f.fireCrew?.held?.find((h) => h.oi === camIdx);
+      if (hose) d.chest.hose(hose, f.t);
       if (wide) {
         off.root.position.set(fo.pos.x, fo.pos.y + (fo.perch ?? 0), fo.pos.z);
         off.root.rotation.y = fo.yaw + Math.PI;

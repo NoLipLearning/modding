@@ -26,6 +26,14 @@ export type YellWhen =
   | 'out'
   /** Somebody has breathed in. */
   | 'smoke'
+  /** An officer takes a hose off them, it starts to pull, it has him, and he gives it back (or has to). */
+  | 'lend'
+  | 'lean'
+  | 'flung'
+  | 'back'
+  | 'mine'
+  /** Floored by the police, with their own water. */
+  | 'police'
   /** Packing up. */
   | 'pack'
   /** The engine is going without them. */
@@ -149,6 +157,30 @@ export const FIRE_YELLS: readonly Yell[] = [
   ...y(6, 'lost', 'Can we call somebody? Who do we call?'),
   ...y(10, 'lost', "Leave it! It's theirs now!"),
   ...y(9, 'alone', 'I did it! I did it!', 'Did anybody see that?'),
+  // The police want a go.
+  ...y(0, 'lend', 'Who gave the cop a hose?'),
+  ...y(1, 'lend', 'Take it! Take it, take it!'),
+  ...y(3, 'lend', 'Oh, thank God. Here.'),
+  ...y(5, 'lend', "Yes! Have it! It's yours!"),
+  ...y(0, 'lean', 'Get low! Get low!'),
+  ...y(1, 'lean', 'Lean into it! No, into it!'),
+  ...y(2, 'lean', 'Let up! Let up on it!'),
+  ...y(3, 'lean', 'You gotta lean!'),
+  ...y(4, 'lean', 'Whoa, whoa, whoa!'),
+  ...y(5, 'lean', "Don't let go! I let go!"),
+  ...y(0, 'flung', 'Everybody does that once.'),
+  ...y(1, 'flung', 'Did you lean?'),
+  ...y(3, 'flung', 'Is he dead? No? Okay.'),
+  ...y(5, 'flung', 'See? See? It does that!'),
+  ...y(1, 'back', 'You have fun?'),
+  ...y(3, 'back', 'Yeah, no, okay. Fine.'),
+  ...y(5, 'back', 'No, no, no, you keep it!'),
+  ...y(0, 'mine', 'Okay. Give me the hose.', 'The hose, officer.'),
+  ...y(0, 'police', 'The fire! Not my guys, the fire!', "He's one of ours! He's got a hat on!"),
+  ...y(6, 'police', "Officer! Officer, that's me!"),
+  ...y(8, 'police', 'Really? Really?'),
+  ...y(10, 'police', "I'm calling the cops!"),
+  ...y(11, 'police', 'I just got here!'),
   ...y(2, 'hit', 'Gah! My eyes!'),
   ...y(4, 'hit', 'Who did that?'),
   ...y(8, 'hit', "I'm drowning!"),

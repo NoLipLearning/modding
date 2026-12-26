@@ -269,6 +269,21 @@ function lerpCrew(
         ...limp(m, n.body, k),
       };
     }),
+    ...(a.held ? { held: a.held.map((h) => lerpHose(h, b?.held, at)) } : {}),
+  };
+}
+
+type Held = NonNullable<NonNullable<Frame['fireCrew']>['held']>[number];
+/** A hose in an officer's hands goes with them; one that got away goes along the ground. */
+function lerpHose(h: Held, next: Held[] | undefined, at: number): Held {
+  const n = next?.find((x) => x.man === h.man && x.oi === h.oi);
+  if (!n) return h;
+  return {
+    ...h,
+    x: lerp(h.x, n.x, at),
+    z: lerp(h.z, n.z, at),
+    yaw: h.yaw + wrapAngle(n.yaw - h.yaw) * at,
+    ...(h.load === undefined ? {} : { load: lerp(h.load, n.load ?? h.load, at) }),
   };
 }
 
