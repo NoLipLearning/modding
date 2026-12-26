@@ -1,3 +1,4 @@
+import { bend } from './carDents';
 import type { Vec3 } from '@ci/shared';
 import { CAR_HALF, newCar } from './vehicle';
 import { DT, type Pursuit, type Vehicle, type World } from './types';
@@ -301,11 +302,6 @@ function scene(world: World, p: Pursuit, plan: Plan, line: Vehicle[], tau: numbe
       speed: hitSpeed ?? 9,
     });
   }
-}
-
-/** A dent in a car's bodywork: where on it (its left, its front), and how deep (0 to 1). */
-export function bend(car: Vehicle, x: number, z: number, deep: number): void {
-  car.dents = [...(car.dents ?? []), { x, z, deep }].slice(-6);
 }
 
 /** The cars behind brake to a stop short of `upTo` metres along the road, a gap apart, in a line. */

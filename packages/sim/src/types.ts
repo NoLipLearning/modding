@@ -827,7 +827,9 @@ export type Vehicle = {
   /** Set on ambient traffic: who drives it is the map's route, not a player. */
   ai?: TrafficAi;
   /** The driver's last pedals and wheel, -1 to 1. */
-  input?: { throttle: number; steer: number };
+  input?: { throttle: number; steer: number; handbrake?: boolean };
+  /** Sliding: how far the way it is going is turned from the way it points (radians; see `vehicle.ts`). */
+  drift?: number;
   /** The ambulance (see `ems.ts`): drawn as one, and driven by its crew through `input`. */
   ambulance?: boolean;
   /** Its own crew are in it and driving: nobody else can get in. */
