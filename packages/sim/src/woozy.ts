@@ -12,6 +12,8 @@ export const WOOZY = {
   /** Seconds till they are up far enough to sway, and how long they do. */
   wait: 0.75,
   secs: 1.9,
+  /** The crews shake it off quicker: there is a fire, or somebody hurt. */
+  onDuty: 1,
 } as const;
 
 /** Between 0 and 1, and the same on every machine: no dice. */
@@ -27,10 +29,11 @@ export function woozy(world: World, id: string, mayFall: boolean): boolean {
     return false;
   const way = luck(id, world.t, 12) * Math.PI * 2;
   const at = world.t + WOOZY.wait;
+  const secs = /^(fire|medic):/.test(id) ? WOOZY.onDuty : WOOZY.secs;
   (world.reels ??= {})[id] = {
     at,
-    until: at + WOOZY.secs,
-    secs: WOOZY.secs,
+    until: at + secs,
+    secs,
     vx: Math.sin(way) * 0.55,
     vz: Math.cos(way) * 0.55,
     sway: true,
