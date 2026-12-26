@@ -245,6 +245,22 @@
       }
     },
     {
+      "id": "bag",
+      "text": "One of you, get his bag from the front of the ambulance",
+      "optional": true,
+      "now": "wantsBag",
+      "done": {
+        "any": [
+          {
+            "flag": "bag"
+          },
+          {
+            "flag": "atClinic"
+          }
+        ]
+      }
+    },
+    {
       "id": "clinic",
       "text": "Get him back inside the clinic",
       "optional": true,
@@ -267,6 +283,22 @@
           },
           {
             "flag": "putDown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "blanket",
+      "text": "He has no coat. One of you, get the blanket off the patrol car",
+      "optional": true,
+      "now": "wantsBlanket",
+      "done": {
+        "any": [
+          {
+            "flag": "blanket"
+          },
+          {
+            "flag": "sat"
           }
         ]
       }
@@ -455,8 +487,63 @@
       "free": ["Man Gets Bed", "It took three calls and most of a day."]
     }
   },
+  "crew": {
+    "finds": [
+      {
+        "id": "napkins",
+        "piece": "napkins",
+        "label": "Pick up his napkins",
+        "text": "The same phone number, eleven times."
+      },
+      {
+        "id": "bag",
+        "piece": "bag",
+        "label": "Get his bag",
+        "text": "A coat. Napkins. A library card."
+      },
+      {
+        "id": "blanket",
+        "piece": "blanket",
+        "label": "Take the blanket",
+        "text": "A wool blanket. The tag is still on it."
+      }
+    ]
+  },
   "stage": {
-    "pieces": [],
+    "pieces": [
+      {
+        "id": "napkins",
+        "kind": "writtenNapkins",
+        "at": "manLobby",
+        "off": {
+          "x": 1.3,
+          "y": 0.03,
+          "z": -0.5
+        },
+        "rotY": 0.4
+      },
+      {
+        "id": "bag",
+        "kind": "packDown",
+        "at": "manRoad",
+        "off": {
+          "x": 1.7,
+          "z": 5.2
+        },
+        "rotY": 0.5
+      },
+      {
+        "id": "blanket",
+        "kind": "foldedBlanket",
+        "at": "patrolCar",
+        "off": {
+          "x": -0.4,
+          "y": 0.95,
+          "z": -1.7
+        },
+        "rotY": 2.9
+      }
+    ],
     "people": {
       "driver": {
         "at": "manLobby",
@@ -1399,10 +1486,20 @@
             {
               "who": "driver",
               "say": "No. No, that's everything. That's my whole house in there."
+            },
+            {
+              "flag": "wantsBag",
+              "if": "coop"
             }
           ],
           "fork": {
             "choices": [
+              {
+                "label": "Hand him his bag",
+                "say": "Here. It's right here.",
+                "next": "handed",
+                "if": "bag"
+              },
               {
                 "label": "It's your bag",
                 "say": "It's your bag. Nobody's opening it.",
@@ -1437,6 +1534,31 @@
             {
               "who": "officer",
               "say": "Go ahead and write it down."
+            }
+          ],
+          "next": "head"
+        },
+        {
+          "id": "handed",
+          "steps": [
+            {
+              "flag": "gaveHim"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "wear": "backpack"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Okay, that's all of it.",
+              "gap": 0.8
+            },
+            {
+              "who": "medic",
+              "say": "He can hold it. I'll write that he's holding it.",
+              "gap": 1.0
             }
           ],
           "next": "head"
@@ -1558,6 +1680,12 @@
               },
               "look": "manClinic",
               "clock": "10:31:40"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "unwear": "backpack"
+              }
             },
             {
               "act": {
@@ -1687,6 +1815,12 @@
               },
               "look": "manClinic",
               "clock": "10:31:40"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "unwear": "backpack"
+              }
             },
             {
               "act": {
@@ -1925,6 +2059,12 @@
                 "next": "tell"
               },
               {
+                "label": "Show her his napkins",
+                "say": "He wrote this down. All of these. It's the same number.",
+                "next": "napkins",
+                "if": "napkins"
+              },
+              {
                 "label": "He's all yours",
                 "say": "Okay. He's all yours.",
                 "next": "yours"
@@ -1935,6 +2075,34 @@
               "next": "yours2"
             }
           }
+        },
+        {
+          "id": "napkins",
+          "steps": [
+            {
+              "flag": "toldNurse"
+            },
+            {
+              "who": "nurse",
+              "say": "That's us. That's our front desk.",
+              "gap": 1.2
+            },
+            {
+              "who": "driver",
+              "say": "It rings.",
+              "gap": 0.8
+            },
+            {
+              "who": "nurse",
+              "say": "I'll put it on his chart, in the big box.",
+              "gap": 1.0
+            },
+            {
+              "who": "driver",
+              "say": "Thank you."
+            }
+          ],
+          "next": "leave"
         },
         {
           "id": "tell",
@@ -2140,6 +2308,10 @@
               "flag": "atHouse"
             },
             {
+              "flag": "wantsBlanket",
+              "if": "coop"
+            },
+            {
               "wait": 0.6
             },
             {
@@ -2323,6 +2495,10 @@
             },
             {
               "flag": "atHouse"
+            },
+            {
+              "flag": "wantsBlanket",
+              "if": "coop"
             },
             {
               "wait": 0.6
@@ -3339,6 +3515,12 @@
                 "next": "sit"
               },
               {
+                "label": "Put the blanket on him",
+                "say": "Here. Here's a blanket. It's just a blanket.",
+                "next": "blanket",
+                "if": "blanket"
+              },
+              {
                 "label": "Give him your jacket",
                 "say": "Here. Here, take my jacket.",
                 "next": "coat"
@@ -3410,6 +3592,41 @@
             {
               "who": "officer",
               "say": "Yeah. There's a lot of stuff in it."
+            }
+          ],
+          "next": "sat"
+        },
+        {
+          "id": "blanket",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "sitFloor",
+                "to": "officer",
+                "arms": "hugSelf"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "wear": "blanket"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "It's warm.",
+              "gap": 1.8
+            },
+            {
+              "who": "officer",
+              "say": "It was in the car.",
+              "gap": 0.8
+            },
+            {
+              "who": "driver",
+              "say": "The whole time?",
+              "gap": 1.2
             }
           ],
           "next": "sat"

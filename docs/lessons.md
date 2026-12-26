@@ -9,7 +9,8 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 
 - **Rough free roam** (Eric's yes, Dec 26): no clock, sign off any time, stop and cuff anyone, more people out, one ignored
   call that visibly goes wrong. The 15 minute shift stays in the menu. Eric plays it before anything is built on top.
-- **Calls for 3 to 4 officers:** the bar fight first, then the other Real Calls. New calls are built for co-op and solo.
+- **Calls for 3 to 4 officers:** the bar fight and all the Real Calls are done. Next are the older calls, a few at a time (the list is in
+  `callsForACrew.test.ts`). New calls follow "The rules for every new call" in `docs/scenes.md`.
 - The finish line has not moved: a new friend plays 3 shifts without help, laughs every shift and wants to play tomorrow.
 
 ## Testing
@@ -369,6 +370,10 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 - A call's new lines go on the recording list with `npx tsx tools/queue-lines.ts CALL` (a Real Call too: `real-in-use`).
 - **`npm run film` only sees the game's own picture** (Dec 26). Cards that are part of the web page (what you found, who lost at rock paper scissors) are not in
   the clip. To look at one, step the call with `begin` and `play` from `tools/film/inPage.mjs` and take a `page.screenshot`.
+- **A teammate's event needs its own case and its name in `OWN` in `play.ts`** (Dec 26). A partner's fire extinguisher sprayed out of your own
+  hands. `smallSounds.test.ts` caught it on GitHub: run it after adding an event that an officer makes.
+- A thin thing laid on a floor can be inside the floor: three of five napkins were gone. Give it 3 cm (`off.y`) and look at it. A wide blanket on the
+  spine only reads as a blanket when it goes outside the arms and is open in front; close to the body it is a vest.
 - Something that sits on an officer's camera has to follow the way the camera really looks, not the way his body faces: the raccoon slid off sideways.
 - A room's wall that faces away from the sun gets dotted stripes on its inner side by day (its own shadow lands right on it). Hide a thin sheet
   inside the wall: `shade()` in `render/roomKit.ts`. And a building placed in the town has to be added to the hand lists of levels in about

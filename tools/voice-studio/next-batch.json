@@ -909,6 +909,72 @@
  ],
  "lines": [
   {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/the-whole-time-0b3562",
+   "t": "The whole time?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/it-was-in-the-car-8074e5",
+   "t": "It was in the car."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/its-warm-67344a",
+   "t": "It's warm."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/here-heres-a-blanket-its-just-810ea2",
+   "t": "Here. Here's a blanket. It's just a blanket."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-nurse",
+   "k": "civilian/ill-put-it-on-his-chart-581c01",
+   "t": "I'll put it on his chart, in the big box."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/it-rings-3fa722",
+   "t": "It rings."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-nurse",
+   "k": "civilian/thats-us-thats-our-front-desk-3798a9",
+   "t": "That's us. That's our front desk."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/he-wrote-this-down-all-of-d10ae6",
+   "t": "He wrote this down. All of these. It's the same number."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/he-can-hold-it-ill-write-47a38f",
+   "t": "He can hold it. I'll write that he's holding it."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/okay-okay-thats-all-of-it-ea9f1d",
+   "t": "Okay. Okay, that's all of it."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/here-its-right-here-2a2efd",
+   "t": "Here. It's right here."
+  },
+  {
    "call": "real-ten-dollars-of-regular",
    "who": "b-real-ten-dollars-of-regular-clerk",
    "k": "civilian/oh-you-got-it-54662f",
