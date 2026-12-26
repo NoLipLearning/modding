@@ -298,6 +298,41 @@ export function useStop(world: World, held: boolean, pressed: boolean, orCar: bo
   return true;
 }
 
+/** No nearer to somebody than this, however crowded it gets (m). */
+const SHOULDER = 0.55;
+
+/** Pushes `a` out to `min` from `b`. */
+function keepOut(a: { x: number; z: number }, b: { x: number; z: number }, min: number): void {
+  const [dx, dz] = [a.x - b.x, a.z - b.z];
+  const d = Math.hypot(dx, dz);
+  if (d >= min || d < 1e-6) return;
+  a.x = b.x + (dx / d) * min;
+  a.z = b.z + (dz / d) * min;
+}
+
+/** The way `go` points, bent round the nearest person standing in it. */
+function roundPeople(
+  at: { x: number; z: number },
+  go: { x: number; z: number },
+  others: readonly { x: number; z: number }[],
+): { x: number; z: number } {
+  let near = 1.2;
+  let side = 0;
+  for (const p of others) {
+    const [dx, dz] = [p.x - at.x, p.z - at.z];
+    const ahead = dx * go.x + dz * go.z;
+    const across = dx * go.z - dz * go.x;
+    if (ahead <= 0 || Math.abs(across) > 0.7 || ahead > near) continue;
+    near = ahead;
+    side = across > 0 ? -1 : 1;
+  }
+  if (!side) return go;
+  const x = go.x + go.z * side * 1.4;
+  const z = go.z - go.x * side * 1.4;
+  const l = Math.hypot(x, z);
+  return { x: x / l, z: z / l };
+}
+
 /** Keeps up with the officer who has them, round whatever is in the way. */
 function follow(world: World, w: Walker, s: Stop): void {
   const o = world.officers[s.by];
@@ -324,10 +359,17 @@ function follow(world: World, w: Walker, s: Stop): void {
   const l = Math.hypot(dx, dz) || 1;
   const v = Math.min(FOLLOW, Math.max(1, (d - HEEL) * 2));
   const was = { x: w.pos.x, z: w.pos.z };
-  w.pos.x += (dx / l) * v * DT;
-  w.pos.z += (dz / l) * v * DT;
+  const others = [
+    ...world.walkers.filter((x) => x !== w && !x.down && !offStreet(x)),
+    ...world.officers.filter((x) => x.alive && !x.away && !x.seated),
+  ].map((x) => x.pos);
+  const aside = roundPeople(w.pos, { x: dx / l, z: dz / l }, others);
+  w.pos.x += aside.x * v * DT;
+  w.pos.z += aside.z * v * DT;
   for (const x of world.walkers)
     if (x !== w && !x.down && !x.post && !offStreet(x)) makeRoom(world, w.pos, x.pos);
+  // Whoever could not step aside (somebody right behind them) is still not walked into.
+  for (const p of others) keepOut(w.pos, p, SHOULDER);
   openDoors(world, w.pos);
   collideCars(world, w.pos, 0.3);
   collide(w.pos, 0.3, geometryNow(world).solids, world.level.bounds);

@@ -255,6 +255,29 @@ describe('free roam: people are solid', () => {
     expect(apart(w!.pos, o.pos)).toBeLessThan(2);
   });
 
+  test('nor squeeze into one who has somebody right behind them', () => {
+    const s = roam(5);
+    run(s, 1);
+    const [w, by, wall] = freeWalkers(s);
+    stop(s, w!);
+    cuff(s, w!);
+    const o = shiftWorld(s).officers[0]!;
+    // All in one line: cuffed, bystander, somebody who will not budge, you.
+    Object.assign(w!.pos, { x: 0, z: -30.5 });
+    Object.assign(o.pos, { x: 0, z: -24.2 });
+    Object.assign(by!.pos, { x: 0, z: -28 });
+    let least = 9;
+    for (let k = 0; k < 150; k++) {
+      Object.assign(wall!.pos, { x: 0, z: -26 });
+      for (const x of [by!, wall!])
+        x.stop = { phase: 'held', by: 0, since: 0, mood: 'stand', from: { x: 0, z: 0 } };
+      step(s);
+      least = Math.min(least, apart(w!.pos, by!.pos), apart(w!.pos, wall!.pos));
+    }
+    expect(least).toBeGreaterThan(0.45);
+    expect(apart(w!.pos, o.pos)).toBeLessThan(2);
+  });
+
   test('into the car on their own feet: no jump, and in the seat within a few seconds', () => {
     const s = roam(5);
     run(s, 1);
