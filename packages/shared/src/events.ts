@@ -186,6 +186,8 @@ export type SimEvent =
    * nothing wrong with him.
    */
   | E<'emsTreat', { patient: string; outcome: 'transport' | 'release' | 'narcan' | 'dead' | 'fine' }>
+  /** The defibrillator went off, and who still had a hand on the patient (their names for hits and falls). */
+  | E<'emsShock', { at: Vec3; got: string[] }>
   /** The patient is on the gurney and in the ambulance. */
   | E<'emsTransport', { patient: string }>
   /** The ambulance has gone. */
@@ -278,6 +280,9 @@ export type SimEvent =
   /** Plan 16 N7: an ambient driver leans on the horn (blocked), and a rare, minor road-rage outburst. */
   | E<'carHonk', { id: string }>
   | E<'roadRage', { id: string }>
+  /** A car went into a hydrant or a fruit stand, and one in traffic slides on what came out (see `mess.ts`). */
+  | E<'mess', { what: 'hydrant' | 'stand'; at: Vec3 }>
+  | E<'carSkid', { id: string; at: Vec3 }>
   | E<'pulledOver', { id: string }>
   /** Spike strips: taken from a car or picked up off the road, put back, and thrown out (`a` to `b`). */
   | E<'stripTaken', { from: 'car' | 'road'; at?: Vec3 }>
@@ -592,6 +597,7 @@ export const SIM_EVENT_TYPES = [
   'revived',
   'emsArrived',
   'emsTreat',
+  'emsShock',
   'emsTransport',
   'emsLeft',
   'fire',
@@ -626,6 +632,8 @@ export const SIM_EVENT_TYPES = [
   'pullingOver',
   'carHonk',
   'roadRage',
+  'mess',
+  'carSkid',
   'pulledOver',
   'stripTaken',
   'stripStowed',

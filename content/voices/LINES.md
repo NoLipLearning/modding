@@ -4,7 +4,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 `packages/client/public/voice/mine/<who>/<file>.mp3` (or .wav), using the file name below. Then run
 `npm run voices -- --index`. Your recording replaces the AI voice for that line only.
 
-## dispatch (1088)
+## dispatch (1091)
 
 | File | Line |
 |---|---|
@@ -365,6 +365,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | twelve-it-started-with-a-letter-e43023 | Twelve, it started with a letter from the homeowners association. That's all I've got. |
 | twelve-its-gary-pruitt-hes-retired-4885e5 | Twelve, it's Gary Pruitt. He's retired. Go easy. |
 | twelve-its-rented-for-a-film-7a92ea | Twelve, it's rented for a film shoot. I don't know what kind. |
+| twelve-ive-got-a-hydrant-down-75f639 | Twelve, I've got a hydrant down and fruit on the road. Were you there for that? |
 | twelve-ive-got-the-market-manager-7f8df7 | Twelve, I've got the market manager on the phone. She's out by the fruit. |
 | twelve-managers-still-on-with-us-8ccb38 | Twelve, manager's still on with us. She says take your time, they're all waiting on the safe. |
 | twelve-medics-are-on-the-way-ebaa04 | Twelve, medics are on the way to our lot. Keep an eye on his breathing. |
@@ -388,6 +389,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | twelve-the-data-centers-calling-somebody-0d07e5 | Twelve, the data center's calling. Somebody's flying drones into the building. |
 | twelve-the-desk-is-asking-if-34858e | Twelve, the desk is asking if you're coming. |
 | twelve-the-desk-says-take-your-af03a5 | Twelve, the desk says take your time. |
+| twelve-the-hydrant-and-the-fruit-5d977d | Twelve, the hydrant and the fruit. Was that you? |
 | twelve-the-lights-just-went-out-bbd9ef | Twelve, the lights just went out down here. Is that you? |
 | twelve-the-manager-called-back-she-b63f6a | Twelve, the manager called back. She says it's another night if he goes past noon. |
 | twelve-the-mayor-says-you-hit-4fb13f | Twelve, the mayor says you hit his building. He was in it. |
@@ -20075,7 +20077,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | youve-just-got-one-of-those-de7033 | You've just got one of those faces. |
 | yup-squeaky-unlike-your-brakes-639a2f | Yup. Squeaky. Unlike your brakes. |
 
-## civilian (3095)
+## civilian (3103)
 
 | File | Line |
 |---|---|
@@ -20339,6 +20341,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | did-you-see-a-blue-folder-abe1f5 | Did you see a blue folder in there? |
 | did-you-see-that-726c33 | Did you see that?! |
 | did-you-see-that-did-you-e179c1 | Did you see that? Did you see that? |
+| did-you-see-that-i-closed-1ab913 | Did you see that? I closed my eyes. |
 | did-you-try-one-yet-e77553 | Did you try one yet? |
 | did-your-dog-eat-my-brisket-22bec8 | Did your dog eat my brisket? |
 | do-i-do-a-payment-plan-5f0007 | Do I do a payment plan! |
@@ -20788,6 +20791,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | hes-alright-hes-not-doing-anything-364b92 | He's alright. He's not doing anything. It's just I gotta lock it at six, and he's been out here since Tuesday. |
 | hes-an-old-man-hes-sixty-a3a817 | He's an old man! He's sixty-seven! |
 | hes-asking-me-to-leave-thats-e46ba4 | He's asking me to leave. That's crazy. |
+| hes-back-on-the-road-that-06ac54 | He's back on the road. That didn't even save him any time. |
 | hes-banned-by-the-way-0958d2 | He's banned, by the way. |
 | hes-banned-he-was-banned-then-4ea44d | He's banned. He was banned. Then I felt bad. Now he's banned again. |
 | hes-been-at-the-slot-since-d4f71c | He's been at the slot since I got here. He apologised to it. |
@@ -20827,6 +20831,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | hes-checked-in-to-the-alibi-37054a | He's checked in to the Alibi Inn. Through the back wall. |
 | hes-checked-in-to-the-alibi-fb93dd | He's checked in to the Alibi Inn. Through the wall. |
 | hes-confused-bb661c | He's confused. |
+| hes-cutting-through-thats-not-a-d63dbe | He's cutting through! That's not a road! |
 | hes-done-it-three-times-its-c10809 | He's done it three times! It's the same one three times! |
 | hes-family-by-marriage-0af57f | He's family. By marriage. |
 | hes-family-technically-by-marriage-the-fe8842 | He's family. Technically. By marriage. The Mayor regrets the marriage. |
@@ -20883,6 +20888,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | hes-in-the-back-e55458 | He's in the back! |
 | hes-in-the-bail-bonds-place-14d1e2 | He's in the bail bonds place. That saves a trip. |
 | hes-in-the-bathroom-he-says-125c2a | He's in the bathroom. He says it's for the acoustics. |
+| hes-in-the-other-lane-im-f6481e | He's in the other lane. I'm not going in the other lane. |
 | hes-in-the-substation-if-the-1d7aca | He's in the substation. If the lights go out, that's why. |
 | hes-in-there-hes-right-behind-767d10 | He's in there! He's right behind the door! |
 | hes-in-town-eastbound-on-5th-5865aa | He's in town! Eastbound on 5th St! Go, go! |
@@ -20912,6 +20918,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | hes-owed-a-dollar-eighty-three-2ad494 | He's owed a dollar eighty-three. He chained himself to pump three and put the key in his shoe. |
 | hes-parked-it-at-honest-dales-79ff2c | He's parked it at Honest Dale's. On top of another one. |
 | hes-past-you-hes-oh-oh-f32038 | He's past you. He's, oh. Oh no. |
+| hes-pulled-in-is-he-parking-cdefdd | He's pulled in. Is he parking? He's not parking. |
 | hes-put-up-a-sign-on-29b377 | He's put up a sign on the bathroom door. It says TENANT RIGHTS. |
 | hes-right-about-the-chair-cd0e94 | He's right about the chair. |
 | hes-right-hed-have-to-call-abe716 | He's right. He'd have to call him. |
@@ -22235,6 +22242,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | okay-good-good-the-cops-are-4535eb | Okay good, good, the cops are here. Tell him. |
 | okay-he-says-one-sec-221f2f | Okay. He says one sec. |
 | okay-he-was-singing-i-swear-a9b910 | Okay, he was singing. I swear to God, he was singing two seconds ago. |
+| okay-hes-back-on-our-side-b63242 | Okay, he's back on our side. |
 | okay-hes-going-again-nice-stop-272af8 | Okay, he's going again. Nice stop, though. |
 | okay-hes-hit-a-house-by-28c714 | Okay, he's hit a house by the park. Can we get fire over here? |
 | okay-hes-hit-a-house-on-18e021 | Okay, he's hit a house on Main St. Can we get fire over here? |
@@ -22722,6 +22730,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | there-see-58391c | There. See? |
 | there-should-be-6de5c0 | There should be. |
 | there-was-a-name-on-it-6c801e | There was a name on it! |
+| there-was-a-sign-he-did-435506 | There was a sign. He did not read the sign. |
 | there-was-no-ice-3108b2 | There was no ice! |
 | there-was-no-line-7d9b5b | There was no line. |
 | there-were-two-briskets-at-four-b61354 | There were two briskets at four this morning. There is one now. Nobody's saying why. |
@@ -23042,6 +23051,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | wow-22e8e5 | Wow. |
 | write-down-that-im-not-surprised-e078bf | Write down that I'm not surprised. Underline it. |
 | wrong-bucket-wrong-bucket-1b5550 | Wrong bucket! Wrong bucket! |
+| wrong-side-hes-on-the-wrong-566007 | Wrong side! He's on the wrong side! |
 | yeah-a87f43 | Yeah. |
 | yeah-he-told-me-6f0f9a | Yeah, he told me. |
 | yeah-here-its-two-just-keep-66af16 | Yeah. Here. It's two, just keep it. |
@@ -23273,19 +23283,26 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | this-is-the-k9s-camera-the-9b560c | This is the K9's camera. The hiding place did not work on the K9. |
 | two-for-one-wings-until-close-6b02d7 | Two-for-one wings until close, and our bartender saw nothing. The Alibi Inn. |
 
-## medic (46)
+## medic (60)
 
 | File | Line |
 |---|---|
+| again-again-2d3051 | Again? Again? |
 | are-you-kidding-me-were-the-61a87c | Are you kidding me? We're the AMBULANCE! |
+| aw-come-on-man-8b55ac | Aw, come on, man! |
 | breathings-shallow-second-dose-of-narcan-17221a | Breathing's shallow. Second dose of Narcan. Okay, he's coming round. Good luck with him. |
 | breathings-shallow-second-dose-of-narcan-89d0e7 | Breathing's shallow. Second dose of Narcan. Okay, she's coming round. Good luck with her. |
+| charged-three-277436 | Charged. Three. |
 | clear-5c6e12 | Clear! |
 | doors-locked-officer-can-you-get-785c7c | Door's locked, officer. Can you get it open? |
 | fire-rescue-ambulance-where-is-he-8351f8 | Fire rescue, ambulance. Where is he? |
 | fire-rescue-ambulance-where-is-she-1aadc8 | Fire rescue, ambulance. Where is she? |
+| here-we-go-three-ccbee6 | Here we go. Three. |
 | hes-fine-vitals-are-good-were-dc509a | He's fine. Vitals are good. We're clearing. |
 | hey-thats-our-ambulance-1fec32 | Hey! That's our ambulance! |
+| i-counted-i-counted-down-533e89 | I counted! I counted down! |
+| i-said-clear-a9bc28 | I said clear! |
+| i-was-counting-dude-e5bdbe | I was counting, dude! |
 | im-sorry-officer-theres-nothing-we-d03713 | I'm sorry, officer. There's nothing we can do. Calling it. |
 | im-writing-down-four-82571f | I'm writing down four. |
 | im-writing-down-half-f17858 | I'm writing down half. |
@@ -23306,8 +23323,10 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | okay-hes-breathing-pulse-is-weak-264cac | Okay, he's breathing. Pulse is weak. Let's get him on the cot. |
 | okay-officer-thats-a-scratch-a-bfebfb | Okay, officer, that's a scratch. A big one. Up you get. |
 | okay-shes-breathing-pulse-is-weak-0c3c02 | Okay, she's breathing. Pulse is weak. Let's get her on the cot. |
+| okay-three-de0c5c | Okay. Three. |
 | okay-we-are-coming-in-8c8d31 | Okay, we are coming in. |
 | on-the-cot-on-three-one-6d2119 | On the cot. On three. One, two, three. |
+| one-clear-4a096c | One. Clear! |
 | one-wheel-on-the-road-this-bfba87 | One wheel on the road this time. |
 | out-officer-this-is-not-a-86008a | Out, officer. This is not a taxi. A taxi is cheaper. |
 | pinpoint-pupils-narcan-going-in-there-a547ac | Pinpoint pupils. Narcan going in. There he is. He's all yours, officer. |
@@ -23317,7 +23336,12 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | stand-em-up-well-go-round-22ab1e | Stand 'em up. We'll go round. |
 | talk-to-me-buddy-youre-going-aa7950 | Talk to me, buddy. You're going for a ride. Nice and easy. |
 | thats-the-whole-street-youre-parked-732425 | That's the whole street you're parked in. |
+| three-two-one-what-do-you-3160f4 | Three, two, one! What do you people want? |
 | three-wheels-you-were-so-close-4fd86e | Three wheels. You were so close. |
+| two-back-up-back-up-4cfbe0 | Two. Back up, back up. |
+| two-be2488 | Two. |
+| two-hands-off-hands-off-024bee | Two. Hands off! Hands off! |
+| two-officer-hands-3e3969 | Two. Officer, hands! |
 | two-wheels-on-the-road-this-43a75a | Two wheels on the road this time. |
 | walking-it-off-okay-less-paperwork-10f574 | Walking it off. Okay. Less paperwork. |
 | whoa-whoa-whoa-the-doors-are-76a8a7 | Whoa, whoa, whoa! The doors are open! |
