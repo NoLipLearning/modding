@@ -208,6 +208,8 @@ export type Ragdoll = {
   limp: Uint8Array;
   /** A taser cycle running through them. */
   tased?: TaseRun;
+  /** World time they started to fall, awake: they fight it (see `brace.ts`). */
+  brace?: number;
   settledOnce: boolean;
   /** Came to rest against others: how many limp bodies were close by then (see `limpCars.ts`). */
   piled?: number;

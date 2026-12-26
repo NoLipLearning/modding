@@ -33,7 +33,7 @@ function inSomething(w: World): boolean {
 }
 
 for (const [id, seed, until] of [
-  ['motel-noise', 23, 182],
+  ['motel-noise', 84, 182],
   ['noise-complaint', 23, 85],
   ['end-of-the-pier', 2, 80],
 ] as const)

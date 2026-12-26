@@ -13,7 +13,7 @@ import {
   type Fight,
   type World,
 } from '../src/index';
-import { spreadOf, waysOf } from '../src/fireWays';
+import { CELL, spreadOf, waysOf } from '../src/fireWays';
 import { groundBurns, walled } from '../src/fuel';
 import { sanity } from '../src/chaos';
 import { CATALOG, contentFolder } from '../test/content';
@@ -90,7 +90,11 @@ describe('every fire spreads its own way', () => {
     const got = visit(w, GAS, undefined, (x) => {
       for (const c of Object.values(x.fireWays?.cells ?? {})) {
         if (x.t - c.at > 0.05) continue;
-        expect(groundBurns(x, c) || Math.hypot(c.x - GAS.x, c.z - GAS.z) < 5).toBe(true);
+        // (Each flame stands a hand's width off the middle of its own patch of ground.)
+        const patch = { x: Math.round(c.x / CELL) * CELL, z: Math.round(c.z / CELL) * CELL };
+        // Petrol: round this pump, or the next one once that has caught too.
+        const petrol = x.fires!.some((f) => f.cause === 'pump' && Math.hypot(c.x - f.x, c.z - f.z) < 5);
+        expect(groundBurns(x, patch) || petrol).toBe(true);
       }
     });
     expect(got.cells).toBeGreaterThan(30);
