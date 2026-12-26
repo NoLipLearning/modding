@@ -20074,7 +20074,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | youve-just-got-one-of-those-de7033 | You've just got one of those faces. |
 | yup-squeaky-unlike-your-brakes-639a2f | Yup. Squeaky. Unlike your brakes. |
 
-## civilian (3040)
+## civilian (3056)
 
 | File | Line |
 |---|---|
@@ -20529,6 +20529,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | ha-ha-i-knew-it-in-695450 | Ha! Ha! I knew it! In her pocket! It was in her pocket the whole time! |
 | half-d6bec8 | Half? |
 | hang-on-hes-doing-something-91b328 | Hang on, he's doing something. |
+| hang-on-hes-letting-somebody-go-8b6f1c | Hang on. He's letting somebody go. |
 | hang-on-im-still-filming-824591 | Hang on, I'm still filming. |
 | harold-get-the-camera-not-that-a1695f | Harold, get the camera. Not that one. |
 | harold-harold-that-was-a-real-5fe093 | Harold! Harold, that was a real one! |
@@ -20621,6 +20622,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | he-hit-him-first-then-he-6bb003 | He hit him first. Then he had a bottle in his hand, I got it on the camera. |
 | he-hit-it-he-hit-it-7fdf4c | He hit it! He hit it, he's on the rims! |
 | he-hit-me-chat-he-hit-49809d | He hit me! Chat, he hit me! |
+| he-hit-me-he-backed-up-3548df | He hit me! He backed up and hit me! |
 | he-hit-my-counter-with-it-8f87c0 | He hit my counter with it. |
 | he-hit-the-counter-with-it-e08791 | He hit the counter with it! |
 | he-hit-the-counter-with-the-9818fa | He hit the counter with the bread. It dented the counter. |
@@ -20708,8 +20710,10 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | he-says-you-gave-him-a-76d7b0 | He says you gave him a warning with 'too much eye contact'. |
 | he-showed-me-a-badge-from-c98539 | He showed me a badge from 1988. It's laminated twice. |
 | he-showed-me-a-gun-and-b58a34 | He showed me a gun and said 'just kidding'. Who does that? |
+| he-signaled-left-and-went-straight-d2f813 | He signaled left and went straight. |
 | he-signed-something-does-that-count-aa5bbf | He signed something. Does that count? |
 | he-signed-something-though-f50456 | He signed something, though. |
+| he-stopped-finally-i-got-this-90131f | He stopped. Finally. I got this one. |
 | he-stopped-hes-in-a-house-201835 | He stopped. He's in a house on Main St. The car's in {name}. |
 | he-stopped-hes-in-a-house-e26707 | He stopped. He's in a house by the park. The car's in {name}. |
 | he-stopped-was-that-us-i-cb0a67 | He stopped. Was that us? I don't think that was us. |
@@ -20755,6 +20759,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | he-was-just-singing-what-is-2c20ca | He was just singing! What is wrong with you? |
 | he-was-laughing-at-something-else-21ccc1 | He was laughing at something else. |
 | he-was-on-five-she-was-b28f03 | He was on five. She was on six. I've got the whole thing on that little camera. |
+| he-was-parked-he-was-just-a7efb7 | He was parked! He was just parked there! |
 | he-was-so-still-3e3dc6 | He was so still! |
 | he-wasnt-calling-me-back-i-f7f0ed | He wasn't calling me back! I called him every day for two weeks! I thought if it had my name on it he'd call me up and scream at me! |
 | he-went-out-the-side-dont-1558f2 | He went out the side! Don't hurt him, he's just running! |
@@ -20811,6 +20816,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | hes-been-there-since-march-the-591892 | He's been there since March, the manager says. With a lamp. |
 | hes-been-using-the-ice-bucket-a0035d | He's been using the ice bucket as a hat. |
 | hes-been-very-polite-he-said-05fc99 | He's been very polite. He said please before vaulting the counter. |
+| hes-behind-us-hes-been-behind-4fe323 | He's behind us. He's been behind us. |
 | hes-checked-in-to-the-alibi-37054a | He's checked in to the Alibi Inn. Through the back wall. |
 | hes-checked-in-to-the-alibi-fb93dd | He's checked in to the Alibi Inn. Through the wall. |
 | hes-confused-bb661c | He's confused. |
@@ -20891,6 +20897,8 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | hes-not-stealing-anything-i-shouldve-7c7e39 | He's not stealing anything. I should've said that on the phone. He just, he does every one. |
 | hes-not-stopping-no-im-good-34d202 | He's not stopping. No, I'm good, I'm behind him. |
 | hes-old-hes-an-old-dog-f2fc54 | He's old. He's an old dog. |
+| hes-on-the-grass-hes-on-1ad313 | He's on the grass! He's on somebody's grass! |
+| hes-on-the-lawn-im-going-0a0e87 | He's on the lawn. I'm going on the lawn. |
 | hes-only-paid-through-tonight-8e5d30 | He's only paid through tonight. |
 | hes-outsold-my-lemon-bars-with-16887f | He's outsold my lemon bars. With store cookies. In a church. |
 | hes-owed-a-dollar-eighty-three-2ad494 | He's owed a dollar eighty-three. He chained himself to pump three and put the key in his shoe. |
@@ -20906,9 +20914,11 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | hes-still-got-it-hes-got-cddc44 | He's still got it! He's got it in there with him! |
 | hes-still-gotta-have-cake-2f2473 | He's still gotta have cake. |
 | hes-still-interested-right-6c0289 | He's still interested, right? |
+| hes-stopped-at-the-intersection-hes-2a4ca3 | He's stopped at the intersection. He's got his blinker on. |
 | hes-stopped-give-me-a-second-1f03c6 | He's stopped. Give me a second, I'm coming. |
 | hes-stopped-sevens-got-him-no-b4f083 | He's stopped! Seven's got him! No, that was us, that was Seven! |
 | hes-stopped-we-got-him-put-d4f4a7 | He's stopped. We got him. Put down that Fourteen got him. |
+| hes-stopping-okay-good-hes-giving-0b3845 | He's stopping. Okay. Good. He's giving up. |
 | hes-taken-out-the-church-sign-d2363f | He's taken out the church sign. It just says HONK now. |
 | hes-taking-the-back-stairs-theres-ac3c36 | He's taking the back stairs. There's no back stairs. |
 | hes-telling-me-to-move-c4e726 | He's telling me to move. |
@@ -21231,6 +21241,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | i-locked-mine-i-always-lock-bd6a15 | I locked mine! I always lock mine! |
 | i-locked-the-bottles-he-found-fb0438 | I locked the bottles. He found the bottles. |
 | i-looked-into-it-4d376c | I looked into it. |
+| i-lost-him-howd-i-lose-18e132 | I lost him. How'd I lose him? It's one road. |
 | i-lost-mine-bca3c7 | I lost mine. |
 | i-lost-my-house-keys-and-7bb0ab | I lost my house keys and my seed phrase. Same night. Big night. |
 | i-made-a-new-sign-he-b18d7b | I made a new sign. He read that one out loud too. |
@@ -22199,6 +22210,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | okay-good-good-the-cops-are-4535eb | Okay good, good, the cops are here. Tell him. |
 | okay-he-says-one-sec-221f2f | Okay. He says one sec. |
 | okay-he-was-singing-i-swear-a9b910 | Okay, he was singing. I swear to God, he was singing two seconds ago. |
+| okay-hes-going-again-nice-stop-272af8 | Okay, he's going again. Nice stop, though. |
 | okay-hes-hit-a-house-by-28c714 | Okay, he's hit a house by the park. Can we get fire over here? |
 | okay-hes-hit-a-house-on-18e021 | Okay, he's hit a house on Main St. Can we get fire over here? |
 | okay-i-am-leaving-it-on-ab7761 | Okay, I am leaving it on the porch. |
@@ -22280,6 +22292,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | ow-okay-thats-one-e9a552 | Ow! Okay. That's one. |
 | ow-please-dont-ef69b9 | Ow! Please don't! |
 | ow-shoot-darn-it-9d862f | Ow! Shoot! Darn it! |
+| ow-that-was-my-knee-he-346d51 | Ow. That was my knee. He got my knee. |
 | ow-thats-a-real-one-808ee6 | Ow! That's a real one! |
 | ow-thats-going-on-your-bill-2e89f9 | Ow! That's going on your bill too! |
 | ow-theres-a-camera-right-there-a7f81a | Ow! There's a camera right there! |
@@ -22438,6 +22451,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | somebody-stop-him-8fea0a | Somebody stop him! |
 | somebody-touched-it-2c45c8 | Somebody touched it. |
 | somebodys-already-saying-its-a-coyote-9fea61 | Somebody's already saying it's a coyote. It's not a coyote, is it? |
+| somebodys-gonna-be-pissed-about-that-4595e3 | Somebody's gonna be pissed about that lawn. |
 | somebodys-gotta-794bef | Somebody's gotta. |
 | somebodys-gotta-sign-for-it-fe7c0d | Somebody's gotta sign for it. |
 | somebodys-gotta-watch-the-register-its-71acbc | Somebody's gotta watch the register. It's just me tonight. |
@@ -22504,6 +22518,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | that-was-tuesday-9fc4a4 | That was Tuesday. |
 | that-was-two-hours-ago-cb2166 | That was two hours ago! |
 | that-was-you-36c62f | That was you? |
+| that-wasnt-us-put-down-that-9fbf7d | That wasn't us. Put down that was him. |
 | that-window-doesnt-open-4be219 | That window doesn't open! |
 | that-windows-closed-maam-68385d | That window's closed, ma'am. |
 | thatd-do-nothing-to-me-id-e9d7d1 | That'd do nothing to me. I'd just stand there. |
@@ -22934,6 +22949,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | where-did-everybody-go-2076b8 | Where did everybody go? |
 | where-do-we-fill-these-55ddd8 | Where do we fill these? |
 | where-the-hell-did-you-go-476aa7 | Where the hell did you go? |
+| whered-he-go-did-anybody-see-6f7bbe | Where'd he go? Did anybody see him turn? |
 | whered-you-go-i-cant-see-f5f4df | Where'd you go? I can't see you. |
 | wheres-he-hes-got-my-jacket-96da3c | Where's he, he's got my jacket! |
 | wheres-the-dj-play-it-again-9b781c | Where's the DJ? Play it again! |

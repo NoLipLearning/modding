@@ -18,7 +18,8 @@ export function pursuitYield(world: World, car: Vehicle): { stopAt: XZ } | 'clea
   const point = spikePoints(world.level).find((x) => x.id === p.point);
   if (!point) return null;
   const line = pursuitCars(world);
-  if (!line.length || line.every((c) => c.speed < 1)) return null;
+  // (Everybody standing still is only the end of it once they are braking for good.)
+  if (!line.length || (p.stop && line.every((c) => c.speed < 1))) return null;
   const rail = railOf(world.level, point);
   const head = Math.max(...line.map((c) => c.rail ?? 0));
   const tail = Math.min(...line.map((c) => c.rail ?? 0));

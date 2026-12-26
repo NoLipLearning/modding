@@ -53,6 +53,7 @@ import { createFireDepartment } from './render/fireDepartment';
 import { CREW_LOOKS } from './render/fireCrewKit';
 import { createLitter } from './render/carryKit';
 import { createCrashFx, type CrashFx } from './render/crashFx';
+import { createRamFx } from './render/ramFx';
 import { buildGurney } from './render/ambulance';
 import { createMedicKit } from './render/medicKit';
 import { createRain } from './render/rain';
@@ -466,6 +467,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   const cars = createCarViews(scene);
   const strips = createSpikeStrips(scene);
   const crashes = createCrashFx(scene);
+  const ram = createRamFx(scene);
   const fleet = createFleetView(scene);
   const litter = createLitter(scene);
   const fireDept = createFireDepartment(scene);
@@ -1053,6 +1055,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       level.applyPieces(f.pieces, f.t);
       litter.apply(f.litter);
       crashes.apply(f.crashes);
+      ram.apply(f.ram, f.ram && f.cars?.[f.ram.car]);
       fireDept.apply(
         f,
         camera.position,
