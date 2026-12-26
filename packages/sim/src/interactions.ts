@@ -26,6 +26,7 @@ import { hurtUnsaid, leaveIt, mayLeave } from './closing';
 import { DT, type DriverState, type PlayerInput, type World } from './types';
 import { secretToUse, useSecret } from './secrets';
 import { spikeHint, useSpikes } from './spikes';
+import { hoseHint, takeHose } from './hoseHold';
 import { reviveHint, updateOfficerDown } from './officerDown';
 import { sceneHasCall, sceneUse, talkedOut, useScene } from './scene';
 import { canPet, DOG_NAME, petDog } from './k9';
@@ -163,6 +164,7 @@ function useHintNow(w: World): string | null {
     return `Tap F! Hold on to it ${bar}${shove}`;
   }
   if (w.officer.seated) return carHint(w);
+  if (w.officer.hose) return hoseHint(w);
   const up = reviveHint(w);
   if (up) return up;
   // A long gun in hand takes both hands: say so instead of offering what can't be done.
@@ -176,6 +178,8 @@ function useHintNow(w: World): string | null {
   const hands = sceneUse(w);
   if (hands) return `F  ${hands.choice.label}`;
   if (canTakedown(w)) return 'F  Take down';
+  const hose = hoseHint(w);
+  if (hose) return hose;
   if (canSendDog(w)) return `F  Send ${DOG_NAME}`;
   if (canPet(w)) return `F  Pet ${DOG_NAME}`;
   const spikes = spikeHint(w);
@@ -229,6 +233,8 @@ export function updateInteractions(world: World, input: PlayerInput): void {
   } else if (pressed && canTakedown(world) && !(world.driver.state === 'hands_up' && canCuff(world))) {
     // (A man standing there with his hands behind his back is cuffed, not thrown on the ground.)
     takedown(world);
+  } else if (pressed && !canCuff(world) && takeHose(world)) {
+    // Took a nozzle off the fire department.
   } else if (pressed && !canCuff(world) && canSendDog(world)) {
     sendDog(world);
   } else if (pressed && !canCuff(world) && canPet(world)) {

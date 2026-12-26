@@ -87,10 +87,10 @@ describe('patrol car', () => {
     expect(unit).toHaveLength(1);
     expect(unit[0]!.police).toBe(true);
     expect(w.cars[0]).toBe(unit[0]);
-    // A few steps away: close enough to walk to, far enough that it doesn't fill the first view.
-    expect(Math.hypot(w.cars[0]!.pos.x - w.officer.pos.x, w.cars[0]!.pos.z - w.officer.pos.z)).toBeLessThan(
-      7,
-    );
+    // Ten metres, straight out of the station's open door: you start in the ready room and see it from there.
+    // (That holding forward really gets you to it is checked in qa/station.qa.test.ts.)
+    const d = Math.hypot(w.cars[0]!.pos.x - w.officer.pos.x, w.cars[0]!.pos.z - w.officer.pos.z);
+    expect(d).toBeLessThan(10.5);
   });
 
   test('F at the driver door gets in; the seat carries you, and the camera sits lower', () => {

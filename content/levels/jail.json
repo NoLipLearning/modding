@@ -721,7 +721,8 @@
       "maxZ": 11
      }
     ],
-    "clearable": false
+    "clearable": false,
+    "own": true
    }
   ],
   "furniture": []

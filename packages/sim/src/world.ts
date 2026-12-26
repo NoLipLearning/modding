@@ -81,6 +81,7 @@ import { updateFires } from './fires';
 import { waysHash } from './fireWays';
 import { updateSmoke } from './smoke';
 import { updateFireCrew } from './fireCrew';
+import { holdHose } from './hoseHold';
 import { asSuspect, nearestSuspect, targetSuspect } from './suspects';
 import { updateReactions } from './dialogue/beats';
 import { updateInterruptions } from './dialogue/interrupt';
@@ -498,6 +499,8 @@ function spawnPoint(world: World, n: number): Vec3 {
   const tries: [number, number][] = [];
   for (const back of [0, 1, 2, 3])
     for (const side of [n, -n, n + 1, -(n + 1)]) tries.push([side * 0.9, back * 0.9]);
+  // In a room there may be no space that far to the side: behind the others will do.
+  for (const back of [1, 2, 3]) for (const side of [0, 1, -1, 2, -2]) tries.push([side * 0.9, back * 0.9]);
   const { solids } = levelGeometry(world.level);
   const bounds = world.level.bounds;
   const m = OFFICER_RADIUS + 0.05;
@@ -629,7 +632,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       // The backup officer thinks for himself; everyone else is a player.
       // Plan 13: a grab for the gun takes over the officer's hands (and the use key) while it lasts.
       const keyed = o.ai ? backupInput(world, o) : actInput(world, i, inputs[i] ?? idleInput(o));
-      const input = updateGrab(world, i, keyed);
+      const input = holdHose(world, updateGrab(world, i, keyed));
       const seated = updateSeated(world, input);
       if (!seated) updateOfficerMovement(world, input);
       updateWounds(world, input);
@@ -931,14 +934,28 @@ export function stateHash(world: World): string {
     ...(world.fireLines ?? []).flatMap((l) => [l.id, ...l.lit]),
     ...(world.fireWays ? waysHash(world.fireWays) : []),
     ...(world.fireCrew
-      ? [world.fireCrew.phase, ...world.fireCrew.men.flatMap((m) => [m.act, m.pos.x, m.pos.z, m.yaw])]
+      ? [
+          ...world.officers.map((x) => x.hose?.load ?? -1),
+          ...(world.fireCrew.loose ?? []).flatMap((l) => [l.man, l.x, l.z, l.yaw]),
+          world.fireCrew.phase,
+          ...world.fireCrew.men.flatMap((m) => [m.act, m.pos.x, m.pos.z, m.yaw]),
+        ]
       : []),
     d.ragdoll ? d.ragdoll.pos[6]! : -1,
     d.ragdoll ? d.ragdoll.pos[7]! : -1,
     d.ragdoll ? d.ragdoll.pos[8]! : -1,
     ...world.officers.slice(1).flatMap((x) => [x.pos.x, x.pos.z, x.yaw, x.hp]),
     ...world.extras.flatMap((x) => [x.state, x.pos.x, x.pos.z, x.intent]),
-    ...world.cars.flatMap((c) => [c.pos.x, c.pos.z, c.yaw, c.speed, c.flats ?? 0, c.wear ?? 0, c.glass ?? 0]),
+    ...world.cars.flatMap((c) => [
+      c.pos.x,
+      c.pos.z,
+      c.yaw,
+      c.speed,
+      c.flats ?? 0,
+      c.wear ?? 0,
+      c.glass ?? 0,
+      c.drift ?? 0,
+    ]),
     ...Object.entries(world.glass ?? {}).flat(),
     ...(world.fleet?.jobs ?? []).flatMap((j) => [j.kind, j.phase, j.pos.x, j.pos.y, j.pos.z]),
     ...(world.fleet?.crate

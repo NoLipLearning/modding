@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { everyRoom, FURNITURE, type Level, type Piece } from '@ci/shared';
 import { Batch, BUILT_UP } from './batch';
 import { std } from './materials';
-import { dressesItself } from './roomDress';
 
 export type InteriorView = { update(t: number): void };
 
@@ -277,7 +276,7 @@ export function clutter(level: Level, pieces: Piece[], root: THREE.Object3D): In
   // Entry: shoes and a mat in the hall, picture frames on bare walls.
   // Every room, so the pictures on a shop's walls are there on patrol as on a call in it (and the
   // town need not be built again for the call).
-  const rooms = everyRoom(level).filter((r) => !dressesItself(r));
+  const rooms = everyRoom(level).filter((r) => !r.own);
   const inRoom = (x: number, z: number) =>
     rooms.some((r) => r.areas.some((a) => x > a.minX && x < a.maxX && z > a.minZ && z < a.maxZ));
   const world: F = { x: 0, y: 0, z: 0, ry: 0 };

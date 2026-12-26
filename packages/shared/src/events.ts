@@ -206,6 +206,8 @@ export type SimEvent =
   | E<'cough', { who: string; at: Vec3; dur: number; oi?: number }>
   /** A hose hit somebody: officer `oi`, or firefighter `man`. */
   | E<'soaked', { man?: number; at: Vec3; dir: Vec3 }>
+  /** An officer took a fire hose, gave it back or dropped it; or it dragged them off, or threw them over. */
+  | E<'hose', { phase: 'take' | 'back' | 'dropped' | 'drag' | 'flung'; man: number }>
   /** `slam`, `wedge` and `creak` are a door that will not stay open by itself. */
   | E<'door', { id: string; open: boolean; how?: 'peek' | 'kick' | 'slam' | 'wedge' | 'creak' }>
   | E<'doorLocked', { id: string }>
@@ -597,6 +599,7 @@ export const SIM_EVENT_TYPES = [
   'yell',
   'cough',
   'soaked',
+  'hose',
   'door',
   'doorLocked',
   'roomCleared',

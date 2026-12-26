@@ -149,6 +149,8 @@ describe('NPC brain (plan 16, N1)', () => {
     // rng unchanged.)
     // (Call ids re-recorded Dec 25: a shift now builds from easy calls to a big one, so each slot picks from its own part of
     // the pool. Call seeds, cars and rng unchanged.)
+    // (Seed 3 re-recorded Dec 26 when the shift start moved inside the rebuilt station: with the old start it is as before.
+    // Calls and rng unchanged.)
     const GOLD: { calls: string[]; carsHash: number; rng: number }[] = [
       {
         calls: [
@@ -174,7 +176,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'traffic-stop|464025670|handedOff',
           'slumped-driver|493406326|handedOff',
         ],
-        carsHash: 3720645976,
+        carsHash: 3108470368,
         rng: 688200570,
       },
       {
