@@ -8,7 +8,6 @@ import { CRASH_HOLDS, headphones } from './crashKit';
 import { FIRE_WEARS } from './fireKit';
 import { airTank, FIRE_HOLDS, harness } from './fireCrewKit';
 import { MEDIC_HOLDS, MEDIC_WEARS } from './medicKit';
-import { BRAWL_HOLDS, BRAWL_WEARS, LIES, PRESSES } from './brawlKit';
 import { boxCutter } from './pondKit';
 import { DIAPER_HOLDS, DIAPER_WEARS } from './diaperKit';
 import { lanyard, neckBrace, ODDBALL_HOLDS } from './setOddball';
@@ -46,7 +45,6 @@ const HOLDS: Record<string, () => THREE.Group> = {
       .tube(0xb0834e, [0.004, 0.024, 0.08], [-0.022, 0.58, 0.014], [0.1, 0, -0.2], 5)
       .build('hold:tableLeg'),
   ...ODDBALL_HOLDS,
-  ...BRAWL_HOLDS,
   ...PLAZA_HOLDS,
   ...FIRE_HOLDS,
   ...MEDIC_HOLDS,
@@ -367,7 +365,6 @@ const WEARS: Record<string, Worn> = {
   bootR: { on: 'footR', make: boot },
   ...FIRE_WEARS,
   ...MEDIC_WEARS,
-  ...BRAWL_WEARS,
   airTank: { on: 'spine', make: airTank },
   neckBrace: { on: 'neck', make: neckBrace },
   lanyard: { on: 'spine', make: lanyard },
@@ -626,7 +623,7 @@ export function createCarry(
       wornKey = key;
       const feet = (kinds ?? []).map((k) => ON_FOOT[k]).filter((f) => !!f);
       const now: Feet | undefined = feet.length ? Object.assign({}, ...feet) : undefined;
-      const strap = !!kinds?.some(PRESSES);
+      const strap = !!kinds?.includes('headlamp');
       kindsNow = kinds ?? [];
       // Only when the body changes: it builds the whole of it again.
       if (now?.L !== shod?.L || now?.R !== shod?.R || strap !== strapped)
@@ -675,12 +672,6 @@ export function createLitter(scene: THREE.Object3D): { apply(list: Frame['litter
         if (!m) return [];
         m.position.set(pos.x, pos.y, pos.z);
         m.rotation.y = ry;
-        if (item === 'lostShoe') m.scale.setScalar(1.45);
-        const lies = LIES[item];
-        if (lies) {
-          m.rotation.set(H, ry, item === 'bigFish' ? H : 0, 'YXZ');
-          m.position.y += lies;
-        }
         scene.add(m);
         return [m];
       });

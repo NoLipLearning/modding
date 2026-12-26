@@ -4398,11 +4398,6 @@
  },
  {
   "voice": "civilian",
-  "key": "he-touched-my-cake-i-dont-90d8b0",
-  "text": "He touched my cake. I don't know which one of them."
- },
- {
-  "voice": "civilian",
   "key": "he-trained-me-228542",
   "text": "He trained me.",
   "slots": [
@@ -6901,11 +6896,6 @@
   "slots": [
    "barricaded-man/sister"
   ]
- },
- {
-  "voice": "civilian",
-  "key": "i-dont-know-any-of-these-8f13b1",
-  "text": "I don't know any of these people."
  },
  {
   "voice": "civilian",
@@ -9489,11 +9479,6 @@
  },
  {
   "voice": "civilian",
-  "key": "im-just-holding-it-28e1a4",
-  "text": "I'm just holding it."
- },
- {
-  "voice": "civilian",
   "key": "im-just-saying-he-said-he-4c359b",
   "text": "I'm just saying. He said he picked them this morning, and I said where, and he kinda pointed at the parking lot.",
   "slots": [
@@ -9960,11 +9945,6 @@
   "voice": "civilian",
   "key": "im-on-mile-four-this-is-4b2871",
   "text": "I'm on mile four. This is the most interesting mile."
- },
- {
-  "voice": "civilian",
-  "key": "im-on-my-break-455cf9",
-  "text": "I'm on my break."
  },
  {
   "voice": "civilian",
@@ -11723,11 +11703,6 @@
   "slots": [
    "spin-cycle/pizza"
   ]
- },
- {
-  "voice": "civilian",
-  "key": "its-my-birthday-24c1f7",
-  "text": "It's my birthday."
  },
  {
   "voice": "civilian",
@@ -16517,11 +16492,6 @@
   "voice": "civilian",
   "key": "that-thing-took-a-dollar-off-521446",
   "text": "That thing took a dollar off me last week."
- },
- {
-  "voice": "civilian",
-  "key": "that-was-already-off-the-wall-89ddb1",
-  "text": "That was already off the wall."
  },
  {
   "voice": "civilian",

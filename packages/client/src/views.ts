@@ -747,11 +747,9 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         // Plan C8: a head hit knocks the hat (and the glasses) off.
         if (e.hit.zone === 'head') h?.knockOff(e.t, e.dir.x, e.dir.z, 'all');
       } else if (e.type === 'brawlHit') {
-        const who = (id: string) =>
-          id === 'driver' ? driver : civilians[civDefs.findIndex((c) => c.id === id)];
-        const h = who(e.id);
+        const h = civilians[civDefs.findIndex((c) => c.id === e.id)];
         if (!h) return;
-        const from = (who(e.by) ?? driver).root.position;
+        const from = driver.root.position;
         struck(e.t, h, from, 1.1);
       } else if (e.type === 'punch' && e.phase === 'land' && e.hit && e.by === 'officer') {
         const id = e.target ?? '';
@@ -1033,7 +1031,6 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         h.phone.visible = c.phone && !c.body;
         h.carry.hold(c.phone || c.body ? undefined : c.hold);
         h.carry.wear(c.wear);
-        h.setBareHead(!!c.wear?.includes('bareHead'));
       });
       if (level.sedanDoor) level.sedanDoor.rotation.y = f.driver.doorAngle;
       (f.doors ?? []).forEach((a, i) => {
