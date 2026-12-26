@@ -22,7 +22,7 @@ import { startleFromKick } from './rooms';
 import { isSticky, SLIPPING_S, wedgeDoor, wedgeLeft } from './stickyDoors';
 import { tied } from './stage';
 import { startRagdoll } from './ragdoll/control';
-import { lineOfSight } from './raycast';
+import { wallBetween } from './raycast';
 import { fireTwist, hasTwist } from './driver/twists';
 import { bump } from './driver/mood';
 import { carHint, reachableSeat, useCar } from './vehicle';
@@ -61,7 +61,7 @@ function handsReach(w: World): boolean {
   const k = Math.max(0, 1 - 0.2 / Math.max(0.2, dist2d(o, d)));
   const y = OVER_CARS;
   const near = { x: o.x + (d.x - o.x) * k, y: o.y + y, z: o.z + (d.z - o.z) * k };
-  return lineOfSight(w, { x: o.x, y: o.y + y, z: o.z }, near);
+  return !wallBetween(w, { x: o.x, y: o.y + y, z: o.z }, near);
 }
 /** Higher than a car's roof and any furniture, lower than any wall (m). */
 const OVER_CARS = 1.7;

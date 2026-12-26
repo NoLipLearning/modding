@@ -10,7 +10,7 @@ import { DT, type PlayerInput, type Vehicle, type World } from './types';
 import type { CommandId } from '@ci/shared';
 import { pointAt } from './points';
 import { emptyInput } from './world';
-import { canAid, canClear } from './interactions';
+import { canAid, canClear, canCuff } from './interactions';
 import { spikePoints } from './pursuit';
 import { STRIP_LEN, TRUNK } from './spikes';
 
@@ -175,6 +175,14 @@ export function rookieBot(seed: number, persona: Persona = PERSONAS.rookie): Roo
     return false;
   }
 
+  /** Up to him with the cuffs. With a shut door or a wall between them it keeps walking, round and in. */
+  function cuffHim(w: World, input: PlayerInput): void {
+    if (walkTo(w, input, w.driver.pos, canCuff(w) ? 1.5 : 0.7, false)) input.interact = true;
+    // The door between them is locked: the screen says to kick it, so it does.
+    else if (stall > 1.2 && Math.floor(clock * 2) % 2 === 0 && w.doors[nearestDoor(w)]?.locked)
+      input.kick = true;
+  }
+
   /** Drives the car toward `goal` along a walking path (good enough for a rookie), backing out when wedged. */
   function driveTo(w: World, input: PlayerInput, car: Vehicle, goal: Vec3): boolean {
     if (!pathGoal || dist2d(pathGoal, goal) > 1 || clock - pathAt > 4 || !path.length) {
@@ -284,7 +292,7 @@ export function rookieBot(seed: number, persona: Persona = PERSONAS.rookie): Roo
       else if (c.event === 'ask') say(input, `ask:${id}`);
       else if (c.event === 'exit') say(input, 'out');
       else if (c.event === 'cuffed') {
-        if (walkTo(w, input, d.pos, 1.5, false)) input.interact = true;
+        cuffHim(w, input);
       } else if (c.event === 'search') {
         if (walkTo(w, input, d.pos, 1.4, false)) say(input, 'search');
       } else if (c.event === 'end') input.clear = true;
@@ -454,7 +462,7 @@ export function rookieBot(seed: number, persona: Persona = PERSONAS.rookie): Roo
       case 'hands_up':
         // Told once that he can't kneel, a new player walks up and cuffs him as he is.
         if (d.handsBehind || (lastCmdId === 'knees' && tied(d))) {
-          if (walkTo(w, input, d.pos, 1.5, false)) input.interact = true;
+          cuffHim(w, input);
         } else say(input, 'knees');
         return;
       case 'kneeling':
@@ -465,7 +473,7 @@ export function rookieBot(seed: number, persona: Persona = PERSONAS.rookie): Roo
           if (say(input, 'behind')) done.add('behind');
           return;
         }
-        if (walkTo(w, input, d.pos, 1.5, false)) input.interact = true;
+        cuffHim(w, input);
         return;
       case 'cuffed':
         if (walkTo(w, input, d.pos, 1.4, false) && say(input, 'search')) done.add('search');

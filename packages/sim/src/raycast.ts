@@ -178,6 +178,19 @@ function rayPanel(ro: Vec3, rd: Vec3, a: Vec3, b: Vec3, h: number): { t: number;
 /** What can stand in the way of a look: the world as it is, or a moment of a recording (`sight.ts`). */
 export type Place = Pick<World, 'level' | 'doors' | 'cars' | 'glass' | 'site'>;
 
+/** A wall (or anything else solid that tall) between two points; doors are not looked at. */
+export function wallBetween(world: Place, from: Vec3, to: Vec3): boolean {
+  const d = sub(to, from);
+  const dist = Math.hypot(d.x, d.y, d.z);
+  if (dist < 1e-6) return false;
+  const rd = normalize(d);
+  const solid = geometryNow(world).colliders;
+  return anyBoxNearRay(solid, from, rd, dist, (i) => {
+    const t = rayBoxDist(from, rd, solid[i]!.center, solid[i]!.half);
+    return t >= 0 && t < dist - 0.05;
+  });
+}
+
 /**
  * True when nothing solid (walls, closed doors, furniture, cars) is between two points. People don't block.
  * `glass`: cars are their own shape with windows to look through, not boxes.

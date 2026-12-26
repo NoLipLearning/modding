@@ -52,6 +52,7 @@ const ALLOWED = new Set([
   'smokeReach',
   'THROW_AT',
   'ENGINE_HALF',
+  'AMBULANCE_HALF',
   'jetAt',
   'GRAVITY',
   // Read-only: is the grill call's powder working (warped colours and big heads).

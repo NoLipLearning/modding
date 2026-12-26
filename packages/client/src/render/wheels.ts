@@ -101,13 +101,13 @@ function apart(pivot: THREE.Group): THREE.Group[] {
     for (const m of meshes) {
       const half = halved(m.geometry)[k as 0 | 1];
       if (!half.getAttribute('position').count) continue;
-      const w = new THREE.Mesh(half, m.material);
-      w.name = m.name;
-      w.position.set(-side * out, -pivot.position.y, -pivot.position.z);
-      w.castShadow = m.castShadow;
-      w.receiveShadow = m.receiveShadow;
-      w.userData = { ...m.userData };
-      g.add(w);
+      const wheel = new THREE.Mesh(half, m.material);
+      wheel.name = m.name;
+      wheel.position.set(-side * out, -pivot.position.y, -pivot.position.z);
+      wheel.castShadow = m.castShadow;
+      wheel.receiveShadow = m.receiveShadow;
+      wheel.userData = { ...m.userData };
+      g.add(wheel);
     }
     pivot.parent!.add(g);
     return g;
