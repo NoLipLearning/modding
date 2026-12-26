@@ -141,7 +141,7 @@ export const postBody = (level: Level, w: Walker): readonly number[] =>
 /** Something loud: whoever is at their post and near enough gets down (called by `hear` in crowd.ts). */
 export function postsHear(world: World, at: { x: number; z: number }, why: 'shot' | 'taser' | 'fight'): void {
   for (const [i, w] of world.walkers.entries()) {
-    if (!w.post || w.down) continue;
+    if (!w.post || w.down || w.stop) continue;
     const d = Math.hypot(w.pos.x - at.x, w.pos.z - at.z);
     if (d > HEARD[why]) continue;
     const mode = why === 'shot' ? 'duck' : 'freeze';

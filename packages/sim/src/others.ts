@@ -1,3 +1,4 @@
+import { offStreet } from './streetStop';
 import type { FaceName, Vec3 } from '@ci/shared';
 import type { FreeArms } from './beats';
 import type { StageBody } from './stage';
@@ -45,7 +46,7 @@ export function othersIn(world: World): Other[] {
     ...(k && k.phase !== 'waiting' && k.phase !== 'gone'
       ? [{ who: HANDLER, pos: k.handler.pos, up: !k.handler.down }]
       : []),
-    ...world.walkers.map((w, i) => ({ who: walkerWho(i), pos: w.pos, up: !w.down })),
+    ...world.walkers.map((w, i) => ({ who: walkerWho(i), pos: w.pos, up: !w.down && !offStreet(w) })),
     ...world.officers.map((o, i) => ({ who: officerWho(i), pos: o.pos, up: o.alive && !o.down })),
   ];
 }

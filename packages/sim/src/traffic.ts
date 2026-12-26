@@ -1,3 +1,4 @@
+import { offStreet, stopStep } from './streetStop';
 import { levelGeometry, runsAt, surfaceAt, wrapAngle, type TimeOfDay } from '@ci/shared';
 import { solidsNearPoint } from './colliderGrid';
 import { collide } from './player';
@@ -285,7 +286,7 @@ function planAvoid(
   const cur = ai.off ?? 0;
   const things: { o: { pos: XZ }; clear: number }[] = [];
   for (const o of world.officers) if (o.alive && !o.seated) things.push({ o, clear: CLEAR_SIDE + 0.1 });
-  for (const w of world.walkers) things.push({ o: w, clear: CLEAR_SIDE + 0.1 });
+  for (const w of world.walkers) if (!offStreet(w)) things.push({ o: w, clear: CLEAR_SIDE + 0.1 });
   // Traffic that is only waiting its turn is queued behind, not overtaken into the corner.
   const queueing = (c: Vehicle) =>
     c.ai?.mode === 'drive' && !c.ai.rageT && (c.ai.blockedT ?? 0) < CROSS_PATIENCE;
@@ -502,7 +503,10 @@ export function updateTraffic(world: World): void {
         cruise = Math.min(cruise, Math.max(0, (left - CROSS_STOP) * 1.2));
         if (left < CROSS_STOP + 1) held = true;
       }
-    for (const o of [...world.officers.filter((x) => x.alive && !x.seated), ...world.walkers]) {
+    for (const o of [
+      ...world.officers.filter((x) => x.alive && !x.seated),
+      ...world.walkers.filter((x) => !offStreet(x)),
+    ]) {
       if (o === avoid.around) continue;
       const rel = relative(car, o.pos);
       if (rel.ahead > 0 && rel.ahead < 12 && Math.abs(rel.side) < CLEAR_SIDE + 0.6) {
@@ -655,6 +659,7 @@ export function updateWalkers(world: World): void {
       offPost(w);
       continue;
     }
+    if (w.stop && !reeling(world, walkerId(wi)) && stopStep(world, w, wi)) continue;
     if (w.post) {
       if (!reeling(world, walkerId(wi))) postStep(world, w);
       continue;

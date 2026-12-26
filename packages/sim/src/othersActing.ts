@@ -1,3 +1,4 @@
+import { stopPose } from './streetStop';
 import { dist2d, type BeatName, type FaceName } from '@ci/shared';
 import { crowdPose } from './crowd';
 import { workPose } from './roadwork';
@@ -138,7 +139,22 @@ const STROLL: Omit<Cue, 'key' | 'hands'> = {
 };
 const SEEN = 16;
 
+/** Stopped, chased, cuffed and driven off: not one of them thinks it is fair. */
+const STOPPED: Record<import('./streetStop').Stop['phase'], readonly FaceName[]> = {
+  held: ['offended', 'skeptical', 'innocent'],
+  ran: ['alarmed', 'manic'],
+  cuffed: ['embarrassed', 'offended', 'sheepish'],
+  riding: ['fuming', 'sheepish'],
+  booked: ['bored'],
+};
+
 function walkerCue(world: World, w: Walker): Cue | undefined {
+  if (w.stop)
+    return {
+      key: `stop:${w.stop.phase}`,
+      faces: STOPPED[w.stop.phase],
+      hands: stopPose(w) ? 'none' : 'both',
+    };
   const pose = crowdPose(w) ?? workPose(w) ?? lifePose(w);
   // The phone is in the right hand; kneeling or hands up, both are taken.
   const hands: FreeArms = pose === 'holdPhone' ? 'left' : pose && pose !== 'converse' ? 'none' : 'both';

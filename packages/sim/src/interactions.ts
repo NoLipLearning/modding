@@ -34,6 +34,7 @@ import { sceneHasCall, sceneUse, talkedOut, useScene } from './scene';
 import { canPet, DOG_NAME, petDog } from './k9';
 import { canSendDog, sendDog } from './k9Chase';
 import { playingDead } from './driver/wildcards';
+import { stopHint, useStop } from './streetStop';
 
 const TAKEDOWN_CHANCE: Partial<Record<DriverState, number>> = {
   hands_up: 0.85,
@@ -190,6 +191,8 @@ function useHintNow(w: World): string | null {
   if (canPet(w)) return `F  Pet ${DOG_NAME}`;
   const spikes = spikeHint(w);
   if (spikes) return spikes;
+  const person = stopHint(w);
+  if (person) return person;
   const car = carHint(w);
   if (car) return car;
   const i = w.officer.alive ? nearestDoor(w) : -1;
@@ -224,6 +227,7 @@ export function updateInteractions(world: World, input: PlayerInput): void {
     return;
   }
   if (input.trunkGun && o.alive) trunkGun(world, input.trunkGun);
+  if (world.opts.freeRoam && useStop(world, input.interact, pressed, !!reachableSeat(world))) return;
   // With a long gun in hand, the use key can't cuff, search, help or take anyone down.
   const busy = handsFull(o) && twoHandedJob(world);
   if (busy && (pressed || (input.aid && canAid(world)))) refuseTwoHands(world);

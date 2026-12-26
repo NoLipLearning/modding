@@ -487,6 +487,8 @@ export type SimEvent =
    * note in the log (no dialogue, no voice, no new call): `walker` is their index, `at` where they stand.
    */
   | E<'witnessCall', { walker: number; at: Vec3 }>
+  /** Free roam: somebody on the street has been handcuffed. */
+  | E<'streetCuffs', { walker: number; at: Vec3 }>
   /** Raccoons (see sim `critters.ts`). One was hit; `burst`: there isn't much of it left. */
   | E<
       'critterHit',
@@ -705,6 +707,7 @@ export const SIM_EVENT_TYPES = [
   'hordeWindup',
   'hordeShot',
   'witnessCall',
+  'streetCuffs',
   'critterHit',
   'k9Hit',
   'critterBite',

@@ -50,7 +50,7 @@ test('the title screen leads to each screen, Esc comes back, and the developer m
   test.slow();
   await openGame(page);
   const nav = page.locator('#menu .home .navBtn:visible .nt');
-  await expect(nav).toHaveText(['Start shift', 'Pick a call', 'Co-op', 'Career', 'Settings']);
+  await expect(nav).toHaveText(['Start shift', 'Free roam', 'Pick a call', 'Co-op', 'Career', 'Settings']);
   await expect(page.locator('#dailyStrip')).toBeVisible();
   await page.screenshot({ path: 'test-results/menu-home.png' });
   // Esc goes back one level: the side screens to their parent, the rest to the title screen.

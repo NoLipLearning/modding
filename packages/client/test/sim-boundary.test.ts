@@ -230,6 +230,7 @@ const ALLOWED = new Set([
   'shiftWorld',
   'pendingCall',
   'OFFER_FOR',
+  'SIGN_OFF_S',
   'restore',
   // Setting up a test call with extra officers (debug start option), before the first step.
   'addOfficer',

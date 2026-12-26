@@ -239,6 +239,19 @@ export const POSES = {
     shRz: 0.2,
     elR: -1.4,
   }),
+  /** On their feet with the cuffs on, and sat in the back of a car with them on. */
+  cuffedStand: pose({ shLx: 0.55, shLz: -0.2, elL: -0.7, shRx: 0.55, shRz: 0.2, elR: -0.7, headX: 0.12 }),
+  cuffedRide: pose({
+    hipsY: CAR_HIPS,
+    shLx: 0.5,
+    shLz: -0.2,
+    elL: -0.7,
+    shRx: 0.5,
+    shRz: 0.2,
+    elR: -0.7,
+    headX: 0.1,
+    ...CAR_LEGS,
+  }),
   down: pose({
     hipsY: 0.14,
     hipsRX: -1.52,

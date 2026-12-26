@@ -56,7 +56,7 @@ const HOME_AFTER = 6;
 export const HOME_LINE = "That's it, that's the last one. Bring the car back.";
 
 const shaped = (s: Shift): boolean =>
-  !s.opts.tutorial && !s.opts.pursuitRun && !s.opts.firstShift && s.length >= SHAPED_FROM;
+  !s.opts.tutorial && !s.opts.pursuitRun && !s.opts.firstShift && !s.opts.freeRoam && s.length >= SHAPED_FROM;
 
 /** The big one is out, under way or over (not one that went to another unit). */
 const bigOut = (s: Shift): boolean => s.calls.some((c) => c.big && c.state !== 'handedOff');
@@ -91,7 +91,7 @@ export const inFinale = bigOut;
 
 /** Nothing more is coming: the big one is over, or there is no time for another call. */
 export function headingHome(s: Shift, lastCallAt: number): boolean {
-  if (s.opts.tutorial || s.opts.pursuitRun) return false;
+  if (s.opts.tutorial || s.opts.pursuitRun || s.opts.freeRoam) return false;
   if (s.home) return true;
   const last = s.calls.at(-1);
   if (last && last.state !== 'done' && last.state !== 'handedOff') return false;

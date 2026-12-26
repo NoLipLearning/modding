@@ -43,6 +43,18 @@ import { updateSights, type SightNow } from './sights';
 import { hireWorkers, needsWorks, rollRoadwork } from './roadwork';
 import { spawnResidents } from './residents';
 import { streetSlot, streetTalk, type StreetState } from './streetTalk';
+import {
+  FREE_ROAM_LENGTH,
+  gasCall,
+  ROAM_CARS,
+  ROAM_FIRST,
+  ROAM_GAP,
+  ROAM_PEOPLE,
+  ROAM_VIDEOS,
+  signedOff,
+  ANSWERED_S,
+  updateGasFire,
+} from './freeRoam';
 import { AFTERMATH_KIND, aftermathCall } from './aftermath';
 import {
   bigNext,
@@ -191,6 +203,8 @@ export type ShiftOpts = {
    * shift ends once the chase (and the driver after it) is dealt with, with a named ending.
    */
   pursuitRun?: boolean;
+  /** No clock and nothing you have to do (see freeRoam.ts). Always in the evening for now. */
+  freeRoam?: boolean;
 };
 
 export type Shift = {
@@ -229,6 +243,9 @@ export type Shift = {
   wrapAt?: number;
   /** The last call is done and they are on their way back to the station, since `at` (see shiftShape.ts). */
   home?: { at: number };
+  /** Free roam: when they were asked whether they mean to sign off, and the call that goes wrong. */
+  bye?: { at: number; by: number };
+  gasFire?: { at: number; told?: number; lit?: true };
   /** Ride-along: seconds the skip key has been held. */
   skipHeld?: number;
   /** First shift: the moments Sgt. Dozer has already spoken to. */
@@ -260,6 +277,7 @@ export const LATER_CALLS: ReadonlySet<string> = new Set([
   'report-an-officer',
 ]);
 const nextGap = (shift: Shift) => {
+  if (shift.opts.freeRoam) return shift.rng.range(ROAM_GAP[0], ROAM_GAP[1]);
   if (bigNext(shift, 30) && shift.calls.at(-1)?.state !== 'handedOff')
     return shift.rng.range(REST[0], REST[1]);
   const g = shift.opts.early || shift.opts.firstShift ? EARLY_GAP : patrolGap(shift.calls);
@@ -316,6 +334,7 @@ export function createShift(level: Level, opts: ShiftOpts): Shift {
   const rng = createRng((opts.seed ^ 0x2c1b3c6d) >>> 0);
   const time =
     opts.time ??
+    (opts.freeRoam ? 'dusk' : undefined) ??
     shiftTime(opts.seed, { ...(opts.mods ? { mods: opts.mods } : {}), firstShift: !!opts.firstShift });
   const tut = opts.tutorial;
   const patrol = createWorld(level, tut ?? opts.incidents[0]!, {
@@ -324,6 +343,7 @@ export function createShift(level: Level, opts: ShiftOpts): Shift {
     driverMode: 'comply',
     patrol: true,
     ...(tut ? { rideAlong: true } : {}),
+    ...(opts.freeRoam ? { freeRoam: true } : {}),
     ...(opts.mods?.length ? { mods: opts.mods } : {}),
     ...(equipmentOf(opts) ? { equipment: equipmentOf(opts)! } : {}),
     ...(opts.ragdoll ? { ragdoll: opts.ragdoll } : {}),
@@ -340,7 +360,8 @@ export function createShift(level: Level, opts: ShiftOpts): Shift {
   for (const o of patrol.officers) o.yaw = wrapAngle(Math.atan2(-(carAt.x - o.pos.x), -(carAt.z - o.pos.z)));
   const works = tut || opts.firstShift || opts.pursuitRun ? undefined : rollRoadwork(level, opts.seed);
   if (works) patrol.roadwork = works;
-  spawnAmbient(patrol, TRAFFIC_CARS[time], PEDESTRIANS[time]);
+  const more = opts.freeRoam ? { cars: ROAM_CARS, people: ROAM_PEOPLE } : { cars: 0, people: 0 };
+  spawnAmbient(patrol, TRAFFIC_CARS[time] + more.cars, PEDESTRIANS[time] + more.people);
   spawnResidents(patrol);
   hireWorkers(patrol);
   const first = !!opts.firstShift;
@@ -360,7 +381,9 @@ export function createShift(level: Level, opts: ShiftOpts): Shift {
           ? RIDE_ALONG_LENGTH
           : first
             ? FIRST_SHIFT_LENGTH
-            : SHIFT_LENGTH),
+            : opts.freeRoam
+              ? FREE_ROAM_LENGTH
+              : SHIFT_LENGTH),
     patrol,
     call: null,
     calls: [],
@@ -368,7 +391,7 @@ export function createShift(level: Level, opts: ShiftOpts): Shift {
       ? Infinity
       : opts.pursuitRun
         ? PURSUIT_RUN_CALL
-        : rng.range(...(first ? FIRST_SHIFT_CALL : FIRST_CALL)),
+        : rng.range(...(first ? FIRST_SHIFT_CALL : opts.freeRoam ? ROAM_FIRST : FIRST_CALL)),
     nextOnViewAt: tut || opts.pursuitRun ? Infinity : rng.range(ON_VIEW_GAP[0], ON_VIEW_GAP[1]),
     speeder: null,
     radio: [],
@@ -427,6 +450,11 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
     radioFollowup(shift);
     const ringing = pendingCall(shift)?.state === 'offered';
     const st = (shift.street ??= { last: -99, said: [], met: [], heard: {} });
+    // Nobody minds hearing one again an hour later; a street with nothing left to say is worse.
+    if (shift.opts.freeRoam && st.said.length > 60) {
+      st.said = [];
+      st.met = [];
+    }
     const l = streetTalk(shift.patrol, st, DT, shift.seed, radioQuiet(shift), ringing || !!shift.sight);
     if (l)
       shift.radio.push({
@@ -440,6 +468,13 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   const quip = tutorial ? null : partnerQuip(shift.opts.mods, shift.seed, shift.t, DT, 55);
   if (quip) say(shift, 'partner', quip);
   const c = pendingCall(shift);
+  if (shift.opts.freeRoam) {
+    updateGasFire(shift, radioQuiet(shift), (who, text) => say(shift, who, text));
+    // The press of a partner who answered the same call a moment later is not a goodbye.
+    const answered = shift.t - (shift.calls.at(-1)?.acceptedAt ?? -99) < ANSWERED_S;
+    const by = c?.state === 'offered' || answered ? -1 : inputs.findIndex((i) => i?.answer);
+    if (signedOff(shift, by)) return endShift(shift, 'End of shift.');
+  }
   // In the last stretch no call comes out, so an overdue nextCallAt must not hold the radio silent.
   const noMoreCalls = !!shift.home || shift.t >= shift.length - LAST_CALL_BEFORE_END;
   // Idle chatter: only in a quiet stretch, never close to a call coming out or on top of a line.
@@ -489,7 +524,7 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
         shift.chase = { ...chaseFacts(shift.patrol), outcome: 'unanswered' };
         shift.wrapAt = shift.t + 6;
       }
-    } else if (!c.repeated && shift.t >= c.offeredAt + OFFER_FOR / 2) {
+    } else if (!shift.opts.freeRoam && !c.repeated && shift.t >= c.offeredAt + OFFER_FOR / 2) {
       c.repeated = true;
       say(shift, 'dispatch', `${shift.patrol.officers[0]!.name}, do you copy?`);
     }
@@ -829,7 +864,9 @@ function offerCall(shift: Shift): void {
     const inc = shift.opts.incidents.find((i) => i.id === c.incidentId);
     return inc ? toneOf(inc) : 'wry';
   });
-  options = shapeOptions(shift, bigNext(shift) ? options : toneOptions(tones, options));
+  const gas = shift.opts.freeRoam && !had.has('pump-dispute') ? gasCall(shift, options) : [];
+  options = shapeOptions(shift, bigNext(shift) || gas.length ? options : toneOptions(tones, options));
+  if (gas.length) options = gas;
   // Pacing (plan P8): no kind or place twice running, and spread over the town's districts. A first
   // shift keeps its picked, close-by calls and only avoids the same place twice.
   const last = shift.calls.at(-1)?.siteId;
@@ -997,6 +1034,9 @@ function closeCall(shift: Shift): void {
   c.state = 'done';
   c.endedAt = shift.t;
   c.recording = recording;
+  // With no end to it, the oldest films make room (a co-op copy has none of them anyway).
+  if (shift.opts.freeRoam)
+    for (const old of shift.calls.filter((x) => x.recording).slice(0, -ROAM_VIDEOS)) delete old.recording;
   if (w.k9 && !w.k9.asked && w.k9.phase !== 'waiting') c.k9 = true;
   if (w.k9Asked) c.k9Asked = true;
   if (w.told) shift.patrol.told = w.told;
