@@ -5,9 +5,12 @@ costs you time, in the form "do this, because that happened".
 
 ## Now
 
-- The game's features are built. The next steps are Eric's voice run, his own 3-shift playthrough,
-  then two waves of friends. Plan: the "Next steps" page Eric approved on Dec 7, 2026.
-- Fix what stops a friend finishing 3 shifts first. Build new features when Eric asks for them.
+As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
+
+- **Rough free roam** (Eric's yes, Dec 26): no clock, sign off any time, stop and cuff anyone, more people out, one ignored
+  call that visibly goes wrong. The 15 minute shift stays in the menu. Eric plays it before anything is built on top.
+- **Calls for 3 to 4 officers:** the bar fight first, then the other Real Calls. New calls are built for co-op and solo.
+- The finish line has not moved: a new friend plays 3 shifts without help, laughs every shift and wants to play tomorrow.
 
 ## Testing
 
@@ -18,7 +21,7 @@ costs you time, in the form "do this, because that happened".
 - Browser tests used to reuse a game server that was already running and so tested old code. They
   now start their own. Only set `PW_REUSE=1` when you started the server yourself a moment ago.
 - The cloud browser draws by software, runs about 8 times slower than a real computer and can run
-  out of memory on long sessions. Long runs belong on Eric's Mac (`bash tools/mac-playtest.sh`).
+  out of memory on long sessions. GitHub runs the browser tests instead.
 - The full set takes 8 minutes or more on one cloud machine and longer when agents share it. GitHub runs it in
   eight parts in about 4 minutes, so run matching files while you work and leave the full set to GitHub.
 - `npm run test:changed` picks nearly every test, because the rules code is all connected. It saves nothing
@@ -68,7 +71,8 @@ costs you time, in the form "do this, because that happened".
 
 ## Voices and hosting
 
-- Voices are made on Eric's Mac (`npm run voices`); don't try to generate them in the cloud.
+- Voices are recorded on Eric's Windows PC with Voice Studio (`docs/windows-voices.md`), only with his yes; don't try to
+  generate them in the cloud.
 - The online game deploys from the game branch by itself. A merge is a release to friends.
 - NPC life part 2: friends who walk together are formed when a chat ends (not by a separate roll), because a pairing check that
   runs before the chat check steals every chat. The part-1 chat tests switch pairing off (`pairCool = 1e9`) so they stay about lone walkers.
