@@ -1,7 +1,7 @@
 """Puts the models nobody had ever placed around town (Eric's yes, Dec 25: "84 objects get a place").
 Re-runnable: takes out what it placed before first. A spot in the way of a road, a walk, a door or somebody's
 place in a call is refused, with the reason."""
-import glob, json, math, struct, sys
+import glob, json, math, os, struct, sys
 
 # The town, or the level named: `python3 tools/fill-town.py donut-shop`.
 LEVEL = next((a for a in sys.argv[1:] if a[0] != '-'), 'neighborhood')
@@ -62,9 +62,16 @@ def placed(p):
 
 L['props'] = [p for p in L['props'] if not placed(p)]
 gone = [c for c in L['colliders'] if c.get('tag') == TAG]
-keys = {(round(c['center']['x'] - c['half']['x'], 3), round(c['center']['z'] - c['half']['z'], 3)) for c in gone}
-L['solids'] = [s for s in L['solids'] if (round(s['minX'], 3), round(s['minZ'], 3)) not in keys]
+def same(s, c):
+    return all(abs(s[k] - c['center'][a] - d * c['half'][a]) < 0.01 for k, a, d in (('minX', 'x', -1), ('maxX', 'x', 1), ('minZ', 'z', -1), ('maxZ', 'z', 1)))
+
+
+L['solids'] = [s for s in L['solids'] if not any(same(s, c) for c in gone)]
 L['colliders'] = [c for c in L['colliders'] if c.get('tag') != TAG]
+
+
+# What the game adds by itself (hedges, signs, parked cars, walls): `AROUND=file.json`, a list of colliders.
+AROUND = json.load(open(os.environ['AROUND'])) if os.environ.get('AROUND') else []
 
 
 def points(o, at=''):
@@ -92,10 +99,17 @@ def seg(px, pz, a, b):
     return math.hypot(px - a['x'] - dx * t, pz - a['z'] - dz * t)
 
 
+def ground(x, z):
+    """How high the little hills are here, on the safe side (`heightAt` in the shared package)."""
+    return max([k['h'] * (1 - math.hypot((x - k['x']) / k['rx'], (z - k['z']) / k['rz'])) for k in HERE('hills')] + [0])
+
+
 def wrong(x, z, hx, hz, name):
     out = []
+    if max(ground(x + hx * i / 4, z + hz * j / 4) for i in range(-4, 5) for j in range(-4, 5)) > 0:
+        out.append('on a hill')
     box = lambda cx, cz, bx, bz, r=0.0: abs(cx - x) < bx + hx + r and abs(cz - z) < bz + hz + r
-    for c in L['colliders']:
+    for c in L['colliders'] + ([] if name in INSIDE else AROUND):
         if c['center']['y'] - c['half']['y'] < 1.6 and box(c['center']['x'], c['center']['z'], c['half']['x'], c['half']['z']):
             out.append(f"in a {c.get('tag')} at {c['center']['x']:.1f},{c['center']['z']:.1f}")
     for b in [] if name in INSIDE else HERE('buildings'):

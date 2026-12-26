@@ -1,7 +1,8 @@
-import { existsSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
+import { buildCatalog, type Level } from '@ci/shared';
 import { expect, test } from 'vitest';
 import { findPath } from '../src/nav';
-import { CATALOG } from './content';
+import { CATALOG, contentFolder } from './content';
 
 /**
  * Dec 25: seventy things that had been drawn and never placed got a spot around town (`tools/fill-town.py`).
@@ -50,4 +51,43 @@ test('from where the officer starts there is still a way to everybody', () => {
       if (rest[k] && !findPath(town, playerStart, rest[k])) lost.push(`${s.id} ${k}`);
   }
   expect(lost).toEqual([]);
+});
+
+/** The town the way it was decorated before anything was added. */
+const block = (l: Level) => (s: Level['solids'][number]) =>
+  l.colliders.some(
+    (c) =>
+      c.tag === 'townprop' &&
+      Math.abs(c.center.x - c.half.x - s.minX) < 0.01 &&
+      Math.abs(c.center.z - c.half.z - s.minZ) < 0.01,
+  );
+const levels = (contentFolder('levels') as Level[]).map((l) =>
+  !['neighborhood', 'donut-shop'].includes(l.id)
+    ? l
+    : {
+        ...l,
+        props: l.props.filter((p) => !p.params?.fill),
+        colliders: l.colliders.filter((c) => c.tag !== 'townprop'),
+        solids: l.solids.filter((s) => !block(l)(s)),
+      },
+);
+const bare = buildCatalog(levels, contentFolder('incidents')).levels.neighborhood!;
+
+test('they leave every hedge, sign and parked car of the town where it was', () => {
+  expect(town.props.filter((p) => !p.params?.fill)).toEqual(bare.props);
+  expect(town.colliders.filter((c) => c.tag !== 'townprop')).toEqual(bare.colliders);
+  // And no invisible block is left where one of them used to stand.
+  expect(town.solids.length - bare.solids.length).toBe(things.length);
+});
+
+test('none stands in one of those', () => {
+  if (process.env.AROUND) writeFileSync(process.env.AROUND, JSON.stringify(bare.colliders));
+  const bad: string[] = [];
+  for (const c of things)
+    for (const b of bare.colliders) {
+      const over = (k: 'x' | 'z') => c.half[k] + b.half[k] - Math.abs(c.center[k] - b.center[k]);
+      if (b.center.y - b.half.y < 1.6 && Math.min(over('x'), over('z')) > 0.12)
+        bad.push(`${c.center.x},${c.center.z} in ${b.tag} ${b.center.x},${b.center.z}`);
+    }
+  expect(bad).toEqual([]);
 });

@@ -95,7 +95,38 @@ function withBuildings(level: Level): Level {
   };
 }
 
+/**
+ * The things `tools/fill-town.py` stood around town are left out while it is decorated and put back after it. One
+ * more object would otherwise shift the dice, and every hedge, sign and parked car in town with them.
+ */
 export function decorateLevel(input: Level): Level {
+  const filled = input.colliders.filter((c) => c.tag === 'townprop');
+  const isFill = (p: Prop) => !!p.params?.['fill'];
+  if (!filled.length && !input.props.some(isFill)) return dressed(input);
+  const under = (s: Aabb) =>
+    filled.some(
+      ({ center: c, half: h }) =>
+        Math.abs(s.minX - c.x + h.x) < 0.01 &&
+        Math.abs(s.maxX - c.x - h.x) < 0.01 &&
+        Math.abs(s.minZ - c.z + h.z) < 0.01 &&
+        Math.abs(s.maxZ - c.z - h.z) < 0.01,
+    );
+  const out = dressed({
+    ...input,
+    props: input.props.filter((p) => !isFill(p)),
+    colliders: input.colliders.filter((c) => c.tag !== 'townprop'),
+    solids: input.solids.filter((s) => !under(s)),
+  });
+  return {
+    ...out,
+    props: [...out.props, ...input.props.filter(isFill)],
+    colliders: [...out.colliders, ...filled],
+    // In front: whatever was added while decorating stays at the end.
+    solids: [...input.solids.filter(under), ...out.solids],
+  };
+}
+
+function dressed(input: Level): Level {
   // Every building opens up first (walk-in insides); its old footprint still keeps street dressing out.
   const level = withBuildings(openUp(input));
   const surfaces = level.surfaces ?? [];
