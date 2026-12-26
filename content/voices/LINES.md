@@ -4,7 +4,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 `packages/client/public/voice/mine/<who>/<file>.mp3` (or .wav), using the file name below. Then run
 `npm run voices -- --index`. Your recording replaces the AI voice for that line only.
 
-## dispatch (1095)
+## dispatch (1096)
 
 | File | Line |
 |---|---|
@@ -82,6 +82,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | all-units-the-press-office-asks-e45684 | All units, the press office asks that you stop calling it "an oopsie" on camera. |
 | all-units-the-press-office-reminds-3850fc | All units, the press office reminds you a phone is not a weapon. It just feels like one. |
 | all-units-the-printers-down-tickets-95af89 | All units, the printer's down. Tickets are by hand till they fix it. Press hard. |
+| all-units-the-quik-fuels-on-f1a9f7 | All units, the Quik Fuel's on fire. He never did pay. |
 | all-units-the-sergeant-would-like-bec4ca | All units, the sergeant would like his chair back. He knows it was you. He does not know which you. |
 | all-units-the-supply-closet-is-f7ae7b | All units, the supply closet is out of everything except the supply closet. |
 | all-units-the-vending-machine-is-802e49 | All units, the vending machine is not accepting coins. Repeat, not accepting coins. Previous message withdrawn. |

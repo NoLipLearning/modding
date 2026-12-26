@@ -80,6 +80,7 @@ import {
   runnerFor,
   SPIKE_DONE,
   HOME_LINE,
+  GAS_FIRE_LINE,
   SPIKE_MISSED,
   SPIKE_REQUEST,
   SPIKE_UNANSWERED,
@@ -688,7 +689,8 @@ function listLines(): void {
   if (map) {
     const callable = incidents.filter((i) => i.site);
     // The pursuit: the request for spikes, the units calling the chase, and how it ended.
-    for (const t of [SPIKE_DONE, SPIKE_MISSED, SPIKE_UNANSWERED, HOME_LINE]) add('dispatch', t);
+    for (const t of [SPIKE_DONE, SPIKE_MISSED, SPIKE_UNANSWERED, HOME_LINE, GAS_FIRE_LINE])
+      add('dispatch', t);
     for (const point of spikePoints(map))
       for (let seed = 1; seed <= 8; seed++)
         queue(`chase-${point.id}-${seed}`, () => {

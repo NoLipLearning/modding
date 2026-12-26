@@ -368,6 +368,8 @@ export * from './pacing';
 export * from './sights';
 export { HOLE, PIT_TILT, STRETCHES, closeStreet, type WorksBit } from './roadwork';
 export { RESIDENTS } from './residents';
+export { offStreet, stopHint, stopPose, type Stop } from './streetStop';
+export { FREE_ROAM_LENGTH, GAS_FIRE_LINE, SIGN_OFF_S } from './freeRoam';
 export { STREET_LINES, WORK_LINES, streetSlot, streetTalk, streetVoice } from './streetTalk';
 export { COP_LINES } from './copBarks';
 export * from './aftermath';

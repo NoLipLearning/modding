@@ -1,3 +1,4 @@
+import { offStreet } from '../streetStop';
 import { levelGeometry, wrapAngle, type Aabb2, type Level } from '@ci/shared';
 import { createRng, type Rng } from '../rng';
 import { findPath } from '../nav';
@@ -673,7 +674,7 @@ function pickGoal(world: World, w: Walker, wi: number, l: LifeState, rng: Rng): 
 /** Two walkers close together, both free, may stop to talk. */
 function maybeChat(world: World, w: Walker, wi: number, l: LifeState, rng: Rng): void {
   for (const [oi, o] of world.walkers.entries()) {
-    if (oi === wi || o.down || o.react || o.waitT) continue;
+    if (oi === wi || o.down || o.react || o.waitT || o.stop) continue;
     const ol = o.life;
     if (!ol || ol.phase !== 'walk' || ol.chatCool > 0) continue;
     // Friends who are out together chat with each other, not with strangers.
@@ -852,7 +853,7 @@ function sidestep(world: World, w: Walker, wi: number, skip?: number): void {
     push += (side > 0.02 ? -1 : 1) * away * (1 - (d / (ELBOW + 0.2)) * 0.5);
   };
   for (const [oi, o] of world.walkers.entries()) {
-    if (oi !== wi && oi !== skip && !o.down) consider(o.pos.x, o.pos.z, 0.1);
+    if (oi !== wi && oi !== skip && !o.down && !offStreet(o)) consider(o.pos.x, o.pos.z, 0.1);
   }
   for (const o of world.officers) if (o.alive && !o.away) consider(o.pos.x, o.pos.z, 0.14);
   if (!push) return;

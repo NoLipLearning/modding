@@ -945,6 +945,12 @@
    "t": "Don't all jump at once."
   },
   {
+   "call": "free-roam",
+   "who": "dispatch",
+   "k": "dispatch/all-units-the-quik-fuels-on-f1a9f7",
+   "t": "All units, the Quik Fuel's on fire. He never did pay."
+  },
+  {
    "call": "shared",
    "who": "civilian",
    "k": "civilian/are-we-done-d961c7",

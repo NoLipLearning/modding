@@ -101,6 +101,13 @@ export function noteNoise(world: World): void {
 
 type Punch = Extract<SimEvent, { type: 'punch' }>;
 
+/** Something to look at that made no noise of its own (a pump on fire): people near back off, or film it. */
+export function startle(world: World, at: { x: number; z: number }, range = SHOT_RANGE): void {
+  const rng = createRng(world.crowd?.rng ?? (world.seed ^ SEED_MIX) >>> 0);
+  hear(world, rng, at, range, 'fight');
+  world.crowd = { rng: rng.state(), at: world.crowd?.at ?? world.events.length };
+}
+
 /** Where a punch was thrown from: the officer's spot, the rioter's, or the suspect's. */
 function fighterAt(world: World, e: Punch): { x: number; z: number } | null {
   if (e.by === 'officer') return world.officers[e.oi ?? 0]?.pos ?? null;
@@ -120,7 +127,7 @@ function hear(
   postsHear(world, at, kind);
   const near: { w: Walker; d: number }[] = [];
   for (const w of world.walkers) {
-    if (w.down || w.post) continue;
+    if (w.down || w.post || w.stop) continue;
     const d = Math.hypot(w.pos.x - at.x, w.pos.z - at.z);
     if (d <= range) near.push({ w, d });
   }
@@ -223,7 +230,7 @@ function hear(
     const r = w.react;
     if (d < range - 2.6 || r?.mode !== 'flee' || r.indirect) continue;
     for (const other of world.walkers) {
-      if (other.down || other.react || other.post) continue;
+      if (other.down || other.react || other.post || other.stop) continue;
       const a = w.pos,
         b = other.pos;
       if (Math.hypot(a.x - b.x, a.z - b.z) > 2.6 || Math.hypot(b.x - at.x, b.z - at.z) <= range) continue;
