@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import {
+  addShiftOfficer,
+  emptyInput,
+  stepShift,
   offStreet,
   restoreShift,
   shiftSnapshot,
@@ -102,6 +105,31 @@ describe('free roam: stop and cuff anyone', () => {
     for (const w of three.slice(0, 2)) expect(w.stop).toBeUndefined();
   });
 
+  test('two officers on the same pair of cuffs, and a runner the taser stopped', () => {
+    const s = roam(6);
+    addShiftOfficer(s, 'Partner');
+    run(s, 1);
+    const w = freeWalkers(s)[0]!;
+    stop(s, w);
+    faceTo(s, w);
+    const pw = shiftWorld(s);
+    const [a, b] = pw.officers;
+    b!.seated = false;
+    Object.assign(b!.pos, { x: a!.pos.x + 0.3, z: a!.pos.z });
+    b!.yaw = 0;
+    for (let i = 0; i < 110; i++)
+      stepShift(s, [
+        { ...emptyInput(pw, 0), interact: i < 52 },
+        { ...emptyInput(pw, 1), interact: i > 15 && i < 100 },
+      ]);
+    expect(w.stop?.phase).toBe('cuffed');
+    const r = freeWalkers(s).find((x) => !x.stop)!;
+    r.stop = { phase: 'ran', by: 0, since: s.t, mood: 'hands', from: { ...r.pos } };
+    expect(tase(s, r)).toBe(true);
+    cuff(s, r);
+    expect(r.stop?.phase).toBe('cuffed');
+  });
+
   test('somebody in cuffs keeps up with you', () => {
     const s = roam(6);
     run(s, 1);
@@ -168,5 +196,14 @@ describe('free roam: co-op', () => {
       step(copy, extra);
     }
     expect(JSON.stringify(shiftWorld(copy).walkers)).toBe(JSON.stringify(shiftWorld(s).walkers));
+  });
+
+  test('the street starts its lines over without two lists becoming one', () => {
+    const s = roam(8);
+    run(s, 1);
+    s.street = { last: -99, said: Array.from({ length: 61 }, (_x, i) => `line ${i}`), met: [], heard: {} };
+    run(s, 0.1);
+    expect(s.street.said.length).toBeLessThan(5);
+    expect(s.street.said).not.toBe(s.street.met);
   });
 });

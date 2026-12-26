@@ -30,6 +30,9 @@ describe('free roam: no clock', () => {
     step(s, { answer: true });
     expect(s.bye).toBeUndefined();
     expect(s.calls.at(-1)?.state).toBe('enRoute');
+    // The partner who pressed it a moment later.
+    step(s, { answer: true });
+    expect(s.bye).toBeUndefined();
   });
 
   test('a normal shift still ends by the clock and nobody on it can be stopped', () => {

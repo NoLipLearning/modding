@@ -25,12 +25,15 @@ export const ROAM_VIDEOS = 12;
 export const ROAM_PEOPLE = 14;
 export const ROAM_CARS = 3;
 
-/** Signing off takes two presses. True on the second. */
-export function signedOff(shift: Shift, pressed: boolean): boolean {
-  if (shift.bye !== undefined && shift.t - shift.bye > SIGN_OFF_S) delete shift.bye;
-  if (!pressed) return false;
-  if (shift.bye !== undefined) return true;
-  shift.bye = shift.t;
+/** This long after a call is answered, the key does nothing else (s). */
+export const ANSWERED_S = 3;
+
+/** Signing off takes two presses by the same officer (`by`: who pressed, or -1). True on the second. */
+export function signedOff(shift: Shift, by: number): boolean {
+  if (shift.bye && shift.t - shift.bye.at > SIGN_OFF_S) delete shift.bye;
+  if (by < 0) return false;
+  if (shift.bye?.by === by) return true;
+  shift.bye = { at: shift.t, by };
   return false;
 }
 

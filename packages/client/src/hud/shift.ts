@@ -67,13 +67,13 @@ export function drawShiftHud(ctx: CanvasRenderingContext2D, shift: Shift, answer
       { size: 22 },
     );
   // Free roam ends when you say so, and it asks once before it does.
-  if (shift.bye !== undefined && c?.state !== 'offered')
+  if (shift.bye && c?.state !== 'offered')
     drawPrompt(
       ctx,
       [{ key: answerKey, text: 'Press again to sign off' }],
       W / 2,
       Math.max(150, (radioStrip()?.bottom ?? 0) + fs(24) + 8),
-      { size: 22, ring: Math.max(0, 1 - (shift.t - shift.bye) / SIGN_OFF_S) },
+      { size: 22, ring: Math.max(0, 1 - (shift.t - shift.bye.at) / SIGN_OFF_S) },
     );
   if (!w.officer.seated) return;
   const onScene = shift.call ? shift.calls.find((x) => x.state === 'onScene') : undefined;

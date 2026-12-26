@@ -197,7 +197,11 @@ export function useStop(world: World, held: boolean, pressed: boolean, orCar: bo
   const o = world.officer;
   const wi = facing(world);
   const w = world.walkers[wi];
-  if (!w) return false;
+  if (!w) {
+    // Looked away: half a cuffing is no cuffing.
+    o.cuffProg = 0;
+    return false;
+  }
   const s = w.stop;
   if (!s) {
     // At your own car door the key is for the door.
@@ -208,6 +212,11 @@ export function useStop(world: World, held: boolean, pressed: boolean, orCar: bo
   if (s.key) {
     if (held) return true;
     delete s.key;
+  }
+  // Put down by a taser or a car on the way: that is the end of the running, and the press is for the cuffs.
+  if (s.phase === 'ran' && w.down) {
+    s.phase = 'held';
+    delete w.react;
   }
   if (s.phase === 'ran') {
     if (!pressed || Math.hypot(w.pos.x - o.pos.x, w.pos.z - o.pos.z) > GRAB) return false;
@@ -225,7 +234,8 @@ export function useStop(world: World, held: boolean, pressed: boolean, orCar: bo
     if (o.cuffProg <= 0 && !pressed) return false;
     o.cuffProg += DT / CUFF_S;
     if (o.cuffProg < 1) return true;
-    o.cuffProg = 0;
+    // For everybody: a partner still holding the key would take them straight off again.
+    for (const x of world.officers) x.cuffProg = 0;
     s.since = world.t;
     s.by = world.officers.indexOf(o);
     s.key = true;

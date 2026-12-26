@@ -17,6 +17,7 @@ import {
   dailyVsBest,
   emptySave,
   parseSave,
+  isFirstShift,
   recordShift,
   shiftBonuses,
   type DailyRecord,
@@ -216,4 +217,14 @@ describe('the Daily score to beat', () => {
     const unfinished = { ...emptySave(), daily: [day('2026-12-03', 0, false)] };
     expect(dailyVsBest(unfinished, '2026-12-03').newBest).toBe(false);
   });
+});
+
+test('free roam is not a shift served: a new player still gets their first one', () => {
+  const roam = shiftOf([call(1, 80, 100)]);
+  (roam.opts as { freeRoam?: boolean }).freeRoam = true;
+  const s = recordShift(emptySave(), roam, 1);
+  expect(s.career.shifts).toBe(0);
+  expect(s.shifts[0]?.rookie).toBeUndefined();
+  expect(isFirstShift(s)).toBe(true);
+  expect(isFirstShift(recordShift(s, shiftOf([call(1, 80, 100)]), 2))).toBe(false);
 });

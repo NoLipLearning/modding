@@ -52,6 +52,7 @@ import {
   ROAM_PEOPLE,
   ROAM_VIDEOS,
   signedOff,
+  ANSWERED_S,
   updateGasFire,
 } from './freeRoam';
 import { AFTERMATH_KIND, aftermathCall } from './aftermath';
@@ -243,7 +244,7 @@ export type Shift = {
   /** The last call is done and they are on their way back to the station, since `at` (see shiftShape.ts). */
   home?: { at: number };
   /** Free roam: when they were asked whether they mean to sign off, and the call that goes wrong. */
-  bye?: number;
+  bye?: { at: number; by: number };
   gasFire?: { at: number; told?: number; lit?: true };
   /** Ride-along: seconds the skip key has been held. */
   skipHeld?: number;
@@ -450,7 +451,10 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
     const ringing = pendingCall(shift)?.state === 'offered';
     const st = (shift.street ??= { last: -99, said: [], met: [], heard: {} });
     // Nobody minds hearing one again an hour later; a street with nothing left to say is worse.
-    if (shift.opts.freeRoam && st.said.length > 60) st.said = st.met = [];
+    if (shift.opts.freeRoam && st.said.length > 60) {
+      st.said = [];
+      st.met = [];
+    }
     const l = streetTalk(shift.patrol, st, DT, shift.seed, radioQuiet(shift), ringing || !!shift.sight);
     if (l)
       shift.radio.push({
@@ -466,8 +470,10 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   const c = pendingCall(shift);
   if (shift.opts.freeRoam) {
     updateGasFire(shift, radioQuiet(shift), (who, text) => say(shift, who, text));
-    const off = c?.state !== 'offered' && inputs.some((i) => i?.answer);
-    if (signedOff(shift, off)) return endShift(shift, 'End of shift.');
+    // The press of a partner who answered the same call a moment later is not a goodbye.
+    const answered = shift.t - (shift.calls.at(-1)?.acceptedAt ?? -99) < ANSWERED_S;
+    const by = c?.state === 'offered' || answered ? -1 : inputs.findIndex((i) => i?.answer);
+    if (signedOff(shift, by)) return endShift(shift, 'End of shift.');
   }
   // In the last stretch no call comes out, so an overdue nextCallAt must not hold the radio silent.
   const noMoreCalls = !!shift.home || shift.t >= shift.length - LAST_CALL_BEFORE_END;
