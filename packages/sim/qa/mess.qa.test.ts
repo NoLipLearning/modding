@@ -122,17 +122,20 @@ describe('one mess sets off the next', () => {
 
   test('some shifts a driver who is not looking starts it, where you can see it', () => {
     let begun = 0;
-    for (let seed = 1; seed <= 8; seed++) {
+    let not = 0;
+    // Eight shifts at most, and no more once both are seen: some that start it, and one that does not.
+    for (let seed = 1; seed <= 8 && (begun < 2 || !not); seed++) {
       const s = patrol(seed);
       const w = s.patrol;
       // Stood on the pavement across from it.
       for (const o of w.officers) o.pos = { x: 9.6, y: 0, z: 36 };
       for (let i = 0; i < 30 * 240 && !w.mess?.knocked.length; i++) step(s);
       if (w.mess?.knocked.length) begun++;
+      else not++;
       expect(w.mess?.ours).toBeUndefined();
     }
     expect(begun).toBeGreaterThanOrEqual(2);
-    expect(begun).toBeLessThanOrEqual(7);
+    expect(not).toBeGreaterThanOrEqual(1);
   }, 40_000);
 
   test('our own car loses its grip on it, and gets it back', () => {
