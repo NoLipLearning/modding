@@ -1,5 +1,6 @@
 // Runaway drivers with a style (Eric, Dec 25): each one plays its scene on every road it fits, reaches
 // the strip on time, and no car is ever inside another ("the rammer looked buggy").
+import { levelGeometry } from '@ci/shared';
 import { expect, it } from 'vitest';
 import {
   createShift,
@@ -115,7 +116,7 @@ it('he only crosses lawns with nothing in the way', () => {
       const r = w.cars.find((c) => c.id === 'runner');
       if (!r?.mud) continue;
       mud += 1;
-      for (const b of [...level.solids, ...(level.buildings ?? []).map((x) => x.area)]) {
+      for (const b of [...levelGeometry(level).solids, ...(level.buildings ?? []).map((x) => x.area)]) {
         const dx = Math.max(b.minX - r.pos.x, 0, r.pos.x - b.maxX);
         const dz = Math.max(b.minZ - r.pos.z, 0, r.pos.z - b.maxZ);
         expect(Math.hypot(dx, dz), `${p.id} at ${r.pos.x.toFixed(1)}, ${r.pos.z.toFixed(1)}`).toBeGreaterThan(
@@ -148,7 +149,7 @@ it('through a parking lot he is on its ground, and hits nothing that stands ther
         )
       )
         inLot += 1;
-      for (const b of [...level.solids, ...(level.buildings ?? []).map((x) => x.area)]) {
+      for (const b of [...levelGeometry(level).solids, ...(level.buildings ?? []).map((x) => x.area)]) {
         const dx = Math.max(b.minX - r.pos.x, 0, r.pos.x - b.maxX);
         const dz = Math.max(b.minZ - r.pos.z, 0, r.pos.z - b.maxZ);
         expect(Math.hypot(dx, dz), `${p.id} at ${r.pos.x.toFixed(1)}, ${r.pos.z.toFixed(1)}`).toBeGreaterThan(

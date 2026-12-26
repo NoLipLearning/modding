@@ -20075,7 +20075,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | youve-just-got-one-of-those-de7033 | You've just got one of those faces. |
 | yup-squeaky-unlike-your-brakes-639a2f | Yup. Squeaky. Unlike your brakes. |
 
-## civilian (3081)
+## civilian (3089)
 
 | File | Line |
 |---|---|
@@ -20339,6 +20339,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | did-you-see-a-blue-folder-abe1f5 | Did you see a blue folder in there? |
 | did-you-see-that-726c33 | Did you see that?! |
 | did-you-see-that-did-you-e179c1 | Did you see that? Did you see that? |
+| did-you-see-that-i-closed-1ab913 | Did you see that? I closed my eyes. |
 | did-you-try-one-yet-e77553 | Did you try one yet? |
 | did-your-dog-eat-my-brisket-22bec8 | Did your dog eat my brisket? |
 | do-i-do-a-payment-plan-5f0007 | Do I do a payment plan! |
@@ -20787,6 +20788,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | hes-alright-hes-not-doing-anything-364b92 | He's alright. He's not doing anything. It's just I gotta lock it at six, and he's been out here since Tuesday. |
 | hes-an-old-man-hes-sixty-a3a817 | He's an old man! He's sixty-seven! |
 | hes-asking-me-to-leave-thats-e46ba4 | He's asking me to leave. That's crazy. |
+| hes-back-on-the-road-that-06ac54 | He's back on the road. That didn't even save him any time. |
 | hes-banned-by-the-way-0958d2 | He's banned, by the way. |
 | hes-banned-he-was-banned-then-4ea44d | He's banned. He was banned. Then I felt bad. Now he's banned again. |
 | hes-been-at-the-slot-since-d4f71c | He's been at the slot since I got here. He apologised to it. |
@@ -20826,6 +20828,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | hes-checked-in-to-the-alibi-37054a | He's checked in to the Alibi Inn. Through the back wall. |
 | hes-checked-in-to-the-alibi-fb93dd | He's checked in to the Alibi Inn. Through the wall. |
 | hes-confused-bb661c | He's confused. |
+| hes-cutting-through-thats-not-a-d63dbe | He's cutting through! That's not a road! |
 | hes-done-it-three-times-its-c10809 | He's done it three times! It's the same one three times! |
 | hes-family-by-marriage-0af57f | He's family. By marriage. |
 | hes-family-technically-by-marriage-the-fe8842 | He's family. Technically. By marriage. The Mayor regrets the marriage. |
@@ -20882,6 +20885,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | hes-in-the-back-e55458 | He's in the back! |
 | hes-in-the-bail-bonds-place-14d1e2 | He's in the bail bonds place. That saves a trip. |
 | hes-in-the-bathroom-he-says-125c2a | He's in the bathroom. He says it's for the acoustics. |
+| hes-in-the-other-lane-im-f6481e | He's in the other lane. I'm not going in the other lane. |
 | hes-in-the-substation-if-the-1d7aca | He's in the substation. If the lights go out, that's why. |
 | hes-in-there-hes-right-behind-767d10 | He's in there! He's right behind the door! |
 | hes-in-town-eastbound-on-5th-5865aa | He's in town! Eastbound on 5th St! Go, go! |
@@ -20911,6 +20915,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | hes-owed-a-dollar-eighty-three-2ad494 | He's owed a dollar eighty-three. He chained himself to pump three and put the key in his shoe. |
 | hes-parked-it-at-honest-dales-79ff2c | He's parked it at Honest Dale's. On top of another one. |
 | hes-past-you-hes-oh-oh-f32038 | He's past you. He's, oh. Oh no. |
+| hes-pulled-in-is-he-parking-cdefdd | He's pulled in. Is he parking? He's not parking. |
 | hes-put-up-a-sign-on-29b377 | He's put up a sign on the bathroom door. It says TENANT RIGHTS. |
 | hes-right-about-the-chair-cd0e94 | He's right about the chair. |
 | hes-right-hed-have-to-call-abe716 | He's right. He'd have to call him. |
@@ -22225,6 +22230,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | okay-good-good-the-cops-are-4535eb | Okay good, good, the cops are here. Tell him. |
 | okay-he-says-one-sec-221f2f | Okay. He says one sec. |
 | okay-he-was-singing-i-swear-a9b910 | Okay, he was singing. I swear to God, he was singing two seconds ago. |
+| okay-hes-back-on-our-side-b63242 | Okay, he's back on our side. |
 | okay-hes-going-again-nice-stop-272af8 | Okay, he's going again. Nice stop, though. |
 | okay-hes-hit-a-house-by-28c714 | Okay, he's hit a house by the park. Can we get fire over here? |
 | okay-hes-hit-a-house-on-18e021 | Okay, he's hit a house on Main St. Can we get fire over here? |
@@ -22709,6 +22715,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | there-see-58391c | There. See? |
 | there-should-be-6de5c0 | There should be. |
 | there-was-a-name-on-it-6c801e | There was a name on it! |
+| there-was-a-sign-he-did-435506 | There was a sign. He did not read the sign. |
 | there-was-no-ice-3108b2 | There was no ice! |
 | there-was-no-line-7d9b5b | There was no line. |
 | there-were-two-briskets-at-four-b61354 | There were two briskets at four this morning. There is one now. Nobody's saying why. |
@@ -23028,6 +23035,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | wow-22e8e5 | Wow. |
 | write-down-that-im-not-surprised-e078bf | Write down that I'm not surprised. Underline it. |
 | wrong-bucket-wrong-bucket-1b5550 | Wrong bucket! Wrong bucket! |
+| wrong-side-hes-on-the-wrong-566007 | Wrong side! He's on the wrong side! |
 | yeah-a87f43 | Yeah. |
 | yeah-he-told-me-6f0f9a | Yeah, he told me. |
 | yeah-here-its-two-just-keep-66af16 | Yeah. Here. It's two, just keep it. |

@@ -131999,6 +131999,62 @@
    "k": "civilian/you-have-fun-035d44",
    "t": "You have fun?",
    "how": "flat"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/hes-cutting-through-thats-not-a-d63dbe",
+   "t": "He's cutting through! That's not a road!",
+   "how": "over the police radio, driving fast, excited"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/hes-pulled-in-is-he-parking-cdefdd",
+   "t": "He's pulled in. Is he parking? He's not parking.",
+   "how": "over the police radio, driving fast, excited"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/wrong-side-hes-on-the-wrong-566007",
+   "t": "Wrong side! He's on the wrong side!",
+   "how": "over the police radio, driving fast, excited"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/hes-in-the-other-lane-im-f6481e",
+   "t": "He's in the other lane. I'm not going in the other lane.",
+   "how": "over the police radio, driving fast, excited"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/hes-back-on-the-road-that-06ac54",
+   "t": "He's back on the road. That didn't even save him any time.",
+   "how": "over the police radio, dry, calming down"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/there-was-a-sign-he-did-435506",
+   "t": "There was a sign. He did not read the sign.",
+   "how": "over the police radio, dry, calming down"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/okay-hes-back-on-our-side-b63242",
+   "t": "Okay, he's back on our side.",
+   "how": "over the police radio, dry, calming down"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/did-you-see-that-i-closed-1ab913",
+   "t": "Did you see that? I closed my eyes.",
+   "how": "over the police radio, dry, calming down"
   }
  ]
 }

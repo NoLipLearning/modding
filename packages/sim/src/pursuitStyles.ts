@@ -1,4 +1,4 @@
-import type { Level } from '@ci/shared';
+import { levelGeometry, type Level } from '@ci/shared';
 import { DS, poseAt, railOf, sAtTime, type Rail, type SpikePoint } from './pursuitRail';
 import { pick } from './pursuitLines';
 import { CAR_HALF } from './vehicle';
@@ -175,12 +175,14 @@ function crossingBefore(level: Level, rail: Rail, upTo: number): number | null {
 const LAWN = { sides: [9.5, 8.5, 11, -9.5, -8.5, -11], over: 17, hold: [16, 12, 8, 4], v: 14, clear: 1.5 };
 /** The same through a parking lot: further in, slower, and tighter past what stands there. */
 const LOT = {
-  sides: [17, 15, 13, 12, 11, -11, -13, -15, -17],
-  over: 15,
-  hold: [20, 14, 8, 4],
-  v: 10,
+  sides: [13, 12, 15, -12, -13, -15, -11],
+  over: 11,
+  hold: [20, 12, 6],
+  v: 9,
   clear: 0.6,
   wide: 6,
+  /** How soon before the strip he is back on the road (m; a lawn needs more, it is faster). */
+  end: 6,
 };
 type Lawn = { from: number; to: number; side: number; over: number };
 const lawns = { grass: new WeakMap<Rail, Lawn | null>(), lot: new WeakMap<Rail, Lawn | null>() };
@@ -188,7 +190,8 @@ const lawns = { grass: new WeakMap<Rail, Lawn | null>(), lot: new WeakMap<Rail, 
 export function lawnFor(level: Level, rail: Rail, on: 'grass' | 'lot' = 'grass'): Lawn | null {
   const had = lawns[on].get(rail);
   if (had !== undefined) return had;
-  const boxes = [...level.solids, ...(level.buildings ?? []).map((b) => b.area)];
+  // (Walls of the places people walk into are not in the level's own list, only in its geometry.)
+  const boxes = [...levelGeometry(level).solids, ...(level.buildings ?? []).map((b) => b.area)];
   const things = level.props.flatMap((p) => {
     const q = (p.params ?? {}) as { w?: number; d?: number; h?: number };
     if ((p.pos.y ?? 0) > 2.2 || (q.h ?? 1) < 0.06) return [];
@@ -218,7 +221,11 @@ export function lawnFor(level: Level, rail: Rail, on: 'grass' | 'lot' = 'grass')
   let best: Lawn | null = null;
   look: for (const parks of grounds)
     for (const hold of holds)
-      for (let to = rail.sAt - 14; to > cornerBefore(rail) + hold + ease * 2 + 4; to -= 2)
+      for (
+        let to = rail.sAt - (on === 'lot' ? LOT.end : 14);
+        to > cornerBefore(rail) + hold + ease * 2 + 4;
+        to -= 2
+      )
         for (const side of sides) {
           const l = { from: to - hold - ease * 2, to, side, over: ease };
           let grass = 0;
@@ -245,7 +252,7 @@ const lawnSide = (l: Lawn, s: number) =>
 /** Every way into town crosses the railway in its first stretch (m from the start). */
 const RAILWAY = 26;
 /** On the wrong side: how far off the middle, how long getting there takes, and for how long (m). */
-const WRONG = { side: 1.75, over: 14, least: 55, most: 110 };
+const WRONG = { side: 1.75, over: 14, least: 45, most: 110 };
 const HIDE = { kerb: 2.9, past: -0.95, out: 1.35 };
 /** The rammer: bumper to bumper before he backs up (m), how hard he reverses, and what it does. */
 const RAM = { run: 7.2, a: 6.5, keep: 0.375, give: 0.625 };

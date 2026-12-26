@@ -1747,6 +1747,11 @@
  },
  {
   "voice": "civilian",
+  "key": "did-you-see-that-i-closed-1ab913",
+  "text": "Did you see that? I closed my eyes."
+ },
+ {
+  "voice": "civilian",
   "key": "did-you-try-one-yet-e77553",
   "text": "Did you try one yet?",
   "slots": [
@@ -4726,6 +4731,11 @@
  },
  {
   "voice": "civilian",
+  "key": "hes-back-on-the-road-that-06ac54",
+  "text": "He's back on the road. That didn't even save him any time."
+ },
+ {
+  "voice": "civilian",
   "key": "hes-banned-by-the-way-0958d2",
   "text": "He's banned, by the way.",
   "slots": [
@@ -4951,6 +4961,11 @@
   "slots": [
    "unit-13/pizza"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "hes-cutting-through-thats-not-a-d63dbe",
+  "text": "He's cutting through! That's not a road!"
  },
  {
   "voice": "civilian",
@@ -5330,6 +5345,11 @@
  },
  {
   "voice": "civilian",
+  "key": "hes-in-the-other-lane-im-f6481e",
+  "text": "He's in the other lane. I'm not going in the other lane."
+ },
+ {
+  "voice": "civilian",
   "key": "hes-in-the-substation-if-the-1d7aca",
   "text": "He's in the substation. If the lights go out, that's why."
  },
@@ -5499,6 +5519,11 @@
   "voice": "civilian",
   "key": "hes-past-you-hes-oh-oh-f32038",
   "text": "He's past you. He's, oh. Oh no."
+ },
+ {
+  "voice": "civilian",
+  "key": "hes-pulled-in-is-he-parking-cdefdd",
+  "text": "He's pulled in. Is he parking? He's not parking."
  },
  {
   "voice": "civilian",
@@ -14527,6 +14552,11 @@
  },
  {
   "voice": "civilian",
+  "key": "okay-hes-back-on-our-side-b63242",
+  "text": "Okay, he's back on our side."
+ },
+ {
+  "voice": "civilian",
   "key": "okay-hes-going-again-nice-stop-272af8",
   "text": "Okay, he's going again. Nice stop, though."
  },
@@ -17956,6 +17986,11 @@
  },
  {
   "voice": "civilian",
+  "key": "there-was-a-sign-he-did-435506",
+  "text": "There was a sign. He did not read the sign."
+ },
+ {
+  "voice": "civilian",
   "key": "there-was-no-ice-3108b2",
   "text": "There was no ice!",
   "slots": [
@@ -20185,6 +20220,11 @@
   "slots": [
    "fire/6"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "wrong-side-hes-on-the-wrong-566007",
+  "text": "Wrong side! He's on the wrong side!"
  },
  {
   "voice": "civilian",
