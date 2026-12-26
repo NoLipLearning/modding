@@ -139,7 +139,7 @@ export const BRAWL_WEARS: Record<string, { on: 'head'; make: () => THREE.Group }
 };
 /** Whatever sits on the hair and presses it flat. */
 export const PRESSES = (k: string): boolean =>
-  k === 'headlamp' || k === 'hat:bucket' || k === 'hat:hard' || k === 'coneHat';
+  k === 'headlamp' || k === 'hat:bucket' || k === 'hat:hard' || k === 'coneHat' || k === 'partyHat';
 
 /** Things that stand on end in a hand lie on the floor: how far up the middle of them is then. */
 export const LIES: Readonly<Record<string, number>> = {

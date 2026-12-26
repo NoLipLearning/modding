@@ -29,6 +29,7 @@ float lz(vec2 uv){float zn=texture2D(tDepth,uv).x*2.-1.;return 2.*uNear*uFar/(uF
    (flat ground at a grazing angle has none), relative to the nearer surface so distance does not matter. */
 /* Something all over the glass (sim muck.ts): blobs, drops and runs, with gaps to peep through. */
 uniform vec4 uMuck;
+uniform float uDust;
 float soft(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
 /* How thick it lies: big blobs thrown at the lens, small drops between, and runs coming down off them. */
@@ -58,6 +59,17 @@ vec2 muck(vec2 uv){
   float a=smoothstep(gone*.9,gone*.9+.12,h);
   float lit=(muckAt(p+vec2(-.006,.008))-h)*-6.;
   return vec2(a,clamp(.62+.3*h+lit,.3,1.25));
+}
+/* The same for powder: soft drifts with a grain in them, loose specks round the edges, and no shine. */
+vec2 powder(vec2 uv){
+  vec2 p=vec2(uv.x*uRes.x/uRes.y,uv.y);
+  float gone=1.-uMuck.w;
+  float drift=soft(p*2.6+4.)*.5+soft(p*6.3+11.)*.3+soft(p*17.)*.2;
+  float grain=soft(p*150.),fine=soft(p*320.+7.);
+  float thick=drift+.12*(1.-uv.y)-.36-gone*.7;
+  float a=smoothstep(-.06,.2,thick+(grain-.5)*.22);
+  float speck=step(.83+gone*.17,soft(p*70.+40.))*step(.25,drift);
+  return vec2(max(a,speck*.9),.8+.12*grain+.1*fine+.1*drift);
 }
 float outline(vec2 uv){
   vec2 t=uTexel;
@@ -190,7 +202,7 @@ void main(){
   c=mix(c,vec3(.32,0.,0.),clamp(uDamage,0.,1.)*e*.85);
   c+=beads*.22*min(1.,uWet*2.);
   c=mix(c,vec3(.36,.015,.02)*(.45+.8*l),lensBlood(vUv)*.88*(1.-uRecon));
-  if(uMuck.w>0.){vec2 m=muck(vUv);c=mix(c,uMuck.rgb*m.y,m.x*.97*(1.-uRecon));}
+  if(uMuck.w>0.){vec2 m=uDust>.5?powder(vUv):muck(vUv);c=mix(c,uMuck.rgb*m.y,m.x*.97*(1.-uRecon));}
   c*=1.-uFade;
   gl_FragColor=vec4(clamp(c,0.,1.),1.);
 }`;
@@ -272,6 +284,7 @@ export function createBodycamPass(
       uSmoke: { value: 0 },
       uSmokeCol: { value: new THREE.Color() },
       uMuck: { value: new THREE.Vector4() },
+      uDust: { value: 0 },
       uSmokeLens: { value: new THREE.Vector2() },
       uSmokeEye: { value: new THREE.Matrix4() },
       uCutFrom: { value: Array.from({ length: MAX_CUTS }, () => new THREE.Vector4()) },
@@ -345,6 +358,7 @@ export function createBodycamPass(
       const muck = p.recon ? null : p.muck;
       if (muck) (u.uMuck!.value as THREE.Vector4).set(...MUCK_COL[muck.what], muck.k);
       else (u.uMuck!.value as THREE.Vector4).w = 0;
+      u.uDust!.value = muck?.what === 'sugar' ? 1 : 0;
       u.uSmoke!.value = p.smoke ? 1 : 0;
       if (p.smoke) {
         u.uSmokeLens!.value = p.smoke.lens;

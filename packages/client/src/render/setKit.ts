@@ -19,6 +19,7 @@ import { FUEL_PIECES } from './fuelPlace';
 import { PLAZA_PIECES } from './plazaPlace';
 import { ODDBALL_PIECES } from './setOddball';
 import { PUMP_PIECES } from './pumpCallKit';
+import { DONUT_PIECES } from './donutKit';
 import { HOME_PIECES } from './homeKit';
 import { HILL_PIECES } from './hillPlace';
 import { RACCOON_PIECES } from './raccoonPlace';
@@ -384,6 +385,7 @@ const PIECES: Record<string, Make> = {
   ...FIRE_PIECES,
   ...PUMP_PIECES,
   ...HOME_PIECES,
+  ...DONUT_PIECES,
   ...DIAPER_PIECES,
   ...SLUMP_PIECES,
   ...RAIL_PIECES,

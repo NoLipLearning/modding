@@ -35,7 +35,11 @@ export function dyePuff(i: number, since: number): SmokePuff {
 
 export type DyeSmoke = { points: THREE.Points; update(since: number | null): void };
 
-export function createDyeSmoke(): DyeSmoke {
+/** `dark` and `light`: its shaded and its lit side, linear; the dye pack's pink when left out. */
+export function createDyeSmoke(
+  dark = new THREE.Color(0.34, 0.008, 0.1),
+  light = new THREE.Color(0.95, 0.07, 0.34),
+): DyeSmoke {
   const geo = new THREE.BufferGeometry();
   const at = new THREE.BufferAttribute(new Float32Array(PUFFS * 3), 3);
   // Size, how much is left, and a number of its own for its shape and shade.
@@ -43,7 +47,7 @@ export function createDyeSmoke(): DyeSmoke {
   geo.setAttribute('position', at);
   geo.setAttribute('look', look);
   const mat = new THREE.ShaderMaterial({
-    uniforms: { tall: { value: 720 } },
+    uniforms: { tall: { value: 720 }, dark: { value: dark }, light: { value: light } },
     vertexShader: `attribute vec3 look; uniform float tall; varying float vLeft; varying float vOwn;
       void main(){
         vec4 p = modelViewMatrix * vec4(position, 1.0);
@@ -53,7 +57,7 @@ export function createDyeSmoke(): DyeSmoke {
         vLeft = look.y * smoothstep(0.3, 1.3, -p.z);
         vOwn = look.z;
       }`,
-    fragmentShader: `varying float vLeft; varying float vOwn;
+    fragmentShader: `uniform vec3 dark; uniform vec3 light; varying float vLeft; varying float vOwn;
       void main(){
         vec2 c = gl_PointCoord * 2.0 - 1.0;
         float a = atan(c.y, c.x);
@@ -63,7 +67,7 @@ export function createDyeSmoke(): DyeSmoke {
         if (body * vLeft < 0.004) discard;
         // Lit from above, like everything else in the room.
         float lit = clamp(0.5 - c.y * 0.45 + (vOwn - 0.5) * 0.9, 0.0, 1.0);
-        gl_FragColor = vec4(mix(vec3(0.34, 0.008, 0.1), vec3(0.95, 0.07, 0.34), lit), body * vLeft);
+        gl_FragColor = vec4(mix(dark, light, lit), body * vLeft);
         #include <colorspace_fragment>
       }`,
     transparent: true,

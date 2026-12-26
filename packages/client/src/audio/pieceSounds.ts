@@ -48,6 +48,11 @@ export function createPieceSounds(): {
           sfx.boom(p.pos);
           sfx.fireOut(p.pos);
         }
+        // A lid that was stuck, and two pounds of powder.
+        else if (p.params?.model === 'pinkCase' && s.set === 'open') {
+          sfx.breadKnock(p.pos);
+          sfx.fireOut(p.pos);
+        }
         if (p.params?.model !== 'parkedCar') continue;
         if (s.set === 'flash') sfx.fob(p.pos);
         else if (s.set === 'shut') sfx.door(p.pos, 'door', false);

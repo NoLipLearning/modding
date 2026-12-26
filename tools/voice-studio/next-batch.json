@@ -909,6 +909,342 @@
  ],
  "lines": [
   {
+   "call": "donut-heist",
+   "who": "b-donut-heist-clerk",
+   "k": "civilian/did-he-just-take-a-cruller-0c2ea5",
+   "t": "Did he just take a cruller? He took a cruller."
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-pizza",
+   "k": "civilian/i-drove-here-in-the-snow-a6af27",
+   "t": "I drove here in the snow. It's one donut."
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-pizza",
+   "k": "civilian/what-its-a-tip-a4d566",
+   "t": "What? It's a tip."
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-pizza",
+   "k": "civilian/its-a-signature-its-one-signature-b82b84",
+   "t": "It's a signature. It's one signature."
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-pizza",
+   "k": "civilian/happy-birthday-donut-673896",
+   "t": "Happy birthday, Donut!"
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-pizza",
+   "k": "civilian/wow-in-front-of-everybody-7a70e1",
+   "t": "Wow. In front of everybody."
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-pizza",
+   "k": "civilian/on-eleven-larges-youre-a-good-10c968",
+   "t": "On eleven larges? You're a good cop."
+  },
+  {
+   "call": "donut-heist",
+   "who": "officer",
+   "k": "officer/zero-8b6fe7",
+   "t": "Zero."
+  },
+  {
+   "call": "donut-heist",
+   "who": "officer",
+   "k": "officer/twenty-percent-its-his-card-83bb6b",
+   "t": "Twenty percent. It's his card."
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-pizza",
+   "k": "civilian/there-and-theres-a-tip-line-70189f",
+   "t": "There. And there's a tip line."
+  },
+  {
+   "call": "donut-heist",
+   "who": "officer",
+   "k": "officer/give-it-here-f454c1",
+   "t": "Give it here"
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-pizza",
+   "k": "civilian/theres-a-police-report-going-on-9e90d4",
+   "t": "There's a police report going on and I'm the one with a deadline."
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-pizza",
+   "k": "civilian/not-without-a-signature-they-dock-5da8e9",
+   "t": "Not without a signature. They dock me."
+  },
+  {
+   "call": "donut-heist",
+   "who": "officer",
+   "k": "officer/you-can-go-f64350",
+   "t": "You can go"
+  },
+  {
+   "call": "donut-heist",
+   "who": "officer",
+   "k": "officer/give-me-the-pen-11b9fc",
+   "t": "Give me the pen"
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-pizza",
+   "k": "civilian/donut-567b2a",
+   "t": "Donut."
+  },
+  {
+   "call": "donut-heist",
+   "who": "officer",
+   "k": "officer/under-what-name-6079ce",
+   "t": "Under what name?"
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-pizza",
+   "k": "civilian/eleven-larges-the-rest-is-in-488f6f",
+   "t": "Eleven larges. The rest is in my car."
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-pizza",
+   "k": "civilian/ive-had-guns-at-the-door-1d1289",
+   "t": "I've had guns at the door before. They tip."
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-pizza",
+   "k": "civilian/i-read-it-it-said-donuts-97f71d",
+   "t": "I read it. It said donuts."
+  },
+  {
+   "call": "donut-heist",
+   "who": "officer",
+   "k": "officer/what-did-he-order-76ee16",
+   "t": "What did he order?"
+  },
+  {
+   "call": "donut-heist",
+   "who": "officer",
+   "k": "officer/read-the-room-man-e482cc",
+   "t": "Read the room, man"
+  },
+  {
+   "call": "donut-heist",
+   "who": "officer",
+   "k": "officer/ill-sign-for-it-d5b724",
+   "t": "I'll sign for it"
+  },
+  {
+   "call": "donut-heist",
+   "who": "s-donut-heist",
+   "k": "driver/theyre-fine-theyre-fine-theyre-just-3160fa",
+   "t": "They're fine! They're fine, they're just more donut now!"
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-clerk",
+   "k": "civilian/that-was-the-big-bag-i-cfe500",
+   "t": "That was the big bag. I just filled that."
+  },
+  {
+   "call": "donut-heist",
+   "who": "s-donut-heist",
+   "k": "driver/are-they-okay-27c712",
+   "t": "Are they okay?"
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-clerk",
+   "k": "civilian/you-have-to-punch-it-hang-2f8d1c",
+   "t": "You have to punch it. Hang on."
+  },
+  {
+   "call": "donut-heist",
+   "who": "officer",
+   "k": "officer/maam-open-the-case-c2d86d",
+   "t": "Ma'am, open the case"
+  },
+  {
+   "call": "donut-heist",
+   "who": "officer",
+   "k": "officer/open-the-case-deb-03cf78",
+   "t": "Open the case, Deb."
+  },
+  {
+   "call": "donut-heist",
+   "who": "s-donut-heist",
+   "k": "driver/my-house-is-gonna-love-you-a531b7",
+   "t": "My house is gonna love you guys."
+  },
+  {
+   "call": "donut-heist",
+   "who": "s-donut-heist",
+   "k": "driver/on-three-is-it-on-three-fee4c6",
+   "t": "On three! Is it on three, or after three?"
+  },
+  {
+   "call": "donut-heist",
+   "who": "s-donut-heist",
+   "k": "driver/pull-from-the-side-theres-six-524572",
+   "t": "Pull from the side! There's six in there!"
+  },
+  {
+   "call": "donut-heist",
+   "who": "s-donut-heist",
+   "k": "driver/no-no-no-no-5fca7c",
+   "t": "No. No, no, no."
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-clerk",
+   "k": "civilian/its-stuck-he-hit-it-and-1246cc",
+   "t": "It's stuck. He hit it and now it's stuck."
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-clerk",
+   "k": "civilian/okay-its-two-90c3c8",
+   "t": "Okay. It's two."
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-clerk",
+   "k": "civilian/thats-the-worst-part-he-had-39a38f",
+   "t": "That's the worst part. He had it on the whole time."
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-clerk",
+   "k": "civilian/fine-not-the-baguette-db1112",
+   "t": "Fine. Not the baguette."
+  },
+  {
+   "call": "donut-heist",
+   "who": "s-donut-heist",
+   "k": "driver/eleven-dollars-and-a-baguette-520844",
+   "t": "Eleven dollars and a baguette."
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-clerk",
+   "k": "civilian/theyre-two-each-0bed6d",
+   "t": "They're two each."
+  },
+  {
+   "call": "donut-heist",
+   "who": "s-donut-heist",
+   "k": "driver/eleven-dollars-d51545",
+   "t": "Eleven dollars!"
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-clerk",
+   "k": "civilian/whats-he-got-781907",
+   "t": "What's he got?"
+  },
+  {
+   "call": "donut-heist",
+   "who": "officer",
+   "k": "officer/theyre-not-in-the-register-deb-1b5363",
+   "t": "They're not in the register, Deb."
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-clerk",
+   "k": "civilian/id-have-to-ring-them-in-dfcc7c",
+   "t": "I'd have to ring them in."
+  },
+  {
+   "call": "donut-heist",
+   "who": "s-donut-heist",
+   "k": "driver/im-the-public-8717ea",
+   "t": "I'm the public!"
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-clerk",
+   "k": "civilian/there-are-six-left-for-the-c20525",
+   "t": "There are six left. For the public."
+  },
+  {
+   "call": "donut-heist",
+   "who": "officer",
+   "k": "officer/you-told-him-there-were-six-560556",
+   "t": "You told him there were six left"
+  },
+  {
+   "call": "donut-heist",
+   "who": "officer",
+   "k": "officer/sell-him-yours-e470a1",
+   "t": "Sell him yours"
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-clerk",
+   "k": "civilian/its-a-long-drive-56e9b5",
+   "t": "It's a long drive."
+  },
+  {
+   "call": "donut-heist",
+   "who": "s-donut-heist",
+   "k": "driver/six-ca3007",
+   "t": "Six?"
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-clerk",
+   "k": "civilian/those-are-mine-i-put-them-42f29b",
+   "t": "Those are mine. I put them aside at nine. For the drive home."
+  },
+  {
+   "call": "donut-heist",
+   "who": "s-donut-heist",
+   "k": "driver/theres-more-459f2d",
+   "t": "There's MORE?"
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-clerk",
+   "k": "civilian/im-deb-250bba",
+   "t": "I'm Deb."
+  },
+  {
+   "call": "donut-heist",
+   "who": "officer",
+   "k": "officer/whos-deb-a66397",
+   "t": "Who's Deb?"
+  },
+  {
+   "call": "donut-heist",
+   "who": "b-donut-heist-clerk",
+   "k": "civilian/he-had-it-on-when-he-fd97ab",
+   "t": "He had it on when he hit the counter."
+  },
+  {
+   "call": "donut-heist",
+   "who": "s-donut-heist",
+   "k": "driver/i-took-it-off-nobody-listens-f661de",
+   "t": "I took it off. Nobody listens to you in it."
+  },
+  {
+   "call": "donut-heist",
+   "who": "officer",
+   "k": "officer/is-this-your-hat-e6c71f",
+   "t": "Is this your hat?"
+  },
+  {
    "call": "bank-heist",
    "who": "b-bank-heist-manager",
    "k": "civilian/she-took-the-pen-she-took-87a24f",
