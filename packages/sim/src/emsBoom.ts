@@ -9,7 +9,7 @@ import { medicSay } from './emsCare';
 import { hurtCritter } from './critters';
 import { burning, lightFire } from './fires';
 import { hurtDog } from './k9Hurt';
-import { radio } from './mission';
+import { say } from './dialogue/floor';
 import { createRng } from './rng';
 import { carPoint, outOf } from './vehicle';
 import type { Vehicle, World } from './types';
@@ -37,6 +37,9 @@ export const LEAST = 14;
 const FLOOR_HP = 12;
 /** The wreck is towed once nobody is looking and it is out, after this long (s). */
 const TOW_S = 40;
+
+/** The bang gets a moment to itself before dispatch says it (s). */
+const BEAT = 0.8;
 
 /** Whether the one that was called at `n` goes up, for this chance of it. */
 export const blowsUp = (seed: number, n: number, chance: number): boolean =>
@@ -73,6 +76,11 @@ export function updateBooms(world: World): void {
   for (const car of world.cars.slice()) {
     if (car.wreck !== undefined) {
       const age = world.t - car.wreck;
+      if (car.news && age >= BEAT) {
+        // Whatever dispatch was in the middle of can wait: this is the news.
+        say(world, { type: 'radio', text: car.news, urgent: true }, { how: 'cut' });
+        delete car.news;
+      }
       const lit = world.fires?.some((f) => f.on === car.id && burning(f));
       if (age > TOW_S && !lit && !inSight(world, car.pos, 90)) world.cars.splice(world.cars.indexOf(car), 1);
       continue;
@@ -144,5 +152,5 @@ function goUp(world: World, car: Vehicle): void {
   }
   const lit = lightFire(world, { x: car.pos.x, y: 2.1, z: car.pos.z, size: 0.9, cause: 'car' });
   if (lit) lit.on = car.id;
-  radio(world, RADIO[f.say]!);
+  car.news = RADIO[f.say]!;
 }

@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { createWorld, emptyInput, issueCommand, POSES, step, type World } from '../src/index';
 import { onFoot } from '../src/carHit';
 import { AWAY, BLAST, blowsUp, BOOM, LEAST } from '../src/emsBoom';
+import { radio } from '../src/mission';
 import { carPoint, doorsOf, reachableSeat } from '../src/vehicle';
 import { CATALOG } from '../test/content';
 
@@ -89,6 +90,29 @@ describe('an ambulance that blows up', () => {
     w.officer.pos = carPoint(van(w)!, { x: 7, z: 0 });
     expect(run(w, 30, () => has(w, 'emsBoom'))).toBe(true);
     expect(gone(wreck(w)!.pos)).toBeGreaterThan(LEAST);
+  });
+
+  test('dispatch breaks off whatever they were saying and has the joke out a beat after the bang', () => {
+    const w = hurt(1);
+    expect(run(w, 150, () => !!van(w)?.fuse)).toBe(true);
+    // A busy radio: something always being said and more waiting behind it.
+    const old = 'Unit 12, the Sergeant is watching your feed live. He says make contact with the driver.';
+    let next = 0;
+    run(w, 40, () => {
+      if (w.t > next) {
+        radio(w, old);
+        next = w.t + 2;
+      }
+      return has(w, 'emsBoom');
+    });
+    const bang = w.events.find((e) => e.type === 'emsBoom')!.t;
+    run(w, 2);
+    const joke = w.events.find((e) => e.type === 'radio' && e.t >= bang && /Medic 7/.test(e.text));
+    expect(joke, 'said within two seconds').toBeDefined();
+    expect(joke!.t - bang).toBeGreaterThan(0.5);
+    expect(joke!.t - bang).toBeLessThan(1.2);
+    expect(joke).toMatchObject({ urgent: true });
+    expect(w.events.some((e) => e.type === 'cutOff' && e.radio && Math.abs(e.t - joke!.t) < 0.05)).toBe(true);
   });
 
   test('everybody near it goes over and gets up again; nobody dies of it', () => {

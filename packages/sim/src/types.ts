@@ -877,6 +877,8 @@ export type Vehicle = {
     end?: true;
   };
   wreck?: number;
+  /** What dispatch has to say about it, a beat after the bang. */
+  news?: string;
   /** Seconds a player has driven it into a wall without getting anywhere (see `unstick`). */
   stuck?: number;
   /** Nose (1) or tail (-1) first in the hole in the road: how far in, and how long its driver has pulled the other way (see `roadwork.ts`). */
