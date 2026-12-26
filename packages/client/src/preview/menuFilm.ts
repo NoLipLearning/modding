@@ -306,7 +306,7 @@ async function chase(): Promise<Scene> {
   const truck = new THREE.Group();
   const suv = new THREE.Group();
   scene.add(truck, suv);
-  buildCar({ x: 0, y: 0, z: 0 }, { color: 0x6f7478, type: 'pickup', plate: 'KPL-4410' }, truck);
+  const hers = buildCar({ x: 0, y: 0, z: 0 }, { color: 0x6f7478, type: 'pickup', plate: 'KPL-4410' }, truck);
   const patrol = buildCar({ x: 0, y: 0, z: 0 }, { color: 0x101216, police: true, headOn: true, type: 'patrolSuv', plate: 'HC-0012' }, suv); // prettier-ignore
   const her = person(GRANDMA, [0, 0], 0);
   const cop = person(COP, [0, 0], 0);
@@ -320,6 +320,7 @@ async function chase(): Promise<Scene> {
     secs: 11,
     tick(t) {
       const z = z0 + PACE * t;
+      for (const c of [hers, patrol]) c.roll?.(z - (truck.position.z || z));
       truck.position.set(x0, 0, z);
       suv.position.set(x0, 0, z - 7.2);
       her.put(x0 + 0.42, z + 0.15, 0);

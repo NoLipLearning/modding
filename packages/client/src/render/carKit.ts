@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
+/** A pair of wheels that turns: its parts are kept under `key:material`, its middle is `r` up and at `z`. */
+export type Axle = { key: string; r: number; z: number };
+
 /**
  * A bag of baked parts, merged per material key: a car is built from a handful of merged meshes
  * (one per material) instead of a few hundred boxes, and the merged geometry is shared by every
@@ -8,6 +11,17 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
  */
 export class Kit {
   readonly parts = new Map<string, THREE.BufferGeometry[]>();
+
+  readonly axles: Axle[] = [];
+  private on = '';
+
+  /** Whatever `draw` adds belongs to a pair of wheels and turns with them (wheels.ts). */
+  axle(a: Axle, draw: () => void): void {
+    if (!this.axles.some((o) => o.key === a.key)) this.axles.push(a);
+    this.on = `${a.key}:`;
+    draw();
+    this.on = '';
+  }
 
   put(key: string, geo: THREE.BufferGeometry, m?: THREE.Matrix4): void {
     let g = geo.index ? geo.toNonIndexed() : geo;
@@ -17,8 +31,9 @@ export class Kit {
     for (const name of Object.keys(g.attributes))
       if (!['position', 'normal', 'uv'].includes(name)) g.deleteAttribute(name);
     g = g.clone();
-    let list = this.parts.get(key);
-    if (!list) this.parts.set(key, (list = []));
+    const at = this.on + key;
+    let list = this.parts.get(at);
+    if (!list) this.parts.set(at, (list = []));
     list.push(g);
   }
 

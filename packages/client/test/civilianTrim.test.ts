@@ -21,7 +21,8 @@ test('civilian details stay batched and share the cached body, including with a 
 });
 test('cruiser keeps its separate shell, wheels and door', () => {
   const { body, door } = carGeometry('sedan', true);
-  expect(body.rim).toBeDefined();
+  expect(body['F:rim']).toBeDefined();
+  expect(body['B:rim']).toBeDefined();
   expect(body.details).toBeUndefined();
   expect(body.fabric).toBeUndefined();
   expect(door.lining).toBeUndefined();

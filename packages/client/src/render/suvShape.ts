@@ -212,10 +212,12 @@ function wheels(k: Kit): void {
   // Black steel wheels with a small bright cap.
   for (const s of [-1, 1])
     for (const wz of WHEELS) {
-      k.cyl('rubber', 0.36, 0.24, 18, s * 0.84, 0.36, wz);
-      k.cyl('trim', 0.24, 0.25, 14, s * 0.845, 0.36, wz);
-      for (let i = 0; i < 5; i++) k.box('dark', 0.02, 0.4, 0.05, s * 0.97, 0.36, wz, (i * Math.PI) / 5);
-      k.cyl('rim', 0.07, 0.03, 10, s * 0.975, 0.36, wz);
+      k.axle({ key: wz > 0 ? 'F' : 'B', r: 0.36, z: wz }, () => {
+        k.cyl('rubber', 0.36, 0.24, 18, s * 0.84, 0.36, wz);
+        k.cyl('trim', 0.24, 0.25, 14, s * 0.845, 0.36, wz);
+        for (let i = 0; i < 5; i++) k.box('dark', 0.02, 0.4, 0.05, s * 0.97, 0.36, wz, (i * Math.PI) / 5);
+        k.cyl('rim', 0.07, 0.03, 10, s * 0.975, 0.36, wz);
+      });
     }
 }
 

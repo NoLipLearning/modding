@@ -1,7 +1,7 @@
 import { civilianTrim, wheelFace } from './civilianTrim';
 import * as THREE from 'three';
 import { CAR_ROOF } from '@ci/sim';
-import { Kit } from './carKit';
+import { Kit, type Axle } from './carKit';
 import { FOOTWELL, underCar } from './footwell';
 import { suvParts, suvRearDoor, SUV_REAR_DOOR, SUV_ROOF } from './suvShape';
 import { TRUCK_DOOR, truckDoor, truckParts } from './truckShape';
@@ -235,19 +235,20 @@ function carParts(k: Kit, type: TrafficType, police: boolean): void {
     for (const z of [0.85, BPILLAR, -1.32]) k.box('trim', 0.014, 0.6, 0.014, s * 0.952, 0.66, z);
   }
   // Wheels: tyre, rim, dark spokes and a bright cap, outer face only.
-  for (const wx of [-0.86, 0.86])
-    for (const wz of [1.45, sp.rw]) {
-      const s = Math.sign(wx);
-      k.cyl('rubber', 0.34, 0.24, police ? 10 : 16, wx, 0.34, wz);
-      if (!police) {
-        wheelFace(k, type, s, wz);
-        continue;
-      }
-      k.cyl('rim', 0.22, 0.25, 10, wx + s * 0.005, 0.34, wz);
-      for (let i = 0; i < 5; i++)
-        k.box('trim', 0.02, 0.4, 0.045, wx + s * 0.13, 0.34, wz, (i * Math.PI) / 5, 0, 0);
-      k.cyl('chrome', 0.075, 0.03, 8, wx + s * 0.135, 0.34, wz);
-    }
+  const wheel = (s: number, wz: number) => {
+    const wx = s * 0.86;
+    k.cyl('rubber', 0.34, 0.24, 16, wx, 0.34, wz);
+    if (!police) return wheelFace(k, type, s, wz);
+    k.cyl('rim', 0.22, 0.25, 10, wx + s * 0.005, 0.34, wz);
+    for (let i = 0; i < 5; i++)
+      k.box('trim', 0.02, 0.4, 0.045, wx + s * 0.13, 0.34, wz, (i * Math.PI) / 5, 0, 0);
+    k.cyl('chrome', 0.075, 0.03, 8, wx + s * 0.135, 0.34, wz);
+  };
+  for (const [key, z] of [
+    ['F', 1.45],
+    ['B', sp.rw],
+  ] as const)
+    k.axle({ key, r: 0.34, z }, () => [-1, 1].forEach((s) => wheel(s, z)));
   if (police) {
     // Light bar (red on the driver's side, blue on the other), push bar, spotlight and antenna.
     k.box('dark', 1.34, 0.05, 0.34, 0, roof + 0.025, -0.2);
@@ -275,6 +276,8 @@ export type CarGeo = {
   door: Record<string, THREE.BufferGeometry>;
   /** The patrol SUV's right rear door, about its own hinge. */
   rearDoor?: Record<string, THREE.BufferGeometry>;
+  /** Its wheels: the parts are in `body`, under the axle's key. */
+  axles: Axle[];
 };
 const cache = new Map<string, CarGeo>();
 
@@ -308,7 +311,7 @@ export function carGeometry(type: CarType, police: boolean): CarGeo {
     const fixedR = k3.build();
     for (const [k4, g] of Object.entries(fixed)) body[`L:${k4}`] = g;
     for (const [k4, g] of Object.entries(fixedR)) body[`R:${k4}`] = g;
-    c = { body, door };
+    c = { body, door, axles: k.axles };
     if (type === 'patrolSuv') {
       const kr = new Kit();
       suvRearDoor(kr, -1, V(0, 0, 0));

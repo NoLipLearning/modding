@@ -108,16 +108,18 @@ function wheels(k: Kit): void {
     ] as const) {
       const x = s * (HW - wide / 2);
       const face = s * (HW + 0.005);
-      k.cyl('rubber', R, wide, 20, x, R, wz);
-      k.cyl('trim', R - 0.05, wide + 0.02, 20, x, R, wz);
-      k.cyl('chrome', 0.25, 0.03, 18, face, R, wz);
-      k.cyl('dark', 0.19, 0.035, 18, face, R, wz);
-      k.cyl('chrome', 0.1, 0.07, 12, face + s * 0.01, R, wz);
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2;
-        k.cyl('chrome', 0.018, 0.045, 6, face + s * 0.01, R + Math.cos(a) * 0.15, wz + Math.sin(a) * 0.15);
-        k.box('chrome', 0.028, 0.09, 0.05, face, R + Math.cos(a) * 0.205, wz + Math.sin(a) * 0.205, a);
-      }
+      k.axle({ key: wz > 0 ? 'F' : 'B', r: R, z: wz }, () => {
+        k.cyl('rubber', R, wide, 20, x, R, wz);
+        k.cyl('trim', R - 0.05, wide + 0.02, 20, x, R, wz);
+        k.cyl('chrome', 0.25, 0.03, 18, face, R, wz);
+        k.cyl('dark', 0.19, 0.035, 18, face, R, wz);
+        k.cyl('chrome', 0.1, 0.07, 12, face + s * 0.01, R, wz);
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          k.cyl('chrome', 0.018, 0.045, 6, face + s * 0.01, R + Math.cos(a) * 0.15, wz + Math.sin(a) * 0.15);
+          k.box('chrome', 0.028, 0.09, 0.05, face, R + Math.cos(a) * 0.205, wz + Math.sin(a) * 0.205, a);
+        }
+      });
       k.put(
         'trim',
         new THREE.TorusGeometry(wz > 0 ? 0.47 : 0.49, 0.028, 6, 18, Math.PI),

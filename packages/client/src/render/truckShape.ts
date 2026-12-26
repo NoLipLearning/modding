@@ -159,18 +159,20 @@ export function truckParts(k: Kit): void {
         new THREE.TorusGeometry(ARCH + 0.01, 0.035, 4, 10, Math.PI),
         new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(s * 0.96, 0.5, wz),
       );
-      k.cyl('rubber', 0.42, 0.27, 18, s * 0.86, 0.42, wz);
-      k.cyl('dark', 0.29, 0.275, 14, s * 0.862, 0.42, wz);
-      k.cyl('rim', 0.09, 0.3, 8, s * 0.862, 0.42, wz);
-      for (let i = 0; i < 6; i++) {
-        const a = (i * Math.PI) / 3;
-        k.box('rim', 0.03, 0.2, 0.09, s * 0.99, 0.42 + Math.cos(a) * 0.17, wz + Math.sin(a) * 0.17, a);
-      }
-      k.put(
-        'rim',
-        new THREE.TorusGeometry(0.275, 0.025, 4, 16),
-        new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(s * 0.99, 0.42, wz),
-      );
+      k.axle({ key: wz === WF ? 'F' : 'B', r: 0.42, z: wz }, () => {
+        k.cyl('rubber', 0.42, 0.27, 18, s * 0.86, 0.42, wz);
+        k.cyl('dark', 0.29, 0.275, 14, s * 0.862, 0.42, wz);
+        k.cyl('rim', 0.09, 0.3, 8, s * 0.862, 0.42, wz);
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3;
+          k.box('rim', 0.03, 0.2, 0.09, s * 0.99, 0.42 + Math.cos(a) * 0.17, wz + Math.sin(a) * 0.17, a);
+        }
+        k.put(
+          'rim',
+          new THREE.TorusGeometry(0.275, 0.025, 4, 16),
+          new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(s * 0.99, 0.42, wz),
+        );
+      });
     }
   }
 }
