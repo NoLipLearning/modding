@@ -1,7 +1,9 @@
 import { BACKUP_HINT, makeBrain } from './brain';
 import { CHEST_Y } from './skeleton';
 import { dist2d, type CommandId, type Vec3 } from '@ci/shared';
-import { doorSegment } from './doors';
+import { shutDoorCrossing } from './doors';
+import { ambushAt, doorToWatch } from './driver/headedOff';
+import { openDoors } from './walk';
 import { doorToHold } from './stickyDoors';
 import { copBarks, type CopBarks } from './copBarks';
 import { canTakedown } from './interactions';
@@ -299,26 +301,6 @@ function wayRound(world: World, from: Vec3, to: Vec3): number {
   return Math.max(0, far - dist2d(from, to) - 3);
 }
 
-/** Where (0-1 along a to b) the walk a to b runs into a door that is shut, or null. */
-function shutDoorCrossing(world: World, a: Vec3, b: Vec3): number | null {
-  let best: number | null = null;
-  (world.level.doors ?? []).forEach((def, i) => {
-    const st = world.doors[i];
-    if (!st || st.open || Math.abs(st.angle) > 0.3) return;
-    const [p, q] = doorSegment(def, st.angle);
-    const rx = b.x - a.x;
-    const rz = b.z - a.z;
-    const sx = q.x - p.x;
-    const sz = q.z - p.z;
-    const den = rx * sz - rz * sx;
-    if (Math.abs(den) < 1e-9) return;
-    const t = ((p.x - a.x) * sz - (p.z - a.z) * sx) / den;
-    const u = ((p.x - a.x) * rz - (p.z - a.z) * rx) / den;
-    if (t >= 0 && t <= 1 && u >= -0.05 && u <= 1.05 && (best === null || t < best)) best = t;
-  });
-  return best;
-}
-
 function newBrain(world: World, phase: BackupBrain['phase']): BackupBrain {
   return {
     phase,
@@ -477,6 +459,8 @@ function moveTo(
   }
   while (brain.path.length > 1 && dist2d(o.pos, brain.path[0]!) < 0.5) brain.path.shift();
   const next = brain.path[0]!;
+  // A shut door in his way: he opens it. A locked one stays shut.
+  if (shutDoorCrossing(world, o.pos, next) !== null) openDoors(world, o.pos);
   const dx = next.x - o.pos.x;
   const dz = next.z - o.pos.z;
   const l = Math.hypot(dx, dz) || 1;
@@ -583,7 +567,8 @@ export function backupInput(world: World, o: Officer): PlayerInput {
   input.pitch = Math.atan2(chest.y - eye.y, Math.max(0.5, dist));
 
   const done = d.state === 'cuffed' || d.state === 'down';
-  const hold = doorToHold(world);
+  const watch = doorToWatch(world, leadOfficer(world).pos);
+  const hold = doorToHold(world) ?? (watch && { at: watch });
   const threat = d.gunOut || (d.knifeOut && d.state === 'armed');
   const meCuffing = humanOfficers(world).some(
     (x) => x.cuffProg > 0 || (x.alive && dist2d(x.pos, d.pos) < 1.6),
@@ -618,6 +603,9 @@ export function backupInput(world: World, o: Officer): PlayerInput {
       input.interact = true;
       input.move = { x: 0, z: 0 };
     } else moveTo(world, o, brain, input, d.pos, 1.3);
+  } else if (d.state === 'flee' && ambushAt(world, o.pos)) {
+    // He is coming out of this very door: stand still and let him.
+    input.weapon = 0;
   } else if (d.state === 'flee') {
     input.weapon = 0;
     moveTo(world, o, brain, input, d.pos, 0.8);
