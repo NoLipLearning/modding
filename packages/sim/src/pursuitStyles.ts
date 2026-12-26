@@ -175,9 +175,9 @@ function crossingBefore(level: Level, rail: Rail, upTo: number): number | null {
 const LAWN = { sides: [9.5, 8.5, 11, -9.5, -8.5, -11], over: 17, hold: [16, 12, 8, 4], v: 14, clear: 1.5 };
 /** The same through a parking lot: further in, slower, and tighter past what stands there. */
 const LOT = {
-  sides: [15, 14, -11, -13, 11, 10, -10],
+  sides: [17, 15, 13, 12, 11, -11, -13, -15, -17],
   over: 15,
-  hold: [14, 8, 4],
+  hold: [20, 14, 8, 4],
   v: 10,
   clear: 0.6,
   wide: 6,
@@ -195,13 +195,17 @@ export function lawnFor(level: Level, rail: Rail, on: 'grass' | 'lot' = 'grass')
     return [{ x: p.pos.x, z: p.pos.z, r: Math.max(q.w ?? 0.8, q.d ?? 0.8) / 2 }];
   });
   const paved = (level.surfaces ?? []).map((s) => s.area);
-  // (Pavements are as good as concrete, but nobody parks on one.)
-  const parks = (level.surfaces ?? [])
+  const within = (p: { x: number; z: number }) => (a: (typeof paved)[number]) =>
+    p.x > a.minX && p.x < a.maxX && p.z > a.minZ && p.z < a.maxZ;
+  // (Pavements are as good as concrete, but nobody parks on one. Paving with trees is a square,
+  // with benches and a statue: he only cuts across that when there is no parking lot on his way.)
+  const wide = (level.surfaces ?? [])
     .filter((s) => s.kind === 'concrete' || s.kind === 'gravel')
     .map((s) => s.area)
     .filter((a) => Math.min(a.maxX - a.minX, a.maxZ - a.minZ) > LOT.wide);
-  const within = (p: { x: number; z: number }) => (a: (typeof paved)[number]) =>
-    p.x > a.minX && p.x < a.maxX && p.z > a.minZ && p.z < a.maxZ;
+  const square = (a: (typeof paved)[number]) =>
+    level.props.some((q) => q.kind === 'tree' && within(q.pos)(a));
+  const grounds = on === 'lot' ? [wide.filter((a) => !square(a)), wide.filter(square)] : [[]];
   const { sides, over: ease, hold: holds, clear } = on === 'lot' ? LOT : LAWN;
   const pad = CAR_HALF.x + clear;
   const free = (x: number, z: number) =>
@@ -212,23 +216,24 @@ export function lawnFor(level: Level, rail: Rail, on: 'grass' | 'lot' = 'grass')
       return on === 'lot' ? Math.hypot(dx, dz) > pad : dx > pad || dz > pad;
     }) && things.every((o) => Math.hypot(x - o.x, z - o.z) > o.r + pad);
   let best: Lawn | null = null;
-  look: for (const hold of holds)
-    for (let to = rail.sAt - 14; to > cornerBefore(rail) + hold + ease * 2 + 4; to -= 2)
-      for (const side of sides) {
-        const l = { from: to - hold - ease * 2, to, side, over: ease };
-        let grass = 0;
-        let ok = true;
-        for (let s = l.from; ok && s <= l.to; s += 1) {
-          const p = placeOf(rail, { s, v: 0, side: lawnSide(l, s), lean: 0 });
-          const off = Math.abs(lawnSide(l, s));
-          if (off > 2.5 && !free(p.x, p.z)) ok = false;
-          if (off > 2.5 && (on === 'lot' ? parks.some(within(p)) : !paved.some(within(p)))) grass += 1;
+  look: for (const parks of grounds)
+    for (const hold of holds)
+      for (let to = rail.sAt - 14; to > cornerBefore(rail) + hold + ease * 2 + 4; to -= 2)
+        for (const side of sides) {
+          const l = { from: to - hold - ease * 2, to, side, over: ease };
+          let grass = 0;
+          let ok = true;
+          for (let s = l.from; ok && s <= l.to; s += 1) {
+            const p = placeOf(rail, { s, v: 0, side: lawnSide(l, s), lean: 0 });
+            const off = Math.abs(lawnSide(l, s));
+            if (off > 2.5 && !free(p.x, p.z)) ok = false;
+            if (off > 2.5 && (on === 'lot' ? parks.some(within(p)) : !paved.some(within(p)))) grass += 1;
+          }
+          if (ok && grass >= (on === 'lot' ? 8 : 10)) {
+            best = l;
+            break look;
+          }
         }
-        if (ok && grass >= (on === 'lot' ? 8 : 10)) {
-          best = l;
-          break look;
-        }
-      }
   lawns[on].set(rail, best);
   return best;
 }
@@ -237,6 +242,8 @@ const lawnSide = (l: Lawn, s: number) =>
     ? over(s, l.from, l.from + l.over, 0, l.side)
     : over(s, l.to - l.over, l.to, l.side, 0);
 
+/** Every way into town crosses the railway in its first stretch (m from the start). */
+const RAILWAY = 26;
 /** On the wrong side: how far off the middle, how long getting there takes, and for how long (m). */
 const WRONG = { side: 1.75, over: 14, least: 55, most: 110 };
 const HIDE = { kerb: 2.9, past: -0.95, out: 1.35 };
@@ -263,7 +270,8 @@ function build(level: Level, rail: Rail, style: Style, units: number): Plan | nu
     const late = rail.sAt - 12 - straight - 6 >= WRONG.least;
     const to = late ? rail.sAt - 12 : straight - 12;
     const turn = Math.max(0, ...rail.legs.map((l) => l.s).filter((s) => s < to));
-    const from = Math.max(turn + 12, to - WRONG.most);
+    // (Past the railway first: the gate across that lane is always down.)
+    const from = Math.max(turn + (turn > 0 ? 12 : RAILWAY), to - WRONG.most);
     if (to - from < WRONG.least) return null;
     const side = (s: number) =>
       s < to - WRONG.over

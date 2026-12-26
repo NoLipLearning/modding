@@ -127,14 +127,14 @@ export const PURSUIT_LINES: Record<Cue, Record<string, string[]>> = {
   },
   lot1: {
     'Unit 14': [
-      "He's in the parking lot! He's cutting through!",
-      "He's in the lot. Is he parking? He's not parking.",
+      "He's cutting through! That's not a road!",
+      "He's pulled in. Is he parking? He's not parking.",
     ],
   },
   lot2: {
     'Unit 14': [
       "He's back on the road. That didn't even save him any time.",
-      'That sign said customers only.',
+      'There was a sign. He did not read the sign.',
     ],
   },
   wrong1: {
