@@ -47,6 +47,17 @@ describe('off the floor', () => {
     vi.stubGlobal('document', { createElement: el, createElementNS: el });
   });
 
+  // Found while filming the stretcher (Dec 25): lifted back out of the ground, everybody the ambulance had taken
+  // was still lying where it left.
+  it('somebody taken away by the ambulance is not put back on the ground', () => {
+    const h = person({});
+    h.root.position.set(0, -20, 0);
+    h.applyLivePose(POSES.down, { t: 1, x: 0, z: 0, yaw: 0, voice: 0, lookAt: null } as never);
+    h.update(1);
+    h.root.updateMatrixWorld(true);
+    expect(h.pivots.hips!.getWorldPosition(new THREE.Vector3()).y).toBeLessThan(-15);
+  });
+
   it('the fallen lie on the ground, not in it, whatever their build', () => {
     const falls = Object.values(RagdollStylesSchema.parse(styles)) as Parameters<typeof createRagdoll>[2][];
     const all = new Map<string, number[]>();

@@ -755,7 +755,7 @@ export type Frame = {
       body?: LimpBody;
     }[];
     /** `up`: how far its wheels are off the ground. `deck`: how high the mattress is above them. */
-    gurney: { pos: Vec3; yaw: number; up?: number; deck: number; load?: boolean } | null;
+    gurney: { pos: Vec3; yaw: number; up?: number; tilt?: number; deck: number; load?: boolean } | null;
     /** The open bag beside the patient, and the defibrillator. */
     kit?: { x: number; z: number; yaw: number; defib?: true };
     /** What has been put on the patient, and who that is: `bandage` is the part of them (see `HIT_PARTS`). */

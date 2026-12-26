@@ -6,7 +6,7 @@ import { NO_BODY, type BodyFit } from './bodyFit';
 import { createCarry, inFist, penInLeft, type Carry, type WornOn } from './carryKit';
 import { createMateTools, type MateTools } from './worldTools';
 import * as THREE from 'three';
-import { bendOut, FOOT_POINTS, HAND_POINTS, liftOut, lollOver, SHIN_POINTS } from './offFloor';
+import { bendClear, bendOut, FOOT_POINTS, HAND_POINTS, liftOut, lollOver, SHIN_POINTS } from './offFloor';
 import { createTip, deepIn, solidsBy, tipUp } from './offWalls';
 import { groundY } from './terrain';
 import type { Build, Hairdo, Hat, Outfit, Sex } from '@ci/shared';
@@ -751,8 +751,12 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   /** The last thing that is done to a pose or a fall: the hands (and limp feet) lie on the ground, not in it. */
   const offFloor = (limp: boolean) => {
     const low = limp || liftOut(pivots);
+    // Somebody on their feet has `clearArms` for this.
+    if (limp) hips.updateWorldMatrix(true, false);
+    const near = limp ? solidsBy(_near.setFromMatrixPosition(hips.matrixWorld)) : [];
     for (const a of [L, R]) {
       a.el.updateWorldMatrix(true, false);
+      bendClear(a.el, a.hand.position, a.hand.quaternion, HAND_POINTS[a === L ? 'L' : 'R'], near);
       bendOut(a.el, a.hand.position, a.hand.quaternion, HAND_POINTS[a === L ? 'L' : 'R']);
     }
     if (!low) return;
@@ -762,6 +766,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         bendOut(l.hip, l.knee.position, l.knee.quaternion, SHIN_POINTS);
       }
       l.knee.updateWorldMatrix(true, false);
+      bendClear(l.knee, ANKLE, steps.ankles[i as 0 | 1], FOOT_POINTS, near);
       bendOut(l.knee, ANKLE, steps.ankles[i as 0 | 1], FOOT_POINTS);
     });
     setAnkles();

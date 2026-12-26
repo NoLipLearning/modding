@@ -1,5 +1,5 @@
 import { dist2d, wrapAngle, type Vec3 } from '@ci/shared';
-import { ahead, clearance, goTo, GURNEY_REACH, settle, standable, type Medic } from './emsCrew';
+import { ahead, clearance, cotReach, goTo, GURNEY_REACH, settle, standable, type Medic } from './emsCrew';
 import { DECK_HIGH, DECK_LOW, medicSay } from './emsCare';
 import { ease, medicPose, type MedicAct } from './emsPose';
 import type { EmsCall } from './ems';
@@ -260,7 +260,7 @@ export function rollOut(e: EmsCall, car: Vehicle | undefined): void {
 /** The stretcher is where its pusher is, unless they have let go of it. */
 export function follow(e: EmsCall, b: Medic, car: Vehicle | undefined): void {
   if (!e.gurney.visible || !e.grip) return;
-  e.gurney.pos = { x: b.pos.x + Math.sin(b.yaw) * GURNEY_REACH, y: 0, z: b.pos.z + Math.cos(b.yaw) * GURNEY_REACH }; // prettier-ignore
+  e.gurney.pos = { ...ahead(b.pos, b.yaw, cotReach(e.gurney.tilt)), y: 0 };
   e.gurney.yaw = b.yaw;
   if (car && (e.phase === 'board' || !e.out)) threshold(e, car);
   else {

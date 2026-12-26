@@ -3,11 +3,12 @@
 import { P, POSES, applyImpulse, createRagdoll, createRng, forwardKinematics } from '@ci/sim';
 import { createWorld, ragdollSkeleton, startRagdoll, stepRagdoll, updateRagdollFollow } from '@ci/sim';
 import type { Ragdoll } from '@ci/sim';
-import { RagdollStylesSchema, type Box } from '@ci/shared';
+import { RagdollStylesSchema, levelGeometry, type Box } from '@ci/shared';
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import styles from '../../../content/physics/ragdoll.json';
 import { CATALOG } from '../../sim/test/content';
+import { setWalls } from '../src/render/offWalls';
 import { createHumanView, type HumanColors } from '../src/render/humanView';
 
 const BOUNDS = { minX: -40, maxX: 40, minZ: -40, maxZ: 40 };
@@ -102,6 +103,59 @@ describe('falls stay clear', () => {
       }
     });
   });
+
+  // Eric's yes, Dec 25: "Feet and hands in furniture". The deepest was 15 cm: a foot in a table, and one in a chair.
+  it('hands and shoes bend out of the furniture somebody fell beside', () => {
+    const level = CATALOG.levels['apartment']!;
+    const all = levelGeometry(level).colliders;
+    const low = (b: Box) => b.center.y - b.half.y;
+    const kit = all.filter(
+      (b) => b.tag?.startsWith('furniture') && Math.abs(low(b)) < 0.12 && b.half.y > 0.15 && b.half.y < 0.6,
+    );
+    setWalls(level);
+    const h = person({});
+    const rng = createRng(4);
+    const v = new THREE.Vector3();
+    let falls = 0;
+    const sunk: string[] = [];
+    for (let i = 0; i < 160 && falls < 50; i++) {
+      const c = kit[Math.floor(rng.range(0, kit.length))]!;
+      const a = rng.range(0, 6.28);
+      const x = c.center.x + Math.sin(a) * (c.half.x + 0.45);
+      const z = c.center.z + Math.cos(a) * (c.half.z + 0.45);
+      const by = (b: Box, r: number) =>
+        Math.abs(b.center.x - x) < b.half.x + r && Math.abs(b.center.z - z) < b.half.z + r;
+      const near = all.filter((b) => by(b, 3));
+      if (near.some((b) => by(b, 0.25) && low(b) < 1.4 && b.center.y + b.half.y > 0.1)) continue;
+      falls++;
+      const sk = forwardKinematics(POSES.idle, { x, y: 0, z }, rng.range(0, 6.28));
+      const rd = createRagdoll(sk, sk, FALLS[i % FALLS.length]!);
+      applyImpulse(rd, [P.head, P.neck, P.pelvis][i % 3]!, { x: -Math.sin(a), y: 0.1, z: -Math.cos(a) }, 4);
+      const wide = { minX: -400, maxX: 400, minZ: -400, maxZ: 400 };
+      for (let k = 0; k < 200 && !rd.sleeping; k++) stepRagdoll(rd, 1 / 30, k / 30, near, wide, rng);
+      h.applySkeleton(ragdollSkeleton(rd), 1);
+      h.root.updateMatrixWorld(true);
+      for (const part of ['handL', 'handR', 'kneeL', 'kneeR'] as const) {
+        let deep = 0;
+        h.pivots[part]!.traverseVisible((o) => {
+          const m = o as THREE.Mesh;
+          if (!m.isMesh) return;
+          const n = m.geometry.attributes.position!.count;
+          for (let j = 0; j < n; j += Math.max(1, n >> 6)) {
+            m.localToWorld(m.getVertexPosition(j, v));
+            for (const { center: q, half: r } of near)
+              deep = Math.max(
+                deep,
+                Math.min(r.x - Math.abs(v.x - q.x), r.y - Math.abs(v.y - q.y), r.z - Math.abs(v.z - q.z)),
+              );
+          }
+        });
+        if (deep > 0.085) sunk.push(`${part} ${deep.toFixed(2)}, fall ${i} by ${c.tag}`);
+      }
+    }
+    expect(falls).toBe(50);
+    expect(sunk).toEqual([]);
+  }, 30000);
 
   it('two people down on the very same spot come to lie on each other, and at rest', () => {
     for (let i = 0; i < 4; i++) {

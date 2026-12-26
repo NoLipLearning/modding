@@ -6,7 +6,8 @@ import { geometryNow } from './stopCar';
 import { FALLS, bodyFrame, clearPerson, dropPerson, hitAgain, type Blow, type Weapon } from './bodies';
 import { aboutPerson, dist2d, wrapAngle, type Vec3, type Zone } from '@ci/shared';
 import { makeRoom } from './personalSpace';
-import { POSES } from './skeleton';
+import { BODY_SCALE, hipHeight, POSES } from './skeleton';
+import { STAND_UP_LINE, standUp } from './cotPath';
 import { planLane, walkInPoint, type Lane } from './backup';
 import { doorDistance } from './doors';
 import { findPath } from './nav';
@@ -18,6 +19,7 @@ import {
   ARRIVE,
   doing,
   goTo,
+  cotLift,
   GURNEY_REACH,
   cotDepth,
   cotIn,
@@ -69,7 +71,7 @@ import {
 import { radio } from './mission';
 import { eyeOf } from './player';
 import { lineOfSight } from './raycast';
-import { AMBULANCE_HALF, carPoint, clearOfPeople, newCar, outOf } from './vehicle';
+import { AMBULANCE_HALF, carPoint, clearOfPeople, collideCars, newCar, outOf } from './vehicle';
 import { DT, type Frame, type Vehicle, type World } from './types';
 
 /**
@@ -112,8 +114,8 @@ export type EmsCall = {
   lane?: Lane | null;
   /** 0 is in charge of the patient; 1 drives, and has the stretcher. */
   medics: Medic[];
-  /** `up`: how far its wheels are off the ground. `deck`: how high the mattress is above them. */
-  gurney: { pos: Vec3; yaw: number; visible: boolean; up: number; deck: number };
+  /** `up`: how far its wheels are off the ground. `deck`: how high the mattress is above them. `tilt`: stood on its foot end this far, till `stay` at least. */
+  gurney: { pos: Vec3; yaw: number; visible: boolean; up: number; deck: number; tilt?: number; stay?: number; said?: true }; // prettier-ignore
   /** Medic 1 has hold of the stretcher: it goes where they go. */
   grip: boolean;
   /** Who they are seeing to: 'driver' (the main suspect), 'extra1', a civilian's id, 'walker:3'... */
@@ -289,7 +291,12 @@ export function updateEms(world: World): void {
     e.phase !== 'board' &&
     !(pusher.cot?.way && pusher.cot.goal === pusher.goal)
   )
-    steerCot(world, pusher, was);
+    steerCot(world, pusher, was, e.gurney.tilt);
+  if (pusher && was && e.gurney.visible) standUp(world, pusher, was);
+  if (e.gurney.tilt && e.held && !e.gurney.said) {
+    e.gurney.said = true;
+    medicSay(world, STAND_UP_LINE);
+  }
   if (pusher) follow(e, pusher, car);
   // Their partner is in the way of it as it swings: they hold it there until they have stepped clear.
   // Nor is it pushed into the partner's back: from there it is near enough (Eric, Dec 24: they stood in each other).
@@ -312,7 +319,7 @@ export function updateEms(world: World): void {
     (e.medics[1]!.goal?.moved.stuck ?? 0) < 3 &&
     !e.medics[0]!.gone &&
     !e.medics[0]!.seat &&
-    (into || (e.phase === 'wheel' && inGurney(e.medics[0]!.pos, e.gurney)))
+    (into || (e.phase !== 'load' && e.phase !== 'board' && inGurney(e.medics[0]!.pos, e.gurney)))
   ) {
     // prettier-ignore
     Object.assign(e.medics[1]!, was);
@@ -358,6 +365,7 @@ export function updateEms(world: World): void {
       // No room to get out of its way: he waits rather than walk on into it.
       if (i === 0 && stood && cotDepth(m.pos, e.gurney) > Math.max(0, cotDepth(stood, e.gurney)))
         Object.assign(m.pos, stood);
+      collideCars(world, m.pos, 0.2);
     });
 }
 
@@ -396,7 +404,15 @@ function offPatient(world: World, e: EmsCall): void {
 /** Whoever is on the stretcher goes where it goes. */
 function onCot(world: World, e: EmsCall): void {
   const g = e.gurney;
-  layOn(world, e.patient!, g.pos, g.up + g.deck, wrapAngle(g.yaw + Math.PI), ON_COT);
+  const a = g.tilt ?? 0;
+  if (!a) return layOn(world, e.patient!, g.pos, g.up + g.deck, wrapAngle(g.yaw + Math.PI), ON_COT);
+  // Stood up with it: turned about its foot wheels, belts and all.
+  const pose = ON_COT.slice();
+  pose[1]! += a;
+  const r = g.deck + hipHeight(ON_COT[0]!) * BODY_SCALE;
+  const at = ahead(g.pos, g.yaw, (0.22 - r) * Math.sin(a));
+  const up = cotLift(g.deck, a) + r * Math.cos(a) - hipHeight(ON_COT[0]!) * BODY_SCALE;
+  layOn(world, e.patient!, at, up, wrapAngle(g.yaw + Math.PI), pose);
 }
 
 function setPhase(world: World, e: EmsCall, phase: EmsCall['phase'], part = 0): void {
@@ -958,7 +974,7 @@ export function emsFrame(world: World, e: EmsCall): NonNullable<Frame['ems']> {
       ];
     }),
     gurney: e.gurney.visible
-      ? { pos: { ...e.gurney.pos }, yaw: e.gurney.yaw, ...(e.gurney.up ? { up: cm(e.gurney.up) } : {}), deck: cm(e.gurney.deck ?? DECK_HIGH), ...(e.held && !e.lift ? { load: true } : {}) } // prettier-ignore
+      ? { pos: { ...e.gurney.pos }, yaw: e.gurney.yaw, ...(e.gurney.up ? { up: cm(e.gurney.up) } : {}), ...(e.gurney.tilt ? { tilt: cm(e.gurney.tilt) } : {}), deck: cm(e.gurney.deck ?? DECK_HIGH), ...(e.held && !e.lift ? { load: true } : {}) } // prettier-ignore
       : null,
     ...(e.kit ? { kit: { ...e.kit } } : {}),
     ...(e.on ? { on: { ...e.on } } : {}),
