@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildCatalog } from '@ci/shared';
 import {
   addOfficer,
+  clinging,
   callEnding,
   computeReview,
   createWorld,
@@ -13,7 +14,9 @@ import {
   snapshot,
   stateHash,
   step,
+  stepAll,
   toRecording,
+  useHint,
   type PlayerInput,
   type World,
 } from '../src/index';
@@ -250,5 +253,86 @@ describe('the raccoon flood', () => {
     expect(b.critters!.list.map((c) => [c.id, c.st, c.x, c.z])).toEqual(
       a.critters!.list.map((c) => [c.id, c.st, c.x, c.z]),
     );
+  });
+});
+
+/** Puts everybody together behind the house and lets them come. */
+function crewOf(n: number, seed = 1): World {
+  const w = make(seed);
+  for (let i = 1; i < n; i++) addOfficer(w);
+  const at = { x: 0, z: -10 };
+  w.officers.forEach((o, i) =>
+    Object.assign(o.pos, { x: at.x + (i % 2) * 1.5, z: at.z + (i > 1 ? 1.5 : 0) }),
+  );
+  w.mission.flags.push('flood');
+  return w;
+}
+const all = (w: World, each: (i: number) => Partial<PlayerInput> = () => ({})) =>
+  stepAll(
+    w,
+    w.officers.map((_o, i) => ({ ...emptyInput(w, i), ...each(i) })),
+  );
+const heal = (w: World) => w.officers.forEach((o) => (o.hp = 100));
+const held = (w: World) => w.officers.findIndex((_o, i) => clinging(w, i));
+
+describe('the raccoons and a crew', () => {
+  it('brings more of them for every extra officer, and no more alone', () => {
+    const totals = [1, 2, 3, 4].map((n) => {
+      const w = crewOf(n);
+      all(w);
+      return w.critters!.total;
+    });
+    expect(totals).toEqual([96, 118, 140, 162]);
+  });
+
+  it('has one hang on to an officer until somebody else pulls it off', () => {
+    const w = crewOf(2, 3);
+    for (let i = 0; i < 30 * 60 && held(w) < 0; i++) {
+      heal(w);
+      all(w);
+    }
+    const who = held(w);
+    expect(who).toBeGreaterThanOrEqual(0);
+    const mate = 1 - who;
+    const c = clinging(w, who)!;
+    // His own fists don't reach it, and it goes where he goes.
+    const see = (i: number) => {
+      w.officer = w.officers[i]!;
+      const hint = useHint(w);
+      w.officer = w.officers[0]!;
+      return hint;
+    };
+    expect(see(who)).toMatch(/raccoon on you/);
+    const at = w.officers[who]!.pos;
+    Object.assign(w.officers[mate]!.pos, { x: at.x + 1, z: at.z });
+    expect(see(mate)).toMatch(/Pull the raccoon off/);
+    for (let i = 0; i < 30; i++) all(w, (k) => (k === who ? { shove: i === 3, punch: i > 10 } : {}));
+    expect(c.st).toBe('cling');
+    expect(Math.hypot(c.x - w.officers[who]!.pos.x, c.z - w.officers[who]!.pos.z)).toBeLessThan(0.5);
+    const { x, z } = w.officers[who]!.pos;
+    Object.assign(w.officers[mate]!.pos, { x: x + 1, z });
+    all(w, (k) => (k === mate ? { interact: true } : {}));
+    expect(clinging(w, who)).toBeUndefined();
+    expect(w.events.some((e) => e.type === 'critterOff' && e.who === who)).toBe(true);
+  });
+
+  it('drops off by itself in the end, and never hangs on to anybody alone', () => {
+    const w = crewOf(2, 5);
+    let on = 0;
+    let longest = 0;
+    for (let i = 0; i < 30 * 70; i++) {
+      heal(w);
+      all(w);
+      on = held(w) >= 0 ? on + 1 : 0;
+      longest = Math.max(longest, on);
+    }
+    expect(longest).toBeGreaterThan(30 * 5);
+    expect(longest).toBeLessThan(30 * 12);
+    const solo = crewOf(1, 5);
+    for (let i = 0; i < 30 * 70; i++) {
+      heal(solo);
+      all(solo);
+      expect(held(solo)).toBe(-1);
+    }
   });
 });

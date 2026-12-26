@@ -1265,6 +1265,16 @@ export function createPlay(d: PlayDeps) {
       case 'critterWave':
         raccoonEvent(e);
         break;
+      case 'critterOn':
+        if (!mine(e)) break;
+        chest.rattle(1);
+        sfx.voice(['officer_hurt'], undefined, 0.9, 0.8);
+        break;
+      case 'critterOff':
+        // Your arm goes out for it; the one it was on feels it go.
+        if (mine(e)) shoveAt = e.t;
+        if (e.who === (net ? net.me : 0)) chest.rattle(0.8);
+        break;
       case 'critterBite':
         raccoonEvent(e);
         if (!mine(e)) break;
