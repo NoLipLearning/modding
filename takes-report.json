@@ -1,0 +1,1042 @@
+[
+ {
+  "clip": "cast/s-data-center/driver/a-normal-amount-235e7e",
+  "text": "A normal amount.",
+  "force": -6.55,
+  "hz": 109,
+  "tilt": -11.5,
+  "seconds": 0.96,
+  "seed": 142360462,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/a-normal-amount-for-a-building-3a5b4d",
+  "text": "A normal amount. For a building.",
+  "force": -6.81,
+  "hz": 125,
+  "tilt": -13.2,
+  "seconds": 2.56,
+  "seed": 1126908763,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/aah-my-eyes-i-need-water-911a00",
+  "text": "Aah! My eyes! I need water! We have water!",
+  "force": 1.83,
+  "hz": 324,
+  "tilt": 1.9,
+  "seconds": 3.52,
+  "seed": 3094290347,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/s-data-center/driver/aah-oh-my-god-im-on-052586",
+  "text": "Aah! Oh my God! I'm on your side!",
+  "force": 2.61,
+  "hz": 300,
+  "tilt": 5.5,
+  "seconds": 2.72,
+  "seed": 2090488451,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/aah-you-shot-me-i-called-90fc46",
+  "text": "Aah! You shot me? I called you!",
+  "force": 1.65,
+  "hz": 300,
+  "tilt": 2.7,
+  "seconds": 3.14,
+  "seed": 647738002,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/are-you-dead-please-dont-be-e4bb81",
+  "text": "Are you dead? Please don't be dead!",
+  "force": -1.45,
+  "hz": 286,
+  "tilt": -5.9,
+  "seconds": 3.04,
+  "seed": 3197264446,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/s-data-center/driver/can-i-do-that-oh-yeah-266430",
+  "text": "Can I do that? Oh. Yeah, it's in the contract.",
+  "force": -3.79,
+  "hz": 158,
+  "tilt": -5.9,
+  "seconds": 3.68,
+  "seed": 642835710,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/can-i-finish-this-first-its-f7b8ee",
+  "text": "Can I finish this first? It's a chat with Legal.",
+  "force": -3.63,
+  "hz": 124,
+  "tilt": -3.6,
+  "seconds": 2.88,
+  "seed": 1495602390,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/can-you-not-film-the-sign-234968",
+  "text": "Can you not film the sign?",
+  "force": -5.94,
+  "hz": 125,
+  "tilt": -10.6,
+  "seconds": 1.92,
+  "seed": 1877990108,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/did-yours-go-off-mine-went-44d666",
+  "text": "Did yours go off? Mine went off. It says the trial's over and it wants a card.",
+  "force": -4.06,
+  "hz": 132,
+  "tilt": -5.3,
+  "seconds": 5.76,
+  "seed": 102708619,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/everybody-i-get-letters-882c98",
+  "text": "Everybody? I get letters.",
+  "force": -3.71,
+  "hz": 150,
+  "tilt": -5.2,
+  "seconds": 2.08,
+  "seed": 468535172,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/for-you-nothing-i-think-the-7eafff",
+  "text": "For you? Nothing. I think the water comes back.",
+  "force": -4.87,
+  "hz": 145,
+  "tilt": -8.4,
+  "seconds": 3.68,
+  "seed": 1377141698,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/get-off-the-roof-2de027",
+  "text": "Get off the roof!",
+  "force": -2.56,
+  "hz": 182,
+  "tilt": -3.5,
+  "seconds": 1.44,
+  "seed": 3414343870,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/hang-on-im-getting-an-email-0e1533",
+  "text": "Hang on, I'm getting an email.",
+  "force": -5.8,
+  "hz": 150,
+  "tilt": -11.5,
+  "seconds": 1.6,
+  "seed": 463443169,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/here-they-come-some-of-those-308a66",
+  "text": "Here they come. Some of those are carrying something.",
+  "force": -4.23,
+  "hz": 153,
+  "tilt": -7.0,
+  "seconds": 2.88,
+  "seed": 1544226625,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/here-we-have-a-tracking-thing-5e40dc",
+  "text": "Here, we have a tracking thing. It's a free trial. It puts triangles on them.",
+  "force": -2.51,
+  "hz": 179,
+  "tilt": -3.2,
+  "seconds": 5.28,
+  "seed": 436807986,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/hi-kip-im-the-site-manager-e595dd",
+  "text": "Hi. Kip. I'm the site manager. Are there more of you coming?",
+  "force": -3.88,
+  "hz": 156,
+  "tilt": -6.1,
+  "seconds": 5.28,
+  "seed": 3136156786,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/i-called-you-guys-967365",
+  "text": "I called you guys!",
+  "force": 1.68,
+  "hz": 333,
+  "tilt": 0.9,
+  "seconds": 1.28,
+  "seed": 220127744,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/i-can-put-in-a-ticket-2b2d05",
+  "text": "I can put in a ticket.",
+  "force": -5.09,
+  "hz": 130,
+  "tilt": -8.3,
+  "seconds": 1.44,
+  "seed": 1776243908,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/i-cant-id-have-to-ask-86ca51",
+  "text": "I can't. I'd have to ask Legal.",
+  "force": -2.73,
+  "hz": 158,
+  "tilt": -2.7,
+  "seconds": 2.08,
+  "seed": 1062557018,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/i-cant-shoot-at-them-legal-9a014f",
+  "text": "I can't shoot at them. Legal says it's an aircraft. But there's a gun cabinet. I'm not supposed to know about the cabinet.",
+  "force": -2.82,
+  "hz": 200,
+  "tilt": -5.3,
+  "seconds": 6.56,
+  "seed": 1205188605,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/i-dont-think-it-knows-its-ed75ee",
+  "text": "I don't think it knows. It's just doing a really good job.",
+  "force": -5.17,
+  "hz": 124,
+  "tilt": -8.2,
+  "seconds": 4.0,
+  "seed": 2597548054,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/i-dont-think-thats-in-the-6dce7c",
+  "text": "I don't think that's in the contract.",
+  "force": -4.73,
+  "hz": 114,
+  "tilt": -6.4,
+  "seconds": 1.92,
+  "seed": 3788052895,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/i-dont-think-you-can-do-3da3fe",
+  "text": "I don't think you can do that on a roof.",
+  "force": -5.48,
+  "hz": 113,
+  "tilt": -8.6,
+  "seconds": 2.08,
+  "seed": 1380043997,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/i-got-it-i-pulled-the-859412",
+  "text": "I got it! I pulled the plug! I pulled a few plugs!",
+  "force": 0.94,
+  "hz": 343,
+  "tilt": -1.8,
+  "seconds": 4.0,
+  "seed": 353063360,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/s-data-center/driver/i-have-a-badge-it-just-86ebfd",
+  "text": "I have a badge. It just opens doors.",
+  "force": -3.68,
+  "hz": 156,
+  "tilt": -5.5,
+  "seconds": 2.73,
+  "seed": 3115029302,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/i-sign-for-that-one-please-cda524",
+  "text": "I sign for that one. Please don't lose that one.",
+  "force": -5.59,
+  "hz": 132,
+  "tilt": -9.9,
+  "seconds": 2.56,
+  "seed": 3977944769,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/i-threw-up-in-the-elevator-7bce96",
+  "text": "I threw up in the elevator. I'm good.",
+  "force": -4.66,
+  "hz": 169,
+  "tilt": -9.1,
+  "seconds": 2.24,
+  "seed": 1149963140,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/i-went-to-school-for-lighting-bf0f8a",
+  "text": "I went to school for lighting.",
+  "force": -5.15,
+  "hz": 161,
+  "tilt": -10.2,
+  "seconds": 1.76,
+  "seed": 1179290364,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/ill-be-calm-when-theres-less-25b6e2",
+  "text": "I'll be calm when there's less of them.",
+  "force": -5.05,
+  "hz": 119,
+  "tilt": -7.6,
+  "seconds": 1.76,
+  "seed": 609110862,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/im-breathing-it-smells-like-diesel-0d7a8d",
+  "text": "I'm breathing. It smells like diesel.",
+  "force": -5.22,
+  "hz": 150,
+  "tilt": -9.8,
+  "seconds": 2.88,
+  "seed": 2566618723,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/im-calm-this-is-me-calm-47ff64",
+  "text": "I'm calm. This is me calm.",
+  "force": -5.88,
+  "hz": 115,
+  "tilt": -9.9,
+  "seconds": 3.04,
+  "seed": 1013834381,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/im-getting-my-badge-for-the-0c2a86",
+  "text": "I'm getting my badge. For the door.",
+  "force": -4.39,
+  "hz": 146,
+  "tilt": -7.1,
+  "seconds": 2.56,
+  "seed": 482293674,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/im-going-inside-045e1b",
+  "text": "I'm going inside!",
+  "force": -0.24,
+  "hz": 279,
+  "tilt": -1.9,
+  "seconds": 1.12,
+  "seed": 1915980978,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/s-data-center/driver/im-gonna-have-to-run-that-a5fae7",
+  "text": "I'm gonna have to run that by somebody.",
+  "force": -5.49,
+  "hz": 128,
+  "tilt": -9.4,
+  "seconds": 1.92,
+  "seed": 2448651392,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/im-not-supposed-to-say-it-c31d4f",
+  "text": "I'm not supposed to say. It writes emails. And then it reads them, for the other person.",
+  "force": -3.99,
+  "hz": 154,
+  "tilt": -6.3,
+  "seconds": 4.96,
+  "seed": 2685354507,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/im-not-supposed-to-say-people-d7a6eb",
+  "text": "I'm not supposed to say. People ask it if their mole is bad. That's about half.",
+  "force": -3.1,
+  "hz": 138,
+  "tilt": -2.8,
+  "seconds": 5.12,
+  "seed": 3290851378,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/im-not-supposed-to-say-pictures-97dfc1",
+  "text": "I'm not supposed to say. Pictures of dogs, mostly. Dogs with jobs.",
+  "force": -3.54,
+  "hz": 119,
+  "tilt": -3.0,
+  "seconds": 5.28,
+  "seed": 3505695595,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/is-that-it-is-it-over-cf0949",
+  "text": "Is that it? Is it over?",
+  "force": -3.81,
+  "hz": 190,
+  "tilt": -7.7,
+  "seconds": 1.92,
+  "seed": 926541824,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/is-that-on-my-mom-watches-60ec63",
+  "text": "Is that on? My mom watches these.",
+  "force": -3.97,
+  "hz": 162,
+  "tilt": -6.7,
+  "seconds": 2.72,
+  "seed": 960472306,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/is-that-one-is-that-a-3df2d1",
+  "text": "Is that one? Is that a bird?",
+  "force": -4.03,
+  "hz": 179,
+  "tilt": -7.8,
+  "seconds": 2.4,
+  "seed": 3491459865,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/it-gets-hot-in-there-c48ff6",
+  "text": "It gets hot in there.",
+  "force": -2.68,
+  "hz": 164,
+  "tilt": -2.9,
+  "seconds": 1.28,
+  "seed": 2423653275,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/it-writes-emails-and-then-it-36c346",
+  "text": "It writes emails. And then it reads them, for the other person.",
+  "force": -5.03,
+  "hz": 122,
+  "tilt": -7.7,
+  "seconds": 5.12,
+  "seed": 2128387370,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/its-a-granola-bar-sorry-im-f4053b",
+  "text": "It's a granola bar. Sorry. I'm stressed.",
+  "force": -4.12,
+  "hz": 128,
+  "tilt": -5.3,
+  "seconds": 3.52,
+  "seed": 4085723402,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/its-four-thousand-a-month-i-fe2dc4",
+  "text": "It's four thousand a month. I can sign for fifty.",
+  "force": -4.27,
+  "hz": 146,
+  "tilt": -6.7,
+  "seconds": 3.68,
+  "seed": 3893912691,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/its-getting-warm-in-there-it-06c258",
+  "text": "It's getting warm in there! It can't be warm!",
+  "force": -0.02,
+  "hz": 316,
+  "tilt": -3.2,
+  "seconds": 2.4,
+  "seed": 4191812126,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/its-my-phone-its-buzzing-ef4279",
+  "text": "It's my phone. It's buzzing.",
+  "force": -4.39,
+  "hz": 147,
+  "tilt": -7.1,
+  "seconds": 2.56,
+  "seed": 210128337,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/its-running-downstairs-row-forty-one-e67551",
+  "text": "It's running downstairs. Row forty-one. They're on the good plan.",
+  "force": -3.59,
+  "hz": 190,
+  "tilt": -7.1,
+  "seconds": 4.08,
+  "seed": 1624498288,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/its-so-quiet-ive-never-heard-c018b9",
+  "text": "It's so quiet. I've never heard it be quiet.",
+  "force": -4.4,
+  "hz": 135,
+  "tilt": -6.5,
+  "seconds": 3.76,
+  "seed": 1458710860,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/legals-gonna-want-a-copy-of-119546",
+  "text": "Legal's gonna want a copy of that.",
+  "force": -3.57,
+  "hz": 132,
+  "tilt": -3.8,
+  "seconds": 1.92,
+  "seed": 464859171,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/me-and-a-guy-on-tuesdays-8faa69",
+  "text": "Me. And a guy on Tuesdays.",
+  "force": -5.21,
+  "hz": 94,
+  "tilt": -6.7,
+  "seconds": 2.56,
+  "seed": 2706456684,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/me-and-a-guy-on-tuesdays-d31e39",
+  "text": "Me. And a guy on Tuesdays. He does the filters.",
+  "force": -4.3,
+  "hz": 148,
+  "tilt": -6.9,
+  "seconds": 3.68,
+  "seed": 1821362815,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/my-moms-really-mad-about-her-7f3a54",
+  "text": "My mom's really mad about her garden, but she can't fly those.",
+  "force": -3.44,
+  "hz": 150,
+  "tilt": -4.4,
+  "seconds": 4.48,
+  "seed": 2654545327,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/ninety-percent-its-on-the-sign-661049",
+  "text": "Ninety percent. It's on the sign.",
+  "force": -4.06,
+  "hz": 132,
+  "tilt": -5.3,
+  "seconds": 2.56,
+  "seed": 85237175,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/ninety-percent-its-on-the-sign-c14cc3",
+  "text": "Ninety percent. It's on the sign. They wanted it bigger.",
+  "force": -3.86,
+  "hz": 150,
+  "tilt": -5.7,
+  "seconds": 5.12,
+  "seed": 2839988478,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/no-i-heard-you-i-just-ec4f49",
+  "text": "No, I heard you. I just don't get it.",
+  "force": -3.87,
+  "hz": 154,
+  "tilt": -5.9,
+  "seconds": 3.04,
+  "seed": 3321265200,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/no-im-on-shift-82131e",
+  "text": "No, I'm on shift.",
+  "force": -3.37,
+  "hz": 120,
+  "tilt": -2.6,
+  "seconds": 1.6,
+  "seed": 4289560190,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/no-theres-a-copy-in-ohio-906baf",
+  "text": "No, there's a copy in Ohio.",
+  "force": -3.43,
+  "hz": 126,
+  "tilt": -3.1,
+  "seconds": 2.4,
+  "seed": 535706113,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/not-all-of-it-ninety-percent-fca60f",
+  "text": "Not all of it. Ninety percent. But we try to recycle it, it's on the tanks.",
+  "force": -3.18,
+  "hz": 169,
+  "tilt": -4.7,
+  "seconds": 5.12,
+  "seed": 1774568458,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/not-the-generators-those-are-leased-91843f",
+  "text": "Not the generators! Those are leased!",
+  "force": 1.67,
+  "hz": 381,
+  "tilt": -1.7,
+  "seconds": 3.04,
+  "seed": 1687367897,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/s-data-center/driver/oh-oh-god-thats-them-north-bae27d",
+  "text": "Oh. Oh God, that's them. North side.",
+  "force": -3.51,
+  "hz": 160,
+  "tilt": -5.2,
+  "seconds": 4.0,
+  "seed": 1164513607,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/oh-okay-i-can-put-that-4196fe",
+  "text": "Oh. Okay. I can put that in the report.",
+  "force": -4.48,
+  "hz": 136,
+  "tilt": -6.8,
+  "seconds": 3.68,
+  "seed": 1818817284,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/oh-okay-is-that-for-them-0530db",
+  "text": "Oh. Okay. Is that for them?",
+  "force": -4.07,
+  "hz": 138,
+  "tilt": -5.6,
+  "seconds": 2.72,
+  "seed": 2001395388,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/okay-god-okay-cef0bd",
+  "text": "Okay! God! Okay!",
+  "force": 2.79,
+  "hz": 333,
+  "tilt": 4.3,
+  "seconds": 3.04,
+  "seed": 88111444,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/s-data-center/driver/okay-i-mean-i-couldnt-but-de9dc6",
+  "text": "Okay. I mean, I couldn't. But okay.",
+  "force": -4.05,
+  "hz": 151,
+  "tilt": -6.3,
+  "seconds": 3.68,
+  "seed": 1835572082,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/okay-im-okay-56d6ab",
+  "text": "Okay. I'm okay.",
+  "force": -3.33,
+  "hz": 154,
+  "tilt": -4.3,
+  "seconds": 1.6,
+  "seed": 4090675108,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/okay-im-sorry-i-dont-know-505487",
+  "text": "Okay! I'm sorry! I don't know why!",
+  "force": 2.15,
+  "hz": 333,
+  "tilt": 2.3,
+  "seconds": 2.56,
+  "seed": 1452286928,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/okay-its-a-long-walk-its-52b031",
+  "text": "Okay. It's a long walk. It's a really long building. Okay, I'm going.",
+  "force": -4.78,
+  "hz": 135,
+  "tilt": -7.6,
+  "seconds": 5.44,
+  "seed": 3843775726,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/okay-no-thats-good-im-glad-402d7a",
+  "text": "Okay. No, that's good. I'm glad you said it.",
+  "force": -3.95,
+  "hz": 128,
+  "tilt": -4.8,
+  "seconds": 3.41,
+  "seed": 686520857,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/okay-no-thats-okay-thats-one-ed0f68",
+  "text": "Okay. No, that's, okay. That's one.",
+  "force": -3.76,
+  "hz": 152,
+  "tilt": -5.5,
+  "seconds": 4.8,
+  "seed": 285200209,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/okay-oh-my-god-okay-1363ec",
+  "text": "Okay. Oh my God. Okay.",
+  "force": -2.88,
+  "hz": 188,
+  "tilt": -4.8,
+  "seconds": 2.29,
+  "seed": 1664409196,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/okay-okay-im-down-4cdc1e",
+  "text": "Okay! Okay. I'm down.",
+  "force": 0.43,
+  "hz": 308,
+  "tilt": -1.4,
+  "seconds": 1.92,
+  "seed": 3227635815,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/okay-that-makes-sense-f70249",
+  "text": "Okay. That makes sense.",
+  "force": -3.9,
+  "hz": 120,
+  "tilt": -4.2,
+  "seconds": 2.4,
+  "seed": 485551437,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/okay-that-ones-really-loud-theres-0c9a5d",
+  "text": "Okay. That one's really loud. There's more bullets in the crate.",
+  "force": -3.92,
+  "hz": 121,
+  "tilt": -4.3,
+  "seconds": 3.84,
+  "seed": 4028664310,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/okay-thats-um-thats-elm-heights-d7d987",
+  "text": "Okay. That's, um. That's Elm Heights till about Thursday.",
+  "force": -3.9,
+  "hz": 156,
+  "tilt": -6.1,
+  "seconds": 4.8,
+  "seed": 3452866719,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/okay-the-shells-are-in-the-b00af7",
+  "text": "Okay. The shells are in the crate. That one, by the, yeah.",
+  "force": -3.41,
+  "hz": 162,
+  "tilt": -5.0,
+  "seconds": 6.4,
+  "seed": 4206209947,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/okay-theyre-painted-green-thats-what-4ffabf",
+  "text": "Okay. They're painted green. That's what the sign's about.",
+  "force": -3.97,
+  "hz": 150,
+  "tilt": -6.0,
+  "seconds": 3.52,
+  "seed": 3838663427,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/okay-yeah-its-ninety-b67562",
+  "text": "Okay. Yeah. It's ninety.",
+  "force": -3.89,
+  "hz": 126,
+  "tilt": -4.5,
+  "seconds": 2.88,
+  "seed": 1211832444,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/one-second-its-making-me-do-eb5cd3",
+  "text": "One second. It's making me do the passcode.",
+  "force": -3.78,
+  "hz": 188,
+  "tilt": -7.5,
+  "seconds": 2.72,
+  "seed": 2562672616,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/ow-im-the-manager-b83b6a",
+  "text": "Ow! I'm the manager!",
+  "force": -0.92,
+  "hz": 240,
+  "tilt": -1.8,
+  "seconds": 1.92,
+  "seed": 112857242,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/ow-my-shoulder-470464",
+  "text": "Ow! My shoulder!",
+  "force": 1.36,
+  "hz": 329,
+  "tilt": 0.2,
+  "seconds": 1.76,
+  "seed": 1392942390,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/people-ask-it-if-their-mole-8a5e2d",
+  "text": "People ask it if their mole is bad. That's about half.",
+  "force": -4.34,
+  "hz": 122,
+  "tilt": -5.6,
+  "seconds": 3.04,
+  "seed": 1344258800,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/pictures-mostly-you-type-in-a-7610b4",
+  "text": "Pictures, mostly. You type in a dog and you get a dog. You can put a hat on it.",
+  "force": -3.02,
+  "hz": 147,
+  "tilt": -3.0,
+  "seconds": 5.16,
+  "seed": 3723701211,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/pictures-of-dogs-mostly-dogs-with-872e0d",
+  "text": "Pictures of dogs, mostly. Dogs with jobs.",
+  "force": -4.09,
+  "hz": 133,
+  "tilt": -5.5,
+  "seconds": 3.52,
+  "seed": 3800875474,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/right-no-totally-id-feel-terrible-495528",
+  "text": "Right. No, totally. I'd feel terrible.",
+  "force": -4.23,
+  "hz": 130,
+  "tilt": -5.7,
+  "seconds": 3.2,
+  "seed": 2706107043,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/so-is-that-a-no-c695b6",
+  "text": "So is that a no?",
+  "force": -5.25,
+  "hz": 162,
+  "tilt": -10.5,
+  "seconds": 1.44,
+  "seed": 4259267756,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/so-somebody-flew-a-drone-into-b80248",
+  "text": "So somebody flew a drone into the lobby this morning. And then it was two. And now the guard says there's a lot.",
+  "force": -3.53,
+  "hz": 167,
+  "tilt": -5.6,
+  "seconds": 6.88,
+  "seed": 2560118161,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/so-this-is-weird-i-looked-15f5e0",
+  "text": "So this is weird. I looked up what's flying them, and it's us.",
+  "force": -3.36,
+  "hz": 149,
+  "tilt": -4.1,
+  "seconds": 4.16,
+  "seed": 2616045659,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/sure-yeah-id-do-that-too-41818c",
+  "text": "Sure. Yeah. I'd do that too.",
+  "force": -3.8,
+  "hz": 132,
+  "tilt": -4.5,
+  "seconds": 2.72,
+  "seed": 2748988881,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/thank-you-they-just-renewed-7f2903",
+  "text": "Thank you. They just renewed.",
+  "force": -4.94,
+  "hz": 125,
+  "tilt": -7.6,
+  "seconds": 2.08,
+  "seed": 755550185,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/thanks-nobodys-asked-me-that-today-56226d",
+  "text": "Thanks. Nobody's asked me that today.",
+  "force": -4.82,
+  "hz": 141,
+  "tilt": -8.1,
+  "seconds": 2.72,
+  "seed": 3101820763,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/the-water-thats-the-good-water-3d40e1",
+  "text": "The water! That's the good water!",
+  "force": 1.81,
+  "hz": 387,
+  "tilt": -1.6,
+  "seconds": 2.24,
+  "seed": 2754922718,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/theres-more-theyre-on-both-sides-dee05f",
+  "text": "There's more. They're on both sides now.",
+  "force": -4.58,
+  "hz": 124,
+  "tilt": -6.4,
+  "seconds": 2.72,
+  "seed": 840337487,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/they-got-the-power-line-though-03f474",
+  "text": "They got the power line, though. I can start the diesels, but we're a green facility. It's on the sign.",
+  "force": -2.87,
+  "hz": 188,
+  "tilt": -4.8,
+  "seconds": 5.44,
+  "seed": 4013945142,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/they-run-hot-right-drones-i-42254f",
+  "text": "They run hot, right? Drones? I could open the tanks. Just get everything wet. It'd slow them down.",
+  "force": -4.2,
+  "hz": 120,
+  "tilt": -5.1,
+  "seconds": 8.16,
+  "seed": 542000,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/we-never-went-down-the-whole-cb7f2c",
+  "text": "We never went down. The whole time. Nobody's even gonna know.",
+  "force": -5.6,
+  "hz": 126,
+  "tilt": -9.6,
+  "seconds": 3.56,
+  "seed": 1489607714,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/we-said-four-hundred-that-was-a7dcf0",
+  "text": "We said four hundred. That was the building part.",
+  "force": -4.48,
+  "hz": 133,
+  "tilt": -6.6,
+  "seconds": 2.88,
+  "seed": 11463559,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/what-is-that-thats-a-big-35a4d6",
+  "text": "What is that? That's a big one.",
+  "force": -3.27,
+  "hz": 175,
+  "tilt": -5.3,
+  "seconds": 2.4,
+  "seed": 1505408068,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/why-are-you-yelling-i-called-da6ff7",
+  "text": "Why are you yelling? I called you!",
+  "force": 0.09,
+  "hz": 300,
+  "tilt": -2.0,
+  "seconds": 2.4,
+  "seed": 802087046,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/s-data-center/driver/yeah-me-and-a-guy-on-b0714f",
+  "text": "Yeah. Me. And a guy on Tuesdays.",
+  "force": -4.82,
+  "hz": 128,
+  "tilt": -7.4,
+  "seconds": 3.2,
+  "seed": 3631443251,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/yeah-we-get-a-lot-of-eefb60",
+  "text": "Yeah. We get a lot of letters.",
+  "force": -3.56,
+  "hz": 136,
+  "tilt": -4.0,
+  "seconds": 2.4,
+  "seed": 3669789154,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/you-sure-he-said-a-lot-c9bf8d",
+  "text": "You sure? He said a lot. He's not a guy who says a lot.",
+  "force": -1.29,
+  "hz": 207,
+  "tilt": -1.1,
+  "seconds": 3.68,
+  "seed": 2871407776,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/you-too-thanks-drink-some-water-ca0dfb",
+  "text": "You too. Thanks. Drink some water.",
+  "force": -4.75,
+  "hz": 126,
+  "tilt": -7.0,
+  "seconds": 3.2,
+  "seed": 1370739506,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-data-center/driver/youre-gonna-point-that-up-right-849b36",
+  "text": "You're gonna point that up, right?",
+  "force": -4.47,
+  "hz": 150,
+  "tilt": -7.5,
+  "seconds": 1.6,
+  "seed": 1007663459,
+  "how": ""
+ }
+]
