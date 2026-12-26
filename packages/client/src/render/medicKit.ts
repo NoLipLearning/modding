@@ -224,7 +224,7 @@ function backPatch(): THREE.Group {
 export const MEDIC_WEARS = { emsBack: { on: 'spine' as const, make: backPatch } };
 
 /** The mask on a patient's face, its bag of oxygen and the strap round the back; in the neck's space. */
-function oxygenMask(): THREE.Group {
+export function oxygenMask(): THREE.Group {
   const k = new PartKit();
   k.add(
     clear(0xc4e8d4, 0.55),

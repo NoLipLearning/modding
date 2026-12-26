@@ -29,8 +29,9 @@ import { aimJet, jetAt, jetFrom, jetNear, jetTime, type Jet } from './water';
  * The fire department. Any fire (see `fires.ts`) brings Engine 1: far too many of them pile out, and
  * between them they put it out, mostly by accident. Two hoses that hit everything else first, a third
  * hose nobody has hold of, buckets (one of which is not water), an axe and somebody running in circles.
- * Every few seconds the captain sends the whole ring of them round to the other side, hoses running, while
- * the fire creeps off to something else. It goes out, they keep hosing, and they leave one behind. About
+ * Now and then the captain sends the whole ring of them round to the other side, hoses running, while the
+ * fire creeps off to something else. Organized chaos (Eric, Dec 26): every man has his own place and job, runs
+ * like somebody with weight, and the falls come one at a time so that each of them is seen. It goes out, they keep hosing, and they leave one behind. About
  * one time in twenty-five it beats them: the engine catches, and they drive off in it.
  *
  * Like the ambulance it is worked out inside the tick from the world alone, so every co-op player sees
@@ -89,7 +90,13 @@ const GIVE_UP_S = 75;
 const LOSE = 0.04;
 const LOST_S = 30;
 /** Seconds between everybody being sent round to the other side. */
-const SWAP_S: [number, number] = [6.5, 9.5];
+const SWAP_S: [number, number] = [16, 21];
+const FIRST_SWAP_S = 12;
+/** At least this long between two of them going over, so that each is a joke and not a heap. */
+const FALL_GAP_S = 2.6;
+/** How quickly a man gets up to speed (m/s a second), and how fast he can change direction (rad/s). */
+const PICK_UP = 11;
+const TURN = 8;
 /** A nozzle swung right round, with him on it. */
 const SPIN_S = 1.5;
 
@@ -112,6 +119,8 @@ export type FireMan = {
   dryUntil: number;
   /** The last clear floor his body was on: where he gets up when it came to rest against a wall. */
   clear?: { x: number; z: number };
+  /** Running: how fast he is going now, and which way. Missing when he stands. */
+  run?: { v: number; dir: number; t: number };
   /** On the ground this long, when it was a car. */
   lieFor?: number;
   /** Buckets: full. */
@@ -149,6 +158,8 @@ export type FireCrew = {
   swapAt?: number;
   swapDir?: 1 | -1;
   swapped?: number;
+  /** When one of them last went over from the water. */
+  fellAt?: number;
   /** They have the measure of it. */
   beaten?: true;
   /** This is one of the times it wins, and when they noticed. */
@@ -376,7 +387,7 @@ function onScene(world: World, c: FireCrew, car: Vehicle | null): void {
     };
   });
   c.nextYell = world.t + 0.3;
-  c.swapAt = world.t + 7;
+  c.swapAt = world.t + FIRST_SWAP_S;
   c.swapDir = world.rng.next() < 0.5 ? 1 : -1;
   c.alight = blaze(world, c).length;
   c.runAt = world.t + world.rng.range(8, 13);
@@ -414,7 +425,7 @@ function swap(world: World, c: FireCrew): void {
   const old = c.at;
   c.at = { x: main.x, y: main.y, z: main.z };
   const dir = c.swapDir ?? 1;
-  const by = world.rng.range(1.5, 2.4) * dir;
+  const by = world.rng.range(1.1, 1.7) * dir;
   c.men.forEach((m, i) => {
     if (!m.spot || i === AXE || m.gone) return;
     const a = towards(old, m.spot);
@@ -529,6 +540,40 @@ const face = (m: FireMan, yaw: number, rate = 9): void => {
 };
 const far = (a: Vec3, b: Vec3) => Math.hypot(a.x - b.x, a.z - b.z);
 
+/**
+ * One step of a run by somebody with weight: he gets up to speed, leans into the corners instead of turning on
+ * the spot, and slows for the last bit. Against a wall or a car he goes the plain way, straight at the corner.
+ */
+function stride(world: World, m: FireMan, speed: number): { yaw: number; arrived: boolean } {
+  const next = m.path[0]!;
+  const to = towards(m.pos, next);
+  const fresh = !m.run || world.t - m.run.t > 0.1;
+  const r = (m.run ??= { v: 0, dir: to, t: 0 });
+  if (fresh) Object.assign(r, { v: 1, dir: to });
+  r.t = world.t;
+  const d = far(m.pos, next);
+  const off = wrapAngle(to - r.dir);
+  r.dir = wrapAngle(r.dir + Math.max(-TURN * DT, Math.min(TURN * DT, off)));
+  const left = wrapAngle(to - r.dir);
+  // Slower in a tight corner, and for the last step of the way.
+  const want = Math.min(
+    speed * Math.max(0.3, Math.cos(Math.min(1.4, Math.abs(left)))),
+    m.path.length === 1 ? 1.3 + d * 4.5 : speed,
+  );
+  r.v += Math.max(-PICK_UP * 1.6 * DT, Math.min(PICK_UP * DT, want - r.v));
+  // Round the corner a little early, where the way on is open.
+  if (m.path.length > 1 && d < 0.55 && walkable(world.level, m.pos, m.path[1]!)) m.path.shift();
+  if (Math.abs(left) > 0.05 && d > 0.5) {
+    const ahead_ = ahead(m.pos, r.dir, r.v * DT);
+    if (standable(world, ahead_) && walkable(world.level, m.pos, ahead_)) {
+      walkStep(world, m.pos, [ahead_], r.v + 0.01, RADIUS, true);
+      return { yaw: r.dir, arrived: false };
+    }
+    r.dir = to;
+  }
+  return walkStep(world, m.pos, m.path, r.v, RADIUS, true);
+}
+
 function go(world: World, m: FireMan, act: CrewAct, speed = RUN): boolean {
   if (!m.path.length) return true;
   // Shoved, punched or clipped by a car: finding their feet first.
@@ -538,10 +583,13 @@ function go(world: World, m: FireMan, act: CrewAct, speed = RUN): boolean {
   burstDoors(world, m.pos);
   const was = { ...m.pos };
   // A corner on their way that is in the paint of a car: next to it is near enough.
-  const next = m.path[0]!;
-  if (far(m.pos, next) < 0.6 && world.cars.some((c) => clearance(c, next) < RADIUS)) m.path.shift();
+  // One further on that he can skip, he skips: he used to shake on the spot at the corner of the engine, trying
+  // to get to a point in the middle of it (Eric, Dec 26: "more smooth").
+  const inPaint = (p: Vec3) => world.cars.some((c) => clearance(c, p) < RADIUS);
+  while (m.path.length > 1 && inPaint(m.path[0]!)) m.path.shift();
+  if (far(m.pos, m.path[0]!) < 0.9 && inPaint(m.path[0]!)) m.path.shift();
   if (!m.path.length) return true;
-  const { yaw, arrived } = walkStep(world, m.pos, m.path, speed, RADIUS, true);
+  const { yaw, arrived } = stride(world, m, speed);
   roundCars(world, was, m.pos, m.path[0], speed);
   collideCars(world, m.pos, RADIUS);
   const [dx, dz] = [m.pos.x - was.x, m.pos.z - was.z];
@@ -568,7 +616,7 @@ function work(world: World, c: FireCrew, car: Vehicle | undefined): void {
     } else if (live.length) {
       if (live.length > (c.alight ?? 0) && c.nextYell > world.t) c.nextYell = world.t;
       // The one they were on is out, or it is simply time.
-      const next = f && !burning(f) ? (c.swapped ?? 0) + 3 : (c.swapAt ?? 0);
+      const next = f && !burning(f) ? (c.swapped ?? 0) + 7 : (c.swapAt ?? 0);
       // Not while they have the truck to save.
       if (!f?.piece && world.t >= next && on > 5 && run === 'none') {
         swap(world, c);
@@ -934,7 +982,7 @@ function role(world: World, c: FireCrew, f: Fire | undefined, m: FireMan, i: num
         .map((r) => ahead(front.pos, front.yaw + Math.PI + r, r ? 0.75 : 0.95))
         .find((p) => walkable(world.level, front.pos, p)) ?? m.pos;
     const d = far(m.pos, to);
-    const step = Math.min(d, 5.4 * DT);
+    const step = Math.min(d, Math.min(5.4, d * 7) * DT);
     if (d > 0.01) {
       shove(world, m, ((to.x - m.pos.x) / d) * step, ((to.z - m.pos.z) / d) * step);
     }
@@ -1150,7 +1198,8 @@ function water(world: World, c: FireCrew, f: Fire | undefined): void {
       jet = jetFrom(
         { ...ahead(m.pos, m.yaw, 0.55), y: NOZZLE_Y },
         m.yaw + (spin ? 0 : Math.sin(t * 4.3) * 0.9),
-        0.3 + Math.sin(t * 3.1) * 0.22,
+        // Up in the air on the run: it rains on all of them, and mows nobody down.
+        0.75 + Math.sin(t * 3.1) * 0.2,
         HOSE_SPEED * 0.8,
       );
     } else if (m.act === 'hose') {
@@ -1159,7 +1208,7 @@ function water(world: World, c: FireCrew, f: Fire | undefined): void {
       const wild =
         atEngine(world) && i === HOSE_A
           ? 0.8
-          : 0.45 + 2.3 * Math.exp(-(world.t - c.since) / 9) + Math.max(0, Math.sin(t * 0.45)) * 1.3;
+          : 0.4 + 1.8 * Math.exp(-(world.t - c.since) / 6) + Math.max(0, Math.sin(t * 0.45)) * 0.8;
       const nose = { ...ahead(m.pos, m.yaw, 0.55), y: NOZZLE_Y };
       jet = aimJet(
         nose,
@@ -1188,7 +1237,10 @@ function water(world: World, c: FireCrew, f: Fire | undefined): void {
       if (near.d > HIT_R || near.t < 0.06) return;
       end = near.t;
       hit = true;
-      if (world.t >= o.dryUntil) knock(world, c, o, m.pos);
+      if (world.t < o.dryUntil) return;
+      if (world.t - (c.fellAt ?? -9) < FALL_GAP_S) return;
+      c.fellAt = world.t;
+      knock(world, c, o, m.pos);
     });
     world.officers.forEach((o, oi) => {
       if (o.away || o.seated) return;

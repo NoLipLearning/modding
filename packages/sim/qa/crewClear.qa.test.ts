@@ -82,9 +82,9 @@ it('the stretcher keeps out of the ambulance, and the dog and his handler out of
 
 it('the stretcher keeps out of the sofa', () => {
   // A run in which the bot does not shoot the medic.
-  const w = start('domestic-3b', 82);
+  const w = start('domestic-3b', 81);
   // Asked for here, so it never hangs on whether the bot happens to call one in time.
-  const bad = watch(w, 95, (i) => i === 90 && issueCommand(w, 'ems'), 82);
+  const bad = watch(w, 95, (i) => i === 90 && issueCommand(w, 'ems'), 81);
   expect(w.ems?.seen.length).toBeGreaterThan(0);
   expect(bad.stretcher, 'seconds with the stretcher in something').toBeLessThan(3);
 });

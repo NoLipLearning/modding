@@ -42,6 +42,7 @@ import type { NightLook } from './render/style';
 import { lookFrom } from './render/faceRig';
 import { officerLook } from './render/officerLooks';
 import { prebuild } from './render/sculpt';
+import { sculptAhead } from './render/sculpt/ahead';
 import { judgeCollar } from './render/courtKit';
 import { createHumanView, NECK, type HumanColors, type HumanView } from './render/humanView';
 import type { LifeInput } from './render/life';
@@ -52,6 +53,7 @@ import { createHitStars } from './render/hitStars';
 import { createFlashLights, type FlashLights } from './render/lights';
 import { createCarViews } from './render/carViews';
 import { createSpikeStrips, type SpikeStrips } from './render/spikeStrip';
+import { createWarmKit } from './render/warmKit';
 import { createFleetView } from './render/fleetDrone';
 import { createFpvDrone } from './render/fpvDrone';
 import { createFireDepartment } from './render/fireDepartment';
@@ -120,6 +122,8 @@ export type WorldViews = {
   prewarmBody(looks: readonly Look[]): boolean;
   /** Sculpts one part (a head, a trunk) these people will need, so no frame has a whole body to do. False when none is missing. */
   prewarmShapes(looks: readonly Look[]): boolean;
+  /** Puts in place, out of sight, what may turn up mid-call (the K9 unit, wounds), for its shaders to be built with the rest, and has the crews' bodies sculpted on the side. */
+  readyForAnything(): void;
   /** Everyone with a big head from the next frame on, or back to normal (the powder, sim/src/trip.ts). */
   setBig(on: boolean): void;
   /** Builds one big-head shape these people (and the ambulance crew) will need. False when none is missing. */
@@ -584,6 +588,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     k9Handler.gun.visible = k9Handler.phone.visible = k9Handler.knife.visible = false;
     k9Dog.root.visible = k9Handler.root.visible = false;
   };
+  let warmKit: THREE.Group | null = null;
   /** A body with this look: one built ahead if there is one, else built now. */
   const takeBody = (look: Look): HumanView => {
     const h = spare.get(JSON.stringify(look))?.pop();
@@ -846,6 +851,11 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       const made = !!k9Dog;
       bringDog();
       return !made;
+    },
+    readyForAnything() {
+      bringDog();
+      sculptAhead([officerLook(1), ...MEDIC_LOOKS, HANDLER_LOOK, ...CREW_LOOKS]);
+      if (!warmKit) scene.add((warmKit = createWarmKit(officerLook(1), [nameTag('')])));
     },
     people() {
       return [

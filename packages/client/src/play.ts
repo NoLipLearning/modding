@@ -1643,6 +1643,7 @@ export function createPlay(d: PlayDeps) {
         w.opts.act ? coop?.names.map((_n, i) => actRole(w, i)?.look ?? null) : undefined,
       );
       dress(w);
+      warmNext = true;
       // Joining or coming back to a call already under way: its past is not replayed (every old shot and line at once).
       seen = eventsPast(w, !!coop);
       fistAt = null;
@@ -1947,6 +1948,7 @@ export function createPlay(d: PlayDeps) {
           // A new place (plan W15): build every shader it needs now, while the screen is still
           // changing over, so none is built the first time the player turns to look at something.
           warmNext = false;
+          d.views.readyForAnything();
           d.renderer.gl.compile(d.views.scene, cam);
           d.renderer.warmShadows();
         }
@@ -2010,6 +2012,7 @@ export function createPlay(d: PlayDeps) {
         if (f.swarm) cam.updateMatrixWorld();
         const sky = f.swarm && !seen ? swarmHud(w, f, cam, own.yaw, project, d.settings.camFx) : undefined;
         drawPlayHud(d.renderer.ctx, w, {
+          lens: { fov: cam.fov, fx: d.settings.camFx },
           ...(sky && !input.paused ? { swarm: sky } : {}),
           ...(flyIn !== undefined && !input.paused ? { flyIn: true } : {}),
           ...(drone

@@ -937,7 +937,7 @@ export const sfx = {
         pick === undefined ? undefined : Math.floor(pick / 7),
       )
     ) {
-      if (seconds > 2) playSample('taser_stutter', d, at ? 0.5 * PLACED_NOISE : 0.5, 1.4);
+      // (A chopped-up second voice used to run over his own words from here: it sounded like a robot. Eric, Dec 26.)
       return;
     }
     if (!ctx || !d) return;

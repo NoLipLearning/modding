@@ -41,6 +41,9 @@ const EDGES: readonly (readonly [number, number])[] = [
   [2, 6],
   [3, 7],
 ];
+/** The same edges end to end: which corner each starts and stops at. */
+const EA = Uint8Array.from(EDGES, (e) => e[0]);
+const EB = Uint8Array.from(EDGES, (e) => e[1]);
 const CX = [0, 1, 0, 1, 0, 1, 0, 1];
 const CY = [0, 0, 1, 1, 0, 0, 1, 1];
 const CZ = [0, 0, 0, 0, 1, 1, 1, 1];
@@ -71,6 +74,7 @@ export function meshGrid(g: Grid): MeshData {
   const stride = [1, nx * nz, nx]; // node index step along i, j, k
   const off = new Int32Array(8);
   for (let c = 0; c < 8; c++) off[c] = CX[c]! * stride[0]! + CY[c]! * stride[1]! + CZ[c]! * stride[2]!;
+  const [o2, o3, o4, o5, o6, o7] = [off[2]!, off[3]!, off[4]!, off[5]!, off[6]!, off[7]!];
   const vals = new Float64Array(8);
   const slotCount = new Uint8Array(64);
   const seen: number[] = [];
@@ -79,19 +83,27 @@ export function meshGrid(g: Grid): MeshData {
     for (let k = 0; k < nz - 1; k++)
       for (let i = 0; i < nx - 1; i++) {
         const base = (j * nz + k) * nx + i;
-        let mask = 0;
-        for (let c = 0; c < 8; c++) {
-          const v = d[base + off[c]!]!;
-          vals[c] = v;
-          if (v < 0) mask |= 1 << c;
-        }
-        if (mask === 0 || mask === 255) continue;
+        // Most cells are all inside or all outside: those are over with eight looks and no writing.
+        const neg = d[base]! < 0;
+        if (
+          d[base + 1]! < 0 === neg &&
+          d[base + o2]! < 0 === neg &&
+          d[base + o3]! < 0 === neg &&
+          d[base + o4]! < 0 === neg &&
+          d[base + o5]! < 0 === neg &&
+          d[base + o6]! < 0 === neg &&
+          d[base + o7]! < 0 === neg
+        )
+          continue;
+        for (let c = 0; c < 8; c++) vals[c] = d[base + off[c]!]!;
         let sx = 0;
         let sy = 0;
         let sz = 0;
         let cnt = 0;
         seen.length = 0;
-        for (const [a, b] of EDGES) {
+        for (let e = 0; e < 12; e++) {
+          const a = EA[e]!;
+          const b = EB[e]!;
           const va = vals[a]!;
           const vb = vals[b]!;
           if (va < 0 === vb < 0) continue;
@@ -122,17 +134,22 @@ export function meshGrid(g: Grid): MeshData {
     if (flip) ind.push(v0, v1, v2, v0, v2, v3);
     else ind.push(v0, v2, v1, v0, v3, v2);
   };
+  const up = nx * nz;
   const at = (i: number, j: number, k: number) => (j * nz + k) * nx + i;
   for (let j = 1; j < ny - 1; j++)
     for (let k = 1; k < nz - 1; k++)
       for (let i = 1; i < nx - 1; i++) {
         const here = at(i, j, k);
         const a = d[here]! < 0;
-        if (a !== d[here + 1]! < 0)
+        const px = d[here + 1]! < 0;
+        const py = d[here + up]! < 0;
+        const pz = d[here + nx]! < 0;
+        if (a === px && a === py && a === pz) continue;
+        if (a !== px)
           quad(vid[at(i, j - 1, k - 1)]!, vid[at(i, j, k - 1)]!, vid[here]!, vid[at(i, j - 1, k)]!, a);
-        if (a !== d[at(i, j + 1, k)]! < 0)
+        if (a !== py)
           quad(vid[at(i - 1, j, k - 1)]!, vid[at(i - 1, j, k)]!, vid[here]!, vid[at(i, j, k - 1)]!, a);
-        if (a !== d[at(i, j, k + 1)]! < 0)
+        if (a !== pz)
           quad(vid[at(i - 1, j - 1, k)]!, vid[at(i, j - 1, k)]!, vid[here]!, vid[at(i - 1, j, k)]!, a);
       }
 
@@ -152,11 +169,15 @@ export function meshGrid(g: Grid): MeshData {
     const nxx = uy * vz - uz * vy;
     const nyy = uz * vx - ux * vz;
     const nzz = ux * vy - uy * vx;
-    for (const p of [a, b, c]) {
-      normal[p]! += nxx;
-      normal[p + 1]! += nyy;
-      normal[p + 2]! += nzz;
-    }
+    normal[a]! += nxx;
+    normal[a + 1]! += nyy;
+    normal[a + 2]! += nzz;
+    normal[b]! += nxx;
+    normal[b + 1]! += nyy;
+    normal[b + 2]! += nzz;
+    normal[c]! += nxx;
+    normal[c + 1]! += nyy;
+    normal[c + 2]! += nzz;
   }
   for (let p = 0; p < normal.length; p += 3) {
     const l = Math.hypot(normal[p]!, normal[p + 1]!, normal[p + 2]!) || 1;

@@ -107,7 +107,8 @@ describe('you hold the hose', () => {
   });
 
   test('on one knee it can be held much longer, and letting up lets it settle', () => {
-    const w = scene(1);
+    // (A run in which no burning tyre bowls him over.)
+    const w = scene(2);
     take(w);
     go(w, 0.1, () => ({}));
     go(w, 1 / A, () => ({ crouchToggle: true }));

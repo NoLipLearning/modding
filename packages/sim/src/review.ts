@@ -510,7 +510,7 @@ export function computeReview(rec: Recording): Review {
     add(`First aid stopped the bleeding with ${helped.left} seconds to spare`, 0);
   if (injured && !offDown) {
     if (rec.aided) add('Medical aid rendered and EMS requested', 10);
-    else if (said('ems')) add('EMS requested, but no first aid given', -5);
+    else if (said('ems') || said('shotsFired')) add('EMS requested, but no first aid given', -5);
     else add('No medical aid requested for the injured suspect', -15);
   }
   // Waiting for the ambulance and handing over is part of the job.

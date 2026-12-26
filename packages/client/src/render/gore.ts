@@ -9,6 +9,7 @@ import type { SimEvent } from '@ci/shared';
 import type { HumanView } from './humanView';
 import { createLumps, type LumpBox } from './lumps';
 import { createImpacts } from './impacts';
+import { createPelletStreaks } from './pelletStreaks';
 import { createLensDrops } from './lensDrops';
 import { createAidScene, type AidSpot } from './aidScene';
 import { hash32 } from './sculpt/sdf';
@@ -189,6 +190,7 @@ export function createGore(
   const proHits = new Map<HumanView, { pivot: string; at: THREE.Vector3; big: boolean }[]>();
   const lumps = createLumps(scene, boxes);
   const impacts = createImpacts(scene, levelRoot);
+  const streaks = createPelletStreaks(scene);
   /** Wounds dug into sculpted bodies and the bodies to mend again on reset. */
   let carves = 0;
   const carved = new Set<HumanView>();
@@ -433,6 +435,7 @@ export function createGore(
       carves = 0;
       lumps.reset();
       impacts.reset();
+      streaks.reset();
     },
     mend(h) {
       pending.delete(h);
@@ -454,6 +457,7 @@ export function createGore(
       if (carved.delete(h)) h.heal();
     },
     applyEvent(e, driver, particles = true) {
+      if (particles) streaks.shot(e);
       // The suspects, and since the playtest bystanders and passers-by too (older recordings have no
       // `part` on a civilian hit: those get the old blood-only treatment).
       const flesh =
@@ -860,6 +864,7 @@ export function createGore(
       lens.update(dt);
       threads.update(dt);
       impacts.update(dt);
+      streaks.update(dt);
       for (const p of pools)
         if (p.r < p.max) {
           p.r = Math.min(p.max, p.r + dt * p.rate);

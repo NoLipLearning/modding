@@ -38,19 +38,35 @@ const SHOUT_S = 2.2;
 /** He takes this long, once up on hands and knees, to get to his feet. */
 const RISE_POSE_S = 1.2;
 
-/** Seconds between screams while the cycle runs. */
-const SCREAM_S = 1.5;
-/** While the cycle runs he screams, a new one every second and a half. */
+/** The first words come this long into a cycle, once the scream itself is out of the way (s). */
+const WORDS_S = 2;
+/** A breath between one thing screamed and the next (s). */
+const BREATH_S = 0.35;
+/** Nothing is screamed twice within this long (s). */
+const SAID_S = 12;
+/**
+ * While the cycle runs he screams words: one thing at a time, each of them to its end, and never the same one
+ * again (Eric, Dec 26: "almost robot sound reaction and it repeated 3 times". A line of three and a half
+ * seconds was started again every second and a half). Out of words, he only shakes.
+ */
 export function taseScreams(world: World): void {
   const d = world.driver;
-  const n = Math.floor(d.t / SCREAM_S);
-  if (n < 1 || n === Math.floor((d.t - DT) / SCREAM_S) || d.t > world.equipment.taser.tasedFor - 0.8) return;
-  // He doesn't wait his turn, but an officer mid-order is not shouted down.
+  if (d.t < WORDS_S || d.t > world.equipment.taser.tasedFor - 0.8 || world.t < (d.screamAt ?? 0)) return;
+  // He doesn't wait his turn, but an officer mid-order is not shouted down, and neither is he by himself.
   const now = world.floor.now.talk;
-  if (now && now.until > world.t && now.who.startsWith('officer:')) return;
+  const me = `driver::${world.si}`;
+  if (now && now.until > world.t && (now.who.startsWith('officer:') || now.who === me)) return;
+  const said = new Set<string>();
+  for (let i = world.events.length - 1; i >= 0 && world.events[i]!.t > world.t - SAID_S; i--) {
+    const e = world.events[i]!;
+    if (e.type === 'speak') said.add(e.text);
+  }
   const screams = painOf(world, 'tased', TASE_SCREAMS);
-  const text = screams[(d.tasedCount * 3 + n) % screams.length]!;
+  const at = d.tasedCount * 3 + 1;
+  const text = screams.map((_, i) => screams[(at + i) % screams.length]!).find((x) => !said.has(x));
+  if (!text) return;
   say(world, { type: 'speak', who: 'driver', text }, { how: 'cut' });
+  d.screamAt = Math.max(world.t, world.floor.now.talk?.until ?? 0) + BREATH_S;
 }
 
 /** The cycle is over: he gives up and stays down, or starts fighting to get back up. */
