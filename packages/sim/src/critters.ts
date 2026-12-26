@@ -2,6 +2,7 @@ import type { AnimalPart, Vec3 } from '@ci/shared';
 import { offPeople, offThings, onTheirFeet, type Long } from './animalRoom';
 import { carThrow, toss } from './animalToss';
 import { partKind } from './animalShape';
+import { crewSize, onDuty } from './crew';
 import { officerFalls } from './officerDown';
 import { freshGun } from './longGuns';
 import { pointAt } from './points';
@@ -19,7 +20,8 @@ import { newCar } from './vehicle';
  * They are not suspects: shooting them is never graded. They roll their own dice, so a call without
  * them plays exactly as it did before there were any.
  */
-export type CritterState = 'idle' | 'beg' | 'rush' | 'wind' | 'leap' | 'eat' | 'flee' | 'down' | 'dead';
+export type CritterState =
+  'idle' | 'beg' | 'rush' | 'wind' | 'leap' | 'eat' | 'flee' | 'cling' | 'down' | 'dead';
 export type HurtBy = 'gun' | 'shotgun' | 'rifle' | 'beanbag' | 'taser' | 'punch' | 'car';
 export type Critter = {
   id: number;
@@ -52,6 +54,9 @@ export type Critter = {
   biteAt: number;
   /** Which way round it circles. */
   side: 1 | -1;
+  /** Hanging on to this officer's chest, all over the camera (`cling`), and when it next has a nibble. */
+  on?: number;
+  nibble?: number;
   /** Pushed up against something: going round it until then. */
   round?: number;
 };
@@ -79,6 +84,8 @@ export type Critters = {
   /** When each officer last took something out of the car. */
   supplyAt: number[];
   cleared?: true;
+  /** One may hang on to somebody from then on. */
+  clingAt?: number;
   /** They were let be and went home. */
   left?: true;
   /** When the last of them is out of sight, after they were sent home. */
@@ -147,6 +154,27 @@ const FOOD_EVERY = 17;
 const CAR_REACH = 3.5;
 const SUPPLY_EVERY = 1.5;
 const BANDAGE_HP = 3;
+/**
+ * With two officers or more (Eric, Dec 26: harder with more of you, and you need each other). Every officer past
+ * the first brings `more` of them, `up` more at once. And now and then one that lands doesn't let go: it hangs on
+ * the front of him, right over the camera, until somebody else pulls it off (F, or anything that hits it). Left
+ * to itself it drops off after `lasts`. The picture has room for 162 raccoons (`raccoonView.ts`): 96 and 3 x 22.
+ */
+export const CLING = {
+  more: 22,
+  up: 8,
+  most: 70,
+  /** The first one tries this long after they come, then this long after the last one (shared by the crew). */
+  first: 9,
+  every: 13,
+  lasts: 11,
+  bite: 1,
+  biteEvery: 1.6,
+  reach: 2.4,
+  /** In front of his middle, and off the ground. */
+  out: 0.48,
+  y: 0.68,
+} as const;
 export const CRITTER_TAG = 'critter:';
 
 export const critterIndex = (tag: string): number =>
@@ -236,6 +264,12 @@ export function startFlood(world: World): void {
   if (!k || k.flood || k.left) return;
   k.flood = true;
   k.floodAt = world.t;
+  const more = (crewSize(world) - 1) * CLING.more;
+  if (more > 0) {
+    k.total += more;
+    k.waiting += more;
+    k.clingAt = world.t + CLING.first;
+  }
   k.spawnAt = world.t + 5;
   k.foodAt = world.t + 14;
   k.wave = 1;
@@ -300,11 +334,11 @@ function nearest(world: World, c: Critter): number {
   return best;
 }
 
-function bite(world: World, k: Critters, rng: Rng, c: Critter, oi: number): void {
+function bite(world: World, k: Critters, rng: Rng, c: Critter, oi: number, hurts?: number): void {
   const o = world.officers[oi]!;
   k.bitten[oi] = world.t;
   k.bites += 1;
-  o.hp -= rng.range(BITE[0], BITE[1]) * (c.big ? 1.6 : 1) * (o.hp < LAST_LEGS ? 0.5 : 1);
+  o.hp -= (hurts ?? rng.range(BITE[0], BITE[1]) * (c.big ? 1.6 : 1)) * (o.hp < LAST_LEGS ? 0.5 : 1);
   world.events.push({
     t: world.t,
     type: 'critterBite',
@@ -314,6 +348,65 @@ function bite(world: World, k: Critters, rng: Rng, c: Critter, oi: number): void
   });
   if (o.hp <= 0 && o.alive) officerFalls(world, o);
 }
+
+/** The one hanging on to this officer. */
+export const clinging = (w: World, oi: number): Critter | undefined =>
+  w.critters?.list.find((c) => c.st === 'cling' && c.on === oi);
+
+/** It landed on him: does it hang on? Never on somebody with nobody to pull it off him. */
+function hangsOn(world: World, k: Critters, oi: number): boolean {
+  if (k.clingAt === undefined || world.t < k.clingAt || clinging(world, oi)) return false;
+  const o = world.officers[oi]!;
+  const free = onDuty(world).filter((x) => x !== o && !clinging(world, world.officers.indexOf(x)));
+  return !o.ai && o.alive && !o.seated && free.length > 0;
+}
+
+/** On the front of him, wherever he goes, having a nibble. */
+function cling(world: World, k: Critters, rng: Rng, c: Critter): void {
+  const o = world.officers[c.on!];
+  if (!o || !o.alive || o.away || o.seated || world.t >= c.until) return dropOff(world, c);
+  c.x = o.pos.x - Math.sin(o.yaw) * CLING.out;
+  c.z = o.pos.z - Math.cos(o.yaw) * CLING.out;
+  c.y = CLING.y;
+  c.yaw = o.yaw;
+  c.vx = c.vz = 0;
+  if (world.t < (c.nibble ?? 0)) return;
+  c.nibble = world.t + CLING.biteEvery;
+  bite(world, k, rng, c, c.on!, CLING.bite);
+}
+
+/** Off him and onto the ground, away from him. */
+function dropOff(world: World, c: Critter): void {
+  c.vx = Math.sin(c.yaw) * -2;
+  c.vz = Math.cos(c.yaw) * -2;
+  c.vy = 1;
+  delete c.on;
+  go(c, 'down', world.t, DOWN_S.punch);
+}
+
+/** Somebody else's raccoon that this officer can get hold of. */
+export function onMate(w: World): Critter | undefined {
+  const me = w.officers.indexOf(w.officer);
+  if (!w.officer.alive || w.officer.seated) return undefined;
+  return w.critters?.list.find((c) => {
+    const o = c.st === 'cling' && c.on !== me ? w.officers[c.on!] : undefined;
+    return !!o && Math.hypot(o.pos.x - w.officer.pos.x, o.pos.z - w.officer.pos.z) < CLING.reach;
+  });
+}
+
+/** F: pulls it off him and throws it. */
+export function pullOff(world: World): boolean {
+  const c = onMate(world);
+  if (!c) return false;
+  const who = c.on!;
+  hurtCritter(world, c.id, 'punch', { x: -Math.sin(c.yaw), y: 0.6, z: -Math.cos(c.yaw) });
+  world.events.push({ t: world.t, type: 'critterOff', who, ...tagOf(world) });
+  return true;
+}
+const tagOf = (w: World) => {
+  const oi = w.officers.indexOf(w.officer);
+  return oi > 0 ? { oi } : {};
+};
 
 /** Somebody hurt one. `dir` throws it; `oi` is who; `part` is where, and `far` how far off the gun was. */
 export function hurtCritter(
@@ -361,6 +454,7 @@ export function hurtCritter(
     c.vy = up * share;
   }
   if (body) return;
+  delete c.on;
   if (dead) {
     go(c, 'dead', world.t);
     if (burst) c.burst = true;
@@ -384,7 +478,7 @@ export function crittersInFront(world: World, o: Officer, reach: number, cone: n
   const fz = -Math.cos(o.yaw);
   return (world.critters?.list ?? [])
     .filter((c) => {
-      if (!alive(c)) return false;
+      if (!alive(c) || (c.st === 'cling' && world.officers[c.on!] === o)) return false;
       const dx = c.x - o.pos.x;
       const dz = c.z - o.pos.z;
       const d = Math.hypot(dx, dz);
@@ -402,6 +496,10 @@ export function scareCritters(
 ): void {
   for (const c of list) {
     if (c.st === 'down') continue;
+    if (c.st === 'cling') {
+      dropOff(world, c);
+      continue;
+    }
     const d = Math.hypot(c.x - from.x, c.z - from.z) || 1;
     c.tx = c.x + ((c.x - from.x) / d) * 9;
     c.tz = c.z + ((c.z - from.z) / d) * 9;
@@ -459,7 +557,7 @@ export function updateCritters(world: World): void {
   // Round people's legs, and whoever was pushed about is not pushed into a wall.
   const people = onTheirFeet(world);
   for (const c of k.list) {
-    if (!alive(c) || c.st === 'leap' || c.st === 'down') continue;
+    if (!alive(c) || c.st === 'leap' || c.st === 'cling' || c.st === 'down') continue;
     offPeople(people, c, c.yaw, bodyOf(c));
     settle(world, c);
   }
@@ -497,8 +595,9 @@ const way = (from: readonly { x: number; z: number }[], c: { x: number; z: numbe
 /** More of them out of the woods, and now and then a handful of kibble from the old lady. */
 function flood(world: World, k: Critters, rng: Rng): void {
   const def = world.incident.critters!;
+  const upTo = Math.min(Math.max(def.up, CLING.most), def.up + (crewSize(world) - 1) * CLING.up);
   if (k.waiting > 0 && world.t >= k.spawnAt) {
-    const n = Math.min(def.up - k.list.filter(alive).length, k.waiting, 6);
+    const n = Math.min(upTo - k.list.filter(alive).length, k.waiting, 6);
     if (n > 0) {
       const gate = rng.pick(def.from);
       for (let i = 0; i < n; i++) {
@@ -528,7 +627,7 @@ function flood(world: World, k: Critters, rng: Rng): void {
   if (!k.spooked && world.cars.some((c) => c.siren)) {
     k.spooked = true;
     for (const c of k.list) {
-      if (!alive(c) || c.st === 'down') continue;
+      if (!alive(c) || c.st === 'down' || c.st === 'cling') continue;
       const w = way(def.from, c);
       c.tx = w.x;
       c.tz = w.z;
@@ -563,6 +662,7 @@ function supply(world: World, k: Critters): void {
 
 function think(world: World, k: Critters, rng: Rng, c: Critter, attackers: number[]): void {
   const t = world.t;
+  if (c.st === 'cling') return cling(world, k, rng, c);
   if (c.st === 'flee') {
     if (t < c.at) return;
     head(world, c, c.tx, c.tz, 4.2);
@@ -588,8 +688,17 @@ function think(world: World, k: Critters, rng: Rng, c: Critter, attackers: numbe
       !o.seated &&
       Math.hypot(o.pos.x - c.x - Math.sin(c.yaw) * SHORT, o.pos.z - c.z - Math.cos(c.yaw) * SHORT) < REACH &&
       t - (k.bitten[oi] ?? -9) >= BITE_GAP_S
-    )
+    ) {
       bite(world, k, rng, c, oi);
+      if (o.alive && hangsOn(world, k, oi)) {
+        k.clingAt = t + CLING.every;
+        c.on = oi;
+        c.nibble = t + CLING.biteEvery;
+        go(c, 'cling', t, CLING.lasts);
+        world.events.push({ t, type: 'critterOn', ...(oi > 0 ? { oi } : {}) });
+        return cling(world, k, rng, c);
+      }
+    }
     c.biteAt = t + rng.range(REST[0], REST[1]);
     go(c, 'rush', t);
     return;
@@ -692,7 +801,7 @@ function potter(world: World, rng: Rng, c: Critter): void {
 
 /** They push past each other instead of standing in the same spot. */
 function shuffle(k: Critters): void {
-  const up = k.list.filter((c) => alive(c) && c.st !== 'leap' && c.st !== 'down');
+  const up = k.list.filter((c) => alive(c) && c.st !== 'leap' && c.st !== 'cling' && c.st !== 'down');
   for (let i = 0; i < up.length; i++)
     for (let j = i + 1; j < up.length; j++) {
       const a = up[i]!;
@@ -721,7 +830,7 @@ function runOver(world: World, k: Critters): void {
     const at = Math.sign(car.speed);
     for (const c of k.list) {
       // One thrown clear is not hit twice by the same car.
-      if (!alive(c) || (c.st === 'down' && world.t - c.at < 0.6)) continue;
+      if (!alive(c) || c.st === 'cling' || (c.st === 'down' && world.t - c.at < 0.6)) continue;
       const dx = c.x - car.pos.x;
       const dz = c.z - car.pos.z;
       if (Math.abs(dx * cs - dz * s) > 1.05 || Math.abs(dx * s + dz * cs) > 2.6) continue;
@@ -755,11 +864,14 @@ export const CRITTER_POSE = {
   dead: 7,
   burst: 8,
   down: 9,
+  /** Hanging on to somebody: this and the officer's number (10 to 13). */
+  cling: 10,
 } as const;
 
 const poseOf = (c: Critter): number => {
   if (c.st === 'dead') return c.burst ? CRITTER_POSE.burst : CRITTER_POSE.dead;
   if (c.st === 'down') return CRITTER_POSE.down;
+  if (c.st === 'cling') return CRITTER_POSE.cling + (c.on ?? 0);
   if (c.st === 'beg' || c.st === 'wind' || c.st === 'leap' || c.st === 'eat') return CRITTER_POSE[c.st];
   const v = Math.hypot(c.vx, c.vz);
   return v > 2 ? CRITTER_POSE.run : v > 0.15 ? CRITTER_POSE.walk : CRITTER_POSE.sit;
