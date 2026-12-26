@@ -24,7 +24,7 @@ import {
   fpvFlying,
   TAKEN_OVER,
 } from '@ci/sim';
-import { CATALOG } from '../content';
+import { ALL_REAL, CATALOG } from '../content';
 import { sameScene } from './sameScene';
 import { LagMeter } from './lag';
 import { clearSeat, keepForLater, newKey, savedSeat, saveSeat, SEAT_MS, takeLeft } from './savedSeat';
@@ -111,7 +111,7 @@ export function joinLink(code: string, loc: Location = location): string {
 }
 
 function worldFrom(snap: Snapshot): World {
-  const incident = CATALOG.incidents.find((i) => i.id === snap.incidentId);
+  const incident = [...CATALOG.incidents, ...ALL_REAL].find((i) => i.id === snap.incidentId);
   const level = CATALOG.levels[snap.levelId];
   if (!incident || !level) throw new Error(`this build has no ${snap.incidentId} on ${snap.levelId}`);
   return restore(level, incident, snap);

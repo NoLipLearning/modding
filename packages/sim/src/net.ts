@@ -31,7 +31,7 @@ export type MissionPick = {
   /** The host's ragdoll setting; everyone sees the same bodies. */
   ragdoll?: 'realistic' | 'floppy' | 'ridiculous';
   /** A Patrol Shift on `levelId` (the patrol map by default) instead of one call. */
-  shift?: { length?: number; mods?: ModId[] };
+  shift?: { length?: number; mods?: ModId[]; /** Spike Strip: only the chase. */ pursuitRun?: boolean };
   /** Act out a scene of your own: where, and who the second player is. */
   act?: ActPick;
   /** Plan 13: Mandatory Overtime, the horde arena, for everyone in the room. */
@@ -290,6 +290,7 @@ const mission = z
           .array(z.enum(MODIFIERS.map((m) => m.id) as [ModId, ...ModId[]]))
           .max(MODIFIERS.length)
           .optional(),
+        pursuitRun: z.boolean().optional(),
       })
       .strict()
       .optional(),

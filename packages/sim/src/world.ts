@@ -27,7 +27,7 @@ import {
 import { DEFAULT_EQUIPMENT } from './equipment';
 import { createRng } from './rng';
 import { OFFICER_RADIUS, updateOfficerMovement } from './player';
-import { navGrid, walkable } from './nav';
+import { clearSpot, navGrid, walkable } from './nav';
 import { rollStory } from './dialogue/story';
 import { talkInput, updateDialogue } from './dialogue/talk';
 import { POSES } from './skeleton';
@@ -493,7 +493,8 @@ export const MAX_OFFICERS = 5;
  * until the spot is clear of walls and cars.
  */
 function spawnPoint(world: World, n: number): Vec3 {
-  const base = world.officers[0]!.pos;
+  // Hard up against his car there is no straight walk from where he stands: measured from beside him then.
+  const base = clearSpot(world.level, world.officers[0]!.pos);
   const yaw = world.officers[0]!.yaw;
   const rx = Math.cos(yaw);
   const rz = -Math.sin(yaw);

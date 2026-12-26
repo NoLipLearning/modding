@@ -227,8 +227,9 @@ export class Room {
 
   /** Builds the call and puts every player in it. Also restarts a call that has ended. */
   start(pick: MissionPick = this.mission): string | null {
-    const { catalog, equipment, ragdolls } = this.lobby.content;
-    const found = catalog.incidents.find((x) => x.id === (pick.horde ? HORDE_INCIDENT : pick.incidentId));
+    const { catalog, real, equipment, ragdolls } = this.lobby.content;
+    const id = pick.horde ? HORDE_INCIDENT : pick.incidentId;
+    const found = catalog.incidents.find((x) => x.id === id) ?? real.find((x) => x.id === id);
     const incident = found && pick.horde ? hordeIncident(found) : found;
     const level =
       incident &&
@@ -236,7 +237,8 @@ export class Room {
         pick.act ? 'neighborhood' : pick.horde ? incident.level : (pick.levelId ?? incident.level)
       ];
     if (!incident || !level) return `no mission "${pick.incidentId}"`;
-    const driverMode = pick.driverMode ?? 'random';
+    // A Real Call goes the way it went in the video, whatever the host's settings say.
+    const driverMode = incident.real ? 'asHappened' : (pick.driverMode ?? 'random');
     if (pick.shift) return this.startShift(pick);
     let world: World;
     try {
@@ -285,6 +287,7 @@ export class Room {
         incidents: catalog.incidents.filter((i) => !i.tutorial && !i.case),
         names: this.players.map((p) => p.name),
         ...(pick.shift?.length ? { length: pick.shift.length } : {}),
+        ...(pick.shift?.pursuitRun ? { pursuitRun: true } : {}),
         ...(pick.shift?.mods?.length ? { mods: cleanMods(pick.shift.mods) } : {}),
         driverMode: pick.driverMode ?? 'random',
         twists: 'random',

@@ -1309,6 +1309,12 @@ ul.officers li.bad {
   font: inherit;
   cursor: pointer;
 }
+.trainCoop {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
 .trainCard:hover,
 .trainCard:focus-visible {
   outline: none;
@@ -3478,8 +3484,9 @@ details.byBook .grade {
 .realCount {
   font-size: 18px;
 }
-.realBody .btn {
-  margin-top: auto;
+.realBody .btn,
+.realBody .btn2 {
+  flex: 1 1 auto;
 }
 
 /* Rate the calls: the list of calls, and the score card that comes up after one. */

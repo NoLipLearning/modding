@@ -7,6 +7,8 @@ export type RealCallsDeps = {
   calls: readonly Incident[];
   save(): SaveData;
   play(id: string): void;
+  /** Picks the call for the co-op room and opens the co-op screen. */
+  hostCoop(id: string): void;
 };
 
 /**
@@ -60,7 +62,13 @@ function card(inc: Incident, d: RealCallsDeps): HTMLElement {
   play.type = 'button';
   play.dataset.act = 'play';
   play.addEventListener('click', () => d.play(inc.id));
-  body.append(play);
+  const coop = el('button', 'btn2', 'Host in co-op');
+  coop.type = 'button';
+  coop.dataset.act = 'coop';
+  coop.addEventListener('click', () => d.hostCoop(inc.id));
+  const row = el('div', 'caseActions');
+  row.append(play, coop);
+  body.append(row);
   root.append(tape, footage(inc.id), body);
   return root;
 }
