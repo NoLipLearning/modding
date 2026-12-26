@@ -102,6 +102,7 @@ function officerFrame(world: World, o: Officer): Frame['officer'] {
     ...(o.down ? { lying: true } : {}),
     ...bodyFrame(world, `officer:${world.officers.indexOf(o)}`),
     ...(o.longGun ? { lg: o.longGun.id } : {}),
+    ...(o.ext ? { bottle: true as const } : {}),
   };
 }
 
@@ -233,7 +234,11 @@ const stageFrame = (s: StageBody | undefined, t: number) => ({
 /** Someone drew, dropped or swapped something between these two frames: the video must keep both. */
 function changedHands(a: Frame, b: Frame) {
   const tool = (x: Frame['officer'], y?: Frame['officer']) =>
-    x.weapon !== y?.weapon || x.lg !== y.lg || x.seated !== y.seated || x.alive !== y.alive;
+    x.weapon !== y?.weapon ||
+    x.lg !== y.lg ||
+    x.bottle !== y.bottle ||
+    x.seated !== y.seated ||
+    x.alive !== y.alive;
   const held = (x: Frame['driver'], y?: Frame['driver']) =>
     x.gunOut !== y?.gunOut || x.knifeOut !== y.knifeOut || x.phoneOut !== y.phoneOut || x.hold !== y.hold;
   return (

@@ -98,7 +98,7 @@ import { createChestCues } from './chestCues';
 import { toolSounds } from './audio/toolSounds';
 import { createTaserScene } from './taserScene';
 import { beamClearance, toolClearance } from './render/handClearance';
-import { createSprayMist, mistFromEvent } from './render/sprayMist';
+import { createSprayMist, mistFromEvent, puffFromEvent } from './render/sprayMist';
 import { createInput, type InputPrefs } from './input';
 import { resolveKeys } from './keys';
 import { createBodyFalls } from './audio/bodyFalls';
@@ -641,6 +641,12 @@ export function createPlay(d: PlayDeps) {
         sfx.spray(at);
         mistFromEvent(mist, new THREE.Vector3(at.x, at.y, at.z), e, w.equipment.pepper);
         break;
+      case 'extinguisher':
+        if (e.phase === 'puff') {
+          sfx.extinguisher(at);
+          puffFromEvent(mist, new THREE.Vector3(at.x, at.y, at.z), e);
+        }
+        break;
       case 'officerHit':
         if (e.by === 'fist') sfx.punch(at);
         else sfx.thud(at);
@@ -664,6 +670,7 @@ export function createPlay(d: PlayDeps) {
     'taser',
     'beanbag',
     'spray',
+    'extinguisher',
     'officerHit',
     'reload',
     'dryFire',
@@ -1194,6 +1201,12 @@ export function createPlay(d: PlayDeps) {
         sfx.spray();
         chest.sprayPressed();
         mistFromEvent(mist, chest.muzzleWorld(), e, w.equipment.pepper);
+        break;
+      case 'extinguisher':
+        if (e.phase === 'puff') {
+          sfx.extinguisher();
+          puffFromEvent(mist, chest.muzzleWorld(), e);
+        } else if (e.phase === 'take') sfx.thud(w.officer.pos);
         break;
       case 'officerHit':
         damage = 1;
@@ -1934,6 +1947,7 @@ export function createPlay(d: PlayDeps) {
           w.officer.hose && !input.paused ? { ...w.officer.hose, on: !!w.officer.hose.on } : null,
           w.t,
         );
+        chest.extinguisher(w.officer.ext && !input.paused ? { on: !!w.officer.ext.on } : null, w.t);
         showBulge(w);
         showProps(w);
         // Both hands are on the patient: the weapon is out of sight until the dressing is on.

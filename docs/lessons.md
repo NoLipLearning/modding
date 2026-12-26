@@ -386,3 +386,7 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 - When a job waits for everybody, never let one person hold it up: whoever is down, away or driving is not counted, and a clock ends the wait.
 - Whose bodycam a co-op replay shows is decided in `packages/director/src/partnerCams.ts` (Dec 26). An event it does not know (`subjectOf`, `WORTH`) gets no
   camera: a new event worth seeing has to be added there, with who or what it happens to. Until then it only ever looked at the main suspect, and through walls.
+- **Three jobs at once needs a hub, not a chain** (Dec 26, gas station fire): a node with no steps holding only the choices, each job raising its flag and
+  coming straight back. The first version waited for the truck to arrive before anybody could roll the man over, so two officers stood and watched.
+- A left hand in `gestureKeys.ts` is written as a right one in a mirror: a positive x is to the LEFT. With a minus it lands on top of the right hand and looks missing.
+- Powder and spray that come in a stream need thin puffs: ten at 0.42 on top of each other were a solid white ball (`thick` in `sprayMist.ts`).

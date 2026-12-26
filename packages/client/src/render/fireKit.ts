@@ -140,6 +140,8 @@ export const FIRE_PIECES: Record<string, (p: SetParams) => THREE.Group | SetView
         // It goes up with a whoomp: higher than it then burns.
         const lit = set === undefined ? 1 : Math.min(1, since / CATCH_S);
         const whoomp = set === undefined ? 0 : 0.9 * Math.max(0, 1 - Math.abs(since - 0.3) / 0.5);
+        // Beaten down to half of it by somebody with an extinguisher.
+        if (set === 'low') return f.draw(t, 1 - 0.55 * Math.min(1, since / 0.6), 0.5);
         f.draw(t, lit + whoomp, lit);
       },
     };

@@ -103,9 +103,10 @@ export function drawObjectives(ctx: CanvasRenderingContext2D, w: World, helpUp: 
   const full = helpUp || w.t < watch.until;
   const rows = full
     ? obs.flatMap((o, i) => (o.now && !now[i] && states[i] === 'active' ? [] : [i]))
-    : cur >= 0
-      ? [cur]
-      : [];
+    : // A crew splits up, so everything that can be done right now stays up, not just the first of it.
+      obs.flatMap((_, i) =>
+        i === cur || (w.officers.length > 1 && now[i] && states[i] === 'active') ? [i] : [],
+      );
   const right = W - 34;
   // Under the camera stamp, whose last line grows with the text size; and under a long radio line
   // that would run into the list (it used to print over it).

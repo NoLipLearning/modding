@@ -554,6 +554,7 @@ export function createVideoPlayer(d: VideoDeps) {
     } else if (e.type.startsWith('critter') || e.type === 'k9Hit') raccoonEvent(e);
     else if (e.type === 'taser') sfx.taser();
     else if (e.type === 'spray') sfx.spray();
+    else if (e.type === 'extinguisher' && e.phase === 'puff') sfx.extinguisher();
     else if (e.type === 'brawlHit') sfx.punch(personAt(e.id, e.t));
     else if (e.type === 'radio' && voices.heardAt(e) === undefined)
       sfx.radio(Math.min(1.2, e.text.length * 0.06));
@@ -1338,6 +1339,7 @@ export function createVideoPlayer(d: VideoDeps) {
       }
       const hose = wide ? undefined : f.fireCrew?.held?.find((h) => h.oi === camIdx);
       if (hose) d.chest.hose(hose, f.t);
+      if (!wide && fo.bottle) d.chest.extinguisher({ on: false }, f.t);
       if (wide) {
         off.root.position.set(fo.pos.x, fo.pos.y + (fo.perch ?? 0), fo.pos.z);
         off.root.rotation.y = fo.yaw + Math.PI;
