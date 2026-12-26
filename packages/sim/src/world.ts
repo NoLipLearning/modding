@@ -32,7 +32,6 @@ import { talkInput, updateDialogue } from './dialogue/talk';
 import { POSES } from './skeleton';
 import { updateDriver } from './driver/ai';
 import { startStage } from './stage';
-import { startPile } from './driver/pile';
 import { applyPersonalityMood } from './driver/personality';
 import { newTemper, rollTemper } from './driver/temper';
 import { driverBrain, feedBrains } from './brain/attach';
@@ -429,7 +428,6 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   placeCritters(world);
   placeSwarm(world);
   startStage(world);
-  startPile(world);
   placeFpv(world);
   if (opts.horde) startHorde(world);
   return world;
