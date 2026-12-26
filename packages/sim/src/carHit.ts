@@ -11,6 +11,7 @@ import { officerFalls } from './officerDown';
 import { limping, shaky } from './officerWounds';
 import { collide } from './player';
 import { OFF_CAR_S, limpNearCars, onCar } from './limpCars';
+import { noteTry } from './pursuitTries';
 import { P, SUBSTEPS, TICK, type Ragdoll } from './ragdoll/body';
 import { startRagdoll } from './ragdoll/control';
 import { applyImpulse, cartwheel } from './ragdoll/forces';
@@ -348,7 +349,7 @@ export function bowlOver(
   p: OnFoot,
   dir: { x: number; z: number },
   speed: number,
-  by: 'tyre' | 'cannon' | 'foam' | 'blanket',
+  by: 'tyre' | 'cannon' | 'foam' | 'blanket' | 'hose',
 ): void {
   const vel = { x: dir.x, y: 0.4, z: dir.z };
   const side = world.rngFx.next() < 0.5 ? 1 : -1;
@@ -408,6 +409,7 @@ function throwSuspect(world: World, i: number, at: number, dmg: number): boolean
 function throwOfficer(world: World, i: number, vel: Vec3, at: number, dmg: number, car: Vehicle): void {
   const o = world.officers[i]!;
   o.hp = Math.max(Math.min(o.hp, CAR_HIT.officerFloor), o.hp - dmg * 0.6);
+  if (car.rail !== undefined) noteTry(world, 'inRoad');
   const tag = i > 0 ? { oi: i } : {};
   const ff = car.seats[0] ?? -1;
   world.events.push({

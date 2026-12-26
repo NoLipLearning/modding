@@ -176,7 +176,7 @@ export function updateOfficerMovement(world: World, input: PlayerInput): void {
     return;
   }
   // A spike strip takes both hands: nothing can be drawn while carrying one.
-  if (o.strip) o.weapon = 0;
+  if (o.strip || o.hose) o.weapon = 0;
   // Weapon 4 is the long gun from the trunk: only there once you've taken one.
   else if (
     input.weapon !== undefined &&

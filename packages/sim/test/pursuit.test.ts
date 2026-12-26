@@ -104,10 +104,12 @@ function chase(w: World, id: string, seed: number, strip: boolean, countdown?: n
     for (let k = 1; k < line.length; k++) {
       // (Once the runner has left the road for a building, only the cars behind are still in a line.)
       if (k === 1 && w.pursuit!.crash) continue;
+      // (The hider lets them all go by: `runaways.qa.test.ts` checks that nobody touches.)
+      if (k === 1 && w.pursuit!.style === 'hider') continue;
       expect(line[k]!.rail!).toBeLessThan(line[k - 1]!.rail!);
       const gap = Math.hypot(line[k]!.pos.x - line[k - 1]!.pos.x, line[k]!.pos.z - line[k - 1]!.pos.z);
       // Just onto the map they are still bunched at the edge, out of sight.
-      if (line[k]!.rail! > 5) minGap = Math.min(minGap, gap);
+      if (line[k]!.rail! > 5 && !(k === 1 && w.pursuit!.style === 'rammer')) minGap = Math.min(minGap, gap);
     }
   }
   return { closest, closestT, minGap, p: w.pursuit!, line: pursuitCars(w) };

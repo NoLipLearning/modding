@@ -85,11 +85,10 @@ describe('things players will try (K6)', () => {
       expect(radios(w).filter((t) => t === TRIES.roadblock.radio)).toHaveLength(1);
     });
 
-    test(`an officer standing in the road at ${point.id} is knocked aside, alive, and the chase still ends`, () => {
+    test(`an officer standing in the road at ${point.id} goes down, gets up again, and the chase still ends`, () => {
       const w = patrol(4);
       expect(startPursuit(w, { point: point.id, seed: 6 })).toBe(true);
       const o = w.officer;
-      const hp = o.hp;
       // They keep walking back into the middle of the road, as stubborn as a player.
       toTheEnd(w, () => {
         if (w.pursuit!.phase === 'chase' && !w.tries?.includes('inRoad')) {
@@ -99,8 +98,11 @@ describe('things players will try (K6)', () => {
       });
       expect(w.pursuit!.phase).toBe('over');
       expect(w.tries).toContain('inRoad');
+      // A real hit, the same whatever the tick: down, hurt, and up again.
+      expect(w.events.some((e) => e.type === 'officerHit' && e.by === 'car')).toBe(true);
+      for (let i = 0; i < 300 && !o.alive; i++) tick(w);
       expect(o.alive).toBe(true);
-      expect(o.hp).toBe(hp);
+      expect(o.hp).toBeGreaterThan(0);
       // Never left inside a chase car.
       for (const c of pursuitCars(w))
         expect(Math.hypot(c.pos.x - o.pos.x, c.pos.z - o.pos.z)).toBeGreaterThan(0.9);

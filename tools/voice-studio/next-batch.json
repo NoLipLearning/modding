@@ -131663,6 +131663,342 @@
    "k": "medic/stand-em-up-well-go-round-22ab1e",
    "t": "Stand 'em up. We'll go round.",
    "how": "calm, busy, mid-lift"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/whered-he-go-did-anybody-see-6f7bbe",
+   "t": "Where'd he go? Did anybody see him turn?",
+   "how": "confused, over the radio"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/i-lost-him-howd-i-lose-18e132",
+   "t": "I lost him. How'd I lose him? It's one road.",
+   "how": "confused, over the radio"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/he-was-parked-he-was-just-a7efb7",
+   "t": "He was parked! He was just parked there!",
+   "how": "shouting, outraged"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/hes-behind-us-hes-been-behind-4fe323",
+   "t": "He's behind us. He's been behind us.",
+   "how": "flat, realising"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/hes-stopping-okay-good-hes-giving-0b3845",
+   "t": "He's stopping. Okay. Good. He's giving up.",
+   "how": "relieved"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/he-stopped-finally-i-got-this-90131f",
+   "t": "He stopped. Finally. I got this one.",
+   "how": "relieved, smug"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/he-hit-me-he-backed-up-3548df",
+   "t": "He hit me! He backed up and hit me!",
+   "how": "shouting, outraged"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/ow-that-was-my-knee-he-346d51",
+   "t": "Ow. That was my knee. He got my knee.",
+   "how": "in pain, sulking"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/hes-stopped-at-the-intersection-hes-2a4ca3",
+   "t": "He's stopped at the intersection. He's got his blinker on.",
+   "how": "puzzled"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/hang-on-hes-letting-somebody-go-8b6f1c",
+   "t": "Hang on. He's letting somebody go.",
+   "how": "puzzled"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/he-signaled-left-and-went-straight-d2f813",
+   "t": "He signaled left and went straight.",
+   "how": "annoyed"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/okay-hes-going-again-nice-stop-272af8",
+   "t": "Okay, he's going again. Nice stop, though.",
+   "how": "impressed"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/hes-on-the-grass-hes-on-1ad313",
+   "t": "He's on the grass! He's on somebody's grass!",
+   "how": "shouting"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/hes-on-the-lawn-im-going-0a0e87",
+   "t": "He's on the lawn. I'm going on the lawn.",
+   "how": "committed"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/somebodys-gonna-be-pissed-about-that-4595e3",
+   "t": "Somebody's gonna be pissed about that lawn.",
+   "how": "dry"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/that-wasnt-us-put-down-that-9fbf7d",
+   "t": "That wasn't us. Put down that was him.",
+   "how": "quick, guilty"
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/sir-thats-a-mop-d4b5fa",
+   "t": "Sir? ... That's a mop.",
+   "how": "respectful to somebody important, a pause, then flat: it is a mop in a hat"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/he-touched-my-cake-i-dont-90d8b0",
+   "t": "He touched my cake. I don't know which one of them.",
+   "how": "aggrieved"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/i-dont-know-any-of-these-8f13b1",
+   "t": "I don't know any of these people.",
+   "how": "flat"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/im-just-holding-it-28e1a4",
+   "t": "I'm just holding it.",
+   "how": "innocent"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/im-on-my-break-455cf9",
+   "t": "I'm on my break.",
+   "how": "flat"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/its-my-birthday-24c1f7",
+   "t": "It's my birthday.",
+   "how": "hurt, sulking"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/that-was-already-off-the-wall-89ddb1",
+   "t": "That was already off the wall.",
+   "how": "too quick, guilty"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/dead-no-okay-0ae085",
+   "t": "Dead? No? Okay.",
+   "how": "quick, already moving on"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/did-you-lean-e914ca",
+   "t": "Did you lean?",
+   "how": "dry"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/dont-let-go-i-let-go-c97974",
+   "t": "Don't let go! I let go!",
+   "how": "shouted, realises halfway"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/everybody-does-that-once-a38dd2",
+   "t": "Everybody does that once.",
+   "how": "tired, to himself"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/get-low-get-low-2f1d4f",
+   "t": "Get low! Get low!",
+   "how": "shouted order"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/hes-one-of-ours-hes-got-a599b5",
+   "t": "He's one of ours! He's got a hat on!",
+   "how": "furious shout"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/i-just-got-here-e386d4",
+   "t": "I just got here!",
+   "how": "shouted, soaked"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/im-calling-the-cops-275f49",
+   "t": "I'm calling the cops!",
+   "how": "shouted, not thinking"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/lean-into-it-no-into-it-021d0c",
+   "t": "Lean into it! No, into it!",
+   "how": "shouted, impatient"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/let-up-let-up-on-it-6cb4ea",
+   "t": "Let up! Let up on it!",
+   "how": "shouted, worried"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/no-no-no-you-keep-it-ffb8f6",
+   "t": "No, no, no, you keep it!",
+   "how": "begging"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/officer-officer-thats-me-acdb1d",
+   "t": "Officer! Officer, that's me!",
+   "how": "shouted from the ground"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/oh-thank-god-here-36695a",
+   "t": "Oh, thank God. Here.",
+   "how": "out of breath, relieved"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/okay-give-me-the-hose-b45e5f",
+   "t": "Okay. Give me the hose.",
+   "how": "patient, like to a child"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/really-really-5d8451",
+   "t": "Really? Really?",
+   "how": "soaked, fed up"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/see-see-it-does-that-09ff73",
+   "t": "See? See? It does that!",
+   "how": "shouted, proved right"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/take-it-take-it-take-it-b7443a",
+   "t": "Take it! Take it, take it!",
+   "how": "shouted, glad to be rid of it"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/the-fire-not-my-guys-the-89a7f2",
+   "t": "The fire! Not my guys, the fire!",
+   "how": "furious shout"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/the-hose-officer-f0e65f",
+   "t": "The hose, officer.",
+   "how": "firm"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/who-gave-the-cop-a-hose-f8dc50",
+   "t": "Who gave the cop a hose?",
+   "how": "shouted, annoyed, over a fire"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/whoa-whoa-whoa-9299f2",
+   "t": "Whoa, whoa, whoa!",
+   "how": "rising panic"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/yeah-no-okay-fine-5a00b4",
+   "t": "Yeah, no, okay. Fine.",
+   "how": "sighs, takes it back"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/yes-have-it-its-yours-4f2875",
+   "t": "Yes! Have it! It's yours!",
+   "how": "scared, shouted"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/you-gotta-lean-cfc5fe",
+   "t": "You gotta lean!",
+   "how": "shouted over water"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/you-have-fun-035d44",
+   "t": "You have fun?",
+   "how": "flat"
   }
  ]
 }

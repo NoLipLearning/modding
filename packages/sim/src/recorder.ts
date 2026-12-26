@@ -345,6 +345,11 @@ export function recordFrame(world: World): void {
             ...(c.engine ? { engine: true as const } : {}),
             ...(c.flats ? { flats: c.flats } : {}),
             ...(c.wear ? { wear: c.wear } : {}),
+            ...(c.dents ? { dents: c.dents } : {}),
+            ...(c.drift ? { drift: c.drift } : {}),
+            ...(c.input?.handbrake ? { hand: true as const } : {}),
+            ...(c.blink ? { blink: c.blink } : {}),
+            ...(c.mud ? { mud: true as const } : {}),
             ...(c.glass ? { glass: c.glass } : {}),
             ...(c.window !== undefined ? { stopped: true, window: c.window } : {}),
             ...(c.hirail ? { hirail: true } : {}),
@@ -358,6 +363,16 @@ export function recordFrame(world: World): void {
     ...(world.glass ? { glass: { ...world.glass } } : {}),
     ...(world.fleet ? { fleet: fleetFrame(world) } : {}),
     ...(world.strips?.length ? { strips: world.strips.map((s) => ({ a: { ...s.a }, b: { ...s.b } })) } : {}),
+    ...(world.pursuit?.ram
+      ? {
+          ram: {
+            x: world.pursuit.ram.x,
+            z: world.pursuit.ram.z,
+            age: world.t - world.pursuit.ram.t,
+            car: world.cars.findIndex((c) => c.id === world.pursuit!.ram!.into),
+          },
+        }
+      : {}),
     ...(world.crashes?.length
       ? { crashes: world.crashes.map((c) => ({ x: c.at.x, z: c.at.z, yaw: c.yaw, age: world.t - c.t })) }
       : {}),

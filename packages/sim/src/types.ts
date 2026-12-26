@@ -45,6 +45,7 @@ import type {
 import type { Legs } from './gait';
 import type { Fallen, Going } from './bodies';
 import type { Reel } from './carHit';
+import type { Pile } from './driver/pile';
 import type { Ragdoll } from './ragdoll/body';
 import type { EmsCall } from './ems';
 import type { Fire, FireWatch } from './fires';
@@ -292,6 +293,8 @@ export type Officer = {
   brain?: Brain;
   /** Carrying a spike strip (see `spikes.ts`). */
   strip?: boolean;
+  /** Has a fire hose in both hands (see `hoseHold.ts`). */
+  hose?: import('./hoseHold').HoseHold;
   /** On the ground and able to be got back up (see `officerDown.ts`): since when, until when, how far a partner has got, and the tick they last held on. */
   down?: {
     at: number;
@@ -646,6 +649,9 @@ export type Frame = {
     engine?: true;
     flats?: number;
     wear?: number;
+    dents?: { x: number; z: number; deep: number }[];
+    blink?: 1 | -1;
+    mud?: true;
     /** Broken windows, one bit each. */
     glass?: number;
     /** The call's stopped car (drawn by its place, not as traffic), and how far up its window is. */
@@ -668,6 +674,8 @@ export type Frame = {
   fleet?: ReturnType<typeof import('./fleet').fleetFrame>;
   /** Smashed fronts: where the car went in, which way it was facing, and how long ago (s). */
   crashes?: { x: number; z: number; yaw: number; age: number }[];
+  /** A runaway backed into a patrol car: where, how long ago, and which of `cars` it hit. */
+  ram?: { x: number; z: number; age: number; car: number };
   /** Who is stumbling, by id: seconds since, how much of it is left (1 to 0), and `1` for a face full of spray. */
   reels?: Record<string, readonly [since: number, left: number, blind?: 1]>;
   /** The leg each of these is limping on since a car hit them (suspects and bystanders carry theirs in `stride`). */
@@ -797,7 +805,9 @@ export type Frame = {
     crew: number;
     men: { i: number; x: number; z: number; yaw: number; act: CrewAct; for: number; ride?: number; y?: number; body?: LimpBody }[]; // prettier-ignore
     /** Water in the air: whose nozzle, how it leaves it, how long it flies and whether it ends on the ground. */
-    jets: (Jet & { man: number; t: number; hit?: true })[];
+    jets: (Jet & { man: number; t: number; hit?: true; by?: number })[];
+    /** Nozzles in an officer's hands, or in nobody's (`hoseHold.ts`). */
+    held?: import('./hoseHold').HeldHose[];
   };
 };
 
@@ -822,7 +832,9 @@ export type Vehicle = {
   /** Set on ambient traffic: who drives it is the map's route, not a player. */
   ai?: TrafficAi;
   /** The driver's last pedals and wheel, -1 to 1. */
-  input?: { throttle: number; steer: number };
+  input?: { throttle: number; steer: number; handbrake?: boolean };
+  /** Sliding: how far the way it is going is turned from the way it points (radians; see `vehicle.ts`). */
+  drift?: number;
   /** The ambulance (see `ems.ts`): drawn as one, and driven by its crew through `input`. */
   ambulance?: boolean;
   /** Its own crew are in it and driving: nobody else can get in. */
@@ -842,6 +854,11 @@ export type Vehicle = {
   flats?: number;
   /** Seconds on flats for fleet repair or temporary civilian limp during a pursuit. */
   flatT?: number;
+  /** Dents in the bodywork: where on it (its left, its front), and how deep (0 to 1). */
+  dents?: { x: number; z: number; deep: number }[];
+  /** Indicating: 1 left, -1 right. And its wheels are churning up a lawn (see `pursuitStyles.ts`). */
+  blink?: 1 | -1;
+  mud?: true;
   /** How beaten up a cruiser is from crashing, 0 to 1 (missing: not at all; see `fleet.ts`). */
   wear?: number;
   /** Spike strips still in the car (a patrol car starts with two; missing means untouched). */
@@ -883,6 +900,8 @@ export type Pursuit = {
   color: number;
   /** The units chasing, in line order ("Unit 14" first). */
   units: string[];
+  /** How he drives (see `pursuitStyles.ts`). */
+  style?: import('./pursuitStyles').Style;
   /** Radio lines said so far, the one-off cues already used (bits), and the street the runner is on. */
   said: number;
   cues: number;
@@ -908,6 +927,8 @@ export type Pursuit = {
   };
   /** It is in the wall. */
   crashed?: boolean;
+  /** He backed into the car behind him: where and when, and which car. */
+  ram?: { x: number; z: number; t: number; into: string };
   /** When it was all over. */
   overAt?: number;
 };
@@ -980,6 +1001,8 @@ export type World = {
   bodies?: Record<string, Fallen>;
   /** Knocked off balance and stumbling, by the same ids (see `carHit.ts`). */
   reels?: Record<string, Reel>;
+  /** Everybody else in the bar fight (`driver/pile.ts`). */
+  pile?: Pile;
   /** People taking each other down (`tumble.ts`): how many so far, and till when. */
   domino?: { n: number; until: number };
   /** Which leg a car or a round hurt, and until when they limp on it, by the same ids (see `carHit.ts`). */
