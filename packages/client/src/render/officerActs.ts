@@ -27,6 +27,7 @@ const HANDS_ON = new Set<SimEvent['type']>([
   'search',
   'pulled',
   'critterOff',
+  'heave',
   'cuffed',
   'aid',
   'bandaged',

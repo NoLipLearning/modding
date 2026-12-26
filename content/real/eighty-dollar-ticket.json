@@ -3979,7 +3979,12 @@
               {
                 "label": "Pull her out",
                 "next": "pull",
-                "use": true
+                "use": true,
+                "together": [
+                  "There's two of you?",
+                  "Oh, here comes another one.",
+                  "Is anybody left at the station?"
+                ]
               },
               {
                 "label": "Talk her out",
@@ -4317,7 +4322,12 @@
               {
                 "label": "Pull her out",
                 "next": "pull",
-                "use": true
+                "use": true,
+                "together": [
+                  "There's two of you?",
+                  "Oh, here comes another one.",
+                  "Is anybody left at the station?"
+                ]
               }
             ],
             "silence": {
@@ -4350,7 +4360,12 @@
               {
                 "label": "Pull her out",
                 "next": "pull",
-                "use": true
+                "use": true,
+                "together": [
+                  "There's two of you?",
+                  "Oh, here comes another one.",
+                  "Is anybody left at the station?"
+                ]
               },
               {
                 "label": "Go back inside",
@@ -4538,7 +4553,12 @@
               {
                 "label": "Pull her out",
                 "next": "pull",
-                "use": true
+                "use": true,
+                "together": [
+                  "There's two of you?",
+                  "Oh, here comes another one.",
+                  "Is anybody left at the station?"
+                ]
               }
             ],
             "silence": {
@@ -4584,7 +4604,12 @@
               {
                 "label": "Pull her out",
                 "next": "pull",
-                "use": true
+                "use": true,
+                "together": [
+                  "There's two of you?",
+                  "Oh, here comes another one.",
+                  "Is anybody left at the station?"
+                ]
               },
               {
                 "label": "Leave her in the truck",
@@ -5720,7 +5745,8 @@
               {
                 "label": "Lift her up",
                 "next": "up",
-                "use": true
+                "use": true,
+                "together": ["Don't you drop me."]
               }
             ],
             "silence": {

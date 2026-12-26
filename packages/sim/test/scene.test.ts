@@ -88,14 +88,17 @@ function play(inc: Incident, picks: number[], seed = 1): World {
   return w;
 }
 
-/** Every way through a scene, as the choice picked at each fork in turn. */
-function ways(s: SceneScript): number[][] {
+/** Every way through a scene, as the choice picked at each fork in turn. A question about something that has to
+ * be found first (`crew.finds`) comes back to where it was asked and isn't there for somebody who only talks. */
+function ways(s: SceneScript, finds: readonly string[] = []): number[][] {
   const out: number[][] = [];
   const walk = (id: string, picks: number[]): void => {
     if (picks.length > 12) throw new Error(`${s.id} goes round in circles`);
     const n = s.nodes.find((x) => x.id === id)!;
     if (n.fork) {
-      n.fork.choices.forEach((c, i) => walk(c.next, [...picks, i]));
+      n.fork.choices.forEach((c, i) => {
+        if (![c.if ?? []].flat().some((f) => finds.includes(f))) walk(c.next, [...picks, i]);
+      });
       if (n.fork.silence) walk(n.fork.silence.next, [...picks, -1]);
     } else {
       const next = sceneExits(n);
@@ -108,9 +111,9 @@ function ways(s: SceneScript): number[][] {
 }
 
 /** Enough of those ways to pick every choice at every fork at least once. */
-function waysWorthPlaying(s: SceneScript): number[][] {
+function waysWorthPlaying(s: SceneScript, finds: readonly string[]): number[][] {
   const seen = new Set<string>();
-  return ways(s).filter((picks) => {
+  return ways(s, finds).filter((picks) => {
     let id = s.start;
     let fresh = false;
     let k = 0;
@@ -152,10 +155,11 @@ describe('real calls', () => {
   });
 
   for (const inc of REAL.incidents) {
-    const all = ways(inc.scenes![0]!);
+    const finds = inc.crew?.finds?.map((f) => f.id) ?? [];
+    const all = ways(inc.scenes![0]!, finds);
     it(`${inc.id} has more than three ways through`, () => expect(all.length).toBeGreaterThan(3));
     // One test each: together they are minutes of play, too much for one test on a busy machine.
-    it.each(waysWorthPlaying(inc.scenes![0]!).map((picks) => [picks.join(','), picks] as const))(
+    it.each(waysWorthPlaying(inc.scenes![0]!, finds).map((picks) => [picks.join(','), picks] as const))(
       `${inc.id} plays to its end on the choices %s, in order, nobody talking over anybody`,
       (label, picks) => {
         const ours = written(inc);

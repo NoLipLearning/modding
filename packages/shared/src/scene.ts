@@ -192,6 +192,11 @@ export const SceneChoiceSchema = z
     once: z.literal(true).optional(),
     /** Only for the officer who lost the last `duel` on this call (anybody, when there was none). */
     loser: z.literal(true).optional(),
+    /**
+     * With two officers or more, every one of them has to take hold (F) before it happens (sim `heave.ts`). What
+     * the person says as the second, third and fourth hand lands; may be empty. For a `use` choice.
+     */
+    together: z.array(z.string()).max(3).optional(),
     next: z.string(),
     ...Only,
   })

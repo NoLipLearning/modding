@@ -205,8 +205,8 @@ export function createVideoPlayer(d: VideoDeps) {
   /** Whose bodycam is on show (co-op recordings have one per officer). */
   let camIdx = 0;
   /**
-   * Co-op: the director's cut follows the viewer's own bodycam (`ownCam`) and cuts to a partner
-   * with a better view around the big moments. Picking one bodycam by hand turns it off.
+   * Co-op: the director's cut goes to whichever officer's bodycam shows it best, and stays on the
+   * viewer's own (`ownCam`) while nothing happens. Picking one bodycam by hand turns it off.
    */
   let autoCam = false;
   let ownCam = 0;
@@ -323,7 +323,7 @@ export function createVideoPlayer(d: VideoDeps) {
   /** The director's cut: whose bodycam the plan wants right now. */
   function followCut(): void {
     if (!autoCam || !rec || !plan || phase !== 'play') return;
-    switchCam(frozen?.f.orbit?.shot?.oi ?? (frozen?.f.orbit?.shot ? 0 : camAt(plan.camCuts, rec, t, ownCam)));
+    switchCam(frozen?.f.orbit?.shot?.oi ?? (frozen?.f.orbit?.shot ? 0 : camAt(plan.camCuts, t, ownCam)));
   }
 
   /** Switches to another officer's bodycam, keeping the place in the video. */
@@ -332,6 +332,10 @@ export function createVideoPlayer(d: VideoDeps) {
     if (!rec || i < 0 || i >= n || i === camIdx) return;
     camIdx = i;
     d.views.setTeammates(rec.officers ?? [], camIdx);
+    // The red edge, the wet lens and the fallen camera belong to the officer who wears it.
+    fallen = null;
+    lastHit = wetAt = -99;
+    for (const e of rec.events.slice(0, ei)) worn(e);
     settleRig();
   }
 
@@ -480,6 +484,12 @@ export function createVideoPlayer(d: VideoDeps) {
     voices.stop();
     narrating = 0;
   }
+  /** What an event leaves on the lens of the bodycam on show. */
+  function worn(e: SimEvent): void {
+    if ((e.oi ?? 0) !== camIdx) return;
+    if (e.type === 'officerHit' || e.type === 'critterBite') lastHit = e.t;
+    else if (e.type === 'soaked' && e.man === undefined) wetAt = e.t;
+  }
   function applyEvent(e: SimEvent, live: boolean): void {
     if (e.type === 'cmd' || e.type === 'ask')
       captions.push({ who: officerName(e), text: e.text, until: e.t + heldFor(e, 2.6) });
@@ -505,9 +515,8 @@ export function createVideoPlayer(d: VideoDeps) {
       });
     else if (e.type === 'yell' && e.words && !captions.some((c) => c.until > e.t))
       captions.push({ who: yellerName(e.man), text: e.words, until: e.t + e.dur + 0.3 });
-    else if (e.type === 'soaked' && e.man === undefined && (e.oi ?? 0) === camIdx) wetAt = e.t;
     if (captions.length > 2) captions.shift();
-    if ((e.type === 'officerHit' || e.type === 'critterBite') && (e.oi ?? 0) === camIdx) lastHit = e.t;
+    worn(e);
     if (delayImpact && e.t === delayImpact.t) pendingImpact.push(e);
     else impactEffects(e, live);
     d.views.officerAct(e);
@@ -1478,7 +1487,7 @@ export function createVideoPlayer(d: VideoDeps) {
       paused,
       cam: camIdx,
       autoCam,
-      camCuts: plan?.camCuts ?? [],
+      camCuts: plan?.camCuts?.[ownCam] ?? [],
       tools: tools.look(camIdx, t),
       cams: rec?.officers ?? [],
       highlight: plan?.highlights.find((h) => t >= h.t && t <= h.t + h.dur)?.label ?? null,

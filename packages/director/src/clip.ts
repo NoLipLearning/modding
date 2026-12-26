@@ -12,7 +12,7 @@ const LEAD_S = 7;
 const TAIL_S = 10;
 
 /** What each kind of event is worth. Action first, then the funny and the aftermath. */
-function weight(e: SimEvent): number {
+export function weight(e: SimEvent): number {
   switch (e.type) {
     case 'shot':
       return e.hit && e.hit.kind !== 'world' ? 8 : 5;
