@@ -162,13 +162,15 @@ export function createInput(
    * While a lock request is out (at most this long) the unlocked mouse does not turn the view: the
    * click that starts a call moves the cursor a little before the browser grants the lock, and that
    * made the view jerk. If the lock is refused (an embedded page) the mouse aims freely again at once.
+   * Counted in drawn pictures' time, not by the clock: a slow computer spends seconds building the shift before
+   * its first picture, and a mouse moved meanwhile left the officer looking at the ceiling.
    */
-  const LOCK_WAIT_MS = 250;
-  let lockWaitUntil = 0;
-  const lockRefused = () => (lockWaitUntil = 0);
+  const LOCK_WAIT = 0.25;
+  let lockWait = 0;
+  const lockRefused = () => (lockWait = 0);
   document.addEventListener('pointerlockerror', lockRefused);
   const requestLock = () => {
-    lockWaitUntil = performance.now() + LOCK_WAIT_MS;
+    lockWait = LOCK_WAIT;
     try {
       const p = canvas.requestPointerLock() as unknown as Promise<void> | undefined;
       p?.catch?.(lockRefused);
@@ -239,7 +241,7 @@ export function createInput(
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('mousemove', (e) => {
     if (!active || paused) return;
-    if (!locked() && performance.now() < lockWaitUntil) return;
+    if (!locked() && lockWait > 0) return;
     if (wh.wheel.gear.open) return wh.wheel.gear.move(e.movementX, e.movementY);
     if (wh.wheel.open) return wh.wheel.move(e.movementX, e.movementY);
     const s = 0.0022 * sens();
@@ -386,6 +388,8 @@ export function createInput(
     },
     /** Per frame: opens the wheel once Q has been held long enough. */
     tick(dt: number) {
+      // One slow picture counts as a short one.
+      lockWait -= Math.min(dt, 0.05);
       const w = wh.world();
       if (qHeld && !shown && performance.now() - qAt > HOLD_MS) {
         shown = true;

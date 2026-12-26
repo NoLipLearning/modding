@@ -28,6 +28,8 @@ const G = 9.8;
 const POURS = [46, 26] as const;
 /** Further off than this there is only the hydrant to see, not the water (m). */
 const WATER_FAR = 75;
+/** And further off than this not even that: a hydrant is a few pixels (m). */
+const HYDRANT_FAR = 80;
 
 /** Something thrown at `v` from height `y0`: where it is after `t`, bouncing low, then rolling to a stop. */
 function tumble(v: { x: number; y: number; z: number }, y0: number, r: number, t: number, grip: number) {
@@ -237,8 +239,9 @@ export function createMessView(scene: THREE.Scene) {
     });
   };
 
-  const placeHydrants = (mess: readonly Down[]) => {
+  const placeHydrants = (mess: readonly Down[], eye?: THREE.Vector3) => {
     let n = 0;
+    const of = [0, 0];
     all.forEach((it) => {
       if (it.kind !== 'hydrant') return;
       const d = mess.find((x) => x.x === it.x && x.z === it.z);
@@ -255,12 +258,14 @@ export function createMessView(scene: THREE.Scene) {
         at.addScaledVector(at2.set(0, 1, 0).applyQuaternion(q), -0.4 * over);
       }
       const kind = rnd(it.x, it.z) < 0.6 ? 0 : 1;
-      for (const h of hydrants) {
-        const mine = h.userData.kind === kind;
-        h.setMatrixAt(n, m4.compose(at, q, mine ? one : size.setScalar(0)));
-      }
       n++;
+      if (eye && Math.hypot(it.x - eye.x, it.z - eye.z) > HYDRANT_FAR) return;
+      m4.compose(at, q, one);
+      for (const h of hydrants) if (h.userData.kind === kind) h.setMatrixAt(of[kind]!, m4);
+      of[kind]!++;
     });
+    // Only as many of each colour as there are: one squashed to nothing still costs all its corners.
+    for (const h of hydrants) h.count = of[h.userData.kind as number]!;
     for (const h of [...hydrants, stub!]) h.instanceMatrix.needsUpdate = true;
   };
 
@@ -412,10 +417,11 @@ export function createMessView(scene: THREE.Scene) {
       last = t;
       const list = mess ?? [];
       // Nothing has moved since the last picture: everything lies where it is.
-      const now = list.map((d) => `${d.x}|${d.z}|${Math.min(9, d.age)}`).join();
+      const near = `${Math.round(eye.x / 8)}|${Math.round(eye.z / 8)}`;
+      const now = [near, ...list.map((d) => `${d.x}|${d.z}|${Math.min(9, d.age)}`)].join();
       if (now !== moved) {
         moved = now;
-        if (stub) placeHydrants(list);
+        if (stub) placeHydrants(list, eye);
         for (const s of stands) {
           const d = list.find((x) => x.x === s.it.x && x.z === s.it.z);
           placeStand(s, d);
