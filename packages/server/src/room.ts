@@ -49,6 +49,8 @@ type Peer = {
   ms?: number;
   /** Their secret for taking their seat back (see `ClientMsg`). */
   key?: string;
+  /** How long they have been in this room compared with the others (0 opened it): the lowest is the host. */
+  rank?: number;
   /** Their last input, to tell someone at the keys from a tab left open. */
   last?: string;
 };
@@ -83,6 +85,11 @@ export class Room {
   /** Officers that became empty since the last tick. */
   private left: number[] = [];
   private playing = false;
+  /**
+   * Everybody who has been in this room, in the order they came. Whoever opened it is the host again when
+   * they are back from a reload or a dropped line. Without a key: a name from before the server restarted.
+   */
+  private readonly came: { name: string; key?: string }[];
   /** Ticks since the last player left; the call waits meanwhile. */
   emptyFor = 0;
   /** Ticks since anybody here did something. */
@@ -92,7 +99,20 @@ export class Room {
     private readonly lobby: Lobby,
     readonly code: string,
     public mission: MissionPick,
-  ) {}
+    /** The room was here before the server restarted: who was in it, host first. */
+    before: readonly string[] = [],
+  ) {
+    this.came = before.map((name) => ({ name }));
+  }
+
+  /** Their place in the order people came, now or the first time. */
+  private rankOf(p: Peer): number {
+    let i = p.key ? this.came.findIndex((c) => c.key === p.key) : -1;
+    if (i < 0) i = this.came.findIndex((c) => !c.key && c.name === p.name);
+    if (i < 0) i = this.came.push({ name: p.name }) - 1;
+    if (p.key) this.came[i]!.key = p.key;
+    return i;
+  }
 
   get host(): Peer | undefined {
     return this.players[0];
@@ -123,7 +143,9 @@ export class Room {
     }
     const old = this.playing ? this.vacant.get(p.name) : undefined;
     if (old === undefined && this.playing && this.seats >= MAX_OFFICERS) return false;
+    p.rank = this.rankOf(p);
     this.players.push(p);
+    this.players.sort((a, b) => a.rank! - b.rank!);
     this.emptyFor = 0;
     this.quietFor = 0;
     p.room = this;
@@ -135,19 +157,15 @@ export class Room {
 
   /**
    * A player joined again while their old line still looked alive (dead wifi): the new line gets
-   * the seat, the old one is hung up on. Whoever was the host still is.
+   * the seat, the old one is hung up on.
    */
   takeOver(p: Peer): void {
-    const at = p.key ? this.players.findIndex((x) => x.key === p.key) : -1;
-    const old = this.players[at];
+    const old = p.key ? this.players.find((x) => x.key === p.key) : undefined;
     if (!old || old === p) return;
     this.remove(old);
     p.name = old.name;
     old.drop();
-    if (!this.add(p)) return;
-    this.players.splice(this.players.indexOf(p), 1);
-    this.players.splice(at, 0, p);
-    this.sendRoom();
+    this.add(p);
   }
 
   /** A seat kept with a secret goes only to whoever has it. */
@@ -438,6 +456,8 @@ export class Lobby {
     readonly content: Content,
     /** Random number in [0, 1): room codes and call seeds. */
     private readonly rand: () => number = Math.random,
+    /** A call broke (it is ended, the room stays). */
+    private readonly onFault: (e: unknown) => void = (e) => console.error('a co-op call broke', e),
   ) {}
 
   seed(): number {
@@ -463,7 +483,14 @@ export class Lobby {
     for (const room of this.rooms.values()) {
       room.quietFor++;
       if (!room.players.length && ++room.emptyFor > EMPTY_TICKS) this.close(room);
-      else room.tick();
+      else
+        // A fault in one call ends that call. It used to end the server, and every room on it.
+        try {
+          room.tick();
+        } catch (e) {
+          this.onFault(e);
+          room.stop();
+        }
     }
     this.meter.tick(performance.now() - t0, t0);
   }
@@ -513,15 +540,19 @@ export class Lobby {
         room?.remove(peer);
         peer.name = msg.name;
         peer.key = msg.key;
-        if (msg.t === 'host') {
-          const code = this.newCode();
-          const r = new Room(this, code, msg.mission);
+        // Their room went with the server when it restarted: the first one back opens it again under the
+        // same code, and the rest walk in. (The call itself starts over: it may be what broke the server.)
+        const again = msg.t === 'host' ? msg.again : undefined;
+        if (msg.t === 'host' && !(again && this.rooms.has(again.code))) {
+          const code = again?.code ?? this.newCode();
+          const r = new Room(this, code, msg.mission, again?.names);
           this.rooms.set(code, r);
           r.add(peer);
           return;
         }
-        const r = this.rooms.get(msg.code.toUpperCase());
-        if (!r) return error('noRoom', `No room ${msg.code.toUpperCase()}. Check the code with the host.`);
+        const code = (again?.code ?? (msg as { code: string }).code).toUpperCase();
+        const r = this.rooms.get(code);
+        if (!r) return error('noRoom', `No room ${code}. Check the code with the host.`);
         r.takeOver(peer);
         if (peer.room !== r && !r.add(peer)) return error('full', 'That room is full.');
         return;

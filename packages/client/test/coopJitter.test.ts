@@ -143,14 +143,17 @@ describe('a call that cannot go on never leaves you on a frozen screen', () => {
   });
   test('the room is gone (the server restarted)', async () => {
     const s = await inCall();
+    const { code } = s.coop;
     s.coop.start();
     // Alone in the room, and away for more than the ten minutes it is kept.
     s.socks[0]!.cut();
     for (let k = 0; k < 30 * 601; k++) s.lobby.tickAll();
     expect(s.coop.rejoining).toBe(true);
     await wait(30);
-    expect(s.stranded).toEqual(['gone']);
+    // It is opened again under the same code, with the same host, and the call starts over.
+    expect(s.stranded).toEqual(['reopened']);
     expect(s.coop.rejoining).toBe(false);
+    expect([s.coop.status, s.coop.code, s.coop.isHost]).toEqual(['lobby', code, true]);
   });
   test('alone on the call, the line drops for a moment: back on the same call', async () => {
     const s = await inCall();

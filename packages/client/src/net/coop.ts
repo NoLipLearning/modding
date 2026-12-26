@@ -61,8 +61,9 @@ export type CoopHooks = {
    * The line dropped mid-call and this copy of the call can't go on: it was over before you got back
    * in ('over', you are in the room's lobby), or the room is gone or full, or never answered ('gone').
    * 'back': it dropped while you were in the lobby, and you are in the room again.
+   * 'reopened': the server restarted; the room is back under the same code, and the call starts over.
    */
-  onStranded?(why: 'over' | 'gone' | 'back'): void;
+  onStranded?(why: 'over' | 'gone' | 'back' | 'reopened'): void;
   /** Voice set-up data from another player. */
   onSignal?(from: string, data: unknown): void;
 };
@@ -192,6 +193,20 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
   /** It dropped in the lobby: there is a room to get back to, but no call of yours. */
   let fromLobby = false;
 
+  /** The server restarted and forgot the room: this copy of the game opened it again. */
+  let reopened = false;
+  /** Who was in the room before a page reload, host first. */
+  let lastSeen: string[] = [];
+
+  const seat = () => ({
+    code,
+    name: myName,
+    key,
+    lobby: status === 'lobby',
+    ...(mission ? { mission } : {}),
+    names: players.map((p) => p.name),
+  });
+
   /** The connection dropped mid-call: join the same room again under the same name. */
   function tryRejoin(): void {
     rejoinTimer = null;
@@ -220,7 +235,7 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
           sock.close();
           return hungUp();
         }
-        if (myName && code) saveSeat({ code, name: myName, key, lobby: status === 'lobby' });
+        if (myName && code) saveSeat(seat());
         const s = lag.summary().ping;
         send({ t: 'ping', at: performance.now(), ...(s.samples ? { ms: s.avg } : {}) });
       }, 2000);
@@ -259,7 +274,9 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
     if (!gettingBack) return;
     gettingBack = false;
     rejoinLeft = 0;
-    hooks.onStranded?.(why === 'over' && fromLobby ? 'back' : why);
+    const again = reopened && why === 'over';
+    reopened = false;
+    hooks.onStranded?.(again ? 'reopened' : why === 'over' && fromLobby ? 'back' : why);
   }
 
   /** Applies one tick from the server to the local copy of the call. */
@@ -292,11 +309,12 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
         code = m.code;
         you = m.you;
         players = m.players;
+        lastSeen = [];
         mission = m.mission;
         roomPlaying = m.playing;
         // The name the room gave you ("Officer 2"): your officer is kept under it.
         myName = players.find((p) => p.id === you)?.name ?? myName;
-        saveSeat({ code, name: myName, key, lobby: status === 'lobby' });
+        saveSeat(seat());
         if (!m.playing && status !== 'ended') status = 'lobby';
         if (!m.playing) rejoinLeft = 0;
         hooks.onRoom();
@@ -359,6 +377,13 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
         hooks.onEnd?.();
         return;
       case 'error':
+        // The room went with the server: open it again under the same code for everybody.
+        if (m.code === 'noRoom' && gettingBack && mission && !reopened) {
+          reopened = true;
+          const names = lastSeen.length ? lastSeen : players.map((p) => p.name);
+          send({ t: 'host', v: NET_VERSION, name: myName, mission, key, again: { code, names } });
+          return;
+        }
         // The room is gone or full: no use knocking again.
         hooks.onError(m.text);
         if (m.code === 'noRoom' || m.code === 'full' || m.code === 'version') stranded('gone');
@@ -441,9 +466,11 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
     },
     /** After a page reload: back into the room this tab was in. False when there is none. */
     comeBack(): boolean {
-      const seat = savedSeat();
-      if (!seat || status !== 'idle') return false;
-      ({ code, name: myName, key, lobby: fromLobby } = seat);
+      const was = savedSeat();
+      if (!was || status !== 'idle') return false;
+      ({ code, name: myName, key, lobby: fromLobby } = was);
+      mission = was.mission ?? null;
+      lastSeen = was.names ?? [];
       // This tab has it: another one must not find it as well.
       takeLeft(code, myName);
       status = 'closed';
@@ -535,7 +562,7 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
     },
     leave(): void {
       clearSeat();
-      if (code) keepForLater({ code, name: myName, key, lobby: status === 'lobby' });
+      if (code) keepForLater(seat());
       status = 'idle';
       rejoinLeft = 0;
       gettingBack = false;

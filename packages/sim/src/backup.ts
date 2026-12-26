@@ -7,7 +7,7 @@ import { ambushAt, doorToWatch } from './driver/headedOff';
 import { openDoors } from './walk';
 import { doorToHold } from './stickyDoors';
 import { copBarks, type CopBarks } from './copBarks';
-import { canTakedown } from './interactions';
+import { canCuff, canTakedown } from './interactions';
 import { officerSay, radio } from './mission';
 import { hasMod } from './modifiers';
 import { findPath, walkable } from './nav';
@@ -600,10 +600,10 @@ export function backupInput(world: World, o: Officer): PlayerInput {
   } else if (cuffable && !meCuffing && d.t > 1.2) {
     // You cover, he cuffs.
     input.weapon = 0;
-    if (dist < 1.5) {
+    if (dist < 1.5 && canCuff(world)) {
       input.interact = true;
       input.move = { x: 0, z: 0 };
-    } else moveTo(world, o, brain, input, d.pos, 1.3);
+    } else moveTo(world, o, brain, input, d.pos, canCuff(world) ? 1.3 : 0.6);
   } else if (d.state === 'flee' && ambushAt(world, o.pos)) {
     // He is coming out of this very door: stand still and let him.
     input.weapon = 0;

@@ -6,7 +6,7 @@ import { CHEST_Y, POSES } from '../skeleton';
 type Pose = number[];
 import { DT, type Driver, type World } from '../types';
 import { windupReady, windupSeconds } from '../tells';
-import { chase, driverSay, dropGun, setState } from './actions';
+import { chase as go, driverSay, dropGun, setState } from './actions';
 import { SHOOTER_HIT } from './yelps';
 import { endDoing } from '../stage';
 import { allSuspects } from '../suspects';
@@ -35,6 +35,14 @@ export const SHOOT = {
   advanceAfter: 3,
   run: 3.4,
 };
+
+/** Off the knee first, then he goes: legs that kneel take no steps, and he slid across the floor. */
+const UP = 0.76;
+function chase(world: World, to: Vec3, speed: number): number {
+  const d = world.driver;
+  if ((d.blend[0] ?? 1) < UP) return Math.atan2(to.x - d.pos.x, to.z - d.pos.z);
+  return go(world, to, speed);
+}
 
 export type ShooterPhase = 'toCover' | 'inCover' | 'peek' | 'reloading' | 'advance';
 export type Shooter = {

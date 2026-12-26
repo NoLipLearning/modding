@@ -212,10 +212,10 @@ function storyLinesNow(w: World): LineId[] {
 }
 /**
  * Radio calls offered on the wheel for this call, the K9 while he can still be asked for, and fleet
- * services. Between calls fleet services is all there is to ask for.
+ * services. Between calls the ambulance and fleet services are all there is to ask for.
  */
 export const radioFor = (w: World): readonly RadioId[] => {
-  if (w.opts.patrol) return fleetCalls(w);
+  if (w.opts.patrol) return w.mission.ended || w.pursuit ? fleetCalls(w) : ['ems', ...fleetCalls(w)];
   const list = w.incident.radio ?? RADIO;
   return [...list, ...(canCallDog(w) ? (['k9'] as const) : []), ...fleetCalls(w)];
 };
@@ -246,7 +246,7 @@ function commandEnabledNow(w: World, id: CommandId): boolean {
   if (w.officer.down) return id === 'backup';
   if (!w.officer.alive) return false;
   if (id === 'ammo' || id === 'repair') return fleetCalls(w).includes(id);
-  if (w.opts.patrol) return false;
+  if (w.opts.patrol) return (radioFor(w) as string[]).includes(id);
   // A scene answers its own questions, and the radio waits for a gap in it.
   const { group } = COMMANDS[id];
   if (sceneHolds(w) && group === 'talk') return sceneOffers(w).some((c) => c.choice.cmd === id);

@@ -1,4 +1,4 @@
-import { wrapAngle, type Sex, type Vec3 } from '@ci/shared';
+import { dist2d, wrapAngle, type Sex, type Vec3 } from '@ci/shared';
 import { pointAt } from './points';
 import { ahead, clearance, cotIn, GURNEY_REACH, standable, towards } from './emsCrew';
 import { cotAcross, lyingAbout, overThem } from './cotPath';
@@ -63,7 +63,7 @@ export function pickPatient(world: World, seen: readonly string[] = []): string 
     ...world.officers.flatMap((o, i) => (o.down && !o.down.tased && !o.down.winded ? [`officer:${i}`] : [])),
     ...suspects.flatMap(({ d, id }) => (d.hp > 0 && badly(world, d) ? [id] : [])),
     ...world.civilians.flatMap((c) => (c.state === 'down' && c.hp > 0 ? [c.id] : [])),
-    ...world.walkers.flatMap((w, i) => (w.down && !getsUp(world, `walker:${i}`) ? [`walker:${i}`] : [])),
+    ...streetHurt(world),
     ...fire.flatMap((m, i) => (m.act === 'down' && !m.gone ? [`fire:${i}`] : [])),
     ...(beaten && beaten.state !== 'gone' && beaten.state !== 'down' ? [beaten.id] : []),
     ...suspects.flatMap(({ d, id }) => (d.hp <= 0 && !d.escaped ? [id] : [])),
@@ -71,6 +71,19 @@ export function pickPatient(world: World, seen: readonly string[] = []): string 
   ];
   return order.find(left) ?? null;
 }
+
+/** People hurt in the street. Between calls the nearest to an officer first, and nobody across the whole town. */
+function streetHurt(world: World): string[] {
+  const near = (i: number) =>
+    Math.min(...world.officers.map((o) => (o.away ? Infinity : dist2d(o.pos, world.walkers[i]!.pos))));
+  const ids = world.walkers.flatMap((w, i) => (w.down && !getsUp(world, `walker:${i}`) ? [i] : []));
+  const mine = world.opts.patrol
+    ? ids.filter((i) => near(i) < AROUND).sort((a, b) => near(a) - near(b) || a - b)
+    : ids;
+  return mine.map((i) => `walker:${i}`);
+}
+/** Between calls the crew sees to whoever is hurt this near an officer (m). */
+const AROUND = 70;
 
 /** Man or woman, so the crew says "he" or "she" about the right person. */
 export function sexOf(world: World, id: string): Sex | undefined {
@@ -86,7 +99,8 @@ export function patientPos(world: World, id: string | null): Vec3 {
     walkerOf(world, id) ??
     firemanOf(world, id) ??
     officerOf(world, id) ??
-    world.driver
+    // Between calls there is no suspect: they come to whoever called.
+    (world.opts.patrol ? world.officer : world.driver)
   ).pos;
 }
 
