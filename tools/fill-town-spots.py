@@ -10,7 +10,7 @@ PLACES['neighborhood'] = [
   ('dumpster2', 38.4, -28.5, W),
   ('fuel_pump', 11.6, -24, 0),
   ('speed_bump', 10.4, -13.6, 0),
-  ('cart_corral', -13.4, -30, E),
+  ('cart_corral', -14.4, -26.2, E),
     # Millbrook Park
   ('swing_set', -47.4, 25.4, 2.6),
   ('slide', -42.2, 26.8, 0.6),

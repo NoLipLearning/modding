@@ -45,6 +45,7 @@ import type {
 import type { Legs } from './gait';
 import type { Fallen, Going } from './bodies';
 import type { Reel } from './carHit';
+import type { Pile } from './driver/pile';
 import type { Ragdoll } from './ragdoll/body';
 import type { EmsCall } from './ems';
 import type { Fire, FireWatch } from './fires';
@@ -996,6 +997,8 @@ export type World = {
   bodies?: Record<string, Fallen>;
   /** Knocked off balance and stumbling, by the same ids (see `carHit.ts`). */
   reels?: Record<string, Reel>;
+  /** Everybody else in the bar fight (`driver/pile.ts`). */
+  pile?: Pile;
   /** People taking each other down (`tumble.ts`): how many so far, and till when. */
   domino?: { n: number; until: number };
   /** Which leg a car or a round hurt, and until when they limp on it, by the same ids (see `carHit.ts`). */
