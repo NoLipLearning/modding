@@ -7,6 +7,7 @@ import { critterFrame } from './critters';
 import { swarmFrame } from './swarm';
 import { fpvFrame } from './fpv';
 import { crewFrame, fireFrame } from './fireCrew';
+import { messFrame } from './mess';
 import { lineFrame } from './fireLines';
 import { waysFrame } from './fireWays';
 import { faceOf } from './faces';
@@ -371,6 +372,7 @@ export function recordFrame(world: World): void {
           },
         }
       : {}),
+    ...(world.mess?.knocked.length ? { mess: messFrame(world) } : {}),
     ...(world.crashes?.length
       ? { crashes: world.crashes.map((c) => ({ x: c.at.x, z: c.at.z, yaw: c.yaw, age: world.t - c.t })) }
       : {}),

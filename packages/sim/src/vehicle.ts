@@ -3,6 +3,7 @@ import { carOnGround, levelGeometry, type Aabb2, type Vec3 } from '@ci/shared';
 import { strikePeople } from './carHit';
 import { solidsNearPoint } from './colliderGrid';
 import { WEAR_BAD, wearCar } from './fleet';
+import { heading, roundStands, sliding } from './mess';
 import { DT, type PlayerInput, type Vehicle, type World } from './types';
 
 /**
@@ -293,6 +294,7 @@ export function updateCars(world: World): void {
   for (const car of world.cars) {
     // The pursuit moves its own cars (see `pursuit.ts`).
     if (car.rail !== undefined) continue;
+    if (sliding(world, car)) continue;
     if (car.loading) {
       car.speed = 0;
       continue;
@@ -318,8 +320,9 @@ export function updateCars(world: World): void {
     if (Math.abs(car.speed) < 1e-3) continue;
     const was = { pos: { ...car.pos }, yaw: car.yaw };
     car.yaw += (car.speed / WHEELBASE) * Math.tan(car.steer) * DT;
-    car.pos.x += Math.sin(car.yaw) * car.speed * DT;
-    car.pos.z += Math.cos(car.yaw) * car.speed * DT;
+    const way = car.ai ? car.yaw : heading(world, car);
+    car.pos.x += Math.sin(way) * car.speed * DT;
+    car.pos.z += Math.cos(way) * car.speed * DT;
     if (!car.ai && !byCrew(car) && hits(world, car) && slide(world, car, was)) {
       // Scraped along a wall: kept going (the speed into the wall is gone).
     }
@@ -493,6 +496,7 @@ export function unstick(world: World, car: Vehicle): boolean {
 
 /** Pushes a walker out of every car (cars are solid to people on foot). */
 export function collideCars(world: World, p: Vec3, r: number): void {
+  roundStands(world, p, r);
   for (const car of world.cars) {
     // Work in the car's frame, where its footprint is an axis-aligned box.
     const s = Math.sin(car.yaw);

@@ -52,6 +52,7 @@ import { createFpvDrone } from './render/fpvDrone';
 import { createFireDepartment } from './render/fireDepartment';
 import { CREW_LOOKS } from './render/fireCrewKit';
 import { createLitter } from './render/carryKit';
+import { createMessView } from './render/messView';
 import { createCrashFx, type CrashFx } from './render/crashFx';
 import { createRamFx } from './render/ramFx';
 import { buildGurney } from './render/ambulance';
@@ -467,6 +468,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   const cars = createCarViews(scene);
   const strips = createSpikeStrips(scene);
   const crashes = createCrashFx(scene);
+  const mess = createMessView(scene);
+  mess.setLevel(firstLevel);
   const ram = createRamFx(scene);
   const fleet = createFleetView(scene);
   const litter = createLitter(scene);
@@ -686,6 +689,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       sceneProps.apply(null, [], 0);
       if (next === levelData) return;
       fireDept.setLevel(next);
+      mess.setLevel(next);
       const shadow = level.shadowMapSize;
       // A call site that only parks cars and hangs lamps on the map already on show: keep the
       // town and add just those. Rebuilding everything froze the game for a moment on arrival.
@@ -1052,6 +1056,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       level.applyPieces(f.pieces, f.t);
       litter.apply(f.litter);
       crashes.apply(f.crashes);
+      mess.apply(f.mess, f.t, camera.position);
       ram.apply(f.ram, f.ram && f.cars?.[f.ram.car]);
       fireDept.apply(
         f,

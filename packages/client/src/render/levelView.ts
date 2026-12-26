@@ -377,6 +377,8 @@ export function buildLevelView(
       case 'prop': {
         // One of our Blender street props (bench, bus stop, traffic light...): `params.model` names it.
         const name = String(prm.model);
+        // These come apart when they are hit: `messView.ts` draws them.
+        if (name === 'hydrant' || name === 'fruit_stand') break;
         void loadStreetProp(name, maxAniso).then((m) => {
           if (!m || disposed) return;
           m.position.set(x, y, z);

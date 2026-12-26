@@ -4,7 +4,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 `packages/client/public/voice/mine/<who>/<file>.mp3` (or .wav), using the file name below. Then run
 `npm run voices -- --index`. Your recording replaces the AI voice for that line only.
 
-## dispatch (1088)
+## dispatch (1091)
 
 | File | Line |
 |---|---|
@@ -365,6 +365,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | twelve-it-started-with-a-letter-e43023 | Twelve, it started with a letter from the homeowners association. That's all I've got. |
 | twelve-its-gary-pruitt-hes-retired-4885e5 | Twelve, it's Gary Pruitt. He's retired. Go easy. |
 | twelve-its-rented-for-a-film-7a92ea | Twelve, it's rented for a film shoot. I don't know what kind. |
+| twelve-ive-got-a-hydrant-down-75f639 | Twelve, I've got a hydrant down and fruit on the road. Were you there for that? |
 | twelve-ive-got-the-market-manager-7f8df7 | Twelve, I've got the market manager on the phone. She's out by the fruit. |
 | twelve-managers-still-on-with-us-8ccb38 | Twelve, manager's still on with us. She says take your time, they're all waiting on the safe. |
 | twelve-medics-are-on-the-way-ebaa04 | Twelve, medics are on the way to our lot. Keep an eye on his breathing. |
@@ -388,6 +389,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | twelve-the-data-centers-calling-somebody-0d07e5 | Twelve, the data center's calling. Somebody's flying drones into the building. |
 | twelve-the-desk-is-asking-if-34858e | Twelve, the desk is asking if you're coming. |
 | twelve-the-desk-says-take-your-af03a5 | Twelve, the desk says take your time. |
+| twelve-the-hydrant-and-the-fruit-5d977d | Twelve, the hydrant and the fruit. Was that you? |
 | twelve-the-lights-just-went-out-bbd9ef | Twelve, the lights just went out down here. Is that you? |
 | twelve-the-manager-called-back-she-b63f6a | Twelve, the manager called back. She says it's another night if he goes past noon. |
 | twelve-the-mayor-says-you-hit-4fb13f | Twelve, the mayor says you hit his building. He was in it. |

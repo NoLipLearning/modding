@@ -1140,6 +1140,14 @@ export const sfx = {
     noiseHit(d, 0.06, 3200, 900, 0.8, 'bandpass', 1.5);
     noiseHit(d, 1.1, 5200, 2600, 0.22, 'highpass', 0.7, 0.05);
   },
+  /** Tyres letting go on a wet road: a long squeal that wanders down as it slows. */
+  skid(at?: Vec3) {
+    log('skid');
+    const d = out(at);
+    tone(d, 1050, 1.5, 0.1, 'sawtooth', 620);
+    tone(d, 1390, 1.1, 0.06, 'sawtooth', 760, 0.12);
+    noiseHit(d, 1.6, 2600, 1100, 0.3, 'bandpass', 1.4);
+  },
   /** A car going into a building: the thump, the wall giving way, then glass coming down for a while. */
   crash(at?: Vec3) {
     log('crash');

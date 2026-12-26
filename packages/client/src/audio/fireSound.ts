@@ -1,5 +1,5 @@
 import type { SimEvent, Vec3 } from '@ci/shared';
-import type { Frame } from '@ci/sim';
+import { MESS, type Frame } from '@ci/sim';
 import { playClip } from './clips';
 import { sfx, synth } from './sfx';
 import { sceneIsTalking } from './speech';
@@ -76,6 +76,13 @@ export function createFireSound(): {
         synth.noiseSwell(d, 260, 'bandpass', 0.8, 0.05 * o.speed);
         synth.noiseSwell(d, 1100, 'bandpass', 0.5, 0.05);
       }
+      // A hydrant that has lost its top.
+      for (const h of f.mess ?? [])
+        if (h.kind === 'hydrant' && h.age < MESS.spouts) {
+          const d = synth.out({ x: h.x, y: 1.5, z: h.z });
+          synth.noiseSwell(d, 2600, 'bandpass', 0.5, 0.2);
+          synth.noiseSwell(d, 520, 'bandpass', 0.7, 0.16);
+        }
       const jets = f.fireCrew?.jets ?? [];
       if (!jets.length) return;
       // One hiss for all the hoses, where they are between them.

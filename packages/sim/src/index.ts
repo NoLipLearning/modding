@@ -433,3 +433,4 @@ export {
   parkedKey,
 } from './carGlass';
 export { BACKUP_NAME } from './backup';
+export { kerbsides, MESS, MESS_LINES, STAND_HALF, type Kerbside } from './mess';
