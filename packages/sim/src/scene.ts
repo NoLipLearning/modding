@@ -1,5 +1,6 @@
-import { CREW, crewSize } from './crew';
+import { CREW, crewSize, onDuty } from './crew';
 import { canDuel, DUEL, type Duel, lostDuel, mayPick, openDuel, settleDuel } from './duel';
+import { type Heave, heaveNow, needsAll, takeHold } from './heave';
 import { fpvFlying, fpvLines } from './fpv';
 import { bigTake, holdStill } from './dialogue/takes';
 import {
@@ -103,6 +104,8 @@ export type SceneState = {
   /** Rock, paper, scissors between the officers, and who lost the last one (`duel.ts`). */
   duel?: Duel;
   loser?: number;
+  /** Officers who have hold of somebody it takes all of them to move (`heave.ts`). */
+  heave?: Heave;
   /** Choices that can be made only once (`once`), and have been. */
   used?: string[];
   /** The officer the scene is talking to (whoever last made a choice, or walked up). */
@@ -523,6 +526,7 @@ function listChoices(w: World): Open {
   return (n.fork?.choices ?? []).flatMap((choice, i) =>
     sceneIf(w, choice.if) &&
     !(choice.loser && loser !== undefined && loser !== me) &&
+    !(s.heave?.next === choice.next && s.heave.on.includes(me)) &&
     !s.used?.includes(`${at.on}:${at.node}:${i}`)
       ? [{ id: `scene:${beside ? BESIDE : ''}${at.node}:${i}`, choice }]
       : [],
@@ -763,8 +767,14 @@ export function sceneAhead(w: World): SpokenEvent[] {
   else if (!s.heard && !s.other && heardSpot(w, s.node)) add('driver', heardAsk(w) ?? []);
   const choices = n?.fork?.choices ?? [];
   for (const c of choices) if (c.say) add('officer', c.say);
+  // A part with nothing said in it only holds the choices (a side question comes back to them), and they
+  // can be picked the moment it opens.
+  const hub = n?.next ? script.nodes.find((x) => x.id === n.next) : undefined;
+  const soon = hub && !hub.steps.length ? (hub.fork?.choices.filter((c) => sceneIf(w, c.if)) ?? []) : [];
+  for (const c of soon) if (c.say) add('officer', c.say);
   const after = [
     ...choices.map((c) => c.next),
+    ...soon.map((c) => c.next),
     ...(n?.next ? [n.next] : []),
     ...(n?.branch ?? []).map((b) => b.next),
     ...(n?.random ?? []),
@@ -966,6 +976,10 @@ function choose(world: World, c: SceneChoice, by = world.oiTag): void {
     openDuel(world).picks[Math.max(0, by)] = f.choices.indexOf(c);
     return;
   }
+  if (needsAll(world, c)) {
+    if (!takeHold(world, c, Math.max(0, by), heaveSpot(world, c))) return;
+  }
+  delete s.heave;
   if ((s.remark ?? 0) > world.t && s.forkAt >= 0) {
     s.held ??= { i: nodeNow(world).fork!.choices.indexOf(c), by, node: s.node };
     return;
@@ -1002,6 +1016,11 @@ export const sceneUse = (w: World): { id: string; choice: SceneChoice } | undefi
   const near = !!p && dist2d(door ?? p.pos, w.officer.pos) < (door ? DOOR_M : HANDS_M);
   return sceneChoices(w).find((c) => c.choice.use && (c.choice.at ? atHand(w, c.choice) : near));
 };
+/** Where the hands go on somebody: what the choice names, or the person the scene is with. */
+const heaveSpot = (w: World, c: SceneChoice): Vec3 =>
+  (c.at === undefined ? undefined : placeOf(w, c.at)) ??
+  person(w, sceneNow(w)?.with ?? 'driver')?.pos ??
+  w.officer.pos;
 /** Whether the officer stands where a choice with a place of its own is made. */
 const atHand = (w: World, c: SceneChoice): boolean => {
   const at = c.at === undefined ? undefined : placeOf(w, c.at);
@@ -1022,6 +1041,19 @@ export function duelHint(w: World): string | undefined {
   const loser = lostDuel(w);
   if (loser === undefined || loser === me || !f?.choices.some((c) => c.loser)) return undefined;
   return 'You won. Watch him do it';
+}
+/** What an officer reads who has hold of somebody and waits for the rest of them. */
+export function holdHint(w: World): string | undefined {
+  const h = w.scene?.heave;
+  if (!h?.on.includes(w.officers.indexOf(w.officer))) return undefined;
+  return `Got hold. ${h.on.length} of ${onDuty(w).length}. Get the others!`;
+}
+/** What the use key says about a choice it takes everybody for. */
+export function heaveHint(w: World, c: SceneChoice): string | undefined {
+  if (!needsAll(w, c)) return undefined;
+  const h = w.scene!.heave?.next === c.next ? w.scene!.heave : undefined;
+  const of = onDuty(w).length;
+  return `F  ${c.label} (${h?.on.length ?? 0} of ${of})`;
 }
 export function useScene(w: World): boolean {
   const c = sceneUse(w);
@@ -1668,6 +1700,20 @@ function leave(world: World, n: SceneNode): boolean {
       go(world, how === 'tie' ? n.fork.duel.tie : n.fork.choices[0]!.next);
       s.at = world.t + DUEL.show;
       return true;
+    }
+    // Somebody has hold of him already: nothing else happens until the others are there.
+    const lift = s.heave && n.fork.choices.find((c) => c.together && c.next === s.heave!.next);
+    if (!lift) delete s.heave;
+    else {
+      const how = heaveNow(world, heaveSpot(world, lift));
+      const owed = s.heave?.owed;
+      if (owed && remark(world, sceneNow(world)!.with ?? 'driver', owed)) delete s.heave!.owed;
+      if (how === 'wait') return false;
+      if (how === 'go') {
+        delete s.heave;
+        go(world, lift.next);
+        return true;
+      }
     }
     const quiet = n.fork.silence;
     const to = sceneNow(world)!.with ?? 'driver';

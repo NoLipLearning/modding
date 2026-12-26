@@ -32,7 +32,11 @@ const add = (who: string, words: unknown) => {
 for (const s of inc.scenes ?? []) {
   for (const n of s.nodes) {
     for (const st of n.steps) if ('say' in st) add(st.who, st.say);
-    for (const c of n.fork?.choices ?? []) if (c.say) add('officer', c.say);
+    for (const c of n.fork?.choices ?? []) {
+      if (c.say) add('officer', c.say);
+      // What the person says as the second, third and fourth officer take hold (sim `heave.ts`).
+      if (c.together) add(s.with ?? 'driver', c.together);
+    }
   }
   if (s.away) add(s.with ?? 'driver', s.away.lines);
 }
