@@ -8,6 +8,7 @@ import { pursuitYield } from './pursuit';
 import { CAR_SCARE_SPEED, noteNoise, reactStep } from './crowd';
 import { reeling } from './carHit';
 import { walkerId } from './raycast';
+import { needsWorks, standAbout } from './roadwork';
 import { lifeDisturbed, lifeStep, walksOf } from './brain/life';
 import { DT, type Vehicle, type Walker, type World } from './types';
 
@@ -69,7 +70,10 @@ const COLORS = CIVILIAN_COLORS;
 
 /** Puts up to `cars` cars on the routes (spread along them) and `people` walkers on the walks. */
 export function spawnAmbient(world: World, cars: number, people: number): void {
-  const routes = (world.level.routes ?? []).filter((r) => runsNow(world, r.when));
+  // Nobody sets out on a loop with a hole in it (`roadwork.ts`).
+  const routes = (world.level.routes ?? []).filter(
+    (r) => runsNow(world, r.when) && !needsWorks(world.roadwork, r.points, true),
+  );
   const slots: { route: string; i: number }[] = [];
   for (const r of routes) r.points.forEach((_p, i) => slots.push({ route: r.id, i }));
   for (let n = 0; n < cars && slots.length; n++) {
@@ -661,6 +665,10 @@ export function updateWalkers(world: World): void {
     if (threat === 'wait' && !w.waitT) {
       const p = walks.find((x) => x.id === w.walk)?.points[w.next];
       if (p && carComing(world, stepToward(w.pos, p, 0.6), false) !== 'clear') continue;
+    }
+    if (w.job !== undefined) {
+      standAbout(world, w, (dir) => strollStep(world, w, dir));
+      continue;
     }
     // NPC life: errands, idling at a bench or a shop door, chats, keeping clear of you.
     if (!w.waitT && lifeStep(world, w, wi)) continue;

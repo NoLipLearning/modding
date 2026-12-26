@@ -291,7 +291,7 @@ export {
   type Floor,
   type SpokenEvent,
 } from './dialogue/floor';
-export { callLooks, describeWear, lightSkin, rollLook, streetLook, type Look } from './looks';
+export { callLooks, describeWear, lightSkin, rollLook, streetLook, workLook, type Look } from './looks';
 export {
   RANKS,
   SHOWING_UP_XP,
@@ -346,7 +346,8 @@ export * from './longGuns';
 export * from './beanbag';
 export * from './pacing';
 export * from './sights';
-export { STREET_LINES, streetSlot, streetTalk, streetVoice } from './streetTalk';
+export { HOLE, PIT_TILT, STRETCHES, closeStreet, type WorksBit } from './roadwork';
+export { STREET_LINES, WORK_LINES, streetSlot, streetTalk, streetVoice } from './streetTalk';
 export { COP_LINES } from './copBarks';
 export * from './aftermath';
 export { FLAT_MAX, FLAT_BRAKE } from './vehicle';

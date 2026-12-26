@@ -1,4 +1,5 @@
 import { hitBuilding } from './townJokes';
+import { inWorks, keepOffWorks, pitDrop, stepPit } from './roadwork';
 import { carOnGround, levelGeometry, type Aabb2, type Vec3 } from '@ci/shared';
 import { dentAt } from './carDents';
 import { strikePeople } from './carHit';
@@ -90,7 +91,7 @@ export function carPoint(car: Vehicle, local: { x: number; z: number }, y = 0): 
 
 /** Where whoever has this seat is; up on a hill with the car, if it has driven onto one. */
 const seatSpot = (world: World, car: Vehicle, seat: number): Vec3 =>
-  carPoint(car, seatsIn(car)[seat]!, carOnGround(world.level, car.pos, car.yaw).y);
+  carPoint(car, seatsIn(car)[seat]!, carOnGround(world.level, car.pos, car.yaw).y - pitDrop(car.pit));
 
 export function newCar(id: string, pos: Vec3, yaw = 0, police = true): Vehicle {
   return {
@@ -222,6 +223,8 @@ export function reachableSeat(world: World): { car: Vehicle; seat: number } | nu
 export function carHint(world: World): string | null {
   const mine = seatOf(world, officerIndex(world));
   if (mine) {
+    if (mine.car.pit && mine.seat === 0)
+      return `Hold ${mine.car.pit.end > 0 ? 'S  Back it out' : 'W  Pull it out'}   F  Get out`;
     const v = Math.abs(mine.car.speed);
     const slides = mine.seat === 0 && v > HAND_FROM * 2;
     const exit =
@@ -316,6 +319,10 @@ export function updateCars(world: World): void {
     if (car.rail !== undefined) continue;
     if (car.loading) {
       car.speed = 0;
+      continue;
+    }
+    if (car.pit) {
+      stepPit(world, car);
       continue;
     }
     const drv = car.seats[0]!;
@@ -580,6 +587,7 @@ export function unstick(world: World, car: Vehicle): boolean {
   spots.sort((p, q) => p.d - q.d);
   const was = { pos: { ...car.pos }, yaw: car.yaw };
   for (const sp of spots) {
+    if (inWorks(world.roadwork, sp.pos, 3)) continue;
     car.pos = { ...sp.pos };
     car.yaw = sp.yaw;
     if (!hits(world, car)) {
@@ -623,4 +631,5 @@ export function collideCars(world: World, p: Vec3, r: number): void {
     p.x = car.pos.x + ox * c + oz * s;
     p.z = car.pos.z - ox * s + oz * c;
   }
+  keepOffWorks(world, p, r);
 }

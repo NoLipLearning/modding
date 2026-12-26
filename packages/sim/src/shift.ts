@@ -38,6 +38,7 @@ import { EN_ROUTE_UPDATES, enRouteLine } from './drives';
 import { FILL_AFTER, fillLine, toneOf, toneOptions } from './laughs';
 import { callKind, districtOf, paceOptions } from './pacing';
 import { updateSights, type SightNow } from './sights';
+import { hireWorkers, needsWorks, rollRoadwork } from './roadwork';
 import { streetSlot, streetTalk, type StreetState } from './streetTalk';
 import { AFTERMATH_KIND, aftermathCall } from './aftermath';
 import {
@@ -331,7 +332,10 @@ export function createShift(level: Level, opts: ShiftOpts): Shift {
   secondCar(patrol);
   // Everyone starts the shift looking at the car they are about to get into.
   for (const o of patrol.officers) o.yaw = wrapAngle(Math.atan2(-(carAt.x - o.pos.x), -(carAt.z - o.pos.z)));
+  const works = tut || opts.firstShift || opts.pursuitRun ? undefined : rollRoadwork(level, opts.seed);
+  if (works) patrol.roadwork = works;
   spawnAmbient(patrol, TRAFFIC_CARS[time], PEDESTRIANS[time]);
+  hireWorkers(patrol);
   const first = !!opts.firstShift;
   const shift: Shift = {
     t: 0,
@@ -423,7 +427,7 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
         who: 'local',
         text: l.text,
         at: { ...shift.patrol.walkers[l.wi]!.pos },
-        slot: streetSlot(l.wi),
+        slot: streetSlot(l.wi, shift.patrol.walkers[l.wi]!.job),
       });
   }
   const quip = tutorial ? null : partnerQuip(shift.opts.mods, shift.seed, shift.t, DT, 55);
@@ -721,7 +725,7 @@ function seeded(seed: number, salt: number, n: number): number {
 function wantsSpike(shift: Shift): boolean {
   const mode = shift.opts.spike;
   if (shift.opts.pursuitRun) return !shift.calls.some((c) => c.pursuit);
-  if (mode === 'never' || shift.opts.tutorial || !spikePoints(shift.level).length) return false;
+  if (mode === 'never' || shift.opts.tutorial || !openPoints(shift).length) return false;
   if (shift.calls.some((c) => c.pursuit)) return false;
   if (mode === 'always') return true;
   if (shift.opts.firstShift) return shift.calls.length >= FINALE_AFTER && shift.length - shift.t <= FINALE_S;
@@ -748,10 +752,14 @@ function spikeCountdown(shift: Shift, c: ShiftCall): number {
   return Math.min(90, Math.max(PURSUIT_S, far / 6 + 35));
 }
 
+/** The roads a chase can come down this shift: not one that is dug up. */
+const openPoints = (shift: Shift) =>
+  spikePoints(shift.level).filter((p) => !needsWorks(shift.patrol.roadwork, p.path));
+
 /** The chasing units ask for a spike strip at a point near the player. */
 function offerSpike(shift: Shift): void {
   const o = shift.patrol.officers[0]!.pos;
-  const byDist = spikePoints(shift.level)
+  const byDist = openPoints(shift)
     .map((p) => ({ p, d: Math.hypot(p.at.x - o.x, p.at.z - o.z) }))
     .sort((a, b) => a.d - b.d);
   const close = byDist.filter((x) => x.d <= 200);
@@ -950,6 +958,7 @@ function startCall(shift: Shift, c: ShiftCall): void {
   // played right in front of it). Times are moved onto the call's clock, so their age carries on.
   if (shift.patrol.crashes?.length)
     w.crashes = shift.patrol.crashes.map((k) => ({ ...k, at: { ...k.at }, t: k.t - shift.patrol.t + w.t }));
+  if (shift.patrol.roadwork) w.roadwork = { ...shift.patrol.roadwork };
   if (shift.patrol.told) w.told = [...shift.patrol.told];
   if (!staged) w.drove = true;
   // A drone on its way comes to the call too, unless the car it is for stays behind.
@@ -975,6 +984,7 @@ function closeCall(shift: Shift): void {
   if (w.k9 && !w.k9.asked && w.k9.phase !== 'waiting') c.k9 = true;
   if (w.k9Asked) c.k9Asked = true;
   if (w.told) shift.patrol.told = w.told;
+  if (w.roadwork) shift.patrol.roadwork!.bits = w.roadwork.bits;
   noteWhatHappened(c);
   c.result = {
     grade: review.grade,

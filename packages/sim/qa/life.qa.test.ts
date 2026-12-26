@@ -447,10 +447,11 @@ describe('cheap and in step', () => {
       expect(JSON.stringify(wa.walkers.map((p) => p.life))).toBe(
         JSON.stringify(wb.walkers.map((p) => p.life)),
       );
-      expect(wa.walkers.every((p) => p.life)).toBe(true);
+      // (All but the men at the roadworks, who are at work.)
+      expect(wa.walkers.every((p) => p.life || p.job !== undefined)).toBe(true);
       // Plain data: it survives a snapshot round trip.
-      expect(JSON.parse(JSON.stringify(wa.walkers.map((p) => p.life)))).toEqual(
-        wa.walkers.map((p) => p.life),
+      expect(JSON.parse(JSON.stringify(wa.walkers.map((p) => p.life ?? null)))).toEqual(
+        wa.walkers.map((p) => p.life ?? null),
       );
     }
   });

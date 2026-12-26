@@ -7,6 +7,9 @@ import { sfx } from './sfx';
  */
 export function smallSound(e: SimEvent, at?: Vec3): void {
   switch (e.type) {
+    case 'coneHit':
+      sfx.clatter(e.pos);
+      break;
     case 'drop':
       sfx.clatter({ ...e.pos, y: 0.1 });
       break;

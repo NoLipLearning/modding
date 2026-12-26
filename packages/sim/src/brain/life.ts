@@ -488,7 +488,8 @@ export function lifePose(
 /** A fistfight between others broke out at `at`: walkers close by will turn to look (see `think`). */
 export function noticeFight(world: World, at: XZ): void {
   for (const [wi, w] of world.walkers.entries()) {
-    if (w.down || w.react || Math.hypot(w.pos.x - at.x, w.pos.z - at.z) > FIGHT_LOOK) continue;
+    if (w.down || w.react || w.job !== undefined || Math.hypot(w.pos.x - at.x, w.pos.z - at.z) > FIGHT_LOOK)
+      continue;
     lifeOf(world, w, wi).gawk = { x: at.x, z: at.z };
   }
 }

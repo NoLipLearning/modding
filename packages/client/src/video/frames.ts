@@ -130,6 +130,7 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
     ...(a.strips ? { strips: a.strips } : {}),
     ...(a.glass ? { glass: a.glass } : {}),
     ...(a.fleet ? { fleet: lerpFleet(a.fleet, b.fleet, at) } : {}),
+    ...(a.roadwork ? { roadwork: a.roadwork } : {}),
     ...(a.crashes ? { crashes: a.crashes.map((c) => ({ ...c, age: c.age + (t - a.t) })) } : {}),
     ...(a.ram ? { ram: { ...a.ram, age: a.ram.age + (t - a.t) } } : {}),
     ...(a.cars
@@ -151,6 +152,7 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
               phase: lerp(w.phase, n.phase, k),
               ...(w.down ? { down: true } : {}),
               ...(w.pose ? { pose: w.pose } : {}),
+              ...(w.job !== undefined ? { job: w.job } : {}),
               ...limp(w, n.body, k),
             };
           }),

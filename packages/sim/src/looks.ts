@@ -194,6 +194,14 @@ export function streetLook(n: number): Look {
   return look;
 }
 
+/** The three at the roadworks (`WORKERS` in `roadwork.ts`): the same vest and hat, nothing else the same. */
+const WORK: readonly Look[] = [
+  { outfit: 'hivis', top: 0xf07a1c, bottom: 0x2b3552, skin: 0xc68a5c, hair: 0x1a120d, hairdo: 'buzz', hat: 'hardhat', build: 'stocky', sex: 'm' },
+  { outfit: 'hivis', top: 0xc8e02a, bottom: 0x6a5a40, skin: 0xe8b48c, hair: 0x7a4a24, hairdo: 'bald', hat: 'beanie', build: 'slim', sex: 'm' },
+  { outfit: 'hivis', top: 0xf07a1c, bottom: 0x4a4e48, skin: 0xe0a880, hair: 0x9a9a98, hairdo: 'short', hat: 'hardhat', glasses: true, sex: 'm' },
+]; // prettier-ignore
+export const workLook = (job: number): Look => ({ ...WORK[job % WORK.length]! });
+
 /** How dispatch would describe a look's clothes ("hoodie, red cap"). */
 export function describeWear(l: Look): string {
   const out = [OUTFIT_WORDS[l.outfit ?? 'tee']];

@@ -26,6 +26,7 @@ import {
   ragdollSkeleton,
   rollLook,
   streetLook,
+  workLook,
   walkerId,
   walkerIndex,
   walkerWho,
@@ -57,6 +58,7 @@ import { createCrashFx, type CrashFx } from './render/crashFx';
 import { createRamFx } from './render/ramFx';
 import { buildGurney } from './render/ambulance';
 import { createMedicKit } from './render/medicKit';
+import { createRoadworkView } from './render/roadworkView';
 import { createRain } from './render/rain';
 import { createCharacterRig, loadCharacterAssets } from './render/character';
 import { createAttention, type Attention, type Person } from './render/gaze';
@@ -470,6 +472,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   const cars = createCarViews(scene);
   const strips = createSpikeStrips(scene);
   const crashes = createCrashFx(scene);
+  const roadwork = createRoadworkView(scene);
   const ram = createRamFx(scene);
   const fleet = createFleetView(scene);
   const litter = createLitter(scene);
@@ -1066,6 +1069,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       level.applyPieces(f.pieces, f.t);
       litter.apply(f.litter);
       crashes.apply(f.crashes);
+      roadwork.apply(f.roadwork, f.t);
       ram.apply(f.ram, f.ram && f.cars?.[f.ram.car]);
       fireDept.apply(
         f,
@@ -1186,7 +1190,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       walkerBlendT = f.t;
       while (walkers.length < ws.length) {
         // Passers-by are dressed by hand (`streetLook`), the same for everyone who sees them.
-        const h = createHumanView(streetLook(walkers.length), scene);
+        const { job } = ws[walkers.length]!;
+        const h = createHumanView(job === undefined ? streetLook(walkers.length) : workLook(job), scene);
         h.gun.visible = h.phone.visible = h.knife.visible = false;
         walkers.push(h);
       }
@@ -1223,7 +1228,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           eyes,
           holding: h.phone.visible,
           face: w.down || w.body ? lyingFace(walkerWho(i), f.t) : soreFace(walkerWho(i), f),
-          slot: streetSlot(i),
+          slot: streetSlot(i, w.job),
         });
       });
       // Traffic drivers sit in the driver's seat (same spot as the suspect's in the stopped sedan).

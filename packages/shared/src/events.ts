@@ -142,6 +142,8 @@ export type SimEvent =
   | E<'grabTry', { pos: Vec3 }>
   | E<'dropItem'>
   | E<'drop', { pos: Vec3; ry: number; item?: 'gun' | 'knife'; big?: BigGun }>
+  /** One of the barriers or cones at the roadworks went over. */
+  | E<'coneHit', { pos: Vec3 }>
   | E<'kneel'>
   | E<'fall', { pos: Vec3; ragdoll: boolean }>
   | E<'down', { pos: Vec3; dead: boolean; ragdoll: boolean; bleed?: number }>
@@ -573,6 +575,7 @@ export const SIM_EVENT_TYPES = [
   'grabTry',
   'dropItem',
   'drop',
+  'coneHit',
   'kneel',
   'fall',
   'down',
