@@ -141,6 +141,8 @@ export type EmsCall = {
   base: Vec3;
   /** Waiting back for the scene to be made safe (and told dispatch so). */
   staged: boolean;
+  /** Times the first one could not get by, and went again. */
+  squeezed?: number;
   /** Where the patient was when they planned their way over, and where each of them goes. */
   plannedAt: Vec3 | null;
   plan: Stations | null;
@@ -537,7 +539,8 @@ function onScene(world: World, e: EmsCall): void {
 /** Medic 1, until there is something else for them to do: the stretcher out, and hold of it. */
 function fetch(world: World, e: EmsCall, car: Vehicle | undefined): boolean {
   const b = e.medics[1]!;
-  if (e.out) return takeGurney(world, e, b);
+  // (Left where it is, when there was no getting by it.)
+  if (e.out) return !!e.squeezed || takeGurney(world, e, b);
   // Somebody has driven off in it with the stretcher inside.
   if (!car || isMoving(car)) return false;
   if (!unload(world, e, car, b)) return false;
@@ -582,7 +585,8 @@ function approach(world: World, e: EmsCall, car: Vehicle | undefined): void {
     e.plan = stations(world, e);
   }
   const there = goTo(world, a, e.plan.treat, e.plan.treatFace, 40);
-  if (ready) goTo(world, b, e.plan.push, e.plan.gurneyYaw, 40);
+  if (ready && e.squeezed) goTo(world, b, ahead(e.plan.treat, e.plan.head, -0.75), e.plan.treatFace, 40);
+  else if (ready) goTo(world, b, e.plan.push, e.plan.gurneyYaw, 40);
   // A locked door in the way: they wait for the officer to open it.
   const locked = world.doors.findIndex(
     (st, i) => st.locked && e.medics.some((m) => doorDistance(world, i, m.pos) < 1.2),
@@ -596,7 +600,16 @@ function approach(world: World, e: EmsCall, car: Vehicle | undefined): void {
     return;
   }
   if (!there) return;
+  // Pinned beside the stretcher in a narrow hallway: it is left there, and in they go. (Sent with every shot now,
+  // they came to more hallways, and looked people over from four metres off. Dec 26.)
+  if (dist2d(a.pos, e.plan.treat) > 1 && (e.squeezed ?? 0) < 2 && e.out) {
+    e.squeezed = (e.squeezed ?? 0) + 1;
+    e.grip = false;
+    delete a.goal;
+    return;
+  }
   // The first one there starts: the stretcher can catch up.
+  delete e.squeezed;
   setPhaseOnly(world, e, 'treat');
   e.outcome = assess(world, e.patient);
   e.done = [];

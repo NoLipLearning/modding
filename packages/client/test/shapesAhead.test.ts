@@ -21,7 +21,14 @@ describe('nobody waits for a body at the first shot (report 509)', () => {
   });
   it('the kit out of sight carries a wound of every kind', () => {
     const keys = new Set<string>();
+    // The signs on the ambulance are painted on a canvas.
+    const pen: object = new Proxy(
+      { measureText: () => ({ width: 1 }) },
+      { get: (t, k) => (k in t ? t[k as never] : () => pen), set: () => true },
+    );
+    vi.stubGlobal('document', { createElement: () => ({ getContext: () => pen }) });
     const kit = createWarmKit(LOOK);
+    vi.unstubAllGlobals();
     expect(kit.visible).toBe(false);
     kit.traverse((o) => {
       if (o instanceof THREE.Mesh) keys.add((o.material as THREE.Material).customProgramCacheKey());

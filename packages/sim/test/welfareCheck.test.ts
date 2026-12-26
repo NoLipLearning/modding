@@ -65,7 +65,7 @@ describe('welfare check', () => {
     expect(objective(w, 'resident')).toBe('done');
   });
 
-  test('first aid and an E.M.S. call get him help, and dispatch gives the address and an ETA', () => {
+  test('first aid and an E.M.S. call get him help, and dispatch gives the address and says who is coming', () => {
     const w = world();
     w.officer.pos = { x: w.driver.pos.x - 1.2, y: 0, z: w.driver.pos.z };
     run(w, 0.2, { command: 'ems' });
@@ -76,7 +76,7 @@ describe('welfare check', () => {
     heard(w, 0, true);
     const lines = w.events.flatMap((e) => (e.type === 'radio' ? [e.text] : []));
     expect(lines.some((t) => /12 Alder Court/.test(t))).toBe(true);
-    expect(lines.some((t) => /forty-five seconds/.test(t))).toBe(true);
+    expect(lines.some((t) => /Medic 7 is en route/.test(t))).toBe(true);
     expect(lines.some((t) => /\{address\}/.test(t))).toBe(false);
   });
 

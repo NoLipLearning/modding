@@ -435,7 +435,7 @@ function quickLinesNow(w: World): LineId[] {
     if (id && out.length < 4 && !out.includes(id) && (isAsk(id) || commandEnabled(w, id))) out.push(id);
   };
   if (!w.officer.alive || w.opts.patrol) return out;
-  // Somebody is on the ground hurt and nobody is coming for them: that is the first thing on the list (Eric,
+  // Somebody is on the ground hurt and nobody is coming for them: that goes on top, under a witness's (Eric,
   // Dec 26: "need EMS option quicker").
   const medics = needsMedics(w) && commandEnabled(w, 'ems');
   // A scene script is in charge: its choices, and nothing while people are talking.
@@ -443,10 +443,10 @@ function quickLinesNow(w: World): LineId[] {
     const offers = sceneOffers(w).map((c): LineId => `ask:${c.id}`);
     return medics ? [...offers, 'ems' as const].slice(0, 4) : offers;
   }
-  if (medics) add('ems');
   const target = commandTarget(w);
   // A bystander who saw what happened: ask them first.
   if (target.kind === 'civilian' && canAskWitness(w, target.civ)) add('ask:witness');
+  if (medics) add('ems');
   add(smartDefault(w));
   if (target.kind === 'civilian') {
     CIV_ORDERS.forEach(add);
