@@ -31,8 +31,11 @@ function play(id: string, heardOf?: HeardOf, answer: number | null = 0, seed = 2
 }
 
 describe('people heard what you did', () => {
-  test('he asks about it by place, the player answers, he has a word about it and the talk goes on', () => {
-    HEARD_ANSWERS.forEach((a, i) => {
+  let plain: string[] | undefined;
+  test.each([0, 1, 2])(
+    'he asks about it by place, the player gives answer %i, he has a word about it and the talk goes on',
+    (i) => {
+      const a = HEARD_ANSWERS[i]!;
       const { w, picks, said } = play('noise-complaint', DONUT, i);
       const at = said.findIndex((l) => l.text === ASK);
       expect(said[at]!.who).toBe('driver');
@@ -42,9 +45,11 @@ describe('people heard what you did', () => {
       expect(picks.indexOf(`scene:heard:${i}`)).toBeGreaterThan(0);
       // The rest is what it would have been.
       expect(w.scene!.done.some((d) => d.how === 'over')).toBe(true);
-      expect(picks.filter((p) => !p.startsWith('scene:heard'))).toEqual(play('noise-complaint').picks);
-    });
-  });
+      expect(picks.filter((p) => !p.startsWith('scene:heard'))).toEqual(
+        (plain ??= play('noise-complaint').picks),
+      );
+    },
+  );
 
   test('left without an answer he lets it go, and the choices come back', () => {
     const { w, said } = play('noise-complaint', DONUT, null);
