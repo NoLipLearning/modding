@@ -32,6 +32,8 @@ const WAYS: Record<string, Way> = {
   'case-captains-father': { site: '', except: ['Has he been here before?'] },
   // Only with the neighbor well out of earshot.
   'hedge-feud': { site: '', except: ['She asked you to cut it in half', 'On Thursday? Over the fence?'] },
+  'donut-heist': { site: '', doorsOpen: true, found: [[], ['hatFound'], ['hatFound', 'debFound']] },
+  'barricaded-man': { site: '', doorsOpen: true, found: [[], ['staplerFound']] },
   shoplifter: { site: '', doorsOpen: true, patience: 60 },
   'welfare-check': grandson,
   'case-the-will': grandson,
@@ -63,7 +65,10 @@ const calls = Object.values(CATALOG.incidents)
     (i) => !i.real && !ELSEWHERE.includes(i.id) && (process.env.EVERY_CHOICE ? true : QUICK.includes(i.id)),
   )
   .flatMap((i) =>
-    (i.scenes ?? []).filter((s) => s.nodes.some((n) => n.fork)).map((s) => [i.id, s.id] as const),
+    (i.scenes ?? [])
+      // A second talk needs a second officer: `besideChoices.qa.test.ts`.
+      .filter((s) => !s.beside && s.nodes.some((n) => n.fork))
+      .map((s) => [i.id, s.id] as const),
   );
 
 /** Part `part` of eight, so the parts play side by side. */
