@@ -62,6 +62,8 @@ costs you time, in the form "do this, because that happened".
   a real shot and read the walker's memory, not push a memory in by hand.
 - Walkers are part of the car test's hash (cars brake for them). When walkers start doing new things, `brain.qa.test.ts` car hashes
   change; check that its `calls` and `rng` still match before re-recording them.
+- Glass that writes depth wipes the eyes and mouth off whoever is behind it, because a face is a see-through picture too. New glass gets
+  `depthWrite: false`. Anybody staged in a car goes through `fitRoof`, never lifted by hand: seats change, and heads end up in the roof (Dec 26).
 
 ## Voices and hosting
 
