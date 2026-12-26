@@ -69,6 +69,10 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
   change; check that its `calls` and `rng` still match before re-recording them.
 - Glass that writes depth wipes the eyes and mouth off whoever is behind it, because a face is a see-through picture too. New glass gets
   `depthWrite: false`. Anybody staged in a car goes through `fitRoof`, never lifted by hand: seats change, and heads end up in the roof (Dec 26).
+- **A new field on somebody in the frame must also go through `client/src/video/frames.ts`** (Dec 26): it rebuilds every person between two ticks, field by
+  field. Handcuffs were in the recording, right in the preview page, and on nobody in the game.
+- Two kinds of people do not bump into each other by themselves: officers, walkers, bystanders and suspects each have their own collide step in
+  `sim/src/player.ts` and `crowd.ts`. Whoever is led in cuffs needs doors and bystanders too (`streetStop.ts`).
 
 ## Voices and hosting
 

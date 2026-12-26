@@ -394,6 +394,8 @@ People look at each other by themselves; a scene only says so when it wants some
 ## Adding a model
 
 One function in `setKit.ts` or `carryKit.ts`, standing on the ground at the origin and facing +z.
+A vehicle or prop that stands in the town goes in `workTrucks.ts` or `streetBuilt.ts` instead (`BUILT`): it takes the place of the `.glb` of
+that name, and `packages/client/test/streetBuilt.test.ts` holds it to the room the town leaves. See some: `/props.html?only=food_truck,slide`.
 `PartKit` merges it to one draw per material. No real lights (one slows the whole town): use
 `shine`. `packages/client/test/setKit.test.ts` checks its size and cost, and that every name a call
 uses exists. A person, piece or point that isn't there stops the call from loading, with the reason.
@@ -405,5 +407,7 @@ it. On top of that each person has a picture of their clothes, made from the sam
 that is where thin things go (stitches, pockets, zips, belt loops). To add one, draw it in `anatomy.ts` where
 `fine.on` is set, and the picture has it. The cloth itself (denim, knit, leather, folds) is `sculpt/fabric.ts`;
 a new outfit picks its fabric in `fabricOf`. A wound turns the picture off where the body changed, and blood is
-drawn over it. See everybody: `/clothes.html?set=m|f|crew|rolled|calls&view=front|side|back&near=chest|legs&wound=1`.
+drawn over it. See everybody: `/clothes.html?set=m|f|crew|rolled|calls&view=front|side|back&near=chest|legs&wound=1`,
+and `&pose=handsUp` (any of `POSES`; the cuffed ones wear the cuffs) or `&outfit=robe,apron` for one kind. Look at hands up, sitting, kneeling and
+from behind: that is where clothes split. Something open below the waist (robe, coat) hangs by `sculpt/skirt.ts`.
 Check: `packages/client/test/clothes.test.ts`, in `npm run qa`.
