@@ -1,7 +1,7 @@
-import { allSuspects, clearView, type Frame, type World } from '@ci/sim';
+import { allSuspects, clearView, fpvOf, type Frame, type World } from '@ci/sim';
 import type { Project } from './outline';
 import { H, W } from '../render/renderer';
-import type { FpvMark } from './fpvHud';
+import type { FpvMark, FpvMate } from './fpvHud';
 
 /**
  * Who the drone can see right now, for the names over their heads. Nobody behind a car or a wall gets one, in the
@@ -47,4 +47,19 @@ export function fpvMarks(w: World, f: NonNullable<Frame['fpv']>, project: Projec
     }
   }
   return out;
+}
+
+/** The other officers' drones in the picture, by name: they are small, and you want to know who that was. */
+export function fpvMates(w: World, f: NonNullable<Frame['fpv']>, me: number, project: Project): FpvMate[] {
+  const own = fpvOf(f, me)!;
+  if (f.phase !== 'fly' || own.dead) return [];
+  return [f, ...(f.wing ?? [])].flatMap((n, i) => {
+    if (i === me || n.dead || n.off || !clearView(w, own.pos, n.pos)) return [];
+    const [dx, dz] = [n.pos.x - own.pos.x, n.pos.z - own.pos.z];
+    if (-dx * Math.sin(own.yaw) - dz * Math.cos(own.yaw) <= 0.3) return [];
+    const p = project({ x: n.pos.x, y: n.pos.y + 0.25, z: n.pos.z });
+    // Not over the goal box, nor off the picture.
+    if (!p || p.x < 60 || p.x > W - 60 || p.y < 250 || p.y > H - 40) return [];
+    return [{ name: (w.officers[i]?.name ?? `Unit ${i + 1}`).toUpperCase(), x: p.x, y: p.y }];
+  });
 }

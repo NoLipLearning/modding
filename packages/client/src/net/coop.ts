@@ -494,7 +494,7 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
       // In a car seat the car moves you, and the server's next tick is close enough.
       if (!world || me < 0 || world.officers[me]?.seated) return null;
       // With the goggles on your keys fly the drone, and your officer stands still.
-      if (me === 0 && fpvFlying(world)) return null;
+      if (fpvFlying(world)) return null;
       return predictOfficer(
         world,
         me,

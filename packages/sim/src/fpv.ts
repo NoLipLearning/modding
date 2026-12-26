@@ -4,7 +4,7 @@ import { chase, driverSay, setState } from './driver/actions';
 import { standUp } from './driver/struggle';
 import { roll } from './fpvDice';
 import { CAR_ROOF } from './ragdoll/carSolid';
-import { NET_EVERY, NET_MAX, NET_START, netOpen, rescue, updateNets, type NetShot } from './fpvNets';
+import { netEvery, NET_MAX, NET_START, netOpen, rescue, shootNet, updateNets, type NetShot } from './fpvNets';
 import { blunder, helperWalk, runsInNet, type Rescue } from './fpvNetActs';
 import { fpvPose, HOP, SPIN, VARIANTS, type FpvMode } from './fpvPoses';
 import {
@@ -33,9 +33,13 @@ import { DT, type Driver, type PlayerInput, type World } from './types';
  * shoplifters on the run. First it flies itself (`fpvTour.ts`), then the player has it. It can't hurt anyone:
  * close to a person it is pushed off sideways. Everything rolled in here has its own dice, so both co-op players
  * get the same chase.
+ *
+ * In co-op every officer flies one. The host's is `world.fpv` itself, the others are its `wing`; `asPilot` puts
+ * another one in its place for a moment, so everything below is written for one drone. More drones make it harder:
+ * see `CREW`.
  */
 /** What the two of them say to each other. */
-type PairLine = 'hug' | 'statue' | 'shield' | 'up' | 'sneak';
+type PairLine = 'hug' | 'statue' | 'shield' | 'up' | 'sneak' | 'split';
 export type FpvEnd = 'dropped' | 'battery' | 'netted';
 export type FpvPhase = 'open' | 'tour' | 'fly' | 'fall' | 'done';
 type Runner = {
@@ -64,10 +68,8 @@ type Runner = {
   /** Caught, hurt or gone: not part of the chase any more. */
   out: boolean;
 };
-export type Fpv = {
-  phase: FpvPhase;
-  /** When this phase began. */
-  at: number;
+/** One drone: what belongs to its own pilot. The rest of `Fpv` is the chase, which they share. */
+export type Flight = {
   pos: Vec3;
   vel: Vec3;
   /** The picture's own angles: yaw and pitch as an officer's, roll positive to the left. */
@@ -77,31 +79,45 @@ export type Fpv = {
   /** How far the body leans, forward and to the right (radians). */
   tilt: { f: number; r: number };
   throttle: number;
-  /** 1 full, 0 flat. */
-  battery: number;
   /** How bad the picture is, 0 to 1. */
   snow: number;
-  lost: number;
   /** Wrecked: the next one is up then. */
   spareAt: number;
   swipes: number;
   /** Last close pass, for the words on screen. */
   close: { at: number; d: number; si: number; items: number; both: boolean } | null;
   bumpAt: number;
-  dice: number;
-  runners: [Runner, Runner];
-  told: number;
-  /** Nets loaded, in the air, when the last one went, and how many landed on somebody. */
+  /** Nets loaded, and when the last one went. */
   ammo: number;
-  nets: NetShot[];
-  /** One that is coming off somebody: pulled away by `by`, or down over that one's own head (`on`). */
-  shed: { at: number; until: number; from: 0 | 1; by: 0 | 1 | -1; on: boolean; to: Vec3 } | null;
   shotAt: number;
   fireHeld: boolean;
-  caught: number;
   /** Close passes in a row, each soon after the last. */
   combo: number;
   best: number;
+};
+export type Fpv = Flight & {
+  phase: FpvPhase;
+  /** When this phase began. */
+  at: number;
+  /** The other officers' drones: officer 1's first. */
+  wing: Flight[];
+  /** 1 full, 0 flat: they all went up together, so it is one clock for everybody. */
+  battery: number;
+  /** Wrecked so far, everybody's together. */
+  lost: number;
+  dice: number;
+  runners: [Runner, Runner];
+  /** Things in each bag at the start. */
+  full: number;
+  /** Co-op: the two run different ways until then (0: they are together), and when they do it next. */
+  apart: number;
+  apartAt: number;
+  told: number;
+  /** In the air, and how many landed on somebody. */
+  nets: NetShot[];
+  /** One that is coming off somebody: pulled away by `by`, or down over that one's own head (`on`). */
+  shed: { at: number; until: number; from: 0 | 1; by: 0 | 1 | -1; on: boolean; to: Vec3 } | null;
+  caught: number;
   score: number;
   /** Won: it holds itself up and circles them, instead of falling out of the sky with a flat battery. */
   held: boolean;
@@ -110,6 +126,8 @@ export type Fpv = {
   why: FpvEnd | null;
   /** The last thing they did as a pair, and what the other one still has to say about it. */
   gag: number;
+  /** How many times they have split up. */
+  parted: number;
   answer: { at: number; i: 0 | 1; kind: PairLine } | null;
 };
 
@@ -134,6 +152,82 @@ const CEILING = 16;
 const SPARE_S = 1.5;
 /** The next pass within this many seconds goes on the same streak. */
 const COMBO_S = 7;
+
+/**
+ * What each drone past the first adds, so more officers have more to do and not less (Eric, Dec 26: harder in co-op):
+ * more in the bags, quicker feet, nets that take longer to load and are off sooner (`fpvNets.ts`), and a better
+ * chance that the bag swung at a drone that hangs still knocks it out of the air. They also run apart for a while.
+ * Nobody starts with a net loaded then: two at once would be over in a second.
+ */
+const CREW = { loot: 4, pace: 0.22, swat: 0.25, first: 9, apart: 13, together: 8 } as const;
+/** Two drones nearer than this touch (m), and meeting this fast (m/s) neither flies on. */
+const CLASH_M = 0.42;
+const CLASH_HARD = 11;
+
+const newFlight = (pos: Vec3): Flight => ({
+  pos,
+  vel: { x: 0, y: 0, z: 0 },
+  yaw: 0,
+  pitch: -0.1,
+  roll: 0,
+  tilt: { f: 0, r: 0 },
+  throttle: 0,
+  snow: 0,
+  spareAt: 0,
+  swipes: 0,
+  close: null,
+  bumpAt: -9,
+  ammo: NET_START,
+  shotAt: -9,
+  fireHeld: false,
+  combo: 0,
+  best: 0,
+});
+const FLIGHT = Object.keys(newFlight({ x: 0, y: 0, z: 0 })) as (keyof Flight)[];
+const flightOf = (f: Flight): Flight => Object.fromEntries(FLIGHT.map((k) => [k, f[k]])) as Flight;
+
+/** Officers with a drone in the air: not somebody who lost the line, nor the computer's own officer. */
+const pilots = (world: World): number[] =>
+  world.officers.flatMap((o, i) => (o.away || o.ai || i > world.fpv!.wing.length ? [] : [i]));
+/** How many drones past the first. */
+export const wingmen = (world: World): number => Math.max(0, pilots(world).length - 1);
+
+/** Runs `fn` with officer `k`'s drone as `world.fpv`, and as that officer. */
+function asPilot<T>(world: World, k: number, fn: () => T): T {
+  if (!k) return fn();
+  const f = world.fpv!;
+  const host = flightOf(f);
+  const from = world.events.length;
+  const [o, tag] = [world.officer, world.oiTag];
+  Object.assign(f, f.wing[k - 1]);
+  world.officer = world.officers[k]!;
+  world.oiTag = k;
+  try {
+    return fn();
+  } finally {
+    f.wing[k - 1] = flightOf(f);
+    Object.assign(f, host);
+    world.officer = o;
+    world.oiTag = tag;
+    for (let i = from; i < world.events.length; i++) world.events[i]!.oi = k;
+  }
+}
+
+/** Everybody on the call has a drone, and the bags hold enough for all of them. */
+function crewUp(world: World, f: Fpv): void {
+  const n = world.officers.filter((o) => !o.ai).length - 1;
+  if (f.wing.length >= n) return;
+  while (f.wing.length < n) f.wing.push(newFlight({ ...f.pos }));
+  for (const x of [f, ...f.wing]) if (!x.swipes) x.ammo = 0;
+  if (f.phase !== 'open' && f.phase !== 'tour') return;
+  const { loot } = world.incident.fpv!;
+  const full = loot.driver.length + CREW.loot * n;
+  f.runners.forEach((r, i) => {
+    const list = loot[i ? 'extra1' : 'driver'];
+    for (let k = f.full; k < full; k++) r.bag.unshift(list[k % list.length]!);
+  });
+  f.full = full;
+}
 
 const newRunner = (bag: readonly string[]): Runner => ({
   mode: 'run',
@@ -164,42 +258,30 @@ export function placeFpv(world: World): void {
   // His own car, that he flies it from.
   const park = pointAt(world, 'patrolCar');
   if (park) world.cars.push({ ...newCar('unit', { ...park, y: 0 }, Math.PI / 2), suv: true });
-  const at = openDrone(0, world.officer.pos);
   // Back to the car, face to the camera, for the opening.
   world.officer.yaw = -Math.PI / 2;
   world.fpv = {
+    ...newFlight(openDrone(0, world.officer.pos)),
     phase: 'open',
     at: 0,
-    pos: at,
-    vel: { x: 0, y: 0, z: 0 },
-    yaw: 0,
-    pitch: -0.1,
-    roll: 0,
-    tilt: { f: 0, r: 0 },
-    throttle: 0,
+    wing: [],
     battery: 1,
-    snow: 0,
     lost: 0,
-    spareAt: 0,
-    swipes: 0,
-    close: null,
-    bumpAt: -9,
     dice: (world.seed ^ 0x0f9d7a31) >>> 0,
     runners: [newRunner(def.loot.driver), newRunner(def.loot.extra1)],
     told: 0,
-    ammo: NET_START,
+    full: Math.max(def.loot.driver.length, def.loot.extra1.length),
+    apart: 0,
+    apartAt: 0,
     nets: [],
     shed: null,
-    shotAt: -9,
-    fireHeld: false,
     caught: 0,
-    combo: 0,
-    best: 0,
     score: 0,
     held: false,
     skip: false,
     why: null,
     gag: GAGS.length,
+    parted: 0,
     answer: null,
   };
   for (const i of [0, 1] as const)
@@ -238,7 +320,9 @@ export function yell(
   const r = f.runners[i];
   if (world.t - r.spokeAt < (cut ? 1.8 : 4)) return;
   r.spokeAt = world.t;
-  const text = pick(r, kind, world.incident.fpv![kind][i ? 'extra1' : 'driver']);
+  const said = world.incident.fpv![kind][i ? 'extra1' : 'driver'];
+  // What he answers to being told to split up only fits what she said: line by line, not whichever.
+  const text = kind === 'split' ? said[(world.seed + f.parted) % said.length]! : pick(r, kind, said);
   asSuspect(world, i, () =>
     say(world, { type: 'speak', who: 'driver', text }, { how: cut ? 'cut' : 'remark' }),
   );
@@ -363,7 +447,7 @@ function swipe(world: World, hit: { i: 0 | 1; dist: number; speed: number }[]): 
   f.combo = f.close && world.t - f.close.at < COMBO_S ? f.combo + 1 : 1;
   f.best = Math.max(f.best, f.combo);
   f.score += 100 * Math.min(5, f.combo) * hit.length;
-  if (f.swipes % NET_EVERY === 0) f.ammo = Math.min(NET_MAX, f.ammo + 1);
+  if (f.swipes % netEvery(f.wing.length) === 0) f.ammo = Math.min(NET_MAX, f.ammo + 1);
   const near = hit.reduce((a, b) => (b.dist < a.dist ? b : a));
   const both = f.runners.every(nimble) && dist2d(who(world, 0)!.pos, who(world, 1)!.pos) < TOGETHER_M;
   const pair = both && roll(f) < 0.55;
@@ -389,7 +473,9 @@ function swipe(world: World, hit: { i: 0 | 1; dist: number; speed: number }[]): 
   if (!pair && hit.length === 1 && both) mode(world, f.runners[(1 - near.i) as 0 | 1], 'duck', 0.9);
   if (pair) pairGag(world, near.i);
   else yell(world, near.i, 'swipe', true);
-  for (const r of f.runners) r.safe = world.t + 1.5;
+  // Somebody else's pass on the other one still counts.
+  const passed = f.wing.length ? hit.map(({ i }) => f.runners[i]) : f.runners;
+  for (const r of passed) r.safe = world.t + 1.5;
   f.close = { at: world.t, d: near.dist, si: near.i, items, both: hit.length > 1 };
 }
 
@@ -430,12 +516,13 @@ function nextGoal(world: World, i: 0 | 1): void {
     const far = Math.hypot(x - d.pos.x, z - d.pos.z);
     if (far < 5 || far > 26) continue;
     const off = Math.hypot(x - f.pos.x, z - f.pos.z);
-    const other = who(world, 1 - i)!;
+    // Split up: as far from where the other one is going as it gets.
+    const other = (f.apart && f.runners[1 - i]!.goal) || who(world, 1 - i)!.pos;
     // Away from it, not too far, and they like to stay together.
     const score =
       off * 0.5 -
       far * 0.45 -
-      Math.hypot(x - other.pos.x, z - other.pos.z) * 0.3 +
+      Math.hypot(x - other.x, z - other.z) * (f.apart ? -0.9 : 0.3) +
       roll(f) * 7 -
       (r.goal && r.goal.x === x && r.goal.z === z ? 30 : 0);
     if (score > best) {
@@ -471,9 +558,21 @@ function beside(world: World, d: Driver, you: Driver, mate: Runner, gap: number,
 }
 
 /** What a runner does this tick while the drone is up (from `updateDriver`, acting as that suspect). */
-export function fpvRun(world: World): { pose: number[]; yaw: number; rate: number; turn: number } | null {
+export function fpvRun(world: World): RunnerMove | null {
   const f = world.fpv;
   if (!f || f.phase === 'done' || world.si > 1) return null;
+  // Whichever drone is nearest is the one they run from, duck under and swing at.
+  const { pos } = world.driver;
+  const far = (k: number) => {
+    const x = k ? f.wing[k - 1]! : f;
+    return x.spareAt ? 99 : dist2d(x.pos, pos);
+  };
+  const k =
+    f.wing.length && f.phase !== 'tour' ? pilots(world).reduce((a, b) => (far(b) < far(a) ? b : a), 0) : 0;
+  return asPilot(world, k, () => runFrom(world, f));
+}
+type RunnerMove = { pose: number[]; yaw: number; rate: number; turn: number };
+function runFrom(world: World, f: Fpv): RunnerMove | null {
   const i = world.si as 0 | 1;
   const r = f.runners[i];
   const d = world.driver;
@@ -528,8 +627,9 @@ export function fpvRun(world: World): { pose: number[]; yaw: number; rate: numbe
     const hover = Math.hypot(f.vel.x, f.vel.z) < 3.4 && near < 2.6 && f.pos.y < 3 && !f.spareAt;
     const helping = rescue(world, i);
     // The one in front picks the way. The other one stays at their elbow.
-    const leads = i === 0 || mate.out || (mate.net > 0 && !runsInNet(mate.mode));
-    const down = !mate.out && !mate.net && mate.mode === 'fallen';
+    const leads = i === 0 || !!f.apart || mate.out || (mate.net > 0 && !runsInNet(mate.mode));
+    // Split up, it is everybody for themselves.
+    const down = !mate.out && !mate.net && mate.mode === 'fallen' && !(f.apart && gap > 5);
     if (!helping && world.t > r.until && r.mode !== 'run' && !runsInNet(r.mode)) {
       const together = r.mode === 'hide' && !leads && mate.mode === 'hide';
       const nerve = !(near < 4.5 && roll(f) < DT * 3) && world.t < r.at + 6;
@@ -551,6 +651,7 @@ export function fpvRun(world: World): { pose: number[]; yaw: number; rate: numbe
     // It is far off: act normal, and walk away on tiptoe with a bag of towels each.
     if (
       leads &&
+      !f.apart &&
       r.mode === 'run' &&
       !mate.out &&
       mate.mode === 'run' &&
@@ -575,6 +676,7 @@ export function fpvRun(world: World): { pose: number[]; yaw: number; rate: numbe
         f.tilt.r += 1.3;
         f.snow = 0.9;
         f.bumpAt = world.t;
+        if (wingmen(world) && roll(f) < CREW.swat * wingmen(world)) wreck(world, f);
       }
       // A kick that finds nothing: the other foot was not ready for that.
       if (r.v === 2 && world.t - r.at > 0.8 && world.t - r.at - DT <= 0.8 && roll(f) < 0.55)
@@ -606,7 +708,7 @@ export function fpvRun(world: World): { pose: number[]; yaw: number; rate: numbe
     } else {
       if (!r.goal) nextGoal(world, i);
       // Waits for the other one, a bit.
-      const wait = helping || mate.out || mate.net || gap < 2.2 ? 1 : gap < 5 ? 0.6 : 0.35;
+      const wait = helping || f.apart || mate.out || mate.net || gap < 2.2 ? 1 : gap < 5 ? 0.6 : 0.35;
       const pace =
         r.mode === 'duck'
           ? DUCK_PACE(r.v)
@@ -614,7 +716,7 @@ export function fpvRun(world: World): { pose: number[]; yaw: number; rate: numbe
             ? 1.25
             : r.mode === 'look'
               ? 3
-              : 3.3 + r.panic;
+              : 3.3 + r.panic + CREW.pace * wingmen(world);
       yaw = r.goal ? chase(world, r.goal, pace * wait) : d.yaw;
       if (!helping && r.goal && dist2d(d.pos, r.goal) < 0.8) {
         const cover = SPOTS.some(([x, z, h]) => h && x === r.goal!.x && z === r.goal!.z);
@@ -742,7 +844,11 @@ function knock(world: World, f: Fpv, n: Vec3, by: string): void {
     by,
     ...(dead ? { dead: true as const } : {}),
   });
-  if (!dead) return;
+  if (dead) wreck(world, f);
+}
+
+/** That one is gone: down it goes, and the next is on its way. */
+function wreck(world: World, f: Fpv): void {
   f.lost++;
   f.spareAt = world.t + SPARE_S;
   raiseFlag(world, f.lost >= 3 ? 'drones3' : 'droneLost');
@@ -832,8 +938,59 @@ function solids(world: World, f: Fpv): void {
   f.snow = Math.max(edge * 0.5, f.snow - DT * 1.4);
 }
 
-/** The opening: the call comes in, he puts the goggles on, and the drone goes up behind him. */
-function open(world: World, f: Fpv, input: PlayerInput): void {
+/** Two drones in the same piece of air: both bounce off, or neither flies on. */
+function clash(world: World, f: Fpv, on: readonly number[]): void {
+  for (const [n, a] of on.entries())
+    for (const b of on.slice(n + 1)) {
+      const [x, y] = [a ? f.wing[a - 1]! : f, f.wing[b - 1]!];
+      const d = { x: x.pos.x - y.pos.x, y: x.pos.y - y.pos.y, z: x.pos.z - y.pos.z };
+      const l = Math.hypot(d.x, d.y, d.z);
+      if (l >= CLASH_M || x.spareAt || y.spareAt) continue;
+      const m = l > 1e-3 ? { x: d.x / l, y: d.y / l, z: d.z / l } : { x: 0, y: 1, z: 0 };
+      const v = { x: x.vel.x - y.vel.x, y: x.vel.y - y.vel.y, z: x.vel.z - y.vel.z };
+      const into = -(v.x * m.x + v.y * m.y + v.z * m.z);
+      for (const [z, s] of [
+        [x, 1],
+        [y, -1],
+      ] as const) {
+        const out = (CLASH_M - l) / 2;
+        z.pos = { x: z.pos.x + m.x * s * out, y: z.pos.y + m.y * s * out, z: z.pos.z + m.z * s * out };
+        if (into <= 0) continue;
+        z.vel.x += m.x * s * into * 0.8;
+        z.vel.y += m.y * s * into * 0.8;
+        z.vel.z += m.z * s * into * 0.8;
+      }
+      if (into < 1.6 || world.t - Math.max(x.bumpAt, y.bumpAt) < 0.4) continue;
+      const dead = into > CLASH_HARD;
+      const at = { x: (x.pos.x + y.pos.x) / 2, y: (x.pos.y + y.pos.y) / 2, z: (x.pos.z + y.pos.z) / 2 };
+      for (const z of [x, y]) {
+        z.bumpAt = world.t;
+        z.snow = Math.max(z.snow, clamp(into / 9, 0.25, 0.8));
+      }
+      world.events.push({
+        t: world.t,
+        type: 'fpvBump',
+        at,
+        speed: Math.round(into),
+        by: 'drone',
+        ...(dead ? { dead: true as const } : {}),
+      });
+      if (dead) {
+        f.lost += 2;
+        x.spareAt = y.spareAt = world.t + SPARE_S;
+        raiseFlag(world, f.lost >= 3 ? 'drones3' : 'droneLost');
+      }
+      const lines = world.incident.fpv!.clash;
+      const text = lines[Math.floor(roll(f) * lines.length)]!;
+      asPilot(world, b, () => say(world, { type: 'speak', who: 'officer', text }, { how: 'remark' }));
+    }
+}
+
+/** Any of them can move it along. */
+const pressed = (inputs: readonly PlayerInput[]) => inputs.some((x) => x.interact || x.fire || x.jump);
+
+/** The drone goes up from behind whoever flies it. */
+function rise(world: World, f: Fpv): void {
   const t = world.t;
   const was = f.pos;
   f.pos = openDrone(t, world.officer.pos);
@@ -842,8 +999,14 @@ function open(world: World, f: Fpv, input: PlayerInput): void {
   f.pitch = 0;
   f.tilt.f = damp(f.tilt.f, clamp(f.vel.x * 0.07, 0, 0.8), 8, DT);
   f.throttle = damp(f.throttle, f.vel.y || f.vel.x ? 0.75 : t > OPEN_S - 5.4 ? 0.25 : 0, 5, DT);
+}
+
+/** The opening: the call comes in, he puts the goggles on, and the drone goes up behind him. */
+function open(world: World, f: Fpv, inputs: readonly PlayerInput[]): void {
+  const t = world.t;
+  for (const k of pilots(world)) asPilot(world, k, () => rise(world, f));
   sayDue(world, f, world.incident.fpv!.open.lines, t);
-  if (t > FPV_OPEN_SKIP && (input.interact || input.fire || input.jump)) f.skip = true;
+  if (t > FPV_OPEN_SKIP && pressed(inputs)) f.skip = true;
   if (t < OPEN_S && !f.skip) return;
   phase(world, 'tour');
   f.skip = false;
@@ -874,7 +1037,7 @@ function sayDue(
   }
 }
 
-function tour(world: World, f: Fpv, input: PlayerInput): void {
+function tour(world: World, f: Fpv, inputs: readonly PlayerInput[]): void {
   const t = world.t - f.at;
   // The picture comes up out of the snow.
   f.snow = Math.max(0, f.snow - DT * 1.4);
@@ -903,7 +1066,7 @@ function tour(world: World, f: Fpv, input: PlayerInput): void {
   );
   sayDue(world, f, world.incident.fpv!.tour, t);
   for (const [at, i] of TOUR_DROPS) if (t >= at && t - DT < at) drop(world, i);
-  if (t > FPV_SKIP_AFTER && (input.interact || input.fire || input.jump)) f.skip = true;
+  if (t > FPV_SKIP_AFTER && pressed(inputs)) f.skip = true;
   if (t < TOUR_S && !f.skip) return;
   phase(world, 'fly');
   raiseFlag(world, 'fpvFly');
@@ -912,6 +1075,37 @@ function tour(world: World, f: Fpv, input: PlayerInput): void {
     mode(world, r, 'run', 0);
     r.safe = world.t + 1;
     r.goal = null;
+  }
+  // The others come in over the cars, side by side, looking where the picture looked.
+  f.apartAt = world.t + CREW.first;
+  const { yaw, pitch } = f;
+  f.wing.forEach((_, k) =>
+    asPilot(world, k + 1, () => {
+      behind(world, f, yaw, (k % 2 ? 1 : -1) * 1.8 * (1 + (k >> 1)));
+      f.pitch = pitch;
+    }),
+  );
+}
+
+/** Co-op: with more than one drone up they stop doing everything together, and one drone can't stay on both. */
+function splitUp(world: World, f: Fpv): void {
+  if (!f.wing.length) return;
+  if (f.apart) {
+    if (world.t < f.apart) return;
+    f.apart = 0;
+    f.apartAt = world.t + CREW.together;
+    f.runners.forEach((r) => (r.goal = null));
+  } else if (world.t > f.apartAt && wingmen(world) && f.runners.every(nimble)) {
+    f.apart = world.t + CREW.apart;
+    f.parted++;
+    for (const r of f.runners) {
+      mode(world, r, 'run', 0);
+      r.goal = null;
+    }
+    nextGoal(world, 0);
+    nextGoal(world, 1);
+    yell(world, 0, 'split', true);
+    f.answer = { at: world.t + 1.4, i: 1, kind: 'split' };
   }
 }
 
@@ -943,7 +1137,8 @@ export function finish(world: World, f: Fpv, why: FpvEnd): void {
   f.held = why !== 'battery';
   f.why = why;
   // A net already in the air can win it while the drone lies in pieces: the picture comes back for the end.
-  f.spareAt = 0;
+  for (const x of [f, ...f.wing]) x.spareAt = 0;
+  f.apart = 0;
   const both = f.runners.every((r) => !r.out);
   if (why !== 'netted') raiseFlag(world, why === 'dropped' ? 'allDropped' : 'batteryDead');
   else if (both) raiseFlag(world, 'bothNetted');
@@ -956,7 +1151,7 @@ export function finish(world: World, f: Fpv, why: FpvEnd): void {
 }
 
 /** A slow turn round the two of them, or round whoever is left, with both in the picture. */
-function circle(world: World, f: Fpv, t: number): void {
+function circle(world: World, f: Fpv, t: number, n: number): void {
   const on = ([0, 1] as const).filter((i) => !f.runners[i].out).map((i) => who(world, i)!.pos);
   const mid = {
     x: on.reduce((n, p) => n + p.x, 0) / on.length,
@@ -969,11 +1164,11 @@ function circle(world: World, f: Fpv, t: number): void {
     [mid.x, mid.z] = [near.x, near.z];
   }
   const a = Math.atan2(f.pos.x - mid.x, f.pos.z - mid.z) + 0.5;
-  const r = 2.9 + (apart > 4 ? 0 : apart);
+  const r = 2.9 + 0.35 * n + (apart > 4 ? 0 : apart);
   const k = Math.min(1, t * 1.5) * 1.5;
   f.vel.x = damp(f.vel.x, clamp((mid.x + Math.sin(a) * r - f.pos.x) * k, -6, 6), 5, DT);
   f.vel.z = damp(f.vel.z, clamp((mid.z + Math.cos(a) * r - f.pos.z) * k, -6, 6), 5, DT);
-  f.vel.y = damp(f.vel.y, clamp((2 - f.pos.y) * 1.6, -3, 3), 5, DT);
+  f.vel.y = damp(f.vel.y, clamp((2 + 0.45 * n - f.pos.y) * 1.6, -3, 3), 5, DT);
   const d = Math.hypot(mid.x - f.pos.x, mid.z - f.pos.z);
   f.yaw = turnTo(f.yaw, Math.atan2(f.pos.x - mid.x, f.pos.z - mid.z), 1 - Math.exp(-6 * DT), 5 * DT);
   f.pitch = damp(f.pitch, clamp(Math.atan2(0.6 - f.pos.y, Math.max(d, 1)), -1, 0.2), 6, DT);
@@ -981,11 +1176,12 @@ function circle(world: World, f: Fpv, t: number): void {
   f.tilt = { f: damp(f.tilt.f, 0.05, 5, DT), r: damp(f.tilt.r, 0.1, 5, DT) };
 }
 
-function fall(world: World, f: Fpv): void {
+/** Drone `n` when it is over: round them, or down on the tarmac. */
+function settle(world: World, f: Fpv, n: number): void {
   const t = world.t - f.at;
   const floor = heightAt(world.level, f.pos.x, f.pos.z) + 0.13;
   f.throttle = damp(f.throttle, f.held ? 0.4 : 0, 3, DT);
-  if (f.held) circle(world, f, t);
+  if (f.held) circle(world, f, t, n);
   else if (f.pos.y > floor + 0.01) {
     f.vel.y = Math.max(f.vel.y - 6 * DT, -5);
     f.vel.x *= Math.exp(-1.6 * DT);
@@ -1005,6 +1201,11 @@ function fall(world: World, f: Fpv): void {
   people(world, f);
   solids(world, f);
   if (from < -1 && f.vel.y > 0) f.vel.y *= 0.3;
+}
+
+function fall(world: World, f: Fpv): void {
+  const t = world.t - f.at;
+  for (const k of pilots(world)) asPilot(world, k, () => settle(world, f, k));
   if (t < (f.held ? 5.5 : 4.2) || f.runners.some((r, i) => !r.out && who(world, i)!.state !== 'flee')) return;
   const both = f.runners.every((r) => !r.out);
   if (both && t < 12 && dist2d(who(world, 0)!.pos, who(world, 1)!.pos) > GATHER_M + 0.1) return;
@@ -1021,10 +1222,13 @@ function fall(world: World, f: Fpv): void {
       });
 }
 
-/** One tick of the drone and of what it does to the two of them; `input` is the pilot's. */
-export function updateFpv(world: World, input: PlayerInput): void {
+/** One tick of the drones and of what they do to the two of them; `all`: every officer's input, in their order. */
+export function updateFpv(world: World, all: readonly PlayerInput[]): void {
   const f = world.fpv;
   if (!f || f.phase === 'done') return;
+  crewUp(world, f);
+  const on = pilots(world);
+  const inputs = on.map((k) => all[k]!);
   for (const i of [0, 1] as const) {
     const r = f.runners[i];
     const d = who(world, i)!;
@@ -1040,12 +1244,13 @@ export function updateFpv(world: World, input: PlayerInput): void {
       }
     }
   }
-  if (f.phase === 'open') return open(world, f, input);
+  if (f.phase === 'open') return open(world, f, inputs);
   if (f.phase === 'tour') {
-    f.fireHeld = input.fire;
-    return tour(world, f, input);
+    on.forEach((k, n) => ((k ? f.wing[k - 1]! : f).fireHeld = inputs[n]!.fire));
+    return tour(world, f, inputs);
   }
-  updateNets(world, f, input);
+  on.forEach((k, n) => asPilot(world, k, () => shootNet(world, f, inputs[n]!)));
+  updateNets(world, f);
   if (f.answer && world.t >= f.answer.at) {
     const { i, kind } = f.answer;
     f.answer = null;
@@ -1058,6 +1263,22 @@ export function updateFpv(world: World, input: PlayerInput): void {
     raiseFlag(world, 'fpvDone');
     return;
   }
+  splitUp(world, f);
+  if (on.some((k) => !(k ? f.wing[k - 1]! : f).spareAt))
+    f.battery = Math.max(0, f.battery - DT / FPV_BATTERY_S);
+  const up = on.filter((k, n) => asPilot(world, k, () => flight(world, f, inputs[n]!)));
+  clash(world, f, on);
+  if (!up.length) return;
+  if (
+    f.runners.every((r) => r.out || !r.bag.length) &&
+    f.runners.every((r) => !r.net && !['fallen', 'hood'].includes(r.mode))
+  )
+    finish(world, f, 'dropped');
+  else if (f.battery <= 0) finish(world, f, 'battery');
+}
+
+/** One drone for one tick. False when it is a wreck. */
+function flight(world: World, f: Fpv, input: PlayerInput): boolean {
   if (f.spareAt) {
     // Wrecked: it drops where it hit, the picture is snow, and somebody runs to the trunk.
     f.throttle = 0;
@@ -1067,43 +1288,42 @@ export function updateFpv(world: World, input: PlayerInput): void {
     f.pos = { x: f.pos.x + f.vel.x * DT, y: f.pos.y + f.vel.y * DT, z: f.pos.z + f.vel.z * DT };
     const floor = heightAt(world.level, f.pos.x, f.pos.z) + 0.1;
     if (f.pos.y < floor) f.pos.y = floor;
-    if (world.t < f.spareAt) return;
+    if (world.t < f.spareAt) return false;
     f.spareAt = 0;
     launch(world, f, input);
-    return;
+    return false;
   }
-  f.battery = Math.max(0, f.battery - DT / FPV_BATTERY_S);
   fly(world, f, input);
   look(f, input);
   f.pos = { x: f.pos.x + f.vel.x * DT, y: f.pos.y + f.vel.y * DT, z: f.pos.z + f.vel.z * DT };
   people(world, f);
   solids(world, f);
-  if (f.spareAt) return;
+  if (f.spareAt) return false;
   passes(world, f);
-  if (
-    f.runners.every((r) => r.out || !r.bag.length) &&
-    f.runners.every((r) => !r.net && !['fallen', 'hood'].includes(r.mode))
-  )
-    finish(world, f, 'dropped');
-  else if (f.battery <= 0) finish(world, f, 'battery');
+  return true;
 }
 
-/** The spare goes up behind whichever of them is still running, over the cars, pointed the way you look. */
-function launch(world: World, f: Fpv, input: PlayerInput): void {
+/** In the air behind whichever of them is still running, over the cars and `side` metres to the right, pointed at `yaw`. */
+function behind(world: World, f: Fpv, yaw: number, side = 0): void {
   const i = f.runners[0].out ? 1 : 0;
   const d = who(world, i)!;
   const b = world.level.bounds;
-  f.yaw = input.yaw;
+  f.yaw = yaw;
   f.pos = {
-    x: clamp(d.pos.x + Math.sin(f.yaw) * 8, Math.max(b.minX + 5, -5), b.maxX - 5),
+    x: clamp(d.pos.x + Math.sin(f.yaw) * 8 + Math.cos(f.yaw) * side, Math.max(b.minX + 5, -5), b.maxX - 5),
     y: 5.5,
-    z: clamp(d.pos.z + Math.cos(f.yaw) * 8, b.minZ + 5, b.maxZ - 5),
+    z: clamp(d.pos.z + Math.cos(f.yaw) * 8 - Math.sin(f.yaw) * side, b.minZ + 5, b.maxZ - 5),
   };
   f.vel = { x: 0, y: 0, z: 0 };
   f.tilt = { f: 0, r: 0 };
   f.roll = 0;
-  f.pitch = clamp(input.pitch, -1.3, 1.1);
   f.snow = 0.8;
+}
+
+/** The spare goes up. */
+function launch(world: World, f: Fpv, input: PlayerInput): void {
+  behind(world, f, input.yaw);
+  f.pitch = clamp(input.pitch, -1.3, 1.1);
   world.events.push({ t: world.t, type: 'fpvPhase', to: 'spare' });
   const def = world.incident.fpv!;
   say(
@@ -1113,32 +1333,43 @@ function launch(world: World, f: Fpv, input: PlayerInput): void {
   );
 }
 
-export type FpvFrame = {
-  phase: FpvPhase;
-  /** When this phase began. */
-  at: number;
+/** One drone as recorded. */
+type FlightFrame = {
   pos: Vec3;
   yaw: number;
   pitch: number;
   roll: number;
   tilt: readonly [forward: number, right: number];
   throttle: number;
-  battery: number;
   snow: number;
   speed: number;
-  lost: number;
   swipes: number;
-  left: number;
   dead?: true;
   close?: { at: number; d: number; items: number; both: boolean };
-  /** What each of them still has in the bag, and how many things that were. */
-  bags: readonly [number, number];
-  full: number;
-  why?: FpvEnd;
   ammo: number;
-  score: number;
   combo: number;
   best: number;
+  /** Nobody is flying it (the line dropped): it isn't there. */
+  off?: true;
+};
+export type FpvFrame = FlightFrame & {
+  phase: FpvPhase;
+  /** When this phase began. */
+  at: number;
+  /** The other officers' drones, officer 1's first. */
+  wing?: FlightFrame[];
+  battery: number;
+  lost: number;
+  left: number;
+  /** What each of them still has in the bag, and how many things that were. */
+  bags: readonly [number, number];
+  /** Close passes it takes to load a net. */
+  every: number;
+  full: number;
+  why?: FpvEnd;
+  /** They run different ways right now. */
+  apart?: true;
+  score: number;
   caught: number;
   /** Nets in the air: where, which way, how far open. */
   nets?: { pos: Vec3; yaw: number; pitch: number; open: number }[];
@@ -1147,29 +1378,38 @@ export type FpvFrame = {
   /** A net coming off `from`: into the hands of `by` (-1: nobody), or over their head (`on`), and down at `to`. */
   shed?: { at: number; from: number; by: number; on: boolean; to: Vec3 };
 };
+const q = (v: number) => Math.round(v * 1000) / 1000;
+const flightFrame = (world: World, f: Flight, off: boolean): FlightFrame => ({
+  pos: { x: q(f.pos.x), y: q(f.pos.y), z: q(f.pos.z) },
+  yaw: q(f.yaw),
+  pitch: q(f.pitch),
+  roll: q(f.roll),
+  tilt: [q(f.tilt.f), q(f.tilt.r)],
+  throttle: q(f.throttle),
+  snow: q(f.snow),
+  speed: q(Math.hypot(f.vel.x, f.vel.y, f.vel.z)),
+  swipes: f.swipes,
+  ammo: f.ammo,
+  combo: f.close && world.t - f.close.at < COMBO_S ? f.combo : 0,
+  best: f.best,
+  ...(f.spareAt ? { dead: true as const } : {}),
+  ...(f.close ? { close: { at: f.close.at, d: f.close.d, items: f.close.items, both: f.close.both } } : {}),
+  ...(off ? { off: true as const } : {}),
+});
 export function fpvFrame(world: World): FpvFrame | undefined {
   const f = world.fpv;
   if (!f || f.phase === 'done') return undefined;
-  const q = (v: number) => Math.round(v * 1000) / 1000;
+  const on = pilots(world);
   return {
+    ...flightFrame(world, f, !on.includes(0) && on.length > 0),
+    ...(f.wing.length ? { wing: f.wing.map((x, k) => flightFrame(world, x, !on.includes(k + 1))) } : {}),
     phase: f.phase,
     at: f.at,
-    pos: { x: q(f.pos.x), y: q(f.pos.y), z: q(f.pos.z) },
-    yaw: q(f.yaw),
-    pitch: q(f.pitch),
-    roll: q(f.roll),
-    tilt: [q(f.tilt.f), q(f.tilt.r)],
-    throttle: q(f.throttle),
     battery: q(f.battery),
-    snow: q(f.snow),
-    speed: q(Math.hypot(f.vel.x, f.vel.y, f.vel.z)),
     lost: f.lost,
-    swipes: f.swipes,
+    ...(f.apart ? { apart: true as const } : {}),
     left: f.runners.reduce((n, r) => n + (r.out ? 0 : r.bag.length), 0),
-    ammo: f.ammo,
     score: f.score,
-    combo: f.close && world.t - f.close.at < COMBO_S ? f.combo : 0,
-    best: f.best,
     caught: f.caught,
     ...(f.nets.length
       ? {
@@ -1205,20 +1445,50 @@ export function fpvFrame(world: World): FpvFrame | undefined {
       ? { shed: { at: f.shed.at, from: f.shed.from, by: f.shed.by, on: f.shed.on, to: f.shed.to } }
       : {}),
     bags: [f.runners[0].bag.length, f.runners[1].bag.length],
-    full: Math.max(...(['driver', 'extra1'] as const).map((k) => world.incident.fpv!.loot[k].length)),
+    full: f.full,
+    every: netEvery(f.wing.length),
     ...(f.why ? { why: f.why } : {}),
-    ...(f.spareAt ? { dead: true as const } : {}),
-    ...(f.close ? { close: { at: f.close.at, d: f.close.d, items: f.close.items, both: f.close.both } } : {}),
   };
 }
-/** Between two frames of the same flight. */
-export function fpvBetween(a: FpvFrame, b: FpvFrame | undefined, k: number): FpvFrame {
+/** The chase as officer `i` flies it: their own drone, with everything they all share. The first flight is one picture for everybody. */
+export function fpvOf(f: FpvFrame | undefined, i: number): FpvFrame | undefined {
+  const own = i > 0 && f?.phase !== 'tour' ? f?.wing?.[i - 1] : undefined;
+  if (!f || !own) return f;
+  const { dead: _d, close: _c, off: _o, ...rest } = f;
+  return { ...rest, ...own };
+}
+/** Is officer `i` one of the pilots? */
+export const fpvPilot = (f: FpvFrame | undefined, i: number): boolean =>
+  !!f && (i === 0 || !!f.wing?.[i - 1]);
+/** One drone between two moments. */
+function flightBetween<T extends FlightFrame>(a: T, b: FlightFrame, k: number): T {
   // A spare going up is a cut, not a flight across the lot.
-  if (!b || b.dead !== a.dead || b.lost !== a.lost || (a.phase === 'open') !== (b.phase === 'open')) return a;
+  if (b.dead !== a.dead) return a;
+  const l = (p: number, q: number) => lerp(p, q, k);
+  return {
+    ...a,
+    pos: { x: l(a.pos.x, b.pos.x), y: l(a.pos.y, b.pos.y), z: l(a.pos.z, b.pos.z) },
+    yaw: a.yaw + wrapAngle(b.yaw - a.yaw) * k,
+    pitch: l(a.pitch, b.pitch),
+    roll: l(a.roll, b.roll),
+    tilt: [l(a.tilt[0], b.tilt[0]), l(a.tilt[1], b.tilt[1])],
+    throttle: l(a.throttle, b.throttle),
+    snow: l(a.snow, b.snow),
+    speed: l(a.speed, b.speed),
+  };
+}
+/** Between two frames of the same chase. */
+export function fpvBetween(a: FpvFrame, b: FpvFrame | undefined, k: number): FpvFrame {
+  if (!b || (a.phase === 'open') !== (b.phase === 'open')) return a;
+  // The others' drones are put in their places the moment the first flight ends.
+  const jump = a.phase === 'tour' && b.phase !== 'tour';
   const l = (p: number, q: number) => lerp(p, q, k);
   const nets = b.nets?.length === a.nets?.length ? b.nets : undefined;
   return {
-    ...a,
+    ...flightBetween(a, b, k),
+    ...(a.wing && b.wing && !jump
+      ? { wing: a.wing.map((x, i) => (b.wing![i] ? flightBetween(x, b.wing![i]!, k) : x)) }
+      : {}),
     ...(a.nets && nets
       ? {
           nets: a.nets.map((n, i) => {
@@ -1231,14 +1501,6 @@ export function fpvBetween(a: FpvFrame, b: FpvFrame | undefined, k: number): Fpv
           }),
         }
       : {}),
-    pos: { x: l(a.pos.x, b.pos.x), y: l(a.pos.y, b.pos.y), z: l(a.pos.z, b.pos.z) },
-    yaw: a.yaw + wrapAngle(b.yaw - a.yaw) * k,
-    pitch: l(a.pitch, b.pitch),
-    roll: l(a.roll, b.roll),
-    tilt: [l(a.tilt[0], b.tilt[0]), l(a.tilt[1], b.tilt[1])],
-    throttle: l(a.throttle, b.throttle),
-    snow: l(a.snow, b.snow),
-    speed: l(a.speed, b.speed),
   };
 }
 /** For the co-op check: everything that has to be the same on both machines. */
@@ -1257,6 +1519,7 @@ export const fpvHash = (f: Fpv): number[] => [
   f.runners[1].net,
   f.runners[0].bag.length,
   f.runners[1].bag.length,
+  ...f.wing.flatMap((x) => [x.pos.x, x.pos.y, x.pos.z, x.yaw, x.swipes, x.ammo]),
 ];
 
 /** Every line of the flight, with who says it: the first flight's in order, then the ones that wait for their moment. */
@@ -1278,9 +1541,10 @@ export function fpvLines(def: NonNullable<World['incident']['fpv']>): [who: stri
     def.shield,
     def.up,
     def.sneak,
+    def.split,
   ])
     for (const who of ['driver', 'extra1'] as const) for (const text of by[who]) out.push([who, text]);
-  for (const text of [...def.net, ...def.crash, ...def.spare]) out.push(['officer', text]);
+  for (const text of [...def.net, ...def.crash, ...def.spare, ...def.clash]) out.push(['officer', text]);
   for (const pair of Object.values(def.done))
     pair.forEach((text, i) => out.push([i ? 'extra1' : 'driver', text]));
   return out;

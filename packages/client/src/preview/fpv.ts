@@ -4,7 +4,7 @@
 // window.frameAt(seconds since the call began) plays on and draws one picture.
 import { Vector3 } from 'three';
 import { buildCatalog } from '@ci/shared';
-import { fpvCamera } from '../fpvCam';
+import { crewSpots, fpvCamera } from '../fpvCam';
 import { drawPlayHud } from '../hud/hud';
 import { fpvMarks } from '../hud/fpvMarks';
 import { QUALITY } from '../quality';
@@ -78,7 +78,7 @@ const frameAt = (t: number): string => {
       if (e.type === 'speak') say.push(`${w.t.toFixed(1)} ${e.who}${e.si ?? ''}: ${e.text}`);
     }
     views.applyFrame(w.frames.at(-1)!);
-    views.applyFpv(w.frames.at(-1)!, false);
+    views.applyFpv(w.frames.at(-1)!, -1);
   }
   const f = w.frames.at(-1)!;
   const cam = views.camera;
@@ -89,7 +89,7 @@ const frameAt = (t: number): string => {
   o.root.position.set(f.officer.pos.x, f.officer.pos.y, f.officer.pos.z);
   o.root.rotation.y = f.officer.yaw + Math.PI;
   views.drawOfficer(o, 0, f.officer, f, false);
-  if (flown) fpvCamera(cam, f.fpv!, f.t, 1, f.officer.pos);
+  if (flown) fpvCamera(cam, f.fpv!, f.t, 1, crewSpots(f));
   else {
     const p = body(on).pos;
     const [x, y, z] = (q.get('from') ?? '2.6,1.3,2.6').split(',').map(Number) as [number, number, number];
@@ -101,7 +101,7 @@ const frameAt = (t: number): string => {
     if (q.get('cam') === 'walk') cam.lookAt(lx, ly, lz);
     else cam.lookAt(p.x + lx, ly, p.z + lz);
   }
-  views.applyFpv(f, flown && f.fpv!.phase !== 'open');
+  views.applyFpv(f, flown && f.fpv!.phase !== 'open' ? 0 : -1);
   out.render(views.scene, cam, post, 1 / 30);
   if (flown) {
     cam.updateMatrixWorld();
@@ -115,6 +115,7 @@ const frameAt = (t: number): string => {
         f: f.fpv!,
         since: f.fpv!.phase === 'fly' ? f.t - f.fpv!.at : -1,
         marks: fpvMarks(w, f.fpv!, project),
+        mates: [],
       },
       captions: [],
       hits: [],

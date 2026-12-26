@@ -1,6 +1,6 @@
 import { clamp, dist2d, heightAt, type Vec3 } from '@ci/shared';
 import { say } from './dialogue/floor';
-import { drop, finish, mode, trip, who, yell, type Fpv } from './fpv';
+import { drop, finish, mode, trip, who, wingmen, yell, type Fpv } from './fpv';
 import { roll } from './fpvDice';
 import { HOOD_S, NETRUN_S, PEEL_S, RESCUES, runsInNet, TANGLE_S, TRIES, TRY_S } from './fpvNetActs';
 import { geometryNow } from './stopCar';
@@ -14,14 +14,17 @@ import { DT, type PlayerInput, type World } from './types';
 export type NetShot = { pos: Vec3; vel: Vec3; at: number };
 export const NET_MAX = 4;
 export const NET_START = 1;
-/** Close passes it takes to load another. */
-export const NET_EVERY = 3;
+/** Close passes it takes to load another: one more with two officers, two more from three up. */
+const NET_EVERY = 3;
+export const netEvery = (wing: number): number => NET_EVERY + Math.min(2, wing);
 /** Seconds somebody needs to get out from under one alone. */
 const ALONE_S = 10;
 /** How often it takes somebody down. The rest of the time they keep running. */
 const FALLS = 0.25;
 /** The other one is this long gone before it sinks in, and comes back (seconds after the catch). */
 const MISSED_S = TANGLE_S + 1.3;
+/** Each drone past the first takes this much off the time they run on in one. */
+const NET_HURRY = 0.15;
 const SPEED = 21;
 const OPEN_S = 0.22;
 const EVERY_S = 0.7;
@@ -72,6 +75,9 @@ function shoot(world: World, f: Fpv): void {
   world.events.push({ t: world.t, type: 'fpvNet', at: { ...f.pos }, left: f.ammo });
 }
 
+/** With more drones after them they have less time to stand about in one. */
+const hurry = (world: World) => 1 - NET_HURRY * wingmen(world);
+
 function caught(world: World, f: Fpv, i: 0 | 1): void {
   const r = f.runners[i];
   const other = f.runners[1 - i]!;
@@ -88,7 +94,7 @@ function caught(world: World, f: Fpv, i: 0 | 1): void {
   if (r.mode === 'fallen') {
     if (who(world, i)!.state !== 'prone') trip(world, i);
   } else if (other.net || other.out || roll(f) < FALLS) mode(world, r, 'tangle', ALONE_S);
-  else mode(world, r, 'netrun', NETRUN_S + roll(f));
+  else mode(world, r, 'netrun', (NETRUN_S + roll(f)) * hurry(world));
   if (!runsInNet(r.mode)) r.until = world.t + ALONE_S;
   yell(world, i, 'netted', true);
   if (other.net || other.out) {
@@ -171,13 +177,17 @@ function leaveNet(world: World, at: Vec3): void {
   ];
 }
 
-/** One tick of the launcher, the nets in the air and whoever lies under one. */
-export function updateNets(world: World, f: Fpv, input: PlayerInput): void {
+/** One tick of a drone's launcher. */
+export function shootNet(world: World, f: Fpv, input: PlayerInput): void {
   if (input.fire && !f.fireHeld && f.phase === 'fly' && !f.spareAt) {
     if (f.ammo > 0 && world.t - f.shotAt > EVERY_S) shoot(world, f);
     else if (f.ammo <= 0) world.events.push({ t: world.t, type: 'fpvNet', at: { ...f.pos }, left: -1 });
   }
   f.fireHeld = input.fire;
+}
+
+/** One tick of the nets in the air and whoever lies under one. */
+export function updateNets(world: World, f: Fpv): void {
   f.nets = f.nets.filter((n) => {
     n.vel.y -= 5 * DT;
     n.pos = { x: n.pos.x + n.vel.x * DT, y: n.pos.y + n.vel.y * DT, z: n.pos.z + n.vel.z * DT };
