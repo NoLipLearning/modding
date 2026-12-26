@@ -22,9 +22,12 @@ async function playCall(page: Page, n: number, brief = false) {
     ci.advance(0.3);
   });
   await page.keyboard.press('KeyY');
-  await page.waitForFunction((n) => window.__ci.shift()!.calls[n]?.state === 'enRoute', n, {
-    timeout: 60_000,
-  });
+  // (A call in the station lobby, where the shift begins, is on scene the moment it is answered.)
+  await page.waitForFunction(
+    (n) => ['enRoute', 'onScene'].includes(window.__ci.shift()!.calls[n]?.state ?? ''),
+    n,
+    { timeout: 60_000 },
+  );
   const { loadMs, driveMs } = await page.evaluate((n) => {
     const ci = window.__ci;
     // The test jumps to the scene. A player drives there, and those frames build the people ahead.
