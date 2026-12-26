@@ -655,7 +655,7 @@ function taseInSeat(world: World): void {
 }
 
 /** The current suspect takes a taser cycle: rigid, down, and dropping whatever he held. */
-function tase(world: World): void {
+export function tase(world: World): void {
   dropGun(world);
   world.driver.phoneOut = false;
   world.driver.tasedCount += 1;

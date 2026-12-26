@@ -83,6 +83,12 @@ export function knockOver(
     thrown: { vel, at: P.neck },
     up: c && world.horde ? false : HANDS.out,
   });
+  floored(world, p, HANDS.out);
+}
+
+/** Off their feet, whoever they are: they stop what they were doing and lie there for `secs`. */
+export function floored(world: World, p: OnFoot, secs: number): void {
+  const c = civOf(world, p);
   switch (p.kind) {
     case 'civ':
       c!.path = [];
@@ -102,12 +108,12 @@ export function knockOver(
       return;
     }
     case 'fire':
-      return fellOver(world, p.i, HANDS.out);
+      return fellOver(world, p.i, secs);
     case 'handler':
       world.k9!.handler.down = true;
       return;
     case 'officer':
-      return officerFalls(world, world.officers[p.i]!, undefined, HANDS.out + 1);
+      return officerFalls(world, world.officers[p.i]!, undefined, secs + 1);
   }
 }
 
