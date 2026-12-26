@@ -646,6 +646,9 @@ export type Frame = {
     engine?: true;
     flats?: number;
     wear?: number;
+    dents?: { x: number; z: number; deep: number }[];
+    blink?: 1 | -1;
+    mud?: true;
     /** Broken windows, one bit each. */
     glass?: number;
     /** The call's stopped car (drawn by its place, not as traffic), and how far up its window is. */
@@ -668,6 +671,8 @@ export type Frame = {
   fleet?: ReturnType<typeof import('./fleet').fleetFrame>;
   /** Smashed fronts: where the car went in, which way it was facing, and how long ago (s). */
   crashes?: { x: number; z: number; yaw: number; age: number }[];
+  /** A runaway backed into a patrol car: where, how long ago, and which of `cars` it hit. */
+  ram?: { x: number; z: number; age: number; car: number };
   /** Who is stumbling, by id: seconds since, how much of it is left (1 to 0), and `1` for a face full of spray. */
   reels?: Record<string, readonly [since: number, left: number, blind?: 1]>;
   /** The leg each of these is limping on since a car hit them (suspects and bystanders carry theirs in `stride`). */
@@ -842,6 +847,11 @@ export type Vehicle = {
   flats?: number;
   /** Seconds on flats for fleet repair or temporary civilian limp during a pursuit. */
   flatT?: number;
+  /** Dents in the bodywork: where on it (its left, its front), and how deep (0 to 1). */
+  dents?: { x: number; z: number; deep: number }[];
+  /** Indicating: 1 left, -1 right. And its wheels are churning up a lawn (see `pursuitStyles.ts`). */
+  blink?: 1 | -1;
+  mud?: true;
   /** How beaten up a cruiser is from crashing, 0 to 1 (missing: not at all; see `fleet.ts`). */
   wear?: number;
   /** Spike strips still in the car (a patrol car starts with two; missing means untouched). */
@@ -883,6 +893,8 @@ export type Pursuit = {
   color: number;
   /** The units chasing, in line order ("Unit 14" first). */
   units: string[];
+  /** How he drives (see `pursuitStyles.ts`). */
+  style?: import('./pursuitStyles').Style;
   /** Radio lines said so far, the one-off cues already used (bits), and the street the runner is on. */
   said: number;
   cues: number;
@@ -908,6 +920,8 @@ export type Pursuit = {
   };
   /** It is in the wall. */
   crashed?: boolean;
+  /** He backed into the car behind him: where and when, and which car. */
+  ram?: { x: number; z: number; t: number; into: string };
   /** When it was all over. */
   overAt?: number;
 };

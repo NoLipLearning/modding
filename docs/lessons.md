@@ -328,3 +328,7 @@ costs you time, in the form "do this, because that happened".
 - Marks drawn on the HUD over something in the world (the green drone triangles, Dec 25) sit beside it near the edges unless they are bent like the
   lens: use `bent()` in `hud/swarmHud.ts`. Film calls that only happen by day with `--time day`: the film tool's default is night.
 - The sun's shadows only reach so far from the officer. On one very big wall (the data center) that shows as a hard edge: turn `receiveShadow` off there.
+- A new field on a recorded `Frame` is not drawn until `client/src/video/frames.ts` passes it on: the picture is blended between frames and
+  anything it does not name is dropped (the rammer's sparks and steam, Dec 26). The rules tests can't see that; film it.
+- Read the `qa` result on the pull request's newest commit in the same step as the merge. The five-man pile (#544) was merged while its check was
+  still running, with four parts already red, and had to come straight back out.
