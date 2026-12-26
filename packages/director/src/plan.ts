@@ -108,6 +108,7 @@ const ACTION: readonly SimEvent['type'][] = [
   'emsArrived',
   'emsTreat',
   'emsTransport',
+  'emsBoom',
 ];
 /** Talk: in the cut when it leads up to the action, opens the call, or fits the budget. */
 const TALK: readonly SimEvent['type'][] = ['cmd', 'speak', 'radio', 'ask'];
@@ -683,6 +684,16 @@ export function buildPlan(
         et.patient === 'driver'
           ? `${The} is taken to hospital by ambulance.`
           : 'The injured bystander is taken to hospital by ambulance.',
+    });
+  const eb = first('emsBoom');
+  if (eb)
+    vo.push({
+      t: eb.t + 1.2,
+      text: P('emsBoom', [
+        `At ${clock(eb.t)}, the ambulance explodes. The department says this is unrelated.`,
+        `The ambulance explodes at ${clock(eb.t)}. Its cause is listed as "ambulance".`,
+        `At ${clock(eb.t)}, the ambulance explodes. It was due for service in March.`,
+      ]),
     });
   const cf = first('cuffed');
   if (cf) {

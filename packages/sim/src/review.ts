@@ -311,6 +311,8 @@ export function computeReview(rec: Recording): Review {
 
   const took = ev.find((e): e is Extract<SimEvent, { type: 'emsTransport' }> => e.type === 'emsTransport');
   const toHospital = took?.patient === 'driver';
+  // (Their ambulance blew up a street away: see `emsBoom.ts`.)
+  const boom = ev.some((e) => e.type === 'emsBoom' && e.patient === 'driver');
   const endReason = main.find((e) => e.type === 'end');
   const ending = endReason?.type === 'end' ? endReason.reason : '';
   const stop = rec.stop;
@@ -323,8 +325,13 @@ export function computeReview(rec: Recording): Review {
   else if (dead) outcome = 'Suspect deceased';
   else if (cuffed) outcome = injured ? 'Suspect injured, in custody' : stopArrest(stop?.record);
   else if (has('down'))
-    outcome = toHospital ? 'Suspect injured, taken to hospital' : 'Suspect injured, EMS en route';
-  else if (toHospital) outcome = 'Taken to hospital by EMS';
+    outcome = boom
+      ? 'Suspect injured, taken to hospital, most of the way'
+      : toHospital
+        ? 'Suspect injured, taken to hospital'
+        : 'Suspect injured, EMS en route';
+  else if (toHospital)
+    outcome = boom ? 'Taken to hospital by EMS, most of the way' : 'Taken to hospital by EMS';
   else if (rec.needsAid && rec.aided) outcome = 'Medical aid given, EMS en route';
 
   if (unjust.length) {

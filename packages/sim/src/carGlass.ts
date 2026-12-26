@@ -94,7 +94,7 @@ export const GLAZING: Record<BodyType, Glazing> = {
     sill: [1.36, 0.95],
     eave: [1.98, 0.95],
     front: { lo: [2.062, 1.43], hi: [1.662, 2] },
-    door: [[1.9, 1.36], [1.5, 1.98], [0.78, 1.98], [0.78, 1.36]], // prettier-ignore
+    door: [[1.39, 1.36], [1.39, 1.98], [0.78, 1.98], [0.78, 1.36]], // prettier-ignore
   },
 };
 

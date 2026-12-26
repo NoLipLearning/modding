@@ -130896,6 +130896,55 @@
    "k": "civilian/whoa-whoa-im-a-temp-2ed92a",
    "t": "Whoa, whoa. I'm a temp.",
    "how": "a front desk clerk, flat and polite, suddenly frightened"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-unit-12-sending-the-other-a159dc",
+   "t": "Copy, Unit 12. Sending the other ambulance. There are two. There were two.",
+   "how": "flat radio voice, a short stop before the last sentence"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/units-be-advised-medic-7-just-08a28f",
+   "t": "Units be advised, Medic 7 just blew up. No, nobody touched it.",
+   "how": "flat radio voice, tired, answering somebody at the end"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/twelve-was-that-medic-7-copy-f60325",
+   "t": "Twelve, was that Medic 7? Copy. I will let billing know.",
+   "how": "flat radio voice, not surprised"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-medic-7-is-out-d3c8e1",
+   "t": "All units, Medic 7 is out of service. Very out of service.",
+   "how": "flat radio voice, by the book, then dry"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/i-am-fine-i-told-them-28c8da",
+   "t": "I am fine. I told them it was making a noise.",
+   "how": "a paramedic, out of breath, annoyed"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/that-is-the-second-one-this-4fc4bf",
+   "t": "That is the second one this month.",
+   "how": "a paramedic, out of breath, dull and fed up"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/yeah-no-we-will-walk-43dbb5",
+   "t": "Yeah, no, we will walk.",
+   "how": "a paramedic, out of breath, turning down a lift"
   }
  ]
 }

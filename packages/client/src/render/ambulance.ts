@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { AMBULANCE_SIGNS, ambulanceParts, backDoor, DOOR } from './ambulanceShape';
+import { AMBULANCE_SIGNS, ambulanceParts, backDoor, CAB_DOOR, cabDoor, DOOR } from './ambulanceShape';
 import type { CarView } from './car';
 import { Kit } from './carKit';
 import { paneSetter } from './carPanes';
@@ -7,7 +7,7 @@ import { std } from './materials';
 import { toon, toonUnique } from './style';
 
 /**
- * Medic 7 of Paid Leave EMS, as a car view: `carViews.ts` drives it, swings its back doors and runs its
+ * Medic 7 of Paid Leave EMS, as a car view: `carViews.ts` drives it, swings its doors and runs its
  * lights. They only glow: a real light joining the scene mid-call would make every material rebuild its
  * shader.
  */
@@ -228,7 +228,6 @@ export function buildAmbulance(parent: THREE.Object3D, plain = false): CarView {
   const s = lettering(plain);
   for (const side of [-1, 1]) {
     plane(group, s.side, [3.2, 1.25], [side * AMBULANCE_SIGNS.x, 1.6, -1.17], (side * Math.PI) / 2);
-    plane(group, s.cab, [0.5, 0.5], [side * 0.99, 0.93, 1.02], (side * Math.PI) / 2);
   }
   plane(group, s.nose, [1.3, 0.244], [0, 1.322, 2.42], 0, -1.32);
   plane(group, s.over, [1.26, 0.18], [0, 2.29, 0.558], 0);
@@ -245,12 +244,30 @@ export function buildAmbulance(parent: THREE.Object3D, plain = false): CarView {
     group.add(hinge);
     return hinge;
   });
+  const cabs = ([1, -1] as const).map((side) => {
+    const hinge = new THREE.Group();
+    hinge.name = 'ambulanceCabDoor';
+    hinge.position.set(side * CAB_DOOR.x, 0, CAB_DOOR.z);
+    const k = new Kit();
+    cabDoor(k, side);
+    fill(k, hinge);
+    plane(hinge, s.cab, [0.5, 0.5], [side * 0.008, 0.93, -0.42], (side * Math.PI) / 2);
+    group.add(hinge);
+    return hinge;
+  });
   return {
     group,
     door: null,
     lightMats: { red, blue },
     setGlass: paneSetter(group, 'ambulance'),
-    openBack: (r) => doors.forEach((d, i) => (d.rotation.y = i ? r : -r)),
+    openBack: (l, r = l) => {
+      doors[0]!.rotation.y = -l;
+      doors[1]!.rotation.y = r;
+    },
+    openCab: (l, r) => {
+      cabs[0]!.rotation.y = -l;
+      cabs[1]!.rotation.y = r;
+    },
   };
 }
 

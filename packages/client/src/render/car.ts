@@ -28,8 +28,9 @@ export type CarView = {
   door: THREE.Group | null;
   /** The patrol SUV's right rear door: `rotation.y` from 0 (shut) to about 1.15 (open). */
   rearDoor?: THREE.Group;
-  /** Swings both back doors out (the ambulance), radians from shut. */
-  openBack?(r: number): void;
+  /** The ambulance's doors, radians from shut: both back ones (left, right), and the cab's. */
+  openBack?(left: number, right?: number): void;
+  openCab?(left: number, right: number): void;
   /** Winds the driver's window: 0 open to 1 shut (only the work truck's moves; it starts open). */
   setWindow?(shut: number): void;
   /** Takes out the windows that are broken (one bit each, see `PANES` in the sim's `carGlass.ts`). */

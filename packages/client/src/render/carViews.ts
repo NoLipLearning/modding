@@ -4,6 +4,7 @@ import { lampLevel } from './timeOfDay';
 import { trafficPlate } from '@ci/shared';
 import { PIT_TILT, TRUNK_OPEN_S, type Frame } from '@ci/sim';
 import { buildAmbulance } from './ambulance';
+import { char, wreckPose } from './boomFx';
 import { buildFireEngine } from './fireEngine';
 import { buildRailTruck, RAIL_TOP } from './railKit';
 import { buildCar, currentLivery, type CarView } from './car';
@@ -112,7 +113,9 @@ export function createCarViews(scene: THREE.Scene) {
     c.ambulance
       ? c.engine
         ? 'fireEngine'
-        : 'ambulance'
+        : c.wreck !== undefined
+          ? 'ambulanceWreck'
+          : 'ambulance'
       : c.hirail
         ? 'railTruck'
         : c.police
@@ -124,7 +127,11 @@ export function createCarViews(scene: THREE.Scene) {
   function add(c: Car): Live {
     const key = keyOf(c);
     if (c.engine) return { key, view: buildFireEngine(root) };
-    if (c.ambulance) return { key, view: buildAmbulance(root) };
+    if (c.ambulance) {
+      const view = buildAmbulance(root);
+      if (c.wreck !== undefined) char(view.group);
+      return { key, view };
+    }
     if (c.hirail) {
       const view = buildRailTruck(root);
       return { key, view, beacon: view.beacon };
@@ -202,24 +209,33 @@ export function createCarViews(scene: THREE.Scene) {
         for (const b of l.blinkers ?? [])
           b.visible = !!c.blink && b.userData.side === c.blink && (t * 1.5) % 1 < 0.55;
         const sits = carSits(c.pos, c.yaw);
+        // Blown up: off the ground with it, and down again.
+        const w = c.wreck === undefined ? null : wreckPose(t - c.wreck);
         l.view.group.position.set(
           c.pos.x,
           sits.y +
             (fl ? -0.035 : 0) +
             (c.hirail ? RAIL_TOP : 0) +
             m.heave * sway -
-            Math.abs(c.pit ?? 0) * 0.45,
+            Math.abs(c.pit ?? 0) * 0.45 +
+            (w?.up ?? 0),
           c.pos.z,
         );
         l.view.group.rotation.order = 'YXZ';
         l.view.group.rotation.set(
-          (bit(0) + bit(1) - bit(2) - bit(3)) * 0.012 + m.pitch * sway - sits.nose + (c.pit ?? 0) * PIT_TILT,
+          (bit(0) + bit(1) - bit(2) - bit(3)) * 0.012 +
+            m.pitch * sway -
+            sits.nose +
+            (c.pit ?? 0) * PIT_TILT +
+            (w?.nose ?? 0),
           c.yaw,
-          (bit(1) + bit(3) - bit(0) - bit(2)) * 0.02 + m.roll * sway + sits.left,
+          (bit(1) + bit(3) - bit(0) - bit(2)) * 0.02 + m.roll * sway + sits.left + (w?.lean ?? 0),
         );
+        if (w) return;
         if (l.beacon) l.beacon.emissiveIntensity = 0.4 + 9 * Math.max(0, Math.sin(t * 7)) ** 3;
         if (l.view.rearDoor) l.view.rearDoor.rotation.y = c.rear ?? 0;
-        l.view.openBack?.(c.rear ?? 0);
+        l.view.openBack?.(c.leaves?.[0] ?? c.rear ?? 0, c.leaves?.[1] ?? c.rear ?? 0);
+        l.view.openCab?.(c.leaves?.[2] ?? 0, c.leaves?.[3] ?? 0);
         l.view.setGlass?.(c.glass ?? 0);
         const tr = l.view.trunk;
         if (tr) {

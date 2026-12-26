@@ -1023,6 +1023,8 @@ function closeCall(shift: Shift): void {
   const traffic = shift.patrol.cars.filter((car) => car.ai);
   // Long guns go back in the trunk at the end of every call (plan 08, L2).
   for (const car of w.cars) delete car.guns;
+  // Nor does an ambulance that was about to go up take that with it into the next one.
+  for (const car of w.cars) delete car.fuse;
   // The car they had stopped goes with the call, wherever it has rolled to.
   // (An officer still sat in the ambulance keeps it until the next one: somebody has to bring it back.)
   const ours = w.cars.filter(

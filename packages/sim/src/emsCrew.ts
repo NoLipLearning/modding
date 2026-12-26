@@ -32,7 +32,7 @@ export const cotReach = (tilt = 0): number => 0.45 + 0.05 * Math.sin(tilt) + cot
 /** Brisk: playtest said the crew felt slow, and an emergency should feel urgent. */
 const WALK = 3.1;
 const PUSH = 2.6;
-const RADIUS = 0.3;
+export const RADIUS = 0.3;
 
 export type Medic = {
   pos: Vec3;
@@ -61,9 +61,11 @@ export type Medic = {
   /** Sat in the ambulance: where, in its own frame. Out of reach, and nothing hits them. */
   seat?: { x: number; z: number; turn: number };
   /** Where they step down to, getting out. */
-  out?: { pos: Vec3; yaw: number };
+  out?: { pos: Vec3; yaw: number; land: Vec3 };
   /** On the way into or out of that seat: where from, and since when. */
   hop?: { pos: Vec3; yaw: number; up: number; at: number };
+  /** Busy with a door of it: which side's (0: the back), on the way in or out, since when, and sat down since when. */
+  door?: { side: 1 | -1 | 0; way: 'in' | 'out'; at: number; sat?: number };
   /** The way with the stretcher in front of them (cotPath.ts), for which `goal` and which look at it; null: none found. */
   cot?: { goal: Medic['goal']; look: number; until: number; way: CotSpot[] | null; part: boolean };
   /** Pushing the stretcher up against something: for how long by now (s), and until when they lift it through. */

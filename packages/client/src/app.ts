@@ -909,6 +909,8 @@ export function createApp(screen: HTMLCanvasElement) {
       ...(o.horde ? { horde: true, bigJump: new URLSearchParams(location.search).has('bigjump') } : {}),
       ...(o.site ? { site: o.site } : {}),
       ...(new URLSearchParams(location.search).has('k9') ? { k9: true } : {}),
+      // ?boom on the page's address: every ambulance that leaves with somebody blows up.
+      ...(new URLSearchParams(location.search).has('boom') ? { boom: 1 } : {}),
       ...(o.temper ? { temper: o.temper } : {}),
       ...(o.stop?.personality ? { personality: o.stop.personality } : {}),
       ...(o.stop?.record ? { record: o.stop.record } : {}),
