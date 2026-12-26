@@ -1,4 +1,5 @@
 import { createServer, type Server } from 'node:http';
+import { captureException } from '@sentry/node';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { DT, TAKEN_OVER } from '@ci/sim';
 import { loadContent, type Content } from './content';
@@ -39,7 +40,10 @@ export function startServer(opts: {
   /** The game's public address: a new copy waits there until nobody plays (door.ts). */
   site?: string;
 }): Promise<GameServer> {
-  const lobby = new Lobby(opts.content ?? loadContent());
+  const lobby = new Lobby(opts.content ?? loadContent(), Math.random, (e) => {
+    console.error('a co-op call broke and was ended', e);
+    captureException(e);
+  });
   const door = createDoor(opts.site);
   const { GITHUB_TOKEN, GITHUB_REPO } = process.env;
   const github =

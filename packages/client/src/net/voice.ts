@@ -27,13 +27,17 @@ export const RADIO_KEY = 'KeyN';
 /** Mutes or unmutes your microphone. */
 export const MUTE_KEY = 'KeyM';
 
+/** `n` names the ring a message belongs to: an answer to an older ring is not for this link. */
 type Signal =
-  | { kind: 'sdp'; sdp: RTCSessionDescriptionInit }
-  | { kind: 'ice'; c: RTCIceCandidateInit }
+  | { kind: 'sdp'; sdp: RTCSessionDescriptionInit; n?: string }
+  | { kind: 'ice'; c: RTCIceCandidateInit; n?: string }
+  /** "My voice just started": whoever rings first rings (again), as the first ring may have found nobody. */
+  | { kind: 'hello' }
   | { kind: 'radio'; on: boolean };
 
 type Peer = {
   id: string;
+  n: string;
   pc: RTCPeerConnection;
   el: HTMLAudioElement | null;
   src: MediaStreamAudioSourceNode | null;
@@ -73,12 +77,13 @@ export function createVoice(coop: Coop, world: () => World | null) {
 
   const send = (to: string, s: Signal) => coop.signal(to, s);
 
-  function peer(id: string): Peer {
+  function peer(id: string, n: string = Math.random().toString(36).slice(2)): Peer {
     const had = peers.get(id);
     if (had) return had;
     const pc = new RTCPeerConnection(ICE);
     const p: Peer = {
       id,
+      n,
       pc,
       el: null,
       src: null,
@@ -93,7 +98,7 @@ export function createVoice(coop: Coop, world: () => World | null) {
     if (mic) for (const t of mic.getTracks()) pc.addTrack(t, mic);
     else pc.addTransceiver('audio', { direction: 'recvonly' });
     pc.onicecandidate = (e) => {
-      if (e.candidate) send(id, { kind: 'ice', c: e.candidate.toJSON() });
+      if (e.candidate) send(id, { kind: 'ice', c: e.candidate.toJSON(), n });
     };
     pc.ontrack = (e) => attach(p, e.streams[0] ?? new MediaStream([e.track]));
     return p;
@@ -129,8 +134,18 @@ export function createVoice(coop: Coop, world: () => World | null) {
   async function call(p: Peer): Promise<void> {
     const offer = await p.pc.createOffer();
     await p.pc.setLocalDescription(offer);
-    send(p.id, { kind: 'sdp', sdp: p.pc.localDescription!.toJSON() });
+    if (peers.get(p.id) === p) send(p.id, { kind: 'sdp', sdp: p.pc.localDescription!.toJSON(), n: p.n });
   }
+
+  /** Ends the link to a teammate, so the next one starts clean. */
+  function drop(id: string): void {
+    const p = peers.get(id);
+    if (!p) return;
+    close(p);
+    peers.delete(id);
+  }
+
+  const ring = (id: string) => void call(peer(id)).catch(() => {});
 
   async function onSignal(from: string, s: Signal): Promise<void> {
     if (!active) return;
@@ -138,34 +153,41 @@ export function createVoice(coop: Coop, world: () => World | null) {
       early.push({ from, data: s });
       return;
     }
-    const p = peer(from);
+    if (s.kind === 'hello') {
+      if (!callsFirst(coop.id, from)) return;
+      drop(from);
+      return ring(from);
+    }
     if (s.kind === 'radio') {
+      const p = peer(from);
       if (s.on !== p.radioOn && !isMuted(p.id)) sfx.squelch(s.on);
       p.radioOn = s.on;
-    } else if (s.kind === 'sdp') {
-      await p.pc.setRemoteDescription(s.sdp);
-      if (s.sdp.type === 'offer') {
-        await p.pc.setLocalDescription(await p.pc.createAnswer());
-        send(from, { kind: 'sdp', sdp: p.pc.localDescription!.toJSON() });
-      }
-    } else if (s.kind === 'ice') {
-      await p.pc.addIceCandidate(s.c).catch(() => {});
+      return;
     }
+    if (s.kind === 'sdp' && s.sdp.type === 'offer') {
+      // A new ring (they came back, or rang again): the link from the old one is dead.
+      drop(from);
+      const p = peer(from, s.n);
+      await p.pc.setRemoteDescription(s.sdp);
+      await p.pc.setLocalDescription(await p.pc.createAnswer());
+      if (peers.get(from) === p) send(from, { kind: 'sdp', sdp: p.pc.localDescription!.toJSON(), n: s.n });
+      return;
+    }
+    const p = peers.get(from);
+    if (!p || p.n !== s.n) return;
+    if (s.kind === 'sdp') await p.pc.setRemoteDescription(s.sdp);
+    else await p.pc.addIceCandidate(s.c).catch(() => {});
   }
 
   /** Links to every teammate in the room, and drops links to anyone who left. */
   function sync(): void {
     if (!active || !ready) return;
     const others = coop.players.filter((x) => x.id !== coop.id).map((x) => x.id);
-    for (const [id, p] of peers)
-      if (!others.includes(id)) {
-        close(p);
-        peers.delete(id);
-      }
+    for (const id of [...peers.keys()]) if (!others.includes(id)) drop(id);
     for (const id of others)
       if (!peers.has(id)) {
-        const p = peer(id);
-        if (callsFirst(coop.id, id)) void call(p);
+        if (callsFirst(coop.id, id)) ring(id);
+        else peer(id);
       }
   }
 
@@ -204,7 +226,7 @@ export function createVoice(coop: Coop, world: () => World | null) {
   window.addEventListener('blur', () => setTalking(false));
 
   return {
-    onSignal: (from: string, data: unknown) => void onSignal(from, data as Signal),
+    onSignal: (from: string, data: unknown) => void onSignal(from, data as Signal).catch(() => {}),
     /** Starts voice for a co-op call: asks for the microphone once, then links to everyone. */
     async start(): Promise<void> {
       if (active) return sync();
@@ -230,7 +252,12 @@ export function createVoice(coop: Coop, world: () => World | null) {
       if (!active) return;
       ready = true;
       sync();
-      for (const s of early.splice(0)) await onSignal(s.from, s.data);
+      const waiting = early.splice(0);
+      // Whoever rang before this voice was on is not going to ring again by themselves: say hello.
+      const rang = new Set(waiting.filter((s) => s.data.kind === 'sdp').map((s) => s.from));
+      for (const x of coop.players)
+        if (x.id !== coop.id && !rang.has(x.id) && !callsFirst(coop.id, x.id)) send(x.id, { kind: 'hello' });
+      for (const s of waiting) await onSignal(s.from, s.data).catch(() => {});
     },
     /** The room changed: link to newcomers, drop leavers. */
     sync,

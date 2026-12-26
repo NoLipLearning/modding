@@ -247,7 +247,10 @@ export function updateRagdollFollow(w: World): void {
     if (d.state === 'tased') shockStep(w, rd);
     else release(rd, w.t);
   }
-  rd.handsBehind = d.state === 'cuffed' || !!d.inCuffs;
+  // Told to put them behind his back, he does that lying down too, cuffs or no cuffs.
+  const behind = d.state === 'cuffed' || !!d.inCuffs || (d.state === 'prone' && d.handsBehind);
+  if (behind && !rd.handsBehind) rd.sleeping = false;
+  rd.handsBehind = behind;
   // Eric (Dec 18): cuffed suspects spun without end every time. The cuffs now only chain the wrists
   // together (see handsBehind in solver.ts), so the body comes to rest by itself.
   const tantrum = d.state === 'cuffed' && cuffTantrum(w) && d.t < CUFF_TANTRUM_S;

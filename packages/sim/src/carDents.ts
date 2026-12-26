@@ -7,6 +7,8 @@ const SAME = 0.8;
 const FULL = 1;
 /** The body the dents are drawn on: half its width and length. */
 const BODY = { x: 0.95, z: 2.4 };
+/** A truck this long or longer is heavy: the same bump goes this much less deep into it. */
+const HEAVY = { from: 2.8, share: 0.7 };
 
 /** A dent in a car's bodywork: where on it (its left, its front), and how deep (0 to 1). */
 export function bend(car: Vehicle, x: number, z: number, deep: number): void {
@@ -21,8 +23,10 @@ export const dentDepth = (speed: number): number => Math.min(1, Math.max(0, (Mat
  * deeper, but never past fully crumpled, so ramming one wall for a minute doesn't fold the car up.
  */
 export function dentAt(car: Vehicle, at: Vec3, speed: number): void {
-  // The big ones shrug it off, and are drawn from other parts.
-  if (car.ambulance || car.engine || car.hirail) return;
+  // (The railway's truck is drawn from other parts.)
+  if (car.hirail) return;
+  const big = !!car.half && car.half.z >= HEAVY.from;
+  const body = big ? car.half! : BODY;
   const s = Math.sin(car.yaw);
   const c = Math.cos(car.yaw);
   const dx = at.x - car.pos.x;
@@ -30,14 +34,14 @@ export function dentAt(car: Vehicle, at: Vec3, speed: number): void {
   let x = dx * c - dz * s;
   let z = dx * s + dz * c;
   // Out to the side or the end it is nearest to.
-  if (Math.abs(x) / BODY.x > Math.abs(z) / BODY.z) x = Math.sign(x) * BODY.x;
-  else z = Math.sign(z || 1) * BODY.z;
-  x = Math.max(-BODY.x, Math.min(BODY.x, x));
-  z = Math.max(-BODY.z, Math.min(BODY.z, z));
+  if (Math.abs(x) / body.x > Math.abs(z) / body.z) x = Math.sign(x) * body.x;
+  else z = Math.sign(z || 1) * body.z;
+  x = Math.max(-body.x, Math.min(body.x, x));
+  z = Math.max(-body.z, Math.min(body.z, z));
   const there = (car.dents ?? [])
     .filter((d) => Math.hypot(d.x - x, d.z - z) < SAME)
     .reduce((n, d) => n + d.deep, 0);
-  const deep = Math.min(dentDepth(speed), FULL - there);
+  const deep = Math.min(dentDepth(speed) * (big ? HEAVY.share : 1), FULL - there);
   if (deep < 0.08 || (car.dents?.length ?? 0) >= MOST) return;
   bend(car, Math.round(x * 100) / 100, Math.round(z * 100) / 100, Math.round(deep * 100) / 100);
 }

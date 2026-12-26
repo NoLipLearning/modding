@@ -20,6 +20,7 @@ import { startleFromKick } from './rooms';
 import { isSticky, SLIPPING_S, wedgeDoor, wedgeLeft } from './stickyDoors';
 import { tied } from './stage';
 import { startRagdoll } from './ragdoll/control';
+import { lineOfSight } from './raycast';
 import { fireTwist, hasTwist } from './driver/twists';
 import { bump } from './driver/mood';
 import { carHint, reachableSeat, useCar } from './vehicle';
@@ -48,6 +49,21 @@ const TAKEDOWN_CHANCE: Partial<Record<DriverState, number>> = {
 
 const distDriver = (w: World) => dist2d(w.officer.pos, w.driver.pos);
 
+/**
+ * Nothing between the acting officer and the suspect that hands can't go through: no shut door, and no wall.
+ * (The last 20 cm don't count: a man slumped against a wall has his middle a little way into it.)
+ */
+function handsReach(w: World): boolean {
+  const [o, d] = [w.officer.pos, w.driver.pos];
+  if (shutDoorCrossing(w, o, d) !== null) return false;
+  const k = Math.max(0, 1 - 0.2 / Math.max(0.2, dist2d(o, d)));
+  const y = OVER_CARS;
+  const near = { x: o.x + (d.x - o.x) * k, y: o.y + y, z: o.z + (d.z - o.z) * k };
+  return lineOfSight(w, { x: o.x, y: o.y + y, z: o.z }, near);
+}
+/** Higher than a car's roof and any furniture, lower than any wall (m). */
+const OVER_CARS = 1.7;
+
 export const canCuff = (w: World): boolean => {
   const s = w.driver.state;
   return (
@@ -59,15 +75,15 @@ export const canCuff = (w: World): boolean => {
       (s === 'hands_up' && (tied(w.driver) || w.driver.handsBehind)) ||
       s === 'struggling' ||
       (s === 'tased' && w.driver.t > 1) ||
-      (s === 'down' && playingDead(w)))
+      (s === 'down' && playingDead(w))) &&
+    handsReach(w)
   );
 };
 export const canTakedown = (w: World): boolean =>
   w.officer.alive &&
   distDriver(w) < 1.7 &&
   TAKEDOWN_CHANCE[w.driver.state] !== undefined &&
-  // Not through a shut door.
-  shutDoorCrossing(w, w.officer.pos, w.driver.pos) === null;
+  handsReach(w);
 export const canSecure = (w: World): boolean =>
   w.officer.alive && w.groundGun.visible && dist2d(w.officer.pos, w.groundGun.pos) < 1.6;
 export const canAid = (w: World): boolean =>
@@ -78,7 +94,8 @@ export const canAid = (w: World): boolean =>
   (w.driver.state === 'down' ||
     w.driver.state === 'prone' ||
     w.driver.state === 'cuffed' ||
-    (w.driver.state === 'in_car' && w.driver.slump === 'overdose'));
+    (w.driver.state === 'in_car' && w.driver.slump === 'overdose')) &&
+  shutDoorCrossing(w, w.officer.pos, w.driver.pos) === null;
 /**
  * Code 4 is allowed once the main suspect is cuffed, down, gone or helped, and no extra suspect is
  * still a danger (armed, running, or hiding). An extra who just stands there doesn't hold the call open.

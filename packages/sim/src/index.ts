@@ -209,6 +209,7 @@ export {
   type ShiftSnapshot,
 } from './shiftSnapshot';
 export {
+  AMBULANCE_HALF,
   DOORS as CAR_DOORS,
   doorsOf,
   carBlocked,

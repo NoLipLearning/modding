@@ -326,6 +326,74 @@ describe('co-op server: rooms', () => {
     expect(other.last('room')!.players.map((p) => p.name)).toEqual(['Eric', 'Sam', 'Sam 2']);
   });
 
+  test('a host who reloads the page is the host again, on a call and in the lobby', () => {
+    for (const playing of [true, false]) {
+      const lobby = new Lobby(content, seq());
+      const host = new Player(lobby);
+      host.send({ t: 'host', v: NET_VERSION, name: 'Eric', mission, key: 'host-key-1' });
+      const guest = new Player(lobby);
+      guest.send({ t: 'join', v: NET_VERSION, code: host.code, name: 'Sam', key: 'guest-key-1' });
+      if (playing) host.send({ t: 'start' });
+      for (let k = 0; k < 20; k++) lobby.tickAll();
+      host.session.close();
+      for (let k = 0; k < 60; k++) lobby.tickAll();
+      expect(guest.last('room')!.players[0]!.name).toBe('Sam');
+      const back = new Player(lobby);
+      back.send({ t: 'join', v: NET_VERSION, code: host.code, name: 'Eric', key: 'host-key-1' });
+      for (let k = 0; k < 5; k++) lobby.tickAll();
+      for (const p of [back, guest])
+        expect(p.last('room')!.players.map((x) => [x.name, x.host])).toEqual([
+          ['Eric', true],
+          ['Sam', false],
+        ]);
+      if (playing) expect(back.you).toBe(0);
+      // Somebody new with the host's name is not the host.
+      back.session.close();
+      const other = new Player(lobby);
+      other.send({ t: 'join', v: NET_VERSION, code: host.code, name: 'Eric', key: 'other-key-1' });
+      expect(guest.last('room')!.players[0]!.name).toBe('Sam');
+    }
+  });
+
+  test('a call that breaks ends that call, not the server and the other rooms', () => {
+    const faults: unknown[] = [];
+    const lobby = new Lobby(content, seq(), (e) => faults.push(e));
+    const [a, b] = [new Player(lobby), new Player(lobby)];
+    for (const p of [a, b]) {
+      p.send({ t: 'host', v: NET_VERSION, name: 'Eric', mission });
+      p.send({ t: 'start' });
+    }
+    lobby.tickAll();
+    (lobby.rooms.get(a.code)!.world as unknown as { officers: null }).officers = null;
+    const was = lobby.rooms.get(b.code)!.world!.tick;
+    for (let k = 0; k < 10; k++) lobby.tickAll();
+    expect(faults).toHaveLength(1);
+    expect(a.last('end')).toBeTruthy();
+    expect(a.last('room')!.playing).toBe(false);
+    expect(lobby.rooms.get(b.code)!.world!.tick).toBe(was + 10);
+    a.send({ t: 'start' });
+    lobby.tickAll();
+    expect(a.last('room')!.playing).toBe(true);
+  });
+
+  test('the server restarted: the first one back opens the room again, and the host is still the host', () => {
+    const lobby = new Lobby(content, seq());
+    const again = { code: 'ABCD', names: ['Eric', 'Sam'] };
+    const come = (name: string, key: string) => {
+      const p = new Player(lobby);
+      p.send({ t: 'host', v: NET_VERSION, name, mission, key, again });
+      return p;
+    };
+    const guest = come('Sam', 'guest-key-1');
+    expect(guest.code).toBe('ABCD');
+    const host = come('Eric', 'host-key-1');
+    expect(lobby.rooms.size).toBe(1);
+    expect(guest.last('room')!.players.map((p) => p.name)).toEqual(['Eric', 'Sam']);
+    host.send({ t: 'start' });
+    lobby.tickAll();
+    expect([host.you, guest.you]).toEqual([0, 1]);
+  });
+
   test('a second person who types the same name does not get the seat of someone who dropped', () => {
     const lobby = new Lobby(content, seq());
     const come = (msg: object) => {
@@ -535,7 +603,8 @@ describe('co-op server: rooms', () => {
     again.send({ t: 'join', v: NET_VERSION, code: players[1]!.code, name: 'Eric' });
     for (let k = 0; k < 30; k++) lobby.tickAll();
     expect(again.you).toBe(0);
-    expect(r.host!.name).toBe('P2');
+    // (A host who reloads is the host again: Dec 26.)
+    expect(r.host!.name).toBe('Eric');
     for (const p of [players[1]!, players[2]!, again]) {
       expect(shiftHash(p.shift!)).toBe(shiftHash(r.shift!));
       expect(p.mismatches).toBe(0);

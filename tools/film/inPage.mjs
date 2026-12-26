@@ -53,7 +53,9 @@ export async function play({ n, steps, start, first, last, lead, at, view, who, 
         ? w.officer
         : who.startsWith('extra')
           ? w.extras[+who.slice(5) - 1]
-          : w.civilians.find((c) => c.id === who);
+          : who.startsWith('medic')
+            ? (w.ems?.medics[+who.slice(5) - 1] ?? w.driver)
+            : (w.civilians.find((c) => c.id === who) ?? w.cars.find((c) => `car:${c.id}` === who));
   for (let left = 60; n <= last && left > 0; left--, n += steps) {
     for (const [t, js] of at) if (t > n - steps && t <= n) await film.run(js);
     if (n > 0) ci.advance(Math.min(n, steps) / 30);

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { tyresSlide } from '../audio/carAudio';
 import { lampLevel } from './timeOfDay';
 import { trafficPlate } from '@ci/shared';
-import { PIT_TILT, TRUNK_OPEN_S, type Frame } from '@ci/sim';
+import { AMBULANCE_HALF, ENGINE_HALF, PIT_TILT, TRUNK_OPEN_S, type Frame } from '@ci/sim';
 import { buildAmbulance } from './ambulance';
 import { char, wreckPose } from './boomFx';
 import { buildFireEngine } from './fireEngine';
@@ -15,7 +15,7 @@ import { createSkidMarks } from './skidMarks';
 import { dentCar } from './dents';
 import { createTyreSmoke } from './tyreSmoke';
 import { createClods } from './clods';
-import { drove } from './wheels';
+import { drove, steered } from './wheels';
 
 type Car = NonNullable<Frame['cars']>[number];
 /** Police cars a call can have at once: yours and Unit 14's. */
@@ -34,7 +34,9 @@ type Live = {
   tyres?: { x: number; z: number }[] | null;
   ruts?: { x: number; z: number }[] | null;
   /** Where it was in the last picture, so its wheels turn by what it drove. */
-  at?: { x: number; z: number };
+  at?: { x: number; z: number; yaw: number };
+  /** How far its front wheels are turned (rad). */
+  steer?: number;
   /** Dents already in its panels, and its indicator lamps (made when first used). */
   dented?: number;
   blinkers?: THREE.Mesh[];
@@ -203,11 +205,17 @@ export function createCarViews(scene: THREE.Scene) {
         if (slides) smoke.from(c, t);
         l.ruts = ruts.track(c, !!c.mud, l.ruts ?? null);
         if (c.mud) clods.throw(c, t);
-        l.view.roll?.(drove(l.at, c.pos, c.yaw));
-        l.at = { x: c.pos.x, z: c.pos.z };
+        const went = drove(l.at, c.pos, c.yaw);
+        l.steer = steered(l.steer ?? 0, went, c.yaw - (l.at?.yaw ?? c.yaw), c.engine ? 4.2 : undefined);
+        l.view.roll?.(went, l.steer);
+        l.at = { x: c.pos.x, z: c.pos.z, yaw: c.yaw };
         const hurt = c.dents?.length ?? 0;
         if (hurt > (l.dented ?? 0)) {
-          dentCar(l.view.group, c.dents!.slice(l.dented ?? 0));
+          dentCar(
+            l.view.group,
+            c.dents!.slice(l.dented ?? 0),
+            c.engine ? ENGINE_HALF : c.ambulance ? AMBULANCE_HALF : undefined,
+          );
           l.dented = hurt;
         }
         if (c.blink) l.blinkers ??= blinkersOn(l.view.group);
