@@ -10,6 +10,7 @@ import type { Wildcard } from './driver/wildcards';
 import type { Shooter } from './driver/shootout';
 import type { HeatState } from './heat';
 import type { GrabState } from './grab';
+import type { ActPick, ActState } from './actScene';
 import type { Fighter, HordeState } from './horde';
 import type { OfficerWound } from './officerWounds';
 import type { Story } from './dialogue/story';
@@ -182,6 +183,8 @@ export type WorldOpts = {
    * bystanders, dispatch, objectives or recording; the incident is only a placeholder.
    */
   patrol?: boolean;
+  /** Two friends act out a call of their own on the empty map (with `patrol`; see `actScene.ts`). */
+  act?: ActPick;
   /** Plan 13: the hidden horde arena, "Mandatory Overtime" (see `horde.ts`). */
   horde?: boolean;
   /** Horde only: the big-jump dev switch. */
@@ -1008,6 +1011,8 @@ export type World = {
   crowd?: CrowdState;
   /** Plan 13: the horde arena's waves and counts, on a horde run only. */
   horde?: HordeState;
+  /** Acting out a scene: who said yes to being filmed, and the time left. */
+  act?: ActState;
   t: number;
   tick: number;
   /** The time of day this world is set at (from its shift); undefined means night. */

@@ -48,6 +48,8 @@ import {
   suspectAt,
   walkerIndex,
   tripping,
+  actRole,
+  type ActRole,
 } from '@ci/sim';
 import type { Coop } from './net/coop';
 import { eventsPast, sameScene } from './net/sameScene';
@@ -84,6 +86,7 @@ import { createFixedLoop } from './loop';
 import { W, H } from './render/renderer';
 import { createCameraRig } from './camera/rig';
 import { rideOf } from './camera/ride';
+import { DEFAULT_HAND_LOOK } from './render/handSculpt';
 import { createChestRig } from './render/viewmodel';
 import { camOffClock, camOffLook, type CamOffLook } from './render/camOff';
 import { createGore } from './render/gore';
@@ -167,6 +170,8 @@ export type PlayDeps = {
   hints: HintStore;
   /** The ride-along is done (or skipped): a shift then starts without the full controls list. */
   rideAlongDone?: () => boolean;
+  /** Whoever plays somebody else in a scene has that person's sleeves; null: the officer's own. */
+  dressHands?: (look: ActRole['look'] | null) => void;
 };
 
 /** One live call: sim stepping, input, chest camera, sound, gore, HUD. */
@@ -381,7 +386,15 @@ export function createPlay(d: PlayDeps) {
   /** Set when the world on show changes: the next frame builds its shaders before it draws. */
   let warmNext = false;
   /** Everyone on the call dressed as this run rolled them. */
+  let inCostume = false;
   function dress(w: World): void {
+    const costume = w.act && net ? (actRole(w, net.me)?.look ?? null) : null;
+    if (costume || inCostume) {
+      const { skin } = costume ?? DEFAULT_HAND_LOOK;
+      chest.setHandLook(costume ? { skin, glove: skin, guard: skin } : DEFAULT_HAND_LOOK);
+      d.dressHands?.(costume);
+      inCostume = !!costume;
+    }
     resetReactions();
     d.views.setSpeechScene(w.incident.id, w.seed);
     const looks = callLooks(w.incident, w.seed);
@@ -1585,7 +1598,11 @@ export function createPlay(d: PlayDeps) {
       world = w;
       net = coop;
       shift = null;
-      d.views.setTeammates(coop ? coop.names : [], coop ? coop.me : -1);
+      d.views.setTeammates(
+        coop ? coop.names : [],
+        coop ? coop.me : -1,
+        w.opts.act ? coop?.names.map((_n, i) => actRole(w, i)?.look ?? null) : undefined,
+      );
       dress(w);
       // Joining or coming back to a call already under way: its past is not replayed (every old shot and line at once).
       seen = eventsPast(w, !!coop);
@@ -1700,6 +1717,7 @@ export function createPlay(d: PlayDeps) {
           d.views.setTeammates(
             w.officers.map((o, i) => officerName(o, i)),
             watching >= 0 ? watching : net ? net.me : 0,
+            w.opts.act ? w.officers.map((_o, i) => actRole(w, i)?.look ?? null) : undefined,
           );
           d.views.applyTeammates(f);
         }
