@@ -62,6 +62,8 @@ describe('more ammo by radio', () => {
   test('between calls: it flies in, sets a crate down within reach, and walking up fills everything', () => {
     const s = patrol();
     const w = s.patrol;
+    // On the pavement outside the station. (Asked for indoors, the crate waits outside: qa/station.qa.test.ts.)
+    w.officer.pos = { ...w.officer.pos, x: 8.6 };
     spend(w);
     expect(radioFor(w)).toEqual(['ammo', 'repair']);
     go(s, 1, { command: 'ammo' });

@@ -917,6 +917,11 @@ export function createPlay(d: PlayDeps) {
         // Your hand was on him.
         if (e.got.includes(`officer:${net ? net.me : 0}`))
           input.kick(0.08 * d.settings.camFx, (Math.random() - 0.5) * 0.16 * d.settings.camFx);
+          break;
+      case 'hose':
+        // It has you: the view goes with it.
+        if (mine(e) && (e.phase === 'drag' || e.phase === 'flung'))
+          input.kick(0.09 * d.settings.camFx, (Math.random() - 0.5) * 0.2 * d.settings.camFx);
         break;
       case 'yell':
         // A word or two of it at a time, and never over what somebody in the call is saying.
@@ -1045,7 +1050,7 @@ export function createPlay(d: PlayDeps) {
         else sfx.whiz();
         break;
       case 'brawlHit': {
-        const c = w.civilians.find((x) => x.id === e.id);
+        const c = e.id === 'driver' ? w.driver : w.civilians.find((x) => x.id === e.id);
         if (c) sfx.punch({ ...c.pos, y: 1.5 });
         d.views.jolt(e);
         break;
@@ -1713,6 +1718,7 @@ export function createPlay(d: PlayDeps) {
         if (w.incident.trip && !high && !w.mission.ended && !w.opts.patrol && w.tick % 6 === 0)
           d.views.prewarmBig([d.views.driver, ...d.views.extras, ...d.views.civilians].map((h) => h.look()));
         d.views.setBig(high);
+        d.views.wearer(net ? net.me : 0);
         d.views.applyFrame(f);
         raccoonChatter(f.critters, f.t, f.officer.pos);
         d.views.applySwarm(f, w.incident.swarm?.targets ?? []);
@@ -1857,6 +1863,10 @@ export function createPlay(d: PlayDeps) {
           startGesture('pickUp', w.t);
         gunSeen = gg.visible;
         chest.gesture(handsNow(w, own));
+        chest.hose(
+          w.officer.hose && !input.paused ? { ...w.officer.hose, on: !!w.officer.hose.on } : null,
+          w.t,
+        );
         showBulge(w);
         showProps(w);
         // Both hands are on the patient: the weapon is out of sight until the dressing is on.

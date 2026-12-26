@@ -122,6 +122,8 @@ export type FireDepartment = {
     /** Somebody talking near man `i`: worth a look away from the fire. */
     hears?: (i: number) => Look | null,
   ): void;
+  /** Whose eyes the picture is seen through (an officer's number, null for nobody's): their nozzle is in their hands. */
+  mine(oi: number | null): void;
   /** Yells open mouths; a soaking splashes. */
   note(e: SimEvent): void;
   /** The bodies there are so far, by their number in the crew (`fire:<i>`). */
@@ -165,6 +167,7 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
     h.nozzle.rotation.order = 'YXZ';
     scene.add(h.nozzle);
   }
+  let me: number | null = 0;
   let hot: { x: number; z: number; size: number } | null = null;
   let seed = 7;
   const rnd = () => {
@@ -451,9 +454,15 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
   function drawHoses(f: Frame): void {
     const car = f.cars?.find((x) => x.engine);
     hoses.forEach((hose, n) => {
-      const m = f.fireCrew?.men.find((x) => x.i === HOSE_MEN[n]);
-      hose.mesh.visible = hose.nozzle.visible =
-        !!m && m.act !== 'down' && !f.fireWays?.sheet && !f.fireCrew?.jets.some((x) => x.man >= 20);
+      const man = f.fireCrew?.men.find((x) => x.i === HOSE_MEN[n]);
+      // In an officer's hands, or on the ground by itself?
+      const held = f.fireCrew?.held?.find((x) => x.man === HOSE_MEN[n]);
+      const loose = !!held && held.oi === undefined;
+      const m = held ? { ...held, i: held.man, act: loose ? 'fallen' : 'hose' } : man;
+      hose.mesh.visible =
+        !!held ||
+        (!!m && m.act !== 'down' && !f.fireWays?.sheet && !f.fireCrew?.jets.some((x) => x.man >= 20));
+      hose.nozzle.visible = hose.mesh.visible && !(held?.oi !== undefined && held.oi === me);
       if (!m || !hose.mesh.visible) return;
       const [s, c] = [Math.sin(m.yaw), Math.cos(m.yaw)];
       const low = m.act === 'fallen' || m.act === 'tased' || m.act === 'getUp';
@@ -463,6 +472,7 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       const flat = j ? Math.hypot(j.vx, j.vz) : 1;
       hose.nozzle.position.set(m.x + s * 0.42, (low ? 0.35 : high) + groundY(m.x, m.z), m.z + c * 0.42);
       hose.nozzle.rotation.set(j ? -Math.atan2(j.vy, flat) : 0.2, j ? Math.atan2(j.vx, j.vz) : m.yaw, 0);
+      if (loose && j) hose.nozzle.position.set(j.x, j.y, j.z);
       const back = hose.nozzle.localToWorld(v(0, -0.05, -0.3));
       const pts = [
         back,
@@ -511,20 +521,23 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
     for (const j of c?.jets ?? []) {
       const gun = j.man >= 20;
       if (f.fireWays?.foamy || (!HOSE_MEN.includes(j.man) && !gun)) continue;
+      // An officer's comes from their eye's height in the rules; anybody else sees it leave the nozzle at their hip.
+      const lift = j.by !== undefined && j.by !== me && j.t > 0.12 ? Math.max(0, j.y - 0.95) : 0;
       const count = due(`j${j.man}`, gun ? 60 : RATE, dt);
       for (let n = 0; n < count; n++) {
         // Spread over the frame, so the stream is even at any frame rate.
         const back = ((n + rnd()) / count) * dt;
         const p = jetAt(j, back);
+        if (lift) p.y -= lift * (1 - back / j.t);
         const w = 1 + spread(0.045);
         drops.throw(
           p.x,
           p.y,
           p.z,
           j.vx * w + spread(0.25),
-          j.vy * w - 9.8 * back + spread(0.25),
+          (j.vy + lift / j.t) * w - 9.8 * back + spread(0.25),
           j.vz * w + spread(0.25),
-          gun ? 0.085 + rnd() * 0.05 : 0.034 + rnd() * 0.022,
+          gun ? 0.085 + rnd() * 0.05 : (j.by === undefined ? 0.034 : 0.044) + rnd() * 0.022,
           j.hit ? j.t - back : undefined,
         );
       }
@@ -535,6 +548,9 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
 
   return {
     crew,
+    mine(oi) {
+      me = oi;
+    },
     setLevel(next) {
       level = next;
       // The same men come to the next fire: whole again, helmets on.

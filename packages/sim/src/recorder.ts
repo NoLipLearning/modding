@@ -346,6 +346,8 @@ export function recordFrame(world: World): void {
             ...(c.flats ? { flats: c.flats } : {}),
             ...(c.wear ? { wear: c.wear } : {}),
             ...(c.dents ? { dents: c.dents } : {}),
+            ...(c.drift ? { drift: c.drift } : {}),
+            ...(c.input?.handbrake ? { hand: true as const } : {}),
             ...(c.blink ? { blink: c.blink } : {}),
             ...(c.mud ? { mud: true as const } : {}),
             ...(c.glass ? { glass: c.glass } : {}),

@@ -267,7 +267,15 @@ export function createInput(
     if (e.repeat || paused) return;
     // Space jumps; standing still while dispatch talks, it skips the radio line instead.
     if (e.code === 'Space') {
-      const still = !['forward', 'back', 'left', 'right'].some((a) => held(a as Action));
+      // (At the wheel of a moving car it is the handbrake, whatever is on the radio.)
+      const w = wh.world();
+      const rolling =
+        !!w?.officer.seated &&
+        w.cars.some(
+          (c) =>
+            Math.abs(c.speed) > 2 && Math.hypot(c.pos.x - w.officer.pos.x, c.pos.z - w.officer.pos.z) < 2,
+        );
+      const still = !rolling && !['forward', 'back', 'left', 'right'].some((a) => held(a as Action));
       jumpHeld = !(still && wh.skip());
       return;
     }
