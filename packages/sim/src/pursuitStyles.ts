@@ -247,7 +247,8 @@ function build(level: Level, rail: Rail, style: Style, units: number): Plan | nu
       // They stay on the road, at his pace, all but the first, who follows him over.
       units: plain(slow).map((u, i) => (i ? u : { ...u, side })),
       cues: { say1: t + 0.8, say2: t + 4.5 },
-      grass: [l.from + 5, l.to - 5],
+      // From the first wheels on the grass: the mud comes off it with him, not onto it before he is there.
+      grass: [snap(l.from + LAWN.over * 0.6), l.to - 5],
     };
   }
 

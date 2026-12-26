@@ -10,8 +10,8 @@ import { toon } from './style';
 const SPARKS = 26;
 const BITS = 14;
 const GLASS = 20;
-const DUST = 6;
-const STEAM = 7;
+const DUST = 14;
+const STEAM = 12;
 const rnd = (i: number, salt: number): number => {
   const s = Math.sin(i * 91.7 + salt * 217.3) * 43758.5453;
   return s - Math.floor(s);
@@ -87,12 +87,13 @@ export function createRamFx(scene: THREE.Scene) {
         thrown(m, i + 80, age, 2.4, 2.6, 0.012);
       });
       dust.forEach((m, i) => {
-        const k = Math.min(1, age / 1.3);
-        const a = (i / DUST) * Math.PI * 2;
+        const k = Math.min(1, age / (0.8 + rnd(i, 12) * 0.6));
+        const a = (i / DUST) * Math.PI * 2 + rnd(i, 13);
+        const far = 0.3 + rnd(i, 14) * 0.5 + k * 1.3;
         m.visible = k < 1;
-        m.scale.setScalar(0.25 + k * 0.8);
-        m.position.set(Math.cos(a) * (0.5 + k * 1.5), 0.35 + k * 0.5, Math.sin(a) * (0.5 + k * 1.5));
-        (m.material as THREE.MeshBasicMaterial).opacity = 0.45 * (1 - k);
+        m.scale.setScalar(0.1 + rnd(i, 15) * 0.12 + k * 0.28);
+        m.position.set(Math.cos(a) * far, 0.12 + k * (0.2 + rnd(i, 16) * 0.4), Math.sin(a) * far);
+        (m.material as THREE.MeshBasicMaterial).opacity = 0.4 * (1 - k);
       });
       // Out from under the bonnet, wherever the car has got to.
       steam.forEach((m, i) => {
@@ -102,9 +103,9 @@ export function createRamFx(scene: THREE.Scene) {
         const f = 1.75 - k * 0.5;
         const x = car.pos.x + Math.sin(car.yaw) * f + (rnd(i, 10) - 0.5) * 0.7;
         const z = car.pos.z + Math.cos(car.yaw) * f + (rnd(i, 11) - 0.5) * 0.7;
-        m.position.set(x - hit.x, 1.05 + k * 1.7 + groundY(x, z) - y0, z - hit.z);
-        m.scale.setScalar(0.12 + k * 0.5);
-        (m.material as THREE.MeshBasicMaterial).opacity = 0.5 * (1 - k) * Math.min(1, k * 8);
+        m.position.set(x - hit.x, 0.92 + k * 1.3 + groundY(x, z) - y0, z - hit.z);
+        m.scale.setScalar(0.06 + k * 0.26);
+        (m.material as THREE.MeshBasicMaterial).opacity = 0.42 * (1 - k) * Math.min(1, k * 8);
       });
     },
   };
