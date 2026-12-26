@@ -94,7 +94,7 @@ it('whoever is on the stretcher lies on it, on a hill too, and never above it', 
   watch(w, 90, (i) => {
     if (i === 90) issueCommand(w, 'ems');
     const e = w.ems;
-    if (e?.phase !== 'wheel' || !e.held || e.patient !== 'driver') return;
+    if (e?.phase !== 'wheel' || !e.held || e.patient !== 'driver' || e.gurney.tilt) return;
     on++;
     const { x, y, z } = w.driver.pos;
     off = Math.max(off, Math.abs(y - heightAt(w.level, x, z) - e.gurney.up - e.gurney.deck));
@@ -155,3 +155,27 @@ it('nobody spends an age at the rail of the pier: the ambulance stops on their s
   expect(off, 'away with them').toBe(true);
   expect(pushing / 30, 'seconds on the way to the ambulance').toBeLessThan(30);
 });
+
+// Eric's yes, Dec 25: "Arms stay out of the fire truck". Some ran on the spot against its side for 25 seconds.
+it.each(['case-pump-three', 'motel-noise'])(
+  'the fire crew keeps an arm off its own truck (%s)',
+  (id) => {
+    const w = start(id);
+    for (let i = 0; i < 30; i++) step(w, emptyInput(w));
+    const at = w.driver.pos;
+    lightFire(w, { x: at.x + 3, y: 0, z: at.z + 3, size: 1.2, cause: 'bin' });
+    let [close, all] = [0, 0];
+    for (let i = 0; i < 75 * 30; i++) {
+      step(w, emptyInput(w));
+      const car = w.cars.find((c) => c.engine);
+      for (const m of (car && w.fireCrew?.men) || []) {
+        if (m.gone || m.up || m.ride !== undefined) continue;
+        all++;
+        if (['run', 'panic', 'bucketRun'].includes(m.act) && inCar(car!, m.pos) > -0.4) close++;
+      }
+    }
+    expect(all).toBeGreaterThan(1000);
+    expect(close / 30, 'seconds against it').toBeLessThan(1.5);
+  },
+  60000,
+);

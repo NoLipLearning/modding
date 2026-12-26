@@ -10,6 +10,7 @@ import { collide } from './player';
 import { P } from './ragdoll/body';
 import { geometryNow } from './stopCar';
 import { POSES } from './skeleton';
+import { collideCars } from './vehicle';
 import { DT, type Officer, type World } from './types';
 
 /**
@@ -241,6 +242,7 @@ export function stepBlind(world: World): void {
     p.pos.x += dir.x * pace * DT;
     p.pos.z += dir.z * pace * DT;
     collide(p.pos, CAR_HIT.person, geometryNow(world).solids, world.level.bounds);
+    collideCars(world, p.pos, CAR_HIT.person);
     b.x = p.pos.x;
     b.z = p.pos.z;
     if (officer) continue;

@@ -19,6 +19,7 @@ import {
   lightSkin,
   medicWho,
   officerWho,
+  cotLift,
   ON_COT,
   POSES,
   ragdollSkeleton,
@@ -1147,8 +1148,15 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       const gy = f.ems?.gurney;
       gurney.group.visible = !!gy;
       if (gy) {
-        gurney.group.position.set(gy.pos.x, groundY(gy.pos.x, gy.pos.z) + (gy.up ?? 0), gy.pos.z);
-        gurney.group.rotation.set(0, gy.yaw, 0);
+        // Stood on its foot end round a tight corner: it turns about its foot wheels.
+        const a = gy.tilt ?? 0;
+        const s = 0.22 * Math.sin(a);
+        gurney.group.position.set(
+          gy.pos.x + Math.sin(gy.yaw) * s,
+          groundY(gy.pos.x, gy.pos.z) + (gy.up ?? 0) + cotLift(gy.deck, a),
+          gy.pos.z + Math.cos(gy.yaw) * s,
+        );
+        gurney.group.rotation.set(-a, gy.yaw, 0, 'YXZ');
         gurney.set(gy.deck, !!gy.load, !!gy.load && !crew.some((m) => m.item === 'drip'));
       }
       const ws = f.walkers ?? [];

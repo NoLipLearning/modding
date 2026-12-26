@@ -1,5 +1,5 @@
 import { wrapAngle, type Vec3 } from '@ci/shared';
-import { clearance, cotIn, GURNEY_HALF, GURNEY_REACH, standable, type Medic } from './emsCrew';
+import { ahead, clearance, cotHalf, cotIn, cotReach, GURNEY_HALF, standable, UPRIGHT, type Medic } from './emsCrew'; // prettier-ignore
 import { headDir, lying, patientPos } from './emsPatient';
 import { findPath, Heap } from './nav';
 import { solidsNearPoint } from './colliderGrid';
@@ -55,24 +55,25 @@ export function lyingAbout(world: World): Lying {
 }
 
 /** How far the stretcher would be over somebody (m). */
-export function overThem(bodies: Lying, g: Vec3, yaw: number): number {
+export function overThem(bodies: Lying, g: Vec3, yaw: number, tilt = 0): number {
   const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
   let deep = 0;
   for (const b of bodies) {
     const [dx, dz] = [b.x - g.x, b.z - g.z];
     if (Math.abs(dx) > 1.3 || Math.abs(dz) > 1.3) continue;
     const across = GURNEY_HALF.x + 0.1 - Math.abs(dx * c - dz * s);
-    const along = GURNEY_HALF.z + 0.1 - Math.abs(dx * s + dz * c);
+    const along = cotHalf(tilt) + 0.1 - Math.abs(dx * s + dz * c);
     deep = Math.max(deep, Math.min(across, along));
   }
   return deep;
 }
 
 /** From the medic's hands to its far end there is a wall or a rail across it: a thin one is easily missed. */
-export function cotAcross(world: World, g: Vec3, yaw: number): boolean {
+export function cotAcross(world: World, g: Vec3, yaw: number, tilt = 0): boolean {
   const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
-  const [bx, bz] = [g.x - s * GURNEY_REACH, g.z - c * GURNEY_REACH];
-  const [dx, dz] = [s * (GURNEY_REACH + GURNEY_HALF.z), c * (GURNEY_REACH + GURNEY_HALF.z)];
+  const [reach, all] = [cotReach(tilt), cotReach(tilt) + cotHalf(tilt)];
+  const [bx, bz] = [g.x - s * reach, g.z - c * reach];
+  const [dx, dz] = [s * all, c * all];
   return solidsNearPoint(geometryNow(world).solids, g.x, g.z, 2).some((b) => {
     let [t0, t1] = [0, 1];
     for (const [p, d, lo, hi] of [
@@ -99,13 +100,68 @@ function costOf(world: World, bodies: Lying, start: Vec3, at: CotSpot): number {
   const off = !standable(world, p) || world.cars.some((c) => clearance(c, p) < BODY);
   // Up against something already: any way out of it will do.
   if (off && Math.hypot(at.x - start.x, at.z - start.z) > 0.6) return Infinity;
-  const g = { x: at.x + Math.sin(at.yaw) * GURNEY_REACH, y: 0, z: at.z + Math.cos(at.yaw) * GURNEY_REACH };
-  const deep = Math.max(
-    cotIn(world, g, at.yaw),
-    overThem(bodies, g, at.yaw),
-    cotAcross(world, g, at.yaw) ? ACROSS : 0,
+  const flat = cotStuck(world, bodies, at);
+  if (flat <= TOUCH) return off ? 0.5 : 0;
+  const up = cotStuck(world, bodies, at, UPRIGHT);
+  return (off ? 0.5 : 0) + STANDING + (up > TOUCH ? up * DEEP : 0);
+}
+
+/** How far the stretcher is in something with its medic at `at` (m). */
+function cotStuck(world: World, bodies: Lying, at: CotSpot, tilt = 0): number {
+  const g = ahead({ x: at.x, y: 0, z: at.z }, at.yaw, cotReach(tilt));
+  return Math.max(
+    cotIn(world, g, at.yaw, tilt),
+    overThem(bodies, g, at.yaw, tilt),
+    cotAcross(world, g, at.yaw, tilt) ? ACROSS : 0,
   );
-  return (off ? 0.5 : 0) + (deep > TOUCH ? deep * DEEP : 0);
+}
+/** What a metre with it stood on end costs, on top of the metre: a longer way round is better, if there is one. */
+const STANDING = 2.5;
+
+/** How long it takes to stand it up (s), how far ahead they see that it has to be (m), and how long it stays up after. */
+const TILT_S = 0.8;
+const SEE = 0.9;
+const STAY_S = 0.5;
+/**
+ * Stands the stretcher up in time for a corner it won't get round flat, and lets it down after. `was`: where its
+ * medic stood before this tick; they wait there while it isn't up yet.
+ */
+/** Once a visit, with somebody strapped to it. */
+export const STAND_UP_LINE = "Stand 'em up. We'll go round.";
+export function standUp(world: World, m: Medic, was: { pos: Vec3; yaw: number }): void {
+  const g = world.ems!.gurney;
+  const here = { x: m.pos.x, z: m.pos.z, yaw: m.yaw };
+  const phase = world.ems!.phase;
+  // Flat for the lift, and for the ambulance.
+  const no = g.up > 0 || phase === 'load' || phase === 'board' || (!g.tilt && !world.ems!.grip);
+  const flat = (at: CotSpot) => cotStuck(world, [], at);
+  // Let go of, it stays where it is, however far off its medic gets.
+  const now = no ? 0 : world.ems!.grip ? flat(here) : cotIn(world, g.pos, g.yaw);
+  let want = now > TOUCH;
+  if (!no && !want && world.ems!.grip) {
+    let left = SEE;
+    let a = here;
+    for (const b of m.cot?.way && m.cot.goal === m.goal ? m.cot.way : []) {
+      const d = Math.max(Math.hypot(b.x - a.x, b.z - a.z), Math.abs(wrapAngle(b.yaw - a.yaw)) * 0.5);
+      for (let k = 0.2; k < d + 0.2 && !want && left > 0; k += 0.2, left -= 0.2)
+        want = flat(between(a, b, Math.min(1, k / Math.max(d, 0.001)))) > TOUCH;
+      if (want || left <= 0) break;
+      a = b;
+    }
+  }
+  if (want) g.stay = world.t + STAY_S;
+  const up = want || (!no && world.t < (g.stay ?? 0));
+  const tilt = Math.max(0, Math.min(UPRIGHT, (g.tilt ?? 0) + ((up ? 1 : -1) * UPRIGHT * DT) / TILT_S));
+  if (tilt) g.tilt = tilt;
+  else delete g.tilt;
+  if (
+    now > TOUCH &&
+    tilt < UPRIGHT * 0.9 &&
+    now > flat({ x: was.pos.x, z: was.pos.z, yaw: was.yaw }) + 0.002
+  ) {
+    Object.assign(m.pos, was.pos);
+    m.yaw = was.yaw;
+  }
 }
 
 /** The spot `far` metres along the way on foot, or the end of it. */

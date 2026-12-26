@@ -7,6 +7,7 @@
  */
 import * as THREE from 'three';
 import { BODY_SCALE, HAND_SIZE } from '@ci/sim';
+import { deepIn, type Solid } from './offWalls';
 import { groundY } from './terrain';
 
 type Pivots = Record<string, THREE.Object3D>;
@@ -77,7 +78,9 @@ export function liftOut(piv: Pivots): boolean {
   hips.updateWorldMatrix(true, false);
   // Somebody on their feet: nothing but shoes is near the floor, and the steps have those.
   _p.setFromMatrixPosition(hips.matrixWorld);
-  if (_p.y - groundY(_p.x, _p.z) > UPRIGHT) return false;
+  const high = _p.y - groundY(_p.x, _p.z);
+  // (Far under it is out of sight on purpose: taken away in the ambulance.)
+  if (high > UPRIGHT || high < -5) return false;
   hips.updateWorldMatrix(false, true);
   let deep = 0;
   for (const [joint, up, r] of FLESH) {
@@ -125,6 +128,58 @@ export function bendOut(
     if (flat < 1e-4) return;
     _axis.set(-_low.z / flat, 0, _low.x / flat);
     const by = Math.min(0.45, (deep + 0.004) / Math.max(0.06, flat));
+    _turn.premultiply(_q.setFromAxisAngle(_axis, by));
+    q.copy(_q.set(px, py, pz, pw).invert().multiply(_turn));
+    const far = q.angleTo(_was);
+    if (far > MOST) {
+      q.copy(_q.copy(_was).slerp(q, MOST / far));
+      return;
+    }
+  }
+}
+
+/** How far a hand or foot of the fallen may sink into a cushion or a mattress (m). */
+const SOFT = 0.02;
+const _out = new THREE.Vector3();
+const _mid = new THREE.Vector3();
+/** Where the arm or leg comes from: a hand goes back out of the side it came in by. */
+const _elbow = new THREE.Vector3();
+/**
+ * The same for furniture, walls and cars: a hand or a foot of somebody who fell beside one bends at the wrist or
+ * the ankle until it is out of it. The fall itself only knows where the wrist is, not where the fingers go.
+ */
+export function bendClear(
+  parent: THREE.Object3D,
+  at: THREE.Vector3,
+  q: THREE.Quaternion,
+  points: readonly THREE.Vector3[],
+  near: readonly Solid[],
+): void {
+  if (!near.length) return;
+  _mid.copy(at).applyMatrix4(parent.matrixWorld);
+  _elbow.setFromMatrixPosition(parent.matrixWorld);
+  parent.matrixWorld.decompose(_p, _q, _s);
+  const [px, py, pz, pw] = _q.toArray() as [number, number, number, number];
+  _was.copy(q);
+  for (let round = 0; round < 10; round++) {
+    let deep = SOFT;
+    _turn.set(px, py, pz, pw).multiply(q);
+    for (const p of points) {
+      _p.copy(p).multiplyScalar(BODY_SCALE).applyQuaternion(_turn);
+      const d = deepIn(near, _r.copy(_mid).add(_p), _elbow, 0, _axis);
+      if (d <= deep) continue;
+      deep = d;
+      _low.copy(_p);
+      _out.copy(_axis);
+    }
+    if (deep <= SOFT) return;
+    // About the axis that takes the deepest spot straight out.
+    _axis.crossVectors(_low, _out);
+    const arm = _axis.length();
+    // Pointing straight in there is no nearest way: over the back of the hand, or the toes up.
+    if (arm < 0.03) _axis.set(1, 0, 0).applyQuaternion(_turn);
+    _axis.normalize();
+    const by = Math.min(0.4, (deep - SOFT + 0.004) / Math.max(0.05, arm));
     _turn.premultiply(_q.setFromAxisAngle(_axis, by));
     q.copy(_q.set(px, py, pz, pw).invert().multiply(_turn));
     const far = q.angleTo(_was);

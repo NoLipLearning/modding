@@ -872,7 +872,15 @@ export function stateHash(world: World): string {
     world.floor.freeAt.radio,
     world.floor.dropped + world.floor.cuts,
     ...(world.scene
-      ? [world.scene.on, world.scene.done.length, world.scene.node, world.scene.step, world.scene.at]
+      ? [
+          world.scene.on,
+          world.scene.done.length,
+          world.scene.node,
+          world.scene.step,
+          world.scene.at,
+          world.scene.other?.on ?? -1,
+          world.scene.other?.node ?? '',
+        ]
       : []),
     ...(world.trip
       ? [

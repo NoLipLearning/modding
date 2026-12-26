@@ -39,6 +39,7 @@ export { pointAt, STOP_CAR } from './points';
 export { pulledOut } from './acting';
 export { autoBeats, beatInfo, layBeat, layGestures, lostBeats, strokeAt } from './beats';
 export { medicPose, ON_COT } from './emsPose';
+export { cotLift } from './emsCrew';
 export { stagePatient } from './emsPatient';
 export { fireWho, HANDLER, medicWho, officerWho, walkerWho } from './others';
 export { ORDER_HANDS } from './officerActing';
@@ -374,6 +375,7 @@ export * from './chase';
 export { seatHeading, stopCar, stopCarMoving, stopCarWindow, stopCarYaw } from './stopCar';
 export { FOOD_LINES } from './k9';
 export { BOO_LINES } from './k9Bolt';
+export { STAND_UP_LINE } from './cotPath';
 export { DONUT_LINE, PARKING_LINES, TOWN_HALL_LINE } from './townJokes';
 export {
   DOG_DOWN_RADIO,

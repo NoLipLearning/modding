@@ -200,9 +200,16 @@ describe.each(FALLERS)('goes down as a limp body: %s', (who) => {
     }
     if (tool === 'beanbag') return;
     // Long enough to slide off a fire engine they landed sitting against.
-    run(c.w, 5);
-    const b = limp(c)!;
-    expect(b, `${who} got up from the ${tool}`).not.toBeNull();
+    // A round in the leg or arm is not the end of somebody: they may be getting up by then.
+    const lay: number[] = [];
+    for (let n = 0; n < 5 * 30; n++) {
+      step(c.w, emptyInput(c.w));
+      const at = limp(c);
+      if (at === null) break;
+      lay.push(at);
+    }
+    expect(lay.length / 30, `${who} got straight up from the ${tool}`).toBeGreaterThan(2);
+    const b = lay.at(-1)!;
     // Lying on the floor, or draped over whatever they landed on.
     expect(b, `${who} is still upright`).toBeLessThan(0.5);
   });
@@ -216,6 +223,11 @@ describe.each(HANDLED)('hands on: %s', (who) => {
   test('a shove sends them stumbling, a second one puts them on their back, and they get up', () => {
     const c = PEOPLE[who]!();
     const id = c.aimed!;
+    // Their own truck right behind them would stop them.
+    for (const car of c.w.cars) {
+      const [dx, dz] = [c.who.pos.x - car.pos.x, c.who.pos.z - car.pos.z];
+      if (Math.abs(dx) < 2 && dz > 0 && dz < 6) c.who.pos.z += 1.5;
+    }
     const from = { ...c.who.pos };
     hitWith(c, 'shove');
     expect(c.w.frames.at(-1)!.reels?.[id], 'not stumbling').toBeDefined();
@@ -225,8 +237,13 @@ describe.each(HANDLED)('hands on: %s', (who) => {
     hitWith(c, 'shove');
     expect(isDown(c), 'still up after the second').toBe(true);
     expect(limp(c), 'posed, not limp').not.toBeNull();
-    run(c.w, 9);
-    expect(isDown(c), 'never got up').toBe(false);
+    // On their feet at some point: a firefighter may well be hosed down by a colleague straight after.
+    let up = false;
+    for (let n = 0; n < 9 * 30 && !up; n++) {
+      step(c.w, emptyInput(c.w));
+      up = !isDown(c);
+    }
+    expect(up, 'never got up').toBe(true);
   });
 
   test('pepper spray: hands over their eyes, blundering about, and then they are fine', () => {
@@ -249,6 +266,32 @@ describe.each(HANDLED)('hands on: %s', (who) => {
     expect(c.w.frames.at(-1)!.reels?.[id]).toBeUndefined();
     expect(isDown(c)).toBe(false);
   });
+});
+
+/** Dec 25: shoved or blinded next to a parked car, they went into it, and were thrown out of it again later. */
+test.each([
+  ['shove', 'bystander'],
+  ['spray', 'bystander'],
+  ['shove', 'firefighter'],
+  ['spray', 'firefighter'],
+  ['spray', 'K9 handler'],
+] as const)('a %s next to a parked car never puts them in it: %s', (tool, who) => {
+  const c = PEOPLE[who]!();
+  const { w } = c;
+  const { spot } = openRoad(w);
+  Object.assign(c.who.pos, spot);
+  // Right behind them, seen from the officer.
+  const car = newCar('unit', { x: spot.x, y: 0, z: spot.z - 1.5 }, Math.PI / 2);
+  w.cars = [car];
+  if (tool === 'shove') hitWith(c, 'shove');
+  else use('spray', c);
+  let deepest = -9;
+  for (let n = 0; n < 60 && c.state() === 'up'; n++) {
+    step(w, emptyInput(w));
+    deepest = Math.max(deepest, 0.95 - Math.abs(c.who.pos.z - car.pos.z));
+    if (Math.abs(c.who.pos.x - car.pos.x) > 2.2) break;
+  }
+  expect(deepest, 'in the car (m)').toBeLessThan(0.01);
 });
 
 /** One use of a hand, with no wait after it. */

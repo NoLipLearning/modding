@@ -316,6 +316,7 @@ const ALLOWED = new Set([
   'STOP_CAR',
   'LEAN_OFFSET',
   'POSES',
+  'cotLift',
   'RADIO',
   'RESTRAIN',
   'TALK',
