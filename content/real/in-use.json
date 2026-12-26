@@ -774,7 +774,13 @@
             { "who": "officer", "say": "It's fine.", "gap": 0.3 },
             { "act": { "who": "brant", "arms": "foldArms" } },
             { "wait": 0.8 },
-            { "who": "officer", "say": "Okay. Somebody's gotta pat him down.", "gap": 0.4 },
+            { "who": "officer", "say": "Okay. Somebody's gotta pat him down.", "gap": 0.4 }
+          ],
+          "branch": [{ "if": "coop", "next": "crewPat" }, { "next": "ask14pat" }]
+        },
+        {
+          "id": "ask14pat",
+          "steps": [
             { "who": "officer", "say": "Fourteen, you there?", "gap": 1.2 },
             { "who": "unit14", "say": "Negative.", "gap": 0.5 },
             { "who": "officer", "say": "I can see your car.", "gap": 0.6 },
@@ -790,6 +796,52 @@
               { "label": "Scissors", "say": "Scissors.", "next": "scissors" }
             ],
             "silence": { "after": 9, "next": "rock" }
+          }
+        },
+        {
+          "id": "crewPat",
+          "steps": [
+            { "wait": 0.8 },
+            { "who": "kiki", "say": "Don't all jump at once.", "gap": 0.6 },
+            { "who": "lorraine", "say": "Rock paper scissors.", "gap": 0.8 }
+          ],
+          "next": "duel"
+        },
+        {
+          "id": "duel",
+          "steps": [],
+          "fork": {
+            "choices": [
+              { "label": "Rock", "next": "crewLost" },
+              { "label": "Paper", "next": "crewLost" },
+              { "label": "Scissors", "next": "crewLost" }
+            ],
+            "duel": { "tie": "again" },
+            "silence": { "after": 14, "next": "crewLost" }
+          }
+        },
+        {
+          "id": "again",
+          "steps": [
+            { "who": "kiki", "say": ["Again.", "Ooh. Again.", "Go again. I had my thumb on it."], "gap": 0.3 }
+          ],
+          "next": "duel"
+        },
+        {
+          "id": "crewLost",
+          "steps": [
+            { "who": "kiki", "say": "Oh, no.", "gap": 0.4 },
+            { "who": "lorraine", "say": "The gloves are on the counter.", "gap": 0.6 },
+            { "flag": "patTime" },
+            { "act": { "who": "driver", "do": "stand", "to": "officer" } },
+            { "who": "officer", "say": "You got anything on you that's gonna poke me?", "gap": 0.8 },
+            { "who": "driver", "say": "Like what?", "gap": 0.7 }
+          ],
+          "fork": {
+            "choices": [
+              { "label": "Pat him down", "next": "pat", "use": true, "at": "driver", "loser": true }
+            ],
+            "silence": { "after": 22, "next": "pat" }
           }
         },
         { "id": "rock", "steps": [{ "who": "unit14", "say": "Paper.", "gap": 0.9 }], "next": "lost" },

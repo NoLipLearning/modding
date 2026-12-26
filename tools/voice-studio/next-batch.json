@@ -909,6 +909,42 @@
  ],
  "lines": [
   {
+   "call": "real-in-use",
+   "who": "b-real-in-use-lorraine",
+   "k": "civilian/the-gloves-are-on-the-counter-72bf71",
+   "t": "The gloves are on the counter."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-kiki",
+   "k": "civilian/go-again-i-had-my-thumb-7b7ffe",
+   "t": "Go again. I had my thumb on it."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-kiki",
+   "k": "civilian/ooh-again-1a2384",
+   "t": "Ooh. Again."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-kiki",
+   "k": "civilian/again-b33fe5",
+   "t": "Again."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-lorraine",
+   "k": "civilian/rock-paper-scissors-232ef8",
+   "t": "Rock paper scissors."
+  },
+  {
+   "call": "real-in-use",
+   "who": "b-real-in-use-kiki",
+   "k": "civilian/dont-all-jump-at-once-b685ec",
+   "t": "Don't all jump at once."
+  },
+  {
    "call": "free-roam",
    "who": "dispatch",
    "k": "dispatch/all-units-the-quik-fuels-on-f1a9f7",

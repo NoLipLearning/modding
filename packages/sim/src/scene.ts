@@ -1,4 +1,5 @@
 import { CREW, crewSize } from './crew';
+import { canDuel, DUEL, type Duel, lostDuel, mayPick, openDuel, settleDuel } from './duel';
 import { fpvFlying, fpvLines } from './fpv';
 import { bigTake, holdStill } from './dialogue/takes';
 import {
@@ -99,6 +100,9 @@ export type SceneState = {
   at: number;
   /** Since when the player has had a choice in front of them (-1: no choice open). */
   forkAt: number;
+  /** Rock, paper, scissors between the officers, and who lost the last one (`duel.ts`). */
+  duel?: Duel;
+  loser?: number;
   /** Choices that can be made only once (`once`), and have been. */
   used?: string[];
   /** The officer the scene is talking to (whoever last made a choice, or walked up). */
@@ -513,8 +517,13 @@ function listChoices(w: World): Open {
   if (!beside && (s.heard?.reply || hasHeard(w))) return [];
   const at = beside ? s.other! : s;
   const n = w.incident.scenes![at.on]!.nodes.find((x) => x.id === at.node)!;
+  const me = w.officers.indexOf(w.officer);
+  if (n.fork?.duel && canDuel(w) && !mayPick(w, me)) return [];
+  const loser = lostDuel(w);
   return (n.fork?.choices ?? []).flatMap((choice, i) =>
-    sceneIf(w, choice.if) && !s.used?.includes(`${at.on}:${at.node}:${i}`)
+    sceneIf(w, choice.if) &&
+    !(choice.loser && loser !== undefined && loser !== me) &&
+    !s.used?.includes(`${at.on}:${at.node}:${i}`)
       ? [{ id: `scene:${beside ? BESIDE : ''}${at.node}:${i}`, choice }]
       : [],
   );
@@ -634,7 +643,10 @@ export const sceneChoice = (w: World, id: string): SceneChoice | undefined =>
 
 /** One of `n`, by the call's seed and the place in the script. */
 const pickAt = (w: World, n: number): number =>
-  n < 2 ? 0 : hashSeed(`${w.seed}/${w.scene!.on}/${w.scene!.node}/${w.scene!.step}`) % n;
+  n < 2
+    ? 0
+    : (hashSeed(`${w.seed}/${w.scene!.on}/${w.scene!.node}/${w.scene!.step}`) + (w.scene!.duel?.round ?? 0)) %
+      n;
 
 function go(world: World, node: string): void {
   const s = world.scene!;
@@ -949,6 +961,11 @@ function choose(world: World, c: SceneChoice, by = world.oiTag): void {
       return;
     }
   }
+  const f = nodeNow(world).fork;
+  if (f?.duel && canDuel(world)) {
+    openDuel(world).picks[Math.max(0, by)] = f.choices.indexOf(c);
+    return;
+  }
   if ((s.remark ?? 0) > world.t && s.forkAt >= 0) {
     s.held ??= { i: nodeNow(world).fork!.choices.indexOf(c), by, node: s.node };
     return;
@@ -990,6 +1007,22 @@ const atHand = (w: World, c: SceneChoice): boolean => {
   const at = c.at === undefined ? undefined : placeOf(w, c.at);
   return !at || dist2d(at, w.officer.pos) < HANDS_M;
 };
+/** What an officer reads in the middle of rock, paper, scissors, and while one of them has to do it. */
+export function duelHint(w: World): string | undefined {
+  const s = w.scene;
+  if (!s || s.on < 0 || s.forkAt < 0 || crewSize(w) < 2) return undefined;
+  const f = nodeNow(w).fork;
+  const me = w.officers.indexOf(w.officer);
+  if (f?.duel && s.duel)
+    return s.duel.still.includes(me)
+      ? mayPick(w, me)
+        ? 'Pick your hand. Nobody sees it yet'
+        : 'Waiting for the others…'
+      : 'You are out of it. Watch them';
+  const loser = lostDuel(w);
+  if (loser === undefined || loser === me || !f?.choices.some((c) => c.loser)) return undefined;
+  return 'You won. Watch him do it';
+}
 export function useScene(w: World): boolean {
   const c = sceneUse(w);
   if (c) choose(w, c.choice);
@@ -1627,6 +1660,15 @@ function leave(world: World, n: SceneNode): boolean {
       return true;
     }
     if (askHeard(world)) return false;
+    if (n.fork.duel && canDuel(world)) {
+      openDuel(world);
+      const how = settleDuel(world);
+      if (!how) return false;
+      if (s.loser !== undefined) s.by = s.loser;
+      go(world, how === 'tie' ? n.fork.duel.tie : n.fork.choices[0]!.next);
+      s.at = world.t + DUEL.show;
+      return true;
+    }
     const quiet = n.fork.silence;
     const to = sceneNow(world)!.with ?? 'driver';
     if (!world.incident.real) whileWaiting(world, to, s.forkAt, canGesture(world, to));

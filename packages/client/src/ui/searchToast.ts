@@ -52,3 +52,45 @@ export function showFoundToast(text: string, by?: string): void {
   setTimeout(() => t.classList.add('out'), 5200);
   setTimeout(() => t.remove(), 6000);
 }
+
+const HANDS = ['✊ Rock', '✋ Paper', '✌️ Scissors'];
+/**
+ * Rock, paper, scissors between the officers (sim `duel.ts`): what everybody held out, and who lost. `shown` goes
+ * by officer, -1 for somebody who was out of it already.
+ */
+export function showDuelToast(
+  shown: readonly number[],
+  still: readonly number[],
+  loser: number | undefined,
+  me: number,
+  names: readonly string[],
+): void {
+  document.getElementById('searchToast')?.remove();
+  const who = (i: number): string => (i === me ? 'You' : (names[i] ?? 'Partner'));
+  const t = document.createElement('div');
+  t.id = 'searchToast';
+  t.className = 'searchToast found duel';
+  t.setAttribute('role', 'status');
+  const head = document.createElement('div');
+  head.className = 'eyebrow';
+  head.textContent = 'Rock paper scissors';
+  const ul = document.createElement('ul');
+  shown.forEach((h, i) => {
+    if (h < 0) return;
+    const li = document.createElement('li');
+    li.textContent = `${who(i)}: ${HANDS[h]}`;
+    ul.append(li);
+  });
+  const b = document.createElement('b');
+  const played = shown.filter((h) => h >= 0).length;
+  b.textContent =
+    loser !== undefined
+      ? `${who(loser)} lost`
+      : still.length < played
+        ? `Still in it: ${still.map(who).join(', ')}`
+        : 'Nobody wins. Again';
+  t.append(head, ul, b);
+  document.body.append(t);
+  setTimeout(() => t.classList.add('out'), 3600);
+  setTimeout(() => t.remove(), 4400);
+}

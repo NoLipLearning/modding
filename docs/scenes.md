@@ -233,6 +233,34 @@ example is `bar-fight.json`; the rules are in `packages/sim/src/crew.ts`.
 - `until`: the call is a case to be put together, and stays open until this flag. The suspect waits between the talks, and an
   officer can walk off in the middle of one and start another. What had been told by then (a flag was raised) stays told.
 
+### Somebody has to do it (`duel`)
+
+Rock, paper, scissors between two or more officers, on the fork of a node (`packages/sim/src/duel.ts`; the example is "In Use"):
+
+```json
+{
+  "id": "duel",
+  "steps": [],
+  "fork": {
+    "duel": { "tie": "again" },
+    "choices": [
+      { "label": "Rock", "next": "lost" },
+      { "label": "Paper", "next": "lost" },
+      { "label": "Scissors", "next": "lost" }
+    ]
+  }
+}
+```
+
+Everybody picks unseen, then everybody sees all the hands. The losing hands play on until one is left; `tie` is the node in between
+and leads back. A later choice with `"loser": true` is only for the one who lost, or for anybody once he has gone. Someone who
+picks nothing for 12 seconds has a fist out. One officer alone can't play: put a `branch` on `coop` in front of it.
+
+### An animal on your camera
+
+In the raccoon flood there are more raccoons for every extra officer, and one of them can grab hold of an officer's face (`CLING` in
+`critters.ts`). He can't get it off himself: a partner has to, with F or by any rougher means. It never happens alone.
+
 New officers' lines are for the people they talk to. Nobody writes lines for the officers to each other: friends are on their mics.
 
 ## Trouble during a scene

@@ -36,6 +36,7 @@ import {
   type Look,
   type TasedFrame,
   fpvPilot,
+  CLING,
 } from '@ci/sim';
 import { buildLevelView, type LevelView } from './render/levelView';
 import type { NightLook } from './render/style';
@@ -163,6 +164,9 @@ export type WorldViews = {
 
 /** The driver's seat in a car's own frame (matches the suspect's seat in the stopped sedan). */
 const SEAT = { x: 0.42, z: 0.15 };
+
+/** A raccoon hanging on to your own chest: this far in front of the camera, and its feet this far under it (m). */
+const ON_LENS = { out: 0.36, down: 0.44 };
 
 /** What a fist hits, for `bodyHit`: only whose body it is matters. */
 const FIST = {
@@ -520,6 +524,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   ];
   /** The K9 unit on a traffic stop: the dog and its handler, made on first sight. */
   let raccoons: RaccoonView | null = null;
+  /** Whose eyes the picture is seen through. */
+  let worn: number | null = null;
   let drones: SwarmView | null = null;
   /** The drone call's little racer and its nets. */
   const racer = createFpvDrone(scene, (si) => (si ? extras[si - 1] : driver));
@@ -926,7 +932,10 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         if (tag) tag.visible = f.fpv?.phase !== 'open';
       }
     },
-    wearer: fireDept.mine,
+    wearer(oi) {
+      worn = oi;
+      fireDept.mine(oi);
+    },
     drawOfficer,
     officerAct(e) {
       attention.note(e);
@@ -1139,7 +1148,21 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         });
       });
       if (f.critters) raccoons ??= createRaccoonView(scene);
-      raccoons?.apply(f.critters, f.t);
+      raccoons?.apply(f.critters, f.t, (oi) => {
+        const o = oi ? f.others?.[oi - 1] : f.officer;
+        if (!o) return undefined;
+        const s = Math.sin(o.yaw);
+        const c = Math.cos(o.yaw);
+        // On your own camera: right in front of the lens, whichever way that looks by now.
+        if (oi === worn) {
+          const p = camera.position;
+          const e = camera.matrixWorld.elements;
+          const yaw = Math.atan2(e[8]!, e[10]!);
+          const x = p.x - Math.sin(yaw) * ON_LENS.out;
+          return { x, y: p.y - ON_LENS.down, z: p.z - Math.cos(yaw) * ON_LENS.out, yaw };
+        }
+        return { x: o.pos.x - s * CLING.out, y: o.pos.y + CLING.y, z: o.pos.z - c * CLING.out, yaw: o.yaw };
+      });
       if (f.k9) bringDog();
       if (k9Dog && k9Handler) {
         k9Dog.root.visible = k9Handler.root.visible = !!f.k9;
