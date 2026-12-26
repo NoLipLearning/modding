@@ -4,6 +4,7 @@ import { dentAt } from './carDents';
 import { strikePeople } from './carHit';
 import { solidsNearPoint } from './colliderGrid';
 import { WEAR_BAD, wearCar } from './fleet';
+import { noGrip, roundStands, sliding } from './mess';
 import { DT, type PlayerInput, type Vehicle, type World } from './types';
 
 /**
@@ -79,6 +80,9 @@ const SWING = 3.6;
 const SWING_AT = 11;
 /** How fast the tyres find their grip again (1/s), and the slide too small to be one (radians). */
 const GRIP = 3.4;
+/** The same on a wet road (see `mess.ts`), and how much further the wheel brings it round there. */
+const WET_GRIP = 0.9;
+const SPUN = 1.35;
 const NO_SLIDE = 0.02;
 
 /** A point in the car's frame, in world space. */
@@ -314,6 +318,7 @@ export function updateCars(world: World): void {
   for (const car of world.cars) {
     // The pursuit moves its own cars (see `pursuit.ts`).
     if (car.rail !== undefined) continue;
+    if (sliding(world, car)) continue;
     if (car.loading) {
       car.speed = 0;
       continue;
@@ -350,7 +355,8 @@ export function updateCars(world: World): void {
     }
     const was = { pos: { ...car.pos }, yaw: car.yaw };
     const turn = (car.speed / WHEELBASE) * Math.tan(car.steer) * DT;
-    if (pulled || car.drift) swing(car, pulled, turn, car.steer / lock);
+    const wet = !car.ai && noGrip(world, car);
+    if (pulled || car.drift || wet) swing(car, pulled, turn, car.steer / lock, wet);
     else car.yaw += turn;
     const course = car.yaw + (car.drift ?? 0);
     car.pos.x += Math.sin(course) * car.speed * DT;
@@ -402,20 +408,22 @@ export function updateCars(world: World): void {
 }
 
 /** One tick of sliding: `turn` is how far it would have turned on its wheels, `wheel` how far they are over (-1 to 1). */
-function swing(car: Vehicle, pulled: boolean, turn: number, wheel: number): void {
+function swing(car: Vehicle, pulled: boolean, turn: number, wheel: number, wet = false): void {
   let drift = car.drift ?? 0;
   if (pulled && Math.abs(car.speed) > HAND_FROM) {
     const round = wheel * SWING * Math.min(1, Math.abs(car.speed) / SWING_AT) * Math.sign(car.speed) * DT;
     car.yaw += round;
     drift -= round;
   } else {
-    car.yaw += turn;
+    // On water or fruit it comes round too far, and goes on the way it was going.
+    car.yaw += wet ? turn * SPUN : turn;
+    if (wet) drift -= turn * SPUN;
     // More than sideways: it is going backwards now, and the tyres bite that way.
     if (Math.abs(drift) > Math.PI / 2) {
       car.speed = -car.speed;
       drift -= Math.sign(drift) * Math.PI;
     }
-    drift *= Math.exp(-GRIP * DT);
+    drift *= Math.exp(-(wet ? WET_GRIP : GRIP) * DT);
   }
   drift = Math.atan2(Math.sin(drift), Math.cos(drift));
   if (Math.abs(drift) < NO_SLIDE) delete car.drift;
@@ -595,6 +603,7 @@ export function unstick(world: World, car: Vehicle): boolean {
 
 /** Pushes a walker out of every car (cars are solid to people on foot). */
 export function collideCars(world: World, p: Vec3, r: number): void {
+  roundStands(world, p, r);
   for (const car of world.cars) {
     // Work in the car's frame, where its footprint is an axis-aligned box.
     const s = Math.sin(car.yaw);

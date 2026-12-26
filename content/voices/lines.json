@@ -22932,6 +22932,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "twelve-ive-got-a-hydrant-down-75f639",
+  "text": "Twelve, I've got a hydrant down and fruit on the road. Were you there for that?"
+ },
+ {
+  "voice": "dispatch",
   "key": "twelve-ive-got-the-market-manager-7f8df7",
   "text": "Twelve, I've got the market manager on the phone. She's out by the fruit."
  },
@@ -23044,6 +23049,11 @@
   "voice": "dispatch",
   "key": "twelve-the-desk-says-take-your-af03a5",
   "text": "Twelve, the desk says take your time."
+ },
+ {
+  "voice": "dispatch",
+  "key": "twelve-the-hydrant-and-the-fruit-5d977d",
+  "text": "Twelve, the hydrant and the fruit. Was that you?"
  },
  {
   "voice": "dispatch",
@@ -111072,8 +111082,18 @@
  },
  {
   "voice": "medic",
+  "key": "again-again-2d3051",
+  "text": "Again? Again?"
+ },
+ {
+  "voice": "medic",
   "key": "are-you-kidding-me-were-the-61a87c",
   "text": "Are you kidding me? We're the AMBULANCE!"
+ },
+ {
+  "voice": "medic",
+  "key": "aw-come-on-man-8b55ac",
+  "text": "Aw, come on, man!"
  },
  {
   "voice": "medic",
@@ -111084,6 +111104,11 @@
   "voice": "medic",
   "key": "breathings-shallow-second-dose-of-narcan-89d0e7",
   "text": "Breathing's shallow. Second dose of Narcan. Okay, she's coming round. Good luck with her."
+ },
+ {
+  "voice": "medic",
+  "key": "charged-three-277436",
+  "text": "Charged. Three."
  },
  {
   "voice": "medic",
@@ -111107,6 +111132,11 @@
  },
  {
   "voice": "medic",
+  "key": "here-we-go-three-ccbee6",
+  "text": "Here we go. Three."
+ },
+ {
+  "voice": "medic",
   "key": "hes-fine-vitals-are-good-were-dc509a",
   "text": "He's fine. Vitals are good. We're clearing."
  },
@@ -111114,6 +111144,21 @@
   "voice": "medic",
   "key": "hey-thats-our-ambulance-1fec32",
   "text": "Hey! That's our ambulance!"
+ },
+ {
+  "voice": "medic",
+  "key": "i-counted-i-counted-down-533e89",
+  "text": "I counted! I counted down!"
+ },
+ {
+  "voice": "medic",
+  "key": "i-said-clear-a9bc28",
+  "text": "I said clear!"
+ },
+ {
+  "voice": "medic",
+  "key": "i-was-counting-dude-e5bdbe",
+  "text": "I was counting, dude!"
  },
  {
   "voice": "medic",
@@ -111217,6 +111262,11 @@
  },
  {
   "voice": "medic",
+  "key": "okay-three-de0c5c",
+  "text": "Okay. Three."
+ },
+ {
+  "voice": "medic",
   "key": "okay-we-are-coming-in-8c8d31",
   "text": "Okay, we are coming in."
  },
@@ -111224,6 +111274,11 @@
   "voice": "medic",
   "key": "on-the-cot-on-three-one-6d2119",
   "text": "On the cot. On three. One, two, three."
+ },
+ {
+  "voice": "medic",
+  "key": "one-clear-4a096c",
+  "text": "One. Clear!"
  },
  {
   "voice": "medic",
@@ -111272,8 +111327,33 @@
  },
  {
   "voice": "medic",
+  "key": "three-two-one-what-do-you-3160f4",
+  "text": "Three, two, one! What do you people want?"
+ },
+ {
+  "voice": "medic",
   "key": "three-wheels-you-were-so-close-4fd86e",
   "text": "Three wheels. You were so close."
+ },
+ {
+  "voice": "medic",
+  "key": "two-back-up-back-up-4cfbe0",
+  "text": "Two. Back up, back up."
+ },
+ {
+  "voice": "medic",
+  "key": "two-be2488",
+  "text": "Two."
+ },
+ {
+  "voice": "medic",
+  "key": "two-hands-off-hands-off-024bee",
+  "text": "Two. Hands off! Hands off!"
+ },
+ {
+  "voice": "medic",
+  "key": "two-officer-hands-3e3969",
+  "text": "Two. Officer, hands!"
  },
  {
   "voice": "medic",
