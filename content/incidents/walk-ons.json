@@ -31,11 +31,11 @@
       "chance": 0.06,
       "gag": "A true crime podcaster starts narrating the call into a microphone.",
       "say": [
-        "Episode forty-one. The officer approaches. The tension is... palpable.",
-        "Sponsored by a mattress. The officer is not sponsored. Yet.",
-        "Could you repeat that, but slower, and with more mystery?",
-        "This is going to be a six-part series. You're in part four.",
-        "I'm not a reporter. I'm a storyteller. With ads."
+        "Okay, so I'm here with an officer. He's, um. He's just standing there.",
+        "Can you hold this? It's just a mic. Hold it closer.",
+        "Could you say that again? A truck went by.",
+        "It's a podcast. It's about this street, actually. There was a murder.",
+        "No, I'm not a reporter. I work at the dentist."
       ]
     },
     {
@@ -69,9 +69,9 @@
       "chance": 0.05,
       "gag": "A bystander announces he does not consent to the sidewalk.",
       "say": [
-        "I'm not standing here. I'm traveling.",
+        "I'm traveling. You can't stop somebody that's traveling.",
         "Am I being detained? Am I free to go? I don't want to go, I'm just asking.",
-        "I don't have a license. I have a letter.",
+        "I don't need a license. I've got a letter in the car that explains it.",
         "You don't have my permission to look at me.",
         "That's not my name. That's the name they gave me."
       ]
@@ -88,10 +88,10 @@
       "chance": 0.05,
       "gag": "A man with a metal detector sweeps right through the scene.",
       "say": [
-        "Don't mind me. It's beeping near you. Probably your badge.",
+        "Can you scoot over? It's beeping by your foot.",
         "Found a quarter. Carry on.",
-        "This is the best spot in town. Lot of dropped keys around police.",
-        "I'm looking for my wedding ring. Different marriage.",
+        "This is a good spot. People drop all kinds of stuff around here.",
+        "I'm looking for my wedding ring. She doesn't know yet.",
         "Beep. Beep. Okay, that was me. Sorry."
       ]
     },
@@ -129,7 +129,7 @@
         "Excuse me, is this the famous street? From the show?",
         "Can I get a photo with you? Arrest pose? No?",
         "Which way to the waterfront? There is a waterfront? No?",
-        "In my country, the police also do this. Similar, but with hats.",
+        "At home the police have a hat. Where's your hat?",
         "Is this a tour? Do I pay at the end?"
       ]
     },
@@ -183,11 +183,11 @@
       "chance": 0.05,
       "gag": "An uncle in a lawn chair explains what is really going on.",
       "say": [
-        "You know who else had a bodycam? Birds. Think about it.",
+        "You ever see a baby pigeon? No. Nobody has. Ask yourself why.",
         "The donut shop and the police station share a parking lot. Coincidence?",
-        "I'm not saying it's aliens. I'm saying Paid Leave PD has a lot of paid leave.",
-        "Do your own research. I did. It took nine minutes.",
-        "That's not a fire hydrant. That's a listening device for dogs."
+        "You guys get paid to stay home. Where do they send you? Where do you really go?",
+        "Look it up. I'm serious. It's all on there, look it up.",
+        "You see that hydrant? They put that in at night. Who does that at night?"
       ]
     },
     {
@@ -278,10 +278,10 @@
       "chance": 0.06,
       "gag": "A neighbor in curlers leans in to collect gossip.",
       "say": [
-        "So what happened? You can tell me. I'm basically a detective.",
+        "So what happened? You can tell me. I won't say anything.",
         "I knew it. I knew it the day they bought that boat.",
         "I've been watching this house through a gap in my blinds since 2019.",
-        "Write down that I'm not surprised. Underline it.",
+        "I'm not surprised. Can you write that down? That I said that?",
         "Is it drugs? Please say it's drugs. I've told everyone it's drugs."
       ]
     },

@@ -415,7 +415,7 @@
     ],
     "yelled": ["I'm right here! I didn't get very far!", "Okay! Ow! Okay!", "I stopped! I already stopped!"],
     "calmOk": ["Alright. I'm done.", "Okay. You got me.", "Yeah. Okay. I'm not going anywhere."],
-    "calmMeh": ["I'm calm. My foot's not.", "Yeah, yeah.", "I'll be calm when it stops bleeding."],
+    "calmMeh": ["I'm calm. My foot hurts.", "Yeah, yeah.", "I'll be calm when it stops bleeding."],
     "explainOk": ["Yeah. That was dumb.", "Okay. I shouldn't have run.", "No, you're right. I panicked."],
     "explainNo": [
       "You'd run, too!",

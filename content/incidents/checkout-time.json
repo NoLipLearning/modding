@@ -95,7 +95,7 @@
       "It was like that when I got here!"
     ],
     "gunOut": ["I'm in a bathroom!", "I'm in a robe! I don't have a gun!", "Okay! Okay! I'm not moving!"],
-    "refuse": ["You can't come in here!", "No. Trust me. No.", "Search what? It's a bathroom!"],
+    "refuse": ["You can't come in here!", "No. You don't want to do that.", "Search what? It's a bathroom!"],
     "stall": ["Five minutes!", "I just gotta do one thing first!", "Can somebody hand me a towel?"],
     "yelled": ["I can hear you! It's a thin door!", "Stop yelling, I'm concentrating!", "Okay! Okay!"],
     "calmOk": ["Okay. Okay, I'm gonna open it.", "Alright. Stand back, though.", "You're nicer than she is."],
@@ -107,7 +107,7 @@
     ],
     "explainNo": [
       "I can't leave! You don't understand!",
-      "She's gonna charge me for the towels!",
+      "She's gonna charge me for all this!",
       "I know what day it is!"
     ]
   },

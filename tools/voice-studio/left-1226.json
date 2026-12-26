@@ -1,0 +1,1940 @@
+{
+ "branch": "voices/left-1226",
+ "refs": {},
+ "lines": [
+  {
+   "to": "vox/dispatch/thats-it-thats-the-last-one-52f4b4",
+   "takes": 1,
+   "from": 1,
+   "text": "That's it, that's the last one. Bring the car back.",
+   "ref": "voice:dispatch",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/w-podcaster/civilian/could-you-say-that-again-a-7562df",
+   "takes": 1,
+   "from": 1,
+   "text": "Could you say that again? A truck went by.",
+   "ref": "cast:w-podcaster",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/w-conspiracyUncle/civilian/look-it-up-im-serious-its-061a5c",
+   "takes": 1,
+   "from": 1,
+   "text": "Look it up. I'm serious. It's all on there, look it up.",
+   "ref": "cast:w-conspiracyUncle",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/w-detector/civilian/can-you-scoot-over-its-beeping-637752",
+   "takes": 1,
+   "from": 1,
+   "text": "Can you scoot over? It's beeping by your foot.",
+   "ref": "cast:w-detector",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/w-podcaster/civilian/okay-so-im-here-with-an-269c41",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay, so I'm here with an officer. He's, um. He's just standing there.",
+   "ref": "cast:w-podcaster",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/b-case-do-not-disturb-sister/civilian/forty-one-nights-he-used-a-73518e",
+   "takes": 1,
+   "from": 1,
+   "text": "Forty-one nights. He used a coupon. He's got a plant in there now.",
+   "ref": "cast:b-case-do-not-disturb-sister",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/w-sovereign/civilian/i-dont-need-a-license-ive-30dcd6",
+   "takes": 1,
+   "from": 1,
+   "text": "I don't need a license. I've got a letter in the car that explains it.",
+   "ref": "cast:w-sovereign",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/w-detector/civilian/im-looking-for-my-wedding-ring-a32821",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm looking for my wedding ring. She doesn't know yet.",
+   "ref": "cast:w-detector",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/w-podcaster/civilian/no-im-not-a-reporter-i-3317f0",
+   "takes": 1,
+   "from": 1,
+   "text": "No, I'm not a reporter. I work at the dentist.",
+   "ref": "cast:w-podcaster",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/b-bank-heist-ride/civilian/im-just-waiting-on-somebody-20ac6f",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm just waiting on somebody.",
+   "ref": "cast:b-bank-heist-ride",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/w-conspiracyUncle/civilian/you-guys-get-paid-to-stay-fae6b2",
+   "takes": 1,
+   "from": 1,
+   "text": "You guys get paid to stay home. Where do they send you? Where do you really go?",
+   "ref": "cast:w-conspiracyUncle",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/w-sovereign/civilian/im-traveling-you-cant-stop-somebody-8308ca",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm traveling. You can't stop somebody that's traveling.",
+   "ref": "cast:w-sovereign",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/w-tourist/civilian/at-home-the-police-have-a-583f39",
+   "takes": 1,
+   "from": 1,
+   "text": "At home the police have a hat. Where's your hat?",
+   "ref": "cast:w-tourist",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/w-nosyNeighbor/civilian/so-what-happened-you-can-tell-556ffc",
+   "takes": 1,
+   "from": 1,
+   "text": "So what happened? You can tell me. I won't say anything.",
+   "ref": "cast:w-nosyNeighbor",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/w-podcaster/civilian/can-you-hold-this-its-just-a8bc2c",
+   "takes": 1,
+   "from": 1,
+   "text": "Can you hold this? It's just a mic. Hold it closer.",
+   "ref": "cast:w-podcaster",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/w-conspiracyUncle/civilian/you-see-that-hydrant-they-put-d8b730",
+   "takes": 1,
+   "from": 1,
+   "text": "You see that hydrant? They put that in at night. Who does that at night?",
+   "ref": "cast:w-conspiracyUncle",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/w-podcaster/civilian/its-a-podcast-its-about-this-6e2995",
+   "takes": 1,
+   "from": 1,
+   "text": "It's a podcast. It's about this street, actually. There was a murder.",
+   "ref": "cast:w-podcaster",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/w-detector/civilian/this-is-a-good-spot-people-d165ab",
+   "takes": 1,
+   "from": 1,
+   "text": "This is a good spot. People drop all kinds of stuff around here.",
+   "ref": "cast:w-detector",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/w-nosyNeighbor/civilian/im-not-surprised-can-you-write-3c1eac",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm not surprised. Can you write that down? That I said that?",
+   "ref": "cast:w-nosyNeighbor",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/w-conspiracyUncle/civilian/you-ever-see-a-baby-pigeon-473456",
+   "takes": 1,
+   "from": 1,
+   "text": "You ever see a baby pigeon? No. Nobody has. Ask yourself why.",
+   "ref": "cast:w-conspiracyUncle",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/my-friends-he-knows-ive-got-35cf80",
+   "takes": 1,
+   "from": 1,
+   "text": "My friend's. He knows I've got it. Obviously.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/p-stolencar/driver/my-friends-he-knows-ive-got-9b16f7",
+   "takes": 1,
+   "from": 1,
+   "text": "My friend's. He knows I've got it. Why?",
+   "ref": "cast:p-stolencar",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/a-pitcher-maybe-two-and-some-bc64dd",
+   "takes": 1,
+   "from": 1,
+   "text": "A pitcher. Maybe two. And some water.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-case-duck-pond-accords/driver/alright-alright-but-im-not-talking-4d3479",
+   "takes": 1,
+   "from": 1,
+   "text": "Alright. Alright. But I'm not talking to the Mayor.",
+   "ref": "cast:s-case-duck-pond-accords",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/p-stolencar/driver/alright-its-my-friends-he-knows-9053db",
+   "takes": 1,
+   "from": 1,
+   "text": "Alright. It's my friend's. He knows I've got it.",
+   "ref": "cast:p-stolencar",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/alright-its-borrowed-im-giving-it-236bd8",
+   "takes": 1,
+   "from": 1,
+   "text": "Alright. It's borrowed. I'm giving it back.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/beers-and-shots-i-lost-count-8ef3f5",
+   "takes": 1,
+   "from": 1,
+   "text": "Beers. And shots. I lost count around the shots. And some water.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/borrowed-im-giving-it-back-obviously-af3da6",
+   "takes": 1,
+   "from": 1,
+   "text": "Borrowed. I'm giving it back. Obviously.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/p-stolencar/driver/borrowed-im-giving-it-back-why-9b40ee",
+   "takes": 1,
+   "from": 1,
+   "text": "Borrowed. I'm giving it back. Why?",
+   "ref": "cast:p-stolencar",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-case-duck-pond-accords/driver/easy-for-you-to-say-youre-9fe1a5",
+   "takes": 1,
+   "from": 1,
+   "text": "Easy for you to say! You're dry!",
+   "ref": "cast:s-case-duck-pond-accords",
+   "how": "",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-unit-13/driver/he-bought-whats-in-here-he-31e6fe",
+   "takes": 1,
+   "from": 1,
+   "text": "He bought what's in here. He didn't buy me.",
+   "ref": "cast:s-unit-13",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/p-drunk/driver/honestly-three-beers-maybe-four-85fc26",
+   "takes": 1,
+   "from": 1,
+   "text": "Honeshtly? Three beersh. Maybe... maybe four.",
+   "ref": "cast:p-drunk",
+   "how": "",
+   "tries": 8,
+   "calm": true,
+   "hear": [
+    "Honestly? Three beers. Maybe four."
+   ]
+  },
+  {
+   "to": "cast/s-cartel-shootout/driver/i-am-calm-talk-to-him-c38971",
+   "takes": 1,
+   "from": 1,
+   "text": "I am calm! Talk to him!",
+   "ref": "cast:s-cartel-shootout",
+   "how": "",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-case-complaint-unit-12/driver/you-already-explained-it-in-august-17a8df",
+   "takes": 1,
+   "from": 1,
+   "text": "You already explained it. In August.",
+   "ref": "cast:s-case-complaint-unit-12",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-unit-13/driver/i-was-calm-i-was-reading-96270c",
+   "takes": 1,
+   "from": 1,
+   "text": "I was calm. I was reading my book.",
+   "ref": "cast:s-unit-13",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-case-pump-three/driver/im-staying-right-here-95e463",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm staying right here.",
+   "ref": "cast:s-case-pump-three",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-case-duck-pond-accords/driver/im-calm-its-just-cold-in-148918",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm calm! It's just cold in here!",
+   "ref": "cast:s-case-duck-pond-accords",
+   "how": "",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-aftermath-flip-flops/driver/im-calm-my-foot-hurts-6241a2",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm calm. My foot hurts.",
+   "ref": "cast:s-aftermath-flip-flops",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-birch-produce/driver/im-calm-ive-been-yelling-prices-dfae43",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm calm! I've been yelling prices all day!",
+   "ref": "cast:s-birch-produce",
+   "how": "",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-case-complaint-unit-12/driver/im-calm-im-always-calm-when-8fb1a3",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm calm. I'm always calm when I'm here.",
+   "ref": "cast:s-case-complaint-unit-12",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-case-union-party/driver/im-gonna-say-no-no-offense-157b47",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm gonna say no. No offense.",
+   "ref": "cast:s-case-union-party",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-free-refill/driver/i-can-hear-you-im-right-169e98",
+   "takes": 1,
+   "from": 1,
+   "text": "I can hear you! I'm right here!",
+   "ref": "cast:s-free-refill",
+   "how": "",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-stuck-at-crossing/driver/im-not-driving-im-stopped-see-e7f2e1",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm not driving. I'm stopped. See?",
+   "ref": "cast:s-stuck-at-crossing",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-hedge-feud/driver/im-not-mad-do-i-look-95d7ad",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm not mad. Do I look mad?",
+   "ref": "cast:s-hedge-feud",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-case-captains-father/driver/im-not-upset-ive-just-got-d03c2a",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm not upset. I've just got to be somewhere.",
+   "ref": "cast:s-case-captains-father",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/p-stolencar/driver/its-my-friends-he-knows-ive-543e94",
+   "takes": 1,
+   "from": 1,
+   "text": "It's my friend's. He knows I've got it.",
+   "ref": "cast:p-stolencar",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/p-stolencar/driver/its-borrowed-im-giving-it-back-54815e",
+   "takes": 1,
+   "from": 1,
+   "text": "It's borrowed. I'm giving it back.",
+   "ref": "cast:p-stolencar",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-case-last-cruller/driver/thirty-one-years-they-gave-me-1cc1e1",
+   "takes": 1,
+   "from": 1,
+   "text": "Thirty-one years they gave me those. Now it's robbery?",
+   "ref": "cast:s-case-last-cruller",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/just-one-beer-and-some-water-054031",
+   "takes": 1,
+   "from": 1,
+   "text": "Just one beer. And some water.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-alley-prowler/driver/mine-most-of-its-mine-b49529",
+   "takes": 1,
+   "from": 1,
+   "text": "Mine. Most of it's mine.",
+   "ref": "cast:s-alley-prowler",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-checkout-time/driver/no-you-dont-want-to-do-a478d2",
+   "takes": 1,
+   "from": 1,
+   "text": "No. You don't want to do that.",
+   "ref": "cast:s-checkout-time",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/okay-a-couple-beers-but-im-70893c",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay. A couple beers. But I'm fine to drive.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/p-stolencar/driver/okay-its-my-friends-he-knows-107e10",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay, it's my friend's. He knows I've got it. I just didn't want trouble.",
+   "ref": "cast:p-stolencar",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/p-stolencar/driver/okay-its-borrowed-im-giving-it-63fafc",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay, it's borrowed. I'm giving it back. I just didn't want trouble.",
+   "ref": "cast:p-stolencar",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/okay-nothing-but-im-fine-to-6a204d",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay. Nothing. But I'm fine to drive.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/okay-three-beers-maybe-four-but-e19dc9",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay. Three beers. Maybe four. But I'm fine to drive.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/okay-two-margaritas-large-ones-but-c2e0d2",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay. Two margaritas. Large ones. But I'm fine to drive.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/one-beer-and-some-water-13bbd6",
+   "takes": 1,
+   "from": 1,
+   "text": "One beer. And some water.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-checkout-time/driver/shes-gonna-charge-me-for-all-8a3855",
+   "takes": 1,
+   "from": 1,
+   "text": "She's gonna charge me for all this!",
+   "ref": "cast:s-checkout-time",
+   "how": "",
+   "tries": 8
+  },
+  {
+   "to": "vox/driver/that-was-fireworks-it-was-for-920147",
+   "takes": 1,
+   "from": 1,
+   "text": "That was fireworks. It was for a client. Ask anybody.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/that-was-fireworks-it-was-for-86aed4",
+   "takes": 1,
+   "from": 1,
+   "text": "That was fireworks. It was for a client. We've got a permit. I can find it.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/p-traveler/driver/no-see-thats-a-notice-youve-768a55",
+   "takes": 1,
+   "from": 1,
+   "text": "No, see, that's a notice. You've been notified.",
+   "ref": "cast:p-traveler",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-ride-along/driver/those-are-for-my-back-my-11ba53",
+   "takes": 1,
+   "from": 1,
+   "text": "Those are for my back. My buddy gets them for me.",
+   "ref": "cast:s-ride-along",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-aftermath-drive-through/driver/those-are-for-my-back-my-11ba53",
+   "takes": 1,
+   "from": 1,
+   "text": "Those are for my back. My buddy gets them for me.",
+   "ref": "cast:s-aftermath-drive-through",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/three-beers-maybe-four-i-dont-cbd64c",
+   "takes": 1,
+   "from": 1,
+   "text": "Three beers. Maybe four. I don't even like the taste.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/three-beers-maybe-four-i-know-173779",
+   "takes": 1,
+   "from": 1,
+   "text": "Three beers. Maybe four. I know my limits.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/three-beers-maybe-four-it-was-7c5d16",
+   "takes": 1,
+   "from": 1,
+   "text": "Three beers. Maybe four. It was a long day, man.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/three-beers-maybe-four-smell-my-d0e5e9",
+   "takes": 1,
+   "from": 1,
+   "text": "Three beers. Maybe four. Smell my breath. Actually, don't.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/p-drunk/driver/three-beers-maybe-four-that-was-f68906",
+   "takes": 1,
+   "from": 1,
+   "text": "Three beersh. Maybe four. That wash... that wash a while ago, though.",
+   "ref": "cast:p-drunk",
+   "how": "",
+   "tries": 8,
+   "calm": true,
+   "hear": [
+    "Three beers. Maybe four. That was a while ago, though."
+   ]
+  },
+  {
+   "to": "vox/driver/three-beers-maybe-four-thats-all-8b177d",
+   "takes": 1,
+   "from": 1,
+   "text": "Three beers. Maybe four. That's all.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-case-bake-sale-cartel/driver/well-thats-nicer-thank-you-70152f",
+   "takes": 1,
+   "from": 1,
+   "text": "Well. That's nicer. Thank you.",
+   "ref": "cast:s-case-bake-sale-cartel",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-alley-prowler/driver/can-you-move-over-a-little-00ec5a",
+   "takes": 1,
+   "from": 1,
+   "text": "Can you move over a little? I was looking there.",
+   "ref": "cast:s-alley-prowler",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-case-bake-sale-cartel/driver/how-old-are-you-b24323",
+   "takes": 1,
+   "from": 1,
+   "text": "How old are you?",
+   "ref": "cast:s-case-bake-sale-cartel",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/are-you-the-one-that-shot-657d2a",
+   "takes": 1,
+   "from": 1,
+   "text": "Are you the one that shot that guy?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/that-shooting-before-was-that-you-2a8ad2",
+   "takes": 1,
+   "from": 1,
+   "text": "That shooting before. Was that you? My phone's been going off all day.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/hang-on-are-you-the-cop-9390d0",
+   "takes": 1,
+   "from": 1,
+   "text": "Hang on. Are you the cop from the thing? With the gun?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/are-you-the-one-that-ran-47180f",
+   "takes": 1,
+   "from": 1,
+   "text": "Are you the one that ran that guy over?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/did-you-hit-a-guy-with-af3c02",
+   "takes": 1,
+   "from": 1,
+   "text": "Did you hit a guy with your car today? That's what everybody's saying.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/is-that-the-car-is-that-050ddf",
+   "takes": 1,
+   "from": 1,
+   "text": "Is that the car? Is that the one you hit him with?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/was-that-your-dog-that-bit-2871ca",
+   "takes": 1,
+   "from": 1,
+   "text": "Was that your dog that bit that guy?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/is-the-dog-here-i-heard-e43357",
+   "takes": 1,
+   "from": 1,
+   "text": "Is the dog here? I heard about the dog.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/are-you-the-one-that-tased-0c4a74",
+   "takes": 1,
+   "from": 1,
+   "text": "Are you the one that tased that guy?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/somebody-got-tased-earlier-was-that-150994",
+   "takes": 1,
+   "from": 1,
+   "text": "Somebody got tased earlier. Was that you?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/hey-is-it-true-you-tased-04caf8",
+   "takes": 1,
+   "from": 1,
+   "text": "Hey, is it true you tased a guy today?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/are-you-the-one-that-sprayed-503149",
+   "takes": 1,
+   "from": 1,
+   "text": "Are you the one that sprayed that guy? They said he's still crying.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/whats-that-smell-is-that-pepper-b2d5c0",
+   "takes": 1,
+   "from": 1,
+   "text": "What's that smell? Is that pepper spray? Did you spray somebody?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/are-you-the-one-that-got-3146c0",
+   "takes": 1,
+   "from": 1,
+   "text": "Are you the one that got knocked out? It's on my phone.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/i-thought-you-got-hurt-didnt-65f3b1",
+   "takes": 1,
+   "from": 1,
+   "text": "I thought you got hurt. Didn't you get hurt?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/are-you-the-one-that-tased-8f01e0",
+   "takes": 1,
+   "from": 1,
+   "text": "Are you the one that tased the guy at the donut place?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/are-you-the-one-that-tased-a2376d",
+   "takes": 1,
+   "from": 1,
+   "text": "Are you the one that tased the guy at the Anchor? I was gonna go there tonight.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/are-you-the-one-that-tased-330d97",
+   "takes": 1,
+   "from": 1,
+   "text": "Are you the one that tased the guy in his underwear?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/did-you-tase-a-guy-in-3f750e",
+   "takes": 1,
+   "from": 1,
+   "text": "Did you tase a guy in the duck pond? In the water?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/was-that-you-at-the-corner-5b8461",
+   "takes": 1,
+   "from": 1,
+   "text": "Was that you at the corner store? With the taser?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/did-you-tase-somebody-at-the-403f96",
+   "takes": 1,
+   "from": 1,
+   "text": "Did you tase somebody at the bake sale? At the church?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/somebody-got-tased-at-the-laundromat-6c3ed7",
+   "takes": 1,
+   "from": 1,
+   "text": "Somebody got tased at the laundromat. Was that you?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/are-you-the-one-that-tased-3e3cdb",
+   "takes": 1,
+   "from": 1,
+   "text": "Are you the one that tased the guy at the gas station?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/my-cousins-at-the-motel-she-2997e6",
+   "takes": 1,
+   "from": 1,
+   "text": "My cousin's at the motel. She said a cop tased a guy. Was that you?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/are-you-the-one-that-tased-b74a87",
+   "takes": 1,
+   "from": 1,
+   "text": "Are you the one that tased the guy over a grill?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/was-that-you-at-the-bank-96303f",
+   "takes": 1,
+   "from": 1,
+   "text": "Was that you at the bank? With the ski masks?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/are-you-the-one-that-shot-7d906d",
+   "takes": 1,
+   "from": 1,
+   "text": "Are you the one that shot the guy at the gas station?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/were-you-at-that-thing-in-1f0855",
+   "takes": 1,
+   "from": 1,
+   "text": "Were you at that thing in the office park? I heard it from my house.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/okay-okay-im-gonna-keep-my-4c9ead",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay. Okay. I'm gonna keep my hands right here.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/huh-you-looked-taller-in-the-c0966b",
+   "takes": 1,
+   "from": 1,
+   "text": "Huh. You looked taller in the video.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/my-cousin-sent-it-to-me-5288a8",
+   "takes": 1,
+   "from": 1,
+   "text": "My cousin sent it to me. I watched it like nine times.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/huh-looked-like-you-4d7f59",
+   "takes": 1,
+   "from": 1,
+   "text": "Huh. Looked like you.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/theres-a-video-man-253300",
+   "takes": 1,
+   "from": 1,
+   "text": "There's a video, man.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/okay-thats-what-id-say-too-004f5f",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay. That's what I'd say, too.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/he-didnt-look-fine-e6b4b9",
+   "takes": 1,
+   "from": 1,
+   "text": "He didn't look fine.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/okay-im-just-asking-954f08",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay. I'm just asking.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/is-he-okay-good-5b6c9c",
+   "takes": 1,
+   "from": 1,
+   "text": "Is he? Okay. Good.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/no-that-was-another-unit-62c8c8",
+   "takes": 1,
+   "from": 1,
+   "text": "No. That was another unit.",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/hes-fine-hes-gonna-be-fine-a958e6",
+   "takes": 1,
+   "from": 1,
+   "text": "He's fine. He's gonna be fine.",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/can-you-do-these-a-little-84b5d4",
+   "takes": 1,
+   "from": 1,
+   "text": "Can you do these a little looser?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/my-nose-itches-of-course-it-69b433",
+   "takes": 1,
+   "from": 1,
+   "text": "My nose itches. Of course it does.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/so-who-gets-my-car-e46d48",
+   "takes": 1,
+   "from": 1,
+   "text": "So who gets my car?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/how-long-does-this-part-take-c451b3",
+   "takes": 1,
+   "from": 1,
+   "text": "How long does this part take?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/theyre-not-supposed-to-hurt-right-cebea1",
+   "takes": 1,
+   "from": 1,
+   "text": "They're not supposed to hurt, right?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/does-my-mom-have-to-know-c93b47",
+   "takes": 1,
+   "from": 1,
+   "text": "Does my mom have to know about this?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/ive-got-work-in-the-morning-f7a479",
+   "takes": 1,
+   "from": 1,
+   "text": "I've got work in the morning. What do I tell them?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/am-i-gonna-be-on-the-c10c66",
+   "takes": 1,
+   "from": 1,
+   "text": "Am I gonna be on the news?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/hey-my-hands-are-stuck-f29e71",
+   "takes": 1,
+   "from": 1,
+   "text": "Hey. My hands are stuck.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/are-these-yours-theyre-cold-397f95",
+   "takes": 1,
+   "from": 1,
+   "text": "Are these yours? They're cold.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/i-gotta-pee-like-right-now-e63e1a",
+   "takes": 1,
+   "from": 1,
+   "text": "I gotta pee. Like, right now.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/whos-got-my-beer-1980d6",
+   "takes": 1,
+   "from": 1,
+   "text": "Who's got my beer?",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/these-are-too-tight-man-1d59ef",
+   "takes": 1,
+   "from": 1,
+   "text": "These are too tight, man!",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 8
+  },
+  {
+   "to": "vox/driver/my-cousins-a-lawyer-5117cf",
+   "takes": 1,
+   "from": 1,
+   "text": "My cousin's a lawyer.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/enjoy-your-two-weeks-off-b4f78a",
+   "takes": 1,
+   "from": 1,
+   "text": "Enjoy your two weeks off.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/ill-be-out-by-breakfast-watch-6d4f32",
+   "takes": 1,
+   "from": 1,
+   "text": "I'll be out by breakfast. Watch.",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/dispatch/they-use-ninety-percent-of-our-21ce2d",
+   "takes": 1,
+   "from": 1,
+   "text": "They use ninety percent of our water, but they pay all the taxes. So, you know. Be nice.",
+   "ref": "voice:dispatch",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/dispatch/theyre-dancing-twelve-i-dont-think-e8a34e",
+   "takes": 1,
+   "from": 1,
+   "text": "They're dancing, Twelve. I don't think I'm gonna say anything.",
+   "ref": "voice:dispatch",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/dispatch/twelve-everybodys-water-just-came-back-742840",
+   "takes": 1,
+   "from": 1,
+   "text": "Twelve, everybody's water just came back on. There's people out in the street.",
+   "ref": "voice:dispatch",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/dispatch/twelve-the-data-centers-calling-somebody-0d07e5",
+   "takes": 1,
+   "from": 1,
+   "text": "Twelve, the data center's calling. Somebody's flying drones into the building.",
+   "ref": "voice:dispatch",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/dispatch/twelve-the-lights-just-went-out-bbd9ef",
+   "takes": 1,
+   "from": 1,
+   "text": "Twelve, the lights just went out down here. Is that you?",
+   "ref": "voice:dispatch",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/dispatch/twelve-weve-got-people-parking-on-21e5c6",
+   "takes": 1,
+   "from": 1,
+   "text": "Twelve, we've got people parking on the highway to watch. Do you need anything?",
+   "ref": "voice:dispatch",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/can-you-do-something-about-my-018e52",
+   "takes": 1,
+   "from": 1,
+   "text": "Can you do something about my shower?",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/dispatch-says-its-ninety-percent-88df96",
+   "takes": 1,
+   "from": 1,
+   "text": "Dispatch says it's ninety percent.",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/do-it-a1f689",
+   "takes": 1,
+   "from": 1,
+   "text": "Do it.",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/fine-open-them-dbd0d1",
+   "takes": 1,
+   "from": 1,
+   "text": "Fine. Open them.",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/give-me-the-rifle-5d8a74",
+   "takes": 1,
+   "from": 1,
+   "text": "Give me the rifle.",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/give-me-the-shotgun-060b27",
+   "takes": 1,
+   "from": 1,
+   "text": "Give me the shotgun.",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/go-unplug-it-ccc0e6",
+   "takes": 1,
+   "from": 1,
+   "text": "Go unplug it.",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/how-many-people-work-here-88c0a4",
+   "takes": 1,
+   "from": 1,
+   "text": "How many people work here?",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/how-much-water-does-this-place-cc764e",
+   "takes": 1,
+   "from": 1,
+   "text": "How much water does this place use?",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/i-brought-my-own-2362e1",
+   "takes": 1,
+   "from": 1,
+   "text": "I brought my own.",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/i-only-see-you-up-here-b955c3",
+   "takes": 1,
+   "from": 1,
+   "text": "I only see you up here.",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/ill-do-it-without-4f07de",
+   "takes": 1,
+   "from": 1,
+   "text": "I'll do it without.",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/is-all-the-data-gone-a34256",
+   "takes": 1,
+   "from": 1,
+   "text": "Is all the data gone?",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/is-this-where-all-our-water-7817d8",
+   "takes": 1,
+   "from": 1,
+   "text": "Is this where all our water goes?",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/its-bombing-its-own-computer-6d8ea2",
+   "takes": 1,
+   "from": 1,
+   "text": "It's bombing its own computer?",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/just-me-9be4bc",
+   "takes": 1,
+   "from": 1,
+   "text": "Just me.",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/leave-it-ill-shoot-them-451bd4",
+   "takes": 1,
+   "from": 1,
+   "text": "Leave it. I'll shoot them.",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/my-shower-drips-56cc86",
+   "takes": 1,
+   "from": 1,
+   "text": "My shower drips.",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/so-put-in-a-card-cbda80",
+   "takes": 1,
+   "from": 1,
+   "text": "So put in a card.",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/start-the-diesels-bbcbbd",
+   "takes": 1,
+   "from": 1,
+   "text": "Start the diesels.",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/take-the-towns-power-59579b",
+   "takes": 1,
+   "from": 1,
+   "text": "Take the town's power.",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/tell-them-youre-welcome-6fa49f",
+   "takes": 1,
+   "from": 1,
+   "text": "Tell them you're welcome.",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/thats-a-no-7ea3ed",
+   "takes": 1,
+   "from": 1,
+   "text": "That's a no.",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/thats-peoples-water-ca64f2",
+   "takes": 1,
+   "from": 1,
+   "text": "That's people's water.",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/then-unplug-it-d69cb5",
+   "takes": 1,
+   "from": 1,
+   "text": "Then unplug it.",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/what-do-you-even-do-here-83a52b",
+   "takes": 1,
+   "from": 1,
+   "text": "What do you even do here?",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/what-does-it-do-in-there-42e34d",
+   "takes": 1,
+   "from": 1,
+   "text": "What does it do in there, anyway?",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/what-happens-if-this-place-goes-14ef6a",
+   "takes": 1,
+   "from": 1,
+   "text": "What happens if this place goes down?",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/whod-want-to-fly-drones-into-e9e434",
+   "takes": 1,
+   "from": 1,
+   "text": "Who'd want to fly drones into this?",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/you-okay-cb402a",
+   "takes": 1,
+   "from": 1,
+   "text": "You okay?",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/s-real-drone-shoplifters/driver/thats-my-hair-thats-my-hair-3eaffa",
+   "takes": 1,
+   "from": 1,
+   "text": "That's my hair! That's my hair!",
+   "ref": "cast:s-real-drone-shoplifters",
+   "how": "shouting, panicked, out of breath, running",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-real-drone-shoplifters/driver/youre-making-it-tighter-c6acb3",
+   "takes": 1,
+   "from": 1,
+   "text": "You're making it tighter!",
+   "ref": "cast:s-real-drone-shoplifters",
+   "how": "shouting, panicked, out of breath, running",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-real-drone-shoplifters-extra1/driver/ow-thats-me-that-parts-me-c947c3",
+   "takes": 1,
+   "from": 1,
+   "text": "Ow! That's me! That part's me!",
+   "ref": "cast:s-real-drone-shoplifters-extra1",
+   "how": "shouting, panicked, out of breath, running",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-real-drone-shoplifters-extra1/driver/pull-the-net-lorna-the-net-14dc80",
+   "takes": 1,
+   "from": 1,
+   "text": "Pull the net, Lorna! The net!",
+   "ref": "cast:s-real-drone-shoplifters-extra1",
+   "how": "shouting, panicked, out of breath, running",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-real-drone-shoplifters/driver/why-am-i-spinning-keith-why-8d4b59",
+   "takes": 1,
+   "from": 1,
+   "text": "Why am I spinning? Keith! Why am I spinning?",
+   "ref": "cast:s-real-drone-shoplifters",
+   "how": "shouting, panicked, out of breath, running",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-real-drone-shoplifters/driver/other-way-other-way-2ea59c",
+   "takes": 1,
+   "from": 1,
+   "text": "Other way! Other way!",
+   "ref": "cast:s-real-drone-shoplifters",
+   "how": "shouting, panicked, out of breath, running",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-real-drone-shoplifters-extra1/driver/im-gonna-be-sick-lorna-im-278fb7",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm gonna be sick! Lorna, I'm gonna be sick!",
+   "ref": "cast:s-real-drone-shoplifters-extra1",
+   "how": "shouting, panicked, out of breath, running",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-real-drone-shoplifters-extra1/driver/slow-down-slow-down-e21360",
+   "takes": 1,
+   "from": 1,
+   "text": "Slow down! Slow down!",
+   "ref": "cast:s-real-drone-shoplifters-extra1",
+   "how": "shouting, panicked, out of breath, running",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-real-drone-shoplifters/driver/where-are-you-taking-me-5f4d68",
+   "takes": 1,
+   "from": 1,
+   "text": "Where are you taking me?",
+   "ref": "cast:s-real-drone-shoplifters",
+   "how": "shouting, panicked, out of breath, running",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-real-drone-shoplifters/driver/my-shirts-coming-up-keith-ba0a13",
+   "takes": 1,
+   "from": 1,
+   "text": "My shirt's coming up! Keith!",
+   "ref": "cast:s-real-drone-shoplifters",
+   "how": "shouting, panicked, out of breath, running",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-real-drone-shoplifters-extra1/driver/not-the-legs-not-the-legs-09df3e",
+   "takes": 1,
+   "from": 1,
+   "text": "Not the legs! Not the legs!",
+   "ref": "cast:s-real-drone-shoplifters-extra1",
+   "how": "shouting, panicked, out of breath, running",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-real-drone-shoplifters-extra1/driver/ow-thats-a-road-thats-a-b05cd4",
+   "takes": 1,
+   "from": 1,
+   "text": "Ow! That's a road! That's a road!",
+   "ref": "cast:s-real-drone-shoplifters-extra1",
+   "how": "shouting, panicked, out of breath, running",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-real-drone-shoplifters/driver/is-that-your-foot-3dded4",
+   "takes": 1,
+   "from": 1,
+   "text": "Is that your foot?",
+   "ref": "cast:s-real-drone-shoplifters",
+   "how": "shouting, panicked, out of breath, running",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-real-drone-shoplifters/driver/get-your-foot-off-my-ass-2cfe6d",
+   "takes": 1,
+   "from": 1,
+   "text": "Get your foot off my ass!",
+   "ref": "cast:s-real-drone-shoplifters",
+   "how": "shouting, panicked, out of breath, running",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-real-drone-shoplifters-extra1/driver/are-you-standing-on-me-928b0a",
+   "takes": 1,
+   "from": 1,
+   "text": "Are you standing on me?",
+   "ref": "cast:s-real-drone-shoplifters-extra1",
+   "how": "shouting, panicked, out of breath, running",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-real-drone-shoplifters-extra1/driver/my-back-lorna-my-back-f2a974",
+   "takes": 1,
+   "from": 1,
+   "text": "My back! Lorna, my back!",
+   "ref": "cast:s-real-drone-shoplifters-extra1",
+   "how": "shouting, panicked, out of breath, running",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-real-drone-shoplifters/driver/now-im-in-it-now-im-86c665",
+   "takes": 1,
+   "from": 1,
+   "text": "Now I'm in it! Now I'm in it!",
+   "ref": "cast:s-real-drone-shoplifters",
+   "how": "shouting, panicked, out of breath, running",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-real-drone-shoplifters/driver/who-turned-the-lights-off-f14ce9",
+   "takes": 1,
+   "from": 1,
+   "text": "Who turned the lights off?",
+   "ref": "cast:s-real-drone-shoplifters",
+   "how": "shouting, panicked, out of breath, running",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-real-drone-shoplifters-extra1/driver/its-on-me-its-on-me-786562",
+   "takes": 1,
+   "from": 1,
+   "text": "It's on me! It's on me!",
+   "ref": "cast:s-real-drone-shoplifters-extra1",
+   "how": "shouting, panicked, out of breath, running",
+   "tries": 8
+  },
+  {
+   "to": "cast/s-real-drone-shoplifters-extra1/driver/lorna-lorna-whered-you-go-7f30ff",
+   "takes": 1,
+   "from": 1,
+   "text": "Lorna? Lorna, where'd you go?",
+   "ref": "cast:s-real-drone-shoplifters-extra1",
+   "how": "shouting, panicked, out of breath, running",
+   "tries": 8
+  },
+  {
+   "to": "vox/dispatch/twelve-the-mayor-says-you-hit-4fb13f",
+   "takes": 1,
+   "from": 1,
+   "text": "Twelve, the mayor says you hit his building. He was in it.",
+   "ref": "voice:dispatch",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "vox/dispatch/k9-unit-9-i-had-a-e89132",
+   "takes": 1,
+   "from": 1,
+   "text": "K9 Unit 9: I had a donut.",
+   "ref": "voice:dispatch",
+   "how": "",
+   "tries": 5,
+   "calm": true,
+   "hear": [
+    "K9 Unit 9, I had a donut.",
+    "Canine Unit 9. I had a donut.",
+    "K-9 unit nine, I had a doughnut."
+   ]
+  },
+  {
+   "to": "cast/medic/medic/none-of-thats-on-the-road-0b7faf",
+   "takes": 1,
+   "from": 1,
+   "text": "None of that's on the road.",
+   "ref": "cast:medic",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/medic/medic/im-writing-down-parked-86a632",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm writing down parked.",
+   "ref": "cast:medic",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/medic/medic/one-wheel-on-the-road-this-bfba87",
+   "takes": 1,
+   "from": 1,
+   "text": "One wheel on the road this time.",
+   "ref": "cast:medic",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/medic/medic/im-writing-down-four-82571f",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm writing down four.",
+   "ref": "cast:medic",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/medic/medic/two-wheels-on-the-road-this-43a75a",
+   "takes": 1,
+   "from": 1,
+   "text": "Two wheels on the road this time.",
+   "ref": "cast:medic",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/medic/medic/three-wheels-you-were-so-close-4fd86e",
+   "takes": 1,
+   "from": 1,
+   "text": "Three wheels. You were so close.",
+   "ref": "cast:medic",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/medic/medic/thats-the-whole-street-youre-parked-732425",
+   "takes": 1,
+   "from": 1,
+   "text": "That's the whole street you're parked in.",
+   "ref": "cast:medic",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/medic/medic/im-writing-down-half-f17858",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm writing down half.",
+   "ref": "cast:medic",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  },
+  {
+   "to": "cast/medic/medic/stand-em-up-well-go-round-22ab1e",
+   "takes": 1,
+   "from": 1,
+   "text": "Stand 'em up. We'll go round.",
+   "ref": "cast:medic",
+   "how": "",
+   "tries": 5,
+   "calm": true
+  }
+ ]
+}

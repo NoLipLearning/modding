@@ -142,7 +142,7 @@
     "yelled": ["I'm not deaf.", "We don't yell here.", "Does your mother know you talk like that?"],
     "calmOk": [
       "Alright, dear.",
-      "You have good manners. Eventually.",
+      "Well. That's nicer. Thank you.",
       "Let me sit down, and then we'll talk."
     ],
     "calmMeh": [
@@ -155,7 +155,7 @@
       "That's fair. That's a fair point.",
       "Alright. She can keep her table."
     ],
-    "explainNo": ["You don't understand how this works.", "That's not how it's done here.", "You're young."]
+    "explainNo": ["You don't understand how this works.", "That's not how it's done here.", "How old are you?"]
   },
   "civilians": {
     "clerk": {

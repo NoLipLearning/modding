@@ -1087,7 +1087,7 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I'm not driving. I'm waiting.",
+              "say": "I'm not driving. I'm stopped. See?",
               "acting": "deadpan, shake"
             },
             {

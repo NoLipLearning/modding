@@ -63,7 +63,7 @@ test('a challenge uses existing temperament without changing story state or draw
   const q = nextReaction(d, 3, 2, { ask: 'callout:car' })!;
   expect(q.finish).toBe('panicked');
   d.reaction = q;
-  const reply = nextReaction(d, 5.25, 1.5, { line: "Alright. It's borrowed. Long-term.." })!;
+  const reply = nextReaction(d, 5.25, 1.5, { line: "Alright. It's borrowed. I'm giving it back." })!;
   expect(reply.name).toBe('panicked');
   expect(reply.finish).toBe('guilty');
   expect(reply.previous?.name).toBe('frozen');

@@ -94,7 +94,7 @@
       "I'm not hurting anybody.",
       "I was about to leave.",
       "This is a public alley.",
-      "You're standing where I was looking."
+      "Can you move over a little? I was looking there."
     ],
     "stall": [
       "Let me just check that last one.",
@@ -1069,7 +1069,7 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Mine. Mostly.",
+              "say": "Mine. Most of it's mine.",
               "acting": "evasive"
             }
           ],

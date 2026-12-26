@@ -1,3 +1,4 @@
+import { deedOf, HEARD_MAX, type Deed, type HeardOf } from './dialogue/heardOf';
 import { moveFleet } from './fleet';
 import { moveMess } from './mess';
 import { PASSING, STOP_CAR } from './points';
@@ -129,6 +130,9 @@ export type ShiftCall = {
    * recordings: a player who joins later must still hear the same after-call radio.
    */
   happened?: Happened[];
+  /** What people will have heard about it, and whether somebody has brought it up (dialogue/heardOf.ts). */
+  deed?: Deed;
+  broughtUp?: true;
   /** The first-shift call is set up to be easy and funny: a pinned driver, always compliant. */
   pinned?: { personality: string; record: string };
   /** A pursuit to stop with a spike strip: it plays out on the patrol map (see `pursuit.ts`). */
@@ -912,6 +916,13 @@ const noDog = (shift: Shift): boolean =>
 const noAsking = (shift: Shift): boolean =>
   !!shift.opts.firstShift || !!shift.opts.tutorial || shift.calls.some((c) => c.k9Asked);
 
+/** The latest thing they did that nobody has brought up yet, for somebody at the next call. */
+function heardFrom(shift: Shift): { heardOf?: HeardOf } {
+  if (shift.calls.filter((c) => c.broughtUp).length >= HEARD_MAX) return {};
+  const c = shift.calls.filter((x) => x.deed && !x.broughtUp).at(-1);
+  return c ? { heardOf: { deed: c.deed!, call: c.incidentId, n: c.n } } : {};
+}
+
 function startCall(shift: Shift, c: ShiftCall): void {
   const tut = shift.opts.tutorial?.id === c.incidentId ? shift.opts.tutorial : undefined;
   const inc = tut ?? shift.opts.incidents.find((i) => i.id === c.incidentId)!;
@@ -924,6 +935,7 @@ function startCall(shift: Shift, c: ShiftCall): void {
     driverMode: tut ? 'asHappened' : c.pinned ? 'comply' : (shift.opts.driverMode ?? 'random'),
     twists: tut || c.pinned ? 'none' : (shift.opts.twists ?? 'random'),
     ...(c.pinned ? { personality: c.pinned.personality, record: c.pinned.record } : {}),
+    ...(tut ? {} : heardFrom(shift)),
     ...(c.site ? { siteDef: c.site } : { site: c.siteId }),
     ...(shift.opts.mods?.length ? { mods: shift.opts.mods } : {}),
     ...(equipmentOf(shift.opts) ? { equipment: equipmentOf(shift.opts)! } : {}),
@@ -981,6 +993,11 @@ function closeCall(shift: Shift): void {
   if (w.told) shift.patrol.told = w.told;
   moveMess(w, shift.patrol);
   noteWhatHappened(c);
+  const deed = deedOf(w);
+  if (deed) c.deed = deed;
+  // He never got round to it: the next one may.
+  const from = shift.calls.find((x) => x.n === w.opts.heardOf?.n);
+  if (from && w.scene?.heard) from.broughtUp = true;
   c.result = {
     grade: review.grade,
     score: review.score,

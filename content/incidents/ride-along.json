@@ -245,7 +245,7 @@
           "near": "{smell}"
         },
         "callout": "I can smell it on you. How much have you had?",
-        "confess": ["Okay. {truth}. But I'm fine to drive. Mostly.", "{truth}. It was a long day, man."]
+        "confess": ["Okay. {truth}. But I'm fine to drive.", "{truth}. It was a long day, man."]
       },
       {
         "id": "stash",
@@ -263,7 +263,7 @@
         "callout": "Nothing, huh? Then what's this in your jacket?",
         "confess": [
           "That's... not mine. Okay, it's mine.",
-          "Those are for my back. Prescription. From a guy."
+          "Those are for my back. My buddy gets them for me."
         ]
       }
     ],

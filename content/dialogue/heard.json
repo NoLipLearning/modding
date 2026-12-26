@@ -1,0 +1,131 @@
+{
+  "spots": {
+    "aftermath-drive-through": ["chase"],
+    "aftermath-gnomes": ["why_7"],
+    "bake-sale": ["who_11"],
+    "case-bake-sale-cartel": ["ask_3"],
+    "case-chiefs-parking-spot": ["who_1", "party"],
+    "case-complaint-unit-12": ["sit"],
+    "case-do-not-disturb": ["out_7"],
+    "case-last-cruller": ["join"],
+    "case-mailbox-bandit": ["main"],
+    "case-pump-three": ["openB_2"],
+    "drunk-disorderly": ["main_7"],
+    "free-refill": ["until"],
+    "grill-incident": ["main_6"],
+    "motel-noise": ["open2_7"],
+    "noise-complaint": ["main_3", "guest_9z"],
+    "pump-dispute": ["openA_2"],
+    "shoplifter": ["main", "pick"],
+    "stuck-at-crossing": ["wait_2"],
+    "test-drive": ["three_7"],
+    "traffic-stop": [
+      "patrol_5",
+      "light",
+      "light_6",
+      "license_9",
+      "stop",
+      "what_5",
+      "story_4",
+      "lake_2",
+      "car_2",
+      "plate_8"
+    ]
+  },
+  "asks": {
+    "shot": [
+      "Are you the one that shot that guy?",
+      "That shooting before. Was that you? My phone's been going off all day.",
+      "Hang on. Are you the cop from the thing? With the gun?"
+    ],
+    "car": [
+      "Are you the one that ran that guy over?",
+      "Did you hit a guy with your car today? That's what everybody's saying.",
+      "Is that the car? Is that the one you hit him with?"
+    ],
+    "dog": ["Was that your dog that bit that guy?", "Is the dog here? I heard about the dog."],
+    "tased": [
+      "Are you the one that tased that guy?",
+      "Somebody got tased earlier. Was that you?",
+      "Hey, is it true you tased a guy today?"
+    ],
+    "sprayed": [
+      "Are you the one that sprayed that guy? They said he's still crying.",
+      "What's that smell? Is that pepper spray? Did you spray somebody?"
+    ],
+    "hurt": [
+      "Are you the one that got knocked out? It's on my phone.",
+      "I thought you got hurt. Didn't you get hurt?"
+    ]
+  },
+  "places": {
+    "tased": [
+      {
+        "calls": ["donut-heist", "free-refill", "case-last-cruller"],
+        "say": "Are you the one that tased the guy at the donut place?"
+      },
+      {
+        "calls": ["bar-fight", "drunk-disorderly", "case-karaoke-night"],
+        "say": "Are you the one that tased the guy at the Anchor? I was gonna go there tonight."
+      },
+      { "calls": ["park-streaker"], "say": "Are you the one that tased the guy in his underwear?" },
+      { "calls": ["case-duck-pond-accords"], "say": "Did you tase a guy in the duck pond? In the water?" },
+      {
+        "calls": ["shoplifter", "case-mailbox-bandit"],
+        "say": "Was that you at the corner store? With the taser?"
+      },
+      {
+        "calls": ["bake-sale", "case-bake-sale-cartel"],
+        "say": "Did you tase somebody at the bake sale? At the church?"
+      },
+      { "calls": ["spin-cycle"], "say": "Somebody got tased at the laundromat. Was that you?" },
+      {
+        "calls": ["pump-dispute", "case-pump-three", "gas-station-armed", "robbery-in-progress"],
+        "say": "Are you the one that tased the guy at the gas station?"
+      },
+      {
+        "calls": ["motel-noise", "checkout-time", "room-four", "case-do-not-disturb"],
+        "say": "My cousin's at the motel. She said a cop tased a guy. Was that you?"
+      },
+      { "calls": ["grill-incident"], "say": "Are you the one that tased the guy over a grill?" }
+    ],
+    "shot": [
+      { "calls": ["bank-heist"], "say": "Was that you at the bank? With the ski masks?" },
+      {
+        "calls": ["gas-station-armed", "robbery-in-progress"],
+        "say": "Are you the one that shot the guy at the gas station?"
+      },
+      {
+        "calls": ["cartel-shootout"],
+        "say": "Were you at that thing in the office park? I heard it from my house."
+      }
+    ]
+  },
+  "answers": [
+    {
+      "label": "That was me",
+      "say": "Yeah. That was me.",
+      "fear": 8,
+      "replies": [
+        "Okay. Okay. I'm gonna keep my hands right here.",
+        "Huh. You looked taller in the video.",
+        "My cousin sent it to me. I watched it like nine times."
+      ],
+      "hurt": [1, 2]
+    },
+    {
+      "label": "That was another unit",
+      "say": "No. That was another unit.",
+      "anger": 2,
+      "replies": ["Huh. Looked like you.", "There's a video, man.", "Okay. That's what I'd say, too."],
+      "hurt": [0, 1, 2]
+    },
+    {
+      "label": "He's fine",
+      "say": "He's fine. He's gonna be fine.",
+      "fear": 4,
+      "replies": ["He didn't look fine.", "Okay. I'm just asking.", "Is he? Okay. Good."],
+      "hurt": []
+    }
+  ]
+}

@@ -81,12 +81,13 @@ describe('nobody is called the wrong he or she', () => {
     const wrong = strings(cartel.civilians!.map((c) => [c.say, c.gag]))
       .map(([, t]) => t)
       .filter((t) => /\b(he|him|his|boy|guy)\b/i.test(t));
-    // Two talk about somebody who isn't there, the others are about themselves.
+    // Two talk about somebody who isn't there, one about the officer, the others are about themselves.
     expect(wrong.sort()).toEqual([
       'A bystander announces he does not consent to the sidewalk.',
       'A man in a puffer vest tries to pitch everyone on his coin.',
       "Bro, my cousin put in four hundred bucks. Ask me what he's got now.",
       "He's not picking up. I've called him like four times.",
+      "Okay, so I'm here with an officer. He's, um. He's just standing there.",
     ]);
   });
 });
