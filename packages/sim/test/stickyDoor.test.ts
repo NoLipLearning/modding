@@ -8,6 +8,8 @@ import donutJson from '../../../content/levels/donut-shop.json';
 import motelJson from '../../../content/levels/motel-room.json';
 import lobbyJson from '../../../content/levels/station-lobby.json';
 import bankJson from '../../../content/levels/bank.json';
+import courthouseJson from '../../../content/levels/courthouse.json';
+import jailJson from '../../../content/levels/jail.json';
 import cartelJson from '../../../content/levels/cartel-yard.json';
 import houseCallJson from '../../../content/incidents/barricaded-man.json';
 import { addOfficer, createWorld, emptyInput, useHint, stepAll, type World } from '../src/index';
@@ -18,7 +20,19 @@ import { WEDGE_S } from '../src/stickyDoors';
  * let it always be able to play by yourself").
  */
 const cat = buildCatalog(
-  [route9Json, apartmentJson, houseJson, donutJson, motelJson, lobbyJson, bankJson, cartelJson, hoodJson],
+  [
+    route9Json,
+    apartmentJson,
+    houseJson,
+    donutJson,
+    motelJson,
+    lobbyJson,
+    bankJson,
+    courthouseJson,
+    jailJson,
+    cartelJson,
+    hoodJson,
+  ],
   [houseCallJson],
 );
 const call: Incident = cat.incidents[0]!;

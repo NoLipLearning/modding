@@ -7,6 +7,7 @@ import { CAR_HALF, collideCars, newCar } from './vehicle';
 import { pursuitYield } from './pursuit';
 import { CAR_SCARE_SPEED, noteNoise, reactStep } from './crowd';
 import { reeling } from './carHit';
+import { offPost, postStep } from './residents';
 import { walkerId } from './raycast';
 import { lifeDisturbed, lifeStep, walksOf } from './brain/life';
 import { DT, type Vehicle, type Walker, type World } from './types';
@@ -647,6 +648,11 @@ export function updateWalkers(world: World): void {
   for (const [wi, w] of world.walkers.entries()) {
     if (w.down) {
       delete w.react;
+      offPost(w);
+      continue;
+    }
+    if (w.post) {
+      if (!reeling(world, walkerId(wi))) postStep(world, w);
       continue;
     }
     // Wherever last tick's step, scare or dodge put them: not in a car.

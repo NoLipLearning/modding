@@ -1491,8 +1491,8 @@
    "maxZ": -115.2
   },
   {
-   "minX": 16.4,
-   "maxX": 19.6,
+   "minX": 43.4,
+   "maxX": 46.6,
    "minZ": -137.6,
    "maxZ": -136
   },
@@ -1581,8 +1581,8 @@
    "maxZ": -137.75
   },
   {
-   "minX": 55.75,
-   "maxX": 56.25,
+   "minX": 59.95,
+   "maxX": 60.45,
    "minZ": -138.25,
    "maxZ": -137.75
   },
@@ -5151,7 +5151,7 @@
   },
   {
    "center": {
-    "x": 18,
+    "x": 45,
     "y": 0.55,
     "z": -136.8
    },
@@ -5346,7 +5346,7 @@
   },
   {
    "center": {
-    "x": 56,
+    "x": 60.2,
     "y": 1.45,
     "z": -138
    },
@@ -8599,7 +8599,7 @@
   {
    "kind": "tree",
    "pos": {
-    "x": 56,
+    "x": 60.2,
     "y": 0,
     "z": -138
    },
@@ -12894,13 +12894,6 @@
    "h": 0.7
   },
   {
-   "x": 55,
-   "z": -150,
-   "rx": 4,
-   "rz": 6,
-   "h": 0.96
-  },
-  {
    "x": -74,
    "z": 49,
    "rx": 9,
@@ -13515,6 +13508,26 @@
     "z": -153
    },
    "address": "Petty Cash Credit Union, Market St",
+   "district": "market"
+  },
+  {
+   "id": "courthouse",
+   "level": "courthouse",
+   "at": {
+    "x": 11,
+    "z": -152
+   },
+   "address": "Municipal Court, Market St",
+   "district": "market"
+  },
+  {
+   "id": "jail",
+   "level": "jail",
+   "at": {
+    "x": 50.3,
+    "z": -152
+   },
+   "address": "Paid Leave County Jail, Market St",
    "district": "market"
   },
   {
@@ -15277,20 +15290,35 @@
     "minZ": -152,
     "maxZ": -141
    },
-   "h": 5,
+   "h": 5.6,
    "facing": "n",
-   "wall": 14205336,
-   "trim": 11025201,
+   "wall": 15326400,
+   "trim": 14207908,
    "floors": 1,
-   "sign": "NIGHT COURT",
-   "signGlow": 16769962,
-   "sub": "TENNIS SUPPLY",
-   "awning": [
-    11025201,
-    16769962
-   ],
    "parapet": "flat",
-   "windows": "lit"
+   "windows": "own",
+   "hollow": true,
+   "door": 19.5
+  },
+  {
+   "area": {
+    "minX": 50.3,
+    "maxX": 59.7,
+    "minZ": -152,
+    "maxZ": -141
+   },
+   "h": 4.4,
+   "facing": "n",
+   "wall": 12170926,
+   "trim": 3294042,
+   "floors": 1,
+   "sign": "PAID LEAVE COUNTY JAIL",
+   "signGlow": 16769962,
+   "sub": "WALK-INS WELCOME",
+   "parapet": "flat",
+   "windows": "own",
+   "hollow": true,
+   "door": 52.85
   },
   {
    "area": {
@@ -17069,7 +17097,7 @@
   {
    "kind": "marketCart",
    "at": {
-    "x": 18,
+    "x": 45,
     "z": -136.8
    },
    "color": 11025201
@@ -17127,8 +17155,8 @@
   {
    "kind": "crates",
    "at": {
-    "x": 52,
-    "z": -137
+    "x": 48.6,
+    "z": -139.8
    }
   },
   {

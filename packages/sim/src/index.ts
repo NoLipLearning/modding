@@ -345,6 +345,7 @@ export * from './longGuns';
 export * from './beanbag';
 export * from './pacing';
 export * from './sights';
+export { RESIDENTS } from './residents';
 export { STREET_LINES, streetSlot, streetTalk, streetVoice } from './streetTalk';
 export { COP_LINES } from './copBarks';
 export * from './aftermath';

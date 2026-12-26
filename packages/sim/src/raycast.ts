@@ -23,6 +23,7 @@ import { partLost } from './limbs';
 import { tripping } from './trip';
 import { applyT, forwardKinematics, hitVolumes, POSES, type HitVolume, type Skeleton } from './skeleton';
 import type { Driver, Frame, World } from './types';
+import { postBody } from './residents';
 import { ragdollSkeleton } from './ragdoll/skeleton';
 
 export type RayHit =
@@ -395,7 +396,11 @@ export function raycast(
     world.walkers.forEach((w, i) => {
       const limp = bodyOf(world, walkerId(i));
       if (w.down && !limp) return;
-      const skel = limp ?? forwardKinematics(POSES.idle, w.pos, w.yaw);
+      const skel =
+        limp ??
+        (w.post
+          ? forwardKinematics(postBody(world.level, w), { ...w.pos, y: w.pos.y + (w.up ?? 0) }, w.yaw)
+          : forwardKinematics(POSES.idle, w.pos, w.yaw));
       const h = meetBody(skel, big, origin, rd, best?.dist ?? maxDist);
       if (h) best = { kind: 'civilian', id: walkerId(i), ...h };
     });

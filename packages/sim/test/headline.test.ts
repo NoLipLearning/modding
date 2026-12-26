@@ -8,6 +8,8 @@ import donutJson from '../../../content/levels/donut-shop.json';
 import motelJson from '../../../content/levels/motel-room.json';
 import lobbyJson from '../../../content/levels/station-lobby.json';
 import bankJson from '../../../content/levels/bank.json';
+import courthouseJson from '../../../content/levels/courthouse.json';
+import jailJson from '../../../content/levels/jail.json';
 import cartelJson from '../../../content/levels/cartel-yard.json';
 import hoodJson from '../../../content/levels/neighborhood.json';
 import trafficJson from '../../../content/incidents/traffic-stop.json';
@@ -145,6 +147,8 @@ describe('dispatch banter', () => {
           motelJson,
           lobbyJson,
           bankJson,
+          courthouseJson,
+          jailJson,
           cartelJson,
           hoodJson,
         ],

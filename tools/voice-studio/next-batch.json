@@ -131775,6 +131775,104 @@
    "k": "civilian/that-wasnt-us-put-down-that-9fbf7d",
    "t": "That wasn't us. Put down that was him.",
    "how": "quick, guilty"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/ive-got-a-lunch-everybodys-guilty-74c6fe",
+   "t": "I've got a lunch. Everybody's guilty until one.",
+   "how": "an old judge, bored, dry"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/next-who-brought-the-fish-cc1ff7",
+   "t": "Next. Who brought the fish?",
+   "how": "an old judge, bored, dry"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/not-in-here-theres-a-bowl-567eba",
+   "t": "Not in here. There's a bowl.",
+   "how": "an old judge, bored, dry, suddenly frightened"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/recess-recess-2d118b",
+   "t": "Recess! Recess!",
+   "how": "an old judge, bored, dry, suddenly frightened"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/it-was-one-fish-it-was-524d06",
+   "t": "It was one fish. It was a gift.",
+   "how": "a defendant, sheepish"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/ill-plead-ill-plead-c745d9",
+   "t": "I'll plead! I'll plead!",
+   "how": "a defendant, sheepish, suddenly frightened"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/i-came-in-to-use-the-d1911d",
+   "t": "I came in to use the bathroom. That was Tuesday.",
+   "how": "a juror, tired of it"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/im-ninety-four-what-are-they-38c9f3",
+   "t": "I'm ninety-four. What are they on, forty-one?",
+   "how": "waiting her turn, fed up"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/dropping-off-or-picking-up-71ea83",
+   "t": "Dropping off or picking up?",
+   "how": "a front desk clerk, flat and polite"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/whoa-whoa-im-a-temp-2ed92a",
+   "t": "Whoa, whoa. I'm a temp.",
+   "how": "a front desk clerk, flat and polite, suddenly frightened"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/hey-how-do-i-get-the-3f171b",
+   "t": "Hey. How do I get the one with the TV?",
+   "how": "at the bars, hopeful"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/the-ducks-mine-i-did-the-699fef",
+   "t": "The duck's mine. I did the duck.",
+   "how": "an old man, quietly proud"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/no-i-got-out-monday-im-e2258b",
+   "t": "No, I got out Monday. I'm just finishing the season.",
+   "how": "relaxed, watching TV"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/okay-okay-take-the-fish-0c9f0c",
+   "t": "Okay, okay! Take the fish!",
+   "how": "relaxed, watching TV, suddenly frightened"
   }
  ]
 }

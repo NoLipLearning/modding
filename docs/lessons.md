@@ -332,3 +332,6 @@ costs you time, in the form "do this, because that happened".
   anything it does not name is dropped (the rammer's sparks and steam, Dec 26). The rules tests can't see that; film it.
 - Read the `qa` result on the pull request's newest commit in the same step as the merge. The five-man pile (#544) was merged while its check was
   still running, with four parts already red, and had to come straight back out.
+- A room's wall that faces away from the sun gets dotted stripes on its inner side by day (its own shadow lands right on it). Hide a thin sheet
+  inside the wall: `shade()` in `render/roomKit.ts`. And a building placed in the town has to be added to the hand lists of levels in about
+  26 test files (search for `levels/bank`), or they all fail with "which doesn't exist" (the courthouse, Dec 26).

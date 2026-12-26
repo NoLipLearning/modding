@@ -28,6 +28,7 @@ import {
   walkerId,
   walkerIndex,
   walkerWho,
+  RESIDENTS,
   streetSlot,
   type Frame,
   type Look,
@@ -38,6 +39,7 @@ import type { NightLook } from './render/style';
 import { lookFrom } from './render/faceRig';
 import { officerLook } from './render/officerLooks';
 import { prebuild } from './render/sculpt';
+import { judgeCollar } from './render/courtKit';
 import { createHumanView, NECK, type HumanColors, type HumanView } from './render/humanView';
 import type { LifeInput } from './render/life';
 import { dressPilot, pilotPose } from './render/fpvPilot';
@@ -189,6 +191,9 @@ function nameTag(text: string): THREE.Sprite {
   sprite.renderOrder = 10;
   return sprite;
 }
+
+/** How far off somebody sitting indoors is drawn (m): across the street and through the window, no more. */
+const RESIDENTS_SEEN = 40;
 
 /** How long a hit shows on the face of somebody who is on their feet (again). */
 const SORE_S = 1.5;
@@ -1172,7 +1177,9 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       walkerBlendT = f.t;
       while (walkers.length < ws.length) {
         // Passers-by are dressed by hand (`streetLook`), the same for everyone who sees them.
-        const h = createHumanView(streetLook(walkers.length), scene);
+        const who = ws[walkers.length]!.who;
+        const h = createHumanView(who ? RESIDENTS[who]!.look : streetLook(walkers.length), scene);
+        if (who === 'judge') h.pivots.spine?.add(judgeCollar());
         h.gun.visible = h.phone.visible = h.knife.visible = false;
         walkers.push(h);
       }
@@ -1181,9 +1188,12 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         // Passers-by look at you as they come by, and at whatever is going on near them.
         const eyes = attention.passing(`c:${walkerId(i)}`, f.t, 401 + i);
         // Up on the stretcher, or gone with it.
-        h.root.position.set(w.pos.x, groundY(w.pos.x, w.pos.z) + (w.ride ?? 0), w.pos.z);
+        h.root.position.set(w.pos.x, groundY(w.pos.x, w.pos.z) + (w.ride ?? w.up ?? 0), w.pos.z);
         h.root.rotation.set(0, w.yaw, 0);
-        h.root.visible = (w.ride ?? 0) > -5;
+        // The people in the courthouse and the jail are behind walls until you are nearly there.
+        h.root.visible =
+          (w.ride ?? 0) > -5 &&
+          (!w.who || Math.hypot(w.pos.x - camera.position.x, w.pos.z - camera.position.z) < RESIDENTS_SEEN);
         // A passer-by who was hit lies where they fell; the rest walk with the live cycle (knees, arms).
         let pose: readonly number[] = w.ride ? ON_COT : POSES.down;
         if (w.down || w.body) delete walkerBlend[i];
@@ -1209,7 +1219,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           eyes,
           holding: h.phone.visible,
           face: w.down || w.body ? lyingFace(walkerWho(i), f.t) : soreFace(walkerWho(i), f),
-          slot: streetSlot(i),
+          slot: streetSlot(i, w.who),
         });
       });
       // Traffic drivers sit in the driver's seat (same spot as the suspect's in the stopped sedan).

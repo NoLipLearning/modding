@@ -38,6 +38,7 @@ import { EN_ROUTE_UPDATES, enRouteLine } from './drives';
 import { FILL_AFTER, fillLine, toneOf, toneOptions } from './laughs';
 import { callKind, districtOf, paceOptions } from './pacing';
 import { updateSights, type SightNow } from './sights';
+import { spawnResidents } from './residents';
 import { streetSlot, streetTalk, type StreetState } from './streetTalk';
 import { AFTERMATH_KIND, aftermathCall } from './aftermath';
 import {
@@ -332,6 +333,7 @@ export function createShift(level: Level, opts: ShiftOpts): Shift {
   // Everyone starts the shift looking at the car they are about to get into.
   for (const o of patrol.officers) o.yaw = wrapAngle(Math.atan2(-(carAt.x - o.pos.x), -(carAt.z - o.pos.z)));
   spawnAmbient(patrol, TRAFFIC_CARS[time], PEDESTRIANS[time]);
+  spawnResidents(patrol);
   const first = !!opts.firstShift;
   const shift: Shift = {
     t: 0,
@@ -423,7 +425,7 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
         who: 'local',
         text: l.text,
         at: { ...shift.patrol.walkers[l.wi]!.pos },
-        slot: streetSlot(l.wi),
+        slot: streetSlot(l.wi, shift.patrol.walkers[l.wi]!.post?.id),
       });
   }
   const quip = tutorial ? null : partnerQuip(shift.opts.mods, shift.seed, shift.t, DT, 55);

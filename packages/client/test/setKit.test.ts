@@ -17,7 +17,7 @@ const cost = (g: THREE.Object3D) => {
   });
   return { draws, tris };
 };
-/** The bank's signs are painted on a canvas, and there is none here. */
+/** The signs in the bank, the courthouse and the jail are painted on a canvas, and there is none here. */
 const withCanvas = () => {
   const g: object = new Proxy(
     { measureText: () => ({ width: 1 }) },
@@ -51,7 +51,7 @@ describe('what calls dress their scenes with', () => {
   test.each(SET_KINDS.filter((k) => !OWN.includes(k)))(
     'piece %s stands on the ground and is cheap',
     (kind) => {
-      if (/^bank/.test(kind)) withCanvas();
+      if (/^(bank|court|jail)/.test(kind)) withCanvas();
       const { group } = buildSet(kind)!;
       const box = new THREE.Box3().setFromObject(group);
       // The data center is played on its roof: 0 is the roof, and the building and its car park are below it.
@@ -64,7 +64,9 @@ describe('what calls dress their scenes with', () => {
       const c = cost(group);
       expect(c.draws).toBeLessThanOrEqual(6);
       // A whole room of a building is one piece, and so is a car park with the 44 trees round it.
-      const whole = /^(bank(Lobby|Tellers|Vault)|plazaGround|dcGrounds)$/.test(kind);
+      const whole = /^(bank(Lobby|Tellers|Vault)|courtRoom|jail(Front|Room)|plazaGround|dcGrounds)$/.test(
+        kind,
+      );
       expect(c.tris).toBeLessThan(whole ? 16000 : 4000);
     },
   );

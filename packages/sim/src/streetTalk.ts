@@ -1,6 +1,7 @@
 import { hashSeed } from './modifiers';
 import { rollLook } from './looks';
-import { walkerId } from './raycast';
+import { lineOfSight, walkerId } from './raycast';
+import { RESIDENTS, type ResidentCue } from './residents';
 import type { Walker, World } from './types';
 
 /**
@@ -127,13 +128,16 @@ const voices: string[] = [];
 export const streetVoice = (wi: number): string =>
   (voices[wi] ??= (rollLook(wi * 7919 + 13, 'walker').sex === 'f' ? WOMEN : MEN)[Math.floor(wi / 2) % 4]!);
 /** The speaker slot of a walker: his own mouth, the character's voice. */
-export const streetSlot = (wi: number): string => `${walkerId(wi)}/${streetVoice(wi)}`;
+export const streetSlot = (wi: number, resident?: string): string =>
+  `${walkerId(wi)}/${resident ? (RESIDENTS[resident]?.voice ?? resident) : streetVoice(wi)}`;
 
 /** Farthest a remark is worth hearing (m). */
 const HEAR = 16;
 /** Seconds between two people reacting to trouble, and between two idle remarks. */
 export const REACT_GAP = 4;
 export const IDLE_GAP = 45;
+/** Between two people who belong in the same room: you came in to see them, so they get to it. */
+const ROOM_GAP = 9;
 /** How long the officer has to stand there looking (s). */
 const STARE_S = 2.5;
 
@@ -168,19 +172,25 @@ export function streetTalk(
   const dist = (w: Walker) =>
     Math.min(...ears.map((o) => Math.hypot(o.pos.x - w.pos.x, o.pos.z - w.pos.z)), Infinity);
   const can = (w: Walker, wi: number) => !w.down && !world.bodies?.[walkerId(wi)];
-  const speak = (wi: number, cue: StreetCue): StreetLine | null => {
-    const lines = STREET_LINES[streetVoice(wi)]![cue];
-    const fresh = lines.filter((l) => !st.said.includes(l));
-    if (!fresh.length) return null;
-    const text = fresh[hashSeed(`street:${seed}:${wi}:${st.said.length}`) % fresh.length]!;
+  /** What somebody at their post has to say to this, if anything. */
+  const own = (id: string, cue: StreetCue | 'gun'): readonly string[] =>
+    RESIDENTS[id]?.lines?.[cue === 'taser' || cue === 'fight' ? 'shot' : (cue as ResidentCue)] ?? [];
+  const speak = (wi: number, cue: StreetCue | 'gun'): StreetLine | null => {
+    const post = world.walkers[wi]!.post;
+    const lines = post ? own(post.id, cue) : cue === 'gun' ? [] : STREET_LINES[streetVoice(wi)]![cue];
+    const left = lines.filter((l) => !st.said.includes(l));
+    if (!left.length) return null;
+    const text = left[hashSeed(`street:${seed}:${wi}:${st.said.length}`) % left.length]!;
     st.said.push(text);
     st.last = world.t;
     return { text, wi };
   };
 
+  const fresh = (id: string, cue: StreetCue | 'gun') => own(id, cue).some((l) => !st.said.includes(l));
+
   // Trouble first: the nearest person who has just noticed it.
   if (world.t - st.last >= REACT_GAP && quiet > 0.5) {
-    let best: { wi: number; d: number; cue: StreetCue; key: number } | undefined;
+    let best: { wi: number; d: number; cue: StreetCue | 'gun'; key: number } | undefined;
     for (const [wi, w] of world.walkers.entries()) {
       const reel = world.reels?.[walkerId(wi)];
       const r = w.react;
@@ -189,7 +199,7 @@ export function streetTalk(
         if (!r && !reel) delete st.heard[wi];
         continue;
       }
-      if (st.heard[wi] !== undefined || !can(w, wi)) continue;
+      if (st.heard[wi] !== undefined || !can(w, wi) || (w.post && !fresh(w.post.id, cue))) continue;
       const d = dist(w);
       if (d <= HEAR && (!best || d < best.d)) best = { wi, d, cue, key: world.t };
     }
@@ -223,10 +233,24 @@ export function streetTalk(
     return speak(at, 'stare');
   }
 
+  // In a room with somebody who belongs there: they say their piece, one after the other.
+  if (world.t - st.last >= ROOM_GAP)
+    for (const [wi, w] of world.walkers.entries()) {
+      if (!w.post || w.react || w.post.off || !can(w, wi) || !fresh(w.post.id, 'pass')) continue;
+      const far = RESIDENTS[w.post.id]!.hear ?? 4;
+      const heard = ears.some(
+        (o) =>
+          !o.seated &&
+          Math.hypot(o.pos.x - w.pos.x, o.pos.z - w.pos.z) < far &&
+          lineOfSight(world, { ...o.pos, y: 1.6 }, { ...w.pos, y: 1.3 + (w.up ?? 0) }),
+      );
+      if (heard) return speak(wi, 'pass');
+    }
+
   // Walking past somebody: one in two has something to say, once.
   if (world.t - st.last < IDLE_GAP) return null;
   for (const [wi, w] of world.walkers.entries()) {
-    if (st.met.includes(wi) || !can(w, wi) || w.react) continue;
+    if (st.met.includes(wi) || !can(w, wi) || w.react || w.post) continue;
     if (!ears.some((o) => !o.seated && Math.hypot(o.pos.x - w.pos.x, o.pos.z - w.pos.z) < 5)) continue;
     // The other half only talk if you stand there and look at them.
     if (hashSeed(`street-pass:${seed}:${wi}`) % 2) continue;
