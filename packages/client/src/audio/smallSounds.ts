@@ -25,6 +25,10 @@ export function smallSound(e: SimEvent, at?: Vec3): void {
       if (e.kind === 'bottle') sfx.glass(at);
       else sfx.kick(at);
       break;
+    case 'emsShock':
+      // The paddles: the same crackle as a taser.
+      sfx.taser(e.at);
+      break;
     case 'mess':
       sfx.kick(e.at);
       sfx.clatter(e.at);

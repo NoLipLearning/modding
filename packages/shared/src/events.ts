@@ -186,6 +186,8 @@ export type SimEvent =
    * nothing wrong with him.
    */
   | E<'emsTreat', { patient: string; outcome: 'transport' | 'release' | 'narcan' | 'dead' | 'fine' }>
+  /** The defibrillator went off, and who still had a hand on the patient (their names for hits and falls). */
+  | E<'emsShock', { at: Vec3; got: string[] }>
   /** The patient is on the gurney and in the ambulance. */
   | E<'emsTransport', { patient: string }>
   /** The ambulance has gone. */
@@ -595,6 +597,7 @@ export const SIM_EVENT_TYPES = [
   'revived',
   'emsArrived',
   'emsTreat',
+  'emsShock',
   'emsTransport',
   'emsLeft',
   'fire',

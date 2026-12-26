@@ -5,9 +5,8 @@ import { ahead, clearance, doing, goTo, cotReach, sideStep, standable, TREAT, ty
 import { ease, type MedicAct } from './emsPose';
 import type { EmsCall, EmsOutcome } from './ems';
 import { civOf, deadNow, lying, officerOf, patientPos, sexOf, suspectOf, type Stations } from './emsPatient';
+import { SHOCK, countDown, dozes, shockPatient } from './emsShock';
 import { revive } from './officerDown';
-import { P } from './ragdoll/body';
-import { applyImpulse } from './ragdoll/forces';
 import type { World } from './types';
 
 /** The mattress above the wheels (m): legs folded, and at pushing height. */
@@ -76,13 +75,10 @@ const EFFECTS: Record<string, (world: World, e: EmsCall, m: Medic, id: string) =
   bandage: (world, e, _m, id) => (e.on = { ...e.on, id, bandage: worst(world, id) }),
   mask: (_world, e, _m, id) => (e.on = { ...e.on, id, mask: true }),
   cover: (_world, e, _m, id) => e.covered.push(id),
-  // The one thing about this that is like the films.
-  shock: (world, _e, _m, id) => {
-    const rd = suspectOf(world, id)?.ragdoll;
-    if (!rd) return;
-    applyImpulse(rd, P.neck, { x: 0, y: 1, z: 0 }, 2.4);
-    applyImpulse(rd, P.pelvis, { x: 0, y: 1, z: 0 }, 1.7);
-  },
+  three: (world, _e, _m, id) => countDown(world, id, 3),
+  two: (world, _e, _m, id) => countDown(world, id, 2),
+  clear: (world, _e, _m, id) => countDown(world, id, 1),
+  shock: (world, e, _m, id) => shockPatient(world, e, id),
   narcan: (world, _e, _m, id) => {
     const d = suspectOf(world, id);
     if (d && d.reviveAt <= 0) d.reviveAt = world.t + 3;
@@ -183,15 +179,22 @@ export function carePlan(world: World, e: EmsCall, id: string, outcome: EmsOutco
       [
         { go: 'chest', act: 'check', s: 1.4, starts: 'kit', say: 'Not breathing. Starting compressions.' },
         { act: 'cpr', s: 3.4, until: 'charged' },
-        { act: 'clear', s: 0.7, say: 'Clear!', starts: 'clear' },
-        { act: 'clear', s: 0.8, starts: 'shock' },
+        { act: 'pads', s: SHOCK.beat, starts: 'three' },
+        { act: 'pads', s: SHOCK.beat, starts: 'two' },
+        { act: 'clear', s: 0.95, starts: 'clear' },
+        { act: 'clear', s: 1.1, starts: 'shock' },
         { act: 'cpr', s: 3.2 },
         { act: 'check', s: 1.8, say: says, ends: 'called' },
       ],
       [
         { go: 'head', act: 'pads', s: 1.8, starts: 'pads', ends: 'charged' },
-        { act: 'mask', s: 0.1, until: 'clear' },
-        { act: 'clear', s: 0.4, until: 'shock' },
+        // Hands off with everybody else; now and then he has not been listening.
+        ...((dozes(world, e)
+          ? [{ act: 'mask', s: 0.1, until: 'shock' }]
+          : [
+              { act: 'mask', s: 0.1, until: 'two' },
+              { act: 'clear', s: 0.4, until: 'shock' },
+            ]) as Step[]),
         { act: 'mask', s: 0.5, until: 'called' },
         { act: 'sheet', s: 1.7, ends: 'cover' },
       ],

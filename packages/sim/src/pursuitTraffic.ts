@@ -5,6 +5,8 @@ import { isOwnCar, noteTry } from './pursuitTries';
 
 /** Traffic pulls over until it is this far from the middle of the road the chase is using (m). */
 const YIELD_AT = 3;
+/** Right against the kerb: when he is on their side of the road. */
+const KERB_AT = 4.6;
 
 const pursuitCars = (world: World): Vehicle[] => world.cars.filter((c) => c.rail !== undefined);
 
@@ -64,7 +66,7 @@ export function pursuitYield(world: World, car: Vehicle): { stopAt: XZ } | 'clea
   const go = (ahead + 5) * sense;
   // The point on the middle line level with the car, then forward and out to the kerb.
   const t = (car.pos.x - rail.x[at]!) * ax + (car.pos.z - rail.z[at]!) * az;
-  const off = Math.max(YIELD_AT, Math.abs(side));
+  const off = Math.max(p.style === 'wrong' && side > 0 ? KERB_AT : YIELD_AT, Math.abs(side));
   return {
     stopAt: { x: rail.x[at]! + ax * (t + go) + sx * off, z: rail.z[at]! + az * (t + go) + sz * off },
   };
