@@ -268,10 +268,12 @@ export function faceUntil(world: World, who: string, name: ExpressionCue['name']
   if (!s) return;
   // A second thought in the same instant: the first was never seen, so don't ease out of it.
   if (s.passing && s.face?.from === world.t && s.face.name !== name) {
-    const { base: under } = s.passing;
     if (s.face.previous) s.face = { ...s.face.previous };
-    else delete s.face;
-    if (!s.face || !under) delete s.passing;
+    // The one before may have been passing too: only the script's own face is left behind (Dec 25).
+    else {
+      delete s.face;
+      delete s.passing;
+    }
   }
   const old = s.face;
   const base = s.passing ? s.passing.base : old && (old.release ?? 0) > world.t ? old.name : undefined;
