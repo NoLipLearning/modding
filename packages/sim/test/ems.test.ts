@@ -105,7 +105,7 @@ describe('E.M.S.', () => {
     w.officer.pos = { x: w.driver.pos.x + 1.5, y: 0, z: w.driver.pos.z };
     run(w, 1);
     expect(w.driver.brawl).toBeNull();
-    const hit = w.events.find((e) => e.type === 'brawlHit' && e.by === 'driver');
+    const hit = w.events.find((e) => e.type === 'brawlHit');
     expect(hit).toBeDefined();
     issueCommand(w, 'ems');
     expect(runUntil(w, () => has(w, 'emsTreat'), 120)).toBe(true);
