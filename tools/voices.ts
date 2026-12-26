@@ -72,6 +72,7 @@ import {
   SIGHTS,
   RESIDENTS,
   STREET_LINES,
+  WORK_LINES,
   COP_LINES,
   FIRST_SHIFT_LINE,
   FIXED_RADIO,
@@ -586,6 +587,8 @@ function listLines(): void {
   // The street (streetTalk.ts), each in the voice of the character that walker is, and Unit 14's remarks.
   for (const [who, cues] of Object.entries(STREET_LINES))
     for (const t of Object.values(cues).flat()) add('civilian', t, `walkon/${who}`);
+  for (const [who, cues] of Object.entries(WORK_LINES))
+    for (const t of Object.values(cues)) add('civilian', t, `walkon/${who}`);
   // The people in the courthouse and the jail (residents.ts), the same way.
   for (const r of Object.values(RESIDENTS))
     for (const t of Object.values(r.lines ?? {}).flat()) add('civilian', t, `walkon/${r.voice}`);

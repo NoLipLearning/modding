@@ -163,6 +163,7 @@ const ALLOWED = new Set([
   // Read-only: the end-of-shift awards on a crew shift (plan O9).
   'shiftAwards',
   // A number: how long the trunk lid stays up, so the car model lowers it in step with the sim.
+  'PIT_TILT',
   'TRUNK_OPEN_S',
   'pursuitInfo',
   // Read-only: where the suspect's hit capsules are and where shots leave from (test hooks).
@@ -206,6 +207,7 @@ const ALLOWED = new Set([
   'callLooks',
   'rollLook',
   'streetLook',
+  'workLook',
   // Read-only: what the people in the courthouse and the jail look like.
   'RESIDENTS',
   'lightSkin',

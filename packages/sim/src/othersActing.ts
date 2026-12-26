@@ -1,5 +1,6 @@
 import { dist2d, type BeatName, type FaceName } from '@ci/shared';
 import { crowdPose } from './crowd';
+import { workPose } from './roadwork';
 import { lifePose } from './brain/life';
 import { autoBeats, beatSecs, strokeAt, wordTime, type FreeArms } from './beats';
 import { guessFace } from './dialogue/guessFace';
@@ -138,7 +139,7 @@ const STROLL: Omit<Cue, 'key' | 'hands'> = {
 const SEEN = 16;
 
 function walkerCue(world: World, w: Walker): Cue | undefined {
-  const pose = crowdPose(w) ?? lifePose(w);
+  const pose = crowdPose(w) ?? workPose(w) ?? lifePose(w);
   // The phone is in the right hand; kneeling or hands up, both are taken.
   const hands: FreeArms = pose === 'holdPhone' ? 'left' : pose && pose !== 'converse' ? 'none' : 'both';
   const r = w.react;

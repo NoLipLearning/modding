@@ -1,23 +1,12 @@
 import { describe, expect, test } from 'vitest';
-import { CATALOG } from './content';
-import { createShift, emptyInput, LATER_CALLS, shiftWorld, stepShift } from '../src/index';
+import { LATER_CALLS } from '../src/index';
+import { incs, offered } from './offered';
 
-const incs = Object.values(CATALOG.incidents).filter((i) => i.site && !i.case && !i.tutorial);
-const offered = (early: boolean, seeds: number) => {
-  const ids: string[] = [];
-  for (let seed = 1; seed <= seeds; seed++) {
-    const s = createShift(CATALOG.levels.neighborhood!, { seed, incidents: incs, length: 900, early });
-    // Never answer: offers come and go, so the shift shows what it would pick.
-    for (let i = 0; i < 30 * 420; i++) stepShift(s, [emptyInput(shiftWorld(s))]);
-    ids.push(...s.calls.map((c) => c.incidentId));
-  }
-  return ids;
-};
-
+// Seeds 1 to 7; laterCallsMore.test.ts plays 8 to 14 at the same time, so neither file holds the check up.
 describe('every call earns its place (plan W11)', () => {
   test('the weakest calls in the call table wait until after the first three shifts', () => {
-    const early = offered(true, 14);
-    expect(early.length).toBeGreaterThan(20);
+    const early = offered(true, 1, 7);
+    expect(early.length).toBeGreaterThan(10);
     expect(early.filter((id) => LATER_CALLS.has(id))).toEqual([]);
   }, 120_000);
 

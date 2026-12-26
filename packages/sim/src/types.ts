@@ -655,6 +655,8 @@ export type Frame = {
     dents?: { x: number; z: number; deep: number }[];
     blink?: 1 | -1;
     mud?: true;
+    /** Nose (1) or tail (-1) down the hole in the road, by how much (0 to 1). */
+    pit?: number;
     /** Broken windows, one bit each. */
     glass?: number;
     /** The call's stopped car (drawn by its place, not as traffic), and how far up its window is. */
@@ -677,6 +679,8 @@ export type Frame = {
   fleet?: ReturnType<typeof import('./fleet').fleetFrame>;
   /** Smashed fronts: where the car went in, which way it was facing, and how long ago (s). */
   crashes?: { x: number; z: number; yaw: number; age: number }[];
+  /** The stretch of road that is dug up this shift (see `roadwork.ts`). */
+  roadwork?: ReturnType<typeof import('./roadwork').worksFrame>;
   /** Hydrants and fruit stands that are down, and for how long (see `mess.ts`). */
   mess?: (import('./mess').Kerbside & { age: number; vx: number; vz: number })[];
   /** A runaway backed into a patrol car: where, how long ago, and which of `cars` it hit. */
@@ -694,6 +698,8 @@ export type Frame = {
     phase: number;
     down?: boolean;
     pose?: string;
+    /** One of the men at the roadworks: which. */
+    job?: number;
     ride?: number;
     /** Who they are, for somebody who belongs there (`residents.ts`), and how high they are sat. */
     who?: string;
@@ -856,6 +862,8 @@ export type Vehicle = {
   rear?: number;
   /** Seconds a player has driven it into a wall without getting anywhere (see `unstick`). */
   stuck?: number;
+  /** Nose (1) or tail (-1) first in the hole in the road: how far in, and how long its driver has pulled the other way (see `roadwork.ts`). */
+  pit?: { end: 1 | -1; deep: number; pull: number; out?: number };
   /** Its broken windows, one bit each (see `PANES` in `carGlass.ts`). */
   glass?: number;
   /** Flat tyres, one bit each: front left, front right, rear left, rear right (see `spikes.ts`). */
@@ -1004,6 +1012,8 @@ export type Walker = {
   react?: Reaction;
   /** NPC life: needs, errands, chats and wariness of the player (see `brain/life.ts`). */
   life?: LifeState;
+  /** One of the men at the roadworks: which (see `WORKERS` in `roadwork.ts`). He has no walk to go on. */
+  job?: number;
   /** Somebody who belongs at one spot and never walks (the judge, a man in a cell): see `residents.ts`. */
   post?: import('./residents').Post;
   /** Sitting up on something: this far off the ground (m). */
@@ -1081,6 +1091,8 @@ export type World = {
   glass?: Record<string, number>;
   /** Fronts a car has gone into this shift (they stay smashed until the shift ends). */
   crashes?: { target: string; at: { x: number; z: number }; yaw: number; t: number }[];
+  /** The stretch of road that is dug up this shift (see `roadwork.ts`). */
+  roadwork?: import('./roadwork').Roadwork;
   /** Unit 14 has got a downed player up this call (he does it once). */
   backupRevived?: boolean;
   /** Things the player tried around the chase and the strips, each noted once (see `pursuitTries.ts`). */

@@ -449,7 +449,8 @@ describe('cheap and in step', () => {
       expect(JSON.stringify(wa.walkers.map((p) => p.life))).toBe(
         JSON.stringify(wb.walkers.map((p) => p.life)),
       );
-      expect(wa.walkers.every((p) => p.post || p.life)).toBe(true);
+      // (All but the people at their posts and the men at the roadworks, who are at work.)
+      expect(wa.walkers.every((p) => p.post || p.job !== undefined || p.life)).toBe(true);
       // Plain data: it survives a snapshot round trip.
       const lives = wa.walkers.flatMap((p) => (p.life ? [p.life] : []));
       expect(JSON.parse(JSON.stringify(lives))).toEqual(lives);

@@ -20116,7 +20116,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | youve-just-got-one-of-those-de7033 | You've just got one of those faces. |
 | yup-squeaky-unlike-your-brakes-639a2f | Yup. Squeaky. Unlike your brakes. |
 
-## civilian (3103)
+## civilian (3113)
 
 | File | Line |
 |---|---|
@@ -20246,6 +20246,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | at-the-wall-i-was-next-3f344d | At the wall. I was next to the wall. |
 | at-two-i-throw-them-out-43b7b5 | At two. I throw them out at two. |
 | back-on-the-truck-move-22187b | Back on the truck! Move! |
+| backwards-bro-go-backwards-a5933a | Backwards, bro. Go backwards. |
 | because-he-gets-like-this-a1a60c | Because he gets like this. |
 | because-i-got-a-guy-coming-7951c2 | Because I got a guy coming at four. |
 | because-last-time-it-went-with-868c67 | Because last time it went with you guys, and I called, and I called again, and the lady said it was in a room. |
@@ -20438,6 +20439,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | dont-tell-them-anything-c1558e | Don't tell them anything. |
 | dont-touch-it-1cee2a | Don't touch it! |
 | dont-worry-about-the-bodycam-it-7b4520 | Don't worry about the bodycam. It fell off. It always falls off. |
+| dont-write-down-how-deep-it-89399e | Don't write down how deep it is. |
 | dont-yell-at-him-hes-been-437132 | Don't yell at him! He's been yelled at all week! |
 | dont-you-help-him-e59c9f | Don't you help him! |
 | dont-you-put-your-hands-on-bab1ed | Don't you put your hands on me! |
@@ -21007,6 +21009,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | hey-no-no-i-dont-want-5feeec | Hey, no. No, I don't want that. I don't want to do that to him. |
 | hey-officer-that-ones-mine-98ef43 | Hey, officer! That one's mine! |
 | hey-ow-im-on-your-side-1d421f | Hey! Ow! I'm on your side! |
+| hey-those-were-in-a-line-d38942 | Hey! Those were in a line! |
 | hey-twelve-ed402d | Hey, twelve? |
 | hey-twos-not-working-8db728 | Hey, two's not working. |
 | hey-whoa-lets-not-say-stealing-8ed6d8 | Hey, whoa. Let's not say stealing. |
@@ -21202,6 +21205,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | i-dont-want-to-hit-you-394989 | I don't want to hit you! I'm gonna hit you! |
 | i-drove-all-the-way-over-47d75b | I drove all the way over here for a plate? |
 | i-drove-forty-minutes-for-this-536e61 | I drove forty minutes for this. In slippers. |
+| i-dug-that-by-myself-with-0ade06 | I dug that. By myself. With the small shovel. |
 | i-emailed-the-police-about-this-648ba1 | I emailed the police about this in March. Nobody wrote me back. |
 | i-feel-bad-i-called-1e2029 | I feel bad I called. |
 | i-felt-that-did-you-feel-7797e0 | I felt that. Did you feel that? In the teeth? |
@@ -21681,6 +21685,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | im-watching-it-c88c26 | I'm watching it. |
 | im-watching-the-game-d74f42 | I'm watching the game. |
 | im-with-the-mayors-office-i-744ec1 | I'm with the Mayor's office. I do his calendar. |
+| im-working-this-is-me-working-1e38af | I'm working. This is me working. |
 | in-my-car-4aa780 | In my car? |
 | at-home-the-police-have-a-583f39 | At home the police have a hat. Where's your hat? |
 | in-the-back-behind-the-ice-722324 | In the back. Behind the ice machine. |
@@ -21813,6 +21818,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | it-still-says-waiting-d88710 | It still says waiting. |
 | it-turns-it-doesnt-heat-theres-b6e33c | It turns. It doesn't heat. There's a sign. |
 | it-was-a-hum-b655ae | It was a hum. |
+| it-was-a-little-hole-and-57aa56 | It was a little hole. And then, I don't know. |
 | it-was-a-shirt-it-was-280d4e | It was a shirt! It was just a shirt! What did you do? |
 | it-was-a-twenty-and-a-bf087a | It was a twenty and a five, I had it in my, it was in my shorts. |
 | it-was-folded-04efaa | It was folded! |
@@ -22438,6 +22444,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | section-nine-ive-fined-him-three-5226e8 | Section nine. I've fined him three times, and he mailed the last one back to me ripped up inside of a flamingo. |
 | see-back-to-the-beginning-23d24f | See? Back to the beginning. |
 | see-i-cant-get-that-from-c668c5 | See, I can't get that from a guy who goes around the block! |
+| see-now-its-got-a-taste-30aa87 | See, now it's got a taste for it. |
 | see-see-138df4 | See? See? |
 | see-see-it-does-that-09ff73 | See? See? It does that! |
 | see-that-goes-in-your-blood-a00eeb | See, that goes in your blood. It stays in there. |
@@ -22816,6 +22823,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | they-kinda-are-64c8b8 | They kinda are. |
 | they-moved-that-stop-sign-it-9b7f58 | They moved that stop sign. It was over there. Nobody'll say it. |
 | they-put-it-in-as-one-7eba59 | They put it in as one stop. |
+| they-said-dig-nobody-said-what-034707 | They said dig. Nobody said what for. |
 | they-sold-it-the-orchard-his-fcdf58 | They sold it. The orchard. His brother sold it. |
 | they-stopped-talking-a78723 | They stopped talking. |
 | they-stopped-when-you-came-up-84f46e | They stopped when you came up the stairs. |
@@ -22964,6 +22972,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | were-all-gonna-die-ffe7e7 | We're all gonna die! |
 | were-live-say-hi-to-the-3a011f | We're LIVE. Say hi to the officer. He is not saying hi. |
 | were-live-youre-live-right-now-2d4de6 | We're live! You're live right now! |
+| were-resting-you-rest-between-sets-7de348 | We're resting. You rest between sets. |
 | were-the-alibi-inn-weve-seen-4aa873 | We're the Alibi Inn. We've seen everything. We haven't seen this. |
 | weve-been-looking-for-the-beach-8fc641 | We've been looking for the beach for an hour. |
 | weve-gotta-vote-on-it-610be4 | We've gotta vote on it. |
@@ -23055,6 +23064,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | whoa-are-you-guys-real-cops-32fe28 | Whoa. Are you guys real cops? |
 | whoa-hey-man-33a949 | Whoa. Hey, man. |
 | whoa-is-this-a-crime-or-5dc8cb | Whoa. Is this a crime? Or are we all just... doing crime, together, man? |
+| whoa-it-fits-bdc925 | Whoa. It fits. |
 | whoa-its-a-folder-its-a-bea804 | Whoa! It's a folder! It's a folder! |
 | whoa-whoa-hes-got-a-gun-065b53 | Whoa, whoa, he's got a gun out! |
 | whoa-whoa-hey-i-just-sell-72aed3 | Whoa! Whoa, hey! I just sell them! |

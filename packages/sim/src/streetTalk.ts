@@ -2,6 +2,7 @@ import { hashSeed } from './modifiers';
 import { rollLook } from './looks';
 import { lineOfSight, walkerId } from './raycast';
 import { RESIDENTS, type ResidentCue } from './residents';
+import { WORKERS } from './roadwork';
 import type { Walker, World } from './types';
 
 /**
@@ -120,16 +121,42 @@ export const STREET_LINES: Record<string, Record<StreetCue, readonly string[]>> 
     ],
   },
 };
+/**
+ * The men at the roadworks (`roadwork.ts`), each in the voice he has. Anything else that happens to them
+ * they answer like anybody with that voice.
+ */
+export const WORK_LINES: Record<
+  string,
+  Partial<Record<'pass' | 'stare' | 'cones' | 'pit' | 'stuck' | 'again', string>>
+> = {
+  gymGuy: {
+    pass: 'I dug that. By myself. With the small shovel.',
+    stare: "We're resting. You rest between sets.",
+    stuck: 'Backwards, bro. Go backwards.',
+  },
+  stoner: {
+    pass: "It was a little hole. And then, I don't know.",
+    stare: "I'm working. This is me working.",
+    pit: 'Whoa. It fits.',
+  },
+  conspiracyUncle: {
+    pass: 'They said dig. Nobody said what for.',
+    stare: "Don't write down how deep it is.",
+    cones: 'Hey! Those were in a line!',
+    again: "See, now it's got a taste for it.",
+  },
+};
 const WOMEN = ['nosyNeighbor', 'delivery', 'appMom', 'tourist'] as const;
 const MEN = ['conspiracyUncle', 'stoner', 'gymGuy', 'hoaPresident'] as const;
 
 const voices: string[] = [];
 /** Which character walker number `wi` is. The body the client draws is rolled the same way (views.ts). */
-export const streetVoice = (wi: number): string =>
+export const streetVoice = (wi: number, job?: number): string =>
+  WORKERS[job ?? -1]?.voice ??
   (voices[wi] ??= (rollLook(wi * 7919 + 13, 'walker').sex === 'f' ? WOMEN : MEN)[Math.floor(wi / 2) % 4]!);
 /** The speaker slot of a walker: his own mouth, the character's voice. */
-export const streetSlot = (wi: number, resident?: string): string =>
-  `${walkerId(wi)}/${resident ? (RESIDENTS[resident]?.voice ?? resident) : streetVoice(wi)}`;
+export const streetSlot = (wi: number, who?: string | number): string =>
+  `${walkerId(wi)}/${typeof who === 'string' ? (RESIDENTS[who]?.voice ?? who) : streetVoice(wi, who)}`;
 
 /** Farthest a remark is worth hearing (m). */
 const HEAR = 16;
@@ -175,9 +202,17 @@ export function streetTalk(
   /** What somebody at their post has to say to this, if anything. */
   const own = (id: string, cue: StreetCue | 'gun'): readonly string[] =>
     RESIDENTS[id]?.lines?.[cue === 'taser' || cue === 'fight' ? 'shot' : (cue as ResidentCue)] ?? [];
+  /** The same for a passer-by, or one of the men at the roadworks. */
+  const street = (wi: number, cue: StreetCue | 'gun'): readonly string[] => {
+    if (cue === 'gun') return [];
+    const { job } = world.walkers[wi]!;
+    const who = streetVoice(wi, job);
+    const work = job !== undefined && (cue === 'pass' || cue === 'stare') && WORK_LINES[who]?.[cue];
+    return work ? [work] : STREET_LINES[who]![cue];
+  };
   const speak = (wi: number, cue: StreetCue | 'gun'): StreetLine | null => {
     const post = world.walkers[wi]!.post;
-    const lines = post ? own(post.id, cue) : cue === 'gun' ? [] : STREET_LINES[streetVoice(wi)]![cue];
+    const lines = post ? own(post.id, cue) : street(wi, cue);
     const left = lines.filter((l) => !st.said.includes(l));
     if (!left.length) return null;
     const text = left[hashSeed(`street:${seed}:${wi}:${st.said.length}`) % left.length]!;
@@ -208,6 +243,13 @@ export function streetTalk(
       const line = speak(best.wi, best.cue);
       if (line) return line;
     }
+  }
+
+  const seen = atWorks(world, dist, can);
+  if (seen && !st.said.includes(seen.text)) {
+    st.said.push(seen.text);
+    st.last = world.t;
+    return seen;
   }
 
   // Being stared at by an officer on foot.
@@ -253,9 +295,35 @@ export function streetTalk(
     if (st.met.includes(wi) || !can(w, wi) || w.react || w.post) continue;
     if (!ears.some((o) => !o.seated && Math.hypot(o.pos.x - w.pos.x, o.pos.z - w.pos.z) < 5)) continue;
     // The other half only talk if you stand there and look at them.
-    if (hashSeed(`street-pass:${seed}:${wi}`) % 2) continue;
+    if (w.job === undefined && hashSeed(`street-pass:${seed}:${wi}`) % 2) continue;
     st.met.push(wi);
     return speak(wi, 'pass');
   }
   return null;
+}
+
+/** What the men at the roadworks have to say about what a car has just done to them, each thing once. */
+function atWorks(
+  world: World,
+  dist: (w: Walker) => number,
+  can: (w: Walker, wi: number) => boolean,
+): StreetLine | null {
+  const r = world.roadwork;
+  if (!r?.seen) return null;
+  const { what, at } = r.seen;
+  const wait = { cones: 0.5, pit: 0.9, stuck: 2.4 }[what];
+  if (world.t - at < wait) return null;
+  delete r.seen;
+  const say = what === 'pit' && r.told.includes('pit') ? 'again' : what;
+  if (r.told.includes(say)) return null;
+  // How to get out of there is only news while you are still in it.
+  if (what === 'stuck' && !world.cars.some((c) => c.pit && c.pit.out === undefined)) return null;
+  const wi = world.walkers.findIndex(
+    (w, i) =>
+      w.job !== undefined && WORK_LINES[streetVoice(i, w.job)]?.[say] && can(w, i) && dist(w) <= HEAR + 6,
+  );
+  if (say === 'pit') r.seen = { what: 'stuck', at: world.t };
+  if (wi < 0) return null;
+  r.told.push(say);
+  return { wi, text: WORK_LINES[streetVoice(wi, world.walkers[wi]!.job)]![say]! };
 }

@@ -1,3 +1,4 @@
+import { inWorks } from './roadwork';
 import { BACKUP_HINT, makeBrain } from './brain';
 import { CHEST_Y } from './skeleton';
 import { dist2d, type CommandId, type Vec3 } from '@ci/shared';
@@ -179,7 +180,7 @@ export function planLane(
   const fits = (p: Vec3, yaw: number) => {
     probe.pos = { ...p };
     probe.yaw = yaw;
-    return !carBlocked(world, probe);
+    return !carBlocked(world, probe) && !inWorks(world.roadwork, p, 3);
   };
   let best: (Lane & { score: number }) | null = null;
   for (const yaw of yaws) {

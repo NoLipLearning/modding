@@ -151,6 +151,8 @@ describe('NPC brain (plan 16, N1)', () => {
     // the pool. Call seeds, cars and rng unchanged.)
     // (Seed 3 re-recorded Dec 26 when the shift start moved inside the rebuilt station: with the old start it is as before.
     // Calls and rng unchanged.)
+    // (Seed 5 re-recorded Dec 26: Alder St is closed that shift, so cars go round. With no closed street it is as before. Calls
+    // and rng unchanged.)
     const GOLD: { calls: string[]; carsHash: number; rng: number }[] = [
       {
         calls: [
@@ -194,7 +196,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'case-influencer-hostage|1620049277|handedOff',
           'ride-along|135235241|handedOff',
         ],
-        carsHash: 1442962950,
+        carsHash: 3217386870,
         rng: 688200572,
       },
     ];
