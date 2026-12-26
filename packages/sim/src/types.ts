@@ -868,7 +868,14 @@ export type Vehicle = {
   /** The ambulance's doors, each on its own: back left, back right, cab left, cab right (radians; see `emsDoors.ts`). */
   leaves?: [number, number, number, number];
   /** It is going to blow up at `at`, once it has got away from here; and when it did (see `emsBoom.ts`). */
-  fuse?: { at: number; from: { x: number; z: number }; call: number; patient: string; say: number };
+  fuse?: {
+    at: number;
+    from: { x: number; z: number };
+    call: number;
+    patient: string;
+    say: number;
+    end?: true;
+  };
   wreck?: number;
   /** Seconds a player has driven it into a wall without getting anywhere (see `unstick`). */
   stuck?: number;

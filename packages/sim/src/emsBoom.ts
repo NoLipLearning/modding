@@ -24,10 +24,15 @@ import type { Vehicle, World } from './types';
 export const BOOM = 0.05;
 /** How far the bang throws people (m). */
 export const BLAST = 9;
-/** Far enough from where it was parked, and how long after that it goes anyway (s). */
-const AWAY = 7;
-const AWAY_OFFICER = 18;
-const ANYWAY = 8;
+/**
+ * Well down the road from where it was parked (Eric, Dec 26: "make sure it explodes a little further down the
+ * road"). A road that ends first, or something in its way for this long (s): where it is by then, if that is far
+ * enough at all. Somebody in its way where it was parked: it waits for them, fuse and all.
+ */
+export const AWAY = 28;
+const AWAY_OFFICER = 34;
+const ANYWAY = 16;
+export const LEAST = 14;
 /** An officer inside it comes out of it with at least this much health. */
 const FLOOR_HP = 12;
 /** The wreck is towed once nobody is looking and it is out, after this long (s). */
@@ -75,9 +80,12 @@ export function updateBooms(world: World): void {
     const f = car.fuse;
     if (!f || world.t < f.at) continue;
     const officer = car.seats[0]! >= 0;
-    if (Math.hypot(car.pos.x - f.from.x, car.pos.z - f.from.z) > (officer ? AWAY_OFFICER : AWAY))
-      goUp(world, car);
-    else if (!officer && world.t > f.at + ANYWAY) goUp(world, car);
+    const gone = Math.hypot(car.pos.x - f.from.x, car.pos.z - f.from.z);
+    if (gone > (officer ? AWAY_OFFICER : AWAY)) goUp(world, car);
+    else if (!officer && (f.end || world.t > f.at + ANYWAY)) {
+      if (gone > LEAST) goUp(world, car);
+      else if (f.end) delete car.fuse;
+    }
   }
   const e = world.ems;
   if (!e?.blown || e.blown.said || e.phase === 'gone') return;
