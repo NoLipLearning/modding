@@ -18,6 +18,7 @@ const heard = (make: () => void): string[] => {
 
 describe('nothing seen to happen is silent (Dec 24)', () => {
   test.each([
+    [{ type: 'coneHit', pos: { x: 0, y: 0, z: 0 } }, 'clatter'],
     [{ type: 'drop', pos: { x: 0, y: 0, z: 0 }, ry: 0 }, 'clatter'],
     [{ type: 'stripTaken', from: 'car' }, 'clatter'],
     [{ type: 'stripStowed' }, 'clatter'],

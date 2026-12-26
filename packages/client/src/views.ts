@@ -26,6 +26,7 @@ import {
   ragdollSkeleton,
   rollLook,
   streetLook,
+  workLook,
   walkerId,
   walkerIndex,
   walkerWho,
@@ -60,6 +61,7 @@ import { createCrashFx, type CrashFx } from './render/crashFx';
 import { createRamFx } from './render/ramFx';
 import { buildGurney } from './render/ambulance';
 import { createMedicKit } from './render/medicKit';
+import { createRoadworkView } from './render/roadworkView';
 import { createRain } from './render/rain';
 import { createCharacterRig, loadCharacterAssets } from './render/character';
 import { createAttention, type Attention, type Person } from './render/gaze';
@@ -476,6 +478,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   const cars = createCarViews(scene);
   const strips = createSpikeStrips(scene);
   const crashes = createCrashFx(scene);
+  const roadwork = createRoadworkView(scene);
   const mess = createMessView(scene);
   mess.setLevel(firstLevel);
   const ram = createRamFx(scene);
@@ -486,6 +489,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   const dogCarry = createDogCarry(scene);
   /** Pedestrians on the patrol map, one body per walker (boxes; cheap enough for a dozen). */
   const walkers: HumanView[] = [];
+  /** Who each of them is dressed as: somebody who belongs there, one of the road men, or nobody special. */
+  const walkerWas: (string | number | undefined)[] = [];
   // Plan 16 N5 polish: each passer-by's pose eases to the next one (kneel, hands up, phone) rather than snapping.
   const walkerBlend: number[][] = [];
   let walkerBlendT = 0;
@@ -1075,6 +1080,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       level.applyPieces(f.pieces, f.t);
       litter.apply(f.litter);
       crashes.apply(f.crashes);
+      roadwork.apply(f.roadwork, f.t);
       mess.apply(f.mess, f.t, camera.position);
       ram.apply(f.ram, f.ram && f.cars?.[f.ram.car]);
       fireDept.apply(
@@ -1188,7 +1194,9 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         gurney.set(gy.deck, !!gy.load, !!gy.load && !crew.some((m) => m.item === 'drip'));
       }
       const ws = f.walkers ?? [];
-      while (walkers.length > ws.length) {
+      // Fewer people now, or number 9 is somebody else than last shift: dressed anew from there on.
+      const other = ws.findIndex((w, i) => i < walkers.length && walkerWas[i] !== (w.who ?? w.job));
+      while (walkers.length > (other < 0 ? ws.length : other)) {
         dropBody(walkers.pop()!);
         walkerBlend.pop();
       }
@@ -1196,10 +1204,16 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       walkerBlendT = f.t;
       while (walkers.length < ws.length) {
         // Passers-by are dressed by hand (`streetLook`), the same for everyone who sees them.
-        const who = ws[walkers.length]!.who;
-        const h = createHumanView(who ? RESIDENTS[who]!.look : streetLook(walkers.length), scene);
+        const { job, who } = ws[walkers.length]!;
+        const look = who
+          ? RESIDENTS[who]!.look
+          : job !== undefined
+            ? workLook(job)
+            : streetLook(walkers.length);
+        const h = createHumanView(look, scene);
         if (who === 'judge') h.pivots.spine?.add(judgeCollar());
         h.gun.visible = h.phone.visible = h.knife.visible = false;
+        walkerWas[walkers.length] = who ?? job;
         walkers.push(h);
       }
       ws.forEach((w, i) => {
@@ -1238,7 +1252,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           eyes,
           holding: h.phone.visible,
           face: w.down || w.body ? lyingFace(walkerWho(i), f.t) : soreFace(walkerWho(i), f),
-          slot: streetSlot(i, w.who),
+          slot: streetSlot(i, w.who ?? w.job),
         });
       });
       // Traffic drivers sit in the driver's seat (same spot as the suspect's in the stopped sedan).

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { tyresSlide } from '../audio/carAudio';
 import { lampLevel } from './timeOfDay';
 import { trafficPlate } from '@ci/shared';
-import { TRUNK_OPEN_S, type Frame } from '@ci/sim';
+import { PIT_TILT, TRUNK_OPEN_S, type Frame } from '@ci/sim';
 import { buildAmbulance } from './ambulance';
 import { buildFireEngine } from './fireEngine';
 import { buildRailTruck, RAIL_TOP } from './railKit';
@@ -204,12 +204,16 @@ export function createCarViews(scene: THREE.Scene) {
         const sits = carSits(c.pos, c.yaw);
         l.view.group.position.set(
           c.pos.x,
-          sits.y + (fl ? -0.035 : 0) + (c.hirail ? RAIL_TOP : 0) + m.heave * sway,
+          sits.y +
+            (fl ? -0.035 : 0) +
+            (c.hirail ? RAIL_TOP : 0) +
+            m.heave * sway -
+            Math.abs(c.pit ?? 0) * 0.45,
           c.pos.z,
         );
         l.view.group.rotation.order = 'YXZ';
         l.view.group.rotation.set(
-          (bit(0) + bit(1) - bit(2) - bit(3)) * 0.012 + m.pitch * sway - sits.nose,
+          (bit(0) + bit(1) - bit(2) - bit(3)) * 0.012 + m.pitch * sway - sits.nose + (c.pit ?? 0) * PIT_TILT,
           c.yaw,
           (bit(1) + bit(3) - bit(0) - bit(2)) * 0.02 + m.roll * sway + sits.left,
         );

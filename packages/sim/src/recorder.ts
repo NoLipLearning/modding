@@ -20,6 +20,7 @@ import { stripsIn } from './spikes';
 import { callKind } from './pacing';
 import type { Driver, Frame, Officer, World } from './types';
 import { crowdPose } from './crowd';
+import { workPose, worksFrame } from './roadwork';
 import { othersFrame } from './othersActing';
 import { lifePose } from './brain/life';
 
@@ -352,6 +353,7 @@ export function recordFrame(world: World): void {
             ...(c.input?.handbrake ? { hand: true as const } : {}),
             ...(c.blink ? { blink: c.blink } : {}),
             ...(c.mud ? { mud: true as const } : {}),
+            ...(c.pit ? { pit: c.pit.end * c.pit.deep } : {}),
             ...(c.glass ? { glass: c.glass } : {}),
             ...(c.window !== undefined ? { stopped: true, window: c.window } : {}),
             ...(c.hirail ? { hirail: true } : {}),
@@ -375,6 +377,7 @@ export function recordFrame(world: World): void {
           },
         }
       : {}),
+    ...(world.roadwork ? { roadwork: worksFrame(world.roadwork) } : {}),
     ...(world.mess?.knocked.length ? { mess: messFrame(world) } : {}),
     ...(world.crashes?.length
       ? { crashes: world.crashes.map((c) => ({ x: c.at.x, z: c.at.z, yaw: c.yaw, age: world.t - c.t })) }
@@ -382,12 +385,13 @@ export function recordFrame(world: World): void {
     ...(world.walkers.length
       ? {
           walkers: world.walkers.map((w, i) => {
-            const pose = crowdPose(w) ?? postPose(world.level, w) ?? lifePose(w);
+            const pose = crowdPose(w) ?? postPose(world.level, w) ?? workPose(w) ?? lifePose(w);
             return {
               pos: { ...w.pos },
               yaw: w.yaw,
               phase: w.phase,
               ...(w.down ? { down: true } : {}),
+              ...(w.job !== undefined ? { job: w.job } : {}),
               ...(pose ? { pose } : {}),
               ...(w.ride !== undefined ? { ride: w.ride } : {}),
               ...(w.post ? { who: w.post.id } : {}),

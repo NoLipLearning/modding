@@ -866,6 +866,11 @@
  },
  {
   "voice": "civilian",
+  "key": "backwards-bro-go-backwards-a5933a",
+  "text": "Backwards, bro. Go backwards."
+ },
+ {
+  "voice": "civilian",
   "key": "because-he-gets-like-this-a1a60c",
   "text": "Because he gets like this.",
   "slots": [
@@ -2142,6 +2147,11 @@
   "voice": "civilian",
   "key": "dont-worry-about-the-bodycam-it-7b4520",
   "text": "Don't worry about the bodycam. It fell off. It always falls off."
+ },
+ {
+  "voice": "civilian",
+  "key": "dont-write-down-how-deep-it-89399e",
+  "text": "Don't write down how deep it is."
  },
  {
   "voice": "civilian",
@@ -5867,6 +5877,11 @@
  },
  {
   "voice": "civilian",
+  "key": "hey-those-were-in-a-line-d38942",
+  "text": "Hey! Those were in a line!"
+ },
+ {
+  "voice": "civilian",
   "key": "hey-twelve-ed402d",
   "text": "Hey, twelve?",
   "slots": [
@@ -7219,6 +7234,11 @@
   "voice": "civilian",
   "key": "i-drove-forty-minutes-for-this-536e61",
   "text": "I drove forty minutes for this. In slippers."
+ },
+ {
+  "voice": "civilian",
+  "key": "i-dug-that-by-myself-with-0ade06",
+  "text": "I dug that. By myself. With the small shovel."
  },
  {
   "voice": "civilian",
@@ -10368,6 +10388,11 @@
  },
  {
   "voice": "civilian",
+  "key": "im-working-this-is-me-working-1e38af",
+  "text": "I'm working. This is me working."
+ },
+ {
+  "voice": "civilian",
   "key": "in-my-car-4aa780",
   "text": "In my car?",
   "slots": [
@@ -11258,6 +11283,11 @@
   "slots": [
    "gamer-welfare/roommate"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "it-was-a-little-hole-and-57aa56",
+  "text": "It was a little hole. And then, I don't know."
  },
  {
   "voice": "civilian",
@@ -15721,6 +15751,11 @@
  },
  {
   "voice": "civilian",
+  "key": "see-now-its-got-a-taste-30aa87",
+  "text": "See, now it's got a taste for it."
+ },
+ {
+  "voice": "civilian",
   "key": "see-see-138df4",
   "text": "See? See?",
   "slots": [
@@ -18388,6 +18423,11 @@
  },
  {
   "voice": "civilian",
+  "key": "they-said-dig-nobody-said-what-034707",
+  "text": "They said dig. Nobody said what for."
+ },
+ {
+  "voice": "civilian",
   "key": "they-sold-it-the-orchard-his-fcdf58",
   "text": "They sold it. The orchard. His brother sold it.",
   "slots": [
@@ -19375,6 +19415,11 @@
  },
  {
   "voice": "civilian",
+  "key": "were-resting-you-rest-between-sets-7de348",
+  "text": "We're resting. You rest between sets."
+ },
+ {
+  "voice": "civilian",
   "key": "were-the-alibi-inn-weve-seen-4aa873",
   "text": "We're the Alibi Inn. We've seen everything. We haven't seen this."
  },
@@ -20029,6 +20074,11 @@
   "voice": "civilian",
   "key": "whoa-is-this-a-crime-or-5dc8cb",
   "text": "Whoa. Is this a crime? Or are we all just... doing crime, together, man?"
+ },
+ {
+  "voice": "civilian",
+  "key": "whoa-it-fits-bdc925",
+  "text": "Whoa. It fits."
  },
  {
   "voice": "civilian",

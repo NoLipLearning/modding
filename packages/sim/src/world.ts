@@ -1,3 +1,4 @@
+import { updateRoadwork } from './roadwork';
 import { updateTownJokes } from './townJokes';
 import { stepBodies } from './bodies';
 import { standClear } from './personalSpace';
@@ -692,6 +693,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateTraffic(world);
   updatePursuit(world);
   updateCars(world);
+  updateRoadwork(world);
   updateStopCar(world);
   updatePassing(world);
   shoveFromChase(world);
@@ -976,6 +978,8 @@ export function stateHash(world: World): string {
     world.strips?.length ?? 0,
     world.pursuit?.phase ?? '',
     world.crashes?.length ?? 0,
+    ...(world.roadwork?.bits ?? []).flatMap((b) => (b.tip ? [b.x, b.z, b.yaw] : [])),
+    ...world.cars.flatMap((c) => (c.pit ? [c.pit.deep, c.pit.pull] : [])),
     ...(world.mess ? [world.mess.slid.length, ...world.mess.knocked.flatMap((k) => [k.x, k.z, k.at])] : []),
     world.tries?.length ?? 0,
     ...world.officers.map((x) => (x.down ? x.down.prog + 1 : 0) + (x.away ? 10 : 0)),

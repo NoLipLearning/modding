@@ -310,7 +310,7 @@ describe('street life (town step 13)', () => {
     };
     const s = createShift(level, { seed: 3, incidents: cat.incidents, length: 600 });
     expect(s.patrol.walkers.length).toBeGreaterThan(0);
-    expect(s.patrol.walkers.every((w) => w.post || w.walk === 'moon')).toBe(true);
+    expect(s.patrol.walkers.every((w) => w.post || w.job !== undefined || w.walk === 'moon')).toBe(true);
   });
 
   test('a passer-by stops at a wait point for its time, then walks on', () => {
