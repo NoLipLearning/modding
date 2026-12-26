@@ -513,7 +513,7 @@ export function createVideoPlayer(d: VideoDeps) {
       // Mic mode: your own voice, as you said it on the call (or the game voice, or silence: the player's pick).
       const own = ownVoice(e);
       if (own && replayVoice() === 'real') sayMic(e.text, own.clip);
-    } else if (e.type === 'crash') sfx.crash({ ...e.pos, y: 1 });
+    } else if (e.type === 'crash' || e.type === 'rammed') sfx.crash({ ...e.pos, y: 1 });
     else if (e.type === 'carGlass') sfx.carGlass(e.p);
     else if (e.type === 'carHit') {
       const at = { ...e.at, y: 0.8 };
