@@ -20074,7 +20074,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | youve-just-got-one-of-those-de7033 | You've just got one of those faces. |
 | yup-squeaky-unlike-your-brakes-639a2f | Yup. Squeaky. Unlike your brakes. |
 
-## civilian (3064)
+## civilian (3070)
 
 | File | Line |
 |---|---|
@@ -20741,6 +20741,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | he-took-the-last-box-of-3247d1 | He took the last box of crullers and said the department would cover it. |
 | he-took-the-whole-box-0e030c | He took the whole box! |
 | he-took-two-cases-of-beer-8df123 | He took two cases of beer. He walked right by me with one on each side, like he worked here, and then he held the door for a lady on his way out. |
+| he-touched-my-cake-i-dont-90d8b0 | He touched my cake. I don't know which one of them. |
 | he-trained-me-228542 | He trained me. |
 | he-tried-every-car-door-mine-f4aab3 | He tried every car door. Mine twice. He put something in his bag from the red one. |
 | he-tried-every-door-mine-twice-afd3b6 | He tried every door. Mine twice. Then he was in the red one and he put something in that bag. |
@@ -21121,6 +21122,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | i-dont-have-forty-on-me-461b21 | I don't have forty on me. |
 | i-dont-have-my-keys-theyre-3f0b30 | I don't have my keys. They're in his house. |
 | i-dont-have-shoes-on-80da75 | I don't have shoes on. |
+| i-dont-know-any-of-these-8f13b1 | I don't know any of these people. |
 | i-dont-know-he-comes-in-f771d2 | I don't know. He comes in. He says hi to everybody, he brings me a thing from the farm stand. What am I gonna do, tackle him? |
 | i-dont-know-he-stops-there-879806 | I don't know. He stops there every time. |
 | i-dont-know-hes-just-been-c0bf1a | I don't know. He's just been standing there. |
@@ -21507,6 +21509,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | im-just-here-for-the-car-3dd098 | I'm just here for the car. |
 | im-just-here-for-the-show-a3b4d6 | I'm just here for the show. And possibly a slice. |
 | im-just-here-to-help-grandpa-8d48b8 | I'm just here to help Grandpa. With the paperwork. |
+| im-just-holding-it-28e1a4 | I'm just holding it. |
 | im-just-saying-he-said-he-4c359b | I'm just saying. He said he picked them this morning, and I said where, and he kinda pointed at the parking lot. |
 | im-just-saying-he-starts-it-6be076 | I'm just saying. He starts it too high, so when he gets up there he's got nowhere to go. |
 | im-just-saying-it-wasnt-me-c518ab | I'm just saying it wasn't me. If anybody asks. She's looking over here, I'm gonna go. |
@@ -21582,6 +21585,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | im-on-leave-this-is-what-b7d206 | I'm on leave. This is what I do now. |
 | im-on-mile-four-id-like-35a84a | I'm on mile four. I'd like to also not be a witness. |
 | im-on-mile-four-this-is-4b2871 | I'm on mile four. This is the most interesting mile. |
+| im-on-my-break-455cf9 | I'm on my break. |
 | im-on-the-board-im-the-e7c6cd | I'm on the board. I'm the secretary. I sign all of them. |
 | im-on-the-floor-everybody-get-228966 | I'm on the floor. Everybody get on the floor. |
 | im-posting-this-suspicious-activity-poss-c4cc70 | I'm posting this. 'Suspicious activity, possibly police.' |
@@ -21839,6 +21843,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | its-mine-6d0a11 | It's mine. |
 | its-mine-i-can-tell-you-627cc2 | It's mine! I can tell you what's in it! I've got green towels, I've got a red sock, one, because somebody in here took the other one last month! |
 | its-my-bag-5a68a9 | It's my bag! |
+| its-my-birthday-24c1f7 | It's my birthday. |
 | its-my-lamp-1584df | It's my lamp! |
 | its-my-name-on-the-lease-29663f | It's my name on the lease. |
 | its-my-rug-i-bought-that-57286d | It's my rug! I bought that rug this morning! |
@@ -22517,6 +22522,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | that-slots-for-envelopes-7735a6 | That slot's for envelopes. |
 | that-slots-for-envelopes-theres-a-a7fa11 | That slot's for envelopes. There's a mark on it now. |
 | that-thing-took-a-dollar-off-521446 | That thing took a dollar off me last week. |
+| that-was-already-off-the-wall-89ddb1 | That was already off the wall. |
 | that-was-for-the-hendersons-a33d05 | That was for the Hendersons! |
 | that-was-not-water-f8433b | That was not water! |
 | that-was-terrys-idea-fe5fd6 | That was Terry's idea. |
