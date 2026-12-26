@@ -47,6 +47,7 @@ import { say } from '../dialogue/floor';
 import { talkedOut } from '../scene';
 import { endDoing, layBeats, stageTick, turnToTalk, walkedFor } from '../stage';
 import { shotAtWheel } from '../stopCar';
+import { inPile, updatePile } from '../driver/pile';
 import { seedOf, staggerPose, swayTo, twitchPose } from '../unsteady';
 
 const RADIUS = 0.28;
@@ -186,6 +187,8 @@ function frightened(world: World, c: Civilian): boolean {
 export function civUp(world: World, c: Civilian): void {
   delete c.fighter;
   setState(world, c, 'idle');
+  // Only bowled over in the pile: straight back into it.
+  if (inPile(world, c)) return;
   onScared(world, c);
 }
 
@@ -229,6 +232,7 @@ const idleLines = (world: World, c: Civilian): readonly string[] =>
 /** One tick for every civilian: react, walk, pose. */
 export function updateCivilians(world: World): void {
   const aid = chooseHelper(world, sceneSafe, lineOfSight);
+  updatePile(world);
   for (const c of world.civilians) {
     c.t += DT;
     if (c.state === 'gone' || c.fighter) continue;
@@ -248,11 +252,16 @@ export function updateCivilians(world: World): void {
     if (gag && near && !world.events.some((e) => e.type === 'twist' && e.id === 'gag' && e.text === gag))
       world.events.push({ t: world.t, type: 'twist', id: 'gag', text: gag });
     const pace = c.sore ? LIMP_PACE : 1;
+    const piled = c.state === 'idle' && !blind ? inPile(world, c) : null;
     let target = POSES.idle;
     let yawT = c.yaw;
     if (aid?.helper === c && (c.state === 'idle' || c.state === 'cower')) {
       target = POSES.assist;
       yawT = Math.atan2(aid.patient.pos.x - c.pos.x, aid.patient.pos.z - c.pos.z);
+    } else if (piled) {
+      target = piled.pose;
+      yawT = piled.yaw;
+      if (piled.to) yawT = walkStep(world, c.pos, [{ ...piled.to, y: c.pos.y }], WALK, RADIUS).yaw;
     } else if (!blind)
       switch (c.state) {
         case 'idle': {
@@ -306,7 +315,8 @@ export function updateCivilians(world: World): void {
     }
     c.stagger = Math.max(0, c.stagger - DT);
     c.yaw = wrapAngle(c.yaw + wrapAngle(yawT - c.yaw) * (1 - Math.exp(-6 * DT)));
-    for (let i = 0; i < target.length; i++) c.blend[i] = damp(c.blend[i] ?? 0, target[i] ?? 0, 7, DT);
+    for (let i = 0; i < target.length; i++)
+      c.blend[i] = damp(c.blend[i] ?? 0, target[i] ?? 0, piled?.k ?? 7, DT);
     const out = c.blend.slice();
     // Whatever moves them (fleeing, leaving, walked about by the call), the legs step with it.
     // Shoved or blind, it is not their own doing, but their feet still have to keep up.

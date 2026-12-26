@@ -1027,7 +1027,7 @@ export function createPlay(d: PlayDeps) {
         else sfx.whiz();
         break;
       case 'brawlHit': {
-        const c = w.civilians.find((x) => x.id === e.id);
+        const c = e.id === 'driver' ? w.driver : w.civilians.find((x) => x.id === e.id);
         if (c) sfx.punch({ ...c.pos, y: 1.5 });
         d.views.jolt(e);
         break;

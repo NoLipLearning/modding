@@ -217,6 +217,16 @@ export const GRIPS: Partial<Record<string, Grip>> = {
   milk: { as: 'bar', r: 0.052, mid: [0, 0.08, 0], size: 0.85 },
   mic: { as: 'bar', r: 0.024, mid: [0, 0.06, 0] },
   tableLeg: { as: 'bar', r: 0.027, mid: [0, 0.06, 0] },
+  bigFish: { as: 'bar', r: 0.036, mid: [0, 0.12, 0] },
+  foldingChair: {
+    as: 'bar',
+    r: 0.018,
+    mid: [0, 0.03, 0.02],
+    thumb: [1, 0, 0],
+    fingers: [0, 0, 1],
+    size: 0.85,
+  },
+  trafficCone: { as: 'bar', r: 0.036, mid: [0, 0.05, 0] },
   keys: { as: 'bar', r: 0.017, mid: [0, 0.035, 0], size: 1.6 },
   towel: { as: 'bar', r: 0.03, mid: [0, 0.02, 0] },
   // By the handle, the bowl of it out to the left.

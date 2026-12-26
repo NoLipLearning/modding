@@ -688,6 +688,9 @@ export const CivilianSchema = z.object({
    */
   chance: z.number().min(0).max(1).optional(),
   gag: z.string().optional(),
+  /** In the pile round a `brawlWith` fight, swinging this (see `driver/pile.ts`), with this on their head. */
+  brawls: z.enum(['bigFish', 'foldingChair', 'trafficCone']).optional(),
+  cap: z.string().startsWith('hat:').optional(),
 });
 export type CivilianDef = z.infer<typeof CivilianSchema>;
 
