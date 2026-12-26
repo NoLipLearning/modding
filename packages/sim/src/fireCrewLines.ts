@@ -170,7 +170,7 @@ export const FIRE_YELLS: readonly Yell[] = [
   ...y(5, 'lean', "Don't let go! I let go!"),
   ...y(0, 'flung', 'Everybody does that once.'),
   ...y(1, 'flung', 'Did you lean?'),
-  ...y(3, 'flung', 'Is he dead? No? Okay.'),
+  ...y(3, 'flung', 'Dead? No? Okay.'),
   ...y(5, 'flung', 'See? See? It does that!'),
   ...y(1, 'back', 'You have fun?'),
   ...y(3, 'back', 'Yeah, no, okay. Fine.'),
