@@ -225,6 +225,7 @@ lists go to `SCREENS_OUT`. By default the 3D is switched off, which makes them a
 | `node tools/screens/hudlab.mjs [--scales 1,1.5] [--snaps call:second:mode]` | draws the HUD of every call in every state and lists words that run over each other; `--snaps` saves one picture for before and after               |
 | `node tools/screens/masher.mjs [--only name] [--random 3]`                  | presses the wrong key at the wrong moment, loads broken saves, and checks the player is never stuck                                                 |
 | `npx tsx tools/screens/coop.mjs [--only drop,restart] [--shots 1] [--gl 1]` | two players in two pages on its own co-op server: wrong code, same names, reload, dropped line, background tab, host leaving, server restart        |
+| `npx tsx tools/screens/coopCalls.mjs [--only id,id] [--gl 1 --wait 3]`      | every mission with two players in two pages: starts for both, the second player walks, no drift, the review comes up (about 5 minutes for all)      |
 | `node tools/screens/reload.mjs [--only shift,daily] [--how close]`          | reloads or closes the page in the middle of a call, shift, Daily, ride-along, pause, review or report, and checks the save and the next shift       |
 | `node tools/screens/hud.mjs --calls a,b`                                    | plays in the real client and compares the HUD (tool, ammo, injury, speaker) with the sim; slow                                                      |
 

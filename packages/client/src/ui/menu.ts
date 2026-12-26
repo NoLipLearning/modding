@@ -342,6 +342,8 @@ const typing = (e: KeyboardEvent) => {
 /** The case board's part of the co-op call list: the story calls, which one the host has picked, and which are open. */
 export type CoopCases = {
   cases: readonly Incident[];
+  /** Everything else a room can play that is not on the call list, by kind. */
+  others?: { label: string; calls: { id: string; title: string }[] }[];
   get(): string | null;
   set(id: string | null): void;
   open(id: string): boolean;
@@ -491,6 +493,13 @@ export function bindMenu(
     caseGroup.append(o);
   }
   if (caseGroup.children.length) coopCall.append(caseGroup);
+  for (const { label, calls } of coopCases?.others ?? []) {
+    if (!calls.length) continue;
+    const group = document.createElement('optgroup');
+    group.label = label;
+    group.append(...calls.map((c) => new Option(c.title, c.id)));
+    coopCall.append(group);
+  }
   const syncCoopCall = () => {
     for (const o of caseGroup.querySelectorAll('option')) {
       const open = coopCases?.open(o.value) ?? false;
@@ -507,9 +516,9 @@ export function bindMenu(
   };
   syncCoopCall();
   coopCall.addEventListener('change', () => {
-    const isCase = !!coopCases?.cases.some((c) => c.id === coopCall.value);
-    coopCases?.set(isCase ? coopCall.value : null);
-    if (!isCase) pickMission(coopCall.value);
+    const onList = incidents.some((i) => i.id === coopCall.value);
+    coopCases?.set(onList ? null : coopCall.value);
+    if (onList) pickMission(coopCall.value);
   });
   const clearCase = () => {
     coopCases?.set(null);

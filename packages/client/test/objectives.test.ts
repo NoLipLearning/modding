@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
+import drone from '../../../content/real/drone-shoplifters.json';
 import {
   currentObjective,
+  objectivesFor,
   OBJECTIVE_FLASH_S,
   trackObjectives,
   type ObjectiveState,
@@ -60,4 +62,12 @@ describe('current objective', () => {
   test('is none once everything is done or failed', () => {
     expect(currentObjective(st('done', 'failed'), [false, false])).toBe(-1);
   });
+});
+
+test("the drone pilot's partner is told to go after them on foot, not to fly", () => {
+  const officers = [{}, {}] as never[];
+  const incident = { objectives: drone.objectives } as never;
+  const line = (i: number) => objectivesFor({ incident, officers, officer: officers[i]! })[0]!.text;
+  expect(line(0)).toMatch(/^Fly close/);
+  expect(line(1)).toMatch(/on foot/);
 });
