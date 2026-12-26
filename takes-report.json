@@ -1,0 +1,1952 @@
+[
+ {
+  "clip": "vox/dispatch/thats-it-thats-the-last-one-52f4b4",
+  "text": "That's it, that's the last one. Bring the car back.",
+  "force": 0.26,
+  "hz": 255,
+  "tilt": 0.9,
+  "seconds": 3.48,
+  "seed": 2833654669,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-podcaster/civilian/could-you-say-that-again-a-7562df",
+  "text": "Could you say that again? A truck went by.",
+  "force": -0.15,
+  "hz": 261,
+  "tilt": -0.6,
+  "seconds": 3.36,
+  "seed": 1871935821,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-conspiracyUncle/civilian/look-it-up-im-serious-its-061a5c",
+  "text": "Look it up. I'm serious. It's all on there, look it up.",
+  "force": -2.25,
+  "hz": 148,
+  "tilt": -0.7,
+  "seconds": 3.14,
+  "seed": 2549753715,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-detector/civilian/can-you-scoot-over-its-beeping-637752",
+  "text": "Can you scoot over? It's beeping by your foot.",
+  "force": -1.67,
+  "hz": 218,
+  "tilt": -2.8,
+  "seconds": 2.62,
+  "seed": 2513764625,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-podcaster/civilian/okay-so-im-here-with-an-269c41",
+  "text": "Okay, so I'm here with an officer. He's, um. He's just standing there.",
+  "force": -1.53,
+  "hz": 231,
+  "tilt": -3.1,
+  "seconds": 5.12,
+  "seed": 4145623280,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-case-do-not-disturb-sister/civilian/forty-one-nights-he-used-a-73518e",
+  "text": "Forty-one nights. He used a coupon. He's got a plant in there now.",
+  "force": -3.0,
+  "hz": 279,
+  "tilt": -10.2,
+  "seconds": 4.88,
+  "seed": 3868279291,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-sovereign/civilian/i-dont-need-a-license-ive-30dcd6",
+  "text": "I don't need a license. I've got a letter in the car that explains it.",
+  "force": -2.13,
+  "hz": 182,
+  "tilt": -2.2,
+  "seconds": 4.2,
+  "seed": 624278314,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-detector/civilian/im-looking-for-my-wedding-ring-a32821",
+  "text": "I'm looking for my wedding ring. She doesn't know yet.",
+  "force": -3.08,
+  "hz": 143,
+  "tilt": -3.0,
+  "seconds": 3.2,
+  "seed": 586246903,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-podcaster/civilian/no-im-not-a-reporter-i-3317f0",
+  "text": "No, I'm not a reporter. I work at the dentist.",
+  "force": -1.79,
+  "hz": 250,
+  "tilt": -4.9,
+  "seconds": 3.36,
+  "seed": 1681831048,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-bank-heist-ride/civilian/im-just-waiting-on-somebody-20ac6f",
+  "text": "I'm just waiting on somebody.",
+  "force": -3.35,
+  "hz": 140,
+  "tilt": -3.6,
+  "seconds": 2.08,
+  "seed": 1811857904,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-conspiracyUncle/civilian/you-guys-get-paid-to-stay-fae6b2",
+  "text": "You guys get paid to stay home. Where do they send you? Where do you really go?",
+  "force": -2.42,
+  "hz": 146,
+  "tilt": -1.2,
+  "seconds": 3.87,
+  "seed": 2385532774,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-sovereign/civilian/im-traveling-you-cant-stop-somebody-8308ca",
+  "text": "I'm traveling. You can't stop somebody that's traveling.",
+  "force": -1.39,
+  "hz": 192,
+  "tilt": -0.6,
+  "seconds": 3.04,
+  "seed": 1414874800,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-tourist/civilian/at-home-the-police-have-a-583f39",
+  "text": "At home the police have a hat. Where's your hat?",
+  "force": 1.46,
+  "hz": 316,
+  "tilt": 1.2,
+  "seconds": 2.4,
+  "seed": 2507644434,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-nosyNeighbor/civilian/so-what-happened-you-can-tell-556ffc",
+  "text": "So what happened? You can tell me. I won't say anything.",
+  "force": -4.24,
+  "hz": 240,
+  "tilt": -11.7,
+  "seconds": 4.16,
+  "seed": 3283697357,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-podcaster/civilian/can-you-hold-this-its-just-a8bc2c",
+  "text": "Can you hold this? It's just a mic. Hold it closer.",
+  "force": -1.8,
+  "hz": 279,
+  "tilt": -6.6,
+  "seconds": 4.0,
+  "seed": 35281021,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-conspiracyUncle/civilian/you-see-that-hydrant-they-put-d8b730",
+  "text": "You see that hydrant? They put that in at night. Who does that at night?",
+  "force": -1.79,
+  "hz": 146,
+  "tilt": 0.7,
+  "seconds": 4.0,
+  "seed": 2000506680,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-podcaster/civilian/its-a-podcast-its-about-this-6e2995",
+  "text": "It's a podcast. It's about this street, actually. There was a murder.",
+  "force": -0.46,
+  "hz": 267,
+  "tilt": -1.9,
+  "seconds": 4.32,
+  "seed": 1781734949,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-detector/civilian/this-is-a-good-spot-people-d165ab",
+  "text": "This is a good spot. People drop all kinds of stuff around here.",
+  "force": -1.46,
+  "hz": 174,
+  "tilt": 0.2,
+  "seconds": 3.68,
+  "seed": 4146437619,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-nosyNeighbor/civilian/im-not-surprised-can-you-write-3c1eac",
+  "text": "I'm not surprised. Can you write that down? That I said that?",
+  "force": -2.85,
+  "hz": 231,
+  "tilt": -7.1,
+  "seconds": 4.96,
+  "seed": 2084909925,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-conspiracyUncle/civilian/you-ever-see-a-baby-pigeon-473456",
+  "text": "You ever see a baby pigeon? No. Nobody has. Ask yourself why.",
+  "force": -2.75,
+  "hz": 121,
+  "tilt": -0.8,
+  "seconds": 4.67,
+  "seed": 802826421,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/my-friends-he-knows-ive-got-35cf80",
+  "text": "My friend's. He knows I've got it. Obviously.",
+  "force": -1.26,
+  "hz": 194,
+  "tilt": -0.3,
+  "seconds": 3.21,
+  "seed": 1426647863,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/my-friends-he-knows-ive-got-9b16f7",
+  "text": "My friend's. He knows I've got it. Why?",
+  "force": -1.77,
+  "hz": 167,
+  "tilt": -0.3,
+  "seconds": 3.04,
+  "seed": 4028857283,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/a-pitcher-maybe-two-and-some-bc64dd",
+  "text": "A pitcher. Maybe two. And some water.",
+  "force": -3.11,
+  "hz": 160,
+  "tilt": -4.0,
+  "seconds": 3.26,
+  "seed": 2877163616,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-duck-pond-accords/driver/alright-alright-but-im-not-talking-4d3479",
+  "text": "Alright. Alright. But I'm not talking to the Mayor.",
+  "force": 1.33,
+  "hz": 267,
+  "tilt": 3.5,
+  "seconds": 2.72,
+  "seed": 2215433072,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/alright-its-my-friends-he-knows-9053db",
+  "text": "Alright. It's my friend's. He knows I've got it.",
+  "force": -1.82,
+  "hz": 130,
+  "tilt": 1.5,
+  "seconds": 3.52,
+  "seed": 3291571034,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/alright-its-borrowed-im-giving-it-236bd8",
+  "text": "Alright. It's borrowed. I'm giving it back.",
+  "force": -0.86,
+  "hz": 180,
+  "tilt": 1.6,
+  "seconds": 3.26,
+  "seed": 1908585290,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/beers-and-shots-i-lost-count-8ef3f5",
+  "text": "Beers. And shots. I lost count around the shots. And some water.",
+  "force": -0.89,
+  "hz": 143,
+  "tilt": 3.6,
+  "seconds": 5.6,
+  "seed": 532218040,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/borrowed-im-giving-it-back-obviously-af3da6",
+  "text": "Borrowed. I'm giving it back. Obviously.",
+  "force": -2.0,
+  "hz": 167,
+  "tilt": -1.0,
+  "seconds": 3.07,
+  "seed": 2981303395,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/borrowed-im-giving-it-back-why-9b40ee",
+  "text": "Borrowed. I'm giving it back. Why?",
+  "force": -2.23,
+  "hz": 185,
+  "tilt": -2.7,
+  "seconds": 3.04,
+  "seed": 3735235306,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-duck-pond-accords/driver/easy-for-you-to-say-youre-9fe1a5",
+  "text": "Easy for you to say! You're dry!",
+  "force": 5.81,
+  "hz": 444,
+  "tilt": 7.3,
+  "seconds": 2.72,
+  "seed": 1694523063,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-unit-13/driver/he-bought-whats-in-here-he-31e6fe",
+  "text": "He bought what's in here. He didn't buy me.",
+  "force": 1.63,
+  "hz": 414,
+  "tilt": -3.6,
+  "seconds": 2.3,
+  "seed": 2062005102,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/honestly-three-beers-maybe-four-85fc26",
+  "text": "Honeshtly? Three beersh. Maybe... maybe four.",
+  "force": 1.2,
+  "hz": 146,
+  "tilt": 9.7,
+  "seconds": 4.8,
+  "seed": 2680822201,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-cartel-shootout/driver/i-am-calm-talk-to-him-c38971",
+  "text": "I am calm! Talk to him!",
+  "force": 3.67,
+  "hz": 400,
+  "tilt": 3.3,
+  "seconds": 1.76,
+  "seed": 278779776,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-complaint-unit-12/driver/you-already-explained-it-in-august-17a8df",
+  "text": "You already explained it. In August.",
+  "force": -0.76,
+  "hz": 226,
+  "tilt": -0.6,
+  "seconds": 2.56,
+  "seed": 177624649,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-unit-13/driver/i-was-calm-i-was-reading-96270c",
+  "text": "I was calm. I was reading my book.",
+  "force": 2.43,
+  "hz": 407,
+  "tilt": -0.8,
+  "seconds": 2.08,
+  "seed": 1754287015,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-pump-three/driver/im-staying-right-here-95e463",
+  "text": "I'm staying right here.",
+  "force": 0.75,
+  "hz": 308,
+  "tilt": -0.5,
+  "seconds": 1.76,
+  "seed": 3399671430,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-duck-pond-accords/driver/im-calm-its-just-cold-in-148918",
+  "text": "I'm calm! It's just cold in here!",
+  "force": 3.89,
+  "hz": 429,
+  "tilt": 2.4,
+  "seconds": 2.24,
+  "seed": 4239550256,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-aftermath-flip-flops/driver/im-calm-my-foot-hurts-6241a2",
+  "text": "I'm calm. My foot hurts.",
+  "force": -0.03,
+  "hz": 267,
+  "tilt": -0.6,
+  "seconds": 2.08,
+  "seed": 4187562153,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-birch-produce/driver/im-calm-ive-been-yelling-prices-dfae43",
+  "text": "I'm calm! I've been yelling prices all day!",
+  "force": 3.57,
+  "hz": 333,
+  "tilt": 6.6,
+  "seconds": 2.56,
+  "seed": 929260458,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-complaint-unit-12/driver/im-calm-im-always-calm-when-8fb1a3",
+  "text": "I'm calm. I'm always calm when I'm here.",
+  "force": -1.64,
+  "hz": 211,
+  "tilt": -2.3,
+  "seconds": 3.2,
+  "seed": 2722534526,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-union-party/driver/im-gonna-say-no-no-offense-157b47",
+  "text": "I'm gonna say no. No offense.",
+  "force": -2.64,
+  "hz": 207,
+  "tilt": -5.1,
+  "seconds": 2.56,
+  "seed": 3298215057,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-free-refill/driver/i-can-hear-you-im-right-169e98",
+  "text": "I can hear you! I'm right here!",
+  "force": 6.5,
+  "hz": 444,
+  "tilt": 9.3,
+  "seconds": 1.92,
+  "seed": 1872182744,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-stuck-at-crossing/driver/im-not-driving-im-stopped-see-e7f2e1",
+  "text": "I'm not driving. I'm stopped. See?",
+  "force": -2.8,
+  "hz": 211,
+  "tilt": -5.8,
+  "seconds": 2.73,
+  "seed": 686849345,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-hedge-feud/driver/im-not-mad-do-i-look-95d7ad",
+  "text": "I'm not mad. Do I look mad?",
+  "force": 4.5,
+  "hz": 353,
+  "tilt": 8.3,
+  "seconds": 2.42,
+  "seed": 2938394751,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-captains-father/driver/im-not-upset-ive-just-got-d03c2a",
+  "text": "I'm not upset. I've just got to be somewhere.",
+  "force": -1.92,
+  "hz": 203,
+  "tilt": -2.8,
+  "seconds": 2.88,
+  "seed": 3346401808,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/its-my-friends-he-knows-ive-543e94",
+  "text": "It's my friend's. He knows I've got it.",
+  "force": -1.44,
+  "hz": 171,
+  "tilt": 0.4,
+  "seconds": 2.88,
+  "seed": 260599919,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/its-borrowed-im-giving-it-back-54815e",
+  "text": "It's borrowed. I'm giving it back.",
+  "force": -2.19,
+  "hz": 153,
+  "tilt": -0.8,
+  "seconds": 2.4,
+  "seed": 1483529029,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-last-cruller/driver/thirty-one-years-they-gave-me-1cc1e1",
+  "text": "Thirty-one years they gave me those. Now it's robbery?",
+  "force": -0.6,
+  "hz": 200,
+  "tilt": 1.4,
+  "seconds": 2.99,
+  "seed": 3445701021,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/just-one-beer-and-some-water-054031",
+  "text": "Just one beer. And some water.",
+  "force": -1.8,
+  "hz": 186,
+  "tilt": -1.5,
+  "seconds": 2.88,
+  "seed": 4146410477,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-alley-prowler/driver/mine-most-of-its-mine-b49529",
+  "text": "Mine. Most of it's mine.",
+  "force": 1.46,
+  "hz": 333,
+  "tilt": 0.3,
+  "seconds": 1.92,
+  "seed": 1581849675,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-checkout-time/driver/no-you-dont-want-to-do-a478d2",
+  "text": "No. You don't want to do that.",
+  "force": -0.28,
+  "hz": 279,
+  "tilt": -2.0,
+  "seconds": 2.08,
+  "seed": 2052736329,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/okay-a-couple-beers-but-im-70893c",
+  "text": "Okay. A couple beers. But I'm fine to drive.",
+  "force": -1.46,
+  "hz": 200,
+  "tilt": -1.2,
+  "seconds": 3.84,
+  "seed": 1066951972,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/okay-its-my-friends-he-knows-107e10",
+  "text": "Okay, it's my friend's. He knows I've got it. I just didn't want trouble.",
+  "force": -2.01,
+  "hz": 146,
+  "tilt": 0.1,
+  "seconds": 3.99,
+  "seed": 1648606456,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/okay-its-borrowed-im-giving-it-63fafc",
+  "text": "Okay, it's borrowed. I'm giving it back. I just didn't want trouble.",
+  "force": -2.04,
+  "hz": 148,
+  "tilt": -0.1,
+  "seconds": 4.16,
+  "seed": 3109636016,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/okay-nothing-but-im-fine-to-6a204d",
+  "text": "Okay. Nothing. But I'm fine to drive.",
+  "force": -0.31,
+  "hz": 245,
+  "tilt": -0.2,
+  "seconds": 2.61,
+  "seed": 2204761798,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/okay-three-beers-maybe-four-but-e19dc9",
+  "text": "Okay. Three beers. Maybe four. But I'm fine to drive.",
+  "force": -1.0,
+  "hz": 174,
+  "tilt": 1.6,
+  "seconds": 4.51,
+  "seed": 351479288,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/okay-two-margaritas-large-ones-but-c2e0d2",
+  "text": "Okay. Two margaritas. Large ones. But I'm fine to drive.",
+  "force": -1.57,
+  "hz": 174,
+  "tilt": -0.1,
+  "seconds": 5.43,
+  "seed": 3564798908,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/one-beer-and-some-water-13bbd6",
+  "text": "One beer. And some water.",
+  "force": -3.08,
+  "hz": 154,
+  "tilt": -3.6,
+  "seconds": 2.4,
+  "seed": 2864497508,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-checkout-time/driver/shes-gonna-charge-me-for-all-8a3855",
+  "text": "She's gonna charge me for all this!",
+  "force": 4.01,
+  "hz": 400,
+  "tilt": 4.3,
+  "seconds": 1.6,
+  "seed": 367200351,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/that-was-fireworks-it-was-for-920147",
+  "text": "That was fireworks. It was for a client. Ask anybody.",
+  "force": -0.67,
+  "hz": 192,
+  "tilt": 1.6,
+  "seconds": 3.28,
+  "seed": 445196086,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/that-was-fireworks-it-was-for-86aed4",
+  "text": "That was fireworks. It was for a client. We've got a permit. I can find it.",
+  "force": -0.89,
+  "hz": 185,
+  "tilt": 1.3,
+  "seconds": 5.12,
+  "seed": 2522951823,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-traveler/driver/no-see-thats-a-notice-youve-768a55",
+  "text": "No, see, that's a notice. You've been notified.",
+  "force": -6.2,
+  "hz": 132,
+  "tilt": -11.7,
+  "seconds": 2.84,
+  "seed": 1564360249,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-ride-along/driver/those-are-for-my-back-my-11ba53",
+  "text": "Those are for my back. My buddy gets them for me.",
+  "force": -0.34,
+  "hz": 235,
+  "tilt": 0.2,
+  "seconds": 2.49,
+  "seed": 1182705717,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-aftermath-drive-through/driver/those-are-for-my-back-my-11ba53",
+  "text": "Those are for my back. My buddy gets them for me.",
+  "force": -5.52,
+  "hz": 114,
+  "tilt": -8.7,
+  "seconds": 2.4,
+  "seed": 554544364,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/three-beers-maybe-four-i-dont-cbd64c",
+  "text": "Three beers. Maybe four. I don't even like the taste.",
+  "force": -2.72,
+  "hz": 173,
+  "tilt": -3.5,
+  "seconds": 3.54,
+  "seed": 3296937111,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/three-beers-maybe-four-i-know-173779",
+  "text": "Three beers. Maybe four. I know my limits.",
+  "force": -2.05,
+  "hz": 185,
+  "tilt": -2.2,
+  "seconds": 3.22,
+  "seed": 1802804946,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/three-beers-maybe-four-it-was-7c5d16",
+  "text": "Three beers. Maybe four. It was a long day, man.",
+  "force": -2.22,
+  "hz": 135,
+  "tilt": 0.1,
+  "seconds": 3.72,
+  "seed": 3561095738,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/three-beers-maybe-four-smell-my-d0e5e9",
+  "text": "Three beers. Maybe four. Smell my breath. Actually, don't.",
+  "force": -0.85,
+  "hz": 211,
+  "tilt": 0.1,
+  "seconds": 4.85,
+  "seed": 3668971909,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/three-beers-maybe-four-that-was-f68906",
+  "text": "Three beersh. Maybe four. That wash... that wash a while ago, though.",
+  "force": 1.95,
+  "hz": 148,
+  "tilt": 11.8,
+  "seconds": 5.02,
+  "seed": 2969297210,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/three-beers-maybe-four-thats-all-8b177d",
+  "text": "Three beers. Maybe four. That's all.",
+  "force": -2.64,
+  "hz": 156,
+  "tilt": -2.3,
+  "seconds": 3.1,
+  "seed": 214783924,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-bake-sale-cartel/driver/well-thats-nicer-thank-you-70152f",
+  "text": "Well. That's nicer. Thank you.",
+  "force": -5.51,
+  "hz": 171,
+  "tilt": -11.8,
+  "seconds": 3.2,
+  "seed": 1721597624,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-alley-prowler/driver/can-you-move-over-a-little-00ec5a",
+  "text": "Can you move over a little? I was looking there.",
+  "force": 0.24,
+  "hz": 324,
+  "tilt": -2.9,
+  "seconds": 2.56,
+  "seed": 246012361,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-bake-sale-cartel/driver/how-old-are-you-b24323",
+  "text": "How old are you?",
+  "force": -5.38,
+  "hz": 146,
+  "tilt": -10.1,
+  "seconds": 1.28,
+  "seed": 1305717809,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/are-you-the-one-that-shot-657d2a",
+  "text": "Are you the one that shot that guy?",
+  "force": -0.92,
+  "hz": 174,
+  "tilt": 1.8,
+  "seconds": 2.4,
+  "seed": 1614630446,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/that-shooting-before-was-that-you-2a8ad2",
+  "text": "That shooting before. Was that you? My phone's been going off all day.",
+  "force": -2.57,
+  "hz": 164,
+  "tilt": -2.6,
+  "seconds": 4.64,
+  "seed": 1423832662,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/hang-on-are-you-the-cop-9390d0",
+  "text": "Hang on. Are you the cop from the thing? With the gun?",
+  "force": -0.95,
+  "hz": 218,
+  "tilt": -0.7,
+  "seconds": 3.54,
+  "seed": 2737994103,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/are-you-the-one-that-ran-47180f",
+  "text": "Are you the one that ran that guy over?",
+  "force": -1.82,
+  "hz": 194,
+  "tilt": -1.9,
+  "seconds": 2.24,
+  "seed": 2434782033,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/did-you-hit-a-guy-with-af3c02",
+  "text": "Did you hit a guy with your car today? That's what everybody's saying.",
+  "force": -1.16,
+  "hz": 235,
+  "tilt": -2.3,
+  "seconds": 4.0,
+  "seed": 2183314147,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/is-that-the-car-is-that-050ddf",
+  "text": "Is that the car? Is that the one you hit him with?",
+  "force": -1.85,
+  "hz": 197,
+  "tilt": -2.2,
+  "seconds": 3.36,
+  "seed": 3298988605,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/was-that-your-dog-that-bit-2871ca",
+  "text": "Was that your dog that bit that guy?",
+  "force": -1.75,
+  "hz": 169,
+  "tilt": -0.4,
+  "seconds": 1.92,
+  "seed": 286871909,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/is-the-dog-here-i-heard-e43357",
+  "text": "Is the dog here? I heard about the dog.",
+  "force": -0.83,
+  "hz": 197,
+  "tilt": 0.8,
+  "seconds": 2.88,
+  "seed": 2773735152,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/are-you-the-one-that-tased-0c4a74",
+  "text": "Are you the one that tased that guy?",
+  "force": -0.99,
+  "hz": 235,
+  "tilt": -1.7,
+  "seconds": 1.92,
+  "seed": 4190363408,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/somebody-got-tased-earlier-was-that-150994",
+  "text": "Somebody got tased earlier. Was that you?",
+  "force": -0.98,
+  "hz": 179,
+  "tilt": 1.4,
+  "seconds": 2.56,
+  "seed": 3449767488,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/hey-is-it-true-you-tased-04caf8",
+  "text": "Hey, is it true you tased a guy today?",
+  "force": -0.11,
+  "hz": 222,
+  "tilt": 1.6,
+  "seconds": 2.24,
+  "seed": 3802412381,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/are-you-the-one-that-sprayed-503149",
+  "text": "Are you the one that sprayed that guy? They said he's still crying.",
+  "force": -1.27,
+  "hz": 185,
+  "tilt": 0.2,
+  "seconds": 4.16,
+  "seed": 1480637279,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/whats-that-smell-is-that-pepper-b2d5c0",
+  "text": "What's that smell? Is that pepper spray? Did you spray somebody?",
+  "force": -1.84,
+  "hz": 156,
+  "tilt": 0.1,
+  "seconds": 4.0,
+  "seed": 604971910,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/are-you-the-one-that-got-3146c0",
+  "text": "Are you the one that got knocked out? It's on my phone.",
+  "force": -1.87,
+  "hz": 179,
+  "tilt": -1.3,
+  "seconds": 3.21,
+  "seed": 542467754,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/i-thought-you-got-hurt-didnt-65f3b1",
+  "text": "I thought you got hurt. Didn't you get hurt?",
+  "force": -0.04,
+  "hz": 175,
+  "tilt": 4.4,
+  "seconds": 3.2,
+  "seed": 224644666,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/are-you-the-one-that-tased-8f01e0",
+  "text": "Are you the one that tased the guy at the donut place?",
+  "force": -1.7,
+  "hz": 162,
+  "tilt": 0.1,
+  "seconds": 2.56,
+  "seed": 1425189919,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/are-you-the-one-that-tased-a2376d",
+  "text": "Are you the one that tased the guy at the Anchor? I was gonna go there tonight.",
+  "force": -0.73,
+  "hz": 190,
+  "tilt": 1.5,
+  "seconds": 4.64,
+  "seed": 3956373954,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/are-you-the-one-that-tased-330d97",
+  "text": "Are you the one that tased the guy in his underwear?",
+  "force": -1.24,
+  "hz": 203,
+  "tilt": -0.7,
+  "seconds": 2.56,
+  "seed": 3849401672,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/did-you-tase-a-guy-in-3f750e",
+  "text": "Did you tase a guy in the duck pond? In the water?",
+  "force": -1.85,
+  "hz": 182,
+  "tilt": -1.4,
+  "seconds": 3.52,
+  "seed": 2692915709,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/was-that-you-at-the-corner-5b8461",
+  "text": "Was that you at the corner store? With the taser?",
+  "force": -3.34,
+  "hz": 169,
+  "tilt": -5.2,
+  "seconds": 3.2,
+  "seed": 3257166684,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/did-you-tase-somebody-at-the-403f96",
+  "text": "Did you tase somebody at the bake sale? At the church?",
+  "force": -0.56,
+  "hz": 194,
+  "tilt": 1.8,
+  "seconds": 3.04,
+  "seed": 3954761167,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/somebody-got-tased-at-the-laundromat-6c3ed7",
+  "text": "Somebody got tased at the laundromat. Was that you?",
+  "force": -2.41,
+  "hz": 171,
+  "tilt": -2.5,
+  "seconds": 2.88,
+  "seed": 1670585661,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/are-you-the-one-that-tased-3e3cdb",
+  "text": "Are you the one that tased the guy at the gas station?",
+  "force": -0.47,
+  "hz": 245,
+  "tilt": -0.7,
+  "seconds": 2.24,
+  "seed": 2998569168,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/my-cousins-at-the-motel-she-2997e6",
+  "text": "My cousin's at the motel. She said a cop tased a guy. Was that you?",
+  "force": -0.19,
+  "hz": 195,
+  "tilt": 2.9,
+  "seconds": 4.08,
+  "seed": 3528923013,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/are-you-the-one-that-tased-b74a87",
+  "text": "Are you the one that tased the guy over a grill?",
+  "force": -2.59,
+  "hz": 145,
+  "tilt": -1.6,
+  "seconds": 2.72,
+  "seed": 1678937113,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/was-that-you-at-the-bank-96303f",
+  "text": "Was that you at the bank? With the ski masks?",
+  "force": -1.55,
+  "hz": 155,
+  "tilt": 1.0,
+  "seconds": 2.61,
+  "seed": 3361747930,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/are-you-the-one-that-shot-7d906d",
+  "text": "Are you the one that shot the guy at the gas station?",
+  "force": -1.51,
+  "hz": 173,
+  "tilt": 0.1,
+  "seconds": 2.56,
+  "seed": 1460007284,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/were-you-at-that-thing-in-1f0855",
+  "text": "Were you at that thing in the office park? I heard it from my house.",
+  "force": -0.97,
+  "hz": 178,
+  "tilt": 1.5,
+  "seconds": 3.52,
+  "seed": 1344690056,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/okay-okay-im-gonna-keep-my-4c9ead",
+  "text": "Okay. Okay. I'm gonna keep my hands right here.",
+  "force": -0.11,
+  "hz": 174,
+  "tilt": 4.3,
+  "seconds": 5.03,
+  "seed": 3446869897,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/huh-you-looked-taller-in-the-c0966b",
+  "text": "Huh. You looked taller in the video.",
+  "force": -1.46,
+  "hz": 185,
+  "tilt": -0.4,
+  "seconds": 2.4,
+  "seed": 952657062,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/my-cousin-sent-it-to-me-5288a8",
+  "text": "My cousin sent it to me. I watched it like nine times.",
+  "force": -2.14,
+  "hz": 128,
+  "tilt": 0.7,
+  "seconds": 4.16,
+  "seed": 3466299257,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/huh-looked-like-you-4d7f59",
+  "text": "Huh. Looked like you.",
+  "force": -1.3,
+  "hz": 169,
+  "tilt": 1.0,
+  "seconds": 1.92,
+  "seed": 156412292,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/theres-a-video-man-253300",
+  "text": "There's a video, man.",
+  "force": -1.06,
+  "hz": 110,
+  "tilt": 4.9,
+  "seconds": 1.44,
+  "seed": 3410283627,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/okay-thats-what-id-say-too-004f5f",
+  "text": "Okay. That's what I'd say, too.",
+  "force": -3.18,
+  "hz": 167,
+  "tilt": -4.6,
+  "seconds": 2.72,
+  "seed": 2956005148,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/he-didnt-look-fine-e6b4b9",
+  "text": "He didn't look fine.",
+  "force": -1.14,
+  "hz": 176,
+  "tilt": 1.0,
+  "seconds": 1.44,
+  "seed": 2989304649,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/okay-im-just-asking-954f08",
+  "text": "Okay. I'm just asking.",
+  "force": -0.94,
+  "hz": 155,
+  "tilt": 2.8,
+  "seconds": 2.24,
+  "seed": 2085752568,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/is-he-okay-good-5b6c9c",
+  "text": "Is he? Okay. Good.",
+  "force": 0.7,
+  "hz": 267,
+  "tilt": 1.6,
+  "seconds": 2.4,
+  "seed": 813255029,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/no-that-was-another-unit-62c8c8",
+  "text": "No. That was another unit.",
+  "force": -0.79,
+  "hz": 218,
+  "tilt": -0.2,
+  "seconds": 1.76,
+  "seed": 2082243627,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/hes-fine-hes-gonna-be-fine-a958e6",
+  "text": "He's fine. He's gonna be fine.",
+  "force": -0.13,
+  "hz": 240,
+  "tilt": 0.6,
+  "seconds": 2.24,
+  "seed": 1082042589,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/can-you-do-these-a-little-84b5d4",
+  "text": "Can you do these a little looser?",
+  "force": -2.41,
+  "hz": 167,
+  "tilt": -2.3,
+  "seconds": 1.76,
+  "seed": 4183227754,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/my-nose-itches-of-course-it-69b433",
+  "text": "My nose itches. Of course it does.",
+  "force": -1.2,
+  "hz": 250,
+  "tilt": -3.2,
+  "seconds": 3.04,
+  "seed": 511829772,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/so-who-gets-my-car-e46d48",
+  "text": "So who gets my car?",
+  "force": -2.04,
+  "hz": 185,
+  "tilt": -2.1,
+  "seconds": 1.44,
+  "seed": 3033552346,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/how-long-does-this-part-take-c451b3",
+  "text": "How long does this part take?",
+  "force": -2.57,
+  "hz": 171,
+  "tilt": -3.0,
+  "seconds": 1.76,
+  "seed": 1608876469,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/theyre-not-supposed-to-hurt-right-cebea1",
+  "text": "They're not supposed to hurt, right?",
+  "force": -0.34,
+  "hz": 197,
+  "tilt": 2.3,
+  "seconds": 1.76,
+  "seed": 1983011308,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/does-my-mom-have-to-know-c93b47",
+  "text": "Does my mom have to know about this?",
+  "force": -1.0,
+  "hz": 238,
+  "tilt": -1.9,
+  "seconds": 1.76,
+  "seed": 98995926,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/ive-got-work-in-the-morning-f7a479",
+  "text": "I've got work in the morning. What do I tell them?",
+  "force": -2.27,
+  "hz": 156,
+  "tilt": -1.2,
+  "seconds": 2.88,
+  "seed": 3762763849,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/am-i-gonna-be-on-the-c10c66",
+  "text": "Am I gonna be on the news?",
+  "force": -2.41,
+  "hz": 158,
+  "tilt": -1.8,
+  "seconds": 1.44,
+  "seed": 3222020676,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/hey-my-hands-are-stuck-f29e71",
+  "text": "Hey. My hands are stuck.",
+  "force": -0.75,
+  "hz": 160,
+  "tilt": 3.1,
+  "seconds": 2.24,
+  "seed": 2606956551,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/are-these-yours-theyre-cold-397f95",
+  "text": "Are these yours? They're cold.",
+  "force": -2.84,
+  "hz": 188,
+  "tilt": -4.7,
+  "seconds": 2.4,
+  "seed": 35181813,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/i-gotta-pee-like-right-now-e63e1a",
+  "text": "I gotta pee. Like, right now.",
+  "force": -0.58,
+  "hz": 190,
+  "tilt": 2.0,
+  "seconds": 3.17,
+  "seed": 3798523798,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/whos-got-my-beer-1980d6",
+  "text": "Who's got my beer?",
+  "force": -2.45,
+  "hz": 169,
+  "tilt": -2.5,
+  "seconds": 1.44,
+  "seed": 3930552638,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/these-are-too-tight-man-1d59ef",
+  "text": "These are too tight, man!",
+  "force": 1.7,
+  "hz": 240,
+  "tilt": 6.1,
+  "seconds": 2.08,
+  "seed": 2231976180,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/my-cousins-a-lawyer-5117cf",
+  "text": "My cousin's a lawyer.",
+  "force": -2.28,
+  "hz": 185,
+  "tilt": -2.8,
+  "seconds": 1.28,
+  "seed": 2529030600,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/enjoy-your-two-weeks-off-b4f78a",
+  "text": "Enjoy your two weeks off.",
+  "force": -3.02,
+  "hz": 169,
+  "tilt": -4.2,
+  "seconds": 2.24,
+  "seed": 2205907243,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/ill-be-out-by-breakfast-watch-6d4f32",
+  "text": "I'll be out by breakfast. Watch.",
+  "force": -3.02,
+  "hz": 150,
+  "tilt": -3.2,
+  "seconds": 3.04,
+  "seed": 3461214372,
+  "how": ""
+ },
+ {
+  "clip": "vox/dispatch/they-use-ninety-percent-of-our-21ce2d",
+  "text": "They use ninety percent of our water, but they pay all the taxes. So, you know. Be nice.",
+  "force": -0.87,
+  "hz": 250,
+  "tilt": -2.2,
+  "seconds": 7.04,
+  "seed": 3090347470,
+  "how": ""
+ },
+ {
+  "clip": "vox/dispatch/theyre-dancing-twelve-i-dont-think-e8a34e",
+  "text": "They're dancing, Twelve. I don't think I'm gonna say anything.",
+  "force": -0.65,
+  "hz": 261,
+  "tilt": -2.1,
+  "seconds": 3.52,
+  "seed": 4049025822,
+  "how": ""
+ },
+ {
+  "clip": "vox/dispatch/twelve-everybodys-water-just-came-back-742840",
+  "text": "Twelve, everybody's water just came back on. There's people out in the street.",
+  "force": 0.31,
+  "hz": 286,
+  "tilt": -0.6,
+  "seconds": 4.64,
+  "seed": 1426783605,
+  "how": ""
+ },
+ {
+  "clip": "vox/dispatch/twelve-the-data-centers-calling-somebody-0d07e5",
+  "text": "Twelve, the data center's calling. Somebody's flying drones into the building.",
+  "force": -1.71,
+  "hz": 222,
+  "tilt": -3.2,
+  "seconds": 4.79,
+  "seed": 1495954255,
+  "how": ""
+ },
+ {
+  "clip": "vox/dispatch/twelve-the-lights-just-went-out-bbd9ef",
+  "text": "Twelve, the lights just went out down here. Is that you?",
+  "force": -0.6,
+  "hz": 289,
+  "tilt": -3.5,
+  "seconds": 3.86,
+  "seed": 1488084149,
+  "how": ""
+ },
+ {
+  "clip": "vox/dispatch/twelve-weve-got-people-parking-on-21e5c6",
+  "text": "Twelve, we've got people parking on the highway to watch. Do you need anything?",
+  "force": -0.27,
+  "hz": 273,
+  "tilt": -1.6,
+  "seconds": 4.71,
+  "seed": 3367960901,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/can-you-do-something-about-my-018e52",
+  "text": "Can you do something about my shower?",
+  "force": -0.93,
+  "hz": 218,
+  "tilt": -0.6,
+  "seconds": 1.92,
+  "seed": 3290712782,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/dispatch-says-its-ninety-percent-88df96",
+  "text": "Dispatch says it's ninety percent.",
+  "force": -0.19,
+  "hz": 197,
+  "tilt": 2.8,
+  "seconds": 1.92,
+  "seed": 4108116116,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/do-it-a1f689",
+  "text": "Do it.",
+  "force": -0.67,
+  "hz": 233,
+  "tilt": -0.6,
+  "seconds": 1.44,
+  "seed": 2093789575,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/fine-open-them-dbd0d1",
+  "text": "Fine. Open them.",
+  "force": -0.52,
+  "hz": 250,
+  "tilt": -1.1,
+  "seconds": 1.28,
+  "seed": 3821662090,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/give-me-the-rifle-5d8a74",
+  "text": "Give me the rifle.",
+  "force": -0.29,
+  "hz": 235,
+  "tilt": 0.4,
+  "seconds": 1.12,
+  "seed": 2406938138,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/give-me-the-shotgun-060b27",
+  "text": "Give me the shotgun.",
+  "force": 0.92,
+  "hz": 273,
+  "tilt": 1.9,
+  "seconds": 1.12,
+  "seed": 1907415549,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/go-unplug-it-ccc0e6",
+  "text": "Go unplug it.",
+  "force": -1.77,
+  "hz": 240,
+  "tilt": -4.3,
+  "seconds": 0.96,
+  "seed": 3324182817,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/how-many-people-work-here-88c0a4",
+  "text": "How many people work here?",
+  "force": 0.56,
+  "hz": 261,
+  "tilt": 1.5,
+  "seconds": 1.44,
+  "seed": 1876369555,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/how-much-water-does-this-place-cc764e",
+  "text": "How much water does this place use?",
+  "force": 0.3,
+  "hz": 273,
+  "tilt": 0.1,
+  "seconds": 1.92,
+  "seed": 3670386512,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/i-brought-my-own-2362e1",
+  "text": "I brought my own.",
+  "force": -0.75,
+  "hz": 218,
+  "tilt": -0.1,
+  "seconds": 1.12,
+  "seed": 865434797,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/i-only-see-you-up-here-b955c3",
+  "text": "I only see you up here.",
+  "force": 0.51,
+  "hz": 245,
+  "tilt": 2.2,
+  "seconds": 1.28,
+  "seed": 1244886187,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/ill-do-it-without-4f07de",
+  "text": "I'll do it without.",
+  "force": -0.36,
+  "hz": 253,
+  "tilt": -0.8,
+  "seconds": 1.12,
+  "seed": 3742009271,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/is-all-the-data-gone-a34256",
+  "text": "Is all the data gone?",
+  "force": -0.2,
+  "hz": 293,
+  "tilt": -2.5,
+  "seconds": 1.28,
+  "seed": 2319776834,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/is-this-where-all-our-water-7817d8",
+  "text": "Is this where all our water goes?",
+  "force": -1.48,
+  "hz": 245,
+  "tilt": -3.7,
+  "seconds": 2.56,
+  "seed": 915985021,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/its-bombing-its-own-computer-6d8ea2",
+  "text": "It's bombing its own computer?",
+  "force": 0.39,
+  "hz": 279,
+  "tilt": 0.0,
+  "seconds": 1.76,
+  "seed": 3713825929,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/just-me-9be4bc",
+  "text": "Just me.",
+  "force": 1.01,
+  "hz": 245,
+  "tilt": 3.7,
+  "seconds": 0.64,
+  "seed": 1744220268,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/leave-it-ill-shoot-them-451bd4",
+  "text": "Leave it. I'll shoot them.",
+  "force": 0.7,
+  "hz": 250,
+  "tilt": 2.5,
+  "seconds": 1.44,
+  "seed": 955994098,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/my-shower-drips-56cc86",
+  "text": "My shower drips.",
+  "force": -0.0,
+  "hz": 286,
+  "tilt": -1.5,
+  "seconds": 1.28,
+  "seed": 2149004645,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/so-put-in-a-card-cbda80",
+  "text": "So put in a card.",
+  "force": -0.96,
+  "hz": 240,
+  "tilt": -1.9,
+  "seconds": 1.12,
+  "seed": 1344244529,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/start-the-diesels-bbcbbd",
+  "text": "Start the diesels.",
+  "force": 0.16,
+  "hz": 255,
+  "tilt": 0.6,
+  "seconds": 1.28,
+  "seed": 142119262,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/take-the-towns-power-59579b",
+  "text": "Take the town's power.",
+  "force": -0.55,
+  "hz": 213,
+  "tilt": 0.8,
+  "seconds": 1.28,
+  "seed": 3926766927,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/tell-them-youre-welcome-6fa49f",
+  "text": "Tell them you're welcome.",
+  "force": -1.26,
+  "hz": 220,
+  "tilt": -1.7,
+  "seconds": 1.12,
+  "seed": 742151861,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/thats-a-no-7ea3ed",
+  "text": "That's a no.",
+  "force": -0.43,
+  "hz": 261,
+  "tilt": -1.5,
+  "seconds": 0.8,
+  "seed": 17716697,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/thats-peoples-water-ca64f2",
+  "text": "That's people's water.",
+  "force": -2.15,
+  "hz": 233,
+  "tilt": -5.1,
+  "seconds": 1.28,
+  "seed": 4240073920,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/then-unplug-it-d69cb5",
+  "text": "Then unplug it.",
+  "force": -0.01,
+  "hz": 0,
+  "tilt": 1.2,
+  "seconds": 0.96,
+  "seed": 83878852,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/what-do-you-even-do-here-83a52b",
+  "text": "What do you even do here?",
+  "force": 1.25,
+  "hz": 226,
+  "tilt": 5.5,
+  "seconds": 1.44,
+  "seed": 3816085736,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/what-does-it-do-in-there-42e34d",
+  "text": "What does it do in there, anyway?",
+  "force": -0.24,
+  "hz": 194,
+  "tilt": 2.8,
+  "seconds": 1.6,
+  "seed": 3641850332,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/what-happens-if-this-place-goes-14ef6a",
+  "text": "What happens if this place goes down?",
+  "force": -1.2,
+  "hz": 214,
+  "tilt": -1.2,
+  "seconds": 2.08,
+  "seed": 3575804215,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/whod-want-to-fly-drones-into-e9e434",
+  "text": "Who'd want to fly drones into this?",
+  "force": -1.24,
+  "hz": 222,
+  "tilt": -1.8,
+  "seconds": 1.92,
+  "seed": 1856158733,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/you-okay-cb402a",
+  "text": "You okay?",
+  "force": -0.24,
+  "hz": 245,
+  "tilt": 0.0,
+  "seconds": 0.8,
+  "seed": 3226759695,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-drone-shoplifters/driver/thats-my-hair-thats-my-hair-3eaffa",
+  "text": "That's my hair! That's my hair!",
+  "force": 8.24,
+  "hz": 545,
+  "tilt": 9.0,
+  "seconds": 2.08,
+  "seed": 3696609364,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-drone-shoplifters/driver/youre-making-it-tighter-c6acb3",
+  "text": "You're making it tighter!",
+  "force": 5.09,
+  "hz": 462,
+  "tilt": 4.2,
+  "seconds": 1.44,
+  "seed": 3394254261,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-drone-shoplifters-extra1/driver/ow-thats-me-that-parts-me-c947c3",
+  "text": "Ow! That's me! That part's me!",
+  "force": 1.45,
+  "hz": 308,
+  "tilt": 1.6,
+  "seconds": 3.2,
+  "seed": 80117818,
+  "how": "shouting, panicked, out of breath, running"
+ },
+ {
+  "clip": "cast/s-real-drone-shoplifters-extra1/driver/pull-the-net-lorna-the-net-14dc80",
+  "text": "Pull the net, Lorna! The net!",
+  "force": 0.24,
+  "hz": 279,
+  "tilt": -0.4,
+  "seconds": 2.4,
+  "seed": 3325226342,
+  "how": "shouting, panicked, out of breath, running"
+ },
+ {
+  "clip": "cast/s-real-drone-shoplifters/driver/why-am-i-spinning-keith-why-8d4b59",
+  "text": "Why am I spinning? Keith! Why am I spinning?",
+  "force": 6.04,
+  "hz": 522,
+  "tilt": 3.7,
+  "seconds": 3.2,
+  "seed": 2636094325,
+  "how": "shouting, panicked, out of breath, running"
+ },
+ {
+  "clip": "cast/s-real-drone-shoplifters/driver/other-way-other-way-2ea59c",
+  "text": "Other way! Other way!",
+  "force": 7.84,
+  "hz": 522,
+  "tilt": 9.1,
+  "seconds": 1.92,
+  "seed": 338551947,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-drone-shoplifters-extra1/driver/im-gonna-be-sick-lorna-im-278fb7",
+  "text": "I'm gonna be sick! Lorna, I'm gonna be sick!",
+  "force": -0.45,
+  "hz": 240,
+  "tilt": -0.4,
+  "seconds": 3.04,
+  "seed": 313792447,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-drone-shoplifters-extra1/driver/slow-down-slow-down-e21360",
+  "text": "Slow down! Slow down!",
+  "force": 0.94,
+  "hz": 273,
+  "tilt": 2.0,
+  "seconds": 3.04,
+  "seed": 911225919,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-drone-shoplifters/driver/where-are-you-taking-me-5f4d68",
+  "text": "Where are you taking me?",
+  "force": 6.3,
+  "hz": 571,
+  "tilt": 1.8,
+  "seconds": 1.28,
+  "seed": 933223661,
+  "how": "shouting, panicked, out of breath, running"
+ },
+ {
+  "clip": "cast/s-real-drone-shoplifters/driver/my-shirts-coming-up-keith-ba0a13",
+  "text": "My shirt's coming up! Keith!",
+  "force": 5.5,
+  "hz": 480,
+  "tilt": 4.4,
+  "seconds": 1.76,
+  "seed": 399562696,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-drone-shoplifters-extra1/driver/not-the-legs-not-the-legs-09df3e",
+  "text": "Not the legs! Not the legs!",
+  "force": 0.22,
+  "hz": 240,
+  "tilt": 1.7,
+  "seconds": 2.4,
+  "seed": 1701247410,
+  "how": "shouting, panicked, out of breath, running"
+ },
+ {
+  "clip": "cast/s-real-drone-shoplifters-extra1/driver/ow-thats-a-road-thats-a-b05cd4",
+  "text": "Ow! That's a road! That's a road!",
+  "force": -0.05,
+  "hz": 245,
+  "tilt": 0.6,
+  "seconds": 3.2,
+  "seed": 3882713850,
+  "how": "shouting, panicked, out of breath, running"
+ },
+ {
+  "clip": "cast/s-real-drone-shoplifters/driver/is-that-your-foot-3dded4",
+  "text": "Is that your foot?",
+  "force": 6.99,
+  "hz": 522,
+  "tilt": 6.6,
+  "seconds": 0.96,
+  "seed": 2033028882,
+  "how": "shouting, panicked, out of breath, running"
+ },
+ {
+  "clip": "cast/s-real-drone-shoplifters/driver/get-your-foot-off-my-ass-2cfe6d",
+  "text": "Get your foot off my ass!",
+  "force": 5.66,
+  "hz": 500,
+  "tilt": 3.8,
+  "seconds": 1.6,
+  "seed": 1691602524,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-drone-shoplifters-extra1/driver/are-you-standing-on-me-928b0a",
+  "text": "Are you standing on me?",
+  "force": -1.71,
+  "hz": 200,
+  "tilt": -2.0,
+  "seconds": 1.6,
+  "seed": 1211601623,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-drone-shoplifters-extra1/driver/my-back-lorna-my-back-f2a974",
+  "text": "My back! Lorna, my back!",
+  "force": -0.4,
+  "hz": 242,
+  "tilt": -0.4,
+  "seconds": 3.52,
+  "seed": 522440122,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-drone-shoplifters/driver/now-im-in-it-now-im-86c665",
+  "text": "Now I'm in it! Now I'm in it!",
+  "force": 6.29,
+  "hz": 522,
+  "tilt": 4.5,
+  "seconds": 2.08,
+  "seed": 811520322,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-drone-shoplifters/driver/who-turned-the-lights-off-f14ce9",
+  "text": "Who turned the lights off?",
+  "force": 4.23,
+  "hz": 429,
+  "tilt": 3.4,
+  "seconds": 1.6,
+  "seed": 1797007710,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-drone-shoplifters-extra1/driver/its-on-me-its-on-me-786562",
+  "text": "It's on me! It's on me!",
+  "force": 1.59,
+  "hz": 343,
+  "tilt": 0.1,
+  "seconds": 2.08,
+  "seed": 666865973,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-drone-shoplifters-extra1/driver/lorna-lorna-whered-you-go-7f30ff",
+  "text": "Lorna? Lorna, where'd you go?",
+  "force": -1.28,
+  "hz": 235,
+  "tilt": -2.6,
+  "seconds": 2.24,
+  "seed": 1292959692,
+  "how": "shouting, panicked, out of breath, running"
+ },
+ {
+  "clip": "vox/dispatch/twelve-the-mayor-says-you-hit-4fb13f",
+  "text": "Twelve, the mayor says you hit his building. He was in it.",
+  "force": -1.45,
+  "hz": 264,
+  "tilt": -4.7,
+  "seconds": 3.7,
+  "seed": 3298796304,
+  "how": ""
+ },
+ {
+  "clip": "vox/dispatch/k9-unit-9-i-had-a-e89132",
+  "text": "K9 Unit 9: I had a donut.",
+  "force": -0.56,
+  "hz": 240,
+  "tilt": -0.7,
+  "seconds": 3.04,
+  "seed": 1479257190,
+  "how": ""
+ },
+ {
+  "clip": "cast/medic/medic/none-of-thats-on-the-road-0b7faf",
+  "text": "None of that's on the road.",
+  "force": 0.07,
+  "hz": 211,
+  "tilt": 2.8,
+  "seconds": 1.6,
+  "seed": 2766178478,
+  "how": ""
+ },
+ {
+  "clip": "cast/medic/medic/im-writing-down-parked-86a632",
+  "text": "I'm writing down parked.",
+  "force": -0.99,
+  "hz": 212,
+  "tilt": -0.5,
+  "seconds": 1.6,
+  "seed": 2029355592,
+  "how": ""
+ },
+ {
+  "clip": "cast/medic/medic/one-wheel-on-the-road-this-bfba87",
+  "text": "One wheel on the road this time.",
+  "force": -0.38,
+  "hz": 200,
+  "tilt": 2.0,
+  "seconds": 1.92,
+  "seed": 1142142081,
+  "how": ""
+ },
+ {
+  "clip": "cast/medic/medic/im-writing-down-four-82571f",
+  "text": "I'm writing down four.",
+  "force": -0.02,
+  "hz": 226,
+  "tilt": 1.7,
+  "seconds": 1.6,
+  "seed": 820069390,
+  "how": ""
+ },
+ {
+  "clip": "cast/medic/medic/two-wheels-on-the-road-this-43a75a",
+  "text": "Two wheels on the road this time.",
+  "force": -0.78,
+  "hz": 203,
+  "tilt": 0.6,
+  "seconds": 1.92,
+  "seed": 2248111623,
+  "how": ""
+ },
+ {
+  "clip": "cast/medic/medic/three-wheels-you-were-so-close-4fd86e",
+  "text": "Three wheels. You were so close.",
+  "force": 0.17,
+  "hz": 235,
+  "tilt": 1.8,
+  "seconds": 2.59,
+  "seed": 1112501920,
+  "how": ""
+ },
+ {
+  "clip": "cast/medic/medic/thats-the-whole-street-youre-parked-732425",
+  "text": "That's the whole street you're parked in.",
+  "force": 1.04,
+  "hz": 245,
+  "tilt": 3.8,
+  "seconds": 1.92,
+  "seed": 4156637150,
+  "how": ""
+ },
+ {
+  "clip": "cast/medic/medic/im-writing-down-half-f17858",
+  "text": "I'm writing down half.",
+  "force": 0.33,
+  "hz": 255,
+  "tilt": 1.1,
+  "seconds": 1.6,
+  "seed": 2285493563,
+  "how": ""
+ },
+ {
+  "clip": "cast/medic/medic/stand-em-up-well-go-round-22ab1e",
+  "text": "Stand 'em up. We'll go round.",
+  "force": 1.77,
+  "hz": 267,
+  "tilt": 4.8,
+  "seconds": 2.08,
+  "seed": 4139881754,
+  "how": ""
+ }
+]
