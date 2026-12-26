@@ -115,7 +115,8 @@ describe('the raccoon flood', () => {
       ]);
       expect(flag(w, 'flood'), `t ${w.t.toFixed(0)}`).toBe(true);
       expect(w.driver.state).toBe('standing');
-      shootThem(w, 400, 0.6, 12);
+      // A little quicker than the slowest who can win: at 12 he is overrun one flood in sixteen.
+      shootThem(w, 400, 0.6, 9);
       expect(flag(w, 'raccoonsDone'), `left ${crittersLeft(w)} hp ${w.officer.hp}`).toBe(true);
       rest(w);
       expect(w.mission.ended).toBeTruthy();

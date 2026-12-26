@@ -11,7 +11,7 @@ import type { World } from './types';
  * and "Shots fired" on the radio sent nobody.
  *
  * Not for calls that are nothing but shooting by design (horde, the drone calls), the ride-along's lessons, the
- * serious call (it says its own), or a shot at a raccoon.
+ * serious call (it says its own), or the raccoon flood (every shot is at them, and dispatch has its own lines).
  */
 export type ShotsFired = {
   /** When the first shot went off, and which player calls it in. */
@@ -35,6 +35,8 @@ const off = (w: World): boolean =>
   !!w.incident.tutorial ||
   !!w.incident.fpv ||
   !!w.incident.swarm ||
+  // Help that parked in the flood lost the call: a stray round into the lady is enough to bring it.
+  !!w.critters ||
   // Every word of it is written, and its ambulance is already there.
   !!w.incident.serious;
 
@@ -50,11 +52,7 @@ export function sendEverybody(w: World): void {
 function shotNow(w: World) {
   for (let i = w.events.length - 1; i >= 0 && w.events[i]!.t >= w.t - 0.05; i--) {
     const e = w.events[i]!;
-    if (e.type !== 'shot' || e.critter) continue;
-    // Where there are raccoons the shots are for them, missed or not, until somebody is hit.
-    const person = e.hit?.kind === 'driver' || e.hit?.kind === 'civilian' || e.hit?.kind === 'officer';
-    if (w.critters && e.by === 'officer' && !person) continue;
-    return e;
+    if (e.type === 'shot' && !e.critter) return e;
   }
   return undefined;
 }
