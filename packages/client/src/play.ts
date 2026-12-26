@@ -1019,6 +1019,8 @@ export function createPlay(d: PlayDeps) {
         const g = mine(e) ? (e.group === 'radio' ? 'radio' : commandGesture(e.id)) : null;
         if (g) startGesture(g, e.t);
         // Only the repeated, louder (all-caps) order may cut in on someone else's line.
+        // Dispatch stops reading out a plate when there is shooting.
+        if (e.id === 'shotsFired') cutOff(w, 'radio');
         const own = mine(e) ? micStore.claim(e.id, e.t, performance.now()) : null;
         const clip = own ? sayMic(e.text, own.clip) : null;
         if (clip) {

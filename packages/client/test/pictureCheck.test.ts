@@ -78,6 +78,8 @@ describe('the ground', () => {
     'parkingBays',
     'woodsRoad',
     'dirtDrive',
+    // Eric's report 489: a slab 2 cm high, and a barefoot man sank into it.
+    'clinicFront',
   ];
   test.each(FLOORS)('%s is painted under people, not in front of their feet', (kind) => {
     withCanvas();
