@@ -1,4 +1,5 @@
 import type { Vec3 } from './math';
+import type { MuckKind } from './scene';
 import type { BeatName, HandName } from './stage';
 import type { BigGun, CivilianBehavior, RADIO_IDS, TALK_IDS } from './schemas';
 
@@ -536,6 +537,10 @@ export type SimEvent =
   | E<'critterOff', { who: number }>
   /** An officer took hold of somebody it takes everybody to move (sim `heave.ts`): `n` of `of` have. */
   | E<'heave', { n: number; of: number }>
+  /** Something all over an officer's (`oi`) bodycam, for so many seconds if nobody wipes it (sim `muck.ts`). */
+  | E<'splat', { what: MuckKind; for: number }>
+  /** An officer (`oi`) wiped another's (`who`) bodycam clean. */
+  | E<'wiped', { who: number }>
   | E<'critterFood', { at: Vec3 }>
   | E<'critterSupply', { heal?: true }>
   | E<'crittersCleared', { killed: number; bites: number }>
@@ -729,6 +734,8 @@ export const SIM_EVENT_TYPES = [
   'critterOn',
   'critterOff',
   'heave',
+  'splat',
+  'wiped',
   'critterFood',
   'critterSupply',
   'crittersCleared',

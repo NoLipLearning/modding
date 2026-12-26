@@ -909,6 +909,144 @@
  ],
  "lines": [
   {
+   "call": "bank-heist",
+   "who": "b-bank-heist-manager",
+   "k": "civilian/she-took-the-pen-she-took-87a24f",
+   "t": "She took the pen. She took the chain, too."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-customer",
+   "k": "civilian/they-charge-me-four-dollars-a-32aa42",
+   "t": "They charge me four dollars a month. This is my pen."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-customer",
+   "k": "civilian/its-one-pen-9459db",
+   "t": "It's one pen."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-manager",
+   "k": "civilian/did-tina-just-leave-tina-has-b4dc53",
+   "t": "Did Tina just leave? Tina has the other key!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-teller",
+   "k": "civilian/i-was-gonna-clock-out-by-fb1bc4",
+   "t": "I was gonna clock out by the door."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-teller",
+   "k": "civilian/im-off-at-five-its-like-41520e",
+   "t": "I'm off at five. It's like, basically five."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/put-the-gun-down-or-the-9bff56",
+   "t": "Put the gun down or the plant gets it."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/okay-okay-just-set-her-down-b62de4",
+   "t": "Okay. Okay! Just set her down. Not in the sun!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-teller",
+   "k": "civilian/oh-my-god-the-plant-86042b",
+   "t": "Oh my God, the plant."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/you-wouldnt-58e20a",
+   "t": "You wouldn't."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/i-told-him-it-was-two-963569",
+   "t": "I told him it was two."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/i-was-in-the-car-it-9327ae",
+   "t": "I was in the car! It was bumpy!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/theres-four-of-them-you-spelled-9e026d",
+   "t": "There's four of them. You spelled robbery with one B."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/is-she-getting-enough-light-477039",
+   "t": "Is she getting enough light?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-manager",
+   "k": "civilian/thats-glenns-he-used-to-work-60e1d7",
+   "t": "That's Glenn's. He used to work here."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/hey-careful-with-her-34b737",
+   "t": "Hey. Careful with her."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/do-i-still-get-a-third-c0e112",
+   "t": "Do I still get a third?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/i-saw-i-was-right-here-6d347a",
+   "t": "I saw. I was right here."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/glenn-they-took-it-they-all-18226f",
+   "t": "Glenn! They took it! They all took it!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/did-you-practice-this-note-39cbba",
+   "t": "Did you practice this note?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/whose-plant-is-this-93067e",
+   "t": "Whose plant is this?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/okay-thats-my-thumb-aad3f1",
+   "t": "Okay, that's my thumb."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/oh-theres-more-of-you-fee9e2",
+   "t": "Oh, there's more of you."
+  },
+  {
    "call": "real-third-time-today",
    "who": "s-real-third-time-today",
    "k": "driver/the-whole-time-0b3562",

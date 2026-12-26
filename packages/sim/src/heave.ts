@@ -7,7 +7,8 @@ import type { World } from './types';
  * it happens once they all have. Alone it is an ordinary choice. Nothing can get stuck on a friend who is
  * elsewhere: after `wait` it is done by whoever has hold.
  */
-export const HEAVE = { wait: 14, reach: 3 } as const;
+/** `rest`: this long after it, the key throws nobody on the floor (s). */
+export const HEAVE = { wait: 14, reach: 3, rest: 2.5 } as const;
 
 export type Heave = {
   /** Which choice (where it leads, so the same one in the next part of the talk counts too). */

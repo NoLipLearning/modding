@@ -113,8 +113,10 @@ export function updateCrew(world: World): void {
   if (c.say && (world.t > c.say.until || remark(world, c.say.who, c.say.text))) delete c.say;
   if (world.mission.ended) return;
   if (world.driver.brawl || crewSize(world) < CREW.from) return;
+  const due = sneaks.filter((s) => !s.after || world.mission.flags.includes(s.after));
+  if (!due.length) return;
   if (c.next < 0) {
-    const inside = sneaks.some(({ who }) => {
+    const inside = due.some(({ who }) => {
       const p = civ(world, who);
       return !!p && onDuty(world).some((o) => dist2d(o.pos, p.pos) < CREW.near);
     });
@@ -126,7 +128,7 @@ export function updateCrew(world: World): void {
   for (let i = 0; i < sneaks.length; i++) {
     const s = sneaks[(c.turn + i) % sneaks.length]!;
     const p = civ(world, s.who);
-    if (!idle(p) || (c.tries[s.who] ?? 0) >= s.caught.length) continue;
+    if (!due.includes(s) || !idle(p) || (c.tries[s.who] ?? 0) >= s.caught.length) continue;
     // Not under the nose of somebody who is standing right there.
     if (onDuty(world).some((o) => dist2d(o.pos, p.pos) < CREW.stop + 0.4)) continue;
     const from = { ...p.pos };

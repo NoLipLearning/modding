@@ -821,6 +821,8 @@ export const CrewSchema = z
         z
           .object({
             who: z.string(),
+            /** Not before this flag (the robbery is over, the smoke is up). */
+            after: z.string().optional(),
             caught: z.array(z.string()).min(1),
             gone: z.object({ who: z.string(), text: z.string() }).strict().optional(),
           })

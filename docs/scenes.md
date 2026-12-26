@@ -148,6 +148,8 @@ Only the Real Calls, which play a real video, let the officer talk by himself.
 
 Any step can have an `if`; when it isn't true the step is skipped.
 
+A `fork` may list up to eight choices, and the player is offered the first four that fit. Put the ones that come and go (a thing a searcher found) first.
+
 With `use`, `"at": "driverDoor"` says where: a point, a person or a piece. Without it, it is done beside whoever the scene is with.
 
 A choice may have `"use": true`: it is made with the use key (F), close enough to touch, such as pulling
@@ -245,7 +247,7 @@ example is `bar-fight.json`; the rules are in `packages/sim/src/crew.ts`.
   "Third Time Today" shows the quiet kind: his napkins, his bag and a blanket, each handed to him in the talk.
 - `sneaks`: people who try to walk out with something, one at a time, with three officers or more. `caught` is what they
   say each time somebody is in the way, `gone` what somebody else says when one gets out. The flags are `sneaking`,
-  `caughtOne` and `gotAway`.
+  `caughtOne` and `gotAway`. `"after": "burst"` keeps them in their place until that flag is up.
 
 - `pull`: the fight at the start takes everybody to break up. With two officers or more each has to pull a man out of it with F
   (`label` is the prompt, `off` what he says, `back` what he says when he is let go of) and stay with him. The rules are in
@@ -298,6 +300,12 @@ Rock, paper, scissors between two or more officers, on the fork of a node (`pack
 Everybody picks unseen, then everybody sees all the hands. The losing hands play on until one is left; `tie` is the node in between
 and leads back. A later choice with `"loser": true` is only for the one who lost, or for anybody once he has gone. Someone who
 picks nothing for 12 seconds has a fist out. One officer alone can't play: put a `branch` on `coop` in front of it.
+
+### Something all over your camera (`splat`)
+
+`{ "splat": "dye", "at": "bag", "range": 4.2 }` covers the bodycam of every officer within range of that person or piece
+(`packages/sim/src/muck.ts`; `dye` or `sugar`, the bank heist and the donut heist). A partner wipes it off with F, three wipes. It thins out by
+itself: in 7 seconds alone, in 16 with a partner who should be wiping. Add a kind in `MUCK_KINDS` and its colour in `bodycamPass.ts`.
 
 ### An animal on your camera
 
