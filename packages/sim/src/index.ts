@@ -369,6 +369,18 @@ export {
 } from './carRadio';
 export * from './drives';
 export { PUNCH, SHOVE, HOOK } from './fists';
+export {
+  ACT_ROLES,
+  ACT_S,
+  ACT_SPOTS,
+  actRole,
+  actRolling,
+  actSpot,
+  actWaiting,
+  cleanAct,
+  type ActPick,
+  type ActRole,
+} from './actScene';
 export { HORDE, HORDE_INCIDENT, hordeCivilians, hordeIncident } from './horde';
 export { CAST, CAST_LINES, castFor, dressAs, type CastId, type CastType } from './cast';
 export * from './chase';

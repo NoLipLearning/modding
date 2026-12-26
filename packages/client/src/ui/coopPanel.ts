@@ -169,6 +169,10 @@ export function bindCoopPanel(
     // The horde stays a secret: the button shows only for a host who has already found it.
     $('coopHorde').hidden = start.hidden || !on.hordeFound();
     $('coopCallField').hidden = start.hidden;
+    $('actPick').hidden = start.hidden;
+    const alone = coop.players.length < 2;
+    $<HTMLButtonElement>('coopAct').disabled = alone;
+    $('actNeeds').hidden = !alone;
     $('lobbyNote').textContent = coop.isHost
       ? hostingLan
         ? 'This computer is running the game for your network. Friends on the same Wi-Fi type the code above into Join in their app, or open the copied link in a browser.'

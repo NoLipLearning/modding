@@ -15,8 +15,9 @@ export const REPORT_WINDOW_MS = 10 * 60 * 1000;
 
 export type Report = {
   /** feedback = a friend's after-shift form (public/friends.html); voices = Eric's notes from the voice cast sheet (public/cast/);
-   *  rating = a score for one call (Rate the calls), all kept together in one issue. */
-  kind: 'bug' | 'crash' | 'feedback' | 'voices' | 'rating';
+   *  rating = a score for one call (Rate the calls), all kept together in one issue; scene = a scene two
+   *  friends acted out (Act out a scene), also all in one issue. */
+  kind: 'bug' | 'crash' | 'feedback' | 'voices' | 'rating' | 'scene';
   /** What the player typed (bug), or the error message (crash). */
   text: string;
   /** The error's stack (crash only). */
@@ -37,9 +38,11 @@ export type GitHub = {
   openReports?(): Promise<{ number: number; title: string; url: string }[]>;
 };
 
-const KINDS: readonly Report['kind'][] = ['bug', 'crash', 'feedback', 'voices', 'rating'];
+const KINDS: readonly Report['kind'][] = ['bug', 'crash', 'feedback', 'voices', 'rating', 'scene'];
 /** The one issue every call score goes into, a comment each. */
 export const RATINGS_TITLE = '[ratings] Scores for the calls';
+/** The one issue every acted scene goes into, a comment each. */
+export const SCENES_TITLE = '[scenes] Scenes acted out by players';
 
 /** Parses and cleans a report; null when it isn't one. */
 export function parseReport(raw: string): Report | null {
@@ -95,6 +98,12 @@ export function issueFor(r: Report): { title: string; body: string; labels: stri
       body: `**${oneLine(String(ctx.title ?? ctx.call ?? '?'), 60)}: ${oneLine(String(ctx.score ?? '?'), 4)} of 10**${ctx.favorite === true ? ' ★ favorite' : ''}\n\n\`\`\`text\n${fence(r.text)}\n\`\`\`\n\n${context}\n`,
       labels: ['call-rating'],
     };
+  if (r.kind === 'scene')
+    return {
+      title: SCENES_TITLE,
+      body: `**${oneLine(String(ctx.spot ?? '?'), 60)}, with ${oneLine(String(ctx.role ?? '?'), 60)}**\n\n\`\`\`text\n${fence(r.text)}\n\`\`\`\n\n${context}\n`,
+      labels: ['acted-scene'],
+    };
   if (r.kind === 'feedback') {
     const pick = (k: string) =>
       typeof ctx[k] === 'string' || typeof ctx[k] === 'number' ? String(ctx[k]) : '?';
@@ -125,7 +134,8 @@ export function issueFor(r: Report): { title: string; body: string; labels: stri
 export function createReporter(gh: GitHub | null, log: (s: string) => void = console.log) {
   const crashes = new Map<string, number>();
   const seen = new Map<string, number>();
-  let ratings: number | null = null;
+  /** The issues that collect one comment after another, by title. */
+  const collected = new Map<string, number>();
   return {
     configured: !!gh,
     async file(r: Report): Promise<{ issue: number; duplicate: boolean } | null> {
@@ -151,14 +161,12 @@ export function createReporter(gh: GitHub | null, log: (s: string) => void = con
         crashes.set(sig, issue);
         return { issue, duplicate: false };
       }
-      if (r.kind === 'rating') {
-        ratings ??= await gh.findOpen(RATINGS_TITLE);
-        if (ratings) {
-          await gh.comment(ratings, body);
-          return { issue: ratings, duplicate: false };
-        }
-        ratings = await gh.createIssue(title, body, labels);
-        return { issue: ratings, duplicate: false };
+      if (r.kind === 'rating' || r.kind === 'scene') {
+        const known = collected.get(title) ?? (await gh.findOpen(title));
+        if (known) await gh.comment(known, body);
+        const issue = known ?? (await gh.createIssue(title, body, labels));
+        collected.set(title, issue);
+        return { issue, duplicate: false };
       }
       return { issue: await gh.createIssue(title, body, labels), duplicate: false };
     },

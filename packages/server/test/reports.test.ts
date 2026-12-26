@@ -90,6 +90,20 @@ describe('bug and crash reports', () => {
     expect(comments[0]!.body).toContain('Bake Sale: 3 of 10');
   });
 
+  test('acted scenes go into one issue of their own, apart from the scores', async () => {
+    const { gh, issues, comments } = fakeGitHub();
+    const rep = createReporter(gh);
+    const scene = (text: string) =>
+      parseReport(
+        JSON.stringify({ kind: 'scene', text, context: { spot: 'In the bank', role: 'A drunk' } }),
+      )!;
+    expect(await rep.file(scene('He paid with a fish'))).toEqual({ issue: 1, duplicate: false });
+    expect(await rep.file(scene('He wanted the fish back'))).toEqual({ issue: 1, duplicate: false });
+    expect(issues.map((i) => i.labels[0])).toEqual(['acted-scene']);
+    expect(issues[0]!.body).toContain('**In the bank, with A drunk**');
+    expect(comments).toHaveLength(1);
+  });
+
   test('the same crash anywhere has the same signature; a different one does not', () => {
     expect(crashSignature(crash('a is undefined', 10))).toBe(crashSignature(crash('a is undefined', 99)));
     expect(crashSignature(crash('a is undefined'))).not.toBe(crashSignature(crash('b is null')));

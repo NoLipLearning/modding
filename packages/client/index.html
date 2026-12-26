@@ -277,8 +277,9 @@
               <span class="note" id="micNote" role="status"></span>
             </div>
             <p class="note" id="micWhy">
-              When the call starts, your browser asks to use the microphone. It is only for the radio to the
-              other officers here; nothing is recorded or kept.
+              When the call starts, your browser asks to use the microphone. It is only for talking to the
+              other officers here; nothing is recorded or kept, unless you act out a scene and everybody says
+              yes first.
             </p>
             <div class="field" id="coopCallField">
               <label for="coopCallSel">Call</label>
@@ -288,6 +289,24 @@
             <button class="btn" id="coopStart" type="button">Start the call together</button>
             <button class="btn2 wide" id="coopShift" type="button">Start a Patrol Shift together</button>
             <button class="btn2 wide" id="coopHorde" type="button" hidden>Mandatory Overtime together</button>
+            <details class="actPick" id="actPick">
+              <summary>Act out a scene of your own</summary>
+              <p class="note">
+                No script: you are the officer and your friend is somebody else. Three minutes, filmed with
+                your voices once you have both said yes. Send us the good ones and we can turn them into a
+                call.
+              </p>
+              <div class="field">
+                <label for="actSpot">Where</label
+                ><select id="actSpot"></select>
+              </div>
+              <div class="field">
+                <label for="actRole">Your friend plays</label
+                ><select id="actRole"></select>
+              </div>
+              <button class="btn2 wide" id="coopAct" type="button">Start the scene</button>
+              <p class="note" id="actNeeds">You need a friend in the room for this.</p>
+            </details>
             <p class="note" id="lobbyNote"></p>
             <button class="btn2 wide" id="leaveBtn" type="button">Leave room</button>
           </div>
@@ -1120,6 +1139,7 @@
     <button id="bugHint" type="button" title="Report a bug (F8)"><kbd>F8</kbd> Bug?</button>
     <div id="review" class="overlay" hidden></div>
     <div id="rateAsk" class="overlay" hidden></div>
+    <div id="actAsk" class="overlay" hidden></div>
     <div id="editor" class="overlay editor" hidden></div>
     <div id="videoUi" hidden></div>
     <div id="err" role="alert" hidden></div>

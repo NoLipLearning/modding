@@ -38,7 +38,7 @@ import type { NightLook } from './render/style';
 import { lookFrom } from './render/faceRig';
 import { officerLook } from './render/officerLooks';
 import { prebuild } from './render/sculpt';
-import { createHumanView, NECK, type HumanView } from './render/humanView';
+import { createHumanView, NECK, type HumanColors, type HumanView } from './render/humanView';
 import type { LifeInput } from './render/life';
 import { dressPilot, pilotPose } from './render/fpvPilot';
 import { drawOther, hurtArms, weaponOut } from './render/otherPeople';
@@ -132,7 +132,8 @@ export type WorldViews = {
   /** Puts the driver, door and dropped gun where a frame says. */
   applyFrame(f: Frame): void;
   /** Co-op: one body and name tag per officer on the call (`names`, host first), except yours (`me`). */
-  setTeammates(names: readonly string[], me: number): void;
+  /** `looks`: who somebody is dressed as instead of an officer (acting out a scene). */
+  setTeammates(names: readonly string[], me: number, looks?: readonly (HumanColors | null)[]): void;
   /** Dresses your own officer (seen in the incident video) in a uniform colourway; this computer only. */
   setUniform(top: number, bottom: number): void;
   /** Bodies of the other officers, same order as the call's officers (yours is null). */
@@ -861,8 +862,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       uniform = { top, bottom };
       dressOwn();
     },
-    setTeammates(names, me) {
-      const key = `${me}|${names.join('|')}`;
+    setTeammates(names, me, looks) {
+      const key = `${me}|${names.join('|')}|${looks?.map((l) => l?.top ?? '').join('|') ?? ''}`;
       if (key === mateKey) return;
       mateKey = key;
       if (seat !== Math.max(0, me)) {
@@ -872,8 +873,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       for (const h of mates) if (h) dropBody(h);
       mates = names.map((name, i) => {
         if (i === me) return null;
-        const h = createHumanView(officerLook(i), scene);
-        h.gun.visible = true;
+        const h = createHumanView(looks?.[i] ?? officerLook(i), scene);
+        h.gun.visible = !looks?.[i];
         h.phone.visible = false;
         h.knife.visible = false;
         h.root.add(nameTag(name));

@@ -3537,10 +3537,12 @@ details.byBook .grade {
   color: #ffd23f;
   opacity: 1;
 }
+#actAsk,
 #rateAsk {
   z-index: 6;
   background: rgba(0, 0, 0, 0.72);
 }
+#actAsk[hidden],
 #rateAsk[hidden] {
   display: none;
 }
@@ -3596,4 +3598,40 @@ details.byBook .grade {
 .rateCard .note {
   min-height: 1.4em;
   margin: 0;
+}
+.actHud {
+  position: fixed;
+  /* Under the strip with the room and everybody's connection. */
+  top: 60px;
+  left: 50%;
+  z-index: 4;
+  display: grid;
+  gap: 6px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(680px, 60vw);
+  padding: 12px 18px;
+  border-radius: 6px;
+  background: rgba(5, 7, 10, 0.85);
+  color: #fff;
+  font-size: 18px;
+  line-height: 1.4;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.actHud[hidden] {
+  display: none;
+}
+.actHud b {
+  font-size: 24px;
+}
+.actHud.on b {
+  color: #ff6a60;
+}
+.actPick {
+  margin-top: 14px;
+}
+.actPick .note {
+  margin-bottom: 12px;
 }

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { CommandId } from '@ci/shared';
 import { COMMAND_TEXT } from './commands';
+import type { ActPick } from './actScene';
 import type { Snapshot } from './snapshot';
 import { stepShift, type Shift } from './shift';
 import { MODIFIERS, type ModId } from './modifiers';
@@ -31,6 +32,8 @@ export type MissionPick = {
   ragdoll?: 'realistic' | 'floppy' | 'ridiculous';
   /** A Patrol Shift on `levelId` (the patrol map by default) instead of one call. */
   shift?: { length?: number; mods?: ModId[] };
+  /** Act out a scene of your own: where, and who the second player is. */
+  act?: ActPick;
   /** Plan 13: Mandatory Overtime, the horde arena, for everyone in the room. */
   horde?: boolean;
 };
@@ -273,6 +276,7 @@ const mission = z
     seed: z.number().int().min(0).max(0xffffffff).optional(),
     driverMode: z.enum(['random', 'asHappened', 'comply', 'flee', 'fight']).optional(),
     ragdoll: z.enum(['realistic', 'floppy', 'ridiculous']).optional(),
+    act: z.object({ spot: z.string().max(40), role: z.string().max(40) }).optional(),
     horde: z.boolean().optional(),
     shift: z
       .object({
