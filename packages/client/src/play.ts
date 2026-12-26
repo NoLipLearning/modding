@@ -670,6 +670,7 @@ export function createPlay(d: PlayDeps) {
     'taser',
     'beanbag',
     'spray',
+    'extinguisher',
     'officerHit',
     'reload',
     'dryFire',
