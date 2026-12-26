@@ -40,7 +40,7 @@ export function initSamples(c: AudioContext): void {
       const worker = async () => {
         while (next < jobs.length) {
           const [name, f] = jobs[next++]!;
-          await load(name, f);
+          await load(name, f, c);
         }
       };
       for (let i = 0; i < 4; i++) void worker();
@@ -48,12 +48,16 @@ export function initSamples(c: AudioContext): void {
     .catch(() => undefined);
 }
 
-async function load(name: string, file: string): Promise<void> {
-  if (!ctx) return;
+/** Where recordings play from now on: the speakers, or a clip's tape (see `soundFor` in sfx.ts). */
+export function useSampleContext(c: AudioContext | null): void {
+  ctx = c;
+}
+
+async function load(name: string, file: string, decoder: AudioContext): Promise<void> {
   try {
     const res = await fetch(base() + file.split('/').map(encodeURIComponent).join('/'));
     if (!res.ok) return;
-    const buf = await ctx.decodeAudioData(await res.arrayBuffer());
+    const buf = await decoder.decodeAudioData(await res.arrayBuffer());
     const list = buffers.get(name) ?? [];
     list.push(buf);
     buffers.set(name, list);
