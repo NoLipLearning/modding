@@ -390,7 +390,21 @@ function yardShed(p: SetParams): THREE.Group {
       0,
       0,
     );
-  b.mbox(rib(0xc9c4b8), w * 0.42, h * 0.78, 0.08, 0, h * 0.39, d / 2 + 0.03);
+  // Two sliding doors on a rail, trim on every corner, a footing, a small window either side.
+  const trim = toon(0xcfccc0);
+  const steel = toon(0x8a8f94);
+  const [dw, dh, f] = [w * 0.42, h * 0.78, d / 2];
+  b.mbox(rib(0xc9c4b8), dw, dh, 0.08, 0, dh / 2, f + 0.03);
+  for (const x of [-dw / 2, 0, dw / 2]) b.box(trim, 0.12, dh, 0.06, x, dh / 2, f + 0.09);
+  for (const y of [0.06, dh - 0.06]) b.box(trim, dw, 0.12, 0.06, 0, y, f + 0.085);
+  b.box(steel, dw * 1.5, 0.1, 0.16, 0, dh + 0.07, f + 0.08);
+  for (const x of [-0.2, 0.2]) b.box(steel, 0.05, 0.3, 0.06, x, 1.1, f + 0.12);
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) b.box(trim, 0.16, h, 0.16, sx * (w / 2 - 0.05), h / 2, sz * (f - 0.05));
+    b.box(trim, 0.9, 0.7, 0.06, sx * w * 0.36, h * 0.52, f + 0.02);
+    b.box(glass(), 0.74, 0.54, 0.08, sx * w * 0.36, h * 0.52, f + 0.03);
+  }
+  b.box(toon(0x8d897e), w + 0.1, 0.25, d + 0.1, 0, 0.125, 0);
   return done(b, 'yardShed');
 }
 
