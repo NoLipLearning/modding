@@ -5,6 +5,7 @@
  */
 import { hands, held, ring, screen } from './web';
 import * as hud from './hud';
+import * as sound from './sound';
 import { picture } from './entry';
 import { lipsDone, useWorkers } from './page';
 import * as stage from './stage';
@@ -71,8 +72,11 @@ export function open(w: World, coop: Coop | null = null, shift: Shift | null = n
   log = [];
   told = 0;
   over = false;
+  // A browser waits for a click before it makes a sound. Here the first call brings the sound with it.
+  sound.begin(settings);
   if (shift) play.startShift(shift, coop);
   else play.start(w, coop);
+  sound.scene('world');
 }
 /** The game `open` started. */
 export const playing = (): Play => play;
@@ -84,7 +88,12 @@ const door = {
   },
   calls: (): string => cat.incidents.map((i) => i.id).join(),
   /** The player's own choices, as the browser game saves them; only what differs from the usual. */
-  settings: (json: string): void => void Object.assign(settings, JSON.parse(json)),
+  settings(json: string): void {
+    Object.assign(settings, JSON.parse(json));
+    sound.volumes(settings);
+  },
+  /** What the sound belongs to: `world`, `menu` (its tune) or `quiet` (the report). A call that opens is `world`. */
+  scene: sound.scene,
   start(id: string, seed: number): void {
     const incident = cat.incidents.find((i) => i.id === id)!;
     open(createWorld(cat.levels[incident.level]!, incident, { seed, driverMode: 'random' }));
@@ -102,8 +111,10 @@ const door = {
   /** One picture, and the ticks of the rules it takes. `now` is Unity's clock in seconds. True when the call is over. */
   frame(now: number, dt: number): boolean {
     ring(now);
+    sound.hear();
     over = play.frame(dt);
     hud.hand();
+    sound.send();
     return over;
   },
   over: (): boolean => over,

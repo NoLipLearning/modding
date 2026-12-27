@@ -144,11 +144,14 @@ forbids selling the font files on their own. The licence text comes with each pa
 
 ## Code the game is built on
 
-| Library                | Source                     | License                                                            |
-| ---------------------- | -------------------------- | ------------------------------------------------------------------ |
-| three.js               | https://threejs.org        | MIT                                                                |
-| Zod                    | https://zod.dev            | MIT                                                                |
-| Electron (desktop app) | https://www.electronjs.org | MIT (Chromium's notices ship in the app as LICENSES.chromium.html) |
+| Library                                                                                        | Source                             | License                                                                 |
+| ---------------------------------------------------------------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------- |
+| three.js                                                                                       | https://threejs.org                | MIT                                                                     |
+| Zod                                                                                            | https://zod.dev                    | MIT                                                                     |
+| Electron (desktop app)                                                                         | https://www.electronjs.org         | MIT (Chromium's notices ship in the app as LICENSES.chromium.html)      |
+| Web Audio methods in `packages/unity/Assets/Scripts/Sound`                                     | https://www.chromium.org           | BSD, notice needed in the credits                                       |
+| `packages/unity/build/hrtf.wav` (Chromium's `composite.wav`, from IRCAM's Listen measurements) | https://www.chromium.org           | BSD with Chromium; IRCAM's own terms NOT yet read, check before selling |
+| NVorbis (Unity version)                                                                        | https://github.com/NVorbis/NVorbis | MIT                                                                     |
 
 ## Eric's own voice recordings (Dec 13, 2026)
 

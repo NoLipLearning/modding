@@ -1,4 +1,4 @@
-# Today's `play.ts` inside Unity, and the on-screen display
+# Today's `play.ts` inside Unity: the on-screen display and the sound
 
 The answer to the big question in section 1 of the split proposal (`docs/unity-split.md`, PR 608): **yes, `createPlay` runs unchanged in the
 engine Unity uses.** Piece A, the on-screen display, is built on top of it. Everything was checked in the cloud with ClearScript's own V8 and
@@ -71,3 +71,70 @@ What is left:
 - The drone, swarm and co-op displays were not compared.
 - `play.ts` ran into one real fault of today's game while keys were hit at random: a shot into something at the exact middle of a map hit the sky ball,
   and every picture after it failed (`render/impacts.ts`). Fixed here, with a test. The browser game still has it.
+
+# The sound (piece B)
+
+Today's own sound code (`packages/client/src/audio`) runs unchanged. It asks a browser for an `AudioContext`; `bridge/sound.ts` is a stand-in that writes
+down what was asked for, and C# mixes it the way a browser does. So every mix, echo, wobble and voice rule stays in one place, and a change in the browser
+game's sound code is a change here too.
+
+| File                                                              | What it does                                                                                                                               |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `packages/unity/bridge/sound.ts`                                  | The stand-in for Web Audio. Sends one list of orders a picture to `globalThis.hosts.sound`                                                 |
+| `packages/unity/Assets/Scripts/Sound/`                            | The mixer. `Mixer.cs` has the list of orders, `Place.cs` direction and distance, `Room.cs` echo, `Shelf.cs` the recordings. No Unity types |
+| `packages/unity/Assets/Scripts/Sound/SoundUnity.cs`               | The only file of it that knows Unity: gives the mix to the speakers                                                                        |
+| `packages/unity/build/sound.mjs`, `packages/unity/build/hrtf.wav` | The lists beside the recordings, and how a head hears from every side                                                                      |
+| `tools/unity/play/sound.mjs`                                      | The check                                                                                                                                  |
+
+## What the Unity thread would change
+
+1. Run `tools/unity/sounds.mjs <generated>/sound` (from PR 608, copied here), then `setup.mjs`. It copies the recordings to `StreamingAssets/sound` and fetches NVorbis, which reads them.
+2. After `play.js` is loaded and **before the first call opens**: `SoundUnity.On(camera, js)`. One listener in the scene, on the same object is fine.
+3. Volumes come with `play.settings(json)`, as in the browser.
+4. For the menu: `play.scene('menu')`; a call sets `world` by itself.
+5. For films: `On(camera, js, patient: true)`, and `Film(seconds)` gives the sound that goes with that many seconds of pictures.
+6. Unity's own sounds (`Made/`, `AudioSource`s) have to go, or everything is heard twice.
+
+Good to know:
+
+- Sounds start 0.03 s later than asked for, because orders reach the mixer once a picture. `SoundCard.Ahead` is that number.
+- A recording is read on another thread the first time it is needed, so its first use can come a moment late, as in the browser.
+- About 160 MB of recordings stay in memory at most.
+- The player's microphone and co-op voices are not part of this.
+
+## The check
+
+```bash
+node tools/unity/play/sound.mjs                       # a minute of the traffic stop with its script
+node tools/unity/play/sound.mjs 60 grill-incident     # any call with somebody hitting every key
+UNITY=1 node tools/unity/play/sound.mjs 20            # every call in a row, Unity's mixer only
+```
+
+It plays in ClearScript, mixes in C#, hands the very same orders and recordings to Chromium's real Web Audio, and compares loudness in eight bands every
+fifth of a second. `OUT=<folder>` keeps `unity.wav` and `browser.wav`; `OGG=<folder>` keeps the recordings for the next run. It needs ffmpeg.
+
+Results (Dec 27, a 4-core cloud machine):
+
+|                                        |                                                                                    |
+| -------------------------------------- | ---------------------------------------------------------------------------------- |
+| 11 calls, 13 to 60 seconds each        | 0.04 to 0.27 decibels from the browser on average, 99 of 100 moments within 2.1    |
+| All 55 calls in a row, 20 seconds each | none stops; parts and memory level off (about 1,000 parts, 159 MB)                 |
+| Traffic stop, seed 7                   | `44dd91bd`: sound changes nothing in the rules                                     |
+| Cost                                   | 3 to 6% of one processor, 13% in the bank heist, 2.5% in the scripted traffic stop |
+| Reading Ogg files                      | NVorbis gives the same samples as ffmpeg                                           |
+
+The loudest differences are single beeps whose wave starts at another point. Chromium works out the pitch for that first moment slightly differently; nobody hears it.
+
+What is left:
+
+- **None of it has run inside Unity, and nobody has listened to it.**
+- The comparison starts from the same orders. It proves the mixer, not that the sound code asks for the same things in the same second as in a browser.
+- When the first picture is mixed, C# is still being compiled: about 0.1 s once. If that crackles, call `Mixer.Fill` a few times before the source plays.
+
+## Where the methods and the data come from
+
+- `Knob.cs`, `Squeeze.cs`, `Place.cs`, `Room.cs`, `Filter.cs`, `Tone.cs` and the playing of recordings in `Mixer.cs` follow Chromium's Web Audio (Blink,
+  `third_party/blink/renderer`), BSD licence: "Copyright (C) 2010, Google Inc. / The Chromium Authors". Its notice has to be in the finished game's credits.
+- `hrtf.wav` is Chromium's `composite.wav`, made from IRCAM's Listen measurements. It ships in every Chrome. IRCAM's own terms were **not** found and read, so
+  check them before the game is sold. Without the file, `Place.cs` falls back to plain left and right.
+- NVorbis 0.10.5, MIT licence.

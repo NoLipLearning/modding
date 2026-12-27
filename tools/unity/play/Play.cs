@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
 using Microsoft.ClearScript;
 using Microsoft.ClearScript.JavaScript;
 using Microsoft.ClearScript.V8;
@@ -59,6 +60,7 @@ public static class Program
     static bool draw;
 
     static Recorder hud;
+    static SoundCheck sound;
 
     static bool Picture(double dt)
     {
@@ -67,6 +69,7 @@ public static class Program
         else play.InvokeMethod("frame", now += dt, dt);
         ms.Add(watch.Elapsed.TotalMilliseconds - from);
         hud?.Shown();
+        sound?.Shown(dt);
         return (bool)play.InvokeMethod("over");
     }
 
@@ -80,6 +83,7 @@ public static class Program
 
     /// play.dll <generated> <assets> script <pictures a tick> [draw]     the fixed script, all four drivers
     /// add: hud <fonts> <out> <size> <every>            also paints the display and keeps every so many pictures; below 0, it paints only those
+    /// add, last: sound <folder of recordings> <public folder of the browser game> <heads file> <out>    also mixes the sound
     /// play.dll <generated> <assets> keys <seconds> <out.json> [call]    every call, somebody mashing real keys
     public static void Main(string[] a)
     {
@@ -88,7 +92,15 @@ public static class Program
         js.AddHostObject("host", host);
         js.Execute("play.js", File.ReadAllText(Path.Combine(a[0], "play.js")));
         (play, stage) = ((ScriptObject)js.Global.GetProperty("play"), (ScriptObject)js.Global.GetProperty("stage"));
-        var at = Array.IndexOf(a, "hud");
+        var at = Array.IndexOf(a, "sound");
+        if (at > 0)
+        {
+            sound = new SoundCheck(a[at + 1], a[at + 2], a[at + 3], a[at + 4]);
+            js.Execute("globalThis.hosts ??= {}");
+            ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("sound", sound.Card);
+            a = a[..at];
+        }
+        at = Array.IndexOf(a, "hud");
         if (at > 0)
         {
             foreach (var f in Directory.GetFiles(a[at + 1], "*.ttf"))
@@ -98,7 +110,7 @@ public static class Program
                 Letters.Add(name[..cut] switch { "barlow-condensed" => "Barlow Condensed", "ibm-plex-mono" => "IBM Plex Mono", _ => "Barlow" }, int.Parse(name[(cut + 1)..]), File.ReadAllBytes(f));
             }
             hud = new Recorder(a[at + 2], float.Parse(a[at + 3]), int.Parse(a[at + 4]));
-            js.Execute("globalThis.hosts = {}");
+            js.Execute("globalThis.hosts ??= {}");
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("hud", hud);
             a = a[..at];
         }
@@ -107,6 +119,7 @@ public static class Program
         if (a[2] == "keys") Keys(double.Parse(a[3]), a[4], a.Length > 5 ? a[5] : null);
         else Script(int.Parse(a[3]), a.Contains("draw"));
         hud?.Done();
+        sound?.Done();
         if (draw) Console.WriteLine($"# handed over {host.shapes} shapes and {host.pictures} painted pictures");
         foreach (var (s, n) in host.said) Console.WriteLine($"# {n}x {s[..Math.Min(600, s.Length)]}");
     }
@@ -114,7 +127,7 @@ public static class Program
     static void Script(int per, bool all)
     {
         draw = all;
-        foreach (var seed in new[] { 7, 8, 11, 12 })
+        foreach (var seed in sound == null ? new[] { 7, 8, 11, 12 } : new[] { 7 })
         {
             from = watch.Elapsed.TotalMilliseconds;
             play.InvokeMethod("start", "traffic-stop", seed);
@@ -160,7 +173,7 @@ public static class Program
                 foreach (var k in down.Keys) play.InvokeMethod("key", k, false);
             }
             catch (ScriptEngineException e) { fell = e.ErrorDetails; }
-            Console.WriteLine($"{call} {seed} {play.InvokeMethod("hash")} {(fell == "" ? Times() : "FELL OVER " + fell)}");
+            Console.WriteLine($"{call} {seed} {play.InvokeMethod("hash")} {(fell == "" ? Times() : "FELL OVER " + fell)}{sound?.Say()}");
             ms.Clear();
             lines.Add($"{{\"call\":\"{call}\",\"seed\":{seed},\"fell\":{(fell == "" ? "false" : "true")},\"hash\":\"{play.InvokeMethod("hash")}\",\"log\":{play.InvokeMethod("log")}}}");
         }
@@ -215,5 +228,107 @@ public sealed class Recorder
         took.Sort();
         Console.WriteLine($"# display: {display.Came} pictures, {display.Painted} painted; middle {took[took.Count / 2]:0.00} ms, slowest 1% {took[(int)(took.Count * 0.99)]:0.0}, worst {took[^1]:0.0}; {kept} kept");
         File.WriteAllText($"{to}/widths.json", System.Text.Json.JsonSerializer.Serialize(widths.Select(x => new object[] { x.Key.Item1, x.Key.Item2, x.Value })));
+    }
+}
+
+/// The sound, mixed as in Unity and by the clock of the pictures, with everything a browser needs to mix it again.
+public sealed class SoundCheck
+{
+    public readonly SoundCard Card;
+    readonly string to;
+    readonly BinaryWriter orders, wave;
+    readonly List<double> took = new();
+    double due, spent;
+    long made;
+    readonly HashSet<int> kept = new();
+
+    public SoundCheck(string folder, string pub, string heads, string to)
+    {
+        if (to != "") Directory.CreateDirectory((this.to = to) + "/pcm");
+        Card = new SoundCard(folder, 48000, File.ReadAllBytes(heads)) { Patient = true };
+        Card.Warm.Wait();
+        Card.Mixer.Log = s => Console.WriteLine("# " + s);
+        Console.WriteLine($"# directions and tones ready");
+        // Only the recordings that are really played are turned into Ogg files, the way sounds.mjs does it.
+        var read = Card.Shelf.Open;
+        var from = JsonSerializer.Deserialize<Dictionary<string, JsonElement[]>>(File.ReadAllText(folder + "/from.json"));
+        Card.Shelf.Open = path =>
+        {
+            var key = Path.ChangeExtension(path.StartsWith("voice/") ? path[6..] : path, ".ogg");
+            var file = Path.Combine(folder, key);
+            if (!File.Exists(file) && from.TryGetValue(key, out var f))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(file));
+                var cut = f[1].GetDouble() > 0 ? $"-ss {f[1]} " : "";
+                if (f[2].GetDouble() > 0) cut += $"-t {f[2].GetDouble() + 0.05} ";
+                var part = $"{file}.{Environment.CurrentManagedThreadId}.part";
+                using var p = Process.Start("ffmpeg", $"-v error -y -threads 1 {cut}-i \"{pub}/{f[0]}\" -vn -ac 1 -c:a libvorbis -q:a 5 -f ogg \"{part}\"");
+                p.WaitForExit();
+                File.Move(part, file, true);
+            }
+            return read(path);
+        };
+        if (to == "") return;
+        orders = new BinaryWriter(File.Create(to + "/orders.bin"));
+        wave = new BinaryWriter(File.Create(to + "/unity.f32"));
+        Card.Heard = Keep;
+    }
+
+    // Beside each batch, the sample it counts from; a sound that is given to a part is kept as it is.
+    void Keep(double[] o)
+    {
+        orders.Write((double)((made + Mixer.N - 1) / Mixer.N * Mixer.N));
+        orders.Write((double)o.Length);
+        foreach (var v in o) orders.Write(v);
+        lock (kept) for (var i = 0; i < o.Length;) i += Length(o, i);
+    }
+
+    int Length(double[] o, int i)
+    {
+        switch ((int)o[i])
+        {
+            case 6:
+                var id = (int)o[i + 2];
+                if (kept.Add(id) && Card.Shelf.Get(id) is { } c)
+                {
+                    using var f = new BinaryWriter(File.Create($"{to}/pcm/{id}"));
+                    f.Write((float)c.Rate); f.Write((float)c.Wide);
+                    for (var n = 0; n < c.Wide; n++) foreach (var v in Card.Shelf.Pcm(id, n)) f.Write(v);
+                }
+                return 3;
+            case 4: case 12: case 13: return 2;
+            case 1: case 2: case 5: case 8: case 10: return 3;
+            case 3: case 25: case 30: return 4;
+            case 7: case 9: case 19: case 20: case 21: case 22: return 5;
+            case 23: return 6;
+            case 11: return 3 + (int)o[i + 2];
+            case 24: return 7 + (int)o[i + 6];
+            default: throw new Exception("no order " + o[i]);
+        }
+    }
+
+    public void Shown(double dt)
+    {
+        due += dt * 48000;
+        var some = new float[((long)due - made) * 2];
+        made += some.Length / 2;
+        var t = Stopwatch.GetTimestamp();
+        Card.Mixer.Fill(some, 2);
+        var ms = (Stopwatch.GetTimestamp() - t) * 1000.0 / Stopwatch.Frequency;
+        took.Add(ms / dt / 10);
+        spent += ms;
+        if (wave != null) foreach (var v in some) wave.Write(v);
+        most = Math.Max(most, Card.Mixer.Going);
+        parts = Math.Max(parts, Card.Mixer.Parts);
+    }
+    int most, parts;
+    public string Say() => $"; {Card.Mixer.Parts} parts, {Card.Mixer.Going} sounds going, {Card.Shelf.Count} held ({Card.Shelf.Held >> 20} MB), mixed at up to {took.TakeLast(1200).Max():0}%";
+
+    public void Done()
+    {
+        orders?.Dispose();
+        wave?.Dispose();
+        took.Sort();
+        Console.WriteLine($"# sound: {made / 48000.0:0} s mixed in {spent / 1000:0.0} s ({spent / made * 4800:0.0}% of one processor; the slowest 1% of the pictures {took[(int)(took.Count * 0.99)]:0}%, worst {took[^1]:0}%); at most {most} sounds and {parts} parts at once, {Card.Mixer.Parts} parts and {Card.Shelf.Count} sounds held at the end ({Card.Shelf.Held >> 20} MB of recordings)");
     }
 }
