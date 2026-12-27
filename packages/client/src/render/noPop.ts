@@ -99,7 +99,8 @@ export function createTwistEase(arms: readonly { sh: THREE.Object3D; el: THREE.O
   return {
     apply(t: number): void {
       const dt = t - last;
-      const cut = dt < 0 || dt > 0.1;
+      // A jump in time, or asked again about the same moment: exactly what the ragdoll says.
+      const cut = dt <= 0 || dt > 0.1;
       last = t;
       arms.forEach(({ sh, el }, i) => {
         const [u, f] = was[i]!;
