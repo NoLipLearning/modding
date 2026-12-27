@@ -41,6 +41,26 @@ function child(p: V, yDir: V, parentX: V): Joint {
   return { p, R: frame(x, y) };
 }
 
+/** Bent less than this (sine of the elbow) an arm may be turned any way round; from the second on, the bend says how. */
+const BENDS = [0.08, 0.28] as const;
+/**
+ * The upper arm turned so that its elbow bends the way elbows do. A limp arm knows where its elbow and its hand
+ * are and not how it is turned, and taken from the chest alone it was as often as not bent inside out: 148 degrees
+ * the wrong way, which then went right round (the long way) in the first picture of getting up.
+ */
+function upperArm(shoulder: V, elbow: V, hand: V, chestX: V): Joint {
+  const j = child(shoulder, sub(shoulder, elbow), chestX);
+  const y = colY(j.R);
+  const fore = norm(sub(elbow, hand), y);
+  const hinge = cross(fore, y);
+  const bent = len(hinge);
+  const u = Math.min(1, Math.max(0, (bent - BENDS[0]) / (BENDS[1] - BENDS[0])));
+  if (!u) return j;
+  const k = u * u * (3 - 2 * u);
+  const x = add(mul(colX(j.R), 1 - k), mul(hinge, k / bent));
+  return { p: j.p, R: frame(orth(x, y, colX(j.R)), y) };
+}
+
 /**
  * Nobody lies with his nose through the floor: the further the face points at the ground, the further the head
  * is turned to the side, until he lies on his cheek. By the time it points halfway down it has turned most of the
@@ -86,9 +106,9 @@ export function ragdollSkeleton(src: Ragdoll | Float64Array | readonly number[])
   const spine: Joint = { p: spineP, R: frame(sx, sy) };
 
   const neckJ = cheekDown(child(neck, sub(q(P.head), neck), sx));
-  const shoulderL = child(shLp, sub(shLp, q(P.elbowL)), sx);
+  const shoulderL = upperArm(shLp, q(P.elbowL), q(P.handL), sx);
   const elbowL = child(q(P.elbowL), sub(q(P.elbowL), q(P.handL)), colX(shoulderL.R));
-  const shoulderR = child(shRp, sub(shRp, q(P.elbowR)), sx);
+  const shoulderR = upperArm(shRp, q(P.elbowR), q(P.handR), sx);
   const elbowR = child(q(P.elbowR), sub(q(P.elbowR), q(P.handR)), colX(shoulderR.R));
   const hipL = child(hipLp, sub(hipLp, q(P.kneeL)), hx);
   const kneeL = child(q(P.kneeL), sub(q(P.kneeL), q(P.footL)), colX(hipL.R));

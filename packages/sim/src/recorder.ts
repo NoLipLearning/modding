@@ -13,6 +13,8 @@ import { messFrame } from './mess';
 import { lineFrame } from './fireLines';
 import { waysFrame } from './fireWays';
 import { faceOf } from './faces';
+import { risingName } from './rising';
+import { easeShown } from './shown';
 import { defOf } from './driver/personality';
 import { hugsBag, type StageBody } from './stage';
 import type { Grading, Incident, Intent, SimEvent, Site, Temper } from '@ci/shared';
@@ -322,12 +324,12 @@ export function recordFrame(world: World): void {
   if (line?.conv && line.until > world.t && line.who.startsWith('officer:')) {
     const i = line.listenerIndex ?? 0;
     const person = i ? world.extras[i - 1] : world.driver;
-    const frame = i ? extras[i - 1] : driver;
-    if (frame && person && !person.slump && person.hp > 0)
-      frame.listening = { since: line.from, officer: Number(line.who.slice(8)) || 0 };
+    const heard = i ? extras[i - 1] : driver;
+    if (heard && person && !person.slump && person.hp > 0)
+      heard.listening = { since: line.from, officer: Number(line.who.slice(8)) || 0 };
   }
   const others = othersFrame(world);
-  world.frames.push({
+  const frame: Frame = {
     ...(shot?.t === world.t ? { atShot: shot.state } : {}),
     t: world.t,
     ...reelFrame(world),
@@ -403,7 +405,12 @@ export function recordFrame(world: World): void {
       ? {
           walkers: world.walkers.map((w, i) => {
             const pose =
-              stopPose(w, world) ?? crowdPose(w) ?? postPose(world.level, w) ?? workPose(w) ?? lifePose(w);
+              risingName(world, `walker:${i}`) ??
+              stopPose(w, world) ??
+              crowdPose(w) ??
+              postPose(world.level, w) ??
+              workPose(w) ??
+              lifePose(w);
             return {
               pos: { ...w.pos },
               yaw: w.yaw,
@@ -451,6 +458,7 @@ export function recordFrame(world: World): void {
               yaw: world.k9.handler.yaw,
               ...(world.k9.handler.down ? { down: true } : {}),
               ...(world.k9.donut && !world.k9.donut.took ? { item: 'donut' } : {}),
+              ...(risingName(world, HANDLER) ? { pose: risingName(world, HANDLER)! } : {}),
               ...bodyFrame(world, HANDLER),
             },
           },
@@ -466,7 +474,9 @@ export function recordFrame(world: World): void {
       : {}),
     ...(others ? { acting: others } : {}),
     ...(world.ems && world.ems.medics.length ? { ems: emsFrame(world, world.ems) } : {}),
-  });
+  };
+  easeShown(world, frame);
+  world.frames.push(frame);
 }
 
 export function toRecording(world: World): Recording {

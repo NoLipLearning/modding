@@ -73,6 +73,11 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
   field. Handcuffs were in the recording, right in the preview page, and on nobody in the game.
 - Two kinds of people do not bump into each other by themselves: officers, walkers, bystanders and suspects each have their own collide step in
   `sim/src/player.ts` and `crowd.ts`. Whoever is led in cuffs needs doors and bystanders too (`streetStop.ts`).
+- Whoever is moved or turned by a rule in one tick (`m.yaw = ...`) is seen to do it over a moment: `easeShown` in
+  `packages/sim/src/shown.ts` paces the recording, not the rules. A new kind of person who is drawn has to be added there.
+  The same goes for an arm that changes hands (a bag, a door, a stride): `noPop.ts` takes the jump out.
+- Two rotations that look alike can be turned half way round about the bone. Blending between them swings the forearm
+  through the air: ease the turn first (`createTwistEase`).
 
 ## Voices and hosting
 

@@ -50,6 +50,7 @@ import { createFold } from './foldArms';
 import { HELD_AT, HELD_SIZE, WHEEL_WRISTS } from './grips';
 import { createPersonHands, FEM, type HandUse } from './personHands';
 import { createBodyActing } from './bodyActing';
+import { createNoPop, createTwistEase } from './noPop';
 import { createSteps, SHIN } from './steps';
 
 export type HumanColors = {
@@ -758,6 +759,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     return false;
   };
   const tip = createTip();
+  const noPop = createNoPop([L.sh, L.el, R.sh, R.el]);
+  const twist = createTwistEase([L, R]);
   const tipHeld = (t: number) => {
     R.sh.updateWorldMatrix(true, false);
     shoulderAt.setFromMatrixPosition(R.sh.matrixWorld);
@@ -1241,6 +1244,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         // Sim joints are in world metres; pivots live under the scaled root.
         if (parent) pivots[name].position.divideScalar(BODY_SCALE);
       }
+      twist.apply(t);
       steps.reset();
       for (const i of [0, 1]) {
         // Loose feet, clear of the floor. The shin's own axes say how it lies.
@@ -1250,6 +1254,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         steps.loose(i as 0 | 1, ankleY, Math.atan2(-e[9]!, e[5]!), 0.25);
       }
       settle(t);
+      noPop.follow(t);
       if (colors.hat === 'fireHelmet' || (colors.hairdo === 'bun' && colors.sex === 'f')) lollOver(neck);
       offFloor(true);
     },
@@ -1289,8 +1294,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         fold.apply([L, R], folded, [!!f.fingers?.[0], !!f.fingers?.[1]], f.t);
         clearArms(pivots, variant, apart(f.t) ? [] : propCorners(), around, f.t, wallsHere());
         offFloor(false);
-        if (clearHung(f.t, THREE.MathUtils.smoothstep(-(a[R_ELBOW] ?? 0), 0.7, 1)))
-          held.quaternion.identity();
+        const hung = clearHung(f.t, THREE.MathUtils.smoothstep(-(a[R_ELBOW] ?? 0), 0.7, 1));
+        noPop.apply(f.t);
+        if (hung) held.quaternion.identity();
         else tipHeld(f.t);
       };
       steps.pose(hips, legs);

@@ -181,6 +181,9 @@ A new line in the review needs a rule in `lies.ts` for when it would be untrue.
   `BOT=chaos OUT=/tmp/motion npx vitest run --config tools/motion/vitest.config.ts watch` (`BOT`, `SEED`,
   `CALLS`, `SECONDS`, `SHARD` in `watch.run.ts`). `trace` with `CALL WHO FROM TO` prints one person picture
   by picture. It is a list to look through, not a pass or fail: people walk off for good and turn round fast.
+- **Every move there is, and changes from any one to any other** (about 45 seconds):
+  `SEED=1 PAIRS=60 OUT=file.json npx vitest run --config tools/motion/vitest.config.ts moves` writes how fast the
+  fastest limb went in each. Over 40 rad/s somebody sees a snap. New moves go in `moveNames.ts`.
 - **Contact sheets** need the still server (`npx vite --config tools/motion/vite.still.mjs --port 5182`):
   `node tools/motion/sheets.mjs --out DIR` takes every call's opening from the eye and the side and one
   moment later on, then `python3 tools/motion/tile.py DIR OUTDIR` lays them out in labelled sheets.
