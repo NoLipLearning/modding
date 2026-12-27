@@ -287,11 +287,15 @@ export function dressRooms(level: Level, root: THREE.Object3D): void {
       const n = Math.min(4, Math.floor((w - 1) / 1.1));
       const start = th === 'laundry' ? r.a + 0.9 : mid - ((n - 1) * 1.1) / 2;
       if (th === 'shop')
-        for (let k = 0; k < n; k++) {
+        // A wall without openings has framed pictures at its middle (`interiorClutter`): keep either side of them.
+        for (const [k, u] of (r.wall.openings?.length
+          ? Array.from({ length: n }, (_, k) => start + k * 1.1)
+          : [-1.6, 1.6, -2.7, 2.7].filter((o) => Math.abs(o) + 0.4 < w / 2).map((o) => mid + o)
+        ).entries()) {
           const c = cols[Math.floor(hs(mid, k, 1) * cols.length)]!;
-          onWall(M(0xf0ece2, 1), r, start + k * 1.1, 1.75, 0.62, 0.86, 0.012);
-          onWall(M(c, 1), r, start + k * 1.1, 1.86, 0.52, 0.5, 0.016);
-          onWall(M(0x2a2a2e, 1), r, start + k * 1.1, 1.45, 0.44, 0.06, 0.016);
+          onWall(M(0xf0ece2, 1), r, u, 1.75, 0.62, 0.86, 0.012);
+          onWall(M(c, 1), r, u, 1.86, 0.52, 0.5, 0.016);
+          onWall(M(0x2a2a2e, 1), r, u, 1.45, 0.44, 0.06, 0.016);
         }
       if (th === 'laundry') {
         // dryers built into the wall, two high, with round glass doors
