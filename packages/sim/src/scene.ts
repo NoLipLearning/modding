@@ -1,6 +1,6 @@
 import { CREW, crewSize, onDuty } from './crew';
 import { canDuel, DUEL, type Duel, lostDuel, mayPick, openDuel, settleDuel } from './duel';
-import { type Heave, HEAVE, heaveNow, needsAll, takeHold } from './heave';
+import { type Heave, HEAVE, heaveNow, needsAll, type Spot, takeHold, wide } from './heave';
 import { fpvFlying, fpvLines } from './fpv';
 import { bigTake, holdStill } from './dialogue/takes';
 import {
@@ -1026,10 +1026,12 @@ export const sceneUse = (w: World): { id: string; choice: SceneChoice } | undefi
   return sceneChoices(w).find((c) => c.choice.use && (c.choice.at ? atHand(w, c.choice) : near));
 };
 /** Where the hands go on somebody: what the choice names, or the person the scene is with. */
-const heaveSpot = (w: World, c: SceneChoice): Vec3 =>
-  (c.at === undefined ? undefined : placeOf(w, c.at)) ??
-  person(w, sceneNow(w)?.with ?? 'driver')?.pos ??
-  w.officer.pos;
+const heaveSpot = (w: World, c: SceneChoice): Spot => ({
+  ...((c.at === undefined ? undefined : placeOf(w, c.at)) ??
+    person(w, sceneNow(w)?.with ?? 'driver')?.pos ??
+    w.officer.pos),
+  ...wide(w, c),
+});
 /** Who says something about all those hands: the one they are on, or the person the scene is with. */
 const heldWho = (w: World, c: SceneChoice): string =>
   c.at !== undefined && personOf(w, c.at) ? c.at : (sceneNow(w)?.with ?? 'driver');
@@ -1041,7 +1043,7 @@ export const handsOnHim = (w: World): boolean =>
 /** Whether the officer stands where a choice with a place of its own is made. */
 const atHand = (w: World, c: SceneChoice): boolean => {
   const at = c.at === undefined ? undefined : placeOf(w, c.at);
-  return !at || dist2d(at, w.officer.pos) < HANDS_M;
+  return !at || dist2d(at, w.officer.pos) < Math.max(HANDS_M, (wide(w, c).r ?? 0) + HEAVE.edge);
 };
 /** What an officer reads in the middle of rock, paper, scissors, and while one of them has to do it. */
 export function duelHint(w: World): string | undefined {

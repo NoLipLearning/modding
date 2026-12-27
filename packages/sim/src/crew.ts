@@ -85,13 +85,13 @@ export function findHere(w: World): Find | undefined {
   return w.incident.crew?.finds?.find((f) => {
     const at = placeOf(w, f.piece);
     const there = !w.mission.flags.includes(f.id) && w.pieces?.[f.piece]?.set !== 'gone';
-    return !!at && there && dist2d(at, w.officer.pos) < CREW.reach;
+    return !!at && there && dist2d(at, w.officer.pos) < (f.reach ?? CREW.reach);
   });
 }
 export function takeFind(world: World): boolean {
   const f = findHere(world);
   if (!f) return false;
-  runAct(world, { piece: f.piece, set: 'gone' });
+  if (!f.stays) runAct(world, { piece: f.piece, set: 'gone' });
   raiseFlag(world, f.id);
   world.events.push({ t: world.t, type: 'found', id: f.id, text: f.text });
   return true;

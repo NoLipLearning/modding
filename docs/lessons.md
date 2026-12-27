@@ -415,3 +415,5 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 - **A call that ends by luck looks finished** (Dec 26): the robbery "ended" in the check only because the bot got shot. A gunman who leaned out from a spot he couldn't reach walked into the wall for ever. Anything a character walks to needs a way to give up (`stale` in `shootout.ts`).
 - Several men picking the nearest cover pick the same one and stand in each other. Leave out what a friend has taken.
 - Lines written in the code (yelps) go on the recording list with `tools/queue-lines.ts` too, whichever call you name.
+- **Look behind a parked car too** (Dec 26): the HOA president's car had stood with its back end inside a house since the call was made, and every picture was taken from the front. Move the camera all the way round anything new.
+- How near an officer has to be to take hold is measured from the middle of a thing. For something wide that is out of reach from its edge: give the piece `w` and `d`.

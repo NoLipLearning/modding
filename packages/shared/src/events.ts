@@ -536,7 +536,7 @@ export type SimEvent =
   | E<'critterOn', object>
   | E<'critterOff', { who: number }>
   /** An officer took hold of somebody it takes everybody to move (sim `heave.ts`): `n` of `of` have. */
-  | E<'heave', { n: number; of: number; at?: { x: number; z: number } }>
+  | E<'heave', { n: number; of: number; at?: { x: number; z: number; r?: number } }>
   /** Something all over an officer's (`oi`) bodycam, for so many seconds if nobody wipes it (sim `muck.ts`). */
   | E<'splat', { what: MuckKind; for: number }>
   /** An officer (`oi`) wiped another's (`who`) bodycam clean. */

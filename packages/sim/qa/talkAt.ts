@@ -1,4 +1,5 @@
 import { findPath } from '../src/nav';
+import { placeOf } from '../src/stage';
 import {
   createWorld,
   emptyInput,
@@ -72,6 +73,10 @@ export function talkAt(
     // The first thing wanted that is on offer.
     const pick = wants.map((x) => open.find((o) => o.choice.label === x)).find((o) => o);
     if (open.length) input.ask = typeof want === 'function' ? want(open, w) : (pick ?? open[0]!).id;
+    // Something to get hold of over there: he goes to it.
+    const hands = open.find((o) => o.id === input.ask)?.choice;
+    const spot = hands?.use && hands.at !== undefined ? placeOf(w, hands.at) : undefined;
+    if (spot) w.officer.pos = { x: spot.x + 1.5, y: w.officer.pos.y, z: spot.z };
     step(w, input);
   }
   for (let i = 0; i < 30 * 10 && !w.mission.ended; i++) step(w, emptyInput(w));

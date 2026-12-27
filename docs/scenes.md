@@ -251,6 +251,7 @@ example is `bar-fight.json`; the rules are in `packages/sim/src/crew.ts`.
   everybody sees who found what. Give a choice in the talk `if: ["phone", "!phoneAsked"]`: what the searcher finds is
   a new thing for the talker to say. Pay it off soon, not at the end of the call.
   "Third Time Today" shows the quiet kind: his napkins, his bag and a blanket, each handed to him in the talk.
+  `stays: true` is for something you only look at or count, and `reach` for something wider than an arm's length.
 - `sneaks`: people who try to walk out with something, one at a time, with three officers or more. `caught` is what they
   say each time somebody is in the way, `gone` what somebody else says when one gets out. The flags are `sneaking`,
   `caughtOne` and `gotAway`. `"after": "burst"` keeps them in their place until that flag is up.
@@ -274,6 +275,8 @@ person says as the second, third and fourth take hold (at most three). Somebody 
 for, and after `HEAVE.wait` seconds whoever has hold does it without the rest. Alone it is an ordinary choice.
 
 Everybody else is drawn with both hands on it, stepped up and side by side, for as long as they hold (client `render/liftCrew.ts`): nothing to set up in the call.
+For something wide, name a stage piece with `w` and `d` in its `params` (the lawn full of flamingos): everybody can take hold of
+its edge, and is drawn there until the piece changes.
 
 ### Several jobs at once (a hub)
 

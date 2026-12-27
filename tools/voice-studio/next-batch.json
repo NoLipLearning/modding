@@ -910,6 +910,204 @@
  "lines": [
   {
    "call": "shared",
+   "who": "officer",
+   "k": "officer/one-ornament-have-a-good-day-150a93",
+   "t": "One ornament. Have a good day."
+  },
+  {
+   "call": "flamingo-violation",
+   "who": "s-flamingo-violation",
+   "k": "driver/took-this-many-cops-she-got-0a6e45",
+   "t": "Took this many cops. She got eleven of them by herself, at night, in heels."
+  },
+  {
+   "call": "flamingo-violation",
+   "who": "b-flamingo-violation-sister",
+   "k": "civilian/its-not-beige-a30de0",
+   "t": "It's not beige."
+  },
+  {
+   "call": "flamingo-violation",
+   "who": "s-flamingo-violation",
+   "k": "driver/thats-a-flock-thats-one-556908",
+   "t": "That's a flock! That's one!"
+  },
+  {
+   "call": "flamingo-violation",
+   "who": "s-flamingo-violation",
+   "k": "driver/theyre-looking-right-at-me-47991e",
+   "t": "They're looking right at me!"
+  },
+  {
+   "call": "flamingo-violation",
+   "who": "s-flamingo-violation",
+   "k": "driver/hes-the-one-on-his-face-299cca",
+   "t": "He's the one on his face!"
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/can-we-leave-them-like-that-b8e01b",
+   "t": "Can we leave them like that?"
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/which-ones-marvin-324ea7",
+   "t": "Which one's Marvin?"
+  },
+  {
+   "call": "flamingo-violation",
+   "who": "s-flamingo-violation",
+   "k": "driver/somebodys-got-ron-on-backwards-663df6",
+   "t": "Somebody's got Ron on backwards!"
+  },
+  {
+   "call": "flamingo-violation",
+   "who": "s-flamingo-violation",
+   "k": "driver/beaks-out-beaks-out-f8724a",
+   "t": "Beaks out! Beaks out!"
+  },
+  {
+   "call": "flamingo-violation",
+   "who": "s-flamingo-violation",
+   "k": "driver/thats-paul-thats-not-denise-thats-3b5924",
+   "t": "That's Paul. That's not Denise, that's Paul!"
+  },
+  {
+   "call": "flamingo-violation",
+   "who": "b-flamingo-violation-sister",
+   "k": "civilian/well-now-theyre-litter-faedc7",
+   "t": "Well, now they're litter."
+  },
+  {
+   "call": "flamingo-violation",
+   "who": "s-flamingo-violation",
+   "k": "driver/marvin-ef7fc0",
+   "t": "Marvin!"
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/maam-give-him-that-one-back-89e8f8",
+   "t": "Ma'am, give him that one back, and he'll think about the roof."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/okay-forget-it-9789d7",
+   "t": "Okay. Forget it."
+  },
+  {
+   "call": "flamingo-violation",
+   "who": "s-flamingo-violation",
+   "k": "driver/youre-folding-denise-69ab87",
+   "t": "You're folding Denise!"
+  },
+  {
+   "call": "flamingo-violation",
+   "who": "s-flamingo-violation",
+   "k": "driver/marvin-goes-on-the-outside-a79316",
+   "t": "Marvin goes on the outside!"
+  },
+  {
+   "call": "flamingo-violation",
+   "who": "s-flamingo-violation",
+   "k": "driver/not-by-the-necks-not-by-8fe068",
+   "t": "Not by the necks! Not by the necks!"
+  },
+  {
+   "call": "flamingo-violation",
+   "who": "b-flamingo-violation-sister",
+   "k": "civilian/if-its-touching-its-one-ornament-8f799f",
+   "t": "If it's touching, it's one ornament. That's how we did the Hendersons' gnomes."
+  },
+  {
+   "call": "flamingo-violation",
+   "who": "s-flamingo-violation",
+   "k": "driver/my-mother-gave-me-that-789cf2",
+   "t": "My mother gave me that!"
+  },
+  {
+   "call": "flamingo-violation",
+   "who": "b-flamingo-violation-sister",
+   "k": "civilian/there-are-children-on-this-street-4479e2",
+   "t": "There are children on this street."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/this-doormat-e60e81",
+   "t": "This doormat?"
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/what-if-they-all-stood-closer-c4d6cd",
+   "t": "What if they all stood closer together?"
+  },
+  {
+   "call": "flamingo-violation",
+   "who": "b-flamingo-violation-sister",
+   "k": "civilian/it-was-windy-ddd408",
+   "t": "It was windy."
+  },
+  {
+   "call": "flamingo-violation",
+   "who": "s-flamingo-violation",
+   "k": "driver/eleven-you-told-me-it-was-5636d1",
+   "t": "Eleven? You told me it was the wind!"
+  },
+  {
+   "call": "flamingo-violation",
+   "who": "b-flamingo-violation-sister",
+   "k": "civilian/thats-a-draft-ac12b7",
+   "t": "That's a draft."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/it-says-eleven-27cd8f",
+   "t": "It says eleven."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/ive-got-the-file-maam-784f68",
+   "t": "I've got the file, ma'am."
+  },
+  {
+   "call": "flamingo-violation",
+   "who": "b-flamingo-violation-sister",
+   "k": "civilian/they-do-not-move-6f7da2",
+   "t": "They do not move."
+  },
+  {
+   "call": "flamingo-violation",
+   "who": "s-flamingo-violation",
+   "k": "driver/nobody-gets-the-same-number-they-58cac7",
+   "t": "Nobody gets the same number! They move!"
+  },
+  {
+   "call": "flamingo-violation",
+   "who": "b-flamingo-violation-sister",
+   "k": "civilian/then-you-count-them-again-52fbdc",
+   "t": "Then you count them again."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/i-counted-them-i-got-thirty-b6d535",
+   "t": "I counted them. I got thirty-nine."
+  },
+  {
+   "call": "flamingo-violation",
+   "who": "b-flamingo-violation-sister",
+   "k": "civilian/look-how-many-of-you-came-948ae2",
+   "t": "Look how many of you came. Good. There's forty-two of them."
+  },
+  {
+   "call": "shared",
    "who": "driver",
    "k": "driver/they-got-around-us-b3eb77",
    "t": "They got around us!"

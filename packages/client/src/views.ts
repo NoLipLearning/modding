@@ -2,7 +2,7 @@ import { createSwarmView, type SwarmTargets, type SwarmView } from './render/swa
 import { RAIL_TOP } from './render/railKit';
 import { act, performanceAt } from './render/expression';
 import { placeDoor } from './render/doorOff';
-import { createLiftCrew, liftPose } from './render/liftCrew';
+import { createLiftCrew, lastMoved, liftPose } from './render/liftCrew';
 import { eyeState } from './render/attention';
 import * as THREE from 'three';
 import { setCarsAt, setWalls } from './render/offWalls';
@@ -668,7 +668,10 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     // Their own gesture says it better than the plain arm for "pointing" and "open hand".
     const arm = acts[i];
     stood[i] = { x: o.pos.x, z: o.pos.z };
-    const has = up && !o.weapon ? lifting.place(i, o.pos, f.t, levelData.doors, f.lifted) : undefined;
+    const has =
+      up && !o.weapon
+        ? lifting.place(i, o.pos, f.t, levelData.doors, f.lifted, lastMoved(f.pieces))
+        : undefined;
     if (has) h.root.position.set(has.x, h.root.position.y, has.z);
     const flying = up && fpvPilot(f.fpv, i) ? f.fpv : undefined;
     const hose = up && !!f.fireCrew?.held?.some((x) => x.oi === i);
