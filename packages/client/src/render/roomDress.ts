@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { everyRoom, type Level } from '@ci/shared';
+import { everyRoom, quarterTurns, type Level } from '@ci/shared';
 import { Batch, BUILT_UP } from './batch';
 import { ceilingOver } from './buildingDress';
 import { std } from './materials';
@@ -185,12 +185,27 @@ export function dressRooms(level: Level, root: THREE.Object3D): void {
           cz,
         );
         if (/living|bed|room/i.test(room.name) && !/bath/i.test(room.name) && Math.min(w, d) >= 2.8) {
-          const rw = Math.min(2.6, w * 0.5);
-          const rd = Math.min(1.8, d * 0.42);
+          // In front of the couch where there is one, so the coffee table stands on it; else mid-room.
+          const sofa = interior.furniture.find(
+            (f) =>
+              f.kind === 'sofa' &&
+              f.pos.x > a.minX &&
+              f.pos.x < a.maxX &&
+              f.pos.z > a.minZ &&
+              f.pos.z < a.maxZ,
+          );
+          const turns = quarterTurns(sofa?.rotY);
+          const side = !!sofa && turns % 2 === 1;
+          const rw = side ? Math.min(1.8, w * 0.42) : Math.min(2.6, w * 0.5);
+          const rd = side ? Math.min(2.6, d * 0.5) : Math.min(1.8, d * 0.42);
+          const inside = (v: number, lo: number, hi: number, size: number) =>
+            Math.max(lo + size / 2 + 0.15, Math.min(hi - size / 2 - 0.15, v));
+          const rx = sofa ? inside(sofa.pos.x + [0, 1, 0, -1][turns]!, a.minX, a.maxX, rw) : cx;
+          const rz = sofa ? inside(sofa.pos.z + [1, 0, -1, 0][turns]!, a.minZ, a.maxZ, rd) : cz;
           const c = fabrics[Math.floor(hs(cx, cz, 5) * fabrics.length)]!;
-          put(M(0xd9cfb8, 1), new THREE.BoxGeometry(rw, 0.012, rd), cx, 0.008, cz);
-          put(M(c, 1), new THREE.BoxGeometry(rw - 0.22, 0.012, rd - 0.22), cx, 0.011, cz);
-          put(M(0xd9cfb8, 1), new THREE.BoxGeometry(rw - 0.6, 0.012, rd - 0.6), cx, 0.014, cz);
+          put(M(0xd9cfb8, 1), new THREE.BoxGeometry(rw, 0.012, rd), rx, 0.008, rz);
+          put(M(c, 1), new THREE.BoxGeometry(rw - 0.22, 0.012, rd - 0.22), rx, 0.011, rz);
+          put(M(0xd9cfb8, 1), new THREE.BoxGeometry(rw - 0.6, 0.012, rd - 0.6), rx, 0.014, rz);
         }
       } else if (th === 'bar') {
         // hanging lamps in two rows down the room
@@ -280,7 +295,7 @@ export function dressRooms(level: Level, root: THREE.Object3D): void {
         }
       if (th === 'laundry') {
         // dryers built into the wall, two high, with round glass doors
-        const count = Math.min(7, Math.floor((w - 2.4) / 0.82));
+        const count = Math.min(14, Math.floor((w - 2.4) / 0.82));
         const u0 = mid - ((count - 1) * 0.82) / 2 + 0.6;
         onWall(M(0xc9ccd0, 0.45), r, u0 + ((count - 1) * 0.82) / 2, 1.2, count * 0.82 + 0.1, 1.9, 0.07);
         for (let k = 0; k < count; k++)

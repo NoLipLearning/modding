@@ -125,6 +125,8 @@ export const FURNITURE_KINDS = [
   'toilet',
   'bathtub',
   'sink',
+  'coffeeTable',
+  'washers',
 ] as const;
 const FurnitureS = z.object({
   kind: z.enum(FURNITURE_KINDS),

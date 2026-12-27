@@ -117,6 +117,7 @@ function furniture(p: Piece, batch: Batch): void {
       for (const sx of [-1, 1]) box(m, arm, 0.52, d, sx * (w / 2 - arm / 2), 0.38, 0);
       break;
     }
+    case 'coffeeTable':
     case 'table': {
       if (h < 0.6) {
         box(wood, w, 0.05, d, 0, h - 0.025, 0);
@@ -183,6 +184,29 @@ function furniture(p: Piece, batch: Batch): void {
                 0.2 + r * 0.26 + 0.1 * 0,
                 d / 2 + 0.012,
               );
+      }
+      break;
+    }
+    case 'washers': {
+      const mw = w / 4;
+      for (let i = 0; i < 4; i++) {
+        const x = -w / 2 + mw * (i + 0.5);
+        box(m, mw - 0.02, h - 0.06, d, x, 0.06 + (h - 0.06) / 2, 0);
+        box(dark, mw - 0.06, 0.06, d - 0.08, x, 0.03, 0);
+        // control strip across the top of the front, with a dial and a coin slot
+        box(toon(0x2f6f9f), mw - 0.06, 0.13, 0.02, x, h - 0.12, d / 2 + 0.004);
+        batch.add(steel, cyl(0.035, 0.035, 0.03, 10), x - 0.18, h - 0.12, d / 2 + 0.02, {
+          frame: f,
+          rx: Math.PI / 2,
+        });
+        box(steel, 0.12, 0.08, 0.03, x + 0.16, h - 0.12, d / 2 + 0.015);
+        // round door: steel ring, dark glass
+        batch.add(steel, cyl(0.23, 0.23, 0.04, 18), x, 0.46, d / 2 + 0.012, { frame: f, rx: Math.PI / 2 });
+        batch.add(toon(0x1b2a36), cyl(0.17, 0.17, 0.05, 18), x, 0.46, d / 2 + 0.014, {
+          frame: f,
+          rx: Math.PI / 2,
+        });
+        box(black, 0.035, 0.1, 0.03, x + 0.2, 0.46, d / 2 + 0.035);
       }
       break;
     }

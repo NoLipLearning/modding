@@ -159,6 +159,26 @@ export function clutter(level: Level, pieces: Piece[], root: THREE.Object3D): In
       case 'armchair':
         box(M(pick(cushions, k)), f, 0.34, 0.3, 0.12, 0.1, 0.58, -d / 2 + 0.3, 0.2, 0.1);
         break;
+      case 'washers': {
+        // Detergent somebody left, and a folded pile somebody else is coming back for.
+        const side = hs(p.center.x, p.center.z) > 0.5 ? 1 : -1;
+        box(M(pick(goodsCols, k), 0.5), f, 0.13, 0.22, 0.09, side * 0.9, h + 0.11, -0.1, 0.2);
+        cyl(M(0xf0ece2, 0.5), f, 0.03, 0.04, side * 0.9, h + 0.24, -0.1);
+        for (let i = 0; i < 4; i++)
+          box(
+            M(goodsCols[(i * 2 + (side > 0 ? 1 : 0)) % goodsCols.length]!, 1),
+            f,
+            0.34 - i * 0.015,
+            0.045,
+            0.26,
+            -side * 0.5,
+            h + 0.025 + i * 0.045,
+            0,
+            i * 0.06,
+          );
+        break;
+      }
+      case 'coffeeTable':
       case 'table':
         if (h < 0.6) {
           // Coffee table: mug, remote, a magazine.
