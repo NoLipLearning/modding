@@ -259,3 +259,37 @@ A list of names would miss the third kind in a call nobody played this way. Safe
 visibility differs from what was handed over last.
 
 Outside the town (people, tools, blood) nearly everything changes: about 3 of 4 shapes. Times are Node's on a 4-core cloud machine.
+
+# Every call, to hold next to Unity
+
+`node tools/unity/play/calls.mjs` plays each of the 55 calls, the 7 Real Calls and the horde with a test player and
+takes 3 to 6 pictures of each in today's browser game. The pictures are not in git; they are in the project's files under
+`unity-compare/calls/`. For every call there are
+
+- `CALL-0385.jpg` and so on: the picture (1280 x 720) at that tick;
+- `CALL.json`: `seed`, `time` (the time of day the browser gives the sky), `moments` (tick, what it shows, state hash, eye,
+  yaw, pitch) and `press`, one text for every tick.
+
+To get the same moment in Unity: `play.start(call, seed)` (for `horde`: `play.horde(seed)`), then for every tick
+`play.press(press[t])` and one picture of a thirtieth of a second. After `tick` of them `play.hash()` has to be the one in
+the file. The list of keys is put away in the pictures; Tab does that.
+
+`node tools/unity/play/check.mjs calls <folder> [call ...]` does exactly this in Unity's JavaScript engine, without Unity,
+and compares the display with Chromium's on the way.
+
+## What it found
+
+- `play.start` left out the random surprises every ordinary call has in the browser, and the looseness of falls from the
+  settings. It now sets a call up as app.ts does. The old door in entry.ts got the surprises too.
+- `play.start` did not know the Real Calls. It takes them now, and `play.real()` lists them.
+- `play.horde(seed)` starts the horde. A horde run has no report and no video: when it is over, `play.hordeResult()` gives
+  the line that the browser shows over the title screen, and keeps the best run.
+- The horde's wave counter and the raccoon counter are not on the browser's canvas but beside it, as pieces of web page, so
+  Unity never got them. `bridge/counters.ts` runs both files unchanged and paints what they write.
+- The drone's and the data center's screens ask for letters of one width ("monospace") and got others. `Letters.cs` now
+  takes Menlo (Mac) or Consolas (Windows), or else IBM Plex Mono, which the game brings along.
+- The drone call (`real-drone-shoplifters`) is the one call whose hash can differ: from about tick 2100 a few ticks do. The
+  sine, arctangent and so on of two versions of the JavaScript engine differ in the last digit, and the chase makes that
+  bigger. Changing only that last digit in Node gives the same kind of differences, so nothing in the port causes it. Its
+  file has the browser's own hash too (`browser`). Today's browsers and the co-op server have this between them as well.
+- The horde's and the raccoons' counters are not in the browser pictures, because they are not on its canvas.

@@ -56,7 +56,10 @@ window.film = async ({ rec, doing, dt, n, blur, every }) => {
   const play = createPlay({ views, renderer, settings, screen: canvas, hints: { enabled: () => false, uses: () => 9, use() {} } }); // prettier-ignore
   // As in Unity, a call has been on the screen before.
   const incident = incidentById(rec.incidentId);
-  play.start(createWorld(level, incident, { seed: rec.seed ?? 1, driverMode: 'random' }), null);
+  play.start(
+    createWorld(level, incident, { seed: rec.seed ?? 1, driverMode: 'random', twists: 'random' }),
+    null,
+  );
   initAudio();
   play.stop();
   // The menu's tune comes in first, as it has by then.

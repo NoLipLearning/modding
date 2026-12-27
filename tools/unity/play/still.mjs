@@ -1,56 +1,19 @@
 // Which shapes of every map stand still, so that Unity can be given them once instead of in every picture?
 //   node tools/unity/play/still.mjs [seconds per call] [call]        OUT=<folder> keeps the full list (still.json)
 // Plays the calls with somebody who hits every key, and compares every shape in every picture with the picture before.
-import { createRequire } from 'node:module';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { performance } from 'node:perf_hooks';
-import vm from 'node:vm';
-import { bar, content } from '../../../packages/unity/build/swap.mjs';
+import { load } from './load.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, '../../..');
-const { build } = createRequire(createRequire(`${root}/x.js`).resolve('tsx/package.json'))('esbuild');
 const out = process.env.OUT ? resolve(process.env.OUT) : mkdtempSync(join(tmpdir(), 'still-'));
 mkdirSync(out, { recursive: true });
 const [seconds = '20', only] = process.argv.slice(2);
 
-await build({
-  entryPoints: [`${here}/stillPage.ts`],
-  bundle: true,
-  charset: 'ascii',
-  logLevel: 'error',
-  logOverride: { 'empty-import-meta': 'silent' },
-  define: { 'import.meta.env': '{"BASE_URL":"/","DEV":false,"PROD":true}', 'import.meta.url': '""' },
-  format: 'iife',
-  platform: 'neutral',
-  mainFields: ['module', 'main'],
-  plugins: [content, bar],
-  alias: Object.fromEntries(
-    ['director', 'shared', 'sim'].map((n) => [`@ci/${n}`, `${root}/packages/${n}/src/index.ts`]),
-  ),
-  nodePaths: [`${root}/node_modules`],
-  outfile: `${out}/still.js`,
-});
-
-const files = new Map();
-const host = {
-  Log() {},
-  Shape() {},
-  Parts() {},
-  Paint() {},
-  Picture() {},
-  Pixels() {},
-  Bytes(name) {
-    const at = `${root}/packages/client/public/models/${name}`;
-    if (!files.has(name)) files.set(name, existsSync(at) ? readFileSync(at) : null);
-    return files.get(name);
-  },
-};
-const box = vm.createContext({ host });
-vm.runInContext(readFileSync(`${out}/still.js`, 'utf8'), box);
+const box = await load(`${here}/stillPage.ts`, `${out}/still.js`);
 const { play, still } = box;
 play.load();
 

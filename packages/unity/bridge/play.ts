@@ -6,12 +6,22 @@
 import { hands, held, ring, screen } from './web';
 import * as hud from './hud';
 import * as sound from './sound';
+import { count, hordeResult, paint } from './counters';
 import { picture } from './entry';
 import { lipsDone, useWorkers } from './page';
 import * as stage from './stage';
 import type * as THREE from 'three';
-import { createWorld, emptyInput, isAsk, stateHash, type PlayerInput, type Shift, type World } from '@ci/sim';
-import { CATALOG } from '../../client/src/content';
+import {
+  createWorld,
+  emptyInput,
+  hordeCivilians,
+  isAsk,
+  stateHash,
+  type PlayerInput,
+  type Shift,
+  type World,
+} from '@ci/sim';
+import { ALL_REAL, CATALOG, EQUIPMENT, RAGDOLL_STYLES } from '../../client/src/content';
 import { createPlay, type Play } from '../../client/src/play';
 import type { Coop } from '../../client/src/net/coop';
 import { createWorldViews, type WorldViews } from '../../client/src/views';
@@ -97,12 +107,21 @@ export function open(w: World, coop: Coop | null = null, shift: Shift | null = n
 /** The game `open` started. */
 export const playing = (): Play => play;
 
+/** What app.ts gives every call it starts by itself: its surprises, and falls as loose as the player set them. */
+const usual = () => ({
+  twists: 'random' as const,
+  ragdoll: RAGDOLL_STYLES[settings.ragdoll],
+  equipment: EQUIPMENT,
+});
+
 const door = {
   /** Reads the calls and the maps. They came along with content.ts, so nothing has to be handed over any more. */
   load(_json = ''): void {
     cat = CATALOG;
   },
   calls: (): string => cat.incidents.map((i) => i.id).join(),
+  /** The Real Calls, which live in a folder of their own. `start` takes these too. */
+  real: (): string => ALL_REAL.map((i) => i.id).join(),
   /** The player's own choices, as the browser game saves them; only what differs from the usual. */
   settings(json: string): void {
     Object.assign(settings, JSON.parse(json));
@@ -111,8 +130,19 @@ const door = {
   /** What the sound belongs to: `world`, `menu` (its tune) or `quiet` (the report). A call that opens is `world`. */
   scene: sound.scene,
   start(id: string, seed: number): void {
-    const incident = cat.incidents.find((i) => i.id === id)!;
-    open(createWorld(cat.levels[incident.level]!, incident, { seed, driverMode: 'random' }));
+    const incident = [...cat.incidents, ...ALL_REAL].find((i) => i.id === id)!;
+    const how = incident.real ? 'asHappened' : 'random';
+    open(
+      createWorld(cat.levels[incident.level]!, incident, { ...usual(), seed, driverMode: how, twists: how }),
+    );
+  },
+  /** The hidden horde mode: the bar fight's corner of town with rioters for guests, as app.ts sets it up. */
+  horde(seed: number): void {
+    const bar = cat.incidents.find((i) => i.id === 'bar-fight')!;
+    const incident = { ...bar, civilians: hordeCivilians(bar.civilians![0]!) };
+    open(
+      createWorld(cat.levels[bar.level]!, incident, { ...usual(), seed, driverMode: 'comply', horde: true }),
+    );
   },
   ...hands,
   held,
@@ -129,12 +159,19 @@ const door = {
     ring(now);
     sound.hear();
     if (instead.frame) instead.frame(dt);
-    else over = play.frame(dt);
+    else {
+      over = play.frame(dt);
+      const { coop, world } = play;
+      count(world ?? null, coop?.me ?? 0);
+      paint(hud.ctx);
+    }
     hud.hand();
     sound.send();
     return over;
   },
   over: (): boolean => over,
+  /** After a horde run, which has no report and no video: the line that tells how it went. */
+  hordeResult: (): string => hordeResult(play.world as World, play.coop?.me ?? 0),
   /** What entry.ts's `rules.tick` tells Unity, for as long as Unity still makes sounds and doors from it. */
   view(): string {
     const w = play.world as World;
