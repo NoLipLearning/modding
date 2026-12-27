@@ -2211,6 +2211,18 @@ export function createApp(screen: HTMLCanvasElement) {
       /** What each of those programs is for, so a test can say which one turned up late. */
       programNames: () =>
         (renderer.gl.info.programs ?? []).map((p) => `${p.name}|${String(p.cacheKey).slice(0, 400)}`),
+      /** Test only: every lamp the shaders reckon with now, by where it hangs. A change of number rebuilds them all. */
+      lamps: () => {
+        const seen: string[] = [];
+        views.scene.traverseVisible((o) => {
+          if (!(o as THREE.Light).isLight) return;
+          const up: string[] = [];
+          for (let p: THREE.Object3D | null = o; p && p !== views.scene; p = p.parent)
+            up.push(p.name || p.type);
+          seen.push(`${o.type}${o.castShadow ? '+shadow' : ''} ${up.join(' < ')}`);
+        });
+        return seen;
+      },
       /** Test only: lays out every item model (phone, knife, bottle, wallet, cuffs...) at (x, y, z). */
       showItems: (x: number, y: number, z: number) => {
         const set = buildItemSet();

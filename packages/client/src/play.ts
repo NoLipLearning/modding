@@ -355,6 +355,7 @@ export function createPlay(d: PlayDeps) {
   }
   /** Calls whose people have been built ahead, and the looks still to build (one a frame). */
   const warmed = new WeakSet<object>();
+  const shaded = new WeakSet<object>();
   let warmQueue: Look[] = [];
   /** Everyone on that call, the suspect too: their bodies are sculpted a part a frame before anybody is put together. */
   let shapeQueue: Look[] = [];
@@ -388,8 +389,20 @@ export function createPlay(d: PlayDeps) {
       if (!d.views.prewarmShapes(shapeQueue)) shapeQueue = [];
       return;
     }
-    if (warmQueue.length && !d.views.prewarmBody(warmQueue)) warmQueue = [];
-    else if (!warmQueue.length && bigQueue.length && !d.views.prewarmBig(bigQueue)) bigQueue = [];
+    if (warmQueue.length) {
+      if (d.views.prewarmBody(warmQueue)) return;
+      warmQueue = [];
+    }
+    if (bigQueue.length) {
+      if (d.views.prewarmBig(bigQueue)) return;
+      bigQueue = [];
+    }
+    // Everybody is there: their shaders (and the dog's, whose model loads late) are built on the side,
+    // while there is still a drive ahead.
+    if (c && !shaded.has(c)) {
+      shaded.add(c);
+      void d.renderer.prewarm(d.views.scene, d.views.camera);
+    }
   }
   /** Set when the world on show changes: the next frame builds its shaders before it draws. */
   let warmNext = false;

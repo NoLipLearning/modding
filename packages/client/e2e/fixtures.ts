@@ -94,6 +94,8 @@ export type CI = {
   /** Builds ahead what the drive to a call would, and says how long each frame's share took. */
   warmAll(): number[];
   programNames(): string[];
+  /** Every lamp the shaders reckon with now. */
+  lamps(): string[];
   memory(): { geometries: number; textures: number; objects: number; heap: number };
   /** Captions showing now. */
   captions(): { who: string; text: string }[];

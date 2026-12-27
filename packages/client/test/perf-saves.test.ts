@@ -36,6 +36,25 @@ describe('auto graphics', () => {
     expect(feed(g, FRAME_BUDGET_MS, 5)).toEqual([]);
     expect(g.quality).toBe('medium');
   });
+
+  test('a machine between two presets settles, instead of going up and down with a stall each time (589)', () => {
+    const g = createPerfGovernor('medium');
+    let changes = 0;
+    // Ten minutes: Medium is easy for it, High is too much.
+    for (let t = 0; t < 600;) {
+      const ms = g.quality === 'high' ? 24 : 9;
+      if (g.frame(ms)) changes++;
+      t += ms / 1000;
+    }
+    expect(changes).toBeLessThanOrEqual(8);
+    expect(g.quality).toBe('medium');
+  });
+
+  test('stalls now and then are not a slow machine, but a slideshow is', () => {
+    const g = createPerfGovernor('high');
+    for (let i = 0; i < 1500; i++) expect(g.frame(i % 12 ? 14 : 220)).toBeNull();
+    expect(feed(createPerfGovernor('high'), 200, 5)).toEqual(['medium']);
+  });
 });
 
 describe('auto graphics start', () => {

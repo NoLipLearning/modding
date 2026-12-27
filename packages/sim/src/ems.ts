@@ -21,6 +21,7 @@ import {
   goTo,
   cotLift,
   GURNEY_REACH,
+  besideCot,
   cotDepth,
   cotIn,
   inGurney,
@@ -797,7 +798,9 @@ function load(world: World, e: EmsCall, car: Vehicle | undefined): void {
       ] as const) {
         m.busy = true;
         doing(world, m, 'lift');
-        m.pos = { x: at.x + dx, y: 0, z: at.z + dz };
+        // To the edge of the stretcher with them, never into it, whichever way round it stands.
+        const side = besideCot({ x: at.x + g.pos.x - l.from.x, y: 0, z: at.z + g.pos.z - l.from.z }, g);
+        m.pos = { x: at.x + dx + side.x * over, y: 0, z: at.z + dz + side.z * over };
         // Backed up against a wall with them: along it, not into it.
         collide(
           m.pos,

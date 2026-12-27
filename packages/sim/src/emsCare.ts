@@ -5,6 +5,7 @@ import { ahead, clearance, doing, goTo, cotReach, sideStep, standable, TREAT, ty
 import { ease, type MedicAct } from './emsPose';
 import type { EmsCall, EmsOutcome } from './ems';
 import { civOf, deadNow, lying, officerOf, patientPos, sexOf, suspectOf, type Stations } from './emsPatient';
+import { atHead, bagSpot } from './emsBeside';
 import { SHOCK, countDown, dozes, shockPatient } from './emsShock';
 import { revive } from './officerDown';
 import type { World } from './types';
@@ -45,7 +46,7 @@ export function spotAt(world: World, p: Vec3, s: Stations, spot: Spot): { to: Ve
   }
   if (spot === 'push') return { to: s.push, face: s.gurneyYaw };
   if (spot === 'treat') return { to: s.treat, face: s.treatFace };
-  if (spot === 'head') return { to: ahead(p, s.head, 1.38), face: s.head + Math.PI };
+  if (spot === 'head') return atHead(world, p, s.head, s.treat);
   // For compressions: out from under the nose of whoever is at the head.
   if (spot === 'chest') return { to: ahead(s.treat, s.head, -0.2), face: s.treatFace };
   return { to: ahead(s.treat, s.head, -0.75), face: s.treatFace };
@@ -64,8 +65,8 @@ function worst(world: World, id: string): number {
 
 /** Things a step does to the world. Anything else in `starts` or `ends` is only remembered. */
 const EFFECTS: Record<string, (world: World, e: EmsCall, m: Medic, id: string) => void> = {
-  kit: (_world, e, m) => {
-    const at = sideStep(ahead(m.pos, m.yaw, -0.1), m.yaw, 0.55);
+  kit: (world, e, m, id) => {
+    const at = bagSpot(world, m, id);
     e.kit = { x: at.x, z: at.z, yaw: m.yaw };
     delete m.bag;
   },
