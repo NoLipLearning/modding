@@ -1,0 +1,338 @@
+# Unity: everything the browser game has
+
+Eric (Dec 27): "build it all out in unity until it's like the browser". This is the list to check that against, taken from
+the game branch at `7b236247a`. The browser game stays as it is and is the reference.
+
+**How to use it.** Tick a line when the Unity game does the same thing as the browser, seen side by side with the same seed.
+Paths are under `packages/client/src/` unless they start with `sim/` (`packages/sim/src/`), `content/`, `director/` or `server/`.
+
+Each line says what kind of work it is:
+
+- **RUN**: plain TypeScript or three.js scene code. It should run inside the engine as it is; check it, don't rewrite it.
+- **SHADER**: the shape comes over by itself, the look is a shader patch that must be written again for Unity.
+- **REDO**: it draws on the web page, or uses the browser's sound, keys, files or network. New code in Unity, same behaviour.
+
+The rules (`packages/sim`, `packages/shared`, `packages/director`, `content/`) are all RUN and have one check: the same seed
+and inputs give the same `stateHash` as the browser, for every call.
+
+## 1. Order to work in
+
+1. **The frame everything sits in** (section 2): picture, sound, keys, captions, HUD. Every call needs it.
+2. **People and what happens to them** (section 3), on the traffic stop. When a hit, a fall, a wound, a taser and a face are
+   right there, they are right in every call.
+3. **The town** (section 4): 48 of the 60 calls happen on that one map.
+4. **The first calls** (section 5, group A), then a whole shift with its menus and reports (section 6). This is a playable demo.
+5. **Co-op** (section 7). Early, because it finds the places where two machines disagree.
+6. **The other calls** (section 5, groups B to F), then the special modes (section 8).
+7. **The incident video, clips and extras** (section 9), then the last settings and the leftovers (section 10).
+
+## 2. The frame
+
+### Picture
+
+- [ ] Renderer: 1280 x 720 layout grid, sharp on bigger screens, exposure, bloom, shadows. REDO `render/renderer.ts`, `quality.ts`
+- [ ] Bodycam lens: barrel bend, grain, colour, smoke and blood on the glass. SHADER `render/bodycamPass.ts`, `render/smokeEye.ts`, `render/lensDrops.ts`
+- [ ] Toon light, flat facets, ink outlines, night / dusk / day colours. RUN + SHADER `render/style.ts`, `render/materials.ts`, `render/timeOfDay.ts`, `render/dayLook.ts`
+- [ ] Sky, stars, moon, clouds, rain. SHADER `render/sky.ts`; RUN `render/rain.ts`
+- [ ] Soft light on people from the bodycam. SHADER `render/bodyLight.ts`
+- [ ] Muzzle flash, flashlight, spare lamps. **Never add or remove a light mid-shift** (it froze the browser for 3 s). RUN `render/lights.ts`, `render/spareLamps.ts`
+- [ ] Merged parts and shared models. SHADER `render/batch.ts`, `render/partKit.ts`; RUN `render/assets.ts`
+- [ ] Made ahead, so nothing stalls at the first shot: `render/warmKit.ts`, `render/sculpt/ahead.ts`. RUN, but the workers are REDO (section 11)
+- [ ] The loop: rules at 30 a second, picture blended between ticks. REDO `loop.ts`; what one frame does is in `play.ts` and `views.ts`
+
+### Camera
+
+- [ ] Chest camera, lean, crouch, breathing, recoil, sway. RUN `camera/rig.ts`
+- [ ] Riding and driving. RUN `camera/ride.ts`
+- [ ] Being thrown by a car. RUN `render/tumbleCam.ts`; bodycam switched off at the end of a call `render/camOff.ts`
+- [ ] Drone cameras `fpvCam.ts`, `swarmCam.ts`; watching a teammate after going down `watch.ts`
+
+### Keys and mouse
+
+- [ ] Mouse look, all keys, hold and tap, mouse wheel, focus lost. REDO `input.ts`
+- [ ] Changing keys; the defaults and the fixed keys. RUN `keys.ts`, REDO its screen `ui/keysUi.ts`
+- [ ] Voice commands and mic mode, see section 7
+
+### On screen (HUD): all REDO, drawn with a 2D canvas
+
+The sums (what to show, where, for how long) are worth keeping; only the drawing calls change. All of it draws on one
+`CanvasRenderingContext2D` that `render/renderer.ts` hands out, so one Unity stand-in for that surface brings the whole HUD over at once.
+
+- [ ] Drawing helpers, captions, dispatch and radio strip `hud/draw.ts`, `hud/scale.ts`, `hud/fit.ts`
+- [ ] The HUD itself: status, ammo, warnings, what the person in front of you is doing `hud/hud.ts`
+- [ ] Prompts `hud/prompt.ts`, `hud/quick.ts` · hints `hud/hints.ts` · objectives `hud/objectives.ts`
+- [ ] Talk wheel and gear wheel `hud/wheel.ts`, `hud/gear.ts` · choices stay off faces `hud/offFaces.ts`
+- [ ] Crosshair (shotgun ring as wide as the real spread) `hud/crosshair.ts` · which side a hit came from `hud/hitDir.ts`
+- [ ] Notebook `hud/notebook.ts` · waypoint `hud/waypoint.ts` · outline on usable things `hud/outline.ts`
+- [ ] Shift strip and call offers `hud/shift.ts` · first-call lessons `hud/tutorial.ts`
+- [ ] Drone displays `hud/fpvHud.ts`, `hud/fpvMarks.ts`, `hud/swarmHud.ts` · wave counter `hordeHud.ts` · raccoon count `raccoonHud.ts`
+- [ ] Pat-down card, duel and found notes `ui/searchToast.ts` · Code 4 note `ui/code4Toast.ts` · secret found `ui/secrets.ts`
+
+### Sound: all REDO on the output side (Web Audio)
+
+- [ ] Every recorded line and sound: `node tools/unity/sounds.mjs <folder>` (section 12)
+- [ ] **Sounds made in code, with no file**: three small functions cover nearly all of them (section 12)
+- [ ] The mix: volumes, clipping "bodycam mic", radio band, ducking after a shot, ear ring, three reverbs `audio/sfx.ts`, `audio/reverb.ts`, `audio/acoustics.ts`
+- [ ] Who speaks when: the queue, takes, talking over, radio. RUN `audio/speechQueue.ts`, `audio/captionTime.ts`, `audio/voicePick.ts`, `audio/voiceTone.ts`, `audio/predict.ts`, `audio/workingSet.ts`; REDO `audio/speech.ts`, `audio/clips.ts`, `audio/samples.ts`
+- [ ] Normal talking is equally loud for everyone; only yells and screams are louder (`gain` in `sound.json`)
+- [ ] Mouths that follow the recording. RUN `audio/lipSync.ts`, `audio/mouthTrack.ts`; the worker is REDO `audio/lips.ts`, `audio/lipWorker.ts`
+- [ ] Shift radio, car radio, party speakers, places that hum `audio/shiftRadio.ts`, `audio/carRadio.ts`, `audio/pieceMusic.ts`, `audio/soundZones.ts`
+- [ ] Cars: engine, tyres, siren that dips under talk. `audio/carAudio.ts`
+- [ ] What each event sounds like: `audio/bodyFalls.ts`, `audio/fallSurface.ts`, `audio/fistSound.ts`, `audio/toolSounds.ts`, `audio/smallSounds.ts`, `audio/pieceSounds.ts`, `audio/sceneSound.ts`, `audio/boomSound.ts`, `audio/fireSound.ts`, `audio/fleetSound.ts`, `audio/fpvSound.ts`, `audio/swarmSound.ts`, `audio/raccoonSounds.ts`, `chestCues.ts`
+- [ ] The sound ledger (one line per sound played): keep it, it is how sound is tested here without ears `audio/ledger.ts`
+
+## 3. People, animals, cars and everything physical
+
+Eric's rule: hits, falls, tasers, spray, wounds and moves work on **every** kind of character, everywhere. Check each
+line on all eight kinds: suspect, bystander, walker, medic, firefighter, officer, K9, raccoon.
+
+### Bodies and faces
+
+- [ ] Sculpted bodies, clothes, hair. RUN `render/sculpt/` (`body`, `anatomy`, `mesher`, `carve`, `paint`, `palette`, `sdf`, `hatLine`, `bigHead`); SHADER `render/sculpt/{body,clothDetail,dots,edges,fabric}.ts`
+- [ ] Dressing: `render/humanView.ts`, `render/humanDetail.ts`, `render/outfitKit.ts`, `render/carryKit.ts`, `render/smokes.ts`, `render/bodyFit.ts`, `render/bodyShape.ts`, `render/skiMask.ts`, `render/officerLooks.ts`, `render/apron.ts`, `render/skirt.ts`, `render/fabricFlecks.ts`; what they wear `sim/wardrobe.ts`, `sim/looks.ts`
+- [ ] Drawn faces that act and squash. SHADER `render/faceBend.ts`, `render/faceKit.ts`; canvas pictures `render/faceRig.ts`, `render/faceDraw.ts`; RUN `render/faceActing.ts`, `render/expression.ts`, `render/expressionStyles.ts`, `render/faceTorn.ts`
+- [ ] Eyes go to whoever is talking. RUN `render/gaze.ts`, `render/attention.ts`
+- [ ] Other model pack (an old setting) `render/character.ts`. Leave out unless asked
+
+### Moving
+
+- [ ] Walking, feet that stand still, hills. RUN `render/steps.ts`, `render/hillFeet.ts`, `render/terrain.ts`, `render/underfoot.ts`
+- [ ] Small life, talking with the hands, folded arms. RUN `render/life.ts`, `render/bodyActing.ts`, `render/foldArms.ts`, `render/officerActs.ts`, `render/otherPeople.ts`, `render/liftCrew.ts`, `render/heldMotion.ts`
+- [ ] Nothing pops, sinks or goes through walls, cars or its own head. RUN `render/noPop.ts`, `render/offFloor.ts`, `render/offWalls.ts`, `render/armClear.ts`, `render/bagClear.ts`
+- [ ] Ragdolls: car hit = ragdoll, tap = stumble. RUN `sim/ragdoll/`, `sim/carHit.ts`, `sim/tumble.ts`; stars `render/hitStars.ts`
+
+### The officer's own hands
+
+- [ ] Sculpted hands and sleeves. SHADER `render/handSculpt.ts`; RUN `render/handRig.ts`, `render/handSleeve.ts`, `render/personHands.ts`, `render/grips.ts`, `render/secondHand.ts`
+- [ ] Gestures. RUN `render/gestures.ts`, `render/gestureKeys.ts`, `render/handPoses.ts`, `render/handMath.ts`, `render/handMotion.ts`, `render/handProps.ts`, `render/handSway.ts`, `render/handClearance.ts`, `render/handGrips.ts`, `render/handPunch.ts`
+- [ ] What they hold. RUN `render/viewmodel.ts`, `render/weaponModels.ts`, `render/longGunModel.ts`, `render/worldLongGuns.ts`, `render/worldTools.ts`, `render/sprayModel.ts`, `render/heldExtinguisher.ts`, `render/heldNozzle.ts`; taser screen is a canvas picture `render/taserModel.ts`
+
+### Tools and what they do
+
+- [ ] Pistol, shotgun, rifle, beanbag: shots, spread, casings, holes in walls, cars and glass. RUN `render/impacts.ts`, `render/casings.ts`, `render/pellets.ts`, `render/pelletStreaks.ts`, `render/chips.ts`; canvas pictures `render/impactArt.ts`; `sim/combat.ts`, `sim/shotgun.ts`, `sim/rifle.ts`, `sim/beanbag.ts`, `sim/longGuns.ts`
+- [ ] Shots fired brings backup and medics by itself `sim/shotsFired.ts`
+- [ ] Taser: wires, shaking tense-up, usually to the ground, no jump. RUN `render/taserWires.ts`, `taserScene.ts`; `sim/tased.ts`, `sim/ragdoll/tase.ts`
+- [ ] Pepper spray. SHADER `render/sprayMist.ts` · fists and shoves `sim/fists.ts` · gun grabs `sim/grab.ts` · cuffs `render/cuffKit.ts` · search `sim/search.ts`
+- [ ] Spike strips `render/spikeStrip.ts`, `sim/spikes.ts` · trunk and car radio `sim/equipment.ts`, `sim/carRadio.ts`
+- [ ] Extinguisher and smoke. RUN `render/smokePuffs.ts`, `render/clods.ts`; `sim/extinguisher.ts`, `sim/smoke.ts`
+
+### Wounds and blood (unblurred unless the player turns blur on)
+
+- [ ] Wounds that tear the body. SHADER `render/gore.ts`, `render/sculpt/dots.ts`, `render/clothHoles.ts`; `render/goreStyle.ts`
+- [ ] Limbs off, stumps, lumps, limbs on the ground. RUN `render/stump.ts`, `render/lumps.ts`, `render/groundLimbs.ts`; `sim/limbs.ts`
+- [ ] Pools, trails, splats. RUN `render/liquid.ts`, `render/bloodSplats.ts`, `render/bloodTrail.ts`; `sim/bleed.ts`
+- [ ] Officer hurt, down, bandaging, helped by a friend `sim/officerWounds.ts`, `sim/officerDown.ts`, `sim/woozy.ts`, `render/aidScene.ts`
+- [ ] Settings: full, reduced, off, and blur
+
+### Helpers and animals
+
+- [ ] Backup officers (Unit 14) `sim/backup.ts`, `sim/crew.ts`, `sim/others.ts`
+- [ ] Medics, stretcher, ambulance, and the 5% chance it blows up. RUN `render/ambulance.ts` (a canvas picture inside), `render/ambulanceShape.ts`, `render/medicKit.ts`, `render/boomFx.ts`; `sim/ems*.ts`
+- [ ] Fire department, engine, hose, water that flows. RUN `render/fireDepartment.ts`, `render/fireEngine.ts`, `render/fireEngineShape.ts`, `render/fireCrewKit.ts`, `render/water/waterGrid.ts`, `render/water/waterDrops.ts`, `render/waterCuts.ts`; SHADER `render/water/waterSurface.ts`; `sim/fireCrew.ts`, `sim/hoseHold.ts`, `sim/water.ts`
+- [ ] Fire on anyone and anything. SHADER `render/flames.ts`; RUN `render/fireKit.ts`, `render/fireTrail.ts`, `render/fireWaysView.ts`; `sim/fires.ts`, `sim/fireLines.ts`, `sim/fireWays.ts`
+- [ ] Biscuit the K9. RUN `render/dogView.ts`, `render/k9Motion.ts`, `render/dogDrool.ts`, `render/dogCarry.ts`, `render/flop.ts`, `render/flopMeets.ts`, `render/animalFloor.ts`; SHADER `render/dogFall.ts`; `sim/k9*.ts`
+- [ ] Raccoons. RUN `render/raccoonMesh.ts`, `render/raccoonView.ts`; SHADER `render/raccoonRig.ts`; `sim/critters.ts`
+- [ ] Fleet services' drone (ammo and repairs) `render/fleetDrone.ts`, `sim/fleet.ts`
+
+### Cars
+
+- [ ] Bodies, livery, inside, body motion, wheels. RUN `render/car.ts`, `render/carShapes.ts`, `render/carViews.ts`, `render/carInterior.ts`, `render/civilianTrim.ts`, `render/carMotion.ts`, `render/wheels.ts`, `render/carKit.ts`, `render/suvShape.ts`, `render/truckShape.ts`, `render/footwell.ts`, `render/dashStuff.ts`; canvas pictures `render/carLivery.ts`
+- [ ] Dents, glass, skid marks, tyre smoke, metal on metal. RUN `render/dents.ts`, `render/carPanes.ts`, `render/skidMarks.ts`, `render/tyreSmoke.ts`, `render/ramFx.ts`; `sim/carDents.ts`, `sim/carGlass.ts`
+- [ ] Driving with friends in the seats `sim/vehicle.ts`, `sim/trip.ts` · traffic keeps right `sim/traffic.ts`
+- [ ] Chases, driving styles, crashes into buildings. RUN `render/crashFx.ts`, `render/crashKit.ts`; `sim/pursuit*.ts`, `sim/chase.ts`, `sim/aftermath.ts`
+
+### Talking
+
+- [ ] The whole talk system: choices, interrupting, silence, personality, moods, what was heard. RUN `sim/dialogue/`, `sim/driver/`, `sim/brain/`, `sim/civilians/`, `content/dialogue/`
+- [ ] A conversation never plays by itself without the player
+
+## 4. The town and the places
+
+- [ ] Building a level from its file. RUN `render/levelView.ts`, `render/worldDetail.ts`, `render/worldTex.ts` (canvas pictures), `render/groundKit.ts`, `render/wallShape.ts`, `render/doorOff.ts`
+- [ ] Buildings and shops: `render/buildingDress.ts`, `render/shopKit.ts`, `render/shopDress.ts`, `render/civicKit.ts`, `render/marketKit.ts`, `render/signKit.ts` (canvas pictures)
+- [ ] Streets: `render/townStreets.ts`, `render/streetKit.ts`, `render/streetBuilt.ts`, `render/edgeKit.ts`, `render/railKit.ts`, `render/yardKit.ts`, `render/workTrucks.ts`, `render/stillCars.ts`; SHADER `render/streetProps.ts`
+- [ ] Seeing into windows, and rooms you walk into. SHADER `render/interiorView.ts`; RUN `render/roomDress.ts`, `render/roomKit.ts`, `render/interiorClutter.ts`, `render/homeKit.ts`, `render/houseKit.ts`
+- [ ] Things that break (hydrants, fruit stands) `render/messView.ts`, `sim/mess.ts` · the dug-up street `render/roadworkView.ts`, `sim/roadwork.ts`
+- [ ] People who live there, crowds that react, small jokes, secrets `sim/residents.ts`, `sim/crowd.ts`, `sim/townJokes.ts`, `sim/secrets.ts`
+- [ ] Doors that stick, are kicked, are locked `sim/doors.ts`, `sim/stickyDoors.ts`
+
+The 18 levels (`content/levels/`):
+
+- [ ] `route9` (done as the first test; check it against the browser again when section 3 is in)
+- [ ] `neighborhood`, the town, with its hills, routes, walks and day / dusk / night
+- [ ] `station-lobby` `render/stationKit.ts` (SHADER), `render/stationEast.ts`, `render/stationWest.ts`, `render/stationParts.ts`, `render/stationLot.ts`
+- [ ] `apartment` · `house` · `motel-room` · `donut-shop` `render/donutKit.ts`
+- [ ] `bank` `render/bankRoom.ts`, `render/bankKit.ts` · `courthouse` `render/courtKit.ts` · `jail` `render/jailKit.ts` · `cartel-yard`
+- [ ] `data-center` `render/dataCenterPlace.ts` · `plaza` `render/plazaPlace.ts`, `render/plazaKit.ts`
+- [ ] `church-road` `render/ticketPlace.ts` · `last-chance` `render/fuelPlace.ts` · `half-acre` `render/raccoonPlace.ts` · `cobbler-court` `render/diaperKit.ts`
+- [ ] `hillside` `render/hillPlace.ts`, `render/thirdTimeKit.ts`; SHADER `render/libraryPlace.ts`
+
+## 5. The calls: 53 ordinary, 7 Real Calls
+
+One file each: `content/incidents/<id>.json` or `content/real/<id>.json`. Tick a call when it plays from the first radio line to
+the report, every ending is reachable, its `stateHash` matches, and its props, voices and sounds are there. Many files build on another one
+(`base`), so do the base first; it is in brackets. What the scenes are dressed with: `render/setKit.ts`, `render/setOddball.ts`,
+`render/sceneProps.ts`, `render/itemModels.ts`, `render/paperwork.ts`, plus the kit named on the line.
+
+**A. First: the browser's demo calls and the ones other calls are built on**
+
+- [ ] `traffic-stop` Traffic stop, Route 9
+- [ ] `ride-along` Your first call, with Sgt. Dozer's lessons (`sim/rideAlong.ts`, `sim/tutorial.ts`)
+- [ ] `shoplifter` Harbor Plaza corner store
+- [ ] `domestic-3b` Alder Court 3B
+- [ ] `noise-complaint` Alder Court 3B [domestic-3b]
+- [ ] `case-chiefs-parking-spot` Who Stole the Chief's Parking Spot (the demo's story case)
+- [ ] `gas-station-armed` Armed man at the gas station (`quikFuelKit`, `robberyKit`)
+- [ ] `bar-fight` The Anchor (`brawlKit`, `anchorKit`)
+- [ ] `barricaded-man` 1180 Park Lane (`brotherKit`)
+- [ ] `person-in-crisis` Millbrook Park (`pondKit`, `parkKit`). Played serious: no jokes, no fires
+- [ ] `slumped-driver` Main St (`slumpKit`)
+- [ ] `welfare-check` Alder Court
+
+**B. Town calls**
+
+- [ ] `alley-prowler` [gas-station-armed] · [ ] `birch-produce` [pump-dispute] · [ ] `bake-sale` [pump-dispute]
+- [ ] `pump-dispute` [gas-station-armed] (`pumpKit`, `pumpCallKit`) · [ ] `drunk-disorderly` [bar-fight] · [ ] `free-refill` [bar-fight]
+- [ ] `hedge-feud` [barricaded-man] · [ ] `flamingo-violation` [hedge-feud] · [ ] `checkout-time` [barricaded-man]
+- [ ] `grill-incident` [drunk-disorderly] (`trailerKit`, big heads) · [ ] `spin-cycle` [pump-dispute]
+- [ ] `motel-noise` [noise-complaint] · [ ] `room-four` [welfare-check] · [ ] `gamer-welfare` [welfare-check]
+- [ ] `park-streaker` [person-in-crisis] · [ ] `end-of-the-pier` [person-in-crisis]
+- [ ] `report-an-officer` [domestic-3b] · [ ] `evidence-return` [shoplifter]
+- [ ] `stuck-at-crossing` [slumped-driver] (`railKit`) · [ ] `test-drive` [traffic-stop] · [ ] `unit-13` [alley-prowler]
+
+**C. Gunfights**
+
+- [ ] `robbery-in-progress` [gas-station-armed] · [ ] `donut-heist` [gas-station-armed]
+- [ ] `bank-heist` [gas-station-armed] (dye pack: SHADER `render/dyeSmoke.ts`) · [ ] `cartel-shootout` [gas-station-armed]
+
+**D. After a chase** (all [traffic-stop], `render/crashKit.ts`)
+
+- [ ] `aftermath-drive-through` · [ ] `aftermath-flip-flops` · [ ] `aftermath-gnomes` · [ ] `aftermath-receipt`
+
+**E. The case board** (story calls, opened by rank: `sim/cases.ts`)
+
+- [ ] `case-mailbox-bandit` · [ ] `case-the-will` · [ ] `case-influencer-hostage` · [ ] `case-karaoke-night` · [ ] `case-hoa-standoff`
+- [ ] `case-duck-pond-accords` [park-streaker] · [ ] `case-pump-three` [pump-dispute] · [ ] `case-captains-father` [alley-prowler]
+- [ ] `case-union-party` [noise-complaint] · [ ] `case-last-cruller` [donut-heist] · [ ] `case-do-not-disturb` [checkout-time]
+- [ ] `case-bake-sale-cartel` [bake-sale] · [ ] `case-complaint-unit-12` [report-an-officer]
+
+**F. Real Calls and the drone defence** (each has its own place, words and moves; random surprises are off)
+
+- [ ] `drone-shoplifters` Eyes in the Sky (section 8)
+- [ ] `eighty-dollar-ticket` · [ ] `in-use` · [ ] `professional-courtesy`
+- [ ] `raccoon-flood` One Third of Them · [ ] `ten-dollars-of-regular` · [ ] `third-time-today`
+- [ ] `data-center` Ninety Percent of the Water (section 8)
+
+- [ ] Backup that walks into any call (`walk-ons`, `content/incidents/walk-ons.json`, not a call itself)
+
+## 6. Menus and a whole shift
+
+Every screen is REDO: today it is HTML in `packages/client/index.html`, styled by `ui/styles.css`, filled by the files below.
+
+- [ ] Loading screen `main.ts` · screens, who shows when `app.ts` (2,467 lines; also starts and ends every call)
+- [ ] Title with moving bodycam pictures `ui/menu.ts`, `ui/backdrop.ts` (4 films in `public/menu`, one picture and film per call in `public/menu/calls`) · notes, beta, welcome `ui/welcome.ts`
+- [ ] Pick a call, briefing card, driver picker `ui/menu.ts` · Real Calls `ui/realCalls.ts` · case board `ui/cases.ts`
+- [ ] Start a shift, 15 or 30 minutes, 12 mutators `ui/daily.ts`, `sim/modifiers.ts` · Daily Shift and its share text `daily.ts`
+- [ ] The shift itself: starts in the station, calls only start when answered, builds to one big call. RUN `sim/shift.ts`, `sim/shiftShape.ts`, `sim/pacing.ts`, `sim/firstShift.ts`
+- [ ] Call report: grade, headline, Internal Affairs, cover story `ui/review.ts`, `ui/news.ts`; `sim/review.ts`, `sim/headline.ts`, `sim/ia.ts`, `sim/coverStory.ts`
+- [ ] Shift report: best moments, awards, tomorrow `ui/shiftReport.ts`, `ui/tomorrow.ts`, `ui/xp.ts`; `sim/awards.ts`
+- [ ] Rank, locker, things to wear `ui/career.ts`, `cosmetics.ts`; `sim/career.ts`. Nothing else carries over between shifts
+- [ ] Pause: go on, restart, same again, skip, quit, bug report, voice levels `ui/pause.ts`, `ui/lagPanel.ts`
+- [ ] Settings (`settings.ts`): blood, blur, hints, outlines, waypoints, captions, text size, five volumes, mouse, field of view, camera shake, invert, aim hold or toggle, graphics (auto and by hand), keys, mic, shared numbers, bug clips
+- [ ] Saves, with export, import and reset `saves.ts`, `ui/saveTools.ts`. REDO: the browser's storage becomes a file. **Let players bring their browser save over**
+- [ ] Credits and licences `credits.ts`, `ui/credits.ts` · small pieces `ui/dom.ts`, `ui/uiScale.ts`, `ui/makeWay.ts`
+
+## 7. Co-op and voice
+
+- [ ] Server: unchanged (`packages/server`). Unity speaks the same messages over a WebSocket
+- [ ] Rooms, join code, up to 5 officers, smoothing, lag. REDO the socket, keep the sums `net/coop.ts`, `net/lag.ts`, `net/sameScene.ts`
+- [ ] Coming back into your seat `net/savedSeat.ts` · same network play `net/lan.ts`
+- [ ] Lobby and status `ui/coopPanel.ts`, `ui/coopOnline.ts`, `ui/coopHud.ts`
+- [ ] Friends' voices, by distance and by radio. REDO: WebRTC `net/voice.ts`, `ui/voiceUi.ts`; RUN `net/voiceMix.ts`
+- [ ] Mic mode: hold, say it, the suspect understands. REDO `mic/capture.ts`, `mic/mic.ts`, `mic/offline.ts`, `mic/listenWorker.ts`, `ui/micUi.ts`; RUN `mic/intent.ts`, `mic/conversation.ts`, `mic/store.ts` · voice commands `voiceCommands.ts`
+- [ ] A Unity player and a browser player in one room stay in step (a very good test while both exist)
+
+## 8. Special modes
+
+- [ ] Free roam: no clock, stop and cuff anyone `sim/freeRoam.ts`, `sim/streetStop.ts`
+- [ ] Mandatory Overtime, the hidden riot (5 clicks on the title badge), solo and co-op `hordeHud.ts`, `sim/horde.ts`
+- [ ] Ride-along `sim/rideAlong.ts` · spike strip practice `sim/pursuitTries.ts`
+- [ ] Flying the drone, nets, bringing it back `render/fpvDrone.ts`, `render/fpvPilot.ts`, `render/netCloth.ts`, `sim/fpv*.ts`
+- [ ] Drone defence at the data center `render/swarmView.ts`, `sim/swarm.ts`
+- [ ] Act out a scene with a friend `ui/actScene.ts`, `sim/actScene.ts`
+- [ ] The demo cut `demo.ts` (three calls, one case, closing card)
+
+## 9. Incident video and clips
+
+- [ ] The plan of the video. RUN `packages/director`
+- [ ] The player: rebuilt scenes, cameras, chapters `video/player.ts`, `video/frames.ts`, `video/cutaway.ts`, `video/chestReplay.ts`, `video/dogCam.ts`, `video/fixedCams.ts`, `video/clipCards.ts`, `video/heardLines.ts`, `video/replayVoices.ts`
+- [ ] What is written over it. REDO (canvas) `video/overlay.ts` · buttons and timeline `ui/videoControls.ts`
+- [ ] Saving a clip, wide and 9:16, with sound. REDO, needs another encoder `video/clipEncoder.ts`, `video/webm.ts`, `video/export.ts`, `video/vertical.ts`, `video/clipFormat.ts`, `audio/clipTape.ts`, `ui/clipUi.ts`
+
+## 10. Everything around it
+
+- [ ] F8 bug report with the last 10 to 20 seconds of picture `report.ts`, `bugClip.ts` · crash reports `sentry.ts`
+- [ ] Anonymous play numbers (off switch in settings) `beta.ts` · questions after a shift `ui/questions.ts`
+- [ ] Automatic graphics `perf.ts` · photos for tests `photo.ts` · test hook `debugApi.ts`
+- [ ] Eric's hidden developer menu `ui/devTools.ts`, `ui/realSources.ts` · rate the calls `ui/rateCalls.ts`
+- [ ] Community calls from a folder `ui/community.ts` · desktop app bridge `desktop.ts`
+- [ ] Level editor `editor/`. Keep it in the browser; it makes the same level files
+- [ ] `preview/` pages are for looking at work in progress. Leave them out
+
+## 11. Files that touch the page directly
+
+Found by searching every file in `packages/client/src` (without `preview/` and `editor/`) for the browser's own calls, with
+comments left out. Everything not named here does not.
+
+| What it uses                                                                      | Files                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | In Unity                                                                                                                |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| **HUD canvas**                                                                    | `hud/draw.ts` and through it all of `hud/`, `video/overlay.ts`, `video/clipCards.ts`, `video/player.ts`, `ui/career.ts`, `ui/backdrop.ts`, `ui/welcome.ts`, `app.ts`                                                                                                                                                                                                                                                                                                                                               | one stand-in for the 2D drawing calls, or redraw                                                                        |
+| **Pictures painted on a canvas for the 3D world** (signs, livery, faces, screens) | `views.ts`, `render/`: `ambulance`, `bankRoom`, `car`, `carInterior`, `carLivery`, `civilianTrim`, `courtKit`, `dogView`, `faceKit`, `faceRig`, `fireEngine`, `fireWaysView`, `fleetDrone`, `gore`, `impactArt`, `interiorClutter`, `interiorView`, `materials`, `medicKit`, `plazaPlace`, `roomKit`, `signKit`, `sprayMist`, `stationKit`, `stationParts`, `taserModel`, `ticketPlace`, `worldDetail`, `worldTex` (`dataCenterPlace`, `faceDraw`, `houseKit` and `stationWest` paint on a canvas they are handed) | most are fixed: paint them once here and ship the pictures. `faceKit`, `faceRig` and `taserModel` change while you play |
+| **HTML menus**                                                                    | `app.ts`, `main.ts`, `hordeHud.ts`, `raccoonHud.ts`, `demo.ts`, `daily.ts`, `desktop.ts`, `bugClip.ts`, `mic/mic.ts`, `video/export.ts`, and all of `ui/`                                                                                                                                                                                                                                                                                                                                                          | new screens                                                                                                             |
+| **Web Audio**                                                                     | `audio/`: `sfx`, `samples`, `clips`, `speech`, `reverb`, `carRadio`, `pieceMusic`, `soundZones`, `toolSounds`, `clipTape`; `net/voice.ts`, `ui/voiceUi.ts`, `mic/capture.ts`                                                                                                                                                                                                                                                                                                                                       | new sound output, same calls                                                                                            |
+| **Keys and mouse**                                                                | `input.ts`, `play.ts`, `app.ts`, `mic/mic.ts`, `net/voice.ts`, `video/player.ts`, `ui/`: `actScene`, `clipUi`, `coopPanel`, `daily`, `keysUi`, `menu`, `pause`, `rateCalls`, `videoControls`                                                                                                                                                                                                                                                                                                                       | new input, same `keys.ts` names                                                                                         |
+| **Background workers**                                                            | `audio/lips.ts` (`lipWorker`), `mic/offline.ts` (`listenWorker`), `render/raccoonView.ts` (`raccoonWorker`), `render/sculpt/ahead.ts` (`shapeWorker`)                                                                                                                                                                                                                                                                                                                                                              | a second engine on its own thread                                                                                       |
+| **Browser storage**                                                               | `saves.ts`, `settings.ts`, `beta.ts`, `hordeHud.ts`, `app.ts`, `audio/speech.ts`, `mic/mic.ts`, `net/savedSeat.ts`, `video/clipFormat.ts`, `video/heardLines.ts`, `ui/questions.ts`, `ui/rateCalls.ts`, `ui/welcome.ts`                                                                                                                                                                                                                                                                                            | a file; one small stand-in for `localStorage` covers all                                                                |
+| **Network**                                                                       | `net/coop.ts` (WebSocket), `net/voice.ts` (WebRTC), `beta.ts`, `ui/coopOnline.ts`, and fetching own files in `audio/clips.ts`, `audio/samples.ts`, `render/dogView.ts`, `video/replayVoices.ts`                                                                                                                                                                                                                                                                                                                    | WebSocket and file reads                                                                                                |
+| **Page address** (`?test=1` and so on)                                            | `app.ts`, `daily.ts`, `debugApi.ts`, `demo.ts`, `hordeHud.ts`, `quality.ts`, `sentry.ts`, `settings.ts`, `render/faceRig.ts`, `render/goreStyle.ts`, `ui/`: `coopOnline`, `coopPanel`, `daily`, `menu`, `saveTools`                                                                                                                                                                                                                                                                                                | a stand-in `location`                                                                                                   |
+| **Microphone and speech**                                                         | `mic/capture.ts`, `voiceCommands.ts`, `net/voice.ts`, `ui/voiceUi.ts`, `ui/welcome.ts`                                                                                                                                                                                                                                                                                                                                                                                                                             | Unity's microphone                                                                                                      |
+| **Video**                                                                         | `bugClip.ts`, `video/clipEncoder.ts`, `video/export.ts`, `ui/backdrop.ts`, `ui/realCalls.ts`, `ui/welcome.ts`                                                                                                                                                                                                                                                                                                                                                                                                      | a video player and an encoder                                                                                           |
+| **WebGL picture passes**                                                          | `render/renderer.ts`, `render/bodycamPass.ts`, `photo.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                          | URP                                                                                                                     |
+
+**Shader patches** (`onBeforeCompile` or `ShaderMaterial`), 25 files: `render/` `batch`, `bodyLight`, `bodycamPass`, `clothHoles`,
+`dogFall`, `dyeSmoke`, `faceBend`, `faceKit`, `flames`, `gore`, `handSculpt`, `interiorView`, `libraryPlace`, `partKit`, `raccoonRig`, `sky`,
+`sprayMist`, `stationKit`, `streetProps`, `sculpt/body`, `sculpt/clothDetail`, `sculpt/dots`, `sculpt/edges`, `sculpt/fabric`, `water/waterSurface`.
+For the traffic stop: `bodyLight`, `faceBend`, `faceKit`, `gore`, `handSculpt`, `sprayMist` and the five in `sculpt/` first.
+
+## 12. Voices and sounds
+
+`node tools/unity/sounds.mjs <folder>` makes every recording the game has as Ogg Vorbis (mono, quality 5) with one `sound.json`, in
+the layout `packages/unity/build/voices.mjs` writes: `{ lines: {id: [file, gain]}, sounds: {name: [files]} }`. Running it again
+only makes what changed.
+
+- It needs an ffmpeg with `libvorbis`. If yours has none, point `FFMPEG` at one that does.
+- File names are the line ids (`cast/<slot>/<line>.ogg`), so an old `sound.json` never points at the wrong line.
+- Everything is 33,034 files, about 900 MB: 32,885 lines and 74 named sounds. Making them took about 10 minutes on a four-core machine.
+- For a quick try: `--only=bar-fight` makes the lines whose id contains that text (and all the sounds).
+- Put the folder in `StreamingAssets`, not `Resources`, and load a line when it is needed (`UnityWebRequestMultimedia` with a `file://`
+  address). In `Resources` the editor would import all of them and the game would carry an index of every one from the start.
+
+**Sounds with no file.** About 40 sounds are made by code in the browser and will be silent in Unity until they are made there
+too: glass, spray, the extinguisher, ambulance blowing up, fire, horns, car alarm, phone, shop bell, the taser's crackle, raccoons, drones,
+steps on tile, and layers under recorded sounds (shot, punch, cuffs, doors).
+
+Do not make them one by one. Nearly all are lists of calls to **three small functions** in `audio/sfx.ts`, so run that file as it is and give
+Unity just these:
+
+- `tone(dest, freq, dur, vol, shape = 'sine', f1, delay = 0)`: a sine, square, triangle or sawtooth sliding exponentially from `freq` to
+  `f1` (if given), while its loudness slides exponentially from `vol` to 0.0005, both over `dur` seconds.
+- `noiseHit(dest, dur, f0, f1, vol, filter = 'lowpass', q = 0.7, delay = 0)`: white noise at 0.9 to 1.1 speed through one filter whose
+  frequency slides exponentially from `f0` to `f1` (never under 40), with the same loudness slide.
+- `noiseSwell(dest, freq, filter, q, vol)`: the same noise through a still filter, its loudness following the `SWELL` curve for `SWELL_S` seconds.
+- The filters are Web Audio's biquads: for `lowpass` and `highpass` the `q` is in decibels, for `bandpass` it is a plain Q.
+- `out(at)` is the place in the world (none: right at the ears); `sfxBus`, `radioBus` say which part of the mix.
+
+They run in `sfx.ts` and, through `synth`, in `raccoonSounds`, `fpvSound`, `swarmSound`, `fireSound`, `fleetSound`, `boomSound` and
+`toolSounds`. What they do not cover, nearly all of it running loops: `setSqueal` (sliding tyres), `setEngine`, `setSiren` and the radio hiss (recordings exist for these three), `tripHum`, the ear ring,
+`carRadio`, `pieceMusic`, `soundZones` (hums, crickets, water in town), and the fallback scream in `tasedScream` (never heard: recordings exist).
+The three reverb rooms are made from noise by the formula in `audio/reverb.ts`.
