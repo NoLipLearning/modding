@@ -12,6 +12,7 @@ import { toonUnique } from './render/style';
 import { createRaccoonView, type RaccoonView } from './render/raccoonView';
 import { createGroundLimbs } from './render/groundLimbs';
 import { carSits, groundY } from './render/terrain';
+import { createUnderfoot } from './render/underfoot';
 import { createSceneProps } from './render/sceneProps';
 import type { TimeOfDay } from '@ci/shared';
 import { renderTime, setRenderTime } from './render/timeOfDay';
@@ -470,6 +471,7 @@ const TASED_FACE = 5;
 export function createWorldViews(firstLevel: Level, maxAniso: number): WorldViews {
   const scene = new THREE.Scene();
   scene.add(shadowWarmer());
+  createUnderfoot(scene);
   let levelData = firstLevel;
   let look: NightLook | null = null;
   /** The whole level as built, and the call site's few additions on top of it (if any). */
