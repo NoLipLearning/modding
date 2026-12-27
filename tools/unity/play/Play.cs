@@ -52,6 +52,7 @@ public static class Program
         return p.Append('}').ToString();
     } }
 
+    static V8ScriptEngine js;
     static ScriptObject play, stage;
     static readonly Stopwatch watch = Stopwatch.StartNew();
     static double now, from;
@@ -59,6 +60,11 @@ public static class Program
     static readonly List<double> ms = new();
     static bool draw;
 
+    /// SLOW=100 says which pictures took longer than that (in ms), and WHY=file keeps what the engine was busy with: `why.mjs <file>` reads it.
+    static readonly double slow = double.Parse(Environment.GetEnvironmentVariable("SLOW") ?? "0");
+    static readonly List<double[]> spans = new();
+    static double began;
+    static readonly string why = Environment.GetEnvironmentVariable("WHY");
     static Recorder hud;
     static SoundCheck sound;
 
@@ -68,6 +74,8 @@ public static class Program
         if (draw) stage.InvokeMethod("draw", now += dt, dt);
         else play.InvokeMethod("frame", now += dt, dt);
         ms.Add(watch.Elapsed.TotalMilliseconds - from);
+        if (slow > 0 && ms[^1] > slow) Console.WriteLine($"# {ms[^1]:0} ms: picture {ms.Count}");
+        if (slow > 0 && ms[^1] > slow) spans.Add(new[] { ms.Count, from - began, ms[^1] });
         hud?.Shown();
         sound?.Shown(dt);
         return (bool)play.InvokeMethod("over");
@@ -87,7 +95,7 @@ public static class Program
     /// play.dll <generated> <assets> keys <seconds> <out.json> [call]    every call, somebody mashing real keys
     public static void Main(string[] a)
     {
-        using var js = new V8ScriptEngine();
+        js = new V8ScriptEngine();
         var host = new Host(a[1]);
         js.AddHostObject("host", host);
         js.Execute("play.js", File.ReadAllText(Path.Combine(a[0], "play.js")));
@@ -116,8 +124,10 @@ public static class Program
         }
         play.InvokeMethod("load", File.ReadAllText(Path.Combine(a[0], "content.json")));
         Console.WriteLine($"# loaded in {watch.ElapsedMilliseconds} ms");
+        if (why != null) { js.BeginCpuProfile("play", V8CpuProfileFlags.EnableSampleCollection); began = watch.Elapsed.TotalMilliseconds; }
         if (a[2] == "keys") Keys(double.Parse(a[3]), a[4], a.Length > 5 ? a[5] : null);
         else Script(int.Parse(a[3]), a.Contains("draw"));
+        if (why != null) File.WriteAllText(why, $"{{\"slow\":{JsonSerializer.Serialize(spans)},\"profile\":{js.EndCpuProfile("play").ToJson()}}}");
         hud?.Done();
         sound?.Done();
         if (draw) Console.WriteLine($"# handed over {host.shapes} shapes and {host.pictures} painted pictures");

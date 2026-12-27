@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { POSES } from '@ci/sim';
 import { createHumanView, type HumanColors } from '../src/render/humanView';
+import { hasShapes } from '../src/render/sculpt/body';
+import { swell } from '../src/render/swell';
 
 /** The grill call's powder (Eric, Dec 23): everybody gets a big head, and gets their own one back after. */
 const LOOK: HumanColors = { skin: 0xd9a47c, top: 0x5a6a8a, bottom: 0x2a3550, hair: 0x202020, sex: 'm' };
@@ -117,5 +119,30 @@ describe('the big heads of the grill call', () => {
     v.setBig(false);
     v.heal();
     expect(shapes(v.root)).toEqual(pristine);
+  });
+
+  it('come one after another, so that the powder never freezes the picture', () => {
+    const looks = [0x101010, 0x8a5a2b, 0xd8b070].map((hair, i): HumanColors => ({
+      ...LOOK,
+      hair,
+      hairdo: (['short', 'bun', 'long'] as HumanColors['hairdo'][])[i],
+      old: i === 2 || undefined,
+    }));
+    const people = looks.map((l) => createHumanView(l, new THREE.Group()));
+    const away = createHumanView({ ...LOOK, top: 0x777777 }, new THREE.Group());
+    away.root.visible = false;
+    let pictures = 0;
+    for (; people.some((h) => !h.look().big); pictures++) {
+      expect(pictures).toBeLessThan(60);
+      const ready = () => people.filter((h) => hasShapes({ ...h.look(), big: true })).length;
+      const before = ready();
+      swell([...people, null, away], true);
+      expect(ready() - before).toBeLessThan(2);
+      if (!pictures) expect(people.some((h) => h.look().big)).toBe(false);
+    }
+    expect(pictures).toBeGreaterThan(1);
+    expect(away.look().big).toBeFalsy();
+    swell([...people, away], false);
+    expect(people.every((h) => !h.look().big)).toBe(true);
   });
 });

@@ -48,7 +48,9 @@ node tools/unity/play/check.mjs            # the traffic stop with its script, f
 node tools/unity/play/check.mjs keys 25    # every call for 25 seconds with somebody hitting every key
 ```
 
-Both play in ClearScript, then play the same presses in the plain rules: the hashes must be the same. Both paint the display, and compare the pictures
+`SLOW=<ms> WHY=<file>` on `play.dll` says which pictures were slow, and `why.mjs <file>` what they were busy with.
+
+Both checks play in ClearScript, then play the same presses in the plain rules: the hashes must be the same. Both paint the display, and compare the pictures
 with Chromium's (`OUT=<folder>` keeps them: the browser's, ours, and what differs).
 
 Results (Dec 27, a 4-core cloud machine):
@@ -65,7 +67,8 @@ Results (Dec 27, a 4-core cloud machine):
 What is left:
 
 - **One long picture (0.2 to 0.4 s) at the first tick on most maps.** That is the known cost of checking walk lines (`walksOf`), and the browser game has it too.
-  `grill-incident` had one of 1.3 s that was not looked into.
+  `grill-incident` had one of 1.2 s more: the powder gave twenty people their big head in one picture. They now swell one after another, and only who
+  is there to be seen (`render/swell.ts`); the longest left of it is 0.14 s. The browser game still has it.
 - The big red "injured" glow is the slowest thing to paint. The display then comes a picture or two later; the game itself does not wait.
 - The street props (`client/public/models/street`) are asked for by name through `host.Bytes`. The check finds them there; `setup.mjs` does not copy them yet.
 - The drone, swarm and co-op displays were not compared.
