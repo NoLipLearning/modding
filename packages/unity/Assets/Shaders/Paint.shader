@@ -171,6 +171,7 @@ Shader "PaidLeave/Paint"
             #include "Person.hlsl"
             float4 _HemiSky, _HemiGround, _Haze; // haze.a: how thick
             float4 _TorchAt;
+            float _BodyLight;
             float3 Lamp(Light l, float3 n)
             {
                 float x = dot(n, l.direction) * 0.5 + 0.5;
@@ -219,7 +220,7 @@ Shader "PaidLeave/Paint"
                     Light l = GetAdditionalLight(lightIndex, i.ws, half4(1, 1, 1, 1));
                     #if USE_CLUSTER_LIGHT_LOOP
                     float3 gap = _AdditionalLightsPosition[lightIndex].xyz - _TorchAt.xyz;
-                    if (dot(gap, gap) < 0.0004) l.distanceAttenuation *= pow(max(away, 0.1), 0.75);
+                    if (dot(gap, gap) < 0.0004) l.distanceAttenuation *= pow(max(away, 0.1), _TorchAt.w);
                     #endif
                     // Hair and hats do not throw the whole face into their own shadow.
                     if (_Bent > 0.5) l.shadowAttenuation = GetAdditionalLight(lightIndex, i.ws + l.direction * 0.45, half4(1, 1, 1, 1)).shadowAttenuation;
@@ -235,7 +236,7 @@ Shader "PaidLeave/Paint"
                 {
                     // The bodycam's own soft light on people, so the face you talk to can be read at night (bodyLight.ts).
                     float x = dot(n, normalize(mul(float3(-0.55, 0.5, 0.15), (float3x3)UNITY_MATRIX_V) + (_WorldSpaceCameraPos - i.ws)));
-                    lit += c * float3(1, 0.93, 0.84) * 0.32 * (0.35 + 0.4 * smoothstep(0.05, 0.09, x) + 0.25 * smoothstep(0.55, 0.59, x)) * (1 - smoothstep(2.5, 9, d));
+                    lit += c * float3(1, 0.93, 0.84) * _BodyLight * (0.35 + 0.4 * smoothstep(0.05, 0.09, x) + 0.25 * smoothstep(0.55, 0.59, x)) * (1 - smoothstep(2.5, 9, d));
                 }
                 return float4(lerp(lit, _Haze.rgb, f), mark);
             }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using Microsoft.ClearScript;
@@ -23,7 +24,8 @@ namespace PaidLeave
         static readonly int Bent = Id("_Bent"), Boned = Id("_Boned"), HoleN = Id("_HoleN"), HoleKind = Id("_HoleKind"), BendA = Id("_BendA"), BendB = Id("_BendB"), BendC = Id("_BendC"),
             ToHead = Id("_ToHead"), FromHead = Id("_FromHead"), Bones = Id("_Bones"), Holes = Id("_Holes"), HoleSize = Id("_HoleSize"), Tint = Id("_BaseColor"), Map = Id("_BaseMap");
 
-        readonly ScriptObject js;
+        readonly V8ScriptEngine engine;
+        ScriptObject js;
         readonly Shader paint;
         readonly Dictionary<int, Form> forms = new();
         readonly Dictionary<int, Look> looks = new();
@@ -44,19 +46,33 @@ namespace PaidLeave
 
         public Stage(V8ScriptEngine engine, Shader paint)
         {
-            this.paint = paint;
+            (this.engine, this.paint) = (engine, paint);
             Sheet.Font(Resources.Load<TextAsset>("letters").bytes);
             engine.AddHostObject("host", this);
-            js = (ScriptObject)engine.Global.GetProperty("stage");
+            foreach (var f in Directory.Exists(Models) ? Directory.GetFiles(Models) : Array.Empty<string>()) models[Path.GetFileName(f)] = f;
             lips = new Lips();
+        }
+
+        /// Once the game itself is in the engine.
+        public void Begin()
+        {
+            js = (ScriptObject)engine.Global.GetProperty("stage");
             js.InvokeMethod("begin");
         }
 
         // ---- What the drawing code calls (host, in bridge/page.ts and bridge/stage.ts) ----
 
-        TextAsset file;
-        public object Bytes(string name) { file = Resources.Load<TextAsset>(name); return file ? new { length = file.bytes.Length } : null; }
-        public void Fill(string name, ITypedArray<byte> to) { var b = file.bytes; to.Write(b, 0, (ulong)b.Length, 0); }
+        static string Models => Path.Combine(Application.streamingAssetsPath, "models");
+        readonly Dictionary<string, string> models = new();
+        byte[] file;
+        public object Bytes(string name)
+        {
+            file = models.TryGetValue(Path.GetFileName(name), out var at) ? File.ReadAllBytes(at) : null;
+            if (file == null) Debug.LogWarning("no file: " + name);
+            return file != null ? new Size { length = file.Length } : null;
+        }
+        public sealed class Size { public int length { get; set; } }
+        public void Fill(string name, ITypedArray<byte> to) { var b = file; to.Write(b, 0, (ulong)b.Length, 0); }
         public void Log(string s) { if (!s.Contains("assets:import")) Debug.Log("stage: " + s); }
         public void Lips(int id, string job, object pcm, double hz) => lips.Ask(id, job, (pcm as ITypedArray<float>)?.ToArray(), hz);
 
@@ -144,7 +160,8 @@ namespace PaidLeave
         {
             if (!sky) RenderSettings.skybox = sky = new Material(RenderSettings.skybox);
             foreach (var (k, v) in JObject.Parse(json))
-                if (v is JArray a) sky.SetVector(k, new((float)a[0], (float)a[1], (float)a[2], 1));
+                if (v is JArray a && k == "uMoonDir") sky.SetVector(k, new((float)a[0], (float)a[1], (float)a[2], 1));
+                else if (v is JArray b) sky.SetColor(k, new Color((float)b[0], (float)b[1], (float)b[2]).gamma);
                 else sky.SetFloat(k, (float)v);
         }
 
@@ -173,7 +190,8 @@ namespace PaidLeave
             bool B(string k) => (bool)p[k];
             var c = p["c"];
             var see = B("see");
-            m.SetVector(Tint, new((float)c[0], (float)c[1], (float)c[2], (float)c[3]));
+            // Unity takes a tint for a screen colour and turns it into light itself: hand it one, or dark things go black.
+            m.SetColor(Tint, new Color((float)c[0], (float)c[1], (float)c[2], (float)c[3]).gamma);
             m.SetVector("_Glow", new((float)p["glow"][0], (float)p["glow"][1], (float)p["glow"][2], 1));
             var self = F("self");
             m.SetVector("_Self", new(self >= 1 ? 1 : 0, self < 1 ? self : 0, 0, 0));
@@ -239,10 +257,10 @@ namespace PaidLeave
         Vector4 Four(int i) => new(nums[i], nums[i + 1], nums[i + 2], nums[i + 3]);
 
         /// Everything as it is `k` of the way between the last two ticks; the camera goes where the bodycam is.
-        public void Draw(float now, float dt, float k, Camera eye, bool waitForPictures)
+        public void Draw(double now, double dt, Camera eye, bool waitForPictures)
         {
             while (lips.Done(out var id, out var track)) js.InvokeMethod("lips", id, track);
-            var n = Convert.ToInt32(js.InvokeMethod("draw", (double)now, (double)dt, (double)k));
+            var n = Convert.ToInt32(js.InvokeMethod("draw", now, dt));
             if (nums.Length < n) nums = new float[n * 2];
             var all = (ITypedArray<float>)js.InvokeMethod("out");
             all.Read(0, (ulong)n, nums, 0);
@@ -260,6 +278,7 @@ namespace PaidLeave
             {
                 var what = (int)nums[i++];
                 if (what == 0) break;
+                if (what == 7) { Shader.SetGlobalFloat("_BodyLight", nums[i++]); continue; }
                 if (what == 6) { Shader.SetGlobalVector("_Haze", Four(i)); i += 4; continue; }
                 if (what == 3)
                 {
@@ -300,8 +319,10 @@ namespace PaidLeave
                         l.transform.rotation = Quaternion.LookRotation(new(-nums[i + 3], nums[i + 4], nums[i + 5]));
                         l.spotAngle = nums[i + 11] * 2 * Mathf.Rad2Deg;
                         l.innerSpotAngle = l.spotAngle * (1 - nums[i + 12]);
-                        if (nums[i + 13] > 0) l.shadows = LightShadows.Soft;
-                        i += 14;
+                        if (nums[i + 13] > 0) (l.shadows, l.shadowNearPlane) = (LightShadows.Soft, 0.2f);
+                        // The flashlight dies away slower than a real lamp.
+                        if (nums[i + 14] < 1.9f) Shader.SetGlobalVector("_TorchAt", new(-nums[i], nums[i + 1], nums[i + 2], 2 - nums[i + 14]));
+                        i += 15;
                     }
                     else i += 8;
                     continue;
@@ -377,7 +398,7 @@ namespace PaidLeave
                         i += 12;
                         if (tinted)
                         {
-                            block.SetVector(Tint, Vector4.Scale(look.mat.GetVector(Tint), new(nums[i], nums[i + 1], nums[i + 2], 1)));
+                            block.SetVector(Tint, Vector4.Scale(look.mat.GetColor(Tint).linear, new(nums[i], nums[i + 1], nums[i + 2], 1)));
                             how.matProps = block;
                             i += 3;
                         }
@@ -438,18 +459,6 @@ namespace PaidLeave
             f.mesh.SetNormals(Filled(v.Count, Vector3.up));
             f.mesh.SetTriangles(ix, 0);
             return true;
-        }
-
-        /// Somebody says a line: their mouth follows the recording, or the words where nobody recorded it.
-        public void Speak(string slot, string text, AudioClip clip, float seconds)
-        {
-            if (string.IsNullOrEmpty(slot)) return;
-            if (!clip) { js.InvokeMethod("mime", slot, text, (double)seconds); return; }
-            var all = new float[clip.samples * clip.channels];
-            clip.GetData(all, 0);
-            var to = (ITypedArray<float>)js.InvokeMethod("room", all.Length);
-            to.Write(all, 0, (ulong)all.Length, 0);
-            js.InvokeMethod("speak", slot, text, clip.name, to, clip.frequency * clip.channels);
         }
 
         public string Names() => (string)js.InvokeMethod("names");

@@ -251,7 +251,7 @@ const matrix = (m: THREE.Matrix4) => {
 };
 
 const shapes = new WeakMap<THREE.BufferGeometry, { id: number; key: string }>();
-const paints = new WeakMap<THREE.Material, { id: number; key: string; live: Record<string, { value: never }>; person: boolean }>();
+const paints = new WeakMap<THREE.Material, { id: number; key: string; live: Record<string, { value: never }>; person: boolean; shine: string }>();
 const pictures = new WeakMap<THREE.Texture, { id: number; v: number }>();
 let ids = 0;
 
@@ -318,19 +318,21 @@ let told = 0;
 let shown = 0;
 
 type AnyMat = THREE.MeshToonMaterial & { size?: number; sizeAttenuation?: boolean; rotation?: number };
+let bodyLight = { value: 0 };
 function paint(m: AnyMat): number {
   let p = paints.get(m);
   if (!p) {
     // What a material does beyond the usual is in the numbers it hands its shader.
-    const s = { uniforms: {} as Record<string, { value: never }>, vertexShader: '', fragmentShader: '' };
+    const s = { uniforms: {} as Record<string, { value: never }>, vertexShader: '#include <begin_vertex>', fragmentShader: '#include <emissivemap_fragment>' };
     try {
       m.onBeforeCompile(s as never, null as never);
     } catch {
       /* a shader nobody here needs */
     }
-    paints.set(m, (p = { id: ++ids, key: '', live: s.uniforms, person: /pdEdge|pdCloth4|pdMask|vDot/.test(s.vertexShader) }));
+    paints.set(m, (p = { id: ++ids, key: '', live: s.uniforms, person: /pdEdge|pdCloth4|pdMask|vDot/.test(s.vertexShader), shine: s.fragmentShader }));
   }
   const live = p.live;
+  if ('uBodyLight' in live) bodyLight = live.uBodyLight as unknown as { value: number };
   const glow = m.emissive ? m.emissive.clone().multiplyScalar(m.emissiveIntensity ?? 1) : null;
   const look = m.onBeforeCompile.toString();
   const own = (m as { uniforms?: unknown }).uniforms;
@@ -340,7 +342,7 @@ function paint(m: AnyMat): number {
     c: m.color ? [m.color.r, m.color.g, m.color.b, m.transparent ? m.opacity : 1] : [1, 1, 1, m.opacity],
     glow: glow ? [glow.r, glow.g, glow.b] : [0, 0, 0],
     // A light of its own in the colour of each corner: hands, and small models painted corner by corner.
-    self: look.includes('totalEmissiveRadiance *=') ? 1 : look.includes('totalEmissiveRadiance +=') ? 0.18 : 0,
+    self: look.includes('totalEmissiveRadiance *=') ? 1 : look.includes('totalEmissiveRadiance +=') ? Number(/vColor(?:\.rgb)? \* (\d*\.\d+)/.exec(p.shine)?.[1] ?? 0.18) : 0,
     map: m.map ? picture(m.map) : 0,
     corners: !!m.vertexColors,
     flat: !!m.flatShading,
@@ -456,7 +458,7 @@ function collect(v: WorldViews): number {
     } else if ((o as THREE.SpotLight).isSpotLight) {
       const l = o as THREE.SpotLight;
       const to = _v.setFromMatrixPosition(l.target.matrixWorld).sub(_w.setFromMatrixPosition(l.matrixWorld)).normalize(); // prettier-ignore
-      if (l.intensity > 0) push(4, _w.x, _w.y, _w.z, to.x, to.y, to.z, l.color.r, l.color.g, l.color.b, l.intensity, l.distance, l.angle, l.penumbra, l.castShadow ? 1 : 0); // prettier-ignore
+      if (l.intensity > 0) push(4, _w.x, _w.y, _w.z, to.x, to.y, to.z, l.color.r, l.color.g, l.color.b, l.intensity, l.distance, l.angle, l.penumbra, l.castShadow ? 1 : 0, l.decay); // prettier-ignore
     } else if ((o as THREE.HemisphereLight).isHemisphereLight) {
       const l = o as THREE.HemisphereLight;
       const k = l.intensity;
@@ -469,6 +471,7 @@ function collect(v: WorldViews): number {
     for (const c of o.children) walk(c);
   };
   walk(v.scene);
+  push(7, bodyLight.value);
   push(0);
   return at;
 }
