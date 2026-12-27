@@ -29,8 +29,12 @@ export async function rolls({ browser, unity, compare }, say, everybody) {
   await compare('film-next', a, b);
   say((await b.ask('game.scene()')) === 'False', 'films: the 3D behind one is left out');
   say((await running()).length === 2, 'films: Unity has the one that plays and the one after it, no more');
+  const broke = (await running()).find((f) => f.plays).roll;
   await end('error');
-  const other = await showing(b, then);
+  // Chance may pick the same film again, but never the player that broke.
+  const plays = async () => (await running()).find((f) => f.plays && f.roll !== broke);
+  await until('another film', plays);
+  const other = await b.ask(on);
   say(!!other, `films: one that will not play is skipped, for ${other}`);
   await b.ask('tear()');
   await end('ended');

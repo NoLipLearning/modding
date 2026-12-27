@@ -5,7 +5,13 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const mic = resolve(dirname(fileURLToPath(import.meta.url)), '../bridge/mic.ts');
+const bridge = (f) => resolve(dirname(fileURLToPath(import.meta.url)), '../bridge', f);
+const mic = bridge('mic.ts');
+/** For who hires a worker to make bodies: bridge/side.ts has the one Unity's engine can have. */
+const SIDE = {
+  'render/sculpt/ahead.ts': "new URL('./shapeWorker.ts', import.meta.url), { type: 'module' }",
+  'render/raccoonView.ts': "new URL('./raccoonWorker.ts', import.meta.url), { type: 'module' }",
+};
 const ALLOW =
   'Allow this game to use it: on a Mac in System Settings, Privacy & Security, Microphone; on Windows in Settings, Privacy & security, Microphone. Then start the game again.';
 /** For each file: what it gets from bridge/mic.ts under a browser's name for it, and what it says instead. */
@@ -54,6 +60,12 @@ export const said = {
   setup(b) {
     b.onLoad({ filter: /[\\/]client[\\/]src[\\/].*\.ts$/ }, ({ path }) => {
       const name = path.replaceAll('\\', '/').split('/client/src/')[1];
+      if (Object.hasOwn(SIDE, name)) {
+        const kind = name.includes('raccoon') ? "'raccoon'" : "'shapes'";
+        // With the names in the text left as they are: `Worker` is this one from here on, also as a type.
+        const text = change(readFileSync(path, 'utf8'), [[SIDE[name], kind]], name);
+        return { contents: `import { Worker } from ${JSON.stringify(bridge('side.ts'))};\n${text}`, loader: 'ts', resolveDir: dirname(path) };
+      } // prettier-ignore
       if (!Object.hasOwn(FILES, name)) return null;
       const [has, ...all] = FILES[name];
       const text = change(readFileSync(path, 'utf8'), all, name);

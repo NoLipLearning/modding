@@ -14,6 +14,7 @@
     <Compile Include="../../../packages/unity/Assets/Scripts/Menus/*.cs" Exclude="../../../packages/unity/Assets/Scripts/Menus/*Unity.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Hud/*.cs" Exclude="../../../packages/unity/Assets/Scripts/Hud/HudUnity.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Mic/*.cs" Exclude="../../../packages/unity/Assets/Scripts/Mic/*Unity.cs" />
+    <Compile Include="../../../packages/unity/Assets/Scripts/Side/*.cs" />
     <ProjectReference Include="../net/std/sockets.csproj" />
   </ItemGroup>
   <ItemGroup>

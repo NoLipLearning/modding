@@ -3,10 +3,11 @@
 // far their pictures differ. For check.mjs. Needs .NET 8 (DOTNET=path to dotnet); no Unity.
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildSync } from 'esbuild';
 import { ffmpeg, films } from '../../../packages/unity/build/films.mjs';
 import { listener } from '../../../packages/unity/build/listen.mjs';
 import { known, sleep, unityPlayer, web } from '../net/players.mjs';
@@ -60,6 +61,8 @@ const SEEN = `(() => {
   return JSON.stringify(out);
 })()`.replaceAll('\n', ' ');
 
+/** The sines and the like that Unity's side works with, for a browser that has to end up the same to the last digit. */
+const SUMS = buildSync({ entryPoints: [`${root}/packages/unity/bridge/sums.ts`], bundle: true, write: false, format: 'iife' }).outputFiles[0].text; // prettier-ignore
 /** Builds everything, and opens Chromium. `out`: the folder for the pictures. */
 export async function sides(out, say) {
   const dotnet = process.env.DOTNET ?? 'dotnet';
@@ -76,13 +79,13 @@ export async function sides(out, say) {
   mkdirSync(`${made}/frames`);
   for (const f of readdirSync(rolls, { recursive: true }).filter((f) => f.endsWith('.webm')))
     execFileSync(ffmpeg(), ['-v', 'error', '-ss', String(MOMENT - 0.01), '-i', `${rolls}/${f}`, '-frames:v', '1', `${made}/frames/${basename(f, '.webm')}.png`]); // prettier-ignore
-  Object.assign(process.env, { FILMS: `${made}/frames`, FONTS: `${made}/fonts`, SITE: `${root}/packages/client/public`, DOWNLOADS: `${made}/downloads` }); // prettier-ignore
+  Object.assign(process.env, { FILMS: `${made}/frames`, FONTS: `${made}/fonts`, SITE: `${root}/packages/client/public`, DOWNLOADS: `${made}/downloads`, ...(process.env.NO_SIDE ? {} : { SIDE: `${root}/packages/unity/generated/side.js` }) }); // prettier-ignore
   const page = await web(root, out);
 
   /** `port`: of a co-op server. `stored`: what is in `localStorage` already. */
-  async function browser(name, { width = 1280, height = 720, port, stored, film } = {}) {
+  async function browser(name, { width = 1280, height = 720, port, stored, film, sums } = {}) {
     const query = (port ? `&server=ws://127.0.0.1:${port}/ws` : '') + (film ? '&film' : '');
-    const { page: p, errors } = await page.open(query, { storage: stored });
+    const { page: p, errors } = await page.open(query, { storage: stored, first: sums ? SUMS : undefined });
     await p.setViewportSize({ width, height });
     // A "Mute" button has no font of its own, so a browser gives it the computer's. In Unity it gets the menu's.
     await p.addStyleTag({
@@ -208,7 +211,14 @@ export async function sides(out, say) {
     // What is left are the edges of letters: a line of text ends up to half a dot further on in Chromium on Linux.
     say(r.off < most, `${name}: ${(r.off * 100).toFixed(2)}% of the dots clearly differ, ${r.mean.toFixed(2)} of 255 on average`); // prettier-ignore
   }
-  return { browser, unity, compare, out, downloads: `${made}/downloads`, close: () => page.close() };
+  return {
+    browser,
+    unity,
+    compare,
+    out,
+    downloads: `${made}/downloads`,
+    close: () => (rmSync(made, { recursive: true, force: true }), page.close()),
+  };
 }
 
 /** Runs in a browser page of its own: two pictures and the colour behind them. */

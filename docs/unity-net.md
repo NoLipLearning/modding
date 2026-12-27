@@ -5,14 +5,14 @@ Everything was checked without the editor, in the engine Unity uses. **None of i
 
 ## What is where
 
-| File                                            | What it does                                                                                                |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `packages/unity/bridge/net.ts`                  | The stand-in for the browser's `WebSocket`, and the door: `globalThis.coop`                                 |
-| `packages/unity/bridge/sums.ts`                 | Sines and cosines exactly as the server works them out. Without it two copies drift apart                   |
-| `packages/unity/build/net.mjs`                  | Makes `generated/coop.js`: everything in `play.js`, plus co-op. A game loads one or the other               |
-| `packages/unity/Assets/Scripts/Net/Sockets.cs`  | The lines to a server, on threads of their own. No Unity types                                              |
-| `packages/unity/Assets/Scripts/Net/NetUnity.cs` | The only file that knows Unity: hands `Sockets` to the JavaScript, keeps the game running in the background |
-| `tools/unity/net/`                              | The checks                                                                                                  |
+| File                                            | What it does                                                                                                  |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `packages/unity/bridge/net.ts`                  | The stand-in for the browser's `WebSocket`, and the door: `globalThis.coop`                                   |
+| `packages/unity/bridge/sums.ts`                 | Sines, tangents, their inverses and powers of e exactly as the server works them out. Without it copies drift |
+| `packages/unity/build/net.mjs`                  | Makes `generated/coop.js`: everything in `play.js`, plus co-op. A game loads one or the other                 |
+| `packages/unity/Assets/Scripts/Net/Sockets.cs`  | The lines to a server, on threads of their own. No Unity types                                                |
+| `packages/unity/Assets/Scripts/Net/NetUnity.cs` | The only file that knows Unity: hands `Sockets` to the JavaScript, keeps the game running in the background   |
+| `tools/unity/net/`                              | The checks                                                                                                    |
 
 ## What the Unity thread would change
 

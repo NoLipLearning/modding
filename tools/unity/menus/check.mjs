@@ -1,6 +1,6 @@
 // The browser game's menus in Unity beside the browser's own. Both run the same code; the browser is Chromium, and the Unity
 // side is the engine and the painter it uses. Needs .NET 8 (DOTNET=path to dotnet); no Unity.
-//   npx tsx tools/unity/menus/check.mjs [folder] [lobby | screens [name] | career | films | mic]     pictures go to the folder: browser, Unity, and what differs
+//   npx tsx tools/unity/menus/check.mjs [folder] [lobby | screens [name] | career | films | mic | side | together | whole [part]]     pictures go to the folder: browser, Unity, and what differs
 import { mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -9,7 +9,10 @@ import { mic } from './mic.mjs';
 import { rolls } from './rolls.mjs';
 import { lobby } from './lobby.mjs';
 import { OLD_HAND, screens } from './screens.mjs';
+import { side } from './side.mjs';
 import { sides } from './sides.mjs';
+import { together } from './together.mjs';
+import { whole } from './whole.mjs';
 
 const out = resolve(process.argv[2] ?? mkdtempSync(join(tmpdir(), 'menus-')));
 const what = process.argv[3];
@@ -27,7 +30,11 @@ try {
   if (!what || what === 'screens') await screens(two, say, everybody, process.argv[4]);
   if (!what || what === 'films') await rolls(two, say, everybody);
   if (!what || what === 'mic') await mic(two, say, everybody);
+  if (!what || what === 'side') await side(two, say, everybody);
   if (!what || what === 'career') await career(two, say, everybody, OLD_HAND);
+  if (!what || what === 'together') await together(two, say, everybody, out);
+  // Only when asked for: it takes a while.
+  if (what === 'whole') await whole(two, say, everybody, process.argv[4]);
   for (const x of everybody.filter((x) => x.saves)) {
     const { layout, paint, rules } = JSON.parse(x.missed ?? (await x.ask('game.missing()')));
     const missing = [...layout, ...paint, ...rules];

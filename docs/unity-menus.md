@@ -30,6 +30,8 @@ It is not a browser. It knows what these screens use, and `game.missing()` lists
 | `bridge/mic.ts`                      | The microphone under a browser's names, for the browser game's own mic code                      |
 | `Assets/Scripts/Mic/Moonshine.cs`    | Speech to words, with the model the browser game uses. `Ears.cs`: the two together, for the game |
 | `Assets/Scripts/Mic/MicUnity.cs`     | Knows Unity: the microphone itself                                                               |
+| `Assets/Scripts/Side/Side.cs`        | A second engine beside the game that makes bodies ahead, the browser's workers. No Unity types   |
+| `bridge/side.ts`, `sideWork.ts`      | Its two ends: who asks for a body, and the browser's own worker files that make it               |
 | `build/listen.mjs`                   | Fetches that model, 28 MB, one fixed version. It comes with the game, so no internet is needed   |
 
 ## What the Unity thread would change
@@ -41,6 +43,8 @@ It is not a browser. It knows what these screens use, and `game.missing()` lists
    says it misses `System.Numerics.Tensors` (9.0.0) or `System.Memory` (4.5.5), those too.
 2. `Rules.cs`: `new StoreUnity(js)`, `new NetUnity(js)` and `new MenusUnity(js)` **before** `game.js` runs. Dispose them on the way out.
    For the microphone also `new Ears(new MicUnity(), Application.streamingAssetsPath + "/listener")` as `hosts.mic`; without it the game says there is none.
+   And `new Side(<the text of generated/side.js>)` as `hosts.side` (copy that file along in `build/setup.mjs`). Without it medics, the K9 unit and a fire crew are made
+   at the moment they drive up, and the game stands still for that: up to half a second a person on the cloud machine. `Dispose` it on the way out. What went wrong is in `Fault`.
    Player Settings need a "Microphone Usage Description", or a Mac never lets the game ask.
 3. Once, when Unity is ready: `stage.begin()` as before and then `game.begin()`, which shows the title screen.
 4. Once a picture: `menus.Input()`, `stage.draw(now, dt)` as before (it gives the whole game its turn), `menus.Show()`.
@@ -52,7 +56,8 @@ It is not a browser. It knows what these screens use, and `game.missing()` lists
 
 ```bash
 npx tsx tools/unity/menus/check.mjs pictures            # everything, about four minutes; the pictures land in the folder
-npx tsx tools/unity/menus/check.mjs pictures career     # or one part: lobby, screens [name], career, films, mic
+npx tsx tools/unity/menus/check.mjs pictures career     # or one part: lobby, screens [name], career, films, mic, side, together
+npx tsx tools/unity/menus/check.mjs pictures whole      # ten minutes and more: whole [ride | shift | roam | horde]
 ```
 
 A real browser and a player in Unity's engine do the same by mouse and keys. Everything is in the same place to half a dot (one and a half on a screen drawn 1.25 times
@@ -64,6 +69,14 @@ The films are compared at the same moment, two seconds in. For the microphone a 
 a player who says no, and two orders in a call, understood about a quarter of a second after the key is let go.
 The listener was put beside the browser's library with 36 of the game's voice lines: 22 the same to the letter, and in the other 14 it also has the end of the sentence.
 The library leaves out what comes after the last whole second, so "Which way?" becomes "Which".
+
+`together` is a call for two on the real server, a player in Unity and one in a browser: the host opens the incident video, jumps in it, stops it and closes it, and the
+friend's goes along. Once with the host in Unity and once with the host in the browser.
+
+`whole` plays from the title screen with the bot that plays like somebody new: the ride-along, a full shift to its report, ten minutes of free roam signed off with the key,
+and horde mode until it is over. Both sides do the same, and every ten seconds everything is compared to the last digit. The browser gets Unity's sums (`bridge/sums.ts`) for
+it, because Chromium rounds the last digit in its own way and a shift grows that into another one within two minutes. The first picture of a shift takes
+three to five seconds on the cloud machine: the town and its people are built then, the same code as in the browser.
 
 ## Different from the browser
 
