@@ -44,6 +44,9 @@ export const FURNITURE: Record<FurnitureKind, { w: number; h: number; d: number;
   toilet: { w: 0.4, h: 0.78, d: 0.7, color: 0xe8e8e4 },
   bathtub: { w: 1.7, h: 0.58, d: 0.75, color: 0xe8e8e4 },
   sink: { w: 0.6, h: 0.86, d: 0.48, color: 0xe8e8e4 },
+  coffeeTable: { w: 1.1, h: 0.42, d: 0.55, color: 0x6b4a30 },
+  /** Four coin washers bolted side by side. */
+  washers: { w: 2.8, h: 1.0, d: 0.7, color: 0xe2e4e6 },
 };
 
 /** Quarter turns (0-3) for a rotation in radians. */

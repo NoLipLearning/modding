@@ -518,11 +518,11 @@
     }
    },
    {
-    "kind": "table",
+    "kind": "coffeeTable",
     "pos": {
      "x": 6.8,
      "y": 0,
-     "z": 1.8
+     "z": 1.65
     }
    },
    {
