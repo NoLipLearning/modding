@@ -177,6 +177,9 @@ test('pepper spray blinds a fighting suspect, and the first burst builds no new 
   await page.evaluate(() => {
     const ci = window.__ci;
     const yaw = Math.PI;
+    // He has been stepping round you all the while: stand in front of where he is now.
+    const { x, z } = ci.world().driver.pos;
+    Object.assign(ci.world().officer.pos, { x, y: 0, z: z - 2 });
     ci.input({ weapon: 3, aim: true, fire: true, yaw, pitch: -0.05 });
     ci.advance(1 / 15);
     ci.input({ weapon: 3, aim: true, yaw, pitch: -0.05 });
