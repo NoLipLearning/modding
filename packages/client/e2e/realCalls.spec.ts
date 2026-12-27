@@ -29,6 +29,7 @@ const choose = (page: Page, i: number) =>
   }, i);
 
 test('the Real Calls screen opens a scene that answers the choices', async ({ page }) => {
+  test.slow(); // three waits for a choice, drawing all the way: 4.6 of the usual 5 minutes on GitHub's machines
   await openGame(page);
   // The videos behind the calls are listed for the developer, not on the players' screen.
   await expect(page.locator('#devRealSources')).toContainText('made up, no video');
