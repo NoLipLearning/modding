@@ -1,7 +1,6 @@
 // The chest camera's lens: fisheye, coloured edges, grain, dark corners (from bodycamPass.ts).
 Shader "PaidLeave/Lens"
 {
-    Properties { _Bend ("Bend", Float) = 0.34 _Grain ("Grain", Float) = 0.055 _Saturation ("Saturation", Float) = 0.86 _Zap ("Zap", Float) = 0 }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" }
@@ -15,7 +14,11 @@ Shader "PaidLeave/Lens"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
             #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
-            float _Bend, _Grain, _Saturation, _Zap, _Plain;
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+            #include "Hud.hlsl"
+            #include "More.hlsl"
+            float _PdDistort, _PdBlock, _PdRoll, _PdDamage, _PdGrainK, _PdFlash, _PdRecon, _PdFade, _PdSat, _PdTrip, _PdWetK, _PdDust;
+            float4 _PdSmokeCol;
             float Hash(float2 p) { p = frac(p * float2(123.34, 456.21)); p += dot(p, p + 45.32); return frac(p.x * p.y); }
             float2 Barrel(float2 uv, float k, float a)
             {
@@ -48,12 +51,23 @@ Shader "PaidLeave/Lens"
             }
             float4 Frag(Seen i) : SV_Target
             {
-                // The film's sheet of words has no lens in front of it.
-                if (_Plain > 0.5) return SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, i.texcoord, 0);
                 float a = _ScreenParams.x / _ScreenParams.y;
-                float2 uv = i.texcoord, g = Barrel(uv, _Bend, a);
-                float s = 0.035 + _Zap * 0.08;
-                float3 c = float3(Scene(Barrel(uv, _Bend * (1 + s), a)).r, Scene(g).g, Scene(Barrel(uv, _Bend * (1 - s), a)).b);
+                _PdRes = _ScreenParams;
+                float2 screen = i.texcoord, uv = screen;
+                float beads = 0;
+                if (_PdTrip > 0) uv = PdSwim(uv, _PdTrip);
+                uv.x += _PdRoll * (uv.y - 0.5);
+                if (_PdWetK > 0) uv = PdWet(uv, screen, _PdWetK, beads);
+                uv = PdBlocks(uv, _PdBlock);
+                float2 g = Barrel(uv, _PdDistort, a);
+                float s = 0.035 + 0.09 * _PdTrip;
+                float3 c = float3(Scene(Barrel(uv, _PdDistort * (1 + s), a)).r, Scene(g).g, Scene(Barrel(uv, _PdDistort * (1 - s), a)).b);
+                if (_PdTrip > 0)
+                {
+                    float2 o = float2(cos(_PdTime * 0.9), sin(_PdTime * 1.1)) * 0.014 * _PdTrip;
+                    c = lerp(c, (Scene(g + o) + Scene(g - o)) * 0.5, min(0.45, 0.4 * _PdTrip));
+                }
+                c *= 1 + _PdFlash * 2.5;
                 c *= i.bright;
                 // People stay below white however far the camera has opened, with their colour kept (bodyLight.ts).
                 float person = 1 - saturate(SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, g, 0).a);
@@ -63,13 +77,24 @@ Shader "PaidLeave/Lens"
                 top = max(max(c.r, max(c.g, c.b)), 1e-4);
                 c = lerp(Film(c), c * Film(top).r / top, 0.5);
                 float l = dot(c, float3(0.2126, 0.7152, 0.0722));
-                c = lerp(l.xxx, c, _Saturation);
-                c = pow(max(c * float3(0.97, 1.02, 0.99), 0), 1 / 2.2);
+                c = lerp(l.xxx, c, lerp(_PdSat, 0.3, _PdRecon));
+                c = pow(max(c * lerp(float3(0.97, 1.02, 0.99), float3(0.78, 0.9, 1.12), _PdRecon), 0), 1 / 2.2);
                 c = (c - 0.5) * 1.08 + 0.5;
-                c += (Hash(i.positionCS.xy + frac(_Time.y * 7) * 91) - 0.5) * _Grain * (1.15 - l);
-                c *= lerp(1, smoothstep(0.95, 0.28, length((uv - 0.5) * float2(1.1, 1))), 0.85);
+                if (_PdTrip > 0) c = PdTripColour(c, screen, l, _PdTrip);
+                if (_PdSmokeCol.w > 0) // flames show through it
+                    c = lerp(c, _PdSmokeCol.rgb, PdSmoke(g, LinearEyeDepth(SampleSceneDepth(g), _ZBufferParams)) * (1 - 0.7 * smoothstep(0.5, 0.85, c.r - c.b) * smoothstep(0.8, 1, c.r)));
+                c += (Hash(i.positionCS.xy + frac(_PdTime * 7) * 91) - 0.5) * _PdGrainK * (1.15 - l);
+                c *= lerp(1, smoothstep(0.95, 0.28, length((screen - 0.5) * float2(1.1, 1))), lerp(0.85, 0.25, _PdRecon));
                 if (any(g < 0) || any(g > 1)) c = 0;
-                return float4(SRGBToLinear(saturate(c)), 1);
+                c = PdDamage(c, screen, _PdDamage);
+                c += beads * 0.22 * min(1, _PdWetK * 2);
+                c = lerp(c, float3(0.36, 0.015, 0.02) * (0.45 + 0.8 * l), PdLensBlood(screen) * 0.88 * (1 - _PdRecon));
+                if (_PdMuck.w > 0)
+                {
+                    float2 m = _PdDust > 0.5 ? PdPowder(screen) : PdMuck(screen);
+                    c = lerp(c, _PdMuck.rgb * m.y, m.x * 0.97 * (1 - _PdRecon));
+                }
+                return float4(SRGBToLinear(OverPicture(saturate(c * (1 - _PdFade)), screen)), 1);
             }
             ENDHLSL
         }

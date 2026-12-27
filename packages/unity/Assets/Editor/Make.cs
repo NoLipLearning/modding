@@ -1,7 +1,5 @@
 using System;
 using System.IO;
-using System.Linq;
-using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
@@ -28,46 +26,10 @@ namespace PaidLeave
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
             var game = new GameObject("Game").AddComponent<Game>();
-            var lamps = JObject.Parse(File.ReadAllText("Assets/Resources/lights.json.txt"));
-            var haze = Hex((int)lamps["fog"]["color"]).linear;
-            var place = new GameObject("Lamps").transform;
-            var look = game.gameObject.AddComponent<Look>();
-            look.haze = new(haze.r, haze.g, haze.b, (float)lamps["fog"]["density"]);
-            foreach (var l in lamps["lamps"])
-            {
-                var power = (float)l["intensity"];
-                var color = Hex((int)l["color"]);
-                switch ((string)l["type"])
-                {
-                    case "HemisphereLight":
-                        look.sky = (Vector4)(color.linear * power);
-                        look.ground = (Vector4)(Hex((int)l["ground"]).linear * power);
-                        break;
-                    case "DirectionalLight":
-                        var moon = Lamp("Moon", place, LightType.Directional, color, power, 0);
-                        game.moon = moon;
-                        moon.transform.SetParent(null);
-                        moon.transform.rotation = Quaternion.LookRotation(-Flip.Point(l["pos"]));
-                        break;
-                    case "PointLight":
-                        Lamp("Street lamp", place, LightType.Point, color, power, (float)l["distance"]).transform.position = Flip.Point(l["pos"]);
-                        break;
-                }
-            }
-            var street = Model("street", null);
-            var patrol = Model("patrol", null);
-            patrol.position = new(4.4f, 0, -3);
-            game.bar.blue = Lamp("Bar blue", patrol, LightType.Point, Hex(0x2a50ff), 60, 26);
-            game.bar.blue.transform.localPosition = new(-0.3f, 1.95f, -0.2f);
-            game.bar.red = Lamp("Bar red", patrol, LightType.Point, Hex(0xff2020), 60, 26);
-            game.bar.red.transform.localPosition = new(0.3f, 1.95f, -0.2f);
-            var heads = Lamp("Headlights", patrol, LightType.Spot, Hex(0xfff4e0), 90, 45, 64);
-            heads.transform.localPosition = new(0, 0.8f, 2.3f);
-            heads.transform.localRotation = Quaternion.Euler(4, 0, 0);
-            var car = Model("car", null);
-            car.position = new(4.6f, 0, 7);
-            game.route9 = new[] { place.gameObject, street.gameObject, patrol.gameObject, car.gameObject };
-            game.door = car.GetComponentsInChildren<Transform>().First(t => t.name == "door");
+            // The town, its lamps and the flashlight all come from the game's own code (Stage.cs); this one is the moon or sun.
+            var moon = new GameObject("Moon").AddComponent<Light>();
+            (moon.type, moon.shadows, moon.renderMode) = (LightType.Directional, LightShadows.None, LightRenderMode.ForcePixel);
+            game.moon = moon;
 
             var eye = new GameObject("Camera") { tag = "MainCamera" };
             var cam = eye.AddComponent<Camera>();
@@ -81,14 +43,7 @@ namespace PaidLeave
             extra.renderPostProcessing = true;
             extra.antialiasing = AntialiasingMode.None;
             game.eye = cam;
-            game.torch = Lamp("Flashlight", eye.transform, LightType.Spot, Hex(0xf2f4ff), 4.5f, 30, 41.2f);
-            game.torch.transform.localPosition = new(0.08f, -0.1f, 0.62f);
-            game.torch.shadows = LightShadows.Soft;
-            game.torch.shadowNearPlane = 0.2f;
-            game.spill = Lamp("Flashlight spill", eye.transform, LightType.Spot, Hex(0xe6ebff), 2, 16, 91.6f);
-            game.spill.transform.localPosition = game.torch.transform.localPosition;
             game.paint = Shader.Find("PaidLeave/Paint");
-            game.lens = lens;
 
             var sky = new Material(Shader.Find("PaidLeave/Sky"));
             foreach (var (n, c) in new[] { ("uZenith", 0x03050f), ("uHorizon", 0x131a33), ("uGlow", 0x46302f), ("uRidge", 0x080b18), ("uMoon", 0xdfe6ff) }) sky.SetColor(n, Hex(c));
@@ -129,28 +84,6 @@ namespace PaidLeave
 
         static Color Hex(int rgb) => new Color32((byte)(rgb >> 16), (byte)(rgb >> 8 & 255), (byte)(rgb & 255), 255);
 
-        static Transform Model(string name, Transform on)
-        {
-            var o = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Generated/{name}.glb"));
-            if (on) o.transform.SetParent(on, false);
-            return o.transform;
-        }
-
-        static Light Lamp(string name, Transform on, LightType type, Color color, float power, float range, float angle = 30)
-        {
-            var o = new GameObject(name);
-            o.transform.SetParent(on, false);
-            var l = o.AddComponent<Light>();
-            l.type = type;
-            l.color = color;
-            l.intensity = power;
-            if (type != LightType.Directional) l.range = range;
-            if (type == LightType.Spot) { l.spotAngle = angle; l.innerSpotAngle = angle * 0.55f; }
-            l.shadows = LightShadows.None;
-            l.renderMode = LightRenderMode.ForcePixel;
-            return l;
-        }
-
         static T Saved<T>(T thing, string file) where T : UnityEngine.Object
         {
             var path = $"{Kept}/{file}";
@@ -186,7 +119,7 @@ namespace PaidLeave
                 renderer.rendererFeatures.Add(f);
             }
             Pass("Ink", ink, FullScreenPassRendererFeature.InjectionPoint.BeforeRenderingPostProcessing, false, ScriptableRenderPassInput.Depth);
-            Pass("Lens", lens, FullScreenPassRendererFeature.InjectionPoint.AfterRenderingPostProcessing, true, ScriptableRenderPassInput.None);
+            Pass("Lens", lens, FullScreenPassRendererFeature.InjectionPoint.AfterRenderingPostProcessing, true, ScriptableRenderPassInput.Depth);
             typeof(ScriptableRendererData).GetMethod("ValidateRendererFeatures", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.Invoke(renderer, null);
             EditorUtility.SetDirty(renderer);
             var asset = UniversalRenderPipelineAsset.Create(renderer);

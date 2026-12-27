@@ -41,6 +41,10 @@ namespace PaidLeave
         readonly Vector4[] marks = new Vector4[8], ages = new Vector4[8];
         public Light moon;
         Material sky;
+        /// In the order bridge/stage.ts hands them over (`glass`).
+        static readonly int[] Glass = new[] { "_PdDamage", "_PdBlock", "_PdRoll", "_PdFlash", "_PdRecon", "_PdFade", "_PdDistort", "_PdTrip", "_PdWetK", "_PdGrainK", "_PdSat", "_PdBloomCut" }.Select(Id).ToArray();
+        static readonly int Muck = Id("_PdMuck"), Dust = Id("_PdDust"), Drops = Id("_PdDrops"), SmokeCol = Id("_PdSmokeCol");
+        readonly Vector4[] drops = new Vector4[6];
         static readonly int MarkN = Id("_MarkN"), MarkKind = Id("_MarkKind"), MarkDown = Id("_MarkDown"), MarkSize = Id("_MarkSize"), Marks = Id("_Marks"), MarkAges = Id("_MarkAges");
         static readonly Bounds Anywhere = new(Vector3.zero, Vector3.one * 2000);
 
@@ -278,6 +282,30 @@ namespace PaidLeave
             {
                 var what = (int)nums[i++];
                 if (what == 0) break;
+                if (what == 8)
+                {
+                    float N() => nums[i++];
+                    foreach (var name in Glass) Shader.SetGlobalFloat(name, N());
+                    Shader.SetGlobalVector(Muck, Four(i));
+                    Shader.SetGlobalFloat(Dust, nums[i + 4]);
+                    i += 5;
+                    for (var d = 0; d < 6; d++, i += 4) drops[d] = Four(i);
+                    Shader.SetGlobalVectorArray(Drops, drops);
+                    Shader.SetGlobalVector(SmokeCol, Vector4.zero);
+                    Shader.SetGlobalFloat("_PdTime", (float)(now % 1000));
+                    continue;
+                }
+                if (what == 9)
+                {
+                    Shader.SetGlobalVector(SmokeCol, new(nums[i], nums[i + 1], nums[i + 2], 1));
+                    Shader.SetGlobalVector("_PdSmokeLens", new(nums[i + 3], nums[i + 4], 0, 0));
+                    i += 5;
+                    Shader.SetGlobalMatrix("_PdSmokeEye", Plain(i));
+                    i += 12;
+                    void Row(string name, int many) { var v = new Vector4[many]; for (var d = 0; d < many; d++, i += 4) v[d] = Four(i); Shader.SetGlobalVectorArray(name, v); }
+                    Row("_PdSmokeBanks", 4); Row("_PdCutFrom", 12); Row("_PdCutTo", 12);
+                    continue;
+                }
                 if (what == 7) { Shader.SetGlobalFloat("_BodyLight", nums[i++]); continue; }
                 if (what == 6) { Shader.SetGlobalVector("_Haze", Four(i)); i += 4; continue; }
                 if (what == 3)

@@ -7,6 +7,8 @@ import { Canvas, clock, images, words } from './page';
 import * as THREE from 'three';
 import { BODY_SCALE, callLooks, inPictureOrder, officerName, tripping, type World } from '@ci/sim';
 import { levelGeometry, type SimEvent } from '@ci/shared';
+import { LENS_K, type PostParams } from '../../client/src/render/bodycamPass';
+import { renderTime } from '../../client/src/render/timeOfDay';
 import { createWorldViews, woundedBody, type WorldViews } from '../../client/src/views';
 import { createGore, type Gore } from '../../client/src/render/gore';
 import { createChestRig, type ChestRig } from '../../client/src/render/viewmodel';
@@ -224,13 +226,34 @@ export function draw(now: number, dt: number, k: number): number {
 }
 
 /** The picture as it stands, whoever made it (here, or play.ts itself). */
-export function handOver(v: WorldViews, fov: number): number {
+export function handOver(v: WorldViews, fov: number, post: PostParams | null = null): number {
   v.scene.updateMatrixWorld();
   at = 0;
   matrix(v.camera.matrixWorld);
   push(fov);
+  if (post) glass(post);
   return collect(v);
 }
+
+/** What the bodycam's glass does to this picture, with the numbers of `setUniforms` in bodycamPass.ts. */
+function glass(p: PostParams): void {
+  const r = p.recon;
+  const time = renderTime();
+  const [night, dusk] = [time !== 'day' && time !== 'dusk', time === 'dusk'];
+  const muck = r ? null : p.muck;
+  push(8, p.damage, r ? 0 : Math.min(0.55, Math.max(0, p.angVel * 0.05 - 0.18)), r ? 0 : p.rollShutter, p.flash);
+  push(r ? 1 : 0, p.fade, r ? 0 : LENS_K * (p.fx ?? 1), r ? 0 : (p.trip ?? 0) * (0.35 + 0.65 * (p.fx ?? 1)));
+  push(r ? 0 : (p.wet ?? 0), r ? 0.03 : night ? 0.055 : dusk ? 0.045 : 0.03, night ? 0.86 : dusk ? 0.92 : 0.97, night ? 0 : dusk ? 0.15 : 0.45); // prettier-ignore
+  push(...(muck ? MUCK[muck.what] : [0, 0, 0]), muck?.k ?? 0, muck?.what === 'sugar' ? 1 : 0);
+  for (let i = 0; i < 24; i++) push(p.drops ? p.drops[i]! : -1);
+  if (!p.smoke) return;
+  const s = p.smoke;
+  const pale = night ? 0.44 : dusk ? 0.72 : 1;
+  push(9, 0.71 * pale, 0.72 * pale, 0.73 * pale, s.lens.x, s.lens.y);
+  matrix(s.eye);
+  for (const v of [...s.banks, ...s.from, ...s.to]) push(v.x, v.y, v.z, v.w);
+}
+const MUCK = { dye: [0.87, 0.07, 0.47], sugar: [0.96, 0.95, 0.92] };
 
 // ---- Handing it over ----
 
@@ -435,14 +458,10 @@ function sky(o: THREE.Mesh): void {
 }
 
 function collect(v: WorldViews): number {
-  if (level !== 'route9') {
-    const fog = v.scene.fog as THREE.FogExp2 | null;
-    if (fog) push(6, fog.color.r, fog.color.g, fog.color.b, fog.density);
-  }
-  // Route 9 is Unity's own copy, with its lamps; every other place comes over from here.
-  const street = level === 'route9' ? v.level.root : null;
+  const fog = v.scene.fog as THREE.FogExp2 | null;
+  push(6, fog?.color.r ?? 0, fog?.color.g ?? 0, fog?.color.b ?? 0, fog?.density ?? 0);
   const walk = (o: THREE.Object3D) => {
-    if (!o.visible || o === street) return;
+    if (!o.visible) return;
     if ((o as THREE.LOD).isLOD) (o as THREE.LOD).update(v.camera);
     if (o.name === 'sky') return sky(o as THREE.Mesh);
     const x = o as THREE.Mesh & { isPoints?: boolean; isLine?: boolean; isLineSegments?: boolean; isSprite?: boolean; isPointLight?: boolean }; // prettier-ignore

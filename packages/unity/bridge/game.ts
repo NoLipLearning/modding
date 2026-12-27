@@ -13,10 +13,13 @@ import './ui/body';
 import { lipsDone, useWorkers } from './page';
 import * as hud from './hud';
 import * as stage from './stage';
+import * as sound from './sound';
+import { picture } from './entry';
 import { post } from './renderer';
 import { picked } from './ui/dom';
 import { door as pane, paintPage } from './ui/window';
-import { stateHash } from '@ci/sim';
+import { emptyInput, isAsk, stateHash, type PlayerInput } from '@ci/sim';
+import type { PostParams } from '../../client/src/render/bodycamPass';
 import { createApp } from '../../client/src/app';
 import { bindQuit } from '../../client/src/desktop';
 
@@ -29,23 +32,55 @@ g.fetch = (what: unknown) =>
     : files(what);
 
 let app: ReturnType<typeof createApp>;
+let pressed: PlayerInput | null = null;
+let log: PlayerInput[] = [];
+let told = 0;
 const door = {
   ...pane,
   /** Once, when Unity is ready: builds the game and shows the title screen. */
   begin(): void {
     app = createApp(screen as unknown as HTMLCanvasElement);
     bindQuit(document.getElementById('quitBtn'));
+    sound.begin(app.settings);
   },
   picked,
   /** One picture. `now` is Unity's clock in seconds. */
   frame(now: number, dt: number): void {
     ring(now);
+    sound.hear();
+    const was = app.host.world()?.tick;
     app.frame(Math.min(0.05, dt), now * 1000);
+    sound.send();
+    const w = app.host.world();
+    // What went into every tick of a film, to play the same call again by the rules alone.
+    if (pressed && w) for (let t = was ?? 0; t < w.tick; t++) log.push(pressed);
     paintPage(now, screen);
     // With the page on the screen the display is painted along with it.
     if (!pane.shows()) hud.hand();
   },
-  post: (): string => JSON.stringify(post),
+  /** Films and checks: a call by itself, played with `press` in place of a keyboard. */
+  film(mission: string, seed: number): void {
+    log = [];
+    told = 0;
+    app.host.start({ mission, seed, driverMode: 'random', twists: 'random', time: 'night' });
+    pressed = emptyInput(app.host.world()!);
+  },
+  press(json: string): void {
+    const { line, ...rest } = JSON.parse(json) as Partial<PlayerInput> & { line?: string };
+    pressed = { ...emptyInput(app.host.world()!), ...rest };
+    if (line && isAsk(line as never)) pressed.ask = line.slice(4);
+    else if (line) pressed.command = line;
+    app.host.testInput = pressed;
+  },
+  /** What a player who plays by itself looks at (Player.cs). */
+  view(): string {
+    const w = app.host.world()!;
+    const events = w.events.slice(told);
+    told = w.events.length;
+    return JSON.stringify(picture(w, events));
+  },
+  tick: (): number => app.host.world()?.tick ?? -1,
+  log: (): string => JSON.stringify(log),
   /** What the game's own checks use (debugApi.ts). */
   hash: (): string => ((w) => (w ? stateHash(w) : ''))(app.host.world()),
 };
@@ -56,7 +91,7 @@ g.stage = {
   lips: lipsDone,
   draw(now: number, dt: number): number {
     door.frame(now, dt);
-    return stage.handOver(app.views, app.views.camera.fov);
+    return stage.handOver(app.views, app.views.camera.fov, post as PostParams | null);
   },
 };
 export type GameDoor = typeof door;
