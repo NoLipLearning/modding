@@ -288,8 +288,16 @@ function shopShell(
         furn(f, out, 'table', inner.x0 + 0.5, z, Math.PI / 2);
       break;
     case 'laundry':
-      // Folding tables down the middle, chairs to wait in; the machines are in the wall (`dressRooms`).
-      span(-2.2, px + 1.4, 2.4, (x) => furn(f, out, 'table', x, 0));
+      // Washers along the partition up to the back door, an island of them on the dryers' side of the way in,
+      // folding tables on the other, chairs to wait in; the dryers are in the wall (`dressRooms`).
+      for (let z = -away * (W / 2 - 3.1); away * z < W / 2 - 3.6; z += away * 2.8)
+        furn(f, out, 'washers', px + T / 2 + 0.37, z, Math.PI / 2);
+      if (W > 12 && px < -5.5) {
+        const mid = (px + inner.x1) / 2 + 0.35;
+        for (const s of [1, -1])
+          furn(f, out, 'washers', mid + s * 0.355, -away * (W / 4 - 0.4), (s * Math.PI) / 2);
+        for (const z of [2.2, 3.65]) furn(f, out, 'table', mid, away * z, Math.PI / 2);
+      }
       span(-2.2, px + 1.4, 0.9, (x) => furn(f, out, 'chair', x, away * (W / 2 - T - 0.3), inward));
       break;
     case 'empty':

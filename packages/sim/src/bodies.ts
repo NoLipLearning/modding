@@ -7,6 +7,7 @@ import { hitBody, horizontalAwayFromOfficer, limpLimbs, shotPush, styleOf } from
 import type { RagdollKind, WeaponKind } from './ragdoll/control';
 import { applyImpulse, pushBody, twitch } from './ragdoll/forces';
 import { braceStep, startBrace } from './ragdoll/brace';
+import { startRising, stepRising } from './rising';
 import { woozy } from './woozy';
 import { shock, shockStep } from './ragdoll/tase';
 import { postBody } from './residents';
@@ -76,6 +77,7 @@ type Person = {
   yaw: number;
   /** Standing on something: this far off the ground (m). */
   up?: number;
+  pose?: number[] | string;
 };
 type Found = {
   who: Person;
@@ -266,6 +268,7 @@ function standUp(world: World, id: string, rd: Ragdoll): void {
   // Only somebody unhurt has the time for another go, and the medics have somebody to see to.
   const sways = woozy(world, id, rd.brace !== undefined && !world.bleeds?.[id] && !id.startsWith('medic:'));
   const yaw = headWay(rd);
+  if (who) startRising(world, id, { pos: who.pos, yaw });
   const w = world.walkers[numbered(id, 'walker:')];
   if (w) {
     w.yaw = yaw;
@@ -337,6 +340,7 @@ export function stepBodies(world: World): void {
     going[id] = { x, z, vx: real ? vx : 0, vz: real ? vz : 0 };
   }
   world.going = going;
+  stepRising(world, (id) => personAt(world, id));
   if (!world.bodies) return;
   const hill = hilly(world.level) ? (x: number, z: number) => heightAt(world.level, x, z) : undefined;
   for (const [id, b] of Object.entries(world.bodies)) {

@@ -215,6 +215,8 @@ export type Ragdoll = {
   piled?: number;
   /** Seconds they have been rolling about on somebody, or in cuffs. */
   pileTime?: number;
+  /** Seconds the hands have been on their way behind the back, or there. */
+  behindFor?: number;
   /** Stood on the road once, right after going limp (see `standOn` in the solver). */
   stood?: boolean;
   /** Ticks since it was last up on a car, and how hard it has hit one this tick (m/s): see `carSolid.ts`. */

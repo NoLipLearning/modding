@@ -410,6 +410,9 @@ const CUFF_REACH = 0.29 * BODY_SCALE;
 const CUFF_BEHIND = 0.19 * BODY_SCALE;
 /** Share of the slack taken up per solver pass, so the chain draws the wrists in instead of snapping. */
 const CUFF_TAKE = 0.1;
+/** An arm is brought round, not yanked: it takes this long (s) till the chain holds in earnest, from this share of it. */
+const CUFF_DRAW_S = 0.9;
+const CUFF_FIRST = 0.01;
 
 /**
  * Cuffed: the wrists are chained together and held in at the hips.
@@ -422,12 +425,13 @@ const CUFF_TAKE = 0.1;
  */
 function handsBehind(rd: Ragdoll): void {
   const p = rd.pos;
+  const take = CUFF_TAKE * Math.min(1, CUFF_FIRST + ((rd.behindFor ?? 0) / CUFF_DRAW_S) ** 3);
   const gap = particleGap(p, P.handL, P.handR);
-  if (gap > CUFF_GAP) solveDistance(p, P.handL, P.handR, gap - (gap - CUFF_GAP) * CUFF_TAKE);
+  if (gap > CUFF_GAP) solveDistance(p, P.handL, P.handR, gap - (gap - CUFF_GAP) * take);
   for (const h of [P.handL, P.handR]) {
     const far = particleGap(p, h, P.pelvis);
-    if (far > CUFF_REACH) solveDistance(p, h, P.pelvis, far - (far - CUFF_REACH) * CUFF_TAKE);
-    keepBehind(p, h);
+    if (far > CUFF_REACH) solveDistance(p, h, P.pelvis, far - (far - CUFF_REACH) * take);
+    keepBehind(p, h, take);
   }
 }
 
@@ -436,7 +440,7 @@ function handsBehind(rd: Ragdoll): void {
  * sheet, and the push on the hand is shared out over those three at the very spot the hand is over, so it is
  * an equal and opposite pair along one line: it can't move or spin the body as a whole.
  */
-function keepBehind(p: Float64Array, hand: number): void {
+function keepBehind(p: Float64Array, hand: number, take: number): void {
   const at = (i: number): number[] => [p[i * 3]!, p[i * 3 + 1]!, p[i * 3 + 2]!];
   const [L, R, N, H] = [at(P.hipL), at(P.hipR), at(P.neck), at(hand)];
   const u = [0, 1, 2].map((k) => L[k]! - R[k]!);
@@ -454,7 +458,7 @@ function keepBehind(p: Float64Array, hand: number): void {
   const wL = (vv * du - uv * dv) / (l * l);
   const wN = (uu * dv - uv * du) / (l * l);
   const wR = 1 - wL - wN;
-  const push = (front * CUFF_TAKE) / (1 + wL * wL + wN * wN + wR * wR) / l;
+  const push = (front * take) / (1 + wL * wL + wN * wN + wR * wR) / l;
   for (const [i, w] of [
     [hand, -1],
     [P.hipL, wL],
@@ -926,6 +930,7 @@ export function stepRagdoll(
       ),
     );
   rd.lastTick.set(pos);
+  rd.behindFor = rd.handsBehind ? (rd.behindFor ?? 0) + dt : 0;
   rd.pileTime = piled || rd.handsBehind ? (rd.pileTime ?? 0) + dt : 0;
   const still = piled
     ? SLEEP_MOVE_PILED + PILE_TIRED * rd.pileTime
@@ -933,7 +938,9 @@ export function stepRagdoll(
       ? Math.min(SLEEP_MOVE_CUFFED + PILE_TIRED * rd.pileTime, SLEEP_MOVE_CUFFED_LONG)
       : SLEEP_MOVE;
   rd.calmTime =
-    moved < Math.max(still, CREEP) && !stiff && !drive ? rd.calmTime + (moved < still ? dt : dt / 3) : 0;
+    moved < Math.max(still, CREEP) && !stiff && !drive && !(rd.behindFor > 0 && rd.behindFor < CUFF_DRAW_S)
+      ? rd.calmTime + (moved < still ? dt : dt / 3)
+      : 0;
   if (rd.calmTime >= SLEEP_TIME) {
     rd.sleeping = true;
     rd.settledOnce = true;
