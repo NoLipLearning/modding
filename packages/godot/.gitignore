@@ -1,0 +1,7 @@
+# Made from the browser game by `node build/all.mjs`; never in git.
+generated/
+.godot/
+bin/
+obj/
+out/
+*.import
