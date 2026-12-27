@@ -7,95 +7,15 @@
 import './sums';
 import './store';
 import { open, playing } from './play';
-import { clock } from './page';
 import { ring } from './web';
+import './line';
 import { isFinished, shiftWorld, snapshot, stateHash, type MissionPick } from '@ci/sim';
 import { createCoop, serverUrl } from '../../client/src/net/coop';
 import { clearSeat, keepForLater } from '../../client/src/net/savedSeat';
 import { lagReport } from '../../client/src/net/lag';
 
-type Host = {
-  Open(url: string): number;
-  Send(id: number, text: string): void;
-  Close(id: number, code: number, why: string): void;
-  Take(id: number): string | null;
-  Random(bytes: number): string;
-  readonly Waited: number;
-};
-type Any = Record<string, unknown>;
-const g = globalThis as unknown as Any;
-const host = () => (g.hosts as { net?: Host } | undefined)?.net;
-
-/** The part of a browser's `WebSocket` that coop.ts uses. What comes in is heard at the start of a picture. */
-class Line {
-  static readonly CONNECTING = 0;
-  static readonly OPEN = 1;
-  static readonly CLOSING = 2;
-  static readonly CLOSED = 3;
-  readyState = Line.CONNECTING;
-  onopen: ((e: Any) => void) | null = null;
-  onmessage: ((e: Any) => void) | null = null;
-  onclose: ((e: Any) => void) | null = null;
-  onerror: ((e: Any) => void) | null = null;
-  private readonly id: number;
-  private readonly look: ReturnType<typeof setInterval>;
-  constructor(readonly url: string) {
-    const to = host();
-    if (!to) throw new Error('co-op needs hosts.net');
-    this.id = to.Open(url);
-    this.look = setInterval(() => this.hear(to), 0);
-  }
-  private hear(from: Host): void {
-    for (let s = from.Take(this.id); s !== null && s !== undefined; s = from.Take(this.id)) {
-      // Heard now, but it came a moment ago: a ping must not count the wait for this picture.
-      const now = clock.now;
-      clock.now -= Math.min(from.Waited / 1000, 0.25);
-      try {
-        this.happened(s);
-      } finally {
-        clock.now = now;
-      }
-    }
-  }
-  private happened(s: string): void {
-    if (s[0] === 'm') {
-      if (this.readyState === Line.OPEN) this.onmessage?.({ type: 'message', data: s.slice(1) });
-      return;
-    }
-    if (s[0] === 'o') {
-      if (this.readyState !== Line.CONNECTING) return;
-      this.readyState = Line.OPEN;
-      this.onopen?.({ type: 'open' });
-      return;
-    }
-    clearInterval(this.look);
-    this.readyState = Line.CLOSED;
-    const [, code, reason] = /^c(\d+) ?([^]*)$/.exec(s)!;
-    if (code === '1006') this.onerror?.({ type: 'error' });
-    this.onclose?.({ type: 'close', code: Number(code), reason, wasClean: code !== '1006' });
-  }
-  send(text: string): void {
-    if (this.readyState === Line.CONNECTING) throw new Error('the line is not open yet');
-    if (this.readyState === Line.OPEN) host()?.Send(this.id, text);
-  }
-  close(code = 1000, why = ''): void {
-    if (this.readyState >= Line.CLOSING) return;
-    this.readyState = Line.CLOSING;
-    host()?.Close(this.id, code, why);
-  }
-}
-g.WebSocket ??= Line;
-/** Only for the secret of your seat (savedSeat.ts). */
-g.crypto ??= {
-  getRandomValues(to: Uint8Array) {
-    const hex = host()!.Random(to.length);
-    for (let i = 0; i < to.length; i++) to[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
-    return to;
-  },
-};
-
+const g = globalThis as unknown as Record<string, unknown>;
 let server: string | null = null;
-const online = () => server ?? serverUrl({ protocol: 'app:', search: '' } as Location, null);
 /** What the player should read about the room. */
 let text = '';
 /** A co-op call is on the screen. */
@@ -106,7 +26,7 @@ const off = (why?: string) => {
   if (why) text = why;
 };
 
-export const coop = createCoop(
+const coop = createCoop(
   {
     onRoom() {},
     onStart: (w, me) => begin(() => open(w, coop), me, 'call'),
@@ -141,7 +61,7 @@ export const coop = createCoop(
     },
   },
   // The online game's server, unless the player picked another one.
-  online,
+  () => server ?? serverUrl({ protocol: 'app:', search: '' } as Location, null),
 );
 function begin(show: () => void, me: number, what: string): void {
   show();
@@ -150,18 +70,6 @@ function begin(show: () => void, me: number, what: string): void {
 }
 
 const pick = (json?: string) => (json ? (JSON.parse(json) as MissionPick) : undefined);
-/** What the lobby (menus.ts) needs of all this: the line for the player, and whether the server answers. */
-export const lobby = {
-  text: (): string => text,
-  answers: (): Promise<boolean> =>
-    new Promise((ok) => {
-      const to = new Line(online());
-      const end = (yes: boolean) => (ok(yes), to.close());
-      to.onopen = () => end(true);
-      to.onclose = () => end(false);
-      setTimeout(() => end(false), 8000);
-    }),
-};
 const door = {
   /** Another server than the online one: `ws://192.168.1.20:8787/ws`. Empty: the online one again. */
   server: (url: string): void => void (server = url || null),

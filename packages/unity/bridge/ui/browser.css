@@ -72,6 +72,9 @@ select {
 button {
   text-align: center;
   padding: 1px 6px;
+  border: 2px solid #6b6b6b;
+  background: #6b6b6b;
+  color: #fff;
 }
 input[type='range'] {
   width: 129px;
@@ -87,4 +90,38 @@ optgroup {
 }
 select {
   white-space: nowrap;
+}
+nav,
+aside {
+  display: block;
+}
+textarea {
+  display: inline-block;
+  box-sizing: border-box;
+  padding: 2px;
+  font-family: Barlow;
+  font-size: 13.3333px;
+  font-weight: 400;
+  line-height: normal;
+  letter-spacing: normal;
+  white-space: pre-wrap;
+}
+input[type='checkbox'] {
+  width: 13px;
+  height: 13px;
+  margin: 3px 3px 3px 4px;
+}
+input[type='radio'] {
+  width: 13px;
+  height: 13px;
+  margin: 3px 3px 0 5px;
+}
+kbd,
+code {
+  font-family: 'IBM Plex Mono';
+}
+canvas,
+video,
+img {
+  display: inline;
 }

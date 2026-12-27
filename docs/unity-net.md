@@ -16,6 +16,9 @@ Everything was checked without the editor, in the engine Unity uses. **None of i
 
 ## What the Unity thread would change
 
+**With the menus, load `game.js` and follow `docs/unity-menus.md` instead:** the lobby and the saves are in there, and only `NetUnity` and `StoreUnity` are still needed.
+What follows is for `coop.js`, co-op without any menu, which the checks play.
+
 1. `build/setup.mjs`: run `build/net.mjs` and copy `coop.js`. `Rules.cs`: load `coop.js` instead of `play.js`, with `new NetUnity(js)` **before** it, and dispose that on the way out.
 2. Once a picture: `coop.on()` true, or a call of your own on the screen: `stage.draw(now, dt)` as before. Otherwise `coop.wait(now)`, or the lobby hears nothing.
 3. For the menu: `coop.host(name, mission)`, `coop.join(code, name)`, `coop.start()`, `coop.stop()`, `coop.stepOut()`, `coop.stepIn()`, `coop.leave()`.
@@ -34,7 +37,7 @@ A file is written whole beside the old one and then swapped in, so a crash mid-s
 
 1. `new StoreUnity(js)` **before** the script runs; dispose it on the way out, which writes what is still waiting.
 2. `play.settings(saves.settings())` at the start and after a change. `coop.comeBack()` at the start gives the seat back after a crash; `coop.bye()` on a proper exit gives it up.
-3. Not wired yet: the career, which `app.ts` adds to after a call, and the file picker for Import and Export.
+3. The career after a call, and Import and Export, are in `game.js`.
 
 ## The checks (.NET 8, no Unity)
 
@@ -53,4 +56,13 @@ then again on a Mac and on Windows.
 - The **browser game** drifts from its server in the last digits, because Chromium works out most sums differently from Node. The server's resyncs put it right.
 - After coming back into a call, or a resync, a medic with the stretcher could look up another way. Fixed in `sim/src/snapshot.ts`, on the Unity branch only: the live browser game still has it.
 - **A game that people download gets old.** The online server updates by itself with the game branch, and only `NET_VERSION` keeps different rules apart.
-  Before Unity goes out, both need the same version number for the rules, or old copies will be put right all the time.
+
+## One number for the rules
+
+`build/version.mjs` makes a number out of every rule, call and level; a comment does not change it, a rule does. Unity says it when it opens the line: `/ws?rules=53f1d723f17e`.
+Today's server ignores that. Before Unity goes out, **the server would need** three things:
+
+1. Work out the same number when it is built (`rules()` from the same file), and keep it.
+2. Where a line comes in (`server.ts`, `wss.on('connection', (ws, req)`), read `rules` from the address. With another number than its own, answer the first `host` or `join`
+   with the error `version` it already has, and words that fit: "There is a new version of the game. Update it to play online."
+3. Let a line without a number in as today: that is the browser game, which always comes from the same server.

@@ -1,4 +1,4 @@
-// The browser game's own menu page for bridge/menus.ts: the screens out of index.html as a tree, and styles.css as a list of
+// The browser game's own menu page for bridge/game.ts: the screens out of index.html as a tree, and styles.css as a list of
 // rules. Nothing is copied by hand, so a change there is a change here with the next build.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -50,42 +50,32 @@ function find(nodes, is) {
   }
   return null;
 }
-/** A style sheet as [selectors, @media, [name, value, !important]]. */
+/** A style sheet as [selectors, @media, [name, value, !important]]; of an animation, `@keyframes name`, only how it ends. */
 export function rules(css) {
   const out = [];
   postcss.parse(css).walkRules((r) => {
     const over = [];
     for (let p = r.parent; p.type !== 'root'; p = p.parent) over.push(p);
-    if (over.some((p) => p.name !== 'media')) return; // the steps of an animation, or something newer
-    out.push([
-      r.selector,
-      over.map((p) => p.params).join(' and '),
-      r.nodes
-        .filter((d) => d.type === 'decl')
-        .map((d) => [d.prop, d.value.replace(/\s+/g, ' '), !!d.important]),
-    ]);
+    const says = r.nodes
+      .filter((d) => d.type === 'decl')
+      .map((d) => [d.prop, d.value.replace(/\s+/g, ' '), !!d.important]);
+    if (over[0]?.name === 'keyframes') {
+      if (/^(to|100%)$/.test(r.selector)) out.push([`@keyframes ${over[0].params}`, '', says]);
+    } else if (over.every((p) => p.name === 'media'))
+      out.push([r.selector, over.map((p) => p.params).join(' and '), says]);
   });
   return out;
 }
 
-/** `import { html, sheets } from 'the-page'`. */
-export const thePage = (screens) => ({
+/** `import { html, sheets } from 'the-page'`: the whole page, but for its scripts and the picture the game is drawn on. */
+export const thePage = () => ({
   name: 'the-page',
   setup(b) {
     b.onResolve({ filter: /^the-page$/ }, () => ({ path: 'the-page', namespace: 'page' }));
     b.onLoad({ filter: /./, namespace: 'page' }, () => {
-      const all = tree(readFileSync(`${client}/index.html`, 'utf8'));
-      const menu = find(all, (e) => e[1].id === 'menu');
-      const some = screens.map((s) => {
-        const e = find(menu[2], (e) => e[1]['data-screen'] === s);
-        if (!e) throw new Error(`index.html has no ${s} screen`);
-        return e;
-      });
-      // What the title screen's button says is written by the lobby, too.
-      const html = [
-        [menu[0], menu[1], some],
-        ['span', { id: 'coopNavNote', hidden: '' }, []],
-      ];
+      const body = find(tree(readFileSync(`${client}/index.html`, 'utf8')), (e) => e[0] === 'body');
+      if (!body) throw new Error('index.html has no body');
+      const html = body[2].filter((e) => !['boot', 'screen'].includes(e[1]?.id));
       const read = (f) => rules(readFileSync(f, 'utf8'));
       const sheets = [
         read(`${here}/../bridge/ui/browser.css`),

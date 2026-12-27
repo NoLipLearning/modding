@@ -20,7 +20,15 @@ public static partial class Program
             var cut = n.LastIndexOf('-');
             Letters.Add(n[..cut] switch { "barlow-condensed" => "Barlow Condensed", "barlow" => "Barlow", _ => "IBM Plex Mono" }, int.Parse(n[(cut + 1)..]), File.ReadAllBytes(f));
         }
-        menu = new MenuSheet(s => clip = s, () => clip);
+        // The pictures come from the browser game's own folder, and what is saved goes to the folder for the check.
+        var site = Environment.GetEnvironmentVariable("SITE");
+        var made = Environment.GetEnvironmentVariable("DOWNLOADS");
+        menu = new MenuSheet(s => clip = s, () => clip)
+        {
+            File = f => File.Exists(Path.Combine(site, f)) ? File.ReadAllBytes(Path.Combine(site, f)) : null,
+            Downloads = made,
+            Ask = () => Path.Combine(made, "picked.json"),
+        };
         hosts.SetProperty("menu", menu);
         js.AddHostObject("clip", new Func<string>(() => clip));
         js.AddHostObject("sharp", new Action<double>(n => menu.Size = (float)n));
@@ -36,7 +44,7 @@ public static partial class Program
 
     static partial void Each(V8ScriptEngine js, double now)
     {
-        ((dynamic)js.Global.GetProperty("menus")).frame(now);
+        if (menu.Picked() is { } text) ((dynamic)js.Global.GetProperty("game")).picked(text);
         shown = menu.Turn() ?? shown;
     }
 }

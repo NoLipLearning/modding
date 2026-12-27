@@ -88,7 +88,7 @@ export async function unityPlayer(name, dotnet, args, port) {
       p.stdin.write(`${n}\t${code.replaceAll('\n', ' ')}\n`);
     });
   const q = JSON.stringify;
-  await ask(`coop.server(${q(`ws://127.0.0.1:${port}/ws`)})`);
+  if (port) await ask(`coop.server(${q(`ws://127.0.0.1:${port}/ws`)})`);
   return {
     name,
     errors,
@@ -125,7 +125,7 @@ export async function web(root, out) {
     await until('the page', () => fetch(process.env.SCREENS_URL).then((r) => r.ok, () => false)); // prettier-ignore
     return {
       browser,
-      open: (query) => openPage(browser, { query }),
+      open: (query, more) => openPage(browser, { query, ...more }),
       close: () => browser.close().finally(quit),
     };
   } catch (e) {
