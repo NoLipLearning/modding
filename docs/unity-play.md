@@ -117,7 +117,7 @@ Results (Dec 27, a 4-core cloud machine):
 
 |                                        |                                                                                    |
 | -------------------------------------- | ---------------------------------------------------------------------------------- |
-| 11 calls, 13 to 60 seconds each        | 0.04 to 0.27 decibels from the browser on average, 99 of 100 moments within 2.1    |
+| 11 calls, 13 to 60 seconds each        | 0.01 to 0.27 decibels from the browser on average, 99 of 100 moments within 2.1    |
 | All 55 calls in a row, 20 seconds each | none stops; parts and memory level off (about 1,000 parts, 159 MB)                 |
 | Traffic stop, seed 7                   | `44dd91bd`: sound changes nothing in the rules                                     |
 | Cost                                   | 3 to 6% of one processor, 13% in the bank heist, 2.5% in the scripted traffic stop |
