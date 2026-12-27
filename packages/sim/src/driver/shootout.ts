@@ -7,9 +7,10 @@ type Pose = number[];
 import { DT, type Driver, type World } from '../types';
 import { windupReady, windupSeconds } from '../tells';
 import { chase as go, driverSay, dropGun, setState } from './actions';
-import { SHOOTER_HIT } from './yelps';
+import { SHOOTER_FLANKED, SHOOTER_HIT } from './yelps';
 import { endDoing } from '../stage';
 import { allSuspects } from '../suspects';
+import { onDuty } from '../crew';
 
 /**
  * Plan 13 step 7: shootouts. On a call marked `shootout`, an armed suspect with a gun fights from
@@ -27,12 +28,19 @@ export const SHOOT = {
   magSize: 6,
   reload: 2.2,
   nerve: [55, 100] as const,
-  /** Nerve lost when a friend goes down, when hit, when backup shows. */
+  /** Nerve lost when a friend goes down, when hit, when there are officers on two sides of him. */
   friendDown: 35,
   hit: 25,
-  backup: 20,
+  flanked: 25,
+  /** How far apart two officers have to be, seen from him (radians), and how near. */
+  flankAngle: 0.9,
+  flankNear: 16,
   coverRange: 16,
   advanceAfter: 3,
+  /** Longest he leans out with nobody in sight (s). */
+  stale: 4,
+  /** Two of them don't share a corner (m). */
+  apart: 1.1,
   run: 3.4,
 };
 
@@ -59,6 +67,10 @@ export type Shooter = {
   /** When the peek (the tell) started. */
   peekT: number;
   friendsDown: number;
+  /** How often he leaned out and saw nobody: after the second time he comes looking. */
+  lost?: number;
+  /** He has seen that they are on two sides of him. */
+  flanked?: true;
 };
 
 const covers = new WeakMap<Level, Vec3[]>();
@@ -101,6 +113,10 @@ function hidden(world: World, p: Vec3): boolean {
 /** The nearest hidden spot, optionally closer to the officer than `closerThan`. */
 function pickCover(world: World, from: Vec3, closerThan = Infinity): Vec3 | null {
   const o = world.officer.pos;
+  // One man to a corner: two behind the same car would stand in each other.
+  const taken = allSuspects(world).flatMap((x) =>
+    x !== world.driver && x.shooter?.cover && x.state === 'armed' ? [x.shooter.cover, x.pos] : [],
+  );
   let best: Vec3 | null = null;
   let bestD = Infinity;
   for (const c of coverPoints(world.level)) {
@@ -108,7 +124,7 @@ function pickCover(world: World, from: Vec3, closerThan = Infinity): Vec3 | null
     if (d > SHOOT.coverRange) continue;
     const toOfficer = dist2d(c, o);
     if (toOfficer < 4 || toOfficer >= closerThan) continue;
-    if (d >= bestD || !hidden(world, c)) continue;
+    if (d >= bestD || taken.some((p) => dist2d(p, c) < SHOOT.apart) || !hidden(world, c)) continue;
     best = c;
     bestD = d;
   }
@@ -191,6 +207,19 @@ function downCount(world: World): number {
   return all.filter((x) => x.state === 'down' || x.state === 'cuffed').length;
 }
 
+/** Two officers who can both see him, from different sides: that is what splitting up is for. */
+function flanked(world: World, d: Driver): boolean {
+  if (world.officers.length < 2) return false;
+  const at = onDuty(world).flatMap((o) =>
+    dist2d(o.pos, d.pos) < SHOOT.flankNear && lineOfSight(world, above(world, d.pos, CHEST_Y), eyeOf(o))
+      ? [Math.atan2(o.pos.x - d.pos.x, o.pos.z - d.pos.z)]
+      : [],
+  );
+  return at.some((a) =>
+    at.some((b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) > SHOOT.flankAngle),
+  );
+}
+
 export type ShooterOut = { pose: Pose; yaw: number; moved?: boolean };
 
 /**
@@ -213,6 +242,11 @@ export function shooterTick(world: World, faceYaw: number, fire: (w: World) => v
     s.friendsDown = down;
     driverSay(world, "Man down! This ain't worth it!", true);
   }
+  if (!s.flanked && flanked(world, d)) {
+    s.flanked = true;
+    s.nerve -= SHOOT.flanked;
+    driverSay(world, world.rng.pick(SHOOTER_FLANKED), true);
+  }
   if (s.nerve <= 0) {
     driverSay(world, world.rng.pick(["I'm done! I'm done!", "Don't shoot! I give up!"]), true);
     dropGun(world);
@@ -230,6 +264,17 @@ export function shooterTick(world: World, faceYaw: number, fire: (w: World) => v
   switch (s.phase) {
     case 'toCover':
     case 'advance': {
+      if ((s.lost ?? 0) > 1) {
+        // Nobody comes to him, so he goes to them: right up to where they are.
+        if (o.alive && !lineOfSight(world, above(world, d.pos, CHEST_Y), eyeOf(o)))
+          return { pose: POSES.run, yaw: chase(world, o.pos, SHOOT.run), moved: true };
+        delete s.lost;
+        // He fights from here, unless one of the others is already standing on the spot.
+        const crowded = allSuspects(world).some(
+          (x) => x !== d && x.gunOut && dist2d(x.pos, d.pos) < SHOOT.apart,
+        );
+        s.cover = crowded ? null : { ...d.pos };
+      }
       s.cover ??= pickCover(world, d.pos, s.phase === 'advance' ? dist2d(d.pos, o.pos) - 2 : Infinity);
       if (!s.cover) {
         // Nowhere to hide: stand and fight in the open (the old behaviour, with the same tell).
@@ -258,7 +303,7 @@ export function shooterTick(world: World, faceYaw: number, fire: (w: World) => v
         t >= s.until &&
         mayAdvance(world, d) &&
         busy &&
-        dist2d(d.pos, o.pos) > 7 &&
+        (dist2d(d.pos, o.pos) > 7 || (s.lost ?? 0) > 1) &&
         world.rng.next() < 0.35
       ) {
         s.phase = 'advance';
@@ -275,6 +320,18 @@ export function shooterTick(world: World, faceYaw: number, fire: (w: World) => v
       return { pose: POSES.aim, yaw: faceYaw };
     }
     case 'peek': {
+      // He can't get to that spot, or there is nobody to see from it: he doesn't stand there for good.
+      if (
+        t - s.peekT > SHOOT.stale &&
+        !d.burst &&
+        (dist2d(d.pos, s.peekAt!) > 0.2 || !lineOfSight(world, above(world, d.pos, CHEST_Y), eyeOf(o)))
+      ) {
+        s.phase = 'inCover';
+        s.cover = { ...d.pos };
+        s.until = t;
+        s.lost = (s.lost ?? 0) + 1;
+        return { pose: POSES.kneel, yaw: faceYaw };
+      }
       if (dist2d(d.pos, s.peekAt!) > 0.2) {
         chase(world, s.peekAt!, 2.2);
         return { pose: POSES.aim, yaw: faceYaw, moved: true };

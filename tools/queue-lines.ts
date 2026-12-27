@@ -1,11 +1,12 @@
 /**
  * Puts what a call says for the first time on the recording list: `npx tsx tools/queue-lines.ts bar-fight`.
- * Reads the call's scenes and its `crew` lines, and adds each one that has no clip and is on no list yet to
+ * Reads the call's scenes, its `crew` lines and the lines in the game's own code, and adds each one that has no clip and is on no list yet to
  * content/voices (lines.json, LINES.md, waiting.json) and to the studio's next batch. Safe to run again.
  * The whole listing, replies made up while playing included, is still `npm run voices` (slow).
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { buildCatalog, IncidentSchema, lineKey } from '../packages/shared/src/index';
+import { spokenInCode } from './spoken';
 import { contentFolder } from '../packages/sim/test/content';
 
 type Line = { voice: string; key: string; text: string; slots?: string[] };
@@ -28,7 +29,7 @@ const cast = readFileSync('tools/voice-studio/voices.json', 'utf8');
 const batch = read<{ lines: { call: string; who: string; k: string; t: string }[] }>(BATCH);
 let md = readFileSync(`${V}LINES.md`, 'utf8');
 
-const said: [string, string][] = [];
+const said: [string, string, boolean?][] = [];
 const add = (who: string, words: unknown) => {
   for (const t of [words].flat() as string[])
     if (typeof t === 'string' && !t.includes('{')) said.push([who, t]);
@@ -49,15 +50,21 @@ for (const s of inc.crew?.sneaks ?? []) {
   if (s.gone) add(s.gone.who, s.gone.text);
 }
 
+// Lines written in the game's own code are anybody's, so they go under the shared voices.
+// (The medics and the fire crew have voices, and a list, of their own.)
+if (!existsSync(real))
+  for (const l of spokenInCode('packages/sim/src'))
+    if (['officer', 'dispatch', 'driver', 'civilian'].includes(l.voice)) said.push([l.voice, l.text, true]);
+
 let fresh = 0;
-for (const [who, text] of said) {
+for (const [who, text, shared] of said) {
   const voice = ['officer', 'dispatch', 'driver'].includes(who)
     ? who
     : /^extra\d$/.test(who)
       ? 'driver'
       : 'civilian';
   // Somebody without a voice of their own talks in the shared one.
-  const own = voice === 'driver' || (voice === 'civilian' && cast.includes(`"b-${id}-${who}"`));
+  const own = !shared && (voice === 'driver' || (voice === 'civilian' && cast.includes(`"b-${id}-${who}"`)));
   const key = lineKey(text);
   const full = `${voice}/${key}`;
   const slot = own ? `${id}/${who}` : undefined;
@@ -92,7 +99,7 @@ for (const [who, text] of said) {
   }
   const by = own ? (voice === 'driver' ? `s-${id}` : `b-${id}-${who}`) : voice;
   if (!have && !batch.lines.some((l) => l.k === full && l.who === by))
-    batch.lines.unshift({ call: by === 'civilian' ? 'shared' : id, who: by, k: full, t: text });
+    batch.lines.unshift({ call: by === voice ? 'shared' : id, who: by, k: full, t: text });
 }
 write(`${V}lines.json`, lines);
 writeFileSync(`${V}LINES.md`, md);
