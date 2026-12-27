@@ -6,6 +6,7 @@ import { Batch, quadGeo, type Frame } from './batch';
 import { fuelPump } from './pumpKit';
 import { dressShop, windowFrame, type Busy } from './shopDress';
 import { paintTexture, signTexture, stripeTexture } from './signKit';
+import { stillCar } from './stillCars';
 import { toon, toonUnique } from './style';
 import { litLevel } from './timeOfDay';
 import {
@@ -57,7 +58,6 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
     emissiveIntensity: 0.35,
   });
   const boards = toon(0x8a6c4a);
-  const headOn = toonUnique({ color: 0xfff6d8, emissive: 0xfff2c0, emissiveIntensity: 2, raw: true });
   const bulb = toonUnique({ color: 0xffe0a0, emissive: 0xffc870, emissiveIntensity: 2.4, raw: true });
   const flagGeo = new THREE.BufferGeometry().setFromPoints([
     new THREE.Vector3(0, 0.18, -0.2),
@@ -438,43 +438,22 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
       case 'cruiser':
       case 'parked':
       case 'wreck': {
-        // A parked car as plain merged boxes (a full car model costs about 70 draw calls).
-        const wreck = lm.kind === 'wreck';
-        const paint = toon(lm.color ?? 0x1e2230);
-        const tilt = wreck ? 0.05 : 0;
-        b.add(paint, new THREE.BoxGeometry(1.84, 0.62, 4.6), 0, 0.62, 0, { frame: f, rz: tilt });
-        b.add(paint, new THREE.BoxGeometry(1.6, 0.52, 2.3), 0, 1.18, -0.2, {
-          frame: f,
-          rz: tilt,
-          rx: wreck ? 0.04 : 0,
-        });
-        b.add(glassDark, new THREE.BoxGeometry(1.64, 0.36, 2.0), 0, 1.2, -0.2, { frame: f, rz: tilt });
-        if (lm.text && lm.text !== 'police') {
-          // A price on the windscreen, readable from the side the car is parked toward.
-          board(lm.text, 0xfff0a0, 1.3, 0.42, f, 0.82, 1.2, -0.2);
+        const police = lm.text === 'police';
+        const price = police ? undefined : lm.text;
+        // The same body every time for the same car.
+        const type = (['sedan', 'hatch', 'pickup'] as const)[
+          Math.abs(Math.round(at.x * 7 + at.z * 3 + (lm.color ?? 0))) % 3
+        ]!;
+        stillCar(b, f, {
+          color: lm.color ?? 0x1e2230,
+          type: police ? 'sedan' : type,
+          police,
+          wreck: lm.kind === 'wreck',
           // The cursed free car keeps its headlights on.
-          if (/CURSED/.test(lm.text))
-            for (const x of [-0.6, 0.6])
-              b.add(headOn, new THREE.BoxGeometry(0.4, 0.18, 0.06), x, 0.78, 2.31, { frame: f });
-        }
-        if (lm.text === 'police') {
-          b.add(toon(0xf2f2ee), new THREE.BoxGeometry(1.88, 0.4, 1.9), 0, 0.66, -0.1, { frame: f, rz: tilt });
-          b.add(toon(0xd02a2a), new THREE.BoxGeometry(0.6, 0.12, 0.3), -0.32, 1.5, -0.2, { frame: f });
-          b.add(toon(0x2a52d0), new THREE.BoxGeometry(0.6, 0.12, 0.3), 0.32, 1.5, -0.2, { frame: f });
-        }
-        for (const [sx, sz] of [
-          [1, 1.45],
-          [-1, 1.45],
-          [1, -1.45],
-          [-1, -1.45],
-        ] as const) {
-          if (wreck && sx === 1 && sz > 0) continue;
-          b.add(dark, new THREE.CylinderGeometry(0.34, 0.34, 0.24, 10), sx * 0.84, 0.34, sz, {
-            frame: f,
-            rz: Math.PI / 2,
-          });
-        }
-        if (wreck) b.box(toon(0x6a6a6a), 0.4, 0.3, 0.5, 0.7, 0.15, 1.45, f);
+          headOn: /CURSED/.test(price ?? ''),
+        });
+        // A price in the window, readable from the side the car is parked toward.
+        if (price) board(price, 0xfff0a0, 1.3, 0.42, f, 0.9, 1.22, -0.2);
         break;
       }
       case 'tubeman': {
