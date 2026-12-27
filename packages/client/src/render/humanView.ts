@@ -1,4 +1,5 @@
 import type { Feet } from './sculpt/palette';
+import { plant } from './underfoot';
 import { drapeFlap } from './apron';
 import { drapeSkirt, LAID } from './skirt';
 import { copyHoles, isCloth, mendCloth, pierce } from './clothHoles';
@@ -312,6 +313,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   const LL = leg(1);
   const RL = leg(-1);
   const legs = [LL, RL];
+  plant(root, { knees: [LL.knee, RL.knee], hips, neck });
   const pivots: Record<PivotName, THREE.Object3D> = {
     root,
     hips,
