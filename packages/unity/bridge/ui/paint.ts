@@ -643,7 +643,7 @@ function area(b: Box, [x, y, w, h]: Rect): void {
 /** The number before a line of a list, or the little arrow of something that folds open. */
 function marker(b: Box): void {
   const kind = b.s['list-style-type'];
-  const line = b.y + (b.base ?? tall(b.s).up);
+  const line = b.y + (b.first ?? b.base ?? tall(b.s).up);
   if (kind === 'decimal') {
     const all = b.up?.el?.children.filter((e) => e.tag === 'li') ?? [];
     const text = `${all.indexOf(b.el!) + 1}. `;
