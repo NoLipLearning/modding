@@ -48,6 +48,7 @@ import { armClear, clearArms } from './armClear';
 import { bagHold, clearBag } from './bagClear';
 import { createFold } from './foldArms';
 import { HELD_AT, HELD_SIZE, WHEEL_WRISTS } from './grips';
+import { secondHand } from './secondHand';
 import { createPersonHands, FEM, type HandUse } from './personHands';
 import { createBodyActing } from './bodyActing';
 import { createSteps, SHIN } from './steps';
@@ -1183,6 +1184,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       [L, R].forEach((a, i) => {
         if (wheel[i]) a.hand.quaternion.copy(WHEEL_WRISTS[i]!);
       });
+      const two = free || driving || gun.visible || knife.visible ? undefined : carry.inBoth();
+      const both = two ? secondHand(L, two.kind, two.spot, handSize()) > 0.5 : false;
       const mine = !(character && wantCharacter);
       carry.phone(phone.visible);
       const hold = gun.visible ? 'gun' : knife.visible ? 'knife' : carry.kind();
@@ -1193,6 +1196,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
           ...(hold ? { hold } : {}),
           ...(net ? { doing: [inNet(t, 0), inNet(t, 1)] as const } : doing ? { doing } : {}),
           wheel,
+          both,
           bent: [Math.abs(L.el.rotation.x), Math.abs(R.el.rotation.x)],
         },
         mine,

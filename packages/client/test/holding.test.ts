@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { posed, type JointName } from '@ci/sim';
+import { crewPose, posed, type JointName } from '@ci/sim';
 import { digitsLayout } from '../src/render/handRig';
 import { HOLD_KINDS } from '../src/render/carryKit';
 import { GRIPS } from '../src/render/grips';
@@ -66,6 +66,12 @@ function holding(kind: string, sex: 'm' | 'f' = 'm') {
   }
 }
 
+const meshesIn = (o: THREE.Object3D) => {
+  const all: THREE.Mesh[] = [];
+  o.traverse((m) => void ((m as THREE.Mesh).isMesh && all.push(m as THREE.Mesh)));
+  return all;
+};
+
 const settle = (h: Person, pose: readonly number[], folded: 'foldArms' | 'hugSelf') => {
   for (let i = 0; i < 60; i++)
     h.applyLivePose([...pose], {
@@ -95,6 +101,46 @@ describe('holding things and folding arms', () => {
       if (GRIPS[kind]!.as === 'bar') expect(h.touch(1)).toBeLessThan(0.02);
     },
   );
+
+  // Eric, Dec 27: "items people hold and how they hold them". The left hand floated beside a long gun, and went
+  // through the water in a bucket.
+  describe('what takes two hands is in both', () => {
+    const BUCKET = crewPose('bucketRun', 0.4);
+    it.each(['shotgun', 'rifle', 'lmg', 'bucket'].flatMap((k) => [[k, 'm'] as const, [k, 'f'] as const]))(
+      'the left hand is on the %s (%s)',
+      (kind, sex) => {
+        const h = person(sex);
+        h.carry.hold(kind);
+        for (let i = 0; i < 60; i++) {
+          h.applyPose(kind === 'bucket' ? BUCKET : posed({ arms: 'free', hold: kind, busy: false }, 0.5));
+          h.update(i / 30);
+        }
+        h.root.updateMatrixWorld(true);
+        // A finger's width out from the palm, straight away from it: the thing is there.
+        const { spot } = h.carry.inBoth()!;
+        const palm = new THREE.Vector3(-0.03, -0.18, 0).applyMatrix4(h.pivots.handL!.matrixWorld);
+        const near = Math.min(
+          ...meshesIn(spot).map((m) => {
+            const at = m.worldToLocal(palm.clone());
+            m.geometry.computeBoundingBox();
+            return m.geometry.boundingBox!.distanceToPoint(at) * m.getWorldScale(new THREE.Vector3()).x;
+          }),
+        );
+        expect(near).toBeLessThan(0.03);
+        // The wrist is where the arm ends: nothing was stretched.
+        expect(h.pivots.handL!.position.length()).toBeCloseTo(0.209, 3);
+      },
+    );
+    it('lets go when the arms are somewhere else', () => {
+      const h = person();
+      h.carry.hold('shotgun');
+      const arms = posed({ arms: 'handsBack' }, 0.5);
+      h.applyPose(arms);
+      const was = h.pivots.shoulderL!.quaternion.clone();
+      h.update(1);
+      expect(h.pivots.shoulderL!.quaternion.angleTo(was)).toBeLessThan(1e-6);
+    });
+  });
 
   // Eric, Dec 23: "make sure animations fluid". Things used to pop in and out of the hand in one frame.
   describe('what is held never jumps', () => {

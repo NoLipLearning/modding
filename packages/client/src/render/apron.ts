@@ -63,7 +63,12 @@ export function drapeFlap(flap: THREE.Mesh, legs: readonly { hip: THREE.Object3D
       dz += share * z;
       down += share * (d + cloth);
     }
-    p.setXYZ(i, x, FLAP.long / 2 - down, rest.getZ(i) + dz);
+    // Laid flat over a lap it was a stiff board: it falls at both sides of the thighs and sinks between them.
+    const flat = Math.min(1, dz / 0.3);
+    const side = Math.max(0, Math.abs(x) - 0.11);
+    const gap = Math.max(0, 1 - Math.abs(x) / 0.09);
+    const sag = flat * (side * 1.1 + 0.022 * gap * gap * (3 - 2 * gap));
+    p.setXYZ(i, x * (1 - 0.6 * flat * (side / 0.17)), FLAP.long / 2 - down - sag, rest.getZ(i) + dz);
   }
   p.needsUpdate = true;
   g.computeVertexNormals();

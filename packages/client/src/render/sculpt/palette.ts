@@ -152,11 +152,12 @@ export type SculptColors = {
 };
 
 const isBlue = (hex: number) => (hex & 255) > ((hex >> 16) & 255) * 1.15;
-/** Blue trousers are jeans, unless what goes with them says otherwise. */
+/** Blue trousers are jeans, unless what goes with them says otherwise: scrubs are the same blue all over. */
 export const jeans = (c: SculptColors): boolean =>
   !c.vest &&
   !!c.outfit &&
   !['suit', 'bartender', 'robe', 'jogger', 'turnout', 'medic'].includes(c.outfit) &&
+  c.bottom !== c.top &&
   isBlue(c.bottom);
 
 /** Multiplies each colour channel by `f` (below 1 darkens). */

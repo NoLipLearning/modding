@@ -157,6 +157,27 @@ function clearOf(p: THREE.Vector3, { from, to, r }: Bone, hug: number, off: numb
 }
 
 /**
+ * Evens the folds out round each ring: where one leg's share ends and the other's begins the hem came to ragged
+ * points on somebody sitting. Only as much as the cloth has moved: hanging straight it keeps its own folds.
+ */
+function even(pos: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, rest: typeof pos): void {
+  const w = ROUND + 1;
+  for (let pass = 0; pass < 2; pass++)
+    for (let r = 0; r < pos.count; r += w) {
+      for (let k = 0; k < ROUND; k++) ring[k]!.fromBufferAttribute(pos, r + k);
+      for (let k = 0; k < ROUND; k++) {
+        const here = ring[k]!;
+        a.addVectors(ring[(k + 1) % ROUND]!, ring[(k + ROUND - 1) % ROUND]!).multiplyScalar(0.5);
+        const moved = b.fromBufferAttribute(rest, r + k).distanceTo(here);
+        a.lerpVectors(here, a, 0.35 * step(moved, 0.05, 0.2));
+        pos.setXYZ(r + k, a.x, a.y, a.z);
+        if (!k) pos.setXYZ(r + ROUND, a.x, a.y, a.z);
+      }
+    }
+}
+const ring = Array.from({ length: ROUND }, () => new THREE.Vector3());
+
+/**
  * Lays the skirt over the legs. Each spot goes with the thigh beside it, and below the knee with the shin; the
  * cloth between them is stretched from one leg to the other, as over a lap. Nothing of it ends up inside a leg.
  */
@@ -213,6 +234,7 @@ export function drapeSkirt(skirt: THREE.Mesh, legs: readonly Leg[]): void {
     });
     pos.setXYZ(i, p2.x / scale.x, p2.y / scale.y, p2.z / scale.z);
   }
+  even(pos, rest);
   pos.needsUpdate = true;
   smooth(g);
   g.computeBoundingSphere();
