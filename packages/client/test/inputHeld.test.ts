@@ -30,7 +30,7 @@ function fakePage() {
   );
   const key = (type: 'keydown' | 'keyup', code: string) =>
     win.dispatchEvent(Object.assign(new Event(type), { code, repeat: false }));
-  return { input, key, win };
+  return { input, key, win, doc, canvas };
 }
 
 describe('keys held when the game stops listening', () => {
@@ -82,6 +82,31 @@ describe('the click on Play', () => {
     expect(input.build()).toMatchObject({ yaw: 1, pitch: 0 });
     // The mouse was never caught (an embedded page): it aims freely soon after.
     for (let i = 0; i < 10; i++) input.tick(0.05);
+    move(-10, 0);
+    expect(input.build().yaw).toBeCloseTo(1.022);
+  });
+  it('the jump of the mouse to the middle of the screen as the browser catches it does not turn the view', () => {
+    const { input, win, doc, canvas } = fakePage();
+    const move = (movementX: number, movementY: number) =>
+      win.dispatchEvent(Object.assign(new Event('mousemove'), { movementX, movementY }));
+    const caught = () => {
+      Object.assign(doc, { pointerLockElement: canvas });
+      doc.dispatchEvent(new Event('pointerlockchange'));
+    };
+    input.begin(1);
+    // From the Play button to the middle of the picture, told only once the mouse is caught.
+    caught();
+    move(297, 127);
+    expect(input.build()).toMatchObject({ yaw: 1, pitch: 0 });
+    // The same from a browser that takes its time.
+    Object.assign(doc, { pointerLockElement: null });
+    input.begin(1);
+    for (let i = 0; i < 20; i++) input.tick(0.05);
+    caught();
+    move(297, 127);
+    expect(input.build()).toMatchObject({ yaw: 1, pitch: 0 });
+    // A moment later the mouse is the player's.
+    for (let i = 0; i < 10; i++) input.tick(1 / 60);
     move(-10, 0);
     expect(input.build().yaw).toBeCloseTo(1.022);
   });
