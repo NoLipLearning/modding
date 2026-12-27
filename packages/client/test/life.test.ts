@@ -120,3 +120,18 @@ describe('talking', () => {
     expect(said.at(-1)!).toBeCloseTo(quiet.at(-1)!, 2);
   });
 });
+
+test('the head does not snap back when there is something to look at halfway through a turn', () => {
+  const life = createLife(1);
+  let was = 0;
+  let worst = 0;
+  for (let t = 0; t < 2; t += 1 / 60) {
+    const yaw = Math.max(0, Math.min(1.5, (t - 0.5) * 6));
+    const lookAt = t > 0.65 ? { x: Math.sin(yaw) * 3, z: Math.cos(yaw) * 3 } : null;
+    const head = life.apply(POSE, { ...at(t), yaw, lookAt })[5]!;
+    if (t > 0.1) worst = Math.max(worst, Math.abs(head - was));
+    was = head;
+  }
+  // A picture: 0.1 is about 6 degrees. Medics did 20 (Dec 27).
+  expect(worst).toBeLessThan(0.1);
+});

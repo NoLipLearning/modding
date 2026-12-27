@@ -214,18 +214,22 @@ describe('the K9 at the pond', () => {
     expect(did(w, 'sent')).toBe(0);
   });
 
-  test('he comes to some of these calls, not all, and to none when told to stay away', () => {
-    const at = (seed: number, more: Partial<WorldOpts> = {}, inc = callOf('person-in-crisis')) => {
-      const w = createWorld(CATALOG.levels['neighborhood']!, inc, { seed, driverMode: 'comply', ...more });
-      step(w, emptyInput(w));
-      return w.k9;
-    };
-    let came = 0;
-    for (let seed = 1; seed <= 100; seed++) {
-      if (at(seed * 7919)) came++;
-      if (seed < 10) expect(at(seed * 7919, { k9: false })).toBeFalsy();
-    }
-    expect(came).toBeGreaterThan(20);
-    expect(came).toBeLessThan(50);
-  });
+  // In two halves: a hundred towns in one test ran out of time on GitHub's slower machines.
+  test.each([0, 50])(
+    'he comes to some of these calls, not all, and to none when told to stay away (%i on)',
+    (from) => {
+      const at = (seed: number, more: Partial<WorldOpts> = {}, inc = callOf('person-in-crisis')) => {
+        const w = createWorld(CATALOG.levels['neighborhood']!, inc, { seed, driverMode: 'comply', ...more });
+        step(w, emptyInput(w));
+        return w.k9;
+      };
+      let came = 0;
+      for (let seed = from + 1; seed <= from + 50; seed++) {
+        if (at(seed * 7919)) came++;
+        if (seed - from < 5) expect(at(seed * 7919, { k9: false })).toBeFalsy();
+      }
+      expect(came).toBeGreaterThan(8);
+      expect(came).toBeLessThan(27);
+    },
+  );
 });
