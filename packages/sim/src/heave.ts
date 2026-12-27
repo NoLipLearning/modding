@@ -38,7 +38,14 @@ export function takeHold(w: World, c: SceneChoice, by: number, at: Vec3): boolea
   if (h.on.includes(by) || dist2d(w.officers[by]!.pos, at) >= HEAVE.reach) return false;
   h.on.push(by);
   const of = onDuty(w).length;
-  w.events.push({ t: w.t, type: 'heave', n: h.on.length, of, ...(by > 0 ? { oi: by } : {}) });
+  w.events.push({
+    t: w.t,
+    type: 'heave',
+    n: h.on.length,
+    of,
+    at: { x: at.x, z: at.z },
+    ...(by > 0 ? { oi: by } : {}),
+  });
   const line = c.together![h.on.length - 2];
   if (line) h.owed = line;
   return h.on.length >= of;

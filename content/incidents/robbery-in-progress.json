@@ -45,6 +45,14 @@
   },
   "endings": [
     {
+      "id": "ray",
+      "name": "Four for Three",
+      "text": "The fourth man was arrested at the scene, with tacos. He had come back for his friends. He had been texted.",
+      "when": {
+        "flag": "rayCaught"
+      }
+    },
+    {
       "id": "cuffed",
       "name": "Three for Three",
       "text": "They got sixty-one dollars. A fourth man was arrested at his sister's.",
@@ -154,6 +162,28 @@
         "skin": 14262908,
         "sex": "f"
       }
+    },
+    {
+      "id": "ray",
+      "name": "Ray",
+      "sex": "m",
+      "start": "backYard",
+      "exit": "storeExit",
+      "odds": {
+        "calm": 1
+      },
+      "asHappened": "calm",
+      "until": "rayComing",
+      "look": {
+        "skin": 13012838,
+        "top": 8032090,
+        "bottom": 3817292,
+        "hair": 2759956,
+        "sex": "m",
+        "hairdo": "curly",
+        "hat": "cap"
+      },
+      "say": ["They said they were good.", "It's getting cold."]
     }
   ],
   "objectives": [
@@ -178,13 +208,29 @@
       }
     },
     {
+      "id": "window",
+      "text": "One of you: get to the front window",
+      "optional": true,
+      "if": "coop",
+      "done": {
+        "flag": "atWindow"
+      }
+    },
+    {
       "id": "victim-clerk",
       "text": "Get the clerk out of the store",
       "done": {
-        "event": "civilianLeft",
-        "where": {
-          "id": "clerk"
-        }
+        "any": [
+          {
+            "event": "civilianLeft",
+            "where": {
+              "id": "clerk"
+            }
+          },
+          {
+            "flag": "clerkGo"
+          }
+        ]
       },
       "failed": {
         "event": "civilianHit",
@@ -244,6 +290,15 @@
       "optional": true
     },
     {
+      "id": "ray",
+      "text": "Ray is on his way back. Wait for him",
+      "optional": true,
+      "now": "rayComing",
+      "done": {
+        "flag": "rayCaught"
+      }
+    },
+    {
       "id": "home",
       "text": "Go home safe",
       "done": {
@@ -283,6 +338,46 @@
       "do": [
         {
           "radio": "Fourteen's two minutes out."
+        }
+      ]
+    },
+    {
+      "id": "window",
+      "when": {
+        "near": "slush",
+        "radius": 2.2
+      },
+      "do": [
+        {
+          "flag": "atWindow"
+        }
+      ]
+    },
+    {
+      "id": "clerkOut",
+      "when": {
+        "flag": "clerkGo"
+      },
+      "do": [
+        {
+          "send": "clerk"
+        }
+      ]
+    },
+    {
+      "id": "rayBack",
+      "when": {
+        "flag": "rayComing"
+      },
+      "do": [
+        {
+          "act": {
+            "who": "ray",
+            "do": "walk",
+            "to": "driver",
+            "stop": 2.2,
+            "pace": 3.4
+          }
         }
       ]
     }
@@ -532,6 +627,209 @@
       ]
     },
     {
+      "id": "window",
+      "within": 60,
+      "when": {
+        "flag": "atWindow"
+      },
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "if": ["atWindow", "!cuffed", "!down"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "extra2",
+              "say": "There's one at the window!",
+              "acting": "panicked, outThere"
+            },
+            {
+              "who": "driver",
+              "say": "How many of them are there?",
+              "acting": "furious, scan"
+            },
+            {
+              "who": "extra2",
+              "say": "They're waving.",
+              "acting": "confused"
+            },
+            {
+              "who": "driver",
+              "say": "Don't wave back!",
+              "acting": "yelling, chop"
+            },
+            {
+              "wait": 0.8
+            },
+            {
+              "who": "extra2",
+              "say": "I already did.",
+              "acting": "embarrassed"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "under",
+      "with": "clerk",
+      "within": 2.9,
+      "when": {
+        "not": {
+          "flag": "clerkGo"
+        }
+      },
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "beside": ["!clerkGo"],
+      "if": ["!clerkGo"],
+      "start": "start",
+      "acted": true,
+      "away": {
+        "dist": 7,
+        "lines": ["Are you leaving?"]
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Are you hurt?",
+                "next": "hurt",
+                "say": "Are you hurt?",
+                "acting": "clerk:trembling"
+              },
+              {
+                "label": "How many are there?",
+                "next": "many",
+                "say": "How many are there?",
+                "acting": "clerk:remembering"
+              },
+              {
+                "label": "Come on. Stay low",
+                "next": "come",
+                "say": "Come on. Stay low.",
+                "acting": "clerk:frozen"
+              }
+            ]
+          }
+        },
+        {
+          "id": "hurt",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "No. No, I just live down here now.",
+              "acting": "trembling"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "many",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "Three. And Ray, but he's in the car.",
+              "acting": "remembering"
+            },
+            {
+              "who": "officer",
+              "say": "You know him?"
+            },
+            {
+              "who": "clerk",
+              "say": "He comes in every day. He gets the blue slush. He said hi to me, in the mask.",
+              "acting": "disbelief, openUp@in the mask"
+            },
+            {
+              "flag": "knowsRay"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "come",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "I can't leave the register. I already got written up.",
+              "acting": "dreading"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "They took the register",
+                "next": "took",
+                "say": "Ma'am, they're taking the register.",
+                "acting": "clerk:stunned"
+              },
+              {
+                "label": "I'll watch it",
+                "next": "watch",
+                "say": "I'll watch the register.",
+                "acting": "clerk:hopeful"
+              },
+              {
+                "label": "Go. Now",
+                "next": "go",
+                "say": "Go. Go now.",
+                "acting": "clerk:whoa"
+              }
+            ]
+          }
+        },
+        {
+          "id": "took",
+          "steps": [
+            {
+              "wait": 0.8
+            },
+            {
+              "who": "clerk",
+              "say": "Oh. Okay. Yeah.",
+              "acting": "lightbulb"
+            }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "watch",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "Pump four's got twelve dollars coming back.",
+              "acting": "relieved"
+            }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "go",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "If anybody calls, I'm on break.",
+              "acting": "trembling"
+            },
+            {
+              "flag": "clerkGo"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
       "id": "after",
       "within": 5,
       "if": ["cuffed"],
@@ -614,6 +912,20 @@
           "fork": {
             "choices": [
               {
+                "label": "Your phone keeps buzzing",
+                "next": "phone",
+                "say": "Your phone keeps buzzing. It's Ray.",
+                "acting": "driver:alarmed",
+                "if": ["phoneFound", "!rayComing"]
+              },
+              {
+                "label": "Who had the blue slush?",
+                "next": "slush",
+                "say": "Who had the blue slush?",
+                "acting": "driver:disbelief",
+                "if": ["slushFound", "!slushTold"]
+              },
+              {
                 "label": "You didn't have to say all that.",
                 "next": "tell",
                 "say": "You didn't have to tell me all that.",
@@ -631,6 +943,170 @@
               }
             ]
           }
+        },
+        {
+          "id": "slush",
+          "steps": [
+            {
+              "flag": "slushTold"
+            },
+            {
+              "who": "driver",
+              "say": "That's Ray's. We're robbing the place and he goes, hang on, I'm gonna get a slush.",
+              "acting": "disbelief, openUp@hang on"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "who": "driver",
+              "say": "He paid for it.",
+              "acting": "fuming"
+            }
+          ],
+          "next": "start_6"
+        },
+        {
+          "id": "start_6",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Your phone keeps buzzing",
+                "next": "phone",
+                "say": "Your phone keeps buzzing. It's Ray.",
+                "acting": "driver:alarmed",
+                "if": ["phoneFound", "!rayComing"]
+              },
+              {
+                "label": "Is anybody hurt?",
+                "next": "hurt",
+                "say": "Is anybody hurt?",
+                "acting": "driver:dreading"
+              },
+              {
+                "label": "Say nothing",
+                "next": "clerk"
+              }
+            ]
+          }
+        },
+        {
+          "id": "phone",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "What's it say?",
+              "acting": "hopeful"
+            },
+            {
+              "wait": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "It says, you guys good?"
+            },
+            {
+              "wait": 1.8
+            },
+            {
+              "who": "driver",
+              "say": "Are we good?",
+              "acting": "stunned"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "There's another one",
+                "next": "tacos",
+                "say": "There's another one. He's at the taco place.",
+                "acting": "driver:dreading"
+              },
+              {
+                "label": "Should I answer him?",
+                "next": "answer",
+                "say": "Should I answer him?",
+                "acting": "driver:lightbulb"
+              }
+            ]
+          }
+        },
+        {
+          "id": "tacos",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "He left us in a shootout and he went to get tacos?",
+              "acting": "furious, fling@tacos"
+            },
+            {
+              "who": "officer",
+              "say": "He wants to know if you want anything."
+            },
+            {
+              "wait": 1.6
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "What do I tell him?",
+                "next": "answer",
+                "say": "What do I tell him?",
+                "acting": "driver:smug"
+              },
+              {
+                "label": "Do you?",
+                "next": "want",
+                "say": "Do you want anything?",
+                "acting": "driver:embarrassed"
+              }
+            ]
+          }
+        },
+        {
+          "id": "want",
+          "steps": [
+            {
+              "wait": 1.2
+            },
+            {
+              "who": "driver",
+              "say": "Number four. No onions.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "answer"
+        },
+        {
+          "id": "answer",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Tell him we're good. Tell him come back.",
+              "acting": "smug, slowNod@come back"
+            },
+            {
+              "wait": 1.4
+            },
+            {
+              "who": "officer",
+              "say": "He sent a thumbs up."
+            },
+            {
+              "flag": "rayComing"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "who": "driver",
+              "say": "I hate that guy.",
+              "acting": "deadpan"
+            }
+          ],
+          "next": "clerk"
         },
         {
           "id": "tell",
@@ -660,19 +1136,19 @@
             {
               "who": "clerk",
               "say": "Can I get up?",
-              "if": "!apart:clerk,officer,16",
+              "if": ["!clerkGo", "!apart:clerk,officer,16"],
               "acting": "trembling, scan"
             },
             {
               "who": "officer",
               "say": "Not yet.",
-              "if": "!apart:clerk,officer,16",
+              "if": ["!clerkGo", "!apart:clerk,officer,16"],
               "acting": "clerk:frozen"
             },
             {
               "who": "clerk",
               "say": "Okay. Tell me when.",
-              "if": "!apart:clerk,officer,16",
+              "if": ["!clerkGo", "!apart:clerk,officer,16"],
               "acting": "frozen, nods"
             }
           ],
@@ -686,13 +1162,262 @@
         "dist": 9,
         "lines": ["Hey! Are you just leaving me here?"]
       }
+    },
+    {
+      "id": "rayBack",
+      "with": "ray",
+      "within": 4,
+      "when": {
+        "flag": "rayComing"
+      },
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "beside": ["rayComing", "!rayCaught"],
+      "if": ["rayComing", "!rayCaught"],
+      "start": "start",
+      "acted": true,
+      "away": {
+        "dist": 9,
+        "lines": ["Guys? It's getting cold."]
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "who": "ray",
+              "say": "Okay, who had the number four?",
+              "acting": "goofy, give"
+            },
+            {
+              "wait": 1.8
+            },
+            {
+              "who": "ray",
+              "say": "Oh.",
+              "acting": "caught"
+            },
+            {
+              "who": "ray",
+              "say": "I only got enough for three. How many of you are there?",
+              "acting": "embarrassed, count@How many",
+              "if": "crew3"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Are you Ray?",
+                "next": "no",
+                "say": "Are you Ray?",
+                "acting": "ray:evasive"
+              },
+              {
+                "label": "What's in the bag?",
+                "next": "bag",
+                "say": "What's in the bag?",
+                "acting": "ray:hopeful"
+              },
+              {
+                "label": "Hi, Ray",
+                "next": "hi",
+                "say": "Hi, Ray.",
+                "acting": "ray:dreading"
+              }
+            ]
+          }
+        },
+        {
+          "id": "no",
+          "steps": [
+            {
+              "who": "ray",
+              "say": "No.",
+              "acting": "evasive, shake"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "who": "driver",
+              "say": "That's Ray!",
+              "acting": "yelling, chinUp",
+              "if": "!apart:ray,driver,9"
+            }
+          ],
+          "next": "take"
+        },
+        {
+          "id": "bag",
+          "steps": [
+            {
+              "who": "ray",
+              "say": "Tacos. There's an extra one, if that changes anything.",
+              "acting": "hopeful, give"
+            }
+          ],
+          "next": "take"
+        },
+        {
+          "id": "hi",
+          "steps": [
+            {
+              "who": "ray",
+              "say": "They said they were good. They sent a thumbs up.",
+              "acting": "hurt"
+            }
+          ],
+          "next": "take"
+        },
+        {
+          "id": "take",
+          "steps": [
+            {
+              "flag": "grabRay"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Grab Ray",
+                "next": "got",
+                "use": true,
+                "at": "ray",
+                "together": [
+                  "Hey! Hey, the bag! Watch the bag!",
+                  "There's sour cream in there!",
+                  "This is so many hands."
+                ]
+              },
+              {
+                "label": "Sit down, Ray",
+                "next": "sit",
+                "say": "Sit down, Ray.",
+                "acting": "ray:resigned"
+              },
+              {
+                "label": "Put the tacos down",
+                "next": "sit",
+                "say": "Put the tacos down.",
+                "acting": "ray:hurt"
+              }
+            ]
+          }
+        },
+        {
+          "id": "got",
+          "steps": [
+            {
+              "act": {
+                "who": "ray",
+                "do": "fallBack"
+              }
+            },
+            {
+              "wait": 1.6
+            },
+            {
+              "who": "ray",
+              "say": "Okay! Okay. I'm down. Is the bag okay?",
+              "acting": "dreading"
+            }
+          ],
+          "next": "end"
+        },
+        {
+          "id": "sit",
+          "steps": [
+            {
+              "act": {
+                "who": "ray",
+                "put": true
+              }
+            },
+            {
+              "act": {
+                "who": "ray",
+                "do": "sitDown"
+              }
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "who": "ray",
+              "say": "Can I eat mine?",
+              "acting": "hopeful"
+            }
+          ],
+          "next": "end"
+        },
+        {
+          "id": "end",
+          "steps": [
+            {
+              "flag": "rayCaught"
+            },
+            {
+              "who": "driver",
+              "say": "Did you get hot sauce?",
+              "acting": "deadpan",
+              "if": "!apart:ray,driver,9"
+            },
+            {
+              "who": "ray",
+              "say": "I got mild.",
+              "acting": "guilty",
+              "if": "!apart:ray,driver,9"
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "who": "driver",
+              "say": "Take him first.",
+              "acting": "fuming",
+              "if": "!apart:ray,driver,9"
+            }
+          ],
+          "done": true
+        }
+      ]
     }
   ],
   "stage": {
-    "pieces": [],
+    "pieces": [
+      {
+        "id": "phone",
+        "kind": "rayPhone",
+        "at": "counterFront",
+        "off": {
+          "x": -0.2,
+          "y": 1.0,
+          "z": 0.5
+        },
+        "rotY": 0.4
+      },
+      {
+        "id": "slush",
+        "kind": "blueSlush",
+        "at": "storeExit",
+        "off": {
+          "x": 0.7,
+          "z": -2.0
+        },
+        "rotY": 0.5
+      }
+    ],
     "people": {
       "clerk": {
         "do": "crouch"
+      },
+      "ray": {
+        "at": "backYard",
+        "off": {
+          "x": 6,
+          "z": -20
+        },
+        "to": "driver",
+        "hold": "foodBag"
       }
     }
   },
@@ -727,6 +1452,27 @@
       "shot": ["Aah! Oh, God!"],
       "hit": ["Ow! I'm just the clerk!"],
       "scared": ["Please don't, please don't, please don't."]
+    },
+    "ray": {
+      "shot": ["Aah! I just drove! I just drove the car!"],
+      "hit": ["Ow! Hey! Watch the tacos!"],
+      "scared": ["I'm just the driver! I'm just the driver!"]
     }
+  },
+  "crew": {
+    "finds": [
+      {
+        "id": "phoneFound",
+        "piece": "phone",
+        "label": "Pick up the phone",
+        "text": "Eleven texts from RAY (CAR). The first one says: u guys good?"
+      },
+      {
+        "id": "slushFound",
+        "piece": "slush",
+        "label": "Look at the slush",
+        "text": "A blue slush, still cold, and a receipt. Somebody parked here, and then somebody left."
+      }
+    ]
   }
 }

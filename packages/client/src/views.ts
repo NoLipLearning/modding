@@ -2,6 +2,7 @@ import { createSwarmView, type SwarmTargets, type SwarmView } from './render/swa
 import { RAIL_TOP } from './render/railKit';
 import { act, performanceAt } from './render/expression';
 import { placeDoor } from './render/doorOff';
+import { createLiftCrew, liftPose } from './render/liftCrew';
 import { eyeState } from './render/attention';
 import * as THREE from 'three';
 import { setCarsAt, setWalls } from './render/offWalls';
@@ -637,6 +638,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     h.useCharacter(models);
   };
   const acts: (OfficerAct | undefined)[] = [];
+  const lifting = createLiftCrew();
+  const stood: ({ x: number; z: number } | undefined)[] = [];
   /** Which officer spoke last, and when each suspect was last tased. */
   let talker = 0;
   const tasedAt: number[] = [];
@@ -679,6 +682,9 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     }
     // Their own gesture says it better than the plain arm for "pointing" and "open hand".
     const arm = acts[i];
+    stood[i] = { x: o.pos.x, z: o.pos.z };
+    const has = up && !o.weapon ? lifting.place(i, o.pos, f.t, levelData.doors, f.lifted) : undefined;
+    if (has) h.root.position.set(has.x, h.root.position.y, has.z);
     const flying = up && fpvPilot(f.fpv, i) ? f.fpv : undefined;
     const hose = up && !!f.fireCrew?.held?.some((x) => x.oi === i);
     const bottle = up && !!o.bottle;
@@ -694,14 +700,16 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           : bottle
             ? crewPose('extinguish', f.t, i)
             : up
-              ? actPose(officerPose(o), plain, f.t)
+              ? has
+                ? liftPose(officerPose(o), has.w, f.t, i)
+                : actPose(officerPose(o), plain, f.t)
               : POSES.down,
       limp: o.body,
-      x: o.pos.x,
-      z: o.pos.z,
-      yaw: o.yaw + Math.PI,
+      x: has?.x ?? o.pos.x,
+      z: has?.z ?? o.pos.z,
+      yaw: has ? o.yaw + Math.PI + wrapAngle(has.yaw - o.yaw - Math.PI) * has.w : o.yaw + Math.PI,
       eyes: null,
-      armsHeld: up && (o.weapon !== 0 || hose || bottle),
+      armsHeld: up && (o.weapon !== 0 || hose || bottle || !!has),
       clasp: !!flying,
       face: up ? undefined : o.lying ? 'pain' : 'out',
       slot,
@@ -981,6 +989,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           dead: e.dead ? Math.min(was.dead, e.t) : was.dead,
         });
       } else if (e.type === 'hordeSpawn') wasHit.delete(e.id); // somebody new
+      lifting.note(e, (i) => stood[i]);
       const a = actOf(e);
       if (a) acts[a.oi] = a.act;
     },

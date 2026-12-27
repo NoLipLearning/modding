@@ -12,6 +12,8 @@ const SOURCES = import.meta.glob<string>('../src/**/*.ts', { query: '?raw', impo
  * call; on a co-op call, build the server's world and step it with the server's ticks).
  */
 const ALLOWED = new Set([
+  // Read-only: writes a pose down as a list of joint angles.
+  'pose',
   // Read-only: what is all over the lens, read from the events.
   'muckAt',
   // Read-only: the shotgun's numbers, for the ring that shows its spread.

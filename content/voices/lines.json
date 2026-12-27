@@ -774,7 +774,8 @@
   "key": "are-you-leaving-c28609",
   "text": "Are you leaving?",
   "slots": [
-   "domestic-3b/kara"
+   "domestic-3b/kara",
+   "robbery-in-progress/clerk"
   ]
  },
  {
@@ -1164,6 +1165,11 @@
   "slots": [
    "drunk-disorderly/otherMan"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "can-i-eat-mine-249d48",
+  "text": "Can I eat mine?"
  },
  {
   "voice": "civilian",
@@ -3244,6 +3250,11 @@
  },
  {
   "voice": "civilian",
+  "key": "guys-its-getting-cold-0876ad",
+  "text": "Guys? It's getting cold."
+ },
+ {
+  "voice": "civilian",
   "key": "guys-theres-no-fire-there-is-7665ef",
   "text": "Guys! There's no fire! There is no fire!",
   "slots": [
@@ -3527,6 +3538,14 @@
   "voice": "civilian",
   "key": "he-checked-in-for-one-night-036240",
   "text": "He checked in for one night in October. He's still here. He put a sign on the bathroom door."
+ },
+ {
+  "voice": "civilian",
+  "key": "he-comes-in-every-day-he-645033",
+  "text": "He comes in every day. He gets the blue slush. He said hi to me, in the mask.",
+  "slots": [
+   "robbery-in-progress/clerk"
+  ]
  },
  {
   "voice": "civilian",
@@ -6004,6 +6023,11 @@
  },
  {
   "voice": "civilian",
+  "key": "hey-hey-the-bag-watch-the-805ada",
+  "text": "Hey! Hey, the bag! Watch the bag!"
+ },
+ {
+  "voice": "civilian",
   "key": "hey-hey-watch-the-dog-e19f3c",
   "text": "Hey! Hey! Watch the dog!"
  },
@@ -6937,6 +6961,14 @@
  },
  {
   "voice": "civilian",
+  "key": "i-cant-leave-the-register-i-4efe43",
+  "text": "I can't leave the register. I already got written up.",
+  "slots": [
+   "robbery-in-progress/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "i-cant-let-go-2bfc04",
   "text": "I can't let go!",
   "slots": [
@@ -7623,6 +7655,11 @@
  },
  {
   "voice": "civilian",
+  "key": "i-got-mild-955d19",
+  "text": "I got mild."
+ },
+ {
+  "voice": "civilian",
   "key": "i-got-most-of-it-47c9e9",
   "text": "I got most of it."
  },
@@ -8264,6 +8301,11 @@
   "voice": "civilian",
   "key": "i-only-deliver-i-have-no-5ffb71",
   "text": "I only deliver. I have no opinions about any of this."
+ },
+ {
+  "voice": "civilian",
+  "key": "i-only-got-enough-for-three-c3f453",
+  "text": "I only got enough for three. How many of you are there?"
  },
  {
   "voice": "civilian",
@@ -9249,6 +9291,14 @@
   "text": "I'd vote for that.",
   "slots": [
    "drunk-disorderly/patron"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "if-anybody-calls-im-on-break-5af937",
+  "text": "If anybody calls, I'm on break.",
+  "slots": [
+   "robbery-in-progress/clerk"
   ]
  },
  {
@@ -13964,6 +14014,14 @@
  },
  {
   "voice": "civilian",
+  "key": "no-no-i-just-live-down-b32352",
+  "text": "No. No, I just live down here now.",
+  "slots": [
+   "robbery-in-progress/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "no-no-im-okay-i-just-593e20",
   "text": "No. No, I'm okay. I just wanna go home.",
   "slots": [
@@ -14528,6 +14586,11 @@
  },
  {
   "voice": "civilian",
+  "key": "oh-673439",
+  "text": "Oh."
+ },
+ {
+  "voice": "civilian",
   "key": "oh-boy-c8035e",
   "text": "Oh boy.",
   "slots": [
@@ -15046,6 +15109,14 @@
  },
  {
   "voice": "civilian",
+  "key": "oh-okay-yeah-500433",
+  "text": "Oh. Okay. Yeah.",
+  "slots": [
+   "robbery-in-progress/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "oh-right-in-the-wallet-e52e5d",
   "text": "Oh! Right in the wallet!",
   "slots": [
@@ -15321,6 +15392,11 @@
  },
  {
   "voice": "civilian",
+  "key": "okay-okay-im-down-is-the-29f43b",
+  "text": "Okay! Okay. I'm down. Is the bag okay?"
+ },
+ {
+  "voice": "civilian",
   "key": "okay-okay-im-going-im-walking-68b9a4",
   "text": "Okay. Okay, I'm going. I'm walking, though, my foot's asleep.",
   "slots": [
@@ -15440,6 +15516,11 @@
   "slots": [
    "traffic-stop/phone:dad"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "okay-who-had-the-number-four-83ddd8",
+  "text": "Okay, who had the number four?"
  },
  {
   "voice": "civilian",
@@ -16164,6 +16245,14 @@
   "text": "Pull the pin! I pulled the pin!",
   "slots": [
    "fire/8"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "pump-fours-got-twelve-dollars-coming-bdc43d",
+  "text": "Pump four's got twelve dollars coming back.",
+  "slots": [
+   "robbery-in-progress/clerk"
   ]
  },
  {
@@ -17206,6 +17295,11 @@
   "slots": [
    "fire/0"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "tacos-theres-an-extra-one-if-e7e477",
+  "text": "Tacos. There's an extra one, if that changes anything."
  },
  {
   "voice": "civilian",
@@ -19084,6 +19178,11 @@
  },
  {
   "voice": "civilian",
+  "key": "theres-sour-cream-in-there-cb7194",
+  "text": "There's sour cream in there!"
+ },
+ {
+  "voice": "civilian",
   "key": "these-are-warm-why-are-these-e12af1",
   "text": "These are warm. Why are these warm?",
   "slots": [
@@ -19200,6 +19299,11 @@
   "voice": "civilian",
   "key": "they-said-dig-nobody-said-what-034707",
   "text": "They said dig. Nobody said what for."
+ },
+ {
+  "voice": "civilian",
+  "key": "they-said-they-were-good-they-8b8d0a",
+  "text": "They said they were good. They sent a thumbs up."
  },
  {
   "voice": "civilian",
@@ -19502,6 +19606,11 @@
  },
  {
   "voice": "civilian",
+  "key": "this-is-so-many-hands-439601",
+  "text": "This is so many hands."
+ },
+ {
+  "voice": "civilian",
   "key": "this-is-the-fourth-complaint-im-5aca63",
   "text": "This is the fourth complaint. I'm on first-name terms with dispatch."
  },
@@ -19601,6 +19710,14 @@
   "slots": [
    "aftermath-drive-through/unit14",
    "report-an-officer/neighbor"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "three-and-ray-but-hes-in-91aade",
+  "text": "Three. And Ray, but he's in the car.",
+  "slots": [
+   "robbery-in-progress/clerk"
   ]
  },
  {
@@ -33270,6 +33387,14 @@
  },
  {
   "voice": "driver",
+  "key": "are-we-good-01541d",
+  "text": "Are we good?",
+  "slots": [
+   "robbery-in-progress/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "are-we-like-bonding-please-dont-c6991e",
   "text": "Are we, like, bonding? Please don't."
  },
@@ -37646,6 +37771,14 @@
  },
  {
   "voice": "driver",
+  "key": "did-you-get-hot-sauce-20711d",
+  "text": "Did you get hot sauce?",
+  "slots": [
+   "robbery-in-progress/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "did-you-get-me-bringing-it-169723",
   "text": "Did you get me bringing it in?"
  },
@@ -39007,6 +39140,14 @@
   "text": "Don't watch it. Turn it!",
   "slots": [
    "grill-incident/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "dont-wave-back-caea27",
+  "text": "Don't wave back!",
+  "slots": [
+   "robbery-in-progress/driver"
   ]
  },
  {
@@ -46215,6 +46356,14 @@
  },
  {
   "voice": "driver",
+  "key": "he-left-us-in-a-shootout-0bee69",
+  "text": "He left us in a shootout and he went to get tacos?",
+  "slots": [
+   "robbery-in-progress/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "he-left-us-man-3026ae",
   "text": "He left us, man.",
   "slots": [
@@ -46243,6 +46392,14 @@
   "voice": "driver",
   "key": "he-never-said-when-98a212",
   "text": "He never said when!"
+ },
+ {
+  "voice": "driver",
+  "key": "he-paid-for-it-88020c",
+  "text": "He paid for it.",
+  "slots": [
+   "robbery-in-progress/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -49176,6 +49333,14 @@
  },
  {
   "voice": "driver",
+  "key": "how-many-of-them-are-there-63b221",
+  "text": "How many of them are there?",
+  "slots": [
+   "robbery-in-progress/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "how-many-of-you-are-out-5dc5a3",
   "text": "How many of you are out there?",
   "slots": [
@@ -49317,6 +49482,14 @@
   "voice": "driver",
   "key": "i-aint-going-nowhere-till-you-e90528",
   "text": "I ain't going nowhere till you tell me why."
+ },
+ {
+  "voice": "driver",
+  "key": "i-already-did-d2206c",
+  "text": "I already did.",
+  "slots": [
+   "robbery-in-progress/extra2"
+  ]
  },
  {
   "voice": "driver",
@@ -52440,6 +52613,14 @@
   "text": "I hadn't had lunch yet.",
   "slots": [
    "shoplifter/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "i-hate-that-guy-e98e6f",
+  "text": "I hate that guy.",
+  "slots": [
+   "robbery-in-progress/driver"
   ]
  },
  {
@@ -79527,6 +79708,14 @@
  },
  {
   "voice": "driver",
+  "key": "number-four-no-onions-b361a3",
+  "text": "Number four. No onions.",
+  "slots": [
+   "robbery-in-progress/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "number-four-with-the-no-no-4d0a3c",
   "text": "Number four. With the, no. No, I got it. I already got it.",
   "slots": [
@@ -92151,6 +92340,14 @@
  },
  {
   "voice": "driver",
+  "key": "take-him-first-e92e6d",
+  "text": "Take him first.",
+  "slots": [
+   "robbery-in-progress/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "take-the-cake-man-take-the-57f9d6",
   "text": "Take the cake, man. Take the cake, tell her you yelled at us, everybody's happy.",
   "slots": [
@@ -92358,6 +92555,14 @@
   "voice": "driver",
   "key": "tell-him-to-calm-down-c10b92",
   "text": "Tell him to calm down."
+ },
+ {
+  "voice": "driver",
+  "key": "tell-him-were-good-tell-him-c612d0",
+  "text": "Tell him we're good. Tell him come back.",
+  "slots": [
+   "robbery-in-progress/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -94679,6 +94884,22 @@
   "text": "That's privileged!",
   "slots": [
    "case-do-not-disturb/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "thats-ray-c66c6f",
+  "text": "That's Ray!",
+  "slots": [
+   "robbery-in-progress/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "thats-rays-were-robbing-the-place-311026",
+  "text": "That's Ray's. We're robbing the place and he goes, hang on, I'm gonna get a slush.",
+  "slots": [
+   "robbery-in-progress/driver"
   ]
  },
  {
@@ -97225,6 +97446,11 @@
  },
  {
   "voice": "driver",
+  "key": "theres-another-one-behind-us-4ba2c5",
+  "text": "There's another one! Behind us!"
+ },
+ {
+  "voice": "driver",
   "key": "theres-boots-by-the-washer-tell-ffe311",
   "text": "There's boots by the washer. Tell her there's boots.",
   "slots": [
@@ -97371,6 +97597,14 @@
   "voice": "driver",
   "key": "theres-nowhere-to-go-its-a-150928",
   "text": "There's nowhere to go. It's a box."
+ },
+ {
+  "voice": "driver",
+  "key": "theres-one-at-the-window-515af6",
+  "text": "There's one at the window!",
+  "slots": [
+   "robbery-in-progress/extra2"
+  ]
  },
  {
   "voice": "driver",
@@ -97847,6 +98081,11 @@
   "voice": "driver",
   "key": "they-followed-me-gnomes-follow-people-b11a25",
   "text": "They followed me. Gnomes follow people."
+ },
+ {
+  "voice": "driver",
+  "key": "they-got-around-us-b3eb77",
+  "text": "They got around us!"
  },
  {
   "voice": "driver",
@@ -98419,6 +98658,11 @@
  },
  {
   "voice": "driver",
+  "key": "theyre-on-both-sides-fa0d1c",
+  "text": "They're on both sides!"
+ },
+ {
+  "voice": "driver",
   "key": "theyre-on-the-bench-i-folded-367af1",
   "text": "They're on the bench. I folded them, I'm not an animal."
  },
@@ -98536,6 +98780,14 @@
   "text": "They're very friendly.",
   "slots": [
    "aftermath-receipt/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "theyre-waving-4d60de",
+  "text": "They're waving.",
+  "slots": [
+   "robbery-in-progress/extra2"
   ]
  },
  {
@@ -103906,6 +104158,14 @@
   "text": "What's in the basement?",
   "slots": [
    "traffic-stop/driver#chief"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "whats-it-say-7c6bf3",
+  "text": "What's it say?",
+  "slots": [
+   "robbery-in-progress/driver"
   ]
  },
  {
@@ -114104,6 +114364,11 @@
  },
  {
   "voice": "officer",
+  "key": "are-you-ray-8aba12",
+  "text": "Are you Ray?"
+ },
+ {
+  "voice": "officer",
   "key": "are-you-taking-pictures-c7784a",
   "text": "Are you taking pictures?"
  },
@@ -114661,6 +114926,11 @@
   "voice": "officer",
   "key": "come-on-out-and-talk-to-e22e01",
   "text": "Come on out and talk to me, Glenn."
+ },
+ {
+  "voice": "officer",
+  "key": "come-on-stay-low-82f77f",
+  "text": "Come on. Stay low."
  },
  {
   "voice": "officer",
@@ -115506,6 +115776,11 @@
   "voice": "officer",
   "key": "do-you-own-this-place-maam-e4a4c8",
   "text": "Do you own this place, ma'am?"
+ },
+ {
+  "voice": "officer",
+  "key": "do-you-want-anything-9a0d10",
+  "text": "Do you want anything?"
  },
  {
   "voice": "officer",
@@ -116479,6 +116754,11 @@
  },
  {
   "voice": "officer",
+  "key": "go-go-now-40579e",
+  "text": "Go. Go now."
+ },
+ {
+  "voice": "officer",
   "key": "go-home-24e14c",
   "text": "Go home."
  },
@@ -117014,6 +117294,11 @@
  },
  {
   "voice": "officer",
+  "key": "he-sent-a-thumbs-up-322849",
+  "text": "He sent a thumbs up."
+ },
+ {
+  "voice": "officer",
   "key": "he-tasted-it-57c34f",
   "text": "He tasted it"
  },
@@ -117031,6 +117316,11 @@
   "voice": "officer",
   "key": "he-walked-into-your-hand-c345f8",
   "text": "He walked into your hand?"
+ },
+ {
+  "voice": "officer",
+  "key": "he-wants-to-know-if-you-6a1ce9",
+  "text": "He wants to know if you want anything."
  },
  {
   "voice": "officer",
@@ -117549,6 +117839,11 @@
  },
  {
   "voice": "officer",
+  "key": "hi-ray-d676c2",
+  "text": "Hi, Ray."
+ },
+ {
+  "voice": "officer",
   "key": "hi-there-e2a472",
   "text": "Hi there"
  },
@@ -117856,6 +118151,11 @@
   "voice": "officer",
   "key": "how-longs-this-been-going-on-4dda7f",
   "text": "How long's this been going on?"
+ },
+ {
+  "voice": "officer",
+  "key": "how-many-are-there-8e79b6",
+  "text": "How many are there?"
  },
  {
   "voice": "officer",
@@ -119394,6 +119694,11 @@
  },
  {
   "voice": "officer",
+  "key": "ill-watch-the-register-5d3341",
+  "text": "I'll watch the register."
+ },
+ {
+  "voice": "officer",
   "key": "ill-wave-right-now-if-you-83c94e",
   "text": "I'll wave right now, if you want"
  },
@@ -120796,6 +121101,11 @@
   "voice": "officer",
   "key": "it-says-retired-on-here-4115ad",
   "text": "It says retired on here."
+ },
+ {
+  "voice": "officer",
+  "key": "it-says-you-guys-good-838f8f",
+  "text": "It says, you guys good?"
  },
  {
   "voice": "officer",
@@ -122321,6 +122631,11 @@
   "voice": "officer",
   "key": "maam-thats-not-really-something-i-8554ce",
   "text": "Ma'am, that's not really something I can-"
+ },
+ {
+  "voice": "officer",
+  "key": "maam-theyre-taking-the-register-b6f672",
+  "text": "Ma'am, they're taking the register."
  },
  {
   "voice": "officer",
@@ -124469,6 +124784,11 @@
  },
  {
   "voice": "officer",
+  "key": "put-the-tacos-down-8ac39f",
+  "text": "Put the tacos down."
+ },
+ {
+  "voice": "officer",
   "key": "put-what-a61b6d",
   "text": "Put what?"
  },
@@ -125096,6 +125416,11 @@
   "voice": "officer",
   "key": "short-version-44d745",
   "text": "Short version"
+ },
+ {
+  "voice": "officer",
+  "key": "should-i-answer-him-1f71bf",
+  "text": "Should I answer him?"
  },
  {
   "voice": "officer",
@@ -125736,6 +126061,11 @@
   "voice": "officer",
   "key": "sit-down-for-me-sir-333009",
   "text": "Sit down for me, sir."
+ },
+ {
+  "voice": "officer",
+  "key": "sit-down-ray-446a8b",
+  "text": "Sit down, Ray."
  },
  {
   "voice": "officer",
@@ -128221,6 +128551,11 @@
   "voice": "officer",
   "key": "theres-an-orange-cord-going-under-11a85f",
   "text": "There's an orange cord going under that wall."
+ },
+ {
+  "voice": "officer",
+  "key": "theres-another-one-hes-at-the-1757ae",
+  "text": "There's another one. He's at the taco place."
  },
  {
   "voice": "officer",
@@ -132714,6 +133049,11 @@
  },
  {
   "voice": "officer",
+  "key": "who-had-the-blue-slush-b4b1c2",
+  "text": "Who had the blue slush?"
+ },
+ {
+  "voice": "officer",
   "key": "who-has-to-shut-up-9a4b2c",
   "text": "Who has to shut up?"
  },
@@ -134616,6 +134956,11 @@
   "voice": "officer",
   "key": "you-know-dunmore-e8230c",
   "text": "You know Dunmore?"
+ },
+ {
+  "voice": "officer",
+  "key": "you-know-him-e6a91e",
+  "text": "You know him?"
  },
  {
   "voice": "officer",
@@ -137286,6 +137631,11 @@
   "voice": "officer",
   "key": "your-own-brother-c025c2",
   "text": "Your own brother?"
+ },
+ {
+  "voice": "officer",
+  "key": "your-phone-keeps-buzzing-its-ray-d44cf8",
+  "text": "Your phone keeps buzzing. It's Ray."
  },
  {
   "voice": "officer",

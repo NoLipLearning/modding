@@ -175,6 +175,10 @@ One of these words, or a flag's name. Put `!` in front for "not". A list means a
   what is left, so the call can't get stuck
 - `{ "lift": "bed2Door" }` in a trigger's `do` takes a door off its hinges and leans it on the wall beside the frame: open for good, for everybody
   (`liftDoor` in `sim/src/doors.ts`). Follow a `together` choice with it. `near` in a trigger takes a stage piece too: `{ "near": "tomatoes", "radius": 1.7 }`.
+- `{ "send": "clerk" }` in a trigger's `do` has a bystander walk out by their own exit, as if told to leave.
+- A bystander with `"until": "rayComing"` is not at the call yet: nothing that happens there scares them before that flag is up.
+- A scene that should start in the middle of a gunfight needs a `when`. With only an `if`, it waits for a call where nobody has shot and no gun is out.
+- In a shootout, two officers who can both see a gunman from different sides shake him (`flanked` in `sim/src/driver/shootout.ts`): splitting up is worth something in every one of them.
 - Two people out of each other's earshot: `apart:kara,driver,8` (at least 8 metres; `officer` works too, for the nearest player). A named point works in place of a person, so `!apart:driver,gateFront,.3` means he has got there
 
 ## What the player can do in the middle of it
@@ -268,6 +272,8 @@ A choice that is a job for hands (`packages/sim/src/heave.ts`; the example is "T
 With two officers or more it only happens once every officer who can help has walked up and pressed F. The lines are what the
 person says as the second, third and fourth take hold (at most three). Somebody who is down, away or in a car is not waited
 for, and after `HEAVE.wait` seconds whoever has hold does it without the rest. Alone it is an ordinary choice.
+
+Everybody else is drawn with both hands on it, stepped up and side by side, for as long as they hold (client `render/liftCrew.ts`): nothing to set up in the call.
 
 ### Several jobs at once (a hub)
 

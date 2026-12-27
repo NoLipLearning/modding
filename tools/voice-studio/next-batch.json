@@ -909,6 +909,342 @@
  ],
  "lines": [
   {
+   "call": "shared",
+   "who": "driver",
+   "k": "driver/they-got-around-us-b3eb77",
+   "t": "They got around us!"
+  },
+  {
+   "call": "shared",
+   "who": "driver",
+   "k": "driver/theres-another-one-behind-us-4ba2c5",
+   "t": "There's another one! Behind us!"
+  },
+  {
+   "call": "shared",
+   "who": "driver",
+   "k": "driver/theyre-on-both-sides-fa0d1c",
+   "t": "They're on both sides!"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/guys-its-getting-cold-0876ad",
+   "t": "Guys? It's getting cold."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "s-robbery-in-progress",
+   "k": "driver/take-him-first-e92e6d",
+   "t": "Take him first."
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/i-got-mild-955d19",
+   "t": "I got mild."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "s-robbery-in-progress",
+   "k": "driver/did-you-get-hot-sauce-20711d",
+   "t": "Did you get hot sauce?"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/can-i-eat-mine-249d48",
+   "t": "Can I eat mine?"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/okay-okay-im-down-is-the-29f43b",
+   "t": "Okay! Okay. I'm down. Is the bag okay?"
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "officer",
+   "k": "officer/put-the-tacos-down-8ac39f",
+   "t": "Put the tacos down."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "officer",
+   "k": "officer/sit-down-ray-446a8b",
+   "t": "Sit down, Ray."
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/this-is-so-many-hands-439601",
+   "t": "This is so many hands."
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/theres-sour-cream-in-there-cb7194",
+   "t": "There's sour cream in there!"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/hey-hey-the-bag-watch-the-805ada",
+   "t": "Hey! Hey, the bag! Watch the bag!"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/they-said-they-were-good-they-8b8d0a",
+   "t": "They said they were good. They sent a thumbs up."
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/tacos-theres-an-extra-one-if-e7e477",
+   "t": "Tacos. There's an extra one, if that changes anything."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "s-robbery-in-progress",
+   "k": "driver/thats-ray-c66c6f",
+   "t": "That's Ray!"
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "officer",
+   "k": "officer/hi-ray-d676c2",
+   "t": "Hi, Ray."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "officer",
+   "k": "officer/are-you-ray-8aba12",
+   "t": "Are you Ray?"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/i-only-got-enough-for-three-c3f453",
+   "t": "I only got enough for three. How many of you are there?"
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/oh-673439",
+   "t": "Oh."
+  },
+  {
+   "call": "shared",
+   "who": "civilian",
+   "k": "civilian/okay-who-had-the-number-four-83ddd8",
+   "t": "Okay, who had the number four?"
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "s-robbery-in-progress",
+   "k": "driver/i-hate-that-guy-e98e6f",
+   "t": "I hate that guy."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "officer",
+   "k": "officer/he-sent-a-thumbs-up-322849",
+   "t": "He sent a thumbs up."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "s-robbery-in-progress",
+   "k": "driver/tell-him-were-good-tell-him-c612d0",
+   "t": "Tell him we're good. Tell him come back."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "s-robbery-in-progress",
+   "k": "driver/number-four-no-onions-b361a3",
+   "t": "Number four. No onions."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "officer",
+   "k": "officer/do-you-want-anything-9a0d10",
+   "t": "Do you want anything?"
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "officer",
+   "k": "officer/he-wants-to-know-if-you-6a1ce9",
+   "t": "He wants to know if you want anything."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "s-robbery-in-progress",
+   "k": "driver/he-left-us-in-a-shootout-0bee69",
+   "t": "He left us in a shootout and he went to get tacos?"
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "officer",
+   "k": "officer/should-i-answer-him-1f71bf",
+   "t": "Should I answer him?"
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "officer",
+   "k": "officer/theres-another-one-hes-at-the-1757ae",
+   "t": "There's another one. He's at the taco place."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "s-robbery-in-progress",
+   "k": "driver/are-we-good-01541d",
+   "t": "Are we good?"
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "officer",
+   "k": "officer/it-says-you-guys-good-838f8f",
+   "t": "It says, you guys good?"
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "s-robbery-in-progress",
+   "k": "driver/whats-it-say-7c6bf3",
+   "t": "What's it say?"
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "s-robbery-in-progress",
+   "k": "driver/he-paid-for-it-88020c",
+   "t": "He paid for it."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "s-robbery-in-progress",
+   "k": "driver/thats-rays-were-robbing-the-place-311026",
+   "t": "That's Ray's. We're robbing the place and he goes, hang on, I'm gonna get a slush."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "officer",
+   "k": "officer/who-had-the-blue-slush-b4b1c2",
+   "t": "Who had the blue slush?"
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "officer",
+   "k": "officer/your-phone-keeps-buzzing-its-ray-d44cf8",
+   "t": "Your phone keeps buzzing. It's Ray."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "b-robbery-in-progress-clerk",
+   "k": "civilian/if-anybody-calls-im-on-break-5af937",
+   "t": "If anybody calls, I'm on break."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "b-robbery-in-progress-clerk",
+   "k": "civilian/pump-fours-got-twelve-dollars-coming-bdc43d",
+   "t": "Pump four's got twelve dollars coming back."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "b-robbery-in-progress-clerk",
+   "k": "civilian/oh-okay-yeah-500433",
+   "t": "Oh. Okay. Yeah."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "officer",
+   "k": "officer/go-go-now-40579e",
+   "t": "Go. Go now."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "officer",
+   "k": "officer/ill-watch-the-register-5d3341",
+   "t": "I'll watch the register."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "officer",
+   "k": "officer/maam-theyre-taking-the-register-b6f672",
+   "t": "Ma'am, they're taking the register."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "b-robbery-in-progress-clerk",
+   "k": "civilian/i-cant-leave-the-register-i-4efe43",
+   "t": "I can't leave the register. I already got written up."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "b-robbery-in-progress-clerk",
+   "k": "civilian/he-comes-in-every-day-he-645033",
+   "t": "He comes in every day. He gets the blue slush. He said hi to me, in the mask."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "officer",
+   "k": "officer/you-know-him-e6a91e",
+   "t": "You know him?"
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "b-robbery-in-progress-clerk",
+   "k": "civilian/three-and-ray-but-hes-in-91aade",
+   "t": "Three. And Ray, but he's in the car."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "b-robbery-in-progress-clerk",
+   "k": "civilian/no-no-i-just-live-down-b32352",
+   "t": "No. No, I just live down here now."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "officer",
+   "k": "officer/come-on-stay-low-82f77f",
+   "t": "Come on. Stay low."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "officer",
+   "k": "officer/how-many-are-there-8e79b6",
+   "t": "How many are there?"
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "s-robbery-in-progress",
+   "k": "driver/i-already-did-d2206c",
+   "t": "I already did."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "s-robbery-in-progress",
+   "k": "driver/dont-wave-back-caea27",
+   "t": "Don't wave back!"
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "s-robbery-in-progress",
+   "k": "driver/theyre-waving-4d60de",
+   "t": "They're waving."
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "s-robbery-in-progress",
+   "k": "driver/how-many-of-them-are-there-63b221",
+   "t": "How many of them are there?"
+  },
+  {
+   "call": "robbery-in-progress",
+   "who": "s-robbery-in-progress",
+   "k": "driver/theres-one-at-the-window-515af6",
+   "t": "There's one at the window!"
+  },
+  {
    "call": "barricaded-man",
    "who": "b-barricaded-man-sister",
    "k": "civilian/are-those-his-boots-62be74",

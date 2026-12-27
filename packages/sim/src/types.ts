@@ -564,6 +564,8 @@ export type Civilian = {
   told: Record<string, number>;
   /** Something frightening has happened (shots, a kicked door, a gun out). */
   scared: boolean;
+  /** The call has told them to walk off (`send` in a trigger). */
+  sent?: true;
   phoneOut: boolean;
   speakAt: number;
   runPhase: number;

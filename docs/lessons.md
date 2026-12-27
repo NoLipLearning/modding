@@ -418,3 +418,8 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
   person showed nothing; the medics at work did (`/medics.html`). Look at a new outfit in the game, on the person who wears it there.
 - Words on clothes are painted by `lettered` (`sculpt/anatomy.ts`), about 3.4 mm to a dot. A letter three dots wide has no room for an M: it reads as an H.
 - **Shuffling back and forth counts as getting somewhere**: the medics' "three looks and on" never ran out between two posts, so they stood there for good. Give a wait a clock as well (`WAIT_PAST_S`).
+- **A shooting ends the ordinary talk for good** (Dec 26): the clerk's scene never started in the armed robbery, because a scene without a `when` won't begin once shots were fired. The tests had a robber who gave up at once, so they passed. Film a call the way it really goes.
+- `mission.ts` can't import `civilians/ai.ts`: they end up importing each other and nothing loads. Leave a mark on the person (`sent`) and let their own update act on it.
+- **A call that ends by luck looks finished** (Dec 26): the robbery "ended" in the check only because the bot got shot. A gunman who leaned out from a spot he couldn't reach walked into the wall for ever. Anything a character walks to needs a way to give up (`stale` in `shootout.ts`).
+- Several men picking the nearest cover pick the same one and stand in each other. Leave out what a friend has taken.
+- Lines written in the code (yelps) go on the recording list with `tools/queue-lines.ts` too, whichever call you name.

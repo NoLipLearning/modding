@@ -633,6 +633,8 @@ export const ActionSchema = z.union([
   z.object({ unlock: z.string() }).strict(),
   /** The same door, clean off its hinges: they are left holding it, and it ends up against the wall. */
   z.object({ lift: z.string() }).strict(),
+  /** This bystander walks out of the call, as if told to leave. */
+  z.object({ send: z.string() }).strict(),
   /** Someone does something, or a piece of the scene changes (see stage.ts). */
   z.object({ act: ActSchema }).strict(),
 ]);
@@ -706,6 +708,8 @@ export const CivilianSchema = z.object({
   look: z.object({ skin: HexS, top: HexS, bottom: HexS, hair: HexS, ...WearS }).optional(),
   /** Only there when this twist was rolled for the run (default: always there). */
   twist: TwistIdS.optional(),
+  /** Not at the call yet, and too far off to be scared by any of it, until this flag is up. */
+  until: z.string().optional(),
   /** What they say when idle, instead of the stock lines for their behavior. */
   say: z.array(z.string()).min(1).optional(),
   /**
