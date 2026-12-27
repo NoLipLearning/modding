@@ -1,0 +1,77 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.ClearScript.JavaScript;
+using NVorbis;
+
+namespace PaidLeave
+{
+    /// What bridge/sound.ts talks to (`hosts.sound`): today's sound code on one side, the mixer on the other.
+    public sealed class SoundCard
+    {
+        public readonly Mixer Mixer;
+        public readonly Shelf Shelf;
+        readonly string folder;
+        readonly double late;
+        /// Orders reach the mixer once a picture, and it is always a little ahead of the speakers. A sound asked for
+        /// "now" is therefore set this much later, or its first hundredths of a second would be cut off.
+        public double Ahead;
+        /// Every recording is there the moment it is asked for: for films and checks.
+        public bool Patient;
+
+        /// `folder`: with index.json and the recordings (made by build/sound.mjs). `heads`: hrtf.bytes.
+        public SoundCard(string folder, double rate, byte[] heads, double late = 0)
+        {
+            (this.folder, this.late) = (folder, late);
+            Shelf = new Shelf(rate, Ogg);
+            Mixer = new Mixer(rate, Shelf);
+            Warm = Task.Run(() => { Tone.Warm(); if (heads != null) Mixer.Heads = new Heads(heads, rate); });
+        }
+        /// Done once every direction and tone is worked out. Until then sounds come from left and right only.
+        public readonly Task Warm;
+
+        // The game asks for voice/… and sfx/…, as they lie beside the browser game.
+        string At(string path) => Path.Combine(folder, Path.ChangeExtension(path.StartsWith("voice/") ? path.Substring(6) : path, path.EndsWith(".json") ? ".json" : ".ogg"));
+
+        (float[][], double)? Ogg(string path)
+        {
+            var file = At(path);
+            if (!File.Exists(file)) return null;
+            using var from = new VorbisReader(new MemoryStream(File.ReadAllBytes(file)));
+            var wide = Math.Min(from.Channels, 2);
+            var pcm = Enumerable.Range(0, wide).Select(_ => new float[from.TotalSamples]).ToArray();
+            var some = new float[from.Channels * 4096];
+            int at = 0, n;
+            while ((n = from.ReadSamples(some, 0, some.Length) / from.Channels) > 0)
+            {
+                n = Math.Min(n, pcm[0].Length - at);
+                for (var c = 0; c < wide; c++) for (var i = 0; i < n; i++) pcm[c][at + i] = some[i * from.Channels + c];
+                at += n;
+            }
+            return (pcm, from.SampleRate);
+        }
+
+        public double Rate() => Mixer.Rate;
+        public double Late() => late;
+        public double Now() => Mixer.Next + Ahead;
+        public Action<double[]> Heard;
+        public void Orders(ITypedArray<double> all) { var o = all.ToArray(); Heard?.Invoke(o); Mixer.Post(o); }
+        public void Made(int id, int channel, int whole, double rate, ITypedArray<float> pcm) => Shelf.Made(id, channel, whole, rate, pcm.ToArray());
+        public string Text(string path) => File.Exists(At(path)) ? File.ReadAllText(At(path)) : null;
+        public void Load(int id, string path) => Shelf.Load(id, path);
+        readonly double[] some = new double[384];
+        public int Read(ITypedArray<double> to)
+        {
+            if (Patient) Shelf.Wait();
+            return Give(Shelf.Read(some), to);
+        }
+        public int Ended(ITypedArray<double> to) => Give(Mixer.Ended(some), to);
+        int Give(int n, ITypedArray<double> to) { if (n > 0) to.Write(some, 0, (ulong)n, 0); return n; }
+        public void Pcm(int id, int channel, ITypedArray<float> to)
+        {
+            var from = Shelf.Pcm(id, channel);
+            if (from != null) to.Write(from, 0, (ulong)Math.Min(from.Length, (long)to.Length), 0);
+        }
+    }
+}

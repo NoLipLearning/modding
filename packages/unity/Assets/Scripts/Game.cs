@@ -21,6 +21,8 @@ namespace PaidLeave
         public Transform door;
         public Light torch, spill;
         public Lamp bar;
+        public Light moon;
+        public GameObject[] route9;
         public Material lens;
         public Shader paint;
 
@@ -33,6 +35,7 @@ namespace PaidLeave
 
         JObject view;
         float doorWas, doorNow, doorDrawn, yaw, pitch, stride, left, clock, zap, endedAt = -1;
+        string call = "traffic-stop";
         int seed, tick, pick, weapon = -1;
         bool film, begun, fire, reload, flash, crouch;
         string line;
@@ -55,6 +58,7 @@ namespace PaidLeave
             sound = new GameObject("Sound").AddComponent<Sound>();
             hud = new GameObject("Hud").AddComponent<Hud>();
             seed = int.TryParse(Arg("--seed"), out var s) ? s : Drivers[UnityEngine.Random.Range(0, Drivers.Length)];
+            call = Arg("--call") ?? call;
             proof = Arg("--proof");
             speed = Arg("--speed");
             if (args.Contains("--film") || Arg("--film") != null || speed != null) actor = new Player { gun = args.Contains("--gun") };
@@ -97,7 +101,10 @@ namespace PaidLeave
         void Begin()
         {
             var from = Time.realtimeSinceStartupAsDouble;
-            rules.Start("traffic-stop", seed);
+            rules.Start(call, seed);
+            // Route 9's street is Unity's own; everywhere else comes from the game's own code.
+            stage.moon = moon;
+            foreach (var o in route9) o.SetActive(call == "traffic-stop");
             Debug.Log($"OPENED in {Time.realtimeSinceStartupAsDouble - from:0.0} s");
             (yaw, pitch, left, tick, pick, endedAt, line, weapon) = (Mathf.PI, 0, 0, 0, 0, -1, null, -1);
             sound.Hush();
