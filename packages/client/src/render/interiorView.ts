@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { toon, toonUnique } from './style';
-import { Batch, BUILT_UP, type Frame } from './batch';
+import { Batch, BUILT_UP, type Frame, TINY } from './batch';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { rb } from './weaponModels';
 import { FURNITURE, levelGeometry, type Level, type Piece } from '@ci/shared';
@@ -93,12 +93,17 @@ function furniture(p: Piece, batch: Batch): void {
     y: number,
     z: number,
     ry = 0,
-  ) => batch.add(mat, rb(bw, bh, bd, Math.min(0.03, bw / 3, bh / 3, bd / 3)), x, y, z, { frame: f, ry });
+  ) =>
+    // Boards, slats, drawer fronts and handles are too thin for a round edge to show: 12 triangles, not 108.
+    Math.min(bw, bh, bd) <= 0.05
+      ? batch.box(mat, bw, bh, bd, x, y, z, f, ry, Math.max(bw, bh, bd) < TINY)
+      : batch.add(mat, rb(bw, bh, bd, Math.min(0.03, bw / 3, bh / 3, bd / 3)), x, y, z, { frame: f, ry });
   const legs = (mat: THREE.Material, lw: number, lh: number, inset: number) => {
     for (const sx of [-1, 1])
       for (const sz of [-1, 1])
         batch.add(mat, cyl(lw, lw * 0.8, lh, 6), sx * (w / 2 - inset), lh / 2, sz * (d / 2 - inset), {
           frame: f,
+          small: lh < TINY,
         });
   };
   switch (kind) {
@@ -188,25 +193,33 @@ function furniture(p: Piece, batch: Batch): void {
       break;
     }
     case 'washers': {
+      // One rounded cabinet with seams between the four; the small parts are plain, there are dozens of machines.
       const mw = w / 4;
+      const part = (
+        mat: THREE.Material,
+        bw: number,
+        bh: number,
+        bd: number,
+        x: number,
+        y: number,
+        z: number,
+      ) => batch.box(mat, bw, bh, bd, x, y, z, f, 0, true);
+      box(m, w - 0.02, h - 0.06, d, 0, 0.06 + (h - 0.06) / 2, 0);
+      box(dark, w - 0.06, 0.06, d - 0.08, 0, 0.03, 0);
+      // control strip across the top of the front
+      batch.box(toon(0x2f6f9f), w - 0.06, 0.13, 0.02, 0, h - 0.12, d / 2 + 0.004, f);
       for (let i = 0; i < 4; i++) {
         const x = -w / 2 + mw * (i + 0.5);
-        box(m, mw - 0.02, h - 0.06, d, x, 0.06 + (h - 0.06) / 2, 0);
-        box(dark, mw - 0.06, 0.06, d - 0.08, x, 0.03, 0);
-        // control strip across the top of the front, with a dial and a coin slot
-        box(toon(0x2f6f9f), mw - 0.06, 0.13, 0.02, x, h - 0.12, d / 2 + 0.004);
-        batch.add(steel, cyl(0.035, 0.035, 0.03, 10), x - 0.18, h - 0.12, d / 2 + 0.02, {
-          frame: f,
-          rx: Math.PI / 2,
-        });
-        box(steel, 0.12, 0.08, 0.03, x + 0.16, h - 0.12, d / 2 + 0.015);
+        if (i) part(dark, 0.02, h - 0.08, d + 0.012, x - mw / 2, 0.06 + (h - 0.08) / 2, 0);
+        // a dial and a coin slot
+        part(steel, 0.07, 0.07, 0.03, x - 0.18, h - 0.12, d / 2 + 0.02);
+        part(steel, 0.12, 0.08, 0.03, x + 0.16, h - 0.12, d / 2 + 0.015);
         // round door: steel ring, dark glass
-        batch.add(steel, cyl(0.23, 0.23, 0.04, 18), x, 0.46, d / 2 + 0.012, { frame: f, rx: Math.PI / 2 });
-        batch.add(toon(0x1b2a36), cyl(0.17, 0.17, 0.05, 18), x, 0.46, d / 2 + 0.014, {
-          frame: f,
-          rx: Math.PI / 2,
-        });
-        box(black, 0.035, 0.1, 0.03, x + 0.2, 0.46, d / 2 + 0.035);
+        const disc = (mat: THREE.Material, r: number, z: number) =>
+          batch.add(mat, new THREE.CircleGeometry(r, 16), x, 0.46, d / 2 + z, { frame: f });
+        disc(steel, 0.23, 0.012);
+        disc(toon(0x1b2a36), 0.17, 0.02);
+        part(black, 0.035, 0.1, 0.03, x + 0.2, 0.46, d / 2 + 0.025);
       }
       break;
     }

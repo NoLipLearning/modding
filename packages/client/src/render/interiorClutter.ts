@@ -1,7 +1,14 @@
 import * as THREE from 'three';
 import { everyRoom, FURNITURE, type Level, type Piece } from '@ci/shared';
-import { Batch, BUILT_UP } from './batch';
+import { Batch, BUILT_UP, tiny } from './batch';
 import { std } from './materials';
+
+/** A can or a mug, without the bottom it stands on: there are some 1,500 in town. */
+function can(r: number, h: number): THREE.CylinderGeometry {
+  const g = new THREE.CylinderGeometry(r, r, h, 8);
+  g.setIndex([...g.index!.array].slice(0, -8 * 3));
+  return g;
+}
 
 export type InteriorView = { update(t: number): void };
 
@@ -28,7 +35,7 @@ export function clutter(level: Level, pieces: Piece[], root: THREE.Object3D): In
     z: number,
     ry = 0,
     rz = 0,
-  ) => batch.add(mat, geo, x, y, z, { ry, rz, frame: f });
+  ) => batch.add(mat, geo, x, y, z, { ry, rz, frame: f, small: tiny(geo) });
   const box = (
     m: THREE.Material,
     f: F,
@@ -42,7 +49,7 @@ export function clutter(level: Level, pieces: Piece[], root: THREE.Object3D): In
     rz = 0,
   ) => put(m, new THREE.BoxGeometry(w, h, d), f, x, y, z, ry, rz);
   const cyl = (m: THREE.Material, f: F, r: number, h: number, x: number, y: number, z: number) =>
-    put(m, new THREE.CylinderGeometry(r, r, h, 8), f, x, y, z);
+    put(m, can(r, h), f, x, y, z);
   const pick = <T>(a: readonly T[], n: number) => a[Math.floor(n * a.length) % a.length]!;
   const hs = (x: number, z: number, k = 0) => {
     const v = Math.sin(x * 127.1 + z * 311.7 + k * 74.7) * 43758.5453;

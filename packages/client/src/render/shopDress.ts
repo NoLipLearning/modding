@@ -32,6 +32,22 @@ export function wallFrame(bd: Building, side: Side): Frame {
 export const alongWall = (f: Frame, p: number, side: Side) =>
   side === 'n' || side === 's' ? Math.sin(f.ry) * (p - f.x) : Math.cos(f.ry) * (p - f.z);
 
+/** A box on a front wall that is only its outer face from afar: a window bar, a tooth of the cornice. */
+function thin(
+  b: Batch,
+  mat: THREE.Material,
+  d: number,
+  h: number,
+  w: number,
+  x: number,
+  y: number,
+  z: number,
+  f: Frame,
+): void {
+  const far = new THREE.PlaneGeometry(w, h).rotateY(Math.PI / 2).translate(d / 2, 0, 0);
+  b.add(mat, new THREE.BoxGeometry(d, h, w), x, y, z, { frame: f, far });
+}
+
 /** A window's surround, crossbars and sill, over glass that is already there (or `pane`, when given). */
 export function windowFrame(
   b: Batch,
@@ -46,13 +62,21 @@ export function windowFrame(
 ): void {
   if (pane) b.box(pane, 0.08, h, w, 0.04, y, z, f);
   const t = 0.1;
+  // From afar the four sides are one plate behind the pane (where the pane is known).
+  if (pane) {
+    const plate = new THREE.BoxGeometry(0.06, h + t * 2, w + t * 2).translate(-0.05, 0, 0);
+    b.add(frame, new THREE.BoxGeometry(0.14, t, w), 0.05, y + h / 2 + t / 2, z, {
+      frame: f,
+      far: plate.translate(0, -h / 2 - t / 2, 0),
+    });
+  }
   for (const s of [-1, 1]) {
-    b.box(frame, 0.14, h + t * 2, t, 0.05, y, z + s * (w / 2 + t / 2), f);
-    b.box(frame, 0.14, t, w, 0.05, y + s * (h / 2 + t / 2), z, f);
+    b.box(frame, 0.14, h + t * 2, t, 0.05, y, z + s * (w / 2 + t / 2), f, 0, !!pane);
+    if (s < 0 || !pane) b.box(frame, 0.14, t, w, 0.05, y + s * (h / 2 + t / 2), z, f, 0, !!pane);
   }
   if (bars) {
-    b.box(frame, 0.05, h, 0.05, 0.085, y, z, f);
-    b.box(frame, 0.05, 0.05, w, 0.085, y + h * 0.12, z, f);
+    thin(b, frame, 0.05, h, 0.05, 0.085, y, z, f);
+    thin(b, frame, 0.05, 0.05, w, 0.085, y + h * 0.12, z, f);
   }
   b.box(frame, 0.24, 0.09, w + t * 2 + 0.16, 0.1, y - h / 2 - t - 0.045, z, f);
 }
@@ -136,7 +160,7 @@ export function dressShop(b: Batch, level: Level, bd: Building, frontBusy: Busy[
     const teeth = Math.floor((half * 2) / 0.8);
     for (let i = 0; i < teeth; i++) {
       const z = -half + ((i + 0.5) * half * 2) / teeth;
-      if (free(z, h - 0.46, 0.22, 0.18, 0.05)) b.box(trim, 0.12, 0.18, 0.22, 0.05, h - 0.46, z, f);
+      if (free(z, h - 0.46, 0.22, 0.18, 0.05)) thin(b, trim, 0.12, 0.18, 0.22, 0.05, h - 0.46, z, f);
     }
     // Corner stones, or a plain post.
     for (const s of [-1, 1]) {
@@ -169,7 +193,7 @@ export function dressShop(b: Batch, level: Level, bd: Building, frontBusy: Busy[
           b.box(doorMat, 0.08, 2.1, 0.95, 0.04, 1.05, z, f);
           b.box(cream, 0.12, 0.1, 1.15, 0.06, 2.15, z, f);
           for (const s of [-1, 1]) b.box(cream, 0.12, 2.2, 0.1, 0.06, 1.1, z + s * 0.525, f);
-          b.box(steel, 0.1, 0.05, 0.16, 0.12, 1.02, z + 0.32, f);
+          b.box(steel, 0.1, 0.05, 0.16, 0.12, 1.02, z + 0.32, f, 0, true);
           b.box(trim, 0.7, 0.07, 1.5, 0.35, 2.5, z, f);
           busy.push([z - 0.75, z + 0.75, 0, 2.6]);
         }
@@ -188,14 +212,15 @@ export function dressShop(b: Batch, level: Level, bd: Building, frontBusy: Busy[
       const dz = half - 0.95;
       if (free(dz, h / 2, 0.14, h, 0.1)) {
         b.box(steel, 0.12, h - 0.5, 0.12, 0.1, (h - 0.5) / 2, dz, f);
-        for (const y of [0.8, h * 0.5, h - 0.9]) b.box(steel, 0.08, 0.06, 0.22, 0.07, y, dz, f);
+        for (const y of [0.8, h * 0.5, h - 0.9]) b.box(steel, 0.08, 0.06, 0.22, 0.07, y, dz, f, 0, true);
         b.box(steel, 0.26, 0.12, 0.12, 0.2, 0.1, dz, f);
         busy.push([dz - 0.2, dz + 0.2, 0, h]);
       }
       const vz = -half + 1.5;
       if (free(vz, h - 1.0, 0.7, 0.45, 0.1) && half > 2.5) {
         b.box(steel, 0.1, 0.45, 0.7, 0.05, h - 1.0, vz, f);
-        for (let i = 0; i < 3; i++) b.box(footing, 0.04, 0.05, 0.56, 0.1, h - 1.13 + i * 0.13, vz, f);
+        for (let i = 0; i < 3; i++)
+          b.box(footing, 0.04, 0.05, 0.56, 0.1, h - 1.13 + i * 0.13, vz, f, 0, true);
         busy.push([vz - 0.4, vz + 0.4, h - 1.3, h - 0.7]);
       }
     }
