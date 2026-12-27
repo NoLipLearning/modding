@@ -884,9 +884,11 @@ function walkOff(world: World, e: EmsCall): void {
   const [a, b] = e.medics as [Medic, Medic];
   // Held up on the way (by each other, in a narrow hall), they have another go at it.
   const late = world.t - e.since > 45;
+  // With nobody to be held up by, as near as they can get is near enough: they tried for 45 s from 1.7 m away.
+  const alone = e.medics.some((m) => m.gone || m.seat);
   const there = (m: Medic) => {
     if (!goTo(world, m, out, null, 40)) return late;
-    if (dist2d(m.pos, out) > 1) delete m.goal;
+    if (dist2d(m.pos, out) > (alone ? 2.5 : 1)) delete m.goal;
     return late || !!m.goal;
   };
   if (!a.gone && !a.seat && there(a)) a.gone = true;

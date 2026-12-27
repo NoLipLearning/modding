@@ -88,7 +88,7 @@ const SPUN = 1.35;
 const NO_SLIDE = 0.02;
 
 /** A point in the car's frame, in world space. */
-export function carPoint(car: Vehicle, local: { x: number; z: number }, y = 0): Vec3 {
+export function carPoint(car: Pick<Vehicle, 'pos' | 'yaw'>, local: { x: number; z: number }, y = 0): Vec3 {
   const s = Math.sin(car.yaw);
   const c = Math.cos(car.yaw);
   return { x: car.pos.x + local.x * c + local.z * s, y, z: car.pos.z - local.x * s + local.z * c };

@@ -66,8 +66,8 @@ export type StageBody = {
   passing?: { base?: ExpressionCue['name'] };
   /** Watching whoever is talking (dialogue/attention.ts), not something the stage has them look at. */
   attends?: true;
-  /** Where that is, for the shoulders (`turnToTalk`). */
-  hears?: { x: number; z: number };
+  /** Where that is, for the shoulders (`turnToTalk`); `says`: they are the one talking, and to whom. */
+  hears?: { x: number; z: number; says?: true };
   /** Small gestures on the words being said, and since when (beats.ts). */
   beats?: Doing[];
   /** The gesture each hand is making right now (left, right), for the fingers. */
@@ -463,7 +463,7 @@ export function endDoing(world: World, p: Person, drop: boolean): void {
 }
 
 /** Bodies that don't turn on the spot to face whoever walks up. */
-const SETTLED: readonly Body[] = [
+export const SETTLED: readonly Body[] = [
   'sit',
   'sitFloor',
   'lie',
@@ -535,7 +535,8 @@ const HEAD_ROUND = 1;
 /** The heading of somebody on their feet with nothing else to face: round far enough to see who is talking. */
 export function turnToTalk(p: Person, yaw: number): number {
   const s = p.stage;
-  const fixed = s?.once?.to ?? s?.to;
+  // What the scene has them turned to can wait while they say something to somebody.
+  const fixed = s?.once?.to ?? (s?.hears?.says ? undefined : s?.to);
   if (
     !s?.hears ||
     (fixed && fixed !== 'officer') ||

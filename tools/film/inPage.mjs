@@ -2,7 +2,7 @@
 /** What tools/film/film.mjs runs inside the game's page. Each of these is sent over whole: no outside names. */
 
 /** Starts the call. */
-export async function begin({ call, seed, time, mode, site, bot, style, js, clean, crew }) {
+export async function begin({ call, seed, time, mode, site, bot, style, js, clean, crew, twists, chaos }) {
   const ci = window.__ci;
   window.__reseed(7);
   ci.start({
@@ -10,7 +10,7 @@ export async function begin({ call, seed, time, mode, site, bot, style, js, clea
     seed,
     ...(crew > 1 ? { officers: ['Partner', 'Third', 'Fourth'].slice(0, crew - 1) } : {}),
     time,
-    twists: 'none',
+    twists: twists || 'none',
     ...(mode ? { driverMode: mode } : {}),
     ...(site ? { site, levelId: undefined } : {}),
   });
@@ -23,7 +23,11 @@ export async function begin({ call, seed, time, mode, site, bot, style, js, clea
   const run = (code) => (0, eval)(`async (w, ci) => { ${code} }`)(ci.world(), ci);
   window.__film = { run };
   if (js) await run(js);
-  if (bot !== null) ci.autopilot(bot, style);
+  // The bot of the quick checks (chaos.ts), to film exactly what they and tools/motion found.
+  if (bot !== null && style === 'chaos') {
+    const { chaosBot } = await import(/* @vite-ignore */ chaos);
+    ci.crew(chaosBot(bot));
+  } else if (bot !== null) ci.autopilot(bot, style);
 }
 
 /** The first rule step at which `code` is true, played through without a picture. */
