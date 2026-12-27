@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { everyRoom, type Level } from '@ci/shared';
 import { Batch, BUILT_UP } from './batch';
+import { ceilingOver } from './buildingDress';
 import { std } from './materials';
 
 /**
@@ -18,7 +19,7 @@ type Theme = 'home' | 'bar' | 'shop' | 'laundry';
 const themeOf = (r: Room): Theme =>
   /^bar$/i.test(r.name)
     ? 'bar'
-    : /laundr/i.test(r.name)
+    : /laundr|spin cycle/i.test(r.name)
       ? 'laundry'
       : /store|shop|lobby|front desk|back kitchen/i.test(r.name)
         ? 'shop'
@@ -102,7 +103,6 @@ export function dressRooms(level: Level, root: THREE.Object3D): void {
     put(m, new THREE.CylinderGeometry(rad, rad, d, 16).rotateX(Math.PI / 2), p.x, y, p.z, p.ry);
   };
 
-  const H = interior.height;
   const trimOf: Record<Theme, number> = { home: 0xe6e0d2, bar: 0x2e1c12, shop: 0x4a4d52, laundry: 0x6a7480 };
   const widest = new Map<Room, Run>();
   for (const r of runs) {
@@ -133,7 +133,7 @@ export function dressRooms(level: Level, root: THREE.Object3D): void {
         const p = at(r, o.at + o.width / 2, 0.4);
         const room = roomAt(p.x, p.z);
         if (!room || themeOf(room) !== 'home') continue;
-        const top = Math.min(H - 0.15, (o.top ?? 2.0) + 0.14);
+        const top = Math.min((wall.height ?? interior.height) - 0.15, (o.top ?? 2.0) + 0.14);
         const sill = o.sill ?? 0.9;
         const cloth = M(fabrics[Math.floor(hs(p.x, p.z, 3) * fabrics.length)]!, 1);
         onWall(M(0x2a2420, 0.5), r, o.at + o.width / 2, top, o.width + 0.5, 0.035, 0.035, 0.05);
@@ -144,6 +144,22 @@ export function dressRooms(level: Level, root: THREE.Object3D): void {
             onWall(cloth, r, u + (k - 1) * 0.11, top - drop / 2, 0.12, drop, 0.05 + (k % 2) * 0.025, 0.03);
         }
       }
+    }
+  }
+
+  // ---- walk-in houses: the front windows are only painted outside, so inside their curtains are drawn ----
+  for (const p of level.props) {
+    const prm = (p.params ?? {}) as { w?: number; open?: boolean; windows?: [number, number][] };
+    if (p.kind !== 'house' || !prm.open) continue;
+    const frame = { x: p.pos.x, y: 0, z: p.pos.z, ry: p.rotY ?? 0 };
+    const x = (prm.w ?? 8) / 2 - 0.18 - 0.06;
+    for (const [i, [wz, wy]] of (prm.windows ?? []).entries()) {
+      const cloth = M(fabrics[Math.floor(hs(p.pos.x + i, p.pos.z, 4) * fabrics.length)]!, 1);
+      const box = (m: THREE.Material, d: number, h: number, w: number, off: number, y: number, z: number) =>
+        batch.add(m, new THREE.BoxGeometry(d, h, w), x - off - d / 2, y, z, { frame });
+      box(M(0x2a2420, 0.5), 0.035, 0.035, 1.9, 0.05, wy + 0.72, wz);
+      for (let k = 0; k < 14; k++)
+        box(cloth, 0.05 + (k % 2) * 0.025, 1.5, 0.125, 0.03, wy - 0.04, wz - 0.78 + k * 0.12);
     }
   }
 
@@ -158,6 +174,7 @@ export function dressRooms(level: Level, root: THREE.Object3D): void {
       const cx = (a.minX + a.maxX) / 2;
       const cz = (a.minZ + a.maxZ) / 2;
       if (Math.min(w, d) < 1.4) continue;
+      const H = ceilingOver(interior, a);
       if (th === 'home') {
         put(M(0xd8d2c6, 0.6), new THREE.CylinderGeometry(0.2, 0.23, 0.035, 14), cx, H - 0.018, cz);
         put(

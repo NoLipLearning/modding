@@ -121,17 +121,17 @@ function doorAlongZ(f: Frame, out: Out, id: string, x: number, z0: number, w: nu
   });
 }
 
-function furn(f: Frame, out: Out, kind: FurnitureKind, lx: number, lz: number, turn = 0, color?: number) {
+/** `turn`: the way its front looks, in local space: 0 is +z, π/2 is +x (out of the building's front). `y`: what it stands on. */
+function furn(f: Frame, out: Out, kind: FurnitureKind, lx: number, lz: number, turn = 0, y = 0) {
   out.furniture.push({
     kind,
-    pos: { ...f.p(lx, lz), y: 0 },
+    pos: { ...f.p(lx, lz), y },
     rotY: r6(turn + f.ry),
-    ...(color !== undefined ? { color } : {}),
   });
 }
 
 /** What a shop sells, from its sign: decides the floor and the furniture. */
-type ShopKind = 'shop' | 'food' | 'office' | 'garage' | 'restroom' | 'empty' | 'station';
+type ShopKind = 'shop' | 'laundry' | 'food' | 'office' | 'garage' | 'restroom' | 'empty' | 'station';
 function shopKind(b: Building): ShopKind {
   const s = `${b.sign ?? ''} ${b.sub ?? ''}`.toUpperCase();
   if (/RESTROOM/.test(s)) return 'restroom';
@@ -139,7 +139,11 @@ function shopKind(b: Building): ShopKind {
   if (/TYRE|TIRE|AUTO|GARAGE/.test(s)) return 'garage';
   if (/LEASE/.test(s)) return 'empty';
   if (/PAID LEAVE|POLICE/.test(s)) return 'station';
-  if (/BAIL|LOAN|OFFICE|INSURANCE|LAW/.test(s)) return 'office';
+  if (/WASH •|LAUNDR/.test(s)) return 'laundry';
+  if (
+    /BAIL|LOAN|OFFICE|INSURANCE|LAW|TOWN HALL|CLINIC|UNION HALL|ARGUS|SCHOOL|PUBLIC WORKS|FIRE & EMS/.test(s)
+  )
+    return 'office';
   return 'shop';
 }
 
@@ -243,6 +247,8 @@ function shopShell(
   const sideZ = away * (W / 2 - T - 0.35);
   /** Against the same wall, for things turned a quarter (their width runs across the room). */
   const sideZ2 = away * (W / 2 - T - 0.62);
+  /** Backs to that wall, fronts to the room. */
+  const inward = away > 0 ? Math.PI : 0;
   const span = (a: number, b2: number, step: number, fn: (x: number) => void) => {
     for (let x = a; x >= b2; x -= step) fn(x);
   };
@@ -257,8 +263,8 @@ function shopShell(
       span(-1.6, px + 2.4, 2.4, (x) => {
         const tz = away * (W / 2 - T - 0.85);
         furn(f, out, 'table', x, tz, Math.PI / 2);
-        furn(f, out, 'chair', x + 0.65, tz);
-        furn(f, out, 'chair', x - 0.65, tz);
+        furn(f, out, 'chair', x + 0.65, tz, -Math.PI / 2);
+        furn(f, out, 'chair', x - 0.65, tz, Math.PI / 2);
       });
       if (deep) {
         furn(f, out, 'stove', inner.x0 + 0.45, sideZ2, Math.PI / 2);
@@ -269,17 +275,22 @@ function shopShell(
     case 'station':
       span(-1.8, px + 1.2, 2.2, (x) => {
         furn(f, out, 'table', x, sideZ - away * 0.4);
-        furn(f, out, 'chair', x + 0.6, sideZ - away * 0.4);
+        furn(f, out, 'chair', x, sideZ - away * 1.05, Math.PI - inward);
       });
       furn(f, out, 'shelf', px + 0.3, sideZ2, Math.PI / 2);
       if (deep) furn(f, out, 'dresser', inner.x0 + 0.3, 0, Math.PI / 2);
       break;
     case 'garage':
-      span(-1.0, px + 0.8, 1.3, (x) => furn(f, out, 'shelf', x, sideZ));
+      span(-1.0, px + 0.8, 1.3, (x) => furn(f, out, 'shelf', x, sideZ, inward));
       furn(f, out, 'counter', -1.6, -away * (W / 2 - T - 0.4), 0);
       // Workbenches along the back wall, clear of the counter end.
       for (let z = -W / 2 + 3; z < W / 2 - 2.5; z += 3.2)
         furn(f, out, 'table', inner.x0 + 0.5, z, Math.PI / 2);
+      break;
+    case 'laundry':
+      // Folding tables down the middle, chairs to wait in; the machines are in the wall (`dressRooms`).
+      span(-2.2, px + 1.4, 2.4, (x) => furn(f, out, 'table', x, 0));
+      span(-2.2, px + 1.4, 0.9, (x) => furn(f, out, 'chair', x, away * (W / 2 - T - 0.3), inward));
       break;
     case 'empty':
       // A lonely chair and one shelf nobody took. FOR LEASE (STILL).
@@ -288,10 +299,10 @@ function shopShell(
       break;
     default: {
       // Shelves down the far wall, a counter beside the door lane, more shelves in the middle when wide.
-      span(-1.0, px + 0.9, 1.25, (x) => furn(f, out, 'shelf', x, sideZ));
+      span(-1.0, px + 0.9, 1.25, (x) => furn(f, out, 'shelf', x, sideZ, inward));
       const lim = W / 2 - 1.4;
       furn(f, out, 'counter', -1.6, Math.max(-lim, Math.min(lim, door + away * 1.9)), 0);
-      if (W > 7) span(-3.4, px + 1.4, 1.25, (x) => furn(f, out, 'shelf', x, away * (W / 4), 0));
+      if (W > 7) span(-3.4, px + 1.4, 1.25, (x) => furn(f, out, 'shelf', x, away * (W / 4), inward));
       if (deep) {
         furn(f, out, 'shelf', inner.x0 + 0.25, sideZ2, Math.PI / 2);
         furn(f, out, 'table', (px + inner.x0) / 2, 0);
@@ -350,11 +361,12 @@ function motelRoom(f: Frame, out: Out, z0: number, z1: number, D: number, b: Bui
     areas: [f.box(inner.x0, pbx - T / 2, inner.z0, inner.z1)],
     clearable: false,
   });
-  // Bed against the side wall opposite the door, a TV on a dresser facing it.
+  // Bed against the side wall opposite the door, a TV on a dresser facing it (clear of the bathroom door).
   const bedZ = z1 - T - 1.05;
   furn(f, out, 'bed', (pbx + -T) / 2 - 0.2, bedZ, Math.PI / 2);
-  furn(f, out, 'dresser', pbx + 0.45, z0 + T + 0.6, 0);
-  furn(f, out, 'tv', pbx + 0.45, z0 + T + 0.6, 0);
+  const tvX = (pbx - T) / 2 - 0.2;
+  furn(f, out, 'dresser', tvX, z0 + T + 0.3, 0);
+  furn(f, out, 'tv', tvX, z0 + T + 0.3, 0, FURNITURE.dresser.h);
   furn(f, out, 'toilet', inner.x0 + 0.4, z1 - T - 0.5, Math.PI / 2);
   furn(f, out, 'sink', inner.x0 + 0.35, z1 - T - 1.3, Math.PI / 2);
 }
@@ -541,12 +553,15 @@ function openHouse(p: Level['props'][number], out: Out, rand: () => number) {
     areas: [f.box(inner.x0, px - T / 2, kz + T / 2, inner.z1)],
     clearable: false,
   });
-  // Living room: sofa on the far side wall facing a TV, an armchair by the window.
-  const lx = (px + fx) / 2;
-  furn(f, out, 'sofa', lx, hz - T - 0.5, 0);
-  furn(f, out, 'tv', lx, 0.9, Math.PI);
-  furn(f, out, 'table', lx, hz - T - 1.6, 0);
-  if (rand() < 0.6) furn(f, out, 'armchair', fx - 0.8, hz - T - 2.6, Math.PI / 2);
+  // Living room: the TV on a dresser beside the bedroom door, the sofa under the front window looking at it, an
+  // armchair by the side wall, and a table to eat at on the kitchen side.
+  const tvZ = Math.min((kz + 1.5 + hz) / 2, hz - T - 0.65);
+  furn(f, out, 'dresser', px + T / 2 + 0.28, tvZ, Math.PI / 2);
+  furn(f, out, 'tv', px + T / 2 + 0.28, tvZ, Math.PI / 2, FURNITURE.dresser.h);
+  furn(f, out, 'sofa', fx - T / 2 - 0.5, Math.min(tvZ, hz - T - 1.05), -Math.PI / 2);
+  if (rand() < 0.6) furn(f, out, 'armchair', (px + fx) / 2, hz - T / 2 - 0.5, Math.PI);
+  furn(f, out, 'table', fx - 1.15, -hz + T / 2 + 0.45, 0);
+  furn(f, out, 'chair', fx - 1.15, -hz + T / 2 + 1.1, Math.PI);
   // Kitchen: fridge in the corner, the counter along the back wall, a small table in the middle.
   const kx = inner.x0 + 0.35;
   furn(f, out, 'fridge', kx + 0.05, -hz + T / 2 + 0.45, Math.PI / 2);
@@ -555,11 +570,11 @@ function openHouse(p: Level['props'][number], out: Out, rand: () => number) {
     const tx = (px + inner.x0) / 2 + 0.5;
     const tz = (kz - hz) / 2 + 0.3;
     furn(f, out, 'table', tx, tz, Math.PI / 2);
-    furn(f, out, 'chair', tx + 0.6, tz);
+    furn(f, out, 'chair', tx + 0.6, tz, -Math.PI / 2);
   }
   // Bedroom: bed against the back wall, a dresser.
   furn(f, out, 'bed', inner.x0 + 1.1, Math.min(inner.z1 - 0.9, kz + 1.6), Math.PI / 2);
-  if (inner.z1 - kz > 3) furn(f, out, 'dresser', px - 0.9, inner.z1 - 0.3, 0);
+  if (inner.z1 - kz > 3) furn(f, out, 'dresser', px - 0.9, inner.z1 - 0.3, Math.PI);
 }
 
 /**

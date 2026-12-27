@@ -67,7 +67,7 @@ const layer = (s: number) =>
  */
 const SOFT = 5;
 const PRINTED = new Set<number>([Slot.wear, Slot.wearLight, Slot.wearDark, Slot.wearAccent]);
-const isPrinted = (v: Variant) => v.wear === 'medic';
+const isPrinted = (v: Variant) => v.wear === 'medic' || v.wear === 'judge';
 
 /** The slot of every pixel of a part, or null for a part with no clothes on it. `rough` for slow machines. */
 export function bakeTile(name: SegmentName, v: Variant, built: Built, rough: boolean): Uint8Array | null {

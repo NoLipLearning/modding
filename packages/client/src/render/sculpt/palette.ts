@@ -71,6 +71,8 @@ export const Slot = {
 } as const;
 export const SLOT_COUNT = 41;
 
+/** A judge's gown is black, whatever else they have on. */
+export const GOWN_BLACK = 0x222224;
 /** Colours of the things worn over the shirt, picked per person (`wearTint`). */
 export const APRON_COLORS = [0x3e6a3a, 0x8a6a3a, 0xe8e4da, 0x2f4a6e];
 export const QUILT_COLORS = [0x4a5238, 0x5a3a2c, 0x3c4a46];
@@ -92,6 +94,14 @@ function wearColors(c: SculptColors, h: number): [number, number, number, number
     case 'medic':
       // Navy patches, dark tubing, white letters on them, and a gold badge.
       return [0x1d3f7c, 0x15181f, 0xf4f4f0, 0xe0ac2c];
+    case 'judge':
+      // The black of the seams, and white linen: her lace has a shadow in it, he wears a tie.
+      return [
+        GOWN_BLACK,
+        0x08080a,
+        white,
+        c.sex === 'f' ? 0x9c9ca2 : wearTint(h, [0x8a1f24, 0x27406e, 0x2a2a2a], 5),
+      ];
     case 'bartender':
       return [0x18181c, 0x0c0c0e, white, 0xbfa458];
     case 'biker':
@@ -156,7 +166,7 @@ const isBlue = (hex: number) => (hex & 255) > ((hex >> 16) & 255) * 1.15;
 export const jeans = (c: SculptColors): boolean =>
   !c.vest &&
   !!c.outfit &&
-  !['suit', 'bartender', 'robe', 'jogger', 'turnout', 'medic'].includes(c.outfit) &&
+  !['suit', 'bartender', 'robe', 'jogger', 'turnout', 'medic', 'judge'].includes(c.outfit) &&
   c.bottom !== c.top &&
   isBlue(c.bottom);
 
@@ -201,6 +211,8 @@ function shoeColors(c: SculptColors, h: number): Record<number, number> {
       return pair(0x1d1d20, 0xd8b030, 0xd8b030);
     case 'medic':
       return pair(0x1a1a1e, 0x0a0a0c, 0x3a3a40);
+    case 'judge':
+      return pair(0x161616, 0x0a0a0a);
     case 'biker':
       return pair(0x1c1a1a, 0x0c0c0c, 0x5a5a5a);
     case 'suit':
@@ -227,18 +239,20 @@ export function buildPalette(
 ): Float32Array {
   const h = looksHash(c);
   const lip = mix(c.skin, 0x8a3a3a, 0.5);
+  const gown = c.outfit === 'judge' && !c.vest;
   // Pyjamas that go with the robe, not jeans.
-  const legs = c.outfit === 'robe' && !c.vest ? shade(c.top, 0.8) : c.bottom;
+  const legs = gown ? shade(GOWN_BLACK, 0.8) : c.outfit === 'robe' && !c.vest ? shade(c.top, 0.8) : c.bottom;
+  const top = gown ? GOWN_BLACK : c.top;
   const hex: Record<number, number> = {
     [Slot.skin]: c.skin,
-    [Slot.top]: c.top,
-    [Slot.topDark]: shade(c.top, 0.8),
-    [Slot.topRing]: shade(c.top, 0.78),
+    [Slot.top]: top,
+    [Slot.topDark]: shade(top, 0.8),
+    [Slot.topRing]: shade(top, gown ? 0.74 : 0.78),
     [Slot.bottom]: legs,
     [Slot.bottomSeam]: shade(legs, 0.78),
     [Slot.bottomHem]: shade(legs, 0.85),
-    [Slot.stitch]: jeans(c) ? mix(c.bottom, 0xd8913c, 0.72) : shade(c.bottom, 0.6),
-    [Slot.topStitch]: shade(c.top, 0.62),
+    [Slot.stitch]: jeans(c) ? mix(c.bottom, 0xd8913c, 0.72) : shade(gown ? legs : c.bottom, 0.6),
+    [Slot.topStitch]: shade(top, gown ? 0.3 : 0.62),
     [Slot.hair]: c.hair,
     [Slot.hairDim]: shade(c.hair, 0.85),
     ...shoeColors(c, h),

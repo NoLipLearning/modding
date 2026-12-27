@@ -362,6 +362,10 @@ const BUST = [
 ] as const;
 const BUST_OLD = [0.082, 1.3, 0.076, 0.084] as const;
 
+/** The folds of a gown: how many go round it, and how far out one is at an angle (0 in front), -1 to 1. */
+export const GOWN_FOLDS = 9;
+export const foldAt = (a: number, folds: number): number => Math.sin(a * folds + 1.3 * Math.sin(a * 3));
+
 /** The bare trunk (shirt surface), without anything worn over it. */
 function trunk(x: number, y: number, z: number, v: Variant): number {
   const ax = Math.abs(x);
@@ -471,7 +475,7 @@ function shirtSdf(x: number, y: number, z: number, v: Variant, t: number): numbe
     out.slot = Slot.topRing; // side seams
   else out.slot = Slot.top;
   if (fine.on && !v.vest) {
-    const stitched = v.wear !== 'turnout' && v.wear !== 'robe';
+    const stitched = !['turnout', 'robe', 'judge'].includes(v.wear ?? '');
     // Two rows of stitches over the hem and round the neck, as on a real shirt.
     if (stitched && v.loose && v.shirt !== 2 && twin(y - hem - 0.026, x, 0.004)) out.slot = Slot.topStitch;
     else if (v.shirt === 2 && v.wear !== 'hoodie' && z > 0 && ax < 0.011 && y < 1.585)
@@ -528,6 +532,12 @@ function spineSdf(x: number, y: number, z: number, v: Variant): number {
  */
 const shape = (v: Variant) =>
   `${v.belly}${v.fem ? `f${v.bust ?? 1}` : ''}${v.old ? 'o' : ''}${v.loose ? 'l' : ''}`;
+/** The tiers of a judge's lace, from the lowest up: where each starts and ends, and half its width. */
+const LACE = [
+  [1.47, 1.34, 0.058],
+  [1.53, 1.41, 0.05],
+  [1.57, 1.48, 0.04],
+] as const;
 const FRONT = new Map<string, Map<number, number>>();
 /** The body being sampled and its fronts: naming it afresh for each of 100,000 points cost more than the maths. */
 let frontOf: Variant | null = null;
@@ -874,6 +884,68 @@ function wearOver(x: number, y: number, z: number, v: Variant, t: number, shirt:
       lump(ell(x, y, z, 0.1, 1.12, 0.14 + 0.02 * v.belly, 0.04, 0.03, 0.03), Slot.topDark); // the knot
       break;
     }
+    case 'judge': {
+      // A judge's gown: gathered into a yoke, it hangs from the chest without a waist. Open at the neck.
+      const vee = (ax - 0.014 - Math.max(0, y - 1.385) * 0.62) * 0.85;
+      const neck = Math.hypot(x, z + 0.01);
+      const shirtHere = z > 0 && vee < 0 && y > 1.36;
+      put(Math.max(front, vee - 0.02, 1.34 - y), 0.004, Slot.wearLight); // the white shirt
+      put(Math.max(band(1.545, 1.625), neck - 0.135), 0.02, Slot.wearLight); // and its collar
+      const collar = d;
+      // From the belly down it goes in under the skirt (skirt.ts), at so flat an angle that no edge shows.
+      const yoke = 1.475 - y;
+      const fall = Math.min(1, Math.max(0, yoke / 0.26));
+      const fold = foldAt(Math.atan2(x, z), GOWN_FOLDS);
+      const gown = Math.max(1.03 - y, y - 1.6, shirtHere ? -vee : -1, y > 1.5 ? 0.112 - neck : -1);
+      const deep = 0.003 + 0.006 * fall;
+      put(gown, 0.012 + 0.031 * fall + deep * fold * Math.min(1, Math.max(0, yoke / 0.05)), Slot.top);
+      put(Math.max(gown, front, vee - 0.022), 0.017, Slot.top); // the facing round the opening
+      // Which is which goes by the outline: where the two are equally high the edge came out in teeth.
+      if (shirtHere) out.slot = Slot.wearLight;
+      else if (d < collar || y < 1.5) {
+        out.slot = Slot.top;
+        if (fine.on) {
+          if (yoke > 0.004 && fold < -0.6) out.slot = Slot.topRing;
+          if (Math.abs(yoke) < 0.0024 && (z < 0 || vee > 0.03)) out.slot = Slot.topStitch;
+          if (z > 0 && ((ax < 0.0026 && y < 1.36) || Math.abs(vee - 0.024) < 0.0024))
+            out.slot = Slot.topStitch;
+        }
+      }
+      if (v.fem) {
+        // Three falls of white lace from the collar, each scalloped at its edge.
+        for (const [top, low, half] of LACE) {
+          const k = Math.min(1, Math.max(0, (top - y) / (top - low)));
+          const frill = Math.cos(x * 260);
+          const edge = low - 0.006 * frill + 0.25 * ax - y;
+          const lace = Math.max(front, ax - half * (0.45 + 0.55 * k), y - top, edge);
+          put(lace, 0.024 + 0.02 * k + 0.0025 * frill, Slot.wearLight);
+          draw(
+            lace < 0 && (edge > -0.0055 || (Math.abs(edge + 0.016) < 0.003 && frill > 0.3)),
+            Slot.wearAccent,
+          );
+        }
+      } else {
+        // A tie, and the two points of the collar over it.
+        const tie = Math.max(
+          front,
+          ax - 0.018 - Math.max(0, 1.53 - y) * 0.06,
+          band(1.362, 1.57),
+          vee - 0.004,
+        );
+        put(tie, 0.013, Slot.wearAccent);
+        put(Math.max(front, ax - 0.02, band(1.525, 1.565)), 0.021, Slot.wearAccent); // its knot
+        const point = Math.max(
+          front,
+          0.014 + (1.58 - y) * 0.5 - ax,
+          ax - 0.085,
+          1.5 + (0.085 - ax) * 0.2 - y,
+          y - 1.6,
+        );
+        put(point, 0.022, Slot.wearLight);
+        draw(point < 0 && point > -0.004, Slot.wearDark);
+      }
+      break;
+    }
     case 'tank':
       // "A stained tank top": blotches a shade darker, part of the cloth.
       if (z > 0)
@@ -925,7 +997,7 @@ function hipsSdf(x: number, y: number, z: number, v: Variant): number {
   const trousers = () => {
     out.slot = Slot.bottom;
     if (!fine.on) return;
-    if (v.wear === 'robe') {
+    if (v.wear === 'robe' || v.wear === 'judge') {
       if (y > 0.94) out.slot = Slot.top; // no strip of trousers between the sash and the skirt
       return;
     }
@@ -982,13 +1054,19 @@ function shoulderSdf(x: number, y: number, z: number, v: Variant): number {
     out.slot = limbSkin(CUTS.upper, x, y, z);
     return skin;
   }
-  const sleeve = v.longSleeves
-    ? cone(x, y, z, 0, -0.025, 0, 0, -0.3, 0, 0.08, 0.071)
-    : cone(x, y, z, 0, -0.03, 0, 0, -0.17, 0, 0.076, 0.071);
+  const gown = v.wear === 'judge';
+  const sleeve = gown
+    ? // Gathered at the shoulder: the folds start under the seam.
+      cone(x, y, z, 0, -0.025, 0, 0, -0.3, 0, 0.083, 0.081) -
+      0.003 * Math.sin(Math.atan2(x, z) * 8) * Math.min(1, Math.max(0, (-0.02 - y) / 0.06))
+    : v.longSleeves
+      ? cone(x, y, z, 0, -0.025, 0, 0, -0.3, 0, 0.08, 0.071)
+      : cone(x, y, z, 0, -0.03, 0, 0, -0.17, 0, 0.076, 0.071);
   // A tank top has no sleeve; an off-the-shoulder one starts below the bare shoulder.
   const bare = !v.longSleeves && (v.neckline === 'tank' || (v.neckline === 'off' && y > -0.075));
   if (!bare && sleeve <= skin) {
     out.slot = !v.longSleeves && y < -0.15 ? Slot.topDark : Slot.top;
+    if (fine.on && gown && y < -0.02 && Math.sin(Math.atan2(x, z) * 8) < -0.8) out.slot = Slot.topRing;
     if (fine.on && v.wear === 'quilted') {
       // Round the arm and down it; over the round top straight across, or the checks meet there in a star.
       if (y > -0.03) plaid(x, z);
@@ -1012,12 +1090,39 @@ function shoulderSdf(x: number, y: number, z: number, v: Variant): number {
   return skin;
 }
 
+/** A judge's sleeve: a wide bell that stops short of the hand, hollow, with the shirt's white cuff in it. */
+const BELL = -0.238;
+function bellSdf(x: number, y: number, z: number): number {
+  const a = Math.atan2(x, z);
+  const down = Math.min(1, Math.max(0, y / BELL));
+  const ripple = Math.sin(a * 6 + 0.8);
+  const cloth = Math.max(
+    cone(x, y, z, 0, 0, 0, 0.004, -0.26, -0.004, 0.077, 0.099) - 0.003 * down * ripple,
+    BELL - y,
+  );
+  const inside = cone(x, y, z, 0.004, BELL - 0.02, -0.004, 0.002, BELL + 0.05, 0, 0.086, 0.05);
+  const bell = Math.max(cloth, -inside);
+  const cuff = cone(x, y, z, 0, -0.1, 0.003, 0, -0.255 - CUFF, 0.009, 0.062, 0.057);
+  if (bell <= cuff) {
+    out.slot = y < BELL + 0.012 ? Slot.topRing : Slot.top;
+    if (fine.on && ripple < -0.75) out.slot = Slot.topRing;
+    return bell;
+  }
+  out.slot = y < BELL ? Slot.wearLight : Slot.topRing;
+  return cuff;
+}
 /** How much further down a sleeve goes than its cuff was first drawn. */
 const CUFF = 0.026;
 function elbowSdf(x: number, y: number, z: number, v: Variant): number {
   const fore = cone(x, y, z, 0, 0.0, 0, 0, -0.29, 0.01, 0.063, 0.05);
   if (v.bare) {
     out.slot = limbSkin(CUTS.fore, x, y, z);
+    return fore;
+  }
+  if (v.wear === 'judge') {
+    const bell = bellSdf(x, y, z);
+    if (bell <= fore) return bell;
+    out.slot = Slot.skin;
     return fore;
   }
   if (v.longSleeves) {
@@ -1075,7 +1180,7 @@ function handSdf(xs: number, y: number, z: number): number {
 function legSeams(xs: number, y: number, z: number, v: Variant): void {
   const a = Math.atan2(xs, z) * 0.09; // round the leg: the outside is at 0.141, the front at 0
   const out0 = a - 0.141;
-  const dressy = v.wear === 'suit' || v.wear === 'bartender';
+  const dressy = v.wear === 'suit' || v.wear === 'judge' || v.wear === 'bartender';
   out.slot = Math.abs(out0) < 0.0022 ? Slot.bottomSeam : Slot.bottom;
   if (v.wear === 'robe') return;
   if (v.wear === 'jogger') {
@@ -1278,7 +1383,8 @@ function kneeSdf(xs: number, y: number, z: number, v: Variant, side: 1 | -1 = 1)
       vest: false,
       wear: v.wear === 'workwear' || v.wear === 'medic' || v.wear === 'hivis' ? 'tee' : v.wear,
     });
-    if (v.wear !== 'suit' && v.wear !== 'robe' && Math.abs(y - hem - 0.05) < 0.0035) out.slot = Slot.stitch;
+    if (v.wear !== 'suit' && v.wear !== 'judge' && v.wear !== 'robe' && Math.abs(y - hem - 0.05) < 0.0035)
+      out.slot = Slot.stitch;
   }
   if (fine.on && v.wear === 'turnout' && y > hem + 0.1 && y < hem + 0.13) out.slot = Slot.wearLight;
   return shin;
@@ -1315,7 +1421,15 @@ const at =
   (x: number, y: number, z: number, v: Variant) =>
     f(x + o[0], y + o[1], z + o[2], v);
 const arm = (v: Variant) =>
-  v.bare ? 'bare' : v.longSleeves ? 'ls' : v.neckline === 'tank' || v.neckline === 'off' ? v.neckline : '';
+  v.bare
+    ? 'bare'
+    : v.wear === 'judge'
+      ? 'judge'
+      : v.longSleeves
+        ? 'ls'
+        : v.neckline === 'tank' || v.neckline === 'off'
+          ? v.neckline
+          : '';
 
 function limbs(
   base: Omit<SegmentDef, 'name' | 'origin' | 'side' | 'sample' | 'bone'> & {

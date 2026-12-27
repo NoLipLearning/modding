@@ -121,11 +121,16 @@ export function clutter(level: Level, pieces: Piece[], root: THREE.Object3D): In
       z,
     );
   };
+  const trades = everyRoom(level).filter((r) => / shop$/i.test(r.name) && !/library/i.test(r.name));
+  const shopAt = (x: number, z: number) =>
+    trades.some((r) => r.areas.some((a) => x > a.minX && x < a.maxX && z > a.minZ && z < a.maxZ));
   for (const p of pieces) {
     if (p.kind !== 'furniture') continue;
     const kind = p.furniture!;
     const isBar = near('bar', p.center.x, p.center.z);
     const isShop = !isBar && near('store', p.center.x, p.center.z);
+    // A shop on Main Street that nobody calls from has its goods out too; only the library keeps books.
+    const trade = shopAt(p.center.x, p.center.z);
     const { w, h, d } = FURNITURE[kind];
     const f: F = {
       x: p.center.x,
@@ -186,6 +191,17 @@ export function clutter(level: Level, pieces: Piece[], root: THREE.Object3D): In
           box(M(0xa83020, 0.5), f, 0.34, 0.02, 0.3, w * 0.38, h + 0.21, -0.05);
           break;
         }
+        if (trade) {
+          // A till with its screen up, a card reader and a tray of small things by it.
+          box(dark, f, 0.38, 0.1, 0.36, w * 0.22, h + 0.05, -0.04);
+          box(steel, f, 0.34, 0.24, 0.05, w * 0.22, h + 0.24, -0.1);
+          box(M(0x5ec8d8, 0.4), f, 0.28, 0.17, 0.012, w * 0.22, h + 0.25, -0.13);
+          box(M(0x2a2a2e, 0.5), f, 0.09, 0.05, 0.15, w * 0.02, h + 0.025, 0.1, 0.3);
+          box(M(0x6a4a2a), f, 0.44, 0.07, 0.28, -w * 0.28, h + 0.035, 0);
+          for (let i = 0; i < 4; i++)
+            box(M(goodsCols[i]!, 0.7), f, 0.08, 0.1, 0.2, -w * 0.28 - 0.15 + i * 0.1, h + 0.09, 0);
+          break;
+        }
         box(M(0x6a4a2a), f, 0.35, 0.025, 0.25, -w * 0.25, h + 0.012, 0, 0.1);
         box(steel, f, 0.28, 0.2, 0.18, w * 0.2, h + 0.1, -0.05); // toaster
         cyl(M(pick(mugs, k)), f, 0.04, 0.09, 0, h + 0.045, 0.15);
@@ -212,7 +228,7 @@ export function clutter(level: Level, pieces: Piece[], root: THREE.Object3D): In
         }
         break;
       case 'shelf':
-        if (isBar || isShop) {
+        if (isBar || isShop || trade) {
           // Bottles behind the bar, boxes and cans of stock in the shop.
           for (let r = 0; r < 4; r++)
             for (let b = 0; b < 6; b++) {
