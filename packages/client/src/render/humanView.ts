@@ -12,6 +12,7 @@ import { cigarette } from './smokes';
 import { bendClear, bendOut, FOOT_POINTS, HAND_POINTS, liftOut, lollOver, SHIN_POINTS } from './offFloor';
 import { createTip, deepIn, solidsBy, tipUp } from './offWalls';
 import { groundY } from './terrain';
+import { createHillFeet } from './hillFeet';
 import type { Build, Hairdo, Hat, Outfit, Sex } from '@ci/shared';
 import {
   AT_WHEEL,
@@ -48,6 +49,7 @@ import { armClear, clearArms } from './armClear';
 import { bagHold, clearBag } from './bagClear';
 import { createFold } from './foldArms';
 import { HELD_AT, HELD_SIZE, WHEEL_WRISTS } from './grips';
+import { secondHand } from './secondHand';
 import { createPersonHands, FEM, type HandUse } from './personHands';
 import { createBodyActing } from './bodyActing';
 import { createNoPop, createTwistEase } from './noPop';
@@ -269,6 +271,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   const life = createLife(++made * 7919);
   const acting = createBodyActing(made);
   const steps = createSteps();
+  const hill = createHillFeet();
   const around = armClear();
   const fold = createFold();
   let colors = c;
@@ -764,7 +767,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   const tipHeld = (t: number) => {
     R.sh.updateWorldMatrix(true, false);
     shoulderAt.setFromMatrixPosition(R.sh.matrixWorld);
-    tipUp(held, endsOf(), nearby, shoulderAt, groundY, tip, t);
+    // (Glass stops hands, not a muzzle: people do aim out through a window.)
+    const solid = nearby.some((s) => s.glass) ? nearby.filter((s) => !s.glass) : nearby;
+    tipUp(held, endsOf(), solid, shoulderAt, groundY, tip, t);
   };
 
   // Rest offsets: applySkeleton moves pivots freely, applyPose puts them back.
@@ -1186,6 +1191,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       [L, R].forEach((a, i) => {
         if (wheel[i]) a.hand.quaternion.copy(WHEEL_WRISTS[i]!);
       });
+      const two = free || driving || gun.visible || knife.visible ? undefined : carry.inBoth();
+      const both = two ? secondHand(L, two.kind, two.spot, handSize()) > 0.5 : false;
       const mine = !(character && wantCharacter);
       carry.phone(phone.visible);
       const hold = gun.visible ? 'gun' : knife.visible ? 'knife' : carry.kind();
@@ -1196,6 +1203,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
           ...(hold ? { hold } : {}),
           ...(net ? { doing: [inNet(t, 0), inNet(t, 1)] as const } : doing ? { doing } : {}),
           wheel,
+          both,
           bent: [Math.abs(L.el.rotation.x), Math.abs(R.el.rotation.x)],
         },
         mine,
@@ -1246,6 +1254,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       }
       twist.apply(t);
       steps.reset();
+      hill.reset();
       for (const i of [0, 1]) {
         // Loose feet, clear of the floor. The shin's own axes say how it lies.
         const e = worlds.get(i ? 'kneeR' : 'kneeL')!.elements;
@@ -1279,7 +1288,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       if (pen) pen.visible = signing;
       const stand = () => {
         const roll = hips.rotation.z;
+        hill.undo(steps.ankles);
         steps.apply(root, hips, legs, life.gait);
+        hill.apply(root, hips, legs, steps.ankles, steps.feet, f.t);
         // The hips rock from leg to leg; the back takes it up, so the head rides level
         // (less so for someone who is barely on their feet).
         const rock = (hips.rotation.z - roll) * (1 - 0.6 * (life.gait.loose ?? 0));
@@ -1340,6 +1351,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         // Just a pose (sitting in the car): nothing is left of the last step they took.
         drawn = false;
         steps.reset();
+        hill.reset();
         for (const q of steps.ankles) q.identity();
         setAnkles();
       }

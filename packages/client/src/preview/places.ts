@@ -1,7 +1,7 @@
 // PREVIEW ONLY: any building of any level, by day, for the big chart of every building (docs/testing.md).
 // /places.html?level=neighborhood&time=day, then `__see(x0, x1, z0, z1, h, from)` puts it in the picture: its ground
 // plan, its height and the side it is seen from (n, s, e, w: north is +z, as in the level files; two letters for a corner).
-// What stands between the camera and it is cut away.
+// What stands between the camera and it is cut away. `__inside(x0, x1, z0, z1, corner)`: a room from one of its corners.
 import * as THREE from 'three';
 import { decorateLevel, loadLevel, placeBuildings, type Level } from '@ci/shared';
 import { QUALITY } from '../quality';
@@ -54,6 +54,20 @@ Object.assign(window, {
     cam.updateProjectionMatrix();
     cam.lookAt(c);
     draw(3);
+  },
+  /** A room at eye height, from one of its corners (0 to 3) to the other side. */
+  __inside(x0: number, x1: number, z0: number, z1: number, corner = 0) {
+    const [sx, sz] = [corner & 1 ? 1 : -1, corner & 2 ? 1 : -1];
+    const [w, d] = [(x1 - x0) / 2, (z1 - z0) / 2];
+    const [cx, cz] = [(x0 + x1) / 2, (z0 + z1) / 2];
+    const y = groundY(cx, cz);
+    cam.fov = 75;
+    cam.near = 0.05;
+    cam.updateProjectionMatrix();
+    cam.position.set(cx + sx * Math.max(0, w - 0.45), y + 1.75, cz + sz * Math.max(0, d - 0.45));
+    cam.lookAt(cx - sx * w * 0.6, y + 0.75, cz - sz * d * 0.6);
+    draw(3);
+    cam.fov = 30;
   },
   /** The whole level from above. */
   __above(x0: number, x1: number, z0: number, z1: number) {

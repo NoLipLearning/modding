@@ -6,7 +6,7 @@ import { rb } from './weaponModels';
 import { FURNITURE, levelGeometry, type Level, type Piece } from '@ci/shared';
 import { clutter, type InteriorView } from './interiorClutter';
 import { dressRooms } from './roomDress';
-import { dressOutside } from './buildingDress';
+import { ceilingOver, dressOutside } from './buildingDress';
 import { mesh, noiseTex, std } from './materials';
 import { wallShapes } from './wallShape';
 
@@ -287,7 +287,24 @@ export function buildInterior(level: Level, root: THREE.Object3D, maxAniso: numb
     }
     wallBatch.add(mat, shapes[i]!, 0, 0, 0);
   }
-  wallBatch.flush(root, true, BUILT_UP);
+  const wallGroup = new THREE.Group();
+  wallBatch.flush(wallGroup, true, BUILT_UP);
+  root.add(wallGroup);
+  // The sun's shadow gives 15 cm of slack and a wall is 12 cm thick, so daylight came through every wall in
+  // stripes. For the shadow alone each wall is a hand thicker.
+  const thicker = new THREE.MeshDepthMaterial();
+  thicker.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\n\ttransformed += normal * 0.08;',
+    );
+  };
+  wallGroup.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    o.customDepthMaterial = thicker;
+    // The side facing the sun draws the shadow, so the room's own side always lies behind it.
+    o.onBeforeShadow = (_r, _s, _c, _sc, _g, depth) => void (depth.side = THREE.FrontSide);
+  });
   const glass = toonUnique({
     color: 0x0b1420,
     raw: true,
@@ -323,6 +340,7 @@ export function buildInterior(level: Level, root: THREE.Object3D, maxAniso: numb
   };
   const floorPiles = new Map<string, { mat: THREE.Material; geos: THREE.BufferGeometry[] }>();
   const ceilings: THREE.BufferGeometry[] = [];
+  const shades: THREE.BufferGeometry[] = [];
   for (const f of inside.floors) {
     const key = `${f.kind}:${f.color ?? ''}`;
     let pile = floorPiles.get(key);
@@ -338,7 +356,12 @@ export function buildInterior(level: Level, root: THREE.Object3D, maxAniso: numb
       floorPiles.set(key, pile);
     }
     pile.geos.push(floorGeo(f.area, 0.004, true, repeat[f.kind]));
-    if (inside.ceiling) ceilings.push(floorGeo(f.area, inside.height, false, 1));
+    if (!inside.ceiling) continue;
+    const top = ceilingOver(inside, f.area);
+    ceilings.push(floorGeo(f.area, top, false, 1));
+    const { minX, maxX, minZ, maxZ } = f.area;
+    const over = { minX: minX - 0.3, maxX: maxX + 0.3, minZ: minZ - 0.3, maxZ: maxZ + 0.3 };
+    shades.push(floorGeo(over, top + 0.25, false, 1));
   }
   for (const { mat, geos } of floorPiles.values()) {
     const floor = mesh(mergeGeometries(geos, false)!, mat, V(0, 0, 0), root, false);
@@ -347,7 +370,15 @@ export function buildInterior(level: Level, root: THREE.Object3D, maxAniso: numb
   }
   if (ceilings.length) {
     mesh(mergeGeometries(ceilings, false)!, std(0xe4e0d8, 0.95), V(0, 0, 0), root, false);
-    for (const g of ceilings) g.dispose();
+    // An unseen sheet over the ceiling and the wall tops keeps the sun out: without it daylight fell through
+    // every roof, and (level with the ceiling) left a bright strip along the top of the walls.
+    const unseen = new THREE.MeshBasicMaterial({
+      colorWrite: false,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    mesh(mergeGeometries(shades, false)!, unseen, V(0, 0, 0), root, true).name = 'sun-shade';
+    for (const g of [...ceilings, ...shades]) g.dispose();
   }
   furnishings.flush(root, true, BUILT_UP);
   dressOutside(inside, root);

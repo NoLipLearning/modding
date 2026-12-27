@@ -60,6 +60,15 @@ const layer = (s: number) =>
       ? Slot.bottom
       : s;
 
+/**
+ * What is sewn and printed on a uniform has edges finer than a pixel, and came out as steps. A pixel an edge of it
+ * runs through is looked at in sixteen places: after the slots of the pixels come five bytes for each of these,
+ * its number (three), the other slot in it and how much of it that is.
+ */
+const SOFT = 5;
+const PRINTED = new Set<number>([Slot.wear, Slot.wearLight, Slot.wearDark, Slot.wearAccent]);
+const isPrinted = (v: Variant) => v.wear === 'medic' || v.wear === 'judge';
+
 /** The slot of every pixel of a part, or null for a part with no clothes on it. `rough` for slow machines. */
 export function bakeTile(name: SegmentName, v: Variant, built: Built, rough: boolean): Uint8Array | null {
   const part = PARTS.indexOf(name);
@@ -73,22 +82,19 @@ export function bakeTile(name: SegmentName, v: Variant, built: Built, rough: boo
   const step = rough ? 2 : 1;
   const g = built.grid;
   const reach = flat ? 0.3 : 0.125;
+  const deep = isPrinted(v) && !rough ? new Float32Array(w * t.h) : null;
+  /** Where a spot of the picture is, and which way in from there. */
+  const look = (i: number, j: number): readonly [number, number, number, number] => {
+    const y = y0 + (j / t.h) * high;
+    if (flat) return [x0 + ((i % t.w) / t.w) * wide, y, 0, i < t.w ? 1 : -1];
+    const a = (i / w - 0.5) * Math.PI * 2;
+    return [0, y, Math.sin(a) * seg.side, Math.cos(a)];
+  };
   fine.on = true;
   for (let j = 0; j < t.h; j += step) {
     let last = reach;
     for (let i = 0; i < w; i += step) {
-      const y = y0 + ((j + 0.5) / t.h) * high;
-      let x = 0;
-      let dx = 0;
-      let dz: number;
-      if (flat) {
-        x = x0 + (((i % t.w) + 0.5) / t.w) * wide;
-        dz = i < t.w ? 1 : -1;
-      } else {
-        const a = ((i + 0.5) / w - 0.5) * Math.PI * 2;
-        dx = Math.sin(a) * seg.side;
-        dz = Math.cos(a);
-      }
+      const [x, y, dx, dz] = look(i + 0.5, j + 0.5);
       // In from outside until the skin.
       // From just outside where the spot next to it was, if that is clear of the body.
       let r = Math.min(reach, last + 0.02);
@@ -101,10 +107,30 @@ export function bakeTile(name: SegmentName, v: Variant, built: Built, rough: boo
       last = r <= -0.02 ? reach : r;
       if (r <= -0.02 || (!flat && r <= 0.01)) continue;
       seg.sample(x + dx * r, y, dz * r, v);
+      if (deep) deep[j * w + i] = r;
       for (let b = 0; b < step; b++)
         for (let a = 0; a < step; a++) if (j + b < t.h && i + a < w) slots[(j + b) * w + i + a] = out.slot;
     }
   }
+  const soft: number[] = [];
+  if (deep)
+    for (let j = 1; j < t.h - 1; j++)
+      for (let i = 1; i < w - 1; i++) {
+        const at = j * w + i;
+        const me = slots[at]!;
+        const around = [slots[at - 1]!, slots[at + 1]!, slots[at - w]!, slots[at + w]!];
+        if (!deep[at] || !around.some((s) => s !== me && s !== 255 && (PRINTED.has(s) || PRINTED.has(me))))
+          continue;
+        const seen = new Map<number, number>();
+        for (let k = 0; k < 16; k++) {
+          const [x, y, dx, dz] = look(i + ((k & 3) + 0.5) / 4, j + ((k >> 2) + 0.5) / 4);
+          seg.sample(x + dx * deep[at]!, y, dz * deep[at]!, v);
+          seen.set(out.slot, (seen.get(out.slot) ?? 0) + 1);
+        }
+        const [most, next] = [...seen].sort((a, b) => b[1] - a[1]);
+        slots[at] = most![0];
+        soft.push(at & 255, (at >> 8) & 255, at >> 16, next?.[0] ?? most![0], next ? (255 * next[1]) / (most![1] + next[1]) : 0); // prettier-ignore
+      }
   fine.on = false;
   // Past the outline the nearest colour goes on, so none of the empty picture shows at an edge.
   const half = flat ? t.w : w;
@@ -130,7 +156,14 @@ export function bakeTile(name: SegmentName, v: Variant, built: Built, rough: boo
       const up = j + 1 < t.h ? layer(plain[at + w]!) : me;
       if (right !== me || up !== me) slots[at]! |= EDGE;
     }
-  return slots;
+  if (!soft.length) return slots;
+  // Print has no inked line round it.
+  for (let k = 0; k < soft.length; k += SOFT)
+    slots[soft[k]! + (soft[k + 1]! << 8) + (soft[k + 2]! << 16)]! &= 127;
+  const all = new Uint8Array(slots.length + soft.length);
+  all.set(slots);
+  all.set(soft, slots.length);
+  return all;
 }
 
 /** Colours a person's picture. Every part with a tile is put in its place. */
@@ -164,6 +197,12 @@ export function paintPicture(
     for (let j = 0; j < t.h; j++) {
       const row = (t.y + j) * PAINT_W + t.x;
       for (let i = 0; i < w; i++) pixels[row + i] = words[slots[j * w + i]!]!;
+    }
+    for (let k = w * t.h; k < slots.length; k += SOFT) {
+      const at = slots[k]! + (slots[k + 1]! << 8) + (slots[k + 2]! << 16);
+      const to = ((t.y + Math.floor(at / w)) * PAINT_W + t.x + (at % w)) * 4;
+      const part = slots[k + 4]! / 255;
+      for (let b = 0; b < 3; b++) data[to + b]! += (bytes[slots[k + 3]! * 4 + b]! - data[to + b]!) * part;
     }
   }
   if (!into) {

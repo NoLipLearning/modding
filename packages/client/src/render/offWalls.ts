@@ -2,7 +2,8 @@
  * Keeps people's arms and guns out of walls, counters and cars (Eric, Dec 24: nothing goes "through bodies or
  * ground"). A pose doesn't know what is in front of the person. So `clearArms` asks here, for every point of an
  * arm, whether it is in something solid and which way out is, and a gun that points into a wall tips up.
- * The boxes are the ones the rules use, so a hand stops where a bullet does.
+ * The boxes are the ones the rules use, so a hand stops where a bullet does, and the panes of the windows, which a
+ * bullet goes through (Dec 26: hands and forearms were on the far side of the shop windows).
  */
 import * as THREE from 'three';
 import { levelGeometry, type Level } from '@ci/shared';
@@ -25,12 +26,17 @@ export type Solid = {
   car?: boolean;
   /** Something people sit on: whoever's shoulders are over it is on it, and their arms are left alone. */
   seat?: boolean;
+  /** A window's pane: bullets go through it, so it is not one of the rules' boxes, but arms don't. */
+  glass?: boolean;
 };
 const SEATS = /^(streetprop|bench|furniture:(chair|bed|sofa|bench|toilet))$/;
 /** How far over a car's box the shoulders of the people in it are, at most (m). On its bonnet is higher. */
 const SEATED = 0.36;
 /** And over a chair or a bench, which can be lower than its back (m). */
 const ON_SEAT = 0.75;
+
+/** Half how thick a pane counts as (m): as deep as the wall round it, because a palm may sink in a little and glass hides nothing. */
+const PANE = 0.06;
 
 /** Further than an arm and a long gun reach (m). */
 const NEAR = 1.5;
@@ -54,9 +60,8 @@ export function setWalls(level: Level): void {
   cars = [];
   metal = [];
   const own = level.props.find((p) => p.id === STOP_CAR)?.pos;
-  for (const c of levelGeometry(level).colliders) {
-    const s: Solid = { ...c.center, hx: c.half.x, hy: c.half.y, hz: c.half.z, sin: 0, cos: 1, car: c.tag === 'car', seat: SEATS.test(c.tag) }; // prettier-ignore
-    if (own && c.tag === 'car' && Math.hypot(s.x - own.x, s.z - own.z) < 0.6) parked.add(s);
+  const { colliders, glass } = levelGeometry(level);
+  const add = (s: Solid) => {
     const at = (v: number) => Math.floor(v / SQUARE);
     for (let i = at(s.x - s.hx - NEAR); i <= at(s.x + s.hx + NEAR); i++)
       for (let j = at(s.z - s.hz - NEAR); j <= at(s.z + s.hz + NEAR); j++) {
@@ -65,7 +70,15 @@ export function setWalls(level: Level): void {
         if (here) here.push(s);
         else walls.set(k, [s]);
       }
+  };
+  for (const c of colliders) {
+    const s: Solid = { ...c.center, hx: c.half.x, hy: c.half.y, hz: c.half.z, sin: 0, cos: 1, car: c.tag === 'car', seat: SEATS.test(c.tag) }; // prettier-ignore
+    if (own && c.tag === 'car' && Math.hypot(s.x - own.x, s.z - own.z) < 0.6) parked.add(s);
+    add(s);
   }
+  // Only windows have a pane: a doorway has none, so arms go out through an open door.
+  for (const { center, half } of glass)
+    add({ ...center, hx: Math.max(PANE, half.x), hy: half.y, hz: Math.max(PANE, half.z), sin: 0, cos: 1, glass: true }); // prettier-ignore
 }
 
 type CarAt = {
@@ -101,9 +114,9 @@ export function setCarsAt(list: readonly CarAt[] | undefined): void {
   });
 }
 
-/** The level's boxes round a spot, without the cars. */
+/** The level's boxes round a spot, without the cars and the window panes. */
 export const wallsBy = (x: number, z: number): readonly Solid[] =>
-  (walls.get(key(x, z)) ?? []).filter((s) => !s.car);
+  (walls.get(key(x, z)) ?? []).filter((s) => !s.car && !s.glass);
 
 export function solidsBy(p: THREE.Vector3): Solid[] {
   const by = (s: Solid) => {

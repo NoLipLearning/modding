@@ -8,8 +8,24 @@ import { bakeTile } from '../src/render/sculpt/paint';
 const v = variantFor({ skin: 0xc59374, top: 0xf2f4f6, bottom: 0x1b1f27, hair: 0x2a2018, outfit: 'medic' });
 const tile = (name: 'spine' | 'shoulderL' | 'shoulderR') => {
   const seg = SEGMENTS.find((s) => s.name === name)!;
-  return new Set([...bakeTile(name, v, getBuilt(seg, v, 'low'), false)!].map((s) => s & 127));
+  // The slot of every pixel, then the soft ones among them (paint.ts).
+  const pixels = bakeTile(name, v, getBuilt(seg, v, 'low'), false)!.subarray(
+    0,
+    name === 'spine' ? 352 * 232 : 88 * 132,
+  );
+  return new Set([...pixels].map((s) => s & 127));
 };
+
+it('what is printed on it has soft edges, not steps', () => {
+  const seg = SEGMENTS.find((s) => s.name === 'spine')!;
+  const all = bakeTile('spine', v, getBuilt(seg, v, 'low'), false)!;
+  const soft = all.subarray(352 * 232);
+  expect(soft.length % 5).toBe(0);
+  expect(soft.length / 5).toBeGreaterThan(300);
+  // Part one colour and part the other, somewhere on nearly every edge.
+  const mixed = soft.filter((_, i) => i % 5 === 4).filter((k) => k > 0);
+  expect(mixed.length / (soft.length / 5)).toBeGreaterThan(0.3);
+});
 
 it('the shirt has its navy marks, white letters and gold badge, and a patch on both sleeves', () => {
   for (const part of ['spine', 'shoulderL', 'shoulderR'] as const)
@@ -18,10 +34,12 @@ it('the shirt has its navy marks, white letters and gold badge, and a patch on b
 });
 
 it('the letters read the right way round', () => {
-  // The top left dot of the L is there, the top right one is not; an M is five dots wide.
+  // The top left of the L is there, the top right is not; an M comes down in the middle.
   expect(lettered('L', -1, 2, 1, 1)).toBe(true);
   expect(lettered('L', 1, 2, 1, 1)).toBe(false);
-  expect(lettered('M', -2, 0, 1, 1) && lettered('M', 2, 0, 1, 1) && lettered('M', 0, 0, 1, 1)).toBe(true);
+  expect(lettered('M', -1.6, 0, 1, 1) && lettered('M', 1.6, 0, 1, 1) && lettered('M', 0, -0.6, 1, 1)).toBe(
+    true,
+  );
 });
 
 it('nobody in town rolls a medic uniform by chance', () => {

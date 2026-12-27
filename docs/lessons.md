@@ -430,3 +430,5 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 - Lines written in the code (yelps) go on the recording list with `tools/queue-lines.ts` too, whichever call you name.
 - **Look behind a parked car too** (Dec 26): the HOA president's car had stood with its back end inside a house since the call was made, and every picture was taken from the front. Move the camera all the way round anything new.
 - How near an officer has to be to take hold is measured from the middle of a thing. For something wide that is out of reach from its edge: give the piece `w` and `d`.
+- **A wall's own material setting can be lost** (Dec 27): `Batch.flush` swaps plain colours for one shared material, so `shadowSide` and the like set on the original do nothing. Flush into a group of your own and set `customDepthMaterial` or `onBeforeShadow` on the meshes. The town sun's shadow forgives about 15 cm, more than an inside wall is thick.
+- **Look inside the buildings too** (Dec 27): `places.html` has `__inside(x0, x1, z0, z1, corner)`. The first charts only showed outsides, and a garbage truck stood in the laundromat.

@@ -686,7 +686,7 @@ const ARM_POSES: Record<Exclude<Arms, 'free' | 'drink'>, ArmAngles> = {
   wring: [-0.5, -0.5, -1.0, -0.5, 0.5, -1.0],
   signing: [-0.6, -0.55, -0.95, -0.3, 0.42, -1.05],
 };
-const LOW_READY: ArmAngles = [-1.0, -0.5, -0.25, -0.2, 0.15, -1.15];
+const LOW_READY: ArmAngles = [-0.95, 0.05, -0.8, -0.42, 0.95, -0.75];
 const LOWERED: ArmAngles = [0.05, 0.1, -0.15, -0.35, 0.05, -1.2];
 const SIP: ArmAngles = [0.05, 0.1, -0.15, -1.1, 0.95, -0.7];
 const GESTURE_ARMS: Record<Gesture, ArmAngles> = {

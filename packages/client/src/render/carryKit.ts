@@ -195,28 +195,22 @@ export function inFist(kind: string, size: number): THREE.Group | null {
   if (!model) return null;
   const g = new THREE.Group();
   g.add(model);
-  const grip = GRIPS[kind];
-  if (grip) {
-    putInHand(model, grip);
-    // Everything turns and grows about the middle of the fist.
-    const spot = new THREE.Group();
-    spot.name = 'spot';
-    spotOf(grip, spot.position);
-    spot.quaternion.copy(model.quaternion);
-    g.add(spot);
-    g.updateMatrixWorld(true);
-    spot.attach(model);
-    // The hand's own place, undoing what the held things hang from.
-    g.position
-      .set(...HAND_AT)
-      .sub(new THREE.Vector3(...HELD_AT))
-      .divideScalar(HELD_SIZE);
-    g.scale.setScalar(size / HELD_SIZE);
-  } else {
-    // A bucket, between both hands.
-    model.rotation.x = H;
-    model.position.set(0.045, -0.088, -0.03);
-  }
+  const grip = GRIPS[kind]!;
+  putInHand(model, grip);
+  // Everything turns and grows about the middle of the fist.
+  const spot = new THREE.Group();
+  spot.name = 'spot';
+  spotOf(grip, spot.position);
+  spot.quaternion.copy(model.quaternion);
+  g.add(spot);
+  g.updateMatrixWorld(true);
+  spot.attach(model);
+  // The hand's own place, undoing what the held things hang from.
+  g.position
+    .set(...HAND_AT)
+    .sub(new THREE.Vector3(...HELD_AT))
+    .divideScalar(HELD_SIZE);
+  g.scale.setScalar(size / HELD_SIZE);
   return g;
 }
 
@@ -507,6 +501,8 @@ export type Carry = {
   hanging():
     | { spot: THREE.Object3D; rest: THREE.Quaternion; shell: readonly THREE.Vector3[]; hugged: boolean }
     | undefined;
+  /** What is in the right hand that the left one takes hold of too. */
+  inBoth(): { kind: string; spot: THREE.Object3D } | undefined;
   /** `by`: who carries it, once `bagClear.ts` has made room for it. */
   update(t: number, by?: Carrier): void;
 };
@@ -626,6 +622,10 @@ export function createCarry(
           shell: (h.shell ??= shellOf(h.spot, h.swing ? -0.05 : undefined)),
         }
       );
+    },
+    inBoth() {
+      const h = things.find((x) => !x.leaving && GRIPS[x.kind]?.other);
+      return h && { kind: h.kind, spot: h.spot };
     },
     settled: () => things.every((h) => h.leaving || (clock ?? 0) - h.from >= Math.max(TAKE_S, TURN_S)),
     wear(kinds) {

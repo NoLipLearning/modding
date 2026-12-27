@@ -15,6 +15,7 @@ import {
 } from '@ci/sim';
 import type { ActPick } from '@ci/sim';
 import type { BugClip } from '../bugClip';
+import { GOWN_BLACK } from '../render/sculpt/palette';
 import { el } from './dom';
 
 /** Fills the two lists in the lobby and hands over what is picked. */
@@ -213,4 +214,4 @@ export function bindActCard(
 
 /** The first-person sleeve of whoever plays somebody else: a long sleeve in its colour, else a bare arm. */
 export const actSleeve = (l: ActRole['look']): number =>
-  l.outfit === 'robe' || l.outfit === 'hoodie' ? l.top : l.skin;
+  l.outfit === 'judge' ? GOWN_BLACK : l.outfit === 'robe' || l.outfit === 'hoodie' ? l.top : l.skin;

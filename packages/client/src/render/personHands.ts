@@ -11,7 +11,7 @@ import {
   type Stump,
 } from './handRig';
 import { POSES, type PoseName } from './handPoses';
-import { fingersFor, GRIPS, RIM, HAND, HAND_AT } from './grips';
+import { fingersFor, otherFingers, GRIPS, RIM, HAND, HAND_AT } from './grips';
 
 /**
  * Real fingers for everybody. The sculpted hand is one closed mitten; up close it is swapped for the
@@ -26,6 +26,8 @@ export type HandUse = {
   doing?: readonly [string | null, string | null];
   /** Which hands are on a steering wheel: they close round it. */
   wheel?: readonly [boolean, boolean];
+  /** The left hand has hold of it too (secondHand.ts). */
+  both?: boolean;
   /** How far each elbow is bent, 0 or more: a raised hand opens. */
   bent: readonly [number, number];
 };
@@ -222,6 +224,7 @@ export function createPersonHands(
         const grip = use.hold ? GRIPS[use.hold] : undefined;
         let goal: ArrayLike<number>;
         if (use.hold && i) goal = grip ? fingersFor(grip) : POSES.hook;
+        else if (use.both && grip) goal = otherFingers(grip);
         else if (act) goal = POSES[DOING[act] ?? 'open'];
         else if (use.wheel?.[i]) goal = fingersFor(RIM);
         else if (grip?.both && bent) goal = fingersFor(grip);
