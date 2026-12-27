@@ -77,6 +77,7 @@ The sums (what to show, where, for how long) are worth keeping; only the drawing
 - [ ] Normal talking is equally loud for everyone; only yells and screams are louder (`gain` in `sound.json`)
 - [ ] Mouths that follow the recording. RUN `audio/lipSync.ts`, `audio/mouthTrack.ts`; the worker is REDO `audio/lips.ts`, `audio/lipWorker.ts`
 - [ ] Shift radio, car radio, party speakers, places that hum `audio/shiftRadio.ts`, `audio/carRadio.ts`, `audio/pieceMusic.ts`, `audio/soundZones.ts`
+  - `soundZones.ts` is written again in C#: `Assets/Scripts/Made/TownSounds.cs`; `node tools/unity/made/town.mjs` holds it against the browser. It still has to be hooked up.
 - [ ] Cars: engine, tyres, siren that dips under talk. `audio/carAudio.ts`
 - [ ] What each event sounds like: `audio/bodyFalls.ts`, `audio/fallSurface.ts`, `audio/fistSound.ts`, `audio/toolSounds.ts`, `audio/smallSounds.ts`, `audio/pieceSounds.ts`, `audio/sceneSound.ts`, `audio/boomSound.ts`, `audio/fireSound.ts`, `audio/fleetSound.ts`, `audio/fpvSound.ts`, `audio/swarmSound.ts`, `audio/raccoonSounds.ts`, `chestCues.ts`
 - [ ] The sound ledger (one line per sound played): keep it, it is how sound is tested here without ears `audio/ledger.ts`
@@ -334,5 +335,5 @@ Unity just these:
 
 They run in `sfx.ts` and, through `synth`, in `raccoonSounds`, `fpvSound`, `swarmSound`, `fireSound`, `fleetSound`, `boomSound` and
 `toolSounds`. What they do not cover, nearly all of it running loops: `setSqueal` (sliding tyres), `setEngine`, `setSiren` and the radio hiss (recordings exist for these three), `tripHum`, the ear ring,
-`carRadio`, `pieceMusic`, `soundZones` (hums, crickets, water in town), and the fallback scream in `tasedScream` (never heard: recordings exist).
+`carRadio`, `pieceMusic`, `soundZones` (hums, crickets, water in town: done, `TownSounds.cs`), and the fallback scream in `tasedScream` (never heard: recordings exist).
 The three reverb rooms are made from noise by the formula in `audio/reverb.ts`.
