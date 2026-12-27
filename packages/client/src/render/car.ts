@@ -178,6 +178,13 @@ function mats() {
 }
 
 const roofDecals = new Map<string, THREE.Material>();
+const plates = new Map<string, THREE.Material>();
+/** One picture for each plate: every car that drove by used to leave a new one on the graphics card. */
+function plateMatOf(plate: string): THREE.Material {
+  let m = plates.get(plate);
+  if (!m) plates.set(plate, (m = toonUnique({ map: plateTex(plate), roughness: 0.5 })));
+  return m;
+}
 function unitMat(unit: string): THREE.Material {
   let m = roofDecals.get(unit);
   if (!m) {
@@ -378,7 +385,7 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
   );
 
   // Plates: rear on every car, front where there's no push bar.
-  const plateMat = toonUnique({ map: plateTex(plate), roughness: 0.5 });
+  const plateMat = plateMatOf(plate);
   const rear = mesh(
     new THREE.PlaneGeometry(0.52, 0.26),
     plateMat,
