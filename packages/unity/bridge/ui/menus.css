@@ -31,3 +31,11 @@
 .pickRow[data-off] {
   opacity: 0.45;
 }
+/* This one has the computer's own letters in a browser. */
+#bugHint {
+  font-family: var(--body);
+}
+/* What a browser cannot do is nothing to somebody without one. */
+#browserWarn {
+  display: none !important;
+}

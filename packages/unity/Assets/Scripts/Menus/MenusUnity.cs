@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Runtime.InteropServices;
 using Microsoft.ClearScript;
 using Microsoft.ClearScript.V8;
 using Newtonsoft.Json.Linq;
@@ -8,20 +10,31 @@ using UnityEngine.InputSystem;
 
 namespace PaidLeave
 {
-    /// The menus on Unity's screen: the only file of them that knows Unity. Make one before `coop.js` runs, and call `Show`
-    /// once a picture. It uses the same shader as the on-screen display (Assets/Shaders/Hud.hlsl), so while `Open` is true
-    /// do not call `HudUnity.Show`.
+    /// The game's page on Unity's screen, and the mouse and keys for the whole game: the only file of the menus that knows Unity.
+    /// Make one before `game.js` runs. Once a picture: `Input`, then `stage.draw`, then `Show`. It uses the same shader as the
+    /// on-screen display (Assets/Shaders/Hud.hlsl), and paints that along with the page: while `Open`, do not call `HudUnity.Show`.
     public sealed class MenusUnity : IDisposable
     {
         static readonly int Sheet = Shader.PropertyToID("_HudSheet"), Box = Shader.PropertyToID("_HudBox");
-        /// Unity's names for the keys a menu listens to, and a browser's.
-        static readonly Dictionary<Key, string> Keys = new()
+        /// What a browser calls a key, where Unity has another name for it.
+        static readonly Dictionary<Key, string> Names = new()
         {
-            [Key.Enter] = "Enter", [Key.NumpadEnter] = "Enter", [Key.Escape] = "Escape", [Key.Tab] = "Tab", [Key.Space] = " ",
-            [Key.Backspace] = "Backspace", [Key.Delete] = "Delete", [Key.Home] = "Home", [Key.End] = "End",
             [Key.LeftArrow] = "ArrowLeft", [Key.RightArrow] = "ArrowRight", [Key.UpArrow] = "ArrowUp", [Key.DownArrow] = "ArrowDown",
-            [Key.V] = "v",
+            [Key.LeftShift] = "ShiftLeft", [Key.RightShift] = "ShiftRight", [Key.LeftCtrl] = "ControlLeft", [Key.RightCtrl] = "ControlRight",
+            [Key.LeftAlt] = "AltLeft", [Key.RightAlt] = "AltRight", [Key.LeftMeta] = "MetaLeft", [Key.RightMeta] = "MetaRight",
+            [Key.LeftBracket] = "BracketLeft", [Key.RightBracket] = "BracketRight", [Key.Equals] = "Equal",
+            [Key.NumpadPlus] = "NumpadAdd", [Key.NumpadMinus] = "NumpadSubtract", [Key.NumpadPeriod] = "NumpadDecimal",
         };
+        static string Name(Key k) =>
+            Names.TryGetValue(k, out var name) ? name : k >= Key.A && k <= Key.Z ? "Key" + k : k.ToString();
+
+        /// What the browser game's desktop app gives it (packages/client/src/desktop.ts): with this there is a Quit button.
+        public sealed class Desktop
+        {
+            public string platform => RuntimeInformation.IsOSPlatform(OSPlatform.OSX) ? "darwin" : "win32";
+            public void quit() => Application.Quit();
+            public void setFullScreen(bool on) => Screen.fullScreen = on;
+        }
 
         readonly V8ScriptEngine js;
         readonly MenuSheet sheet = new(s => GUIUtility.systemCopyBuffer = s, () => GUIUtility.systemCopyBuffer);
@@ -29,55 +42,88 @@ namespace PaidLeave
         Texture under;
         Key held;
         float again;
-        bool was;
+        bool was, locked;
 
         public MenusUnity(V8ScriptEngine js)
         {
             this.js = js;
             foreach (var f in JArray.Parse(Resources.Load<TextAsset>("hud/fonts").text))
                 Letters.Add((string)f["name"], (int)f["weight"], Resources.Load<TextAsset>("hud/" + (string)f["file"]).bytes);
+            // The pictures on the cards: build/setup.mjs has to copy packages/client/public/menu into StreamingAssets/menu.
+            var folder = Application.streamingAssetsPath;
+            sheet.File = f => Path.Combine(folder, f) is var p && File.Exists(p) ? File.ReadAllBytes(p) : null;
             js.Execute("globalThis.hosts ??= {}");
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("menu", sheet);
+            js.AddHostObject("ciDesktop", new Desktop());
             if (Keyboard.current != null) Keyboard.current.onTextInput += Typed;
+            Application.focusChanged += Focus;
         }
 
-        dynamic Menus => js.Global.GetProperty("menus");
-        public bool Open => (bool)Menus.on();
+        dynamic Game => js.Global.GetProperty("game");
+        /// Something of the page is on the screen.
+        public bool Open => (bool)Game.shows();
 
-        void Typed(char c) { if (!char.IsControl(c)) Menus.type(c.ToString()); }
+        void Typed(char c) { if (!char.IsControl(c)) Game.type(c.ToString()); }
+        void Focus(bool here) { if (!here) Game.away(); }
 
-        public void Show(double now)
+        /// The mouse and the keys, before the game has its turn.
+        public void Input()
         {
-            var menus = Menus;
+            var game = Game;
             // A browser counts in steps of 1/96 inch: on a screen with very small dots, one step is two of them.
             var dots = Screen.dpi > 150 ? Mathf.Round(Screen.dpi / 96f * 4) / 4 : 1;
-            menus.size(Screen.width / dots, Screen.height / dots, dots);
+            game.size(Screen.width / dots, Screen.height / dots, dots);
             sheet.Size = dots;
-            if (Open)
+            if (sheet.Picked() is { } text) game.picked(text);
+            if (Mouse.current is { } m)
             {
-                if (Mouse.current is { } m)
+                var (at, by) = (m.position.ReadValue(), m.delta.ReadValue());
+                game.move(at.x / dots, (Screen.height - at.y) / dots, by.x / dots, -by.y / dots);
+                var n = 0;
+                foreach (var b in new[] { m.leftButton, m.middleButton, m.rightButton })
                 {
-                    var at = m.position.ReadValue();
-                    menus.move(at.x / dots, (Screen.height - at.y) / dots);
-                    if (m.leftButton.wasPressedThisFrame) menus.button(true);
-                    if (m.leftButton.wasReleasedThisFrame) menus.button(false);
-                    var by = m.scroll.ReadValue().y;
-                    if (by != 0) menus.wheel(-Mathf.Clamp(by, -1, 1) * 100);
+                    if (b.wasPressedThisFrame) game.button(n, true);
+                    if (b.wasReleasedThisFrame) game.button(n, false);
+                    n++;
                 }
-                if (Keyboard.current is { } k)
-                    foreach (var (key, name) in Keys)
-                    {
-                        if (k[key].wasPressedThisFrame) (held, again) = (key, Time.unscaledTime + 0.5f);
-                        else if (!(held == key && k[key].isPressed && Time.unscaledTime > again)) continue;
-                        else again = Time.unscaledTime + 0.04f;
-                        menus.key(name, k.shiftKey.isPressed, k.ctrlKey.isPressed || k.leftCommandKey.isPressed || k.rightCommandKey.isPressed);
-                    }
-                Cursor.lockState = CursorLockMode.None;
-                Cursor.visible = true;
+                var turn = m.scroll.ReadValue().y;
+                if (turn != 0) game.wheel(-Mathf.Clamp(turn, -1, 1) * 100);
             }
-            menus.frame(now);
+            if (Keyboard.current is not { } k) return;
+            var more = (ScriptObject)js.Evaluate("({})");
+            more.SetProperty("shift", k.shiftKey.isPressed);
+            more.SetProperty("ctrl", k.ctrlKey.isPressed || k.leftCommandKey.isPressed || k.rightCommandKey.isPressed);
+            foreach (var key in k.allKeys)
+            {
+                if (key == null) continue;
+                var code = key.keyCode;
+                if (key.wasReleasedThisFrame) game.key(Name(code), false, more);
+                if (key.wasPressedThisFrame) (held, again) = (code, Time.unscaledTime + 0.5f);
+                else if (held != code || !key.isPressed || Time.unscaledTime < again) continue;
+                else
+                {
+                    again = Time.unscaledTime + 0.04f;
+                    more.SetProperty("repeat", true);
+                }
+                game.key(Name(code), true, more);
+                more.SetProperty("repeat", false);
+            }
+        }
+
+        /// The page on the screen, after the game had its turn (`stage.draw`).
+        public void Show()
+        {
+            var game = Game;
+            // The game holds the mouse while you play, and lets go of it for a menu.
+            var hold = (bool)game.held();
+            if (hold != locked)
+            {
+                locked = hold;
+                Cursor.lockState = hold ? CursorLockMode.Locked : CursorLockMode.None;
+                Cursor.visible = !hold;
+            }
             var open = Open;
-            // The display sets its picture only once, so it is put back when the menu closes.
+            // The display sets its picture only once, so it is put back when the page is gone.
             if (open && !was) under = Shader.GetGlobalTexture(Sheet);
             if (was && !open)
             {
@@ -103,6 +149,7 @@ namespace PaidLeave
         public void Dispose()
         {
             if (Keyboard.current != null) Keyboard.current.onTextInput -= Typed;
+            Application.focusChanged -= Focus;
             sheet.Dispose();
             if (picture != null) UnityEngine.Object.Destroy(picture);
         }

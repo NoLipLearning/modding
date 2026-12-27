@@ -37,6 +37,7 @@ public sealed class Host
 /// In: a number, a tab and a bit of JavaScript. Out: the same number, a tab and its answer.
 ///   net.dll <generated> <assets> [draw]         a player; `draw` also hands over the 3D, `slow`: 30 pictures, `saves=folder`: keeps saves there
 ///   net.dll <generated> <assets> again <again.js> <folder>   plays recorded calls again: does this computer count the same?
+///   net.dll <generated> <assets> game [at=?server=..]       the whole browser game (game.js) instead of only co-op; for ../menus
 ///   net.dll store                              the saves on disk, with the plug pulled (StoreCheck.cs)
 public static partial class Program
 {
@@ -59,7 +60,12 @@ public static partial class Program
         using var store = saves == null ? null : new Store(saves["saves=".Length..]);
         if (store != null) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("store", store);
         Before((ScriptObject)js.Global.GetProperty("hosts"), js);
-        js.Execute("coop.js", File.ReadAllText(Path.Combine(a[0], "coop.js")));
+        var game = a.Contains("game");
+        var at = a.FirstOrDefault(x => x.StartsWith("at="));
+        if (at != null) js.Execute($"globalThis.at = {{ search: '{at[3..]}' }}");
+        var script = game ? "game.js" : "coop.js";
+        js.Execute(script, File.ReadAllText(Path.Combine(a[0], script)));
+        if (game) js.Execute("game.begin()");
         dynamic coop = js.Global.GetProperty("coop"), stage = js.Global.GetProperty("stage"), play = js.Global.GetProperty("play");
         if (a.Length > 2 && a[2] == "again")
         {
@@ -106,7 +112,8 @@ public static partial class Program
             var now = Now;
             try
             {
-                if (!(bool)coop.on()) coop.wait(now);
+                if (game) stage.draw(now, now - was);
+                else if (!(bool)coop.on()) coop.wait(now);
                 else if (draw) stage.draw(now, now - was);
                 else play.frame(now, now - was);
                 Each(js, now);

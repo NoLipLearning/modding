@@ -1,13 +1,16 @@
-// Bundles generated/coop.js: everything of play.js, co-op (bridge/net.ts) and the menus (bridge/menus.ts). A game loads one or the other.
+// Bundles generated/game.js: the whole browser game, menus and co-op and all, for Unity (bridge/game.ts). And generated/coop.js:
+// only the calls and co-op, without a page (bridge/net.ts), which is what the co-op checks play.
+import { execSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { thePage } from './page.mjs';
+import { rules } from './version.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../..');
 const need = createRequire(join(root, 'x.js'));
-const { build } = (() => {
+const { build, buildSync } = (() => {
   try {
     return need('esbuild');
   } catch {
@@ -39,22 +42,53 @@ const globs = {
     });
   },
 };
-await build({
-  entryPoints: [resolve(here, '../bridge/menus.ts')],
-  bundle: true,
-  charset: 'ascii',
-  logLevel: 'error',
-  logOverride: { 'empty-import-meta': 'silent' },
-  // The same as in rules.mjs.
-  define: { 'import.meta.env': '{"BASE_URL":"/","DEV":false,"PROD":true}', 'import.meta.url': '""' },
-  format: 'iife',
-  platform: 'neutral',
-  mainFields: ['module', 'main'],
-  alias: {
-    '@ci/shared': `${root}/packages/shared/src/index.ts`,
-    '@ci/sim': `${root}/packages/sim/src/index.ts`,
+/** Which build it is, for the title screen and bug reports: the same words as in the browser game's vite.config.ts. */
+const sha = (() => {
+  try {
+    return execSync('git rev-parse --short HEAD', { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .trim();
+  } catch {
+    return 'local';
+  }
+})();
+/** Unity draws the 3D: bridge/renderer.ts stands in for the browser's. */
+const drawnByUnity = {
+  name: 'drawn-by-unity',
+  setup(b) {
+    b.onResolve({ filter: /[\\/]render[\\/]renderer$|^\.\/renderer$/ }, ({ importer, path }) =>
+      importer.replaceAll('\\', '/').includes('/client/src/') && !path.includes('unity')
+        ? { path: resolve(here, '../bridge/renderer.ts') }
+        : null,
+    );
   },
-  nodePaths: [`${root}/node_modules`],
-  outfile: resolve(here, '../generated/coop.js'),
-  plugins: [globs, thePage(['coop'])],
-});
+};
+const number = rules(root, buildSync);
+for (const [from, to, ...plugins] of [
+  ['net', 'coop'],
+  ['game', 'game', thePage(), drawnByUnity],
+])
+  await build({
+    entryPoints: [resolve(here, `../bridge/${from}.ts`)],
+    bundle: true,
+    charset: 'ascii',
+    logLevel: 'error',
+    logOverride: { 'empty-import-meta': 'silent' },
+    // The same as in rules.mjs.
+    define: {
+      'import.meta.env': '{"BASE_URL":"/","DEV":false,"PROD":true}',
+      'import.meta.url': '""',
+      __RULES__: JSON.stringify(number),
+      __BUILD__: JSON.stringify(`${sha} ${new Date().toISOString().slice(0, 10)}`),
+    },
+    format: 'iife',
+    platform: 'neutral',
+    mainFields: ['module', 'main'],
+    alias: {
+      '@ci/shared': `${root}/packages/shared/src/index.ts`,
+      '@ci/sim': `${root}/packages/sim/src/index.ts`,
+    },
+    nodePaths: [`${root}/node_modules`],
+    outfile: resolve(here, `../generated/${to}.js`),
+    plugins: [globs, ...plugins],
+  });

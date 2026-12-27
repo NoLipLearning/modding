@@ -2,11 +2,23 @@
  * The part of a web page's elements that the browser game's menus use, so that its `ui/*.ts` files run unchanged.
  * Nothing is drawn here: css.ts says how things look, layout.ts where they go, and paint.ts paints them.
  */
-import { matches } from './css';
+import { download, host, Text } from './around';
+import { matches, split } from './css';
+import { Canvas, ORDERS } from '../page';
 
 /** Something changed, so the page has to be laid out and painted again. */
-export const page = { changed: true, focus: null as El | null, ring: false };
-const touch = () => void (page.changed = true);
+export const page = {
+  changed: true,
+  focus: null as El | null,
+  ring: false,
+  /** Nobody has laid it out since the last change. */
+  stale: true,
+  /** How often it was laid out. */
+  turn: 0,
+  /** Lays it out; window.ts puts it here. */
+  lay: () => {},
+};
+const touch = () => void (page.changed = page.stale = true);
 
 export type Event = {
   type: string;
@@ -14,6 +26,7 @@ export type Event = {
   currentTarget: El;
   key?: string;
   code?: string;
+  relatedTarget?: El | null;
   defaultPrevented: boolean;
   stopped: boolean;
   preventDefault(): void;
@@ -26,6 +39,11 @@ export class Words {
   get textContent(): string {
     return this.data;
   }
+  set textContent(s: string) {
+    if (this.data === s) return;
+    this.data = s;
+    touch();
+  }
   remove(): void {
     this.parent?.drop(this);
   }
@@ -33,8 +51,23 @@ export class Words {
 export type Node = El | Words;
 type Watch = { names?: string[]; tell: () => void };
 
+/** `moved`: what its own `transform` does to the page, as a canvas counts it. */
+type Place = { x: number; y: number; w: number; h: number; moved?: Matrix };
+export type Matrix = [a: number, b: number, c: number, d: number, e: number, f: number];
+const NOWHERE: Place = { x: 0, y: 0, w: 0, h: 0 };
 const kebab = (s: string) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 const BUTTONS = new Set(['button', 'summary']);
+const FIELDS = new Set(['input', 'select', 'a', 'textarea']);
+/** What only the element itself hears of. */
+const ALONE = new Set(['focus', 'blur', 'mouseenter', 'mouseleave', 'resize', 'load', 'error', 'ended']);
+/** The field that asked the player for a file. */
+let waiting: El | null = null;
+/** The player picked a file with this in it. */
+export function picked(text: string): void {
+  if (!waiting) return;
+  waiting.files = [new Text([text])];
+  waiting.tell('change');
+}
 /** An attribute that code reads and writes as a property of the same name. */
 const plain = (name: string) => ({
   get(this: El) {
@@ -61,12 +94,30 @@ export class El {
   readonly watches: Watch[] = [];
   /** What somebody typed or picked; until then the attribute counts. */
   private typed: string | null = null;
+  private ticked: string | null = null;
   /** Where it was painted last, in the page's own units, and how far its inside is scrolled. */
-  box = { x: 0, y: 0, w: 0, h: 0 };
+  /** Where layout.ts put it, and at which turn; nowhere, if it had no part in the last one. */
+  private at: Place & { turn: number } = { ...NOWHERE, turn: -1 };
+  get box() {
+    return this.at.turn === page.turn ? this.at : NOWHERE;
+  }
+  set box(b: Place) {
+    this.at = { ...b, turn: page.turn };
+  }
+  /** As a browser answers it: with everything that was changed until now. */
+  private get real() {
+    if (page.stale) page.lay();
+    return this.box;
+  }
   scrollTop = 0;
+  tabIndex = 0;
+  /** An `input` for files: what the player picked. */
+  files: { text(): Promise<string> }[] | null = null;
   declare id: string;
   declare className: string;
   declare type: string;
+  declare name: string;
+  declare href: string;
   declare title: string;
   declare label: string;
   declare placeholder: string;
@@ -91,6 +142,7 @@ export class El {
   setAttribute(name: string, v: string): void {
     if (this.attrs.get(name) === String(v)) return;
     this.attrs.set(name, String(v));
+    if (name === 'style') this.wear(String(v));
     this.told(name);
   }
   removeAttribute(name: string): void {
@@ -130,11 +182,25 @@ export class El {
   readonly style = new Proxy({} as Record<string, string> & { setProperty(k: string, v: string): void }, {
     get: (_, k) => {
       if (k === 'setProperty') return (name: string, v: string) => this.dress(name, v);
+      if (k === 'cssText') return [...this.own].map(([n, v]) => `${n}: ${v}`).join('; ');
       if (k === 'removeProperty') return (name: string) => this.dress(name, '');
       return this.own.get(kebab(String(k))) ?? '';
     },
-    set: (_, k, v) => (this.dress(kebab(String(k)), String(v)), true),
+    set: (_, k, v) => {
+      if (k === 'cssText') this.wear(String(v));
+      else this.dress(kebab(String(k)), String(v));
+      return true;
+    },
   });
+  /** A whole `style="..."`. */
+  private wear(text: string): void {
+    this.own.clear();
+    for (const one of split(text, /;/)) {
+      const [name, ...v] = one.split(':');
+      this.dress(name!.trim(), v.join(':').trim());
+    }
+    touch();
+  }
   private dress(name: string, v: string): void {
     if ((this.own.get(name) ?? '') === v) return;
     if (v) this.own.set(name, v);
@@ -145,6 +211,16 @@ export class El {
   // ---- The tree ----
   get children(): El[] {
     return this.childNodes.filter((n): n is El => n instanceof El);
+  }
+  cloneNode(deep = false): El {
+    const e = new El(this.tag);
+    for (const [k, v] of this.attrs) e.setAttribute(k, v);
+    if (deep)
+      e.append(...this.childNodes.map((n) => (n instanceof El ? n.cloneNode(true) : new Words(n.data))));
+    return e;
+  }
+  get offsetParent(): El | null {
+    return this.real.w || this.real.h ? this.parent : null;
   }
   get childElementCount(): number {
     return this.children.length;
@@ -174,7 +250,13 @@ export class El {
     return false;
   }
   private put(at: number, more: (Node | string)[]): void {
-    const nodes = more.map((n) => (typeof n === 'string' ? new Words(n) : n));
+    const nodes = more.map((n) =>
+      typeof n === 'string'
+        ? new Words(n)
+        : (n as unknown) instanceof Canvas
+          ? artOf(n as unknown as Canvas)
+          : n,
+    );
     for (const n of nodes) {
       const i = n.parent === this ? this.childNodes.indexOf(n) : -1;
       n.remove();
@@ -250,8 +332,26 @@ export class El {
     for (const e of this.all()) if (e.matches(sel)) return e;
     return null;
   }
+  get offsetWidth(): number {
+    return this.real.w;
+  }
+  get offsetHeight(): number {
+    return this.real.h;
+  }
   getBoundingClientRect() {
-    const { x, y, w, h } = this.box;
+    // The menus are drawn larger on a big screen, and a browser tells where things are on the screen.
+    const z = Number(root.style['--ui']) || 1;
+    const at = this.real;
+    let corners = [[at.x, at.y], [at.x + at.w, at.y], [at.x, at.y + at.h], [at.x + at.w, at.y + at.h]] as [number, number][]; // prettier-ignore
+    // Something that hangs askew is as large as the straight box round it.
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
+    for (let u: El | null = this; u; u = u.parent) {
+      const m = u.box.moved;
+      if (m) corners = corners.map(([p, q]) => [m[0] * p + m[2] * q + m[4], m[1] * p + m[3] * q + m[5]]);
+    }
+    const [xs, ys] = [corners.map((c) => c[0] * z), corners.map((c) => c[1] * z)];
+    const [x, y] = [Math.min(...xs), Math.min(...ys)];
+    const [w, h] = [Math.max(...xs) - x, Math.max(...ys) - y];
     return { x, y, left: x, top: y, width: w, height: h, right: x + w, bottom: y + h };
   }
 
@@ -269,15 +369,23 @@ export class El {
     return this.typed ?? this.getAttribute('value') ?? '';
   }
   set value(v: string) {
+    if (this.tag === 'option') {
+      this.setAttribute('value', String(v));
+      return;
+    }
     if (this.typed === String(v)) return;
     this.typed = String(v);
     touch();
   }
   get checked(): boolean {
-    return (this.typed ?? (this.hasAttribute('checked') ? 'on' : '')) === 'on';
+    return (this.ticked ?? (this.hasAttribute('checked') ? 'on' : '')) === 'on';
   }
   set checked(on: boolean) {
-    this.typed = on ? 'on' : '';
+    // Of the round ones with the same name only one can be on.
+    if (on && this.type === 'radio')
+      for (const e of root.querySelectorAll('input'))
+        if (e !== this && e.type === 'radio' && e.name === this.name && e.checked) e.ticked = '';
+    this.ticked = on ? 'on' : '';
     touch();
   }
 
@@ -291,31 +399,77 @@ export class El {
   dispatchEvent(e: { type: string } & Partial<Event>): boolean {
     return this.tell(e.type, e);
   }
-  /** Up through everything it is in, as a page does. False when somebody said not to do the usual thing. */
+  /**
+   * Up through everything it is in and out to the document and the window, as a page does. False when somebody said not to
+   * do the usual thing.
+   */
   tell(type: string, more: Partial<Event> = {}): boolean {
     const e = {
       ...more,
       type,
+      timeStamp: performance.now(),
       target: this,
       defaultPrevented: false,
       stopped: false,
       preventDefault: () => void (e.defaultPrevented = true),
       stopPropagation: () => void (e.stopped = true),
+      stopImmediatePropagation: () => void (e.stopped = true),
     } as Event;
     // eslint-disable-next-line @typescript-eslint/no-this-alias -- the walk up starts here
     for (let at: El | null = this; at && !e.stopped; at = at.parent) {
       e.currentTarget = at;
       for (const f of [...(at.ears.get(type) ?? [])]) f.call(at, e);
+      if (ALONE.has(type)) return !e.defaultPrevented;
     }
+    if (!e.stopped && this.isConnected)
+      for (const to of [doc, g]) (to.dispatchEvent as ((e: Event) => void) | undefined)?.(e);
     return !e.defaultPrevented;
   }
+  /** Somebody let go of the mouse button on it: a word on a button presses the button. */
+  press(): void {
+    const to = this.closest('button, summary, a, label, input, select');
+    if (to?.disabled) return;
+    this.tap(to ?? this);
+  }
   click(): void {
-    if (this.disabled || !this.tell('click')) return;
-    if (this.tag === 'summary' && this.parent) this.parent.open = !this.parent.open;
-    if (this.tag === 'label') root.querySelector(`#${this.getAttribute('for')}`)?.focus();
+    if (!this.disabled) this.tap(this);
+  }
+  /** The click itself starts at `this`; `to` is what it does something to. */
+  private tap(to: El): void {
+    // A tick moves before anybody hears of the click, and back if they say no.
+    const was = to.checked;
+    const ticks = to.tag === 'input' && (to.type === 'checkbox' || to.type === 'radio');
+    if (ticks) to.checked = to.type === 'radio' || !was;
+    if (!this.tell('click')) {
+      if (ticks) to.checked = was;
+      return;
+    }
+    if (ticks && to.checked !== was) {
+      to.tell('input');
+      to.tell('change');
+    }
+    if (to.tag === 'summary' && to.parent) to.parent.open = !to.parent.open;
+    if (to.tag === 'input' && to.type === 'file') to.ask();
+    if (to.tag === 'a' && to.hasAttribute('download')) void download(to.href, to.getAttribute('download')!);
+    if (to.tag !== 'label') return;
+    const name = to.getAttribute('for');
+    const own = name ? root.querySelector(`#${name}`) : to.querySelector('input, select');
+    // On the field itself the click has done its work already.
+    if (!own || own.contains(this) || own.disabled) return;
+    if (own.canFocus) own.focus();
+    if (own.tag === 'input' && (own.type === 'checkbox' || own.type === 'radio')) own.click();
+  }
+  private ask(): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
+    waiting = this;
+    host()?.Pick?.();
   }
   get canFocus(): boolean {
-    return (BUTTONS.has(this.tag) || ['input', 'select', 'a'].includes(this.tag)) && !this.disabled;
+    return (BUTTONS.has(this.tag) || FIELDS.has(this.tag)) && !this.disabled && this.type !== 'file';
+  }
+  /** A field to type in. */
+  get types(): boolean {
+    return this.tag === 'textarea' || (this.tag === 'input' && ['', 'text'].includes(this.type));
   }
   focus(): void {
     if (!this.canFocus || page.focus === this) return;
@@ -334,6 +488,9 @@ export class El {
 for (const n of [
   'id',
   'type',
+  'name',
+  'download',
+  'htmlFor',
   'title',
   'label',
   'placeholder',
@@ -351,11 +508,65 @@ for (const n of ['hidden', 'disabled', 'open']) Object.defineProperty(El.prototy
 export const root = new El('html');
 export const body = root.appendChild(new El('body'));
 
+/** A picture from a file. */
+export class Still extends El {
+  readonly canvas = new Canvas();
+  naturalWidth = 0;
+  naturalHeight = 0;
+  constructor() {
+    super('img');
+  }
+  override setAttribute(name: string, v: string): void {
+    super.setAttribute(name, v);
+    if (name !== 'src') return;
+    const [w = 0, h = 0] = (host()?.Still?.(this.canvas.id, v) || '0 0').split(' ').map(Number);
+    [this.naturalWidth, this.naturalHeight] = [w, h];
+    [this.canvas.width, this.canvas.height] = [w, h];
+    // MenuSheet.cs keeps the dots themselves under this number.
+    this.canvas.orders.push(ORDERS.indexOf('putImageData'), 5, -this.canvas.id, w, h, 0, 0);
+    void Promise.resolve().then(() => this.tell(w ? 'load' : 'error'));
+  }
+}
+Object.defineProperty(El.prototype, 'src', plain('src'));
+
+/** A `canvas`, or a film: something with a picture of its own. A canvas made by code gets one of these when it is put in the page. */
+export class Art extends El {
+  constructor(
+    tag: string,
+    readonly canvas = new Canvas(),
+  ) {
+    super(tag);
+  }
+  get width(): number {
+    return this.canvas.width;
+  }
+  set width(v: number) {
+    this.canvas.width = v;
+  }
+  get height(): number {
+    return this.canvas.height;
+  }
+  set height(v: number) {
+    this.canvas.height = v;
+  }
+  getContext(kind: string): unknown {
+    return this.canvas.getContext(kind);
+  }
+  /** Films are not played here: whoever asks hears no, as in a browser that cannot, and shows the 3D instead. */
+  play(): Promise<void> {
+    return Promise.reject(new Error('no films here'));
+  }
+  pause(): void {}
+}
+const arts = new WeakMap<Canvas, Art>();
+const artOf = (c: Canvas): Art => arts.get(c) ?? (arts.set(c, new Art('canvas', c)), arts.get(c)!);
+
 /** A piece of index.html as build/net.mjs writes it down: words, or [tag, attributes, what is inside]. */
 export type Page = string | [string, Record<string, string>, Page[]];
 export function make(p: Page): Node {
   if (typeof p === 'string') return new Words(p);
-  const e = new El(p[0]);
+  const e = p[0] === 'img' ? new Still() : ART.has(p[0]) ? new Art(p[0]) : new El(p[0]);
+  if (e instanceof Art) [e.width, e.height] = [Number(p[1].width ?? 300), Number(p[1].height ?? 150)];
   for (const [k, v] of Object.entries(p[1])) e.setAttribute(k, v);
   e.append(...p[2].map(make));
   return e;
@@ -366,11 +577,22 @@ type Any = Record<string, unknown>;
 const g = globalThis as unknown as Any;
 const doc = g.document as Any;
 const older = doc.createElement as (tag: string) => unknown;
-const DRAWN = new Set(['canvas', 'video', 'img', 'audio']);
+const ART = new Set(['canvas', 'video']);
+/** Something that happens to the window as a whole. */
+export const send = (type: string, more: Any = {}): void =>
+  void (g.dispatchEvent as ((e: Any) => void) | undefined)?.({
+    type,
+    target: null,
+    preventDefault() {},
+    stopPropagation() {},
+    ...more,
+  });
 Object.assign(doc, {
   documentElement: root,
   body,
-  createElement: (tag: string) => (DRAWN.has(tag) ? older(tag) : new El(tag.toLowerCase())),
+  createElement: (tag: string) =>
+    tag === 'canvas' ? older(tag) : tag === 'img' ? new Still() : ART.has(tag) ? new Art(tag) : new El(tag.toLowerCase()), // prettier-ignore
+  createElementNS: (_: string, tag: string) => (tag === 'canvas' ? older(tag) : new El(tag)),
   createTextNode: (s: string) => new Words(s),
   getElementById: (id: string) => {
     for (const e of root.all()) if (e.getAttribute('id') === id) return e;
@@ -386,6 +608,10 @@ g.Option = function (text = '', value?: string) {
   if (value !== undefined) o.setAttribute('value', value);
   return o;
 };
+/** Asked in a call: is this key for a field somebody types in? */
+const kind = (tag: string) => class { static [Symbol.hasInstance] = (e: unknown) => e instanceof El && e.tag === tag; }; // prettier-ignore
+Object.assign(g, { HTMLInputElement: kind('input'), HTMLTextAreaElement: kind('textarea') });
+g.DOMException ??= class extends Error { constructor(m = '', name = 'Error') { super(m); this.name = name; } }; // prettier-ignore
 /** Only attributes: that is all the menus look at. */
 g.MutationObserver = class {
   private mine: [El, Watch][] = [];
@@ -408,3 +634,27 @@ g.MutationObserver = class {
     this.mine = [];
   }
 };
+/** Nothing scrolls into view by itself here: only the films of the real calls ask, and they are not played. */
+g.IntersectionObserver = class {
+  observe(): void {}
+  disconnect(): void {}
+};
+const sized: { e: El; f: () => void; is: string }[] = [];
+g.ResizeObserver = class {
+  constructor(private readonly f: () => void) {}
+  observe(e: El): void {
+    sized.push({ e, f: this.f, is: '' });
+  }
+  disconnect(): void {
+    for (let i = sized.length; i--;) if (sized[i]!.f === this.f) sized.splice(i, 1);
+  }
+};
+/** The page was laid out: tells who asked about something that has another size now. */
+export function sizes(): void {
+  for (const s of [...sized]) {
+    const is = `${s.e.box.w},${s.e.box.h}`;
+    if (is === s.is) continue;
+    s.is = is;
+    s.f();
+  }
+}

@@ -28,11 +28,13 @@ export function split(s: string, by: RegExp): string[] {
 // ---- Selectors ----
 type Test = (e: El) => boolean;
 type Selector = { test: Test; weight: number; part: string };
-/** What the mouse and the keyboard are on; menus.ts keeps it. */
+/** What the mouse and the keyboard are on; window.ts keeps it. */
 export const now = {
   hover: (_: El): boolean => false,
   ring: (_: El): boolean => false,
   top: (_: El): boolean => false,
+  /** What the keyboard is on, or something in it. */
+  within: (_: El): boolean => false,
 };
 const STATES: Record<string, Test> = {
   hover: (e) => now.hover(e),
@@ -43,10 +45,24 @@ const STATES: Record<string, Test> = {
   checked: (e) => e.checked,
   empty: (e) => !e.childNodes.length,
   'first-child': (e) => e.parent?.children[0] === e,
+  'focus-within': (e) => now.within(e),
+  'last-of-type': (e) => e.parent?.children.filter((k) => k.tag === e.tag).at(-1) === e,
   'last-child': (e) => e.parent?.children.at(-1) === e,
 };
+/** `2n`, `-n + 2`, `3`, `odd`. */
+function nth(says: string): Test {
+  const s = { odd: '2n+1', even: '2n' }[says] ?? says.replace(/\s/g, '');
+  const m = /^(?:([+-]?\d*)n)?([+-]?\d+)?$/.exec(s);
+  if (!m) throw new Error(`cannot count ${says}`);
+  const a = m[1] === undefined ? 0 : /\d/.test(m[1]) ? Number(m[1]) : m[1] === '-' ? -1 : 1;
+  const b = Number(m[2] ?? 0);
+  return (e) => {
+    const i = (e.parent?.children.indexOf(e) ?? -1) + 1 - b;
+    return i + b > 0 && (a ? i % a === 0 && i / a >= 0 : i === 0);
+  };
+}
 const PIECE =
-  /^(?:([\w-]+|\*)|#([\w-]+)|\.([\w-]+)|\[([\w-]+)(?:([\^$*]?)=['"]?([^'"\]]*)['"]?)?\]|::([\w-]+)|:not\(([^]*?)\)(?![^(]*\))|:([\w-]+))/;
+  /^(?:([\w-]+|\*)|#([\w-]+)|\.([\w-]+)|\[([\w-]+)(?:([\^$*]?)=['"]?([^'"\]]*)['"]?)?\]|::([\w-]+)|:not\(([^]*?)\)(?![^(]*\))|:([\w-]+)(?:\(([^)]*)\))?)/;
 function one(s: string): Selector {
   const tests: Test[] = [];
   let weight = 0;
@@ -55,7 +71,7 @@ function one(s: string): Selector {
     const m = PIECE.exec(s);
     if (!m) throw new Error(`cannot read the selector ${s}`);
     s = s.slice(m[0].length);
-    const [, tag, id, cls, attr, how, is, pseudo, not, state] = m;
+    const [, tag, id, cls, attr, how, is, pseudo, not, state, more] = m;
     if (tag) {
       weight += tag === '*' ? 0 : 1;
       if (tag !== '*') tests.push((e) => e.tag === tag);
@@ -86,7 +102,7 @@ function one(s: string): Selector {
       weight += Math.max(...none.map((n) => n.weight));
       tests.push((e) => !none.some((n) => n.test(e)));
     } else {
-      const is = STATES[state!];
+      const is = state === 'nth-child' ? nth(more!) : STATES[state!];
       if (!is) throw new Error(`does not know :${state}`);
       weight += 100;
       tests.push(is);
@@ -190,7 +206,20 @@ function long(name: string, v: string): [string, string][] {
       ['background-color', picture || ink === 'none' ? 'transparent' : ink],
     ];
   }
-  if (name === 'font') return ['font-family', 'font-size', 'font-weight', 'line-height'].map((n) => [n, v]);
+  if (name === 'font') {
+    // `inherit`, or `italic 600 18px/1.4 Barlow, Arial`.
+    const m = /^((?:[a-z]+ |\d+ )*)([\d.]+(?:px|r?em|%)|(?:clamp|min|max|calc)\([^/]*\))(?:\s*\/\s*([\d.]+[a-z%]*))?\s+([^]+)$/.exec(v); // prettier-ignore
+    const [, before = v, size = v, line = v, family = v] = m ?? [];
+    return [
+      ['font-family', family],
+      ['font-size', size],
+      ['font-weight', m ? (/\d+|bold/.exec(before)?.[0].replace('bold', '700') ?? '400') : v],
+      ['font-style', m ? (/italic/.exec(before)?.[0] ?? 'normal') : v],
+      ['line-height', m && !m[3] ? 'normal' : line],
+    ];
+  }
+  if (name === 'list-style')
+    return [['list-style-type', split(v, /\s/).find((x) => !/^(in|out)side$/.test(x)) ?? 'disc']];
   return [[name, v]];
 }
 
@@ -214,9 +243,13 @@ function fits(media: string): boolean {
   });
 }
 const media = new Map<Ready, string>();
+/** How an animation ends, by its name. Nothing moves here: what a browser leaves standing like that is so at once. */
+const ends = new Map<string, [string, string, boolean][]>();
 export function use(...sheets: Rule[][]): void {
   rules = [];
+  ends.clear();
   sheets.flat().forEach(([sel, at, says], order) => {
+    if (sel.startsWith('@keyframes ')) return void ends.set(sel.slice(11), says);
     for (const s of split(sel, /,/))
       try {
         const r = { ...read(s), order, says };
@@ -233,11 +266,13 @@ export function use(...sheets: Rule[][]): void {
 const HANDED_DOWN = [
   'color', 'font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing', 'line-height', 'text-align', 'text-transform',
   'white-space', 'list-style-type', 'visibility', 'cursor', 'font-variant-numeric',
+  'text-shadow', 'pointer-events',
 ]; // prettier-ignore
 const FIRST: Style = {
   color: '#000', 'font-family': 'Barlow', 'font-size': '16px', 'font-weight': '400', 'letter-spacing': 'normal', 'line-height': 'normal',
   'text-align': 'left', 'text-transform': 'none', 'white-space': 'normal', 'list-style-type': 'disc', visibility: 'visible',
   cursor: 'auto', 'font-style': 'normal', 'font-variant-numeric': 'normal',
+  'text-shadow': 'none', 'pointer-events': 'auto',
 }; // prettier-ignore
 const fill = (v: string, s: Style): string => {
   for (let i = 0; i < 9 && v.includes('var('); i++)
@@ -265,6 +300,8 @@ export function styleOf(e: El, up: Style | null, part = ''): Style | null {
   }
   if (part && !any) return null;
   if (!part) for (const [n, v] of e.own) for (const [k, x] of long(n, v)) said[k] = x;
+  const run = /^(\S+) .*\b(both|forwards)\b/.exec(said.animation ?? '');
+  for (const [n, v] of (run && ends.get(run[1]!)) ?? []) for (const [k, x] of long(n, v)) said[k] = x;
   Object.assign(said, loud);
   const s: Style = {};
   for (const n of HANDED_DOWN) s[n] = up?.[n] ?? FIRST[n]!;

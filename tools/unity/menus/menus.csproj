@@ -11,7 +11,7 @@
     <Compile Include="Menus.cs" />
     <Compile Include="../net/Net.cs" />
     <Compile Include="../net/StoreCheck.cs" />
-    <Compile Include="../../../packages/unity/Assets/Scripts/Menus/MenuSheet.cs" />
+    <Compile Include="../../../packages/unity/Assets/Scripts/Menus/*.cs" Exclude="../../../packages/unity/Assets/Scripts/Menus/MenusUnity.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Hud/*.cs" Exclude="../../../packages/unity/Assets/Scripts/Hud/HudUnity.cs" />
     <ProjectReference Include="../net/std/sockets.csproj" />
   </ItemGroup>
