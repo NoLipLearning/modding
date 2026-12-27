@@ -57,4 +57,27 @@ describe('hands on what the crew lifts', () => {
     expect(crew.place(1, { x: 3, z: 2 }, 1.5)).toBeUndefined();
     expect(crew.place(1, spots[1]!, 1 + HOLD.after + 0.1)).toBeUndefined();
   });
+
+  test('a whole lawn of something: hold of its edge until it goes, in with it, then let go', () => {
+    const crew = createLiftCrew();
+    const wide = [
+      { x: 2.7, z: 0 },
+      { x: -1, z: 2.4 },
+      { x: 0, z: -2.6 },
+    ];
+    wide.forEach((_, oi) =>
+      crew.note(
+        { t: 1, type: 'heave', n: oi + 1, of: 3, at: { x: 0, z: 0, r: 2.1 }, ...(oi ? { oi } : {}) },
+        (i) => wide[i],
+      ),
+    );
+    const far = (t: number, moved?: number) => {
+      const p = crew.place(1, wide[1]!, t, [], [], moved);
+      return p && Math.hypot(p.x, p.z);
+    };
+    expect(far(1.5)).toBeCloseTo(2.3);
+    expect(far(4.5, 0.5)).toBeCloseTo(2.3);
+    expect(far(5.75, 5)).toBeCloseTo(HOLD.shoved);
+    expect(far(5 + HOLD.shove, 5)).toBeUndefined();
+  });
 });

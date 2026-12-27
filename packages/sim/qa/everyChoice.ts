@@ -25,7 +25,11 @@ const WAYS: Record<string, Way> = {
     except: ['Your eyes were closed, man', 'Go ahead and turn the car off'],
   },
   // Only for an officer who walked round her car first.
-  'flamingo-violation': { site: '', except: ["What's in your car?"] },
+  'flamingo-violation': {
+    site: '',
+    except: ["What's in your car?"],
+    found: [[], ['counted', 'fileFound', 'matFound']],
+  },
   // Only for one who had the whole story of the name, and arrests him anyway.
   'aftermath-gnomes': { site: '', except: ['Sure. He can sit by me'] },
   // Only with the clerk close by; the officer here goes straight to the man.

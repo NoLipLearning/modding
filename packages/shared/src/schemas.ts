@@ -815,7 +815,18 @@ export const CrewSchema = z
     /** Pieces of the stage an officer can pick up: raises the flag `id`, which a scene's choice asks for. */
     finds: z
       .array(
-        z.object({ id: z.string(), piece: z.string(), label: z.string().max(40), text: z.string() }).strict(),
+        z
+          .object({
+            id: z.string(),
+            piece: z.string(),
+            label: z.string().max(40),
+            text: z.string(),
+            /** Only looked at: it stays where it is. */
+            stays: z.literal(true).optional(),
+            /** For something wide: how near its middle is near enough (m). */
+            reach: z.number().optional(),
+          })
+          .strict(),
       )
       .optional(),
     /**

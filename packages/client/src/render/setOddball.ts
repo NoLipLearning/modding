@@ -74,6 +74,77 @@ function bird(k: PartKit, pink: THREE.Material, x: number, y: number, z: number,
   k.box(STEEL, [0.012, 0.5, 0.012], on(-0.04, 0.25, 0));
 }
 
+/** How the flock moves: shoved together, over like dominoes, and up again (s, m). */
+const FLOCK = { shove: 0.7, squeeze: 0.6, wave: 1.1, fall: 0.34, rise: 0.45, gap: 0.25, lie: 1.48 };
+const smooth = (k: number) => {
+  const t = Math.max(0, Math.min(1, k));
+  return t * t * (3 - 2 * t);
+};
+function flock(n: number, w: number, d: number): SetView {
+  const one = new PartKit();
+  bird(one, paint(0xf06aa0, 0.22), 0, 0, 0, 0);
+  const group = new THREE.Group();
+  group.name = 'set:flamingoFlock';
+  // Every bird is the same bird, so the whole lawn is three draws however they stand.
+  const parts = (one.build('bird').children as THREE.Mesh[]).map((m) => {
+    const all = new THREE.InstancedMesh(m.geometry, m.material, n);
+    all.castShadow = true;
+    all.receiveShadow = true;
+    all.frustumCulled = false; // they move about, and it is three draws
+    group.add(all);
+    return all;
+  });
+  const cols = Math.ceil(Math.sqrt((n * w) / d));
+  const rows = Math.ceil(n / cols);
+  const side = Math.ceil(Math.sqrt(n));
+  const spots = Array.from({ length: n }, (_, i) => ({
+    x: (((i % cols) + 0.5) / cols - 0.5) * w + 0.3 * Math.sin(i * 12.7),
+    z: ((Math.floor(i / cols) + 0.5) / rows - 0.5) * d + 0.25 * Math.sin(i * 7.3 + 1),
+    turn: 0.6 * Math.sin(i * 3.1),
+    // Shoulder to shoulder, and there is always one the wrong way round.
+    tx: ((i % side) - (side - 1) / 2) * FLOCK.gap,
+    tz: (Math.floor(i / side) - (Math.ceil(n / side) - 1) / 2) * FLOCK.gap * 1.15,
+    tturn: i === n - Math.ceil(side / 2) ? Math.PI : 0.12 * Math.sin(i * 5.3),
+  }));
+  const m = new THREE.Matrix4();
+  const at = new THREE.Vector3();
+  const turn = new THREE.Quaternion();
+  const e = new THREE.Euler();
+  const size = new THREE.Vector3(1, 1, 1);
+  let drawn = '';
+  const update = (set: string | undefined, since: number) => {
+    const s = set === 'down' || set === 'tight' ? Math.min(since, 4) : 0;
+    const key = `${set}:${s}`;
+    if (key === drawn) return;
+    drawn = key;
+    spots.forEach((b, i) => {
+      let [x, z, ry, over] = [b.x, b.z, b.turn, 0];
+      const q = 1 - (1 - FLOCK.squeeze) * (set === 'down' ? smooth(s / FLOCK.shove) : 1);
+      const wait = (b.x / w + 0.5) * FLOCK.wave;
+      if (set === 'down') {
+        [x, z] = [b.x * q, b.z * q];
+        const k = Math.max(0, Math.min(1, (s - FLOCK.shove - wait) / FLOCK.fall));
+        over = k * k;
+      } else if (set === 'tight') {
+        const k = smooth((s - wait * 0.7) / FLOCK.rise);
+        x = b.x * q + (b.tx - b.x * q) * k;
+        z = b.z * q + (b.tz - b.z * q) * k;
+        ry = b.turn + (b.tturn - b.turn) * k;
+        over = 1 - k;
+      }
+      const lean = over * (FLOCK.lie + 0.06 * Math.sin(i * 9.1));
+      // On its side it lies on its belly, not in the lawn.
+      at.set(x, 0.135 * Math.sin(lean), z);
+      turn.setFromEuler(e.set(0, ry + over * 0.5 * Math.sin(i * 4.7), -lean, 'ZYX'));
+      m.compose(at, turn, size);
+      for (const q of parts) q.setMatrixAt(i, m);
+    });
+    for (const q of parts) q.instanceMatrix.needsUpdate = true;
+  };
+  update(undefined, 0);
+  return { group, update };
+}
+
 const suit = (hex: number, shirt: number, floating: boolean) => {
   const k = new PartKit()
     .box(hex, [0.5, 0.05, 0.6], [0, 0.03, 0])
@@ -255,23 +326,32 @@ export const ODDBALL_PIECES: Record<string, (p: SetParams) => THREE.Group | SetV
     g.add(local, stamp);
     return g;
   },
-  /** `n` flamingos over `w` by `d` metres of lawn, all facing more or less the street (+z). */
-  flamingoFlock: (p) => {
-    const n = Math.min(42, Number(p.n ?? 40));
-    const w = Number(p.w ?? 7);
-    const d = Number(p.d ?? 4);
-    const k = new PartKit();
-    const pink = paint(0xf06aa0, 0.22);
-    const cols = Math.ceil(Math.sqrt((n * w) / d));
-    const rows = Math.ceil(n / cols);
-    for (let i = 0; i < n; i++) {
-      const jx = 0.3 * Math.sin(i * 12.7);
-      const jz = 0.25 * Math.sin(i * 7.3 + 1);
-      const x = ((i % cols) + 0.5) / cols - 0.5;
-      const z = (Math.floor(i / cols) + 0.5) / rows - 0.5;
-      bird(k, pink, x * w + jx, 0, z * d + jz, 0.6 * Math.sin(i * 3.1));
-    }
-    return k.build('set:flamingoFlock');
+  /**
+   * `n` flamingos over `w` by `d` metres of lawn, all facing more or less the street (+z). `down`: shoved together,
+   * and over they go, one after the other. `tight`: stood up again shoulder to shoulder, as one ornament.
+   */
+  flamingoFlock: (p) => flock(Math.min(42, Number(p.n ?? 40)), Number(p.w ?? 7), Number(p.d ?? 4)),
+  /** The president's file, shut, with her pen on it. */
+  hoaFile: () =>
+    new PartKit()
+      .box(0xe8c878, [0.32, 0.006, 0.24], [0, 0.003, 0])
+      .box(PAPER, [0.3, 0.018, 0.225], [0.004, 0.015, 0])
+      .box(0xe8c878, [0.32, 0.006, 0.24], [0, 0.027, 0], [0, 0.04, 0])
+      .box(0xe890a8, [0.16, 0.003, 0.06], [-0.03, 0.0315, -0.03])
+      .tube(DARK, [0.006, 0.006, 0.15], [0.07, 0.037, 0.05], [H, 0.7, 0], 6)
+      .build('set:hoaFile'),
+  /** A coir doormat with something rude on it, for whoever comes to the door. */
+  rudeMat: () => {
+    const g = new PartKit()
+      .box(0x9a7446, [0.76, 0.024, 0.46], [0, 0.012, 0])
+      .box(0x3a2a1c, [0.72, 0.004, 0.42], [0, 0.025, 0])
+      .box(0xb08a58, [0.68, 0.005, 0.38], [0, 0.026, 0])
+      .build('set:rudeMat');
+    const words = letters('COME BACK\nWITH A WARRANT', 0.64, 0.34, 0x2a1c12);
+    words.rotation.x = -H;
+    words.position.y = 0.031;
+    g.add(words);
+    return g;
   },
   /** One flamingo, standing by itself: on a roof, by a mailbox, or in the back of a car. */
   flamingo: () => {

@@ -2,9 +2,7 @@
   "id": "flamingo-violation",
   "base": "hedge-feud",
   "title": "Flamingo violation, Park Lane",
-  "when": [
-    "day"
-  ],
+  "when": ["day"],
   "longGun": "unwarranted",
   "site": {
     "kind": "barricade"
@@ -39,10 +37,7 @@
   },
   "roles": {
     "driver": {
-      "exitAfter": [
-        0,
-        0
-      ],
+      "exitAfter": [0, 0],
       "seat": "suspectStart",
       "onFoot": true,
       "label": "Flamingo Man",
@@ -64,44 +59,28 @@
     {
       "id": "waistband",
       "odds": 0.12,
-      "intents": [
-        "fight"
-      ]
+      "intents": ["fight"]
     },
     {
       "id": "fakeSurrender",
       "odds": 0.25,
-      "intents": [
-        "fight"
-      ]
+      "intents": ["fight"]
     },
     {
       "id": "pullAway",
       "odds": 0.3,
-      "intents": [
-        "comply",
-        "flee"
-      ]
+      "intents": ["comply", "flee"]
     }
   ],
   "maxTwists": 1,
   "waysOut": ["frontDoor", "sideDoor"],
-  "lockedDoors": [
-    "frontDoor",
-    "bed2Door"
-  ],
+  "lockedDoors": ["frontDoor", "bed2Door"],
   "beats": [
     {
       "id": "reach",
-      "after": [
-        6,
-        12
-      ],
+      "after": [6, 12],
       "requires": {
-        "states": [
-          "standing",
-          "hands_up"
-        ],
+        "states": ["standing", "hands_up"],
         "maxCompliance": 65
       }
     }
@@ -136,31 +115,15 @@
       "I'm unarmed! I'm in my socks!",
       "Okay! Okay, don't shoot!"
     ],
-    "refuse": [
-      "No! Not till she leaves!",
-      "You got a warrant for that?",
-      "No. She put you up to that."
-    ],
-    "stall": [
-      "I'll come out when she's gone.",
-      "Hold on. I'm finding my shoes.",
-      "In a minute!"
-    ],
-    "yelled": [
-      "I'll yell too! I can yell all day!",
-      "Don't yell at me, yell at her!",
-      "I heard you!"
-    ],
+    "refuse": ["No! Not till she leaves!", "You got a warrant for that?", "No. She put you up to that."],
+    "stall": ["I'll come out when she's gone.", "Hold on. I'm finding my shoes.", "In a minute!"],
+    "yelled": ["I'll yell too! I can yell all day!", "Don't yell at me, yell at her!", "I heard you!"],
     "calmOk": [
       "Okay. Okay, I'm coming out.",
       "Alright. You seem alright.",
       "Fine. But she stays on the sidewalk."
     ],
-    "calmMeh": [
-      "You calm down! You go talk to her!",
-      "I was calm till she got here.",
-      "How would you feel?"
-    ],
+    "calmMeh": ["You calm down! You go talk to her!", "I was calm till she got here.", "How would you feel?"],
     "explainOk": [
       "So I'm not under arrest? Okay. I'll come out.",
       "Alright. As long as somebody writes it down.",
@@ -172,17 +135,8 @@
       "Not until I get her back!"
     ]
   },
-  "talk": [
-    "calm",
-    "explain",
-    "weapons",
-    "arrest"
-  ],
-  "radio": [
-    "backup",
-    "ems",
-    "shotsFired"
-  ],
+  "talk": ["calm", "explain", "weapons", "arrest"],
+  "radio": ["backup", "ems", "shotsFired"],
   "civilians": [
     {
       "id": "sister",
@@ -251,6 +205,41 @@
             }
           }
         ]
+      }
+    },
+    {
+      "id": "count",
+      "text": "One of you: count the flamingos",
+      "optional": true,
+      "if": "coop",
+      "done": {
+        "flag": "counted"
+      }
+    },
+    {
+      "id": "car",
+      "text": "One of you: look around her car",
+      "optional": true,
+      "if": "coop",
+      "done": {
+        "any": [
+          {
+            "flag": "fileFound"
+          },
+          {
+            "flag": "matFound"
+          }
+        ]
+      }
+    },
+    {
+      "id": "flock",
+      "text": "All of you: get the flock back on its feet",
+      "optional": true,
+      "if": "coop",
+      "now": "pushing",
+      "done": {
+        "flag": "oneFlock"
       }
     },
     {
@@ -379,10 +368,7 @@
       "explained": "Explained why you were there",
       "notExplained": "Never explained why you were there"
     },
-    "goodEndings": [
-      "cuffed",
-      "talked"
-    ]
+    "goodEndings": ["cuffed", "talked"]
   },
   "story": {
     "vars": {
@@ -397,9 +383,7 @@
         "id": "count",
         "label": "How many",
         "truth": "{count}",
-        "lie": [
-          "One. It's one flock"
-        ],
+        "lie": ["One. It's one flock"],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.3,
@@ -410,18 +394,13 @@
           "near": "Pink flamingos cover the whole front lawn, and one on the roof"
         },
         "callout": "She counted forty-two.",
-        "confess": [
-          "Okay, {truth}.",
-          "Fine. {truth}."
-        ]
+        "confess": ["Okay, {truth}.", "Fine. {truth}."]
       },
       {
         "id": "fine",
         "label": "The fine",
         "truth": "I ripped it up and mailed it back to her",
-        "lie": [
-          "What fine?"
-        ],
+        "lie": ["What fine?"],
         "lieOdds": {
           "fight": 0.7,
           "comply": 0.4,
@@ -431,10 +410,7 @@
           "witness": "the HOA president says she fined him three times and he mailed the last one back inside a flamingo"
         },
         "callout": "She says you mailed one back to her inside a flamingo.",
-        "confess": [
-          "Yeah. {truth}.",
-          "{truth}. She had it coming."
-        ]
+        "confess": ["Yeah. {truth}.", "{truth}. She had it coming."]
       }
     ],
     "common": [],
@@ -444,29 +420,17 @@
         "label": "How many?",
         "text": "How many flamingos are out there?",
         "fact": "count",
-        "truth": [
-          "{claim}.",
-          "{claim}. You want the names?"
-        ],
-        "lie": [
-          "{claim}!"
-        ],
-        "opens": [
-          "fine"
-        ]
+        "truth": ["{claim}.", "{claim}. You want the names?"],
+        "lie": ["{claim}!"],
+        "opens": ["fine"]
       },
       {
         "id": "fine",
         "label": "The fine?",
         "text": "Did you get a fine from the HOA?",
         "fact": "fine",
-        "truth": [
-          "{claim}.",
-          "Which one? {claim}."
-        ],
-        "lie": [
-          "{claim}."
-        ]
+        "truth": ["{claim}.", "Which one? {claim}."],
+        "lie": ["{claim}."]
       },
       {
         "id": "why",
@@ -480,14 +444,25 @@
       }
     ],
     "witnesses": {
-      "sister": [
-        "Forty-two. I have it by date, if you need it by date."
-      ]
+      "sister": ["Forty-two. I have it by date, if you need it by date."]
     }
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 10:30 a.m., an officer responded to Park Lane, where a resident was in violation of section nine of the homeowners' bylaws. The following video was captured by the officer's body-worn camera.",
   "mission": 29,
   "endings": [
+    {
+      "id": "oneFlock",
+      "name": "One Flock",
+      "text": "The flamingos were pushed together and ruled to be one ornament. The ruling is being appealed on color.",
+      "when": {
+        "flag": "oneFlock",
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
     {
       "id": "talked",
       "name": "Flamingo Amnesty",
@@ -557,8 +532,8 @@
         "kind": "parkedCar",
         "at": "streetExit",
         "off": {
-          "x": 2.4,
-          "z": 1.5
+          "x": 2.9,
+          "z": 2.0
         },
         "params": {
           "color": 15262420,
@@ -576,9 +551,9 @@
         "kind": "flamingo",
         "at": "streetExit",
         "off": {
-          "x": 2.4,
+          "x": 2.9,
           "y": 0.32,
-          "z": 0.9
+          "z": 1.4
         },
         "scale": 0.8
       },
@@ -592,6 +567,27 @@
         },
         "rotY": 1.5708,
         "gone": true
+      },
+      {
+        "id": "file",
+        "kind": "hoaFile",
+        "at": "streetExit",
+        "off": {
+          "x": 2.75,
+          "y": 1.02,
+          "z": 3.55
+        },
+        "rotY": 0.4
+      },
+      {
+        "id": "mat",
+        "kind": "rudeMat",
+        "at": "streetExit",
+        "off": {
+          "x": 1.55,
+          "z": 2.5
+        },
+        "rotY": -1.4
       }
     ],
     "people": {
@@ -611,43 +607,18 @@
   },
   "pain": {
     "driver": {
-      "shot": [
-        "Aah! On my own lawn! You shot me on my own lawn!",
-        "Aah! Aah, God! Call somebody!"
-      ],
-      "hit": [
-        "Ow! Hit her! She's the thief!",
-        "Ow! What's wrong with you?"
-      ],
-      "tased": [
-        "Aah! Aah, get it off! Get it off!",
-        "Aah! Stop it! Stop it!"
-      ],
-      "sprayed": [
-        "Aah! My eyes! I can't see them! I can't see them!"
-      ],
-      "held": [
-        "Get off! You're on Marvin! You're on Marvin!",
-        "Ow! My back's bad! Get off my back!"
-      ],
-      "running": [
-        "I'm getting her plate number!",
-        "Stay away from my house!"
-      ],
-      "givesUp": [
-        "Alright! Alright, I quit! You all win!"
-      ]
+      "shot": ["Aah! On my own lawn! You shot me on my own lawn!", "Aah! Aah, God! Call somebody!"],
+      "hit": ["Ow! Hit her! She's the thief!", "Ow! What's wrong with you?"],
+      "tased": ["Aah! Aah, get it off! Get it off!", "Aah! Stop it! Stop it!"],
+      "sprayed": ["Aah! My eyes! I can't see them! I can't see them!"],
+      "held": ["Get off! You're on Marvin! You're on Marvin!", "Ow! My back's bad! Get off my back!"],
+      "running": ["I'm getting her plate number!", "Stay away from my house!"],
+      "givesUp": ["Alright! Alright, I quit! You all win!"]
     },
     "sister": {
-      "shot": [
-        "Oh my God! I'm on the board!"
-      ],
-      "hit": [
-        "That's assault! Write that down!"
-      ],
-      "scared": [
-        "I'm going to my car. I am going to my car."
-      ]
+      "shot": ["Oh my God! I'm on the board!"],
+      "hit": ["That's assault! Write that down!"],
+      "scared": ["I'm going to my car. I am going to my car."]
     }
   },
   "scenes": [
@@ -664,31 +635,19 @@
         ]
       },
       "broken": {
-        "gun": [
-          "You're gonna shoot me? She's the thief!",
-          "Okay! Okay! Watch the birds!"
-        ],
-        "tased": [
-          "Aah! Aah, okay! Okay!",
-          "I live here! I live here!"
-        ],
+        "gun": ["You're gonna shoot me? She's the thief!", "Okay! Okay! Watch the birds!"],
+        "tased": ["Aah! Aah, okay! Okay!", "I live here! I live here!"],
         "cuffed": [
           "She steals from me and I go to jail? Is that how this works?",
           "Somebody's gotta bring the one in off the roof if it gets windy."
         ],
-        "order": [
-          "Tell her first!",
-          "Fine. I'm doing it. I'm doing it."
-        ]
+        "order": ["Tell her first!", "Fine. I'm doing it. I'm doing it."]
       },
       "nodes": [
         {
           "id": "start",
           "steps": [],
-          "random": [
-            "section",
-            "shouting"
-          ]
+          "random": ["section", "shouting"]
         },
         {
           "id": "section",
@@ -880,6 +839,12 @@
         {
           "id": "ask_1",
           "steps": [
+            {
+              "who": "sister",
+              "say": "Look how many of you came. Good. There's forty-two of them.",
+              "acting": "proud, count@forty-two",
+              "if": "crew3"
+            },
             {
               "who": "sister",
               "say": "I want him arrested.",
@@ -1253,6 +1218,13 @@
           "fork": {
             "choices": [
               {
+                "label": "I got thirty-nine",
+                "say": "I counted them. I got thirty-nine.",
+                "next": "number_3a",
+                "if": "counted",
+                "acting": "sister:offended, driver:suspicious"
+              },
+              {
                 "label": "So it was already forty-two",
                 "say": "So it was already forty-two.",
                 "acting": "sister:caught",
@@ -1266,6 +1238,27 @@
               }
             ]
           }
+        },
+        {
+          "id": "number_3a",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "Then you count them again.",
+              "acting": "offended"
+            },
+            {
+              "who": "driver",
+              "say": "Nobody gets the same number! They move!",
+              "acting": "proud, openUp"
+            },
+            {
+              "who": "sister",
+              "say": "They do not move.",
+              "acting": "exhausted"
+            }
+          ],
+          "next": "peek"
         },
         {
           "id": "number_4",
@@ -1707,6 +1700,64 @@
           "fork": {
             "choices": [
               {
+                "label": "I've got the file",
+                "say": "I've got the file, ma'am.",
+                "next": "file",
+                "if": "fileFound",
+                "acting": "sister:caught, driver:hopeful"
+              },
+              {
+                "label": "Give it back to him",
+                "say": "Ma'am, go get it and give it back.",
+                "next": "back",
+                "acting": "sister:sulking, driver:hopeful"
+              },
+              {
+                "label": "Do you want to press charges?",
+                "say": "Sir, do you wanna press charges?",
+                "next": "press",
+                "acting": "driver:lightbulb, sister:alarmed"
+              },
+              {
+                "label": "He still can't have forty-two",
+                "say": "Sir, can you take some of them down? That's all she wants.",
+                "next": "less",
+                "acting": "driver:mockShock, sister:hopeful"
+              }
+            ]
+          }
+        },
+        {
+          "id": "file",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "It says eleven."
+            },
+            {
+              "who": "sister",
+              "say": "That's a draft.",
+              "acting": "caught, stop"
+            },
+            {
+              "who": "driver",
+              "say": "Eleven? You told me it was the wind!",
+              "acting": "devastated, openUp"
+            },
+            {
+              "who": "sister",
+              "say": "It was windy.",
+              "acting": "evasive, lookAway"
+            }
+          ],
+          "next": "car_12"
+        },
+        {
+          "id": "car_12",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
                 "label": "Give it back to him",
                 "say": "Ma'am, go get it and give it back.",
                 "next": "back",
@@ -1812,6 +1863,9 @@
               }
             },
             {
+              "flag": "gloriaHome"
+            },
+            {
               "who": "sister",
               "say": "There. Forty-three. Are you happy? Now it's forty-three.",
               "acting": "sulking, openUp, sarcastic@happy"
@@ -1835,6 +1889,12 @@
                 "say": "Is that the only one?",
                 "acting": "sister:caught",
                 "next": "back_12"
+              },
+              {
+                "label": "What if they stood closer together?",
+                "say": "What if they all stood closer together?",
+                "acting": "driver:bargaining, sister:suspicious",
+                "next": "less_7a"
               }
             ]
           }
@@ -1883,6 +1943,13 @@
           "fork": {
             "choices": [
               {
+                "label": "This doormat?",
+                "say": "This doormat?",
+                "next": "press_4a",
+                "if": "matFound",
+                "acting": "sister:disgusted, driver:proud"
+              },
+              {
                 "label": "What doormat?",
                 "say": "What doormat?",
                 "acting": "sister:disgusted",
@@ -1896,6 +1963,22 @@
               }
             ]
           }
+        },
+        {
+          "id": "press_4a",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "There are children on this street.",
+              "acting": "judgmental"
+            },
+            {
+              "who": "driver",
+              "say": "My mother gave me that!",
+              "acting": "hurt, self"
+            }
+          ],
+          "next": "press_5"
         },
         {
           "id": "press_5",
@@ -1987,11 +2070,186 @@
               "acting": "bargaining"
             },
             {
+              "who": "sister",
+              "say": "If it's touching, it's one ornament. That's how we did the Hendersons' gnomes.",
+              "acting": "scheming, slowNod"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Push them together",
+                "next": "push",
+                "use": true,
+                "at": "flock",
+                "together": [
+                  "Not by the necks! Not by the necks!",
+                  "Marvin goes on the outside!",
+                  "You're folding Denise!"
+                ]
+              },
+              {
+                "label": "Forget it",
+                "say": "Okay. Forget it.",
+                "next": "less_7b",
+                "acting": "driver:relieved, sister:sulking"
+              }
+            ]
+          }
+        },
+        {
+          "id": "less_7b",
+          "steps": [],
+          "branch": [
+            {
+              "if": "gloriaHome",
+              "next": "back_12"
+            },
+            {
+              "next": "less_7c"
+            }
+          ]
+        },
+        {
+          "id": "less_7c",
+          "steps": [
+            {
               "who": "officer",
-              "say": "Okay. Ma'am, give him that one back, and he'll think about the roof."
+              "say": "Ma'am, give him that one back, and he'll think about the roof."
             }
           ],
           "next": "less_8"
+        },
+        {
+          "id": "push",
+          "steps": [
+            {
+              "flag": "pushing"
+            },
+            {
+              "act": {
+                "piece": "flock",
+                "set": "down"
+              }
+            },
+            {
+              "wait": 2.4
+            },
+            {
+              "who": "driver",
+              "say": "Marvin!",
+              "acting": "wailing, point"
+            },
+            {
+              "wait": 0.8
+            },
+            {
+              "who": "sister",
+              "say": "Well, now they're litter.",
+              "acting": "smug, sweep"
+            }
+          ],
+          "next": "fallen"
+        },
+        {
+          "id": "fallen",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Stand them up",
+                "next": "tight",
+                "use": true,
+                "at": "flock",
+                "together": [
+                  "That's Paul. That's not Denise, that's Paul!",
+                  "Beaks out! Beaks out!",
+                  "Somebody's got Ron on backwards!"
+                ]
+              },
+              {
+                "label": "Which one's Marvin?",
+                "say": "Which one's Marvin?",
+                "next": "marvin",
+                "once": true,
+                "acting": "driver:devastated"
+              },
+              {
+                "label": "Can we leave them like that?",
+                "say": "Can we leave them like that?",
+                "next": "leave",
+                "once": true,
+                "acting": "driver:mockShock"
+              }
+            ]
+          }
+        },
+        {
+          "id": "marvin",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "He's the one on his face!",
+              "acting": "devastated, point"
+            }
+          ],
+          "next": "fallen"
+        },
+        {
+          "id": "leave",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "They're looking right at me!",
+              "acting": "tearful"
+            }
+          ],
+          "next": "fallen"
+        },
+        {
+          "id": "tight",
+          "steps": [
+            {
+              "act": {
+                "piece": "flock",
+                "set": "tight"
+              }
+            },
+            {
+              "flag": "oneFlock"
+            },
+            {
+              "wait": 2.2
+            },
+            {
+              "who": "driver",
+              "say": "That's a flock! That's one!",
+              "acting": "proud, count@one"
+            },
+            {
+              "wait": 0.6
+            },
+            {
+              "who": "sister",
+              "say": "It's not beige.",
+              "acting": "sulking"
+            },
+            {
+              "who": "driver",
+              "say": "Took this many cops. She got eleven of them by herself, at night, in heels.",
+              "acting": "disbelief, thumb@She got",
+              "if": ["crew3", "fileFound"]
+            },
+            {
+              "wait": 0.6
+            },
+            {
+              "who": "officer",
+              "say": "One ornament. Have a good day."
+            }
+          ],
+          "end": 4,
+          "reason": "cleared"
         },
         {
           "id": "less_8",
@@ -2085,5 +2343,30 @@
         }
       ]
     }
-  ]
+  ],
+  "crew": {
+    "finds": [
+      {
+        "id": "counted",
+        "piece": "flock",
+        "label": "Count them",
+        "text": "You got forty-four. You went again and got thirty-nine.",
+        "stays": true,
+        "reach": 2.8
+      },
+      {
+        "id": "fileFound",
+        "piece": "file",
+        "label": "Read her file",
+        "text": "Her file. Eleven flamingos, eleven dates, and every one of them at three in the morning.",
+        "reach": 2
+      },
+      {
+        "id": "matFound",
+        "piece": "mat",
+        "label": "Pick up the doormat",
+        "text": "A doormat, half under her car. It says COME BACK WITH A WARRANT."
+      }
+    ]
+  }
 }

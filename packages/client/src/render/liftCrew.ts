@@ -22,6 +22,9 @@ export const HOLD = {
   far: 1.5,
   gap: 0.56,
   person: 0.86,
+  rim: 0.2,
+  shoved: 1.35,
+  shove: 1.3,
   apart: 0.66,
 } as const;
 
@@ -34,10 +37,11 @@ const LIFT = pose({
   elR: -0.12,
   spineX: 0.12,
 });
+const clamp01 = (k: number) => Math.max(0, Math.min(1, k));
 const isLegs = (i: number) => i > 11;
 
 export function createLiftCrew() {
-  let at: XZ | null = null;
+  let at: (XZ & { r?: number }) | null = null;
   let done = Infinity;
   let landed = Infinity;
   const on = new Map<number, Hold>();
@@ -51,7 +55,7 @@ export function createLiftCrew() {
     note(e: SimEvent, where: (oi: number) => XZ | undefined): void {
       if (e.type !== 'heave' || !e.at) return;
       if (!at || e.n === 1 || e.t > done || Math.hypot(at.x - e.at.x, at.z - e.at.z) > 1) clear();
-      at = { x: e.at.x, z: e.at.z };
+      at = { ...e.at };
       const oi = e.oi ?? 0;
       const from = where(oi);
       if (from) on.set(oi, { t: e.t, from: { ...from } });
@@ -64,6 +68,8 @@ export function createLiftCrew() {
       t: number,
       doors: readonly Door[] = [],
       moving: readonly Moving[] = [],
+      /** When a piece of the scene last changed: something wide goes when the talk gets there, like a door. */
+      shoved = -Infinity,
     ): { x: number; z: number; yaw: number; w: number } | undefined {
       const h = on.get(oi);
       if (!at || !h || t < h.t) return undefined;
@@ -74,7 +80,13 @@ export function createLiftCrew() {
       // A door comes off when the talk gets there: they have it until it stands.
       const moved = moving.find((l) => l.i === di)?.k;
       if (moved !== undefined && moved >= 1 && landed === Infinity) landed = t;
-      const letGo = di < 0 ? done + HOLD.after : Math.min(landed + HOLD.step, done + HOLD.door);
+      const went = at.r !== undefined && shoved >= done ? shoved : Infinity;
+      const letGo =
+        at.r !== undefined
+          ? Math.min(went + HOLD.shove, done + HOLD.door)
+          : di < 0
+            ? done + HOLD.after
+            : Math.min(landed + HOLD.step, done + HOLD.door);
       const end = Math.min(letGo, Math.max(h.t + HOLD.wait, moved === undefined ? 0 : t + HOLD.step));
       const w = Math.min(1, (t - h.t) / HOLD.step, (end - t) / HOLD.step);
       if (w <= 0 || Math.hypot(pos.x - h.from.x, pos.z - h.from.z) > 1) return undefined;
@@ -112,7 +124,10 @@ export function createLiftCrew() {
           const need = 0.95 - Math.abs(gap);
           if (need > 0) turn += (need / 2) * (gap || oi - i > 0 ? Math.sign(gap || 1) : -1);
         }
-        const r = far > HOLD.person + HOLD.far ? far : HOLD.person;
+        // Something wide is taken hold of at its edge, and shoved together once they all have it.
+        const edge = c.r === undefined ? HOLD.person : c.r + HOLD.rim;
+        const near = c.r === undefined ? edge : edge + (HOLD.shoved - edge) * clamp01((t - went) / 0.7);
+        const r = far > edge + HOLD.far ? far : near;
         x = c.x + Math.sin(dir + turn) * r;
         z = c.z + Math.cos(dir + turn) * r;
         to = c;
@@ -128,6 +143,10 @@ export function createLiftCrew() {
     },
   };
 }
+
+/** When any piece of the scene last changed (s). */
+export const lastMoved = (pieces: Readonly<Record<string, { t: number }>> | undefined): number =>
+  Math.max(-Infinity, ...Object.values(pieces ?? {}).map((p) => p.t));
 
 const middle = (d: Door): XZ => ({
   x: d.hinge.x + (Math.cos(d.rotY) * d.width) / 2,
