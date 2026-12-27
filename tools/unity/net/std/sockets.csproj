@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The co-op lines and the saves on their own, against exactly the part of .NET that Unity has. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9</LangVersion>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../../packages/unity/Assets/Scripts/Net/Sockets.cs" />
+    <Compile Include="../../../../packages/unity/Assets/Scripts/Store/Store.cs" />
+  </ItemGroup>
+</Project>
