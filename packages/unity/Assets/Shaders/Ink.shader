@@ -7,7 +7,7 @@ Shader "PaidLeave/Ink"
         Tags { "RenderPipeline"="UniversalPipeline" }
         Pass
         {
-            ZTest Always ZWrite Off Cull Off Blend SrcAlpha OneMinusSrcAlpha
+            ZTest Always ZWrite Off Cull Off Blend SrcAlpha OneMinusSrcAlpha, Zero One
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag

@@ -1,0 +1,433 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using Microsoft.ClearScript;
+using Microsoft.ClearScript.JavaScript;
+using Microsoft.ClearScript.V8;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace PaidLeave
+{
+    /// Shows what today's own drawing code wants shown (bridge/stage.ts): people, faces, hands, tools, wounds, blood,
+    /// the dog. It hands over shapes and paints when they change, and every picture a list of what goes where.
+    public sealed class Stage : IDisposable
+    {
+        sealed class Form { public Mesh mesh; public int kind; public bool skinned; public Vector3[] dots; public Color[] colors; public int stamp = -1; }
+        sealed class Look { public Material mat; public int map; public float size; public bool see; }
+
+        static int Id(string s) => Shader.PropertyToID(s);
+        static readonly int Bent = Id("_Bent"), Boned = Id("_Boned"), HoleN = Id("_HoleN"), HoleKind = Id("_HoleKind"), BendA = Id("_BendA"), BendB = Id("_BendB"), BendC = Id("_BendC"),
+            ToHead = Id("_ToHead"), FromHead = Id("_FromHead"), Bones = Id("_Bones"), Holes = Id("_Holes"), HoleSize = Id("_HoleSize"), Tint = Id("_BaseColor"), Map = Id("_BaseMap");
+
+        readonly ScriptObject js;
+        readonly Shader paint;
+        readonly Dictionary<int, Form> forms = new();
+        readonly Dictionary<int, Look> looks = new();
+        readonly Dictionary<int, Sheet> sheets = new();
+        readonly List<Light> lamps = new();
+        readonly MaterialPropertyBlock block = new();
+        readonly Matrix4x4[] bones = new Matrix4x4[64];
+        readonly Vector4[] holes = new Vector4[24];
+        readonly Lips lips;
+        float[] nums = new float[1 << 17];
+        int stamp;
+        public int drawn;
+        static readonly Bounds Anywhere = new(Vector3.zero, Vector3.one * 2000);
+
+        public Stage(V8ScriptEngine engine, Shader paint)
+        {
+            this.paint = paint;
+            Sheet.Font(Resources.Load<TextAsset>("letters").bytes);
+            engine.AddHostObject("host", this);
+            js = (ScriptObject)engine.Global.GetProperty("stage");
+            lips = new Lips();
+            js.InvokeMethod("begin");
+        }
+
+        // ---- What the drawing code calls (host, in bridge/page.ts and bridge/stage.ts) ----
+
+        TextAsset file;
+        public object Bytes(string name) { file = Resources.Load<TextAsset>(name); return file ? new { length = file.bytes.Length } : null; }
+        public void Fill(string name, ITypedArray<byte> to) { var b = file.bytes; to.Write(b, 0, (ulong)b.Length, 0); }
+        public void Log(string s) { if (!s.Contains("assets:import")) Debug.Log("stage: " + s); }
+        public void Lips(int id, string job, object pcm, double hz) => lips.Ask(id, job, (pcm as ITypedArray<float>)?.ToArray(), hz);
+
+        static Vector3[] Triples(object a)
+        {
+            if (a is not ITypedArray<float> t) return null;
+            var f = t.ToArray();
+            var v = new Vector3[f.Length / 3];
+            for (var i = 0; i < v.Length; i++) v[i] = new(-f[i * 3], f[i * 3 + 1], f[i * 3 + 2]);
+            return v;
+        }
+
+        public void Shape(int id, int kind, object at, object n, object uv, object c, int cSize, object index, object bone, object weight, object rest)
+        {
+            if (!forms.TryGetValue(id, out var f)) forms[id] = f = new Form { mesh = new Mesh { name = "stage " + id, indexFormat = IndexFormat.UInt32 }, kind = kind };
+            var v = Triples(at);
+            Color[] colors = null;
+            if (c is ITypedArray<float> ct)
+            {
+                var q = ct.ToArray();
+                colors = new Color[v.Length];
+                for (var i = 0; i < v.Length; i++) colors[i] = new(q[i * cSize], q[i * cSize + 1], q[i * cSize + 2], cSize > 3 ? q[i * cSize + 3] : 1);
+            }
+            f.stamp = -1;
+            if (kind == 1) { (f.dots, f.colors) = (v, colors); f.mesh.MarkDynamic(); return; }
+            var m = f.mesh;
+            m.Clear();
+            m.vertices = v;
+            // Loose ends must be filled in, or a graphics card may read anything at all.
+            m.colors = colors ?? Filled(v.Length, Color.white);
+            m.normals = Triples(n) ?? Filled(v.Length, Vector3.up);
+            if (uv is ITypedArray<float> ut)
+            {
+                var q = ut.ToArray();
+                var to = new Vector2[v.Length];
+                for (var i = 0; i < to.Length; i++) to[i] = new(q[i * 2], q[i * 2 + 1]);
+                m.uv = to;
+            }
+            if (bone is ITypedArray<float> bt)
+            {
+                m.SetUVs(1, Fours(bt));
+                m.SetUVs(2, Fours((ITypedArray<float>)weight));
+                f.skinned = true;
+            }
+            if (rest is ITypedArray<float> rt)
+            {
+                var q = rt.ToArray();
+                var to = new Vector3[v.Length];
+                for (var i = 0; i < to.Length; i++) to[i] = new(q[i * 3], q[i * 3 + 1], q[i * 3 + 2]);
+                m.SetUVs(3, to);
+            }
+            var ix = index is ITypedArray<uint> it ? Array.ConvertAll(it.ToArray(), x => (int)x) : Enumerable.Range(0, v.Length).ToArray();
+            if (kind is 2 or 3) m.SetIndices(ix, kind == 2 ? MeshTopology.LineStrip : MeshTopology.Lines, 0);
+            else
+            {
+                for (var i = 0; i + 2 < ix.Length; i += 3) (ix[i + 1], ix[i + 2]) = (ix[i + 2], ix[i + 1]);
+                m.SetTriangles(ix, 0);
+            }
+        }
+
+        static T[] Filled<T>(int n, T with) { var a = new T[n]; Array.Fill(a, with); return a; }
+        static Vector4[] Fours(ITypedArray<float> t)
+        {
+            var q = t.ToArray();
+            var to = new Vector4[q.Length / 4];
+            for (var i = 0; i < to.Length; i++) to[i] = new(q[i * 4], q[i * 4 + 1], q[i * 4 + 2], q[i * 4 + 3]);
+            return to;
+        }
+
+        /// The parts of a shape that each have a paint of their own.
+        public void Parts(int id, string json)
+        {
+            var parts = JArray.Parse(json);
+            if (parts.Count < 2) return;
+            var m = forms[id].mesh;
+            var all = m.GetIndices(0);
+            m.subMeshCount = parts.Count;
+            for (var i = 0; i < parts.Count; i++)
+            {
+                var from = Mathf.Min((int)parts[i][0], all.Length);
+                m.SetTriangles(all, from, Mathf.Clamp(parts[i][1].Type == JTokenType.Null ? int.MaxValue : (int)Math.Min((double)parts[i][1], int.MaxValue), 0, all.Length - from), i, false);
+            }
+            m.RecalculateBounds();
+        }
+
+        public void Paint(int id, string json)
+        {
+            var p = JObject.Parse(json);
+            if (!looks.TryGetValue(id, out var l)) looks[id] = l = new Look { mat = new Material(paint) { name = "stage " + id } };
+            var m = l.mat;
+            float F(string k) => (float)p[k];
+            bool B(string k) => (bool)p[k];
+            var c = p["c"];
+            var see = B("see");
+            m.SetVector(Tint, new((float)c[0], (float)c[1], (float)c[2], (float)c[3]));
+            m.SetVector("_Glow", new((float)p["glow"][0], (float)p["glow"][1], (float)p["glow"][2], 1));
+            var self = F("self");
+            m.SetVector("_Self", new(self >= 1 ? 1 : 0, self < 1 ? self : 0, 0, 0));
+            m.SetFloat("_Lit", B("lit") ? 1 : 0);
+            m.SetFloat("_Flat", B("flat") ? 1 : 0);
+            m.SetFloat("_Body", B("body") ? 1 : 0);
+            m.SetFloat("_Fogged", B("fog") ? 1 : 0);
+            m.SetFloat("_Add", B("add") ? 1 : 0);
+            m.SetFloat("_Cutoff", F("cut"));
+            // Mirrored left to right and turned round with it, so front stays front.
+            m.SetFloat("_Cull", (int)p["side"] switch { 0 => 2, 1 => 1, _ => 0 });
+            m.SetFloat("_Src", see ? 5 : 1);
+            m.SetFloat("_Dst", B("add") ? 1 : see ? 10 : 0);
+            m.SetFloat("_SrcA", see ? 0 : 1);
+            m.SetFloat("_DstA", see ? 1 : 0);
+            m.SetFloat("_ZWrite", B("deep") ? 1 : 0);
+            m.SetFloat("_ZTest", B("top") ? 8 : 4);
+            m.SetFloat("_NearF", (float)p["near"][0]);
+            m.SetFloat("_NearU", (float)p["near"][1]);
+            m.SetFloat("_Round", F("size") > 0 && (int)p["map"] == 0 ? 1 : 0);
+            m.SetVector("_Eyes", p["eyes"] is JArray e ? new((float)e[0], (float)e[1], 1, 0) : new(0, 1, 0, 0));
+            m.renderQueue = see ? 3000 : F("cut") > 0 ? 2450 : 2000;
+            m.SetOverrideTag("RenderType", see ? "Transparent" : "Opaque");
+            (l.map, l.size, l.see) = ((int)p["map"], F("size"), see);
+            m.SetTexture(Map, l.map != 0 && sheets.TryGetValue(l.map, out var s) ? s.picture : null);
+        }
+
+        public void Picture(int id, int w, int h, ITypedArray<double> orders, string json)
+        {
+            var p = JObject.Parse(json);
+            if (!sheets.TryGetValue(id, out var s))
+            {
+                sheets[id] = s = new Sheet((int)p["canvas"], w, h, (bool)p["srgb"], (bool)p["flip"]);
+                if ((bool)p["wrap"]) s.picture.wrapMode = TextureWrapMode.Repeat;
+                if ((bool)p["sharp"]) s.picture.filterMode = FilterMode.Point;
+            }
+            s.Draw(orders.ToArray());
+        }
+
+        public void Pixels(int id, object data)
+        {
+            if (id == -1) Sheet.Words = Sheet.Words.Concat(JArray.Parse((string)data).Select(x => (string)x)).ToArray();
+            else if (id < -1) Sheet.Images[-2 - id] = ((ITypedArray<byte>)data).ToArray();
+            else { var t = sheets[id].picture; t.SetPixelData(((ITypedArray<byte>)data).ToArray(), 0); t.Apply(true); }
+        }
+
+        // ---- One picture ----
+
+        /// Turns a matrix of theirs into one of ours.
+        Matrix4x4 Turned(int i)
+        {
+            var f = nums;
+            return new Matrix4x4(new(f[i], -f[i + 4], -f[i + 8], 0), new(-f[i + 1], f[i + 5], f[i + 9], 0), new(-f[i + 2], f[i + 6], f[i + 10], 0), new(-f[i + 3], f[i + 7], f[i + 11], 1));
+        }
+        Matrix4x4 Plain(int i)
+        {
+            var f = nums;
+            return new Matrix4x4(new(f[i], f[i + 4], f[i + 8], 0), new(f[i + 1], f[i + 5], f[i + 9], 0), new(f[i + 2], f[i + 6], f[i + 10], 0), new(f[i + 3], f[i + 7], f[i + 11], 1));
+        }
+        Vector4 Four(int i) => new(nums[i], nums[i + 1], nums[i + 2], nums[i + 3]);
+
+        /// Everything as it is `k` of the way between the last two ticks; the camera goes where the bodycam is.
+        public void Draw(float now, float dt, float k, Camera eye, bool waitForPictures)
+        {
+            while (lips.Done(out var id, out var track)) js.InvokeMethod("lips", id, track);
+            var n = Convert.ToInt32(js.InvokeMethod("draw", (double)now, (double)dt, (double)k));
+            if (nums.Length < n) nums = new float[n * 2];
+            var all = (ITypedArray<float>)js.InvokeMethod("out");
+            all.Read(0, (ulong)n, nums, 0);
+            foreach (var s in sheets.Values) s.Turn(waitForPictures);
+
+            Vector3 Column(int c) => new(-nums[c], nums[c + 4], nums[c + 8]);
+            eye.transform.SetPositionAndRotation(Column(3), Quaternion.LookRotation(-Column(2), Column(1)));
+            eye.fieldOfView = nums[12];
+            stamp++;
+            drawn = 0;
+            var i = 13;
+            var lamp = 0;
+            var tan = Mathf.Tan(nums[12] * Mathf.Deg2Rad / 2);
+            while (true)
+            {
+                var what = (int)nums[i++];
+                if (what == 0) break;
+                if (what == 2)
+                {
+                    if (lamp == lamps.Count)
+                    {
+                        var o = new GameObject("Flash").AddComponent<Light>();
+                        o.type = LightType.Point;
+                        o.shadows = LightShadows.None;
+                        o.renderMode = LightRenderMode.ForcePixel;
+                        lamps.Add(o);
+                    }
+                    var l = lamps[lamp++];
+                    l.enabled = true;
+                    l.transform.position = new(-nums[i], nums[i + 1], nums[i + 2]);
+                    l.color = new Color(nums[i + 3], nums[i + 4], nums[i + 5]).gamma;
+                    l.intensity = nums[i + 6];
+                    l.range = nums[i + 7] > 0 ? nums[i + 7] : 20;
+                    i += 8;
+                    continue;
+                }
+                var form = forms.GetValueOrDefault((int)nums[i]);
+                var look = looks[(int)nums[i + 1]];
+                var part = (int)nums[i + 2];
+                var kind = (int)nums[i + 3];
+                var flags = (int)nums[i + 4];
+                var order = (int)nums[i + 5];
+                i += 6;
+                var at = Turned(i);
+                i += 12;
+                block.Clear();
+                var own = false;
+                if ((flags & 2) != 0)
+                {
+                    block.SetFloat(Bent, 1);
+                    block.SetVector(BendA, Four(i)); block.SetVector(BendB, Four(i + 4)); block.SetVector(BendC, Four(i + 8));
+                    block.SetMatrix(ToHead, Plain(i + 12)); block.SetMatrix(FromHead, Plain(i + 24));
+                    i += 36;
+                    own = true;
+                }
+                if ((flags & 4) != 0)
+                {
+                    var many = (int)nums[i++];
+                    for (var b = 0; b < many; b++, i += 12) if (b < bones.Length) bones[b] = Plain(i);
+                    block.SetFloat(Boned, 1);
+                    block.SetMatrixArray(Bones, bones);
+                    own = true;
+                }
+                if ((flags & 8) != 0)
+                {
+                    var many = (int)nums[i];
+                    block.SetFloat(HoleKind, nums[i + 1]);
+                    block.SetVector(HoleSize, new(nums[i + 2], nums[i + 3], nums[i + 4], form != null && form.mesh.HasVertexAttribute(VertexAttribute.TexCoord3) ? 1 : 0));
+                    i += 5;
+                    for (var h = 0; h < many; h++, i += 4) if (h < holes.Length) holes[h] = Four(i);
+                    block.SetFloat(HoleN, Mathf.Min(many, holes.Length));
+                    block.SetVectorArray(Holes, holes);
+                    own = true;
+                }
+                if (look.map != 0 && !look.mat.GetTexture(Map) && sheets.TryGetValue(look.map, out var sheet)) look.mat.SetTexture(Map, sheet.picture);
+                var how = new RenderParams(look.mat)
+                {
+                    shadowCastingMode = (flags & 1) != 0 ? ShadowCastingMode.On : ShadowCastingMode.Off,
+                    receiveShadows = true,
+                    rendererPriority = order,
+                    matProps = own ? block : null,
+                };
+                // The bones may take it anywhere.
+                if ((flags & 4) != 0) how.worldBounds = Anywhere;
+                if ((flags & 16) != 0)
+                {
+                    var many = (int)nums[i++];
+                    var tinted = (flags & 32) != 0;
+                    for (var c = 0; c < many; c++)
+                    {
+                        var one = Turned(i);
+                        i += 12;
+                        if (tinted)
+                        {
+                            block.SetVector(Tint, Vector4.Scale(look.mat.GetVector(Tint), new(nums[i], nums[i + 1], nums[i + 2], 1)));
+                            how.matProps = block;
+                            i += 3;
+                        }
+                        if (form == null || one.m00 == 0 && one.m11 == 0 && one.m22 == 0 && one.m01 == 0) continue;
+                        Put(how, form, part, one);
+                    }
+                    continue;
+                }
+                if (form == null) continue;
+                if (kind == 1) { if (Dots(form, at, look, eye, tan)) Put(how, form, 0, Matrix4x4.identity); continue; }
+                if (kind == 4)
+                {
+                    // It faces you, the right way round.
+                    var wide = new Vector3(at.m00, at.m10, at.m20).magnitude;
+                    var high = new Vector3(at.m01, at.m11, at.m21).magnitude;
+                    at = Matrix4x4.TRS(at.GetColumn(3), eye.transform.rotation, new(-wide, high, 1));
+                }
+                Put(how, form, part, at);
+            }
+            for (; lamp < lamps.Count; lamp++) lamps[lamp].enabled = false;
+        }
+
+        void Put(in RenderParams how, Form f, int part, Matrix4x4 at)
+        {
+            if (part >= f.mesh.subMeshCount) return;
+            drawn++;
+            Graphics.RenderMesh(how, f.mesh, Mathf.Max(0, part), at);
+        }
+
+        /// Drops in the air: a small round picture for each, facing you.
+        bool Dots(Form f, Matrix4x4 at, Look look, Camera eye, float tan)
+        {
+            if (f.stamp == stamp) return true;
+            f.stamp = stamp;
+            var v = new List<Vector3>();
+            var uv = new List<Vector2>();
+            var c = new List<Color>();
+            var ix = new List<int>();
+            var (right, up) = (eye.transform.right, eye.transform.up);
+            for (var i = 0; i < f.dots.Length; i++)
+            {
+                if (f.dots[i].y < -50) continue;
+                var p = at.MultiplyPoint3x4(f.dots[i]);
+                var half = Mathf.Min(look.size, 0.07f * Vector3.Dot(p - eye.transform.position, eye.transform.forward)) * tan / 2;
+                if (half <= 0) continue;
+                var s = v.Count;
+                v.Add(p - right * half - up * half); v.Add(p - right * half + up * half); v.Add(p + right * half + up * half); v.Add(p + right * half - up * half);
+                uv.Add(new(0, 0)); uv.Add(new(0, 1)); uv.Add(new(1, 1)); uv.Add(new(1, 0));
+                var tint = f.colors != null ? f.colors[i] : Color.white;
+                for (var k = 0; k < 4; k++) c.Add(tint);
+                ix.AddRange(new[] { s, s + 1, s + 2, s, s + 2, s + 3 });
+            }
+            if (v.Count == 0) return false;
+            f.mesh.Clear();
+            f.mesh.SetVertices(v);
+            f.mesh.SetUVs(0, uv);
+            f.mesh.SetColors(c);
+            f.mesh.SetNormals(Filled(v.Count, Vector3.up));
+            f.mesh.SetTriangles(ix, 0);
+            return true;
+        }
+
+        /// Somebody says a line: their mouth follows the recording, or the words where nobody recorded it.
+        public void Speak(string slot, string text, AudioClip clip, float seconds)
+        {
+            if (string.IsNullOrEmpty(slot)) return;
+            if (!clip) { js.InvokeMethod("mime", slot, text, (double)seconds); return; }
+            var all = new float[clip.samples * clip.channels];
+            clip.GetData(all, 0);
+            var to = (ITypedArray<float>)js.InvokeMethod("room", all.Length);
+            to.Write(all, 0, (ulong)all.Length, 0);
+            js.InvokeMethod("speak", slot, text, clip.name, to, clip.frequency * clip.channels);
+        }
+
+        public string Names() => (string)js.InvokeMethod("names");
+
+        public void Dispose()
+        {
+            lips.Dispose();
+            foreach (var f in forms.Values) UnityEngine.Object.Destroy(f.mesh);
+            foreach (var l in looks.Values) UnityEngine.Object.Destroy(l.mat);
+        }
+    }
+
+    /// Matches recordings to mouths beside the game, in an engine of its own, so a new line never holds up a picture.
+    sealed class Lips : IDisposable
+    {
+        readonly BlockingCollection<(int id, string job, float[] pcm, double hz)> jobs = new();
+        readonly ConcurrentQueue<(int, string)> done = new();
+        readonly Thread thread;
+
+        public Lips()
+        {
+            var code = Rules.Text("lips.js");
+            thread = new Thread(() =>
+            {
+                try
+                {
+                    using var js = new V8ScriptEngine();
+                    js.Execute("lips.js", code);
+                    var lips = (ScriptObject)js.Global.GetProperty("lips");
+                    foreach (var (id, job, pcm, hz) in jobs.GetConsumingEnumerable())
+                    {
+                        ITypedArray<float> heard = null;
+                        if (pcm != null)
+                        {
+                            heard = (ITypedArray<float>)lips.InvokeMethod("room", pcm.Length);
+                            heard.Write(pcm, 0, (ulong)pcm.Length, 0);
+                        }
+                        done.Enqueue((id, (string)lips.InvokeMethod("track", job, heard, hz)));
+                    }
+                }
+                catch (Exception e) { Debug.LogError("lips: " + e); }
+            }) { IsBackground = true, Name = "Lips" };
+            thread.Start();
+        }
+
+        public void Ask(int id, string job, float[] pcm, double hz) => jobs.Add((id, job, pcm, hz));
+        public bool Done(out int id, out string track) { var ok = done.TryDequeue(out var d); (id, track) = d; return ok; }
+        public void Dispose() { jobs.CompleteAdding(); thread.Join(2000); }
+    }
+}

@@ -61,8 +61,9 @@ namespace PaidLeave
         static float Db(float db) => Mathf.Pow(10, db / 20) * Room;
 
         /// Says a line; how long the recording is, or 0 when nobody has recorded it.
-        public float Say(JToken s, Vector3 head)
+        public float Say(JToken s, Vector3 head, out AudioClip said)
         {
+            said = null;
             foreach (var id in s["clips"])
             {
                 var take = book["lines"][(string)id];
@@ -74,6 +75,7 @@ namespace PaidLeave
                 from.clip = clip;
                 from.volume = (float)take[1] * (loud > 0 ? loud : 0.55f) * Room;
                 from.Play();
+                said = clip;
                 return clip.length;
             }
             Debug.Log("no recording: " + s["text"]);

@@ -58,14 +58,15 @@ namespace PaidLeave
             var white = Rgb(0.96f, 0.97f, 1);
             var gold = Rgb(1, 0.8f, 0.3f);
             var me = transform;
-            who = Put("who", me, bold, 19, gold, 0.2f, 0.775f, 0.8f, 0.81f, TextAnchor.UpperCenter);
-            words = Put("words", me, text, 27, white, 0.2f, 0.81f, 0.8f, 0.94f, TextAnchor.UpperCenter);
+            // Top left, over the sky: lower down they covered his shoes, his face on the ground and the taser hand.
+            who = Put("who", me, bold, 19, gold, 0.055f, 0.06f, 0.5f, 0.095f, TextAnchor.UpperLeft);
+            words = Put("words", me, text, 25, white, 0.055f, 0.095f, 0.5f, 0.24f, TextAnchor.UpperLeft);
             goals = Put("goals", me, bold, 19, white, 0.66f, 0.13f, 0.945f, 0.4f, TextAnchor.UpperRight);
             stamp = Put("stamp", me, bold, 19, white, 0.6f, 0.05f, 0.945f, 0.12f, TextAnchor.UpperRight);
             hint = Put("hint", me, bold, 23, gold, 0.25f, 0.62f, 0.75f, 0.68f, TextAnchor.UpperCenter);
             talk = Put("talk", me, bold, 22, white, 0.055f, 0.6f, 0.36f, 0.76f, TextAnchor.UpperLeft);
             end = Put("end", me, bold, 40, white, 0.15f, 0.3f, 0.85f, 0.6f, TextAnchor.MiddleCenter);
-            Help = Put("help", me, bold, 19, white, 0.055f, 0.07f, 0.45f, 0.5f, TextAnchor.UpperLeft);
+            Help = Put("help", me, bold, 19, white, 0.055f, 0.26f, 0.45f, 0.56f, TextAnchor.UpperLeft);
             Help.text = "WASD  walk     Mouse  look     Shift  run\nT  say the marked line     Wheel  pick another\n2  taser     3  put it away     Left mouse  fire\nF (hold)  handcuff     L  flashlight     C  crouch\nTab  hide this     Esc  let go of the mouse";
             var d = Box("dot", me, 0.5f, 0.5f, 0.5f, 0.5f);
             d.sizeDelta = new(4, 4);
@@ -77,6 +78,16 @@ namespace PaidLeave
             Put("name", cover, bold, 96, Color.white, 0, 0.2f, 1, 0.55f, TextAnchor.MiddleCenter).text = "PAID LEAVE PD";
             Put("sub", cover, text, 28, Color.white, 0, 0.58f, 1, 0.8f, TextAnchor.UpperCenter).text = "Desktop test in Unity: one traffic stop\n\nPress any key";
             title.SetActive(false);
+        }
+
+        /// For the film, which has no window: the words go on a sheet of their own.
+        public void On(Camera sheet)
+        {
+            var c = GetComponent<Canvas>();
+            c.renderMode = RenderMode.ScreenSpaceCamera;
+            c.worldCamera = sheet;
+            c.planeDistance = 1;
+            foreach (var t in GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 5;
         }
 
         public void Title(bool on) => title.SetActive(on);

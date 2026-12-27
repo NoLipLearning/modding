@@ -14,14 +14,18 @@ const dir = (p) => (mkdirSync(`${assets}/${p}`, { recursive: true }), `${assets}
 
 execFileSync(process.execPath, [`${here}/rules.mjs`], { stdio: 'inherit' });
 const res = dir('Resources');
-for (const f of ['rules.js', 'content.json']) copyFileSync(resolve(here, '../generated', f), `${res}/${f}.txt`);
+for (const f of ['rules.js', 'lips.js', 'content.json']) copyFileSync(resolve(here, '../generated', f), `${res}/${f}.txt`);
 for (const f of ['lights.json', 'sound.json']) copyFileSync(`${from}/${f}`, `${res}/${f}.txt`);
 cpSync(`${from}/sound`, dir('Resources/sound'), { recursive: true });
 for (const f of readdirSync(from).filter((f) => f.endsWith('.glb')))
   copyFileSync(`${from}/${f}`, `${dir(f.startsWith('person') ? 'Resources/people' : 'Generated')}/${f}`);
+if (letters) copyFileSync(`${letters}/bold.ttf`, `${res}/letters.bytes`);
 if (letters) for (const f of ['bold.ttf', 'text.ttf']) copyFileSync(`${letters}/${f}`, `${dir('Resources/fonts')}/${f}`);
 
+copyFileSync(resolve(here, '../../client/public/models/k9.bin'), `${res}/k9.bin.bytes`);
+
 const version = '7.5.1.1';
+const skia = '3.119.4';
 const parts = {
   'microsoft.clearscript.core': ['lib/netstandard2.1/ClearScript.Core.dll', ''],
   'microsoft.clearscript.v8': ['lib/netstandard2.1/ClearScript.V8.dll', ''],
@@ -29,6 +33,10 @@ const parts = {
   'microsoft.clearscript.v8.native.osx-arm64': ['runtimes/osx-arm64/native/ClearScriptV8.osx-arm64.dylib', 'mac/'],
   'microsoft.clearscript.v8.native.win-x64': ['runtimes/win-x64/native/ClearScriptV8.win-x64.dll', 'win/'],
   'system.runtime.compilerservices.unsafe': ['lib/netstandard2.0/System.Runtime.CompilerServices.Unsafe.dll', '', '6.0.0'],
+  // Google's drawing library, for the faces and signs that today's game paints on a web canvas.
+  skiasharp: ['lib/netstandard2.1/SkiaSharp.dll', '', skia],
+  'skiasharp.nativeassets.macos': ['runtimes/osx/native/libSkiaSharp.dylib', 'mac/', skia],
+  'skiasharp.nativeassets.win32': ['runtimes/win-x64/native/libSkiaSharp.dll', 'win/', skia],
 };
 for (const [name, [file, sub, v = version]] of Object.entries(parts)) {
   const zip = `${tmpdir()}/${name}.zip`;

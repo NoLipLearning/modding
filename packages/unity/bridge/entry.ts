@@ -3,6 +3,8 @@
  * nothing changed, and run inside Unity. Every tick Unity hands over what the player pressed, and gets back
  * where everybody is, what was said and what can be said next. Nothing in here decides anything.
  */
+import { lipsDone, useWorkers } from './page';
+import * as stage from './stage';
 import {
   actorTake,
   buildCatalog,
@@ -63,6 +65,8 @@ function clips(voice: string, text: string, take = 1, slot?: string): string[] {
 type Say = {
   who: string;
   text: string;
+  /** Whose mouth it is. */
+  slot: string;
   clips: string[];
   at: 'radio' | 'officer' | 'driver';
   dur: number;
@@ -74,6 +78,7 @@ function said(w: World, e: SimEvent): Say | null {
   const line = (who: string, voice: string, at: Say['at'], text: string, s: { dur?: number; take?: number; loud?: number }): Say => ({
     who,
     text,
+    slot: at === 'officer' ? 'officer' : at === 'radio' ? '' : (speakerSlot(w.incident.id, e, persona) ?? ''),
     clips: clips(voice, text, s.take, voice === 'officer' ? undefined : speakerSlot(w.incident.id, e, persona)),
     at,
     dur: s.dur ?? 0,
@@ -181,6 +186,7 @@ const rules = {
     world = createWorld(cat.levels[incident.level]!, incident, { seed, driverMode: 'random' });
     log = [];
     look = 0;
+    if ('host' in globalThis) stage.open(world);
     return JSON.stringify({
       driver: world.driver.personality?.id,
       slot: suspectSlot(id, 0, world.driver.personality?.id),
@@ -199,4 +205,15 @@ const rules = {
   log: (): string => JSON.stringify(log),
 };
 (globalThis as unknown as { rules: typeof rules }).rules = rules;
+/** The picture (stage.ts). Unity puts its `host` in place first; without one only the rules run. */
+(globalThis as unknown as Record<string, unknown>).stage = {
+  begin: useWorkers,
+  draw: stage.draw,
+  out: () => stage.out,
+  room: (n: number) => new Float32Array(n),
+  speak: stage.speak,
+  mime: stage.mime,
+  lips: lipsDone,
+  names: stage.names,
+};
 export type Rules = typeof rules;

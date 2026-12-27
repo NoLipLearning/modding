@@ -15,7 +15,7 @@ Shader "PaidLeave/Lens"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
             #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
-            float _Bend, _Grain, _Saturation, _Zap;
+            float _Bend, _Grain, _Saturation, _Zap, _Plain;
             float Hash(float2 p) { p = frac(p * float2(123.34, 456.21)); p += dot(p, p + 45.32); return frac(p.x * p.y); }
             float2 Barrel(float2 uv, float k, float a)
             {
@@ -48,11 +48,18 @@ Shader "PaidLeave/Lens"
             }
             float4 Frag(Seen i) : SV_Target
             {
+                // The film's sheet of words has no lens in front of it.
+                if (_Plain > 0.5) return SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, i.texcoord, 0);
                 float a = _ScreenParams.x / _ScreenParams.y;
                 float2 uv = i.texcoord, g = Barrel(uv, _Bend, a);
                 float s = 0.035 + _Zap * 0.08;
                 float3 c = float3(Scene(Barrel(uv, _Bend * (1 + s), a)).r, Scene(g).g, Scene(Barrel(uv, _Bend * (1 - s), a)).b);
-                c = Film(c * i.bright);
+                c *= i.bright;
+                // People stay below white however far the camera has opened, with their colour kept (bodyLight.ts).
+                float person = 1 - saturate(SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, g, 0).a);
+                float top = max(c.r, max(c.g, c.b));
+                if (top > 0.4) c *= lerp(1, (0.75 - 0.35 * exp((0.4 - top) / 0.35)) / top, person);
+                c = Film(c);
                 float l = dot(c, float3(0.2126, 0.7152, 0.0722));
                 c = lerp(l.xxx, c, _Saturation);
                 c = pow(max(c * float3(0.97, 1.02, 0.99), 0), 1 / 2.2);

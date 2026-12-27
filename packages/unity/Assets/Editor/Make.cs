@@ -78,18 +78,13 @@ namespace PaidLeave
             extra.renderPostProcessing = true;
             extra.antialiasing = AntialiasingMode.None;
             game.eye = cam;
-            game.taser = Model("taser", eye.transform);
-            game.taser.localRotation = Quaternion.Euler(0, 180, 0);
-            foreach (var r in game.taser.GetComponentsInChildren<MeshRenderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
             game.torch = Lamp("Flashlight", eye.transform, LightType.Spot, Hex(0xf2f4ff), 4.5f, 30, 41.2f);
             game.torch.transform.localPosition = new(0.08f, -0.1f, 0.62f);
             game.torch.shadows = LightShadows.Soft;
             game.torch.shadowNearPlane = 0.2f;
             game.spill = Lamp("Flashlight spill", eye.transform, LightType.Spot, Hex(0xe6ebff), 2, 16, 91.6f);
             game.spill.transform.localPosition = game.torch.transform.localPosition;
-            var wire = new Material(Shader.Find("PaidLeave/Paint"));
-            wire.SetFloat("_Lit", 0);
-            game.wire = Saved(wire, "Wire.mat");
+            game.paint = Shader.Find("PaidLeave/Paint");
             game.lens = lens;
 
             var sky = new Material(Shader.Find("PaidLeave/Sky"));
@@ -193,6 +188,7 @@ namespace PaidLeave
             EditorUtility.SetDirty(renderer);
             var asset = UniversalRenderPipelineAsset.Create(renderer);
             asset.supportsHDR = true;
+            asset.hdrColorBufferPrecision = HDRColorBufferPrecision._64Bits; // the see-through part marks people for the lens
             asset.msaaSampleCount = 4;
             asset.supportsCameraDepthTexture = true;
             asset.shadowDistance = 30;
@@ -203,6 +199,7 @@ namespace PaidLeave
             so.FindProperty("m_AdditionalLightsShadowResolutionTierHigh").intValue = 2048;
             so.FindProperty("m_AdditionalLightsShadowResolutionTierMedium").intValue = 2048;
             so.FindProperty("m_MainLightShadowsSupported").boolValue = false;
+            so.FindProperty("m_AllowPostProcessAlphaOutput").boolValue = true;
             so.FindProperty("m_SoftShadowsSupported").boolValue = true;
             so.ApplyModifiedPropertiesWithoutUndo();
             AssetDatabase.CreateAsset(asset, pp);
@@ -231,7 +228,7 @@ namespace PaidLeave
         /// Each computer gets only its own copy of the engine that runs the rules.
         static void Plugins()
         {
-            foreach (var (file, mac) in new[] { ("mac/ClearScriptV8.osx-arm64.dylib", true), ("win/ClearScriptV8.win-x64.dll", false) })
+            foreach (var (file, mac) in new[] { ("mac/ClearScriptV8.osx-arm64.dylib", true), ("win/ClearScriptV8.win-x64.dll", false), ("mac/libSkiaSharp.dylib", true), ("win/libSkiaSharp.dll", false) })
             {
                 if (AssetImporter.GetAtPath("Assets/Plugins/ClearScript/" + file) is not PluginImporter p) throw new Exception("missing " + file);
                 p.SetCompatibleWithAnyPlatform(false);

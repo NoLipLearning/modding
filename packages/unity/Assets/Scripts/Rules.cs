@@ -10,7 +10,7 @@ namespace PaidLeave
     /// The game's own rules, unchanged, running inside Unity. See bridge/entry.ts for the other side of the door.
     public sealed class Rules : IDisposable
     {
-        readonly V8ScriptEngine js;
+        public readonly V8ScriptEngine js;
         readonly ScriptObject rules;
 
         public Rules()

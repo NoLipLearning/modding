@@ -16,16 +16,23 @@ const { buildSync } = (() => {
 })();
 const out = resolve(here, '../generated');
 mkdirSync(out, { recursive: true });
-buildSync({
-  entryPoints: [resolve(here, '../bridge/entry.ts')],
+const bundle = (from, to) => buildSync({
+  entryPoints: [resolve(here, '../bridge', from)],
   bundle: true,
+  charset: 'ascii',
+  logLevel: 'error',
+  logOverride: { 'empty-import-meta': 'silent' },
+  // The drawing code comes along too; what belongs to a web page is in bridge/page.ts.
+  define: { 'import.meta.env': '{"BASE_URL":"/","DEV":false,"PROD":true}', 'import.meta.url': '""' },
   format: 'iife',
   platform: 'neutral',
   mainFields: ['module', 'main'],
   alias: { '@ci/shared': `${root}/packages/shared/src/index.ts`, '@ci/sim': `${root}/packages/sim/src/index.ts` },
   nodePaths: [`${root}/node_modules`],
-  outfile: `${out}/rules.js`,
+  outfile: `${out}/${to}`,
 });
+bundle('entry.ts', 'rules.js');
+bundle('lips.ts', 'lips.js');
 const all = (dir) =>
   readdirSync(`${root}/content/${dir}`)
     .filter((f) => f.endsWith('.json'))

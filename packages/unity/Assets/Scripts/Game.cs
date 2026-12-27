@@ -13,33 +13,28 @@ namespace PaidLeave
     public sealed class Game : MonoBehaviour
     {
         const float Tick = 1f / 30;
-        const float BodyScale = 1.78f / 1.96f;
         static readonly int[] Drivers = { 7, 8, 11, 12 };
-        static readonly string[] Joints = { "hips", "spine", "neck", "shoulderL", "elbowL", "handL", "shoulderR", "elbowR", "handR", "hipL", "kneeL", "hipR", "kneeR" };
         static readonly int TorchAt = Shader.PropertyToID("_TorchAt"), ZapId = Shader.PropertyToID("_Zap");
 
         [Serializable] public struct Lamp { public Light blue, red; }
         public Camera eye;
-        public Transform taser, door;
+        public Transform door;
         public Light torch, spill;
         public Lamp bar;
-        public Material wire, lens;
+        public Material lens;
+        public Shader paint;
 
         Rules rules;
         Sound sound;
         Hud hud;
-        GameObject body;
-        readonly Transform[] parts = new Transform[13];
-        readonly Vector3[] wasAt = new Vector3[13], nowAt = new Vector3[13];
-        readonly Quaternion[] wasTurn = new Quaternion[13], nowTurn = new Quaternion[13];
-        readonly List<(LineRenderer line, float until)> wires = new();
-        Vector3 taserHome;
+        Stage stage;
+        /// Where the driver's thirteen joints are.
+        readonly Vector3[] parts = new Vector3[13], wasAt = new Vector3[13], nowAt = new Vector3[13];
 
         JObject view;
-        Vector3 eyeWas, eyeNow;
-        float doorWas, doorNow, doorDrawn, yaw, pitch, raise, stride, left, clock, zap, endedAt = -1;
+        float doorWas, doorNow, doorDrawn, yaw, pitch, stride, left, clock, zap, endedAt = -1;
         int seed, tick, pick, weapon = -1;
-        bool begun, fire, reload, flash, crouch;
+        bool film, begun, fire, reload, flash, crouch;
         string line;
 
         // Playing by itself, for the film, the speed test and the check against today's game.
@@ -54,14 +49,14 @@ namespace PaidLeave
             var args = Environment.GetCommandLineArgs();
             string Arg(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
             if (args.Contains("--check")) { Check(Arg("--check-out")); return; }
-            taserHome = taser.localPosition;
+            stage = new Stage(rules.js, paint);
             sound = new GameObject("Sound").AddComponent<Sound>();
             hud = new GameObject("Hud").AddComponent<Hud>();
             seed = int.TryParse(Arg("--seed"), out var s) ? s : Drivers[UnityEngine.Random.Range(0, Drivers.Length)];
             proof = Arg("--proof");
             speed = Arg("--speed");
             if (args.Contains("--film") || Arg("--film") != null || speed != null) actor = new Player();
-            if (Arg("--film") is { } folder) gameObject.AddComponent<Film>().Into(folder);
+            if (Arg("--film") is { } folder) { film = true; var f = gameObject.AddComponent<Film>(); if (Arg("--only") is { } o) f.only = System.Array.ConvertAll(o.Split(','), int.Parse); f.Into(folder, eye, hud); }
             if (speed != null) { QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; }
             Begin();
             if (actor == null) hud.Title(true);
@@ -100,24 +95,12 @@ namespace PaidLeave
         void Begin()
         {
             rules.Start("traffic-stop", seed);
-            if (body) Destroy(body);
-            body = Instantiate(Resources.Load<GameObject>($"people/person_{seed}"));
-            var all = body.GetComponentsInChildren<Transform>(true);
-            for (var i = 0; i < Joints.Length; i++)
-            {
-                parts[i] = all.First(t => t.name == Joints[i]);
-                parts[i].SetParent(body.transform, false);
-                parts[i].localScale = Vector3.one * BodyScale;
-            }
-            foreach (var (l, _) in wires) Destroy(l.gameObject);
-            wires.Clear();
-            (yaw, pitch, raise, left, tick, pick, endedAt, line, weapon) = (Mathf.PI, 0, 0, 0, 0, 0, -1, null, -1);
+            (yaw, pitch, left, tick, pick, endedAt, line, weapon) = (Mathf.PI, 0, 0, 0, 0, -1, null, -1);
             sound.Hush();
             hud.Clear();
             Step();
             nowAt.CopyTo(wasAt, 0);
-            nowTurn.CopyTo(wasTurn, 0);
-            (eyeWas, doorWas) = (eyeNow, doorNow);
+            doorWas = doorNow;
         }
 
         static bool Free { get => Cursor.lockState != CursorLockMode.Locked; set { Cursor.lockState = value ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = value; } }
@@ -188,42 +171,20 @@ namespace PaidLeave
             tick++;
 
             nowAt.CopyTo(wasAt, 0);
-            nowTurn.CopyTo(wasTurn, 0);
             var j = view["joints"];
-            for (var i = 0; i < parts.Length; i++)
-            {
-                nowAt[i] = Flip.Point(j, i * 12);
-                nowTurn[i] = Flip.Turn(j, i * 12 + 3);
-            }
-            (eyeWas, doorWas) = (eyeNow, doorNow);
-            eyeNow = Flip.Point(view["eye"]);
+            for (var i = 0; i < parts.Length; i++) nowAt[i] = Flip.Point(j, i * 12);
+            doorWas = doorNow;
             doorNow = (float)view["door"];
             foreach (var s in view["say"])
             {
-                var seconds = sound.Say(s, nowAt[2]);
+                var seconds = sound.Say(s, nowAt[2], out var clip);
+                stage.Speak((string)s["slot"], (string)s["text"], clip, Mathf.Max(1, (float)s["dur"]));
                 hud.Caption((string)s["who"], (string)s["text"], Mathf.Max(seconds, (float)s["dur"]) + 0.6f);
             }
             foreach (var e in view["events"]) sound.Happened((string)e, nowAt[2]);
-            foreach (var _ in view["taser"]) Wires();
+            if (view["taser"].Any()) zap = 1;
             hud.Show(view, pick);
             if (endedAt < 0 && (bool)view["ended"]) endedAt = clock;
-        }
-
-        /// The taser's two wires, for as long as it runs.
-        void Wires()
-        {
-            zap = 1;
-            for (var i = 0; i < 2; i++)
-            {
-                var l = new GameObject("wire").AddComponent<LineRenderer>();
-                l.sharedMaterial = wire;
-                l.widthMultiplier = 0.0035f;
-                l.positionCount = 14;
-                l.startColor = l.endColor = i == 0 ? new(0.75f, 0.9f, 1) : new(1, 0.85f, 0.4f);
-                l.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                wires.Add((l, clock + 5));
-            }
-            raise = 1.6f;
         }
 
         /// The rules let him stand right against his open door, so its panel cut through him.
@@ -239,8 +200,8 @@ namespace PaidLeave
                 var least = 9f;
                 foreach (var part in parts)
                 {
-                    if (part.position.y > 1.5f) continue;
-                    var p = new Vector2(part.position.x, part.position.z) - hinge;
+                    if (part.y > 1.5f) continue;
+                    var p = new Vector2(part.x, part.z) - hinge;
                     least = Mathf.Min(least, Vector2.Distance(p, along * Mathf.Clamp(Vector2.Dot(p, along), 0, Long)));
                 }
                 return least;
@@ -269,23 +230,15 @@ namespace PaidLeave
             }
             var k = left / Tick;
             for (var i = 0; i < parts.Length; i++)
-                parts[i].SetPositionAndRotation(Vector3.Lerp(wasAt[i], nowAt[i], k), Quaternion.Slerp(wasTurn[i], nowTurn[i], k));
+                parts[i] = Vector3.Lerp(wasAt[i], nowAt[i], k);
             door.localRotation = Quaternion.Euler(0, -PushedDoor(Mathf.Lerp(doorWas, doorNow, k), dt) * Mathf.Rad2Deg, 0);
-            sound.Head(parts[2].position);
+            sound.Head(parts[2]);
 
             var walk = (float)view["speed"];
             stride += walk * dt * 4.1f;
-            var bob = Mathf.Min(1, walk / 2.5f);
-            var look = Flip.Look(yaw, pitch) * Quaternion.Euler(0, 0, Mathf.Sin(stride) * 0.006f * bob * Mathf.Rad2Deg);
-            eye.transform.SetPositionAndRotation(
-                Vector3.Lerp(eyeWas, eyeNow, k) + look * Vector3.right * (Mathf.Sin(stride) * 0.018f * bob) + Vector3.up * (Mathf.Abs(Mathf.Cos(stride)) * 0.03f * bob + Mathf.Sin(clock * 1.6f) * 0.004f),
-                look);
+            stage.Draw(clock, dt, k, eye, film);
             sound.Walking(walk, stride);
 
-            var armed = (int)view["weapon"] == 2;
-            raise = Mathf.Lerp(raise, armed ? 1 : 0, 1 - Mathf.Exp(-10 * dt));
-            taser.gameObject.SetActive(raise > 0.03f);
-            taser.localPosition = taserHome + new Vector3(Mathf.Sin(stride) * 0.006f * bob, (Mathf.Min(raise, 1) - 1) * 0.45f - Mathf.Abs(Mathf.Cos(stride)) * 0.008f * bob, -Mathf.Max(0, raise - 1) * 0.12f);
             torch.enabled = spill.enabled = (bool)view["light"];
             Shader.SetGlobalVector(TorchAt, torch.transform.position);
 
@@ -295,21 +248,6 @@ namespace PaidLeave
             bar.blue.enabled = On(0);
             bar.red.enabled = On(0.5f);
 
-            for (var i = wires.Count - 1; i >= 0; i--)
-            {
-                var (l, until) = wires[i];
-                if (clock > until) { Destroy(l.gameObject); wires.RemoveAt(i); continue; }
-                var a = eye.transform.TransformPoint(new(0.18f + (i % 2) * 0.015f, -0.225f, 0.6f));
-                var b = parts[1].TransformPoint(new(i % 2 == 0 ? -0.06f : 0.05f, i % 2 == 0 ? 0.28f : 0.12f, 0.1f));
-                // Loose wire: it sags, and it shivers while the current runs.
-                var sag = 0.02f + Vector3.Distance(a, b) * 0.035f;
-                for (var n = 0; n < l.positionCount; n++)
-                {
-                    var f = n / (l.positionCount - 1f);
-                    var belly = 4 * f * (1 - f);
-                    l.SetPosition(n, Vector3.Lerp(a, b, f) + Vector3.down * (sag * belly) + eye.transform.right * (Mathf.Sin(clock * 90 + n * 1.9f + i * 2) * 0.006f * belly));
-                }
-            }
             zap = Mathf.Max(0, zap - dt * 2);
             lens.SetFloat(ZapId, zap);
             hud.Tell(clock, endedAt, actor == null);
@@ -336,6 +274,7 @@ namespace PaidLeave
         void OnDestroy()
         {
             if (lens) lens.SetFloat(ZapId, 0);
+            stage?.Dispose();
             rules?.Dispose();
         }
     }

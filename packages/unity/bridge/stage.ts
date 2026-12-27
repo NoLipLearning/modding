@@ -1,0 +1,432 @@
+/**
+ * What today's game would draw, without a browser: the same code that moves its people, faces, hands, wounds,
+ * blood, taser wires and dog runs here, and every picture is handed to Unity as a list of shapes to draw
+ * (Stage.cs). The street itself is Unity's own copy. Nothing in here changes the call: it only reads it.
+ */
+import { Canvas, clock, images, words } from './page';
+import * as THREE from 'three';
+import { callLooks, inPictureOrder, officerName, tripping, type World } from '@ci/sim';
+import { levelGeometry, type SimEvent } from '@ci/shared';
+import { createWorldViews, woundedBody, type WorldViews } from '../../client/src/views';
+import { createGore, type Gore } from '../../client/src/render/gore';
+import { createChestRig, type ChestRig } from '../../client/src/render/viewmodel';
+import { createTaserScene, type TaserScene } from '../../client/src/taserScene';
+import { createSprayMist, mistFromEvent } from '../../client/src/render/sprayMist';
+import { beamClearance, toolClearance } from '../../client/src/render/handClearance';
+import { pelletShots } from '../../client/src/render/pellets';
+import { muzzleOf } from '../../client/src/render/worldLongGuns';
+import { frameAt } from '../../client/src/video/frames';
+import { officerLook } from '../../client/src/render/officerLooks';
+import { createCameraRig } from '../../client/src/camera/rig';
+import { rideOf } from '../../client/src/camera/ride';
+import { mouths } from '../../client/src/audio/mouthTrack';
+import {
+  blendHands,
+  commandGesture,
+  cuffLook,
+  eventGesture,
+  gestureDur,
+  gestureLook,
+  HAND_OVER_S,
+  varied,
+  type GestureId,
+} from '../../client/src/render/gestures';
+
+type Hands = ReturnType<typeof gestureLook>;
+type Host = {
+  Shape(id: number, kind: number, at: Float32Array, n: unknown, uv: unknown, c: unknown, cSize: number, index: unknown, bone: unknown, weight: unknown, rest: unknown): void; // prettier-ignore
+  Parts(id: number, json: string): void;
+  Paint(id: number, json: string): void;
+  Picture(id: number, w: number, h: number, orders: Float64Array, json: string): void;
+  Pixels(id: number, data: unknown): void;
+};
+const host = () => (globalThis as unknown as { host: Host }).host;
+const DT = 1 / 30;
+
+let views: WorldViews | null = null;
+let gore: Gore;
+let chest: ChestRig;
+let tasers: TaserScene;
+let mist: ReturnType<typeof createSprayMist>;
+const rig = createCameraRig();
+let world: World | null = null;
+let seen = 0;
+let gest: { id: GestureId; t: number } | null = null;
+let handsOn: Hands = [];
+let handsFrom: { hands: Hands; t: number } | null = null;
+let doing = '';
+let level: unknown;
+
+const gesture = (id: GestureId | null, t: number) => {
+  if (!id || (gest && t - gest.t < gestureDur(gest.id) * 0.5)) return;
+  gest = { id: varied(id, t), t };
+};
+const mine = (e: SimEvent) => ((e as { oi?: number }).oi ?? 0) === 0;
+
+/** A new call: everybody dressed, and everybody who may still turn up made ahead, so nothing stops for it later. */
+export function open(w: World): void {
+  world = w;
+  if (!views || level !== w.level.id) {
+    views = createWorldViews(w.level, 8);
+    level = w.level.id;
+    const v = views;
+    gore = createGore(v.scene, () => 1, () => v.level.root, () => (world ? levelGeometry(world.level).colliders : []), () => v.camera.position); // prettier-ignore
+    chest = createChestRig(v.camera);
+    tasers = createTaserScene(v, chest);
+    mist = createSprayMist(v.scene, v.camera);
+  }
+  const looks = callLooks(w.incident, w.seed);
+  views.setSpeechScene(w.incident.id, w.seed);
+  const line = inPictureOrder(w.incident.civilians, looks.civilians, w.civilians);
+  views.setCivilians(line.defs, line.looks);
+  views.setExtras(looks.extras);
+  views.setDriverLook(looks.driver);
+  views.readyForAnything();
+  views.setTeammates([officerName(w.officer, 0), 'Unit 14'], 0);
+  while (views.prewarmShapes([looks.driver, officerLook(1)])) void 0;
+  rig.reset(w.frames[0]?.officer ?? (w.officer as never));
+  gore.reset();
+  tasers.reset();
+  mist.clear();
+  mouths.clear();
+  seen = 0;
+  gest = handsFrom = null;
+  handsOn = [];
+  doing = '';
+}
+
+function wound(e: SimEvent): void {
+  const h = woundedBody(e, views!);
+  if (h) gore.applyEvent(e, h);
+}
+
+/** What an event looks like: the same cases as `onEvent` in the browser game's play.ts. */
+function show(w: World, e: SimEvent): void {
+  const v = views!;
+  v.officerAct(e);
+  if (mine(e)) gesture(eventGesture(e as never), e.t);
+  switch (e.type) {
+    case 'cmd':
+      if (mine(e)) gesture(e.group === 'radio' ? 'radio' : commandGesture(e.id), e.t);
+      break;
+    case 'shot': {
+      const own = e.by === 'officer';
+      const mate = own && !mine(e) ? v.teammates[(e as { oi?: number }).oi ?? 0] : null;
+      if (own && !mate) {
+        v.flashes.flash(chest.muzzleWorld(), 0);
+        chest.shot(w.officer.pos.y);
+      } else if (mate) v.flashes.flash(mate.gun.localToWorld(new THREE.Vector3(0, -0.2, 0.03)), 1);
+      else {
+        const him = e.si ? w.extras[e.si - 1] : w.driver;
+        v.flashes.flash(muzzleOf((v.extras[(e.si ?? 0) - 1] ?? v.driver).gun, him?.big), 1);
+        if (e.hit?.kind !== 'officer') chest.rattle(0.6);
+      }
+      wound(e);
+      v.jolt(e);
+      for (const p of pelletShots(e)) wound(p);
+      break;
+    }
+    case 'taser':
+      tasers.fired(w, e);
+      break;
+    case 'spray':
+      if (mine(e)) chest.sprayPressed();
+      mistFromEvent(mist, chest.muzzleWorld(), e, w.equipment.pepper);
+      break;
+    case 'officerHit':
+      if (mine(e)) chest.rattle(1);
+      break;
+    case 'brawlHit':
+      v.jolt(e);
+      break;
+    case 'critterHit':
+    case 'k9Hit':
+      v.animalHit(e);
+      gore.applyEvent(e, v.driver);
+      break;
+    case 'dryFire':
+      if (mine(e)) chest.dryFire();
+      break;
+    default:
+      gore.applyEvent(e, v.driver);
+  }
+}
+
+function hands(w: World): Hands {
+  const o = w.officer;
+  let next: Hands = [];
+  let now = '';
+  if (gest && (w.t - gest.t > gestureDur(gest.id) || w.t < gest.t || !o.alive)) gest = null;
+  if (o.cuffProg > 0) [next, now] = [cuffLook(o.cuffProg, w.t), 'cuff'];
+  else if (gest) [next, now] = [gestureLook(gest.id, w.t - gest.t, { armed: o.weapon !== 0, seed: gest.t }), `${gest.id}@${gest.t}`]; // prettier-ignore
+  if (now !== doing) [handsFrom, doing] = [handsOn.length ? { hands: handsOn, t: w.t } : null, now];
+  if (handsFrom) {
+    const k = (w.t - handsFrom.t) / HAND_OVER_S;
+    if (k >= 1 || k < 0) handsFrom = null;
+    else next = blendHands(handsFrom.hands, next, k);
+  }
+  return (handsOn = next);
+}
+
+/** One picture, `k` of the way from the last tick but one to the last. */
+export function draw(now: number, dt: number, k: number): number {
+  const w = world!;
+  const v = views!;
+  clock.now = now;
+  const n = w.frames.length;
+  const f = n >= 2 ? frameAt(w.frames, w.frames[n - 2]!.t + k * DT) : w.frames[n - 1]!;
+  const r = rig.update(f.officer, dt, 1, rideOf(f, f.officer));
+  v.camera.position.set(r.pos.x, r.pos.y, r.pos.z);
+  v.camera.quaternion.set(...r.quat);
+  v.camera.updateMatrixWorld();
+  for (; seen < w.events.length; seen++) show(w, w.events[seen]!);
+  v.setBig(tripping(w));
+  v.wearer(0);
+  v.applyFrame(f);
+  if (w.officers.length > 1) {
+    v.setTeammates(w.officers.map((o, i) => officerName(o, i)), 0); // prettier-ignore
+    v.applyTeammates(f);
+  } else for (const m of v.teammates) if (m) m.root.visible = false;
+  v.officer.root.visible = false;
+  v.sceneProps.apply(w.incident, w.events, w.t);
+
+  const o = w.officer;
+  const own = f.officer;
+  const cam = v.camera;
+  const rd = o.reloadUntil - w.t;
+  const rt = own.weapon === 2 ? w.equipment.taser.reloadTime : w.equipment.pistol.reloadTime;
+  chest.pistolState(o.ammo === 0);
+  tasers.before(w);
+  chest.moving({
+    yaw: o.yaw,
+    pitch: o.pitch,
+    speed: Math.hypot(o.vel.x, o.vel.z),
+    wall: own.alive && own.weapon ? toolClearance(w, cam.position, cam.quaternion) : Infinity,
+    beam: own.alive && own.fl ? beamClearance(w, cam.position, cam.quaternion) : Infinity,
+    fx: 1,
+  });
+  chest.sprayState(o.pepper);
+  chest.set(own.alive ? own.weapon : 0, own.aimBlend, own.recoil, r.bobX * 0.6, r.bobY, own.fl, rd > 0 ? 1 - rd / rt : 0, dt);
+  chest.punch(-1, 'R');
+  chest.shove(-1);
+  chest.tug(null);
+  chest.gesture(hands(w));
+  chest.hose(null, w.t);
+  chest.extinguisher(null, w.t);
+  if (gore.aiding()) chest.camOff(1, 0, 0);
+  tasers.after(w, dt);
+  mist.update(dt, cam.position);
+  gore.update(dt);
+  v.flashes.update(dt);
+  v.scene.updateMatrixWorld();
+  at = 0;
+  matrix(cam.matrixWorld);
+  push(74 + r.fovKick);
+  return collect(v);
+}
+
+// ---- Handing it over ----
+
+/** The picture as numbers; Unity reads the first `at` of them. */
+export let out = new Float32Array(1 << 17);
+let at = 0;
+const push = (...a: number[]) => {
+  if (at + a.length + 64 > out.length) {
+    const more = new Float32Array(out.length * 2);
+    more.set(out);
+    out = more;
+  }
+  for (const n of a) out[at++] = n;
+};
+const matrix = (m: THREE.Matrix4) => {
+  const e = m.elements;
+  push(e[0]!, e[4]!, e[8]!, e[12]!, e[1]!, e[5]!, e[9]!, e[13]!, e[2]!, e[6]!, e[10]!, e[14]!);
+};
+
+const shapes = new WeakMap<THREE.BufferGeometry, { id: number; key: string }>();
+const paints = new WeakMap<THREE.Material, { id: number; key: string; live: Record<string, { value: never }> }>();
+const pictures = new WeakMap<THREE.Texture, { id: number; v: number }>();
+let ids = 0;
+
+/** Plain numbers of an attribute, however it is packed. */
+function numbers(a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute | undefined, size: number): Float32Array | null { // prettier-ignore
+  if (!a) return null;
+  if (a.array instanceof Float32Array && a.itemSize === size && !('data' in a)) return a.array;
+  const to = new Float32Array(a.count * size);
+  for (let i = 0; i < a.count; i++) for (let c = 0; c < size; c++) to[i * size + c] = c < a.itemSize ? a.getComponent(i, c) : 1; // prettier-ignore
+  return to;
+}
+/** 0 a surface, 1 dots, 2 a line, 3 loose lines, 4 a picture that faces you. */
+function shape(g: THREE.BufferGeometry, kind: number): number {
+  const p = g.attributes.position;
+  if (!p) return 0;
+  const ver = (a: unknown) => { const x = a as { version?: number; data?: { version: number } } | null | undefined; return x ? (x.version ?? x.data?.version ?? 0) : -1; }; // prettier-ignore
+  const a = g.attributes;
+  const key = `${ver(p)},${ver(a.normal)},${ver(a.uv)},${ver(a.color)},${ver(g.index)},${g.index?.count},${p.count},${g.groups.length},${kind === 0 ? '' : g.drawRange.count},${ver(a.rest)}`; // prettier-ignore
+  let s = shapes.get(g);
+  if (s?.key === key) return s.id;
+  if (!s) shapes.set(g, (s = { id: ++ids, key }));
+  s.key = key;
+  const n = kind ? Math.min(p.count, g.drawRange.start + g.drawRange.count) : p.count;
+  const at3 = numbers(p, 3)!;
+  host().Shape(
+    s.id,
+    kind,
+    n < p.count ? at3.slice(0, n * 3) : at3,
+    numbers(a.normal, 3),
+    numbers(a.uv, 2),
+    numbers(a.color, a.color?.itemSize ?? 3),
+    a.color?.itemSize ?? 3,
+    g.index ? Uint32Array.from(g.index.array) : null,
+    numbers(a.skinIndex, 4),
+    numbers(a.skinWeight, 4),
+    numbers(a.rest, 3),
+  );
+  if (kind === 0) host().Parts(s.id, JSON.stringify(g.groups.map((q) => [q.start, q.count])));
+  return s.id;
+}
+
+function picture(t: THREE.Texture): number {
+  let p = pictures.get(t);
+  if (!p) pictures.set(t, (p = { id: ++ids, v: -1 }));
+  const c = t.image as Canvas | { data: ArrayLike<number>; width: number; height: number } | null;
+  if (p.v === t.version || !c) return p.id;
+  p.v = t.version;
+  const how = JSON.stringify({ srgb: t.colorSpace === THREE.SRGBColorSpace, wrap: t.wrapS === THREE.RepeatWrapping, sharp: t.magFilter === THREE.NearestFilter, flip: t.flipY, canvas: c instanceof Canvas ? c.id : 0 }); // prettier-ignore
+  if (c instanceof Canvas) {
+    const text = JSON.stringify(words.slice(told));
+    if (words.length > told) host().Pixels(-1, text);
+    told = words.length;
+    for (; shown < images.length; shown++) host().Pixels(-2 - shown, new Uint8Array(images[shown]!));
+    host().Picture(p.id, c.width, c.height, Float64Array.from(c.orders), how);
+    c.orders = [];
+  } else if (c.data) {
+    host().Picture(p.id, c.width, c.height, new Float64Array(0), how);
+    host().Pixels(p.id, Uint8Array.from(c.data));
+  }
+  return p.id;
+}
+let told = 0;
+let shown = 0;
+
+type AnyMat = THREE.MeshToonMaterial & { size?: number; sizeAttenuation?: boolean; rotation?: number };
+function paint(m: AnyMat): number {
+  let p = paints.get(m);
+  if (!p) {
+    // What a material does beyond the usual is in the numbers it hands its shader.
+    const s = { uniforms: {} as Record<string, { value: never }>, vertexShader: '', fragmentShader: '' };
+    try {
+      m.onBeforeCompile(s as never, null as never);
+    } catch {
+      /* a shader nobody here needs */
+    }
+    paints.set(m, (p = { id: ++ids, key: '', live: s.uniforms }));
+  }
+  const live = p.live;
+  const glow = m.emissive ? m.emissive.clone().multiplyScalar(m.emissiveIntensity ?? 1) : null;
+  const look = m.onBeforeCompile.toString();
+  const own = (m as { uniforms?: unknown }).uniforms;
+  if (own) return 0;
+  const key = JSON.stringify({
+    lit: !!glow,
+    c: m.color ? [m.color.r, m.color.g, m.color.b, m.transparent ? m.opacity : 1] : [1, 1, 1, m.opacity],
+    glow: glow ? [glow.r, glow.g, glow.b] : [0, 0, 0],
+    // A light of its own in the colour of each corner: hands, and small models painted corner by corner.
+    self: look.includes('totalEmissiveRadiance *=') ? 1 : look.includes('totalEmissiveRadiance +=') ? 0.18 : 0,
+    map: m.map ? picture(m.map) : 0,
+    corners: !!m.vertexColors,
+    flat: !!m.flatShading,
+    side: m.side,
+    see: m.transparent,
+    add: m.blending === THREE.AdditiveBlending,
+    cut: m.alphaTest,
+    deep: m.depthWrite,
+    top: !m.depthTest,
+    near: m.polygonOffset ? [m.polygonOffsetFactor, m.polygonOffsetUnits] : [0, 0],
+    fog: m.fog !== false,
+    size: m.size ?? 0,
+    body: 'uBodyLight' in live,
+    eyes: 'eyeMotion' in live ? (live.eyeMotion!.value as THREE.Vector2).toArray() : null,
+  });
+  if (key !== p.key) host().Paint(p.id, (p.key = key));
+  return p.id;
+}
+
+const FLAGS = { shadow: 1, bend: 2, bones: 4, holes: 8, many: 16, tint: 32 };
+const _m = new THREE.Matrix4();
+const _i = new THREE.Matrix4();
+function item(o: THREE.Mesh, m: AnyMat, part: number, kind: number): void {
+  if (!m || !m.visible || m.colorWrite === false || (m.transparent && m.opacity <= 0.001)) return;
+  const id = paint(m);
+  if (!id) return;
+  const live = paints.get(m)!.live;
+  const inst = o as unknown as THREE.InstancedMesh;
+  const many = !!inst.isInstancedMesh;
+  if (many && !inst.count) return;
+  const skin = (o as THREE.SkinnedMesh).isSkinnedMesh ? (o as THREE.SkinnedMesh) : null;
+  const holes = (live.uHoles ?? live.holes)?.value as unknown as THREE.Vector4[] | undefined;
+  const nHoles = holes ? (live.uHoleN ? Number(live.uHoleN.value) : holes.length) : 0;
+  const flags = (o.castShadow ? FLAGS.shadow : 0) | (live.uBendA ? FLAGS.bend : 0) | (skin ? FLAGS.bones : 0) | (nHoles ? FLAGS.holes : 0) | (many ? FLAGS.many : 0) | (many && inst.instanceColor ? FLAGS.tint : 0); // prettier-ignore
+  push(1, shape(kind === 4 ? (o as unknown as THREE.Sprite).geometry : o.geometry, kind), id, part, kind, flags, o.renderOrder); // prettier-ignore
+  matrix(o.matrixWorld);
+  if (flags & FLAGS.bend) {
+    for (const u of [live.uBendA!, live.uBendB!, live.uBendC!]) push(...(u.value as THREE.Vector4).toArray());
+    matrix(live.uToHead!.value as THREE.Matrix4);
+    matrix(live.uFromHead!.value as THREE.Matrix4);
+  }
+  if (skin) {
+    const b = skin.skeleton;
+    push(b.bones.length);
+    _i.copy(skin.bindMatrixInverse);
+    b.bones.forEach((bone, i) => {
+      _m.multiplyMatrices(bone.matrixWorld, b.boneInverses[i]!).multiply(skin.bindMatrix).premultiply(_i);
+      matrix(_m);
+    });
+  }
+  if (nHoles) {
+    const s = (live.uHoleSize?.value as unknown as THREE.Vector3) ?? { x: 0, y: 0, z: 0 };
+    push(nHoles, live.uHoles ? 1 : 2, s.x, s.y, s.z);
+    for (let i = 0; i < nHoles; i++) push(...holes![i]!.toArray());
+  }
+  if (many) {
+    push(inst.count);
+    for (let i = 0; i < inst.count; i++) {
+      inst.getMatrixAt(i, _m);
+      matrix(_m.premultiply(o.matrixWorld));
+      if (inst.instanceColor) push(...Array.from(inst.instanceColor.array.slice(i * 3, i * 3 + 3)));
+    }
+  }
+}
+
+function collect(v: WorldViews): number {
+  const street = v.level.root;
+  const walk = (o: THREE.Object3D) => {
+    if (!o.visible || o === street) return;
+    const x = o as THREE.Mesh & { isPoints?: boolean; isLine?: boolean; isLineSegments?: boolean; isSprite?: boolean; isPointLight?: boolean }; // prettier-ignore
+    const kind = x.isMesh ? 0 : x.isPoints ? 1 : x.isLineSegments ? 3 : x.isLine ? 2 : x.isSprite ? 4 : -1;
+    if (kind >= 0) {
+      if (Array.isArray(x.material)) {
+        const all = x.material as unknown as AnyMat[];
+        if (x.geometry.groups.length) x.geometry.groups.forEach((q, i) => item(x, all[q.materialIndex ?? 0]!, i, kind));
+      } else item(x, x.material as AnyMat, -1, kind);
+    } else if (x.isPointLight) {
+      const l = o as unknown as THREE.PointLight;
+      if (l.intensity > 0) push(2, l.matrixWorld.elements[12]!, l.matrixWorld.elements[13]!, l.matrixWorld.elements[14]!, l.color.r, l.color.g, l.color.b, l.intensity, l.distance); // prettier-ignore
+    }
+    for (const c of o.children) walk(c);
+  };
+  walk(v.scene);
+  push(0);
+  return at;
+}
+
+/** Somebody starts a line: `pcm` is the recording, as Unity plays it. */
+export function speak(slot: string, text: string, key: string, pcm: Float32Array, hz: number): void {
+  mouths.start(slot, () => clock.now, pcm, hz, 0, pcm.length / hz, 1, text, key || undefined);
+}
+export const mime = (slot: string, text: string, seconds: number): void => void mouths.mime(slot, text, seconds, () => clock.now); // prettier-ignore
+export const names = (): string => {
+  const all: string[] = [];
+  views!.scene.traverseVisible((o) => { if ((o as THREE.Mesh).isMesh) { let p: THREE.Object3D | null = o, s = ''; while (p) { s = `${p.name || p.type}/${s}`; if (p === views!.level.root) return; p = p.parent; } all.push(s); } }); // prettier-ignore
+  return all.join('\n');
+};
