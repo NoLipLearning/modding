@@ -10,7 +10,7 @@ export const WOOZY = {
   some: 0.42,
   again: 0.25,
   /** Seconds till they are up far enough to sway, and how long they do. */
-  wait: 0.75,
+  wait: 1.25,
   secs: 1.9,
   /** The crews shake it off quicker: there is a fire, or somebody hurt. */
   onDuty: 1,

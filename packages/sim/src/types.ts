@@ -790,7 +790,14 @@ export type Frame = {
   k9?: {
     /** `up`: thrown into the air, or lying on a car (m over the ground). */
     dog: { pos: Vec3; yaw: number; mode: K9Mode; item?: string; up?: number };
-    handler: { pos: Vec3; yaw: number; down?: boolean; body?: LimpBody; item?: string };
+    handler: {
+      pos: Vec3;
+      yaw: number;
+      down?: boolean;
+      body?: LimpBody;
+      item?: string;
+      pose?: 'crawl' | 'getUp';
+    };
   };
   /** Raccoons, `CRITTER_STRIDE` numbers each (see `critters.ts`): the ones up, and the dead lying still. */
   critters?: { up: number[]; dead: number[] };
@@ -1088,6 +1095,10 @@ export type World = {
   tases?: number;
   /** Where they were and how fast they were going, so a runner who is hit carries on (see `bodies.ts`). */
   going?: Record<string, Going>;
+  /** Whoever is getting up off the ground, since when and where (`rising.ts`). */
+  rising?: Record<string, import('./rising').Rising>;
+  /** Where everybody was last seen and which way round (`shown.ts`). */
+  shown?: Record<string, import('./shown').Shown>;
   /** Faces and gestures of everyone who is neither a suspect nor a bystander, by name (see `others.ts`). */
   acting?: Record<string, import('./others').OtherBody>;
   /** Pieces of the call's scene that acts have changed, by id. Replaced, never edited: frames share it. */

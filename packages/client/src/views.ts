@@ -1252,7 +1252,13 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           k9Handler.root.rotation.set(0, handler.yaw, 0);
           k9Handler.carry.hold(handler.down ? undefined : handler.item);
           drawOther(k9Handler, HANDLER, f, 351, {
-            pose: handler.down ? POSES.down : handler.item ? POSES.snack : POSES.idle,
+            pose: handler.down
+              ? POSES.down
+              : handler.pose
+                ? POSES[handler.pose]
+                : handler.item
+                  ? POSES.snack
+                  : POSES.idle,
             limp: handler.body,
             x: handler.pos.x,
             z: handler.pos.z,

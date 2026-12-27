@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { BODY_SCALE, groundShare, RIG, strideLength } from '@ci/sim';
 import { wrapAngle } from '@ci/shared';
+import { groundY } from './terrain';
 
 /** Sole to ankle, and knee to ankle (rig units): where the foot bends (`ANKLE_Y` in sculpt/body.ts). */
 export const ANKLE_H = 0.0856;
@@ -27,7 +28,13 @@ const TIP = 0.27;
 /** A standing foot is moved when it is this far (metres) or this much turned from where it belongs. */
 const OFF = 0.07;
 const TURNED = 0.42;
+/** A foot is never further off to the side of its hip than this (share of the leg): past it, it is dragged along. */
+const SPLITS = 0.95;
 const TOE_OUT = 0.13;
+/** Going up or down by itself this fast (m/s), not with the slope: a hop, and in the air the feet come along. */
+const HOP = 0.35;
+/** A foot in the air goes no faster than this (m/s) and so much more per m/s of the body: turning back, it leapt. */
+const SWING = [5, 2.2] as const;
 /** How a foot hangs when nothing holds it. */
 const HANG = 0.2;
 /** A foot in the air is never nearer than this under the hip, and gently kept from getting there (rig units). */
@@ -158,6 +165,8 @@ export function createSteps() {
   let lastPhase = 0;
   let lx = 0;
   let lz = 0;
+  let lh = 0;
+  let lyaw = 0;
   let drop = 0;
   let going = 0;
 
@@ -200,6 +209,19 @@ export function createSteps() {
       const jumped = Math.hypot(rx - lx, rz - lz) > 0.6 + g.speed * Math.max(0, dt) * 2;
       const fresh = !ready || g.fresh || dt < 0 || dt > 0.5 || jumped;
       if (fresh) dt = 0;
+      // Stepping down out of the ambulance: feet nailed to the spot under the seat pulled the legs into splits.
+      const high = root.position.y - groundY(rx, rz);
+      if (!fresh && dt > 0 && Math.abs(high - lh) > HOP * dt) {
+        const [s, c] = [Math.sin(yaw - lyaw), Math.cos(yaw - lyaw)];
+        for (const f of feet) {
+          const [ox, oz] = [f.x - lx, f.z - lz];
+          f.x = rx + ox * c + oz * s;
+          f.z = rz - ox * s + oz * c;
+          f.yaw = wrapAngle(f.yaw + yaw - lyaw);
+        }
+      }
+      lh = high;
+      lyaw = yaw;
       ready = true;
       last = g.t;
       lx = rx;
@@ -300,8 +322,10 @@ export function createSteps() {
           const was = smooth(before);
           const now = smooth(f.s);
           const part = was < 1 ? (now - was) / (1 - was) : 1;
-          f.x += (hx - f.x) * part;
-          f.z += (hz - f.z) * part;
+          const leap = Math.hypot(hx - f.x, hz - f.z) * part;
+          const go = part * Math.min(1, ((SWING[0] + SWING[1] * g.speed) * dt) / Math.max(leap, 1e-6));
+          f.x += (hx - f.x) * go;
+          f.z += (hz - f.z) * go;
           f.yaw += wrapAngle(toeOut(i) - f.yaw) * part;
           if (f.s >= 0.999) f.s = -1;
         }
@@ -324,6 +348,17 @@ export function createSteps() {
               mix(0.3, 1, roll) *
               clamp01(g.speed / 0.9);
           f.pitch += (want - f.pitch) * (1 - Math.exp(-(want > f.pitch ? 30 : 22) * dt));
+        }
+        // Turned back in the middle of a stride, the foot stayed where it was and the leg went out level.
+        const px = rx + (i ? -1 : 1) * RIG.hipX * BODY_SCALE * cy;
+        const pz = rz - (i ? -1 : 1) * RIG.hipX * BODY_SCALE * sy;
+        const off = Math.hypot(f.x - px, f.z - pz);
+        // In line with where they are going it is a long stride, which a runner's is.
+        const along = Math.abs((f.x - px) * ux + (f.z - pz) * uz) / Math.max(off, 1e-6);
+        const most = (SPLITS + 0.5 * smooth((along - 0.88) / 0.1)) * REACH * BODY_SCALE;
+        if (off > most) {
+          f.x = px + ((f.x - px) * most) / off;
+          f.z = pz + ((f.z - pz) * most) / off;
         }
       });
 
