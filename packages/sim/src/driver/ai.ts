@@ -1,3 +1,4 @@
+import { lyingPose } from '../tended';
 import { burstDoors } from '../doors';
 import { runOffTo } from './runOff';
 import { slumped } from './slump';
@@ -731,7 +732,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       break;
     }
     case 'down':
-      target = POSES.down;
+      target = lyingPose(world, world.si ? `extra${world.si}` : 'driver', d.pos);
       poseRate = 6;
       if (d.stage?.busy) {
         // Found sitting where the call put him (legs asleep, not a fall): he stays that way until he

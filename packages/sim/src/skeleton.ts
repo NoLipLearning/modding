@@ -303,6 +303,23 @@ export const POSES = {
     hipRx: 0.05,
     kneeR: 0.1,
   }),
+  /** Lying down with a medic at their side: arms in, out from under the medic's knees. */
+  tended: pose({
+    hipsY: 0.14,
+    hipsRX: -1.52,
+    headY: 0.5,
+    headX: 0.2,
+    shLx: 0.02,
+    shLz: 0.2,
+    elL: -0.25,
+    shRx: -0.02,
+    shRz: -0.2,
+    elR: -0.3,
+    hipLx: -0.1,
+    kneeL: 0.15,
+    hipRx: 0.02,
+    kneeR: 0.05,
+  }),
   tased: pose({
     shLx: -0.2,
     shLz: 0.15,
