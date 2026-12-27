@@ -286,3 +286,10 @@ and compares the display with Chromium's on the way.
   the line that the browser shows over the title screen, and keeps the best run.
 - The horde's wave counter and the raccoon counter are not on the browser's canvas but beside it, as pieces of web page, so
   Unity never got them. `bridge/counters.ts` runs both files unchanged and paints what they write.
+- The drone's and the data center's screens ask for letters of one width ("monospace") and got others. `Letters.cs` now
+  takes Menlo (Mac) or Consolas (Windows), or else IBM Plex Mono, which the game brings along.
+- The drone call (`real-drone-shoplifters`) is the one call whose hash can differ: from about tick 2100 a few ticks do. The
+  sine, arctangent and so on of two versions of the JavaScript engine differ in the last digit, and the chase makes that
+  bigger. Changing only that last digit in Node gives the same kind of differences, so nothing in the port causes it. Its
+  file has the browser's own hash too (`browser`). Today's browsers and the co-op server have this between them as well.
+- The horde's and the raccoons' counters are not in the browser pictures, because they are not on its canvas.

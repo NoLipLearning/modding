@@ -107,8 +107,10 @@ async function paint(page, r) {
     }));
     m.file = `${r.id}-${String(m.tick).padStart(4, '0')}.jpg`;
     writeFileSync(`${out}/${m.file}`, Buffer.from(jpg.split(',')[1], 'base64'));
-    if (hash !== m.hash)
+    if (hash !== m.hash) {
+      m.browser = hash;
       bad += console.log(`${r.id}: tick ${m.tick} is ${hash} in the browser, ${m.hash} here`) ?? 1;
+    }
   }
 }
 
