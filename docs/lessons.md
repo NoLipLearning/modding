@@ -439,3 +439,4 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 - A look somebody gives (`joltLook`, `attention.ts`) must not turn their body in the middle of an answer: `faceToFace.qa` caught people turning their back on the officer for every bang.
 - `npx vitest run --disable-console-intercept NAME` eats the NAME and runs every test. Put the name first.
 - Film a wall lean from the side as well: the head is the widest thing on our people and goes into the wall first.
+- **Dressing the town costs triangles everywhere at once** (Dec 27): the polish put three spots over the frame budget, and only the browser test on the game branch noticed. Before merging new cars, shop fronts or furniture, run `TOWN_TIMES=night npx playwright test townBudget -g "low graphics"` in packages/client (3 minutes). `Batch.add` takes `small` (gone past 44 m) and `far` (a plainer stand-in from there).

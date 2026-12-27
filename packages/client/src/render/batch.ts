@@ -8,16 +8,27 @@ export type Frame = { x: number; y: number; z: number; ry: number };
 /** Collects geometry per material and turns each pile into one mesh. */
 export class Batch {
   private piles = new Map<THREE.Material, THREE.BufferGeometry[]>();
-  /** The square-edged twin of each rounded box, drawn in its place from a distance. */
-  private square = new Map<THREE.BufferGeometry, THREE.BufferGeometry>();
-  /** Adds `geo` at (x, y, z) in `frame`'s space (or the world), turned `ry` about Y after `rx` and `rz`. */
+  /** What is drawn from a distance instead: a rounded box's square-edged twin, or null for nothing at all. */
+  private square = new Map<THREE.BufferGeometry, THREE.BufferGeometry | null>();
+  /**
+   * Adds `geo` at (x, y, z) in `frame`'s space (or the world), turned `ry` about Y after `rx` and `rz`.
+   * `small`: a detail too small to see past FAR, left out from there. `far`: a simpler shape
+   * standing in for it from there.
+   */
   add(
     mat: THREE.Material,
     geo: THREE.BufferGeometry,
     x: number,
     y: number,
     z: number,
-    o: { ry?: number; rx?: number; rz?: number; frame?: Frame } = {},
+    o: {
+      ry?: number;
+      rx?: number;
+      rz?: number;
+      frame?: Frame;
+      small?: boolean;
+      far?: THREE.BufferGeometry;
+    } = {},
   ): void {
     const f = o.frame;
     const c = f ? Math.cos(f.ry) : 1;
@@ -32,8 +43,11 @@ export class Batch {
     // Everything merges as a plain triangle list carrying only what the toon material reads.
     // A copy, so a shared (cached) geometry passed in is never moved.
     const g = plainCopy(geo).applyMatrix4(m);
-    if (geo.userData.rounded || geo.type === 'RoundedBoxGeometry')
+    if (o.small) this.square.set(g, null);
+    else if (o.far) this.square.set(g, plainCopy(o.far).applyMatrix4(m));
+    else if (geo.userData.rounded || geo.type === 'RoundedBoxGeometry')
       this.square.set(g, plainCopy(squareOf(geo)).applyMatrix4(m));
+    else if (thinRod(geo)) this.square.set(g, plainCopy(squareOf(geo, 0.9)).applyMatrix4(m));
     const pile = this.piles.get(mat);
     if (pile) pile.push(g);
     else this.piles.set(mat, [g]);
@@ -48,8 +62,9 @@ export class Batch {
     z: number,
     frame?: Frame,
     ry = 0,
+    small = false,
   ) {
-    this.add(mat, plainBox(w, h, d), x, y, z, { frame, ry });
+    this.add(mat, plainBox(w, h, d), x, y, z, { frame, ry, small });
   }
   /** A box whose faces carry texture coordinates in metres (for repeating siding and slab textures). */
   mbox(
@@ -71,7 +86,7 @@ export class Batch {
       for (const g of geos) {
         g.applyMatrix4(m);
         const sq = this.square.get(g);
-        if (sq) to.square.set(g, sq.applyMatrix4(m));
+        if (sq !== undefined) to.square.set(g, sq && sq.applyMatrix4(m));
       }
       const pile = to.piles.get(mat);
       if (pile) pile.push(...geos);
@@ -121,11 +136,16 @@ export class Batch {
         // A tile with rounded boxes (108 triangles each) also gets a far copy with square ones (12).
         // Past FAR the bevels are thinner than a pixel, and they were three quarters of the town.
         const far = cut.length > 1 && tile.some((g) => this.square.has(g));
-        const farGeos = far ? tile.map((g) => this.square.get(g) ?? g.clone()) : null;
+        const farGeos = far
+          ? tile.flatMap((g) => {
+              const sq = this.square.get(g);
+              return sq === null ? [] : [sq ?? g.clone()];
+            })
+          : null;
         const near = mesh(mat, tile);
         if (!near) continue;
-        const back = farGeos && mesh(mat, farGeos);
-        root.add(back ? twoDetail(near, back) : near);
+        const back = farGeos?.length ? mesh(mat, farGeos) : null;
+        root.add(farGeos ? twoDetail(near, back) : near);
       }
     this.piles.clear();
     this.square.clear();
@@ -168,15 +188,33 @@ export function plainBox(w: number, h: number, d: number): THREE.BufferGeometry 
 }
 
 const squares = new WeakMap<THREE.BufferGeometry, { version: number; box: THREE.BufferGeometry }>();
-/** The square-edged box round a rounded one, worked out once per shape (again if it has been moved). */
-function squareOf(geo: THREE.BufferGeometry): THREE.BufferGeometry {
+/** The biggest side of a part of a room that nobody misses past FAR, in metres. */
+export const TINY = 0.14;
+/** Whether a part of a room is too small to miss past FAR: a mug, a pen, a light switch. */
+export function tiny(geo: THREE.BufferGeometry): boolean {
+  if (!geo.boundingBox) geo.computeBoundingBox();
+  const { min, max } = geo.boundingBox!;
+  return Math.max(max.x - min.x, max.y - min.y, max.z - min.z) < TINY;
+}
+/** A can, a bottle or a table leg: a straight cylinder thin enough to pass for a square post past FAR. */
+function thinRod(geo: THREE.BufferGeometry): boolean {
+  if (geo.type !== 'CylinderGeometry') return false;
+  const { radiusTop: a, radiusBottom: b, openEnded } = (geo as THREE.CylinderGeometry).parameters;
+  const r = Math.max(a, b);
+  if (openEnded || r > 0.12 || Math.min(a, b) < r * 0.6) return false;
+  geo.computeBoundingBox(); // one already laid over is left alone
+  const { min, max } = geo.boundingBox!;
+  return max.x - min.x < r * 2.01 && max.z - min.z < r * 2.01;
+}
+/** The square-edged box round a rounded one, worked out once per shape (again if it has been moved). `fat`: its width against the round one's. */
+function squareOf(geo: THREE.BufferGeometry, fat = 1): THREE.BufferGeometry {
   const { version } = geo.attributes.position as THREE.BufferAttribute;
   let had = squares.get(geo);
   if (had?.version !== version) {
     geo.computeBoundingBox();
     const size = geo.boundingBox!.getSize(new THREE.Vector3());
     const at = geo.boundingBox!.getCenter(new THREE.Vector3());
-    had = { version, box: plainBox(size.x, size.y, size.z).translate(at.x, at.y, at.z) };
+    had = { version, box: plainBox(size.x * fat, size.y, size.z * fat).translate(at.x, at.y, at.z) };
     squares.set(geo, had);
   }
   return had.box;
@@ -199,7 +237,7 @@ export const FAR = 44;
  * bodycam and the incident video's cameras each get the right one. The meshes sit in groups because
  * the video hides walls by switching a mesh's own `visible`, which the picker would switch back on.
  */
-function twoDetail(near: THREE.Mesh, far: THREE.Mesh): THREE.LOD {
+function twoDetail(near: THREE.Mesh, far: THREE.Mesh | null): THREE.LOD {
   near.geometry.computeBoundingSphere();
   const at = near.geometry.boundingSphere!.center;
   const lod = new THREE.LOD();
@@ -208,8 +246,12 @@ function twoDetail(near: THREE.Mesh, far: THREE.Mesh): THREE.LOD {
     [near, 0],
     [far, FAR],
   ] as const) {
-    m.position.copy(lod.position).negate();
-    lod.addLevel(new THREE.Group().add(m), from, 0.06);
+    const level = new THREE.Group();
+    if (m) {
+      m.position.copy(lod.position).negate();
+      level.add(m);
+    }
+    lod.addLevel(level, from, 0.06);
   }
   // Rays reach the meshes as children already; the picker's own pass would hit them twice.
   lod.raycast = () => {};
