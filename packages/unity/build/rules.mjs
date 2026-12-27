@@ -33,6 +33,8 @@ const bundle = (from, to) => buildSync({
 });
 bundle('entry.ts', 'rules.js');
 bundle('lips.ts', 'lips.js');
+// Today's play.ts itself, in place of the first one (see docs/unity-play.md).
+bundle('play.ts', 'play.js');
 const all = (dir) =>
   readdirSync(`${root}/content/${dir}`)
     .filter((f) => f.endsWith('.json'))

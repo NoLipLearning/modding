@@ -228,7 +228,7 @@ namespace PaidLeave
         /// Each computer gets only its own copy of the engine that runs the rules.
         static void Plugins()
         {
-            foreach (var (file, mac) in new[] { ("mac/ClearScriptV8.osx-arm64.dylib", true), ("win/ClearScriptV8.win-x64.dll", false), ("mac/libSkiaSharp.dylib", true), ("win/libSkiaSharp.dll", false) })
+            foreach (var (file, mac) in new[] { ("mac/ClearScriptV8.osx-arm64.dylib", true), ("win/ClearScriptV8.win-x64.dll", false), ("mac/libSkiaSharp.dylib", true), ("win/libSkiaSharp.dll", false), ("mac/libHarfBuzzSharp.dylib", true), ("win/libHarfBuzzSharp.dll", false) })
             {
                 if (AssetImporter.GetAtPath("Assets/Plugins/ClearScript/" + file) is not PluginImporter p) throw new Exception("missing " + file);
                 p.SetCompatibleWithAnyPlatform(false);

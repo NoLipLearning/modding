@@ -6,6 +6,7 @@ import { copyFileSync, cpSync, mkdirSync, readdirSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeFonts } from './fonts.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const [from, letters] = process.argv.slice(2).map((p) => resolve(p));
 if (!from) throw new Error('say where the generated folder is');
@@ -14,18 +15,21 @@ const dir = (p) => (mkdirSync(`${assets}/${p}`, { recursive: true }), `${assets}
 
 execFileSync(process.execPath, [`${here}/rules.mjs`], { stdio: 'inherit' });
 const res = dir('Resources');
-for (const f of ['rules.js', 'lips.js', 'content.json']) copyFileSync(resolve(here, '../generated', f), `${res}/${f}.txt`);
+for (const f of ['rules.js', 'play.js', 'lips.js', 'content.json']) copyFileSync(resolve(here, '../generated', f), `${res}/${f}.txt`);
 for (const f of ['lights.json', 'sound.json']) copyFileSync(`${from}/${f}`, `${res}/${f}.txt`);
 cpSync(`${from}/sound`, dir('Resources/sound'), { recursive: true });
 for (const f of readdirSync(from).filter((f) => f.endsWith('.glb')))
   copyFileSync(`${from}/${f}`, `${dir(f.startsWith('person') ? 'Resources/people' : 'Generated')}/${f}`);
 if (letters) copyFileSync(`${letters}/bold.ttf`, `${res}/letters.bytes`);
 if (letters) for (const f of ['bold.ttf', 'text.ttf']) copyFileSync(`${letters}/${f}`, `${dir('Resources/fonts')}/${f}`);
+// The letters of the on-screen display.
+writeFonts(dir('Resources/hud'));
 
 copyFileSync(resolve(here, '../../client/public/models/k9.bin'), `${res}/k9.bin.bytes`);
 
 const version = '7.5.1.1';
 const skia = '3.119.4';
+const harf = '8.3.1.5';
 const parts = {
   'microsoft.clearscript.core': ['lib/netstandard2.1/ClearScript.Core.dll', ''],
   'microsoft.clearscript.v8': ['lib/netstandard2.1/ClearScript.V8.dll', ''],
@@ -37,6 +41,11 @@ const parts = {
   skiasharp: ['lib/netstandard2.1/SkiaSharp.dll', '', skia],
   'skiasharp.nativeassets.macos': ['runtimes/osx/native/libSkiaSharp.dylib', 'mac/', skia],
   'skiasharp.nativeassets.win32': ['runtimes/win-x64/native/libSkiaSharp.dll', 'win/', skia],
+  // What a browser uses to set letters beside each other, for the on-screen display.
+  'skiasharp.harfbuzz': ['lib/netstandard2.1/SkiaSharp.HarfBuzz.dll', '', skia],
+  harfbuzzsharp: ['lib/netstandard2.1/HarfBuzzSharp.dll', '', harf],
+  'harfbuzzsharp.nativeassets.macos': ['runtimes/osx/native/libHarfBuzzSharp.dylib', 'mac/', harf],
+  'harfbuzzsharp.nativeassets.win32': ['runtimes/win-x64/native/libHarfBuzzSharp.dll', 'win/', harf],
 };
 for (const [name, [file, sub, v = version]] of Object.entries(parts)) {
   const zip = `${tmpdir()}/${name}.zip`;

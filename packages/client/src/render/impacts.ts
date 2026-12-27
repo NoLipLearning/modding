@@ -149,7 +149,8 @@ function targets(root: THREE.Object3D): THREE.Mesh[] {
     const m = o as THREE.Mesh;
     if (!m.isMesh || !m.visible) return;
     const mat = m.material as THREE.MeshToonMaterial;
-    if (Array.isArray(mat) || !mat) return;
+    // The sky (a small ball in the middle of the map) has no plain colour, and no round can chip it.
+    if (Array.isArray(mat) || !mat?.color) return;
     if (!m.userData.part && (mat.transparent || (mat.emissiveIntensity ?? 0) > 0.3)) return;
     out.push(m);
   });
@@ -161,7 +162,7 @@ function targets(root: THREE.Object3D): THREE.Mesh[] {
  * first face within a hand's width of where the sim says the round stopped (its collider boxes are
  * rougher than what is drawn). Gives the true point and facet normal, plus colour and car part.
  */
-function probe(root: THREE.Object3D, p: THREE.Vector3, dir: THREE.Vector3): Probe | null {
+export function probe(root: THREE.Object3D, p: THREE.Vector3, dir: THREE.Vector3): Probe | null {
   const back = 0.5;
   ray.set(p.clone().addScaledVector(dir, -back), dir);
   ray.near = 0;

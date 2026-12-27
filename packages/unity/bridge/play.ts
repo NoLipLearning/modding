@@ -1,0 +1,127 @@
+/**
+ * Today's game itself: `createPlay` out of the browser game's play.ts, unchanged, in the engine inside Unity.
+ * It takes the place of what entry.ts and stage.ts do over again by hand (events, hands, hits, captions, the view).
+ * Unity hands over keys, the mouse and the time; play.ts does the rest, and what it wants drawn comes out as before.
+ */
+import { hands, held, ring, screen } from './web';
+import * as hud from './hud';
+import { picture } from './entry';
+import { lipsDone, useWorkers } from './page';
+import * as stage from './stage';
+import type * as THREE from 'three';
+import { buildCatalog } from '@ci/shared';
+import { createWorld, emptyInput, isAsk, stateHash, type PlayerInput, type World } from '@ci/sim';
+import { createPlay, type Play } from '../../client/src/play';
+import { createWorldViews, type WorldViews } from '../../client/src/views';
+import { DEFAULT_SETTINGS } from '../../client/src/settings';
+import type { GameRenderer } from '../../client/src/render/renderer';
+
+let cat: ReturnType<typeof buildCatalog>;
+let views: WorldViews | null = null;
+let play: Play;
+let post: unknown = null;
+let log: PlayerInput[] = [];
+let told = 0;
+let over = false;
+const settings = { ...DEFAULT_SETTINGS };
+const learned = new Map<string, number>();
+
+/** The browser's painter of 3D pictures has nothing to do here: Unity draws. It only keeps what play.ts asked for. */
+const renderer = {
+  gl: { compile() {} },
+  ctx: hud.ctx,
+  exposure: 1.6,
+  blind: true,
+  setQuality() {},
+  resetExposure() {},
+  prewarm: async () => {},
+  warmShadows() {},
+  render(scene: THREE.Scene, _cam: THREE.Camera, p: unknown) {
+    scene.updateMatrixWorld();
+    post = p;
+    // The browser puts the 3D picture under everything here; for Unity the page starts empty.
+    hud.clear();
+  },
+} as unknown as GameRenderer;
+
+const door = {
+  load(json: string): void {
+    const c = JSON.parse(json);
+    cat = buildCatalog(c.levels, c.incidents);
+  },
+  calls: (): string => cat.incidents.map((i) => i.id).join(),
+  /** The player's own choices, as the browser game saves them; only what differs from the usual. */
+  settings: (json: string): void => void Object.assign(settings, JSON.parse(json)),
+  start(id: string, seed: number): void {
+    const incident = cat.incidents.find((i) => i.id === id)!;
+    const w = createWorld(cat.levels[incident.level]!, incident, { seed, driverMode: 'random' });
+    if (!views) {
+      views = createWorldViews(w.level, 8);
+      play = createPlay({
+        views,
+        renderer,
+        settings,
+        screen: screen as unknown as HTMLCanvasElement,
+        hints: {
+          enabled: () => settings.hints,
+          uses: (h) => learned.get(h) ?? 0,
+          use: (h) => void learned.set(h, (learned.get(h) ?? 0) + 1),
+        },
+      });
+      // What went into every tick, to play the same call again somewhere else.
+      const build = play.input.build;
+      play.input.build = () => {
+        const i = { ...build(), ...play.testInput };
+        log.push(i);
+        return i;
+      };
+    } else views.setLevel(w.level);
+    log = [];
+    told = 0;
+    over = false;
+    play.start(w);
+  },
+  ...hands,
+  held,
+  /** Presses for one tick without a keyboard: films and checks. `line` is a line by its name. */
+  press(json: string): void {
+    const { line, ...rest } = JSON.parse(json) as Partial<PlayerInput> & { line?: string };
+    const inp: PlayerInput = { ...emptyInput(play.world as World), ...rest };
+    if (line && isAsk(line as never)) inp.ask = line.slice(4);
+    else if (line) inp.command = line;
+    play.testInput = inp;
+  },
+  /** One picture, and the ticks of the rules it takes. `now` is Unity's clock in seconds. True when the call is over. */
+  frame(now: number, dt: number): boolean {
+    ring(now);
+    over = play.frame(dt);
+    hud.hand();
+    return over;
+  },
+  over: (): boolean => over,
+  /** What entry.ts's `rules.tick` tells Unity, for as long as Unity still makes sounds and doors from it. */
+  view(): string {
+    const w = play.world as World;
+    const events = w.events.slice(told);
+    told = w.events.length;
+    return JSON.stringify(picture(w, events));
+  },
+  hash: (): string => stateHash(play.world as World),
+  log: (): string => JSON.stringify(log),
+  /** What the bodycam does to this picture: blood on the lens, flash, fade to black. */
+  post: (): string => JSON.stringify(post),
+  captions: (): string => JSON.stringify(play.liveCaptions()),
+};
+const g = globalThis as unknown as Record<string, unknown>;
+g.play = door;
+/** The same door Stage.cs already uses, with play.ts behind it. */
+g.stage = {
+  ...(g.stage as object),
+  begin: useWorkers,
+  lips: lipsDone,
+  draw(now: number, dt: number): number {
+    door.frame(now, dt);
+    return stage.handOver(views!, views!.camera.fov);
+  },
+};
+export type PlayDoor = typeof door;
