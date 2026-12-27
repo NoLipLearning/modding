@@ -44,7 +44,10 @@ void fragment() {
   float l1 = dot(b1, vec3(0.299, 0.587, 0.114));
   float l2 = dot(b2, vec3(0.299, 0.587, 0.114));
   c += b1 * (max(l1 - 0.5, 0.0) / max(l1, 0.001)) * 0.3 + b2 * (max(l2 - 0.4, 0.0) / max(l2, 0.001)) * 0.32;
-  c = aces(c * exposed());
+  // Half of the brightness squeeze keeps the colour as it is, so lit skin gets lighter, not yellow.
+  c *= exposed();
+  float top = max(max(c.r, c.g), max(c.b, 0.0001));
+  c = mix(aces(c), c * aces(vec3(top)).r / top, 0.5);
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
   c = mix(vec3(l), c, saturation);
   c *= vec3(0.97, 1.02, 0.99);

@@ -344,6 +344,9 @@ public partial class Game : Node3D
         taser.Visible = raise > 0.03f;
         taser.Position = new(Mathf.Sin(stride) * 0.006f * bob, (Math.Min(raise, 1) - 1) * 0.45f - Mathf.Abs(Mathf.Cos(stride)) * 0.008f * bob, Math.Max(0, raise - 1) * 0.12f);
         torch.Visible = spill.Visible = view.GetProperty("light").GetBoolean();
+        // Up close the lamp turns itself down, or a face burns out to plain yellow.
+        var near = Mathf.Clamp(eyeNow.DistanceTo(Head()) / 4, 0.4f, 1);
+        (torch.LightEnergy, spill.LightEnergy) = (2.6f * near, 1.6f * near);
 
         // The light bar: two quick blue, two quick red.
         var beat = clock * 2.2 % 1;

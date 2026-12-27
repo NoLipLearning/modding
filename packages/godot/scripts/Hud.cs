@@ -35,13 +35,14 @@ public partial class Hud : CanvasLayer
         AddChild(Lens = new CanvasLayer { Layer = 1 });
         var white = new Color(0.96f, 0.97f, 1);
         var gold = new Color(1, 0.8f, 0.3f);
-        who = Put("bold", 19, gold, 0.2f, 0.775f, 0.8f, 0.81f, HorizontalAlignment.Center);
-        words = Put("text", 27, white, 0.2f, 0.81f, 0.8f, 0.94f, HorizontalAlignment.Center);
+        // Top left, over the sky: lower down they covered his shoes, his face on the ground and the taser hand.
+        who = Put("bold", 19, gold, 0.055f, 0.06f, 0.5f, 0.095f, HorizontalAlignment.Left);
+        words = Put("text", 25, white, 0.055f, 0.095f, 0.5f, 0.24f, HorizontalAlignment.Left);
         goals = Put("bold", 19, white, 0.66f, 0.13f, 0.945f, 0.4f, HorizontalAlignment.Right);
         stamp = Put("bold", 19, white, 0.6f, 0.05f, 0.945f, 0.12f, HorizontalAlignment.Right);
         hint = Put("bold", 23, gold, 0.25f, 0.62f, 0.75f, 0.68f, HorizontalAlignment.Center);
         end = Put("bold", 40, white, 0.15f, 0.3f, 0.85f, 0.6f, HorizontalAlignment.Center, VerticalAlignment.Center);
-        Help = Put("bold", 19, white, 0.055f, 0.07f, 0.4f, 0.5f, HorizontalAlignment.Left);
+        Help = Put("bold", 19, white, 0.055f, 0.26f, 0.4f, 0.56f, HorizontalAlignment.Left);
         Help.Text = "WASD  walk     Mouse  look     Shift  run\nT  say the marked line     Wheel  pick another\n2  taser     3  put it away     Left mouse  fire\nF (hold)  handcuff     L  flashlight     C  crouch\nTab  hide this     Esc  let go of the mouse";
         talk = new RichTextLabel { BbcodeEnabled = true, FitContent = true, ScrollActive = false, AnchorLeft = 0.055f, AnchorRight = 0.36f, AnchorTop = 0.6f, AnchorBottom = 0.76f, MouseFilter = Control.MouseFilterEnum.Ignore };
         talk.AddThemeFontOverride("normal_font", Face("bold"));
