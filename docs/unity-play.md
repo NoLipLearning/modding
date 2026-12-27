@@ -213,14 +213,14 @@ picture the camera, the lens, every word on the page and every sound that starts
 
 Results (Dec 27, a 4-core cloud machine): the traffic stop with its script and with random keys, the gas station robbery, the bank heist and the grill call.
 
-|                        |                                                                                                                         |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| 30,000 pictures        | the same camera, lens and words in every one, blurred faces, dashcam, security cameras and reconstruction included      |
-| Sounds                 | the same ones, within a tenth of a second in three calls, 0.4 s in the grill call and 0.9 s in the bank heist           |
-| Opening a video        | 0.02 to 0.22 s, and 0.02 to 0.39 s for its first picture                                                                |
-| One picture            | 1.5 to 5 ms in the middle; a few of 0.25 to 0.4 s in the gas station, the bank and the grill call, cause not looked for |
-| Buttons                | every one pressed: pause, next highlight, back 5 s, jumping along the bar, cameras, watch again, exit, best moments     |
-| The four traffic stops | end the same as before                                                                                                  |
+|                        |                                                                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 30,000 pictures        | the same camera, lens and words in every one, blurred faces, dashcam, security cameras and reconstruction included                                |
+| Sounds                 | the same ones, within a tenth of a second in three calls, 0.4 s in the grill call and 0.9 s in the bank heist                                     |
+| Opening a video        | 0.02 to 0.22 s, and 0.02 to 0.39 s for its first picture                                                                                          |
+| One picture            | 1.5 to 6.5 ms in the middle. The reconstruction used to stop for 0.2 s every eighth picture; now 0.03 s at most (`cutaway.ts`), same walls hidden |
+| Buttons                | every one pressed: pause, next highlight, back 5 s, jumping along the bar, cameras, watch again, exit, best moments                               |
+| The four traffic stops | end the same as before                                                                                                                            |
 
 Two kinds of sounds are left out of the comparison: ears ring "once at a time" by the sound card's clock, which Chromium does not keep in step here, and
 shell cases roll by dice. The newspaper was painted in Times here, because this machine has no Georgia.
@@ -234,3 +234,28 @@ What is left:
 - Watching together in co-op: the player already has it (`film().watchState()` and `followWatch()`), the co-op piece has to send it.
 - The report after a call and the list of a shift's calls are web pages in the browser game and belong to the menus. They only have to call `watch(n)` and `best()`.
 - `generated/coop.js` (piece D) is a bundle of its own. To have the video in it, import `./video` there and use the plugins of `build/swap.mjs`, as `rules.mjs` does.
+
+# Which shapes stand still
+
+`node tools/unity/play/still.mjs 8` plays all 55 calls for 8 seconds with somebody hitting every key, and compares every shape in every picture with the
+picture before: its place, its form, its paint, its copies, and whether it is seen. "Town" is everything in the map's own group (`views.level.root`).
+
+| Map (calls)       | Town shapes that never changed | Town triangles that never changed | Changed in a picture | Handing over, without and with the town |
+| ----------------- | ------------------------------ | --------------------------------- | -------------------- | --------------------------------------- |
+| neighborhood (50) | 1,641 of 1,667                 | 1,418,802 of 1,422,509            | 8 on average, 25 max | 2.0 and 9.2 ms                          |
+| route9 (1)        | 351 of 362                     | 162,724 of 162,988                | 3 on average, 11 max | 0.9 and 2.3 ms                          |
+| apartment (3)     | 25 of 28                       | 14,867 of 14,973                  | 1 on average, 3 max  | about the same                          |
+| data-center (1)   | 46 of 46                       | 43,160 of 43,160                  | none                 | 0.9 and 1.3 ms                          |
+
+So 98 to 100 of every 100 shapes of the town can be handed over once. The other 14 maps are not the start of a call, and were not measured by themselves.
+
+What does change in a town:
+
+- **Always:** the smoke of the grill (its form), pictures on televisions, the old dog's belly, a parade float and jeans on a line.
+- **Half of the time:** the paint of blinking and failing lights and of the cruiser's light bar.
+- **When somebody does something:** doors, the car that was stopped, pieces a call takes away (`applyPieces`), its glass.
+
+A list of names would miss the third kind in a call nobody played this way. Safer: hand every shape over once, and again whenever its place, form, paint or
+visibility differs from what was handed over last.
+
+Outside the town (people, tools, blood) nearly everything changes: about 3 of 4 shapes. Times are Node's on a 4-core cloud machine.
