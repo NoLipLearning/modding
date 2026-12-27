@@ -1,12 +1,14 @@
-/* global document, Image */
+/* global document, Image, innerHeight, setTimeout */
 // A player in Chromium on the browser game's own page and one in Unity's engine and painter, told to do the same, and how
 // far their pictures differ. For check.mjs. Needs .NET 8 (DOTNET=path to dotnet); no Unity.
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ffmpeg, films } from '../../../packages/unity/build/films.mjs';
+import { listener } from '../../../packages/unity/build/listen.mjs';
 import { known, sleep, unityPlayer, web } from '../net/players.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -17,9 +19,8 @@ const q = JSON.stringify;
  * What is behind the menu: the same flat colour on both sides, since only the menu is compared.
  */
 const BACK = [92, 104, 88];
-const LOOK = `canvas#screen, #backdrop, #liveTag { visibility: hidden !important }
+const LOOK = `canvas#screen { visibility: hidden !important }
   html, body { background: rgb(${BACK}) !important }
-  .realShot video { opacity: 0 !important }
   * { transition: none !important; animation-duration: 0s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; caret-color: transparent !important; scrollbar-width: none !important }`;
 /**
  * The same words on both: a room's code and how long a message takes are different every time, and the tick before "Done" is
@@ -36,10 +37,12 @@ const SAME =
   }`
     .replaceAll('\n', ' ')
     .replace(/ \/\/.*?anew\./, '');
+/** The moment at which every film stands still, in seconds. */
+const MOMENT = 2;
 /** Every element that is seen, by its way down the page, and where it is. Runs on both. */
 const SEEN = `(() => {
   const out = {};
-  const skip = ['screen', 'backdrop', 'liveTag', 'boot'];
+  const skip = ['screen', 'boot'];
   const walk = (e, way) => {
     if (skip.includes(e.id) || ['SCRIPT', 'STYLE', 'OPTION', 'OPTGROUP', 'SVG'].includes(e.tagName.toUpperCase()) || (e.className?.includes && e.className.includes('newsStamp'))) return;
     const r = e.getBoundingClientRect();
@@ -65,17 +68,35 @@ export async function sides(out, say) {
     execFileSync(process.execPath, [`${root}/packages/unity/build/${f}.mjs`], { stdio: 'inherit' });
   execFileSync(process.execPath, [`${root}/packages/unity/build/fonts.mjs`, `${made}/fonts`, 'ttf']);
   execFileSync(dotnet, ['build', `${here}/menus.csproj`, '-c', 'Release', '-o', `${made}/net`, '-v', 'q', '--nologo'], { stdio: 'inherit' }); // prettier-ignore
-  Object.assign(process.env, { FONTS: `${made}/fonts`, SITE: `${root}/packages/client/public`, DOWNLOADS: `${made}/downloads` }); // prettier-ignore
+  await listener(process.env.LISTENER ?? `${made}/listener`);
+  process.env.LISTENER ??= `${made}/listener`;
+  // Unity's side shows its films by a picture out of each of the files that Unity plays.
+  await films(process.env.FILMS_MADE ?? `${made}/films`);
+  const rolls = process.env.FILMS_MADE ?? `${made}/films`;
+  mkdirSync(`${made}/frames`);
+  for (const f of readdirSync(rolls, { recursive: true }).filter((f) => f.endsWith('.webm')))
+    execFileSync(ffmpeg(), ['-v', 'error', '-ss', String(MOMENT - 0.01), '-i', `${rolls}/${f}`, '-frames:v', '1', `${made}/frames/${basename(f, '.webm')}.png`]); // prettier-ignore
+  Object.assign(process.env, { FILMS: `${made}/frames`, FONTS: `${made}/fonts`, SITE: `${root}/packages/client/public`, DOWNLOADS: `${made}/downloads` }); // prettier-ignore
   const page = await web(root, out);
 
   /** `port`: of a co-op server. `stored`: what is in `localStorage` already. */
-  async function browser(name, { width = 1280, height = 720, port, stored } = {}) {
-    const query = port ? `&server=ws://127.0.0.1:${port}/ws` : '';
+  async function browser(name, { width = 1280, height = 720, port, stored, film } = {}) {
+    const query = (port ? `&server=ws://127.0.0.1:${port}/ws` : '') + (film ? '&film' : '');
     const { page: p, errors } = await page.open(query, { storage: stored });
     await p.setViewportSize({ width, height });
     // A "Mute" button has no font of its own, so a browser gives it the computer's. In Unity it gets the menu's.
     await p.addStyleTag({
-      content: `${LOOK} .mute, #bugHint, #micTestBtn:not(.btn2), #micDeleteBtn, .newsStamp { font-family: Barlow }`,
+      content: `${LOOK} .mute, #bugHint, #micTestSet, #micDeleteBtn, .newsStamp { font-family: Barlow }`,
+    });
+    // The few things that Unity's settings leave out or say differently (packages/unity/build/said.mjs).
+    await p.evaluate(() => {
+      const [one, two] = document.querySelector('#micListenerSel').options;
+      one.textContent = 'this computer (private, works without internet)';
+      two.remove();
+      document.querySelector('#micTestBtn:not(.btn2)').id = 'micTestSet';
+      const kept = document.querySelector('#saveMsg');
+      kept.textContent = kept.textContent.replace('in this browser', 'on this computer');
+      document.querySelector('#voiceCommandsLbl').parentElement.style.display = 'none';
     });
     const box = async (sel) =>
       p.evaluate((s) => {
@@ -103,6 +124,19 @@ export async function sides(out, say) {
       seen: async () => JSON.parse(await p.evaluate(SEEN)),
       async shot(file) {
         await p.evaluate(`document.activeElement?.blur(); ${SAME}`);
+        await p.evaluate(async (at) => {
+          const all = [...document.querySelectorAll('video')].filter((v) => {
+            const r = v.getBoundingClientRect();
+            return v.src && r.height && r.bottom > 0 && r.y < innerHeight && (v.loop || v.matches('.on'));
+          });
+          for (const v of all) {
+            for (let n = 0; n < 100 && !v.matches('.on'); n++) await new Promise((ok) => setTimeout(ok, 50));
+            v.pause();
+            await new Promise(
+              (ok) => (v.addEventListener('seeked', ok, { once: true }), (v.currentTime = at)),
+            );
+          }
+        }, MOMENT + 0.01);
         await p.screenshot({ path: file });
       },
       size: (width, height) => p.setViewportSize({ width, height }),
@@ -110,12 +144,12 @@ export async function sides(out, say) {
       quit: () => p.context().close(),
     };
   }
-  async function unity(name, { width = 1280, height = 720, port, stored, saves } = {}) {
+  async function unity(name, { width = 1280, height = 720, port, stored, saves, film } = {}) {
     saves ??= mkdtempSync(join(tmpdir(), 'menus-saves-'));
     for (const [k, v] of Object.entries(stored ?? {}))
       writeFileSync(`${saves}/${encodeURIComponent(k)}.txt`, `${typeof v === 'string' ? v : q(v)}\n`);
     const args = [`${made}/net/menus.dll`, `${root}/packages/unity/generated`, `${root}/packages/client/public/models`, 'game', `saves=${saves}`]; // prettier-ignore
-    args.push(`at=?test=1${port ? `&server=ws://127.0.0.1:${port}/ws` : ''}`);
+    args.push(`at=?test=1${port ? `&server=ws://127.0.0.1:${port}/ws` : ''}${film ? '&film' : ''}`);
     const u = await unityPlayer(name, dotnet, args);
     let high = height;
     let wide = width;

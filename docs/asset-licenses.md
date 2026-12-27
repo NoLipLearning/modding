@@ -134,6 +134,13 @@ Barlow, Barlow Condensed (Jeremy Tribby) and IBM Plex Mono (IBM) are under the *
 Fonts, so the desktop app has them offline. The OFL allows bundling them in a game that is sold; it only
 forbids selling the font files on their own. The licence text comes with each package (`LICENSE`).
 
+## Speech to words (in the Unity game)
+
+The listener that understands what you say into the microphone comes with the game: **Moonshine Tiny**, English
+(Useful Sensors, https://huggingface.co/onnx-community/moonshine-tiny-ONNX) and Microsoft's **ONNX Runtime**
+that runs it, both under the **MIT licence**. MIT allows both in a game that is sold, as long as their licence
+texts come with it: put them in the credits or beside the game before it goes out.
+
 ## 3D packs (`packages/client/public/packs/`, imported by `npm run assets:import`, not in git)
 
 | Pack                        | Author     | Source                 | License |

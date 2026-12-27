@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { thePage } from './page.mjs';
+import { said } from './said.mjs';
 import { rules } from './version.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../..');
@@ -66,7 +67,7 @@ const drawnByUnity = {
 const number = rules(root, buildSync);
 for (const [from, to, ...plugins] of [
   ['net', 'coop'],
-  ['game', 'game', thePage(), drawnByUnity],
+  ['game', 'game', thePage(), drawnByUnity, said],
 ])
   await build({
     entryPoints: [resolve(here, `../bridge/${from}.ts`)],

@@ -10,11 +10,12 @@ import './store';
 import { ring, screen } from './web';
 import { answers } from './line';
 import './ui/body';
-import { lipsDone, useWorkers } from './page';
+import { lipsDone, ORDERS, useWorkers } from './page';
 import * as hud from './hud';
+import { hearken } from './mic';
 import * as stage from './stage';
-import { post } from './renderer';
-import { picked } from './ui/dom';
+import { drawn, post } from './renderer';
+import { film, picked, tellFilms } from './ui/dom';
 import { door as pane, paintPage } from './ui/window';
 import { stateHash } from '@ci/sim';
 import { createApp } from '../../client/src/app';
@@ -28,6 +29,7 @@ g.fetch = (what: unknown) =>
     ? answers(`${what.replace(/^http/, 'ws').slice(0, -7)}/ws`).then((ok) => ({ ok }))
     : files(what);
 
+let seen = true;
 let app: ReturnType<typeof createApp>;
 const door = {
   ...pane,
@@ -37,15 +39,31 @@ const door = {
     bindQuit(document.getElementById('quitBtn'));
   },
   picked,
+  /** From whoever plays the films: `playing`, `ended` or `error`. */
+  film,
+  /** Is the 3D to be seen? Not behind a film that fills the screen. */
+  scene: (): boolean => seen,
   /** One picture. `now` is Unity's clock in seconds. */
   frame(now: number, dt: number): void {
     ring(now);
+    hearken();
+    const was = drawn;
     app.frame(Math.min(0.05, dt), now * 1000);
+    seen = drawn !== was;
     paintPage(now, screen);
+    tellFilms();
     // With the page on the screen the display is painted along with it.
     if (!pane.shows()) hud.hand();
   },
   post: (): string => JSON.stringify(post),
+  /** Every word on the display in this picture. */
+  reads(): string {
+    const out: string[] = [];
+    const { orders, book } = screen;
+    for (let i = 0; i < orders.length; i += 2 + orders[i + 1]!)
+      if (orders[i] === ORDERS.indexOf('fillText')) out.push(book.list[orders[i + 2]!]!);
+    return out.join('\n');
+  },
   /** What the game's own checks use (debugApi.ts). */
   hash: (): string => ((w) => (w ? stateHash(w) : ''))(app.host.world()),
 };

@@ -11,8 +11,9 @@
     <Compile Include="Menus.cs" />
     <Compile Include="../net/Net.cs" />
     <Compile Include="../net/StoreCheck.cs" />
-    <Compile Include="../../../packages/unity/Assets/Scripts/Menus/*.cs" Exclude="../../../packages/unity/Assets/Scripts/Menus/MenusUnity.cs" />
+    <Compile Include="../../../packages/unity/Assets/Scripts/Menus/*.cs" Exclude="../../../packages/unity/Assets/Scripts/Menus/*Unity.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Hud/*.cs" Exclude="../../../packages/unity/Assets/Scripts/Hud/HudUnity.cs" />
+    <Compile Include="../../../packages/unity/Assets/Scripts/Mic/*.cs" Exclude="../../../packages/unity/Assets/Scripts/Mic/*Unity.cs" />
     <ProjectReference Include="../net/std/sockets.csproj" />
   </ItemGroup>
   <ItemGroup>
@@ -26,5 +27,6 @@
     <PackageReference Include="HarfBuzzSharp" Version="8.3.1.5" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4" />
     <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="8.3.1.5" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
   </ItemGroup>
 </Project>

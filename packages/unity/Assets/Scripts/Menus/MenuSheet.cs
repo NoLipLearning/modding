@@ -28,7 +28,12 @@ namespace PaidLeave
         readonly Dictionary<int, (Job job, Painter by)> hung = new();
         // Pictures from the game's own folder, by the number of their sheet. Opened the first time one is painted.
         readonly ConcurrentDictionary<int, string> stills = new();
+        // Pictures that the page made itself, dot by dot, in the same way.
+        readonly ConcurrentDictionary<int, byte[]> dots = new();
         readonly ConcurrentQueue<string> picked = new();
+        // Where the films are, by the number that is in the picture they go with, and those numbers as the painter met them.
+        readonly ConcurrentDictionary<int, string> places = new();
+        readonly ConcurrentQueue<int> met = new();
 
         /// The bytes of a file of the browser game's `public` folder, such as `menu/calls/bar-fight.webp`; null: there is none.
         public Func<string, byte[]> File = _ => null;
@@ -41,7 +46,13 @@ namespace PaidLeave
         {
             (this.copy, this.paste) = (copy, paste);
             Paper = Newspaper();
-            mine = id => board is { } b && b.id == id ? Back(b) : arts.TryGetValue(id, out var a) ? Hang(a) : others?.Invoke(id);
+            mine = id =>
+            {
+                if (id >= 0) return Any(id);
+                met.Enqueue(-id);
+                return null;
+            };
+            Painter Any(int id) => board is { } b && b.id == id ? Back(b) : arts.TryGetValue(id, out var a) ? Hang(a) : others?.Invoke(id);
         }
 
         /// The font the newspaper after a call is set in: the browser game asks for Georgia, which every Mac and Windows has.
@@ -72,7 +83,17 @@ namespace PaidLeave
         }
 
         /// How many dots of the screen one step of the page is.
-        public float Size { get => front.Size; set => front.Size = value; }
+        public float Size
+        {
+            get => front.Size;
+            set
+            {
+                if (front.Size == value) return;
+                front.Size = value;
+                // It threw away the picture it was at.
+                met.Clear();
+            }
+        }
         public int Painted => front.Painted;
         public double Took => front.Took;
 
@@ -99,6 +120,19 @@ namespace PaidLeave
             stills[id] = file;
             return $"{codec.Info.Width} {codec.Info.Height}";
         }
+        /// Is there somebody who plays films (FilmsUnity.cs)? Without one the page shows no film.
+        public bool Rolls { get; set; }
+        /// Every film there is now, when that changed, as JSON: `roll` (its number), `file`, `plays`, `loop`.
+        public Action<string> Rolling = _ => { };
+        public void Films(string all) => Rolling(all);
+        /// Where the films are in the newest picture that `Turn` gave, as JSON: `[roll, x, y, w, h, x, y, w, h]` for each, in parts
+        /// of the whole and from the top left; the second four are the part of it that you see. It is behind the page, which is open there.
+        public string Where { get; private set; } = "[]";
+        public void Places(int id, string all) => places[id] = all;
+
+        /// The canvas with this number is these dots now.
+        public void Dots(int id, ITypedArray<byte> rgba) => dots[id] = rgba.ToArray();
+
         /// Never over a file that is there already.
         public bool Save(string name, string text)
         {
@@ -140,7 +174,17 @@ namespace PaidLeave
         {
             // The canvases of the 3D picture are asked for in the same way, so those questions go on to them.
             if (Painter.Other != mine) (others, Painter.Other) = (Painter.Other, mine);
-            return front.Turn(now);
+            var done = front.Turn(now);
+            if (done == null) return null;
+            // One number for each picture that was painted; after waiting for the last one, that is the one.
+            var id = 0;
+            while (met.TryDequeue(out var n) && (id = n) > 0 && now) { }
+            if (id > 0 && places.TryGetValue(id, out var at))
+            {
+                Where = at;
+                foreach (var old in places.Keys) if (old < id) places.TryRemove(old, out _);
+            }
+            return done;
         }
 
         /// What is in the file the player picked, once: it goes to `game.picked`. Null: nothing new.
@@ -172,14 +216,15 @@ namespace PaidLeave
                 on.by = new Painter(a.size, true);
             }
             // Its dots go to the painter as those of any canvas do, by a number that no canvas has.
-            if (stills.TryGetValue(a.id, out var file)) Painter.Images[-a.id] = Dots(file);
+            if (stills.TryGetValue(a.id, out var file)) Painter.Images[-a.id] = Read(file);
+            else if (dots.TryGetValue(a.id, out var own)) Painter.Images[-a.id] = own;
             on.by.Run(a.orders, a.words);
             Painter.Images.TryRemove(-a.id, out _);
             hung[a.id] = (a, on.by);
             return on.by;
         }
 
-        byte[] Dots(string file)
+        byte[] Read(string file)
         {
             using var data = SKData.CreateCopy(File(file));
             using var codec = SKCodec.Create(data);

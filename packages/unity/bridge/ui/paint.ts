@@ -3,9 +3,9 @@
  * both (Assets/Scripts/Hud/Painter.cs). The things a browser draws by itself (a slider, the arrow of a list, the ring
  * round what the keyboard is on) are drawn here to look like Chrome's.
  */
-import { Book, Canvas } from '../page';
+import { Book, Canvas, ORDERS } from '../page';
 import { em, length, split, styleOf, type Style } from './css';
-import { Art, page, Still, type El } from './dom';
+import { Art, Film, page, Still, type El } from './dom';
 import {
   ARROW,
   even,
@@ -31,6 +31,8 @@ type Host = {
   Under(id: number, orders: Float64Array, words: string): void;
   /** A picture in the page, painted `size` times as large; no orders: it is gone. */
   Art(id: number, orders: Float64Array | null, words: string, size: number): void;
+  /** Where the films are in the pictures with this number in them, as JSON: `[film, x, y, w, h, and the part you see]`. */
+  Places?(id: number, places: string): void;
 };
 const host = () => (globalThis as unknown as { hosts?: { menu?: Host } }).hosts?.menu;
 const sheet = new Canvas();
@@ -355,6 +357,29 @@ function hang(c: Canvas, [x, y, w, h]: Rect, size = 1): void {
     hung++;
   }
   (ctx.drawImage as (from: unknown, ...a: number[]) => void)(c, x, y, w, h);
+}
+
+/** Where the films are in this picture, in parts of the whole; what is cut off around them now; and that for Unity. */
+let places: number[][] = [];
+let cuts: Rect[] = [];
+let placed = '[]';
+let place = 1;
+const sheetBy = { w: 1, h: 1 };
+/** The page is left open here: the film is behind it. */
+function open(e: Film, b: Box, [x, y, w, h]: Rect): void {
+  if (!e.roll || !ctx.globalAlpha) return;
+  let [l, t, r, d] = [x, y, x + w, y + h];
+  for (const [cx, cy, cw, ch] of cuts)
+    [l, t, r, d] = [Math.max(l, cx), Math.max(t, cy), Math.min(r, cx + cw), Math.min(d, cy + ch)];
+  if (r <= l || d <= t) return;
+  ctx.save();
+  ctx.beginPath();
+  shape([x, y, w, h], radius(b));
+  ctx.clip();
+  ctx.clearRect(x, y, w, h);
+  ctx.restore();
+  const part = (v: number, i: number) => Math.round((v / (i % 2 ? sheetBy.h : sheetBy.w)) * 1e6) / 1e6;
+  places.push([e.roll, ...[x, y, w, h, l, t, r - l, d - t].map(part)]);
 }
 
 /** A picture from a file, as large as `object-fit` makes it. */
@@ -731,7 +756,8 @@ function paint(b: Box): void {
   else if (!behind && (b.s.display !== 'inline' || FIELDS.includes(b.el?.tag ?? '')))
     dress(b, [b.x, b.y, b.w, b.h]);
   const box = whole([b.x, b.y, b.w, b.h]);
-  if (b.el instanceof Art) hang(b.el.canvas, box);
+  if (b.el instanceof Film) open(b.el, b, box);
+  else if (b.el instanceof Art) hang(b.el.canvas, box);
   else if (b.el instanceof Still) still(b.el, b, box);
   else if (b.el?.tag === 'svg') lineArt(b.el, b, box);
   else if (b.el?.tag === 'textarea') area(b, box);
@@ -748,6 +774,7 @@ function paint(b: Box): void {
       Math.max(0, radius(b) - b.b[0]!),
     );
     ctx.clip();
+    cuts.push(box);
   }
   const kids = b.kids.filter((k) => k.text === undefined);
   // First what lies in the page, then the words, and on top what was lifted out of it.
@@ -763,6 +790,7 @@ function paint(b: Box): void {
   }
   for (const k of byLayer(kids.filter(lifted))) paint(k);
   if (cut) {
+    cuts.pop();
     ctx.restore();
     if (scrolls(b)) bar(b, box);
   }
@@ -868,10 +896,18 @@ export function draw(
   if (top)
     (ctx.drawImage as (from: unknown, x: number, y: number, w: number, h: number) => void)(board, 0, 0, w, h);
   ctx.restore();
+  [places, cuts] = [[], []];
+  [sheetBy.w, sheetBy.h] = [w / zoom, h / zoom];
   if (top) paint(top);
   ctx.restore();
   // A page with the same orders is not painted again, and the pictures hung in it are not in its orders: this says so.
   ctx.lineDashOffset = hung;
+  // The painter asks for a canvas with this number, which there is not: so Unity knows which places go with the picture.
+  if (to.Places) {
+    const is = JSON.stringify(places);
+    if (is !== placed) to.Places(++place, (placed = is));
+    sheet.orders.push(ORDERS.indexOf('drawImage'), 5, -place, 0, 0, 1, 1);
+  }
   for (const id of [...sent.keys()])
     if (!used.has(id)) {
       sent.delete(id);

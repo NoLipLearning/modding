@@ -6,6 +6,7 @@
 /generated/
 /Assets/Generated*
 /Assets/Resources*
+/Assets/StreamingAssets*
 /Assets/Plugins*
 /Assets/StreamingAssets/sound*
 *.csproj

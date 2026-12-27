@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { page } from './said.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const client = resolve(here, '../../client');
 const need = createRequire(resolve(here, '../../../x.js'));
@@ -73,7 +74,7 @@ export const thePage = () => ({
   setup(b) {
     b.onResolve({ filter: /^the-page$/ }, () => ({ path: 'the-page', namespace: 'page' }));
     b.onLoad({ filter: /./, namespace: 'page' }, () => {
-      const body = find(tree(readFileSync(`${client}/index.html`, 'utf8')), (e) => e[0] === 'body');
+      const body = find(tree(page(readFileSync(`${client}/index.html`, 'utf8'))), (e) => e[0] === 'body');
       if (!body) throw new Error('index.html has no body');
       const html = body[2].filter((e) => !['boot', 'screen'].includes(e[1]?.id));
       const read = (f) => rules(readFileSync(f, 'utf8'));
