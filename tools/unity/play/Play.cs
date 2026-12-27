@@ -31,6 +31,8 @@ public sealed class Host
     public int shapes, pictures;
     public void Shape(int id, int kind, object at, object n, object uv, object c, int cSize, object index, object bone, object weight, object rest) => shapes++;
     public void Parts(int id, string json) { }
+    public void Dress(int id, object edge, object cloth, object paint, object mask) { }
+    public void Sky(string json) { }
     public void Paint(int id, string json) { }
     public void Picture(int id, int w, int h, object orders, string json) => pictures++;
     public void Pixels(int id, object data) { }
@@ -94,6 +96,7 @@ public static class Program
     /// play.dll <generated> <assets> script <pictures a tick> [draw]     the fixed script, all four drivers
     /// add: hud <fonts> <out> <size> <every>            also paints the display and keeps every so many pictures; below 0, it paints only those
     /// add, last: sound <folder of recordings> <public folder of the browser game> <heads file> <out>    also mixes the sound
+    /// play.dll <generated> <assets> calls <folder> <call> ...           what calls.mjs wrote down, played again
     /// play.dll <generated> <assets> keys <seconds> <out.json> [call]    every call, somebody mashing real keys
     public static void Main(string[] a)
     {
@@ -124,22 +127,62 @@ public static class Program
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("hud", hud);
             a = a[..at];
         }
+        at = Array.IndexOf(a, "video");
+        if (at > 0) (film, a) = (a[at + 1], a[..at]);
         play.InvokeMethod("load", File.ReadAllText(Path.Combine(a[0], "content.json")));
         Console.WriteLine($"# loaded in {watch.ElapsedMilliseconds} ms");
         if (why != null) { began = watch.Elapsed.TotalMilliseconds; js.BeginCpuProfile("play", V8CpuProfileFlags.EnableSampleCollection); }
         if (a[2] == "keys") Keys(double.Parse(a[3]), a[4], a.Length > 5 ? a[5] : null);
+        else if (a[2] == "calls") Calls(a[3], a[4..]);
         else Script(int.Parse(a[3]), a.Contains("draw"));
+        if (film != null) Film(film);
         if (why != null) File.WriteAllText(why, $"{{\"slow\":{JsonSerializer.Serialize(spans)},\"profile\":{js.EndCpuProfile("play").ToJson()}}}");
         hud?.Done();
         sound?.Done();
         if (draw) Console.WriteLine($"# handed over {host.shapes} shapes and {host.pictures} painted pictures");
-        foreach (var (s, n) in host.said) Console.WriteLine($"# {n}x {s[..Math.Min(600, s.Length)]}");
+        foreach (var (s, n) in host.said) if (!s.StartsWith("missing file") && !s.StartsWith("asset not loaded")) Console.WriteLine($"# {n}x {s[..Math.Min(600, s.Length)]}");
+    }
+
+    static string film;
+    /// Watches the video of the call that was just played, as `video.mjs` asks for it in <folder>/job.json.
+    static void Film(string to)
+    {
+        var video = (ScriptObject)js.Global.GetProperty("video");
+        var job = JsonDocument.Parse(File.ReadAllText(to + "/job.json")).RootElement;
+        File.WriteAllText(to + "/recording.json", (string)video.InvokeMethod("recording"));
+        js.Execute("play.settings('{\"faceBlur\":" + job.GetProperty("blur").GetRawText() + "}'); let dice = 7; Math.random = () => ((dice = (dice * 48271) % 2147483647) / 2147483647)");
+        ms.Clear();
+        video.InvokeMethod("note"); // what was heard before
+        from = watch.Elapsed.TotalMilliseconds;
+        if (!(bool)video.InvokeMethod("watch")) throw new Exception("no video");
+        var open = watch.Elapsed.TotalMilliseconds - from;
+        var notes = new List<string>();
+        double dt = job.GetProperty("dt").GetDouble(), spent = 0;
+        var (n, every, gone, faces) = (job.GetProperty("n").GetInt32(), job.GetProperty("every").GetInt32(), 0, 0);
+        for (var i = 0; i < n; i++)
+        {
+            foreach (var d in job.GetProperty("doing").EnumerateArray().Where(d => d.GetProperty("at").GetInt32() == i))
+            {
+                if (d.TryGetProperty("seek", out var v)) video.InvokeMethod("seek", v.GetDouble());
+                if (d.TryGetProperty("view", out v)) video.InvokeMethod("view", v.GetString());
+                if (d.TryGetProperty("key", out v)) { play.InvokeMethod("key", v.GetString(), true); play.InvokeMethod("key", v.GetString(), false); }
+                if (d.TryGetProperty("mouse", out v)) video.InvokeMethod("mouse", v[0].GetDouble(), v[1].GetDouble(), v[2].GetBoolean());
+            }
+            Picture(dt);
+            if (!(bool)video.InvokeMethod("on")) break;
+            if (((ITypedArray<double>)video.InvokeMethod("hidden")).Length > 0) gone++;
+            if (((ITypedArray<double>)video.InvokeMethod("face")).Length > 0) faces++;
+            notes.Add((string)video.InvokeMethod("note"));
+            if (every > 0 && i % every == 0) hud?.Save($"{to}/ours{i}.png");
+        }
+        File.WriteAllText(to + "/ours.json", "[" + string.Join(",\n", notes) + "]");
+        Console.WriteLine($"# video: opened in {open:0} ms, {Times()}; walls taken away in {gone} pictures, a face blurred in {faces}");
     }
 
     static void Script(int per, bool all)
     {
         draw = all;
-        foreach (var seed in sound == null ? new[] { 7, 8, 11, 12 } : new[] { 7 })
+        foreach (var seed in sound == null && film == null ? new[] { 7, 8, 11, 12 } : new[] { 7 })
         {
             from = watch.Elapsed.TotalMilliseconds;
             play.InvokeMethod("start", "traffic-stop", seed);
@@ -150,6 +193,26 @@ public static class Program
                 for (var i = 0; i < per; i++) Picture(Tick / per);
             }
             Console.WriteLine($"{seed} {play.InvokeMethod("hash")}  opened {open:0} ms, {Times()}");
+        }
+    }
+
+    /// What calls.mjs wrote down, played again: the same presses, and the same state at every one of its pictures.
+    static void Calls(string from, string[] ids)
+    {
+        foreach (var id in ids)
+        {
+            var told = JsonDocument.Parse(File.ReadAllText($"{from}/{id}.json")).RootElement;
+            var seed = told.GetProperty("seed").GetInt32();
+            var hashes = told.GetProperty("moments").EnumerateArray().ToDictionary(m => m.GetProperty("tick").GetInt32(), m => m.GetProperty("hash").GetString());
+            if (id == "horde") play.InvokeMethod("horde", seed); else play.InvokeMethod("start", id, seed);
+            var (t, off) = (0, new List<int>());
+            foreach (var press in told.GetProperty("press").EnumerateArray())
+            {
+                play.InvokeMethod("press", press.GetString());
+                Picture(Tick);
+                if (hashes.TryGetValue(++t, out var h) && h != (string)play.InvokeMethod("hash")) off.Add(t);
+            }
+            Console.WriteLine($"{id} {(off.Count == 0 ? "same" : "DIFFERENT at " + string.Join(", ", off))}  {t} ticks, {Times()}");
         }
     }
 
@@ -211,6 +274,19 @@ public sealed class Recorder
 
     public double Wide(string font, string text) => widths[(font, text)] = display.Wide(font, text);
 
+    /// The display as it is now, over the grey the comparison uses.
+    public void Save(string file)
+    {
+        last = display.Turn(true) ?? last;
+        using var on = new SkiaSharp.SKBitmap(new SkiaSharp.SKImageInfo(last.Wide, last.High, SkiaSharp.SKColorType.Rgba8888, SkiaSharp.SKAlphaType.Premul));
+        using var dots = new SkiaSharp.SKBitmap();
+        dots.InstallPixels(on.Info, last.Dots, on.RowBytes);
+        using (var c = new SkiaSharp.SKCanvas(on)) { c.Clear(new SkiaSharp.SKColor(92, 104, 88)); c.DrawBitmap(dots, 0, 0); }
+        using var f = File.Create(file);
+        on.Encode(f, SkiaSharp.SKEncodedImageFormat.Png, 100);
+    }
+    Painter last;
+
     readonly List<string> words = new();
     double[] orders;
     public void Picture(ITypedArray<double> o, string more, bool fresh)
@@ -222,6 +298,8 @@ public sealed class Recorder
 
     public void Shown()
     {
+        // 0: only what `Save` asks for.
+        if (every == 0) return;
         var keep = n++ % Math.Abs(every) == 0;
         if (!keep && every < 0) return;
         var was = display.Painted;
@@ -237,6 +315,7 @@ public sealed class Recorder
 
     public void Done()
     {
+        if (took.Count == 0) return;
         took.Sort();
         Console.WriteLine($"# display: {display.Came} pictures, {display.Painted} painted; middle {took[took.Count / 2]:0.00} ms, slowest 1% {took[(int)(took.Count * 0.99)]:0.0}, worst {took[^1]:0.0}; {kept} kept");
         File.WriteAllText($"{to}/widths.json", System.Text.Json.JsonSerializer.Serialize(widths.Select(x => new object[] { x.Key.Item1, x.Key.Item2, x.Value })));

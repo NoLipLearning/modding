@@ -55,34 +55,40 @@ namespace PaidLeave
             sheet.File = f => Path.Combine(folder, f) is var p && File.Exists(p) ? File.ReadAllBytes(p) : null;
             js.Execute("globalThis.hosts ??= {}");
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("menu", sheet);
-            films = new FilmsUnity(sheet, (roll, what) => Game.film(roll, what));
+            films = new FilmsUnity(sheet, (roll, what) => Door.roll(roll, what));
             js.AddHostObject("ciDesktop", new Desktop());
             if (Keyboard.current != null) Keyboard.current.onTextInput += Typed;
             Application.focusChanged += Focus;
         }
 
-        dynamic Game => js.Global.GetProperty("game");
+        dynamic Door => js.Global.GetProperty("game");
         /// False while a film fills the screen: the 3D behind it need not be drawn then.
-        public bool Scene => (bool)Game.scene();
+        public bool Scene => (bool)Door.scene();
         /// Something of the page is on the screen.
-        public bool Open => (bool)Game.shows();
+        public bool Open => (bool)Door.shows();
 
-        void Typed(char c) { if (!char.IsControl(c)) Game.type(c.ToString()); }
-        void Focus(bool here) { if (!here) Game.away(); }
+        void Typed(char c) { if (!char.IsControl(c)) Door.type(c.ToString()); }
+        void Focus(bool here) { if (!here) Door.away(); }
+
+        /// Tells the page how large the picture is.
+        public float Fit()
+        {
+            // A browser counts in steps of 1/96 inch: on a screen with very small dots, one step is two of them.
+            var dots = PaidLeave.Game.Size.x == Screen.width && Screen.dpi > 150 ? Mathf.Round(Screen.dpi / 96f * 4) / 4 : 1;
+            Door.size(PaidLeave.Game.Size.x / dots, PaidLeave.Game.Size.y / dots, dots);
+            return sheet.Size = dots;
+        }
 
         /// The mouse and the keys, before the game has its turn.
         public void Input()
         {
-            var game = Game;
-            // A browser counts in steps of 1/96 inch: on a screen with very small dots, one step is two of them.
-            var dots = Screen.dpi > 150 ? Mathf.Round(Screen.dpi / 96f * 4) / 4 : 1;
-            game.size(Screen.width / dots, Screen.height / dots, dots);
-            sheet.Size = dots;
+            var game = Door;
+            var dots = Fit();
             if (sheet.Picked() is { } text) game.picked(text);
             if (Mouse.current is { } m)
             {
                 var (at, by) = (m.position.ReadValue(), m.delta.ReadValue());
-                game.move(at.x / dots, (Screen.height - at.y) / dots, by.x / dots, -by.y / dots);
+                game.move(at.x / dots, (Game.Size.y - at.y) / dots, by.x / dots, -by.y / dots);
                 var n = 0;
                 foreach (var b in new[] { m.leftButton, m.middleButton, m.rightButton })
                 {
@@ -115,9 +121,9 @@ namespace PaidLeave
         }
 
         /// The page on the screen, after the game had its turn (`stage.draw`).
-        public void Show()
+        public void Show(bool wait = false)
         {
-            var game = Game;
+            var game = Door;
             // The game holds the mouse while you play, and lets go of it for a menu.
             var hold = (bool)game.held();
             if (hold != locked)
@@ -135,7 +141,7 @@ namespace PaidLeave
                 Shader.SetGlobalVector(Box, Vector4.zero);
             }
             was = open;
-            if (sheet.Turn() is { } p)
+            if (sheet.Turn(wait) is { } p)
             {
                 if (picture == null || picture.width != p.Wide || picture.height != p.High)
                 {

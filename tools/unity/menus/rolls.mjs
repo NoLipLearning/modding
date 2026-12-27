@@ -14,7 +14,7 @@ export async function rolls({ browser, unity, compare }, say, everybody) {
   await compare('film-title', a, b);
   await a.ask("void document.querySelector('#backdrop video.on').dispatchEvent(new Event('ended'))");
   const running = async () => JSON.parse(await b.ask('films()'));
-  const end = async (what) => b.ask(`game.film(${(await running()).find((f) => f.plays).roll}, '${what}')`);
+  const end = async (what) => b.ask(`game.roll(${(await running()).find((f) => f.plays).roll}, '${what}')`);
   await end('ended');
   const next = await showing(a, first[0]);
   // What comes next is up to chance: on until it is the same one.

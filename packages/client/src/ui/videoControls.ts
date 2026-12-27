@@ -38,7 +38,7 @@ const btn = (label: string, onClick: () => void, cls = '') => {
   b.addEventListener('click', onClick);
   return b;
 };
-const KIND_COLOR: Record<MarkerKind, string> = {
+export const KIND_COLOR: Record<MarkerKind, string> = {
   command: '#6fb7ff',
   reveal: '#ffd34d',
   shot: '#ff3b30',
@@ -46,7 +46,7 @@ const KIND_COLOR: Record<MarkerKind, string> = {
   aid: '#5fbf7a',
   camOff: '#b48cff',
 };
-const KIND_NAME: Record<MarkerKind, string> = {
+export const KIND_NAME: Record<MarkerKind, string> = {
   command: 'Command',
   reveal: 'Reveal',
   shot: 'Shot',

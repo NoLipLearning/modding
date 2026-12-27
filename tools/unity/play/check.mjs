@@ -2,10 +2,11 @@
 // the untouched rules in plain Node. Needs .NET 8 (DOTNET=path to dotnet) and Node.
 //   node tools/unity/play/check.mjs              the fixed traffic stop: the same four endings, and how long a picture takes
 //   node tools/unity/play/check.mjs keys 25      every call for 25 seconds with somebody hitting every key
-// Both also paint the on-screen display with Unity's painter and compare it, dot by dot, with the same picture in a
+//   node tools/unity/play/check.mjs calls <folder> [call ...]   what calls.mjs wrote down, played again: the same states?
+// All also paint the on-screen display with Unity's painter and compare it, dot by dot, with the same picture in a
 // real browser (OUT=folder keeps those pictures: the browser's, Unity's, and what differs, one under the other).
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -61,6 +62,13 @@ if (process.argv[2] === 'keys') {
   console.log(
     `${calls.length - bad} of ${calls.length} calls end the same as the plain rules (${ticks} ticks)`,
   );
+} else if (process.argv[2] === 'calls') {
+  const from = resolve(process.argv[3]);
+  const named = process.argv.slice(4);
+  const ids = named.length ? named : readdirSync(from).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)); // prettier-ignore
+  const got = engine('calls', from, ...ids, 'hud', `${out}/fonts`, `${out}/hud`, '1.5', named.length ? '-60' : '-450'); // prettier-ignore
+  console.log(got);
+  bad += got.split('DIFFERENT').length - 1;
 } else {
   const want = run('node', [`${root}/packages/unity/build/check.mjs`])
     .trim()

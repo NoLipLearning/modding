@@ -12,3 +12,5 @@
 *.csproj
 *.sln
 *.slnx
+/Assets/StreamingAssets/
+/Assets/StreamingAssets.meta

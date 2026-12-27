@@ -12,7 +12,9 @@ using SkiaSharp;
 public static partial class Program
 {
     static MenuSheet menu;
-    static Ears ears;
+    static Listener ears;
+    static SoundCard sound;
+    static double heard;
     static Painter shown;
     static string clip = "";
     /// In place of FilmsUnity.cs: every film stands still at the same moment, which is a picture in the folder FILMS.
@@ -76,10 +78,14 @@ public static partial class Program
         if (Environment.GetEnvironmentVariable("FILMS") != null) (menu.Rolls, menu.Rolling) = (true, Rolling);
         hosts.SetProperty("menu", menu);
         hosts.SetProperty("hud", display);
+        // Unity's own mixer, with nobody listening and no recordings: only what the game makes itself.
+        sound = new SoundCard(made, 48000, null);
+        sound.Mixer.Log = s => Console.WriteLine("FELL OVER sound: " + s);
+        hosts.SetProperty("sound", sound);
         js.AddHostObject("tear", new Action(() => broken = true));
         js.AddHostObject("films", new Func<string>(() => rolling));
         var mic = new SpokenTo();
-        ears = new Ears(mic, Environment.GetEnvironmentVariable("LISTENER"));
+        ears = new Listener(mic, Environment.GetEnvironmentVariable("LISTENER"));
         hosts.SetProperty("mic", ears);
         js.AddHostObject("mic", mic);
         js.AddHostObject("clip", new Func<string>(() => clip));
@@ -99,12 +105,15 @@ public static partial class Program
 
     static partial void Each(V8ScriptEngine js, double now)
     {
+        var due = (int)Math.Min(4800, (now - heard) * 48000);
+        heard = now;
+        if (due > 0) sound.Mixer.Fill(new float[due * 2], 2);
         if (menu.Picked() is { } text) ((dynamic)js.Global.GetProperty("game")).picked(text);
         foreach (var (id, r) in rolls.ToList())
             if (r.plays && !r.told)
             {
                 rolls[id] = (r.file, true, true);
-                ((dynamic)js.Global.GetProperty("game")).film(id, broken ? "error" : "playing");
+                ((dynamic)js.Global.GetProperty("game")).roll(id, broken ? "error" : "playing");
             }
         shown = menu.Turn() ?? shown;
     }

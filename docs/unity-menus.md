@@ -28,7 +28,7 @@ It is not a browser. It knows what these screens use, and `game.missing()` lists
 | `build/films.mjs`                    | The browser's films in a form Unity can play (VP8 instead of VP9), 37 MB                         |
 | `build/said.mjs`                     | "Allow it in the address bar" and the like, in words that fit an installed game                  |
 | `bridge/mic.ts`                      | The microphone under a browser's names, for the browser game's own mic code                      |
-| `Assets/Scripts/Mic/Moonshine.cs`    | Speech to words, with the model the browser game uses. `Ears.cs`: the two together, for the game |
+| `Assets/Scripts/Mic/Moonshine.cs`    | Speech to words, with the model the browser game uses. `Listener.cs`: the two together, for the game |
 | `Assets/Scripts/Mic/MicUnity.cs`     | Knows Unity: the microphone itself                                                               |
 | `build/listen.mjs`                   | Fetches that model, 28 MB, one fixed version. It comes with the game, so no internet is needed   |
 
@@ -40,7 +40,7 @@ It is not a browser. It knows what these screens use, and `game.missing()` lists
    `microsoft.ml.onnxruntime` 1.32.0 `runtimes/osx-arm64/native/libonnxruntime.dylib` for the Mac and `runtimes/win-x64/native/onnxruntime.dll` for Windows. If Unity
    says it misses `System.Numerics.Tensors` (9.0.0) or `System.Memory` (4.5.5), those too.
 2. `Rules.cs`: `new StoreUnity(js)`, `new NetUnity(js)` and `new MenusUnity(js)` **before** `game.js` runs. Dispose them on the way out.
-   For the microphone also `new Ears(new MicUnity(), Application.streamingAssetsPath + "/listener")` as `hosts.mic`; without it the game says there is none.
+   For the microphone also `new Listener(new MicUnity(), Application.streamingAssetsPath + "/listener")` as `hosts.mic`; without it the game says there is none.
    Player Settings need a "Microphone Usage Description", or a Mac never lets the game ask.
 3. Once, when Unity is ready: `stage.begin()` as before and then `game.begin()`, which shows the title screen.
 4. Once a picture: `menus.Input()`, `stage.draw(now, dt)` as before (it gives the whole game its turn), `menus.Show()`.

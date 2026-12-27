@@ -1,4 +1,4 @@
-# Today's `play.ts` inside Unity: the on-screen display and the sound
+# Today's `play.ts` inside Unity: the on-screen display, the sound and the incident video
 
 The answer to the big question in section 1 of the split proposal (`docs/unity-split.md`, PR 608): **yes, `createPlay` runs unchanged in the
 engine Unity uses.** Piece A, the on-screen display, is built on top of it. Everything was checked in the cloud with ClearScript's own V8 and
@@ -150,3 +150,146 @@ What is left:
   source (IRCAM) gives no clear terms. Bass was added back, because MIT's loudspeaker had little. Against Chromium with its own file: 0.21 decibels off
   on average in the traffic stop (99 of 100 within 3.0) and 0.20 in the grill call. Without the file, `Place.cs` falls back to plain left and right.
 - NVorbis 0.10.5, MIT licence.
+
+# Replays and the incident video (piece F)
+
+Today's own film player (`packages/client/src/video/player.ts`) runs unchanged: the narrated video with its cameras, chapters, captions, slow motion, 3D
+reconstruction, dashcam, security cameras, newspaper and end cards, and the best moments. It moves the same people a call does, so they, the camera, the
+words and the sound arrive in Unity the way they already do.
+
+| File                                                | What it does                                                                                                                       |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/unity/bridge/video.ts`                    | The door: `globalThis.video`. Now the start of the `play.js` bundle                                                                |
+| `packages/unity/bridge/videoBar.ts`                 | The buttons under the video, painted. In the browser they are a web page's (`ui/videoControls.ts`)                                 |
+| `packages/unity/Assets/Scripts/Video/VideoUnity.cs` | The only file of it that knows Unity: mouse, walls out of the way, blurred faces                                                   |
+| `packages/unity/build/swap.mjs`                     | Puts the painted buttons in the place of the web page's, and keeps the calls and maps in the bundle as text until one is asked for |
+| `tools/unity/play/video.mjs`, `videoPage.ts`        | The check                                                                                                                          |
+
+## What the Unity thread would change
+
+1. After `play.js` is loaded: `var video = new VideoUnity(js, street)`, with `street` the object that holds Unity's copy of the map.
+2. When a call is over: `video.Watch()`, or `video.Best()` for the best moments. `video.On` turns false by itself when the player leaves it.
+3. While `video.On`, every picture: `video.Point(mouse, down)`, then `stage.draw` as in a call, then `video.Show()` right after it. The mouse has to be
+   free. `video.Hot` says when to show the pointing hand. Keys go through `play.key` as always: Space, arrows, Escape.
+4. `Lens.shader`, only for players who turn on blurred faces: put this into `Hud.hlsl` (shaders are the Unity thread's, so it is not in there yet), and
+   `i.texcoord = Blurred(i.texcoord);` as the first step. `VideoUnity` sets both numbers. Only checked by reading.
+
+   ```hlsl
+   float4 _HudFace; // a face to blur: x, y, wide and high on the 1280x720 page
+   float _HudSquare; // how large the squares are; 0 while there is none
+   float2 Blurred(float2 uv)
+   {
+       if (_HudSquare <= 0 || _HudBox.x <= 0) return uv;
+       float2 at = (uv - 0.5) / _HudBox.xy + 0.5;
+       at = float2(at.x, 1 - at.y) * float2(1280, 720) - _HudFace.xy;
+       if (any(at < 0) || any(at > _HudFace.zw)) return uv;
+       at = (floor(at / _HudSquare) + 0.5) * _HudSquare + _HudFace.xy;
+       at = float2(at.x / 1280, 1 - at.y / 720);
+       return (at - 0.5) * _HudBox.xy + 0.5;
+   }
+   ```
+
+5. When a call on another map opens: `video.NewStreet()`.
+
+`play.load()` takes the calls and maps out of the bundle now and needs no `content.json`; giving it one does no harm.
+
+Good to know:
+
+- The walls the reconstruction takes away are found by the box they fill, because Unity's street is a copy of its own. A wall that was joined with others in
+  Unity stays where it is. That is the first thing to look at inside Unity.
+- The buttons sit a little lower than in the browser, where they cover the captions and the newspaper. Mark in, Mark out, Share clip and Record video are left
+  out, because saving a video file needs an encoder.
+- The newspaper asks for Georgia, which a Mac and a Windows PC both have. It is read from the computer, not shipped.
+
+## The check
+
+```bash
+node tools/unity/play/video.mjs                  # five calls: jumps, pauses, other cameras, blurred faces, and every button pressed
+node tools/unity/play/video.mjs bank-heist 60    # one call, 60 seconds of it with somebody hitting every key
+```
+
+It plays a call in ClearScript, watches its video there, gives the very same recording to the browser game's own player in Chromium, and compares picture by
+picture the camera, the lens, every word on the page and every sound that starts. `OUT=<folder>` keeps pictures of both.
+
+Results (Dec 27, a 4-core cloud machine): the traffic stop with its script and with random keys, the gas station robbery, the bank heist and the grill call.
+
+|                        |                                                                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 30,000 pictures        | the same camera, lens and words in every one, blurred faces, dashcam, security cameras and reconstruction included                                |
+| Sounds                 | the same ones, within a tenth of a second in three calls, 0.4 s in the grill call and 0.9 s in the bank heist                                     |
+| Opening a video        | 0.02 to 0.22 s, and 0.02 to 0.39 s for its first picture                                                                                          |
+| One picture            | 1.5 to 6.5 ms in the middle. The reconstruction used to stop for 0.2 s every eighth picture; now 0.03 s at most (`cutaway.ts`), same walls hidden |
+| Buttons                | every one pressed: pause, next highlight, back 5 s, jumping along the bar, cameras, watch again, exit, best moments                               |
+| The four traffic stops | end the same as before                                                                                                                            |
+
+Two kinds of sounds are left out of the comparison: ears ring "once at a time" by the sound card's clock, which Chromium does not keep in step here, and
+shell cases roll by dice. The newspaper was painted in Times here, because this machine has no Georgia.
+
+Seen in both, so a fault of today's game: "PAUSED" is painted over "FREEZE FRAME", and the red heading of the press release is smeared by its own outline.
+
+What is left:
+
+- **None of it has run inside Unity, and nobody has listened to it.**
+- Saving a clip as a file.
+- Watching together in co-op: the player already has it (`film().watchState()` and `followWatch()`), the co-op piece has to send it.
+- The report after a call and the list of a shift's calls are web pages in the browser game and belong to the menus. They only have to call `watch(n)` and `best()`.
+- `generated/coop.js` (piece D) is a bundle of its own. To have the video in it, import `./video` there and use the plugins of `build/swap.mjs`, as `rules.mjs` does.
+
+# Which shapes stand still
+
+`node tools/unity/play/still.mjs 8` plays all 55 calls for 8 seconds with somebody hitting every key, and compares every shape in every picture with the
+picture before: its place, its form, its paint, its copies, and whether it is seen. "Town" is everything in the map's own group (`views.level.root`).
+
+| Map (calls)       | Town shapes that never changed | Town triangles that never changed | Changed in a picture | Handing over, without and with the town |
+| ----------------- | ------------------------------ | --------------------------------- | -------------------- | --------------------------------------- |
+| neighborhood (50) | 1,641 of 1,667                 | 1,418,802 of 1,422,509            | 8 on average, 25 max | 2.0 and 9.2 ms                          |
+| route9 (1)        | 351 of 362                     | 162,724 of 162,988                | 3 on average, 11 max | 0.9 and 2.3 ms                          |
+| apartment (3)     | 25 of 28                       | 14,867 of 14,973                  | 1 on average, 3 max  | about the same                          |
+| data-center (1)   | 46 of 46                       | 43,160 of 43,160                  | none                 | 0.9 and 1.3 ms                          |
+
+So 98 to 100 of every 100 shapes of the town can be handed over once. The other 14 maps are not the start of a call, and were not measured by themselves.
+
+What does change in a town:
+
+- **Always:** the smoke of the grill (its form), pictures on televisions, the old dog's belly, a parade float and jeans on a line.
+- **Half of the time:** the paint of blinking and failing lights and of the cruiser's light bar.
+- **When somebody does something:** doors, the car that was stopped, pieces a call takes away (`applyPieces`), its glass.
+
+A list of names would miss the third kind in a call nobody played this way. Safer: hand every shape over once, and again whenever its place, form, paint or
+visibility differs from what was handed over last.
+
+Outside the town (people, tools, blood) nearly everything changes: about 3 of 4 shapes. Times are Node's on a 4-core cloud machine.
+
+# Every call, to hold next to Unity
+
+`node tools/unity/play/calls.mjs` plays each of the 55 calls, the 7 Real Calls and the horde with a test player and
+takes 3 to 6 pictures of each in today's browser game. The pictures are not in git; they are in the project's files under
+`unity-compare/calls/`. For every call there are
+
+- `CALL-0385.jpg` and so on: the picture (1280 x 720) at that tick;
+- `CALL.json`: `seed`, `time` (the time of day the browser gives the sky), `moments` (tick, what it shows, state hash, eye,
+  yaw, pitch) and `press`, one text for every tick.
+
+To get the same moment in Unity: `play.start(call, seed)` (for `horde`: `play.horde(seed)`), then for every tick
+`play.press(press[t])` and one picture of a thirtieth of a second. After `tick` of them `play.hash()` has to be the one in
+the file. The list of keys is put away in the pictures; Tab does that.
+
+`node tools/unity/play/check.mjs calls <folder> [call ...]` does exactly this in Unity's JavaScript engine, without Unity,
+and compares the display with Chromium's on the way.
+
+## What it found
+
+- `play.start` left out the random surprises every ordinary call has in the browser, and the looseness of falls from the
+  settings. It now sets a call up as app.ts does. The old door in entry.ts got the surprises too.
+- `play.start` did not know the Real Calls. It takes them now, and `play.real()` lists them.
+- `play.horde(seed)` starts the horde. A horde run has no report and no video: when it is over, `play.hordeResult()` gives
+  the line that the browser shows over the title screen, and keeps the best run.
+- The horde's wave counter and the raccoon counter are not on the browser's canvas but beside it, as pieces of web page, so
+  Unity never got them. `bridge/counters.ts` runs both files unchanged and paints what they write.
+- The drone's and the data center's screens ask for letters of one width ("monospace") and got others. `Letters.cs` now
+  takes Menlo (Mac) or Consolas (Windows), or else IBM Plex Mono, which the game brings along.
+- The drone call (`real-drone-shoplifters`) is the one call whose hash can differ: from about tick 2100 a few ticks do. The
+  sine, arctangent and so on of two versions of the JavaScript engine differ in the last digit, and the chase makes that
+  bigger. Changing only that last digit in Node gives the same kind of differences, so nothing in the port causes it. Its
+  file has the browser's own hash too (`browser`). Today's browsers and the co-op server have this between them as well.
+- The horde's and the raccoons' counters are not in the browser pictures, because they are not on its canvas.
