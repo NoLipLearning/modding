@@ -627,7 +627,7 @@ const RIM: Omit<HitVolume, 'part'> = {
   pivot: 'neck',
   rim: true,
   a: { x: 0, y: 0.2, z: 0 },
-  b: { x: 0, y: 0.38, z: 0 },
+  b: { x: 0, y: 0.42, z: 0 }, // as high as the head's own zone: rounds at the crown went clean through it
   r: 0.285,
 };
 const BIG_RIM: typeof RIM = { ...RIM, a: { x: 0, y: 0.32, z: 0.03 }, b: { x: 0, y: 0.6, z: 0.02 }, r: 0.42 };

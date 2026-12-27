@@ -34,7 +34,7 @@ export function fabricOf(c: SculptColors, slot: number): Fabric {
     case Slot.topStitch:
       if (c.bare) return NONE;
       if (o === 'hoodie' || o === 'sweatshirt' || o === 'robe' || o === 'cardigan') return WOOL;
-      if (o === 'turnout' || o === 'workwear' || c.vest) return TWILL;
+      if (o === 'turnout' || o === 'workwear' || o === 'medic' || c.vest) return TWILL;
       return COTTON;
     case Slot.bottom:
     case Slot.bottomSeam:

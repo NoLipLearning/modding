@@ -399,9 +399,10 @@ const LONG_SLEEVES = new Set([
   'sweatshirt',
   'quilted',
   'turnout',
+  'medic',
 ]);
 /** Shirts worn tucked into a belt; the rest hang loose over the waistband. */
-const TUCKED = new Set(['suit', 'polo', 'western', 'workwear', 'bartender', 'apron']);
+const TUCKED = new Set(['suit', 'polo', 'western', 'workwear', 'bartender', 'apron', 'medic']);
 /** The cuts a woman's top comes in under each outfit ('crew': the plain round collar). */
 const CUTS: Partial<Record<Outfit, readonly (Neckline | 'crew')[]>> = {
   tee: ['v', 'scoop', 'square', 'blouse', 'tank', 'off', 'v', 'scoop', 'crew'],
@@ -448,7 +449,9 @@ const WIDENED = new Set<SegmentName>(['spine', 'hips']);
 /** Same seed logic as the old blocky details: one look always gets the same hair and beard. */
 export function lookSeed(c: SculptColors): number {
   let h = 2166136261;
-  for (const v of [c.skin, c.top, c.bottom, c.hair]) h = Math.imul(h ^ v, 16777619);
+  // (The medics kept their faces when they got their white shirts, Dec 26.)
+  const top = c.outfit === 'medic' ? 0x26375a : c.top;
+  for (const v of [c.skin, top, c.bottom, c.hair]) h = Math.imul(h ^ v, 16777619);
   return h >>> 0;
 }
 /** Work boots, dress shoes, slippers: what goes with the outfit, else sneakers (or flats, now and then). */
@@ -461,6 +464,7 @@ export function shoeFor(c: SculptColors): Shoe {
     case 'biker':
     case 'hivis':
     case 'turnout':
+    case 'medic':
       return 'boot';
     case 'suit':
     case 'bartender':
@@ -554,7 +558,7 @@ export function variantFor(c: SculptColors): Variant {
     ...(c.feet?.L ? { shoeL: c.feet.L } : {}),
     ...(c.feet?.R ? { shoeR: c.feet.R } : {}),
     ...(big ? { big } : {}),
-    ...(c.bare ? { bare: true } : {}),
+    ...(c.bare ? { bare: true } : c.bottom === c.skin && !officer ? { noTrousers: true } : {}),
     // The man at the grill: a bald roaring brick with a beard like a doormat.
     ...(big && outfit === 'apron' && !fem && !officer
       ? { hair: 'bald' as const, beard: true, belly: 2 as const }

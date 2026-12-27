@@ -48,6 +48,8 @@ export type Variant = {
   big?: BigKind;
   /** No clothes on, and cut by broken glass. Smooth as a doll: nothing more is ever sculpted. */
   bare?: boolean;
+  /** No trousers: underpants to the middle of the thigh, and their own legs under them. */
+  noTrousers?: boolean;
 };
 
 export type SegmentName =
@@ -505,8 +507,9 @@ function spineSdf(x: number, y: number, z: number, v: Variant): number {
     }
   }
   // A tucked shirt goes in behind the belt, or its front comes down over the buckle as they lean.
-  const tuck = v.loose || z < 0 ? 0 : 0.024 * Math.max(0, Math.min(1, (1.115 - y) / 0.06));
-  const d = shirtSdf(x, y, z, v, t) + tuck;
+  const tuck = v.loose || z < 0 ? 0 : 0.015 * Math.max(0, Math.min(1, (1.115 - y) / 0.06));
+  // (Pulled in from the front only: taken off all round, its hem ended above the belt.)
+  const d = shirtSdf(x, y, z, v, tuck ? trunk(x, y, z + tuck, v) : t);
   return v.wear && v.wear !== 'tee' ? wearOver(x, y, z, v, t, d) : d;
 }
 
@@ -524,6 +527,36 @@ let frontOf: Variant | null = null;
 let fronts = new Map<number, number>();
 /** The height of the arm in the arm hole of a vest. */
 const ARM_Y = 1.47;
+/** Letters five dots high, written on a uniform: painted into the cloth, so they fold and tear with it. */
+const LETTERS: Record<string, readonly string[]> = {
+  A: ['010', '101', '111', '101', '101'],
+  C: ['111', '100', '100', '100', '111'],
+  D: ['110', '101', '101', '101', '110'],
+  E: ['111', '100', '110', '100', '111'],
+  I: ['1', '1', '1', '1', '1'],
+  L: ['100', '100', '100', '100', '111'],
+  M: ['10001', '11011', '10101', '10001', '10001'], // three dots wide it read as an H
+  P: ['111', '101', '111', '100', '100'],
+  S: ['111', '100', '111', '001', '111'],
+  V: ['101', '101', '101', '101', '010'],
+  ' ': ['00', '00', '00', '00', '00'],
+};
+const written = new Map<string, readonly string[]>();
+/** Whether a spot is on `text`, written round (0, 0) with x to the reader's right; `w` and `h` are the size of a dot. */
+export function lettered(text: string, x: number, y: number, w: number, h: number): boolean {
+  let rows = written.get(text);
+  if (!rows)
+    written.set(text, (rows = [0, 1, 2, 3, 4].map((r) => [...text].map((l) => LETTERS[l]![r]).join('0'))));
+  return rows[Math.floor(2.5 - y / h)]?.[Math.floor(x / w + rows[0]!.length / 2)] === '1';
+}
+/** The six-armed star on the ambulance's doors (ambulance.ts). */
+function sixArms(x: number, y: number, r: number): boolean {
+  for (const a of [0, Math.PI / 3, -Math.PI / 3]) {
+    const [c, s] = [Math.cos(a), Math.sin(a)];
+    if (Math.abs(x * c + y * s) < r * 0.27 && Math.abs(y * c - x * s) < r) return true;
+  }
+  return false;
+}
 function wearOver(x: number, y: number, z: number, v: Variant, t: number, shirt: number): number {
   const ax = Math.abs(x);
   let d = shirt;
@@ -734,6 +767,44 @@ function wearOver(x: number, y: number, z: number, v: Variant, t: number, shirt:
       );
       put(Math.max(band(1.55, 1.61), Math.hypot(x, z + 0.01) - 0.13), 0.018, Slot.topDark); // the collar
       break;
+    case 'medic': {
+      // A pressed uniform shirt: button strip, two pockets with flaps, a seam over the shoulder blades.
+      put(Math.max(front, ax - 0.014, band(HEM_LOOSE, 1.57)), 0.007, Slot.top);
+      for (let i = 0; i < 5; i++)
+        lump(sph(x, y, z, 0, 1.5 - i * 0.085, frontAt(1.5 - i * 0.085), 0.009), Slot.wearDark);
+      put(Math.max(front, Math.abs(ax - 0.1) - 0.045, band(1.3, 1.41)), 0.009, Slot.top);
+      put(Math.max(front, Math.abs(ax - 0.1) - 0.047, band(1.375, 1.41)), 0.013, Slot.topDark);
+      draw(Math.abs(ax - 0.0165) < 0.0022 && y < 1.55, Slot.topStitch);
+      draw(Math.abs(pocket(Math.sign(x) * 0.1, 1.355, 0.041, 0.051)) < 0.0022 && y < 1.375, Slot.topStitch);
+      for (const s of [1, -1]) draw(Math.hypot(x - s * 0.1, y - 1.388) < 0.0055, Slot.wearDark);
+      if (fine.on && z < 0 && Math.abs(y - 1.5) < 0.0022) out.slot = Slot.topStitch;
+      // Over each shoulder a navy strap with two gold bars.
+      put(Math.max(Math.abs(z) - 0.036, 0.1 - ax, 1.5 - y), 0.012, Slot.wear);
+      if (fine.on && out.slot === Slot.wear && (Math.abs(ax - 0.155) < 0.005 || Math.abs(ax - 0.175) < 0.005))
+        out.slot = Slot.wearAccent;
+      // Name plate on the right, gold shield with a navy star on the left.
+      put(Math.max(front, Math.abs(x + 0.1) - 0.056, band(1.425, 1.465)), 0.012, Slot.wear);
+      draw(lettered('EMS', x + 0.1, y - 1.445, 0.0068, 0.0066), Slot.wearLight);
+      put(
+        Math.max(front, Math.abs(x - 0.1) - 0.027, y - 1.488, 1.418 - y + Math.abs(x - 0.1) * 0.9),
+        0.014,
+        Slot.wearAccent,
+      );
+      draw(sixArms(x - 0.1, y - 1.46, 0.017), Slot.wear);
+      // Across the back, to be read from the far side of a road.
+      if (fine.on && z < 0) {
+        if (lettered('MEDIC', -x, y - 1.385, 0.0145, 0.0205)) out.slot = Slot.wear;
+        else if (lettered('PAID LEAVE', -x, y - 1.47, 0.0068, 0.0078)) out.slot = Slot.wear;
+        else if (ax < 0.138 && Math.abs(y - 1.315) < 0.006) out.slot = Slot.wearAccent;
+      }
+      put(Math.max(band(1.55, 1.61), Math.hypot(x, z + 0.01) - 0.13), 0.018, Slot.topDark); // the collar
+      // A stethoscope: down from the neck on both sides, together at the breastbone, the disc at its end.
+      const tube = y > 1.4 ? Math.abs(ax - 0.062 * Math.min(1, (y - 1.4) / 0.1)) : ax;
+      put(Math.max(front, tube - 0.0085, band(1.29, 1.6)), 0.024, Slot.wearDark);
+      lump(ell(x, y, z, 0, 1.275, frontAt(1.275) + 0.012, 0.024, 0.026, 0.014), Slot.wearLight);
+      draw(Math.hypot(x, y - 1.275) < 0.011, Slot.wearDark);
+      break;
+    }
     case 'polo':
       put(Math.max(front, ax - 0.014, band(1.44, 1.6)), 0.007, Slot.topDark); // the placket
       for (let i = 0; i < 3; i++)
@@ -876,6 +947,13 @@ function shoulderSdf(x: number, y: number, z: number, v: Variant): number {
       if (y > -0.03) plaid(x, z);
       else plaid(Math.atan2(x, z) * 0.075, y * 0.8);
     }
+    if (fine.on && v.wear === 'medic') {
+      // The service's round patch on both sleeves, as it is drawn: arms are widened and shortened.
+      const [px, py] = [(Math.atan2(x, z) - Math.PI / 2) * 0.112, (y + 0.125) * 0.72];
+      const r = Math.hypot(px, py);
+      if (r < 0.0665) out.slot = Slot.wearAccent;
+      if (r < 0.059) out.slot = sixArms(px, py, 0.047) ? Slot.wearLight : Slot.wear;
+    }
     if (fine.on && !v.longSleeves) {
       if (v.wear !== 'polo')
         out.slot = twin(y + 0.146, Math.atan2(x, z) * 0.07, 0.004) ? Slot.topStitch : Slot.top;
@@ -909,7 +987,13 @@ function elbowSdf(x: number, y: number, z: number, v: Variant): number {
           if (Math.hypot(a - 0.1, ((cy + 0.247) % 0.02) + 0.01) < 0.0058 && cy < -0.18 && cy > -0.244)
             out.slot = Slot.wearDark;
         } else if (v.wear === 'turnout' && cy < -0.166 && cy > -0.184) out.slot = Slot.wearLight;
-        else if (v.vest || v.wear === 'western' || v.wear === 'workwear' || v.wear === 'quilted') {
+        else if (
+          v.vest ||
+          v.wear === 'western' ||
+          v.wear === 'workwear' ||
+          v.wear === 'medic' ||
+          v.wear === 'quilted'
+        ) {
           if (Math.hypot(a - 0.1, cy + 0.238) < 0.0065)
             out.slot = Slot.wearLight; // the cuff's button
           else if (Math.abs(a - 0.116) < 0.002 && cy < -0.17) out.slot = Slot.topStitch;
@@ -952,7 +1036,7 @@ function legSeams(xs: number, y: number, z: number, v: Variant): void {
   } else if (dressy) {
     if (Math.abs(a) < 0.0026) out.slot = Slot.bottomSeam;
   } else if (twin(out0 + 0.008, y, 0.0045)) out.slot = Slot.stitch;
-  if (v.vest || v.wear === 'workwear' || v.wear === 'hivis') {
+  if (v.vest || v.wear === 'workwear' || v.wear === 'medic' || v.wear === 'hivis') {
     const box = Math.max(Math.abs(out0) - 0.05, y + 0.2, -0.38 - y);
     if (Math.abs(box) < 0.0032 || (box < 0 && Math.abs(y + 0.25) < 0.0032)) out.slot = Slot.bottomSeam;
     else if (box < 0 && Math.abs(y + 0.258) < 0.0025) out.slot = Slot.stitch;
@@ -960,11 +1044,19 @@ function legSeams(xs: number, y: number, z: number, v: Variant): void {
   }
 }
 
+/** How far down the thigh underpants go. */
+const SHORTS = -0.24;
 function hipLegSdf(xs: number, y: number, z: number, v: Variant): number {
   const d = cone(xs, y, z, 0, 0, 0, 0, -0.45, 0.012, 0.097, 0.076);
   if (v.bare) {
     out.slot = limbSkin(CUTS.thigh, xs, y, z);
     return d;
+  }
+  if (v.noTrousers) {
+    const thigh = cone(xs, y, z, 0, 0, 0, 0, -0.45, 0.004, 0.086, 0.062);
+    const shorts = Math.max(cone(xs, y, z, 0, 0, 0, 0, -0.3, 0.004, 0.097, 0.092), SHORTS - y);
+    out.slot = shorts < thigh ? (y < SHORTS + 0.022 ? Slot.bottomSeam : Slot.bottom) : Slot.skin;
+    return Math.min(shorts, thigh);
   }
   out.slot = xs > 0.02 && Math.abs(z) < 0.006 ? Slot.bottomSeam : Slot.bottom; // outer seam
   if (fine.on) legSeams(xs, y, z, v);
@@ -1113,6 +1205,16 @@ function kneeSdf(xs: number, y: number, z: number, v: Variant, side: 1 | -1 = 1)
     out.slot = foot < leg ? slot : limbSkin(CUTS.shin, xs, y, z);
     return smin(foot, Math.max(leg, 0.06 / LEG_H + SOLE_Y - y), 0.02);
   }
+  if (v.noTrousers) {
+    // A calf that narrows to an ankle, down into the shoe.
+    const calf = smin(
+      cone(xs, y, z, 0, 0, 0.004, 0, -0.415, 0, 0.054, 0.036),
+      ell(xs, y, z, 0, -0.15, -0.014, 0.05, 0.13, 0.05),
+      0.02,
+    );
+    out.slot = foot < calf ? slot : Slot.skin;
+    return Math.min(foot, calf);
+  }
   if (foot < shin) {
     out.slot = slot;
     return foot;
@@ -1127,7 +1229,7 @@ function kneeSdf(xs: number, y: number, z: number, v: Variant, side: 1 | -1 = 1)
     legSeams(xs, y - 0.45, z, {
       ...v,
       vest: false,
-      wear: v.wear === 'workwear' || v.wear === 'hivis' ? 'tee' : v.wear,
+      wear: v.wear === 'workwear' || v.wear === 'medic' || v.wear === 'hivis' ? 'tee' : v.wear,
     });
     if (v.wear !== 'suit' && v.wear !== 'robe' && Math.abs(y - hem - 0.05) < 0.0035) out.slot = Slot.stitch;
   }
@@ -1265,7 +1367,7 @@ export const SEGMENTS: readonly SegmentDef[] = [
       head: false,
       sample: hipLegSdf,
       bone: thighBone,
-      variantKey: (v) => (v.bare ? 'bare' : ''),
+      variantKey: (v) => (v.bare ? 'bare' : v.noTrousers ? 'none' : ''),
     },
     ['hipL', 'hipR'],
     [0.1, 0.92, 0],
@@ -1283,7 +1385,9 @@ export const SEGMENTS: readonly SegmentDef[] = [
   ).map((s) => ({
     ...s,
     variantKey: (v: Variant) =>
-      footwear(v, s.side) + (v.wear === 'turnout' ? 't' : '') + (v.bare ? '|cut' : ''),
+      footwear(v, s.side) +
+      (v.wear === 'turnout' ? 't' : '') +
+      (v.bare ? '|cut' : v.noTrousers ? '|none' : ''),
   })),
 ];
 

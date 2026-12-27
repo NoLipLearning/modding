@@ -414,3 +414,7 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 - Something to pick up within 1.5 m of a door takes the F press away from the door. Put it further off (`stickyDoor.test.ts` caught it).
 - Somebody talking behind a shut door pokes his fingers through it with every gesture. Give him `"arms": "onHead"` until it opens.
 - A trigger's line is dropped while a scene is talking. If the line matters, write it into the scene.
+- **A thing somebody wears can come from two places** (Dec 26): the medics' new shirt had MEDIC painted on its back, and `carry.wear` still hung the old EMS board over it. The preview of one
+  person showed nothing; the medics at work did (`/medics.html`). Look at a new outfit in the game, on the person who wears it there.
+- Words on clothes are painted by `lettered` (`sculpt/anatomy.ts`), about 3.4 mm to a dot. A letter three dots wide has no room for an M: it reads as an H.
+- **Shuffling back and forth counts as getting somewhere**: the medics' "three looks and on" never ran out between two posts, so they stood there for good. Give a wait a clock as well (`WAIT_PAST_S`).

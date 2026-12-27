@@ -22,7 +22,7 @@ const all: HumanColors[] =
     ? [
         { skin: 0xc59374, top: 0x1b2234, bottom: 0x1b2234, hair: 0x2a2018, vest: true, gloves: true },
         { skin: 0x8d5a3b, top: 0x1d2b4f, bottom: 0x1a2440, hair: 0x1a1410, vest: true },
-        { skin: 0xc59374, top: 0x26375a, bottom: 0x1b1f27, hair: 0x2a2018, gloves: true },
+        { skin: 0xc59374, top: 0xf2f4f6, bottom: 0x1b1f27, hair: 0x2a2018, gloves: true, outfit: 'medic' },
         ...CREW_LOOKS.slice(0, 3),
       ]
     : set === 'rolled'

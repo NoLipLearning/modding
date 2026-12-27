@@ -8,7 +8,7 @@ import { CRASH_HOLDS, headphones } from './crashKit';
 import { DONUT_WEARS } from './donutKit';
 import { FIRE_WEARS } from './fireKit';
 import { airTank, FIRE_HOLDS, harness } from './fireCrewKit';
-import { MEDIC_HOLDS, MEDIC_WEARS } from './medicKit';
+import { MEDIC_HOLDS } from './medicKit';
 import { BRAWL_HOLDS, BRAWL_WEARS, LIES, PRESSES } from './brawlKit';
 import { boxCutter } from './pondKit';
 import { DIAPER_HOLDS, DIAPER_WEARS } from './diaperKit';
@@ -373,7 +373,6 @@ const WEARS: Record<string, Worn> = {
   bootL: { on: 'footL', make: boot },
   bootR: { on: 'footR', make: boot },
   ...FIRE_WEARS,
-  ...MEDIC_WEARS,
   ...BRAWL_WEARS,
   ...THIRD_TIME_WEARS,
   airTank: { on: 'spine', make: airTank },

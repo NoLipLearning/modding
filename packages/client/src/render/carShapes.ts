@@ -195,13 +195,13 @@ function carParts(k: Kit, type: TrafficType, police: boolean): void {
       pane(x + 0.26, 0.88),
       V(0, 0.5, 1),
     );
-  for (const x of [-0.6, 0.12]) k.strut('trim', pane(x, 0.03), pane(x + 0.5, 0.14), 0.02, 0.02);
-  // The gaps round the hood and the trunk lid.
-  for (const s of [-1, 1]) {
-    k.strut('trim', V(s * 0.7, 0.957, 1.12), V(s * 0.68, 0.939, 1.6), 0.014, 0.014);
-    k.strut('trim', V(s * 0.68, 0.939, 1.6), V(s * 0.655, 0.9, 2.05), 0.014, 0.014);
-  }
-  k.box('trim', 1.31, 0.014, 0.014, 0, 0.9, 2.05);
+  // Thin lines are drawn flat: as rods they cost six times as much for the same picture.
+  const line = (a: THREE.Vector3, b: THREE.Vector3, wide: THREE.Vector3) =>
+    k.quad('trim', a, b, b.clone().add(wide), a.clone().add(wide), V(0, 1, 0.2));
+  for (const x of [-0.6, 0.12]) line(pane(x, 0.02), pane(x + 0.5, 0.13), V(0, 0.018, -0.008));
+  // The gaps round the hood.
+  for (const s of [-1, 1]) line(V(s * 0.7, 0.965, 1.12), V(s * 0.655, 0.908, 2.05), V(0.014, 0, 0));
+  line(V(-0.655, 0.908, 2.043), V(0.655, 0.908, 2.043), V(0, 0, 0.014));
   if (type === 'hatch') {
     // Cargo floor behind the back seat, a roof spoiler and a wiper.
     k.box('trim', 1.5, 0.01, 0.8, 0, BELT + 0.006, -1.78);
@@ -210,13 +210,36 @@ function carParts(k: Kit, type: TrafficType, police: boolean): void {
   }
   if (type === 'pickup') {
     // The bed: floor, side walls, tailgate; a bulge on the hood.
-    k.box('dark', 1.66, 0.04, 0.84, 0, 0.865, -1.93);
+    k.quad(
+      'dark',
+      V(-0.83, 0.885, -2.35),
+      V(0.83, 0.885, -2.35),
+      V(0.83, 0.885, -1.51),
+      V(-0.83, 0.885, -1.51),
+      V(0, 1, 0),
+    );
     // They follow the body's taper and come down over its rounded edge: a gap there drew a broken black line.
     for (const s of [-1, 1]) k.box('paint', 0.1, 0.41, 0.84, s * 0.82, 1.035, -1.93, 0, s * 0.087, 0);
     k.box('paint', 1.68, 0.41, 0.07, 0, 1.035, -2.33);
     k.box('trim', 1.7, 0.04, 0.12, 0, 1.25, -2.33);
     k.box('paint', 0.6, 0.07, 0.84, 0, 0.946, 1.58, 0.07);
-    k.box('trim', 1.7, 0.1, 0.04, 0, 1.0, rt - 0.07);
+    const [low, high, back] = [0.95, 1.05, rt - 0.09];
+    k.quad(
+      'trim',
+      V(-0.85, low, back),
+      V(0.85, low, back),
+      V(0.85, high, back),
+      V(-0.85, high, back),
+      V(0, 0, -1),
+    );
+    k.quad(
+      'trim',
+      V(-0.85, high, back),
+      V(0.85, high, back),
+      V(0.85, high, back + 0.04),
+      V(-0.85, high, back + 0.04),
+      V(0, 1, 0),
+    );
   }
   // Patrol cars retain the original solid body.
   // Bumpers (a straight middle and angled corners), grille, lamps.

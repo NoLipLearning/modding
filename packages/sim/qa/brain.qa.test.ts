@@ -153,6 +153,8 @@ describe('NPC brain (plan 16, N1)', () => {
     // Calls and rng unchanged.)
     // (Seed 5 re-recorded Dec 26: Alder St is closed that shift, so cars go round. With no closed street it is as before. Calls
     // and rng unchanged.)
+    // (Seeds 1 and 3 re-recorded Dec 26: people wait on the path to a door and sit on the bench instead of standing in them, so
+    // cars stop for them at other moments. With the old places in `life.ts` both are as before. Calls and rng unchanged.)
     const GOLD: { calls: string[]; carsHash: number; rng: number }[] = [
       {
         calls: [
@@ -160,7 +162,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'drunk-disorderly|312604012|handedOff',
           'traffic-stop|1589330206|handedOff',
         ],
-        carsHash: 2476381506,
+        carsHash: 2514822432,
         rng: 3151602051,
       },
       {
@@ -178,7 +180,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'traffic-stop|464025670|handedOff',
           'slumped-driver|493406326|handedOff',
         ],
-        carsHash: 3108470368,
+        carsHash: 4114739684,
         rng: 688200570,
       },
       {

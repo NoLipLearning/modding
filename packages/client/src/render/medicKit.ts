@@ -181,48 +181,6 @@ function defib(): THREE.Group {
   for (const s of [-1, 1]) k.tube(0x24262c, [0.006, 0.006, 0.4], [s * 0.05, 0.02, 0.28], [H, s * 0.25, 0], 5);
   return k.build('medic:defib');
 }
-
-let back: THREE.Material | null = null;
-/** What it says on their back, in letters that shine: they like to point this out. */
-function backPatch(): THREE.Group {
-  if (!back) {
-    const c = typeof document === 'undefined' ? null : document.createElement('canvas');
-    if (!c) return new THREE.Group(); // no letters without a page to draw them on
-    c.width = 256;
-    c.height = 128;
-    const x = c.getContext('2d')!;
-    x.fillStyle = '#eef0e6';
-    x.textAlign = 'center';
-    x.textBaseline = 'middle';
-    x.font = '900 84px sans-serif';
-    x.fillText('EMS', 128, 52);
-    x.fillStyle = '#d8e23a';
-    x.fillRect(8, 102, 240, 16);
-    const map = new THREE.CanvasTexture(c);
-    map.colorSpace = THREE.SRGBColorSpace;
-    back = toonUnique({
-      map,
-      transparent: true,
-      alphaTest: 0.3,
-      emissive: 0x8a8c80,
-      emissiveIntensity: 0.12,
-    });
-  }
-  const arc = 1.5;
-  const geo = new THREE.CylinderGeometry(1, 0.98, 0.17, 14, 1, true, Math.PI - arc / 2, arc).scale(
-    0.235,
-    1,
-    0.215,
-  );
-  const g = new THREE.Group();
-  g.name = 'wear:emsBack';
-  const m = new THREE.Mesh(geo, back);
-  m.position.y = 0.3;
-  g.add(m);
-  return g;
-}
-export const MEDIC_WEARS = { emsBack: { on: 'spine' as const, make: backPatch } };
-
 /** The mask on a patient's face, its bag of oxygen and the strap round the back; in the neck's space. */
 export function oxygenMask(): THREE.Group {
   const k = new PartKit();

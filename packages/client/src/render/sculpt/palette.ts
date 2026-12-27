@@ -89,6 +89,9 @@ function wearColors(c: SculptColors, h: number): [number, number, number, number
     case 'turnout':
       // The tape: yellow with a silver line down the middle, and black clasps.
       return [0xd9ee2a, 0x1c1c20, 0xdfe4ea, 0xb98a2c];
+    case 'medic':
+      // Navy patches, dark tubing, white letters on them, and a gold badge.
+      return [0x1d3f7c, 0x15181f, 0xf4f4f0, 0xe0ac2c];
     case 'bartender':
       return [0x18181c, 0x0c0c0e, white, 0xbfa458];
     case 'biker':
@@ -153,7 +156,7 @@ const isBlue = (hex: number) => (hex & 255) > ((hex >> 16) & 255) * 1.15;
 export const jeans = (c: SculptColors): boolean =>
   !c.vest &&
   !!c.outfit &&
-  !['suit', 'bartender', 'robe', 'jogger', 'turnout'].includes(c.outfit) &&
+  !['suit', 'bartender', 'robe', 'jogger', 'turnout', 'medic'].includes(c.outfit) &&
   isBlue(c.bottom);
 
 /** Multiplies each colour channel by `f` (below 1 darkens). */
@@ -195,6 +198,8 @@ function shoeColors(c: SculptColors, h: number): Record<number, number> {
       return pair(0xa0703a, 0x3a2414, 0xd8b030);
     case 'turnout':
       return pair(0x1d1d20, 0xd8b030, 0xd8b030);
+    case 'medic':
+      return pair(0x1a1a1e, 0x0a0a0c, 0x3a3a40);
     case 'biker':
       return pair(0x1c1a1a, 0x0c0c0c, 0x5a5a5a);
     case 'suit':
@@ -246,8 +251,8 @@ export function buildPalette(
     [Slot.lipLine]: shade(lip, 0.6),
     [Slot.brow]: mix(c.hair, 0x120a06, c.old ? 0.35 : 0.6),
     [Slot.mouth]: shade(mix(c.skin, 0x5a2420, 0.6), 0.7),
-    [Slot.belt]: c.vest ? 0x0c0c0c : 0x2a1c12,
-    [Slot.buckle]: c.vest ? 0x9a9a9a : c.outfit === 'western' ? 0xe6e2d4 : 0xbfa458,
+    [Slot.belt]: c.vest || c.outfit === 'medic' ? 0x0c0c0c : 0x2a1c12,
+    [Slot.buckle]: c.vest || c.outfit === 'medic' ? 0x9a9a9a : c.outfit === 'western' ? 0xe6e2d4 : 0xbfa458,
     [Slot.vest]: 0x121418,
     // Nobody wears a ski mask and leaves fingerprints.
     [Slot.hand]: c.gloves || c.hat === 'skiMask' ? 0x121212 : c.skin,
