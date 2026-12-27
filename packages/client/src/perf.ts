@@ -5,6 +5,9 @@ const LADDER: readonly Quality[] = ['low', 'medium', 'high'];
 /** Target frame time (ms): 60 fps. */
 export const FRAME_BUDGET_MS = 1000 / 60;
 
+/** One frame longer than this (ms), and not the next one too, is a stall. */
+const STALL_MS = 80;
+
 export type PerfGovernor = {
   /** Feed one frame's time (ms). Returns a new preset when it should change, else null. */
   frame(ms: number): Quality | null;
@@ -16,7 +19,9 @@ export type PerfGovernor = {
 /**
  * Keeps the frame time inside the budget by moving between presets ("Auto" graphics).
  * Steps down after 2 s over budget, steps up after 8 s comfortably under it, and waits 4 s
- * after any change so one hitch can't make it flip back and forth.
+ * after any change so one hitch can't make it flip back and forth. A preset that turned out too heavy is
+ * not tried again for a minute, then two, then four: every change stalls the picture for a moment, and
+ * a machine between two presets went up and down all evening (Eric's report 589).
  */
 export function createPerfGovernor(start: Quality, budgetMs = FRAME_BUDGET_MS): PerfGovernor {
   let q = start;
@@ -24,9 +29,18 @@ export function createPerfGovernor(start: Quality, budgetMs = FRAME_BUDGET_MS): 
   let over = 0;
   let under = 0;
   let cooldown = 0;
+  let stalled = false;
+  /** Seconds played, and for each preset that was too heavy: until when it is left alone, and for how long. */
+  let t = 0;
+  const heavy = new Map<Quality, { until: number; wait: number }>();
   return {
     frame(ms) {
       const dt = Math.min(ms, 250) / 1000; // a tab switch isn't a slow frame
+      t += dt;
+      // A stall (a door opening on a new place) says nothing about how heavy the picture is.
+      const alone = ms > STALL_MS && !stalled;
+      stalled = ms > STALL_MS;
+      if (alone) return null;
       avg += (Math.min(ms, 250) - avg) * 0.05;
       cooldown = Math.max(0, cooldown - dt);
       over = avg > budgetMs * 1.15 ? over + dt : 0;
@@ -34,8 +48,12 @@ export function createPerfGovernor(start: Quality, budgetMs = FRAME_BUDGET_MS): 
       if (cooldown > 0) return null;
       const i = LADDER.indexOf(q);
       let next: Quality | null = null;
-      if (over >= 2 && i > 0) next = LADDER[i - 1]!;
-      else if (under >= 8 && i < LADDER.length - 1) next = LADDER[i + 1]!;
+      const up = LADDER[i + 1];
+      if (over >= 2 && i > 0) {
+        next = LADDER[i - 1]!;
+        const wait = Math.min(960, (heavy.get(q)?.wait ?? 30) * 2);
+        heavy.set(q, { until: t + wait, wait });
+      } else if (under >= 8 && up && t >= (heavy.get(up)?.until ?? 0)) next = up;
       if (!next) return null;
       q = next;
       over = under = 0;
@@ -53,6 +71,7 @@ export function createPerfGovernor(start: Quality, budgetMs = FRAME_BUDGET_MS): 
       q = nq === 'ultra' ? 'high' : nq;
       avg = budgetMs;
       over = under = cooldown = 0;
+      heavy.clear();
     },
   };
 }

@@ -28,18 +28,21 @@ async function playCall(page: Page, n: number, brief = false) {
     n,
     { timeout: 60_000 },
   );
-  const { loadMs, driveMs } = await page.evaluate((n) => {
+  const { loadMs, driveMs, more } = await page.evaluate((n) => {
     const ci = window.__ci;
     // The test jumps to the scene. A player drives there, and those frames build the people ahead.
     const driveMs = Math.max(...ci.warmAll());
+    const lamps = ci.lamps().length;
     const s = ci.shift()!;
     const c = s.calls[n]!;
     s.patrol.officer.pos.x = c.at.x;
     s.patrol.officer.pos.z = c.at.z;
     const t0 = performance.now();
     ci.advance(0.2);
-    return { loadMs: performance.now() - t0, driveMs };
+    return { loadMs: performance.now() - t0, driveMs, more: ci.lamps().length - lamps };
   }, n);
+  // One lamp more or less and every shader is built again: a freeze of seconds on arrival (report 588).
+  expect(more, 'lamps that came with the call').toBe(0);
   expect(await page.evaluate(() => !!window.__ci.shift()!.call)).toBe(true);
   // Let the scene draw so every program it starts with is built.
   await drawnFrames(page, brief ? 0 : 6);

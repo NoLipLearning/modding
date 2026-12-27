@@ -531,6 +531,10 @@ function checkScene(world: World) {
       : { step: 'done', reply: '', until: world.t };
 }
 
+/** The ambulance they were told about is here. */
+const medicsHere = (w: World): boolean =>
+  !!w.ems && w.ems.phase !== 'enRoute' && w.ems.phase !== 'driving' && !w.ems.again;
+
 /** Once a tick: lines whose turn has come are said, and remarks that waited too long are let go. */
 export function updateFloor(world: World): void {
   checkScene(world);
@@ -551,6 +555,8 @@ export function updateFloor(world: World): void {
   f.waiting = f.waiting.filter((w) => {
     // Help on its way, or a dog still sniffing, is no news once the call is over.
     if (world.mission.ended && w.lane === 'radio' && ON_THE_WAY.test(w.e.text)) return false;
+    // Nor an ambulance on its way that has been standing here since (Eric's report 587).
+    if (w.lane === 'radio' && medicsHere(world) && /^Copy.* en route\b/.test(w.e.text)) return false;
     // Nor is what the call is about, to an officer who is in the middle of it.
     if (w.lane === 'radio' && w.briefing && (world.mission.ended || sceneBegun(world))) {
       world.events.push({ t: world.t, type: 'radio', text: w.e.text, heard: true });

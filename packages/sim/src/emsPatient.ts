@@ -3,6 +3,7 @@ import { pointAt } from './points';
 import { ahead, clearance, cotIn, GURNEY_REACH, standable, towards } from './emsCrew';
 import { cotAcross, lyingAbout, overThem } from './cotPath';
 import { findPath } from './nav';
+import { kneelBeside, nobodyAt } from './emsBeside';
 import type { EmsCall } from './ems';
 import { P } from './ragdoll/body';
 import { startRagdoll } from './ragdoll/control';
@@ -311,19 +312,20 @@ export function stations(world: World, e: EmsCall): Stations {
       { perp: near, gap: 1.7, kneel: 0.62 },
       { perp: near + Math.PI, gap: 1.7, kneel: 0.62 },
     ];
-    for (const l of layouts) {
+    // Not in the face of an officer who is down there with them, if there is another way.
+    for (const l of [...layouts, ...layouts].map((x, i) => ({ ...x, polite: i < layouts.length }))) {
       const g = ahead(p, l.perp, l.gap);
       const push = ahead(g, head, -GURNEY_REACH);
       // Level with the chest, not the hips.
       const treat = ahead(ahead(p, l.perp, l.kneel), head, 0.3);
+      if (l.polite && !nobodyAt(world, treat)) continue;
       if (cotFits(world, g, head) && free(world, push, 0.3) && free(world, treat, 0.1) && reached(world, push))
         return { treat, push, treatFace: head + Math.PI / 2 + (Math.sin(l.perp - head) * l.kneel > 0 ? Math.PI : 0), gurneyYaw: head, head }; // prettier-ignore
     }
     // Wedged in somewhere: from whichever side there is room, and the stretcher as near as it will go.
-    const round = ROUND.map((r) => toBase + r);
-    const treat = ahead(p, round.find((r) => free(world, ahead(p, r, 0.62), 0.1)) ?? toBase, 0.62);
+    const { at: treat, face: treatFace } = kneelBeside(world, p, head, toBase);
     const spot = cotSpot(world, p, toBase);
-    return { treat, push: spot.push, treatFace: towards(treat, p), gurneyYaw: spot.yaw, head }; // prettier-ignore
+    return { treat, push: spot.push, treatFace, gurneyYaw: spot.yaw, head };
   }
   // Standing: round to where they can look them in the eye; or, with no room there, from the way in.
   const yaw = (suspectOf(world, e.patient) ?? civOf(world, e.patient) ?? walkerOf(world, e.patient))?.yaw;

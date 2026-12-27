@@ -8,7 +8,7 @@ import { aboutPerson, dist2d, wrapAngle, type Vec3, type Zone } from '@ci/shared
 import { makeRoom } from './personalSpace';
 import { BODY_SCALE, hipHeight, POSES } from './skeleton';
 import { STAND_UP_LINE, standUp } from './cotPath';
-import { BACKUP_CAR, planLane, walkInPoint, type Lane } from './backup';
+import { BACKUP_CAR, inSight, planLane, walkInPoint, type Lane } from './backup';
 import { doorDistance } from './doors';
 import { findPath } from './nav';
 import { assess, carePlan, DECK_HIGH, DECK_LOW, medicSay, takeGurney, work } from './emsCare';
@@ -21,6 +21,7 @@ import {
   goTo,
   cotLift,
   GURNEY_REACH,
+  besideCot,
   cotDepth,
   cotIn,
   inGurney,
@@ -72,8 +73,6 @@ import {
 import { CAB_OPEN, letFall, swing } from './emsDoors';
 import { rollBoom } from './emsBoom';
 import { radio } from './mission';
-import { eyeOf } from './player';
-import { lineOfSight } from './raycast';
 import { AMBULANCE_HALF, carPoint, clearOfPeople, collideCars, newCar, outOf } from './vehicle';
 import { DT, type Frame, type Vehicle, type World } from './types';
 
@@ -164,6 +163,8 @@ export type EmsCall = {
   /** Somebody else has been driving their ambulance about since then; and they have given up on it. */
   strayAt?: number;
   onFoot?: true;
+  /** Where they walk out, once they are on their way there. */
+  exit?: Vec3;
   /** Their ambulance blew up under them (see `emsBoom.ts`): when, and which line they have about it. */
   blown?: { at: number; say: number; said?: true };
 };
@@ -797,7 +798,9 @@ function load(world: World, e: EmsCall, car: Vehicle | undefined): void {
       ] as const) {
         m.busy = true;
         doing(world, m, 'lift');
-        m.pos = { x: at.x + dx, y: 0, z: at.z + dz };
+        // To the edge of the stretcher with them, never into it, whichever way round it stands.
+        const side = besideCot({ x: at.x + g.pos.x - l.from.x, y: 0, z: at.z + g.pos.z - l.from.z }, g);
+        m.pos = { x: at.x + dx + side.x * over, y: 0, z: at.z + dz + side.z * over };
         // Backed up against a wall with them: along it, not into it.
         collide(
           m.pos,
@@ -880,7 +883,7 @@ function wheel(world: World, e: EmsCall, car: Vehicle | undefined): void {
 function walkOff(world: World, e: EmsCall): void {
   if (world.t - e.since < 0.6) return;
   // From an ambulance that isn't there any more, it is the way they would have come without one.
-  const out = e.onFoot ? e.base : walkInPoint(world);
+  const out = e.onFoot ? e.base : (e.exit ??= walkInPoint(world));
   const [a, b] = e.medics as [Medic, Medic];
   // Held up on the way (by each other, in a narrow hall), they have another go at it.
   const late = world.t - e.since > 45;
@@ -891,8 +894,15 @@ function walkOff(world: World, e: EmsCall): void {
     if (dist2d(m.pos, out) > (alone ? 2.5 : 1)) delete m.goal;
     return late || !!m.goal;
   };
-  if (!a.gone && !a.seat && there(a)) a.gone = true;
-  if (!b.gone && !b.seat && !there(b)) return;
+  const [outA, outB] = [!a.gone && !a.seat && there(a), !b.gone && !b.seat && there(b)];
+  // Somebody stands looking at that spot: on to the way in, or they vanish in front of them.
+  if (e.onFoot && !e.exit && (outA || outB) && !late && inSight(world, out, 15)) {
+    e.exit = e.base = walkInPoint(world);
+    for (const m of e.medics) delete m.goal;
+    return;
+  }
+  if (outA) a.gone = true;
+  if (!b.gone && !b.seat && !outB) return;
   // Out with the stretcher and whoever is on it first: in a narrow hall the other one can't get past it.
   if (e.gurney.visible) {
     tookThem(world, e);
@@ -1011,17 +1021,6 @@ export function thrownOut(world: World, e: EmsCall, spots: readonly Vec3[]): voi
   e.base = { ...walkInPoint(world, spots[0]) };
   setPhase(world, e, 'board');
 }
-
-/** Any officer can see something as tall as an ambulance there (`within`: this near to where they look, rad). */
-export const inSight = (world: World, p: Vec3, far: number, within = Math.PI): boolean =>
-  world.officers.some(
-    (o) =>
-      o.alive &&
-      !o.away &&
-      dist2d(o.pos, p) < far &&
-      Math.abs(wrapAngle(Math.atan2(o.pos.x - p.x, o.pos.z - p.z) - o.yaw)) < within &&
-      [0.8, 2].some((y) => lineOfSight(world, eyeOf(o), { x: p.x, y: p.y + y, z: p.z })),
-  );
 
 /** A call starts: an ambulance at work between calls has its patient aboard by the time anyone looks again. */
 export function endPatrolEms(world: World): void {

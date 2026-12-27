@@ -1,6 +1,7 @@
 import { cellDoor } from './jailKit';
 import { parkedKey, type Frame } from '@ci/sim';
 import { fir } from './raccoonPlace';
+import { createSpareLamps, type SpareLamps } from './spareLamps';
 import { buildSet, type SetView } from './setKit';
 import * as THREE from 'three';
 import { dryGround, groundY, hillGeometry, knollGeometry, setTerrain } from './terrain';
@@ -52,6 +53,8 @@ export type LevelView = {
   doors: THREE.Group[];
   /** Moves the call's own pieces (see `setKit.ts`): what acts have changed, and the time. */
   applyPieces(state: Frame['pieces'], t: number): void;
+  /** Dark lamps kept for the calls on this map; null for a call's own additions. */
+  lamps: SpareLamps | null;
   setShadowMapSize(size: number): void;
   /** The size last passed to `setShadowMapSize`. */
   shadowMapSize: number;
@@ -95,7 +98,12 @@ export function buildLevelView(
    * Build only these additions (a call site's cars and lamps) as a child of an already-built
    * level's `parent`, leaving the sky, ground, buildings and rooms alone.
    */
-  only?: { props: Level['props']; lights: NonNullable<Level['lights']>; parent: THREE.Group },
+  only?: {
+    props: Level['props'];
+    lights: NonNullable<Level['lights']>;
+    parent: THREE.Group;
+    lamps?: SpareLamps | null;
+  },
 ): LevelView {
   setWorldAniso(maxAniso);
   setTerrain(level);
@@ -463,20 +471,25 @@ export function buildLevelView(
   };
   const strobes: { light: THREE.Light; color: 'red' | 'blue'; peak: number }[] = [];
   const litNow = litLevel();
+  const lamps = only ? null : createSpareLamps(level, root);
+  const borrowed: (THREE.SpotLight | THREE.PointLight)[] = [];
   const blinkers: { light: THREE.Light; peak: number }[] = [];
   for (const l of only?.lights ?? level.lights ?? []) {
     if (l.nightOnly && litNow === 0) continue;
+    const spare = only?.lamps?.take(l);
+    if (spare) borrowed.push(spare);
     const light =
-      l.kind === 'spot'
+      spare ??
+      (l.kind === 'spot'
         ? new THREE.SpotLight(l.color, l.intensity, l.range, l.angle ?? 0.5, l.penumbra ?? 0.5, 2)
-        : new THREE.PointLight(l.color, l.intensity, l.range, 2);
+        : new THREE.PointLight(l.color, l.intensity, l.range, 2));
     light.name = l.id;
     light.position.set(l.pos.x, l.pos.y, l.pos.z);
-    root.add(light);
+    if (!spare) root.add(light);
     if (light instanceof THREE.SpotLight) {
       const tg = l.target ?? { x: l.pos.x, y: 0, z: l.pos.z };
       light.target.position.set(tg.x, tg.y, tg.z);
-      root.add(light.target);
+      if (!spare) root.add(light.target);
     }
     if (l.shadow && (light instanceof THREE.SpotLight || light instanceof THREE.PointLight)) {
       light.castShadow = true;
@@ -583,6 +596,7 @@ export function buildLevelView(
   return {
     scene,
     root,
+    lamps,
     sedanDoor: (sedan as CarView | null)?.door ?? null,
     placeStopCar(c) {
       const car = sedan as CarView | null;
@@ -645,6 +659,7 @@ export function buildLevelView(
       if (movingArm) townArms(true);
       sounds?.dispose();
       scene.onBeforeRender = prevBefore;
+      for (const l of borrowed) only?.lamps?.giveBack(l);
       root.removeFromParent();
       root.traverse((o) => {
         const m = o as THREE.Mesh;

@@ -1,3 +1,4 @@
+import { lyingPose } from '../tended';
 import { swaying } from '../woozy';
 import { getsUp } from '../bleed';
 import { reeling } from '../carHit';
@@ -333,7 +334,7 @@ export function updateCivilians(world: World): void {
           yawT = toOfficer;
           break;
         case 'down':
-          target = POSES.down;
+          target = lyingPose(world, c.id, c.pos);
           break;
         case 'walk':
           target = c.goal === 'flee' ? POSES.run : POSES.idle;

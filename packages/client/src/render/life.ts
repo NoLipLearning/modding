@@ -175,6 +175,8 @@ export function createLife(seed: number) {
   /** How fast the whole body turns (rad/s). */
   let round = 0;
   let lastYaw = 0;
+  /** How much the head goes ahead of the turn. */
+  let leads = 1;
   /** How far each arm has gone limp, left and right. */
   const slack = [0, 0];
   const flail = [flailing(), flailing()] as const;
@@ -411,7 +413,9 @@ export function createLife(seed: number) {
       out[5]! += look * 0.75;
       out[3]! += chest * 0.25;
       // Turning round with nothing to look at, the head goes first and the body follows.
-      if (!f.lookAt && upright) out[5]! += Math.max(-0.4, Math.min(0.4, round * 0.07));
+      // (Eased: with something to look at halfway round, the head was straight again in one picture.)
+      leads += ((!f.lookAt && upright ? 1 : 0) - leads) * (1 - Math.exp(-8 * dt));
+      out[5]! += Math.max(-0.4, Math.min(0.4, round * 0.07)) * leads;
 
       if (f.limp && upright) limpPose(out, f.limp, gait.moving ? gait.phase : null);
       (['L', 'R'] as const).forEach((side, i) => {

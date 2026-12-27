@@ -1,7 +1,7 @@
 import { inWorks } from './roadwork';
 import { BACKUP_HINT, makeBrain } from './brain';
 import { CHEST_Y } from './skeleton';
-import { dist2d, type CommandId, type Vec3 } from '@ci/shared';
+import { dist2d, wrapAngle, type CommandId, type Vec3 } from '@ci/shared';
 import { shutDoorCrossing } from './doors';
 import { ambushAt, doorToWatch } from './driver/headedOff';
 import { openDoors } from './walk';
@@ -246,7 +246,7 @@ export function walkInPoint(world: World, toward?: Vec3): Vec3 {
   let door: Vec3 | null = null;
   for (const name of ['hallExit', 'streetExit'])
     if (!door && pointAt(world, name)) door = { ...pointAt(world, name)! };
-  if (!door) return anchorOf(world);
+  if (!door) return outOfSight(world, toward ?? anchorOf(world)) ?? anchorOf(world);
   if (!toward) return door;
   const path = findPath(world.level, door, toward);
   if (!path?.length) return door;
@@ -262,20 +262,58 @@ export function walkInPoint(world: World, toward?: Vec3): Vec3 {
     pts = [...pts.slice(0, i), { x: a.x + (b.x - a.x) * f, y: 0, z: a.z + (b.z - a.z) * f }];
     break;
   }
-  // Walk back from the scene end of the path until WALK_IN_NEAR metres have been covered.
-  let left = WALK_IN_NEAR;
+  // Walk back from the scene end of the path until WALK_IN_NEAR metres have been covered, and on from there until
+  // nobody sees them turn up: in the data center they came out of thin air five metres off.
+  let near: Vec3 | null = null;
+  let gone = 0;
+  let next = WALK_IN_NEAR;
   for (let i = pts.length - 1; i > 0; i--) {
     const a = pts[i]!;
     const b = pts[i - 1]!;
     const d = dist2d(a, b);
-    if (d >= left) {
-      const f = left / d;
-      return { x: a.x + (b.x - a.x) * f, y: 0, z: a.z + (b.z - a.z) * f };
+    for (; next <= gone + d; next += 1) {
+      const f = (next - gone) / d;
+      const p = { x: a.x + (b.x - a.x) * f, y: 0, z: a.z + (b.z - a.z) * f };
+      near ??= p;
+      if (!inSight(world, p, 25)) return p;
     }
-    left -= d;
+    gone += d;
   }
-  return door;
+  // In view all the way: through the door, then, unless that is a very long walk.
+  return near && gone > WALK_IN_NEAR * 3 ? near : door;
 }
+
+/** A place with no way in on the map: the nearest spot to come from (or leave by) that nobody is looking at. */
+function outOfSight(world: World, by: Vec3): Vec3 | null {
+  const b = world.level.bounds;
+  const spots: { p: Vec3; d: number }[] = [];
+  for (let x = by.x - 27; x <= by.x + 27; x += 3)
+    for (let z = by.z - 27; z <= by.z + 27; z += 3) {
+      const p = { x, y: 0, z };
+      const d = dist2d(p, by);
+      if (d < WALK_IN_NEAR || x < b.minX + 1 || x > b.maxX - 1 || z < b.minZ + 1 || z > b.maxZ - 1) continue;
+      if (walkable(world.level, p, p)) spots.push({ p, d });
+    }
+  spots.sort((m, n) => m.d - n.d);
+  let looks = 0;
+  for (const { p } of spots) {
+    if (inSight(world, p, 60)) continue;
+    if (++looks > 8) return null;
+    if (findPath(world.level, p, by)?.length) return p;
+  }
+  return null;
+}
+
+/** Any officer can see something as tall as an ambulance there (`within`: this near to where they look, rad). */
+export const inSight = (world: World, p: Vec3, far: number, within = Math.PI): boolean =>
+  world.officers.some(
+    (o) =>
+      o.alive &&
+      !o.away &&
+      dist2d(o.pos, p) < far &&
+      Math.abs(wrapAngle(Math.atan2(o.pos.x - p.x, o.pos.z - p.z) - o.yaw)) < within &&
+      [0.8, 2].some((y) => lineOfSight(world, eyeOf(o), { x: p.x, y: p.y + y, z: p.z })),
+  );
 
 /** Room beside it, on one side or the other, for a stretcher from its back doors to the front. */
 function roomPast(world: World, stop: Vec3, yaw: number, half: { x: number; z: number }): boolean {

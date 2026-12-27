@@ -8,6 +8,7 @@ import { geometryNow } from './stopCar';
 import { collide } from './player';
 import { DT, type Vehicle, type World } from './types';
 import type { EmsOutcome } from './ems';
+import { roundPeople } from './emsBeside';
 import { cotWay, pushAlong, type CotSpot } from './cotPath';
 import { medicPose, type MedicAct } from './emsPose';
 import type { Step } from './emsCare';
@@ -120,8 +121,12 @@ export const standable = (world: World, p: Vec3) => walkable(world.level, p, p);
 export function goTo(world: World, m: Medic, to: Vec3, face: number | null, limit = 25): boolean {
   m.face = face;
   if (!m.goal || Math.hypot(m.goal.to.x - to.x, m.goal.to.z - to.z) > 0.35) {
-    m.goal = { to: { ...to }, at: world.t, moved: { x: m.pos.x, z: m.pos.z, t: world.t } };
-    m.path = wayTo(world, m.pos, to);
+    // Keeping up with something that moves is still the same walk: with a fresh start every step they never noticed
+    // that they were caught on a door, and stood there while the stretcher drove off.
+    const same = m.goal && m.path.length && Math.hypot(m.goal.to.x - to.x, m.goal.to.z - to.z) < 0.8;
+    const moved = same ? m.goal!.moved : { x: m.pos.x, z: m.pos.z, t: world.t };
+    m.goal = { to: { ...to }, at: world.t, moved };
+    m.path = roundPeople(world, m.pos, wayTo(world, m.pos, to));
   }
   if (!m.path.length) return true;
   const was = m.goal.moved;
@@ -133,7 +138,7 @@ export function goTo(world: World, m: Medic, to: Vec3, face: number | null, limi
     // Three looks and still no way through: they make do from here.
     was.stuck = (was.stuck ?? 0) + 1;
     if (Math.hypot(m.pos.x - to.x, m.pos.z - to.z) < 0.7 || was.stuck > 3) m.path = [];
-    else m.path = wayTo(world, m.pos, to);
+    else m.path = roundPeople(world, m.pos, wayTo(world, m.pos, to));
     was.t = world.t;
   }
   if (world.t - m.goal.at < limit) return false;
@@ -280,6 +285,14 @@ export function cotDepth(p: Vec3, g: { pos: Vec3; yaw: number; tilt?: number }):
     GURNEY_HALF.x + 0.1 - Math.abs(dx * c - dz * s),
     cotHalf(g.tilt) + 0.05 - Math.abs(dx * s + dz * c),
   );
+}
+/** How far a spot has to move to be next to the stretcher instead of in it. */
+export function besideCot(p: Vec3, g: { pos: Vec3; yaw: number; tilt?: number }): { x: number; z: number } {
+  if (cotDepth(p, g) <= 0) return { x: 0, z: 0 };
+  const [s, c] = [Math.sin(g.yaw), Math.cos(g.yaw)];
+  const across = (p.x - g.pos.x) * c - (p.z - g.pos.z) * s;
+  const by = Math.sign(across || 1) * (GURNEY_HALF.x + 0.12) - across;
+  return { x: by * c, z: -by * s };
 }
 /** In the space of the stretcher itself, or about to be. */
 export const inGurney = (p: Vec3, g: { pos: Vec3; yaw: number; tilt?: number }): boolean =>

@@ -416,52 +416,6 @@
           "id": "call",
           "steps": [
             {
-              "who": "officer",
-              "say": "Police. Anybody home?"
-            },
-            {
-              "who": "driver",
-              "say": "In here.",
-              "acting": "hopeful"
-            }
-          ],
-          "next": "call_2"
-        },
-        {
-          "id": "call_2",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Where are you?",
-                "say": "Where are you?",
-                "acting": "driver:hopeful",
-                "next": "call_3"
-              },
-              {
-                "label": "I'm coming to you. Keep talking",
-                "say": "I'm coming to you. Keep talking",
-                "acting": "driver:exhausted",
-                "next": "call_2a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "call_2a",
-          "steps": [
-            {
-              "who": "driver",
-              "say": "What about?",
-              "acting": "exhausted"
-            }
-          ],
-          "next": "call_3"
-        },
-        {
-          "id": "call_3",
-          "steps": [
-            {
               "who": "driver",
               "say": "I'm down here. Watch the mail.",
               "acting": "sheepish, dreading@Watch the mail"

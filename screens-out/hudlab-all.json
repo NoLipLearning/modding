@@ -1,0 +1,60 @@
+[
+ {
+  "kind": "overlap",
+  "a": "Space jump / climb · at the wheel: handbrake (standing still: skip a radio line)",
+  "b": "Z",
+  "w": 6,
+  "h": 11,
+  "frames": 2,
+  "where": [
+   "traffic-stop 17.6s help x1",
+   "stuck-at-crossing 23.2s help x1",
+   "test-drive 17.6s help x1",
+   "case-chiefs-parking-spot 23.2s help x1",
+   "real-third-time-today 28.8s help x1"
+  ],
+  "n": 5
+ },
+ {
+  "kind": "overlap",
+  "a": "Space jump / climb · at the wheel: handbrake (standing still: skip a radio line)",
+  "b": "Not yet: the suspect isn't cuffed, helped or gone",
+  "w": 5,
+  "h": 17,
+  "frames": 2,
+  "where": [
+   "traffic-stop 17.6s help x1",
+   "stuck-at-crossing 23.2s help x1",
+   "test-drive 17.6s help x1",
+   "case-chiefs-parking-spot 23.2s help x1"
+  ],
+  "n": 4
+ },
+ {
+  "kind": "overlap",
+  "a": "Space jump / climb · at the wheel: handbrake (standing still: skip a radio line)",
+  "b": "Help has # seconds to reach you",
+  "w": 56,
+  "h": 5,
+  "frames": 3,
+  "where": [
+   "alley-prowler 28.8s help x1",
+   "aftermath-flip-flops 28.8s help x1",
+   "aftermath-gnomes 28.8s help x1",
+   "case-pump-three 23.2s help x1"
+  ],
+  "n": 4
+ },
+ {
+  "kind": "overlap",
+  "a": "Space jump / climb · at the wheel: handbrake (standing still: skip a radio line)",
+  "b": "Someone is getting you up…",
+  "w": 21,
+  "h": 5,
+  "frames": 1,
+  "where": [
+   "alley-prowler 45.6s help x1"
+  ],
+  "n": 1
+ }
+]

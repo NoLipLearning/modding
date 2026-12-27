@@ -776,7 +776,11 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         levelData = next;
         setWalls(next);
         if (extras && next !== onBase) {
-          extra = buildLevelView(next, maxAniso, scene, look, { ...extras, parent: base.root });
+          extra = buildLevelView(next, maxAniso, scene, look, {
+            ...extras,
+            parent: base.root,
+            lamps: base.lamps,
+          });
           extra.setShadowMapSize(shadow);
         }
         level = withExtras(base, extra);
@@ -1437,6 +1441,7 @@ function withExtras(base: LevelView, extra: LevelView | null): LevelView {
   return {
     scene: base.scene,
     root: base.root,
+    lamps: base.lamps,
     sedanDoor: extra.sedanDoor ?? base.sedanDoor,
     placeStopCar: extra.sedanDoor ? extra.placeStopCar : base.placeStopCar,
     breakGlass(broken) {
