@@ -32,7 +32,7 @@ const JUMPSUIT = { outfit: 'sweatshirt', top: 0xf07a22, bottom: 0xe06c1a } as co
 export const RESIDENTS: Record<string, Resident> = {
   // ---- the courthouse
   judge: {
-    look: woman({ skin: 0xe0b08a, top: 0x17171d, bottom: 0x17171d, hair: 0xe4e2dc, hairdo: 'bob', outfit: 'robe', glasses: true, old: true }),
+    look: woman({ skin: 0xe0b08a, top: 0x17171d, bottom: 0x17171d, hair: 0xe4e2dc, hairdo: 'bob', outfit: 'judge', glasses: true, old: true }),
     voice: 'unionRep',
     hear: 8,
     lines: {

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { everyRoom, quarterTurns, type Level } from '@ci/shared';
-import { Batch, BUILT_UP } from './batch';
+import { Batch, BUILT_UP, tiny } from './batch';
 import { ceilingOver } from './buildingDress';
 import { std } from './materials';
 
@@ -41,8 +41,16 @@ export function dressRooms(level: Level, root: THREE.Object3D): void {
     if (!m) mats.set(`g${c}`, (m = new THREE.MeshBasicMaterial({ color: c })));
     return m;
   };
-  const put = (m: THREE.Material, g: THREE.BufferGeometry, x: number, y: number, z: number, ry = 0) =>
-    batch.add(m, g, x, y, z, { ry });
+  /** `far`: the plainer shape that stands in for it past FAR. */
+  const put = (
+    m: THREE.Material,
+    g: THREE.BufferGeometry,
+    x: number,
+    y: number,
+    z: number,
+    ry = 0,
+    far?: THREE.BufferGeometry,
+  ) => batch.add(m, g, x, y, z, { ry, small: tiny(g), far });
   const hs = (x: number, z: number, k = 0) => {
     const v = Math.sin(x * 127.1 + z * 311.7 + k * 74.7) * 43758.5453;
     return v - Math.floor(v);
@@ -96,11 +104,15 @@ export function dressRooms(level: Level, root: THREE.Object3D): void {
     lift = 0,
   ) => {
     const p = at(r, u, T(r) + lift + d / 2);
-    put(m, new THREE.BoxGeometry(w, h, d), p.x, y, p.z, p.ry);
+    // No back: it is against the wall.
+    const g = new THREE.BoxGeometry(w, h, d);
+    g.setIndex([...g.index!.array].slice(0, -6));
+    put(m, g, p.x, y, p.z, p.ry);
   };
   const disc = (m: THREE.Material, r: Run, u: number, y: number, rad: number, d: number, lift = 0) => {
     const p = at(r, u, T(r) + lift + d / 2);
-    put(m, new THREE.CylinderGeometry(rad, rad, d, 16).rotateX(Math.PI / 2), p.x, y, p.z, p.ry);
+    const round = (sides: number) => new THREE.CylinderGeometry(rad, rad, d, sides).rotateX(Math.PI / 2);
+    put(m, round(16), p.x, y, p.z, p.ry, round(8));
   };
 
   const trimOf: Record<Theme, number> = { home: 0xe6e0d2, bar: 0x2e1c12, shop: 0x4a4d52, laundry: 0x6a7480 };
@@ -176,14 +188,11 @@ export function dressRooms(level: Level, root: THREE.Object3D): void {
       if (Math.min(w, d) < 1.4) continue;
       const H = ceilingOver(interior, a);
       if (th === 'home') {
-        put(M(0xd8d2c6, 0.6), new THREE.CylinderGeometry(0.2, 0.23, 0.035, 14), cx, H - 0.018, cz);
-        put(
-          warm,
-          new THREE.SphereGeometry(0.16, 12, 6, 0, Math.PI * 2, Math.PI / 2).scale(1, 0.55, 1),
-          cx,
-          H - 0.03,
-          cz,
-        );
+        const plate = (sides: number) => new THREE.CylinderGeometry(0.2, 0.23, 0.035, sides);
+        const dome = (round: number, rings: number) =>
+          new THREE.SphereGeometry(0.16, round, rings, 0, Math.PI * 2, Math.PI / 2).scale(1, 0.55, 1);
+        put(M(0xd8d2c6, 0.6), plate(14), cx, H - 0.018, cz, 0, plate(8));
+        put(warm, dome(12, 6), cx, H - 0.03, cz, 0, dome(8, 2));
         if (/living|bed|room/i.test(room.name) && !/bath/i.test(room.name) && Math.min(w, d) >= 2.8) {
           // In front of the couch where there is one, so the coffee table stands on it; else mid-room.
           const sofa = interior.furniture.find(

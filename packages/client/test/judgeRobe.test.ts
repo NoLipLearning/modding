@@ -1,5 +1,5 @@
 import { OUTFIT_WORDS } from '@ci/shared';
-import { rollLook } from '@ci/sim';
+import { RESIDENTS, rollLook } from '@ci/sim';
 import * as THREE from 'three';
 import { expect, it } from 'vitest';
 import { getBuilt, SEGMENTS, Slot, variantFor } from '../src/render/sculpt';
@@ -62,3 +62,5 @@ it('nobody in town rolls it by chance, and dispatch can say it', () => {
   for (let i = 0; i < 2000; i++) expect(rollLook(i, 'civ').outfit).not.toBe('judge');
   expect(OUTFIT_WORDS.judge).toMatch(/judge's robe/);
 });
+
+it('the courthouse judge wears it', () => expect(RESIDENTS.judge!.look.outfit).toBe('judge'));
