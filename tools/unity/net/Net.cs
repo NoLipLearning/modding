@@ -1,0 +1,111 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using Microsoft.ClearScript;
+using Microsoft.ClearScript.JavaScript;
+using Microsoft.ClearScript.V8;
+using PaidLeave;
+
+/// What Stage.cs would do with a picture; here nobody looks at it.
+public sealed class Host
+{
+    readonly string assets;
+    byte[] file;
+    public Host(string at) => assets = at;
+    public object Bytes(string name)
+    {
+        var at = Path.Combine(assets, Path.GetFileName(name));
+        if (!File.Exists(at)) at = Path.Combine(assets, "street", Path.GetFileName(name));
+        file = File.Exists(at) ? File.ReadAllBytes(at) : null;
+        return file == null ? null : new { length = file.Length };
+    }
+    public void Fill(string name, ITypedArray<byte> to) => to.Write(file, 0, (ulong)file.Length, 0);
+    public void Shape(int id, int kind, object at, object n, object uv, object c, int cSize, object index, object bone, object weight, object rest) { }
+    public void Parts(int id, string json) { }
+    public void Paint(int id, string json) { }
+    public void Picture(int id, int w, int h, object orders, string json) { }
+    public void Pixels(int id, object data) { }
+    public void Lips(int id, string job, object pcm, double hz) { }
+    public void Log(string s) => Console.WriteLine("# " + s.Replace("\n", " | "));
+}
+
+/// One player in the engine Unity uses, without Unity: 60 pictures a second, and told what to do line by line.
+/// In: a number, a tab and a bit of JavaScript. Out: the same number, a tab and its answer.
+///   net.dll <generated> <assets> [draw]         a player; `draw` also hands over the 3D, `slow`: 30 pictures
+///   net.dll <generated> <assets> again <again.js> <folder>   plays recorded calls again: does this computer count the same?
+public static class Program
+{
+    static readonly Stopwatch watch = Stopwatch.StartNew();
+    static double Now => watch.Elapsed.TotalSeconds;
+
+    public static int Main(string[] a)
+    {
+        using var js = new V8ScriptEngine();
+        using var net = new Sockets();
+        js.AddHostObject("host", new Host(a[1]));
+        js.Execute("globalThis.hosts = {}");
+        ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("net", net);
+        js.Execute("coop.js", File.ReadAllText(Path.Combine(a[0], "coop.js")));
+        dynamic coop = js.Global.GetProperty("coop"), stage = js.Global.GetProperty("stage"), play = js.Global.GetProperty("play");
+        if (a[2] == "again")
+        {
+            var play1 = (ScriptObject)js.Evaluate(File.ReadAllText(a[3]));
+            var off = 0;
+            foreach (var f in Directory.GetFiles(a[4], "*.json").OrderBy(x => x))
+            {
+                var from = Now;
+                var said = (string)play1.Invoke(false, File.ReadAllText(f));
+                if (!said.StartsWith("ok")) off++;
+                Console.WriteLine($"{said} ({Now - from:0.0} s)");
+            }
+            Console.WriteLine($"{off} different");
+            return off;
+        }
+        var draw = a.Contains("draw");
+        var pace = a.Contains("slow") ? 30.0 : 60.0;
+        var asked = new ConcurrentQueue<string>();
+        var gone = false;
+        new Thread(() =>
+        {
+            for (string s; (s = Console.ReadLine()) != null;) asked.Enqueue(s);
+            gone = true;
+        }) { IsBackground = true }.Start();
+        Console.WriteLine($"0\tready {watch.ElapsedMilliseconds}");
+        var took = new List<double>();
+        js.AddHostObject("times", new Func<string>(() =>
+        {
+            if (took.Count == 0) return "";
+            var t = took.OrderBy(x => x).ToList();
+            took.Clear();
+            return $"{t.Count} pictures, middle {t[t.Count / 2]:0.0} ms, slowest 1% {t[(int)(t.Count * 0.99)]:0.0}, worst {t[^1]:0}";
+        }));
+        for (double was = Now; !gone;)
+        {
+            while (asked.TryDequeue(out var s))
+            {
+                var cut = s.IndexOf('\t');
+                object said;
+                try { said = js.Evaluate(s[(cut + 1)..]); }
+                catch (ScriptEngineException e) { said = "FELL OVER " + e.ErrorDetails.Replace("\n", " | "); }
+                Console.WriteLine($"{s[..cut]}\t{(said is Undefined or VoidResult ? "" : said)}");
+            }
+            var now = Now;
+            try
+            {
+                if (!(bool)coop.on()) coop.wait(now);
+                else if (draw) stage.draw(now, now - was);
+                else play.frame(now, now - was);
+            }
+            catch (ScriptEngineException e) { Console.WriteLine("# FELL OVER " + e.ErrorDetails.Replace("\n", " | ")); }
+            took.Add((Now - now) * 1000);
+            was = now;
+            var left = 1 / pace - (Now - now);
+            if (left > 0) Thread.Sleep((int)Math.Ceiling(left * 1000));
+        }
+        return 0;
+    }
+}

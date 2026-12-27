@@ -65,6 +65,10 @@ export function restore(level: Level, incident: Incident, snap: Snapshot): World
   rngFx.setState(snap.rngFx);
   // `officer` and `officers[0]` are one object in a live world; JSON copies them apart.
   const officers = rest.officers?.length ? rest.officers : [rest.officer];
+  // So are where a medic goes and what their way with the stretcher was looked up for (emsCrew.ts, `withCot`): apart, they
+  // look for another way, and whoever just came back into the call is out of step with the server.
+  for (const m of rest.ems?.medics ?? [])
+    if (m.cot && m.goal && JSON.stringify(m.cot.goal) === JSON.stringify(m.goal)) m.cot.goal = m.goal;
   return {
     ...rest,
     cars: rest.cars ?? [],
