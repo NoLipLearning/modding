@@ -1,8 +1,9 @@
 // Whoever says something turns to the one they say it to (the animation test, Dec 27).
 import { expect, it } from 'vitest';
 import { chaosBot } from '../src/chaos';
-import { speakerNow } from '../src/dialogue/attention';
-import { createWorld, emptyInput, step, type World } from '../src/index';
+import { speakerNow, updateAttention } from '../src/dialogue/attention';
+import { addOfficer, createWorld, emptyInput, step, type World } from '../src/index';
+import { standClear } from '../src/personalSpace';
 import { personOf } from '../src/stage';
 import { parkedCar } from '../src/points';
 import { carPoint } from '../src/vehicle';
@@ -117,4 +118,50 @@ it('nobody lies down through the open door of the car', () => {
     if (sides.some((s) => s > 0) && sides.some((s) => s < 0)) worst = 1;
   }
   expect(worst, 'metres of him in the door').toBeLessThan(0.05);
+});
+
+// Walking along the car, they stood against the panel for as long as the door was open.
+it.each([1.3, 1.5, 1.7, 2])('they walk round the open car door, %s m out from the middle of the car', (x) => {
+  const inc = CATALOG.incidents.find((i) => i.id === 'traffic-stop')!;
+  const w = createWorld(CATALOG.levels[inc.level]!, inc, { seed: 2, driverMode: 'comply' });
+  const car = parkedCar(w)!;
+  const at = (z: number) => carPoint({ pos: car.pos, yaw: car.rotY ?? 0 }, { x, z });
+  w.driver.doorAngle = -1.05;
+  for (const [from, to] of [
+    [-1.5, 2.8],
+    [2.8, -1.5],
+  ] as const) {
+    const end = at(to);
+    Object.assign(w.driver, { state: 'standing', pos: at(from), path: [end], ragdoll: null });
+    let ticks = 0;
+    for (; ticks < 300; ticks++) {
+      const p = w.driver.pos;
+      const [dx, dz] = [end.x - p.x, end.z - p.z];
+      const d = Math.hypot(dx, dz);
+      if (d < 0.3) break;
+      Object.assign(p, { x: p.x + (dx / d) * 0.045, z: p.z + (dz / d) * 0.045 });
+      standClear(w);
+    }
+    expect(ticks / 30, `seconds from ${from} to ${to}`).toBeLessThan(5);
+  }
+});
+
+// In co-op they turned their back on the officer in front of them, to face the first one across the road.
+it('with two officers they answer the one who asked, or the nearest when that one is gone', () => {
+  const inc = CATALOG.incidents.find((i) => i.id === 'report-an-officer')!;
+  const w = createWorld(CATALOG.levels[inc.level]!, inc, { seed: 2, driverMode: 'comply' });
+  addOfficer(w, 'Unit 2');
+  const p = w.driver;
+  p.stage = { body: 'stand', arms: 'free', busy: false };
+  p.state = 'standing';
+  w.floor.heard = { who: 'officer' };
+  w.floor.now.talk = { ...w.floor.now.talk!, who: 'driver:driver:0', from: w.t, until: w.t + 3 };
+  Object.assign(w.officers[0]!.pos, { x: p.pos.x + 6, z: p.pos.z });
+  Object.assign(w.officers[1]!.pos, { x: p.pos.x - 2, z: p.pos.z });
+  w.floor.react.askedBy = 1;
+  updateAttention(w);
+  expect(p.stage.hears).toMatchObject({ x: p.pos.x - 2, says: true });
+  w.officers[1]!.away = true;
+  updateAttention(w);
+  expect(p.stage.hears).toMatchObject({ x: p.pos.x + 6, says: true });
 });

@@ -86,7 +86,7 @@ function wayOut(solids: readonly Aabb2[], p: Vec3, yaw: number): { x: number; z:
 
 /** People stand outside the edges a player is kept in: on a neighbour's side of a wall, say. */
 export const ANYWHERE = { minX: -Infinity, maxX: Infinity, minZ: -Infinity, maxZ: Infinity };
-type Placed = { pos: Vec3; yaw: number; stage?: { body?: string; move?: unknown } };
+type Placed = { pos: Vec3; yaw: number; path?: Vec3[]; stage?: { body?: string; move?: unknown } };
 
 /**
  * Nobody stands, kneels or lies in a wall, a table or the sofa they just got up from: whoever does takes a
@@ -250,6 +250,8 @@ function keepApart(world: World): void {
 
 /** The stopped car's front door: its hinge, how long it is, and from which angle it is open (car.ts draws it). */
 const CAR_DOOR = { x: 0.93, z: 0.85, w: 1.15, open: -0.3 };
+/** How near (m) to the open door somebody may stand. */
+const BY_DOOR = 0.08;
 /** From the hinge to the edge of that door while it stands open. */
 export function openCarDoor(world: World): readonly [Vec3, Vec3] | null {
   const a = world.driver.doorAngle;
@@ -261,10 +263,45 @@ export function openCarDoor(world: World): readonly [Vec3, Vec3] | null {
   const [x, z] = [CAR_DOOR.x - Math.sin(a) * CAR_DOOR.w, CAR_DOOR.z - Math.cos(a) * CAR_DOOR.w];
   return [at(CAR_DOOR.x, CAR_DOOR.z), at(x, z)];
 }
+/**
+ * On their way to the other side of the open door: along it to its free edge, and round that. True when they
+ * were in its way. Straight off it alone, they walked against it until somebody shut it.
+ */
+function roundCarDoor(world: World, p: Placed, [a, b]: readonly [Vec3, Vec3]): boolean {
+  const to = p.path?.[0];
+  if (!to) return false;
+  const l = Math.hypot(b.x - a.x, b.z - a.z);
+  const [ex, ez] = [(b.x - a.x) / l, (b.z - a.z) / l];
+  /** How far along the door from its hinge, and how far off it. */
+  const at = (q: Vec3) => {
+    const [x, z] = [q.x - a.x, q.z - a.z];
+    return [x * ex + z * ez, x * ez - z * ex] as const;
+  };
+  const [[u, off], [u1, off1]] = [at(p.pos), at(to)];
+  if (off * off1 >= 0) return false;
+  const through = u + ((u1 - u) * off) / (off - off1);
+  if (Math.abs(off) > BODY + 0.02 || u < -BODY || through < 0 || through > l + BODY) return false;
+  const side = off < 0 ? -1 : 1;
+  // Out along the door while beside it, then across past its edge.
+  const [along, across] = u < l + BODY ? [1, u < l ? BODY - Math.abs(off) : 0] : [0, -1];
+  const k = ASIDE * DT;
+  const n = across < 0 ? -k : Math.min(k, across);
+  const q = {
+    ...p.pos,
+    x: p.pos.x + ex * along * k + ez * n * side,
+    z: p.pos.z + ez * along * k - ex * n * side,
+  };
+  if (solidsNearPoint(geometryNow(world).solids, q.x, q.z, 1).some((s) => inside(s, q.x, q.z, BODY)))
+    return false;
+  Object.assign(p.pos, { x: q.x, z: q.z });
+  return true;
+}
+
 /** Out of that door, and nobody lies down through it: a quick step to the side of it they are on. */
 function offCarDoor(world: World, p: Placed, lying: boolean): void {
   const door = openCarDoor(world);
   if (!door || p.stage?.move) return;
+  if (!lying && roundCarDoor(world, p, door)) return;
   const [a, b] = door;
   const [lx, lz] = [b.x - a.x, b.z - a.z];
   const l2 = lx * lx + lz * lz;
@@ -273,12 +310,14 @@ function offCarDoor(world: World, p: Placed, lying: boolean): void {
   const l = Math.sqrt(l2);
   const [nx, nz] = [lz / l, -lx / l];
   const side = (p.pos.x - a.x) * nx + (p.pos.z - a.z) * nz < 0 ? -1 : 1;
+  // On their feet they may stand right by it, as whoever just got out does.
+  const room = lying ? BODY : BY_DOOR;
   let deep = 0;
   for (const k of lying ? [0, 0.5, 1, -0.5, -1] : [0]) {
     const [x, z] = [p.pos.x + Math.sin(p.yaw) * LYING * k - a.x, p.pos.z + Math.cos(p.yaw) * LYING * k - a.z];
     const t = (x * lx + z * lz) / l2;
     if (t < -0.15 || t > 1.15) continue;
-    deep = Math.max(deep, BODY - (x * nx + z * nz) * side);
+    deep = Math.max(deep, room - (x * nx + z * nz) * side);
   }
   if (deep <= 0) return;
   const far = Math.min(deep, ASIDE * DT) * side;
@@ -300,16 +339,21 @@ const FLOORED: readonly string[] = ['prone', 'cuffed'];
 export function standClear(world: World): void {
   letBy(world);
   if (!world.incident.real) keepApart(world);
+  for (const m of world.ems?.medics ?? [])
+    if (m.path.length && !m.gone && !m.seat && !m.up && !m.down && !m.hop) offCarDoor(world, m, false);
   for (const c of world.civilians) {
     if (
       c.fighter ||
-      c.path.length ||
       c.state === 'gone' ||
       c.state === 'down' ||
       world.bodies?.[c.id] ||
       onGurney(world, c.id)
     )
       continue;
+    if (c.path.length) {
+      offCarDoor(world, c, false);
+      continue;
+    }
     if (c.state === 'idle' && ON_IT.includes(c.stage?.body ?? '')) continue;
     stepOut(world, c, false);
     offCarDoor(world, c, false);
@@ -321,6 +365,7 @@ export function standClear(world: World): void {
     if (d.state === 'standing' && ON_IT.includes(d.stage?.body ?? '')) continue;
     const flat = FLOORED.includes(d.state) && !d.onFeet;
     stepOut(world, d, flat);
-    offCarDoor(world, d, flat);
+    // Reaching in, the door is right where they want to be.
+    if (d.state !== 'reaching') offCarDoor(world, d, flat);
   }
 }

@@ -45,6 +45,14 @@ export function speakerNow(world: World): string | undefined {
   return 'officer';
 }
 
+/** The officer they answer: whoever spoke to them last, or the nearest one when that one is gone. */
+function officerBy(world: World, at: Vec3): Vec3 | undefined {
+  const here = world.officers.filter((o) => o.alive && !o.away);
+  const asked = world.officers[world.floor.react.askedBy];
+  if (asked && here.includes(asked)) return asked.pos;
+  return here.map((o) => o.pos).sort((a, b) => dist2d(a, at) - dist2d(b, at))[0];
+}
+
 /** Once a tick, after everyone has moved: who looks at whom. */
 export function updateAttention(world: World): void {
   const now = speakerNow(world);
@@ -64,13 +72,14 @@ export function updateAttention(world: World): void {
     }
     if (s) delete s.hears;
     // Talking to the officer, on their feet: they turn to them, whatever the scene had them facing.
-    const o = world.officer.pos;
+    const o = officerBy(world, p.pos);
     if (
       id === who &&
       f.heard?.before === 'officer' &&
       s &&
       !(s.once?.to || s.look || s.shy || s.move || s.walk || SETTLED.includes(s.body)) &&
       free(p) &&
+      o &&
       dist2d(o, p.pos) < HEAR_M
     ) {
       delete s.gaze;
