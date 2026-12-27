@@ -187,6 +187,8 @@ A new line in the review needs a rule in `lies.ts` for when it would be untrue.
 - **Backs turned and people in one another**: `OUT=/tmp/facing SHARD=0/4 SEED=2 npx vitest run --config tools/motion/vitest.config.ts
 facing` (rules only, 55 calls, about 45 s in four shares) lists who talks with their back turned, who stands in whom, and when.
   Film what it finds with `--style chaos --twists random --mode random` and the same seed, or it is another call.
+- **People who stop, start, turn back or swerve in one tick**: `OUT=/tmp/turns SHARD=0/4 SEED=2 npx vitest run --config
+tools/motion/vitest.config.ts turns` (all four shards side by side: about 40 seconds). One line for each: call, what, who, when.
 - **Contact sheets** need the still server (`npx vite --config tools/motion/vite.still.mjs --port 5182`):
   `node tools/motion/sheets.mjs --out DIR` takes every call's opening from the eye and the side and one
   moment later on, then `python3 tools/motion/tile.py DIR OUTDIR` lays them out in labelled sheets.

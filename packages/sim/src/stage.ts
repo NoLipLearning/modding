@@ -39,6 +39,8 @@ export type StageBody = {
   arms: Arms;
   /** Still at it. Cleared when something stronger ends it (what they wear stays on). */
   busy: boolean;
+  /** What their body did until when, while it is on its way to what it does now. */
+  was?: { body: Body; at: number };
   /** Seat height (m). */
   h?: number;
   /** Who or what they are turned to. */
@@ -66,6 +68,8 @@ export type StageBody = {
   passing?: { base?: ExpressionCue['name'] };
   /** Watching whoever is talking (dialogue/attention.ts), not something the stage has them look at. */
   attends?: true;
+  /** And it is a noise they look for (`jolts.ts`). */
+  bang?: true;
   /** Where that is, for the shoulders (`turnToTalk`); `says`: they are the one talking, and to whom. */
   hears?: { x: number; z: number; says?: true };
   /** Small gestures on the words being said, and since when (beats.ts). */
@@ -209,6 +213,13 @@ function doIt(s: StageBody, d: string): void {
     s.body = d as Body;
     s.arms = 'free';
   }
+}
+
+/** Changes what the body does, and remembers what it did, so they get there by way of something (`between`). */
+function byWay(world: World, s: StageBody, change: () => void): void {
+  const was = s.body;
+  change();
+  if (s.body !== was) s.was = { body: was, at: world.t };
 }
 
 /** Does one act. Someone who isn't on this run (a bystander who didn't turn up) just doesn't. */
@@ -410,7 +421,7 @@ function move(world: World, p: Person, s: StageBody, act: PersonAct): void {
     else delete s.to;
   } else if (d === 'look') s.look = { to: act.to!, until: world.t + (act.secs ?? LOOK_S) };
   else if (d === 'walk') {
-    s.body = 'stand';
+    byWay(world, s, () => (s.body = 'stand'));
     delete s.once;
     delete s.to;
     s.walk = {
@@ -431,7 +442,7 @@ function move(world: World, p: Person, s: StageBody, act: PersonAct): void {
       ...(act.to ? { to: act.to } : {}),
     };
   else {
-    doIt(s, d);
+    byWay(world, s, () => doIt(s, d));
     delete s.walk;
     if (act.arms) s.arms = act.arms;
     if (act.to) s.to = act.to;
@@ -457,7 +468,7 @@ export function endDoing(world: World, p: Person, drop: boolean): void {
   s.busy = false;
   s.body = 'stand';
   s.arms = 'free';
-  for (const k of ['once', 'walk', 'look', 'move', 'to', 'shy', 'hidesBack', 'gaze', 'beats'] as const)
+  for (const k of ['once', 'walk', 'look', 'move', 'to', 'shy', 'hidesBack', 'gaze', 'beats', 'was'] as const)
     delete s[k];
   if (drop) putDown(world, p);
 }
@@ -626,7 +637,7 @@ function walking(world: World, p: Person, s: StageBody, speed: number, radius: n
   const to = placeOf(world, w.to);
   if (!to || dist2d(p.pos, to) <= w.stop) {
     delete s.walk;
-    if (w.then) doIt(s, w.then);
+    if (w.then) byWay(world, s, () => doIt(s, w.then!));
     if (to && w.stop > 0.35) s.to = w.to;
     return undefined;
   }
@@ -895,7 +906,39 @@ function bodyPose(world: World, p: Person, s: StageBody): number[] {
     if (s.once.do === 'salute') out[ix('spineX')]! -= 0.06;
     if (s.once.do === 'offer') out[ix('spineX')]! += 0.12;
   }
+  between(world, s, out);
   return out;
+}
+
+const LOW: readonly Body[] = ['sit', 'sitFloor', 'crouch', 'squat', 'kneelOne', 'sitCross', 'slouch', 'sitForward', 'lie']; // prettier-ignore
+/** How long somebody is on the way from one way of standing or sitting to another (s). */
+const BETWEEN_S = 0.75;
+/** What the body does on the way, added to where it is going, and where free arms go meanwhile. */
+type Between = { add: Partial<Record<PoseKey, number>>; arms: ArmAngles };
+const BETWEEN: Record<'up' | 'down' | 'on' | 'off', Between> = {
+  // Over their own feet and a push off the knees.
+  up: { add: { hipsRX: 0.22, spineX: 0.5, headX: -0.35 }, arms: [-0.75, 0.12, -0.35, -0.75, -0.12, -0.35] },
+  // Bent forward, a hand out behind for what they are about to land on.
+  down: { add: { hipsRX: 0.18, spineX: 0.42, headX: 0.2 }, arms: [0.75, 0.3, -0.2, -0.6, -0.1, -0.45] },
+  // A look round and a hand back for the wall, and then their weight on it.
+  on: { add: { spineX: 0.1, headX: 0.12, headY: -0.6, spineY: -0.3, kneeL: 0.2, hipLx: -0.1 }, arms: [0.1, 0.2, -0.3, 0.85, -0.3, -0.25] }, // prettier-ignore
+  // A shove off it with the shoulders and both hands.
+  off: { add: { hipsRX: 0.12, spineX: 0.3, headX: -0.1, kneeL: 0.15, kneeR: 0.15 }, arms: [0.6, 0.25, -0.6, 0.6, -0.25, -0.6] }, // prettier-ignore
+};
+/** On the way: nobody goes from standing to sitting like a lift. `since` is how long they have been at it (s). */
+export function onTheWay(was: Body, now: Body, since: number, out: number[], arms: boolean): void {
+  const u = since / BETWEEN_S;
+  const [from, to] = [LOW.includes(was), LOW.includes(now)];
+  if (u >= 1 || u < 0 || was === now || (from && to) || was === 'lie' || now === 'lie') return;
+  const b = BETWEEN[from ? 'up' : to ? 'down' : now === 'lean' ? 'on' : 'off'];
+  const k = Math.max(0, Math.sin(Math.PI * Math.min(1, u * 1.15))) ** 0.8;
+  for (const [key, v] of Object.entries(b.add)) out[ix(key as PoseKey)]! += v * k;
+  if (arms) ARM_KEYS.forEach((i, c) => (out[i]! += (b.arms[c]! - out[i]!) * k));
+}
+function between(world: World, s: StageBody, out: number[]): void {
+  if (!s.was) return;
+  onTheWay(s.was.body, s.body, world.t - s.was.at, out, s.arms === 'free' && !s.hold && !s.once);
+  if (world.t - s.was.at >= BETWEEN_S) delete s.was;
 }
 
 /** Arms that hold a pose for minutes are never dead still: the small motion of each. */

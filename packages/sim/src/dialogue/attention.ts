@@ -1,5 +1,6 @@
 import { dist2d, type BeatName, type FaceName, type SceneCause, type Vec3 } from '@ci/shared';
 import { actBeat, faceUntil, personOf, SETTLED } from '../stage';
+import { joltLook } from '../jolts';
 import { otherOf, talkingMedic } from '../others';
 import type { Civilian, Driver, World } from '../types';
 
@@ -69,8 +70,22 @@ export function updateAttention(world: World): void {
     if (s?.attends) {
       delete s.gaze;
       delete s.attends;
+      delete s.bang;
     }
     if (s) delete s.hears;
+    // Something banged, broke or fell over there: that first, whoever is talking.
+    const noise = joltLook(world, id);
+    if (noise && s?.gaze === undefined && !(s?.look || s?.shy || s?.move) && free(p)) {
+      const body = (p.stage ??= { body: 'stand', arms: 'free', busy: false });
+      body.gaze = noise;
+      body.attends = body.bang = true;
+      // His shoulders stay where the officer has them: which way a suspect stands is a rule, not a look.
+      // And in the middle of an answer it is a glance, not somebody turning their back on the officer.
+      const o = id === who && f.heard?.before === 'officer' ? officerBy(world, p.pos) : undefined;
+      if (o && dist2d(o, p.pos) < HEAR_M) body.hears = { x: o.x, z: o.z, says: true };
+      else if (!('temper' in p)) body.hears = { ...noise };
+      return;
+    }
     // Talking to the officer, on their feet: they turn to them, whatever the scene had them facing.
     const o = officerBy(world, p.pos);
     if (

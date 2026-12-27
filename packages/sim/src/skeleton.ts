@@ -115,6 +115,20 @@ const BASE: Record<PoseKey, number> = {
 /** A pose from the angles that differ from standing at rest. */
 export const pose = (o: Partial<Record<PoseKey, number>>): number[] => POSE_KEYS.map((k) => o[k] ?? BASE[k]);
 
+/** Shoulders and the sole of one shoe against a wall, the other leg taking the weight. */
+const ON_WALL = {
+  hipsRX: -0.1,
+  spineX: -0.08,
+  headX: 0.2,
+  hipLx: -0.3,
+  kneeL: 0.06,
+  hipRx: -0.36,
+  kneeR: 1.6,
+  shLx: 0.05,
+  shLz: 0.1,
+  elL: -0.25,
+};
+
 export const POSES = {
   idle: pose({}),
   browse: pose({ spineX: 0.14, headX: 0.18, headY: -0.2, elL: -0.45 }),
@@ -208,6 +222,9 @@ export const POSES = {
   /** A cigarette in the right hand: held low, and up at the mouth. */
   smoke: pose({ shRx: -0.35, shRz: -0.12, elR: -1.15, shLx: 0.05, headX: -0.04 }),
   drag: pose({ shRx: -0.62, shRz: 0.12, elR: -1.62, shLx: 0.05, headX: 0.06 }),
+  /** The same with their back and the sole of one shoe against a wall. */
+  leanSmoke: pose({ ...ON_WALL, shRx: -0.35, shRz: -0.12, elR: -1.15 }),
+  leanDrag: pose({ ...ON_WALL, shRx: -0.62, shRz: 0.12, elR: -1.62, headX: 0.24 }),
   holdPhone: pose({ shRx: -1.3, shRz: 0.2, elR: -0.5, shLx: -0.3, shLz: 0.35, elL: -1.0 }),
   aim: pose({
     shRx: -1.55,

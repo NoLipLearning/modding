@@ -322,6 +322,31 @@ export const BEAT_DEFS: Record<BeatName, Beat> = {
       [0.5, 0.24, 0],
     ],
   },
+  /** Jumps at a noise: knees give, head in, both hands come off whatever they were doing, open. */
+  startle: {
+    secs: 1.15,
+    hit: 0.1,
+    both: true,
+    lean: [[0.1, 0.24, 0, -0.12], [0.34, 0.14, 0, -0.07], [0.75, -0.06, 0, 0.02]], // prettier-ignore
+    arm: [[0.12, -0.62, -0.5, -1.35], [0.4, -0.5, -0.42, -1.15]], // prettier-ignore
+    legs: [[0.1, 0.34, 0], [0.4, 0.16, 0]], // prettier-ignore
+  },
+  /** Something goes off close by: down into the shoulders with both hands beside the head. */
+  duck: {
+    secs: 1.7,
+    hit: 0.12,
+    both: true,
+    lean: [[0.12, 0.42, 0, 0.3], [0.75, 0.36, 0.12, 0.26], [1.2, 0, -0.1, 0.06]], // prettier-ignore
+    arm: [[0.14, -1.45, -0.3, -2.0], [0.8, -1.4, -0.3, -1.95]], // prettier-ignore
+    legs: [[0.12, 0.62, 0], [0.8, 0.5, 0]], // prettier-ignore
+  },
+  /** A flat hand to a door, his weight behind it, and it stays on the door as that swings away. */
+  pushDoor: {
+    secs: 1.05,
+    hit: 0.16,
+    lean: [[0.16, 0.06, 0, 0.14], [0.45, 0.02, 0, 0.1]], // prettier-ignore
+    arm: [[0.16, -1.3, -0.05, -0.5], [0.3, -1.38, 0, -0.2], [0.55, -0.95, 0.12, -0.7]], // prettier-ignore
+  },
   twist: {
     secs: 1.7,
     hit: 0.36,

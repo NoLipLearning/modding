@@ -1101,6 +1101,8 @@ export type World = {
   shown?: Record<string, import('./shown').Shown>;
   /** Faces and gestures of everyone who is neither a suspect nor a bystander, by name (see `others.ts`). */
   acting?: Record<string, import('./others').OtherBody>;
+  /** Who jumped at which noise lately, and where they are looking for it (`jolts.ts`). */
+  jolts?: import('./jolts').Jolts;
   /** Pieces of the call's scene that acts have changed, by id. Replaced, never edited: frames share it. */
   pieces?: Readonly<Record<string, PieceState>>;
   /** Things people put down or dropped. Replaced, never edited. */

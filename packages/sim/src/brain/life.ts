@@ -67,6 +67,9 @@ export type LifeState = {
   t: number;
   /** Where to return to after stepping off (the point on the walk). */
   home?: { x: number; z: number };
+  /** Smoking against the wall beside the door (`Place.wall`), and up against it by now. */
+  wall?: true;
+  leans?: true;
   /** The walker they are chatting with. */
   chatWith?: number;
   /** Seconds before they will chat again / pick another goal / be wary again. */
@@ -159,6 +162,8 @@ export type Place = {
   needs: readonly Need[];
   acts: readonly Act[];
   dwell: readonly [number, number];
+  /** A bare bit of wall beside it to lean on with a cigarette, on their way in or out. */
+  wall?: { at: XZ; look: XZ };
   /** A bench or a stop: they sit or stand ON it, so its own collision does not stop them on the way in. */
   through?: boolean;
 };
@@ -175,6 +180,10 @@ function standOff(at: XZ, toward: XZ): XZ {
   const d = Math.hypot(dx, dz);
   return d < 0.01 ? at : { x: at.x + (dx / d) * 1.1, z: at.z + (dz / d) * 1.1 };
 }
+
+/** Where they lean: this far along from the middle of the door, and their feet this far off the wall (m). */
+const BESIDE = 1.7;
+const OFF_WALL = 0.34;
 
 const cache = new WeakMap<Level, Places>();
 
@@ -289,7 +298,21 @@ export function placesOf(level: Level): Places {
             ? { x: a.maxX, z: d }
             : { x: a.minX, z: d };
     const food = FOOD.test(b.sign ?? '');
+    // Beside the door, back to the front of the shop, whichever side has room.
+    const out = { x: Math.sign(spot.x - look.x), z: Math.sign(spot.z - look.z) };
+    const [lo, hi] = out.x ? [a.minZ, a.maxZ] : [a.minX, a.maxX];
+    const wall = [BESIDE, -BESIDE]
+      .filter((s) => d + s > lo + 0.5 && d + s < hi - 0.5)
+      .map((s) => {
+        const at = {
+          x: look.x + out.x * OFF_WALL + (out.x ? 0 : s),
+          z: look.z + out.z * OFF_WALL + (out.x ? s : 0),
+        };
+        return { at, look: { x: at.x + out.x * 6, z: at.z + out.z * 6 } };
+      })
+      .find((s) => clearLine(spot, s.at, levelGeometry(level).solids));
     add({
+      ...(wall ? { wall } : {}),
       kind: food ? 'food' : 'shop',
       spot,
       look,
@@ -493,7 +516,18 @@ export function wasHelped(world: World, w: Walker): boolean {
 /** The pose name the picture uses for a walker who is stopped for their own reasons (undefined: none). */
 export function lifePose(
   w: Walker,
-): 'seated' | 'holdPhone' | 'browse' | 'converse' | 'greet' | 'checkTime' | 'smoke' | 'drag' | undefined {
+):
+  | 'leanSmoke'
+  | 'leanDrag'
+  | 'seated'
+  | 'holdPhone'
+  | 'browse'
+  | 'converse'
+  | 'greet'
+  | 'checkTime'
+  | 'smoke'
+  | 'drag'
+  | undefined {
   const l = w.life;
   if (!l || w.down || w.react) return undefined;
   if (l.phase === 'wary' && l.act === 'greet' && l.t > 0.7) return 'greet';
@@ -501,6 +535,9 @@ export function lifePose(
   if (l.phase === 'report') return 'holdPhone';
   if (l.phase !== 'idle') return undefined;
   if (l.act === 'browse') return 'browse';
+  if (l.act === 'smoke' && l.leans) return l.t % 5.5 < 1.5 ? 'leanDrag' : 'leanSmoke';
+  // (On the way to the wall: walking.)
+  if (l.act === 'smoke' && l.wall) return undefined;
   if (l.act === 'smoke') return l.t % 5.5 < 1.5 ? 'drag' : 'smoke';
   if (l.act === 'wait' && l.t % 6 < 1.4) return 'checkTime';
   return l.act === 'sit' ? 'seated' : l.act === 'phone' ? 'holdPhone' : undefined;
@@ -962,19 +999,35 @@ export function lifeStep(world: World, w: Walker, wi: number): boolean {
         l.act = p.acts[Math.floor(rng.next() * p.acts.length)]!;
         l.t = p.dwell[0] + rng.next() * (p.dwell[1] - p.dwell[0]);
         l.rng = rng.state();
+        delete l.leans;
+        const { solids } = levelGeometry(world.level);
+        if (l.act === 'smoke' && p.wall && l.home && clearLine(p.wall.at, l.home, solids)) l.wall = true;
+        else delete l.wall;
       }
       return true;
     }
     case 'idle': {
       const p = placesOf(world.level).all[l.goal?.dest ?? -1];
       if (!p) return abandon(l);
+      const lean = l.act === 'smoke' && l.wall ? p.wall : undefined;
+      const spot = lean?.at ?? p.spot;
+      const off = Math.hypot(spot.x - w.pos.x, spot.z - w.pos.z);
       // Pushed off the spot (a car, a scare): step back to it before carrying on with the wait.
-      if (Math.hypot(p.spot.x - w.pos.x, p.spot.z - w.pos.z) > 1.2) {
+      if (off > (lean ? 3 : 1.2)) {
         l.phase = 'spur';
         return true;
       }
       l.t -= DT;
-      faceToward(w, p.look.x, p.look.z, 5);
+      // Over to the wall first; a cigarette goes down better with something to lean on.
+      if (lean && off > 0.06 && l.t > 0) {
+        delete l.leans;
+        stepTo(world, w, spot.x, spot.z, w.speed * 0.6);
+        return true;
+      }
+      const look = lean?.look ?? p.look;
+      faceToward(w, look.x, look.z, 5);
+      if (lean && Math.abs(wrapAngle(Math.atan2(look.x - w.pos.x, look.z - w.pos.z) - w.yaw)) < 0.3)
+        l.leans = true;
       if (l.t <= 0) {
         // Done: that need is met. Head back to the walk.
         const g = l.goal!;
@@ -983,6 +1036,8 @@ export function lifeStep(world: World, w: Walker, wi: number): boolean {
         l.last = g.dest;
         delete l.goal;
         delete l.act;
+        delete l.wall;
+        delete l.leans;
         l.phase = 'back';
         l.goalCool = 10 + (l.visits % 3) * 6;
       }

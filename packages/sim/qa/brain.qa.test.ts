@@ -155,6 +155,8 @@ describe('NPC brain (plan 16, N1)', () => {
     // and rng unchanged.)
     // (Seeds 1 and 3 re-recorded Dec 26: people wait on the path to a door and sit on the bench instead of standing in them, so
     // cars stop for them at other moments. With the old places in `life.ts` both are as before. Calls and rng unchanged.)
+    // (Seed 5 re-recorded Dec 27: somebody who smokes at a shop does it against the wall, not in front of the door, so cars stop for
+    // them at other moments. Without the wall it is as before. Calls and rng unchanged.)
     const GOLD: { calls: string[]; carsHash: number; rng: number }[] = [
       {
         calls: [
@@ -198,7 +200,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'case-influencer-hostage|1620049277|handedOff',
           'ride-along|135235241|handedOff',
         ],
-        carsHash: 3217386870,
+        carsHash: 264470210,
         rng: 688200572,
       },
     ];

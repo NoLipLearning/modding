@@ -223,7 +223,8 @@ const stageFrame = (s: StageBody | undefined, t: number) => ({
   ...(s?.hold ? { hold: heldAs(s, t) } : {}),
   ...(s?.wear?.length ? { wear: s.wear } : {}),
   ...(s?.gaze !== undefined ? { gaze: s.gaze } : {}),
-  ...(s?.attends ? { attends: true } : {}),
+  // Somebody who jumped at a noise really looks there, and not away again at once.
+  ...(s?.attends && !s.bang ? { attends: true } : {}),
   ...(s?.fingers && s.beats && t !== Infinity
     ? { fingers: s.fingers }
     : // Showing off his arms takes fists: with open hands it is somebody giving up.
