@@ -352,6 +352,7 @@ function hang(c: Canvas, [x, y, w, h]: Rect, size = 1): void {
     const words: string[] = [];
     for (const n of new Set(c.orders)) if (c.book.list[n] !== undefined) words[n] = word(c.book.list[n]!);
     host()!.Art(c.id, Float64Array.from(c.orders), Array.from(words, (s) => s ?? '').join('\u0001'), size);
+    hung++;
   }
   (ctx.drawImage as (from: unknown, ...a: number[]) => void)(c, x, y, w, h);
 }
@@ -800,6 +801,7 @@ let asked = false;
 let fresh = true;
 let boardWas = '';
 let boards = 0;
+let hung = 0;
 function start(on: Canvas, w: number, h: number, zoom: number): void {
   if (on.width !== w || on.height !== h) {
     on.width = w;
@@ -868,6 +870,8 @@ export function draw(
   ctx.restore();
   if (top) paint(top);
   ctx.restore();
+  // A page with the same orders is not painted again, and the pictures hung in it are not in its orders: this says so.
+  ctx.lineDashOffset = hung;
   for (const id of [...sent.keys()])
     if (!used.has(id)) {
       sent.delete(id);
