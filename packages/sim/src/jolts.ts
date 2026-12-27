@@ -233,7 +233,8 @@ export function updateJolts(world: World): void {
     const e = events[i]!;
     const n = noiseOf(world, e);
     // While somebody holds a take, only something really loud breaks it.
-    if (n && (n.loud > 1 || !holdStill(world))) hear(world, n, (people ??= listeners(world)));
+    // (A bang from nowhere, as some tests make them, is heard by nobody.)
+    if (n?.at && (n.loud > 1 || !holdStill(world))) hear(world, n, (people ??= listeners(world)));
   }
   for (const [who, l] of Object.entries(j.look)) {
     if (world.t >= l.until) delete j.look[who];

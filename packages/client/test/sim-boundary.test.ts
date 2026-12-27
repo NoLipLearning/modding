@@ -115,6 +115,7 @@ const ALLOWED = new Set([
   // plays the friend who takes the mouse and moves the officer, so it never runs on a co-op call.
   'rookieBot',
   // Pure: the pose of someone sitting, pointing and so on, for the picture sheet (preview/stage.ts).
+  'onTheWay',
   'posed',
   // Pure: how a medic holds themselves, for the same sheet; and the names of a pose's angles (a constant list).
   'medicPose',
