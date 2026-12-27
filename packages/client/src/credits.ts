@@ -146,6 +146,18 @@ export const CREDITS: readonly Credit[] = [
     licence: 'MIT',
     url: 'https://github.com/NVorbis/NVorbis',
   },
+  {
+    what: 'Speech to words (Moonshine Tiny)',
+    who: 'Useful Sensors',
+    licence: 'MIT',
+    url: 'https://huggingface.co/onnx-community/moonshine-tiny-ONNX',
+  },
+  {
+    what: 'Speech to words program (desktop)',
+    who: 'ONNX Runtime, Microsoft',
+    licence: 'MIT',
+    url: 'https://onnxruntime.ai',
+  },
 ];
 
 /** Made here, by us: no outside source. */
