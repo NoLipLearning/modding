@@ -3,11 +3,12 @@ import { readdirSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { bar, content } from './swap.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../..');
 const need = createRequire(join(root, 'x.js'));
 // The bundler comes along with tsx; npm does not always put it at the top.
-const { buildSync } = (() => {
+const { build } = (() => {
   try {
     return need('esbuild');
   } catch {
@@ -16,7 +17,7 @@ const { buildSync } = (() => {
 })();
 const out = resolve(here, '../generated');
 mkdirSync(out, { recursive: true });
-const bundle = (from, to) => buildSync({
+const bundle = (from, to, plugins = []) => build({
   entryPoints: [resolve(here, '../bridge', from)],
   bundle: true,
   charset: 'ascii',
@@ -27,14 +28,15 @@ const bundle = (from, to) => buildSync({
   format: 'iife',
   platform: 'neutral',
   mainFields: ['module', 'main'],
-  alias: { '@ci/shared': `${root}/packages/shared/src/index.ts`, '@ci/sim': `${root}/packages/sim/src/index.ts` },
+  plugins,
+  alias: { '@ci/director': `${root}/packages/director/src/index.ts`, '@ci/shared': `${root}/packages/shared/src/index.ts`, '@ci/sim': `${root}/packages/sim/src/index.ts` },
   nodePaths: [`${root}/node_modules`],
   outfile: `${out}/${to}`,
 });
-bundle('entry.ts', 'rules.js');
-bundle('lips.ts', 'lips.js');
-// Today's play.ts itself, in place of the first one (see docs/unity-play.md).
-bundle('play.ts', 'play.js');
+await bundle('entry.ts', 'rules.js');
+await bundle('lips.ts', 'lips.js');
+// Today's play.ts itself with the incident video, in place of the first one (see docs/unity-play.md).
+await bundle('video.ts', 'play.js', [content, bar]);
 const all = (dir) =>
   readdirSync(`${root}/content/${dir}`)
     .filter((f) => f.endsWith('.json'))

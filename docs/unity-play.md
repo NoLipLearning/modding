@@ -1,4 +1,4 @@
-# Today's `play.ts` inside Unity: the on-screen display and the sound
+# Today's `play.ts` inside Unity: the on-screen display, the sound and the incident video
 
 The answer to the big question in section 1 of the split proposal (`docs/unity-split.md`, PR 608): **yes, `createPlay` runs unchanged in the
 engine Unity uses.** Piece A, the on-screen display, is built on top of it. Everything was checked in the cloud with ClearScript's own V8 and
@@ -150,3 +150,87 @@ What is left:
   source (IRCAM) gives no clear terms. Bass was added back, because MIT's loudspeaker had little. Against Chromium with its own file: 0.21 decibels off
   on average in the traffic stop (99 of 100 within 3.0) and 0.20 in the grill call. Without the file, `Place.cs` falls back to plain left and right.
 - NVorbis 0.10.5, MIT licence.
+
+# Replays and the incident video (piece F)
+
+Today's own film player (`packages/client/src/video/player.ts`) runs unchanged: the narrated video with its cameras, chapters, captions, slow motion, 3D
+reconstruction, dashcam, security cameras, newspaper and end cards, and the best moments. It moves the same people a call does, so they, the camera, the
+words and the sound arrive in Unity the way they already do.
+
+| File                                                | What it does                                                                                                                       |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/unity/bridge/video.ts`                    | The door: `globalThis.video`. Now the start of the `play.js` bundle                                                                |
+| `packages/unity/bridge/videoBar.ts`                 | The buttons under the video, painted. In the browser they are a web page's (`ui/videoControls.ts`)                                 |
+| `packages/unity/Assets/Scripts/Video/VideoUnity.cs` | The only file of it that knows Unity: mouse, walls out of the way, blurred faces                                                   |
+| `packages/unity/build/swap.mjs`                     | Puts the painted buttons in the place of the web page's, and keeps the calls and maps in the bundle as text until one is asked for |
+| `tools/unity/play/video.mjs`, `videoPage.ts`        | The check                                                                                                                          |
+
+## What the Unity thread would change
+
+1. After `play.js` is loaded: `var video = new VideoUnity(js, street)`, with `street` the object that holds Unity's copy of the map.
+2. When a call is over: `video.Watch()`, or `video.Best()` for the best moments. `video.On` turns false by itself when the player leaves it.
+3. While `video.On`, every picture: `video.Point(mouse, down)`, then `stage.draw` as in a call, then `video.Show()` right after it. The mouse has to be
+   free. `video.Hot` says when to show the pointing hand. Keys go through `play.key` as always: Space, arrows, Escape.
+4. `Lens.shader`, only for players who turn on blurred faces: put this into `Hud.hlsl` (shaders are the Unity thread's, so it is not in there yet), and
+   `i.texcoord = Blurred(i.texcoord);` as the first step. `VideoUnity` sets both numbers. Only checked by reading.
+
+   ```hlsl
+   float4 _HudFace; // a face to blur: x, y, wide and high on the 1280x720 page
+   float _HudSquare; // how large the squares are; 0 while there is none
+   float2 Blurred(float2 uv)
+   {
+       if (_HudSquare <= 0 || _HudBox.x <= 0) return uv;
+       float2 at = (uv - 0.5) / _HudBox.xy + 0.5;
+       at = float2(at.x, 1 - at.y) * float2(1280, 720) - _HudFace.xy;
+       if (any(at < 0) || any(at > _HudFace.zw)) return uv;
+       at = (floor(at / _HudSquare) + 0.5) * _HudSquare + _HudFace.xy;
+       at = float2(at.x / 1280, 1 - at.y / 720);
+       return (at - 0.5) * _HudBox.xy + 0.5;
+   }
+   ```
+
+5. When a call on another map opens: `video.NewStreet()`.
+
+`play.load()` takes the calls and maps out of the bundle now and needs no `content.json`; giving it one does no harm.
+
+Good to know:
+
+- The walls the reconstruction takes away are found by the box they fill, because Unity's street is a copy of its own. A wall that was joined with others in
+  Unity stays where it is. That is the first thing to look at inside Unity.
+- The buttons sit a little lower than in the browser, where they cover the captions and the newspaper. Mark in, Mark out, Share clip and Record video are left
+  out, because saving a video file needs an encoder.
+- The newspaper asks for Georgia, which a Mac and a Windows PC both have. It is read from the computer, not shipped.
+
+## The check
+
+```bash
+node tools/unity/play/video.mjs                  # five calls: jumps, pauses, other cameras, blurred faces, and every button pressed
+node tools/unity/play/video.mjs bank-heist 60    # one call, 60 seconds of it with somebody hitting every key
+```
+
+It plays a call in ClearScript, watches its video there, gives the very same recording to the browser game's own player in Chromium, and compares picture by
+picture the camera, the lens, every word on the page and every sound that starts. `OUT=<folder>` keeps pictures of both.
+
+Results (Dec 27, a 4-core cloud machine): the traffic stop with its script and with random keys, the gas station robbery, the bank heist and the grill call.
+
+|                        |                                                                                                                         |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 30,000 pictures        | the same camera, lens and words in every one, blurred faces, dashcam, security cameras and reconstruction included      |
+| Sounds                 | the same ones, within a tenth of a second in three calls, 0.4 s in the grill call and 0.9 s in the bank heist           |
+| Opening a video        | 0.02 to 0.22 s, and 0.02 to 0.39 s for its first picture                                                                |
+| One picture            | 1.5 to 5 ms in the middle; a few of 0.25 to 0.4 s in the gas station, the bank and the grill call, cause not looked for |
+| Buttons                | every one pressed: pause, next highlight, back 5 s, jumping along the bar, cameras, watch again, exit, best moments     |
+| The four traffic stops | end the same as before                                                                                                  |
+
+Two kinds of sounds are left out of the comparison: ears ring "once at a time" by the sound card's clock, which Chromium does not keep in step here, and
+shell cases roll by dice. The newspaper was painted in Times here, because this machine has no Georgia.
+
+Seen in both, so a fault of today's game: "PAUSED" is painted over "FREEZE FRAME", and the red heading of the press release is smeared by its own outline.
+
+What is left:
+
+- **None of it has run inside Unity, and nobody has listened to it.**
+- Saving a clip as a file.
+- Watching together in co-op: the player already has it (`film().watchState()` and `followWatch()`), the co-op piece has to send it.
+- The report after a call and the list of a shift's calls are web pages in the browser game and belong to the menus. They only have to call `watch(n)` and `best()`.
+- `generated/coop.js` (piece D) is a bundle of its own. To have the video in it, import `./video` there and use the plugins of `build/swap.mjs`, as `rules.mjs` does.

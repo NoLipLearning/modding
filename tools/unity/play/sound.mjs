@@ -8,12 +8,13 @@
 // OUT=folder keeps both sounds: unity.wav and browser.wav.
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeLists } from '../../../packages/unity/build/sound.mjs';
+import { sources } from './sources.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../..');
@@ -23,22 +24,6 @@ const dotnet = process.env.DOTNET ?? 'dotnet';
 const out = process.env.OUT ? resolve(process.env.OUT) : mkdtempSync(join(tmpdir(), 'sound-'));
 const RATE = 48000;
 const run = (file, args) => execFileSync(file, args, { encoding: 'utf8', maxBuffer: 1 << 28 });
-
-/** Every recording by the name it has in Unity: which file of the browser game, from where, how long. */
-function sources(to) {
-  const json = (f) => JSON.parse(readFileSync(`${root}/${f}`, 'utf8'));
-  const all = {};
-  const trims = json('packages/client/public/voice/trim.json').clips;
-  for (const [id, file] of Object.entries(json('packages/client/public/voice/index.json').clips))
-    all[`${id}.ogg`] = [`voice/${file}`, ...(trims[id] ?? [0, 0]).slice(0, 2)];
-  const cut = json('packages/client/public/voice/castTrim.json');
-  for (const key of Object.keys(json('content/voices/cast.json').seconds))
-    all[`cast/${key}.ogg`] = [`voice/cast/${key}.m4a`, ...(cut[key] ?? [0, 0])];
-  for (const files of Object.values(json('packages/client/public/sfx/index.json').sounds))
-    for (const f of files) all[`sfx/${f.replace(/\.\w+$/, '.ogg')}`] = [`sfx/${f}`, 0, 0];
-  mkdirSync(to, { recursive: true });
-  writeFileSync(`${to}/from.json`, JSON.stringify(all));
-}
 
 /** In the page: the same orders for a real browser. */
 async function replay({ RATE, frames }) {

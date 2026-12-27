@@ -10,26 +10,28 @@ import { picture } from './entry';
 import { lipsDone, useWorkers } from './page';
 import * as stage from './stage';
 import type * as THREE from 'three';
-import { buildCatalog } from '@ci/shared';
 import { createWorld, emptyInput, isAsk, stateHash, type PlayerInput, type Shift, type World } from '@ci/sim';
+import { CATALOG } from '../../client/src/content';
 import { createPlay, type Play } from '../../client/src/play';
 import type { Coop } from '../../client/src/net/coop';
 import { createWorldViews, type WorldViews } from '../../client/src/views';
 import { DEFAULT_SETTINGS } from '../../client/src/settings';
 import type { GameRenderer } from '../../client/src/render/renderer';
 
-let cat: ReturnType<typeof buildCatalog>;
-let views: WorldViews | null = null;
+let cat: typeof CATALOG;
+export let views: WorldViews | null = null;
 let play: Play;
-let post: unknown = null;
+export let post: unknown = null;
 let log: PlayerInput[] = [];
 let told = 0;
 let over = false;
-const settings = { ...DEFAULT_SETTINGS };
+export const settings = { ...DEFAULT_SETTINGS };
+/** What fills the picture in place of the call: the incident video (video.ts), for as long as it runs. */
+export const instead: { frame: ((dt: number) => void) | null } = { frame: null };
 const learned = new Map<string, number>();
 
 /** The browser's painter of 3D pictures has nothing to do here: Unity draws. It only keeps what play.ts asked for. */
-const renderer = {
+export const renderer = {
   gl: { compile() {} },
   ctx: hud.ctx,
   exposure: 1.6,
@@ -84,6 +86,7 @@ export function open(w: World, coop: Coop | null = null, shift: Shift | null = n
   log = [];
   told = 0;
   over = false;
+  instead.frame = null;
   // A browser waits for a click before it makes a sound. Here the first call brings the sound with it.
   sound.begin(settings);
   if (shift) play.startShift(shift, coop);
@@ -95,9 +98,9 @@ export function open(w: World, coop: Coop | null = null, shift: Shift | null = n
 export const playing = (): Play => play;
 
 const door = {
-  load(json: string): void {
-    const c = JSON.parse(json);
-    cat = buildCatalog(c.levels, c.incidents);
+  /** Reads the calls and the maps. They came along with content.ts, so nothing has to be handed over any more. */
+  load(_json = ''): void {
+    cat = CATALOG;
   },
   calls: (): string => cat.incidents.map((i) => i.id).join(),
   /** The player's own choices, as the browser game saves them; only what differs from the usual. */
@@ -125,7 +128,8 @@ const door = {
   frame(now: number, dt: number): boolean {
     ring(now);
     sound.hear();
-    over = play.frame(dt);
+    if (instead.frame) instead.frame(dt);
+    else over = play.frame(dt);
     hud.hand();
     sound.send();
     return over;
