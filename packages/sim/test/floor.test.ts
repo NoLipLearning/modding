@@ -7,6 +7,7 @@ import {
   emptyInput,
   FLOOR_GAP,
   INTERRUPT_GRACE,
+  issueCommand,
   LIE_BEAT,
   lineSeconds,
   REMARK_KEEP,
@@ -122,6 +123,22 @@ describe('who has the floor', () => {
     heard(w, 0, true);
     const last = lines(w).at(-1)!;
     expect(last.t).toBeGreaterThanOrEqual(r!.t + r!.dur!);
+  });
+
+  test('dispatch does not say the ambulance is en route once the medics are standing there', () => {
+    const said = (lines: number) => {
+      const w = makeWorld({ driverMode: 'comply' });
+      run(w, 2);
+      for (let i = 0; i < lines; i++)
+        say(w, { type: 'radio', text: `Dispatch reads out line number ${i} of the plates.` });
+      issueCommand(w, 'ems');
+      run(w, 90);
+      expect(w.events.some((e) => e.type === 'emsArrived')).toBe(true);
+      return w.events.some((e) => e.type === 'radio' && /Medic 7 is en route/.test(e.text));
+    };
+    expect(said(1)).toBe(true);
+    // Ten lines take longer than the ambulance.
+    expect(said(10)).toBe(false);
   });
 
   test('a passing remark is said if a gap comes soon, and let go if it does not', () => {
