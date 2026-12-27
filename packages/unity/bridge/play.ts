@@ -10,8 +10,9 @@ import { lipsDone, useWorkers } from './page';
 import * as stage from './stage';
 import type * as THREE from 'three';
 import { buildCatalog } from '@ci/shared';
-import { createWorld, emptyInput, isAsk, stateHash, type PlayerInput, type World } from '@ci/sim';
+import { createWorld, emptyInput, isAsk, stateHash, type PlayerInput, type Shift, type World } from '@ci/sim';
 import { createPlay, type Play } from '../../client/src/play';
+import type { Coop } from '../../client/src/net/coop';
 import { createWorldViews, type WorldViews } from '../../client/src/views';
 import { DEFAULT_SETTINGS } from '../../client/src/settings';
 import type { GameRenderer } from '../../client/src/render/renderer';
@@ -44,6 +45,38 @@ const renderer = {
   },
 } as unknown as GameRenderer;
 
+/** Starts `w`, wherever it came from: a call by itself, a shift, or one played together with others. */
+export function open(w: World, coop: Coop | null = null, shift: Shift | null = null): void {
+  if (!views) {
+    views = createWorldViews(w.level, 8);
+    play = createPlay({
+      views,
+      renderer,
+      settings,
+      screen: screen as unknown as HTMLCanvasElement,
+      hints: {
+        enabled: () => settings.hints,
+        uses: (h) => learned.get(h) ?? 0,
+        use: (h) => void learned.set(h, (learned.get(h) ?? 0) + 1),
+      },
+    });
+    // What went into every tick, to play the same call again somewhere else.
+    const build = play.input.build;
+    play.input.build = () => {
+      const i = { ...build(), ...play.testInput };
+      log.push(i);
+      return i;
+    };
+  } else views.setLevel(w.level);
+  log = [];
+  told = 0;
+  over = false;
+  if (shift) play.startShift(shift, coop);
+  else play.start(w, coop);
+}
+/** The game `open` started. */
+export const playing = (): Play => play;
+
 const door = {
   load(json: string): void {
     const c = JSON.parse(json);
@@ -54,32 +87,7 @@ const door = {
   settings: (json: string): void => void Object.assign(settings, JSON.parse(json)),
   start(id: string, seed: number): void {
     const incident = cat.incidents.find((i) => i.id === id)!;
-    const w = createWorld(cat.levels[incident.level]!, incident, { seed, driverMode: 'random' });
-    if (!views) {
-      views = createWorldViews(w.level, 8);
-      play = createPlay({
-        views,
-        renderer,
-        settings,
-        screen: screen as unknown as HTMLCanvasElement,
-        hints: {
-          enabled: () => settings.hints,
-          uses: (h) => learned.get(h) ?? 0,
-          use: (h) => void learned.set(h, (learned.get(h) ?? 0) + 1),
-        },
-      });
-      // What went into every tick, to play the same call again somewhere else.
-      const build = play.input.build;
-      play.input.build = () => {
-        const i = { ...build(), ...play.testInput };
-        log.push(i);
-        return i;
-      };
-    } else views.setLevel(w.level);
-    log = [];
-    told = 0;
-    over = false;
-    play.start(w);
+    open(createWorld(cat.levels[incident.level]!, incident, { seed, driverMode: 'random' }));
   },
   ...hands,
   held,
