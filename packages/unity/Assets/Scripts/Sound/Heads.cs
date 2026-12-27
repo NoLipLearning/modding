@@ -1,5 +1,5 @@
 // After Chromium's hrtf_elevation.cc, hrtf_kernel.cc and fft_frame.cc (Copyright 2010 Google Inc., BSD licence).
-// The measurements are Chromium's composite.wav, out of IRCAM's Listen database. Both: see docs/unity-play.md.
+// The measurements are MIT's (Bill Gardner and Keith Martin, KEMAR, 1994), laid out by build/heads.mjs. See docs/unity-play.md.
 using System;
 using System.Threading.Tasks;
 
@@ -15,7 +15,7 @@ namespace PaidLeave
 
         static readonly int[] Top = { 90, 45, 60, 45, 75, 45, 60, 45, 75, 45, 60, 45, 75, 45, 60, 45, 75, 45, 60, 45, 75, 45, 60, 45 };
 
-        /// `wav`: composite.wav, 24 directions by 10 heights by 256 samples, two ears, 16 bits, 44100 a second.
+        /// `wav`: hrtf.wav, 24 directions by 10 heights by 256 samples, two ears, 16 bits, 44100 a second.
         public Heads(byte[] wav, double rate)
         {
             var from = wav.Length - 240 * 256 * 4;

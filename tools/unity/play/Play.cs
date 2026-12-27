@@ -124,7 +124,7 @@ public static class Program
         }
         play.InvokeMethod("load", File.ReadAllText(Path.Combine(a[0], "content.json")));
         Console.WriteLine($"# loaded in {watch.ElapsedMilliseconds} ms");
-        if (why != null) { js.BeginCpuProfile("play", V8CpuProfileFlags.EnableSampleCollection); began = watch.Elapsed.TotalMilliseconds; }
+        if (why != null) { began = watch.Elapsed.TotalMilliseconds; js.BeginCpuProfile("play", V8CpuProfileFlags.EnableSampleCollection); }
         if (a[2] == "keys") Keys(double.Parse(a[3]), a[4], a.Length > 5 ? a[5] : null);
         else Script(int.Parse(a[3]), a.Contains("draw"));
         if (why != null) File.WriteAllText(why, $"{{\"slow\":{JsonSerializer.Serialize(spans)},\"profile\":{js.EndCpuProfile("play").ToJson()}}}");
@@ -255,7 +255,7 @@ public sealed class SoundCheck
     public SoundCheck(string folder, string pub, string heads, string to)
     {
         if (to != "") Directory.CreateDirectory((this.to = to) + "/pcm");
-        Card = new SoundCard(folder, 48000, File.ReadAllBytes(heads)) { Patient = true };
+        Card = new SoundCard(folder, 48000, File.ReadAllBytes(heads)) { Patient = Environment.GetEnvironmentVariable("SLOW") == null };
         Card.Warm.Wait();
         Card.Mixer.Log = s => Console.WriteLine("# " + s);
         Console.WriteLine($"# directions and tones ready");

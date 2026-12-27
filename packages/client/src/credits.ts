@@ -128,6 +128,24 @@ export const CREDITS: readonly Credit[] = [
     licence: 'MIT and others',
     url: 'https://www.electronjs.org',
   },
+  {
+    what: 'Sound methods (desktop)',
+    who: 'The Chromium Authors',
+    licence: 'BSD 3-Clause',
+    url: 'https://www.chromium.org',
+  },
+  {
+    what: 'Sound directions (desktop)',
+    who: 'Bill Gardner and Keith Martin, MIT Media Lab',
+    licence: 'Free to use with credit',
+    url: 'https://sound.media.mit.edu/resources/KEMAR.html',
+  },
+  {
+    what: 'Sound file reader (desktop)',
+    who: 'NVorbis authors',
+    licence: 'MIT',
+    url: 'https://github.com/NVorbis/NVorbis',
+  },
 ];
 
 /** Made here, by us: no outside source. */

@@ -46,6 +46,18 @@ const renderer = {
   },
 } as unknown as GameRenderer;
 
+/**
+ * Makes everybody who is here or may still turn up (medics, dog, firefighters, ambulance, big heads) while the call
+ * opens. A browser does this in a worker and at the first tick, where it builds its shaders; Unity has no such
+ * worker, so without this the picture stops at the first tick and again when the medics walk in.
+ */
+function ahead(w: World, v: WorldViews): void {
+  const looks = [v.driver, ...v.extras, ...v.civilians].map((h) => h.look());
+  v.readyForAnything();
+  while (v.prewarmShapes(looks));
+  if (w.incident.trip) while (v.prewarmBig(looks));
+}
+
 /** Starts `w`, wherever it came from: a call by itself, a shift, or one played together with others. */
 export function open(w: World, coop: Coop | null = null, shift: Shift | null = null): void {
   if (!views) {
@@ -76,6 +88,7 @@ export function open(w: World, coop: Coop | null = null, shift: Shift | null = n
   sound.begin(settings);
   if (shift) play.startShift(shift, coop);
   else play.start(w, coop);
+  ahead(w, views);
   sound.scene('world');
 }
 /** The game `open` started. */

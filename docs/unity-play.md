@@ -59,14 +59,20 @@ Results (Dec 27, a 4-core cloud machine):
 | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Traffic stop, seeds 7, 8, 11, 12      | `44dd91bd`, `f0569a9f`, `4a51b1b7`, `321fc411`: the same as the plain rules                                                                                 |
 | Every call, 14 seconds of random keys | 55 of 55 the same (22,186 ticks)                                                                                                                            |
-| Opening                               | the engine 0.3 s, the first call 1.4 s, the next ones under 0.1 s                                                                                           |
+| Opening                               | the engine 0.3 s, the first call 2.9 s, the next ones about 0.1 s                                                                                           |
 | One picture, with the 3D handed over  | 2.4 to 3.0 ms in the middle, the slowest 1 in 100 4 to 9 ms                                                                                                 |
 | Painting the display at 1920x1080     | 13.6 ms in the middle on the side thread, and only when something changed (2,985 of 14,400 pictures)                                                        |
 | Display against Chromium              | 123 pictures: 1.4 to 1.8% of the painted dots off on average, 4.4% at most, all at the thin edges of letters; the furthest line of text half a dot too wide |
 
 What is left:
 
-- **One long picture (0.2 to 0.4 s) at the first tick on most maps.** That is the known cost of checking walk lines (`walksOf`), and the browser game has it too.
+- **One picture of 0.13 to 0.19 s at the first tick of a call** (it was 0.3 to 0.7 s). The rest of it is code that runs for the first time. Three things went:
+  - `walksOf` and `coverPoints` (a robber looking for cover, 0.14 s in the middle of the bank heist) compared every spot with every wall of the map. Now
+    only with what is beside it. The walks, the cover spots and the state after 15 seconds are the same as before in all 55 calls.
+  - The dog, the ambulance, the medics and the big heads were made when they were needed, because Unity has no worker that makes them ahead.
+    `ahead()` in `bridge/play.ts` makes them while the call opens. The first call therefore opens in 2.9 s and not 1.2 s; later ones in about 0.1 s.
+    The 0.3 s stop when the medics walk in is gone with it.
+- **The big heads.**
   `grill-incident` had one of 1.2 s more: the powder gave twenty people their big head in one picture. They now swell one after another, and only who
   is there to be seen (`render/swell.ts`); the longest left of it is 0.14 s. The browser game still has it.
 - The big red "injured" glow is the slowest thing to paint. The display then comes a picture or two later; the game itself does not wait.
@@ -138,6 +144,9 @@ What is left:
 
 - `Knob.cs`, `Squeeze.cs`, `Place.cs`, `Room.cs`, `Filter.cs`, `Tone.cs` and the playing of recordings in `Mixer.cs` follow Chromium's Web Audio (Blink,
   `third_party/blink/renderer`), BSD licence: "Copyright (C) 2010, Google Inc. / The Chromium Authors". Its notice has to be in the finished game's credits.
-- `hrtf.wav` is Chromium's `composite.wav`, made from IRCAM's Listen measurements. It ships in every Chrome. IRCAM's own terms were **not** found and read, so
-  check them before the game is sold. Without the file, `Place.cs` falls back to plain left and right.
+- `hrtf.wav` is made by `build/heads.mjs` from MIT's measurements of a KEMAR dummy head (Bill Gardner and Keith Martin, MIT Media Lab, 1994). Their page says
+  "provided free with no restrictions on use, provided the authors are cited when the data is used in any research or commercial application"
+  (https://sound.media.mit.edu/resources/KEMAR.html, read Dec 27). They are on the credits screen. It took the place of Chromium's own file, whose
+  source (IRCAM) gives no clear terms. Bass was added back, because MIT's loudspeaker had little. Against Chromium with its own file: 0.21 decibels off
+  on average in the traffic stop (99 of 100 within 3.0) and 0.20 in the grill call. Without the file, `Place.cs` falls back to plain left and right.
 - NVorbis 0.10.5, MIT licence.
