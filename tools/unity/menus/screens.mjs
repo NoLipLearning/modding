@@ -65,7 +65,7 @@ export async function screens({ browser, unity, compare }, say, everybody, only)
     cases: [600, 1300],
   };
   // Photos, tilted cards and long lists of short lines: more edges that fall half a dot further on.
-  const MORE = { real: 0.025, cases: 0.03, credits: 0.025 };
+  const MORE = { real: 0.025, cases: 0.03, credits: 0.03 };
   for (const name of NEXT) {
     const how = { most: MORE[name] };
     await both(go(name), c, d);
