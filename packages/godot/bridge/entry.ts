@@ -60,7 +60,14 @@ function clips(voice: string, text: string, take = 1, slot?: string): string[] {
   return out;
 }
 
-type Say = { who: string; text: string; clips: string[]; at: 'radio' | 'officer' | 'driver'; dur: number; loud: number };
+type Say = {
+  who: string;
+  text: string;
+  clips: string[];
+  at: 'radio' | 'officer' | 'driver';
+  dur: number;
+  loud: number;
+};
 
 function said(w: World, e: SimEvent): Say | null {
   const persona = w.driver.personality?.id;
@@ -80,7 +87,10 @@ function said(w: World, e: SimEvent): Say | null {
       return line('You', 'officer', 'officer', e.text, e);
     case 'speak':
       if (e.who === 'dispatch') return line('Dispatch', 'dispatch', 'radio', e.text, e);
-      if (e.who === 'driver') return w.driver.hp > 0 ? line(w.incident.roles.driver.label, 'driver', 'driver', e.text, e) : null;
+      if (e.who === 'driver')
+        return w.driver.hp > 0
+          ? line(w.incident.roles.driver.label ?? 'Driver', 'driver', 'driver', e.text, e)
+          : null;
       if (e.who === 'officer') return line('You', 'officer', 'officer', e.text, e);
       return line(e.who, e.who, 'driver', e.text, e);
     default:
@@ -140,8 +150,12 @@ function picture(w: World, events: SimEvent[]) {
     goals: (w.incident.objectives ?? []).map((g, i) => [g.text, w.mission.objectives[i]]),
     say: events.map((e) => said(w, e)).filter(Boolean),
     events: events.map((e) => e.type),
-    taser: events.filter((e) => e.type === 'taser').map((e) => [e.hit, e.a.x, e.a.y, e.a.z, e.b.x, e.b.y, e.b.z]),
-    shots: events.filter((e) => e.type === 'shot' && !!e.a).map((e) => [e.a.x, e.a.y, e.a.z, e.b.x, e.b.y, e.b.z]),
+    taser: events
+      .filter((e) => e.type === 'taser')
+      .map((e) => [e.hit, e.a.x, e.a.y, e.a.z, e.b.x, e.b.y, e.b.z]),
+    shots: events
+      .filter((e) => e.type === 'shot' && !!e.a)
+      .map((e) => [e.a.x, e.a.y, e.a.z, e.b.x, e.b.y, e.b.z]),
     ended: w.mission.ended,
   };
 }
@@ -167,7 +181,10 @@ const rules = {
     world = createWorld(cat.levels[incident.level]!, incident, { seed, driverMode: 'random' });
     log = [];
     look = 0;
-    return JSON.stringify({ driver: world.driver.personality?.id, slot: suspectSlot(id, 0, world.driver.personality?.id) });
+    return JSON.stringify({
+      driver: world.driver.personality?.id,
+      slot: suspectSlot(id, 0, world.driver.personality?.id),
+    });
   },
   /** One thirtieth of a second. */
   tick(json: string): string {

@@ -1,8 +1,10 @@
 // The same sky as packages/client/src/render/sky.ts, in Godot's words.
 shader_type sky;
-uniform vec3 uZenith : source_color;uniform vec3 uHorizon : source_color;uniform vec3 uGlow : source_color;uniform vec3 uRidge : source_color;uniform vec3 uMoon : source_color;uniform vec3 uCloud : source_color;uniform vec3 uMoonDir;
+uniform vec3 uZenith;uniform vec3 uHorizon;uniform vec3 uGlow;uniform vec3 uRidge;uniform vec3 uMoon;uniform vec3 uCloud;uniform vec3 uMoonDir;
 uniform float uStars;uniform float uMoonGain;uniform float uSun;uniform float uClouds;uniform float uLit;uniform float uTime;
 
+vec3 lin(vec3 c) { return mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, lessThan(c, vec3(0.04045))); }
+vec3 enc(vec3 c) { return mix(1.055 * pow(max(c, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, c * 12.92, lessThan(c, vec3(0.0031308))); }
 float hash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
 float hash1(float x) { return fract(sin(x * 91.7) * 43758.5453); }
 // Both noises start again after laps cells, so a pattern that goes round the whole sky meets itself without a cut.
@@ -67,6 +69,6 @@ void sky() {
     }
     col = rc;
   }
-  COLOR = col;
+  COLOR = enc(col);
   
 }

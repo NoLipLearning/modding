@@ -30,7 +30,7 @@ public partial class Game : Node3D
 
     JsonElement view;
     Vector3 eyeWas, eyeNow;
-    float doorWas, doorNow, yaw, pitch, raise, stride;
+    float doorWas, doorNow, doorDrawn, yaw, pitch, raise, stride;
     double left, clock, endedAt = -1;
     int seed, tick, pick;
     bool begun;
@@ -62,6 +62,10 @@ public partial class Game : Node3D
         Begin();
         if (actor == null) hud.Title(true);
         else begun = true;
+        // A film may start later in the same call, so that long ones can be recorded in parts.
+        foreach (var a in args)
+            if (a.StartsWith("--from="))
+                for (clock = int.Parse(a[7..]) * Tick; tick < clock / Tick;) Step();
     }
 
     void BuildPlace()
@@ -84,7 +88,7 @@ public partial class Game : Node3D
             }
             else if (type == "DirectionalLight")
             {
-                var moon = new DirectionalLight3D { LightColor = color, LightEnergy = power * Mathf.Pi };
+                var moon = new DirectionalLight3D { LightColor = color, LightEnergy = power };
                 AddChild(moon);
                 moon.LookAtFromPosition(new(at[0], at[1], at[2]), Vector3.Zero);
             }
@@ -96,14 +100,14 @@ public partial class Game : Node3D
         patrol.Position = new(-4.4f, 0, -3);
         for (var i = 0; i < 2; i++)
             patrol.AddChild(bar[i] = new OmniLight3D { Position = new(i == 0 ? 0.3f : -0.3f, 1.95f, -0.2f), LightColor = i == 0 ? Hex(0x2a50ff) : Hex(0xff2020), OmniRange = 26, OmniAttenuation = 2 });
-        var heads = new SpotLight3D { Position = new(0, 0.8f, 2.3f), RotationDegrees = new(-4, 180, 0), LightColor = Hex(0xfff4e0), LightEnergy = 230, SpotRange = 45, SpotAngle = 32, SpotAttenuation = 2 };
+        var heads = new SpotLight3D { Position = new(0, 0.8f, 2.3f), RotationDegrees = new(-4, 180, 0), LightColor = Hex(0xfff4e0), LightEnergy = 90, SpotRange = 45, SpotAngle = 32, SpotAttenuation = 2 };
         patrol.AddChild(heads);
         var car = Model("car");
         car.Position = new(-4.6f, 0, 7);
         door = (Node3D)car.FindChild("door", true, false);
 
         var sky = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/sky.gdshader") };
-        foreach (var (n, c) in new[] { ("uZenith", 0x03050f), ("uHorizon", 0x131a33), ("uGlow", 0x46302f), ("uRidge", 0x080b18), ("uMoon", 0xdfe6ff), ("uCloud", 0xffffff) }) sky.SetShaderParameter(n, Hex(c));
+        foreach (var (n, c) in new[] { ("uZenith", 0x03050f), ("uHorizon", 0x131a33), ("uGlow", 0x46302f), ("uRidge", 0x080b18), ("uMoon", 0xdfe6ff), ("uCloud", 0xffffff) }) sky.SetShaderParameter(n, Look.Linear(Hex(c)));
         foreach (var (n, v) in new[] { ("uStars", 1f), ("uMoonGain", 1f), ("uSun", 0f), ("uClouds", 0f), ("uLit", 1f), ("uTime", 0f) }) sky.SetShaderParameter(n, v);
         var dir = new Vector3(-30, 40, -20).Normalized();
         dir.Y = Math.Min(dir.Y, 0.42f);
@@ -116,18 +120,15 @@ public partial class Game : Node3D
                 Sky = new Sky { SkyMaterial = sky, ProcessMode = Sky.ProcessModeEnum.Quality, RadianceSize = Sky.RadianceSizeEnum.Size32 },
                 AmbientLightSource = Godot.Environment.AmbientSource.Disabled,
                 ReflectedLightSource = Godot.Environment.ReflectionSource.Disabled,
-                TonemapMode = Godot.Environment.ToneMapper.Aces,
-                TonemapExposure = 1.7f,
-                TonemapWhite = 4,
-                GlowEnabled = true,
-                GlowIntensity = 0.5f,
-                GlowHdrThreshold = 0.9f,
+                // The lens (lens.gdshader) does the rest, so nothing may burn out before it gets there.
+                TonemapMode = Godot.Environment.ToneMapper.Linear,
+                TonemapExposure = 1,
             },
         });
 
         AddChild(camera = new Camera3D { Fov = 74, Near = 0.03f, Far = 400, RotationOrder = EulerOrder.Yxz, KeepAspect = Camera3D.KeepAspectEnum.Height });
-        camera.AddChild(torch = new SpotLight3D { Position = new(0.08f, -0.1f, -0.62f), LightColor = Hex(0xf2f4ff), LightEnergy = 9, SpotRange = 30, SpotAngle = 20.6f, SpotAttenuation = 1.25f, SpotAngleAttenuation = 0.6f, ShadowEnabled = true, ShadowBias = 0.03f });
-        camera.AddChild(spill = new SpotLight3D { Position = torch.Position, LightColor = Hex(0xe6ebff), LightEnergy = 3, SpotRange = 16, SpotAngle = 45.8f, SpotAttenuation = 1.25f });
+        camera.AddChild(torch = new SpotLight3D { Position = new(0.08f, -0.1f, -0.62f), LightColor = Hex(0xf2f4ff), LightEnergy = 2.6f, SpotRange = 30, SpotAngle = 20.6f, SpotAttenuation = 1.25f, SpotAngleAttenuation = 0.6f, ShadowEnabled = true, ShadowBias = 0.03f });
+        camera.AddChild(spill = new SpotLight3D { Position = torch.Position, LightColor = Hex(0xe6ebff), LightEnergy = 1.6f, SpotRange = 16, SpotAngle = 45.8f, SpotAttenuation = 1.25f });
         camera.AddChild(taser = Model("taser", false));
         camera.AddChild(new MeshInstance3D { Mesh = new QuadMesh { Size = Vector2.One }, ExtraCullMargin = 16000, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, MaterialOverride = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/ink.gdshader"), RenderPriority = 100 } });
     }
@@ -278,12 +279,37 @@ public partial class Game : Node3D
         lens.SetShaderParameter("zap", 1f);
         for (var i = 0; i < 2; i++)
         {
-            var wire = new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.004f, BottomRadius = 0.004f, Height = 1, RadialSegments = 5, Rings = 0 }, MaterialOverride = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = i == 0 ? new(0.75f, 0.9f, 1) : new(1, 0.85f, 0.4f) }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+            var wire = new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.0016f, BottomRadius = 0.0016f, Height = 1, RadialSegments = 5, Rings = 0 }, MaterialOverride = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = i == 0 ? new(0.75f, 0.9f, 1) : new(1, 0.85f, 0.4f) }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
             wire.SetMeta("end", to);
             AddChild(wire);
             wires.Add((wire, clock + 5));
         }
         raise = 1.6f;
+    }
+
+    /// <summary>The rules let him stand right against his open door, so its panel cut through him. Drawn only: his body pushes it further open, just enough.</summary>
+    float PushedDoor(float rule, float dt)
+    {
+        const float Long = 1.15f, Room = 0.32f, Widest = -1.8f;
+        if (rule > -0.3f) return doorDrawn = rule;
+        float Clear(float a)
+        {
+            var hinge = new Vector2(door.GlobalPosition.X, door.GlobalPosition.Z);
+            var edge = hinge - new Vector2(MathF.Sin(a), MathF.Cos(a)) * Long;
+            var least = 9f;
+            foreach (var part in parts)
+            {
+                var at = part.GlobalPosition;
+                if (at.Y > 1.5f) continue;
+                var p = new Vector2(at.X, at.Z);
+                least = Math.Min(least, p.DistanceTo(Geometry2D.GetClosestPointToSegment(p, hinge, edge)));
+            }
+            return least;
+        }
+        var (want, best) = (rule, Clear(rule));
+        for (var a = rule - 0.1f; best < Room && a >= Widest; a -= 0.1f)
+            if (Clear(a) is var c && c > best) (want, best) = (a, c);
+        return doorDrawn = Mathf.MoveToward(doorDrawn, want, 4 * dt);
     }
 
     public override void _Process(double dt)
@@ -304,7 +330,7 @@ public partial class Game : Node3D
             var t = was[i].InterpolateWith(now[i], k);
             parts[i].GlobalTransform = new Transform3D(t.Basis.Orthonormalized().Scaled(Vector3.One * BodyScale), t.Origin);
         }
-        door.Rotation = new(0, Mathf.Lerp(doorWas, doorNow, k), 0);
+        door.Rotation = new(0, PushedDoor(Mathf.Lerp(doorWas, doorNow, k), (float)dt), 0);
 
         var walk = view.GetProperty("speed").GetSingle();
         stride += walk * (float)dt * 4.1f;

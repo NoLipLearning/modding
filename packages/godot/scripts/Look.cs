@@ -26,18 +26,22 @@ uniform sampler2D picture : source_color, filter_linear_mipmap_anisotropic, hint
 uniform vec4 glow : source_color = vec4(0.0,0.0,0.0,1.0);
 uniform float glow_by = 0.0;
 uniform vec3 sky; uniform vec3 ground; uniform float hemi; uniform vec3 haze; uniform float haze_by;
+// This renderer wants colours as a screen shows them, adds the light up in true amounts, and never converts
+// source_color by itself. Colours painted on the points (COLOR) are true amounts already.
+vec3 lin(vec3 c) {{ return mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, lessThan(c, vec3(0.04045))); }}
+vec3 enc(vec3 c) {{ return mix(1.055 * pow(max(c, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, c * 12.92, lessThan(c, vec3(0.0031308))); }}
 void fragment() {{
   vec4 t = texture(picture, UV);
-  vec3 c = tint.rgb * t.rgb * COLOR.rgb;
+  vec3 c = lin(tint.rgb) * lin(t.rgb) * COLOR.rgb;
   float a = tint.a * t.a;
   float d = length(VERTEX);
   float f = 1.0 - exp(-haze_by * haze_by * d * d);
 {(lit ? @"
   float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y * 0.5 + 0.5;
-  ALBEDO = c * (1.0 - f);
-  EMISSION = (c * mix(ground, sky, up) * hemi / PI + glow.rgb * glow_by) * (1.0 - f) + haze * f;" : (add ? @"
-  ALBEDO = c * (1.0 - f);" : @"
-  ALBEDO = mix(c, haze, f);"))}
+  ALBEDO = enc(c * (1.0 - f));
+  EMISSION = enc((c * mix(ground, sky, up) * hemi / PI + lin(glow.rgb) * glow_by) * (1.0 - f) + haze * f);" : (add ? @"
+  ALBEDO = enc(c * (1.0 - f));" : @"
+  ALBEDO = enc(mix(c, haze, f));"))}
 {(clear || add ? "  ALPHA = a;" : "")}
 }}
 {(lit ? @"void light() {
@@ -50,7 +54,7 @@ void fragment() {{
         return shaders[key] = s;
     }
 
-    static Vector3 Linear(Color c) { var l = c.SrgbToLinear(); return new(l.R, l.G, l.B); }
+    public static Vector3 Linear(Color c) { var l = c.SrgbToLinear(); return new(l.R, l.G, l.B); }
 
     /// Repaints a model that came out of the browser game.
     public static void Dress(Node root)
@@ -61,7 +65,7 @@ void fragment() {{
         {
             if (m.GetActiveMaterial(i) is not BaseMaterial3D old) continue;
             var name = old.ResourceName;
-            var mat = new ShaderMaterial { Shader = Paint(!name.StartsWith("raw"), name.Contains("_add"), name.Contains("_alpha"), old.CullMode == BaseMaterial3D.CullModeEnum.Disabled) };
+            var mat = new ShaderMaterial { Shader = Paint(!name.StartsWith("raw"), name.Contains("_add"), old.Transparency != BaseMaterial3D.TransparencyEnum.Disabled, old.CullMode == BaseMaterial3D.CullModeEnum.Disabled) };
             mat.SetShaderParameter("tint", old.AlbedoColor);
             if (old.AlbedoTexture != null) mat.SetShaderParameter("picture", old.AlbedoTexture);
             if (old.EmissionEnabled)

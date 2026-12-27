@@ -16,7 +16,9 @@ if (file) {
   rules.start('traffic-stop', p.seed);
   for (const one of p.log) rules.tick(JSON.stringify(one));
   const same = rules.hash() === p.hash;
-  console.log(`${p.log.length} ticks, seed ${p.seed}: engine ${p.hash}, today's rules ${rules.hash()}: ${same ? 'THE SAME' : 'DIFFERENT'}`);
+  console.log(
+    `${p.log.length} ticks, seed ${p.seed}: engine ${p.hash}, today's rules ${rules.hash()}: ${same ? 'THE SAME' : 'DIFFERENT'}`,
+  );
   process.exit(same ? 0 : 1);
 }
 for (const seed of [7, 8, 11, 12]) {

@@ -70,7 +70,9 @@ function glue(root: THREE.Object3D, skip: Set<THREE.Object3D>): THREE.Group {
             const cut = (name: string, size: number, fill: number) => {
               const a = src.attributes[name];
               const arr = new Float32Array(n * size).fill(fill);
-              if (a) for (let v = 0; v < n; v++) for (let c = 0; c < size; c++) arr[v * size + c] = a.getComponent(from + v, c) ?? fill;
+              if (a)
+                for (let v = 0; v < n; v++)
+                  for (let c = 0; c < size; c++) arr[v * size + c] = a.getComponent(from + v, c) ?? fill;
               g.setAttribute(name, new THREE.BufferAttribute(arr, size));
             };
             cut('position', 3, 0);
@@ -80,7 +82,8 @@ function glue(root: THREE.Object3D, skip: Set<THREE.Object3D>): THREE.Group {
             const arr = new Float32Array(n * 3).fill(1);
             for (let v = 0; v < n; v++)
               for (let c = 0; c < 3; c++)
-                arr[v * 3 + c] = (colours ? colours.getComponent(from + v, c) : 1) * (tint ? tint.toArray()[c]! : 1);
+                arr[v * 3 + c] =
+                  (colours ? colours.getComponent(from + v, c) : 1) * (tint ? tint.toArray()[c]! : 1);
             g.setAttribute('color', new THREE.BufferAttribute(arr, 3));
             g.applyMatrix4(mx);
             if (mx.determinant() < 0) {
@@ -92,7 +95,18 @@ function glue(root: THREE.Object3D, skip: Set<THREE.Object3D>): THREE.Group {
                     a.setComponent(v + 2, c, t);
                   }
             }
-            const key = [m.type, m.color?.getHex(), m.map?.uuid, m.map && m.map.repeat.toArray(), m.emissive?.getHex(), m.emissiveIntensity, m.transparent, m.opacity, m.side, m.blending].join('|');
+            const key = [
+              m.type,
+              m.color?.getHex(),
+              m.map?.uuid,
+              m.map && m.map.repeat.toArray(),
+              m.emissive?.getHex(),
+              m.emissiveIntensity,
+              m.transparent,
+              m.opacity,
+              m.side,
+              m.blending,
+            ].join('|');
             const slot = by.get(key) ?? { mat: plain(m, true), geos: [] };
             if (m.map) {
               // The picture's own tiling goes into the corners, which every engine reads the same way.
@@ -117,7 +131,12 @@ function glue(root: THREE.Object3D, skip: Set<THREE.Object3D>): THREE.Group {
   for (const { mat, geos } of by.values()) {
     const n = geos.reduce((s, g) => s + g.attributes.position!.count, 0);
     const g = new THREE.BufferGeometry();
-    for (const [name, size] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]] as const) {
+    for (const [name, size] of [
+      ['position', 3],
+      ['normal', 3],
+      ['uv', 2],
+      ['color', 3],
+    ] as const) {
       const all = new Float32Array(n * size);
       let at = 0;
       for (const one of geos) {
@@ -149,29 +168,51 @@ async function file(root: THREE.Object3D): Promise<string> {
 }
 
 const named = (name: string, g: THREE.Object3D): THREE.Object3D => ((g.name = name), g);
-const near = (o: THREE.Object3D, x: number, z: number) => Math.hypot(o.position.x - x, o.position.z - z) < 0.3;
+const near = (o: THREE.Object3D, x: number, z: number) =>
+  Math.hypot(o.position.x - x, o.position.z - z) < 0.3;
 
 /** The place without the two cars, and its lamps. */
 export async function street(scene: THREE.Scene, cars: [number, number][]) {
   const level = scene.children.find((c) => c.name.startsWith('level:'))!;
-  const skip = new Set(level.children.filter((c) => c.type === 'Group' && cars.some(([x, z]) => near(c, x, z))));
+  const skip = new Set(
+    level.children.filter((c) => c.type === 'Group' && cars.some(([x, z]) => near(c, x, z))),
+  );
   const lamps: unknown[] = [];
   const v = new THREE.Vector3();
   scene.updateMatrixWorld(true);
   level.traverse((o: any) => {
     if (!o.isLight || o.intensity <= 0) return;
     o.getWorldPosition(v);
-    lamps.push({ type: o.type, pos: v.toArray(), color: o.color.getHex(), ground: o.groundColor?.getHex(), intensity: o.intensity, distance: o.distance, decay: o.decay });
+    lamps.push({
+      type: o.type,
+      pos: v.toArray(),
+      color: o.color.getHex(),
+      ground: o.groundColor?.getHex(),
+      intensity: o.intensity,
+      distance: o.distance,
+      decay: o.decay,
+    });
   });
   const fog = scene.fog as THREE.FogExp2;
-  return { glb: await file(glue(level, skip)), lamps, fog: { color: fog.color.getHex(), density: fog.density } };
+  return {
+    glb: await file(glue(level, skip)),
+    lamps,
+    fog: { color: fog.color.getHex(), density: fog.density },
+  };
 }
 
 /** A car at x, z: the shell, and its driver's door on its own hinge. */
 export async function car(scene: THREE.Scene, x: number, z: number) {
   const level = scene.children.find((c) => c.name.startsWith('level:'))!;
   const root = level.children.find((c) => c.type === 'Group' && near(c, x, z))!;
-  const door = root.children.filter((c) => c.type === 'Group' && !c.name && c.children.length && Math.abs(c.position.x) > 0.8 && c.position.z > 0.5)[0];
+  const door = root.children.filter(
+    (c) =>
+      c.type === 'Group' &&
+      !c.name &&
+      c.children.length &&
+      Math.abs(c.position.x) > 0.8 &&
+      c.position.z > 0.5,
+  )[0];
   const out = new THREE.Group();
   out.add(named('shell', glue(root, new Set(door ? [door] : []))));
   if (door) {
@@ -188,8 +229,15 @@ export async function person(root: THREE.Object3D) {
   const side = (o: THREE.Object3D[], s: number) => o.find((c) => c.position.x * s > 0.05)!;
   const hips = kids(root)[0]!;
   const spine = kids(hips).find((c) => Math.abs(c.position.x) < 0.02)!;
-  const joints: Record<string, THREE.Object3D> = { hips, spine, neck: kids(spine).find((c) => Math.abs(c.position.x) < 0.02)! };
-  for (const [s, n] of [[1, 'L'], [-1, 'R']] as const) {
+  const joints: Record<string, THREE.Object3D> = {
+    hips,
+    spine,
+    neck: kids(spine).find((c) => Math.abs(c.position.x) < 0.02)!,
+  };
+  for (const [s, n] of [
+    [1, 'L'],
+    [-1, 'R'],
+  ] as const) {
     joints['shoulder' + n] = side(kids(spine), s);
     joints['elbow' + n] = kids(joints['shoulder' + n]!)[0]!;
     joints['hand' + n] = kids(joints['elbow' + n]!)[0]!;

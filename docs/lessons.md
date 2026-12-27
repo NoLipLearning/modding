@@ -13,6 +13,12 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
   `callsForACrew.test.ts`). New calls follow "The rules for every new call" in `docs/scenes.md`.
 - The finish line has not moved: a new friend plays 3 shifts without help, laughs every shift and wants to play tomorrow.
 
+## Godot (`packages/godot`)
+
+- The Compatibility renderer wants `ALBEDO`, `EMISSION` and the sky's `COLOR` as a screen shows them (sRGB), and never converts `source_color`. Fed true amounts, every colour came out squared: orange-red skin, black trees.
+- A shader that does not compile is skipped without a word on screen. The whole lens was missing once: after a shader change, look for "SHADER ERROR" and "compilation failed" in the log. The screen cannot be read in `vertex()`, and `light` is a taken name.
+- An export needs the `.sln` file; without it the build "succeeds" with no game code in it.
+
 ## Testing
 
 - The game server checks every input against `WireInputSchema` and silently drops what does not fit. A new kind of pick or key needs a test through that check: the pretend co-op in `qa/coopNew.ts` skips it.

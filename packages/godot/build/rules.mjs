@@ -14,7 +14,10 @@ buildSync({
   format: 'iife',
   platform: 'neutral',
   mainFields: ['module', 'main'],
-  alias: { '@ci/shared': `${root}/packages/shared/src/index.ts`, '@ci/sim': `${root}/packages/sim/src/index.ts` },
+  alias: {
+    '@ci/shared': `${root}/packages/shared/src/index.ts`,
+    '@ci/sim': `${root}/packages/sim/src/index.ts`,
+  },
   nodePaths: [`${root}/node_modules`],
   outfile: `${out}/rules.js`,
 });
