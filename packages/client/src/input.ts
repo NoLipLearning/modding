@@ -159,13 +159,15 @@ export function createInput(
   };
   const locked = () => document.pointerLockElement === canvas;
   /**
-   * While a lock request is out (at most this long) the unlocked mouse does not turn the view: the
-   * click that starts a call moves the cursor a little before the browser grants the lock, and that
-   * made the view jerk. If the lock is refused (an embedded page) the mouse aims freely again at once.
+   * While a lock request is out (at most this long) and just after it is granted, the mouse does not turn the
+   * view: catching it jumps the cursor from the Play button to the middle of the picture, told before or after
+   * the lock depending on the machine, and the shift then started looking at the floor. If the lock is refused
+   * (an embedded page) the mouse aims freely again at once.
    * Counted in drawn pictures' time, not by the clock: a slow computer spends seconds building the shift before
    * its first picture, and a mouse moved meanwhile left the officer looking at the ceiling.
    */
   const LOCK_WAIT = 0.25;
+  const CAUGHT_WAIT = 0.1;
   let lockWait = 0;
   const lockRefused = () => (lockWait = 0);
   document.addEventListener('pointerlockerror', lockRefused);
@@ -185,8 +187,10 @@ export function createInput(
       document.exitPointerLock();
       return;
     }
-    if (locked()) lockGranted = true;
-    else if (active && lockGranted) markPaused();
+    if (locked()) {
+      lockGranted = true;
+      lockWait = Math.max(lockWait, CAUGHT_WAIT);
+    } else if (active && lockGranted) markPaused();
   });
   /** Esc, or a button on the pause screen. Frees the mouse and lets go of every held key. */
   const pause = () => {
@@ -241,7 +245,7 @@ export function createInput(
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('mousemove', (e) => {
     if (!active || paused) return;
-    if (!locked() && lockWait > 0) return;
+    if (lockWait > 0) return;
     if (wh.wheel.gear.open) return wh.wheel.gear.move(e.movementX, e.movementY);
     if (wh.wheel.open) return wh.wheel.move(e.movementX, e.movementY);
     const s = 0.0022 * sens();
