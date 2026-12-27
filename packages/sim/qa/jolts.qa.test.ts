@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { buildCatalog, type SimEvent, type Vec3 } from '@ci/shared';
 import { createWorld, emptyInput, step, type World } from '../src';
 import { lifePose, placesOf } from '../src/brain/life';
+import { toggleDoor } from '../src/doors';
 import { updateJolts } from '../src/jolts';
 import { otherBody } from '../src/others';
 import { personOf, posed, type StageBody } from '../src/stage';
@@ -14,7 +15,7 @@ import { PEOPLE, run } from './people';
  * everybody near it jump and look, a door is pushed open by a hand, and nobody sits, gets up or leans like a lift.
  */
 const NAMES = { suspect: 'driver', 'second suspect': 'extra1' } as Record<string, string>;
-const KINDS = ['suspect', 'second suspect', 'bystander', 'passer-by', 'medic', 'firefighter'];
+const KINDS = ['suspect', 'second suspect', 'bystander', 'passer-by', 'medic', 'firefighter', 'K9 handler'];
 const bodyOf = (w: World, who: string): StageBody | undefined => personOf(w, who)?.stage ?? otherBody(w, who);
 const bang = (w: World, at: { x: number; z: number }) =>
   w.events.push({
@@ -92,6 +93,34 @@ describe('a bang close by', () => {
   });
 });
 
+describe('over a long shift', () => {
+  test('bangs near the empty place between calls pile nothing up', () => {
+    const { w } = PEOPLE['passer-by']!();
+    w.driver.pos = { x: 0, y: -50, z: 0 };
+    w.driver.state = 'standing';
+    for (let n = 0; n < 40; n++) {
+      bang(w, { x: 3, z: 3 });
+      run(w, 0.3);
+      w.t += 5;
+    }
+    expect(w.driver.stage?.beats?.length ?? 0).toBe(0);
+  });
+
+  test('knocked off the wall or stopped by an officer, they do not go on leaning', () => {
+    const { w } = PEOPLE['passer-by']!();
+    const c = w.walkers[0]!;
+    delete c.react;
+    Object.assign(c.life!, { phase: 'idle', act: 'smoke', t: 8, wall: true, leans: true });
+    expect(lifePose(c)).toMatch(/lean/);
+    c.stop = {} as never;
+    expect(lifePose(c)).toBeUndefined();
+    delete c.stop;
+    w.reels = { 'walker:0': { until: w.t + 0.9, vx: 0, vz: 0, secs: 0.9 } };
+    step(w, emptyInput(w));
+    expect(lifePose(c) ?? '').not.toMatch(/lean/);
+  });
+});
+
 describe('in between', () => {
   test.each(KINDS)('a %s puts a hand to the door they open', (kind) => {
     const { w, p, who } = somebody(kind);
@@ -104,6 +133,18 @@ describe('in between', () => {
     openDoors(w, p.pos);
     updateJolts(w);
     expect(bodyOf(w, who)?.beats?.some((b) => b.do === 'pushDoor')).toBe(true);
+  });
+
+  test('nobody else puts a hand to the door the officer opens', () => {
+    const { w, who: p } = PEOPLE.suspect!();
+    const at = { x: p.pos.x, y: p.pos.y, z: p.pos.z + 0.8 };
+    w.level = { ...w.level, doors: [{ id: 'qa', kind: 'door', hinge: { ...at, x: at.x - 0.45 }, width: 0.9, height: 2, rotY: 0, open: false, openAngle: 1.5 } as never] }; // prettier-ignore
+    w.doors = [{ angle: 0, open: false, locked: false } as never];
+    w.officer.pos = { ...w.officer.pos, x: at.x, z: at.z + 1.1 };
+    toggleDoor(w, 0);
+    expect(w.doors[0]!.open).toBe(true);
+    updateJolts(w);
+    expect(w.driver.stage?.beats ?? []).toEqual([]);
   });
 
   test('sitting down, getting up and leaning go by way of something, and end where they should', () => {

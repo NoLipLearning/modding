@@ -21,6 +21,8 @@ export type Jolts = {
   had: Record<string, { until: number; loud: number }>;
   /** Where they look for it, and when. */
   look: Record<string, { x: number; z: number; from: number; until: number }>;
+  /** Doors somebody walked into and opened this tick, and where they stood (`walk.ts`, `doors.ts`). */
+  opened?: { id: string; x: number; z: number }[];
 };
 
 type Noise = {
@@ -137,6 +139,8 @@ type Near = { who: string; pos: Vec3; suspect?: true };
 function listeners(world: World): Near[] {
   const out: Near[] = [];
   [world.driver, ...world.extras].forEach((d, i) => {
+    // (Between calls there is no suspect, only his empty place.)
+    if (world.opts.patrol) return;
     // (In his own turn an extra swaps places with the main one; here nobody's turn it is.)
     if (d.hp <= 0 || !SUSPECT_IN.includes(d.state) || d.ragdoll || d.slump || d.loaded) return;
     if (d.gunOut || d.knifeOut || d.brawl || d.fight?.stage || d.walkBack || windingUp(d)) return;
@@ -183,16 +187,15 @@ function hear(world: World, n: Noise, people: readonly Near[]): void {
   }
 }
 
-/** How near (m) to a door that has just swung open somebody opened it, by walking up to it. */
-const BY_DOOR = 1.1;
-/** Whoever a door opens for puts a hand to it: the one on the side it is held, so not across themselves. */
-function pushes(world: World, e: Extract<SimEvent, { type: 'door' }>): void {
-  if (!e.open || e.how) return;
-  const def = world.level.doors?.find((x) => x.id === e.id);
-  const mid = doorAt(world, e.id);
+/** How far (m) somebody can have moved between opening a door and the end of the tick. */
+const SINCE = 0.4;
+/** Whoever walked up to a door and opened it puts a hand to it: the one on the side it is held, not across themselves. */
+function pushes(world: World, o: NonNullable<Jolts['opened']>[number]): void {
+  const def = world.level.doors?.find((x) => x.id === o.id);
+  const mid = doorAt(world, o.id);
   if (!def || !mid) return;
   const suspects = [world.driver, ...world.extras].flatMap((d, i): Near[] =>
-    ['standing', 'flee'].includes(d.state) && !d.ragdoll && !windingUp(d)
+    !world.opts.patrol && ['standing', 'flee'].includes(d.state) && !d.ragdoll && !windingUp(d)
       ? [{ who: i ? `extra${i}` : 'driver', pos: d.pos }]
       : [],
   );
@@ -202,12 +205,13 @@ function pushes(world: World, e: Extract<SimEvent, { type: 'door' }>): void {
     const i = who.startsWith('medic:') ? Number(who.slice(6)) : -1;
     return i >= 0 && (!!world.ems!.medics[i]!.busy || (i === 1 && !!world.ems!.grip));
   };
-  const others = othersIn(world).filter((o) => o.up && !o.who.startsWith('officer:') && !full(o.who));
+  // (An officer's own hands are another matter; he is in the list so nobody else gets his door.)
+  const others = othersIn(world).filter((p) => p.up);
+  const at = { x: o.x, y: 0, z: o.z };
   let by: Near | undefined;
   for (const p of [...suspects, ...civs, ...others])
-    if (dist2d(p.pos, mid) < (by ? dist2d(by.pos, mid) : BY_DOOR)) by = p;
-  // The officer opened that one.
-  if (!by || world.officers.some((o) => dist2d(o.pos, mid) < dist2d(by.pos, mid))) return;
+    if (dist2d(p.pos, at) < (by ? dist2d(by.pos, at) : SINCE)) by = p;
+  if (!by || by.who.startsWith('officer:') || full(by.who)) return;
   const free = { x: 2 * mid.x - def.hinge.x, z: 2 * mid.z - def.hinge.z };
   const to =
     Math.atan2(free.x - by.pos.x, free.z - by.pos.z) - Math.atan2(mid.x - by.pos.x, mid.z - by.pos.z);
@@ -220,11 +224,13 @@ export function updateJolts(world: World): void {
   const events = world.events;
   const from = Math.min(j.at, events.length);
   j.at = events.length;
+  const opened = j.opened ?? [];
+  delete j.opened;
   if (world.incident.real) return;
+  for (const o of opened) pushes(world, o);
   let people: Near[] | undefined;
   for (let i = from; i < events.length; i++) {
     const e = events[i]!;
-    if (e.type === 'door') pushes(world, e);
     const n = noiseOf(world, e);
     // While somebody holds a take, only something really loud breaks it.
     if (n && (n.loud > 1 || !holdStill(world))) hear(world, n, (people ??= listeners(world)));

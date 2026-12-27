@@ -1344,7 +1344,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           pose = want.map((v, j) => (cur ? (cur[j] ?? v) + (v - (cur[j] ?? v)) * k : v));
           walkerBlend[i] = pose as number[];
           const going = pose.slice();
-          onTheWay(way.was, now, since, going, !/smoke|drag|phone/i.test(w.pose ?? ''));
+          onTheWay(way.was, now, since, going, !w.pose || w.pose === 'seated');
           pose = going;
         }
         h.phone.visible = !w.down && w.pose === 'holdPhone';

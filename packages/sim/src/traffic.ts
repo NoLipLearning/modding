@@ -666,7 +666,11 @@ export function updateWalkers(world: World): void {
     }
     // Wherever last tick's step, scare or dodge put them: not in a car.
     if (!reeling(world, walkerId(wi))) collideCars(world, w.pos, WALKER_R);
-    if (reeling(world, walkerId(wi))) continue;
+    if (reeling(world, walkerId(wi))) {
+      // Knocked off the wall they leaned on.
+      delete w.life?.leans;
+      continue;
+    }
     // Plan 16 N5: ducking, running, frozen or filming after a shot: not on the walk for now.
     if (w.react) lifeDisturbed(w);
     if (w.react && reactStep(world, w)) continue;

@@ -529,7 +529,8 @@ export function lifePose(
   | 'drag'
   | undefined {
   const l = w.life;
-  if (!l || w.down || w.react) return undefined;
+  // (Held by an officer they stand up straight.)
+  if (!l || w.down || w.react || w.stop) return undefined;
   if (l.phase === 'wary' && l.act === 'greet' && l.t > 0.7) return 'greet';
   if (l.phase === 'chat' && (l.t + (w.yaw < 0 ? 1.3 : 0)) % 2.6 < 1.1) return 'converse';
   if (l.phase === 'report') return 'holdPhone';
@@ -556,6 +557,8 @@ export function noticeFight(world: World, at: XZ): void {
 export function lifeDisturbed(w: Walker): void {
   const l = w.life;
   if (!l) return;
+  // Off the wall, whatever it was; they settle against it again when it is over.
+  delete l.leans;
   if (l.phase === 'chat') endChat(l);
   else if (l.phase === 'wary') endWary(l);
   else if (l.phase === 'report') {
