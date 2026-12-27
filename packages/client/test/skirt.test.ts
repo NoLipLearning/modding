@@ -28,7 +28,7 @@ const WAYS: Record<string, readonly number[]> = {
   down: POSES.down,
 };
 
-describe.each(['robe', 'turnout'] as const)('the skirt of a %s', (outfit) => {
+describe.each(['robe', 'turnout', 'judge'] as const)('the skirt of a %s', (outfit) => {
   it.each(['average', 'heavy', 'stocky'] as const)('lies over the legs, never in them (%s)', (build) => {
     const v = createHumanView({ ...LOOK, outfit, build }, new THREE.Scene());
     const [w, l] = [new THREE.Vector3(), new THREE.Vector3()];

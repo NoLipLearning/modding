@@ -33,6 +33,7 @@ export const OUTFITS = [
   'quilted',
   'turnout',
   'medic',
+  'judge',
 ] as const;
 /** A hairstyle a call can ask for; otherwise it comes from the person's colours. */
 export const HAIRDOS = ['short', 'long', 'buzz', 'bald', 'bun', 'curly', 'set', 'crop', 'bob'] as const;
@@ -73,6 +74,7 @@ export const OUTFIT_WORDS: Record<Outfit, string> = {
   quilted: 'quilted vest over a work shirt',
   turnout: 'firefighter gear',
   medic: 'white medic uniform',
+  judge: "black judge's robe",
 };
 export const HAT_WORDS: Record<Hat, string> = {
   cap: 'cap',

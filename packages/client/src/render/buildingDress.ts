@@ -3,6 +3,26 @@ import type { Level } from '@ci/shared';
 import { Batch, BUILT_UP } from './batch';
 import { toon, toonUnique } from './style';
 
+type Area = { minX: number; maxX: number; minZ: number; maxZ: number };
+/**
+ * How high the ceiling of a room hangs: on its lowest wall. A placed house has lower walls than the town's own
+ * height, and a ceiling left up there let a strip of sky in all the way round the room.
+ */
+export function ceilingOver(inside: NonNullable<Level['interior']>, r: Area): number {
+  let h = inside.height;
+  for (const w of inside.walls) {
+    const alongX = Math.abs(w.from.z - w.to.z) < 0.01;
+    const [at, lo, hi] = alongX
+      ? [w.from.z, Math.min(w.from.x, w.to.x), Math.max(w.from.x, w.to.x)]
+      : [w.from.x, Math.min(w.from.z, w.to.z), Math.max(w.from.z, w.to.z)];
+    const [a, b, from, to] = alongX ? [r.minZ, r.maxZ, r.minX, r.maxX] : [r.minX, r.maxX, r.minZ, r.maxZ];
+    const wall = w.height ?? inside.height;
+    if (wall < 2 || Math.min(Math.abs(at - a), Math.abs(at - b)) > 0.3) continue;
+    if (Math.min(hi, to) - Math.max(lo, from) > 0.3) h = Math.min(h, wall);
+  }
+  return h;
+}
+
 /**
  * The outside of each building made of interior rooms (shops, apartment blocks): a dark footing,
  * a cornice and coping along every outside edge, posts at the corners and a roof deck with rooftop
@@ -13,6 +33,7 @@ export function dressOutside(inside: NonNullable<Level['interior']>, root: THREE
   type R = { minX: number; maxX: number; minZ: number; maxZ: number };
   // A shop or house opened up by `openUp` is dressed outside by its own kit.
   const areas: R[] = inside.floors.filter((f) => !f.shell).map((f) => ({ ...f.area }));
+  const every: R[] = inside.floors.map((f) => f.area);
   const walls = inside.walls.map((w) => ({ a: w.from, b: w.to, h: w.height ?? inside.height }));
   /** The tallest wall along this area's outline (placed buildings keep their own wall height). */
   const heightOf = (r: R) => {
@@ -93,7 +114,8 @@ export function dressOutside(inside: NonNullable<Level['interior']>, root: THREE
   const G = 0.6;
   for (const r of areas) {
     const H = heightOf(r);
-    const others = areas.filter((o) => o !== r);
+    // Opened-up neighbours count too: their inside must not get this one's brick and painted windows.
+    const others = every.filter((o) => o.minX !== r.minX || o.minZ !== r.minZ || o.maxX !== r.maxX);
     // Each side: [fixed coordinate, along X?, outward sign, start, end, neighbours' cover].
     const sides: [number, boolean, number, number, number, [number, number][]][] = [
       [

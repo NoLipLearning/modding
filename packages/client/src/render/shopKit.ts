@@ -149,7 +149,9 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
         b.mbox(wall, D, h, pw, -D / 2, h / 2, pz, f);
         b.box(footing, D + 0.08, 0.45, pw + 0.08, -D / 2, 0.22, pz, f);
       }
-    b.box(trim, D + 0.16, 0.3, W + 0.16, -D / 2, h - 0.15, 0, f);
+    // Never lower than the ceiling inside (3.2 m), or a low building's rooms get a red one under their own.
+    const slab = bd.shell ? Math.max(0.1, Math.min(0.3, h - 3.21)) : 0.3;
+    b.box(trim, D + 0.16, slab, W + 0.16, -D / 2, h - slab / 2, 0, f);
     const par = bd.parapet ?? 'flat';
     const ph = 0.8;
     b.box(trim, 0.22, ph, W + 0.16, 0.0, h + ph / 2, 0, f);

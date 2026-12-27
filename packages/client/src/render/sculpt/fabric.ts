@@ -204,7 +204,8 @@ int clPart = int(clPaint.x + .5);
     along.x += clM.z * .8;
   } else {
     float a = atan(clAt.x * side, clAt.z);
-    uv.x = a / 6.2831853 + .5;
+    // (Not quite to the edge: the white cuff of the next picture showed up the inside of a black sleeve.)
+    uv.x = clamp(a / 6.2831853 + .5, .018, .982);
     along.x = a * .09;
   }
   vec2 gx = dFdx(uv), gy = dFdy(uv);

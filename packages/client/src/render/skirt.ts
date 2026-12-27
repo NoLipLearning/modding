@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RIG } from '@ci/sim';
+import { foldAt, GOWN_FOLDS } from './sculpt/anatomy';
 
 /**
  * Cloth that hangs all the way round the hips: a bathrobe, the tail of a firefighter's coat (Eric, Dec 26:
@@ -14,7 +15,8 @@ export type Ring = readonly [y: number, x: number, z: number];
 export type Cut = { belly: number; wide: number };
 /** How a skirt falls: its rings from top to bottom, its folds and how deep they are at the hem. */
 /** `snug`: how close it lies on a lifted thigh, 0 to 1 (a short coat falls onto it, a long robe spans the lap). */
-export type Fall = { rings: readonly Ring[]; folds: number; deep: number; snug: number };
+/** `pleats`: the folds are pressed in from the shoulders down, dark between them, with a closing down the front. */
+export type Fall = { rings: readonly Ring[]; folds: number; deep: number; snug: number; pleats?: true };
 
 /** From under the sash, over the hips, to below the knee. */
 export const ROBE: Fall = {
@@ -28,6 +30,21 @@ export const ROBE: Fall = {
   folds: 11,
   deep: 0.014,
   snug: 0,
+};
+/** A judge's gown: out from under its own chest, wide and straight down to the middle of the shin. */
+export const JUDGE: Fall = {
+  rings: [
+    [0.21, 0.268, 0.188],
+    [0.14, 0.308, 0.226],
+    [0.06, 0.322, 0.242],
+    [0, 0.33, 0.25],
+    [-0.2, 0.34, 0.26],
+    [-0.53, 0.362, 0.282],
+  ],
+  folds: GOWN_FOLDS,
+  deep: 0.016,
+  snug: 0,
+  pleats: true,
 };
 /** From inside the hem of the coat to the middle of the thigh. */
 export const COAT: Fall = {
@@ -93,13 +110,19 @@ export function skirtShape(
     const down = (fall.rings[0]![0] - y) / long;
     const paunch = 0.036 * cut.belly * (1 - 0.6 * down);
     for (let k = 0; k <= ROUND; k++) {
-      const a = Math.PI + (k / ROUND) * Math.PI * 2; // the seam is behind
+      // The seam is behind. The two columns beside the closing in front are drawn in to make it a thin line.
+      const mid = k - ROUND / 2;
+      const near = fall.pleats && Math.abs(mid) === 1 ? 0.2 : 1;
+      const a = Math.PI * 2 + ((mid * near) / ROUND) * Math.PI * 2;
       const [s, c] = [bow(Math.sin(a)), bow(Math.cos(a))];
-      const fold = fall.deep * down * (1 + Math.sin(a * fall.folds + 1.3 * Math.sin(a * 3)));
+      // Pleats run on from the ones in the trunk, which go by the angle itself.
+      const round = foldAt(fall.pleats ? Math.atan2(s * hx, c * hz) : a, fall.folds);
+      const fold = fall.deep * down * (1 + round);
       const x = s * (hx + 0.02 * cut.belly * (1 - down)) + Math.sin(a) * (fold + off);
       const z = c * (hz + (c > 0 ? paunch : 0)) + Math.cos(a) * (fold + off);
       at.push((x * cut.wide) / chunk[0], y / chunk[1], (z * cut.wide) / chunk[0]);
-      const dark = !off && y <= hem ? 0.72 : 1;
+      let dark = !off && y <= hem ? 0.72 : 1;
+      if (fall.pleats) dark = mid ? 1 - 0.36 * step(-round, 0.1, 0.9) : 0.3;
       tint.push(dark, dark, dark);
     }
   }
@@ -115,6 +138,7 @@ export function skirtShape(
   g.setIndex(faces);
   g.userData.snug = fall.snug;
   g.userData.off = off;
+  g.userData.times = fall.pleats ? 10 : 2; // the longer it is, the longer the points it is pulled into
   smooth(g);
   return g;
 }
@@ -157,6 +181,31 @@ function clearOf(p: THREE.Vector3, { from, to, r }: Bone, hug: number, off: numb
 }
 
 /**
+ * Evens the folds out round each ring: where one leg's share ends and the other's begins the hem came to ragged
+ * points on somebody sitting. Only as much as the cloth has moved: hanging straight it keeps its own folds.
+ */
+function even(
+  pos: THREE.BufferAttribute | THREE.InterleavedBufferAttribute,
+  rest: typeof pos,
+  times: number,
+): void {
+  const w = ROUND + 1;
+  for (let pass = 0; pass < times; pass++)
+    for (let r = 0; r < pos.count; r += w) {
+      for (let k = 0; k < ROUND; k++) ring[k]!.fromBufferAttribute(pos, r + k);
+      for (let k = 0; k < ROUND; k++) {
+        const here = ring[k]!;
+        a.addVectors(ring[(k + 1) % ROUND]!, ring[(k + ROUND - 1) % ROUND]!).multiplyScalar(0.5);
+        const moved = b.fromBufferAttribute(rest, r + k).distanceTo(here);
+        a.lerpVectors(here, a, 0.35 * step(moved, 0.05, 0.2));
+        pos.setXYZ(r + k, a.x, a.y, a.z);
+        if (!k) pos.setXYZ(r + ROUND, a.x, a.y, a.z);
+      }
+    }
+}
+const ring = Array.from({ length: ROUND }, () => new THREE.Vector3());
+
+/**
  * Lays the skirt over the legs. Each spot goes with the thigh beside it, and below the knee with the shin; the
  * cloth between them is stretched from one leg to the other, as over a lap. Nothing of it ends up inside a leg.
  */
@@ -169,7 +218,7 @@ export function drapeSkirt(skirt: THREE.Mesh, legs: readonly Leg[]): void {
   const g = skirt.geometry;
   const [pos, rest] = [g.getAttribute('position'), g.getAttribute('rest')];
   const { scale } = skirt;
-  const { snug = 0, off = 0 } = g.userData as { snug?: number; off?: number };
+  const { snug = 0, off = 0, times = 2 } = g.userData as { snug?: number; off?: number; times?: number };
   const bones = legs.map(({ hip, knee }) => {
     const mid = new THREE.Vector3().copy(knee.position).applyQuaternion(hip.quaternion).add(hip.position);
     const end = new THREE.Vector3(0, -RIG.shin, 0)
@@ -213,6 +262,18 @@ export function drapeSkirt(skirt: THREE.Mesh, legs: readonly Leg[]): void {
     });
     pos.setXYZ(i, p2.x / scale.x, p2.y / scale.y, p2.z / scale.z);
   }
+  even(pos, rest, times);
+  // Evened out that much, some of it is back in a leg: out again.
+  if (times > 2)
+    for (let i = 0; i < pos.count; i++) {
+      p2.fromBufferAttribute(pos, i).multiply(scale);
+      if (p2.y > 0.03) continue;
+      for (const { thigh, shin } of bones) {
+        clearOf(p2, thigh, 0, off);
+        clearOf(p2, shin, 0, off);
+      }
+      pos.setXYZ(i, p2.x / scale.x, p2.y / scale.y, p2.z / scale.z);
+    }
   pos.needsUpdate = true;
   smooth(g);
   g.computeBoundingSphere();

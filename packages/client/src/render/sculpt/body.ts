@@ -160,7 +160,7 @@ export function buildGrid(seg: SegmentDef, v: Variant, q: SculptQuality): Grid {
       ? CELLS[q].head
       : seg.name.startsWith('knee')
         ? CELLS[q].foot
-        : v.neckline && seg.name === 'spine'
+        : (v.neckline || v.wear === 'judge') && seg.name === 'spine'
           ? CELLS[q].cut
           : CELLS[q].body;
   const [x0, x1, y0, y1, z0, z1] = big ? seg.bigBox! : seg.box;
@@ -400,6 +400,7 @@ const LONG_SLEEVES = new Set([
   'quilted',
   'turnout',
   'medic',
+  'judge',
 ]);
 /** Shirts worn tucked into a belt; the rest hang loose over the waistband. */
 const TUCKED = new Set(['suit', 'polo', 'western', 'workwear', 'bartender', 'apron', 'medic']);
@@ -467,6 +468,7 @@ export function shoeFor(c: SculptColors): Shoe {
     case 'medic':
       return 'boot';
     case 'suit':
+    case 'judge':
     case 'bartender':
       return c.sex === 'f' ? 'flat' : 'dress';
     case 'robe':
@@ -548,6 +550,7 @@ export function variantFor(c: SculptColors): Variant {
     ...(neckline ? { neckline } : {}),
     ...(officer ||
     c.bare ||
+    outfit === 'judge' ||
     (TUCKED.has(outfit) && !(fem && c.old && outfit !== 'western')) ||
     (neckline && (neckline === 'blouse' || (seed >>> 21) % 2))
       ? {}

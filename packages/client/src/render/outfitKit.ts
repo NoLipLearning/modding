@@ -11,8 +11,8 @@ import { EDGE_DROP, EDGE_Y, EDGE_Z } from './sculpt/hatLine';
 import type { HairStyle } from './sculpt/anatomy';
 import { hanging } from './sculpt/fabric';
 import { skiMaskGeometry, type MaskCut } from './skiMask';
-import { APRON_COLORS, shade, type SculptColors } from './sculpt/palette';
-import { COAT, ROBE, skirtShape, type Fall } from './skirt';
+import { APRON_COLORS, GOWN_BLACK, shade, type SculptColors } from './sculpt/palette';
+import { COAT, JUDGE, ROBE, skirtShape, type Fall } from './skirt';
 import { capAlbedo, saturate, setFlat, toonGradient } from './style';
 
 /**
@@ -157,7 +157,7 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
   };
   /** A skirt all the way round, or a band sewn on one. Everybody has their own: it is laid over their legs. */
   const tail = (fall: Fall, m: THREE.Material, band?: { top: number; low: number; off: number }) => {
-    const key = `tail${fall === ROBE}|${v.belly}|${w}|${band?.low}|${v.big}`;
+    const key = `tail${fall.rings[0]![0]}|${v.belly}|${w}|${band?.low}|${v.big}`;
     const geo = shared(key, () =>
       skirtShape(fall, { belly: v.belly, wide: w }, chunkOf('hips', v.big), band),
     );
@@ -218,6 +218,10 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
     case 'robe':
       // Towelling round the hips and thighs, from under the sash to below the knee.
       asCloth(tail(ROBE, cloth(c.top, 'wool')));
+      break;
+    case 'judge':
+      // The gown falls on from the shoulders, over the hips, to the middle of the shin.
+      asCloth(tail(JUDGE, cloth(GOWN_BLACK, 'cotton')));
       break;
     default:
       break;
