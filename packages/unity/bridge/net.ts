@@ -5,11 +5,13 @@
  */
 // First: it changes how sines come out, also for what the other files work out while they load.
 import './sums';
+import './store';
 import { open, playing } from './play';
 import { clock } from './page';
 import { ring } from './web';
 import { isFinished, shiftWorld, snapshot, stateHash, type MissionPick } from '@ci/sim';
 import { createCoop, serverUrl } from '../../client/src/net/coop';
+import { clearSeat, keepForLater } from '../../client/src/net/savedSeat';
 import { lagReport } from '../../client/src/net/lag';
 
 type Host = {
@@ -158,6 +160,16 @@ const door = {
   join(code: string, name: string): void {
     text = '';
     coop.join(code, name);
+  },
+  /**
+   * Once, when the game starts: back into the room it was in when it fell over or lost its power, if that was less than
+   * ten minutes ago. False when there is none.
+   */
+  comeBack: (): boolean => coop.comeBack(),
+  /** The game is being closed: typing the same code and name within ten minutes finds the same officer. */
+  bye(): void {
+    keepForLater();
+    clearSeat();
   },
   /** Host only: starts the call, or another one. */
   start: (mission?: string): void => coop.start(pick(mission)),

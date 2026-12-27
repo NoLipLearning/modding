@@ -1,8 +1,9 @@
-/* global fetch, __ci */
+/* global __ci, localStorage */
 // Co-op with a player in the engine Unity uses, on the untouched server. Needs .NET 8 (DOTNET=path to dotnet); no Unity.
 //   npx tsx tools/unity/net/check.mjs                 with a real browser as the other player, a bad line, and a cut one
 //   npx tsx tools/unity/net/check.mjs every [id,id]   every mission there is; RECORD=folder keeps them for `again`,
 //                                                     BAD_LINE=1 plays them over a slow, uneven line
+//   npx tsx tools/unity/net/check.mjs saves           a save goes from the browser to Unity and back; a crash in a co-op call
 //   npx tsx tools/unity/net/check.mjs again folder    the same calls on this computer (a Mac, Windows): does it count the same?
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
@@ -13,7 +14,7 @@ import { WebSocket } from 'ws';
 import { NET_VERSION, snapshot, stateHash } from '../../../packages/sim/src/index.ts';
 import { loadContent } from '../../../packages/server/src/content.ts';
 import { startServer } from '../../../packages/server/src/server.ts';
-import { badLine, browserPlayer, differences, sleep, unityPlayer, until } from './players.mjs';
+import { badLine, browserPlayer, differences, sleep, unityPlayer, until, web } from './players.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../..');
@@ -67,30 +68,15 @@ const unity = (name, port, ...more) =>
   unityPlayer(name, dotnet, [`${out}/net.dll`, made, models, ...more], port);
 
 async function withBrowser(server) {
-  const page = 5191;
-  const vite = spawn('npx', ['vite', '--port', String(page), '--strictPort'], {
-    cwd: `${root}/packages/client`,
-    stdio: 'ignore',
-    detached: true,
-  });
-  let browser;
+  let page;
   let sam;
   let line;
   try {
-    process.env.SCREENS_URL = `http://localhost:${page}`;
-    process.env.SCREENS_OUT ??= out;
-    const { launch, openPage } = await import('../../screens/lib.mjs');
-    browser = await launch();
-    await until('the page', () =>
-      fetch(process.env.SCREENS_URL).then(
-        (r) => r.ok,
-        () => false,
-      ),
-    );
+    page = await web(root, out);
     line = await badLine(server.port, 60, 40);
     let eric;
     [eric, sam] = await Promise.all([
-      browserPlayer('Eric (browser)', (query) => openPage(browser, { query }), server.port, root),
+      browserPlayer('Eric (browser)', page.open, server.port, root),
       unity('Sam (Unity)', line.port, 'draw'),
     ]);
     const off = [];
@@ -170,8 +156,7 @@ async function withBrowser(server) {
   } finally {
     sam?.quit();
     line?.close();
-    await browser?.close();
-    process.kill(-vite.pid);
+    await page?.close();
   }
 }
 
@@ -251,6 +236,88 @@ async function every(server) {
   console.log(`${total - bad} of ${total} missions the same as the server, to the last digit`);
 }
 
+/** What a player has: a career, choices, and odd letters in their name. */
+async function saves(server) {
+  const files = join(out, 'saves');
+  let page;
+  let sam;
+  const start = (name) => unity(name, server.port, `saves=${files}`);
+  try {
+    [page, sam] = await Promise.all([web(root, out), start('Sam')]);
+    const { page: tab } = await page.open('');
+    const theirs = await tab.evaluate(async () => {
+      const { exportSave, loadSave, writeSave, withTutorial } = await import('/src/saves.ts');
+      const { loadSettings, saveSettings } = await import('/src/settings.ts');
+      saveSettings({ ...loadSettings(), name: 'Zoë 🚓', volume: 0.3 });
+      const s = withTutorial(loadSave(), 'rideAlong', true);
+      s.career.calls = 41;
+      s.career.arrests = 7;
+      s.campaign.progress.townSecrets = ['duck', 'gnome “Gary”'];
+      writeSave(s);
+      return { save: exportSave(loadSave()), all: { ...localStorage } };
+    });
+    const q = JSON.stringify;
+    const same = (a, b) => q(JSON.parse(a)) === q(JSON.parse(b));
+    // `ask` sends one line, and a save has many.
+    const calls = await sam.ask(`saves.take(${q(theirs.save)})`);
+    await sam.ask(
+      `localStorage.setItem('ci-settings-v1', ${q(theirs.all['ci-settings-v1'])}); saves.flush()`,
+    );
+    sam.quit();
+    sam = await start('Sam');
+    const back = await sam.ask('encodeURIComponent(saves.text())').then(decodeURIComponent);
+    say(
+      calls === '41' && same(back, theirs.save),
+      `a browser save opens in Unity, also after a restart (${calls} calls)`,
+    );
+    const name = await sam.ask('JSON.parse(saves.settings()).name');
+    say(name === 'Zoë 🚓', `so do the settings (${name})`);
+    say(
+      (await sam.ask(`saves.take('{"version": 9}')`)) === '-1' &&
+        same(await sam.ask('encodeURIComponent(saves.text())').then(decodeURIComponent), back),
+      'a file that is no save changes nothing',
+    );
+    const again = await tab.evaluate(async (t) => {
+      const { exportSave, importSave, resetSave } = await import('/src/saves.ts');
+      resetSave();
+      return exportSave(importSave(t));
+    }, back);
+    say(same(again, theirs.save), 'the save Unity writes opens in the browser');
+
+    // The game falls over in the middle of a co-op call, and is started again.
+    const eric = await unity('Eric', server.port);
+    await eric.host({ incidentId: 'traffic-stop' });
+    const code = await until('a room', async () => (await eric.state()).code);
+    await sam.join(code);
+    const room = server.lobby.rooms.get(code);
+    await until('two in the room', () => room.players.length === 2);
+    await eric.start();
+    await until('the call', async () => (await sam.state()).on);
+    // The seat is written down with every ping.
+    await sleep(2500);
+    sam.quit();
+    await until('the server noticed', () => room.players.length === 1);
+    sam = await start('Sam');
+    const knew = await sam.ask('coop.comeBack()');
+    const s = await until('back in the call', async () => (await sam.state()).on && sam.state());
+    say(
+      knew.toLowerCase() === 'true' && s.me === 1,
+      `the game fell over in a co-op call: started again, back as officer ${s.me + 1}`,
+    );
+    await Promise.all([play(eric.press, 3), play(sam.press, 3)]);
+    const want = await caughtUp(room, [eric, sam]);
+    say(
+      (await sam.hash()) === want.hash && !differences(want.whole, await sam.whole()).length,
+      `and in step: ${await sam.hash()}, server ${want.hash}`,
+    );
+    say(!sam.errors.length, `${sam.errors.length} errors ${sam.errors.join('\n')}`);
+    eric.quit();
+  } finally {
+    sam?.quit();
+    await page?.close();
+  }
+}
+
 if (mode === 'again') {
   const p = spawn(dotnet, [`${out}/net.dll`, made, models, 'again', `${here}/again.js`, resolve(what)], {
     stdio: 'inherit',
@@ -259,7 +326,7 @@ if (mode === 'again') {
 }
 const server = await startServer({ port: 0, github: null });
 try {
-  await (mode === 'every' ? every : withBrowser)(server);
+  await ({ every, saves }[mode] ?? withBrowser)(server);
 } catch (e) {
   say(false, e.stack);
 }

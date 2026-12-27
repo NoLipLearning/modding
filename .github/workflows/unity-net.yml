@@ -1,4 +1,4 @@
-name: Unity co-op
+name: Unity co-op and saves
 # Do a Mac and Windows count a co-op call exactly as the server does? Every mission is played here on the real server with
 # a player in the engine Unity uses, and then played again on both.
 on:
@@ -6,8 +6,10 @@ on:
     paths:
       - 'packages/unity/bridge/net.ts'
       - 'packages/unity/bridge/sums.ts'
+      - 'packages/unity/bridge/store.ts'
       - 'packages/unity/build/net.mjs'
       - 'packages/unity/Assets/Scripts/Net/**'
+      - 'packages/unity/Assets/Scripts/Store/**'
       - 'packages/sim/src/snapshot.ts'
       - 'packages/sim/src/net.ts'
       - 'packages/client/src/net/coop.ts'
@@ -54,3 +56,5 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: played }
       - run: dotnet run --project tools/unity/net/net.csproj -c Release -- packages/unity/generated packages/client/public/models again tools/unity/net/again.js played
+      # Saves: whole files whenever the plug is pulled.
+      - run: dotnet run --project tools/unity/net/net.csproj -c Release -- store

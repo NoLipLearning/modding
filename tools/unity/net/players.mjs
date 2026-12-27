@@ -1,4 +1,4 @@
-/* global setTimeout, __ci */
+/* global fetch, setTimeout, __ci */
 // The players and the line between them, for check.mjs.
 import { spawn } from 'node:child_process';
 import { connect, createServer } from 'node:net';
@@ -76,8 +76,14 @@ export async function unityPlayer(name, dotnet, args, port) {
     waiting.get(id)(l.slice(cut + 1));
     waiting.delete(id);
   });
+  let gone = false;
+  p.on('exit', () => {
+    gone = true;
+    for (const tell of waiting.values()) tell('FELL OVER: the program is gone');
+  });
   const ask = (code) =>
     new Promise((ok, no) => {
+      if (gone) return no(new Error(`${name} is gone`));
       waiting.set(String(++n), (s) => (s.startsWith('FELL OVER') ? no(new Error(`${name}: ${s}`)) : ok(s)));
       p.stdin.write(`${n}\t${code.replaceAll('\n', ' ')}\n`);
     });
@@ -97,8 +103,35 @@ export async function unityPlayer(name, dotnet, args, port) {
     hash: () => ask('coop.hash()'),
     whole: async () => JSON.parse(await ask('coop.whole()')),
     times: () => ask('times()'),
-    quit: () => p.kill(),
+    /** Like a crash or a power cut: nothing gets a chance to say goodbye. */
+    quit: () => p.kill('SIGKILL'),
   };
+}
+
+/** The browser game's own page, served from here, in a real browser. */
+export async function web(root, out) {
+  const at = 5191;
+  const vite = spawn('npx', ['vite', '--port', String(at), '--strictPort'], {
+    cwd: `${root}/packages/client`,
+    stdio: 'ignore',
+    detached: true,
+  });
+  const quit = () => process.kill(-vite.pid);
+  try {
+    process.env.SCREENS_URL = `http://localhost:${at}`;
+    process.env.SCREENS_OUT ??= out;
+    const { launch, openPage } = await import('../../screens/lib.mjs');
+    const browser = await launch();
+    await until('the page', () => fetch(process.env.SCREENS_URL).then((r) => r.ok, () => false)); // prettier-ignore
+    return {
+      browser,
+      open: (query) => openPage(browser, { query }),
+      close: () => browser.close().finally(quit),
+    };
+  } catch (e) {
+    quit();
+    throw e;
+  }
 }
 
 /** A player in a real browser, on the browser game's own page. */

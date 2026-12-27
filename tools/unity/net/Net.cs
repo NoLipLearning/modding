@@ -35,8 +35,9 @@ public sealed class Host
 
 /// One player in the engine Unity uses, without Unity: 60 pictures a second, and told what to do line by line.
 /// In: a number, a tab and a bit of JavaScript. Out: the same number, a tab and its answer.
-///   net.dll <generated> <assets> [draw]         a player; `draw` also hands over the 3D, `slow`: 30 pictures
+///   net.dll <generated> <assets> [draw]         a player; `draw` also hands over the 3D, `slow`: 30 pictures, `saves=folder`: keeps saves there
 ///   net.dll <generated> <assets> again <again.js> <folder>   plays recorded calls again: does this computer count the same?
+///   net.dll store                              the saves on disk, with the plug pulled (StoreCheck.cs)
 public static class Program
 {
     static readonly Stopwatch watch = Stopwatch.StartNew();
@@ -44,14 +45,18 @@ public static class Program
 
     public static int Main(string[] a)
     {
+        if (a[0] == "store") return StoreCheck.Run(a);
         using var js = new V8ScriptEngine();
         using var net = new Sockets();
         js.AddHostObject("host", new Host(a[1]));
         js.Execute("globalThis.hosts = {}");
         ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("net", net);
+        var saves = a.FirstOrDefault(x => x.StartsWith("saves="));
+        using var store = saves == null ? null : new Store(saves["saves=".Length..]);
+        if (store != null) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("store", store);
         js.Execute("coop.js", File.ReadAllText(Path.Combine(a[0], "coop.js")));
         dynamic coop = js.Global.GetProperty("coop"), stage = js.Global.GetProperty("stage"), play = js.Global.GetProperty("play");
-        if (a[2] == "again")
+        if (a.Length > 2 && a[2] == "again")
         {
             var play1 = (ScriptObject)js.Evaluate(File.ReadAllText(a[3]));
             var off = 0;
