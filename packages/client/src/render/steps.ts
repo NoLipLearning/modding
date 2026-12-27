@@ -28,8 +28,8 @@ const TIP = 0.27;
 /** A standing foot is moved when it is this far (metres) or this much turned from where it belongs. */
 const OFF = 0.07;
 const TURNED = 0.42;
-/** On the move a standing foot is let go when it is this much further behind (m) than a stride leaves it. */
-const LEFT = 0.2;
+/** A foot is never further off to the side of its hip than this (share of the leg): past it, it is dragged along. */
+const SPLITS = 0.95;
 const TOE_OUT = 0.13;
 /** Going up or down by itself this fast (m/s), not with the slope: a hop, and in the air the feet come along. */
 const HOP = 0.35;
@@ -284,11 +284,7 @@ export function createSteps() {
         const swing = 2 * (Math.PI - down);
         /** How much of the swing is still to go. */
         const left = at > down ? 2 * Math.PI - down - at : at < -down ? -down - at : 0;
-        // Turned back or off to the side in the middle of a stride: the foot that is left behind comes along.
-        const [bx, bz] = home(i, 0, 0);
-        const behind = Math.hypot(bx - f.x, bz - f.z) > 0.5 * travel * sore + LEFT;
-        if (g.moving && f.s < 0 && behind) lift(f, 0.2);
-        else if (g.moving && f.s < 0 && left > 0.3 * swing) {
+        if (g.moving && f.s < 0 && left > 0.3 * swing) {
           // Never both feet off the ground at a walk.
           if (g.run > 0.1 || other.s < 0 || other.s > 0.85) lift(f, 0);
         } else if (!g.moving && f.s < 0 && other.s < 0) {
@@ -352,6 +348,17 @@ export function createSteps() {
               mix(0.3, 1, roll) *
               clamp01(g.speed / 0.9);
           f.pitch += (want - f.pitch) * (1 - Math.exp(-(want > f.pitch ? 30 : 22) * dt));
+        }
+        // Turned back in the middle of a stride, the foot stayed where it was and the leg went out level.
+        const px = rx + (i ? -1 : 1) * RIG.hipX * BODY_SCALE * cy;
+        const pz = rz - (i ? -1 : 1) * RIG.hipX * BODY_SCALE * sy;
+        const off = Math.hypot(f.x - px, f.z - pz);
+        // In line with where they are going it is a long stride, which a runner's is.
+        const along = Math.abs((f.x - px) * ux + (f.z - pz) * uz) / Math.max(off, 1e-6);
+        const most = (SPLITS + 0.5 * smooth((along - 0.88) / 0.1)) * REACH * BODY_SCALE;
+        if (off > most) {
+          f.x = px + ((f.x - px) * most) / off;
+          f.z = pz + ((f.z - pz) * most) / off;
         }
       });
 
