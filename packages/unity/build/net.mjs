@@ -28,7 +28,8 @@ const globs = {
             .map((f) => `${JSON.stringify(dir + f)}: file${files.push(dir + f)}`)
             .join()}}`,
       );
-      if (!files.length || text.includes('import.meta.glob')) throw new Error('content.ts asks for its files in a new way');
+      if (!files.length || text.includes('import.meta.glob'))
+        throw new Error('content.ts asks for its files in a new way');
       return {
         contents: files.map((f, i) => `import file${i + 1} from ${JSON.stringify(f)};`).join('\n') + text,
         loader: 'ts',
@@ -48,7 +49,10 @@ await build({
   format: 'iife',
   platform: 'neutral',
   mainFields: ['module', 'main'],
-  alias: { '@ci/shared': `${root}/packages/shared/src/index.ts`, '@ci/sim': `${root}/packages/sim/src/index.ts` },
+  alias: {
+    '@ci/shared': `${root}/packages/shared/src/index.ts`,
+    '@ci/sim': `${root}/packages/sim/src/index.ts`,
+  },
   nodePaths: [`${root}/node_modules`],
   outfile: resolve(here, '../generated/coop.js'),
   plugins: [globs],

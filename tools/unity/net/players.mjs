@@ -1,3 +1,4 @@
+/* global setTimeout, __ci */
 // The players and the line between them, for check.mjs.
 import { spawn } from 'node:child_process';
 import { connect, createServer } from 'node:net';
@@ -21,12 +22,15 @@ export async function badLine(port, ms, wobble) {
   let down = false;
   const carry = (from, to) => {
     let last = 0;
+    const line = [];
     from.on('data', (d) => {
-      from.pause();
-      from.resume();
-      // Late, but never out of order: that is what TCP does.
+      line.push(d);
       last = Math.max(last, Date.now() + ms + (Math.random() * 2 - 1) * wobble);
-      setTimeout(() => to.destroyed || to.write(d), last - Date.now());
+      // Late, but never out of order: that is what TCP does. Two timers can swap, so each takes whatever is next in line.
+      setTimeout(() => {
+        const next = line.shift();
+        if (!to.destroyed) to.write(next);
+      }, last - Date.now());
     });
     from.on('close', () => setTimeout(() => to.destroy(), ms));
     from.on('error', () => {});
@@ -54,6 +58,10 @@ export async function badLine(port, ms, wobble) {
   };
 }
 
+/** Not co-op's: the bought 3D files are not in git, and some street props say this in the browser game as well. */
+const known = (l) =>
+  l.includes('asset not loaded') || l.includes('THREE.Object3D.add: object not an instance');
+
 /** A player in the engine Unity uses (Net.cs). */
 export async function unityPlayer(name, dotnet, args, port) {
   const p = spawn(dotnet, args, { stdio: ['pipe', 'pipe', 'inherit'] });
@@ -63,8 +71,8 @@ export async function unityPlayer(name, dotnet, args, port) {
   createInterface({ input: p.stdout }).on('line', (l) => {
     const cut = l.indexOf('\t');
     const id = l.slice(0, cut);
-    // The bought 3D files are not in git; the check does without them.
-    if (!waiting.has(id)) return void (/FELL OVER|rror/.test(l) && !l.includes('asset not loaded') && errors.push(`${name}: ${l.slice(0, 700)}`));
+    if (!waiting.has(id))
+      return void (/FELL OVER|rror/.test(l) && !known(l) && errors.push(`${name}: ${l.slice(0, 700)}`));
     waiting.get(id)(l.slice(cut + 1));
     waiting.delete(id);
   });
@@ -99,7 +107,9 @@ export async function browserPlayer(name, open, port, root) {
   const sim = `/@fs${root}/packages/sim/src/index.ts`;
   return {
     name,
-    errors,
+    get errors() {
+      return errors.filter((l) => !known(l));
+    },
     page,
     async host(pick) {
       await page.evaluate((n) => __ci.coopHost(n), name);
@@ -129,7 +139,8 @@ export function differences(a, b, at = '', out = []) {
   if (at === '.state') [a, b] = [JSON.parse(a), JSON.parse(b)];
   if (out.length > 8 || a === b) return out;
   if (a && b && typeof a === 'object' && typeof b === 'object') {
-    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) differences(a[k], b[k], `${at}.${k}`, out);
+    for (const k of new Set([...Object.keys(a), ...Object.keys(b)]))
+      differences(a[k], b[k], `${at}.${k}`, out);
   } else out.push(`${at}: ${JSON.stringify(a)?.slice(0, 60)} / ${JSON.stringify(b)?.slice(0, 60)}`);
   return out;
 }

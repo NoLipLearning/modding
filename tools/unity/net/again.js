@@ -1,10 +1,17 @@
 /* eslint-disable no-undef -- runs in the engine Unity uses (Net.cs) */
 // Plays a call that check.mjs recorded: everything the server sent to one Unity player, without a server. Every thirtieth
 // tick carries the server's own hash, and net/coop.ts asks for help when its own differs. Nobody helps here: it is counted.
-(text) => {
+globalThis.again = (text) => {
   const one = JSON.parse(text);
   const came = ['o', ...one.sent.map((m) => `m${m}`)];
-  hosts.net = { Open: () => 1, Send() {}, Close() {}, Take: () => came.shift() ?? null, Random: (n) => '00'.repeat(n), Waited: 0 };
+  hosts.net = {
+    Open: () => 1,
+    Send() {},
+    Close() {},
+    Take: () => came.shift() ?? null,
+    Random: (n) => '00'.repeat(n),
+    Waited: 0,
+  };
   coop.leave();
   coop.join('AAAA', 'Again');
   const was = JSON.parse(coop.state()).resyncs;
