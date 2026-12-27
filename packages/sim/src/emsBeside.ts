@@ -102,7 +102,7 @@ function lengths(world: World): { pts: Vec3[]; round: Vec3[] }[] {
     ...world.civilians.map((c) => c.id),
   ];
   return ids.flatMap((id) => {
-    const away = world.ems?.taken.includes(id) || (world.ems?.held && world.ems.patient === id);
+    const away = world.ems?.taken?.includes(id) || (world.ems?.held && world.ems.patient === id);
     if (away || !lying(world, id)) return [];
     const p = patientPos(world, id);
     const head = headDir(world, id);

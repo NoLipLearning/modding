@@ -121,7 +121,11 @@ export const standable = (world: World, p: Vec3) => walkable(world.level, p, p);
 export function goTo(world: World, m: Medic, to: Vec3, face: number | null, limit = 25): boolean {
   m.face = face;
   if (!m.goal || Math.hypot(m.goal.to.x - to.x, m.goal.to.z - to.z) > 0.35) {
-    m.goal = { to: { ...to }, at: world.t, moved: { x: m.pos.x, z: m.pos.z, t: world.t } };
+    // Keeping up with something that moves is still the same walk: with a fresh start every step they never noticed
+    // that they were caught on a door, and stood there while the stretcher drove off.
+    const same = m.goal && m.path.length && Math.hypot(m.goal.to.x - to.x, m.goal.to.z - to.z) < 0.8;
+    const moved = same ? m.goal!.moved : { x: m.pos.x, z: m.pos.z, t: world.t };
+    m.goal = { to: { ...to }, at: world.t, moved };
     m.path = roundPeople(world, m.pos, wayTo(world, m.pos, to));
   }
   if (!m.path.length) return true;
