@@ -40,11 +40,13 @@ namespace PaidLeave
         // Playing by itself, for the film, the speed test and the check against today's game.
         Player actor;
         string proof, speed;
-        readonly List<float> frames = new();
+        readonly List<float> frames = new(), draws = new();
+        float torchFull, spillFull;
 
         void Start()
         {
             QualitySettings.vSyncCount = 1;
+            (torchFull, spillFull) = (torch.intensity, spill.intensity);
             rules = new Rules();
             var args = Environment.GetCommandLineArgs();
             string Arg(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
@@ -55,7 +57,7 @@ namespace PaidLeave
             seed = int.TryParse(Arg("--seed"), out var s) ? s : Drivers[UnityEngine.Random.Range(0, Drivers.Length)];
             proof = Arg("--proof");
             speed = Arg("--speed");
-            if (args.Contains("--film") || Arg("--film") != null || speed != null) actor = new Player();
+            if (args.Contains("--film") || Arg("--film") != null || speed != null) actor = new Player { gun = args.Contains("--gun") };
             if (Arg("--film") is { } folder) { film = true; var f = gameObject.AddComponent<Film>(); if (Arg("--only") is { } o) f.only = System.Array.ConvertAll(o.Split(','), int.Parse); f.Into(folder, eye, hud); }
             if (speed != null) { QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; }
             Begin();
@@ -94,7 +96,9 @@ namespace PaidLeave
         /// A new call: somebody else may be behind the wheel.
         void Begin()
         {
+            var from = Time.realtimeSinceStartupAsDouble;
             rules.Start("traffic-stop", seed);
+            Debug.Log($"OPENED in {Time.realtimeSinceStartupAsDouble - from:0.0} s");
             (yaw, pitch, left, tick, pick, endedAt, line, weapon) = (Mathf.PI, 0, 0, 0, 0, -1, null, -1);
             sound.Hush();
             hud.Clear();
@@ -236,7 +240,12 @@ namespace PaidLeave
 
             var walk = (float)view["speed"];
             stride += walk * dt * 4.1f;
+            var from = Time.realtimeSinceStartupAsDouble;
             stage.Draw(clock, dt, k, eye, film);
+            if (speed != null && tick > 30) draws.Add((float)(Time.realtimeSinceStartupAsDouble - from) * 1000);
+            // The flashlight is turned down up close, as today's is, or it bleaches the face you are talking to.
+            var near = Mathf.Clamp(Vector3.Distance(eye.transform.position, parts[2]) / 4, 0.4f, 1);
+            (torch.intensity, spill.intensity) = (torchFull * near, spillFull * near);
             sound.Walking(walk, stride);
 
             torch.enabled = spill.enabled = (bool)view["light"];
@@ -261,6 +270,8 @@ namespace PaidLeave
             if (speed != null)
             {
                 frames.Sort();
+                draws.Sort();
+                Debug.Log($"DRAW middle {draws[draws.Count / 2]:0.0} ms, slowest 1% {draws[(int)(draws.Count * 0.99f)]:0.0}, worst {draws[^1]:0}, over 16 ms: {draws.Count(d => d > 16)} of {draws.Count}");
                 var n = frames.Count;
                 File.WriteAllText(speed, $"{SystemInfo.graphicsDeviceName}, {Screen.width}x{Screen.height}\n{n} frames, average {n / frames.Sum():0} a second, slowest 1% {1 / frames[(int)(n * 0.99f)]:0} a second, longest wait {frames[n - 1] * 1000:0} ms, waits over 50 ms: {frames.Count(f => f > 0.05f)}\n");
             }

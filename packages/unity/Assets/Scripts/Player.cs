@@ -11,6 +11,8 @@ namespace PaidLeave
         int t, said, tasedAt = -1, outAt = -1;
         bool drawn;
         public bool Done;
+        /// With the gun instead of the taser, to see what that does.
+        public bool gun;
 
         public void Press(JObject p, JObject view, ref float yaw, ref float pitch)
         {
@@ -47,8 +49,9 @@ namespace PaidLeave
                 p["line"] = ++said < 4 ? ask : "out";
             }
             if (outAt > 0 && t == outAt + 60) p["line"] = "hands";
-            if (outAt > 0 && t > outAt + 75 && !drawn) { p["weapon"] = 2; drawn = true; }
+            if (outAt > 0 && t > outAt + 75 && !drawn) { p["weapon"] = gun ? 1 : 2; drawn = true; }
             if (outAt > 0 && tasedAt < 0 && t == outAt + 130) { p["fire"] = true; tasedAt = t; }
+            if (gun && tasedAt > 0 && t < tasedAt + 80 && t % 15 == 0) p["fire"] = true;
             if (tasedAt > 0 && t > tasedAt + 100 && (bool)view["cuff"]) p["interact"] = true;
             if (tasedAt > 0 && t > tasedAt + 330 || t > 30 * 75) Done = true;
         }

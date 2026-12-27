@@ -59,7 +59,9 @@ Shader "PaidLeave/Lens"
                 float person = 1 - saturate(SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, g, 0).a);
                 float top = max(c.r, max(c.g, c.b));
                 if (top > 0.4) c *= lerp(1, (0.75 - 0.35 * exp((0.4 - top) / 0.35)) / top, person);
-                c = Film(c);
+                // Half the film's own fade to white, half the true colour: skin stays skin.
+                top = max(max(c.r, max(c.g, c.b)), 1e-4);
+                c = lerp(Film(c), c * Film(top).r / top, 0.5);
                 float l = dot(c, float3(0.2126, 0.7152, 0.0722));
                 c = lerp(l.xxx, c, _Saturation);
                 c = pow(max(c * float3(0.97, 1.02, 0.99), 0), 1 / 2.2);

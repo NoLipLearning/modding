@@ -33,7 +33,7 @@ Shader "PaidLeave/Paint"
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseColor, _BaseMap_ST, _Glow;
             float4 _Self, _Eyes;
-            float _Lit, _Add, _Cutoff, _Flat, _Body, _Round, _Fogged, _DstA;
+            float _Lit, _Add, _Cutoff, _Flat, _Body, _Round, _Fogged, _DstA, _NearF, _NearU;
         CBUFFER_END
         // What only somebody drawn by the stage has (Stage.cs), in the numbers of today's game (left and right swapped).
         float _Bent, _Boned, _HoleN, _HoleKind;
@@ -123,6 +123,14 @@ Shader "PaidLeave/Paint"
             if (_Bent + _Boned > 0.5) Shape(i.at, i.n, i.bone, i.weight);
             o.ws = TransformObjectToWorld(i.at);
             o.cs = TransformWorldToHClip(o.ws);
+            // Thin things lying on other things (blood on its outline, on the road) count as a hair nearer.
+            float nearer = -(_NearF + _NearU);
+            if (nearer != 0)
+            {
+                float3 see = _WorldSpaceCameraPos - o.ws;
+                float4 c = TransformWorldToHClip(o.ws + see * clamp(nearer, -4, 4) * (0.0006 + 0.0012 / max(length(see), 0.3)));
+                o.cs.z = c.z / c.w * o.cs.w;
+            }
             o.n = TransformObjectToWorldNormal(i.n);
             o.uv = i.uv;
             o.c = i.c;
@@ -133,7 +141,7 @@ Shader "PaidLeave/Paint"
         Pass
         {
             Tags { "LightMode"="UniversalForward" }
-            Cull [_Cull] Blend [_Src] [_Dst], [_SrcA] [_DstA] ZWrite [_ZWrite] ZTest [_ZTest] Offset [_NearF], [_NearU]
+            Cull [_Cull] Blend [_Src] [_Dst], [_SrcA] [_DstA] ZWrite [_ZWrite] ZTest [_ZTest]
             HLSLPROGRAM
             #pragma target 4.5
             #pragma vertex Put
