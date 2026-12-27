@@ -1,0 +1,12 @@
+/[Ll]ibrary/
+/[Tt]emp/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Oo]bj/
+/generated/
+/Assets/Generated*
+/Assets/Resources*
+/Assets/Plugins*
+*.csproj
+*.sln
+*.slnx

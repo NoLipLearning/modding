@@ -13,6 +13,11 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
   `callsForACrew.test.ts`). New calls follow "The rules for every new call" in `docs/scenes.md`.
 - The finish line has not moved: a new friend plays 3 shifts without help, laughs every shift and wants to play tomorrow.
 
+## Unity (`packages/unity`)
+
+- Run Unity with its licence helper reachable: inside a sandbox it hangs for ten minutes without a clear error ("Licensing initialization failed" in the log).
+- If a plugin misses a library, Unity still compiles, then says "executeMethod class could not be found". Look for "will not be loaded" in the log. ClearScript needs `System.Runtime.CompilerServices.Unsafe` beside it.
+
 ## Testing
 
 - The game server checks every input against `WireInputSchema` and silently drops what does not fit. A new kind of pick or key needs a test through that check: the pretend co-op in `qa/coopNew.ts` skips it.
