@@ -11,6 +11,7 @@ import {
   stopHint,
   type Walker,
 } from '../src/index';
+import { placesOf } from '../src/brain/life';
 import { CATALOG } from '../test/content';
 import { cuff, faceTo, freeWalkers, hood, roam, run, step, stop, tap, tase } from './roam';
 
@@ -205,5 +206,114 @@ describe('free roam: co-op', () => {
     run(s, 0.1);
     expect(s.street.said.length).toBeLessThan(5);
     expect(s.street.said).not.toBe(s.street.met);
+  });
+});
+
+/** Eric, Dec 26: free roam won't look good until people "dont clip interact with the world". */
+describe('free roam: people are solid', () => {
+  const apart = (a: { x: number; z: number }, b: { x: number; z: number }) =>
+    Math.hypot(a.x - b.x, a.z - b.z);
+
+  test('you cannot walk through somebody in the street, stopped or not', () => {
+    const s = roam(3);
+    run(s, 1);
+    const o = shiftWorld(s).officers[0]!;
+    for (const [i, w] of freeWalkers(s).slice(0, 8).entries()) {
+      if (i % 2) stop(s, w);
+      if (w.down || w.stop?.phase === 'ran') continue;
+      faceTo(s, w, 1.2);
+      let least = 9;
+      for (let k = 0; k < 45; k++) {
+        o.yaw = Math.atan2(o.pos.x - w.pos.x, o.pos.z - w.pos.z);
+        step(s, { yaw: o.yaw, move: { x: 0, z: 1 } });
+        least = Math.min(least, apart(o.pos, w.pos));
+      }
+      expect(least, `person ${i}`).toBeGreaterThan(0.45);
+      if (w.stop) delete w.stop;
+    }
+  });
+
+  test('somebody in cuffs does not walk through a bystander on the way to you', () => {
+    const s = roam(5);
+    run(s, 1);
+    const [w, by] = freeWalkers(s);
+    stop(s, w!);
+    cuff(s, w!);
+    expect(w!.stop?.phase).toBe('cuffed');
+    const o = shiftWorld(s).officers[0]!;
+    // In the open street, with the bystander halfway.
+    Object.assign(w!.pos, { x: 0, z: -30 });
+    Object.assign(o.pos, { x: 0, z: -24 });
+    let least = 9;
+    for (let k = 0; k < 90; k++) {
+      if (k === 0) Object.assign(by!.pos, { x: 0.05, z: -27.5 });
+      by!.stop = { phase: 'held', by: 0, since: 0, mood: 'stand', from: { x: 0, z: 0 } };
+      step(s);
+      least = Math.min(least, apart(w!.pos, by!.pos));
+    }
+    expect(least).toBeGreaterThan(0.4);
+    expect(apart(w!.pos, o.pos)).toBeLessThan(2);
+  });
+
+  test('nor squeeze into one who has somebody right behind them', () => {
+    const s = roam(5);
+    run(s, 1);
+    const [w, by, wall] = freeWalkers(s);
+    stop(s, w!);
+    cuff(s, w!);
+    const o = shiftWorld(s).officers[0]!;
+    // All in one line: cuffed, bystander, somebody who will not budge, you.
+    Object.assign(w!.pos, { x: 0, z: -30.5 });
+    Object.assign(o.pos, { x: 0, z: -24.2 });
+    Object.assign(by!.pos, { x: 0, z: -28 });
+    let least = 9;
+    for (let k = 0; k < 150; k++) {
+      Object.assign(wall!.pos, { x: 0, z: -26 });
+      for (const x of [by!, wall!])
+        x.stop = { phase: 'held', by: 0, since: 0, mood: 'stand', from: { x: 0, z: 0 } };
+      step(s);
+      least = Math.min(least, apart(w!.pos, by!.pos), apart(w!.pos, wall!.pos));
+    }
+    expect(least).toBeGreaterThan(0.45);
+    expect(apart(w!.pos, o.pos)).toBeLessThan(2);
+  });
+
+  test('into the car on their own feet: no jump, and in the seat within a few seconds', () => {
+    const s = roam(5);
+    run(s, 1);
+    const pw = shiftWorld(s);
+    const car = pw.cars.find((c) => c.police && !c.ai)!;
+    car.pos.x = stationAt(s).x + 60;
+    const w = freeWalkers(s)[0]!;
+    stop(s, w);
+    cuff(s, w);
+    Object.assign(w.pos, { x: car.pos.x + 3.9, z: car.pos.z });
+    Object.assign(pw.officers[0]!.pos, { x: car.pos.x + 5.2, z: car.pos.z });
+    pw.officers[0]!.yaw = Math.PI / 2;
+    run(s, 0.2);
+    let was = { ...w.pos };
+    let most = 0;
+    tap(s);
+    for (let k = 0; k < 150; k++) {
+      most = Math.max(most, apart(was, w.pos));
+      was = { ...w.pos };
+      step(s);
+    }
+    expect(w.stop?.phase).toBe('riding');
+    expect(most).toBeLessThan(0.2);
+    expect(apart(w.pos, car.pos)).toBeLessThan(1.3);
+    expect(pw.frames.at(-1)!.walkers![pw.walkers.indexOf(w)]!.cuffs).toBe(true);
+  });
+
+  test('nobody waits on somebody’s porch, inside the rails', () => {
+    const { all } = placesOf(shiftWorld(roam(1)).level);
+    const doors = shiftWorld(roam(1)).level.doors!.filter((d) => d.id.startsWith('house'));
+    const stoops = all.filter((p) => p.kind === 'stoop');
+    expect(stoops.length).toBeGreaterThan(15);
+    for (const p of stoops) {
+      const near = Math.min(...doors.map((d) => apart(d.hinge, p.look)));
+      if (near < 5) expect(near, `place ${p.id}`).toBeLessThan(0.8);
+      expect(apart(p.spot, p.look)).toBeGreaterThan(1.6);
+    }
   });
 });

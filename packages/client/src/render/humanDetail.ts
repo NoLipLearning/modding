@@ -103,7 +103,7 @@ export function addHumanDetail(c: HumanColors, at: DetailMounts): THREE.Mesh[] {
     }
   });
   // Duty belt (hips group; the belt is at y +0.09). Holster with a pistol grip on the right hip.
-  const hx = 0.216 + 0.008 * belly;
+  const hx = 0.197 + 0.008 * belly;
   add(box(0.058, 0.15, 0.09), leather, at.hips, -hx, -0.01, 0.03 + bz * 0.5);
   add(box(0.04, 0.05, 0.05), grip, at.hips, -hx, 0.098, -0.002 + bz * 0.5);
   add(box(0.062, 0.02, 0.094), steel, at.hips, -hx, 0.068, 0.03 + bz * 0.5);

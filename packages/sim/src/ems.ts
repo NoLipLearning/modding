@@ -332,8 +332,9 @@ export function updateEms(world: World): void {
     was &&
     !go &&
     e.grip &&
-    // (Three looks and still no way past each other: on, then, rather than stand there for good.)
+    // (Three looks, or a good while, and still no way past each other: on, then, rather than stand there for good.)
     (e.medics[1]!.goal?.moved.stuck ?? 0) < 3 &&
+    world.t - (e.medics[1]!.goal?.at ?? world.t) < WAIT_PAST_S &&
     !e.medics[0]!.gone &&
     !e.medics[0]!.seat &&
     (into || (e.phase !== 'load' && e.phase !== 'board' && inGurney(e.medics[0]!.pos, e.gurney)))
@@ -385,6 +386,12 @@ export function updateEms(world: World): void {
       collideCars(world, m.pos, 0.2);
     });
 }
+
+/**
+ * Seconds the stretcher waits for the other medic to get out from in front of it. Shuffling back and forth
+ * counts as getting somewhere, so looks alone never ran out: they stood there for good between two posts.
+ */
+const WAIT_PAST_S = 12;
 
 /** Round whoever is standing in the way, not through them. The patient is theirs to get close to. */
 const PASSING = 0.45;

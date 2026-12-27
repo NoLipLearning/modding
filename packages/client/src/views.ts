@@ -420,6 +420,7 @@ function placeSuspect(
   }
   h.fitRoof(f.t, !!d.inCar && !d.ragdoll);
   h.setLost(d.lost);
+  h.setCuffs(!!d.cuffs);
   h.setPants(!!d.pantsDown);
   h.update(f.t);
   h.gun.visible = d.gunOut;
@@ -522,11 +523,25 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     { skin: 0x9a6a4a, top: 0xb8b4a8, bottom: 0x24262c, hair: 0x1a1410 },
     { skin: 0xc59374, top: 0x5a2a5a, bottom: 0x3a3226, hair: 0x2a2018 },
   ];
-  /** The ambulance crew (box people in navy, so they read as medics) and their gurney. */
+  /** The ambulance crew in white uniform shirts (Eric, Dec 26) and their gurney. */
   const medics: HumanView[] = [];
   const MEDIC_LOOKS = [
-    { skin: 0xc59374, top: 0x26375a, bottom: 0x1b1f27, hair: 0x2a2018, gloves: true },
-    { skin: 0x7a5038, top: 0x26375a, bottom: 0x1b1f27, hair: 0x0f0c0a, gloves: true },
+    {
+      skin: 0xc59374,
+      top: 0xf2f4f6,
+      bottom: 0x1b1f27,
+      hair: 0x2a2018,
+      gloves: true,
+      outfit: 'medic' as const,
+    },
+    {
+      skin: 0x7a5038,
+      top: 0xf2f4f6,
+      bottom: 0x1b1f27,
+      hair: 0x0f0c0a,
+      gloves: true,
+      outfit: 'medic' as const,
+    },
   ];
   /** The K9 unit on a traffic stop: the dog and its handler, made on first sight. */
   let raccoons: RaccoonView | null = null;
@@ -1150,7 +1165,6 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       while (crew.length && medics.length < MEDIC_LOOKS.length) {
         const h = createHumanView(MEDIC_LOOKS[medics.length % MEDIC_LOOKS.length]!, scene);
         h.gun.visible = h.phone.visible = h.knife.visible = false;
-        h.carry.wear(['emsBack']);
         medics.push(h);
       }
       medics.forEach((h, i) => {
@@ -1312,6 +1326,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           walkerBlend[i] = pose as number[];
         }
         h.phone.visible = !w.down && w.pose === 'holdPhone';
+        h.smoke.visible = !w.down && (w.pose === 'smoke' || w.pose === 'drag');
+        h.setCuffs(!!w.cuffs);
         // Somebody hit lies hurt; what everyone still up makes of it comes from the sim.
         drawOther(h, walkerWho(i), f, 401 + i, {
           pose,

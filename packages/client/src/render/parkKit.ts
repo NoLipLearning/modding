@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import type { Level } from '@ci/shared';
-import { Batch, type Frame } from './batch';
+import { Batch, quadGeo, triGeo, type Frame } from './batch';
 import { paintTexture, signTexture } from './signKit';
 import { toon, toonUnique } from './style';
 import { litLevel } from './timeOfDay';
+import { shingleTex, sidingTex } from './worldTex';
 
 type Landmark = NonNullable<Level['landmarks']>[number];
 
@@ -440,35 +441,57 @@ export function buildPark(level: Level, root: THREE.Object3D, into?: Batch): Par
     const D = z1 - z0;
     const cx = (x0 + x1) / 2;
     const wallH = lm.h ?? 6;
-    const roof = toon(0x5a5a60);
-    b.box(white, W, wallH, D, cx, wallH / 2, (z0 + z1) / 2);
-    // Gable roof: two slabs meeting along the ridge.
-    const pitch = 0.62;
-    const half = W / 2 + 0.4;
-    const slope = half / Math.cos(pitch);
-    for (const s of [-1, 1])
+    const cz = (z0 + z1) / 2;
+    // Made of what the houses are made of: lap siding on a stone footing, corner boards, shingles.
+    const boards = toon(0xf4f1ea, { map: sidingTex() });
+    const roof = toon(0x5a5a60, { map: shingleTex() });
+    const trim = toon(0xd9d3c4);
+    b.mbox(stone, W + 0.2, 0.42, D + 0.2, cx, 0.21, cz);
+    b.mbox(boards, W, wallH, D, cx, wallH / 2, cz);
+    for (const x of [x0, x1]) for (const z of [z0, z1]) b.box(trim, 0.2, wallH, 0.2, x, wallH / 2, z);
+    // Gable roof: two slopes from the ridge out over the eaves, with a pale board along every edge.
+    const tan = Math.tan(0.62);
+    const out = W / 2 + 0.55;
+    const top = wallH + (tan * W) / 2 + 0.18;
+    const [zA, zB, thick] = [z0 - 0.45, z1 + 0.45, 0.2];
+    const P = (p: number, z: number, down = 0) =>
+      new THREE.Vector3(cx + p, top - Math.abs(p) * tan - down, z);
+    const face4 = (m: THREE.Material, c: THREE.Vector3[], n: THREE.Vector3) =>
+      b.add(m, quadGeo(c[0]!, c[1]!, c[2]!, c[3]!, n), 0, 0, 0);
+    for (const s of [-1, 1]) {
+      face4(roof, [P(0, zA), P(0, zB), P(s * out, zB), P(s * out, zA)], new THREE.Vector3(0, 1, 0));
+      face4(dark, [P(0, zA, thick), P(0, zB, thick), P(s * out, zB, thick), P(s * out, zA, thick)], new THREE.Vector3(0, -1, 0)); // prettier-ignore
+      face4(trim, [P(s * out, zA), P(s * out, zB), P(s * out, zB, thick), P(s * out, zA, thick)], new THREE.Vector3(s, 0, 0)); // prettier-ignore
+      for (const [z, n] of [[zA, -1], [zB, 1]] as const) // prettier-ignore
+        face4(trim, [P(0, z), P(s * out, z), P(s * out, z, thick), P(0, z, thick)], new THREE.Vector3(0, 0, n)); // prettier-ignore
+    }
+    b.add(dark, new THREE.BoxGeometry(0.24, 0.24, zB - zA).rotateZ(Math.PI / 4), cx, top, cz);
+    for (const [z, n] of [
+      [z0, -1],
+      [z1, 1],
+    ] as const)
+      // prettier-ignore
       b.add(
-        roof,
-        new THREE.BoxGeometry(slope, 0.2, D + 0.6),
-        cx + (s * half) / 2,
-        wallH + (Math.tan(pitch) * half) / 2,
-        (z0 + z1) / 2,
-        {
-          rz: -s * pitch,
-        },
+        boards,
+        triGeo(
+          new THREE.Vector3(x0, wallH, z),
+          new THREE.Vector3(x1, wallH, z),
+          new THREE.Vector3(cx, wallH + (tan * W) / 2, z),
+          new THREE.Vector3(0, 0, n),
+          new THREE.Vector3(0, 1, 0),
+        ),
+        0,
+        0,
+        0,
       );
-    // Gable end triangles.
-    const tri = new THREE.Shape([
-      new THREE.Vector2(-W / 2, 0),
-      new THREE.Vector2(W / 2, 0),
-      new THREE.Vector2(0, Math.tan(pitch) * (W / 2)),
-    ]);
-    for (const z of [z0, z1])
-      b.add(white, new THREE.ShapeGeometry(tri), cx, wallH, z, { ry: z === z0 ? Math.PI : 0 });
     // Steeple on the front (low z) end: tower, belfry, spire.
     const sz = z0 + 1.6;
     const towerH = lm.h ? lm.h + 4 : 10;
-    b.box(white, 3.2, towerH, 3.2, cx, towerH / 2, sz);
+    b.mbox(stone, 3.4, 0.42, 3.4, cx, 0.21, sz);
+    b.mbox(boards, 3.2, towerH, 3.2, cx, towerH / 2, sz);
+    for (const dx of [-1.6, 1.6])
+      for (const dz of [-1.6, 1.6]) b.box(trim, 0.18, towerH, 0.18, cx + dx, towerH / 2, sz + dz);
+    b.box(trim, 3.5, 0.22, 3.5, cx, towerH - 0.05, sz);
     for (const [dx, dz] of [
       [1.3, 1.3],
       [1.3, -1.3],
@@ -476,12 +499,26 @@ export function buildPark(level: Level, root: THREE.Object3D, into?: Batch): Par
       [-1.3, -1.3],
     ] as const)
       b.box(white, 0.3, 2.2, 0.3, cx + dx, towerH + 1.1, sz + dz);
-    b.box(roof, 3.4, 0.2, 3.4, cx, towerH + 2.3, sz);
+    b.box(trim, 3.5, 0.2, 3.5, cx, towerH + 2.3, sz);
     b.add(roof, new THREE.ConeGeometry(2.0, 5.5, 4), cx, towerH + 2.4 + 2.75, sz, { ry: Math.PI / 4 });
     b.add(toon(0xc8a040), new THREE.SphereGeometry(0.4, 8, 6), cx, towerH + 1.2, sz);
-    // The red door and its step, on the front.
-    b.box(toon(0x8a2a2a), 1.6, 2.6, 0.12, cx, 1.3, z0 - 0.06);
-    b.box(stone, 2.4, 0.2, 1.0, cx, 0.1, z0 - 0.5);
+    // The red double door in its frame, on the front, with two steps up to it.
+    const red = toon(0x8a2a2a);
+    const door = z0 - 0.06;
+    b.box(trim, 2.0, 2.85, 0.1, cx, 1.42, door + 0.02);
+    b.box(red, 1.6, 2.6, 0.12, cx, 1.3, door);
+    b.box(dark, 0.03, 2.6, 0.14, cx, 1.3, door);
+    for (const s of [-1, 1]) {
+      for (const [y, h] of [
+        [0.65, 0.8],
+        [1.8, 1.1],
+      ] as const)
+        // prettier-ignore
+        b.box(toon(0x641c1c), 0.5, h, 0.15, cx + s * 0.4, y, door);
+      b.box(toon(0xd2a64a), 0.06, 0.26, 0.2, cx + s * 0.09, 1.2, door);
+    }
+    b.box(stone, 2.8, 0.14, 1.3, cx, 0.07, z0 - 0.65);
+    b.box(stone, 2.4, 0.14, 0.8, cx, 0.21, z0 - 0.4);
     // Tall windows down both long sides, faintly lit at night.
     const glass = toonUnique({
       color: 0x3a2a4a,
@@ -490,7 +527,32 @@ export function buildPark(level: Level, root: THREE.Object3D, into?: Batch): Par
       raw: true,
     });
     for (let z = z0 + 5; z < z1 - 1.5; z += 3.5)
-      for (const x of [x0 - 0.04, x1 + 0.04]) b.box(glass, 0.08, 2.6, 1.0, x, 2.8, z);
+      for (const [x, n] of [
+        [x0, -1],
+        [x1, 1],
+      ] as const) {
+        // prettier-ignore
+        // A pointed arch, a pale frame round it, a sill and thin bars.
+        b.box(trim, 0.1, 2.76, 1.24, x + n * 0.02, 2.75, z);
+        b.add(
+          trim,
+          new THREE.CylinderGeometry(0.62, 0.62, 0.1, 3, 1).rotateZ(Math.PI / 2),
+          x + n * 0.02,
+          4.42,
+          z,
+        );
+        b.box(glass, 0.08, 2.6, 1.0, x + n * 0.05, 2.8, z);
+        b.add(
+          glass,
+          new THREE.CylinderGeometry(0.47, 0.47, 0.08, 3, 1).rotateZ(Math.PI / 2),
+          x + n * 0.05,
+          4.32,
+          z,
+        );
+        for (const y of [2.1, 2.9, 3.7]) b.box(trim, 0.05, 0.05, 1.0, x + n * 0.09, y, z);
+        b.box(trim, 0.05, 2.6, 0.05, x + n * 0.09, 2.8, z);
+        b.box(trim, 0.26, 0.1, 1.4, x + n * 0.1, 1.42, z);
+      }
   }
 
   if (!into) b.flush(root, true);

@@ -23,9 +23,14 @@ export type Solid = {
   open?: boolean;
   /** Any car: somebody sitting in it has their shoulders just over the top of its box. */
   car?: boolean;
+  /** Something people sit on: whoever's shoulders are over it is on it, and their arms are left alone. */
+  seat?: boolean;
 };
+const SEATS = /^(streetprop|bench|furniture:(chair|bed|sofa|bench|toilet))$/;
 /** How far over a car's box the shoulders of the people in it are, at most (m). On its bonnet is higher. */
 const SEATED = 0.36;
+/** And over a chair or a bench, which can be lower than its back (m). */
+const ON_SEAT = 0.75;
 
 /** Further than an arm and a long gun reach (m). */
 const NEAR = 1.5;
@@ -50,7 +55,7 @@ export function setWalls(level: Level): void {
   metal = [];
   const own = level.props.find((p) => p.id === STOP_CAR)?.pos;
   for (const c of levelGeometry(level).colliders) {
-    const s: Solid = { ...c.center, hx: c.half.x, hy: c.half.y, hz: c.half.z, sin: 0, cos: 1, car: c.tag === 'car' }; // prettier-ignore
+    const s: Solid = { ...c.center, hx: c.half.x, hy: c.half.y, hz: c.half.z, sin: 0, cos: 1, car: c.tag === 'car', seat: SEATS.test(c.tag) }; // prettier-ignore
     if (own && c.tag === 'car' && Math.hypot(s.x - own.x, s.z - own.z) < 0.6) parked.add(s);
     const at = (v: number) => Math.floor(v / SQUARE);
     for (let i = at(s.x - s.hx - NEAR); i <= at(s.x + s.hx + NEAR); i++)
@@ -137,7 +142,9 @@ export function deepIn(
     into(s, w, _p);
     into(s, from, _s);
     const half = [s.hx, s.hy, s.hz] as const;
-    if (s.car && Math.abs(_s.x) < s.hx && Math.abs(_s.z) < s.hz && _s.y < s.hy + SEATED) continue;
+    if ((s.car || s.seat) && Math.abs(_s.x) < s.hx && Math.abs(_s.z) < s.hz) {
+      if (_s.y < s.hy + (s.seat ? ON_SEAT : SEATED)) continue;
+    }
     let best = 0;
     let axis = -1;
     // The side the line from the shoulder goes in by. A gun can be right through a thin wall and out of the back.

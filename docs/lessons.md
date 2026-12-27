@@ -69,6 +69,10 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
   change; check that its `calls` and `rng` still match before re-recording them.
 - Glass that writes depth wipes the eyes and mouth off whoever is behind it, because a face is a see-through picture too. New glass gets
   `depthWrite: false`. Anybody staged in a car goes through `fitRoof`, never lifted by hand: seats change, and heads end up in the roof (Dec 26).
+- **A new field on somebody in the frame must also go through `client/src/video/frames.ts`** (Dec 26): it rebuilds every person between two ticks, field by
+  field. Handcuffs were in the recording, right in the preview page, and on nobody in the game.
+- Two kinds of people do not bump into each other by themselves: officers, walkers, bystanders and suspects each have their own collide step in
+  `sim/src/player.ts` and `crowd.ts`. Whoever is led in cuffs needs doors and bystanders too (`streetStop.ts`).
 
 ## Voices and hosting
 
@@ -410,6 +414,10 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 - Something to pick up within 1.5 m of a door takes the F press away from the door. Put it further off (`stickyDoor.test.ts` caught it).
 - Somebody talking behind a shut door pokes his fingers through it with every gesture. Give him `"arms": "onHead"` until it opens.
 - A trigger's line is dropped while a scene is talking. If the line matters, write it into the scene.
+- **A thing somebody wears can come from two places** (Dec 26): the medics' new shirt had MEDIC painted on its back, and `carry.wear` still hung the old EMS board over it. The preview of one
+  person showed nothing; the medics at work did (`/medics.html`). Look at a new outfit in the game, on the person who wears it there.
+- Words on clothes are painted by `lettered` (`sculpt/anatomy.ts`), about 3.4 mm to a dot. A letter three dots wide has no room for an M: it reads as an H.
+- **Shuffling back and forth counts as getting somewhere**: the medics' "three looks and on" never ran out between two posts, so they stood there for good. Give a wait a clock as well (`WAIT_PAST_S`).
 - **A shooting ends the ordinary talk for good** (Dec 26): the clerk's scene never started in the armed robbery, because a scene without a `when` won't begin once shots were fired. The tests had a robber who gave up at once, so they passed. Film a call the way it really goes.
 - `mission.ts` can't import `civilians/ai.ts`: they end up importing each other and nothing loads. Leave a mark on the person (`sent`) and let their own update act on it.
 - **A call that ends by luck looks finished** (Dec 26): the robbery "ended" in the check only because the bot got shot. A gunman who leaned out from a spot he couldn't reach walked into the wall for ever. Anything a character walks to needs a way to give up (`stale` in `shootout.ts`).

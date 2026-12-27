@@ -163,14 +163,14 @@ const mugshot =
     words(x, name, [w * 0.17, h * 0.77, w * 0.66, h * 0.16], '#ffffff');
   };
 
-/** A steel bunk against the left wall of a cell, with another over it. */
+/** A steel bunk against the left wall of a cell, with another over it, high enough to sit up under. */
 function bunk(k: PartKit, x: number): void {
-  for (const y of [0.36, 1.42]) {
+  for (const y of [0.36, 1.74]) {
     k.box(BAR, [0.9, 0.05, 2.0], [x + 0.45, y, 1.3]);
     k.box(y < 1 ? 0x3f6f8f : 0x5a7a5a, [0.82, 0.12, 1.92], [x + 0.45, y + 0.085, 1.3]);
     k.box(0xf1ead8, [0.56, 0.1, 0.32], [x + 0.45, y + 0.18, 0.52], [0.06, 0, 0]);
   }
-  for (const z of [0.33, 2.27]) k.box(BAR, [0.05, 1.8, 0.05], [x + 0.87, 0.9, z]);
+  for (const z of [0.33, 2.27]) k.box(BAR, [0.05, 2.1, 0.05], [x + 0.87, 1.05, z]);
 }
 
 function room(): THREE.Group {

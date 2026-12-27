@@ -242,6 +242,61 @@ const DIGIT: Record<string, string> = {
 };
 
 /**
+ * The trailer itself: a long box on blocks with ribbed walls, a roof lip, framed windows with half-drawn
+ * curtains, a framed door under a small tin awning, and steps. With a colour it is somebody's home (a skirt
+ * hides the blocks, a stripe runs round it); without one it is a site office.
+ */
+export function trailerBody(
+  b: Batch,
+  f: Frame,
+  color: number | undefined,
+  blocks: THREE.Material,
+  lit: THREE.Material,
+): void {
+  const wall = color ?? 0xe8e6de;
+  const rib = toon(new THREE.Color(wall).multiplyScalar(0.84).getHex());
+  const trim = toon(0xf0ece0);
+  const grey = toon(0x6a6a70);
+  const home = color !== undefined;
+  b.box(toon(wall), 2.6, 2.5, 8, 0, 1.65, 0, f);
+  for (const z of [-3, 3]) b.box(blocks, 0.5, 0.4, 0.5, 0, 0.2, z, f);
+  // Seams between the wall panels, corner posts, and the lip of the roof with its vent.
+  for (const s of [-1, 1]) {
+    for (let i = -7; i <= 7; i++) b.box(rib, 0.02, 2.44, 0.035, s * 1.305, 1.65, i * 0.5, f);
+    for (const z of [-3.99, 3.99]) b.box(trim, 0.1, 2.5, 0.1, s * 1.29, 1.65, z, f);
+    b.box(grey, 0.1, 0.12, 8.2, s * 1.35, 2.9, 0, f);
+  }
+  b.box(grey, 2.8, 0.06, 8.2, 0, 2.95, 0, f);
+  b.box(toon(0xb8bcc2), 0.7, 0.3, 0.9, -0.3, 3.12, 1.4, f);
+  b.box(grey, 0.3, 0.22, 0.3, 0.4, 3.08, -2.4, f);
+  // Windows on both long sides.
+  const curtain = toon(home ? 0xe9dcc0 : 0xc9ced6);
+  for (const [s, zs] of [
+    [1, [-2, 2.2]],
+    [-1, [-2.6, 0, 2.6]],
+  ] as const)
+    // prettier-ignore
+    for (const z of zs) {
+      b.box(trim, 0.07, 1.08, 1.58, s * 1.31, 1.9, z, f);
+      b.box(lit, 0.06, 0.9, 1.4, s * 1.33, 1.9, z, f);
+      for (const e of [-1, 1]) b.box(curtain, 0.03, 0.9, 0.3, s * 1.355, 1.9, z + e * 0.54, f);
+      b.box(trim, 0.04, 0.9, 0.05, s * 1.36, 1.9, z, f);
+      b.box(trim, 0.16, 0.06, 1.7, s * 1.38, 1.36, z, f);
+    }
+  // The door: its frame, a small window, a handle and the awning over it.
+  b.box(trim, 0.06, 2.02, 1.08, 1.31, 1.42, 0.2, f);
+  b.box(toon(home ? 0x7a4632 : 0x4a6a88), 0.06, 1.9, 0.9, 1.33, 1.4, 0.2, f);
+  b.box(lit, 0.03, 0.45, 0.4, 1.36, 1.95, 0.2, f);
+  b.box(toon(0xd2a64a), 0.07, 0.07, 0.07, 1.39, 1.35, 0.52, f);
+  b.add(toon(home ? 0x8a4a3a : 0x9aa0aa), new THREE.BoxGeometry(0.75, 0.05, 1.4), 1.66, 2.55, 0.2, { frame: f, rz: -0.28 }); // prettier-ignore
+  b.box(toon(0x8a6a48), 0.9, 0.2, 1.1, 1.75, 0.3, 0.2, f);
+  b.box(toon(0x755838), 0.45, 0.2, 1.1, 2.0, 0.1, 0.2, f);
+  b.box(toon(home ? 0x4a4640 : 0x8d9299), 2.5, 0.42, 7.9, 0, 0.21, 0, f);
+  if (!home) return;
+  b.box(toon(0x8a4a3a), 2.66, 0.18, 8.06, 0, 1.12, 0, f);
+}
+
+/**
  * The end of a mobile home that faces the yard, in the trailer's own frame (the end is at local
  * z = 4): a lit window with curtains, a flower box, a meter, a lot number, roof lip and skirting.
  */

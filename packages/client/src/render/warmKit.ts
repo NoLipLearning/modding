@@ -24,7 +24,6 @@ export function createWarmKit(look: HumanColors, extra: readonly THREE.Object3D[
   // Hats, masks and the like bend with the head: once dressed, they wear that kind of paint.
   h.pivots.neck!.add(oxygenMask());
   h.rig?.dress();
-  h.carry.wear(['emsBack']);
   buildAmbulance(kit);
   buildGurney(kit);
   const sample = (mat: THREE.Material) => {

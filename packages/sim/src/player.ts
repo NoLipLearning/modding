@@ -4,6 +4,8 @@ import { clamp, damp, type Aabb2, type Vec3 } from '@ci/shared';
 import { geometryNow } from './stopCar';
 import { collideDoors } from './doors';
 import { collideCars } from './vehicle';
+import { makeRoom } from './personalSpace';
+import { offStreet } from './streetStop';
 import { DT, type Officer, type PlayerInput, type World } from './types';
 
 /** How far the eye moves sideways at full lean, and how much it drops. */
@@ -84,6 +86,27 @@ function collideCivilians(world: World): void {
     if (dist >= min || dist < 1e-6) continue;
     o.pos.x = c.pos.x + (dx / dist) * min;
     o.pos.z = c.pos.z + (dz / dist) * min;
+  }
+}
+
+/**
+ * The people in the street too: they were walked straight through (Eric, Dec 26: "dont clip interact with the
+ * world"). Whoever is free to move steps aside, so nobody can block a door.
+ */
+function collideWalkers(world: World): void {
+  const o = world.officer;
+  const min = OFFICER_RADIUS + DRIVER_RADIUS;
+  for (const w of world.walkers) {
+    if (w.down || offStreet(w) || w.ride !== undefined) continue;
+    const dx = o.pos.x - w.pos.x;
+    const dz = o.pos.z - w.pos.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist >= min || dist < 1e-6) continue;
+    if (!w.post && w.job === undefined) makeRoom(world, w.pos, { ...o.pos }, min);
+    const far = Math.min(min, Math.max(dist, min - 0.12) + 0.04);
+    if (dist >= far) continue;
+    o.pos.x = w.pos.x + (dx / dist) * far;
+    o.pos.z = w.pos.z + (dz / dist) * far;
   }
 }
 
@@ -221,6 +244,7 @@ export function updateOfficerMovement(world: World, input: PlayerInput): void {
   const moved = { x: o.pos.x, z: o.pos.z };
   collideDriver(world);
   collideCivilians(world);
+  collideWalkers(world);
   collideOfficers(world);
   collideCars(world, o.pos, OFFICER_RADIUS);
   collideDoors(world, o.pos, OFFICER_RADIUS);

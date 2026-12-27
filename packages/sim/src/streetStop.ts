@@ -1,5 +1,7 @@
 import { heightAt, wrapAngle } from '@ci/shared';
-import { shutDoorCrossing } from './doors';
+import { collideDoors, shutDoorCrossing } from './doors';
+import { makeRoom } from './personalSpace';
+import { openDoors, walkStep } from './walk';
 import { officerSay } from './mission';
 import { hashSeed } from './modifiers';
 import { findPath } from './nav';
@@ -35,6 +37,12 @@ export type Stop = {
   /** In the back of this car, on this seat. */
   car?: string;
   seat?: number;
+  /** On the way to its back door on their own feet, since then; and sitting down in it, since then. */
+  walkIn?: number;
+  sitDown?: number;
+  doorAt?: { x: number; z: number };
+  /** At the station: walking in by the front door, until then. */
+  goIn?: number;
   /** Seconds left standing in cuffs with nobody near. */
   alone?: number;
   /** The way round what is between them and the officer they follow. */
@@ -72,6 +80,11 @@ const STATION = 25;
 const JAIL: [number, number] = [60, 90];
 const UNSEEN = 35;
 const HIDDEN = -10;
+/** Where they stand to get in: this far out from the middle of the car (m). Sitting down takes this long (s). */
+const DOOR_OUT = 1.3;
+const SIT_DOWN = 0.6;
+/** The longest anybody walks from the car to the front desk (s). */
+const WALK_IN = 22;
 
 /** Not out on the street: in the back of a car, or away. Nothing out there can touch or see them. */
 export const offStreet = (w: Walker): boolean => w.stop?.phase === 'riding' || w.stop?.phase === 'booked';
@@ -79,13 +92,28 @@ export const offStreet = (w: Walker): boolean => w.stop?.phase === 'riding' || w
 /** Already in a cell. */
 const jailed = (w: Walker) => !!w.post?.id.startsWith('inmate');
 
+/** Whether they have the cuffs on their wrists. */
+export const inCuffs = (w: Walker): boolean =>
+  w.stop?.phase === 'cuffed' || w.stop?.phase === 'riding' || w.stop?.phase === 'booked';
+
+/** Somebody is putting the cuffs on them: they turn round, hands behind them. */
+const cuffing = (world: World, w: Walker): boolean => {
+  const o = world.officers[w.stop?.by ?? -1];
+  return !!o && o.cuffProg > 0.25 && Math.hypot(o.pos.x - w.pos.x, o.pos.z - w.pos.z) < REACH;
+};
+
 /** The pose of somebody who has been stopped, or undefined. */
-export function stopPose(w: Walker): 'handsUp' | 'holdPhone' | 'cuffedStand' | 'cuffedRide' | undefined {
+export function stopPose(
+  w: Walker,
+  world?: World,
+): 'handsUp' | 'holdPhone' | 'cuffedStand' | 'cuffedRide' | undefined {
   const s = w.stop;
   if (!s || w.down) return undefined;
   if (s.phase === 'cuffed') return 'cuffedStand';
-  if (s.phase === 'riding') return 'cuffedRide';
+  if (s.phase === 'riding') return s.walkIn !== undefined ? 'cuffedStand' : 'cuffedRide';
+  if (s.phase === 'booked') return s.goIn !== undefined ? 'cuffedStand' : undefined;
   if (s.phase !== 'held') return undefined;
+  if (world && cuffing(world, w)) return 'cuffedStand';
   return s.mood === 'hands' ? 'handsUp' : s.mood === 'phone' ? 'holdPhone' : undefined;
 }
 
@@ -264,10 +292,45 @@ export function useStop(world: World, held: boolean, pressed: boolean, orCar: bo
     s.phase = 'riding';
     s.car = seat.car.id;
     s.seat = seat.seat;
-    s.since = world.t;
+    s.since = s.walkIn = world.t;
     delete s.path;
   }
   return true;
+}
+
+/** No nearer to somebody than this, however crowded it gets (m). */
+const SHOULDER = 0.55;
+
+/** Pushes `a` out to `min` from `b`. */
+function keepOut(a: { x: number; z: number }, b: { x: number; z: number }, min: number): void {
+  const [dx, dz] = [a.x - b.x, a.z - b.z];
+  const d = Math.hypot(dx, dz);
+  if (d >= min || d < 1e-6) return;
+  a.x = b.x + (dx / d) * min;
+  a.z = b.z + (dz / d) * min;
+}
+
+/** The way `go` points, bent round the nearest person standing in it. */
+function roundPeople(
+  at: { x: number; z: number },
+  go: { x: number; z: number },
+  others: readonly { x: number; z: number }[],
+): { x: number; z: number } {
+  let near = 1.2;
+  let side = 0;
+  for (const p of others) {
+    const [dx, dz] = [p.x - at.x, p.z - at.z];
+    const ahead = dx * go.x + dz * go.z;
+    const across = dx * go.z - dz * go.x;
+    if (ahead <= 0 || Math.abs(across) > 0.7 || ahead > near) continue;
+    near = ahead;
+    side = across > 0 ? -1 : 1;
+  }
+  if (!side) return go;
+  const x = go.x + go.z * side * 1.4;
+  const z = go.z - go.x * side * 1.4;
+  const l = Math.hypot(x, z);
+  return { x: x / l, z: z / l };
 }
 
 /** Keeps up with the officer who has them, round whatever is in the way. */
@@ -296,10 +359,21 @@ function follow(world: World, w: Walker, s: Stop): void {
   const l = Math.hypot(dx, dz) || 1;
   const v = Math.min(FOLLOW, Math.max(1, (d - HEEL) * 2));
   const was = { x: w.pos.x, z: w.pos.z };
-  w.pos.x += (dx / l) * v * DT;
-  w.pos.z += (dz / l) * v * DT;
+  const others = [
+    ...world.walkers.filter((x) => x !== w && !x.down && !offStreet(x)),
+    ...world.officers.filter((x) => x.alive && !x.away && !x.seated),
+  ].map((x) => x.pos);
+  const aside = roundPeople(w.pos, { x: dx / l, z: dz / l }, others);
+  w.pos.x += aside.x * v * DT;
+  w.pos.z += aside.z * v * DT;
+  for (const x of world.walkers)
+    if (x !== w && !x.down && !x.post && !offStreet(x)) makeRoom(world, w.pos, x.pos);
+  // Whoever could not step aside (somebody right behind them) is still not walked into.
+  for (const p of others) keepOut(w.pos, p, SHOULDER);
+  openDoors(world, w.pos);
   collideCars(world, w.pos, 0.3);
   collide(w.pos, 0.3, geometryNow(world).solids, world.level.bounds);
+  collideDoors(world, w.pos, 0.3);
   const moved = Math.hypot(w.pos.x - was.x, w.pos.z - was.z);
   turn(w, to, 8);
   w.phase += (moved / DT) * DT * 4.5;
@@ -315,6 +389,68 @@ const turn = (w: Walker, to: { x: number; z: number }, rate: number): void => {
   w.yaw = wrapAngle(w.yaw + wrapAngle(yaw - w.yaw) * Math.min(1, rate * DT));
 };
 
+/** Beside the back door on the side they are on. */
+function backDoor(car: Vehicle, w: Walker): { x: number; z: number } {
+  const across = (w.pos.x - car.pos.x) * Math.cos(car.yaw) - (w.pos.z - car.pos.z) * Math.sin(car.yaw);
+  return carPoint(car, { x: (across < 0 ? -1 : 1) * DOOR_OUT, z: BACK[0].z });
+}
+
+/** To the back door on their own feet, and then down into the seat. True while they are at it. */
+function getIn(world: World, w: Walker, s: Stop, car: Vehicle): boolean {
+  if (s.walkIn !== undefined) {
+    const door = backDoor(car, w);
+    const far = Math.hypot(door.x - w.pos.x, door.z - w.pos.z);
+    // The car is off, or something is in the way: in they go.
+    if (far > 0.12 && far < 7 && Math.abs(car.speed) < 0.5 && world.t - s.walkIn < 5) {
+      const v = Math.min(FOLLOW, 1.4 + far * 0.4) * DT;
+      const k = Math.min(1, v / far);
+      w.pos.x += (door.x - w.pos.x) * k;
+      w.pos.z += (door.z - w.pos.z) * k;
+      collideCars(world, w.pos, 0.3);
+      turn(w, door, 8);
+      w.phase += v * 4.5;
+      return true;
+    }
+    delete s.walkIn;
+    s.sitDown = far < 1 ? world.t : -9;
+    s.doorAt = { ...door };
+  }
+  const k = Math.min(1, (world.t - (s.sitDown ?? -9)) / SIT_DOWN);
+  const p = carPoint(car, BACK[s.seat ?? 0]!);
+  const at = k < 1 && s.doorAt ? s.doorAt : p;
+  w.pos.x = at.x + (p.x - at.x) * k;
+  w.pos.z = at.z + (p.z - at.z) * k;
+  w.yaw = car.yaw;
+  return k < 1;
+}
+
+/** Out of the car at the station and in by its front door. True while they are on the way. */
+function walkInside(world: World, w: Walker, s: Stop): boolean {
+  if (s.goIn === undefined) return false;
+  if (world.t < s.goIn && s.path?.length) {
+    const path = s.path.map((p) => ({ ...p, y: 0 }));
+    const was = { ...w.pos };
+    const { yaw, arrived } = walkStep(world, w.pos, path, 1.9, 0.3);
+    collideCars(world, w.pos, 0.3);
+    w.yaw = wrapAngle(w.yaw + wrapAngle(yaw - w.yaw) * Math.min(1, 8 * DT));
+    w.phase += Math.hypot(w.pos.x - was.x, w.pos.z - was.z) * 4.5;
+    s.path = path;
+    if (!arrived) return true;
+  }
+  delete s.goIn;
+  delete s.path;
+  w.ride = HIDDEN;
+  return false;
+}
+
+/** The way from the car to the front desk, if there is one. */
+function wayIn(world: World, w: Walker): { x: number; z: number }[] | undefined {
+  const door = world.level.doors?.find((d) => d.id === 'station-lobby:lobbyDoor');
+  if (!door) return undefined;
+  const desk = { x: door.hinge.x + door.width / 2, y: 0, z: door.hinge.z - 1.6 };
+  return findPath(world.level, { ...w.pos, y: 0 }, desk)?.map((p) => ({ x: p.x, z: p.z }));
+}
+
 /** One tick of somebody who has been stopped. True when that is all they do this tick. */
 export function stopStep(world: World, w: Walker, wi: number): boolean {
   const s = w.stop;
@@ -324,6 +460,7 @@ export function stopStep(world: World, w: Walker, wi: number): boolean {
     case 'held':
       delete w.react;
       if (!o || Math.hypot(o.pos.x - w.pos.x, o.pos.z - w.pos.z) > LEFT) release(w);
+      else if (cuffing(world, w)) turn(w, { x: 2 * w.pos.x - o.pos.x, z: 2 * w.pos.z - o.pos.z }, 9);
       else turn(w, o.pos, 6);
       return true;
     case 'ran':
@@ -354,20 +491,24 @@ export function stopStep(world: World, w: Walker, wi: number): boolean {
         s.since = world.t;
         return true;
       }
-      const p = carPoint(car, BACK[s.seat ?? 0]!);
-      w.pos.x = p.x;
-      w.pos.z = p.z;
-      w.yaw = car.yaw;
+      if (getIn(world, w, s, car)) return true;
       const home = world.level.points.patrolCarStart ?? world.level.points.playerStart;
       const there = Math.hypot(car.pos.x - home.x, car.pos.z - home.z) < STATION;
       if (!there || Math.abs(car.speed) > 0.5 || world.t - s.since < 2) return true;
       s.phase = 'booked';
       s.since = world.t;
-      w.ride = HIDDEN;
+      {
+        const out = backDoor(car, w);
+        w.pos.x = out.x;
+        w.pos.z = out.z;
+        s.path = wayIn(world, w);
+        s.goIn = world.t + WALK_IN;
+      }
       world.booked = (world.booked ?? 0) + 1;
       return true;
     }
     case 'booked': {
+      if (walkInside(world, w, s)) return true;
       const wait = JAIL[0] + (hashSeed(`jail:${world.seed}:${wi}`) % (JAIL[1] - JAIL[0]));
       const near = world.officers.some((x) => Math.hypot(x.pos.x - s.from.x, x.pos.z - s.from.z) < UNSEEN);
       if (world.t - s.since < wait || near) return true;

@@ -496,9 +496,8 @@ if (show === 'bags') {
   sun.position.set(1, 3, 2);
   scene.add(sun);
   const who = (['driver', 'bystander2', 'medic', 'medic', 'helper'] as const).map((look, i) => {
-    const as = look === 'medic' ? { ...AS.driver!, top: 0x1f2f4a, bottom: 0x16202f, sex: i === 3 ? ('f' as const) : ('m' as const) } : AS[look]!; // prettier-ignore
+    const as = look === 'medic' ? { ...AS.driver!, top: 0xf2f4f6, bottom: 0x16202f, outfit: 'medic' as const, sex: i === 3 ? ('f' as const) : ('m' as const) } : AS[look]!; // prettier-ignore
     const v = createHumanView(as, scene);
-    if (look === 'medic') v.carry.wear(['emsBack']);
     return {
       v,
       hold: q.get('hug') ? 'foodBagArm' : look === 'medic' ? 'jumpBag' : i === 4 ? 'laundryBag' : 'foodBag',

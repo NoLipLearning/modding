@@ -250,7 +250,20 @@ function roadsideHall(): THREE.Group {
   b.add(roof, quadGeo(V(-hx, H0, hz), V(hx, H0, hz), V(r, T, 0), V(-r, T, 0), V(0, 1, 1)), 0, 0, 0);
   b.add(roof, quadGeo(V(hx, H0, -hz), V(-hx, H0, -hz), V(-r, T, 0), V(r, T, 0), V(0, 1, -1)), 0, 0, 0);
   for (const s of [-1, 1])
-    b.add(roof, triGeo(V(s * hx, H0, s * hz), V(s * hx, H0, -s * hz), V(s * r, T, 0), V(s, 1, 0)), 0, 0, 0);
+    b.add(
+      roof,
+      triGeo(
+        V(s * hx, H0, s * hz),
+        V(s * hx, H0, -s * hz),
+        V(s * r, T, 0),
+        V(s, 1, 0),
+        V(0, 0, 1),
+        V(-s * 0.95, 0.3, 0),
+      ),
+      0,
+      0,
+      0,
+    );
   b.box(toon(0x5a4636), hx * 2, 0.22, hz * 2, 0, H0 - 0.08, 0);
   for (const x of [-4.8, -2.6, 2.8, 5.0]) {
     b.box(white(), 1.3, 1.0, 0.08, x, 1.65, f + 0.02);
@@ -377,7 +390,21 @@ function yardShed(p: SetParams): THREE.Group {
       0,
       0,
     );
-  b.mbox(rib(0xc9c4b8), w * 0.42, h * 0.78, 0.08, 0, h * 0.39, d / 2 + 0.03);
+  // Two sliding doors on a rail, trim on every corner, a footing, a small window either side.
+  const trim = toon(0xcfccc0);
+  const steel = toon(0x8a8f94);
+  const [dw, dh, f] = [w * 0.42, h * 0.78, d / 2];
+  b.mbox(rib(0xc9c4b8), dw, dh, 0.08, 0, dh / 2, f + 0.03);
+  for (const x of [-dw / 2, 0, dw / 2]) b.box(trim, 0.12, dh, 0.06, x, dh / 2, f + 0.09);
+  for (const y of [0.06, dh - 0.06]) b.box(trim, dw, 0.12, 0.06, 0, y, f + 0.085);
+  b.box(steel, dw * 1.5, 0.1, 0.16, 0, dh + 0.07, f + 0.08);
+  for (const x of [-0.2, 0.2]) b.box(steel, 0.05, 0.3, 0.06, x, 1.1, f + 0.12);
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) b.box(trim, 0.16, h, 0.16, sx * (w / 2 - 0.05), h / 2, sz * (f - 0.05));
+    b.box(trim, 0.9, 0.7, 0.06, sx * w * 0.36, h * 0.52, f + 0.02);
+    b.box(glass(), 0.74, 0.54, 0.08, sx * w * 0.36, h * 0.52, f + 0.03);
+  }
+  b.box(toon(0x8d897e), w + 0.1, 0.25, d + 0.1, 0, 0.125, 0);
   return done(b, 'yardShed');
 }
 

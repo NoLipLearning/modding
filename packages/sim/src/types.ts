@@ -718,6 +718,8 @@ export type Frame = {
     phase: number;
     down?: boolean;
     pose?: string;
+    /** Handcuffs on their wrists. */
+    cuffs?: true;
     /** One of the men at the roadworks: which. */
     job?: number;
     ride?: number;
@@ -736,6 +738,8 @@ export type Frame = {
     /** Missing in older recordings. */
     knifeOut?: boolean;
     phoneOut: boolean;
+    /** Handcuffs on his wrists. */
+    cuffs?: true;
     doorAngle: number;
     /** Sitting in a car: their own, or the back of the patrol car. */
     inCar?: true;

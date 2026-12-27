@@ -97,4 +97,47 @@ function woodCrate(p: SetParams): THREE.Group {
   return k.build('set:woodCrate');
 }
 
-export const YARD_PIECES = { container, woodCrate };
+/** A steel warehouse with a big roller door in its front (-x). It was a grey box with a blue box for a door. */
+function depot(p: SetParams): THREE.Group {
+  const [w, h, d] = size(p, 10, 6, 15);
+  const color = Number(p.color ?? 0x6f6a5e);
+  const door = Number(p.door ?? 0x23252b);
+  const [base, line] = [shade(color, 0.45), shade(color, 0.86)];
+  const steel = 0x8a8f98;
+  const k = new PartKit();
+  const [hx, hz] = [w / 2, d / 2];
+  k.box(color, [w - 0.1, h, d - 0.1], [0, h / 2, 0]);
+  // Footing, the cap of the walls, a post at every corner.
+  k.box(base, [w, 0.7, d], [0, 0.35, 0]);
+  k.box(base, [w + 0.16, 0.3, d + 0.16], [0, h - 0.13, 0]);
+  for (const s of [-1, 1])
+    for (const e of [-1, 1]) k.box(base, [0.26, h - 0.3, 0.26], [s * (hx - 0.12), h / 2, e * (hz - 0.12)]);
+  // Pressed steel walls, all four.
+  const [low, high] = [0.7, h - 0.3];
+  const rib = (x: number, z: number, along: boolean, from = low) =>
+    k.box(line, along ? [0.12, high - from, 0.05] : [0.05, high - from, 0.12], [x, (from + high) / 2, z]);
+  for (let i = 1; i < Math.round(w / 0.6); i++)
+    for (const s of [-1, 1]) rib(-hx + (i * w) / Math.round(w / 0.6), s * (hz - 0.03), true);
+  const [dw, dh] = [4, 3.2];
+  for (let i = 1; i < Math.round(d / 0.6); i++) {
+    const z = -hz + (i * d) / Math.round(d / 0.6);
+    rib(hx - 0.03, z, false);
+    rib(-hx + 0.03, z, false, Math.abs(z) < dw / 2 + 0.3 ? dh + 0.3 : low);
+  }
+  // The roller door: slats in a frame, a handle, posts that take the knocks.
+  k.box(base, [0.2, dh, dw], [-hx, dh / 2, 0]);
+  for (let i = 0; i < 10; i++)
+    k.box(shade(door, 1.7), [0.04, dh / 10 - 0.07, dw - 0.1], [-hx - 0.1, (i + 0.5) * (dh / 10), 0]);
+  for (const s of [-1, 1]) {
+    k.box(steel, [0.32, dh + 0.2, 0.2], [-hx, dh / 2 + 0.1, s * (dw / 2 + 0.08)]);
+    k.tube(0xe0b020, [0.09, 0.09, 0.9], [-hx - 0.3, 0.45, s * (dw / 2 + 0.35)], [0, 0, 0], 10);
+  }
+  k.box(steel, [0.36, 0.3, dw + 0.36], [-hx, dh + 0.12, 0]);
+  k.box(steel, [0.05, 0.05, 0.5], [-hx - 0.14, 0.5, 0]);
+  // On the roof: two vents and the cooling.
+  for (const z of [-4, 4]) k.box(steel, [1.1, 0.5, 1.1], [1, h + 0.25, z]);
+  k.box(steel, [1.8, 0.8, 1.4], [-1.6, h + 0.4, 0.6]);
+  return k.build('set:depot');
+}
+
+export const YARD_PIECES = { container, woodCrate, depot };

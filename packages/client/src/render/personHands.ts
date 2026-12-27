@@ -161,11 +161,13 @@ export function createPersonHands(
     const mesh = h.mesh!;
     const from = h.mitt!.geometry.getAttribute('color');
     const [r, g, b] = commonest(from);
+    // No skin is as dark as a black glove, and no nails show through one.
+    const gloved = Math.max(r, g, b) < 0.05;
     const to = mesh.geometry.getAttribute('color') as THREE.BufferAttribute;
     const { nails, verts: palmFrom } = digitsLayout(h.side === 'L');
     const p = mesh.geometry.getAttribute('position') as THREE.BufferAttribute;
     for (let i = 0; i < to.count; i++) {
-      const k = nails[i] ? 0.25 : 0;
+      const k = nails[i] && !gloved ? 0.25 : 0;
       _c.setRGB(r + (1 - r) * k, g + (1 - g) * k * 0.8, b + (1 - b) * k * 0.8);
       for (const s of h.stumps) _c.lerp(BLOOD, stumpRed(i, s));
       if (i >= palmFrom)

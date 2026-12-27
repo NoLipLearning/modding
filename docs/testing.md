@@ -187,6 +187,7 @@ A new line in the review needs a rule in `lies.ts` for when it would be untrue.
   `still.mjs` takes one moment of one call.
   For the quick check with each change add `--calls a,b,c` (six at most, about half a minute each). Start the still
   server again after an edit, or the pictures show the old game.
+- **One building of any level**, with what stands in front cut away: `/places.html?level=neighborhood&time=day`, then `__see(x0, x1, z0, z1, h, from)` (see `preview/places.ts`).
 - **The flicker test**: `sheets.mjs --flicker` draws a frozen moment again with the camera a millimetre away
   and lists the patches that change (`flicker.jsonl`). `still` must be 0, or the test itself is at fault.
 

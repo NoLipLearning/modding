@@ -4,10 +4,21 @@ import type { Level } from '@ci/shared';
 import { seededRng, solidParts } from '@ci/shared';
 import { Batch, quadGeo, type Frame } from './batch';
 import { fuelPump } from './pumpKit';
+import { dressShop, windowFrame, type Busy } from './shopDress';
 import { paintTexture, signTexture, stripeTexture } from './signKit';
+import { stillCar } from './stillCars';
 import { toon, toonUnique } from './style';
 import { litLevel } from './timeOfDay';
-import { cooler, lawnChair, noticeBoard, smoker, trailerEnd, yardLine, type Extras } from './trailerKit';
+import {
+  cooler,
+  lawnChair,
+  noticeBoard,
+  smoker,
+  trailerBody,
+  trailerEnd,
+  yardLine,
+  type Extras,
+} from './trailerKit';
 import { chainTex } from './worldTex';
 
 type Building = NonNullable<Level['buildings']>[number];
@@ -47,7 +58,6 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
     emissiveIntensity: 0.35,
   });
   const boards = toon(0x8a6c4a);
-  const headOn = toonUnique({ color: 0xfff6d8, emissive: 0xfff2c0, emissiveIntensity: 2, raw: true });
   const bulb = toonUnique({ color: 0xffe0a0, emissive: 0xffc870, emissiveIntensity: 2.4, raw: true });
   const flagGeo = new THREE.BufferGeometry().setFromPoints([
     new THREE.Vector3(0, 0.18, -0.2),
@@ -152,7 +162,14 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
     for (let i = 0; i < Math.max(1, Math.floor(W / 10)); i++)
       b.box(toon(0x9a9a96), 1.4, 0.9, 1.8, -D * (0.35 + rand() * 0.3), h + 0.45, (rand() - 0.5) * (W - 3), f);
     const door = bd.door === undefined ? 0 : along(f, bd.door, alongX);
-    if (civicFront(b, f, W, h, bd.sign, bd.sub, trim, bd.signGlow ?? 0xffd060, glassLit, board, door)) return;
+    // A placed building (the station, the donut shop) is dressed by `dressOutside`, from its rooms.
+    const placed = !!bd.hollow && !bd.shell;
+    if (civicFront(b, f, W, h, bd.sign, bd.sub, trim, bd.signGlow ?? 0xffd060, glassLit, board, door)) {
+      if (!placed) dressShop(b, level, bd, null);
+      return;
+    }
+    const busy: Busy[] = [];
+    const cream = toon(0xf2efe6);
     // Windows: big shop windows on the ground floor, smaller ones above.
     const floors = bd.floors ?? 1;
     const fh = h / floors;
@@ -173,7 +190,8 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
       const ground = fl === 0;
       const ww = ground ? 2.6 : 1.3;
       const wh = ground ? 1.9 : 1.2;
-      const wy = fl * fh + (ground ? 0.7 + wh / 2 : fh * 0.55);
+      // Upstairs windows sit clear of the sign below them and the roof band above.
+      const wy = fl * fh + (ground ? 0.7 + wh / 2 : Math.max(fh * 0.55, Math.min(2.1, fh - 1.1)));
       const step = ground ? 3.2 : 2.2;
       const n = Math.max(1, Math.floor((W - 1.2) / step));
       for (let i = 0; i < n; i++) {
@@ -182,14 +200,23 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
         if (ground && n === 1 && door !== 0) z = door > 0 ? door - 2.0 : door + 2.0;
         if (ground && Math.abs(z - door) < (n === 1 ? 1.9 : 2.6)) continue;
         if (ground && (inCut(z) || bd.windows === 'own')) continue;
+        // A lit board hung upstairs (IN / OUT) takes the place of the window behind it.
+        const under = (bd.notes ?? []).some(
+          (o) =>
+            (o.side ?? f0) === f0 &&
+            Math.abs(along(f, o.at, alongX) - z) < (o.w + ww) / 2 &&
+            Math.abs(o.y - wy) < (o.h + wh) / 2,
+        );
+        if (!ground && under) continue;
         // A walk-in shop (`openUp`) has a real window here: glass you can see through, from its walls.
         if (ground && bd.shell && !bd.cut && bd.windows !== 'boarded') {
-          b.box(trim, 0.12, 0.1, ww + 0.2, 0.06, wy - wh / 2 - 0.05, z, f);
+          windowFrame(b, f, z, wy, ww, wh, cream, undefined, false);
+          busy.push([z - ww / 2, z + ww / 2, wy - wh / 2, wy + wh / 2]);
           continue;
         }
         const lit = winMat === glassLit && !ground ? (rand() < 0.3 ? glassLit : glassDark) : winMat;
-        b.box(lit, 0.08, wh, ww, 0.04, wy, z, f);
-        b.box(trim, 0.12, 0.1, ww + 0.2, 0.06, wy - wh / 2 - 0.05, z, f);
+        windowFrame(b, f, z, wy, ww, wh, cream, lit, !ground);
+        busy.push([z - ww / 2, z + ww / 2, wy - wh / 2, wy + wh / 2]);
       }
     }
     if (bd.band) {
@@ -205,26 +232,30 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
     if (bd.awning) {
       const [c1, c2] = bd.awning;
       const can = toonUnique({ map: stripeTexture(c1, c2, 14), color: 0xffffff, raw: true });
-      b.add(can, new THREE.BoxGeometry(1.3, 0.08, Math.min(W - 0.6, 12)), 0.6, 2.75, door, {
+      const long = Math.min(W - 0.6, 12);
+      // Over the door, but never past the end of the wall.
+      const room = (W - 0.2 - long) / 2;
+      b.add(can, new THREE.BoxGeometry(1.3, 0.08, long), 0.6, 2.75, Math.max(-room, Math.min(room, door)), {
         frame: f,
         rz: -0.32,
       });
     }
-    // The sign above, with an optional second line.
+    // The sign above, with an optional second line. On a placed building it stands on the parapet, in
+    // front of the cornice its rooms bring, which used to cut straight through the letters.
     if (bd.sign) {
       const sw = Math.min(W * 0.8, 9);
-      board(bd.sign, bd.signGlow ?? 0xffd060, sw, 1, f, 0.12, Math.min(h - 0.55, fh + 0.2 + 0.6), 0);
-      if (bd.sub)
-        board(
-          bd.sub,
-          bd.signGlow ?? 0xffd060,
-          sw * 0.9,
-          0.42,
-          f,
-          0.12,
-          Math.min(h - 0.55, fh + 0.2 + 0.6) - 0.78,
-          0,
-        );
+      const sx = placed ? 0.4 : 0.12;
+      // With a second line, high enough that the awning does not hide it.
+      const low = bd.awning && bd.sub ? 4.0 : 0;
+      const sy = placed ? h + 0.42 : Math.max(low, Math.min(h - 0.55, fh + 0.2 + 0.6));
+      board(bd.sign, bd.signGlow ?? 0xffd060, sw, 1, f, sx, sy, 0);
+      if (bd.sub) board(bd.sub, bd.signGlow ?? 0xffd060, sw * 0.9, 0.42, f, sx, sy - 0.78, 0);
+      busy.push([-sw / 2, sw / 2, sy - (bd.sub ? 1 : 0.5), sy + 0.5]);
+    }
+    if (!placed) {
+      if (!bd.rooms) busy.push([door - 0.8, door + 0.8, 0, 2.5]);
+      if (bd.awning) busy.push([door - 6, door + 6, 2.2, 3.1]);
+      dressShop(b, level, bd, bd.rooms ? null : busy);
     }
     for (const n of bd.notes ?? []) {
       const side = n.side ?? 'front';
@@ -407,43 +438,22 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
       case 'cruiser':
       case 'parked':
       case 'wreck': {
-        // A parked car as plain merged boxes (a full car model costs about 70 draw calls).
-        const wreck = lm.kind === 'wreck';
-        const paint = toon(lm.color ?? 0x1e2230);
-        const tilt = wreck ? 0.05 : 0;
-        b.add(paint, new THREE.BoxGeometry(1.84, 0.62, 4.6), 0, 0.62, 0, { frame: f, rz: tilt });
-        b.add(paint, new THREE.BoxGeometry(1.6, 0.52, 2.3), 0, 1.18, -0.2, {
-          frame: f,
-          rz: tilt,
-          rx: wreck ? 0.04 : 0,
-        });
-        b.add(glassDark, new THREE.BoxGeometry(1.64, 0.36, 2.0), 0, 1.2, -0.2, { frame: f, rz: tilt });
-        if (lm.text && lm.text !== 'police') {
-          // A price on the windscreen, readable from the side the car is parked toward.
-          board(lm.text, 0xfff0a0, 1.3, 0.42, f, 0.82, 1.2, -0.2);
+        const police = lm.text === 'police';
+        const price = police ? undefined : lm.text;
+        // The same body every time for the same car.
+        const type = (['sedan', 'hatch', 'pickup'] as const)[
+          Math.abs(Math.round(at.x * 7 + at.z * 3 + (lm.color ?? 0))) % 3
+        ]!;
+        stillCar(b, f, {
+          color: lm.color ?? 0x1e2230,
+          type: police ? 'sedan' : type,
+          police,
+          wreck: lm.kind === 'wreck',
           // The cursed free car keeps its headlights on.
-          if (/CURSED/.test(lm.text))
-            for (const x of [-0.6, 0.6])
-              b.add(headOn, new THREE.BoxGeometry(0.4, 0.18, 0.06), x, 0.78, 2.31, { frame: f });
-        }
-        if (lm.text === 'police') {
-          b.add(toon(0xf2f2ee), new THREE.BoxGeometry(1.88, 0.4, 1.9), 0, 0.66, -0.1, { frame: f, rz: tilt });
-          b.add(toon(0xd02a2a), new THREE.BoxGeometry(0.6, 0.12, 0.3), -0.32, 1.5, -0.2, { frame: f });
-          b.add(toon(0x2a52d0), new THREE.BoxGeometry(0.6, 0.12, 0.3), 0.32, 1.5, -0.2, { frame: f });
-        }
-        for (const [sx, sz] of [
-          [1, 1.45],
-          [-1, 1.45],
-          [1, -1.45],
-          [-1, -1.45],
-        ] as const) {
-          if (wreck && sx === 1 && sz > 0) continue;
-          b.add(dark, new THREE.CylinderGeometry(0.34, 0.34, 0.24, 10), sx * 0.84, 0.34, sz, {
-            frame: f,
-            rz: Math.PI / 2,
-          });
-        }
-        if (wreck) b.box(toon(0x6a6a6a), 0.4, 0.3, 0.5, 0.7, 0.15, 1.45, f);
+          headOn: /CURSED/.test(price ?? ''),
+        });
+        // A price in the window, readable from the side the car is parked toward.
+        if (price) board(price, 0xfff0a0, 1.3, 0.42, f, 0.9, 1.22, -0.2);
         break;
       }
       case 'tubeman': {
@@ -505,18 +515,7 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
         break;
       }
       case 'trailer': {
-        // A site office: a long white box on blocks with a door, steps and two windows.
-        b.box(toon(lm.color ?? 0xe8e6de), 2.6, 2.5, 8, 0, 1.65, 0, f);
-        for (const z of [-3, 3]) b.box(footing, 0.5, 0.4, 0.5, 0, 0.2, z, f);
-        b.box(glassLit, 0.06, 0.9, 1.4, 1.31, 1.9, -2, f);
-        b.box(glassLit, 0.06, 0.9, 1.4, 1.31, 1.9, 2.2, f);
-        b.box(toon(0x5a5048), 0.06, 1.9, 0.9, 1.31, 1.4, 0.2, f);
-        b.box(toon(0x6a6a6a), 0.9, 0.2, 1.1, 1.75, 0.3, 0.2, f);
-        if (lm.color !== undefined) {
-          // A mobile home: a dark skirt hiding the blocks and a stripe down both long sides.
-          b.box(toon(0x4a4640), 2.5, 0.42, 7.9, 0, 0.21, 0, f);
-          b.box(toon(0x8a4a3a), 2.64, 0.18, 8.02, 0, 1.15, 0, f);
-        }
+        trailerBody(b, f, lm.color, footing, glassLit);
         if (lm.text) trailerEnd(b, f, glassLit, lm.text);
         break;
       }
@@ -596,10 +595,20 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
         if (sub) board(sub, 0xffd060, 4.0, 0.6, f, 0.2, h - 1.8, 0);
         break;
       }
-      case 'hut':
+      case 'hut': {
+        const cream = toon(0xf2efe6);
+        b.box(toon(0x7d7a74), 2.34, 0.2, 2.34, 0, 0.1, 0, f);
         b.box(toon(lm.color ?? 0xb8bcc2), 2.2, 2.4, 2.2, 0, 1.2, 0, f);
-        b.box(glassLit, 0.06, 0.8, 1.2, 1.11, 1.6, 0, f);
+        for (const x of [-1.08, 1.08])
+          for (const z of [-1.08, 1.08]) b.box(cream, 0.12, 2.3, 0.12, x, 1.2, z, f);
+        // A lid that leans to the back, a window in a frame and a door round the side.
+        b.add(toon(0x4a4f58), new THREE.BoxGeometry(2.7, 0.12, 2.7), 0, 2.48, 0, { frame: f, rz: 0.07 });
+        b.box(cream, 0.08, 1.0, 1.4, 1.11, 1.6, 0, f);
+        b.box(glassLit, 0.06, 0.8, 1.2, 1.14, 1.6, 0, f);
+        b.box(cream, 1.0, 2.0, 0.08, -0.2, 1.05, 1.1, f);
+        b.box(toon(0x3d5a4a), 0.86, 1.9, 0.1, -0.2, 1.0, 1.11, f);
         break;
+      }
       // --- Yard pieces -------------------------------------------------------------------------
       case 'sofa': {
         const c = toon(lm.color ?? 0x6a5a3a);

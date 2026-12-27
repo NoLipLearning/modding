@@ -54,8 +54,8 @@ def crosswalk_sign():
 
 def kids_sign():
     cyl(0.035, 1.2, (0, 0, 0.6), STEEL, 8)
-    cyl(0.035, 1.1, (0.25, 0, 1.6), STEEL, 8, rot=(0, math.radians(-28), 0))  # bent by a reversing van
-    box((0.55, 0.03, 0.5), (0.5, -0.04, 2.1), YELLOW, 0.01, rot=(0, math.radians(-28), 0))
+    cyl(0.035, 1.1, (0.258, 0, 1.67), STEEL, 8, rot=(0, math.radians(28), 0))  # bent by a reversing van
+    box((0.55, 0.03, 0.5), (0.54, -0.04, 2.19), YELLOW, 0.01, rot=(0, math.radians(28), 0))
 
 
 def speed_bump():

@@ -1,3 +1,4 @@
+import { BUILT, EXTRAS } from './streetBuilt';
 import * as THREE from 'three';
 import { toonifyTree } from './style';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -106,11 +107,15 @@ const propReady = new WeakSet<THREE.Object3D>();
 
 /** A copy of one street prop; lamp and screen materials glow so they read at night. */
 export async function loadStreetProp(name: string, maxAniso: number): Promise<THREE.Group | null> {
+  const built = BUILT[name];
+  if (built) return built();
   const gltf = await loadGltf(`${import.meta.env.BASE_URL}models/street/${name}.glb`);
   if (!gltf) return null;
   const src = gltf.scene;
   if (!propReady.has(src)) {
     propReady.add(src);
+    const extra = EXTRAS[name];
+    if (extra) src.add(extra());
     src.traverse((o) => {
       const m = o as THREE.Mesh;
       if (m.isMesh) m.castShadow = m.receiveShadow = true;

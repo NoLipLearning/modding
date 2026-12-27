@@ -8,7 +8,7 @@ import { CRASH_HOLDS, headphones } from './crashKit';
 import { DONUT_WEARS } from './donutKit';
 import { FIRE_WEARS } from './fireKit';
 import { airTank, FIRE_HOLDS, harness } from './fireCrewKit';
-import { MEDIC_HOLDS, MEDIC_WEARS } from './medicKit';
+import { MEDIC_HOLDS } from './medicKit';
 import { BRAWL_HOLDS, BRAWL_WEARS, LIES, PRESSES } from './brawlKit';
 import { boxCutter } from './pondKit';
 import { DIAPER_HOLDS, DIAPER_WEARS } from './diaperKit';
@@ -27,6 +27,8 @@ import { shellOf } from './bagClear';
 import { createSwing, type Carrier, LEAVE_S, TAKE_S, taken, TURN_S, turned } from './heldMotion';
 import { lyingLongGun } from './worldLongGuns';
 import { dropModel, paint, PartKit, shine } from './partKit';
+import { ownFlap } from './apron';
+import { GOWN as GOWN_FALL, LAID, skirtShape } from './skirt';
 
 /**
  * What people in a call's scene hold and wear on top of their clothes (`hold` and `wear` in an
@@ -274,14 +276,15 @@ function gownPart(top: number, low: number, h: number, mid: number, fit: BodyFit
 }
 /** How far it may bulge at the sides. */
 const GOWN_MOST = 0.1;
-/** The gown from the belly to the knees. */
+/** The gown from the belly to the knees: soft, laid over the legs every frame (`LAID`). */
 function gownSkirt(fit: BodyFit): THREE.Group {
-  const hem = new THREE.CylinderGeometry(0.347, 0.349, 0.025, 36, 1)
-    .scale(1, 1, GOWN_Z)
-    .translate(0, -0.27, 0);
-  return gownPart(0.315, 0.345, 0.5, -0.03, fit)
-    .add(paint(0x8fb0bd), swell(fit, hem, 0.014, GOWN_MOST), [0, 0, 0])
-    .build('wear:gown');
+  const geo = swell(fit, skirtShape(GOWN_FALL, { belly: 0, wide: 1 }, [1, 1]), 0.014, GOWN_MOST);
+  const g = new THREE.Group();
+  g.name = 'wear:gown';
+  const m = new THREE.Mesh(ownFlap(geo), paint(GOWN));
+  m.castShadow = m.receiveShadow = true;
+  m.name = LAID;
+  return g.add(m);
 }
 /** What the skirt hangs from: the front of it up to the collar, and the ties. */
 function gownTop(fit: BodyFit): THREE.Group {
@@ -370,7 +373,6 @@ const WEARS: Record<string, Worn> = {
   bootL: { on: 'footL', make: boot },
   bootR: { on: 'footR', make: boot },
   ...FIRE_WEARS,
-  ...MEDIC_WEARS,
   ...BRAWL_WEARS,
   ...THIRD_TIME_WEARS,
   airTank: { on: 'spine', make: airTank },

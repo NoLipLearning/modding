@@ -126,6 +126,21 @@ it('a body that is swapped for a model leaves no mittens behind', () => {
   expect([mitt.L.visible, mitt.R.visible, joint.L.children[0]!.visible]).toEqual([false, false, false]);
 });
 
+it('no fingernails show through a black glove', () => {
+  const shades = (skin: number) => {
+    const joint = { L: new THREE.Group(), R: new THREE.Group() };
+    const geo = new THREE.BoxGeometry(0.1, 0.1, 0.1);
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(72).fill(skin), 3));
+    const mitt = { L: new THREE.Mesh(geo), R: new THREE.Mesh(geo) };
+    const hands = createPersonHands(joint, (s) => mitt[s], () => false); // prettier-ignore
+    hands.step(0, true, { bent: [0, 0] });
+    const c = (joint.L.children[0] as THREE.Mesh).geometry.getAttribute('color');
+    return new Set(Array.from({ length: c.count }, (_, i) => c.getX(i).toFixed(3))).size;
+  };
+  expect(shades(0.026)).toBe(1);
+  expect(shades(0.1)).toBe(2);
+});
+
 it('winding the replay back puts the arms straight where they belong', () => {
   const pose = [...STAND];
   [pose[6], pose[7], pose[8]] = [-1.4, 0.8, -2.2];

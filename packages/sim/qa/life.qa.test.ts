@@ -181,7 +181,7 @@ describe('needs and errands', () => {
         if (me.life!.phase === 'idle') {
           sat++;
           sitAt = { x: me.pos.x, z: me.pos.z };
-          if (lifePose(me) === 'sit') posedSit = true;
+          if (lifePose(me) === 'seated') posedSit = true;
         } else if (sat > 0 && me.life!.phase === 'walk') backOnWalk = true;
       }
       expect(sawGoal, `seed ${seed}`).toBe(true);

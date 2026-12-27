@@ -150,6 +150,21 @@ export const POSES = {
     elR: -0.15,
     ...CAR_LEGS,
   }),
+  /** On a bench, a chair or a picnic table's plank: knees over its edge, hands on them. No wheel to hold. */
+  seated: pose({
+    hipsY: seatHips(0.47),
+    spineX: 0.06,
+    shLx: -0.42,
+    shLz: -0.2,
+    elL: -0.16,
+    shRx: -0.36,
+    shRz: 0.22,
+    elR: -0.2,
+    hipLx: -1.5,
+    kneeL: 1.35,
+    hipRx: -1.44,
+    kneeR: 1.2,
+  }),
   /** At the wheel with the window-side hand up: the man in the rail truck. */
   sitHand: pose({
     hipsY: CAR_HIPS,
@@ -190,6 +205,9 @@ export const POSES = {
   snack: pose({ shRx: -0.5, shRz: -0.3, elR: -0.85, headX: 0.15 }),
   /** Both hands round the bars of a cell door, looking out. */
   holdBars: pose({ shLx: -1.3, shLz: 0.12, elL: -0.75, shRx: -1.3, shRz: -0.12, elR: -0.75, headX: 0.05 }),
+  /** A cigarette in the right hand: held low, and up at the mouth. */
+  smoke: pose({ shRx: -0.35, shRz: -0.12, elR: -1.15, shLx: 0.05, headX: -0.04 }),
+  drag: pose({ shRx: -0.62, shRz: 0.12, elR: -1.62, shLx: 0.05, headX: 0.06 }),
   holdPhone: pose({ shRx: -1.3, shRz: 0.2, elR: -0.5, shLx: -0.3, shLz: 0.35, elL: -1.0 }),
   aim: pose({
     shRx: -1.55,
@@ -609,7 +627,7 @@ const RIM: Omit<HitVolume, 'part'> = {
   pivot: 'neck',
   rim: true,
   a: { x: 0, y: 0.2, z: 0 },
-  b: { x: 0, y: 0.38, z: 0 },
+  b: { x: 0, y: 0.42, z: 0 }, // as high as the head's own zone: rounds at the crown went clean through it
   r: 0.285,
 };
 const BIG_RIM: typeof RIM = { ...RIM, a: { x: 0, y: 0.32, z: 0.03 }, b: { x: 0, y: 0.6, z: 0.02 }, r: 0.42 };

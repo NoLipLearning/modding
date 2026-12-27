@@ -64,7 +64,7 @@ function legMaterial(picture: Picture): THREE.MeshToonMaterial {
   };
   seen.customProgramCacheKey = () => 'pd-leg';
   setFlat(seen, false);
-  return clothed(bodyLit(seen), picture);
+  return sharpEdges(clothed(bodyLit(seen), picture));
 }
 /** Heads and hands wear no cloth: one plain material for everybody's. */
 let bare: THREE.MeshToonMaterial | null = null;
@@ -399,14 +399,15 @@ const LONG_SLEEVES = new Set([
   'sweatshirt',
   'quilted',
   'turnout',
+  'medic',
 ]);
 /** Shirts worn tucked into a belt; the rest hang loose over the waistband. */
-const TUCKED = new Set(['suit', 'polo', 'western', 'workwear', 'bartender', 'apron']);
+const TUCKED = new Set(['suit', 'polo', 'western', 'workwear', 'bartender', 'apron', 'medic']);
 /** The cuts a woman's top comes in under each outfit ('crew': the plain round collar). */
 const CUTS: Partial<Record<Outfit, readonly (Neckline | 'crew')[]>> = {
   tee: ['v', 'scoop', 'square', 'blouse', 'tank', 'off', 'v', 'scoop', 'crew'],
   tank: ['tank'],
-  jogger: ['tank', 'scoop'],
+  jogger: ['v', 'scoop'], // never a tank top's straps with long sleeves
   biker: ['tank', 'v', 'scoop'],
   cardigan: ['scoop', 'v', 'square'],
   hivis: ['v', 'crew', 'scoop'],
@@ -448,7 +449,9 @@ const WIDENED = new Set<SegmentName>(['spine', 'hips']);
 /** Same seed logic as the old blocky details: one look always gets the same hair and beard. */
 export function lookSeed(c: SculptColors): number {
   let h = 2166136261;
-  for (const v of [c.skin, c.top, c.bottom, c.hair]) h = Math.imul(h ^ v, 16777619);
+  // (The medics kept their faces when they got their white shirts, Dec 26.)
+  const top = c.outfit === 'medic' ? 0x26375a : c.top;
+  for (const v of [c.skin, top, c.bottom, c.hair]) h = Math.imul(h ^ v, 16777619);
   return h >>> 0;
 }
 /** Work boots, dress shoes, slippers: what goes with the outfit, else sneakers (or flats, now and then). */
@@ -461,6 +464,7 @@ export function shoeFor(c: SculptColors): Shoe {
     case 'biker':
     case 'hivis':
     case 'turnout':
+    case 'medic':
       return 'boot';
     case 'suit':
     case 'bartender':
@@ -554,7 +558,7 @@ export function variantFor(c: SculptColors): Variant {
     ...(c.feet?.L ? { shoeL: c.feet.L } : {}),
     ...(c.feet?.R ? { shoeR: c.feet.R } : {}),
     ...(big ? { big } : {}),
-    ...(c.bare ? { bare: true } : {}),
+    ...(c.bare ? { bare: true } : c.bottom === c.skin && !officer ? { noTrousers: true } : {}),
     // The man at the grill: a bald roaring brick with a beard like a doormat.
     ...(big && outfit === 'apron' && !fem && !officer
       ? { hair: 'bald' as const, beard: true, belly: 2 as const }
@@ -593,6 +597,8 @@ export function createSculptBody(
   const palette = buildPalette(c);
   /** With the pants round the ankles (`setPants`): underwear on the hips and thighs, bare shins, cloth at the hem. */
   let down: { hips: Float32Array; shins: Float32Array } | null = null;
+  /** Trousers the colour of the skin mean none: they had pockets, a fly and hems all the same. */
+  const none = () => !c.bare && c.bottom === c.skin;
   const underwear = () => {
     const hips = palette.slice(),
       shins = palette.slice();
@@ -600,8 +606,12 @@ export function createSculptBody(
     for (const slot of [Slot.bottom, Slot.bottomSeam, Slot.bottomHem]) boxers.toArray(hips, slot * 3);
     for (const slot of [Slot.bottom, Slot.bottomSeam])
       shins.set(palette.subarray(Slot.skin * 3, Slot.skin * 3 + 3), slot * 3);
+    if (none())
+      for (const slot of [Slot.bottomHem, Slot.stitch])
+        shins.set(palette.subarray(Slot.skin * 3, Slot.skin * 3 + 3), slot * 3);
     return { hips, shins };
   };
+  if (none()) down = underwear();
   /** The colours a part is painted with. */
   const colorsOf = (seg: SegmentName) =>
     !down ? palette : /^hip/.test(seg) ? down.hips : /^knee/.test(seg) ? down.shins : palette;
@@ -885,12 +895,13 @@ export function createSculptBody(
     setLook(look) {
       c = look;
       buildPalette(look, palette);
-      if (down) down = underwear();
+      down = down || none() ? underwear() : null;
       repaint();
     },
     setPants(isDown) {
-      if (isDown === !!down) return;
-      down = isDown ? underwear() : null;
+      const show = isDown || none();
+      if (show === !!down) return;
+      down = show ? underwear() : null;
       repaint();
     },
     update(t) {
