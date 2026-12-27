@@ -45,6 +45,8 @@ namespace PaidLeave
                         break;
                     case "DirectionalLight":
                         var moon = Lamp("Moon", place, LightType.Directional, color, power, 0);
+                        game.moon = moon;
+                        moon.transform.SetParent(null);
                         moon.transform.rotation = Quaternion.LookRotation(-Flip.Point(l["pos"]));
                         break;
                     case "PointLight":
@@ -52,7 +54,7 @@ namespace PaidLeave
                         break;
                 }
             }
-            Model("street", null);
+            var street = Model("street", null);
             var patrol = Model("patrol", null);
             patrol.position = new(4.4f, 0, -3);
             game.bar.blue = Lamp("Bar blue", patrol, LightType.Point, Hex(0x2a50ff), 60, 26);
@@ -64,6 +66,7 @@ namespace PaidLeave
             heads.transform.localRotation = Quaternion.Euler(4, 0, 0);
             var car = Model("car", null);
             car.position = new(4.6f, 0, 7);
+            game.route9 = new[] { place.gameObject, street.gameObject, patrol.gameObject, car.gameObject };
             game.door = car.GetComponentsInChildren<Transform>().First(t => t.name == "door");
 
             var eye = new GameObject("Camera") { tag = "MainCamera" };

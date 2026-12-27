@@ -40,8 +40,16 @@ Shader "PaidLeave/Paint"
         float4 _BendA, _BendB, _BendC, _HoleSize, _Holes[24];
         float4x4 _ToHead, _FromHead, _Bones[64];
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
-        struct In { float3 at : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; float4 bone : TEXCOORD1; float4 weight : TEXCOORD2; float3 rest : TEXCOORD3; float4 c : COLOR; };
-        struct Mid { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float2 uv : TEXCOORD2; float3 skin : TEXCOORD3; float4 c : COLOR; };
+        struct In { float3 at : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; float4 bone : TEXCOORD1; float4 weight : TEXCOORD2; float3 rest : TEXCOORD3;
+            #if defined(_PERSON)
+            float4 edge : TEXCOORD4; float4 cloth : TEXCOORD5; float4 paint : TEXCOORD6; float mask : TEXCOORD7;
+            #endif
+            float4 c : COLOR; };
+        struct Mid { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float2 uv : TEXCOORD2; float3 skin : TEXCOORD3;
+            #if defined(_PERSON)
+            float4 here : TEXCOORD4; float4 edge : TEXCOORD5; float4 cloth : TEXCOORD6; float3 paint : TEXCOORD7; float3 grain : TEXCOORD8; float3 made : TEXCOORD9;
+            #endif
+            float4 c : COLOR; };
         float Bump(float2 p, float2 c, float r) { float2 d = p - c; return exp(-dot(d, d) / (r * r)); }
         // The rubber head (faceBend.ts).
         float3 BendHead(float3 p)
@@ -120,6 +128,14 @@ Shader "PaidLeave/Paint"
         {
             Mid o;
             o.skin = _HoleKind > 1.5 ? float3(-i.at.x, i.at.yz) : (_HoleSize.w > 0.5 ? i.rest : float3(-i.at.x, i.at.yz)) * _HoleSize.xyz;
+            #if defined(_PERSON)
+            float3 here = float3(-i.at.x, i.at.yz);
+            float4x4 m = GetObjectToWorldMatrix();
+            o.here = float4(here, i.mask);
+            o.made = float3(-i.n.x, i.n.yz);
+            o.grain = here * float3(length(m._m00_m10_m20), length(m._m01_m11_m21), length(m._m02_m12_m22));
+            o.edge = i.edge; o.cloth = i.cloth; o.paint = float3(i.paint.x, i.paint.y / 255 * (1 - i.paint.w / 255), i.paint.z / 255);
+            #endif
             if (_Bent + _Boned > 0.5) Shape(i.at, i.n, i.bone, i.weight);
             o.ws = TransformObjectToWorld(i.at);
             o.cs = TransformWorldToHClip(o.ws);
@@ -146,11 +162,13 @@ Shader "PaidLeave/Paint"
             #pragma target 4.5
             #pragma vertex Put
             #pragma fragment Paint
+            #pragma multi_compile_local _ _PERSON
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Person.hlsl"
             float4 _HemiSky, _HemiGround, _Haze; // haze.a: how thick
             float4 _TorchAt;
             float3 Lamp(Light l, float3 n)
@@ -174,6 +192,11 @@ Shader "PaidLeave/Paint"
                 clip(t.a - _Cutoff);
                 if (_Round > 0.5) clip(0.5 - length(i.uv - 0.5));
                 float3 c = t.rgb * i.c.rgb;
+                #if defined(_PERSON)
+                Edge(c, i.edge);
+                if (_Clothed > 0.5) Cloth(c, i.here.xyz, i.made, i.grain, i.cloth, i.paint);
+                if (_MarkN > 0.5) { if (_MarkKind < 1.5) Soak(c, i.here.xyz, i.here.w); else Dots(c, i.here.xyz * _MarkSize.xyz); }
+                #endif
                 if (_HoleN > 0.5) Holed(i.skin, c);
                 float d = distance(_WorldSpaceCameraPos, i.ws);
                 float f = (1 - exp(-_Haze.a * _Haze.a * d * d)) * _Fogged;
@@ -204,6 +227,10 @@ Shader "PaidLeave/Paint"
                 LIGHT_LOOP_END
                 #endif
                 float3 lit = c * sum / PI + _Glow.rgb * (_Self.x > 0.5 ? i.c.rgb : 1) + i.c.rgb * _Self.y;
+                #if defined(_PERSON)
+                float gleam = dot(n, normalize(mul(float3(-0.3, 0.75, 0), (float3x3)UNITY_MATRIX_V) + toEye));
+                lit += (c * 0.55 + 0.035) * i.cloth.w * smoothstep(0.9, 0.925, gleam) * sum / PI;
+                #endif
                 if (_Body > 0.5)
                 {
                     // The bodycam's own soft light on people, so the face you talk to can be read at night (bodyLight.ts).

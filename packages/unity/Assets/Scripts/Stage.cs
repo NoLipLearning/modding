@@ -36,6 +36,10 @@ namespace PaidLeave
         float[] nums = new float[1 << 17];
         int stamp;
         public int drawn;
+        readonly Vector4[] marks = new Vector4[8], ages = new Vector4[8];
+        public Light moon;
+        Material sky;
+        static readonly int MarkN = Id("_MarkN"), MarkKind = Id("_MarkKind"), MarkDown = Id("_MarkDown"), MarkSize = Id("_MarkSize"), Marks = Id("_Marks"), MarkAges = Id("_MarkAges");
         static readonly Bounds Anywhere = new(Vector3.zero, Vector3.one * 2000);
 
         public Stage(V8ScriptEngine engine, Shader paint)
@@ -122,6 +126,28 @@ namespace PaidLeave
             return to;
         }
 
+        /// What clothes and hair edges need to know at every corner (Person.hlsl).
+        public void Dress(int id, object edge, object cloth, object paint, object mask)
+        {
+            var m = forms[id].mesh;
+            var n = m.vertexCount;
+            void Give(int at, object a) => m.SetUVs(at, a is ITypedArray<float> t ? Fours(t) : new Vector4[n]);
+            Give(4, edge);
+            Give(5, cloth);
+            Give(6, paint);
+            var much = new Vector4[n];
+            if (mask is ITypedArray<float> q) { var f = q.ToArray(); for (var i = 0; i < n; i++) much[i].x = f[i]; }
+            m.SetUVs(7, much);
+        }
+
+        public void Sky(string json)
+        {
+            if (!sky) RenderSettings.skybox = sky = new Material(RenderSettings.skybox);
+            foreach (var (k, v) in JObject.Parse(json))
+                if (v is JArray a) sky.SetVector(k, new((float)a[0], (float)a[1], (float)a[2], 1));
+                else sky.SetFloat(k, (float)v);
+        }
+
         /// The parts of a shape that each have a paint of their own.
         public void Parts(int id, string json)
         {
@@ -154,6 +180,9 @@ namespace PaidLeave
             m.SetFloat("_Lit", B("lit") ? 1 : 0);
             m.SetFloat("_Flat", B("flat") ? 1 : 0);
             m.SetFloat("_Body", B("body") ? 1 : 0);
+            m.SetFloat("_Clothed", (int)p["cloth"] != 0 ? 1 : 0);
+            if ((int)p["cloth"] != 0 && sheets.TryGetValue((int)p["cloth"], out var wear)) m.SetTexture("_Cloth", wear.picture);
+            if (B("person")) m.EnableKeyword("_PERSON"); else m.DisableKeyword("_PERSON");
             m.SetFloat("_Fogged", B("fog") ? 1 : 0);
             m.SetFloat("_Add", B("add") ? 1 : 0);
             m.SetFloat("_Cutoff", F("cut"));
@@ -231,7 +260,23 @@ namespace PaidLeave
             {
                 var what = (int)nums[i++];
                 if (what == 0) break;
-                if (what == 2)
+                if (what == 6) { Shader.SetGlobalVector("_Haze", Four(i)); i += 4; continue; }
+                if (what == 3)
+                {
+                    Shader.SetGlobalVector("_HemiSky", new(nums[i], nums[i + 1], nums[i + 2], 0));
+                    Shader.SetGlobalVector("_HemiGround", new(nums[i + 3], nums[i + 4], nums[i + 5], 0));
+                    i += 6;
+                    continue;
+                }
+                if (what == 5)
+                {
+                    moon.transform.rotation = Quaternion.LookRotation(new(-nums[i], nums[i + 1], nums[i + 2]));
+                    moon.color = new Color(nums[i + 3], nums[i + 4], nums[i + 5]).gamma;
+                    moon.intensity = nums[i + 6];
+                    i += 8;
+                    continue;
+                }
+                if (what is 2 or 4)
                 {
                     if (lamp == lamps.Count)
                     {
@@ -244,10 +289,21 @@ namespace PaidLeave
                     var l = lamps[lamp++];
                     l.enabled = true;
                     l.transform.position = new(-nums[i], nums[i + 1], nums[i + 2]);
-                    l.color = new Color(nums[i + 3], nums[i + 4], nums[i + 5]).gamma;
-                    l.intensity = nums[i + 6];
-                    l.range = nums[i + 7] > 0 ? nums[i + 7] : 20;
-                    i += 8;
+                    l.type = what == 2 ? LightType.Point : LightType.Spot;
+                    var c = what == 2 ? i + 3 : i + 6;
+                    l.color = new Color(nums[c], nums[c + 1], nums[c + 2]).gamma;
+                    l.intensity = nums[c + 3];
+                    l.range = nums[c + 4] > 0 ? nums[c + 4] : 20;
+                    l.shadows = LightShadows.None;
+                    if (what == 4)
+                    {
+                        l.transform.rotation = Quaternion.LookRotation(new(-nums[i + 3], nums[i + 4], nums[i + 5]));
+                        l.spotAngle = nums[i + 11] * 2 * Mathf.Rad2Deg;
+                        l.innerSpotAngle = l.spotAngle * (1 - nums[i + 12]);
+                        if (nums[i + 13] > 0) l.shadows = LightShadows.Soft;
+                        i += 14;
+                    }
+                    else i += 8;
                     continue;
                 }
                 var form = forms.GetValueOrDefault((int)nums[i]);
@@ -260,14 +316,14 @@ namespace PaidLeave
                 var at = Turned(i);
                 i += 12;
                 block.Clear();
-                var own = false;
+                var mine = false;
                 if ((flags & 2) != 0)
                 {
                     block.SetFloat(Bent, 1);
                     block.SetVector(BendA, Four(i)); block.SetVector(BendB, Four(i + 4)); block.SetVector(BendC, Four(i + 8));
                     block.SetMatrix(ToHead, Plain(i + 12)); block.SetMatrix(FromHead, Plain(i + 24));
                     i += 36;
-                    own = true;
+                    mine = true;
                 }
                 if ((flags & 4) != 0)
                 {
@@ -275,7 +331,7 @@ namespace PaidLeave
                     for (var b = 0; b < many; b++, i += 12) if (b < bones.Length) bones[b] = Plain(i);
                     block.SetFloat(Boned, 1);
                     block.SetMatrixArray(Bones, bones);
-                    own = true;
+                    mine = true;
                 }
                 if ((flags & 8) != 0)
                 {
@@ -286,7 +342,20 @@ namespace PaidLeave
                     for (var h = 0; h < many; h++, i += 4) if (h < holes.Length) holes[h] = Four(i);
                     block.SetFloat(HoleN, Mathf.Min(many, holes.Length));
                     block.SetVectorArray(Holes, holes);
-                    own = true;
+                    mine = true;
+                }
+                if ((flags & 64) != 0)
+                {
+                    var many = (int)nums[i];
+                    block.SetFloat(MarkN, Mathf.Min(many, 8));
+                    block.SetFloat(MarkKind, nums[i + 1]);
+                    block.SetVector(MarkDown, Four(i + 2));
+                    block.SetVector(MarkSize, Four(i + 5));
+                    i += 8;
+                    for (var h = 0; h < many; h++, i += 5) if (h < 8) (marks[h], ages[h]) = (Four(i), new(nums[i + 4], 0, 0, 0));
+                    block.SetVectorArray(Marks, marks);
+                    block.SetVectorArray(MarkAges, ages);
+                    mine = true;
                 }
                 if (look.map != 0 && !look.mat.GetTexture(Map) && sheets.TryGetValue(look.map, out var sheet)) look.mat.SetTexture(Map, sheet.picture);
                 var how = new RenderParams(look.mat)
@@ -294,7 +363,7 @@ namespace PaidLeave
                     shadowCastingMode = (flags & 1) != 0 ? ShadowCastingMode.On : ShadowCastingMode.Off,
                     receiveShadows = true,
                     rendererPriority = order,
-                    matProps = own ? block : null,
+                    matProps = mine ? block : null,
                 };
                 // The bones may take it anywhere.
                 if ((flags & 4) != 0) how.worldBounds = Anywhere;

@@ -5,7 +5,7 @@
  */
 import { Canvas, clock, images, words } from './page';
 import * as THREE from 'three';
-import { callLooks, inPictureOrder, officerName, tripping, type World } from '@ci/sim';
+import { BODY_SCALE, callLooks, inPictureOrder, officerName, tripping, type World } from '@ci/sim';
 import { levelGeometry, type SimEvent } from '@ci/shared';
 import { createWorldViews, woundedBody, type WorldViews } from '../../client/src/views';
 import { createGore, type Gore } from '../../client/src/render/gore';
@@ -35,6 +35,8 @@ import {
 type Hands = ReturnType<typeof gestureLook>;
 type Host = {
   Shape(id: number, kind: number, at: Float32Array, n: unknown, uv: unknown, c: unknown, cSize: number, index: unknown, bone: unknown, weight: unknown, rest: unknown): void; // prettier-ignore
+  Dress(id: number, edge: unknown, cloth: unknown, paint: unknown, mask: unknown): void;
+  Sky(json: string): void;
   Parts(id: number, json: string): void;
   Paint(id: number, json: string): void;
   Picture(id: number, w: number, h: number, orders: Float64Array, json: string): void;
@@ -244,7 +246,7 @@ const matrix = (m: THREE.Matrix4) => {
 };
 
 const shapes = new WeakMap<THREE.BufferGeometry, { id: number; key: string }>();
-const paints = new WeakMap<THREE.Material, { id: number; key: string; live: Record<string, { value: never }> }>();
+const paints = new WeakMap<THREE.Material, { id: number; key: string; live: Record<string, { value: never }>; person: boolean }>();
 const pictures = new WeakMap<THREE.Texture, { id: number; v: number }>();
 let ids = 0;
 
@@ -262,7 +264,7 @@ function shape(g: THREE.BufferGeometry, kind: number): number {
   if (!p) return 0;
   const ver = (a: unknown) => { const x = a as { version?: number; data?: { version: number } } | null | undefined; return x ? (x.version ?? x.data?.version ?? 0) : -1; }; // prettier-ignore
   const a = g.attributes;
-  const key = `${ver(p)},${ver(a.normal)},${ver(a.uv)},${ver(a.color)},${ver(g.index)},${g.index?.count},${p.count},${g.groups.length},${kind === 0 ? '' : g.drawRange.count},${ver(a.rest)}`; // prettier-ignore
+  const key = `${ver(p)},${ver(a.normal)},${ver(a.uv)},${ver(a.color)},${ver(g.index)},${g.index?.count},${p.count},${g.groups.length},${kind === 0 ? '' : g.drawRange.count},${ver(a.rest)},${ver(a.pdEdge)},${ver(a.pdCloth4)},${ver(a.pdPaint)},${ver(a.pdMask)}`; // prettier-ignore
   let s = shapes.get(g);
   if (s?.key === key) return s.id;
   if (!s) shapes.set(g, (s = { id: ++ids, key }));
@@ -282,6 +284,7 @@ function shape(g: THREE.BufferGeometry, kind: number): number {
     numbers(a.skinWeight, 4),
     numbers(a.rest, 3),
   );
+  if (a.pdEdge || a.pdCloth4 || a.pdMask) host().Dress(s.id, numbers(a.pdEdge, 4), numbers(a.pdCloth4, 4), numbers(a.pdPaint, 4), numbers(a.pdMask, 1)); // prettier-ignore
   if (kind === 0) host().Parts(s.id, JSON.stringify(g.groups.map((q) => [q.start, q.count])));
   return s.id;
 }
@@ -320,7 +323,7 @@ function paint(m: AnyMat): number {
     } catch {
       /* a shader nobody here needs */
     }
-    paints.set(m, (p = { id: ++ids, key: '', live: s.uniforms }));
+    paints.set(m, (p = { id: ++ids, key: '', live: s.uniforms, person: /pdEdge|pdCloth4|pdMask|vDot/.test(s.vertexShader) }));
   }
   const live = p.live;
   const glow = m.emissive ? m.emissive.clone().multiplyScalar(m.emissiveIntensity ?? 1) : null;
@@ -346,13 +349,15 @@ function paint(m: AnyMat): number {
     fog: m.fog !== false,
     size: m.size ?? 0,
     body: 'uBodyLight' in live,
+    person: p.person,
+    cloth: live.uPaint?.value ? picture(live.uPaint.value as THREE.Texture) : 0,
     eyes: 'eyeMotion' in live ? (live.eyeMotion!.value as THREE.Vector2).toArray() : null,
   });
   if (key !== p.key) host().Paint(p.id, (p.key = key));
   return p.id;
 }
 
-const FLAGS = { shadow: 1, bend: 2, bones: 4, holes: 8, many: 16, tint: 32 };
+const FLAGS = { shadow: 1, bend: 2, bones: 4, holes: 8, many: 16, tint: 32, marks: 64 };
 const _m = new THREE.Matrix4();
 const _i = new THREE.Matrix4();
 function item(o: THREE.Mesh, m: AnyMat, part: number, kind: number): void {
@@ -366,7 +371,9 @@ function item(o: THREE.Mesh, m: AnyMat, part: number, kind: number): void {
   const skin = (o as THREE.SkinnedMesh).isSkinnedMesh ? (o as THREE.SkinnedMesh) : null;
   const holes = (live.uHoles ?? live.holes)?.value as unknown as THREE.Vector4[] | undefined;
   const nHoles = holes ? (live.uHoleN ? Number(live.uHoleN.value) : holes.length) : 0;
-  const flags = (o.castShadow ? FLAGS.shadow : 0) | (live.uBendA ? FLAGS.bend : 0) | (skin ? FLAGS.bones : 0) | (nHoles ? FLAGS.holes : 0) | (many ? FLAGS.many : 0) | (many && inst.instanceColor ? FLAGS.tint : 0); // prettier-ignore
+  const n = Number((live.pdCount ?? live.dotN)?.value ?? 0);
+  const marks = n > 0;
+  const flags = (o.castShadow ? FLAGS.shadow : 0) | (live.uBendA ? FLAGS.bend : 0) | (skin ? FLAGS.bones : 0) | (nHoles ? FLAGS.holes : 0) | (many ? FLAGS.many : 0) | (many && inst.instanceColor ? FLAGS.tint : 0) | (marks ? FLAGS.marks : 0); // prettier-ignore
   push(1, shape(kind === 4 ? (o as unknown as THREE.Sprite).geometry : o.geometry, kind), id, part, kind, flags, o.renderOrder); // prettier-ignore
   matrix(o.matrixWorld);
   if (flags & FLAGS.bend) {
@@ -388,6 +395,18 @@ function item(o: THREE.Mesh, m: AnyMat, part: number, kind: number): void {
     push(nHoles, live.uHoles ? 1 : 2, s.x, s.y, s.z);
     for (let i = 0; i < nHoles; i++) push(...holes![i]!.toArray());
   }
+  if (marks) {
+    // Blood soaking into cloth (1), or small holes drawn on (2).
+    const soak = !!live.pdCount;
+    const down = (soak ? live.pdDown : live.dotDown)!.value as THREE.Vector3;
+    const size = soak ? null : (live.dotScale!.value as THREE.Vector3);
+    push(n, soak ? 1 : 2, down.x, down.y, down.z);
+    if (size) push(size.x * BODY_SCALE, size.y * BODY_SCALE, size.z * BODY_SCALE);
+    else push(Number(live.pdWidth!.value), 0, 0);
+    const spots = (soak ? live.pdCenters : live.dotAt)!.value as unknown as THREE.Vector4[];
+    const more = (soak ? live.pdSize : live.dotAge)!.value as unknown as Float32Array;
+    for (let i = 0; i < n; i++) push(...spots[i]!.toArray(), more[i]!);
+  }
   if (many) {
     push(inst.count);
     for (let i = 0; i < inst.count; i++) {
@@ -398,10 +417,27 @@ function item(o: THREE.Mesh, m: AnyMat, part: number, kind: number): void {
   }
 }
 
+const _v = new THREE.Vector3();
+const _w = new THREE.Vector3();
+let skyWas = '';
+function sky(o: THREE.Mesh): void {
+  const u = (o.material as THREE.ShaderMaterial).uniforms;
+  const plain = Object.fromEntries(Object.entries(u).filter(([k]) => k !== 'uTime').map(([k, x]) => [k, x.value?.toArray ? x.value.toArray() : x.value])); // prettier-ignore
+  const now = JSON.stringify(plain);
+  if (now !== skyWas) host().Sky((skyWas = now));
+}
+
 function collect(v: WorldViews): number {
-  const street = v.level.root;
+  if (level !== 'route9') {
+    const fog = v.scene.fog as THREE.FogExp2 | null;
+    if (fog) push(6, fog.color.r, fog.color.g, fog.color.b, fog.density);
+  }
+  // Route 9 is Unity's own copy, with its lamps; every other place comes over from here.
+  const street = level === 'route9' ? v.level.root : null;
   const walk = (o: THREE.Object3D) => {
     if (!o.visible || o === street) return;
+    if ((o as THREE.LOD).isLOD) (o as THREE.LOD).update(v.camera);
+    if (o.name === 'sky') return sky(o as THREE.Mesh);
     const x = o as THREE.Mesh & { isPoints?: boolean; isLine?: boolean; isLineSegments?: boolean; isSprite?: boolean; isPointLight?: boolean }; // prettier-ignore
     const kind = x.isMesh ? 0 : x.isPoints ? 1 : x.isLineSegments ? 3 : x.isLine ? 2 : x.isSprite ? 4 : -1;
     if (kind >= 0) {
@@ -412,6 +448,18 @@ function collect(v: WorldViews): number {
     } else if (x.isPointLight) {
       const l = o as unknown as THREE.PointLight;
       if (l.intensity > 0) push(2, l.matrixWorld.elements[12]!, l.matrixWorld.elements[13]!, l.matrixWorld.elements[14]!, l.color.r, l.color.g, l.color.b, l.intensity, l.distance); // prettier-ignore
+    } else if ((o as THREE.SpotLight).isSpotLight) {
+      const l = o as THREE.SpotLight;
+      const to = _v.setFromMatrixPosition(l.target.matrixWorld).sub(_w.setFromMatrixPosition(l.matrixWorld)).normalize(); // prettier-ignore
+      if (l.intensity > 0) push(4, _w.x, _w.y, _w.z, to.x, to.y, to.z, l.color.r, l.color.g, l.color.b, l.intensity, l.distance, l.angle, l.penumbra, l.castShadow ? 1 : 0); // prettier-ignore
+    } else if ((o as THREE.HemisphereLight).isHemisphereLight) {
+      const l = o as THREE.HemisphereLight;
+      const k = l.intensity;
+      push(3, l.color.r * k, l.color.g * k, l.color.b * k, l.groundColor.r * k, l.groundColor.g * k, l.groundColor.b * k); // prettier-ignore
+    } else if ((o as THREE.DirectionalLight).isDirectionalLight) {
+      const l = o as THREE.DirectionalLight;
+      const to = _v.setFromMatrixPosition(l.target.matrixWorld).sub(_w.setFromMatrixPosition(l.matrixWorld)).normalize(); // prettier-ignore
+      push(5, to.x, to.y, to.z, l.color.r, l.color.g, l.color.b, l.intensity, l.castShadow ? 1 : 0); // prettier-ignore
     }
     for (const c of o.children) walk(c);
   };
