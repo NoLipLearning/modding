@@ -69,11 +69,21 @@ namespace PaidLeave
                 if (name.Length > 0 && !name.EndsWith("serif") && name != "monospace") later.Add(name);
             }
             bold = weight;
+            // The newspaper and the letters: Georgia or Times, which Windows and Mac both have.
+            if (face == null && s.TrimEnd().EndsWith("serif") && !s.TrimEnd().EndsWith("sans-serif"))
+            {
+                later.AddRange(new[] { "Times New Roman", "Liberation Serif", "serif" });
+                foreach (var name in later) face ??= Named(name, weight, s.StartsWith("italic"));
+            }
             face ??= Near("*", weight) ?? strangers.GetOrAdd(("", 0), _ => Open(SKTypeface.Default));
             font = Set(face);
         }
 
         SKFont Set(Face f) => new(f.face, size) { Subpixel = true, Edging = SKFontEdging.Antialias, Hinting = SKFontHinting.None };
+
+        /// A font of the computer, if it has one by that name.
+        static Face Named(string name, int weight, bool leans = false) => strangers.GetOrAdd((leans ? name + "/" : name, weight), _ =>
+            SKFontManager.Default.MatchFamily(name, new SKFontStyle(weight, 5, leans ? SKFontStyleSlant.Italic : SKFontStyleSlant.Upright)) is { } t ? Open(t) : null);
 
         /// The weight that is there and closest to the one asked for; of two as close, the heavier for bold and the lighter for thin.
         static Face Near(string name, int weight)
@@ -131,7 +141,7 @@ namespace PaidLeave
             if (c < 127 || face.face.GetGlyph(c) != 0) return face;
             foreach (var name in later)
             {
-                var named = strangers.GetOrAdd((name, bold), k => SKFontManager.Default.MatchFamily(k.Item1, new SKFontStyle(k.Item2, 5, SKFontStyleSlant.Upright)) is { } t ? Open(t) : null);
+                var named = Named(name, bold);
                 if (named != null && named.face.GetGlyph(c) != 0) return named;
             }
             var other = strangers.GetOrAdd(("", c), k => SKFontManager.Default.MatchCharacter(k.Item2) is { } t ? Open(t) : null);

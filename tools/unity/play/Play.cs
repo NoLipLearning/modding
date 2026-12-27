@@ -122,22 +122,61 @@ public static class Program
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("hud", hud);
             a = a[..at];
         }
+        at = Array.IndexOf(a, "video");
+        if (at > 0) (film, a) = (a[at + 1], a[..at]);
         play.InvokeMethod("load", File.ReadAllText(Path.Combine(a[0], "content.json")));
         Console.WriteLine($"# loaded in {watch.ElapsedMilliseconds} ms");
         if (why != null) { began = watch.Elapsed.TotalMilliseconds; js.BeginCpuProfile("play", V8CpuProfileFlags.EnableSampleCollection); }
         if (a[2] == "keys") Keys(double.Parse(a[3]), a[4], a.Length > 5 ? a[5] : null);
         else Script(int.Parse(a[3]), a.Contains("draw"));
+        if (film != null) Film(film);
         if (why != null) File.WriteAllText(why, $"{{\"slow\":{JsonSerializer.Serialize(spans)},\"profile\":{js.EndCpuProfile("play").ToJson()}}}");
         hud?.Done();
         sound?.Done();
         if (draw) Console.WriteLine($"# handed over {host.shapes} shapes and {host.pictures} painted pictures");
-        foreach (var (s, n) in host.said) Console.WriteLine($"# {n}x {s[..Math.Min(600, s.Length)]}");
+        foreach (var (s, n) in host.said) if (!s.StartsWith("missing file") && !s.StartsWith("asset not loaded")) Console.WriteLine($"# {n}x {s[..Math.Min(600, s.Length)]}");
+    }
+
+    static string film;
+    /// Watches the video of the call that was just played, as `video.mjs` asks for it in <folder>/job.json.
+    static void Film(string to)
+    {
+        var video = (ScriptObject)js.Global.GetProperty("video");
+        var job = JsonDocument.Parse(File.ReadAllText(to + "/job.json")).RootElement;
+        File.WriteAllText(to + "/recording.json", (string)video.InvokeMethod("recording"));
+        js.Execute("play.settings('{\"faceBlur\":" + job.GetProperty("blur").GetRawText() + "}'); let dice = 7; Math.random = () => ((dice = (dice * 48271) % 2147483647) / 2147483647)");
+        ms.Clear();
+        video.InvokeMethod("note"); // what was heard before
+        from = watch.Elapsed.TotalMilliseconds;
+        if (!(bool)video.InvokeMethod("watch")) throw new Exception("no video");
+        var open = watch.Elapsed.TotalMilliseconds - from;
+        var notes = new List<string>();
+        double dt = job.GetProperty("dt").GetDouble(), spent = 0;
+        var (n, every, gone, faces) = (job.GetProperty("n").GetInt32(), job.GetProperty("every").GetInt32(), 0, 0);
+        for (var i = 0; i < n; i++)
+        {
+            foreach (var d in job.GetProperty("doing").EnumerateArray().Where(d => d.GetProperty("at").GetInt32() == i))
+            {
+                if (d.TryGetProperty("seek", out var v)) video.InvokeMethod("seek", v.GetDouble());
+                if (d.TryGetProperty("view", out v)) video.InvokeMethod("view", v.GetString());
+                if (d.TryGetProperty("key", out v)) { play.InvokeMethod("key", v.GetString(), true); play.InvokeMethod("key", v.GetString(), false); }
+                if (d.TryGetProperty("mouse", out v)) video.InvokeMethod("mouse", v[0].GetDouble(), v[1].GetDouble(), v[2].GetBoolean());
+            }
+            Picture(dt);
+            if (!(bool)video.InvokeMethod("on")) break;
+            if (((ITypedArray<double>)video.InvokeMethod("hidden")).Length > 0) gone++;
+            if (((ITypedArray<double>)video.InvokeMethod("face")).Length > 0) faces++;
+            notes.Add((string)video.InvokeMethod("note"));
+            if (every > 0 && i % every == 0) hud?.Save($"{to}/ours{i}.png");
+        }
+        File.WriteAllText(to + "/ours.json", "[" + string.Join(",\n", notes) + "]");
+        Console.WriteLine($"# video: opened in {open:0} ms, {Times()}; walls taken away in {gone} pictures, a face blurred in {faces}");
     }
 
     static void Script(int per, bool all)
     {
         draw = all;
-        foreach (var seed in sound == null ? new[] { 7, 8, 11, 12 } : new[] { 7 })
+        foreach (var seed in sound == null && film == null ? new[] { 7, 8, 11, 12 } : new[] { 7 })
         {
             from = watch.Elapsed.TotalMilliseconds;
             play.InvokeMethod("start", "traffic-stop", seed);
@@ -209,6 +248,19 @@ public sealed class Recorder
 
     public double Wide(string font, string text) => widths[(font, text)] = display.Wide(font, text);
 
+    /// The display as it is now, over the grey the comparison uses.
+    public void Save(string file)
+    {
+        last = display.Turn(true) ?? last;
+        using var on = new SkiaSharp.SKBitmap(new SkiaSharp.SKImageInfo(last.Wide, last.High, SkiaSharp.SKColorType.Rgba8888, SkiaSharp.SKAlphaType.Premul));
+        using var dots = new SkiaSharp.SKBitmap();
+        dots.InstallPixels(on.Info, last.Dots, on.RowBytes);
+        using (var c = new SkiaSharp.SKCanvas(on)) { c.Clear(new SkiaSharp.SKColor(92, 104, 88)); c.DrawBitmap(dots, 0, 0); }
+        using var f = File.Create(file);
+        on.Encode(f, SkiaSharp.SKEncodedImageFormat.Png, 100);
+    }
+    Painter last;
+
     readonly List<string> words = new();
     double[] orders;
     public void Picture(ITypedArray<double> o, string more, bool fresh)
@@ -220,6 +272,8 @@ public sealed class Recorder
 
     public void Shown()
     {
+        // 0: only what `Save` asks for.
+        if (every == 0) return;
         var keep = n++ % Math.Abs(every) == 0;
         if (!keep && every < 0) return;
         var was = display.Painted;
@@ -235,6 +289,7 @@ public sealed class Recorder
 
     public void Done()
     {
+        if (took.Count == 0) return;
         took.Sort();
         Console.WriteLine($"# display: {display.Came} pictures, {display.Painted} painted; middle {took[took.Count / 2]:0.00} ms, slowest 1% {took[(int)(took.Count * 0.99)]:0.0}, worst {took[^1]:0.0}; {kept} kept");
         File.WriteAllText($"{to}/widths.json", System.Text.Json.JsonSerializer.Serialize(widths.Select(x => new object[] { x.Key.Item1, x.Key.Item2, x.Value })));
