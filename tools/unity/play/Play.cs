@@ -34,6 +34,8 @@ public sealed class Host
     public void Paint(int id, string json) { }
     public void Picture(int id, int w, int h, object orders, string json) => pictures++;
     public void Pixels(int id, object data) { }
+    public void Dress(int id, object edge, object cloth, object paint, object mask) { }
+    public void Sky(string json) { }
     public void Lips(int id, string job, object pcm, double hz) { }
     public void Log(string s) => said[s] = said.GetValueOrDefault(s) + 1;
 }
