@@ -248,6 +248,12 @@ export function kickDoor(world: World, i: number): boolean {
   return true;
 }
 
+/** Notes who it was that opened a door by walking into it, so a hand goes to it (`jolts.ts`). */
+export function openedBy(world: World, i: number, pos: Vec3): void {
+  const j = (world.jolts ??= { at: 0, had: {}, look: {} });
+  (j.opened ??= []).push({ id: world.level.doors![i]!.id, x: pos.x, z: pos.z });
+}
+
 /**
  * Somebody running for it goes through the door in front of him: he turns the lock or puts his shoulder to it,
  * and it swings away from him. Without this he ran on the spot against a locked door, or one opening on him.
@@ -262,6 +268,7 @@ export function burstDoors(world: World, pos: Vec3): void {
     st.open = true;
     st.fast = true;
     doorEvent(world, i);
+    openedBy(world, i, pos);
   });
 }
 

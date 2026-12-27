@@ -1,7 +1,7 @@
 import { heightAt, type Vec3 } from '@ci/shared';
 import { geometryNow } from './stopCar';
 import { collide } from './player';
-import { collideDoors, doorDistance } from './doors';
+import { collideDoors, doorDistance, openedBy } from './doors';
 import { DT, type World } from './types';
 
 /**
@@ -48,6 +48,7 @@ export function openDoors(world: World, pos: Vec3): void {
       st.open = true;
       st.peek = false;
       world.events.push({ t: world.t, type: 'door', id: def.id, open: true });
+      openedBy(world, i, pos);
     }
   });
 }

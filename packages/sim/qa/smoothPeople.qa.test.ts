@@ -1,11 +1,12 @@
 import { describe, expect, test } from 'vitest';
 import { wrapAngle } from '@ci/shared';
-import { createWorld, emptyInput, step, type World } from '../src';
+import { chaosBot, createWorld, emptyInput, step, type World } from '../src';
 import { WINDED_S, dropPerson } from '../src/bodies';
 import { createRagdoll, P, TICK } from '../src/ragdoll/body';
 import { hitBody, styleOf } from '../src/ragdoll/control';
 import { stepRagdoll } from '../src/ragdoll/solver';
 import { ragdollSkeleton } from '../src/ragdoll/skeleton';
+import { easeShown } from '../src/shown';
 import { forwardKinematics, POSES } from '../src/skeleton';
 import { CATALOG } from '../test/content';
 
@@ -67,6 +68,69 @@ describe('people move at a pace people can', () => {
     // Still low half a second in, and never up faster than somebody can push.
     expect(up[15]).toBeLessThan(0.75);
     for (let n = 1; n < up.length; n++) expect(up[n]! - up[n - 1]!).toBeLessThan(0.06);
+  });
+});
+
+describe('people have weight', () => {
+  const walker = (path: (n: number) => number) => {
+    const w = call('birch-produce');
+    run(w, 1);
+    const c = w.civilians.find((x) => x.state !== 'gone')!;
+    const i = w.civilians.indexOf(c);
+    const z = c.pos.z;
+    const seen: number[] = [];
+    for (let n = 0; n < 60; n++) {
+      step(w, emptyInput(w));
+      // Where the rules have them, whatever else is going on: only what is recorded is looked at here.
+      const f = structuredClone(w.frames.at(-1)!);
+      f.civilians![i]!.pos = { ...c.pos, z: z + path(n) };
+      if (n === 0) delete w.shown![c.id];
+      else w.shown![c.id] = kept!;
+      easeShown(w, f);
+      kept = { ...w.shown![c.id]! };
+      seen.push(f.civilians![i]!.pos.z - z);
+    }
+    return seen;
+  };
+  let kept: NonNullable<World['shown']>[string] | undefined;
+
+  test('two who push each other to and fro over one spot are not seen to shake', () => {
+    const seen = walker((n) => (n % 2 ? 0.1 : 0)).slice(5);
+    expect(Math.max(...seen) - Math.min(...seen)).toBeLessThan(0.02);
+  });
+
+  test('turned back at a run, they stop and push off again, and are soon where they should be', () => {
+    const back = (n: number) => (4 / 30) * (n < 30 ? n : 60 - n);
+    const seen = walker(back);
+    const v = seen.map((z, n) => (n ? (z - seen[n - 1]!) * 30 : 0));
+    // Never from full speed one way to full speed the other way in one go.
+    for (let n = 2; n < v.length; n++) if (v[n]! < -0.1) expect(v[n - 1]! - v[n]!).toBeLessThan(4.8);
+    expect(Math.min(...v.slice(31, 34))).toBeGreaterThan(-3);
+    expect(Math.abs(seen[50]! - back(50))).toBeLessThan(0.02);
+    seen.forEach((z, n) => expect(Math.abs(z - back(n))).toBeLessThan(0.42));
+  });
+
+  test('the medics do not tremble in the hallway of a domestic', () => {
+    const inc = CATALOG.incidents.find((c) => c.id === 'domestic-3b')!;
+    const w = createWorld(CATALOG.levels[inc.level]!, inc, {
+      seed: 2,
+      time: 'day',
+      driverMode: 'random',
+      twists: 'random',
+    });
+    const bot = chaosBot(2);
+    let shakes = 0;
+    const was = new Map<number, { x: number; z: number; dx: number; dz: number }>();
+    for (let n = 0; n < 45 * 30 && !w.mission.ended; n++) {
+      step(w, bot(w, 0));
+      w.frames.at(-1)?.ems?.medics.forEach((m, k) => {
+        const b = was.get(k) ?? { ...m.pos, dx: 0, dz: 0 };
+        const [dx, dz] = [m.pos.x - b.x, m.pos.z - b.z];
+        if ((dx * b.dx + dz * b.dz) * 900 < -1) shakes++;
+        was.set(k, { x: m.pos.x, z: m.pos.z, dx, dz });
+      });
+    }
+    expect(shakes).toBeLessThan(12);
   });
 });
 

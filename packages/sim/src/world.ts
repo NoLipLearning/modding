@@ -99,6 +99,7 @@ import { stepTumble } from './tumble';
 import { noteTone, twoAtOnce } from './dialogue/delivery';
 import { doLineActs, sayActs } from './dialogue/gestures';
 import { actOthers } from './othersActing';
+import { updateJolts } from './jolts';
 import { updateAttention } from './dialogue/attention';
 import { settleFaces } from './stage';
 import { bringStrangers, updateCrew } from './crew';
@@ -730,6 +731,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
     updateFloor(world);
     sayActs(world);
     actOthers(world);
+    updateJolts(world);
     settleFaces(world);
     // Walkers on patrol remember what they saw the officer do (they keep their distance later).
     feedBrains(world);
@@ -794,6 +796,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateBreakOut(world);
   doLineActs(world);
   actOthers(world);
+  updateJolts(world);
   settleFaces(world);
   if (!world.incident.real) updateAttention(world);
   updateMission(world);

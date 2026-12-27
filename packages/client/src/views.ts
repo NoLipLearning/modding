@@ -39,6 +39,7 @@ import {
   type TasedFrame,
   fpvPilot,
   CLING,
+  onTheWay,
 } from '@ci/sim';
 import { buildLevelView, type LevelView } from './render/levelView';
 import type { NightLook } from './render/style';
@@ -210,6 +211,9 @@ function nameTag(text: string): THREE.Sprite {
   sprite.name = 'nameTag';
   return sprite;
 }
+
+/** Standing about, on a seat or against a wall. */
+type Way = 'stand' | 'sit' | 'lean';
 
 /** How far off somebody sitting indoors is drawn (m): across the street and through the window, no more. */
 const RESIDENTS_SEEN = 40;
@@ -508,6 +512,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   const walkerWas: (string | number | undefined)[] = [];
   // Plan 16 N5 polish: each passer-by's pose eases to the next one (kneel, hands up, phone) rather than snapping.
   const walkerBlend: number[][] = [];
+  /** What each of them did before what they do now, and since when: how they get up off a bench or a wall. */
+  const walkerWay: { was: Way; now: Way; at: number }[] = [];
   let walkerBlendT = 0;
   /** Someone behind the wheel of each traffic car (playtest: the cars drove themselves). */
   const motorists: HumanView[] = [];
@@ -1289,6 +1295,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       while (walkers.length > (other < 0 ? ws.length : other)) {
         dropBody(walkers.pop()!);
         walkerBlend.pop();
+        walkerWay.pop();
       }
       const blendDt = Math.min(0.1, Math.max(0, f.t - walkerBlendT));
       walkerBlendT = f.t;
@@ -1319,20 +1326,29 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           (!w.who || Math.hypot(w.pos.x - camera.position.x, w.pos.z - camera.position.z) < RESIDENTS_SEEN);
         // A passer-by who was hit lies where they fell; the rest walk with the live cycle (knees, arms).
         let pose: readonly number[] = w.ride ? ON_COT : POSES.down;
-        if (w.down || w.body) delete walkerBlend[i];
-        else {
+        if (w.down || w.body) {
+          delete walkerBlend[i];
+          delete walkerWay[i];
+        } else {
           // Plan 16 N5: ducking, frozen or filming after a shot (the sim names the pose).
           const act = w.pose ? POSES[w.pose as keyof typeof POSES] : undefined;
           const want = act ?? POSES.idle;
           const cur = walkerBlend[i];
-          // Ease toward the wanted pose (about a quarter of a second); the first frame, or a long
-          // gap such as a paused tab, takes it straight away.
-          const k = cur && blendDt > 0 ? 1 - Math.exp(-14 * blendDt) : 1;
+          const now: Way = w.pose === 'seated' ? 'sit' : w.pose?.startsWith('lean') ? 'lean' : 'stand';
+          const way = (walkerWay[i] ??= { was: now, now, at: -9 });
+          if (way.now !== now || f.t < way.at) Object.assign(way, { was: way.now, now, at: f.t });
+          const since = f.t - way.at;
+          // Ease toward the wanted pose (about a quarter of a second, longer down onto a bench or off a
+          // wall); the first frame, or a long gap such as a paused tab, takes it straight away.
+          const k = cur && blendDt > 0 ? 1 - Math.exp(-(since < 0.8 ? 6 : 14) * blendDt) : 1;
           pose = want.map((v, j) => (cur ? (cur[j] ?? v) + (v - (cur[j] ?? v)) * k : v));
           walkerBlend[i] = pose as number[];
+          const going = pose.slice();
+          onTheWay(way.was, now, since, going, !w.pose || w.pose === 'seated');
+          pose = going;
         }
         h.phone.visible = !w.down && w.pose === 'holdPhone';
-        h.smoke.visible = !w.down && (w.pose === 'smoke' || w.pose === 'drag');
+        h.smoke.visible = !w.down && /smoke|drag/i.test(w.pose ?? '');
         h.setCuffs(!!w.cuffs);
         // Somebody hit lies hurt; what everyone still up makes of it comes from the sim.
         drawOther(h, walkerWho(i), f, 401 + i, {

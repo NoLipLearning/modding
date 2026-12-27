@@ -262,7 +262,7 @@ word, on top of whatever the body is doing (sitting, standing, cuffed). Anyone o
 
 - **Head and body:** `nod`, `nods`, `shake`, `chinUp`, `lookDown`, `lookAway`, `headBack` (what?!),
   `leanIn`, `drawBack`, `sag`, `doubleTake`, `scan` (who is watching?), `lookUp` (Lord give me strength), `noNo`, `slowNod`,
-  `cock` (excuse me?), `recoil`, `flinch`, `bounce`, `shift` (weight to the other leg), `puff`, `laugh`, `twist` (unbelievable).
+  `cock` (excuse me?), `recoil`, `flinch`, `startle` (a door slams), `duck` (a shot, close by), `pushDoor`, `bounce`, `shift` (weight to the other leg), `puff`, `laugh`, `twist` (unbelievable).
 - **Hands:** `shrug`, `palm`, `fling`, `chop`, `chops`, `point`, `self`, `thumb` (over the shoulder),
   `outThere`, `wave` (forget it), `stop`, `slap`, `brow`, `give`, `beckon`, `write`, `radio`, `paper`,
   `openUp` (honest), `whoa`, `plead`, `rubHands`, `scratch`, `temple`, `facepalm`, `swear` (hand to God), `sweep` (done), `roll`

@@ -82,7 +82,7 @@ const people = looks.map((c, i) => {
   v.root.position.set(i * 6, 0, 0);
   if (q.get('wear')) v.carry.wear(q.get('wear')!.split(','));
   v.setCuffs(poseName.startsWith('cuffed'));
-  v.smoke.visible = poseName === 'smoke' || poseName === 'drag';
+  v.smoke.visible = /smoke|drag/i.test(poseName ?? '');
   v.applyPose(pose);
   v.root.updateMatrixWorld(true);
   if (q.get('wound')) {

@@ -54,7 +54,15 @@ export { stagePatient } from './emsPatient';
 export { fireWho, HANDLER, medicWho, officerWho, walkerWho } from './others';
 export { ORDER_HANDS } from './officerActing';
 export type { OtherFrame } from './othersActing';
-export { posed, runAct, type Litter, type PieceState, type StageBody, type StageFrame } from './stage';
+export {
+  onTheWay,
+  posed,
+  runAct,
+  type Litter,
+  type PieceState,
+  type StageBody,
+  type StageFrame,
+} from './stage';
 export {
   darkAt,
   laterAt,

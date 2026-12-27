@@ -123,6 +123,12 @@ const AHEAD = 0.75;
 /** A pose that changes faster than this (radians a second) is a cut or a shock, not a movement: no aiming ahead. */
 const TOO_FAST = 11;
 
+/** They brace against losing this much speed at once (m/s), and with all their weight at so much more. */
+const BRACE = [1.3, 2.6] as const;
+
+/** How briskly a head turns (per second). */
+const LOOK = 10;
+
 /** How long a hit's wobble lasts (seconds). */
 const JOLT_FOR = 1.4;
 type Jolt = { t: number; k: number; dx: number; dz: number };
@@ -145,9 +151,12 @@ export function createLife(seed: number) {
   let lastX = 0;
   let lastZ = 0;
   let speed = 0;
-  /** How much they are on the move, and their speed a moment ago. */
+  /** How much they are on the move, and which way and how fast they went a moment ago. */
   let going = 0;
-  let slow = 0;
+  let slowX = 0;
+  let slowZ = 0;
+  /** Weight thrown against a stop or a turn back, 0 to 1. */
+  let braced = 0;
   const gait: Gait = {
     t: 0,
     fresh: true,
@@ -159,7 +168,13 @@ export function createLife(seed: number) {
     run: 0,
   };
   const still = new Array<number>(N).fill(0);
+  /** How far round the head is, how fast it goes, and the shoulders coming after it. */
   let look = 0;
+  let lookV = 0;
+  let chest = 0;
+  /** How fast the whole body turns (rad/s). */
+  let round = 0;
+  let lastYaw = 0;
   /** How far each arm has gone limp, left and right. */
   const slack = [0, 0];
   const flail = [flailing(), flailing()] as const;
@@ -214,11 +229,12 @@ export function createLife(seed: number) {
         lastT = f.t;
         lastX = f.x;
         lastZ = f.z;
-        speed = slow = going = 0;
+        speed = slowX = slowZ = going = braced = 0;
         gait.fresh = true;
         gait.moving = false;
         gait.vx = gait.vz = gait.speed = gait.run = 0;
-        look = tilt = 0;
+        look = lookV = chest = round = tilt = 0;
+        lastYaw = f.yaw;
         return pose === still ? still.slice() : pose;
       }
       lastT = f.t;
@@ -297,13 +313,27 @@ export function createLife(seed: number) {
         out[3]! -= s * (0.19 + run * 0.05) * k;
         out[5]! += s * 0.09 * k;
         out[2]! += (0.04 + run * ((pose[2] ?? 0) > 0.2 ? 0.05 : 0.2)) * k;
-        // Leans into speeding up and slowing down.
-        const push = dt > 0 ? (speed - slow) * 0.16 : 0;
-        out[2]! +=
-          Math.max(-0.16, Math.min(0.16, push)) *
-          (gait.vx * Math.sin(f.yaw) + gait.vz * Math.cos(f.yaw) < 0 ? -1 : 1);
+        // Leans into speeding up and against slowing down, the more so when they turn right back.
+        const lean = (gait.vx - slowX) * Math.sin(f.yaw) + (gait.vz - slowZ) * Math.cos(f.yaw);
+        out[2]! += dt > 0 ? Math.max(-0.26, Math.min(0.16, lean * 0.16)) : 0;
       }
-      slow += (speed - slow) * (1 - Math.exp(-3 * dt));
+      // Stopping dead or turning back at a run, they sink into their knees over a planted foot, arms out.
+      const against =
+        -(slowX * (gait.vx - slowX) + slowZ * (gait.vz - slowZ)) / Math.max(0.5, Math.hypot(slowX, slowZ));
+      const brace = upright ? Math.min(1, Math.max(0, (against - BRACE[0]) / BRACE[1])) : 0;
+      braced += (brace - braced) * (1 - Math.exp(-(brace > braced ? 20 : 7) * dt));
+      if (braced > 0.01) {
+        out[0]! -= 0.1 * braced;
+        out[4]! += 0.1 * braced;
+        // Unless they are in cuffs, up, or at work.
+        if (!f.armsHeld && Math.max(Math.abs(pose[6] ?? 0), Math.abs(pose[9] ?? 0)) < 0.42) {
+          out[7]! += 0.45 * braced;
+          out[10]! -= 0.45 * braced;
+        }
+      }
+      const late = 1 - Math.exp(-4 * dt);
+      slowX += (gait.vx - slowX) * late;
+      slowZ += (gait.vz - slowZ) * late;
       if (upright && going < 0.98) {
         // Breathing and a slow shift of weight from foot to foot.
         const still = 1 - going;
@@ -362,11 +392,26 @@ export function createLife(seed: number) {
               Math.max(-0.4, Math.min(0.5, 0.7 * Math.atan2(f.eyes - f.lookAt.y, Math.hypot(dx, dz)))) * head;
         }
       }
-      look += (want - look) * (1 - Math.exp(-5 * dt));
+      if (dt > 0) {
+        const spin = Math.max(-9, Math.min(9, wrapAngle(f.yaw - lastYaw) / dt));
+        round += (spin - round) * (1 - Math.exp(-12 * dt));
+        lastYaw = f.yaw;
+        // Sets off gently, gets there, and the shoulders come along behind.
+        const e = Math.exp(-LOOK * dt);
+        const x = look - want;
+        const j = lookV + LOOK * x;
+        look = want + (x + j * dt) * e;
+        lookV = (lookV - LOOK * j * dt) * e;
+        chest += (look - chest) * (1 - Math.exp(-6 * dt));
+      }
       tilt += (nod - tilt) * (1 - Math.exp(-5 * dt));
       out[4]! += tilt;
+      // Nobody swings their eyes round level: the chin dips on the way.
+      out[4]! += Math.min(0.12, Math.abs(lookV) * 0.03);
       out[5]! += look * 0.75;
-      out[3]! += look * 0.25;
+      out[3]! += chest * 0.25;
+      // Turning round with nothing to look at, the head goes first and the body follows.
+      if (!f.lookAt && upright) out[5]! += Math.max(-0.4, Math.min(0.4, round * 0.07));
 
       if (f.limp && upright) limpPose(out, f.limp, gait.moving ? gait.phase : null);
       (['L', 'R'] as const).forEach((side, i) => {
