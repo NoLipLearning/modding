@@ -78,13 +78,22 @@ export const ORDERS = [
   'shadowOffsetY', 'globalCompositeOperation', 'font', 'textAlign', 'textBaseline', 'filter', 'arcTo', 'transform',
   'resetTransform', 'setLineDash', 'lineDashOffset', 'miterLimit',
 ] as const; // prettier-ignore
-const WORDS = new Map<string, number>();
-export const words: string[] = [];
-const word = (s: string): number => {
-  let n = WORDS.get(s);
-  if (n === undefined) WORDS.set(s, (n = words.push(s) - 1));
-  return n;
-};
+/** The words the orders speak of by number. Every canvas shares one list, unless it is given its own. */
+export class Book {
+  private known = new Map<string, number>();
+  list: string[] = [];
+  word(s: string): number {
+    let n = this.known.get(s);
+    if (n === undefined) this.known.set(s, (n = this.list.push(s) - 1));
+    return n;
+  }
+  empty() {
+    this.known.clear();
+    this.list.length = 0;
+  }
+}
+const shared = new Book();
+export const words = shared.list;
 export const images: Uint8ClampedArray[] = [];
 class Gradient {
   stops: [number, string][] = [];
@@ -97,6 +106,7 @@ let canvases = 0;
 export class Canvas {
   readonly id = ++canvases;
   orders: number[] = [];
+  book = shared;
   style = {};
   private g: unknown;
   private w = 300;
@@ -124,6 +134,7 @@ export class Canvas {
 }
 function pen(canvas: Canvas) {
   const put = (name: (typeof ORDERS)[number], ...a: number[]) => canvas.orders.push(ORDERS.indexOf(name), a.length, ...a); // prettier-ignore
+  const word = (s: string) => canvas.book.word(s);
   const p: Any = { canvas };
   for (const name of [
     'beginPath', 'closePath', 'moveTo', 'lineTo', 'quadraticCurveTo', 'bezierCurveTo', 'arc', 'arcTo', 'ellipse', 'rect',

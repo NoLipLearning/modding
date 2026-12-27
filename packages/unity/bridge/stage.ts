@@ -220,10 +220,15 @@ export function draw(now: number, dt: number, k: number): number {
   mist.update(dt, cam.position);
   gore.update(dt);
   v.flashes.update(dt);
+  return handOver(v, 74 + r.fovKick);
+}
+
+/** The picture as it stands, whoever made it (here, or play.ts itself). */
+export function handOver(v: WorldViews, fov: number): number {
   v.scene.updateMatrixWorld();
   at = 0;
-  matrix(cam.matrixWorld);
-  push(74 + r.fovKick);
+  matrix(v.camera.matrixWorld);
+  push(fov);
   return collect(v);
 }
 

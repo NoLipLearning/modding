@@ -129,7 +129,7 @@ function joints(w: World, d: Frame['driver']): number[] {
   return out.map((n) => Math.round(n * 1e5) / 1e5);
 }
 
-function picture(w: World, events: SimEvent[]) {
+export function picture(w: World, events: SimEvent[]) {
   const o = w.officer;
   const d = w.frames[w.frames.length - 1]!.driver;
   const eye = eyeOf(o);

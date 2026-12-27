@@ -47,6 +47,7 @@ import type { NightLook } from './render/style';
 import { lookFrom } from './render/faceRig';
 import { officerLook } from './render/officerLooks';
 import { prebuild } from './render/sculpt';
+import { swell } from './render/swell';
 import { sculptAhead } from './render/sculpt/ahead';
 import { judgeCollar } from './render/courtKit';
 import { createHumanView, NECK, type HumanColors, type HumanView } from './render/humanView';
@@ -921,7 +922,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       ];
     },
     setBig(on) {
-      for (const h of this.people()) h?.setBig(on);
+      swell(this.people(), on);
     },
     prewarmBig(looks) {
       return [...looks, officerLook(0), ...walkers.map((h) => h.look()), ...MEDIC_LOOKS].some((l) =>

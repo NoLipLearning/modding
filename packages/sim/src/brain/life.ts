@@ -235,10 +235,15 @@ export function walksOf(level: Level): readonly Walk[] {
   const { solids } = levelGeometry(level);
   const clear = (a: XZ, b: XZ): boolean => {
     const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.1);
+    // Only what lies beside this stretch can be in its way: a big map has thousands of others.
+    const [x0, x1] = [Math.min(a.x, b.x) - 0.01, Math.max(a.x, b.x) + 0.01];
+    const [z0, z1] = [Math.min(a.z, b.z) - 0.01, Math.max(a.z, b.z) + 0.01];
+    const near = solids.filter((s) => x1 > s.minX && x0 < s.maxX && z1 > s.minZ && z0 < s.maxZ);
+    if (!near.length) return true;
     for (let k = 0; k <= n; k++) {
       const x = a.x + ((b.x - a.x) * k) / (n || 1);
       const z = a.z + ((b.z - a.z) * k) / (n || 1);
-      if (solids.some((s) => x > s.minX && x < s.maxX && z > s.minZ && z < s.maxZ)) return false;
+      if (near.some((s) => x > s.minX && x < s.maxX && z > s.minZ && z < s.maxZ)) return false;
     }
     return true;
   };

@@ -85,6 +85,10 @@ export function coverPoints(level: Level): Vec3[] {
     if (tops[i]! < 1.0) return;
     if (s.maxX - s.minX > 40 || s.maxZ - s.minZ > 40) return;
     const m = 0.55;
+    // Only what is beside it can be on one of its corners: a big map has thousands of others.
+    const near = g.solids.filter(
+      (o) => s.maxX + 0.9 > o.minX && s.minX - 0.9 < o.maxX && s.maxZ + 0.9 > o.minZ && s.minZ - 0.9 < o.maxZ,
+    );
     for (const [x, z] of [
       [s.minX - m, s.minZ - m],
       [s.maxX + m, s.minZ - m],
@@ -95,7 +99,7 @@ export function coverPoints(level: Level): Vec3[] {
       [s.minX - m, (s.minZ + s.maxZ) / 2],
       [s.maxX + m, (s.minZ + s.maxZ) / 2],
     ] as const) {
-      const inside = g.solids.some(
+      const inside = near.some(
         (o) => x > o.minX - 0.3 && x < o.maxX + 0.3 && z > o.minZ - 0.3 && z < o.maxZ + 0.3,
       );
       if (!inside) out.push({ x, y: 0, z });
