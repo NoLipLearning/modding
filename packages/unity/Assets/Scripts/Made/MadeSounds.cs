@@ -626,7 +626,7 @@ namespace PaidLeave.Made
         const double Edge = 0.848;
 
         /// One wave at `phase` (0 to 1), `step` further every sample. The corners are rounded so nothing whistles.
-        static double Turn(Wave wave, double phase, double step)
+        internal static double Turn(Wave wave, double phase, double step)
         {
             switch (wave)
             {
@@ -646,7 +646,7 @@ namespace PaidLeave.Made
         }
 
         /// The browser's filter (Web Audio, "BiquadFilterNode"): for low and high pass the q is in decibels.
-        sealed class Filter
+        internal sealed class Filter
         {
             readonly Pass pass;
             readonly double q, rate;
