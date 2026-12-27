@@ -115,7 +115,7 @@ describe('over a long shift', () => {
     c.stop = {} as never;
     expect(lifePose(c)).toBeUndefined();
     delete c.stop;
-    w.reels = { 'walker:0': { until: w.t + 0.9, vx: 0, vz: 0, secs: 0.9 } };
+    w.reels = { 'walker:0': { at: w.t, until: w.t + 0.9, vx: 0, vz: 0, secs: 0.9 } };
     step(w, emptyInput(w));
     expect(lifePose(c) ?? '').not.toMatch(/lean/);
   });
