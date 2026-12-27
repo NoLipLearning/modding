@@ -24,14 +24,24 @@ Everything was checked without the editor, in the engine Unity uses. **None of i
 
 ## Not in here
 
-- The lobby's screens (piece C), and getting your seat back after closing the game (piece E: it needs a disk). A dropped line does get your seat back.
 - Friends' voices. They need Unity's WebRTC package.
 - A look for the time of day per call, which `app.ts` sets from the menu's choice.
+
+## Saves and settings (piece E)
+
+`localStorage` of the browser, as files in one folder: `bridge/store.ts` and `Assets/Scripts/Store`. The game's own code reads and writes it as it is.
+A file is written whole beside the old one and then swapped in, so a crash mid-save leaves the old one.
+
+1. `new StoreUnity(js)` **before** the script runs; dispose it on the way out, which writes what is still waiting.
+2. `play.settings(saves.settings())` at the start and after a change. `coop.comeBack()` at the start gives the seat back after a crash; `coop.bye()` on a proper exit gives it up.
+3. Not wired yet: the career, which `app.ts` adds to after a call, and the file picker for Import and Export.
 
 ## The checks (.NET 8, no Unity)
 
 ```bash
 npx tsx tools/unity/net/check.mjs                  # with a real browser: a slow line, a cut one, and Unity as the host
+npx tsx tools/unity/net/check.mjs saves            # a browser's save opened here and back, and a seat got back after a crash
+dotnet run --project tools/unity/net/net.csproj -c Release -- store    # torn files, and the plug pulled 40 times
 npx tsx tools/unity/net/check.mjs every            # every mission, six at a time (BAD_LINE=1: over a slow line)
 ```
 

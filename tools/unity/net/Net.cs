@@ -38,8 +38,12 @@ public sealed class Host
 ///   net.dll <generated> <assets> [draw]         a player; `draw` also hands over the 3D, `slow`: 30 pictures, `saves=folder`: keeps saves there
 ///   net.dll <generated> <assets> again <again.js> <folder>   plays recorded calls again: does this computer count the same?
 ///   net.dll store                              the saves on disk, with the plug pulled (StoreCheck.cs)
-public static class Program
+public static partial class Program
 {
+    /// For ../menus: what else JavaScript finds in `hosts` before the game loads, and what happens after each picture.
+    static partial void Before(ScriptObject hosts, V8ScriptEngine js);
+    static partial void Each(V8ScriptEngine js, double now);
+
     static readonly Stopwatch watch = Stopwatch.StartNew();
     static double Now => watch.Elapsed.TotalSeconds;
 
@@ -54,6 +58,7 @@ public static class Program
         var saves = a.FirstOrDefault(x => x.StartsWith("saves="));
         using var store = saves == null ? null : new Store(saves["saves=".Length..]);
         if (store != null) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("store", store);
+        Before((ScriptObject)js.Global.GetProperty("hosts"), js);
         js.Execute("coop.js", File.ReadAllText(Path.Combine(a[0], "coop.js")));
         dynamic coop = js.Global.GetProperty("coop"), stage = js.Global.GetProperty("stage"), play = js.Global.GetProperty("play");
         if (a.Length > 2 && a[2] == "again")
@@ -104,6 +109,7 @@ public static class Program
                 if (!(bool)coop.on()) coop.wait(now);
                 else if (draw) stage.draw(now, now - was);
                 else play.frame(now, now - was);
+                Each(js, now);
             }
             catch (ScriptEngineException e) { Console.WriteLine("# FELL OVER " + e.ErrorDetails.Replace("\n", " | ")); }
             took.Add((Now - now) * 1000);

@@ -95,6 +95,7 @@ g.crypto ??= {
 };
 
 let server: string | null = null;
+const online = () => server ?? serverUrl({ protocol: 'app:', search: '' } as Location, null);
 /** What the player should read about the room. */
 let text = '';
 /** A co-op call is on the screen. */
@@ -105,7 +106,7 @@ const off = (why?: string) => {
   if (why) text = why;
 };
 
-const coop = createCoop(
+export const coop = createCoop(
   {
     onRoom() {},
     onStart: (w, me) => begin(() => open(w, coop), me, 'call'),
@@ -140,7 +141,7 @@ const coop = createCoop(
     },
   },
   // The online game's server, unless the player picked another one.
-  () => server ?? serverUrl({ protocol: 'app:', search: '' } as Location, null),
+  online,
 );
 function begin(show: () => void, me: number, what: string): void {
   show();
@@ -149,6 +150,18 @@ function begin(show: () => void, me: number, what: string): void {
 }
 
 const pick = (json?: string) => (json ? (JSON.parse(json) as MissionPick) : undefined);
+/** What the lobby (menus.ts) needs of all this: the line for the player, and whether the server answers. */
+export const lobby = {
+  text: (): string => text,
+  answers: (): Promise<boolean> =>
+    new Promise((ok) => {
+      const to = new Line(online());
+      const end = (yes: boolean) => (ok(yes), to.close());
+      to.onopen = () => end(true);
+      to.onclose = () => end(false);
+      setTimeout(() => end(false), 8000);
+    }),
+};
 const door = {
   /** Another server than the online one: `ws://192.168.1.20:8787/ws`. Empty: the online one again. */
   server: (url: string): void => void (server = url || null),

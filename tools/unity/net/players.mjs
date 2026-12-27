@@ -59,7 +59,7 @@ export async function badLine(port, ms, wobble) {
 }
 
 /** Not co-op's: the bought 3D files are not in git, and some street props say this in the browser game as well. */
-const known = (l) =>
+export const known = (l) =>
   l.includes('asset not loaded') || l.includes('THREE.Object3D.add: object not an instance');
 
 /** A player in the engine Unity uses (Net.cs). */

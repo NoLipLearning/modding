@@ -1,8 +1,9 @@
-// Bundles generated/coop.js: everything of play.js, and co-op (bridge/net.ts). A game loads one or the other.
+// Bundles generated/coop.js: everything of play.js, co-op (bridge/net.ts) and the menus (bridge/menus.ts). A game loads one or the other.
 import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { thePage } from './page.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../..');
 const need = createRequire(join(root, 'x.js'));
@@ -39,7 +40,7 @@ const globs = {
   },
 };
 await build({
-  entryPoints: [resolve(here, '../bridge/net.ts')],
+  entryPoints: [resolve(here, '../bridge/menus.ts')],
   bundle: true,
   charset: 'ascii',
   logLevel: 'error',
@@ -55,5 +56,5 @@ await build({
   },
   nodePaths: [`${root}/node_modules`],
   outfile: resolve(here, '../generated/coop.js'),
-  plugins: [globs],
+  plugins: [globs, thePage(['coop'])],
 });

@@ -1,0 +1,33 @@
+/* What a browser shows without a style sheet having a say in it: the list that a <select> opens. */
+.pickList {
+  position: fixed;
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 4px 0;
+  background: #0a0d12;
+  color: var(--fg);
+  border: 1px solid var(--muted);
+  border-radius: 3px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+  font-family: var(--body);
+  font-size: 18px;
+}
+.pickRow {
+  padding: 5px 10px;
+  cursor: pointer;
+}
+.pickHead {
+  padding: 8px 10px 3px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.pickHead ~ .pickRow {
+  padding-left: 22px;
+}
+.pickRow[data-on] {
+  background: var(--amber);
+  color: #120c02;
+}
+.pickRow[data-off] {
+  opacity: 0.45;
+}
