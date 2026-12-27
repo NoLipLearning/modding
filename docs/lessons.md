@@ -48,6 +48,7 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 - The unit tests for one system can all pass while the whole game is wrong, because each test builds
   the world it wants. The horde test used to force "shot" fighters down by hand, so it never noticed
   that real bullets left them standing. Test through the real path (real shots, real answers).
+- **A film shows another call than a check does** (Dec 27) unless it has the same player and twists: `--style chaos --twists random --mode random`. And `player()` in `tools/motion/players.ts` steps the world itself: do not `step` again.
 
 ## Building
 

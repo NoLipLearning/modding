@@ -488,6 +488,8 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       yawT = staged?.yaw ?? faceYaw;
       if (waiting) {
         if (!staged) yawT = d.yaw;
+        // Answering them across the parking lot, he still turns round to them.
+        if (d.stage?.hears?.says && !d.facingAway && !aimedAtDriver(world)) yawT = turnToTalk(d, yawT);
         break;
       }
       if (!d.facingAway && !aimedAtDriver(world)) yawT = turnToTalk(d, yawT);

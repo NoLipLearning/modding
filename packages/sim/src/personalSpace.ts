@@ -3,8 +3,10 @@ import { solidsNearPoint } from './colliderGrid';
 import { onGurney } from './ems';
 import { walkable } from './nav';
 import { collide } from './player';
-import { geometryNow } from './stopCar';
+import { parkedCar } from './points';
+import { geometryNow, stopCar } from './stopCar';
 import { DT, type World } from './types';
+import { carPoint } from './vehicle';
 
 /** Two people with these big heads stand at least this far apart (m), or they are inside each other. */
 export const ELBOW_ROOM = 0.7;
@@ -163,9 +165,141 @@ function stepAside(world: World, p: Vec3, from: Vec3, to: Vec3): void {
   makeRoom(world, p, { ...from }, BY);
 }
 
+/** Nearer than this (m) and two people on their feet are in each other. */
+const IN_EACH_OTHER = 0.5;
+/** How fast they get round each other (m/s), and how long (s) they try before one squeezes past after all. */
+const ROUND = 1.6;
+const SQUEEZE_S = 2.5;
+type Upright = { id: string; pos: Vec3; fixed?: true };
+
+/** Everybody on their feet who can step aside, and (`fixed`) those with their hands full, to be walked round. */
+function upright(world: World): Upright[] {
+  const out: Upright[] = [];
+  const near = (p: Vec3) => p.y > -1;
+  [world.driver, ...world.extras].forEach((d, i) => {
+    const id = i ? `extra${i}` : 'driver';
+    if (d.ragdoll || d.loaded || d.hp <= 0 || d.brawl || d.stage?.move || onGurney(world, id)) return;
+    if (!['standing', 'hands_up', 'kneeling', 'flee'].includes(d.state) || !near(d.pos)) return;
+    const put = d.state === 'kneeling' || (d.stage?.busy && ON_IT.includes(d.stage.body));
+    out.push({ id, pos: d.pos, ...(put ? { fixed: true } : {}) });
+  });
+  for (const c of world.civilians) {
+    if (c.state === 'gone' || c.state === 'down' || c.fighter || c.stage?.move || !near(c.pos)) continue;
+    if (world.bodies?.[c.id] || onGurney(world, c.id)) continue;
+    const put = c.state === 'idle' && ON_IT.includes(c.stage?.body ?? '');
+    out.push({ id: c.id, pos: c.pos, ...(put ? { fixed: true } : {}) });
+  }
+  world.ems?.medics.forEach((m, i) => {
+    if (m.gone || m.seat || m.up || m.down || m.hop || world.ems!.lift) return;
+    const full = m.busy || (i === 1 && world.ems!.grip);
+    out.push({ id: `medic:${i}`, pos: m.pos, ...(full ? { fixed: true } : {}) });
+  });
+  return out;
+}
+
+/**
+ * Nobody walks into anybody: what of their step goes into the other one is turned into a step round them,
+ * and two who are in each other already part. Where there is no room to get round (a narrow hallway), one
+ * waits, and squeezes past in the end. The same for suspects, bystanders and medics (the animation test).
+ */
+function keepApart(world: World): void {
+  const here = upright(world);
+  const was = world.stood ?? {};
+  const tight: Record<string, number> = {};
+  here.forEach((a, n) => {
+    for (const b of here.slice(n + 1)) {
+      const [dx, dz] = [b.pos.x - a.pos.x, b.pos.z - a.pos.z];
+      const d = Math.hypot(dx, dz);
+      if (d >= IN_EACH_OTHER || d < 0.001 || Math.abs(a.pos.y - b.pos.y) > 1) continue;
+      const key = `${a.id} ${b.id}`;
+      const since = (tight[key] = world.tight?.[key] ?? world.t);
+      const [ux, uz] = [dx / d, dz / d];
+      if (world.t - since < SQUEEZE_S)
+        for (const [p, k] of [
+          [a, 1],
+          [b, -1],
+        ] as const) {
+          const from = was[p.id];
+          if (!from || p.fixed) continue;
+          const [vx, vz] = [p.pos.x - from.x, p.pos.z - from.z];
+          const into = (vx * ux + vz * uz) * k;
+          // Somewhere else all at once: put there, not walked.
+          if (into <= 0 || Math.hypot(vx, vz) > 0.4) continue;
+          const back = { ...p.pos, x: p.pos.x - ux * k * into, z: p.pos.z - uz * k * into };
+          // Round them, on the side they are already going to; dead ahead, both keep right.
+          const side = (vx * uz - vz * ux) * k < -0.002 ? -1 : 1;
+          const step = Math.min(into, ROUND * DT);
+          const to = [side, -side]
+            .map((s) => ({ ...back, x: back.x + uz * k * s * step, z: back.z - ux * k * s * step }))
+            .find((q) => walkable(world.level, back, q));
+          const at = to ?? back;
+          if (at === back && !walkable(world.level, from, back)) continue;
+          Object.assign(p.pos, { x: at.x, z: at.z });
+        }
+      if (a.fixed && b.fixed) continue;
+      // Whoever has their hands full stays put: the other one makes all the room.
+      if (a.fixed) makeRoom(world, b.pos, { ...a.pos }, IN_EACH_OTHER);
+      else if (b.fixed) makeRoom(world, a.pos, { ...b.pos }, IN_EACH_OTHER);
+      else makeRoom(world, a.pos, b.pos, IN_EACH_OTHER);
+    }
+  });
+  if (Object.keys(tight).length) world.tight = tight;
+  else delete world.tight;
+  world.stood = Object.fromEntries(here.map((p) => [p.id, { x: p.pos.x, z: p.pos.z }]));
+}
+
+/** The stopped car's front door: its hinge, how long it is, and from which angle it is open (car.ts draws it). */
+const CAR_DOOR = { x: 0.93, z: 0.85, w: 1.15, open: -0.3 };
+/** From the hinge to the edge of that door while it stands open. */
+export function openCarDoor(world: World): readonly [Vec3, Vec3] | null {
+  const a = world.driver.doorAngle;
+  if (a > CAR_DOOR.open) return null;
+  const still = parkedCar(world);
+  const car = stopCar(world) ?? (still && { pos: still.pos, yaw: still.rotY ?? 0 });
+  if (!car) return null;
+  const at = (x: number, z: number) => carPoint(car, { x, z });
+  const [x, z] = [CAR_DOOR.x - Math.sin(a) * CAR_DOOR.w, CAR_DOOR.z - Math.cos(a) * CAR_DOOR.w];
+  return [at(CAR_DOOR.x, CAR_DOOR.z), at(x, z)];
+}
+/** Out of that door, and nobody lies down through it: a quick step to the side of it they are on. */
+function offCarDoor(world: World, p: Placed, lying: boolean): void {
+  const door = openCarDoor(world);
+  if (!door || p.stage?.move) return;
+  const [a, b] = door;
+  const [lx, lz] = [b.x - a.x, b.z - a.z];
+  const l2 = lx * lx + lz * lz;
+  if (Math.hypot(p.pos.x - a.x, p.pos.z - a.z) > 2.5) return;
+  // Which side of the panel most of them is on.
+  const l = Math.sqrt(l2);
+  const [nx, nz] = [lz / l, -lx / l];
+  const side = (p.pos.x - a.x) * nx + (p.pos.z - a.z) * nz < 0 ? -1 : 1;
+  let deep = 0;
+  for (const k of lying ? [0, 0.5, 1, -0.5, -1] : [0]) {
+    const [x, z] = [p.pos.x + Math.sin(p.yaw) * LYING * k - a.x, p.pos.z + Math.cos(p.yaw) * LYING * k - a.z];
+    const t = (x * lx + z * lz) / l2;
+    if (t < -0.15 || t > 1.15) continue;
+    deep = Math.max(deep, BODY - (x * nx + z * nz) * side);
+  }
+  if (deep <= 0) return;
+  const far = Math.min(deep, ASIDE * DT) * side;
+  const near = solidsNearPoint(geometryNow(world).solids, p.pos.x, p.pos.z, 1);
+  // Straight off it; the car in the way there: along the car, or away from it.
+  for (const [x, z] of [
+    [nx, nz],
+    [nx - lx / l, nz - lz / l],
+    [nx + lx / l, nz + lz / l],
+  ] as const) {
+    const to = { ...p.pos, x: p.pos.x + x * far, z: p.pos.z + z * far };
+    if (near.some((s) => inside(s, to.x, to.z, BODY))) continue;
+    Object.assign(p.pos, { x: to.x, z: to.z });
+    return;
+  }
+}
+
 const FLOORED: readonly string[] = ['prone', 'cuffed'];
 export function standClear(world: World): void {
   letBy(world);
+  if (!world.incident.real) keepApart(world);
   for (const c of world.civilians) {
     if (
       c.fighter ||
@@ -178,12 +312,15 @@ export function standClear(world: World): void {
       continue;
     if (c.state === 'idle' && ON_IT.includes(c.stage?.body ?? '')) continue;
     stepOut(world, c, false);
+    offCarDoor(world, c, false);
   }
   for (const [k, d] of [world.driver, ...world.extras].entries()) {
     if (onGurney(world, k ? `extra${k}` : 'driver')) continue;
     if (d.ragdoll || d.loaded || d.state === 'in_car' || d.state === 'exiting' || d.state === 'down')
       continue;
     if (d.state === 'standing' && ON_IT.includes(d.stage?.body ?? '')) continue;
-    stepOut(world, d, FLOORED.includes(d.state) && !d.onFeet);
+    const flat = FLOORED.includes(d.state) && !d.onFeet;
+    stepOut(world, d, flat);
+    offCarDoor(world, d, flat);
   }
 }

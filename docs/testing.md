@@ -184,6 +184,9 @@ A new line in the review needs a rule in `lies.ts` for when it would be untrue.
 - **Every move there is, and changes from any one to any other** (about 45 seconds):
   `SEED=1 PAIRS=60 OUT=file.json npx vitest run --config tools/motion/vitest.config.ts moves` writes how fast the
   fastest limb went in each. Over 40 rad/s somebody sees a snap. New moves go in `moveNames.ts`.
+- **Backs turned and people in one another**: `OUT=/tmp/facing SHARD=0/4 SEED=2 npx vitest run --config tools/motion/vitest.config.ts
+facing` (rules only, 55 calls, about 45 s in four shares) lists who talks with their back turned, who stands in whom, and when.
+  Film what it finds with `--style chaos --twists random --mode random` and the same seed, or it is another call.
 - **Contact sheets** need the still server (`npx vite --config tools/motion/vite.still.mjs --port 5182`):
   `node tools/motion/sheets.mjs --out DIR` takes every call's opening from the eye and the side and one
   moment later on, then `python3 tools/motion/tile.py DIR OUTDIR` lays them out in labelled sheets.

@@ -1,5 +1,5 @@
 import { dist2d, type BeatName, type FaceName, type SceneCause, type Vec3 } from '@ci/shared';
-import { actBeat, faceUntil, personOf } from '../stage';
+import { actBeat, faceUntil, personOf, SETTLED } from '../stage';
 import { otherOf, talkingMedic } from '../others';
 import type { Civilian, Driver, World } from '../types';
 
@@ -63,6 +63,20 @@ export function updateAttention(world: World): void {
       delete s.attends;
     }
     if (s) delete s.hears;
+    // Talking to the officer, on their feet: they turn to them, whatever the scene had them facing.
+    const o = world.officer.pos;
+    if (
+      id === who &&
+      f.heard?.before === 'officer' &&
+      s &&
+      !(s.once?.to || s.look || s.shy || s.move || s.walk || SETTLED.includes(s.body)) &&
+      free(p) &&
+      dist2d(o, p.pos) < HEAR_M
+    ) {
+      delete s.gaze;
+      s.hears = { x: o.x, z: o.z, says: true };
+      return;
+    }
     // What the scene has them look at (or not look at) comes first.
     if (s?.gaze !== undefined || s?.look || s?.shy || s?.move || s?.walk || !free(p)) return;
     let at: Vec3 | undefined;

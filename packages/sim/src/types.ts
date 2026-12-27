@@ -1105,6 +1105,9 @@ export type World = {
   pieces?: Readonly<Record<string, PieceState>>;
   /** Things people put down or dropped. Replaced, never edited. */
   litter?: readonly Litter[];
+  /** Where everybody on their feet stood last tick, and since when which two are in each other (personalSpace.ts). */
+  stood?: Record<string, { x: number; z: number }>;
+  tight?: Record<string, number>;
   /** The shift is answering (or being offered) a call: ambient cars ignore lights and don't pull over. */
   noPullover?: boolean;
   /** Plan 16 N7: honks and road rage dice (see `traffic.ts`). */

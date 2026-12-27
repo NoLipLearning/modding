@@ -5,7 +5,8 @@
  *   npm run film -- traffic-stop --view side --who suspect --js 'CODE'
  *   npm run film -- patrol --js 'CODE'                driving round town between calls
  *
- *   --seed 2 --bot 2 (or none) --style impatient --time night --mode comply|flee|...   what happens
+ *   --seed 2 --bot 2 (or none) --style impatient (or chaos) --time night --mode comply|flee|...   what happens
+ *   --twists random         with the surprises a real shift has (left out otherwise)
  *   --partner               a second officer is on the call (he stands where he is put with --js or --at)
  *   --crew 4                that many officers on the call (the same, for one to four)
  *   --view eye|side|front   the bodycam, or a camera beside or in front of --who (suspect|officer|extra1|medic1|civilian id|car:ID)
@@ -94,11 +95,13 @@ async function open(bot) {
     crew: Number(opt('crew', args.includes('--partner') ? 2 : 1)),
     time: opt('time', 'night'),
     mode: opt('mode', ''),
+    twists: opt('twists', ''),
     site: opt('site', ''),
     bot: bot === 'none' ? null : Number(bot),
     style: opt('style', 'impatient'),
     js: opt('js', ''),
     clean,
+    chaos: `/@fs${fileURLToPath(new URL('../../packages/sim/src/chaos.ts', import.meta.url))}`,
   });
   return got;
 }
