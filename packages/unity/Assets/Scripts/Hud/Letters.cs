@@ -75,6 +75,10 @@ namespace PaidLeave
                 later.AddRange(new[] { "Times New Roman", "Liberation Serif", "serif" });
                 foreach (var name in later) face ??= Named(name, weight, s.StartsWith("italic"));
             }
+            // The drone and the data center's screen: letters of one width. Menlo is on every Mac and Consolas on every Windows.
+            if (face == null && s.TrimEnd().EndsWith("monospace"))
+                foreach (var name in new[] { "Menlo", "Consolas", "DejaVu Sans Mono" }) face ??= Named(name, weight);
+            if (face == null && s.Contains("monospace")) face = Near("ibm plex mono", weight);
             face ??= Near("*", weight) ?? strangers.GetOrAdd(("", 0), _ => Open(SKTypeface.Default));
             font = Set(face);
         }
