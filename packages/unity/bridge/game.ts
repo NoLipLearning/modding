@@ -7,6 +7,7 @@
 import './sums';
 import './ui/around';
 import './store';
+import { weigh, weighed } from './balance';
 import { held, hold } from './grip';
 import { apart, bodies, strewn } from './limp';
 import { hands, ring, screen } from './web';
@@ -75,6 +76,7 @@ const door = {
     app = createApp(screen as unknown as HTMLCanvasElement);
     bodies(() => app.host.world());
     hold(() => app.host.world());
+    weigh(() => app.host.world());
     bindQuit(document.getElementById('quitBtn'));
     sound.begin(app.settings);
   },
@@ -141,6 +143,7 @@ const door = {
     apart,
     strewn,
     held,
+    weighed,
     press: (p: Partial<PlayerInput>) => void (app.host.testInput = p),
   },
   /** The list of keys goes away, as in the browser's pictures. */

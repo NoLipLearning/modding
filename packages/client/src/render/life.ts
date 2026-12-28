@@ -207,7 +207,8 @@ export function createLife(seed: number) {
       if (jolts.length > 8) jolts.shift();
     },
     /** The pose to draw this frame, built from the sim's `pose`. */
-    apply(posed: readonly number[], f: LifeInput): readonly number[] {
+    /** `weighed`: the body's own weight is somebody else's work (`moves.ts`): no wobble, lean or lurch here. */
+    apply(posed: readonly number[], f: LifeInput, weighed = false): readonly number[] {
       clutch = undefined;
       let pose = posed;
       if (f.stride) {
@@ -317,12 +318,12 @@ export function createLife(seed: number) {
         out[2]! += (0.04 + run * ((pose[2] ?? 0) > 0.2 ? 0.05 : 0.2)) * k;
         // Leans into speeding up and against slowing down, the more so when they turn right back.
         const lean = (gait.vx - slowX) * Math.sin(f.yaw) + (gait.vz - slowZ) * Math.cos(f.yaw);
-        out[2]! += dt > 0 ? Math.max(-0.26, Math.min(0.16, lean * 0.16)) : 0;
+        out[2]! += dt > 0 && !weighed ? Math.max(-0.26, Math.min(0.16, lean * 0.16)) : 0;
       }
       // Stopping dead or turning back at a run, they sink into their knees over a planted foot, arms out.
       const against =
         -(slowX * (gait.vx - slowX) + slowZ * (gait.vz - slowZ)) / Math.max(0.5, Math.hypot(slowX, slowZ));
-      const brace = upright ? Math.min(1, Math.max(0, (against - BRACE[0]) / BRACE[1])) : 0;
+      const brace = upright && !weighed ? Math.min(1, Math.max(0, (against - BRACE[0]) / BRACE[1])) : 0;
       braced += (brace - braced) * (1 - Math.exp(-(brace > braced ? 20 : 7) * dt));
       if (braced > 0.01) {
         out[0]! -= 0.1 * braced;
@@ -417,12 +418,14 @@ export function createLife(seed: number) {
       leads += ((!f.lookAt && upright ? 1 : 0) - leads) * (1 - Math.exp(-8 * dt));
       out[5]! += Math.max(-0.4, Math.min(0.4, round * 0.07)) * leads;
 
-      if (f.limp && upright) limpPose(out, f.limp, gait.moving ? gait.phase : null);
+      if (f.limp && upright && !(weighed && gait.moving))
+        limpPose(out, f.limp, gait.moving ? gait.phase : null);
       (['L', 'R'] as const).forEach((side, i) => {
         const hangs = !!f.hurtArms?.includes(side) && (upright || kneels) && !f.armsHeld;
         slack[i]! += ((hangs ? 1 : 0) - slack[i]!) * (1 - Math.exp(-7 * dt));
         if (slack[i]! < 0.01) return;
         hangArm(out, side, slack[i]);
+        if (weighed) return;
         // Dead weight: it is thrown about by whatever the body does.
         const [swung, wide] = flail[i]!.step(dt, f, gait, Math.PI * (i ? 0 : 1), grab);
         const at = i ? 9 : 6;
@@ -442,10 +445,11 @@ export function createLife(seed: number) {
         out[4]! += 0.14 * grab;
         out[5]! += (good === 9 ? 0.3 : -0.3) * grab;
       }
-      if (f.reel) reelPose(out, seed, f.t, f.reel);
+      if (f.reel && !(weighed && !f.reel[2])) reelPose(out, seed, f.t, f.reel);
       if (locked) tasedShake(out, seed, f.tased!);
 
       // Hits: knocked the way the blow went, the head snapping a beat behind the chest.
+      if (weighed) return out;
       const sy = Math.sin(f.yaw);
       const cy = Math.cos(f.yaw);
       for (const j of jolts) {

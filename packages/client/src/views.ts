@@ -744,12 +744,12 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   };
   const hitStars = createHitStars(scene);
   /** A fist on somebody's jaw: the head goes, the hat with it, and a star says where it landed. */
-  const struck = (t: number, h: HumanView, from: THREE.Vector3, k: number) => {
+  const struck = (t: number, h: HumanView, from: THREE.Vector3, k: number, side: number) => {
     const { x, y, z } = h.root.position;
     const dx = x - from.x;
     const dz = z - from.z;
     const l = Math.hypot(dx, dz) || 1;
-    h.jolt(t, k, dx, dz);
+    h.jolt(t, k, dx, dz, 1.5, side);
     h.knockOff(t, dx, dz);
     hitStars.add(t, new THREE.Vector3(x - (dx / l) * JAW.out, y + JAW.up, z - (dz / l) * JAW.out));
   };
@@ -840,16 +840,31 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       if (e.type === 'shot' && e.hit && (e.hit.kind === 'driver' || e.hit.kind === 'civilian')) {
         const h = this.bodyHit(e.hit);
         const k = e.hit.zone === 'head' ? 1.3 : e.hit.zone === 'torso' ? 1 : 0.6;
-        h?.jolt(e.t, k, e.dir.x, e.dir.z);
+        if (h) {
+          const { x, y, z } = h.root.position;
+          const yaw = h.root.rotation.y;
+          const side = (e.hit.p.x - x) * Math.cos(yaw) - (e.hit.p.z - z) * Math.sin(yaw);
+          h.jolt(
+            e.t,
+            k,
+            e.dir.x,
+            e.dir.z,
+            clamp((e.hit.p.y - y - 0.5) / 0.36, 0, 1.6),
+            clamp(side, -0.3, 0.3),
+          );
+        }
         // Plan C8: a head hit knocks the hat (and the glasses) off.
         if (e.hit.zone === 'head') h?.knockOff(e.t, e.dir.x, e.dir.z, 'all');
+      } else if (e.type === 'shove' && e.hit) {
+        // Whoever the rules have just moved for it: `moves.ts` sees who that is.
+        for (const h of [driver, ...extras, ...civilians, ...walkers]) h.jolt(e.t, 0, 0, 0);
       } else if (e.type === 'brawlHit') {
         const who = (id: string) =>
           id === 'driver' ? driver : civilians[civDefs.findIndex((c) => c.id === id)];
         const h = who(e.id);
         if (!h) return;
         const from = (who(e.by) ?? driver).root.position;
-        struck(e.t, h, from, 1.1);
+        struck(e.t, h, from, 1.1, Math.round(e.t * 30) % 2 ? 0.1 : -0.1);
       } else if (e.type === 'punch' && e.phase === 'land' && e.hit && e.by === 'officer') {
         const id = e.target ?? '';
         const h =
@@ -859,7 +874,13 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
               : driver
             : this.bodyHit({ ...FIST, kind: 'civilian', id });
         if (!h) return;
-        struck(e.t, h, (this.teammates[e.oi ?? 0]?.root ?? camera).position, 1.3);
+        struck(
+          e.t,
+          h,
+          (this.teammates[e.oi ?? 0]?.root ?? camera).position,
+          1.3,
+          e.hand === 'L' ? -0.1 : 0.1,
+        );
       }
     },
     setDriverLook(look) {
