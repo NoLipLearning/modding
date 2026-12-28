@@ -41,6 +41,18 @@ export type Chips = {
   update(dt: number): void;
   reset(): void;
   count(): number;
+  /** Only in the Unity version: blood thrown out of `from`, in place of the dots of gore.ts. */
+  blood?(from: THREE.Vector3Like, way: THREE.Vector3Like, n: number, speed: number, seed: number): void;
+  /** Where its drops came down since the last call, which way that side looks, how large a mark they leave, and how they flew. */
+  landed?(): {
+    x: number;
+    y: number;
+    z: number;
+    n: THREE.Vector3Like;
+    size: number;
+    way: number;
+    fast: number;
+  }[];
 };
 
 /**

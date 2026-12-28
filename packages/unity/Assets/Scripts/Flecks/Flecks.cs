@@ -4,7 +4,7 @@ using System.Numerics;
 
 namespace PaidLeave
 {
-    /// Small things that fly when something is hit: chips, splinters, flakes of paint, broken glass, sparks and dust.
+    /// Small things that fly when something is hit: chips, splinters, flakes of paint, broken glass, sparks, dust and blood.
     /// For the eye only: the rules never ask where a chip lies. No Unity types in here, so it is checked without Unity
     /// (tools/unity/flecks). Everything is in the numbers of the rules (left and right swapped back when it is drawn).
     ///
@@ -14,7 +14,7 @@ namespace PaidLeave
     {
         public const float Tick = 1 / 120f;
         /// Pieces that stay lying about, and those of a moment. The oldest make room.
-        public const int Pieces = 1400, Puffs = 260, Sparks = 260;
+        public const int Pieces = 1400, Puffs = 260, Sparks = 260, Drops = 1200;
         /// What was hit, as bridge/flecks.ts counts them.
         public const int Wall = 0, Wood = 1, Prop = 2, Plant = 3, Ground = 4, Car = 5, Metal = 6, Tyre = 7, Glass = 8;
 
@@ -30,12 +30,15 @@ namespace PaidLeave
         }
         struct Puff { public Vector3 at, v, color, n; public float age, life, r0, r1, thick, turn, spin, seed, off; }
         struct Spark { public Vector3 at, v; public float age, life, wide; public int floor; }
+        /// A drop of blood: how wide, and how large a mark it leaves (0 for none).
+        struct Drop { public Vector3 at, v, color; public float age, wide, mark; public int floor; }
         struct Box { public Vector3 min, max; }
 
         readonly Piece[] pieces = new Piece[Pieces];
         readonly Puff[] puffs = new Puff[Puffs];
         readonly Spark[] sparks = new Spark[Sparks];
-        int piece, puff, spark, used;
+        readonly Drop[] drops = new Drop[Drops];
+        int piece, puff, spark, drop, used;
         float left;
         /// Pieces still moving; clouds and sparks in the air; whether the pieces look different from the last picture.
         public int Moving { get; private set; }
@@ -141,6 +144,15 @@ namespace PaidLeave
             }
         }
 
+        /// The oldest hills are only asked by pieces that lie still by now.
+        int Level(float[] floor)
+        {
+            if (floor == null) return -1;
+            for (var i = floors.Count - 1; i >= 0 && i > floors.Count - 9; i--) if (floors[i][0] == floor[0] && floors[i][1] == floor[1]) return i;
+            floors.Add(floor);
+            return floors.Count - 1;
+        }
+
         // ---- Something is hit ----
 
         /// Dice of its own for every throw (mulberry32, as in the browser's rng).
@@ -168,8 +180,7 @@ namespace PaidLeave
         public void Hit(uint seed, Vector3 at, Vector3 n, int many, float speed, float size, bool fly, int what, float[] colours, float[] pane, float[] floor)
         {
             var d = new Dice(seed);
-            var level = -1;
-            if (floor != null) { level = floors.Count; floors.Add(floor); }
+            var level = Level(floor);
             var first = piece;
             // A whole window has a lot more pieces in it than the browser could afford.
             var stay = pane != null ? many * 4 : what == Glass ? many * 2 : many;
@@ -256,13 +267,56 @@ namespace PaidLeave
             InAir++;
         }
 
+        /// Blood thrown out of `at`: drops that fall in an arc and stop at the first wall or floor, in a little red mist.
+        public void Blood(uint seed, Vector3 at, Vector3 way, int many, float speed, Vector3 color, float[] floor)
+        {
+            var d = new Dice(seed);
+            var level = Level(floor);
+            for (var i = 0; i < many; i++)
+            {
+                var s = speed * (0.3f + d.Roll() * 0.7f);
+                // Many small ones and a few fat ones.
+                var fat = d.Roll();
+                drops[drop++ % Drops] = new Drop
+                {
+                    at = Free(at + d.Ball() * 0.02f), v = way * s + new Vector3(d.Both(), d.Roll() * 1.7f - 0.3f, d.Both()), color = color * (0.8f + d.Roll() * 0.5f),
+                    wide = 0.006f + fat * fat * fat * 0.016f, mark = d.Roll() < 0.45f ? 0.022f + fat * 0.05f : 0, floor = level,
+                };
+            }
+            if (many > 12)
+                for (var i = 0; i < 4; i++)
+                    puffs[puff++ % Puffs] = new Puff
+                    {
+                        // It came out of a body, not a wall: nothing to be cut off by.
+                        n = Vector3.Zero, off = -1, at = at + d.Ball() * 0.03f, v = way * (0.8f + d.Roll() * speed * 0.5f) + d.Ball() * 0.5f, color = color * 1.5f,
+                        r0 = 0.03f + d.Roll() * 0.03f, r1 = 0.12f + d.Roll() * 0.12f, life = 0.25f + d.Roll() * 0.3f, thick = 0.6f, turn = d.Roll() * 6.28f, spin = d.Both(), seed = d.Roll(),
+                    };
+            InAir++;
+        }
+
+        /// What came down since this was last asked, eight numbers each: where, which way that side looks, how large a mark, and
+        /// which way along the floor it flew (0 to 2 pi, plus 10 for every metre a second).
+        public float[] Landed() { if (landed.Count == 0) return Array.Empty<float>(); var to = landed.ToArray(); landed.Clear(); return to; }
+        readonly List<float> landed = new();
+        void Land(ref Drop p, Vector3 at, Vector3 n)
+        {
+            if (p.mark > 0 && landed.Count < 8 * 400)
+            {
+                var way = MathF.Atan2(p.v.Z, p.v.X);
+                landed.AddRange(new[] { at.X, at.Y, at.Z, n.X, n.Y, n.Z, p.mark, (way < 0 ? way + 2 * MathF.PI : way) + 10 * MathF.Floor(MathF.Sqrt(p.v.X * p.v.X + p.v.Z * p.v.Z)) });
+            }
+            p.wide = 0;
+        }
+
         public void Reset()
         {
             Array.Clear(pieces, 0, Pieces);
             Array.Clear(puffs, 0, Puffs);
             Array.Clear(sparks, 0, Sparks);
+            Array.Clear(drops, 0, Drops);
+            landed.Clear();
             floors.Clear();
-            (piece, puff, spark, used, left, Moving, InAir, Changed) = (0, 0, 0, 0, 0, 0, 0, true);
+            (piece, puff, spark, drop, used, left, Moving, InAir, Changed) = (0, 0, 0, 0, 0, 0, 0, 0, true);
         }
 
         // ---- Time goes on ----
@@ -291,6 +345,19 @@ namespace PaidLeave
                     if (Side(s.at, to, ref t, ref n)) (to, s.v) = (s.at + (to - s.at) * t + n * 0.004f, Off(s.v, n, 0.5f, 0.8f));
                     if (Floor(s.floor, to.X, to.Z) + 0.005f is var y && to.Y < y) (to.Y, s.v) = (y, Off(s.v, Vector3.UnitY, 0.5f, 0.8f));
                     s.at = to;
+                }
+                for (var i = 0; i < Drops; i++)
+                {
+                    ref var p = ref drops[i];
+                    if (p.wide <= 0) continue;
+                    if ((p.age += Tick) > 4) { p.wide = 0; continue; }
+                    InAir++;
+                    p.v.Y -= 9.8f * Tick;
+                    var (to, t, n) = (p.at + p.v * Tick, 1f, Vector3.Zero);
+                    if (Side(p.at, to, ref t, ref n)) { Land(ref p, p.at + (to - p.at) * t, n); continue; }
+                    var y = Floor(p.floor, to.X, to.Z);
+                    if (to.Y < y) { Land(ref p, new(to.X, y, to.Z), Vector3.UnitY); continue; }
+                    p.at = to;
                 }
                 for (var i = 0; i < Puffs; i++)
                 {
@@ -400,10 +467,10 @@ namespace PaidLeave
             }
         }
 
-        /// Numbers to a corner: place, colour and how thick, then across, up, seed and size (0 for a spark: it glows by itself),
+        /// Numbers to a corner: place, colour and how thick, then across, up, seed and size (0 for a spark: it glows by itself, -1 for a drop),
         /// and how far in front of the surface it came from, so that it is not cut off there.
-        public const int AirNumbers = 12;
-        public float[] AirMesh = new float[(Puffs + Sparks) * 4 * AirNumbers];
+        public const int AirNumbers = 12, AirQuads = Puffs + Sparks + Drops;
+        public float[] AirMesh = new float[AirQuads * 4 * AirNumbers];
         readonly (float far, int which)[] order = new (float, int)[Puffs];
 
         /// Fills AirMesh, four corners to a puff or spark, the farthest first; returns how many corners. The eye and what is right
@@ -440,6 +507,21 @@ namespace PaidLeave
                 side = Vector3.Normalize(side) * p.wide;
                 var hot = 1 - p.age / p.life;
                 Quad(tail - side, tail + side, at + side, at - side, new Vector3(1, 0.25f + 0.6f * hot, 0.05f + 0.45f * hot * hot) * (1 + 4 * hot), 1, 0, 0);
+            }
+            for (var i = 0; i < Drops; i++)
+            {
+                ref var p = ref drops[i];
+                if (p.wide <= 0) continue;
+                var (at, v) = (new Vector3(-p.at.X, p.at.Y, p.at.Z), new Vector3(-p.v.X, p.v.Y, p.v.Z));
+                var side = Vector3.Cross(v, at - eye);
+                if (side.LengthSquared() < 1e-9f) continue;
+                // One that nearly touches the lens stays a drop.
+                var wide = MathF.Min(p.wide, (at - eye).Length() * 0.03f);
+                side = Vector3.Normalize(side) * wide;
+                var fast = v.Length();
+                var tail = v / MathF.Max(fast, 0.01f) * (wide + MathF.Min(fast * 0.007f, MathF.Min(wide * 5, fast * p.age)));
+                var tip = v / MathF.Max(fast, 0.01f) * wide;
+                Quad(at - tail - side, at - tail + side, at + tip + side, at + tip - side, p.color, 1, (tail.Length() + wide) / (2 * wide), -1);
             }
             return o / AirNumbers;
 

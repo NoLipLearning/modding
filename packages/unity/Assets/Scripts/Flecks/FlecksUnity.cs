@@ -23,7 +23,7 @@ namespace PaidLeave
         {
             pieces = Made("Pieces", new VertexAttributeDescriptor(VertexAttribute.Position), new VertexAttributeDescriptor(VertexAttribute.Normal), new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.Float32, 4));
             air = Made("In the air", new VertexAttributeDescriptor(VertexAttribute.Position), new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.Float32, 4), new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 4), new VertexAttributeDescriptor(VertexAttribute.TexCoord1, VertexAttributeFormat.Float32, 1));
-            const int most = Flecks.Pieces * Flecks.PieceCorners, quads = Flecks.Puffs + Flecks.Sparks;
+            const int most = Flecks.Pieces * Flecks.PieceCorners, quads = Flecks.AirQuads;
             var ix = new uint[most];
             for (var i = 0u; i < most; i++) ix[i] = i;
             pieces.SetIndexBufferParams(most, IndexFormat.UInt32);
@@ -43,7 +43,7 @@ namespace PaidLeave
             {
                 var m = new Mesh { name = name, bounds = Anywhere };
                 m.MarkDynamic();
-                m.SetVertexBufferParams(name == "Pieces" ? Flecks.Pieces * Flecks.PieceCorners : (Flecks.Puffs + Flecks.Sparks) * 4, what);
+                m.SetVertexBufferParams(name == "Pieces" ? Flecks.Pieces * Flecks.PieceCorners : Flecks.AirQuads * 4, what);
                 return m;
             }
         }
@@ -64,6 +64,21 @@ namespace PaidLeave
         {
             var f = Read(about);
             flecks.Dust((uint)seed, At(f, 0), At(f, 3), (int)f[6], At(f, 7));
+        }
+        /// `about`: where (3), which way (3), how many, how fast, its colour (3).
+        public void Blood(double seed, object about, object floor)
+        {
+            var f = Read(about);
+            flecks.Blood((uint)seed, At(f, 0), At(f, 3), (int)f[6], f[7], At(f, 8), Read(floor));
+        }
+        /// Copies what came down into the script's own list and says how many numbers that is.
+        public int Landed(object into)
+        {
+            var from = flecks.Landed();
+            var to = (ITypedArray<float>)into;
+            var n = Math.Min(from.Length, (int)to.Length);
+            if (n > 0) to.Write(from, 0, (ulong)n, 0);
+            return n;
         }
         public void Reset() => flecks.Reset();
         public int Count() => flecks.Count;

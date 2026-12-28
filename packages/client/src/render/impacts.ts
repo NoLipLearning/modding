@@ -3,7 +3,7 @@ import type { SimEvent } from '@ci/shared';
 import { toonUnique } from './style';
 import { hash32, rng } from './sculpt/sdf';
 import { craterTex, dentTex, webTex } from './impactArt';
-import { createChips } from './chips';
+import { createChips, type Chips } from './chips';
 
 /**
  * Bullet damage to the world. A round that lands on a wall, a car, a window or a bin chips it: a
@@ -24,6 +24,9 @@ export type Impacts = {
   reset(): void;
   /** Marks, debris and shot-out panes on show. */
   count(): number;
+  /** The Unity version throws the blood with the chips (see `Chips`). */
+  blood?: Chips['blood'];
+  landed?: Chips['landed'];
 };
 
 const Z = new THREE.Vector3(0, 0, 1);
@@ -438,5 +441,6 @@ export function createImpacts(
       marks = 0;
     },
     count: () => marks,
+    ...(chips.blood && chips.landed ? { blood: chips.blood, landed: chips.landed } : {}),
   };
 }

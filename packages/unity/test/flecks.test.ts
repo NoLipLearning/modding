@@ -1,8 +1,17 @@
 import * as THREE from 'three';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { SimEvent } from '@ci/shared';
 import { flecks, hill, WHAT } from '../bridge/flecks';
 import { createChips } from '../../client/src/render/chips';
+import { createGore } from '../../client/src/render/gore';
 import { elsewhere } from '../../client/src/render/elsewhere';
+
+// The marks on walls and cars need a browser canvas.
+vi.mock('../../client/src/render/impactArt', async () => {
+  const { Texture } = await import('three');
+  const none = () => new Texture();
+  return { craterTex: none, dentTex: none, webTex: none };
+});
 
 const [at, n] = [new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
 
@@ -53,6 +62,38 @@ describe('chips drawn elsewhere', () => {
       'tyre',
       null,
     ]);
+  });
+
+  it('throws the blood too, and tells where it came down', () => {
+    const blood: unknown[][] = [];
+    const none = () => {};
+    const Landed = (into: Float32Array) => (into.set([1, 0, 2, 0, 1, 0, 0.05, 33.5]), 8);
+    (globalThis as { hosts?: unknown }).hosts = { flecks: { Place: none, Reset: none, Step: none, Count: () => 0, Landed, Blood: (...a: unknown[]) => void blood.push(a) } }; // prettier-ignore
+    flecks();
+    // The whole of gore.ts on top: its own dots are not in the picture, and the drops leave marks on the ground.
+    const dots = (s: THREE.Scene) => s.children.filter((c) => (c as THREE.Points).isPoints).length;
+    const scene = new THREE.Scene();
+    const gore = createGore(scene, () => 1);
+    const thump = { t: 1, type: 'carThump', at: { x: 0, y: 1, z: 0 }, speed: 9 } as unknown as SimEvent;
+    gore.applyEvent(thump, null as never);
+    expect(blood).toHaveLength(1);
+    const before = gore.count();
+    gore.update(0.02);
+    expect(gore.count()).toBe(before + 1);
+    delete elsewhere.chips;
+    const plain = new THREE.Scene();
+    createGore(plain, () => 1);
+    expect([dots(scene), dots(plain)]).toEqual([dots(plain) - 1, dots(plain)]);
+  });
+
+  it('throws no blood when it is turned off', () => {
+    const none = () => {};
+    let n = 0;
+    (globalThis as { hosts?: unknown }).hosts = { flecks: { Place: none, Reset: none, Step: none, Count: () => 0, Landed: () => 0, Blood: () => void n++ } }; // prettier-ignore
+    flecks();
+    const gore = createGore(new THREE.Scene(), () => 0);
+    gore.applyEvent({ t: 1, type: 'carThump', at: { x: 0, y: 1, z: 0 }, speed: 9 } as unknown as SimEvent, null as never); // prettier-ignore
+    expect(n).toBe(0);
   });
 
   it('says nothing about the ground where it is flat', () => expect(hill(3, 4)).toBeNull());

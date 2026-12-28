@@ -18,7 +18,10 @@ static class Check
     static void Fire(Flecks f, Shot s, bool fly)
     {
         f.Hit(s.seed, s.at, s.n, s.pane != null ? 22 : 9, 2.6f, 1, fly, s.what, grey, s.pane, null);
-        if (fly) f.Dust(s.seed + 1, s.at, s.n, 3, new Vector3(0.6f));
+        if (!fly) return;
+        f.Dust(s.seed + 1, s.at, s.n, 3, new Vector3(0.6f));
+        // Somebody hit half a metre in front of it, the blood flying at it.
+        f.Blood(s.seed + 2, s.at + s.n * 0.5f, -s.n, 41, 5, new Vector3(0.14f, 0, 0), null);
     }
 
     static float[] Read(string file) { var b = File.ReadAllBytes(file); var f = new float[b.Length / 4]; Buffer.BlockCopy(b, 0, f, 0, b.Length); return f; }
@@ -69,22 +72,26 @@ static class Check
             var shots = Shots(b, 45);
             Must(shots.Count == 45, "too few places to hit");
             // Everybody's own computer: 30, 60 and 144 pictures a second, and one that stutters.
+            var marks = new List<List<float[]>>();
             var ends = new List<List<(Vector3 at, bool still, bool stays)>>();
             int most = 0, bad = 0;
             foreach (var fps in new[] { 30, 60, 144, 0, -1 })
             {
                 var f = new Flecks();
                 f.Place(b);
+                var down = new List<float[]>();
+                void Down() { var l = f.Landed(); for (var i = 0; i < l.Length; i += 8) down.Add(l[i..(i + 8)]); }
                 var dice = new Random(5);
                 foreach (var s in shots)
                 {
                     Fire(f, s, fps >= 0);
                     if (fps < 0) continue;
                     // The next one a third of a second later, while the first pieces still fly.
-                    for (var t = 0f; t < 1 / 3f;) { var dt = fps > 0 ? 1f / fps : 0.004f + (float)dice.NextDouble() * 0.09f; f.Step(dt); t += dt; }
+                    for (var t = 0f; t < 1 / 3f;) { var dt = fps > 0 ? 1f / fps : 0.004f + (float)dice.NextDouble() * 0.09f; f.Step(dt); Down(); t += dt; }
                     if (fps == 60) bad += f.All().Count(p => p.stays && (p.at.Y < 0 || Inside(b, p.at, 0.012f) >= 0));
                 }
-                for (var i = 0; i < 1300; i++) f.Step(1 / 120f);
+                for (var i = 0; i < 1300; i++) { f.Step(1 / 120f); Down(); }
+                if (fps >= 0) marks.Add(down.OrderBy(m => m[0]).ThenBy(m => m[1]).ThenBy(m => m[2]).ToList());
                 most = Math.Max(most, f.Count);
                 ends.Add(f.All().Where(p => p.stays).OrderBy(p => p.at.X).ThenBy(p => p.at.Z).ToList());
                 Must(f.Moving == 0 && f.InAir == 0, $"{fps}: {f.Moving} still moving, {f.InAir} in the air");
@@ -96,10 +103,15 @@ static class Check
                 var far = ends[0].Zip(ends[i], (x, y) => Vector3.Distance(x.at, y.at)).DefaultIfEmpty().Max();
                 Must(far == 0, $"a piece lies {far} m from where it lies on another computer");
             }
+            // Drops: the same marks everywhere, and every mark on the floor or on the side of something.
+            foreach (var m in marks) Must(m.Count == marks[0].Count && m.Zip(marks[0], (x, y) => x.SequenceEqual(y)).All(x => x), "blood came down elsewhere on another computer");
+            var loose = marks[0].Count(m => m[1] > 0.001f && Inside(b, new Vector3(m[0] - m[3] * 0.01f, m[1] - m[4] * 0.01f, m[2] - m[5] * 0.01f), -0.001f) < 0);
+            Must(loose == 0, $"{loose} marks of blood hang in the air");
+            Must(marks[0].Count > 200 && marks[0].Any(m => m[4] < 0.5f), "hardly any blood came down");
             Must(bad == 0, $"{bad} times a piece was inside something or under the floor");
             var sunk = ends[0].Count(p => p.at.Y < 0 || Inside(b, p.at, 0.004f) >= 0);
             Must(sunk == 0, $"{sunk} pieces lie inside something");
-            Console.WriteLine($"{Path.GetFileNameWithoutExtension(file),-22} {b.Length / 6,5} boxes, {shots.Count} hits, {ends[0].Count} pieces lie there, the same on all five");
+            Console.WriteLine($"{Path.GetFileNameWithoutExtension(file),-22} {b.Length / 6,5} boxes, {shots.Count} hits, {ends[0].Count} pieces and {marks[0].Count} marks of blood, the same every time");
         }
 
         // What it costs: a shot every tenth of a second for twenty seconds, 60 pictures a second.
