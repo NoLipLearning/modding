@@ -368,4 +368,8 @@ is (`cuffProg`) and how it ends; the drawing in the browser stays as it was.
 - Without Unity: `node tools/unity/grip/film.mjs traffic-stop --mode comply --from 69.2 --for 2.2 --time day` films it in the browser with this very C# answering
   (needs dotnet, `DOTNET=path`), `--before` leaves it off. After that build, `dotnet <temp>/grip/grip.dll check` cuffs people in every way and looks for faults,
   `... speed <asked.txt>` says what a picture costs.
-- In Unity: `tools/unity/stories/cuff.js`.
+- In Unity: `tools/unity/stories/cuff.js`. The `GRIP` line leaves the first 20 pictures out of its average and tells their worst apart.
+- The bracelets themselves (`client/src/render/cuffKit.ts`) are drawn the same everywhere: a ring round the wrist, four links, and until the second is
+  on it dangles from the first.
+- For the clipping pass over everything: his head and near hand fill the lens for a moment when he fights it on the ground, and his own two hands overlap a
+  little then.

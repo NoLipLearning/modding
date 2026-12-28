@@ -1,8 +1,9 @@
 /* global game, how */
 // Somebody being handcuffed, the same every time, to film and measure it (docs/unity-port.md, "Hands").
 // `how` goes in front of this file: { rule: is he turned round for it (WorldOpts.handsOn), how: 'kneeling', 'prone' or
-// 'struggling', temper: how willing he is (0 to 100), torn: he rips himself loose half way, call: another call }.
+// 'struggling', temper: how willing he is (0 to 100), torn: he rips himself loose half way (from kneeling unless told), call: another call }.
 (() => {
+  how.how ??= 'kneeling';
   const host = () => game.test.app().host;
   const w = () => host().world();
   let start = -1;
@@ -27,7 +28,7 @@
         mission: how.call ?? 'traffic-stop',
         seed: 2,
         driverMode: 'comply',
-        twists: how.torn ? 'pullAway' : 'none',
+        twists: how.torn ? ['pullAway'] : 'none',
         time: 'day',
       });
       if (how.rule) w().opts.handsOn = true;

@@ -48,7 +48,7 @@ type Held = {
   way: THREE.Vector3;
   w: number;
   /** The officer's hands and the forearm under each: where it is, and which way its elbow lies. World. */
-  hands: { p: THREE.Vector3; up: THREE.Vector3; close: number }[];
+  hands: { p: THREE.Vector3; up: THREE.Vector3; close: number; turn: number; over: boolean; t: number }[];
   prog: number;
   over: boolean;
   /** Are his arms ours to move? */
@@ -190,7 +190,14 @@ function hang(id: number, h: HumanView, f: Frame, free: boolean, cuffed: boolean
   free ||= _a.set(0, 0, 1).applyQuaternion(_q).y < (g?.free ? -0.2 : -0.5);
   const inChest = (v: THREE.Vector3) => v.sub(_o).applyQuaternion(_qi);
   if (!g) {
-    const point = () => ({ p: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0), close: 0 });
+    const point = () => ({
+      p: new THREE.Vector3(),
+      up: new THREE.Vector3(0, 1, 0),
+      close: 0,
+      turn: 0,
+      over: false,
+      t: f.t,
+    });
     g = { id, oi, t: f.t, h, crossed: false, out: new Float32Array(28), lens: new THREE.Vector3(), look: new THREE.Vector3(), way: new THREE.Vector3(), w: 0, hands: [point(), point()], prog: 0, over: false, free }; // prettier-ignore
     all.set(id, g);
   }
@@ -294,7 +301,7 @@ function hang(id: number, h: HumanView, f: Frame, free: boolean, cuffed: boolean
   }
   if (!cuffed) {
     const [l, r] = [!!o[23], !!o[24]];
-    if (l || r) h.setCuffs(true, { first: sides[0], both: r, at: g.hands[1]!.p });
+    if (l || r) h.setCuffs(true, { first: sides[0], both: r });
     else h.setCuffs(false);
   }
   return free;
@@ -323,6 +330,9 @@ function lens(oi: number, cam: THREE.Camera, f: Frame): void {
 const _x = new THREE.Vector3();
 const _y = new THREE.Vector3();
 const _z = new THREE.Vector3();
+const _w = new THREE.Vector3();
+/** How long a hand takes to roll over to the other grip (s). */
+const ROLL_S = 0.18;
 const mix = (a: readonly number[], b: readonly number[], k: number) => a.map((v, i) => v + (b[i]! - v) * k);
 /** Round something as thick as a sleeve: half way between reaching and holding a bar. */
 const ROUND = mix(POSES.reach, POSES.hook, 0.55);
@@ -332,16 +342,34 @@ function hands(oi: number, cam: THREE.Camera): HandPose[] | null {
   if (!g || g.over) return null;
   cam.updateMatrixWorld();
   _qi.copy(cam.quaternion).invert();
+  _w.set(0, 0, -1).applyQuaternion(cam.quaternion);
   return g.hands.map((h, i) => {
     const flip = i ? 1 : -1;
     // From above: palm down on the forearm, thumb towards his hand, fingers over it and down the far side.
     _y.set(SHOULDER.x * flip * 0.6, -SHOULDER.y, SHOULDER.z).applyQuaternion(cam.quaternion).add(cam.position); // prettier-ignore
     _z.subVectors(h.p, _y).normalize();
-    _z.y -= 0.5;
-    _x.set(1, 0, 0).applyQuaternion(cam.quaternion).multiplyScalar(flip).lerp(h.up, 0.25 + 0.75 * h.close).normalize(); // prettier-ignore
+    // The back of the hand to the lens: pointing away from it, the sleeve would lie over the hand that does the work.
+    _z.multiplyScalar(0.4).add(_w);
+    _z.y -= 0.2;
+    _x.set(flip, 0, 0)
+      .applyQuaternion(cam.quaternion)
+      .lerp(h.up, 0.25 + 0.75 * h.close)
+      .normalize();
     _z.addScaledVector(_x, -_z.dot(_x)).normalize();
     _x.multiplyScalar(-flip);
     _y.crossVectors(_z, _x);
+    // Fingers never down the picture, or the arm comes from above and lies over everything: with his hand away
+    // from the officer the thumb goes towards his elbow instead. It rolls round there, it does not jump.
+    const down = _v.copy(_y).applyQuaternion(_qi).y;
+    if (down < -0.35) h.over = true;
+    else if (down > 0.1) h.over = false;
+    const dt = Math.min(0.1, Math.max(0, g.t - h.t));
+    h.t = g.t;
+    h.turn = Math.max(0, Math.min(1, h.turn + (h.over ? dt : -dt) / ROLL_S));
+    if (h.turn) {
+      _x.applyAxisAngle(_z, flip * Math.PI * ease(h.turn));
+      _y.crossVectors(_z, _x);
+    }
     _to.setFromRotationMatrix(_m.makeBasis(_x, _y, _z));
     const off = 0.4 + 0.6 * h.close;
     _v.copy(h.p)
