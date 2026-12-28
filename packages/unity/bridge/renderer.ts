@@ -7,6 +7,8 @@ import type { GameRenderer } from '../../client/src/render/renderer';
 import { finishFaces } from './faceMotion';
 import * as hud from './hud';
 
+import './replayCamera';
+
 export const W = 1280;
 export const H = 720;
 export const OUT = 1;
