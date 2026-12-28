@@ -1,6 +1,6 @@
 /**
  * Unity's own physics (Assets/Scripts/Limp.cs, `globalThis.hosts.limp`) for a suspect shot in the leg: his body, the gun he
- * lets go of, and what stands on the tables. For the eye only. The rules go on moving their own body, which is the one
+ * lets go of, and what stands on the tables; and for anybody at all who is hit by a car, with the cars he can land on. For the eye only. The rules go on moving their own body, which is the one
  * that gets hit, cuffed and carried; Unity's starts as he stood when the round landed and is drawn towards the rules' one.
  * Its clock is the rules' own, tick by tick, and it is fed nothing but what the rules recorded, so every copy of a co-op call
  * sees the same fall however fast its pictures come. A Mac and a PC may still round differently: the gun and the body end
@@ -8,13 +8,15 @@
  * Without `hosts.limp` (or with --old-bodies) everything is as the rules have it.
  */
 import * as THREE from 'three';
-import { FURNITURE, levelGeometry, heightAt } from '@ci/shared';
+import { FURNITURE, carOnGround, levelGeometry, heightAt } from '@ci/shared';
 import { clipping, freed, type Clip, type Solid } from './clipping';
 import {
+  carSolid,
   driverSkeletonFromFrame,
   particlesFromSkeleton,
   ragdollSkeleton,
   type Frame,
+  type LimpBody,
   type World,
 } from '@ci/sim';
 import { Batch } from '../../client/src/render/batch';
@@ -35,6 +37,11 @@ type Host = {
     x: number,
     z: number,
   ): void;
+  /** Hit by a car: his last two ticks in the rules' own hands. */
+  Throw(who: number, now: Float32Array, was: Float32Array, dt: number): void;
+  /** What a car is like from the side (see `carSolid`), and then where they all are at the end of a tick. */
+  Shape(id: number, line: Float32Array, low: number, high: number): void;
+  Cars(at: Float32Array): void;
   Gun(who: number, from: Float32Array, to: Float32Array, turn: number): void;
   Hit(who: number, x: number, y: number, z: number, dx: number, dy: number, dz: number): void;
   /** Where the rules have him; `hold` is how hard Unity's body goes after it (0 to 1). */
@@ -62,6 +69,9 @@ const BACK = 0.35;
  */
 const LED = 1;
 const LIES = 1.8;
+/** Hit by a car, the same two: he is on his way for longer. */
+const LANDED = 1.2;
+const STILL = 2;
 /** After a fall things may still roll about. */
 const SETTLE = 12;
 
@@ -82,6 +92,8 @@ let shots = 0;
 /** `out`, `was`: the last two ticks of Unity's body; `end`, `ends`: of the rules' one, out of what it was in (`freed`). */
 type Body = {
   at: number;
+  /** Hit by a car: who it is (see `limpOf`), and the walls he can end up against. */
+  thrown?: { who: string; walls: Solid[] };
   out: Float32Array;
   was: Float32Array;
   end: Float32Array;
@@ -147,6 +159,13 @@ export function bodies(w: () => World | null): void {
   };
   elsewhere.onTop = (p, root) => (TABLES.includes(p.furniture!) ? new Loose(root) : null);
   elsewhere.body = body;
+  elsewhere.limp = (who, f, b) => {
+    const w = world();
+    if (!live(w, f)) return null;
+    room(w);
+    on(w, f);
+    return drawn(number(who), b, f);
+  };
   elsewhere.gun = flung;
   elsewhere.heard = heard;
 }
@@ -170,6 +189,7 @@ function room(w: World): void {
   shots = w.events.length;
   bodies_.clear();
   given.clear();
+  shapes.clear();
   if (w.level.id === level && !pending.length) {
     h.Again();
     settle();
@@ -265,7 +285,8 @@ function on(w: World, f: Frame): void {
       { length: w.extras.length + 1 },
       (_, i) => suspect(w, i)?.legDrop?.at ?? Infinity,
     );
-    const first = Math.min(...falls) - 1 / TICKS;
+    const hits = w.events.flatMap((e) => (e.type === 'carHit' && e.t > f.t - FRESH ? [e.t] : []));
+    const first = Math.min(...falls, ...hits) - 1 / TICKS;
     at = before = w.frames.find((x) => x.t > first - 0.01 && x.t < first + FRESH)?.t ?? f.t;
   }
   if (at < f.t) {
@@ -287,6 +308,7 @@ function tick(w: World, frames: readonly Frame[], n: number): void {
   before = at;
   at = f.t;
   for (let i = 0; i <= w.extras.length; i++) if (!bodies_.has(i)) fall(w, i, frames, n);
+  thrown(w, frames, n);
   // Also for somebody who joined long after it was all over.
   if (told?.limp === name(w) && at >= told.t) heed();
   if (at > until) return;
@@ -297,7 +319,23 @@ function tick(w: World, frames: readonly Frame[], n: number): void {
     const b = bodies_.get(e.si ?? 0);
     if (b && e.t > b.at + 0.01) h.Hit(e.si ?? 0, e.hit.p.x, e.hit.p.y, e.hit.p.z, e.dir.x, e.dir.y, e.dir.z);
   }
+  drive(w, f);
   for (const [i, b] of bodies_) {
+    if (b.thrown) {
+      const r = limpOf(w, f, b.thrown.who);
+      const s = i < OTHERS ? suspect(w, i) : null;
+      // On his feet again, in cuffs, or lying just as the rules have him for a while already.
+      if (b.back < 0 && (!r || s?.handsBehind || at > b.at + STILL + 0.3)) b.back = at;
+      if (!r || (b.back >= 0 && at > b.back + BACK)) {
+        h.Free(i);
+        bodies_.delete(i);
+        continue;
+      }
+      b.ends = b.end;
+      b.end = freed(r, b.thrown.walls);
+      h.Want(i, b.end, Math.max(0.3, Math.min(1, 0.3 + (at - b.at - 0.5) * 0.7)));
+      continue;
+    }
     const d = shown(f, i);
     const s = suspect(w, i);
     // The cuffs, the medics and whoever else has hands on him go by the rules' body: from here on so does the picture.
@@ -317,7 +355,8 @@ function tick(w: World, frames: readonly Frame[], n: number): void {
   for (const [i, b] of bodies_) {
     b.was.set(b.out);
     h.Body(i, b.out);
-    b.lean = Math.max(0, Math.min(1, (at - b.at - LED) / (LIES - LED)));
+    const [from, to] = b.thrown ? [LANDED, STILL] : [LED, LIES];
+    b.lean = Math.max(0, Math.min(1, (at - b.at - from) / (to - from)));
     if (b.lean === 1) h.Follow(i);
   }
   whereWas.set(where);
@@ -350,6 +389,78 @@ function fall(w: World, i: number, frames: readonly Frame[], n: number): void {
   whereWas.set(where);
   until = at + SETTLE + 8;
   rest = at + SETTLE;
+}
+
+// ---- Hit by a car ----
+
+/** Unity goes by numbers: suspects have their own, everybody else gets one from here on. */
+const OTHERS = 100;
+const numbers = new Map<string, number>();
+function number(who: string): number {
+  const [kind, i] = who.split(':');
+  if (kind === 'suspect') return Number(i);
+  if (!numbers.has(who)) numbers.set(who, OTHERS + numbers.size);
+  return numbers.get(who)!;
+}
+/** The rules' limp body of anybody, by the name the rules have for them (sim/src/carHit.ts, `onFoot`). */
+export function limpOf(w: Pick<World, 'civilians'>, f: Frame, who: string): LimpBody | null {
+  const [kind, n] = who.split(':');
+  const i = Number(n);
+  const own = {
+    suspect: () => shown(f, i)?.ragdoll,
+    officer: () => (i ? f.others?.[i - 1] : f.officer)?.body,
+    medic: () => f.ems?.medics[i]?.body,
+    fire: () => f.fireCrew?.men.find((m) => m.i === i)?.body,
+    walker: () => f.walkers?.[i]?.body,
+    k9: () => f.k9?.handler.body,
+  }[kind!];
+  return (own ? own() : f.civilians?.[w.civilians.findIndex((c) => c.id === who)]?.body) ?? null;
+}
+
+/** Everybody a car hit just now. They start from the rules' body, one tick after it: by then it is known how fast that goes. */
+function thrown(w: World, frames: readonly Frame[], n: number): void {
+  const f = frames[n]!;
+  const last = frames[n - 1];
+  if (!last) return;
+  for (let k = w.events.length - 1; k >= 0 && w.events[k]!.t > f.t - FRESH; k--) {
+    const e = w.events[k]!;
+    if (e.type !== 'carHit' || e.kind !== 'hit' || last.t < e.t - 1e-6) continue;
+    const i = number(e.who);
+    const [now, was] = [limpOf(w, f, e.who), limpOf(w, last, e.who)];
+    if (given.get(i) === e.t || !now || !was) continue;
+    given.set(i, e.t);
+    // Unity's ground is flat. On a hill he stays with the rules.
+    const high = (d: number) => heightAt(w.level, e.at.x + e.dir.x * d, e.at.z + e.dir.z * d);
+    if ([-4, 0, 6, 14].some((d) => Math.abs(high(d)) > 0.12)) continue;
+    const out = new Float32Array(now);
+    host()!.Throw(i, out, new Float32Array(was), f.t - last.t);
+    const close = (s: Solid) => Math.hypot(Math.max(0, Math.abs(s.p.x - e.at.x) - s.half.x), Math.max(0, Math.abs(s.p.z - e.at.z) - s.half.z)) < 25; // prettier-ignore
+    bodies_.set(i, { at: e.t, out, was: out.slice(), end: out, ends: out, back: -1, lean: 0, thrown: { who: e.who, walls: walls.filter(close) } }); // prettier-ignore
+    until = Math.max(until, at + STILL + 2);
+    if (things.length) [until, rest] = [Math.max(until, at + SETTLE + 8), at + SETTLE];
+  }
+}
+
+/** What Unity has every car down as, by its place in the picture. */
+const shapes = new Map<number, string>();
+/** The cars close to somebody who was thrown, as the rules have them at the end of this tick. */
+function drive(w: World, f: Frame): void {
+  const flying = [...bodies_.values()].filter((b) => b.thrown);
+  if (!flying.length && !shapes.size) return;
+  const all: number[] = [];
+  f.cars?.forEach((c, i) => {
+    if (!flying.some((b) => Math.hypot(b.out[6]! - c.pos.x, b.out[8]! - c.pos.z) < 14)) return;
+    const half = w.cars[i]?.half;
+    const s = carSolid({ ...c, ...(half ? { half } : {}) } as Parameters<typeof carSolid>[0]);
+    const like = `${s.line.length} ${s.long} ${s.low} ${s.high}`;
+    if (shapes.get(i) !== like) {
+      shapes.set(i, like);
+      host()!.Shape(i, new Float32Array(s.line.flat()), s.low, s.high);
+    }
+    all.push(i, c.pos.x, c.pos.y + carOnGround(w.level, c.pos, c.yaw).y, c.pos.z, c.yaw);
+  });
+  for (const i of [...shapes.keys()]) if (!all.some((v, k) => k % 5 === 0 && v === i)) shapes.delete(i);
+  host()!.Cars(new Float32Array(all));
 }
 
 /** When what was knocked about lies still, for `tell`. */
@@ -417,22 +528,27 @@ function body(i: number, f: Frame): ReturnType<typeof ragdollSkeleton> | null {
   if (!live(w, f)) return null;
   room(w);
   on(w, f);
-  const b = bodies_.get(i);
   const r = shown(f, i)!.ragdoll;
-  if (!b || !r) return null;
+  const own = r && drawn(i, r, f);
+  return own ? ragdollSkeleton(own) : null;
+}
+/** Number `i` in this picture, whose body the rules have at `r`; or null, if that is all there is. */
+function drawn(i: number, r: LimpBody, f: Frame): number[] | null {
+  const b = bodies_.get(i);
+  if (!b) return null;
   const k = b.back < 0 ? 0 : Math.max(0, Math.min(1, (f.t - b.back) / BACK));
   const soft = (x: number) => x * x * (3 - 2 * x);
   const lean = 1 - (1 - soft(b.lean)) * (1 - soft(k));
   const u = at > before ? Math.max(0, Math.min(1, (f.t - before) / (at - before))) : 1;
   // Cuffs and hands go by the rules' body to the millimetre, so there it is that one.
   const exact = soft(k);
-  return ragdollSkeleton(
-    r.map((v, j) => {
-      const own = b.was[j]! + (b.out[j]! - b.was[j]!) * u;
-      const end = b.ends[j]! + (b.end[j]! - b.ends[j]!) * u;
-      return (seen[j] = own + (end + (v - end) * exact - own) * lean);
-    }),
-  );
+  const all = r.map((v, j) => {
+    const own = b.was[j]! + (b.out[j]! - b.was[j]!) * u;
+    const end = b.ends[j]! + (b.end[j]! - b.ends[j]!) * u;
+    return own + (end + (v - end) * exact - own) * lean;
+  });
+  if (!i) seen.set(all);
+  return all;
 }
 /** The body in the last picture, for the checks. */
 const seen = new Float32Array(45);

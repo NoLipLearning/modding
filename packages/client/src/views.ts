@@ -1134,7 +1134,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         const blind = !!reeled(f, civDefs[i]?.id).reel?.[2];
         const face =
           civFace(hitOf(i), f.t, civLies(c)) ?? (c.body || blind ? 'pain' : soreFace(civDefs[i]?.id, f));
-        if (c.body) h.applySkeleton(ragdollSkeleton(c.body), f.t);
+        if (c.body)
+          h.applySkeleton(ragdollSkeleton(elsewhere.limp?.(civDefs[i]!.id, f, c.body) ?? c.body), f.t);
         else
           h.applyLivePose(c.pose, {
             t: f.t,

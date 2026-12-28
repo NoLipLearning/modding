@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 
 namespace PaidLeave
 {
-    /// Unity's physics for a suspect who is shot in the leg, the gun he lets go of and what stands on the tables
+    /// Unity's physics for a suspect who is shot in the leg, the gun he lets go of and what stands on the tables, and for anybody hit by a car
     /// (bridge/limp.ts, `hosts.limp`). It draws nothing: it answers where the fifteen points of his body are, and the game's own body is
     /// drawn there. Decides nothing either: the rules keep their own body, and this one is led to where that lies.
     public sealed class Limp : IDisposable
@@ -31,7 +31,9 @@ namespace PaidLeave
             public float t, hold;
             public int shot;
             public bool led;
-            public Vector3[] want;
+            /// Hit by a car: no knee to give way, and the rules' body goes too fast to be followed without knowing how fast.
+            public bool thrown;
+            public Vector3[] want, wantV;
             public GameObject all;
         }
         sealed class Prop { public Rigidbody body; public Vector3 at; public Quaternion turn; public bool stays, over; }
@@ -50,7 +52,10 @@ namespace PaidLeave
         double spent, worst;
         int steps, pictures;
         float knee0, knee1;
-        public string Told => $"LIMP {pictures} pictures, {steps} steps, {(pictures > 0 ? spent / pictures : 0):0.000} ms a picture, worst {worst:0.00}; knee {knee0:0} to {knee1:0}";
+        int thrown;
+        float behind;
+        double made;
+        public string Told => $"LIMP {pictures} pictures, {steps} steps, {(pictures > 0 ? spent / pictures : 0):0.000} ms a picture, worst {worst:0.00}; knee {knee0:0} to {knee1:0}; thrown {thrown}, making one at worst {made:0.00} ms, hips at most {behind * 100:0} cm from the rules'";
 
         public Limp()
         {
@@ -132,6 +137,7 @@ namespace PaidLeave
         {
             foreach (var b in bodies.Values) UnityEngine.Object.DestroyImmediate(b.all);
             bodies.Clear();
+            Cars(null);
             if (gun) UnityEngine.Object.DestroyImmediate(gun.gameObject);
             (gun, gunOf) = (null, null);
         }
@@ -268,14 +274,15 @@ namespace PaidLeave
             o.rotation = was;
         }
 
-        public void Fall(int who, object nowIs, object wasThere, double dt, int part, double dx, double dz)
+        /// A whole body as the fifteen points lie in `nowIs`, and `v`: how fast each of them goes, up to `most`.
+        Man Made(int who, object nowIs, object wasThere, double dt, float most, out Vector3[] p, out Vector3[] v)
         {
             Free(who);
             var f = Read(nowIs);
             var g = Read(wasThere);
-            var p = new Vector3[15];
-            var v = new Vector3[15];
-            for (var i = 0; i < 15; i++) (p[i], v[i]) = (V(f, i * 3), Vector3.ClampMagnitude((V(f, i * 3) - V(g, i * 3)) / (float)dt, 5));
+            p = new Vector3[15];
+            v = new Vector3[15];
+            for (var i = 0; i < 15; i++) (p[i], v[i]) = (V(f, i * 3), Vector3.ClampMagnitude((V(f, i * 3) - V(g, i * 3)) / (float)dt, most));
             var m = new Man { all = New("Body " + who) };
             // From his left to his right. Facing follows from it.
             var side = (p[HipR] - p[HipL]).normalized;
@@ -318,11 +325,14 @@ namespace PaidLeave
             foreach (var a in m.bones)
                 foreach (var b in m.bones)
                     if (a != b && (a.on == b || a.on != null && a.on == b.on || a.on?.on == b && Array.IndexOf(m.fore, a) < 0)) Meet(a.body, b.body, false);
-            foreach (var b in m.bones)
-            {
-                b.start = b.on == null ? b.body.rotation : Quaternion.Inverse(b.on.body.rotation) * b.body.rotation;
-                b.body.linearVelocity = v[Pelvis];
-            }
+            foreach (var b in m.bones) b.start = b.on == null ? b.body.rotation : Quaternion.Inverse(b.on.body.rotation) * b.body.rotation;
+            return bodies[who] = m;
+        }
+
+        public void Fall(int who, object nowIs, object wasThere, double dt, int part, double dx, double dz)
+        {
+            var m = Made(who, nowIs, wasThere, dt, 5, out var p, out var v);
+            foreach (var b in m.bones) b.body.linearVelocity = v[Pelvis];
 
             // The round takes the knee with it, and the rest of him comes down the other way.
             var dir = new Vector3(-(float)dx, 0, (float)dz).normalized;
@@ -333,7 +343,95 @@ namespace PaidLeave
             m.thigh[m.shot].body.AddForceAtPosition(dir * (low ? 1.8f : 2.8f), low ? knee : (knee + p[m.shot == 0 ? HipL : HipR]) / 2, ForceMode.VelocityChange);
             m.chest.body.AddForce(-dir * 0.9f, ForceMode.VelocityChange);
             m.head.body.AddForce(-dir * 0.7f, ForceMode.VelocityChange);
-            bodies[who] = m;
+        }
+
+        /// Hit by a car: he goes on just as fast, and turning just as fast, as the rules' body does at that moment.
+        public void Throw(int who, object nowIs, object wasThere, double dt)
+        {
+            var from = Stopwatch.GetTimestamp();
+            var m = Made(who, nowIs, wasThere, dt, 26, out var p, out var v);
+            m.thrown = true;
+            void Go(Bone b, int a, int z)
+            {
+                var r = p[z] - p[a];
+                var turn = Vector3.ClampMagnitude(Vector3.Cross(r, v[z] - v[a]) / Mathf.Max(0.01f, r.sqrMagnitude), 24);
+                b.body.maxAngularVelocity = 30;
+                b.body.maxDepenetrationVelocity = 4;
+                b.body.angularVelocity = turn;
+                b.body.linearVelocity = v[a] + Vector3.Cross(turn, b.body.worldCenterOfMass - p[a]);
+            }
+            Go(m.hips, Pelvis, Neck);
+            Go(m.chest, Pelvis, Neck);
+            Go(m.head, Neck, Head);
+            for (var s = 0; s < 2; s++)
+            {
+                var (arm, leg) = s == 0 ? (ShoulderL, HipL) : (ShoulderR, HipR);
+                Go(m.upper[s], arm, arm + 1);
+                Go(m.fore[s], arm + 1, arm + 2);
+                Go(m.thigh[s], leg, leg + 1);
+                Go(m.shin[s], leg + 1, leg + 2);
+            }
+            thrown++;
+            made = Math.Max(made, (Stopwatch.GetTimestamp() - from) * 1000d / Stopwatch.Frequency);
+        }
+
+        // ---- Cars he can land on ----
+
+        sealed class Car { public Rigidbody body; public Vector3 to; public Quaternion turn; public bool here; }
+        readonly Dictionary<int, Car> cars = new();
+
+        /// The metal of one car: `line` is its outline from the side, nose to tail over the top (sim/src/ragdoll/carSolid.ts), pairs of
+        /// how far ahead of the middle and how high. Below the windows it is one block and above them another.
+        public void Shape(int id, object line, double low, double high)
+        {
+            if (cars.Remove(id, out var old)) UnityEngine.Object.DestroyImmediate(old.body.gameObject);
+            var f = Read(line);
+            var o = New("Car " + id);
+            var body = o.AddComponent<Rigidbody>();
+            body.isKinematic = true;
+            body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+            var n = f.Length / 2;
+            var (hood, cabin) = (new List<Vector3>(), new List<Vector3>());
+            const float Sill = 1.25f;
+            void Both(List<Vector3> to, int i, float wide) { to.Add(new(-wide, f[i * 2 + 1], f[i * 2])); to.Add(new(wide, f[i * 2 + 1], f[i * 2])); }
+            for (var i = 0; i < n; i++)
+            {
+                var up = f[i * 2 + 1] > Sill;
+                Both(up ? cabin : hood, i, up ? (float)high : (float)low);
+                // Where the windscreen and the back window stand on the body.
+                if (!up && (i > 0 && f[i * 2 - 1] > Sill || i < n - 1 && f[i * 2 + 3] > Sill)) Both(cabin, i, (float)low);
+            }
+            foreach (var part in new[] { hood, cabin })
+            {
+                if (part.Count < 6) continue;
+                var tris = new int[part.Count * 3];
+                for (var i = 0; i < tris.Length; i++) tris[i] = (i / 3 + i % 3) % part.Count;
+                var c = o.AddComponent<MeshCollider>();
+                c.convex = true;
+                c.sharedMaterial = slick;
+                c.sharedMesh = new Mesh { vertices = part.ToArray(), triangles = tris };
+            }
+            cars[id] = new Car { body = body };
+        }
+
+        /// Where they are at the end of this tick: its number, x, y, z and yaw, over and over. One that is not in it is gone.
+        public void Cars(object at)
+        {
+            foreach (var c in cars.Values) c.here = false;
+            var f = at == null ? Array.Empty<float>() : Read(at);
+            for (var i = 0; i + 4 < f.Length; i += 5)
+            {
+                if (!cars.TryGetValue((int)f[i], out var c)) continue;
+                (c.here, c.to, c.turn) = (true, V(f, i + 1), Quaternion.Euler(0, -f[i + 4] * Mathf.Rad2Deg, 0));
+                if ((c.to - c.body.position).sqrMagnitude > 4) c.body.transform.SetPositionAndRotation(c.to, c.turn);
+            }
+            foreach (var id in new List<int>(cars.Keys))
+                if (!cars[id].here)
+                {
+                    foreach (var c in cars[id].body.GetComponents<MeshCollider>()) UnityEngine.Object.DestroyImmediate(c.sharedMesh);
+                    UnityEngine.Object.DestroyImmediate(cars[id].body.gameObject);
+                    cars.Remove(id);
+                }
         }
 
         static void Meet(Rigidbody a, Rigidbody b, bool yes)
@@ -372,6 +470,12 @@ namespace PaidLeave
             if (!bodies.TryGetValue(who, out var m)) return;
             var f = Read(at);
             m.want ??= new Vector3[15];
+            if (m.thrown)
+            {
+                var first = m.wantV == null;
+                m.wantV ??= new Vector3[15];
+                for (var i = 0; i < 15; i++) m.wantV[i] = first ? Vector3.zero : Vector3.ClampMagnitude((V(f, i * 3) - m.want[i]) / (Tick * Steps), 26);
+            }
             for (var i = 0; i < 15; i++) m.want[i] = V(f, i * 3);
             m.hold = (float)hold;
         }
@@ -419,7 +523,13 @@ namespace PaidLeave
             {
                 foreach (var m in bodies.Values)
                     if (m.led) Led(m, Steps - n);
+                    else if (m.thrown) Flung(m, Steps - n);
                     else Muscles(m);
+                foreach (var c in cars.Values)
+                {
+                    c.body.MovePosition(Vector3.Lerp(c.body.position, c.to, 1f / (Steps - n)));
+                    c.body.MoveRotation(Quaternion.Slerp(c.body.rotation, c.turn, 1f / (Steps - n)));
+                }
                 foreach (var x in things) if (x.stays) Spring(x);
                 if (gun) Lead();
                 physics.Simulate(Tick);
@@ -491,6 +601,32 @@ namespace PaidLeave
                 // The surer the rules are of him, the closer he keeps.
                 var a = Vector3.ClampMagnitude(e * (110 + 190 * m.hold) - v * (13 + 11 * m.hold), 60 + 60 * m.hold) * pull;
                 b.body.AddForceAtPosition(a * b.body.mass / Shares(m, b), b.body.transform.TransformPoint(at));
+            }
+        }
+
+        /// Nobody is standing any more: a loose body with a little life in it, that goes along with the rules' one.
+        void Flung(Man m, int left)
+        {
+            m.t += Tick;
+            var own = 1 - m.hold;
+            Turn(m.chest, m.chest.start, 6 * own);
+            Turn(m.head, m.head.start, 6 * own);
+            for (var s = 0; s < 2; s++)
+            {
+                Turn(m.fore[s], m.fore[s].start, 2.5f * own);
+                Turn(m.thigh[s], m.thigh[s].start, 2.5f * own);
+                Turn(m.shin[s], m.shin[s].start, 2.5f * own);
+            }
+            if (m.want == null) return;
+            behind = Mathf.Max(behind, (m.want[Pelvis] - m.wantV[Pelvis] * (left * Tick) - m.hips.body.transform.TransformPoint(m.points[Pelvis].at)).magnitude);
+            for (var i = 0; i < 15; i++)
+            {
+                var (b, at) = m.points[i];
+                var here = b.body.transform.TransformPoint(at);
+                var pull = m.hold * (i is Pelvis or Neck ? 1 : 0.6f + 0.4f * m.hold);
+                var e = m.want[i] - m.wantV[i] * ((left - 1) * Tick) - here;
+                var a = Vector3.ClampMagnitude(e * (110 + 190 * m.hold) + (m.wantV[i] - b.body.GetPointVelocity(here)) * (13 + 11 * m.hold), 60 + 140 * m.hold) * pull;
+                b.body.AddForceAtPosition(a * b.body.mass / Shares(m, b), here);
             }
         }
 
