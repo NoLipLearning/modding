@@ -212,6 +212,24 @@ export class El {
   get children(): El[] {
     return this.childNodes.filter((n): n is El => n instanceof El);
   }
+  /** Only what the game writes by hand (hordeHud.ts): words, `<br>`, and tags with a `style`. */
+  set innerHTML(html: string) {
+    this.textContent = '';
+    let into: El = this; // eslint-disable-line @typescript-eslint/no-this-alias
+    for (const [bit, end, tag, says] of html.matchAll(/<(\/?)([a-z]+)([^>]*)>|[^<]+/g)) {
+      if (!tag) into.append(new Words(bit.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')));
+      else if (end) into = into.parent ?? this;
+      else {
+        const e = new El(tag);
+        for (const [, k, v] of says!.matchAll(/([\w-]+)="([^"]*)"/g)) {
+          if (k === 'style') e.style.cssText = v!;
+          else e.setAttribute(k!, v!);
+        }
+        into.append(e);
+        if (tag !== 'br') into = e;
+      }
+    }
+  }
   cloneNode(deep = false): El {
     const e = new El(this.tag);
     for (const [k, v] of this.attrs) e.setAttribute(k, v);

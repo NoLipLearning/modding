@@ -9,15 +9,23 @@ namespace PaidLeave
     public sealed class NetUnity : IDisposable
     {
         readonly Sockets sockets = new();
+        readonly Posts posts;
 
-        public NetUnity(V8ScriptEngine js)
+        /// `home`: a film or a check, which sends nothing to the server online.
+        public NetUnity(V8ScriptEngine js, bool home)
         {
+            posts = new Posts(home);
             js.Execute("globalThis.hosts ??= {}");
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("net", sockets);
+            ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("post", posts);
             // The others play on while your window is behind another one: keep up with them.
             Application.runInBackground = true;
         }
 
-        public void Dispose() => sockets.Dispose();
+        public void Dispose()
+        {
+            posts.Dispose();
+            sockets.Dispose();
+        }
     }
 }

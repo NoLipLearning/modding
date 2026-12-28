@@ -69,7 +69,7 @@ namespace PaidLeave
             stage = new Stage(js, paint) { moon = moon };
             // A film starts from an empty save, and leaves the player's own alone.
             store = new StoreUnity(js, alone ? Path.Combine(Application.temporaryCachePath, "film " + Guid.NewGuid()) : null);
-            net = new NetUnity(js);
+            net = new NetUnity(js, alone);
             menus = new MenusUnity(js);
             hud = new HudUnity(js);
             side = new Side(Rules.Text("side.js"));
@@ -87,6 +87,8 @@ namespace PaidLeave
                 film = gameObject.AddComponent<Film>();
                 if (Arg("--only") is { } o) film.only = Array.ConvertAll(o.Split(','), int.Parse);
                 film.Into(folder, eye, sound);
+                // Two games that play together keep the clock on the wall, not a film's own.
+                if (args.Contains("--live")) (Time.captureFramerate, QualitySettings.vSyncCount, Application.targetFrameRate) = (0, 0, 60);
             }
             if (speed != null) { QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; }
             if (!alone) return;

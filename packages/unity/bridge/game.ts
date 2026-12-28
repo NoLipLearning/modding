@@ -30,7 +30,28 @@ import { bindQuit } from '../../client/src/desktop';
 const g = globalThis as unknown as Record<string, unknown>;
 /** Is the co-op server up? A line to it tells the same as its own health page. Everything else is a file. */
 const files = g.fetch as (what: unknown) => Promise<unknown>;
-g.fetch = (what: unknown) =>
+type Post = { Send(url: string, body: string, kind: string): number; Take(id: number): string | null };
+/** A bug report or the anonymous numbers, on their way to the server (Assets/Scripts/Net/Posts.cs). */
+const post = (to: Post, url: string, body: string, kind: string) =>
+  new Promise((ok, no) => {
+    const id = to.Send(url, body, kind);
+    const look = setInterval(() => {
+      const back = to.Take(id);
+      if (back === null || back === undefined) return;
+      clearInterval(look);
+      const status = parseInt(back, 10);
+      const says = back.slice(String(status).length + 1);
+      if (!status) no(new Error(says));
+      else ok({ ok: status < 300, status, text: async () => says, json: async () => JSON.parse(says) });
+    }, 100);
+  });
+g.fetch = (what: unknown, how?: { method?: string; body?: string; headers?: Record<string, string> }) => {
+  const to = (g.hosts as { post?: Post } | undefined)?.post;
+  if (to && typeof what === 'string' && how?.method === 'POST')
+    return post(to, what, how.body ?? '', how.headers?.['content-type'] ?? 'text/plain');
+  return get(what);
+};
+const get = (what: unknown) =>
   typeof what === 'string' && what.endsWith('/health')
     ? answers(`${what.replace(/^http/, 'ws').slice(0, -7)}/ws`).then((ok) => ({ ok }))
     : files(what);
