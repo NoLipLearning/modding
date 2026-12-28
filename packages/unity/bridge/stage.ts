@@ -213,7 +213,16 @@ export function draw(now: number, dt: number, k: number): number {
     fx: 1,
   });
   chest.sprayState(o.pepper);
-  chest.set(own.alive ? own.weapon : 0, own.aimBlend, own.recoil, r.bobX * 0.6, r.bobY, own.fl, rd > 0 ? 1 - rd / rt : 0, dt);
+  chest.set(
+    own.alive ? own.weapon : 0,
+    own.aimBlend,
+    own.recoil,
+    r.bobX * 0.6,
+    r.bobY,
+    own.fl,
+    rd > 0 ? 1 - rd / rt : 0,
+    dt,
+  );
   chest.punch(-1, 'R');
   chest.shove(-1);
   chest.tug(null);
@@ -236,7 +245,13 @@ export function blur(face: number[] | null): void {
   faceWas = f.join();
 }
 /** The picture as it stands, whoever made it (here, or play.ts itself). */
-export function handOver(v: WorldViews, fov: number, post: PostParams | null = null, cam: THREE.Camera | null = null): number { // prettier-ignore
+export function handOver(
+  v: WorldViews,
+  fov: number,
+  post: PostParams | null = null,
+  cam: THREE.Camera | null = null,
+): number {
+  // prettier-ignore
   // With a camera it comes from the game's own painter, which has just worked out where everything is.
   if (!cam) v.scene.updateMatrixWorld();
   at = 0;
@@ -256,7 +271,13 @@ function glass(p: PostParams): void {
   const time = renderTime();
   const [night, dusk] = [time !== 'day' && time !== 'dusk', time === 'dusk'];
   const muck = r ? null : p.muck;
-  push(8, p.damage, r ? 0 : Math.min(0.55, Math.max(0, p.angVel * 0.05 - 0.18)), r ? 0 : p.rollShutter, p.flash);
+  push(
+    8,
+    p.damage,
+    r ? 0 : Math.min(0.55, Math.max(0, p.angVel * 0.05 - 0.18)),
+    r ? 0 : p.rollShutter,
+    p.flash,
+  );
   push(r ? 1 : 0, p.fade, r ? 0 : LENS_K * (p.fx ?? 1), r ? 0 : (p.trip ?? 0) * (0.35 + 0.65 * (p.fx ?? 1)));
   push(r ? 0 : (p.wet ?? 0), r ? 0.03 : night ? 0.055 : dusk ? 0.045 : 0.03, night ? 0.86 : dusk ? 0.92 : 0.97, night ? 0 : dusk ? 0.15 : 0.45); // prettier-ignore
   push(...(muck ? MUCK[muck.what] : [0, 0, 0]), muck?.k ?? 0, muck?.what === 'sugar' ? 1 : 0);
@@ -306,13 +327,22 @@ function asBefore(x: { was: Float64Array | null }): boolean {
   x.was = sum.slice(0, sums);
   return false;
 }
-const shapes = new WeakMap<THREE.BufferGeometry, { id: number; was: Float64Array | null; rev: number; turn: number }>();
-const paints = new WeakMap<THREE.Material, { id: number; key: string; was: Float64Array | null; turn: number; shown: number; live: Record<string, { value: never }>; person: boolean; shine: string }>();
+/** What is known of a shape, a paint and a thing is kept on it: looking it up elsewhere, for thousands of them, took a good part of a picture. */
+type Shaped = { id: number; was: Float64Array | null; rev: number; turn: number; sure: boolean };
+type Painted = { id: number; key: string; was: Float64Array | null; turn: number; shown: number; live: Record<string, { value: never }>; person: boolean; shine: string; plain: boolean }; // prettier-ignore
+type WithShape = { _shape?: Shaped };
+type WithPaint = { _paint?: Painted };
+/** Numbers a shape is made of: they tell the shapes they are in when they change. */
+type Told = { _in?: Shaped[] };
 const pictures = new WeakMap<THREE.Source, { id: number; v: number }>();
 let ids = 0;
 
 /** Plain numbers of an attribute, however it is packed. */
-function numbers(a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute | undefined, size: number): Float32Array | null { // prettier-ignore
+function numbers(
+  a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute | undefined,
+  size: number,
+): Float32Array | null {
+  // prettier-ignore
   if (!a) return null;
   if (a.array instanceof Float32Array && a.itemSize === size && !('data' in a)) return a.array;
   const to = new Float32Array(a.count * size);
@@ -320,23 +350,69 @@ function numbers(a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute | u
   return to;
 }
 type Versioned = { version?: number; data?: { version: number } } | null | undefined;
+/** `sure`: nothing of a shape was touched since it was looked at, so there is nothing to look at. These are the ways to touch one. */
+for (const by of [THREE.BufferAttribute.prototype, THREE.InterleavedBuffer.prototype])
+  Object.defineProperty(by, 'needsUpdate', {
+    configurable: true,
+    set(this: { version: number } & Told, yes: boolean) {
+      if (yes !== true) return;
+      this.version++;
+      if (this._in) for (const s of this._in) s.sure = false;
+    },
+  });
+const made = THREE.BufferGeometry.prototype as unknown as Record<string, (...a: unknown[]) => unknown>;
+for (const how of ['setAttribute', 'deleteAttribute', 'setIndex', 'copy']) {
+  const real = made[how]!;
+  made[how] = function (this: WithShape, ...a: unknown[]) {
+    if (this._shape) this._shape.sure = false;
+    return real.apply(this, a);
+  };
+}
+function listen(g: THREE.BufferGeometry, s: Shaped): void {
+  for (const a of [g.index, ...Object.values(g.attributes)]) {
+    if (!a) continue;
+    const from = ((a as THREE.InterleavedBufferAttribute).data ?? a) as Told;
+    if (!from._in) from._in = [s];
+    else if (!from._in.includes(s)) from._in.push(s);
+  }
+  s.sure = true;
+}
 const ver = (x: unknown) => add(x ? ((x as Versioned)!.version ?? (x as Versioned)!.data?.version ?? 0) : -1);
 /** 0 a surface, 1 dots, 2 a line, 3 loose lines, 4 a picture that faces you. */
 const split = new WeakSet<THREE.BufferGeometry>();
 function shape(g: THREE.BufferGeometry, kind: number, parts = false): number {
   // Cut in parts only for somebody with a paint for each: a plain box has six, and is one thing to draw.
-  let s = shapes.get(g);
+  let s = (g as WithShape)._shape;
+  if (s !== undefined && !parts && kind === 0 && s.sure) {
+    s.turn = turn;
+    return s.id;
+  }
   if (s?.turn === turn && (!parts || split.has(g))) return s.id;
-  if (parts) split.add(g);
+  if (parts) {
+    split.add(g);
+    if (s) s.sure = false;
+  }
   const p = g.attributes.position;
   if (!p) return 0;
   const a = g.attributes;
   sums = 0;
-  ver(p); ver(a.normal); ver(a.uv); ver(a.look ?? a.color); ver(g.index); // prettier-ignore
-  add(g.index?.count); add(p.count); add(split.has(g) ? g.groups.length : 0); add(kind === 0 ? 0 : g.drawRange.start + g.drawRange.count); // prettier-ignore
-  ver(a.rest ?? a.glow ?? a.kind); ver(a.pdEdge); ver(a.pdCloth4); ver(a.pdPaint); ver(a.pdMask); // prettier-ignore
-  if (!s) shapes.set(g, (s = { id: ++ids, was: null, rev: 0, turn }));
+  ver(p);
+  ver(a.normal);
+  ver(a.uv);
+  ver(a.look ?? a.color);
+  ver(g.index); // prettier-ignore
+  add(g.index?.count);
+  add(p.count);
+  add(split.has(g) ? g.groups.length : 0);
+  add(kind === 0 ? 0 : g.drawRange.start + g.drawRange.count); // prettier-ignore
+  ver(a.rest ?? a.glow ?? a.kind);
+  ver(a.pdEdge);
+  ver(a.pdCloth4);
+  ver(a.pdPaint);
+  ver(a.pdMask); // prettier-ignore
+  if (!s) (g as WithShape)._shape = s = { id: ++ids, was: null, rev: 0, turn, sure: false };
   s.turn = turn;
+  if (kind === 0 && !split.has(g)) listen(g, s);
   if (asBefore(s)) return s.id;
   s.rev++;
   const n = kind ? Math.min(p.count, g.drawRange.start + g.drawRange.count) : p.count;
@@ -394,22 +470,30 @@ function laid(t: THREE.Texture | null): number[] {
 }
 /** The light a material gives off by itself: `[own glow times the corner's colour, times the corner's glow, corner's colour, plain colour, corner's glow]`. */
 function selfLight(glsl: string): number[] {
-  const add = /totalEmissiveRadiance \+= (vColor|diffuseColor|vGlow)(?:\.rgb)?(?: \* (\d*\.?\d+))?/.exec(glsl);
+  const add = /totalEmissiveRadiance \+= (vColor|diffuseColor|vGlow)(?:\.rgb)?(?: \* (\d*\.?\d+))?/.exec(
+    glsl,
+  );
   const k = add ? Number(add[2] ?? 1) : 0;
   return [/Radiance \*= vColor/.test(glsl) ? 1 : 0, /Radiance \*= vGlow/.test(glsl) ? 1 : 0, add?.[1] === 'vColor' ? k : 0, add?.[1] === 'diffuseColor' ? k : 0, add?.[1] === 'vGlow' ? 1 : 0]; // prettier-ignore
 }
 function paint(m: AnyMat): number {
-  let p = paints.get(m);
+  let p = (m as WithPaint)._paint;
   if (p?.turn === turn) return p.shown;
   if (!p) {
     // What a material does beyond the usual is in the numbers it hands its shader.
-    const s = { uniforms: {} as Record<string, { value: never }>, vertexShader: '#include <begin_vertex>', fragmentShader: '#include <emissivemap_fragment>' };
+    const s = {
+      uniforms: {} as Record<string, { value: never }>,
+      vertexShader: '#include <begin_vertex>',
+      fragmentShader: '#include <emissivemap_fragment>',
+    };
     try {
       m.onBeforeCompile(s as never, null as never);
     } catch {
       /* a shader nobody here needs */
     }
-    paints.set(m, (p = { id: ++ids, key: '', was: null, turn, shown: 0, live: s.uniforms, person: /pdEdge|pdCloth4|pdMask|vDot/.test(s.vertexShader), shine: s.fragmentShader }));
+    const live = s.uniforms;
+    const plain = !live.uBendA && !live.uHoles && !live.holes && !live.pdCount && !live.dotN;
+    (m as WithPaint)._paint = p = { id: ++ids, key: '', was: null, turn, shown: 0, live, person: /pdEdge|pdCloth4|pdMask|vDot/.test(s.vertexShader), shine: s.fragmentShader, plain }; // prettier-ignore
   }
   p.turn = turn;
   const live = p.live;
@@ -419,7 +503,13 @@ function paint(m: AnyMat): number {
   const own4 = own as Record<string, { value: THREE.Color }> | undefined;
   // The three painters of their own: the light a fire throws on the ground (1), and a cloud of dye (2). The sting of pepper
   // spray is on the lens (`collect`).
-  const art = !own ? 0 : own4!.dark ? 2 : (m as unknown as { fragmentShader: string }).fragmentShader.includes('0.16, 0.012') ? 1 : -1;
+  const art = !own
+    ? 0
+    : own4!.dark
+      ? 2
+      : (m as unknown as { fragmentShader: string }).fragmentShader.includes('0.16, 0.012')
+        ? 1
+        : -1;
   if (art < 0) return 0;
   const map = m.map ? picture(m.map) : 0;
   const shines = m.emissiveMap ? picture(m.emissiveMap) : 0;
@@ -428,11 +518,33 @@ function paint(m: AnyMat): number {
   const on = m.map ?? m.emissiveMap ?? null;
   if (on?.matrixAutoUpdate) on.updateMatrix();
   sums = 0;
-  add(m.color?.r); add(m.color?.g); add(m.color?.b); add(m.opacity); add(m.transparent); // prettier-ignore
-  add(glow?.r); add(glow?.g); add(glow?.b); add(glow ? (m.emissiveIntensity ?? 1) : 0); // prettier-ignore
-  add(map); add(shines); add(cloth); add(eyes?.x); add(eyes?.y); // prettier-ignore
-  add(m.vertexColors); add(m.flatShading); add(m.side); add(m.blending); add(m.blendSrc as number); add(m.alphaTest); // prettier-ignore
-  add(m.depthWrite); add(m.depthTest); add(m.polygonOffset); add(m.polygonOffsetFactor); add(m.polygonOffsetUnits); add(m.fog); add(m.size); // prettier-ignore
+  add(m.color?.r);
+  add(m.color?.g);
+  add(m.color?.b);
+  add(m.opacity);
+  add(m.transparent); // prettier-ignore
+  add(glow?.r);
+  add(glow?.g);
+  add(glow?.b);
+  add(glow ? (m.emissiveIntensity ?? 1) : 0); // prettier-ignore
+  add(map);
+  add(shines);
+  add(cloth);
+  add(eyes?.x);
+  add(eyes?.y); // prettier-ignore
+  add(m.vertexColors);
+  add(m.flatShading);
+  add(m.side);
+  add(m.blending);
+  add(m.blendSrc as number);
+  add(m.alphaTest); // prettier-ignore
+  add(m.depthWrite);
+  add(m.depthTest);
+  add(m.polygonOffset);
+  add(m.polygonOffsetFactor);
+  add(m.polygonOffsetUnits);
+  add(m.fog);
+  add(m.size); // prettier-ignore
   if (on) for (let i = 0; i < 9; i++) add(on.matrix.elements[i]);
   if (art === 2) for (const c of [own4!.dark!.value, own4!.light!.value]) { add(c.r); add(c.g); add(c.b); } // prettier-ignore
   if (asBefore(p)) return (p.shown = p.id);
@@ -484,7 +596,13 @@ function flock(o: THREE.Mesh, live: Record<string, { value: never }>, id: number
     tables.set(id, t.version);
     const v = (k: string) => (live[k]!.value as THREE.Vector3).toArray();
     const how = { _FurHeadC: v('headC'), _FurHeadK: v('headK'), _FurEyeL: v('eyeL'), _FurEyeR: v('eyeR'), _FurSock: live.sock!.value, _FurBodyY: live.bodyY!.value, _FurTail0: live.tail0!.value }; // prettier-ignore
-    host().Fur(id, JSON.stringify(how), t.image.data as unknown as Float32Array, t.image.width, t.image.height);
+    host().Fur(
+      id,
+      JSON.stringify(how),
+      t.image.data as unknown as Float32Array,
+      t.image.width,
+      t.image.height,
+    );
   }
   push(11, shape(g, 0), id, o.castShadow ? 1 : 0, g.instanceCount);
   for (let i = 0; i < g.instanceCount; i++) push(g.attributes.iRow!.getX(i));
@@ -494,17 +612,49 @@ function flock(o: THREE.Mesh, live: Record<string, { value: never }>, id: number
  * Most of the town is like that, and so is most of the work of a picture.
  */
 type Kept = { n: number; id: number; rev: number; paint: number; flags: number; order: number; many: number; at: Float64Array; still: number; turn: number; on: boolean }; // prettier-ignore
-const kept = new WeakMap<THREE.Object3D, Kept[]>();
+/** Something in one piece that Unity keeps: what to look at to know that nothing about it changed. */
+type Stood = {
+  k: Kept;
+  g: THREE.BufferGeometry;
+  s: Shaped;
+  m: AnyMat;
+  p: Painted;
+  place: number;
+  shadow: boolean;
+};
+type Standing = THREE.Object3D & { _kept?: Kept[]; _stood?: Stood; _rev?: number };
+/** The short way for what `stands` said Unity has. When in doubt, no: `item` then looks at everything. */
+function stood(o: THREE.Mesh, q: Stood): boolean {
+  const { k, g, s, m, p } = q;
+  if (!k.on || k.turn !== turn - 1 || o.geometry !== g || o.material !== m) return false;
+  if ((o as Standing)._rev !== q.place || o.castShadow !== q.shadow || o.renderOrder !== k.order)
+    return false;
+  if (!s.sure || s.rev !== k.rev) return false;
+  if (p.turn !== turn) {
+    if (!drawn(m)) return false;
+    paint(m);
+  }
+  if (p.shown !== k.paint) return false;
+  s.turn = k.turn = turn;
+  return true;
+}
+const drawn = (m: AnyMat): boolean => !(!m || !m.visible || m.colorWrite === false || (m.transparent && m.opacity <= 0.001)); // prettier-ignore
 const standing: Kept[] = [];
 let keptN = 0;
 /** Handing a whole town over at once would hold up a picture. */
 let room = 0;
 const STILL = 4;
 /** True when Unity has it as it is now. Otherwise it goes in the list, `now` saying whether Unity should keep it. */
-function stands(o: THREE.Mesh, part: number, id: number, paintId: number, flags: number): 'has' | 'keep' | 'show' {
-  let all = kept.get(o);
-  if (!all) kept.set(o, (all = []));
-  const rev = shapes.get(o.geometry)!.rev;
+function stands(
+  o: THREE.Mesh,
+  part: number,
+  id: number,
+  paintId: number,
+  flags: number,
+): 'has' | 'keep' | 'show' {
+  const all = ((o as Standing)._kept ??= []);
+  const s = (o.geometry as WithShape)._shape!;
+  const rev = s.rev;
   const inst = o as unknown as THREE.InstancedMesh;
   const many = flags & FLAGS.many ? inst.count + inst.instanceMatrix.version * 1e5 + (inst.instanceColor?.version ?? 0) * 1e10 : 0; // prettier-ignore
   const e = o.matrixWorld.elements;
@@ -514,12 +664,42 @@ function stands(o: THREE.Mesh, part: number, id: number, paintId: number, flags:
   for (let i = 0; same && i < 16; i++) same = k.at[i] === e[i];
   k.turn = turn;
   if (!same) {
-    [k.id, k.rev, k.paint, k.flags, k.order, k.many, k.still] = [id, rev, paintId, flags, o.renderOrder, many, 0];
+    [k.id, k.rev, k.paint, k.flags, k.order, k.many, k.still] = [
+      id,
+      rev,
+      paintId,
+      flags,
+      o.renderOrder,
+      many,
+      0,
+    ];
     for (let i = 0; i < 16; i++) k.at[i] = e[i]!;
     if (k.on) gone(k);
     return 'show';
   }
-  if (k.on) return 'has';
+  if (k.on) {
+    // Next time the short way.
+    const p = ((o.material as WithPaint)._paint as Painted | undefined) ?? null;
+    const place = (o as Standing)._rev;
+    if (
+      part < 0 &&
+      s.sure &&
+      p?.plain &&
+      place &&
+      !(flags & FLAGS.many) &&
+      o.onBeforeRender === THREE.Object3D.prototype.onBeforeRender
+    )
+      (o as Standing)._stood = {
+        k,
+        g: o.geometry,
+        s,
+        m: o.material as AnyMat,
+        p,
+        place,
+        shadow: o.castShadow,
+      };
+    return 'has';
+  }
   if (++k.still < STILL || room <= 0) return 'show';
   room -= flags & FLAGS.many ? inst.count : 1;
   k.on = true;
@@ -541,10 +721,10 @@ function leftovers(): void {
   standing.length = n;
 }
 function item(o: THREE.Mesh, m: AnyMat, part: number, kind: number): void {
-  if (!m || !m.visible || m.colorWrite === false || (m.transparent && m.opacity <= 0.001)) return;
+  if (!drawn(m)) return;
   const id = paint(m);
   if (!id) return;
-  const live = paints.get(m)!.live;
+  const live = (m as WithPaint)._paint!.live;
   if (o.geometry.attributes.iRow) return flock(o, live, id);
   const inst = o as unknown as THREE.InstancedMesh;
   const many = !!inst.isInstancedMesh;
@@ -607,7 +787,9 @@ let skyWas = '';
 let skySeen = false;
 /** A place without a sky of its own has one plain colour behind it (the pier by day). */
 function plainSky(v: WorldViews): void {
-  const now = JSON.stringify({ plain: ((v.scene.background as THREE.Color | null) ?? new THREE.Color(0)).toArray() });
+  const now = JSON.stringify({
+    plain: ((v.scene.background as THREE.Color | null) ?? new THREE.Color(0)).toArray(),
+  });
   if (now !== skyWas) host().Sky((skyWas = now));
 }
 function sky(o: THREE.Mesh): void {
@@ -629,6 +811,12 @@ function collect(v: WorldViews): number {
   push(6, fog?.color.r ?? 0, fog?.color.g ?? 0, fog?.color.b ?? 0, fog?.density ?? 0);
   const walk = (o: THREE.Object3D) => {
     if (!o.visible) return;
+    const c = o.children;
+    const q = (o as Standing)._stood;
+    if (q !== undefined && stood(o as THREE.Mesh, q)) {
+      for (let i = 0; i < c.length; i++) walk(c[i]!);
+      return;
+    }
     if ((o as THREE.LOD).isLOD) (o as THREE.LOD).update(v.camera);
     if (o.name === 'sky') return sky(o as THREE.Mesh);
     const x = o as THREE.Mesh & { isPoints?: boolean; isLine?: boolean; isLineSegments?: boolean; isSprite?: boolean; isPointLight?: boolean }; // prettier-ignore
@@ -639,7 +827,8 @@ function collect(v: WorldViews): number {
       if (sting) return void push(10, sting.value);
       if (Array.isArray(x.material)) {
         const all = x.material as unknown as AnyMat[];
-        if (x.geometry.groups.length) x.geometry.groups.forEach((q, i) => item(x, all[q.materialIndex ?? 0]!, i, kind));
+        if (x.geometry.groups.length)
+          x.geometry.groups.forEach((q, i) => item(x, all[q.materialIndex ?? 0]!, i, kind));
       } else item(x, x.material as AnyMat, -1, kind);
     } else if (x.isPointLight) {
       const l = o as unknown as THREE.PointLight;
@@ -657,7 +846,7 @@ function collect(v: WorldViews): number {
       const to = _v.setFromMatrixPosition(l.target.matrixWorld).sub(_w.setFromMatrixPosition(l.matrixWorld)).normalize(); // prettier-ignore
       push(5, to.x, to.y, to.z, l.color.r, l.color.g, l.color.b, l.intensity, l.castShadow ? 1 : 0); // prettier-ignore
     }
-    for (const c of o.children) walk(c);
+    for (let i = 0; i < c.length; i++) walk(c[i]!);
   };
   walk(v.scene);
   leftovers();
@@ -687,7 +876,7 @@ export function shining(v: WorldViews): string {
     const at = _v.setFromMatrixPosition(o.matrixWorld);
     if ((l as unknown as THREE.Light).isLight) out.push(`${o.type} ${o.name} ${at.toArray().map((n) => n.toFixed(1))} ${l.color.getHexString()} x${l.intensity.toFixed(2)} r${l.distance} ${l.castShadow} far ${at.distanceTo(eye).toFixed(0)}`); // prettier-ignore
     const m = (o as THREE.Mesh).material as THREE.MeshToonMaterial | undefined;
-    if (m?.emissive && m.emissiveIntensity > 1.5 && m.emissive.getHex()) out.push(`GLOW ${o.name} ${at.toArray().map((n) => n.toFixed(1))} ${m.emissive.getHexString()} x${m.emissiveIntensity} paint ${paints.get(m)?.id} ${paints.get(m)?.key.slice(0, 160)}`); // prettier-ignore
+    if (m?.emissive && m.emissiveIntensity > 1.5 && m.emissive.getHex()) out.push(`GLOW ${o.name} ${at.toArray().map((n) => n.toFixed(1))} ${m.emissive.getHexString()} x${m.emissiveIntensity} paint ${(m as WithPaint)._paint?.id} ${(m as WithPaint)._paint?.key.slice(0, 160)}`); // prettier-ignore
   });
   return out.join('\n');
 }
