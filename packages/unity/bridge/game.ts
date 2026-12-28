@@ -31,7 +31,7 @@ import * as sound from './sound';
 import { picture } from './entry';
 import { film as roll, picked, tellFilms } from './ui/dom';
 import { door as pane, paintPage } from './ui/window';
-import { emptyInput, isAsk, stateHash, type PlayerInput } from '@ci/sim';
+import { lightFire, emptyInput, isAsk, stateHash, type PlayerInput } from '@ci/sim';
 import type { PostParams } from '../../client/src/render/bodycamPass';
 import { createApp } from '../../client/src/app';
 import { bindQuit } from '../../client/src/desktop';
@@ -148,6 +148,8 @@ const door = {
     strewn,
     held,
     weighed,
+    burn: (x: number, z: number, size: number) =>
+      void lightFire(app.host.world()!, { x, y: 0, z, size, cause: 'bin' }),
     press: (p: Partial<PlayerInput>) => void (app.host.testInput = p),
   },
   /** The list of keys goes away, as in the browser's pictures. */

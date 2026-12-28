@@ -144,6 +144,39 @@ namespace PaidLeave
             }
         }
 
+        /// For smoke and water (Billows.cs): where the way from `a` to `b` ends, and the side it ends at.
+        public bool Stopped(Vector3 a, Vector3 b, out Vector3 at, out Vector3 n)
+        {
+            var t = 1f;
+            n = Vector3.Zero;
+            var hit = Side(a, b, ref t, ref n);
+            at = a + (b - a) * t;
+            return hit;
+        }
+
+        /// How far something round has to go to be clear of what stands here. Zero where its middle is inside something.
+        public Vector3 Held(Vector3 p, float r)
+        {
+            var off = Vector3.Zero;
+            foreach (var i in wide) Look(boxes[i]);
+            int At(float v) => (int)MathF.Floor(v / Cell);
+            for (var x = At(p.X - r); x <= At(p.X + r); x++)
+                for (var z = At(p.Z - r); z <= At(p.Z + r); z++)
+                    if (cells.TryGetValue((x, z), out var near)) foreach (var i in near) Look(boxes[i]);
+            return off;
+
+            // The one it is deepest in counts; the next step sees to the next.
+            void Look(in Box b)
+            {
+                var d = p - Vector3.Clamp(p, b.min, b.max);
+                var l = d.LengthSquared();
+                if (l >= r * r || l < 1e-8f) return;
+                l = MathF.Sqrt(l);
+                d *= (r - l) / l;
+                if (d.LengthSquared() > off.LengthSquared()) off = d;
+            }
+        }
+
         /// The oldest hills are only asked by pieces that lie still by now.
         int Level(float[] floor)
         {

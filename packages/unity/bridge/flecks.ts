@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { elsewhere } from '../../client/src/render/elsewhere';
 import { LIQUID } from '../../client/src/render/liquid';
+import { billows, type BillowHost } from './billows';
 import { groundY } from '../../client/src/render/terrain';
 
 type Host = {
@@ -26,6 +27,8 @@ type Host = {
   Step(dt: number): void;
   Reset(): void;
   Count(): number;
+  /** Smoke, fire and water, unless --old-billows. */
+  Billows?: BillowHost | null;
 };
 /** In the order of the numbers at the top of Flecks.cs. */
 export const WHAT = ['wall', 'wood', 'prop', 'plant', 'ground', 'paint', 'metal', 'tyre', 'glass'];
@@ -48,6 +51,9 @@ const light = (hex: number) => c.setHex(hex).toArray();
 export function flecks(): void {
   const h = (globalThis as unknown as { hosts?: { flecks?: Host } }).hosts?.flecks;
   if (!h) return;
+  // What stands fast in the place we are in: the chips are told, and smoke and water ask too.
+  let here = () => {};
+  if (h.Billows) billows(h.Billows, () => here());
   elsewhere.chips = (boxes) => {
     let placed: unknown = null;
     h.Reset();
@@ -57,6 +63,7 @@ export function flecks(): void {
       placed = now;
       h.Place(new Float32Array(now.flatMap((b) => [b.center.x, b.center.y, b.center.z, b.half.x, b.half.y, b.half.z]))); // prettier-ignore
     };
+    here = place;
     const red = light(LIQUID.blood.air);
     const down = new Float32Array(8 * 400);
     return {
