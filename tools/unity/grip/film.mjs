@@ -53,7 +53,15 @@ if (!before) {
     globalThis.hosts = { ...globalThis.hosts, grip: {
       Clear: () => ask('clear'),
       Hold(who, t, prog, behind, from, to) { to.set(ask([who, t, prog, behind ? 1 : 0, ...from].join(' ')).split(' ').map(Number)); },
+    }, balance: {
+      Clear: () => ask('b clear'),
+      Forget: (who) => ask('b forget ' + who),
+      Hit: (...a) => ask('b hit ' + a.join(' ')),
+      Step(who, t, from, to) { to.set(ask(['b step', who, t, ...from].join(' ')).split(' ').map(Number)); },
     } };
+    const b = await import(/* @vite-ignore */ '/@fs${root}packages/unity/bridge/balance.ts');
+    b.weigh(() => ci.world());
+    globalThis.weighed = b.weighed;
     const g = await import(/* @vite-ignore */ '/@fs${root}packages/unity/bridge/grip.ts');
     g.hold(() => ci.world());
     globalThis.held = g.held;`;

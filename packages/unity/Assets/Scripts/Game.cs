@@ -37,6 +37,7 @@ namespace PaidLeave
         Crumple crumple;
         GripHost grip;
         FlecksUnity flecks;
+        BalanceHost balance;
         Listener ear;
         double clock;
 
@@ -95,6 +96,8 @@ namespace PaidLeave
             if (!args.Contains("--old-hands")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("grip", grip = new GripHost());
             // --old-flecks: chips and dust as the browser game draws them, to compare.
             if (!args.Contains("--old-flecks")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("flecks", flecks = new FlecksUnity(paint));
+            // --old-walk: people shoved, hit and limping as the browser draws them, to compare.
+            if (!args.Contains("--old-walk")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("balance", balance = new BalanceHost());
             ear = new Listener(alone ? new MicHum(double.Parse(Arg("--hum") ?? "440")) : new MicUnity(), Path.Combine(Rules.Files, "listener"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("mic", ear);
             sound = SoundUnity.On(eye.gameObject, js, filming);
@@ -231,6 +234,7 @@ namespace PaidLeave
             if (cars != null) Debug.Log(cars.Told + "; " + crumple.Told);
             if (grip != null) Debug.Log(grip.Told);
             if (flecks != null) Debug.Log(flecks.Told);
+            if (balance != null) Debug.Log(balance.Told);
             if (side.Fault != "") Debug.LogWarning("side: " + side.Fault);
             if (film) film.Stop();
             (actor, menuFor, enabled) = (null, 0, false);

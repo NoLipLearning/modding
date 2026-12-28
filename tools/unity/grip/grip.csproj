@@ -8,5 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../../packages/unity/Assets/Scripts/Grip.cs" />
+    <Compile Include="../../../packages/unity/Assets/Scripts/Balance.cs" />
   </ItemGroup>
 </Project>

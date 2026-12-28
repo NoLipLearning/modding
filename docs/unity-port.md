@@ -381,5 +381,24 @@ is (`cuffProg`) and how it ends; the drawing in the browser stays as it was.
 - In Unity: `tools/unity/stories/cuff.js`. The `GRIP` line leaves the first 20 pictures out of its average and tells their worst apart.
 - The bracelets themselves (`client/src/render/cuffKit.ts`) are drawn the same everywhere: a ring round the wrist, four links, and until the second is
   on it dangles from the first.
-- For the clipping pass over everything: his head and near hand fill the lens for a moment when he fights it on the ground, and his own two hands overlap a
-  little then.
+- For the clipping pass over everything: the list at the end of "Weight" below.
+
+# Weight (C#)
+
+Somebody shoved, punched, shot and still standing, stopping dead, limping or getting up. The rules move a person who is shoved a metre in one
+tick; the browser draws him there at once. Here his body has to get there: the feet stagger after it, the trunk, head and arms go their own way.
+
+- `Assets/Scripts/Balance.cs`: the sums, no Unity types, on a fixed step of the call's clock. `BalanceHost.cs`: its door (`hosts.balance`).
+  `bridge/balance.ts`: feeds it. The places it hooks into are in `client/src/render/moves.ts`.
+- For the eye only: nothing here is read by the rules or sent to the other player. He is drawn up to 0.93 m from where the rules have him, and is
+  back there after about a second. A shot fired in that moment goes by the rules' spot, as ever.
+- Whoever only stands or strolls is not worked out at all; he wakes when hit, limping, reeling, turning or changing speed at once.
+- `--old-walk` draws it as the browser does, to compare. The `BALANCE` line in the log says what it cost.
+- Not in here: falls and loose bodies (`Limp.cs`), tasers, animals.
+- Without Unity: `tools/unity/grip/film.mjs`, as above; `grip.dll check` also throws people about in every way and looks for faults,
+  `grip.dll trace <asked.txt>` writes down what went in and came out.
+- In Unity: `tools/unity/stories/weight.js` with `{what:'shove'}`, `'punch'`, `'limp'` or `'rise'`.
+
+Left for the one clipping pass over everything (Eric, Dec 28: build the rest of the C# first): his head and near hand fill the lens for a moment
+when he fights the cuffs on the ground; his own two hands overlap there; his cuffed hands pass through each other behind his back; the right
+sleeve is a big plain shape at the side for a moment while he kneels; the glove goes a little through his palm.
