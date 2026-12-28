@@ -136,7 +136,7 @@ namespace PaidLeave
         /// Each computer gets only its own copy of the engine that runs the rules.
         static void Plugins()
         {
-            foreach (var (file, mac) in new[] { ("mac/ClearScriptV8.osx-arm64.dylib", true), ("win/ClearScriptV8.win-x64.dll", false), ("mac/libSkiaSharp.dylib", true), ("win/libSkiaSharp.dll", false), ("mac/libHarfBuzzSharp.dylib", true), ("win/libHarfBuzzSharp.dll", false) })
+            foreach (var (file, mac) in new[] { ("mac/ClearScriptV8.osx-arm64.dylib", true), ("win/ClearScriptV8.win-x64.dll", false), ("mac/libSkiaSharp.dylib", true), ("win/libSkiaSharp.dll", false), ("mac/libHarfBuzzSharp.dylib", true), ("win/libHarfBuzzSharp.dll", false), ("mac/libonnxruntime.dylib", true), ("win/onnxruntime.dll", false) })
             {
                 if (AssetImporter.GetAtPath("Assets/Plugins/ClearScript/" + file) is not PluginImporter p) throw new Exception("missing " + file);
                 p.SetCompatibleWithAnyPlatform(false);
@@ -154,7 +154,9 @@ namespace PaidLeave
         [MenuItem("Paid Leave PD/Make the Mac version")]
         public static void Mac()
         {
+#if UNITY_EDITOR_OSX // comes with Unity's Mac part, which a Windows PC does not have
             UnityEditor.OSXStandalone.UserBuildSettings.architecture = UnityEditor.Build.OSArchitecture.ARM64;
+#endif
             Build(BuildTarget.StandaloneOSX, "Paid Leave PD Unity test.app");
         }
 
@@ -170,13 +172,20 @@ namespace PaidLeave
             if (r.summary.result != BuildResult.Succeeded) throw new Exception($"{target}: {r.summary.result}");
             var data = target == BuildTarget.StandaloneOSX ? to + "/Contents/Resources/Data" : Path.ChangeExtension(to, null) + "_Data";
             Directory.CreateDirectory(data);
-            // On a Mac the copy takes no room of its own.
-            using (var copy = System.Diagnostics.Process.Start("/bin/cp", $"-Rc \"{Path.GetFullPath("generated/streaming")}\" \"{Path.GetFullPath(data)}/StreamingAssets\""))
-            {
-                copy.WaitForExit();
-                if (copy.ExitCode != 0) throw new Exception("the recordings were not copied");
-            }
+            Copy(Path.GetFullPath("generated/streaming"), Path.GetFullPath(data) + "/StreamingAssets");
             Debug.Log($"BUILT {to} {r.summary.totalSize / 1048576} MB in {r.summary.totalTime.TotalSeconds:0} s");
+        }
+
+        /// The recordings, into the finished game. On a Mac the copy takes no room of its own.
+        static void Copy(string from, string to)
+        {
+            var mac = Application.platform == RuntimePlatform.OSXEditor;
+            using var copy = mac
+                ? System.Diagnostics.Process.Start("/bin/cp", $"-Rc \"{from}\" \"{to}\"")
+                : System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("robocopy", $"\"{from}\" \"{to}\" /E /MT:16 /R:2 /W:1 /NFL /NDL /NJH /NP") { UseShellExecute = false, CreateNoWindow = true });
+            copy.WaitForExit();
+            // robocopy says 0 to 7 when all is well, and 8 or more when a file is missing.
+            if (copy.ExitCode >= (mac ? 1 : 8)) throw new Exception("the recordings were not copied");
         }
 
         /// The rules inside the editor itself, without a window.

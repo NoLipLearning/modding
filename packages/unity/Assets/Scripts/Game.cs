@@ -31,6 +31,7 @@ namespace PaidLeave
         MenusUnity menus;
         HudUnity hud;
         Side side;
+        Listener ear;
         double clock;
 
         // Playing by itself, for the film, the speed test and the check against today's game.
@@ -68,6 +69,8 @@ namespace PaidLeave
             hud = new HudUnity(js);
             side = new Side(Rules.Text("side.js"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("side", side);
+            ear = new Listener(new MicUnity(), Path.Combine(Rules.Files, "listener"));
+            ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("mic", ear);
             var sound = SoundUnity.On(eye.gameObject, js, filming);
             js.Execute("game.js", Rules.Text("game.js"));
             stage.Begin();
@@ -203,6 +206,7 @@ namespace PaidLeave
 
         void OnDestroy()
         {
+            ear?.Dispose();
             side?.Dispose();
             menus?.Dispose();
             hud?.Dispose();

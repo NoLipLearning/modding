@@ -18,7 +18,7 @@ export async function mic({ unity, out }, say, everybody) {
   const speak = (name) => {
     const to = `${out}/said.f32`;
     execFileSync(ffmpeg(), ['-v', 'error', '-y', '-i', `${LINES}/${name}.m4a`, '-ac', '1', '-ar', '48000', '-f', 'f32le', to]); // prettier-ignore
-    return u.ask(`mic.say('${to}')`);
+    return u.ask(`mic.say(${JSON.stringify(to)})`);
   };
   const words = (sel) => u.ask(`document.querySelector('${sel}').textContent.replace(/\\s+/g, ' ').trim()`);
   const reads = async () => JSON.parse(await u.ask('JSON.stringify(game.reads())')).split('\n');
@@ -41,7 +41,7 @@ export async function mic({ unity, out }, say, everybody) {
   await u.ask(`${settings}.click()`);
   await sleep(300);
   await until('silence', async () => !/say something/.test(await words(message)), 8000);
-  say(/Too quiet/.test(await words(message)), 'mic: without a voice it says so');
+  say(/Too quiet/.test(await words(message)), `mic: without a voice it says "${await words(message)}"`);
 
   // The one in the co-op room goes on until you stop it.
   const lobby = "document.querySelector('#micTestBtn')";

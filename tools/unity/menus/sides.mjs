@@ -5,9 +5,9 @@ import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { createRequire } from 'node:module';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildSync } from 'esbuild';
 import { ffmpeg, films } from '../../../packages/unity/build/films.mjs';
 import { listener } from '../../../packages/unity/build/listen.mjs';
 import { known, sleep, unityPlayer, web } from '../net/players.mjs';
@@ -15,6 +15,8 @@ import { known, sleep, unityPlayer, web } from '../net/players.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../..');
 const q = JSON.stringify;
+// It comes with tsx, and npm does not always put it where everybody finds it.
+const { buildSync } = createRequire(createRequire(`${root}/x.js`).resolve('tsx/package.json'))('esbuild');
 
 /**
  * What is behind the menu: the same flat colour on both sides, since only the menu is compared.
@@ -217,7 +219,8 @@ export async function sides(out, say) {
     compare,
     out,
     downloads: `${made}/downloads`,
-    close: () => (rmSync(made, { recursive: true, force: true }), page.close()),
+    // Windows holds on to the files of a program until it is really gone.
+    close: () => (rmSync(made, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }), page.close()), // prettier-ignore
   };
 }
 
