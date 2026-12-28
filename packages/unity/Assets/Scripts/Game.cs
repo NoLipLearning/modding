@@ -40,7 +40,7 @@ namespace PaidLeave
         JObject view;
         /// A call the browser's game was filmed in: the same presses, and a picture at the same moments.
         JObject replay;
-        string proof, speed;
+        string proof, speed, profile;
         int seed, tick = -1, pictures, menuFor;
         double endedAt = -1;
         float yaw = Mathf.PI, pitch;
@@ -55,7 +55,7 @@ namespace PaidLeave
             string Arg(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
             if (args.Contains("--check")) { Check(Arg("--check-out")); return; }
             if (Arg("--hear") is { } spoken) { Hear(spoken); return; }
-            (proof, speed) = (Arg("--proof"), Arg("--speed"));
+            (proof, speed, profile) = (Arg("--proof"), Arg("--speed"), Arg("--profile"));
             var folder = Arg("--film");
             filming = folder != null;
             var alone = filming || speed != null;
@@ -114,6 +114,8 @@ namespace PaidLeave
             else menus.Fit();
             var from = Stopwatch.StartNew();
             stage.Draw(clock, dt, eye, filming);
+            // --profile=<file>: where the game's own code spends its time, for Chrome's or VS Code's profile viewer.
+            if (profile != null && pictures == 60) js.BeginCpuProfile("play", V8CpuProfileFlags.EnableSampleCollection);
             if (speed != null && pictures > 60) { draws.Add((float)from.Elapsed.TotalMilliseconds); frames.Add(Time.unscaledDeltaTime); }
             menus.Show(filming);
             if (!menus.Open) hud.Show(filming);
@@ -162,11 +164,12 @@ namespace PaidLeave
             var hash = (string)Door.InvokeMethod("hash");
             if (proof != null)
                 File.WriteAllText(proof, new JObject { ["seed"] = seed, ["hash"] = hash, ["log"] = JArray.Parse((string)Door.InvokeMethod("log")) }.ToString(Formatting.None));
+            if (profile != null) using (var w = File.CreateText(profile)) js.EndCpuProfile("play").WriteJson(w);
             if (speed != null)
             {
                 frames.Sort();
                 draws.Sort();
-                Debug.Log($"DRAW middle {draws[draws.Count / 2]:0.0} ms, slowest 1% {draws[(int)(draws.Count * 0.99f)]:0.0}, worst {draws[^1]:0}, over 16 ms: {draws.Count(d => d > 16)} of {draws.Count}");
+                Debug.Log($"DRAW middle {draws[draws.Count / 2]:0.0} ms, slowest 1% {draws[(int)(draws.Count * 0.99f)]:0.0}, worst {draws[^1]:0}, over 16 ms: {draws.Count(d => d > 16)} of {draws.Count}, of which the game's own code {stage.made / pictures:0.0}");
                 var n = frames.Count;
                 File.WriteAllText(speed, $"{SystemInfo.graphicsDeviceName}, {Screen.width}x{Screen.height}\n{n} frames, average {n / frames.Sum():0} a second, slowest 1% {1 / frames[(int)(n * 0.99f)]:0} a second, longest wait {frames[n - 1] * 1000:0} ms, waits over 50 ms: {frames.Count(f => f > 0.05f)}\n");
             }

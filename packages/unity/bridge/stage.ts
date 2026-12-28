@@ -5,6 +5,7 @@
  */
 import { Canvas, clock, images, words } from './page';
 import * as THREE from 'three';
+import './places';
 import { BODY_SCALE, callLooks, inPictureOrder, officerName, tripping, type World } from '@ci/sim';
 import { levelGeometry, type SimEvent } from '@ci/shared';
 import { LENS_K, type PostParams } from '../../client/src/render/bodycamPass';
@@ -226,9 +227,13 @@ export function draw(now: number, dt: number, k: number): number {
   return handOver(v, 74 + r.fovKick);
 }
 
+/** The game had this picture painted, so everything is where that left it; the browser shows nothing newer either. */
+let placed = false;
+export const painted = (): void => void (placed = true);
 /** The picture as it stands, whoever made it (here, or play.ts itself). */
 export function handOver(v: WorldViews, fov: number, post: PostParams | null = null): number {
-  v.scene.updateMatrixWorld();
+  if (!placed) v.scene.updateMatrixWorld();
+  placed = false;
   at = 0;
   matrix(v.camera.matrixWorld);
   push(fov);
@@ -276,11 +281,28 @@ const push = (...a: number[]) => {
 };
 const matrix = (m: THREE.Matrix4) => {
   const e = m.elements;
-  push(e[0]!, e[4]!, e[8]!, e[12]!, e[1]!, e[5]!, e[9]!, e[13]!, e[2]!, e[6]!, e[10]!, e[14]!);
+  if (at + 76 > out.length) push();
+  for (let r = 0; r < 3; r++) for (let c = r; c < 16; c += 4) out[at++] = e[c]!;
 };
 
-const shapes = new WeakMap<THREE.BufferGeometry, { id: number; key: string }>();
-const paints = new WeakMap<THREE.Material, { id: number; key: string; live: Record<string, { value: never }>; person: boolean; shine: string }>();
+/** Counts the pictures: what was looked up once for this one is not looked up again. */
+let turn = 0;
+/** The numbers that say whether something changed, gathered without making anything new. */
+const sum = new Float64Array(96);
+let sums = 0;
+const add = (n: number | boolean | undefined) => void (sum[sums++] = n === undefined ? -1 : +n);
+/** True when they are what they were; otherwise they are kept in `was` for next time. */
+function asBefore(x: { was: Float64Array | null }): boolean {
+  if (x.was?.length === sums) {
+    let i = 0;
+    while (i < sums && x.was[i] === sum[i]) i++;
+    if (i === sums) return true;
+  }
+  x.was = sum.slice(0, sums);
+  return false;
+}
+const shapes = new WeakMap<THREE.BufferGeometry, { id: number; was: Float64Array | null; rev: number; turn: number }>();
+const paints = new WeakMap<THREE.Material, { id: number; key: string; was: Float64Array | null; turn: number; shown: number; live: Record<string, { value: never }>; person: boolean; shine: string }>();
 const pictures = new WeakMap<THREE.Source, { id: number; v: number }>();
 let ids = 0;
 
@@ -292,20 +314,26 @@ function numbers(a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute | u
   for (let i = 0; i < a.count; i++) for (let c = 0; c < size; c++) to[i * size + c] = c < a.itemSize ? a.getComponent(i, c) : 1; // prettier-ignore
   return to;
 }
+type Versioned = { version?: number; data?: { version: number } } | null | undefined;
+const ver = (x: unknown) => add(x ? ((x as Versioned)!.version ?? (x as Versioned)!.data?.version ?? 0) : -1);
 /** 0 a surface, 1 dots, 2 a line, 3 loose lines, 4 a picture that faces you. */
 const split = new WeakSet<THREE.BufferGeometry>();
 function shape(g: THREE.BufferGeometry, kind: number, parts = false): number {
   // Cut in parts only for somebody with a paint for each: a plain box has six, and is one thing to draw.
+  let s = shapes.get(g);
+  if (s?.turn === turn && (!parts || split.has(g))) return s.id;
   if (parts) split.add(g);
   const p = g.attributes.position;
   if (!p) return 0;
-  const ver = (a: unknown) => { const x = a as { version?: number; data?: { version: number } } | null | undefined; return x ? (x.version ?? x.data?.version ?? 0) : -1; }; // prettier-ignore
   const a = g.attributes;
-  const key = `${ver(p)},${ver(a.normal)},${ver(a.uv)},${ver(a.look ?? a.color)},${ver(g.index)},${g.index?.count},${p.count},${split.has(g) ? g.groups.length : 0},${kind === 0 ? '' : g.drawRange.count},${ver(a.rest ?? a.glow ?? a.kind)},${ver(a.pdEdge)},${ver(a.pdCloth4)},${ver(a.pdPaint)},${ver(a.pdMask)}`; // prettier-ignore
-  let s = shapes.get(g);
-  if (s?.key === key) return s.id;
-  if (!s) shapes.set(g, (s = { id: ++ids, key }));
-  s.key = key;
+  sums = 0;
+  ver(p); ver(a.normal); ver(a.uv); ver(a.look ?? a.color); ver(g.index); // prettier-ignore
+  add(g.index?.count); add(p.count); add(split.has(g) ? g.groups.length : 0); add(kind === 0 ? 0 : g.drawRange.start + g.drawRange.count); // prettier-ignore
+  ver(a.rest ?? a.glow ?? a.kind); ver(a.pdEdge); ver(a.pdCloth4); ver(a.pdPaint); ver(a.pdMask); // prettier-ignore
+  if (!s) shapes.set(g, (s = { id: ++ids, was: null, rev: 0, turn }));
+  s.turn = turn;
+  if (asBefore(s)) return s.id;
+  s.rev++;
   const n = kind ? Math.min(p.count, g.drawRange.start + g.drawRange.count) : p.count;
   const at3 = numbers(p, 3)!;
   host().Shape(
@@ -367,6 +395,7 @@ function selfLight(glsl: string): number[] {
 }
 function paint(m: AnyMat): number {
   let p = paints.get(m);
+  if (p?.turn === turn) return p.shown;
   if (!p) {
     // What a material does beyond the usual is in the numbers it hands its shader.
     const s = { uniforms: {} as Record<string, { value: never }>, vertexShader: '#include <begin_vertex>', fragmentShader: '#include <emissivemap_fragment>' };
@@ -375,17 +404,33 @@ function paint(m: AnyMat): number {
     } catch {
       /* a shader nobody here needs */
     }
-    paints.set(m, (p = { id: ++ids, key: '', live: s.uniforms, person: /pdEdge|pdCloth4|pdMask|vDot/.test(s.vertexShader), shine: s.fragmentShader }));
+    paints.set(m, (p = { id: ++ids, key: '', was: null, turn, shown: 0, live: s.uniforms, person: /pdEdge|pdCloth4|pdMask|vDot/.test(s.vertexShader), shine: s.fragmentShader }));
   }
+  p.turn = turn;
   const live = p.live;
   if ('uBodyLight' in live) bodyLight = live.uBodyLight as unknown as { value: number };
-  const glow = m.emissive ? m.emissive.clone().multiplyScalar(m.emissiveIntensity ?? 1) : null;
+  const glow = m.emissive ?? null;
   const own = (m as { uniforms?: unknown }).uniforms;
   const own4 = own as Record<string, { value: THREE.Color }> | undefined;
   // The three painters of their own: the light a fire throws on the ground (1), and a cloud of dye (2). The sting of pepper
   // spray is on the lens (`collect`).
   const art = !own ? 0 : own4!.dark ? 2 : (m as unknown as { fragmentShader: string }).fragmentShader.includes('0.16, 0.012') ? 1 : -1;
   if (art < 0) return 0;
+  const map = m.map ? picture(m.map) : 0;
+  const shines = m.emissiveMap ? picture(m.emissiveMap) : 0;
+  const cloth = live.uPaint?.value ? picture(live.uPaint.value as THREE.Texture) : 0;
+  const eyes = 'eyeMotion' in live ? (live.eyeMotion!.value as unknown as THREE.Vector2) : null;
+  const on = m.map ?? m.emissiveMap ?? null;
+  if (on?.matrixAutoUpdate) on.updateMatrix();
+  sums = 0;
+  add(m.color?.r); add(m.color?.g); add(m.color?.b); add(m.opacity); add(m.transparent); // prettier-ignore
+  add(glow?.r); add(glow?.g); add(glow?.b); add(glow ? (m.emissiveIntensity ?? 1) : 0); // prettier-ignore
+  add(map); add(shines); add(cloth); add(eyes?.x); add(eyes?.y); // prettier-ignore
+  add(m.vertexColors); add(m.flatShading); add(m.side); add(m.blending); add(m.blendSrc as number); add(m.alphaTest); // prettier-ignore
+  add(m.depthWrite); add(m.depthTest); add(m.polygonOffset); add(m.polygonOffsetFactor); add(m.polygonOffsetUnits); add(m.fog); add(m.size); // prettier-ignore
+  if (on) for (let i = 0; i < 9; i++) add(on.matrix.elements[i]);
+  if (art === 2) for (const c of [own4!.dark!.value, own4!.light!.value]) { add(c.r); add(c.g); add(c.b); } // prettier-ignore
+  if (asBefore(p)) return (p.shown = p.id);
   const key = JSON.stringify({
     lit: !!glow,
     art,
@@ -394,13 +439,13 @@ function paint(m: AnyMat): number {
     // It only darkens what is there (the patches under feet).
     shade: m.blending === THREE.CustomBlending && m.blendSrc === THREE.ZeroFactor,
     c: m.color ? [m.color.r, m.color.g, m.color.b, m.transparent ? m.opacity : 1] : [1, 1, 1, m.opacity],
-    glow: glow ? [glow.r, glow.g, glow.b] : [0, 0, 0],
+    glow: glow ? glow.toArray().map((n) => n * (m.emissiveIntensity ?? 1)) : [0, 0, 0],
     // A light of its own in the colour of each corner: hands, and small models painted corner by corner.
     self: selfLight(p.shine),
-    map: m.map ? picture(m.map) : 0,
-    laid: laid(m.map ?? m.emissiveMap ?? null),
+    map,
+    laid: laid(on),
     // A screen or a lit window: the light it gives off is a picture too.
-    shines: m.emissiveMap ? picture(m.emissiveMap) : 0,
+    shines,
     corners: !!m.vertexColors,
     flat: !!m.flatShading,
     side: m.side,
@@ -414,11 +459,11 @@ function paint(m: AnyMat): number {
     size: art === 2 ? 1 : (m.size ?? 0),
     body: 'uBodyLight' in live,
     person: p.person,
-    cloth: live.uPaint?.value ? picture(live.uPaint.value as THREE.Texture) : 0,
-    eyes: 'eyeMotion' in live ? (live.eyeMotion!.value as THREE.Vector2).toArray() : null,
+    cloth,
+    eyes: eyes ? eyes.toArray() : null,
   });
   if (key !== p.key) host().Paint(p.id, (p.key = key));
-  return p.id;
+  return (p.shown = p.id);
 }
 
 const FLAGS = { shadow: 1, bend: 2, bones: 4, holes: 8, many: 16, tint: 32, marks: 64 };
@@ -439,6 +484,57 @@ function flock(o: THREE.Mesh, live: Record<string, { value: never }>, id: number
   push(11, shape(g, 0), id, o.castShadow ? 1 : 0, g.instanceCount);
   for (let i = 0; i < g.instanceCount; i++) push(g.attributes.iRow!.getX(i));
 }
+/**
+ * Something plain that has stood still for a few pictures is handed over once, and Unity keeps it until it changes or goes.
+ * Most of the town is like that, and so is most of the work of a picture.
+ */
+type Kept = { n: number; id: number; rev: number; paint: number; flags: number; order: number; many: number; at: Float64Array; still: number; turn: number; on: boolean }; // prettier-ignore
+const kept = new WeakMap<THREE.Object3D, Kept[]>();
+const standing: Kept[] = [];
+let keptN = 0;
+/** Handing a whole town over at once would hold up a picture. */
+let room = 0;
+const STILL = 4;
+/** True when Unity has it as it is now. Otherwise it goes in the list, `now` saying whether Unity should keep it. */
+function stands(o: THREE.Mesh, part: number, id: number, paintId: number, flags: number): 'has' | 'keep' | 'show' {
+  let all = kept.get(o);
+  if (!all) kept.set(o, (all = []));
+  const rev = shapes.get(o.geometry)!.rev;
+  const inst = o as unknown as THREE.InstancedMesh;
+  const many = flags & FLAGS.many ? inst.count + inst.instanceMatrix.version * 1e5 + (inst.instanceColor?.version ?? 0) * 1e10 : 0; // prettier-ignore
+  const e = o.matrixWorld.elements;
+  let k = all[part + 1];
+  if (!k) all[part + 1] = k = { n: ++keptN, id: 0, rev: 0, paint: 0, flags: 0, order: 0, many: 0, at: new Float64Array(16), still: 0, turn: 0, on: false }; // prettier-ignore
+  let same = k.turn === turn - 1 && k.id === id && k.rev === rev && k.paint === paintId && k.flags === flags && k.order === o.renderOrder && k.many === many; // prettier-ignore
+  for (let i = 0; same && i < 16; i++) same = k.at[i] === e[i];
+  k.turn = turn;
+  if (!same) {
+    [k.id, k.rev, k.paint, k.flags, k.order, k.many, k.still] = [id, rev, paintId, flags, o.renderOrder, many, 0];
+    for (let i = 0; i < 16; i++) k.at[i] = e[i]!;
+    if (k.on) gone(k);
+    return 'show';
+  }
+  if (k.on) return 'has';
+  if (++k.still < STILL || room <= 0) return 'show';
+  room -= flags & FLAGS.many ? inst.count : 1;
+  k.on = true;
+  standing.push(k);
+  push(12, k.n);
+  return 'keep';
+}
+function gone(k: Kept): void {
+  k.on = false;
+  push(13, k.n);
+}
+/** What was there in the last picture and is not in this one. */
+function leftovers(): void {
+  let n = 0;
+  for (const k of standing) {
+    if (k.on && k.turn !== turn) gone(k);
+    if (k.on) standing[n++] = k;
+  }
+  standing.length = n;
+}
 function item(o: THREE.Mesh, m: AnyMat, part: number, kind: number): void {
   if (!m || !m.visible || m.colorWrite === false || (m.transparent && m.opacity <= 0.001)) return;
   const id = paint(m);
@@ -454,7 +550,10 @@ function item(o: THREE.Mesh, m: AnyMat, part: number, kind: number): void {
   const n = Number((live.pdCount ?? live.dotN)?.value ?? 0);
   const marks = n > 0;
   const flags = (o.castShadow ? FLAGS.shadow : 0) | (live.uBendA ? FLAGS.bend : 0) | (skin ? FLAGS.bones : 0) | (nHoles ? FLAGS.holes : 0) | (many ? FLAGS.many : 0) | (many && inst.instanceColor ? FLAGS.tint : 0) | (marks ? FLAGS.marks : 0); // prettier-ignore
-  push(1, shape(kind === 4 ? (o as unknown as THREE.Sprite).geometry : o.geometry, kind, part >= 0), id, part, kind, flags, o.renderOrder); // prettier-ignore
+  const form = shape(kind === 4 ? (o as unknown as THREE.Sprite).geometry : o.geometry, kind, part >= 0);
+  if (!form) return;
+  if (kind !== 1 && kind !== 4 && !(flags & ~(FLAGS.shadow | FLAGS.many | FLAGS.tint)) && stands(o, part, form, id, flags) === 'has') return; // prettier-ignore
+  push(1, form, id, part, kind, flags, o.renderOrder);
   matrix(o.matrixWorld);
   if (flags & FLAGS.bend) {
     for (const u of [live.uBendA!, live.uBendB!, live.uBendC!]) push(...(u.value as THREE.Vector4).toArray());
@@ -517,6 +616,8 @@ function sky(o: THREE.Mesh): void {
 /** What the hooks of the browser's drawing ask of it. */
 const gl = { getRenderTarget: () => null, getDrawingBufferSize: (to: THREE.Vector2) => to.set(1280, 720) } as unknown as THREE.WebGLRenderer; // prettier-ignore
 function collect(v: WorldViews): number {
+  turn++;
+  room = 600;
   v.scene.onBeforeRender(gl, v.scene, v.camera, null as never, null as never, null as never);
   skySeen = false;
   const fog = v.scene.fog as THREE.FogExp2 | null;
@@ -554,6 +655,7 @@ function collect(v: WorldViews): number {
     for (const c of o.children) walk(c);
   };
   walk(v.scene);
+  leftovers();
   if (!skySeen) plainSky(v);
   push(7, bodyLight.value);
   push(0);
