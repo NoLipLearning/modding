@@ -145,6 +145,7 @@ import {
 import { voiceShiftLine } from './audio/shiftRadio';
 import { carSounds } from './audio/carAudio';
 import { drawPlayHud, type HudState } from './hud/hud';
+import { solidsOf } from './render/ceilings';
 import { bagShot } from './render/lights';
 import { pelletShots } from './render/pellets';
 import { HIT_MARK_S, type HitMark } from './hud/hitDir';
@@ -265,6 +266,7 @@ export function createPlay(d: PlayDeps) {
     () => d.views.level.root,
     () => (world ? levelGeometry(world.level).colliders : []),
     () => d.views.camera.position,
+    () => (world ? solidsOf(world.level) : []),
   );
   let world: World | null = null;
   let seen = 0;

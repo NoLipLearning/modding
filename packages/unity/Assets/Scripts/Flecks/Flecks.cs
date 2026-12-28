@@ -154,6 +154,15 @@ namespace PaidLeave
             return hit;
         }
 
+        public bool Within(Vector3 p)
+        {
+            foreach (var i in wide) if (In(boxes[i])) return true;
+            if (cells.TryGetValue(((int)MathF.Floor(p.X / Cell), (int)MathF.Floor(p.Z / Cell)), out var near)) foreach (var i in near) if (In(boxes[i])) return true;
+            return false;
+
+            bool In(in Box x) => p.X > x.min.X && p.X < x.max.X && p.Y > x.min.Y && p.Y < x.max.Y && p.Z > x.min.Z && p.Z < x.max.Z;
+        }
+
         /// How far something round has to go to be clear of what stands here. Zero where its middle is inside something.
         public Vector3 Held(Vector3 p, float r)
         {

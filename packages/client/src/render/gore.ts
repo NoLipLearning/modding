@@ -99,6 +99,8 @@ export function createGore(
   /** The level's solid boxes (walls, cars), for torn lumps to land on and slide down. */
   boxes: () => readonly LumpBox[] = () => [],
   eye: () => THREE.Vector3 | null = () => null,
+  /** The same with the ceilings, for what flies off and for smoke. */
+  solids: () => readonly LumpBox[] = boxes,
 ): Gore {
   const lens = createLensDrops(amount);
   const threads = createFabricFlecks(scene);
@@ -210,7 +212,7 @@ export function createGore(
     const wall = root && probe(root, p, dir);
     return wall && Math.abs(wall.normal.y) < 0.5 ? wall.point : null;
   });
-  const impacts = createImpacts(scene, levelRoot, boxes);
+  const impacts = createImpacts(scene, levelRoot, solids);
   // The dots are for whoever has nobody else to throw the blood.
   if (!impacts.blood) scene.add(points);
   /** When the last thing happened and how often it has bled since: the dice for the drops, the same for a friend who joined late. */

@@ -13,15 +13,15 @@ export type BillowHost = {
   Water(max: number): number;
   Seats(seats: Float32Array): number;
   Clear(pool: number): void;
-  Seen(pool: number): void;
-  StepSmoke(pool: number, dt: number, fresh: Float32Array | null, water: Float32Array | null): number;
-  StepWater(pool: number, dt: number, fresh: Float32Array | null, into: Float32Array): number;
+  /** Three lists that both sides keep: what is new, what came down, and what is in the picture. */
+  Share(given: Float32Array, back: Float32Array, shown: Float32Array): void;
+  /** `many`, `water`: how many numbers of each stand in `given`, one after the other. */
+  StepSmoke(pool: number, dt: number, many: number, water: number): number;
+  StepWater(pool: number, dt: number, many: number): number;
   /** Whether it draws the flame out of a gun too (not with --old-flash). */
   Muzzles: boolean;
   Shot(about: Float32Array): void;
   StepShots(dt: number): number;
-  SeenMuzzles(): void;
-  Burn(seats: number, t: number, size: number, to: Float32Array, water: Float32Array | null): void;
 };
 
 /** As in Billows.cs. */
@@ -38,8 +38,21 @@ function stand(name: string, seen: (o: THREE.Object3D) => void): THREE.Instanced
   return mesh;
 }
 
-const water = (cuts: readonly Cut[]) =>
-  cuts.length ? new Float32Array(cuts.flatMap((c) => [c.ax, c.ay, c.az, c.bx, c.by, c.bz, c.r])) : null;
+/** The water, into `to` from `at` on; how many numbers that is. */
+function water(cuts: readonly Cut[], to: Float32Array, at: number): number {
+  const from = at;
+  for (const c of cuts) {
+    if (at + 7 > to.length) break;
+    to[at++] = c.ax;
+    to[at++] = c.ay;
+    to[at++] = c.az;
+    to[at++] = c.bx;
+    to[at++] = c.by;
+    to[at++] = c.bz;
+    to[at++] = c.r;
+  }
+  return at - from;
+}
 
 /** What came in since the last step, in one list, so there is one call a picture and not one for each. */
 function inbox(max: number, wide: number) {
@@ -48,7 +61,11 @@ function inbox(max: number, wide: number) {
   return {
     many: () => n,
     put: (...v: number[]) => all.set(v, n++ * wide),
-    take: () => (n ? all.slice(0, n * wide) : null),
+    /** All of it into `to`; how many numbers that is. */
+    take(to: Float32Array) {
+      if (n) to.set(n < max ? all.subarray(0, n * wide) : all);
+      return n * wide;
+    },
     clear: () => void (n = 0),
   };
 }
@@ -56,12 +73,28 @@ function inbox(max: number, wide: number) {
 /** `place`: tells C# what stands fast here, if it does not know yet. */
 export function billows(h: BillowHost, place: () => void): void {
   const c = new THREE.Color();
+  // Never a new list for a picture: C# would leave them all to the garbage collector, and it stops the game to clear them.
+  const [given, back, shown] = [new Float32Array(16384), new Float32Array(4096), new Float32Array(32768)];
+  h.Share(given, back, shown);
+  /** Room for `n` more numbers in what is in this picture, or -1. C# sets the first one back to 0 once it has drawn. */
+  const more = (n: number) => {
+    const at = shown[0]! + 1;
+    if (at + n > shown.length) return -1;
+    if (at === 1) through = null;
+    shown[0] = at + n - 1;
+    return at;
+  };
+  const seen = (pool: number) => {
+    const at = more(2);
+    if (at > 0) shown.set([1, pool], at);
+  };
+  let through: readonly Cut[] | null = null;
   elsewhere.puffs = (max) => {
     const pool = h.Smoke(max);
     const box = inbox(max, PUFF);
     let n = 0;
     return {
-      mesh: stand('smokePuffs', () => n && h.Seen(pool)),
+      mesh: stand('smokePuffs', () => n && seen(pool)),
       add(x, y, z, { up = 0.6, vx = 0, vz = 0, r = 0.25, grow = 1.4, life = 6, color = 0xd8dadc }) {
         if (n + box.many() >= max) return;
         c.set(color);
@@ -70,7 +103,8 @@ export function billows(h: BillowHost, place: () => void): void {
       update(dt, _eye, cuts = []) {
         if (!n && !box.many()) return;
         place();
-        n = h.StepSmoke(pool, dt, box.take(), water(cuts));
+        const many = box.take(given);
+        n = h.StepSmoke(pool, dt, many, water(cuts, given, many));
         box.clear();
       },
       clear() {
@@ -84,20 +118,19 @@ export function billows(h: BillowHost, place: () => void): void {
   elsewhere.drops = (max, landed) => {
     const pool = h.Water(max);
     const box = inbox(max, DROP);
-    const down = new Float32Array(1 + max * 4);
     let n = 0;
     const put = (...v: number[]) => void (n + box.many() < max && box.put(...v));
     return {
-      mesh: stand('waterDrops', () => n && h.Seen(pool)),
+      mesh: stand('waterDrops', () => n && seen(pool)),
       put,
       update(dt) {
         if (!n && !box.many()) return;
         place();
-        n = h.StepWater(pool, dt, box.take(), down);
+        n = h.StepWater(pool, dt, box.take(given));
         box.clear();
         // Each may throw up new ones: those go with the next picture.
-        for (let i = 0; i < down[0]!; i++)
-          landed(down[1 + i * 4]!, down[2 + i * 4]!, down[3 + i * 4]!, down[4 + i * 4]!);
+        for (let i = 1; i < 1 + back[0]! * 4; i += 4)
+          landed(back[i]!, back[i + 1]!, back[i + 2]!, back[i + 3]!);
       },
       clear() {
         n = 0;
@@ -111,7 +144,10 @@ export function billows(h: BillowHost, place: () => void): void {
     elsewhere.muzzle = () => {
       let n = 0;
       return {
-        mesh: stand('muzzle', () => n && h.SeenMuzzles()),
+        mesh: stand('muzzle', () => {
+          const at = n ? more(1) : -1;
+          if (at > 0) shown[at] = 2;
+        }),
         shot(p, { dir, gun, t }) {
           place();
           n = 1;
@@ -128,10 +164,29 @@ export function billows(h: BillowHost, place: () => void): void {
     let id = known.get(key);
     if (id === undefined) known.set(key, (id = h.Seats(new Float32Array(flat))));
     let now: [number, number, readonly Cut[]] = [0, 0, []];
+    const put = (at: number, o: THREE.Object3D, t: number, size: number) => {
+      shown[at] = 4;
+      shown[at + 1] = id;
+      shown[at + 2] = t;
+      shown[at + 3] = size;
+      shown.set(o.matrixWorld.elements, at + 4);
+    };
     return {
       mesh: stand(`${name}:lumps`, (o) => {
-        if (now[1] > 0.01)
-          h.Burn(id, now[0], now[1], new Float32Array(o.matrixWorld.elements), water(now[2]));
+        const [t, size, cuts] = now;
+        if (size <= 0.01) return;
+        const at = more(20);
+        if (at < 0) return;
+        // The water first, once for all the fires it goes through.
+        if (through !== cuts) {
+          through = cuts;
+          const wet = water(cuts, shown, at + 2);
+          shown[at] = 3;
+          shown[at + 1] = wet;
+          shown[0] = at + 1 + wet;
+          const fire = more(20);
+          if (fire > 0) put(fire, o, t, size);
+        } else put(at, o, t, size);
       }),
       draw: (t, size, cuts) => void (now = [t, size, cuts]),
     };

@@ -15,6 +15,8 @@ namespace PaidLeave
             // A handful of balls run together, like a cloud in a comic.
             var balls = new Vector4[] { new(0, 0, 0, 0.66f), new(0.52f, -0.08f, 0.12f, 0.44f), new(-0.5f, -0.02f, 0.2f, 0.46f), new(0.08f, -0.12f, -0.52f, 0.46f), new(-0.12f, 0.42f, -0.08f, 0.46f), new(0.26f, 0.24f, 0.42f, 0.4f), new(-0.16f, -0.3f, 0.44f, 0.4f) };
             var cloud = Join(Array.ConvertAll(balls, b => Round(2, p => new Vector3(b.X, b.Y, b.Z) + p * b.W)));
+            // The light falls on it as on one soft thing, not on seven balls: each corner looks half its own way and half away from the middle.
+            for (var i = 0; i < cloud.n.Length; i++) cloud.n[i] = Vector3.Normalize(cloud.n[i] * 0.45f + Vector3.Normalize(cloud.at[i]) * 0.55f);
             // A ball of fire: lumpy, and drawn up to a lick at the top.
             var lick = Round(3, p =>
             {

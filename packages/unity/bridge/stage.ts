@@ -11,6 +11,7 @@ import { levelGeometry, type SimEvent } from '@ci/shared';
 import { LENS_K, type PostParams } from '../../client/src/render/bodycamPass';
 import { renderTime } from '../../client/src/render/timeOfDay';
 import { createWorldViews, woundedBody, type WorldViews } from '../../client/src/views';
+import { solidsOf } from '../../client/src/render/ceilings';
 import { createGore, type Gore } from '../../client/src/render/gore';
 import { createChestRig, type ChestRig } from '../../client/src/render/viewmodel';
 import { createTaserScene, type TaserScene } from '../../client/src/taserScene';
@@ -77,7 +78,7 @@ export function open(w: World): void {
     views = createWorldViews(w.level, 8);
     level = w.level.id;
     const v = views;
-    gore = createGore(v.scene, () => 1, () => v.level.root, () => (world ? levelGeometry(world.level).colliders : []), () => v.camera.position); // prettier-ignore
+    gore = createGore(v.scene, () => 1, () => v.level.root, () => (world ? levelGeometry(world.level).colliders : []), () => v.camera.position, () => (world ? solidsOf(world.level) : [])); // prettier-ignore
     chest = createChestRig(v.camera);
     tasers = createTaserScene(v, chest);
     mist = createSprayMist(v.scene, v.camera);

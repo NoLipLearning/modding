@@ -109,7 +109,7 @@ static class Check
             // It lights up, and everything the picture gets is a number.
             var fire = f.Seats(new[] { 0f, 0, 0, 1, 0.5f, 0, 0, 0.8f });
             f.Seen(smoke);
-            f.Burn(fire, 7.3f, 1, new[] { 0f, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, over.X, over.Y - 1.5f, over.Z, 1 }, null);
+            f.Burn(fire, 7.3f, 1, new[] { 0f, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, over.X, over.Y - 1.5f, over.Z, 1 });
             f.Draw(new Vector3(0, 90, 0));
             Must(f.Many[Billows.Cloud] == f.Count(smoke) && f.Many[Billows.Lick] > 10 && f.Many[Billows.Ball] > 5, "smoke or fire is not in the picture");
             Must(Enumerable.Range(0, 3).All(s => f.Lumps[s].Take(f.Many[s]).All(l => float.IsFinite(Vector4.Dot(l.x + l.y + l.z, Vector4.One)))), "a lump lies nowhere");
@@ -232,7 +232,7 @@ static class Check
             h.StepSmoke(sm, 1 / 60f, new[] { o.X, o.Y, o.Z, 0, 2.3f, 0, 0.4f, 1.6f, 5, 0.1f, 0.1f, 0.1f }, null);
             h.StepWater(wa, 1 / 60f, Enumerable.Range(0, 8).SelectMany(k => new[] { o.X, o.Y + 1, o.Z, s.n.X * 5, 3 + k * 0.2f, s.n.Z * 5, 0.04f, 9, 0 }).ToArray(), new List<float>());
             h.Seen(sm); h.Seen(wa);
-            for (var k = 0; k < 4; k++) h.Burn(seats, i / 60f + k, 1, new[] { 1f, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, o.X, 0, o.Z, 1 }, null);
+            for (var k = 0; k < 4; k++) h.Burn(seats, i / 60f + k, 1, new[] { 1f, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, o.X, 0, o.Z, 1 });
             h.Draw(Vector3.Zero);
             if (i > 300) times.Add((Stopwatch.GetTimestamp() - from) * 1000d / Stopwatch.Frequency);
         }

@@ -7,23 +7,23 @@ Shader "PaidLeave/Billow"
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry" }
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-        // Three rows of where each lies; its colour and what it is (0 smoke, 1 fire, 2 water); its seed, its age, how much a fire lights it.
-        float4 _RowX[64], _RowY[64], _RowZ[64], _Tint[64], _More[64];
+        // Five for each lump: three rows of where it lies; its colour and what it is (0 smoke, 1 fire, 2 water); its seed, its age, how much a fire lights it.
+        float4 _Lumps[320];
         struct In { float3 at : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; };
         struct Mid { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float4 c : TEXCOORD2; float heat : TEXCOORD3; };
         Mid Put(In i)
         {
             Mid o;
             int k = (int)(i.uv.x + 0.5);
-            float4 m = _More[k];
-            o.c = _Tint[k];
+            float4 rx = _Lumps[k * 5], ry = _Lumps[k * 5 + 1], rz = _Lumps[k * 5 + 2], m = _Lumps[k * 5 + 4];
+            o.c = _Lumps[k * 5 + 3];
             o.heat = m.z;
             // Every ball of a cloud swells and shrinks in its own time, so it rolls; a flame ripples upwards.
             float3 p = i.at;
             if (o.c.w < 0.5) p += i.n * 0.055 * sin(m.x + i.uv.y * 2.4 + m.y * 1.6);
             else if (o.c.w < 1.5) p += i.n * 0.035 * sin(i.at.y * 9 - m.y * 9 + m.x);
-            float3 x = float3(_RowX[k].x, _RowY[k].x, _RowZ[k].x), y = float3(_RowX[k].y, _RowY[k].y, _RowZ[k].y), z = float3(_RowX[k].z, _RowY[k].z, _RowZ[k].z);
-            o.ws = x * p.x + y * p.y + z * p.z + float3(_RowX[k].w, _RowY[k].w, _RowZ[k].w);
+            float3 x = float3(rx.x, ry.x, rz.x), y = float3(rx.y, ry.y, rz.y), z = float3(rx.z, ry.z, rz.z);
+            o.ws = x * p.x + y * p.y + z * p.z + float3(rx.w, ry.w, rz.w);
             // Right for a lump that is wider than it is high, too.
             o.n = cross(y, z) * i.n.x + cross(z, x) * i.n.y + cross(x, y) * i.n.z;
             o.cs = TransformWorldToHClip(o.ws);
@@ -42,12 +42,15 @@ Shader "PaidLeave/Billow"
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             float4 _HemiSky, _HemiGround, _Haze, _TorchAt; // as in Paint.shader
-            float3 Lamp(Light l, float3 n)
+            float3 Lamp(Light l, float3 n, bool soft)
             {
                 float x = dot(n, l.direction) * 0.5 + 0.5;
                 float s = x < 0.3333 ? 0.0863 : (x < 0.6667 ? 0.549 : 0.8235);
+                // The same three steps on smoke, but they run into each other: no hard line across a cloud.
+                if (soft) s = 0.0863 + 0.4627 * smoothstep(0.18, 0.48, x) + 0.2745 * smoothstep(0.5, 0.84, x);
                 return l.color * (s * l.distanceAttenuation * l.shadowAttenuation);
             }
             float4 Paint(Mid i) : SV_Target
@@ -58,9 +61,9 @@ Shader "PaidLeave/Billow"
                 float3 n = normalize(i.n + float3(0, 1e-9, 0));
                 float3 sum = lerp(_HemiGround.rgb, _HemiSky.rgb, n.y * 0.5 + 0.5);
                 #if defined(_MAIN_LIGHT_SHADOWS) || defined(_MAIN_LIGHT_SHADOWS_CASCADE)
-                sum += Lamp(GetMainLight(TransformWorldToShadowCoord(i.ws)), n);
+                sum += Lamp(GetMainLight(TransformWorldToShadowCoord(i.ws)), n, i.c.w < 0.5);
                 #else
-                sum += Lamp(GetMainLight(), n);
+                sum += Lamp(GetMainLight(), n, i.c.w < 0.5);
                 #endif
                 #if defined(_ADDITIONAL_LIGHTS)
                 InputData inputData = (InputData)0;
@@ -77,7 +80,7 @@ Shader "PaidLeave/Billow"
                     float3 gap = _AdditionalLightsPosition[lightIndex].xyz - _TorchAt.xyz;
                     if (dot(gap, gap) < 0.0004) l.distanceAttenuation *= pow(max(away, 0.1), _TorchAt.w);
                     #endif
-                    sum += Lamp(l, n);
+                    sum += Lamp(l, n, i.c.w < 0.5);
                 LIGHT_LOOP_END
                 #endif
                 float3 lit = i.c.rgb * sum / PI;
@@ -86,7 +89,7 @@ Shader "PaidLeave/Billow"
                     // Smoke's own faint light (0x2c2e32), and the fire under it in two steps.
                     lit += float3(0.0252, 0.0273, 0.0319);
                     float below = saturate(i.heat) * saturate(0.55 - n.y * 0.6);
-                    lit += float3(1, 0.24, 0.03) * (below > 0.45 ? 0.19 : (below > 0.16 ? 0.065 : 0));
+                    lit += float3(1, 0.24, 0.03) * (0.065 * smoothstep(0.1, 0.22, below) + 0.125 * smoothstep(0.36, 0.54, below));
                 }
                 return float4(lerp(lit, _Haze.rgb, f), 1);
             }
