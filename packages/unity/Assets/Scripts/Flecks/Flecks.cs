@@ -1,0 +1,468 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+
+namespace PaidLeave
+{
+    /// Small things that fly when something is hit: chips, splinters, flakes of paint, broken glass, sparks and dust.
+    /// For the eye only: the rules never ask where a chip lies. No Unity types in here, so it is checked without Unity
+    /// (tools/unity/flecks). Everything is in the numbers of the rules (left and right swapped back when it is drawn).
+    ///
+    /// Every throw rolls its own dice from the hit itself and moves in steps of one length, so the same shot throws the same
+    /// pieces to the same places on every computer, at any number of pictures a second, live or in the replay.
+    public sealed class Flecks
+    {
+        public const float Tick = 1 / 120f;
+        /// Pieces that stay lying about, and those of a moment. The oldest make room.
+        public const int Pieces = 1400, Puffs = 260, Sparks = 260;
+        /// What was hit, as bridge/flecks.ts counts them.
+        public const int Wall = 0, Wood = 1, Prop = 2, Plant = 3, Ground = 4, Car = 5, Metal = 6, Tyre = 7, Glass = 8;
+
+        struct Piece
+        {
+            public Vector3 at, v, spin, size, color;
+            public Quaternion turn, from, to;
+            /// 0 nothing, 1 flying, 2 coming to lie flat, 3 lying there.
+            public byte now;
+            public byte hits, shape;
+            public float age, life, bounce, y0, y1;
+            public int floor;
+        }
+        struct Puff { public Vector3 at, v, color, n; public float age, life, r0, r1, thick, turn, spin, seed, off; }
+        struct Spark { public Vector3 at, v; public float age, life, wide; public int floor; }
+        struct Box { public Vector3 min, max; }
+
+        readonly Piece[] pieces = new Piece[Pieces];
+        readonly Puff[] puffs = new Puff[Puffs];
+        readonly Spark[] sparks = new Spark[Sparks];
+        int piece, puff, spark, used;
+        float left;
+        /// Pieces still moving; clouds and sparks in the air; whether the pieces look different from the last picture.
+        public int Moving { get; private set; }
+        public int InAir { get; private set; }
+        public bool Changed = true;
+        public int Count => used;
+
+        // ---- The place ----
+
+        const float Cell = 2;
+        Box[] boxes = Array.Empty<Box>();
+        readonly Dictionary<(int, int), List<int>> cells = new();
+        readonly List<int> wide = new();
+        /// Heights round a hit on a hill: where it starts, how far apart, how many a side, then the heights.
+        readonly List<float[]> floors = new();
+
+        /// What stands fast here: six numbers for each box, its middle and half sizes.
+        public void Place(float[] f)
+        {
+            boxes = new Box[f.Length / 6];
+            cells.Clear();
+            wide.Clear();
+            for (var i = 0; i < boxes.Length; i++)
+            {
+                var (mid, half) = (new Vector3(f[i * 6], f[i * 6 + 1], f[i * 6 + 2]), new Vector3(f[i * 6 + 3], f[i * 6 + 4], f[i * 6 + 5]));
+                boxes[i] = new Box { min = mid - half, max = mid + half };
+                // A little larger, so that whatever is near it needs to look in one cell only.
+                int At(float v) => (int)MathF.Floor(v / Cell);
+                var (x0, x1, z0, z1) = (At(mid.X - half.X - 0.25f), At(mid.X + half.X + 0.25f), At(mid.Z - half.Z - 0.25f), At(mid.Z + half.Z + 0.25f));
+                if ((x1 - x0 + 1L) * (z1 - z0 + 1L) > 900) { wide.Add(i); continue; }
+                for (var x = x0; x <= x1; x++)
+                    for (var z = z0; z <= z1; z++)
+                    {
+                        if (!cells.TryGetValue((x, z), out var all)) cells[(x, z)] = all = new List<int>();
+                        all.Add(i);
+                    }
+            }
+        }
+
+        float Floor(int which, float x, float z)
+        {
+            if (which < 0) return 0;
+            var f = floors[which];
+            var n = (int)f[3];
+            var (u, v) = (Math.Clamp((x - f[0]) / f[2], 0, n - 1.001f), Math.Clamp((z - f[1]) / f[2], 0, n - 1.001f));
+            var (i, j) = ((int)u, (int)v);
+            (u, v) = (u - i, v - j);
+            float H(int a, int b) => f[4 + b * n + a];
+            return (H(i, j) * (1 - u) + H(i + 1, j) * u) * (1 - v) + (H(i, j + 1) * (1 - u) + H(i + 1, j + 1) * u) * v;
+        }
+
+        /// The first side of a box on the way from `a` to `b`. What starts inside a box passes out of it freely.
+        bool Side(Vector3 a, Vector3 b, ref float t, ref Vector3 n)
+        {
+            var found = false;
+            var d = b - a;
+            void Look(int i, ref float t, ref Vector3 n)
+            {
+                ref var x = ref boxes[i];
+                float into = float.NegativeInfinity, out_ = float.PositiveInfinity;
+                var face = Vector3.Zero;
+                for (var k = 0; k < 3; k++)
+                {
+                    var (p, q, lo, hi) = k == 0 ? (a.X, d.X, x.min.X, x.max.X) : k == 1 ? (a.Y, d.Y, x.min.Y, x.max.Y) : (a.Z, d.Z, x.min.Z, x.max.Z);
+                    if (MathF.Abs(q) < 1e-9f) { if (p <= lo || p >= hi) return; continue; }
+                    var (t0, t1) = ((lo - p) / q, (hi - p) / q);
+                    if (t0 > t1) (t0, t1) = (t1, t0);
+                    if (t0 > into) (into, face) = (t0, (k == 0 ? Vector3.UnitX : k == 1 ? Vector3.UnitY : Vector3.UnitZ) * -MathF.Sign(q));
+                    out_ = MathF.Min(out_, t1);
+                    if (into >= out_) return;
+                }
+                if (into < 0 || into > t) return;
+                (t, n, found) = (into, face, true);
+            }
+            foreach (var i in wide) Look(i, ref t, ref n);
+            if (cells.TryGetValue(((int)MathF.Floor(a.X / Cell), (int)MathF.Floor(a.Z / Cell)), out var near)) foreach (var i in near) Look(i, ref t, ref n);
+            return found;
+        }
+
+        /// Out by the nearest side of whatever this place is just inside of: a corner between two things, the edge of a window.
+        Vector3 Free(Vector3 p)
+        {
+            for (var again = 0; again < 3; again++)
+            {
+                var from = p;
+                foreach (var i in wide) Push(ref p, boxes[i]);
+                if (cells.TryGetValue(((int)MathF.Floor(p.X / Cell), (int)MathF.Floor(p.Z / Cell)), out var near)) foreach (var i in near) Push(ref p, boxes[i]);
+                if (p == from) break;
+            }
+            return p;
+
+            static void Push(ref Vector3 p, Box x)
+            {
+                if (p.X <= x.min.X || p.X >= x.max.X || p.Y <= x.min.Y || p.Y >= x.max.Y || p.Z <= x.min.Z || p.Z >= x.max.Z) return;
+                var (best, to) = (0.3f, p);
+                void Try(float far, Vector3 there) { if (far < best) (best, to) = (far, there); }
+                Try(p.X - x.min.X, new(x.min.X - 0.002f, p.Y, p.Z));
+                Try(x.max.X - p.X, new(x.max.X + 0.002f, p.Y, p.Z));
+                Try(p.Z - x.min.Z, new(p.X, p.Y, x.min.Z - 0.002f));
+                Try(x.max.Z - p.Z, new(p.X, p.Y, x.max.Z + 0.002f));
+                Try(x.max.Y - p.Y, new(p.X, x.max.Y + 0.002f, p.Z));
+                p = to;
+            }
+        }
+
+        // ---- Something is hit ----
+
+        /// Dice of its own for every throw (mulberry32, as in the browser's rng).
+        struct Dice
+        {
+            uint a;
+            public Dice(uint seed) => a = seed;
+            public float Roll()
+            {
+                unchecked
+                {
+                    a += 0x6D2B79F5;
+                    var t = (a ^ (a >> 15)) * (1 | a);
+                    t = (t + (t ^ (t >> 7)) * (61 | t)) ^ t;
+                    return ((t ^ (t >> 14)) >> 8) / 16777216f;
+                }
+            }
+            /// From -1 to 1.
+            public float Both() => Roll() * 2 - 1;
+            public Vector3 Ball() { var (x, y, z) = (Both(), Both(), Both()); return new(x, y, z); }
+        }
+
+        /// `colours`: three numbers each, in light. `pane`: the six corners of a window that comes down, or null.
+        /// `floor`: heights round about, or null where it is flat. `fly` false: everything lies where it would have ended up.
+        public void Hit(uint seed, Vector3 at, Vector3 n, int many, float speed, float size, bool fly, int what, float[] colours, float[] pane, float[] floor)
+        {
+            var d = new Dice(seed);
+            var level = -1;
+            if (floor != null) { level = floors.Count; floors.Add(floor); }
+            var first = piece;
+            // A whole window has a lot more pieces in it than the browser could afford.
+            var stay = pane != null ? many * 4 : what == Glass ? many * 2 : many;
+            for (var i = 0; i < stay; i++) Throw(ref d, at, n, speed, size, what, colours, pane, level, 0);
+            if (!fly)
+            {
+                // Not watched: straight to where it all ends up, by the very same way.
+                for (var i = first; i < piece; i++) { ref var p = ref pieces[i % Pieces]; for (var k = 0; k < 1200 && p.now != 3; k++) Move(ref p); }
+                Changed = true;
+                return;
+            }
+            // Grit that is gone again before anybody looks for it.
+            for (var i = 0; i < many; i++) Throw(ref d, at, n, speed * 1.5f, size * 0.38f, what, colours, pane, level, 0.5f + d.Roll() * 0.7f);
+            if (what is Prop or Car or Metal)
+                for (var i = 0; i < (what == Metal ? 14 : 10); i++)
+                {
+                    var away = Out(n * (2 + d.Roll() * 5) + d.Ball() * 2.8f + Vector3.UnitY * d.Roll() * 1.6f, n);
+                    sparks[spark++ % Sparks] = new Spark { at = at + n * 0.02f, v = away, life = 0.14f + d.Roll() * d.Roll() * 0.55f, wide = 0.0035f + d.Roll() * 0.004f, floor = level };
+                }
+            InAir++;
+        }
+
+        void Throw(ref Dice d, Vector3 at, Vector3 n, float speed, float size, int what, float[] colours, float[] pane, int level, float life)
+        {
+            var p = new Piece { now = 1, floor = level, life = life };
+            var hard = speed * (0.35f + d.Roll() * 0.9f);
+            p.v = n * hard + new Vector3(d.Both() * 0.45f, (d.Roll() - 0.2f) * 0.9f, d.Both() * 0.45f) * speed + Vector3.UnitY * 0.5f;
+            var jitter = d.Ball() * 0.025f;
+            if (pane != null)
+            {
+                // It breaks where it stands: each piece starts at its own spot of the window and mostly drops.
+                var tri = d.Roll() < 0.5f ? 0 : 9;
+                var (u, v) = (d.Roll(), d.Roll());
+                if (u + v > 1) (u, v) = (1 - u, 1 - v);
+                Vector3 C(int k) => new(pane[tri + k * 3], pane[tri + k * 3 + 1], pane[tri + k * 3 + 2]);
+                at = C(0) + (C(1) - C(0)) * u + (C(2) - C(0)) * v;
+                p.v = n * (hard * 0.45f) + d.Ball() * 0.5f;
+            }
+            // Out of the surface, never into it.
+            p.at = at + Out(jitter, n) + n * 0.004f;
+            p.v = Out(p.v, n);
+            p.at = Free(p.at);
+            p.at.Y = MathF.Max(p.at.Y, Floor(level, p.at.X, p.at.Z) + 0.012f);
+            var s = (0.55f + d.Roll() * 1.35f) * size * 0.027f;
+            var flat = what == Glass;
+            p.size = what switch
+            {
+                Glass => new(s * (0.8f + d.Roll() * 0.8f), 0.0022f, s * (0.8f + d.Roll() * 1.1f)),
+                Wood => new(s * 0.32f, s * 0.22f, s * (1.3f + d.Roll() * 1.6f)),
+                Car or Plant => new(s, s * 0.14f, s * (0.7f + d.Roll() * 0.7f)),
+                _ => new(s, s * (0.45f + d.Roll() * 0.4f), s * (0.7f + d.Roll() * 0.6f)),
+            };
+            p.shape = (byte)(d.Roll() * Shapes.Length);
+            p.bounce = flat ? 0.18f + d.Roll() * 0.2f : what == Plant ? 0.05f : what == Tyre ? 0.5f : 0.22f + d.Roll() * 0.25f;
+            p.turn = Quaternion.Normalize(new(d.Both(), d.Both(), d.Both(), d.Both() + 0.01f));
+            p.spin = d.Ball() * (what == Plant ? 5 : 16);
+            var c = Math.Min((int)(d.Roll() * (colours.Length / 3)), colours.Length / 3 - 1) * 3;
+            p.color = new Vector3(colours[c], colours[c + 1], colours[c + 2]) * (0.85f + d.Roll() * 0.3f);
+            pieces[piece++ % Pieces] = p;
+            used = Math.Min(Pieces, used + 1);
+            Moving++;
+        }
+
+        /// Dust off a surface: a few quick puffs straight out, and a cloud that hangs there and thins away.
+        public void Dust(uint seed, Vector3 at, Vector3 n, int many, Vector3 color)
+        {
+            var d = new Dice(seed);
+            // Ground to powder it is paler than the thing itself.
+            var pale = Vector3.Lerp(color, new Vector3(0.9f), 0.3f);
+            for (var i = 0; i < many * 3 + 2; i++)
+            {
+                var quick = i < many * 2;
+                var p = new Puff
+                {
+                    n = n, off = Vector3.Dot(at, n),
+                    r0 = 0.025f + d.Roll() * 0.03f, r1 = quick ? 0.12f + d.Roll() * 0.1f : 0.24f + d.Roll() * 0.18f,
+                    life = quick ? 0.45f + d.Roll() * 0.5f : 1.1f + d.Roll() * 1.3f, thick = quick ? 0.95f : 0.7f,
+                    turn = d.Roll() * 6.28f, spin = d.Both() * 0.7f, seed = d.Roll(), color = pale * (0.9f + d.Roll() * 0.2f),
+                };
+                p.at = at + n * 0.05f + d.Ball() * 0.03f;
+                p.v = n * (quick ? 1.8f + d.Roll() * 2.6f : 0.5f + d.Roll() * 0.6f) + d.Ball() * (quick ? 0.7f : 0.35f) + Vector3.UnitY * (0.1f + d.Roll() * 0.3f);
+                puffs[puff++ % Puffs] = p;
+            }
+            InAir++;
+        }
+
+        public void Reset()
+        {
+            Array.Clear(pieces, 0, Pieces);
+            Array.Clear(puffs, 0, Puffs);
+            Array.Clear(sparks, 0, Sparks);
+            floors.Clear();
+            (piece, puff, spark, used, left, Moving, InAir, Changed) = (0, 0, 0, 0, 0, 0, 0, true);
+        }
+
+        // ---- Time goes on ----
+
+        public void Step(float dt)
+        {
+            if (Moving == 0 && InAir == 0) { left = 0; return; }
+            for (left += MathF.Min(dt, 0.25f); left >= Tick; left -= Tick)
+            {
+                if (Moving > 0)
+                {
+                    Changed = true;
+                    Moving = 0;
+                    for (var i = 0; i < used; i++) if (pieces[i].now is 1 or 2) { Move(ref pieces[i]); if (pieces[i].now is 1 or 2) Moving++; }
+                }
+                InAir = 0;
+                for (var i = 0; i < Sparks; i++)
+                {
+                    ref var s = ref sparks[i];
+                    if (s.life <= 0) continue;
+                    if ((s.age += Tick) >= s.life) { s.life = 0; continue; }
+                    InAir++;
+                    s.v.Y -= 9.8f * Tick;
+                    s.v *= 1 - 1.6f * Tick;
+                    var (to, t, n) = (s.at + s.v * Tick, 1f, Vector3.Zero);
+                    if (Side(s.at, to, ref t, ref n)) (to, s.v) = (s.at + (to - s.at) * t + n * 0.004f, Off(s.v, n, 0.5f, 0.8f));
+                    if (Floor(s.floor, to.X, to.Z) + 0.005f is var y && to.Y < y) (to.Y, s.v) = (y, Off(s.v, Vector3.UnitY, 0.5f, 0.8f));
+                    s.at = to;
+                }
+                for (var i = 0; i < Puffs; i++)
+                {
+                    ref var p = ref puffs[i];
+                    if (p.life <= 0) continue;
+                    if ((p.age += Tick) >= p.life) { p.life = 0; continue; }
+                    InAir++;
+                    p.v *= 1 - 5.5f * Tick;
+                    // Once its push is gone it only hangs, wanders and sinks a little.
+                    p.v += new Vector3(MathF.Sin(p.seed * 40 + p.age * 2.1f) * 0.25f, -0.12f, MathF.Cos(p.seed * 70 + p.age * 1.7f) * 0.25f) * Tick;
+                    p.at += p.v * Tick;
+                    p.turn += p.spin * Tick;
+                }
+            }
+        }
+
+        static Vector3 Out(Vector3 v, Vector3 n) => Vector3.Dot(v, n) is var a && a < 0 ? v - n * (2 * a) : v;
+        static Vector3 Off(Vector3 v, Vector3 n, float bounce, float slip)
+        {
+            var into = Vector3.Dot(v, n);
+            return into >= 0 ? v : (v - n * into) * slip - n * (into * bounce);
+        }
+
+        const float Lay = 0.09f;
+        void Move(ref Piece p)
+        {
+            p.age += Tick;
+            if (p.life > 0 && p.age >= p.life) { p = default; return; }
+            if (p.now == 2)
+            {
+                p.y0 += Tick;
+                var k = MathF.Min(1, p.y0 / Lay);
+                p.turn = Quaternion.Slerp(p.from, p.to, k);
+                p.at.Y += (p.y1 - p.at.Y) * k;
+                if (k >= 1) p.now = 3;
+                return;
+            }
+            p.v.Y -= 9.8f * Tick;
+            var (to, t, n) = (p.at + p.v * Tick, 1f, Vector3.Zero);
+            var hit = Side(p.at, to, ref t, ref n);
+            if (hit) to = Free(p.at + (to - p.at) * t + n * 0.002f);
+            var y = Floor(p.floor, to.X, to.Z);
+            if (to.Y < y + 0.002f) (hit, to, n) = (true, Free(new(to.X, y + 0.002f, to.Z)), Vector3.UnitY);
+            p.at = to;
+            if (!hit) { p.turn = Quaternion.Normalize(Turned(p.spin * Tick) * p.turn); if (p.age > 8) p.now = 3; return; }
+            p.v = Off(p.v, n, p.bounce, 0.62f);
+            p.spin *= 0.55f;
+            p.hits++;
+            if (n.Y < 0.5f || p.v.Y > 0.5f && p.hits < 7) return;
+            // It comes to lie on its flat side, turned the way it was.
+            var ahead = Vector3.Transform(Vector3.UnitZ, p.turn);
+            (p.from, p.to) = (p.turn, Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.Atan2(ahead.X, ahead.Z)));
+            (p.now, p.y0, p.y1) = (2, 0, to.Y + p.size.Y);
+        }
+
+        static Quaternion Turned(Vector3 by)
+        {
+            var a = by.Length();
+            return a < 1e-6f ? Quaternion.Identity : Quaternion.CreateFromAxisAngle(by / a, a);
+        }
+
+        // ---- What it looks like ----
+
+        /// Three corners on the flat side (y = -1) and a crooked top.
+        static readonly Vector3[][] Shapes =
+        {
+            new Vector3[] { new(-0.9f, -1, -0.5f), new(0.8f, -1, -0.8f), new(0.1f, -1, 1), new(-0.1f, 1, -0.2f) },
+            new Vector3[] { new(-1, -1, 0.2f), new(0.5f, -1, -1), new(0.9f, -1, 0.7f), new(0.4f, 1, 0.1f) },
+            new Vector3[] { new(-0.6f, -1, -1), new(1, -1, 0.1f), new(-0.7f, -1, 0.9f), new(-0.3f, 1, 0.3f) },
+        };
+        static readonly int[] Sides = { 0, 1, 2, 0, 3, 1, 1, 3, 2, 2, 3, 0 };
+        /// Numbers to a corner: place, normal, colour. Twelve corners to a piece, three to a triangle.
+        public const int PieceNumbers = 10, PieceCorners = 12;
+        public float[] PieceMesh = new float[Pieces * PieceCorners * PieceNumbers];
+
+        /// Fills PieceMesh as Unity wants it (left and right swapped); returns how many corners.
+        public int DrawPieces()
+        {
+            var o = 0;
+            Span<Vector3> c = stackalloc Vector3[4];
+            for (var i = 0; i < used; i++)
+            {
+                ref var p = ref pieces[i];
+                if (p.now == 0) continue;
+                // Grit shrinks away instead of blinking out.
+                var k = p.life > 0 ? MathF.Min(1, (p.life - p.age) * 5) : 1;
+                for (var j = 0; j < 4; j++) { var v = Vector3.Transform(Shapes[p.shape][j] * p.size * k, p.turn) + p.at; c[j] = new(-v.X, v.Y, v.Z); }
+                for (var j = 0; j < 12; j += 3)
+                {
+                    var (a, b, d) = (c[Sides[j]], c[Sides[j + 1]], c[Sides[j + 2]]);
+                    var n = Vector3.Normalize(Vector3.Cross(d - a, b - a));
+                    // Outwards, whichever way round the corners are.
+                    if (Vector3.Dot(n, a + b + d - (c[0] + c[1] + c[2] + c[3]) * 0.75f) < 0) n = -n;
+                    else (b, d) = (d, b);
+                    Corner(a, n, p.color); Corner(b, n, p.color); Corner(d, n, p.color);
+                }
+            }
+            Changed = false;
+            return o / PieceNumbers;
+
+            void Corner(Vector3 at, Vector3 n, Vector3 color)
+            {
+                var m = PieceMesh;
+                (m[o], m[o + 1], m[o + 2], m[o + 3], m[o + 4], m[o + 5]) = (at.X, at.Y, at.Z, n.X, n.Y, n.Z);
+                (m[o + 6], m[o + 7], m[o + 8], m[o + 9]) = (color.X, color.Y, color.Z, 1);
+                o += PieceNumbers;
+            }
+        }
+
+        /// Numbers to a corner: place, colour and how thick, then across, up, seed and size (0 for a spark: it glows by itself),
+        /// and how far in front of the surface it came from, so that it is not cut off there.
+        public const int AirNumbers = 12;
+        public float[] AirMesh = new float[(Puffs + Sparks) * 4 * AirNumbers];
+        readonly (float far, int which)[] order = new (float, int)[Puffs];
+
+        /// Fills AirMesh, four corners to a puff or spark, the farthest first; returns how many corners. The eye and what is right
+        /// and up for it are Unity's.
+        public int DrawAir(Vector3 eye, Vector3 right, Vector3 up)
+        {
+            var o = 0;
+            var many = 0;
+            var near = Vector4.Zero;
+            for (var i = 0; i < Puffs; i++)
+                if (puffs[i].life > 0) order[many++] = (-(new Vector3(-puffs[i].at.X, puffs[i].at.Y, puffs[i].at.Z) - eye).LengthSquared(), i);
+            Array.Sort(order, 0, many);
+            for (var j = 0; j < many; j++)
+            {
+                ref var p = ref puffs[order[j].which];
+                var u = p.age / p.life;
+                // Swells fast, then thins away.
+                var r = p.r0 + (p.r1 - p.r0) * (1 - (1 - u) * (1 - u) * (1 - u));
+                var thick = p.thick * MathF.Min(1, u * 14) * (1 - u) * (1 - u * 0.4f);
+                var (s, c) = (MathF.Sin(p.turn), MathF.Cos(p.turn));
+                var (x, y, at) = ((right * c + up * s) * r, (up * c - right * s) * r, new Vector3(-p.at.X, p.at.Y, p.at.Z));
+                var n = new Vector3(-p.n.X, p.n.Y, p.n.Z);
+                near = new Vector4(Vector3.Dot(p.at, p.n) - p.off, Vector3.Dot(x, n), Vector3.Dot(y, n), 0);
+                Quad(at - x - y, at - x + y, at + x + y, at + x - y, p.color, thick, p.seed + p.turn * 0.0001f, r);
+            }
+            for (var i = 0; i < Sparks; i++)
+            {
+                ref var p = ref sparks[i];
+                if (p.life <= 0) continue;
+                var (at, v) = (new Vector3(-p.at.X, p.at.Y, p.at.Z), new Vector3(-p.v.X, p.v.Y, p.v.Z));
+                var tail = at - v * MathF.Min(0.022f, p.age);
+                var side = Vector3.Cross(v, at - eye);
+                if (side.LengthSquared() < 1e-9f) continue;
+                side = Vector3.Normalize(side) * p.wide;
+                var hot = 1 - p.age / p.life;
+                Quad(tail - side, tail + side, at + side, at - side, new Vector3(1, 0.25f + 0.6f * hot, 0.05f + 0.45f * hot * hot) * (1 + 4 * hot), 1, 0, 0);
+            }
+            return o / AirNumbers;
+
+            void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 color, float thick, float seed, float r)
+            {
+                Corner(a, 0, 0); Corner(b, 0, 1); Corner(c, 1, 1); Corner(d, 1, 0);
+                void Corner(Vector3 at, float u, float v)
+                {
+                    var m = AirMesh;
+                    (m[o], m[o + 1], m[o + 2], m[o + 3], m[o + 4], m[o + 5], m[o + 6]) = (at.X, at.Y, at.Z, color.X, color.Y, color.Z, thick);
+                    (m[o + 7], m[o + 8], m[o + 9], m[o + 10]) = (u, v, seed, r);
+                    m[o + 11] = near.X + near.Y * (u * 2 - 1) + near.Z * (v * 2 - 1);
+                    o += AirNumbers;
+                }
+            }
+        }
+
+        /// Where every piece is, for the checks: place, and 1 if it lies still.
+        public List<(Vector3 at, bool still, bool stays)> All()
+        {
+            var to = new List<(Vector3, bool, bool)>();
+            for (var i = 0; i < used; i++) if (pieces[i].now > 0) to.Add((pieces[i].at, pieces[i].now == 3, pieces[i].life == 0));
+            return to;
+        }
+    }
+}

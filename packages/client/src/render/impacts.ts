@@ -206,14 +206,29 @@ export function probe(root: THREE.Object3D, p: THREE.Vector3, dir: THREE.Vector3
 
 type Pane = { mesh: THREE.Mesh; base: number; hits: number; broken: boolean; orig: Float32Array | null };
 
-export function createImpacts(scene: THREE.Scene, root: () => THREE.Object3D | null): Impacts {
-  const chips = createChips(scene);
+export function createImpacts(
+  scene: THREE.Scene,
+  root: () => THREE.Object3D | null,
+  boxes?: Parameters<typeof createChips>[1],
+): Impacts {
+  const chips = createChips(scene, boxes);
   const craters = createDecals(scene, craterTex(), 140);
   const dents = createDecals(scene, dentTex(), 70);
   const webs = createDecals(scene, webTex(), 40, 0.35);
   const panes = new Map<string, Pane>();
   let marks = 0;
 
+  /** Where the six corners of a pane are in the world. */
+  const cornersOf = (pane: Pane): number[] => {
+    const pos = pane.mesh.geometry.attributes.position as THREE.BufferAttribute;
+    const v = new THREE.Vector3();
+    return [0, 1, 2, 3, 4, 5].flatMap((i) =>
+      v
+        .fromBufferAttribute(pos, pane.base + i)
+        .applyMatrix4(pane.mesh.matrixWorld)
+        .toArray(),
+    );
+  };
   const shatter = (key: string, pane: Pane) => {
     const pos = pane.mesh.geometry.attributes.position as THREE.BufferAttribute;
     pane.orig = new Float32Array(18);
@@ -301,6 +316,7 @@ export function createImpacts(scene: THREE.Scene, root: () => THREE.Object3D | n
           chips.throw(at, n, surface === 'plant' ? 9 : 16, hash32(seed, 1), shades(colour, bare), fly, {
             speed: 2.6,
             size: 1,
+            what: surface,
           });
           if (fly && surface !== 'plant')
             chips.puff(at, n, surface === 'wood' ? 2 : 3, hash32(seed, 2), dusty(colour));
@@ -309,7 +325,11 @@ export function createImpacts(scene: THREE.Scene, root: () => THREE.Object3D | n
         case 'prop':
         case 'metal': {
           dents.add(out, n, 0.21 + r() * 0.05, spin);
-          chips.throw(at, n, 8, hash32(seed, 1), shades(colour, [0xd0d5de]), fly, { speed: 2.8, size: 0.75 });
+          chips.throw(at, n, 8, hash32(seed, 1), shades(colour, [0xd0d5de]), fly, {
+            speed: 2.8,
+            size: 0.75,
+            what: surface,
+          });
           if (fly) chips.puff(at, n, 1, hash32(seed, 2), dusty(colour));
           break;
         }
@@ -318,12 +338,17 @@ export function createImpacts(scene: THREE.Scene, root: () => THREE.Object3D | n
           chips.throw(at, n, 8, hash32(seed, 1), shades(colour, [0xd8dce4, 0xd8dce4]), fly, {
             speed: 2.8,
             size: 0.75,
+            what: surface,
           });
           break;
         }
         case 'tyre': {
           craters.add(out, n, 0.2, spin);
-          chips.throw(at, n, 5, hash32(seed, 1), tint(0x1e1e24), fly, { speed: 1.8, size: 0.9 });
+          chips.throw(at, n, 5, hash32(seed, 1), tint(0x1e1e24), fly, {
+            speed: 1.8,
+            size: 0.9,
+            what: surface,
+          });
           if (fly) chips.puff(at, n, 1, hash32(seed, 2), 0x6a6670);
           break;
         }
@@ -338,6 +363,7 @@ export function createImpacts(scene: THREE.Scene, root: () => THREE.Object3D | n
           if (rec?.broken) break;
           if (rec) rec.hits++;
           if (rec && rec.hits >= PANE_HITS) {
+            const corners = cornersOf(rec);
             shatter(key, rec);
             // The whole pane comes down: shards from across its middle.
             const g = rec.mesh.geometry.attributes.position as THREE.BufferAttribute;
@@ -345,17 +371,32 @@ export function createImpacts(scene: THREE.Scene, root: () => THREE.Object3D | n
             for (let i = 0; i < 6; i++)
               mid.add(new THREE.Vector3(g.getX(rec.base + i), g.getY(rec.base + i), g.getZ(rec.base + i)));
             mid.multiplyScalar(1 / 6).applyMatrix4(rec.mesh.matrixWorld);
-            chips.throw(mid, n, 22, hash32(seed, 3), SHARDS, fly, { speed: 1.8, size: 0.9, flat: true });
+            chips.throw(mid, n, 22, hash32(seed, 3), SHARDS, fly, {
+              speed: 1.8,
+              size: 0.9,
+              flat: true,
+              what: surface,
+              pane: corners,
+            });
           } else {
             // Sized to sit inside a side window; a few hits in one pane still bring it down.
             webs.add(lift(at, n, 0.008), n, 0.5 + r() * 0.14, spin, key || undefined);
-            chips.throw(at, n, 4, hash32(seed, 1), SHARDS, fly, { speed: 1.5, size: 0.6, flat: true });
+            chips.throw(at, n, 4, hash32(seed, 1), SHARDS, fly, {
+              speed: 1.5,
+              size: 0.6,
+              flat: true,
+              what: surface,
+            });
           }
           break;
         }
         case 'ground': {
           craters.add(lift(p, n0, 0.012), n0, 0.22 + r() * 0.08, spin);
-          chips.throw(p, n0, 6, hash32(seed, 1), shades(colour), fly, { speed: 1.8, size: 0.7 });
+          chips.throw(p, n0, 6, hash32(seed, 1), shades(colour), fly, {
+            speed: 1.8,
+            size: 0.7,
+            what: surface,
+          });
           if (fly) chips.puff(p, n0, 3, hash32(seed, 2), dusty(colour));
           break;
         }
@@ -365,7 +406,7 @@ export function createImpacts(scene: THREE.Scene, root: () => THREE.Object3D | n
       const at = new THREE.Vector3(e.p.x, e.p.y, e.p.z);
       const n = new THREE.Vector3(e.n.x, e.n.y, e.n.z);
       const seed = hash32(Math.round(e.t * 100), Math.round(e.p.x * 100));
-      chips.throw(at, n, 22, seed, SHARDS, fly, { speed: 1.8, size: 0.9, flat: true });
+      chips.throw(at, n, 22, seed, SHARDS, fly, { speed: 1.8, size: 0.9, flat: true, what: 'glass' });
     },
     spray(e) {
       const d = { x: e.b.x - e.a.x, y: e.b.y - e.a.y, z: e.b.z - e.a.z };

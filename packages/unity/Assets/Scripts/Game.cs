@@ -33,6 +33,7 @@ namespace PaidLeave
         HudUnity hud;
         Side side;
         Limp limp;
+        FlecksUnity flecks;
         Listener ear;
         double clock;
 
@@ -81,6 +82,8 @@ namespace PaidLeave
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("side", side);
             // --old-bodies: as the rules' own physics has them, to compare.
             if (!args.Contains("--old-bodies")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("limp", limp = new Limp());
+            // --old-flecks: chips and dust as the browser game draws them, to compare.
+            if (!args.Contains("--old-flecks")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("flecks", flecks = new FlecksUnity(paint));
             ear = new Listener(alone ? new MicHum(double.Parse(Arg("--hum") ?? "440")) : new MicUnity(), Path.Combine(Rules.Files, "listener"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("mic", ear);
             sound = SoundUnity.On(eye.gameObject, js, filming);
@@ -142,6 +145,7 @@ namespace PaidLeave
             else menus.Fit();
             var from = Stopwatch.StartNew();
             stage.Draw(clock, dt, eye, filming);
+            flecks?.Draw(eye);
             // --profile=<file>: where the game's own code spends its time, for Chrome's or VS Code's profile viewer.
             if (profile != null && pictures == 60) js.BeginCpuProfile("play", V8CpuProfileFlags.EnableSampleCollection);
             if (speed != null && pictures > 60) { draws.Add((float)from.Elapsed.TotalMilliseconds); frames.Add(Time.unscaledDeltaTime); }
@@ -213,6 +217,7 @@ namespace PaidLeave
             Debug.Log($"played {tick} ticks, hash {hash}, state {view?["state"]}, {stage.drawn} things on screen, styles missing {(string)Door.InvokeMethod("missing")}");
             Debug.Log($"SOUND speakers asked {sound.asked} times, loudest {sound.loudest:0.00}; {(string)Door.InvokeMethod("voices")}");
             if (limp != null) Debug.Log(limp.Told);
+            if (flecks != null) Debug.Log(flecks.Told);
             if (side.Fault != "") Debug.LogWarning("side: " + side.Fault);
             if (film) film.Stop();
             (actor, menuFor, enabled) = (null, 0, false);
@@ -273,6 +278,7 @@ namespace PaidLeave
             ear?.Dispose();
             side?.Dispose();
             limp?.Dispose();
+            flecks?.Dispose();
             menus?.Dispose();
             hud?.Dispose();
             friends?.Dispose();

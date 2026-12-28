@@ -17,6 +17,8 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 
 - Run Unity with its licence helper reachable: inside a sandbox it hangs for ten minutes without a clear error ("Licensing initialization failed" in the log).
 - If a plugin misses a library, Unity still compiles, then says "executeMethod class could not be found". Look for "will not be loaded" in the log. ClearScript needs `System.Runtime.CompilerServices.Unsafe` beside it.
+- A see-through shader cannot read `_CameraDepthTexture` here: URP copies it only after everything see-through is drawn, and the lens's ink needs it that way. Hand over what the shader has to know instead (`Cloud.shader`: how far in front of its wall a puff is).
+- Something thrown against a box that stands on the floor can dip under the floor in the same step, miss the box's side and end up inside it. Push it out again after every correction (`Flecks.Free`).
 
 ## Testing
 

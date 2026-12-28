@@ -2,6 +2,7 @@ import type * as THREE from 'three';
 import type { Piece } from '@ci/shared';
 import type { Frame, Skeleton } from '@ci/sim';
 import type { Batch } from './batch';
+import type { Chips } from './chips';
 
 /**
  * Things that something other than the rules' own physics may move, for the eye only: the Unity version lends its
@@ -17,4 +18,6 @@ export const elsewhere: {
   piece?: (p: Piece, root: THREE.Object3D) => Batch | null;
   /** The small things standing on it. */
   onTop?: (p: Piece, root: THREE.Object3D) => Batch | null;
+  /** What flies off when something is hit, and its dust, in place of the chips here (packages/unity/bridge/flecks.ts). */
+  chips?: (boxes: () => readonly { center: THREE.Vector3Like; half: THREE.Vector3Like }[]) => Chips;
 } = {};

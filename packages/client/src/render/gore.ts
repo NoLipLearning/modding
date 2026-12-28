@@ -207,7 +207,7 @@ export function createGore(
   /** pro hole look: where each body has been hit, so a second round in the same place opens the wound. */
   const proHits = new Map<HumanView, { pivot: string; at: THREE.Vector3; big: boolean }[]>();
   const lumps = createLumps(scene, boxes);
-  const impacts = createImpacts(scene, levelRoot);
+  const impacts = createImpacts(scene, levelRoot, boxes);
   const streaks = createPelletStreaks(scene);
   /** Wounds dug into sculpted bodies and the bodies to mend again on reset. */
   let carves = 0;

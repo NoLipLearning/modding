@@ -8,6 +8,7 @@ import './sums';
 import './ui/around';
 import './store';
 import { apart, bodies } from './limp';
+import { flecks } from './flecks';
 import { hands, ring, screen } from './web';
 import { answers } from './line';
 import './ui/body';
@@ -71,6 +72,7 @@ const door = {
   /** Once, when Unity is ready: builds the game and shows the title screen. */
   begin(): void {
     void startSentry();
+    flecks();
     app = createApp(screen as unknown as HTMLCanvasElement);
     bodies(() => app.host.world());
     bindQuit(document.getElementById('quitBtn'));

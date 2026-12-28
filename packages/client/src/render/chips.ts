@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { groundY } from './terrain';
 import { toonUnique } from './style';
 import { rng } from './sculpt/sdf';
+import { elsewhere } from './elsewhere';
 
 /** Chips (and glass shards) kept in the world; the oldest are reused. */
 const MAXCHIPS = 480;
@@ -16,6 +17,9 @@ export type ThrowOpts = {
   size: number;
   /** Flat slivers instead of chunks (glass). */
   flat?: boolean;
+  /** For the Unity version: what was hit, and the six corners (x, y, z) of a window that comes down whole. */
+  what?: string;
+  pane?: number[];
 };
 
 export type Chips = {
@@ -44,7 +48,11 @@ export type Chips = {
  * ground, and a smaller pool of dust puffs. Both are built (and their shaders compiled) up front;
  * unused instances are collapsed to nothing.
  */
-export function createChips(scene: THREE.Scene): Chips {
+export function createChips(
+  scene: THREE.Scene,
+  boxes: () => readonly { center: THREE.Vector3Like; half: THREE.Vector3Like }[] = () => [],
+): Chips {
+  if (elsewhere.chips) return elsewhere.chips(boxes);
   const mesh = new THREE.InstancedMesh(
     new THREE.TetrahedronGeometry(0.03, 0),
     toonUnique({ roughness: 0.6, raw: true }),
