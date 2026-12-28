@@ -12,7 +12,6 @@ Known to be missing:
 - Crash reports and the video of a bug report can go to Sentry (`bridge/sentry.ts`, `Net/Reports.cs`), but no build has the address yet: it takes `SENTRY_DSN` when the game is bundled. Until then nothing is sent and the video is in the player's Downloads. A crash of Unity itself is not reported.
 - Films and clips on Windows (`Assets/Scripts/Tape/FilmWindows.cs`) are written but nobody has run them.
 - Voice commands that listen all the time: they use Chrome's own service. Mic mode (hold and talk) is there.
-- Crash reports to Sentry.
 
 Not tried yet:
 
@@ -289,7 +288,7 @@ Every screen is REDO: today it is HTML in `packages/client/index.html`, styled b
 
 ## 10. Everything around it
 
-- [ ] F8 bug report with the last 10 to 20 seconds of picture `report.ts`, `bugClip.ts` · crash reports `sentry.ts`
+- [x] F8 bug report with the last 10 to 20 seconds of picture `report.ts`, `bugClip.ts` · crash reports `sentry.ts`
 - [ ] Anonymous play numbers (off switch in settings) `beta.ts` · questions after a shift `ui/questions.ts`
 - [ ] Automatic graphics `perf.ts` · photos for tests `photo.ts` · test hook `debugApi.ts`
 - [ ] Eric's hidden developer menu `ui/devTools.ts`, `ui/realSources.ts` · rate the calls `ui/rateCalls.ts`

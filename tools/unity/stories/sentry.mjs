@@ -1,4 +1,4 @@
-/* global console, Buffer, process */
+/* global Buffer */
 // A stand-in for Sentry on this computer: writes down what a check sends. node sentry.mjs <port> <folder>, then the game with
 // --sentry=http://key@127.0.0.1:<port>/7
 import { createServer } from 'node:http';
