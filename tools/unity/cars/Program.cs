@@ -1,0 +1,236 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Text;
+using PaidLeave;
+
+/// The C# springs and bumpers (packages/unity/Assets/Scripts/Cars) without Unity: does a car behave like a car?
+/// dotnet run --project tools/unity/cars [say]     `say` writes every tick down
+/// dotnet run --project tools/unity/cars serve 8123     lends the C# to a browser, to film it there (film.js beside this)
+public static class Program
+{
+    const float Tick = 1f / 30;
+    static int bad;
+    static void Must(bool ok, string what) { Console.WriteLine($"{(ok ? "ok  " : "BAD ")} {what}"); if (!ok) bad++; }
+
+    /// One tick as it came out: heave, pitch, roll, bumpers.
+    sealed class Film : List<float[]>
+    {
+        public float Most(int i, int from = 0) => this.Skip(from).Max(f => f[i]);
+        public float Least(int i, int from = 0) => this.Skip(from).Min(f => f[i]);
+    }
+    static Cars Fresh(params float[] walls)
+    {
+        var c = new Cars();
+        c.Room(walls);
+        c.Come(0, 0.78, 1.45, -1.45, 0.55, 0.11, 0.95, 2.4, true);
+        return c;
+    }
+    static readonly float[] first = { 0 };
+    /// Drives: `at` says where the car is at a tick (x, z, yaw).
+    static Film Drive(Cars c, int ticks, Func<int, (float x, float z, float yaw)> at, Action<int> before = null, Func<float, float, float> ground = null)
+    {
+        var film = new Film();
+        for (var i = 0; i < ticks; i++)
+        {
+            before?.Invoke(i);
+            var (x, z, yaw) = at(i);
+            float y = 0, nose = 0, ahead = 0, behind = 0;
+            if (ground != null)
+            {
+                var (f, b) = (ground(x, z + 1.45f), ground(x, z - 1.45f));
+                (y, nose) = ((f + b) / 2, MathF.Atan2(f - b, 2.9f));
+                (ahead, behind) = (ground(x, z + Cars.Ahead), ground(x, z - Cars.Ahead));
+            }
+            c.Next(first, new[] { x, y, z, yaw, nose, 0, ahead, behind });
+            var o = new float[Cars.Size];
+            c.Sits(0, 1, o);
+            film.Add(o);
+        }
+        return film;
+    }
+    static Func<int, (float, float, float)> Straight(Func<float, float> speed)
+    {
+        var z = new List<float> { 0 };
+        return i => { while (z.Count <= i) z.Add(z[^1] + speed(z.Count * Tick) * Tick); return (0, z[i], 0); };
+    }
+    static float Deg(float r) => r * 57.3f;
+    static Cars.Turn Lies(float[] f, int n) => new() { x = f[n + 4], y = f[n + 5], z = f[n + 6], w = f[n + 7] };
+    /// The lowest corner of a bumper.
+    static float Low(float[] f, int n)
+    {
+        var low = 9f;
+        for (var i = 0; i < 8; i++) low = Math.Min(low, f[n + 2] + Lies(f, n).Of(new((i & 1) == 0 ? -0.9f : 0.9f, (i & 2) == 0 ? -0.11f : 0.11f, (i & 4) == 0 ? -0.13f : 0.13f)).y);
+        return low;
+    }
+
+    public static int Main(string[] a)
+    {
+        if (a.Contains("town"))
+        {
+            var boxes = File.ReadAllText(a[^1]).Trim('[', ']', '\n').Split(',').Select(float.Parse).ToArray();
+            // The first time includes getting the code ready to run, the second does not.
+            Town(boxes);
+            return Town(boxes);
+        }
+        if (a.Contains("serve")) return Serve(int.Parse(a[^1]));
+        var say = a.Contains("say");
+        void Say(Film f, int n = 0) { if (say) for (var i = 0; i < f.Count; i++) Console.WriteLine($"   {i,3} heave {f[i][0] * 100,5:0.0} cm pitch {Deg(f[i][1]),5:0.0} roll {Deg(f[i][2]),5:0.0}" + (n > 0 && f[i][n] > 0 ? $"  bumper {f[i][n]} at {f[i][n + 1]:0.00} {f[i][n + 2]:0.00} {f[i][n + 3]:0.00} low {Low(f[i], n):0.00}" : "")); }
+
+        // 20 m/s, brakes at 14 m/s² (what the rules' cars can), stands.
+        var f = Drive(Fresh(), 150, Straight(t => t < 1 ? 20 : Math.Max(0, 20 - 14 * (t - 1))));
+        Say(f);
+        Must(Deg(f.Most(1)) is > 2.5f and < 6, $"braking dips the nose ({Deg(f.Most(1)):0.0} degrees)");
+        Must(Deg(f.Least(1, 72)) < -0.8f, $"when it stands it rocks back ({Deg(f.Least(1, 72)):0.0})");
+        Must(Math.Abs(Deg(f[^1][1])) < 0.1f, "and comes to rest level");
+        f = Drive(Fresh(), 60, Straight(t => 9 * t));
+        Must(Deg(f.Least(1)) is < -1.5f and > -5, $"flooring it squats the tail ({Deg(f.Least(1)):0.0})");
+
+        // A bend to the left at 14 m/s: left side up.
+        (float, float, float) Bend(int i) { var w = 0.8f * i * Tick; return (14 / 0.8f * (1 - MathF.Cos(w)), 14 / 0.8f * MathF.Sin(w), w); }
+        f = Drive(Fresh(), 60, Bend);
+        Must(Deg(f.Most(2)) is > 2 and < 7.5f, $"a hard bend to the left leans it right ({Deg(f.Most(2)):0.0})");
+        // Any faster and it still does not fall over.
+        f = Drive(Fresh(), 90, i => { var w = 2.4f * i * Tick; return (22 / 2.4f * (1 - MathF.Cos(w)), 22 / 2.4f * MathF.Sin(w), w); });
+        Must(Deg(f.Most(2)) < 11, $"spinning round at 80 km/h it stays on its wheels ({Deg(f.Most(2)):0.0})");
+
+        // Over a hump 40 cm high and 9 m long at 15 m/s.
+        f = Drive(Fresh(), 90, Straight(_ => 15), null, (x, z) => z is > 15 and < 24 ? 0.2f * (1 - MathF.Cos((z - 15) / 9 * MathF.PI * 2)) : 0);
+        Say(f);
+        Must(f.Most(0) > 0.05f && f.Least(0) < -0.02f, $"a hump throws it up {f.Most(0) * 100:0} cm and lands it {-f.Least(0) * 100:0} cm down");
+
+        // Into a wall head on, on the right of its nose, at 8, 12 and 18 m/s; back off at 3 m/s.
+        foreach (var fast in new[] { 6f, 12, 16, 22 })
+        {
+            var hit = 30;
+            var z0 = fast * hit * Tick;
+            var c = Fresh(0, 1.5f, z0 + 2.45f + 0.5f, 6, 1.5f, 0.5f);
+            var deep = Math.Min(1, (fast - 4) / 16);
+            f = Drive(c, 260, i => (0, i <= hit ? fast * i * Tick : z0 - Math.Max(0, i - hit - 60) * 3 * Tick, 0), i => { if (i == hit + 1) c.Hurt(0, -0.6, 2.4, deep, false); });
+            Say(f, 3);
+            var tail = f.Max(o => o[0] + o[1] * 1.45f);
+            Must(Deg(f.Most(1)) < 17 && Deg(f.Most(1)) > (fast > 10 ? 4 : 1.5f), $"{fast} m/s into a wall: nose down {Deg(f.Most(1)):0.0} degrees, tail up {tail * 100:0} cm, bumper {f[^1][3]} (dent {deep:0.00})");
+            Must(f.Min(o => o[0] - o[1] * 1.45f) > -0.12f, $"   its nose goes no deeper than {-f.Min(o => o[0] - o[1] * 1.45f) * 100:0} cm onto the wheels");
+            Must(f[^1][3] == (deep < 0.35f ? 0 : deep < 0.85f ? 1 : 2), "   the bumper stays, hangs or flies off as hard as it was hit");
+            if (deep < 0.35f) continue;
+            var on = f.Skip(hit + 2).ToList();
+            Must(on.Min(o => Low(o, 3)) > -0.04f, $"   it does not sink into the road ({on.Min(o => Low(o, 3)) * 100:0.0} cm)");
+            Must(on.Max(o => o[6]) < z0 + 2.5f, $"   nor go through the wall ({on.Max(o => o[6]) - z0 - 2.45f:0.00} m past it)");
+            Must(Low(on[^1], 3) < 0.05f, $"   it drags on the road ({Low(on[^1], 3) * 100:0.0} cm)");
+        }
+
+        // The rear one: hit from behind while standing, then drives on.
+        {
+            var c = Fresh();
+            var at = Straight(t => t < 2 ? 0 : 10);
+            f = Drive(c, 330, at, i => { if (i == 20) c.Hurt(0, 0.6, -2.4, 0.5, false); });
+            Say(f, 11);
+            Must(Deg(f.Skip(20).Take(20).Max(o => Math.Abs(o[2]))) > 1, "hit while it stands, it rocks");
+            var gap = 0f;
+            for (var i = 21; i < f.Count; i++) if (f[i][11] == 1) gap = Math.Max(gap, Math.Abs(f[i][14] - (at(i).Item2 - 2.3f)));
+            Must(gap < 1.7f, $"the rear bumper stays with the car while it hangs ({gap:0.00} m)");
+            var off = f.FindIndex(o => o[11] == 2);
+            Must(off > 100 && off < 260, $"dragged for {(at(off).Item2):0} m it falls off");
+            Must((f[^1][12] - f[^2][12], f[^1][14] - f[^2][14]) is var (dx, dz) && Math.Abs(dx) + Math.Abs(dz) < 0.002f, "and lies still");
+        }
+
+        // Into a wall and away from it again backwards: what hangs comes along, and does not reach out to the wall.
+        {
+            var c = Fresh(0, 1.5f, 2.5f, 6, 1.5f, 0.1f);
+            Func<int, (float, float, float)> at = i => (0, i <= 20 ? (i - 20) * 0.5f : i < 60 ? 0 : (60 - i) * 5 * Tick, 0);
+            f = Drive(c, 240, at, i => { if (i == 21) c.Hurt(0, 0, 2.4, 0.45, false); });
+            var far = 0f;
+            for (var i = 22; i < f.Count; i++)
+                for (var k = 0; k < 4; k++)
+                    far = Math.Max(far, f[i][6] + Lies(f[i], 3).Of(new((k & 1) == 0 ? -0.9f : 0.9f, 0, (k & 2) == 0 ? -0.13f : 0.13f)).z - at(i).Item2);
+            Must(f[^1][3] == 1 && far < 3.3f, $"backing off, the hanging bumper reaches {far - 2.4f:0.00} m ahead of where the car ended");
+            Must(f.Skip(22).Min(o => Low(o, 3)) > -0.04f, $"   and stays out of the road ({f.Skip(22).Min(o => Low(o, 3)) * 100:0.0} cm)");
+        }
+
+        // The same drive twice is the same to the last digit, and what is asked for a picture changes nothing.
+        {
+            string Run(int looks)
+            {
+                var c = Fresh(0, 1.5f, 15, 6, 1.5f, 0.5f);
+                var o = new float[Cars.Size];
+                f = Drive(c, 200, i => (0, Math.Min(12, i * 0.5f) - Math.Max(0, i - 60) * 0.1f, 0), i => { if (i == 25) c.Hurt(0, 0.5, 2.4, 0.9, false); for (var n = 0; n < looks; n++) c.Sits(0, n / 9f, o); });
+                return string.Join(",", f.SelectMany(x => x).Select(x => BitConverter.SingleToInt32Bits(x)));
+            }
+            Must(Run(0) == Run(5), "two players with different computers see the same");
+        }
+
+        // Ten cars, three of them with a bumper that drags: what it costs.
+        {
+            var c = Fresh(Enumerable.Range(0, 400).SelectMany(i => new float[] { i % 20 * 9, 1, i / 20 * 9, 1, 1, 1 }).ToArray());
+            for (var i = 1; i < 10; i++) c.Come(i, 0.78, 1.45, -1.45, 0.55, 0.11, 0.95, 2.4, true);
+            var ids = Enumerable.Range(0, 10).Select(i => (float)i).ToArray();
+            for (var i = 0; i < 3; i++) c.Hurt(i, 0.5, -2.4, 0.5, false);
+            var at = new float[80];
+            var w = new Stopwatch();
+            for (var t = 0; t < 3000; t++)
+            {
+                for (var i = 0; i < 10; i++) (at[i * 8], at[i * 8 + 2]) = (i * 6, MathF.Sin(t * 0.004f) * 40);
+                if (t == 300) w.Start();
+                c.Next(ids, at);
+            }
+            var ms = w.Elapsed.TotalMilliseconds / 2700;
+            Must(ms < 0.5, $"ten cars, three bumpers: {ms:0.000} ms a tick");
+            Console.WriteLine("     " + c.Told);
+        }
+        Console.WriteLine(bad == 0 ? "All as it should be." : $"{bad} WRONG");
+        return bad == 0 ? 0 : 1;
+    }
+
+    /// What a crash costs in the town: `town <file with the boxes of its walls>`, ten cars, one of them with its bumper hanging.
+    static int Town(float[] walls)
+    {
+        var c = Fresh(walls);
+        for (var i = 1; i < 10; i++) c.Come(i, 0.78, 1.45, -1.45, 0.55, 0.11, 0.95, 2.4, true);
+        var ids = Enumerable.Range(0, 10).Select(i => (float)i).ToArray();
+        var at = new float[80];
+        for (var t = 0; t < 185; t++)
+        {
+            for (var i = 0; i < 10; i++) (at[i * 8], at[i * 8 + 2]) = (-76.7f + i * 12, t < 35 ? 60 - t * 0.4f : 46.5f + Math.Max(0, t - 100) * 0.16f);
+            if (t == 35) c.Hurt(0, 0, -2.4, 0.45, false);
+            c.Next(ids, at);
+        }
+        Console.WriteLine(c.Told);
+        return 0;
+    }
+
+    /// Every call of bridge/cars.ts to `hosts.cars`, one a request: its name, then its numbers. Only for this computer.
+    static int Serve(int port)
+    {
+        var cars = new Cars();
+        var http = new HttpListener();
+        http.Prefixes.Add($"http://127.0.0.1:{port}/");
+        http.Start();
+        Console.WriteLine("serving");
+        while (true)
+        {
+            var c = http.GetContext();
+            var told = new StreamReader(c.Request.InputStream).ReadToEnd().Split(' ');
+            float[][] lists = told.Skip(1).Select(x => x.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(n => float.Parse(n)).ToArray()).ToArray();
+            float N(int i) => lists[i][0];
+            var back = "";
+            switch (told[0])
+            {
+                case "Room": cars.Room(lists.Length > 0 ? lists[0] : new float[0]); break;
+                case "Come": cars.Come((int)N(0), N(1), N(2), N(3), N(4), N(5), N(6), N(7), N(8) > 0); break;
+                case "Go": cars.Go((int)N(0)); break;
+                case "Hurt": cars.Hurt((int)N(0), N(1), N(2), N(3), N(4) > 0); break;
+                case "Next": cars.Next(lists[0], lists[1]); break;
+                case "Sits": var o = new float[Cars.Size]; cars.Sits((int)N(0), N(1), o); back = string.Join(",", o.Select(x => x.ToString("R"))); break;
+                case "Seat": back = cars.Seat((int)N(0), (int)N(1)).ToString("R"); break;
+                case "Told": back = cars.Told; break;
+            }
+            c.Response.AddHeader("Access-Control-Allow-Origin", "*");
+            var b = Encoding.UTF8.GetBytes(back);
+            c.Response.OutputStream.Write(b);
+            c.Response.Close();
+        }
+    }
+}

@@ -395,13 +395,14 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
   );
   rear.rotation.y = Math.PI;
   if (!p.police)
+    // (Screwed to the bumper: it goes where that goes.)
     mesh(
       new THREE.PlaneGeometry(0.52, 0.26),
       plateMat,
       { x: 0, y: truck ? TRUCK_PLATE.front.y : 0.46, z: truck ? TRUCK_PLATE.front.z : 2.406 },
       g,
       false,
-    );
+    ).userData.part = 'frontPlate';
 
   if (!truck) buildInterior(g, { police: p.police, suv, key: `${p.was ?? p.plate ?? ''}:${p.color}` });
   // Planted on the road (playtest: cars looked like they floated). A dark underbody fills the see-
@@ -424,6 +425,7 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
     g,
     false,
   );
+  shadow.name = 'shade';
   shadow.rotation.x = -Math.PI / 2;
   shadow.renderOrder = -1;
   shadow.receiveShadow = false;

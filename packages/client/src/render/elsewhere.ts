@@ -3,6 +3,9 @@ import type { Piece } from '@ci/shared';
 import type { Frame, Skeleton } from '@ci/sim';
 import type { Batch } from './batch';
 
+/** How a car's body sits on its springs (`carMotion.ts` has the signs). */
+export type Sits = { heave: number; pitch: number; roll: number };
+
 /**
  * Things that something other than the rules' own physics may move, for the eye only: the Unity version lends its
  * physics to a body that was shot in the leg, the gun it dropped and what stood on the table (packages/unity/bridge/limp.ts).
@@ -25,4 +28,14 @@ export const elsewhere: {
   } | null;
   /** The small things standing on it. */
   onTop?: (p: Piece, root: THREE.Object3D) => Batch | null;
+  /** The cars (packages/unity/bridge/cars.ts): their springs, their wheels and what tears off them. */
+  cars?: {
+    /** All cars of this picture, before any of them is placed. */
+    picture(cars: NonNullable<Frame['cars']>, t: number): void;
+    /** How car `i` sits on its springs. */
+    sits(i: number): Sits;
+    /** Car `i` is placed, and its body rocks by `by` of what `sits` said: now its wheels and its loose parts. */
+    placed(i: number, group: THREE.Object3D, by: number): void;
+    clear(): void;
+  };
 } = {};

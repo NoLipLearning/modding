@@ -102,6 +102,10 @@ public static class Program
         js = new V8ScriptEngine();
         var host = new Host(a[1]);
         js.AddHostObject("host", host);
+        // CARS=0 leaves the cars as the browser has them.
+        js.Execute("globalThis.hosts ??= {}");
+        var cars = Environment.GetEnvironmentVariable("CARS") == "0" ? null : new Cars();
+        if (cars != null) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("cars", cars);
         js.Execute("play.js", File.ReadAllText(Path.Combine(a[0], "play.js")));
         (play, stage) = ((ScriptObject)js.Global.GetProperty("play"), (ScriptObject)js.Global.GetProperty("stage"));
         var at = Array.IndexOf(a, "sound");
@@ -138,6 +142,7 @@ public static class Program
         if (why != null) File.WriteAllText(why, $"{{\"slow\":{JsonSerializer.Serialize(spans)},\"profile\":{js.EndCpuProfile("play").ToJson()}}}");
         hud?.Done();
         sound?.Done();
+        if (cars != null) Console.WriteLine("# " + cars.Told);
         if (draw) Console.WriteLine($"# handed over {host.shapes} shapes and {host.pictures} painted pictures");
         foreach (var (s, n) in host.said) if (!s.StartsWith("missing file") && !s.StartsWith("asset not loaded")) Console.WriteLine($"# {n}x {s[..Math.Min(600, s.Length)]}");
     }

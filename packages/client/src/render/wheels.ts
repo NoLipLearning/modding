@@ -21,9 +21,13 @@ export function hangAxles(
     parts.position.set(0, -a.r, -a.z);
     pivot.add(parts);
     add(parts, a.key);
+    // Where the axle is on the car: the body can rock on its springs while the wheels stay on the road (elsewhere.ts).
+    const road = new THREE.Group();
+    road.name = `road:${a.key}`;
     // A dent would make a turning wheel wobble like an egg.
     parts.traverse((o) => (o.userData.noDent = true));
-    car.add(pivot);
+    road.add(pivot);
+    car.add(road);
     return { pivot, r: a.r };
   });
   const front = turning.reduce((a, b) => (b.pivot.position.z > a.pivot.position.z ? b : a), turning[0]!);
