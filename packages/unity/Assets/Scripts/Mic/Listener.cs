@@ -19,7 +19,7 @@ namespace PaidLeave
 
     /// The microphone and the listener, Unity's side of bridge/mic.ts; JavaScript finds it as `hosts.mic`. What is said stays in
     /// this computer's memory: it is not written down and not sent anywhere. Knows nothing about Unity.
-    public sealed class Ears : IDisposable
+    public sealed class Listener : IDisposable
     {
         readonly IMic mic;
         readonly string folder;
@@ -29,7 +29,7 @@ namespace PaidLeave
         Thread thinks;
 
         /// `folder`: the listener's files (Moonshine.cs).
-        public Ears(IMic mic, string folder) => (this.mic, this.folder) = (mic, folder);
+        public Listener(IMic mic, string folder) => (this.mic, this.folder) = (mic, folder);
 
         public string State => mic.State;
         public double Rate => mic.Rate;

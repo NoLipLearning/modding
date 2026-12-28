@@ -27,9 +27,9 @@ namespace PaidLeave
         public void Show(bool wait = false)
         {
             // The layout is 16 to 9. On another shape of screen it sits in the middle, as large as it goes.
-            var size = Mathf.Max(0.25f, Mathf.Min(Screen.width / 1280f, Screen.height / 720f));
+            var size = Mathf.Max(0.25f, Mathf.Min(Game.Size.x / 1280f, Game.Size.y / 720f));
             sheet.Size = size;
-            Shader.SetGlobalVector(Box, new Vector4(1280 * size / Screen.width, 720 * size / Screen.height, 0, 0));
+            Shader.SetGlobalVector(Box, new Vector4(1280 * size / Game.Size.x, 720 * size / Game.Size.y, 0, 0));
             if (sheet.Turn(wait) is not { } p) return;
             if (picture == null || picture.width != p.Wide || picture.height != p.High)
             {

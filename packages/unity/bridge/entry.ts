@@ -183,7 +183,7 @@ const rules = {
   },
   start(id: string, seed: number): string {
     const incident = cat.incidents.find((i) => i.id === id)!;
-    world = createWorld(cat.levels[incident.level]!, incident, { seed, driverMode: 'random' });
+    world = createWorld(cat.levels[incident.level]!, incident, { seed, driverMode: 'random', twists: 'random' });
     log = [];
     look = 0;
     if ('host' in globalThis) stage.open(world);

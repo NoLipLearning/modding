@@ -26,6 +26,9 @@ g.URL ??= class {
   static createObjectURL = () => '';
   static revokeObjectURL = () => {};
 };
+g.TextEncoder ??= class {
+  encode = (s: string) => Uint8Array.from(unescape(encodeURIComponent(s)), (c) => c.charCodeAt(0));
+};
 g.TextDecoder ??= class {
   decode(b: Uint8Array) {
     let s = '';

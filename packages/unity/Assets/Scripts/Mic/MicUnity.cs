@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace PaidLeave
 {
-    /// The computer's microphone, for Ears.cs: the only file here that knows Unity. Only ever used from the game's own thread.
+    /// The computer's microphone, for Listener.cs: the only file here that knows Unity. Only ever used from the game's own thread.
     /// On a Mac the game may only ask for it when Player Settings say what for (Microphone Usage Description).
     public sealed class MicUnity : IMic
     {

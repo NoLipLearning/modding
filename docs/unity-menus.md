@@ -12,27 +12,27 @@ the career and the case board after it, shifts, the daily, unlocks, saves as fil
 
 It is not a browser. It knows what these screens use, and `game.missing()` lists every style it met and could not do; the check fails on one.
 
-| File                                 | What it does                                                                                     |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| `bridge/game.ts`                     | The door, `globalThis.game`. It becomes `generated/game.js`, which is everything in one file     |
-| `bridge/renderer.ts`                 | Stands in for the browser's renderer, since Unity draws                                          |
-| `build/page.mjs`                     | Takes the page out of `index.html`, and the style sheet, at build time                           |
-| `bridge/ui/dom.ts`                   | Elements, events, what the game's code asks of `document`                                        |
-| `bridge/ui/css.ts`                   | Which rules count for an element. `browser.css`: what every browser adds by itself               |
-| `bridge/ui/layout.ts`, `ui/paint.ts` | Where everything goes, and the drawing orders for it                                             |
-| `bridge/ui/window.ts`                | The mouse, the keys, the wheel, drop-down lists                                                  |
-| `Assets/Scripts/Menus/MenuSheet.cs`  | Paints, on a thread of its own; the clipboard, saved and opened files, pictures. No Unity types  |
-| `Assets/Scripts/Menus/FilePicker.cs` | The Mac's and Windows' own "open a file" window. **Not tried on either yet**                     |
-| `Assets/Scripts/Menus/MenusUnity.cs` | Knows Unity: mouse, keyboard, the picture on the screen                                          |
-| `Assets/Scripts/Menus/FilmsUnity.cs` | Knows Unity: plays the films. `Shaders/Resources/Films.shader` puts them behind the page         |
-| `build/films.mjs`                    | The browser's films in a form Unity can play (VP8 instead of VP9), 37 MB                         |
-| `build/said.mjs`                     | "Allow it in the address bar" and the like, in words that fit an installed game                  |
-| `bridge/mic.ts`                      | The microphone under a browser's names, for the browser game's own mic code                      |
-| `Assets/Scripts/Mic/Moonshine.cs`    | Speech to words, with the model the browser game uses. `Ears.cs`: the two together, for the game |
-| `Assets/Scripts/Mic/MicUnity.cs`     | Knows Unity: the microphone itself                                                               |
-| `Assets/Scripts/Side/Side.cs`        | A second engine beside the game that makes bodies ahead, the browser's workers. No Unity types   |
-| `bridge/side.ts`, `sideWork.ts`      | Its two ends: who asks for a body, and the browser's own worker files that make it               |
-| `build/listen.mjs`                   | Fetches that model, 28 MB, one fixed version. It comes with the game, so no internet is needed   |
+| File                                 | What it does                                                                                         |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `bridge/game.ts`                     | The door, `globalThis.game`. It becomes `generated/game.js`, which is everything in one file         |
+| `bridge/renderer.ts`                 | Stands in for the browser's renderer, since Unity draws                                              |
+| `build/page.mjs`                     | Takes the page out of `index.html`, and the style sheet, at build time                               |
+| `bridge/ui/dom.ts`                   | Elements, events, what the game's code asks of `document`                                            |
+| `bridge/ui/css.ts`                   | Which rules count for an element. `browser.css`: what every browser adds by itself                   |
+| `bridge/ui/layout.ts`, `ui/paint.ts` | Where everything goes, and the drawing orders for it                                                 |
+| `bridge/ui/window.ts`                | The mouse, the keys, the wheel, drop-down lists                                                      |
+| `Assets/Scripts/Menus/MenuSheet.cs`  | Paints, on a thread of its own; the clipboard, saved and opened files, pictures. No Unity types      |
+| `Assets/Scripts/Menus/FilePicker.cs` | The Mac's and Windows' own "open a file" window. **Not tried on either yet**                         |
+| `Assets/Scripts/Menus/MenusUnity.cs` | Knows Unity: mouse, keyboard, the picture on the screen                                              |
+| `Assets/Scripts/Menus/FilmsUnity.cs` | Knows Unity: plays the films. `Shaders/Resources/Films.shader` puts them behind the page             |
+| `build/films.mjs`                    | The browser's films in a form Unity can play (VP8 instead of VP9), 37 MB                             |
+| `build/said.mjs`                     | "Allow it in the address bar" and the like, in words that fit an installed game                      |
+| `bridge/mic.ts`                      | The microphone under a browser's names, for the browser game's own mic code                          |
+| `Assets/Scripts/Mic/Moonshine.cs`    | Speech to words, with the model the browser game uses. `Listener.cs`: the two together, for the game |
+| `Assets/Scripts/Mic/MicUnity.cs`     | Knows Unity: the microphone itself                                                                   |
+| `Assets/Scripts/Side/Side.cs`        | A second engine beside the game that makes bodies ahead, the browser's workers. No Unity types       |
+| `bridge/side.ts`, `sideWork.ts`      | Its two ends: who asks for a body, and the browser's own worker files that make it                   |
+| `build/listen.mjs`                   | Fetches that model, 28 MB, one fixed version. It comes with the game, so no internet is needed       |
 
 ## What the Unity thread would change
 
@@ -42,7 +42,7 @@ It is not a browser. It knows what these screens use, and `game.missing()` lists
    `microsoft.ml.onnxruntime` 1.32.0 `runtimes/osx-arm64/native/libonnxruntime.dylib` for the Mac and `runtimes/win-x64/native/onnxruntime.dll` for Windows. If Unity
    says it misses `System.Numerics.Tensors` (9.0.0) or `System.Memory` (4.5.5), those too.
 2. `Rules.cs`: `new StoreUnity(js)`, `new NetUnity(js)` and `new MenusUnity(js)` **before** `game.js` runs. Dispose them on the way out.
-   For the microphone also `new Ears(new MicUnity(), Application.streamingAssetsPath + "/listener")` as `hosts.mic`; without it the game says there is none.
+   For the microphone also `new Listener(new MicUnity(), Application.streamingAssetsPath + "/listener")` as `hosts.mic`; without it the game says there is none.
    And `new Side(<the text of generated/side.js>)` as `hosts.side` (copy that file along in `build/setup.mjs`). Without it medics, the K9 unit and a fire crew are made
    at the moment they drive up, and the game stands still for that: up to half a second a person on the cloud machine. `Dispose` it on the way out. What went wrong is in `Fault`.
    Player Settings need a "Microphone Usage Description", or a Mac never lets the game ask.

@@ -14,13 +14,9 @@ if (!from) throw new Error('say where the generated folder is');
 const assets = resolve(here, '../Assets');
 const dir = (p) => (mkdirSync(`${assets}/${p}`, { recursive: true }), `${assets}/${p}`);
 
-execFileSync(process.execPath, [`${here}/rules.mjs`], { stdio: 'inherit' });
+for (const f of ['rules', 'net']) execFileSync(process.execPath, [`${here}/${f}.mjs`], { stdio: 'inherit' });
 const res = dir('Resources');
-for (const f of ['rules.js', 'play.js', 'lips.js', 'content.json']) copyFileSync(resolve(here, '../generated', f), `${res}/${f}.txt`);
-for (const f of ['lights.json', 'sound.json']) copyFileSync(`${from}/${f}`, `${res}/${f}.txt`);
-cpSync(`${from}/sound`, dir('Resources/sound'), { recursive: true });
-for (const f of readdirSync(from).filter((f) => f.endsWith('.glb')))
-  copyFileSync(`${from}/${f}`, `${dir(f.startsWith('person') ? 'Resources/people' : 'Generated')}/${f}`);
+for (const f of ['rules.js', 'game.js', 'lips.js', 'content.json']) copyFileSync(resolve(here, '../generated', f), `${res}/${f}.txt`);
 if (letters) copyFileSync(`${letters}/bold.ttf`, `${res}/letters.bytes`);
 if (letters) for (const f of ['bold.ttf', 'text.ttf']) copyFileSync(`${letters}/${f}`, `${dir('Resources/fonts')}/${f}`);
 // The letters of the on-screen display.
@@ -31,7 +27,11 @@ cpSync(`${from}/sound`, dir('StreamingAssets/sound'), { recursive: true, mode: c
 console.log(`${writeLists(dir('StreamingAssets/sound'))} shared lines listed`);
 copyFileSync(`${here}/hrtf.wav`, `${res}/hrtf.bytes`);
 
-copyFileSync(resolve(here, '../../client/public/models/k9.bin'), `${res}/k9.bin.bytes`);
+// The dog and the street's small models, all in one folder: the game asks for them by name. And the cards' pictures.
+const pub = resolve(here, '../../client/public');
+for (const f of readdirSync(`${pub}/models`, { recursive: true, withFileTypes: true }))
+  if (f.isFile()) copyFileSync(`${f.parentPath}/${f.name}`, `${dir('StreamingAssets/models')}/${f.name}`);
+cpSync(`${pub}/menu/calls`, dir('StreamingAssets/menu/calls'), { recursive: true });
 
 const version = '7.5.1.1';
 const skia = '3.119.4';

@@ -13,13 +13,20 @@ namespace PaidLeave
         public readonly V8ScriptEngine js;
         readonly ScriptObject rules;
 
-        public Rules()
+        /// The engine by itself, before any of the game is in it.
+        public static V8ScriptEngine Engine()
         {
             var at = Application.dataPath;
             HostSettings.AuxiliarySearchPath = string.Join(";",
                 Path.Combine(at, "Plugins/ClearScript/mac"), Path.Combine(at, "Plugins/ClearScript/win"),
                 Path.Combine(at, "PlugIns"), Path.Combine(at, "Plugins"), Path.Combine(at, "Plugins/x86_64"));
-            js = new V8ScriptEngine();
+            return new V8ScriptEngine();
+        }
+
+        /// Only the rules, for the check against today's game.
+        public Rules()
+        {
+            js = Engine();
             js.Execute("rules.js", Text("rules.js"));
             rules = (ScriptObject)js.Global.GetProperty("rules");
             rules.InvokeMethod("load", Text("content.json"));
