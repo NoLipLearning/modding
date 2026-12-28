@@ -8,6 +8,7 @@ import './sums';
 import './ui/around';
 import './store';
 import { apart, bodies } from './limp';
+import { springs } from './cars';
 import { hands, ring, screen } from './web';
 import { answers } from './line';
 import './ui/body';
@@ -73,6 +74,7 @@ const door = {
     void startSentry();
     app = createApp(screen as unknown as HTMLCanvasElement);
     bodies(() => app.host.world());
+    springs(() => app.host.world());
     bindQuit(document.getElementById('quitBtn'));
     sound.begin(app.settings);
   },

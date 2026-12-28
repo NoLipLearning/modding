@@ -183,6 +183,7 @@ export function buildFireEngine(parent: THREE.Object3D): CarView {
   });
   const s = lettering();
   const shade = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 8.6), shadow());
+  shade.name = 'shade';
   shade.rotation.x = -Math.PI / 2;
   shade.position.y = 0.012;
   shade.userData.noDent = true;

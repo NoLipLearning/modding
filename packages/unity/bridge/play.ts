@@ -10,6 +10,7 @@ import { count, hordeResult, paint } from './counters';
 import { picture } from './entry';
 import { lipsDone, useWorkers } from './page';
 import * as stage from './stage';
+import { springs } from './cars';
 import type * as THREE from 'three';
 import {
   createWorld,
@@ -39,6 +40,8 @@ export const settings = { ...DEFAULT_SETTINGS };
 /** What fills the picture in place of the call: the incident video (video.ts), for as long as it runs. */
 export const instead: { frame: ((dt: number) => void) | null } = { frame: null };
 const learned = new Map<string, number>();
+
+springs(() => play?.world ?? null);
 
 /** The browser's painter of 3D pictures has nothing to do here: Unity draws. It only keeps what play.ts asked for. */
 export const renderer = {
