@@ -35,6 +35,7 @@ namespace PaidLeave
         Limp limp;
         Cars cars;
         Crumple crumple;
+        GripHost grip;
         Listener ear;
         double clock;
 
@@ -89,6 +90,8 @@ namespace PaidLeave
                 ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("cars", cars = new Cars());
                 ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("crumple", crumple = new Crumple());
             }
+            // --old-hands: the cuffing as the browser draws it, to compare.
+            if (!args.Contains("--old-hands")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("grip", grip = new GripHost());
             ear = new Listener(alone ? new MicHum(double.Parse(Arg("--hum") ?? "440")) : new MicUnity(), Path.Combine(Rules.Files, "listener"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("mic", ear);
             sound = SoundUnity.On(eye.gameObject, js, filming);
@@ -222,6 +225,7 @@ namespace PaidLeave
             Debug.Log($"SOUND speakers asked {sound.asked} times, loudest {sound.loudest:0.00}; {(string)Door.InvokeMethod("voices")}");
             if (limp != null) Debug.Log(limp.Told);
             if (cars != null) Debug.Log(cars.Told + "; " + crumple.Told);
+            if (grip != null) Debug.Log(grip.Told);
             if (side.Fault != "") Debug.LogWarning("side: " + side.Fault);
             if (film) film.Stop();
             (actor, menuFor, enabled) = (null, 0, false);
