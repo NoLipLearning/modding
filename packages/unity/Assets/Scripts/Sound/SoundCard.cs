@@ -66,7 +66,13 @@ namespace PaidLeave
             if (Patient) Shelf.Wait();
             return Give(Shelf.Read(some), to);
         }
-        public int Ended(ITypedArray<double> to) => Give(Mixer.Ended(some), to);
+        public int Ended(ITypedArray<double> to) 
+        {
+            var n = Mixer.Ended(some);
+            return Give(n == 0 && Side?.Invoke() is { } side ? side.Ended(some) : n, to);
+        }
+        /// The mixer of a clip that is being made, if there is one.
+        public Func<Mixer> Side;
         int Give(int n, ITypedArray<double> to) { if (n > 0) to.Write(some, 0, (ulong)n, 0); return n; }
         public void Pcm(int id, int channel, ITypedArray<float> to)
         {

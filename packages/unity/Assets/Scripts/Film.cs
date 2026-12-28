@@ -46,7 +46,7 @@ namespace PaidLeave
             {
                 yield return null;
                 if (!on) break;
-                if (asked && take == null) { n++; continue; }
+                if (asked && take == null) { if (Eye.Tapes?.Going == true) eye.Render(); n++; continue; }
                 if (only.Length > 0 && Array.IndexOf(only, n) < 0) { n++; continue; }
                 // Without a window nothing is drawn unless it is asked for.
                 eye.Render();

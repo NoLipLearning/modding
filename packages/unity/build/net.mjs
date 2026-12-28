@@ -1,6 +1,7 @@
 // Bundles generated/game.js: the whole browser game, menus and co-op and all, for Unity (bridge/game.ts). And generated/coop.js:
 // only the calls and co-op, without a page (bridge/net.ts), which is what the co-op checks play.
 // And generated/side.js: what makes bodies ahead, in an engine beside the game's (bridge/sideWork.ts).
+import { cars } from './swap.mjs';
 import { execSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -63,6 +64,13 @@ const drawnByUnity = {
         ? { path: resolve(here, '../bridge/renderer.ts') }
         : null,
     );
+    b.onResolve({ filter: /^\.\/sentry$/ }, ({ importer }) =>
+      importer.replaceAll('\\', '/').includes('/client/src/') ? { path: resolve(here, '../bridge/sentry.ts') } : null,
+    );
+    // And makes the films: bridge/clip.ts in place of a browser's encoder.
+    b.onResolve({ filter: /[\\/]clipEncoder$/ }, ({ importer }) =>
+      importer.replaceAll('\\', '/').includes('/client/src/') ? { path: resolve(here, '../bridge/clip.ts') } : null,
+    );
   },
 };
 const number = rules(root, buildSync);
@@ -82,6 +90,8 @@ for (const [from, to, ...plugins] of [
       'import.meta.env': '{"BASE_URL":"/","DEV":false,"PROD":true}',
       'import.meta.url': '""',
       __RULES__: JSON.stringify(number),
+      // Where crash reports go (bridge/sentry.ts). Nowhere, unless whoever builds says so.
+      __SENTRY__: JSON.stringify(process.env.SENTRY_DSN ?? ''),
       __BUILD__: JSON.stringify(`${sha} ${new Date().toISOString().slice(0, 10)}`),
     },
     format: 'iife',
@@ -93,5 +103,5 @@ for (const [from, to, ...plugins] of [
     },
     nodePaths: [`${root}/node_modules`],
     outfile: resolve(here, `../generated/${to}.js`),
-    plugins: [globs, ...plugins],
+    plugins: [globs, cars, ...plugins],
   });

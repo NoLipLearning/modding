@@ -27,8 +27,26 @@ What follows is for `coop.js`, co-op without any menu, which the checks play.
 
 ## Not in here
 
-- Friends' voices. They need Unity's WebRTC package.
+- Friends' voices: they are in `game.js` only (below).
 - A look for the time of day per call, which `app.ts` sets from the menu's choice.
+
+## Friends' voices
+
+The browser game's own `net/voice.ts` runs as it is: who rings whom, distance, walls, the radio (N), mute (M). `bridge/voice.ts` is the
+`RTCPeerConnection` it asks for, `Assets/Scripts/Net/VoiceUnity.cs` makes the links, and what a friend says goes into our own mixer
+(`Sound/Line.cs`) like any other sound. A Unity player and a browser player hear each other.
+
+- **The package:** Unity's own `com.unity.webrtc` 3.0.0 of September 2025, from Unity's package server. It is the newest there (looked up
+  Dec 27, 2026), and it changes rarely: the version before it is from December 2024.
+- **Its licence:** the Unity Companion License: free, for use with Unity only. Its `Third Party Notices.md` names Google's WebRTC and more.
+  Both have to be read, and the notices put into the credits, before the game is sold.
+- **To swap it:** only `VoiceUnity.cs` and one line of `Packages/manifest.json` know it. It came in with one commit.
+- **It reuses the address of a closed link.** News about the old one then reaches the new one, so `VoiceUnity.cs` asks for the state itself.
+- It closes itself before `OnDestroy`, so the game lets go of the links in `OnApplicationQuit`.
+- A browser takes echo and hiss out of a microphone and evens out how loud people are. Unity does none of that, so headphones are better.
+- With `--film` or `--speed` the microphone is a hum (`Mic/MicHum.cs`) and only this computer is asked for addresses.
+
+`tools/unity/stories/coop.sh talk` lets two finished games hum at each other; `GUEST=browser` makes the guest a browser in Chrome.
 
 ## Saves and settings (piece E)
 

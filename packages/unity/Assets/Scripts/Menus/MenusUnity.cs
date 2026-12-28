@@ -45,8 +45,10 @@ namespace PaidLeave
         float again;
         bool was, locked;
 
-        public MenusUnity(V8ScriptEngine js)
+        /// `downloads`: where what the player saves goes, if not to their own Downloads.
+        public MenusUnity(V8ScriptEngine js, string downloads = null)
         {
+            if (downloads != null) sheet.Downloads = downloads;
             this.js = js;
             foreach (var f in JArray.Parse(Resources.Load<TextAsset>("hud/fonts").text))
                 Letters.Add((string)f["name"], (int)f["weight"], Resources.Load<TextAsset>("hud/" + (string)f["file"]).bytes);

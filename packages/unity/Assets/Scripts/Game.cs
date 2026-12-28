@@ -28,6 +28,7 @@ namespace PaidLeave
         Stage stage;
         StoreUnity store;
         NetUnity net;
+        VoiceUnity friends;
         MenusUnity menus;
         HudUnity hud;
         Side side;
@@ -70,13 +71,20 @@ namespace PaidLeave
             // A film starts from an empty save, and leaves the player's own alone.
             store = new StoreUnity(js, alone ? Path.Combine(Application.temporaryCachePath, "film " + Guid.NewGuid()) : null);
             net = new NetUnity(js, alone);
-            menus = new MenusUnity(js);
+            menus = new MenusUnity(js, alone ? Path.Combine(Application.temporaryCachePath, "downloads") : null);
             hud = new HudUnity(js);
             side = new Side(Rules.Text("side.js"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("side", side);
-            ear = new Listener(new MicUnity(), Path.Combine(Rules.Files, "listener"));
+            ear = new Listener(alone ? new MicHum(double.Parse(Arg("--hum") ?? "440")) : new MicUnity(), Path.Combine(Rules.Files, "listener"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("mic", ear);
             sound = SoundUnity.On(eye.gameObject, js, filming);
+            // Nobody listens to a check, and it may run at night.
+            if (alone) AudioListener.volume = 0;
+            var tapes = Eye.Tapes = new Tapes(sound.Mixer, Path.Combine(Application.temporaryCachePath, "films"));
+            ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("tapes", tapes);
+            stage.Late = () => tapes.Clipping;
+            sound.Card.Side = () => tapes.Side;
+            friends = new VoiceUnity(js, sound.Mixer, eye.transform, alone);
             js.Execute("game.js", Rules.Text("game.js"));
             stage.Begin();
             Door.InvokeMethod("begin");
@@ -248,12 +256,17 @@ namespace PaidLeave
             Application.Quit();
         }
 
+        // Unity's WebRTC package takes itself down between this and OnDestroy.
+        void OnApplicationQuit() => friends?.Dispose();
+
         void OnDestroy()
         {
+            Eye.Shut();
             ear?.Dispose();
             side?.Dispose();
             menus?.Dispose();
             hud?.Dispose();
+            friends?.Dispose();
             net?.Dispose();
             store?.Dispose();
             stage?.Dispose();

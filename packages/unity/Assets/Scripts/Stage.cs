@@ -302,11 +302,14 @@ namespace PaidLeave
         Vector4 Four(int i) => new(nums[i], nums[i + 1], nums[i + 2], nums[i + 3]);
 
         /// Everything as it is `k` of the way between the last two ticks; the camera goes where the bodycam is.
+        public Func<bool> Late;
         public void Draw(double now, double dt, Camera eye, bool waitForPictures)
         {
             while (lips.Done(out var id, out var track)) js.InvokeMethod("lips", id, track);
             var from = System.Diagnostics.Stopwatch.GetTimestamp();
             var n = Convert.ToInt32(js.InvokeMethod("draw", now, dt));
+            // A clip is drawn between the pictures of the game: is there one of it?
+            if (Late?.Invoke() == true && Convert.ToInt32(js.InvokeMethod("late")) is > 0 and var m) n = m;
             made += (System.Diagnostics.Stopwatch.GetTimestamp() - from) * 1000d / System.Diagnostics.Stopwatch.Frequency;
             if (nums.Length < n) nums = new float[n * 2];
             var all = (ITypedArray<float>)js.InvokeMethod("out");

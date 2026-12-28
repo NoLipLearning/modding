@@ -10,6 +10,7 @@ namespace PaidLeave
     {
         readonly Sockets sockets = new();
         readonly Posts posts;
+        readonly Reports reports;
 
         /// `home`: a film or a check, which sends nothing to the server online.
         public NetUnity(V8ScriptEngine js, bool home)
@@ -18,12 +19,24 @@ namespace PaidLeave
             js.Execute("globalThis.hosts ??= {}");
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("net", sockets);
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("post", posts);
+            reports = new Reports(home, SystemInfo.operatingSystem + ", " + SystemInfo.graphicsDeviceName);
+            ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("reports", reports);
+            // For a check: a server on this computer in Sentry's place (Reports takes no other from a check).
+            foreach (var a in Environment.GetCommandLineArgs()) if (home && a.StartsWith("--sentry=")) reports.Start(a[9..], "check");
+            Application.logMessageReceivedThreaded += Told;
             // The others play on while your window is behind another one: keep up with them.
             Application.runInBackground = true;
         }
 
+        void Told(string what, string where, LogType kind)
+        {
+            if (kind is LogType.Exception or LogType.Assert or LogType.Error) reports.Crash(what, where);
+        }
+
         public void Dispose()
         {
+            Application.logMessageReceivedThreaded -= Told;
+            reports.Dispose();
             posts.Dispose();
             sockets.Dispose();
         }

@@ -13,6 +13,10 @@ import './ui/body';
 import { lipsDone, ORDERS, useWorkers } from './page';
 import * as hud from './hud';
 import { hearken } from './mic';
+import { voices } from './voice';
+import { films } from './record';
+import * as clip from './clip';
+import { startSentry } from './sentry';
 import { ahead, deliver } from './side';
 import * as stage from './stage';
 import { blurred } from './faces';
@@ -65,6 +69,7 @@ const door = {
   ...pane,
   /** Once, when Unity is ready: builds the game and shows the title screen. */
   begin(): void {
+    void startSentry();
     app = createApp(screen as unknown as HTMLCanvasElement);
     bindQuit(document.getElementById('quitBtn'));
     sound.begin(app.settings);
@@ -79,12 +84,17 @@ const door = {
   frame(now: number, dt: number): void {
     ring(now);
     hearken();
+    voices();
+    films();
+    clip.next();
     deliver();
     sound.hear();
     const tick = app.host.world()?.tick;
     const was = drawn;
+    inside = true;
     app.frame(Math.min(0.05, dt), now * 1000);
-    seen = drawn !== was;
+    inside = false;
+    seen = drawn !== was || clip.busy();
     sound.send();
     const w = app.host.world();
     // What went into every tick of a film, to play the same call again by the rules alone.
@@ -142,7 +152,13 @@ const door = {
 stage.useSensor(() => fresh);
 /** How long the list of this picture is; 0 while the game has not asked for one. */
 let n = 0;
-shown.by = (cam, p) => void (n = stage.handOver(app.views, cam.fov, p as PostParams | null, cam));
+/** The same for a picture that was drawn between two of the game's, for a clip: it stays until the clip has it. */
+let kept = 0;
+let inside = false;
+shown.by = (cam, p) => {
+  const all = stage.handOver(app.views, cam.fov, p as PostParams | null, cam);
+  [n, kept] = inside ? [all, 0] : [n, all];
+};
 g.game = door;
 g.stage = {
   ...(g.stage as object),
@@ -152,7 +168,19 @@ g.stage = {
     n = 0;
     door.frame(now, dt);
     stage.blur(blurred());
+    if (kept && !n) {
+      if (clip.busy()) return kept;
+      kept = 0;
+    }
     return n || stage.handOver(app.views, app.views.camera.fov, post as PostParams | null);
+  },
+  /** While a clip is made, after `draw` and everything that was waiting for it: the length of the list for the clip, or 0. */
+  late(): number {
+    if (!clip.take()) return 0;
+    stage.blur(blurred());
+    const all = kept;
+    kept = 0;
+    return all;
   },
 };
 export type GameDoor = typeof door;

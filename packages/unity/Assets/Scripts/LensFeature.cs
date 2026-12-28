@@ -77,6 +77,7 @@ namespace PaidLeave
                     Blitter.BlitCameraTexture(cmd, x.seen, x.now, RenderBufferLoadAction.DontCare, RenderBufferStoreAction.Store, x.lens, 2);
                     cmd.SetGlobalTexture(Was, x.now);
                     Blitter.BlitCameraTexture(cmd, x.seen, x.to, RenderBufferLoadAction.DontCare, RenderBufferStoreAction.Store, x.lens, 0);
+                    Eye.Look(cmd, x.to, x.seen, x.lens);
                 });
                 r.cameraColor = to;
             }

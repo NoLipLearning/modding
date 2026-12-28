@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const bridge = (f) => resolve(dirname(fileURLToPath(import.meta.url)), '../bridge', f);
 const mic = bridge('mic.ts');
+const voice = bridge('voice.ts');
 /** For who hires a worker to make bodies: bridge/side.ts has the one Unity's engine can have. */
 const SIDE = {
   'render/sculpt/ahead.ts': "new URL('./shapeWorker.ts', import.meta.url), { type: 'module' }",
@@ -19,14 +20,17 @@ const FILES = {
   'mic/capture.ts': [['navigator', 'AudioContext']],
   'mic/offline.ts': [['Worker']],
   'mic/mic.ts': [[], ["d.listener?.() ?? 'offline'", "'offline' as 'offline' | 'browser'"]],
-  // Friends cannot be heard yet, so a co-op call does not open the microphone either.
-  'net/voice.ts': [[], ['navigator.mediaDevices?.getUserMedia', 'false']],
+  'net/voice.ts': [['navigator', 'RTCPeerConnection', 'MediaStream', 'Audio']],
+  'net/voiceMix.ts': [
+    [],
+    ['Mic blocked: allow it in the address bar, then rejoin', 'Mic blocked: allow it in the settings of this computer, then start the game again'],
+    ['This browser can’t use a microphone: you can hear your team, they can’t hear you', 'No microphone: you can hear your team, they can’t hear you'],
+  ],
   'ui/voiceUi.ts': [
     ['navigator', 'AudioContext'],
     ['The microphone is blocked. Allow it in the address bar and try again.', `The microphone is blocked. ${ALLOW}`],
     ['Check the mic your browser picked, or unmute it.', 'Check which mic this computer uses, or unmute it.'],
-    ['Loud and clear. Your team will hear you.', 'Loud and clear.'],
-  ],
+      ],
   'ui/micUi.ts': [
     [],
     ["getElementById('micTestBtn')", "getElementById('micTestSet')"],
@@ -39,6 +43,13 @@ const FILES = {
     ['MIC BLOCKED: allow the microphone in the browser, or use T / the wheel', "MIC BLOCKED: allow it in the settings of this computer, or use T / the wheel"],
     ["THIS BROWSER CAN'T HEAR YOU: use T / the wheel (Chrome or Edge can)", 'THE LISTENER DOES NOT WORK HERE: use T / the wheel'],
     ['getting the listener ready ${m.loading}%  (once only; T / the wheel work meanwhile)', 'getting the listener ready (T / the wheel work meanwhile)'],
+  ],
+  'video/export.ts': [
+    [],
+    ["['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']", "['video/mp4']"],
+    ["{ type: 'video/webm' }", "{ type: 'video/mp4' }"],
+    ["?? 'video/webm'", "?? 'video/mp4'"],
+    ['paid-leave-pd-video.webm', 'paid-leave-pd-video.mp4'],
   ],
   'settings.ts': [[], ['voiceCommands: raw.voiceCommands === true', 'voiceCommands: false']],
 }; // prettier-ignore
@@ -69,7 +80,7 @@ export const said = {
       if (!Object.hasOwn(FILES, name)) return null;
       const [has, ...all] = FILES[name];
       const text = change(readFileSync(path, 'utf8'), all, name);
-      const first = has.length ? `import { ${has.join(', ')} } from ${JSON.stringify(mic)};\n` : '';
+      const first = has.length ? `import { ${has.join(', ')} } from ${JSON.stringify(name === 'net/voice.ts' ? voice : mic)};\n` : '';
       return { contents: first + text, loader: 'ts', resolveDir: dirname(path) };
     });
   },
@@ -81,6 +92,7 @@ export const page = (html) =>
     html,
     [
       ['this computer (private, any browser, ~40 MB download once)', 'this computer (private, works without internet)'],
+      ['When the call starts, your browser asks to use the microphone.', 'When the call starts, the game uses your microphone.'],
       ['Your progress is kept in this browser.', 'Your progress is kept on this computer.'],
       // Two buttons have this name, so in the browser the one in the settings does nothing and the one in the lobby does both.
       ['id="micTestBtn">Test microphone', 'id="micTestSet">Test microphone'],

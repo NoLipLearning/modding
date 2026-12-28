@@ -2,6 +2,7 @@
  * What play.ts needs from a web page beyond page.ts: keys and a mouse, clocks that really ring, and content.ts's list
  * of files. page.ts stands still where nobody asked for more; this file goes over it, so it has to be imported first.
  */
+import { filmed } from './record';
 import { Canvas, clock } from './page';
 
 type Any = Record<string, unknown>;
@@ -13,7 +14,16 @@ const say = (...a: unknown[]) =>
   (g.host as { Log(s: string): void } | undefined)?.Log(
     a.map((x) => (x instanceof Error ? (x.stack ?? x.message) : String(x))).join(' '),
   );
-if (g.host) g.console = { log: say, info: say, warn: say, error: say, debug: () => {} };
+/** What the game calls an error is one for the crash reports too, where there are any (bridge/sentry.ts). */
+const wrong = (...a: unknown[]) => {
+  say(...a);
+  const e = a.find((x) => x instanceof Error) as Error | undefined;
+  (g.hosts as { reports?: { Crash(what: string, where: string): void } } | undefined)?.reports?.Crash(
+    e ? `${e.name}: ${e.message}` : a.map(String).join(' '),
+    e?.stack ?? '',
+  );
+};
+if (g.host) g.console = { log: say, info: say, warn: say, error: wrong, debug: () => {} };
 
 /** Something that can be listened to, like the page, the window and the screen. */
 function ears() {
@@ -73,9 +83,17 @@ Object.assign(g, {
 
 // ---- The page, the window and the picture you click on. ----
 export const screen = Object.assign(new Canvas(), ears(), {
+  captureStream: filmed,
   requestPointerLock() {
     page.pointerLockElement = screen;
     page.dispatchEvent({ type: 'pointerlockchange' });
+  },
+  /** The picture with the display on it, as large as fits in the middle of the window (HudUnity.cs). */
+  getBoundingClientRect() {
+    const [w, h] = [(g.innerWidth as number) || 1280, (g.innerHeight as number) || 720];
+    const size = Math.min(w / 1280, h / 720);
+    const [x, y, width, height] = [(w - 1280 * size) / 2, (h - 720 * size) / 2, 1280 * size, 720 * size];
+    return { x, y, width, height, left: x, top: y, right: x + width, bottom: y + height };
   },
 });
 const page = Object.assign(g.document as Any, ears(), {

@@ -49,6 +49,7 @@ namespace PaidLeave
                 if (!rolls.TryGetValue(id, out var r)) rolls[id] = r = Open(id, (string)f["file"]);
                 if (r.player == null) continue;
                 r.player.isLooping = (bool)f["loop"];
+                if (r.player.audioOutputMode == VideoAudioOutputMode.Direct) r.player.SetDirectAudioMute(0, (bool?)f["muted"] ?? true);
                 var plays = (bool)f["plays"];
                 if (plays == r.plays) continue;
                 (r.plays, r.told) = (plays, false);
@@ -75,7 +76,9 @@ namespace PaidLeave
             p.source = VideoSource.Url;
             p.url = path;
             p.renderMode = VideoRenderMode.APIOnly;
-            p.audioOutputMode = VideoAudioOutputMode.None;
+            // Only the player's own clips have a sound; those of the menus are silent.
+            p.audioOutputMode = Path.IsPathRooted(file) ? VideoAudioOutputMode.Direct : VideoAudioOutputMode.None;
+            if (p.audioOutputMode == VideoAudioOutputMode.Direct) p.SetDirectAudioMute(0, true);
             p.errorReceived += (_, why) =>
             {
                 Debug.LogWarning($"{file}: {why}");

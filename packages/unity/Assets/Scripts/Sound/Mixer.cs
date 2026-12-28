@@ -38,6 +38,15 @@ namespace PaidLeave
         public int Parts => parts.Count;
         public int Going => going.Count;
 
+        /// What comes in from outside while the game runs, by number (Line.cs).
+        public Wire Wire(int id) { lock (wires) return wires.TryGetValue(id, out var w) ? w : wires[id] = new Wire(Rate); }
+        public void Unwire(int id) { lock (wires) wires.Remove(id); }
+        readonly Dictionary<int, Wire> wires = new Dictionary<int, Wire>();
+
+        /// What the films hear (Tapes.cs), 128 samples at a time, on the sound card's thread.
+        public Action<float[], float[]> Taped;
+        readonly List<Tap> taps = new List<Tap>();
+
         public void Post(double[] orders) { lock (post) post.Enqueue(orders); }
 
         public int Ended(double[] to)
@@ -76,6 +85,7 @@ namespace PaidLeave
                     try { Do(o); } catch (Exception e) { Log("sound orders: " + e); }
                 }
             master.Pull();
+            for (var i = 0; i < taps.Count; i++) taps[i].Pull();
             for (var i = going.Count - 1; i >= 0; i--)
             {
                 // Also what is joined to nothing has to come to its end.
@@ -101,6 +111,8 @@ namespace PaidLeave
                 case 7: return new Shaper(this);
                 case 8: return new Squeeze(this);
                 case 9: return new Room(this);
+                case 10: return new Line(this);
+                case 11: { var t = new Tap(this); taps.Add(t); return t; }
                 default: throw new ArgumentException("no part " + kind);
             }
         }
@@ -134,6 +146,7 @@ namespace PaidLeave
                     case 23: { var k = on.Knobs[(int)o[i++]]; k.Toward((float)o[i++], o[i++], o[i++]); break; }
                     case 24: { var k = on.Knobs[(int)o[i++]]; i++; var t = o[i++]; var s = o[i++]; var n = (int)o[i++]; k.Follow(Some(o, ref i, n), t, s); break; }
                     case 25: on.Knobs[(int)o[i++]].Cancel(o[i++]); break;
+                    case 31: ((Line)on).Wire = Wire((int)o[i++]); break;
                     case 30: ((Place)on).Put((int)o[i++], o[i++]); break;
                     default: throw new ArgumentException("no order " + what);
                 }
