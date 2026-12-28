@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Threading.Tasks;
 using Microsoft.ClearScript.JavaScript;
 
 namespace PaidLeave
@@ -27,8 +28,33 @@ namespace PaidLeave
 
         static float[] Read(object a) => ((ITypedArray<float>)a).ToArray();
 
+        static bool warm;
+        /// The first use of any C# costs a few milliseconds, since it is made ready for the machine only then. So a car nobody
+        /// sees crashes beside the game once, and the first real crash does not stutter.
+        static void Warm()
+        {
+            if (warm) return;
+            warm = true;
+            Task.Run(() =>
+            {
+                var c = new Cars();
+                c.Room(new[] { 0, 1.5f, 2.5f, 6, 1.5f, 0.1f });
+                c.Come(0, 0.78, 1.45, -1.45, 0.55, 0.11, 0.95, 2.4, true);
+                c.Come(1, 0.78, 1.45, -1.45, 0.55, 0.11, 0.95, 2.4, true);
+                var at = new float[16];
+                at[8] = 4;
+                for (var t = 0; t < 60; t++)
+                {
+                    at[2] = t < 20 ? (t - 20) * 0.4f : (20 - t) * 0.1f;
+                    if (t == 20) c.Hurt(0, 0, 2.4, 0.45, false);
+                    if (t == 40) c.Hurt(0, 0, 2.4, 1, false);
+                    c.Next(new float[] { 0, 1 }, at);
+                }
+            });
+        }
+
         /// A new place: the boxes that stand fast there (six numbers each: middle, half sizes). Every car is forgotten.
-        public void Room(object boxes) => Room(Read(boxes));
+        public void Room(object boxes) { Warm(); Room(Read(boxes)); }
         public void Room(float[] boxes) { walls = boxes; cars.Clear(); order.Clear(); }
 
         /// A car comes in: wheels this far out, front and rear axle, weight this high up, how far its springs give under its
@@ -57,6 +83,8 @@ namespace PaidLeave
             if (p.state == 1 && p.deep >= Goes) p.off = true;
         }
         const float Tears = 0.35f, Goes = 0.85f, Drags = 45;
+        /// How far its loose end gets from the car (m).
+        const float Out = 0.95f;
 
         /// One tick of the rules: eight numbers a car (x, y, z, yaw, nose up, left up, how high the ground is `Ahead` metres in
         /// front of its middle and as far behind), in the order of `ids`.
@@ -152,7 +180,7 @@ namespace PaidLeave
 
             public void To(float[] a, int i)
             {
-                var p = new Place { x = a[i], y = a[i + 1], z = a[i + 2], yaw = a[i + 3], nose = a[i + 4], left = a[i + 5], ahead = a[i + 6], behind = a[i + 7] };
+                var p = new Place { x = a[i], y = a[i + 1], z = a[i + 2], yaw = a[i + 3], nose = a[i + 4], left = a[i + 5], ahead = a[i + 6], behind = a[i + 7] }.Known();
                 was = now;
                 foreach (var e in ends) if (e != null) (e.wasAt, e.wasTurn) = (e.at, e.turn);
                 (hopP, hopR, pushP, pushR, pushY) = (0, 0, 0, 0, 0);
@@ -209,7 +237,7 @@ namespace PaidLeave
 
             public void Rock(float k)
             {
-                at = Place.Mix(from, to, k);
+                at = Place.Mix(from, to, k).Known();
                 if (seen < 2) return;
                 var (y, p, r) = (pushY, pushP, pushR);
                 // Each corner has a spring worth a quarter of the weight at rest. It pushes and never pulls: a tail that is
@@ -288,22 +316,30 @@ namespace PaidLeave
         struct Place
         {
             public float x, y, z, yaw, nose, left, ahead, behind;
+            /// Worked out once for a small step: a hanging bumper asks for them hundreds of times.
+            Turn facing;
+            float sin, cos, up, tilt;
+            public Place Known()
+            {
+                facing = Turn.About(new V3(0, 1, 0), yaw) * Turn.About(new V3(1, 0, 0), -nose) * Turn.About(new V3(0, 0, 1), left);
+                (sin, cos, up, tilt) = (MathF.Sin(yaw), MathF.Cos(yaw), MathF.Tan(nose), MathF.Tan(left));
+                return this;
+            }
             public static Place Mix(Place a, Place b, float k) => new()
             {
                 x = a.x + (b.x - a.x) * k, y = a.y + (b.y - a.y) * k, z = a.z + (b.z - a.z) * k,
                 yaw = a.yaw + (b.yaw - a.yaw) * k, nose = a.nose + (b.nose - a.nose) * k, left = a.left + (b.left - a.left) * k,
                 ahead = a.ahead + (b.ahead - a.ahead) * k, behind = a.behind + (b.behind - a.behind) * k,
             };
-            public Turn Facing() => Turn.About(new V3(0, 1, 0), yaw) * Turn.About(new V3(1, 0, 0), -nose) * Turn.About(new V3(0, 0, 1), left);
+            public Turn Facing() => facing;
             public V3 Out(V3 p) => new V3(x, y, z) + Facing().Of(p);
             public V3 In(V3 p) => Facing().Back(p - new V3(x, y, z));
             /// How high the ground is there: flat between the axles, then on to where it was measured. It can fall away there.
             public float Ground(V3 p)
             {
-                var (s, c) = (MathF.Sin(yaw), MathF.Cos(yaw));
                 var (dx, dz) = (p.x - x, p.z - z);
-                var (l, side) = (dx * s + dz * c, (dx * c - dz * s) * MathF.Tan(left));
-                var (axle, tan) = (1.45f, MathF.Tan(nose));
+                var (l, side) = (dx * sin + dz * cos, (dx * cos - dz * sin) * tilt);
+                var (axle, tan) = (1.45f, up);
                 if (Math.Abs(l) <= axle) return y + l * tan + side;
                 var from = y + Math.Sign(l) * axle * tan;
                 return from + ((l > 0 ? ahead : behind) - from) * Math.Min(1.5f, (Math.Abs(l) - axle) / (Ahead - axle)) + side;
@@ -319,6 +355,17 @@ namespace PaidLeave
             public bool off, fresh;
             public V3 seat, held, at, wasAt, v, w;
             public Turn turn = Turn.None, wasTurn = Turn.None;
+            /// How easily it turns, about the world's own axes, as it lies in this small step.
+            V3 ex, ey, ez;
+            public void Lies()
+            {
+                var (a, b, c) = (turn.Of(new V3(1, 0, 0)), turn.Of(new V3(0, 1, 0)), turn.Of(new V3(0, 0, 1)));
+                var (u, v, w) = (a * (1 / Heavy.x), b * (1 / Heavy.y), c * (1 / Heavy.z));
+                ex = u * a.x + v * b.x + w * c.x;
+                ey = u * a.y + v * b.y + w * c.y;
+                ez = u * a.z + v * b.z + w * c.z;
+            }
+            public V3 Eased(V3 t) => new(ex.Dot(t), ey.Dot(t), ez.Dot(t));
             /// The ground where it came off.
             public Place ground;
         }
@@ -357,13 +404,21 @@ namespace PaidLeave
             var calm = 1 - (p.state == 1 ? 2.5f : 0.4f) * Step;
             p.w *= calm;
             var ground = p.state == 1 ? c.at : p.ground;
+            // Which of its corners could touch something in this small step: most hang in the air.
+            p.Lies();
+            touching = 0;
+            for (var i = 0; i < 12; i++)
+            {
+                var arm = p.turn.Of(new V3(i < 4 ? -Half.x : i < 8 ? Half.x : 0, (i & 1) == 0 ? -Half.y : Half.y, (i & 2) == 0 ? -Half.z : Half.z));
+                if (Close(c, p, p.at + arm, ground)) arms[touching++] = arm;
+            }
             // A few rounds, since a push at one end moves the other.
             for (var n = 0; n < 4; n++)
             {
                 if (p.state == 1) Hold(c, p);
-                for (var i = 0; i < 12; i++)
+                for (var i = 0; i < touching; i++)
                 {
-                    var arm = p.turn.Of(new V3(i < 4 ? -Half.x : i < 8 ? Half.x : 0, (i & 1) == 0 ? -Half.y : Half.y, (i & 2) == 0 ? -Half.z : Half.z));
+                    var arm = arms[i];
                     var at = p.at + arm;
                     var under = ground.Ground(at) - at.y;
                     if (under > 0) Push(p, arm, new V3(0, 1, 0), under, default);
@@ -374,6 +429,8 @@ namespace PaidLeave
                         var z = c.at.In(at).z * p.end;
                         var face = Math.Min(1.95f, Math.Abs(p.seat.z) - 0.14f);
                         if (z < face) Push(p, arm, c.at.Facing().Of(new V3(0, 0, p.end)), face - z, c.v);
+                        // Nor does it swing out straight ahead when the car backs off: the last bracket only bends so far.
+                        else if (z > face + Out) Push(p, arm, c.at.Facing().Of(new V3(0, 0, -p.end)), z - face - Out, c.v);
                     }
                     else foreach (var o in order) Bump(o, p, arm, at, o == c);
                 }
@@ -381,6 +438,28 @@ namespace PaidLeave
             p.at += p.v * Step;
             p.turn = p.turn.On(p.w, Step);
             p.still = p.state == 2 && p.v.Long < 0.12f && p.w.Long < 0.25f ? p.still + Step : 0;
+        }
+
+        readonly V3[] arms = new V3[12];
+        int touching;
+        /// Is that spot of a bumper within a few centimetres of anything it could meet?
+        bool Close(Car c, Part p, V3 at, in Place ground)
+        {
+            const float By = 0.08f;
+            if (ground.Ground(at) - at.y > -By) return true;
+            foreach (var i in c.near)
+                if (Math.Abs(at.x - walls[i]) < walls[i + 3] + By && Math.Abs(at.y - walls[i + 1]) < walls[i + 4] + By && Math.Abs(at.z - walls[i + 2]) < walls[i + 5] + By) return true;
+            if (p.state == 1)
+            {
+                var z = c.at.In(at).z * p.end - Math.Min(1.95f, Math.Abs(p.seat.z) - 0.14f);
+                return z < By || z > Out - By;
+            }
+            foreach (var o in order)
+            {
+                var (dx, dz, far) = (at.x - o.at.x, at.z - o.at.z, o.lng + 1);
+                if (dx * dx + dz * dz < far * far) return true;
+            }
+            return false;
         }
 
         void Fall(Car c, Part p)
@@ -443,14 +522,13 @@ namespace PaidLeave
 
         static float Give(Part p, V3 arm, V3 n)
         {
-            var t = p.turn.Back(arm.Cross(n));
-            return 1 + t.x * t.x / Heavy.x + t.y * t.y / Heavy.y + t.z * t.z / Heavy.z;
+            var t = arm.Cross(n);
+            return 1 + t.Dot(p.Eased(t));
         }
         static void Kick(Part p, V3 arm, V3 n, float j)
         {
             p.v += n * j;
-            var t = p.turn.Back(arm.Cross(n * j));
-            p.w += p.turn.Of(new V3(t.x / Heavy.x, t.y / Heavy.y, t.z / Heavy.z));
+            p.w += p.Eased(arm.Cross(n * j));
         }
         /// That corner is `deep` inside something that moves at `with`: out along `n`, with a little bounce, and it scrapes.
         static void Push(Part p, V3 arm, V3 n, float deep, V3 with)

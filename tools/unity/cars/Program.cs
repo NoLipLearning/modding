@@ -69,6 +69,13 @@ public static class Program
 
     public static int Main(string[] a)
     {
+        if (a.Contains("town"))
+        {
+            var boxes = File.ReadAllText(a[^1]).Trim('[', ']', '\n').Split(',').Select(float.Parse).ToArray();
+            // The first time includes getting the code ready to run, the second does not.
+            Town(boxes);
+            return Town(boxes);
+        }
         if (a.Contains("serve")) return Serve(int.Parse(a[^1]));
         var say = a.Contains("say");
         void Say(Film f, int n = 0) { if (say) for (var i = 0; i < f.Count; i++) Console.WriteLine($"   {i,3} heave {f[i][0] * 100,5:0.0} cm pitch {Deg(f[i][1]),5:0.0} roll {Deg(f[i][2]),5:0.0}" + (n > 0 && f[i][n] > 0 ? $"  bumper {f[i][n]} at {f[i][n + 1]:0.00} {f[i][n + 2]:0.00} {f[i][n + 3]:0.00} low {Low(f[i], n):0.00}" : "")); }
@@ -130,6 +137,19 @@ public static class Program
             Must((f[^1][12] - f[^2][12], f[^1][14] - f[^2][14]) is var (dx, dz) && Math.Abs(dx) + Math.Abs(dz) < 0.002f, "and lies still");
         }
 
+        // Into a wall and away from it again backwards: what hangs comes along, and does not reach out to the wall.
+        {
+            var c = Fresh(0, 1.5f, 2.5f, 6, 1.5f, 0.1f);
+            Func<int, (float, float, float)> at = i => (0, i <= 20 ? (i - 20) * 0.5f : i < 60 ? 0 : (60 - i) * 5 * Tick, 0);
+            f = Drive(c, 240, at, i => { if (i == 21) c.Hurt(0, 0, 2.4, 0.45, false); });
+            var far = 0f;
+            for (var i = 22; i < f.Count; i++)
+                for (var k = 0; k < 4; k++)
+                    far = Math.Max(far, f[i][6] + Lies(f[i], 3).Of(new((k & 1) == 0 ? -0.9f : 0.9f, 0, (k & 2) == 0 ? -0.13f : 0.13f)).z - at(i).Item2);
+            Must(f[^1][3] == 1 && far < 3.3f, $"backing off, the hanging bumper reaches {far - 2.4f:0.00} m ahead of where the car ended");
+            Must(f.Skip(22).Min(o => Low(o, 3)) > -0.04f, $"   and stays out of the road ({f.Skip(22).Min(o => Low(o, 3)) * 100:0.0} cm)");
+        }
+
         // The same drive twice is the same to the last digit, and what is asked for a picture changes nothing.
         {
             string Run(int looks)
@@ -162,6 +182,23 @@ public static class Program
         }
         Console.WriteLine(bad == 0 ? "All as it should be." : $"{bad} WRONG");
         return bad == 0 ? 0 : 1;
+    }
+
+    /// What a crash costs in the town: `town <file with the boxes of its walls>`, ten cars, one of them with its bumper hanging.
+    static int Town(float[] walls)
+    {
+        var c = Fresh(walls);
+        for (var i = 1; i < 10; i++) c.Come(i, 0.78, 1.45, -1.45, 0.55, 0.11, 0.95, 2.4, true);
+        var ids = Enumerable.Range(0, 10).Select(i => (float)i).ToArray();
+        var at = new float[80];
+        for (var t = 0; t < 185; t++)
+        {
+            for (var i = 0; i < 10; i++) (at[i * 8], at[i * 8 + 2]) = (-76.7f + i * 12, t < 35 ? 60 - t * 0.4f : 46.5f + Math.Max(0, t - 100) * 0.16f);
+            if (t == 35) c.Hurt(0, 0, -2.4, 0.45, false);
+            c.Next(ids, at);
+        }
+        Console.WriteLine(c.Told);
+        return 0;
     }
 
     /// Every call of bridge/cars.ts to `hosts.cars`, one a request: its name, then its numbers. Only for this computer.

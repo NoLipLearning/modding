@@ -161,7 +161,7 @@ line on all eight kinds: suspect, bystander, walker, medic, firefighter, officer
 **Springs and torn bumpers are C#** (`Assets/Scripts/Cars/Cars.cs`, `bridge/cars.ts`, hook `elsewhere.cars`): four springs, wheels and
 shadow that stay on the road, a bumper that hangs, drags and drops off. It is fed the rules' ticks, not pictures, so co-op players see the
 same. The rules still own place, speed, dents and hits. `--old-cars` gives the browser's lean back. Nothing in it is Unity's, so it runs without:
-`dotnet run --project tools/unity/cars` checks it, `... serve 8123` lends it to the browser for `npm run film -- patrol --js "$(cat tools/unity/cars/film.js)"`.
+`dotnet run --project tools/unity/cars` checks it, `... town FILE` times it among the boxes of a real place, `... serve 8123` lends it to the browser for `npm run film -- patrol --js "$(cat tools/unity/cars/film.js)"`.
 In Unity: `--story=tools/unity/stories/crash.js`. Bumpers come off the plain car and the patrol car only; the SUV, ambulance and engine just rock.
 
 ### Talking
