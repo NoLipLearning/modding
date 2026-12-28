@@ -22,8 +22,9 @@ export type Pieces = {
   hinge: Three;
   middle: Three;
   leaf: Three;
-  /** Its rims, and how wide a mark its tyres leave (front, rear). */
+  /** Its rims, and its tyres: how far out their middles are and how wide a mark they leave (front, rear). */
   rim: number;
+  out: readonly [number, number];
   tread: readonly [number, number];
   /** What a tyre is made of. */
   tyre: ReadonlySet<string>;
@@ -40,6 +41,7 @@ const CAR: Pieces = {
   middle: [-0.005, 0.23, -0.575],
   leaf: [0.05, 0.49, 0.58],
   rim: 0.22,
+  out: [0.86, 0.86],
   tread: [0.2, 0.2],
   tyre: new Set(['rubber']),
 };
@@ -55,6 +57,7 @@ const SUV: Pieces = {
   middle: [-0.005, 0.45, -0.575],
   leaf: [0.05, 0.71, 0.58],
   rim: 0.24,
+  out: [0.84, 0.84],
 };
 /** Behind, the step. */
 const AMBULANCE: Pieces = {
@@ -69,6 +72,7 @@ const AMBULANCE: Pieces = {
   middle: [-0.03, 0, -0.385],
   leaf: [0.05, 0.7, 0.385],
   rim: 0.27,
+  out: [0.9, 0.85],
   tread: [0.24, 0.34],
   tyre: new Set(['rubber', 'trim']),
 };
@@ -82,6 +86,7 @@ const ENGINE: Pieces = {
   beam: [[0, 0.62, 3.5], [0, 0.45, -3.44]], // prettier-ignore
   bar: [[1.12, 0.15, 0.13], [1.1, 0.06, 0.17]], // prettier-ignore
   rim: 0.34,
+  out: [0.95, 0.86],
   tread: [0.3, 0.48],
 };
 export const pieces = (c: { engine?: unknown; ambulance?: unknown; suv?: unknown }): Pieces =>
@@ -91,13 +96,18 @@ export const sizes = (p: Pieces): Float32Array =>
     ...[p.hub, p.face, p.cap, ...p.wheel],
     ...[...p.beam[0], ...p.bar[0], ...p.beam[1], ...p.bar[1]],
     ...[...p.hinge, ...p.middle, ...p.leaf],
-    ...[p.rim, ...p.tread],
+    ...[p.rim, ...p.tread, ...p.out],
   ]);
 /** What a mesh of a car is made of: an ambulance and a fire engine have it in its name. */
-export const stuff = (o: THREE.Object3D) => (o.userData.part as string | undefined) ?? o.name.split(':')[1] ?? '';
+export const stuff = (o: THREE.Object3D) =>
+  (o.userData.part as string | undefined) ?? o.name.split(':')[1] ?? '';
 
 /** The half of a shape that is in front (`end` 1) or behind (-1), or on the left (1) or right (-1) by `x`; null if there is none. */
-export function half(geo: THREE.BufferGeometry, end: number, by: 'x' | 'z' = 'z'): THREE.BufferGeometry | null {
+export function half(
+  geo: THREE.BufferGeometry,
+  end: number,
+  by: 'x' | 'z' = 'z',
+): THREE.BufferGeometry | null {
   const all = geo.index ? geo.toNonIndexed() : geo;
   const pos = all.getAttribute('position');
   const at = (i: number) => (by === 'x' ? pos.getX(i) : pos.getZ(i));

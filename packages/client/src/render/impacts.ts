@@ -4,6 +4,7 @@ import { toonUnique } from './style';
 import { hash32, rng } from './sculpt/sdf';
 import { craterTex, dentTex, webTex } from './impactArt';
 import { createChips, type Chips } from './chips';
+import { elsewhere } from './elsewhere';
 
 /**
  * Bullet damage to the world. A round that lands on a wall, a car, a window or a bin chips it: a
@@ -220,7 +221,7 @@ export function createImpacts(
   root: () => THREE.Object3D | null,
   boxes?: Parameters<typeof createChips>[1],
 ): Impacts {
-  const chips = createChips(scene, boxes);
+  const chips = (elsewhere.bits = createChips(scene, boxes));
   const craters = createDecals(scene, craterTex(), 140);
   const dents = createDecals(scene, dentTex(), 70);
   const webs = createDecals(scene, webTex(), 40, 0.35);

@@ -40,6 +40,7 @@ type Live = {
   steer?: number;
   /** Dents already in its panels, and its indicator lamps (made when first used). */
   dented?: number;
+  flat?: boolean;
   blinkers?: THREE.Mesh[];
   /** What lies loose on a patrol car's dashboard. */
   dash?: ReturnType<typeof createDashStuff>;
@@ -184,7 +185,9 @@ export function createCarViews(scene: THREE.Scene) {
       while (live.length > list.length) drop(live.pop()!);
       list.forEach((c, i) => {
         // (Fewer dents than are drawn: a replay went back to before the crash.)
-        if (live[i]?.key === keyOf(c) && (live[i]!.dented ?? 0) <= (c.dents?.length ?? 0)) return;
+        // (New tyres in place of flat ones: `elsewhere.cars` took the rubber off those.)
+        const same = live[i]?.key === keyOf(c) && !(elsewhere.cars && live[i]!.flat && !c.flats);
+        if (same && (live[i]!.dented ?? 0) <= (c.dents?.length ?? 0)) return;
         if (live[i]) drop(live[i]!);
         live[i] = add(c);
       });
@@ -192,10 +195,13 @@ export function createCarViews(scene: THREE.Scene) {
       const on = Math.sin(t * 44) > -0.2;
       const lent = elsewhere.cars;
       lent?.picture(list as Car[], t);
+      lent?.marks((ax, az, bx, bz, dark, wide) => (dark < 0 ? ruts : skids).lay(ax, az, bx, bz, dark, wide));
       list.forEach((c, i) => {
         const l = live[i]!;
         // On flat tyres the car sits on its rims, down at whichever corners have gone.
-        const fl = c.flats ?? 0;
+        // (In Unity each wheel goes down by itself.)
+        const fl = lent ? 0 : (c.flats ?? 0);
+        l.flat = !!c.flats;
         const bit = (n: number) => (fl >> n) & 1;
         // The body pitches, leans and bobs with the driving (gentler around you in the seat, so
         // the cabin doesn't swing through the camera).
@@ -206,9 +212,9 @@ export function createCarViews(scene: THREE.Scene) {
         const sway = c.engine ? 0.5 : seated ? 0.45 : c.ambulance ? 0.8 : 1;
         l.dash?.update(m, t);
         const slides = tyresSlide(c);
-        l.tyres = skids.track(c, !c.mud && (slides || skidding(m, c.speed)), l.tyres ?? null);
+        l.tyres = skids.track(c, !lent && !c.mud && (slides || skidding(m, c.speed)), l.tyres ?? null);
         if (slides) smoke.from(c, t);
-        l.ruts = ruts.track(c, !!c.mud, l.ruts ?? null);
+        l.ruts = ruts.track(c, !lent && !!c.mud, l.ruts ?? null);
         if (c.mud) clods.throw(c, t);
         const went = drove(l.at, c.pos, c.yaw);
         l.steer = steered(l.steer ?? 0, went, c.yaw - (l.at?.yaw ?? c.yaw), c.engine ? 4.2 : undefined);

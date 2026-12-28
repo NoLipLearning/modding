@@ -146,6 +146,14 @@ public static class Program
                 var far = p.Select((v, i) => i % 4 == 0 ? 0 : Math.Abs(v - right[i])).Max();
                 Must(States(p) == States(right) && far < 0.02f, $"   {id} ends up with the same ({States(p)}), {far * 100:0.0} cm apart");
             }
+            float[] Ran(string id) => ((string)copies[id].Script.ran()).Split(',').Select(float.Parse).ToArray();
+            var worn = Ran("ann");
+            Must(worn[0] > Cars.Bare && worn[2] > Cars.Bare && worn[1] + worn[3] == 0, $"   a car on two flat tyres wore them down to the rim ({worn[0]:0.0} m)");
+            foreach (var id in new[] { "bob", "cat" })
+            {
+                var r = Ran(id);
+                Must(r.Zip(worn, (x, y) => Math.Abs(x - y)).Max() < 2, $"   {id} sees them as worn ({r[0]:0.0} and {r[2]:0.0} m)");
+            }
             Must(last < 436 + 170, $"   and nothing differs any more from {last * Tick:0.0} s on (the last stutter ended at {436 * Tick:0.0} s)");
         }
         return bad == 0 ? 0 : 1;
@@ -299,9 +307,9 @@ public static class Program
 
         // The big ones (sizes as in bridge/carPieces.ts): front and rear bumper torn, a hubcap off, the ambulance's cab door open.
         foreach (var (name, come, sizes) in new (string, Action<Cars>, float[])[] {
-            ("the SUV", c => c.Come(0, 0.86, 1.45, -1.45, 0.68, 0.11, 0.95, 2.4, 7), new[] { 0.36f, 0.985f, 0.2f, 1.45f, -1.45f, 0, 0.67f, 2.46f, 0.4f, 0.25f, 0.04f, 0, 0.45f, -2.36f, 0.75f, 0.08f, 0.04f, 0.93f, 0.62f, 0.85f, -0.005f, 0.45f, -0.575f, 0.05f, 0.71f, 0.58f, 0.24f, 0.2f, 0.2f }),
-            ("the ambulance", c => c.Come(0, 0.9, 1.9, -1.9, 0.95, 0.1, 1.06, 2.95, 7), new[] { 0.4f, 1.045f, 0.25f, 2, -1.72f, 0, 0.52f, 2.89f, 1, 0.12f, 0.07f, 0, 0.37f, -2.87f, 1, 0.04f, 0.1f, 0.98f, 1.34f, 1.47f, -0.03f, 0, -0.385f, 0.05f, 0.7f, 0.385f, 0.27f, 0.24f, 0.34f }),
-            ("the fire engine", c => c.Come(0, 1, 2.3, -2.3, 1.15, 0.09, 1.15, 3.6, 3), new[] { 0.5f, 1.125f, 0.31f, 2.2f, -1.95f, 0, 0.62f, 3.5f, 1.12f, 0.15f, 0.13f, 0, 0.45f, -3.44f, 1.1f, 0.06f, 0.17f, 0.98f, 1.34f, 1.47f, -0.03f, 0, -0.385f, 0.05f, 0.7f, 0.385f, 0.34f, 0.3f, 0.48f }) })
+            ("the SUV", c => c.Come(0, 0.86, 1.45, -1.45, 0.68, 0.11, 0.95, 2.4, 7), new[] { 0.36f, 0.985f, 0.2f, 1.45f, -1.45f, 0, 0.67f, 2.46f, 0.4f, 0.25f, 0.04f, 0, 0.45f, -2.36f, 0.75f, 0.08f, 0.04f, 0.93f, 0.62f, 0.85f, -0.005f, 0.45f, -0.575f, 0.05f, 0.71f, 0.58f, 0.24f, 0.2f, 0.2f, 0.84f, 0.84f }),
+            ("the ambulance", c => c.Come(0, 0.9, 1.9, -1.9, 0.95, 0.1, 1.06, 2.95, 7), new[] { 0.4f, 1.045f, 0.25f, 2, -1.72f, 0, 0.52f, 2.89f, 1, 0.12f, 0.07f, 0, 0.37f, -2.87f, 1, 0.04f, 0.1f, 0.98f, 1.34f, 1.47f, -0.03f, 0, -0.385f, 0.05f, 0.7f, 0.385f, 0.27f, 0.24f, 0.34f, 0.9f, 0.85f }),
+            ("the fire engine", c => c.Come(0, 1, 2.3, -2.3, 1.15, 0.09, 1.15, 3.6, 3), new[] { 0.5f, 1.125f, 0.31f, 2.2f, -1.95f, 0, 0.62f, 3.5f, 1.12f, 0.15f, 0.13f, 0, 0.45f, -3.44f, 1.1f, 0.06f, 0.17f, 0.98f, 1.34f, 1.47f, -0.03f, 0, -0.385f, 0.05f, 0.7f, 0.385f, 0.34f, 0.3f, 0.48f, 0.95f, 0.86f }) })
         {
             var (lng, wide) = (name == "the SUV" ? 2.4 : name == "the ambulance" ? 2.95 : 3.6, name == "the SUV" ? 0.95 : name == "the ambulance" ? 1.06 : 1.15);
             float LowOf(float[] o, int e)
@@ -354,7 +362,7 @@ public static class Program
             }
             {
                 var c = Fresh();
-                c.Kerbs(new[] { 0.9f, 1.1f, -20, 20 });
+                c.Kerbs(new[] { 1f, 1.2f, -20, 20 });
                 f = Drive(c, 60, _ => (0, 0, 0));
                 Must(f.All(o => o[W] == 0), "a car parked along a kerb stands level");
                 c = Fresh();

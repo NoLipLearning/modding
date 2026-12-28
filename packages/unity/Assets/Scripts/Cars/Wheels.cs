@@ -110,7 +110,7 @@ namespace PaidLeave
             for (var i = 0; i < 4; i++)
             {
                 ref var w = ref c.wheels[i];
-                var (x, z) = ((i & 1) == 0 ? c.track : -c.track, c.shape.wheel[i < 2 ? 0 : 1]);
+                var (x, z) = ((i & 1) == 0 ? c.shape.far[i / 2] : -c.shape.far[i / 2], c.shape.wheel[i / 2]);
                 var floor = c.kerbs.Count == 0 ? 0 : Kerb(c, c.at.x + x * o + z * s, c.at.z - x * s + z * o, s, o);
                 if (c.Fresh) (w.hop, w.fast) = (floor, 0);
                 else
@@ -152,12 +152,12 @@ namespace PaidLeave
                 if (w.load <= 0 || w.hop > 0.03f || fast < 0.3f) hard = 0;
                 w.slide += (Math.Min(1, hard) - w.slide) * 0.5f;
                 if (hard == 0 || w.slide < 0.1f) w.slide = 0;
-                var (x, z) = ((i & 1) == 0 ? c.track : -c.track, c.shape.wheel[rear ? 1 : 0]);
+                var (x, z) = ((i & 1) == 0 ? c.shape.far[i / 2] : -c.shape.far[i / 2], c.shape.wheel[i / 2]);
                 var (wx, wz) = (c.at.x + x * o + z * s, c.at.z - x * s + z * o);
                 var mud = rear && (c.slides & 2) != 0;
                 var on = mud || (w.slide > 0 && (c.slides & 2) == 0);
                 if (on && w.on && !c.Fresh && fresh.Count < 1200)
-                    fresh.AddRange(new[] { w.x, w.z, wx, wz, mud ? -1 : w.slide, c.shape.wide[rear ? 1 : 0] });
+                    fresh.AddRange(new[] { w.x, w.z, wx, wz, mud ? -1 : w.slide, c.shape.wide[i / 2] });
                 (w.on, w.x, w.z) = (on, wx, wz);
             }
         }

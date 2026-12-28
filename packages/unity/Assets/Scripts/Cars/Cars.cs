@@ -85,9 +85,9 @@ namespace PaidLeave
             public readonly V3[] beam, bar;
             /// A front door on the left: its hinge, its middle from there, half its size.
             public readonly V3 hinge, middle, leaf;
-            /// The rims, and how wide the tyres are (front, rear).
+            /// The rims, and how wide the tyres are and how far out (front, rear).
             public readonly float rim;
-            public readonly float[] wide;
+            public readonly float[] wide, far;
             public float Long => -2 * middle.z;
             public Shapes(float[] n)
             {
@@ -95,7 +95,7 @@ namespace PaidLeave
                 (hub, face, cap, wheel) = (n[0], n[1], n[2], new[] { n[3], n[4] });
                 (beam, bar) = (new[] { At(5), At(11) }, new[] { At(8), At(14) });
                 (hinge, middle, leaf) = (At(17), At(20), At(23));
-                (rim, wide) = (n[26], new[] { n[27], n[28] });
+                (rim, wide, far) = (n[26], new[] { n[27], n[28] }, new[] { n[29], n[30] });
             }
             /// How near the wheels a bumper gets that hangs there.
             public float Nearest(int end) => Math.Abs(wheel[end > 0 ? 0 : 1]) + hub + 0.16f;
@@ -104,7 +104,7 @@ namespace PaidLeave
             0.34f, 0.985f, 0.22f, 1.45f, -1.45f,
             0, 0.44f, 2.3f, 0.9f, 0.11f, 0.13f, 0, 0.44f, -2.3f, 0.9f, 0.11f, 0.13f,
             0.93f, 0.62f, 0.85f, -0.005f, 0.23f, -0.575f, 0.05f, 0.49f, 0.58f,
-            0.22f, 0.2f, 0.2f });
+            0.22f, 0.2f, 0.2f, 0.86f, 0.86f });
 
         /// A new dent, before the tick it came in: where on the car, how deep (0 to 1). `old`: it was there when the car came.
         public void Hurt(int id, double x, double z, double deep, bool old)
