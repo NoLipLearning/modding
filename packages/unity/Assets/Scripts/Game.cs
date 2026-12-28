@@ -145,7 +145,7 @@ namespace PaidLeave
                 }
             var all = (JArray)replay["press"];
             if (now < all.Count) { if (now > 0) Door.InvokeMethod("press", (string)all[now]); }
-            else endedAt = clock - 4;
+            else if (endedAt < 0) endedAt = clock - 2.9;
         }
 
         void Finish()

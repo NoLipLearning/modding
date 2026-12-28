@@ -235,6 +235,10 @@ export function handOver(v: WorldViews, fov: number, post: PostParams | null = n
   return collect(v);
 }
 
+/** How often the sensor started over (renderer.ts); play.ts has none. */
+let sensor = (): number => 0;
+export const useSensor = (f: () => number): void => void (sensor = f);
+
 /** What the bodycam's glass does to this picture, with the numbers of `setUniforms` in bodycamPass.ts. */
 function glass(p: PostParams): void {
   const r = p.recon;
@@ -246,6 +250,7 @@ function glass(p: PostParams): void {
   push(r ? 0 : (p.wet ?? 0), r ? 0.03 : night ? 0.055 : dusk ? 0.045 : 0.03, night ? 0.86 : dusk ? 0.92 : 0.97, night ? 0 : dusk ? 0.15 : 0.45); // prettier-ignore
   push(...(muck ? MUCK[muck.what] : [0, 0, 0]), muck?.k ?? 0, muck?.what === 'sugar' ? 1 : 0);
   for (let i = 0; i < 24; i++) push(p.drops ? p.drops[i]! : -1);
+  push(sensor());
   if (!p.smoke) return;
   const s = p.smoke;
   const pale = night ? 0.44 : dusk ? 0.72 : 1;
@@ -292,7 +297,7 @@ function shape(g: THREE.BufferGeometry, kind: number): number {
   if (!p) return 0;
   const ver = (a: unknown) => { const x = a as { version?: number; data?: { version: number } } | null | undefined; return x ? (x.version ?? x.data?.version ?? 0) : -1; }; // prettier-ignore
   const a = g.attributes;
-  const key = `${ver(p)},${ver(a.normal)},${ver(a.uv)},${ver(a.color)},${ver(g.index)},${g.index?.count},${p.count},${g.groups.length},${kind === 0 ? '' : g.drawRange.count},${ver(a.rest ?? a.glow)},${ver(a.pdEdge)},${ver(a.pdCloth4)},${ver(a.pdPaint)},${ver(a.pdMask)}`; // prettier-ignore
+  const key = `${ver(p)},${ver(a.normal)},${ver(a.uv)},${ver(a.look ?? a.color)},${ver(g.index)},${g.index?.count},${p.count},${g.groups.length},${kind === 0 ? '' : g.drawRange.count},${ver(a.rest ?? a.glow)},${ver(a.pdEdge)},${ver(a.pdCloth4)},${ver(a.pdPaint)},${ver(a.pdMask)}`; // prettier-ignore
   let s = shapes.get(g);
   if (s?.key === key) return s.id;
   if (!s) shapes.set(g, (s = { id: ++ids, key }));
@@ -305,7 +310,7 @@ function shape(g: THREE.BufferGeometry, kind: number): number {
     n < p.count ? at3.slice(0, n * 3) : at3,
     numbers(a.normal, 3),
     numbers(a.uv, 2),
-    numbers(a.color, a.color?.itemSize ?? 3),
+    numbers(a.look ?? a.color, a.color?.itemSize ?? 3),
     a.color?.itemSize ?? 3,
     g.index ? Uint32Array.from(g.index.array) : null,
     numbers(a.skinIndex, 4),
@@ -372,9 +377,18 @@ function paint(m: AnyMat): number {
   if ('uBodyLight' in live) bodyLight = live.uBodyLight as unknown as { value: number };
   const glow = m.emissive ? m.emissive.clone().multiplyScalar(m.emissiveIntensity ?? 1) : null;
   const own = (m as { uniforms?: unknown }).uniforms;
-  if (own) return 0;
+  const own4 = own as Record<string, { value: THREE.Color }> | undefined;
+  // The three painters of their own: the light a fire throws on the ground (1), and a cloud of dye (2). The sting of pepper
+  // spray is on the lens (`collect`).
+  const art = !own ? 0 : own4!.dark ? 2 : (m as unknown as { fragmentShader: string }).fragmentShader.includes('0.16, 0.012') ? 1 : -1;
+  if (art < 0) return 0;
   const key = JSON.stringify({
     lit: !!glow,
+    art,
+    dark: art === 2 ? own4!.dark!.value.toArray() : [0, 0, 0],
+    light: art === 2 ? own4!.light!.value.toArray() : [0, 0, 0],
+    // It only darkens what is there (the patches under feet).
+    shade: m.blending === THREE.CustomBlending && m.blendSrc === THREE.ZeroFactor,
     c: m.color ? [m.color.r, m.color.g, m.color.b, m.transparent ? m.opacity : 1] : [1, 1, 1, m.opacity],
     glow: glow ? [glow.r, glow.g, glow.b] : [0, 0, 0],
     // A light of its own in the colour of each corner: hands, and small models painted corner by corner.
@@ -393,7 +407,7 @@ function paint(m: AnyMat): number {
     top: !m.depthTest,
     near: m.polygonOffset ? [m.polygonOffsetFactor, m.polygonOffsetUnits] : [0, 0],
     fog: m.fog !== false,
-    size: m.size ?? 0,
+    size: art === 2 ? 1 : (m.size ?? 0),
     body: 'uBodyLight' in live,
     person: p.person,
     cloth: live.uPaint?.value ? picture(live.uPaint.value as THREE.Texture) : 0,
@@ -473,7 +487,10 @@ function sky(o: THREE.Mesh): void {
   if (now !== skyWas) host().Sky((skyWas = now));
 }
 
+/** What the hooks of the browser's drawing ask of it. */
+const gl = { getRenderTarget: () => null, getDrawingBufferSize: (to: THREE.Vector2) => to.set(1280, 720) } as unknown as THREE.WebGLRenderer; // prettier-ignore
 function collect(v: WorldViews): number {
+  v.scene.onBeforeRender(gl, v.scene, v.camera, null as never, null as never, null as never);
   const fog = v.scene.fog as THREE.FogExp2 | null;
   push(6, fog?.color.r ?? 0, fog?.color.g ?? 0, fog?.color.b ?? 0, fog?.density ?? 0);
   const walk = (o: THREE.Object3D) => {
@@ -483,6 +500,9 @@ function collect(v: WorldViews): number {
     const x = o as THREE.Mesh & { isPoints?: boolean; isLine?: boolean; isLineSegments?: boolean; isSprite?: boolean; isPointLight?: boolean }; // prettier-ignore
     const kind = x.isMesh ? 0 : x.isPoints ? 1 : x.isLineSegments ? 3 : x.isLine ? 2 : x.isSprite ? 4 : -1;
     if (kind >= 0) {
+      if (x.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender) x.onBeforeRender(gl, v.scene, v.camera, x.geometry, x.material as THREE.Material, null as never); // prettier-ignore
+      const sting = (x.material as THREE.ShaderMaterial).uniforms?.uSting;
+      if (sting) return void push(10, sting.value);
       if (Array.isArray(x.material)) {
         const all = x.material as unknown as AnyMat[];
         if (x.geometry.groups.length) x.geometry.groups.forEach((q, i) => item(x, all[q.materialIndex ?? 0]!, i, kind));

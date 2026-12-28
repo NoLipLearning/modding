@@ -15,7 +15,7 @@ import * as hud from './hud';
 import { hearken } from './mic';
 import { ahead, deliver } from './side';
 import * as stage from './stage';
-import { drawn, post } from './renderer';
+import { drawn, fresh, post } from './renderer';
 import * as sound from './sound';
 import { picture } from './entry';
 import { film as roll, picked, tellFilms } from './ui/dom';
@@ -106,6 +106,7 @@ const door = {
   /** What the game's own checks use (debugApi.ts). */
   hash: (): string => ((w) => (w ? stateHash(w) : ''))(app.host.world()),
 };
+stage.useSensor(() => fresh);
 g.game = door;
 g.stage = {
   ...(g.stage as object),
