@@ -47,6 +47,7 @@ import {
 import { buildLevelView, type LevelView } from './render/levelView';
 import type { NightLook } from './render/style';
 import { lookFrom } from './render/faceRig';
+import { lens } from './render/unseen';
 import { officerLook } from './render/officerLooks';
 import { prebuild } from './render/sculpt';
 import { swell } from './render/swell';
@@ -1059,6 +1060,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     },
     applyFrame(f) {
       lookFrom(camera);
+      lens(camera);
       hitStars.update(f.t, camera);
       setCarsAt(f.cars);
       const shocked = (si: number) => {

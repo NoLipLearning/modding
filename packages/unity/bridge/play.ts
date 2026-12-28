@@ -28,6 +28,7 @@ import type { Coop } from '../../client/src/net/coop';
 import { createWorldViews, type WorldViews } from '../../client/src/views';
 import { DEFAULT_SETTINGS } from '../../client/src/settings';
 import type { GameRenderer } from '../../client/src/render/renderer';
+import { drawnFrom } from '../../client/src/render/unseen';
 
 let cat: typeof CATALOG;
 export let views: WorldViews | null = null;
@@ -53,7 +54,8 @@ export const renderer = {
   resetExposure() {},
   prewarm: async () => {},
   warmShadows() {},
-  render(scene: THREE.Scene, _cam: THREE.Camera, p: unknown) {
+  render(scene: THREE.Scene, cam: THREE.Camera, p: unknown) {
+    drawnFrom(cam);
     scene.updateMatrixWorld();
     post = p;
     // The browser puts the 3D picture under everything here; for Unity the page starts empty.

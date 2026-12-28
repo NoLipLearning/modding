@@ -33,7 +33,8 @@ import { createSculptBody } from './sculpt';
 import { toonUnique } from './style';
 import { chunkOf, variantFor } from './sculpt/body';
 import { addWear, hatSize, shapeHat, type Wear } from './outfitKit';
-import { viewerNear, createFaceRig, liveFaces, type FaceRig } from './faceRig';
+import { viewerNear, createFaceRig, liveFaces, type FaceInput, type FaceRig } from './faceRig';
+import { leaveOut, unseen } from './unseen';
 import { createFaceKit } from './faceKit';
 import { holeStyle } from './goreStyle';
 
@@ -599,6 +600,39 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   let clock = 0;
   /** Whether anybody asked for a face since the last picture; if not, the body gets on with its own. */
   let asked = false;
+  /** When the face last moved, until when it has something going on, and what it showed. */
+  let moved = -1;
+  let busy = 0;
+  let showed = '';
+  const moveFace = (t: number, i: FaceInput) => {
+    rig!.step(t, i);
+    moved = t;
+  };
+  /** In every picture for whoever can be seen, speaks or was just hit; for the rest a few times a second. */
+  const faceOn = (t: number, i: FaceInput) => {
+    const now = `${i.performance?.name}|${i.face}|${!!i.shock}|${!!i.blind}`;
+    if (now !== showed || i.speaking || i.opening || t < busy - 2) busy = t + 1.5;
+    showed = now;
+    const since = t - moved;
+    if (t >= busy && since >= 0 && since < 0.4 && unseen(root, neck)) {
+      away = true;
+      return leaveOut({ root, neck, move: () => faceBack(t, i) });
+    }
+    if (away) faceBack(t, i);
+    else moveFace(t, i);
+  };
+  /** After a gap: the head seems to come from elsewhere (never twice the same), or the way walked meanwhile swings the cheeks. */
+  let elsewhere = 0;
+  let away = false;
+  const faceBack = (t: number, i: FaceInput) => {
+    const e = neck.matrixWorld.elements;
+    const y = e[13]!;
+    away = false;
+    elsewhere = elsewhere === 1.5 ? 3 : 1.5;
+    e[13] = y + elsewhere;
+    moveFace(t, i);
+    e[13] = y;
+  };
   // Held things sit in the middle of the big mitt, a size up so they are not lost in it.
   const held = group(R.hand, ...HELD_AT);
   held.scale.setScalar(HELD_SIZE);
@@ -970,6 +1004,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         const reach = near.startsWith('hand') ? 0.1 : 0.6;
         if (sculpt.depth(near, p) * BODY_SCALE < radius * reach) dig(near, p, radius, seed, true);
       }
+      busy = clock + 1.5;
       if (rig && pivot === 'neck') {
         const k = sculpt.head.scale.x;
         rig.wound(local.x / k, local.y / k, local.z / k, clock, radius / BODY_SCALE / k);
@@ -1076,7 +1111,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     setFace(f, opening, eyes, performance, more) {
       if (!rig) return face.set(f, opening, eyes, performance);
       asked = true;
-      rig.step(clock, {
+      faceOn(clock, {
         face: f,
         eyes,
         performance,
@@ -1235,7 +1270,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       }
       if (character && wantCharacter) character.update(t, ragdoll, lastPose);
       // Passers-by, drivers, partners: nobody tells them what to feel, but they blink and look about.
-      if (rig && !asked) rig.step(t, { neck: !ragdoll });
+      if (rig && !asked) faceOn(t, { neck: !ragdoll });
       asked = false;
     },
     applySkeleton(skel, t = clock) {
@@ -1277,6 +1312,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       net = hands;
     },
     jolt(t, k, dx, dz) {
+      busy = Math.max(busy, t + 1.5);
       if (Math.abs(t - clock) < 0.3) rig?.flinch(k, dx, dz);
       life.hit(t, k, dx, dz);
     },
