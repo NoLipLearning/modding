@@ -10,6 +10,7 @@
   let start = -1;
   let shot = false;
   let hash = '';
+  const deep = { unity: {}, rules: {} };
   const put = () => {
     const [o, d] = [w().officer, w().driver];
     for (const c of w().civilians) c.pos = { x: 12, y: 0, z: 7 };
@@ -94,12 +95,28 @@
     if (how.cuff && s > how.cuff) d.handsBehind = true;
     if (!how.still) look((d.pos.x + how.him[0]) / 2, 0.35, (d.pos.z + how.him[1]) / 2, { aim: s < 1.2 });
     const a = game.test.apart?.();
+    if (a) {
+      for (const who of ['unity', 'rules']) {
+        for (const k in a[who]) deep[who][k] = Math.max(deep[who][k] ?? 0, a[who][k]);
+        // For how many pictures he is more than 3 cm into something.
+        if (Math.max(a[who].room, a[who].floor, a[who].self) > 0.03)
+          deep[who].pictures = (deep[who].pictures ?? 0) + 1;
+      }
+      const late = s > 2 ? 'after' : 'falling';
+      deep[late] = Math.max(deep[late] ?? 0, a.worst);
+    }
     const mark = Math.floor(s * 4);
     if (mark !== log.length && s < 9) {
       log.push(mark);
-      return `${s.toFixed(2)} ${d.state} at ${d.pos.x.toFixed(2)} ${d.pos.z.toFixed(2)} apart ${a ? `${a.hips.toFixed(2)} ${a.worst.toFixed(2)}` : '-'}`;
+      const cm = (c) =>
+        `${(c.room * 100).toFixed(0)}/${(c.floor * 100).toFixed(0)}/${(c.self * 100).toFixed(0)}`;
+      return `${s.toFixed(2)} ${d.state} at ${d.pos.x.toFixed(2)} ${d.pos.z.toFixed(2)}${a ? ` apart ${a.hips.toFixed(2)} ${a.worst.toFixed(2)} clip cm ${cm(a.unity)} rules ${cm(a.rules)} each ${a.each.join(' ')}` : ''}`;
     }
-    if (s > 9 && !hash) return `HASH ${(hash = game.hash())}`;
+    if (s > 9 && !hash)
+      return `HASH ${(hash = game.hash())} DEEP ${JSON.stringify(deep, (_, v) => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v))} THINGS ${game.test
+        .strewn()
+        .things.map((v) => v.toFixed(3))
+        .join(' ')}`;
     return s > 9.2 ? 'done' : '';
   };
 })();
