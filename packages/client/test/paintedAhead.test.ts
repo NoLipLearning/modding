@@ -20,7 +20,7 @@ vi.mock('../src/render/sculpt/paint', async (real) => {
   };
 });
 
-type Job = { looks: SculptColors[]; quality: 'high' | 'low' };
+type Job = { clothes: SculptColors[]; looks: SculptColors[]; quality: 'high' | 'low' };
 class Hired {
   static all: Hired[] = [];
   onmessage: ((e: { data: unknown }) => void) | null = null;
@@ -32,7 +32,10 @@ class Hired {
   postMessage(job: Job) {
     this.job = job;
   }
-  terminate() {}
+  gone = false;
+  terminate() {
+    this.gone = true;
+  }
 }
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -44,7 +47,7 @@ async function game() {
   Hired.all = [];
   seen.painted = 0;
   const body = await import('../src/render/sculpt/body');
-  await import('../src/render/sculpt/ahead');
+  const { sculptAhead } = await import('../src/render/sculpt/ahead');
   const wear = (c: SculptColors) => {
     const pivots = Object.fromEntries(
       [
@@ -63,7 +66,22 @@ async function game() {
     );
     return body.createSculptBody(c, pivots);
   };
-  return { ...body, wear };
+  return { ...body, sculptAhead, wear };
+}
+/** The worker does every job there is, and those that come of it. What it paints does not count. */
+async function answer(from = 0) {
+  if (from >= Hired.all.length) return;
+  vi.resetModules();
+  const { clothesOf, shapesOf } = await import('../src/render/sculpt/body');
+  const mine = seen.painted;
+  for (let k = from; k < Hired.all.length; k++) {
+    const h = Hired.all[k]!;
+    const { clothes, looks, quality } = h.job;
+    const parts = [...clothesOf(clothes, quality), ...looks.flatMap((l) => [...shapesOf(l, quality)])];
+    for (const a of parts) h.onmessage!({ data: structuredClone(a) });
+    h.onmessage!({ data: null });
+  }
+  seen.painted = mine;
 }
 let now = 1000;
 const later = (ms: number) => vi.spyOn(performance, 'now').mockReturnValue((now += ms));
@@ -77,16 +95,56 @@ it('the clothes of whoever walks in are painted beside the game', async () => {
     for (const p of people) p.update(i);
   }
   expect(seen.painted, 'parts painted while the game waited').toBe(0);
-  // Everybody who waits gets a turn.
-  const { shapesOf } = await (vi.resetModules(), import('../src/render/sculpt/body'));
-  for (let k = 0; k < Hired.all.length; k++) {
-    const h = Hired.all[k]!;
-    for (const look of h.job.looks)
-      for (const a of shapesOf(look, h.job.quality)) h.onmessage!({ data: structuredClone(a) });
-    h.onmessage!({ data: null });
-  }
-  expect([g.hasShapes(A), g.hasShapes(B)]).toEqual([true, true]);
+  await answer();
+  expect([g.hasClothes(A), g.hasClothes(B)]).toEqual([true, true]);
+  for (const p of people) p.update(99);
+  const jobs = Hired.all.length;
+  for (const p of people) p.update(100);
+  expect(Hired.all.length, 'nobody asks for what is there').toBe(jobs);
 }, 20000);
+
+it('somebody who stands there goes before people who may turn up', async () => {
+  vi.stubGlobal('Worker', Hired);
+  const g = await game();
+  const maybe: SculptColors = { ...A, top: 0x992211, outfit: 'hoodie' };
+  g.sculptAhead([maybe]);
+  expect(Hired.all.at(-1)!.job.looks).toEqual([maybe]);
+  const p = g.wear(B);
+  later(40);
+  p.update(0);
+  expect(Hired.all[0]!.gone, 'the job for later is put aside').toBe(true);
+  expect(Hired.all.at(-1)!.job.clothes).toEqual([B]);
+  await answer(Hired.all.length - 1);
+  expect([g.hasClothes(B), g.hasShapes(maybe)], 'and done afterwards').toEqual([true, true]);
+  expect(seen.painted).toBe(0);
+}, 20000);
+
+// In the bar fight somebody asked for clothes in every picture, and each time the worker began again with the others.
+it.each(['another look', 'another quality'])(
+  'with %s since they were made nobody asks for ever',
+  async (what) => {
+    vi.stubGlobal('Worker', Hired);
+    const g = await game();
+    const p = g.wear(A);
+    if (what === 'another look') p.setLook({ ...B });
+    else g.setSculptQuality('low');
+    const live = (n: number) => {
+      for (let i = 0; i < n; i++) {
+        later(40);
+        p.update(i);
+      }
+    };
+    live(1);
+    await answer();
+    live(20);
+    g.sculptAhead([{ ...A, outfit: 'hoodie' }]);
+    const job = Hired.all.at(-1)!;
+    expect(job.job.looks.length).toBe(1);
+    live(20);
+    expect(job.gone, 'the work for later is left alone').toBe(false);
+  },
+  20000,
+);
 
 it.each(['no worker', 'one that breaks', 'one that never answers'])(
   'with %s they still get dressed',
@@ -94,8 +152,8 @@ it.each(['no worker', 'one that breaks', 'one that never answers'])(
     if (how !== 'no worker') vi.stubGlobal('Worker', Hired);
     const g = await game();
     const p = g.wear(A);
-    for (let i = 0; i < 20; i++) {
-      later(how === 'one that never answers' ? 500 : 40);
+    for (let i = 0; i < 150; i++) {
+      later(40);
       p.update(i);
       if (how === 'one that breaks') Hired.all.at(-1)?.onerror?.();
     }

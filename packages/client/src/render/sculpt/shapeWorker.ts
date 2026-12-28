@@ -1,8 +1,9 @@
 /** Sculpts the bodies of people who may turn up mid-call off the game's own thread, so no frame waits for them. */
-import { shapesOf, type ShapeAnswer, type SculptQuality } from './body';
+import { clothesOf, shapesOf, type ShapeAnswer, type SculptQuality } from './body';
 import type { SculptColors } from './palette';
 
-export type ShapeJob = { looks: SculptColors[]; quality: SculptQuality };
+/** `clothes`: of these only the clothes, and before anybody else. */
+export type ShapeJob = { clothes: SculptColors[]; looks: SculptColors[]; quality: SculptQuality };
 
 /** Only the bits of a worker used here: the worker's own types would replace the page's everywhere. */
 type Me = {
@@ -12,6 +13,7 @@ type Me = {
 
 const me = globalThis as unknown as Me;
 me.onmessage = ({ data }) => {
+  for (const a of clothesOf(data.clothes, data.quality)) me.postMessage(a);
   const sent = new Set<string>();
   for (const look of data.looks)
     for (const a of shapesOf(look, data.quality)) {

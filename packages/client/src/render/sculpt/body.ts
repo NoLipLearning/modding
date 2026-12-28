@@ -279,6 +279,22 @@ export function* shapesOf(c: SculptColors, q: SculptQuality): Generator<ShapeAns
     yield { key, name: seg.name, grid, mesh, tileKey: tileKey(seg, v, q), tile: getTile(seg, v, q) };
   }
 }
+/** Only the parts that wear a picture of clothes, a part of everybody in turn; a right limb wears the left one's. */
+export function* clothesOf(looks: readonly SculptColors[], q: SculptQuality): Generator<ShapeAnswer> {
+  const sent = new Set<string>();
+  for (const seg of SEGMENTS) {
+    if (!PARTS.includes(seg.name)) continue;
+    for (const c of looks) {
+      const v = variantFor(c);
+      const worn = tileKey(seg, v, q);
+      if (sent.has(worn)) continue;
+      sent.add(worn);
+      const { grid, mesh } = getBuilt(seg, v, q);
+      const key = `${seg.name}|${seg.variantKey(v)}|${q}`;
+      yield { key, name: seg.name, grid, mesh, tileKey: worn, tile: getTile(seg, v, q) };
+    }
+  }
+}
 /** Takes in a part made elsewhere, unless it has been needed and made here since. */
 export function adoptShape(a: ShapeAnswer): void {
   if (!cache.has(a.key)) cache.set(a.key, toBuilt(a.grid, a.mesh, a.name));
@@ -291,6 +307,11 @@ export function hasShapes(c: SculptColors): boolean {
     (seg) => cache.has(`${seg.name}|${seg.variantKey(v)}|${quality}`) && tiles.has(tileKey(seg, v, quality)),
   );
 }
+/** Whether the picture of this look's clothes can be put together. */
+export function hasClothes(c: SculptColors): boolean {
+  const v = variantFor(c);
+  return SEGMENTS.every((seg) => !PARTS.includes(seg.name) || tiles.has(tileKey(seg, v, quality)));
+}
 export const sculptQuality = (): SculptQuality => quality;
 const tiles = new Map<string, Uint8Array | null>();
 /** When the last one was made while the game ran: they are spread out over everybody. */
@@ -300,8 +321,6 @@ let painter: ((c: SculptColors) => boolean) | null = null;
 export function setPainter(p: typeof painter): void {
   painter = p;
 }
-/** How long (ms) somebody waits for that before the game does it itself. */
-const PAINT_WAIT = 4000;
 /** A right limb wears the mirror image of the left one. */
 const tileKey = (seg: SegmentDef, v: Variant, q: SculptQuality) =>
   `${seg.name.replace(/R$/, 'L')}|${seg.variantKey(v)}|${v.wear ?? ''}${v.vest ? 'v' : ''}|${q}`;
@@ -605,6 +624,8 @@ export function createSculptBody(
   c: SculptColors,
   pivots: Partial<Record<PivotName, THREE.Object3D>>,
 ): SculptBody {
+  /** The clothes stay those of the look it was made with; `setLook` only changes their colours. */
+  const madeAs = { ...c };
   const variant = variantFor(c);
   const width = BUILD_WIDTH[c.build ?? 'average'];
   const q = quality;
@@ -761,8 +782,6 @@ export function createSculptBody(
    * the parts that are ready, and gets the others one at a time (`update`): all at once is a hitch.
    */
   let toBake: SegmentDef[] = [];
-  /** Since when they have been waiting for the rest. */
-  let waits: number | undefined;
   const picturize = () => {
     const dressed = [...parts.values()].filter((p) => PARTS.includes(p.seg.name));
     const tile = (p: Part) => tiles.get(tileKey(p.seg, variant, q));
@@ -923,10 +942,8 @@ export function createSculptBody(
     update(t) {
       clock = t;
       if (toBake.length) {
-        const now = performance.now();
-        waits ??= now;
         if (toBake.some((seg) => tiles.has(tileKey(seg, variant, q)))) picturize();
-        else if (!(now - waits < PAINT_WAIT && painter?.(c)) && now - bakedAt > 30) {
+        else if (!(q === quality && painter?.(madeAs)) && performance.now() - bakedAt > 30) {
           getTile(toBake[0]!, variant, q);
           picturize();
           bakedAt = performance.now();
