@@ -21,6 +21,16 @@ Shader "PaidLeave/Paint"
         _Flat ("Facets", Float) = 0
         _Body ("On a person", Float) = 0
         _Self ("Glows in its own colours", Vector) = (0,0,0,0)
+        _Cloth ("Clothes", 2D) = "white" {}
+        _Clothed ("Has clothes", Float) = 0
+        _Art ("1 firelight, 2 smoke", Float) = 0
+        _ArtDark ("Smoke in the shade", Vector) = (0,0,0,0)
+        _ArtLight ("Smoke in the light", Vector) = (0,0,0,0)
+        _GlowAt ("Glows by corner", Float) = 0
+        _LaidU ("Picture across", Vector) = (1,0,0,0)
+        _LaidV ("Picture up", Vector) = (0,1,0,0)
+        _ShineMap ("Picture of light", 2D) = "white" {}
+        _Shines ("Has a picture of light", Float) = 0
         _Eyes ("Eyes", Vector) = (0,1,0,0)
         _Round ("Cut round", Float) = 0
         _Fogged ("In the haze", Float) = 1
@@ -32,20 +42,22 @@ Shader "PaidLeave/Paint"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseColor, _BaseMap_ST, _Glow;
-            float4 _Self, _Eyes;
+            float4 _Self, _Eyes, _LaidU, _LaidV, _ArtDark, _ArtLight;
+            float _Art;
+            float _GlowAt, _Shines;
             float _Lit, _Add, _Cutoff, _Flat, _Body, _Round, _Fogged, _DstA, _NearF, _NearU;
         CBUFFER_END
         // What only somebody drawn by the stage has (Stage.cs), in the numbers of today's game (left and right swapped).
         float _Bent, _Boned, _HoleN, _HoleKind;
         float4 _BendA, _BendB, _BendC, _HoleSize, _Holes[24];
         float4x4 _ToHead, _FromHead, _Bones[64];
-        TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+        TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); TEXTURE2D(_ShineMap);
         struct In { float3 at : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; float4 bone : TEXCOORD1; float4 weight : TEXCOORD2; float3 rest : TEXCOORD3;
             #if defined(_PERSON)
             float4 edge : TEXCOORD4; float4 cloth : TEXCOORD5; float4 paint : TEXCOORD6; float mask : TEXCOORD7;
             #endif
             float4 c : COLOR; };
-        struct Mid { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float2 uv : TEXCOORD2; float3 skin : TEXCOORD3;
+        struct Mid { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float2 uv : TEXCOORD2; float3 skin : TEXCOORD3; float3 glow : TEXCOORD10;
             #if defined(_PERSON)
             float4 here : TEXCOORD4; float4 edge : TEXCOORD5; float4 cloth : TEXCOORD6; float3 paint : TEXCOORD7; float3 grain : TEXCOORD8; float3 made : TEXCOORD9;
             #endif
@@ -148,7 +160,8 @@ Shader "PaidLeave/Paint"
                 o.cs.z = c.z / c.w * o.cs.w;
             }
             o.n = TransformObjectToWorldNormal(i.n);
-            o.uv = i.uv;
+            o.uv = float2(dot(_LaidU.xyz, float3(i.uv, 1)), dot(_LaidV.xyz, float3(i.uv, 1)));
+            o.glow = i.rest;
             o.c = i.c;
             return o;
         }
@@ -188,6 +201,16 @@ Shader "PaidLeave/Paint"
                     uv.x -= _Eyes.x * (1 - smoothstep(0.094, 0.154, abs(rel.x))) * (1 - smoothstep(0.08, 0.11, abs(rel.y)));
                     if (abs(rel.x) < 0.13 && abs(rel.y) < 0.106) uv.y = mid + clamp(rel.y * _Eyes.y, -0.11, 0.11);
                 }
+                if (_Art > 1.5)
+                {
+                    // A puff of dye smoke (dyeSmoke.ts): a lumpy edge, no two alike, lit from above.
+                    float2 q = float2(i.uv.x, 1 - i.uv.y) * 2 - 1;
+                    float a = atan2(q.y, q.x), edge = 0.8 + 0.09 * sin(a * 5 + i.c.r * 40) + 0.06 * sin(a * 9 - i.c.r * 71);
+                    float body = 1 - smoothstep(edge * 0.35, edge, length(q));
+                    clip(body * i.c.a - 0.004);
+                    return float4(lerp(_ArtDark.rgb, _ArtLight.rgb, saturate(0.5 - q.y * 0.45 + (i.c.r - 0.5) * 0.9)), body * i.c.a);
+                }
+                if (_Art > 0.5) { float k = max(0, 1 - length(i.uv - 0.5) * 2); return float4(1, 0.16, 0.012, k * k * 0.7); } // flames.ts
                 float4 t = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv) * _BaseColor;
                 t.a *= i.c.a;
                 clip(t.a - _Cutoff);
@@ -219,6 +242,9 @@ Shader "PaidLeave/Paint"
                 LIGHT_LOOP_BEGIN(many)
                     Light l = GetAdditionalLight(lightIndex, i.ws, half4(1, 1, 1, 1));
                     #if USE_CLUSTER_LIGHT_LOOP
+                    // The edge of a beam is as soft as in the browser: 3t² - 2t³ and not t².
+                    float4 cone = _AdditionalLightsAttenuation[lightIndex];
+                    l.distanceAttenuation *= 3 - 2 * saturate(dot(_AdditionalLightsSpotDir[lightIndex].xyz, l.direction) * cone.z + cone.w);
                     float3 gap = _AdditionalLightsPosition[lightIndex].xyz - _TorchAt.xyz;
                     if (dot(gap, gap) < 0.0004) l.distanceAttenuation *= pow(max(away, 0.1), _TorchAt.w);
                     #endif
@@ -227,7 +253,9 @@ Shader "PaidLeave/Paint"
                     sum += Lamp(l, n);
                 LIGHT_LOOP_END
                 #endif
-                float3 lit = c * sum / PI + _Glow.rgb * (_Self.x > 0.5 ? i.c.rgb : 1) + i.c.rgb * _Self.y;
+                float3 own = _Glow.rgb;
+                if (_Shines > 0.5) own *= SAMPLE_TEXTURE2D(_ShineMap, sampler_BaseMap, uv).rgb;
+                float3 lit = c * sum / PI + own * (_Self.x > 0.5 ? i.c.rgb : 1) * (_Self.y > 0.5 ? i.glow : 1) + i.c.rgb * _Self.z + c * _Self.w + i.glow * _GlowAt;
                 #if defined(_PERSON)
                 float gleam = dot(n, normalize(mul(float3(-0.3, 0.75, 0), (float3x3)UNITY_MATRIX_V) + toEye));
                 lit += (c * 0.55 + 0.035) * i.cloth.w * smoothstep(0.9, 0.925, gleam) * sum / PI;

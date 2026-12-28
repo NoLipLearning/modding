@@ -37,7 +37,7 @@
 //                          glass, dye and sugar on the glass, the powder trip, glow round lights, jerky blocks, roll,
 //                          damage, flash, the replay's look, fade         PdBodycam (all of it), or its parts by name
 //  lensDrops.ts            blood drops on the lens                             PdLensBlood
-//  handSculpt.ts           hands shine in their corner colours                 Paint.shader _Self.x
+//  handSculpt.ts           hands shine in their corner colours                 Paint.shader _Self (stage.ts selfLight)
 //  faceBend.ts, clothHoles.ts, dogFall.ts                                      Paint.shader
 //  bodyLight.ts            soft light on people                                Paint.shader (always night there: see PdBodyLight)
 //                          faces never burn out                                Lens.shader (PdRollOff is the browser's own)

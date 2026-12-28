@@ -15,7 +15,7 @@ import * as hud from './hud';
 import { hearken } from './mic';
 import { ahead, deliver } from './side';
 import * as stage from './stage';
-import { drawn, post } from './renderer';
+import { drawn, fresh, post } from './renderer';
 import * as sound from './sound';
 import { picture } from './entry';
 import { film as roll, picked, tellFilms } from './ui/dom';
@@ -81,10 +81,10 @@ const door = {
     return out.join('\n');
   },
   /** Films and checks: a call by itself, played with `press` in place of a keyboard. */
-  film(mission: string, seed: number): void {
+  film(mission: string, seed: number, time?: string | null): void {
     log = [];
     told = 0;
-    app.host.start({ mission, seed, driverMode: 'random', twists: 'random', time: 'night' });
+    app.host.start({ mission, seed, driverMode: 'random', twists: 'random', time: (time === undefined ? 'night' : (time ?? undefined)) as 'night' });
     pressed = emptyInput(app.host.world()!);
   },
   press(json: string): void {
@@ -106,6 +106,7 @@ const door = {
   /** What the game's own checks use (debugApi.ts). */
   hash: (): string => ((w) => (w ? stateHash(w) : ''))(app.host.world()),
 };
+stage.useSensor(() => fresh);
 g.game = door;
 g.stage = {
   ...(g.stage as object),

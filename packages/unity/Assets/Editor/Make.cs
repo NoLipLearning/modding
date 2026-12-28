@@ -20,9 +20,8 @@ namespace PaidLeave
             Directory.CreateDirectory(Kept);
             Settings();
             Plugins();
-            var ink = Saved(new Material(Shader.Find("PaidLeave/Ink")), "Ink.mat");
             var lens = Saved(new Material(Shader.Find("PaidLeave/Lens")), "Lens.mat");
-            Pipeline(ink, lens);
+            Pipeline(lens);
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
             var game = new GameObject("Game").AddComponent<Game>();
@@ -40,7 +39,7 @@ namespace PaidLeave
             cam.farClipPlane = 400;
             cam.clearFlags = CameraClearFlags.Skybox;
             var extra = cam.GetUniversalAdditionalCameraData();
-            extra.renderPostProcessing = true;
+            extra.renderPostProcessing = false; // the lens does all of it
             extra.antialiasing = AntialiasingMode.None;
             game.eye = cam;
             game.paint = Shader.Find("PaidLeave/Paint");
@@ -55,26 +54,6 @@ namespace PaidLeave
             RenderSettings.ambientLight = Color.black;
             RenderSettings.fog = false;
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
-
-            var film = new GameObject("Film look").AddComponent<Volume>();
-            film.isGlobal = true;
-            var profile = Saved(ScriptableObject.CreateInstance<VolumeProfile>(), "FilmLook.asset");
-            foreach (var old in profile.components) UnityEngine.Object.DestroyImmediate(old, true);
-            profile.components.Clear();
-            T Effect<T>() where T : VolumeComponent
-            {
-                var v = profile.Add<T>(true);
-                v.SetAllOverridesTo(false);
-                AssetDatabase.AddObjectToAsset(v, profile);
-                return v;
-            }
-            // The lens (Lens.shader) turns light into a picture, so nothing may burn out before it gets there.
-            var glow = Effect<Bloom>();
-            glow.threshold.Override(0.5f);
-            glow.intensity.Override(0.16f);
-            glow.scatter.Override(0.6f);
-            EditorUtility.SetDirty(profile);
-            film.sharedProfile = profile;
 
             EditorSceneManager.SaveScene(scene, Scene);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Scene, true) };
@@ -97,7 +76,7 @@ namespace PaidLeave
             return thing;
         }
 
-        static void Pipeline(Material ink, Material lens)
+        static void Pipeline(Material lens)
         {
             const string rp = Kept + "/Renderer.asset", pp = Kept + "/Pipeline.asset";
             AssetDatabase.DeleteAsset(rp);
@@ -107,19 +86,10 @@ namespace PaidLeave
             ResourceReloader.ReloadAllNullIn(renderer, UniversalRenderPipelineAsset.packagePath);
             renderer.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>("Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset");
             renderer.renderingMode = RenderingMode.ForwardPlus;
-            void Pass(string name, Material m, FullScreenPassRendererFeature.InjectionPoint at, bool fetch, ScriptableRenderPassInput needs)
-            {
-                var f = ScriptableObject.CreateInstance<FullScreenPassRendererFeature>();
-                f.name = name;
-                f.passMaterial = m;
-                f.injectionPoint = at;
-                f.fetchColorBuffer = fetch;
-                f.requirements = needs;
-                AssetDatabase.AddObjectToAsset(f, renderer);
-                renderer.rendererFeatures.Add(f);
-            }
-            Pass("Ink", ink, FullScreenPassRendererFeature.InjectionPoint.BeforeRenderingPostProcessing, false, ScriptableRenderPassInput.Depth);
-            Pass("Lens", lens, FullScreenPassRendererFeature.InjectionPoint.AfterRenderingPostProcessing, true, ScriptableRenderPassInput.Depth);
+            var glass = ScriptableObject.CreateInstance<LensFeature>();
+            (glass.name, glass.lens) = ("Lens", lens);
+            AssetDatabase.AddObjectToAsset(glass, renderer);
+            renderer.rendererFeatures.Add(glass);
             typeof(ScriptableRendererData).GetMethod("ValidateRendererFeatures", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.Invoke(renderer, null);
             EditorUtility.SetDirty(renderer);
             var asset = UniversalRenderPipelineAsset.Create(renderer);
@@ -135,7 +105,6 @@ namespace PaidLeave
             so.FindProperty("m_AdditionalLightsShadowResolutionTierHigh").intValue = 2048;
             so.FindProperty("m_AdditionalLightsShadowResolutionTierMedium").intValue = 2048;
             so.FindProperty("m_MainLightShadowsSupported").boolValue = false;
-            so.FindProperty("m_AllowPostProcessAlphaOutput").boolValue = true;
             so.FindProperty("m_SoftShadowsSupported").boolValue = true;
             so.ApplyModifiedPropertiesWithoutUndo();
             AssetDatabase.CreateAsset(asset, pp);

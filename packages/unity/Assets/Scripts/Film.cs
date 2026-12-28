@@ -19,6 +19,9 @@ namespace PaidLeave
         RenderTexture view;
         /// Just these pictures, for a quick look (no sound).
         public int[] only = Array.Empty<int>();
+        /// Or one picture when somebody asks for it, by this name.
+        public bool asked;
+        public string take;
 
         /// No window: the picture goes on a sheet in memory. The display is already in it (Lens.shader).
         public void Into(string to, Camera camera, SoundUnity heard)
@@ -41,13 +44,17 @@ namespace PaidLeave
             {
                 yield return null;
                 if (!on) break;
+                if (asked && take == null) { n++; continue; }
                 if (only.Length > 0 && Array.IndexOf(only, n) < 0) { n++; continue; }
                 // Without a window nothing is drawn unless it is asked for.
                 eye.Render();
                 RenderTexture.active = view;
                 a.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
                 RenderTexture.active = null;
-                File.WriteAllBytes(Path.Combine(folder, $"f{n++:00000}.jpg"), a.EncodeToJPG(92));
+                File.WriteAllBytes(Path.Combine(folder, (take ?? $"f{n:00000}") + ".jpg"), a.EncodeToJPG(92));
+                n++;
+                take = null;
+                if (asked) continue;
                 if (only.Length > 0) continue;
                 var some = sound.Film(1.0 / Rate);
                 var raw = new byte[some.Length * 2];

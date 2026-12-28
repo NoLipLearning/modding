@@ -13,6 +13,8 @@ export const OUT = 1;
 export let post: unknown = null;
 /** How often the game asked for the 3D: not while a film covers it. */
 export let drawn = 0;
+/** How often the bodycam's sensor started over: once for every call. */
+export let fresh = 0;
 
 const gl = {
   info: { memory: { geometries: 0, textures: 0 }, programs: [] },
@@ -27,7 +29,7 @@ export const createRenderer = (): GameRenderer =>
     exposure: 1.6,
     blind: true,
     setQuality() {},
-    resetExposure() {},
+    resetExposure: () => void fresh++,
     prewarm: async () => {},
     warmShadows() {},
     render(scene: THREE.Scene, _cam: THREE.Camera, p: unknown) {

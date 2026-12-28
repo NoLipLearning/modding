@@ -18,7 +18,7 @@ namespace PaidLeave
     public sealed class Stage : IDisposable
     {
         sealed class Form { public Mesh mesh; public int kind; public bool skinned; public Vector3[] dots; public Color[] colors; public int stamp = -1; }
-        sealed class Look { public Material mat; public int map; public float size; public bool see; }
+        sealed class Look { public Material mat; public int map, shines, art; public float size; public bool see; }
 
         static int Id(string s) => Shader.PropertyToID(s);
         static readonly int Bent = Id("_Bent"), Boned = Id("_Boned"), HoleN = Id("_HoleN"), HoleKind = Id("_HoleKind"), BendA = Id("_BendA"), BendB = Id("_BendB"), BendC = Id("_BendC"),
@@ -37,6 +37,7 @@ namespace PaidLeave
         readonly Lips lips;
         float[] nums = new float[1 << 17];
         int stamp;
+        float sensor;
         public int drawn;
         readonly Vector4[] marks = new Vector4[8], ages = new Vector4[8];
         public Light moon;
@@ -192,13 +193,19 @@ namespace PaidLeave
             var m = l.mat;
             float F(string k) => (float)p[k];
             bool B(string k) => (bool)p[k];
+            float N(string k, int i) => (float)p[k][i];
             var c = p["c"];
             var see = B("see");
             // Unity takes a tint for a screen colour and turns it into light itself: hand it one, or dark things go black.
             m.SetColor(Tint, new Color((float)c[0], (float)c[1], (float)c[2], (float)c[3]).gamma);
             m.SetVector("_Glow", new((float)p["glow"][0], (float)p["glow"][1], (float)p["glow"][2], 1));
-            var self = F("self");
-            m.SetVector("_Self", new(self >= 1 ? 1 : 0, self < 1 ? self : 0, 0, 0));
+            m.SetVector("_Self", new(N("self", 0), N("self", 1), N("self", 2), N("self", 3)));
+            m.SetFloat("_GlowAt", N("self", 4));
+            m.SetVector("_LaidU", new(N("laid", 0), N("laid", 1), N("laid", 2), 0));
+            m.SetVector("_LaidV", new(N("laid", 3), N("laid", 4), N("laid", 5), 0));
+            l.shines = (int)p["shines"];
+            m.SetFloat("_Shines", l.shines != 0 ? 1 : 0);
+            m.SetTexture("_ShineMap", l.shines != 0 && sheets.TryGetValue(l.shines, out var lit) ? lit.picture : null);
             m.SetFloat("_Lit", B("lit") ? 1 : 0);
             m.SetFloat("_Flat", B("flat") ? 1 : 0);
             m.SetFloat("_Body", B("body") ? 1 : 0);
@@ -210,15 +217,18 @@ namespace PaidLeave
             m.SetFloat("_Cutoff", F("cut"));
             // Mirrored left to right and turned round with it, so front stays front.
             m.SetFloat("_Cull", (int)p["side"] switch { 0 => 2, 1 => 1, _ => 0 });
-            m.SetFloat("_Src", see ? 5 : 1);
-            m.SetFloat("_Dst", B("add") ? 1 : see ? 10 : 0);
+            m.SetFloat("_Src", B("shade") ? 0 : see ? 5 : 1);
+            m.SetFloat("_Dst", B("shade") ? 6 : B("add") ? 1 : see ? 10 : 0);
+            m.SetFloat("_Art", l.art = (int)p["art"]);
+            m.SetVector("_ArtDark", new(N("dark", 0), N("dark", 1), N("dark", 2), 0));
+            m.SetVector("_ArtLight", new(N("light", 0), N("light", 1), N("light", 2), 0));
             m.SetFloat("_SrcA", see ? 0 : 1);
             m.SetFloat("_DstA", see ? 1 : 0);
             m.SetFloat("_ZWrite", B("deep") ? 1 : 0);
             m.SetFloat("_ZTest", B("top") ? 8 : 4);
             m.SetFloat("_NearF", (float)p["near"][0]);
             m.SetFloat("_NearU", (float)p["near"][1]);
-            m.SetFloat("_Round", F("size") > 0 && (int)p["map"] == 0 ? 1 : 0);
+            m.SetFloat("_Round", l.art == 0 && F("size") > 0 && (int)p["map"] == 0 ? 1 : 0);
             m.SetVector("_Eyes", p["eyes"] is JArray e ? new((float)e[0], (float)e[1], 1, 0) : new(0, 1, 0, 0));
             m.renderQueue = see ? 3000 : F("cut") > 0 ? 2450 : 2000;
             m.SetOverrideTag("RenderType", see ? "Transparent" : "Opaque");
@@ -275,6 +285,7 @@ namespace PaidLeave
             eye.fieldOfView = nums[12];
             stamp++;
             drawn = 0;
+            Shader.SetGlobalFloat("_PdSting", 0);
             var i = 13;
             var lamp = 0;
             var tan = Mathf.Tan(nums[12] * Mathf.Deg2Rad / 2);
@@ -291,6 +302,7 @@ namespace PaidLeave
                     i += 5;
                     for (var d = 0; d < 6; d++, i += 4) drops[d] = Four(i);
                     Shader.SetGlobalVectorArray(Drops, drops);
+                    if (N() is var times && times != sensor) (sensor, LensFeature.Fresh) = (times, true);
                     Shader.SetGlobalVector(SmokeCol, Vector4.zero);
                     Shader.SetGlobalFloat("_PdTime", (float)(now % 1000));
                     continue;
@@ -306,6 +318,7 @@ namespace PaidLeave
                     Row("_PdSmokeBanks", 4); Row("_PdCutFrom", 12); Row("_PdCutTo", 12);
                     continue;
                 }
+                if (what == 10) { Shader.SetGlobalFloat("_PdSting", nums[i++]); continue; }
                 if (what == 7) { Shader.SetGlobalFloat("_BodyLight", nums[i++]); continue; }
                 if (what == 6) { Shader.SetGlobalVector("_Haze", Four(i)); i += 4; continue; }
                 if (what == 3)
@@ -470,12 +483,16 @@ namespace PaidLeave
             {
                 if (f.dots[i].y < -50) continue;
                 var p = at.MultiplyPoint3x4(f.dots[i]);
-                var half = Mathf.Min(look.size, 0.07f * Vector3.Dot(p - eye.transform.position, eye.transform.forward)) * tan / 2;
+                var far = Vector3.Dot(p - eye.transform.position, eye.transform.forward);
+                // A puff of smoke has its own size; one right on the lens clears as it gets there.
+                var puff = look.art == 2;
+                var half = puff ? (far > 0.1f ? f.colors[i].r : 0) : Mathf.Min(look.size, 0.07f * far) * tan / 2;
                 if (half <= 0) continue;
                 var s = v.Count;
                 v.Add(p - right * half - up * half); v.Add(p - right * half + up * half); v.Add(p + right * half + up * half); v.Add(p + right * half - up * half);
                 uv.Add(new(0, 0)); uv.Add(new(0, 1)); uv.Add(new(1, 1)); uv.Add(new(1, 0));
                 var tint = f.colors != null ? f.colors[i] : Color.white;
+                if (puff) tint = new(tint.b, 0, 0, tint.g * Mathf.SmoothStep(0, 1, (far - 0.3f) / 1));
                 for (var k = 0; k < 4; k++) c.Add(tint);
                 ix.AddRange(new[] { s, s + 1, s + 2, s, s + 2, s + 3 });
             }
