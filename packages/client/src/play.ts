@@ -1963,8 +1963,13 @@ export function createPlay(d: PlayDeps) {
         {
           const g = w.grab;
           const tugging = g && g.phase === 'struggle' && g.oi === w.officers.indexOf(w.officer);
+          const pulled = own.alive && !own.seated && !seen && !drone ? holds.pull?.(meIdx, f) : null;
+          if (pulled) {
+            const at = chest.pulled(pulled);
+            if (at) holds.grabbed?.(at);
+          }
           chest.tug(
-            tugging
+            tugging && !pulled
               ? { bar: g.bar, jolt: yankAt >= 0 ? Math.max(0, 1 - (w.t - yankAt) / 0.3) : 0, side: yankSide }
               : null,
           );

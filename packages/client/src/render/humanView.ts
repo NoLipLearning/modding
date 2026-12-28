@@ -93,6 +93,10 @@ export type HumanView = {
   /** What sits on the head hangs on this: it has the head's own size. */
   headMount: THREE.Object3D;
   gun: THREE.Group;
+  /** Both hands shut on something that isn't his: somebody else's gun (`holds.grabbed`). */
+  clench?: boolean;
+  /** How big the hands are drawn, 1 for a man's. */
+  handSize(): number;
   /** Which tool the gun hand shows (pistol, taser or spray), with its draw and kick. */
   tools: MateTools;
   knife: THREE.Group;
@@ -968,6 +972,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     },
     gun,
     tools,
+    handSize,
     knife,
     phone,
     smoke,
@@ -1238,14 +1243,15 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       const both = two ? secondHand(L, two.kind, two.spot, handSize()) > 0.5 : false;
       const mine = !(character && wantCharacter);
       carry.phone(phone.visible);
-      const hold = gun.visible ? 'gun' : knife.visible ? 'knife' : carry.kind();
+      const { clench } = this;
+      const hold = clench ? undefined : gun.visible ? 'gun' : knife.visible ? 'knife' : carry.kind();
       fingers.step(
         t,
         mine && viewerNear(root.position),
         {
           ...(hold ? { hold } : {}),
-          ...(net ? { doing: [inNet(t, 0), inNet(t, 1)] as const } : doing ? { doing } : {}),
-          wheel,
+          ...(clench ? {} : net ? { doing: [inNet(t, 0), inNet(t, 1)] as const } : doing ? { doing } : {}),
+          wheel: clench ? [true, true] : wheel,
           both,
           bent: [Math.abs(L.el.rotation.x), Math.abs(R.el.rotation.x)],
         },

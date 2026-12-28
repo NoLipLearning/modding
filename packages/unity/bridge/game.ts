@@ -9,6 +9,7 @@ import './ui/around';
 import './store';
 import { weigh, weighed } from './balance';
 import { held, hold } from './grip';
+import { tug, tugged } from './tug';
 import { apart, bodies, strewn } from './limp';
 import { springs } from './cars';
 import { flecks } from './flecks';
@@ -81,6 +82,7 @@ const door = {
     springs(() => app.host.world());
     hold(() => app.host.world());
     weigh(() => app.host.world());
+    tug(() => app.host.world());
     bindQuit(document.getElementById('quitBtn'));
     sound.begin(app.settings);
   },
@@ -148,6 +150,7 @@ const door = {
     strewn,
     held,
     weighed,
+    tugged,
     burn: (x: number, z: number, size: number) =>
       void lightFire(app.host.world()!, { x, y: 0, z, size, cause: 'bin' }),
     press: (p: Partial<PlayerInput>) => void (app.host.testInput = p),

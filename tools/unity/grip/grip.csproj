@@ -9,5 +9,6 @@
   <ItemGroup>
     <Compile Include="../../../packages/unity/Assets/Scripts/Grip.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Balance.cs" />
+    <Compile Include="../../../packages/unity/Assets/Scripts/Tug.cs" />
   </ItemGroup>
 </Project>

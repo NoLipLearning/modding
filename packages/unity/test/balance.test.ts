@@ -25,6 +25,7 @@ async function watched(what: 'shove' | 'fire', pictures: number | 'stutter', swa
     Clear() {},
     Forget: () => void asked.push('forget'),
     Hit: (_, t, k, dx, dz, up, side) => void asked.push(['hit', t, k, dx, dz, up, side].join(' ')),
+    Startle: (_, ...a) => void asked.push(['startle', ...a].join(' ')),
     Step: (_, t, from) => void asked.push(['step', t, ...from].join(' ')),
   };
   vi.stubGlobal('hosts', { balance });

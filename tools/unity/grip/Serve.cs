@@ -24,12 +24,13 @@ public static class Serve
         grip.Hold(int.Parse(a[0], C), double.Parse(a[1], C), float.Parse(a[2], C), a[3] == "1", f, o);
     }
 
-    /// What Balance.cs is asked: `b clear`, `b forget WHO`, `b hit WHO t k dx dz up side`, `b step WHO t ...`.
+    /// What Balance.cs is asked: `b clear`, `b forget WHO`, `b hit WHO t k dx dz up side`, `b startle WHO t k dx dz`, `b step WHO t ...`.
     static bool Weigh(Balance b, string[] a, float[] f, float[] o)
     {
         float F(int i) => float.Parse(a[i], C);
         if (a[1] == "clear") b.Clear();
         else if (a[1] == "forget") b.Forget(int.Parse(a[2], C));
+        else if (a[1] == "startle") b.Startle(int.Parse(a[2], C), double.Parse(a[3], C), F(4), F(5), F(6));
         else if (a[1] == "hit") b.Hit(int.Parse(a[2], C), double.Parse(a[3], C), F(4), F(5), F(6), F(7), F(8));
         else
         {
@@ -40,9 +41,18 @@ public static class Serve
         return false;
     }
 
+    /// What Tug.cs is asked: `g clear`, `g yank t side`, `g step t phase left bar`.
+    static bool Haul(Tug g, string[] a, float[] o)
+    {
+        if (a[1] == "clear") g.Clear();
+        else if (a[1] == "yank") g.Yanked(double.Parse(a[2], C), float.Parse(a[3], C));
+        else { g.Step(double.Parse(a[2], C), int.Parse(a[3], C), float.Parse(a[4], C), float.Parse(a[5], C), o); return true; }
+        return false;
+    }
+
     public static int Main(string[] a)
     {
-        if (a[0] == "check") return Check() + Weighed();
+        if (a[0] == "check") return Check() + Weighed() + Hauled();
         if (a[0] == "trace")
         {
             var b = new Balance();
@@ -54,6 +64,8 @@ public static class Serve
         if (a[0] == "speed") { Speed(a[1]); return 0; }
         var grip = new Grip();
         var balance = new Balance();
+        var tug = new Tug();
+        var o3 = new float[Tug.Out];
         float[] f = new float[Grip.In], o = new float[Grip.Out], o2 = new float[Balance.Out];
         var web = new HttpListener();
         web.Prefixes.Add($"http://127.0.0.1:{a[1]}/");
@@ -67,6 +79,7 @@ public static class Serve
             var told = "";
             if (asked == "clear") grip.Clear();
             else if (asked.StartsWith("b ")) told = Weigh(balance, asked.Split(' '), f, o2) ? string.Join(" ", o2.Select(x => x.ToString("R", C))) : "";
+            else if (asked.StartsWith("g ")) told = Haul(tug, asked.Split(' '), o3) ? string.Join(" ", o3.Select(x => x.ToString("R", C))) : "";
             else if (asked != "")
             {
                 Answer(grip, asked, f, o);
@@ -81,8 +94,19 @@ public static class Serve
     static void Speed(string file)
     {
         var all = File.ReadAllLines(file);
+        var hauled = all.Where(l => l.StartsWith("g ")).Select(l => l.Split(' ')).ToArray();
+        if (hauled.Length > 0)
+        {
+            var o4 = new float[Tug.Out];
+            for (var round = 0; round < 5; round++)
+            {
+                var from = Stopwatch.GetTimestamp();
+                for (var n = 0; n < 200; n++) { var g = new Tug(); foreach (var a in hauled) Haul(g, a, o4); }
+                Console.WriteLine($"tug {(Stopwatch.GetTimestamp() - from) * 1e3 / Stopwatch.Frequency / 200 / hauled.Length:0.00000} ms a tick");
+            }
+        }
         Heavy(all.Where(l => l.StartsWith("b ")).Select(l => l.Split(' ')).ToArray());
-        var lines = all.Where(l => l != "" && l != "clear" && !l.StartsWith("b ")).ToArray();
+        var lines = all.Where(l => l != "" && l != "clear" && !l.StartsWith("b ") && !l.StartsWith("g ")).ToArray();
         if (lines.Length == 0) return;
         float[] f = new float[Grip.In], o = new float[Grip.Out];
         var asked = lines.Select(l =>
@@ -231,7 +255,7 @@ public static class Serve
         int bad = 0, seen = 0;
         float apart = 0, left = 0, most = 0, jump = 0;
         void Fault(bool on, string what) { if (on && bad++ < 20) Console.WriteLine("FAULT " + what); }
-        foreach (var what in new[] { "shove", "blow", "shot", "stop", "limp", "rise", "forty" })
+        foreach (var what in new[] { "shove", "blow", "shot", "stop", "limp", "rise", "forty", "bang", "bangs" })
         foreach (var from in Enumerable.Range(0, 8))
         foreach (var yaw in new[] { 0f, 2.4f })
         foreach (var who in new[] { 1, 2 })
@@ -261,8 +285,12 @@ public static class Serve
                         b.Hit(who, next, what == "shove" ? 0 : what == "shot" ? 1 : 1.3f, dx, dz, what == "shot" ? 1 : 1.5f, 0.1f);
                         next = 1 + ++hit * 0.05;
                     }
+                    // One bang, or a magazine full of them.
+                    for (; what is "bang" or "bangs" && hit < (what == "bang" ? 1 : 15) && t >= 1 + hit * 0.12 - 1e-9; hit++)
+                        b.Startle(who, 1.06 + hit * 0.12, 1, dx, dz);
                     b.Step(who, t, f, o);
                     seen++;
+                    if (what == "bang" && Math.Abs(t - 1.3) < 1e-9) Fault(o[6] < 0.2f || o[2] < 0.06f || Math.Min(o[11], o[14]) > -0.9f, "hardly ducks: " + $"{from} {rate}");
                     var name = $"{what} from {from} facing {yaw} at {t:0.00} s, {rate} a second";
                     Fault(o.Any(float.IsNaN), "not a number: " + name);
                     var off = MathF.Sqrt(o[0] * o[0] + o[1] * o[1]);
@@ -270,7 +298,7 @@ public static class Serve
                     Fault(off > 1.35f, $"{off:0.00} m from where the rules have him: {name}");
                     Fault(Math.Abs(o[3]) > 0.7f || Math.Abs(o[5]) > 0.5f || Math.Abs(o[6]) > 0.7f, "bent further than a body goes: " + name);
                     // All over a while later: he stands where the rules have him.
-                    if (t > 3.6 && what is not ("limp" or "forty")) left = Math.Max(left, off + Math.Abs(o[3]) * 0.4f);
+                    if (t > 3.6 && what is not ("limp" or "forty" or "bangs")) left = Math.Max(left, off + Math.Abs(o[3]) * 0.4f);
                     if (last != null && rate == 120)
                     {
                         // Seen in the world: the rules' own jump and what is taken off it.
@@ -293,6 +321,55 @@ public static class Serve
         }
         Fault(left > 0.03f, "still not where he belongs");
         Console.WriteLine($"weight: {seen} pictures. At most {most:0.00} m behind the rules, {left * 100:0.0} cm after 2.6 s; once a tick against four times: {apart:0.000}; fastest in a 120th of a second: {jump:0.00}");
+        Console.WriteLine(bad > 0 ? $"{bad} FAULTS" : "ok");
+        return bad > 0 ? 1 : 0;
+    }
+
+    /// The gun hauled to and fro: he yanks, the officer taps, one of them gets it. Once a tick, and with ticks missed.
+    static int Hauled()
+    {
+        int bad = 0, seen = 0;
+        float far = 0, lean = 0, apart = 0, left = 0;
+        void Fault(bool on, string what) { if (on && bad++ < 20) Console.WriteLine("FAULT " + what); }
+        foreach (var taps in new[] { 0f, 0.045f, 0.1f })
+        foreach (var every in new[] { 0.6, 0.85, 1.1 })
+        {
+            float[] kept = null;
+            foreach (var skip in new[] { 1, 2, 3 })
+            {
+                var g = new Tug();
+                float[] o = new float[Tug.Out];
+                var heard = 0.0;
+                for (var n = 0; n <= 240; n += skip)
+                {
+                    var t = 60 + n / 30.0;
+                    var phase = n < 18 ? 1 : n < 150 ? 2 : 0;
+                    var bar = Math.Clamp(0.5f + (n - 18) / 6 * taps - (n - 18) * 0.012f, 0.02f, 0.98f);
+                    for (var y = 1; y < 9; y++)
+                    {
+                        var s = 60.6 + y * every;
+                        if (s > heard && s <= t + 1e-9 && s < 65) g.Yanked(s, y % 2 == 0 ? 1 : -1);
+                    }
+                    heard = t;
+                    g.Step(t, phase, Math.Max(0, 0.6f - n / 30f), bar, o);
+                    seen++;
+                    Fault(o.Any(float.IsNaN), "not a number");
+                    far = Math.Max(far, MathF.Sqrt(o[0] * o[0] + o[1] * o[1] + o[2] * o[2]));
+                    for (var i = 6; i < 12; i++) lean = Math.Max(lean, Math.Abs(o[i]));
+                    if (n == 18) Fault(o[12] < 0.75f, "his hands are not there when it starts");
+                    if (n == 240) left = Math.Max(left, o[13]);
+                    if (n == 120)
+                    {
+                        kept ??= (float[])o.Clone();
+                        for (var i = 0; i < 12; i++) apart = Math.Max(apart, Math.Abs(kept[i] - o[i]));
+                    }
+                }
+            }
+        }
+        Fault(far > 0.26f, $"the gun goes {far:0.00} m");
+        Fault(left > 0, "it never ends");
+        Fault(apart > 0.12f, $"another picture with ticks missed: {apart:0.00}");
+        Console.WriteLine($"tug: {seen} ticks. The gun at most {far:0.00} m off, a trunk at most {lean:0.00} rad; with ticks missed {apart:0.000} apart");
         Console.WriteLine(bad > 0 ? $"{bad} FAULTS" : "ok");
         return bad > 0 ? 1 : 0;
     }
