@@ -4,6 +4,7 @@
  */
 import type * as THREE from 'three';
 import type { GameRenderer } from '../../client/src/render/renderer';
+import { finishFaces } from './faceMotion';
 import * as hud from './hud';
 
 export const W = 1280;
@@ -36,6 +37,7 @@ export const createRenderer = (): GameRenderer =>
     prewarm: async () => {},
     warmShadows() {},
     render(scene: THREE.Scene, cam: THREE.PerspectiveCamera, p: unknown) {
+      finishFaces();
       scene.updateMatrixWorld();
       if (!cam.parent) cam.updateMatrixWorld();
       post = p;

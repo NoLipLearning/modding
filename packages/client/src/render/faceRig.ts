@@ -58,7 +58,8 @@ function picture(): Picture | null {
 const crowd = { eye: new THREE.Vector3(), to: new THREE.Vector3(0, 0, -1), drawn: 0, total: 0 };
 const PER_PICTURE = 7;
 /** Once per picture, before anybody is posed: where the camera is. */
-export function lookFrom(camera: THREE.Camera): void {
+export function lookFrom(camera: THREE.Camera, seed = 0, t = 0): void {
+  faceMotion.current?.begin(seed, Math.floor(t * 30 + 1e-6));
   camera.getWorldPosition(crowd.eye);
   camera.getWorldDirection(crowd.to);
   crowd.drawn = 0;
@@ -157,6 +158,19 @@ export function createSlosh() {
   };
 }
 
+/** Optional presentation driver. Finish the pose before the renderer updates world matrices. */
+export type FaceRequest = {
+  root: THREE.Object3D;
+  input: Input;
+  rest: ReturnType<typeof restingFace>;
+  position: THREE.Vector3;
+  kick: THREE.Vector3;
+  show: (a: ActorFrame, offset: THREE.Vector3) => void;
+};
+export const faceMotion: {
+  current?: { begin(seed: number, tick: number): void; add(request: FaceRequest): void };
+} = {};
+
 export function createFaceRig(o: {
   seed: number;
   quirk: number;
@@ -170,6 +184,7 @@ export function createFaceRig(o: {
 }) {
   const bend = createBend();
   let style: FaceStyle = {};
+  const kick = new THREE.Vector3();
   let actor = createActor(o.seed);
   const dressAs = (skin: number, fem: boolean, old: boolean) => {
     const next: FaceStyle = {
@@ -284,6 +299,80 @@ export function createFaceRig(o: {
         look = seen ? Math.max(-1, Math.min(1, side / 0.6)) : 0;
         lookY = seen ? Math.max(-1, Math.min(1, Math.atan2(_way.y, flat) / 0.55)) : 0;
       }
+      const input: Input = {
+        mood: p ? p.name : face,
+        under: face,
+        level: p ? p.full : 1,
+        look,
+        lookY,
+        lips: i.speaking?.track ?? null,
+        at: i.speaking?.at ?? 0,
+        rough: i.speaking ? i.speaking.rough : (i.opening ?? 0),
+        shock: !!i.shock,
+        blind: !!i.blind,
+        hurtL,
+        hurtR,
+      };
+      const show = (a: ActorFrame, drag: THREE.Vector3) => {
+        frame = a;
+        if (i.neck !== false && face !== 'out') {
+          const big = 0.85 + 0.45 * RUBBER;
+          o.neck.rotation.x += (a.pitch + a.lean * 0.5) * big;
+          o.neck.rotation.y += a.yaw * big;
+          o.neck.rotation.z += a.roll * big;
+        }
+        // A cheek with a hole by it cannot hold much air.
+        const L = a.lip;
+        const jaw = Math.min(
+          1.35,
+          L.jaw * 0.95 + L.open * 0.12 + a.open * (1 - 0.4 * a.talk) + 0.08 * a.shake,
+        );
+        shown = {
+          jaw: (0.018 + 0.042 * RUBBER) * Math.max(0, jaw) * (1 + 0.25 * a.shake * RUBBER),
+          st:
+            Math.max(0.8, Math.min(1.25, 1 + (a.st - 1) * (0.4 + 1.3 * RUBBER) + 0.9 * drag.y)) +
+            0.05 * RUBBER * (L.jaw - 0.25 * L.shut),
+          sq: a.sq * 0.9 + 0.8 * Math.max(0, a.smile) * (1 - 0.3 * a.talk) + 0.2 * L.wide,
+          brow: Math.max(0, -(a.bl + a.br) / 2),
+          wob: a.shake * 0.006 * RUBBER,
+          t: a.t,
+          puffL: Math.min(1 - 0.4 * hurtL, a.puffL + 0.22 * L.round + 0.3 * L.shut * RUBBER),
+          puffR: Math.min(1 - 0.4 * hurtR, a.puffR + 0.22 * L.round + 0.3 * L.shut * RUBBER),
+          pucker: Math.min(1, L.round + a.pucker * 0.8),
+          lean: drag.z,
+          sway: drag.x,
+          flap: 0.28 * drag.y,
+        };
+        const now = input.mood;
+        if (jump || now !== mood) due = 0;
+        mood = now;
+        _p.copy(o.root.position).y += 1.3;
+        _p.sub(crowd.eye);
+        const far = _p.length();
+        const every = drawEvery(far, _p.dot(crowd.to) > -0.5);
+        const late = t - due;
+        // Somebody who has waited long enough goes first, however many have been drawn already.
+        if (!pic || due === 0 || (late >= 0 && (far < 5 || crowd.drawn < PER_PICTURE || late > 0.25))) {
+          paint(t, a);
+          due = t + every;
+        }
+        bend.dress(o.neck, o.head());
+        bend.set(shown);
+      };
+      if (faceMotion.current) {
+        const inverse = _q.clone();
+        faceMotion.current.add({
+          root: o.root,
+          input,
+          rest: restingFace(o.quirk, !!style.old),
+          kick,
+          position: new THREE.Vector3(0, 0.5, 0).applyMatrix4(world),
+          show: (a, offset) => {
+            if (!gone) show(a, offset.applyQuaternion(inverse).multiplyScalar(2.2 * RUBBER));
+          },
+        });
+        return;
+      }
       if (jump) settling = 2;
       if (settling > 0) {
         settling--;
@@ -299,64 +388,10 @@ export function createFaceRig(o: {
         .copy(slosh.off)
         .applyQuaternion(_q)
         .multiplyScalar(2.2 * RUBBER);
-      const input: Input = {
-        mood: p ? p.name : face,
-        under: face,
-        level: p ? p.full : 1,
-        look,
-        lookY,
-        lips: i.speaking?.track ?? null,
-        at: i.speaking?.at ?? 0,
-        rough: i.speaking ? i.speaking.rough : (i.opening ?? 0),
-        shock: !!i.shock,
-        blind: !!i.blind,
-        hurtL,
-        hurtR,
-      };
       if (jump) actor.forget();
       if (jump) for (let k = 0; k < 14; k++) actor.update(0.1, { ...input, lips: null, rough: 0 });
       const a = actor.update(jump ? 0 : dt, input);
-      frame = a;
-      if (i.neck !== false && face !== 'out') {
-        const big = 0.85 + 0.45 * RUBBER;
-        o.neck.rotation.x += (a.pitch + a.lean * 0.5) * big;
-        o.neck.rotation.y += a.yaw * big;
-        o.neck.rotation.z += a.roll * big;
-      }
-      // A cheek with a hole by it cannot hold much air.
-      const L = a.lip;
-      const jaw = Math.min(1.35, L.jaw * 0.95 + L.open * 0.12 + a.open * (1 - 0.4 * a.talk) + 0.08 * a.shake);
-      shown = {
-        jaw: (0.018 + 0.042 * RUBBER) * Math.max(0, jaw) * (1 + 0.25 * a.shake * RUBBER),
-        st:
-          Math.max(0.8, Math.min(1.25, 1 + (a.st - 1) * (0.4 + 1.3 * RUBBER) + 0.9 * drag.y)) +
-          0.05 * RUBBER * (L.jaw - 0.25 * L.shut),
-        sq: a.sq * 0.9 + 0.8 * Math.max(0, a.smile) * (1 - 0.3 * a.talk) + 0.2 * L.wide,
-        brow: Math.max(0, -(a.bl + a.br) / 2),
-        wob: a.shake * 0.006 * RUBBER,
-        t: a.t,
-        puffL: Math.min(1 - 0.4 * hurtL, a.puffL + 0.22 * L.round + 0.3 * L.shut * RUBBER),
-        puffR: Math.min(1 - 0.4 * hurtR, a.puffR + 0.22 * L.round + 0.3 * L.shut * RUBBER),
-        pucker: Math.min(1, L.round + a.pucker * 0.8),
-        lean: drag.z,
-        sway: drag.x,
-        flap: 0.28 * drag.y,
-      };
-      const now = input.mood;
-      if (jump || now !== mood) due = 0;
-      mood = now;
-      _p.copy(o.root.position).y += 1.3;
-      _p.sub(crowd.eye);
-      const far = _p.length();
-      const every = drawEvery(far, _p.dot(crowd.to) > -0.5);
-      const late = t - due;
-      // Somebody who has waited long enough goes first, however many have been drawn already.
-      if (!pic || due === 0 || (late >= 0 && (far < 5 || crowd.drawn < PER_PICTURE || late > 0.25))) {
-        paint(t, a);
-        due = t + every;
-      }
-      bend.dress(o.neck, o.head());
-      bend.set(shown);
+      show(a, drag);
     },
     /** A round, a fist or a fall: `k` 1 is a pistol round. */
     flinch(k: number, dx = 0, dz = 0) {
@@ -364,6 +399,10 @@ export function createFaceRig(o: {
       k = Math.min(1.3, k);
       o.neck.getWorldQuaternion(_q).invert();
       _way.set(l ? dx / l : 0, 0, l ? dz / l : 0);
+      if (faceMotion.current) {
+        kick.set(-1.5 * k * _way.x, -0.9 * k, -1.5 * k * _way.z);
+        return;
+      }
       slosh.knock(-1.5 * k * _way.x, -0.9 * k, -1.5 * k * _way.z);
       _way.applyQuaternion(_q);
       if (l) actor.flinch(k, _way.x, _way.z);
@@ -391,6 +430,7 @@ export function createFaceRig(o: {
       mouthAt = Math.min(mouthAt, t + 0.4);
     },
     heal() {
+      kick.setScalar(0);
       hurts = [];
       hurtL = hurtR = 0;
       mouthAt = Infinity;

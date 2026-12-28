@@ -7,6 +7,7 @@
 import './sums';
 import './ui/around';
 import './store';
+import { startFaces } from './faceMotion';
 import { apart, bodies, strewn } from './limp';
 import { hands, ring, screen } from './web';
 import { answers } from './line';
@@ -73,6 +74,7 @@ const door = {
     void startSentry();
     app = createApp(screen as unknown as HTMLCanvasElement);
     bodies(() => app.host.world());
+    startFaces(() => app.views.people());
     bindQuit(document.getElementById('quitBtn'));
     sound.begin(app.settings);
   },
