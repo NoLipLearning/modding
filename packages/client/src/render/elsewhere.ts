@@ -60,6 +60,13 @@ export const elsewhere: {
     /** Place, speed, how fat, seconds until it hits something, 1 for spray. */
     put(...drop: number[]): void;
   };
+  /** The flame out of a gun, which the browser does not draw: there a shot only lights up what is around it. */
+  muzzle?: () => {
+    mesh: THREE.Object3D;
+    /** Where the barrel ends, and the shot: which way, which gun, and when. */
+    shot(at: THREE.Vector3Like, e: { dir: THREE.Vector3Like; gun?: 'shotgun' | 'rifle'; t: number }): void;
+    update(dt: number): void;
+  };
   fire?: (
     name: string,
     seats: Seat[],

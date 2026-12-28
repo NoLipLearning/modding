@@ -23,7 +23,7 @@ namespace PaidLeave
         /// then its seed, its age and how much a fire below lights it.
         public struct Lump { public Vector4 x, y, z, color, more; }
 
-        struct Puff { public Vector3 at, v, color; public float r0, r1, age, life, flat, side; }
+        struct Puff { public Vector3 at, v, color; public float r0, r1, age, life, flat, side; public bool buried; }
         struct Drop { public Vector3 at, v; public float r, left, age; public bool spray; }
         /// Water going through: a straight length of it, and how wide.
         struct Cut { public Vector3 a, b; public float r; }
@@ -34,13 +34,20 @@ namespace PaidLeave
             public int many; public float left; public bool seen;
         }
         sealed class Fire { public Vector4[] seats; public float reach; }
-        struct Burning { public Fire fire; public float t, size; public Matrix4x4 to; public Cut[] cuts; }
+        struct Burning { public Fire fire; public float t, size; public Matrix4x4 to; public int cut, cuts; }
+
+        /// A muzzle flame: where, along which way, how long it gets, how many tongues to the sides, and how old it is.
+        struct Muzzle { public Vector3 at, way; public float size, life, age, seed; public int tongues; public bool shown; }
 
         readonly Flecks place;
+        readonly List<Muzzle> muzzles = new();
         readonly List<Pool> pools = new();
         readonly List<Fire> fires = new();
         readonly List<Burning> burning = new();
         readonly List<Vector4> warm = new();
+        /// Every water that goes through a fire in this picture; `wetFrom` on is what the next fires stand in.
+        Cut[] wets = new Cut[64], now = new Cut[64];
+        int wet, wetFrom;
         public readonly Lump[][] Lumps = { new Lump[256], new Lump[256], new Lump[256] };
         public readonly int[] Many = new int[Shapes];
 
@@ -64,16 +71,17 @@ namespace PaidLeave
         public void Clear(int pool) => (pools[pool].many, pools[pool].left) = (0, 0);
         public int Count(int pool) => pools[pool].many;
 
-        static Cut[] Cuts(float[] f)
+        /// Behind what is in `to` already; nothing is made anew for it, as this runs in every picture.
+        static int Cuts(ReadOnlySpan<float> f, ref Cut[] to, int at)
         {
-            if (f == null || f.Length == 0) return Array.Empty<Cut>();
-            var to = new Cut[f.Length / 7];
-            for (var i = 0; i < to.Length; i++) to[i] = new Cut { a = new(f[i * 7], f[i * 7 + 1], f[i * 7 + 2]), b = new(f[i * 7 + 3], f[i * 7 + 4], f[i * 7 + 5]), r = f[i * 7 + 6] };
-            return to;
+            var n = f.Length / 7;
+            if (at + n > to.Length) Array.Resize(ref to, Math.Max(at + n, to.Length * 2));
+            for (var i = 0; i < n; i++) to[at + i] = new Cut { a = new(f[i * 7], f[i * 7 + 1], f[i * 7 + 2]), b = new(f[i * 7 + 3], f[i * 7 + 4], f[i * 7 + 5]), r = f[i * 7 + 6] };
+            return n;
         }
 
         /// How much of the water a place gets, and which way is out of it (waterCuts.ts).
-        static float Wet(Cut[] cuts, Vector3 p, float wide, out Vector3 away)
+        static float Wet(ReadOnlySpan<Cut> cuts, Vector3 p, float wide, out Vector3 away)
         {
             var most = 0f;
             away = default;
@@ -92,21 +100,23 @@ namespace PaidLeave
 
         // ---- Smoke ----
 
-        public int StepSmoke(int pool, float dt, float[] fresh, float[] water)
+        public int StepSmoke(int pool, float dt, ReadOnlySpan<float> fresh, ReadOnlySpan<float> water)
         {
             var p = pools[pool];
-            for (var i = 0; i + PuffNumbers <= (fresh?.Length ?? 0) && p.many < p.puffs.Length; i += PuffNumbers)
+            for (var i = 0; i + PuffNumbers <= fresh.Length && p.many < p.puffs.Length; i += PuffNumbers)
             {
-                var f = fresh.AsSpan(i, PuffNumbers);
+                var f = fresh.Slice(i, PuffNumbers);
                 p.puffs[p.many++] = new Puff
                 {
                     at = new(f[0], f[1], f[2]), v = new(f[3], f[4], f[5]), r0 = f[6], r1 = f[7], life = f[8], color = new(f[9], f[10], f[11]),
                     // Which way it goes when there is no more up: its size to come is as good a die as any.
                     side = f[7] * 611 + f[0] * 37 + f[2] * 53,
+                    // Born in a wall or behind it, it stays there: pushed out, it would come into the room next door.
+                    buried = place.Within(new(f[0], f[1], f[2])),
                 };
             }
             if (p.many == 0) { p.left = 0; return 0; }
-            var cuts = Cuts(water);
+            ReadOnlySpan<Cut> cuts = now.AsSpan(0, Cuts(water, ref now, 0));
             for (p.left += MathF.Min(dt, 0.6f); p.left >= SmokeTick - 1e-5f; p.left -= SmokeTick)
                 for (var i = 0; i < p.many; i++)
                 {
@@ -125,6 +135,12 @@ namespace PaidLeave
                     a.v *= MathF.Exp(-0.9f * SmokeTick);
                     var under = false;
                     // Not through a wall, however fast; and what comes near one is held off by about half its size.
+                    if (a.buried)
+                    {
+                        a.at = to;
+                        a.buried = place.Within(to);
+                        continue;
+                    }
                     if (place.Stopped(a.at, to, out var hit, out var n)) { (to, under) = (hit + n * 0.01f, n.Y < -0.5f); a.v = Along(ref a, n); }
                     var off = place.Held(to, Size(a, 0) * 0.5f);
                     if (off != Vector3.Zero)
@@ -160,12 +176,12 @@ namespace PaidLeave
         // ---- Water ----
 
         /// Drops go on until they come down; `landed` gets four numbers for each that is not only spray: where, and how fat.
-        public int StepWater(int pool, float dt, float[] fresh, List<float> landed)
+        public int StepWater(int pool, float dt, ReadOnlySpan<float> fresh, List<float> landed)
         {
             var p = pools[pool];
-            for (var i = 0; i + DropNumbers <= (fresh?.Length ?? 0) && p.many < p.drops.Length; i += DropNumbers)
+            for (var i = 0; i + DropNumbers <= fresh.Length && p.many < p.drops.Length; i += DropNumbers)
             {
-                var f = fresh.AsSpan(i, DropNumbers);
+                var f = fresh.Slice(i, DropNumbers);
                 var v = new Vector3(f[3], f[4], f[5]);
                 // Thrown now, and the clock here is a little behind.
                 p.drops[p.many++] = new Drop { at = new Vector3(f[0], f[1], f[2]) - v * p.left, v = v, r = f[6], left = f[7] + p.left, age = -p.left, spray = f[8] > 0 };
@@ -195,10 +211,16 @@ namespace PaidLeave
 
         /// This pool is in the picture; what nobody calls in is not drawn (its room may be hidden).
         public void Seen(int pool) => pools[pool].seen = true;
-        /// A fire in this picture: `to` is sixteen numbers, a column at a time, as three.js keeps them.
-        public void Burn(int seats, float t, float size, float[] to, float[] water) => burning.Add(new Burning
+        /// The water through every fire that comes after this, seven numbers each.
+        public void Through(ReadOnlySpan<float> water)
         {
-            fire = fires[seats], t = t, size = size, cuts = Cuts(water),
+            wetFrom = wet;
+            wet += Cuts(water, ref wets, wet);
+        }
+        /// A fire in this picture: `to` is sixteen numbers, a column at a time, as three.js keeps them.
+        public void Burn(int seats, float t, float size, ReadOnlySpan<float> to) => burning.Add(new Burning
+        {
+            fire = fires[seats], t = t, size = size, cut = wetFrom, cuts = wet - wetFrom,
             to = new Matrix4x4(to[0], to[1], to[2], 0, to[4], to[5], to[6], 0, to[8], to[9], to[10], 0, to[12], to[13], to[14], 1),
         });
 
@@ -209,6 +231,9 @@ namespace PaidLeave
             warm.Clear();
             foreach (var b in burning) Flames(b);
             burning.Clear();
+            wet = wetFrom = 0;
+            if (muzzlesSeen) for (var i = 0; i < muzzles.Count; i++) { var m = muzzles[i]; Blast(m); m.shown = true; muzzles[i] = m; }
+            muzzlesSeen = false;
             foreach (var p in pools)
             {
                 if (!p.seen) continue;
@@ -237,15 +262,16 @@ namespace PaidLeave
             if (r < 0.002f) return;
             var age = a.age + left;
             // Each turned its own way, and rolling over the way it goes, slower as it gets old.
-            var roll = 1.1f * (1 - MathF.Exp(-0.5f * age));
+            // Only a little: from below, all its balls would show at once.
+            var roll = 0.3f * (1 - MathF.Exp(-0.5f * age));
             var q = Quaternion.CreateFromAxisAngle(new Vector3(MathF.Cos(a.side), 0, MathF.Sin(a.side)), roll) * Quaternion.CreateFromAxisAngle(Vector3.UnitY, a.r1 * 97 + age * 0.25f);
             // Pressed flat under a ceiling.
             var size = new Vector3(1 + 0.2f * a.flat, 0.86f - 0.3f * a.flat, 1 + 0.2f * a.flat) * r;
             var heat = 0f;
             foreach (var w in warm)
             {
-                var d = at - new Vector3(w.X, w.Y, w.Z);
-                heat = MathF.Max(heat, 1 - MathF.Sqrt(d.X * d.X + d.Z * d.Z + d.Y * d.Y * 0.4f) / (w.W * 2.6f + 0.6f));
+                float x = at.X - w.X, y = at.Y - w.Y, z = at.Z - w.Z, far = x * x + z * z + y * y * 0.4f, wide = w.W * 2.6f + 0.6f;
+                if (far < wide * wide) heat = MathF.Max(heat, 1 - MathF.Sqrt(far) / wide);
             }
             Put(Cloud, at, Vector3.Transform(Vector3.UnitX, q) * size, Vector3.Transform(Vector3.UnitY, q) * size, Vector3.Transform(Vector3.UnitZ, q) * size, a.color, 0, a.side % 6.28f, age, heat);
         }
@@ -267,7 +293,17 @@ namespace PaidLeave
 
         // ---- Fire: a function of the time alone, as in flames.ts ----
 
-        static float Rnd(int i, int k) { var v = Math.Sin(i * 91.7 + k * 233.1) * 43758.5453; return (float)(v - Math.Floor(v)); }
+        /// The same few numbers in every picture, so they are worked out once.
+        static readonly float[] Known = Table();
+        const int KnownLumps = 512, KnownDice = 12;
+        static float[] Table()
+        {
+            var to = new float[KnownLumps * KnownDice];
+            for (var i = 0; i < to.Length; i++) to[i] = Roll(i / KnownDice, i % KnownDice);
+            return to;
+        }
+        static float Rnd(int i, int k) => i < KnownLumps && k < KnownDice ? Known[i * KnownDice + k] : Roll(i, k);
+        static float Roll(int i, int k) { var v = Math.Sin(i * 91.7 + k * 233.1) * 43758.5453; return (float)(v - Math.Floor(v)); }
         static float Cycle(float v) => v - MathF.Floor(v);
         static Vector3 Light(int hex)
         {
@@ -282,7 +318,8 @@ namespace PaidLeave
             const int each = 8, embers = 18;
             var (t, size, to, seats) = (b.t, b.size, b.to, b.fire.seats);
             if (size <= 0.01f) return;
-            var turn = new[] { new Vector3(to.M11, to.M12, to.M13), new Vector3(to.M21, to.M22, to.M23), new Vector3(to.M31, to.M32, to.M33) };
+            Vector3 tx = new(to.M11, to.M12, to.M13), ty = new(to.M21, to.M22, to.M23), tz = new(to.M31, to.M32, to.M33);
+            var cuts = wets.AsSpan(b.cut, b.cuts);
             for (var i = 0; i < seats.Length * each; i++)
             {
                 var p = seats[i % seats.Length];
@@ -293,7 +330,7 @@ namespace PaidLeave
                 var at = new Vector3(p.X * pull + MathF.Sin(t * 3.1f + i) * 0.1f * k, p.Y + 0.1f * h + k * h * 1.75f, p.Z * pull + MathF.Cos(t * 2.7f + i * 1.7f) * 0.1f * k);
                 var high = 1.05f + 1.1f * k;
                 var lie = Vector3.Transform(at, to);
-                if (b.cuts.Length > 0 && Wet(b.cuts, lie, 1.35f, out var away) is var wet && wet > 0)
+                if (cuts.Length > 0 && Wet(cuts, lie, 1.35f, out var away) is var wet && wet > 0)
                 {
                     // Water through it: what is in the way goes out, and the rest is thrown to either side.
                     r *= MathF.Max(0, 1 - wet * 2.2f);
@@ -301,10 +338,12 @@ namespace PaidLeave
                     lie = Vector3.Transform(at, to) + away * (wet * 0.55f);
                 }
                 if (r < 0.002f) continue;
-                var q = Quaternion.CreateFromAxisAngle(Vector3.UnitY, i) * Quaternion.CreateFromAxisAngle(Vector3.UnitZ, MathF.Sin(t * 2 + i) * 0.25f * k);
+                // Leaning a little to its side, and each turned its own way.
+                var lean = MathF.Sin(t * 2 + i) * 0.25f * k;
+                var (cz, sz, cy, sy) = (MathF.Cos(lean) * r, MathF.Sin(lean) * r, MathF.Cos(i), MathF.Sin(i));
                 var f = MathF.Min(Hot.Length - 1.001f, (0.2f + k * 1.25f + MathF.Sqrt(p.X * p.X + p.Z * p.Z) * 0.22f) * 3.4f);
                 var tint = Vector3.Lerp(Hot[(int)f], Hot[(int)f + 1], MathF.Floor(f % 1 * 2 + 0.5f) / 2);
-                Put(Lick, lie, Way(Vector3.UnitX * r, q), Way(Vector3.UnitY * (r * high), q), Way(Vector3.UnitZ * r, q), tint, 1, Rnd(i, 3) * 6.28f, t + i, 0);
+                Put(Lick, lie, Way(cz * cy, sz, -cz * sy), Way(-sz * cy * high, cz * high, sz * sy * high), Way(sy * r, 0, cy * r), tint, 1, Rnd(i, 3) * 6.28f, t + i, 0);
             }
             var reach = b.fire.reach;
             for (var i = 0; i < embers; i++)
@@ -312,14 +351,67 @@ namespace PaidLeave
                 var k = Cycle(t * (0.35f + Rnd(i, 7) * 0.4f) + Rnd(i, 8));
                 var (a, d) = (Rnd(i, 9) * 6.3f + k * 2, reach * (0.2f + 0.7f * Rnd(i, 10)) + k * 0.3f);
                 var at = new Vector3(MathF.Cos(a) * d, 0.3f + k * (1.6f + Rnd(i, 11) * 1.6f) * MathF.Min(1.3f, size), MathF.Sin(a) * d);
-                var r = 0.05f * (1 - k) * MathF.Min(1, size) * MathF.Min(1, k * 10);
+                var r = 0.028f * (1 - k) * MathF.Min(1, size) * MathF.Min(1, k * 10);
                 if (r < 0.001f) continue;
                 Put(Ball, Vector3.Transform(at, to), Vector3.UnitX * r * 0.6f, Vector3.UnitY * r * 1.2f, Vector3.UnitZ * r * 0.6f, Ember, 1, 0, 0, 0);
             }
-            var wide = reach * (turn[0].Length() + turn[2].Length()) * 0.5f;
+            var wide = reach * (tx.Length() + tz.Length()) * 0.5f;
             warm.Add(new(Vector3.Transform(new Vector3(0, 0.5f * size, 0), to), MathF.Max(0.3f, wide) * MathF.Min(1.3f, size)));
 
-            Vector3 Way(Vector3 v, Quaternion q) { v = Vector3.Transform(v, q); return turn[0] * v.X + turn[1] * v.Y + turn[2] * v.Z; }
+            Vector3 Way(float x, float y, float z) => tx * x + ty * y + tz * z;
+        }
+
+        // ---- What comes out of a gun ----
+
+        bool muzzlesSeen;
+        public int Muzzles => muzzles.Count;
+        public void SeenMuzzles() => muzzlesSeen = true;
+        /// `gun`: 0 a pistol, 1 a rifle, 2 a shotgun. The dice come from the shot, so a friend sees the same flame.
+        public void Shot(Vector3 at, Vector3 way, int gun, float dice)
+        {
+            if (way.LengthSquared() < 1e-6f) return;
+            way = Vector3.Normalize(way);
+            var size = gun == 0 ? 0.26f : gun == 1 ? 0.4f : 0.52f;
+            // Held against a wall, the flame is as long as there is room.
+            if (place.Stopped(at, at + way * size, out var hit, out _)) size = MathF.Max(0.05f, Vector3.Distance(at, hit) * 0.95f);
+            if (muzzles.Count >= 16) muzzles.RemoveAt(0);
+            muzzles.Add(new Muzzle { at = at, way = way, size = size, seed = dice, life = gun == 2 ? 0.08f : 0.06f, tongues = gun == 0 ? 3 : gun == 1 ? 4 : 6 });
+        }
+        /// Gone after a few hundredths of a second, but never before it was in one picture.
+        public int StepShots(float dt)
+        {
+            for (var i = muzzles.Count - 1; i >= 0; i--)
+            {
+                var m = muzzles[i];
+                m.age += dt;
+                if (m.age >= m.life && (m.shown || m.age > 0.3f)) muzzles.RemoveAt(i); else muzzles[i] = m;
+            }
+            return muzzles.Count;
+        }
+
+        /// A long tongue ahead with a pale heart, and shorter ones to the sides: a ragged star when seen from the front.
+        void Blast(Muzzle m)
+        {
+            var k = MathF.Min(0.7f, m.age / m.life);
+            var grow = MathF.Min(1, 0.7f + k * 1.2f) * (1 - k * k);
+            var side = Vector3.Normalize(MathF.Abs(m.way.Y) < 0.95f ? Vector3.Cross(Vector3.UnitY, m.way) : Vector3.Cross(Vector3.UnitX, m.way));
+            var up = Vector3.Cross(m.way, side);
+            void Tongue(Vector3 way, float from, float length, float wide, Vector3 color, float seed)
+            {
+                var x = Vector3.Normalize(Vector3.Cross(way, MathF.Abs(Vector3.Dot(way, side)) < 0.9f ? side : up));
+                // The shape reaches from -0.5 to 0.875.
+                Put(Lick, m.at + way * (from + length * 0.36f), x * wide, way * (length / 1.375f), Vector3.Cross(x, way) * wide, color, 1, seed, m.seed, 0);
+            }
+            var s = m.size * grow;
+            Tongue(m.way, 0, s, s * 0.42f, Hot[1], m.seed);
+            // The heart sticks out of it on every side at the barrel, and stays inside further out.
+            Tongue(m.way, -0.02f * s, s * 0.62f, s * 0.46f, Hot[0], m.seed + 2);
+            for (var i = 0; i < m.tongues; i++)
+            {
+                var a = (i + 0.7f * Rnd(i, m.tongues + (int)(m.seed * 9))) / m.tongues * 6.283f + m.seed;
+                var out_ = side * MathF.Cos(a) + up * MathF.Sin(a);
+                Tongue(Vector3.Normalize(out_ + m.way * 0.75f), 0.04f * s, s * (0.42f + 0.25f * Rnd(i, 4)), s * 0.17f, i % 2 == 0 ? Hot[2] : Hot[3], m.seed + i);
+            }
         }
 
         /// For the checks: where everything in this pool is, and how large it looks.

@@ -530,18 +530,18 @@ export function createVideoPlayer(d: VideoDeps) {
       const mate = e.by === 'officer' && (e.oi ?? 0) !== camIdx ? d.views.teammates[e.oi ?? 0] : null;
       if (mate) {
         const mz = mate.gun.localToWorld(new THREE.Vector3(0, -0.2, 0.03));
-        d.views.flashes.flash(mz, 1);
+        d.views.flashes.flash(mz, 1, e);
         sfx.shot(mz);
         if (e.gun) sfx.boom(mz);
       } else if (e.by === 'officer') {
-        d.views.flashes.flash(d.chest.muzzleWorld(), 0);
+        d.views.flashes.flash(d.chest.muzzleWorld(), 0, e);
         sfx.shot();
         if (e.gun) sfx.boom();
         flash = 1;
       } else {
         const { gun } = (e.si ? d.views.extras[e.si - 1] : null) ?? d.views.driver;
         const mz = muzzleOf(gun, e.gun);
-        d.views.flashes.flash(mz, 1);
+        d.views.flashes.flash(mz, 1, e);
         sfx.shot(mz);
         if (e.gun) sfx.boom(mz);
         flash = Math.max(flash, 0.4);

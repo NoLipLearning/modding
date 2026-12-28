@@ -17,16 +17,24 @@ namespace PaidLeave
         readonly Material paint;
         readonly Mesh[] shapes;
         readonly List<MaterialPropertyBlock> blocks = new();
-        readonly Vector4[][] rows = { new Vector4[Batch], new Vector4[Batch], new Vector4[Batch], new Vector4[Batch], new Vector4[Batch] };
-        static readonly int[] Rows = { Shader.PropertyToID("_RowX"), Shader.PropertyToID("_RowY"), Shader.PropertyToID("_RowZ"), Shader.PropertyToID("_Tint"), Shader.PropertyToID("_More") };
+        readonly Vector4[] rows = new Vector4[Batch * 5];
+        static readonly int Rows = Shader.PropertyToID("_Lumps");
+        /// Shared with bridge/billows.ts for as long as the game runs. Handing over a new list in every picture left thousands of
+        /// them a second for the garbage collector, and it stops the game to clear them.
+        ITypedArray<float> given, back, shown;
+        float[] fresh = Array.Empty<float>(), picture = Array.Empty<float>(), down = Array.Empty<float>();
         static readonly Bounds Anywhere = new(Vector3.zero, Vector3.one * 2000);
         readonly List<float> landed = new();
         double time, spent, worst;
         int busy, most;
         public string Told => $"BILLOWS {busy} pictures with smoke, fire or water, {(busy > 0 ? spent / busy : 0):0.000} ms each, worst {worst:0.00}, at most {most} lumps";
 
-        public BillowsUnity(Flecks place)
+        /// Not with --old-flash: then a shot only lights up what is around it, as in the browser.
+        public bool Muzzles { get; }
+
+        public BillowsUnity(Flecks place, bool muzzles = true)
         {
+            Muzzles = muzzles;
             billows = new Billows(place);
             paint = new Material(Shader.Find("PaidLeave/Billow")) { name = "Billows" };
             shapes = Array.ConvertAll(BillowShapes.All(), s => Many(s.at, s.n, s.ball, s.ix));
@@ -56,35 +64,69 @@ namespace PaidLeave
         public int Water(int max) => billows.Water(max);
         public int Seats(object seats) => billows.Seats(Read(seats));
         public void Clear(int pool) => billows.Clear(pool);
-        public void Seen(int pool) => billows.Seen(pool);
-        public void Burn(int seats, double t, double size, object to, object water) => billows.Burn(seats, (float)t, (float)size, Read(to), Read(water));
-        public int StepSmoke(int pool, double dt, object fresh, object water)
+        /// `given`: what is new, before each step. `back`: what came down. `shown`: what is in the picture, first how many numbers.
+        public void Share(object given, object back, object shown)
+        {
+            (this.given, this.back, this.shown) = ((ITypedArray<float>)given, (ITypedArray<float>)back, (ITypedArray<float>)shown);
+            (fresh, down, picture) = (new float[this.given.Length], new float[this.back.Length], new float[this.shown.Length]);
+        }
+        public int StepSmoke(int pool, double dt, int many, int water)
         {
             var from = Stopwatch.GetTimestamp();
-            var n = billows.StepSmoke(pool, (float)dt, Read(fresh), Read(water));
+            if (many + water > 0) given.Read(0, (ulong)(many + water), fresh, 0);
+            var n = billows.StepSmoke(pool, (float)dt, fresh.AsSpan(0, many), fresh.AsSpan(many, water));
             time += (Stopwatch.GetTimestamp() - from) * 1000d / Stopwatch.Frequency;
             return n;
         }
-        /// `into`: first how many came down, then four numbers for each.
-        public int StepWater(int pool, double dt, object fresh, object into)
+        /// `about`: where (3), which way (3), which gun, the dice.
+        public void Shot(object about)
+        {
+            var f = Read(about);
+            billows.Shot(new(f[0], f[1], f[2]), new(f[3], f[4], f[5]), (int)f[6], f[7]);
+        }
+        public int StepShots(double dt) => billows.StepShots((float)dt);
+        /// `back`: first how many came down, then four numbers for each.
+        public int StepWater(int pool, double dt, int many)
         {
             var from = Stopwatch.GetTimestamp();
             landed.Clear();
-            landed.Add(0);
-            var n = billows.StepWater(pool, (float)dt, Read(fresh), landed);
-            var to = (ITypedArray<float>)into;
-            var many = Math.Min(landed.Count - 1, (int)to.Length - 1) / 4;
-            landed[0] = many;
-            to.Write(landed.ToArray(), 0, (ulong)(many * 4 + 1), 0);
+            if (many > 0) given.Read(0, (ulong)many, fresh, 0);
+            var n = billows.StepWater(pool, (float)dt, fresh.AsSpan(0, many), landed);
+            var came = Math.Min(landed.Count, down.Length - 1) / 4;
+            down[0] = came;
+            landed.CopyTo(0, down, 1, came * 4);
+            back.Write(down, 0, (ulong)(came * 4 + 1), 0);
             time += (Stopwatch.GetTimestamp() - from) * 1000d / Stopwatch.Frequency;
             return n;
         }
 
         // ---- One picture ----
 
+        /// What the bridge wrote down since the last picture: 1 a pool that is in it, 2 the flames out of guns, 3 water (how many numbers,
+        /// then they), 4 a fire (which seats, its time, its size, and the sixteen numbers of where it lies).
+        void Take()
+        {
+            if (shown == null) return;
+            shown.Read(0, 1, picture, 0);
+            var n = (int)picture[0];
+            if (n == 0) return;
+            shown.Read(1, (ulong)n, picture, 0);
+            shown[0] = 0;
+            for (var i = 0; i < n;)
+                switch ((int)picture[i++])
+                {
+                    case 1: billows.Seen((int)picture[i++]); break;
+                    case 2: billows.SeenMuzzles(); break;
+                    case 3: var w = (int)picture[i++]; billows.Through(picture.AsSpan(i, w)); i += w; break;
+                    case 4: billows.Burn((int)picture[i], picture[i + 1], picture[i + 2], picture.AsSpan(i + 3, 16)); i += 19; break;
+                    default: return;
+                }
+        }
+
         public void Draw(Camera eye)
         {
             var from = Stopwatch.GetTimestamp();
+            Take();
             var at = eye.transform.position;
             var all = billows.Draw(new V3(-at.x, at.y, at.z));
             var block = 0;
@@ -96,11 +138,12 @@ namespace PaidLeave
                     {
                         // The rest of the last batch has no size at all.
                         var l = k < n ? billows.Lumps[s][i + k] : default;
-                        rows[0][k] = As(l.x); rows[1][k] = As(l.y); rows[2][k] = As(l.z); rows[3][k] = As(l.color); rows[4][k] = As(l.more);
+                        var r = k * 5;
+                        rows[r] = As(l.x); rows[r + 1] = As(l.y); rows[r + 2] = As(l.z); rows[r + 3] = As(l.color); rows[r + 4] = As(l.more);
                     }
                     if (block == blocks.Count) blocks.Add(new MaterialPropertyBlock());
                     var b = blocks[block++];
-                    for (var r = 0; r < rows.Length; r++) b.SetVectorArray(Rows[r], rows[r]);
+                    b.SetVectorArray(Rows, rows);
                     Graphics.RenderMesh(new RenderParams(paint) { matProps = b, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true, worldBounds = Anywhere }, shapes[s], 0, Matrix4x4.identity);
                 }
             time += (Stopwatch.GetTimestamp() - from) * 1000d / Stopwatch.Frequency;
