@@ -1048,7 +1048,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       for (const h of extras) h.useCharacter(on);
     },
     applyFrame(f) {
-      lookFrom(camera);
+      lookFrom(camera, speechSeed, f.t);
       hitStars.update(f.t, camera);
       setCarsAt(f.cars);
       const shocked = (si: number) => {
