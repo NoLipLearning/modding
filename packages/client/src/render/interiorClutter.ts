@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { everyRoom, FURNITURE, type Level, type Piece } from '@ci/shared';
 import { Batch, BUILT_UP, tiny } from './batch';
+import { elsewhere } from './elsewhere';
 import { std } from './materials';
 
 /** A can or a mug, without the bottom it stands on: there are some 1,500 in town. */
@@ -18,6 +19,7 @@ export type InteriorView = { update(t: number): void };
  */
 export function clutter(level: Level, pieces: Piece[], root: THREE.Object3D): InteriorView {
   const batch = new Batch();
+  let into: Batch = batch;
   const cache = new Map<string, THREE.MeshToonMaterial>();
   const M = (c: number, r = 0.8) => {
     const k = `${c}:${r}`;
@@ -35,7 +37,7 @@ export function clutter(level: Level, pieces: Piece[], root: THREE.Object3D): In
     z: number,
     ry = 0,
     rz = 0,
-  ) => batch.add(mat, geo, x, y, z, { ry, rz, frame: f, small: tiny(geo) });
+  ) => into.add(mat, geo, x, y, z, { ry, rz, frame: f, small: tiny(geo) });
   const box = (
     m: THREE.Material,
     f: F,
@@ -134,6 +136,7 @@ export function clutter(level: Level, pieces: Piece[], root: THREE.Object3D): In
   for (const p of pieces) {
     if (p.kind !== 'furniture') continue;
     const kind = p.furniture!;
+    into = elsewhere.onTop?.(p, root) ?? batch;
     const isBar = near('bar', p.center.x, p.center.z);
     const isShop = !isBar && near('store', p.center.x, p.center.z);
     // A shop on Main Street that nobody calls from has its goods out too; only the library keeps books.
@@ -316,6 +319,7 @@ export function clutter(level: Level, pieces: Piece[], root: THREE.Object3D): In
       }
     }
   }
+  into = batch;
   // Entry: shoes and a mat in the hall, picture frames on bare walls.
   // Every room, so the pictures on a shop's walls are there on patrol as on a call in it (and the
   // town need not be built again for the call).

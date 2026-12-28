@@ -13,6 +13,7 @@ import { adrenaline, pullProbes } from './fight';
 import { scenePlaying } from '../scene';
 import { woozy } from '../woozy';
 import { netBody } from '../fpvNetActs';
+import { crawlDrive, crawling } from './legShot';
 
 /**
  * After a taser cycle ends, a suspect who doesn't want to go to jail fights to get back up: he
@@ -125,7 +126,7 @@ export function struggleDrive(world: World): void {
   // Under the drone's net they have their own ways of getting nowhere.
   if (netBody(world, rd)) return;
   if (d.state !== 'struggling') {
-    rd.drive = null;
+    rd.drive = crawling(world, pinned(world)) ? crawlDrive(world, rd) : null;
     return;
   }
   const px = rd.pos[P.pelvis * 3]!;

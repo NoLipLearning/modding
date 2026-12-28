@@ -19,6 +19,7 @@ import type { Story } from './dialogue/story';
 import type { PersonalityState } from './driver/personality';
 import type { Windup } from './tells';
 import type { Fight } from './driver/fight';
+import type { LegDrop } from './driver/legShot';
 import type { TemperState } from './driver/temper';
 import type { Face } from './faces';
 import type { Brain } from './brain/traits';
@@ -211,6 +212,8 @@ export type WorldOpts = {
   record?: string;
   /** The ride-along's patrol world: its tutorial steps run between calls too (see rideAlong.ts). */
   rideAlong?: boolean;
+  /** A round in the leg takes a suspect down, and he crawls off (driver/legShot.ts). Not in today's calls. */
+  legShots?: boolean;
   /** How often an ambulance blows up as it drives off with somebody, 0 to 1 (tests, previews, the developer menu). */
   boom?: number;
 };
@@ -428,6 +431,8 @@ export type Driver = {
   /** Reeling from a hit to the head until this time. */
   staggerUntil: number;
   fledOnce: boolean;
+  /** Taken off his feet by a round in the leg (driver/legShot.ts). */
+  legDrop?: LegDrop;
   /** Where a short bolt (`boltFor`) started. */
   boltFrom?: { x: number; z: number };
   /** Running: the officers he couldn't see, or who were far off, when he set off (`headedOff.ts`)... */

@@ -2,6 +2,7 @@ import { createSwarmView, type SwarmTargets, type SwarmView } from './render/swa
 import { drawnDoor } from './render/carShapes';
 import { RAIL_TOP } from './render/railKit';
 import { act, performanceAt } from './render/expression';
+import { elsewhere } from './render/elsewhere';
 import { placeDoor } from './render/doorOff';
 import { createLiftCrew, lastMoved, liftPose } from './render/liftCrew';
 import { eyeState } from './render/attention';
@@ -388,7 +389,8 @@ function placeSuspect(
   const eyes = attention.look(key, f.t, seed, d.gaze, !!d.attends);
   // What they feel shows whatever their hands are doing: on the ground, on the phone, behind a knife.
   const performance = d.ragdoll ? undefined : performanceAt(d.expression, f.t, d.face);
-  if (d.ragdoll) h.applySkeleton(driverSkeletonFromFrame(d), f.t);
+  if (d.ragdoll)
+    h.applySkeleton(elsewhere.body?.(Number(key.slice(1)), f) ?? driverSkeletonFromFrame(d), f.t);
   else {
     h.root.position.set(d.pos.x, d.pos.y, d.pos.z);
     // Seated with the legs out in front: only the head turns to the window, or the turn
@@ -1404,6 +1406,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       // The dropped weapon lies where it fell: the pistol or the knife.
       const knife = f.groundGun.item === 'knife';
       const { big } = f.groundGun;
+      const flung = f.groundGun.visible ? elsewhere.gun?.(f) : null;
       for (const [g, on] of [
         [level.groundGun, !knife && !big],
         [level.groundKnife, knife],
@@ -1411,7 +1414,11 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       ] as const) {
         g.visible = f.groundGun.visible && on;
         g.position.set(f.groundGun.pos.x, f.groundGun.pos.y, f.groundGun.pos.z);
-        g.rotation.y = f.groundGun.ry;
+        g.rotation.set(0, f.groundGun.ry, 0);
+        if (flung) {
+          g.position.copy(flung.p);
+          g.quaternion.copy(flung.q);
+        }
       }
     },
   };

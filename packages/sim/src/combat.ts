@@ -25,6 +25,7 @@ import { holdsGun } from './driver/shootout';
 import { asSuspect, suspectAt, targetSuspect } from './suspects';
 import { officerFalls } from './officerDown';
 import { shotPush, startRagdoll, type WeaponKind } from './ragdoll/control';
+import { pushBody } from './ragdoll/forces';
 import type { Officer, World } from './types';
 import { damageCivilian } from './civilians/ai';
 import { aggression } from './driver/mood';
@@ -32,6 +33,7 @@ import { shootMedic } from './ems';
 import { shootFireman } from './fireCrew';
 import { reeling } from './fists';
 import { SHOT_YELPS, SPRAY_LINES, painOf, yelp } from './driver/yelps';
+import { legDrop, onHisFeet, SWEPT } from './driver/legShot';
 import { armedQuits, shotStaggers, sprayBlinds, takeHurt, type Hurt } from './driver/fight';
 
 export const officerEye = (w: World): Vec3 => eyeOf(w.officer);
@@ -191,6 +193,17 @@ export function damageDriver(
     if (!lucky || twice) dropGun(world);
   }
   if (zone === 'leg') d.legHits += 1;
+  if (zone === 'leg' && hit && world.opts.legShots && !d.ragdoll && onHisFeet(d.state)) {
+    takeHurt(d);
+    dropGun(world);
+    d.phoneOut = false;
+    legDrop(world, hit.part, hit.dir);
+    const ragdoll = startRagdoll(world, 'fall', push(true));
+    if (d.ragdoll) pushBody(d.ragdoll, { x: -hit.dir.x, y: 0, z: -hit.dir.z }, SWEPT);
+    setState(world, 'prone');
+    world.events.push({ t: world.t, type: 'fall', pos: chestPos(world), ragdoll });
+    return;
+  }
   if (d.state !== 'down' && fakeDown(world, chestPos(world))) {
     if (d.gunOut || d.knifeOut) dropGun(world);
     return;

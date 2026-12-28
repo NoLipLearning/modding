@@ -32,6 +32,7 @@ namespace PaidLeave
         MenusUnity menus;
         HudUnity hud;
         Side side;
+        Limp limp;
         Listener ear;
         double clock;
 
@@ -45,6 +46,8 @@ namespace PaidLeave
         /// A check that plays by a script of its own (tools/unity/stories): called once for every picture. It answers "" to go on,
         /// "take <name>" for a picture, or "done".
         bool story;
+        /// --bare: a film of the scene alone, without the words over it.
+        bool bare;
         SoundUnity sound;
         int seed, tick = -1, pictures, menuFor;
         double endedAt = -1;
@@ -63,6 +66,7 @@ namespace PaidLeave
             (proof, speed, profile) = (Arg("--proof"), Arg("--speed"), Arg("--profile"));
             var folder = Arg("--film");
             filming = folder != null;
+            bare = args.Contains("--bare");
             var alone = filming || speed != null;
 
             var from = Stopwatch.StartNew();
@@ -75,6 +79,8 @@ namespace PaidLeave
             hud = new HudUnity(js);
             side = new Side(Rules.Text("side.js"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("side", side);
+            // --old-bodies: as the rules' own physics has them, to compare.
+            if (!args.Contains("--old-bodies")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("limp", limp = new Limp());
             ear = new Listener(alone ? new MicHum(double.Parse(Arg("--hum") ?? "440")) : new MicUnity(), Path.Combine(Rules.Files, "listener"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("mic", ear);
             sound = SoundUnity.On(eye.gameObject, js, filming);
@@ -140,7 +146,8 @@ namespace PaidLeave
             if (profile != null && pictures == 60) js.BeginCpuProfile("play", V8CpuProfileFlags.EnableSampleCollection);
             if (speed != null && pictures > 60) { draws.Add((float)from.Elapsed.TotalMilliseconds); frames.Add(Time.unscaledDeltaTime); }
             menus.Show(filming);
-            if (!menus.Open) hud.Show(filming);
+            if (bare) Shader.SetGlobalTexture("_HudSheet", Texture2D.blackTexture);
+            else if (!menus.Open) hud.Show(filming);
             // Now it is drawn as it is after this tick; one picture later the next shot may be going off.
             if (replay != null && film && Door.InvokeMethod("tick") is int t && t != tick && replay["moments"].Any(m => (int)m["tick"] == t)) film.take = $"{t:00000}";
             if (actor != null && (actor.Done || endedAt >= 0 && clock > endedAt + 3) || menuFor > 0 && pictures > menuFor) Finish();
@@ -205,6 +212,7 @@ namespace PaidLeave
             }
             Debug.Log($"played {tick} ticks, hash {hash}, state {view?["state"]}, {stage.drawn} things on screen, styles missing {(string)Door.InvokeMethod("missing")}");
             Debug.Log($"SOUND speakers asked {sound.asked} times, loudest {sound.loudest:0.00}; {(string)Door.InvokeMethod("voices")}");
+            if (limp != null) Debug.Log(limp.Told);
             if (side.Fault != "") Debug.LogWarning("side: " + side.Fault);
             if (film) film.Stop();
             (actor, menuFor, enabled) = (null, 0, false);
@@ -264,6 +272,7 @@ namespace PaidLeave
             Eye.Shut();
             ear?.Dispose();
             side?.Dispose();
+            limp?.Dispose();
             menus?.Dispose();
             hud?.Dispose();
             friends?.Dispose();

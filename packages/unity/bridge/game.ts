@@ -7,6 +7,7 @@
 import './sums';
 import './ui/around';
 import './store';
+import { apart, bodies } from './limp';
 import { hands, ring, screen } from './web';
 import { answers } from './line';
 import './ui/body';
@@ -71,6 +72,7 @@ const door = {
   begin(): void {
     void startSentry();
     app = createApp(screen as unknown as HTMLCanvasElement);
+    bodies(() => app.host.world());
     bindQuit(document.getElementById('quitBtn'));
     sound.begin(app.settings);
   },
@@ -120,11 +122,18 @@ const door = {
     const as = mission.startsWith('real-') ? 'asHappened' : 'random';
     if (mission === 'horde') app.host.start({ horde: true, seed, driverMode: 'comply' });
     // The browser's recordings have the call's own hour; everything else is filmed at night.
-    else app.host.start({ mission, seed, driverMode: as, twists: as, ...(tape ? {} : { time: 'night' as const }) });
+    else
+      app.host.start({
+        mission,
+        seed,
+        driverMode: as,
+        twists: as,
+        ...(tape ? {} : { time: 'night' as const }),
+      });
     pressed = emptyInput(app.host.world()!);
   },
   /** Checks that play a whole shift: the game as the browser's own checks reach it (`window.__ci`), and the keyboard. */
-  test: { app: () => app, hands, press: (p: Partial<PlayerInput>) => void (app.host.testInput = p) },
+  test: { app: () => app, hands, apart, press: (p: Partial<PlayerInput>) => void (app.host.testInput = p) },
   /** The list of keys goes away, as in the browser's pictures. */
   shining: () => stage.shining(app.views),
   keysAway: () => hands.key('Tab', true),
@@ -145,7 +154,8 @@ const door = {
   tick: (): number => app.host.world()?.tick ?? -1,
   log: (): string => JSON.stringify(log),
   /** How many lines of this call had a real recording, which had none, and every sound that played. */
-  voices: (): string => JSON.stringify({ ...summary(), played: ledger().map((e) => `${e.game} ${asString(e)}`) }),
+  voices: (): string =>
+    JSON.stringify({ ...summary(), played: ledger().map((e) => `${e.game} ${asString(e)}`) }),
   /** What the game's own checks use (debugApi.ts). */
   hash: (): string => ((w) => (w ? stateHash(w) : ''))(app.host.world()),
 };

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { toon, toonUnique } from './style';
 import { Batch, BUILT_UP, type Frame, TINY } from './batch';
+import { elsewhere } from './elsewhere';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { rb } from './weaponModels';
 import { FURNITURE, levelGeometry, type Level, type Piece } from '@ci/shared';
@@ -306,7 +307,8 @@ export function buildInterior(level: Level, root: THREE.Object3D, maxAniso: numb
   // Walls are merged by colour (a town of walk-in buildings is hundreds of wall blocks), with the
   // plaster texture laid in metres so it repeats the same on a short wall as on a long one.
   const wallBatch = new Batch();
-  for (const p of geo.pieces) if (p.kind === 'furniture') furniture(p, furnishings);
+  for (const p of geo.pieces)
+    if (p.kind === 'furniture') furniture(p, elsewhere.piece?.(p, root) ?? furnishings);
   const blocks = geo.pieces.filter((p) => p.kind !== 'furniture');
   const shapes = wallShapes(blocks);
   for (const [i, p] of blocks.entries()) {
