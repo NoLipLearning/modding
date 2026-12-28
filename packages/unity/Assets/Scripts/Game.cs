@@ -36,6 +36,7 @@ namespace PaidLeave
         Cars cars;
         Crumple crumple;
         GripHost grip;
+        FlecksUnity flecks;
         Listener ear;
         double clock;
 
@@ -92,6 +93,8 @@ namespace PaidLeave
             }
             // --old-hands: the cuffing as the browser draws it, to compare.
             if (!args.Contains("--old-hands")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("grip", grip = new GripHost());
+            // --old-flecks: chips and dust as the browser game draws them, to compare.
+            if (!args.Contains("--old-flecks")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("flecks", flecks = new FlecksUnity(paint));
             ear = new Listener(alone ? new MicHum(double.Parse(Arg("--hum") ?? "440")) : new MicUnity(), Path.Combine(Rules.Files, "listener"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("mic", ear);
             sound = SoundUnity.On(eye.gameObject, js, filming);
@@ -153,6 +156,7 @@ namespace PaidLeave
             else menus.Fit();
             var from = Stopwatch.StartNew();
             stage.Draw(clock, dt, eye, filming);
+            flecks?.Draw(eye);
             // --profile=<file>: where the game's own code spends its time, for Chrome's or VS Code's profile viewer.
             if (profile != null && pictures == 60) js.BeginCpuProfile("play", V8CpuProfileFlags.EnableSampleCollection);
             if (speed != null && pictures > 60) { draws.Add((float)from.Elapsed.TotalMilliseconds); frames.Add(Time.unscaledDeltaTime); }
@@ -226,6 +230,7 @@ namespace PaidLeave
             if (limp != null) Debug.Log(limp.Told);
             if (cars != null) Debug.Log(cars.Told + "; " + crumple.Told);
             if (grip != null) Debug.Log(grip.Told);
+            if (flecks != null) Debug.Log(flecks.Told);
             if (side.Fault != "") Debug.LogWarning("side: " + side.Fault);
             if (film) film.Stop();
             (actor, menuFor, enabled) = (null, 0, false);
@@ -286,6 +291,7 @@ namespace PaidLeave
             ear?.Dispose();
             side?.Dispose();
             limp?.Dispose();
+            flecks?.Dispose();
             menus?.Dispose();
             hud?.Dispose();
             friends?.Dispose();

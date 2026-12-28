@@ -17,6 +17,8 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 
 - Run Unity with its licence helper reachable: inside a sandbox it hangs for ten minutes without a clear error ("Licensing initialization failed" in the log).
 - If a plugin misses a library, Unity still compiles, then says "executeMethod class could not be found". Look for "will not be loaded" in the log. ClearScript needs `System.Runtime.CompilerServices.Unsafe` beside it.
+- A see-through shader cannot read `_CameraDepthTexture` here: URP copies it only after everything see-through is drawn, and the lens's ink needs it that way. Hand over what the shader has to know instead (`Cloud.shader`: how far in front of its wall a puff is).
+- Something thrown against a box that stands on the floor can dip under the floor in the same step, miss the box's side and end up inside it. Push it out again after every correction (`Flecks.Free`).
 
 ## Testing
 
@@ -464,3 +466,5 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 - **A film's clock is not the wall's** (Dec 27): two games that play co-op in a check need `--live`, or each runs as fast as it can. And a check is not a player: with `--film` or `--speed` reports and numbers never leave the computer.
 - **Unity's WebRTC add-on uses a closed link's address again for the next one**, so the old link's "closed" arrives at the new one. Ask the link how it is, don't believe the news.
 - **A picture drawn on a canvas takes only `globalAlpha`**, not how see-through the last `fillStyle` was: the clip's sharp picture came out dark in Skia until the paint forgot the ink.
+- **A check that leaves lines out does not see them broken** (Dec 28): the cloud's shader check drops every `#pragma` line, and one was cut in half, so all dust was pink in Unity. `packages/unity/test/flecks.test.ts` now reads those lines itself.
+- **`emissiveIntensity` is 1 on every material nobody touched**: asking only that made plain walls count as lamps, so bullets and blood never found the wall that is drawn (`probe` in `render/impacts.ts`). Ask for the colour of the glow too.

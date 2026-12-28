@@ -2,6 +2,7 @@ import type * as THREE from 'three';
 import type { Piece } from '@ci/shared';
 import type { Frame, Skeleton } from '@ci/sim';
 import type { Batch } from './batch';
+import type { Chips } from './chips';
 
 /** How a car's body sits on its springs (`carMotion.ts` has the signs). */
 export type Sits = { heave: number; pitch: number; roll: number };
@@ -44,4 +45,6 @@ export const elsewhere: {
     placed(i: number, group: THREE.Object3D, by: number): void;
     clear(): void;
   };
+  /** What flies off when something is hit, and its dust, in place of the chips here (packages/unity/bridge/flecks.ts). */
+  chips?: (boxes: () => readonly { center: THREE.Vector3Like; half: THREE.Vector3Like }[]) => Chips;
 } = {};
