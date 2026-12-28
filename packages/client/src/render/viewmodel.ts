@@ -89,11 +89,15 @@ export type ChestRig = {
    * Call after `set`; null hides his hands.
    */
   tug(t: { bar: number; jolt: number; side: number } | null): void;
+  /** The same, worked out elsewhere (`holds.pull`): moves the gun, and says where the front of it is now. */
+  pulled(o: ArrayLike<number>): THREE.Matrix4 | null;
   muzzleWorld(): THREE.Vector3;
   setShadowMapSize(size: number): void;
 };
 
 const VM_SCALE = 1.05;
+/** The front of a pistol's slide, where somebody else would grab it. */
+const FRONT = new THREE.Matrix4().makeTranslation(0, 0.015, -0.1);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** Pistol/taser held up into the chest camera's view, plus the chest-mounted flashlight. */
@@ -169,6 +173,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
   let leftAway = 0;
   // The suspect's bare hands for the fight over the gun: they reach in from the front and clamp on.
   const BARE: HandLook = { glove: 0xb9805a, skin: 0xb9805a, guard: 0xb9805a };
+  const grabAt = new THREE.Matrix4();
   const theirHands = new THREE.Group();
   theirHands.visible = false;
   for (const [i, left] of [
@@ -588,6 +593,18 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       vm.rotation.x += Math.sin(clock * 13) * 0.04 * w + t.jolt * 0.2;
       vm.rotation.y += t.jolt * t.side * 0.25;
       armsFollow();
+    },
+    pulled(o) {
+      if (!vm.visible || !(pistol.visible || taser.visible)) return null;
+      vm.position.x += o[2]!;
+      vm.position.y += o[1]!;
+      vm.position.z -= o[0]!;
+      vm.rotation.x += o[4]!;
+      vm.rotation.y -= o[5]!;
+      vm.rotation.z -= o[3]!;
+      armsFollow();
+      camera.updateMatrixWorld(true);
+      return grabAt.copy((pistol.visible ? pistol : taser).matrixWorld).multiply(FRONT);
     },
     muzzleWorld() {
       camera.updateMatrixWorld();

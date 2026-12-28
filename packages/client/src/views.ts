@@ -741,6 +741,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       slot,
     });
     if (on) holds.mate?.(i, h);
+    else if (up) holds.hauled?.(i, h, f, o.weapon === 1 || o.weapon === 2);
     // After the pose: the box goes where his hands are now.
     dressPilot(h, flying, f.t);
   };
