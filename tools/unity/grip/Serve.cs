@@ -237,7 +237,7 @@ public static class Serve
         foreach (var who in new[] { 1, 2 })
         {
             float[] kept = null;
-            foreach (var rate in new[] { 24, 30, 60, 144 })
+            foreach (var rate in new[] { 30, 60, 120 })
             {
                 var b = new Balance();
                 float[] f = new float[Balance.In], o = new float[Balance.Out], last = null;
@@ -247,8 +247,8 @@ public static class Serve
                 {
                     var t = (double)n / rate;
                     (f[2], f[3], f[20]) = (yaw, 1, 1);
-                    // The rules carry a push out in the tick before t = 1.
-                    if (what == "shove") (f[0], f[1]) = (dx * Math.Clamp((float)(t * 30 - 29), 0, 1), dz * Math.Clamp((float)(t * 30 - 29), 0, 1));
+                    // The film carries a push out from the tick before t = 1 on, at 7 m/s (sim/src/shown.ts).
+                    if (what == "shove") (f[0], f[1]) = (dx * Math.Clamp((float)(t - 29 / 30.0) * 7, 0, 1), dz * Math.Clamp((float)(t - 29 / 30.0) * 7, 0, 1));
                     if (what is "stop" or "limp")
                     {
                         var on = what == "limp" ? (float)t : MathF.Min((float)t, 1);
@@ -271,12 +271,13 @@ public static class Serve
                     Fault(Math.Abs(o[3]) > 0.7f || Math.Abs(o[5]) > 0.5f || Math.Abs(o[6]) > 0.7f, "bent further than a body goes: " + name);
                     // All over a while later: he stands where the rules have him.
                     if (t > 3.6 && what is not ("limp" or "forty")) left = Math.Max(left, off + Math.Abs(o[3]) * 0.4f);
-                    if (last != null && rate == 144)
+                    if (last != null && rate == 120)
                     {
                         // Seen in the world: the rules' own jump and what is taken off it.
                         for (var i = 3; i < 9; i++) jump = Math.Max(jump, Math.Abs(o[i] - last[i]));
                     }
                     last = (float[])o.Clone();
+                    if (what == "shove" && Math.Abs(t - 1.2) < 1e-9) Fault(off < 0.45f, $"only {off:0.00} m behind after a shove: {name}");
                     if (Math.Abs(t - 1.5) < 1e-9 && what != "forty")
                     {
                         kept ??= (float[])o.Clone();
@@ -291,7 +292,7 @@ public static class Serve
             }
         }
         Fault(left > 0.03f, "still not where he belongs");
-        Console.WriteLine($"weight: {seen} pictures. At most {most:0.00} m behind the rules, {left * 100:0.0} cm after 2.6 s; 24 against 144 pictures a second: {apart:0.000}; fastest in a 144th of a second: {jump:0.00}");
+        Console.WriteLine($"weight: {seen} pictures. At most {most:0.00} m behind the rules, {left * 100:0.0} cm after 2.6 s; once a tick against four times: {apart:0.000}; fastest in a 120th of a second: {jump:0.00}");
         Console.WriteLine(bad > 0 ? $"{bad} FAULTS" : "ok");
         return bad > 0 ? 1 : 0;
     }

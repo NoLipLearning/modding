@@ -390,8 +390,11 @@ tick; the browser draws him there at once. Here his body has to get there: the f
 
 - `Assets/Scripts/Balance.cs`: the sums, no Unity types, on a fixed step of the call's clock. `BalanceHost.cs`: its door (`hosts.balance`).
   `bridge/balance.ts`: feeds it. The places it hooks into are in `client/src/render/moves.ts`.
-- For the eye only: nothing here is read by the rules or sent to the other player. He is drawn up to 0.93 m from where the rules have him, and is
-  back there after about a second. A shot fired in that moment goes by the rules' spot, as ever.
+- For the eye only: nothing here is read by the rules or sent to the other player. He is drawn up to about a metre from where the rules have him, and is
+  back there after about two seconds. A shot fired in that moment goes by the rules' spot, as ever; that lies in the same direction for whoever shoved him.
+- Everybody is worked out once a tick from the call's film (`world.frames`), and a picture shows what is between two ticks. Shoves and punches come from
+  the rules' own events. So both players see the same stagger at any picture speed: `packages/unity/test/balance.test.ts`. (The film carries a shove
+  out at 7 m/s, `sim/src/shown.ts`: whoever looks for a sudden jump finds none. That is why people slid instead of staggering in the first build.)
 - Whoever only stands or strolls is not worked out at all; he wakes when hit, limping, reeling, turning or changing speed at once.
 - `--old-walk` draws it as the browser does, to compare. The `BALANCE` line in the log says what it cost.
 - Not in here: falls and loose bodies (`Limp.cs`), tasers, animals.
@@ -401,4 +404,5 @@ tick; the browser draws him there at once. Here his body has to get there: the f
 
 Left for the one clipping pass over everything (Eric, Dec 28: build the rest of the C# first): his head and near hand fill the lens for a moment
 when he fights the cuffs on the ground; his own two hands overlap there; his cuffed hands pass through each other behind his back; the right
-sleeve is a big plain shape at the side for a moment while he kneels; the glove goes a little through his palm.
+sleeve is a big plain shape at the side for a moment while he kneels; the glove goes a little through his palm;
+his right hand goes through the open patrol car door when he is shoved beside it (before this too).

@@ -18,8 +18,12 @@ namespace PaidLeave
         const float Trunk = 0.36f, Head = 0.26f, Arm = 0.3f;
         /// How fast he goes after the spot the rules have him on (1/s): the push of a metre takes a second to walk off.
         const float After = 4.3f;
-        /// The rules move nobody on foot faster than this (m/s): what is over it was a blow.
+        /// Nobody on foot is moved faster than this by the rules (m/s), unless they put him somewhere else.
         const float Fast = 7.5f;
+        /// A shove is carried out within this time (s): the film takes a metre at 7 m/s.
+        const float Carried = 0.24f;
+        /// Thrown out of balance he reels from one side to the other for this long (s), this far (m), this fast (rad/s).
+        const float Reels = 1.5f, Wide = 0.2f, Sway = 8.4f;
 
         struct Hinge { public float a, v; }
         struct Blow { public double t; public float k, x, z, up, side; }
@@ -32,7 +36,11 @@ namespace PaidLeave
             public float ox, oz, ovx, ovz;
             /// The hips' own speed, smoothed as a body does.
             public float vx, vz, turn;
+            /// Moved by a shove until then, and his own pace before it (m/s).
             public double armed = -1;
+            public float gx, gz;
+            /// How hard he reels, to which side first, for how long already.
+            public float reel, way = 1, since = 9;
             public float limp = 1, out_, wheel, hips, push;
             /// Was he on the ground, and is he getting up from it?
             public bool low;
@@ -79,19 +87,20 @@ namespace PaidLeave
             if (!men.TryGetValue(who, out var m)) men[who] = m = new Man();
             if (!m.on || to < m.n || to > m.n + Rate / 2)
             {
-                men[who] = m = new Man { on = true, n = to, wheel = who * 2.4f };
+                men[who] = m = new Man { on = true, n = to };
                 (m.x, m.z, m.yaw, m.px, m.pz, m.pyaw, m.hips) = (f[0], f[1], f[2], f[0], f[1], f[2], f[20]);
                 // Already on his way when he is first seen.
                 if (f[4] > 0) (m.vx, m.vz) = (MathF.Sin(f[2]) * f[6], MathF.Cos(f[2]) * f[6]);
             }
             var steps = (int)(to - m.n);
-            Rise(m, who, f, steps * Dt);
+            Rise(m, t, f, steps * Dt);
             for (var i = 1; i <= steps; i++) Tick(m, (m.n + i) / Rate, f, (float)i / steps);
             m.n = to;
             if (steps > 0) (m.px, m.pz, m.pyaw) = (f[0], f[1], f[2]);
             m.blows.RemoveAll(b => t > b.t + 0.5);
 
-            (o[0], o[1], o[2]) = (m.ox, m.oz, m.sink.a);
+            var aside = Wide * Reeling(m) * m.way * MathF.Sin(m.since * Sway);
+            (o[0], o[1], o[2]) = (m.ox + aside * MathF.Cos(m.yaw), m.oz - aside * MathF.Sin(m.yaw), m.sink.a);
             (o[3], o[4], o[5]) = (m.pitch.a, m.yawS.a, m.roll.a);
             (o[6], o[7], o[8]) = (m.nod.a, m.look.a, m.tip.a);
             // Swung up in front an elbow bends, thrown back it straightens.
@@ -101,7 +110,7 @@ namespace PaidLeave
         }
 
         /// Off the ground: he heaves himself up with his head hanging, comes up too far, and has to find his feet.
-        void Rise(Man m, int who, float[] f, float dt)
+        void Rise(Man m, double t, float[] f, float dt)
         {
             if (dt <= 0) return;
             var fast = (f[20] - m.hips) / dt;
@@ -110,8 +119,8 @@ namespace PaidLeave
             m.push = m.low && fast > 0.15f ? 1 : m.low ? m.push : 0;
             if (!m.low || f[20] < 0.88f) return;
             (m.low, m.push) = (false, 0);
-            // The same man goes the same way every time.
-            float sin = MathF.Sin(f[2]), cos = MathF.Cos(f[2]), s = who % 2 == 0 ? 1 : -1;
+            float sin = MathF.Sin(f[2]), cos = MathF.Cos(f[2]);
+            var s = Lose(m, t, 0.75f);
             m.limp = 0.25f;
             m.pitch.v -= 4.2f;
             m.roll.v += 2.4f * s;
@@ -120,6 +129,16 @@ namespace PaidLeave
             m.sink.v += 0.7f;
             m.out_ = MathF.Max(m.out_, 0.6f);
         }
+
+        /// He has lost his balance. Which way he goes first hangs on the tick it happened in, so both players see the same.
+        static float Lose(Man m, double t, float hard)
+        {
+            var n = (long)Math.Round(t * 30);
+            (m.reel, m.way, m.since) = (MathF.Max(hard, Reeling(m)), n % 2 == 0 ? 1 : -1, 0);
+            m.wheel = n * 2.4f % 6.28f;
+            return m.way;
+        }
+        static float Reeling(Man m) => m.reel * MathF.Max(0, 1 - m.since / Reels);
 
         void Tick(Man m, double t, float[] f, float at)
         {
@@ -136,7 +155,8 @@ namespace PaidLeave
                 var b = m.blows[i];
                 // The rules move him in the tick of the blow, so the picture is on its way there one tick earlier.
                 if (b.t < 0 || t < b.t - 1 / 30.0 - 1e-6) continue;
-                m.armed = b.t + 0.07;
+                if (b.k <= 0) m.armed = b.t + Carried;
+                if (up && (b.k <= 0 || b.up > 1.2f)) Lose(m, b.t, b.k <= 0 ? 1 : 0.7f);
                 m.blows[i] = new Blow { t = -1, k = b.k };
                 if (b.k <= 0 || !up) continue;
                 float ahead = b.x * sin + b.z * cos, left = b.x * cos - b.z * sin;
@@ -146,33 +166,40 @@ namespace PaidLeave
                 m.roll.v -= left * b.k * 3.4f * chest;
                 m.yawS.v += (left * 0.6f - ahead * b.side * 16) * b.k;
                 var head = b.up > 1.2f ? 1f : 0f;
-                m.nod.v += ahead * b.k * (head > 0 ? 9 : -4);
+                m.nod.v += ahead * b.k * (head > 0 ? 12 : -4);
                 m.tip.v -= left * b.k * (head > 0 ? 8 : -3);
-                m.look.v += (left * 7 - ahead * b.side * 30) * b.k * head;
+                m.look.v += (left * 7 - ahead * b.side * 45) * b.k * head;
                 m.ovx += b.x * b.k * 0.45f;
                 m.ovz += b.z * b.k * 0.45f;
                 m.limp = MathF.Min(m.limp, 1 - 0.55f * MathF.Min(1, b.k));
                 if (b.up < 0.3f) m.sink.v += b.k * 0.9f;
             }
 
-            // Moved further than legs go, right after a blow: he is not there yet, he is on his way there.
+            // Moved by a shove: he is not there yet, he is on his way there.
             var far = MathF.Sqrt(dx * dx + dz * dz);
-            if (far > Fast * Dt && t < m.armed + 1e-6)
+            if (t < m.armed)
             {
-                var over = 1 - Fast * 0.1f * Dt / far;
-                (m.ox, m.oz) = (m.ox - dx * over, m.oz - dz * over);
-                (dx, dz) = (dx - dx * over, dz - dz * over);
-                float ahead = (dx * sin + dz * cos) / (1 - over), left = (dx * cos - dz * sin) / (1 - over);
-                m.ovx += dx / (1 - over) * over * 2.1f;
-                m.ovz += dz / (1 - over) * over * 2.1f;
+                float ex = dx - m.gx * Dt, ez = dz - m.gz * Dt, l = MathF.Sqrt(ex * ex + ez * ez);
+                // What he can do himself in that time stays his.
+                var over = l > 1.5f * Dt ? 1 : 0;
+                (ex, ez) = (ex * over, ez * over);
+                (m.ox, m.oz) = (m.ox - ex, m.oz - ez);
+                (dx, dz) = (dx - ex, dz - ez);
+                float ahead = ex * sin + ez * cos, left = ex * cos - ez * sin;
+                m.ovx += ex * 2.1f;
+                m.ovz += ez * 2.1f;
                 // Pushed at the chest: that goes first and the hips after it.
                 m.pitch.v += ahead * 6.5f;
                 m.roll.v -= left * 6;
                 m.nod.v -= ahead * 7;
                 m.tip.v += left * 6;
-                m.limp = MathF.Max(0.3f, m.limp - far * over * 1.1f);
+                m.limp = MathF.Max(0.3f, m.limp - l * over * 1.1f);
             }
-            else if (far > Fast * 1.6f * Dt) (dx, dz) = (m.vx * Dt, m.vz * Dt);
+            else
+            {
+                if (far > Fast * 1.6f * Dt) (dx, dz) = (m.vx * Dt, m.vz * Dt);
+                (m.gx, m.gz) = (Near(m.gx, dx / Dt, 14), Near(m.gz, dz / Dt, 14));
+            }
 
             var off = MathF.Sqrt(m.ox * m.ox + m.oz * m.oz);
             m.ovx += (-After * After * m.ox - 2 * After * m.ovx) * Dt;
@@ -192,8 +219,10 @@ namespace PaidLeave
 
             m.limp = Near(m.limp, 1, 1.9f);
             var busy = f[11] > 0;
+            m.since += Dt;
+            var reel = Reeling(m);
             // Out of balance: moving another way than his feet were going, or leaning over them. The arms go out for it.
-            var tipped = MathF.Min(1, MathF.Sqrt(m.ovx * m.ovx + m.ovz * m.ovz) / 1.5f + MathF.Max(0, MathF.Abs(m.pitch.a) + MathF.Abs(m.roll.a) - 0.22f) + f[10]);
+            var tipped = MathF.Min(1, MathF.Sqrt(m.ovx * m.ovx + m.ovz * m.ovz) / 1.5f + MathF.Max(0, MathF.Abs(m.pitch.a) + MathF.Abs(m.roll.a) - 0.22f) + f[10] + 0.9f * reel);
             m.out_ = Near(m.out_, up && !busy ? tipped : 0, tipped > m.out_ ? 16 : 4.5f);
             m.wheel += (5 + 9 * m.out_) * Dt;
 
@@ -209,8 +238,8 @@ namespace PaidLeave
             var w = 5 + 7 * tone;
             var stand = up ? 1f : 0f;
             // Backwards it goes until the feet have caught up.
-            Pull(ref m.pitch, stand * (0.34f * on - 0.1f * heave) + 0.22f * m.push, w, 0.42f, -fwd * 0.42f / Trunk * stand, 0.62f);
-            Pull(ref m.roll, stand * 0.3f * (onR - onL), w, 0.42f, side * 0.36f / Trunk * stand, 0.45f);
+            Pull(ref m.pitch, stand * (0.38f * on - 0.1f * heave) + 0.22f * m.push, w, 0.42f, -fwd * 0.42f / Trunk * stand, 0.62f);
+            Pull(ref m.roll, stand * (0.36f * (onR - onL) - 0.26f * reel * m.way * MathF.Cos(m.since * Sway - 0.5f)), w, 0.42f, side * 0.36f / Trunk * stand, 0.45f);
             Pull(ref m.yawS, 0, w + 1, 0.4f, -twist * 0.12f, 0.6f);
             float nodded = m.pitch.v, tippedV = m.roll.v;
             // The head stays behind what the trunk does, then comes after it. The eyes want to be level.
@@ -241,7 +270,7 @@ namespace PaidLeave
                 if (wide.a < -0.04f) { wide.a = -0.04f; if (wide.v < 0) wide.v *= -0.3f; }
             }
             // Knees that give: what a stagger, a limp and catching himself have in common.
-            var give2 = 0.085f * on - 0.03f * heave + 0.05f * m.out_ + 0.04f * MathF.Min(1, off);
+            var give2 = 0.11f * on - 0.03f * heave + 0.07f * m.out_ + 0.04f * MathF.Min(1, off);
             Pull(ref m.sink, stand * give2 + 0.05f * m.push, 15, 0.7f, 0, 0.16f);
             if (m.sink.a < -0.03f) m.sink.a = -0.03f;
             Pull(ref m.hip, 0.17f * (onL - onR), 14, 0.6f, 0, 0.2f);

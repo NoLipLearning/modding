@@ -1419,7 +1419,6 @@ export function createPlay(d: PlayDeps) {
       }
       case 'shove':
         if (mine(e)) shoveAt = e.t;
-        d.views.jolt(e);
         if (e.hit) {
           sfx.thud(driverAt(w, e));
           if (suspectOf(w, e).hp > 0)

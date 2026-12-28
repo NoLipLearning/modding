@@ -407,6 +407,7 @@ function placeSuspect(
     h.root.rotation.set(0, rootYaw, 0);
     h.applyLivePose(d.pose, {
       t: f.t,
+      who: `suspect:${key.slice(1)}`,
       x: d.pos.x,
       z: d.pos.z,
       yaw: d.yaw,
@@ -856,9 +857,6 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         }
         // Plan C8: a head hit knocks the hat (and the glasses) off.
         if (e.hit.zone === 'head') h?.knockOff(e.t, e.dir.x, e.dir.z, 'all');
-      } else if (e.type === 'shove' && e.hit) {
-        // Whoever the rules have just moved for it: `moves.ts` sees who that is.
-        for (const h of [driver, ...extras, ...civilians, ...walkers]) h.jolt(e.t, 0, 0, 0);
       } else if (e.type === 'brawlHit') {
         const who = (id: string) =>
           id === 'driver' ? driver : civilians[civDefs.findIndex((c) => c.id === id)];
@@ -1140,6 +1138,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         else
           h.applyLivePose(c.pose, {
             t: f.t,
+            who: civDefs[i]?.id,
             x: c.pos.x,
             z: c.pos.z,
             yaw: c.yaw,

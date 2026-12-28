@@ -8,7 +8,7 @@ import type { LifeInput } from './life';
  */
 export type Blow = {
   t: number;
-  /** How hard: 1 is a pistol round. 0: only a push, as strong as the rules move them for it. */
+  /** How hard: 1 is a pistol round. 0: a shove, as strong as the rules move them for it. */
   k: number;
   /** Which way it goes (world). */
   dx: number;
