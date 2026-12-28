@@ -31,10 +31,7 @@ export function createTaserScene(views: WorldViews, chest: ChestRig): TaserScene
   const muzzleOf = (w: World, oi: number): THREE.Vector3 => {
     const o = w.officers[oi]!;
     if (o === w.officer) return chest.muzzleWorld();
-    const gun = views.teammates[oi]?.gun;
-    return gun
-      ? gun.localToWorld(new THREE.Vector3(0, -0.2, 0.03))
-      : new THREE.Vector3(o.pos.x, o.pos.y + 1.2, o.pos.z);
+    return views.teammates[oi]?.tools.tip() ?? new THREE.Vector3(o.pos.x, o.pos.y + 1.2, o.pos.z);
   };
   const mid = (a: Vec3, b: Vec3) => new THREE.Vector3((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
 

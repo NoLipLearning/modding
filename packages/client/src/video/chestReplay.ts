@@ -83,7 +83,7 @@ export function createChestReplay(d: {
   const body = (si: number): HumanView | undefined => (si ? d.views.extras[si - 1] : d.views.driver);
   const who = (f: Frame, oi: number): Fo | undefined => (oi === 0 ? f.officer : f.others?.[oi - 1]);
   const v3 = new THREE.Vector3();
-  const gunTip = (h: HumanView | null | undefined) => h?.gun.localToWorld(new THREE.Vector3(0, -0.2, 0.03));
+  const gunTip = (h: HumanView | null | undefined) => h?.tools.tip();
 
   return {
     setLevel(l) {

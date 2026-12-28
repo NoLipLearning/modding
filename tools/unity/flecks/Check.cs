@@ -128,7 +128,7 @@ static class Check
                 Must(f.StepShots(0.2f) == 1, "a flame was gone before anybody saw it");
                 f.SeenMuzzles();
                 f.Draw(Vector3.Zero);
-                Must(f.Many[Billows.Lick] == (gun == 0 ? 5 : gun == 1 ? 6 : 8), "a flame has too few tongues");
+                Must(f.Many[Billows.Lick] == (gun == 1 ? 6 : gun == 0 ? 7 : 8), "a flame has too few tongues");
                 // How far its longest one reaches, from the middle of the lump along its own length.
                 var l = f.Lumps[Billows.Lick][0];
                 var (mid, tip) = (new Vector3(-l.x.W, l.y.W, l.z.W), new Vector3(-l.x.Y, l.y.Y, l.z.Y) * 0.875f);
@@ -149,8 +149,25 @@ static class Check
         Console.WriteLine($"{map,-22} smoke and water at {born} walls: the same every time, never through them");
     }
 
+    /// Unity shows the side from which a triangle's cross product points at you: every ball and flame has to show its outside.
+    static int InsideOut()
+    {
+        var bad = 0;
+        foreach (var s in BillowShapes.All())
+            for (var i = 0; i < s.ix.Length; i += 3)
+            {
+                var (a, b, c) = (s.ix[i], s.ix[i + 1], s.ix[i + 2]);
+                var middle = Vector3.Zero;
+                var many = 0;
+                for (var k = 0; k < s.at.Length; k++) if (s.ball[k] == s.ball[a]) { middle += s.at[k]; many++; }
+                if (Vector3.Dot(Vector3.Cross(s.at[b] - s.at[a], s.at[c] - s.at[a]), s.at[a] - middle / many) <= 0) bad++;
+            }
+        return bad;
+    }
+
     static int Main(string[] args)
     {
+        if (InsideOut() is var turned and > 0) { Console.WriteLine($"{turned} triangles of smoke and fire show their inside"); return 1; }
         foreach (var file in Directory.GetFiles(args[0], "*.boxes").OrderBy(x => x))
         {
             var b = Read(file);

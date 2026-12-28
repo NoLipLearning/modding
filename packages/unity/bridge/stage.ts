@@ -18,7 +18,6 @@ import { createTaserScene, type TaserScene } from '../../client/src/taserScene';
 import { createSprayMist, mistFromEvent } from '../../client/src/render/sprayMist';
 import { beamClearance, toolClearance } from '../../client/src/render/handClearance';
 import { pelletShots } from '../../client/src/render/pellets';
-import { muzzleOf } from '../../client/src/render/worldLongGuns';
 import { frameAt } from '../../client/src/video/frames';
 import { officerLook } from '../../client/src/render/officerLooks';
 import { createCameraRig } from '../../client/src/camera/rig';
@@ -123,10 +122,9 @@ function show(w: World, e: SimEvent): void {
       if (own && !mate) {
         v.flashes.flash(chest.muzzleWorld(), 0, e);
         chest.shot(w.officer.pos.y);
-      } else if (mate) v.flashes.flash(mate.gun.localToWorld(new THREE.Vector3(0, -0.2, 0.03)), 1, e);
+      } else if (mate) v.flashes.flash(mate.tools.tip(), 1, e);
       else {
-        const him = e.si ? w.extras[e.si - 1] : w.driver;
-        v.flashes.flash(muzzleOf((v.extras[(e.si ?? 0) - 1] ?? v.driver).gun, him?.big), 1, e);
+        v.flashes.flash((v.extras[(e.si ?? 0) - 1] ?? v.driver).tools.tip(), 1, e);
         if (e.hit?.kind !== 'officer') chest.rattle(0.6);
       }
       wound(e);
