@@ -47,6 +47,7 @@ import {
 import { buildLevelView, type LevelView } from './render/levelView';
 import type { NightLook } from './render/style';
 import { lookFrom } from './render/faceRig';
+import { lens } from './render/unseen';
 import { officerLook } from './render/officerLooks';
 import { prebuild } from './render/sculpt';
 import { swell } from './render/swell';
@@ -55,6 +56,7 @@ import { judgeCollar } from './render/courtKit';
 import { createHumanView, NECK, type HumanColors, type HumanView } from './render/humanView';
 import type { LifeInput } from './render/life';
 import { dressPilot, pilotPose } from './render/fpvPilot';
+import { bentTo, holds, WALKER_ID } from './render/holds';
 import { drawOther, hurtArms, weaponOut } from './render/otherPeople';
 import { ACT_LONG, actOf, actPose, type OfficerAct } from './render/officerActs';
 import { createHitStars } from './render/hitStars';
@@ -454,6 +456,7 @@ function placeSuspect(
   // All of that together can ask for more than a neck has.
   const neck = h.pivots.neck;
   if (neck && !d.ragdoll) neck.rotation.y = clamp(neck.rotation.y, -NECK, NECK);
+  holds.body?.(Number(key.slice(1)), h, f, !d.ragdoll, !!d.cuffs);
 }
 
 /** For `applyLivePose`: the shaking that goes with it. */
@@ -699,7 +702,10 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       up && !o.weapon
         ? lifting.place(i, o.pos, f.t, levelData.doors, f.lifted, lastMoved(f.pieces))
         : undefined;
+    // Has hold of somebody, to put the cuffs on: drawn right behind them, bent down to their hands.
+    const on = up && !has ? holds.at?.(i, f) : undefined;
     if (has) h.root.position.set(has.x, h.root.position.y, has.z);
+    else if (on) h.root.position.set(on.x, h.root.position.y, on.z);
     const flying = up && fpvPilot(f.fpv, i) ? f.fpv : undefined;
     const hose = up && !!f.fireCrew?.held?.some((x) => x.oi === i);
     const bottle = up && !!o.bottle;
@@ -717,29 +723,34 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
             : up
               ? has
                 ? liftPose(officerPose(o), has.w, f.t, i)
-                : actPose(officerPose(o), plain, f.t)
+                : on
+                  ? bentTo(officerPose({ ...o, aimBlend: 0, crouch: false }), on)
+                  : actPose(officerPose(o), plain, f.t)
               : POSES.down,
       limp: o.body,
-      x: has?.x ?? o.pos.x,
-      z: has?.z ?? o.pos.z,
-      yaw: has ? o.yaw + Math.PI + wrapAngle(has.yaw - o.yaw - Math.PI) * has.w : o.yaw + Math.PI,
+      x: (has ?? on)?.x ?? o.pos.x,
+      z: (has ?? on)?.z ?? o.pos.z,
+      yaw: has
+        ? o.yaw + Math.PI + wrapAngle(has.yaw - o.yaw - Math.PI) * has.w
+        : (on?.yaw ?? o.yaw) + Math.PI,
       eyes: null,
-      armsHeld: up && (o.weapon !== 0 || hose || bottle || !!has),
+      armsHeld: up && (o.weapon !== 0 || hose || bottle || !!has || !!on),
       clasp: !!flying,
       face: up ? undefined : o.lying ? 'pain' : 'out',
       slot,
     });
+    if (on) holds.mate?.(i, h);
     // After the pose: the box goes where his hands are now.
     dressPilot(h, flying, f.t);
   };
   const hitStars = createHitStars(scene);
   /** A fist on somebody's jaw: the head goes, the hat with it, and a star says where it landed. */
-  const struck = (t: number, h: HumanView, from: THREE.Vector3, k: number) => {
+  const struck = (t: number, h: HumanView, from: THREE.Vector3, k: number, side: number) => {
     const { x, y, z } = h.root.position;
     const dx = x - from.x;
     const dz = z - from.z;
     const l = Math.hypot(dx, dz) || 1;
-    h.jolt(t, k, dx, dz);
+    h.jolt(t, k, dx, dz, 1.5, side);
     h.knockOff(t, dx, dz);
     hitStars.add(t, new THREE.Vector3(x - (dx / l) * JAW.out, y + JAW.up, z - (dz / l) * JAW.out));
   };
@@ -830,16 +841,31 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       if (e.type === 'shot' && e.hit && (e.hit.kind === 'driver' || e.hit.kind === 'civilian')) {
         const h = this.bodyHit(e.hit);
         const k = e.hit.zone === 'head' ? 1.3 : e.hit.zone === 'torso' ? 1 : 0.6;
-        h?.jolt(e.t, k, e.dir.x, e.dir.z);
+        if (h) {
+          const { x, y, z } = h.root.position;
+          const yaw = h.root.rotation.y;
+          const side = (e.hit.p.x - x) * Math.cos(yaw) - (e.hit.p.z - z) * Math.sin(yaw);
+          h.jolt(
+            e.t,
+            k,
+            e.dir.x,
+            e.dir.z,
+            clamp((e.hit.p.y - y - 0.5) / 0.36, 0, 1.6),
+            clamp(side, -0.3, 0.3),
+          );
+        }
         // Plan C8: a head hit knocks the hat (and the glasses) off.
         if (e.hit.zone === 'head') h?.knockOff(e.t, e.dir.x, e.dir.z, 'all');
+      } else if (e.type === 'shove' && e.hit) {
+        // Whoever the rules have just moved for it: `moves.ts` sees who that is.
+        for (const h of [driver, ...extras, ...civilians, ...walkers]) h.jolt(e.t, 0, 0, 0);
       } else if (e.type === 'brawlHit') {
         const who = (id: string) =>
           id === 'driver' ? driver : civilians[civDefs.findIndex((c) => c.id === id)];
         const h = who(e.id);
         if (!h) return;
         const from = (who(e.by) ?? driver).root.position;
-        struck(e.t, h, from, 1.1);
+        struck(e.t, h, from, 1.1, Math.round(e.t * 30) % 2 ? 0.1 : -0.1);
       } else if (e.type === 'punch' && e.phase === 'land' && e.hit && e.by === 'officer') {
         const id = e.target ?? '';
         const h =
@@ -849,7 +875,13 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
               : driver
             : this.bodyHit({ ...FIST, kind: 'civilian', id });
         if (!h) return;
-        struck(e.t, h, (this.teammates[e.oi ?? 0]?.root ?? camera).position, 1.3);
+        struck(
+          e.t,
+          h,
+          (this.teammates[e.oi ?? 0]?.root ?? camera).position,
+          1.3,
+          e.hand === 'L' ? -0.1 : 0.1,
+        );
       }
     },
     setDriverLook(look) {
@@ -1049,6 +1081,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     },
     applyFrame(f) {
       lookFrom(camera);
+      lens(camera);
       hitStars.update(f.t, camera);
       setCarsAt(f.cars);
       const shocked = (si: number) => {
@@ -1372,6 +1405,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           face: w.down || w.body ? lyingFace(walkerWho(i), f.t) : soreFace(walkerWho(i), f),
           slot: streetSlot(i, w.who ?? w.job),
         });
+        holds.body?.(WALKER_ID + i, h, f, !w.down && !w.body, !!w.cuffs);
       });
       // Traffic drivers sit in the driver's seat (same spot as the suspect's in the stopped sedan).
       const civCars = (f.cars ?? []).filter((c) => !c.police && !c.ambulance && !c.stopped);

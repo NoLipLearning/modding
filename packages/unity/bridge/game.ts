@@ -7,7 +7,10 @@
 import './sums';
 import './ui/around';
 import './store';
+import { weigh, weighed } from './balance';
+import { held, hold } from './grip';
 import { apart, bodies, strewn } from './limp';
+import { springs } from './cars';
 import { flecks } from './flecks';
 import { hands, ring, screen } from './web';
 import { answers } from './line';
@@ -75,6 +78,9 @@ const door = {
     flecks();
     app = createApp(screen as unknown as HTMLCanvasElement);
     bodies(() => app.host.world());
+    springs(() => app.host.world());
+    hold(() => app.host.world());
+    weigh(() => app.host.world());
     bindQuit(document.getElementById('quitBtn'));
     sound.begin(app.settings);
   },
@@ -140,6 +146,8 @@ const door = {
     hands,
     apart,
     strewn,
+    held,
+    weighed,
     burn: (x: number, z: number, size: number) =>
       void lightFire(app.host.world()!, { x, y: 0, z, size, cause: 'bin' }),
     press: (p: Partial<PlayerInput>) => void (app.host.testInput = p),

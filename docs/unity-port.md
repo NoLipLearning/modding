@@ -158,6 +158,16 @@ line on all eight kinds: suspect, bystander, walker, medic, firefighter, officer
 - [ ] Driving with friends in the seats `sim/vehicle.ts`, `sim/trip.ts` · traffic keeps right `sim/traffic.ts`
 - [ ] Chases, driving styles, crashes into buildings. RUN `render/crashFx.ts`, `render/crashKit.ts`; `sim/pursuit*.ts`, `sim/chase.ts`, `sim/aftermath.ts`
 
+**Springs and torn bumpers are C#** (`Assets/Scripts/Cars/Cars.cs`, `bridge/cars.ts`, hook `elsewhere.cars`): four springs, wheels and
+shadow that stay on the road, a bumper that hangs, drags and drops off. It is fed the rules' ticks, not pictures, so co-op players see the
+same. The rules still own place, speed, dents and hits. `--old-cars` gives the browser's lean back. Nothing in it is Unity's, so it runs without:
+`dotnet run --project tools/unity/cars` checks it, `... town FILE` times it among the boxes of a real place, `... serve 8123` lends it to the browser for `npm run film -- patrol --js "$(cat tools/unity/cars/film.js)"`.
+In Unity: `--story=tools/unity/stories/crash.js`, or `ambulance.js` beside it. Bumpers come off the plain car and the patrol car only; the SUV, ambulance and engine just rock.
+
+Ambulances and fire engines crumple in `Crumple.cs`, on a thread of its own, and show it four pictures after the hit (`bridge/crumple.ts`).
+It does the sums of `bend` in `client/src/render/dents.ts`: change both, then run `node tools/unity/cars/bend.mjs`, which compares them.
+Ordinary cars stay with dents.ts, which is quicker for them than handing them over.
+
 ### Talking
 
 - [ ] The whole talk system: choices, interrupting, silence, personality, moods, what was heard. RUN `sim/dialogue/`, `sim/driver/`, `sim/brain/`, `sim/civilians/`, `content/dialogue/`
@@ -353,3 +363,42 @@ They run in `sfx.ts` and, through `synth`, in `raccoonSounds`, `fpvSound`, `swar
 `toolSounds`. What they do not cover, nearly all of it running loops: `setSqueal` (sliding tyres), `setEngine`, `setSiren` and the radio hiss (recordings exist for these three), `tripHum`, the ear ring,
 `carRadio`, `pieceMusic`, `soundZones` (hums, crickets, water in town: done, `TownSounds.cs`), and the fallback scream in `tasedScream` (never heard: recordings exist).
 The three reverb rooms are made from noise by the formula in `audio/reverb.ts`.
+
+# Hands (C#)
+
+An officer's hands on somebody being handcuffed, and that person's arms while he goes along with it or fights it. The rules still say how far it
+is (`cuffProg`) and how it ends; the drawing in the browser stays as it was.
+
+- `Assets/Scripts/Grip.cs`: the arms and hands themselves, no Unity types. `GripHost.cs`: its door (`hosts.grip`). `bridge/grip.ts`: lays it on the game's own
+  bodies, moves the officer's lens in behind the man, and gives the officer's hands their pose. The places it hooks into are in `client/src/render/holds.ts`.
+- `--old-hands` draws it as the browser does, to compare.
+- `WorldOpts.handsOn` (off): a kneeling suspect, or one with his hands up, turns his back for it (`sim/src/driver/turned.ts`). This one is a rule,
+  so both players in co-op must have it on. Without it the hands still work, from the front.
+- A loose body lying on its chest has its arms pulled back too. On its back only the officer's hands follow.
+- Without Unity: `node tools/unity/grip/film.mjs traffic-stop --mode comply --from 69.2 --for 2.2 --time day` films it in the browser with this very C# answering
+  (needs dotnet, `DOTNET=path`), `--before` leaves it off. After that build, `dotnet <temp>/grip/grip.dll check` cuffs people in every way and looks for faults,
+  `... speed <asked.txt>` says what a picture costs.
+- In Unity: `tools/unity/stories/cuff.js`. The `GRIP` line leaves the first 20 pictures out of its average and tells their worst apart.
+- The bracelets themselves (`client/src/render/cuffKit.ts`) are drawn the same everywhere: a ring round the wrist, four links, and until the second is
+  on it dangles from the first.
+- For the clipping pass over everything: the list at the end of "Weight" below.
+
+# Weight (C#)
+
+Somebody shoved, punched, shot and still standing, stopping dead, limping or getting up. The rules move a person who is shoved a metre in one
+tick; the browser draws him there at once. Here his body has to get there: the feet stagger after it, the trunk, head and arms go their own way.
+
+- `Assets/Scripts/Balance.cs`: the sums, no Unity types, on a fixed step of the call's clock. `BalanceHost.cs`: its door (`hosts.balance`).
+  `bridge/balance.ts`: feeds it. The places it hooks into are in `client/src/render/moves.ts`.
+- For the eye only: nothing here is read by the rules or sent to the other player. He is drawn up to 0.93 m from where the rules have him, and is
+  back there after about a second. A shot fired in that moment goes by the rules' spot, as ever.
+- Whoever only stands or strolls is not worked out at all; he wakes when hit, limping, reeling, turning or changing speed at once.
+- `--old-walk` draws it as the browser does, to compare. The `BALANCE` line in the log says what it cost.
+- Not in here: falls and loose bodies (`Limp.cs`), tasers, animals.
+- Without Unity: `tools/unity/grip/film.mjs`, as above; `grip.dll check` also throws people about in every way and looks for faults,
+  `grip.dll trace <asked.txt>` writes down what went in and came out.
+- In Unity: `tools/unity/stories/weight.js` with `{what:'shove'}`, `'punch'`, `'limp'` or `'rise'`.
+
+Left for the one clipping pass over everything (Eric, Dec 28: build the rest of the C# first): his head and near hand fill the lens for a moment
+when he fights the cuffs on the ground; his own two hands overlap there; his cuffed hands pass through each other behind his back; the right
+sleeve is a big plain shape at the side for a moment while he kneels; the glove goes a little through his palm.

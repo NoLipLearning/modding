@@ -72,7 +72,7 @@ const _x = new THREE.Vector3();
 const _z = new THREE.Vector3();
 const _m = new THREE.Matrix4();
 /** The shoulder's turn and the elbow's bend for an upper arm along `up` and a forearm along `fore`. */
-function solve(up: V3, fore: V3, side: 1 | -1): { q: THREE.Quaternion; bend: number } {
+export function solve(up: V3, fore: V3, side: 1 | -1 = 1): { q: THREE.Quaternion; bend: number } {
   _u.set(up[0] * side, up[1], up[2]).normalize();
   const f = new THREE.Vector3(fore[0] * side, fore[1], fore[2]).normalize();
   const bend = -_u.angleTo(f);

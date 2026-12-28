@@ -3,6 +3,7 @@
  * what was asked for. build/net.mjs swaps the two.
  */
 import type * as THREE from 'three';
+import { drawnFrom } from '../../client/src/render/unseen';
 import type { GameRenderer } from '../../client/src/render/renderer';
 import * as hud from './hud';
 
@@ -36,6 +37,7 @@ export const createRenderer = (): GameRenderer =>
     prewarm: async () => {},
     warmShadows() {},
     render(scene: THREE.Scene, cam: THREE.PerspectiveCamera, p: unknown) {
+      drawnFrom(cam);
       scene.updateMatrixWorld();
       if (!cam.parent) cam.updateMatrixWorld();
       post = p;

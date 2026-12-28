@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { drawnFrom } from './unseen';
 import { drawScales, outputScale, type QualityPreset } from '../quality';
 import { setBodyExposure } from './bodyLight';
 import { createBodycamPass, type PostParams } from './bodycamPass';
@@ -109,6 +110,7 @@ export function createRenderer(screen: HTMLCanvasElement, initial: QualityPreset
       pass.resetExposure();
     },
     render(scene, camera, post, dt) {
+      drawnFrom(camera);
       if (self.blind) {
         // What painting would have left behind for the next frame's hands and held things.
         scene.updateMatrixWorld();

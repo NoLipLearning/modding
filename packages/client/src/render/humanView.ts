@@ -8,7 +8,7 @@ import { NO_BODY, type BodyFit } from './bodyFit';
 import { createCarry, inFist, penInLeft, type Carry, type WornOn } from './carryKit';
 import { createMateTools, type MateTools } from './worldTools';
 import * as THREE from 'three';
-import { wornCuffs } from './cuffKit';
+import { wornCuffs, type HalfOn } from './cuffKit';
 import { cigarette } from './smokes';
 import { bendClear, bendOut, FOOT_POINTS, HAND_POINTS, liftOut, lollOver, SHIN_POINTS } from './offFloor';
 import { createTip, deepIn, solidsBy, tipUp } from './offWalls';
@@ -33,7 +33,8 @@ import { createSculptBody } from './sculpt';
 import { toonUnique } from './style';
 import { chunkOf, variantFor } from './sculpt/body';
 import { addWear, hatSize, shapeHat, type Wear } from './outfitKit';
-import { viewerNear, createFaceRig, liveFaces, type FaceRig } from './faceRig';
+import { viewerNear, createFaceRig, liveFaces, type FaceInput, type FaceRig } from './faceRig';
+import { leaveOut, unseen } from './unseen';
 import { createFaceKit } from './faceKit';
 import { holeStyle } from './goreStyle';
 
@@ -54,6 +55,7 @@ import { secondHand } from './secondHand';
 import { createPersonHands, FEM, type HandUse } from './personHands';
 import { createBodyActing } from './bodyActing';
 import { createNoPop, createTwistEase } from './noPop';
+import { moves, SWAY, type Mover } from './moves';
 import { createSteps, SHIN } from './steps';
 
 export type HumanColors = {
@@ -98,12 +100,12 @@ export type HumanView = {
   /** A lit cigarette in the right hand. */
   smoke: THREE.Group;
   /** Handcuffs on the wrists, or off again. */
-  setCuffs(on: boolean): void;
+  setCuffs(on: boolean, half?: HalfOn): void;
   applyPose(p: readonly number[]): void;
   /** Like `applyPose`, but eased and brought to life on screen: walk, breathing, head tracking (see `life.ts`). */
   applyLivePose(p: readonly number[], f: LifeInput): void;
   /** A hit at time `t` (strength `k`, 1 = a pistol round) that knocks the body along (`dx`, `dz`). */
-  jolt(t: number, k: number, dx: number, dz: number): void;
+  jolt(t: number, k: number, dx: number, dz: number, up?: number, side?: number): void;
   /** Places every joint exactly where a sim skeleton says (used for ragdolls). */
   applySkeleton(skel: Skeleton, t?: number): void;
   /** The body parts (sculpted body and extras, not the gun or phone), hidden when a skinned character takes over. */
@@ -272,6 +274,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   const life = createLife(++made * 7919);
   const acting = createBodyActing(made);
   const steps = createSteps();
+  let mover: Mover | undefined;
   const hill = createHillFeet();
   const around = armClear();
   const fold = createFold();
@@ -599,6 +602,39 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   let clock = 0;
   /** Whether anybody asked for a face since the last picture; if not, the body gets on with its own. */
   let asked = false;
+  /** When the face last moved, until when it has something going on, and what it showed. */
+  let moved = -1;
+  let busy = 0;
+  let showed = '';
+  const moveFace = (t: number, i: FaceInput) => {
+    rig!.step(t, i);
+    moved = t;
+  };
+  /** In every picture for whoever can be seen, speaks or was just hit; for the rest a few times a second. */
+  const faceOn = (t: number, i: FaceInput) => {
+    const now = `${i.performance?.name}|${i.face}|${!!i.shock}|${!!i.blind}`;
+    if (now !== showed || i.speaking || i.opening || t < busy - 2) busy = t + 1.5;
+    showed = now;
+    const since = t - moved;
+    if (t >= busy && since >= 0 && since < 0.4 && unseen(root, neck)) {
+      away = true;
+      return leaveOut({ root, neck, move: () => faceBack(t, i) });
+    }
+    if (away) faceBack(t, i);
+    else moveFace(t, i);
+  };
+  /** After a gap: the head seems to come from elsewhere (never twice the same), or the way walked meanwhile swings the cheeks. */
+  let elsewhere = 0;
+  let away = false;
+  const faceBack = (t: number, i: FaceInput) => {
+    const e = neck.matrixWorld.elements;
+    const y = e[13]!;
+    away = false;
+    elsewhere = elsewhere === 1.5 ? 3 : 1.5;
+    e[13] = y + elsewhere;
+    moveFace(t, i);
+    e[13] = y;
+  };
   // Held things sit in the middle of the big mitt, a size up so they are not lost in it.
   const held = group(R.hand, ...HELD_AT);
   held.scale.setScalar(HELD_SIZE);
@@ -935,7 +971,11 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     knife,
     phone,
     smoke,
-    setCuffs: (on) => cuffs.set(on),
+    setCuffs(on, half) {
+      cuffs.set(on, half);
+      // The arms have moved since this picture's own update.
+      if (half) cuffs.update();
+    },
     headMount,
     pivots,
     bodyMeshes,
@@ -966,6 +1006,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         const reach = near.startsWith('hand') ? 0.1 : 0.6;
         if (sculpt.depth(near, p) * BODY_SCALE < radius * reach) dig(near, p, radius, seed, true);
       }
+      busy = clock + 1.5;
       if (rig && pivot === 'neck') {
         const k = sculpt.head.scale.x;
         rig.wound(local.x / k, local.y / k, local.z / k, clock, radius / BODY_SCALE / k);
@@ -1072,7 +1113,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     setFace(f, opening, eyes, performance, more) {
       if (!rig) return face.set(f, opening, eyes, performance);
       asked = true;
-      rig.step(clock, {
+      faceOn(clock, {
         face: f,
         eyes,
         performance,
@@ -1231,7 +1272,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       }
       if (character && wantCharacter) character.update(t, ragdoll, lastPose);
       // Passers-by, drivers, partners: nobody tells them what to feel, but they blink and look about.
-      if (rig && !asked) rig.step(t, { neck: !ragdoll });
+      if (rig && !asked) faceOn(t, { neck: !ragdoll });
       asked = false;
     },
     applySkeleton(skel, t = clock) {
@@ -1241,6 +1282,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       bag.t = -1;
       bag.carrier = null;
       life.reset();
+      mover?.reset();
       doing = undefined;
       if (pen) pen.visible = false;
       acting.reset();
@@ -1272,13 +1314,25 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     setNet(hands) {
       net = hands;
     },
-    jolt(t, k, dx, dz) {
+    jolt(t, k, dx, dz, up = 1, side = 0) {
+      const l = Math.hypot(dx, dz) || 1;
+      mover?.hit({ t, k, dx: dx / l, dz: dz / l, up, side });
+      if (!k) return;
+      busy = Math.max(busy, t + 1.5);
       if (Math.abs(t - clock) < 0.3) rig?.flinch(k, dx, dz);
       life.hit(t, k, dx, dz);
     },
     applyLivePose(a, f) {
+      const sway = (mover ??= moves.body?.())?.step(f, a, life.gait);
+      if (sway) {
+        // He is where his weight has got to, and so are his feet.
+        const [dx, dz] = [sway[SWAY.x]!, sway[SWAY.z]!];
+        root.position.x += dx;
+        root.position.z += dz;
+        f = { ...f, x: f.x + dx, z: f.z + dz };
+      }
       live = f.t;
-      this.applyPose(life.apply(a, f));
+      this.applyPose(life.apply(a, f, !!sway));
       live = null;
       // A taser undoes crossed arms.
       const folded = f.tased !== undefined ? undefined : f.hurtArms ? life.clutch : f.folded;
@@ -1289,6 +1343,25 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       if (signing && !pen) L.hand.add((pen = penInLeft(handSize())));
       if (pen) pen.visible = signing;
       const stand = () => {
+        if (sway) {
+          const add = (r: THREE.Euler, i: number) => {
+            r.x += sway[i]!;
+            r.y += sway[i + 1]!;
+            r.z += sway[i + 2]!;
+          };
+          add(spine.rotation, SWAY.spine);
+          add(neck.rotation, SWAY.neck);
+          for (const [arm, i] of [
+            [L, SWAY.arms],
+            [R, SWAY.arms + 3],
+          ] as const) {
+            arm.sh.rotation.x += sway[i]!;
+            arm.sh.rotation.z += sway[i + 1]!;
+            arm.el.rotation.x = Math.max(Math.min(arm.el.rotation.x, -2.3), arm.el.rotation.x + sway[i + 2]!);
+          }
+          hips.position.y -= sway[SWAY.sink]! / BODY_SCALE;
+          hips.rotation.z += sway[SWAY.hipRoll]!;
+        }
         const roll = hips.rotation.z;
         hill.undo(steps.ankles);
         steps.apply(root, hips, legs, life.gait);

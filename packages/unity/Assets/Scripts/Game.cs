@@ -33,7 +33,11 @@ namespace PaidLeave
         HudUnity hud;
         Side side;
         Limp limp;
+        Cars cars;
+        Crumple crumple;
+        GripHost grip;
         FlecksUnity flecks;
+        BalanceHost balance;
         Listener ear;
         double clock;
 
@@ -82,6 +86,16 @@ namespace PaidLeave
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("side", side);
             // --old-bodies: as the rules' own physics has them, to compare.
             if (!args.Contains("--old-bodies")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("limp", limp = new Limp());
+            // --old-cars: they lean and bounce as in the browser, and nothing comes off, to compare.
+            if (!args.Contains("--old-cars"))
+            {
+                ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("cars", cars = new Cars());
+                ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("crumple", crumple = new Crumple());
+            }
+            // --old-hands: the cuffing as the browser draws it, to compare.
+            if (!args.Contains("--old-hands")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("grip", grip = new GripHost());
+            // --old-walk: people shoved, hit and limping as the browser draws them, to compare.
+            if (!args.Contains("--old-walk")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("balance", balance = new BalanceHost());
             // --old-flecks: chips and dust as the browser game draws them, to compare; --old-billows: only smoke, fire, water and the flame out of a gun; --old-flash: only that flame.
             if (!args.Contains("--old-flecks")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("flecks", flecks = new FlecksUnity(paint, !args.Contains("--old-billows"), !args.Contains("--old-flash")));
             ear = new Listener(alone ? new MicHum(double.Parse(Arg("--hum") ?? "440")) : new MicUnity(), Path.Combine(Rules.Files, "listener"));
@@ -217,7 +231,10 @@ namespace PaidLeave
             Debug.Log($"played {tick} ticks, hash {hash}, state {view?["state"]}, {stage.drawn} things on screen, styles missing {(string)Door.InvokeMethod("missing")}");
             Debug.Log($"SOUND speakers asked {sound.asked} times, loudest {sound.loudest:0.00}; {(string)Door.InvokeMethod("voices")}");
             if (limp != null) Debug.Log(limp.Told);
+            if (cars != null) Debug.Log(cars.Told + "; " + crumple.Told);
+            if (grip != null) Debug.Log(grip.Told);
             if (flecks != null) Debug.Log(flecks.Told);
+            if (balance != null) Debug.Log(balance.Told);
             if (side.Fault != "") Debug.LogWarning("side: " + side.Fault);
             if (film) film.Stop();
             (actor, menuFor, enabled) = (null, 0, false);
