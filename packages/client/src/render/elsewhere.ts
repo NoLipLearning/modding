@@ -18,6 +18,14 @@ export const elsewhere: {
   gun?: (f: Frame) => { p: THREE.Vector3; q: THREE.Quaternion } | null;
   /** A piece of furniture that can be knocked: what it is made of goes in here. */
   piece?: (p: Piece, root: THREE.Object3D) => Batch | null;
+  /** What another player's copy of the game says about where things came to rest. True: it was about that. */
+  heard?: (data: unknown) => boolean;
+  /** In co-op: my seat on the call, everybody's (-1: not on it), and how to tell one of them something. */
+  room?: () => {
+    me: number;
+    all: { id: string; seat: number }[];
+    tell: (to: string, data: unknown) => void;
+  } | null;
   /** The small things standing on it. */
   onTop?: (p: Piece, root: THREE.Object3D) => Batch | null;
   /** The cars (packages/unity/bridge/cars.ts): their springs, their wheels and what tears off them. */
