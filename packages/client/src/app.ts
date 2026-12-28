@@ -62,6 +62,7 @@ import {
   RAGDOLL_STYLES,
   RIDE_ALONG_ID,
 } from './content';
+import { elsewhere } from './render/elsewhere';
 import { createRenderer } from './render/renderer';
 import { createWorldViews } from './views';
 import type { HumanView } from './render/humanView';
@@ -1695,7 +1696,7 @@ export function createApp(screen: HTMLCanvasElement) {
       labelAgain();
       voice.sync();
     },
-    onSignal: (from, data) => voice.onSignal(from, data),
+    onSignal: (from, data) => void (elsewhere.heard?.(data) || voice.onSignal(from, data)),
     onStart: (world, me) => coopBegin(world, null, me),
     onStartShift: (shift, me) => coopBegin(shiftWorld(shift), shift, me),
     onShift: (shift) => play.replaceShift(shift),
@@ -1816,6 +1817,10 @@ export function createApp(screen: HTMLCanvasElement) {
   }
   ledgerClock(() => (play.world ? play.world.t : null));
   const voice = createVoice(coop, () => play.world);
+  elsewhere.room = () =>
+    play.coop && coop.me >= 0
+      ? { me: coop.me, all: coop.players.map((p) => ({ id: p.id, seat: p.oi })), tell: coop.signal }
+      : null;
   const panel = bindCoopPanel(coop, settings, {
     mute: (id, on) => voice.mute(id, on),
     muted: (id) => voice.muted(id),
@@ -2463,5 +2468,7 @@ export function createApp(screen: HTMLCanvasElement) {
     settings,
     toMenu,
     start,
+    /** For the checks that play co-op without anybody at the buttons. */
+    coop,
   };
 }
