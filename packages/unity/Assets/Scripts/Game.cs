@@ -83,6 +83,7 @@ namespace PaidLeave
             if (!args.Contains("--old-bodies")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("limp", limp = new Limp());
             ear = new Listener(alone ? new MicHum(double.Parse(Arg("--hum") ?? "440")) : new MicUnity(), Path.Combine(Rules.Files, "listener"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("mic", ear);
+            if (!args.Contains("--old-cameras")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("replayCamera", new ReplayHost());
             sound = SoundUnity.On(eye.gameObject, js, filming);
             // Nobody listens to a check, and it may run at night.
             if (alone) AudioListener.volume = 0;

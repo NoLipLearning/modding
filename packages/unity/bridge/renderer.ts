@@ -6,6 +6,8 @@ import type * as THREE from 'three';
 import type { GameRenderer } from '../../client/src/render/renderer';
 import * as hud from './hud';
 
+import './replayCamera';
+
 export const W = 1280;
 export const H = 720;
 export const OUT = 1;
