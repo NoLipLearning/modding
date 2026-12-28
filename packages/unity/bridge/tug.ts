@@ -22,9 +22,9 @@ const OUT = 16;
 const ARM = (RIG.upperArm + RIG.foreArm) * BODY_SCALE - 0.012;
 /** How thick the thing in his fists is, as in grips.ts, and where on it each hand closes: along the barrel and up (m). */
 const ROUND = { as: 'bar', r: 0.03 } as const;
-const ON = { L: { along: 0.02, up: 0.012 }, R: { along: -0.035, up: -0.045 } };
+const ON = { L: { along: -0.015, up: 0.016 }, R: { along: -0.035, up: -0.045 } };
 /** No further than this does he step in to get at it (m). */
-const STEP_IN = 0.16;
+const STEP_IN = 0.1;
 /** Both pull it to the middle between them, and out to where the other one gets at it (m). In the player's own view: to his left. */
 const [MIDDLE, FORTH, LEFT] = [0.85, 0.09, 0.06];
 
@@ -105,14 +105,22 @@ const lean = (h: HumanView, o: ArrayLike<number>, i: number) => {
 };
 
 /** Where his wrist is, and how it is turned, for a fist closed at `c`: his fingers go `fingers`, his thumb `thumb`. */
-function wrist(s: 'L' | 'R', hand: number, c: THREE.Vector3, thumb: THREE.Vector3, fingers: THREE.Vector3): THREE.Quaternion {
+function wrist(
+  s: 'L' | 'R',
+  hand: number,
+  c: THREE.Vector3,
+  thumb: THREE.Vector3,
+  fingers: THREE.Vector3,
+): THREE.Quaternion {
   _z.copy(thumb).normalize();
   _y.copy(fingers).addScaledVector(_z, -fingers.dot(_z)).normalize().negate();
   _x.crossVectors(_y, _z);
   _p.setFromRotationMatrix(_m.makeBasis(_x, _y, _z));
   spotOf(ROUND, _v);
   if (s === 'L') _v.x *= -1;
-  _v.add(_x.set(...HAND_AT)).multiplyScalar(hand * BODY_SCALE).applyQuaternion(_p);
+  _v.add(_x.set(...HAND_AT))
+    .multiplyScalar(hand * BODY_SCALE)
+    .applyQuaternion(_p);
   c.sub(_v);
   return _p;
 }
@@ -151,7 +159,10 @@ function clamp(o: ArrayLike<number>): void {
     short = Math.max(short, Math.hypot(dx, dz) - Math.sqrt(Math.max(0.01, ARM * ARM - dy * dy)));
   }
   near = Math.max(near * 0.94, Math.min(STEP_IN, short));
-  _v.copy(back).setY(0).normalize().multiplyScalar(near * k);
+  _v.copy(back)
+    .setY(0)
+    .normalize()
+    .multiplyScalar(near * k);
   h.root.position.add(_v);
   h.root.updateMatrixWorld(true);
   for (const g of goals) {
@@ -226,5 +237,11 @@ export function tug(world: () => World | null): void {
 /** The front of the slide of a pistol in somebody's fist (worldTools.ts). */
 const FRONT = new THREE.Matrix4().makeTranslation(0, 0.075, -0.1);
 
-/** For the checks. */
-export const tugged = () => (oi < 0 ? null : { oi, out: Array.from(out), near, gun: gun.p.toArray(), way: gun.way.toArray(), root: man?.h.root.position.toArray(), hands: man && (['L', 'R'] as const).map((s) => man!.h.pivots[`hand${s}`]!.getWorldPosition(new THREE.Vector3()).toArray()), sh: man?.h.pivots.shoulderL!.getWorldPosition(new THREE.Vector3()).toArray() }); // prettier-ignore
+/** For the checks: who is fighting over his gun, what C# says of it, and how far off it his two wrists are (m). */
+export const tugged = () => {
+  if (oi < 0) return null;
+  const off = (['L', 'R'] as const).map((s) =>
+    gun.seen && man ? man.h.pivots[`hand${s}`]!.getWorldPosition(_v).distanceTo(gun.p) : -1,
+  );
+  return { oi, out: Array.from(out), near, off };
+};

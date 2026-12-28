@@ -19,7 +19,7 @@ const GAIT = { moving: false, phase: 0, speed: 0, run: 0, vx: 0, vz: 0 };
  * Two seconds with a shove or a punch in them, by the real rules, watched at `pictures` a second (or with gaps). What the C# is
  * asked for (the body's number left out) is all that he is drawn from.
  */
-async function watched(what: 'shove' | 'fire', pictures: number | 'stutter', swap = false) {
+async function watched(what: 'shove' | 'fire' | 'shot', pictures: number | 'stutter', swap = false) {
   const asked: string[] = [];
   const balance: BalanceHost = {
     Clear() {},
@@ -38,11 +38,13 @@ async function watched(what: 'shove' | 'fire', pictures: number | 'stutter', swa
   for (let n = 0; n < 75; n++) {
     const { officer: o, driver: d } = w;
     if (n < 25) {
-      Object.assign(d.pos, { x: o.pos.x, y: 0, z: o.pos.z - 1.05 });
+      Object.assign(d.pos, { x: o.pos.x, y: 0, z: o.pos.z - (what === 'shot' ? 4 : 1.05) });
       Object.assign(d, { state: 'standing', yaw: 0, t: 0, compliance: 60 });
     }
-    o.weapon = 0;
-    step(w, { ...emptyInput(w), yaw: 0, pitch: 0, [what]: n >= 30 && n < 33 });
+    o.weapon = what === 'shot' ? 1 : 0;
+    // A shot goes past him, well over his head.
+    const press = { pitch: what === 'shot' ? 0.6 : 0, [what === 'shot' ? 'fire' : what]: n >= 30 && n < 33 };
+    step(w, { ...emptyInput(w), yaw: 0, ...press });
     // A copy put right by the server: another world, the same film.
     if (swap && n === 34) w = { ...w };
     const { frames } = w;
@@ -75,4 +77,21 @@ test.each(['shove', 'fire'] as const)('a %s looks the same at every picture spee
   ])
     // prettier-ignore
     expect(from(other.asked)).toEqual(from(one.asked));
+});
+
+test('a shot makes him duck away from it, the same at every picture speed', async () => {
+  const ducks = (all: string[]) => all.filter((x) => x.startsWith('startle'));
+  const one = ducks((await watched('shot', 30)).asked);
+  expect(one).toHaveLength(1);
+  const [, , k, dx, dz] = one[0]!.split(' ').map(Number);
+  expect(k).toBeGreaterThan(0.5);
+  // The officer stands to his south.
+  expect(Math.abs(dx!)).toBeLessThan(0.2);
+  expect(dz).toBeLessThan(-0.9);
+  for (const other of [
+    await watched('shot', 125),
+    await watched('shot', 'stutter'),
+    await watched('shot', 60, true),
+  ])
+    expect(ducks(other.asked)).toEqual(one);
 });

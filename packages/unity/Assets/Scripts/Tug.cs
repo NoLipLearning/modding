@@ -101,14 +101,14 @@ namespace PaidLeave
             float a = (float)(Math.Sin(t * 11.3) + 0.7 * Math.Sin(t * 17.9 + 1)), b = (float)(Math.Sin(t * 8.7 + 2) + 0.7 * Math.Sin(t * 14.1)), c = (float)(Math.Sin(t * 5.3) + 0.6 * Math.Sin(t * 9.7 + 4));
             var hard = on * (0.55f + 0.45f * lose);
             Pull(ref p.along, on * (0.15f * lose - 0.045f) + 0.012f * a * hard, 13, 0.4f, 0.2f);
-            Pull(ref p.up, on * 0.035f * lose + 0.012f * b * hard, 13, 0.4f, 0.12f);
+            Pull(ref p.up, 0.012f * b * hard, 13, 0.4f, 0.12f);
             Pull(ref p.side, 0.022f * c * hard, 12, 0.38f, 0.13f);
             Pull(ref p.roll, 0.13f * c * hard, 13, 0.35f, 0.8f);
             Pull(ref p.tip, 0.07f * b * hard, 13, 0.4f, 0.45f);
             Pull(ref p.turn, 0.07f * a * hard, 13, 0.4f, 0.4f);
             // He throws his weight back from it; hauled in, he comes along with it.
-            var goes = phase == 1 && left < Grabs ? 0.2f : 0;
-            Pull(ref p.hisX, goes + on * (-0.1f - 0.3f * p.heave + 0.4f * p.haul), 11, 0.5f, 0.5f);
+            var goes = phase == 1 && left < Grabs ? 0.04f : 0;
+            Pull(ref p.hisX, goes + on * (-0.24f - 0.22f * p.heave + 0.24f * p.haul), 11, 0.5f, 0.5f);
             Pull(ref p.hisY, on * (-1.9f * p.side.a - 0.16f * c * hard), 11, 0.5f, 0.45f);
             Pull(ref p.hisZ, on * (1.6f * p.side.a + 0.05f * b * hard), 11, 0.5f, 0.35f);
             Pull(ref p.myX, on * (0.04f + 0.22f * p.heave - 0.26f * p.haul), 11, 0.5f, 0.45f);
