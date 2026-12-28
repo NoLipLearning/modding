@@ -30,6 +30,7 @@ namespace PaidLeave
         NetUnity net;
         MenusUnity menus;
         HudUnity hud;
+        Side side;
         double clock;
 
         // Playing by itself, for the film, the speed test and the check against today's game.
@@ -42,7 +43,7 @@ namespace PaidLeave
         float yaw = Mathf.PI, pitch;
         readonly List<float> frames = new(), draws = new();
 
-        dynamic Door => js.Global.GetProperty("game");
+        ScriptObject Door => (ScriptObject)js.Global.GetProperty("game");
 
         void Start()
         {
@@ -63,10 +64,12 @@ namespace PaidLeave
             net = new NetUnity(js);
             menus = new MenusUnity(js);
             hud = new HudUnity(js);
+            side = new Side(Rules.Text("side.js"));
+            ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("side", side);
             var sound = SoundUnity.On(eye.gameObject, js, filming);
             js.Execute("game.js", Rules.Text("game.js"));
             stage.Begin();
-            Door.begin();
+            Door.InvokeMethod("begin");
             Debug.Log($"READY in {from.Elapsed.TotalSeconds:0.0} s");
 
             if (filming)
@@ -82,7 +85,7 @@ namespace PaidLeave
             seed = int.TryParse(Arg("--seed"), out var s) ? s : 12;
             actor = new Player { gun = args.Contains("--gun") };
             from.Restart();
-            Door.film(Arg("--call") ?? "traffic-stop", seed);
+            Door.InvokeMethod("film", Arg("--call") ?? "traffic-stop", seed);
             Debug.Log($"OPENED in {from.Elapsed.TotalSeconds:0.0} s");
         }
 
@@ -106,21 +109,21 @@ namespace PaidLeave
         /// The player who plays by itself presses once for every tick of the rules.
         void Act()
         {
-            if ((int)Door.tick() is var now && now == tick) return;
+            if ((int)Door.InvokeMethod("tick") is var now && now == tick) return;
             tick = now;
-            view = JObject.Parse((string)Door.view());
+            view = JObject.Parse((string)Door.InvokeMethod("view"));
             if (endedAt < 0 && (bool)view["ended"]) endedAt = clock;
             var p = new JObject();
             actor.Press(p, view, ref yaw, ref pitch);
             (p["yaw"], p["pitch"]) = ((double)yaw, (double)pitch);
-            Door.press(p.ToString(Formatting.None));
+            Door.InvokeMethod("press", p.ToString(Formatting.None));
         }
 
         void Finish()
         {
-            var hash = (string)Door.hash();
+            var hash = (string)Door.InvokeMethod("hash");
             if (proof != null)
-                File.WriteAllText(proof, new JObject { ["seed"] = seed, ["hash"] = hash, ["log"] = JArray.Parse((string)Door.log()) }.ToString(Formatting.None));
+                File.WriteAllText(proof, new JObject { ["seed"] = seed, ["hash"] = hash, ["log"] = JArray.Parse((string)Door.InvokeMethod("log")) }.ToString(Formatting.None));
             if (speed != null)
             {
                 frames.Sort();
@@ -129,7 +132,8 @@ namespace PaidLeave
                 var n = frames.Count;
                 File.WriteAllText(speed, $"{SystemInfo.graphicsDeviceName}, {Screen.width}x{Screen.height}\n{n} frames, average {n / frames.Sum():0} a second, slowest 1% {1 / frames[(int)(n * 0.99f)]:0} a second, longest wait {frames[n - 1] * 1000:0} ms, waits over 50 ms: {frames.Count(f => f > 0.05f)}\n");
             }
-            Debug.Log($"played {tick} ticks, hash {hash}, state {view?["state"]}, {stage.drawn} things on screen, styles missing {(string)Door.missing()}");
+            Debug.Log($"played {tick} ticks, hash {hash}, state {view?["state"]}, {stage.drawn} things on screen, styles missing {(string)Door.InvokeMethod("missing")}");
+            if (side.Fault != "") Debug.LogWarning("side: " + side.Fault);
             if (film) film.Stop();
             (actor, menuFor, enabled) = (null, 0, false);
             Application.Quit();
@@ -166,6 +170,7 @@ namespace PaidLeave
 
         void OnDestroy()
         {
+            side?.Dispose();
             menus?.Dispose();
             hud?.Dispose();
             net?.Dispose();

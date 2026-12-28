@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { constants, copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { films } from './films.mjs';
 import { writeFonts } from './fonts.mjs';
 import { writeLists } from './sound.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
@@ -15,7 +16,7 @@ const dir = (p) => (mkdirSync(`${assets}/${p}`, { recursive: true }), `${assets}
 
 for (const f of ['rules', 'net']) execFileSync(process.execPath, [`${here}/${f}.mjs`], { stdio: 'inherit' });
 const res = dir('Resources');
-for (const f of ['rules.js', 'game.js', 'lips.js', 'content.json']) copyFileSync(resolve(here, '../generated', f), `${res}/${f}.txt`);
+for (const f of ['rules.js', 'game.js', 'side.js', 'lips.js', 'content.json']) copyFileSync(resolve(here, '../generated', f), `${res}/${f}.txt`);
 if (letters) copyFileSync(`${letters}/bold.ttf`, `${res}/letters.bytes`);
 if (letters) for (const f of ['bold.ttf', 'text.ttf']) copyFileSync(`${letters}/${f}`, `${dir('Resources/fonts')}/${f}`);
 // The letters of the on-screen display.
@@ -33,7 +34,9 @@ copyFileSync(`${here}/hrtf.wav`, `${res}/hrtf.bytes`);
 const pub = resolve(here, '../../client/public');
 for (const f of readdirSync(`${pub}/models`, { recursive: true, withFileTypes: true }))
   if (f.isFile()) copyFileSync(`${f.parentPath}/${f.name}`, `${dir('../generated/streaming/models')}/${f.name}`);
-cpSync(`${pub}/menu/calls`, dir('../generated/streaming/menu/calls'), { recursive: true });
+for (const f of readdirSync(`${pub}/menu/calls`).filter((f) => !f.endsWith('.webm')))
+  copyFileSync(`${pub}/menu/calls/${f}`, `${dir('../generated/streaming/menu/calls')}/${f}`);
+await films(dir('../generated/streaming/menu'));
 
 const version = '7.5.1.1';
 const skia = '3.119.4';
@@ -53,6 +56,8 @@ const parts = {
   'skiasharp.harfbuzz': ['lib/netstandard2.1/SkiaSharp.HarfBuzz.dll', '', skia],
   harfbuzzsharp: ['lib/netstandard2.1/HarfBuzzSharp.dll', '', harf],
   'harfbuzzsharp.nativeassets.macos': ['runtimes/osx/native/libHarfBuzzSharp.dylib', 'mac/', harf],
+  // Runs the listener for the microphone (Assets/Scripts/Mic).
+  'microsoft.ml.onnxruntime.managed': ['lib/netstandard2.0/Microsoft.ML.OnnxRuntime.dll', '', '1.32.0'],
   // Reads Ogg Vorbis recordings.
   nvorbis: ['lib/netstandard2.0/NVorbis.dll', '', '0.10.5'],
   'harfbuzzsharp.nativeassets.win32': ['runtimes/win-x64/native/libHarfBuzzSharp.dll', 'win/', harf],

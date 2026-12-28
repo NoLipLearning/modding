@@ -88,7 +88,8 @@ namespace PaidLeave
             }
             surface.Canvas.RestoreToCount(1);
             surface.Canvas.Clear(SKColors.Transparent);
-            surface.Canvas.SetMatrix(SKMatrix.CreateScale(size, size));
+            var large = SKMatrix.CreateScale(size, size);
+            surface.Canvas.SetMatrix(in large);
             past.Clear();
             path.Reset();
             pen = new Pen { fill = SKColors.Black, stroke = SKColors.Black, alpha = 1, width = 1, cap = "butt", join = "miter", mix = "source-over", font = "10px sans-serif", align = "start", line = "alphabetic", miter = 10 };
@@ -288,7 +289,7 @@ namespace PaidLeave
                     case "translate": c.Translate(N(0), N(1)); break;
                     case "rotate": c.RotateRadians(N(0)); break;
                     case "scale": c.Scale(N(0), N(1)); break;
-                    case "resetTransform": c.SetMatrix(SKMatrix.CreateScale(size, size)); break;
+                    case "resetTransform": { var m = SKMatrix.CreateScale(size, size); c.SetMatrix(in m); break; }
                     case "setTransform": { var m = Matrix(N(0), N(1), N(2), N(3), N(4), N(5)).PostConcat(SKMatrix.CreateScale(size, size)); c.SetMatrix(in m); break; }
                     case "transform": { var m = Matrix(N(0), N(1), N(2), N(3), N(4), N(5)); c.Concat(in m); break; }
                     case "fillText": Write(words[(int)o[at]], N(1), N(2), N(3), false); break;

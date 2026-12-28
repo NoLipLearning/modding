@@ -55,27 +55,27 @@ namespace PaidLeave
             sheet.File = f => Path.Combine(folder, f) is var p && File.Exists(p) ? File.ReadAllBytes(p) : null;
             js.Execute("globalThis.hosts ??= {}");
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("menu", sheet);
-            films = new FilmsUnity(sheet, (roll, what) => Door.roll(roll, what));
+            films = new FilmsUnity(sheet, (roll, what) => Door.InvokeMethod("roll", roll, what));
             js.AddHostObject("ciDesktop", new Desktop());
             if (Keyboard.current != null) Keyboard.current.onTextInput += Typed;
             Application.focusChanged += Focus;
         }
 
-        dynamic Door => js.Global.GetProperty("game");
+        ScriptObject Door => (ScriptObject)js.Global.GetProperty("game");
         /// False while a film fills the screen: the 3D behind it need not be drawn then.
-        public bool Scene => (bool)Door.scene();
+        public bool Scene => (bool)Door.InvokeMethod("scene");
         /// Something of the page is on the screen.
-        public bool Open => (bool)Door.shows();
+        public bool Open => (bool)Door.InvokeMethod("shows");
 
-        void Typed(char c) { if (!char.IsControl(c)) Door.type(c.ToString()); }
-        void Focus(bool here) { if (!here) Door.away(); }
+        void Typed(char c) { if (!char.IsControl(c)) Door.InvokeMethod("type", c.ToString()); }
+        void Focus(bool here) { if (!here) Door.InvokeMethod("away"); }
 
         /// Tells the page how large the picture is.
         public float Fit()
         {
             // A browser counts in steps of 1/96 inch: on a screen with very small dots, one step is two of them.
             var dots = PaidLeave.Game.Size.x == Screen.width && Screen.dpi > 150 ? Mathf.Round(Screen.dpi / 96f * 4) / 4 : 1;
-            Door.size(PaidLeave.Game.Size.x / dots, PaidLeave.Game.Size.y / dots, dots);
+            Door.InvokeMethod("size", PaidLeave.Game.Size.x / dots, PaidLeave.Game.Size.y / dots, dots);
             return sheet.Size = dots;
         }
 
@@ -84,20 +84,20 @@ namespace PaidLeave
         {
             var game = Door;
             var dots = Fit();
-            if (sheet.Picked() is { } text) game.picked(text);
+            if (sheet.Picked() is { } text) game.InvokeMethod("picked", text);
             if (Mouse.current is { } m)
             {
                 var (at, by) = (m.position.ReadValue(), m.delta.ReadValue());
-                game.move(at.x / dots, (Game.Size.y - at.y) / dots, by.x / dots, -by.y / dots);
+                game.InvokeMethod("move", at.x / dots, (Game.Size.y - at.y) / dots, by.x / dots, -by.y / dots);
                 var n = 0;
                 foreach (var b in new[] { m.leftButton, m.middleButton, m.rightButton })
                 {
-                    if (b.wasPressedThisFrame) game.button(n, true);
-                    if (b.wasReleasedThisFrame) game.button(n, false);
+                    if (b.wasPressedThisFrame) game.InvokeMethod("button", n, true);
+                    if (b.wasReleasedThisFrame) game.InvokeMethod("button", n, false);
                     n++;
                 }
                 var turn = m.scroll.ReadValue().y;
-                if (turn != 0) game.wheel(-Mathf.Clamp(turn, -1, 1) * 100);
+                if (turn != 0) game.InvokeMethod("wheel", -Mathf.Clamp(turn, -1, 1) * 100);
             }
             if (Keyboard.current is not { } k) return;
             var more = (ScriptObject)js.Evaluate("({})");
@@ -107,7 +107,7 @@ namespace PaidLeave
             {
                 if (key == null) continue;
                 var code = key.keyCode;
-                if (key.wasReleasedThisFrame) game.key(Name(code), false, more);
+                if (key.wasReleasedThisFrame) game.InvokeMethod("key", Name(code), false, more);
                 if (key.wasPressedThisFrame) (held, again) = (code, Time.unscaledTime + 0.5f);
                 else if (held != code || !key.isPressed || Time.unscaledTime < again) continue;
                 else
@@ -115,7 +115,7 @@ namespace PaidLeave
                     again = Time.unscaledTime + 0.04f;
                     more.SetProperty("repeat", true);
                 }
-                game.key(Name(code), true, more);
+                game.InvokeMethod("key", Name(code), true, more);
                 more.SetProperty("repeat", false);
             }
         }
@@ -125,7 +125,7 @@ namespace PaidLeave
         {
             var game = Door;
             // The game holds the mouse while you play, and lets go of it for a menu.
-            var hold = (bool)game.held();
+            var hold = (bool)game.InvokeMethod("held");
             if (hold != locked)
             {
                 locked = hold;

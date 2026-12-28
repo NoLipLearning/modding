@@ -64,7 +64,7 @@ namespace PaidLeave
 
         Roll Open(int id, string file)
         {
-            var path = Path.Combine(Application.streamingAssetsPath, file.StartsWith("./") ? file[2..] : file);
+            var path = Path.Combine(Rules.Files, file.StartsWith("./") ? file[2..] : file);
             if (!File.Exists(path))
             {
                 news.Enqueue((id, "error"));
