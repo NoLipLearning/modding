@@ -64,6 +64,73 @@ static class Check
 
     static void Must(bool good, string what) { if (good) return; wrong++; Console.WriteLine("  WRONG: " + what); }
 
+    /// Smoke and water beside the walls of this map: the same at any number of pictures a second, never through anything.
+    static void Billow(string map, float[] b, List<Shot> shots)
+    {
+        var place = new Flecks();
+        place.Place(b);
+        var ends = new List<(List<Vector4> puffs, List<float> down)>();
+        int through = 0, deep = 0, born = 0;
+        foreach (var fps in new[] { 30, 60, 144, 0 })
+        {
+            var f = new Billows(place);
+            var (smoke, water) = (f.Smoke(300), f.Water(600));
+            var dice = new Random(3);
+            var (puffs, drops) = (new List<float>(), new List<float>());
+            born = 0;
+            foreach (var s in shots)
+            {
+                // Half a metre from the wall and blown at it, and water thrown at it.
+                var at = s.at + s.n * 0.5f;
+                if (Inside(b, at, -0.02f) >= 0 || Sees(place, s.at + s.n * 0.02f, at)) continue;
+                born++;
+                float R() => (float)dice.NextDouble();
+                for (var i = 0; i < 4; i++) puffs.AddRange(new[] { at.X, at.Y, at.Z, -s.n.X * 3, 1.5f + R(), -s.n.Z * 3, 0.3f, 0.7f + R() * 0.5f, 5, 0.1f, 0.1f, 0.1f });
+                for (var i = 0; i < 8; i++) drops.AddRange(new[] { at.X, at.Y, at.Z, -s.n.X * 4 + R() - 0.5f, 1 + R(), -s.n.Z * 4 + R() - 0.5f, 0.04f, 9, i % 2 });
+            }
+            var down = new List<float>();
+            var (t, first) = (0f, true);
+            var was = new List<Vector4>();
+            while (t < 3 - 1e-4f)
+            {
+                var dt = MathF.Min(3 - t, fps > 0 ? 1f / fps : 0.004f + (float)dice.NextDouble() * 0.09f);
+                f.StepSmoke(smoke, dt, first ? puffs.ToArray() : null, null);
+                f.StepWater(water, dt, first ? drops.ToArray() : null, down);
+                (t, first) = (t + dt, false);
+                if (fps != 60) continue;
+                var now = f.All(smoke);
+                through += now.Zip(was, (x, y) => Sees(place, N(y), N(x)) ? 1 : 0).Sum();
+                deep += now.Count(p => Inside(b, N(p), 0.01f) >= 0);
+                was = now;
+            }
+            ends.Add((f.All(smoke), Sorted(down)));
+            if (fps != 60) continue;
+            var over = f.All(smoke)[0];
+            // It lights up, and everything the picture gets is a number.
+            var fire = f.Seats(new[] { 0f, 0, 0, 1, 0.5f, 0, 0, 0.8f });
+            f.Seen(smoke);
+            f.Burn(fire, 7.3f, 1, new[] { 0f, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, over.X, over.Y - 1.5f, over.Z, 1 }, null);
+            f.Draw(new Vector3(0, 90, 0));
+            Must(f.Many[Billows.Cloud] == f.Count(smoke) && f.Many[Billows.Lick] > 10 && f.Many[Billows.Ball] > 5, "smoke or fire is not in the picture");
+            Must(Enumerable.Range(0, 3).All(s => f.Lumps[s].Take(f.Many[s]).All(l => float.IsFinite(Vector4.Dot(l.x + l.y + l.z, Vector4.One)))), "a lump lies nowhere");
+            Must(f.Lumps[0].Take(f.Many[0]).Any(l => l.more.Z > 0.3f), "the fire does not light the smoke");
+            f.Draw(Vector3.Zero);
+            Must(f.Many.Sum() == 0, "drawn though nobody saw it");
+        }
+        static Vector3 N(Vector4 v) => new(v.X, v.Y, v.Z);
+        static bool Sees(Flecks f, Vector3 a, Vector3 b) => f.Stopped(a, b, out _, out _);
+        static List<float> Sorted(List<float> l) => Enumerable.Range(0, l.Count / 4).Select(i => l.GetRange(i * 4, 4)).OrderBy(x => x[0]).ThenBy(x => x[2]).ThenBy(x => x[1]).SelectMany(x => x).ToList();
+        foreach (var (puffs, down) in ends)
+        {
+            Must(puffs.Count == ends[0].puffs.Count && puffs.Zip(ends[0].puffs, (x, y) => (x - y).Length()).All(d => d == 0), "smoke went elsewhere on another computer");
+            Must(down.SequenceEqual(ends[0].down), $"water came down elsewhere on another computer ({down.Count} and {ends[0].down.Count})");
+        }
+        Must(born > 10 && ends[0].puffs.Count == born * 4 && ends[0].down.Count == born * 16, "smoke or water got lost");
+        Must(through == 0, $"smoke went through a wall {through} times");
+        Must(deep == 0, $"smoke was inside something {deep} times");
+        Console.WriteLine($"{map,-22} smoke and water at {born} walls: the same every time, never through them");
+    }
+
     static int Main(string[] args)
     {
         foreach (var file in Directory.GetFiles(args[0], "*.boxes").OrderBy(x => x))
@@ -112,6 +179,7 @@ static class Check
             var sunk = ends[0].Count(p => p.at.Y < 0 || Inside(b, p.at, 0.004f) >= 0);
             Must(sunk == 0, $"{sunk} pieces lie inside something");
             Console.WriteLine($"{Path.GetFileNameWithoutExtension(file),-22} {b.Length / 6,5} boxes, {shots.Count} hits, {ends[0].Count} pieces and {marks[0].Count} marks of blood, the same every time");
+            Billow(Path.GetFileNameWithoutExtension(file), b, shots);
         }
 
         // What it costs: a shot every tenth of a second for twenty seconds, 60 pictures a second.
@@ -132,6 +200,26 @@ static class Check
         times.Sort();
         Console.WriteLine($"ten shots a second on the largest map: {times.Average():0.00} ms a picture, 99 of 100 under {times[times.Count * 99 / 100]:0.00}, worst {times[^1]:0.00}; {g.Count} pieces");
         Must(g.Count <= Flecks.Pieces, "too many pieces");
+
+        // A big fire on the same map: 300 puffs, 520 drops and four fires.
+        var h = new Billows(g);
+        var (sm, wa) = (h.Smoke(300), h.Water(520));
+        var seats = h.Seats(Enumerable.Range(0, 88).Select(i => i % 4 == 3 ? 1f : i % 4 == 1 ? 0 : MathF.Sin(i)).ToArray());
+        times.Clear();
+        for (var i = 0; i < 900; i++)
+        {
+            var s = all[i % all.Count];
+            var o = s.at + s.n * 0.4f;
+            var from = Stopwatch.GetTimestamp();
+            h.StepSmoke(sm, 1 / 60f, new[] { o.X, o.Y, o.Z, 0, 2.3f, 0, 0.4f, 1.6f, 5, 0.1f, 0.1f, 0.1f }, null);
+            h.StepWater(wa, 1 / 60f, Enumerable.Range(0, 8).SelectMany(k => new[] { o.X, o.Y + 1, o.Z, s.n.X * 5, 3 + k * 0.2f, s.n.Z * 5, 0.04f, 9, 0 }).ToArray(), new List<float>());
+            h.Seen(sm); h.Seen(wa);
+            for (var k = 0; k < 4; k++) h.Burn(seats, i / 60f + k, 1, new[] { 1f, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, o.X, 0, o.Z, 1 }, null);
+            h.Draw(Vector3.Zero);
+            if (i > 300) times.Add((Stopwatch.GetTimestamp() - from) * 1000d / Stopwatch.Frequency);
+        }
+        times.Sort();
+        Console.WriteLine($"a big fire on the largest map: {times.Average():0.00} ms a picture, 99 of 100 under {times[times.Count * 99 / 100]:0.00}, worst {times[^1]:0.00}; {h.Count(sm)} puffs, {h.Count(wa)} drops");
         return wrong > 0 ? 1 : 0;
     }
 }

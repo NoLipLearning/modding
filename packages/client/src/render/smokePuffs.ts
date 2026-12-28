@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { elsewhere } from './elsewhere';
 import { toonUnique } from './style';
 import { wetAt, type Cut } from './waterCuts';
 
@@ -48,6 +49,7 @@ export function cloud(): THREE.BufferGeometry {
 }
 
 export function createPuffs(max: number): Puffs {
+  if (elsewhere.puffs) return elsewhere.puffs(max);
   // Per puff: x y z vx vy vz r0 r1 age life.
   const W = 10;
   const a = new Float32Array(max * W);

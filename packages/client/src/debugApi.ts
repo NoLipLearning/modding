@@ -1,3 +1,4 @@
+import { lightFire } from '@ci/sim';
 import type { DriverMode, ModId, PlayerInput, TwistMode, World } from '@ci/sim';
 import type { CivilianDef, Temper, TimeOfDay } from '@ci/shared';
 
@@ -76,6 +77,9 @@ export function installDebugApi(host: DebugHost): void {
     input: (p: Partial<PlayerInput>) => {
       host.testInput = p;
     },
+    /** Sets the ground alight there. */
+    burn: (x: number, z: number, size: number) =>
+      void lightFire(host.world()!, { x, y: 0, z, size, cause: 'bin' }),
     stats: () => host.stats(),
     ...host.extra,
   };

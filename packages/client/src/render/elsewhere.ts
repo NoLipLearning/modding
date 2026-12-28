@@ -3,6 +3,10 @@ import type { Piece } from '@ci/shared';
 import type { Frame, Skeleton } from '@ci/sim';
 import type { Batch } from './batch';
 import type { Chips } from './chips';
+import type { Seat } from './fireKit';
+import type { Puffs } from './smokePuffs';
+import type { Cut } from './waterCuts';
+import type { Drops } from './water/waterDrops';
 
 /**
  * Things that something other than the rules' own physics may move, for the eye only: the Unity version lends its
@@ -28,4 +32,17 @@ export const elsewhere: {
   onTop?: (p: Piece, root: THREE.Object3D) => Batch | null;
   /** What flies off when something is hit, and its dust, in place of the chips here (packages/unity/bridge/flecks.ts). */
   chips?: (boxes: () => readonly { center: THREE.Vector3Like; half: THREE.Vector3Like }[]) => Chips;
+  /** Smoke, thrown water and flames, in place of the lumps here (packages/unity/bridge/billows.ts). */
+  puffs?: (max: number) => Puffs;
+  drops?: (
+    max: number,
+    landed: (x: number, y: number, z: number, r: number) => void,
+  ) => Pick<Drops, 'mesh' | 'update' | 'clear' | 'count'> & {
+    /** Place, speed, how fat, seconds until it hits something, 1 for spray. */
+    put(...drop: number[]): void;
+  };
+  fire?: (
+    name: string,
+    seats: Seat[],
+  ) => { mesh: THREE.Object3D; draw(t: number, size: number, cuts: readonly Cut[]): void };
 } = {};

@@ -17,10 +17,13 @@ namespace PaidLeave
         static readonly Bounds Anywhere = new(Vector3.zero, Vector3.one * 2000);
         int corners, pictures, busy;
         double spent, worst, time;
-        public string Told => $"FLECKS {flecks.Count} pieces, {busy} of {pictures} pictures with something moving, {(busy > 0 ? spent / busy : 0):0.000} ms each, worst {worst:0.00}";
+        /// Smoke, fire and water: bridge/billows.ts. Null with --old-billows.
+        public BillowsUnity Billows { get; }
+        public string Told => (Billows == null ? "" : Billows.Told + "\n") + $"FLECKS {flecks.Count} pieces, {busy} of {pictures} pictures with something moving, {(busy > 0 ? spent / busy : 0):0.000} ms each, worst {worst:0.00}";
 
-        public FlecksUnity(Shader paint)
+        public FlecksUnity(Shader paint, bool withBillows = true)
         {
+            if (withBillows) Billows = new BillowsUnity(flecks);
             pieces = Made("Pieces", new VertexAttributeDescriptor(VertexAttribute.Position), new VertexAttributeDescriptor(VertexAttribute.Normal), new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.Float32, 4));
             air = Made("In the air", new VertexAttributeDescriptor(VertexAttribute.Position), new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.Float32, 4), new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 4), new VertexAttributeDescriptor(VertexAttribute.TexCoord1, VertexAttributeFormat.Float32, 1));
             const int most = Flecks.Pieces * Flecks.PieceCorners, quads = Flecks.AirQuads;
@@ -121,10 +124,12 @@ namespace PaidLeave
             time += (Stopwatch.GetTimestamp() - from) * 1000d / Stopwatch.Frequency;
             if (moving) { busy++; spent += time; worst = Math.Max(worst, time); }
             time = 0;
+            Billows?.Draw(eye);
         }
 
         public void Dispose()
         {
+            Billows?.Dispose();
             foreach (var x in new UnityEngine.Object[] { pieces, air, solid, cloud }) UnityEngine.Object.Destroy(x);
         }
     }

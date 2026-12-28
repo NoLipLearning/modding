@@ -8,5 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../../packages/unity/Assets/Scripts/Flecks/Flecks.cs" />
+    <Compile Include="../../../packages/unity/Assets/Scripts/Flecks/Billow*.cs" Exclude="../../../packages/unity/Assets/Scripts/Flecks/BillowsUnity.cs" />
   </ItemGroup>
 </Project>
