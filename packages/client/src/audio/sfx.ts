@@ -27,6 +27,8 @@ const reverbWet = {} as Record<Space, GainNode>;
 let ringTill = 0;
 let radioBus: GainNode | null = null;
 let ambBus: GainNode | null = null;
+/** Friends' voices: a mic chain of their own (see `friendGraph`). */
+let friends: { sfx: GainNode; radio: GainNode; duck: GainNode; master: GainNode } | null = null;
 let noise: AudioBuffer | null = null;
 let engine: GainNode | null = null;
 let engineOsc: OscillatorNode | null = null;
@@ -93,15 +95,15 @@ const log = (name: string) => {
 
 /** Mutes everything while a clip is rendered off-screen (the sounds of its events must not play). */
 export function setSilenced(on: boolean): void {
-  if (master) master.gain.value = on ? 0 : volumes.master;
+  for (const m of [master, friends?.master]) if (m) m.gain.value = on ? 0 : volumes.master;
 }
 
 export function setVolumes(v: Partial<Volumes>): void {
   Object.assign(volumes, v);
-  if (master) master.gain.value = volumes.master;
-  if (sfxBus) sfxBus.gain.value = volumes.sfx;
+  for (const m of [master, friends?.master]) if (m) m.gain.value = volumes.master;
+  for (const b of [sfxBus, friends?.sfx]) if (b) b.gain.value = volumes.sfx;
   if (dryBus) dryBus.gain.value = volumes.sfx;
-  if (radioBus) radioBus.gain.value = volumes.radio;
+  for (const b of [radioBus, friends?.radio]) if (b) b.gain.value = volumes.radio;
   // Music skips the mic chain's compressor, so it sits a little lower to match.
   if (musicBus) musicBus.gain.value = volumes.master * volumes.music * 0.55;
 }
@@ -197,6 +199,29 @@ export function audioGraph(): { ctx: AudioContext; sfx: GainNode; radio: GainNod
   return ctx && sfxBus && radioBus && dryBus ? { ctx, sfx: sfxBus, radio: radioBus, dry: dryBus } : null;
 }
 
+/**
+ * Where friends' voices go (net/voice.ts): the same buses and the same mic chain as the game's own sound, only without the
+ * room's echo, and past everything that records. A bug video is sent away, and a friend never pressed Send.
+ */
+export function friendGraph(): { ctx: AudioContext; sfx: GainNode; radio: GainNode } | null {
+  if (!ctx) return null;
+  if (!friends) {
+    const [sfx, radio, duck, master] = [
+      ctx.createGain(),
+      ctx.createGain(),
+      ctx.createGain(),
+      ctx.createGain(),
+    ];
+    micChain(ctx, master).connect(ctx.destination);
+    duck.connect(master);
+    sfx.connect(duck);
+    shoulderRadio(ctx, radio).connect(duck);
+    friends = { sfx, radio, duck, master };
+    setVolumes({});
+  }
+  return { ctx, sfx: friends.sfx, radio: friends.radio };
+}
+
 export function getVolumes(): Readonly<Volumes> {
   return volumes;
 }
@@ -289,22 +314,41 @@ export function initAudio(): void {
   buildGraph(ctx);
 }
 
+/** The bodycam mic: soft clipping, a hard compressor, and the trim that comes out. */
+function micChain(ctx: AudioContext, from: AudioNode): GainNode {
+  const shaper = ctx.createWaveShaper();
+  shaper.curve = makeCurve(2.2);
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -18;
+  comp.ratio.value = 8;
+  const trim = ctx.createGain();
+  trim.gain.value = OUTPUT_TRIM;
+  from.connect(shaper).connect(comp).connect(trim);
+  return trim;
+}
+
+/** Shoulder radio: telephone band, hard clipping. */
+function shoulderRadio(ctx: AudioContext, from: AudioNode): AudioNode {
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 420;
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 2800;
+  const crunch = ctx.createWaveShaper();
+  crunch.curve = makeCurve(5);
+  return from.connect(hp).connect(lp).connect(crunch);
+}
+
 /** The buses, the mic chain and the loops. `taped`: for a clip's own sound (see `soundFor`), not the speakers. */
 function buildGraph(ctx: AudioContext, taped = false): void {
   // A tape takes the loops that are here; one that lands later belongs to the speakers.
   const whenLoop: typeof whenSample = (name, cb) => {
     if (!taped || hasSample(name)) whenSample(name, cb);
   };
-  const shaper = ctx.createWaveShaper();
-  shaper.curve = makeCurve(2.2);
-  const comp = ctx.createDynamicsCompressor();
-  comp.threshold.value = -18;
-  comp.ratio.value = 8;
   master = ctx.createGain();
-  const trim = ctx.createGain();
-  trim.gain.value = OUTPUT_TRIM;
-  master.connect(shaper).connect(comp).connect(trim).connect(ctx.destination);
-  outTrim = trim;
+  outTrim = micChain(ctx, master);
+  outTrim.connect(ctx.destination);
   duck = ctx.createGain();
   duck.connect(master);
 
@@ -333,17 +377,8 @@ function buildGraph(ctx: AudioContext, taped = false): void {
     reverbSend.connect(conv).connect(wet).connect(duck);
     reverbWet[sp] = wet;
   }
-  // Shoulder radio: telephone band, hard clipping.
   radioBus = ctx.createGain();
-  const hp = ctx.createBiquadFilter();
-  hp.type = 'highpass';
-  hp.frequency.value = 420;
-  const lp = ctx.createBiquadFilter();
-  lp.type = 'lowpass';
-  lp.frequency.value = 2800;
-  const crunch = ctx.createWaveShaper();
-  crunch.curve = makeCurve(5);
-  radioBus.connect(hp).connect(lp).connect(crunch).connect(duck);
+  shoulderRadio(ctx, radioBus).connect(duck);
   setVolumes({});
   if (!taped) {
     initSamples(ctx);
@@ -654,9 +689,11 @@ function earRing(strength: number): void {
   log('ring');
   tone(master, 3900, dur, vol, 'sine', 3700, 0.04);
   tone(master, 5200, dur * 0.7, vol * 0.35, 'sine', undefined, 0.04);
-  duck.gain.cancelScheduledValues(t);
-  duck.gain.setTargetAtTime(1 - 0.5 * strength, t, 0.03);
-  duck.gain.setTargetAtTime(1, t + dur * 0.55, dur * 0.25);
+  for (const d of [duck, friends?.duck]) {
+    d?.gain.cancelScheduledValues(t);
+    d?.gain.setTargetAtTime(1 - 0.5 * strength, t, 0.03);
+    d?.gain.setTargetAtTime(1, t + dur * 0.55, dur * 0.25);
+  }
 }
 
 /** Car horns sounding now (ends, in audio-clock seconds) and when the last one started: so a jam is a honk or two. */
@@ -1350,6 +1387,7 @@ const wiring = () => ({
   ringTill,
   radioBus,
   ambBus,
+  friends,
   noise,
   engine,
   engineOsc,
@@ -1387,6 +1425,7 @@ function rewire(w: ReturnType<typeof wiring>): void {
     ringTill,
     radioBus,
     ambBus,
+    friends,
     noise,
     engine,
     engineOsc,

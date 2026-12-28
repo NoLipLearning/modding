@@ -18,6 +18,15 @@ const ALLOW =
 /** Does this build send videos (bridge/sentry.ts)? If not, the game must not say so. */
 const SENDS = !!process.env.SENTRY_DSN;
 const NO_SAVE = 'The file could not be saved to your Downloads.';
+/** Eric (Dec 28): whoever sends a bug report gets no video file on their computer, unless they tick the box for one. */
+const NO_FILE = [
+  ['if (!id && !copy) downloadClip(clip, name);', ''],
+  [`", not uploaded (saved on the player's computer)"`, '", not uploaded"'],
+  [
+    '` The clip is in your Downloads as ${name}.`',
+    "(copy ? ` The clip is in your Downloads as ${name}.` : ' The video could not be sent.')",
+  ],
+];
 /** For each file: what it gets from bridge/mic.ts under a browser's name for it, and what it says instead. */
 const FILES = {
   'mic/capture.ts': [['navigator', 'AudioContext']],
@@ -60,6 +69,7 @@ const FILES = {
     ['seconds is attached (${', `seconds is ${SENDS ? 'attached' : 'ready and stays on this computer'} (` + '${'],
     ['The browser would not start the download. Try again, or allow downloads for this page.', NO_SAVE],
     ['The browser would not start the download. Try again, or allow downloads for this page.', NO_SAVE],
+    ...(SENDS ? NO_FILE : []),
     ["'The browser would not start the download.'", JSON.stringify(NO_SAVE)],
   ],
   // In the browser the radio text is in the same place and the two are drawn over each other.
@@ -93,7 +103,9 @@ export const said = {
       if (!Object.hasOwn(FILES, name)) return null;
       const [has, ...all] = FILES[name];
       const text = change(readFileSync(path, 'utf8'), all, name);
-      const first = has.length ? `import { ${has.join(', ')} } from ${JSON.stringify(name === 'net/voice.ts' ? voice : mic)};\n` : '';
+      const first = has.length
+        ? `import { ${has.join(', ')} } from ${JSON.stringify(name === 'net/voice.ts' ? voice : mic)};\n`
+        : '';
       return { contents: first + text, loader: 'ts', resolveDir: dirname(path) };
     });
   },
@@ -107,6 +119,7 @@ export const page = (html) =>
       ['this computer (private, any browser, ~40 MB download once)', 'this computer (private, works without internet)'],
       ['When the call starts, your browser asks to use the microphone.', 'When the call starts, the game uses your microphone.'],
       ['The video, the call, its seed and your browser go with it,', SENDS ? 'The video, the call, its seed and your kind of computer go with it,' : 'The call, its seed and your kind of computer go with it,'],
+      ...(SENDS ? [['id="bugSaveCopy" checked', 'id="bugSaveCopy"']] : []),
       ['Your progress is kept in this browser.', 'Your progress is kept on this computer.'],
       // Two buttons have this name, so in the browser the one in the settings does nothing and the one in the lobby does both.
       ['id="micTestBtn">Test microphone', 'id="micTestSet">Test microphone'],

@@ -9,7 +9,7 @@ No tick means nobody has looked at it closely in Unity yet; most of those run th
 
 Known to be missing:
 
-- Crash reports and the video of a bug report can go to Sentry (`bridge/sentry.ts`, `Net/Reports.cs`), but no build has the address yet: it takes `SENTRY_DSN` when the game is bundled. Until then nothing is sent and the video is in the player's Downloads. A crash of Unity itself is not reported.
+- Crash reports and the video of a bug report go to Sentry (`bridge/sentry.ts`, `Net/Reports.cs`) from a build that was given `SENTRY_DSN` when the game was bundled (Eric said yes on Dec 28; the address is not in this repository). A crash goes by itself, a video only when the player presses Send. Friends' voices are on no film (`friendGraph` in `audio/sfx.ts`), and such a build leaves no video file on the player's computer unless they tick the box. A build without the address sends nothing and puts the video in the player's Downloads. A crash of Unity itself is not reported.
 - Films and clips on Windows (`Assets/Scripts/Tape/FilmWindows.cs`) are written but nobody has run them.
 - Voice commands that listen all the time: they use Chrome's own service. Mic mode (hold and talk) is there.
 

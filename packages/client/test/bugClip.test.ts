@@ -81,6 +81,31 @@ describe('bug clips (the last seconds of play, for F8)', () => {
     }
   });
 
+  test('a computer that needs eight seconds to finish the file still sends it', async () => {
+    fakeBrowser();
+    class Slow extends FakeRecorder {
+      override stop() {
+        this.state = 'inactive';
+        setTimeout(() => FakeRecorder.prototype.stop.call(this), 8000);
+      }
+    }
+    vi.stubGlobal('MediaRecorder', Slow);
+    vi.useFakeTimers();
+    try {
+      const bug = createBugClipRecorder(canvas(), () => null);
+      play(bug, 12);
+      const call = createCallRecorder(canvas(), () => null);
+      for (let i = 0; i < 600; i++) call.tick(1000 / 60, false);
+      const both = Promise.all([bug.take(), call.take()]);
+      await vi.advanceTimersByTimeAsync(30_000);
+      const [clip, film] = await both;
+      expect(clip?.blob.size).toBeGreaterThan(0);
+      expect(film).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   test('over a long call only two recorders run, and pausing does not add to the clip', async () => {
     fakeBrowser();
     const r = createBugClipRecorder(canvas(), () => null);
