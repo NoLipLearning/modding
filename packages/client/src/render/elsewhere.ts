@@ -20,6 +20,12 @@ export const elsewhere: {
   piece?: (p: Piece, root: THREE.Object3D) => Batch | null;
   /** The small things standing on it. */
   onTop?: (p: Piece, root: THREE.Object3D) => Batch | null;
+  /** A tall car (ambulance, fire engine) was hit: it does what `dentCar` does, a few pictures later. False: it can't. */
+  dent?: (
+    car: THREE.Object3D,
+    dents: readonly { x: number; z: number; deep: number }[],
+    big: { x: number; z: number },
+  ) => boolean;
   /** The cars (packages/unity/bridge/cars.ts): their springs, their wheels and what tears off them. */
   cars?: {
     /** All cars of this picture, before any of them is placed. */

@@ -67,8 +67,31 @@ public static class Program
         return low;
     }
 
+    /// bend.mjs: the cars crumpled in Unity's JavaScript engine, by dents.ts and by Crumple.cs, corner for corner the same?
+    static int Crumpled(string page)
+    {
+        using var js = new Microsoft.ClearScript.V8.V8ScriptEngine();
+        js.AddHostObject("host", new Quiet());
+        js.Execute("globalThis.hosts ??= {}");
+        var c = new Crumple();
+        ((Microsoft.ClearScript.ScriptObject)js.Global.GetProperty("hosts")).SetProperty("crumple", c);
+        var w = System.Diagnostics.Stopwatch.StartNew();
+        js.AddHostObject("now", new Func<double>(() => w.Elapsed.TotalMilliseconds));
+        js.AddHostObject("rest", new Action<int>(System.Threading.Thread.Sleep));
+        js.Execute("page.js", System.IO.File.ReadAllText(page));
+        var said = (string)js.Script.look();
+        Console.WriteLine(said + c.Told);
+        return said.Contains("DIFFERENT") ? 1 : 0;
+    }
+    public sealed class Quiet
+    {
+        public void Log(string s) { }
+        public object Bytes(string name) => null;
+    }
+
     public static int Main(string[] a)
     {
+        if (a.Contains("bend")) return Crumpled(a[^1]);
         if (a.Contains("serve")) return Serve(int.Parse(a[^1]));
         var say = a.Contains("say");
         void Say(Film f, int n = 0) { if (say) for (var i = 0; i < f.Count; i++) Console.WriteLine($"   {i,3} heave {f[i][0] * 100,5:0.0} cm pitch {Deg(f[i][1]),5:0.0} roll {Deg(f[i][2]),5:0.0}" + (n > 0 && f[i][n] > 0 ? $"  bumper {f[i][n]} at {f[i][n + 1]:0.00} {f[i][n + 2]:0.00} {f[i][n + 3]:0.00} low {Low(f[i], n):0.00}" : "")); }

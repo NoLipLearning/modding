@@ -9,6 +9,7 @@ import { levelGeometry } from '@ci/shared';
 import { AMBULANCE_HALF, CAR_HALF, ENGINE_HALF, type Frame, type World } from '@ci/sim';
 import { elsewhere, type Sits } from '../../client/src/render/elsewhere';
 import { RAIL_TOP } from '../../client/src/render/railKit';
+import { crumpled, crumples } from './crumple';
 import { carSits, groundY } from '../../client/src/render/terrain';
 
 type Car = NonNullable<Frame['cars']>[number];
@@ -148,6 +149,7 @@ function fill(from: readonly Car[], since: number, cars: readonly Car[], t: numb
 }
 
 function picture(cars: readonly Car[], t: number): void {
+  crumpled();
   const w = world();
   if (w && w.level.id !== level) {
     level = w.level.id;
@@ -326,6 +328,7 @@ function placed(i: number, group: THREE.Object3D, by: number): void {
 }
 
 export function springs(w: () => World | null): void {
+  crumples();
   if (!host()) return;
   world = w;
   elsewhere.cars = {
