@@ -153,6 +153,7 @@ namespace PaidLeave
             PlayerSettings.defaultScreenHeight = 1080;
             PlayerSettings.runInBackground = true;
             PlayerSettings.resizableWindow = true;
+            PlayerSettings.macOS.microphoneUsageDescription = "To talk to suspects and to your friends with your own voice.";
             PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
             PlayerSettings.SetManagedStrippingLevel(UnityEditor.Build.NamedBuildTarget.Standalone, ManagedStrippingLevel.Disabled);
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Standalone, "com.paidleavepd.unitytest");
