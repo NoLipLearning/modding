@@ -1317,7 +1317,6 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     jolt(t, k, dx, dz, up = 1, side = 0) {
       const l = Math.hypot(dx, dz) || 1;
       mover?.hit({ t, k, dx: dx / l, dz: dz / l, up, side });
-      if (!k) return;
       busy = Math.max(busy, t + 1.5);
       if (Math.abs(t - clock) < 0.3) rig?.flinch(k, dx, dz);
       life.hit(t, k, dx, dz);

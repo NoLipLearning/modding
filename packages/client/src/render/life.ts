@@ -82,6 +82,8 @@ function flailing() {
 export type LifeInput = {
   /** Sim or replay time (seconds). */
   t: number;
+  /** Their name in the frame's lists (`suspect:0`, a bystander's id), for `moves.ts`. */
+  who?: string | undefined;
   x: number;
   z: number;
   /** Body yaw, as set on the view's root. */
