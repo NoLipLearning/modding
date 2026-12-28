@@ -466,3 +466,5 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 - **A film's clock is not the wall's** (Dec 27): two games that play co-op in a check need `--live`, or each runs as fast as it can. And a check is not a player: with `--film` or `--speed` reports and numbers never leave the computer.
 - **Unity's WebRTC add-on uses a closed link's address again for the next one**, so the old link's "closed" arrives at the new one. Ask the link how it is, don't believe the news.
 - **A picture drawn on a canvas takes only `globalAlpha`**, not how see-through the last `fillStyle` was: the clip's sharp picture came out dark in Skia until the paint forgot the ink.
+- **A check that leaves lines out does not see them broken** (Dec 28): the cloud's shader check drops every `#pragma` line, and one was cut in half, so all dust was pink in Unity. `packages/unity/test/flecks.test.ts` now reads those lines itself.
+- **`emissiveIntensity` is 1 on every material nobody touched**: asking only that made plain walls count as lamps, so bullets and blood never found the wall that is drawn (`probe` in `render/impacts.ts`). Ask for the colour of the glow too.

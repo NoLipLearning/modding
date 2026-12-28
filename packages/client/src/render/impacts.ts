@@ -154,7 +154,9 @@ function targets(root: THREE.Object3D): THREE.Mesh[] {
     const mat = m.material as THREE.MeshToonMaterial;
     // The sky (a small ball in the middle of the map) has no plain colour, and no round can chip it.
     if (Array.isArray(mat) || !mat?.color) return;
-    if (!m.userData.part && (mat.transparent || (mat.emissiveIntensity ?? 0) > 0.3)) return;
+    // A material that glows black does not glow: `emissiveIntensity` is 1 unless somebody set it, and plain walls were left out.
+    const glows = (mat.emissiveIntensity ?? 0) > 0.3 && !!(mat.emissive?.getHex() || mat.emissiveMap);
+    if (!m.userData.part && (mat.transparent || glows)) return;
     out.push(m);
   });
   return out;

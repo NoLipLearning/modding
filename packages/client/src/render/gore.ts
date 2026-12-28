@@ -205,7 +205,11 @@ export function createGore(
   const aidSpots = new Map<HumanView, AidSpot>();
   /** pro hole look: where each body has been hit, so a second round in the same place opens the wound. */
   const proHits = new Map<HumanView, { pivot: string; at: THREE.Vector3; big: boolean }[]>();
-  const lumps = createLumps(scene, boxes);
+  const lumps = createLumps(scene, boxes, (p, dir) => {
+    const root = levelRoot();
+    const wall = root && probe(root, p, dir);
+    return wall && Math.abs(wall.normal.y) < 0.5 ? wall.point : null;
+  });
   const impacts = createImpacts(scene, levelRoot, boxes);
   // The dots are for whoever has nobody else to throw the blood.
   if (!impacts.blood) scene.add(points);

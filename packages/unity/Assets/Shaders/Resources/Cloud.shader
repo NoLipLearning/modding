@@ -16,30 +16,7 @@ Shader "PaidLeave/Cloud"
             #pragma vertex Put
             #pragma fragment Paint
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
-            #pragma multi_compile _ _ADDITIONAL_                float3 sum = 0;
-                #if defined(_MAIN_LIGHT_SHADOWS) || defined(_MAIN_LIGHT_SHADOWS_CASCADE)
-                sum += Lamp(GetMainLight(TransformWorldToShadowCoord(ws)), n);
-                #else
-                sum += Lamp(GetMainLight(), n);
-                #endif
-                #if defined(_ADDITIONAL_LIGHTS)
-                InputData inputData = (InputData)0;
-                inputData.positionWS = ws;
-                inputData.normalizedScreenSpaceUV = screen;
-                uint many = GetAdditionalLightsCount();
-                float away = distance(_TorchAt.xyz, ws);
-                LIGHT_LOOP_BEGIN(many)
-                    Light l = GetAdditionalLight(lightIndex, ws, half4(1, 1, 1, 1));
-                    #if USE_CLUSTER_LIGHT_LOOP
-                    // The flashlight, as in Paint.shader.
-                    float4 cone = _AdditionalLightsAttenuation[lightIndex];
-                    l.distanceAttenuation *= 3 - 2 * saturate(dot(_AdditionalLightsSpotDir[lightIndex].xyz, l.direction) * cone.z + cone.w);
-                    float3 gap = _AdditionalLightsPosition[lightIndex].xyz - _TorchAt.xyz;
-                    if (dot(gap, gap) < 0.0004) l.distanceAttenuation *= pow(max(away, 0.1), _TorchAt.w);
-                    #endif
-                    sum += Lamp(l, n);
-                LIGHT_LOOP_END
-                #endif
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -117,7 +94,9 @@ Shader "PaidLeave/Cloud"
                     float3 sum = lerp(_HemiGround.rgb, _HemiSky.rgb, n.y * 0.5 + 0.5) + Every(i.ws, n, GetNormalizedScreenSpaceUV(i.cs));
                     // Wet: one hard glint.
                     float glint = step(length(float2(x + 0.15, q.y - 0.35)), 0.24) * 0.35;
-                    return float4(lerp((i.c.rgb + glint * float3(1, 0.8, 0.8)) * sum / PI, _Haze.rgb, f), 1);
+                    // A dark edge, as the lens draws round solid things.
+                    float ink = 1 - 0.7 * smoothstep(0.66, 0.8, max(abs(q.y) / max(w, 0.01), -x));
+                    return float4(lerp((i.c.rgb * ink + glint * float3(1, 0.8, 0.8)) * sum / PI, _Haze.rgb, f), 1);
                 }
                 if (size <= 0)
                 {

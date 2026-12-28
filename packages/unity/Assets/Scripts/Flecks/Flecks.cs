@@ -280,16 +280,16 @@ namespace PaidLeave
                 drops[drop++ % Drops] = new Drop
                 {
                     at = Free(at + d.Ball() * 0.02f), v = way * s + new Vector3(d.Both(), d.Roll() * 1.7f - 0.3f, d.Both()), color = color * (0.8f + d.Roll() * 0.5f),
-                    wide = 0.006f + fat * fat * fat * 0.016f, mark = d.Roll() < 0.45f ? 0.022f + fat * 0.05f : 0, floor = level,
+                    wide = 0.013f + fat * fat * fat * 0.02f, mark = d.Roll() < 0.45f ? 0.022f + fat * 0.05f : 0, floor = level,
                 };
             }
-            if (many > 12)
-                for (var i = 0; i < 4; i++)
+            if (many > 5)
+                for (var i = 0; i < (many > 12 ? 6 : 2); i++)
                     puffs[puff++ % Puffs] = new Puff
                     {
                         // It came out of a body, not a wall: nothing to be cut off by.
                         n = Vector3.Zero, off = -1, at = at + d.Ball() * 0.03f, v = way * (0.8f + d.Roll() * speed * 0.5f) + d.Ball() * 0.5f, color = color * 1.5f,
-                        r0 = 0.03f + d.Roll() * 0.03f, r1 = 0.12f + d.Roll() * 0.12f, life = 0.25f + d.Roll() * 0.3f, thick = 0.6f, turn = d.Roll() * 6.28f, spin = d.Both(), seed = d.Roll(),
+                        r0 = 0.03f + d.Roll() * 0.03f, r1 = 0.14f + d.Roll() * 0.14f, life = 0.3f + d.Roll() * 0.35f, thick = 0.75f, turn = d.Roll() * 6.28f, spin = d.Both(), seed = d.Roll(),
                     };
             InAir++;
         }

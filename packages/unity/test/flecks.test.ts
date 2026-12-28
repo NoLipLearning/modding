@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SimEvent } from '@ci/shared';
@@ -94,6 +95,17 @@ describe('chips drawn elsewhere', () => {
     const gore = createGore(new THREE.Scene(), () => 0);
     gore.applyEvent({ t: 1, type: 'carThump', at: { x: 0, y: 1, z: 0 }, speed: 9 } as unknown as SimEvent, null as never); // prettier-ignore
     expect(n).toBe(0);
+  });
+
+  it('has whole shader files: a cut off line turns everything pink in Unity', () => {
+    const at = new URL('../Assets/Shaders/', import.meta.url);
+    for (const f of readdirSync(at, { recursive: true, encoding: 'utf8' }).filter((x) =>
+      x.endsWith('.shader'),
+    ))
+      for (const line of readFileSync(new URL(f, at), 'utf8')
+        .split('\n')
+        .filter((l) => l.includes('#pragma')))
+        expect(line, f).toMatch(/^\s*#pragma( (_|[\w./]*[A-Za-z0-9]))+( *\/\/.*)?\r?$/);
   });
 
   it('says nothing about the ground where it is flat', () => expect(hill(3, 4)).toBeNull());
