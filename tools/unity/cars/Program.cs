@@ -214,7 +214,7 @@ public static class Program
             Must(Low(on[^1], 3) < 0.05f, $"   it drags on the road ({Low(on[^1], 3) * 100:0.0} cm)");
         }
 
-        // The rules stop a car right at the wall, which takes two ticks: no higher a tail than when it stopped a tick before it.
+        // Should the rules stop a car right at the wall, which takes two ticks: no higher a tail than when they stop it a tick before.
         {
             float Tail(float last, float back)
             {
@@ -295,6 +295,48 @@ public static class Program
             c = Fresh(1.45f, 1, 20, 0.1f, 1, 0.1f);
             f = Drive(c, 200, i => (0, i * 0.2f, 0), i => { if (i == 88) c.Hurt(0, 0.95, 0.4, 0.5, false); });
             Must(f[^1][Door] == 2, "a post takes an open door off");
+        }
+
+        // The big ones (sizes as in bridge/carPieces.ts): front and rear bumper torn, a hubcap off, the ambulance's cab door open.
+        foreach (var (name, come, sizes) in new (string, Action<Cars>, float[])[] {
+            ("the SUV", c => c.Come(0, 0.86, 1.45, -1.45, 0.68, 0.11, 0.95, 2.4, 7), new[] { 0.36f, 0.985f, 0.2f, 1.45f, -1.45f, 0, 0.67f, 2.46f, 0.4f, 0.25f, 0.04f, 0, 0.45f, -2.36f, 0.75f, 0.08f, 0.04f, 0.93f, 0.62f, 0.85f, -0.005f, 0.45f, -0.575f, 0.05f, 0.71f, 0.58f }),
+            ("the ambulance", c => c.Come(0, 0.9, 1.9, -1.9, 0.95, 0.1, 1.06, 2.95, 7), new[] { 0.4f, 1.045f, 0.25f, 2, -1.72f, 0, 0.52f, 2.89f, 1, 0.12f, 0.07f, 0, 0.37f, -2.87f, 1, 0.04f, 0.1f, 0.98f, 1.34f, 1.47f, -0.03f, 0, -0.385f, 0.05f, 0.7f, 0.385f }),
+            ("the fire engine", c => c.Come(0, 1, 2.3, -2.3, 1.15, 0.09, 1.15, 3.6, 3), new[] { 0.5f, 1.125f, 0.31f, 2.2f, -1.95f, 0, 0.62f, 3.5f, 1.12f, 0.15f, 0.13f, 0, 0.45f, -3.44f, 1.1f, 0.06f, 0.17f, 0.98f, 1.34f, 1.47f, -0.03f, 0, -0.385f, 0.05f, 0.7f, 0.385f }) })
+        {
+            var (lng, wide) = (name == "the SUV" ? 2.4 : name == "the ambulance" ? 2.95 : 3.6, name == "the SUV" ? 0.95 : name == "the ambulance" ? 1.06 : 1.15);
+            float LowOf(float[] o, int e)
+            {
+                var (n, b) = (3 + e * 8, e == 0 ? 8 : 14);
+                return Enumerable.Range(0, 8).Min(i => o[n + 2] + Lies(o, n).Of(new((i & 1) == 0 ? -sizes[b] : sizes[b], (i & 2) == 0 ? -sizes[b + 1] : sizes[b + 1], (i & 4) == 0 ? -sizes[b + 2] : sizes[b + 2])).y);
+            }
+            for (var e = 0; e < 2; e++)
+            {
+                var c = new Cars();
+                come(c);
+                c.Shape(0, sizes);
+                var (way, n) = (e == 0 ? 1 : -1, 3 + e * 8);
+                // It stands when it is hit, then drives off the other way.
+                Func<int, float> z = i => -way * Math.Max(0, i - 60) * 6 * Tick;
+                f = Drive(c, 500, i => (0, z(i), 0), i => { if (i == 20) c.Hurt(0, 0.6, way * lng, 0.5, false); });
+                if (say) for (var i = 20; i < f.Count; i += 10) Console.WriteLine($"   {i} {f[i][n]} at {f[i][n + 1]:0.00} {f[i][n + 2]:0.00} {f[i][n + 3] - z(i):0.00} low {LowOf(f[i], e):0.00}");
+                var hang = Enumerable.Range(21, 479).Where(i => f[i][n] == 1).ToList();
+                Must(f[40][n] == 1 && f[^1][n] == 2, $"{name}: the {(e == 0 ? "front" : "rear")} bumper hangs, is dragged for {-way * z(hang[^1]):0} m and falls off");
+                Must(f.Skip(21).Min(o => LowOf(o, e)) > -0.05f && Math.Abs(LowOf(f[^1], e)) < 0.05f, $"   never in the road ({f.Skip(21).Min(o => LowOf(o, e)) * 100:0.0} cm), and lies on it ({LowOf(f[^1], e) * 100:0.0})");
+                var far = hang.Max(i => Math.Abs(f[i][n + 3] - z(i) - way * (float)lng));
+                Must(far < 1.2f, $"   its middle stays within {far:0.00} m of its place");
+                var cap = 3 + 8 * (e == 0 ? 2 : 4);
+                Must(f[^1][cap] == 2 && Math.Abs(Lies(f[^1], cap).Of(new(1, 0, 0)).y) > 0.95f && f[^1][cap + 2] is > -0.01f and < 0.06f, $"   the hubcap next to it lies flat, {Math.Abs(f[^1][cap + 3]):0.0} m on");
+            }
+            {
+                var c = new Cars();
+                come(c);
+                c.Shape(0, sizes);
+                f = Drive(c, 260, _ => (0, 0, 0), i => { if (i is 20 or 80) c.Hurt(0, wide, sizes[19] - 0.4, 0.45, false); });
+                const int Door = 3 + 6 * 8;
+                if (name == "the fire engine") { Must(f[^1][Door] == 0, "   its painted doors stay on"); continue; }
+                Must(f[70][Door] == 1 && Deg(f.Skip(20).Take(50).Max(o => o[Door + 1])) > 35, $"   its front door flies open ({Deg(f.Skip(20).Take(50).Max(o => o[Door + 1])):0} degrees)");
+                Must(f[^1][Door] == 2 && f[^1][Door + 2] is > 0 and < 0.15f && f[^1][Door + 1] > wide, $"   and comes off at the next hit ({f[^1][Door + 1]:0.0} m out, {f[^1][Door + 2] * 100:0} cm up)");
+            }
         }
 
         // Somebody who joins later: the old dents say what is off, a friend's computer says where it is.
@@ -406,6 +448,7 @@ public static class Program
         {
             case "Room": cars.Room(lists.Length > 0 ? lists[0] : new float[0]); break;
             case "Come": cars.Come((int)N(0), N(1), N(2), N(3), N(4), N(5), N(6), N(7), (int)N(8)); break;
+            case "Shape": cars.Shape((int)N(0), lists[1]); break;
             case "Go": cars.Go((int)N(0)); break;
             case "Hurt": cars.Hurt((int)N(0), N(1), N(2), N(3), N(4) > 0); break;
             case "Next": cars.Next(lists[0], lists[1]); break;

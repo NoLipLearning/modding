@@ -9,10 +9,9 @@ import { levelGeometry } from '@ci/shared';
 import { AMBULANCE_HALF, CAR_HALF, ENGINE_HALF, type Frame, type World } from '@ci/sim';
 import { elsewhere, type Sits } from '../../client/src/render/elsewhere';
 import { RAIL_TOP } from '../../client/src/render/railKit';
-import { crumpled, crumples } from './crumple';
-import { HUB, LEAF, takeOff } from './carPieces';
+import { crumpled, crumples, crumpling } from './crumple';
+import { pieces, sizes, takeOff, type Pieces } from './carPieces';
 import { carSits, groundY } from '../../client/src/render/terrain';
-import { DOOR_PIVOT } from '../../client/src/render/carShapes';
 
 type Car = NonNullable<Frame['cars']>[number];
 type Host = {
@@ -28,6 +27,7 @@ type Host = {
     lng: number,
     loose: number,
   ): void;
+  Shape(id: number, sizes: Float32Array): void;
   Go(id: number): void;
   Hurt(id: number, x: number, z: number, deep: number, old: boolean): void;
   Next(ids: Float32Array, at: Float32Array): void;
@@ -43,6 +43,8 @@ type Host = {
 const host = () => (globalThis as unknown as { hosts?: { cars?: Host } }).hosts?.cars;
 
 const TICK = 1 / 30;
+/** A body tips about the middles of its wheels, this high up (`Car.Hub`). */
+const HUB = 0.34;
 /** Further than this between two ticks (m) it is another car, or one put somewhere else. */
 const JUMP = 4;
 /** What `Cars.Sits` writes. */
@@ -60,12 +62,12 @@ const build = (c: Car) =>
     : c.ambulance
       ? { track: 0.9, axle: 1.9, weight: 0.95, sag: 0.1, half: AMBULANCE_HALF }
       : { track: 0.86, axle: 1.45, weight: c.suv || c.hirail ? 0.68 : 0.55, sag: 0.11, half: CAR_HALF };
-/** Only the plain car and the patrol car have bumpers, hubcaps and doors that come off so far. */
-const loose = (c: Car) => (!c.engine && !c.ambulance && !c.hirail && !c.suv ? 7 : 0);
+/** What comes off it: 1 the bumpers, 2 the hubcaps, 4 the front doors. The truck on the rails keeps everything. */
+const loose = (c: Car) => (c.hirail ? 0 : c.engine ? 3 : 7);
 const kind = (c: Car) =>
   `${c.engine ? 'e' : c.ambulance ? 'a' : c.hirail ? 'r' : c.suv ? 's' : c.police ? 'p' : ''}${c.color ?? ''}`;
 
-type Known = { id: number; kind: string; x: number; z: number; dents: number; sag: number };
+type Known = { pieces: Pieces; id: number; kind: string; x: number; z: number; dents: number; sag: number };
 /** The cars as they were in the last tick, in the rules' order. */
 let known: Known[] = [];
 let ids = 0;
@@ -115,8 +117,11 @@ function match(cars: readonly Car[]): Known[] {
     if (best && best.dents <= dents) left.delete(best);
     else best = undefined;
     const b = build(c);
-    const k = best ?? { id: ids++, kind: kind(c), x: 0, z: 0, dents: 0, sag: b.sag };
-    if (!best) h.Come(k.id, b.track, b.axle, -b.axle, b.weight, b.sag, b.half.x, b.half.z, loose(c));
+    const k = best ?? { pieces: pieces(c), id: ids++, kind: kind(c), x: 0, z: 0, dents: 0, sag: b.sag };
+    if (!best) {
+      h.Come(k.id, b.track, b.axle, -b.axle, b.weight, b.sag, b.half.x, b.half.z, loose(c));
+      h.Shape(k.id, sizes(k.pieces));
+    }
     for (const d of c.dents?.slice(k.dents) ?? []) h.Hurt(k.id, d.x, d.z, d.deep, !best);
     [k.x, k.z, k.dents] = [c.pos.x, c.pos.z, dents];
     return k;
@@ -476,14 +481,17 @@ function placed(i: number, group: THREE.Object3D, by: number): void {
     const n = 3 + e * 8;
     const state = p[n]!;
     if (!state) continue;
-    const g = (rig.off[e] ??= takeOff(group, e, (end) => host()!.Seat(k.id, end)));
+    // (It comes off as crumpled as the car is, and that is ready a few pictures after the hit.)
+    if (!rig.off[e] && crumpling(group)) continue;
+    const g = (rig.off[e] ??= takeOff(group, e, k.pieces, (end) => host()!.Seat(k.id, end)));
     g.visible = state < 3;
     if (state === 1 && e >= 6) {
       // A door hangs on the car as it is drawn.
       const side = e % 2 ? -1 : 1;
       _e.set(0, -side * p[n + 1]!, 0);
-      g.position.set(side * LEAF.x, LEAF.y, LEAF.z).applyEuler(_e);
-      g.position.add(_v.set(side * DOOR_PIVOT.x, DOOR_PIVOT.y, DOOR_PIVOT.z)).applyEuler(turned);
+      const { hinge, middle } = k.pieces;
+      g.position.set(side * middle[0], middle[1], middle[2]).applyEuler(_e);
+      g.position.add(_v.set(side * hinge[0], hinge[1], hinge[2])).applyEuler(turned);
       g.position.add(group.position);
       g.quaternion.setFromEuler(turned).multiply(_q.setFromEuler(_e));
       continue;

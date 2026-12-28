@@ -136,8 +136,10 @@ function wheels(k: Kit): void {
 function front(k: Kit): void {
   k.put('white', across(nose(), CW * 2 - 0.02, 0.05));
   // Bumper, a black valance, and the grille: a chrome surround with five bars.
-  k.box('trim', 2.0, 0.2, 0.14, 0, 0.5, 2.88);
-  k.box('chrome', 2.02, 0.06, 0.12, 0, 0.6, 2.9);
+  k.bumper(() => {
+    k.box('trim', 2.0, 0.2, 0.14, 0, 0.5, 2.88);
+    k.box('chrome', 2.02, 0.06, 0.12, 0, 0.6, 2.9);
+  });
   k.box('chrome', 0.98, 0.34, 0.04, 0, 0.86, 2.895);
   k.box('dark', 0.9, 0.27, 0.04, 0, 0.86, 2.91);
   for (let i = 0; i < 5; i++) k.box('chrome', 0.88, 0.022, 0.03, 0, 0.76 + i * 0.05, 2.93);
@@ -314,8 +316,10 @@ function outside(k: Kit): void {
   }
   lamp('amber', 0.24, 0, TOP - 0.08, TAIL - 0.02);
   // The step at the back, and what is on the roof.
-  k.box('chrome', 2.0, 0.06, 0.2, 0, 0.36, TAIL + 0.03);
-  k.box('plate', 1.9, 0.02, 0.2, 0, 0.395, TAIL + 0.03);
+  k.bumper(() => {
+    k.box('chrome', 2.0, 0.06, 0.2, 0, 0.36, TAIL + 0.03);
+    k.box('plate', 1.9, 0.02, 0.2, 0, 0.395, TAIL + 0.03);
+  });
   k.box('chrome', 0.32, 0.12, 0.02, 0, 0.48, TAIL - 0.04);
   k.box('white', 0.7, 0.14, 0.8, 0, TOP + 0.05, -0.8);
   for (let i = 0; i < 5; i++) k.box('seam', 0.6, 0.012, 0.03, 0, TOP + 0.122, -0.5 - i * 0.14);

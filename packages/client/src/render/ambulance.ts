@@ -197,10 +197,12 @@ export function buildAmbulance(parent: THREE.Object3D, plain = false): CarView {
   const m: Record<string, THREE.Material> = { ...mats(), red, white2: blue };
   const fill = (kit: Kit, into: THREE.Object3D) => {
     const built = Object.entries(kit.build());
-    const put = (to: THREE.Object3D, key: string, geo: THREE.BufferGeometry) => {
+    const put = (to: THREE.Object3D, k: string, geo: THREE.BufferGeometry) => {
+      const key = k.replace(/^N:/, '');
       const o = new THREE.Mesh(geo, m[key] ?? m.trim!);
       o.name = key === 'white' && into === group ? 'ambulanceBox' : `ambulance:${key}`;
       if (key === 'glass' || key === 'tint2') o.userData.part = key;
+      if (key !== k) o.userData.bumper = true;
       o.castShadow = !GLOWS.includes(key);
       o.receiveShadow = !m[key]?.transparent;
       to.add(o);
@@ -225,6 +227,7 @@ export function buildAmbulance(parent: THREE.Object3D, plain = false): CarView {
     o.position.set(x, y, z);
     o.rotation.set(rx, ry, 0, 'YXZ');
     o.receiveShadow = true;
+    Object.assign(o.userData, { w, h });
     into.add(o);
   };
   const shade = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 7.2), shadow());

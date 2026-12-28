@@ -14,6 +14,8 @@ let bumper = 0;
 let off: [number, number][] = [];
 let kept: number[] = [];
 const put: number[][] = [];
+/** What the C# was told about where each car's parts are. */
+const shapes: number[][] = [];
 /** The first car that came in: the one that crashes. */
 let first = -1;
 
@@ -28,6 +30,7 @@ beforeAll(() => {
         if (first < 0) first = id;
         told.push(`come ${id}`);
       },
+      Shape: (id: number, n: Float32Array) => void (shapes[id] = [...n]),
       Go: (id: number) => void told.push(`go ${id}`),
       Hurt: (id: number, x: number, z: number, deep: number, old: boolean) =>
         void told.push(`hurt ${id} ${x} ${z} ${deep} ${old}`),
@@ -62,7 +65,7 @@ const make = (x: number, more: object = {}) =>
   ({ pos: { x, y: 0, z: 0 }, yaw: 0, speed: 0, lights: false, siren: false, police: false, color: 0x6e7378, ...more }) as unknown as Car; // prettier-ignore
 
 /** Two cars that drive for `s` seconds, the first into something at 1 s; a picture every `dt()` seconds. */
-async function drive(s: number, dt: () => number) {
+async function drive(s: number, dt: () => number, more: object = {}) {
   const { springs } = await import('../bridge/cars');
   const world = {
     t: 0,
@@ -76,7 +79,7 @@ async function drive(s: number, dt: () => number) {
   const scene = new THREE.Scene();
   const views = createCarViews(scene);
   const at = (t: number) => [
-    make(0, { pos: { x: 0, y: 0, z: Math.min(t, 1) * 12 }, ...(t > 1 ? { dents: [{ x: 0.5, z: 2.4, deep: 0.5 }] } : {}) }), // prettier-ignore
+    make(0, { pos: { x: 0, y: 0, z: Math.min(t, 1) * 12 }, ...(t > 1 ? { dents: [{ x: 0.5, z: 2.4, deep: 0.5 }] } : {}), ...more }), // prettier-ignore
     make(5, { pos: { x: 5, y: 0, z: t * 8 }, color: 1 }),
   ];
   let n = 0;
@@ -187,6 +190,37 @@ describe('cars on the C# springs of the Unity version', () => {
     const leaf = size('loose door');
     expect(leaf.max.z - leaf.min.z).toBeGreaterThan(1.1);
     expect(leaf.max.z - leaf.min.z).toBeLessThan(1.4);
+  });
+
+  test.each([
+    ['SUV', { police: true, suv: true }, 7],
+    ['ambulance', { ambulance: true, half: { x: 1.06, z: 2.95 } }, 7],
+    ['fire engine', { ambulance: true, engine: true, half: { x: 1.15, z: 3.6 } }, 5],
+  ])('the %s loses parts of its own size, from where it is told they are', async (_, more, last) => {
+    const names = ['bumper', 'bumper', 'hubcap', 'hubcap', 'hubcap', 'hubcap', 'door', 'door'];
+    for (let e = 0; e <= last; e++) {
+      elsewhere.cars!.clear();
+      [first, bumper, off] = [-1, e ? 0 : 2, e ? [[e, 2]] : []];
+      const { root } = await drive(1.6, () => 1 / 60, more);
+      const g = root.children.filter((o) => o.name === `loose ${names[e]}`);
+      expect(g, `part ${e}`).toHaveLength(1);
+      g[0]!.quaternion.identity();
+      g[0]!.position.set(0, 0, 0);
+      const box = new THREE.Box3().setFromObject(g[0]!);
+      const size = box.getSize(new THREE.Vector3());
+      const n = shapes[first]!;
+      // Half sizes: bumpers at 8 and 14, a cap's at 2, a door's at 23.
+      const at = e === 0 ? 8 : e === 1 ? 14 : 23;
+      const [x, y, z] = e > 1 && e < 6 ? [0.05, n[2]!, n[2]!] : [n[at]!, n[at + 1]!, n[at + 2]!];
+      const near = (is: number, half: number, by: number) => expect(Math.abs(is - half * 2), `part ${e} ${is} ${half * 2}`).toBeLessThan(by); // prettier-ignore
+      near(size.z, z, 0.3);
+      near(size.y, y, 0.3);
+      if (e < 2) near(size.x, x, 0.3);
+      // And its middle is where the C# turns it about.
+      const mid = box.getCenter(new THREE.Vector3());
+      expect(Math.abs(mid.y), `middle of ${e}`).toBeLessThan(0.15);
+      if (e > 1) expect(Math.abs(mid.z), `middle of ${e}`).toBeLessThan(0.15);
+    }
   });
 
   test('a game that stood still for a while goes on with the same cars, and with what hangs on them', async () => {
