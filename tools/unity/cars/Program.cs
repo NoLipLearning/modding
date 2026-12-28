@@ -299,9 +299,9 @@ public static class Program
 
         // The big ones (sizes as in bridge/carPieces.ts): front and rear bumper torn, a hubcap off, the ambulance's cab door open.
         foreach (var (name, come, sizes) in new (string, Action<Cars>, float[])[] {
-            ("the SUV", c => c.Come(0, 0.86, 1.45, -1.45, 0.68, 0.11, 0.95, 2.4, 7), new[] { 0.36f, 0.985f, 0.2f, 1.45f, -1.45f, 0, 0.67f, 2.46f, 0.4f, 0.25f, 0.04f, 0, 0.45f, -2.36f, 0.75f, 0.08f, 0.04f, 0.93f, 0.62f, 0.85f, -0.005f, 0.45f, -0.575f, 0.05f, 0.71f, 0.58f }),
-            ("the ambulance", c => c.Come(0, 0.9, 1.9, -1.9, 0.95, 0.1, 1.06, 2.95, 7), new[] { 0.4f, 1.045f, 0.25f, 2, -1.72f, 0, 0.52f, 2.89f, 1, 0.12f, 0.07f, 0, 0.37f, -2.87f, 1, 0.04f, 0.1f, 0.98f, 1.34f, 1.47f, -0.03f, 0, -0.385f, 0.05f, 0.7f, 0.385f }),
-            ("the fire engine", c => c.Come(0, 1, 2.3, -2.3, 1.15, 0.09, 1.15, 3.6, 3), new[] { 0.5f, 1.125f, 0.31f, 2.2f, -1.95f, 0, 0.62f, 3.5f, 1.12f, 0.15f, 0.13f, 0, 0.45f, -3.44f, 1.1f, 0.06f, 0.17f, 0.98f, 1.34f, 1.47f, -0.03f, 0, -0.385f, 0.05f, 0.7f, 0.385f }) })
+            ("the SUV", c => c.Come(0, 0.86, 1.45, -1.45, 0.68, 0.11, 0.95, 2.4, 7), new[] { 0.36f, 0.985f, 0.2f, 1.45f, -1.45f, 0, 0.67f, 2.46f, 0.4f, 0.25f, 0.04f, 0, 0.45f, -2.36f, 0.75f, 0.08f, 0.04f, 0.93f, 0.62f, 0.85f, -0.005f, 0.45f, -0.575f, 0.05f, 0.71f, 0.58f, 0.24f, 0.2f, 0.2f }),
+            ("the ambulance", c => c.Come(0, 0.9, 1.9, -1.9, 0.95, 0.1, 1.06, 2.95, 7), new[] { 0.4f, 1.045f, 0.25f, 2, -1.72f, 0, 0.52f, 2.89f, 1, 0.12f, 0.07f, 0, 0.37f, -2.87f, 1, 0.04f, 0.1f, 0.98f, 1.34f, 1.47f, -0.03f, 0, -0.385f, 0.05f, 0.7f, 0.385f, 0.27f, 0.24f, 0.34f }),
+            ("the fire engine", c => c.Come(0, 1, 2.3, -2.3, 1.15, 0.09, 1.15, 3.6, 3), new[] { 0.5f, 1.125f, 0.31f, 2.2f, -1.95f, 0, 0.62f, 3.5f, 1.12f, 0.15f, 0.13f, 0, 0.45f, -3.44f, 1.1f, 0.06f, 0.17f, 0.98f, 1.34f, 1.47f, -0.03f, 0, -0.385f, 0.05f, 0.7f, 0.385f, 0.34f, 0.3f, 0.48f }) })
         {
             var (lng, wide) = (name == "the SUV" ? 2.4 : name == "the ambulance" ? 2.95 : 3.6, name == "the SUV" ? 0.95 : name == "the ambulance" ? 1.06 : 1.15);
             float LowOf(float[] o, int e)
@@ -339,6 +339,72 @@ public static class Program
             }
         }
 
+        // Kerbs, flat tyres and skid marks.
+        {
+            const int W = 3 + Cars.Parts * 8;
+            // Across a kerb at 1.5, 5 and 14 m/s, square on.
+            foreach (var v in new[] { 1.5f, 5, 14 })
+            {
+                var c = Fresh();
+                c.Kerbs(new[] { -20f, 20, 9.9f, 10.1f });
+                f = Drive(c, 400, i => (0, i * v * Tick, 0));
+                var up = f.Max(o => o[W]);
+                Must(up is > 0.045f and < 0.12f && f[^1][W] == 0 && f[^1][W + 8] == 0, $"a kerb at {v} m/s lifts a wheel {up * 100:0.0} cm, and it comes down again");
+                Must(f.Max(o => Math.Abs(o[0])) is > 0.004f and < 0.13f, $"   the car goes up and down {f.Max(o => Math.Abs(o[0])) * 100:0.0} cm, tips {Deg(f.Max(o => Math.Abs(o[1]))):0.0} degrees");
+            }
+            {
+                var c = Fresh();
+                c.Kerbs(new[] { 0.9f, 1.1f, -20, 20 });
+                f = Drive(c, 60, _ => (0, 0, 0));
+                Must(f.All(o => o[W] == 0), "a car parked along a kerb stands level");
+                c = Fresh();
+                c.Kerbs(new[] { -20f, 20, 1.35f, 1.55f });
+                f = Drive(c, 60, _ => (0, 0, 0));
+                Must(f.All(o => Math.Abs(o[W] - 0.05f) < 0.001f), "one that stands on a kerb stands on it, from the first picture on");
+            }
+            // The front left one goes flat at 1 s, at 6 m/s.
+            {
+                var c = Fresh();
+                f = Drive(c, 300, i => (0, i * 6 * Tick, 0), i => { if (i == 30) c.Tyres(0, 1, 0); if (i == 270) c.Tyres(0, 0, 0); });
+                Must(f[29][W + 2] == 0 && f[40][W + 2] > 1 && f.Take(270).All(o => o[W + 4 + 2] == 0), "one flat tyre, and only that one");
+                Must(Math.Abs(f[50][W + 1] + 0.1f) < 0.015f && Math.Abs(f[260][W + 1] + 0.12f) < 0.002f, $"   it goes down {-f[50][W + 1] * 100:0.0} cm, on the bare rim {-f[260][W + 1] * 100:0.0}");
+                Must(f[260][2] < -0.015f && f[260][1] > 0.01f && f[260][0] < -0.01f, $"   and the car hangs over that corner: roll {Deg(f[260][2]):0.0}, nose down {Deg(f[260][1]):0.0} degrees, {f[260][0] * 100:0.0} cm");
+                Must(Math.Abs(f[^1][2]) < 0.004f && f[^1][W + 1] == 0, "   mended, it stands straight again");
+                var late = Fresh();
+                late.Tyres(0, 1, 0);
+                var o = Drive(late, 1, _ => (0, 0, 0))[0];
+                Must(Math.Abs(o[W + 1] + 0.1f) < 0.001f, "   who comes later sees it down at once");
+            }
+            // Braking hard leaves four marks, the front ones darker; driving on, turning gently and stopping gently none.
+            {
+                var c = Fresh();
+                Drive(c, 90, Straight(_ => 15));
+                Must(c.Marks().Count == 0, "driving leaves nothing on the road");
+                c = Fresh();
+                Drive(c, 150, Straight(t => Math.Max(0, 15 - 5 * t)));
+                Must(c.Marks().Count == 0, "nor does an ordinary stop");
+                c = Fresh();
+                var (m, dark) = (new List<float>(), new float[2]);
+                var way = Straight(t => t < 1 ? 18 : Math.Max(0, 18 - 14 * (t - 1)));
+                Drive(c, 120, way, i =>
+                {
+                    var now = c.Marks();
+                    for (var n = 0; n < now.Count; n += 6) dark[now[n + 1] > way(i).Item2 ? 0 : 1] += now[n + 4];
+                    m.AddRange(now);
+                });
+                Must(m.Count >= 6 * 40 && dark[0] > dark[1] * 1.5f, $"a hard one does: {m.Count / 6} strips, front {dark[0]:0.0} dark, rear {dark[1]:0.0}");
+                Must(Enumerable.Range(0, m.Count / 6).All(i => Math.Abs(m[i * 6 + 1] - m[i * 6 + 3]) is > 0 and < 0.7f), "   each a tick long");
+                c = Fresh();
+                Drive(c, 60, Straight(_ => 10), i => { if (i == 30) c.Tyres(0, 0, 1); });
+                m = c.Marks();
+                Must(m.Count > 0 && Enumerable.Range(0, m.Count / 6).All(i => Math.Min(m[i * 6 + 1], m[i * 6 + 3]) < 0.4f * 60 && m[i * 6 + 5] == 0.2f), "sliding rear tyres leave theirs");
+                c = Fresh();
+                Drive(c, 60, Straight(_ => 6), i => { if (i == 0) c.Tyres(0, 0, 2); });
+                m = c.Marks();
+                Must(m.Count > 0 && Enumerable.Range(0, m.Count / 6).All(i => m[i * 6 + 4] == -1), "and on a lawn they are ruts");
+            }
+        }
+
         // Somebody who joins later: the old dents say what is off, a friend's computer says where it is.
         {
             var (c, late) = (Fresh(), Fresh());
@@ -347,14 +413,14 @@ public static class Program
             late.Hurt(0, 0.95, 0.4, 0.8, true);
             var o = Drive(late, 1, _ => (0, 10, 0))[0];
             Must(Enumerable.Range(0, Cars.Parts).All(i => o[3 + i * 8] == (f[^1][3 + i * 8] > 0 ? 3 : 0)), "who joins late first sees everything that came off gone");
-            var kept = new float[Cars.Parts * Cars.Kept];
+            var kept = new float[Cars.All];
             c.Keep(0, kept);
             late.Put(0, kept);
             var there = Drive(late, 60, _ => (0, 10, 0))[^1];
             var stays = Drive(c, 60, _ => (0, 10, 0))[^1];
             var off = Enumerable.Range(3, Cars.Parts * 8).Max(i => Math.Abs(there[i] - stays[i]));
             Must(off < 0.03f, $"   and then where it lies and hangs ({off * 100:0.0} cm)");
-            late.Put(0, new float[Cars.Parts * Cars.Kept].Select(_ => 2f).ToArray());
+            late.Put(0, new float[Cars.All].Select(_ => 2f).ToArray());
             Drive(late, 30, _ => (0, 10, 0));
             Must(true, "   nonsense from there does no harm");
         }
@@ -456,8 +522,11 @@ public static class Program
             case "Seat": back = cars.Seat((int)N(0), (int)N(1)).ToString("R"); break;
             case "Loose": var l = new List<float>(); cars.Loose(l); back = string.Join(",", l.Select(x => x.ToString("R"))); break;
             case "Under": cars.Under(lists[0]); break;
-            case "Keep": var kept = new float[Cars.Parts * Cars.Kept]; cars.Keep((int)N(0), kept); back = string.Join(",", kept.Select(x => x.ToString("R"))); break;
+            case "Keep": var kept = new float[Cars.All]; cars.Keep((int)N(0), kept); back = string.Join(",", kept.Select(x => x.ToString("R"))); break;
             case "Put": cars.Put((int)N(0), lists[1]); break;
+            case "Kerbs": cars.Kerbs(lists.Length > 0 ? lists[0] : new float[0]); break;
+            case "Tyres": cars.Tyres((int)N(0), (int)N(1), (int)N(2)); break;
+            case "Marks": back = string.Join(",", cars.Marks().Select(x => x.ToString("R"))); break;
             case "Told": back = cars.Told; break;
         }
         return back;

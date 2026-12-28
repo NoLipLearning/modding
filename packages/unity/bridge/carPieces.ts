@@ -22,6 +22,11 @@ export type Pieces = {
   hinge: Three;
   middle: Three;
   leaf: Three;
+  /** Its rims, and how wide a mark its tyres leave (front, rear). */
+  rim: number;
+  tread: readonly [number, number];
+  /** What a tyre is made of. */
+  tyre: ReadonlySet<string>;
 };
 const CAR: Pieces = {
   hub: 0.34,
@@ -34,6 +39,9 @@ const CAR: Pieces = {
   hinge: [0.93, 0.62, 0.85],
   middle: [-0.005, 0.23, -0.575],
   leaf: [0.05, 0.49, 0.58],
+  rim: 0.22,
+  tread: [0.2, 0.2],
+  tyre: new Set(['rubber']),
 };
 /** In front its push bar, behind the strip under the tailgate; a black star with a bright middle on each wheel. */
 const SUV: Pieces = {
@@ -46,6 +54,7 @@ const SUV: Pieces = {
   // (Its window goes up higher.)
   middle: [-0.005, 0.45, -0.575],
   leaf: [0.05, 0.71, 0.58],
+  rim: 0.24,
 };
 /** Behind, the step. */
 const AMBULANCE: Pieces = {
@@ -59,6 +68,9 @@ const AMBULANCE: Pieces = {
   hinge: [0.98, 1.34, 1.47],
   middle: [-0.03, 0, -0.385],
   leaf: [0.05, 0.7, 0.385],
+  rim: 0.27,
+  tread: [0.24, 0.34],
+  tyre: new Set(['rubber', 'trim']),
 };
 /** In front the tray with the hose in it. Its doors stay shut: they are painted on. */
 const ENGINE: Pieces = {
@@ -69,6 +81,8 @@ const ENGINE: Pieces = {
   wheel: [2.2, -1.95],
   beam: [[0, 0.62, 3.5], [0, 0.45, -3.44]], // prettier-ignore
   bar: [[1.12, 0.15, 0.13], [1.1, 0.06, 0.17]], // prettier-ignore
+  rim: 0.34,
+  tread: [0.3, 0.48],
 };
 export const pieces = (c: { engine?: unknown; ambulance?: unknown; suv?: unknown }): Pieces =>
   c.engine ? ENGINE : c.ambulance ? AMBULANCE : c.suv ? SUV : CAR;
@@ -77,12 +91,13 @@ export const sizes = (p: Pieces): Float32Array =>
     ...[p.hub, p.face, p.cap, ...p.wheel],
     ...[...p.beam[0], ...p.bar[0], ...p.beam[1], ...p.bar[1]],
     ...[...p.hinge, ...p.middle, ...p.leaf],
+    ...[p.rim, ...p.tread],
   ]);
 /** What a mesh of a car is made of: an ambulance and a fire engine have it in its name. */
-const stuff = (o: THREE.Object3D) => (o.userData.part as string | undefined) ?? o.name.split(':')[1] ?? '';
+export const stuff = (o: THREE.Object3D) => (o.userData.part as string | undefined) ?? o.name.split(':')[1] ?? '';
 
 /** The half of a shape that is in front (`end` 1) or behind (-1), or on the left (1) or right (-1) by `x`; null if there is none. */
-function half(geo: THREE.BufferGeometry, end: number, by: 'x' | 'z' = 'z'): THREE.BufferGeometry | null {
+export function half(geo: THREE.BufferGeometry, end: number, by: 'x' | 'z' = 'z'): THREE.BufferGeometry | null {
   const all = geo.index ? geo.toNonIndexed() : geo;
   const pos = all.getAttribute('position');
   const at = (i: number) => (by === 'x' ? pos.getX(i) : pos.getZ(i));
