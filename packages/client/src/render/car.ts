@@ -215,6 +215,8 @@ function addParts(
     const glass = isGlass(part);
     const me = new THREE.Mesh(glass ? geo.clone() : geo, m);
     me.userData.part = part;
+    // (Which front door it belongs to: the one on the car's left, or on its right.)
+    if (/^[LR]:/.test(k)) me.userData.door = k[0] === 'R' ? 1 : -1;
     me.castShadow = CASTS.has(part);
     me.receiveShadow = true;
     into.add(me);
@@ -230,10 +232,11 @@ const decalPlane = (
   z: number,
   parent: THREE.Object3D,
   ry: number,
-): void => {
+): THREE.Mesh => {
   const p = mesh(new THREE.PlaneGeometry(w, h), m, { x, y, z }, parent, false);
   p.rotation.y = ry;
   p.receiveShadow = false;
+  return p;
 };
 
 /**
@@ -436,9 +439,8 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
     // Door lettering, and the unit number on the roof and the trunk.
     const sx = [-1, 1] as const;
     for (const s of sx) {
-      if (s < 0) decalPlane(1.02, 0.51, lv!.decal.front, -0.951, 0.66, DOOR_PIVOT.z - 0.575, g, -Math.PI / 2);
-      else if (!p.door)
-        decalPlane(1.02, 0.51, lv!.decal.front, 0.951, 0.66, DOOR_PIVOT.z - 0.575, g, Math.PI / 2);
+      if (s < 0 || !p.door)
+        decalPlane(1.02, 0.51, lv!.decal.front, s * 0.951, 0.66, DOOR_PIVOT.z - 0.575, g, (s * Math.PI) / 2).userData.door = s; // prettier-ignore
       if (!suv || s > 0) decalPlane(0.9, 0.45, lv!.decal.rear, s * 0.951, 0.66, -0.81, g, (s * Math.PI) / 2);
     }
     const unit = String(parseInt(/\d+/.exec(plate)?.[0] ?? '12', 10) || 12);

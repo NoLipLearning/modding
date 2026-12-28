@@ -13,8 +13,16 @@ if (!globalThis.OLD) {
     return x.responseText;
   };
   const cars = {};
-  for (const n of ['Room', 'Come', 'Go', 'Hurt', 'Next']) cars[n] = (...a) => void ask(n, ...a);
+  for (const n of ['Room', 'Come', 'Go', 'Hurt', 'Next', 'Under', 'Put'])
+    cars[n] = (...a) => void ask(n, ...a);
   cars.Sits = (id, k, to) => to.set(ask('Sits', id, k).split(',').map(Number));
+  for (const n of ['Loose', 'Keep'])
+    cars[n] = (...a) => {
+      const to = a.pop();
+      const back = ask(n, ...a).split(',').filter(Boolean).map(Number); // prettier-ignore
+      to.set(back);
+      return back.length / 2;
+    };
   cars.Seat = (id, end) => +ask('Seat', id, end);
   (globalThis.hosts ??= {}).cars = cars;
   const { springs } = await import(at('packages/unity/bridge/cars.ts'));
