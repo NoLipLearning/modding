@@ -2,6 +2,7 @@
  * What play.ts needs from a web page beyond page.ts: keys and a mouse, clocks that really ring, and content.ts's list
  * of files. page.ts stands still where nobody asked for more; this file goes over it, so it has to be imported first.
  */
+import { filmed } from './record';
 import { Canvas, clock } from './page';
 
 type Any = Record<string, unknown>;
@@ -73,6 +74,7 @@ Object.assign(g, {
 
 // ---- The page, the window and the picture you click on. ----
 export const screen = Object.assign(new Canvas(), ears(), {
+  captureStream: filmed,
   requestPointerLock() {
     page.pointerLockElement = screen;
     page.dispatchEvent({ type: 'pointerlockchange' });

@@ -4,6 +4,7 @@
  * Unity's side is `globalThis.hosts.sound`; without one there is no sound card and the game stays silent, as it does
  * in a browser before the first click. This file has to be imported after web.ts and before the game's own code.
  */
+import { track } from './record';
 import './page';
 import { initAudio, setScene, setVolumes, type Scene } from '../../client/src/audio/sfx';
 import type { Settings } from '../../client/src/settings';
@@ -27,7 +28,7 @@ type Host = {
   /** Sounds that have finished since the last picture. */
   Ended(to: Float64Array): number;
 };
-const g = globalThis as unknown as { hosts?: { sound?: Host }; fetch: unknown; console: Console };
+const g = globalThis as unknown as { hosts?: { sound?: Host }; fetch: unknown; console: Console; MediaStream: new (t: object[]) => object };
 
 /** Every order, by number. The same list is in Assets/Scripts/Sound/Mixer.cs. */
 // prettier-ignore
@@ -35,7 +36,7 @@ const Do = {
   make: 1, join: 2, bend: 3, part: 4, leave: 5, sound: 6, start: 7, stop: 8, loop: 9, kind: 10, curve: 11, drop: 12,
   forget: 13, value: 19, set: 20, linear: 21, steep: 22, toward: 23, follow: 24, cancel: 25, place: 30, line: 31,
 } as const;
-const KINDS = ['speakers', 'ears', 'gain', 'source', 'tone', 'filter', 'panner', 'shaper', 'squeeze', 'room', 'line'];
+const KINDS = ['speakers', 'ears', 'gain', 'source', 'tone', 'filter', 'panner', 'shaper', 'squeeze', 'room', 'line', 'tape'];
 let orders: number[] = [];
 let now = 0;
 let late = 0;
@@ -350,6 +351,8 @@ class Context {
   createWaveShaper = () => new Shaper(this, 'shaper');
   createDynamicsCompressor = () => new Squeeze(this, 'squeeze');
   createConvolver = () => new Room(this, 'room');
+  /** What the films hear. Everything that goes in is on every film. */
+  createMediaStreamDestination = () => Object.assign(new Node(this, 'tape'), { stream: new g.MediaStream([track('audio')]) });
   /** A friend's voice (bridge/voice.ts), by the number Unity knows it by; a microphone has none and stays silent. */
   createMediaStreamSource(from: { line?: number }) {
     const n = new Node(this, 'line');

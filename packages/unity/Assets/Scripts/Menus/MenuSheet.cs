@@ -139,14 +139,28 @@ namespace PaidLeave
             try
             {
                 Directory.CreateDirectory(Downloads);
-                name = string.Join("-", name.Split(Path.GetInvalidFileNameChars()));
-                var (first, last) = (Path.GetFileNameWithoutExtension(name), Path.GetExtension(name));
-                var to = Path.Combine(Downloads, name);
-                for (var n = 1; System.IO.File.Exists(to); n++) to = Path.Combine(Downloads, $"{first} ({n}){last}");
-                System.IO.File.WriteAllText(to, text);
+                System.IO.File.WriteAllText(Free(name), text);
                 return true;
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+        }
+        public bool Keep(string name, string path)
+        {
+            try
+            {
+                Directory.CreateDirectory(Downloads);
+                System.IO.File.Copy(path, Free(name));
+                return true;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+        }
+        string Free(string name)
+        {
+            name = string.Join("-", name.Split(Path.GetInvalidFileNameChars()));
+            var (first, last) = (Path.GetFileNameWithoutExtension(name), Path.GetExtension(name));
+            var to = Path.Combine(Downloads, name);
+            for (var n = 1; System.IO.File.Exists(to); n++) to = Path.Combine(Downloads, $"{first} ({n}){last}");
+            return to;
         }
         bool asking;
         public void Pick()

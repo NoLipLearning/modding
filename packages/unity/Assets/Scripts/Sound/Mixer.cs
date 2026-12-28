@@ -43,6 +43,10 @@ namespace PaidLeave
         public void Unwire(int id) { lock (wires) wires.Remove(id); }
         readonly Dictionary<int, Wire> wires = new Dictionary<int, Wire>();
 
+        /// What the films hear (Tapes.cs), 128 samples at a time, on the sound card's thread.
+        public Action<float[], float[]> Taped;
+        readonly List<Tap> taps = new List<Tap>();
+
         public void Post(double[] orders) { lock (post) post.Enqueue(orders); }
 
         public int Ended(double[] to)
@@ -81,6 +85,7 @@ namespace PaidLeave
                     try { Do(o); } catch (Exception e) { Log("sound orders: " + e); }
                 }
             master.Pull();
+            for (var i = 0; i < taps.Count; i++) taps[i].Pull();
             for (var i = going.Count - 1; i >= 0; i--)
             {
                 // Also what is joined to nothing has to come to its end.
@@ -107,6 +112,7 @@ namespace PaidLeave
                 case 8: return new Squeeze(this);
                 case 9: return new Room(this);
                 case 10: return new Line(this);
+                case 11: { var t = new Tap(this); taps.Add(t); return t; }
                 default: throw new ArgumentException("no part " + kind);
             }
         }

@@ -71,7 +71,7 @@ namespace PaidLeave
             // A film starts from an empty save, and leaves the player's own alone.
             store = new StoreUnity(js, alone ? Path.Combine(Application.temporaryCachePath, "film " + Guid.NewGuid()) : null);
             net = new NetUnity(js, alone);
-            menus = new MenusUnity(js);
+            menus = new MenusUnity(js, alone ? Path.Combine(Application.temporaryCachePath, "downloads") : null);
             hud = new HudUnity(js);
             side = new Side(Rules.Text("side.js"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("side", side);
@@ -80,6 +80,8 @@ namespace PaidLeave
             sound = SoundUnity.On(eye.gameObject, js, filming);
             // Nobody listens to a check, and it may run at night.
             if (alone) AudioListener.volume = 0;
+            var tapes = Eye.Tapes = new Tapes(sound.Mixer, Path.Combine(Application.temporaryCachePath, "films"));
+            ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("tapes", tapes);
             friends = new VoiceUnity(js, sound.Mixer, eye.transform, alone);
             js.Execute("game.js", Rules.Text("game.js"));
             stage.Begin();
@@ -257,6 +259,7 @@ namespace PaidLeave
 
         void OnDestroy()
         {
+            Eye.Shut();
             ear?.Dispose();
             side?.Dispose();
             menus?.Dispose();

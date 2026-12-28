@@ -87,4 +87,14 @@ three to five seconds on the cloud machine: the town and its people are built th
 - The mic hears the game's own loudspeakers: a browser takes that echo away, Unity does not. Headphones are better.
 - Always listening (voice commands) and the browser's own speech service are left out: both are Google's, through Chrome.
 - The mic test in the settings works. In the browser it does nothing, because the button in the co-op room has the same name.
-- Saving a clip as a video and bug reports with a clip are not there. The buttons are.
+- Sharing a clip as a video is not there. The button is.
+
+## Filming the game
+
+`bridge/record.ts` is the `MediaRecorder` the browser game asks for (the last seconds for a bug report, "Record video", acted scenes). Unity's
+side is `Assets/Scripts/Tape`: `Eye.cs` takes the finished picture from the graphics card without anybody waiting for it, `Tapes.cs` puts
+picture and sound on one clock and writes them on a thread of its own, `FilmMac.cs` and `FilmWindows.cs` use the encoder the computer has
+(AVAssetWriter, Media Foundation), so there is nothing to ship and nothing to license. A film is always an MP4 of 1280 x 720.
+
+Check: `--live --story=tools/unity/stories/film.js` films a call with shots in it; `look.sh` shows the film and `sync.py` says when it flashes and
+when it bangs (0.04 s apart on the Mac). A check saves to a folder of its own, never to the player's Downloads.

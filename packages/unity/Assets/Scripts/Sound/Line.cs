@@ -50,6 +50,19 @@ namespace PaidLeave
         }
     }
 
+    /// Where the films listen in: it leads nowhere else.
+    public sealed class Tap : Part
+    {
+        public Tap(Mixer mixer) : base(mixer) { }
+        static readonly float[] nothing = new float[N];
+        protected override void Turn()
+        {
+            if (Mixer.Taped is { } to) to(InSilent ? nothing : InL, InSilent ? nothing : InWide == 2 ? InR : InL);
+        }
+        // The recorder may want it again.
+        protected override bool Finished => false;
+    }
+
     /// The end of a wire in the mix.
     public sealed class Line : Part
     {

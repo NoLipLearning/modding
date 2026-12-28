@@ -2,11 +2,15 @@
  * The rest of a web page that the browser game leans on besides its elements (dom.ts): addresses, files, the clipboard.
  * Import it before web.ts, which has emptier ones for whoever does without a page.
  */
+import { FilmBlob } from '../record';
+
 type Any = Record<string, unknown>;
 const g = globalThis as unknown as Any;
 type Host = {
   Copy(text: string): void;
   Paste(): string;
+  /** Puts a file made here with what the player downloads. */
+  Keep?(name: string, path: string): boolean;
   /** Keeps this with what the player downloads. False: it could not. */
   Save?(name: string, text: string): boolean;
   /** Asks the player for a file. What is in it comes later, through `picked`. */
@@ -80,13 +84,20 @@ export class Text {
   }
   text = async (): Promise<string> => this.parts.join('');
 }
-g.Blob ??= Text;
+/** A page puts what it recorded in a blob of its own; one film stays that film. */
+g.Blob ??= class extends Text {
+  constructor(parts: unknown[], how?: { type?: string }) {
+    super(parts, how);
+    if (parts[0] instanceof FilmBlob) return parts[0] as unknown as this;
+  }
+};
 const given = new Map<string, Blob>();
 let blobs = 0;
 /** A link with a `download` was pressed. */
 export async function download(url: string, name: string): Promise<void> {
   const what = given.get(url);
-  if (what) host()?.Save?.(name, await what.text());
+  if ((what as unknown) instanceof FilmBlob) host()?.Keep?.(name, (what as unknown as FilmBlob).path);
+  else if (what) host()?.Save?.(name, await what.text());
 }
 
 // An invite is a link to the online game: whoever gets it can play in a browser at once.

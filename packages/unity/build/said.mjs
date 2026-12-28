@@ -44,6 +44,13 @@ const FILES = {
     ["THIS BROWSER CAN'T HEAR YOU: use T / the wheel (Chrome or Edge can)", 'THE LISTENER DOES NOT WORK HERE: use T / the wheel'],
     ['getting the listener ready ${m.loading}%  (once only; T / the wheel work meanwhile)', 'getting the listener ready (T / the wheel work meanwhile)'],
   ],
+  'video/export.ts': [
+    [],
+    ["['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']", "['video/mp4']"],
+    ["{ type: 'video/webm' }", "{ type: 'video/mp4' }"],
+    ["?? 'video/webm'", "?? 'video/mp4'"],
+    ['paid-leave-pd-video.webm', 'paid-leave-pd-video.mp4'],
+  ],
   'settings.ts': [[], ['voiceCommands: raw.voiceCommands === true', 'voiceCommands: false']],
 }; // prettier-ignore
 
