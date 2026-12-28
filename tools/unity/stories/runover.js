@@ -2,7 +2,7 @@
 // A car runs somebody over, seen from beside the road: --story=tools/unity/stories/runover.js --film=<folder>, once as it is and
 // once with --old-bodies. `how` may go in front of this file: { who: 'suspect', 'walker' or 'officer', speed: m/s, off: m off the middle }.
 (() => {
-  const want = { who: 'suspect', speed: 11, off: 0.15, ...globalThis.how };
+  const want = { who: 'suspect', speed: 11, off: 0.15, n: 3, ...globalThis.how };
   const host = () => game.test.app().host;
   const w = () => host().world();
   // The ball field of the patrol map, with nothing to run into; a suspect needs a call.
@@ -13,7 +13,7 @@
   let hash = false;
   let car = null;
   const them = () =>
-    want.who === 'suspect' ? w().driver : want.who === 'officer' ? w().officer : w().walkers[0];
+    want.who === 'suspect' ? w().driver : want.who === 'officer' ? w().officer : w().walkers[want.n];
   const struck = () => w().events.find((e) => e.type === 'carHit' && e.kind === 'hit');
   const aside = () => {
     const c = game.test.app().views?.camera;
@@ -63,7 +63,7 @@
     if (hit < 0) {
       if (struck()) return ((hit = now), `HIT ${want.who} at ${t.toFixed(2)} ${JSON.stringify(struck())}`);
       if (t > 8) return 'done';
-      if (t < 1.5) {
+      if (Math.hypot(car.pos.x - at.x, car.pos.z - at.z) > 4) {
         Object.assign(p.pos, { x: at.x + want.off, z: at.z });
         p.yaw = Math.PI / 2;
         if (want.who === 'suspect') Object.assign(p, { state: 'standing', compliance: 60, t: 0 });

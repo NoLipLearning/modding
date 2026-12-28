@@ -63,6 +63,24 @@ namespace PaidLeave
             physics = scene.GetPhysicsScene();
             PhysicsMaterial Made(float grip, float bounce) => new() { dynamicFriction = grip, staticFriction = grip * 1.1f, bounciness = bounce, frictionCombine = PhysicsMaterialCombine.Average, bounceCombine = PhysicsMaterialCombine.Maximum };
             (cloth, hard, slick) = (Made(0.75f, 0), Made(0.45f, 0.25f), Made(0.35f, 0.1f));
+            Warm();
+        }
+
+        /// Everything once, out of sight: the first time takes some 40 ms, and that would be in the middle of the first crash.
+        void Warm()
+        {
+            var up = new float[45];
+            // Head, neck and hips, then per side a shoulder, elbow and hand and a hip, knee and foot.
+            var (x, y) = (new[] { 0, 0, 0, .2f, .3f, .3f, -.2f, -.3f, -.3f, .1f, .1f, .1f, -.1f, -.1f, -.1f }, new[] { 1.6f, 1.3f, .8f, 1.25f, 1, .75f, 1.25f, 1, .75f, .75f, .4f, .1f, .75f, .4f, .1f });
+            for (var i = 0; i < 15; i++) (up[i * 3], up[i * 3 + 1]) = (x[i], y[i]);
+            Shape(0, new float[] { 2, 0.2f, 2, 0.9f, 1, 1, 0.7f, 1.8f, -1, 1.8f, -1.5f, 1, -2, 0.2f }, 0.9, 0.7);
+            Cars(new float[] { 0, 0, 0, 3, 0 });
+            Throw(0, up, up, 1 / 30d);
+            Want(0, up, 0.5);
+            for (var i = 0; i < 3; i++) Step();
+            Clear();
+            Free(0);
+            (spent, worst, made, behind, steps, pictures, thrown) = (0, 0, 0, 0, 0, 0, 0);
         }
 
         public void Dispose()
@@ -71,7 +89,7 @@ namespace PaidLeave
         }
 
         static Vector3 V(float[] f, int i) => new(-f[i], f[i + 1], f[i + 2]);
-        static float[] Read(object a) => ((ITypedArray<float>)a).ToArray();
+        static float[] Read(object a) => a as float[] ?? ((ITypedArray<float>)a).ToArray();
 
         GameObject New(string name, Transform under = null)
         {
