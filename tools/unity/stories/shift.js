@@ -1,3 +1,4 @@
+/* global game, document */
 // A patrol shift from the first radio line to the report and its video: get in the car, drive, take a call, end it.
 // Run by the finished Unity game: --story=tools/unity/stories/shift.js --film=<folder>
 (() => {
@@ -36,8 +37,9 @@
   then(0.1, () => (game.test.hands.key('KeyY', false), say({ call: shift().calls[0]?.state, speed: host().world().cars[0].speed, z: host().world().cars[0].pos.z })));
   take(1.5, '05-on-the-way');
   then(0.1, () => (game.test.press({ ...look(Math.PI), move: { x: 0, z: -1 } }), ''));
-  take(1, '06-braking');
-  then(2, () => (game.test.press({ ...look(Math.PI), interact: true }), ''));
+  take(0.7, '06-braking');
+  steps.push({ s: 0, until: () => Math.abs(host().world().cars[0].speed) < 0.3, f: () => (game.test.press(look(Math.PI)), '') });
+  then(1.2, () => (game.test.press({ ...look(Math.PI), interact: true }), ''));
   then(0.1, () => (game.test.press(look(Math.PI)), say({ seated: host().world().officer.seated })));
   take(0.6, '07-out');
   then(0.1, () => {
@@ -79,7 +81,7 @@
   globalThis.story = (now) => {
     at ??= now;
     if (n >= steps.length) return '';
-    if (now - at < steps[n].s) return '';
+    if (now - at < steps[n].s || steps[n].until?.() === false) return '';
     at = now;
     return String(steps[n++].f() ?? '');
   };

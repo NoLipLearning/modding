@@ -106,7 +106,7 @@ namespace PaidLeave
             {
                 replay = JObject.Parse(File.ReadAllText(tape));
                 seed = (int)replay["seed"];
-                if (film) film.asked = true;
+                if (film) film.asked = Arg("--moving") == null;
                 Door.InvokeMethod("film", (string)replay["call"], seed, true);
                 Door.InvokeMethod("press", (string)replay["press"][0]);
             }
@@ -173,7 +173,7 @@ namespace PaidLeave
                     if (Array.IndexOf(Environment.GetCommandLineArgs(), "--shining") >= 0) Debug.Log("SHINING " + now + "\n" + (string)Door.InvokeMethod("shining"));
                 }
             // The browser's pictures were taken with the sensor only just woken up; so are these.
-            LensFeature.Fresh = true;
+            if (!film || film.asked) LensFeature.Fresh = true;
             var all = (JArray)replay["press"];
             if (now < all.Count) { if (now > 0) Door.InvokeMethod("press", (string)all[now]); }
             else if (endedAt < 0) endedAt = clock - 2.9;
