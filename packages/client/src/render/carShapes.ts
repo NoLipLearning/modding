@@ -46,6 +46,11 @@ export const CABIN_FLOOR = 0.4;
 /** The front door's hinge, as the sim and the traffic stop expect it. */
 export const DOOR_PIVOT = new THREE.Vector3(0.93, 0.62, 0.85);
 export const doorPivot = (type: CarType): THREE.Vector3 => (type === 'workTruck' ? TRUCK_DOOR : DOOR_PIVOT);
+/**
+ * How far the stopped car's front door is drawn open, for the rules' `doorAngle`. They open it to 60 degrees, where
+ * whoever gets out stands in the middle of it: nearly all the time in 40 stops. At 89 degrees it is beside them.
+ */
+export const drawnDoor = (angle: number): number => angle * 1.48;
 export { SUV_REAR_DOOR };
 /** Where the B-pillar (and the front door's rear edge) is. */
 const BPILLAR = -0.3;
