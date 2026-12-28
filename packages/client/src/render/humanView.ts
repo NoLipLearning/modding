@@ -8,7 +8,7 @@ import { NO_BODY, type BodyFit } from './bodyFit';
 import { createCarry, inFist, penInLeft, type Carry, type WornOn } from './carryKit';
 import { createMateTools, type MateTools } from './worldTools';
 import * as THREE from 'three';
-import { wornCuffs } from './cuffKit';
+import { wornCuffs, type HalfOn } from './cuffKit';
 import { cigarette } from './smokes';
 import { bendClear, bendOut, FOOT_POINTS, HAND_POINTS, liftOut, lollOver, SHIN_POINTS } from './offFloor';
 import { createTip, deepIn, solidsBy, tipUp } from './offWalls';
@@ -98,7 +98,7 @@ export type HumanView = {
   /** A lit cigarette in the right hand. */
   smoke: THREE.Group;
   /** Handcuffs on the wrists, or off again. */
-  setCuffs(on: boolean): void;
+  setCuffs(on: boolean, half?: HalfOn): void;
   applyPose(p: readonly number[]): void;
   /** Like `applyPose`, but eased and brought to life on screen: walk, breathing, head tracking (see `life.ts`). */
   applyLivePose(p: readonly number[], f: LifeInput): void;
@@ -935,7 +935,11 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     knife,
     phone,
     smoke,
-    setCuffs: (on) => cuffs.set(on),
+    setCuffs(on, half) {
+      cuffs.set(on, half);
+      // The arms have moved since this picture's own update.
+      if (half) cuffs.update();
+    },
     headMount,
     pivots,
     bodyMeshes,

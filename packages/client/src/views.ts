@@ -55,6 +55,7 @@ import { judgeCollar } from './render/courtKit';
 import { createHumanView, NECK, type HumanColors, type HumanView } from './render/humanView';
 import type { LifeInput } from './render/life';
 import { dressPilot, pilotPose } from './render/fpvPilot';
+import { bentTo, holds, WALKER_ID } from './render/holds';
 import { drawOther, hurtArms, weaponOut } from './render/otherPeople';
 import { ACT_LONG, actOf, actPose, type OfficerAct } from './render/officerActs';
 import { createHitStars } from './render/hitStars';
@@ -454,6 +455,7 @@ function placeSuspect(
   // All of that together can ask for more than a neck has.
   const neck = h.pivots.neck;
   if (neck && !d.ragdoll) neck.rotation.y = clamp(neck.rotation.y, -NECK, NECK);
+  holds.body?.(Number(key.slice(1)), h, f, !d.ragdoll, !!d.cuffs);
 }
 
 /** For `applyLivePose`: the shaking that goes with it. */
@@ -699,7 +701,10 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       up && !o.weapon
         ? lifting.place(i, o.pos, f.t, levelData.doors, f.lifted, lastMoved(f.pieces))
         : undefined;
+    // Has hold of somebody, to put the cuffs on: drawn right behind them, bent down to their hands.
+    const on = up && !has ? holds.at?.(i, f) : undefined;
     if (has) h.root.position.set(has.x, h.root.position.y, has.z);
+    else if (on) h.root.position.set(on.x, h.root.position.y, on.z);
     const flying = up && fpvPilot(f.fpv, i) ? f.fpv : undefined;
     const hose = up && !!f.fireCrew?.held?.some((x) => x.oi === i);
     const bottle = up && !!o.bottle;
@@ -717,18 +722,23 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
             : up
               ? has
                 ? liftPose(officerPose(o), has.w, f.t, i)
-                : actPose(officerPose(o), plain, f.t)
+                : on
+                  ? bentTo(officerPose({ ...o, aimBlend: 0, crouch: false }), on)
+                  : actPose(officerPose(o), plain, f.t)
               : POSES.down,
       limp: o.body,
-      x: has?.x ?? o.pos.x,
-      z: has?.z ?? o.pos.z,
-      yaw: has ? o.yaw + Math.PI + wrapAngle(has.yaw - o.yaw - Math.PI) * has.w : o.yaw + Math.PI,
+      x: (has ?? on)?.x ?? o.pos.x,
+      z: (has ?? on)?.z ?? o.pos.z,
+      yaw: has
+        ? o.yaw + Math.PI + wrapAngle(has.yaw - o.yaw - Math.PI) * has.w
+        : (on?.yaw ?? o.yaw) + Math.PI,
       eyes: null,
-      armsHeld: up && (o.weapon !== 0 || hose || bottle || !!has),
+      armsHeld: up && (o.weapon !== 0 || hose || bottle || !!has || !!on),
       clasp: !!flying,
       face: up ? undefined : o.lying ? 'pain' : 'out',
       slot,
     });
+    if (on) holds.mate?.(i, h);
     // After the pose: the box goes where his hands are now.
     dressPilot(h, flying, f.t);
   };
@@ -1372,6 +1382,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           face: w.down || w.body ? lyingFace(walkerWho(i), f.t) : soreFace(walkerWho(i), f),
           slot: streetSlot(i, w.who ?? w.job),
         });
+        holds.body?.(WALKER_ID + i, h, f, !w.down && !w.body, !!w.cuffs);
       });
       // Traffic drivers sit in the driver's seat (same spot as the suspect's in the stopped sedan).
       const civCars = (f.cars ?? []).filter((c) => !c.police && !c.ambulance && !c.stopped);

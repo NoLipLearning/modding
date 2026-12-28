@@ -353,3 +353,19 @@ They run in `sfx.ts` and, through `synth`, in `raccoonSounds`, `fpvSound`, `swar
 `toolSounds`. What they do not cover, nearly all of it running loops: `setSqueal` (sliding tyres), `setEngine`, `setSiren` and the radio hiss (recordings exist for these three), `tripHum`, the ear ring,
 `carRadio`, `pieceMusic`, `soundZones` (hums, crickets, water in town: done, `TownSounds.cs`), and the fallback scream in `tasedScream` (never heard: recordings exist).
 The three reverb rooms are made from noise by the formula in `audio/reverb.ts`.
+
+# Hands (C#)
+
+An officer's hands on somebody being handcuffed, and that person's arms while he goes along with it or fights it. The rules still say how far it
+is (`cuffProg`) and how it ends; the drawing in the browser stays as it was.
+
+- `Assets/Scripts/Grip.cs`: the arms and hands themselves, no Unity types. `GripHost.cs`: its door (`hosts.grip`). `bridge/grip.ts`: lays it on the game's own
+  bodies, moves the officer's lens in behind the man, and gives the officer's hands their pose. The places it hooks into are in `client/src/render/holds.ts`.
+- `--old-hands` draws it as the browser does, to compare.
+- `WorldOpts.handsOn` (off): a kneeling suspect, or one with his hands up, turns his back for it (`sim/src/driver/turned.ts`). This one is a rule,
+  so both players in co-op must have it on. Without it the hands still work, from the front.
+- A loose body lying on its chest has its arms pulled back too. On its back only the officer's hands follow.
+- Without Unity: `node tools/unity/grip/film.mjs traffic-stop --mode comply --from 69.2 --for 2.2 --time day` films it in the browser with this very C# answering
+  (needs dotnet, `DOTNET=path`), `--before` leaves it off. After that build, `dotnet <temp>/grip/grip.dll check` cuffs people in every way and looks for faults,
+  `... speed <asked.txt>` says what a picture costs.
+- In Unity: `tools/unity/stories/cuff.js`.

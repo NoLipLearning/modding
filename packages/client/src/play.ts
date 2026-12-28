@@ -1,3 +1,4 @@
+import { holds } from './render/holds';
 import { raccoonChatter, raccoonEvent } from './audio/raccoonSounds';
 import { contextualAction } from './mic/conversation';
 import { createVoiceWarmer } from './audio/predict';
@@ -731,7 +732,8 @@ export function createPlay(d: PlayDeps) {
     if (gest && (w.t - gest.t > gestureDur(gest.id) || w.t < gest.t)) gest = null;
     if (!own.alive || own.seated) gest = null;
     if (w.officer.cuffProg > 0) {
-      next = cuffLook(w.officer.cuffProg, w.t);
+      next =
+        holds.hands?.(w.officers.indexOf(w.officer), d.views.camera) ?? cuffLook(w.officer.cuffProg, w.t);
       doing = 'cuff';
     } else if (bandage > 0) {
       next = bandageLook(bandage / BANDAGE_S, w.t);
@@ -755,7 +757,8 @@ export function createPlay(d: PlayDeps) {
       handsDoing = doing;
     }
     if (handsFrom) {
-      const k = (w.t - handsFrom.t) / HAND_OVER_S;
+      // Somebody about to be cuffed can be right in front of the lens: hands are out of his face at once.
+      const k = (w.t - handsFrom.t) / (doing === 'cuff' && holds.hands ? 0.07 : HAND_OVER_S);
       if (k >= 1 || k < 0 || !own.alive) handsFrom = null;
       else next = blendHands(handsFrom.hands, next, k);
     }
@@ -1867,6 +1870,8 @@ export function createPlay(d: PlayDeps) {
           cam.quaternion.multiply(camJolt.setFromEuler(camEuler.set(0, 0, DOWN_CAM_ROLL * fallK)));
         }
         tumble.apply(cam, lying ? own.body : undefined, f.t, d.settings.camFx);
+        // Hands on somebody's wrists: down behind them, close enough to reach.
+        if (own.alive && !own.seated) holds.lens?.(net ? net.me : w.officers.indexOf(w.officer), cam, f);
         // Out for the call: the bodycam feed switches to a partner's (plan O4). A click moves on.
         const meIdx = net ? net.me : w.officers.indexOf(w.officer);
         watching = isOut(own) && !w.mission.ended ? watchTarget(f, meIdx, watching, watchStep) : -1;
