@@ -154,6 +154,8 @@ export function createCapture() {
       ctx = null;
       stream = null;
       state = 'idle';
+      // Or the next test starts with what is left of a loud voice, and hears one in silence.
+      level = 0;
     },
   };
 }

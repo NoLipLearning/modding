@@ -24,6 +24,8 @@ export const save = (name, data) => writeFileSync(`${OUT}/${name}.json`, JSON.st
 
 export async function launch() {
   return chromium.launch({
+    // Another browser than the one Playwright brings, such as the Edge that is on every Windows PC.
+    executablePath: process.env.CHROME,
     args: [
       '--use-gl=angle',
       '--use-angle=swiftshader',

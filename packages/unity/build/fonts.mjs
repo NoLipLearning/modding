@@ -44,10 +44,16 @@ export function plain(woff) {
   return Buffer.concat(parts);
 }
 
+/** One of `FONTS` by its file's name, such as `barlow-500`. */
+export function letter(file) {
+  const { folder, weight } = FONTS.find((f) => f.file === file);
+  return plain(readFileSync(`${from}/${folder}/files/${folder}-latin-${weight}-normal.woff`));
+}
+
 /** Writes `barlow-500.<ext>` and so on, and `fonts.json`, which says what they are called. */
 export function writeFonts(to, ext = 'bytes') {
   mkdirSync(to, { recursive: true });
-  for (const f of FONTS) writeFileSync(`${to}/${f.file}.${ext}`, plain(readFileSync(`${from}/${f.folder}/files/${f.folder}-latin-${f.weight}-normal.woff`))); // prettier-ignore
+  for (const f of FONTS) writeFileSync(`${to}/${f.file}.${ext}`, letter(f.file));
   writeFileSync(
     `${to}/fonts.json`,
     JSON.stringify(FONTS.map(({ name, weight, file }) => ({ name, weight, file }))),

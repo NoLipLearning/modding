@@ -40,7 +40,7 @@ export async function films(to) {
   if (!make.length) return;
   const tool = ffmpeg();
   for (const [a, b, most] of make)
-    await promisify(execFile)(tool, ['-v', 'error', '-y', '-i', a, '-an', '-c:v', 'libvpx', '-crf', '8', '-b:v', most, '-g', '48', '-cpu-used', '2', '-threads', '8', '-pix_fmt', 'yuv420p', b]); // prettier-ignore
+    await promisify(execFile)(tool, ['-v', 'error', '-y', '-i', a, '-an', '-c:v', 'libvpx', '-crf', '8', '-b:v', most, '-g', '48', '-cpu-used', '2', '-threads', '8', '-pix_fmt', 'yuv420p', b], { windowsHide: true }); // prettier-ignore
   console.log(`${make.length} films are ready in ${to}`);
 }
 

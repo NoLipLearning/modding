@@ -70,14 +70,20 @@ const make = ([src, file, from, seconds]) =>
     const part = `${file}.part`;
     const cut = [...(from ? ['-ss', `${from}`] : []), ...(seconds ? ['-t', `${seconds + 0.05}`] : [])];
     const how = ['-vn', '-ac', '1', '-c:a', 'libvorbis', '-q:a', '5', '-f', 'ogg'];
-    execFile(ffmpeg, ['-v', 'error', '-y', '-threads', '1', ...cut, '-i', src, ...how, part], (e) => {
-      if (e) {
-        failed.push(`${src}: ${e.message}`);
-        rmSync(part, { force: true });
-      } else renameSync(part, file);
-      if (++done % 2000 === 0) console.log(`${done} of ${total}`);
-      ok();
-    });
+    // Without `windowsHide` every one of them can open a window of its own on Windows.
+    execFile(
+      ffmpeg,
+      ['-v', 'error', '-y', '-threads', '1', ...cut, '-i', src, ...how, part],
+      { windowsHide: true },
+      (e) => {
+        if (e) {
+          failed.push(`${src}: ${e.message}`);
+          rmSync(part, { force: true });
+        } else renameSync(part, file);
+        if (++done % 2000 === 0) console.log(`${done} of ${total}`);
+        ok();
+      },
+    );
   });
 await Promise.all(
   Array.from({ length: cpus().length }, async () => {

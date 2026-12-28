@@ -64,7 +64,7 @@ export const known = (l) =>
 
 /** A player in the engine Unity uses (Net.cs). */
 export async function unityPlayer(name, dotnet, args, port) {
-  const p = spawn(dotnet, args, { stdio: ['pipe', 'pipe', 'inherit'] });
+  const p = spawn(dotnet, args, { stdio: ['pipe', 'pipe', 'inherit'], windowsHide: true });
   const waiting = new Map();
   const errors = [];
   let n = 0;
@@ -111,12 +111,13 @@ export async function unityPlayer(name, dotnet, args, port) {
 /** The browser game's own page, served from here, in a real browser. */
 export async function web(root, out) {
   const at = 5191;
-  const vite = spawn('npx', ['vite', '--port', String(at), '--strictPort'], {
-    cwd: `${root}/packages/client`,
-    stdio: 'ignore',
-    detached: true,
-  });
-  const quit = () => process.kill(-vite.pid);
+  // By itself and not through npx, which Windows cannot start this way and which would have to be stopped as well.
+  const vite = spawn(
+    process.execPath,
+    [`${root}/node_modules/vite/bin/vite.js`, '--port', String(at), '--strictPort'],
+    { cwd: `${root}/packages/client`, stdio: 'ignore', windowsHide: true },
+  );
+  const quit = () => vite.kill();
   try {
     process.env.SCREENS_URL = `http://localhost:${at}`;
     process.env.SCREENS_OUT ??= out;

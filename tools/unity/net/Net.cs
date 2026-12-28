@@ -52,6 +52,10 @@ public static partial class Program
 
     public static int Main(string[] a)
     {
+        // By itself Windows uses the letters of an old console here, which has no "→".
+        var utf8 = new System.Text.UTF8Encoding(false);
+        Console.SetOut(new StreamWriter(Console.OpenStandardOutput(), utf8) { AutoFlush = true });
+        Console.SetIn(new StreamReader(Console.OpenStandardInput(), utf8));
         if (a[0] == "store") return StoreCheck.Run(a);
         using var js = new V8ScriptEngine();
         using var net = new Sockets();
