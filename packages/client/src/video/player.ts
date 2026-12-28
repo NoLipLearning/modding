@@ -46,7 +46,6 @@ import { createFireSound, WET_S, yellerName } from '../audio/fireSound';
 import { createPieceSounds } from '../audio/pieceSounds';
 import { raccoonChatter, raccoonEvent } from '../audio/raccoonSounds';
 import { sceneSound } from '../audio/sceneSound';
-import { muzzleOf } from '../render/worldLongGuns';
 import { callClock, isPhoneVoice, suspectSlot, siteLevel, type SimEvent, type Vec3 } from '@ci/shared';
 import { createCameraRig } from '../camera/rig';
 import { rideOf } from '../camera/ride';
@@ -529,7 +528,7 @@ export function createVideoPlayer(d: VideoDeps) {
     if (e.type === 'shot') {
       const mate = e.by === 'officer' && (e.oi ?? 0) !== camIdx ? d.views.teammates[e.oi ?? 0] : null;
       if (mate) {
-        const mz = mate.gun.localToWorld(new THREE.Vector3(0, -0.2, 0.03));
+        const mz = mate.tools.tip();
         d.views.flashes.flash(mz, 1, e);
         sfx.shot(mz);
         if (e.gun) sfx.boom(mz);
@@ -539,8 +538,7 @@ export function createVideoPlayer(d: VideoDeps) {
         if (e.gun) sfx.boom();
         flash = 1;
       } else {
-        const { gun } = (e.si ? d.views.extras[e.si - 1] : null) ?? d.views.driver;
-        const mz = muzzleOf(gun, e.gun);
+        const mz = ((e.si ? d.views.extras[e.si - 1] : null) ?? d.views.driver).tools.tip();
         d.views.flashes.flash(mz, 1, e);
         sfx.shot(mz);
         if (e.gun) sfx.boom(mz);
