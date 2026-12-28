@@ -50,6 +50,9 @@ for (const b of boxes) {
   }
 }
 const car = w.cars.find((c) => c.police) ?? w.cars[0];
+// `AMBULANCE = 1`: the patrol car becomes one.
+if (globalThis.AMBULANCE)
+  Object.assign(car, { ambulance: true, half: { x: 1.06, z: 2.95 }, color: 0xeeeeea });
 const off = globalThis.OFF ?? 0.7;
 const put = (s) => {
   Object.assign(car.pos, { x: s.x + Math.cos(s.yaw) * off, z: s.z - Math.sin(s.yaw) * off });

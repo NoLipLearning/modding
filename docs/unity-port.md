@@ -162,7 +162,7 @@ line on all eight kinds: suspect, bystander, walker, medic, firefighter, officer
 shadow that stay on the road, a bumper that hangs, drags and drops off. It is fed the rules' ticks, not pictures, so co-op players see the
 same. The rules still own place, speed, dents and hits. `--old-cars` gives the browser's lean back. Nothing in it is Unity's, so it runs without:
 `dotnet run --project tools/unity/cars` checks it, `... serve 8123` lends it to the browser for `npm run film -- patrol --js "$(cat tools/unity/cars/film.js)"`.
-In Unity: `--story=tools/unity/stories/crash.js`. Bumpers come off the plain car and the patrol car only; the SUV, ambulance and engine just rock.
+In Unity: `--story=tools/unity/stories/crash.js`, or `ambulance.js` beside it. Bumpers come off the plain car and the patrol car only; the SUV, ambulance and engine just rock.
 
 Ambulances and fire engines crumple in `Crumple.cs`, on a thread of its own, and show it four pictures after the hit (`bridge/crumple.ts`).
 It does the sums of `bend` in `client/src/render/dents.ts`: change both, then run `node tools/unity/cars/bend.mjs`, which compares them.
