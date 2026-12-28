@@ -22,6 +22,9 @@
   });
   wait(() => document.querySelector('.btn.share'));
   take(2, '1-report');
+  // The same clip loops under the headline as soon as it is made.
+  wait(() => $('autoReplay'));
+  take(2.5, '1-replay');
   // Tall, as it comes; then wide; then the one that goes wrong.
   for (const [k, make] of ['tall', 'wide', 'picture'].entries()) {
     if (k === 1) then(0.2, () => click('clipFormatBtn'));

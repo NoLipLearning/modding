@@ -49,8 +49,10 @@ g.URL = class {
   pathname = '/';
   search = '';
   static createObjectURL = (what: Blob) => {
-    given.set(`blob:${++blobs}`, what);
-    return `blob:${blobs}`;
+    // Of a film the address says where it lies, for whoever plays it.
+    const url = `blob:${(what as unknown) instanceof FilmBlob ? (what as unknown as FilmBlob).path : ++blobs}`;
+    given.set(url, what);
+    return url;
   };
   static revokeObjectURL = (url: string) => void given.delete(url);
   readonly searchParams = {

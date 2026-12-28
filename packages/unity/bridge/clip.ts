@@ -120,7 +120,8 @@ export function take(): boolean {
   );
   // A card is painted on whatever was there: for the next one that is an empty page.
   clear();
-  if (tall) [tall.width] = [tall.width];
+  // Setting its size empties a canvas.
+  if (tall) tall.width = Number(tall.width);
   return true;
 }
 

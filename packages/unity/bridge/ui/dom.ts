@@ -652,7 +652,7 @@ export function tellFilms(): void {
     Film.all.delete(f);
   }
   const is = JSON.stringify(
-    [...Film.all].map((f) => ({ roll: f.roll, file: f.src, plays: f.playing, loop: f.loop })),
+    [...Film.all].map((f) => ({ roll: f.roll, file: f.src.replace(/^blob:/, ''), plays: f.playing, loop: f.loop, muted: f.muted })),
   );
   if (is === films) return;
   films = is;
