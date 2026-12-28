@@ -41,6 +41,10 @@ namespace PaidLeave
         /// A call the browser's game was filmed in: the same presses, and a picture at the same moments.
         JObject replay;
         string proof, speed, profile;
+        /// A check that plays by a script of its own (tools/unity/stories): called once for every picture. It answers "" to go on,
+        /// "take <name>" for a picture, or "done".
+        bool story;
+        SoundUnity sound;
         int seed, tick = -1, pictures, menuFor;
         double endedAt = -1;
         float yaw = Mathf.PI, pitch;
@@ -65,14 +69,14 @@ namespace PaidLeave
             stage = new Stage(js, paint) { moon = moon };
             // A film starts from an empty save, and leaves the player's own alone.
             store = new StoreUnity(js, alone ? Path.Combine(Application.temporaryCachePath, "film " + Guid.NewGuid()) : null);
-            net = new NetUnity(js);
+            net = new NetUnity(js, alone);
             menus = new MenusUnity(js);
             hud = new HudUnity(js);
             side = new Side(Rules.Text("side.js"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("side", side);
             ear = new Listener(new MicUnity(), Path.Combine(Rules.Files, "listener"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("mic", ear);
-            var sound = SoundUnity.On(eye.gameObject, js, filming);
+            sound = SoundUnity.On(eye.gameObject, js, filming);
             js.Execute("game.js", Rules.Text("game.js"));
             stage.Begin();
             Door.InvokeMethod("begin");
@@ -83,11 +87,20 @@ namespace PaidLeave
                 film = gameObject.AddComponent<Film>();
                 if (Arg("--only") is { } o) film.only = Array.ConvertAll(o.Split(','), int.Parse);
                 film.Into(folder, eye, sound);
+                // Two games that play together keep the clock on the wall, not a film's own.
+                if (args.Contains("--live")) (Time.captureFramerate, QualitySettings.vSyncCount, Application.targetFrameRate) = (0, 0, 60);
             }
             if (speed != null) { QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; }
             if (!alone) return;
             // Only the menu, for so many pictures.
             if (int.TryParse(Arg("--menu"), out menuFor)) return;
+            if (Arg("--story") is { } tale)
+            {
+                story = true;
+                if (film) film.asked = Arg("--moving") == null;
+                js.Execute(tale, File.ReadAllText(tale));
+                return;
+            }
             seed = int.TryParse(Arg("--seed"), out var s) ? s : 12;
             actor = new Player { gun = args.Contains("--gun") };
             from.Restart();
@@ -95,7 +108,7 @@ namespace PaidLeave
             {
                 replay = JObject.Parse(File.ReadAllText(tape));
                 seed = (int)replay["seed"];
-                if (film) film.asked = true;
+                if (film) film.asked = Arg("--moving") == null;
                 Door.InvokeMethod("film", (string)replay["call"], seed, true);
                 Door.InvokeMethod("press", (string)replay["press"][0]);
             }
@@ -109,6 +122,7 @@ namespace PaidLeave
             var dt = Time.deltaTime;
             clock += dt;
             pictures++;
+            if (story) Tell();
             if (actor != null) Act();
             else if (!filming) menus.Input();
             else menus.Fit();
@@ -122,6 +136,14 @@ namespace PaidLeave
             // Now it is drawn as it is after this tick; one picture later the next shot may be going off.
             if (replay != null && film && Door.InvokeMethod("tick") is int t && t != tick && replay["moments"].Any(m => (int)m["tick"] == t)) film.take = $"{t:00000}";
             if (actor != null && (actor.Done || endedAt >= 0 && clock > endedAt + 3) || menuFor > 0 && pictures > menuFor) Finish();
+        }
+
+        void Tell()
+        {
+            var say = (string)js.Invoke("story", clock);
+            if (say == "done") { Finish(); story = false; }
+            else if (say.StartsWith("take ") && film) film.take = say[5..];
+            else if (say != "") Debug.Log("STORY " + say);
         }
 
         /// The player who plays by itself presses once for every tick of the rules.
@@ -153,7 +175,7 @@ namespace PaidLeave
                     if (Array.IndexOf(Environment.GetCommandLineArgs(), "--shining") >= 0) Debug.Log("SHINING " + now + "\n" + (string)Door.InvokeMethod("shining"));
                 }
             // The browser's pictures were taken with the sensor only just woken up; so are these.
-            LensFeature.Fresh = true;
+            if (!film || film.asked) LensFeature.Fresh = true;
             var all = (JArray)replay["press"];
             if (now < all.Count) { if (now > 0) Door.InvokeMethod("press", (string)all[now]); }
             else if (endedAt < 0) endedAt = clock - 2.9;
@@ -174,6 +196,7 @@ namespace PaidLeave
                 File.WriteAllText(speed, $"{SystemInfo.graphicsDeviceName}, {Screen.width}x{Screen.height}\n{n} frames, average {n / frames.Sum():0} a second, slowest 1% {1 / frames[(int)(n * 0.99f)]:0} a second, longest wait {frames[n - 1] * 1000:0} ms, waits over 50 ms: {frames.Count(f => f > 0.05f)}\n");
             }
             Debug.Log($"played {tick} ticks, hash {hash}, state {view?["state"]}, {stage.drawn} things on screen, styles missing {(string)Door.InvokeMethod("missing")}");
+            Debug.Log($"SOUND speakers asked {sound.asked} times, loudest {sound.loudest:0.00}; {(string)Door.InvokeMethod("voices")}");
             if (side.Fault != "") Debug.LogWarning("side: " + side.Fault);
             if (film) film.Stop();
             (actor, menuFor, enabled) = (null, 0, false);

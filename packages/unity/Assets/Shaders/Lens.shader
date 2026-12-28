@@ -17,7 +17,8 @@ Shader "PaidLeave/Lens"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Hud.hlsl"
             #include "More.hlsl"
-            float _PdDistort, _PdBlock, _PdRoll, _PdDamage, _PdGrainK, _PdFlash, _PdRecon, _PdFade, _PdSat, _PdTrip, _PdWetK, _PdDust, _PdBloomCut, _PdBig;
+            float _PdDistort, _PdBlock, _PdRoll, _PdDamage, _PdGrainK, _PdFlash, _PdRecon, _PdFade, _PdSat, _PdTrip, _PdWetK, _PdDust, _PdBloomCut, _PdBig, _PdSquare;
+            float4 _PdFace;
             Texture2D<float> _PdWas;
             float4 _PdSmokeCol;
             float Hash(float2 p) { p = frac(p * float2(123.34, 456.21)); p += dot(p, p + 45.32); return frac(p.x * p.y); }
@@ -62,6 +63,16 @@ Shader "PaidLeave/Lens"
                 _PdRes = _ScreenParams;
                 float2 screen = i.texcoord, uv = screen;
                 float beads = 0;
+                if (_PdFace.z > 0 && _HudBox.x > 0)
+                {
+                    float2 page = ((float2(uv.x, 1 - uv.y) - 0.5) / _HudBox.xy + 0.5) * float2(1280, 720) - _PdFace.xy;
+                    if (all(page >= 0) && all(page < _PdFace.zw))
+                    {
+                        page = (floor(page / _PdSquare) + 0.5) * _PdSquare + _PdFace.xy;
+                        uv = (page / float2(1280, 720) - 0.5) * _HudBox.xy + 0.5;
+                        uv.y = 1 - uv.y;
+                    }
+                }
                 if (_PdTrip > 0) uv = PdSwim(uv, _PdTrip);
                 uv.x += _PdRoll * (uv.y - 0.5);
                 if (_PdWetK > 0) uv = PdWet(uv, screen, _PdWetK, beads);

@@ -182,6 +182,13 @@ namespace PaidLeave
             l.table.Apply(false);
         }
 
+        /// A face to make unreadable, in page points from the top left, and how large its squares are.
+        public void Face(double x, double y, double wide, double high, double square)
+        {
+            Shader.SetGlobalVector("_PdFace", new((float)x, (float)y, (float)wide, (float)high));
+            Shader.SetGlobalFloat("_PdSquare", (float)square);
+        }
+
         public void Sky(string json)
         {
             if (!sky) RenderSettings.skybox = sky = new Material(RenderSettings.skybox);

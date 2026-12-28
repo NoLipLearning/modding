@@ -16,6 +16,9 @@ export let drawn = 0;
 /** How often the bodycam's sensor started over: once for every call. */
 export let fresh = 0;
 
+/** Hands the picture to Unity while everything is as the game set it for this one: some walls are away only that long. */
+export const shown: { by: ((cam: THREE.PerspectiveCamera, post: unknown) => void) | null } = { by: null };
+
 const gl = {
   info: { memory: { geometries: 0, textures: 0 }, programs: [] },
   capabilities: { getMaxAnisotropy: () => 8 },
@@ -32,10 +35,12 @@ export const createRenderer = (): GameRenderer =>
     resetExposure: () => void fresh++,
     prewarm: async () => {},
     warmShadows() {},
-    render(scene: THREE.Scene, _cam: THREE.Camera, p: unknown) {
+    render(scene: THREE.Scene, cam: THREE.PerspectiveCamera, p: unknown) {
       scene.updateMatrixWorld();
+      if (!cam.parent) cam.updateMatrixWorld();
       post = p;
       drawn++;
+      shown.by?.(cam, p);
       // The browser puts the 3D picture under everything here; for Unity the page starts empty.
       hud.clear();
     },

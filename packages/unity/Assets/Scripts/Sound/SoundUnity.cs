@@ -27,10 +27,12 @@ namespace PaidLeave
             js.Execute("globalThis.hosts ??= {}");
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("sound", card);
             // OnAudioFilterRead is only called beside something that plays, or on the listener.
-            var me = with.AddComponent<SoundUnity>();
+            // Beside both, Unity doesn't know which of the two it is for, so it gets a thing of its own.
+            var speaker = new GameObject("Speaker");
+            speaker.transform.SetParent(with.transform, false);
+            var me = speaker.AddComponent<SoundUnity>();
             me.card = card;
-            var source = with.GetComponent<AudioSource>();
-            if (source == null) source = with.AddComponent<AudioSource>();
+            var source = speaker.AddComponent<AudioSource>();
             (source.spatialBlend, source.loop, source.bypassEffects) = (0, true, false);
             source.Play();
             return me;
@@ -49,6 +51,16 @@ namespace PaidLeave
         }
         volatile bool filming;
 
-        void OnAudioFilterRead(float[] data, int channels) { if (card != null && !filming) card.Mixer.Fill(data, channels); }
+        /// How often the speakers asked, and the loudest they got: tells without ears that there is sound.
+        public int asked;
+        public float loudest;
+
+        void OnAudioFilterRead(float[] data, int channels)
+        {
+            if (card == null || filming) return;
+            card.Mixer.Fill(data, channels);
+            asked++;
+            foreach (var x in data) if (x > loudest) loudest = x;
+        }
     }
 }

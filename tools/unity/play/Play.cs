@@ -32,6 +32,7 @@ public sealed class Host
     public void Shape(int id, int kind, object at, object n, object uv, object c, int cSize, object index, object bone, object weight, object rest) => shapes++;
     public void Parts(int id, string json) { }
     public void Dress(int id, object edge, object cloth, object paint, object mask) { }
+    public void Face(double x, double y, double wide, double high, double square) { }
     public void Sky(string json) { }
     public void Paint(int id, string json) { }
     public void Picture(int id, int w, int h, object orders, string json) => pictures++;
