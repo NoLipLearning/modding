@@ -45,6 +45,7 @@ type Host = {
   Paint(id: number, json: string): void;
   Picture(id: number, w: number, h: number, orders: Float64Array, json: string): void;
   Pixels(id: number, data: unknown): void;
+  Face(x: number, y: number, wide: number, high: number, square: number): void;
 };
 const host = () => (globalThis as unknown as { host: Host }).host;
 const DT = 1 / 30;
@@ -227,15 +228,19 @@ export function draw(now: number, dt: number, k: number): number {
   return handOver(v, 74 + r.fovKick);
 }
 
-/** The game had this picture painted, so everything is where that left it; the browser shows nothing newer either. */
-let placed = false;
-export const painted = (): void => void (placed = true);
+let faceWas = '';
+/** A blurred face: where on the 1280x720 page (x, y, wide, high), and how large its squares are. */
+export function blur(face: number[] | null): void {
+  const f = face ?? [0, 0, 0, 0, 1];
+  if (f.join() !== faceWas) host().Face(...(f as [number, number, number, number, number]));
+  faceWas = f.join();
+}
 /** The picture as it stands, whoever made it (here, or play.ts itself). */
-export function handOver(v: WorldViews, fov: number, post: PostParams | null = null): number {
-  if (!placed) v.scene.updateMatrixWorld();
-  placed = false;
+export function handOver(v: WorldViews, fov: number, post: PostParams | null = null, cam: THREE.Camera | null = null): number { // prettier-ignore
+  // With a camera it comes from the game's own painter, which has just worked out where everything is.
+  if (!cam) v.scene.updateMatrixWorld();
   at = 0;
-  matrix(v.camera.matrixWorld);
+  matrix((cam ?? v.camera).matrixWorld);
   push(fov);
   if (post) glass(post);
   return collect(v);

@@ -15,7 +15,9 @@ import * as hud from './hud';
 import { hearken } from './mic';
 import { ahead, deliver } from './side';
 import * as stage from './stage';
-import { drawn, fresh, post } from './renderer';
+import { blurred } from './faces';
+import { drawn, fresh, post, shown } from './renderer';
+import { asString, ledger, summary } from '../../client/src/audio/ledger';
 import * as sound from './sound';
 import { picture } from './entry';
 import { film as roll, picked, tellFilms } from './ui/dom';
@@ -90,6 +92,8 @@ const door = {
     else app.host.start({ mission, seed, driverMode: as, twists: as, ...(tape ? {} : { time: 'night' as const }) });
     pressed = emptyInput(app.host.world()!);
   },
+  /** Checks that play a whole shift: the game as the browser's own checks reach it (`window.__ci`), and the keyboard. */
+  test: { app: () => app, hands, press: (p: Partial<PlayerInput>) => void (app.host.testInput = p) },
   /** The list of keys goes away, as in the browser's pictures. */
   shining: () => stage.shining(app.views),
   keysAway: () => hands.key('Tab', true),
@@ -109,20 +113,25 @@ const door = {
   },
   tick: (): number => app.host.world()?.tick ?? -1,
   log: (): string => JSON.stringify(log),
+  /** How many lines of this call had a real recording, which had none, and every sound that played. */
+  voices: (): string => JSON.stringify({ ...summary(), played: ledger().map((e) => `${e.game} ${asString(e)}`) }),
   /** What the game's own checks use (debugApi.ts). */
   hash: (): string => ((w) => (w ? stateHash(w) : ''))(app.host.world()),
 };
 stage.useSensor(() => fresh);
+/** How long the list of this picture is; 0 while the game has not asked for one. */
+let n = 0;
+shown.by = (cam, p) => void (n = stage.handOver(app.views, cam.fov, p as PostParams | null, cam));
 g.game = door;
 g.stage = {
   ...(g.stage as object),
   begin: useWorkers,
   lips: lipsDone,
   draw(now: number, dt: number): number {
-    const n = drawn;
+    n = 0;
     door.frame(now, dt);
-    if (drawn > n) stage.painted();
-    return stage.handOver(app.views, app.views.camera.fov, post as PostParams | null);
+    stage.blur(blurred());
+    return n || stage.handOver(app.views, app.views.camera.fov, post as PostParams | null);
   },
 };
 export type GameDoor = typeof door;
