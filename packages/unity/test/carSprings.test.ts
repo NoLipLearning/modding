@@ -189,6 +189,18 @@ describe('cars on the C# springs of the Unity version', () => {
     expect(leaf.max.z - leaf.min.z).toBeLessThan(1.4);
   });
 
+  test('a game that stood still for a while goes on with the same cars, and with what hangs on them', async () => {
+    bumper = 1;
+    let i = 0;
+    // One picture comes 0.9 s after the last, over the crash; one 2.5 s.
+    const { root } = await drive(8, () => (++i === 40 ? 0.9 : i === 90 ? 2.5 : 1 / 60));
+    expect(told.filter((l) => l.startsWith('come'))).toHaveLength(2);
+    expect(told.filter((l) => l.startsWith('go'))).toHaveLength(0);
+    // The dent came in as a new one: an old one takes the bumper right off.
+    expect(told.filter((l) => l.startsWith('hurt')).map((l) => l.split(' ').at(-1))).toEqual(['false']);
+    expect(root.children.filter((o) => o.name === 'loose bumper' && o.visible)).toHaveLength(1);
+  });
+
   test('a friend who joins late is told what came off, and puts it there; nonsense is ignored', async () => {
     const part = (e: number, ...v: number[]) => [...Array<number>(e * 12).fill(0), ...v, ...Array<number>((8 - e) * 12 - v.length).fill(0)]; // prettier-ignore
     const lies = part(2, 2, 1, 0, 0, 0, 1.5, 0.01, 9, 0, 0, 0, 1);

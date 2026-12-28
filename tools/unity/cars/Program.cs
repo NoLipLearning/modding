@@ -91,6 +91,65 @@ public static class Program
         Console.WriteLine(said + c.Told);
         return said.Contains("DIFFERENT") ? 1 : 0;
     }
+    /// coop.mjs: three copies of the same call. What came off, and where it lies, has to end up the same for all of them.
+    static int Together(string page)
+    {
+        foreach (var all in new[] { true, false })
+        {
+            var post = new List<(int due, string to, string json)>();
+            var tick = 0;
+            var copies = new Dictionary<string, Microsoft.ClearScript.V8.V8ScriptEngine>();
+            void Enter(string id)
+            {
+                var js = new Microsoft.ClearScript.V8.V8ScriptEngine();
+                js.AddHostObject("host", new Quiet());
+                js.Execute("globalThis.hosts ??= {}");
+                ((Microsoft.ClearScript.ScriptObject)js.Global.GetProperty("hosts")).SetProperty("cars", new Cars());
+                // A tenth of a second on its way.
+                js.AddHostObject("post", new Action<string, string, string>((_, to, json) => post.Add((tick + 3, to, json))));
+                js.Execute("page.js", page);
+                js.Script.enter(id, all, tick);
+                copies[id] = js;
+                var i = 0;
+                var room = "[" + string.Join(",", copies.Keys.Select(k => $"{{\"id\":\"{k}\",\"seat\":{i++}}}")) + "]";
+                foreach (var c in copies.Values) c.Script.room(room);
+            }
+            Enter("ann");
+            Enter("bob");
+            // Between these ticks a copy draws nothing and hears nothing.
+            bool Stands(string id) => id == "bob" ? tick is > 24 and < 52 or > 170 and < 230 : id == "cat" && tick is > 400 and < 436;
+            var last = 0;
+            float[] Parts(string id) => ((string)copies[id].Script.parts()).Trim('[', ']').Split(',').Select(float.Parse).ToArray();
+            for (tick = 1; tick <= 660; tick++)
+            {
+                if (tick == 260) Enter("cat");
+                foreach (var (id, js) in copies)
+                {
+                    js.Script.tick(tick);
+                    if (Stands(id)) continue;
+                    foreach (var m in post.Where(m => m.to == id && m.due <= tick)) js.Script.hear(m.json);
+                    post.RemoveAll(m => m.to == id && m.due <= tick);
+                    js.Script.draw();
+                }
+                if (copies.Keys.Any(Stands) || copies.Count < 3) continue;
+                var ann = Parts("ann");
+                if (copies.Keys.Any(k => Parts(k).Where((v, i) => i % 4 == 0 && v != ann[i]).Any())) last = tick;
+            }
+            var right = Parts("ann");
+            var kind = all ? "a call" : "patrol";
+            string States(float[] p) => string.Join(" ", Enumerable.Range(0, 2).Select(c => string.Concat(Enumerable.Range(0, 8).Select(e => p[(c * 8 + e) * 4]))));
+            Must(!right.Where((_, i) => i % 4 == 0).Contains(3), $"{kind}: for the first player parts hang, lie and stay on: {States(right)}");
+            Must(new[] { 1f, 2f }.All(s => right.Where((_, i) => i % 4 == 0).Contains(s)) && right[2 * 4] + right[3 * 4] == 2, "   among them a hubcap");
+            foreach (var id in new[] { "bob", "cat" })
+            {
+                var p = Parts(id);
+                var far = p.Select((v, i) => i % 4 == 0 ? 0 : Math.Abs(v - right[i])).Max();
+                Must(States(p) == States(right) && far < 0.02f, $"   {id} ends up with the same ({States(p)}), {far * 100:0.0} cm apart");
+            }
+            Must(last < 436 + 170, $"   and nothing differs any more from {last * Tick:0.0} s on (the last stutter ended at {436 * Tick:0.0} s)");
+        }
+        return bad == 0 ? 0 : 1;
+    }
     public sealed class Quiet
     {
         public void Log(string s) { }
@@ -100,6 +159,7 @@ public static class Program
     public static int Main(string[] a)
     {
         if (a.Contains("bend")) return Crumpled(a[^1]);
+        if (a.Contains("coop")) return Together(File.ReadAllText(a[^1]));
         if (a.Contains("town"))
         {
             var boxes = File.ReadAllText(a[^1]).Trim('[', ']', '\n').Split(',').Select(float.Parse).ToArray();

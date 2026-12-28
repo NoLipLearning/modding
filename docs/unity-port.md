@@ -166,7 +166,7 @@ In Unity: `--story=tools/unity/stories/crash.js`, or `ambulance.js` and `ram.js`
 
 - A dent of 0.3 or more pops the cap of the wheel next to it: it rolls on its edge, wobbles and lies down.
 - A hit in the side (0.35, together) breaks the front door's latch: it swings with what the car does. Hit harder or again (0.7), run past a post or crashed with it open, it tears off. A very hard hit from the front (0.7) springs one too.
-- In co-op every copy works it out from the same ticks. The lowest seat says where a thing came to rest, and tells whoever joins later all of it (`share` in `bridge/cars.ts`); until then what an old dent took off is just gone. Not tried with real copies of the game yet.
+- In co-op every copy works it out from the same ticks. The lowest seat says every 5 s how things hang and lie, and tells whoever joins later all of it (`share` in `bridge/cars.ts`); who lost something gets it back from whoever still has it. A copy that stood still or was put right by the server keeps its cars (`over`). `node tools/unity/cars/coop.mjs` plays three copies on the real C#, one of them stuttering, one late.
 - `... replay FILE` plays recorded calls to `hosts.cars` again: for the size of the tail kick in a real place without Unity.
 
 Clipping seen, for the pass over everything: a front wheel dips into the grass after an ambulance crash; a car pushing on against a wall at an angle gets a corner in up to 0.35 m; a hanging bumper swings out in front while backing off; the lettering of a rear door sinks into a dent.
