@@ -15,6 +15,9 @@ const SIDE = {
 };
 const ALLOW =
   'Allow this game to use it: on a Mac in System Settings, Privacy & Security, Microphone; on Windows in Settings, Privacy & security, Microphone. Then start the game again.';
+/** Does this build send videos (bridge/sentry.ts)? If not, the game must not say so. */
+const SENDS = !!process.env.SENTRY_DSN;
+const NO_SAVE = 'The file could not be saved to your Downloads.';
 /** For each file: what it gets from bridge/mic.ts under a browser's name for it, and what it says instead. */
 const FILES = {
   'mic/capture.ts': [['navigator', 'AudioContext']],
@@ -51,6 +54,16 @@ const FILES = {
     ["?? 'video/webm'", "?? 'video/mp4'"],
     ['paid-leave-pd-video.webm', 'paid-leave-pd-video.mp4'],
   ],
+  'app.ts': [
+    [],
+    ["This browser can't record the game, so no video goes with this one.", "This computer can't record the game, so no video goes with this one."],
+    ['seconds is attached (${', `seconds is ${SENDS ? 'attached' : 'ready and stays on this computer'} (` + '${'],
+    ['The browser would not start the download. Try again, or allow downloads for this page.', NO_SAVE],
+    ['The browser would not start the download. Try again, or allow downloads for this page.', NO_SAVE],
+    ["'The browser would not start the download.'", JSON.stringify(NO_SAVE)],
+  ],
+  // In the browser the radio text is in the same place and the two are drawn over each other.
+  'hordeHud.ts': [[], ['<span style="font-size:28px">', '<span style="display:block;margin-top:86px;font-size:28px">']],
   'settings.ts': [[], ['voiceCommands: raw.voiceCommands === true', 'voiceCommands: false']],
 }; // prettier-ignore
 
@@ -93,6 +106,7 @@ export const page = (html) =>
     [
       ['this computer (private, any browser, ~40 MB download once)', 'this computer (private, works without internet)'],
       ['When the call starts, your browser asks to use the microphone.', 'When the call starts, the game uses your microphone.'],
+      ['The video, the call, its seed and your browser go with it,', SENDS ? 'The video, the call, its seed and your kind of computer go with it,' : 'The call, its seed and your kind of computer go with it,'],
       ['Your progress is kept in this browser.', 'Your progress is kept on this computer.'],
       // Two buttons have this name, so in the browser the one in the settings does nothing and the one in the lobby does both.
       ['id="micTestBtn">Test microphone', 'id="micTestSet">Test microphone'],

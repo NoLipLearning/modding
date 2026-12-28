@@ -17,6 +17,7 @@
   then(0.2, () => (document.getElementById('bugHint').click(), ''));
   take(1.5, '2-report');
   then(0.1, () => note());
+  then(0.1, () => document.querySelector('[data-view=bug] .bugClip + .note').textContent.replace(/\s+/g, ' ').trim());
   then(0.1, () => ((document.getElementById('bugText').value = 'A test'), document.getElementById('bugSend').click(), ''));
   take(3, '3-sent');
   then(0.1, () => document.getElementById('bugStatus').textContent);
