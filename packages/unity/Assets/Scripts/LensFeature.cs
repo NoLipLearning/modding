@@ -57,7 +57,7 @@ namespace PaidLeave
                 using var b = graph.AddUnsafePass<Data>("Bodycam", out var data);
                 (data.from, data.seen, data.to, data.depth) = (r.activeColorTexture, seen, to, r.cameraDepthTexture);
                 (data.was, data.now, data.lens) = (was, now, lens);
-                data.step = new(Mathf.Clamp(Time.time - last, 0, 5), Fresh ? 1 : 0, 0, 0);
+                data.step = new(Fresh ? 0 : Mathf.Clamp(Time.time - last, 0, 5), Fresh ? 1 : 0, 0, 0);
                 data.big = Mathf.Log(d.height / 720f, 2);
                 (last, Fresh) = (Time.time, false);
                 b.UseTexture(data.from);

@@ -119,7 +119,9 @@ g.stage = {
   begin: useWorkers,
   lips: lipsDone,
   draw(now: number, dt: number): number {
+    const n = drawn;
     door.frame(now, dt);
+    if (drawn > n) stage.painted();
     return stage.handOver(app.views, app.views.camera.fov, post as PostParams | null);
   },
 };

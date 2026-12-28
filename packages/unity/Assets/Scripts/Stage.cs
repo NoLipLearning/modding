@@ -39,6 +39,8 @@ namespace PaidLeave
         int stamp;
         float sensor;
         public int drawn;
+        /// Milliseconds spent in the game's own drawing code, all together.
+        public double made;
         readonly Vector4[] marks = new Vector4[8], ages = new Vector4[8];
         public Light moon;
         Material sky;
@@ -296,7 +298,9 @@ namespace PaidLeave
         public void Draw(double now, double dt, Camera eye, bool waitForPictures)
         {
             while (lips.Done(out var id, out var track)) js.InvokeMethod("lips", id, track);
+            var from = System.Diagnostics.Stopwatch.GetTimestamp();
             var n = Convert.ToInt32(js.InvokeMethod("draw", now, dt));
+            made += (System.Diagnostics.Stopwatch.GetTimestamp() - from) * 1000d / System.Diagnostics.Stopwatch.Frequency;
             if (nums.Length < n) nums = new float[n * 2];
             var all = (ITypedArray<float>)js.InvokeMethod("out");
             all.Read(0, (ulong)n, nums, 0);
@@ -405,6 +409,14 @@ namespace PaidLeave
                     else i += 8;
                     continue;
                 }
+                if (what == 13) { Forget((int)nums[i++]); continue; }
+                if (what == 12)
+                {
+                    // It stands still: from now on it is Unity's, until 13 takes it away.
+                    var n12 = (int)nums[i];
+                    i = Keep(n12, i + 2);
+                    continue;
+                }
                 var form = forms.GetValueOrDefault((int)nums[i]);
                 var look = looks[(int)nums[i + 1]];
                 var part = (int)nums[i + 2];
@@ -497,6 +509,92 @@ namespace PaidLeave
                 Put(how, form, part, at);
             }
             for (; lamp < lamps.Count; lamp++) lamps[lamp].enabled = false;
+            foreach (var k in kept.Values)
+            {
+                drawn += k.shown.Count + k.drawn.Count;
+                foreach (var (how, form, part, at) in k.drawn) { drawn--; Put(how, form, part, at); }
+            }
+        }
+
+        // ---- What stands still ----
+
+        sealed class Stand { public readonly List<MeshRenderer> shown = new(); public readonly List<(RenderParams, Form, int, Matrix4x4)> drawn = new(); }
+        readonly Dictionary<int, Stand> kept = new();
+        readonly Stack<MeshRenderer> spare = new();
+        readonly MaterialPropertyBlock tinted = new();
+        Transform town;
+
+        /// Reads one thing of the list (as for 1, but always a plain one) and leaves it standing. Returns where the list goes on.
+        int Keep(int n, int i)
+        {
+            Forget(n);
+            var k = kept[n] = new Stand();
+            var form = forms[(int)nums[i]];
+            var look = looks[(int)nums[i + 1]];
+            var (part, flags, order) = ((int)nums[i + 2], (int)nums[i + 4], (int)nums[i + 5]);
+            i += 6;
+            var at = Turned(i);
+            i += 12;
+            if ((flags & 16) == 0) { Stood(k, form, look, part, flags, order, at, null); return i; }
+            var many = (int)nums[i++];
+            for (var c = 0; c < many; c++)
+            {
+                var one = Turned(i);
+                i += 12;
+                Vector4? tint = null;
+                if ((flags & 32) != 0)
+                {
+                    tint = Vector4.Scale(look.mat.GetColor(Tint).linear, new(nums[i], nums[i + 1], nums[i + 2], 1));
+                    i += 3;
+                }
+                if (one.m00 == 0 && one.m11 == 0 && one.m22 == 0 && one.m01 == 0) continue;
+                Stood(k, form, look, part, flags, order, one, tint);
+            }
+            return i;
+        }
+
+        void Stood(Stand k, Form form, Look look, int part, int flags, int order, Matrix4x4 at, Vector4? tint)
+        {
+            var shadow = (flags & 1) != 0 ? ShadowCastingMode.On : ShadowCastingMode.Off;
+            var (where, turn, size) = ((Vector3)at.GetColumn(3), at.rotation, at.lossyScale);
+            // One part of several, or squeezed askew: a thing in the scene can't say that.
+            if (part >= 0 && form.mesh.subMeshCount > 1 || !Alike(Matrix4x4.TRS(where, turn, size), at))
+            {
+                var how = new RenderParams(look.mat) { shadowCastingMode = shadow, receiveShadows = true, rendererPriority = order };
+                if (tint is { } t) { how.matProps = new MaterialPropertyBlock(); how.matProps.SetVector(Tint, t); }
+                k.drawn.Add((how, form, part, at));
+                return;
+            }
+            if (!town) town = new GameObject("Town").transform;
+            if (!spare.TryPop(out var r))
+            {
+                var o = new GameObject("Thing");
+                o.transform.SetParent(town, false);
+                o.AddComponent<MeshFilter>();
+                r = o.AddComponent<MeshRenderer>();
+                (r.lightProbeUsage, r.reflectionProbeUsage, r.motionVectorGenerationMode) = (LightProbeUsage.Off, ReflectionProbeUsage.Off, MotionVectorGenerationMode.Camera);
+            }
+            r.GetComponent<MeshFilter>().sharedMesh = form.mesh;
+            if (form.mesh.subMeshCount == 1) r.sharedMaterial = look.mat;
+            else r.sharedMaterials = Filled(form.mesh.subMeshCount, look.mat);
+            r.transform.SetPositionAndRotation(where, turn);
+            r.transform.localScale = size;
+            (r.shadowCastingMode, r.receiveShadows, r.rendererPriority) = (shadow, true, order);
+            if (tint is { } c) { tinted.SetVector(Tint, c); r.SetPropertyBlock(tinted); } else r.SetPropertyBlock(null);
+            r.enabled = true;
+            k.shown.Add(r);
+        }
+
+        static bool Alike(in Matrix4x4 a, in Matrix4x4 b)
+        {
+            for (var i = 0; i < 12; i++) if (!(Mathf.Abs(a[i] - b[i]) < 1e-4f * (1 + Mathf.Abs(b[i])))) return false;
+            return true;
+        }
+
+        void Forget(int n)
+        {
+            if (!kept.Remove(n, out var k)) return;
+            foreach (var r in k.shown) { r.enabled = false; if (r.sharedMaterials.Length > 1) r.sharedMaterials = new Material[1]; spare.Push(r); }
         }
 
         void Put(in RenderParams how, Form f, int part, Matrix4x4 at)
@@ -550,6 +648,7 @@ namespace PaidLeave
         public void Dispose()
         {
             lips.Dispose();
+            if (town) UnityEngine.Object.Destroy(town.gameObject);
             foreach (var f in forms.Values) UnityEngine.Object.Destroy(f.mesh);
             foreach (var l in looks.Values) { UnityEngine.Object.Destroy(l.mat); if (l.table) UnityEngine.Object.Destroy(l.table); }
         }
