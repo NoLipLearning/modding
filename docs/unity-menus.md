@@ -87,4 +87,4 @@ three to five seconds on the cloud machine: the town and its people are built th
 - The mic hears the game's own loudspeakers: a browser takes that echo away, Unity does not. Headphones are better.
 - Always listening (voice commands) and the browser's own speech service are left out: both are Google's, through Chrome.
 - The mic test in the settings works. In the browser it does nothing, because the button in the co-op room has the same name.
-- Saving a clip as a video, bug reports with a clip, and friends' voices are not there. The buttons are.
+- Saving a clip as a video and bug reports with a clip are not there. The buttons are.

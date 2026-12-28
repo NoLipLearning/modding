@@ -12,6 +12,7 @@ namespace PaidLeave
     public sealed class SoundUnity : MonoBehaviour
     {
         SoundCard card;
+        public Mixer Mixer => card.Mixer;
         double picture;
 
         public static SoundUnity On(GameObject with, V8ScriptEngine js, bool patient = false)

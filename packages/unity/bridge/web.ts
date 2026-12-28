@@ -77,6 +77,13 @@ export const screen = Object.assign(new Canvas(), ears(), {
     page.pointerLockElement = screen;
     page.dispatchEvent({ type: 'pointerlockchange' });
   },
+  /** The picture with the display on it, as large as fits in the middle of the window (HudUnity.cs). */
+  getBoundingClientRect() {
+    const [w, h] = [(g.innerWidth as number) || 1280, (g.innerHeight as number) || 720];
+    const size = Math.min(w / 1280, h / 720);
+    const [x, y, width, height] = [(w - 1280 * size) / 2, (h - 720 * size) / 2, 1280 * size, 720 * size];
+    return { x, y, width, height, left: x, top: y, right: x + width, bottom: y + height };
+  },
 });
 const page = Object.assign(g.document as Any, ears(), {
   pointerLockElement: null as unknown,

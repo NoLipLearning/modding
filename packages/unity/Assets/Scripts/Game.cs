@@ -28,6 +28,7 @@ namespace PaidLeave
         Stage stage;
         StoreUnity store;
         NetUnity net;
+        VoiceUnity friends;
         MenusUnity menus;
         HudUnity hud;
         Side side;
@@ -74,9 +75,12 @@ namespace PaidLeave
             hud = new HudUnity(js);
             side = new Side(Rules.Text("side.js"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("side", side);
-            ear = new Listener(new MicUnity(), Path.Combine(Rules.Files, "listener"));
+            ear = new Listener(alone ? new MicHum(double.Parse(Arg("--hum") ?? "440")) : new MicUnity(), Path.Combine(Rules.Files, "listener"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("mic", ear);
             sound = SoundUnity.On(eye.gameObject, js, filming);
+            // Nobody listens to a check, and it may run at night.
+            if (alone) AudioListener.volume = 0;
+            friends = new VoiceUnity(js, sound.Mixer, eye.transform, alone);
             js.Execute("game.js", Rules.Text("game.js"));
             stage.Begin();
             Door.InvokeMethod("begin");
@@ -248,12 +252,16 @@ namespace PaidLeave
             Application.Quit();
         }
 
+        // Unity's WebRTC package takes itself down between this and OnDestroy.
+        void OnApplicationQuit() => friends?.Dispose();
+
         void OnDestroy()
         {
             ear?.Dispose();
             side?.Dispose();
             menus?.Dispose();
             hud?.Dispose();
+            friends?.Dispose();
             net?.Dispose();
             store?.Dispose();
             stage?.Dispose();

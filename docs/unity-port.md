@@ -9,14 +9,13 @@ No tick means nobody has looked at it closely in Unity yet; most of those run th
 
 Known to be missing:
 
-- Friends' voices in co-op.
 - Saving a clip as a video file, and the short video that goes with a bug report.
 - Voice commands that listen all the time: they use Chrome's own service. Mic mode (hold and talk) is there.
 - Crash reports to Sentry.
 
 Not tried yet:
 
-- A live microphone, a real person with mouse and keys, and co-op over the internet or between Unity and a browser in the finished game.
+- A live microphone, a real person with mouse and keys, and co-op over the internet.
 - Same network play, watching a video together, acting out a scene, bringing a browser save over by hand.
 - A bug report to the online server (one to a server on the same Mac arrives).
 
@@ -266,9 +265,9 @@ Every screen is REDO: today it is HTML in `packages/client/index.html`, styled b
 - [ ] Rooms, join code, up to 5 officers, smoothing, lag. REDO the socket, keep the sums `net/coop.ts`, `net/lag.ts`, `net/sameScene.ts`
 - [ ] Coming back into your seat `net/savedSeat.ts` · same network play `net/lan.ts`
 - [x] Lobby and status `ui/coopPanel.ts`, `ui/coopOnline.ts`, `ui/coopHud.ts`
-- [ ] Friends' voices, by distance and by radio. REDO: WebRTC `net/voice.ts`, `ui/voiceUi.ts`; RUN `net/voiceMix.ts`
+- [x] Friends' voices, by distance and by radio. REDO: WebRTC `net/voice.ts`, `ui/voiceUi.ts`; RUN `net/voiceMix.ts`
 - [ ] Mic mode: hold, say it, the suspect understands. REDO `mic/capture.ts`, `mic/mic.ts`, `mic/offline.ts`, `mic/listenWorker.ts`, `ui/micUi.ts`; RUN `mic/intent.ts`, `mic/conversation.ts`, `mic/store.ts` · voice commands `voiceCommands.ts`
-- [ ] A Unity player and a browser player in one room stay in step (a very good test while both exist)
+- [x] A Unity player and a browser player in one room stay in step (a very good test while both exist)
 
 ## 8. Special modes
 

@@ -13,6 +13,7 @@ import './ui/body';
 import { lipsDone, ORDERS, useWorkers } from './page';
 import * as hud from './hud';
 import { hearken } from './mic';
+import { voices } from './voice';
 import { ahead, deliver } from './side';
 import * as stage from './stage';
 import { blurred } from './faces';
@@ -79,6 +80,7 @@ const door = {
   frame(now: number, dt: number): void {
     ring(now);
     hearken();
+    voices();
     deliver();
     sound.hear();
     const tick = app.host.world()?.tick;
