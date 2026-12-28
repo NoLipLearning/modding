@@ -1,4 +1,4 @@
-/* global XMLHttpRequest, ci, w */
+/* global XMLHttpRequest, ci, w, VEHICLE */
 // For `npm run film -- patrol --js "$(cat tools/unity/cars/film.js)"`: a browser whose cars rock on the C# springs of the
 // Unity version, lent by `dotnet run --project tools/unity/cars serve 8123`. `globalThis.OLD = 1` in front: as the browser has it.
 // Then a car stands `run` metres from a wall, facing it. (`ci` and `w` are what film.mjs hands to every --js.)
@@ -13,7 +13,7 @@ if (!globalThis.OLD) {
     return x.responseText;
   };
   const cars = {};
-  for (const n of ['Room', 'Come', 'Go', 'Hurt', 'Next', 'Under', 'Put'])
+  for (const n of ['Room', 'Come', 'Shape', 'Go', 'Hurt', 'Next', 'Under', 'Put'])
     cars[n] = (...a) => void ask(n, ...a);
   cars.Sits = (id, k, to) => to.set(ask('Sits', id, k).split(',').map(Number));
   for (const n of ['Loose', 'Keep'])
@@ -58,9 +58,15 @@ for (const b of boxes) {
   }
 }
 const car = w.cars.find((c) => c.police) ?? w.cars[0];
-// `AMBULANCE = 1`: the patrol car becomes one.
-if (globalThis.AMBULANCE)
-  Object.assign(car, { ambulance: true, half: { x: 1.06, z: 2.95 }, color: 0xeeeeea });
+// `VEHICLE = 'ambulance'`, `'engine'` or `'suv'`: the patrol car becomes one.
+if (globalThis.VEHICLE === 'suv') car.suv = true;
+else if (globalThis.VEHICLE)
+  Object.assign(car, {
+    ambulance: true,
+    half: VEHICLE === 'engine' ? { x: 1.15, z: 3.6 } : { x: 1.06, z: 2.95 },
+    color: VEHICLE === 'engine' ? 0xb0221c : 0xeeeeea,
+    ...(VEHICLE === 'engine' ? { engine: true } : {}),
+  });
 const off = globalThis.OFF ?? 0.7;
 const put = (s) => {
   Object.assign(car.pos, { x: s.x + Math.cos(s.yaw) * off, z: s.z - Math.sin(s.yaw) * off });

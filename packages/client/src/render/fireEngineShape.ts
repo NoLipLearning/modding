@@ -108,11 +108,21 @@ function wheels(k: Kit): void {
 
 function nose(k: Kit): void {
   // The bumper sticks out with a tray of hose in it, polished, on black steel.
-  k.box('chrome', 2.24, 0.26, 0.12, 0, 0.6, 3.54);
-  for (const s of [-1, 1]) k.box('chrome', 0.12, 0.26, 0.22, s * 1.06, 0.6, 3.44, 0, s * 0.35);
-  k.box('dark', 2.0, 0.1, 0.2, 0, 0.72, 3.45);
-  k.box('plate', 2.1, 0.025, 0.24, 0, 0.745, 3.46);
-  for (let i = 0; i < 5; i++) k.box('hose', 0.6, 0.035, 0.05, -0.1 + (i % 2) * 0.03, 0.775, 3.37 + i * 0.045);
+  k.bumper(() => {
+    k.box('chrome', 2.24, 0.26, 0.12, 0, 0.6, 3.54);
+    for (const s of [-1, 1]) k.box('chrome', 0.12, 0.26, 0.22, s * 1.06, 0.6, 3.44, 0, s * 0.35);
+    k.box('dark', 2.0, 0.1, 0.2, 0, 0.72, 3.45);
+    k.box('plate', 2.1, 0.025, 0.24, 0, 0.745, 3.46);
+    for (let i = 0; i < 5; i++)
+      k.box('hose', 0.6, 0.035, 0.05, -0.1 + (i % 2) * 0.03, 0.775, 3.37 + i * 0.045);
+    // Tow eyes.
+    for (const s of [-1, 1])
+      k.put(
+        'chrome',
+        new THREE.TorusGeometry(0.05, 0.018, 6, 12),
+        new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(s * 0.6, 0.43, 3.56),
+      );
+  });
   // Grille: a chrome surround, black behind, eight bright bars.
   k.box('chrome', 1.06, 0.56, 0.05, 0, 1.06, 3.42);
   k.box('dark', 0.96, 0.46, 0.05, 0, 1.06, 3.435);
@@ -128,12 +138,6 @@ function nose(k: Kit): void {
     k.box('chrome', 0.42, 0.14, 0.05, s * 0.78, 1.21, 3.42);
     k.box('amber', 0.15, 0.08, 0.04, s * 0.88, 1.21, 3.445);
     k.box('red', 0.15, 0.08, 0.04, s * 0.68, 1.21, 3.445);
-    // Tow eyes.
-    k.put(
-      'chrome',
-      new THREE.TorusGeometry(0.05, 0.018, 6, 12),
-      new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(s * 0.6, 0.43, 3.56),
-    );
   }
   // The old mechanical siren, and a bell somebody still polishes.
   k.cyl('chrome', 0.13, 0.2, 18, -0.62, 0.89, 3.47, Math.PI / 2, 0, 0);
@@ -426,8 +430,10 @@ function bucket(k: Kit, x: number, y: number, z: number): void {
 function rear(k: Kit): void {
   const z = TAIL - 0.04;
   // Tailboard, tread plate, two grab rails, lamp stacks.
-  k.box('chrome', 2.2, 0.09, 0.34, 0, 0.44, TAIL - 0.02);
-  k.box('plate', 2.16, 0.02, 0.32, 0, 0.495, TAIL - 0.02);
+  k.bumper(() => {
+    k.box('chrome', 2.2, 0.09, 0.34, 0, 0.44, TAIL - 0.02);
+    k.box('plate', 2.16, 0.02, 0.32, 0, 0.495, TAIL - 0.02);
+  });
   for (const s of [-1, 1]) {
     k.cyl('chrome', 0.02, 1.1, 8, s * 0.72, 1.3, z - 0.08, 0, 0, 0);
     for (const y of [0.8, 1.8]) k.box('chrome', 0.03, 0.03, 0.09, s * 0.72, y, z - 0.04);

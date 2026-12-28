@@ -170,9 +170,11 @@ export function buildFireEngine(parent: THREE.Object3D): CarView {
   const blue = toonUnique({ color: 0xc9ced6, emissive: 0xffffff, emissiveIntensity: 0 });
   const m: Record<string, THREE.Material> = { ...mats(), red, white2: blue };
   const built = Object.entries(kit.build());
-  const put = (into: THREE.Object3D, key: string, geo: THREE.BufferGeometry) => {
+  const put = (into: THREE.Object3D, k: string, geo: THREE.BufferGeometry) => {
+    const key = k.replace(/^N:/, '');
     const o = new THREE.Mesh(geo, m[key] ?? m.trim!);
     o.name = `engine:${key}`;
+    if (key !== k) o.userData.bumper = true;
     o.castShadow = !['glint', 'red', 'white2', 'amber', 'clear', 'head', 'tail'].includes(key);
     o.receiveShadow = true;
     into.add(o);
