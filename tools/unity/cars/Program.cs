@@ -6,9 +6,11 @@ using System.Linq;
 using System.Net;
 using System.Text;
 using PaidLeave;
+using V3 = PaidLeave.Cars.V3;
 
-/// The C# springs and bumpers (packages/unity/Assets/Scripts/Cars) without Unity: does a car behave like a car?
+/// The C# springs and what comes off a car (packages/unity/Assets/Scripts/Cars) without Unity: does a car behave like a car?
 /// dotnet run --project tools/unity/cars [say]     `say` writes every tick down
+/// dotnet run --project tools/unity/cars replay FILE     plays recorded calls again and says what came of it
 /// dotnet run --project tools/unity/cars serve 8123     lends the C# to a browser, to film it there (film.js beside this)
 public static class Program
 {
@@ -26,7 +28,7 @@ public static class Program
     {
         var c = new Cars();
         c.Room(walls);
-        c.Come(0, 0.78, 1.45, -1.45, 0.55, 0.11, 0.95, 2.4, true);
+        c.Come(0, 0.78, 1.45, -1.45, 0.55, 0.11, 0.95, 2.4, 7);
         return c;
     }
     static readonly float[] first = { 0 };
@@ -44,6 +46,12 @@ public static class Program
                 var (f, b) = (ground(x, z + 1.45f), ground(x, z - 1.45f));
                 (y, nose) = ((f + b) / 2, MathF.Atan2(f - b, 2.9f));
                 (ahead, behind) = (ground(x, z + Cars.Ahead), ground(x, z - Cars.Ahead));
+            }
+            if (ground != null)
+            {
+                var l = new List<float>();
+                c.Loose(l);
+                c.Under(Enumerable.Range(0, l.Count / 2).SelectMany(k => new[] { ground(l[k * 2], l[k * 2 + 1]), 0, (ground(l[k * 2], l[k * 2 + 1] + 0.1f) - ground(l[k * 2], l[k * 2 + 1] - 0.1f)) * 5 }).ToArray());
             }
             c.Next(first, new[] { x, y, z, yaw, nose, 0, ahead, behind });
             var o = new float[Cars.Size];
@@ -99,6 +107,7 @@ public static class Program
             Town(boxes);
             return Town(boxes);
         }
+        if (a.Contains("replay")) return Replay(File.ReadLines(a[^1]));
         if (a.Contains("serve")) return Serve(int.Parse(a[^1]));
         var say = a.Contains("say");
         void Say(Film f, int n = 0) { if (say) for (var i = 0; i < f.Count; i++) Console.WriteLine($"   {i,3} heave {f[i][0] * 100,5:0.0} cm pitch {Deg(f[i][1]),5:0.0} roll {Deg(f[i][2]),5:0.0}" + (n > 0 && f[i][n] > 0 ? $"  bumper {f[i][n]} at {f[i][n + 1]:0.00} {f[i][n + 2]:0.00} {f[i][n + 3]:0.00} low {Low(f[i], n):0.00}" : "")); }
@@ -145,6 +154,19 @@ public static class Program
             Must(Low(on[^1], 3) < 0.05f, $"   it drags on the road ({Low(on[^1], 3) * 100:0.0} cm)");
         }
 
+        // The rules stop a car right at the wall, which takes two ticks: no higher a tail than when it stopped a tick before it.
+        {
+            float Tail(float last, float back)
+            {
+                var c = Fresh();
+                var f = Drive(c, 90, i => (0, i <= 20 ? i * 16 * Tick : 20 * 16 * Tick + last - (i - 21) * back * Tick, 0), i => { if (i == 21) c.Hurt(0, 0, 2.4, 0.75, false); });
+                return f.Max(o => o[0] + o[1] * 1.45f) - 0.11f;
+            }
+            var (then, most) = (Tail(0, 2.4f), 0f);
+            for (var k = 0; k <= 10; k++) most = Math.Max(most, Tail(k * 1.6f * Tick, 0.8f));
+            Must(then > 0.2f && most < then * 1.08f, $"stopping right at the wall its tail goes {most * 100:0} cm up, {then * 100:0} when it stopped short");
+        }
+
         // The rear one: hit from behind while standing, then drives on.
         {
             var c = Fresh();
@@ -173,13 +195,75 @@ public static class Program
             Must(f.Skip(22).Min(o => Low(o, 3)) > -0.04f, $"   and stays out of the road ({f.Skip(22).Min(o => Low(o, 3)) * 100:0.0} cm)");
         }
 
+        // Hubcaps: the front right one pops off at a post, rolls on on its edge, wobbles and lies down flat.
+        {
+            const int Cap = 3 + 3 * 8;
+            V3 Axis(float[] o) => Lies(o, Cap).Of(new(1, 0, 0));
+            foreach (var hill in new[] { 0, 0.06f })
+            {
+                float Under(float x, float z) => -hill * Math.Max(0, z - 8);
+                var c = Fresh();
+                f = Drive(c, 600, i => (0, Math.Min(i, 25) * 0.4f, 0), i => { if (i == 26) c.Hurt(0, -0.6, 2.4, 0.33, false); }, Under);
+                if (say) for (var i = 24; i < f.Count; i += 6) Console.WriteLine($"   {i} {f[i][Cap]} at {f[i][Cap + 1]:0.00} {f[i][Cap + 2] - Under(0, f[i][Cap + 3]):0.00} {f[i][Cap + 3]:0.00} looks {Axis(f[i]).x:0.00} {Axis(f[i]).y:0.00} {Axis(f[i]).z:0.00}");
+                Must(f[^1][Cap] == 2 && f[^1][Cap - 8] == 0 && f[^1][3] == 0, "a corner hit at 45 km/h takes that one hubcap and leaves the bumper");
+                var up = f.Skip(40).Count(o => Math.Abs(Axis(o).y) < 0.5f && o[Cap + 2] - Under(0, o[Cap + 3]) < 0.3f) * Tick;
+                var far = f[^1][Cap + 3] - f[26][Cap + 3];
+                Must(up > (hill > 0 ? 0.1f : 0.7f) && far is > 5 and < 45, $"   it rolls on its edge for {up:0.0} s and {far:0} m");
+                Must(Math.Abs(Axis(f[^1]).y) > 0.95f, $"   and ends flat on the ground ({Axis(f[^1]).y:0.00}, {(f[^1][Cap + 2] - Under(0, f[^1][Cap + 3])) * 100:0} cm up)");
+                Must(f[^1][Cap + 1] == f[^20][Cap + 1] && f[^1][Cap + 3] == f[^20][Cap + 3], "   and stays there");
+                Must(f.Skip(27).Min(o => o[Cap + 2] - Under(0, o[Cap + 3])) > -0.03f, "   never under the road");
+            }
+        }
+
+        // A door whose latch is broken: open, shut when the car pulls away, wide open when it brakes.
+        {
+            const int Door = 3 + 6 * 8;
+            var c = Fresh();
+            var at = Straight(t => t < 2 ? 0 : t < 5 ? 5 * (t - 2) : t < 8 ? 15 : Math.Max(0, 15 - 9 * (t - 8)));
+            f = Drive(c, 400, at, i => { if (i == 20) c.Hurt(0, 0.95, 0.4, 0.45, false); });
+            if (say) for (var i = 18; i < f.Count; i += 4) Console.WriteLine($"   {i} door {f[i][Door]} open {Deg(f[i][Door + 1]):0}");
+            Must(Deg(f.Skip(20).Take(30).Max(o => o[Door + 1])) > 35, $"a hit in the side throws the door open ({Deg(f.Skip(20).Take(30).Max(o => o[Door + 1])):0} degrees)");
+            Must(Deg(f[145][Door + 1]) < 10, $"   pulling away shuts it ({Deg(f[145][Door + 1]):0})");
+            Must(Deg(f.Skip(240).Take(60).Max(o => o[Door + 1])) > 30, $"   and braking opens it ({Deg(f.Skip(240).Take(60).Max(o => o[Door + 1])):0})");
+            Must(f.Min(o => o[Door + 1]) >= 0 && f.Max(o => o[Door + 1]) < 1.2f && f[^1][Door] == 1 && f[^1][Door + 8] == 0, "   never through the car, and the other one stays shut");
+            // Hit again just there: it is off, and lies flat.
+            c = Fresh();
+            f = Drive(c, 260, _ => (0, 0, 0), i => { if (i is 20 or 60) c.Hurt(0, 0.95, 0.4, 0.45, false); });
+            var flat = Lies(f[^1], Door).Of(new(1, 0, 0)).y;
+            Must(f[^1][Door] == 2 && Math.Abs(flat) > 0.95f && f[^1][Door + 2] is > 0 and < 0.15f && f[^1][Door + 1] > 1.2f, $"hit there again it comes off and lies beside the car ({f[^1][Door + 1]:0.0} m out, {f[^1][Door + 2] * 100:0} cm up)");
+            // Driving past a post with it open.
+            c = Fresh(1.45f, 1, 20, 0.1f, 1, 0.1f);
+            f = Drive(c, 200, i => (0, i * 0.2f, 0), i => { if (i == 88) c.Hurt(0, 0.95, 0.4, 0.5, false); });
+            Must(f[^1][Door] == 2, "a post takes an open door off");
+        }
+
+        // Somebody who joins later: the old dents say what is off, a friend's computer says where it is.
+        {
+            var (c, late) = (Fresh(), Fresh());
+            f = Drive(c, 700, i => (0, Math.Min(i, 25) * 0.4f, 0), i => { if (i == 26) { c.Hurt(0, 0.6, 2.4, 0.5, false); c.Hurt(0, 0.95, 0.4, 0.8, false); } });
+            late.Hurt(0, 0.6, 2.4, 0.5, true);
+            late.Hurt(0, 0.95, 0.4, 0.8, true);
+            var o = Drive(late, 1, _ => (0, 10, 0))[0];
+            Must(Enumerable.Range(0, Cars.Parts).All(i => o[3 + i * 8] == (f[^1][3 + i * 8] > 0 ? 3 : 0)), "who joins late first sees everything that came off gone");
+            var kept = new float[Cars.Parts * Cars.Kept];
+            c.Keep(0, kept);
+            late.Put(0, kept);
+            var there = Drive(late, 60, _ => (0, 10, 0))[^1];
+            var stays = Drive(c, 60, _ => (0, 10, 0))[^1];
+            var off = Enumerable.Range(3, Cars.Parts * 8).Max(i => Math.Abs(there[i] - stays[i]));
+            Must(off < 0.03f, $"   and then where it lies and hangs ({off * 100:0.0} cm)");
+            late.Put(0, new float[Cars.Parts * Cars.Kept].Select(_ => 2f).ToArray());
+            Drive(late, 30, _ => (0, 10, 0));
+            Must(true, "   nonsense from there does no harm");
+        }
+
         // The same drive twice is the same to the last digit, and what is asked for a picture changes nothing.
         {
             string Run(int looks)
             {
                 var c = Fresh(0, 1.5f, 15, 6, 1.5f, 0.5f);
                 var o = new float[Cars.Size];
-                f = Drive(c, 200, i => (0, Math.Min(12, i * 0.5f) - Math.Max(0, i - 60) * 0.1f, 0), i => { if (i == 25) c.Hurt(0, 0.5, 2.4, 0.9, false); for (var n = 0; n < looks; n++) c.Sits(0, n / 9f, o); });
+                f = Drive(c, 200, i => (0, Math.Min(12, i * 0.5f) - Math.Max(0, i - 60) * 0.1f, 0), i => { if (i == 25) { c.Hurt(0, 0.5, 2.4, 0.9, false); c.Hurt(0, 0.95, 0.4, 0.5, false); } for (var n = 0; n < looks; n++) c.Sits(0, n / 9f, o); });
                 return string.Join(",", f.SelectMany(x => x).Select(x => BitConverter.SingleToInt32Bits(x)));
             }
             Must(Run(0) == Run(5), "two players with different computers see the same");
@@ -188,7 +272,7 @@ public static class Program
         // Ten cars, three of them with a bumper that drags: what it costs.
         {
             var c = Fresh(Enumerable.Range(0, 400).SelectMany(i => new float[] { i % 20 * 9, 1, i / 20 * 9, 1, 1, 1 }).ToArray());
-            for (var i = 1; i < 10; i++) c.Come(i, 0.78, 1.45, -1.45, 0.55, 0.11, 0.95, 2.4, true);
+            for (var i = 1; i < 10; i++) c.Come(i, 0.78, 1.45, -1.45, 0.55, 0.11, 0.95, 2.4, 7);
             var ids = Enumerable.Range(0, 10).Select(i => (float)i).ToArray();
             for (var i = 0; i < 3; i++) c.Hurt(i, 0.5, -2.4, 0.5, false);
             var at = new float[80];
@@ -211,7 +295,7 @@ public static class Program
     static int Town(float[] walls)
     {
         var c = Fresh(walls);
-        for (var i = 1; i < 10; i++) c.Come(i, 0.78, 1.45, -1.45, 0.55, 0.11, 0.95, 2.4, true);
+        for (var i = 1; i < 10; i++) c.Come(i, 0.78, 1.45, -1.45, 0.55, 0.11, 0.95, 2.4, 7);
         var ids = Enumerable.Range(0, 10).Select(i => (float)i).ToArray();
         var at = new float[80];
         for (var t = 0; t < 185; t++)
@@ -221,6 +305,15 @@ public static class Program
             c.Next(ids, at);
         }
         Console.WriteLine(c.Told);
+        return 0;
+    }
+
+    /// `replay <file>`: what bridge/cars.ts said to `hosts.cars`, one call a line as `serve` gets them, all over again.
+    static int Replay(IEnumerable<string> lines)
+    {
+        var cars = new Cars();
+        foreach (var l in lines) Do(cars, l);
+        Console.WriteLine(cars.Told);
         return 0;
     }
 
@@ -235,25 +328,35 @@ public static class Program
         while (true)
         {
             var c = http.GetContext();
-            var told = new StreamReader(c.Request.InputStream).ReadToEnd().Split(' ');
-            float[][] lists = told.Skip(1).Select(x => x.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(n => float.Parse(n)).ToArray()).ToArray();
-            float N(int i) => lists[i][0];
-            var back = "";
-            switch (told[0])
-            {
-                case "Room": cars.Room(lists.Length > 0 ? lists[0] : new float[0]); break;
-                case "Come": cars.Come((int)N(0), N(1), N(2), N(3), N(4), N(5), N(6), N(7), N(8) > 0); break;
-                case "Go": cars.Go((int)N(0)); break;
-                case "Hurt": cars.Hurt((int)N(0), N(1), N(2), N(3), N(4) > 0); break;
-                case "Next": cars.Next(lists[0], lists[1]); break;
-                case "Sits": var o = new float[Cars.Size]; cars.Sits((int)N(0), N(1), o); back = string.Join(",", o.Select(x => x.ToString("R"))); break;
-                case "Seat": back = cars.Seat((int)N(0), (int)N(1)).ToString("R"); break;
-                case "Told": back = cars.Told; break;
-            }
+            var back = Do(cars, new StreamReader(c.Request.InputStream).ReadToEnd());
             c.Response.AddHeader("Access-Control-Allow-Origin", "*");
             var b = Encoding.UTF8.GetBytes(back);
             c.Response.OutputStream.Write(b);
             c.Response.Close();
         }
+    }
+
+    static string Do(Cars cars, string line)
+    {
+        var told = line.Split(' ');
+        float[][] lists = told.Skip(1).Select(x => x.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(n => float.Parse(n)).ToArray()).ToArray();
+        float N(int i) => lists[i][0];
+        var back = "";
+        switch (told[0])
+        {
+            case "Room": cars.Room(lists.Length > 0 ? lists[0] : new float[0]); break;
+            case "Come": cars.Come((int)N(0), N(1), N(2), N(3), N(4), N(5), N(6), N(7), (int)N(8)); break;
+            case "Go": cars.Go((int)N(0)); break;
+            case "Hurt": cars.Hurt((int)N(0), N(1), N(2), N(3), N(4) > 0); break;
+            case "Next": cars.Next(lists[0], lists[1]); break;
+            case "Sits": var o = new float[Cars.Size]; cars.Sits((int)N(0), N(1), o); back = string.Join(",", o.Select(x => x.ToString("R"))); break;
+            case "Seat": back = cars.Seat((int)N(0), (int)N(1)).ToString("R"); break;
+            case "Loose": var l = new List<float>(); cars.Loose(l); back = string.Join(",", l.Select(x => x.ToString("R"))); break;
+            case "Under": cars.Under(lists[0]); break;
+            case "Keep": var kept = new float[Cars.Parts * Cars.Kept]; cars.Keep((int)N(0), kept); back = string.Join(",", kept.Select(x => x.ToString("R"))); break;
+            case "Put": cars.Put((int)N(0), lists[1]); break;
+            case "Told": back = cars.Told; break;
+        }
+        return back;
     }
 }
