@@ -97,14 +97,16 @@ namespace PaidLeave
             asset.hdrColorBufferPrecision = HDRColorBufferPrecision._64Bits; // the see-through part marks people for the lens
             asset.msaaSampleCount = 4;
             asset.supportsCameraDepthTexture = true;
-            asset.shadowDistance = 30;
+            asset.shadowDistance = 50;
+            asset.shadowCascadeCount = 2;
             var so = new SerializedObject(asset);
             so.FindProperty("m_AdditionalLightsRenderingMode").intValue = (int)LightRenderingMode.PerPixel;
             so.FindProperty("m_AdditionalLightShadowsSupported").boolValue = true;
             so.FindProperty("m_AdditionalLightsShadowmapResolution").intValue = 2048;
             so.FindProperty("m_AdditionalLightsShadowResolutionTierHigh").intValue = 2048;
             so.FindProperty("m_AdditionalLightsShadowResolutionTierMedium").intValue = 2048;
-            so.FindProperty("m_MainLightShadowsSupported").boolValue = false;
+            so.FindProperty("m_MainLightShadowsSupported").boolValue = true;
+            so.FindProperty("m_MainLightShadowmapResolution").intValue = 4096;
             so.FindProperty("m_SoftShadowsSupported").boolValue = true;
             so.ApplyModifiedPropertiesWithoutUndo();
             AssetDatabase.CreateAsset(asset, pp);

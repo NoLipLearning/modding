@@ -7,7 +7,7 @@
 import './sums';
 import './ui/around';
 import './store';
-import { ring, screen } from './web';
+import { hands, ring, screen } from './web';
 import { answers } from './line';
 import './ui/body';
 import { lipsDone, ORDERS, useWorkers } from './page';
@@ -81,12 +81,18 @@ const door = {
     return out.join('\n');
   },
   /** Films and checks: a call by itself, played with `press` in place of a keyboard. */
-  film(mission: string, seed: number, time?: string | null): void {
+  film(mission: string, seed: number, tape = false): void {
     log = [];
     told = 0;
-    app.host.start({ mission, seed, driverMode: 'random', twists: 'random', time: (time === undefined ? 'night' : (time ?? undefined)) as 'night' });
+    const as = mission.startsWith('real-') ? 'asHappened' : 'random';
+    if (mission === 'horde') app.host.start({ horde: true, seed, driverMode: 'comply' });
+    // The browser's recordings have the call's own hour; everything else is filmed at night.
+    else app.host.start({ mission, seed, driverMode: as, twists: as, ...(tape ? {} : { time: 'night' as const }) });
     pressed = emptyInput(app.host.world()!);
   },
+  /** The list of keys goes away, as in the browser's pictures. */
+  shining: () => stage.shining(app.views),
+  keysAway: () => hands.key('Tab', true),
   press(json: string): void {
     const { line, ...rest } = JSON.parse(json) as Partial<PlayerInput> & { line?: string };
     pressed = { ...emptyInput(app.host.world()!), ...rest };

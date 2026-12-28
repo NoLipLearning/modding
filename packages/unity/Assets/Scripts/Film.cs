@@ -16,7 +16,7 @@ namespace PaidLeave
 
         Camera eye;
         SoundUnity sound;
-        RenderTexture view;
+        RenderTexture view, flat;
         /// Just these pictures, for a quick look (no sound).
         public int[] only = Array.Empty<int>();
         /// Or one picture when somebody asks for it, by this name.
@@ -31,7 +31,9 @@ namespace PaidLeave
             wav = File.Create(Path.Combine(to, "sound.wav"));
             wav.Write(new byte[44], 0, 44);
             (eye, sound, on) = (camera, heard, true);
-            view = new RenderTexture(1280, 720, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            // As fine as the screen's own: in a plain picture nothing could be brighter than white, and no lamp would glow.
+            view = new RenderTexture(1280, 720, 24, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear);
+            flat = new RenderTexture(1280, 720, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             eye.targetTexture = view;
             eye.enabled = false;
             StartCoroutine(Shoot());
@@ -48,7 +50,8 @@ namespace PaidLeave
                 if (only.Length > 0 && Array.IndexOf(only, n) < 0) { n++; continue; }
                 // Without a window nothing is drawn unless it is asked for.
                 eye.Render();
-                RenderTexture.active = view;
+                Graphics.Blit(view, flat);
+                RenderTexture.active = flat;
                 a.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
                 RenderTexture.active = null;
                 File.WriteAllBytes(Path.Combine(folder, (take ?? $"f{n:00000}") + ".jpg"), a.EncodeToJPG(92));

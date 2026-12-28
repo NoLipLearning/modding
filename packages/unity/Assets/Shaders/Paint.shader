@@ -51,6 +51,7 @@ Shader "PaidLeave/Paint"
         float _Bent, _Boned, _HoleN, _HoleKind;
         float4 _BendA, _BendB, _BendC, _HoleSize, _Holes[24];
         float4x4 _ToHead, _FromHead, _Bones[64];
+        #include "Fur.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); TEXTURE2D(_ShineMap);
         struct In { float3 at : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; float4 bone : TEXCOORD1; float4 weight : TEXCOORD2; float3 rest : TEXCOORD3;
             #if defined(_PERSON)
@@ -58,6 +59,9 @@ Shader "PaidLeave/Paint"
             #endif
             float4 c : COLOR; };
         struct Mid { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float2 uv : TEXCOORD2; float3 skin : TEXCOORD3; float3 glow : TEXCOORD10;
+            #if defined(_FUR)
+            float4 coat : TEXCOORD4; float3 hair : TEXCOORD5;
+            #endif
             #if defined(_PERSON)
             float4 here : TEXCOORD4; float4 edge : TEXCOORD5; float4 cloth : TEXCOORD6; float3 paint : TEXCOORD7; float3 grain : TEXCOORD8; float3 made : TEXCOORD9;
             #endif
@@ -148,6 +152,11 @@ Shader "PaidLeave/Paint"
             o.grain = here * float3(length(m._m00_m10_m20), length(m._m01_m11_m21), length(m._m02_m12_m22));
             o.edge = i.edge; o.cloth = i.cloth; o.paint = float3(i.paint.x, i.paint.y / 255 * (1 - i.paint.w / 255), i.paint.z / 255);
             #endif
+            #if defined(_FUR)
+            // Where on the animal at rest, and which part of it.
+            o.coat = float4(-i.at.x, i.at.yz, i.rest.x); o.hair = float3(-i.n.x, i.n.yz);
+            FurShape(i.at, i.n, i.bone, i.weight, i.rest.x);
+            #endif
             if (_Bent + _Boned > 0.5) Shape(i.at, i.n, i.bone, i.weight);
             o.ws = TransformObjectToWorld(i.at);
             o.cs = TransformWorldToHClip(o.ws);
@@ -175,7 +184,8 @@ Shader "PaidLeave/Paint"
             #pragma target 4.5
             #pragma vertex Put
             #pragma fragment Paint
-            #pragma multi_compile_local _ _PERSON
+            #pragma multi_compile_local _ _PERSON _FUR
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
@@ -216,6 +226,10 @@ Shader "PaidLeave/Paint"
                 clip(t.a - _Cutoff);
                 if (_Round > 0.5) clip(0.5 - length(i.uv - 0.5));
                 float3 c = t.rgb * i.c.rgb;
+                #if defined(_FUR)
+                float spark;
+                c = FurPaint(i.coat.xyz, i.hair, i.coat.w, spark);
+                #endif
                 #if defined(_PERSON)
                 Edge(c, i.edge);
                 if (_Clothed > 0.5) Cloth(c, i.here.xyz, i.made, i.grain, i.cloth, i.paint);
@@ -231,7 +245,12 @@ Shader "PaidLeave/Paint"
                 float3 toEye = normalize(_WorldSpaceCameraPos - i.ws);
                 if (_Flat > 0.5) { n = normalize(cross(ddy(i.ws), ddx(i.ws))); n *= dot(n, toEye) < 0 ? -1 : 1; }
                 float3 sum = lerp(_HemiGround.rgb, _HemiSky.rgb, n.y * 0.5 + 0.5);
+                #if defined(_MAIN_LIGHT_SHADOWS) || defined(_MAIN_LIGHT_SHADOWS_CASCADE)
+                float3 from = i.ws + (_Bent > 0.5 ? _MainLightPosition.xyz * 0.45 : 0);
+                sum += Lamp(GetMainLight(TransformWorldToShadowCoord(from)), n);
+                #else
                 sum += Lamp(GetMainLight(), n);
+                #endif
                 #if defined(_ADDITIONAL_LIGHTS)
                 InputData inputData = (InputData)0;
                 inputData.positionWS = i.ws;
@@ -256,6 +275,9 @@ Shader "PaidLeave/Paint"
                 float3 own = _Glow.rgb;
                 if (_Shines > 0.5) own *= SAMPLE_TEXTURE2D(_ShineMap, sampler_BaseMap, uv).rgb;
                 float3 lit = c * sum / PI + own * (_Self.x > 0.5 ? i.c.rgb : 1) * (_Self.y > 0.5 ? i.glow : 1) + i.c.rgb * _Self.z + c * _Self.w + i.glow * _GlowAt;
+                #if defined(_FUR)
+                lit += spark;
+                #endif
                 #if defined(_PERSON)
                 float gleam = dot(n, normalize(mul(float3(-0.3, 0.75, 0), (float3x3)UNITY_MATRIX_V) + toEye));
                 lit += (c * 0.55 + 0.035) * i.cloth.w * smoothstep(0.9, 0.925, gleam) * sum / PI;
@@ -277,6 +299,7 @@ Shader "PaidLeave/Paint"
             HLSLPROGRAM
             #pragma vertex Put
             #pragma fragment Deep
+            #pragma multi_compile_local_vertex _ _FUR
             float Deep(Mid i) : SV_Target { clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a * _BaseColor.a - _Cutoff); return i.cs.z; }
             ENDHLSL
         }
@@ -287,6 +310,7 @@ Shader "PaidLeave/Paint"
             HLSLPROGRAM
             #pragma vertex Cast
             #pragma fragment None
+            #pragma multi_compile_local_vertex _ _FUR
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
             float3 _LightDirection, _LightPosition;

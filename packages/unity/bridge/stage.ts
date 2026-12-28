@@ -40,6 +40,7 @@ type Host = {
   Dress(id: number, edge: unknown, cloth: unknown, paint: unknown, mask: unknown): void;
   Sky(json: string): void;
   Parts(id: number, json: string): void;
+  Fur(id: number, json: string, table: Float32Array, wide: number, high: number): void;
   Paint(id: number, json: string): void;
   Picture(id: number, w: number, h: number, orders: Float64Array, json: string): void;
   Pixels(id: number, data: unknown): void;
@@ -292,12 +293,15 @@ function numbers(a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute | u
   return to;
 }
 /** 0 a surface, 1 dots, 2 a line, 3 loose lines, 4 a picture that faces you. */
-function shape(g: THREE.BufferGeometry, kind: number): number {
+const split = new WeakSet<THREE.BufferGeometry>();
+function shape(g: THREE.BufferGeometry, kind: number, parts = false): number {
+  // Cut in parts only for somebody with a paint for each: a plain box has six, and is one thing to draw.
+  if (parts) split.add(g);
   const p = g.attributes.position;
   if (!p) return 0;
   const ver = (a: unknown) => { const x = a as { version?: number; data?: { version: number } } | null | undefined; return x ? (x.version ?? x.data?.version ?? 0) : -1; }; // prettier-ignore
   const a = g.attributes;
-  const key = `${ver(p)},${ver(a.normal)},${ver(a.uv)},${ver(a.look ?? a.color)},${ver(g.index)},${g.index?.count},${p.count},${g.groups.length},${kind === 0 ? '' : g.drawRange.count},${ver(a.rest ?? a.glow)},${ver(a.pdEdge)},${ver(a.pdCloth4)},${ver(a.pdPaint)},${ver(a.pdMask)}`; // prettier-ignore
+  const key = `${ver(p)},${ver(a.normal)},${ver(a.uv)},${ver(a.look ?? a.color)},${ver(g.index)},${g.index?.count},${p.count},${split.has(g) ? g.groups.length : 0},${kind === 0 ? '' : g.drawRange.count},${ver(a.rest ?? a.glow ?? a.kind)},${ver(a.pdEdge)},${ver(a.pdCloth4)},${ver(a.pdPaint)},${ver(a.pdMask)}`; // prettier-ignore
   let s = shapes.get(g);
   if (s?.key === key) return s.id;
   if (!s) shapes.set(g, (s = { id: ++ids, key }));
@@ -313,12 +317,12 @@ function shape(g: THREE.BufferGeometry, kind: number): number {
     numbers(a.look ?? a.color, a.color?.itemSize ?? 3),
     a.color?.itemSize ?? 3,
     g.index ? Uint32Array.from(g.index.array) : null,
-    numbers(a.skinIndex, 4),
-    numbers(a.skinWeight, 4),
-    numbers(a.rest ?? a.glow, 3),
+    numbers(a.skinIndex ?? a.bone, 4),
+    numbers(a.skinWeight ?? a.boneW, 4),
+    numbers(a.rest ?? a.glow ?? a.kind, 3),
   );
   if (a.pdEdge || a.pdCloth4 || a.pdMask) host().Dress(s.id, numbers(a.pdEdge, 4), numbers(a.pdCloth4, 4), numbers(a.pdPaint, 4), numbers(a.pdMask, 1)); // prettier-ignore
-  if (kind === 0) host().Parts(s.id, JSON.stringify(g.groups.map((q) => [q.start, q.count])));
+  if (kind === 0 && split.has(g)) host().Parts(s.id, JSON.stringify(g.groups.map((q) => [q.start, q.count])));
   return s.id;
 }
 
@@ -420,11 +424,27 @@ function paint(m: AnyMat): number {
 const FLAGS = { shadow: 1, bend: 2, bones: 4, holes: 8, many: 16, tint: 32, marks: 64 };
 const _m = new THREE.Matrix4();
 const _i = new THREE.Matrix4();
+/** A flock of raccoons: every one is a row in a table of bones (raccoonRig.ts). */
+const tables = new Map<number, number>();
+function flock(o: THREE.Mesh, live: Record<string, { value: never }>, id: number): void {
+  const g = o.geometry as THREE.InstancedBufferGeometry;
+  if (!g.instanceCount) return;
+  const t = live.bones!.value as THREE.DataTexture;
+  if (tables.get(id) !== t.version) {
+    tables.set(id, t.version);
+    const v = (k: string) => (live[k]!.value as THREE.Vector3).toArray();
+    const how = { _FurHeadC: v('headC'), _FurHeadK: v('headK'), _FurEyeL: v('eyeL'), _FurEyeR: v('eyeR'), _FurSock: live.sock!.value, _FurBodyY: live.bodyY!.value, _FurTail0: live.tail0!.value }; // prettier-ignore
+    host().Fur(id, JSON.stringify(how), t.image.data as unknown as Float32Array, t.image.width, t.image.height);
+  }
+  push(11, shape(g, 0), id, o.castShadow ? 1 : 0, g.instanceCount);
+  for (let i = 0; i < g.instanceCount; i++) push(g.attributes.iRow!.getX(i));
+}
 function item(o: THREE.Mesh, m: AnyMat, part: number, kind: number): void {
   if (!m || !m.visible || m.colorWrite === false || (m.transparent && m.opacity <= 0.001)) return;
   const id = paint(m);
   if (!id) return;
   const live = paints.get(m)!.live;
+  if (o.geometry.attributes.iRow) return flock(o, live, id);
   const inst = o as unknown as THREE.InstancedMesh;
   const many = !!inst.isInstancedMesh;
   if (many && !inst.count) return;
@@ -434,7 +454,7 @@ function item(o: THREE.Mesh, m: AnyMat, part: number, kind: number): void {
   const n = Number((live.pdCount ?? live.dotN)?.value ?? 0);
   const marks = n > 0;
   const flags = (o.castShadow ? FLAGS.shadow : 0) | (live.uBendA ? FLAGS.bend : 0) | (skin ? FLAGS.bones : 0) | (nHoles ? FLAGS.holes : 0) | (many ? FLAGS.many : 0) | (many && inst.instanceColor ? FLAGS.tint : 0) | (marks ? FLAGS.marks : 0); // prettier-ignore
-  push(1, shape(kind === 4 ? (o as unknown as THREE.Sprite).geometry : o.geometry, kind), id, part, kind, flags, o.renderOrder); // prettier-ignore
+  push(1, shape(kind === 4 ? (o as unknown as THREE.Sprite).geometry : o.geometry, kind, part >= 0), id, part, kind, flags, o.renderOrder); // prettier-ignore
   matrix(o.matrixWorld);
   if (flags & FLAGS.bend) {
     for (const u of [live.uBendA!, live.uBendB!, live.uBendC!]) push(...(u.value as THREE.Vector4).toArray());
@@ -480,7 +500,14 @@ function item(o: THREE.Mesh, m: AnyMat, part: number, kind: number): void {
 const _v = new THREE.Vector3();
 const _w = new THREE.Vector3();
 let skyWas = '';
+let skySeen = false;
+/** A place without a sky of its own has one plain colour behind it (the pier by day). */
+function plainSky(v: WorldViews): void {
+  const now = JSON.stringify({ plain: ((v.scene.background as THREE.Color | null) ?? new THREE.Color(0)).toArray() });
+  if (now !== skyWas) host().Sky((skyWas = now));
+}
 function sky(o: THREE.Mesh): void {
+  skySeen = true;
   const u = (o.material as THREE.ShaderMaterial).uniforms;
   const plain = Object.fromEntries(Object.entries(u).filter(([k]) => k !== 'uTime').map(([k, x]) => [k, x.value?.toArray ? x.value.toArray() : x.value])); // prettier-ignore
   const now = JSON.stringify(plain);
@@ -491,6 +518,7 @@ function sky(o: THREE.Mesh): void {
 const gl = { getRenderTarget: () => null, getDrawingBufferSize: (to: THREE.Vector2) => to.set(1280, 720) } as unknown as THREE.WebGLRenderer; // prettier-ignore
 function collect(v: WorldViews): number {
   v.scene.onBeforeRender(gl, v.scene, v.camera, null as never, null as never, null as never);
+  skySeen = false;
   const fog = v.scene.fog as THREE.FogExp2 | null;
   push(6, fog?.color.r ?? 0, fog?.color.g ?? 0, fog?.color.b ?? 0, fog?.density ?? 0);
   const walk = (o: THREE.Object3D) => {
@@ -526,6 +554,7 @@ function collect(v: WorldViews): number {
     for (const c of o.children) walk(c);
   };
   walk(v.scene);
+  if (!skySeen) plainSky(v);
   push(7, bodyLight.value);
   push(0);
   return at;
@@ -541,3 +570,17 @@ export const names = (): string => {
   views!.scene.traverseVisible((o) => { if ((o as THREE.Mesh).isMesh) { let p: THREE.Object3D | null = o, s = ''; while (p) { s = `${p.name || p.type}/${s}`; if (p === views!.level.root) return; p = p.parent; } all.push(s); } }); // prettier-ignore
   return all.join('\n');
 };
+
+/** What shines in this picture: every lamp, and every material with a strong glow of its own. */
+export function shining(v: WorldViews): string {
+  const out: string[] = [];
+  const eye = new THREE.Vector3().setFromMatrixPosition(v.camera.matrixWorld);
+  v.scene.traverseVisible((o) => {
+    const l = o as THREE.PointLight;
+    const at = _v.setFromMatrixPosition(o.matrixWorld);
+    if ((l as unknown as THREE.Light).isLight) out.push(`${o.type} ${o.name} ${at.toArray().map((n) => n.toFixed(1))} ${l.color.getHexString()} x${l.intensity.toFixed(2)} r${l.distance} ${l.castShadow} far ${at.distanceTo(eye).toFixed(0)}`); // prettier-ignore
+    const m = (o as THREE.Mesh).material as THREE.MeshToonMaterial | undefined;
+    if (m?.emissive && m.emissiveIntensity > 1.5 && m.emissive.getHex()) out.push(`GLOW ${o.name} ${at.toArray().map((n) => n.toFixed(1))} ${m.emissive.getHexString()} x${m.emissiveIntensity} paint ${paints.get(m)?.id} ${paints.get(m)?.key.slice(0, 160)}`); // prettier-ignore
+  });
+  return out.join('\n');
+}

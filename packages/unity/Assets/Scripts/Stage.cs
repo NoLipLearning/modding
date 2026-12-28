@@ -18,7 +18,7 @@ namespace PaidLeave
     public sealed class Stage : IDisposable
     {
         sealed class Form { public Mesh mesh; public int kind; public bool skinned; public Vector3[] dots; public Color[] colors; public int stamp = -1; }
-        sealed class Look { public Material mat; public int map, shines, art; public float size; public bool see; }
+        sealed class Look { public Material mat; public int map, shines, art; public Texture2D table; public float size; public bool see; }
 
         static int Id(string s) => Shader.PropertyToID(s);
         static readonly int Bent = Id("_Bent"), Boned = Id("_Boned"), HoleN = Id("_HoleN"), HoleKind = Id("_HoleKind"), BendA = Id("_BendA"), BendB = Id("_BendB"), BendC = Id("_BendC"),
@@ -42,11 +42,13 @@ namespace PaidLeave
         readonly Vector4[] marks = new Vector4[8], ages = new Vector4[8];
         public Light moon;
         Material sky;
+        Color? plain;
         /// In the order bridge/stage.ts hands them over (`glass`).
         static readonly int[] Glass = new[] { "_PdDamage", "_PdBlock", "_PdRoll", "_PdFlash", "_PdRecon", "_PdFade", "_PdDistort", "_PdTrip", "_PdWetK", "_PdGrainK", "_PdSat", "_PdBloomCut" }.Select(Id).ToArray();
         static readonly int Muck = Id("_PdMuck"), Dust = Id("_PdDust"), Drops = Id("_PdDrops"), SmokeCol = Id("_PdSmokeCol");
         readonly Vector4[] drops = new Vector4[6];
         static readonly int MarkN = Id("_MarkN"), MarkKind = Id("_MarkKind"), MarkDown = Id("_MarkDown"), MarkSize = Id("_MarkSize"), Marks = Id("_Marks"), MarkAges = Id("_MarkAges");
+        static readonly int FurRow = Id("_FurRow");
         static readonly Bounds Anywhere = new(Vector3.zero, Vector3.one * 2000);
 
         public Stage(V8ScriptEngine engine, Shader paint)
@@ -161,10 +163,30 @@ namespace PaidLeave
             m.SetUVs(7, much);
         }
 
+        /// Where every bone of every raccoon of a flock is now.
+        public void Fur(int id, string json, ITypedArray<float> table, int wide, int high)
+        {
+            if (!looks.TryGetValue(id, out var l)) return;
+            if (!l.table)
+            {
+                l.table = new Texture2D(wide, high, TextureFormat.RGBAFloat, false, true) { filterMode = FilterMode.Point };
+                l.mat.SetTexture("_FurBones", l.table);
+                l.mat.EnableKeyword("_FUR");
+                foreach (var (k, v) in JObject.Parse(json))
+                    if (v is JArray a) l.mat.SetVector(k, new((float)a[0], (float)a[1], (float)a[2], a.Count > 3 ? (float)a[3] : 0));
+                    else l.mat.SetFloat(k, (float)v);
+            }
+            l.table.SetPixelData(table.ToArray(), 0);
+            l.table.Apply(false);
+        }
+
         public void Sky(string json)
         {
             if (!sky) RenderSettings.skybox = sky = new Material(RenderSettings.skybox);
-            foreach (var (k, v) in JObject.Parse(json))
+            var all = JObject.Parse(json);
+            plain = all["plain"] is JArray c ? new Color((float)c[0], (float)c[1], (float)c[2]).gamma : null;
+            if (plain != null) return;
+            foreach (var (k, v) in all)
                 if (v is JArray a && k == "uMoonDir") sky.SetVector(k, new((float)a[0], (float)a[1], (float)a[2], 1));
                 else if (v is JArray b) sky.SetColor(k, new Color((float)b[0], (float)b[1], (float)b[2]).gamma);
                 else sky.SetFloat(k, (float)v);
@@ -283,6 +305,8 @@ namespace PaidLeave
             Vector3 Column(int c) => new(-nums[c], nums[c + 4], nums[c + 8]);
             eye.transform.SetPositionAndRotation(Column(3), Quaternion.LookRotation(-Column(2), Column(1)));
             eye.fieldOfView = nums[12];
+            eye.clearFlags = plain != null ? CameraClearFlags.SolidColor : CameraClearFlags.Skybox;
+            if (plain is { } flat) eye.backgroundColor = flat;
             stamp++;
             drawn = 0;
             Shader.SetGlobalFloat("_PdSting", 0);
@@ -318,6 +342,17 @@ namespace PaidLeave
                     Row("_PdSmokeBanks", 4); Row("_PdCutFrom", 12); Row("_PdCutTo", 12);
                     continue;
                 }
+                if (what == 11)
+                {
+                    // Raccoons: one shape, one coat, and a row of the table of bones for each.
+                    var (skin, fur, herd) = (forms[(int)nums[i]], looks[(int)nums[i + 1]], (int)nums[i + 3]);
+                    var many = new RenderParams(fur.mat) { shadowCastingMode = nums[i + 2] > 0 ? ShadowCastingMode.On : ShadowCastingMode.Off, receiveShadows = true, matProps = block, worldBounds = Anywhere };
+                    i += 4;
+                    block.Clear();
+                    for (var r = 0; r < herd; r++) { block.SetFloat(FurRow, nums[i + r]); Put(many, skin, 0, Matrix4x4.identity); }
+                    i += herd;
+                    continue;
+                }
                 if (what == 10) { Shader.SetGlobalFloat("_PdSting", nums[i++]); continue; }
                 if (what == 7) { Shader.SetGlobalFloat("_BodyLight", nums[i++]); continue; }
                 if (what == 6) { Shader.SetGlobalVector("_Haze", Four(i)); i += 4; continue; }
@@ -333,6 +368,8 @@ namespace PaidLeave
                     moon.transform.rotation = Quaternion.LookRotation(new(-nums[i], nums[i + 1], nums[i + 2]));
                     moon.color = new Color(nums[i + 3], nums[i + 4], nums[i + 5]).gamma;
                     moon.intensity = nums[i + 6];
+                    // Only the sun throws shadows.
+                    moon.shadows = nums[i + 7] > 0 ? LightShadows.Soft : LightShadows.None;
                     i += 8;
                     continue;
                 }
@@ -464,6 +501,8 @@ namespace PaidLeave
 
         void Put(in RenderParams how, Form f, int part, Matrix4x4 at)
         {
+            // Drawn in one paint, but cut in parts for somebody who uses more.
+            if (part < 0) for (var k = f.mesh.subMeshCount - 1; k > 0; k--) Graphics.RenderMesh(how, f.mesh, k, at);
             if (part >= f.mesh.subMeshCount) return;
             drawn++;
             Graphics.RenderMesh(how, f.mesh, Mathf.Max(0, part), at);
@@ -512,7 +551,7 @@ namespace PaidLeave
         {
             lips.Dispose();
             foreach (var f in forms.Values) UnityEngine.Object.Destroy(f.mesh);
-            foreach (var l in looks.Values) UnityEngine.Object.Destroy(l.mat);
+            foreach (var l in looks.Values) { UnityEngine.Object.Destroy(l.mat); if (l.table) UnityEngine.Object.Destroy(l.table); }
         }
     }
 

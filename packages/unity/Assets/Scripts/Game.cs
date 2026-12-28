@@ -92,7 +92,7 @@ namespace PaidLeave
                 replay = JObject.Parse(File.ReadAllText(tape));
                 seed = (int)replay["seed"];
                 if (film) film.asked = true;
-                Door.InvokeMethod("film", (string)replay["call"], seed, (string)replay["time"]);
+                Door.InvokeMethod("film", (string)replay["call"], seed, true);
                 Door.InvokeMethod("press", (string)replay["press"][0]);
             }
             else Door.InvokeMethod("film", Arg("--call") ?? "traffic-stop", seed);
@@ -135,6 +135,7 @@ namespace PaidLeave
         void Again(int now)
         {
             if (now > tick + 1 && now > 1) Debug.LogWarning($"replay: tick {tick} to {now} in one picture");
+            if (tick < 1 && now > 0) Door.InvokeMethod("keysAway");
             tick = now;
             foreach (var m in replay["moments"])
                 if ((int)m["tick"] == now)
@@ -142,7 +143,10 @@ namespace PaidLeave
                     var hash = (string)Door.InvokeMethod("hash");
                     Debug.Log($"MOMENT {replay["call"]} {now} {m["what"]}: {(hash == (string)m["hash"] ? "SAME" : $"DIFFERENT {hash} for {m["hash"]}")}");
                     if (film) film.take = $"{now:00000}";
+                    if (Array.IndexOf(Environment.GetCommandLineArgs(), "--shining") >= 0) Debug.Log("SHINING " + now + "\n" + (string)Door.InvokeMethod("shining"));
                 }
+            // The browser's pictures were taken with the sensor only just woken up; so are these.
+            if (replay["moments"].All(m => (int)m["tick"] != now)) LensFeature.Fresh = true;
             var all = (JArray)replay["press"];
             if (now < all.Count) { if (now > 0) Door.InvokeMethod("press", (string)all[now]); }
             else if (endedAt < 0) endedAt = clock - 2.9;
