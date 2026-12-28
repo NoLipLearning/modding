@@ -375,7 +375,7 @@ export function updateCars(world: World): void {
     if (hits(world, car)) {
       delete car.drift;
       const hard = Math.abs(car.speed);
-      if (hard > CRASH) {
+      if (hard > 6) {
         world.events.push({
           t: world.t,
           type: 'carCrash',
@@ -392,12 +392,9 @@ export function updateCars(world: World): void {
         if (!car.ai && !byCrew(car)) hitBuilding(world, car.pos);
       }
       const hitAt = car.speed;
-      if (hard > CRASH) stopThere(world, car, was);
-      else {
-        car.pos = was.pos;
-        car.yaw = was.yaw;
-        car.speed = -car.speed * 0.15;
-      }
+      car.pos = was.pos;
+      car.yaw = was.yaw;
+      car.speed = -car.speed * 0.15;
       // A player's car glances off the way a hit corner pushes it, rather than freezing square on.
       if (!car.ai && !byCrew(car)) glance(world, car, hitAt);
       // A player pressing on against a wall for a few seconds is wedged: back on the road (plan W5).
@@ -416,61 +413,6 @@ export function updateCars(world: World): void {
       const o = oi >= 0 ? world.officers[oi] : undefined;
       if (o) o.pos = seatSpot(world, car, seat);
     });
-}
-
-/** From this fast (m/s) running into something is a crash; slower it is a bump. */
-const CRASH = 6;
-/** How much of its speed a crashed car is thrown back with, and the most of it (m/s): the metal takes the rest. */
-const BOUNCE = { share: 0.05, most: 0.6 };
-
-/**
- * A crashed car stops where it touched, not where it was a tick before (up to a metre short of the wall). Halving the last
- * tick's move leaves it within a centimetre or two, and always on the side that is clear.
- */
-function stopThere(world: World, car: Vehicle, was: { pos: Vec3; yaw: number }): void {
-  const [x, z, turn] = [car.pos.x - was.pos.x, car.pos.z - was.pos.z, car.yaw - was.yaw];
-  const at = (k: number) => {
-    car.pos = { ...was.pos, x: was.pos.x + x * k, z: was.pos.z + z * k };
-    car.yaw = was.yaw + turn * k;
-  };
-  let clear = 0;
-  for (let step = 0.5; step > 0.01; step /= 2) {
-    at(clear + step);
-    if (!hits(world, car) && !cornerIn(world, car, Math.sign(car.speed))) clear += step;
-  }
-  at(clear);
-  const speed = car.speed;
-  // Its corner can have been in already a tick before.
-  if (!clear) backOff(world, car, Math.sign(speed), 0.3);
-  // Somebody stood between it and the wall.
-  if (clear && strikePeople(world, car)) at(0);
-  car.speed = -Math.sign(speed) * Math.min(BOUNCE.most, Math.abs(speed) * BOUNCE.share);
-}
-
-/**
- * Is a corner of the end it is going toward inside something? The three rings that stand for a car leave its corners out
- * (up to 20 cm when it comes in at an angle), and a crashed car stays where it stopped, for everybody to see.
- */
-function cornerIn(world: World, car: Vehicle, way: number): boolean {
-  const half = car.half ?? CAR_HALF;
-  // (Back along its side too: a corner can be right through a thin wall.)
-  return [half.x, -half.x].some((x) =>
-    [0, 0.1, 0.2, 0.3].some((back) =>
-      pointBlocked(world, car, carPoint(car, { x, z: way * (half.z - back) })),
-    ),
-  );
-}
-
-/** Backs a crashed car off just far enough that no corner is in anything, `most` metres at most; false: no room, it stays. */
-function backOff(world: World, car: Vehicle, way: number, most: number): boolean {
-  const from = car.pos;
-  for (let back = 0; back <= most; back += 0.02) {
-    const by = -way * back;
-    car.pos = { ...from, x: from.x + Math.sin(car.yaw) * by, z: from.z + Math.cos(car.yaw) * by };
-    if (!hits(world, car) && !cornerIn(world, car, way)) return true;
-  }
-  car.pos = from;
-  return false;
 }
 
 /** One tick of sliding: `turn` is how far it would have turned on its wheels, `wheel` how far they are over (-1 to 1). */
@@ -585,8 +527,6 @@ function slide(world: World, car: Vehicle, was: { pos: Vec3; yaw: number }): boo
 
 /** The most a head-on hit turns the car (radians), reached at 15 m/s. */
 const GLANCE_MAX = 0.14;
-/** The most a crashed car backs off from the wall to make that turn (m). */
-const GLANCE_ROOM = 0.16;
 
 /**
  * Head-on hit: if one front (or rear, when reversing) corner is in the wall and the other is
@@ -607,12 +547,7 @@ function glance(world: World, car: Vehicle, speed: number): void {
   // Hit on the left (+x) corner going forward: swing the nose right (yaw down), and the mirror.
   const turn = (left ? -1 : 1) * Math.sign(speed) * GLANCE_MAX * Math.min(1, Math.abs(speed) / 15);
   car.yaw += turn;
-  if (Math.abs(speed) <= CRASH) {
-    if (hits(world, car)) car.yaw -= turn;
-    return;
-  }
-  // The hit corner needs a little room to come round.
-  if (!backOff(world, car, Math.sign(speed), GLANCE_ROOM)) car.yaw -= turn;
+  if (hits(world, car)) car.yaw -= turn;
 }
 
 /** True when a point is inside a wall or another car's footprint, or off the map. */
