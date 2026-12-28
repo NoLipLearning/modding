@@ -295,6 +295,13 @@ export const sculptQuality = (): SculptQuality => quality;
 const tiles = new Map<string, Uint8Array | null>();
 /** When the last one was made while the game ran: they are spread out over everybody. */
 let bakedAt = 0;
+/** Has a look's clothes painted beside the game (ahead.ts); false when nobody can. */
+let painter: ((c: SculptColors) => boolean) | null = null;
+export function setPainter(p: typeof painter): void {
+  painter = p;
+}
+/** How long (ms) somebody waits for that before the game does it itself. */
+const PAINT_WAIT = 4000;
 /** A right limb wears the mirror image of the left one. */
 const tileKey = (seg: SegmentDef, v: Variant, q: SculptQuality) =>
   `${seg.name.replace(/R$/, 'L')}|${seg.variantKey(v)}|${v.wear ?? ''}${v.vest ? 'v' : ''}|${q}`;
@@ -754,6 +761,8 @@ export function createSculptBody(
    * the parts that are ready, and gets the others one at a time (`update`): all at once is a hitch.
    */
   let toBake: SegmentDef[] = [];
+  /** Since when they have been waiting for the rest. */
+  let waits: number | undefined;
   const picturize = () => {
     const dressed = [...parts.values()].filter((p) => PARTS.includes(p.seg.name));
     const tile = (p: Part) => tiles.get(tileKey(p.seg, variant, q));
@@ -913,10 +922,15 @@ export function createSculptBody(
     },
     update(t) {
       clock = t;
-      if (toBake.length && performance.now() - bakedAt > 30) {
-        getTile(toBake[0]!, variant, q);
-        picturize();
-        bakedAt = performance.now();
+      if (toBake.length) {
+        const now = performance.now();
+        waits ??= now;
+        if (toBake.some((seg) => tiles.has(tileKey(seg, variant, q)))) picturize();
+        else if (!(now - waits < PAINT_WAIT && painter?.(c)) && now - bakedAt > 30) {
+          getTile(toBake[0]!, variant, q);
+          picturize();
+          bakedAt = performance.now();
+        }
       }
       // One a frame: a round in the belly can reach four parts, and doing them all at once is a hitch.
       // A body just built or just healed (the video jumped to another moment) gets all its holes now.
