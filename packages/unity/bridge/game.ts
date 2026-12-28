@@ -7,7 +7,7 @@
 import './sums';
 import './ui/around';
 import './store';
-import { apart, bodies } from './limp';
+import { apart, bodies, strewn } from './limp';
 import { hands, ring, screen } from './web';
 import { answers } from './line';
 import './ui/body';
@@ -133,7 +133,13 @@ const door = {
     pressed = emptyInput(app.host.world()!);
   },
   /** Checks that play a whole shift: the game as the browser's own checks reach it (`window.__ci`), and the keyboard. */
-  test: { app: () => app, hands, apart, press: (p: Partial<PlayerInput>) => void (app.host.testInput = p) },
+  test: {
+    app: () => app,
+    hands,
+    apart,
+    strewn,
+    press: (p: Partial<PlayerInput>) => void (app.host.testInput = p),
+  },
   /** The list of keys goes away, as in the browser's pictures. */
   shining: () => stage.shining(app.views),
   keysAway: () => hands.key('Tab', true),

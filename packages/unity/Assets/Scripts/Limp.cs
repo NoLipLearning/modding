@@ -12,7 +12,11 @@ namespace PaidLeave
     /// drawn there. Decides nothing either: the rules keep their own body, and this one is led to where that lies.
     public sealed class Limp : IDisposable
     {
+        /// Three to a tick of the rules, never by how fast the pictures come: two computers in one call see the same fall.
         const float Tick = 1 / 90f;
+        const int Steps = 3;
+        /// BODY_SCALE, and how far the fingers reach, in forearms.
+        const float Size = 1.78f / 1.96f, Fingers = 2.2f;
         /// The points of a body, as in sim/src/ragdoll/body.ts.
         const int Head = 0, Neck = 1, Pelvis = 2, ShoulderL = 3, ElbowL = 4, HandL = 5, ShoulderR = 6, ElbowR = 7, HandR = 8, HipL = 9, KneeL = 10, FootL = 11, HipR = 12, KneeR = 13, FootR = 14;
 
@@ -26,6 +30,7 @@ namespace PaidLeave
             public Bone[] thigh = new Bone[2], shin = new Bone[2], upper = new Bone[2], fore = new Bone[2];
             public float t, hold;
             public int shot;
+            public bool led;
             public Vector3[] want;
             public GameObject all;
         }
@@ -39,7 +44,8 @@ namespace PaidLeave
         Rigidbody gun;
         Vector3 gunTo;
         Quaternion gunLies;
-        float gunT, left;
+        float gunT;
+        Man gunOf;
         readonly PhysicsMaterial cloth, hard, slick;
         double spent, worst;
         int steps, pictures;
@@ -100,16 +106,23 @@ namespace PaidLeave
             void Box(Vector3 at, Vector3 size) { var b = o.AddComponent<BoxCollider>(); (b.center, b.size, b.sharedMaterial) = (at, size, stays ? slick : hard); }
             if (stays)
             {
-                // A top on four legs: an arm goes under it.
-                Box(new(0, half.y - 0.03f, 0), new(half.x * 2, 0.06f, half.z * 2));
-                for (var i = 0; i < 4; i++) Box(new((i % 2 * 2 - 1) * (half.x - 0.07f), -0.03f, (i / 2 * 2 - 1) * (half.z - 0.07f)), new(0.08f, half.y * 2 - 0.06f, 0.08f));
+                // One block, as in the rules: nobody ends up under it.
+                Box(Vector3.zero, half * 2);
+                r.solverIterations = 16;
+                r.maxDepenetrationVelocity = 1.5f;
                 r.centerOfMass = new(0, -half.y * 0.3f, 0);
+                // The chairs stand half under it, and must not push it away.
+                var box = o.GetComponent<BoxCollider>();
+                foreach (var c in room.GetComponents<BoxCollider>())
+                    if (c.size.y < 4 && Physics.ComputePenetration(box, x.at, x.turn, c, Vector3.zero, Quaternion.identity, out _, out _)) Physics.IgnoreCollision(box, c);
             }
             else
             {
                 Box(Vector3.zero, Vector3.Max(half * 2, Vector3.one * 0.012f));
                 r.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
                 r.angularDamping = 0.6f;
+                // Squeezed between him and a table a mug pops out. It is not fired through the wall.
+                (r.maxDepenetrationVelocity, r.maxLinearVelocity) = (1.5f, 4);
             }
             r.Sleep();
             things.Add(x);
@@ -120,8 +133,7 @@ namespace PaidLeave
             foreach (var b in bodies.Values) UnityEngine.Object.DestroyImmediate(b.all);
             bodies.Clear();
             if (gun) UnityEngine.Object.DestroyImmediate(gun.gameObject);
-            gun = null;
-            left = 0;
+            (gun, gunOf) = (null, null);
         }
 
         /// The same place, a new call: everything back on the tables.
@@ -137,29 +149,97 @@ namespace PaidLeave
             }
         }
 
+        /// Where one player's copy has a thing at rest: the others put it there too (bridge/limp.ts).
+        public void Put(int id, double x, double y, double z, double qx, double qy, double qz, double qw)
+        {
+            var b = things[id].body;
+            (b.linearVelocity, b.angularVelocity) = (Vector3.zero, Vector3.zero);
+            b.transform.SetPositionAndRotation(new(-(float)x, (float)y, (float)z), new((float)qx, -(float)qy, -(float)qz, (float)qw));
+            if (things[id].stays) things[id].over = Vector3.Angle(b.transform.up, Vector3.up) > 38;
+            b.Sleep();
+        }
+
         // ---- A body ----
 
+        static Quaternion Lies(Vector3 a, Vector3 b, Vector3 side)
+        {
+            var y = (a - b).normalized;
+            return Quaternion.LookRotation(Vector3.Cross(side, y).normalized, y);
+        }
+
+        /// From here on he lies exactly as the rules have him, and only pushes what is in his way.
+        public void Follow(int who)
+        {
+            if (!bodies.TryGetValue(who, out var m) || m.led) return;
+            m.led = true;
+            foreach (var b in m.bones)
+            {
+                b.body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+                b.body.isKinematic = true;
+            }
+        }
+
+        /// `left`: how many steps there are still to go in this tick.
+        static void Led(Man m, int left)
+        {
+            var p = m.want;
+            var side = (p[HipR] - p[HipL]).normalized;
+            var across = (p[ShoulderR] - p[ShoulderL]).normalized;
+            void To(Bone b, Vector3 a, Vector3 end, Vector3 along)
+            {
+                b.body.MovePosition(Vector3.Lerp(b.body.position, a, 1f / left));
+                b.body.MoveRotation(Quaternion.Slerp(b.body.rotation, Lies(a, end, along), 1f / left));
+            }
+            To(m.hips, p[Pelvis], p[Pelvis] * 2 - p[Neck], side);
+            To(m.chest, p[Pelvis] + (p[Neck] - p[Pelvis]) * 0.12f, p[Neck], -across);
+            To(m.head, p[Neck], p[Head], -across);
+            for (var s = 0; s < 2; s++)
+            {
+                var arm = s == 0 ? ShoulderL : ShoulderR;
+                var leg = s == 0 ? HipL : HipR;
+                To(m.upper[s], p[arm], p[arm + 1], across);
+                To(m.fore[s], p[arm + 1], p[arm + 2], across);
+                To(m.thigh[s], p[leg], p[leg + 1], side);
+                To(m.shin[s], p[leg + 1], p[leg + 2], side);
+            }
+        }
+
         /// A bone from `a` down to `b`, its y pointing back up at `a`.
-        Bone Limb(Man m, string name, Bone on, Vector3 a, Vector3 b, Vector3 side, float r, float kg, float past = 0)
+        /// Nothing solid yet: see `Rod`.
+        Bone Limb(Man m, string name, Bone on, Vector3 a, Vector3 b, Vector3 side, float kg)
         {
             var o = New(name, m.all.transform);
-            var y = (a - b).normalized;
-            var z = Vector3.Cross(Vector3.Cross(y, side), y).normalized;
-            o.transform.SetPositionAndRotation(a, Quaternion.LookRotation(Vector3.Cross(side, y).normalized, y));
+            o.transform.SetPositionAndRotation(a, Lies(a, b, side));
             var body = o.AddComponent<Rigidbody>();
-            var c = o.AddComponent<CapsuleCollider>();
-            var long_ = (a - b).magnitude + past;
-            (c.radius, c.height, c.center, c.sharedMaterial) = (r, long_ + r * 2, new(0, -long_ / 2, 0), cloth);
             body.mass = kg;
             body.linearDamping = 0.05f;
             body.angularDamping = 0.4f;
             body.maxAngularVelocity = 18;
+            // Whatever he is in already when he falls, he comes out of it gently.
+            body.maxDepenetrationVelocity = 1.2f;
             body.solverIterations = 16;
             body.solverVelocityIterations = 4;
             body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
             var bone = new Bone { body = body, on = on };
             m.bones.Add(bone);
             return bone;
+        }
+
+        /// Flesh as thick as it is drawn (sim/src/ragdoll/body.ts has the sizes), from `a` to `b` in the room.
+        void Rod(Bone bone, Vector3 a, Vector3 b, float r)
+        {
+            r *= Size;
+            var t = bone.body.transform;
+            var (p, q) = (t.InverseTransformPoint(a), t.InverseTransformPoint(b));
+            if ((p - q).magnitude < 0.01f)
+            {
+                var ball = t.gameObject.AddComponent<SphereCollider>();
+                (ball.radius, ball.center, ball.sharedMaterial) = (r, p, cloth);
+                return;
+            }
+            // Every rod lies along its bone.
+            var c = t.gameObject.AddComponent<CapsuleCollider>();
+            (c.radius, c.height, c.center, c.sharedMaterial) = (r, (p - q).magnitude + r * 2, (p + q) / 2, cloth);
         }
 
         /// How far it bends about its own x (from, to), and how far the other ways, in degrees.
@@ -200,17 +280,30 @@ namespace PaidLeave
             // From his left to his right. Facing follows from it.
             var side = (p[HipR] - p[HipL]).normalized;
             var across = (p[ShoulderR] - p[ShoulderL]).normalized;
-            m.hips = Limb(m, "Hips", null, p[Pelvis], p[Pelvis] - (p[Neck] - p[Pelvis]).normalized * 0.05f, side, 0.15f, 14);
-            m.chest = Limb(m, "Chest", m.hips, p[Pelvis] + (p[Neck] - p[Pelvis]) * 0.12f, p[Neck], -across, 0.15f, 24);
+            m.hips = Limb(m, "Hips", null, p[Pelvis], p[Pelvis] - (p[Neck] - p[Pelvis]).normalized * 0.05f, side, 14);
+            m.chest = Limb(m, "Chest", m.hips, p[Pelvis] + (p[Neck] - p[Pelvis]) * 0.12f, p[Neck], -across, 24);
             // The chest's y points down his back like every other bone's; keep his left on the left all the same.
-            m.head = Limb(m, "Head", m.chest, p[Neck], p[Head], -across, 0.23f, 6);
+            m.head = Limb(m, "Head", m.chest, p[Neck], p[Head], -across, 6);
+            Rod(m.hips, p[Pelvis], p[Pelvis], 0.17f);
+            Rod(m.hips, p[HipL], p[HipL], 0.13f);
+            Rod(m.hips, p[HipR], p[HipR], 0.13f);
+            // Wider than he is deep.
+            foreach (var k in new[] { -0.05f, 0.05f }) Rod(m.chest, m.chest.body.position + across * k, p[Neck] + across * k, 0.165f);
+            Rod(m.head, p[Head], p[Head], 0.27f);
+            Rod(m.head, (p[Head] + p[Neck]) / 2, (p[Head] + p[Neck]) / 2, 0.18f);
             for (var s = 0; s < 2; s++)
             {
                 var (sh, el, ha, hi, kn, fo) = s == 0 ? (ShoulderL, ElbowL, HandL, HipL, KneeL, FootL) : (ShoulderR, ElbowR, HandR, HipR, KneeR, FootR);
-                m.upper[s] = Limb(m, "Upper arm", m.chest, p[sh], p[el], across, 0.075f, 2.4f);
-                m.fore[s] = Limb(m, "Forearm", m.upper[s], p[el], p[ha], across, 0.06f, 1.8f, 0.1f);
-                m.thigh[s] = Limb(m, "Thigh", m.hips, p[hi], p[kn], side, 0.1f, 8);
-                m.shin[s] = Limb(m, "Shin", m.thigh[s], p[kn], p[fo], side, 0.07f, 4.5f);
+                m.upper[s] = Limb(m, "Upper arm", m.chest, p[sh], p[el], across, 2.4f);
+                m.fore[s] = Limb(m, "Forearm", m.upper[s], p[el], p[ha], across, 1.8f);
+                m.thigh[s] = Limb(m, "Thigh", m.hips, p[hi], p[kn], side, 8);
+                m.shin[s] = Limb(m, "Shin", m.thigh[s], p[kn], p[fo], side, 4.5f);
+                Rod(m.upper[s], p[sh], p[el], 0.085f);
+                Rod(m.fore[s], p[el], p[ha], 0.08f);
+                Rod(m.fore[s], p[ha], p[el] + (p[ha] - p[el]) * Fingers, 0.06f);
+                Rod(m.thigh[s], p[hi], p[kn], 0.12f);
+                Rod(m.shin[s], p[kn], p[fo], 0.08f);
+                Rod(m.shin[s], p[fo], p[fo], 0.1f);
                 Join(m.fore[s], -135, 2, 25, 8);
                 Join(m.shin[s], -2, 125, 6, 4);
                 Join(m.thigh[s], -105, 25, 20, 28);
@@ -218,13 +311,13 @@ namespace PaidLeave
             // Joined upside down to each other: these keep the pose they have as their middle.
             Loose(m.chest, 25, 15);
             Loose(m.head, 38, 30);
-            foreach (var u in m.upper) Loose(u, 85, 70);
+            foreach (var u in m.upper) Loose(u, 150, 120);
             var at = new[] { (Head, m.head), (Neck, m.head), (Pelvis, m.hips), (ShoulderL, m.chest), (ElbowL, m.fore[0]), (HandL, m.fore[0]), (ShoulderR, m.chest), (ElbowR, m.fore[1]), (HandR, m.fore[1]), (HipL, m.hips), (KneeL, m.shin[0]), (FootL, m.shin[0]), (HipR, m.hips), (KneeR, m.shin[1]), (FootR, m.shin[1]) };
             foreach (var (i, b) in at) m.points[i] = (b, b.body.transform.InverseTransformPoint(p[i]));
-            // Nothing of him gets in its own way at the joints; arms and legs do meet the rest of him.
+            // Nothing of him gets in its own way at the joints. A forearm does stay out of his chest, and a leg out of the other one.
             foreach (var a in m.bones)
                 foreach (var b in m.bones)
-                    if (a != b && (a.on == b || a.on != null && a.on == b.on || a.on?.on == b)) Physics.IgnoreCollision(a.body.GetComponent<Collider>(), b.body.GetComponent<Collider>());
+                    if (a != b && (a.on == b || a.on != null && a.on == b.on || a.on?.on == b && Array.IndexOf(m.fore, a) < 0)) Meet(a.body, b.body, false);
             foreach (var b in m.bones)
             {
                 b.start = b.on == null ? b.body.rotation : Quaternion.Inverse(b.on.body.rotation) * b.body.rotation;
@@ -241,6 +334,12 @@ namespace PaidLeave
             m.chest.body.AddForce(-dir * 0.9f, ForceMode.VelocityChange);
             m.head.body.AddForce(-dir * 0.7f, ForceMode.VelocityChange);
             bodies[who] = m;
+        }
+
+        static void Meet(Rigidbody a, Rigidbody b, bool yes)
+        {
+            foreach (var x in a.GetComponents<Collider>())
+                foreach (var y in b.GetComponents<Collider>()) Physics.IgnoreCollision(x, y, !yes);
         }
 
         static void Loose(Bone child, float bend, float twist)
@@ -261,7 +360,7 @@ namespace PaidLeave
 
         public void Hit(int who, double x, double y, double z, double dx, double dy, double dz)
         {
-            if (!bodies.TryGetValue(who, out var m)) return;
+            if (!bodies.TryGetValue(who, out var m) || m.led) return;
             var at = new Vector3(-(float)x, (float)y, (float)z);
             Bone best = null;
             foreach (var b in m.bones) if (best == null || (b.body.worldCenterOfMass - at).sqrMagnitude < (best.body.worldCenterOfMass - at).sqrMagnitude) best = b;
@@ -283,8 +382,9 @@ namespace PaidLeave
         }
 
         /// The gun leaves his hand and has to be where the rules put it, a moment later.
-        public void Gun(object from, object to, double turn)
+        public void Gun(int who, object from, object to, double turn)
         {
+            bodies.TryGetValue(who, out gunOf);
             if (gun) UnityEngine.Object.DestroyImmediate(gun.gameObject);
             var a = V(Read(from), 0);
             gunTo = V(Read(to), 0);
@@ -305,16 +405,21 @@ namespace PaidLeave
             gun.linearVelocity = new(flat.x, up, flat.z);
             gun.maxAngularVelocity = 25;
             gun.angularVelocity = new(9, 4, -6);
+            // It starts in his hand.
+            if (gunOf != null) foreach (var b in gunOf.fore) Meet(gun, b.body, false);
         }
 
         // ---- One picture ----
 
-        public void Step(double dt)
+        /// One tick of the rules.
+        public void Step()
         {
             var from = Stopwatch.GetTimestamp();
-            for (left += (float)dt; left >= Tick; left -= Tick)
+            for (var n = 0; n < Steps; n++)
             {
-                foreach (var m in bodies.Values) Muscles(m);
+                foreach (var m in bodies.Values)
+                    if (m.led) Led(m, Steps - n);
+                    else Muscles(m);
                 foreach (var x in things) if (x.stays) Spring(x);
                 if (gun) Lead();
                 physics.Simulate(Tick);
@@ -351,8 +456,8 @@ namespace PaidLeave
             Turn(m.thigh[good], m.thigh[good].start, 13 * stand);
             Turn(m.shin[good], m.shin[good].start, 13 * stand);
             foreach (var b in new[] { m.hips, m.chest, m.head }) b.body.AddForce(Vector3.up * (9.81f * 0.5f * stand), ForceMode.Acceleration);
-            Turn(m.chest, m.chest.start, Mathf.Lerp(5, 13, stand));
-            Turn(m.head, m.head.start, Mathf.Lerp(5, 12, stand));
+            Turn(m.chest, m.chest.start, Mathf.Lerp(5 * (1 - m.hold), 13, stand));
+            Turn(m.head, m.head.start, Mathf.Lerp(5 * (1 - m.hold), 12, stand));
             // His hands go out to where he is going down.
             var brace = Mathf.Clamp01(t / 0.18f) * Fade(t, 0.8f, 1.3f);
             for (var s = 0; s < 2; s++)
@@ -366,8 +471,8 @@ namespace PaidLeave
                     var e = to - hand.worldCenterOfMass;
                     hand.AddForce(Vector3.ClampMagnitude(e * 160 - (hand.linearVelocity - v) * 14, 45) * brace, ForceMode.Acceleration);
                 }
-                Turn(m.fore[s], m.fore[s].start, 3 * (1 - brace));
-                Turn(m.thigh[s], m.thigh[s].start, 2.5f);
+                Turn(m.fore[s], m.fore[s].start, 3 * (1 - brace) * (1 - m.hold));
+                Turn(m.thigh[s], m.thigh[s].start, 2.5f * (1 - m.hold));
             }
             var bend = Quaternion.Angle(m.thigh[m.shot].body.rotation, m.shin[m.shot].body.rotation);
             var way = Vector3.Dot(Vector3.Cross(m.thigh[m.shot].body.transform.up, m.shin[m.shot].body.transform.up), m.thigh[m.shot].body.transform.right);
@@ -380,10 +485,11 @@ namespace PaidLeave
                 var (b, at) = m.points[i];
                 var core = i is Pelvis or Neck;
                 if (!core && m.hold < 0.2f) continue;
-                var pull = m.hold * (core ? 1 : 0.7f);
+                var pull = m.hold * (core ? 1 : 0.85f);
                 var e = m.want[i] - b.body.transform.TransformPoint(at);
                 var v = b.body.GetPointVelocity(b.body.transform.TransformPoint(at));
-                var a = Vector3.ClampMagnitude(e * 110 - v * 13, 60) * pull;
+                // The surer the rules are of him, the closer he keeps.
+                var a = Vector3.ClampMagnitude(e * (110 + 190 * m.hold) - v * (13 + 11 * m.hold), 60 + 60 * m.hold) * pull;
                 b.body.AddForceAtPosition(a * b.body.mass / Shares(m, b), b.body.transform.TransformPoint(at));
             }
         }
@@ -398,16 +504,23 @@ namespace PaidLeave
             var e = x.at - b.position;
             if (b.IsSleeping() && (x.over || e.sqrMagnitude < 1e-6f)) return;
             if (!x.over && Vector3.Angle(b.rotation * Vector3.up, Vector3.up) > 38) x.over = true;
-            b.AddForce(new Vector3(e.x * 45, 0, e.z * 45) - new Vector3(b.linearVelocity.x, 0, b.linearVelocity.z) * 6, ForceMode.Acceleration);
+            // Never so hard that it goes through who is lying against it.
+            var back = Vector3.ClampMagnitude(new Vector3(e.x * 45, 0, e.z * 45), 5);
+            b.AddForce(back - new Vector3(b.linearVelocity.x, 0, b.linearVelocity.z) * 6, ForceMode.Acceleration);
             if (x.over) return;
             var q = x.turn * Quaternion.Inverse(b.rotation);
             if (q.w < 0) q = new(-q.x, -q.y, -q.z, -q.w);
-            b.AddTorque(new Vector3(q.x, q.y, q.z) * 120 - b.angularVelocity * 8, ForceMode.Acceleration);
+            b.AddTorque(Vector3.ClampMagnitude(new Vector3(q.x, q.y, q.z) * 120, 14) - b.angularVelocity * 8, ForceMode.Acceleration);
         }
 
         void Lead()
         {
             gunT += Tick;
+            if (gunOf != null && gunT > 0.2f)
+            {
+                if (gunOf.all) foreach (var b in gunOf.fore) Meet(gun, b.body, true);
+                gunOf = null;
+            }
             var k = Mathf.Clamp01((gunT - 0.55f) / 0.8f);
             if (k <= 0) return;
             var e = gunTo - gun.position;
