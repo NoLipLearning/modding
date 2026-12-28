@@ -16,6 +16,7 @@ import { dentCar } from './dents';
 import { createTyreSmoke } from './tyreSmoke';
 import { createClods } from './clods';
 import { drove, steered } from './wheels';
+import { elsewhere } from './elsewhere';
 
 type Car = NonNullable<Frame['cars']>[number];
 /** Police cars a call can have at once: yours and Unit 14's. */
@@ -189,6 +190,8 @@ export function createCarViews(scene: THREE.Scene) {
       });
       const ph = (t * 1.6) % 1;
       const on = Math.sin(t * 44) > -0.2;
+      const lent = elsewhere.cars;
+      lent?.picture(list as Car[], t);
       list.forEach((c, i) => {
         const l = live[i]!;
         // On flat tyres the car sits on its rims, down at whichever corners have gone.
@@ -198,6 +201,8 @@ export function createCarViews(scene: THREE.Scene) {
         // the cabin doesn't swing through the camera).
         const m = stepMotion((l.motion ??= newMotion()), c, t);
         const seated = !!eye && Math.hypot(eye.x - c.pos.x, eye.z - c.pos.z) < (c.ambulance ? 1.5 : 1.3);
+        // (In Unity the springs are its own; `m` then only tells how hard it brakes and turns.)
+        const body = lent?.sits(i) ?? m;
         const sway = c.engine ? 0.5 : seated ? 0.45 : c.ambulance ? 0.8 : 1;
         l.dash?.update(m, t);
         const slides = tyresSlide(c);
@@ -229,7 +234,7 @@ export function createCarViews(scene: THREE.Scene) {
           sits.y +
             (fl ? -0.035 : 0) +
             (c.hirail ? RAIL_TOP : 0) +
-            m.heave * sway -
+            body.heave * sway -
             Math.abs(c.pit ?? 0) * 0.45 +
             (w?.up ?? 0),
           c.pos.z,
@@ -237,13 +242,14 @@ export function createCarViews(scene: THREE.Scene) {
         l.view.group.rotation.order = 'YXZ';
         l.view.group.rotation.set(
           (bit(0) + bit(1) - bit(2) - bit(3)) * 0.012 +
-            m.pitch * sway -
+            body.pitch * sway -
             sits.nose +
             (c.pit ?? 0) * PIT_TILT +
             (w?.nose ?? 0),
           c.yaw,
-          (bit(1) + bit(3) - bit(0) - bit(2)) * 0.02 + m.roll * sway + sits.left + (w?.lean ?? 0),
+          (bit(1) + bit(3) - bit(0) - bit(2)) * 0.02 + body.roll * sway + sits.left + (w?.lean ?? 0),
         );
+        lent?.placed(i, l.view.group, sway);
         if (w) return;
         if (l.beacon) l.beacon.emissiveIntensity = 0.4 + 9 * Math.max(0, Math.sin(t * 7)) ** 3;
         if (l.view.rearDoor) l.view.rearDoor.rotation.y = c.rear ?? 0;
@@ -286,6 +292,7 @@ export function createCarViews(scene: THREE.Scene) {
     clear(): void {
       for (const l of live) drop(l);
       live = [];
+      elsewhere.cars?.clear();
       skids.clear();
       ruts.clear();
       smoke.clear();

@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../../packages/unity/Assets/Scripts/Hud/*.cs" Exclude="../../../packages/unity/Assets/Scripts/Hud/HudUnity.cs" />
+    <Compile Include="../../../packages/unity/Assets/Scripts/Cars/*.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Sound/*.cs" Exclude="../../../packages/unity/Assets/Scripts/Sound/SoundUnity.cs" />
   </ItemGroup>
   <ItemGroup>
