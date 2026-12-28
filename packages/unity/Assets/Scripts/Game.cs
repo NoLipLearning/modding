@@ -117,6 +117,8 @@ namespace PaidLeave
             if (speed != null && pictures > 60) { draws.Add((float)from.Elapsed.TotalMilliseconds); frames.Add(Time.unscaledDeltaTime); }
             menus.Show(filming);
             if (!menus.Open) hud.Show(filming);
+            // Now it is drawn as it is after this tick; one picture later the next shot may be going off.
+            if (replay != null && film && Door.InvokeMethod("tick") is int t && t != tick && replay["moments"].Any(m => (int)m["tick"] == t)) film.take = $"{t:00000}";
             if (actor != null && (actor.Done || endedAt >= 0 && clock > endedAt + 3) || menuFor > 0 && pictures > menuFor) Finish();
         }
 
@@ -146,11 +148,10 @@ namespace PaidLeave
                 {
                     var hash = (string)Door.InvokeMethod("hash");
                     Debug.Log($"MOMENT {replay["call"]} {now} {m["what"]}: {(hash == (string)m["hash"] ? "SAME" : $"DIFFERENT {hash} for {m["hash"]}")}");
-                    if (film) film.take = $"{now:00000}";
                     if (Array.IndexOf(Environment.GetCommandLineArgs(), "--shining") >= 0) Debug.Log("SHINING " + now + "\n" + (string)Door.InvokeMethod("shining"));
                 }
             // The browser's pictures were taken with the sensor only just woken up; so are these.
-            if (replay["moments"].All(m => (int)m["tick"] != now)) LensFeature.Fresh = true;
+            LensFeature.Fresh = true;
             var all = (JArray)replay["press"];
             if (now < all.Count) { if (now > 0) Door.InvokeMethod("press", (string)all[now]); }
             else if (endedAt < 0) endedAt = clock - 2.9;
