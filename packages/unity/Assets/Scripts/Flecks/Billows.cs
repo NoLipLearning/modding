@@ -36,7 +36,11 @@ namespace PaidLeave
         sealed class Fire { public Vector4[] seats; public float reach; }
         struct Burning { public Fire fire; public float t, size; public Matrix4x4 to; public Cut[] cuts; }
 
+        /// A muzzle flame: where, along which way, how long it gets, how many tongues to the sides, and how old it is.
+        struct Muzzle { public Vector3 at, way; public float size, life, age, seed; public int tongues; public bool shown; }
+
         readonly Flecks place;
+        readonly List<Muzzle> muzzles = new();
         readonly List<Pool> pools = new();
         readonly List<Fire> fires = new();
         readonly List<Burning> burning = new();
@@ -209,6 +213,8 @@ namespace PaidLeave
             warm.Clear();
             foreach (var b in burning) Flames(b);
             burning.Clear();
+            if (muzzlesSeen) for (var i = 0; i < muzzles.Count; i++) { var m = muzzles[i]; Blast(m); m.shown = true; muzzles[i] = m; }
+            muzzlesSeen = false;
             foreach (var p in pools)
             {
                 if (!p.seen) continue;
@@ -320,6 +326,59 @@ namespace PaidLeave
             warm.Add(new(Vector3.Transform(new Vector3(0, 0.5f * size, 0), to), MathF.Max(0.3f, wide) * MathF.Min(1.3f, size)));
 
             Vector3 Way(Vector3 v, Quaternion q) { v = Vector3.Transform(v, q); return turn[0] * v.X + turn[1] * v.Y + turn[2] * v.Z; }
+        }
+
+        // ---- What comes out of a gun ----
+
+        bool muzzlesSeen;
+        public int Muzzles => muzzles.Count;
+        public void SeenMuzzles() => muzzlesSeen = true;
+        /// `gun`: 0 a pistol, 1 a rifle, 2 a shotgun. The dice come from the shot, so a friend sees the same flame.
+        public void Shot(Vector3 at, Vector3 way, int gun, float dice)
+        {
+            if (way.LengthSquared() < 1e-6f) return;
+            way = Vector3.Normalize(way);
+            var size = gun == 0 ? 0.26f : gun == 1 ? 0.4f : 0.52f;
+            // Held against a wall, the flame is as long as there is room.
+            if (place.Stopped(at, at + way * size, out var hit, out _)) size = MathF.Max(0.05f, Vector3.Distance(at, hit) * 0.95f);
+            if (muzzles.Count >= 16) muzzles.RemoveAt(0);
+            muzzles.Add(new Muzzle { at = at, way = way, size = size, seed = dice, life = gun == 2 ? 0.08f : 0.06f, tongues = gun == 0 ? 3 : gun == 1 ? 4 : 6 });
+        }
+        /// Gone after a few hundredths of a second, but never before it was in one picture.
+        public int StepShots(float dt)
+        {
+            for (var i = muzzles.Count - 1; i >= 0; i--)
+            {
+                var m = muzzles[i];
+                m.age += dt;
+                if (m.age >= m.life && (m.shown || m.age > 0.3f)) muzzles.RemoveAt(i); else muzzles[i] = m;
+            }
+            return muzzles.Count;
+        }
+
+        /// A long tongue ahead with a pale heart, and shorter ones to the sides: a ragged star when seen from the front.
+        void Blast(Muzzle m)
+        {
+            var k = MathF.Min(0.7f, m.age / m.life);
+            var grow = MathF.Min(1, 0.7f + k * 1.2f) * (1 - k * k);
+            var side = Vector3.Normalize(MathF.Abs(m.way.Y) < 0.95f ? Vector3.Cross(Vector3.UnitY, m.way) : Vector3.Cross(Vector3.UnitX, m.way));
+            var up = Vector3.Cross(m.way, side);
+            void Tongue(Vector3 way, float from, float length, float wide, Vector3 color, float seed)
+            {
+                var x = Vector3.Normalize(Vector3.Cross(way, MathF.Abs(Vector3.Dot(way, side)) < 0.9f ? side : up));
+                // The shape reaches from -0.5 to 0.875.
+                Put(Lick, m.at + way * (from + length * 0.36f), x * wide, way * (length / 1.375f), Vector3.Cross(x, way) * wide, color, 1, seed, m.seed, 0);
+            }
+            var s = m.size * grow;
+            Tongue(m.way, 0, s, s * 0.42f, Hot[1], m.seed);
+            // The heart sticks out of it on every side at the barrel, and stays inside further out.
+            Tongue(m.way, -0.02f * s, s * 0.62f, s * 0.46f, Hot[0], m.seed + 2);
+            for (var i = 0; i < m.tongues; i++)
+            {
+                var a = (i + 0.7f * Rnd(i, m.tongues + (int)(m.seed * 9))) / m.tongues * 6.283f + m.seed;
+                var out_ = side * MathF.Cos(a) + up * MathF.Sin(a);
+                Tongue(Vector3.Normalize(out_ + m.way * 0.75f), 0.04f * s, s * (0.42f + 0.25f * Rnd(i, 4)), s * 0.17f, i % 2 == 0 ? Hot[2] : Hot[3], m.seed + i);
+            }
         }
 
         /// For the checks: where everything in this pool is, and how large it looks.

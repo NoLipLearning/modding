@@ -25,8 +25,12 @@ namespace PaidLeave
         int busy, most;
         public string Told => $"BILLOWS {busy} pictures with smoke, fire or water, {(busy > 0 ? spent / busy : 0):0.000} ms each, worst {worst:0.00}, at most {most} lumps";
 
-        public BillowsUnity(Flecks place)
+        /// Not with --old-flash: then a shot only lights up what is around it, as in the browser.
+        public bool Muzzles { get; }
+
+        public BillowsUnity(Flecks place, bool muzzles = true)
         {
+            Muzzles = muzzles;
             billows = new Billows(place);
             paint = new Material(Shader.Find("PaidLeave/Billow")) { name = "Billows" };
             shapes = Array.ConvertAll(BillowShapes.All(), s => Many(s.at, s.n, s.ball, s.ix));
@@ -65,6 +69,14 @@ namespace PaidLeave
             time += (Stopwatch.GetTimestamp() - from) * 1000d / Stopwatch.Frequency;
             return n;
         }
+        /// `about`: where (3), which way (3), which gun, the dice.
+        public void Shot(object about)
+        {
+            var f = Read(about);
+            billows.Shot(new(f[0], f[1], f[2]), new(f[3], f[4], f[5]), (int)f[6], f[7]);
+        }
+        public int StepShots(double dt) => billows.StepShots((float)dt);
+        public void SeenMuzzles() => billows.SeenMuzzles();
         /// `into`: first how many came down, then four numbers for each.
         public int StepWater(int pool, double dt, object fresh, object into)
         {

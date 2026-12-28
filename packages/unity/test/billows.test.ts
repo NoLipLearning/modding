@@ -4,6 +4,7 @@ import { flecks } from '../bridge/flecks';
 import { createChips } from '../../client/src/render/chips';
 import { elsewhere } from '../../client/src/render/elsewhere';
 import { flames } from '../../client/src/render/flames';
+import { createFlashLights } from '../../client/src/render/lights';
 import { createPuffs } from '../../client/src/render/smokePuffs';
 import { createDrops } from '../../client/src/render/water/waterDrops';
 
@@ -33,6 +34,10 @@ describe('smoke, fire and water drawn elsewhere', () => {
       Clear: say('Clear'),
       Seen: say('Seen'),
       Burn: say('Burn'),
+      Muzzles: true,
+      Shot: say('Shot'),
+      StepShots: say('StepShots', 0),
+      SeenMuzzles: say('SeenMuzzles'),
       StepSmoke: say('StepSmoke', 1),
       StepWater: (...a: unknown[]) => {
         said.push(['StepWater', ...a]);
@@ -46,7 +51,7 @@ describe('smoke, fire and water drawn elsewhere', () => {
     flecks();
   });
   afterEach(() => {
-    for (const k of ['chips', 'puffs', 'drops', 'fire'] as const) delete elsewhere[k];
+    for (const k of ['chips', 'puffs', 'drops', 'fire', 'muzzle'] as const) delete elsewhere[k];
     delete (globalThis as { hosts?: unknown }).hosts;
   });
 
@@ -91,6 +96,26 @@ describe('smoke, fire and water drawn elsewhere', () => {
     d.update(0.02);
     const spray = told('StepWater')[1]![3] as Float32Array;
     expect([spray.length, spray[8], spray[17], spray[26]]).toEqual([27, 1, 1, 1]);
+  });
+
+  it('gives a shot its flame, and the light stays as it was', () => {
+    const scene = new THREE.Scene();
+    const f = createFlashLights(scene);
+    f.update(0.02);
+    draw(scene);
+    expect(said.map(([n]) => n).filter((n) => n.includes('Shot') || n.includes('Muzzles'))).toEqual([]);
+    f.flash({ x: 1, y: 2, z: 3 }, 0, { dir: { x: 0, y: 0, z: -1 }, gun: 'rifle', t: 0 });
+    f.flash({ x: 1, y: 2, z: 3 }, 1);
+    expect(told('Shot').map(([, a]) => [...(a as Float32Array)])).toEqual([[1, 2, 3, 0, 0, -1, 1, 0]]);
+    draw(scene);
+    expect(told('SeenMuzzles')).toHaveLength(1);
+    expect(scene.children.filter((c) => (c as THREE.PointLight).isPointLight && (c as THREE.PointLight).intensity > 0)).toHaveLength(2); // prettier-ignore
+    f.update(0.02);
+    draw(scene);
+    // It is out: nothing more is asked or drawn.
+    expect(told('SeenMuzzles')).toHaveLength(1);
+    f.update(0.02);
+    expect(told('StepShots')).toHaveLength(1);
   });
 
   it('burns where the fire stands, one set of seats for all that are alike', () => {

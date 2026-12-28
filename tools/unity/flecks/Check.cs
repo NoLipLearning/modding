@@ -117,6 +117,24 @@ static class Check
             f.Draw(Vector3.Zero);
             Must(f.Many.Sum() == 0, "drawn though nobody saw it");
         }
+        // The flame out of a gun held close to a wall: in one picture at least, however slow the computer, never through the wall, then gone.
+        foreach (var s in shots)
+            for (var gun = 0; gun < 3; gun++)
+            {
+                var at = s.at + s.n * 0.2f;
+                if (Sees(place, s.at + s.n * 0.02f, at)) continue;
+                var f = new Billows(place);
+                f.Shot(at, -s.n, gun, 1.3f);
+                Must(f.StepShots(0.2f) == 1, "a flame was gone before anybody saw it");
+                f.SeenMuzzles();
+                f.Draw(Vector3.Zero);
+                Must(f.Many[Billows.Lick] == (gun == 0 ? 5 : gun == 1 ? 6 : 8), "a flame has too few tongues");
+                // How far its longest one reaches, from the middle of the lump along its own length.
+                var l = f.Lumps[Billows.Lick][0];
+                var (mid, tip) = (new Vector3(-l.x.W, l.y.W, l.z.W), new Vector3(-l.x.Y, l.y.Y, l.z.Y) * 0.875f);
+                Must(!Sees(place, at, mid + tip), "a flame went through the wall");
+                Must(f.StepShots(0.01f) == 0, "a flame stays");
+            }
         static Vector3 N(Vector4 v) => new(v.X, v.Y, v.Z);
         static bool Sees(Flecks f, Vector3 a, Vector3 b) => f.Stopped(a, b, out _, out _);
         static List<float> Sorted(List<float> l) => Enumerable.Range(0, l.Count / 4).Select(i => l.GetRange(i * 4, 4)).OrderBy(x => x[0]).ThenBy(x => x[2]).ThenBy(x => x[1]).SelectMany(x => x).ToList();

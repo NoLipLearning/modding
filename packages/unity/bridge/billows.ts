@@ -16,6 +16,11 @@ export type BillowHost = {
   Seen(pool: number): void;
   StepSmoke(pool: number, dt: number, fresh: Float32Array | null, water: Float32Array | null): number;
   StepWater(pool: number, dt: number, fresh: Float32Array | null, into: Float32Array): number;
+  /** Whether it draws the flame out of a gun too (not with --old-flash). */
+  Muzzles: boolean;
+  Shot(about: Float32Array): void;
+  StepShots(dt: number): number;
+  SeenMuzzles(): void;
   Burn(seats: number, t: number, size: number, to: Float32Array, water: Float32Array | null): void;
 };
 
@@ -102,6 +107,19 @@ export function billows(h: BillowHost, place: () => void): void {
       count: () => n + box.many(),
     };
   };
+  if (h.Muzzles)
+    elsewhere.muzzle = () => {
+      let n = 0;
+      return {
+        mesh: stand('muzzle', () => n && h.SeenMuzzles()),
+        shot(p, { dir, gun, t }) {
+          place();
+          n = 1;
+          h.Shot(new Float32Array([p.x, p.y, p.z, dir.x, dir.y, dir.z, gun ? ['', 'rifle', 'shotgun'].indexOf(gun) : 0, (t * 7.31) % 6.28])); // prettier-ignore
+        },
+        update: (dt) => void (n && (n = h.StepShots(dt))),
+      };
+    };
   // The same few fires again and again: everybody who burns burns alike.
   const known = new Map<string, number>();
   elsewhere.fire = (name, seats) => {
