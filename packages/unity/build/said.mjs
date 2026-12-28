@@ -1,0 +1,80 @@
+// What the browser game says and asks differently when it runs in Unity. It says "allow it in the address bar" and has a
+// speech service to pick; a game that is installed has neither. The files themselves stay as they are: this changes them on
+// their way into generated/game.js, and stops the build when a sentence is not there any more.
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const mic = resolve(dirname(fileURLToPath(import.meta.url)), '../bridge/mic.ts');
+const ALLOW =
+  'Allow this game to use it: on a Mac in System Settings, Privacy & Security, Microphone; on Windows in Settings, Privacy & security, Microphone. Then start the game again.';
+/** For each file: what it gets from bridge/mic.ts under a browser's name for it, and what it says instead. */
+const FILES = {
+  'mic/capture.ts': [['navigator', 'AudioContext']],
+  'mic/offline.ts': [['Worker']],
+  'mic/mic.ts': [[], ["d.listener?.() ?? 'offline'", "'offline' as 'offline' | 'browser'"]],
+  // Friends cannot be heard yet, so a co-op call does not open the microphone either.
+  'net/voice.ts': [[], ['navigator.mediaDevices?.getUserMedia', 'false']],
+  'ui/voiceUi.ts': [
+    ['navigator', 'AudioContext'],
+    ['The microphone is blocked. Allow it in the address bar and try again.', `The microphone is blocked. ${ALLOW}`],
+    ['Check the mic your browser picked, or unmute it.', 'Check which mic this computer uses, or unmute it.'],
+    ['Loud and clear. Your team will hear you.', 'Loud and clear.'],
+  ],
+  'ui/micUi.ts': [
+    [],
+    ["getElementById('micTestBtn')", "getElementById('micTestSet')"],
+    ['Your voice is deleted from this tab.', 'Your voice is deleted.'],
+    ["The browser blocked the microphone. Click the lock icon by the address, allow the microphone, then try again. You can keep playing", `The microphone is blocked. ${ALLOW} You can keep playing`],
+    ["listenerSel()?.value !== 'browser' || speechCtor()", 'true'],
+  ],
+  'hud/hud.ts': [
+    [],
+    ['MIC BLOCKED: allow the microphone in the browser, or use T / the wheel', "MIC BLOCKED: allow it in the settings of this computer, or use T / the wheel"],
+    ["THIS BROWSER CAN'T HEAR YOU: use T / the wheel (Chrome or Edge can)", 'THE LISTENER DOES NOT WORK HERE: use T / the wheel'],
+    ['getting the listener ready ${m.loading}%  (once only; T / the wheel work meanwhile)', 'getting the listener ready (T / the wheel work meanwhile)'],
+  ],
+  'settings.ts': [[], ['voiceCommands: raw.voiceCommands === true', 'voiceCommands: false']],
+}; // prettier-ignore
+
+const change = (text, all, where) => {
+  for (const [from, to] of all) {
+    const at = text.replace(/\s+/g, ' ').includes(from) && !text.includes(from) ? spread(from) : from;
+    if (typeof at === 'string' ? !text.includes(at) : !at.test(text))
+      throw new Error(`${where} does not say this any more (build/said.mjs): ${from}`);
+    text = text.replace(at, () => to);
+  }
+  return text;
+};
+/** The same words over several lines. */
+const spread = (s) => new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+'));
+
+export const said = {
+  name: 'said',
+  setup(b) {
+    b.onLoad({ filter: /[\\/]client[\\/]src[\\/].*\.ts$/ }, ({ path }) => {
+      const name = path.replaceAll('\\', '/').split('/client/src/')[1];
+      if (!Object.hasOwn(FILES, name)) return null;
+      const [has, ...all] = FILES[name];
+      const text = change(readFileSync(path, 'utf8'), all, name);
+      const first = has.length ? `import { ${has.join(', ')} } from ${JSON.stringify(mic)};\n` : '';
+      return { contents: first + text, loader: 'ts', resolveDir: dirname(path) };
+    });
+  },
+};
+
+/** The same for index.html. */
+export const page = (html) =>
+  change(
+    html,
+    [
+      ['this computer (private, any browser, ~40 MB download once)', 'this computer (private, works without internet)'],
+      ['Your progress is kept in this browser.', 'Your progress is kept on this computer.'],
+      // Two buttons have this name, so in the browser the one in the settings does nothing and the one in the lobby does both.
+      ['id="micTestBtn">Test microphone', 'id="micTestSet">Test microphone'],
+      // It leaves out what only Chrome can do: always listening, through Google.
+      ['<div class="field"> <span class="lbl" id="voiceCommandsLbl">', '<div class="field" style="display: none"><span class="lbl" id="voiceCommandsLbl">'],
+      [`<option value="browser"> the browser's speech service (Chrome/Edge, sends your audio to it) </option>`, ''],
+    ],
+    'index.html',
+  ); // prettier-ignore

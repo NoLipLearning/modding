@@ -12,34 +12,47 @@ the career and the case board after it, shifts, the daily, unlocks, saves as fil
 
 It is not a browser. It knows what these screens use, and `game.missing()` lists every style it met and could not do; the check fails on one.
 
-| File                                 | What it does                                                                                    |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| `bridge/game.ts`                     | The door, `globalThis.game`. It becomes `generated/game.js`, which is everything in one file    |
-| `bridge/renderer.ts`                 | Stands in for the browser's renderer, since Unity draws                                         |
-| `build/page.mjs`                     | Takes the page out of `index.html`, and the style sheet, at build time                          |
-| `bridge/ui/dom.ts`                   | Elements, events, what the game's code asks of `document`                                       |
-| `bridge/ui/css.ts`                   | Which rules count for an element. `browser.css`: what every browser adds by itself              |
-| `bridge/ui/layout.ts`, `ui/paint.ts` | Where everything goes, and the drawing orders for it                                            |
-| `bridge/ui/window.ts`                | The mouse, the keys, the wheel, drop-down lists                                                 |
-| `Assets/Scripts/Menus/MenuSheet.cs`  | Paints, on a thread of its own; the clipboard, saved and opened files, pictures. No Unity types |
-| `Assets/Scripts/Menus/FilePicker.cs` | The Mac's and Windows' own "open a file" window. **Not tried on either yet**                    |
-| `Assets/Scripts/Menus/MenusUnity.cs` | The only file that knows Unity: mouse, keyboard, the picture on the screen                      |
+| File                                 | What it does                                                                                     |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `bridge/game.ts`                     | The door, `globalThis.game`. It becomes `generated/game.js`, which is everything in one file     |
+| `bridge/renderer.ts`                 | Stands in for the browser's renderer, since Unity draws                                          |
+| `build/page.mjs`                     | Takes the page out of `index.html`, and the style sheet, at build time                           |
+| `bridge/ui/dom.ts`                   | Elements, events, what the game's code asks of `document`                                        |
+| `bridge/ui/css.ts`                   | Which rules count for an element. `browser.css`: what every browser adds by itself               |
+| `bridge/ui/layout.ts`, `ui/paint.ts` | Where everything goes, and the drawing orders for it                                             |
+| `bridge/ui/window.ts`                | The mouse, the keys, the wheel, drop-down lists                                                  |
+| `Assets/Scripts/Menus/MenuSheet.cs`  | Paints, on a thread of its own; the clipboard, saved and opened files, pictures. No Unity types  |
+| `Assets/Scripts/Menus/FilePicker.cs` | The Mac's and Windows' own "open a file" window. **Not tried on either yet**                     |
+| `Assets/Scripts/Menus/MenusUnity.cs` | Knows Unity: mouse, keyboard, the picture on the screen                                          |
+| `Assets/Scripts/Menus/FilmsUnity.cs` | Knows Unity: plays the films. `Shaders/Resources/Films.shader` puts them behind the page         |
+| `build/films.mjs`                    | The browser's films in a form Unity can play (VP8 instead of VP9), 37 MB                         |
+| `build/said.mjs`                     | "Allow it in the address bar" and the like, in words that fit an installed game                  |
+| `bridge/mic.ts`                      | The microphone under a browser's names, for the browser game's own mic code                      |
+| `Assets/Scripts/Mic/Moonshine.cs`    | Speech to words, with the model the browser game uses. `Listener.cs`: the two together, for the game |
+| `Assets/Scripts/Mic/MicUnity.cs`     | Knows Unity: the microphone itself                                                               |
+| `build/listen.mjs`                   | Fetches that model, 28 MB, one fixed version. It comes with the game, so no internet is needed   |
 
 ## What the Unity thread would change
 
 1. `build/setup.mjs`: run `build/net.mjs`, copy `generated/game.js` instead of `play.js`, and copy `packages/client/public/menu/calls` to `StreamingAssets/menu/calls`
-   (the pictures on the Real Calls cards).
+   (the pictures on the Real Calls cards). Then `node build/films.mjs` and `node build/listen.mjs`, which fill `StreamingAssets/menu` and `StreamingAssets/listener`.
+   To the list of packages, for the listener: `microsoft.ml.onnxruntime.managed` 1.32.0 (`lib/netstandard2.0/Microsoft.ML.OnnxRuntime.dll`) and from
+   `microsoft.ml.onnxruntime` 1.32.0 `runtimes/osx-arm64/native/libonnxruntime.dylib` for the Mac and `runtimes/win-x64/native/onnxruntime.dll` for Windows. If Unity
+   says it misses `System.Numerics.Tensors` (9.0.0) or `System.Memory` (4.5.5), those too.
 2. `Rules.cs`: `new StoreUnity(js)`, `new NetUnity(js)` and `new MenusUnity(js)` **before** `game.js` runs. Dispose them on the way out.
+   For the microphone also `new Listener(new MicUnity(), Application.streamingAssetsPath + "/listener")` as `hosts.mic`; without it the game says there is none.
+   Player Settings need a "Microphone Usage Description", or a Mac never lets the game ask.
 3. Once, when Unity is ready: `stage.begin()` as before and then `game.begin()`, which shows the title screen.
 4. Once a picture: `menus.Input()`, `stage.draw(now, dt)` as before (it gives the whole game its turn), `menus.Show()`.
    While `menus.Open`, leave out `HudUnity.Show`: the display is then painted along with the page.
+   That is so in a call too, as long as the "F8 Bug?" button is up. While `menus.Scene` is false a film fills the screen, and the 3D need not be drawn.
 5. `Game.cs` no longer reads the mouse and keys itself: `Input()` hands all of them on, by the names a browser gives them, and the player's own key settings count.
 
 ## The check
 
 ```bash
 npx tsx tools/unity/menus/check.mjs pictures            # everything, about four minutes; the pictures land in the folder
-npx tsx tools/unity/menus/check.mjs pictures career     # or one part: lobby, screens [name], career
+npx tsx tools/unity/menus/check.mjs pictures career     # or one part: lobby, screens [name], career, films, mic
 ```
 
 A real browser and a player in Unity's engine do the same by mouse and keys. Everything is in the same place to half a dot (one and a half on a screen drawn 1.25 times
@@ -47,11 +60,18 @@ larger), and the dots are compared as well: what differs is the edges of letters
 the same; it carries a save each way as a file, and shuts the game and opens it again.
 A new picture takes 100 to 200 ms to paint on the cloud machine. That happens next to the game rather than in it, and only when something changed.
 
+The films are compared at the same moment, two seconds in. For the microphone a file with one of the officer's own lines takes the place of a voice: both mic tests,
+a player who says no, and two orders in a call, understood about a quarter of a second after the key is let go.
+The listener was put beside the browser's library with 36 of the game's voice lines: 22 the same to the letter, and in the other 14 it also has the end of the sentence.
+The library leaves out what comes after the last whole second, so "Which way?" becomes "Which".
+
 ## Different from the browser
 
-- The films behind the title screen and on the Real Calls cards do not play. The cards show their still picture.
 - Things are where they end up at once: a page does not slide or fade in.
 - "Mute" and a few small buttons have no font in the style sheet, so a browser uses the computer's own (Arial). Unity uses Barlow.
 - A tick (✓) and the newspaper's Georgia come from the computer, as in a browser. Where there is no Georgia it is Times.
 - The drop-down list is drawn by us; a browser leaves that to the computer.
-- Saving a clip as a video, bug reports with a clip, and the microphone (mic test, talking to suspects, friends' voices) are not there. The buttons are.
+- The mic hears the game's own loudspeakers: a browser takes that echo away, Unity does not. Headphones are better.
+- Always listening (voice commands) and the browser's own speech service are left out: both are Google's, through Chrome.
+- The mic test in the settings works. In the browser it does nothing, because the button in the co-op room has the same name.
+- Saving a clip as a video, bug reports with a clip, and friends' voices are not there. The buttons are.

@@ -277,6 +277,8 @@ type Piece = {
   atom?: boolean;
   edge?: 1 | -1;
   glue: boolean;
+  /** A `<br>`: the line ends here. */
+  stop?: boolean;
   mark?: number;
 };
 /** Takes a run of inline boxes apart into words, spaces, whole boxes and the edges of elements. */
@@ -298,6 +300,11 @@ function pieces(run: Box[], max: boolean, whole?: number): Piece[] {
         for (const [w] of hold ? [[t]] : t.matchAll(/.+?[a-z\d]-(?=[a-z])|.+/gi))
           out.push({ w: wide(w!, b.s), box: b, text: w, glue: hold });
       }
+      return;
+    }
+    if (b.el?.tag === 'br') {
+      out.push({ w: 0, box: b, space: true, glue: false, stop: true });
+      space = true;
       return;
     }
     if (b.s.display === 'inline' && !field(b)) {
@@ -346,6 +353,12 @@ function lines(all: Piece[], room: number, _in: Box): Line[] {
     w = 0;
   };
   for (let i = 0; i < all.length;) {
+    if (all[i]!.stop) {
+      if (now.length) end();
+      else out.push({ w: 0, all: [] });
+      i++;
+      continue;
+    }
     // What has to stay together: up to the next space, or the next piece a line may break before.
     let to = i + 1;
     const stuck = (p: Piece, q: Piece) =>

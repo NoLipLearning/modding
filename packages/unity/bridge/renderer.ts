@@ -11,6 +11,8 @@ export const H = 720;
 export const OUT = 1;
 /** What the bodycam does to this picture: blood on the lens, flash, fade to black. */
 export let post: unknown = null;
+/** How often the game asked for the 3D: not while a film covers it. */
+export let drawn = 0;
 
 const gl = {
   info: { memory: { geometries: 0, textures: 0 }, programs: [] },
@@ -31,6 +33,7 @@ export const createRenderer = (): GameRenderer =>
     render(scene: THREE.Scene, _cam: THREE.Camera, p: unknown) {
       scene.updateMatrixWorld();
       post = p;
+      drawn++;
       // The browser puts the 3D picture under everything here; for Unity the page starts empty.
       hud.clear();
     },

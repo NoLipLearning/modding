@@ -10,6 +10,7 @@ on:
       - 'packages/unity/bridge/line.ts'
       - 'packages/unity/build/net.mjs'
       - 'packages/unity/build/page.mjs'
+      - 'packages/unity/build/said.mjs'
       - 'packages/unity/build/version.mjs'
       - 'packages/unity/Assets/Scripts/Net/**'
       - 'packages/unity/Assets/Scripts/Store/**'

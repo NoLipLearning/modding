@@ -1,10 +1,12 @@
 // The browser game's menus in Unity beside the browser's own. Both run the same code; the browser is Chromium, and the Unity
 // side is the engine and the painter it uses. Needs .NET 8 (DOTNET=path to dotnet); no Unity.
-//   npx tsx tools/unity/menus/check.mjs [folder] [lobby | screens [name] | career]     pictures go to the folder: browser, Unity, and what differs
+//   npx tsx tools/unity/menus/check.mjs [folder] [lobby | screens [name] | career | films | mic]     pictures go to the folder: browser, Unity, and what differs
 import { mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { career } from './career.mjs';
+import { mic } from './mic.mjs';
+import { rolls } from './rolls.mjs';
 import { lobby } from './lobby.mjs';
 import { OLD_HAND, screens } from './screens.mjs';
 import { sides } from './sides.mjs';
@@ -23,6 +25,8 @@ const everybody = [];
 try {
   if (!what || what === 'lobby') await lobby(two, say, everybody, out);
   if (!what || what === 'screens') await screens(two, say, everybody, process.argv[4]);
+  if (!what || what === 'films') await rolls(two, say, everybody);
+  if (!what || what === 'mic') await mic(two, say, everybody);
   if (!what || what === 'career') await career(two, say, everybody, OLD_HAND);
   for (const x of everybody.filter((x) => x.saves)) {
     const { layout, paint, rules } = JSON.parse(x.missed ?? (await x.ask('game.missing()')));

@@ -38,6 +38,7 @@ namespace PaidLeave
 
         readonly V8ScriptEngine js;
         readonly MenuSheet sheet = new(s => GUIUtility.systemCopyBuffer = s, () => GUIUtility.systemCopyBuffer);
+        readonly FilmsUnity films;
         Texture2D picture;
         Texture under;
         Key held;
@@ -49,17 +50,20 @@ namespace PaidLeave
             this.js = js;
             foreach (var f in JArray.Parse(Resources.Load<TextAsset>("hud/fonts").text))
                 Letters.Add((string)f["name"], (int)f["weight"], Resources.Load<TextAsset>("hud/" + (string)f["file"]).bytes);
-            // The pictures on the cards: build/setup.mjs has to copy packages/client/public/menu into StreamingAssets/menu.
+            // The pictures on the cards and the films (build/films.mjs), under the names they have in packages/client/public.
             var folder = Rules.Files;
             sheet.File = f => Path.Combine(folder, f) is var p && File.Exists(p) ? File.ReadAllBytes(p) : null;
             js.Execute("globalThis.hosts ??= {}");
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("menu", sheet);
+            films = new FilmsUnity(sheet, (roll, what) => Door.roll(roll, what));
             js.AddHostObject("ciDesktop", new Desktop());
             if (Keyboard.current != null) Keyboard.current.onTextInput += Typed;
             Application.focusChanged += Focus;
         }
 
         dynamic Door => js.Global.GetProperty("game");
+        /// False while a film fills the screen: the 3D behind it need not be drawn then.
+        public bool Scene => (bool)Door.scene();
         /// Something of the page is on the screen.
         public bool Open => (bool)Door.shows();
 
@@ -147,8 +151,9 @@ namespace PaidLeave
                 picture.LoadRawTextureData(p.Dots, p.Wide * p.High * 4);
                 picture.Apply(false);
             }
+            films.Turn();
             if (!open || picture == null) return;
-            Shader.SetGlobalTexture(Sheet, picture);
+            Shader.SetGlobalTexture(Sheet, films.Under(picture));
             Shader.SetGlobalVector(Box, new Vector4(1, 1, 0, 0));
         }
 
@@ -156,6 +161,7 @@ namespace PaidLeave
         {
             if (Keyboard.current != null) Keyboard.current.onTextInput -= Typed;
             Application.focusChanged -= Focus;
+            films.Dispose();
             sheet.Dispose();
             if (picture != null) UnityEngine.Object.Destroy(picture);
         }

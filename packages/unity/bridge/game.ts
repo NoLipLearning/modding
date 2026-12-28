@@ -10,13 +10,14 @@ import './store';
 import { ring, screen } from './web';
 import { answers } from './line';
 import './ui/body';
-import { lipsDone, useWorkers } from './page';
+import { lipsDone, ORDERS, useWorkers } from './page';
 import * as hud from './hud';
+import { hearken } from './mic';
 import * as stage from './stage';
+import { drawn, post } from './renderer';
 import * as sound from './sound';
 import { picture } from './entry';
-import { post } from './renderer';
-import { picked } from './ui/dom';
+import { film as roll, picked, tellFilms } from './ui/dom';
 import { door as pane, paintPage } from './ui/window';
 import { emptyInput, isAsk, stateHash, type PlayerInput } from '@ci/sim';
 import type { PostParams } from '../../client/src/render/bodycamPass';
@@ -31,6 +32,7 @@ g.fetch = (what: unknown) =>
     ? answers(`${what.replace(/^http/, 'ws').slice(0, -7)}/ws`).then((ok) => ({ ok }))
     : files(what);
 
+let seen = true;
 let app: ReturnType<typeof createApp>;
 let pressed: PlayerInput | null = null;
 let log: PlayerInput[] = [];
@@ -44,19 +46,36 @@ const door = {
     sound.begin(app.settings);
   },
   picked,
+  /** From whoever plays the films: `playing`, `ended` or `error`. */
+  roll,
+  /** Is the 3D to be seen? Not behind a film that fills the screen. */
+  scene: (): boolean => seen,
   /** One picture. `now` is Unity's clock in seconds. */
   frame(now: number, dt: number): void {
     ring(now);
+    hearken();
     sound.hear();
-    const was = app.host.world()?.tick;
+    const tick = app.host.world()?.tick;
+    const was = drawn;
     app.frame(Math.min(0.05, dt), now * 1000);
+    seen = drawn !== was;
     sound.send();
     const w = app.host.world();
     // What went into every tick of a film, to play the same call again by the rules alone.
-    if (pressed && w) for (let t = was ?? 0; t < w.tick; t++) log.push(pressed);
+    if (pressed && w) for (let t = tick ?? 0; t < w.tick; t++) log.push(pressed);
     paintPage(now, screen);
+    tellFilms();
     // With the page on the screen the display is painted along with it.
     if (!pane.shows()) hud.hand();
+  },
+  post: (): string => JSON.stringify(post),
+  /** Every word on the display in this picture. */
+  reads(): string {
+    const out: string[] = [];
+    const { orders, book } = screen;
+    for (let i = 0; i < orders.length; i += 2 + orders[i + 1]!)
+      if (orders[i] === ORDERS.indexOf('fillText')) out.push(book.list[orders[i + 2]!]!);
+    return out.join('\n');
   },
   /** Films and checks: a call by itself, played with `press` in place of a keyboard. */
   film(mission: string, seed: number): void {

@@ -550,22 +550,112 @@ export class Art extends El {
     this.canvas.height = v;
   }
   getContext(kind: string): unknown {
-    return this.canvas.getContext(kind);
+    const ctx = this.canvas.getContext(kind) as unknown as Any;
+    const to = host();
+    // The static between two films. Its dots go to the painter by themselves, in the place of the last ones: the 3D's
+    // canvases keep every picture they ever had.
+    if (to?.Dots)
+      ctx.putImageData = (i: { width: number; height: number; data: Uint8ClampedArray }) => {
+        const c = this.canvas;
+        to.Dots!(c.id, new Uint8Array(i.data.buffer));
+        c.orders.length = 0;
+        c.orders.push(ORDERS.indexOf('lineDashOffset'), 1, ++dots);
+        c.orders.push(ORDERS.indexOf('putImageData'), 5, -c.id, i.width, i.height, 0, 0);
+        page.changed = true;
+      };
+    return ctx;
   }
-  /** Films are not played here: whoever asks hears no, as in a browser that cannot, and shows the 3D instead. */
-  play(): Promise<void> {
-    return Promise.reject(new Error('no films here'));
-  }
-  pause(): void {}
 }
+let dots = 0;
 const arts = new WeakMap<Canvas, Art>();
 const artOf = (c: Canvas): Art => arts.get(c) ?? (arts.set(c, new Art('canvas', c)), arts.get(c)!);
+
+/**
+ * A `video`. Unity plays the file (FilmsUnity.cs) behind the page, and the page is left open where the film goes (paint.ts).
+ * Where nobody plays films, whoever asks hears no, as in a browser that cannot, and shows the 3D or the still instead.
+ */
+export class Film extends Art {
+  static readonly all = new Set<Film>();
+  declare src: string;
+  declare preload: string;
+  declare loop: boolean;
+  /** Another one for every file it is given: Unity opens a player for each. */
+  roll = 0;
+  playing = false;
+  private runs = false;
+  private asked: { yes: () => void; no: (e: Error) => void }[] = [];
+  constructor() {
+    super('video');
+  }
+  override setAttribute(name: string, v: string): void {
+    super.setAttribute(name, v);
+    if (name !== 'src') return;
+    this.stop('another film');
+    this.roll = ++rolls;
+    if (this.preload === 'auto') Film.all.add(this);
+  }
+  play(): Promise<void> {
+    if (!host()?.Rolls || !this.roll) return Promise.reject(new Error('no films here'));
+    Film.all.add(this);
+    this.playing = true;
+    if (this.runs) return Promise.resolve();
+    return new Promise((yes, no) => this.asked.push({ yes, no }));
+  }
+  pause(): void {
+    this.stop('stopped');
+  }
+  private stop(why: string): void {
+    this.playing = this.runs = false;
+    for (const a of this.asked.splice(0)) a.no(new Error(why));
+  }
+  /** What became of it, from Unity: `playing` (its first picture is there), `ended` or `error`. */
+  hear(what: string): void {
+    if (what === 'playing') {
+      if (!this.playing) return;
+      this.runs = true;
+      for (const a of this.asked.splice(0)) a.yes();
+    } else {
+      this.stop(what);
+      if (what === 'error') Film.all.delete(this);
+    }
+    this.tell(what);
+  }
+}
+let rolls = 0;
+for (const k of ['muted', 'loop', 'playsInline', 'preload']) Object.defineProperty(Film.prototype, k, { value: k === 'preload' ? '' : false, writable: true }); // prettier-ignore
+let films = '';
+/** Tells Unity which films there are, and which of them run, when that changed. */
+export function tellFilms(): void {
+  const h = host();
+  if (!h?.Films) return;
+  for (const f of Film.all) {
+    if (f.isConnected) continue;
+    f.pause();
+    Film.all.delete(f);
+  }
+  const is = JSON.stringify(
+    [...Film.all].map((f) => ({ roll: f.roll, file: f.src, plays: f.playing, loop: f.loop })),
+  );
+  if (is === films) return;
+  films = is;
+  h.Films(is);
+}
+export function film(roll: number, what: string): void {
+  for (const f of [...Film.all]) if (f.roll === roll) f.hear(what);
+}
 
 /** A piece of index.html as build/net.mjs writes it down: words, or [tag, attributes, what is inside]. */
 export type Page = string | [string, Record<string, string>, Page[]];
 export function make(p: Page): Node {
   if (typeof p === 'string') return new Words(p);
-  const e = p[0] === 'img' ? new Still() : ART.has(p[0]) ? new Art(p[0]) : new El(p[0]);
+  const e =
+    p[0] === 'img'
+      ? new Still()
+      : p[0] === 'video'
+        ? new Film()
+        : ART.has(p[0])
+          ? new Art(p[0])
+          : new El(p[0]);
   if (e instanceof Art) [e.width, e.height] = [Number(p[1].width ?? 300), Number(p[1].height ?? 150)];
   for (const [k, v] of Object.entries(p[1])) e.setAttribute(k, v);
   e.append(...p[2].map(make));
@@ -591,7 +681,7 @@ Object.assign(doc, {
   documentElement: root,
   body,
   createElement: (tag: string) =>
-    tag === 'canvas' ? older(tag) : tag === 'img' ? new Still() : ART.has(tag) ? new Art(tag) : new El(tag.toLowerCase()), // prettier-ignore
+    tag === 'canvas' ? older(tag) : tag === 'img' ? new Still() : tag === 'video' ? new Film() : new El(tag.toLowerCase()), // prettier-ignore
   createElementNS: (_: string, tag: string) => (tag === 'canvas' ? older(tag) : new El(tag)),
   createTextNode: (s: string) => new Words(s),
   getElementById: (id: string) => {
@@ -634,10 +724,18 @@ g.MutationObserver = class {
     this.mine = [];
   }
 };
-/** Nothing scrolls into view by itself here: only the films of the real calls ask, and they are not played. */
+/** Is any of it on the screen? The films of the real calls ask. */
+type Look = { target: El; isIntersecting: boolean };
+const looked: { e: El; f: (all: Look[]) => void; is?: boolean }[] = [];
 g.IntersectionObserver = class {
-  observe(): void {}
-  disconnect(): void {}
+  constructor(private readonly f: (all: Look[]) => void) {}
+  observe(e: El): void {
+    looked.push({ e, f: this.f });
+    page.changed = true;
+  }
+  disconnect(): void {
+    for (let i = looked.length; i--;) if (looked[i]!.f === this.f) looked.splice(i, 1);
+  }
 };
 const sized: { e: El; f: () => void; is: string }[] = [];
 g.ResizeObserver = class {
@@ -651,6 +749,13 @@ g.ResizeObserver = class {
 };
 /** The page was laid out: tells who asked about something that has another size now. */
 export function sizes(): void {
+  for (const s of [...looked]) {
+    const r = s.e.getBoundingClientRect();
+    const is = r.width > 0 && r.height > 0 && r.right > 0 && r.bottom > 0 && r.x < (g.innerWidth as number) && r.y < (g.innerHeight as number); // prettier-ignore
+    if (is === s.is) continue;
+    s.is = is;
+    s.f([{ target: s.e, isIntersecting: is }]);
+  }
   for (const s of [...sized]) {
     const is = `${s.e.box.w},${s.e.box.h}`;
     if (is === s.is) continue;

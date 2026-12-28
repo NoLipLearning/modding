@@ -13,6 +13,12 @@ type Host = {
   Pick?(): void;
   /** A picture from the game's own folder, for the sheet with this number. How wide and high it is; '': there is none. */
   Still?(id: number, file: string): string;
+  /** The dots of a canvas in the page, which are all there is on it. */
+  Dots?(id: number, rgba: Uint8Array): void;
+  /** Somebody here plays films. */
+  readonly Rolls?: boolean;
+  /** Every film there is now, as JSON: its number, its file, whether it plays and starts over. */
+  Films?(all: string): void;
 };
 export const host = () => (g.hosts as { menu?: Host } | undefined)?.menu;
 
