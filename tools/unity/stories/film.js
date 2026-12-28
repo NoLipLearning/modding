@@ -1,3 +1,4 @@
+/* global console */
 /* global game, document */
 // The last seconds of a call as a video with a bug report. Run with --live, so that sound and picture keep the clock on the wall.
 // Nothing is sent: with --film nothing leaves this computer. The video lands in the check's own folder for downloads.
@@ -17,9 +18,11 @@
   take(1.5, '2-report');
   then(0.1, () => note());
   then(0.1, () => ((document.getElementById('bugText').value = 'A test'), document.getElementById('bugSend').click(), ''));
-  take(2, '3-sent');
+  take(3, '3-sent');
   then(0.1, () => document.getElementById('bugStatus').textContent);
-  then(0.5, () => 'done');
+  // For --sentry: one crash, told twice, arrives once.
+  for (let i = 0; i < 2; i++) then(0.1, () => (console.error(new TypeError('a crash for the check')), ''));
+  then(1, () => 'done');
 
   let at = null;
   let n = 0;

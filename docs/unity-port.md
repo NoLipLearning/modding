@@ -9,7 +9,7 @@ No tick means nobody has looked at it closely in Unity yet; most of those run th
 
 Known to be missing:
 
-- A bug report's video is made and saved to the player's Downloads, but it does not go to us: the browser game sends it through Sentry.
+- Crash reports and the video of a bug report can go to Sentry (`bridge/sentry.ts`, `Net/Reports.cs`), but no build has the address yet: it takes `SENTRY_DSN` when the game is bundled. Until then nothing is sent and the video is in the player's Downloads. A crash of Unity itself is not reported.
 - Films and clips on Windows (`Assets/Scripts/Tape/FilmWindows.cs`) are written but nobody has run them.
 - Voice commands that listen all the time: they use Chrome's own service. Mic mode (hold and talk) is there.
 - Crash reports to Sentry.

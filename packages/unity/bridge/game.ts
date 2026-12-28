@@ -16,6 +16,7 @@ import { hearken } from './mic';
 import { voices } from './voice';
 import { films } from './record';
 import * as clip from './clip';
+import { startSentry } from './sentry';
 import { ahead, deliver } from './side';
 import * as stage from './stage';
 import { blurred } from './faces';
@@ -68,6 +69,7 @@ const door = {
   ...pane,
   /** Once, when Unity is ready: builds the game and shows the title screen. */
   begin(): void {
+    void startSentry();
     app = createApp(screen as unknown as HTMLCanvasElement);
     bindQuit(document.getElementById('quitBtn'));
     sound.begin(app.settings);

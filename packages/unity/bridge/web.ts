@@ -14,7 +14,16 @@ const say = (...a: unknown[]) =>
   (g.host as { Log(s: string): void } | undefined)?.Log(
     a.map((x) => (x instanceof Error ? (x.stack ?? x.message) : String(x))).join(' '),
   );
-if (g.host) g.console = { log: say, info: say, warn: say, error: say, debug: () => {} };
+/** What the game calls an error is one for the crash reports too, where there are any (bridge/sentry.ts). */
+const wrong = (...a: unknown[]) => {
+  say(...a);
+  const e = a.find((x) => x instanceof Error) as Error | undefined;
+  (g.hosts as { reports?: { Crash(what: string, where: string): void } } | undefined)?.reports?.Crash(
+    e ? `${e.name}: ${e.message}` : a.map(String).join(' '),
+    e?.stack ?? '',
+  );
+};
+if (g.host) g.console = { log: say, info: say, warn: say, error: wrong, debug: () => {} };
 
 /** Something that can be listened to, like the page, the window and the screen. */
 function ears() {

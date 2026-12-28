@@ -102,3 +102,6 @@ A clip to share is made picture by picture (`bridge/clip.ts` for the browser's `
 renders it without the menu, the display and the tall layout are painted on a thread of their own, and only then comes the next moment. Its sound
 is a second `Mixer` that shares the recordings and keeps the film's time; `sound.ts` therefore has a list of orders for every sound card. A still is
 the same with one picture. Check: `--live --story=tools/unity/stories/clip.js`.
+
+Crash reports: `node tools/unity/stories/sentry.mjs 9377 <folder>` stands in for Sentry, and the game with
+`--live --sentry=http://key@127.0.0.1:9377/7 --story=tools/unity/stories/film.js` sends it a bug video and one crash. A check takes no other address than this computer's.

@@ -64,6 +64,9 @@ const drawnByUnity = {
         ? { path: resolve(here, '../bridge/renderer.ts') }
         : null,
     );
+    b.onResolve({ filter: /^\.\/sentry$/ }, ({ importer }) =>
+      importer.replaceAll('\\', '/').includes('/client/src/') ? { path: resolve(here, '../bridge/sentry.ts') } : null,
+    );
     // And makes the films: bridge/clip.ts in place of a browser's encoder.
     b.onResolve({ filter: /[\\/]clipEncoder$/ }, ({ importer }) =>
       importer.replaceAll('\\', '/').includes('/client/src/') ? { path: resolve(here, '../bridge/clip.ts') } : null,
@@ -87,6 +90,8 @@ for (const [from, to, ...plugins] of [
       'import.meta.env': '{"BASE_URL":"/","DEV":false,"PROD":true}',
       'import.meta.url': '""',
       __RULES__: JSON.stringify(number),
+      // Where crash reports go (bridge/sentry.ts). Nowhere, unless whoever builds says so.
+      __SENTRY__: JSON.stringify(process.env.SENTRY_DSN ?? ''),
       __BUILD__: JSON.stringify(`${sha} ${new Date().toISOString().slice(0, 10)}`),
     },
     format: 'iife',
