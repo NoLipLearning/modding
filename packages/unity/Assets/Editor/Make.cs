@@ -196,6 +196,14 @@ namespace PaidLeave
             var to = Path.Combine(at < 0 ? "../../../builds" : args[at + 1], file);
             var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, target = target, locationPathName = to });
             if (r.summary.result != BuildResult.Succeeded) throw new Exception($"{target}: {r.summary.result}");
+            var data = target == BuildTarget.StandaloneOSX ? to + "/Contents/Resources/Data" : Path.ChangeExtension(to, null) + "_Data";
+            Directory.CreateDirectory(data);
+            // On a Mac the copy takes no room of its own.
+            using (var copy = System.Diagnostics.Process.Start("/bin/cp", $"-Rc \"{Path.GetFullPath("generated/streaming")}\" \"{Path.GetFullPath(data)}/StreamingAssets\""))
+            {
+                copy.WaitForExit();
+                if (copy.ExitCode != 0) throw new Exception("the recordings were not copied");
+            }
             Debug.Log($"BUILT {to} {r.summary.totalSize / 1048576} MB in {r.summary.totalTime.TotalSeconds:0} s");
         }
 

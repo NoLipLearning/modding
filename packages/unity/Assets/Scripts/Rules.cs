@@ -32,6 +32,8 @@ namespace PaidLeave
             rules.InvokeMethod("load", Text("content.json"));
         }
 
+        /// The recordings, small models and pictures (build/setup.mjs).
+        public static string Files => Application.isEditor ? Path.GetFullPath("generated/streaming") : Application.streamingAssetsPath;
         public static string Text(string name) => Resources.Load<TextAsset>(name).text;
 
         public void Start(string call, int seed) => rules.InvokeMethod("start", call, seed);

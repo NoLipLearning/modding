@@ -66,7 +66,7 @@ namespace PaidLeave
 
         // ---- What the drawing code calls (host, in bridge/page.ts and bridge/stage.ts) ----
 
-        static string Models => Path.Combine(Application.streamingAssetsPath, "models");
+        static string Models => Path.Combine(Rules.Files, "models");
         readonly Dictionary<string, string> models = new();
         byte[] file;
         public object Bytes(string name)

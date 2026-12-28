@@ -2,8 +2,7 @@
 // (made by packages/godot/build/all.mjs), the rules, and Microsoft's ClearScript, which runs the rules.
 //   node build/setup.mjs <generated folder> [folder with bold.ttf and text.ttf]
 import { execFileSync } from 'node:child_process';
-import { constants, copyFileSync, cpSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { constants, copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeFonts } from './fonts.mjs';
@@ -21,17 +20,20 @@ if (letters) copyFileSync(`${letters}/bold.ttf`, `${res}/letters.bytes`);
 if (letters) for (const f of ['bold.ttf', 'text.ttf']) copyFileSync(`${letters}/${f}`, `${dir('Resources/fonts')}/${f}`);
 // The letters of the on-screen display.
 writeFonts(dir('Resources/hud'));
-// The same recordings for today's own sound code (Assets/Scripts/Sound), which reads them as files. On a Mac the copy
+// The recordings, which Assets/Scripts/Sound reads as files. 33,000 of them: Unity would look at each one, so they stay
+// outside Assets and go into the finished game (Make.cs). On a Mac the copy
 // takes no room of its own. How sounds reach two ears: Chromium's own measurements.
-cpSync(`${from}/sound`, dir('StreamingAssets/sound'), { recursive: true, mode: constants.COPYFILE_FICLONE });
-console.log(`${writeLists(dir('StreamingAssets/sound'))} shared lines listed`);
+const heard = dir('../generated/streaming/sound');
+// Only what is new: looking at every file again takes minutes.
+if (!existsSync(`${heard}/index.json`)) cpSync(`${from}/sound`, heard, { recursive: true, mode: constants.COPYFILE_FICLONE });
+console.log(`${writeLists(dir('../generated/streaming/sound'))} shared lines listed`);
 copyFileSync(`${here}/hrtf.wav`, `${res}/hrtf.bytes`);
 
 // The dog and the street's small models, all in one folder: the game asks for them by name. And the cards' pictures.
 const pub = resolve(here, '../../client/public');
 for (const f of readdirSync(`${pub}/models`, { recursive: true, withFileTypes: true }))
-  if (f.isFile()) copyFileSync(`${f.parentPath}/${f.name}`, `${dir('StreamingAssets/models')}/${f.name}`);
-cpSync(`${pub}/menu/calls`, dir('StreamingAssets/menu/calls'), { recursive: true });
+  if (f.isFile()) copyFileSync(`${f.parentPath}/${f.name}`, `${dir('../generated/streaming/models')}/${f.name}`);
+cpSync(`${pub}/menu/calls`, dir('../generated/streaming/menu/calls'), { recursive: true });
 
 const version = '7.5.1.1';
 const skia = '3.119.4';
@@ -56,10 +58,12 @@ const parts = {
   'harfbuzzsharp.nativeassets.win32': ['runtimes/win-x64/native/libHarfBuzzSharp.dll', 'win/', harf],
 };
 for (const [name, [file, sub, v = version]] of Object.entries(parts)) {
-  const zip = `${tmpdir()}/${name}.zip`;
-  const got = await fetch(`https://api.nuget.org/v3-flatcontainer/${name}/${v}/${name}.${v}.nupkg`);
-  if (!got.ok) throw new Error(`${name}: ${got.status}`);
-  writeFileSync(zip, Buffer.from(await got.arrayBuffer()));
+  const zip = `${dir('../generated/nuget')}/${name}.${v}.zip`;
+  if (!existsSync(zip)) {
+    const got = await fetch(`https://api.nuget.org/v3-flatcontainer/${name}/${v}/${name}.${v}.nupkg`);
+    if (!got.ok) throw new Error(`${name}: ${got.status}`);
+    writeFileSync(zip, Buffer.from(await got.arrayBuffer()));
+  }
   // tar opens zip files on both Mac and Windows.
   execFileSync('tar', ['-xf', zip, '-C', dir(`Plugins/ClearScript/${sub}`), '--strip-components', `${file.split('/').length - 1}`, file]);
 }

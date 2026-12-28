@@ -18,7 +18,7 @@ namespace PaidLeave
         {
             AudioSettings.GetDSPBufferSize(out var size, out var count);
             var rate = AudioSettings.outputSampleRate;
-            var card = new SoundCard(Path.Combine(Application.streamingAssetsPath, "sound"), rate, Resources.Load<TextAsset>("hrtf")?.bytes, (double)size * count / rate)
+            var card = new SoundCard(Path.Combine(Rules.Files, "sound"), rate, Resources.Load<TextAsset>("hrtf")?.bytes, (double)size * count / rate)
             {
                 Patient = patient,
                 Ahead = Math.Max(0.02, (double)size / rate + 0.012),

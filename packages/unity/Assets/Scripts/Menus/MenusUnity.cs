@@ -50,7 +50,7 @@ namespace PaidLeave
             foreach (var f in JArray.Parse(Resources.Load<TextAsset>("hud/fonts").text))
                 Letters.Add((string)f["name"], (int)f["weight"], Resources.Load<TextAsset>("hud/" + (string)f["file"]).bytes);
             // The pictures on the cards: build/setup.mjs has to copy packages/client/public/menu into StreamingAssets/menu.
-            var folder = Application.streamingAssetsPath;
+            var folder = Rules.Files;
             sheet.File = f => Path.Combine(folder, f) is var p && File.Exists(p) ? File.ReadAllBytes(p) : null;
             js.Execute("globalThis.hosts ??= {}");
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("menu", sheet);
