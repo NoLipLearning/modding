@@ -37,7 +37,7 @@ namespace PaidLeave
         struct Burning { public Fire fire; public float t, size; public Matrix4x4 to; public int cut, cuts; }
 
         /// A muzzle flame: where, along which way, how long it gets, how many tongues to the sides, and how old it is.
-        struct Muzzle { public Vector3 at, way; public float size, life, age, seed; public int tongues; public bool shown; }
+        struct Muzzle { public Vector3 at, way; public float size, life, age, seed; public int tongues; public bool wide, shown; }
 
         readonly Flecks place;
         readonly List<Muzzle> muzzles = new();
@@ -371,11 +371,11 @@ namespace PaidLeave
         {
             if (way.LengthSquared() < 1e-6f) return;
             way = Vector3.Normalize(way);
-            var size = gun == 0 ? 0.26f : gun == 1 ? 0.4f : 0.52f;
+            var size = gun == 0 ? 0.3f : gun == 1 ? 0.4f : 0.52f;
             // Held against a wall, the flame is as long as there is room.
             if (place.Stopped(at, at + way * size, out var hit, out _)) size = MathF.Max(0.05f, Vector3.Distance(at, hit) * 0.95f);
             if (muzzles.Count >= 16) muzzles.RemoveAt(0);
-            muzzles.Add(new Muzzle { at = at, way = way, size = size, seed = dice, life = gun == 2 ? 0.08f : 0.06f, tongues = gun == 0 ? 3 : gun == 1 ? 4 : 6 });
+            muzzles.Add(new Muzzle { at = at, way = way, size = size, seed = dice, life = gun == 2 ? 0.08f : 0.06f, tongues = gun == 0 ? 5 : gun == 1 ? 4 : 6, wide = gun == 0 });
         }
         /// Gone after a few hundredths of a second, but never before it was in one picture.
         public int StepShots(float dt)
@@ -405,12 +405,14 @@ namespace PaidLeave
             var s = m.size * grow;
             Tongue(m.way, 0, s, s * 0.42f, Hot[1], m.seed);
             // The heart sticks out of it on every side at the barrel, and stays inside further out.
-            Tongue(m.way, -0.02f * s, s * 0.62f, s * 0.46f, Hot[0], m.seed + 2);
+            Tongue(m.way, -0.02f * s, s * 0.62f, s * (m.wide ? 0.62f : 0.46f), Hot[0], m.seed + 2);
             for (var i = 0; i < m.tongues; i++)
             {
                 var a = (i + 0.7f * Rnd(i, m.tongues + (int)(m.seed * 9))) / m.tongues * 6.283f + m.seed;
                 var out_ = side * MathF.Cos(a) + up * MathF.Sin(a);
-                Tongue(Vector3.Normalize(out_ + m.way * 0.75f), 0.04f * s, s * (0.42f + 0.25f * Rnd(i, 4)), s * 0.17f, i % 2 == 0 ? Hot[2] : Hot[3], m.seed + i);
+                // A pistol is held right in front of the camera and hides what goes straight ahead, so its star is wider.
+                var (ahead, far) = m.wide ? (0.4f, 0.42f) : (0.75f, 0.42f);
+                Tongue(Vector3.Normalize(out_ + m.way * ahead), 0.04f * s, s * (far + 0.25f * Rnd(i, 4)), s * (m.wide ? 0.2f : 0.17f), i % 2 == 0 ? Hot[2] : Hot[3], m.seed + i);
             }
         }
 

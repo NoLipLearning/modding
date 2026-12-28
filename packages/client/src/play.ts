@@ -74,7 +74,6 @@ import { actorReaction, resetReactions } from './audio/clips';
 import { voicePick } from './audio/voicePick';
 import { tellSexes } from './audio/voiceTone';
 import { sceneSound } from './audio/sceneSound';
-import { muzzleOf } from './render/worldLongGuns';
 import { bodySlot, isPhoneVoice, speakerSlot, suspectSlot, type VocalReaction } from '@ci/shared';
 import { createWheel } from './hud/wheel';
 import { frameAt } from './video/frames';
@@ -621,10 +620,7 @@ export function createPlay(d: PlayDeps) {
         else caption(mateName(e).toUpperCase(), e.text, voiced(e, 'officer', vol, at), 'voice');
         break;
       case 'shot': {
-        const gun = d.views.teammates[e.oi ?? 0]?.gun;
-        const mz = gun
-          ? gun.localToWorld(new THREE.Vector3(0, -0.2, 0.03))
-          : new THREE.Vector3(at.x, at.y, at.z);
+        const mz = d.views.teammates[e.oi ?? 0]?.tools.tip() ?? new THREE.Vector3(at.x, at.y, at.z);
         d.views.flashes.flash(mz, 1, e);
         sfx.shot(mz);
         if (e.gun) sfx.boom(mz);
@@ -1154,8 +1150,7 @@ export function createPlay(d: PlayDeps) {
           } else input.kick(0.032 + Math.random() * 0.018, (Math.random() - 0.5) * 0.024);
         } else {
           // Whoever fired it: the first suspect or one of the others.
-          const him = e.si ? w.extras[e.si - 1] : w.driver;
-          const mz = muzzleOf((d.views.extras[(e.si ?? 0) - 1] ?? d.views.driver).gun, him?.big);
+          const mz = (d.views.extras[(e.si ?? 0) - 1] ?? d.views.driver).tools.tip();
           d.views.flashes.flash(mz, 1, e);
           sfx.shot(mz);
           if (e.gun) sfx.boom(mz);
