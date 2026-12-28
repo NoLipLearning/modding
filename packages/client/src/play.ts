@@ -145,6 +145,8 @@ import {
 import { voiceShiftLine } from './audio/shiftRadio';
 import { carSounds } from './audio/carAudio';
 import { drawPlayHud, type HudState } from './hud/hud';
+import { solidsOf } from './render/ceilings';
+import { bagShot } from './render/lights';
 import { pelletShots } from './render/pellets';
 import { HIT_MARK_S, type HitMark } from './hud/hitDir';
 import { setTextScale } from './hud/scale';
@@ -264,6 +266,7 @@ export function createPlay(d: PlayDeps) {
     () => d.views.level.root,
     () => (world ? levelGeometry(world.level).colliders : []),
     () => d.views.camera.position,
+    () => (world ? solidsOf(world.level) : []),
   );
   let world: World | null = null;
   let seen = 0;
@@ -622,7 +625,7 @@ export function createPlay(d: PlayDeps) {
         const mz = gun
           ? gun.localToWorld(new THREE.Vector3(0, -0.2, 0.03))
           : new THREE.Vector3(at.x, at.y, at.z);
-        d.views.flashes.flash(mz, 1);
+        d.views.flashes.flash(mz, 1, e);
         sfx.shot(mz);
         if (e.gun) sfx.boom(mz);
         if (e.hit?.kind === 'driver') {
@@ -1139,7 +1142,7 @@ export function createPlay(d: PlayDeps) {
       }
       case 'shot':
         if (e.by === 'officer') {
-          d.views.flashes.flash(chest.muzzleWorld(), 0);
+          d.views.flashes.flash(chest.muzzleWorld(), 0, e);
           chest.shot(w.officer.pos.y);
           sfx.shot();
           flash = 1;
@@ -1153,7 +1156,7 @@ export function createPlay(d: PlayDeps) {
           // Whoever fired it: the first suspect or one of the others.
           const him = e.si ? w.extras[e.si - 1] : w.driver;
           const mz = muzzleOf((d.views.extras[(e.si ?? 0) - 1] ?? d.views.driver).gun, him?.big);
-          d.views.flashes.flash(mz, 1);
+          d.views.flashes.flash(mz, 1, e);
           sfx.shot(mz);
           if (e.gun) sfx.boom(mz);
           flash = Math.max(flash, 0.4);
@@ -1191,7 +1194,7 @@ export function createPlay(d: PlayDeps) {
         tasers.fired(w, e);
         break;
       case 'beanbag':
-        d.views.flashes.flash(chest.muzzleWorld(), 0);
+        d.views.flashes.flash(chest.muzzleWorld(), 0, bagShot(e));
         sfx.shot();
         if (e.hit) sfx.thud(e.b);
         flash = 0.6;
@@ -1396,7 +1399,7 @@ export function createPlay(d: PlayDeps) {
             y: 0.4,
             z: w.officer.pos.z + (e.dir?.z ?? 0) * 0.6,
           };
-          d.views.flashes.flash(chest.muzzleWorld(), 0);
+          d.views.flashes.flash(chest.muzzleWorld(), 0, e.dir && { dir: e.dir, t: e.t });
           chest.shot(w.officer.pos.y);
           sfx.shot();
           sfx.thud(at);

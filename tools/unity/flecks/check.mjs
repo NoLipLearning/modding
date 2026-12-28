@@ -16,7 +16,7 @@ const root = resolve(fileURLToPath(import.meta.url), '../../../..');
 const work = mkdtempSync(join(tmpdir(), 'flecks-'));
 writeFileSync(
   join(work, 'in.ts'),
-  `export { levelGeometry, LevelSchema } from '${root}/packages/shared/src/index.ts';`,
+  `export { LevelSchema } from '${root}/packages/shared/src/index.ts';\nexport { solidsOf } from '${root}/packages/client/src/render/ceilings.ts';`,
 );
 await build({
   entryPoints: [join(work, 'in.ts')],
@@ -24,20 +24,15 @@ await build({
   bundle: true,
   platform: 'node',
   format: 'esm',
+  // The client's drawing code comes along with the ceilings, and is never run here.
+  alias: { '@ci/shared': join(root, 'packages/shared/src/index.ts') },
   logLevel: 'error',
   nodePaths: [join(root, 'node_modules')],
 });
-const { levelGeometry, LevelSchema } = await import(pathToFileURL(join(work, 'in.mjs')).href);
+const { solidsOf, LevelSchema } = await import(pathToFileURL(join(work, 'in.mjs')).href);
 for (const map of ['house', 'bank', 'motel-room', 'donut-shop', 'neighborhood']) {
   const level = LevelSchema.parse(JSON.parse(readFileSync(join(root, `content/levels/${map}.json`), 'utf8')));
-  const boxes = levelGeometry(level).colliders.flatMap(({ center: c, half: h }) => [
-    c.x,
-    c.y,
-    c.z,
-    h.x,
-    h.y,
-    h.z,
-  ]);
+  const boxes = solidsOf(level).flatMap(({ center: c, half: h }) => [c.x, c.y, c.z, h.x, h.y, h.z]);
   writeFileSync(join(work, `${map}.boxes`), new Uint8Array(new Float32Array(boxes).buffer));
 }
 execFileSync('dotnet', ['run', '-c', 'Release', '--project', join(root, 'tools/unity/flecks'), '--', work], {

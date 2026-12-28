@@ -1,7 +1,7 @@
 # What flies off when something is hit, in C#
 
 The visual effects drawn by C# in the Unity version so far: chips, broken glass, sparks, dust, blood in the air, smoke,
-flames and water spray. Muzzle flashes are still the browser's.
+flames, water spray and the flame out of a gun.
 
 - **Who decides:** the shared rules and `client/render/impacts.ts`, as before: what was hit, where, the colours, the dice, and
   when a window comes down. Nothing here is ever asked by the rules, so co-op, the server and the state hash don't know of it.
@@ -24,6 +24,15 @@ spreads flat under a ceiling and is lit from below by the fire; thrown water sto
 the time of landing that the rules gave them, and nothing here is ever asked by the rules. Smoke moves 30 times a second and water 60,
 drawn in between. The glow on the ground stays the browser's. `--old-billows` leaves only this part out, `--old-flecks` everything.
 
+**Ceilings:** a level's own boxes (`levelGeometry().colliders`) hold none. `solidsOf` in `render/ceilings.ts` adds one over every room.
+
+**Handing over without rubbish:** three number lists are shared once with C# (`Share`): what is new, what comes back, and what this
+picture shows. TypeScript writes into them and C# reads them with one copy each. Never hand C# a new list for every picture: with
+forty fires that was 329 KB of rubbish a picture and 2.0 ms, now 8 KB and 0.4 ms (.NET 8 in the cloud), and clearing rubbish is a freeze.
+
+**The flame out of a gun** (`Billows.cs`, `Blast`): one short flame with every shot, for at least one picture, bigger for a rifle and a
+shotgun, cut short by a wall. The browser game has only the light, which stays. `--old-flash` leaves only the flame out.
+
 **Why not Unity's own particle system:** it moves with the number of pictures a second, so the pieces would lie elsewhere on a
 friend's screen and in the incident video. This moves in steps of 1/120 s with dice from the hit itself.
 
@@ -41,6 +50,8 @@ To film it in Unity, once as it is and once with `--old-flecks`: `--story=tools/
 `tools/unity/stories/blood.js`, the same way: one round into a man with his back to a wall, seen from the side. The log's `FLECKS` line says what it costs for each picture.
 Smoke, fire and water: `tools/unity/stories/fire.js`, with and without `--old-billows` (log line `BILLOWS`): a big fire outdoors with
 the crew, then a small one in a room.
+The gun's flame: `tools/unity/stories/flash.js`, with and without `--old-flash`: your own pistol, shotgun and rifle, then a suspect
+who shoots, seen from the side.
 
 ## Not yet
 

@@ -16,7 +16,13 @@
     game.test.press({ yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(spot[1] - 1.38, Math.hypot(dx, dz)) });
     return '';
   };
-  const light = (x, z, size) => (game.test.burn(x, z, size), '');
+  // As `lightFire` in packages/sim/src/fires.ts does it. The game's own test hook may not change the world, a film script may.
+  const light = (x, z, size) => {
+    const { fires = (w().fires = []), events, t } = w();
+    fires.push({ x, y: 0, z, size, cause: 'bin', id: 1000 + fires.length, heat: 0.15, steam: 0, litAt: t });
+    events.push({ t, type: 'fire', phase: 'lit', at: { x, y: 0, z }, cause: 'bin' });
+    return '';
+  };
 
   then(
     0.2,

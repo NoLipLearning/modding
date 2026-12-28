@@ -21,9 +21,9 @@ namespace PaidLeave
         public BillowsUnity Billows { get; }
         public string Told => (Billows == null ? "" : Billows.Told + "\n") + $"FLECKS {flecks.Count} pieces, {busy} of {pictures} pictures with something moving, {(busy > 0 ? spent / busy : 0):0.000} ms each, worst {worst:0.00}";
 
-        public FlecksUnity(Shader paint, bool withBillows = true)
+        public FlecksUnity(Shader paint, bool withBillows = true, bool withMuzzles = true)
         {
-            if (withBillows) Billows = new BillowsUnity(flecks);
+            if (withBillows) Billows = new BillowsUnity(flecks, withMuzzles);
             pieces = Made("Pieces", new VertexAttributeDescriptor(VertexAttribute.Position), new VertexAttributeDescriptor(VertexAttribute.Normal), new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.Float32, 4));
             air = Made("In the air", new VertexAttributeDescriptor(VertexAttribute.Position), new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.Float32, 4), new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 4), new VertexAttributeDescriptor(VertexAttribute.TexCoord1, VertexAttributeFormat.Float32, 1));
             const int most = Flecks.Pieces * Flecks.PieceCorners, quads = Flecks.AirQuads;

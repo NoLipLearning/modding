@@ -11,6 +11,7 @@ import { levelGeometry, type SimEvent } from '@ci/shared';
 import { LENS_K, type PostParams } from '../../client/src/render/bodycamPass';
 import { renderTime } from '../../client/src/render/timeOfDay';
 import { createWorldViews, woundedBody, type WorldViews } from '../../client/src/views';
+import { solidsOf } from '../../client/src/render/ceilings';
 import { createGore, type Gore } from '../../client/src/render/gore';
 import { createChestRig, type ChestRig } from '../../client/src/render/viewmodel';
 import { createTaserScene, type TaserScene } from '../../client/src/taserScene';
@@ -77,7 +78,7 @@ export function open(w: World): void {
     views = createWorldViews(w.level, 8);
     level = w.level.id;
     const v = views;
-    gore = createGore(v.scene, () => 1, () => v.level.root, () => (world ? levelGeometry(world.level).colliders : []), () => v.camera.position); // prettier-ignore
+    gore = createGore(v.scene, () => 1, () => v.level.root, () => (world ? levelGeometry(world.level).colliders : []), () => v.camera.position, () => (world ? solidsOf(world.level) : [])); // prettier-ignore
     chest = createChestRig(v.camera);
     tasers = createTaserScene(v, chest);
     mist = createSprayMist(v.scene, v.camera);
@@ -120,12 +121,12 @@ function show(w: World, e: SimEvent): void {
       const own = e.by === 'officer';
       const mate = own && !mine(e) ? v.teammates[(e as { oi?: number }).oi ?? 0] : null;
       if (own && !mate) {
-        v.flashes.flash(chest.muzzleWorld(), 0);
+        v.flashes.flash(chest.muzzleWorld(), 0, e);
         chest.shot(w.officer.pos.y);
-      } else if (mate) v.flashes.flash(mate.gun.localToWorld(new THREE.Vector3(0, -0.2, 0.03)), 1);
+      } else if (mate) v.flashes.flash(mate.gun.localToWorld(new THREE.Vector3(0, -0.2, 0.03)), 1, e);
       else {
         const him = e.si ? w.extras[e.si - 1] : w.driver;
-        v.flashes.flash(muzzleOf((v.extras[(e.si ?? 0) - 1] ?? v.driver).gun, him?.big), 1);
+        v.flashes.flash(muzzleOf((v.extras[(e.si ?? 0) - 1] ?? v.driver).gun, him?.big), 1, e);
         if (e.hit?.kind !== 'officer') chest.rattle(0.6);
       }
       wound(e);
