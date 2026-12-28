@@ -21,6 +21,11 @@ Shader "PaidLeave/Paint"
         _Flat ("Facets", Float) = 0
         _Body ("On a person", Float) = 0
         _Self ("Glows in its own colours", Vector) = (0,0,0,0)
+        _GlowAt ("Glows by corner", Float) = 0
+        _LaidU ("Picture across", Vector) = (1,0,0,0)
+        _LaidV ("Picture up", Vector) = (0,1,0,0)
+        _ShineMap ("Picture of light", 2D) = "white" {}
+        _Shines ("Has a picture of light", Float) = 0
         _Eyes ("Eyes", Vector) = (0,1,0,0)
         _Round ("Cut round", Float) = 0
         _Fogged ("In the haze", Float) = 1
@@ -32,20 +37,21 @@ Shader "PaidLeave/Paint"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseColor, _BaseMap_ST, _Glow;
-            float4 _Self, _Eyes;
+            float4 _Self, _Eyes, _LaidU, _LaidV;
+            float _GlowAt, _Shines;
             float _Lit, _Add, _Cutoff, _Flat, _Body, _Round, _Fogged, _DstA, _NearF, _NearU;
         CBUFFER_END
         // What only somebody drawn by the stage has (Stage.cs), in the numbers of today's game (left and right swapped).
         float _Bent, _Boned, _HoleN, _HoleKind;
         float4 _BendA, _BendB, _BendC, _HoleSize, _Holes[24];
         float4x4 _ToHead, _FromHead, _Bones[64];
-        TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+        TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); TEXTURE2D(_ShineMap);
         struct In { float3 at : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; float4 bone : TEXCOORD1; float4 weight : TEXCOORD2; float3 rest : TEXCOORD3;
             #if defined(_PERSON)
             float4 edge : TEXCOORD4; float4 cloth : TEXCOORD5; float4 paint : TEXCOORD6; float mask : TEXCOORD7;
             #endif
             float4 c : COLOR; };
-        struct Mid { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float2 uv : TEXCOORD2; float3 skin : TEXCOORD3;
+        struct Mid { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float2 uv : TEXCOORD2; float3 skin : TEXCOORD3; float3 glow : TEXCOORD10;
             #if defined(_PERSON)
             float4 here : TEXCOORD4; float4 edge : TEXCOORD5; float4 cloth : TEXCOORD6; float3 paint : TEXCOORD7; float3 grain : TEXCOORD8; float3 made : TEXCOORD9;
             #endif
@@ -148,7 +154,8 @@ Shader "PaidLeave/Paint"
                 o.cs.z = c.z / c.w * o.cs.w;
             }
             o.n = TransformObjectToWorldNormal(i.n);
-            o.uv = i.uv;
+            o.uv = float2(dot(_LaidU.xyz, float3(i.uv, 1)), dot(_LaidV.xyz, float3(i.uv, 1)));
+            o.glow = i.rest;
             o.c = i.c;
             return o;
         }
@@ -227,7 +234,9 @@ Shader "PaidLeave/Paint"
                     sum += Lamp(l, n);
                 LIGHT_LOOP_END
                 #endif
-                float3 lit = c * sum / PI + _Glow.rgb * (_Self.x > 0.5 ? i.c.rgb : 1) + i.c.rgb * _Self.y;
+                float3 own = _Glow.rgb;
+                if (_Shines > 0.5) own *= SAMPLE_TEXTURE2D(_ShineMap, sampler_BaseMap, uv).rgb;
+                float3 lit = c * sum / PI + own * (_Self.x > 0.5 ? i.c.rgb : 1) * (_Self.y > 0.5 ? i.glow : 1) + i.c.rgb * _Self.z + c * _Self.w + i.glow * _GlowAt;
                 #if defined(_PERSON)
                 float gleam = dot(n, normalize(mul(float3(-0.3, 0.75, 0), (float3x3)UNITY_MATRIX_V) + toEye));
                 lit += (c * 0.55 + 0.035) * i.cloth.w * smoothstep(0.9, 0.925, gleam) * sum / PI;

@@ -81,10 +81,10 @@ const door = {
     return out.join('\n');
   },
   /** Films and checks: a call by itself, played with `press` in place of a keyboard. */
-  film(mission: string, seed: number): void {
+  film(mission: string, seed: number, time?: string | null): void {
     log = [];
     told = 0;
-    app.host.start({ mission, seed, driverMode: 'random', twists: 'random', time: 'night' });
+    app.host.start({ mission, seed, driverMode: 'random', twists: 'random', time: (time === undefined ? 'night' : (time ?? undefined)) as 'night' });
     pressed = emptyInput(app.host.world()!);
   },
   press(json: string): void {

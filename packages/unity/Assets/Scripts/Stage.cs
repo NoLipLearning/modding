@@ -18,7 +18,7 @@ namespace PaidLeave
     public sealed class Stage : IDisposable
     {
         sealed class Form { public Mesh mesh; public int kind; public bool skinned; public Vector3[] dots; public Color[] colors; public int stamp = -1; }
-        sealed class Look { public Material mat; public int map; public float size; public bool see; }
+        sealed class Look { public Material mat; public int map, shines; public float size; public bool see; }
 
         static int Id(string s) => Shader.PropertyToID(s);
         static readonly int Bent = Id("_Bent"), Boned = Id("_Boned"), HoleN = Id("_HoleN"), HoleKind = Id("_HoleKind"), BendA = Id("_BendA"), BendB = Id("_BendB"), BendC = Id("_BendC"),
@@ -197,8 +197,14 @@ namespace PaidLeave
             // Unity takes a tint for a screen colour and turns it into light itself: hand it one, or dark things go black.
             m.SetColor(Tint, new Color((float)c[0], (float)c[1], (float)c[2], (float)c[3]).gamma);
             m.SetVector("_Glow", new((float)p["glow"][0], (float)p["glow"][1], (float)p["glow"][2], 1));
-            var self = F("self");
-            m.SetVector("_Self", new(self >= 1 ? 1 : 0, self < 1 ? self : 0, 0, 0));
+            float N(string k, int i) => (float)p[k][i];
+            m.SetVector("_Self", new(N("self", 0), N("self", 1), N("self", 2), N("self", 3)));
+            m.SetFloat("_GlowAt", N("self", 4));
+            m.SetVector("_LaidU", new(N("laid", 0), N("laid", 1), N("laid", 2), 0));
+            m.SetVector("_LaidV", new(N("laid", 3), N("laid", 4), N("laid", 5), 0));
+            l.shines = (int)p["shines"];
+            m.SetFloat("_Shines", l.shines != 0 ? 1 : 0);
+            m.SetTexture("_ShineMap", l.shines != 0 && sheets.TryGetValue(l.shines, out var lit) ? lit.picture : null);
             m.SetFloat("_Lit", B("lit") ? 1 : 0);
             m.SetFloat("_Flat", B("flat") ? 1 : 0);
             m.SetFloat("_Body", B("body") ? 1 : 0);

@@ -275,7 +275,7 @@ const matrix = (m: THREE.Matrix4) => {
 
 const shapes = new WeakMap<THREE.BufferGeometry, { id: number; key: string }>();
 const paints = new WeakMap<THREE.Material, { id: number; key: string; live: Record<string, { value: never }>; person: boolean; shine: string }>();
-const pictures = new WeakMap<THREE.Texture, { id: number; v: number }>();
+const pictures = new WeakMap<THREE.Source, { id: number; v: number }>();
 let ids = 0;
 
 /** Plain numbers of an attribute, however it is packed. */
@@ -292,7 +292,7 @@ function shape(g: THREE.BufferGeometry, kind: number): number {
   if (!p) return 0;
   const ver = (a: unknown) => { const x = a as { version?: number; data?: { version: number } } | null | undefined; return x ? (x.version ?? x.data?.version ?? 0) : -1; }; // prettier-ignore
   const a = g.attributes;
-  const key = `${ver(p)},${ver(a.normal)},${ver(a.uv)},${ver(a.color)},${ver(g.index)},${g.index?.count},${p.count},${g.groups.length},${kind === 0 ? '' : g.drawRange.count},${ver(a.rest)},${ver(a.pdEdge)},${ver(a.pdCloth4)},${ver(a.pdPaint)},${ver(a.pdMask)}`; // prettier-ignore
+  const key = `${ver(p)},${ver(a.normal)},${ver(a.uv)},${ver(a.color)},${ver(g.index)},${g.index?.count},${p.count},${g.groups.length},${kind === 0 ? '' : g.drawRange.count},${ver(a.rest ?? a.glow)},${ver(a.pdEdge)},${ver(a.pdCloth4)},${ver(a.pdPaint)},${ver(a.pdMask)}`; // prettier-ignore
   let s = shapes.get(g);
   if (s?.key === key) return s.id;
   if (!s) shapes.set(g, (s = { id: ++ids, key }));
@@ -310,7 +310,7 @@ function shape(g: THREE.BufferGeometry, kind: number): number {
     g.index ? Uint32Array.from(g.index.array) : null,
     numbers(a.skinIndex, 4),
     numbers(a.skinWeight, 4),
-    numbers(a.rest, 3),
+    numbers(a.rest ?? a.glow, 3),
   );
   if (a.pdEdge || a.pdCloth4 || a.pdMask) host().Dress(s.id, numbers(a.pdEdge, 4), numbers(a.pdCloth4, 4), numbers(a.pdPaint, 4), numbers(a.pdMask, 1)); // prettier-ignore
   if (kind === 0) host().Parts(s.id, JSON.stringify(g.groups.map((q) => [q.start, q.count])));
@@ -318,11 +318,12 @@ function shape(g: THREE.BufferGeometry, kind: number): number {
 }
 
 function picture(t: THREE.Texture): number {
-  let p = pictures.get(t);
-  if (!p) pictures.set(t, (p = { id: ++ids, v: -1 }));
+  // Copies of a picture (a longer line, a stripe turned a little) share what is painted on it.
+  let p = pictures.get(t.source);
+  if (!p) pictures.set(t.source, (p = { id: ++ids, v: -1 }));
   const c = t.image as Canvas | { data: ArrayLike<number>; width: number; height: number } | null;
-  if (p.v === t.version || !c) return p.id;
-  p.v = t.version;
+  if (p.v === t.source.version || !c) return p.id;
+  p.v = t.source.version;
   const how = JSON.stringify({ srgb: t.colorSpace === THREE.SRGBColorSpace, wrap: t.wrapS === THREE.RepeatWrapping, sharp: t.magFilter === THREE.NearestFilter, flip: t.flipY, canvas: c instanceof Canvas ? c.id : 0 }); // prettier-ignore
   if (c instanceof Canvas) {
     const text = JSON.stringify(words.slice(told));
@@ -342,6 +343,19 @@ let shown = 0;
 
 type AnyMat = THREE.MeshToonMaterial & { size?: number; sizeAttenuation?: boolean; rotation?: number };
 let bodyLight = { value: 0 };
+/** How a picture is laid on a surface: repeated, moved, turned. */
+function laid(t: THREE.Texture | null): number[] {
+  if (!t) return [1, 0, 0, 0, 1, 0];
+  if (t.matrixAutoUpdate) t.updateMatrix();
+  const e = t.matrix.elements;
+  return [e[0]!, e[3]!, e[6]!, e[1]!, e[4]!, e[7]!];
+}
+/** The light a material gives off by itself: `[own glow times the corner's colour, times the corner's glow, corner's colour, plain colour, corner's glow]`. */
+function selfLight(glsl: string): number[] {
+  const add = /totalEmissiveRadiance \+= (vColor|diffuseColor|vGlow)(?:\.rgb)?(?: \* (\d*\.?\d+))?/.exec(glsl);
+  const k = add ? Number(add[2] ?? 1) : 0;
+  return [/Radiance \*= vColor/.test(glsl) ? 1 : 0, /Radiance \*= vGlow/.test(glsl) ? 1 : 0, add?.[1] === 'vColor' ? k : 0, add?.[1] === 'diffuseColor' ? k : 0, add?.[1] === 'vGlow' ? 1 : 0]; // prettier-ignore
+}
 function paint(m: AnyMat): number {
   let p = paints.get(m);
   if (!p) {
@@ -357,7 +371,6 @@ function paint(m: AnyMat): number {
   const live = p.live;
   if ('uBodyLight' in live) bodyLight = live.uBodyLight as unknown as { value: number };
   const glow = m.emissive ? m.emissive.clone().multiplyScalar(m.emissiveIntensity ?? 1) : null;
-  const look = m.onBeforeCompile.toString();
   const own = (m as { uniforms?: unknown }).uniforms;
   if (own) return 0;
   const key = JSON.stringify({
@@ -365,8 +378,11 @@ function paint(m: AnyMat): number {
     c: m.color ? [m.color.r, m.color.g, m.color.b, m.transparent ? m.opacity : 1] : [1, 1, 1, m.opacity],
     glow: glow ? [glow.r, glow.g, glow.b] : [0, 0, 0],
     // A light of its own in the colour of each corner: hands, and small models painted corner by corner.
-    self: look.includes('totalEmissiveRadiance *=') ? 1 : look.includes('totalEmissiveRadiance +=') ? Number(/vColor(?:\.rgb)? \* (\d*\.\d+)/.exec(p.shine)?.[1] ?? 0.18) : 0,
+    self: selfLight(p.shine),
     map: m.map ? picture(m.map) : 0,
+    laid: laid(m.map ?? m.emissiveMap ?? null),
+    // A screen or a lit window: the light it gives off is a picture too.
+    shines: m.emissiveMap ? picture(m.emissiveMap) : 0,
     corners: !!m.vertexColors,
     flat: !!m.flatShading,
     side: m.side,
