@@ -180,8 +180,10 @@ namespace PaidLeave
         static void Copy(string from, string to)
         {
             var mac = Application.platform == RuntimePlatform.OSXEditor;
+            // With "/.", or a game that is made a second time gets them in a folder of their own, where nobody looks.
+            Directory.CreateDirectory(to);
             using var copy = mac
-                ? System.Diagnostics.Process.Start("/bin/cp", $"-Rc \"{from}\" \"{to}\"")
+                ? System.Diagnostics.Process.Start("/bin/cp", $"-Rc \"{from}/.\" \"{to}\"")
                 : System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("robocopy", $"\"{from}\" \"{to}\" /E /MT:16 /R:2 /W:1 /NFL /NDL /NJH /NP") { UseShellExecute = false, CreateNoWindow = true });
             copy.WaitForExit();
             // robocopy says 0 to 7 when all is well, and 8 or more when a file is missing.

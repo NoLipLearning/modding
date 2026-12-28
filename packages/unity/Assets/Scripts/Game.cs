@@ -54,6 +54,7 @@ namespace PaidLeave
             var args = Environment.GetCommandLineArgs();
             string Arg(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
             if (args.Contains("--check")) { Check(Arg("--check-out")); return; }
+            if (Arg("--hear") is { } spoken) { Hear(spoken); return; }
             (proof, speed) = (Arg("--proof"), Arg("--speed"));
             var folder = Arg("--film");
             filming = folder != null;
@@ -176,6 +177,22 @@ namespace PaidLeave
         }
 
         /// The fixed script every engine must finish the same way (build/check.mjs), and how long one tick takes.
+        /// What the listener makes of recordings (16,000 samples a second, bare floats), without a microphone.
+        void Hear(string files)
+        {
+            var from = Stopwatch.StartNew();
+            using (var ear = new Moonshine(Path.Combine(Rules.Files, "listener")))
+                foreach (var f in files.Split(','))
+                {
+                    var raw = File.ReadAllBytes(f);
+                    var pcm = new float[raw.Length / 4];
+                    Buffer.BlockCopy(raw, 0, pcm, 0, pcm.Length * 4);
+                    Debug.Log($"HEARD {Path.GetFileName(f)}: {ear.Hear(pcm)} ({from.ElapsedMilliseconds} ms)");
+                    from.Restart();
+                }
+            Application.Quit();
+        }
+
         void Check(string to)
         {
             using var rules = new Rules();
