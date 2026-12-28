@@ -1,4 +1,5 @@
 import { createSwarmView, type SwarmTargets, type SwarmView } from './render/swarmView';
+import { drawnDoor } from './render/carShapes';
 import { RAIL_TOP } from './render/railKit';
 import { act, performanceAt } from './render/expression';
 import { placeDoor } from './render/doorOff';
@@ -1136,7 +1137,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         h.carry.wear(c.wear);
         h.setBareHead(!!c.wear?.includes('bareHead'));
       });
-      if (level.sedanDoor) level.sedanDoor.rotation.y = f.driver.doorAngle;
+      if (level.sedanDoor) level.sedanDoor.rotation.y = drawnDoor(f.driver.doorAngle);
       (f.doors ?? []).forEach((a, i) => {
         const g = level.doors[i];
         const def = levelData.doors?.[i];
