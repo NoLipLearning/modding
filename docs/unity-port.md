@@ -158,11 +158,18 @@ line on all eight kinds: suspect, bystander, walker, medic, firefighter, officer
 - [ ] Driving with friends in the seats `sim/vehicle.ts`, `sim/trip.ts` · traffic keeps right `sim/traffic.ts`
 - [ ] Chases, driving styles, crashes into buildings. RUN `render/crashFx.ts`, `render/crashKit.ts`; `sim/pursuit*.ts`, `sim/chase.ts`, `sim/aftermath.ts`
 
-**Springs and torn bumpers are C#** (`Assets/Scripts/Cars/Cars.cs`, `bridge/cars.ts`, hook `elsewhere.cars`): four springs, wheels and
+**Springs, torn bumpers, hubcaps and doors are C#** (`Assets/Scripts/Cars/Cars.cs`, `bridge/cars.ts`, `bridge/carPieces.ts`, hook `elsewhere.cars`): four springs, wheels and
 shadow that stay on the road, a bumper that hangs, drags and drops off. It is fed the rules' ticks, not pictures, so co-op players see the
 same. The rules still own place, speed, dents and hits. `--old-cars` gives the browser's lean back. Nothing in it is Unity's, so it runs without:
 `dotnet run --project tools/unity/cars` checks it, `... town FILE` times it among the boxes of a real place, `... serve 8123` lends it to the browser for `npm run film -- patrol --js "$(cat tools/unity/cars/film.js)"`.
-In Unity: `--story=tools/unity/stories/crash.js`, or `ambulance.js` beside it. Bumpers come off the plain car and the patrol car only; the SUV, ambulance and engine just rock.
+In Unity: `--story=tools/unity/stories/crash.js`, or `ambulance.js` and `ram.js` beside it. Things come off the plain car and the patrol car only; the SUV, ambulance and engine just rock.
+
+- A dent of 0.3 or more pops the cap of the wheel next to it: it rolls on its edge, wobbles and lies down.
+- A hit in the side (0.35, together) breaks the front door's latch: it swings with what the car does. Hit harder or again (0.7), run past a post or crashed with it open, it tears off. A very hard hit from the front (0.7) springs one too.
+- In co-op every copy works it out from the same ticks. The lowest seat says every 5 s how things hang and lie, and tells whoever joins later all of it (`share` in `bridge/cars.ts`); who lost something gets it back from whoever still has it. A copy that stood still or was put right by the server keeps its cars (`over`). `node tools/unity/cars/coop.mjs` plays three copies on the real C#, one of them stuttering, one late.
+- `... replay FILE` plays recorded calls to `hosts.cars` again: for the size of the tail kick in a real place without Unity.
+
+Clipping seen, for the pass over everything: a front wheel dips into the grass after an ambulance crash; a car pushing on against a wall at an angle gets a corner in up to 0.35 m; a hanging bumper swings out in front while backing off; the lettering of a rear door sinks into a dent.
 
 Ambulances and fire engines crumple in `Crumple.cs`, on a thread of its own, and show it four pictures after the hit (`bridge/crumple.ts`).
 It does the sums of `bend` in `client/src/render/dents.ts`: change both, then run `node tools/unity/cars/bend.mjs`, which compares them.

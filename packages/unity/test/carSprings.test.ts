@@ -10,6 +10,10 @@ type Car = World['cars'][number];
 const told: string[] = [];
 let lean = [0, 0, 0];
 let bumper = 0;
+/** What came off the first car besides (part, state), what the C# says of it to a friend, and what it was told by one. */
+let off: [number, number][] = [];
+let kept: number[] = [];
+const put: number[][] = [];
 /** The first car that came in: the one that crashes. */
 let first = -1;
 
@@ -32,8 +36,13 @@ beforeAll(() => {
         to.fill(0);
         to.set(lean);
         to.set([id === first ? bumper : 0, 1, 0.1, 9, 0, 0, 0, 1], 3);
+        if (id === first) for (const [e, state] of off) to.set([state, 1, 0.1, 9, 0, 0, 0, 1], 3 + e * 8);
       },
       Seat: () => 2.1,
+      Loose: () => 0,
+      Under: () => {},
+      Keep: (id: number, to: Float32Array) => void to.fill(0).set(id === first ? kept : []),
+      Put: (id: number, from: Float32Array) => void put.push([id, ...from]),
     },
   };
 });
@@ -43,6 +52,10 @@ afterEach(() => {
   lean = [0, 0, 0];
   bumper = 0;
   first = -1;
+  off = [];
+  kept = [];
+  put.length = 0;
+  elsewhere.room = undefined;
 });
 
 const make = (x: number, more: object = {}) =>
@@ -51,7 +64,14 @@ const make = (x: number, more: object = {}) =>
 /** Two cars that drive for `s` seconds, the first into something at 1 s; a picture every `dt()` seconds. */
 async function drive(s: number, dt: () => number) {
   const { springs } = await import('../bridge/cars');
-  const world = { t: 0, tick: 0, level: { id: 'none', solids: [], pieces: [] }, frames: [] as unknown[] };
+  const world = {
+    t: 0,
+    tick: 0,
+    level: { id: 'none', solids: [], pieces: [] },
+    frames: [] as unknown[],
+    incident: { id: 'x' },
+    seed: 1,
+  };
   springs(() => (world.frames.length ? (world as unknown as World) : null));
   const scene = new THREE.Scene();
   const views = createCarViews(scene);
@@ -129,5 +149,91 @@ describe('cars on the C# springs of the Unity version', () => {
     // Not there any more once the cars are cleared.
     views.clear();
     expect(root.children.some((o) => o.name === 'loose bumper')).toBe(false);
+  });
+
+  test('a hubcap and a door come off one wheel and one side only', async () => {
+    off = [[2, 2], [7, 1]]; // prettier-ignore
+    const { root, cars } = await drive(1.5, () => 1 / 60);
+    const caps = (g: THREE.Object3D, k: string) => {
+      const sides = new Set<number>();
+      g.getObjectByName(k)!.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh || m.userData.part !== 'details') return;
+        const x = m.geometry.getAttribute('position');
+        for (let i = 0; i < x.count; i++) sides.add(Math.sign(x.getX(i)));
+      });
+      return [...sides].sort();
+    };
+    expect(caps(cars[0]!, 'road:F')).toEqual([-1]);
+    expect(caps(cars[0]!, 'road:B')).toEqual([-1, 1]);
+    expect(caps(cars[1]!, 'road:F')).toEqual([-1, 1]);
+    const doors = (g: THREE.Object3D) =>
+      new Set(g.children.map((o) => o.userData.door as number).filter(Boolean));
+    expect([...doors(cars[0]!)]).toEqual([1]);
+    expect(doors(cars[1]!).size).toBe(2);
+    // The cap is as wide as a cap and sits about its own middle, the door as long as a door and hangs on the car.
+    const size = (name: string) => {
+      const g = root.children.find((o) => o.name === name)!;
+      g.quaternion.identity();
+      g.position.set(0, 0, 0);
+      return new THREE.Box3().setFromObject(g);
+    };
+    const door = root.children.find((o) => o.name === 'loose door')!;
+    expect(door.position.distanceTo(cars[0]!.position)).toBeLessThan(2);
+    const cap = size('loose hubcap');
+    expect(cap.max.y).toBeCloseTo(0.22, 1);
+    expect(Math.abs(cap.max.z + cap.min.z)).toBeLessThan(0.02);
+    expect(Math.abs(cap.max.x) + Math.abs(cap.min.x)).toBeLessThan(0.1);
+    const leaf = size('loose door');
+    expect(leaf.max.z - leaf.min.z).toBeGreaterThan(1.1);
+    expect(leaf.max.z - leaf.min.z).toBeLessThan(1.4);
+  });
+
+  test('a game that stood still for a while goes on with the same cars, and with what hangs on them', async () => {
+    bumper = 1;
+    let i = 0;
+    // One picture comes 0.9 s after the last, over the crash; one 2.5 s.
+    const { root } = await drive(8, () => (++i === 40 ? 0.9 : i === 90 ? 2.5 : 1 / 60));
+    expect(told.filter((l) => l.startsWith('come'))).toHaveLength(2);
+    expect(told.filter((l) => l.startsWith('go'))).toHaveLength(0);
+    // The dent came in as a new one: an old one takes the bumper right off.
+    expect(told.filter((l) => l.startsWith('hurt')).map((l) => l.split(' ').at(-1))).toEqual(['false']);
+    expect(root.children.filter((o) => o.name === 'loose bumper' && o.visible)).toHaveLength(1);
+  });
+
+  test('a friend who joins late is told what came off, and puts it there; nonsense is ignored', async () => {
+    const part = (e: number, ...v: number[]) => [...Array<number>(e * 12).fill(0), ...v, ...Array<number>((8 - e) * 12 - v.length).fill(0)]; // prettier-ignore
+    const lies = part(2, 2, 1, 0, 0, 0, 1.5, 0.01, 9, 0, 0, 0, 1);
+    kept = lies;
+    const sent: [string, unknown][] = [];
+    let looks = 0;
+    const all = [{ id: 'a', seat: 0 }, { id: 'b', seat: 1 }]; // prettier-ignore
+    elsewhere.room = () => ({
+      me: 0,
+      all: ++looks > 60 ? [...all, { id: 'late', seat: 2 }] : all,
+      tell: (to, data) => void sent.push([to, data]),
+    });
+    await drive(3, () => 1 / 60);
+    const [, message] = sent.find(([to]) => to === 'late')!;
+    // (Whoever was there all along hears once where it came to rest.)
+    expect(sent.filter(([to]) => to === 'b')).toHaveLength(1);
+
+    elsewhere.cars!.clear();
+    first = -1;
+    kept = part(2, 3, 1);
+    elsewhere.room = () => ({ me: 2, all: [...all, { id: 'late', seat: 2 }], tell: () => {} });
+    for (const bad of [
+      { cars: 1 },
+      { cars: 'x' },
+      { ...(message as object), at: [[1, 2], 'x', null, Array(98).fill(NaN)] },
+    ])
+      // prettier-ignore
+      elsewhere.heard!(bad);
+    expect(elsewhere.heard!({ something: 'else' })).toBe(false);
+    expect(elsewhere.heard!(JSON.parse(JSON.stringify(message)))).toBe(true);
+    await drive(3, () => 1 / 60);
+    expect(put).toHaveLength(1);
+    expect(put[0]!.slice(0, 1)).toEqual([first]);
+    put[0]!.slice(1).forEach((v, i) => expect(v).toBeCloseTo(lies[i]!, 4));
   });
 });
