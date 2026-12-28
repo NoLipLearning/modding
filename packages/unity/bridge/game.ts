@@ -13,6 +13,7 @@ import './ui/body';
 import { lipsDone, ORDERS, useWorkers } from './page';
 import * as hud from './hud';
 import { hearken } from './mic';
+import { ahead, deliver } from './side';
 import * as stage from './stage';
 import { drawn, post } from './renderer';
 import * as sound from './sound';
@@ -48,12 +49,14 @@ const door = {
   picked,
   /** From whoever plays the films: `playing`, `ended` or `error`. */
   roll,
+  ahead: (): string => JSON.stringify(ahead()),
   /** Is the 3D to be seen? Not behind a film that fills the screen. */
   scene: (): boolean => seen,
   /** One picture. `now` is Unity's clock in seconds. */
   frame(now: number, dt: number): void {
     ring(now);
     hearken();
+    deliver();
     sound.hear();
     const tick = app.host.world()?.tick;
     const was = drawn;

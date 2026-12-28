@@ -84,6 +84,12 @@ public static partial class Program
         hosts.SetProperty("sound", sound);
         js.AddHostObject("tear", new Action(() => broken = true));
         js.AddHostObject("films", new Func<string>(() => rolling));
+        if (Environment.GetEnvironmentVariable("SIDE") is { } code)
+        {
+            var side = new Side(File.ReadAllText(code));
+            hosts.SetProperty("side", side);
+            js.AddHostObject("fault", new Func<string>(() => side.Fault));
+        }
         var mic = new SpokenTo();
         ears = new Listener(mic, Environment.GetEnvironmentVariable("LISTENER"));
         hosts.SetProperty("mic", ears);
@@ -91,6 +97,7 @@ public static partial class Program
         js.AddHostObject("clip", new Func<string>(() => clip));
         js.AddHostObject("sharp", new Action<double>(n => menu.Size = (float)n));
         js.AddHostObject("painted", new Func<string>(() => $"{menu.Painted} painted, the last in {menu.Took:0.0} ms"));
+        js.AddHostObject("heap", new Func<string>(() => $"{js.GetRuntimeHeapInfo().UsedHeapSize / 1e6:0} MB of JavaScript, {Environment.WorkingSet / 1e6:0} MB in all"));
         js.AddHostObject("shot", new Action<string>(file =>
         {
             shown = menu.Turn(true) ?? shown;

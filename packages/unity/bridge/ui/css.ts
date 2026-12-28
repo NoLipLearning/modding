@@ -337,36 +337,36 @@ export function length(s: string, letter: number): Size {
   return f;
 }
 function work(s: string, letter: number): Size {
-  const call = /^(min|max|clamp|calc|env)\(([^]*)\)$/.exec(s);
+  const call = /^(min|max|clamp|calc|env|)\(([^]*)\)$/.exec(s);
   if (call) {
     const [, name, inside] = call;
     const all = split(inside!, /,/).map((x) => (name === 'env' ? () => 0 : sum(x, letter)));
-    if (name === 'calc') return all[0]!;
+    if (name === 'calc' || !name) return all[0]!;
     if (name === 'env') return () => 0;
     if (name === 'min') return (w) => Math.min(...all.map((f) => f(w)));
     if (name === 'max') return (w) => Math.max(...all.map((f) => f(w)));
     return (w) => Math.max(all[0]!(w), Math.min(all[1]!(w), all[2]!(w)));
   }
-  const [, n, unit] = /^(-?[\d.]+)(px|em|rem|%|vw|vh|fr)?$/.exec(s) ?? [];
+  const [, n, unit] = /^(-?[\d.]+(?:e-?\d+)?)(px|em|rem|%|vw|vh|fr)?$/.exec(s) ?? [];
   if (n === undefined) return () => 0;
   const v = parseFloat(n);
   if (unit === '%') return (w) => (v / 100) * w;
   const k = { em: letter, rem: view.rem, vw: view.w / 100, vh: view.h / 100 }[unit ?? ''] ?? 1;
   return () => v * k;
 }
+/** `100% - 16px`, `8px + (100% - 16px) * 0.4`: times and divided by go first. */
 function sum(s: string, letter: number): Size {
   const parts = split(s, /\s/);
-  let f = work(parts[0]!, letter);
+  const all: [boolean, Size][] = [[false, work(parts[0]!, letter)]];
   for (let i = 1; i + 1 < parts.length; i += 2) {
-    const [a, b, how] = [f, work(parts[i + 1]!, letter), parts[i]];
-    f =
-      how === '+'
-        ? (w) => a(w) + b(w)
-        : how === '-'
-          ? (w) => a(w) - b(w)
-          : how === '*'
-            ? (w) => a(w) * b(w)
-            : (w) => a(w) / b(w);
+    const [how, b] = [parts[i], work(parts[i + 1]!, letter)];
+    if (how === '+' || how === '-') {
+      all.push([how === '-', b]);
+      continue;
+    }
+    const a = all.at(-1)![1];
+    all.at(-1)![1] = how === '*' ? (w) => a(w) * b(w) : (w) => a(w) / b(w);
   }
-  return f;
+  if (all.length === 1) return all[0]![1];
+  return (w) => all.reduce((n, [less, f]) => (less ? n - f(w) : n + f(w)), 0);
 }

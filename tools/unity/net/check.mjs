@@ -2,7 +2,7 @@
 // Co-op with a player in the engine Unity uses, on the untouched server. Needs .NET 8 (DOTNET=path to dotnet); no Unity.
 //   npx tsx tools/unity/net/check.mjs                 with a real browser as the other player, a bad line, and a cut one
 //   npx tsx tools/unity/net/check.mjs every [id,id]   every mission there is; RECORD=folder keeps them for `again`,
-//                                                     BAD_LINE=1 plays them over a slow, uneven line
+//                                                     BAD_LINE=1 plays them over a slow, uneven line; SECONDS=120 plays each for longer
 //   npx tsx tools/unity/net/check.mjs saves           a save goes from the browser to Unity and back; a crash in a co-op call
 //   npx tsx tools/unity/net/check.mjs again folder    the same calls on this computer (a Mac, Windows): does it count the same?
 import { execFileSync, spawn } from 'node:child_process';
@@ -35,6 +35,8 @@ const say = (ok, text) => {
   console.log(`${ok ? 'ok  ' : 'BAD '} ${text}`);
 };
 const dice = Math.random;
+/** How long every call is played, in seconds: a last digit that is off needs a while to grow. */
+const LONG = Number(process.env.SECONDS ?? 7);
 /** Somebody who walks, turns, draws, shoots and grabs things, a bit of everything. */
 const presses = (yaw) => ({
   yaw,
@@ -211,7 +213,9 @@ async function every(server) {
           if (world)
             host.send(JSON.stringify({ t: 'input', input: toWire({ ...emptyInput(world, 0), ...inp }) }));
         };
-        await Promise.all([play(press, 7), play(sam.press, 7)]);
+        await Promise.all([play(press, LONG), play(sam.press, LONG)]);
+        // A long one may be over by itself, and then everybody is at the review.
+        const over = !room.playing;
         const want = await caughtUp(room, [sam]);
         const whole = await sam.ask('coop.whole()');
         const rest = differences(want.whole, JSON.parse(whole));
@@ -221,7 +225,7 @@ async function every(server) {
           `${id}: ${hash}, server ${want.hash}, out of step ${off.length} times ${rest.join(', ')} ${sam.errors.join('\n')}`,
         );
         if (keep) writeFileSync(`${keep}/${id}.json`, JSON.stringify({ id, hash, whole, sent }));
-        await until('the lobby', async () => !(await sam.state()).on);
+        if (!over) await until('the lobby', async () => !(await sam.state()).on);
       } catch (e) {
         say(false, `${id}: ${e.message}`);
         room.stop();
