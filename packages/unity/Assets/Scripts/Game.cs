@@ -82,6 +82,8 @@ namespace PaidLeave
             if (alone) AudioListener.volume = 0;
             var tapes = Eye.Tapes = new Tapes(sound.Mixer, Path.Combine(Application.temporaryCachePath, "films"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("tapes", tapes);
+            stage.Late = () => tapes.Clipping;
+            sound.Card.Side = () => tapes.Side;
             friends = new VoiceUnity(js, sound.Mixer, eye.transform, alone);
             js.Execute("game.js", Rules.Text("game.js"));
             stage.Begin();

@@ -64,6 +64,10 @@ const drawnByUnity = {
         ? { path: resolve(here, '../bridge/renderer.ts') }
         : null,
     );
+    // And makes the films: bridge/clip.ts in place of a browser's encoder.
+    b.onResolve({ filter: /[\\/]clipEncoder$/ }, ({ importer }) =>
+      importer.replaceAll('\\', '/').includes('/client/src/') ? { path: resolve(here, '../bridge/clip.ts') } : null,
+    );
   },
 };
 const number = rules(root, buildSync);

@@ -22,18 +22,22 @@ const book = (screen.book = new Book());
 export const ctx = screen.getContext('2d') as unknown as CanvasRenderingContext2D;
 
 const widths = new Map<string, number>();
-const guess = ctx.measureText.bind(ctx);
-ctx.measureText = (s: string) => {
-  const to = host();
-  if (!to) return guess(s);
-  const key = `${ctx.font}\n${s}`;
-  let width = widths.get(key);
-  if (width === undefined) {
-    if (widths.size > 5000) widths.clear();
-    widths.set(key, (width = to.Wide(ctx.font, s)));
-  }
-  return { width } as TextMetrics;
-};
+/** Text on this canvas is as wide as Unity will paint it. */
+export function measured(ctx: CanvasRenderingContext2D): void {
+  const guess = ctx.measureText.bind(ctx);
+  ctx.measureText = (s: string) => {
+    const to = host();
+    if (!to) return guess(s);
+    const key = `${ctx.font}\n${s}`;
+    let width = widths.get(key);
+    if (width === undefined) {
+      if (widths.size > 5000) widths.clear();
+      widths.set(key, (width = to.Wide(ctx.font, s)));
+    }
+    return { width } as TextMetrics;
+  };
+}
+measured(ctx);
 
 let told = 0;
 let fresh = true;

@@ -9,7 +9,6 @@ No tick means nobody has looked at it closely in Unity yet; most of those run th
 
 Known to be missing:
 
-- Saving a clip as a video file.
 - A bug report's video is made and saved to the player's Downloads, but it does not go to us: the browser game sends it through Sentry.
 - Films on Windows (`Assets/Scripts/Tape/FilmWindows.cs`) are written but nobody has run them.
 - Voice commands that listen all the time: they use Chrome's own service. Mic mode (hold and talk) is there.

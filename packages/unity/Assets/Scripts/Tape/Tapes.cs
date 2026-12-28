@@ -11,7 +11,7 @@ namespace PaidLeave
 {
     /// Films the game while it is played, for bridge/record.ts, which finds it as `hosts.tapes`: the pictures come from the
     /// graphics card (Eye.cs), the sound from the mixer, and a thread of its own writes both. No Unity types.
-    public sealed class Tapes : IDisposable
+    public sealed partial class Tapes : IDisposable
     {
         public const int Wide = 1280, High = 720;
 
@@ -75,7 +75,7 @@ namespace PaidLeave
             news.Enqueue(JsonConvert.SerializeObject(new { id = t.Id, path = t.File.Path, size, why = said }));
         }
 
-        public bool Going { get { lock (all) return all.Count > 0; } }
+        public bool Going { get { lock (all) return all.Count > 0 || Clipping; } }
         Tape Find(int id) { lock (all) return all.Find(t => t.Id == id); }
         public void Pause(int id) => Find(id)?.Ran.Stop();
         public void Resume(int id) => Find(id)?.Ran.Start();
@@ -156,8 +156,9 @@ namespace PaidLeave
             List<Tape> rest;
             lock (all) rest = all.ToList();
             foreach (var t in rest) { t.Bad = true; Stop(t.Id); }
+            foreach (var id in new List<int>(clips.Keys)) End(id, false);
             foreach (var t in rest) t.By.Join(2000);
-            try { if (Directory.Exists(folder)) foreach (var f in Directory.GetFiles(folder, Process.GetCurrentProcess().Id + "-*.mp4")) File.Delete(f); } catch (IOException) { }
+            try { if (Directory.Exists(folder)) foreach (var f in Directory.GetFiles(folder, Process.GetCurrentProcess().Id + "-*.*")) File.Delete(f); } catch (IOException) { }
         }
     }
 }

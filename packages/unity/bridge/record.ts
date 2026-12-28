@@ -18,11 +18,11 @@ const host = () => (g.hosts as { tapes?: Host } | undefined)?.tapes;
 const old = new FinalizationRegistry<() => void>((forget) => forget());
 /** A film: a file on the disk, for as long as somebody here still knows of it. */
 export class FilmBlob {
-  readonly type = 'video/mp4';
   constructor(
     readonly path: string,
     readonly size: number,
     forget: () => void,
+    readonly type = 'video/mp4',
   ) {
     old.register(this, forget);
   }
@@ -46,7 +46,8 @@ class Stream {
 /** What a canvas gives to a recorder. There is one picture that can be filmed: the game's own. */
 export const filmed = (): Stream => new Stream([track('video')]);
 
-const going = new Map<number, Recorder>();
+/** Who waits for which film: where it is, how big, and what went wrong. */
+export const ready = new Map<number, (path: string, size: number, why: string) => void>();
 class Recorder {
   static isTypeSupported = (type: string): boolean => type.startsWith('video/mp4') && !!host()?.Can;
   state = 'inactive';
@@ -62,8 +63,13 @@ class Recorder {
   }
   start(): void {
     const { videoBitsPerSecond = 4_000_000, audioBitsPerSecond = 128_000 } = this.how;
-    this.id = host()!.Start(30, videoBitsPerSecond, audioBitsPerSecond, this.from.getAudioTracks().length > 0);
-    going.set(this.id, this);
+    this.id = host()!.Start(
+      30,
+      videoBitsPerSecond,
+      audioBitsPerSecond,
+      this.from.getAudioTracks().length > 0,
+    );
+    ready.set(this.id, (...film) => this.done(...film));
     this.state = 'recording';
   }
   pause(): void {
@@ -90,10 +96,10 @@ Object.assign(g, { MediaRecorder: Recorder, MediaStream: Stream });
 /** At the start of a picture: films that are ready. */
 export function films(): void {
   const h = host();
-  if (!h || !going.size) return;
+  if (!h || !ready.size) return;
   for (let s = h.Take(); s; s = h.Take()) {
     const { id, path, size, why } = JSON.parse(s) as { id: number; path: string; size: number; why: string };
-    going.get(id)?.done(path, size, why);
-    going.delete(id);
+    ready.get(id)?.(path, size, why);
+    ready.delete(id);
   }
 }

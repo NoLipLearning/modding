@@ -28,7 +28,12 @@ type Host = {
   /** Sounds that have finished since the last picture. */
   Ended(to: Float64Array): number;
 };
-const g = globalThis as unknown as { hosts?: { sound?: Host }; fetch: unknown; console: Console; MediaStream: new (t: object[]) => object };
+const g = globalThis as unknown as {
+  hosts?: { sound?: Host };
+  fetch: unknown;
+  console: Console;
+  MediaStream: new (t: object[]) => object;
+};
 
 /** Every order, by number. The same list is in Assets/Scripts/Sound/Mixer.cs. */
 // prettier-ignore
@@ -36,16 +41,31 @@ const Do = {
   make: 1, join: 2, bend: 3, part: 4, leave: 5, sound: 6, start: 7, stop: 8, loop: 9, kind: 10, curve: 11, drop: 12,
   forget: 13, value: 19, set: 20, linear: 21, steep: 22, toward: 23, follow: 24, cancel: 25, place: 30, line: 31,
 } as const;
-const KINDS = ['speakers', 'ears', 'gain', 'source', 'tone', 'filter', 'panner', 'shaper', 'squeeze', 'room', 'line', 'tape'];
-let orders: number[] = [];
+const KINDS = [
+  'speakers',
+  'ears',
+  'gain',
+  'source',
+  'tone',
+  'filter',
+  'panner',
+  'shaper',
+  'squeeze',
+  'room',
+  'line',
+  'tape',
+];
+/** What was asked for and has not gone to Unity yet. */
+type Box = { orders: number[] };
+const main: Box = { orders: [] };
 let now = 0;
 let late = 0;
 let rate = 48000;
 const host = () => g.hosts!.sound!;
 
 // Whatever the game has let go of can go on Unity's side too, once it is silent.
-const gone = new FinalizationRegistry<number>(
-  (id) => void orders.push(id > 0 ? Do.drop : Do.forget, Math.abs(id)),
+const gone = new FinalizationRegistry<{ id: number; box: Box }>(
+  ({ id, box }) => void box.orders.push(id > 0 ? Do.drop : Do.forget, Math.abs(id)),
 );
 
 class Param {
@@ -74,18 +94,18 @@ class Param {
   private say(how: number, v: number, t: number, from: number, span: number) {
     this.v0 = this.at(from);
     [this.how, this.t0, this.v1, this.span] = [how, from, Math.fround(v), span];
-    orders.push(how, this.node.id, this.which, v, t);
+    this.node.box.orders.push(how, this.node.id, this.which, v, t);
     return this;
   }
   get value() {
-    return this.at(now);
+    return this.at(this.node.context.currentTime);
   }
   set value(v: number) {
-    this.say(Do.set, v, now, now, 0);
-    orders[orders.length - 5] = Do.value;
+    this.say(Do.set, v, this.node.context.currentTime, this.node.context.currentTime, 0);
+    this.node.box.orders[this.node.box.orders.length - 5] = Do.value;
   }
   setValueAtTime(v: number, t: number) {
-    return this.say(Do.set, v, t, Math.max(t, now), 0);
+    return this.say(Do.set, v, t, Math.max(t, this.node.context.currentTime), 0);
   }
   linearRampToValueAtTime(v: number, t: number) {
     const from = Math.max(this.t0 + (this.how === Do.set ? 0 : this.span), 0);
@@ -96,40 +116,44 @@ class Param {
     return this.say(Do.steep, v, t, from, t - from);
   }
   setTargetAtTime(v: number, t: number, tau: number) {
-    this.say(Do.toward, v, t, Math.max(t, now), tau || 1e-9);
-    orders.push(tau);
+    this.say(Do.toward, v, t, Math.max(t, this.node.context.currentTime), tau || 1e-9);
+    this.node.box.orders.push(tau);
     return this;
   }
   setValueCurveAtTime(curve: ArrayLike<number>, t: number, seconds: number) {
-    this.say(Do.follow, curve[curve.length - 1]!, t, Math.max(t, now) + seconds, 0);
-    orders.push(seconds, curve.length);
-    for (let i = 0; i < curve.length; i++) orders.push(curve[i]!);
+    this.say(Do.follow, curve[curve.length - 1]!, t, Math.max(t, this.node.context.currentTime) + seconds, 0);
+    this.node.box.orders.push(seconds, curve.length);
+    for (let i = 0; i < curve.length; i++) this.node.box.orders.push(curve[i]!);
     return this;
   }
   cancelScheduledValues(t: number) {
-    orders.push(Do.cancel, this.node.id, this.which, t);
+    this.node.box.orders.push(Do.cancel, this.node.id, this.which, t);
     return this;
   }
 }
 
-let ids = 0;
+// The first two of every context have the numbers 0 and 1 (Mixer.cs counts on it).
+let ids = 2;
 class Node {
-  readonly id = ids++;
+  readonly id: number;
+  readonly box: Box;
   constructor(
     readonly context: Context,
     kind: string,
   ) {
-    orders.push(Do.make, this.id, KINDS.indexOf(kind));
-    gone.register(this, this.id);
+    this.id = kind === 'speakers' ? 0 : kind === 'ears' ? 1 : ids++;
+    this.box = context.box;
+    this.box.orders.push(Do.make, this.id, KINDS.indexOf(kind));
+    gone.register(this, { id: this.id, box: this.box });
   }
   connect(to: Node | Param) {
-    if (to instanceof Param) orders.push(Do.bend, this.id, to.node.id, to.which);
-    else orders.push(Do.join, this.id, to.id);
+    if (to instanceof Param) this.box.orders.push(Do.bend, this.id, to.node.id, to.which);
+    else this.box.orders.push(Do.join, this.id, to.id);
     return to;
   }
   disconnect(to?: Node) {
-    if (to) orders.push(Do.leave, this.id, to.id);
-    else orders.push(Do.part, this.id);
+    if (to) this.box.orders.push(Do.leave, this.id, to.id);
+    else this.box.orders.push(Do.part, this.id);
   }
 }
 class Gain extends Node {
@@ -156,14 +180,14 @@ class Started extends Node {
     if (this.on) throw new Error('This sound was started before.');
     this.on = true;
     going.set(this.id, this);
-    orders.push(Do.start, this.id, when, from, seconds);
+    this.box.orders.push(Do.start, this.id, when, from, seconds);
   }
   start(when = 0) {
     this.begin(when, 0, -1);
   }
   stop(when = 0) {
     if (!this.on) throw new Error('This sound was never started.');
-    orders.push(Do.stop, this.id, when);
+    this.box.orders.push(Do.stop, this.id, when);
   }
 }
 class Source extends Started {
@@ -174,14 +198,14 @@ class Source extends Started {
   private a = 0;
   private z = 0;
   private again() {
-    orders.push(Do.loop, this.id, Number(this.l), this.a, this.z);
+    this.box.orders.push(Do.loop, this.id, Number(this.l), this.a, this.z);
   }
   get buffer() {
     return this.b;
   }
   set buffer(b: Sound | null) {
     this.b = b;
-    if (b) orders.push(Do.sound, this.id, b.hand());
+    if (b) this.box.orders.push(Do.sound, this.id, b.hand());
   }
   get loop() {
     return this.l;
@@ -214,7 +238,7 @@ const sorts = <T extends Node>(to: T, names: readonly string[], first: string): 
   return Object.defineProperty(to, 'type', {
     get: () => is,
     set(v: string) {
-      if (names.includes((is = v))) orders.push(Do.kind, to.id, names.indexOf(v));
+      if (names.includes((is = v))) to.box.orders.push(Do.kind, to.id, names.indexOf(v));
       else throw new Error(`Unity's sound card has no ${v}.`);
     },
   }) as T & { type: string };
@@ -234,7 +258,7 @@ class Panner extends Node {
   positionY = new Param(this, 1, 0);
   positionZ = new Param(this, 2, 0);
   private put(what: number, v: number) {
-    orders.push(Do.place, this.id, what, v);
+    this.box.orders.push(Do.place, this.id, what, v);
   }
   set panningModel(v: string) {
     this.put(0, Number(v === 'HRTF'));
@@ -259,7 +283,7 @@ class Shaper extends Node {
   }
   set curve(c: Float32Array | null) {
     this.c = c;
-    orders.push(Do.curve, this.id, c?.length ?? 0, ...(c ?? []));
+    this.box.orders.push(Do.curve, this.id, c?.length ?? 0, ...(c ?? []));
   }
 }
 class Squeeze extends Node {
@@ -276,7 +300,7 @@ class Room extends Node {
   }
   set buffer(b: Sound | null) {
     this.b = b;
-    if (b) orders.push(Do.sound, this.id, b.hand());
+    if (b) this.box.orders.push(Do.sound, this.id, b.hand());
   }
 }
 
@@ -295,7 +319,7 @@ class Sound {
   ) {
     this.duration = length / sampleRate;
     if (recorded) this.id = recorded;
-    gone.register(this, -this.id);
+    gone.register(this, { id: -this.id, box: main });
   }
   getChannelData(c: number): Float32Array {
     if (!this.pcm[c]) {
@@ -324,11 +348,14 @@ class Sound {
 }
 
 const reading = new Map<number, { done: (s: Sound) => void; fail: (e: Error) => void }>();
-class Context {
+export class Context {
   readonly state = 'running';
-  // The first two nodes have the numbers 0 and 1 (Mixer.cs counts on it).
-  readonly destination = new Node(this, 'speakers');
-  readonly listener = new Ears(this, 'ears');
+  readonly destination: Node;
+  readonly listener: Ears;
+  constructor(readonly box: Box = main) {
+    this.destination = new Node(this, 'speakers');
+    this.listener = new Ears(this, 'ears');
+  }
   readonly baseLatency = 0;
   get currentTime() {
     return now;
@@ -339,8 +366,8 @@ class Context {
   get outputLatency() {
     return late;
   }
-  resume = async () => {};
-  suspend = async () => {};
+  resume = async (): Promise<void> => {};
+  suspend = async (_at?: number): Promise<void> => {};
   close = async () => {};
   createGain = () => new Gain(this, 'gain');
   createBufferSource = () => new Source(this, 'source');
@@ -352,11 +379,12 @@ class Context {
   createDynamicsCompressor = () => new Squeeze(this, 'squeeze');
   createConvolver = () => new Room(this, 'room');
   /** What the films hear. Everything that goes in is on every film. */
-  createMediaStreamDestination = () => Object.assign(new Node(this, 'tape'), { stream: new g.MediaStream([track('audio')]) });
+  createMediaStreamDestination = () =>
+    Object.assign(new Node(this, 'tape'), { stream: new g.MediaStream([track('audio')]) });
   /** A friend's voice (bridge/voice.ts), by the number Unity knows it by; a microphone has none and stays silent. */
   createMediaStreamSource(from: { line?: number }) {
     const n = new Node(this, 'line');
-    if (from.line) orders.push(Do.line, n.id, from.line);
+    if (from.line) n.box.orders.push(Do.line, n.id, from.line);
     return n;
   }
   createBuffer = (channels: number, length: number, hz: number) =>
@@ -410,9 +438,9 @@ export function hear(): void {
 }
 /** After it: what was asked for goes to Unity. */
 export function send(): void {
-  if (!on || !orders.length) return;
-  host().Orders(Float64Array.from(orders));
-  orders = [];
+  if (!on || !main.orders.length) return;
+  host().Orders(Float64Array.from(main.orders));
+  main.orders = [];
 }
 /** The sound comes on, once. */
 export function begin(settings: Settings): void {

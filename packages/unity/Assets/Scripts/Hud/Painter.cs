@@ -25,6 +25,10 @@ namespace PaidLeave
         public static readonly ConcurrentDictionary<int, byte[]> Images = new();
         /// Another canvas by its number, for `drawImage`.
         public static Func<int, Painter> Other = _ => null;
+        /// The same, for this one alone.
+        public Func<int, Painter> Near;
+        /// Paints what lies under every new sheet.
+        public Action<SKCanvas> Under;
 
         public int Wide { get; private set; }
         public int High { get; private set; }
@@ -61,13 +65,28 @@ namespace PaidLeave
             return data;
         }
 
+        /// The same into a sheet that is there already.
+        public void Read(byte[] to, SKColorType kind)
+        {
+            using var shot = surface.Snapshot();
+            var pin = GCHandle.Alloc(to, GCHandleType.Pinned);
+            try { shot.ReadPixels(new SKImageInfo(Wide, High, kind, SKAlphaType.Premul), pin.AddrOfPinnedObject(), Wide * 4, 0, 0); }
+            finally { pin.Free(); }
+        }
+        public byte[] Png()
+        {
+            using var shot = surface.Snapshot();
+            using var data = shot.Encode(SKEncodedImageFormat.Png, 100);
+            return data.ToArray();
+        }
+
         static float Clamp(float v, float lo, float hi) => v < lo ? lo : v > hi ? hi : v;
 
         struct Pen
         {
             public object fill, stroke;
             public float alpha, width, blur, dx, dy, dash, miter;
-            public string cap, join, mix, font, align, line;
+            public string cap, join, mix, font, align, line, filter;
             public SKColor shadow;
             public float[] dashes;
         }
@@ -88,6 +107,8 @@ namespace PaidLeave
             }
             surface.Canvas.RestoreToCount(1);
             surface.Canvas.Clear(SKColors.Transparent);
+            surface.Canvas.ResetMatrix();
+            Under?.Invoke(surface.Canvas);
             var large = SKMatrix.CreateScale(size, size);
             surface.Canvas.SetMatrix(in large);
             past.Clear();
@@ -296,6 +317,7 @@ namespace PaidLeave
                     case "strokeText": Write(words[(int)o[at]], N(1), N(2), N(3), true); break;
                     case "putImageData": Put(Images[(int)o[at]], (int)N(1), (int)N(2), N(3), N(4)); break;
                     case "drawImage": Copy(o, at, n); break;
+                    case "filter": pen.filter = words[(int)o[at]]; break;
                     case "globalAlpha": pen.alpha = Clamp(N(0), 0, 1); break;
                     case "lineWidth": pen.width = N(0); break;
                     case "lineCap": pen.cap = words[(int)o[at]]; break;
@@ -328,13 +350,27 @@ namespace PaidLeave
             surface.Canvas.SetMatrix(in was);
         }
 
+        /// `blur(18px) brightness(0.4)`: all the game asks for, and only for pictures.
+        static SKImageFilter Filter(string s)
+        {
+            float Of(string name, float none) => s.IndexOf(name + "(", StringComparison.Ordinal) is >= 0 and var i
+                ? float.Parse(s[(i + name.Length + 1)..s.IndexOf(')', i)].Replace("px", ""), CultureInfo.InvariantCulture) : none;
+            var (blur, k) = (Of("blur", 0), Of("brightness", 1));
+            var soft = blur > 0 ? SKImageFilter.CreateBlur(blur, blur) : null;
+            return k == 1 ? soft : SKImageFilter.CreateColorFilter(SKColorFilter.CreateColorMatrix(new[] { k, 0, 0, 0, 0, 0, k, 0, 0, 0, 0, 0, k, 0, 0, 0, 0, 0, 1, 0 }), soft);
+        }
         void Copy(double[] o, int at, int n)
         {
-            var from = Other((int)o[at]);
+            var from = (Near ?? Other)((int)o[at]);
             if (from?.surface == null) return;
             float N(int k) => (float)o[at + k];
             using var image = from.surface.Snapshot();
             using var p = Paint(false);
+            // Of the ink only `globalAlpha` counts for a picture, not how see-through the colour before it was.
+            p.Shader = null;
+            p.FilterQuality = SKFilterQuality.Medium;
+            p.Color = SKColors.Black.WithAlpha((byte)MathF.Round(pen.alpha * 255));
+            if (pen.filter is { } f && f != "none") p.ImageFilter = Filter(f);
             var whole = SKRect.Create(0, 0, from.Wide, from.High);
             if (n >= 9) surface.Canvas.DrawImage(image, SKRect.Create(N(1), N(2), N(3), N(4)), SKRect.Create(N(5), N(6), N(7), N(8)), p);
             else surface.Canvas.DrawImage(image, whole, SKRect.Create(N(1), N(2), n >= 5 ? N(3) : from.Wide, n >= 5 ? N(4) : from.High), p);

@@ -87,7 +87,6 @@ three to five seconds on the cloud machine: the town and its people are built th
 - The mic hears the game's own loudspeakers: a browser takes that echo away, Unity does not. Headphones are better.
 - Always listening (voice commands) and the browser's own speech service are left out: both are Google's, through Chrome.
 - The mic test in the settings works. In the browser it does nothing, because the button in the co-op room has the same name.
-- Sharing a clip as a video is not there. The button is.
 
 ## Filming the game
 
@@ -98,3 +97,8 @@ picture and sound on one clock and writes them on a thread of its own, `FilmMac.
 
 Check: `--live --story=tools/unity/stories/film.js` films a call with shots in it; `look.sh` shows the film and `sync.py` says when it flashes and
 when it bangs (0.04 s apart on the Mac). A check saves to a folder of its own, never to the player's Downloads.
+
+A clip to share is made picture by picture (`bridge/clip.ts` for the browser's `clipEncoder.ts`, `Tape/Clips.cs`): the game draws a moment, Unity
+renders it without the menu, the display and the tall layout are painted on a thread of their own, and only then comes the next moment. Its sound
+is a second `Mixer` that shares the recordings and keeps the film's time; `sound.ts` therefore has a list of orders for every sound card. A still is
+the same with one picture. Check: `--live --story=tools/unity/stories/clip.js`.
