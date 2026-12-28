@@ -209,6 +209,8 @@ export function createGore(
   const impacts = createImpacts(scene, levelRoot, boxes);
   // The dots are for whoever has nobody else to throw the blood.
   if (!impacts.blood) scene.add(points);
+  /** When the last thing happened and how often it has bled since: the dice for the drops, the same for a friend who joined late. */
+  let moment = 0;
   let bursts = 0;
   const streaks = createPelletStreaks(scene);
   /** Wounds dug into sculpted bodies and the bodies to mend again on reset. */
@@ -351,11 +353,19 @@ export function createGore(
     dir: THREE.Vector3;
     left: number;
     next: number;
+    seed: number;
+    pulses: number;
   }[] = [];
-  const emit = (p: THREE.Vector3Like, d: THREE.Vector3Like, n: number, speed: number) => {
+  const emit = (
+    p: THREE.Vector3Like,
+    d: THREE.Vector3Like,
+    n: number,
+    speed: number,
+    dice = hash32(moment, bursts++),
+  ) => {
     const count = Math.round(n * amount());
     if (impacts.blood) {
-      if (count > 0) impacts.blood(p, d, count, speed, hash32(bursts++, Math.round(n * 100)));
+      if (count > 0) impacts.blood(p, d, count, speed, dice);
       return;
     }
     for (let i = 0; i < count; i++) {
@@ -510,6 +520,7 @@ export function createGore(
       if (carved.delete(h)) h.heal();
     },
     applyEvent(e, driver, particles = true) {
+      if (e.t !== moment) [moment, bursts] = [e.t, 0];
       if (particles) streaks.shot(e);
       // The suspects, and since the playtest bystanders and passers-by too (older recordings have no
       // `part` on a civilian hit: those get the old blood-only treatment).
@@ -755,6 +766,8 @@ export function createGore(
               dir: new THREE.Vector3(e.dir.x, e.dir.y, e.dir.z),
               left: 2.6,
               next: 0.15,
+              seed: hash32(e.t, 99),
+              pulses: 0,
             });
         }
         if (fancy) {
@@ -908,7 +921,8 @@ export function createGore(
           s.pivot.updateWorldMatrix(true, false);
           const at = s.pivot.localToWorld(s.owner.bent(s.pivot, s.local).clone());
           // Each pulse is weaker than the last.
-          emit(at, { x: s.dir.x * 0.6, y: 0.75, z: s.dir.z * 0.6 }, 10 * (s.left / 2.6), 1.2 + s.left);
+          const left = 2.6 - 0.32 * s.pulses;
+          emit(at, { x: s.dir.x * 0.6, y: 0.75, z: s.dir.z * 0.6 }, 10 * (left / 2.6), 1.2 + left, hash32(s.seed, s.pulses++)); // prettier-ignore
         }
         if (s.left <= 0) spurts.splice(i, 1);
       }

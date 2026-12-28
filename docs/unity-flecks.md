@@ -30,7 +30,8 @@ The first plays 45 hits on each of five maps at 30, 60 and 144 pictures a second
 has to end in exactly the same place, none inside anything or under the floor, and every mark of blood has to lie on something.
 
 To film it in Unity, once as it is and once with `--old-flecks`: `--story=tools/unity/stories/hits.js --bare --film=<folder>`
-(a wall, a stove, a car door, the cruiser's window). The log's `FLECKS` line says what it costs for each picture.
+(a wall, a stove, a car door, the cruiser's window). The blood is
+`tools/unity/stories/blood.js`, the same way: one round into a man with his back to a wall, seen from the side. The log's `FLECKS` line says what it costs for each picture.
 
 ## Not yet
 
