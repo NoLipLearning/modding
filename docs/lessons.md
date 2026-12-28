@@ -468,3 +468,4 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 - **A picture drawn on a canvas takes only `globalAlpha`**, not how see-through the last `fillStyle` was: the clip's sharp picture came out dark in Skia until the paint forgot the ink.
 - **A check that leaves lines out does not see them broken** (Dec 28): the cloud's shader check drops every `#pragma` line, and one was cut in half, so all dust was pink in Unity. `packages/unity/test/flecks.test.ts` now reads those lines itself.
 - **`emissiveIntensity` is 1 on every material nobody touched**: asking only that made plain walls count as lamps, so bullets and blood never found the wall that is drawn (`probe` in `render/impacts.ts`). Ask for the colour of the glow too.
+- **A room's walls are one white mesh with the paint in its corners** (Dec 28): asking only `material.color` made every chip and puff of dust white. `probe` in `render/impacts.ts` now multiplies by the corner colours when `vertexColors` is on.

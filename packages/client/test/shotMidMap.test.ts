@@ -20,4 +20,17 @@ describe('a shot into something in the middle of the map', () => {
     const there = new THREE.Raycaster(eye, dir).intersectObject(mesh)[0]!.point;
     expect(probe(root, there, dir)).toBeNull();
   });
+
+  it('knows the paint of a wall that is drawn together with the rest of its room', () => {
+    // One white mesh for the whole room, its paint in the corners: every wall chipped white.
+    const wall = new THREE.PlaneGeometry(4, 4);
+    const paint = new THREE.Color(0xc9a66b);
+    const all = Array.from({ length: 4 }, () => paint.toArray()).flat();
+    wall.setAttribute('color', new THREE.Float32BufferAttribute(all, 3));
+    const root = new THREE.Group();
+    root.add(new THREE.Mesh(wall, new THREE.MeshToonMaterial({ vertexColors: true })));
+    root.updateMatrixWorld(true);
+    const found = probe(root, new THREE.Vector3(0.5, 0.5, 0), new THREE.Vector3(0, 0, -1));
+    expect(found?.colour.getHexString()).toBe('c9a66b');
+  });
 });

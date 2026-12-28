@@ -190,6 +190,10 @@ export function probe(root: THREE.Object3D, p: THREE.Vector3, dir: THREE.Vector3
     if (inst.isInstancedMesh && inst.instanceColor && h.instanceId !== undefined) {
       colour.multiply(new THREE.Color().fromBufferAttribute(inst.instanceColor, h.instanceId));
     }
+    // Rooms are drawn as one white mesh with the paint in its corners: without this every wall chipped white.
+    const corners = mats.vertexColors ? mesh.geometry.attributes.color : undefined;
+    if (corners)
+      colour.multiply(new THREE.Color().fromBufferAttribute(corners as THREE.BufferAttribute, h.face.a));
     let car: THREE.Object3D | null = mesh;
     while (car && !car.userData.car) car = car.parent;
     const part = mesh.userData.part as string | undefined;
