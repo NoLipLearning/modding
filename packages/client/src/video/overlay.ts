@@ -38,6 +38,7 @@ export type OverlayState = {
   jumped?: number;
   frozen: Freeze | null;
   frozenEl: number;
+  bullet?: import('./bulletCam').BulletPose;
   orbit: boolean;
   /** Which camera the picture is from. */
   angle: 'body' | 'dash' | 'sec' | 'dog';
@@ -448,7 +449,21 @@ export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState)
         txt(ctx, f.label, p.x, p.y - r - 14, 20, f.color, 'center', DISPLAY, '700');
       } else txt(ctx, f.label, W / 2, 160, 26, f.color, 'center', DISPLAY, '700');
     }
-    if (s.orbit && f?.orbit) {
+    if (s.bullet) {
+      const b = s.bullet;
+      const label = b.flight === 1 ? 'IMPACT' : b.pellet ? 'PRIMARY PELLET' : 'BULLET CAM';
+      txt(
+        ctx,
+        label + '   /   ' + feet(b.distance) + ' FT',
+        W / 2,
+        83,
+        22,
+        '#ffd575',
+        'center',
+        DISPLAY,
+        '700',
+      );
+    } else if (s.orbit && f?.orbit) {
       txt(ctx, f.label, W / 2, 64, 20, '#9fd0ff', 'center', DISPLAY, '700');
       const shot = f.orbit.shot;
       // A miss has no recorded endpoint. Never substitute a line to the driver's chest.

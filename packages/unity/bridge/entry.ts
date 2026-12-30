@@ -158,9 +158,11 @@ export function picture(w: World, events: SimEvent[]) {
     taser: events
       .filter((e) => e.type === 'taser')
       .map((e) => [e.hit, e.a.x, e.a.y, e.a.z, e.b.x, e.b.y, e.b.z]),
-    shots: events
-      .filter((e) => e.type === 'shot' && !!e.a)
-      .map((e) => [e.a.x, e.a.y, e.a.z, e.b.x, e.b.y, e.b.z]),
+    shots: events.flatMap((e) => {
+      if (e.type !== 'shot' || !e.hit || !('p' in e.hit)) return [];
+      const { from, hit } = e;
+      return [[from.x, from.y, from.z, hit.p.x, hit.p.y, hit.p.z]];
+    }),
     ended: w.mission.ended,
   };
 }

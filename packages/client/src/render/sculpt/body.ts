@@ -308,16 +308,16 @@ export function hasShapes(c: SculptColors): boolean {
   );
 }
 /** Whether the picture of this look's clothes can be put together. */
-export function hasClothes(c: SculptColors): boolean {
+export function hasClothes(c: SculptColors, q = quality): boolean {
   const v = variantFor(c);
-  return SEGMENTS.every((seg) => !PARTS.includes(seg.name) || tiles.has(tileKey(seg, v, quality)));
+  return SEGMENTS.every((seg) => !PARTS.includes(seg.name) || tiles.has(tileKey(seg, v, q)));
 }
 export const sculptQuality = (): SculptQuality => quality;
 const tiles = new Map<string, Uint8Array | null>();
 /** When the last one was made while the game ran: they are spread out over everybody. */
 let bakedAt = 0;
 /** Has a look's clothes painted beside the game (ahead.ts); false when nobody can. */
-let painter: ((c: SculptColors) => boolean) | null = null;
+let painter: ((c: SculptColors, q: SculptQuality) => boolean) | null = null;
 export function setPainter(p: typeof painter): void {
   painter = p;
 }
@@ -943,7 +943,7 @@ export function createSculptBody(
       clock = t;
       if (toBake.length) {
         if (toBake.some((seg) => tiles.has(tileKey(seg, variant, q)))) picturize();
-        else if (!(q === quality && painter?.(madeAs)) && performance.now() - bakedAt > 30) {
+        else if (!painter?.(madeAs, q) && performance.now() - bakedAt > 30) {
           getTile(toBake[0]!, variant, q);
           picturize();
           bakedAt = performance.now();

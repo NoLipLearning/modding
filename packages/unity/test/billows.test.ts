@@ -1,0 +1,171 @@
+import { readFileSync } from 'node:fs';
+import * as THREE from 'three';
+import { LevelSchema, levelGeometry } from '@ci/shared';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { flecks } from '../bridge/flecks';
+import { createChips } from '../../client/src/render/chips';
+import { elsewhere } from '../../client/src/render/elsewhere';
+import { solidsOf } from '../../client/src/render/ceilings';
+import { flames } from '../../client/src/render/flames';
+import { createFlashLights } from '../../client/src/render/lights';
+import { createPuffs } from '../../client/src/render/smokePuffs';
+import { createDrops } from '../../client/src/render/water/waterDrops';
+
+/** The Unity version draws smoke, fire and water in C# (packages/unity/bridge/billows.ts). There is never a second copy. */
+type Said = [string, ...unknown[]];
+let said: Said[] = [];
+/** As the stage does it: what is hidden, or stands in something hidden, is not come past. */
+const draw = (o: THREE.Object3D): number => {
+  if (!o.visible) return 0;
+  const m = o as THREE.InstancedMesh;
+  m.onBeforeRender(null!, null!, null!, null!, null!, null!);
+  const lumps = m.isInstancedMesh ? m.count : 0;
+  return lumps + o.children.reduce((n, c) => n + draw(c), 0);
+};
+let [given, back, shown] = [0, 1, 1].map(() => new Float32Array(1)) as [Float32Array, Float32Array, Float32Array]; // prettier-ignore
+/** One picture: everything is come past, then C# reads what was written down for it (BillowsUnity.cs, `Take`). */
+const picture = (...all: THREE.Object3D[]): number => {
+  const lumps = all.reduce((n, o) => n + draw(o), 0);
+  const l = [...shown.slice(1, 1 + shown[0]!)];
+  shown[0] = 0;
+  for (let i = 0; i < l.length;) {
+    const what = l[i++]!;
+    const many = [0, 1, 0, 1 + l[i]!, 19][what]!;
+    said.push([['', 'Seen', 'SeenMuzzles', 'Through', 'Burn'][what]!, ...l.slice(i, i + many)]);
+    i += many;
+  }
+  return lumps;
+};
+const told = (name: string) => said.filter(([n]) => n === name);
+
+describe('smoke, fire and water drawn elsewhere', () => {
+  beforeEach(() => {
+    said = [];
+    const say =
+      <T>(name: string, answer?: T) =>
+      (...a: unknown[]) => (said.push([name, ...a]), answer as T);
+    const Billows = {
+      Smoke: say('Smoke', 0),
+      Water: say('Water', 1),
+      Seats: (s: Float32Array) => (said.push(['Seats', s]), told('Seats').length - 1),
+      Clear: say('Clear'),
+      Share: (...a: [Float32Array, Float32Array, Float32Array]) => void ([given, back, shown] = a),
+      Muzzles: true,
+      Shot: say('Shot'),
+      StepShots: say('StepShots', 0),
+      StepSmoke: (pool: number, dt: number, many: number, water: number) => (
+        said.push(['StepSmoke', pool, dt, given.slice(0, many), given.slice(many, many + water)]),
+        1
+      ),
+      StepWater: (pool: number, dt: number, many: number) => {
+        said.push(['StepWater', pool, dt, given.slice(0, many)]);
+        // One of them came down.
+        back.set([1, 4, 0, 5, 0.04]);
+        return 0;
+      },
+    };
+    const none = () => {};
+    (globalThis as { hosts?: unknown }).hosts = { flecks: { Place: say('Place'), Reset: none, Step: none, Count: () => 0, Billows } }; // prettier-ignore
+    flecks();
+  });
+  afterEach(() => {
+    for (const k of ['chips', 'puffs', 'drops', 'fire', 'muzzle'] as const) delete elsewhere[k];
+    delete (globalThis as { hosts?: unknown }).hosts;
+  });
+
+  it('sends the smoke over once a picture, and says when it is really in it', () => {
+    createChips(new THREE.Scene(), () => [{ center: { x: 1, y: 2, z: 3 }, half: { x: 4, y: 5, z: 6 } }]);
+    const room = new THREE.Group();
+    const p = createPuffs(2);
+    room.add(p.mesh);
+    p.update(0.02);
+    expect(said.map(([n]) => n)).toEqual(['Smoke']);
+    for (let i = 0; i < 5; i++) p.add(i, 1, 2, { up: 3, color: 0xffffff });
+    expect(p.count()).toBe(2);
+    p.update(0.02);
+    const [, pool, dt, fresh, water] = told('StepSmoke')[0]!;
+    expect([pool, dt, [...(water as Float32Array)]]).toEqual([0, 0.02, []]);
+    expect([...(fresh as Float32Array)].slice(12, 18)).toEqual([1, 1, 2, 0, 3, 0]);
+    expect(fresh).toHaveLength(24);
+    // It knows the walls it has to stay out of, without a shot having been fired.
+    expect(told('Place')).toHaveLength(1);
+    expect(picture(room)).toBe(0);
+    expect(told('Seen')).toEqual([['Seen', 0]]);
+    room.visible = false;
+    picture(room);
+    expect(told('Seen')).toHaveLength(1);
+    p.clear();
+    expect(p.count()).toBe(0);
+  });
+
+  it('throws the water, and what lands may splash again', () => {
+    const down: number[][] = [];
+    const d = createDrops(50, (...at) => {
+      down.push(at);
+      d.burst(at[0], at[1], at[2], 3, 1);
+    });
+    d.throw(0, 1, 0, 1, 2, 3, 0.04);
+    d.throw(0, 1, 0, 1, 2, 3, 0.04, 0.5);
+    d.update(0.02);
+    const fresh = told('StepWater')[0]![3] as Float32Array;
+    expect([fresh[7], fresh[8], fresh[16]]).toEqual([9, 0, 0.5]);
+    expect(down.map((x) => x.map((v) => +v.toFixed(3)))).toEqual([[4, 0, 5, 0.04]]);
+    expect(d.count()).toBe(3);
+    d.update(0.02);
+    const spray = told('StepWater')[1]![3] as Float32Array;
+    expect([spray.length, spray[8], spray[17], spray[26]]).toEqual([27, 1, 1, 1]);
+  });
+
+  it('gives a shot its flame, and the light stays as it was', () => {
+    const scene = new THREE.Scene();
+    const f = createFlashLights(scene);
+    f.update(0.02);
+    picture(scene);
+    expect(said.map(([n]) => n).filter((n) => n.includes('Shot') || n.includes('Muzzles'))).toEqual([]);
+    f.flash({ x: 1, y: 2, z: 3 }, 0, { dir: { x: 0, y: 0, z: -1 }, gun: 'rifle', t: 0 });
+    f.flash({ x: 1, y: 2, z: 3 }, 1);
+    expect(told('Shot').map(([, a]) => [...(a as Float32Array)])).toEqual([[1, 2, 3, 0, 0, -1, 1, 0]]);
+    picture(scene);
+    expect(told('SeenMuzzles')).toHaveLength(1);
+    expect(scene.children.filter((c) => (c as THREE.PointLight).isPointLight && (c as THREE.PointLight).intensity > 0)).toHaveLength(2); // prettier-ignore
+    f.update(0.02);
+    picture(scene);
+    // It is out: nothing more is asked or drawn.
+    expect(told('SeenMuzzles')).toHaveLength(1);
+    f.update(0.02);
+    expect(told('StepShots')).toHaveLength(1);
+  });
+
+  it('burns where the fire stands, one set of seats for all that are alike', () => {
+    const seats = [{ x: 0, y: 0, z: 0, h: 1 }];
+    const [a, b] = [flames('a', seats), flames('b', seats)];
+    expect(told('Seats')).toHaveLength(1);
+    a.group.position.set(7, 0, 0);
+    a.group.updateMatrixWorld(true);
+    a.draw(3, 1);
+    b.draw(3, 0);
+    expect(picture(a.group, b.group)).toBe(0);
+    expect(told('Burn')).toHaveLength(1);
+    const [, id, t, size, ...to] = told('Burn')[0]!;
+    expect([id, t, size, to[12]]).toEqual([0, 3, 1, 7]);
+    // Water through both, said once; and in the next picture again.
+    const cuts = [{ ax: 1, ay: 2, az: 3, bx: 4, by: 5, bz: 6, r: 7 }];
+    for (const f of [a, b]) f.draw(3, 1, cuts);
+    for (let i = 1; i < 3; i++) {
+      picture(a.group, b.group);
+      expect(told('Burn')).toHaveLength(1 + 2 * i);
+      expect(told('Through').slice(1)).toEqual(Array(i).fill(['Through', 7, 1, 2, 3, 4, 5, 6, 7]));
+    }
+  });
+
+  it('has a ceiling over every room, for the smoke to stop at', () => {
+    const at = new URL('../../../content/levels/house.json', import.meta.url);
+    const level = LevelSchema.parse(JSON.parse(readFileSync(at, 'utf8')));
+    const all = solidsOf(level);
+    expect(solidsOf(level)).toBe(all);
+    const { floors, height } = level.interior!;
+    const over = all.slice(-floors.length);
+    expect(all.length).toBe(levelGeometry(level).colliders.length + floors.length);
+    for (const b of over) expect(b.center.y - b.half.y).toBeLessThanOrEqual(height + 1e-6);
+  });
+});

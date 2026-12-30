@@ -68,7 +68,7 @@ await page.evaluate(() => {
   const key = (code, down) => {
     window.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, bubbles: true }));
   };
-  window.game = { test: { app: () => ({ host }), press: ci.input, hands: { key } } };
+  window.game = { test: { app: () => ({ host }), press: ci.input, burn: ci.burn, hands: { key } } };
 });
 await page.addScriptTag({ content: readFileSync(new URL(`./${name}.js`, import.meta.url), 'utf8') });
 for (;;) {

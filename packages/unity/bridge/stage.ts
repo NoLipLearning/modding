@@ -11,13 +11,13 @@ import { levelGeometry, type SimEvent } from '@ci/shared';
 import { LENS_K, type PostParams } from '../../client/src/render/bodycamPass';
 import { renderTime } from '../../client/src/render/timeOfDay';
 import { createWorldViews, woundedBody, type WorldViews } from '../../client/src/views';
+import { solidsOf } from '../../client/src/render/ceilings';
 import { createGore, type Gore } from '../../client/src/render/gore';
 import { createChestRig, type ChestRig } from '../../client/src/render/viewmodel';
 import { createTaserScene, type TaserScene } from '../../client/src/taserScene';
 import { createSprayMist, mistFromEvent } from '../../client/src/render/sprayMist';
 import { beamClearance, toolClearance } from '../../client/src/render/handClearance';
 import { pelletShots } from '../../client/src/render/pellets';
-import { muzzleOf } from '../../client/src/render/worldLongGuns';
 import { frameAt } from '../../client/src/video/frames';
 import { officerLook } from '../../client/src/render/officerLooks';
 import { createCameraRig } from '../../client/src/camera/rig';
@@ -77,7 +77,7 @@ export function open(w: World): void {
     views = createWorldViews(w.level, 8);
     level = w.level.id;
     const v = views;
-    gore = createGore(v.scene, () => 1, () => v.level.root, () => (world ? levelGeometry(world.level).colliders : []), () => v.camera.position); // prettier-ignore
+    gore = createGore(v.scene, () => 1, () => v.level.root, () => (world ? levelGeometry(world.level).colliders : []), () => v.camera.position, () => (world ? solidsOf(world.level) : [])); // prettier-ignore
     chest = createChestRig(v.camera);
     tasers = createTaserScene(v, chest);
     mist = createSprayMist(v.scene, v.camera);
@@ -120,12 +120,11 @@ function show(w: World, e: SimEvent): void {
       const own = e.by === 'officer';
       const mate = own && !mine(e) ? v.teammates[(e as { oi?: number }).oi ?? 0] : null;
       if (own && !mate) {
-        v.flashes.flash(chest.muzzleWorld(), 0);
+        v.flashes.flash(chest.muzzleWorld(), 0, e);
         chest.shot(w.officer.pos.y);
-      } else if (mate) v.flashes.flash(mate.gun.localToWorld(new THREE.Vector3(0, -0.2, 0.03)), 1);
+      } else if (mate) v.flashes.flash(mate.tools.tip(), 1, e);
       else {
-        const him = e.si ? w.extras[e.si - 1] : w.driver;
-        v.flashes.flash(muzzleOf((v.extras[(e.si ?? 0) - 1] ?? v.driver).gun, him?.big), 1);
+        v.flashes.flash((v.extras[(e.si ?? 0) - 1] ?? v.driver).tools.tip(), 1, e);
         if (e.hit?.kind !== 'officer') chest.rattle(0.6);
       }
       wound(e);
@@ -181,7 +180,8 @@ export function draw(now: number, dt: number, k: number): number {
   const v = views!;
   clock.now = now;
   const n = w.frames.length;
-  const f = n >= 2 ? frameAt(w.frames, w.frames[n - 2]!.t + k * DT) : w.frames[n - 1]!;
+  const f = n >= 2 ? frameAt(w.frames, w.frames[n - 2]!.t + k * DT) : w.frames[n - 1];
+  if (!f) return 0;
   const r = rig.update(f.officer, dt, 1, rideOf(f, f.officer));
   v.camera.position.set(r.pos.x, r.pos.y, r.pos.z);
   v.camera.quaternion.set(...r.quat);
@@ -334,7 +334,7 @@ type WithShape = { _shape?: Shaped };
 type WithPaint = { _paint?: Painted };
 /** Numbers a shape is made of: they tell the shapes they are in when they change. */
 type Told = { _in?: Shaped[] };
-const pictures = new WeakMap<THREE.Source, { id: number; v: number }>();
+const pictures = new WeakMap<THREE.Texture["source"], { id: number; v: number }>();
 let ids = 0;
 
 /** Plain numbers of an attribute, however it is packed. */
@@ -459,7 +459,7 @@ function picture(t: THREE.Texture): number {
 let told = 0;
 let shown = 0;
 
-type AnyMat = THREE.MeshToonMaterial & { size?: number; sizeAttenuation?: boolean; rotation?: number };
+type AnyMat = THREE.MeshToonMaterial & { flatShading?: boolean; size?: number; sizeAttenuation?: boolean; rotation?: number };
 let bodyLight = { value: 0 };
 /** How a picture is laid on a surface: repeated, moved, turned. */
 function laid(t: THREE.Texture | null): number[] {

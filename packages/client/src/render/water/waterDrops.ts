@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GRAVITY } from '@ci/sim';
+import { elsewhere } from '../elsewhere';
 import { LIQUID, liquidMaterial } from '../liquid';
 
 /**
@@ -24,37 +25,15 @@ export function createDrops(
   /** Where a thrown drop (not one of a burst) ends up, and how fat it was. */
   landed: (x: number, y: number, z: number, r: number) => void = () => {},
 ): Drops {
-  // Per drop: x y z vx vy vz r, seconds left, 1 if it is only spray, age.
-  const W = 10;
-  const a = new Float32Array(max * W);
-  let n = 0;
-  const mat = liquidMaterial(LIQUID.water.air, true);
-  const mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), mat, max);
-  mesh.name = 'waterDrops';
-  mesh.frustumCulled = false;
-  mesh.castShadow = false;
-  mesh.visible = false;
-  mesh.count = 0;
+  const cs = elsewhere.drops?.(max, landed);
   let salt = 1;
   const rnd = () => {
     salt = (salt * 16807) % 2147483647;
     return salt / 2147483647;
   };
-  const put = (...v: number[]) => {
-    if (n >= max) return;
-    a.set(v, n * W);
-    n++;
-  };
-  const m4 = new THREE.Matrix4();
-  const p = new THREE.Vector3();
-  const q = new THREE.Quaternion();
-  const s = new THREE.Vector3();
-  const dir = new THREE.Vector3();
-  const FWD = new THREE.Vector3(0, 0, 1);
-  const drops: Drops = {
-    mesh,
-    throw: (x, y, z, vx, vy, vz, r, until = 9) => put(x, y, z, vx, vy, vz, r, until, 0, 0),
-    burst(x, y, z, count, speed, r = 0.03) {
+  const burst =
+    (put: (...v: number[]) => void): Drops['burst'] =>
+    (x, y, z, count, speed, r = 0.03) => {
       for (let i = 0; i < count; i++) {
         const w = rnd() * Math.PI * 2;
         const out = speed * (0.25 + 0.75 * rnd());
@@ -68,10 +47,43 @@ export function createDrops(
           r * (0.5 + rnd()),
           1.2,
           1,
-          0,
         );
       }
-    },
+    };
+  if (cs)
+    return {
+      ...cs,
+      throw: (x, y, z, vx, vy, vz, r, until = 9) => cs.put(x, y, z, vx, vy, vz, r, until, 0),
+      burst: burst(cs.put),
+    };
+  // Per drop: x y z vx vy vz r, seconds left, 1 if it is only spray, age.
+  const W = 10;
+  const a = new Float32Array(max * W);
+  let n = 0;
+  const mat = liquidMaterial(LIQUID.water.air, true);
+  const mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), mat, max);
+  mesh.name = 'waterDrops';
+  mesh.frustumCulled = false;
+  mesh.castShadow = false;
+  mesh.visible = false;
+  mesh.count = 0;
+  const put = (...v: number[]) => {
+    if (n >= max) return;
+    // The age is the last of them.
+    a.fill(0, n * W, n * W + W);
+    a.set(v, n * W);
+    n++;
+  };
+  const m4 = new THREE.Matrix4();
+  const p = new THREE.Vector3();
+  const q = new THREE.Quaternion();
+  const s = new THREE.Vector3();
+  const dir = new THREE.Vector3();
+  const FWD = new THREE.Vector3(0, 0, 1);
+  const drops: Drops = {
+    mesh,
+    throw: (x, y, z, vx, vy, vz, r, until = 9) => put(x, y, z, vx, vy, vz, r, until, 0, 0),
+    burst: burst(put),
     update(dt, eye) {
       for (let i = 0; i < n; i++) {
         const o = i * W;

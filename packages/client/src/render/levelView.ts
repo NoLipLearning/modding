@@ -1,3 +1,4 @@
+import { nativeDoor } from './doorOff';
 import { cellDoor } from './jailKit';
 import { parkedKey, type Frame } from '@ci/sim';
 import { fir } from './raccoonPlace';
@@ -564,8 +565,11 @@ export function buildLevelView(
   }
   const doors = (only ? [] : (level.doors ?? [])).map((d) => {
     const g = new THREE.Group();
-    g.position.set(d.hinge.x, 0, d.hinge.z);
-    g.rotation.y = d.rotY + (d.open ? d.openAngle : 0);
+    const angle = d.open ? d.openAngle : 0;
+    if (!nativeDoor(g, d, angle, undefined, true)) {
+      g.position.set(d.hinge.x, 0, d.hinge.z);
+      g.rotation.y = d.rotY + angle;
+    }
     if (d.bars) g.add(upClose(cellDoor(d.width)));
     else if (d.kind === 'gate') {
       for (const fy of [0.4, 0.9])
