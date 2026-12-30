@@ -9,7 +9,7 @@ namespace PaidLeave
     {
         public sealed class Shape { public Vector3[] at, n; public float[] ball; public int[] ix; }
 
-        /// In the order of Billows.Cloud, Lick and Ball.
+        /// In the order of Billows.Cloud, Lick, Ball and Torn.
         public static Shape[] All()
         {
             // A handful of balls run together, like a cloud in a comic.
@@ -25,7 +25,34 @@ namespace PaidLeave
                 var (k, up) = (1 + 0.16f * MathF.Sin(p.X * 11 + p.Z * 5) * MathF.Cos(p.Y * 9 + p.X * 4), MathF.Max(0, p.Y) * 2);
                 return new(p.X * k * (1 - 0.45f * up) + 0.1f * up * up, p.Y * k * (1 + 0.75f * up), p.Z * k * (1 - 0.45f * up));
             });
-            return new[] { cloud, lick, Round(2, p => p) };
+            return new[] { cloud, lick, Round(2, p => p), Gob() };
+        }
+
+        /// A torn lump (lumps.ts): twelve flat sides of five corners, 2 cm from the middle to a corner.
+        static Shape Gob()
+        {
+            var g = (1 + MathF.Sqrt(5)) / 2;
+            var corners = new List<Vector3>();
+            foreach (var x in new[] { -1, 1 })
+                foreach (var y in new[] { -1, 1 })
+                {
+                    foreach (var z in new[] { -1, 1 }) corners.Add(new(x, y, z));
+                    corners.Add(new(0, x / g, y * g)); corners.Add(new(x / g, y * g, 0)); corners.Add(new(x * g, 0, y / g));
+                }
+            var (at, n, ix) = (new List<Vector3>(), new List<Vector3>(), new List<int>());
+            foreach (var a in new[] { -1, 1 })
+                foreach (var b in new[] { -1, 1 })
+                    foreach (var side in new Vector3[] { new(0, a * g, b), new(a * g, b, 0), new(a, 0, b * g) })
+                    {
+                        var up = Vector3.Normalize(side);
+                        var five = corners.FindAll(c => Vector3.Dot(c, up) > 1.3f);
+                        var (u, first) = (Vector3.Normalize(five[0] - up * Vector3.Dot(five[0], up)), at.Count);
+                        var v = Vector3.Cross(up, u);
+                        five.Sort((p, q) => MathF.Atan2(Vector3.Dot(p, v), Vector3.Dot(p, u)).CompareTo(MathF.Atan2(Vector3.Dot(q, v), Vector3.Dot(q, u))));
+                        foreach (var c in five) { at.Add(Vector3.Normalize(c) * 0.02f); n.Add(up); }
+                        for (var i = 1; i < 4; i++) ix.AddRange(new[] { first, first + i, first + i + 1 });
+                    }
+            return new Shape { at = at.ToArray(), n = n.ToArray(), ball = new float[at.Count], ix = ix.ToArray() };
         }
 
         /// A ball of twenty triangles, each cut into `cuts` a side.

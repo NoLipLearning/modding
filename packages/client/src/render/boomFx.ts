@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Frame } from '@ci/sim';
+import { elsewhere } from './elsewhere';
 import { cloud } from './smokePuffs';
 import { toonUnique } from './style';
 
@@ -15,6 +16,7 @@ const SCRAP = 54;
 const G = 9.8;
 /** When its column of smoke has thinned out (s). */
 const SMOKES_S = 75;
+const DARK = [0x26241f, 0x33302b, 0x45413b];
 
 /** The same "random" number for the same piece every time, so both players and the video see the same bang. */
 const rnd = (i: number, salt: number): number => {
@@ -23,6 +25,23 @@ const rnd = (i: number, salt: number): number => {
 };
 const spread = (i: number, salt: number) => rnd(i, salt) * 2 - 1;
 const clamp = (k: number) => Math.min(1, Math.max(0, k));
+
+type Three = readonly [number, number, number];
+/** Its doors, both back ones and one from the cab: from where, and how fast. */
+const DOORS: { from: Three; v: Three }[] = [
+  { from: [0.5, 1.4, -3], v: [2.6, 7.4, -5.2] },
+  { from: [-0.5, 1.4, -3], v: [-2.2, 5.6, -7] },
+  { from: [-1.1, 1.3, 1.2], v: [-5.4, 8.8, 1.6] },
+];
+/** Piece of scrap `i`: from where, and how fast. */
+const scrapThrown = (i: number): [Three, Three] => {
+  const a = rnd(i, 31) * Math.PI * 2;
+  const go = 2.5 + rnd(i, 32) * 8.5;
+  return [
+    [spread(i, 35) * 0.8, 1.2, spread(i, 36) * 2],
+    [Math.cos(a) * go, 3 + rnd(i, 34) * 7.5, Math.sin(a) * go],
+  ];
+};
 
 /** What the van itself does: up off the road, down on its rims with a bounce, and a list to one side. */
 export function wreckPose(age: number): { up: number; nose: number; lean: number } {
@@ -69,6 +88,9 @@ export function createBoomFx(scene: THREE.Scene) {
   const root = new THREE.Group();
   root.name = 'boomFx';
   scene.add(root);
+  // In Unity the fire and the smoke are C#'s: they stop at walls and roofs. The lumps here are then never shown.
+  const haze = elsewhere.haze?.();
+  if (haze) root.add(haze.mesh);
   const glow = (color: number, k: number) =>
     toonUnique({ color: 0x111111, raw: true, emissive: color, emissiveIntensity: k });
   const slots = Array.from({ length: MAX }, () => {
@@ -88,7 +110,7 @@ export function createBoomFx(scene: THREE.Scene) {
     const heart = many(cloud(), glow(0xffc740, 1.25), HEART);
     const smoke = many(cloud(), toonUnique({ color: 0xffffff, raw: true, smooth: true }), SMOKE);
     const tint = new THREE.Color();
-    for (let i = 0; i < SMOKE; i++) smoke.setColorAt(i, tint.set([0x26241f, 0x33302b, 0x45413b][i % 3]!));
+    for (let i = 0; i < SMOKE; i++) smoke.setColorAt(i, tint.set(DARK[i % 3]!));
     const scrap = many(new THREE.BoxGeometry(1, 1, 1), toonUnique({ color: 0xffffff, raw: true }), SCRAP, true); // prettier-ignore
     for (let i = 0; i < SCRAP; i++)
       scrap.setColorAt(i, tint.set([0xeeeee8, 0x2b2926, 0xc4231a, 0x858c96, 0x2f5fa8][i % 5]!));
@@ -143,10 +165,49 @@ export function createBoomFx(scene: THREE.Scene) {
   const NONE = new THREE.Vector3(0, 0, 0);
   const put = (m: THREE.InstancedMesh, i: number, on: boolean) =>
     m.setMatrixAt(i, m4.compose(p, q, on ? s : NONE));
+  const from = new THREE.Vector3();
+  const way = new THREE.Vector3();
+  /** Where the bits of each wreck land when there is a real place to land in: worked out once, for the wreck it was last asked about. */
+  type Landing = NonNullable<ReturnType<NonNullable<typeof elsewhere.flights>>>;
+  const landings: ({ id: string; fly: Landing; roll: number; out: number } | null)[] = slots.map(() => null);
+  const landing = (n: number, c: Car) => {
+    if (!elsewhere.flights || !elsewhere.free) return null;
+    const id = `${c.wreck}:${c.pos.x}:${c.pos.z}`;
+    if (landings[n]?.id === id) return landings[n]!;
+    const g = slots[n]!.g;
+    g.updateMatrixWorld();
+    const all = new Float32Array((SCRAP + DOORS.length) * 7);
+    const add = (i: number, at: Three, v: Three, low: number) => {
+      from.set(...at).applyMatrix4(g.matrixWorld);
+      way.set(...v).transformDirection(g.matrixWorld).multiplyScalar(Math.hypot(...v)); // prettier-ignore
+      all.set([from.x, from.y, from.z, way.x, way.y, way.z, low], i * 7);
+    };
+    for (let i = 0; i < SCRAP; i++) add(i, ...scrapThrown(i), 0.03);
+    DOORS.forEach((d, i) => add(SCRAP + i, d.from, d.v, 0.04));
+    // How far the wheel and the stretcher get before something stands in their way.
+    const room = (a: Three, b: Three, wide: number) => {
+      const [x, y] = [new THREE.Vector3(...a), new THREE.Vector3(...b)].map((v) => g.localToWorld(v)) as [THREE.Vector3, THREE.Vector3]; // prettier-ignore
+      const far = Math.hypot(b[0] - a[0], b[2] - a[2]);
+      return Math.max(0, elsewhere.free!(x, y) * far - wide);
+    };
+    return (landings[n] = {
+      id,
+      fly: elsewhere.flights(c.pos, all),
+      roll: room([2.5, 0.4, 4.6], [2.5, 0.4, 14.6], 0.45),
+      out: room([0.1, 0.5, -1.4], [0.8, 0.5, -10.4], 1),
+    });
+  };
+  /** Puts it where C# says it is, in the van's own frame, and says for how long it has flown. */
+  const placed = (l: Landing, i: number, age: number, g: THREE.Object3D, to: THREE.Vector3) => {
+    const t = l.place(i, age, to);
+    g.worldToLocal(to);
+    return t;
+  };
 
   return {
     /** Draws every wreck in this frame, `t` seconds into the call. */
     apply(cars: readonly Car[] | undefined, t: number): void {
+      haze?.start();
       const wrecks = cars?.filter((c) => c.wreck !== undefined) ?? [];
       slots.forEach((slot, n) => {
         const c = wrecks[n];
@@ -156,9 +217,21 @@ export function createBoomFx(scene: THREE.Scene) {
         // In the van's own frame: its left is +x, its nose +z.
         slot.g.position.set(c.pos.x, c.pos.y, c.pos.z);
         slot.g.rotation.y = c.yaw;
-        const burst = (m: THREE.InstancedMesh, count: number, salt: number, size: number, life: number) => {
-          m.visible = age < life + 0.3;
-          if (!m.visible) return;
+        const land = landing(n, c);
+        if (haze || land) slot.g.updateMatrixWorld();
+        // One lump for C#: from inside the van to `p`, both in its own frame.
+        const lump = (high: number, r: number, color: number, hot: boolean, turn: number) =>
+          haze!.put(slot.g.localToWorld(from.set(0, high, 0)), slot.g.localToWorld(way.copy(p)), r, color, hot, turn, age); // prettier-ignore
+        const burst = (
+          m: THREE.InstancedMesh,
+          count: number,
+          salt: number,
+          size: number,
+          life: number,
+          color: number,
+        ) => {
+          m.visible = !haze && age < life + 0.3;
+          if (age >= life + 0.3) return;
           for (let i = 0; i < count; i++) {
             // (Already big in the first picture of it: the van behind it is black from that moment.)
             const k = (age + 0.09 - rnd(i, salt) * 0.12) / (life * (0.7 + rnd(i, salt + 1) * 0.5));
@@ -170,15 +243,17 @@ export function createBoomFx(scene: THREE.Scene) {
             );
             q.setFromEuler(eu.set(i, i * 2.1 + age, 0));
             s.setScalar(size * (0.6 + rnd(i, salt + 5) * 0.7) * Math.min(1, k * 6) * (1 - clamp(k) ** 3));
-            put(m, i, k > 0 && k < 1);
+            if (!haze) put(m, i, k > 0 && k < 1);
+            else if (k > 0 && k < 1) lump(1.3, s.x, color, true, i * 2.1);
           }
           m.instanceMatrix.needsUpdate = true;
         };
-        burst(slot.fire, FIRE, 1, 2.1, 0.75);
-        burst(slot.red, RED, 41, 2, 0.95);
-        burst(slot.heart, HEART, 11, 2.1, 0.5);
-        slot.smoke.visible = age > 0.15 && age < SMOKES_S;
-        if (slot.smoke.visible) {
+        burst(slot.fire, FIRE, 1, 2.1, 0.75, 0xff5208);
+        burst(slot.red, RED, 41, 2, 0.95, 0xc72a08);
+        burst(slot.heart, HEART, 11, 2.1, 0.5, 0xffc933);
+        const smokes = age > 0.15 && age < SMOKES_S;
+        slot.smoke.visible = smokes && !haze;
+        if (smokes) {
           // One big mushroom of it to begin with, then a column that goes on and thins out.
           const thin = clamp((SMOKES_S - age) / 25);
           for (let i = 0; i < SMOKE; i++) {
@@ -196,33 +271,32 @@ export function createBoomFx(scene: THREE.Scene) {
             const fat = first ? 1.5 + rnd(i, 24) : 0.7 + k * 2.1;
             s.setScalar(fat * thin * Math.min(1, k * 14) * (1 - clamp(k) ** 4));
             // (After the first round the nine of the mushroom join the column, spaced out in it.)
-            put(slot.smoke, i, k > 0 && (first || i >= 9));
+            const on = k > 0 && (first || i >= 9);
+            if (!haze) put(slot.smoke, i, on);
+            else if (on) lump(2, s.x, DARK[i % 3]!, false, i * 1.7);
           }
           slot.smoke.instanceMatrix.needsUpdate = true;
         }
         for (let i = 0; i < SCRAP; i++) {
-          const a = rnd(i, 31) * Math.PI * 2;
-          const go = 2.5 + rnd(i, 32) * 8.5;
           const size = 0.09 + rnd(i, 33) * 0.26;
-          const v = [Math.cos(a) * go, 3 + rnd(i, 34) * 7.5, Math.sin(a) * go] as const;
-          const turned = thrown(p, v, [spread(i, 35) * 0.8, 1.2, spread(i, 36) * 2], 0.03, age);
+          const [at, v] = scrapThrown(i);
+          const turned = land ? placed(land.fly, i, age, slot.g, p) : thrown(p, v, at, 0.03, age);
           const spin = turned * (4 + rnd(i, 37) * 9);
-          const lying = p.y <= 0.031 && age > 0.3;
+          const lying = land ? age >= land.fly.down(i) : p.y <= 0.031 && age > 0.3;
           q.setFromEuler(eu.set(lying ? 0 : spin, spin * 0.7 + i, lying ? 0 : spin * 0.4));
           s.set(size, size * 0.16, size * (0.4 + rnd(i, 38) * 0.8));
           put(slot.scrap, i, true);
         }
         slot.scrap.instanceMatrix.needsUpdate = true;
         slot.doors.forEach((d, i) => {
-          const from = [[0.5, 1.4, -3], [-0.5, 1.4, -3], [-1.1, 1.3, 1.2]][i] as [number, number, number]; // prettier-ignore
-          const v = [[2.6, 7.4, -5.2], [-2.2, 5.6, -7], [-5.4, 8.8, 1.6]][i] as [number, number, number]; // prettier-ignore
-          const turned = thrown(d.position, v, from, 0.04, age);
-          const land = d.position.y <= 0.041 && age > 0.3;
-          d.rotation.set(land ? 0 : turned * 7.3 + 1.5, turned * 2.2 + i, land ? 0 : turned * 3.1);
+          const { from, v } = DOORS[i]!;
+          const turned = land ? placed(land.fly, SCRAP + i, age, slot.g, d.position) : thrown(d.position, v, from, 0.04, age); // prettier-ignore
+          const lies = land ? age >= land.fly.down(SCRAP + i) : d.position.y <= 0.041 && age > 0.3;
+          d.rotation.set(lies ? 0 : turned * 7.3 + 1.5, turned * 2.2 + i, lies ? 0 : turned * 3.1);
         });
         // The wheel: up, down, and off along the road on its own until it falls over.
         const wt = Math.max(0, age - 1.1);
-        const roll = 9 * (1 - Math.exp(-wt * 0.55));
+        const roll = Math.min(land?.roll ?? 9, 9 * (1 - Math.exp(-wt * 0.55)));
         const flat = clamp((age - 5.2) / 0.5);
         const air = clamp(age / 1.1);
         slot.wheel.position.set(
@@ -235,7 +309,7 @@ export function createBoomFx(scene: THREE.Scene) {
         slot.wheel.rotation.order = 'ZXY';
         slot.wheel.rotation.z = (Math.PI / 2) * flat + wob;
         // The stretcher: straight out of the back, and away down the road as if nothing had happened.
-        const out = 7.5 * (1 - Math.exp(-age * 0.8));
+        const out = Math.min(land?.out ?? 7.5, 7.5 * (1 - Math.exp(-age * 0.8)));
         const drop = clamp(age / 0.45);
         slot.cot.position.set(0.1 + out * 0.09, 0.56 * (1 - drop * drop) + Math.abs(Math.sin(age * 9)) * 0.07 * Math.exp(-age * 1.6), -1.4 - out); // prettier-ignore
         slot.cot.rotation.y = Math.PI + out * 0.05;
