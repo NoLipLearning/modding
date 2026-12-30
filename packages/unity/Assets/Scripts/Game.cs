@@ -92,6 +92,7 @@ namespace PaidLeave
                 ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("cars", cars = new Cars());
                 ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("crumple", crumple = new Crumple());
             }
+            if (!args.Contains("--old-ground")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("ground", new GroundEffects());
             // --old-hands: the cuffing as the browser draws it, to compare.
             if (!args.Contains("--old-hands")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("grip", grip = new GripHost());
             // --old-walk: people shoved, hit and limping as the browser draws them, to compare.

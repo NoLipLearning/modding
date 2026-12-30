@@ -1,3 +1,5 @@
+import { viewPass } from './viewPass';
+const ground = viewPass('ground', 4801);
 import { createFabricFlecks } from './fabricFlecks';
 import { createBloodTrail, startPool, poolOutline, type Pool, type WoundSpot } from './bloodTrail';
 import * as THREE from 'three';
@@ -939,11 +941,27 @@ export function createGore(
       impacts.update(dt);
       cameDown();
       streaks.update(dt);
-      for (const p of pools)
-        if (p.r < p.max) {
-          p.r = Math.min(p.max, p.r + dt * p.rate);
+      if (ground && pools.length && pools.length <= 1600) {
+        const a = ground.data;
+        let i = 1;
+        for (const p of pools) {
+          a[i++] = p.age = (p.age ?? 0) + dt;
+          a[i++] = p.max;
+          a[i++] = p.rate;
+        }
+        a[0] = pools.length;
+        ground.run(8, i, pools.length);
+        for (let j = 0; j < pools.length; j++) {
+          const p = pools[j]!;
+          p.r = a[j]!;
           p.m.scale.setScalar(p.r);
         }
+      } else
+        for (const p of pools)
+          if (p.r < p.max) {
+            p.r = Math.min(p.max, p.r + dt * p.rate);
+            p.m.scale.setScalar(p.r);
+          }
       for (let i = wires.length - 1; i >= 0; i--) {
         wires[i]!.life -= dt;
         if (wires[i]!.life <= 0) {

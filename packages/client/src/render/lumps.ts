@@ -1,3 +1,5 @@
+import { viewPass } from './viewPass';
+const ground = viewPass('ground', 4801);
 import { goreStyle } from './goreStyle';
 import * as THREE from 'three';
 import { groundY } from './terrain';
@@ -204,7 +206,7 @@ export function createLumps(
     streakMesh.instanceMatrix.needsUpdate = true;
   };
   /** One fixed step of one lump: gravity, the ground, and the level's boxes. */
-  function stepLump(i: number, world: readonly LumpBox[]): void {
+  function stepLump(i: number, world: readonly LumpBox[], integrated = false): void {
     const o = i * 3;
     const floor = groundY(lp[o]!, lp[o + 2]!) + LUMP_Y;
     if (flying[i] === 2) {
@@ -217,13 +219,15 @@ export function createLumps(
       }
       return;
     }
-    lv[o + 1]! -= 9.8 * STEP;
-    lp[o]! += lv[o]! * STEP;
-    lp[o + 1]! += lv[o + 1]! * STEP;
-    lp[o + 2]! += lv[o + 2]! * STEP;
-    lr[o]! += spin[o]! * STEP;
-    lr[o + 1]! += spin[o + 1]! * STEP;
-    lr[o + 2]! += spin[o + 2]! * STEP;
+    if (!integrated) {
+      lv[o + 1]! -= 9.8 * STEP;
+      lp[o]! += lv[o]! * STEP;
+      lp[o + 1]! += lv[o + 1]! * STEP;
+      lp[o + 2]! += lv[o + 2]! * STEP;
+      lr[o]! += spin[o]! * STEP;
+      lr[o + 1]! += spin[o + 1]! * STEP;
+      lr[o + 2]! += spin[o + 2]! * STEP;
+    }
     const land = (y: number) => {
       lp[o + 1] = y;
       if (!bounced[i] && lv[o + 1]! < -1.2) {
@@ -298,7 +302,25 @@ export function createLumps(
       if (flyingCount === 0 || dt <= 0) return;
       const world = boxes();
       acc = Math.min(acc + dt, 0.1);
-      for (; acc >= STEP; acc -= STEP) for (let i = 0; i < lumpsUsed; i++) if (flying[i]) stepLump(i, world);
+      for (; acc >= STEP; acc -= STEP) {
+        if (ground) {
+          const d = ground.data;
+          let b = 1;
+          for (let i = 0; i < lumpsUsed; i++)
+            if (flying[i] === 1) {
+              for (const src of [lp, lv, lr, spin]) for (let j = 0; j < 3; j++) d[b++] = src[3 * i + j]!;
+            }
+          d[0] = (b - 1) / 12;
+          if (b > 1) ground.run(4, b, b);
+          b = 1;
+          for (let i = 0; i < lumpsUsed; i++)
+            if (flying[i] === 1) {
+              for (const dest of [lp, lv, lr]) for (let j = 0; j < 3; j++) dest[3 * i + j] = d[b++]!;
+              b += 3;
+            }
+        }
+        for (let i = 0; i < lumpsUsed; i++) if (flying[i]) stepLump(i, world, !!ground);
+      }
       for (let i = 0; i < lumpsUsed; i++) writeLump(i);
       lumpMesh.instanceMatrix.needsUpdate = true;
     },
