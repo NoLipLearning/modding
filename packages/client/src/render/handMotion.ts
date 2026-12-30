@@ -1,3 +1,6 @@
+import { viewPass } from './viewPass';
+export const viewmodelPass = viewPass('viewmodel', 20);
+const native = viewmodelPass;
 /**
  * The motion of what the officer holds: drawing a tool from the belt, putting it away, and switching
  * from one to another. Look and feel only. The sim switches tools at once; this decides which one is
@@ -59,6 +62,27 @@ export function createHandMotion(): HandMotion {
 
   return {
     update(want, dt) {
+      if (native) {
+        const b = native.data;
+        b[0] = shown;
+        b[1] = p;
+        b[2] = phase === 'idle' ? 0 : phase === 'draw' ? 1 : 2;
+        b[3] = span;
+        b[4] = from;
+        b[5] = want;
+        b[6] = dt;
+        b[7] = DRAW_TIME;
+        b[8] = HOLSTER_TIME;
+        b[9] = SWITCH_HOLSTER_TIME;
+        b[10] = SWITCH_DRAW_TIME;
+        native.run(0, 11, 6);
+        shown = b[0];
+        p = b[1];
+        phase = b[2] === 0 ? 'idle' : b[2] === 1 ? 'draw' : 'holster';
+        span = b[3];
+        from = b[4];
+        return { shown, phase, up: b[5] };
+      }
       let left = Math.max(0, dt);
       // A long frame can finish one phase and start the next.
       for (let guard = 0; guard < 4; guard++) {

@@ -1,0 +1,1017 @@
+# Paid Leave PD · C# port checklist
+
+**Job 1 · combined source · 30 December 2026**
+
+The four Job 1 inputs below are together on `chatgpt/csharp-combined`. The reference for Job 2 is the same commit pinned once as `reference/typescript`. Never update that reference. Use the combined branch as the starting point for later work. **Needs Unity check**. File counts are unchanged because the visual ports were already counted as partial in Job 0.
+
+### Job 1 checks
+
+The three optional hosts share Game.cs. With no flags these three systems use the old path. Launch Unity with the appropriate flag to compare the same recorded moment. The old flag takes priority and a missing implementation falls back to TypeScript.
+
+| System | Opt in | Restore | Inspect in Unity |
+| --- | --- | --- | --- |
+| First-person equipment | `--native-viewmodel` | `--old-viewmodel` | Sway, recoil, reload, draw and holster |
+| Drones and net | `--native-drones` | `--old-drones` | Flight, swarm spacing and net motion |
+| Building doors | `--native-doors` | `--old-doors` | Swing, lift and replay rewind |
+
+- Type check, browser build, 64 focused tests, 12 standalone C# tests and 64 flag combinations passed outside Unity. The Node rules script ran 1,800 ticks each on seeds 7, 8, 11 and 12. No Unity comparison was made.
+- The native experiment still takes unported state from Node. Node calculates both hashes. No full native call or speed verdict. Keep the walker timing issue for M1.
+- Lint flagged the existing mutable declaration in raccoonRig.ts and reference directive in bridge/ui/body.ts. Preserve both. See the draft PR for suite results and outstanding checks.
+- Next is **Job 2**, the comparison tool. Retain the three opt-ins until the comparisons and Eric's Editor review pass.
+
+Of **765 files**, **706 still need work or verification**. This includes 104 with partial C# evidence and 21 on hold. The other 59 need no direct C# port. These are source counts, not a percentage of effort. Bridge and client rows can describe different parts of one feature.
+
+## How to resume
+
+1. Fetch the latest Claude branches before each job. Skip overlapping systems and list them as waiting. Use recorded TypeScript results for those dependencies. Keep existing branches intact. Use one fresh `chatgpt/` branch and one draft PR per job. Never merge, force-push, rename, delete or overwrite a branch.
+2. **Job 1** starts at `chatgpt/unity-together`. Carry this checklist forward and bring in the four sources below. Reconcile overlapping Game.cs registrations. Preserve the old TypeScript in place. Run all tests, including browser, Node and Unity. Once combined and tested, create `reference/typescript` at that exact version once and never update it. Base later work on the combination.
+3. **Job 2** builds on native-sim. One command takes a call, seed and recorded inputs. Run both versions, save the first different tick, field and values, plus paired pictures where relevant. Record speed and memory. Comparison.cs compares supplied data, but its probe is not a native world step.
+4. **A1 → A2 → A3** precede **M1**. At M1 measure busy-call Unity frame time and memory by system. Profile and fix the slower C# walker loop versus Node. If Unity is unavailable, supply the measuring tool and instructions, then wait for measurements. Rank Stage 4 only from results. Respect dependencies, put B1 before all other B jobs and leave B10 then B11 until last among rules.
+5. After every part update paths, statuses, totals, evidence and next action here. Push, report what ran or failed and stop for review. No new TS or bridge code outside comparison tests. New features belong in C#.
+
+## Reading the counts
+
+- **not started** means no applicable native implementation was identified for the file's main work.
+- **partly done** means a concrete helper, host, probe or branch port exists. This includes work outside the starting branch. It does not establish behavioral parity or integration.
+- **matches** requires passing reference comparisons, including timing and memory evidence. **switched over** also requires Eric's Unity approval and C# as the default. Preserve the developer fallback until the finish line.
+- **Claude Code owns it** takes precedence for reserved work. Mixed files retain their own status with a hold on shared work. **not needed** gives the reason for skipping a direct port. Retain reference tools and preserve visible behavior even when browser plumbing goes away.
+- Tables use **New** for not started, **Partial** for partly done, **Match** for matches, **Default** for switched over, **Hold** for Claude ownership and **Skip** for not needed.
+
+| Source | Files | New | Partial | Match | Default | Hold | Skip |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `packages/sim` | 237 | 207 | 21 | 0 | 0 | 5 | 4 |
+| `packages/shared` | 26 | 24 | 1 | 0 | 0 | 0 | 1 |
+| `packages/director` | 11 | 10 | 0 | 0 | 0 | 0 | 1 |
+| `packages/client` | 444 | 332 | 60 | 0 | 0 | 9 | 43 |
+| `packages/unity/bridge` | 47 | 8 | 22 | 0 | 0 | 7 | 10 |
+| **Total** | 765 | 581 | 104 | 0 | 0 | 21 | 59 |
+
+## Job map
+
+Each file has one primary job for counting. A11–A14 cover additional client work outside A1–A10. X1 is the final Unity build cleanup after the native paths are approved. Job 2 and M1 cut across packages without taking ownership of gameplay files.
+
+| Job | Main work | Files | New | Partial | Match | Default | Hold | Skip |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A1 | Water, hose cuts and lens drops | 6 | 4 | 1 | 0 | 0 | 1 | 0 |
+| A2 | Bullet strikes, debris, cloth, dents and glass | 12 | 7 | 4 | 0 | 0 | 1 | 0 |
+| A3 | Town ambience and listener hookup | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
+| A4 | Other sound, music, voices and lip tracks | 38 | 35 | 1 | 0 | 0 | 0 | 2 |
+| A5 | Fire, smoke and haze | 12 | 5 | 3 | 0 | 0 | 4 | 0 |
+| A6 | People, motion, clothing, equipment, wounds and blood | 110 | 81 | 24 | 0 | 0 | 5 | 0 |
+| A7 | World, buildings, lighting, vehicles and props | 96 | 86 | 6 | 0 | 0 | 4 | 0 |
+| A8 | HUD, menus, input, settings, save import and storage | 73 | 67 | 5 | 0 | 0 | 0 | 1 |
+| A9 | Cameras, replay presentation, clips, export and photo mode | 32 | 21 | 8 | 0 | 0 | 1 | 2 |
+| A10 | Network client, mic, voice commands and editor | 23 | 15 | 7 | 0 | 0 | 0 | 1 |
+| A11 | Application lifetime, frame loop, renderer and worker scheduling | 53 | 10 | 7 | 0 | 0 | 0 | 36 |
+| A12 | Animal models, movement and falls | 12 | 6 | 6 | 0 | 0 | 0 | 0 |
+| A13 | Diagnostics, reporting and bug capture | 7 | 1 | 4 | 0 | 0 | 0 | 2 |
+| A14 | Drone, swarm and net visuals after Job 1 | 4 | 0 | 4 | 0 | 0 | 0 | 0 |
+| B1 | Shared data, content, snapshots, RNG, math and state hash | 37 | 29 | 4 | 0 | 0 | 0 | 4 |
+| B2 | Weapons, ray tests, damage and wounds | 13 | 12 | 1 | 0 | 0 | 0 | 0 |
+| B3 | Motion, navigation, contact, doors and bodies | 39 | 32 | 5 | 0 | 0 | 2 | 0 |
+| B4 | Vehicles, drivers on the road and traffic | 19 | 17 | 0 | 0 | 0 | 2 | 0 |
+| B5 | People, perception, crowds, arrests and live AI | 42 | 28 | 12 | 0 | 0 | 1 | 1 |
+| B6 | Conversation, commands, partner, backup and dispatch | 28 | 28 | 0 | 0 | 0 | 0 | 0 |
+| B7 | K9, animals, responders, fire and water | 36 | 36 | 0 | 0 | 0 | 0 | 0 |
+| B8 | Calls, scenes, shifts, career, scoring and review | 36 | 36 | 0 | 0 | 0 | 0 | 0 |
+| B9 | Other modes, drones, horde and duel | 12 | 12 | 0 | 0 | 0 | 0 | 0 |
+| B10 | Director, recorder, replay rules and co-op sync | 13 | 12 | 0 | 0 | 0 | 0 | 1 |
+| B11 | World and complete call step | 2 | 1 | 1 | 0 | 0 | 0 | 0 |
+| X1 | Remove scripting dependencies from Unity builds | 9 | 0 | 0 | 0 | 0 | 0 | 9 |
+
+**A11** includes boot, scene submission and background jobs. **A12** covers the animals players see while B7 handles their rules. **A13** keeps opt-in diagnostics and reporting. **A14** verifies the drone code brought in by Job 1 and covers remaining presentation. **X1** retires the Unity use of all TS shims, scripts, worker and lip engines, ClearScript and V8 runtime binaries. Check Game.cs, Rules.cs, Side.cs, build inputs and the packaged player. Keep the standalone browser and Node reference runnable.
+
+## Source checks and holds
+
+The inventory is pinned to `39bc1121b34c03f98542e62e810b5e6d11907a23` on `chatgpt/unity-together`. It covers all non-test .ts paths in the five roots, including declarations, preview utilities and the Vite config. Test suites and harnesses under test, qa, e2e and firsthour, plus Playwright test configs, are excluded. Server and other build tools are outside these roots.
+
+Compared branch changes against this starting point for **23 chatgpt and 341 claude branches**. Of 364 comparisons, 173 had no unique commits and 191 had changes. Inspected the differing Unity and native-sim implementations. Historical branch differences are not a combined build. The 15 extra source paths found in branch changes are listed separately below.
+
+| Source at audit | Commit | Treatment |
+| --- | --- | --- |
+| `chatgpt/unity-viewmodel` | `fb1758106` | Job 1 · Viewmodel.cs and hand motion |
+| `chatgpt/unity-drones` | `99ba23612` | Job 1 · Drones.cs and net motion |
+| `chatgpt/unity-doors` | `aa96158d8` | Job 1 · Doors.cs for buildings |
+| `chatgpt/native-4-brains` | `87665e7df` | Job 1 · includes comparison, foundations, navigation and selected AI routines |
+| `chatgpt/unity-cam-off` | `77faff8e3` | A9 · CamOffMotion.cs is outside the four Job 1 inputs |
+| `claude/project-thread-ev4um2` | `8f6b9d287` | Wait on explosion and crash smoke, pepper spray, torn flesh and rain |
+| `claude/project-thread-ldsxv4` | `117ce5145` | Reserve brawl pulls and the grab. Vehicle model changes also overlap |
+| `claude/unity-car-people` | `38e4f3227` | Wait on runovers, body contact and vehicle pieces |
+| `claude/unity-car-wheels` | `620e328b6` | Wait on wheels. Recheck impacts, skid marks, car views, ground, terrain and world detail |
+
+Leave `Billows*.cs`, `Flecks*.cs`, `Gobs.cs`, `Cars.cs`, `Limp.cs`, `boomFx.ts`, `crashFx.ts`, `ramFx.ts`, `rain.ts`, `sprayMist.ts`, `lumps.ts`, `grab.ts`, `carHit.ts` untouched. In particular A1 cannot change the Billows water host and A2 cannot change Flecks or competing wheel work. Recheck the exact overlaps before each part. Browser preview files with the same names stay untouched too.
+
+**Comparison gates** — Always compare to the frozen branch after Job 1. For B jobs use at least three seeds per call, identical inputs, every tick, RNG call order, full state and stateHash. Resolve the first difference before advancing. For A jobs use the same call, seed, moment and camera. Compare position, shape, timing and size with paired captures, or measure sound. Preserve original bugs and list them for Eric. Record approved differences in `docs/csharp-differences.md`. Keep regression tests. Fix slower C# before changing defaults.
+
+**Finish line** — Verify a full call, full shift and synced Unity-to-Unity co-op game without the scripting engine in the player. Check the browser build and seeded Node replay independently.
+
+## Starting files
+
+Join each directory heading and filename for the repository path. A blank note means the main work described in the job map remains.
+
+### `packages/sim/src` · 176
+
+| File | Job | Status | Evidence or reason |
+| --- | --- | --- | --- |
+| `actScene.ts` | B8 | not started |  |
+| `acting.ts` | B3 | not started |  |
+| `aftermath.ts` | B8 | not started |  |
+| `animalRoom.ts` | B7 | not started |  |
+| `animalShape.ts` | B7 | not started |  |
+| `animalToss.ts` | B7 | not started |  |
+| `awards.ts` | B8 | not started |  |
+| `backup.ts` | B6 | not started |  |
+| `balance.ts` | B1 | not needed | Offline QA bot |
+| `banter.ts` | B6 | not started |  |
+| `beanbag.ts` | B2 | not started |  |
+| `beatDefs.ts` | B8 | not started |  |
+| `beats.ts` | B8 | not started |  |
+| `bleed.ts` | B2 | not started |  |
+| `bodies.ts` | B3 | not started |  |
+| `carDents.ts` | B4 | not started |  |
+| `carGlass.ts` | B4 | not started |  |
+| `carHit.ts` | B4 | Claude Code owns it | Runovers |
+| `carRadio.ts` | B4 | not started |  |
+| `career.ts` | B8 | not started |  |
+| `cases.ts` | B8 | not started |  |
+| `cast.ts` | B5 | not started |  |
+| `chaos.ts` | B1 | not needed | Offline QA bot |
+| `chase.ts` | B4 | not started |  |
+| `closing.ts` | B8 | not started |  |
+| `colliderGrid.ts` | B3 | partly done | ColliderGrid.cs |
+| `combat.ts` | B2 | not started |  |
+| `commands.ts` | B6 | not started |  |
+| `copBarks.ts` | B6 | not started |  |
+| `cotPath.ts` | B7 | not started |  |
+| `coverStory.ts` | B8 | not started |  |
+| `crew.ts` | B8 | not started |  |
+| `critters.ts` | B7 | not started |  |
+| `crowd.ts` | B5 | partly done | Crowd.cs |
+| `districts.ts` | B8 | not started |  |
+| `doors.ts` | B3 | partly done | Walk.cs covers collision or panels |
+| `drives.ts` | B4 | not started |  |
+| `duel.ts` | B9 | not started |  |
+| `ems.ts` | B7 | not started |  |
+| `emsBeside.ts` | B7 | not started |  |
+| `emsBoom.ts` | B7 | not started |  |
+| `emsCare.ts` | B7 | not started |  |
+| `emsCrew.ts` | B7 | not started |  |
+| `emsDoors.ts` | B7 | not started |  |
+| `emsPatient.ts` | B7 | not started |  |
+| `emsPose.ts` | B7 | not started |  |
+| `emsShock.ts` | B7 | not started |  |
+| `emsVan.ts` | B7 | not started |  |
+| `equipment.ts` | B1 | not started |  |
+| `extinguisher.ts` | B7 | not started |  |
+| `faces.ts` | B3 | not started |  |
+| `fireCrew.ts` | B7 | not started |  |
+| `fireCrewLines.ts` | B7 | not started |  |
+| `fireCrewPose.ts` | B7 | not started |  |
+| `fireLines.ts` | B7 | not started |  |
+| `fireWays.ts` | B7 | not started |  |
+| `fires.ts` | B7 | not started |  |
+| `firstShift.ts` | B8 | not started |  |
+| `fists.ts` | B3 | not started |  |
+| `fleet.ts` | B9 | not started |  |
+| `fpv.ts` | B9 | not started |  |
+| `fpvDice.ts` | B9 | not started |  |
+| `fpvNetActs.ts` | B9 | not started |  |
+| `fpvNets.ts` | B9 | not started |  |
+| `fpvPoses.ts` | B9 | not started |  |
+| `fpvTour.ts` | B9 | not started |  |
+| `freeRoam.ts` | B8 | not started |  |
+| `fuel.ts` | B7 | not started |  |
+| `gait.ts` | B3 | not started |  |
+| `grab.ts` | B3 | Claude Code owns it | Grab |
+| `handsOn.ts` | B3 | not started |  |
+| `headline.ts` | B8 | not started |  |
+| `heat.ts` | B9 | not started |  |
+| `heave.ts` | B8 | not started |  |
+| `horde.ts` | B9 | not started |  |
+| `hoseHold.ts` | B7 | not started |  |
+| `ia.ts` | B8 | not started |  |
+| `index.ts` | B1 | not needed | TS re-exports only |
+| `interactions.ts` | B5 | not started |  |
+| `jolts.ts` | B3 | not started |  |
+| `jump.ts` | B3 | not started |  |
+| `k9.ts` | B7 | not started |  |
+| `k9Bolt.ts` | B7 | not started |  |
+| `k9Calm.ts` | B7 | not started |  |
+| `k9Chase.ts` | B7 | not started |  |
+| `k9Find.ts` | B7 | not started |  |
+| `k9Hurt.ts` | B7 | not started |  |
+| `k9Round.ts` | B7 | not started |  |
+| `k9Track.ts` | B7 | not started |  |
+| `keys.ts` | B3 | not started |  |
+| `laughs.ts` | B6 | not started |  |
+| `limbs.ts` | B2 | not started |  |
+| `limpCars.ts` | B4 | Claude Code owns it | Runovers |
+| `longGunPeople.ts` | B5 | not started |  |
+| `longGuns.ts` | B2 | not started |  |
+| `looks.ts` | B3 | not started |  |
+| `menu.ts` | B6 | not started |  |
+| `mess.ts` | B8 | not started |  |
+| `mission.ts` | B8 | not started |  |
+| `modifiers.ts` | B8 | not started |  |
+| `moreMoves.ts` | B3 | not started |  |
+| `moveKit.ts` | B3 | not started |  |
+| `muck.ts` | B8 | not started |  |
+| `nav.ts` | B3 | partly done | Navigation.cs |
+| `net.ts` | B10 | not started |  |
+| `nudge.ts` | B8 | not started |  |
+| `officerActing.ts` | B3 | not started |  |
+| `officerDown.ts` | B3 | not started |  |
+| `officerWounds.ts` | B2 | not started |  |
+| `others.ts` | B7 | not started |  |
+| `othersActing.ts` | B3 | not started |  |
+| `pacing.ts` | B8 | not started |  |
+| `passing.ts` | B4 | not started |  |
+| `personalSpace.ts` | B5 | not started |  |
+| `player.ts` | B3 | partly done | Walk.cs covers collision or panels |
+| `points.ts` | B1 | not started |  |
+| `pursuit.ts` | B4 | not started |  |
+| `pursuitCrash.ts` | B4 | not started |  |
+| `pursuitLines.ts` | B4 | not started |  |
+| `pursuitRail.ts` | B4 | not started |  |
+| `pursuitStyles.ts` | B4 | not started |  |
+| `pursuitTraffic.ts` | B4 | not started |  |
+| `pursuitTries.ts` | B4 | not started |  |
+| `raycast.ts` | B2 | partly done | Sight.cs handles perception rays only |
+| `raycastTags.ts` | B2 | not started |  |
+| `recorder.ts` | B10 | not started |  |
+| `residents.ts` | B5 | not started |  |
+| `review.ts` | B8 | not started |  |
+| `rideAlong.ts` | B8 | not started |  |
+| `rifle.ts` | B2 | not started |  |
+| `rising.ts` | B3 | not started |  |
+| `rng.ts` | B1 | partly done | Foundations.cs |
+| `roadwork.ts` | B8 | not started |  |
+| `rookie.ts` | B8 | not started |  |
+| `rooms.ts` | B8 | not started |  |
+| `roundCar.ts` | B7 | not started |  |
+| `scene.ts` | B8 | not started |  |
+| `search.ts` | B5 | not started |  |
+| `secrets.ts` | B8 | not started |  |
+| `shift.ts` | B8 | not started |  |
+| `shiftShape.ts` | B8 | not started |  |
+| `shiftSnapshot.ts` | B1 | not started |  |
+| `shotgun.ts` | B2 | not started |  |
+| `shotsFired.ts` | B2 | not started |  |
+| `shown.ts` | B3 | not started |  |
+| `sight.ts` | B5 | partly done | Sight.cs |
+| `sights.ts` | B2 | not started |  |
+| `skeleton.ts` | B3 | not started |  |
+| `smoke.ts` | B7 | not started |  |
+| `snapshot.ts` | B1 | not started |  |
+| `spikes.ts` | B4 | not started |  |
+| `stage.ts` | B8 | not started |  |
+| `stickyDoors.ts` | B3 | not started |  |
+| `stop.ts` | B8 | not started |  |
+| `stopCar.ts` | B4 | not started |  |
+| `streetStop.ts` | B8 | not started |  |
+| `streetTalk.ts` | B6 | not started |  |
+| `suspects.ts` | B5 | partly done | People.cs covers selected decisions |
+| `swarm.ts` | B9 | not started |  |
+| `swarmShape.ts` | B9 | not started |  |
+| `tased.ts` | B2 | not started |  |
+| `tells.ts` | B5 | not started |  |
+| `tended.ts` | B3 | not started |  |
+| `townJokes.ts` | B6 | not started |  |
+| `traffic.ts` | B4 | not started |  |
+| `trip.ts` | B8 | not started |  |
+| `tumble.ts` | B3 | not started |  |
+| `tutorial.ts` | B8 | not started |  |
+| `types.ts` | B1 | partly done | Foundations.cs |
+| `unsteady.ts` | B3 | not started |  |
+| `vehicle.ts` | B4 | not started |  |
+| `walk.ts` | B3 | partly done | Walk.cs covers collision or panels |
+| `wardrobe.ts` | B3 | not started |  |
+| `water.ts` | B7 | not started |  |
+| `woozy.ts` | B3 | not started |  |
+| `world.ts` | B11 | partly done | Comparison.cs probes fields only. B1 must port stateHash |
+
+### `packages/sim/src/brain` · 6
+
+| File | Job | Status | Evidence or reason |
+| --- | --- | --- | --- |
+| `attach.ts` | B5 | partly done | Brain.cs |
+| `hints.ts` | B5 | partly done | Brain.cs |
+| `index.ts` | B5 | not needed | TS re-exports only |
+| `life.ts` | B5 | partly done | Life.cs and Places.cs |
+| `memory.ts` | B5 | partly done | Brain.cs |
+| `traits.ts` | B5 | partly done | Brain.cs |
+
+### `packages/sim/src/civilians` · 5
+
+| File | Job | Status | Evidence or reason |
+| --- | --- | --- | --- |
+| `ai.ts` | B5 | partly done | People.cs covers selected decisions |
+| `assist.ts` | B5 | partly done | People.cs covers selected decisions |
+| `lines.ts` | B5 | not started |  |
+| `onward.ts` | B5 | not started |  |
+| `target.ts` | B5 | not started |  |
+
+### `packages/sim/src/dialogue` · 20
+
+| File | Job | Status | Evidence or reason |
+| --- | --- | --- | --- |
+| `attention.ts` | B6 | not started |  |
+| `beats.ts` | B6 | not started |  |
+| `checkin.ts` | B6 | not started |  |
+| `delivery.ts` | B6 | not started |  |
+| `expressions.ts` | B6 | not started |  |
+| `floor.ts` | B6 | not started |  |
+| `gestures.ts` | B6 | not started |  |
+| `guessFace.ts` | B6 | not started |  |
+| `heardOf.ts` | B6 | not started |  |
+| `hearing.ts` | B6 | not started |  |
+| `interrupt.ts` | B6 | not started |  |
+| `onekey.ts` | B6 | not started |  |
+| `pace.ts` | B6 | not started |  |
+| `personal.ts` | B6 | not started |  |
+| `reactions.ts` | B6 | not started |  |
+| `silence.ts` | B6 | not started |  |
+| `story.ts` | B6 | not started |  |
+| `takes.ts` | B6 | not started |  |
+| `talk.ts` | B6 | not started |  |
+| `unasked.ts` | B6 | not started |  |
+
+### `packages/sim/src/driver` · 21
+
+| File | Job | Status | Evidence or reason |
+| --- | --- | --- | --- |
+| `actions.ts` | B5 | not started |  |
+| `ai.ts` | B5 | not started |  |
+| `brawl.ts` | B5 | not started | Wait for pull state |
+| `fight.ts` | B5 | not started |  |
+| `headedOff.ts` | B5 | not started |  |
+| `legShot.ts` | B5 | not started |  |
+| `lines.ts` | B5 | not started |  |
+| `mood.ts` | B5 | not started |  |
+| `personality.ts` | B5 | partly done | People.cs covers selected decisions |
+| `pile.ts` | B5 | not started | Wait for pull state |
+| `pull.ts` | B5 | Claude Code owns it | Brawl pull |
+| `runOff.ts` | B5 | not started |  |
+| `shootout.ts` | B5 | not started |  |
+| `slump.ts` | B5 | not started |  |
+| `struggle.ts` | B5 | not started |  |
+| `temper.ts` | B5 | partly done | People.cs covers selected decisions |
+| `turned.ts` | B5 | not started |  |
+| `twists.ts` | B5 | not started |  |
+| `wildcards.ts` | B5 | not started |  |
+| `woundPose.ts` | B5 | not started |  |
+| `yelps.ts` | B5 | not started |  |
+
+### `packages/sim/src/ragdoll` · 9
+
+| File | Job | Status | Evidence or reason |
+| --- | --- | --- | --- |
+| `body.ts` | B3 | not started |  |
+| `brace.ts` | B3 | not started |  |
+| `carSolid.ts` | B3 | Claude Code owns it | Runover contact |
+| `control.ts` | B3 | not started |  |
+| `forces.ts` | B3 | not started |  |
+| `skeleton.ts` | B3 | not started |  |
+| `solver.ts` | B3 | not started |  |
+| `styles.ts` | B3 | not started |  |
+| `tase.ts` | B3 | not started |  |
+
+### `packages/shared/src` · 26
+
+| File | Job | Status | Evidence or reason |
+| --- | --- | --- | --- |
+| `beatSheet.ts` | B1 | not started |  |
+| `catalog.ts` | B1 | not started |  |
+| `clock.ts` | B1 | not started |  |
+| `community.ts` | B1 | not started |  |
+| `contentDepth.ts` | B1 | not started |  |
+| `decor.ts` | B1 | not started |  |
+| `dialogue.ts` | B1 | not started |  |
+| `events.ts` | B1 | not started |  |
+| `generator.ts` | B1 | not started |  |
+| `index.ts` | B1 | not needed | TS re-exports only |
+| `interior.ts` | B1 | not started |  |
+| `level.ts` | B1 | not started |  |
+| `math.ts` | B1 | partly done | Foundations.cs and V8.cs |
+| `openUp.ts` | B1 | not started |  |
+| `outfits.ts` | B1 | not started |  |
+| `personality.ts` | B1 | not started |  |
+| `pronouns.ts` | B1 | not started |  |
+| `scene.ts` | B1 | not started |  |
+| `schemas.ts` | B1 | not started |  |
+| `secrets.ts` | B1 | not started |  |
+| `stage.ts` | B1 | not started |  |
+| `stageSite.ts` | B1 | not started |  |
+| `terrain.ts` | B1 | not started |  |
+| `timeOfDay.ts` | B1 | not started |  |
+| `voice.ts` | B1 | not started |  |
+| `voiceCast.ts` | B1 | not started |  |
+
+### `packages/director/src` · 11
+
+| File | Job | Status | Evidence or reason |
+| --- | --- | --- | --- |
+| `adaptive.ts` | B10 | not started |  |
+| `best.ts` | B10 | not started |  |
+| `clip.ts` | B10 | not started |  |
+| `dogCam.ts` | B10 | not started |  |
+| `index.ts` | B10 | not needed | TS re-exports only |
+| `limpBodies.ts` | B10 | not started |  |
+| `narration.ts` | B10 | not started |  |
+| `partnerCams.ts` | B10 | not started |  |
+| `plan.ts` | B10 | not started |  |
+| `spin.ts` | B10 | not started |  |
+| `timeline.ts` | B10 | not started |  |
+
+### `packages/client` · 1
+
+| File | Job | Status | Evidence or reason |
+| --- | --- | --- | --- |
+| `vite.config.ts` | A11 | not needed | Browser build config |
+
+### `packages/client/src` · 31
+
+| File | Job | Status | Evidence or reason |
+| --- | --- | --- | --- |
+| `app.ts` | A11 | not started |  |
+| `beta.ts` | A13 | not started |  |
+| `bugClip.ts` | A13 | partly done | Tapes.cs handles capture |
+| `chestCues.ts` | A4 | not started |  |
+| `content.ts` | B1 | not started |  |
+| `cosmetics.ts` | A8 | not started |  |
+| `credits.ts` | A8 | not started |  |
+| `daily.ts` | A8 | not started |  |
+| `debugApi.ts` | A13 | not needed | Browser test entry |
+| `demo.ts` | A8 | not started |  |
+| `desktop.ts` | A11 | not needed | Electron wrapper |
+| `fpvCam.ts` | A9 | not started |  |
+| `hordeHud.ts` | A8 | not started |  |
+| `input.ts` | A8 | not started |  |
+| `keys.ts` | A8 | not started |  |
+| `loop.ts` | A11 | not started |  |
+| `main.ts` | A11 | not needed | Browser bootstrap and CSS |
+| `perf.ts` | A11 | not started |  |
+| `photo.ts` | A9 | not started |  |
+| `play.ts` | A11 | partly done | Game.cs hosts play. Job 1 includes weapon motion |
+| `quality.ts` | A8 | not started |  |
+| `raccoonHud.ts` | A8 | not started |  |
+| `report.ts` | A13 | partly done | Reports.cs transports reports |
+| `saves.ts` | A8 | partly done | Store.cs handles persistence. Import browser saves once |
+| `sentry.ts` | A13 | partly done | Reports.cs transports reports |
+| `settings.ts` | A8 | not started |  |
+| `swarmCam.ts` | A9 | not started |  |
+| `taserScene.ts` | A6 | not started |  |
+| `views.ts` | A11 | partly done | Tasers.cs. Hold runover changes |
+| `voiceCommands.ts` | A10 | not started |  |
+| `watch.ts` | A9 | not started |  |
+
+### `packages/client/src/audio` · 36
+
+| File | Job | Status | Evidence or reason |
+| --- | --- | --- | --- |
+| `acoustics.ts` | A4 | not started |  |
+| `bodyFalls.ts` | A4 | not started |  |
+| `boomSound.ts` | A4 | not started |  |
+| `captionTime.ts` | A4 | not started |  |
+| `carAudio.ts` | A4 | not started |  |
+| `carRadio.ts` | A4 | not started |  |
+| `clipTape.ts` | A4 | not started |  |
+| `clips.ts` | A4 | not started |  |
+| `fallSurface.ts` | A4 | not started |  |
+| `fireSound.ts` | A4 | not started |  |
+| `fistSound.ts` | A4 | not started |  |
+| `fleetSound.ts` | A4 | not started |  |
+| `fpvSound.ts` | A4 | not started |  |
+| `ledger.ts` | A4 | not needed | Reference sound test log. Use for comparisons |
+| `lipSync.ts` | A4 | not started |  |
+| `lipWorker.ts` | A4 | not started |  |
+| `lips.ts` | A4 | not started |  |
+| `mouthTrack.ts` | A4 | not started |  |
+| `pieceMusic.ts` | A4 | not started |  |
+| `pieceSounds.ts` | A4 | not started |  |
+| `predict.ts` | A4 | not started |  |
+| `raccoonSounds.ts` | A4 | not started |  |
+| `reverb.ts` | A4 | not started |  |
+| `samples.ts` | A4 | not started |  |
+| `sceneSound.ts` | A4 | not started |  |
+| `sfx.ts` | A4 | partly done | Mixer.cs and MadeSounds.cs. Skip Web Audio setup |
+| `shiftRadio.ts` | A4 | not started |  |
+| `smallSounds.ts` | A4 | not started |  |
+| `soundZones.ts` | A3 | partly done | TownSounds.cs needs hookup and sound comparison |
+| `speech.ts` | A4 | not started |  |
+| `speechQueue.ts` | A4 | not started |  |
+| `swarmSound.ts` | A4 | not started |  |
+| `toolSounds.ts` | A4 | not started |  |
+| `voicePick.ts` | A4 | not started |  |
+| `voiceTone.ts` | A4 | not started |  |
+| `workingSet.ts` | A4 | not started |  |
+
+### `packages/client/src/camera` · 2
+
+| File | Job | Status | Evidence or reason |
+| --- | --- | --- | --- |
+| `ride.ts` | A9 | not started |  |
+| `rig.ts` | A9 | not started |  |
+
+### `packages/client/src/editor` · 4
+
+| File | Job | Status | Evidence or reason |
+| --- | --- | --- | --- |
+| `editor.ts` | A10 | not started |  |
+| `mount.ts` | A10 | not started |  |
+| `ops.ts` | A10 | not started |  |
+| `plan.ts` | A10 | not started |  |
+
+### `packages/client/src/hud` · 21
+
+| File | Job | Status | Evidence or reason |
+| --- | --- | --- | --- |
+| `crosshair.ts` | A8 | not started |  |
+| `draw.ts` | A8 | not started |  |
+| `fit.ts` | A8 | not started |  |
+| `fpvHud.ts` | A8 | not started |  |
+| `fpvMarks.ts` | A8 | not started |  |
+| `gear.ts` | A8 | not started |  |
+| `hints.ts` | A8 | not started |  |
+| `hitDir.ts` | A8 | not started |  |
+| `hud.ts` | A8 | not started |  |
+| `notebook.ts` | A8 | not started |  |
+| `objectives.ts` | A8 | not started |  |
+| `offFaces.ts` | A8 | not started |  |
+| `outline.ts` | A8 | not started |  |
+| `prompt.ts` | A8 | not started |  |
+| `quick.ts` | A8 | not started |  |
+| `scale.ts` | A8 | not started |  |
+| `shift.ts` | A8 | not started |  |
+| `swarmHud.ts` | A8 | not started |  |
+| `tutorial.ts` | A8 | not started |  |
+| `waypoint.ts` | A8 | not started |  |
+| `wheel.ts` | A8 | not started |  |
+
+### `packages/client/src/mic` · 7
+
+| File | Job | Status | Evidence or reason |
+| --- | --- | --- | --- |
+| `capture.ts` | A10 | partly done | MicUnity.cs |
+| `conversation.ts` | A10 | not started |  |
+| `intent.ts` | A10 | not started |  |
+| `listenWorker.ts` | A10 | not started |  |
+| `mic.ts` | A10 | not started |  |
+| `offline.ts` | A10 | partly done | Moonshine.cs |
+| `store.ts` | A10 | not started |  |
+
+### `packages/client/src/net` · 7
+
+| File | Job | Status | Evidence or reason |
+| --- | --- | --- | --- |
+| `coop.ts` | A10 | not started |  |
+| `lag.ts` | A10 | not started |  |
+| `lan.ts` | A10 | not started |  |
+| `sameScene.ts` | A10 | not started |  |
+| `savedSeat.ts` | A10 | not needed | Browser tab storage. Keep Unity seat recovery via A8 |
+| `voice.ts` | A10 | partly done | VoiceUnity.cs |
+| `voiceMix.ts` | A10 | not started |  |
+
+### `packages/client/src/preview` · 32
+
+| File | Job | Status | Evidence or reason |
+| --- | --- | --- | --- |
+| `bank.ts` | A11 | not needed | Browser preview tool |
+| `carHit.ts` | A11 | not needed | Browser preview tool |
+| `chunky.ts` | A11 | not needed | Browser preview tool |
+| `clothes.ts` | A11 | not needed | Browser preview tool |
+| `dog.ts` | A11 | not needed | Browser preview tool |
+| `faces.ts` | A11 | not needed | Browser preview tool |
+| `fire.ts` | A11 | not needed | Browser preview tool |
+| `fleet.ts` | A11 | not needed | Browser preview tool |
+| `fpv.ts` | A11 | not needed | Browser preview tool |
+| `fuelStop.ts` | A11 | not needed | Browser preview tool |
+| `goreTest.ts` | A11 | not needed | Browser preview tool |
+| `hands.ts` | A11 | not needed | Browser preview tool |
+| `hats.ts` | A11 | not needed | Browser preview tool |
+| `hillside.ts` | A11 | not needed | Browser preview tool |
+| `k9.ts` | A11 | not needed | Browser preview tool |
+| `k9Bake.ts` | A11 | not needed | Browser preview tool |
+| `k9Dogs.ts` | A11 | not needed | Browser preview tool |
+| `k9Film.ts` | A11 | not needed | Browser preview tool |
+| `k9Sculpt.ts` | A11 | not needed | Browser preview tool |
+| `k9Stage.ts` | A11 | not needed | Browser preview tool |
+| `medics.ts` | A11 | not needed | Browser preview tool |
+| `menuFilm.ts` | A11 | not needed | Browser preview tool |
+| `others.ts` | A11 | not needed | Browser preview tool |
+| `places.ts` | A11 | not needed | Browser preview tool |
+| `portrait.ts` | A11 | not needed | Browser preview tool |
+| `props.ts` | A11 | not needed | Browser preview tool |
+| `raccoons.ts` | A11 | not needed | Browser preview tool |
+| `seats.ts` | A11 | not needed | Browser preview tool |
+| `stage.ts` | A11 | not needed | Browser preview tool |
+| `talk.ts` | A11 | not needed | Browser preview tool |
+| `ticketStop.ts` | A11 | not needed | Browser preview tool |
+| `wardrobeLooks.ts` | A11 | not needed | Browser preview tool |
+
+### `packages/client/src/render` · 232
+
+| File | Job | Status | Evidence or reason |
+| --- | --- | --- | --- |
+| `aidScene.ts` | A6 | not started |  |
+| `ambulance.ts` | A7 | not started | Hold shared work |
+| `ambulanceShape.ts` | A7 | not started | Hold shared work |
+| `anchorKit.ts` | A7 | not started |  |
+| `animalFloor.ts` | A12 | not started |  |
+| `apron.ts` | A6 | not started |  |
+| `armClear.ts` | A6 | not started |  |
+| `assets.ts` | A11 | not started |  |
+| `attention.ts` | A6 | not started |  |
+| `bagClear.ts` | A6 | not started |  |
+| `bankKit.ts` | A7 | not started |  |
+| `bankRoom.ts` | A7 | not started |  |
+| `batch.ts` | A11 | not started |  |
+| `bloodSplats.ts` | A6 | partly done | GroundEffects.cs |
+| `bloodTrail.ts` | A6 | partly done | GroundEffects.cs |
+| `bodyActing.ts` | A6 | partly done | Stride.cs |
+| `bodyFit.ts` | A6 | not started |  |
+| `bodyLight.ts` | A6 | not started |  |
+| `bodyShape.ts` | A6 | not started |  |
+| `bodycamPass.ts` | A9 | partly done | LensFeature.cs |
+| `boomFx.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
+| `brawlKit.ts` | A6 | not started |  |
+| `brotherKit.ts` | A7 | not started |  |
+| `buildingDress.ts` | A7 | not started |  |
+| `camOff.ts` | A9 | partly done | CamOffMotion.cs outside Job 1 |
+| `car.ts` | A7 | not started | Hold shared work |
+| `carInterior.ts` | A7 | not started |  |
+| `carKit.ts` | A7 | not started | Hold shared work |
+| `carLivery.ts` | A7 | not started |  |
+| `carMotion.ts` | A7 | partly done | Cars.cs. Hold suspension and wheels |
+| `carPanes.ts` | A2 | not started |  |
+| `carShapes.ts` | A7 | not started |  |
+| `carViews.ts` | A7 | partly done | Cars.cs. Hold suspension and wheels |
+| `carryKit.ts` | A6 | not started |  |
+| `casings.ts` | A2 | partly done | SmallEffects.cs |
+| `ceilings.ts` | A7 | not started |  |
+| `character.ts` | A6 | not started |  |
+| `chips.ts` | A2 | partly done | Flecks.cs handles debris. Hold shared host |
+| `civicKit.ts` | A7 | not started |  |
+| `civilianTrim.ts` | A6 | not started |  |
+| `clods.ts` | A7 | not started |  |
+| `clothHoles.ts` | A2 | not started |  |
+| `courtKit.ts` | A7 | not started |  |
+| `crashFx.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
+| `crashKit.ts` | A7 | not started |  |
+| `cuffKit.ts` | A6 | not started |  |
+| `dashStuff.ts` | A7 | not started |  |
+| `dataCenterPlace.ts` | A7 | not started |  |
+| `dayLook.ts` | A7 | not started |  |
+| `dents.ts` | A2 | partly done | Crumple.cs covers some panels |
+| `diaperKit.ts` | A6 | not started |  |
+| `dogCarry.ts` | A12 | not started |  |
+| `dogDrool.ts` | A12 | not started |  |
+| `dogFall.ts` | A12 | partly done | AnimalMotion.cs |
+| `dogView.ts` | A12 | partly done | AnimalMotion.cs |
+| `donutKit.ts` | A7 | not started |  |
+| `doorOff.ts` | A7 | partly done | Job 1 · Doors.cs |
+| `dyeSmoke.ts` | A5 | not started |  |
+| `edgeKit.ts` | A7 | not started |  |
+| `elsewhere.ts` | A7 | not started | Hold shared work |
+| `expression.ts` | A6 | not started |  |
+| `expressionStyles.ts` | A6 | not started |  |
+| `fabricFlecks.ts` | A6 | not started |  |
+| `faceActing.ts` | A6 | partly done | FaceMotion.cs |
+| `faceBend.ts` | A6 | not started |  |
+| `faceDraw.ts` | A6 | not started |  |
+| `faceKit.ts` | A6 | not started |  |
+| `faceRig.ts` | A6 | partly done | FaceMotion.cs |
+| `faceTorn.ts` | A6 | Claude Code owns it | Pepper spray or torn flesh |
+| `fireCrewKit.ts` | A6 | not started |  |
+| `fireDepartment.ts` | A7 | not started |  |
+| `fireEngine.ts` | A7 | not started | Hold shared work |
+| `fireEngineShape.ts` | A7 | not started | Hold shared work |
+| `fireKit.ts` | A7 | not started |  |
+| `fireTrail.ts` | A5 | not started |  |
+| `fireWaysView.ts` | A5 | not started |  |
+| `flames.ts` | A5 | partly done | Billows.cs. Hold shared host |
+| `fleetDrone.ts` | A14 | partly done | Job 1 · Drones.cs |
+| `flop.ts` | A12 | partly done | AnimalMotion.cs |
+| `flopMeets.ts` | A12 | not started |  |
+| `foldArms.ts` | A6 | partly done | Grip.cs |
+| `footwell.ts` | A7 | not started |  |
+| `fpvDrone.ts` | A14 | partly done | Job 1 · Drones.cs |
+| `fpvPilot.ts` | A6 | not started |  |
+| `fuelPlace.ts` | A7 | not started |  |
+| `gaze.ts` | A6 | not started |  |
+| `gestureKeys.ts` | A6 | not started |  |
+| `gestures.ts` | A6 | not started |  |
+| `gore.ts` | A6 | partly done | GroundEffects.cs |
+| `goreStyle.ts` | A6 | not started |  |
+| `grips.ts` | A6 | not started |  |
+| `groundKit.ts` | A7 | not started | Hold shared work |
+| `groundLimbs.ts` | A6 | partly done | GroundEffects.cs |
+| `handClearance.ts` | A6 | not started |  |
+| `handGrips.ts` | A6 | not started |  |
+| `handMath.ts` | A6 | not started |  |
+| `handMotion.ts` | A6 | partly done | Job 1 · Viewmodel.cs |
+| `handPoses.ts` | A6 | not started |  |
+| `handProps.ts` | A6 | not started |  |
+| `handPunch.ts` | A6 | not started |  |
+| `handRig.ts` | A6 | not started |  |
+| `handSculpt.ts` | A6 | not started |  |
+| `handSleeve.ts` | A6 | not started |  |
+| `handSway.ts` | A6 | partly done | Job 1 · Viewmodel.cs |
+| `heldExtinguisher.ts` | A6 | not started |  |
+| `heldMotion.ts` | A6 | partly done | Job 1 · Viewmodel.cs |
+| `heldNozzle.ts` | A6 | not started |  |
+| `hillFeet.ts` | A6 | partly done | Stride.cs |
+| `hillPlace.ts` | A7 | not started |  |
+| `hitStars.ts` | A2 | not started |  |
+| `holds.ts` | A6 | partly done | Grip.cs |
+| `homeKit.ts` | A7 | not started |  |
+| `houseKit.ts` | A7 | not started |  |
+| `humanDetail.ts` | A6 | not started |  |
+| `humanView.ts` | A6 | partly done | Falls.cs |
+| `impactArt.ts` | A2 | not started |  |
+| `impactBounds.ts` | A2 | not started |  |
+| `impacts.ts` | A2 | partly done | Flecks.cs handles debris. Hold shared host |
+| `interiorClutter.ts` | A7 | not started |  |
+| `interiorView.ts` | A7 | not started |  |
+| `itemModels.ts` | A6 | not started |  |
+| `jailKit.ts` | A7 | not started |  |
+| `k9Motion.ts` | A12 | partly done | AnimalMotion.cs |
+| `lensDrops.ts` | A1 | not started | Blood on lens. Test live and replay |
+| `levelView.ts` | A7 | partly done | Job 1 · Doors.cs |
+| `libraryPlace.ts` | A7 | not started |  |
+| `life.ts` | A6 | partly done | Stride.cs, Balance.cs and Tasers.cs |
+| `liftCrew.ts` | A6 | not started |  |
+| `lights.ts` | A7 | not started |  |
+| `liquid.ts` | A6 | partly done | GroundEffects.cs |
+| `longGunModel.ts` | A6 | not started |  |
+| `lumps.ts` | A6 | Claude Code owns it | Pepper spray or torn flesh |
+| `marketKit.ts` | A7 | not started |  |
+| `materials.ts` | A11 | not started |  |
+| `medicKit.ts` | A6 | not started |  |
+| `messView.ts` | A7 | partly done | Breakables.cs |
+| `moves.ts` | A6 | partly done | Balance.cs |
+| `netCloth.ts` | A14 | partly done | Job 1 · Drones.cs |
+| `noPop.ts` | A6 | not started |  |
+| `offFloor.ts` | A6 | not started |  |
+| `offWalls.ts` | A6 | not started |  |
+| `officerActs.ts` | A6 | not started |  |
+| `officerLooks.ts` | A6 | not started |  |
+| `otherPeople.ts` | A6 | not started | Hold shared work |
+| `outfitKit.ts` | A6 | not started |  |
+| `paperwork.ts` | A6 | not started |  |
+| `parkKit.ts` | A7 | not started |  |
+| `partKit.ts` | A7 | not started |  |
+| `pelletStreaks.ts` | A2 | not started |  |
+| `pellets.ts` | A2 | not started |  |
+| `personHands.ts` | A6 | not started |  |
+| `plazaKit.ts` | A7 | not started |  |
+| `plazaPlace.ts` | A7 | not started |  |
+| `pondKit.ts` | A7 | not started |  |
+| `pumpCallKit.ts` | A7 | not started |  |
+| `pumpKit.ts` | A7 | not started |  |
+| `quikFuelKit.ts` | A7 | not started |  |
+| `raccoonMesh.ts` | A12 | not started |  |
+| `raccoonPlace.ts` | A7 | not started |  |
+| `raccoonRig.ts` | A12 | partly done | AnimalMotion.cs |
+| `raccoonView.ts` | A12 | partly done | AnimalMotion.cs |
+| `raccoonWorker.ts` | A12 | not started |  |
+| `railKit.ts` | A7 | not started |  |
+| `rain.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
+| `ramFx.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
+| `renderer.ts` | A11 | partly done | Stage.cs draws the scene |
+| `roadworkView.ts` | A7 | not started |  |
+| `robberyKit.ts` | A7 | not started |  |
+| `roomDress.ts` | A7 | not started |  |
+| `roomKit.ts` | A7 | not started |  |
+| `sceneProps.ts` | A7 | not started |  |
+| `sculpt.ts` | A6 | not started |  |
+| `secondHand.ts` | A6 | not started |  |
+| `setKit.ts` | A7 | not started |  |
+| `setOddball.ts` | A7 | not started |  |
+| `shopDress.ts` | A7 | not started |  |
+| `shopKit.ts` | A7 | not started |  |
+| `signKit.ts` | A7 | not started |  |
+| `skiMask.ts` | A6 | not started |  |
+| `skidMarks.ts` | A7 | partly done | SmallEffects.cs. Hold shared work |
+| `skirt.ts` | A6 | not started |  |
+| `sky.ts` | A7 | not started |  |
+| `slumpKit.ts` | A6 | not started |  |
+| `smokeEye.ts` | A5 | not started |  |
+| `smokePuffs.ts` | A5 | partly done | SmallEffects.cs |
+| `smokes.ts` | A5 | not started |  |
+| `spareLamps.ts` | A7 | not started |  |
+| `spikeStrip.ts` | A7 | not started |  |
+| `sprayMist.ts` | A6 | Claude Code owns it | Pepper spray or torn flesh |
+| `sprayModel.ts` | A6 | not started |  |
+| `stationEast.ts` | A7 | not started |  |
+| `stationKit.ts` | A7 | not started |  |
+| `stationLot.ts` | A7 | not started |  |
+| `stationParts.ts` | A7 | not started |  |
+| `stationWest.ts` | A7 | not started |  |
+| `steps.ts` | A6 | partly done | Stride.cs |
+| `stillCars.ts` | A7 | not started |  |
+| `streetBuilt.ts` | A7 | not started |  |
+| `streetKit.ts` | A7 | not started |  |
+| `streetProps.ts` | A7 | not started |  |
+| `stump.ts` | A6 | partly done | GroundEffects.cs |
+| `style.ts` | A7 | not started |  |
+| `suvShape.ts` | A7 | not started | Hold shared work |
+| `swarmView.ts` | A14 | partly done | Job 1 · Drones.cs |
+| `swell.ts` | A6 | not started |  |
+| `taserModel.ts` | A6 | not started |  |
+| `taserWires.ts` | A6 | partly done | Tasers.cs |
+| `terrain.ts` | A7 | not started | Hold shared work |
+| `thirdTimeKit.ts` | A7 | not started |  |
+| `ticketPlace.ts` | A7 | not started |  |
+| `timeOfDay.ts` | A7 | not started |  |
+| `townStreets.ts` | A7 | not started |  |
+| `trailerKit.ts` | A7 | not started |  |
+| `truckShape.ts` | A7 | not started |  |
+| `tumbleCam.ts` | A9 | Claude Code owns it | Runover camera |
+| `tyreSmoke.ts` | A5 | partly done | SmallEffects.cs |
+| `underfoot.ts` | A6 | not started |  |
+| `unseen.ts` | A11 | not started |  |
+| `viewPass.ts` | A11 | not needed | TS handoff only. Retire in X1 |
+| `viewmodel.ts` | A6 | partly done | Job 1 · Viewmodel.cs |
+| `visualAudit.ts` | A13 | not needed | Reference pose inspection tool |
+| `wallShape.ts` | A7 | not started |  |
+| `warmKit.ts` | A7 | not started |  |
+| `waterCuts.ts` | A1 | not started |  |
+| `weaponModels.ts` | A6 | not started |  |
+| `wheels.ts` | A7 | Claude Code owns it | Wheel work |
+| `workTrucks.ts` | A7 | not started |  |
+| `worldDetail.ts` | A7 | not started | Hold shared work |
+| `worldLongGuns.ts` | A6 | not started |  |
+| `worldTex.ts` | A7 | not started |  |
+| `worldTools.ts` | A6 | not started |  |
+| `yardKit.ts` | A7 | not started |  |
+
+### `packages/client/src/render/sculpt` · 15
+
+| File | Job | Status | Evidence or reason |
+| --- | --- | --- | --- |
+| `ahead.ts` | A6 | not started |  |
+| `anatomy.ts` | A6 | not started |  |
+| `bigHead.ts` | A6 | not started |  |
+| `body.ts` | A6 | not started |  |
+| `carve.ts` | A6 | not started |  |
+| `clothDetail.ts` | A6 | not started |  |
+| `dots.ts` | A6 | not started |  |
+| `edges.ts` | A6 | not started |  |
+| `fabric.ts` | A6 | not started |  |
+| `hatLine.ts` | A6 | not started |  |
+| `mesher.ts` | A6 | not started |  |
+| `paint.ts` | A6 | not started |  |
+| `palette.ts` | A6 | not started |  |
+| `sdf.ts` | A6 | not started |  |
+| `shapeWorker.ts` | A6 | not started |  |
+
+### `packages/client/src/render/water` · 3
+
+| File | Job | Status | Evidence or reason |
+| --- | --- | --- | --- |
+| `waterDrops.ts` | A1 | partly done | Billows.cs water step. Hold shared host |
+| `waterGrid.ts` | A1 | not started |  |
+| `waterSurface.ts` | A1 | not started |  |
+
+### `packages/client/src/ui` · 36
+
+| File | Job | Status | Evidence or reason |
+| --- | --- | --- | --- |
+| `actScene.ts` | A8 | not started |  |
+| `backdrop.ts` | A8 | not started |  |
+| `career.ts` | A8 | not started |  |
+| `cases.ts` | A8 | not started |  |
+| `clipUi.ts` | A8 | not started |  |
+| `code4Toast.ts` | A8 | not started |  |
+| `community.ts` | A8 | not started |  |
+| `coopHud.ts` | A8 | not started |  |
+| `coopOnline.ts` | A8 | not started |  |
+| `coopPanel.ts` | A8 | not started |  |
+| `credits.ts` | A8 | not started |  |
+| `daily.ts` | A8 | not started |  |
+| `devTools.ts` | A8 | not started |  |
+| `dom.ts` | A8 | not needed | DOM helpers. Retain time display in UI |
+| `keysUi.ts` | A8 | not started |  |
+| `lagPanel.ts` | A8 | not started |  |
+| `makeWay.ts` | A8 | not started |  |
+| `menu.ts` | A8 | not started |  |
+| `micUi.ts` | A8 | not started |  |
+| `news.ts` | A8 | not started |  |
+| `pause.ts` | A8 | not started |  |
+| `questions.ts` | A8 | not started |  |
+| `rateCalls.ts` | A8 | not started |  |
+| `realCalls.ts` | A8 | not started |  |
+| `realSources.ts` | A8 | not started |  |
+| `review.ts` | A8 | not started |  |
+| `saveTools.ts` | A8 | not started |  |
+| `searchToast.ts` | A8 | not started |  |
+| `secrets.ts` | A8 | not started |  |
+| `shiftReport.ts` | A8 | not started |  |
+| `tomorrow.ts` | A8 | not started |  |
+| `uiScale.ts` | A8 | not started | Keep automatic text size. Skip CSS layout |
+| `videoControls.ts` | A8 | not started |  |
+| `voiceUi.ts` | A8 | not started |  |
+| `welcome.ts` | A8 | not started |  |
+| `xp.ts` | A8 | not started |  |
+
+### `packages/client/src/video` · 17
+
+| File | Job | Status | Evidence or reason |
+| --- | --- | --- | --- |
+| `bulletCam.ts` | A9 | not started |  |
+| `chestReplay.ts` | A9 | not started |  |
+| `clipCards.ts` | A9 | not started |  |
+| `clipEncoder.ts` | A9 | not needed | Browser export. Keep Unity film export |
+| `clipFormat.ts` | A9 | not started |  |
+| `cutaway.ts` | A9 | not started |  |
+| `dogCam.ts` | A9 | not started |  |
+| `export.ts` | A9 | not started |  |
+| `fixedCams.ts` | A9 | not started |  |
+| `frames.ts` | A9 | not started |  |
+| `heardLines.ts` | A9 | not started |  |
+| `overlay.ts` | A9 | not started |  |
+| `player.ts` | A9 | not started |  |
+| `replayLens.ts` | A9 | partly done | ReplayCamera.cs |
+| `replayVoices.ts` | A9 | not started |  |
+| `vertical.ts` | A9 | not started |  |
+| `webm.ts` | A9 | not needed | Browser export. Keep Unity film export |
+
+### `packages/unity/bridge` · 39
+
+| File | Job | Status | Evidence or reason |
+| --- | --- | --- | --- |
+| `balance.ts` | A6 | partly done | Balance.cs |
+| `billows.ts` | A1 | Claude Code owns it | Billows host spans A1 and A5 |
+| `carPieces.ts` | A7 | Claude Code owns it | Vehicle overlap |
+| `cars.ts` | A7 | Claude Code owns it | Vehicle overlap |
+| `clip.ts` | A9 | partly done | Clips.cs |
+| `clipping.ts` | A6 | not started |  |
+| `counters.ts` | A8 | not started |  |
+| `crumple.ts` | A7 | Claude Code owns it | Vehicle overlap |
+| `entry.ts` | B11 | not started | Replace TS step inside Rules.cs |
+| `faceMotion.ts` | A6 | partly done | FaceMotion.cs |
+| `faces.ts` | A9 | partly done | Hud.hlsl handles replay blur |
+| `flecks.ts` | A2 | Claude Code owns it | Flecks host |
+| `game.ts` | A11 | partly done | Game.cs still invokes TS |
+| `grip.ts` | A6 | partly done | Grip.cs |
+| `hud.ts` | A8 | partly done | HudUnity.cs |
+| `limp.ts` | A6 | Claude Code owns it | Runovers |
+| `line.ts` | A10 | partly done | Sockets.cs |
+| `lips.ts` | A4 | not started | Replace separate lip engine |
+| `mic.ts` | A10 | partly done | MicUnity.cs |
+| `net.ts` | A10 | partly done | NetUnity.cs |
+| `page.ts` | X1 | not needed | Browser or engine shim. Retire after consumers |
+| `parcel.ts` | X1 | not needed | Browser or engine shim. Retire after consumers |
+| `places.ts` | A11 | not started | Replace work before retiring worker engine |
+| `play.ts` | A11 | partly done | Game.cs still invokes TS |
+| `record.ts` | A9 | partly done | Tapes.cs |
+| `renderer.ts` | A11 | partly done | Stage.cs |
+| `replayCamera.ts` | A9 | partly done | ReplayCamera.cs |
+| `sentry.ts` | A13 | partly done | Reports.cs |
+| `side.ts` | A11 | not started | Replace work before retiring worker engine |
+| `sideWork.ts` | A11 | not started | Replace work before retiring worker engine |
+| `sound.ts` | A4 | not needed | Web Audio emulation. Keep SoundUnity.cs output |
+| `stage.ts` | A11 | partly done | Stage.cs |
+| `store.ts` | A8 | partly done | StoreUnity.cs. Preserve co-op recovery across restarts |
+| `sums.ts` | B1 | partly done | V8.cs |
+| `tug.ts` | A6 | Claude Code owns it | Grab. Tug.cs exists |
+| `video.ts` | A9 | partly done | VideoUnity.cs |
+| `videoBar.ts` | A9 | not started |  |
+| `voice.ts` | A10 | partly done | VoiceUnity.cs |
+| `web.ts` | X1 | not needed | Browser or engine shim. Retire after consumers |
+
+### `packages/unity/bridge/ui` · 8
+
+| File | Job | Status | Evidence or reason |
+| --- | --- | --- | --- |
+| `around.ts` | A8 | partly done | MenuSheet.cs handles clipboard and files |
+| `body.ts` | X1 | not needed | Browser or engine shim. Retire after consumers |
+| `css.ts` | X1 | not needed | Browser or engine shim. Retire after consumers |
+| `dom.ts` | X1 | not needed | Browser or engine shim. Retire after consumers |
+| `layout.ts` | X1 | not needed | Browser or engine shim. Retire after consumers |
+| `paint.ts` | A8 | partly done | Painter.cs |
+| `the-page.d.ts` | X1 | not needed | Browser or engine shim. Retire after consumers |
+| `window.ts` | X1 | not needed | Browser or engine shim. Retire after consumers |
+
+## Branch-only paths
+
+Outside the starting totals. Recount if brought into the combined tree. The source column identifies a branch where the path appeared.
+
+| Path | Job | Status | Reason or dependency | Source |
+| --- | --- | --- | --- | --- |
+| `packages/client/src/preview/picks/chaos.ts` | A11 | not needed | Browser preview tool | `claude/project-thread-q4e4n4` |
+| `packages/client/src/preview/picks/crews.ts` | A11 | not needed | Browser preview tool | `claude/project-thread-q4e4n4` |
+| `packages/client/src/preview/picks/drive.ts` | A11 | not needed | Browser preview tool | `claude/project-thread-q4e4n4` |
+| `packages/client/src/preview/picks/falls.ts` | A11 | not needed | Browser preview tool | `claude/project-thread-q4e4n4` |
+| `packages/client/src/preview/picks/fights.ts` | A11 | not needed | Browser preview tool | `claude/project-thread-q4e4n4` |
+| `packages/client/src/preview/picks/index.ts` | A11 | not needed | Browser preview tool | `claude/project-thread-q4e4n4` |
+| `packages/client/src/preview/picks/kit.ts` | A11 | not needed | Browser preview tool | `claude/project-thread-q4e4n4` |
+| `packages/client/src/preview/picks/people.ts` | A11 | not needed | Browser preview tool | `claude/project-thread-q4e4n4` |
+| `packages/client/src/preview/picks/promo.ts` | A11 | not needed | Browser preview tool | `claude/project-thread-q4e4n4` |
+| `packages/client/src/preview/picks/rooms.ts` | A11 | not needed | Browser preview tool | `claude/project-thread-q4e4n4` |
+| `packages/client/src/preview/picks/town.ts` | A11 | not needed | Browser preview tool | `claude/project-thread-q4e4n4` |
+| `packages/client/src/preview/picks/townProps.ts` | A11 | not needed | Browser preview tool | `claude/project-thread-q4e4n4` |
+| `packages/client/src/preview/tl80.ts` | A11 | not needed | Browser preview tool | `claude/project-thread-yh19rp` |
+| `packages/client/src/render/tl80Truck.ts` | A7 | not started | Truck model on a separate branch | `claude/project-thread-yh19rp` |
+| `packages/unity/bridge/carWheels.ts` | A7 | Claude Code owns it | Wheel work | `claude/unity-car-wheels` |

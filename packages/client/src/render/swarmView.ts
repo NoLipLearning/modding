@@ -1,3 +1,4 @@
+import { dronePass as native } from './netCloth';
 import * as THREE from 'three';
 import type { SimEvent, Vec3 } from '@ci/shared';
 import { SWARM_STRIDE, type SwarmFrame } from '@ci/sim';
@@ -204,35 +205,57 @@ export function createSwarmView(scene: THREE.Scene): SwarmView {
       const step = dt < 0 || dt > 1 ? 0 : dt;
       for (const m of all) m.count = 0;
       for (let i = 0; i < f.list.length; i += SWARM_STRIDE) {
-        const [id, kind, x, y, z, vx, vy, vz, st] = f.list.slice(i, i + 9) as [
-          number,
-          number,
-          number,
-          number,
-          number,
-          number,
-          number,
-          number,
-          number,
-        ];
+        const id = f.list[i + 0]!;
+        const kind = f.list[i + 1]!;
+        const x = f.list[i + 2]!;
+        const y = f.list[i + 3]!;
+        const z = f.list[i + 4]!;
+        const vx = f.list[i + 5]!;
+        const vy = f.list[i + 6]!;
+        const vz = f.list[i + 7]!;
+        const st = f.list[i + 8]!;
         if (bodies[kind]!.count >= MAX) continue;
-        const flat = Math.hypot(vx, vz);
-        const speed = Math.hypot(flat, vy);
-        const b = banks.get(id) ?? { yaw: Math.atan2(-vx, -vz), roll: 0 };
-        if (flat > 1) {
-          const to = Math.atan2(-vx, -vz);
-          const d = Math.atan2(Math.sin(to - b.yaw), Math.cos(to - b.yaw));
-          const turn = d * Math.min(1, step * 9);
-          b.yaw += turn;
-          b.roll += (Math.max(-1.1, Math.min(1.1, d * 1.6)) - b.roll) * Math.min(1, step * 8);
+        let speed: number;
+        const bank = banks.get(id) ?? { yaw: Math.atan2(-vx, -vz), roll: 0 };
+        if (native) {
+          const b = native.data;
+          b[0] = vx;
+          b[1] = vy;
+          b[2] = vz;
+          b[3] = bank.yaw;
+          b[4] = bank.roll;
+          b[5] = (Math.round(t * 30) - Math.round((t - step) * 30)) / 30;
+          b[6] = t;
+          b[7] = id;
+          b[8] = +(st === DIVE);
+          b[9] = +(st === FALL);
+          b[10] = kind;
+          native.run(3, 11, 6);
+          bank.yaw = b[0]!;
+          bank.roll = b[1]!;
+          speed = b[2]!;
+          eu.set(b[3], b[4], b[5]);
+          banks.set(id, bank);
+          p.set(x, y, z);
+        } else {
+          const flat = Math.hypot(vx, vz);
+          speed = Math.hypot(flat, vy);
+          const b = bank;
+          if (flat > 1) {
+            const to = Math.atan2(-vx, -vz);
+            const d = Math.atan2(Math.sin(to - b.yaw), Math.cos(to - b.yaw));
+            const turn = d * Math.min(1, step * 9);
+            b.yaw += turn;
+            b.roll += (Math.max(-1.1, Math.min(1.1, d * 1.6)) - b.roll) * Math.min(1, step * 8);
+          }
+          banks.set(id, b);
+          let nose = -Math.min(0.75, flat / 32);
+          if (st === DIVE) nose = Math.atan2(vy, flat);
+          p.set(x, y, z);
+          if (st === FALL) eu.set(t * 5 + id, t * 13 + id, Math.sin(t * 4 + id));
+          else if (kind === 3) eu.set(t * 1.7 + id, t * 2.3, 0);
+          else eu.set(nose, b.yaw, b.roll);
         }
-        banks.set(id, b);
-        let nose = -Math.min(0.75, flat / 32);
-        if (st === DIVE) nose = Math.atan2(vy, flat);
-        p.set(x, y, z);
-        if (st === FALL) eu.set(t * 5 + id, t * 13 + id, Math.sin(t * 4 + id));
-        else if (kind === 3) eu.set(t * 1.7 + id, t * 2.3, 0);
-        else eu.set(nose, b.yaw, b.roll);
         q.setFromEuler(eu);
         s.set(1, 1, 1);
         put(bodies[kind]!);
