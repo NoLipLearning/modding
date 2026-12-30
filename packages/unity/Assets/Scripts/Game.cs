@@ -14,8 +14,9 @@ namespace PaidLeave
 {
     /// The browser game itself (bridge/game.ts) inside Unity. It decides everything; Unity draws, plays the sound and
     /// listens to the mouse and keys.
-    public sealed class Game : MonoBehaviour
+    public sealed partial class Game : MonoBehaviour
     {
+        static partial void AttachDrones(ref ViewPass pass);
         /// How large the picture is; a film without a window has no screen to ask.
         public static Vector2Int Size => filming ? new(1280, 720) : new(Screen.width, Screen.height);
         static bool filming;
@@ -114,6 +115,9 @@ namespace PaidLeave
             // --old-flecks: chips and dust as the browser game draws them, to compare; --old-billows: only smoke, fire, water and the flame out of a gun; --old-flash: only that flame.
             if (!args.Contains("--old-flecks")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("flecks", flecks = new FlecksUnity(paint, !args.Contains("--old-billows"), !args.Contains("--old-flash")));
             if (!args.Contains("--old-breakables")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("breakables", new Breakables());
+            ViewPass dronesPass = null;
+            if (!args.Contains("--old-drones")) AttachDrones(ref dronesPass);
+            if (dronesPass != null) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("drones", dronesPass);
             if (!args.Contains("--old-faces")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("faceMotion", new FaceHost());
             ear = new Listener(alone ? new MicHum(double.Parse(Arg("--hum") ?? "440")) : new MicUnity(), Path.Combine(Rules.Files, "listener"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("mic", ear);
