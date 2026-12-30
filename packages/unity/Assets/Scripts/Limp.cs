@@ -52,10 +52,10 @@ namespace PaidLeave
         double spent, worst;
         int steps, pictures;
         float knee0, knee1;
-        int thrown;
+        int thrown, close;
         float behind;
         double made;
-        public string Told => $"LIMP {pictures} pictures, {steps} steps, {(pictures > 0 ? spent / pictures : 0):0.000} ms a picture, worst {worst:0.00}; knee {knee0:0} to {knee1:0}; thrown {thrown}, making one at worst {made:0.00} ms, hips at most {behind * 100:0} cm from the rules'";
+        public string Told => $"LIMP {pictures} pictures, {steps} steps, {(pictures > 0 ? spent / pictures : 0):0.000} ms a picture, worst {worst:0.00}; knee {knee0:0} to {knee1:0}; thrown {thrown}, making one at worst {made:0.00} ms, hips at most {behind * 100:0} cm from the rules'; {close} of {things.Count} things close by";
 
         public Limp()
         {
@@ -149,6 +149,22 @@ namespace PaidLeave
             }
             r.Sleep();
             things.Add(x);
+        }
+
+        /// Only what stands close enough to be knocked takes part: the patrol map has a whole town of tables and mugs.
+        void Near(Vector3 him)
+        {
+            close = 0;
+            foreach (var x in things)
+            {
+                var o = x.body.gameObject;
+                var yes = (x.body.transform.position - him).sqrMagnitude < 20 * 20;
+                foreach (var m in bodies.Values) yes |= (x.body.transform.position - m.hips.body.position).sqrMagnitude < 20 * 20;
+                if (yes) close++;
+                if (yes == o.activeSelf) continue;
+                o.SetActive(yes);
+                if (yes) x.body.Sleep();
+            }
         }
 
         void Clear()
@@ -298,6 +314,7 @@ namespace PaidLeave
             Free(who);
             var f = Read(nowIs);
             var g = Read(wasThere);
+            Near(V(f, Pelvis * 3));
             p = new Vector3[15];
             v = new Vector3[15];
             for (var i = 0; i < 15; i++) (p[i], v[i]) = (V(f, i * 3), Vector3.ClampMagnitude((V(f, i * 3) - V(g, i * 3)) / (float)dt, most));
@@ -548,7 +565,7 @@ namespace PaidLeave
                     c.body.MovePosition(Vector3.Lerp(c.body.position, c.to, 1f / (Steps - n)));
                     c.body.MoveRotation(Quaternion.Slerp(c.body.rotation, c.turn, 1f / (Steps - n)));
                 }
-                foreach (var x in things) if (x.stays) Spring(x);
+                foreach (var x in things) if (x.stays && x.body.gameObject.activeSelf) Spring(x);
                 if (gun) Lead();
                 physics.Simulate(Tick);
                 steps++;

@@ -22,8 +22,8 @@
     const own = Object.getPrototypeOf(c).updateMatrixWorld;
     c.updateMatrixWorld = function (force) {
       const kept = [this.position.clone(), this.quaternion.clone()];
-      this.position.set(at.x - 6.4, 1.9, at.z - 2.2);
-      this.lookAt(at.x, 0.9, at.z - 2.2);
+      this.position.set(at.x - 7.5, 3.4, at.z - 5);
+      this.lookAt(at.x, 0.6, at.z - 5);
       own.call(this, force);
       this.position.copy(kept[0]);
       this.quaternion.copy(kept[1]);
