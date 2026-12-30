@@ -45,6 +45,8 @@ const OMEGA = [
   9, // hipRx
   9, // kneeR
 ];
+import { viewPass as stridePass } from './viewPass';
+const stride = stridePass('stride', 512);
 const N = OMEGA.length;
 /** A body that has locked up snaps to the pose: no easing about. */
 const LOCKED = 38;
@@ -258,24 +260,45 @@ export function createLife(seed: number) {
       // not a plain Euler step, which went unstable (arms whipping about) when a frame covered a lot
       // of time: the replay at 4x speed, or a slow frame.
       const locked = f.tased !== undefined && f.tased < TASED.cycle;
-      for (let i = 0; i < N; i++) {
-        const w = locked ? LOCKED : OMEGA[i]!;
-        const now = pose[i] ?? 0;
-        if (dt > 0) {
-          const v = (now - goal[i]!) / dt;
-          const move = dt < 0.1 && Math.abs(v) < TOO_FAST ? v : 0;
-          pace[i]! += (move - pace[i]!) * (1 - Math.exp(-45 * dt));
-          goal[i] = now;
+      if (stride) {
+        const a = stride.data;
+        a.set([N, dt, TOO_FAST, AHEAD]);
+        for (let i = 0; i < N; i++) {
+          const j = 4 + i * 6;
+          a[j] = locked ? LOCKED : OMEGA[i]!;
+          a[j + 1] = pose[i] ?? 0;
+          a[j + 2] = goal[i]!;
+          a[j + 3] = pace[i]!;
+          a[j + 4] = pos[i]!;
+          a[j + 5] = vel[i]!;
         }
-        const target = now + (AHEAD * 2 * pace[i]!) / w;
-        const x = pos[i]! - target;
-        const v = vel[i]!;
-        const e = Math.exp(-w * dt);
-        const j = v + w * x;
-        pos[i] = target + (x + j * dt) * e;
-        vel[i] = (v - w * j * dt) * e;
-        out[i] = pos[i]!;
-      }
+        stride.run(0, 4 + 6 * N, 4 + 6 * N);
+        for (let i = 0; i < N; i++) {
+          const j = 4 + i * 6;
+          goal[i] = a[j + 2]!;
+          pace[i] = a[j + 3]!;
+          out[i] = pos[i] = a[j + 4]!;
+          vel[i] = a[j + 5]!;
+        }
+      } else
+        for (let i = 0; i < N; i++) {
+          const w = locked ? LOCKED : OMEGA[i]!;
+          const now = pose[i] ?? 0;
+          if (dt > 0) {
+            const v = (now - goal[i]!) / dt;
+            const move = dt < 0.1 && Math.abs(v) < TOO_FAST ? v : 0;
+            pace[i]! += (move - pace[i]!) * (1 - Math.exp(-45 * dt));
+            goal[i] = now;
+          }
+          const target = now + (AHEAD * 2 * pace[i]!) / w;
+          const x = pos[i]! - target;
+          const v = vel[i]!;
+          const e = Math.exp(-w * dt);
+          const j = v + w * x;
+          pos[i] = target + (x + j * dt) * e;
+          vel[i] = (v - w * j * dt) * e;
+          out[i] = pos[i]!;
+        }
 
       // The stride: a phase that goes round with the ground covered. The legs themselves are `steps.ts`.
       gait.speed = speed;
