@@ -1,3 +1,5 @@
+import { viewPass } from './viewPass';
+const stride = viewPass('stride', 512);
 /**
  * Feet that stand on the ground. A foot that is down stays exactly where it landed, whatever the body
  * above it does; the leg bends to reach it. Then it lifts, swings through and lands where the body is
@@ -377,6 +379,27 @@ export function createSteps() {
       const goal = feet.map((f, i) => {
         const wx = (f.x - rx) / BODY_SCALE;
         const wz = (f.z - rz) / BODY_SCALE;
+        if (stride) {
+          const fy = wrapAngle(f.yaw - yaw);
+          stride.data.set([
+            wx,
+            wz,
+            cy,
+            sy,
+            f.pitch,
+            fy,
+            f.s,
+            going,
+            g.run,
+            g.limp?.includes(i ? 'R' : 'L') ? 0.5 : 1,
+            ANKLE_H,
+            BALL,
+            HEEL,
+            TIP,
+          ]);
+          const d = stride.run(1, 14, 3);
+          return { x: d[0]!, y: d[1]!, z: d[2]!, fy };
+        }
         const [h, z] = ankleOver(f.pitch);
         const fy = wrapAngle(f.yaw - yaw);
         const arc = f.s >= 0 ? Math.sin(Math.PI * Math.pow(f.s, 0.8)) : 0;
@@ -453,10 +476,12 @@ export function createSteps() {
             .multiplyScalar(sure)
             .addScaledVector(_side, 1 - sure)
             .normalize();
+          if (stride) stride.data.set([len, THIGH, SHIN]);
+          const angles = stride?.run(2, 3, 2);
           const cosHip = (len * len + THIGH * THIGH - SHIN * SHIN) / (2 * len * THIGH);
           const cosKnee = (len * len - THIGH * THIGH - SHIN * SHIN) / (2 * THIGH * SHIN);
-          const hipTurn = Math.acos(Math.max(-1, Math.min(1, cosHip)));
-          const bend = Math.acos(Math.max(-1, Math.min(1, cosKnee)));
+          const hipTurn = angles?.[0] ?? Math.acos(Math.max(-1, Math.min(1, cosHip)));
+          const bend = angles?.[1] ?? Math.acos(Math.max(-1, Math.min(1, cosKnee)));
           _y.negate().applyAxisAngle(_x, -hipTurn); // up the thigh
           _z.crossVectors(_x, _y);
           _q.setFromRotationMatrix(_m.makeBasis(_x, _y, _z));

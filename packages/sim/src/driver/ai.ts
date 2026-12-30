@@ -1,3 +1,4 @@
+import { turnedRound } from './turned';
 import { lyingPose } from '../tended';
 import { burstDoors } from '../doors';
 import { runOffTo } from './runOff';
@@ -816,6 +817,8 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
     d.facingAway = false;
     d.walkBack = false;
   }
+  const turned = turnedRound(world);
+  if (turned !== undefined) [yawT, yawRate] = [turned, 9];
   if (d.state !== 'in_car' && d.state !== 'exiting') checkBeat(world);
   if (d.ragdoll) {
     delete d.stride;

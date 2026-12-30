@@ -67,4 +67,22 @@ describe('torn lumps', () => {
     expect(Math.abs(p.x)).toBeLessThan(0.3);
     expect(Math.abs(p.z - 2)).toBeLessThan(0.3);
   });
+
+  it('draws the streak on the wall one sees, not on the rough box, and none where there is no wall', () => {
+    const run = (at: (p: THREE.Vector3) => THREE.Vector3Like | null) => {
+      const scene = new THREE.Scene();
+      const l = createLumps(scene, () => [wall], at);
+      l.throw({ x: 0, y: 1.2, z: 0.6 }, { x: 0, y: 0.1, z: 1 }, 40, 7, 0x224488, true);
+      settle(l);
+      return { l, z: scene.children.slice(1).flatMap((c) => {
+        const m = c as THREE.InstancedMesh;
+        return Array.from({ length: m.count }, (_, i) => m.instanceMatrix.array[i * 16 + 14]!);
+      }) }; // prettier-ignore
+    };
+    const seen = run((p) => ({ x: p.x, y: p.y, z: 1.95 }));
+    expect(seen.l.streaks()).toBeGreaterThan(0);
+    expect(seen.z).toHaveLength(seen.l.streaks() * 2);
+    for (const z of seen.z) expect(z).toBeCloseTo(1.95, 4);
+    expect(run(() => null).l.streaks()).toBe(0);
+  });
 });

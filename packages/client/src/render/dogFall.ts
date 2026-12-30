@@ -1,3 +1,5 @@
+import { viewPass } from './viewPass';
+const animals = viewPass('animals', 4096);
 import type { SimEvent } from '@ci/shared';
 import * as THREE from 'three';
 import { CARRIED, floorFrom, layOut, onSlope, skinEnds, type Floor } from './animalFloor';
@@ -328,14 +330,18 @@ export function dogFall(
         else h.set(0, -9, 0, 0.001);
       });
       if (!flop) return;
-      let w = Math.max(0, 1 - (t - fellAt) / LET_GO_S);
+      if (animals) {
+        animals.data.set([t - fellAt, LET_GO_S, rising === undefined ? 0 : (t - rising) / RISE_S]);
+        animals.run(2, 3, 3);
+      }
+      let w = animals?.data[0] ?? Math.max(0, 1 - (t - fellAt) / LET_GO_S);
       if (rising !== undefined) {
         const k = (t - rising) / RISE_S;
         if (k >= 1) return release();
         keep();
         readStanding(p);
-        flop.climb(points(), 0.04 + 0.96 * k * k);
-        w = k * k * (3 - 2 * k);
+        flop.climb(points(), animals?.data[1] ?? 0.04 + 0.96 * k * k);
+        w = animals?.data[2] ?? k * k * (3 - 2 * k);
       }
       flop.step(Math.min(0.1, dt), (p.x - from.x) / size, (p.z - from.z) / size, (p.up ?? 0) / size);
       readFallen();

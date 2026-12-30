@@ -2,6 +2,14 @@ import type * as THREE from 'three';
 import type { Piece } from '@ci/shared';
 import type { Frame, Skeleton } from '@ci/sim';
 import type { Batch } from './batch';
+import type { Chips } from './chips';
+import type { Seat } from './fireKit';
+import type { Puffs } from './smokePuffs';
+import type { Cut } from './waterCuts';
+import type { Drops } from './water/waterDrops';
+
+/** How a car's body sits on its springs (`carMotion.ts` has the signs). */
+export type Sits = { heave: number; pitch: number; roll: number };
 
 /**
  * Things that something other than the rules' own physics may move, for the eye only: the Unity version lends its
@@ -25,4 +33,42 @@ export const elsewhere: {
   } | null;
   /** The small things standing on it. */
   onTop?: (p: Piece, root: THREE.Object3D) => Batch | null;
+  /** A tall car (ambulance, fire engine) was hit: it does what `dentCar` does, a few pictures later. False: it can't. */
+  dent?: (
+    car: THREE.Object3D,
+    dents: readonly { x: number; z: number; deep: number }[],
+    big: { x: number; z: number },
+  ) => boolean;
+  /** The cars (packages/unity/bridge/cars.ts): their springs, their wheels and what tears off them. */
+  cars?: {
+    /** All cars of this picture, before any of them is placed. */
+    picture(cars: NonNullable<Frame['cars']>, t: number): void;
+    /** How car `i` sits on its springs. */
+    sits(i: number): Sits;
+    /** Car `i` is placed, and its body rocks by `by` of what `sits` said: now its wheels and its loose parts. */
+    placed(i: number, group: THREE.Object3D, by: number): void;
+    clear(): void;
+  };
+  /** What flies off when something is hit, and its dust, in place of the chips here (packages/unity/bridge/flecks.ts). */
+  chips?: (boxes: () => readonly { center: THREE.Vector3Like; half: THREE.Vector3Like }[]) => Chips;
+  /** Smoke, thrown water and flames, in place of the lumps here (packages/unity/bridge/billows.ts). */
+  puffs?: (max: number) => Puffs;
+  drops?: (
+    max: number,
+    landed: (x: number, y: number, z: number, r: number) => void,
+  ) => Pick<Drops, 'mesh' | 'update' | 'clear' | 'count'> & {
+    /** Place, speed, how fat, seconds until it hits something, 1 for spray. */
+    put(...drop: number[]): void;
+  };
+  /** The flame out of a gun, which the browser does not draw: there a shot only lights up what is around it. */
+  muzzle?: () => {
+    mesh: THREE.Object3D;
+    /** Where the barrel ends, and the shot: which way, which gun, and when. */
+    shot(at: THREE.Vector3Like, e: { dir: THREE.Vector3Like; gun?: 'shotgun' | 'rifle'; t: number }): void;
+    update(dt: number): void;
+  };
+  fire?: (
+    name: string,
+    seats: Seat[],
+  ) => { mesh: THREE.Object3D; draw(t: number, size: number, cuts: readonly Cut[]): void };
 } = {};

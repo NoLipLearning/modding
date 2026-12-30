@@ -14,6 +14,18 @@ class ReplayCameraTest
     }
     static void Main()
     {
+        // The room beyond a wall is empty, but the camera must stay on the street side.
+        var wall = new float[]{2.5f,3,3.5f, .15f,3,20};
+        float[] last=null;
+        for(int i=0;i<=120;i++)
+        {
+            var shot=new float[32];
+            shot[0]=1; shot[3]=1.35f; shot[6]=1.55f; shot[7]=7; shot[8]=i/120f;
+            ReplayCamera.Place(shot,32,wall);
+            if (shot[0]>=2.23f) throw new Exception("orbit crossed into room");
+            if (last!=null) Check(Math.Abs(last[0]-shot[0])<.4 && Math.Abs(last[2]-shot[2])<.4);
+            last=shot;
+        }
         var middle=Orbit(.5f);
         for (int i=0; i<240; i++) Orbit(i/240f);
         Orbit(.05f);
@@ -32,6 +44,13 @@ class ReplayCameraTest
         overlap[32]=.45f; overlap[33]=1; overlap[35]=overlap[37]=.36f; overlap[36]=1;
         ReplayCamera.Place(overlap,38,new float[]{0,1,0,.05f,2,4});
         Check(Math.Abs(overlap[0])>.16 && Math.Abs(overlap[0]-.45)>.47);
+        var bullet=new float[32];
+        bullet[0]=9; bullet[3]=bullet[6]=1; bullet[5]=2; bullet[8]=31;
+        var unobstructed=(float[])bullet.Clone();
+        ReplayCamera.Place(unobstructed,32,new float[0]);
+        Check(unobstructed[0]==2 && unobstructed[6]==31);
+        ReplayCamera.Place(bullet,32,new float[]{1,1,0,.05f,2,4});
+        Check(bullet[0]>.6 && bullet[0]<.8 && bullet[6]==31);
         var chest=new float[32];
         chest[1]=1; chest[11]=.15f; chest[23]=1.35f; chest[27]=1;
         var again=(float[])chest.Clone();

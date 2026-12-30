@@ -1,3 +1,5 @@
+import { viewPass } from './viewPass';
+const ground = viewPass('ground', 4801);
 import * as THREE from 'three';
 import { groundY, layOnHill } from './terrain';
 import { BODY_SCALE, RIG } from '@ci/sim';
@@ -73,7 +75,10 @@ export function createGroundLimbs(scene: THREE.Scene) {
         const box = new THREE.Box3();
         for (const m of body.meshes) box.expandByObject(m, true);
         const mid = box.getCenter(new THREE.Vector3());
-        limb.position.set(l.at.x - mid.x, groundY(l.at.x, l.at.z) + 0.006 - box.min.y, l.at.z - mid.z);
+        if (ground) {
+          ground.data.set([l.at.x, groundY(l.at.x, l.at.z), l.at.z, mid.x, box.min.y, mid.z]);
+          limb.position.fromArray(ground.run(5, 6, 3));
+        } else limb.position.set(l.at.x - mid.x, groundY(l.at.x, l.at.z) + 0.006 - box.min.y, l.at.z - mid.z);
         const disc = new THREE.CircleGeometry(torn.pool, 20);
         own.push(disc);
         const pool = new THREE.Mesh(disc, poolMat);

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { elsewhere } from './elsewhere';
 import type { Seat } from './fireKit';
 import { wetAt, type Cut } from './waterCuts';
 
@@ -107,11 +108,12 @@ export function flames(
 } {
   const group = new THREE.Group();
   group.name = name;
-  const body = blobs(seats);
+  const cs = elsewhere.fire?.(name, seats);
+  const body = cs ?? blobs(seats);
   body.mesh.frustumCulled = false;
   const SPARKS = 18;
   sparkMat ??= new THREE.MeshBasicMaterial({ color: 0xffb52e, toneMapped: false });
-  const sparks = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(0.035), sparkMat, SPARKS);
+  const sparks = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(0.035), sparkMat, cs ? 0 : SPARKS);
   sparks.frustumCulled = false;
   glowMat ??= new THREE.ShaderMaterial({
     vertexShader:
@@ -132,6 +134,7 @@ export function flames(
     glow.scale.setScalar(
       reach * 5 * Math.min(1.3, size) * (0.94 + 0.06 * Math.sin(t * 13) * Math.sin(t * 7.3)),
     );
+    if (cs) return;
     for (let i = 0; i < SPARKS; i++) {
       const k = cycle(t * (0.35 + rnd(i, 7) * 0.4) + rnd(i, 8));
       const a = rnd(i, 9) * 6.3 + k * 2;
