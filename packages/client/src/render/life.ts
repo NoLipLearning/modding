@@ -1,3 +1,5 @@
+import { viewPass } from './viewPass';
+const tasers = viewPass('tasers', 97);
 /**
  * Makes the box people move like people, on screen only (the sim's pose stays the truth for hits):
  *  - poses ease in and out with a spring per joint, and arms move a little ahead of the hips and
@@ -448,7 +450,14 @@ export function createLife(seed: number) {
         out[5]! += (good === 9 ? 0.3 : -0.3) * grab;
       }
       if (f.reel && !(weighed && !f.reel[2])) reelPose(out, seed, f.t, f.reel);
-      if (locked) tasedShake(out, seed, f.tased!);
+      if (locked && tasers) {
+        const a = tasers.data;
+        a[0] = f.tased!;
+        a[1] = seed;
+        for (let i = 0; i < 16; i++) a[i + 2] = out[i] ?? 0;
+        tasers.run(1, 18, 16);
+        for (let i = 0; i < 16; i++) out[i] = a[i]!;
+      } else if (locked) tasedShake(out, seed, f.tased!);
 
       // Hits: knocked the way the blow went, the head snapping a beat behind the chest.
       if (weighed) return out;
