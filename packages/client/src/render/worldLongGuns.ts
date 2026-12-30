@@ -19,7 +19,8 @@ const brass = () => toon(0xd9a63a, { raw: true });
 const cloth = () => toon(0x5b6046, { raw: true });
 
 /** Where the barrel ends. */
-const TIP: Record<WorldGunId, number> = { beanbag: -0.5, shotgun: -0.5, rifle: -0.52, lmg: -0.62 };
+/** Where each barrel ends (its own z). */
+export const TIP: Record<WorldGunId, number> = { beanbag: -0.5, shotgun: -0.5, rifle: -0.52, lmg: -0.62 };
 
 const round = (r: number, len: number, seg = 10) => new THREE.CylinderGeometry(r, r, len, seg).rotateX(H);
 
@@ -148,8 +149,3 @@ export function lyingLongGun(id: WorldGunId, name: string): THREE.Group {
   out.add(g);
   return out;
 }
-
-const _tip = new THREE.Vector3();
-/** Where a round leaves the gun in this hand (`gun` in humanView.ts), in the world. A new vector. */
-export const muzzleOf = (gun: THREE.Object3D, big?: WorldGunId): THREE.Vector3 =>
-  gun.localToWorld(big ? _tip.set(0, 0.08, TIP[big] - 0.03).clone() : _tip.set(0, -0.2, 0.03).clone());

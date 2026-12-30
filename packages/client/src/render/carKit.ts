@@ -23,6 +23,13 @@ export class Kit {
     this.on = '';
   }
 
+  /** Whatever `draw` adds goes where the bumper goes, should that ever come off: kept under `N:material`. */
+  bumper(draw: () => void): void {
+    this.on = 'N:';
+    draw();
+    this.on = '';
+  }
+
   put(key: string, geo: THREE.BufferGeometry, m?: THREE.Matrix4): void {
     let g = geo.index ? geo.toNonIndexed() : geo;
     if (g !== geo) geo.dispose();

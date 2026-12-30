@@ -1,4 +1,7 @@
+import { viewPass } from './viewPass';
+const microFX = viewPass('microFX', 512);
 import * as THREE from 'three';
+import { elsewhere } from './elsewhere';
 import { toonUnique } from './style';
 import { wetAt, type Cut } from './waterCuts';
 
@@ -47,7 +50,8 @@ export function cloud(): THREE.BufferGeometry {
   return g;
 }
 
-export function createPuffs(max: number): Puffs {
+export function createPuffs(max: number, tyres = false): Puffs {
+  if (elsewhere.puffs) return elsewhere.puffs(max);
   // Per puff: x y z vx vy vz r0 r1 age life.
   const W = 10;
   const a = new Float32Array(max * W);
@@ -96,6 +100,7 @@ export function createPuffs(max: number): Puffs {
           i--;
           continue;
         }
+        if (tyres && microFX) continue;
         // It loses its push quickly and then only drifts.
         const slow = Math.exp(-0.9 * dt);
         for (let k = 0; k < 3; k++) {
@@ -104,6 +109,14 @@ export function createPuffs(max: number): Puffs {
         }
         a[o]! += 0.18 * dt;
         a[o + 1]! += 0.05 * dt;
+      }
+      if (tyres && microFX && n) {
+        const d = microFX.data;
+        d[0] = n;
+        d[1] = dt;
+        d.set(a, 2);
+        microFX.run(4, 2 + n * W, 2 + n * W);
+        for (let j = 0; j < n * W; j++) a[j] = d[j + 2]!;
       }
       mesh.visible = n > 0;
       mesh.count = n;

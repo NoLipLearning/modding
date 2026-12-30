@@ -1,3 +1,4 @@
+import { holds } from './render/holds';
 import { raccoonChatter, raccoonEvent } from './audio/raccoonSounds';
 import { contextualAction } from './mic/conversation';
 import { createVoiceWarmer } from './audio/predict';
@@ -73,7 +74,6 @@ import { actorReaction, resetReactions } from './audio/clips';
 import { voicePick } from './audio/voicePick';
 import { tellSexes } from './audio/voiceTone';
 import { sceneSound } from './audio/sceneSound';
-import { muzzleOf } from './render/worldLongGuns';
 import { bodySlot, isPhoneVoice, speakerSlot, suspectSlot, type VocalReaction } from '@ci/shared';
 import { createWheel } from './hud/wheel';
 import { frameAt } from './video/frames';
@@ -144,6 +144,8 @@ import {
 import { voiceShiftLine } from './audio/shiftRadio';
 import { carSounds } from './audio/carAudio';
 import { drawPlayHud, type HudState } from './hud/hud';
+import { solidsOf } from './render/ceilings';
+import { bagShot } from './render/lights';
 import { pelletShots } from './render/pellets';
 import { HIT_MARK_S, type HitMark } from './hud/hitDir';
 import { setTextScale } from './hud/scale';
@@ -156,6 +158,7 @@ import { speakerName } from './hud/draw';
 import type { Caption } from './hud/draw';
 import type { GameRenderer } from './render/renderer';
 import { createTumbleCam } from './render/tumbleCam';
+import { sculptAhead } from './render/sculpt/ahead';
 import { woundedBody, type WorldViews } from './views';
 import { CAPTION_PX, GORE_AMOUNT, type Settings } from './settings';
 import { frameOf, isOut, partnerEye, watchTarget } from './watch';
@@ -263,6 +266,7 @@ export function createPlay(d: PlayDeps) {
     () => d.views.level.root,
     () => (world ? levelGeometry(world.level).colliders : []),
     () => d.views.camera.position,
+    () => (world ? solidsOf(world.level) : []),
   );
   let world: World | null = null;
   let seen = 0;
@@ -346,6 +350,8 @@ export function createPlay(d: PlayDeps) {
     d.views.dropPrewarmed();
     warmQueue = [];
     shapeQueue = [];
+    bigQueue = [];
+    warming = undefined;
     warmNext = true;
     gore.reset();
     cues.reset();
@@ -354,8 +360,8 @@ export function createPlay(d: PlayDeps) {
     mist.clear();
   }
   /** Calls whose people have been built ahead, and the looks still to build (one a frame). */
-  const warmed = new WeakSet<object>();
-  const shaded = new WeakSet<object>();
+  let warming: object | undefined;
+  let shaded = false;
   let warmQueue: Look[] = [];
   /** Everyone on that call, the suspect too: their bodies are sculpted a part a frame before anybody is put together. */
   let shapeQueue: Look[] = [];
@@ -370,8 +376,15 @@ export function createPlay(d: PlayDeps) {
   function prewarmCall(): void {
     if (!shift || shift.call) return;
     const c = shift.calls.find((x) => x.state === 'enRoute');
-    if (c && !warmed.has(c)) {
-      warmed.add(c);
+    // Free diverted calls before their spares fill the next call's slots.
+    if (c !== warming) {
+      if (warming) d.views.dropPrewarmed();
+      warming = c;
+      warmQueue = [];
+      shapeQueue = [];
+      bigQueue = [];
+      shaded = false;
+      if (!c) return;
       const inc = shift.opts.incidents.find((i) => i.id === c.incidentId);
       if (inc) {
         const looks = callLooks(inc, c.seed);
@@ -380,6 +393,8 @@ export function createPlay(d: PlayDeps) {
           ...looks.extras.flatMap((l) => l ?? []),
         ];
         shapeQueue = [looks.driver, ...warmQueue];
+        // Work from opposite ends. Preserve the main thread fallback in Unity.
+        sculptAhead([...shapeQueue].reverse());
         bigQueue = inc.trip ? [looks.driver, ...warmQueue] : [];
         const site = c.site ?? shift.level.sites?.find((x) => x.id === c.siteId);
         if (site) navGrid(siteLevel(shift.level, dressSite(shift.level, site, inc)));
@@ -399,8 +414,8 @@ export function createPlay(d: PlayDeps) {
     }
     // Everybody is there: their shaders (and the dog's, whose model loads late) are built on the side,
     // while there is still a drive ahead.
-    if (c && !shaded.has(c)) {
-      shaded.add(c);
+    if (c && !shaded) {
+      shaded = true;
       void d.renderer.prewarm(d.views.scene, d.views.camera);
     }
   }
@@ -617,11 +632,8 @@ export function createPlay(d: PlayDeps) {
         else caption(mateName(e).toUpperCase(), e.text, voiced(e, 'officer', vol, at), 'voice');
         break;
       case 'shot': {
-        const gun = d.views.teammates[e.oi ?? 0]?.gun;
-        const mz = gun
-          ? gun.localToWorld(new THREE.Vector3(0, -0.2, 0.03))
-          : new THREE.Vector3(at.x, at.y, at.z);
-        d.views.flashes.flash(mz, 1);
+        const mz = d.views.teammates[e.oi ?? 0]?.tools.tip() ?? new THREE.Vector3(at.x, at.y, at.z);
+        d.views.flashes.flash(mz, 1, e);
         sfx.shot(mz);
         if (e.gun) sfx.boom(mz);
         if (e.hit?.kind === 'driver') {
@@ -731,7 +743,8 @@ export function createPlay(d: PlayDeps) {
     if (gest && (w.t - gest.t > gestureDur(gest.id) || w.t < gest.t)) gest = null;
     if (!own.alive || own.seated) gest = null;
     if (w.officer.cuffProg > 0) {
-      next = cuffLook(w.officer.cuffProg, w.t);
+      next =
+        holds.hands?.(w.officers.indexOf(w.officer), d.views.camera) ?? cuffLook(w.officer.cuffProg, w.t);
       doing = 'cuff';
     } else if (bandage > 0) {
       next = bandageLook(bandage / BANDAGE_S, w.t);
@@ -755,7 +768,8 @@ export function createPlay(d: PlayDeps) {
       handsDoing = doing;
     }
     if (handsFrom) {
-      const k = (w.t - handsFrom.t) / HAND_OVER_S;
+      // Somebody about to be cuffed can be right in front of the lens: hands are out of his face at once.
+      const k = (w.t - handsFrom.t) / (doing === 'cuff' && holds.hands ? 0.07 : HAND_OVER_S);
       if (k >= 1 || k < 0 || !own.alive) handsFrom = null;
       else next = blendHands(handsFrom.hands, next, k);
     }
@@ -1136,7 +1150,7 @@ export function createPlay(d: PlayDeps) {
       }
       case 'shot':
         if (e.by === 'officer') {
-          d.views.flashes.flash(chest.muzzleWorld(), 0);
+          d.views.flashes.flash(chest.muzzleWorld(), 0, e);
           chest.shot(w.officer.pos.y);
           sfx.shot();
           flash = 1;
@@ -1148,9 +1162,8 @@ export function createPlay(d: PlayDeps) {
           } else input.kick(0.032 + Math.random() * 0.018, (Math.random() - 0.5) * 0.024);
         } else {
           // Whoever fired it: the first suspect or one of the others.
-          const him = e.si ? w.extras[e.si - 1] : w.driver;
-          const mz = muzzleOf((d.views.extras[(e.si ?? 0) - 1] ?? d.views.driver).gun, him?.big);
-          d.views.flashes.flash(mz, 1);
+          const mz = (d.views.extras[(e.si ?? 0) - 1] ?? d.views.driver).tools.tip();
+          d.views.flashes.flash(mz, 1, e);
           sfx.shot(mz);
           if (e.gun) sfx.boom(mz);
           flash = Math.max(flash, 0.4);
@@ -1188,7 +1201,7 @@ export function createPlay(d: PlayDeps) {
         tasers.fired(w, e);
         break;
       case 'beanbag':
-        d.views.flashes.flash(chest.muzzleWorld(), 0);
+        d.views.flashes.flash(chest.muzzleWorld(), 0, bagShot(e));
         sfx.shot();
         if (e.hit) sfx.thud(e.b);
         flash = 0.6;
@@ -1393,7 +1406,7 @@ export function createPlay(d: PlayDeps) {
             y: 0.4,
             z: w.officer.pos.z + (e.dir?.z ?? 0) * 0.6,
           };
-          d.views.flashes.flash(chest.muzzleWorld(), 0);
+          d.views.flashes.flash(chest.muzzleWorld(), 0, e.dir && { dir: e.dir, t: e.t });
           chest.shot(w.officer.pos.y);
           sfx.shot();
           sfx.thud(at);
@@ -1867,6 +1880,8 @@ export function createPlay(d: PlayDeps) {
           cam.quaternion.multiply(camJolt.setFromEuler(camEuler.set(0, 0, DOWN_CAM_ROLL * fallK)));
         }
         tumble.apply(cam, lying ? own.body : undefined, f.t, d.settings.camFx);
+        // Hands on somebody's wrists: down behind them, close enough to reach.
+        if (own.alive && !own.seated) holds.lens?.(net ? net.me : w.officers.indexOf(w.officer), cam, f);
         // Out for the call: the bodycam feed switches to a partner's (plan O4). A click moves on.
         const meIdx = net ? net.me : w.officers.indexOf(w.officer);
         watching = isOut(own) && !w.mission.ended ? watchTarget(f, meIdx, watching, watchStep) : -1;
@@ -1958,8 +1973,13 @@ export function createPlay(d: PlayDeps) {
         {
           const g = w.grab;
           const tugging = g && g.phase === 'struggle' && g.oi === w.officers.indexOf(w.officer);
+          const pulled = own.alive && !own.seated && !seen && !drone ? holds.pull?.(meIdx, f) : null;
+          if (pulled) {
+            const at = chest.pulled(pulled);
+            if (at) holds.grabbed?.(at);
+          }
           chest.tug(
-            tugging
+            tugging && !pulled
               ? { bar: g.bar, jolt: yankAt >= 0 ? Math.max(0, 1 - (w.t - yankAt) / 0.3) : 0, side: yankSide }
               : null,
           );

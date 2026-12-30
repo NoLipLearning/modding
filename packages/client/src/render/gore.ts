@@ -1,3 +1,5 @@
+import { viewPass } from './viewPass';
+const ground = viewPass('ground', 4801);
 import { createFabricFlecks } from './fabricFlecks';
 import { createBloodTrail, startPool, poolOutline, type Pool, type WoundSpot } from './bloodTrail';
 import * as THREE from 'three';
@@ -8,7 +10,7 @@ import { BODY_SCALE, HIT_PARTS, type JointName } from '@ci/sim';
 import type { SimEvent } from '@ci/shared';
 import type { HumanView } from './humanView';
 import { createLumps, type LumpBox } from './lumps';
-import { createImpacts } from './impacts';
+import { createImpacts, probe } from './impacts';
 import { createPelletStreaks } from './pelletStreaks';
 import { createLensDrops } from './lensDrops';
 import { createAidScene, type AidSpot } from './aidScene';
@@ -99,6 +101,8 @@ export function createGore(
   /** The level's solid boxes (walls, cars), for torn lumps to land on and slide down. */
   boxes: () => readonly LumpBox[] = () => [],
   eye: () => THREE.Vector3 | null = () => null,
+  /** The same with the ceilings, for what flies off and for smoke. */
+  solids: () => readonly LumpBox[] = boxes,
 ): Gore {
   const lens = createLensDrops(amount);
   const threads = createFabricFlecks(scene);
@@ -146,7 +150,6 @@ export function createGore(
   );
   roundDrops(points.material);
   points.frustumCulled = false;
-  scene.add(points);
   let head = 0;
   // Wet options: a real shiny surface, so the flashlight glints off fresh blood.
   const blood: THREE.Material =
@@ -206,8 +209,17 @@ export function createGore(
   const aidSpots = new Map<HumanView, AidSpot>();
   /** pro hole look: where each body has been hit, so a second round in the same place opens the wound. */
   const proHits = new Map<HumanView, { pivot: string; at: THREE.Vector3; big: boolean }[]>();
-  const lumps = createLumps(scene, boxes);
-  const impacts = createImpacts(scene, levelRoot);
+  const lumps = createLumps(scene, boxes, (p, dir) => {
+    const root = levelRoot();
+    const wall = root && probe(root, p, dir);
+    return wall && Math.abs(wall.normal.y) < 0.5 ? wall.point : null;
+  });
+  const impacts = createImpacts(scene, levelRoot, solids);
+  // The dots are for whoever has nobody else to throw the blood.
+  if (!impacts.blood) scene.add(points);
+  /** When the last thing happened and how often it has bled since: the dice for the drops, the same for a friend who joined late. */
+  let moment = 0;
+  let bursts = 0;
   const streaks = createPelletStreaks(scene);
   /** Wounds dug into sculpted bodies and the bodies to mend again on reset. */
   let carves = 0;
@@ -349,9 +361,21 @@ export function createGore(
     dir: THREE.Vector3;
     left: number;
     next: number;
+    seed: number;
+    pulses: number;
   }[] = [];
-  const emit = (p: THREE.Vector3Like, d: THREE.Vector3Like, n: number, speed: number) => {
+  const emit = (
+    p: THREE.Vector3Like,
+    d: THREE.Vector3Like,
+    n: number,
+    speed: number,
+    dice = hash32(moment, bursts++),
+  ) => {
     const count = Math.round(n * amount());
+    if (impacts.blood) {
+      if (count > 0) impacts.blood(p, d, count, speed, dice);
+      return;
+    }
     for (let i = 0; i < count; i++) {
       const k = head++ % MAXP;
       pos[k * 3] = p.x + (Math.random() - 0.5) * 0.04;
@@ -362,6 +386,34 @@ export function createGore(
       vel[k * 3 + 1] = d.y * s + (Math.random() * 1.7 - 0.3);
       vel[k * 3 + 2] = d.z * s + (Math.random() * 2 - 1);
       life[k] = 0.5 + Math.random() * 0.8;
+    }
+  };
+  /** Drops that came down (Unity version): a streak on the ground, a dot with a run under it on a wall. */
+  const cameDown = () => {
+    let looks = 0;
+    for (const l of impacts.landed?.() ?? []) {
+      if (l.n.y > 0.5) {
+        // On a table or a car it would show on the ground below.
+        if (l.y > groundY(l.x, l.z) + 0.05) continue;
+        splat(l.x, l.z, l.size, l.fast > 1 ? Math.PI - l.way : undefined, 1 + Math.min(1.4, l.fast * 0.3));
+      } else if (Math.abs(l.n.y) < 0.5 && looks++ < 4) {
+        // The rules' boxes are rough: only where there really is a wall.
+        const root = levelRoot();
+        const n = new THREE.Vector3(l.n.x, 0, l.n.z).normalize();
+        const at = new THREE.Vector3(l.x, l.y, l.z);
+        const wall = root && probe(root, at, n.clone().negate());
+        if (!wall || wall.car || Math.abs(wall.normal.y) > 0.5 || wall.point.distanceTo(at) > 0.12) continue;
+        const face = new THREE.Quaternion().setFromUnitVectors(FORWARD, wall.normal);
+        const dot = wallMark(blobs[wallHead % 4]!, blood);
+        dot.quaternion.copy(face);
+        dot.position.copy(wall.point).addScaledVector(wall.normal, 0.012);
+        dot.scale.setScalar(l.size * 0.7);
+        if (l.size < 0.045) continue;
+        const run = wallMark(strip, blood);
+        run.quaternion.copy(face);
+        run.position.copy(wall.point).addScaledVector(wall.normal, 0.013);
+        run.scale.set(l.size * 0.2, Math.min(l.y - groundY(l.x, l.z) - 0.02, l.size * 4), 1);
+      }
     }
   };
   // Independent pending marks for overlapping falls and replay events.
@@ -448,6 +500,7 @@ export function createGore(
       wires.length = 0;
       pending = new WeakMap();
       nextPool = 0;
+      bursts = 0;
       for (const h of carved) h.heal();
       carved.clear();
       carves = 0;
@@ -475,6 +528,7 @@ export function createGore(
       if (carved.delete(h)) h.heal();
     },
     applyEvent(e, driver, particles = true) {
+      if (e.t !== moment) [moment, bursts] = [e.t, 0];
       if (particles) streaks.shot(e);
       // The suspects, and since the playtest bystanders and passers-by too (older recordings have no
       // `part` on a civilian hit: those get the old blood-only treatment).
@@ -720,6 +774,8 @@ export function createGore(
               dir: new THREE.Vector3(e.dir.x, e.dir.y, e.dir.z),
               left: 2.6,
               next: 0.15,
+              seed: hash32(e.t, 99),
+              pulses: 0,
             });
         }
         if (fancy) {
@@ -839,7 +895,7 @@ export function createGore(
       }
     },
     update(dt) {
-      for (let i = 0; i < MAXP; i++) {
+      for (let i = 0; i < MAXP && !impacts.blood; i++) {
         if (life[i]! <= 0) continue;
         life[i]! -= dt;
         vel[i * 3 + 1]! -= 9.8 * dt;
@@ -852,7 +908,7 @@ export function createGore(
           pos[i * 3 + 1] = -200;
         } else if (life[i]! <= 0) pos[i * 3 + 1] = -200;
       }
-      geo.attributes.position!.needsUpdate = true;
+      if (!impacts.blood) geo.attributes.position!.needsUpdate = true;
       for (const f of puffs) {
         if (!f.s.visible) continue;
         f.t += dt;
@@ -873,7 +929,8 @@ export function createGore(
           s.pivot.updateWorldMatrix(true, false);
           const at = s.pivot.localToWorld(s.owner.bent(s.pivot, s.local).clone());
           // Each pulse is weaker than the last.
-          emit(at, { x: s.dir.x * 0.6, y: 0.75, z: s.dir.z * 0.6 }, 10 * (s.left / 2.6), 1.2 + s.left);
+          const left = 2.6 - 0.32 * s.pulses;
+          emit(at, { x: s.dir.x * 0.6, y: 0.75, z: s.dir.z * 0.6 }, 10 * (left / 2.6), 1.2 + left, hash32(s.seed, s.pulses++)); // prettier-ignore
         }
         if (s.left <= 0) spurts.splice(i, 1);
       }
@@ -882,12 +939,29 @@ export function createGore(
       lens.update(dt);
       threads.update(dt);
       impacts.update(dt);
+      cameDown();
       streaks.update(dt);
-      for (const p of pools)
-        if (p.r < p.max) {
-          p.r = Math.min(p.max, p.r + dt * p.rate);
+      if (ground && pools.length && pools.length <= 1600) {
+        const a = ground.data;
+        let i = 1;
+        for (const p of pools) {
+          a[i++] = p.age = (p.age ?? 0) + dt;
+          a[i++] = p.max;
+          a[i++] = p.rate;
+        }
+        a[0] = pools.length;
+        ground.run(8, i, pools.length);
+        for (let j = 0; j < pools.length; j++) {
+          const p = pools[j]!;
+          p.r = a[j]!;
           p.m.scale.setScalar(p.r);
         }
+      } else
+        for (const p of pools)
+          if (p.r < p.max) {
+            p.r = Math.min(p.max, p.r + dt * p.rate);
+            p.m.scale.setScalar(p.r);
+          }
       for (let i = wires.length - 1; i >= 0; i--) {
         wires[i]!.life -= dt;
         if (wires[i]!.life <= 0) {

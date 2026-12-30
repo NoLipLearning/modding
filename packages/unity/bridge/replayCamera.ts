@@ -16,7 +16,21 @@ const put = (i: number, p: Vec3) => {
 
 // ReplayCamera.cs uses the game's right-handed space throughout. No live scene transforms.
 if (host)
-  replayLens.place = ({ cam, level, f, frames, camOf, t, orbit, screen, dog, dash, drone, camOff }) => {
+  replayLens.place = ({
+    cam,
+    level,
+    f,
+    frames,
+    camOf,
+    t,
+    bullet,
+    orbit,
+    screen,
+    dog,
+    dash,
+    drone,
+    camOff,
+  }) => {
     if (room !== level) {
       host.Room(
         new Float32Array(
@@ -30,7 +44,12 @@ if (host)
     const o = camOf(f);
     data.fill(0, 0, 32);
     data[1] = t;
-    if (orbit) {
+    if (bullet) {
+      data[0] = 9;
+      put(2, bullet.look);
+      put(5, bullet.eye);
+      data[8] = bullet.fov;
+    } else if (orbit) {
       data[0] = 1;
       put(2, orbit.origin);
       put(5, orbit.impact);

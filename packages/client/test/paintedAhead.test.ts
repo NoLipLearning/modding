@@ -76,6 +76,8 @@ async function answer(from = 0) {
   const mine = seen.painted;
   for (let k = from; k < Hired.all.length; k++) {
     const h = Hired.all[k]!;
+    // Completion may have started another job that answer() already drained.
+    if (h.gone) continue;
     const { clothes, looks, quality } = h.job;
     const parts = [...clothesOf(clothes, quality), ...looks.flatMap((l) => [...shapesOf(l, quality)])];
     for (const a of parts) h.onmessage!({ data: structuredClone(a) });
@@ -145,6 +147,44 @@ it.each(['another look', 'another quality'])(
   },
   20000,
 );
+
+// Dec 28: at the start of a patrol Auto picked another quality while everybody in town was being dressed. From then on their
+// clothes were painted while the game waited: 23 pictures a second instead of 50.
+it('also when the quality changes while they wait', async () => {
+  vi.stubGlobal('Worker', Hired);
+  const g = await game();
+  const people = [g.wear(A), g.wear(B)];
+  g.setSculptQuality('low');
+  people.push(g.wear({ ...B, outfit: 'hoodie' }));
+  const live = () => {
+    for (let i = 0; i < 20; i++) {
+      later(40);
+      for (const p of people) p.update(i);
+    }
+  };
+  live();
+  for (let k = 0, n = -1; n !== Hired.all.length; k = n) {
+    n = Hired.all.length;
+    await answer(k);
+    live();
+  }
+  expect(seen.painted, 'parts painted while the game waited').toBe(0);
+  expect(new Set(Hired.all.map((h) => h.job.quality))).toEqual(new Set(['high', 'low']));
+  const jobs = Hired.all.length;
+  live();
+  expect(Hired.all.length, 'nobody asks for ever').toBe(jobs);
+}, 20000);
+
+it('who may turn up is made once more when the quality has changed meanwhile, and two lists are both made', async () => {
+  vi.stubGlobal('Worker', Hired);
+  const g = await game();
+  g.sculptAhead([A]);
+  g.setSculptQuality('low');
+  g.sculptAhead([B]);
+  await answer();
+  expect([g.hasShapes(A), g.hasShapes(B)]).toEqual([true, true]);
+  expect(Hired.all.length).toBeLessThan(5);
+}, 20000);
 
 it.each(['no worker', 'one that breaks', 'one that never answers'])(
   'with %s they still get dressed',

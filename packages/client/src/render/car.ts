@@ -210,11 +210,15 @@ function addParts(
   for (const [k, geo] of Object.entries(geos)) {
     const m = mat(k);
     if (!m) continue;
-    const part = k.replace(/^[LRFB]:/, '');
+    const part = k.replace(/^[LRFBN]:/, '');
     // Glass panes get their own copy of the shared geometry, so a shot-out pane can be collapsed.
     const glass = isGlass(part);
     const me = new THREE.Mesh(glass ? geo.clone() : geo, m);
     me.userData.part = part;
+    // (Which front door it belongs to: the one on the car's left, or on its right.)
+    if (/^[LR]:/.test(k)) me.userData.door = k[0] === 'R' ? 1 : -1;
+    // (Goes where the bumper goes.)
+    if (k.startsWith('N:')) me.userData.bumper = true;
     me.castShadow = CASTS.has(part);
     me.receiveShadow = true;
     into.add(me);
@@ -230,10 +234,11 @@ const decalPlane = (
   z: number,
   parent: THREE.Object3D,
   ry: number,
-): void => {
+): THREE.Mesh => {
   const p = mesh(new THREE.PlaneGeometry(w, h), m, { x, y, z }, parent, false);
   p.rotation.y = ry;
   p.receiveShadow = false;
+  return p;
 };
 
 /**
@@ -378,7 +383,7 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
   // 'L:' and 'R:' parts are the fixed front doors (the driver's is missing when the car has an opening one).
   // 'F:' and 'B:' parts are the wheels, which turn (wheels.ts).
   addParts(g, geo.body, (k) =>
-    /^[FB]:/.test(k) || (k.startsWith('R:') && p.door) ? null : bySide(k.replace(/^[LR]:/, '')),
+    /^[FB]:/.test(k) || (k.startsWith('R:') && p.door) ? null : bySide(k.replace(/^[LRN]:/, '')),
   );
   const roll = hangAxles(g, geo.axles, (into, at) =>
     addParts(into, geo.body, (k) => (k.startsWith(`${at}:`) ? bySide(k.slice(2)) : null)),
@@ -395,13 +400,14 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
   );
   rear.rotation.y = Math.PI;
   if (!p.police)
+    // (Screwed to the bumper: it goes where that goes.)
     mesh(
       new THREE.PlaneGeometry(0.52, 0.26),
       plateMat,
       { x: 0, y: truck ? TRUCK_PLATE.front.y : 0.46, z: truck ? TRUCK_PLATE.front.z : 2.406 },
       g,
       false,
-    );
+    ).userData.part = 'frontPlate';
 
   if (!truck) buildInterior(g, { police: p.police, suv, key: `${p.was ?? p.plate ?? ''}:${p.color}` });
   // Planted on the road (playtest: cars looked like they floated). A dark underbody fills the see-
@@ -424,6 +430,7 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
     g,
     false,
   );
+  shadow.name = 'shade';
   shadow.rotation.x = -Math.PI / 2;
   shadow.renderOrder = -1;
   shadow.receiveShadow = false;
@@ -434,9 +441,8 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
     // Door lettering, and the unit number on the roof and the trunk.
     const sx = [-1, 1] as const;
     for (const s of sx) {
-      if (s < 0) decalPlane(1.02, 0.51, lv!.decal.front, -0.951, 0.66, DOOR_PIVOT.z - 0.575, g, -Math.PI / 2);
-      else if (!p.door)
-        decalPlane(1.02, 0.51, lv!.decal.front, 0.951, 0.66, DOOR_PIVOT.z - 0.575, g, Math.PI / 2);
+      if (s < 0 || !p.door)
+        decalPlane(1.02, 0.51, lv!.decal.front, s * 0.951, 0.66, DOOR_PIVOT.z - 0.575, g, (s * Math.PI) / 2).userData.door = s; // prettier-ignore
       if (!suv || s > 0) decalPlane(0.9, 0.45, lv!.decal.rear, s * 0.951, 0.66, -0.81, g, (s * Math.PI) / 2);
     }
     const unit = String(parseInt(/\d+/.exec(plate)?.[0] ?? '12', 10) || 12);
