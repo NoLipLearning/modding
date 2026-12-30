@@ -47,7 +47,7 @@ namespace PaidLeave
         JObject view;
         /// A call the browser's game was filmed in: the same presses, and a picture at the same moments.
         JObject replay;
-        string proof, speed, profile;
+        string proof, speed, profile, visualAudit;
         /// A check that plays by a script of its own (tools/unity/stories): called once for every picture. It answers "" to go on,
         /// "take <name>" for a picture, or "done".
         bool story;
@@ -69,6 +69,13 @@ namespace PaidLeave
             if (args.Contains("--check")) { Check(Arg("--check-out")); return; }
             if (Arg("--hear") is { } spoken) { Hear(spoken); return; }
             (proof, speed, profile) = (Arg("--proof"), Arg("--speed"), Arg("--profile"));
+            // Optional test report. CreateNew prevents overwriting another run.
+            visualAudit = Arg("--visual-audit");
+            if (!string.IsNullOrWhiteSpace(visualAudit))
+            {
+                using var empty = new FileStream(visualAudit, FileMode.CreateNew, FileAccess.Write);
+            }
+            else visualAudit = null;
             var folder = Arg("--film");
             filming = folder != null;
             bare = args.Contains("--bare");
@@ -161,6 +168,11 @@ namespace PaidLeave
             else menus.Fit();
             var from = Stopwatch.StartNew();
             stage.Draw(clock, dt, eye, filming);
+            if (visualAudit != null && pictures % 2 == 0)
+            {
+                var sample = (string)Door.InvokeMethod("visualAudit");
+                if (!string.IsNullOrEmpty(sample)) File.AppendAllText(visualAudit, sample + Environment.NewLine);
+            }
             flecks?.Draw(eye);
             // --profile=<file>: where the game's own code spends its time, for Chrome's or VS Code's profile viewer.
             if (profile != null && pictures == 60) js.BeginCpuProfile("play", V8CpuProfileFlags.EnableSampleCollection);

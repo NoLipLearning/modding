@@ -376,6 +376,8 @@ export class Mover {
 const MOOD = B.count * 3;
 export const WOUNDS = 5;
 const COLS = MOOD + 1 + WOUNDS;
+/** Read the same world transforms as the raccoon shader without copying them. */
+export const flockTables = new WeakMap<THREE.Object3D, { data: Float32Array; width: number; mood: number }>();
 /** A hole: where on the animal at rest, how far the blood spreads, and when it was made. */
 export type Wound = { p: THREE.Vector3; r: number; at: number };
 export type Drawn = {
@@ -539,6 +541,7 @@ export function createRaccoonFlock(
     mesh.frustumCulled = false;
     mesh.castShadow = mesh.receiveShadow = true;
     mesh.name = 'raccoons';
+    flockTables.set(mesh, { data, width: COLS, mood: MOOD });
     scene.add(mesh);
     return { mesh, g, rows };
   });

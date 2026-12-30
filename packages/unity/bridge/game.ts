@@ -35,6 +35,7 @@ import { film as roll, picked, tellFilms } from './ui/dom';
 import { door as pane, paintPage } from './ui/window';
 import { lightFire, emptyInput, isAsk, stateHash, type PlayerInput } from '@ci/sim';
 import type { PostParams } from '../../client/src/render/bodycamPass';
+import { createVisualAudit } from '../../client/src/render/visualAudit';
 import { createApp } from '../../client/src/app';
 import { bindQuit } from '../../client/src/desktop';
 
@@ -72,6 +73,7 @@ let app: ReturnType<typeof createApp>;
 let pressed: PlayerInput | null = null;
 let log: PlayerInput[] = [];
 let told = 0;
+let audit: ReturnType<typeof createVisualAudit> | undefined;
 const door = {
   ...pane,
   /** Once, when Unity is ready: builds the game and shows the title screen. */
@@ -159,6 +161,10 @@ const door = {
   },
   /** The list of keys goes away, as in the browser's pictures. */
   shining: () => stage.shining(app.views),
+  visualAudit(): string {
+    const sample = (audit ??= createVisualAudit())(app.views, app.host.world());
+    return sample ? JSON.stringify(sample) : '';
+  },
   keysAway: () => hands.key('Tab', true),
   press(json: string): void {
     const { line, ...rest } = JSON.parse(json) as Partial<PlayerInput> & { line?: Parameters<typeof isAsk>[0] };
