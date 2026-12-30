@@ -22,3 +22,11 @@ Shared data is scoped to the math and input probe (Vec3 and recorded JSON).
 JS collections support non-null scalar or identity keys. Sort assumes a
 consistent comparator. Draw order is checked for the mixed streams, not yet for
 unported game logic. Generated vectors and traces stay outside the repository.
+
+B3 exercises native paths, collision candidates, walking, wall tests, line of
+sight and crowd reactions against the traffic-stop level. The fixture records
+the expanded geometry and door panels. It uses synthetic walker positions,
+no vehicles and two recorded noise stimuli. Only perception rays are in scope.
+Skeletal transforms, vehicle glass, post reactions, heights and vehicle RNG
+draw counts are dependency inputs. Bodycam visibility, terrain and friend
+pairing have no parity claim from this fixture.
