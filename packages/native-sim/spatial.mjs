@@ -1,3 +1,4 @@
+import process from 'node:process';
 import { doorSegment } from '../sim/src/doors.ts';
 import { CATALOG } from '../sim/test/content.ts';
 import { levelGeometry,normalize,sub } from '@ci/shared';
@@ -19,7 +20,7 @@ const point=()=>({x:rng.range(bounds.minX-1,bounds.maxX+1),y:rng.range(.1,2),z:r
 const queries=Array.from({length:64},()=>{
   const a=point(),b=point(),dir=normalize(sub(b,a)),path=findPath(level,a,b);
   const pos={...a};
-  const step=walkStep(world,pos,structuredClone(path??[]),1.5,.3);
+  const step=walkStep(world,pos,globalThis.structuredClone(path??[]),1.5,.3);
   return {a,b,path,clear:clearSpot(level,a),free:walkable(level,a,b),
     indices:boxesNearRay(colliders,a,dir,100),wall:wallBetween(world,a,b),line:lineOfSight(world,a,b),pos,step};
 });

@@ -3,9 +3,9 @@ using NativeSim;
 
 static class Spatial
 {
-    static readonly JsonSerializerOptions options = new(JsonSerializerDefaults.Web) { Converters = { new VectorJson() } };
-    static T Read<T>(JsonElement e, string k) => e.GetProperty(k).Deserialize<T>(options)!;
-    static void Require(JsonElement expected, object? actual, string path)
+    public static readonly JsonSerializerOptions options = new(JsonSerializerDefaults.Web) { Converters = { new VectorJson() } };
+    public static T Read<T>(JsonElement e, string k) => e.GetProperty(k).Deserialize<T>(options)!;
+    public static void Require(JsonElement expected, object? actual, string path)
     {
         var diff = Comparison.First(expected, JsonSerializer.SerializeToElement(actual, options), path);
         if (diff != null) throw new Exception(diff);

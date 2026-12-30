@@ -3,10 +3,12 @@ using System.Text.Json;
 
 if (args[0] == "vectors") { Vectors.Check(args[1]); FoundationTests.Check(args[1]); return; }
 if (args[0] == "spatial") { Spatial.Check(args[1]); return; }
+if (args[0] is "brains" or "bench") { Brains.Check(args[1], args[0] == "bench"); return; }
 var dir = args[0];
 if (args.Length > 1)
 {
     using var tape = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "inputs.json")));
+    Cast.Emit(dir, unchecked((uint)tape.RootElement.GetProperty("seed").GetInt64()));
     var probe = new Probe(tape.RootElement.GetProperty("seed").GetInt64());
     var frames = new List<object> { probe.Initial };
     foreach (var input in tape.RootElement.GetProperty("inputs").EnumerateArray())
@@ -33,4 +35,4 @@ using var candidate = File.OpenText(Path.Combine(dir, "candidate.ndjson"));
 var count = Comparison.Check(reference, candidate);
 if (count + 1 != JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "native.json"))).RootElement.GetArrayLength())
     throw new Exception("Incomplete input coverage");
-Console.WriteLine($"{count} hybrid ticks, including full state and hashes. Native seed, clock and direct yaw only.");
+Console.WriteLine($"{count} hybrid ticks, including full state and hashes. Native seed, clock, direct yaw and initial cast traits/RNG.");

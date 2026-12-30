@@ -1,3 +1,4 @@
+import process from 'node:process';
 import { CATALOG } from '../sim/test/content.ts';
 import { createWorld, emptyInput, step, stateHash } from '../sim/src/world.ts';
 import { appendFileSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
@@ -43,9 +44,24 @@ if (data.seed !== seed || data.call !== call || !data.inputs.length) throw Error
 const native = existsSync(dir + '/native.json') && JSON.parse(readFileSync(dir + '/native.json', 'utf8'));
 const file = dir + (native ? '/candidate.ndjson' : '/reference.ndjson');
 const world = start();
+const drivers = [world.driver, ...world.extras];
+const cast = [...drivers, ...world.civilians];
+if (!native) {
+  writeFileSync(dir + '/cast.json', JSON.stringify([
+    ...drivers.map((d,i)=>({id:i?'extra'+(i-1):'driver',temper:d.temper.start,persona:d.personality?.id})),
+    ...world.civilians.map(c=>({id:'civ:'+c.id,behavior:c.behavior}))
+  ]));
+} else {
+  const initial = JSON.parse(readFileSync(dir + '/native-cast.json','utf8'));
+  if (cast.length !== initial.length) throw Error('Cast length changed');
+  for (const [i,p] of cast.entries()) {
+    p.brain.traits = initial[i].traits;
+    p.brain.rng = initial[i].rng;
+  }
+}
 writeFileSync(file, '');
 for (const [i, input] of [null, ...data.inputs].entries()) {
-  if (i) step(world, structuredClone(input));
+  if (i) step(world, globalThis.structuredClone(input));
   // Second run supplies dependencies. Apply native fields BEFORE hashing and capturing.
   if (native) {
     const row = native[i];
