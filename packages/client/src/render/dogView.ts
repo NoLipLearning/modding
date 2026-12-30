@@ -1,3 +1,5 @@
+import { viewPass } from './viewPass';
+const animals = viewPass('animals', 4096);
 import * as THREE from 'three';
 import { dogMotion, type Want } from './k9Motion';
 import { onSlope } from './animalFloor';
@@ -260,11 +262,15 @@ export function createDogView(scene?: THREE.Object3D): DogView {
       root.quaternion.setFromAxisAngle(UP, p.yaw).premultiply(onSlope(tip, p.x, p.z, REACH_M));
       // From his nose to his tail and back: slow to start, a blur in the middle, and done.
       shaken = mode === 'shake' ? shaken + (jump ? 0 : dt) : 0;
-      const shake = Math.sin(Math.PI * Math.min(1, Math.max(0, (shaken - 0.45) / 1.0)));
+      if (animals) {
+        animals.data.set([shaken, p.vx, p.vz, p.yaw, t]);
+        animals.run(1, 5, 2);
+      }
+      const shake = animals?.data[0] ?? Math.sin(Math.PI * Math.min(1, Math.max(0, (shaken - 0.45) / 1.0)));
       if (!dog || !fall) return;
       const down = mode === 'down' || mode === 'dead';
       const still = fall.before(t, down, p, jump);
-      const speed = Math.max(0, p.vx * Math.sin(p.yaw) + p.vz * Math.cos(p.yaw));
+      const speed = animals?.data[1] ?? Math.max(0, p.vx * Math.sin(p.yaw) + p.vz * Math.cos(p.yaw));
       const look = eyes
         ? Math.max(-0.9, Math.min(0.9, angle(Math.atan2(eyes.x - p.x, eyes.z - p.z) - p.yaw)))
         : 0;
