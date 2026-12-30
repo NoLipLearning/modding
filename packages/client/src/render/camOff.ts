@@ -39,7 +39,19 @@ const CUT = CAM_OFF_PRESS + 0.12;
 const GLITCH = 0.07;
 
 /** Pure function of the time since the sequence started (u, seconds); used by play and the video player. */
+type CamOffHost = { Look(u: number, pressTime: number, output: Float64Array): void };
+const nativeLook = new Float64Array(8);
+
 export function camOffLook(u: number): CamOffLook {
+  const host = (globalThis as unknown as { hosts?: { camOffMotion?: CamOffHost } }).hosts?.camOffMotion;
+  if (host) {
+    host.Look(u, CAM_OFF_PRESS, nativeLook);
+    return {
+      lower: nativeLook[0]!, reach: nativeLook[1]!, press: nativeLook[2]!,
+      pitch: nativeLook[3]!, roll: nativeLook[4]!, glitch: !!nativeLook[5],
+      black: !!nativeLook[6], rec: !!nativeLook[7],
+    };
+  }
   const reach = ease(clamp01((u - 0.45) / 0.95)) * (1 - ease(clamp01((u - CAM_OFF_PRESS - 0.05) / 0.12)));
   const press =
     ease(clamp01((u - (CAM_OFF_PRESS - 0.12)) / 0.12)) * (1 - ease(clamp01((u - CAM_OFF_PRESS) / 0.1)));
