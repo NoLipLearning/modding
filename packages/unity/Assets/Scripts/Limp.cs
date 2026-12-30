@@ -324,6 +324,17 @@ namespace PaidLeave
                 b.body.linearVelocity = v[Pelvis];
             }
 
+            if (part < 0)
+            {
+                // Preserve the momentum of a collision without a fictitious knee impulse.
+                m.shot = -1;
+                var travel = Vector3.ClampMagnitude(new Vector3(-(float)dx, v[Pelvis].y, (float)dz), 13);
+                foreach (var bone in m.bones) bone.body.linearVelocity = travel;
+                m.chest.body.linearVelocity += Vector3.ClampMagnitude(v[Neck] - v[Pelvis], 3);
+                m.head.body.linearVelocity += Vector3.ClampMagnitude(v[Head] - v[Pelvis], 3);
+                bodies[who] = m;
+                return;
+            }
             // The round takes the knee with it, and the rest of him comes down the other way.
             var dir = new Vector3(-(float)dx, 0, (float)dz).normalized;
             m.shot = part is 7 or 8 ? 0 : 1;
@@ -450,9 +461,9 @@ namespace PaidLeave
         {
             m.t += Tick;
             var t = m.t;
-            var good = 1 - m.shot;
+            var good = m.shot < 0 ? 0 : 1 - m.shot;
             // The leg that was hit gives at once. The other one takes his weight for a moment, and then it goes too.
-            var stand = Fade(t, 0.08f, 0.38f);
+            var stand = m.shot < 0 ? 0f : Fade(t, 0.08f, 0.38f);
             Turn(m.thigh[good], m.thigh[good].start, 13 * stand);
             Turn(m.shin[good], m.shin[good].start, 13 * stand);
             foreach (var b in new[] { m.hips, m.chest, m.head }) b.body.AddForce(Vector3.up * (9.81f * 0.5f * stand), ForceMode.Acceleration);
@@ -474,10 +485,13 @@ namespace PaidLeave
                 Turn(m.fore[s], m.fore[s].start, 3 * (1 - brace) * (1 - m.hold));
                 Turn(m.thigh[s], m.thigh[s].start, 2.5f * (1 - m.hold));
             }
-            var bend = Quaternion.Angle(m.thigh[m.shot].body.rotation, m.shin[m.shot].body.rotation);
-            var way = Vector3.Dot(Vector3.Cross(m.thigh[m.shot].body.transform.up, m.shin[m.shot].body.transform.up), m.thigh[m.shot].body.transform.right);
-            var signed = way < 0 ? -bend : bend;
-            (knee0, knee1) = (Mathf.Min(knee0, signed), Mathf.Max(knee1, signed));
+            if (m.shot >= 0)
+            {
+                var bend = Quaternion.Angle(m.thigh[m.shot].body.rotation, m.shin[m.shot].body.rotation);
+                var way = Vector3.Dot(Vector3.Cross(m.thigh[m.shot].body.transform.up, m.shin[m.shot].body.transform.up), m.thigh[m.shot].body.transform.right);
+                var signed = way < 0 ? -bend : bend;
+                (knee0, knee1) = (Mathf.Min(knee0, signed), Mathf.Max(knee1, signed));
+            }
             if (m.want == null || m.hold <= 0) return;
             // Towards the rules' body: its hips and neck first, and as he crawls all of him.
             for (var i = 0; i < 15; i++)
