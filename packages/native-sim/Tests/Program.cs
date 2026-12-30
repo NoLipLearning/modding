@@ -2,6 +2,7 @@ using NativeSim;
 using System.Text.Json;
 
 if (args[0] == "vectors") { Vectors.Check(args[1]); FoundationTests.Check(args[1]); return; }
+if (args[0] == "spatial") { Spatial.Check(args[1]); return; }
 var dir = args[0];
 if (args.Length > 1)
 {
