@@ -94,6 +94,7 @@ namespace PaidLeave
             }
             // --old-hands: the cuffing as the browser draws it, to compare.
             if (!args.Contains("--old-hands")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("grip", grip = new GripHost());
+            if (!args.Contains("--old-stride")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("stride", new Stride());
             // --old-walk: people shoved, hit and limping as the browser draws them, to compare.
             if (!args.Contains("--old-walk")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("balance", balance = new BalanceHost());
             // --old-flecks: chips and dust as the browser game draws them, to compare; --old-billows: only smoke, fire, water and the flame out of a gun; --old-flash: only that flame.
