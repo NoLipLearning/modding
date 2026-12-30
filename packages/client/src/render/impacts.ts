@@ -1,3 +1,4 @@
+import { impactHits } from './impactBounds';
 import * as THREE from 'three';
 import type { SimEvent } from '@ci/shared';
 import { toonUnique } from './style';
@@ -172,7 +173,7 @@ export function probe(root: THREE.Object3D, p: THREE.Vector3, dir: THREE.Vector3
   ray.set(p.clone().addScaledVector(dir, -back), dir);
   ray.near = 0;
   ray.far = back + 0.3;
-  const hits = ray.intersectObjects(targets(root), false);
+  const hits = impactHits(targets(root), ray);
   for (const h of hits) {
     if (h.distance < back - 0.4) continue;
     const mesh = h.object as THREE.Mesh;

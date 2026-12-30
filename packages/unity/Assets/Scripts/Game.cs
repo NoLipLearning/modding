@@ -44,6 +44,9 @@ namespace PaidLeave
         // Playing by itself, for the film, the speed test and the check against today's game.
         Player actor;
         Film film;
+        // Capture game ticks independently of the rendered frame number.
+        HashSet<int> compareTicks;
+        string comparePrefix;
         JObject view;
         /// A call the browser's game was filmed in: the same presses, and a picture at the same moments.
         JObject replay;
@@ -136,6 +139,15 @@ namespace PaidLeave
             }
             seed = int.TryParse(Arg("--seed"), out var s) ? s : 12;
             actor = new Player { gun = args.Contains("--gun") };
+            if (Arg("--compare-ticks") is { } ticks)
+            {
+                if (!film || Arg("--only") != null || Arg("--replay") != null || Arg("--call") != null)
+                    throw new ArgumentException("Use --compare-ticks with --film and the default traffic stop.");
+                compareTicks = new HashSet<int>(ticks.Split(',').Select(x => int.Parse(x)));
+                if (compareTicks.Any(x => x <= 0)) throw new ArgumentOutOfRangeException(nameof(ticks));
+                comparePrefix = $"seed{seed}" + (actor.gun ? "-gun" : "") + (bare ? "-clean" : "");
+                film.asked = true;
+            }
             from.Restart();
             if (Arg("--replay") is { } tape)
             {
@@ -169,6 +181,19 @@ namespace PaidLeave
             if (bare) Shader.SetGlobalTexture("_HudSheet", Texture2D.blackTexture);
             else if (!menus.Open) hud.Show(filming);
             // Now it is drawn as it is after this tick; one picture later the next shot may be going off.
+            if (compareTicks != null)
+            {
+                // Film consumes take after Update. Wait for the last write.
+                if (film.take != null) return;
+                if (compareTicks.Count == 0) { Finish(); return; }
+                var at = (int)Door.InvokeMethod("tick");
+                if (compareTicks.Remove(at))
+                {
+                    var state = (string)Door.InvokeMethod("hash");
+                    film.take = $"{comparePrefix}-{at:0000}-{state}";
+                    return;
+                }
+            }
             if (replay != null && film && Door.InvokeMethod("tick") is int t && t != tick && replay["moments"].Any(m => (int)m["tick"] == t)) film.take = $"{t:00000}";
             if (actor != null && (actor.Done || endedAt >= 0 && clock > endedAt + 3) || menuFor > 0 && pictures > menuFor) Finish();
         }

@@ -25,9 +25,19 @@ let countedAt = 0;
 const TOO_SILENT = 4000;
 
 function over(): void {
-  worker?.terminate();
+  if (worker) {
+    worker.onmessage = null;
+    worker.onerror = null;
+    worker.terminate();
+  }
   worker = null;
   painting = false;
+}
+function stopPainting(): void {
+  broken = true;
+  expected = [];
+  waiting.clear();
+  over();
 }
 function next(): void {
   if (worker || broken || typeof Worker === 'undefined') return;
@@ -39,7 +49,13 @@ function next(): void {
   const looks = clothes.length ? [] : expected.filter((l) => !hasShapes(l));
   if (!clothes.length) expected = looks;
   if (!clothes.length && !looks.length) return;
-  const mine = (worker = new Worker(new URL('./shapeWorker.ts', import.meta.url), { type: 'module' }));
+  let mine: Worker;
+  try {
+    mine = worker = new Worker(new URL('./shapeWorker.ts', import.meta.url), { type: 'module' });
+  } catch {
+    stopPainting();
+    return;
+  }
   painting = clothes.length > 0;
   silent = 0;
   mine.onmessage = ({ data }: MessageEvent<ShapeAnswer | null>) => {
@@ -52,10 +68,13 @@ function next(): void {
     next();
   };
   mine.onerror = () => {
-    broken = true;
-    if (worker === mine) over();
+    if (worker === mine) stopPainting();
   };
-  mine.postMessage({ clothes, looks, quality } satisfies ShapeJob);
+  try {
+    mine.postMessage({ clothes, looks, quality } satisfies ShapeJob);
+  } catch {
+    stopPainting();
+  }
 }
 
 /**
@@ -63,7 +82,19 @@ function next(): void {
  * it is not done in time nothing changes: a body that is needed is made on the spot.
  */
 export function sculptAhead(looks: readonly SculptColors[]): void {
-  expected = [...looks, ...expected.filter((l) => !looks.includes(l))];
+  // Unity has no worker to consume this queue.
+  if (broken || typeof Worker === 'undefined') return;
+  // Preserve in-flight references for the completion check.
+  const byLook = new Map(expected.map((l) => [JSON.stringify(l), l]));
+  const unique = new Set<SculptColors>();
+  for (const l of looks) {
+    const key = JSON.stringify(l);
+    if (!byLook.has(key)) byLook.set(key, l);
+    unique.add(byLook.get(key)!);
+  }
+  for (const l of expected) unique.add(l);
+  // Speculative only. Older looks can use normal on-demand construction.
+  expected = [...unique].slice(0, 64);
   next();
 }
 
@@ -75,10 +106,13 @@ setPainter((look, q) => {
   // A long stop of the game itself is not the worker's silence.
   silent += Math.min(100, now - countedAt);
   countedAt = now;
-  if (worker && silent > TOO_SILENT) return false;
+  if (worker && silent > TOO_SILENT) {
+    stopPainting();
+    return false;
+  }
   waiting.set(look, q);
   // Those who may turn up later can wait; what is made of them stays.
   if (worker && !painting) over();
   next();
-  return true;
+  return !broken;
 });
