@@ -1,3 +1,5 @@
+import { viewPass } from './viewPass';
+const stride = viewPass('stride', 512);
 /**
  * The body's share of a conversation, on screen only and on top of `life.ts`. Without it people in a
  * call were a cartoon head on a post:
@@ -141,18 +143,34 @@ export function createBodyActing(seed: number) {
 
       // A take holds everything else still.
       const sway = on * (1 - 0.85 * held);
-      const w = Math.tanh(2.6 * Math.sin(f.t * (0.8 + 0.25 * Math.sin(ph)) + ph)) * sway;
-      out.hipsX = w * 0.055;
-      out.hipsRoll = -w * 0.08;
-      out.spineRoll = w * 0.13;
-      out.neckRoll = -w * 0.05;
-      out.hipsYaw = turn * 0.2 * on;
-      out.spineYaw = turn * 0.3 * on;
-      out.neckYaw = -turn * 0.5 * on;
-      out.legYaw = -out.hipsYaw;
-      out.spineX = (0.12 * talk + 0.06 * beat - 0.05 * (1 - talk)) * sway;
-      out.neckX = -0.1 * talk * sway;
-      out.hipsY = -0.012 * beat * sway;
+      if (stride) {
+        stride.data.set([f.t, ph, sway, turn, on, talk, beat]);
+        const a = stride.run(4, 7, 11);
+        out.hipsX = a[0]!;
+        out.hipsRoll = a[1]!;
+        out.spineRoll = a[2]!;
+        out.neckRoll = a[3]!;
+        out.hipsYaw = a[4]!;
+        out.spineYaw = a[5]!;
+        out.neckYaw = a[6]!;
+        out.legYaw = a[7]!;
+        out.spineX = a[8]!;
+        out.neckX = a[9]!;
+        out.hipsY = a[10]!;
+      } else {
+        const w = Math.tanh(2.6 * Math.sin(f.t * (0.8 + 0.25 * Math.sin(ph)) + ph)) * sway;
+        out.hipsX = w * 0.055;
+        out.hipsRoll = -w * 0.08;
+        out.spineRoll = w * 0.13;
+        out.neckRoll = -w * 0.05;
+        out.hipsYaw = turn * 0.2 * on;
+        out.spineYaw = turn * 0.3 * on;
+        out.neckYaw = -turn * 0.5 * on;
+        out.legYaw = -out.hipsYaw;
+        out.spineX = (0.12 * talk + 0.06 * beat - 0.05 * (1 - talk)) * sway;
+        out.neckX = -0.1 * talk * sway;
+        out.hipsY = -0.012 * beat * sway;
+      }
 
       for (const i of [0, 1] as const) {
         const sh = 6 + i * 3;

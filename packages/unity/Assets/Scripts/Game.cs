@@ -44,10 +44,13 @@ namespace PaidLeave
         // Playing by itself, for the film, the speed test and the check against today's game.
         Player actor;
         Film film;
+        // Capture game ticks independently of the rendered frame number.
+        HashSet<int> compareTicks;
+        string comparePrefix;
         JObject view;
         /// A call the browser's game was filmed in: the same presses, and a picture at the same moments.
         JObject replay;
-        string proof, speed, profile;
+        string proof, speed, profile, visualAudit;
         /// A check that plays by a script of its own (tools/unity/stories): called once for every picture. It answers "" to go on,
         /// "take <name>" for a picture, or "done".
         bool story;
@@ -69,6 +72,13 @@ namespace PaidLeave
             if (args.Contains("--check")) { Check(Arg("--check-out")); return; }
             if (Arg("--hear") is { } spoken) { Hear(spoken); return; }
             (proof, speed, profile) = (Arg("--proof"), Arg("--speed"), Arg("--profile"));
+            // Optional test report. CreateNew prevents overwriting another run.
+            visualAudit = Arg("--visual-audit");
+            if (!string.IsNullOrWhiteSpace(visualAudit))
+            {
+                using var empty = new FileStream(visualAudit, FileMode.CreateNew, FileAccess.Write);
+            }
+            else visualAudit = null;
             var folder = Arg("--film");
             filming = folder != null;
             bare = args.Contains("--bare");
@@ -84,23 +94,30 @@ namespace PaidLeave
             hud = new HudUnity(js);
             side = new Side(Rules.Text("side.js"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("side", side);
+            if (!args.Contains("--old-tasers")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("tasers", new Tasers());
             // --old-bodies: as the rules' own physics has them, to compare.
             if (!args.Contains("--old-bodies")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("limp", limp = new Limp());
+            if (!args.Contains("--old-falls")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("falls", new Falls());
             // --old-cars: they lean and bounce as in the browser, and nothing comes off, to compare.
             if (!args.Contains("--old-cars"))
             {
                 ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("cars", cars = new Cars());
                 ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("crumple", crumple = new Crumple());
             }
+            if (!args.Contains("--old-ground")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("ground", new GroundEffects());
             // --old-hands: the cuffing as the browser draws it, to compare.
             if (!args.Contains("--old-hands")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("grip", grip = new GripHost());
+            if (!args.Contains("--old-stride")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("stride", new Stride());
             // --old-walk: people shoved, hit and limping as the browser draws them, to compare.
             if (!args.Contains("--old-walk")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("balance", balance = new BalanceHost());
+            if (!args.Contains("--old-animals")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("animals", new AnimalMotion());
             // --old-flecks: chips and dust as the browser game draws them, to compare; --old-billows: only smoke, fire, water and the flame out of a gun; --old-flash: only that flame.
             if (!args.Contains("--old-flecks")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("flecks", flecks = new FlecksUnity(paint, !args.Contains("--old-billows"), !args.Contains("--old-flash")));
+            if (!args.Contains("--old-breakables")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("breakables", new Breakables());
             if (!args.Contains("--old-faces")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("faceMotion", new FaceHost());
             ear = new Listener(alone ? new MicHum(double.Parse(Arg("--hum") ?? "440")) : new MicUnity(), Path.Combine(Rules.Files, "listener"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("mic", ear);
+            if (!args.Contains("--old-microFX")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("microFX", new SmallEffects());
             if (!args.Contains("--old-cameras")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("replayCamera", new ReplayHost());
             sound = SoundUnity.On(eye.gameObject, js, filming);
             // Nobody listens to a check, and it may run at night.
@@ -136,6 +153,15 @@ namespace PaidLeave
             }
             seed = int.TryParse(Arg("--seed"), out var s) ? s : 12;
             actor = new Player { gun = args.Contains("--gun") };
+            if (Arg("--compare-ticks") is { } ticks)
+            {
+                if (!film || Arg("--only") != null || Arg("--replay") != null || Arg("--call") != null)
+                    throw new ArgumentException("Use --compare-ticks with --film and the default traffic stop.");
+                compareTicks = new HashSet<int>(ticks.Split(',').Select(x => int.Parse(x)));
+                if (compareTicks.Any(x => x <= 0)) throw new ArgumentOutOfRangeException(nameof(ticks));
+                comparePrefix = $"seed{seed}" + (actor.gun ? "-gun" : "") + (bare ? "-clean" : "");
+                film.asked = true;
+            }
             from.Restart();
             if (Arg("--replay") is { } tape)
             {
@@ -161,6 +187,11 @@ namespace PaidLeave
             else menus.Fit();
             var from = Stopwatch.StartNew();
             stage.Draw(clock, dt, eye, filming);
+            if (visualAudit != null && pictures % 2 == 0)
+            {
+                var sample = (string)Door.InvokeMethod("visualAudit");
+                if (!string.IsNullOrEmpty(sample)) File.AppendAllText(visualAudit, sample + Environment.NewLine);
+            }
             flecks?.Draw(eye);
             // --profile=<file>: where the game's own code spends its time, for Chrome's or VS Code's profile viewer.
             if (profile != null && pictures == 60) js.BeginCpuProfile("play", V8CpuProfileFlags.EnableSampleCollection);
@@ -169,6 +200,19 @@ namespace PaidLeave
             if (bare) Shader.SetGlobalTexture("_HudSheet", Texture2D.blackTexture);
             else if (!menus.Open) hud.Show(filming);
             // Now it is drawn as it is after this tick; one picture later the next shot may be going off.
+            if (compareTicks != null)
+            {
+                // Film consumes take after Update. Wait for the last write.
+                if (film.take != null) return;
+                if (compareTicks.Count == 0) { Finish(); return; }
+                var at = (int)Door.InvokeMethod("tick");
+                if (compareTicks.Remove(at))
+                {
+                    var state = (string)Door.InvokeMethod("hash");
+                    film.take = $"{comparePrefix}-{at:0000}-{state}";
+                    return;
+                }
+            }
             if (replay != null && film && Door.InvokeMethod("tick") is int t && t != tick && replay["moments"].Any(m => (int)m["tick"] == t)) film.take = $"{t:00000}";
             if (actor != null && (actor.Done || endedAt >= 0 && clock > endedAt + 3) || menuFor > 0 && pictures > menuFor) Finish();
         }

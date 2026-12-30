@@ -1,3 +1,5 @@
+import { viewPass } from './viewPass';
+const ground = viewPass('ground', 4801);
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ownLit } from './bodyLight';
@@ -27,6 +29,18 @@ function build(): THREE.BufferGeometry {
   const meat = [0x8c0f12, 0xb01a1c, 0x6e0a0d, 0xc22a26];
   add(new THREE.DodecahedronGeometry(0.46, 1).scale(1, 0.5, 1), meat[0]!);
   for (let i = 0; i < 9; i++) {
+    if (ground) {
+      ground.data.set([i, r(), r(), r(), r(), r()]);
+      const d = ground.run(6, 6, 6);
+      add(
+        new THREE.DodecahedronGeometry(d[0]!)
+          .scale(1, d[1]!, 1)
+          .rotateY(d[2]!)
+          .translate(d[3]!, d[4]!, d[5]!),
+        meat[i % 4]!,
+      );
+      continue;
+    }
     const a = (i / 9) * Math.PI * 2 + r() * 0.4;
     const s = 0.12 + r() * 0.1;
     add(

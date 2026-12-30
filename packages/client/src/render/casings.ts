@@ -1,3 +1,5 @@
+import { viewPass } from './viewPass';
+const microFX = viewPass('microFX', 512);
 import * as THREE from 'three';
 import { toon } from './style';
 
@@ -61,6 +63,39 @@ export function createCasings(camera: THREE.Camera): Casings {
     c.mesh.visible = true;
   };
   const update = (dt: number): void => {
+    if (microFX) {
+      if (!casings.length) return;
+      const a = microFX.data;
+      a.set([dt, CASING_LIFE, casings.length]);
+      let j = 3;
+      for (const c of casings) {
+        c.mesh.position.toArray(a, j);
+        c.vel.toArray(a, j + 3);
+        c.spin.toArray(a, j + 6);
+        a[j + 9] = c.mesh.rotation.x;
+        a[j + 10] = c.mesh.rotation.y;
+        a[j + 11] = c.mesh.rotation.z;
+        a[j + 12] = c.ground;
+        a[j + 13] = c.age;
+        a[j + 14] = c.hops;
+        a[j + 15] = +c.mesh.visible;
+        j += 16;
+      }
+      microFX.run(1, j, j);
+      j = 3;
+      for (const c of casings) {
+        c.mesh.position.fromArray(a, j);
+        c.vel.fromArray(a, j + 3);
+        c.spin.fromArray(a, j + 6);
+        c.mesh.rotation.set(a[j + 9]!, a[j + 10]!, a[j + 11]!);
+        c.age = a[j + 13]!;
+        if (!c.hops && a[j + 14]) landed++;
+        c.hops = a[j + 14]!;
+        c.mesh.visible = !!a[j + 15];
+        j += 16;
+      }
+      return;
+    }
     for (const c of casings) {
       if (!c.mesh.visible) continue;
       c.age += dt;

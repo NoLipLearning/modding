@@ -1,3 +1,5 @@
+import { viewPass } from './viewPass';
+const ground = viewPass('ground', 4801);
 import * as THREE from 'three';
 import { groundY, layOnHill } from './terrain';
 
@@ -84,18 +86,25 @@ export function createBloodSplats(
     add(x, z, s, turn, stretch = 1) {
       const i = head++ % max;
       used = Math.min(max, used + 1);
-      const shape = turn === undefined ? Math.floor(Math.random() * opts.blobs.length) : shapes.length - 1;
+      if (ground) {
+        ground.data.set([x, z, head, opts.blobs.length]);
+        ground.run(3, 4, 4);
+      }
+      const shape =
+        turn === undefined
+          ? (ground?.data[0] ?? Math.floor(Math.random() * opts.blobs.length))
+          : shapes.length - 1;
       const old = shapeOf[i]!;
       if (old >= 0 && old !== shape) {
         put(blood[old]!, i, HIDDEN);
         if (ink[old]) put(ink[old]!, i, HIDDEN);
       }
       shapeOf[i] = shape;
-      e.set(-Math.PI / 2, 0, turn ?? Math.random() * Math.PI * 2);
+      e.set(-Math.PI / 2, 0, turn ?? ground?.data[1] ?? Math.random() * Math.PI * 2);
       m.compose(
-        p.set(x, groundY(x, z) + 0.008 + Math.random() * 0.003, z),
+        p.set(x, groundY(x, z) + (ground?.data[2] ?? 0.008 + Math.random() * 0.003), z),
         layOnHill(q.setFromEuler(e), x, z),
-        sc.set(s * (turn === undefined ? 1 + Math.random() * 0.6 : stretch), s, 1),
+        sc.set(s * (turn === undefined ? (ground?.data[3] ?? 1 + Math.random() * 0.6) : stretch), s, 1),
       );
       put(blood[shape]!, i, m);
       if (ink[shape]) put(ink[shape]!, i, child.multiplyMatrices(m, inkLocal));

@@ -1,4 +1,5 @@
 import type { GestureId } from './render/gestures';
+import { createVisualAudit } from './render/visualAudit';
 import { photoTools } from './photo';
 import { showDuelToast, showFoundToast, showSearchToast } from './ui/searchToast';
 import { clearCallToasts, showCode4Toast } from './ui/code4Toast';
@@ -2085,6 +2086,7 @@ export function createApp(screen: HTMLCanvasElement) {
     }
   }
 
+  let audit: ReturnType<typeof createVisualAudit> | undefined;
   const host: DebugHost = {
     mode: () => mode,
     world: () => play.world,
@@ -2104,6 +2106,7 @@ export function createApp(screen: HTMLCanvasElement) {
     extra: {
       paused: () => play.input.paused,
       ...photoTools(renderer, views),
+      visualAudit: () => (audit ??= createVisualAudit())(views, play.world),
       /** Proof pictures: stop the sim running on its own between pictures. */
       freeze: (on: boolean) => {
         play.frozen = on;

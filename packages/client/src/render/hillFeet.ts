@@ -1,3 +1,5 @@
+import { viewPass } from './viewPass';
+const stride = viewPass('stride', 512);
 /**
  * Feet on a slope. `steps.ts` works out where the feet go as if the ground were as level as it is right under the
  * body, so sideways or up a steep little hill one shoe hung in the air and the other was in the ground (Dec 26). This
@@ -95,6 +97,16 @@ export function createHillFeet() {
         const gz = groundY(f.x, f.z - SPAN) - groundY(f.x, f.z + SPAN);
         if (!up && !gx && !gz) return 0;
         const far = Math.hypot(f.x - rx, f.z - rz);
+        if (stride) {
+          stride.data.set([up, gx, gz, far, on, CLIFF, cy, sy, SPAN, TILT, BODY_SCALE]);
+          const a = stride.run(3, 11, 5);
+          if (!a[3]) return 0;
+          sloped = true;
+          _n.fromArray(a);
+          _q.setFromUnitVectors(UP, _n);
+          g.tilt.identity().slerp(_q, a[3]);
+          return a[4]!;
+        }
         const k = on * (1 - smooth((Math.abs(up) - CLIFF * far) / 0.1));
         if (!k) return 0;
         sloped = true;
