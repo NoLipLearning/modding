@@ -1,3 +1,5 @@
+import { viewPass } from './viewPass';
+const falls = viewPass('falls', 224);
 import type { Feet } from './sculpt/palette';
 import { plant } from './underfoot';
 import { drapeFlap } from './apron';
@@ -1294,14 +1296,28 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       acting.reset();
       free = true;
       ragdoll = true;
-      for (const [name, parent] of PARENTS) {
-        const world = jointMatrix(skel[name], worlds.get(name)!);
-        _local.copy(world);
-        if (parent) _local.premultiply(_inv.copy(worlds.get(parent)!).invert());
-        _local.decompose(pivots[name].position, pivots[name].quaternion, _scale);
-        // Sim joints are in world metres; pivots live under the scaled root.
-        if (parent) pivots[name].position.divideScalar(BODY_SCALE);
-      }
+      if (falls) {
+        let i = 0;
+        for (const [name] of PARENTS) {
+          jointMatrix(skel[name], worlds.get(name)!).toArray(falls.data, i);
+          i += 16;
+        }
+        falls.run(0, i, i);
+        i = 0;
+        for (const [name, parent] of PARENTS) {
+          _local.fromArray(falls.data, i).decompose(pivots[name].position, pivots[name].quaternion, _scale);
+          if (parent) pivots[name].position.divideScalar(BODY_SCALE);
+          i += 16;
+        }
+      } else
+        for (const [name, parent] of PARENTS) {
+          const world = jointMatrix(skel[name], worlds.get(name)!);
+          _local.copy(world);
+          if (parent) _local.premultiply(_inv.copy(worlds.get(parent)!).invert());
+          _local.decompose(pivots[name].position, pivots[name].quaternion, _scale);
+          // Sim joints are in world metres; pivots live under the scaled root.
+          if (parent) pivots[name].position.divideScalar(BODY_SCALE);
+        }
       twist.apply(t);
       steps.reset();
       hill.reset();
