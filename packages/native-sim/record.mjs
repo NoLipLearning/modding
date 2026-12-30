@@ -1,3 +1,4 @@
+import process from 'node:process';
 import { CATALOG } from '../sim/test/content.ts';
 import { createWorld, emptyInput, step, stateHash } from '../sim/src/world.ts';
 import { appendFileSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
@@ -45,7 +46,7 @@ const file = dir + (native ? '/candidate.ndjson' : '/reference.ndjson');
 const world = start();
 writeFileSync(file, '');
 for (const [i, input] of [null, ...data.inputs].entries()) {
-  if (i) step(world, structuredClone(input));
+  if (i) step(world, globalThis.structuredClone(input));
   // Second run supplies dependencies. Apply native fields BEFORE hashing and capturing.
   if (native) {
     const row = native[i];

@@ -1,3 +1,4 @@
+import process from 'node:process';
 import { createRng } from '../sim/src/rng.ts';
 import { writeFileSync } from 'node:fs';
 const r = createRng(13);
