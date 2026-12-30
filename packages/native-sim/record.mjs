@@ -51,6 +51,7 @@ for (const [i, input] of [null, ...data.inputs].entries()) {
     const row = native[i];
     world.seed = row.seed;
     world.tick = row.tick;
+    world.t = row.t;
     if (i) world.officers[0].yaw = row.yaw;
   }
   appendFileSync(file, JSON.stringify({ call, seed, tick: i, input, state: snapshot(world),

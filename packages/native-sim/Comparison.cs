@@ -64,8 +64,11 @@ public static class Comparison
 
 public sealed class Probe(long seed)
 {
-    int tick;
-    public object Initial => new { seed, tick };
-    // Scope: direct officer view input only. Calls overriding this will diverge visibly.
-    public object Step(double yaw) => new { seed, tick = ++tick, yaw };
+    readonly Clock clock = new();
+    public object Initial => new { seed, tick = clock.Tick, t = clock.Time };
+    public object Step(double yaw)
+    {
+        clock.Advance();
+        return new { seed, tick = clock.Tick, t = clock.Time, yaw };
+    }
 }
