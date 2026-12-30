@@ -1,3 +1,5 @@
+import { viewPass } from './viewPass';
+const ground = viewPass('ground', 4801);
 import * as THREE from 'three';
 import { groundY, layOnHill } from './terrain';
 
@@ -38,13 +40,17 @@ export function createBloodTrail(
       const i = used % TRAIL_MAX;
       used++;
       // Turned and stretched by the drop's number, so the same trail always looks the same.
-      spin.setFromAxisAngle(up, n * 2.399);
+      if (ground) {
+        ground.data.set([n, size, amount()]);
+        ground.run(2, 3, 4);
+      }
+      spin.setFromAxisAngle(up, ground?.data[0] ?? n * 2.399);
       layOnHill(q.copy(flat).multiply(spin), x, z);
-      const s = size * (amount() > 0.5 ? 1 : 0.7);
+      const s = ground?.data[1] ?? size * (amount() > 0.5 ? 1 : 0.7);
       m.compose(
-        new THREE.Vector3(x, groundY(x, z) + 0.009 + (n % 5) * 0.0006, z),
+        new THREE.Vector3(x, groundY(x, z) + (ground?.data[3] ?? 0.009 + (n % 5) * 0.0006), z),
         q,
-        new THREE.Vector3(s * (1 + (n % 3) * 0.25), s, 1),
+        new THREE.Vector3(ground?.data[2] ?? s * (1 + (n % 3) * 0.25), s, 1),
       );
       mesh.setMatrixAt(i, m);
       mesh.count = Math.min(used, TRAIL_MAX);
@@ -60,7 +66,7 @@ export function createBloodTrail(
   };
 }
 
-export type Pool = { m: THREE.Mesh; r: number; max: number; rate: number };
+export type Pool = { m: THREE.Mesh; r: number; max: number; age?: number; rate: number };
 /** Where a body was wounded (the exit side), on the limb it is stuck to. */
 export type WoundSpot = { pivot: THREE.Object3D; local: THREE.Vector3 };
 const spot = new THREE.Vector3();
@@ -102,6 +108,11 @@ export function startPool(
   m.position.set(x, groundY(x, z) + 0.011 + (layer % 8) * 0.0005, z);
   m.scale.setScalar(0.05);
   if (!reuse) scene.add(m);
+  if (ground) {
+    ground.data.set([bleed, max, amount]);
+    const a = ground.run(1, 3, 2);
+    return { m, r: 0.05, max: a[0]!, rate: a[1]!, age: 0 };
+  }
   const k = Math.min(3, Math.max(0.4, bleed));
   return { m, r: 0.05, max: max * (0.8 + 0.12 * k) * (amount > 0.5 ? 1 : 0.5), rate: 0.025 + 0.025 * k };
 }
@@ -110,16 +121,20 @@ export function startPool(
 export function poolOutline() {
   const g = new THREE.CircleGeometry(1, 64);
   const p = g.getAttribute('position');
-  for (let i = 1; i < p.count; i++) {
-    const t = ((i - 1) * Math.PI * 2) / 64;
-    const r =
-      0.95 +
-      0.08 * Math.sin(3 * t) +
-      0.052 * Math.cos(5 * t) +
-      0.035 * Math.sin(9 * t) +
-      0.022 * Math.cos(14 * t);
-    p.setXY(i, Math.cos(t) * r * 1.09, Math.sin(t) * r * 0.91);
-  }
+  if (ground) {
+    const data = ground.run(0, 1, 130);
+    for (let i = 1; i < p.count; i++) p.setXY(i, data[i * 2 - 2]!, data[i * 2 - 1]!);
+  } else
+    for (let i = 1; i < p.count; i++) {
+      const t = ((i - 1) * Math.PI * 2) / 64;
+      const r =
+        0.95 +
+        0.08 * Math.sin(3 * t) +
+        0.052 * Math.cos(5 * t) +
+        0.035 * Math.sin(9 * t) +
+        0.022 * Math.cos(14 * t);
+      p.setXY(i, Math.cos(t) * r * 1.09, Math.sin(t) * r * 0.91);
+    }
   g.computeBoundingSphere();
   return g;
 }

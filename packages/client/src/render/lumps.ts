@@ -49,7 +49,13 @@ export type Lumps = {
  * cars, bounce once and come to rest; some stick to a wall and slide down it leaving a streak.
  * Picture only: nothing here feeds back into the rules.
  */
-export function createLumps(scene: THREE.Scene, boxes: () => readonly LumpBox[] = () => []): Lumps {
+export function createLumps(
+  scene: THREE.Scene,
+  boxes: () => readonly LumpBox[] = () => [],
+  /** Where the wall that is really drawn is, looking along `dir` from `p`; null: there is none. The boxes are rougher than it. */
+  wallAt: (p: THREE.Vector3, dir: THREE.Vector3) => THREE.Vector3Like | null = (p, dir) =>
+    p.clone().addScaledVector(dir, 0.015),
+): Lumps {
   const lumpMesh = new THREE.InstancedMesh(
     new THREE.DodecahedronGeometry(0.02, 0),
     toonUnique({ roughness: 0.45 }),
@@ -87,9 +93,20 @@ export function createLumps(scene: THREE.Scene, boxes: () => readonly LumpBox[] 
   streakMesh.count = 0;
   streakMesh.frustumCulled = false;
   scene.add(streakMesh);
+  // Where it hit, so that a streak starts at something: without it the line seemed to hang in the air.
+  const hitMesh = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(1, 9, 5),
+    toonUnique({ color: 0x4a0404, raw: true, roughness: 0.3 }),
+    MAXSTREAKS,
+  );
+  hitMesh.count = 0;
+  hitMesh.frustumCulled = false;
+  scene.add(hitMesh);
   let streaks = 0;
   /** Which way each streak's wall faces: 0 along x, 1 along z. */
   const streakAxis = new Uint8Array(MAXSTREAKS);
+  /** Where along that axis the wall is. */
+  const streakWall = new Float32Array(MAXSTREAKS);
   let acc = 0;
   let lumpHead = 0;
   let lumpsUsed = 0;
@@ -177,7 +194,9 @@ export function createLumps(scene: THREE.Scene, boxes: () => readonly LumpBox[] 
     const len = Math.max(0.01, stuckY[i]! - lp[i * 3 + 1]!);
     const wide = 0.016 * ls[i * 3]!;
     _m.compose(
-      _p.set(lp[i * 3]!, lp[i * 3 + 1]! + len / 2, lp[i * 3 + 2]!),
+      streakAxis[k] === 0
+        ? _p.set(streakWall[k]!, lp[i * 3 + 1]! + len / 2, lp[i * 3 + 2]!)
+        : _p.set(lp[i * 3]!, lp[i * 3 + 1]! + len / 2, streakWall[k]!),
       _q.identity(),
       streakAxis[k] === 0 ? _s.set(0.004, len, wide) : _s.set(wide, len, 0.004),
     );
@@ -237,7 +256,25 @@ export function createLumps(scene: THREE.Scene, boxes: () => readonly LumpBox[] 
       const alongX = px < pz;
       if (alongX) lp[o] = b.center.x + Math.sign(dx || 1) * (b.half.x + 0.015);
       else lp[o + 2] = b.center.z + Math.sign(dz || 1) * (b.half.z + 0.015);
-      if (sticky[i] && lp[o + 1]! > 0.3 && streaks < MAXSTREAKS) {
+      const into = _s.set(alongX ? -Math.sign(dx || 1) : 0, 0, alongX ? 0 : -Math.sign(dz || 1));
+      const wall =
+        sticky[i] && lp[o + 1]! > 0.3 && streaks < MAXSTREAKS
+          ? wallAt(_p.set(lp[o]!, lp[o + 1]!, lp[o + 2]!), into.clone())
+          : null;
+      if (wall) {
+        streakWall[streaks] = alongX ? wall.x : wall.z;
+        // The lump itself sits on that wall too.
+        if (alongX) lp[o] = wall.x - into.x * 0.012;
+        else lp[o + 2] = wall.z - into.z * 0.012;
+        const wide = 0.034 * ls[o]!;
+        _m.compose(
+          _p.set(alongX ? wall.x : lp[o]!, lp[o + 1]!, alongX ? lp[o + 2]! : wall.z),
+          _q.identity(),
+          alongX ? _s.set(0.004, wide * 1.15, wide) : _s.set(wide, wide * 1.15, 0.004),
+        );
+        hitMesh.setMatrixAt(streaks, _m);
+        hitMesh.instanceMatrix.needsUpdate = true;
+        hitMesh.count = streaks + 1;
         flying[i] = 2;
         stuckY[i] = lp[o + 1]!;
         streakOf[i] = streaks;
@@ -273,6 +310,7 @@ export function createLumps(scene: THREE.Scene, boxes: () => readonly LumpBox[] 
       streakOf.fill(-1);
       streaks = 0;
       streakMesh.count = 0;
+      hitMesh.count = 0;
       acc = 0;
       lumpMesh.count = 0;
     },

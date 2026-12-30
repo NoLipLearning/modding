@@ -31,10 +31,7 @@ export function createTaserScene(views: WorldViews, chest: ChestRig): TaserScene
   const muzzleOf = (w: World, oi: number): THREE.Vector3 => {
     const o = w.officers[oi]!;
     if (o === w.officer) return chest.muzzleWorld();
-    const gun = views.teammates[oi]?.gun;
-    return gun
-      ? gun.localToWorld(new THREE.Vector3(0, -0.2, 0.03))
-      : new THREE.Vector3(o.pos.x, o.pos.y + 1.2, o.pos.z);
+    return views.teammates[oi]?.tools.tip() ?? new THREE.Vector3(o.pos.x, o.pos.y + 1.2, o.pos.z);
   };
   const mid = (a: Vec3, b: Vec3) => new THREE.Vector3((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
 
@@ -73,25 +70,29 @@ export function createTaserScene(views: WorldViews, chest: ChestRig): TaserScene
       return state;
     },
     after(w, dt) {
-      wires.update(dt, (oi) => {
-        const o = w.officers[oi];
-        if (!o) return NONE;
-        // The wires leave the taser with the spent cartridge: on a reload, a holster or a fresh one.
-        const tz = w.equipment.taser;
-        const reloading = o.reloadUntil > w.t && 1 - (o.reloadUntil - w.t) / tz.reloadTime > 0.06;
-        const held = o.alive && o.weapon === 2 && o.taser === 0 && !reloading;
-        const muzzle = held ? muzzleOf(w, oi) : null;
-        const link = taserLinkOf(w, o);
-        const at = stuck.get(oi);
-        const s = link >= 0 && at?.si === link ? suspectAt(w, link) : undefined;
-        if (!s || !at) return { muzzle, target: null, live: false, ground: o.pos.y };
-        const h = hitVolumes(suspectSkeleton(s), tripping(w))[at.part]!;
-        const target = mid(h.a, h.b);
-        // On his skin, on the side the officer is.
-        const out = new THREE.Vector3(o.pos.x - target.x, 0, o.pos.z - target.z);
-        if (out.lengthSq() > 1e-6) target.addScaledVector(out.normalize(), h.r * 0.8);
-        return { muzzle, target, live: s.state === 'tased', ground: o.pos.y };
-      });
+      wires.update(
+        dt,
+        (oi) => {
+          const o = w.officers[oi];
+          if (!o) return NONE;
+          // The wires leave the taser with the spent cartridge: on a reload, a holster or a fresh one.
+          const tz = w.equipment.taser;
+          const reloading = o.reloadUntil > w.t && 1 - (o.reloadUntil - w.t) / tz.reloadTime > 0.06;
+          const held = o.alive && o.weapon === 2 && o.taser === 0 && !reloading;
+          const muzzle = held ? muzzleOf(w, oi) : null;
+          const link = taserLinkOf(w, o);
+          const at = stuck.get(oi);
+          const s = link >= 0 && at?.si === link ? suspectAt(w, link) : undefined;
+          if (!s || !at) return { muzzle, target: null, live: false, ground: o.pos.y };
+          const h = hitVolumes(suspectSkeleton(s), tripping(w))[at.part]!;
+          const target = mid(h.a, h.b);
+          // On his skin, on the side the officer is.
+          const out = new THREE.Vector3(o.pos.x - target.x, 0, o.pos.z - target.z);
+          if (out.lengthSq() > 1e-6) target.addScaledVector(out.normalize(), h.r * 0.8);
+          return { muzzle, target, live: s.state === 'tased', ground: o.pos.y };
+        },
+        w.t,
+      );
     },
     reset() {
       wires.clear();

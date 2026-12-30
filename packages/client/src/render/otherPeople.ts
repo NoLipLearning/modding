@@ -69,6 +69,7 @@ export function drawOther(
   else
     h.applyLivePose(pose, {
       t: f.t,
+      who,
       x: p.x,
       z: p.z,
       yaw: p.yaw,

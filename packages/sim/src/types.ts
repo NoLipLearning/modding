@@ -214,6 +214,8 @@ export type WorldOpts = {
   rideAlong?: boolean;
   /** A round in the leg takes a suspect down, and he crawls off (driver/legShot.ts). Not in today's calls. */
   legShots?: boolean;
+  /** Somebody having the cuffs put on is turned round, back to the officer (driver/turned.ts). Not in today's calls. */
+  handsOn?: boolean;
   /** How often an ambulance blows up as it drives off with somebody, 0 to 1 (tests, previews, the developer menu). */
   boom?: number;
 };

@@ -1,3 +1,5 @@
+import { viewPass } from './viewPass';
+const animals = viewPass('animals', 4096);
 import * as THREE from 'three';
 
 /**
@@ -361,6 +363,13 @@ export function dogMotion(joints: Record<string, readonly number[]>, size: numbe
       put('t' + i, tp, tq);
       if (i < 2) tp = from('t' + i, tp, tq, 't' + (i + 1));
     }
+    // All four paws share one native call per gait substep.
+    if (animals) {
+      const d = animals.data;
+      d.set([ph, G.duty, S, go, G.lift]);
+      d.set(G.off, 5);
+      animals.run(0, 9, 12);
+    }
     // ---- legs ----
     for (let i = 0; i < 4; i++) {
       const front = i < 2,
@@ -373,7 +382,12 @@ export function dogMotion(joints: Record<string, readonly number[]>, size: numbe
         roll: number;
       const D = G.duty;
       out.down[i] = f < D;
-      if (f < D) {
+      if (animals) {
+        const d = animals.data;
+        z = d[i * 3]!;
+        y = d[i * 3 + 1]!;
+        roll = d[i * 3 + 2]!;
+      } else if (f < D) {
         z = S * (0.5 - f / D);
         roll = Math.max(0, f / D - 0.72) * 1.5 * go;
       } else {

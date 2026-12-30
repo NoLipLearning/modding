@@ -13,6 +13,7 @@ export type ShotInput = {
   frames: readonly Frame[];
   camOf: (f: Frame) => Frame['officer'];
   t: number;
+  bullet?: import('./bulletCam').BulletPose;
   orbit: { origin: Vec3; impact: Vec3; u: number } | null;
   screen: FixedShot | null;
   dog: ReturnType<typeof dogMount>;

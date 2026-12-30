@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { toon } from './style';
 import { Bag, buildWorldPistol, glows } from './weaponModels';
-import { buildWorldLongGun, type WorldGunId } from './worldLongGuns';
+import { TIP, buildWorldLongGun, type WorldGunId } from './worldLongGuns';
 
 /** How long a partner's tool takes to come up out of the holster, seconds. */
 export const DRAW_SECONDS = 0.28;
@@ -51,8 +51,17 @@ export interface MateTools {
   set(weapon: number, recoil: number, t: number, recorded?: boolean, longGun?: WorldGunId): void;
   look(): MateToolLook;
   /** Which long gun is out, if one is. */
-  long(): string | undefined;
+  long(): WorldGunId | undefined;
+  /** Where a round, a taser's probes or the spray leaves what is in the hand, in the world. A new vector. */
+  tip(): THREE.Vector3;
 }
+
+/** The front end of the pistol, the taser and the spray, each in its own model. */
+const FRONT = [
+  [0, -0.025, -0.13],
+  [0, -0.03, -0.128],
+  [0, -0.006, -0.018],
+] as const;
 
 /**
  * The tools a partner or the officer in the video can hold, all in the given hand group.
@@ -75,6 +84,7 @@ export function createMateTools(hand: THREE.Group): MateTools {
   let kick = 0;
   const show = () => models.forEach((m, i) => (m.visible = i === tool - 1));
   show();
+  const longOut = () => [...variants].find(([, m]) => m.visible)?.[0];
   return {
     set(weapon, recoil, t, recorded = false, longGun = 'shotgun') {
       if (weapon === 4) {
@@ -101,6 +111,11 @@ export function createMateTools(hand: THREE.Group): MateTools {
       swing.rotation.x = kick - (1 - rise) * 1.1;
     },
     look: () => ({ tool, rise, kick }),
-    long: () => (tool === 4 ? long.children.find((m) => m.visible)?.name : undefined),
+    long: () => (tool === 4 ? longOut() : undefined),
+    tip() {
+      const i = Math.max(0, tool - 1);
+      const at = i < 3 ? FRONT[i]! : ([0, -0.01, TIP[longOut() ?? 'shotgun']] as const);
+      return models[i]!.localToWorld(new THREE.Vector3(...at));
+    },
   };
 }
