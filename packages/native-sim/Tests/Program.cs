@@ -1,6 +1,7 @@
 using NativeSim;
 using System.Text.Json;
 
+if (args[0] == "vectors") { Vectors.Check(args[1]); FoundationTests.Check(args[1]); return; }
 var dir = args[0];
 if (args.Length > 1)
 {
@@ -31,4 +32,4 @@ using var candidate = File.OpenText(Path.Combine(dir, "candidate.ndjson"));
 var count = Comparison.Check(reference, candidate);
 if (count + 1 != JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "native.json"))).RootElement.GetArrayLength())
     throw new Exception("Incomplete input coverage");
-Console.WriteLine($"{count} hybrid ticks, including full state and hashes. Native seed, tick and direct yaw only.");
+Console.WriteLine($"{count} hybrid ticks, including full state and hashes. Native seed, clock and direct yaw only.");

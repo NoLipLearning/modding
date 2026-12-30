@@ -12,3 +12,13 @@ comparison mechanism, not independent whole-game parity. Avoid calls that overri
 player look for this probe. State includes enumerable world data and explicit RNG
 states, not external caches. The first difference uses recorded traversal order.
 The test also requires detection of a field-only change, a hash change and truncation.
+
+B2 adds accumulated time and the 30 Hz tick to the probe. The same command
+checks Node-generated binary64 vectors, mixed Next/Range/Pick streams, clock,
+ordering and rounding. V8.cs adapts the fdlibm implementations in
+https://github.com/nodejs/node/blob/v24.24.0/deps/v8/src/base/ieee754.cc
+for Node 24.24.0 x64. Re-run on other versions before assuming bit parity.
+Shared data is scoped to the math and input probe (Vec3 and recorded JSON).
+JS collections support non-null scalar or identity keys. Sort assumes a
+consistent comparator. Draw order is checked for the mixed streams, not yet for
+unported game logic. Generated vectors and traces stay outside the repository.

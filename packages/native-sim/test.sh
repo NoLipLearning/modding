@@ -5,6 +5,8 @@ dir=$(mktemp -d)
 echo "Trace directory $dir"
 if [ -n "${TAPE:-}" ]; then cp "$TAPE" "$dir/inputs.json"; fi
 dotnet build Tests -c Release --nologo
+node --import tsx vectors.mjs "$dir/vectors"
+dotnet Tests/bin/Release/net8.0/Tests.dll vectors "$dir/vectors"
 node --import tsx record.mjs "$dir" "$@"
 dotnet Tests/bin/Release/net8.0/Tests.dll "$dir" emit
 node --import tsx record.mjs "$dir" "$@"
