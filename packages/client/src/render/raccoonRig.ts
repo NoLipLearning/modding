@@ -1,3 +1,5 @@
+import { viewPass } from './viewPass';
+const animals = viewPass('animals', 4096);
 import * as THREE from 'three';
 import { toonGradient } from './style';
 import { CARRIED, layOut, skinEnds, under, type Floor } from './animalFloor';
@@ -332,7 +334,25 @@ export class Mover {
     this.ph += f0 * dt;
     this.gone += this.speed.x * dt;
     const to = this.at(move, this.t, this.ph);
+    if (animals) {
+      const d = animals.data;
+      d[0] = dt;
+      d[1] = to.length;
+      for (let i = 0; i < to.length; i++) {
+        let j = 2 + 3 * i;
+        d[j] = this.off[i]!.x;
+        d[j + 1] = this.off[i]!.v;
+        d[j + 2] = FADE[i]!;
+      }
+      animals.run(6, 2 + 3 * to.length, 2 + 3 * to.length);
+    }
     const out = to.map((v, i) => {
+      if (animals) {
+        const s = this.off[i]!;
+        s.x = animals.data[2 + 3 * i]!;
+        s.v = animals.data[3 + 3 * i]!;
+        return v + s.x;
+      }
       const s = this.off[i]!;
       const w = FADE[i]!;
       const e = exp(-w * dt);
