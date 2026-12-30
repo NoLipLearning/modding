@@ -1,3 +1,4 @@
+import { dronePass as native } from './netCloth';
 import * as THREE from 'three';
 import { carPoint, WEAR_BAD, WEAR_SMOKE, type Frame, type Vehicle } from '@ci/sim';
 import { PartKit } from './partKit';
@@ -179,12 +180,32 @@ export function createFleetView(scene: THREE.Object3D) {
         }
         // It noses down into its own speed, and never quite holds still.
         const was = d.last;
-        const speed = was && f.t > was.t ? Math.hypot(n.pos.x - was.x, n.pos.z - was.z) / (f.t - was.t) : 0;
+        if (native) {
+          const b = native.data;
+          b[0] = f.t;
+          b[1] = i;
+          b[2] = n.pos.x;
+          b[3] = n.pos.z;
+          b[4] = was?.x ?? 0;
+          b[5] = was?.z ?? 0;
+          b[6] = was?.t ?? f.t;
+          b[7] = d.tilt;
+          b[8] = n.fixing ?? 0;
+          b[9] = n.yaw;
+          native.run(1, 10, 6);
+          d.tilt = b[0];
+          d.root.position.set(n.pos.x + b[4], n.pos.y + b[1], n.pos.z + b[5]);
+          d.root.rotation.set(b[0], n.yaw, b[2], 'YXZ');
+          d.rotors.forEach((r, k) => (r.rotation.y = b[3]! * (k % 2 ? 1 : -1) + k));
+        } else {
+          const speed = was && f.t > was.t ? Math.hypot(n.pos.x - was.x, n.pos.z - was.z) / (f.t - was.t) : 0;
+
+          d.tilt += (Math.min(0.42, speed * 0.022) - d.tilt) * Math.min(1, dt * 6);
+          d.root.position.set(n.pos.x, n.pos.y + Math.sin(f.t * 3.1 + i) * 0.03, n.pos.z);
+          d.root.rotation.set(d.tilt, n.yaw, Math.sin(f.t * 2.3 + i) * 0.04, 'YXZ');
+          d.rotors.forEach((r, k) => (r.rotation.y = f.t * (k % 2 ? 41 : -41) + k));
+        }
         if (!was || f.t > was.t) d.last = { x: n.pos.x, z: n.pos.z, t: f.t };
-        d.tilt += (Math.min(0.42, speed * 0.022) - d.tilt) * Math.min(1, dt * 6);
-        d.root.position.set(n.pos.x, n.pos.y + Math.sin(f.t * 3.1 + i) * 0.03, n.pos.z);
-        d.root.rotation.set(d.tilt, n.yaw, Math.sin(f.t * 2.3 + i) * 0.04, 'YXZ');
-        d.rotors.forEach((r, k) => (r.rotation.y = f.t * (k % 2 ? 41 : -41) + k));
         d.cargo.visible = !!n.crate;
         d.arm.visible = n.kind === 'repair';
         const flash = (f.t * 2.4) % 1 < 0.5;
@@ -193,9 +214,11 @@ export function createFleetView(scene: THREE.Object3D) {
         if (n.fixing !== undefined) {
           sparks.visible = true;
           // It works its way across the hood.
-          const x = Math.sin(n.fixing * 1.3) * 0.35;
-          d.root.position.x += Math.cos(n.yaw) * x;
-          d.root.position.z -= Math.sin(n.yaw) * x;
+          if (!native) {
+            const x = Math.sin(n.fixing * 1.3) * 0.35;
+            d.root.position.x += Math.cos(n.yaw) * x;
+            d.root.position.z -= Math.sin(n.yaw) * x;
+          }
           weld({ x: d.root.position.x, y: n.pos.y - 0.72, z: d.root.position.z }, f.t);
         }
       });
@@ -206,7 +229,12 @@ export function createFleetView(scene: THREE.Object3D) {
         const k = Math.min(1, c.age / 0.28);
         crate.position.set(c.pos.x, c.pos.y, c.pos.z);
         crate.rotation.y = c.yaw;
-        crate.scale.set(1, k < 1 ? 1 - Math.sin(k * Math.PI) * 0.18 : 1, 1);
+        if (native) {
+          const b = native.data;
+          b[0] = c.age;
+          native.run(2, 1, 1);
+          crate.scale.set(1, b[0], 1);
+        } else crate.scale.set(1, k < 1 ? 1 - Math.sin(k * Math.PI) * 0.18 : 1, 1);
       }
       if (f.t - puffAt >= PUFF_EVERY) {
         puffAt = f.t;

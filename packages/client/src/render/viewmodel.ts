@@ -1,3 +1,4 @@
+import { viewmodelPass as native } from './handMotion';
 import { fistLook, shoveLook } from './handPunch';
 import type { HandPose as GestureHand } from './gestures';
 import { handProp } from './handProps';
@@ -34,6 +35,7 @@ export type ChestRig = {
      * Left out (the video, the menu), it is simply there or not.
      */
     dt?: number,
+    tick?: number,
   ): void;
   /** Whether the pistol's magazine is empty: the slide then stays locked back. Call before `set`. */
   pistolState(empty: boolean): void;
@@ -247,6 +249,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
   let empty = false;
   let startedEmpty = false;
   let slideAt = 0;
+  let previousTick: number | undefined;
   let trig = 0;
   /** Set by each shot so the slide is fully back on that very frame, whatever the sim's recoil reads. */
   let slideKick = 0;
@@ -353,7 +356,17 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       };
       return { front: px(pistolParts.frontSight), rear: px(pistolParts.rearSight) };
     },
-    set(want, a, recoil, bx, by, flashlight, reload = 0, dt) {
+    set(want, a, recoil, bx, by, flashlight, reload = 0, dt, tick) {
+      const frameDt = dt;
+      if (native && tick !== undefined) {
+        dt =
+          dt === 0
+            ? 0
+            : previousTick === undefined || tick < previousTick
+              ? 1 / 30
+              : (tick - previousTick) / 30;
+        previousTick = tick;
+      }
       // A shot fired mid-draw finishes the draw: the flash must leave from the muzzle.
       const pose = dt === undefined || recoil > 0.3 ? motion.snap(want) : motion.update(want, dt);
       const weapon = pose.shown;
@@ -368,73 +381,115 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       const ax = gun ? AIM_POS.x : 0.11;
       const ay = gun ? AIM_POS.y : -0.08;
       const az = gun ? AIM_POS.z : -0.4;
-      vm.position.set(
-        lerp(0.13, ax, a) + bx * (1 - a * 0.7),
-        lerp(-0.17, ay, a) - by * 0.4 * (1 - a * 0.6) + recoil * 0.012,
-        lerp(-0.37, az, a) + recoil * 0.06,
-      );
-      // The kick goes up and a little to one side, then settles.
-      const side = gun ? kickSide : 0;
-      vm.rotation.set(
-        lerp(-0.35, gun ? AIM_PITCH : 0.03, a) + recoil * 0.22,
-        lerp(0.15, gun ? 0 : 0.055, a) - recoil * 0.05 * side,
-        -recoil * 0.09 * side,
-      );
       const step = dt ?? 0;
-      trig = Math.max(0, trig - step * 9);
-      dry = Math.max(0, dry - step * 10);
-      flashT = Math.max(0, flashT - step * 16);
-      vm.rotation.x -= dry * 0.03;
-      vm.position.z -= dry * 0.005;
+      let rl: number, carryW: number;
+      if (native) {
+        const b = native.data;
+        b[0] = a;
+        b[1] = ax;
+        b[2] = ay;
+        b[3] = az;
+        b[4] = bx;
+        b[5] = by;
+        b[6] = recoil;
+        b[7] = +gun;
+        b[8] = kickSide;
+        b[9] = AIM_PITCH;
+        b[10] = step;
+        b[11] = trig;
+        b[12] = dry;
+        b[13] = flashT;
+        b[14] = reload;
+        b[15] = +empty;
+        b[16] = +startedEmpty;
+        b[17] = slideKick;
+        b[18] = slideAt;
+        b[19] = +(dt === undefined);
+        native.run(4, 20, 16);
+        vm.position.set(b[0], b[1], b[2]);
+        vm.rotation.set(b[3], b[4], b[5]);
+        trig = b[6];
+        dry = b[7];
+        flashT = b[8];
+        rl = b[9];
+        startedEmpty = !!b[10];
+        pistolParts.mag.position.copy(magDown).multiplyScalar(b[11] * MAG_TRAVEL);
+        pistolParts.mag.visible = !!b[12];
+        carryW = b[13];
+        carry.copy(magFloor).add(pistolParts.mag.position);
+        slideKick = b[14];
+        slideAt = b[15];
+        pistolParts.slide.position.z = slideAt * SLIDE_TRAVEL;
+        pistolParts.trigger.rotation.x = -0.4 * trig;
+      } else {
+        vm.position.set(
+          lerp(0.13, ax, a) + bx * (1 - a * 0.7),
+          lerp(-0.17, ay, a) - by * 0.4 * (1 - a * 0.6) + recoil * 0.012,
+          lerp(-0.37, az, a) + recoil * 0.06,
+        );
+        // The kick goes up and a little to one side, then settles.
+        const side = gun ? kickSide : 0;
+        vm.rotation.set(
+          lerp(-0.35, gun ? AIM_PITCH : 0.03, a) + recoil * 0.22,
+          lerp(0.15, gun ? 0 : 0.055, a) - recoil * 0.05 * side,
+          -recoil * 0.09 * side,
+        );
+
+        trig = Math.max(0, trig - step * 9);
+        dry = Math.max(0, dry - step * 10);
+        flashT = Math.max(0, flashT - step * 16);
+        vm.rotation.x -= dry * 0.03;
+        vm.position.z -= dry * 0.005;
+        // Reload: the gun cants up toward the eye, the magazine (or taser cartridge) drops out and back in.
+        rl = reload > 0 ? Math.sin(Math.min(1, reload) * Math.PI) : 0;
+        if (rl > 0) {
+          if (gun) {
+            // The pistol comes up toward the middle and rolls its magazine well over to the left hand.
+            const big = 1 - a * 0.6;
+            vm.rotation.z -= rl * (0.3 + big * 0.3);
+            vm.rotation.x += rl * (0.12 + big * 0.2);
+            vm.rotation.y += rl * big * 0.25;
+            vm.position.y += rl * (0.02 + big * 0.075);
+            vm.position.x -= rl * (0.02 + big * 0.07);
+          } else {
+            vm.rotation.z += rl * 0.4;
+            vm.rotation.x += rl * 0.25;
+            vm.position.y += rl * 0.025;
+            vm.position.x -= rl * 0.03;
+          }
+        }
+        // The pistol's reload is staged: the old magazine drops away, the left hand brings a fresh one
+        // up (top round showing), seats it, and the slide runs forward if it was locked back.
+        if (reload <= 0 || !gun) startedEmpty = empty;
+        const r = gun ? reload : 0;
+        const magOut =
+          r <= 0
+            ? 0
+            : r < 0.22
+              ? smooth(0.1, 0.22, r) ** 2
+              : r < 0.62
+                ? lerp(1, 0.14, smooth(0.34, 0.62, r))
+                : lerp(0.14, 0, smooth(0.62, 0.7, r));
+        pistolParts.mag.position.copy(magDown).multiplyScalar(magOut * MAG_TRAVEL);
+        pistolParts.mag.visible = !(r > 0.22 && r < 0.34);
+        carryW = r > 0 ? smooth(0.26, 0.36, r) * (1 - smooth(0.7, 0.8, r)) : 0;
+        carry.copy(magFloor).add(pistolParts.mag.position);
+        // The slide: back on the frame of each shot, locked back while empty, released late in a reload.
+        const pulse = gun ? Math.max(smooth(0.3, 0.85, recoil), slideKick) : 0;
+        slideKick = Math.max(0, slideKick - step * 14);
+        const locked = gun && (r > 0 ? startedEmpty && r < 0.82 : empty);
+        const slideTo = Math.max(pulse, locked ? 0.9 : 0);
+        slideAt = slideTo >= slideAt || dt === undefined ? slideTo : Math.max(slideTo, slideAt - dt * 14);
+        pistolParts.slide.position.z = slideAt * SLIDE_TRAVEL;
+        pistolParts.trigger.rotation.x = -0.4 * trig;
+      }
       // The muzzle flash lights the hands for a frame or two.
       handMaterial().emissiveIntensity = 0.32 + flashT * 1.3;
-      brass.update(step);
-      // Reload: the gun cants up toward the eye, the magazine (or taser cartridge) drops out and back in.
-      const rl = reload > 0 ? Math.sin(Math.min(1, reload) * Math.PI) : 0;
-      if (rl > 0) {
-        if (gun) {
-          // The pistol comes up toward the middle and rolls its magazine well over to the left hand.
-          const big = 1 - a * 0.6;
-          vm.rotation.z -= rl * (0.3 + big * 0.3);
-          vm.rotation.x += rl * (0.12 + big * 0.2);
-          vm.rotation.y += rl * big * 0.25;
-          vm.position.y += rl * (0.02 + big * 0.075);
-          vm.position.x -= rl * (0.02 + big * 0.07);
-        } else {
-          vm.rotation.z += rl * 0.4;
-          vm.rotation.x += rl * 0.25;
-          vm.position.y += rl * 0.025;
-          vm.position.x -= rl * 0.03;
-        }
-      }
-      // The pistol's reload is staged: the old magazine drops away, the left hand brings a fresh one
-      // up (top round showing), seats it, and the slide runs forward if it was locked back.
-      if (reload <= 0 || !gun) startedEmpty = empty;
-      const r = gun ? reload : 0;
-      const magOut =
-        r <= 0
-          ? 0
-          : r < 0.22
-            ? smooth(0.1, 0.22, r) ** 2
-            : r < 0.62
-              ? lerp(1, 0.14, smooth(0.34, 0.62, r))
-              : lerp(0.14, 0, smooth(0.62, 0.7, r));
-      pistolParts.mag.position.copy(magDown).multiplyScalar(magOut * MAG_TRAVEL);
-      pistolParts.mag.visible = !(r > 0.22 && r < 0.34);
-      const carryW = r > 0 ? smooth(0.26, 0.36, r) * (1 - smooth(0.7, 0.8, r)) : 0;
-      carry.copy(magFloor).add(pistolParts.mag.position);
-      // The slide: back on the frame of each shot, locked back while empty, released late in a reload.
-      const pulse = gun ? Math.max(smooth(0.3, 0.85, recoil), slideKick) : 0;
-      slideKick = Math.max(0, slideKick - step * 14);
-      const locked = gun && (r > 0 ? startedEmpty && r < 0.82 : empty);
-      const slideTo = Math.max(pulse, locked ? 0.9 : 0);
-      slideAt = slideTo >= slideAt || dt === undefined ? slideTo : Math.max(slideTo, slideAt - dt * 14);
-      pistolParts.slide.position.z = slideAt * SLIDE_TRAVEL;
-      pistolParts.trigger.rotation.x = -0.4 * trig;
+      brass.update(frameDt ?? 0);
       // The taser: its arc buzzes in the hand, and its reload brings a fresh cartridge up in the left hand.
       const tz = taserParts.update(taserNow, weapon === 2 ? reload : 0, step);
       clock += step;
-      pepperParts.update(bursts, weapon === 3 ? a : 0, dt ?? 0);
+      pepperParts.update(bursts, weapon === 3 ? a : 0, frameDt ?? 0);
       if (weapon === 2 && tz.buzz > 0) {
         vm.position.x += Math.sin(clock * 97) * 0.0012 * tz.buzz;
         vm.position.y += Math.sin(clock * 131) * 0.0012 * tz.buzz;

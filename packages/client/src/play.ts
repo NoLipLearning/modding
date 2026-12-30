@@ -1966,6 +1966,7 @@ export function createPlay(d: PlayDeps) {
           own.fl && !own.seated,
           rd > 0 ? 1 - rd / rt : 0,
           input.paused ? 0 : dt,
+          w.tick,
         );
         if (camOff) chest.camOff(camOff.lower, camOff.reach, camOff.press);
         chest.punch(fistAt ? w.t - fistAt.t : -1, fistAt?.hand ?? 'R');
