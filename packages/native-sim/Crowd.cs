@@ -7,6 +7,7 @@ public sealed class Walker
     public double Phase { get; set; }
     public bool Down, Post, Stop;
     public int? Mate, Follow;
+    public Life? Life;
     public bool Tag;
     public string? Pose;
     public double? WaitT;
@@ -81,9 +82,9 @@ public sealed class Crowd(Walker[] walkers, Bounds[] solids, Walk walk, uint see
         if (!loud) return;
         foreach (var (w, _) in near)
         {
-            if (w.Mate is not int index || index < 0 || index >= walkers.Length) continue;
+            if ((w.Life == null ? w.Mate : w.Life.Mate) is not int index || index < 0 || index >= walkers.Length) continue;
             var f = walkers[index];
-            if (f.Down || f.Follow is not int leader || leader < 0 || leader >= walkers.Length || walkers[leader] != w || !f.Tag || w.Pos.Distance2D(f.Pos) > 3.5) continue;
+            if (f.Down || (f.Life == null ? f.Follow : f.Life.Follow) is not int leader || leader < 0 || leader >= walkers.Length || walkers[leader] != w || (f.Life == null ? !f.Tag : f.Life.Phase != "tag") || w.Pos.Distance2D(f.Pos) > 3.5) continue;
             var a = w.React; var b = f.React;
             if (a == null || b == null || a.Delay <= 0 || b.Delay <= 0 || a.From.Distance2D(at) != 0 || b.From.Distance2D(at) != 0) continue;
             var (runner, friend, helper, other) = a.Mode == "flee" ? (a, b, w, f) : (b, a, f, w);

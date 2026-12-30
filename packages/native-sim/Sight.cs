@@ -71,6 +71,7 @@ public sealed class Sight(ColliderGrid grid, Panel[] doors)
     }
     public bool Line(Vec3 o, Vec3 to, bool glass = false)
     {
+        if ((HasTerrain || Hills.Length > 0) && TerrainHeight == null) throw new InvalidOperationException("Missing recorded height query");
         double len = (to - o).Length, limit = len - .05, best = double.PositiveInfinity;
         if (len < 1e-6) return true;
         var d = (to - o).Normalize();
