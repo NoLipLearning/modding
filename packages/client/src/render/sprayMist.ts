@@ -1,3 +1,5 @@
+import { viewPass } from './viewPass';
+const microFX = viewPass('microFX', 512);
 import * as THREE from 'three';
 import { EXTINGUISHER } from '@ci/sim';
 
@@ -153,6 +155,24 @@ export function createSprayMist(scene: THREE.Object3D, camera?: THREE.Object3D):
   const draw = (b: Burst) => {
     const pos = b.points.geometry.attributes.position as THREE.BufferAttribute;
     const k = Math.min(1, b.age / FLY);
+    if (microFX) {
+      const d = microFX.data;
+      d.set([DROPS, b.age, FLY, FADE_FROM, MIST_LIFE]);
+      b.nozzle.toArray(d, 5);
+      b.eye.toArray(d, 8);
+      WIND.toArray(d, 11);
+      d.set(b.to, 14);
+      microFX.run(0, 14 + 3 * DROPS, 14 + 3 * DROPS);
+      for (let i = 0; i < DROPS; i++) {
+        const j = 14 + 3 * i;
+        pos.setXYZ(i, d[j]!, d[j + 1]!, d[j + 2]!);
+      }
+      pos.needsUpdate = true;
+      const mat = b.points.material as THREE.PointsMaterial;
+      mat.opacity = (b.powder ? b.thick : 0.2) * d[0]!;
+      mat.size = d[1]!;
+      return;
+    }
     const out = 1 - (1 - k) * (1 - k);
     apex(b, side);
     for (let i = 0; i < DROPS; i++) {
