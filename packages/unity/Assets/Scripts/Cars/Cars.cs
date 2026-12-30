@@ -71,6 +71,34 @@ namespace PaidLeave
         }
         public void Go(int id) { if (cars.Remove(id, out var c)) order.Remove(c); }
 
+        /// Where its parts are and how big, if it is not an ordinary car (carPieces.ts has the same list and says what is what).
+        public void Shape(int id, object sizes) => Shape(id, Read(sizes));
+        public void Shape(int id, float[] sizes) { if (cars.TryGetValue(id, out var c)) c.shape = new Shapes(sizes); }
+        sealed class Shapes
+        {
+            /// How high the middles of the wheels are, how far out their caps, and how big those are.
+            public readonly float hub, face, cap;
+            /// The wheels (front, rear) along the car; the bumpers' middles and half their sizes.
+            public readonly float[] wheel;
+            public readonly V3[] beam, bar;
+            /// A front door on the left: its hinge, its middle from there, half its size.
+            public readonly V3 hinge, middle, leaf;
+            public float Long => -2 * middle.z;
+            public Shapes(float[] n)
+            {
+                V3 At(int i) => new(n[i], n[i + 1], n[i + 2]);
+                (hub, face, cap, wheel) = (n[0], n[1], n[2], new[] { n[3], n[4] });
+                (beam, bar) = (new[] { At(5), At(11) }, new[] { At(8), At(14) });
+                (hinge, middle, leaf) = (At(17), At(20), At(23));
+            }
+            /// How near the wheels a bumper gets that hangs there.
+            public float Nearest(int end) => Math.Abs(wheel[end > 0 ? 0 : 1]) + hub + 0.16f;
+        }
+        static readonly Shapes Plain = new(new[] {
+            0.34f, 0.985f, 0.22f, 1.45f, -1.45f,
+            0, 0.44f, 2.3f, 0.9f, 0.11f, 0.13f, 0, 0.44f, -2.3f, 0.9f, 0.11f, 0.13f,
+            0.93f, 0.62f, 0.85f, -0.005f, 0.23f, -0.575f, 0.05f, 0.49f, 0.58f });
+
         /// A new dent, before the tick it came in: where on the car, how deep (0 to 1). `old`: it was there when the car came.
         public void Hurt(int id, double x, double z, double deep, bool old)
         {
@@ -83,17 +111,18 @@ namespace PaidLeave
             if (deep >= Pops)
             {
                 var axle = end != 0 ? end : z > 0 ? 1 : -1;
-                if (end != 0 || Math.Abs(z - (axle > 0 ? c.front : c.rear)) < 0.9)
+                if (end != 0 || Math.Abs(z - c.shape.wheel[axle > 0 ? 0 : 1]) < 0.9)
                     foreach (var s in new[] { 1, -1 })
                         if (s == side || (end != 0 && deep >= Goes)) Cap(c, axle, s, old);
             }
             // A hit in the side breaks the latch of the front door there, and so does a very hard one from the front.
-            if (end == 0 ? z is > -0.7 and < 1.3 : end > 0 && deep >= Springs) Door(c, side, end == 0 ? (float)deep : 0.4f, old);
+            var hinge = c.shape.hinge.z;
+            if (end == 0 ? z > hinge - c.shape.Long - 0.4f && z < hinge + 0.45f : end > 0 && deep >= Springs) Door(c, side, end == 0 ? (float)deep : 0.4f, old);
         }
         void Bumper(Car c, int end, float x, float deep, bool old)
         {
             if ((c.loose & 1) == 0) return;
-            var p = c.parts[end > 0 ? 0 : 1] ??= new Part { end = end, half = Beam };
+            var p = c.parts[end > 0 ? 0 : 1] ??= new Part { end = end, half = c.shape.bar[end > 0 ? 0 : 1] };
             p.deep += deep;
             if (p.state == 0 && p.deep >= Tears)
             {
@@ -108,14 +137,14 @@ namespace PaidLeave
         {
             var i = 2 + (end > 0 ? 0 : 2) + (side > 0 ? 0 : 1);
             if ((c.loose & 2) == 0 || c.parts[i] != null) return;
-            c.parts[i] = new Part { kind = 1, end = end, side = side, half = Dish, seat = new V3(side * 0.985f, Car.Hub, end > 0 ? c.front : c.rear), state = old ? 3 : 1, off = true, fresh = true };
+            c.parts[i] = new Part { kind = 1, end = end, side = side, half = new V3(0.012f, c.shape.cap, c.shape.cap), seat = new V3(side * c.shape.face, c.shape.hub, c.shape.wheel[end > 0 ? 0 : 1]), state = old ? 3 : 1, off = true, fresh = true };
             if (!old) popped++;
         }
         void Door(Car c, int side, float deep, bool old)
         {
             var i = side > 0 ? 6 : 7;
             if ((c.loose & 4) == 0) return;
-            var p = c.parts[i] ??= new Part { kind = 2, side = side, half = Leaf, seat = new V3(side * 0.93f, 0.62f, 0.85f) };
+            var p = c.parts[i] ??= new Part { kind = 2, side = side, half = c.shape.leaf, seat = new V3(side * c.shape.hinge.x, c.shape.hinge.y, c.shape.hinge.z) };
             p.deep += deep;
             if (p.state == 0 && p.deep >= Tears)
             {
@@ -191,7 +220,7 @@ namespace PaidLeave
         }
         /// Where a bumper sat on its car when it tore (car's own space): what its shape is measured from.
         public double Seat(int id, int end) => cars.TryGetValue(id, out var c) && c.parts[end > 0 ? 0 : 1] is { } p ? p.seat.z : 0;
-        public const float High = 0.44f, Ahead = 3.2f;
+        public const float Ahead = 3.2f;
 
         /// Where the things are that lie loose and still move (x, z of each): how the ground is there, `Under` wants to know
         /// next, before the tick (its height, and how much it rises to the +x and to the +z of it).
@@ -250,7 +279,7 @@ namespace PaidLeave
                 var turn = new Turn { x = o[n + 8], y = o[n + 9], z = o[n + 10], w = o[n + 11] };
                 var size = turn.x * turn.x + turn.y * turn.y + turn.z * turn.z + turn.w * turn.w;
                 if (size is < 0.9f or > 1.1f) turn = Turn.None;
-                if (i < 2 && p.side != (int)o[n + 1]) (p.side, p.held) = (o[n + 1] < 0 ? -1 : 1, new V3(o[n + 1] < 0 ? -0.74f : 0.74f, 0.03f, 0));
+                if (i < 2 && p.side != (int)o[n + 1]) (p.side, p.held) = (o[n + 1] < 0 ? -1 : 1, new V3((o[n + 1] < 0 ? -Bolt : Bolt) * p.half.x, 0.03f, 0));
                 (p.state, p.deep, p.dragged, p.open, p.wasOpen, p.swing) = (state, o[n + 2], o[n + 3], o[n + 4], o[n + 4], 0);
                 (p.at, p.turn, p.v, p.w, p.fresh, p.off, p.still) = (new V3(o[n + 5], o[n + 6], o[n + 7]), turn, default, default, false, false, 1);
                 (p.wasAt, p.wasTurn) = (p.at, p.turn);
@@ -272,6 +301,7 @@ namespace PaidLeave
             public int id;
             public float track, front, rear, weight, sag, wide, lng, hitX, hitDeep;
             public int loose;
+            public Shapes shape = Plain;
             public readonly Part[] parts = new Part[Parts];
             public Lean now, was;
             Lean speed;
@@ -427,10 +457,11 @@ namespace PaidLeave
 
             public void Hang(Part p, float x)
             {
-                p.seat = new V3(0, High, p.end * (lng - 0.1f - 0.28f * Math.Min(1, p.deep)));
+                var rest = shape.beam[p.end > 0 ? 0 : 1];
+                p.seat = rest - new V3(0, 0, p.end * 0.28f * Math.Min(1, p.deep));
                 // It lets go where it was hit.
                 p.side = x > 0.05f ? -1 : 1;
-                p.held = new V3(p.side * 0.74f, 0.03f, 0);
+                p.held = new V3(p.side * Bolt * p.half.x, 0.03f, 0);
                 p.fresh = true;
             }
 
@@ -544,7 +575,8 @@ namespace PaidLeave
             }
             public V3 Eased(V3 t) => new(ex.Dot(t), ey.Dot(t), ez.Dot(t));
         }
-        static readonly V3 Beam = new(0.9f, 0.11f, 0.13f), Dish = new(0.012f, 0.22f, 0.22f), Leaf = new(0.05f, 0.49f, 0.58f);
+        /// How far along a bumper its last bolt is, from its middle to its end.
+        const float Bolt = 0.82f;
 
         /// The walls a bumper of this car could reach.
         void Near(Car c)
@@ -605,7 +637,7 @@ namespace PaidLeave
                     {
                         // It hangs in front of the car (or behind it), never in under the wheels.
                         var z = c.at.In(at).z * p.end;
-                        var face = Math.Min(1.95f, Math.Abs(p.seat.z) - 0.14f);
+                        var face = Math.Min(c.shape.Nearest(p.end), Math.Abs(p.seat.z) - 0.14f);
                         if (z < face) Push(p, arm, c.at.Facing().Of(new V3(0, 0, p.end)), face - z, c.v);
                         // Nor does it swing out straight ahead when the car backs off: the last bracket only bends so far.
                         else if (z > face + Out) Push(p, arm, c.at.Facing().Of(new V3(0, 0, -p.end)), z - face - Out, c.v);
@@ -637,7 +669,7 @@ namespace PaidLeave
                 if (Math.Abs(at.x - walls[i]) < walls[i + 3] + By && Math.Abs(at.y - walls[i + 1]) < walls[i + 4] + By && Math.Abs(at.z - walls[i + 2]) < walls[i + 5] + By) return true;
             if (p.state == 1)
             {
-                var z = c.at.In(at).z * p.end - Math.Min(1.95f, Math.Abs(p.seat.z) - 0.14f);
+                var z = c.at.In(at).z * p.end - Math.Min(c.shape.Nearest(p.end), Math.Abs(p.seat.z) - 0.14f);
                 return z < By || z > Out - By;
             }
             foreach (var o in order)
@@ -671,7 +703,7 @@ namespace PaidLeave
             var along = face.Back(on).z;
             p.at += out_ * 0.03f;
             p.v = on * 0.8f + out_ * 1.3f + new V3(0, 1.1f, 0);
-            p.w = face.Of(new V3(along * 0.8f / Dish.y, p.side * 0.5f, -p.side * 0.7f));
+            p.w = face.Of(new V3(along * 0.8f / p.half.y, p.side * 0.5f, -p.side * 0.7f));
         }
 
         /// A door on its hinges with no latch: what the car does throws it open and shut.
@@ -683,7 +715,7 @@ namespace PaidLeave
             var felt = c.felt + g;
             var fast = c.at.Facing().Back(c.v).z;
             // Its weight sits half a door from the hinge, and the wind pushes it shut (or open, going backwards).
-            var push = (p.side * o * felt.x + s * felt.z) * 1.5f / Long - 0.03f * fast * Math.Abs(fast) * s;
+            var push = (p.side * o * felt.x + s * felt.z) * 1.5f / c.shape.Long - 0.03f * fast * Math.Abs(fast) * s;
             p.swing += push * Step;
             // The hinges are stiff.
             p.swing -= Math.Sign(p.swing) * Math.Min(Math.Abs(p.swing), (0.2f + 0.9f * Math.Abs(p.swing)) * Step);
@@ -708,20 +740,19 @@ namespace PaidLeave
             p.v = (c.crash ? c.before * 0.5f : c.v * 0.6f) + face.Of(new V3(p.side * 1.8f, 2.4f, 0));
             p.w = face.Of(new V3(1.2f, -p.side * 3.5f, -p.side * 2.2f));
         }
-        /// How long a door is, how far it opens (rad), and where its middle is from the hinge.
-        const float Long = 1.15f, Wide = 1.15f;
-        static readonly V3 Middle = new(-0.005f, 0.23f, -0.575f);
+        /// How far a door opens (rad).
+        const float Wide = 1.15f;
         static void Leaves(Car c, Part p)
         {
             var turn = Turn.About(new V3(0, 1, 0), -p.side * p.open);
-            p.at = c.Spot(p.seat + turn.Of(new V3(p.side * Middle.x, Middle.y, Middle.z)));
+            p.at = c.Spot(p.seat + turn.Of(new V3(p.side * c.shape.middle.x, c.shape.middle.y, c.shape.middle.z)));
             p.turn = c.Facing() * turn;
         }
         bool Meets(Car c, Part p)
         {
             for (var i = 0; i < 4; i++)
             {
-                var at = p.at + p.turn.Of(new V3(p.side * 0.03f, i < 2 ? -0.4f : 0.2f, (i & 1) == 0 ? -0.56f : -0.1f));
+                var at = p.at + p.turn.Of(new V3(p.side * 0.03f, i < 2 ? 0.09f - p.half.y : p.half.y - 0.29f, (i & 1) == 0 ? 0.02f - p.half.z : -0.1f));
                 foreach (var w in c.near)
                     if (Math.Abs(at.x - walls[w]) < walls[w + 3] && Math.Abs(at.y - walls[w + 1]) < walls[w + 4] && Math.Abs(at.z - walls[w + 2]) < walls[w + 5]) return true;
                 foreach (var o in order)
@@ -774,7 +805,7 @@ namespace PaidLeave
             var (dx, dz) = (at.x - c.at.x, at.z - c.at.z);
             if (dx * dx + dz * dz > (c.lng + 1) * (c.lng + 1)) return;
             var l = c.at.In(at);
-            var lng = own && l.z * p.end > 0 ? Math.Min(1.95f, Math.Abs(p.seat.z) - 0.14f) : c.lng - 0.1f;
+            var lng = own && l.z * p.end > 0 ? Math.Min(c.shape.Nearest(p.end), Math.Abs(p.seat.z) - 0.14f) : c.lng - 0.1f;
             var (x, z) = (c.wide - Math.Abs(l.x), lng - Math.Abs(l.z));
             if (x <= 0 || z <= 0 || l.y > 1.1f) return;
             p.still = 0;

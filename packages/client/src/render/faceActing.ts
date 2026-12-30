@@ -418,7 +418,7 @@ const JUMPY = new Set<Mood>([
   'gagging',
 ]);
 /** Blinks by mood: how often against the usual, and how slowly. */
-const BLINKS: Partial<Record<Mood, [often: number, slow: number]>> = {
+export const BLINKS: Partial<Record<Mood, [often: number, slow: number]>> = {
   nervous: [2.1, 0.8],
   panicked: [2.4, 0.75],
   trembling: [2.2, 0.8],

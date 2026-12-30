@@ -120,6 +120,9 @@ export function crumpled(all = false): void {
   due.forEach(finish);
 }
 
+/** Is this one's new metal still on its way? */
+export const crumpling = (car: THREE.Object3D): boolean => jobs.some((j) => j.car === car);
+
 export function crumples(): void {
   const host = (globalThis as { hosts?: { crumple?: { Crash(): Crash } } }).hosts?.crumple;
   if (!host) return;

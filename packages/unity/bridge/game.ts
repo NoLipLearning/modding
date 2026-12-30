@@ -10,6 +10,7 @@ import './store';
 import { weigh, weighed } from './balance';
 import { held, hold } from './grip';
 import { tug, tugged } from './tug';
+import { startFaces } from './faceMotion';
 import { apart, bodies, strewn } from './limp';
 import { springs } from './cars';
 import { flecks } from './flecks';
@@ -42,7 +43,7 @@ const g = globalThis as unknown as Record<string, unknown>;
 const files = g.fetch as (what: unknown) => Promise<unknown>;
 type Post = { Send(url: string, body: string, kind: string): number; Take(id: number): string | null };
 /** A bug report or the anonymous numbers, on their way to the server (Assets/Scripts/Net/Posts.cs). */
-const post = (to: Post, url: string, body: string, kind: string) =>
+const sendPost = (to: Post, url: string, body: string, kind: string) =>
   new Promise((ok, no) => {
     const id = to.Send(url, body, kind);
     const look = setInterval(() => {
@@ -58,7 +59,7 @@ const post = (to: Post, url: string, body: string, kind: string) =>
 g.fetch = (what: unknown, how?: { method?: string; body?: string; headers?: Record<string, string> }) => {
   const to = (g.hosts as { post?: Post } | undefined)?.post;
   if (to && typeof what === 'string' && how?.method === 'POST')
-    return post(to, what, how.body ?? '', how.headers?.['content-type'] ?? 'text/plain');
+    return sendPost(to, what, how.body ?? '', how.headers?.['content-type'] ?? 'text/plain');
   return get(what);
 };
 const get = (what: unknown) =>
@@ -83,6 +84,7 @@ const door = {
     hold(() => app.host.world());
     weigh(() => app.host.world());
     tug(() => app.host.world());
+    startFaces(() => app.views.people());
     bindQuit(document.getElementById('quitBtn'));
     sound.begin(app.settings);
   },
@@ -159,9 +161,9 @@ const door = {
   shining: () => stage.shining(app.views),
   keysAway: () => hands.key('Tab', true),
   press(json: string): void {
-    const { line, ...rest } = JSON.parse(json) as Partial<PlayerInput> & { line?: string };
+    const { line, ...rest } = JSON.parse(json) as Partial<PlayerInput> & { line?: Parameters<typeof isAsk>[0] };
     pressed = { ...emptyInput(app.host.world()!), ...rest };
-    if (line && isAsk(line as never)) pressed.ask = line.slice(4);
+    if (line && isAsk(line)) pressed.ask = line.slice(4);
     else if (line) pressed.command = line;
     app.host.testInput = pressed;
   },

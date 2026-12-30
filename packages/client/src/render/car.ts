@@ -210,13 +210,15 @@ function addParts(
   for (const [k, geo] of Object.entries(geos)) {
     const m = mat(k);
     if (!m) continue;
-    const part = k.replace(/^[LRFB]:/, '');
+    const part = k.replace(/^[LRFBN]:/, '');
     // Glass panes get their own copy of the shared geometry, so a shot-out pane can be collapsed.
     const glass = isGlass(part);
     const me = new THREE.Mesh(glass ? geo.clone() : geo, m);
     me.userData.part = part;
     // (Which front door it belongs to: the one on the car's left, or on its right.)
     if (/^[LR]:/.test(k)) me.userData.door = k[0] === 'R' ? 1 : -1;
+    // (Goes where the bumper goes.)
+    if (k.startsWith('N:')) me.userData.bumper = true;
     me.castShadow = CASTS.has(part);
     me.receiveShadow = true;
     into.add(me);
@@ -381,7 +383,7 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
   // 'L:' and 'R:' parts are the fixed front doors (the driver's is missing when the car has an opening one).
   // 'F:' and 'B:' parts are the wheels, which turn (wheels.ts).
   addParts(g, geo.body, (k) =>
-    /^[FB]:/.test(k) || (k.startsWith('R:') && p.door) ? null : bySide(k.replace(/^[LR]:/, '')),
+    /^[FB]:/.test(k) || (k.startsWith('R:') && p.door) ? null : bySide(k.replace(/^[LRN]:/, '')),
   );
   const roll = hangAxles(g, geo.axles, (into, at) =>
     addParts(into, geo.body, (k) => (k.startsWith(`${at}:`) ? bySide(k.slice(2)) : null)),
