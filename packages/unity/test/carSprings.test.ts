@@ -24,6 +24,19 @@ const shapes: number[][] = [];
 /** The first car that came in: the one that crashes. */
 let first = -1;
 
+/** Numbers a car (`Cars.Size`), the cars of the last tick, and how often the C# was asked how they sit. */
+const SIZE = 87;
+let these: number[] = [];
+let pictures = 0;
+function sits(id: number, to: Float32Array): void {
+  to.fill(0);
+  to.set(lean);
+  to.set([id === first ? bumper : 0, 1, 0.1, 9, 0, 0, 0, 1], 3);
+  if (id === first) to.set(wheels, 67);
+  if (id === first) to.set(lamps, 83);
+  if (id === first) for (const [e, state] of off) to.set([state, 1, 0.1, 9, 0, 0, 0, 1], 3 + e * 8);
+}
+
 beforeAll(() => {
   const g: object = new Proxy({}, { get: (_t, k) => (k === 'then' ? undefined : () => g), set: () => true });
   const canvas = () => ({ width: 0, height: 0, getContext: () => g });
@@ -39,14 +52,15 @@ beforeAll(() => {
       Go: (id: number) => void told.push(`go ${id}`),
       Hurt: (id: number, x: number, z: number, deep: number, old: boolean) =>
         void told.push(`hurt ${id} ${x} ${z} ${deep} ${old}`),
-      Next: (ids: Float32Array, at: Float32Array) => void told.push(`${ids.join()}: ${at.join()}`),
-      Sits(id: number, __: number, to: Float32Array) {
-        to.fill(0);
-        to.set(lean);
-        to.set([id === first ? bumper : 0, 1, 0.1, 9, 0, 0, 0, 1], 3);
-        if (id === first) to.set(wheels, 67);
-        if (id === first) to.set(lamps, 83);
-        if (id === first) for (const [e, state] of off) to.set([state, 1, 0.1, 9, 0, 0, 0, 1], 3 + e * 8);
+      Next(ids: Float32Array, at: Float32Array) {
+        these = [...ids];
+        told.push(`${ids.join()}: ${at.join()}`);
+        return false;
+      },
+      Picture(_: number, all: Float32Array) {
+        pictures++;
+        all[0] = strips.length ? 1 : 0;
+        these.forEach((id, i) => sits(id, all.subarray(1 + i * SIZE, 1 + (i + 1) * SIZE)));
       },
       Seat: () => 2.1,
       Loose: () => 0,
@@ -118,6 +132,13 @@ vi.mock('@ci/shared', async (real) => ({
 }));
 
 describe('cars on the C# springs of the Unity version', () => {
+  test('the C# is asked once a picture for all cars together', async () => {
+    pictures = 0;
+    await drive(1, () => 1 / 60);
+    expect(pictures).toBeGreaterThan(55);
+    expect(pictures).toBeLessThan(62);
+  });
+
   test('two players whose computers draw at a different pace tell it exactly the same', async () => {
     await drive(3, () => 1 / 144);
     const fast = told.filter((l) => l !== 'room').map((l) => l.replace(/^go.*/, ''));
