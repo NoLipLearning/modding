@@ -1,6 +1,6 @@
 /** What the parts of the display share: a sheet to draw on, worlds of the real rules, and a comparison that forgives the last digit. */
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, URL } from 'node:url';
 import { drawing } from './old.mjs';
 
 /**
@@ -76,7 +76,8 @@ export function* calls(sim, content, ids, { seconds = 40, every = 2, seed = 1, o
     if (two) sim.addOfficer(w, 'Unit 2');
     const bot = sim.rookieBot(seed + n);
     for (let t = every; t <= seconds; t += every) {
-      while (w.t < t && !sim.isFinished(w)) sim.stepAll(w, [bot.input(null, w), ...(two ? [sim.emptyInput(w, 1)] : [])]);
+      while (w.t < t && !sim.isFinished(w))
+        sim.stepAll(w, [bot.input(null, w), ...(two ? [sim.emptyInput(w, 1)] : [])]);
       yield w;
     }
   }
@@ -85,7 +86,11 @@ export function* calls(sim, content, ids, { seconds = 40, every = 2, seed = 1, o
 export function* shifts(sim, content, list, { seconds = 300, every = 3 } = {}) {
   const incidents = content.PLAY_INCIDENTS.filter((i) => i.site);
   for (const o of list) {
-    const s = sim.createShift(content.levelById('neighborhood'), { incidents, equipment: content.EQUIPMENT, ...o });
+    const s = sim.createShift(content.levelById('neighborhood'), {
+      incidents,
+      equipment: content.EQUIPMENT,
+      ...o,
+    });
     // Something to look at between calls, sooner than it would come.
     if (o.sightAt) s.nextSightAt = o.sightAt;
     const bot = sim.rookieBot(o.seed);
@@ -98,9 +103,14 @@ export function* shifts(sim, content, list, { seconds = 300, every = 3 } = {}) {
 }
 
 /** A pinhole camera. C#: `HudTold.Camera`. */
-export const camera = ([x, y, z, yaw, pitch, f]) => (p) => {
-  const [dx, dy, dz] = [p.x - x, p.y - y, p.z - z];
-  const [right, back] = [dx * Math.cos(yaw) - dz * Math.sin(yaw), dx * Math.sin(yaw) + dz * Math.cos(yaw)];
-  const [up, far] = [dy * Math.cos(pitch) + back * Math.sin(pitch), dy * Math.sin(pitch) - back * Math.cos(pitch)];
-  return far < 0.05 ? null : { x: 640 + (f * right) / far, y: 360 - (f * up) / far };
-};
+export const camera =
+  ([x, y, z, yaw, pitch, f]) =>
+  (p) => {
+    const [dx, dy, dz] = [p.x - x, p.y - y, p.z - z];
+    const [right, back] = [dx * Math.cos(yaw) - dz * Math.sin(yaw), dx * Math.sin(yaw) + dz * Math.cos(yaw)];
+    const [up, far] = [
+      dy * Math.cos(pitch) + back * Math.sin(pitch),
+      dy * Math.sin(pitch) - back * Math.cos(pitch),
+    ];
+    return far < 0.05 ? null : { x: 640 + (f * right) / far, y: 360 - (f * up) / far };
+  };

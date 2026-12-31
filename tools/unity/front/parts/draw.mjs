@@ -3,7 +3,17 @@ import { dice, drawing, old } from '../old.mjs';
 import { near, pilot, sheet } from '../hud.mjs';
 
 const WORDS = 'Unit twelve, forty-one Orchard Lane, the caller says he has locked himself in the house. Threatened his sister! He owns a handgun; she is out front, and Supercalifragilistic-expialidocious-McAllister-Featherstonehaugh is waiting: "hurry" — now… really? Yes'.split(' '); // prettier-ignore
-const WHO = ['DRIVER', 'SUSPECT', 'DISPATCH', 'YOU', 'NOTICE', 'SGT. DOZER', 'MAN AT THE GRILL', "THE CAPTAIN'S FATHER-IN-LAW, RETIRED", 'ANNA'];
+const WHO = [
+  'DRIVER',
+  'SUSPECT',
+  'DISPATCH',
+  'YOU',
+  'NOTICE',
+  'SGT. DOZER',
+  'MAN AT THE GRILL',
+  "THE CAPTAIN'S FATHER-IN-LAW, RETIRED",
+  'ANNA',
+];
 
 export async function ask() {
   const { canvas, web, draw, scale, fpv, time, sim, content, facts } = await old({
@@ -20,9 +30,9 @@ export async function ask() {
   const { random } = Math;
   Math.random = () => randoms[next++];
   // The dashcam's small picture, whose canvas nobody hands out.
-  const make = document.createElement;
+  const make = globalThis.document.createElement;
   let low = null;
-  document.createElement = (...a) => (low = make.call(document, ...a));
+  globalThis.document.createElement = (...a) => (low = make.call(globalThis.document, ...a));
 
   const some = (n) => Array.from({ length: n }, () => d.pick(WORDS)).join(' ');
   const clock = () => d.pick([undefined, '09:58', '23:59:30', '2:05:09', 'soon', '14:00:00']);
@@ -32,7 +42,12 @@ export async function ask() {
       ...(d.int(2) ? { from: now - d.next() * 5, spoken: now + d.next() * 6 - 3 } : {}),
     })); // prettier-ignore
   const ways = {
-    bodycam: () => [d.next() * 9000, clock(), d.pick([undefined, 'OFFICER MCALLISTER-FEATHERSTONEHAUGH', 'ED']), !!d.int(3)],
+    bodycam: () => [
+      d.next() * 9000,
+      clock(),
+      d.pick([undefined, 'OFFICER MCALLISTER-FEATHERSTONEHAUGH', 'ED']),
+      !!d.int(3),
+    ],
     dashcam: () => [d.next() * 90000, clock(), d.pick([undefined, 'UNIT 4'])],
     dogcam: () => [d.next() * 100, clock()],
     security: () => [d.next() * 100, clock(), d.pick(['QUIK STOP', ''])],
@@ -89,7 +104,9 @@ export async function ask() {
       // Storms of snow are many hundred orders each: only some of them.
       const calm = f.dead || f.snow > 0.3 ? (d.int(6) ? { ...f, dead: undefined, snow: 0.05 } : f) : f;
       const own = d.int(3) ? calm : { ...calm, combo: d.int(8), ammo: d.int(5), battery: d.next() * 0.3, lost: d.int(400), swipes: d.int(7), apart: d.int(2) ? true : undefined, ...(d.int(4) ? {} : { why: d.pick(['netted', 'dropped', 'battery']) }) }; // prettier-ignore
-      phases.add(own.phase + (own.dead ? ' dead' : '') + (own.netted ? ' netted' : '') + (own.close ? ' close' : ''));
+      phases.add(
+        own.phase + (own.dead ? ' dead' : '') + (own.netted ? ' netted' : '') + (own.close ? ' close' : ''),
+      );
       const h = d.int(6) ? help() : undefined;
       const a = [w.t, !!d.int(5), h];
       doOne('fpv', [own, ...a], [facts.fpvFacts(own), ...a]);
@@ -107,7 +124,7 @@ export async function ask() {
   const lowDrawing = drawing(low, canvas.ORDERS);
   for (const o of lowDrawing) if (o[0] === 'drawImage') o[1] = 'big';
   Math.random = random;
-  document.createElement = make;
+  globalThis.document.createElement = make;
   return {
     text: JSON.stringify({ randoms, steps, texts }),
     check: near({ seen, said, names, low: lowDrawing }),

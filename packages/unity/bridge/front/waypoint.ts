@@ -11,7 +11,8 @@ export function waypointFacts(w: World, shift?: Shift | null) {
   return {
     call,
     here,
-    chase: chase?.phase === 'coming' || chase?.phase === 'chase' ? { at: chase.at, left: chase.left } : undefined,
+    chase:
+      chase?.phase === 'coming' || chase?.phase === 'chase' ? { at: chase.at, left: chase.left } : undefined,
     sight: sight ? { at: sight.pos, label: sight.sight.label } : undefined,
     patrol: !!w.opts.patrol,
     alive: w.officer.alive,
