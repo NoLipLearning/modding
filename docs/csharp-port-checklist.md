@@ -2,11 +2,15 @@
 
 [December 31 handoff for Claude](csharp-handoff-dec31.md) · CI failures, PR stack and Unity review steps.
 
+### M1 · measurement tool
+
+[Busy-call capture instructions](../tools/unity/m1/README.md). The 600-frame ClearScript WaterGrid smoke test passed. Needs Unity check. Waiting for a busy-call report before investigating walker speed or ranking Stage 4. No file status changes.
+
 ### A3 · town ambience audition
 
 18 sound types and the zone walk passed the reference audio tolerances. 43,930,624 samples checked across source switches. Needs Unity check. The Editor audition is isolated from the live game. LevelView still starts the old sound directly. No live switch without approval and native level selection.
 
-- Next up is Editor review of A1–A3. M1 measurements have not started.
+- Next up is Editor review of A1–A3.
 
 ### A2 · pellet trails and hit surfaces
 

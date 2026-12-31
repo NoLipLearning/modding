@@ -188,6 +188,49 @@ namespace PaidLeave
             Debug.Log($"OPENED in {from.Elapsed.TotalSeconds:0.0} s");
         }
 
+        BusyProfile busy;
+        static readonly Func<long> ReadUnityBytes = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong;
+
+        [ContextMenu("M1/Capture 600 frames")]
+        void CaptureCpu() => StartCapture(false);
+
+        [ContextMenu("M1/Capture 600 frames and local heap snapshot")]
+        void CaptureHeap() => StartCapture(true);
+
+        void StartCapture(bool heap)
+        {
+            if (!Application.isPlaying || stage == null || busy != null || profile != null || speed != null)
+            {
+                Debug.LogWarning("M1 needs Play Mode with no other capture running.");
+                return;
+            }
+            try
+            {
+                busy = new BusyProfile(js, Application.persistentDataPath, heap);
+                Debug.Log("M1 armed for the next 600 in-call frames.");
+            }
+            catch (Exception e) { Debug.LogException(e); }
+        }
+
+        void SampleBusy(bool finish)
+        {
+            var run = busy;
+            try
+            {
+                if (!finish && !run.Frame((int)Door.InvokeMethod("tick"), stage.made, ReadUnityBytes)) return;
+                busy = null;
+                var path = run.Save(() => Rules.Text("game.js"));
+                Debug.Log(path == null ? "M1 stopped before any frames." : "M1 capture saved in " + path);
+            }
+            catch (Exception e)
+            {
+                busy = null;
+                Debug.LogException(e);
+                try { run.Cancel(); }
+                catch (Exception failure) { Debug.LogException(failure); }
+            }
+        }
+
         void Update()
         {
             if (stage == null) return;
@@ -200,6 +243,7 @@ namespace PaidLeave
             else menus.Fit();
             var from = Stopwatch.StartNew();
             stage.Draw(clock, dt, eye, filming);
+            if (busy != null) SampleBusy(false);
             if (visualAudit != null && pictures % 2 == 0)
             {
                 var sample = (string)Door.InvokeMethod("visualAudit");
@@ -275,6 +319,7 @@ namespace PaidLeave
 
         void Finish()
         {
+            if (busy != null) SampleBusy(true);
             var hash = (string)Door.InvokeMethod("hash");
             if (proof != null)
                 File.WriteAllText(proof, new JObject { ["seed"] = seed, ["hash"] = hash, ["log"] = JArray.Parse((string)Door.InvokeMethod("log")) }.ToString(Formatting.None));
@@ -350,6 +395,7 @@ namespace PaidLeave
 
         void OnDestroy()
         {
+            if (busy != null) SampleBusy(true);
             Eye.Shut();
             ear?.Dispose();
             side?.Dispose();
