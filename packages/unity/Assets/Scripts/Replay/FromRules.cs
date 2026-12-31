@@ -8,7 +8,7 @@ namespace PaidLeave.Replay
 {
     /// The few sums of the rules and of the director that the video needs. They belong to jobs B1, B9 and B10; when those
     /// are in C#, this file goes and the video asks them.
-    public static class FromRules
+    public static partial class FromRules
     {
         /// How far a full lean moves the officer sideways, in metres (sim/src/player.ts).
         public const double LeanOffset = 0.38;

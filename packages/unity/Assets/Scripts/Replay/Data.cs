@@ -238,6 +238,7 @@ namespace PaidLeave.Replay
         public string id, text, who, civ, by, tag;
         public double? dur, wait, rate;
         public V3? pos;
+        public Ev With(Action<Ev> change) { var c = Copy<Ev>(); change(c); return c; }
     }
 
     public sealed class Recording : Piece
