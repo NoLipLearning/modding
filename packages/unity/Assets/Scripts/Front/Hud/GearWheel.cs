@@ -73,7 +73,7 @@ namespace PaidLeave.Front
             Hover = null;
         }
         public void Close() => Open = false;
-        /// As another one has it (Display.cs).
+        /// As another one has it (PlayDisplay.cs).
         public void Stand(bool open, int? hover) => (Open, Hover) = (open, hover);
         public void Move(double dx, double dy)
         {

@@ -28,7 +28,7 @@ namespace PaidLeave
         {
             Front.Pen.Wide = sheet.Wide;
             Front.Pen.Forget();
-            ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("display", new Front.Display(sheet.Take, menus.Below));
+            ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("display", new Front.PlayDisplay(sheet.Take, menus.Below));
         }
 
         /// `wait`: for a film, where every picture has to have its own display. A game shows it one picture late.

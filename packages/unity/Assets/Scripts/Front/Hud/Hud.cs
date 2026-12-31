@@ -134,7 +134,7 @@ namespace PaidLeave.Front
 
         internal static Dictionary<string, string> KeyMap(Json j) => Front.Keys.Actions.ToDictionary(a => a.action, a => j[a.action].Text);
         static Box Frame(Json j) => HudRead.Has(j) ? new Box(j.Num("x0"), j.Num("y0"), j.Num("x1"), j.Num("y1")) : null;
-        /// As play.ts has it for the old display. The parts that other files draw are only said to be there: Display.cs has them.
+        /// As play.ts has it for the old display. The parts that other files draw are only said to be there: PlayDisplay.cs has them.
         public static HudState Read(Json s)
         {
             var (off, fpv, lens, mic, voice, way) = (s["camOff"], s["fpv"], s["lens"], s["mic"], s["voice"], s["waypoint"]);

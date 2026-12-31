@@ -88,7 +88,7 @@ public static class Program
     }
 
     /// EFFECTS=on: water on the ground, hits and the rest of fire, and every other `ViewPass` that needs no Unity, as Game.cs has them.
-    /// EFFECTS=long: the same with --old-calls. EFFECTS=old: only the others, by the long way, as it was before. The dice of the pictures are fixed then,
+    /// EFFECTS=none: only the dice, so nearly all is worked out as in the browser. EFFECTS=long: as `on`, with --old-calls. EFFECTS=old: only the others, by the long way, as it was before. The dice of the pictures are fixed then,
     /// and a sum over all that is handed over to be drawn says whether two runs drew the same.
     static readonly string effects = Environment.GetEnvironmentVariable("EFFECTS");
     static int shown;
@@ -97,6 +97,7 @@ public static class Program
     {
         if (effects == null) return;
         js.Execute("{ let dice = 7; Math.random = () => ((dice = (dice * 48271) % 2147483647) / 2147483647); globalThis.shake = (n) => void (dice = 7 + n); }");
+        if (effects == "none") return;
         hosts.SetProperty("tasers", new Tasers());
         hosts.SetProperty("falls", new Falls());
         hosts.SetProperty("ground", new GroundEffects());
@@ -104,6 +105,9 @@ public static class Program
         hosts.SetProperty("animals", new AnimalMotion());
         hosts.SetProperty("breakables", new Breakables());
         hosts.SetProperty("microFX", new SmallEffects());
+        hosts.SetProperty("balance", new BalanceHost());
+        hosts.SetProperty("grip", new GripHost());
+        hosts.SetProperty("faceMotion", new FaceHost());
         if (effects == "on") hosts.SetProperty("quick", new QuickCalls());
         if (effects == "old") return;
         hosts.SetProperty("water", new WaterHost());

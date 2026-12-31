@@ -1,5 +1,5 @@
 /**
- * The whole display as it goes over in the game: play.ts hands bridge/front/display.ts what it hands the old one, and Display.cs
+ * The whole display as it goes over in the game: play.ts hands bridge/front/display.ts what it hands the old one, and PlayDisplay.cs
  * draws it from that one text. With the real wheels, lines, hints and drones on it. Also says how long either takes.
  */
 import { performance as clock } from 'node:perf_hooks';

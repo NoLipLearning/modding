@@ -25,7 +25,7 @@ namespace PaidLeave
             [Key.LeftBracket] = "BracketLeft", [Key.RightBracket] = "BracketRight", [Key.Equals] = "Equal",
             [Key.NumpadPlus] = "NumpadAdd", [Key.NumpadMinus] = "NumpadSubtract", [Key.NumpadPeriod] = "NumpadDecimal",
         };
-        static string Name(Key k) =>
+        internal static string Name(Key k) =>
             Names.TryGetValue(k, out var name) ? name : k >= Key.A && k <= Key.Z ? "Key" + k : k.ToString();
 
         /// What the browser game's desktop app gives it (packages/client/src/desktop.ts): with this there is a Quit button.

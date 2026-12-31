@@ -51,7 +51,7 @@ namespace PaidLeave.Front
             idle = q.Scene ? 0 : idle + dt;
             if (!Has(chosen) || idle > IdleS) Best();
         }
-        /// As another list has it: its lines, by id, and which one is chosen (Display.cs).
+        /// As another list has it: its lines, by id, and which one is chosen (PlayDisplay.cs).
         public void Stand(QuickFacts q, IEnumerable<string> ids, int sel)
         {
             lines = ids.Select(id => q.Lines.Concat(q.Also).First(l => l.Id == id)).ToArray();
