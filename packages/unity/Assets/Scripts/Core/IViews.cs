@@ -6,6 +6,8 @@ using PaidLeave.Town;
 
 namespace PaidLeave.Core
 {
+    using Hit = PaidLeave.Sim.Hit;
+    using IPerson = PaidLeave.People.IPerson;
     using Vector3 = PaidLeave.Three.Vector3;
 
     /// Everybody and everything a call shows, for the live game and for the video alike (`WorldViews` in views.ts). `Views` is the one there is.
@@ -78,7 +80,7 @@ namespace PaidLeave.Core
         /// A raccoon, a drone or the dog was hit.
         void AnimalHit(SimEvent e);
         /// Whose body a shot landed on, if there is one.
-        IPerson BodyHit(RayHit hit);
+        IPerson BodyHit(Hit hit);
 
         // ---- Small things ----
 

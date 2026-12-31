@@ -61,7 +61,7 @@ namespace PaidLeave.People
         void Begin(PerspectiveCamera camera, double seed, double t);
         IPerson Make(Look look, Object3D parent);
         /// A lone limb: hangs the sculpted meshes of somebody who looks like this on these joints only (`createSculptBody`), and gives back the meshes.
-        IReadOnlyList<Mesh> Limb(Look look, IReadOnlyList<(Joint joint, Object3D at)> pivots);
+        IReadOnlyList<PaidLeave.Three.Mesh> Limb(Look look, IReadOnlyList<(Joint joint, Object3D at)> pivots);
         /// Sculpts one part these people will need. False when none is missing.
         bool Prebuild(Look look);
         /// Has all their parts sculpted on the side.

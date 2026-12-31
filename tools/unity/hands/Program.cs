@@ -253,6 +253,8 @@ public static class Program
             Tell("cuffs " + i, body);
         }
 
+        People();
+
         var yard = new Group();
         var teeth = new DogCarry(yard);
         double yaw = 0;
@@ -264,6 +266,52 @@ public static class Program
         teeth.Show("pizzaBox", null, yaw);
         Tell("dog hidden", yard);
         Tell("warm", WarmKit.Create(new Group()));
+    }
+    static void People()
+    {
+        var both = new Group();
+        var joints = new[] { new Group(), new Group() };
+        joints[0].position.x = 1;
+        both.Add(joints[0], joints[1]);
+        var mitts = new Mesh[2];
+        for (var s = 0; s < 2; s++)
+        {
+            var geo = new BoxGeometry(0.1, 0.1, 0.1);
+            var c = new List<double>();
+            for (var i = 0; i < geo.attributes.position.count; i++) c.AddRange(i < 5 ? new[] { 0.4, 0.01, 0.01 } : s == 0 ? new[] { 0.7, 0.45, 0.3 } : new[] { 0.02, 0.02, 0.03 });
+            geo.SetAttribute("color", new Float32BufferAttribute(c, 3));
+            mitts[s] = new Mesh(geo, new MeshToonMaterial { vertexColors = true });
+            mitts[s].scale.SetScalar(s == 0 ? 2.2 : 2.6);
+            joints[s].Add(mitts[s]);
+        }
+        var fem = false;
+        var h = new PersonHands(joints[0], joints[1], left => mitts[left ? 0 : 1], () => fem);
+        var uses = new[]
+        {
+            new PersonHands.Use { bent = (0, 1) },
+            new PersonHands.Use { bent = (1, 1), doing = ("point", "count") },
+            new PersonHands.Use { bent = (1, 1), doing = ("nodding", null), hold = "donut" },
+            new PersonHands.Use { bent = (1, 1), hold = "pizzaBox", both = true },
+            new PersonHands.Use { bent = (1, 1), hold = "nobody knows" },
+            new PersonHands.Use { bent = (0, 0), wheel = (true, false) },
+        };
+        for (var i = 0; i < uses.Length; i++)
+        {
+            h.Step(1 + i * 0.1, true, uses[i]);
+            Tell("people " + i, both);
+        }
+        h.Wound(true, new Vector3(0, -0.1, 0.02), 0.01);
+        foreach (var left in new[] { true, false })
+            foreach (var y in new[] { -0.05, -0.12, -0.16, -0.2 }) Say("people shot", h.Shot(left, new Vector3(-0.5, y, 0.01), new Vector3(1, 0, 0)));
+        h.Step(3, true, uses[1]);
+        Tell("people hurt", both);
+        fem = true;
+        h.Heal();
+        h.Dress();
+        h.Step(4, true, uses[0]);
+        Tell("people healed", both);
+        h.Step(5, false, uses[0]);
+        Tell("people far", both);
     }
     public static double[] Hose = Environment.GetEnvironmentVariable("HOSE").Split(',').Select(v => double.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
 }

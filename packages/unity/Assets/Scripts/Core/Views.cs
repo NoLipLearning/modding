@@ -16,18 +16,20 @@ namespace PaidLeave.Core
     using FlashLights = PaidLeave.Views.FlashLights;
     using GroundLimbs = PaidLeave.Views.GroundLimbs;
     using ILook = PaidLeave.Sim.ILook;
+    using Hit = PaidLeave.Sim.Hit;
+    using IPerson = PaidLeave.People.IPerson;
     using Look = PaidLeave.Sculpting.Look;
     using Mesh = PaidLeave.Three.Mesh;
     using Outfit = PaidLeave.Sculpting.Outfit;
     using Quaternion = PaidLeave.Three.Quaternion;
+    using Scene = PaidLeave.Three.Scene;
+    using Skeleton = PaidLeave.Sim.Skeleton;
     using Terrain = PaidLeave.Town.Terrain;
     using Vector3 = PaidLeave.Three.Vector3;
 
     /// What the old game had Unity do in its place (`elsewhere`), for whoever puts the game together. Anything left out is done the browser's way.
     public sealed class ViewsLent
     {
-        public ICarPhysics cars;
-        public IDents dents;
         public IHaze haze;
         public IWreckGround wrecks;
         public IMuzzleFlame flame;
@@ -118,6 +120,8 @@ namespace PaidLeave.Core
         public IReadOnlyList<IPerson> civilians => bystanders;
         public IReadOnlyList<IPerson> teammates => mates;
 
+        /// The cars' springs, for whoever connects the computers of a co-op call.
+        public SprungCars Springs => springs;
         /// Falls on Unity's physics; null: the rules' own bodies.
         public Ragdolls Falls;
 
@@ -134,7 +138,10 @@ namespace PaidLeave.Core
         readonly UnderfootView underfoot;
         readonly GroundLimbs groundLimbs;
         readonly SceneProps props;
-        readonly CarViews cars;
+        readonly MovingCars cars;
+        readonly SprungCars springs;
+        readonly TyreSmoke tyreSmoke;
+        readonly Clods clods;
         readonly SpikeStrips strips;
         readonly CrashFx crashes;
         readonly BoomFx booms;
@@ -204,8 +211,8 @@ namespace PaidLeave.Core
         readonly Func<int, Seen> hears;
         readonly Func<int, RaccoonPack.Perch> perch;
 
-        /// `first`: the level to begin with. `mouths`: who is saying what (the sound's). `lent`: what Unity does better, or null.
-        public Views(Level first, double maxAniso, IPeople people, Mouths mouths, ViewsLent lent = null)
+        /// `first`: the level to begin with. `mouths`: who is saying what (the sound's). `world`: the call that is played, or null (a video of one that is over). `lent`: what Unity does better, or null.
+        public Views(Level first, double maxAniso, IPeople people, Mouths mouths, Func<World> world, ViewsLent lent = null)
         {
             (this.maxAniso, this.people, this.mouths, this.lent, levelData) = (maxAniso, people, mouths, lent ?? new ViewsLent(), first);
             lent = this.lent;
@@ -224,17 +231,22 @@ namespace PaidLeave.Core
             animalGround = new AnimalGround(() => levelData, OffWalls.CarsNow);
             groundLimbs = new GroundLimbs(scene, people);
             props = new SceneProps(scene);
-            cars = new CarViews(scene, lent.cars, lent.dents, lent.puffs?.Invoke(44));
+            springs = new SprungCars(world);
+            cars = new MovingCars(scene, springs);
+            tyreSmoke = new TyreSmoke(scene, lent.puffs?.Invoke(44));
+            clods = new Clods(scene);
+            cars.smokes = (c, t) => tyreSmoke.From(c.pos.x, c.pos.z, c.yaw, t);
+            cars.digs = (c, t) => clods.Throw(c.pos.x, c.pos.z, c.yaw, c.speed, t);
             strips = new SpikeStrips(scene);
             crashes = new CrashFx(scene, lent.haze);
             booms = new BoomFx(scene, lent.haze, lent.wrecks);
             roadwork = new RoadworkView(scene);
-            mess = new MessView(scene, lent.puffs);
+            mess = new MessView(scene);
             mess.SetLevel(first);
             ram = new RamFx(scene, lent.haze);
             fleet = new FleetView(scene, lent.puffs);
             litter = new LitterView(scene);
-            fireDept = new FireDepartment(scene, people, faces, lent.puffs);
+            fireDept = new FireDepartment(scene, people, faces);
             fireDept.SetLevel(first);
             dogCarry = new DogCarry(scene);
             racer = new FpvDrone(scene, Suspect);
@@ -574,7 +586,7 @@ namespace PaidLeave.Core
             return Bystander(id);
         }
 
-        public IPerson BodyHit(RayHit hit)
+        public IPerson BodyHit(Hit hit)
         {
             if (hit?.kind == "driver") return Suspect((int)(hit.si ?? 0));
             return hit?.kind == "civilian" ? BodyHit(hit.id) : null;
@@ -619,9 +631,9 @@ namespace PaidLeave.Core
             if (e.type == "pulled" && Holds.haul != null) return;
             if (e.type == "punch" && e.by as string != "officer") return;
             var by = e.type == "officerUp" ? e.by is double d ? (int)d : 0 : (int)(e.oi ?? 0);
-            posing.Act(by, e.type == "punch" ? People.OfficerAct.OfPunch(e.phase == "windup", e.hand, e.t)
-                : e.type == "beat" ? People.OfficerAct.OfBeat(e.hands, e.@do, e.t)
-                : People.OfficerAct.Of(e.type, e.t, e.self == true, e.result == "pet"));
+            posing.Act(by, e.type == "punch" ? PaidLeave.People.OfficerAct.OfPunch(e.phase == "windup", e.hand, e.t)
+                : e.type == "beat" ? PaidLeave.People.OfficerAct.OfBeat(e.hands, e.@do, e.t)
+                : PaidLeave.People.OfficerAct.Of(e.type, e.t, e.self == true, e.result == "pet"));
         }
 
         /// A fist on somebody's jaw: the head goes, the hat with it, and a star says where it landed.
@@ -638,7 +650,7 @@ namespace PaidLeave.Core
 
         public void Jolt(SimEvent e)
         {
-            if (e.type == "shot" && e.hit is RayHit hit && (hit.kind == "driver" || hit.kind == "civilian"))
+            if (e.type == "shot" && e.hit is Hit hit && (hit.kind == "driver" || hit.kind == "civilian"))
             {
                 var h = BodyHit(hit);
                 if (h == null) return;
@@ -654,7 +666,7 @@ namespace PaidLeave.Core
             {
                 IPerson Who(string id) => id == "driver" ? driver : id == null ? null : Bystander(id);
                 var h = Who(e.id);
-                if (h != null) Struck(e.t, h, (Who(e.by as string) ?? driver).Bones.root.position, 1.1, Js.Round(e.t * 30) % 2 != 0 ? 0.1 : -0.1);
+                if (h != null) Struck(e.t, h, (Who(e.by as string) ?? driver).Bones.root.position, 1.1, Math.Floor(e.t * 30 + 0.5) % 2 != 0 ? 0.1 : -0.1);
             }
             else if (e.type == "punch" && e.phase == "land" && !(e.hit is null || e.hit is false) && e.by as string == "officer")
             {
@@ -1014,7 +1026,9 @@ namespace PaidLeave.Core
             if (f.glass != null) foreach (var (key, v) in f.glass) if (v is { } broken) glass[key] = broken;
             level.BreakGlass(glass);
             if (stopped != null) level.PlaceStopCar(_v.Set(stopped.pos.x, stopped.pos.y, stopped.pos.z), stopped.yaw, stopped.window ?? 0, stopped.glass ?? 0);
-            cars.Apply(moving, f.t, camera.position);
+            cars.Apply(moving, f.t, (camera.position.x, camera.position.z));
+            clods.Apply(f.t);
+            tyreSmoke.Apply(f.t, camera.position);
             fleet.Apply(f, camera.position);
             strips.Apply(f.strips);
         }
@@ -1072,7 +1086,7 @@ namespace PaidLeave.Core
                 var p = camera.position;
                 return new RaccoonPack.Perch { there = true, x = p.x - Math.Sin(yaw) * LENS_OUT, y = p.y - LENS_DOWN, z = p.z - Math.Cos(yaw) * LENS_OUT, yaw = yaw };
             }
-            var c = Critters.CLING;
+            var c = CrittersRules.CLING;
             return new RaccoonPack.Perch { there = true, x = o.pos.x - Math.Sin(o.yaw) * c.@out, y = o.pos.y + c.y, z = o.pos.z - Math.Cos(o.yaw) * c.@out, yaw = o.yaw };
         }
 
@@ -1269,7 +1283,7 @@ namespace PaidLeave.Core
             g.StrokeText(text, 128, 32);
             g.fillStyle = "#9fd4ff";
             g.FillText(text, 128, 32);
-            var tag = new Sprite(new MeshBasicMaterial { map = new CanvasTexture(page) { colorSpace = "srgb" }, depthTest = false, transparent = true }) { renderOrder = 10, name = "nameTag" };
+            var tag = new Sprite(new MeshBasicMaterial { map = new CanvasTexture(page) { srgb = true }, depthTest = false, transparent = true }) { renderOrder = 10, name = "nameTag" };
             tag.scale.Set(0.9, 0.225, 1);
             tag.position.y = 2.15;
             return tag;

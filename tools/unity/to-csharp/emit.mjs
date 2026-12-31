@@ -31,9 +31,11 @@ export const list = (xs) => (xs.length ? `${G}${I}${S}${xs.join(`,${L}`)}${i}${S
 export const call = (f, ...args) => `${f}(${list(args)})`;
 const NUL = () => e('null', T.nul, P.pri, { nul: true });
 
+const ODD = '[\\\\"\\x00-\\x1f\\u007f-\\u009f\\u2028\\u2029]';
+const ESCAPED = new RegExp(ODD, 'g');
 export const quote = (s) =>
   '"' +
-  s.replace(/[\\"\x00-\x1f\u007f-\u009f\u2028\u2029]/g, (c) =>
+  s.replace(ESCAPED, (c) =>
     c === '\\' ? '\\\\' : c === '"' ? '\\"' : c === '\n' ? '\\n' : c === '\t' ? '\\t' : c === '\r' ? '\\r'
       : '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')) +
   '"'; // prettier-ignore

@@ -76,6 +76,8 @@ namespace PaidLeave.Three
         public Vector2 eyes;
         /// The shape has edges, cloth or a mask of a person's own (`person` in bridge/stage.ts).
         public bool person;
+        /// Cloth that hangs free of the body (`uKind` of sculpt/fabric.ts): how much cotton, twill, wool and shine there is in its weave.
+        public Vector4 weave;
         /// It is lit a little from the front like all people (`uBodyLight`).
         public bool body;
         /// How strong that light is now, for everybody.

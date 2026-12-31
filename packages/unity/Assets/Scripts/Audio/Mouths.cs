@@ -122,6 +122,6 @@ namespace PaidLeave.GameSound
         public Speaking? Speaking(string slot) => lines.TryGetValue(slot, out var l)
             ? new Speaking { Track = l.Track, Rate = l.Rate, At = l.At(), Rough = l.Track != null ? 0 : (l.Now() & 3) / 3.0 } : (Speaking?)null;
         public int Read(string slot) => lines.TryGetValue(slot, out var l) ? l.Now() : 0;
-        internal void Clear() => lines.Clear();
+        public void Clear() => lines.Clear();
     }
 }
