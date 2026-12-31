@@ -10,6 +10,7 @@ namespace PaidLeave
     public sealed class StoreUnity : IDisposable
     {
         readonly Store store;
+        public Store Store => store;
 
         public StoreUnity(V8ScriptEngine js, string folder = null)
         {
