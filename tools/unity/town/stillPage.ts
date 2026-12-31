@@ -2,7 +2,7 @@
 import '../../../packages/unity/bridge/video';
 import { views } from '../../../packages/unity/bridge/play';
 import * as stage from '../../../packages/unity/bridge/stage';
-import { told } from '../../../packages/unity/bridge/town';
+import { missing, told } from '../../../packages/unity/bridge/town';
 import type * as THREE from 'three';
 
 const v = (n: number) => Math.round(n * 100) / 100;
@@ -20,7 +20,7 @@ export function lines(top: THREE.Object3D, to: string[]): void {
   });
 }
 (globalThis as Record<string, unknown>).still = {
-  told,
+  told: () => told() + missing(),
   /** Milliseconds for handing one picture over. */
   hand(clock: () => number): number {
     const from = clock();

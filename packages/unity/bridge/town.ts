@@ -159,3 +159,5 @@ export function after(): void {
 
 /** For the log: how many things C# draws, and how many of its own it did not find here. */
 export const told = (): string => `TOWN ${meshes.length} meshes from C#, ${open?.length ?? 0} things not found`;
+export const missing = (): string =>
+  (open ?? []).slice(0, 5).map((p) => ` (${p.index}.${p.inner}: ${p.meshes} meshes, ${p.corners} corners)`).join('');

@@ -27,13 +27,15 @@ async function open(call, town) {
   if (call === 'horde') box.play.horde(12);
   else box.play.start(call, 12);
   let now = 0;
+  // The street props come from files, a little after the rest.
+  for (let i = 0; i < 20; i++) await new Promise((done) => setTimeout(done, 5));
   const run = (n) => { for (let i = 0; i < n; i++) box.play.frame((now += 1 / 60), 1 / 60); }; // prettier-ignore
   return { still: box.still, run };
 }
 const time = ({ still, run }) => {
   const all = [];
-  for (let i = 0; i < 90; i++) { run(1); all.push(still.hand(() => performance.now())); } // prettier-ignore
-  return all.sort((a, b) => a - b)[45].toFixed(2);
+  for (let i = 0; i < 45; i++) { run(1); all.push(still.hand(() => performance.now())); } // prettier-ignore
+  return all.slice(15).sort((a, b) => a - b)[15].toFixed(2);
 };
 const before = {};
 for (const call of calls) {
