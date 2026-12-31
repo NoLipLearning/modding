@@ -16,6 +16,9 @@ sealed class Tell
     readonly List<string> G = new List<string>();
     public Tell(Stream s) { floats = new BinaryWriter(s); }
 
+    /// Shapes stand still, and are written down once for all the times looked at. Smoke and fire do not.
+    public void NewShapes() { geos.Clear(); G.Clear(); }
+
     static readonly string[] Orders = (string[])typeof(Page).GetField("Orders", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).GetValue(null);
     static readonly HashSet<string> Wordy = new HashSet<string> { "fillText", "strokeText", "fillStyle", "strokeStyle", "lineCap", "lineJoin", "shadowColor", "globalCompositeOperation", "font", "textAlign", "textBaseline", "filter" };
 

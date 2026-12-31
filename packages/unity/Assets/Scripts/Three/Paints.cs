@@ -93,6 +93,6 @@ namespace PaidLeave.Three
     public class MeshBasicMaterial : Material { public MeshBasicMaterial() { color = new Color(); } }
     public class LineBasicMaterial : Material { public LineBasicMaterial() { color = new Color(); } }
     public class PointsMaterial : Material { public PointsMaterial() { color = new Color(); size = 1; } }
-    /// The sky (`sky.ts`): its numbers and colours by name.
-    public class ShaderMaterial : Material { public readonly Dictionary<string, object> uniforms = new Dictionary<string, object>(); }
+    /// The sky (`sky.ts`), dye smoke and the glow under a fire: their numbers and colours by name. No fog on these unless they ask for it.
+    public class ShaderMaterial : Material { public readonly Dictionary<string, object> uniforms = new Dictionary<string, object>(); public ShaderMaterial() { fog = false; } }
 }
