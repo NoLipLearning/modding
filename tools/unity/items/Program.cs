@@ -208,6 +208,8 @@ public static class Program
             {
                 var seg = Segment.Named(part);
                 var (w, h) = Chunks.Of(seg.kind, v.big);
+                // (A slim trunk is drawn narrower, a heavy one wider: `BUILD_WIDTH` of the browser's body.)
+                if (seg.kind == Segment.Kind.Spine || seg.kind == Segment.Kind.Hips) w *= Chunks.Width(look.build);
                 return shapes.Get(seg, v, false, true).grid.At(p.x / w, p.y / h, p.z / w) * Math.Min(w, h);
             }
             var d = new Dressed(bones, look, glasses, Depth);
