@@ -28,8 +28,8 @@ namespace PaidLeave.Front
 
         // ---- MenusStart: a call or a shift begins; the boards, the scenes, the level editor, the notes in the corner ----
         /// The names of debugApi.ts `StartOpts`: mission, seed, driverMode, twists, shift, daily, rideAlong, horde, stop, rate, ...
-        partial void Start(Json how);
-        partial void StartShift(Json how);
+        partial void Start(Json o);
+        partial void StartShift(Json o);
         /// The Spike Strip and the swarm, before the menu; then the case board and the Real Calls.
         partial void BindStarts();
         partial void BindBoards();
