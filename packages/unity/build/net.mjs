@@ -85,7 +85,7 @@ const drawnByUnity = {
 const number = rules(root, buildSync);
 for (const [from, to, ...plugins] of [
   ['net', 'coop'],
-  ['game', 'game', thePage(), drawnByUnity, nativeSound, display, said],
+  ['game', 'game', thePage(), drawnByUnity, display, nativeSound, said],
   ['sideWork', 'side'],
 ])
   await build({

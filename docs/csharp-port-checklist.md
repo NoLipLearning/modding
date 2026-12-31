@@ -2,17 +2,6 @@
 
 [December 31 handoff for Claude](csharp-handoff-dec31.md) · CI failures, PR stack and Unity review steps.
 
-### A3 and A4 · all sound, music, voices and lips (Claude, December 31)
-
-Everything today's sound code asks of the mixer is now worked out in C# (`packages/unity/Assets/Scripts/Audio`) and handed to the mixer that was already there. **Off by default. Needs Unity check**: nothing of this has run in Unity.
-
-- Switches: `--native-sound` for all of it, `--native-town-sound` for only the town's noises (A3), `--old-sound` and `--old-town-sound` to go back; an old switch always wins. Whichever side is on makes the sound alone, so nothing plays twice.
-- The rules still run in TypeScript, so today's code says what happened, with one call into C# a picture (`bridge/nativeSound.ts`).
-- Checks: `tools/unity/audio/live.mjs` plays the same call twice in ClearScript and compares every order for the mixer; `tools/unity/audio/lips.mjs` compares the lips; `sh tools/unity/replay/check.sh videosound friendsound` compares the sound of the C# video player and of friends' voices. Numbers are in the pull request.
-- For the C# replays, mic and voice chat (A9, A10): `VideoSound` (the video player's sound), `FriendSound` (friends' voices, and the player's own microphone on bug clips) and `Microphone`. Nothing makes them yet; whoever switches those on does.
-- Still TypeScript until the rules are C#: predicting the player's own shot (`predict.ts`), which walls and doors a sound goes through, and the words of a call.
-- [What is different on purpose, and old faults that were copied](csharp-differences.md)
-
 ### A11 and X1 · what still goes through the script engine, and what has to be finished first (Claude, December 31)
 
 Thread "Move app start and frame loop to C#", code in `Assets/Scripts/Core/`. Read from `claude/unity-everything` at 2e112b9a. Three script engines start with the game: the game's own (`Game.cs`), one that makes bodies ahead (`Side.cs`, only from the first job on) and one that times lips (`Lips` in `Stage.cs`). `Rules.cs` starts a fourth for `--check` only.
@@ -60,6 +49,17 @@ The menus ask for a call through one door (`ICalls`: start, start a shift, leave
 6. A9 and A10: replays, clips, co-op, microphone.
 7. A13: reports. A11: stories and checks.
 8. X1: `game.js`, `side.js`, `lips.js`, `rules.js`, ClearScript and the V8 files out of the build. Then a full call, a full shift and a co-op game in a player without them.
+
+### A3 and A4 · all sound, music, voices and lips (Claude, December 31)
+
+Everything today's sound code asks of the mixer is now worked out in C# (`packages/unity/Assets/Scripts/Audio`) and handed to the mixer that was already there. **Off by default. Needs Unity check**: nothing of this has run in Unity.
+
+- Switches: `--native-sound` for all of it, `--native-town-sound` for only the town's noises (A3), `--old-sound` and `--old-town-sound` to go back; an old switch always wins. Whichever side is on makes the sound alone, so nothing plays twice.
+- The rules still run in TypeScript, so today's code says what happened, with one call into C# a picture (`bridge/nativeSound.ts`).
+- Checks: `tools/unity/audio/live.mjs` plays the same call twice in ClearScript and compares every order for the mixer; `tools/unity/audio/lips.mjs` compares the lips; `sh tools/unity/replay/check.sh videosound friendsound` compares the sound of the C# video player and of friends' voices. Numbers are in the pull request.
+- For the C# replays, mic and voice chat (A9, A10): `VideoSound` (the video player's sound), `FriendSound` (friends' voices, and the player's own microphone on bug clips) and `Microphone`. Nothing makes them yet; whoever switches those on does.
+- Still TypeScript until the rules are C#: predicting the player's own shot (`predict.ts`), which walls and doors a sound goes through, and the words of a call.
+- [What is different on purpose, and old faults that were copied](csharp-differences.md)
 
 ### A1, A2, A5 · connected to the live picture (Claude, December 31)
 
@@ -157,9 +157,9 @@ Of **765 files**, **707 still need work or verification**. This includes 256 wit
 | `packages/sim` | 237 | 207 | 21 | 0 | 0 | 5 | 4 |
 | `packages/shared` | 26 | 24 | 1 | 0 | 0 | 0 | 1 |
 | `packages/director` | 11 | 10 | 0 | 0 | 0 | 0 | 1 |
-| `packages/client` | 444 | 183 | 211 | 0 | 0 | 8 | 42 |
-| `packages/unity/bridge` | 47 | 7 | 23 | 0 | 0 | 7 | 10 |
-| **Total** | 765 | 431 | 256 | 0 | 0 | 20 | 58 |
+| `packages/client` | 444 | 217 | 177 | 0 | 0 | 8 | 42 |
+| `packages/unity/bridge` | 47 | 8 | 22 | 0 | 0 | 7 | 10 |
+| **Total** | 765 | 466 | 221 | 0 | 0 | 20 | 58 |
 
 ## Job map
 

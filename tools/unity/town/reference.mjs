@@ -16,7 +16,7 @@ const page = `${out}/reference-${process.pid}.js`;
 const open = () =>
   load(`${here}/referencePage.ts`, page, (code) =>
     code.replace(
-      /(function generateUUID\d*\(\) \{)([\s\S]*?\n  \})/,
+      /(function generateUUID\d*\(\) \{)([\s\S]*?\n {2}\})/,
       (_, head, body) =>
         head +
         body.replaceAll(
