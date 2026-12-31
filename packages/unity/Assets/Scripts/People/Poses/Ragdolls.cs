@@ -196,7 +196,7 @@ namespace PaidLeave.People
         /// What the browser leaves until the whole room has been handed over, in the order it was asked for.
         readonly Queue<Action> later = new Queue<Action>();
 
-        /// The room is all in: makes the models. Every picture does it too, so only a caller that draws before that needs it.
+        /// The room is all in: makes the models. Every ask for a picture does it too, so only a caller that draws before that needs it.
         public void Built()
         {
             while (later.Count > 0) later.Dequeue()();
@@ -334,6 +334,7 @@ namespace PaidLeave.People
         /// the same, or what comes after it goes another way for him than for his friends. `fov`: the camera's, up and down, degrees.
         public void Picture(TypesFrame f, Object3D camera, double fov)
         {
+            Built();
             var w = world();
             if (host == null || !Live(w, f)) return;
             Place(w);
@@ -354,7 +355,6 @@ namespace PaidLeave.People
         /// The place of this call, once: what stands fast, and what can be knocked.
         void Place(World w)
         {
-            Built();
             var h = host;
             if (w == call) return;
             // Put right by the server in the middle of a call: the same call, so what lies about goes on lying there.
@@ -929,6 +929,7 @@ namespace PaidLeave.People
         /// Suspect `i`'s body in this picture, or null: as the rules have it.
         public Skeleton Body(int i, TypesFrame f)
         {
+            Built();
             var w = world();
             if (host == null || !Live(w, f)) return null;
             Place(w);
@@ -941,6 +942,7 @@ namespace PaidLeave.People
         /// Anybody else's limp body in this picture, by the name the rules have for them, or null: as it is in `body`.
         public double[] Limp(string who, TypesFrame f, IReadOnlyList<double> body)
         {
+            Built();
             var w = world();
             if (host == null || !Live(w, f)) return null;
             Place(w);
@@ -982,6 +984,7 @@ namespace PaidLeave.People
         /// The dropped weapon in this picture, or null: where it lies.
         public FlungGun Gun(TypesFrame f)
         {
+            Built();
             var w = world();
             if (host == null || !Live(w, f)) return null;
             Place(w);
