@@ -5,6 +5,7 @@ using PaidLeave.Three;
 
 namespace PaidLeave.People
 {
+    using Filter = PaidLeave.Three.Filter;
     public struct Patch
     {
         public double x, z, yaw, @long, wide, dark;
