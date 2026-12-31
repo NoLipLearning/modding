@@ -473,3 +473,4 @@ export { shotgunStats } from './shotgun';
 export { HEAVE } from './heave';
 export { MUCK, muckAt, type LensMuck } from './muck';
 export { canDuel, DUEL, losing } from './duel';
+export { isHeld } from './driver/pull';

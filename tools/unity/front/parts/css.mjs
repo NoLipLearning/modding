@@ -13,7 +13,8 @@ export async function ask() {
   const hand = [];
   all.forEach((e, i) => {
     if (i % 7 === 0) hand.push([i, 'class', `${e.className} on open sel`]);
-    if (i % 11 === 0) hand.push([i, 'style', 'margin: 1px 2em 3%; width: calc(100% - 2em); border: 2px dashed red']);
+    if (i % 11 === 0)
+      hand.push([i, 'style', 'margin: 1px 2em 3%; width: calc(100% - 2em); border: 2px dashed red']);
     if (i % 13 === 0) hand.push([i, 'disabled', '']);
   });
   for (const [i, k, v] of hand) all[i].setAttribute(k, v);

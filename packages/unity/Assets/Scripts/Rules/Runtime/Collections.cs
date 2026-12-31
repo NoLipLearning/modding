@@ -22,14 +22,23 @@ namespace PaidLeave.Sim
         Row[] rows = new Row[4];
         int used;
         int walkers;
+        /// <summary>Where the row of "nothing" is: a set can hold that too, a Dictionary can't.</summary>
+        int nothing = -1;
 
         protected Ordered(IEqualityComparer<K> same = null) => at = new Dictionary<K, int>(same);
 
-        public int Count => at.Count;
+        public int Count => at.Count + (nothing >= 0 ? 1 : 0);
+
+        bool Where(K key, out int i)
+        {
+            if (key != null) return at.TryGetValue(key, out i);
+            i = nothing;
+            return i >= 0;
+        }
 
         protected bool TryFind(K key, out V value)
         {
-            if (key != null && at.TryGetValue(key, out var i))
+            if (Where(key, out var i))
             {
                 value = rows[i].value;
                 return true;
@@ -38,11 +47,11 @@ namespace PaidLeave.Sim
             return false;
         }
 
-        public bool Has(K key) => key != null && at.ContainsKey(key);
+        public bool Has(K key) => Where(key, out _);
 
         protected void Store(K key, V value)
         {
-            if (at.TryGetValue(key, out var i))
+            if (Where(key, out var i))
             {
                 rows[i].value = value;
                 return;
@@ -52,14 +61,16 @@ namespace PaidLeave.Sim
                 if (walkers == 0 && at.Count < used / 2) Tidy();
                 else Array.Resize(ref rows, used * 2);
             }
-            at.Add(key, used);
+            if (key == null) nothing = used;
+            else at.Add(key, used);
             rows[used++] = new Row { key = key, value = value, live = true };
         }
 
         protected bool Drop(K key)
         {
-            if (key == null || !at.TryGetValue(key, out var i)) return false;
-            at.Remove(key);
+            if (!Where(key, out var i)) return false;
+            if (key == null) nothing = -1;
+            else at.Remove(key);
             rows[i] = default;
             return true;
         }
@@ -67,6 +78,7 @@ namespace PaidLeave.Sim
         public void Clear()
         {
             at.Clear();
+            nothing = -1;
             Array.Clear(rows, 0, used);
             if (walkers == 0) used = 0;
         }
@@ -78,7 +90,8 @@ namespace PaidLeave.Sim
             {
                 if (!rows[i].live) continue;
                 if (to != i) rows[to] = rows[i];
-                at[rows[to].key] = to;
+                if (rows[to].key == null) nothing = to;
+                else at[rows[to].key] = to;
                 to++;
             }
             Array.Clear(rows, to, used - to);

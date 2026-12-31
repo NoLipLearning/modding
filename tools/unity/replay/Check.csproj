@@ -8,7 +8,7 @@
     <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Program.cs;parts/*.cs" />
+    <Compile Include="Program.cs;parts/*.cs;../front/PressPlay.cs;../front/Told.cs" />
     <ProjectReference Include="lib/Lib.csproj" />
   </ItemGroup>
 </Project>

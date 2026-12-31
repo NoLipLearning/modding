@@ -45,7 +45,7 @@ namespace PaidLeave.Sim
         public List<string> wear;
     }
 
-    public sealed partial class Shape15
+    public sealed partial class Shape13
     {
         public XZ move;
         public double yaw;
@@ -197,7 +197,7 @@ namespace PaidLeave.Sim
                 if (had > 0 && e.left <= 0)
                     world.events.Add(new SimEvent { t = world.t, type = "extinguisher", phase = "empty" });
             }
-            var rest = new Shape15(input);
+            var rest = new Shape13(input);
             return new PlayerInput(rest) {
                 aim = false,
                 fire = false,

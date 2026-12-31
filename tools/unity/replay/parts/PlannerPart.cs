@@ -1,6 +1,7 @@
 using Newtonsoft.Json.Linq;
 using PaidLeave.Front;
 using PaidLeave.Planner;
+using Box = PaidLeave.Planner.Box;
 using Text = PaidLeave.Front.Json;
 
 /// The editor with its mount, on a panel and a game that only write down what they are told.

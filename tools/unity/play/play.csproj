@@ -10,11 +10,13 @@
     <Compile Include="../../../packages/unity/Assets/Scripts/Hud/*.cs" Exclude="../../../packages/unity/Assets/Scripts/Hud/HudUnity.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Cars/*.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Sound/*.cs" Exclude="../../../packages/unity/Assets/Scripts/Sound/SoundUnity.cs" />
+    <Compile Include="../../../packages/unity/Assets/Scripts/Audio/*.cs" Exclude="../../../packages/unity/Assets/Scripts/Audio/VideoSound.cs;../../../packages/unity/Assets/Scripts/Audio/FriendSound.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Grip*.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Balance*.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Tug.cs" />
+    <Compile Include="../../../packages/unity/Assets/Scripts/Haul.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/ViewPass.cs;../../../packages/unity/Assets/Scripts/QuickCalls.cs;../../../packages/unity/Assets/Scripts/WaterGrid.cs;../../../packages/unity/Assets/Scripts/WaterSurface.cs;../../../packages/unity/Assets/Scripts/WaterHost.cs;../../../packages/unity/Assets/Scripts/HitHost.cs;../../../packages/unity/Assets/Scripts/HitSurfaces.cs;../../../packages/unity/Assets/Scripts/LensDrops.cs;../../../packages/unity/Assets/Scripts/PelletTrails.cs;../../../packages/unity/Assets/Scripts/FireHost.cs;../../../packages/unity/Assets/Scripts/FaceHost.cs;../../../packages/unity/Assets/Scripts/FaceMotion.cs" />
-    <Compile Include="../../../packages/unity/Assets/Scripts/Tasers.cs;../../../packages/unity/Assets/Scripts/Falls.cs;../../../packages/unity/Assets/Scripts/GroundEffects.cs;../../../packages/unity/Assets/Scripts/Stride.cs;../../../packages/unity/Assets/Scripts/AnimalMotion.cs;../../../packages/unity/Assets/Scripts/Breakables.cs;../../../packages/unity/Assets/Scripts/SmallEffects.cs" />
+    <Compile Include="../../../packages/unity/Assets/Scripts/Tasers.cs;../../../packages/unity/Assets/Scripts/Falls.cs;../../../packages/unity/Assets/Scripts/GroundEffects.cs;../../../packages/unity/Assets/Scripts/Stride.cs;../../../packages/unity/Assets/Scripts/AnimalMotion.cs;../../../packages/unity/Assets/Scripts/Animals/*.cs;../../../packages/unity/Assets/Scripts/Breakables.cs;../../../packages/unity/Assets/Scripts/SmallEffects.cs" />
   </ItemGroup>
   <ItemGroup>
     <!-- The versions packages/unity/build/setup.mjs fetches for Unity. -->

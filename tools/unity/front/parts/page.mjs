@@ -10,11 +10,15 @@ export async function ask() {
   const heard = [];
   const all = [...body.all()];
   all.forEach((e, i) => {
-    for (const t of ['click', 'input', 'change', 'focus', 'blur']) e.addEventListener(t, () => heard.push(`${t} ${i}`));
+    for (const t of ['click', 'input', 'change', 'focus', 'blur'])
+      e.addEventListener(t, () => heard.push(`${t} ${i}`));
   });
   let n = 0;
   void all[5].attrs; // the watch below tells once for all changes at a time
-  new MutationObserver(() => heard.push('watch')).observe(all[5], { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(() => heard.push('watch')).observe(all[5], {
+    attributes: true,
+    attributeFilter: ['class'],
+  });
   setInterval(() => heard.push(`every ${++n}`), 300);
   setTimeout(() => heard.push('once'), 700);
   const steps = [];

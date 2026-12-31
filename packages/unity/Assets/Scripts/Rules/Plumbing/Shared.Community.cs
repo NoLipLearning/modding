@@ -19,10 +19,10 @@ namespace PaidLeave.Sim
         public object Copy() => new CommunityCall(this);
     }
 
-    public sealed partial class Shape8 : ICopy
+    public sealed partial class Shape6 : ICopy
     {
-        public Shape8() { }
-        public Shape8(Shape8 o)
+        public Shape6() { }
+        public Shape6(Shape6 o)
         {
             if (o == null) return;
             id = o.id;
@@ -78,7 +78,7 @@ namespace PaidLeave.Sim
             real = o.real;
             serious = o.serious;
         }
-        public Shape8(IIncident o)
+        public Shape6(IIncident o)
         {
             if (o == null) return;
             id = o.id;
@@ -134,7 +134,7 @@ namespace PaidLeave.Sim
             real = o.real;
             serious = o.serious;
         }
-        public object Copy() => new Shape8(this);
+        public object Copy() => new Shape6(this);
     }
 
     public sealed partial class CheckCallFilesFiles : ICopy

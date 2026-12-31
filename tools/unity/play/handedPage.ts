@@ -12,11 +12,11 @@ const mix = (n: number) => {
 (globalThis as unknown as Record<string, unknown>).handed = {
   /** Hands over what stands there now. Gives how many numbers it took and their fingerprint. */
   picture(): [number, number] {
-    const n = stage.handOver(views!, views!.camera.fov);
+    const n = stage.handOver(views!, views!.camera.fov, null, views!.camera);
     sum = 0x811c9dc5 | 0;
     for (let i = 0; i < n; i++) mix(stage.out[i]!);
     return [n, sum >>> 0];
   },
   /** The same work without reading it afterwards, for the clock. */
-  only: () => stage.handOver(views!, views!.camera.fov),
+  only: () => stage.handOver(views!, views!.camera.fov, null, views!.camera),
 };

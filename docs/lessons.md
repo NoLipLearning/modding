@@ -478,3 +478,5 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 - **A spot written as numbers goes stale when the thing it belongs to is turned** (Dec 28): five places had their own copy of where a gun ends in somebody's hand, from before the gun was turned in the fist, so flames and taser wires started 30 cm below it. Ask the model: `tools.tip()` in `render/worldTools.ts`.
 - Something aimed below the floor passes under whatever stands on it, and lifted back up it is inside (Dec 31, pepper spray in Unity): end the way at the floor first, then look for walls.
 - A check against the raw level files says little about the town (Dec 31): use `decorateLevel(placeBuildings(raw, levels))`, or every opened building looks as if it had no roof.
+- **A voice keeps hold of the place it comes from, not a copy of it** (Dec 31): in TypeScript a line gets the speaker's own `pos`, so it follows somebody who walks while talking. C# that copies the three numbers leaves the voice behind.
+- **Clearing away unused sound parts is up to the memory cleaner** (Dec 31), so two runs of the same call never agree on it: leave those orders (12 and 13) out before comparing.

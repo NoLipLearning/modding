@@ -61,7 +61,7 @@ namespace PaidLeave.Sim
                 SharedLevel.MoveSite(template, "suspectCar", car.pos, car.yaw, $"aftermath-{Js.Str(n)}"),
                 car.color
             );
-            var hit = shift.patrol.crashes?.At(-1);
+            var hit = shift.patrol.crashes?.FromEnd(1);
             var name = (hit != null ? PursuitCrash.CrashTargets(shift.level).Find(
                 t => t.id == hit.target
             )?.name : null) ?? "the side of the road";

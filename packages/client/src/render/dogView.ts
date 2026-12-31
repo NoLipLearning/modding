@@ -1,10 +1,9 @@
-import { viewPass } from './viewPass';
-const animals = viewPass('animals', 4096);
 import * as THREE from 'three';
 import { dogMotion, type Want } from './k9Motion';
 import { onSlope } from './animalFloor';
 import { REACH_M, dogFall, type DogHit } from './dogFall';
 import { createDrool } from './dogDrool';
+import { dogInUnity } from './animalHost';
 import { toonUnique } from './style';
 import { groundY } from './terrain';
 
@@ -206,6 +205,8 @@ export function createDogView(scene?: THREE.Object3D): DogView {
   let early: DogHit[] = [];
   let gone = false;
   let warm = true;
+  /** In Unity his whole body is worked out there; here it is only shown. */
+  const unity = dogInUnity(root, drool);
   void loadDog().then((m) => {
     if (!m || gone) return;
     dog = dogMotion(m.head.joints, m.head.size * SIZE);
@@ -218,7 +219,8 @@ export function createDogView(scene?: THREE.Object3D): DogView {
     });
     fall = dogFall(m.head.joints, dog, m.head.size * SIZE, m.geos[0]!);
     fall.paint(coat);
-    for (const e of early) fall.hit(e);
+    unity?.wear(m, m.head.size * SIZE, dog.bone, fall.spots);
+    for (const e of early) (unity ?? fall).hit(e);
     early = [];
     for (const n of ['fcL', 'fcR', 'hdL', 'hdR']) {
       const o = new THREE.Mesh(padGeo, pad);
@@ -236,6 +238,7 @@ export function createDogView(scene?: THREE.Object3D): DogView {
   return {
     root,
     update(t, mode, at = { x: root.position.x, z: root.position.z, yaw: root.rotation.y }, eyes) {
+      if (unity) return unity.update(t, mode, at, eyes);
       const dt = t - last;
       last = t;
       const far = Math.hypot(at.x - p.x, at.z - p.z);
@@ -262,15 +265,11 @@ export function createDogView(scene?: THREE.Object3D): DogView {
       root.quaternion.setFromAxisAngle(UP, p.yaw).premultiply(onSlope(tip, p.x, p.z, REACH_M));
       // From his nose to his tail and back: slow to start, a blur in the middle, and done.
       shaken = mode === 'shake' ? shaken + (jump ? 0 : dt) : 0;
-      if (animals) {
-        animals.data.set([shaken, p.vx, p.vz, p.yaw, t]);
-        animals.run(1, 5, 2);
-      }
-      const shake = animals?.data[0] ?? Math.sin(Math.PI * Math.min(1, Math.max(0, (shaken - 0.45) / 1.0)));
+      const shake = Math.sin(Math.PI * Math.min(1, Math.max(0, (shaken - 0.45) / 1.0)));
       if (!dog || !fall) return;
       const down = mode === 'down' || mode === 'dead';
       const still = fall.before(t, down, p, jump);
-      const speed = animals?.data[1] ?? Math.max(0, p.vx * Math.sin(p.yaw) + p.vz * Math.cos(p.yaw));
+      const speed = Math.max(0, p.vx * Math.sin(p.yaw) + p.vz * Math.cos(p.yaw));
       const look = eyes
         ? Math.max(-0.9, Math.min(0.9, angle(Math.atan2(eyes.x - p.x, eyes.z - p.z) - p.yaw)))
         : 0;
@@ -289,17 +288,18 @@ export function createDogView(scene?: THREE.Object3D): DogView {
       }
     },
     hit(e) {
-      if (fall) fall.hit(e);
+      if (fall) (unity ?? fall).hit(e);
       else early.push(e);
     },
     clear() {
       early = [];
+      if (unity) return unity.clear();
       fall?.clear();
       warm = true;
     },
     crown(out) {
       const { head, ear } = dog?.bone ?? {};
-      if (!head || !ear || !root.visible || fall?.lying) return null;
+      if (!head || !ear || !root.visible || (unity ?? fall)?.lying) return null;
       root.updateWorldMatrix(true, true);
       head.worldToLocal(ear.getWorldPosition(out)).setX(0);
       return head.localToWorld(out);
@@ -312,6 +312,7 @@ export function createDogView(scene?: THREE.Object3D): DogView {
     },
     dispose() {
       gone = true;
+      unity?.dispose();
       root.removeFromParent();
       coat.dispose();
       patch.dispose();

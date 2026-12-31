@@ -109,6 +109,13 @@ namespace PaidLeave
             if (orders == null) arts.TryRemove(id, out _);
             else arts[id] = new Job { id = id, orders = orders.ToArray(), words = words.Split('\u0001'), size = (float)size };
         }
+        /// The same from C#: a call's display under the page (Front/PlayDisplay.cs).
+        public void Below(int id, double[] orders, string[] words, double size) => arts[id] = new Job { id = id, orders = orders, words = words, size = (float)size };
+        // The rest of it from C#, for a page of Front/Page (PageSheet.cs). They have names of their own, so a script never meets two of one name.
+        public void Take(double[] orders, string more, bool fresh) => front.Take(orders, more, fresh);
+        public void Board(int id, double[] orders, string words) => board = new Job { id = id, orders = orders, words = words.Split('\u0001') };
+        public void Gone(int id) => arts.TryRemove(id, out _);
+        public void Fill(int id, byte[] rgba) => dots[id] = rgba;
         /// The sheet with this number is the picture in this file. How wide and high it is, or nothing when there is none.
         public string Still(int id, string file)
         {

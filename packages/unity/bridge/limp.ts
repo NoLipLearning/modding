@@ -13,6 +13,7 @@ import { clipping, freed, type Clip, type Solid } from './clipping';
 import {
   carSolid,
   driverSkeletonFromFrame,
+  HANDLER,
   particlesFromSkeleton,
   ragdollSkeleton,
   type Frame,
@@ -552,16 +553,71 @@ function thrown(w: World, frames: readonly Frame[], n: number): void {
     const [now, was] = [limpOf(w, f, e.who), limpOf(w, last, e.who)];
     if (given.get(i) === e.t || !now || !was) continue;
     given.set(i, e.t);
-    // Unity's ground is flat. On a hill he stays with the rules.
-    const high = (d: number) => heightAt(w.level, e.at.x + e.dir.x * d, e.at.z + e.dir.z * d);
-    if ([-4, 0, 6, 14].some((d) => Math.abs(high(d)) > 0.12)) continue;
-    const out = new Float32Array(now);
-    host()!.Throw(i, out, new Float32Array(was), f.t - last.t);
-    const close = (s: Solid) => Math.hypot(Math.max(0, Math.abs(s.p.x - e.at.x) - s.half.x), Math.max(0, Math.abs(s.p.z - e.at.z) - s.half.z)) < 25; // prettier-ignore
-    bodies_.set(i, { at: e.t, out, was: out.slice(), end: out, ends: out, back: -1, lean: 0, thrown: { who: e.who, walls: walls.filter(close) } }); // prettier-ignore
-    until = Math.max(until, at + STILL + 2);
-    if (things.length) [until, rest] = [Math.max(until, at + SETTLE + 8), at + SETTLE];
+    limp(w, e.who, e, e.t, now, was, f.t - last.t);
   }
+  // Everybody else who goes down, whatever did it: shot, bowled over, blown off his feet. Suspects have `fall`.
+  const first = frames[n - 2];
+  if (!otherFalls || !first || f.t - first.t > 0.2) return;
+  for (const [who, now] of down(w, f)) {
+    const i = number(who);
+    if (bodies_.has(i) || bodies_.size >= MANY || f.t - (given.get(i) ?? -1) < FRESH) continue;
+    const was = limpOf(w, last, who);
+    // A taser's shakes are the rules' own.
+    if (!was || limpOf(w, first, who) || w.bodies?.[who]?.rd.tased) continue;
+    given.set(i, last.t);
+    const [x, z] = [now[6]! - was[6]!, now[8]! - was[8]!];
+    const l = Math.hypot(x, z) || 1;
+    limp(
+      w,
+      who,
+      { at: { x: now[6]!, z: now[8]! }, dir: { x: x / l, z: z / l } },
+      last.t,
+      now,
+      was,
+      f.t - last.t,
+    );
+  }
+}
+/** A bomb in a crowd: no more than this many at once, the rest fall as the rules have it. */
+const MANY = 8;
+
+/** Unity has a body for them from here on. */
+function limp(
+  w: World,
+  who: string,
+  { at: p, dir }: { at: { x: number; z: number }; dir: { x: number; z: number } },
+  t: number,
+  now: LimpBody,
+  was: LimpBody,
+  dt: number,
+): void {
+  // Unity's ground is flat. On a hill he stays with the rules.
+  const high = (d: number) => heightAt(w.level, p.x + dir.x * d, p.z + dir.z * d);
+  if ([-4, 0, 6, 14].some((d) => Math.abs(high(d)) > 0.12)) return;
+  const i = number(who);
+  const out = new Float32Array(now);
+  host()!.Throw(i, out, new Float32Array(was), dt);
+  const close = (s: Solid) => Math.hypot(Math.max(0, Math.abs(s.p.x - p.x) - s.half.x), Math.max(0, Math.abs(s.p.z - p.z) - s.half.z)) < 25; // prettier-ignore
+  bodies_.set(i, { at: t, out, was: out.slice(), end: out, ends: out, back: -1, lean: 0, thrown: { who, walls: walls.filter(close) } }); // prettier-ignore
+  until = Math.max(until, at + STILL + 2);
+  if (things.length) [until, rest] = [Math.max(until, at + SETTLE + 8), at + SETTLE];
+}
+
+/** Everybody but the suspects who is limp in this tick. */
+function* down(w: Pick<World, 'civilians'>, f: Frame): Generator<[string, LimpBody]> {
+  const some = (
+    kind: string,
+    all: readonly ({ body?: LimpBody } | null | undefined)[] | undefined,
+    from = 0,
+  ) =>
+    (all ?? []).flatMap((p, i): [string, LimpBody][] => (p?.body ? [[`${kind}:${i + from}`, p.body]] : []));
+  yield* some('officer', [f.officer, ...(f.others ?? [])]);
+  yield* some('medic', f.ems?.medics);
+  yield* some('walker', f.walkers);
+  for (const m of f.fireCrew?.men ?? []) if (m.body) yield [`fire:${m.i}`, m.body];
+  for (const [i, c] of (f.civilians ?? []).entries())
+    if (c?.body && w.civilians[i]) yield [w.civilians[i].id, c.body];
+  if (f.k9?.handler.body) yield [HANDLER, f.k9.handler.body];
 }
 
 /** What Unity has every car down as, by its place in the picture. */

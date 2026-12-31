@@ -78,6 +78,13 @@ public static partial class Program
         if (Environment.GetEnvironmentVariable("FILMS") != null) (menu.Rolls, menu.Rolling) = (true, Rolling);
         hosts.SetProperty("menu", menu);
         hosts.SetProperty("hud", display);
+        // As `--native-hud` does it (HudUnity.Native).
+        js.AddHostObject("nativeHud", new Action(() =>
+        {
+            PaidLeave.Front.Pen.Wide = display.Wide;
+            PaidLeave.Front.Pen.Forget();
+            hosts.SetProperty("display", new PaidLeave.Front.PlayDisplay(display.Take, menu.Below));
+        }));
         // Unity's own mixer, with nobody listening and no recordings: only what the game makes itself.
         sound = new SoundCard(made, 48000, null);
         sound.Mixer.Log = s => Console.WriteLine("FELL OVER sound: " + s);

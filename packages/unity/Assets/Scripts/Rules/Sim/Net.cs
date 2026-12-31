@@ -177,8 +177,8 @@ namespace PaidLeave.Sim
             this.queue.Add(input);
             while (this.queue.Count > InputQueue.MAX)
             {
-                var a = this.queue[0];
-                var b = this.queue[1];
+                var a = this.queue.At(0);
+                var b = this.queue.At(1);
                 this.queue.Splice(0, 2, new List<WireInput> { Net.MergePresses(a, b) });
             }
         }

@@ -123,7 +123,7 @@ namespace PaidLeave.Sim
         sealed class OrNothing : Schema
         {
             public Schema of;
-            public override object Check(object x, string path, List<Problem> wrong) => x == null ? "" : of.Check(x, path, wrong);
+            public override object Check(object x, string path, List<Problem> wrong) => x == null || x is "" ? "" : of.Check(x, path, wrong);
         }
 
         /// <summary>A schema that mentions itself.</summary>
@@ -196,7 +196,7 @@ namespace PaidLeave.Sim
                 if (!strict && !loose) return to;
                 foreach (var k in from.Keys())
                 {
-                    if (from[k] == null || Array.Exists(parts, p => p.name == k)) continue;
+                    if ((from[k] == null && !loose) || Array.Exists(parts, p => p.name == k)) continue;
                     if (loose) to[k] = from[k];
                     else No(wrong, path, $"Unrecognized key: \"{k}\"");
                 }

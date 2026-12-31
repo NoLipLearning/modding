@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -56,20 +57,55 @@ namespace PaidLeave
         public double Late() => late;
         public double Now() => Mixer.Next + Ahead;
         public Action<double[]> Heard;
-        public void Orders(ITypedArray<double> all) { var o = all.ToArray(); Heard?.Invoke(o); Mixer.Post(o); }
+        public void Orders(ITypedArray<double> all) { var o = all.ToArray(); Post(o); }
+        public void Post(double[] o) { Heard?.Invoke(o); Mixer.Post(o); }
         public void Made(int id, int channel, int whole, double rate, ITypedArray<float> pcm) => Shelf.Made(id, channel, whole, rate, pcm.ToArray());
         public string Text(string path) => File.Exists(At(path)) ? File.ReadAllText(At(path)) : null;
         public void Load(int id, string path) => Shelf.Load(id, path);
         readonly double[] some = new double[384];
-        public int Read(ITypedArray<double> to)
+        /// The sounds in C# (NativeSound.cs) use the same mixer and shelf as today's; their numbers start here.
+        public const int Native = 1_000_000;
+        readonly Queue<(int id, int length, int channels)> came = new Queue<(int, int, int)>(), cameNative = new Queue<(int, int, int)>();
+        readonly Queue<int> over = new Queue<int>(), overNative = new Queue<int>();
+        void Sort()
         {
             if (Patient) Shelf.Wait();
-            return Give(Shelf.Read(some), to);
+            var fresh = new List<(int id, int length, int channels)>();
+            for (var n = some.Length; n == some.Length;)
+            {
+                n = Shelf.Read(some);
+                for (var i = 0; i < n; i += 3) fresh.Add(((int)some[i], (int)some[i + 1], (int)some[i + 2]));
+            }
+            // Several threads read them. Those that came together go in the order they were asked for.
+            foreach (var c in fresh.OrderBy(c => c.id)) (c.id < Native ? came : cameNative).Enqueue(c);
+            void Off(Mixer m)
+            {
+                for (var n = some.Length; n == some.Length;)
+                {
+                    n = m.Ended(some);
+                    for (var i = 0; i < n; i++) (some[i] < Native ? over : overNative).Enqueue((int)some[i]);
+                }
+            }
+            Off(Mixer);
+            if (Side?.Invoke() is { } side) Off(side);
         }
-        public int Ended(ITypedArray<double> to) 
+        static List<T> All<T>(Queue<T> from) { var all = from.ToList(); from.Clear(); return all; }
+        /// For the sounds in C#: which recordings are in, and which sounds are over.
+        public List<(int id, int length, int channels)> NativeArrived() { Sort(); return All(cameNative); }
+        public List<int> NativeEnded() { Sort(); return All(overNative); }
+        public int Read(ITypedArray<double> to)
         {
-            var n = Mixer.Ended(some);
-            return Give(n == 0 && Side?.Invoke() is { } side ? side.Ended(some) : n, to);
+            Sort();
+            var n = 0;
+            for (; came.Count > 0 && n + 3 <= some.Length; n += 3) (some[n], some[n + 1], some[n + 2]) = came.Dequeue();
+            return Give(n, to);
+        }
+        public int Ended(ITypedArray<double> to)
+        {
+            Sort();
+            var n = 0;
+            while (over.Count > 0 && n < some.Length) some[n++] = over.Dequeue();
+            return Give(n, to);
         }
         /// The mixer of a clip that is being made, if there is one.
         public Func<Mixer> Side;

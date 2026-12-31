@@ -16,6 +16,11 @@ export const PATCHES = {
     [null, '\n/** Why some JSON does not fit its schema. */\ntype Unfit = { issues: { path: string; message: string }[] };\n'],
   ],
   'shared/src/catalog.ts': [
+    ["import type { Act } from './stage';", "import type { Act } from './stage';\nimport type { SceneStep } from './scene';"],
+    ['steps: readonly object[]', "steps: readonly (NonNullable<Incident['triggers']>[number]['do'][number] | SceneStep)[]"],
+    ['= a as { place: Record<string, string>; look?: string }', "= a as Extract<SceneStep, { place: unknown }>"],
+    ["if (!('act' in a)) continue;", "if (!('act' in a) || !a.act) continue;"],
+    ["if ('place' in a) {", "if ('place' in a && a.place) {"],
     ["parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`)", '(parsed.error as unknown as Unfit).issues.map((i) => `${i.path}: ${i.message}`)'],
     [null, '\n/** Why some JSON does not fit its schema. */\ntype Unfit = { issues: { path: string; message: string }[] };\n'],
   ],
@@ -31,7 +36,12 @@ export const PATCHES = {
       return `\n/** Everything wrong with a call that its parts can't show on their own. */\nexport function incidentFaults(inc: Incident): string[] {\n  const out: string[] = [];${body}\n  return out;\n}\n`;
     }],
   ],
-  'shared/src/generator.ts': [['.map(clone)', '.map((c) => clone(c))']],
+  // Plain JSON all the way: the parts of a call are laid over each other by name.
+  'shared/src/generator.ts': [
+    ['function merge(', 'const plain = (v: unknown): unknown => JSON.parse(JSON.stringify(v));\n\nfunction merge('],
+    ['clone(base) as unknown as Obj', 'plain(base) as Obj'],
+    ['.map(clone)', '.map((c) => plain(c))'],
+  ],
   'sim/src/animalToss.ts': [
     ['Object.assign(b, ball, { y: Math.max(0, ball.y - BALL) });', 'b.x = ball.x;\n      b.y = Math.max(0, ball.y - BALL);\n      b.z = ball.z;\n      b.vx = ball.vx;\n      b.vy = ball.vy;\n      b.vz = ball.vz;'],
   ],
@@ -81,7 +91,29 @@ export const PATCHES = {
     ],
   ],
   // The two fields a recorded car really has, but its type doesn't say.
-  'sim/src/types.ts': [['    blink?: 1 | -1;\n    mud?: true;\n    /** Nose', '    /** Sliding sideways, and the handbrake on. */\n    drift?: number;\n    hand?: true;\n    blink?: 1 | -1;\n    mud?: true;\n    /** Nose']],
+  // "Nobody has looked yet" and "looked, and there is none" are both nothing in C#, so looking leaves a mark.
+  'sim/src/k9.ts': [['if (world.k9 !== undefined) return;', 'if (world.k9 || world.k9Known) return;\n  world.k9Known = true;']],
+  'sim/src/k9Find.ts': [['world.k9 === null &&', '!world.k9 && world.k9Known === true &&']],
+  'sim/src/ems.ts': [
+    ['  lane?: Lane | null;', '  lane?: Lane | null;\n  laneKnown?: true;'],
+    ['if (e.lane === undefined) e.lane = planIn(world, target);', 'if (!e.laneKnown) {\n    e.lane = planIn(world, target);\n    e.laneKnown = true;\n  }'],
+  ],
+  'sim/src/backup.ts': [
+    ['  lane?: Lane | null;', '  lane?: Lane | null;\n  laneKnown?: true;'],
+    ['if (b.lane === undefined) b.lane = planLane(world);', 'if (!b.laneKnown) {\n    b.lane = planLane(world);\n    b.laneKnown = true;\n  }'],
+  ],
+  'sim/src/fireCrew.ts': [
+    ['  lane?: Lane | null;', '  lane?: Lane | null;\n  laneKnown?: true;'],
+    ['if (c.lane === undefined) c.lane = planLane(world, c.at, ENGINE_HALF);', 'if (!c.laneKnown) {\n    c.lane = planLane(world, c.at, ENGINE_HALF);\n    c.laneKnown = true;\n  }'],
+  ],
+  'sim/src/driver/headedOff.ts': [
+    ['if (d.wayOut === undefined) {', 'if (!d.wayOutKnown) {\n    d.wayOutKnown = true;'],
+    ['  return d.wayOut;', '  return d.wayOut ?? null;'],
+  ],
+  'sim/src/types.ts': [
+    ['  wayOut?: Vec3 | null;', '  wayOut?: Vec3 | null;\n  wayOutKnown?: true;'],
+    ['  k9?: K9Unit | null;', '  k9?: K9Unit | null;\n  k9Known?: boolean;'],
+    ['    blink?: 1 | -1;\n    mud?: true;\n    /** Nose', '    /** Sliding sideways, and the handbrake on. */\n    drift?: number;\n    hand?: true;\n    blink?: 1 | -1;\n    mud?: true;\n    /** Nose']],
   'sim/src/traffic.ts': [['cross.get(car)?.values() ?? []', '(cross.get(car) ?? new Map<Vehicle, number>()).values()']],
   'sim/src/ragdoll/skeleton.ts': [["const a = 'pos' in src ? src.pos : src;", 'const a = numbersOf(src);'], [null, '\ndeclare function numbersOf(src: unknown): Float64Array;\n']],
   'director/src/adaptive.ts': [

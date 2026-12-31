@@ -119,7 +119,7 @@ namespace PaidLeave.Sim
         /// <summary>True while the radio will take a request for him: this call has no dog, and nobody has asked this shift.</summary>
         public static bool CanCallDog(World world)
         {
-            return world.k9 == null && !Js.Truthy(world.k9Asked) && world.opts.k9Ask != false && !world.mission.ended && OrdinaryCall(
+            return world.k9 == null && world.k9Known == true && !Js.Truthy(world.k9Asked) && world.opts.k9Ask != false && !world.mission.ended && OrdinaryCall(
                 world
             );
         }
