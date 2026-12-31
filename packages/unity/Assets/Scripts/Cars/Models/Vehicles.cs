@@ -18,7 +18,10 @@ namespace PaidLeave.Models
             {
                 "rear door patrolSuv", "ambulance", "ambulance back 1", "ambulance back -1", "ambulance cab 1", "ambulance cab -1",
                 "fire engine", "gurney base", "gurney bed", "gurney drip", "gurney belts", "gurney leg",
+                "cabin patrol", "cabin patrolSuv", "trunk lid", "trunk", "trunk strip", "dash paper", "dash cup", "dash donut", "chassis",
+                "bed crate", "bed tarp",
             });
+            for (var i = 0; i < Cabin.Things; i++) all.Add($"thing {i}");
             return all;
         }
 
@@ -45,7 +48,21 @@ namespace PaidLeave.Models
                 case "gurney drip": Gurney.Drip(k); break;
                 case "gurney belts": Gurney.Belts(k); break;
                 case "gurney leg": Gurney.Leg(k); break;
-                default: return null;
+                case "cabin patrol": Cabin.Patrol(k, false); break;
+                case "cabin patrolSuv": Cabin.Patrol(k, true); break;
+                case "trunk lid": Cabin.Lid(k); break;
+                case "trunk": Cabin.Trunk(k); break;
+                case "trunk strip": Cabin.Strip(k); break;
+                case "dash paper": Cabin.Paper(k); break;
+                case "dash cup": Cabin.Cup(k); break;
+                case "dash donut": Cabin.Donut(k); break;
+                case "bed crate": k.Box("crate", 0.7, 0.4, 0.6, -0.25, 1.1, -1.95, 0, 0.2); break;
+                case "bed tarp": k.Box("tarp", 0.5, 0.18, 0.7, 0.4, 1.0, -1.95, 0, -0.1); break;
+                case "chassis": Cabin.Chassis(k); break;
+                default:
+                    if (word[0] != "thing") return null;
+                    Cabin.Thing(k, int.Parse(word[1]));
+                    break;
             }
             axles = k.Axles;
             return k.Build();

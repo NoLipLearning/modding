@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { FOOTWELL, PEDALS } from './footwell';
 import { toonUnique } from './style';
 import { CAR_ROOF, CAR_SEAT, hash } from '@ci/sim';
+import { putTheirs } from './carKit';
 import { mesh, std } from './materials';
 
 /**
@@ -162,6 +163,16 @@ export function buildInterior(g: THREE.Object3D, p: { police?: boolean; suv?: bo
     return;
   }
   const m = mats();
+  const frame = std(0x0e0f11, 0.6, 0.4);
+  const plex = toonUnique({
+    color: 0x9aa4ae,
+    raw: true,
+    roughness: 0.3,
+    transparent: true,
+    opacity: 0.18,
+    depthWrite: false,
+  });
+  if (putTheirs(p.suv ? 'cabin patrolSuv' : 'cabin patrol', g, { ...m, frame, plex })) return;
   // Floor, seat cushions and the backs of the front seats (with headrests).
   // (The SUV's floor stops at the cage; what is behind it is in suvShape.ts.)
   const back = 1.51;
@@ -241,20 +252,11 @@ export function buildInterior(g: THREE.Object3D, p: { police?: boolean; suv?: bo
     mesh(new THREE.BoxGeometry(0.4, 0.015, 0.16), m.seat, V(sx, CAR_ROOF - 0.08, 0.62), g, false);
 
   // The cage between the front and back seats: a frame and a scuffed plexiglass window.
-  const frame = std(0x0e0f11, 0.6, 0.4);
   const up = p.suv ? 0 : CAR_ROOF - 1.52;
   for (const sx of [-0.74, 0.74])
     mesh(new THREE.BoxGeometry(0.04, 0.52 + up, 0.04), frame, V(sx, 1.22 + up / 2, -0.66), g, false);
   mesh(new THREE.BoxGeometry(1.5, 0.04, 0.04), frame, V(0, 1.47 + up, -0.66), g, false);
   mesh(new THREE.BoxGeometry(1.5, 0.04, 0.04), frame, V(0, BELT + 0.04, -0.66), g, false);
-  const plex = toonUnique({
-    color: 0x9aa4ae,
-    raw: true,
-    roughness: 0.3,
-    transparent: true,
-    opacity: 0.18,
-    depthWrite: false,
-  });
   mesh(new THREE.BoxGeometry(1.44, 0.46 + up, 0.01), plex, V(0, 1.22 + up / 2, -0.66), g, false);
   // Laptop on its mount, turned to the driver, and the radio head on the dash.
   const mount = new THREE.Group();
@@ -289,9 +291,11 @@ function addBelongings(g: THREE.Object3D, key: string) {
   // Keep large items from occupying the same seat.
   if (picked.has(5)) picked.delete(4);
   if (picked.has(1)) picked.delete(6);
-  for (const k of picked)
+  for (const k of picked) {
+    if (putTheirs(`thing ${k}`, g)) continue;
     for (const it of CLUTTER[k]!) {
       const o = mesh(new THREE.BoxGeometry(...it.size), std(it.color, 0.8), V(...it.at), g, false);
       o.rotation.y = it.yaw ?? 0;
     }
+  }
 }
