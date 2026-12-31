@@ -56,7 +56,7 @@ function fnv(s: string): string {
 const { levels, incidents } = buildCatalog(folder('levels'), folder('incidents'));
 const SKIP = ['level', 'incident', 'opts'];
 
-type Job = { kind: 'catalog' | 'call' | 'horde' | 'shift' | 'list'; id?: string; seed?: number; ticks?: number; dump?: number; deep?: number; officers?: number; time?: string; out: string };
+type Job = { kind: 'catalog' | 'call' | 'horde' | 'shift' | 'list'; id?: string; seed?: number; ticks?: number; dump?: number; deep?: number; fast?: boolean; officers?: number; time?: string; out: string };
 const jobs = JSON.parse(readFileSync(process.argv[2]!, 'utf8')) as Job[];
 for (const j of jobs) {
   const t0 = performance.now();
@@ -96,6 +96,15 @@ for (const j of jobs) {
       const all = n % 30 === 0 || n >= (j.deep ?? Infinity) ? fnv(dump(w, [...SKIP, 'frames'])) : '-';
       lines.push(`${n} ${stateHash(w)} ${w.rng.state()} ${w.events.length} ${all}`);
     };
+    if (j.fast) {
+      // Only the rules: no hashes, nothing written down. The first play warms up, the last one counts.
+      const each: number[] = [];
+      while (each.length < j.ticks! && !done()) { const a = performance.now(); next(); each.push(performance.now() - a); }
+      const all = each.reduce((a, b) => a + b, 0);
+      const sorted = [...each].sort((a, b) => a - b);
+      writeFileSync(j.out, JSON.stringify({ ticks: each.length, mean: all / each.length, p99: sorted[Math.floor(each.length * 0.99)], most: sorted.at(-1), kb: 0 }));
+      continue;
+    }
     put(0);
     for (let n = 1; n <= j.ticks! && !done(); n++) { next(); put(n); }
     const w = world();

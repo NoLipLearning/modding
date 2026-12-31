@@ -3,6 +3,7 @@
 //   node tools/unity/rules-check/compare.mjs all --seeds 1,2,3        every call
 //   node tools/unity/rules-check/compare.mjs shift/neighborhood:4     a whole patrol shift
 //   node tools/unity/rules-check/compare.mjs horde/bar-fight:3        a horde round
+//   node tools/unity/rules-check/compare.mjs bar-fight:3 --speed      how long a tick takes in both
 //   node tools/unity/rules-check/compare.mjs catalog                  every level and call as read from content/
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -22,6 +23,7 @@ const ticks = +opt('--ticks', 9000);
 const seeds = opt('--seeds', '1,2,3').split(',').map(Number);
 const officers = +opt('--officers', 1);
 const time = opt('--time');
+const speed = args.includes('--speed') && !!args.splice(args.indexOf('--speed'), 1);
 const lanes = +opt('--lanes', os.cpus().length);
 
 fs.mkdirSync(`${tmp}/build`, { recursive: true });
@@ -43,9 +45,9 @@ const out = `${tmp}/out`;
 fs.rmSync(out, { recursive: true, force: true });
 for (const s of ['old', 'new']) fs.mkdirSync(`${out}/${s}`, { recursive: true });
 
-async function play(jobs, tag = 'jobs') {
+async function play(jobs, tag = 'jobs', wide = lanes) {
   const files = (side, n) => `${out}/${tag}.${side}.${n}.json`;
-  const parts = Array.from({ length: Math.min(lanes, jobs.length) }, () => []);
+  const parts = Array.from({ length: Math.min(wide, jobs.length) }, () => []);
   jobs.forEach((j, k) => parts[k % parts.length].push(j));
   const t = (side) => async () => {
     await Promise.all(parts.map((p, n) => {
@@ -89,6 +91,16 @@ if (args[0] === 'catalog') {
     const [, kind = 'call', id] = name.match(/^(?:(shift|horde)\/)?(.*)$/);
     return { kind, id, seed: +(seed ?? 1), ticks, officers, ...(time ? { time } : {}), out: a.replace(/[/:]/g, '.') };
   });
+  if (speed) {
+    // One at a time, each one after a warm-up of its own.
+    for (const j of jobs) {
+      await play([{ ...j, fast: true, out: `${j.out}.warm` }, { ...j, fast: true }], 'speed', 1);
+      const [a, b] = ['old', 'new'].map((s) => JSON.parse(read(s, j.out)[0]));
+      const say = (x) => `${x.mean.toFixed(2)} ms a tick, 1 in 100 over ${x.p99.toFixed(1)}, longest ${x.most.toFixed(1)}`;
+      console.log(`${j.out} (${a.ticks} ticks)\n   old ${say(a)}\n   C#  ${say(b)}, ${b.kb.toFixed(0)} KB of memory a tick`);
+    }
+    process.exit(0);
+  }
   await play(jobs);
   const again = [];
   const crashes = new Map();
