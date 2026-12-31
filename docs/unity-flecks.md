@@ -50,10 +50,30 @@ shotgun, cut short by a wall. The browser game has only the light, which stays. 
 **Why not Unity's own particle system:** it moves with the number of pictures a second, so the pieces would lie elsewhere on a
 friend's screen and in the incident video. This moves in steps of 1/120 s with dice from the hit itself.
 
+## Marks, water on the ground and the rest of fire
+
+Three more switches, each with its own C# file and all without any of Unity's code, so they are checked here in the cloud:
+
+- `hosts.water` (`WaterHost.cs`, drawn by `WaterUnity.cs` and `Water.shader`; `--old-water`): how water runs and its whole surface. Through
+  the stage it never had its round edge, because `stage.ts` never sent `uDepths`: the whole square was painted as water. Now it has.
+- `hosts.hits` (`HitHost.cs`; `--old-hits`): blood on the lens, a shotgun's streaks, the star of a punch, holes in loose cloth, dents in
+  ordinary cars, and which part of a building a round can have met. three.js still says exactly where in that part, and the materials are still the browser's.
+- `hosts.fireFX` (`FireHost.cs`; `--old-fireFX`): the dye pack's cloud (same look, Eric's rule), smoke over the lens, where hoses cut
+  through smoke, foam, burning tyres, the blanket. Running fire, embers and burning hats are drawn with every other flame by
+  `Billows.cs` (`Trail`, `Licks`), so they go with `--old-billows` and light the smoke over them.
+
+**The short way into C#** (`QuickCalls.cs`, `hosts.quick`; `--old-calls`): one ordinary call into a `ViewPass` costs about 20 microseconds,
+whatever it works out: finding the method 5, wrapping the list 5, reading and writing it 10. `QuickCalls` keeps hold of each list and copies
+straight out of it: 1.3. `viewPass.ts` uses it for every `ViewPass`, ChatGPT's too, so nobody has to change anything. A new `ViewPass` gets it by itself.
+
 ## The checks
 
     node tools/unity/flecks/check.mjs      # .NET 8, a few seconds, no Unity
     npx vitest run packages/unity/test/flecks
+    node tools/unity/effects/check.mjs     # the three above, against the browser's own code, a few seconds
+
+The last plays eleven scenes in ClearScript twice, without and with the C#, and compares every number. `EFFECTS=old|long|on` with
+`tools/unity/play` (`script 2 draw`, or `keys 40 <file> <call>`) does it with whole calls: `drawn` is a sum over all that is handed over to be drawn.
 
 The first plays 45 hits on each of five maps at 30, 60 and 144 pictures a second, stuttering, and not watched at all: every piece
 has to end in exactly the same place, none inside anything or under the floor, and every mark of blood has to lie on something.
@@ -66,6 +86,8 @@ To film it in Unity, once as it is and once with `--old-flecks`: `--story=tools/
 Smoke, fire and water: `tools/unity/stories/fire.js`, with and without `--old-billows` (log line `BILLOWS`): a big fire outdoors with
 the crew, then a small one in a room.
 Spray, powder, torn lumps, an ambulance blowing up and rain: `tools/unity/stories/wet.js`, with and without `--old-billows`.
+A shotgun's streaks, dents, blood on the lens, water that runs off, burning ground and foam: `tools/unity/stories/marks.js`, with and without
+`--old-water --old-hits --old-fireFX` (log line `WATER`).
 The gun's flame: `tools/unity/stories/flash.js`, with and without `--old-flash`: your own pistol, shotgun and rifle, then a suspect
 who shoots, seen from the side.
 

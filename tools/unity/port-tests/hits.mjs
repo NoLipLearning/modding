@@ -3,13 +3,13 @@ import { pinned, stats } from './frozen.mjs';
 import * as T from 'three';
 pinned({
   "packages/client/src/render/pellets.ts": "6d20fa8092a839875000be14f179cd9c8206ea56e8acd9edf8f742b5415cd62e",
-  "packages/client/src/render/pelletStreaks.ts": "62a975b6868fee29e7d6c6d9a1bbe12016773a479fffa9c1186755d4d3cea568",
+  "packages/client/src/render/pelletStreaks.ts": "3351dc8510349f914aa1b40279eba32ee07d5620330e504cd4462af5ee682f79",
   "packages/client/src/render/carPanes.ts": "0ee32c996d4982fe4effd6085a1524314d17911e01c3afae3efe01bafc16b7a1",
-  "packages/client/src/render/clothHoles.ts": "68be43168601a26c4b98b0f2f7d38ca622ea7350eabd8f37247f389fa0b3ae7f",
-  "packages/client/src/render/dents.ts": "a1a7c92e60ceff4a5f6ee0a6f0971d4e2c39408d0687ecff7de93d369ab3944b",
+  "packages/client/src/render/clothHoles.ts": "53af932e99ce9f7a38221b20efb07aa25c222faa3d13edca2a898737ec0396f2",
+  "packages/client/src/render/dents.ts": "1673b30393697aedbad9f6079b1de6ad728119e9de5b58b10b216107c4932c35",
   "packages/client/src/render/faceBend.ts": "2da95b8fd7ad72bcc81db0d5fc537c706e14c456520b90608e9234e8c4f426f8",
   "packages/client/src/render/goreStyle.ts": "39543492eb0761b5a62d42805401cdcdca1b757c27199591933fa0a4b3ab4033",
-  "packages/client/src/render/elsewhere.ts": "c0bb1711e6254f5bfde5bd329af004f9399d48d500df11566110afc8e64f578e",
+  "packages/client/src/render/elsewhere.ts": "f62bd1232c4820a728ccd2d720b638fd102bfb162139de639fadb256fb6fbb5f",
   "packages/sim/src/carGlass.ts": "d20bdbd5b73e0949dcddebf62d571cc0ddcdd47c7069afdc6a525070321ecb01",
   "packages/sim/src/shotgun.ts": "2fe9b415fbe2cbe8dc076acb0e6820b11ae2253f8b378f8f2e82c113701c0509"
 });

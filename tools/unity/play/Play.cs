@@ -73,15 +73,47 @@ public static class Program
 
     static bool Picture(double dt)
     {
+        // three.js numbers its things with the same dice: a thing less would change everything after it.
+        if (effects != null) js.Invoke("shake", ++shown);
         from = watch.Elapsed.TotalMilliseconds;
         if (draw) stage.InvokeMethod("draw", now += dt, dt);
         else play.InvokeMethod("frame", now += dt, dt);
         ms.Add(watch.Elapsed.TotalMilliseconds - from);
         if (slow > 0 && ms[^1] > slow) Console.WriteLine($"# {ms[^1]:0} ms: picture {ms.Count}");
         if (slow > 0 && ms[^1] > slow) spans.Add(new[] { ms.Count, from - began, ms[^1] });
+        if (draw && effects != null && ms.Count % 10 == 0) Sum();
         hud?.Shown();
         sound?.Shown(dt);
         return (bool)play.InvokeMethod("over");
+    }
+
+    /// EFFECTS=on: water on the ground, hits and the rest of fire, and every other `ViewPass` that needs no Unity, as Game.cs has them.
+    /// EFFECTS=long: the same with --old-calls. EFFECTS=old: only the others, by the long way, as it was before. The dice of the pictures are fixed then,
+    /// and a sum over all that is handed over to be drawn says whether two runs drew the same.
+    static readonly string effects = Environment.GetEnvironmentVariable("EFFECTS");
+    static int shown;
+    static ulong sum = 14695981039346656037;
+    static void Effects(ScriptObject hosts)
+    {
+        if (effects == null) return;
+        js.Execute("{ let dice = 7; Math.random = () => ((dice = (dice * 48271) % 2147483647) / 2147483647); globalThis.shake = (n) => void (dice = 7 + n); }");
+        hosts.SetProperty("tasers", new Tasers());
+        hosts.SetProperty("falls", new Falls());
+        hosts.SetProperty("ground", new GroundEffects());
+        hosts.SetProperty("stride", new Stride());
+        hosts.SetProperty("animals", new AnimalMotion());
+        hosts.SetProperty("breakables", new Breakables());
+        hosts.SetProperty("microFX", new SmallEffects());
+        if (effects == "on") hosts.SetProperty("quick", new QuickCalls());
+        if (effects == "old") return;
+        hosts.SetProperty("water", new WaterHost());
+        hosts.SetProperty("hits", new HitHost());
+        hosts.SetProperty("fireFX", new FireHost());
+    }
+    static void Sum()
+    {
+        var all = ((ITypedArray<float>)stage.InvokeMethod("out")).ToArray();
+        foreach (var x in System.Runtime.InteropServices.MemoryMarshal.Cast<float, uint>(all)) sum = (sum ^ x) * 1099511628211;
     }
 
     static string Times()
@@ -108,6 +140,7 @@ public static class Program
         if (cars != null) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("cars", cars);
         var crumple = cars == null ? null : new Crumple();
         if (crumple != null) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("crumple", crumple);
+        Effects((ScriptObject)js.Global.GetProperty("hosts"));
         js.Execute("play.js", File.ReadAllText(Path.Combine(a[0], "play.js")));
         (play, stage) = ((ScriptObject)js.Global.GetProperty("play"), (ScriptObject)js.Global.GetProperty("stage"));
         var at = Array.IndexOf(a, "sound");
@@ -198,7 +231,7 @@ public static class Program
                 play.InvokeMethod("press", json.Press(t));
                 for (var i = 0; i < per; i++) Picture(Tick / per);
             }
-            Console.WriteLine($"{seed} {play.InvokeMethod("hash")}  opened {open:0} ms, {Times()}");
+            Console.WriteLine($"{seed} {play.InvokeMethod("hash")}  opened {open:0} ms, {Times()}{(effects == null ? "" : $", drawn {sum:x}")}");
         }
     }
 
@@ -228,6 +261,7 @@ public static class Program
     static void Keys(double seconds, string to, string only)
     {
         var lines = new List<string>();
+        draw = effects != null;
         foreach (var call in ((string)play.InvokeMethod("calls")).Split(','))
         {
             if (only != null && only != call) continue;
@@ -254,7 +288,7 @@ public static class Program
                 foreach (var k in down.Keys) play.InvokeMethod("key", k, false);
             }
             catch (ScriptEngineException e) { fell = e.ErrorDetails; }
-            Console.WriteLine($"{call} {seed} {play.InvokeMethod("hash")} {(fell == "" ? Times() : "FELL OVER " + fell)}{sound?.Say()}");
+            Console.WriteLine($"{call} {seed} {play.InvokeMethod("hash")} {(fell == "" ? Times() : "FELL OVER " + fell)}{(effects == null ? "" : $", drawn {sum:x}")}{sound?.Say()}");
             ms.Clear();
             lines.Add($"{{\"call\":\"{call}\",\"seed\":{seed},\"fell\":{(fell == "" ? "false" : "true")},\"hash\":\"{play.InvokeMethod("hash")}\",\"log\":{play.InvokeMethod("log")}}}");
         }

@@ -19,6 +19,19 @@ export type WaterOpts = {
   film?: number;
 };
 
+/** The Unity version works out how it runs and its whole surface in C# (WaterHost.cs), from the same list of depths. Never in a browser. */
+type Host = {
+  Make(n: number, cell: number, drain: number, film: number, depth: Float32Array): number;
+  Place(pool: number, x: number, z: number, floor: Float32Array, wall: Uint8Array): void;
+  Push(pool: number, poured: boolean, x: number, z: number, speed: number): void;
+  /** 1: something moved, 2: there is still water, or both added up. */
+  Step(pool: number, poured: boolean, dt: number): number;
+  Surface(pool: number, lift: number, r: number, g: number, b: number): void;
+  Draw(pool: number): void;
+  Seen(pool: number, matrix: Float64Array): void;
+};
+export const waterHost = (globalThis as unknown as { hosts?: { water?: Host } }).hosts?.water;
+
 const G = 9.81;
 /** How much of its speed the water keeps from one step to the next. */
 const KEEP = 0.965;
@@ -42,6 +55,9 @@ export class WaterGrid {
   private readonly film: number;
   private left = 0;
   private wet = false;
+  /** Its number in C#, and whether some was poured in that C# does not know of yet. */
+  readonly pool: number;
+  private poured = false;
 
   constructor(o: WaterOpts = {}) {
     this.n = o.n ?? 64;
@@ -56,6 +72,7 @@ export class WaterGrid {
     this.fx = new Float32Array(c);
     this.fz = new Float32Array(c);
     this.share = new Float32Array(c);
+    this.pool = waterHost?.Make(this.n, this.cell, this.drain, this.film, this.depth) ?? -1;
   }
 
   /** Dry, and laid out again round (x, z). `floor` is the height of the ground, `wall` where water can't go. */
@@ -77,6 +94,8 @@ export class WaterGrid {
         this.floor[j * n + i] = floor(px, pz);
         this.wall[j * n + i] = wall(px, pz) ? 1 : 0;
       }
+    this.poured = false;
+    waterHost?.Place(this.pool, x, z, this.floor, this.wall);
   }
 
   private at(x: number, z: number): number {
@@ -102,7 +121,7 @@ export class WaterGrid {
       const c = this.at(x + dx!, z + dz!);
       if (c < 0 || this.wall[c]) continue;
       this.depth[c]! += m3 / spots.length;
-      this.wet = true;
+      this.wet = this.poured = true;
     }
   }
 
@@ -113,6 +132,11 @@ export class WaterGrid {
     if (c < 0 || this.depth[c]! < this.film) return;
     const [i, j] = [c % n, Math.floor(c / n)];
     if (i < 1 || j < 1 || i > n - 2 || j > n - 2) return;
+    if (waterHost) {
+      waterHost.Push(this.pool, this.poured, x, z, speed);
+      this.poured = false;
+      return;
+    }
     const f = speed * this.depth[c]! * this.cell;
     this.fx[c]! += f;
     this.fx[c - 1]! -= f;
@@ -139,6 +163,12 @@ export class WaterGrid {
   /** Moves on by `dt` seconds, in even steps. True when anything changed. */
   update(dt: number): boolean {
     if (!this.wet) return false;
+    if (waterHost) {
+      const said = waterHost.Step(this.pool, this.poured, dt);
+      this.poured = false;
+      this.wet = said > 1;
+      return said % 2 === 1;
+    }
     this.left = Math.min(this.left + dt, STEP * 4);
     let moved = false;
     while (this.left >= STEP) {

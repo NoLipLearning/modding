@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { LIQUID, liquidMaterial } from '../liquid';
-import type { WaterGrid } from './waterGrid';
+import { waterHost, type WaterGrid } from './waterGrid';
 
 /** Deeper than it is, so a hand's depth of water can be seen from standing height. */
 const TALLER = 1.6;
@@ -19,6 +19,7 @@ export function createWaterSurface(
   lift = 0.022,
   color: THREE.ColorRepresentation = LIQUID.water.pool,
 ): WaterSurface {
+  if (waterHost) return elsewhereDrawn(waterHost, grid, lift, color);
   const { n, cell } = grid;
   const geo = new THREE.BufferGeometry();
   const pos = new Float32Array(n * n * 3);
@@ -118,6 +119,35 @@ export function createWaterSurface(
         }
       depths.needsUpdate = true;
       for (const a of attrs) a.needsUpdate = true;
+    },
+  };
+}
+
+/** The Unity version draws it itself (WaterUnity.cs): what hangs in the scene only says that it is in the picture, and where. */
+function elsewhereDrawn(
+  host: NonNullable<typeof waterHost>,
+  grid: WaterGrid,
+  lift: number,
+  color: THREE.ColorRepresentation,
+): WaterSurface {
+  const c = new THREE.Color(color);
+  host.Surface(grid.pool, lift, c.r, c.g, c.b);
+  const mesh = new THREE.InstancedMesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial(), 0);
+  mesh.name = 'water';
+  mesh.frustumCulled = false;
+  mesh.visible = false;
+  const at = new Float64Array(16);
+  mesh.onBeforeRender = () => {
+    at.set(mesh.matrixWorld.elements);
+    host.Seen(grid.pool, at);
+  };
+  return {
+    mesh,
+    draw() {
+      mesh.visible = !grid.dry;
+      if (!mesh.visible) return;
+      mesh.position.set(grid.x0, lift, grid.z0);
+      host.Draw(grid.pool);
     },
   };
 }

@@ -122,6 +122,18 @@ export const elsewhere: {
     shot(at: THREE.Vector3Like, e: { dir: THREE.Vector3Like; gun?: 'shotgun' | 'rifle'; t: number }): void;
     update(dt: number): void;
   };
+  /** A fire that runs along the ground (fireTrail.ts): said anew for every picture, a bit at a time, on the ground, and how high it burns. */
+  running?: () => {
+    mesh: THREE.Object3D;
+    start(t: number, cuts: readonly Cut[]): void;
+    bit(x: number, y: number, z: number, high: number): void;
+  };
+  /** Burning hats, tyres and embers (fireWaysView.ts). `i`: a number of its own. */
+  licks?: () => {
+    mesh: THREE.Object3D;
+    start(t: number): void;
+    lick(x: number, y: number, z: number, big: number, i: number, tall: number): void;
+  };
   fire?: (
     name: string,
     seats: Seat[],
