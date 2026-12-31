@@ -17,6 +17,8 @@ type Out = { floats(list: ArrayLike<number>): [number, number] };
 
 /** Same dice on both sides, thrown again from the start for every scene. */
 let dice = 1;
+// The loader of the street props asks for it (web.ts has the same for the game).
+(globalThis as Any).AbortSignal ??= { any: () => ({}) };
 Math.random = () => {
   dice = (dice + 0x6d2b79f5) | 0;
   let t = Math.imul(dice ^ (dice >>> 15), 1 | dice);
@@ -140,7 +142,7 @@ export function tell(root: THREE.Object3D, out: Out): string {
 }
 
 const settle = async () => {
-  for (let i = 0; i < 50; i++) await Promise.resolve();
+  for (let i = 0; i < 2000; i++) await Promise.resolve();
 };
 export const kinds = SET_KINDS;
 /** The level as the rules hand it over: loaded, with its street dressing. */

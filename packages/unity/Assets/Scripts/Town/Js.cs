@@ -5,83 +5,11 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using PaidLeave.Sim;
+using PaidLeave.Three;
 
 namespace PaidLeave.Town
 {
-    /// A place on the ground.
-    public sealed class XZ { public double x, z; public XZ() { } public static implicit operator XZ(PaidLeave.Three.Vector3 v) => v == null ? null : new XZ(v.x, v.z); public XZ Copy() => new XZ(x, z); public XZ(double x, double z) { this.x = x; this.z = z; } public double this[string k] { get => k == "x" ? x : z; set { if (k == "x") x = value; else z = value; } } }
-
-    /// Things looked up by a thing, kept in the order they were put in. What is not there comes back empty, and the list may be
-    /// changed while it is gone through.
-    public sealed class JsMap<K, V> : IEnumerable<(K, V)>
-    {
-        struct Key : IEquatable<Key>
-        {
-            public K k;
-            public bool Equals(Key o) => EqualityComparer<K>.Default.Equals(k, o.k);
-            public override bool Equals(object o) => o is Key q && Equals(q);
-            public override int GetHashCode() => k == null ? 0 : EqualityComparer<K>.Default.GetHashCode(k);
-        }
-        readonly Dictionary<Key, int> at = new Dictionary<Key, int>();
-        readonly List<(K k, V v, bool gone)> all = new List<(K, V, bool)>();
-        public JsMap() { }
-        public JsMap(IEnumerable<(K, V)> from) { foreach (var (k, v) in from) Set(k, v); }
-        public int Count => at.Count;
-        public bool Has(K k) => at.ContainsKey(new Key { k = k });
-        public V Get(K k) => at.TryGetValue(new Key { k = k }, out var i) ? all[i].v : default;
-        public JsMap<K, V> Set(K k, V v)
-        {
-            var key = new Key { k = k };
-            if (at.TryGetValue(key, out var i)) all[i] = (k, v, false);
-            else { at[key] = all.Count; all.Add((k, v, false)); }
-            return this;
-        }
-        public bool Delete(K k)
-        {
-            var key = new Key { k = k };
-            if (!at.TryGetValue(key, out var i)) return false;
-            all[i] = (default, default, true);
-            return at.Remove(key);
-        }
-        public void Clear() { for (var i = 0; i < all.Count; i++) all[i] = (default, default, true); at.Clear(); }
-        public IEnumerator<(K, V)> GetEnumerator() { for (var i = 0; i < all.Count; i++) if (!all[i].gone) yield return (all[i].k, all[i].v); }
-        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-        public IEnumerable<K> Keys() { foreach (var (k, _) in this) yield return k; }
-        public IEnumerable<V> Values() { foreach (var (_, v) in this) yield return v; }
-        public IEnumerable<(K, V)> Entries() => this;
-        public void ForEach(Action<V, K> f) { foreach (var (k, v) in this) f(v, k); }
-    }
-
-    /// Things each of which is there once, in the order they were put in.
-    public sealed class JsSet<T> : IEnumerable<T>
-    {
-        readonly JsMap<T, bool> all = new JsMap<T, bool>();
-        public JsSet() { }
-        public JsSet(IEnumerable<T> from) { foreach (var x in from) Add(x); }
-        public int Count => all.Count;
-        public bool Has(T x) => all.Has(x);
-        public JsSet<T> Add(T x) { all.Set(x, true); return this; }
-        public bool Delete(T x) => all.Delete(x);
-        public void Clear() => all.Clear();
-        public IEnumerator<T> GetEnumerator() => all.Keys().GetEnumerator();
-        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-        public void ForEach(Action<T> f) { foreach (var x in this) f(x); }
-    }
-
-    /// Things looked up by name.
-    public sealed class Table<V> : IEnumerable<(string, V)>
-    {
-        readonly JsMap<string, V> all = new JsMap<string, V>();
-        public V this[string k] { get => all.Get(k); set => all.Set(k, value); }
-        public bool ContainsKey(string k) => all.Has(k);
-        public bool Remove(string k) => all.Delete(k);
-        public IEnumerable<string> Keys => all.Keys();
-        public IEnumerable<V> Values => all.Values();
-        public Table<V> With(Table<V> more) { if (more != null) foreach (var (k, v) in more) all.Set(k, v); return this; }
-        public IEnumerator<(string, V)> GetEnumerator() => all.GetEnumerator();
-        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-    }
-
     /// The few sums and words of the browser that C# has under another name, or does a little differently.
     public static class Js
     {
@@ -133,7 +61,9 @@ namespace PaidLeave.Town
             if (e < 0) return s;
             var power = int.Parse(s.Substring(e + 1), CultureInfo.InvariantCulture);
             if (power < -7 || power >= 21) return $"{s.Substring(0, e)}e{(power < 0 ? "-" : "+")}{Math.Abs(power)}";
-            return ((decimal)v).ToString(CultureInfo.InvariantCulture);
+            var digits = s.Substring(0, e).Replace("-", "").Replace(".", "");
+            var plain = power < 0 ? "0." + new string('0', -power - 1) + digits : digits.PadRight(power + 1, '0');
+            return v < 0 ? "-" + plain : plain;
         }
         public static string Str(double? v) => v.HasValue ? Str(v.Value) : "undefined";
         public static string Str(bool v) => v ? "true" : "false";
@@ -165,14 +95,13 @@ namespace PaidLeave.Town
         public static List<T> From<T>(double n, Func<object, int, T> f) { var l = new List<T>(); for (var i = 0; i < n; i++) l.Add(f(null, i)); return l; }
         public static List<T> From<T>(double n, Func<object, T> f) => From(n, (_, __) => f(null));
         public static List<T> Blank<T>(double n) => new List<T>(new T[(int)n]);
-        public static List<T> As<T>(IEnumerable all) => all.Cast<T>().ToList();
-        public static IEnumerable<string> Keys<V>(Table<V> t) => t.Keys.ToList();
-        public static IEnumerable<string> Keys<V>(Dictionary<string, V> t) => t.Keys.ToList();
-        public static IEnumerable<V> Values<V>(Table<V> t) => t.Values.ToList();
-        public static IEnumerable<(string, V)> Entries<V>(Table<V> t) => t.ToList();
+        public static List<T> As<T>(IEnumerable all) => new List<T>(all.Cast<T>());
+        public static IEnumerable<string> Keys<V>(Table<V> t) => t.Keys();
+        public static IEnumerable<string> Keys<V>(Dictionary<string, V> t) => new List<string>(t.Keys);
+        public static IEnumerable<V> Values<V>(Table<V> t) => t.Values();
+        public static IEnumerable<(string, V)> Entries<V>(Table<V> t) => t;
         public static T? MaybeAt<T>(IReadOnlyList<T> l, int i) where T : struct => l != null && i >= 0 && i < l.Count ? l[i] : (T?)null;
 
-        /// `x` with a few changes made to it.
         /// One of the numbers of a pair or a triple, by a count.
         public static T Of<T>((T, T) t, int i) => i == 0 ? t.Item1 : t.Item2;
         public static T Of<T>((T, T, T) t, int i) => i == 0 ? t.Item1 : i == 1 ? t.Item2 : t.Item3;
@@ -181,13 +110,15 @@ namespace PaidLeave.Town
         public static T Of<T>((T, T, T, T, T, T) t, int i) => i == 5 ? t.Item6 : Of((t.Item1, t.Item2, t.Item3, t.Item4, t.Item5), i);
         public static T Of<T>((T, T, T, T, T, T, T) t, int i) => i == 6 ? t.Item7 : Of((t.Item1, t.Item2, t.Item3, t.Item4, t.Item5, t.Item6), i);
         public static bool Is(double a, double b) => a.Equals(b) && (a != 0 || double.IsNegative(a) == double.IsNegative(b));
+        /// One dot of a picture: kept between 0 and 255 and rounded the way a canvas does it (a half goes to the even one).
+        public static byte Dot(double v) => (byte)Math.Round(Math.Min(255, Math.Max(0, v)), MidpointRounding.ToEven);
         /// What a level file says about a thing, as an object with those names.
         public static T Read<T>(Table<object> t) where T : new() => (T)Fill(new T(), t);
         static object Fill(object to, Table<object> t)
         {
             if (t != null)
                 foreach (var f in to.GetType().GetFields())
-                    if (t.ContainsKey(f.Name) && t[f.Name] != null) f.SetValue(to, Fit(t[f.Name], f.FieldType));
+                    if (t.Has(f.Name) && t[f.Name] != null) f.SetValue(to, Fit(t[f.Name], f.FieldType));
             return to;
         }
         static object Fit(object v, Type to)
@@ -202,12 +133,19 @@ namespace PaidLeave.Town
             foreach (var x in l) list.Add(Fit(x, kinds[0]));
             return list;
         }
+        /// `x` with a few changes made to it.
         public static T With<T>(T x, Action<T> f) { f(x); return x; }
         public static bool Test(this Regex r, string s) => r.IsMatch(s ?? "undefined");
 
+        public static PaidLeave.Three.Vector3 At(this Vec3 v) => v == null ? null : new PaidLeave.Three.Vector3(v.x, v.y, v.z);
+
         /* ---------- lists ---------- */
-        public static List<T> Flat<T>(this IEnumerable<List<T>> l) => l.SelectMany(x => x).ToList();
-        public static List<double> Slice(this float[] l, int from, int to) { var r = new List<double>(to - from); for (var i = from; i < to; i++) r.Add(l[i]); return r; }
+        public static void ForEach<K, V>(this JsMap<K, V> m, Action<V, K> f) => m.ForAll(f);
+        public static void ForEach<K, V>(this JsMap<K, V> m, Action<V> f) => m.ForAll(f);
+        public static void ForEach<T>(this JsSet<T> m, Action<T> f) => m.ForAll(f);
+        public static bool ContainsKey<V>(this Table<V> t, string k) => t.Has(k);
+        public static List<T> Flat<T>(this IEnumerable<List<T>> l) => new List<T>(l.SelectMany(x => x));
+        public static List<double> Sub(this float[] l, int from, int to) { var r = new List<double>(to - from); for (var i = from; i < to; i++) r.Add(l[i]); return r; }
         public static string MaybeAt(this IReadOnlyList<string> l, int i) => l.At(i);
         public static void Deconstruct<T>(this IReadOnlyList<T> l, out T a, out T b) { a = l.At(0); b = l.At(1); }
         public static void Deconstruct<T>(this IReadOnlyList<T> l, out T a, out T b, out T c) { a = l.At(0); b = l.At(1); c = l.At(2); }
@@ -229,7 +167,7 @@ namespace PaidLeave.Town
         public static bool Has<T>(this IEnumerable<T> l, T x) => l.Contains(x);
         public static bool Has(this IEnumerable<double> l, double? x) => x.HasValue && l.Contains(x.Value);
         public static T At<T>(this IReadOnlyList<T> l, int i) { if (i < 0) i += l.Count; return i >= 0 && i < l.Count ? l[i] : default; }
-        public static List<T> Slice<T>(this IReadOnlyList<T> l, int from = 0, int to = int.MaxValue)
+        public static List<T> Sub<T>(this IReadOnlyList<T> l, int from = 0, int to = int.MaxValue)
         {
             if (from < 0) from = Math.Max(0, l.Count + from);
             if (to < 0) to = l.Count + to;
@@ -254,7 +192,7 @@ namespace PaidLeave.Town
         /// Those that are worth the same keep their order.
         public static List<T> Sorted<T>(this List<T> l, Func<T, T, double> f)
         {
-            var r = l.OrderBy(x => x, Comparer<T>.Create((a, b) => Math.Sign(f(a, b)))).ToList();
+            var r = new List<T>(l.OrderBy(x => x, Comparer<T>.Create((a, b) => Math.Sign(f(a, b)))));
             l.Clear(); l.AddRange(r);
             return l;
         }
@@ -269,8 +207,8 @@ namespace PaidLeave.Town
         public static object Get(this Dictionary<string, object> d, string k) => d.TryGetValue(k, out var v) ? v : null;
 
         /* ---------- words ---------- */
-        public static List<string> Cut(this string s, string at) => at == "" ? s.Select(c => c.ToString()).ToList() : s.Split(new[] { at }, StringSplitOptions.None).ToList();
-        public static string Slice(this string s, int from, int to = int.MaxValue)
+        public static List<string> Cut(this string s, string at) => at == "" ? new List<string>(s.Select(c => c.ToString())) : new List<string>(s.Split(new[] { at }, StringSplitOptions.None));
+        public static string Sub(this string s, int from, int to = int.MaxValue)
         {
             if (from < 0) from = Math.Max(0, s.Length + from);
             if (to < 0) to = s.Length + to;

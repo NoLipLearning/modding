@@ -9,7 +9,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../..');
 const [out, ...wanted] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
-const box = await load(`${here}/referencePage.ts`, `${out}/reference.js`);
+// three.js throws the dice for the name of every object it makes. The C# town has no such names, so they get dice of their own.
+const box = await load(`${here}/referencePage.ts`, `${out}/reference.js`, (code) =>
+  code.replace(/(function generateUUID\d*\(\) \{)([\s\S]*?\n  \})/, (_, head, body) => head + body.replaceAll('Math.random()', '((globalThis.named = ((globalThis.named ?? 1) * 48271) % 2147483647) / 2147483647)')),
+);
 const { town } = box;
 const levels = Object.fromEntries(
   readdirSync(`${root}/content/levels`).filter((f) => f.endsWith('.json')).map((f) => [f.slice(0, -5), JSON.parse(readFileSync(`${root}/content/levels/${f}`, 'utf8'))]), // prettier-ignore

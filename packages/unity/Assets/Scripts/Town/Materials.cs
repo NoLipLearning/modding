@@ -22,9 +22,9 @@ namespace PaidLeave.Town
             for (var i = 0; i < size * size; i++)
             {
                 double n = (Js.Random() - 0.5) * amt;
-                img.data[i * 4] = (byte)(r + n);
-                img.data[i * 4 + 1] = (byte)(g + n);
-                img.data[i * 4 + 2] = (byte)(b + n);
+                img.data[i * 4] = Js.Dot(r + n);
+                img.data[i * 4 + 1] = Js.Dot(g + n);
+                img.data[i * 4 + 2] = Js.Dot(b + n);
                 img.data[i * 4 + 3] = (byte)255;
             }
             x.PutImageData(img, 0, 0);

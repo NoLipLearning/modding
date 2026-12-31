@@ -1,0 +1,10 @@
+/home/user/modding/tools/unity/rules-check/bin/Release/netstandard2.1/PaidLeave.Sim.deps.json
+/home/user/modding/tools/unity/rules-check/bin/Release/netstandard2.1/PaidLeave.Sim.dll
+/home/user/modding/tools/unity/rules-check/bin/Release/netstandard2.1/PaidLeave.Sim.pdb
+/home/user/modding/tools/unity/rules-check/obj/Release/netstandard2.1/Rules.GeneratedMSBuildEditorConfig.editorconfig
+/home/user/modding/tools/unity/rules-check/obj/Release/netstandard2.1/Rules.AssemblyInfoInputs.cache
+/home/user/modding/tools/unity/rules-check/obj/Release/netstandard2.1/Rules.AssemblyInfo.cs
+/home/user/modding/tools/unity/rules-check/obj/Release/netstandard2.1/Rules.csproj.CoreCompileInputs.cache
+/home/user/modding/tools/unity/rules-check/obj/Release/netstandard2.1/Rules.sourcelink.json
+/home/user/modding/tools/unity/rules-check/obj/Release/netstandard2.1/PaidLeave.Sim.dll
+/home/user/modding/tools/unity/rules-check/obj/Release/netstandard2.1/PaidLeave.Sim.pdb

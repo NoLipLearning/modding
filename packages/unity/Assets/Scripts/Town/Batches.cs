@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using PaidLeave.Sim;
 using PaidLeave.Three;
 using static PaidLeave.Town.Batches;
 using static PaidLeave.Town.Style;
@@ -68,9 +69,8 @@ namespace PaidLeave.Town
                 foreach (var g in geos)
                 {
                     g.ApplyMatrix4(m);
-                    var sq = this.square.Get(g);
-                    if (sq != null)
-                        to.square.Set(g, (sq != null ? sq.ApplyMatrix4(m) : null));
+                    if (this.square.Has(g))
+                        to.square.Set(g, this.square.Get(g)?.ApplyMatrix4(m));
                 }
                 var pile = to.piles.Get(mat);
                 if (pile != null)
@@ -139,15 +139,22 @@ namespace PaidLeave.Town
                     // A tile with rounded boxes (108 triangles each) also gets a far copy with square ones (12).
                     // Past FAR the bevels are thinner than a pixel, and they were three quarters of the town.
                     var far = cut.Count > 1 && tile.Some(g => this.square.Has(g));
-                    List<BufferGeometry> farGeos = far ? tile.FlatMap(g =>
+                    List<BufferGeometry> farGeos = null;
+                    if (far)
+                    {
+                        farGeos = new List<BufferGeometry>();
+                        foreach (var g in tile)
                         {
-                            var sq = this.square.Get(g);
-                            return sq == null ? new List<BufferGeometry>() : new List<BufferGeometry> { sq ?? g.Clone() };
-                    }) : null;
+                            if (!this.square.Has(g))
+                                farGeos.Add(g.Clone());
+                            else if (this.square.Get(g) != null)
+                                farGeos.Add(this.square.Get(g));
+                        }
+                    }
                     var near = MakeMesh(mat, tile);
                     if (near == null)
                         continue;
-                    Mesh back = Js.Truthy(farGeos?.Count) ? MakeMesh(mat, farGeos) : null;
+                    Mesh back = farGeos?.Count > 0 ? MakeMesh(mat, farGeos) : null;
                     root.Add(farGeos != null ? (Object3D)TwoDetail(near, back) : near);
                 }
             }

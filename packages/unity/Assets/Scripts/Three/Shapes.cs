@@ -46,6 +46,8 @@ namespace PaidLeave.Three
     /// The lists of a shape by name, in the order they were given.
     public sealed class Attributes : Dictionary<string, BufferAttribute>
     {
+        /// One that is not there is null.
+        public new BufferAttribute this[string k] { get => Get(k); set => base[k] = value; }
         BufferAttribute Get(string k) => TryGetValue(k, out var a) ? a : null;
         void Set(string k, BufferAttribute a) { if (a == null) Remove(k); else this[k] = a; }
         public BufferAttribute position { get => Get("position"); set => Set("position", value); }

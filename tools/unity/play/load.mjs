@@ -10,7 +10,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const { build } = createRequire(createRequire(`${root}/x.js`).resolve('tsx/package.json'))('esbuild');
 
 /** Bundles `from` into `to` the way build/rules.mjs does, runs it, and gives back its globals. */
-export async function load(from, to) {
+export async function load(from, to, change = (code) => code) {
   await build({
     entryPoints: [from],
     bundle: true,
@@ -39,12 +39,13 @@ export async function load(from, to) {
     Picture() {},
     Pixels() {},
     Bytes(name) {
-      const at = `${root}/packages/client/public/models/${name}`;
-      if (!files.has(name)) files.set(name, existsSync(at) ? readFileSync(at) : null);
+      const at = ['', 'street/'].map((d) => `${root}/packages/client/public/models/${d}${name}`).find((f) => existsSync(f));
+      if (!files.has(name)) files.set(name, at ? readFileSync(at) : null);
       return files.get(name);
     },
+    Fill: (name, to) => to.set(files.get(name)),
   };
-  const box = vm.createContext({ host });
-  vm.runInContext(readFileSync(to, 'utf8'), box);
+  const box = vm.createContext(process.env.LOUD ? { host, console } : { host });
+  vm.runInContext(change(readFileSync(to, 'utf8')), box);
   return box;
 }
