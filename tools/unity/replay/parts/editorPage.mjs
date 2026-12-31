@@ -28,7 +28,8 @@ const yes = (p) => d.next() < p;
 const $ = (sel) => dom.root.querySelector(sel);
 const box = ([x, y, w, h]) => ({ x, y, w, h });
 let last;
-const shape = (e) => `${e.tag}#${e.id}.${e.className}${e.hidden ? ' hidden' : ''}(${e.children.map(shape).join(' ')})`;
+const shape = (e) =>
+  `${e.tag}#${e.id}.${e.className}${e.hidden ? ' hidden' : ''}(${e.children.map(shape).join(' ')})`;
 globalThis.tried = (id) => p.log.push(`tried ${id}`);
 const p = play(all, {
   watch: ['.ed-bar', '#edStatus', '.ed-help'],
@@ -76,11 +77,13 @@ for (let i = 0; i < 2500; i++) {
   const at = () => [10 + d.next() * 900, 80 + d.next() * 500];
   const how = d.next();
   if (how < 0.2) await act('mouse', '#edCanvas', 'mousedown', ...at(), yes(0.2) ? 2 : 0, 0);
-  else if (how < 0.4) await act('mouse', d.pick(['#edCanvas', '.ed-help', '#edSave']), 'mousemove', ...at(), 0, 0);
+  else if (how < 0.4)
+    await act('mouse', d.pick(['#edCanvas', '.ed-help', '#edSave']), 'mousemove', ...at(), 0, 0);
   else if (how < 0.5) await act('mouse', d.pick(['#edCanvas', '.ed-bar']), 'mouseup', ...at(), 0, 0);
   else if (how < 0.56) await act('mouse', '#edCanvas', 'wheel', ...at(), 0, d.pick([-100, 100]));
   else if (how < 0.58) await act('mouse', '#edCanvas', 'contextmenu', ...at(), 2, 0);
-  else if (how < 0.7) await act('keyAt', d.pick(['#edCanvas', '#edAdd', '#edLevel']), d.pick(['KeyR', 'Delete', 'Backspace', 'KeyZ', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'KeyQ']), yes(0.3), yes(0.4), yes(0.1)); // prettier-ignore
+  else if (how < 0.7)
+    await act('keyAt', d.pick(['#edCanvas', '#edAdd', '#edLevel']), d.pick(['KeyR', 'Delete', 'Backspace', 'KeyZ', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'KeyQ']), yes(0.3), yes(0.4), yes(0.1)); // prettier-ignore
   else if (how < 0.74) await act('set', '#edLevel', 0, d.pick(levels));
   else if (how < 0.8) await act('set', '#edAddKind', 0, d.pick(['wall', 'block', 'sofa', 'table', 'bed']));
   else if (how < 0.95) await act('press', buttons, d.int(4));
@@ -92,9 +95,13 @@ for (let i = 0; i < 2500; i++) {
   }
 }
 const { text, want } = p.done();
-const more = { levels: all.content.RAW_LEVELS, calls: all.content.CATALOG.incidents.map((i) => [i.id, i.level]) };
+const more = {
+  levels: all.content.RAW_LEVELS,
+  calls: all.content.CATALOG.incidents.map((i) => [i.id, i.level]),
+};
 put('page', { text, levels: JSON.stringify(more.levels), calls: more.calls }, want);
 const heard = {};
-for (const w of want) for (const l of w.log) heard[l.split(' ')[0].slice(0, 12)] = (heard[l.split(' ')[0].slice(0, 12)] ?? 0) + 1;
+for (const w of want)
+  for (const l of w.log) heard[l.split(' ')[0].slice(0, 12)] = (heard[l.split(' ')[0].slice(0, 12)] ?? 0) + 1;
 console.log(`${want.length} steps; heard: ${JSON.stringify(heard)}`);
 process.exit(0);
