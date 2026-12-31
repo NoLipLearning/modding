@@ -137,6 +137,8 @@ namespace PaidLeave
             if (alone) AudioListener.volume = 0;
             var tapes = Eye.Tapes = new Tapes(sound.Mixer, Path.Combine(Application.temporaryCachePath, "films"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("tapes", tapes);
+            // --old-reports: bug reports, their film and the numbers as the browser's own code has them, to compare.
+            if (!args.Contains("--old-reports")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("desk", net.Desk(store.Store));
             stage.Late = () => tapes.Clipping;
             sound.Card.Side = () => tapes.Side;
             friends = new VoiceUnity(js, sound.Mixer, eye.transform, alone);
@@ -391,7 +393,13 @@ namespace PaidLeave
         }
 
         // Unity's WebRTC package takes itself down between this and OnDestroy.
-        void OnApplicationQuit() => friends?.Dispose();
+        void OnApplicationQuit()
+        {
+            friends?.Dispose();
+            if (stage == null) return;
+            // What a browser does when its page closes: the seat in a co-op game is kept, and the last numbers go out.
+            try { Door.InvokeMethod("leave"); } catch (Exception e) { Debug.LogException(e); }
+        }
 
         void OnDestroy()
         {

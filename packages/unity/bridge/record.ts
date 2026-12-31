@@ -47,7 +47,10 @@ class Stream {
 export const filmed = (): Stream => new Stream([track('video')]);
 
 /** Who waits for which film: where it is, how big, and what went wrong. */
-export const ready = new Map<number, (path: string, size: number, why: string) => void>();
+export const ready = new Map<number, (path: string, size: number, why: string, seconds: number) => void>();
+/** The film that lies there. Its file goes when nobody here knows of it any more. */
+export const film = (path: string, size: number): FilmBlob =>
+  new FilmBlob(path, size, () => host()?.Forget(path));
 class Recorder {
   static isTypeSupported = (type: string): boolean => type.startsWith('video/mp4') && !!host()?.Can;
   state = 'inactive';
@@ -87,7 +90,7 @@ class Recorder {
   }
   done(path: string, size: number, why: string): void {
     if (why) console.warn(`film: ${why}`);
-    if (size > 0) this.ondataavailable?.({ data: new FilmBlob(path, size, () => host()?.Forget(path)) });
+    if (size > 0) this.ondataavailable?.({ data: film(path, size) });
     this.onstop?.();
   }
 }
@@ -98,8 +101,14 @@ export function films(): void {
   const h = host();
   if (!h || !ready.size) return;
   for (let s = h.Take(); s; s = h.Take()) {
-    const { id, path, size, why } = JSON.parse(s) as { id: number; path: string; size: number; why: string };
-    ready.get(id)?.(path, size, why);
+    const { id, path, size, why, seconds } = JSON.parse(s) as {
+      id: number;
+      path: string;
+      size: number;
+      why: string;
+      seconds?: number;
+    };
+    ready.get(id)?.(path, size, why, seconds ?? 0);
     ready.delete(id);
   }
 }

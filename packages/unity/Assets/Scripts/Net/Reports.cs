@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.IO.Compression;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -16,11 +18,14 @@ namespace PaidLeave
     /// goes along. No Unity types.
     public sealed class Reports : IDisposable
     {
-        readonly HttpClient web = new() { Timeout = TimeSpan.FromSeconds(120) };
+        readonly HttpClient web = new() { Timeout = Timeout.InfiniteTimeSpan };
         readonly HashSet<string> told = new();
         readonly bool home;
         Uri to;
-        string auth, release, system;
+        string auth, release;
+        volatile string now;
+        /// What kind of computer this is.
+        readonly string system;
         const int AtMost = 20;
 
         public Reports(bool home, string system) => (this.home, this.system) = (home, system);
@@ -44,6 +49,22 @@ namespace PaidLeave
             ["user"] = new JObject { ["ip_address"] = null }, ["tags"] = new JObject { ["engine"] = "unity", ["system"] = system },
         };
 
+        /// What is being played, as JSON, every few seconds (bridge/bugs.ts): a crash can come from any thread, and then nobody can be
+        /// asked. The same words as in a bug report, without the room of a co-op game.
+        public void Now(string json) => now = json;
+        void Where(JObject e)
+        {
+            if (now is not { } json) return;
+            var extra = (JObject)(e["extra"] ??= new JObject());
+            foreach (var t in JObject.Parse(json))
+            {
+                if (t.Key is "coop" or "browser" or "appLog") continue;
+                // What crashes are sorted by.
+                if (t.Key is "call" or "mode" or "seed") e["tags"][t.Key] = t.Value.ToString();
+                else extra[t.Key] = t.Value;
+            }
+        }
+
         /// Something went wrong. The same thing is told once, and never more than twenty in one sitting.
         public void Crash(string what, string where)
         {
@@ -53,7 +74,8 @@ namespace PaidLeave
             var kind = what.IndexOf(':') is > 0 and < 60 and var i ? what[..i] : "Error";
             e["exception"] = new JObject { ["values"] = new JArray(new JObject { ["type"] = kind, ["value"] = Plain(what) }) };
             e["extra"] = new JObject { ["stack"] = Plain(where) };
-            _ = Go(e, "event", null);
+            Where(e);
+            _ = Go(e, "event", null, 60);
         }
         /// The player's own folder says who they are.
         static string Plain(string s)
@@ -64,20 +86,27 @@ namespace PaidLeave
         }
 
         readonly Dictionary<string, Task<bool>> films = new();
-        /// A bug report with its video and, base64, what else belongs to it. `tags` is JSON. The answer: ask `Took`.
-        public string Film(string text, string path, string name, string tags, string moreName, string more)
+        /// A bug report with its video and, squeezed to a tenth, what else belongs to it (JSON). `tags` is JSON. It gets so many
+        /// `seconds`: a whole call is twenty megabytes, and a slow line needs its time. The answer: ask `Took`.
+        public string Film(string text, string path, string name, string tags, string moreName, string more, double seconds)
         {
             var id = Guid.NewGuid().ToString("N");
             var e = Event(id, "info");
             foreach (var t in JObject.Parse(tags)) e["tags"][t.Key] = t.Value;
-            e["contexts"] = new JObject { ["feedback"] = new JObject { ["message"] = text, ["source"] = "bug-clip" } };
+            e["contexts"] = new JObject { ["feedback"] = new JObject { ["message"] = text.Length > 4000 ? text[..4000] : text, ["source"] = "bug-clip" } };
             films[id] = Task.Run(() => Go(e, "feedback", () =>
             {
                 var all = new List<(string, string, byte[])> { (name, "video/mp4", File.ReadAllBytes(path)) };
-                if (moreName != "") all.Add((moreName, "application/gzip", Convert.FromBase64String(more)));
+                if (moreName != "") all.Add((moreName, "application/gzip", Squeezed(more)));
                 return all;
-            }));
+            }, seconds));
             return id;
+        }
+        static byte[] Squeezed(string s)
+        {
+            using var to = new MemoryStream();
+            using (var gz = new GZipStream(to, System.IO.Compression.CompressionLevel.Optimal)) gz.Write(Encoding.UTF8.GetBytes(s));
+            return to.ToArray();
         }
         /// 0: still on its way. 1: Sentry has it. 2: it does not.
         public int Took(string id)
@@ -88,7 +117,7 @@ namespace PaidLeave
             return t.Result ? 1 : 2;
         }
 
-        async Task<bool> Go(JObject e, string kind, Func<List<(string name, string kind, byte[] data)>> with)
+        async Task<bool> Go(JObject e, string kind, Func<List<(string name, string kind, byte[] data)>> with, double seconds)
         {
             try
             {
@@ -104,10 +133,11 @@ namespace PaidLeave
                         all.Write(data, 0, data.Length);
                         all.WriteByte((byte)'\n');
                     }
-                using var ask = new HttpRequestMessage(HttpMethod.Post, to) { Content = new ByteArrayContent(all.ToArray()) };
+                using var ask = new HttpRequestMessage(HttpMethod.Post, to) { Content = new ByteArrayContent(all.GetBuffer(), 0, (int)all.Length) };
                 ask.Content.Headers.ContentType = new MediaTypeHeaderValue("application/x-sentry-envelope");
                 ask.Headers.TryAddWithoutValidation("X-Sentry-Auth", auth);
-                using var back = await web.SendAsync(ask).ConfigureAwait(false);
+                using var late = new CancellationTokenSource(TimeSpan.FromSeconds(seconds));
+                using var back = await web.SendAsync(ask, late.Token).ConfigureAwait(false);
                 return back.IsSuccessStatusCode;
             }
             // A report that cannot be sent is no reason for another one.
