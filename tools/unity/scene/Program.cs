@@ -207,7 +207,12 @@ static class Program
     {
         foreach (var f in typeof(PaintLook).GetFields())
         {
-            if (!e.TryGetProperty(f.Name, out var b)) return "no " + f.Name;
+            if (!e.TryGetProperty(f.Name, out var b))
+            {
+                // Only the C# knows it (the weave of hanging cloth): fine as long as nothing asks for it here.
+                if (f.GetValue(p) == null) continue;
+                return "no " + f.Name;
+            }
             var ok = f.GetValue(p) switch
             {
                 bool x => x == b.GetBoolean(),

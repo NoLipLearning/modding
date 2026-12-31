@@ -233,6 +233,7 @@ static class Program
 
     static int Main(string[] args)
     {
+        if (args[0] == "drive") return Drive.Run();
         using var js = new V8ScriptEngine();
         js.Execute("globalThis.hosts = {}; globalThis.host = { Log() {}, Bytes() { return null; } };");
         var hosts = (ScriptObject)js.Global.GetProperty("hosts");

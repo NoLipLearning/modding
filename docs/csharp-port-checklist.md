@@ -738,10 +738,10 @@ Join each directory heading and filename for the repository path. A blank note m
 | `carInterior.ts` | A7 | not started |  |
 | `carKit.ts` | A7 | not started | Hold shared work |
 | `carLivery.ts` | A7 | not started |  |
-| `carMotion.ts` | A7 | partly done | Cars.cs. Hold suspension and wheels |
+| `carMotion.ts` | A7 | partly done | Cars/Paint/CarMotion.cs, built. Needs comparing and Unity check |
 | `carPanes.ts` | A2 | partly done | CarPanes.cs centres and rewind. Mesh binding remains |
 | `carShapes.ts` | A7 | not started |  |
-| `carViews.ts` | A7 | partly done | Cars.cs. Hold suspension and wheels |
+| `carViews.ts` | A7 | partly done | Cars/Paint/MovingCars.cs and SprungCars.cs, built, not connected. Needs comparing and Unity check |
 | `carryKit.ts` | A6 | not started |  |
 | `casings.ts` | A2 | partly done | SmallEffects.cs |
 | `ceilings.ts` | A7 | not started |  |
@@ -755,10 +755,10 @@ Join each directory heading and filename for the repository path. A blank note m
 | `crashFx.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
 | `crashKit.ts` | A7 | not started |  |
 | `cuffKit.ts` | A6 | not started |  |
-| `dashStuff.ts` | A7 | not started |  |
+| `dashStuff.ts` | A7 | partly done | Cars/Paint/CarMotion.cs, built. Needs comparing and Unity check |
 | `dataCenterPlace.ts` | A7 | not started |  |
 | `dayLook.ts` | A7 | not started |  |
-| `dents.ts` | A2 | partly done | HitHost.cs ordinary panels and Crumple.cs large ones, connected. Needs Unity check |
+| `dents.ts` | A2 | partly done | PanelDents, Crumple.cs and Cars/Paint/CarDents.cs. Needs Unity check |
 | `diaperKit.ts` | A6 | not started |  |
 | `dogCarry.ts` | A12 | not started |  |
 | `dogDrool.ts` | A12 | not started |  |
@@ -859,7 +859,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `partKit.ts` | A7 | not started |  |
 | `pelletStreaks.ts` | A2 | partly done | PelletTrails.cs, connected. Needs Unity check |
 | `pellets.ts` | A2 | partly done | Pellet suspect selection. Event fan-out remains |
-| `personHands.ts` | A6 | not started |  |
+| `personHands.ts` | A6 | partly done | Items/PersonHands.cs, same numbers as the browser, not connected. Needs Unity check |
 | `plazaKit.ts` | A7 | not started |  |
 | `plazaPlace.ts` | A7 | not started |  |
 | `pondKit.ts` | A7 | not started |  |
@@ -888,7 +888,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `shopKit.ts` | A7 | not started |  |
 | `signKit.ts` | A7 | not started |  |
 | `skiMask.ts` | A6 | not started |  |
-| `skidMarks.ts` | A7 | partly done | SmallEffects.cs. Hold shared work |
+| `skidMarks.ts` | A7 | partly done | Cars/Paint/SkidMarks.cs, built, not connected. Needs comparing and Unity check |
 | `skirt.ts` | A6 | not started |  |
 | `sky.ts` | A7 | not started |  |
 | `slumpKit.ts` | A6 | not started |  |
