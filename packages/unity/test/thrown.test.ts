@@ -92,3 +92,117 @@ test('the same for the one who is run over', async () => {
   expect(own.filter((a) => a.startsWith('throw'))).toHaveLength(1);
   expect(own).toEqual(seen);
 });
+
+// Eric: physical things work on every kind of character. Only suspects fell the new way when nothing but a car had hit them.
+test('an officer who goes down without a car', async () => {
+  const thrown: number[] = [];
+  const quiet = () => {};
+  vi.stubGlobal('hosts', {
+    falls: {},
+    limp: {
+      Room: quiet, Thing: quiet, Again: quiet, Gun: quiet, Hit: quiet, Put: quiet, Things: quiet, Fall: quiet, Want: quiet,
+      Free: quiet, Follow: quiet, Step: quiet, Shape: quiet, Cars: quiet, Body: (_: number, to: Float32Array) => void to.fill(50),
+      Throw: (who: number) => void thrown.push(who),
+    },
+  }); // prettier-ignore
+  const { bodies, limpOf } = await import('../bridge/limp');
+  const { elsewhere } = await import('../../client/src/render/elsewhere');
+  const { officerFalls } = await import('../../sim/src/officerDown');
+  const incident = { ...IncidentSchema.parse(incidentJson), scenes: undefined };
+  const w = createWorld(loadLevel(levelJson), incident, { seed: 2, driverMode: 'comply' });
+  addOfficer(w, 'B');
+  bodies(() => w);
+  const eye = new PerspectiveCamera();
+  let ours = 0;
+  for (let n = 0; n < 60; n++) {
+    if (n < 10) Object.assign(w.officers[1]!.pos, SPOT);
+    if (n === 10) officerFalls(w, w.officers[1]!, { ...SPOT, x: SPOT.x - 3 }, 3);
+    step(w, emptyInput(w));
+    const f = w.frames.at(-1)!;
+    elsewhere.picture?.(f, eye);
+    const r = limpOf(w, f, 'officer:1');
+    if (r && elsewhere.limp!('officer:1', f, r)) ours++;
+  }
+  expect(thrown).toHaveLength(1);
+  expect(ours).toBeGreaterThan(20);
+});
+
+// A taser is a shaky tense-up on his feet, then down: Unity has him from the moment he tips over, never before, and once.
+test('an officer who is tased', async () => {
+  const seen: string[] = [];
+  const quiet = () => {};
+  vi.stubGlobal('hosts', {
+    falls: {}, shocks: true,
+    limp: {
+      Room: quiet, Thing: quiet, Again: quiet, Gun: quiet, Hit: quiet, Put: quiet, Things: quiet, Fall: quiet, Want: quiet,
+      Free: quiet, Follow: quiet, Step: quiet, Shape: quiet, Cars: quiet, Body: (_: number, to: Float32Array) => void to.fill(50),
+      Throw: () => void seen.push('throw'), Shock: () => void seen.push('shock'),
+    },
+  }); // prettier-ignore
+  const { bodies } = await import('../bridge/limp');
+  const { elsewhere } = await import('../../client/src/render/elsewhere');
+  const { dropPerson } = await import('../../sim/src/bodies');
+  const incident = { ...IncidentSchema.parse(incidentJson), scenes: undefined };
+  const w = createWorld(loadLevel(levelJson), incident, { seed: 2, driverMode: 'comply' });
+  addOfficer(w, 'B');
+  bodies(() => w);
+  const eye = new PerspectiveCamera();
+  let over = 0;
+  for (let n = 0; n < 120; n++) {
+    if (n < 10) Object.assign(w.officers[1]!.pos, SPOT);
+    if (n === 10) {
+      Object.assign(w.officers[1]!, {
+        alive: false,
+        down: { at: w.t, until: w.t + 6, prog: 0, heldAt: -1, tased: true },
+      });
+      dropPerson(w, 'officer:1', 'tase');
+      const z = w.bodies!['officer:1']!.rd.tased!;
+      over = z.at + z.lock + z.low;
+    }
+    step(w, emptyInput(w));
+    elsewhere.picture?.(w.frames.at(-1)!, eye);
+    if (over && w.t < over) expect(seen).toEqual([]);
+  }
+  expect(seen).toEqual(['throw', 'shock']);
+});
+
+// He sat down politely in a takedown: Unity only heard how fast his hips went, and not that he was pushed over by the neck.
+test('a suspect who is taken down is thrown', async () => {
+  const seen: string[] = [];
+  let [neck, hips] = [0, 0];
+  const quiet = () => {};
+  vi.stubGlobal('hosts', {
+    falls: {},
+    limp: {
+      Room: quiet, Thing: quiet, Again: quiet, Gun: quiet, Hit: quiet, Put: quiet, Things: quiet, Want: quiet, Free: quiet,
+      Follow: quiet, Step: quiet, Shape: quiet, Cars: quiet, Body: (_: number, to: Float32Array) => void to.fill(50),
+      Fall: () => void seen.push('fall'),
+      Throw: (_: number, now: Float32Array, was: Float32Array, dt: number) => {
+        seen.push('throw');
+        const fast = (i: number) => Math.hypot(now[i]! - was[i]!, now[i + 2]! - was[i + 2]!) / dt;
+        [neck, hips] = [fast(3), fast(6)];
+      },
+    },
+  }); // prettier-ignore
+  const { bodies } = await import('../bridge/limp');
+  const { elsewhere } = await import('../../client/src/render/elsewhere');
+  const { startRagdoll } = await import('../../sim/src/ragdoll/control');
+  const incident = { ...IncidentSchema.parse(incidentJson), scenes: undefined };
+  const w = createWorld(loadLevel(levelJson), incident, { seed: 2, driverMode: 'comply' });
+  bodies(() => w);
+  const eye = new PerspectiveCamera();
+  for (let n = 0; n < 40; n++) {
+    if (n < 10) {
+      Object.assign(w.driver.pos, SPOT);
+      w.driver.state = 'standing';
+    }
+    if (n === 10) {
+      startRagdoll(w, 'takedown');
+      w.driver.state = 'prone';
+    }
+    step(w, emptyInput(w));
+    elsewhere.picture?.(w.frames.at(-1)!, eye);
+  }
+  expect(seen).toEqual(['throw']);
+  expect(neck).toBeGreaterThan(hips * 1.5);
+});
