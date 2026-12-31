@@ -61,7 +61,7 @@ On `claude/project-thread-ev4um2`. **Needs Unity check**: nothing of this has ru
 
 ### A8 · on-screen display, menus, settings and saves (Claude, December 31)
 
-Code in `Assets/Scripts/Front/`, comparison in [tools/unity/front](../tools/unity/front/README.md). **Needs Unity check**: it compiles against Unity's own classes (`dotnet build tools/unity/compile`), but nothing of it has run in Unity yet.
+Code in `Assets/Scripts/Front/`, comparison in [tools/unity/front](../tools/unity/front/README.md). **Needs Unity check**: nothing of it has been compiled or run in Unity yet.
 
 - **On-screen display: can be switched on** with `--native-hud`; `--old-hud` always wins. It takes one text a picture (3.6 KB). Off by default until Eric has seen it. Films made inside the game still use the old one, and so do the two counters of the horde and the raccoons.
 - **Menu screens, layout, painting, mouse and keys of the page:** written, same answers as the old code, not switched on. They need the menu half of `app.ts`, which is being written.
