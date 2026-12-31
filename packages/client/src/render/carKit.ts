@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { elsewhere } from './elsewhere';
 
 /** A pair of wheels that turns: its parts are kept under `key:material`, its middle is `r` up and at `z`. */
 export type Axle = { key: string; r: number; z: number };
@@ -131,4 +132,16 @@ export class Kit {
     this.parts.clear();
     return out;
   }
+}
+
+/** The merged shapes of a vehicle, or of a part of one, one per material key, and its wheels. */
+export type Shapes = { parts: Record<string, THREE.BufferGeometry>; axles: Axle[] };
+
+/** `name` as the Unity version makes it (Assets/Scripts/Cars/Models/Vehicles.cs has the names), or as `draw` does. */
+export function shapesOf(name: string, draw: (k: Kit) => void): Shapes {
+  const theirs = elsewhere.vehicle?.(name);
+  if (theirs) return theirs;
+  const k = new Kit();
+  draw(k);
+  return { parts: k.build(), axles: k.axles };
 }

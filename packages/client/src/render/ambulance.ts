@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { AMBULANCE_SIGNS, ambulanceParts, backDoor, CAB_DOOR, cabDoor, DOOR } from './ambulanceShape';
 import type { CarView } from './car';
 import { hangAxles } from './wheels';
-import { Kit } from './carKit';
+import { Kit, shapesOf, type Shapes } from './carKit';
 import { paneSetter } from './carPanes';
 import { std } from './materials';
 import { toon, toonUnique } from './style';
@@ -195,8 +195,8 @@ export function buildAmbulance(parent: THREE.Object3D, plain = false): CarView {
   const red = toonUnique({ color: 0x8c0d0a, emissive: 0xff1010, emissiveIntensity: 0 });
   const blue = toonUnique({ color: 0xc9ced6, emissive: 0xffffff, emissiveIntensity: 0 });
   const m: Record<string, THREE.Material> = { ...mats(), red, white2: blue };
-  const fill = (kit: Kit, into: THREE.Object3D) => {
-    const built = Object.entries(kit.build());
+  const fill = ({ parts, axles }: Shapes, into: THREE.Object3D) => {
+    const built = Object.entries(parts);
     const put = (to: THREE.Object3D, k: string, geo: THREE.BufferGeometry) => {
       const key = k.replace(/^N:/, '');
       const o = new THREE.Mesh(geo, m[key] ?? m.trim!);
@@ -208,13 +208,11 @@ export function buildAmbulance(parent: THREE.Object3D, plain = false): CarView {
       to.add(o);
     };
     for (const [key, geo] of built) if (!/^[FB]:/.test(key)) put(into, key, geo);
-    return hangAxles(into, kit.axles, (to, at) => {
+    return hangAxles(into, axles, (to, at) => {
       for (const [key, geo] of built) if (key.startsWith(`${at}:`)) put(to, key.slice(2), geo);
     });
   };
-  const kit = new Kit();
-  ambulanceParts(kit);
-  const roll = fill(kit, group);
+  const roll = fill(shapesOf('ambulance', ambulanceParts), group);
   const plane = (
     into: THREE.Object3D,
     mat: THREE.Material,
@@ -247,9 +245,10 @@ export function buildAmbulance(parent: THREE.Object3D, plain = false): CarView {
     const hinge = new THREE.Group();
     hinge.name = 'ambulanceDoor';
     hinge.position.set(side * DOOR.x, 0, DOOR.z);
-    const k = new Kit();
-    backDoor(k, side);
-    fill(k, hinge);
+    fill(
+      shapesOf(`ambulance back ${side}`, (k) => backDoor(k, side)),
+      hinge,
+    );
     const at = AMBULANCE_SIGNS.door;
     plane(hinge, side > 0 ? s.left : s.right, [at.w, at.h], [-side * (DOOR.w / 2), at.y, at.z], Math.PI);
     group.add(hinge);
@@ -259,9 +258,10 @@ export function buildAmbulance(parent: THREE.Object3D, plain = false): CarView {
     const hinge = new THREE.Group();
     hinge.name = 'ambulanceCabDoor';
     hinge.position.set(side * CAB_DOOR.x, 0, CAB_DOOR.z);
-    const k = new Kit();
-    cabDoor(k, side);
-    fill(k, hinge);
+    fill(
+      shapesOf(`ambulance cab ${side}`, (k) => cabDoor(k, side)),
+      hinge,
+    );
     plane(hinge, s.cab, [0.5, 0.5], [side * 0.008, 0.93, -0.42], (side * Math.PI) / 2);
     group.add(hinge);
     return hinge;
@@ -290,16 +290,84 @@ export type GurneyView = {
 };
 const GURNEY = { hw: 0.29, half: 0.95, leg: 1.18 };
 
+const { hw, half, leg } = GURNEY;
+export const GURNEY_PARTS = {
+  // On the ground: a bright frame on four big casters, red brakes on two of them.
+  base(k: Kit): void {
+    for (const s of [-1, 1]) {
+      k.cyl('chrome', 0.018, 1.36, 8, s * 0.23, 0.15, 0, Math.PI / 2, 0, 0);
+      for (const z of [-0.68, 0.68]) {
+        k.cyl('rubber', 0.075, 0.035, 14, s * 0.25, 0.075, z);
+        k.cyl('chrome', 0.035, 0.045, 10, s * 0.25, 0.075, z);
+        k.box('trim', 0.055, 0.07, 0.03, s * 0.245, 0.145, z);
+      }
+      k.box('stripe', 0.05, 0.015, 0.09, s * 0.25, 0.16, -0.76, 0.3);
+    }
+    for (const z of [-0.62, 0.62]) k.cyl('chrome', 0.016, 0.46, 8, 0, 0.15, z);
+  },
+  // The bed: a yellow frame, a thick mattress with a sheet over the middle of it, the head end raised a
+  // touch, a pillow, rails, a push bar, a pocket with the paperwork, and a pole for the drip.
+  bed(k: Kit): void {
+    for (const s of [-1, 1]) {
+      k.cyl('amber2', 0.02, half * 2 - 0.06, 8, s * hw, -0.08, 0, Math.PI / 2, 0, 0);
+      k.cyl('chrome', 0.013, 0.86, 8, s * (hw + 0.035), 0.12, 0.02, Math.PI / 2, 0, 0);
+      for (const z of [-0.38, 0.02, 0.42]) k.cyl('chrome', 0.011, 0.2, 6, s * (hw + 0.035), 0.02, z, 0, 0, 0);
+      k.strut(
+        'trim',
+        new THREE.Vector3(s * 0.24, -0.08, -0.85),
+        new THREE.Vector3(s * 0.24, 0.1, -1.0),
+        0.03,
+        0.03,
+      );
+    }
+    for (const z of [-half + 0.06, half - 0.04]) k.cyl('amber2', 0.02, hw * 2, 8, 0, -0.08, z);
+    k.cyl('trim', 0.022, 0.52, 10, 0, 0.1, -1.0);
+    k.box('pad', 0.56, 0.09, 1.28, 0, -0.045, -0.28);
+    k.box('pad', 0.56, 0.09, 0.62, 0, -0.012, 0.62, -0.12);
+    k.box('white', 0.575, 0.012, 1.0, 0, 0.003, -0.24);
+    k.box('white', 0.578, 0.07, 0.98, 0, -0.035, -0.24);
+    k.box('white', 0.4, 0.06, 0.24, 0, 0.05, 0.78, -0.12);
+    k.box('trim', 0.4, 0.14, 0.05, 0, -0.17, -0.86);
+    k.box('white', 0.3, 0.1, 0.03, 0.02, -0.11, -0.87, 0, 0, 0.06);
+    k.cyl('chrome', 0.011, 0.95, 6, hw + 0.03, 0.42, 0.84, 0, 0, 0);
+    k.box('chrome', 0.16, 0.014, 0.014, hw + 0.03, 0.89, 0.84);
+  },
+  // The drip, on its pole whenever nobody is holding it up.
+  drip(k: Kit): void {
+    k.box('glint', 0.09, 0.15, 0.03, hw - 0.03, 0.8, 0.84);
+    k.box('white', 0.06, 0.06, 0.032, hw - 0.03, 0.8, 0.84);
+    k.cyl('glint', 0.005, 0.72, 5, hw - 0.03, 0.4, 0.8, 0.09, 0, 0.12);
+  },
+  // Two belts, over the chest and over the knees.
+  belts(k: Kit): void {
+    for (const [z, h] of [
+      [0.3, 0.3],
+      [-0.42, 0.22],
+    ] as const) {
+      const pts = [-1, -0.92, -0.62, 0, 0.62, 0.92, 1].map((x) => new THREE.Vector3(x * hw, h * (1 - Math.abs(x) ** 3.2) - 0.06, z)); // prettier-ignore
+      for (let i = 1; i < pts.length; i++) k.strut('stripe', pts[i - 1]!, pts[i]!, 0.012, 0.012);
+      for (let i = 1; i < pts.length; i++) {
+        const [a, b] = [pts[i - 1]!, pts[i]!];
+        k.quad('stripe', a.clone().setZ(z - 0.03), b.clone().setZ(z - 0.03), b.clone().setZ(z + 0.03), a.clone().setZ(z + 0.03), new THREE.Vector3(0, 1, 0)); // prettier-ignore
+      }
+      k.box('chrome', 0.07, 0.014, 0.075, 0.03, h - 0.055, z);
+    }
+  },
+  leg(k: Kit): void {
+    k.put('chrome', new THREE.BoxGeometry(0.028, 0.028, leg));
+  },
+};
+
 /** The stretcher. It is pushed from -z; the head end, with its pillow, goes first (+z). */
 export function buildGurney(parent: THREE.Object3D): GurneyView {
   const group = new THREE.Group();
   group.name = 'gurney';
   parent.add(group);
   const m = mats();
-  const fill = (kit: Kit, name: string) => {
+  const fill = (name: keyof typeof GURNEY_PARTS) => {
     const g = new THREE.Group();
-    g.name = name;
-    for (const [key, geo] of Object.entries(kit.build())) {
+    g.name = `gurney:${name}`;
+    for (const [key, geo] of Object.entries(shapesOf(`gurney ${name}`, GURNEY_PARTS[name]).parts)) {
       const o = new THREE.Mesh(geo, m[key]!);
       o.castShadow = o.receiveShadow = true;
       g.add(o);
@@ -307,71 +375,17 @@ export function buildGurney(parent: THREE.Object3D): GurneyView {
     group.add(g);
     return g;
   };
-  const { hw, half, leg } = GURNEY;
-  // On the ground: a bright frame on four big casters, red brakes on two of them.
-  const k = new Kit();
-  for (const s of [-1, 1]) {
-    k.cyl('chrome', 0.018, 1.36, 8, s * 0.23, 0.15, 0, Math.PI / 2, 0, 0);
-    for (const z of [-0.68, 0.68]) {
-      k.cyl('rubber', 0.075, 0.035, 14, s * 0.25, 0.075, z);
-      k.cyl('chrome', 0.035, 0.045, 10, s * 0.25, 0.075, z);
-      k.box('trim', 0.055, 0.07, 0.03, s * 0.245, 0.145, z);
-    }
-    k.box('stripe', 0.05, 0.015, 0.09, s * 0.25, 0.16, -0.76, 0.3);
-  }
-  for (const z of [-0.62, 0.62]) k.cyl('chrome', 0.016, 0.46, 8, 0, 0.15, z);
-  fill(k, 'gurney:base');
-  // The bed: a yellow frame, a thick mattress with a sheet over the middle of it, the head end raised a
-  // touch, a pillow, rails, a push bar, a pocket with the paperwork, and a pole for the drip.
-  for (const s of [-1, 1]) {
-    k.cyl('amber2', 0.02, half * 2 - 0.06, 8, s * hw, -0.08, 0, Math.PI / 2, 0, 0);
-    k.cyl('chrome', 0.013, 0.86, 8, s * (hw + 0.035), 0.12, 0.02, Math.PI / 2, 0, 0);
-    for (const z of [-0.38, 0.02, 0.42]) k.cyl('chrome', 0.011, 0.2, 6, s * (hw + 0.035), 0.02, z, 0, 0, 0);
-    k.strut(
-      'trim',
-      new THREE.Vector3(s * 0.24, -0.08, -0.85),
-      new THREE.Vector3(s * 0.24, 0.1, -1.0),
-      0.03,
-      0.03,
-    );
-  }
-  for (const z of [-half + 0.06, half - 0.04]) k.cyl('amber2', 0.02, hw * 2, 8, 0, -0.08, z);
-  k.cyl('trim', 0.022, 0.52, 10, 0, 0.1, -1.0);
-  k.box('pad', 0.56, 0.09, 1.28, 0, -0.045, -0.28);
-  k.box('pad', 0.56, 0.09, 0.62, 0, -0.012, 0.62, -0.12);
-  k.box('white', 0.575, 0.012, 1.0, 0, 0.003, -0.24);
-  k.box('white', 0.578, 0.07, 0.98, 0, -0.035, -0.24);
-  k.box('white', 0.4, 0.06, 0.24, 0, 0.05, 0.78, -0.12);
-  k.box('trim', 0.4, 0.14, 0.05, 0, -0.17, -0.86);
-  k.box('white', 0.3, 0.1, 0.03, 0.02, -0.11, -0.87, 0, 0, 0.06);
-  k.cyl('chrome', 0.011, 0.95, 6, hw + 0.03, 0.42, 0.84, 0, 0, 0);
-  k.box('chrome', 0.16, 0.014, 0.014, hw + 0.03, 0.89, 0.84);
-  const bed = fill(k, 'gurney:bed');
-  // The drip, on its pole whenever nobody is holding it up.
-  k.box('glint', 0.09, 0.15, 0.03, hw - 0.03, 0.8, 0.84);
-  k.box('white', 0.06, 0.06, 0.032, hw - 0.03, 0.8, 0.84);
-  k.cyl('glint', 0.005, 0.72, 5, hw - 0.03, 0.4, 0.8, 0.09, 0, 0.12);
-  const drip = fill(k, 'gurney:drip');
+  fill('base');
+  const bed = fill('bed');
+  const drip = fill('drip');
   bed.add(drip);
-  // Two belts, over the chest and over the knees.
-  for (const [z, h] of [
-    [0.3, 0.3],
-    [-0.42, 0.22],
-  ] as const) {
-    const pts = [-1, -0.92, -0.62, 0, 0.62, 0.92, 1].map((x) => new THREE.Vector3(x * hw, h * (1 - Math.abs(x) ** 3.2) - 0.06, z)); // prettier-ignore
-    for (let i = 1; i < pts.length; i++) k.strut('stripe', pts[i - 1]!, pts[i]!, 0.012, 0.012);
-    for (let i = 1; i < pts.length; i++) {
-      const [a, b] = [pts[i - 1]!, pts[i]!];
-      k.quad('stripe', a.clone().setZ(z - 0.03), b.clone().setZ(z - 0.03), b.clone().setZ(z + 0.03), a.clone().setZ(z + 0.03), new THREE.Vector3(0, 1, 0)); // prettier-ignore
-    }
-    k.box('chrome', 0.07, 0.014, 0.075, 0.03, h - 0.055, z);
-  }
-  const belts = fill(k, 'gurney:belts');
+  const belts = fill('belts');
   bed.add(belts);
   // Two pairs of crossed legs.
+  const one = shapesOf('gurney leg', GURNEY_PARTS.leg).parts.chrome!;
   const legs = [1, -1].flatMap((t) =>
     [-1, 1].map((s) => {
-      const o = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.028, leg), m.chrome!);
+      const o = new THREE.Mesh(one, m.chrome!);
       o.position.x = s * (t > 0 ? 0.21 : 0.18);
       o.castShadow = true;
       group.add(o);
