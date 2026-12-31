@@ -1,0 +1,31 @@
+# M1 on the Mac, Dec 31
+
+`claude/unity-everything` at 0b323c99, M3 Pro on battery, 640x480, no window, seed 12. On/off figures: two runs each. Costs: one capture of 600 pictures.
+
+| Pictures a second | as is | `--old-stride` | `--old-bodies` | both | every old switch |
+|---|---|---|---|---|---|
+| Bar fight | 110, 110 | 128, 128 | 115, 115 | 138 (one run) | 135, 139 |
+| Patrol map, driving | 84, 78 | 99, 89 | 86, 82 | 98, 99 | not run |
+
+`--old-walk`, `--old-falls`, `--old-hands`: no clear difference. `--old-faces`: 105 and 104, so the C# faces are a gain.
+
+Calls into C# per picture, over 1,000 pictures: Stride 51.9 in the bar fight, 37 in the bank heist, 21 in the horde; all the rest together about 15 in the bar fight. One Stride call takes about 14 microseconds, for 3 numbers or for 512. The calls that hand over the scene (`stage.ts`) are not counted, nor is the patrol map.
+
+| ms a picture | patrol | bar fight |
+|---|---|---|
+| Whole picture | 12.9 | 8.8 |
+| Handing the scene to Unity (of which `updateMatrixWorld` 2.0 and 1.7) | 5.96 | 4.29 |
+| Small C# calls | 1.08 | 1.39 |
+| TypeScript side of the C# parts | 0.87 | 0.34 |
+| A6 people | 2.78 | 0.77 |
+| A8 screen text and menus | 0.30 | 0.61 |
+| Game rules, all B jobs | 0.40 | 0.55 |
+| A4 sound | 0.37 | 0.16 |
+| A7 town and cars | 0.21 | 0.19 |
+
+The jobs are split by file name (`jobs.py`), so small differences are rough. No fire and no online play in these scenes.
+
+Memory in the bar fight: script 146 to 178 MB, C# 146 to 159 MB, Unity 527 MB, and 381 MB of number arrays held by the script (not traced).
+
+`ab.sh` turns parts on and off, `m-patrol.sh` with `patrol.js` times the patrol map, `m1sum.py` and `jobs.py` read a capture. They use the folders on Eric's Mac.
+`walk-near-walls.patch` is a fix for `packages/native-sim/Walk.cs`: not compiled or run yet.
