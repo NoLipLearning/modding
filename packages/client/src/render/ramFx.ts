@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { elsewhere } from './elsewhere';
 import { groundY } from './terrain';
 import { toon } from './style';
 
@@ -26,6 +27,11 @@ export function createRamFx(scene: THREE.Scene) {
   root.name = 'ramFx';
   root.visible = false;
   scene.add(root);
+  // In Unity the dust and the steam are C#'s, like all other smoke. Those here are then never shown.
+  const haze = elsewhere.haze?.();
+  if (haze) root.add(haze.mesh);
+  const from = new THREE.Vector3();
+  const at = new THREE.Vector3();
   const make = (n: number, geo: THREE.BufferGeometry, mat: (i: number) => THREE.Material) =>
     Array.from({ length: n }, (_x, i) => {
       const m = new THREE.Mesh(geo, mat(i));
@@ -67,10 +73,25 @@ export function createRamFx(scene: THREE.Scene) {
     /** Draws it that long after. `car`: the patrol car that was hit, for the steam. */
     apply(hit: Hit | undefined, car?: { pos: { x: number; z: number }; yaw: number }): void {
       const age = hit?.age ?? -1;
+      haze?.start();
       root.visible = !!hit && age >= 0;
       if (!hit || age < 0) return;
       const y0 = groundY(hit.x, hit.z);
       root.position.set(hit.x, y0, hit.z);
+      const lump = (
+        m: THREE.Mesh,
+        k: number,
+        x: number,
+        y: number,
+        z: number,
+        r: number,
+        color: number,
+        turn: number,
+      ) => {
+        m.visible = false;
+        const big = m.scale.x * r * Math.min(1, (1 - k) * 3.2) * Math.min(1, k * 14);
+        haze!.put(from.set(x, y, z), at.copy(m.position).add(root.position), big, color, false, turn, age);
+      };
       sparks.forEach((m, i) => {
         const life = 0.25 + rnd(i, 6) * 0.35;
         m.visible = age < life;
@@ -94,6 +115,7 @@ export function createRamFx(scene: THREE.Scene) {
         m.scale.setScalar(0.1 + rnd(i, 15) * 0.12 + k * 0.28);
         m.position.set(Math.cos(a) * far, 0.12 + k * (0.2 + rnd(i, 16) * 0.4), Math.sin(a) * far);
         (m.material as THREE.MeshBasicMaterial).opacity = 0.4 * (1 - k);
+        if (haze && k < 1) lump(m, k, hit.x, y0 + 0.4, hit.z, 1, 0xb9ae9c, i * 2.4);
       });
       // Out from under the bonnet, wherever the car has got to.
       steam.forEach((m, i) => {
@@ -106,6 +128,7 @@ export function createRamFx(scene: THREE.Scene) {
         m.position.set(x - hit.x, 0.92 + k * 1.3 + groundY(x, z) - y0, z - hit.z);
         m.scale.setScalar(0.06 + k * 0.26);
         (m.material as THREE.MeshBasicMaterial).opacity = 0.42 * (1 - k) * Math.min(1, k * 8);
+        if (haze) lump(m, k, x, 1 + groundY(x, z), z, age > 0.25 ? 0.9 : 0, 0xf4f6f7, i * 1.9);
       });
     },
   };

@@ -3,13 +3,15 @@
  * and laid on the game's own bodies by `humanView.ts`. For the eye only: the rules say where everybody is, and nothing here is
  * read by them or sent to anybody. Without `hosts.balance` (or with --old-walk) everything is drawn as ever.
  */
-import { walkerId, type Frame, type World } from '@ci/sim';
+import { HANDLER, walkerId, type Frame, type World } from '@ci/sim';
+import type { LifeInput } from '../../client/src/render/life';
 import { moves, type Blow, type Mover } from '../../client/src/render/moves';
 
 export type BalanceHost = {
   Clear(): void;
   Forget(who: number): void;
   Hit(who: number, t: number, k: number, dx: number, dz: number, up: number, side: number): void;
+  Startle(who: number, t: number, k: number, dx: number, dz: number): void;
   /** What goes in and comes out is written down at `Step` in Balance.cs. */
   Step(who: number, t: number, from: Float32Array, to: Float32Array): void;
 };
@@ -33,8 +35,52 @@ const LATE = 0.5;
 const SAME = 1e-4;
 
 /** Every shove and every punch that landed, from the rules' own list, so that a copy that missed a few ticks has them too. */
-type Told = { t: number; punch?: { who: string; side: number; oi: number } };
+type Told = { t: number; punch?: { who: string; side: number; oi: number }; yank?: number };
 let told: Told[] = [];
+/** Something loud: where, how loud (1: a shot), how far off it still makes people jump (m), who made it and who it hit. */
+type Bang = { t: number; x: number; z: number; k: number; far: number; by?: string; hit?: string | undefined };
+let bangs: Bang[] = [];
+/** Used to it: people who carry a gun, or work beside them, only blink and duck their heads (share of it). */
+const TRAINED = 0.4;
+/** What one has to hear of it to move at all. */
+const FAINT = 0.12;
+/** Until it is noticed (s), and how fast it gets there (m/s). */
+const [NOTICE, SOUND] = [0.05, 340];
+
+/** What in the rules' list goes bang. Nobody in the horde ducks: there are too many shots, and too many of them. */
+function loud(w: World, e: World['events'][number]): Bang | null {
+  const { t } = e;
+  const spotOf = (oi = 0) => w.officers[oi]?.pos ?? w.officer.pos;
+  if (w.horde) return null;
+  switch (e.type) {
+    case 'shot': {
+      const h = e.hit;
+      const hit = h?.kind === 'driver' ? `suspect:${h.si ?? 0}` : h?.kind === 'civilian' ? h.id : undefined;
+      const by = e.by === 'officer' ? `officer:${e.oi ?? 0}` : `suspect:${e.si ?? 0}`;
+      return { t, x: e.from.x, z: e.from.z, k: 1, far: 26, by, hit };
+    }
+    case 'grab':
+      return e.phase === 'bang' ? { t, ...flat(spotOf(e.oi)), k: 1, far: 26, by: `officer:${e.oi ?? 0}` } : null;
+    case 'door': {
+      const d = e.how === 'kick' || e.how === 'slam' ? w.level.doors?.find((x) => x.id === e.id) : undefined;
+      return d ? { t, ...flat(d.hinge), k: e.how === 'kick' ? 0.8 : 0.5, far: 8 } : null;
+    }
+    case 'crash':
+    case 'rammed':
+      return { t, ...flat(e.pos), k: 0.8, far: 20 };
+    case 'emsBoom':
+      return { t, ...flat(e.at), k: 1.1, far: 60 };
+    default:
+      return null;
+  }
+}
+const flat = (p: { x: number; z: number }) => ({ x: p.x, z: p.z });
+/** A share of a tenth of a second that is his own, the same for both players. */
+const own = (name: string, t: number) => {
+  let n = Math.round(t * 30);
+  for (let i = 0; i < name.length; i++) n = (n * 31 + name.charCodeAt(i)) % 9973;
+  return (n % 97) / 97;
+};
 let heard = -1;
 function listen(w: World): void {
   const now = w.frames[w.frames.length - 1]!.t;
@@ -42,12 +88,18 @@ function listen(w: World): void {
   for (let i = w.events.length - 1; i >= 0; i--) {
     const e = w.events[i]!;
     if (e.t <= heard + SAME) break;
+    const bang = loud(w, e);
+    if (bang) bangs.push(bang);
     if (e.type === 'shove' && e.hit) told.push({ t: e.t });
+    // Torn off the officer's gun he is pushed back like by a shove; and every yank goes through the two of them.
+    if (e.type === 'grab' && e.phase === 'win') told.push({ t: e.t });
+    if (e.type === 'grab' && e.phase === 'yank') told.push({ t: e.t, yank: e.oi ?? 0 });
     if (e.type === 'punch' && e.phase === 'land' && e.hit && e.by === 'officer' && e.target)
       told.push({ t: e.t, punch: { who: e.target === 'driver' ? `suspect:${e.si ?? 0}` : e.target, side: e.hand === 'L' ? -0.1 : 0.1, oi: e.oi ?? 0 } }); // prettier-ignore
   }
   heard = now;
   told = told.filter((x) => x.t > now - LATE);
+  bangs = bangs.filter((x) => x.t > now - LATE);
 }
 
 type Spot = { x: number; z: number; yaw: number; pose?: readonly number[] };
@@ -85,6 +137,8 @@ export function weigh(world: () => World | null): void {
     let on = false;
     let blows: Blow[] = [];
     let [vx, vz] = [0, 0];
+    /** How far over his hips lean. */
+    let posed = 0;
     const sleep = () => {
       if (on) host()!.Forget(who);
       on = false;
@@ -122,9 +176,11 @@ export function weigh(world: () => World | null): void {
       now[13] = dead.includes('R') ? 1 : 0;
       for (let i = 0; i < 6; i++) now[14 + i] = pose[6 + i] ?? 0;
       now[20] = pose[0] ?? 1;
+      posed = pose[1] ?? 0;
     };
     /** One tick on. */
-    const tick = (w: World, frame: Frame, name: string | undefined): void => {
+    const tick = (w: World, frame: Frame, f: LifeInput): void => {
+      const name = f.who;
       const t = frame.t;
       const dt = t - at;
       [a, b] = [b, a];
@@ -138,6 +194,15 @@ export function weigh(world: () => World | null): void {
       for (const e of told) {
         if (e.t <= at + SAME || e.t > t + SAME) continue;
         const p = e.punch;
+        if (e.yank !== undefined) {
+          const his = name === 'suspect:0';
+          const o = e.yank ? frame.others?.[e.yank - 1] : frame.officer;
+          const d = frame.driver.pos;
+          if (!o || (!his && name !== `officer:${e.yank}`)) continue;
+          const l = Math.hypot(d.x - o.pos.x, d.z - o.pos.z) || 1;
+          blows.push({ t: e.t, k: his ? 0.4 : 0.3, dx: (d.x - o.pos.x) / l, dz: (d.z - o.pos.z) / l, up: 1, side: 0 }); // prettier-ignore
+          continue;
+        }
         if (!p && thrown > PUSHED) blows.push({ t: e.t, k: 0, dx: 0, dz: 0, up: 1, side: 0 });
         if (p && p.who === name) {
           // Told by the picture as well (`jolt`): the rules' own word counts.
@@ -147,6 +212,20 @@ export function weigh(world: () => World | null): void {
           const l = Math.hypot(dx, dz) || 1;
           blows.push({ t: e.t, k: 1.3, dx: dx / l, dz: dz / l, up: 1.5, side: p.side });
         }
+      }
+      const starts: number[][] = [];
+      // Somebody on the ground, or folded over, has nowhere left to duck to.
+      const upright = f.tased === undefined && now[20]! > 0.3 && Math.abs(posed) < 0.3;
+      for (const e of bangs) {
+        if (e.t <= at + SAME || e.t > t + SAME || !upright || !name || name === e.by || name === e.hit) continue;
+        const [dx, dz] = [now[0]! - e.x, now[1]! - e.z];
+        const d = Math.hypot(dx, dz);
+        const calm = name.startsWith('officer:') || name === HANDLER ? TRAINED : 1;
+        const k = d < e.far ? e.k * calm * (1 - 0.8 * (d / e.far)) * (0.85 + 0.3 * own(name, e.t + 1)) : 0;
+        if (k < FAINT) continue;
+        const l = d || 1;
+        starts.push([e.t + NOTICE + d / SOUND + own(name, e.t) * 0.09, k, dx / l, dz / l]);
+        until = Math.max(until, e.t + AWAKE_S);
       }
       for (const x of blows) until = Math.max(until, x.t + AWAKE_S);
       const hurt = (now[4] && (now[8] || now[9])) || now[12] || now[13] || now[10] || now[20]! < 0.85;
@@ -159,6 +238,7 @@ export function weigh(world: () => World | null): void {
         on = true;
         for (const x of blows) host()!.Hit(who, x.t, x.k, x.dx, x.dz, x.up, x.side);
         blows = [];
+        for (const [s, k, dx, dz] of starts) host()!.Startle(who, s!, k!, dx!, dz!);
         host()!.Step(who, t, now, b);
       }
       was.set(now);
@@ -183,6 +263,7 @@ export function weigh(world: () => World | null): void {
           host()!.Clear();
           last.clear();
           told = [];
+          bangs = [];
           heard = f.t - LATE;
         }
         listen(w);
@@ -200,7 +281,7 @@ export function weigh(world: () => World | null): void {
           while (i > 0 && frames[i - 1]!.t > at + SAME) i--;
           for (; i < frames.length && at < f.t - SAME; i++) {
             fill(w, frames[i]!, f, pose, g);
-            tick(w, frames[i]!, f.who);
+            tick(w, frames[i]!, f);
           }
         }
         if (!on) return null;

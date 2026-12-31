@@ -1,3 +1,5 @@
+import { viewPass } from './viewPass';
+const microFX = viewPass('microFX', 512);
 import * as THREE from 'three';
 import { elsewhere } from './elsewhere';
 import { groundY, layOnHill } from './terrain';
@@ -58,10 +60,14 @@ export function createSkidMarks(parent: THREE.Object3D, mud = false) {
   function strip(a: { x: number; z: number }, b: { x: number; z: number }, wide = 1, over = 0.04): void {
     const dx = b.x - a.x;
     const dz = b.z - a.z;
-    const len = Math.hypot(dx, dz);
+    if (microFX) {
+      microFX.data.set([a.x, a.z, b.x, b.z, MAX_SEG]);
+      microFX.run(2, 5, 4);
+    }
+    const len = microFX?.data[0] ?? Math.hypot(dx, dz);
     if (len < 0.02 || len > MAX_SEG) return;
-    q.setFromAxisAngle(up, Math.atan2(dx, dz));
-    pos.set((a.x + b.x) / 2, Y, (a.z + b.z) / 2);
+    q.setFromAxisAngle(up, microFX?.data[1] ?? Math.atan2(dx, dz));
+    pos.set(microFX?.data[2] ?? (a.x + b.x) / 2, Y, microFX?.data[3] ?? (a.z + b.z) / 2);
     pos.y += groundY(pos.x, pos.z);
     layOnHill(q, pos.x, pos.z);
     scale.set(wide, 1, len + over);

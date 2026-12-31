@@ -1,3 +1,4 @@
+import { viewmodelPass as native } from './handMotion';
 import * as THREE from 'three';
 
 /**
@@ -11,6 +12,16 @@ export const LEAVE_S = 0.12;
 
 /** How big a thing is `s` seconds after it was taken, or let go. It is held about the middle of the fist, so it grows in the fist. */
 export const taken = (s: number, leaving: boolean): number => {
+  if (native) {
+    const b = native.data;
+    b[0] = s;
+    b[1] = +leaving;
+    b[2] = TAKE_S;
+    b[3] = LEAVE_S;
+    b[4] = TURN_S;
+    native.run(2, 5, 1);
+    return b[0];
+  }
   const k = Math.min(1, Math.max(0, s / (leaving ? LEAVE_S : TAKE_S)));
   const e = k * k * (3 - 2 * k);
   return leaving ? Math.max(0.001, 1 - e) : 0.2 + 0.8 * e;
@@ -19,6 +30,16 @@ export const taken = (s: number, leaving: boolean): number => {
 /** How long a thing takes to turn over to a new way of being held (seconds), and how far it is after `s`. */
 export const TURN_S = 0.3;
 export const turned = (s: number): number => {
+  if (native) {
+    const b = native.data;
+    b[0] = s;
+    b[1] = 2;
+    b[2] = TAKE_S;
+    b[3] = LEAVE_S;
+    b[4] = TURN_S;
+    native.run(2, 5, 1);
+    return b[0];
+  }
   const k = Math.min(1, Math.max(0, s / TURN_S));
   return k * k * (3 - 2 * k);
 };
@@ -77,6 +98,29 @@ export function createSwing(node: THREE.Object3D) {
     _at.copy(node.position).applyMatrix4(hand.matrixWorld);
     const dt = last === undefined ? -1 : t - last;
     last = t;
+    if (native) {
+      const b = native.data;
+      b[0] = dt;
+      b[1] = was.x;
+      b[2] = was.z;
+      b[3] = _at.x;
+      b[4] = _at.z;
+      b[5] = bob.x;
+      b[6] = bob.y;
+      b[7] = speed.x;
+      b[8] = speed.y;
+      b[9] = was.distanceTo(_at);
+      b[10] = by?.away?.x ?? 0;
+      b[11] = by?.away?.z ?? 0;
+      native.run(3, 12, 6);
+      bob.set(b[0], b[1]);
+      speed.set(b[2], b[3]);
+      was.copy(_at);
+      _up.set(b[4], 1, b[5]).normalize();
+      hangs(hand, rest, _up, by?.forward, node.quaternion);
+      node.quaternion.premultiply(hand.getWorldQuaternion(_q).invert());
+      return;
+    }
     if (dt < 0 || dt > 0.5 || was.distanceTo(_at) > 0.6) {
       bob.set(_at.x, _at.z);
       speed.set(0, 0);

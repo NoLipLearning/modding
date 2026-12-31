@@ -5,9 +5,10 @@
  * Writes seed12-0300.png and so on, and seed12.json: what was happening and what everything ended at (`hash`).
  * The number is the tick: how many times the rules have run. `--gun` is `Player.gun`.
  * `--clean` leaves the words off the picture.
+ * --visual-audit checks painted frames and saves warnings. --audit-lead 8 shortens the sample window.
  */
 /* global window, document, Buffer, URL */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import { openStill } from '../motion/browser.mjs';
@@ -18,8 +19,10 @@ const opt = (k, d) => (args.includes(`--${k}`) ? args[args.indexOf(`--${k}`) + 1
 const seed = Number(opt('seed', 12));
 const at = opt('at', '300,700,1500,1750').split(',').map(Number);
 const clean = args.includes('--clean');
+const onFoot = args.includes('--audit-on-foot');
+if (onFoot && !args.includes('--visual-audit')) throw Error('Use --audit-on-foot with --visual-audit');
 const gun = args.includes('--gun');
-const name = `seed${seed}${gun ? '-gun' : ''}${clean ? '-clean' : ''}`;
+const name = `${onFoot ? 'foot-' : ''}seed${seed}${gun ? '-gun' : ''}${clean ? '-clean' : ''}`;
 const out = opt('out', 'compare-out');
 mkdirSync(out, { recursive: true });
 
@@ -41,11 +44,12 @@ const { browser, page, errors } = await openStill(base, undefined, {
 page.setDefaultTimeout(120000);
 await page.evaluate(() => (window.__ci.blind(true), window.__tick(50)));
 await page.evaluate(
-  async ({ seed, clean, gun, sim }) => {
+  async ({ seed, clean, gun, sim, onFoot }) => {
     const rules = await import(/* @vite-ignore */ sim);
     const ci = window.__ci;
     window.__reseed(7);
-    ci.start({ mission: 'traffic-stop', seed, driverMode: 'random', twists: 'random', time: undefined });
+    ci.start({ mission: 'traffic-stop', seed, driverMode: 'random', twists: 'random', time: undefined,
+      ...(onFoot ? { levelId: 'route9', suspectAt: 'driverStand' } : {}) });
     ci.freeze(true);
     if (clean) {
       const ink = document.getElementById('screen').getContext('2d');
@@ -144,12 +148,18 @@ await page.evaluate(
       };
     };
   },
-  { seed, clean, gun, sim: `/@fs${path('packages/sim/src/index.ts')}` },
+  { seed, clean, gun, onFoot, sim: `/@fs${path('packages/sim/src/index.ts')}` },
 );
 const notes = [];
+// Optional. Inspect only the painted frames, never the blind fast-forward.
+const inspect = args.includes('--visual-audit');
+let samples = 0;
+const auditLog = `${out}/${name}-audit.jsonl`;
+if (inspect) writeFileSync(auditLog, '');
+const photographed = new Set();
 let n = 0;
 /** Pictures painted before each wanted one, so its brightness lags behind the light as it would have by then. */
-const LEAD = 40;
+const LEAD = inspect ? Math.max(6, Math.min(40, Math.floor(Number(opt('audit-lead', 40))) || 40)) : 40;
 for (const stop of at) {
   while (n < stop) {
     const count = Math.min(stop - n, n < stop - LEAD ? Math.min(30, stop - LEAD - n) : 1);
@@ -166,6 +176,19 @@ for (const stop of at) {
       { count, n, paint: n >= stop - LEAD, first: n === stop - LEAD },
     );
     n += count;
+    if (inspect && n > stop - LEAD && (n % 2 === 0 || n === stop)) {
+      const sample = await page.evaluate(() => window.__ci.visualAudit());
+      if (!sample) continue;
+      const fresh = sample.issues.some((x) => !photographed.has([x.subject, x.kind, x.since].join('/')));
+      if (fresh) {
+        for (const x of sample.issues) photographed.add([x.subject, x.kind, x.since].join('/'));
+        const png = await page.evaluate(() => document.getElementById('screen').toDataURL('image/png'));
+        sample.image = `${name}-issue-${sample.tick}.png`;
+        writeFileSync(`${out}/${sample.image}`, Buffer.from(png.split(',')[1], 'base64'));
+      }
+      appendFileSync(auditLog, JSON.stringify(sample) + '\n');
+      samples++;
+    }
   }
   const { png, note } = await page.evaluate(() => ({
     png: document.getElementById('screen').toDataURL('image/png'),
@@ -177,7 +200,10 @@ for (const stop of at) {
   console.log(JSON.stringify(notes.at(-1)));
 }
 writeFileSync(`${out}/${name}.json`, JSON.stringify(notes, null, 1));
+if (inspect) {
+  console.log('Visual audit', samples, 'samples', photographed.size, 'warnings');
+}
 await browser.close();
 await server.close();
 if (errors.length) console.log('page errors:', errors.join(' | '));
-process.exit(errors.length ? 1 : 0);
+process.exit(errors.length || (inspect && !samples) ? 1 : photographed.size ? 2 : 0);

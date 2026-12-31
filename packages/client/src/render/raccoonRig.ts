@@ -1,3 +1,5 @@
+import { viewPass } from './viewPass';
+const animals = viewPass('animals', 4096);
 import * as THREE from 'three';
 import { toonGradient } from './style';
 import { CARRIED, layOut, skinEnds, under, type Floor } from './animalFloor';
@@ -332,7 +334,25 @@ export class Mover {
     this.ph += f0 * dt;
     this.gone += this.speed.x * dt;
     const to = this.at(move, this.t, this.ph);
+    if (animals) {
+      const d = animals.data;
+      d[0] = dt;
+      d[1] = to.length;
+      for (let i = 0; i < to.length; i++) {
+        let j = 2 + 3 * i;
+        d[j] = this.off[i]!.x;
+        d[j + 1] = this.off[i]!.v;
+        d[j + 2] = FADE[i]!;
+      }
+      animals.run(6, 2 + 3 * to.length, 2 + 3 * to.length);
+    }
     const out = to.map((v, i) => {
+      if (animals) {
+        const s = this.off[i]!;
+        s.x = animals.data[2 + 3 * i]!;
+        s.v = animals.data[3 + 3 * i]!;
+        return v + s.x;
+      }
       const s = this.off[i]!;
       const w = FADE[i]!;
       const e = exp(-w * dt);
@@ -376,6 +396,8 @@ export class Mover {
 const MOOD = B.count * 3;
 export const WOUNDS = 5;
 const COLS = MOOD + 1 + WOUNDS;
+/** Read the same world transforms as the raccoon shader without copying them. */
+export const flockTables = new WeakMap<THREE.Object3D, { data: Float32Array; width: number; mood: number }>();
 /** A hole: where on the animal at rest, how far the blood spreads, and when it was made. */
 export type Wound = { p: THREE.Vector3; r: number; at: number };
 export type Drawn = {
@@ -539,6 +561,7 @@ export function createRaccoonFlock(
     mesh.frustumCulled = false;
     mesh.castShadow = mesh.receiveShadow = true;
     mesh.name = 'raccoons';
+    flockTables.set(mesh, { data, width: COLS, mood: MOOD });
     scene.add(mesh);
     return { mesh, g, rows };
   });

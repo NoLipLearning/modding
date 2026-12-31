@@ -256,7 +256,7 @@ function bare(side: number, z: number, { cap, face, hub }: Pieces): THREE.Mesh[]
 function uncap(group: THREE.Object3D, end: number, side: number, p: Pieces): THREE.Group {
   const out = new THREE.Group();
   out.name = 'loose hubcap';
-  const back = new THREE.Mesh(
+  const back: THREE.Mesh = new THREE.Mesh(
     new THREE.CylinderGeometry(p.cap, p.cap, 0.012, 16).rotateZ(Math.PI / 2),
     steel,
   );

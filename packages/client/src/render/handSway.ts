@@ -1,3 +1,4 @@
+import { viewmodelPass as native } from './handMotion';
 /** What the tool in the hand reacts to, each frame. */
 export type SwayIn = {
   /** Where the view points, radians. */
@@ -78,6 +79,50 @@ export function createHandSway(): HandSway {
     nerves: () => shake,
     update(i, dt) {
       if (dt <= 0) return out;
+      if (native) {
+        const b = native.data;
+        b[0] = lastYaw;
+        b[1] = lastPitch;
+        b[2] = lagYaw;
+        b[3] = lagPitch;
+        b[4] = idle;
+        b[5] = low;
+        b[6] = tuck;
+        b[7] = shake;
+        b[8] = sprint;
+        b[9] = clock;
+        b[10] = i.yaw;
+        b[11] = i.pitch;
+        b[12] = i.speed;
+        b[13] = i.wall;
+        b[14] = i.aim;
+        b[15] = +i.busy;
+        b[16] = i.fx;
+        b[17] = dt;
+        native.run(1, 18, 18);
+        lastYaw = b[0];
+        lastPitch = b[1];
+        lagYaw = b[2];
+        lagPitch = b[3];
+        idle = b[4];
+        low = b[5];
+        tuck = b[6];
+        shake = b[7];
+        sprint = b[8];
+        clock = b[9];
+        return (out = {
+          x: b[10],
+          y: b[11],
+          z: b[12],
+          pitch: b[13],
+          yaw: b[14],
+          roll: b[15],
+          lagYaw: b[16],
+          lagPitch: b[17],
+          tuck,
+          low,
+        });
+      }
       clock += dt;
       const fx = clamp(i.fx, 0, 1);
       // Lag: the tool trails a turn, then catches up.

@@ -26,6 +26,10 @@ namespace PaidLeave
         const float Reels = 1.5f, Wide = 0.2f, Sway = 8.4f;
 
         struct Hinge { public float a, v; }
+        /// A bang: how long he stays ducked (s), at the least and on top of it for the loudest, and how much less the next one does.
+        const float Ducks = 0.14f, Longer = 0.34f, Used = 0.62f;
+
+        struct Bang { public double t; public float k, x, z; }
         struct Blow { public double t; public float k, x, z, up, side; }
         sealed class Man
         {
@@ -45,7 +49,12 @@ namespace PaidLeave
             /// Was he on the ground, and is he getting up from it?
             public bool low;
             public Hinge pitch, yawS, roll, nod, look, tip, lx, lz, rx, rz, sink, hip;
+            /// Ducked away from a bang: how far (0 to 1), how far he wants to, for how long yet, which way is away from it,
+            /// and how many he has heard lately.
+            public Hinge duck;
+            public float scare, hold, ax, az, heard;
             public readonly List<Blow> blows = new();
+            public readonly List<Bang> bangs = new();
         }
         readonly Dictionary<int, Man> men = new();
 
@@ -57,6 +66,12 @@ namespace PaidLeave
             if (!men.TryGetValue(who, out var m)) return;
             foreach (var b in m.blows) if (b.t == t && b.k == k) return;
             m.blows.Add(new Blow { t = t, k = k, x = dx, z = dz, up = up, side = side });
+        }
+
+        /// He hears a bang at `t` (the time it takes to reach him and to be noticed is in there). `dx`, `dz`: the way from it to him.
+        public void Startle(int who, double t, float k, float dx, float dz)
+        {
+            if (men.TryGetValue(who, out var m)) m.bangs.Add(new Bang { t = t, k = k, x = dx, z = dz });
         }
 
         /// A muscle: pulls towards `to` with the strength `w` (1/s) and the damping `z`.
@@ -107,6 +122,31 @@ namespace PaidLeave
             (o[9], o[10], o[11]) = (m.lx.a, m.lz.a, -0.8f * MathF.Max(0, -m.lx.a) - 0.5f * m.out_ * Free(f, 0) * (1 - f[10]) - 0.75f * f[10] * MathF.Min(0, f[16]));
             (o[12], o[13], o[14]) = (m.rx.a, -m.rz.a, -0.8f * MathF.Max(0, -m.rx.a) - 0.5f * m.out_ * Free(f, 1) * (1 - f[10]) - 0.75f * f[10] * MathF.Min(0, f[19]));
             o[15] = m.hip.a;
+            Ducked(m, f, o);
+        }
+
+        /// Away from the noise, chin down, shoulder first, and the arm on that side over his head. What he was doing stays under it.
+        static void Ducked(Man m, float[] f, float[] o)
+        {
+            var s = m.duck.a;
+            if (MathF.Abs(s) < 1e-4f) return;
+            float sin = MathF.Sin(m.yaw), cos = MathF.Cos(m.yaw);
+            float ahead = m.ax * sin + m.az * cos, left = m.ax * cos - m.az * sin;
+            o[2] += (f[3] > 0 ? 0.11f : 0) * s;
+            o[3] += (0.2f + 0.2f * ahead) * s;
+            o[4] += 0.4f * left * s;
+            o[5] -= 0.2f * left * s;
+            o[6] += 0.34f * s;
+            o[7] += 0.3f * left * s;
+            o[8] -= 0.14f * left * s;
+            for (var i = 0; i < 2; i++)
+            {
+                var side = i == 0 ? 1 : -1;
+                var up = MathF.Max(0, s) * (f[11] > 0 ? 0 : Free(f, i)) * (1 - f[12 + i]) * (0.62f - 0.38f * side * left);
+                o[9 + i * 3] -= 1.5f * up;
+                o[10 + i * 3] += 0.3f * side * up;
+                o[11 + i * 3] -= 1.7f * up;
+            }
         }
 
         /// Off the ground: he heaves himself up with his head hanging, comes up too far, and has to find his feet.
@@ -174,6 +214,23 @@ namespace PaidLeave
                 m.limp = MathF.Min(m.limp, 1 - 0.55f * MathF.Min(1, b.k));
                 if (b.up < 0.3f) m.sink.v += b.k * 0.9f;
             }
+
+            for (var i = m.bangs.Count - 1; i >= 0; i--)
+            {
+                var b = m.bangs[i];
+                if (t < b.t - 1e-6) continue;
+                m.bangs.RemoveAt(i);
+                // The first one gets him. By the tenth he is only keeping his head down.
+                var k = b.k * MathF.Max(0.25f, MathF.Pow(Used, m.heard));
+                m.heard += 1;
+                if (k < m.scare * 0.5f && m.hold > 0) { m.hold = MathF.Max(m.hold, Ducks); continue; }
+                (m.scare, m.hold, m.ax, m.az) = (k, Ducks + Longer * k, b.x, b.z);
+            }
+            m.heard = MathF.Max(0, m.heard - 0.4f * Dt);
+            m.hold -= Dt;
+            var low = m.hold > 0 ? m.scare : 0;
+            // Down in a tenth of a second, up again when he dares.
+            Pull(ref m.duck, low, low > m.duck.a ? 27 : 5.5f, 0.78f, 0, 1.1f);
 
             // Moved by a shove: he is not there yet, he is on his way there.
             var far = MathF.Sqrt(dx * dx + dz * dz);

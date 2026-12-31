@@ -17,7 +17,7 @@ namespace PaidLeave
         /// to live and colour; for a drop how fat, seconds until it hits something, and 1 for spray.
         public const int PuffNumbers = 12, DropNumbers = 9;
         /// The shapes, as BillowsUnity makes them.
-        public const int Cloud = 0, Lick = 1, Ball = 2, Shapes = 3;
+        public const int Cloud = 0, Lick = 1, Ball = 2, Torn = 3, Shapes = 4;
 
         /// One lump as the shader takes it: three rows of where it lies, its colour and what it is (0 smoke, 1 fire, 2 water),
         /// then its seed, its age and how much a fire below lights it.
@@ -48,11 +48,15 @@ namespace PaidLeave
         /// Every water that goes through a fire in this picture; `wetFrom` on is what the next fires stand in.
         Cut[] wets = new Cut[64], now = new Cut[64];
         int wet, wetFrom;
-        public readonly Lump[][] Lumps = { new Lump[256], new Lump[256], new Lump[256] };
+        public readonly Lump[][] Lumps = { new Lump[256], new Lump[256], new Lump[256], new Lump[256] };
         public readonly int[] Many = new int[Shapes];
 
         /// `place`: what stands fast here is known there.
-        public Billows(Flecks place) => this.place = place;
+        public Billows(Flecks place) => (this.place, Gobs) = (place, new Gobs(place));
+        /// The torn lumps lie among the rest here only to be drawn with it: solid, in hard steps of light, as the water is.
+        public readonly Gobs Gobs;
+        bool gobsSeen;
+        public void SeenGobs() => gobsSeen = true;
 
         public int Smoke(int max) { pools.Add(new Pool { puffs = new Puff[max] }); return pools.Count - 1; }
         public int Water(int max) { pools.Add(new Pool { drops = new Drop[max] }); return pools.Count - 1; }
@@ -207,6 +211,67 @@ namespace PaidLeave
             return p.many;
         }
 
+        // ---- Clouds that are worked out from the time alone (render/boomFx.ts, crashFx.ts), so a replay can jump about in them ----
+
+        /// Numbers in one lump as bridge/billows.ts sends it: where it comes from and where it would be if nothing stood in the way, its
+        /// size, its colour, 1 if it is fire, which way it is turned, and how old it is.
+        public const int HazeNumbers = 13;
+        struct Haze { public Vector3 at, color; public float r, turn, age, flat; public bool hot; }
+        readonly List<Haze> hazes = new();
+
+        /// One lump of this picture. It cannot get through a wall: it goes along it, and under a ceiling it spreads.
+        public void Lie(ReadOnlySpan<float> f)
+        {
+            Vector3 from = new(f[0], f[1], f[2]), to = new(f[3], f[4], f[5]);
+            var h = new Haze { at = to, r = f[6], color = new(f[7], f[8], f[9]), hot = f[10] > 0, turn = f[11], age = f[12] };
+            // Something that blew up inside a wall is left as it is: there is no saying which side it belongs to.
+            if (!place.Within(from))
+            {
+                h.at = from;
+                for (var i = 0; i < 4; i++)
+                {
+                    if (!place.StoppedFar(h.at, to, out var hit, out var n)) { h.at = to; break; }
+                    h.at = hit + n * 0.01f;
+                    var on = to - hit;
+                    var into = Vector3.Dot(on, n);
+                    on -= n * into;
+                    if (n.Y < -0.5f) (on, h.flat) = (on + new Vector3(MathF.Cos(h.turn), 0, MathF.Sin(h.turn)) * MathF.Min(2.5f, -into * 0.5f), MathF.Min(1, -into));
+                    to = h.at + on;
+                }
+                // Held off by about half its size, but not so far that it gets into the next thing.
+                for (var i = 0; i < 2; i++)
+                {
+                    var off = place.Held(h.at, h.r * 0.5f);
+                    if (off == Vector3.Zero) break;
+                    h.at = place.StoppedFar(h.at, h.at + off, out var hit, out var n) ? hit + n * 0.01f : h.at + off;
+                }
+            }
+            hazes.Add(h);
+        }
+
+        void Show(in Haze a, Vector3 eye)
+        {
+            var r = a.r * MathF.Min(1, MathF.Max(0, Vector3.Distance(a.at, eye) - 1.3f) / (a.r * 2.4f + 0.3f));
+            if (r < 0.002f) return;
+            var q = Quaternion.CreateFromAxisAngle(Vector3.UnitY, a.turn + a.age * 0.25f);
+            var size = new Vector3(1 + 0.2f * a.flat, 0.86f - 0.3f * a.flat, 1 + 0.2f * a.flat) * r;
+            Put(Cloud, a.at, Vector3.Transform(Vector3.UnitX, q) * size, Vector3.Transform(Vector3.UnitY, q) * size, Vector3.Transform(Vector3.UnitZ, q) * size, a.color, a.hot ? 1 : 0, a.turn % 6.28f, a.age, a.hot ? 0 : Heat(a.at));
+        }
+
+        /// How much the fires of this picture light smoke that hangs there.
+        float Heat(Vector3 at)
+        {
+            var heat = 0f;
+            foreach (var w in warm)
+            {
+                float x = at.X - w.X, y = at.Y - w.Y, z = at.Z - w.Z, far = x * x + z * z + y * y * 0.4f, wide = w.W * 2.6f + 0.6f;
+                if (far < wide * wide) heat = MathF.Max(heat, 1 - MathF.Sqrt(far) / wide);
+            }
+            return heat;
+        }
+        /// For the checks: where they lie in this picture.
+        public List<Vector4> Lying() => hazes.ConvertAll(h => new Vector4(h.at, h.r));
+
         // ---- One picture ----
 
         /// This pool is in the picture; what nobody calls in is not drawn (its room may be hidden).
@@ -234,13 +299,18 @@ namespace PaidLeave
             wet = wetFrom = 0;
             if (muzzlesSeen) for (var i = 0; i < muzzles.Count; i++) { var m = muzzles[i]; Blast(m); m.shown = true; muzzles[i] = m; }
             muzzlesSeen = false;
+            if (gobsSeen) for (var i = 0; i < Gobs.Count; i++) if (Gobs.Lies(i, out var at, out var x, out var y, out var z, out var color)) Put(Torn, at, x, y, z, color, 2, 0, 0, 0);
+            gobsSeen = false;
+            foreach (var h in hazes) if (h.hot) warm.Add(new(h.at, h.r));
+            foreach (var h in hazes) Show(h, eye);
+            hazes.Clear();
             foreach (var p in pools)
             {
                 if (!p.seen) continue;
                 p.seen = false;
                 for (var i = 0; i < p.many; i++) if (p.puffs != null) Show(p.puffs[i], p.left, eye); else Show(p.drops[i], p.left, eye);
             }
-            return Many[Cloud] + Many[Lick] + Many[Ball];
+            return Many[Cloud] + Many[Lick] + Many[Ball] + Many[Torn];
         }
 
         void Put(int shape, Vector3 at, Vector3 x, Vector3 y, Vector3 z, Vector3 color, float what, float seed, float age, float heat)
@@ -267,13 +337,7 @@ namespace PaidLeave
             var q = Quaternion.CreateFromAxisAngle(new Vector3(MathF.Cos(a.side), 0, MathF.Sin(a.side)), roll) * Quaternion.CreateFromAxisAngle(Vector3.UnitY, a.r1 * 97 + age * 0.25f);
             // Pressed flat under a ceiling.
             var size = new Vector3(1 + 0.2f * a.flat, 0.86f - 0.3f * a.flat, 1 + 0.2f * a.flat) * r;
-            var heat = 0f;
-            foreach (var w in warm)
-            {
-                float x = at.X - w.X, y = at.Y - w.Y, z = at.Z - w.Z, far = x * x + z * z + y * y * 0.4f, wide = w.W * 2.6f + 0.6f;
-                if (far < wide * wide) heat = MathF.Max(heat, 1 - MathF.Sqrt(far) / wide);
-            }
-            Put(Cloud, at, Vector3.Transform(Vector3.UnitX, q) * size, Vector3.Transform(Vector3.UnitY, q) * size, Vector3.Transform(Vector3.UnitZ, q) * size, a.color, 0, a.side % 6.28f, age, heat);
+            Put(Cloud, at, Vector3.Transform(Vector3.UnitX, q) * size, Vector3.Transform(Vector3.UnitY, q) * size, Vector3.Transform(Vector3.UnitZ, q) * size, a.color, 0, a.side % 6.28f, age, Heat(at));
         }
 
         void Show(in Drop a, float left, Vector3 eye)

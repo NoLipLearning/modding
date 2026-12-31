@@ -597,6 +597,7 @@ export class Film extends Art {
   declare src: string;
   declare preload: string;
   declare loop: boolean;
+  declare muted: boolean;
   /** Another one for every file it is given: Unity opens a player for each. */
   roll = 0;
   playing = false;

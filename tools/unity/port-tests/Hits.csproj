@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Scripts>../../../packages/unity/Assets/Scripts</Scripts>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="HitTest.cs;$(Scripts)/PelletTrails.cs;$(Scripts)/HitSurfaces.cs;$(Scripts)/CarPanes.cs;$(Scripts)/WaterGrid.cs" />
+  </ItemGroup>
+</Project>

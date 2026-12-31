@@ -180,7 +180,8 @@ export function draw(now: number, dt: number, k: number): number {
   const v = views!;
   clock.now = now;
   const n = w.frames.length;
-  const f = n >= 2 ? frameAt(w.frames, w.frames[n - 2]!.t + k * DT) : w.frames[n - 1]!;
+  const f = n >= 2 ? frameAt(w.frames, w.frames[n - 2]!.t + k * DT) : w.frames[n - 1];
+  if (!f) return 0;
   const r = rig.update(f.officer, dt, 1, rideOf(f, f.officer));
   v.camera.position.set(r.pos.x, r.pos.y, r.pos.z);
   v.camera.quaternion.set(...r.quat);
@@ -333,7 +334,7 @@ type WithShape = { _shape?: Shaped };
 type WithPaint = { _paint?: Painted };
 /** Numbers a shape is made of: they tell the shapes they are in when they change. */
 type Told = { _in?: Shaped[] };
-const pictures = new WeakMap<THREE.Source, { id: number; v: number }>();
+const pictures = new WeakMap<THREE.Texture["source"], { id: number; v: number }>();
 let ids = 0;
 
 /** Plain numbers of an attribute, however it is packed. */
@@ -458,7 +459,7 @@ function picture(t: THREE.Texture): number {
 let told = 0;
 let shown = 0;
 
-type AnyMat = THREE.MeshToonMaterial & { size?: number; sizeAttenuation?: boolean; rotation?: number };
+type AnyMat = THREE.MeshToonMaterial & { flatShading?: boolean; size?: number; sizeAttenuation?: boolean; rotation?: number };
 let bodyLight = { value: 0 };
 /** How a picture is laid on a surface: repeated, moved, turned. */
 function laid(t: THREE.Texture | null): number[] {

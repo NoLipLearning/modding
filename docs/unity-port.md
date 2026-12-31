@@ -406,6 +406,11 @@ is (`cuffProg`) and how it ends; the drawing in the browser stays as it was.
 - In Unity: `tools/unity/stories/cuff.js`. The `GRIP` line leaves the first 20 pictures out of its average and tells their worst apart.
 - The bracelets themselves (`client/src/render/cuffKit.ts`) are drawn the same everywhere: a ring round the wrist, four links, and until the second is
   on it dangles from the first.
+- **The fight over the gun** (`Assets/Scripts/Tug.cs`, same door; `bridge/tug.ts`): the gun is a weight between two pairs of hands. His fists close on it, his
+  yanks and the officer's pulls throw it about, and both bodies hang on it. The rules still say who is ahead (`world.grab.bar`) and who gets it. Worked out once
+  a tick from the rules' own events: `packages/unity/test/tug.test.ts`. A taser is fought over the same way. In Unity: `tools/unity/stories/tug.js` with
+  `{what:'gun'}` or `'taser'`; the `TUG` part of the `GRIP` line says what it cost.
+- Things people only hold (phones, bottles, knives, long guns) stay in TypeScript: `grips.ts` already closes jointed fingers round each of them.
 - For the clipping pass over everything: the list at the end of "Weight" below.
 
 # Weight (C#)
@@ -420,6 +425,9 @@ tick; the browser draws him there at once. Here his body has to get there: the f
 - Everybody is worked out once a tick from the call's film (`world.frames`), and a picture shows what is between two ticks. Shoves and punches come from
   the rules' own events. So both players see the same stagger at any picture speed: `packages/unity/test/balance.test.ts`. (The film carries a shove
   out at 7 m/s, `sim/src/shown.ts`: whoever looks for a sudden jump finds none. That is why people slid instead of staggering in the first build.)
+- Ducking (`Startle`): a shot, a kicked or slammed door, a crash or the ambulance going up makes everybody in earshot duck away from it, whoever they are; officers
+  and the dog handler less. Nearer is sooner and deeper, and a second bang soon after moves them less. It lies on top of the rules' own reactions
+  (`sim/src/jolts.ts`), which play the same whatever the direction and leave some people out. Not in the horde. In Unity: `stories/tug.js` with `{what:'bang'}`.
 - Whoever only stands or strolls is not worked out at all; he wakes when hit, limping, reeling, turning or changing speed at once.
 - `--old-walk` draws it as the browser does, to compare. The `BALANCE` line in the log says what it cost.
 - Not in here: falls and loose bodies (`Limp.cs`), tasers, animals.
@@ -430,4 +438,5 @@ tick; the browser draws him there at once. Here his body has to get there: the f
 Left for the one clipping pass over everything (Eric, Dec 28: build the rest of the C# first): his head and near hand fill the lens for a moment
 when he fights the cuffs on the ground; his own two hands overlap there; his cuffed hands pass through each other behind his back; the right
 sleeve is a big plain shape at the side for a moment while he kneels; the glove goes a little through his palm;
-his right hand goes through the open patrol car door when he is shoved beside it (before this too).
+his right hand goes through the open patrol car door when he is shoved beside it (before this too); in the fight over the gun his nose fills the lens for a moment as he grabs it, and his left forearm
+lies across his chin.

@@ -1,6 +1,6 @@
 import type * as THREE from 'three';
 import type { Piece } from '@ci/shared';
-import type { Frame, Skeleton } from '@ci/sim';
+import type { Frame, LimpBody, Skeleton } from '@ci/sim';
 import type { Batch } from './batch';
 import type { Chips } from './chips';
 import type { Seat } from './fireKit';
@@ -13,12 +13,16 @@ export type Sits = { heave: number; pitch: number; roll: number };
 
 /**
  * Things that something other than the rules' own physics may move, for the eye only: the Unity version lends its
- * physics to a body that was shot in the leg, the gun it dropped and what stood on the table (packages/unity/bridge/limp.ts).
+ * physics to a body that was shot in the leg or hit by a car, the gun it dropped and what stood on the table (packages/unity/bridge/limp.ts).
  * There is still one body: it is told here how it lies, instead of by the rules. In a browser nothing is set.
  */
 export const elsewhere: {
   /** Suspect `i`'s body in this picture, or null: as the rules have it. */
   body?: (i: number, f: Frame) => Skeleton | null;
+  /** Anybody else's limp body in this picture, by the name the rules have for them, or null: as it is in `body`. */
+  limp?: (who: string, f: Frame, body: LimpBody) => LimpBody | null;
+  /** Every picture, also when nobody in it lies about. */
+  picture?: (f: Frame, camera: THREE.PerspectiveCamera) => void;
   /** The dropped weapon in this picture, or null: where it lies. */
   gun?: (f: Frame) => { p: THREE.Vector3; q: THREE.Quaternion } | null;
   /** A piece of furniture that can be knocked: what it is made of goes in here. */
@@ -57,6 +61,53 @@ export const elsewhere: {
   bits?: Chips;
   /** Smoke, thrown water and flames, in place of the lumps here (packages/unity/bridge/billows.ts). */
   puffs?: (max: number) => Puffs;
+  /**
+   * Smoke and fire that are worked out from the time alone (an ambulance that blew up, a car in a front), so the video can jump about in
+   * them. Said anew for every picture, in the world's numbers: where a lump comes from, where it is if nothing stands in its way, its size.
+   */
+  haze?: () => {
+    mesh: THREE.Object3D;
+    start(): void;
+    /** `hot`: fire, which glows by itself. `turn`: which way round it is, and which way it goes when a ceiling stops it. */
+    put(from: THREE.Vector3Like, at: THREE.Vector3Like, r: number, color: number, hot: boolean, turn: number, age: number): void; // prettier-ignore
+  };
+  /** Where things land that are thrown from round about `at`: seven numbers each, place, speed and how high it lies. */
+  flights?: (
+    at: { x: number; z: number },
+    thrown: Float32Array,
+  ) => {
+    /** Thing `i`, `age` seconds after: puts it in `to` and says for how long it has flown. */
+    place(i: number, age: number, to: THREE.Vector3): number;
+    /** When it came down for good (s). */
+    down(i: number): number;
+  };
+  /** Pepper spray and powder in the air, in place of the dots here. `seed`: the same for everybody who sees this burst. */
+  mist?: () => {
+    burst(seed: number, nozzle: THREE.Vector3Like, eye: THREE.Vector3Like, dir: THREE.Vector3Like, range: number, cone: number, color: number, thick: number, powder: boolean): void; // prettier-ignore
+    update(dt: number): void;
+    clear(): void;
+  };
+  /** The rain, in place of the lines here: something to hang in the scene, seen while it rains. */
+  rain?: () => THREE.Object3D;
+  /** Torn lumps of flesh (lumps.ts), in place of those here; the streaks on the walls stay here. */
+  gobs?: (max: number) => {
+    mesh: THREE.Object3D;
+    /** Lump `i`: place, speed, turned, spinning, size, colour (three numbers each), and whether it would stick to a wall. */
+    throw(i: number, n: readonly number[], sticky: boolean): void;
+    /**
+     * Time goes on, for all of them or to the end for `one`. `wall`: it hit one there, going `into` it, and would stick: where the wall
+     * really is, or null. `slid`: it is that far down now.
+     */
+    step(
+      dt: number,
+      wall: (i: number, p: THREE.Vector3, into: THREE.Vector3) => { x: number; z: number } | null,
+      slid: (i: number, y: number) => void,
+      one?: number,
+    ): void;
+    clear(): void;
+  };
+  /** How much of a straight way is free, from 0 to 1. */
+  free?: (a: THREE.Vector3Like, b: THREE.Vector3Like) => number;
   drops?: (
     max: number,
     landed: (x: number, y: number, z: number, r: number) => void,
