@@ -11,7 +11,7 @@ namespace PaidLeave
     /// Without it, or with --old-sculpt, TypeScript makes them as in a browser.
     public sealed class SculptHost
     {
-        readonly Shapes shapes = new();
+        readonly Sculpting.Shapes shapes = new();
         readonly Dictionary<string, Variant> variants = new();
         string lastLook;
         Look look;
@@ -138,7 +138,7 @@ namespace PaidLeave
                     p.Mesh(mesh);
                     if (seg.kind == Segment.Kind.Knee)
                     {
-                        var (bones, weights) = Shapes.Ankle(mesh.position, seg.side, n[1], n[0]);
+                        var (bones, weights) = Sculpting.Shapes.Ankle(mesh.position, seg.side, n[1], n[0]);
                         p.List("bones", bones).List("weights", weights);
                     }
                     if (flow) p.List("mask", Sculpting.Dress.Mask(mesh.slots));
