@@ -1,12 +1,18 @@
 # Paid Leave PD · C# port checklist
 
-**Job 2 · comparison reports · 30 December 2026**
+### A1 · water buffers
+
+930 frames passed numeric comparisons. Needs Unity check for material edges, lens shading and live hookup. Airborne water remains on the existing Billows path pending Claude. No defaults changed.
+
+- Next up is A2, bullet impacts.
+
+### Job 2 comparison reports
 
 [Run the comparison](../packages/native-sim/README.md#job-2-comparison) on a recorded tape. The command stages the frozen Job 1 rules and compares the hybrid candidate tick by tick. It writes HTML and JSON, with optional paired PNGs supplied by the tester.
 
 - On traffic-stop, seeds 1, 7 and 11 passed 30 hybrid ticks each. A deliberate yaw change was identified at tick 3 with both values. The native probe still relies on Node for unported state and both hashes. Full RNG order remains unverified.
 - No new gameplay ports or switches. Totals remain unchanged. **Needs Unity check** for paired captures, co-op and performance in the player.
-- Next is **A1, water**. Refresh Claude branches first. Leave Billows and Flecks untouched and skip any overlapping work.
+
 
 ### Job 1 baseline
 
@@ -27,7 +33,7 @@ The three optional hosts share Game.cs. With no flags these three systems use th
 - Lint flagged the existing mutable declaration in raccoonRig.ts and reference directive in bridge/ui/body.ts. Preserve both. See the draft PR for suite results and outstanding checks.
 - Retain the three opt-ins until the comparisons and Eric's Editor review pass.
 
-Of **765 files**, **706 still need work or verification**. This includes 104 with partial C# evidence and 21 on hold. The other 59 need no direct C# port. These are source counts, not a percentage of effort. Bridge and client rows can describe different parts of one feature.
+Of **765 files**, **706 still need work or verification**. This includes 107 with partial C# evidence and 21 on hold. The other 59 need no direct C# port. These are source counts, not a percentage of effort. Bridge and client rows can describe different parts of one feature.
 
 ## How to resume
 
@@ -50,9 +56,9 @@ Of **765 files**, **706 still need work or verification**. This includes 104 wit
 | `packages/sim` | 237 | 207 | 21 | 0 | 0 | 5 | 4 |
 | `packages/shared` | 26 | 24 | 1 | 0 | 0 | 0 | 1 |
 | `packages/director` | 11 | 10 | 0 | 0 | 0 | 0 | 1 |
-| `packages/client` | 444 | 332 | 60 | 0 | 0 | 9 | 43 |
+| `packages/client` | 444 | 329 | 63 | 0 | 0 | 9 | 43 |
 | `packages/unity/bridge` | 47 | 8 | 22 | 0 | 0 | 7 | 10 |
-| **Total** | 765 | 581 | 104 | 0 | 0 | 21 | 59 |
+| **Total** | 765 | 578 | 107 | 0 | 0 | 21 | 59 |
 
 ## Job map
 
@@ -60,7 +66,7 @@ Each file has one primary job for counting. A11–A14 cover additional client wo
 
 | Job | Main work | Files | New | Partial | Match | Default | Hold | Skip |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A1 | Water, hose cuts and lens drops | 6 | 4 | 1 | 0 | 0 | 1 | 0 |
+| A1 | Water, hose cuts and lens drops | 6 | 1 | 4 | 0 | 0 | 1 | 0 |
 | A2 | Bullet strikes, debris, cloth, dents and glass | 12 | 7 | 4 | 0 | 0 | 1 | 0 |
 | A3 | Town ambience and listener hookup | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
 | A4 | Other sound, music, voices and lip tracks | 38 | 35 | 1 | 0 | 0 | 0 | 2 |
@@ -744,7 +750,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `itemModels.ts` | A6 | not started |  |
 | `jailKit.ts` | A7 | not started |  |
 | `k9Motion.ts` | A12 | partly done | AnimalMotion.cs |
-| `lensDrops.ts` | A1 | not started | Blood on lens. Test live and replay |
+| `lensDrops.ts` | A1 | partly done | LensDrops.cs seeded slots and age |
 | `levelView.ts` | A7 | partly done | Job 1 · Doors.cs |
 | `libraryPlace.ts` | A7 | not started |  |
 | `life.ts` | A6 | partly done | Stride.cs, Balance.cs and Tasers.cs |
@@ -879,8 +885,8 @@ Join each directory heading and filename for the repository path. A blank note m
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
 | `waterDrops.ts` | A1 | partly done | Billows.cs water step. Hold shared host |
-| `waterGrid.ts` | A1 | not started |  |
-| `waterSurface.ts` | A1 | not started |  |
+| `waterGrid.ts` | A1 | partly done | WaterGrid.cs flow buffers |
+| `waterSurface.ts` | A1 | partly done | WaterSurface.cs geometry and depth texture data |
 
 ### `packages/client/src/ui` · 36
 
