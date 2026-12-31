@@ -161,8 +161,8 @@ line on all eight kinds: suspect, bystander, walker, medic, firefighter, officer
 **The shapes of every vehicle are C#** (`Assets/Scripts/Cars/Models`, hook `elsewhere.vehicle`, `bridge/vehicles.ts`, `VehicleHost.cs`): the three
 town cars, the patrol car, the SUV, the work truck, the ambulance, the fire engine and the stretcher, corner for corner the browser's.
 `node tools/unity/models/compare.mjs` checks that in Unity's JavaScript engine; run it after a change to either. They are made beside the game while it
-starts, and each is handed over once, in two calls. `--old-vehicles` uses the browser's. Colours, lettering, the inside of the player's cars, the trunk and the
-things on the dash are still the TypeScript's. What they are built from is `Assets/Scripts/Shapes` (no Unity in it, for anything that is made of shapes):
+starts, and each is handed over once, in two calls. `--old-vehicles` uses the browser's. So are the patrol car's cabin and trunk, what lies about in cars and
+on the dash (`Cabin.cs`): one mesh a material, 63 to draw for a patrol car where it was 123. Colours, lettering and the pictures are still the TypeScript's. What they are built from is `Assets/Scripts/Shapes` (no Unity in it, for anything that is made of shapes):
 `Solid` (box, plane, cylinder, ring, ball, disc, lathe), `Outline` (an outline with holes, pushed out), `Kit` (many parts, one shape per material), `Place`
 (turned and moved). Their corners come in three.js's order.
 

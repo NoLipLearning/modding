@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { elsewhere } from './elsewhere';
+import { mesh, std } from './materials';
 
 /** A pair of wheels that turns: its parts are kept under `key:material`, its middle is `r` up and at `z`. */
 export type Axle = { key: string; r: number; z: number };
@@ -144,4 +145,21 @@ export function shapesOf(name: string, draw: (k: Kit) => void): Shapes {
   const k = new Kit();
   draw(k);
   return { parts: k.build(), axles: k.axles };
+}
+
+/**
+ * Puts `name` into `into` as the Unity version makes it: one mesh a material. A key that is a colour (`#c4231c`) is a material of that
+ * colour; `cast` says which of them throw a shadow. False: there is no such version, so it is still to be built.
+ */
+export function putTheirs(
+  name: string,
+  into: THREE.Object3D,
+  mats: Record<string, THREE.Material> = {},
+  cast: (key: string) => boolean = () => false,
+): boolean {
+  const theirs = elsewhere.vehicle?.(name);
+  if (!theirs) return false;
+  for (const [key, geo] of Object.entries(theirs.parts))
+    mesh(geo, mats[key] ?? std(parseInt(key.slice(1), 16)), { x: 0, y: 0, z: 0 }, into, cast(key));
+  return true;
 }
