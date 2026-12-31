@@ -63,3 +63,44 @@ export function pilot(sim, w, net) {
     fire: netting && far < 9 && w.tick % 40 === 0,
   };
 }
+
+/** Real calls, played by the practice officer: gives each world every so many seconds. The same worlds go on, so look and leave. */
+export function* calls(sim, content, ids, { seconds = 40, every = 2, seed = 1, officers = 1 } = {}) {
+  for (const [n, id] of ids.entries()) {
+    const inc = content.incidentById(id);
+    if (inc.id !== id) throw new Error(`no call ${id}`);
+    const two = officers > 1 && n % 2;
+    const w = sim.createWorld(content.levelById(inc.level), inc, {
+      seed: seed + n, driverMode: 'random', twists: 'random', equipment: content.EQUIPMENT,
+    }); // prettier-ignore
+    if (two) sim.addOfficer(w, 'Unit 2');
+    const bot = sim.rookieBot(seed + n);
+    for (let t = every; t <= seconds; t += every) {
+      while (w.t < t && !sim.isFinished(w)) sim.stepAll(w, [bot.input(null, w), ...(two ? [sim.emptyInput(w, 1)] : [])]);
+      yield w;
+    }
+  }
+}
+/** Real shifts in the town, played the same way. */
+export function* shifts(sim, content, list, { seconds = 300, every = 3 } = {}) {
+  const incidents = content.PLAY_INCIDENTS.filter((i) => i.site);
+  for (const o of list) {
+    const s = sim.createShift(content.levelById('neighborhood'), { incidents, equipment: content.EQUIPMENT, ...o });
+    // Something to look at between calls, sooner than it would come.
+    if (o.sightAt) s.nextSightAt = o.sightAt;
+    const bot = sim.rookieBot(o.seed);
+    for (let t = every; t <= (o.seconds ?? seconds) && !s.ended; t += every) {
+      while (s.t < t && !s.ended)
+        sim.stepShift(s, sim.shiftWorld(s).officers.map((_, i) => (i ? sim.emptyInput(sim.shiftWorld(s), i) : bot.input(s, sim.shiftWorld(s))))); // prettier-ignore
+      yield s;
+    }
+  }
+}
+
+/** A pinhole camera. C#: `HudTold.Camera`. */
+export const camera = ([x, y, z, yaw, pitch, f]) => (p) => {
+  const [dx, dy, dz] = [p.x - x, p.y - y, p.z - z];
+  const [right, back] = [dx * Math.cos(yaw) - dz * Math.sin(yaw), dx * Math.sin(yaw) + dz * Math.cos(yaw)];
+  const [up, far] = [dy * Math.cos(pitch) + back * Math.sin(pitch), dy * Math.sin(pitch) - back * Math.cos(pitch)];
+  return far < 0.05 ? null : { x: 640 + (f * right) / far, y: 360 - (f * up) / far };
+};

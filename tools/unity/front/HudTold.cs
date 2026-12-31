@@ -22,4 +22,19 @@ static class HudTold
     /// A sheet's own number is a different one in each game.
     public static Json Named(Json drawing, string name) =>
         Json.List(drawing.Items.Select(o => o.Items[0].Text == "drawImage" ? Json.List(o.Items.Select((v, i) => i == 1 ? name : v)) : o));
+    public static Vec3 Place(Json j) => new Vec3(j["x"].Number, j["y"]?.Number ?? 0, j["z"].Number);
+    public static Box Box(Json j) => j is { IsObject: true } ? new Box(j["x0"].Number, j["y0"].Number, j["x1"].Number, j["y1"].Number) : null;
+    public static Json Say(Box b) => b == null ? Json.Null : Json.Object(("x0", b.X0), ("y0", b.Y0), ("x1", b.X1), ("y1", b.Y1));
+    /// The pinhole camera of hud.mjs.
+    public static Project Camera(Json j)
+    {
+        var a = j.Items.Select(v => v.Number).ToArray();
+        return p =>
+        {
+            double dx = p.X - a[0], dy = p.Y - a[1], dz = p.Z - a[2], yaw = a[3], pitch = a[4];
+            double right = dx * Math.Cos(yaw) - dz * Math.Sin(yaw), back = dx * Math.Sin(yaw) + dz * Math.Cos(yaw);
+            double up = dy * Math.Cos(pitch) + back * Math.Sin(pitch), far = dy * Math.Sin(pitch) - back * Math.Cos(pitch);
+            return far < 0.05 ? ((double, double)?)null : (640 + a[5] * right / far, 360 - a[5] * up / far);
+        };
+    }
 }
