@@ -543,7 +543,8 @@ public static class Program
             case "Shape": cars.Shape((int)N(0), lists[1]); break;
             case "Go": cars.Go((int)N(0)); break;
             case "Hurt": cars.Hurt((int)N(0), N(1), N(2), N(3), N(4) > 0); break;
-            case "Next": cars.Next(lists[0], lists[1]); break;
+            case "Next": back = cars.Next(lists.Length > 0 ? lists[0] : new float[0], lists.Length > 1 ? lists[1] : new float[0]) ? "1" : ""; break;
+            case "Picture": back = string.Join(",", cars.Look(N(0)).Select(x => x.ToString("R"))); break;
             case "Sits": var o = new float[Cars.Size]; cars.Sits((int)N(0), N(1), o); back = string.Join(",", o.Select(x => x.ToString("R"))); break;
             case "Seat": back = cars.Seat((int)N(0), (int)N(1)).ToString("R"); break;
             case "Loose": var l = new List<float>(); cars.Loose(l); back = string.Join(",", l.Select(x => x.ToString("R"))); break;

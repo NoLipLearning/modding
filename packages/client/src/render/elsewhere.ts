@@ -2,6 +2,7 @@ import type * as THREE from 'three';
 import type { Piece } from '@ci/shared';
 import type { Frame, LimpBody, Skeleton } from '@ci/sim';
 import type { Batch } from './batch';
+import type { Shapes } from './carKit';
 import type { Chips } from './chips';
 import type { Seat } from './fireKit';
 import type { Puffs } from './smokePuffs';
@@ -37,6 +38,8 @@ export const elsewhere: {
   } | null;
   /** The small things standing on it. */
   onTop?: (p: Piece, root: THREE.Object3D) => Batch | null;
+  /** The shapes of a vehicle or of a part of one (packages/unity/bridge/vehicles.ts); null: it has no such thing. */
+  vehicle?: (name: string) => Shapes | null;
   /** A tall car (ambulance, fire engine) was hit: it does what `dentCar` does, a few pictures later. False: it can't. */
   dent?: (
     car: THREE.Object3D,

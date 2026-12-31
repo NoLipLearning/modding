@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { CarView } from './car';
 import { hangAxles } from './wheels';
-import { Kit } from './carKit';
+import { shapesOf } from './carKit';
 import { ENGINE_SIGNS, engineParts } from './fireEngineShape';
 import { std } from './materials';
 import { toon, toonUnique } from './style';
@@ -164,12 +164,11 @@ export function buildFireEngine(parent: THREE.Object3D): CarView {
   const group = new THREE.Group();
   group.name = 'fireEngine';
   parent.add(group);
-  const kit = new Kit();
-  engineParts(kit);
+  const { parts, axles } = shapesOf('fire engine', engineParts);
   const red = toonUnique({ color: 0x8c0d0a, emissive: 0xff1010, emissiveIntensity: 0 });
   const blue = toonUnique({ color: 0xc9ced6, emissive: 0xffffff, emissiveIntensity: 0 });
   const m: Record<string, THREE.Material> = { ...mats(), red, white2: blue };
-  const built = Object.entries(kit.build());
+  const built = Object.entries(parts);
   const put = (into: THREE.Object3D, k: string, geo: THREE.BufferGeometry) => {
     const key = k.replace(/^N:/, '');
     const o = new THREE.Mesh(geo, m[key] ?? m.trim!);
@@ -180,7 +179,7 @@ export function buildFireEngine(parent: THREE.Object3D): CarView {
     into.add(o);
   };
   for (const [key, geo] of built) if (!/^[FB]:/.test(key)) put(group, key, geo);
-  const roll = hangAxles(group, kit.axles, (into, at) => {
+  const roll = hangAxles(group, axles, (into, at) => {
     for (const [key, geo] of built) if (key.startsWith(`${at}:`)) put(into, key.slice(2), geo);
   });
   const s = lettering();
