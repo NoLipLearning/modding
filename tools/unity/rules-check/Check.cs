@@ -14,6 +14,7 @@ public sealed class Job
     public string kind, id, time, @out;
     public double seed, ticks;
     public double? dump, deep, officers;
+    public bool fast;
 }
 
 public static class Check
@@ -126,6 +127,21 @@ public static class Check
                     var w = world();
                     if (j.dump == n) File.WriteAllText($"{j.@out}.dump", Dump(w, "level", "incident", "opts"));
                     lines.Append($"{n} {WorldRules.StateHash(w)} {Js.Str(w.rng.State())} {w.events.Count} {(n % 30 == 0 || n >= j.deep ? Fnv(Dump(w, "level", "incident", "opts", "frames")) : "-")}\n");
+                }
+                if (j.fast)
+                {
+                    var each = new List<double>();
+                    var had = GC.GetAllocatedBytesForCurrentThread();
+                    while (each.Count < j.ticks && !done())
+                    {
+                        var a = Stopwatch.GetTimestamp();
+                        next();
+                        each.Add(Stopwatch.GetElapsedTime(a).TotalMilliseconds);
+                    }
+                    var made = GC.GetAllocatedBytesForCurrentThread() - had;
+                    var sorted = each.OrderBy(x => x).ToList();
+                    File.WriteAllText(j.@out, $"{{\"ticks\":{each.Count},\"mean\":{each.Average()},\"p99\":{sorted[(int)(each.Count * 0.99)]},\"most\":{sorted[^1]},\"kb\":{made / 1024.0 / each.Count}}}");
+                    continue;
                 }
                 Put(0);
                 for (var n = 1; n <= j.ticks && !done(); n++) { next(); Put(n); }
