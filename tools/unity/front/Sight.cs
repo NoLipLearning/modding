@@ -217,6 +217,21 @@ sealed class Sight : IPainter, IPageHost
                 case "wheel": PageWindow.Wheel(N(1)); break;
                 case "key": PageWindow.Key(a[1].Text, a[2].IsTrue, a[3].IsTrue, a[4].IsTrue); break;
                 case "type": PageWindow.Type(a[1].Text); break;
+                case "time":
+                    // The first, and the middle one of the rest: everything is worked out and painted again each time.
+                    var took = new List<double>();
+                    var one = new Stopwatch();
+                    for (var k = 0; k < N(1); k++)
+                    {
+                        Doc.Body.SetAttribute("data-time", Js.Str(k));
+                        one.Restart();
+                        PageWindow.Paint(1000 + k, below);
+                        took.Add(one.Elapsed.TotalMilliseconds);
+                        said.Clear();
+                    }
+                    Console.WriteLine($"{a[2].Text}: new {Js.Fixed(took[0], 1)} ms the first time, then {Js.Fixed(took.Skip(1).OrderBy(v => v).ElementAt((took.Count - 1) / 2), 2)} ms");
+                    break;
+                case "where": said.Add(PageWindow.Where(a[1].Text)); break;
                 case "paint": PageWindow.Paint(N(1), below); break;
                 default: throw new ArgumentException(how);
             }
@@ -253,3 +268,6 @@ static class LayoutPart { public static string Run(string text) => Sight.Run("la
 static class LayoutbigPart { public static string Run(string text) => Sight.Run("layoutbig", text); }
 static class LayoutsmallPart { public static string Run(string text) => Sight.Run("layoutsmall", text); }
 static class WindowPart { public static string Run(string text) => Sight.Run("window", text); }
+static class LayoutoddPart { public static string Run(string text) => Sight.Run("layoutodd", text); }
+static class WindowoddPart { public static string Run(string text) => Sight.Run("windowodd", text); }
+static class SpeedPart { public static string Run(string text) => Sight.Run("speed", text); }
