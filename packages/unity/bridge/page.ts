@@ -110,6 +110,8 @@ export class Canvas {
   readonly id = ++canvases;
   orders: number[] = [];
   book = shared;
+  /** Drawn by somebody else: he hands it to the page's painter himself, as the picture with this number and so many times as large. */
+  give?: (id: number, size: number) => void;
   style = {};
   private g: unknown;
   private w = 300;
@@ -140,9 +142,27 @@ function pen(canvas: Canvas) {
   const word = (s: string) => canvas.book.word(s);
   const p: Any = { canvas };
   for (const name of [
-    'beginPath', 'closePath', 'moveTo', 'lineTo', 'quadraticCurveTo', 'bezierCurveTo', 'arc', 'arcTo', 'ellipse', 'rect',
-    'stroke', 'fillRect', 'strokeRect', 'translate', 'rotate', 'scale', 'setTransform', 'transform', 'resetTransform',
-  ] as const) // prettier-ignore
+    'beginPath',
+    'closePath',
+    'moveTo',
+    'lineTo',
+    'quadraticCurveTo',
+    'bezierCurveTo',
+    'arc',
+    'arcTo',
+    'ellipse',
+    'rect',
+    'stroke',
+    'fillRect',
+    'strokeRect',
+    'translate',
+    'rotate',
+    'scale',
+    'setTransform',
+    'transform',
+    'resetTransform',
+  ] as const)
+    // prettier-ignore
     p[name] = (...a: unknown[]) => put(name, ...a.map(Number));
   // How big a sheet is on the canvas right now, for as long as only `setTransform` has had a say in it.
   let turn = [1, 0, 0, 1, 0, 0];
@@ -171,7 +191,14 @@ function pen(canvas: Canvas) {
   p.clearRect = (x: number, y: number, w: number, h: number) => {
     // A clean sheet: whatever nobody has drawn yet need not be drawn at all.
     const [k, , , l] = turn;
-    if (plain && x <= 0 && y <= 0 && w * k! >= canvas.width - 1 && h * l! >= canvas.height - 1 && !past.length) {
+    if (
+      plain &&
+      x <= 0 &&
+      y <= 0 &&
+      w * k! >= canvas.width - 1 &&
+      h * l! >= canvas.height - 1 &&
+      !past.length
+    ) {
       canvas.orders = [ORDERS.indexOf('size'), 2, canvas.width, canvas.height];
       put('setTransform', ...turn);
       for (const [k, v] of Object.entries(state)) set(k, v);
@@ -182,10 +209,12 @@ function pen(canvas: Canvas) {
   const set = (k: string, v: unknown) => {
     state[k] = v;
     const name = k as (typeof ORDERS)[number];
-    if (v instanceof Gradient) put(name, -v.line.length, ...v.line, ...v.stops.flatMap(([at, c]) => [at, word(c)]));
+    if (v instanceof Gradient)
+      put(name, -v.line.length, ...v.line, ...v.stops.flatMap(([at, c]) => [at, word(c)]));
     else put(name, typeof v === 'string' ? word(v) : Number(v));
   };
-  for (const k of Object.keys(state)) Object.defineProperty(p, k, { get: () => state[k], set: (v) => set(k, v) });
+  for (const k of Object.keys(state))
+    Object.defineProperty(p, k, { get: () => state[k], set: (v) => set(k, v) });
   p.setLineDash = (d: number[]) => put('setLineDash', ...d);
   p.createLinearGradient = (...a: number[]) => new Gradient(a);
   p.createRadialGradient = (...a: number[]) => new Gradient(a);
@@ -194,7 +223,11 @@ function pen(canvas: Canvas) {
   p.measureText = (s: string) => ({ width: s.length * px() * 0.5, actualBoundingBoxAscent: px() * 0.7, actualBoundingBoxDescent: px() * 0.2 }); // prettier-ignore
   p.fillText = (s: string, x: number, y: number, w = 0) => put('fillText', word(s), x, y, w);
   p.strokeText = (s: string, x: number, y: number, w = 0) => put('strokeText', word(s), x, y, w);
-  p.createImageData = (w: number, h: number) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
+  p.createImageData = (w: number, h: number) => ({
+    width: w,
+    height: h,
+    data: new Uint8ClampedArray(w * h * 4),
+  });
   p.getImageData = (_x: number, _y: number, w: number, h: number) => (p.createImageData as (w: number, h: number) => object)(w, h); // prettier-ignore
   p.putImageData = (i: { width: number; height: number; data: Uint8ClampedArray }, x: number, y: number) =>
     put('putImageData', images.push(i.data) - 1, i.width, i.height, x, y);

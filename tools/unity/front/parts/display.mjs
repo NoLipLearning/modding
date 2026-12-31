@@ -23,9 +23,17 @@ export async function ask() {
   const maybe = (n, v) => (d.int(n) ? undefined : v());
   const [steps, seen] = [[], []];
   const came = new Set();
-  let [took, facts, menu] = [0, 0, false];
-  // Unity's side: keeps what it is told, and says that the radio's strip ends where the old one would have.
-  globalThis.hosts = { display: { Draw: (text, fresh) => (steps.push([text, fresh]), o.draw.radioStrip()?.bottom ?? -1), Reads: () => 'read' } }; // prettier-ignore
+  let [took, facts] = [0, 0];
+  // Unity's side: keeps what it is told, and says that the radio's strip ends where the old one would have. The old one goes nowhere.
+  const strip = () => o.draw.radioStrip()?.bottom ?? -1;
+  const host = {
+    Stamp: 0,
+    Draw: (text) => (steps.push(['draw', text]), host.Stamp++, strip()),
+    Show: (fresh) => void steps.push(['show', fresh]),
+    Hang: (id, size) => void steps.push(['hang', id, size]),
+    Reads: () => 'read',
+  };
+  globalThis.hosts = { display: host, hud: { Wide: (font, t) => t.length * Number(/([\d.]+)px/.exec(font)?.[1] ?? 10) * 0.5, Picture() {} } }; // prettier-ignore
   const { random } = Math;
   const box = () => { const [x, y] = [between(0, 1100), between(0, 600)]; return { x0: x, y0: y, x1: x + between(20, 200), y1: y + between(20, 200) }; }; // prettier-ignore
   for (const [n, kind] of CALLS.entries()) {
@@ -100,34 +108,27 @@ export async function ask() {
       // The same list, from the place it had.
       const after = wheel.quick.spot;
       wheel.quick.spot = spot;
-      // Now and then something else has the sheet in between: the menu's page, a video.
-      const others = !d.int(12) || menu;
-      menu = false;
+      // Now and then something else has the sheet in between: a video, the title screen.
+      const others = !d.int(12);
+      o.out.clear();
       if (others) o.out.hand();
       const begin = clock.now();
       display.drawPlayHud(o.out.ctx, w, s);
       facts += clock.now() - begin;
       took += mid - from;
       wheel.quick.spot = after;
-      if (steps.length !== seen.length + 1) throw new Error('nothing went over');
-      if (seen.length && steps.at(-1)[1] !== others) throw new Error('who had the sheet last?');
-      const strip = o.draw.radioStrip()?.bottom ?? -1;
-      if ((display.radioStrip()?.bottom ?? -1) !== strip) throw new Error('the strip got lost');
-      seen.push({ all, strip });
-      // A menu that comes up over it: the old one draws it after all, once, and is what is handed over from then on.
-      if (!d.int(12)) {
-        o.out.clear();
-        display.drawPlayHud(o.out.ctx, w, s);
-        steps.pop();
-        if (display.reads() !== 'read' || !noise(display.under) || display.under() || display.reads() !== null) throw new Error('nothing under the menu'); // prettier-ignore
-        o.out.hand();
-        // C# did draw that one: it is not told of it here, and starts over next time.
-        came.add('menu');
-        menu = true;
-      }
-      o.out.hand();
+      if (display.reads() !== 'read') throw new Error('it was not drawn in C#');
+      if ((display.radioStrip()?.bottom ?? -1) !== strip()) throw new Error('the strip got lost');
+      // While something of the page is up it hangs under that, or it goes onto the screen by itself.
+      const menu = !d.int(3);
+      if (menu) o.web.screen.give(7, 1.5);
+      else o.out.hand();
+      const last = steps.at(-1);
+      if (last[0] !== (menu ? 'hang' : 'show') || (others && !menu && !last[1])) throw new Error(`it went over as ${last}`); // prettier-ignore
+      seen.push({ all, strip: strip(), ...(menu ? { id: 7, size: 1.5 } : {}) });
       if (others) came.add('others');
-      for (const [k, is] of Object.entries({ paused, wheel: wheel.open, gear: wheel.gear.open, hint: s.hint, swarm: s.swarm, fpv: s.fpv, outline: s.outline, waypoint: s.waypoint, strip: strip > 0, quick: wheel.quick.lines.length > 1, shift })) if (is) came.add(k); // prettier-ignore
+      if (menu) came.add('menu');
+      for (const [k, is] of Object.entries({ paused, wheel: wheel.open, gear: wheel.gear.open, hint: s.hint, swarm: s.swarm, fpv: s.fpv, outline: s.outline, waypoint: s.waypoint, strip: strip() > 0, quick: wheel.quick.lines.length > 1, shift })) if (is) came.add(k); // prettier-ignore
     }
   }
   for (const x of [
@@ -146,6 +147,6 @@ export async function ask() {
   ])
     if (!came.has(x)) throw new Error(`never came to "${x}"; it did to ${[...came].sort().join(', ')}`);
   const each = (x) => (x / seen.length).toFixed(2);
-  console.log(`display: the old one takes ${each(took)} ms a picture in Node; saying it all for C# ${each(facts)} ms, ${Math.round(steps.reduce((a, [t]) => a + t.length, 0) / steps.length / 100) / 10} KB`); // prettier-ignore
+  console.log(`display: the old one takes ${each(took)} ms a picture in Node; saying it all for C# ${each(facts)} ms, ${Math.round(steps.reduce((a, [how, t]) => a + (how === 'draw' ? t.length : 0), 0) / seen.length / 100) / 10} KB`); // prettier-ignore
   return { text: JSON.stringify(steps), check: near(seen) };
 }

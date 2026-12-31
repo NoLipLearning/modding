@@ -8,47 +8,73 @@ namespace PaidLeave.Front
     /// what Hud.cs puts on the sheet goes to whoever paints it. The old script finds it as `hosts.display`. No Unity types.
     public sealed class Display
     {
-        readonly Action<double[], string, bool> to;
+        readonly Action<double[], string, bool> show;
+        readonly Action<int, double[], string[], double> hang;
         readonly Book book = new Book();
         readonly Sheet sheet;
         readonly Wheel wheel = new Wheel();
+        double[] orders = Array.Empty<double>();
+        /// How many of the words are over already, and whether the list began anew since.
         int told;
+        bool anew = true;
+        /// Another number whenever the drawing is another one.
+        public int Stamp { get; private set; }
         /// How long the last picture took, in thousandths of a second: reading it, and drawing it.
         public double Took { get; private set; }
 
-        /// `to`: `HudSheet.Take`.
-        public Display(Action<double[], string, bool> to)
+        /// `show`: `HudSheet.Take`. `hang`: `MenuSheet.Below`, for while something of the page is on the screen.
+        public Display(Action<double[], string, bool> show, Action<int, double[], string[], double> hang)
         {
-            this.to = to;
+            (this.show, this.hang) = (show, hang);
             sheet = new Sheet(book) { Width = Front.Draw.W, Height = Front.Draw.H };
         }
-        public Sheet Sheet => sheet;
 
-        /// One picture. `fresh`: somebody else painted since the last one, with words of their own. Gives where the radio's strip ends,
-        /// or -1 without one.
-        public double Draw(string picture, bool fresh)
+        /// One picture. Gives where the radio's strip ends, or -1 without one.
+        public double Draw(string picture)
         {
             var from = System.Diagnostics.Stopwatch.GetTimestamp();
             // Clocks and fading colours make new words all the time.
-            if (book.List.Count > 4000) book.Empty();
-            if (fresh || book.List.Count == 0) (told, fresh) = (0, true);
+            var full = book.List.Count > 4000;
+            if (full)
+            {
+                book.Empty();
+                (told, anew) = (0, true);
+            }
             var j = Json.Parse(picture);
             var (facts, state) = (HudFacts.Read(j["w"]), Read(j["s"]));
             Scale.SetTextScale(j["size"].Number);
             Locker.RankNow = (int)j["rank"].Number;
             sheet.Pen.ClearRect(0, 0, sheet.Width, sheet.Height);
             Hud.DrawPlayHud(sheet.Pen, facts, state);
-            to(sheet.Orders.ToArray(), string.Join("\u0001", book.List.Skip(told)), fresh);
-            told = book.List.Count;
+            if (full || !Same(sheet.Orders))
+            {
+                orders = sheet.Orders.ToArray();
+                Stamp++;
+            }
             Took = (System.Diagnostics.Stopwatch.GetTimestamp() - from) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
             return Front.Draw.RadioStrip()?.Bottom ?? -1;
         }
+        bool Same(List<double> now)
+        {
+            if (now.Count != orders.Length) return false;
+            for (var i = 0; i < orders.Length; i++) if (now[i] != orders[i]) return false;
+            return true;
+        }
+        /// The last picture onto the screen. `fresh`: somebody else painted there since, with words of their own.
+        public void Show(bool fresh)
+        {
+            if (fresh || anew) (told, anew, fresh) = (0, false, true);
+            show(orders, string.Join("\u0001", book.List.Skip(told)), fresh);
+            told = book.List.Count;
+        }
+        /// The last picture under the page, as the picture in it with this number, painted `size` times as large.
+        public void Hang(int id, double size) => hang(id, orders, book.List.ToArray(), size);
 
         /// Every word that is up, a line each.
         public string Reads()
         {
-            var (o, all) = (sheet.Orders, new List<string>());
-            for (var i = 0; i < o.Count; i += 2 + (int)o[i + 1])
+            var (o, all) = (orders, new List<string>());
+            for (var i = 0; i < o.Length; i += 2 + (int)o[i + 1])
                 if ((int)o[i] == (int)Order.fillText) all.Add(book.List[(int)o[i + 2]]);
             return string.Join("\n", all);
         }

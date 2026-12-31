@@ -82,7 +82,7 @@ const door = {
   begin(): void {
     void startSentry();
     flecks();
-    display.unless(() => pane.shows() || clip.busy());
+    display.unless(clip.busy);
     vehicles();
     app = createApp(screen as unknown as HTMLCanvasElement);
     bodies(() => app.host.world());
@@ -121,7 +121,6 @@ const door = {
     // What went into every tick of a film, to play the same call again by the rules alone.
     if (pressed && w) for (let t = tick ?? 0; t < w.tick; t++) log.push(pressed);
     paintPage(now, screen);
-    if (pane.shows() && display.under()) paintPage(now, screen);
     tellFilms();
     // With the page on the screen the display is painted along with it.
     if (!pane.shows()) hud.hand();

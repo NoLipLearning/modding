@@ -8,15 +8,23 @@ import { textScale } from '../../../client/src/hud/scale';
 import { GEAR_UNLOCKS, longGunUnlocked } from '../../../client/src/cosmetics';
 import type { World } from '@ci/sim';
 import { native } from '../hud';
+import { ORDERS } from '../page';
+import { screen } from '../web';
 import { fpvFacts } from './fpvHud';
 import { gearFacts } from './gearWheel';
 import { hudFacts } from './hud';
 import { quickFacts } from './quick';
 import { wheelFacts } from './wheel';
 
-type Host = {
-  /** `fresh`: somebody else had the sheet since. Gives where the radio's strip ends, or -1 without one. */
-  Draw(picture: string, fresh: boolean): number;
+export type Host = {
+  /** Gives where the radio's strip ends, or -1 without one. */
+  Draw(picture: string): number;
+  /** Another number whenever the drawing is another one. */
+  readonly Stamp: number;
+  /** Onto the screen. `fresh`: somebody else had the sheet since. */
+  Show(fresh: boolean): void;
+  /** Under the page, as the picture with this number. */
+  Hang(id: number, size: number): void;
   Reads(): string;
 };
 const host = () => (globalThis as unknown as { hosts?: { display?: Host } }).hosts?.display;
@@ -58,29 +66,20 @@ export function displayFacts(w: World, s: HudState) {
 }
 
 let strip = -1;
-/** The last picture C# drew, for when a page comes up over it. */
-let last: Parameters<typeof old> | null = null;
-/** The old display has to be there: it is painted along with the old page, and a film is handed its orders. */
+/** A film is handed the old display's orders: while one is made, that one draws. */
 let needed = () => false;
 export const unless = (is: () => boolean) => void (needed = is);
 
 export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState): void {
   const to = needed() ? undefined : host();
   if (!to) return old(ctx, w, s);
-  strip = to.Draw(JSON.stringify(displayFacts(w, s)), native.others);
+  strip = to.Draw(JSON.stringify(displayFacts(w, s)));
   native.drew = true;
-  native.others = false;
-  last = [ctx, w, s];
-}
-/** A page came up over a picture that C# drew: the old display draws it as well. False: it did already. */
-export function under(): boolean {
-  if (!native.drew || !last) return false;
-  native.drew = false;
-  old(...last);
-  last = null;
-  return true;
+  // Stands for it where the page looks whether what is under it has changed, and hands it over when it has.
+  screen.orders = [ORDERS.indexOf('lineDashOffset'), 1, to.Stamp];
+  screen.give = (id, size) => to.Hang(id, size);
 }
 export const radioStrip = (): { bottom: number } | null =>
-  native.others ? oldStrip() : strip < 0 ? null : { bottom: strip };
+  !native.drew ? oldStrip() : strip < 0 ? null : { bottom: strip };
 /** Every word on it, when C# drew this picture. */
 export const reads = (): string | null => (native.drew ? (host()?.Reads() ?? null) : null);

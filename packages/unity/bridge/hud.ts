@@ -2,6 +2,7 @@
  * The on-screen display. play.ts draws today's whole HUD on the canvas in web.ts; here its orders go to Unity, which
  * paints them (Assets/Scripts/Hud). Unity's side is `globalThis.hosts.hud`; without one nothing is painted.
  */
+import type { Host as Display } from './front/display';
 import { Book } from './page';
 import { screen } from './web';
 
@@ -41,8 +42,10 @@ measured(ctx);
 
 let told = 0;
 let fresh = true;
-/** C# drew this picture's display (front/display.ts), so what is on this canvas is not it. `others`: somebody else painted since it last did. */
-export const native = { drew: false, others: true };
+/** C# drew this picture's display (front/display.ts), so what is on this canvas is not it. */
+export const native = { drew: false };
+/** The old one was on the screen since C#'s last was. */
+let others = true;
 /** Before play.ts draws: an empty, see-through page. */
 export const clear = (): void => {
   if (book.list.length > 4000) {
@@ -52,16 +55,17 @@ export const clear = (): void => {
   }
   ctx.clearRect(0, 0, W, H);
   native.drew = false;
+  screen.give = undefined;
 };
 /** After it: over to Unity. */
 export function hand(): void {
   if (native.drew) {
+    (globalThis as unknown as { hosts: { display: Display } }).hosts.display.Show(others);
     // It has the sheet's list of words for itself.
-    told = 0;
-    fresh = true;
+    [others, told, fresh] = [false, 0, true];
     return;
   }
-  native.others = true;
+  others = true;
   const to = host();
   if (!to) return;
   to.Picture(Float64Array.from(screen.orders), book.list.slice(told).join('\u0001'), fresh);

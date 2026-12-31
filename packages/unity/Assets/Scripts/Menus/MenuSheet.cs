@@ -109,6 +109,8 @@ namespace PaidLeave
             if (orders == null) arts.TryRemove(id, out _);
             else arts[id] = new Job { id = id, orders = orders.ToArray(), words = words.Split('\u0001'), size = (float)size };
         }
+        /// The same from C#: a call's display under the page (Front/Display.cs).
+        public void Below(int id, double[] orders, string[] words, double size) => arts[id] = new Job { id = id, orders = orders, words = words, size = (float)size };
         /// The sheet with this number is the picture in this file. How wide and high it is, or nothing when there is none.
         public string Still(int id, string file)
         {

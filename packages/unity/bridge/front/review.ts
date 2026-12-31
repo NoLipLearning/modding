@@ -1,5 +1,13 @@
 /** What the menus in C# (Front/Ui) cannot work out themselves yet: what the paper says about a call, and how a shift went. */
-import { CHASE_ENDINGS, computeReview, headlineFor, shiftAwards, tryNotes, type Review, type Shift } from '@ci/sim';
+import {
+  CHASE_ENDINGS,
+  computeReview,
+  headlineFor,
+  shiftAwards,
+  tryNotes,
+  type Review,
+  type Shift,
+} from '@ci/sim';
 
 /** For `ReviewUi.Show`. */
 export const reviewFacts = (r: Review) => ({ ...r, headline: headlineFor(r) });
