@@ -6,7 +6,7 @@ namespace PaidLeave.Replay
     /// The 3D reconstruction's cutaway (client/src/video/cutaway.ts): any piece of the level between the orbiting camera and
     /// the people it is showing is hidden for that picture. Sight lines run both ways, so a wall the camera has swung
     /// inside is caught too (its faces only show from outside).
-    public sealed class Cutaway
+    public sealed class Cutaway : ICutaway
     {
         /// Seconds between looking again while the camera orbits.
         public const double Every = 0.12;

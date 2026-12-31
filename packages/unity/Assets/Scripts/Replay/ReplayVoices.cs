@@ -38,7 +38,7 @@ namespace PaidLeave.Replay
 
     /// What people said on the call, heard again in the incident video (client/src/video/replayVoices.ts). A line belongs to its
     /// moment of the footage: a pause, a freeze frame or a jump stops it, and it is picked up again where the footage has got to.
-    public sealed class ReplayVoices
+    public sealed class ReplayVoices : IReplayVoices
     {
         /// The radio keeps out of talk at the scene, but not for longer than this (seconds): then it is old news.
         public const double RadioWait = 8;

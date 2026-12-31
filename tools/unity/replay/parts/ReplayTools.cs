@@ -96,7 +96,7 @@ class replaytools : IPart
             stage.Log = new JArray();
             switch ((string)x[0]!)
             {
-                case "level": tools.SetLevel((_, _) => floors.Dequeue()); break;
+                case "level": tools.SetLevel(new VideoCall { surfaceAt = (_, _) => floors.Dequeue() }); break;
                 case "cam": cam = (int)x[1]!; break;
                 case "seek":
                     tools.Reset();

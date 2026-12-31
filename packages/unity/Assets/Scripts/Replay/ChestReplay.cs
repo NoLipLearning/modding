@@ -63,7 +63,7 @@ namespace PaidLeave.Replay
     /// The recording keeps where the officer looked and what happened, not the state of the tools. This rebuilds that state
     /// from the events (rounds fired, reloads, taser cartridges, spray bursts), so the incident video shows the same slide,
     /// case, readout, wires and mist as the call did (client/src/video/chestReplay.ts).
-    public sealed class ChestReplay
+    public sealed class ChestReplay : IChestReplay
     {
         const double Never = double.PositiveInfinity;
         /// What comes out of a fire extinguisher (`DRY` in sprayMist.ts), and how thick.
@@ -119,7 +119,7 @@ namespace PaidLeave.Replay
         static bool Yes(Ev e, string name) => e.Other(name) is JValue v && v.Type == JTokenType.Boolean && (bool)v;
 
         /// The ground at (x, z) of the level on show ("road", "grass": `surfaceAt` of the rules).
-        public void SetLevel(Func<double, double, string> surfaceAt) => this.surfaceAt = surfaceAt;
+        public void SetLevel(VideoCall call) => surfaceAt = call.surfaceAt;
 
         /// Back to the start of a recording (also before a seek replays the events).
         public void Reset()

@@ -20,6 +20,8 @@ namespace PaidLeave.Replay
         public List<Prop> props = new List<Prop>();
         public List<Door> doors = new List<Door>();
         public JToken swarmTargets;
+        /// What the ground is made of at a spot; the rules know.
+        [Newtonsoft.Json.JsonIgnore] public System.Func<double, double, string> surfaceAt;
         public sealed class Prop { public string id, model; public V3 pos; public double? rotY; }
         public sealed class Door { public string id, kind; public V3 hinge; }
     }
