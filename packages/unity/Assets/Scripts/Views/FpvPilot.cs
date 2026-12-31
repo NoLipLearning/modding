@@ -9,6 +9,7 @@ using PaidLeave.Town;
 
 namespace PaidLeave.Views
 {
+    using IPerson = PaidLeave.People.IPerson;
     /// The drone pilot's goggles and control box on the officer who flies.
     public static class FpvPilot
     {

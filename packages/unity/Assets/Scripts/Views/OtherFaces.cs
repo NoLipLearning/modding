@@ -4,6 +4,8 @@ using PaidLeave.Sim;
 
 namespace PaidLeave.Views
 {
+    using Seen = PaidLeave.People.Seen;
+    using IPerson = PaidLeave.People.IPerson;
     /// The voice and the face of anybody who isn't a suspect or a bystander (the second half of `drawOther`; People/Poses/FramePosing.cs has the first).
     public sealed class OtherFaces
     {

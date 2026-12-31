@@ -12,6 +12,8 @@ using PaidLeave.Views;
 
 namespace PaidLeave.Core
 {
+    using Joint = PaidLeave.People.Joint;
+    using Seen = PaidLeave.People.Seen;
     using Color = PaidLeave.Three.Color;
     using FlashLights = PaidLeave.Views.FlashLights;
     using GroundLimbs = PaidLeave.Views.GroundLimbs;

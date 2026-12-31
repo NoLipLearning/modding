@@ -12,6 +12,7 @@ using PaidLeave.Town;
 
 namespace PaidLeave.Views
 {
+    using IPerson = PaidLeave.People.IPerson;
     using Js = PaidLeave.Town.Js;
     using Look = PaidLeave.Sculpting.Look;
     using Seen = PaidLeave.People.Seen;

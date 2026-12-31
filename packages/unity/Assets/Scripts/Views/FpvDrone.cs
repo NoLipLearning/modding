@@ -8,6 +8,8 @@ using PaidLeave.Town;
 
 namespace PaidLeave.Views
 {
+    using Joint = PaidLeave.People.Joint;
+    using IPerson = PaidLeave.People.IPerson;
     using Limb = NetCloth.Limb;
     using Held = NetCloth.Held;
 
