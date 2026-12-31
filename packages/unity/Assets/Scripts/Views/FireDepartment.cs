@@ -1,4 +1,4 @@
-// client/src/render/fireDepartment.ts, with what it takes from fireCrewKit.ts and waterCuts.ts (`cutsOf`)
+// client/src/render/fireDepartment.ts, with what it takes from fireCrewKit.ts
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -39,8 +39,6 @@ namespace PaidLeave.Views
         static readonly int FIRE_CREW = (int)FireCrewRules.CREW;
         /// Who has a hose.
         static readonly int[] HOSE_MEN = { 1, 3, 5 };
-        const int PIECES = 3, MAX_CUTS = 3 * (PIECES + 1);
-        const double STREAM_R = 0.55, SPLASH_R = 1;
 
         static bool HoseMan(double man) => man == 1 || man == 3 || man == 5;
         static bool HasTank(int man) => man != 0 && man != 9 && man % 2 == 0;
@@ -186,10 +184,9 @@ namespace PaidLeave.Views
         readonly Mesh[] scorches = new Mesh[MAX_FIRES];
         readonly FireTrail trail;
         readonly FireWaysView ways;
-        readonly List<Cut> cuts = new List<Cut>(MAX_CUTS);
-        readonly Cut[] cutPool = new Cut[MAX_CUTS];
+        readonly HoseCuts streams = new HoseCuts();
+        List<Cut> cuts => streams.cuts;
         readonly Loose jet = new Loose();
-        readonly Vector3[] along = new Vector3[PIECES + 1];
         /// Foam smothers it: less smoke to see through.
         double thin = 1;
         // The fractions of something still to be made.
@@ -252,7 +249,6 @@ namespace PaidLeave.Views
             }
             trail = new FireTrail(scene, airFx?.Running());
             ways = new FireWaysView(scene, airFx?.Licks());
-            for (var i = 0; i < MAX_CUTS; i++) cutPool[i] = new Cut();
         }
 
         double Rnd()
@@ -336,34 +332,7 @@ namespace PaidLeave.Views
             return false;
         }
 
-        /// Where the water goes through things: every stream as a few straight lengths, and the wide place where it lands.
-        void CutsOf(TypesFrame f)
-        {
-            cuts.Clear();
-            var jets = f.fireCrew?.jets;
-            if (jets == null) return;
-            foreach (var j in jets)
-            {
-                if (!HoseMan(j.man) && !(j.man >= 20)) continue;
-                Aim(j);
-                for (var k = 0; k <= PIECES; k++)
-                {
-                    var at = Water.JetAt(jet, (j.t * k) / PIECES);
-                    (along[k] ??= new Vector3()).Set(at.x, at.y, at.z);
-                }
-                var tip = along[PIECES];
-                for (var k = 1; k <= PIECES; k++) AddCut(along[k - 1].x, along[k - 1].y, along[k - 1].z, along[k].x, along[k].y, along[k].z, STREAM_R);
-                AddCut(tip.x, 0, tip.z, tip.x, tip.y + 0.7, tip.z, SPLASH_R);
-            }
-        }
         void Aim(FrameFireCrewJets j) => (jet.x, jet.y, jet.z, jet.vx, jet.vy, jet.vz) = (j.x, j.y, j.z, j.vx, j.vy, j.vz);
-        void AddCut(double ax, double ay, double az, double bx, double by, double bz, double r)
-        {
-            if (cuts.Count >= MAX_CUTS) return;
-            var c = cutPool[cuts.Count];
-            (c.ax, c.ay, c.az, c.bx, c.by, c.bz, c.r) = (ax, ay, az, bx, by, bz, r);
-            cuts.Add(c);
-        }
 
         void DrawFires(TypesFrame f, double dt, Vector3 eye)
         {
@@ -725,7 +694,7 @@ namespace PaidLeave.Views
                 ways.Draw(f, eye);
                 return;
             }
-            CutsOf(f);
+            streams.Of(f);
             thin = f.fireWays?.foamy == true ? 0.45 : 1;
             DrawFires(f, dt, eye);
             DrawTrail(f, dt, eye);
