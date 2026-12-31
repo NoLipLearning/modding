@@ -5,6 +5,9 @@ using PaidLeave.Front;
 
 namespace PaidLeave.Planner
 {
+    // The game has another Sheet of its own (Canvas.cs).
+    using Sheet = PaidLeave.Front.Sheet;
+
     /// Something to press or to choose from in the editor's bar. `Look` is the old CSS class.
     public sealed class Control
     {

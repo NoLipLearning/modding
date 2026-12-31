@@ -5,6 +5,9 @@ using PaidLeave.Front;
 
 namespace PaidLeave.Planner
 {
+    // The game has another Sheet of its own (Canvas.cs).
+    using Sheet = PaidLeave.Front.Sheet;
+
     /// What the editor needs of the game around it.
     public interface IEditorGame
     {
