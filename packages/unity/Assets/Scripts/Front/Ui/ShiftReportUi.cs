@@ -4,34 +4,34 @@ using System.Linq;
 
 namespace PaidLeave.Front
 {
-    public sealed class ShiftReportHandlers
-    {
-        public Action<double> Watch = _ => { };
-        /// `Again`: a new shift (R); for the Daily, a practice run.
-        public Action Again = () => { }, Menu = () => { };
-        /// The same shift again, same seed (Shift+R); null for the Daily (its seed is the day's) and co-op.
-        public Action SameSeed;
-        /// `Reel` saves the shift's best moments and the awards as one video, `Best` shows them again. Null: not offered.
-        public Action Reel, Best;
-    }
-    /// The Daily Shift just played: a `{ date, mods, grades, score }` as saves keep it. `Best`: null for a practice run.
-    public sealed class DailyNote
-    {
-        public Json Rec;
-        public bool Practice;
-        public (Json prev, bool newBest)? Best;
-    }
-    /// The named ending one call of the shift found.
-    public sealed class ShiftEndingNote
-    {
-        public string Name, Found;
-        public bool IsNew;
-    }
-
     /// The end-of-shift report in #review: each call with its grade, and its incident video. A shift is what
     /// `shiftReportFacts` (bridge/front/review.ts) gives; `endings` goes by a call's number.
     public static class ShiftReportUi
     {
+        public sealed class Handlers
+        {
+            public Action<double> Watch = _ => { };
+            /// `Again`: a new shift (R); for the Daily, a practice run.
+            public Action Again = () => { }, Menu = () => { };
+            /// The same shift again, same seed (Shift+R); null for the Daily (its seed is the day's) and co-op.
+            public Action SameSeed;
+            /// `Reel` saves the shift's best moments and the awards as one video, `Best` shows them again. Null: not offered.
+            public Action Reel, Best;
+        }
+        /// The Daily Shift just played: a `{ date, mods, grades, score }` as saves keep it. `Best`: null for a practice run.
+        public sealed class DailyNote
+        {
+            public Json Rec;
+            public bool Practice;
+            public (Json prev, bool newBest)? Best;
+        }
+        /// The named ending one call of the shift found.
+        public sealed class EndingNote
+        {
+            public string Name, Found;
+            public bool IsNew;
+        }
+
         static readonly Dictionary<string, string> State = new Dictionary<string, string>
         {
             ["offered"] = "Offered", ["enRoute"] = "En route", ["onScene"] = "On scene", ["done"] = "Cleared", ["handedOff"] = "Handed off",
@@ -43,8 +43,8 @@ namespace PaidLeave.Front
             return ul;
         }
 
-        public static void Show(Json shift, ShiftReportHandlers h, SaveData.Gain gain = null, DailyNote daily = null, IReadOnlyList<string> tomorrow = null,
-            IReadOnlyDictionary<int, ShiftEndingNote> endings = null)
+        public static void Show(Json shift, Handlers h, SaveData.Gain gain = null, DailyNote daily = null, IReadOnlyList<string> tomorrow = null,
+            IReadOnlyDictionary<int, EndingNote> endings = null)
         {
             var root = Doc.ById("review");
             root.ReplaceChildren();
@@ -135,7 +135,7 @@ namespace PaidLeave.Front
         }
         static bool Footage(Json c) => c["headline"].Yes();
 
-        static El Call(Json c, ShiftReportHandlers h, IReadOnlyDictionary<int, ShiftEndingNote> endings)
+        static El Call(Json c, Handlers h, IReadOnlyDictionary<int, EndingNote> endings)
         {
             var li = Doc.El("li");
             var (state, n, r) = (c["state"].Text, c["n"].Number, c["result"]);

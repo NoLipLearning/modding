@@ -16,7 +16,7 @@ static class ReviewPart
 
     static void Review(Json r, Json how)
     {
-        var h = new ReviewHandlers
+        var h = new ReviewUi.Handlers
         {
             Watch = () => Say("watch"), Again = () => Say("again"), Menu = () => Say("menu"), Share = () => Say("share"), CopyHeadline = () => Say("copyHeadline"),
         };
@@ -25,9 +25,9 @@ static class ReviewPart
         if (how["clip"].IsTrue) h.ClipMoment = m => Say("clipMoment " + Js.Str(m["start"].Number));
         var (best, note) = (how["best"], how["note"]);
         ReviewUi.Show(r, h,
-            best == null ? null : new BestNote { PrevGrade = Some(best["prev"])?["grade"].Text, PrevScore = Some(best["prev"])?["score"].Number ?? 0, NewBest = best["newBest"].IsTrue },
+            best == null ? null : new ReviewUi.BestNote { PrevGrade = Some(best["prev"])?["grade"].Text, PrevScore = Some(best["prev"])?["score"].Number ?? 0, NewBest = best["newBest"].IsTrue },
             Gain(how["gain"]),
-            note == null ? null : new CaseNote
+            note == null ? null : new ReviewUi.CaseNote
             {
                 Title = note["title"].Text, Eyebrow = note["eyebrow"]?.Text, EndingName = note["ending"]["name"].Text, EndingText = note["ending"]["text"].Text,
                 IsNew = note["isNew"].IsTrue, Found = note["found"].Text,
@@ -35,20 +35,20 @@ static class ReviewPart
     }
     static void Report(Json s, Json how)
     {
-        var h = new ShiftReportHandlers { Watch = n => Say("watch " + Js.Str(n)), Again = () => Say("again"), Menu = () => Say("menu") };
+        var h = new ShiftReportUi.Handlers { Watch = n => Say("watch " + Js.Str(n)), Again = () => Say("again"), Menu = () => Say("menu") };
         if (how["same"].IsTrue) h.SameSeed = () => Say("sameSeed");
         if (how["reel"].IsTrue) h.Reel = () => Say("reel");
         if (how["showBest"].IsTrue) h.Best = () => Say("best");
         var d = how["daily"];
         ShiftReportUi.Show(s, h, Gain(how["gain"]),
-            d == null ? null : new DailyNote
+            d == null ? null : new ShiftReportUi.DailyNote
             {
                 Rec = d["rec"], Practice = d["practice"].IsTrue,
                 Best = d["best"] is { } b ? (Some(b["prev"]), b["newBest"].IsTrue) : ((Json, bool)?)null,
             },
             how["tomorrow"]?.Items.Select(l => l.Text).ToList(),
             how["endings"]?.Items.ToDictionary(e => (int)e.Items[0].Number,
-                e => new ShiftEndingNote { Name = e.Items[1]["name"].Text, IsNew = e.Items[1]["isNew"].IsTrue, Found = e.Items[1]["found"].Text }));
+                e => new ShiftReportUi.EndingNote { Name = e.Items[1]["name"].Text, IsNew = e.Items[1]["isNew"].IsTrue, Found = e.Items[1]["found"].Text }));
     }
     public static string Run(string text)
     {

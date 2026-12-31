@@ -5,35 +5,35 @@ using System.Text.RegularExpressions;
 
 namespace PaidLeave.Front
 {
-    public sealed class ReviewHandlers
-    {
-        /// `Again`: same call, a new seed (R). `Share` renders the best moment as a clip (the C key does the same).
-        public Action Watch = () => { }, Again = () => { }, Menu = () => { }, Share = () => { }, CopyHeadline = () => { };
-        /// Same call, same seed (Shift+R); null where that makes no sense (co-op).
-        public Action SameSeed;
-        /// The call's best moments for the cards (`{ start, end, peak, score, label }`), best first; missing or empty: no cards.
-        public Func<IReadOnlyList<Json>> Moments;
-        /// Clips one moment card's stretch of the call.
-        public Action<Json> ClipMoment;
-    }
-    /// How this run compares with the saved best for the call; `PrevGrade` is null when there is none.
-    public sealed class BestNote
-    {
-        public string PrevGrade;
-        public double PrevScore;
-        public bool NewBest;
-    }
-    /// A story call from the case board: the ending this run found and how many of the case's endings are found.
-    public sealed class CaseNote
-    {
-        /// `Eyebrow`: "Case closed" for a story call (the default), "Call closed" for an everyday one.
-        public string Title, Eyebrow, EndingName, EndingText, Found;
-        public bool IsNew;
-    }
-
     /// The review card in #review. A review is what `reviewFacts` (bridge/front/review.ts) gives.
     public static class ReviewUi
     {
+        public sealed class Handlers
+        {
+            /// `Again`: same call, a new seed (R). `Share` renders the best moment as a clip (the C key does the same).
+            public Action Watch = () => { }, Again = () => { }, Menu = () => { }, Share = () => { }, CopyHeadline = () => { };
+            /// Same call, same seed (Shift+R); null where that makes no sense (co-op).
+            public Action SameSeed;
+            /// The call's best moments for the cards (`{ start, end, peak, score, label }`), best first; missing or empty: no cards.
+            public Func<IReadOnlyList<Json>> Moments;
+            /// Clips one moment card's stretch of the call.
+            public Action<Json> ClipMoment;
+        }
+        /// How this run compares with the saved best for the call; `PrevGrade` is null when there is none.
+        public sealed class BestNote
+        {
+            public string PrevGrade;
+            public double PrevScore;
+            public bool NewBest;
+        }
+        /// A story call from the case board: the ending this run found and how many of the case's endings are found.
+        public sealed class CaseNote
+        {
+            /// `Eyebrow`: "Case closed" for a story call (the default), "Call closed" for an everyday one.
+            public string Title, Eyebrow, EndingName, EndingText, Found;
+            public bool IsNew;
+        }
+
         /// The department's line for each grade, stamped under it.
         public static readonly IReadOnlyDictionary<string, string> GradeStamp = new Dictionary<string, string>
         {
@@ -80,7 +80,7 @@ namespace PaidLeave.Front
             return e;
         }
 
-        public static void Show(Json r, ReviewHandlers h, BestNote best = null, SaveData.Gain gain = null, CaseNote caseNote = null)
+        public static void Show(Json r, Handlers h, BestNote best = null, SaveData.Gain gain = null, CaseNote caseNote = null)
         {
             DropReplay();
             var root = Doc.ById("review");
@@ -224,7 +224,7 @@ namespace PaidLeave.Front
             if (press != null) b.On("click", press);
             return b;
         }
-        static (El actions, El watch) Actions(ReviewHandlers h)
+        static (El actions, El watch) Actions(Handlers h)
         {
             var watch = Button("btn", "watchBtn", "Watch incident video", null, h.Watch);
             var actions = With("div", "actions", null, watch, Button("btn2", "againBtn", "Run it again ", "R", h.Again, "The same call with a new seed (R)"));
@@ -234,7 +234,7 @@ namespace PaidLeave.Front
             return (actions, watch);
         }
         /// Right under the headline it is about, where the eye lands first.
-        static El ShareRow(ReviewHandlers h)
+        static El ShareRow(Handlers h)
         {
             var share = Button("btn share", "shareBtn", "Share clip ", "C", h.Share, "Render the best moment of the call as a short video you can post (C)");
             var copy = Button("btn2", "copyHeadlineBtn", "Copy headline", null, null);
@@ -260,7 +260,7 @@ namespace PaidLeave.Front
             return With("div", "shareRow", null, share, fmt, copy);
         }
         /// "Best moments": a card per moment with its own Clip it button (plan V2).
-        static IEnumerable<Node> MomentCards(ReviewHandlers h)
+        static IEnumerable<Node> MomentCards(Handlers h)
         {
             var ms = h.Moments?.Invoke() ?? Array.Empty<Json>();
             if (ms.Count == 0 || h.ClipMoment == null) yield break;

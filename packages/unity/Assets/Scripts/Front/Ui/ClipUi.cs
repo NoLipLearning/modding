@@ -2,16 +2,16 @@ using System;
 
 namespace PaidLeave.Front
 {
-    public sealed class ClipMore
-    {
-        /// "Copy headline", "Share..." (the computer's own way to share) and "Save a picture instead", each only when it is there.
-        public Action Copy, Share, Still;
-        public string Title;
-    }
-
     /// The card over the footage while a share clip renders, and the result line after.
     public sealed class ClipUi
     {
+        public sealed class More
+        {
+            /// "Copy headline", "Share..." (the computer's own way to share) and "Save a picture instead", each only when it is there.
+            public Action Copy, Share, Still;
+            public string Title;
+        }
+
         /// Copies text to the clipboard; true when it worked. The answer comes a moment later, as the old one's.
         public static void CopyText(string text, Action<bool> then)
         {
@@ -89,9 +89,9 @@ namespace PaidLeave.Front
             root.Hidden = false;
         }
         /// Finished or failed: a message and a way back.
-        public void Done(string message, bool ok, Action onClose, ClipMore more = null)
+        public void Done(string message, bool ok, Action onClose, More more = null)
         {
-            more ??= new ClipMore();
+            more ??= new More();
             bar = label = null;
             var card = Doc.El("div", "clipCard");
             card.Id = "clipDone";
