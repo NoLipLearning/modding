@@ -11,10 +11,14 @@ import type { HumanView } from './humanView';
 export const holds: {
   /** Somebody has just been posed: `id` is a suspect's number, or a passer-by's plus `WALKER_ID`. */
   body?: (id: number, h: HumanView, f: Frame, free: boolean, cuffed: boolean) => void;
+  /** The same for a bystander, by the call's own name for him. */
+  bystander?: (id: string, h: HumanView, f: Frame, free: boolean) => void;
   /** Officer `oi`'s own camera: down and in to where the hands work. */
   lens?: (oi: number, cam: THREE.Camera, f: Frame) => void;
   /** His own two hands, or null: as before. */
   hands?: (oi: number, cam: THREE.Camera) => HandPose[] | null;
+  /** His own hands on somebody he is hauling out of a fight, or null (packages/unity/bridge/haul.ts). */
+  haul?: (oi: number, cam: THREE.Camera) => HandPose[] | null;
   /** Where officer `oi` stands meanwhile, seen by the others, and how much (0 to 1) of it is this. */
   at?: (oi: number, f: Frame) => Hold | undefined;
   /** He has just been posed: his arms. */

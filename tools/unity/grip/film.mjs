@@ -56,6 +56,8 @@ if (!before) {
       TugClear: () => ask('g clear'),
       Yanked: (...a) => ask('g yank ' + a.join(' ')),
       Tug(t, phase, left, bar, to) { to.set(ask(['g step', t, phase, left, bar].join(' ')).split(' ').map(Number)); },
+      HaulClear: () => ask('h clear'),
+      Haul(who, t, held, dist, ahead, left, to) { to.set(ask(['h step', who, t, held ? 1 : 0, dist, ahead, left].join(' ')).split(' ').map(Number)); },
     }, balance: {
       Clear: () => ask('b clear'),
       Forget: (who) => ask('b forget ' + who),
@@ -71,7 +73,10 @@ if (!before) {
     globalThis.held = g.held;
     const u = await import(/* @vite-ignore */ '/@fs${root}packages/unity/bridge/tug.ts');
     u.tug(() => ci.world());
-    globalThis.tugged = u.tugged;`;
+    globalThis.tugged = u.tugged;
+    const x = await import(/* @vite-ignore */ '/@fs${root}packages/unity/bridge/haul.ts');
+    x.haul(() => ci.world());
+    globalThis.hauling = x.hauling;`;
 }
 const k = rest.indexOf('--js');
 if (k >= 0) js += rest.splice(k, 2)[1];

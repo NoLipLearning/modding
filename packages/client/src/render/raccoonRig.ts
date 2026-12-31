@@ -1,6 +1,5 @@
-import { viewPass } from './viewPass';
-const animals = viewPass('animals', 4096);
 import * as THREE from 'three';
+import { grownInUnity } from './animalHost';
 import { toonGradient } from './style';
 import { CARRIED, layOut, skinEnds, under, type Floor } from './animalFloor';
 import { CARRIER, FP, flopReader, flopSpec, type FlopPart, type FlopPose, type FlopRest } from './flop';
@@ -334,25 +333,7 @@ export class Mover {
     this.ph += f0 * dt;
     this.gone += this.speed.x * dt;
     const to = this.at(move, this.t, this.ph);
-    if (animals) {
-      const d = animals.data;
-      d[0] = dt;
-      d[1] = to.length;
-      for (let i = 0; i < to.length; i++) {
-        const j = 2 + 3 * i;
-        d[j] = this.off[i]!.x;
-        d[j + 1] = this.off[i]!.v;
-        d[j + 2] = FADE[i]!;
-      }
-      animals.run(6, 2 + 3 * to.length, 2 + 3 * to.length);
-    }
     const out = to.map((v, i) => {
-      if (animals) {
-        const s = this.off[i]!;
-        s.x = animals.data[2 + 3 * i]!;
-        s.v = animals.data[3 + 3 * i]!;
-        return v + s.x;
-      }
       const s = this.off[i]!;
       const w = FADE[i]!;
       const e = exp(-w * dt);
@@ -520,7 +501,7 @@ export function createRaccoonFlock(
   fine: readonly number[] = FINE,
 ) {
   const j = joints(look);
-  const grown = new Map([...new Set(fine)].map((f) => [f, raccoonGeometry(j, f)]));
+  const grown = new Map([...new Set(fine)].map((f) => [f, grownInUnity(j, f) ?? raccoonGeometry(j, f)]));
   const skins: Skins = fine.map((f) => grown.get(f)!);
   const data = new Float32Array(COLS * cap * 4);
   const tex = new THREE.DataTexture(data, COLS, cap, THREE.RGBAFormat, THREE.FloatType);
@@ -844,6 +825,25 @@ export function createRaccoonFlock(
     tris: skins.map((s) => s.index!.count / 3),
     /** A finer skin that took its time (see `raccoonWorker`). */
     wear: (tier: number, skin: THREE.BufferGeometry) => wear(meshes[tier]!.g, skin),
+    /** Its coarsest skin, and how many numbers one of them has in the table: for `animalHost.ts`. */
+    coarse: skins.at(-1)!,
+    size: COLS * 4,
+    /** What `draw` does, with the numbers worked out in Unity: `one` for each of them, then `shown`. */
+    one(row: number, tier: number, fresh?: Float64Array) {
+      const k = meshes[tier]!;
+      k.rows.array[k.g.instanceCount++] = row;
+      if (fresh) data.set(fresh, row * COLS * 4);
+    },
+    none() {
+      for (const k of meshes) k.g.instanceCount = 0;
+    },
+    shown(fresh: boolean) {
+      for (const k of meshes) {
+        k.mesh.visible = k.g.instanceCount > 0;
+        k.rows.needsUpdate = true;
+      }
+      if (fresh) tex.needsUpdate = true;
+    },
     draw(list: readonly Drawn[]) {
       for (const k of meshes) k.g.instanceCount = 0;
       let fresh = false;
