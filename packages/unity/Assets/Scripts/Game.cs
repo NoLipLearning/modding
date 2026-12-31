@@ -114,10 +114,10 @@ namespace PaidLeave
             if (!args.Contains("--old-vehicles")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("vehicles", new VehicleHost());
             if (!args.Contains("--old-ground")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("ground", new GroundEffects());
             // --old-hands: the cuffing as the browser draws it, to compare.
-            if (!args.Contains("--old-hands")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("grip", grip = new GripHost());
+            if (!args.Contains("--old-hands")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("grip", grip = new GripHost { Pulls = args.Contains("--new-pull") });
             if (!args.Contains("--old-stride")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("stride", new Stride());
-            // --old-walk: people shoved, hit and limping as the browser draws them, to compare.
-            if (!args.Contains("--old-walk")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("balance", balance = new BalanceHost());
+            // --old-walk: people shoved, hit and limping as the browser draws them, to compare; --old-run: only their running.
+            if (!args.Contains("--old-walk")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("balance", balance = new BalanceHost(!args.Contains("--old-run")));
             if (!args.Contains("--old-animals")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("animals", new AnimalMotion());
             // --old-flecks: chips and dust as the browser game draws them, to compare; --old-billows: only smoke, fire, water and the flame out of a gun; --old-flash: only that flame.
             if (!args.Contains("--old-flecks")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("flecks", flecks = new FlecksUnity(paint, !args.Contains("--old-billows"), !args.Contains("--old-flash")));

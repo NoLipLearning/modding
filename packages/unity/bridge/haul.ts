@@ -2,7 +2,7 @@
  * Pulling somebody out of a brawl: the officer's hands on his arm, and the two of them hauling on it. Whether the hand can be
  * on him and what it does to both bodies is worked out in C# (Assets/Scripts/Haul.cs, `globalThis.hosts.grip`), laid on the
  * game's own bodies here. For the eye only: the rules say who has whom (`world.pull`), where they go and when he is loose
- * again. Out of arm's length there is no hand on him, and none is drawn. With --old-hands, or in a browser, as ever.
+ * again. Out of arm's length there is no hand on him, and none is drawn. Without --new-pull, or in a browser, as ever.
  */
 import * as THREE from 'three';
 import { BODY_SCALE, isHeld, RIG, type Frame, type World } from '@ci/sim';
@@ -14,6 +14,8 @@ import { handOn, live, officerIn, onArm, reach, SHOULDER, UP, type OnArm } from 
 
 export type HaulHost = {
   HaulClear(): void;
+  /** False: as ever. */
+  Pulls?: boolean;
   /** What goes in and comes out is written down at `Step` in Haul.cs. */
   Haul(who: number, t: number, held: boolean, dist: number, ahead: number, left: number, to: Float32Array): void; // prettier-ignore
 };
@@ -189,7 +191,7 @@ function pulls(m: Man, h: HumanView, by: Frame['officer']): void {
 }
 
 export function haul(world: () => World | null): void {
-  if (!host()?.Haul) return;
+  if (!host()?.Haul || host().Pulls === false) return;
   const { body, hauled, lens } = holds;
   holds.body = (id, h, f, free, cuffed) => {
     body?.(id, h, f, free, cuffed);

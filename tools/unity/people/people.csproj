@@ -7,7 +7,8 @@
     <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../../packages/unity/Assets/Scripts/Sculpt/*.cs;../../../packages/unity/Assets/Scripts/Side/*.cs;../../../packages/unity/Assets/Scripts/Shapes/*.cs;../../../packages/unity/Assets/Scripts/Three/*.cs;../../../packages/unity/Assets/Scripts/People/**/*.cs;../../../packages/unity/Assets/Scripts/ViewPass.cs;../../../packages/unity/Assets/Scripts/Balance.cs;../../../packages/unity/Assets/Scripts/Tasers.cs;../../../packages/unity/Assets/Scripts/Animals/*.cs" />
+    <Compile Remove="faces/**;bodies/**" />
+    <Compile Include="../../../packages/unity/Assets/Scripts/Sculpt/*.cs;../../../packages/unity/Assets/Scripts/Side/*.cs;../../../packages/unity/Assets/Scripts/Shapes/*.cs;../../../packages/unity/Assets/Scripts/Three/*.cs;../../../packages/unity/Assets/Scripts/People/**/*.cs;../../../packages/unity/Assets/Scripts/FaceMotion.cs;../../../packages/unity/Assets/Scripts/ViewPass.cs;../../../packages/unity/Assets/Scripts/Balance.cs;../../../packages/unity/Assets/Scripts/Tasers.cs;../../../packages/unity/Assets/Scripts/Animals/*.cs" />
     
   </ItemGroup>
   <ItemGroup>
