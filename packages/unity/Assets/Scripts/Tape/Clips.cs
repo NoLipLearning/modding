@@ -85,10 +85,10 @@ namespace PaidLeave
         /// The mixer of the clip that is being made: its sounds come to an end too.
         public Mixer Side { get; private set; }
         /// These orders, and then its sound up to `until` seconds.
-        public void Sound(int id, ITypedArray<double> orders, double until)
+        public void Sound(int id, ITypedArray<double> orders, double until) => Mix(id, orders.ToArray(), until);
+        public void Mix(int id, double[] o, double until)
         {
             if (!clips.TryGetValue(id, out var c) || c.Sound == null) return;
-            var o = orders.ToArray();
             c.Work.Add(() =>
             {
                 Started(c);

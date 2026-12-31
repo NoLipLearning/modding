@@ -16,6 +16,14 @@ namespace PaidLeave.GameSound
         public static double Round(double v) => Math.Floor(v + 0.5);
     }
 
+    /// Where a speaker stands: somebody who walks while they talk is heard from where they have got to.
+    public sealed class Speaker
+    {
+        public V3 At;
+        public static implicit operator Speaker(V3? at) => at is { } p ? new Speaker { At = p } : null;
+        public static implicit operator Speaker(V3 at) => new Speaker { At = at };
+    }
+
     /// All the game's own sounds: what plays when, where and how loud. Today's game: client/src/audio. It holds no Unity and
     /// no rules; both tell it what happened. Once a picture: `Begin`, then whatever happened, then `End`.
     public sealed class Engine
@@ -87,20 +95,16 @@ namespace PaidLeave.GameSound
         /// As soon as whoever is busy now is done.
         internal void Soon(Action f) => next.Enqueue(f);
         void Safely(Action f) { try { f(); } catch (Exception e) { Wrong(e); } }
-        public void Settle() { while (next.Count > 0) Safely(next.Dequeue()); }
+        /// After a picture.
+        public void Settle() { Lips.Hear(); while (next.Count > 0) Safely(next.Dequeue()); }
 
-        /// A new picture, `ms` on its clock: what was to happen by now happens.
+        /// A new picture, `ms` on its clock: what was to happen by now happens. What that leads to waits for `Settle`, which comes
+        /// once the picture's own sounds are asked for.
         public void Tick(double ms)
         {
             Ms = ms;
-            Lips.Hear();
-            Settle();
             foreach (var a in alarms.Where(a => a.Value.at <= ms).OrderBy(a => a.Value.at).ToList())
-            {
-                if (!alarms.Remove(a.Key)) continue; // called off by one before it
-                Safely(a.Value.f);
-                Settle();
-            }
+                if (alarms.Remove(a.Key)) Safely(a.Value.f); // else called off by one before it
         }
     }
 }

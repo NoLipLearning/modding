@@ -115,7 +115,7 @@ namespace PaidLeave.GameSound
                 if (clips.Has(id)) retryAfter.Remove(id);
                 else retryAfter[id] = all.Ms + 30000;
                 waiting.Remove(id);
-                foreach (var f in after) f();
+                foreach (var f in after) all.Soon(f);
             });
         }
         /// Tells when every recording asked for so far is in, or can't be; after `most` milliseconds at the latest.
@@ -129,6 +129,8 @@ namespace PaidLeave.GameSound
             all.After(most, Over);
         }
 
+        /// How many recordings of lines are still on their way.
+        public int Reading => waiting.Count;
         public (int listed, int ready, long bytes) Stats => (index.Count + all.Cast.seconds.Count, clips.Count, clips.Used);
         /// The recording is in and would play.
         public bool Has(string text, string voice, string slot = null) => W.Desk != null && clips.Has(IdOf(text, voice, slot, null, 1));
@@ -199,7 +201,7 @@ namespace PaidLeave.GameSound
         /// `muffle`: for a voice in the world, the low-pass it is heard through (0: clear); left out, the officer's own voice is dry.
         /// `rate`: how fast it is said. `at`: where the speaker stands. `skip`: seconds of the line that are gone already.
         /// `within`: the most time it has; one that would run longer is said a little quicker, never cut short.
-        public Playing Play(string text, string voice, double volume, double? muffle = null, double rate = 1, V3? at = null, double skip = 0, string slot = null, string reaction = null, Delivery how = null, double within = double.PositiveInfinity)
+        public Playing Play(string text, string voice, double volume, double? muffle = null, double rate = 1, Speaker at = null, double skip = 0, string slot = null, string reaction = null, Delivery how = null, double within = double.PositiveInfinity)
         {
             var w = W;
             var d = w.Desk;
@@ -246,9 +248,9 @@ namespace PaidLeave.GameSound
             src.Speed.Value = rate;
             // The officer's own voice stays dry; everybody else sits in the echo of the place.
             Node bus = radio ? w.Radio : officer && muffle == null ? w.Dry : w.Bus;
-            var ears = at is { } a ? new V3(a.x, a.y == 0 ? 1.5 : a.y, a.z) : default;
-            var spot = !radio && at != null ? all.Acoustics.At("clip", ears) : (Heard?)null;
-            var dest = radio ? bus : Placed(d, spot?.At ?? at, bus);
+            V3 Ears() => new V3(at.At.x, at.At.y == 0 ? 1.5 : at.At.y, at.At.z);
+            var spot = !radio && at != null ? all.Acoustics.At("clip", Ears()) : (Heard?)null;
+            var dest = radio ? bus : Placed(d, spot?.At ?? at?.At, bus);
             Action unfollow = null;
             if (muffle != null && muffle != 0 || spot != null)
             {
@@ -260,7 +262,7 @@ namespace PaidLeave.GameSound
                     gain.To(left).To(dest);
                     unfollow = all.Acoustics.Follow(() =>
                     {
-                        var h = all.Acoustics.At("clip", ears);
+                        var h = all.Acoustics.At("clip", Ears());
                         var t = d.Now;
                         lp.Pitch.Toward(Muffled(h.Cutoff), t, 0.12);
                         left.Level.Toward(h.Gain / was.Gain, t, 0.12);
@@ -303,7 +305,7 @@ namespace PaidLeave.GameSound
             all.Ledger.Note(new Ledger.Entry
             {
                 kind = reaction != null ? "sample" : "clip", slot = slot, actor = actor, speaker = reaction ?? voice, text = text,
-                key = VoiceCast.LineKey(text), bus = radio ? "radio" : bus == w.Dry ? "dry" : "sfx", gain = gain.Level.Value, at = at,
+                key = VoiceCast.LineKey(text), bus = radio ? "radio" : bus == w.Dry ? "dry" : "sfx", gain = gain.Level.Value, at = at?.At,
                 muffled = muffle != null && muffle != 0, seconds = seconds,
             });
             all.Sfx.NoteOnly("clip:" + id);

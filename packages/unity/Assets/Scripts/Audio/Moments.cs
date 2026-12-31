@@ -247,6 +247,8 @@ namespace PaidLeave.GameSound
                     break;
             }
         }
+        /// When one of them is to be heard next, in seconds of the call: before that there is nothing to do for the crowd.
+        public double NextChat => nextChat;
         /// The crowd of them: chatter from one of them, more of it the more there are. `up`: seven numbers for each.
         public void RaccoonChatter(IReadOnlyList<double> up, double t, V3 ear)
         {

@@ -7,7 +7,7 @@ namespace PaidLeave.GameSound
     public enum Lip { Plain, Wide, Round, Shut, Teeth }
 
     /// What a mouth should be doing now: the line's sounds and how far into them it is, or only how loud.
-    public struct Speaking { public LipTrack Track; public double At, Rough; }
+    public struct Speaking { public LipTrack Track; public double At, Rough, Rate; }
 
     /// The mouths of everybody who is saying something. Today's game: audio/mouthTrack.ts.
     public sealed class Mouths
@@ -60,7 +60,7 @@ namespace PaidLeave.GameSound
             return all;
         }
 
-        sealed class Line { public LipTrack Track; public Func<double> At; public Func<int> Now; }
+        sealed class Line { public LipTrack Track; public Func<double> At; public Func<int> Now; public double Rate = 1; }
         readonly Dictionary<string, Line> lines = new Dictionary<string, Line>();
         readonly Lips lips;
         public Mouths(Lips lips) => this.lips = lips;
@@ -73,7 +73,7 @@ namespace PaidLeave.GameSound
             var shape = LipsOf(text);
             var steps = new byte[(int)Math.Ceiling(length * 50) + 1];
             for (var i = 0; i < steps.Length; i++) steps[i] = (byte)Step(pcm, hz, from + i / 50.0);
-            var line = new Line { At = () => late + (clock() - began + Ahead) * rate };
+            var line = new Line { Rate = rate, At = () => late + (clock() - began + Ahead) * rate };
             line.Now = () =>
             {
                 var gone = (clock() - began) * rate;
@@ -120,7 +120,7 @@ namespace PaidLeave.GameSound
         public IEnumerable<string> Slots => lines.Keys;
         /// The line this person is in the middle of; null: none.
         public Speaking? Speaking(string slot) => lines.TryGetValue(slot, out var l)
-            ? new Speaking { Track = l.Track, At = l.At(), Rough = l.Track != null ? 0 : (l.Now() & 3) / 3.0 } : (Speaking?)null;
+            ? new Speaking { Track = l.Track, Rate = l.Rate, At = l.At(), Rough = l.Track != null ? 0 : (l.Now() & 3) / 3.0 } : (Speaking?)null;
         public int Read(string slot) => lines.TryGetValue(slot, out var l) ? l.Now() : 0;
         internal void Clear() => lines.Clear();
     }

@@ -27,8 +27,14 @@ namespace PaidLeave.GameSound
         public void Update(double dt, bool day)
         {
             var d = all.Sfx.Desk;
-            if (all.Sfx.Graph == null || zones.Count == 0) return;
-            var ear = new V3(d.Ears.X.Value, 0, d.Ears.Z.Value);
+            if (all.Sfx.Graph == null) return;
+            Update(dt, day, d, all.Sfx.W.Bus, new V3(d.Ears.X.Value, 0, d.Ears.Z.Value), all.Sfx.Scene == Scene.World);
+        }
+        /// The same on a desk of its own, for as long as the other sounds are still today's: `bus` is theirs, and so is where the
+        /// ears are. `world`: the game is on the screen, not a menu.
+        public void Update(double dt, bool day, Desk d, Node bus, V3 ear, bool world)
+        {
+            if (zones.Count == 0) return;
             if (day != lastDay)
             {
                 // The set changes at dusk and dawn: start again with the right loops.
@@ -36,14 +42,14 @@ namespace PaidLeave.GameSound
                 lastDay = day;
             }
             // Only out in the world: never under the menu or a quiet screen.
-            var near = (all.Sfx.Scene == Scene.World ? zones : new Zone[0]).Select(z => (z, far: V3.FarFlat(z.at, ear))).Where(x => x.far < x.z.r).OrderBy(x => x.far).Take(Most).ToList();
+            var near = (world ? zones : new Zone[0]).Select(z => (z, far: V3.FarFlat(z.at, ear))).Where(x => x.far < x.z.r).OrderBy(x => x.far).Take(Most).ToList();
             foreach (var (z, far) in near)
             {
                 var v = live.Find(l => l.Zone == z);
                 if (v == null)
                 {
                     v = new Live { Zone = z, Gain = d.Gain(0) };
-                    v.Gain.To(all.Sfx.W.Bus);
+                    v.Gain.To(bus);
                     foreach (var kind in day ? z.day : z.night) v.Loops.Add(new Loop(this, d, kind, v.Gain));
                     live.Add(v);
                 }

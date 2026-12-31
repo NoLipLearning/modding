@@ -116,6 +116,15 @@ public static class Program
             sound = new SoundCheck(a[at + 1], a[at + 2], a[at + 3], a[at + 4]);
             js.Execute("globalThis.hosts ??= {}");
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("sound", sound.Card);
+            // NATIVE=1 makes the sounds in C#, NATIVE=town only the town's own noises.
+            if (Environment.GetEnvironmentVariable("NATIVE") is { Length: > 0 } native)
+            {
+                var dice = 7L;
+                var audio = new NativeSound(sound.Card, native != "town", () => (dice = dice * 48271 % 2147483647) / 2147483647.0);
+                audio.Engine.Wrong = e => Console.WriteLine("# WRONG " + e);
+                audio.Calls.Asked = name => sound.Asked[name] = sound.Asked.GetValueOrDefault(name) + 1;
+                ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("audio", audio);
+            }
             a = a[..at];
         }
         at = Array.IndexOf(a, "hud");
@@ -228,15 +237,16 @@ public static class Program
     static void Keys(double seconds, string to, string only)
     {
         var lines = new List<string>();
-        foreach (var call in ((string)play.InvokeMethod("calls")).Split(','))
+        // The Real Calls and the horde only when they are asked for by name.
+        foreach (var call in only != null ? new[] { only } : ((string)play.InvokeMethod("calls")).Split(','))
         {
-            if (only != null && only != call) continue;
             var dice = new Random(call.Length * 31 + call[0]);
             var seed = dice.Next(1, 500);
             var fell = "";
             try
             {
-                play.InvokeMethod("start", call, seed);
+                if (call == "horde") play.InvokeMethod("horde", seed);
+                else play.InvokeMethod("start", call, seed);
                 var down = new Dictionary<string, double>();
                 var over = false;
                 for (double t = 0; t < seconds && !over;)
@@ -358,7 +368,7 @@ public sealed class SoundCheck
                 Directory.CreateDirectory(Path.GetDirectoryName(file));
                 var cut = f[1].GetDouble() > 0 ? $"-ss {f[1]} " : "";
                 if (f[2].GetDouble() > 0) cut += $"-t {f[2].GetDouble() + 0.05} ";
-                var part = $"{file}.{Environment.CurrentManagedThreadId}.part";
+                var part = $"{file}.{Environment.ProcessId}.{Environment.CurrentManagedThreadId}.part";
                 using var p = Process.Start("ffmpeg", $"-v error -y -threads 1 {cut}-i \"{pub}/{f[0]}\" -vn -ac 1 -c:a libvorbis -q:a 5 -f ogg \"{part}\"");
                 p.WaitForExit();
                 File.Move(part, file, true);
@@ -419,12 +429,15 @@ public sealed class SoundCheck
         parts = Math.Max(parts, Card.Mixer.Parts);
     }
     int most, parts;
+    /// What the game asked C# for, how many times.
+    public readonly SortedDictionary<string, int> Asked = new(StringComparer.Ordinal);
     public string Say() => $"; {Card.Mixer.Parts} parts, {Card.Mixer.Going} sounds going, {Card.Shelf.Count} held ({Card.Shelf.Held >> 20} MB), mixed at up to {took.TakeLast(1200).Max():0}%";
 
     public void Done()
     {
         orders?.Dispose();
         wave?.Dispose();
+        if (Asked.Count > 0) Console.WriteLine("# asked " + string.Join(" ", Asked.Select(a => a.Key + ":" + a.Value)));
         took.Sort();
         Console.WriteLine($"# sound: {made / 48000.0:0} s mixed in {spent / 1000:0.0} s ({spent / made * 4800:0.0}% of one processor; the slowest 1% of the pictures {took[(int)(took.Count * 0.99)]:0}%, worst {took[^1]:0}%); at most {most} sounds and {parts} parts at once, {Card.Mixer.Parts} parts and {Card.Shelf.Count} sounds held at the end ({Card.Shelf.Held >> 20} MB of recordings)");
     }

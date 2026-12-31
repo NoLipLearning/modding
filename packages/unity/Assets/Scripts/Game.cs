@@ -133,12 +133,22 @@ namespace PaidLeave
             if (!args.Contains("--old-microFX")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("microFX", new SmallEffects());
             if (!args.Contains("--old-cameras")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("replayCamera", new ReplayHost());
             sound = SoundUnity.On(eye.gameObject, js, filming);
+            // The sounds in C#: all of them, or only the town's own noises. The old switch always wins.
+            var everySound = args.Contains("--native-sound") && !args.Contains("--old-sound");
+            NativeSound nativeSound = null;
+            if (everySound || args.Contains("--native-town-sound") && !args.Contains("--old-town-sound"))
+            {
+                nativeSound = new NativeSound(sound.Card, everySound);
+                nativeSound.Engine.Wrong = e => Debug.LogException(e);
+                ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("audio", nativeSound);
+            }
             // Nobody listens to a check, and it may run at night.
             if (alone) AudioListener.volume = 0;
             var tapes = Eye.Tapes = new Tapes(sound.Mixer, Path.Combine(Application.temporaryCachePath, "films"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("tapes", tapes);
             stage.Late = () => tapes.Clipping;
             sound.Card.Side = () => tapes.Side;
+            if (nativeSound != null) (nativeSound.TapeLoud, nativeSound.TapeMix) = (tapes.Loud, tapes.Mix);
             friends = new VoiceUnity(js, sound.Mixer, eye.transform, alone);
             js.Execute("game.js", Rules.Text("game.js"));
             stage.Begin();

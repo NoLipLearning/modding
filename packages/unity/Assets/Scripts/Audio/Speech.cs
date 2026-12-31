@@ -37,9 +37,10 @@ namespace PaidLeave.GameSound
             return s;
         }
         /// A voice behind a wall or a shut door is quieter (and dull, if it is a recording).
-        (double volume, double? cutoff) Through(string voice, V3? from, double volume)
+        (double volume, double? cutoff) Through(string voice, Speaker from, double volume)
         {
-            if (!(from is { } f)) return (volume, null);
+            if (from == null) return (volume, null);
+            var f = from.At;
             var h = all.Acoustics.At("say:" + voice, new V3(f.x, 1.5, f.z));
             return (volume * h.Gain, h.Cutoff);
         }
@@ -48,7 +49,7 @@ namespace PaidLeave.GameSound
         /// Puts a line in the queue. `then` is told when it starts, with how long it sounds, or null when it never does. `urgent`
         /// cuts in on the line that is playing. `from`: where the speaker stands. Dispatch keys the radio up as it starts and down as
         /// it ends; when people talk over most of a line it is said again at the next quiet moment, and `again` is told.
-        public void Say(string text, string voice, bool urgent = false, double volume = 1, V3? from = null, string slot = null, Action<Spoken> then = null, Action<Spoken> again = null)
+        public void Say(string text, string voice, bool urgent = false, double volume = 1, Speaker from = null, string slot = null, Action<Spoken> then = null, Action<Spoken> again = null)
         {
             var radio = voice == "dispatch";
             var take = all.Cast.Take(slot, voice, VoiceCast.LineKey(text));
@@ -121,7 +122,7 @@ namespace PaidLeave.GameSound
         /// A line the rules have timed (they decide who has the floor and for how long, the same for every player): it starts now and
         /// lasts `seconds`. Nothing waits or drops. At the scene a line with no recording is a murmur under its caption.
         /// `rate`: how fast it is said. `mic`: the player said it themselves.
-        public void OnCue(string text, string voice, double seconds, double volume = 1, V3? from = null, double rate = 1, string slot = null, bool captionOnly = false, bool awaitingReply = false, (float[] pcm, double rate)? mic = null, Delivery how = null)
+        public void OnCue(string text, string voice, double seconds, double volume = 1, Speaker from = null, double rate = 1, string slot = null, bool captionOnly = false, bool awaitingReply = false, (float[] pcm, double rate)? mic = null, Delivery how = null)
         {
             var radio = voice == "dispatch";
             queue.Reserve(seconds + (awaitingReply ? 1.65 : SpeechQueue.VoiceGap));
@@ -143,7 +144,7 @@ namespace PaidLeave.GameSound
             if (c != null) stop = c.Stop;
             else if (!radio || actor != null)
             {
-                var mumble = actor != null || captionOnly ? null : Clips.Mumble(voice, seconds, vol, from, text, cutoff != null && cutoff != 0);
+                var mumble = actor != null || captionOnly ? null : Clips.Mumble(voice, seconds, vol, from?.At, text, cutoff != null && cutoff != 0);
                 if (all.Cast.Take(slot, voice, VoiceCast.LineKey(text)) == null && captionOnly && !Clips.Soon(text, voice, slot, how)) NoRecording(text, voice, slot);
                 if (mumble != null) stop = mumble;
                 var mouth = slot ?? (voice == "officer" ? Mouths.Officer : null);
@@ -194,7 +195,7 @@ namespace PaidLeave.GameSound
             asides.Clear();
         }
         /// Holds nobody up and only plays when there is a recording. False: it is not said.
-        public bool Aside(string text, string voice, double volume = 1, V3? from = null, string slot = null)
+        public bool Aside(string text, string voice, double volume = 1, Speaker from = null, string slot = null)
         {
             if (Talking) return false;
             StopAsides();

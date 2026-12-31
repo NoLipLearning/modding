@@ -95,6 +95,8 @@ namespace PaidLeave.GameSound
             if (line != 0) Say(Line, n.Id, line);
             return n;
         }
+        /// A part that somebody else has made and looks after: only something to join to.
+        internal Node Theirs(int id) => new Node(this, id, true);
         public Clip Clip(int channels, int length, double rate) => new Clip(this, numbers.Sounds++, channels, length, rate, false);
         internal int Load(string path)
         {
@@ -168,8 +170,10 @@ namespace PaidLeave.GameSound
             Id = kind < 2 ? kind : desk.numbers.Parts++;
             desk.Say(GameSound.Desk.Make, Id, kind);
         }
+        readonly bool theirs;
+        internal Node(Desk desk, int id, bool theirs) => (Desk, Id, this.theirs) = (desk, id, theirs);
         // Nobody holds it any more: the mixer lets it go once nothing can come out of it.
-        ~Node() { if (Id > 1) Desk?.gone.Enqueue(Id); }
+        ~Node() { if (Id > 1 && !theirs) Desk?.gone.Enqueue(Id); }
 
         /// Gives back what it was joined to, so a chain reads from left to right.
         public T To<T>(T to) where T : Node { Desk.Say(GameSound.Desk.Join, Id, to.Id); return to; }
