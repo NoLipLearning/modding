@@ -9,6 +9,8 @@ export const H = '\x07'; // always a new line
 export const C = '\x0e'; // a comma only when broken
 const WIDTH = 120;
 
+// The marks are control characters on purpose.
+// eslint-disable-next-line no-control-regex
 export const strip = (s) => s.replace(/[\x01-\x05\x0e]/g, '').replace(/[\x06\x07]/g, ' ');
 
 export function print(src) {
