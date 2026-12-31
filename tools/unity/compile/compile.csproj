@@ -8,7 +8,7 @@
     <NoWarn>CS0649;CS0169;CS0414;CS8632</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../../packages/unity/Assets/Scripts/**/*.cs" Exclude="../../../packages/unity/Assets/Scripts/LensFeature.cs;../../../packages/unity/Assets/Scripts/Limp.cs;../../../packages/unity/Assets/Scripts/Menus/MenusUnity.cs;../../../packages/unity/Assets/Scripts/Mic/Moonshine.cs;../../../packages/unity/Assets/Scripts/Net/VoiceUnity.cs;../../../packages/unity/Assets/Scripts/Tape/Eye.cs" />
+    <Compile Include="../../../packages/unity/Assets/Scripts/**/*.cs" Exclude="../../../packages/unity/Assets/Scripts/LensFeature.cs;../../../packages/unity/Assets/Scripts/Limp.cs;../../../packages/unity/Assets/Scripts/Mic/Moonshine.cs;../../../packages/unity/Assets/Scripts/Net/VoiceUnity.cs;../../../packages/unity/Assets/Scripts/Tape/Eye.cs" />
     <PackageReference Include="UnityEngine.Modules" Version="2021.3.33" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="Microsoft.ClearScript.V8" Version="7.5.1.1" />

@@ -6,7 +6,7 @@ namespace PaidLeave.Front
 {
     /// The display of a call while the old rules still run: one text a picture says all there is to show (bridge/front/display.ts), and
     /// what Hud.cs puts on the sheet goes to whoever paints it. The old script finds it as `hosts.display`. No Unity types.
-    public sealed class Display
+    public sealed class PlayDisplay
     {
         readonly Action<double[], string, bool> show;
         readonly Action<int, double[], string[], double> hang;
@@ -23,7 +23,7 @@ namespace PaidLeave.Front
         public double Took { get; private set; }
 
         /// `show`: `HudSheet.Take`. `hang`: `MenuSheet.Below`, for while something of the page is on the screen.
-        public Display(Action<double[], string, bool> show, Action<int, double[], string[], double> hang)
+        public PlayDisplay(Action<double[], string, bool> show, Action<int, double[], string[], double> hang)
         {
             (this.show, this.hang) = (show, hang);
             sheet = new Sheet(book) { Width = Front.Draw.W, Height = Front.Draw.H };

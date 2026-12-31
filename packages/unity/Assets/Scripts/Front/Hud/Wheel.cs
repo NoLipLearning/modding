@@ -128,7 +128,7 @@ namespace PaidLeave.Front
             var l = HudRead.Hypot(cx, cy);
             if (l > 120) (cx, cy) = (cx / l * 120, cy / l * 120);
         }
-        /// As another wheel has it, whose keys and mouse somebody else reads (Display.cs).
+        /// As another wheel has it, whose keys and mouse somebody else reads (PlayDisplay.cs).
         public void Stand(bool open, string page, int? hover, bool touched) => (Open, Page, Hover, Touched) = (open, page, hover, touched);
         /// Once a picture: the lines under the crosshair, the piece pointed at, and a page that opens when the cursor rests on it.
         public void Update(WheelFacts w, QuickFacts q, double dt)

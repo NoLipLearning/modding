@@ -11,7 +11,7 @@ static class DisplayPart
         var words = new List<string>();
         Json shown = null;
         // As HudSheet.Take keeps them, and MenuSheet.Below.
-        var display = new Display((o, more, fresh) =>
+        var display = new PlayDisplay((o, more, fresh) =>
         {
             if (fresh) words.Clear();
             if (more.Length > 0) words.AddRange(more.Split('\u0001'));

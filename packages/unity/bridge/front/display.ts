@@ -1,5 +1,5 @@
 /**
- * The display of a call, drawn in C# (Assets/Scripts/Front/Display.cs) when Unity has one: everything it shows goes over at once,
+ * The display of a call, drawn in C# (Assets/Scripts/Front/PlayDisplay.cs) when Unity has one: everything it shows goes over at once,
  * once a picture. play.ts gets this in place of hud/hud.ts, and app.ts in place of hud/draw.ts (build/swap.mjs `display`).
  */
 import { drawPlayHud as old, type HudState } from '../../../client/src/hud/hud';

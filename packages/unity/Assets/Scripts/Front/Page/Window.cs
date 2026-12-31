@@ -263,6 +263,9 @@ namespace PaidLeave.Front
         /// Where a browser would say the mouse is: on something of the page, or on the picture behind it.
         static bool OnPage => over != Doc.Body && over != Doc.Root;
 
+        /// What the page itself hears of the mouse, for those who draw with it (the level editor). False: somebody said not to go on.
+        static bool Mouse(string type, int button = 0, double by = 0) => over.Tell(type, new Happening { Button = button, DeltaY = by, ClientX = x, ClientY = y });
+
         /// How big the window is, in the units a browser counts in; `dots`: dots of the screen for each of them.
         public static void Size(double w, double h, double dots = 1)
         {
@@ -282,6 +285,7 @@ namespace PaidLeave.Front
                 (x, y) = (toX / zoom, toY / zoom);
                 if (down != null) Drag();
                 Hover();
+                Mouse("mousemove");
                 if (dx != 0 || dy != 0) GameMove(dx, dy);
             }
             Clock.Settle();
@@ -295,6 +299,11 @@ namespace PaidLeave.Front
         static void Push(int which, bool pressed)
         {
             if (pressed) Doc.Send("pointerdown", new Happening { Button = which });
+            if (!Held())
+            {
+                Mouse(pressed ? "mousedown" : "mouseup", which);
+                if (pressed && which == 2) Mouse("contextmenu", which);
+            }
             if (Held() || down == null && !OnPage)
             {
                 if (pressed)
@@ -333,7 +342,7 @@ namespace PaidLeave.Front
         /// The wheel; down is more than 0.
         public static void Wheel(double by)
         {
-            if (Held() || !Scroll(by)) GameScroll(by);
+            if (Held() || Mouse("wheel", 0, by) && !Scroll(by)) GameScroll(by);
             Clock.Settle();
         }
         static bool Scroll(double by)

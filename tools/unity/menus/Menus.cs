@@ -83,7 +83,7 @@ public static partial class Program
         {
             PaidLeave.Front.Pen.Wide = display.Wide;
             PaidLeave.Front.Pen.Forget();
-            hosts.SetProperty("display", new PaidLeave.Front.Display(display.Take, menu.Below));
+            hosts.SetProperty("display", new PaidLeave.Front.PlayDisplay(display.Take, menu.Below));
         }));
         // Unity's own mixer, with nobody listening and no recordings: only what the game makes itself.
         sound = new SoundCard(made, 48000, null);
