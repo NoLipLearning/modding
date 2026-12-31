@@ -412,7 +412,7 @@ namespace PaidLeave.Town
             foreach (var (z, t) in new List<(double, string)> { (4.9, "EXHIBIT A"), (5.55, "GIFT\nRECEIPT"), (6.18, "EXHIBIT B\n(SAME FISH)") })
             {
                 k.Box(BRASS, (0.02, 0.17, 0.42), (16.24, 0.885, z));
-                signs.Put((16.226, 0.885, z), (0.4, 0.15), -H, Notice(t.Cut("\n")[0], t.Cut("\n")[1] ?? "FISH", CARPET), 480);
+                signs.Put((16.226, 0.885, z), (0.4, 0.15), -H, Notice(t.Cut("\n")[0], t.Cut("\n").At(1) ?? "FISH", CARPET), 480);
             }
             Hang((16.9, 1.95, 5.55), (1.7, 0.78), -H, Notice("TODAY", "GUILTY $40    VERY GUILTY $80\nNOT GUILTY: SEE CLERK $120", CARPET), 230);
             Hang((16.9, 1.95, 8.2), (0.9, 0.62), -H, Notice("NO SPITTING", "NEW FOUNTAIN SOON", TEAL));
