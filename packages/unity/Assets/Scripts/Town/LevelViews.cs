@@ -634,6 +634,20 @@ namespace PaidLeave.Town
             foreach (var l in shadowLights) l.shadow.mapSize.Set(size, size);
         }
 
+        /// What hangs straight under the place and moves, or may change, by something else than the clock.
+        public IEnumerable<Object3D> Moving()
+        {
+            foreach (var p in pieces) yield return p.view.group;
+            foreach (var r in riders) yield return r;
+            foreach (var d in doors) yield return d;
+            foreach (var c in parked.Values) yield return c.group;
+            yield return groundGun;
+            yield return groundKnife;
+            foreach (var (_, g) in groundBig) yield return g;
+            if (flat != null) yield return flat;
+            foreach (var o in root.children) if (o.GetObjectByName("laneArm") != null) yield return o;
+        }
+
         /// Takes the level out of the scene.
         public void Dispose()
         {

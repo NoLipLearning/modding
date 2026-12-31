@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using PaidLeave.Sim;
 using PaidLeave.Three;
 using PaidLeave.Town;
@@ -33,7 +34,9 @@ public static class Program
         Loose.gurney = into => Car(into);
         var sets = File.Exists($"{from}/sets.json") ? Json.Read<Table<List<Table<object>>>>(File.ReadAllText($"{from}/sets.json")) : null;
         var failed = 0;
-        foreach (var what in a[3..])
+        // `still` before the rest: only counts what Unity would hold (Town/StillTown.cs).
+        var still = a[3] == "still";
+        foreach (var what in a[(still ? 4 : 3)..])
         {
             var name = what.Replace(':', '_').Replace('/', '_').Replace('%', '_');
             var parts = what.Split(':');
@@ -59,6 +62,12 @@ public static class Program
                     Js.Seed(1);
                     var scene = new Scene();
                     var began = clock.ElapsedMilliseconds;
+                    if (still)
+                    {
+                        var town = new StillTown(level, 8, look);
+                        Console.WriteLine($"{what}: {town.pieces.Count} things stand still, {town.pieces.Sum(p => p.meshes)} meshes, {town.pieces.Sum(p => (long)p.corners)} corners, in {clock.ElapsedMilliseconds - began} ms");
+                        continue;
+                    }
                     var view = new LevelView(level, 8, scene, look);
                     var built = clock.ElapsedMilliseconds - began;
                     var n = 0;
