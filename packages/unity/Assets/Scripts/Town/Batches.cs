@@ -6,6 +6,8 @@ using static PaidLeave.Town.Style;
 
 namespace PaidLeave.Town
 {
+    using Side = PaidLeave.Three.Side;
+
     /// A spot in the world plus a turn about Y: parts are authored in its local space (x forward, z across).
     public sealed class BatchFrame
     {

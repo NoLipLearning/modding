@@ -4,6 +4,8 @@ using PaidLeave.Three;
 
 namespace PaidLeave.Town
 {
+    using Side = PaidLeave.Three.Side;
+
     /// A shift modifier's night: colours and gains applied on top of a level's own (and the chunky
     /// style's) lighting. Same lights, different numbers, so no new shader programs.
     public sealed class NightLook
