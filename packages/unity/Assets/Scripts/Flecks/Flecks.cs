@@ -290,14 +290,17 @@ namespace PaidLeave
                     from = nozzle, off = -1, r0 = 0.03f, r1 = r, thick = thick, powder = powder, life = MistLife * (0.8f + 0.2f * d.Roll()),
                     turn = d.Roll() * 6.28f, spin = d.Both() * 0.5f, seed = d.Roll(), color = color * (0.88f + d.Roll() * 0.24f),
                 };
-                if (StoppedFar(eye, to, out var hit, out var n)) 
+                // It ends at the street first: from below it would come up inside whatever stands there.
+                const float low = 0.04f;
+                var street = to.Y < low && eye.Y > low;
+                if (street) to = Vector3.Lerp(eye, to, (eye.Y - low) / (eye.Y - to.Y));
+                if (StoppedFar(eye, to, out var hit, out var n))
                 {
                     (to, m.n, m.off) = (hit + n * (0.03f + 0.1f * d.Roll()), n, Vector3.Dot(hit, n));
                     // In a corner, off this wall may be into the next: then back the way it came.
                     if (Within(to)) to = hit - Vector3.Normalize(hit - eye) * 0.03f;
                 }
-               
-                else if (to.Y < 0.04f) (to.Y, m.n, m.off) = (0.04f, Vector3.UnitY, 0);
+                else if (street) (m.n, m.off) = (Vector3.UnitY, 0);
                 m.to = to;
                 m.drift = new Vector3(0.2f, 0.05f, 0.1f) * (MistLife - Fly);
                 if (StoppedFar(to, to + m.drift, out hit, out _)) m.drift = (hit - to) * 0.9f;
