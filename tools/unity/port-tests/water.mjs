@@ -1,3 +1,5 @@
+import { Buffer } from 'node:buffer';
+import { performance } from 'node:perf_hooks';
 import { pinned, stats } from './frozen.mjs';
 pinned({
   "packages/client/src/render/water/waterGrid.ts": "cdf561e7dc67010de483c7bac7a7a0b9ec964f114d452a8962a7e9725e4d5a26",

@@ -1,3 +1,4 @@
+import { performance } from 'node:perf_hooks';
 import { pinned, stats } from './frozen.mjs';
 import * as T from 'three';
 pinned({
