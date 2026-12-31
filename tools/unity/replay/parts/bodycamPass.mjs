@@ -69,11 +69,16 @@ for (let n = 0; n < 40; n++) {
     if (wait && s.answer) {
       const { ok, no, buf } = wait;
       wait = null;
-      if (s.answer === 'ok') (fill(buf), ok());
-      else no(Error('lost'));
+      if (s.answer === 'ok') {
+        fill(buf);
+        ok();
+      } else no(Error('lost'));
       for (let k = 0; k < 6; k++) await null;
     }
-    if (s.reset) (pass.resetExposure(), (exposure = 1.6));
+    if (s.reset) {
+      pass.resetExposure();
+      exposure = 1.6;
+    }
     exposure = pass.measureExposure(renderer, exposure, s.dt);
     setRenderTime(s.time);
     const four = (a) => a.map((v) => new THREE.Vector4(...v));
