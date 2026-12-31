@@ -6,6 +6,7 @@
 import { Canvas, clock, images, words } from './page';
 import * as THREE from 'three';
 import './places';
+import * as town from './town';
 import { BODY_SCALE, callLooks, inPictureOrder, officerName, tripping, type World } from '@ci/sim';
 import { levelGeometry, type SimEvent } from '@ci/shared';
 import { LENS_K, type PostParams } from '../../client/src/render/bodycamPass';
@@ -807,10 +808,11 @@ function collect(v: WorldViews): number {
   room = 600;
   v.scene.onBeforeRender(gl, v.scene, v.camera, null as never, null as never, null as never);
   skySeen = false;
+  town.before(v.camera);
   const fog = v.scene.fog as THREE.FogExp2 | null;
   push(6, fog?.color.r ?? 0, fog?.color.g ?? 0, fog?.color.b ?? 0, fog?.density ?? 0);
   const walk = (o: THREE.Object3D) => {
-    if (!o.visible) return;
+    if (!o.visible || town.held(o)) return;
     const c = o.children;
     const q = (o as Standing)._stood;
     if (q !== undefined && stood(o as THREE.Mesh, q)) {
@@ -849,6 +851,7 @@ function collect(v: WorldViews): number {
     for (let i = 0; i < c.length; i++) walk(c[i]!);
   };
   walk(v.scene);
+  town.after();
   leftovers();
   if (!skySeen) plainSky(v);
   push(7, bodyLight.value);

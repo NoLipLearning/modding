@@ -38,6 +38,7 @@ namespace PaidLeave
         Limp limp;
         Cars cars;
         Crumple crumple;
+        TownHost town;
         GripHost grip;
         FlecksUnity flecks;
         WaterUnity water;
@@ -98,6 +99,8 @@ namespace PaidLeave
             hud = new HudUnity(js);
             side = new Side(Rules.Text("side.js"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("side", side);
+            // --old-sculpt: people's shapes, clothes and wounds made by the TypeScript, to compare.
+            if (!args.Contains("--old-sculpt")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("sculpt", new SculptHost(side));
             if (!args.Contains("--old-tasers")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("tasers", new Tasers());
             // --old-bodies: as the rules' own physics has them, to compare.
             if (!args.Contains("--old-bodies")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("limp", limp = new Limp());
@@ -137,6 +140,7 @@ namespace PaidLeave
             if (args.Contains("--native-doors") && !args.Contains("--old-doors")) AttachDoors(ref doorsPass);
             if (doorsPass != null) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("doors", doorsPass);
             if (args.Contains("--native-hud") && !args.Contains("--old-hud")) hud.Native(js, menus.Page);
+            if (args.Contains("--native-town") && !args.Contains("--old-town")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("town", town = new TownHost(stage));
             // Off until it does all that faceActing.ts does: glances with the whites showing, wind-ups and nods are missing.
             if (args.Contains("--native-faces")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("faceMotion", new FaceHost());
             ear = new Listener(alone ? new MicHum(double.Parse(Arg("--hum") ?? "440")) : new MicUnity(), Path.Combine(Rules.Files, "listener"));
@@ -364,6 +368,7 @@ namespace PaidLeave
             if (flecks != null) Debug.Log(flecks.Told);
             if (water != null) Debug.Log(water.Told);
             if (balance != null) Debug.Log(balance.Told);
+            if (town != null) Debug.Log(town.Told);
             if (side.Fault != "") Debug.LogWarning("side: " + side.Fault);
             if (film) film.Stop();
             (actor, menuFor, enabled) = (null, 0, false);

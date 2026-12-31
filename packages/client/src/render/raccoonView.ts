@@ -1,11 +1,10 @@
-import { viewPass } from './viewPass';
-const animals = viewPass('animals', 4096);
 import { CRITTER_POSE, CRITTER_STRIDE } from '@ci/sim';
 import type { Frame } from '@ci/sim';
 import type { SimEvent } from '@ci/shared';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { floorFrom, onSlope } from './animalFloor';
+import { raccoonsInUnity } from './animalHost';
 import { Flop, type FlopPart } from './flop';
 import { flopMeets } from './flopMeets';
 import { LOOKS } from './raccoonMesh';
@@ -190,6 +189,8 @@ export function createRaccoonView(scene: THREE.Object3D): RaccoonView {
     for (const m of f.meshes)
       m.onBeforeRender = (_r, _s, cam) => void eye.setFromMatrixPosition(cam.matrixWorld);
 
+  /** In Unity everything below is worked out there; here it is only shown. */
+  const unity = raccoonsInUnity(flocks, meat, eye);
   const seen = new Map<number, Seen>();
   const free = KINDS.map(() => Array.from({ length: ROOM }, (_, i) => ROOM - 1 - i));
   const lists: Drawn[][] = KINDS.map(() => []);
@@ -256,27 +257,14 @@ export function createRaccoonView(scene: THREE.Object3D): RaccoonView {
     // Drawn on a stiff spring with no bounce: it can turn and stop hard, and never jumps to a new speed.
     const w = 16;
     const fade = Math.exp(-w * dt);
-    if (animals) {
-      const d = animals.data;
-      d.set([dt, ahead, w]);
-      d.set(c.said, 3);
-      d.set(c.saidV, 7);
-      d.set(c.at, 11);
-      d.set(c.v, 15);
-      animals.run(5, 19, 19);
-      for (let i = 0; i < 4; i++) {
-        c.at[i] = d[i + 11]!;
-        c.v[i] = d[i + 15]!;
-      }
-    } else
-      for (let a = 0; a < 4; a++) {
-        const to = c.said[a]! + c.saidV[a]! * ahead;
-        const go = ahead < 0.13 ? c.saidV[a]! : 0;
-        const off = (a === 3 ? near(to, c.at[a]!) : c.at[a]!) - (to - go * dt);
-        const q0 = c.v[a]! - go + w * off;
-        c.at[a] = to + (off + q0 * dt) * fade;
-        c.v[a] = go + (c.v[a]! - go - w * q0 * dt) * fade;
-      }
+    for (let a = 0; a < 4; a++) {
+      const to = c.said[a]! + c.saidV[a]! * ahead;
+      const go = ahead < 0.13 ? c.saidV[a]! : 0;
+      const off = (a === 3 ? near(to, c.at[a]!) : c.at[a]!) - (to - go * dt);
+      const q0 = c.v[a]! - go + w * off;
+      c.at[a] = to + (off + q0 * dt) * fade;
+      c.v[a] = go + (c.v[a]! - go - w * q0 * dt) * fade;
+    }
     // Hanging on to somebody: wherever he is in this very picture, not where the rules last said.
     const on = heldBy(pose) >= 0 ? perch?.(heldBy(pose)) : undefined;
     if (on) {
@@ -406,6 +394,7 @@ export function createRaccoonView(scene: THREE.Object3D): RaccoonView {
   return {
     hit(e) {
       if (e.type !== 'critterHit') return;
+      if (unity) return unity.hit(e);
       const h = hurt.get(e.n) ?? { wounds: [], legs: [], blows: [] };
       hurt.set(e.n, h);
       // Going back over the same moment (the incident video) must not make a second hole.
@@ -432,6 +421,7 @@ export function createRaccoonView(scene: THREE.Object3D): RaccoonView {
       if (h.wounds.length > WOUNDS) h.wounds.shift();
     },
     apply(c, t, on) {
+      if (unity) return unity.apply(c, t, on);
       perch = on;
       if (!c) hurt.clear();
       else if (t < was - 0.01)
@@ -466,9 +456,10 @@ export function createRaccoonView(scene: THREE.Object3D): RaccoonView {
       meat.visible = meat.count > 0;
       meat.instanceMatrix.needsUpdate = true;
     },
-    where: (id) => seen.get(id),
+    where: (id) => (unity ? unity.where(id) : seen.get(id)),
     dispose() {
       worker?.terminate();
+      unity?.dispose();
       for (const f of flocks) f.dispose();
       meat.removeFromParent();
       meat.geometry.dispose();

@@ -19,6 +19,11 @@ namespace PaidLeave
         volatile V8ScriptEngine engine;
         volatile bool closing;
         byte[] numbers = Array.Empty<byte>();
+        /// Kinds of work that C# does itself instead of the second engine: the job, whether anybody still waits for it, and where each finished
+        /// thing goes. They have a thread of their own, so neither waits for the other.
+        public readonly Dictionary<string, Action<string, Func<bool>, Action<string, byte[]>>> Own = new();
+        readonly BlockingCollection<(int id, string kind, string job)> ownJobs = new();
+        Thread ownThread;
         /// What went wrong last, if anything did: the game then makes its bodies itself.
         public string Fault { get; private set; } = "";
 
@@ -52,7 +57,29 @@ namespace PaidLeave
             thread.Start();
         }
 
-        public void Ask(int id, string kind, string job) => jobs.Add((id, kind, job));
+        public void Ask(int id, string kind, string job)
+        {
+            if (!Own.ContainsKey(kind)) { jobs.Add((id, kind, job)); return; }
+            ownJobs.Add((id, kind, job));
+            if (ownThread != null) return;
+            ownThread = new Thread(DoOwn) { IsBackground = true, Name = "Side (C#)", Priority = ThreadPriority.BelowNormal };
+            ownThread.Start();
+        }
+        void DoOwn()
+        {
+            foreach (var (id, kind, job) in ownJobs.GetConsumingEnumerable())
+            {
+                bool Wanted() => !closing && !over.ContainsKey(id);
+                if (!Wanted()) continue;
+                try { Own[kind](job, Wanted, (json, numbers) => done.Enqueue((id, json, numbers))); }
+                catch (Exception e)
+                {
+                    if (closing) return;
+                    Fault = $"{kind}: {e.Message}";
+                    done.Enqueue((id, "", null));
+                }
+            }
+        }
         /// Nobody waits for this one any more.
         public void Stop(int id) => over[id] = true;
 
@@ -79,8 +106,10 @@ namespace PaidLeave
         {
             closing = true;
             jobs.CompleteAdding();
+            ownJobs.CompleteAdding();
             engine?.Interrupt();
             thread.Join(2000);
+            ownThread?.Join(2000);
         }
 
         /// What the other engine sees of this.

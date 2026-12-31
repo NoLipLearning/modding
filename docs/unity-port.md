@@ -422,6 +422,12 @@ is (`cuffProg`) and how it ends; the drawing in the browser stays as it was.
   yanks and the officer's pulls throw it about, and both bodies hang on it. The rules still say who is ahead (`world.grab.bar`) and who gets it. Worked out once
   a tick from the rules' own events: `packages/unity/test/tug.test.ts`. A taser is fought over the same way. In Unity: `tools/unity/stories/tug.js` with
   `{what:'gun'}` or `'taser'`; the `TUG` part of the `GRIP` line says what it cost.
+- **Pulling somebody out of a brawl** (`Assets/Scripts/Haul.cs`, same door; `bridge/haul.ts`): the officer's hands close on his arm and the two of them haul on it:
+  he throws himself back at the fight every second or so, the officer hauls him off again. For everybody the call lets you pull (`crew.pull`), in the player's own
+  view and in the partner's. The rules still say who has whom and where they go (`world.pull`). They put him up to 2.4 m off while an arm is 0.4 m, so a hand is on him
+  only within 1.2 m: an officer who stands still loses his grip half way, one who goes along keeps it. A chair or a cone in his near hand: he is taken above the elbow.
+  A drawn gun leaves only the left hand. Checks: `packages/unity/test/haul.test.ts`, `grip.dll check`. Film: `tools/unity/grip/film.mjs bar-fight --partner --js
+  "$(cat tools/unity/grip/scenes/pull.js)" --from 2.2 --for 3`. The `HAUL` part of the `GRIP` line says what it cost.
 - Things people only hold (phones, bottles, knives, long guns) stay in TypeScript: `grips.ts` already closes jointed fingers round each of them.
 - For the clipping pass over everything: the list at the end of "Weight" below.
 
@@ -437,6 +443,9 @@ tick; the browser draws him there at once. Here his body has to get there: the f
 - Everybody is worked out once a tick from the call's film (`world.frames`), and a picture shows what is between two ticks. Shoves and punches come from
   the rules' own events. So both players see the same stagger at any picture speed: `packages/unity/test/balance.test.ts`. (The film carries a shove
   out at 7 m/s, `sim/src/shown.ts`: whoever looks for a sudden jump finds none. That is why people slid instead of staggering in the first build.)
+- Running: he leans into a bend and into getting going; whoever turns right back or stops dead skids on for a step (up to about half a metre), sits back
+  into it with his arms out and comes after. He stops at walls (`clear` in `bridge/balance.ts`). Only somebody turning hard at a run, within 35 m
+  of an officer, is worked out. On top of `Stride.cs`, which plants the feet. Film: `grip/film.mjs traffic-stop --view side --js` with `scenes/run.js`.
 - Ducking (`Startle`): a shot, a kicked or slammed door, a crash or the ambulance going up makes everybody in earshot duck away from it, whoever they are; officers
   and the dog handler less. Nearer is sooner and deeper, and a second bang soon after moves them less. It lies on top of the rules' own reactions
   (`sim/src/jolts.ts`), which play the same whatever the direction and leave some people out. Not in the horde. In Unity: `stories/tug.js` with `{what:'bang'}`.

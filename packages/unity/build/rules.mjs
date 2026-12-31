@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { pageData } from './page.mjs';
 import { nativeSound } from './native.mjs';
-import { bar, content } from './swap.mjs';
+import { bar, content, town } from './swap.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../..');
 const need = createRequire(join(root, 'x.js'));
@@ -43,7 +43,7 @@ const bundle = (from, to, plugins = []) =>
 await bundle('entry.ts', 'rules.js');
 await bundle('lips.ts', 'lips.js');
 // Today's play.ts itself with the incident video, in place of the first one (see docs/unity-play.md).
-await bundle('video.ts', 'play.js', [content, bar, nativeSound]);
+await bundle('video.ts', 'play.js', [content, bar, nativeSound, town]);
 const all = (dir) =>
   readdirSync(`${root}/content/${dir}`)
     .filter((f) => f.endsWith('.json'))

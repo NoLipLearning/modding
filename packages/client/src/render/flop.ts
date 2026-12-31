@@ -1,5 +1,3 @@
-import { viewPass } from './viewPass';
-const animals = viewPass('animals', 4096);
 import * as THREE from 'three';
 import type { Meets } from './flopMeets';
 
@@ -305,22 +303,11 @@ export class Flop {
     const tired = this.aim ? 0.02 : this.age > TIRED_S ? min(0.06, (this.age - TIRED_S) * 0.03) : 0;
     const keep = 0.997 - tired;
     const g = (9.81 * h * h * (1 - this.pull * 0.8)) / this.size;
-    if (animals) {
-      const d = animals.data;
-      d.set([N * 3, keep, g]);
-      d.set(p, 3);
-      d.set(o, 3 + N * 3);
-      animals.run(4, 3 + 6 * N, 3 + 6 * N);
-      for (let i = 0; i < N * 3; i++) {
-        p[i] = d[i + 3]!;
-        o[i] = d[i + 3 + 3 * N]!;
-      }
-    } else
-      for (let i = 0; i < N * 3; i++) {
-        const v = (p[i]! - o[i]!) * keep;
-        o[i] = p[i]!;
-        p[i]! += i % 3 === 1 ? v - g : v;
-      }
+    for (let i = 0; i < N * 3; i++) {
+      const v = (p[i]! - o[i]!) * keep;
+      o[i] = p[i]!;
+      p[i]! += i % 3 === 1 ? v - g : v;
+    }
     while (this.kicks[0] && this.age >= this.kicks[0].at) {
       const k = this.kicks.shift()!;
       this.kick(FP.paw + k.leg, k.x, k.up, k.x * 0.5);
@@ -343,38 +330,24 @@ export class Flop {
         o[i * 3 + 1]! += ey;
       }
     }
-    if (animals && 4 + 5 * N + 5 * ties.length <= animals.data.length) {
-      const d = animals.data;
-      d.set([N, TURNS, this.floor, ties.length]);
-      d.set(p, 4);
-      d.set(r, 4 + 3 * N);
-      d.set(w, 4 + 4 * N);
-      let b = 4 + 5 * N;
-      for (const tie of ties) {
-        d.set(tie, b);
-        b += 5;
+    for (let turn = 0; turn < TURNS; turn++) {
+      for (const [a, b, lo, hi, k] of ties) {
+        const [i, j] = [a * 3, b * 3];
+        const dx = p[j]! - p[i]!, dy = p[j + 1]! - p[i + 1]!, dz = p[j + 2]! - p[i + 2]!; // prettier-ignore
+        const d = sqrt(dx * dx + dy * dy + dz * dz) || 1e-6;
+        const want = d < lo ? lo : d > hi ? hi : d;
+        if (want === d) continue;
+        const f = (((d - want) / d) * k) / (w[a]! + w[b]!);
+        const [fa, fb] = [f * w[a]!, f * w[b]!];
+        p[i]! += dx * fa;
+        p[i + 1]! += dy * fa;
+        p[i + 2]! += dz * fa;
+        p[j]! -= dx * fb;
+        p[j + 1]! -= dy * fb;
+        p[j + 2]! -= dz * fb;
       }
-      animals.run(3, b, 4 + 3 * N);
-      for (let i = 0; i < N * 3; i++) p[i] = d[i + 4]!;
-    } else
-      for (let turn = 0; turn < TURNS; turn++) {
-        for (const [a, b, lo, hi, k] of ties) {
-          const [i, j] = [a * 3, b * 3];
-          const dx = p[j]! - p[i]!, dy = p[j + 1]! - p[i + 1]!, dz = p[j + 2]! - p[i + 2]!; // prettier-ignore
-          const d = sqrt(dx * dx + dy * dy + dz * dz) || 1e-6;
-          const want = d < lo ? lo : d > hi ? hi : d;
-          if (want === d) continue;
-          const f = (((d - want) / d) * k) / (w[a]! + w[b]!);
-          const [fa, fb] = [f * w[a]!, f * w[b]!];
-          p[i]! += dx * fa;
-          p[i + 1]! += dy * fa;
-          p[i + 2]! += dz * fa;
-          p[j]! -= dx * fb;
-          p[j + 1]! -= dy * fb;
-          p[j + 2]! -= dz * fb;
-        }
-        for (let i = 0; i < N; i++) p[i * 3 + 1] = max(this.floor + r[i]!, p[i * 3 + 1]!);
-      }
+      for (let i = 0; i < N; i++) p[i * 3 + 1] = max(this.floor + r[i]!, p[i * 3 + 1]!);
+    }
     if (!this.aim) this.meets?.push(p, o, r, h, left);
     // On the ground: a small bounce, and a drag that turns into a full stop.
     let fast = 0;

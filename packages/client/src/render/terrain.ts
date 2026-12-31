@@ -12,6 +12,8 @@ export function setTerrain(next: Level): void {
   level = hilly(next) ? next : null;
   edges = [];
 }
+/** The level whose hills those are, for the code in Unity that needs its own copy (`animalHost.ts`). */
+export const hillsNow = (): Level | null => level;
 let edges: number[] = [];
 /** The kerbs of that level, noted down as they are built: least and most x, least and most z of each. */
 export const kerbs = (): readonly number[] => edges;

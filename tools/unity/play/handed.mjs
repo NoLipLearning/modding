@@ -28,6 +28,8 @@ if (second.endsWith('.json')) {
 const Codes = 'KeyW KeyW KeyW KeyA KeyS KeyD ShiftLeft KeyF KeyF KeyQ KeyQ KeyG KeyE KeyE KeyR KeyC KeyL KeyT KeyV KeyB KeyH KeyJ KeyK KeyX KeyZ Space Digit1 Digit2 Digit3 Digit4'.split(' '); // prettier-ignore
 const box = await load(`${dirname(fileURLToPath(import.meta.url))}/handedPage.ts`, `${mkdtempSync(join(tmpdir(), 'handed-'))}/handed.js`); // prettier-ignore
 const { play, handed, host } = box;
+// ALL=1: also works out where the hidden things are, as it was before (bridge/places.ts).
+box.placeAll = !!process.env.ALL;
 // What goes through the other doors counts too: shapes, paints, pictures, the sky.
 let doors = createHash('sha1');
 const plain = (x) => (ArrayBuffer.isView(x) ? new Uint8Array(x.buffer, x.byteOffset, x.byteLength) : `${x}`);
