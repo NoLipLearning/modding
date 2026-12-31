@@ -19,6 +19,8 @@ const at = (t: number) => [
     [2, { x: 0.95, z: 0.4, deep: 0.45 }],
     [6, { x: 0.95, z: 0.4, deep: 0.45 }],
   ]), { color: 1 }),
+  // On two flat tyres from 0.9 s on (while one player stands still) for the rest of the call.
+  car(20, t * 2, [], { color: 3, ...(t >= 0.9 ? { flats: 5 } : {}) }),
   // An ambulance: its door stays hanging, and it drives off at 9 s.
   car(9, Math.min(Math.max(t - 9, 0), 2) * 5, till(t, [[6.4, { x: -1.06, z: 1.1, deep: 0.5 }]]), { ambulance: true, color: 2 }), // prettier-ignore
 ]; // prettier-ignore
@@ -53,12 +55,20 @@ Object.assign(globalThis, {
   /** Every part of both cars: how it is, and where it lies. */
   parts() {
     const out: number[] = [];
-    for (const id of ids()) {
-      const o = new Float32Array(96);
+    for (const id of [ids()[0]!, ids()[2]!]) {
+      const o = new Float32Array(100);
       hosts.cars.Keep(id, o);
       for (let e = 0; e < 8; e++) out.push(o[e * 12]!, ...(o[e * 12] === 2 ? o.slice(e * 12 + 5, e * 12 + 8) : [0, 0, 0])); // prettier-ignore
     }
     return JSON.stringify(out);
+  },
+});
+/** How far the flat tyres went. */
+Object.assign(globalThis, {
+  ran() {
+    const o = new Float32Array(100);
+    hosts.cars.Keep(ids()[1]!, o);
+    return o.slice(96).join();
   },
 });
 import { cars } from '../../../packages/unity/bridge/cars';

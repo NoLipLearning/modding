@@ -10,7 +10,13 @@ let level: Level | null = null;
 /** Called when a level's view is built, before anything of it is drawn. */
 export function setTerrain(next: Level): void {
   level = hilly(next) ? next : null;
+  edges = [];
 }
+let edges: number[] = [];
+/** The kerbs of that level, noted down as they are built: least and most x, least and most z of each. */
+export const kerbs = (): readonly number[] => edges;
+export const kerbAt = (x: number, z: number, wide: number, long: number): void =>
+  void edges.push(x - wide / 2, x + wide / 2, z - long / 2, z + long / 2);
 export const groundY = (x: number, z: number): number => (level ? heightAt(level, x, z) : 0);
 
 /** How a car sits on the ground there (see `carOnGround`). */
