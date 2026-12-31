@@ -119,7 +119,7 @@ namespace PaidLeave.Sim
             var d1 = Math.Floor(n / DECK.Count);
             var now = Deck(d1);
             var before = d1 > 0 ? Deck(d1 - 1) : new List<string>();
-            if (now.At(0) == before.At(-1)) (now[0], now[1]) = (now[1], now[0]);
+            if (now.At(0) == before.FromEnd(1)) (now[0], now[1]) = (now[1], now[0]);
             return now[(int)(n % DECK.Count)];
         }
 

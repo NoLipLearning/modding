@@ -207,7 +207,7 @@ namespace PaidLeave.Sim
         public string acting;
     }
 
-    public sealed partial class Shape20
+    public sealed partial class Shape18
     {
         public string hand;
         public string face;
@@ -229,7 +229,7 @@ namespace PaidLeave.Sim
         internal const double GAP = 0.35;
 
         /// <summary>Somebody answers at their own speed (dialogue/pace.ts) where the script gives the line no `gap` or `over`.</summary>
-        internal static void Paced(World world, PaceLine last, double secs, SceneStep next)
+        internal static void Paced(World world, PaceLine last, double secs, ISceneStep next)
         {
             var s = world.scene;
             s.lap = null;
@@ -961,7 +961,7 @@ namespace PaidLeave.Sim
             {
                 var n = script.nodes.Find(x => x.id == id);
                 double said = 0;
-                foreach (var st in n?.steps.Slice(from) ?? new List<SceneStep>())
+                foreach (var st in n?.steps.Slice(from) ?? new List<ISceneStep>())
                 {
                     if (st.say != null && said < most && SceneIf(w, st.@if))
                     {
@@ -1044,9 +1044,9 @@ namespace PaidLeave.Sim
             if (written != null || def?.acted == true) world.floor.acts = null;
             if (beats.Count == 0) return;
             s.acts = Beats.JoinBeats(
-                new List<IShape20>((s.acts ?? new List<ISceneStateActs>()).ConvertAll(x1 => (IShape20)x1)) {
+                new List<IShape18>((s.acts ?? new List<ISceneStateActs>()).ConvertAll(x1 => (IShape18)x1)) {
                     Js.Spread(beats.ConvertAll(
-                        b => (IShape20)new Shape20 {
+                        b => (IShape18)new Shape18 {
                             at = world.t + Math.Max(
                                 0,
                                 Beats.WordTime(text, b.on, secs) + (b.late ?? 0) - Beats.StrokeAt(b)
@@ -1907,7 +1907,7 @@ namespace PaidLeave.Sim
         }
 
         /// <summary>Runs one step. Returns how long until the next one may happen.</summary>
-        internal static double Run(World world, SceneStep st)
+        internal static double Run(World world, ISceneStep st)
         {
             var s = world.scene;
             if (st.say != null)
@@ -1916,7 +1916,7 @@ namespace PaidLeave.Sim
                 || s.lap == true;
                 s.lap = null;
                 if (st.who != "officer") s.turn = null;
-                return Speak(world, st.who, st.say, over, st.beats, st);
+                return Speak(world, st.who, st.say, over, st.beats, (ISaid)st);
             }
             if (st.wait != null) return st.wait.Value;
             if (st.@do != null) return Js.Truthy(st.who) ? ExtraActs(world, st.who, st.@do) : Act(world, st.@do);
@@ -2304,7 +2304,7 @@ namespace PaidLeave.Sim
         /// The line that follows with nothing that takes time before it: a face pulled or a flag raised on the way
         /// does not stop somebody cutting in, and nor does the script going straight on to its next part.
         /// </summary>
-        internal static SceneStep LineNext(World world, SceneNode n, double from)
+        internal static ISceneStep LineNext(World world, SceneNode n, double from)
         {
             for (int hops = 0; hops < 3; hops++)
             {
@@ -2478,7 +2478,7 @@ namespace PaidLeave.Sim
                 if (st.say != null && st.gap != null && world.t < s.at + st.gap.Value - GAP) return;
                 var wait = Run(world, st) + (st.say != null ? GAP : 0);
                 s.step++;
-                var next = st.say != null ? LineNext(world, n, s.step) : null;
+                var next = st.say != null ? (ISceneStep)LineNext(world, n, s.step) : null;
                 // Cut off: the next line starts on the last word of this one.
                 s.at = world.t + wait - (next?.gap != null && next.gap.Value < GAP ? GAP - next.gap.Value : 0);
                 // Talked over: the next line starts while this one is still being said.

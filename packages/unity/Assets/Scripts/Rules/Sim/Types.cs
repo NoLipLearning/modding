@@ -405,6 +405,7 @@ namespace PaidLeave.Sim
         public bool? metOne;
         /// <summary>The spot outside the door he is making for (`waysOut`), or null once he is through it.</summary>
         public Vec3 wayOut;
+        public bool? wayOutKnown;
         public bool escaped;
         /// <summary>Being pulled out of the car (state `exiting`), rather than getting out.</summary>
         public bool? pulled;
@@ -1358,6 +1359,7 @@ namespace PaidLeave.Sim
         public Fpv fpv;
         /// <summary>The K9 unit on a traffic stop (see `k9.ts`): undefined until decided, null when there is none.</summary>
         public K9Unit k9;
+        public bool? k9Known;
         /// <summary>An officer radioed for him, and what dispatch said; and what a runner threw (see `k9Find.ts`).</summary>
         public string k9Asked;
         /// <summary>Small jokes already told this shift, when the mayor's office rings, and that you drove here yourself (townJokes.ts).</summary>

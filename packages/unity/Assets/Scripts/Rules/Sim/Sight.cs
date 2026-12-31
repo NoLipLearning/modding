@@ -52,12 +52,12 @@ namespace PaidLeave.Sim
         public string folded;
     }
 
-    public sealed partial class Shape25
+    public sealed partial class Shape23
     {
         public double angle;
     }
 
-    public sealed partial class Shape26
+    public sealed partial class Shape24
     {
         public string id;
         public Vec3 pos;
@@ -149,10 +149,10 @@ namespace PaidLeave.Sim
                 level = level,
                 site = null,
                 doors = f.doors.ConvertAll(
-                    angle => (IShape25)new Shape25 { angle = angle }
+                    angle => (IShape23)new Shape23 { angle = angle }
                 ).ConvertAll(x1 => (DoorState)x1),
                 cars = (f.cars ?? new List<FrameCars>()).Map(
-                    (c, i) => (IShape26)new Shape26(c) { id = c.stopped == true ? Points.STOP_CAR : $"car{Js.Str(i)}" }
+                    (c, i) => (IShape24)new Shape24(c) { id = c.stopped == true ? Points.STOP_CAR : $"car{Js.Str(i)}" }
                 ).ConvertAll(x2 => (Vehicle)x2),
                 glass = f.glass != null ? f.glass : null,
             };

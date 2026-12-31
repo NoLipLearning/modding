@@ -107,7 +107,8 @@ namespace PaidLeave.Sim
                     b.Append(i.ToString(CultureInfo.InvariantCulture));
                     return;
                 case ITable t:
-                    Named(b, Rows(t), indent, deep);
+                    // A null in a table was put there on purpose (JSON from a file).
+                    Named(b, Rows(t), indent, deep, true);
                     return;
                 case Array a when a.Rank == 1:
                     // How a snapshot marks a row of plain numbers.
@@ -159,13 +160,13 @@ namespace PaidLeave.Sim
             b.Append(']');
         }
 
-        static void Named(StringBuilder b, IEnumerable<(string, object)> rows, int indent, int deep)
+        static void Named(StringBuilder b, IEnumerable<(string, object)> rows, int indent, int deep, bool nulls = false)
         {
             b.Append('{');
             var any = false;
             foreach (var (k, v) in rows)
             {
-                if (v == null || v is Delegate) continue;
+                if ((v == null && !nulls) || v is Delegate) continue;
                 if (any) b.Append(',');
                 any = true;
                 Line(b, indent, deep + 1);

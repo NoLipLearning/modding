@@ -68,32 +68,32 @@ namespace PaidLeave.Sim
         List<double> IWho2.ragdoll { get => ragdoll; set => ragdoll = value; }
     }
 
-    public sealed partial class Shape25 : ICopy, IShape25
+    public sealed partial class Shape23 : ICopy, IShape23
     {
-        public Shape25() { }
-        public Shape25(Shape25 o)
+        public Shape23() { }
+        public Shape23(Shape23 o)
         {
             if (o == null) return;
             angle = o.angle;
         }
-        public Shape25(IShape25 o)
+        public Shape23(IShape23 o)
         {
             if (o == null) return;
             angle = o.angle;
         }
-        public object Copy() => new Shape25(this);
-        double IShape25.angle { get => angle; set => angle = value; }
+        public object Copy() => new Shape23(this);
+        double IShape23.angle { get => angle; set => angle = value; }
     }
-    [OneOf(typeof(Shape25))]
-    public interface IShape25 : ICopy
+    [OneOf(typeof(Shape23))]
+    public interface IShape23 : ICopy
     {
         double angle { get; set; }
     }
 
-    public sealed partial class Shape26 : ICopy, IShape26
+    public sealed partial class Shape24 : ICopy, IShape24
     {
-        public Shape26() { }
-        public Shape26(Shape26 o)
+        public Shape24() { }
+        public Shape24(Shape24 o)
         {
             if (o == null) return;
             id = o.id;
@@ -125,7 +125,7 @@ namespace PaidLeave.Sim
             trunkAt = o.trunkAt;
             strips = o.strips;
         }
-        public Shape26(IShape26 o)
+        public Shape24(IShape24 o)
         {
             if (o == null) return;
             id = o.id;
@@ -157,7 +157,7 @@ namespace PaidLeave.Sim
             trunkAt = o.trunkAt;
             strips = o.strips;
         }
-        public Shape26(FrameCars o)
+        public Shape24(FrameCars o)
         {
             if (o == null) return;
             pos = o.pos;
@@ -188,38 +188,38 @@ namespace PaidLeave.Sim
             trunkAt = o.trunkAt;
             strips = o.strips;
         }
-        public object Copy() => new Shape26(this);
-        string IShape26.id { get => id; set => id = value; }
-        Vec3 IShape26.pos { get => pos; set => pos = value; }
-        double IShape26.yaw { get => yaw; set => yaw = value; }
-        bool IShape26.lights { get => lights; set => lights = value; }
-        bool IShape26.siren { get => siren; set => siren = value; }
-        double IShape26.speed { get => speed; set => speed = value; }
-        bool IShape26.police { get => police; set => police = value; }
-        double? IShape26.color { get => color; set => color = value; }
-        bool? IShape26.ambulance { get => ambulance; set => ambulance = value; }
-        bool? IShape26.engine { get => engine; set => engine = value; }
-        double? IShape26.flats { get => flats; set => flats = value; }
-        double? IShape26.wear { get => wear; set => wear = value; }
-        List<VehicleDents> IShape26.dents { get => dents; set => dents = value; }
-        double? IShape26.drift { get => drift; set => drift = value; }
-        bool? IShape26.hand { get => hand; set => hand = value; }
-        double? IShape26.blink { get => blink; set => blink = value; }
-        bool? IShape26.mud { get => mud; set => mud = value; }
-        double? IShape26.pit { get => pit; set => pit = value; }
-        double? IShape26.glass { get => glass; set => glass = value; }
-        bool? IShape26.stopped { get => stopped; set => stopped = value; }
-        double? IShape26.window { get => window; set => window = value; }
-        bool? IShape26.hirail { get => hirail; set => hirail = value; }
-        bool? IShape26.suv { get => suv; set => suv = value; }
-        double? IShape26.rear { get => rear; set => rear = value; }
-        List<double> IShape26.leaves { get => leaves; set => leaves = value; }
-        double? IShape26.wreck { get => wreck; set => wreck = value; }
-        double? IShape26.trunkAt { get => trunkAt; set => trunkAt = value; }
-        double? IShape26.strips { get => strips; set => strips = value; }
+        public object Copy() => new Shape24(this);
+        string IShape24.id { get => id; set => id = value; }
+        Vec3 IShape24.pos { get => pos; set => pos = value; }
+        double IShape24.yaw { get => yaw; set => yaw = value; }
+        bool IShape24.lights { get => lights; set => lights = value; }
+        bool IShape24.siren { get => siren; set => siren = value; }
+        double IShape24.speed { get => speed; set => speed = value; }
+        bool IShape24.police { get => police; set => police = value; }
+        double? IShape24.color { get => color; set => color = value; }
+        bool? IShape24.ambulance { get => ambulance; set => ambulance = value; }
+        bool? IShape24.engine { get => engine; set => engine = value; }
+        double? IShape24.flats { get => flats; set => flats = value; }
+        double? IShape24.wear { get => wear; set => wear = value; }
+        List<VehicleDents> IShape24.dents { get => dents; set => dents = value; }
+        double? IShape24.drift { get => drift; set => drift = value; }
+        bool? IShape24.hand { get => hand; set => hand = value; }
+        double? IShape24.blink { get => blink; set => blink = value; }
+        bool? IShape24.mud { get => mud; set => mud = value; }
+        double? IShape24.pit { get => pit; set => pit = value; }
+        double? IShape24.glass { get => glass; set => glass = value; }
+        bool? IShape24.stopped { get => stopped; set => stopped = value; }
+        double? IShape24.window { get => window; set => window = value; }
+        bool? IShape24.hirail { get => hirail; set => hirail = value; }
+        bool? IShape24.suv { get => suv; set => suv = value; }
+        double? IShape24.rear { get => rear; set => rear = value; }
+        List<double> IShape24.leaves { get => leaves; set => leaves = value; }
+        double? IShape24.wreck { get => wreck; set => wreck = value; }
+        double? IShape24.trunkAt { get => trunkAt; set => trunkAt = value; }
+        double? IShape24.strips { get => strips; set => strips = value; }
     }
-    [OneOf(typeof(Shape26))]
-    public interface IShape26 : ICopy
+    [OneOf(typeof(Shape24))]
+    public interface IShape24 : ICopy
     {
         string id { get; set; }
         Vec3 pos { get; set; }

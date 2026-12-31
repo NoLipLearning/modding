@@ -296,13 +296,13 @@ namespace PaidLeave.Sim
                 && e.t <= down.t
                 && (e.oi ?? 0) == (down.oi ?? 0)
             );
-            return hurt.At(-1)?.type == "critterBite";
+            return hurt.FromEnd(1)?.type == "critterBite";
         }
 
         /// <summary>What put the officer down for good: the last thing that hit them.</summary>
         internal static string DownedBy(List<SimEvent> ev)
         {
-            var e = ev.FindAll(x => x.type == "officerHit").At(-1);
+            var e = ev.FindAll(x => x.type == "officerHit").FromEnd(1);
             return e?.type == "officerHit" ? (string)e.by ?? "gun" : "gun";
         }
 

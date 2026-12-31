@@ -19,7 +19,7 @@ namespace PaidLeave.Sim
             vx = o.vx;
             vz = o.vz;
         }
-        public FrameMess(Shape17 o)
+        public FrameMess(Shape15 o)
         {
             if (o == null) return;
             x = o.x;
@@ -171,17 +171,6 @@ namespace PaidLeave.Sim
         public object Copy() => new Shape3(this);
     }
 
-    public sealed partial class Shape7 : ICopy
-    {
-        public Shape7() { }
-        public Shape7(Shape7 o)
-        {
-            if (o == null) return;
-            act = o.act;
-        }
-        public object Copy() => new Shape7(this);
-    }
-
     public sealed partial class CallDepthInc : ICopy, IIncident, ICallKeyInc, ISceneCastIncCivilians, ISceneCastInc, IIsPacedCall, IToneOfInc, IHordeShape
     {
         public CallDepthInc() { }
@@ -297,16 +286,15 @@ namespace PaidLeave.Sim
         IncidentTrip IIncident.trip { get => trip; set => trip = value; }
         IncidentReal IIncident.real { get => real; set => real = value; }
         IncidentSerious IIncident.serious { get => serious; set => serious = value; }
-        object IIncident.this[string k] { get => (object)this.GetField(k); set => this.SetField(k, value); }
         string ICallKeyInc.id { get => id; set => id = value; }
         string ICallKeyInc.from { get => from; set => from = value; }
         string ISceneCastIncCivilians.id { get => id; set => id = value; }
-        List<ISceneCastIncCivilians> ISceneCastInc.civilians { get => civilians.ConvertAll<ISceneCastIncCivilians>(x5 => x5); set => civilians = value.ConvertAll(x6 => (CivilianDef)x6); }
+        List<ISceneCastIncCivilians> ISceneCastInc.civilians { get => civilians?.ConvertAll<ISceneCastIncCivilians>(x5 => x5); set => civilians = value?.ConvertAll(x6 => (CivilianDef)x6); }
         ISceneCastIncRoles ISceneCastInc.roles { get => roles; set => roles = (IncidentRoles)value; }
         object IIsPacedCall.real { get => real; set => real = (IncidentReal)value; }
         string IToneOfInc.id { get => id; set => id = value; }
         object IToneOfInc.@case { get => @case; set => @case = (CaseDef)value; }
-        List<IRecordingCivilians> IHordeShape.civilians { get => civilians.ConvertAll<IRecordingCivilians>(x7 => x7); set => civilians = value.ConvertAll(x8 => (CivilianDef)x8); }
+        List<IRecordingCivilians> IHordeShape.civilians { get => civilians?.ConvertAll<IRecordingCivilians>(x7 => x7); set => civilians = value?.ConvertAll(x8 => (CivilianDef)x8); }
     }
 
     public sealed partial class CarSolidCar : ICopy, ICarSolidCar
@@ -459,7 +447,7 @@ namespace PaidLeave.Sim
         double? limbRange { get; set; }
     }
 
-    public sealed partial class Tag : ICopy, IIv, ITalkKeysPressed, IBig, IShape18, ISceneRulesShape
+    public sealed partial class Tag : ICopy, IIv, ITalkKeysPressed, IBig, IShape16, ISceneRulesShape
     {
         public Tag() { }
         public Tag(Tag o)
@@ -474,7 +462,7 @@ namespace PaidLeave.Sim
         bool? ITalkKeysPressed.spokenAsk { get => default; set => Js.NoField("Tag", "spokenAsk"); }
         bool? ITalkKeysPressed.firm { get => default; set => Js.NoField("Tag", "firm"); }
         string IBig.big { get => default; set => Js.NoField("Tag", "big"); }
-        List<string> IShape18.fingers { get => default; set => Js.NoField("Tag", "fingers"); }
+        List<string> IShape16.fingers { get => default; set => Js.NoField("Tag", "fingers"); }
         string ISceneRulesShape.command { get => default; set => Js.NoField("Tag", "command"); }
         string ISceneRulesShape.ask { get => default; set => Js.NoField("Tag", "ask"); }
         public double? this[string k]
@@ -799,27 +787,27 @@ namespace PaidLeave.Sim
         public object Copy() => new P(this);
     }
 
-    public sealed partial class Shape19 : ICopy, IShape19
+    public sealed partial class Shape17 : ICopy, IShape17
     {
-        public Shape19() { }
-        public Shape19(Shape19 o)
+        public Shape17() { }
+        public Shape17(Shape17 o)
         {
             if (o == null) return;
             x = o.x;
             z = o.z;
         }
-        public Shape19(IShape19 o)
+        public Shape17(IShape17 o)
         {
             if (o == null) return;
             x = o.x;
             z = o.z;
         }
-        public object Copy() => new Shape19(this);
-        double? IShape19.x { get => x; set => x = value; }
-        double? IShape19.z { get => z; set => z = value; }
+        public object Copy() => new Shape17(this);
+        double? IShape17.x { get => x; set => x = value; }
+        double? IShape17.z { get => z; set => z = value; }
     }
-    [OneOf(typeof(Shape19))]
-    public interface IShape19 : ICopy
+    [OneOf(typeof(Shape17))]
+    public interface IShape17 : ICopy
     {
         double? x { get; set; }
         double? z { get; set; }
@@ -929,10 +917,10 @@ namespace PaidLeave.Sim
         public object Copy() => new Feet(this);
     }
 
-    public sealed partial class Shape28 : ICopy, IExpressionCue, IExpressionBeat
+    public sealed partial class Shape26 : ICopy, IExpressionCue, IExpressionBeat
     {
-        public Shape28() { }
-        public Shape28(Shape28 o)
+        public Shape26() { }
+        public Shape26(Shape26 o)
         {
             if (o == null) return;
             name = o.name;
@@ -945,7 +933,7 @@ namespace PaidLeave.Sim
             held = o.held;
             take = o.take;
         }
-        public Shape28(IExpressionCue o)
+        public Shape26(IExpressionCue o)
         {
             if (o == null) return;
             name = o.name;
@@ -958,7 +946,7 @@ namespace PaidLeave.Sim
             held = o.held;
             take = o.take;
         }
-        public object Copy() => new Shape28(this);
+        public object Copy() => new Shape26(this);
         string IExpressionCue.name { get => name; set => name = value; }
         double IExpressionCue.from { get => from.Value; set => from = value; }
         double IExpressionCue.until { get => until.Value; set => until = value; }
@@ -968,7 +956,7 @@ namespace PaidLeave.Sim
         bool? IExpressionCue.challenged { get => challenged; set => challenged = value; }
         bool? IExpressionCue.held { get => held; set => held = value; }
         string IExpressionCue.take { get => take; set => take = value; }
-        IExpressionBeat IExpressionCue.previous { get => default; set => Js.NoField("Shape28", "previous"); }
+        IExpressionBeat IExpressionCue.previous { get => default; set => Js.NoField("Shape26", "previous"); }
         string IExpressionBeat.name { get => name; set => name = value; }
         double IExpressionBeat.from { get => from.Value; set => from = value; }
         double IExpressionBeat.until { get => until.Value; set => until = value; }
@@ -980,10 +968,10 @@ namespace PaidLeave.Sim
         string IExpressionBeat.take { get => take; set => take = value; }
     }
 
-    public sealed partial class Shape29 : ICopy, IShape29
+    public sealed partial class Shape27 : ICopy, IShape27
     {
-        public Shape29() { }
-        public Shape29(Shape29 o)
+        public Shape27() { }
+        public Shape27(Shape27 o)
         {
             if (o == null) return;
             start = o.start;
@@ -1007,7 +995,7 @@ namespace PaidLeave.Sim
             slumped = o.slumped;
             brawlWith = o.brawlWith;
         }
-        public Shape29(IShape29 o)
+        public Shape27(IShape27 o)
         {
             if (o == null) return;
             start = o.start;
@@ -1031,30 +1019,30 @@ namespace PaidLeave.Sim
             slumped = o.slumped;
             brawlWith = o.brawlWith;
         }
-        public object Copy() => new Shape29(this);
-        string IShape29.start { get => start; set => start = value; }
-        string IShape29.label { get => label; set => label = value; }
-        IncidentRolesExtrasIntents IShape29.intents { get => intents; set => intents = value; }
-        string IShape29.asHappened { get => asHappened; set => asHappened = value; }
-        bool? IShape29.unarmed { get => unarmed; set => unarmed = value; }
-        string IShape29.gun { get => gun; set => gun = value; }
-        string IShape29.style { get => style; set => style = value; }
-        string IShape29.temper { get => temper; set => temper = value; }
-        string IShape29.fleeTo { get => fleeTo; set => fleeTo = value; }
-        IIncidentRolesDriverLook IShape29.look { get => look; set => look = value; }
-        List<double> IShape29.exitAfter { get => exitAfter; set => exitAfter = value; }
-        bool? IShape29.staysInCar { get => staysInCar; set => staysInCar = value; }
-        string IShape29.seat { get => seat; set => seat = value; }
-        bool? IShape29.onFoot { get => onFoot; set => onFoot = value; }
-        double? IShape29.boltFor { get => boltFor; set => boltFor = value; }
-        bool? IShape29.onSight { get => onSight; set => onSight = value; }
-        string IShape29.escapeRadio { get => escapeRadio; set => escapeRadio = value; }
-        bool? IShape29.startsDown { get => startsDown; set => startsDown = value; }
-        bool? IShape29.slumped { get => slumped; set => slumped = value; }
-        string IShape29.brawlWith { get => brawlWith; set => brawlWith = value; }
+        public object Copy() => new Shape27(this);
+        string IShape27.start { get => start; set => start = value; }
+        string IShape27.label { get => label; set => label = value; }
+        IncidentRolesExtrasIntents IShape27.intents { get => intents; set => intents = value; }
+        string IShape27.asHappened { get => asHappened; set => asHappened = value; }
+        bool? IShape27.unarmed { get => unarmed; set => unarmed = value; }
+        string IShape27.gun { get => gun; set => gun = value; }
+        string IShape27.style { get => style; set => style = value; }
+        string IShape27.temper { get => temper; set => temper = value; }
+        string IShape27.fleeTo { get => fleeTo; set => fleeTo = value; }
+        IIncidentRolesDriverLook IShape27.look { get => look; set => look = value; }
+        List<double> IShape27.exitAfter { get => exitAfter; set => exitAfter = value; }
+        bool? IShape27.staysInCar { get => staysInCar; set => staysInCar = value; }
+        string IShape27.seat { get => seat; set => seat = value; }
+        bool? IShape27.onFoot { get => onFoot; set => onFoot = value; }
+        double? IShape27.boltFor { get => boltFor; set => boltFor = value; }
+        bool? IShape27.onSight { get => onSight; set => onSight = value; }
+        string IShape27.escapeRadio { get => escapeRadio; set => escapeRadio = value; }
+        bool? IShape27.startsDown { get => startsDown; set => startsDown = value; }
+        bool? IShape27.slumped { get => slumped; set => slumped = value; }
+        string IShape27.brawlWith { get => brawlWith; set => brawlWith = value; }
     }
-    [OneOf(typeof(Shape29))]
-    public interface IShape29 : ICopy
+    [OneOf(typeof(Shape27))]
+    public interface IShape27 : ICopy
     {
         string start { get; set; }
         string label { get; set; }
@@ -1381,7 +1369,7 @@ namespace PaidLeave.Sim
         public object Copy() => new IncidentBriefing(this);
     }
 
-    public sealed partial class IncidentRolesDriver : ICopy, IShape29
+    public sealed partial class IncidentRolesDriver : ICopy, IShape27
     {
         public IncidentRolesDriver() { }
         public IncidentRolesDriver(IncidentRolesDriver o)
@@ -1404,26 +1392,26 @@ namespace PaidLeave.Sim
             look = o.look;
         }
         public object Copy() => new IncidentRolesDriver(this);
-        string IShape29.start { get => default; set => Js.NoField("IncidentRolesDriver", "start"); }
-        string IShape29.label { get => label; set => label = value; }
-        IncidentRolesExtrasIntents IShape29.intents { get => default; set => Js.NoField("IncidentRolesDriver", "intents"); }
-        string IShape29.asHappened { get => default; set => Js.NoField("IncidentRolesDriver", "asHappened"); }
-        bool? IShape29.unarmed { get => default; set => Js.NoField("IncidentRolesDriver", "unarmed"); }
-        string IShape29.gun { get => default; set => Js.NoField("IncidentRolesDriver", "gun"); }
-        string IShape29.style { get => style; set => style = value; }
-        string IShape29.temper { get => temper; set => temper = value; }
-        string IShape29.fleeTo { get => fleeTo; set => fleeTo = value; }
-        IIncidentRolesDriverLook IShape29.look { get => look; set => look = value; }
-        List<double> IShape29.exitAfter { get => exitAfter; set => exitAfter = value; }
-        bool? IShape29.staysInCar { get => staysInCar; set => staysInCar = value; }
-        string IShape29.seat { get => seat; set => seat = value; }
-        bool? IShape29.onFoot { get => onFoot; set => onFoot = value; }
-        double? IShape29.boltFor { get => boltFor; set => boltFor = value; }
-        bool? IShape29.onSight { get => onSight; set => onSight = value; }
-        string IShape29.escapeRadio { get => escapeRadio; set => escapeRadio = value; }
-        bool? IShape29.startsDown { get => startsDown; set => startsDown = value; }
-        bool? IShape29.slumped { get => slumped; set => slumped = value; }
-        string IShape29.brawlWith { get => brawlWith; set => brawlWith = value; }
+        string IShape27.start { get => default; set => Js.NoField("IncidentRolesDriver", "start"); }
+        string IShape27.label { get => label; set => label = value; }
+        IncidentRolesExtrasIntents IShape27.intents { get => default; set => Js.NoField("IncidentRolesDriver", "intents"); }
+        string IShape27.asHappened { get => default; set => Js.NoField("IncidentRolesDriver", "asHappened"); }
+        bool? IShape27.unarmed { get => default; set => Js.NoField("IncidentRolesDriver", "unarmed"); }
+        string IShape27.gun { get => default; set => Js.NoField("IncidentRolesDriver", "gun"); }
+        string IShape27.style { get => style; set => style = value; }
+        string IShape27.temper { get => temper; set => temper = value; }
+        string IShape27.fleeTo { get => fleeTo; set => fleeTo = value; }
+        IIncidentRolesDriverLook IShape27.look { get => look; set => look = value; }
+        List<double> IShape27.exitAfter { get => exitAfter; set => exitAfter = value; }
+        bool? IShape27.staysInCar { get => staysInCar; set => staysInCar = value; }
+        string IShape27.seat { get => seat; set => seat = value; }
+        bool? IShape27.onFoot { get => onFoot; set => onFoot = value; }
+        double? IShape27.boltFor { get => boltFor; set => boltFor = value; }
+        bool? IShape27.onSight { get => onSight; set => onSight = value; }
+        string IShape27.escapeRadio { get => escapeRadio; set => escapeRadio = value; }
+        bool? IShape27.startsDown { get => startsDown; set => startsDown = value; }
+        bool? IShape27.slumped { get => slumped; set => slumped = value; }
+        string IShape27.brawlWith { get => brawlWith; set => brawlWith = value; }
     }
 
     public sealed partial class IncidentRolesExtrasIntents : ICopy, IModIntentOddsOdds
@@ -1597,7 +1585,7 @@ namespace PaidLeave.Sim
         new string sex { get; set; }
     }
 
-    public sealed partial class IncidentRolesExtras : ICopy, IShape29
+    public sealed partial class IncidentRolesExtras : ICopy, IShape27
     {
         public IncidentRolesExtras() { }
         public IncidentRolesExtras(IncidentRolesExtras o)
@@ -1615,26 +1603,26 @@ namespace PaidLeave.Sim
             look = o.look;
         }
         public object Copy() => new IncidentRolesExtras(this);
-        string IShape29.start { get => start; set => start = value; }
-        string IShape29.label { get => label; set => label = value; }
-        IncidentRolesExtrasIntents IShape29.intents { get => intents; set => intents = value; }
-        string IShape29.asHappened { get => asHappened; set => asHappened = value; }
-        bool? IShape29.unarmed { get => unarmed; set => unarmed = value; }
-        string IShape29.gun { get => gun; set => gun = value; }
-        string IShape29.style { get => style; set => style = value; }
-        string IShape29.temper { get => temper; set => temper = value; }
-        string IShape29.fleeTo { get => fleeTo; set => fleeTo = value; }
-        IIncidentRolesDriverLook IShape29.look { get => (IIncidentRolesDriverLook)look; set => look = (IIncidentRolesExtrasLook)value; }
-        List<double> IShape29.exitAfter { get => default; set => Js.NoField("IncidentRolesExtras", "exitAfter"); }
-        bool? IShape29.staysInCar { get => default; set => Js.NoField("IncidentRolesExtras", "staysInCar"); }
-        string IShape29.seat { get => default; set => Js.NoField("IncidentRolesExtras", "seat"); }
-        bool? IShape29.onFoot { get => default; set => Js.NoField("IncidentRolesExtras", "onFoot"); }
-        double? IShape29.boltFor { get => default; set => Js.NoField("IncidentRolesExtras", "boltFor"); }
-        bool? IShape29.onSight { get => default; set => Js.NoField("IncidentRolesExtras", "onSight"); }
-        string IShape29.escapeRadio { get => default; set => Js.NoField("IncidentRolesExtras", "escapeRadio"); }
-        bool? IShape29.startsDown { get => default; set => Js.NoField("IncidentRolesExtras", "startsDown"); }
-        bool? IShape29.slumped { get => default; set => Js.NoField("IncidentRolesExtras", "slumped"); }
-        string IShape29.brawlWith { get => default; set => Js.NoField("IncidentRolesExtras", "brawlWith"); }
+        string IShape27.start { get => start; set => start = value; }
+        string IShape27.label { get => label; set => label = value; }
+        IncidentRolesExtrasIntents IShape27.intents { get => intents; set => intents = value; }
+        string IShape27.asHappened { get => asHappened; set => asHappened = value; }
+        bool? IShape27.unarmed { get => unarmed; set => unarmed = value; }
+        string IShape27.gun { get => gun; set => gun = value; }
+        string IShape27.style { get => style; set => style = value; }
+        string IShape27.temper { get => temper; set => temper = value; }
+        string IShape27.fleeTo { get => fleeTo; set => fleeTo = value; }
+        IIncidentRolesDriverLook IShape27.look { get => (IIncidentRolesDriverLook)look; set => look = (IIncidentRolesExtrasLook)value; }
+        List<double> IShape27.exitAfter { get => default; set => Js.NoField("IncidentRolesExtras", "exitAfter"); }
+        bool? IShape27.staysInCar { get => default; set => Js.NoField("IncidentRolesExtras", "staysInCar"); }
+        string IShape27.seat { get => default; set => Js.NoField("IncidentRolesExtras", "seat"); }
+        bool? IShape27.onFoot { get => default; set => Js.NoField("IncidentRolesExtras", "onFoot"); }
+        double? IShape27.boltFor { get => default; set => Js.NoField("IncidentRolesExtras", "boltFor"); }
+        bool? IShape27.onSight { get => default; set => Js.NoField("IncidentRolesExtras", "onSight"); }
+        string IShape27.escapeRadio { get => default; set => Js.NoField("IncidentRolesExtras", "escapeRadio"); }
+        bool? IShape27.startsDown { get => default; set => Js.NoField("IncidentRolesExtras", "startsDown"); }
+        bool? IShape27.slumped { get => default; set => Js.NoField("IncidentRolesExtras", "slumped"); }
+        string IShape27.brawlWith { get => default; set => Js.NoField("IncidentRolesExtras", "brawlWith"); }
     }
 
     public sealed partial class IncidentRoles : ICopy, ISceneCastIncRoles
@@ -1648,7 +1636,7 @@ namespace PaidLeave.Sim
             officer = o.officer;
         }
         public object Copy() => new IncidentRoles(this);
-        List<object> ISceneCastIncRoles.extras { get => extras.ConvertAll<object>(x1 => x1); set => extras = value.ConvertAll(x1 => (IncidentRolesExtras)x1); }
+        List<object> ISceneCastIncRoles.extras { get => extras?.ConvertAll<object>(x1 => x1); set => extras = value?.ConvertAll(x1 => (IncidentRolesExtras)x1); }
     }
 
     public sealed partial class IncidentAsHappened : ICopy
@@ -3021,26 +3009,26 @@ namespace PaidLeave.Sim
         public object Copy() => new Shape5(this);
     }
 
-    public sealed partial class Shape12 : ICopy
+    public sealed partial class Shape10 : ICopy
     {
-        public Shape12() { }
-        public Shape12(Shape12 o)
+        public Shape10() { }
+        public Shape10(Shape10 o)
         {
             if (o == null) return;
             personalities = o.personalities;
         }
-        public object Copy() => new Shape12(this);
+        public object Copy() => new Shape10(this);
     }
 
-    public sealed partial class Shape13 : ICopy
+    public sealed partial class Shape11 : ICopy
     {
-        public Shape13() { }
-        public Shape13(Shape13 o)
+        public Shape11() { }
+        public Shape11(Shape11 o)
         {
             if (o == null) return;
             hooks = o.hooks;
         }
-        public object Copy() => new Shape13(this);
+        public object Copy() => new Shape11(this);
     }
 
     public sealed partial class IncidentRolesDriverLook : ICopy, IIncidentRolesExtrasLook, IRecorderLook, ILook, IIncidentRolesDriverLook
@@ -3683,7 +3671,7 @@ namespace PaidLeave.Sim
         public object Copy() => new Condition(this);
     }
 
-    public sealed partial class SharedSchemasAction : ICopy
+    public sealed partial class SharedSchemasAction : ICopy, ISceneStep, ISaid, ISceneStepOrSharedSchemasAction
     {
         public SharedSchemasAction() { }
         public SharedSchemasAction(SharedSchemasAction o)
@@ -3700,6 +3688,45 @@ namespace PaidLeave.Sim
             act = o.act;
         }
         public object Copy() => new SharedSchemasAction(this);
+        string ISceneStep.who { get => default; set => Js.NoField("SharedSchemasAction", "who"); }
+        object ISceneStep.say { get => say; set => say = (IActionSay)value; }
+        object ISceneStep.@if { get => default; set => Js.NoField("SharedSchemasAction", "if"); }
+        double? ISceneStep.gap { get => default; set => Js.NoField("SharedSchemasAction", "gap"); }
+        double? ISceneStep.over { get => default; set => Js.NoField("SharedSchemasAction", "over"); }
+        double? ISceneStep.take { get => default; set => Js.NoField("SharedSchemasAction", "take"); }
+        double? ISceneStep.loud { get => default; set => Js.NoField("SharedSchemasAction", "loud"); }
+        List<LineBeat> ISceneStep.beats { get => default; set => Js.NoField("SharedSchemasAction", "beats"); }
+        string ISceneStep.acting { get => default; set => Js.NoField("SharedSchemasAction", "acting"); }
+        double? ISceneStep.wait { get => default; set => Js.NoField("SharedSchemasAction", "wait"); }
+        object ISceneStep.until { get => default; set => Js.NoField("SharedSchemasAction", "until"); }
+        double? ISceneStep.max { get => default; set => Js.NoField("SharedSchemasAction", "max"); }
+        string ISceneStep.drive { get => default; set => Js.NoField("SharedSchemasAction", "drive"); }
+        string ISceneStep.by { get => default; set => Js.NoField("SharedSchemasAction", "by"); }
+        bool? ISceneStep.pass { get => default; set => Js.NoField("SharedSchemasAction", "pass"); }
+        double? ISceneStep.window { get => default; set => Js.NoField("SharedSchemasAction", "window"); }
+        bool? ISceneStep.siren { get => default; set => Js.NoField("SharedSchemasAction", "siren"); }
+        string ISceneStep.@do { get => default; set => Js.NoField("SharedSchemasAction", "do"); }
+        string ISceneStep.pose { get => default; set => Js.NoField("SharedSchemasAction", "pose"); }
+        string ISceneStep.cam { get => default; set => Js.NoField("SharedSchemasAction", "cam"); }
+        string ISceneStep.later { get => default; set => Js.NoField("SharedSchemasAction", "later"); }
+        Table<string> ISceneStep.place { get => default; set => Js.NoField("SharedSchemasAction", "place"); }
+        string ISceneStep.look { get => default; set => Js.NoField("SharedSchemasAction", "look"); }
+        string ISceneStep.clock { get => default; set => Js.NoField("SharedSchemasAction", "clock"); }
+        string ISceneStep.prop { get => default; set => Js.NoField("SharedSchemasAction", "prop"); }
+        Vec3 ISceneStep.to { get => default; set => Js.NoField("SharedSchemasAction", "to"); }
+        string ISceneStep.sound { get => default; set => Js.NoField("SharedSchemasAction", "sound"); }
+        string ISceneStep.splat { get => default; set => Js.NoField("SharedSchemasAction", "splat"); }
+        string ISceneStep.at { get => default; set => Js.NoField("SharedSchemasAction", "at"); }
+        double? ISceneStep.range { get => default; set => Js.NoField("SharedSchemasAction", "range"); }
+        string ISceneStep.flag { get => flag; set => flag = value; }
+        double? ISceneStep.@in { get => default; set => Js.NoField("SharedSchemasAction", "in"); }
+        IActOrPersonAct ISceneStep.act { get => act; set => act = value; }
+        double? ISaid.take { get => default; set => Js.NoField("SharedSchemasAction", "take"); }
+        double? ISaid.loud { get => default; set => Js.NoField("SharedSchemasAction", "loud"); }
+        string ISaid.acting { get => default; set => Js.NoField("SharedSchemasAction", "acting"); }
+        object ISceneStepOrSharedSchemasAction.say { get => say; set => say = (IActionSay)value; }
+        string ISceneStepOrSharedSchemasAction.flag { get => flag; set => flag = value; }
+        IActOrPersonAct ISceneStepOrSharedSchemasAction.act { get => act; set => act = value; }
     }
 
     public sealed partial class SceneScript : ICopy, ISharedSceneShape
@@ -3731,7 +3758,7 @@ namespace PaidLeave.Sim
         public object Copy() => new SceneScript(this);
         string ISharedSceneShape.start { get => start; set => start = value; }
         List<SceneNode> ISharedSceneShape.nodes { get => nodes; set => nodes = value; }
-        Table<object> ISharedSceneShape.props { get => props.With<object>(x1 => x1); set => props = value.With(x2 => (SceneScriptProps)x2); }
+        Table<object> ISharedSceneShape.props { get => props?.With<object>(x1 => x1); set => props = value?.With(x2 => (SceneScriptProps)x2); }
         Table<string> ISharedSceneShape.orders { get => orders; set => orders = value; }
     }
 
@@ -3788,7 +3815,7 @@ namespace PaidLeave.Sim
             brawls = o.brawls;
             cap = o.cap;
         }
-        public CivilianDef(Shape9 o)
+        public CivilianDef(Shape7 o)
         {
             if (o == null) return;
             id = o.id;
@@ -4185,7 +4212,7 @@ namespace PaidLeave.Sim
             real = o.real;
             serious = o.serious;
         }
-        public Incident(Shape8 o)
+        public Incident(Shape6 o)
         {
             if (o == null) return;
             id = o.id;
@@ -4245,12 +4272,12 @@ namespace PaidLeave.Sim
         string ICallKeyInc.id { get => id; set => id = value; }
         string ICallKeyInc.from { get => from; set => from = value; }
         string ISceneCastIncCivilians.id { get => id; set => id = value; }
-        List<ISceneCastIncCivilians> ISceneCastInc.civilians { get => civilians.ConvertAll<ISceneCastIncCivilians>(x1 => x1); set => civilians = value.ConvertAll(x1 => (CivilianDef)x1); }
+        List<ISceneCastIncCivilians> ISceneCastInc.civilians { get => civilians?.ConvertAll<ISceneCastIncCivilians>(x1 => x1); set => civilians = value?.ConvertAll(x1 => (CivilianDef)x1); }
         ISceneCastIncRoles ISceneCastInc.roles { get => roles; set => roles = (IncidentRoles)value; }
         object IIsPacedCall.real { get => real; set => real = (IncidentReal)value; }
         string IToneOfInc.id { get => id; set => id = value; }
         object IToneOfInc.@case { get => @case; set => @case = (CaseDef)value; }
-        List<IRecordingCivilians> IHordeShape.civilians { get => civilians.ConvertAll<IRecordingCivilians>(x1 => x1); set => civilians = value.ConvertAll(x1 => (CivilianDef)x1); }
+        List<IRecordingCivilians> IHordeShape.civilians { get => civilians?.ConvertAll<IRecordingCivilians>(x1 => x1); set => civilians = value?.ConvertAll(x1 => (CivilianDef)x1); }
         string IIncident.id { get => id; set => id = value; }
         string IIncident.title { get => title; set => title = value; }
         double IIncident.mission { get => mission; set => mission = value; }
@@ -4304,130 +4331,6 @@ namespace PaidLeave.Sim
         IncidentTrip IIncident.trip { get => trip; set => trip = value; }
         IncidentReal IIncident.real { get => real; set => real = value; }
         IncidentSerious IIncident.serious { get => serious; set => serious = value; }
-        object IIncident.this[string k] { get => (object)this.GetField(k); set => this.SetField(k, value); }
-        public object this[string k]
-        {
-            get
-            {
-                switch (k)
-                {
-                    case "id": return id;
-                    case "title": return title;
-                    case "mission": return mission;
-                    case "site": return site;
-                    case "level": return level;
-                    case "briefing": return briefing;
-                    case "roles": return roles;
-                    case "intents": return intents;
-                    case "asHappened": return asHappened;
-                    case "beats": return beats;
-                    case "reachItem": return reachItem;
-                    case "dispatch": return dispatch;
-                    case "intro": return intro;
-                    case "from": return from;
-                    case "walkOns": return walkOns;
-                    case "tutorial": return tutorial;
-                    case "case": return @case;
-                    case "endings": return endings;
-                    case "when": return when;
-                    case "longGun": return longGun;
-                    case "shootout": return shootout;
-                    case "stage": return stage;
-                    case "crew": return crew;
-                    case "stopCar": return stopCar;
-                    case "passing": return passing;
-                    case "unitCar": return unitCar;
-                    case "critters": return critters;
-                    case "swarm": return swarm;
-                    case "fpv": return fpv;
-                    case "place": return place;
-                    case "clock": return clock;
-                    case "env": return env;
-                    case "twists": return twists;
-                    case "maxTwists": return maxTwists;
-                    case "lockedDoors": return lockedDoors;
-                    case "stickyDoors": return stickyDoors;
-                    case "waysOut": return waysOut;
-                    case "commandText": return commandText;
-                    case "radioText": return radioText;
-                    case "lines": return lines;
-                    case "pain": return pain;
-                    case "talk": return talk;
-                    case "radio": return radio;
-                    case "civilians": return civilians;
-                    case "objectives": return objectives;
-                    case "triggers": return triggers;
-                    case "grading": return grading;
-                    case "story": return story;
-                    case "personalities": return personalities;
-                    case "scenes": return scenes;
-                    case "trip": return trip;
-                    case "real": return real;
-                    case "serious": return serious;
-                    default: return null;
-                }
-            }
-            set
-            {
-                switch (k)
-                {
-                    case "id": id = (string)value; break;
-                    case "title": title = (string)value; break;
-                    case "mission": mission = (double)value; break;
-                    case "site": site = (IncidentSite)value; break;
-                    case "level": level = (string)value; break;
-                    case "briefing": briefing = (IncidentBriefing)value; break;
-                    case "roles": roles = (IncidentRoles)value; break;
-                    case "intents": intents = (IncidentRolesExtrasIntents)value; break;
-                    case "asHappened": asHappened = (IncidentAsHappened)value; break;
-                    case "beats": beats = (List<IncidentBeats>)value; break;
-                    case "reachItem": reachItem = (IncidentReachItem)value; break;
-                    case "dispatch": dispatch = (List<IncidentDispatch>)value; break;
-                    case "intro": intro = (string)value; break;
-                    case "from": from = (string)value; break;
-                    case "walkOns": walkOns = (bool?)value; break;
-                    case "tutorial": tutorial = (List<TutorialStep>)value; break;
-                    case "case": @case = (CaseDef)value; break;
-                    case "endings": endings = (List<Ending>)value; break;
-                    case "when": when = (List<string>)value; break;
-                    case "longGun": longGun = (string)value; break;
-                    case "shootout": shootout = value; break;
-                    case "stage": stage = (Stage)value; break;
-                    case "crew": crew = (IncidentCrew)value; break;
-                    case "stopCar": stopCar = (IncidentStopCar)value; break;
-                    case "passing": passing = (IncidentPassing)value; break;
-                    case "unitCar": unitCar = (IncidentUnitCar)value; break;
-                    case "critters": critters = (IncidentCritters)value; break;
-                    case "swarm": swarm = (IncidentSwarm)value; break;
-                    case "fpv": fpv = (IncidentFpv)value; break;
-                    case "place": place = (string)value; break;
-                    case "clock": clock = (string)value; break;
-                    case "env": env = (LevelEnv)value; break;
-                    case "twists": twists = (List<IncidentTwists>)value; break;
-                    case "maxTwists": maxTwists = (double?)value; break;
-                    case "lockedDoors": lockedDoors = (List<string>)value; break;
-                    case "stickyDoors": stickyDoors = (List<string>)value; break;
-                    case "waysOut": waysOut = (List<string>)value; break;
-                    case "commandText": commandText = (Table<string>)value; break;
-                    case "radioText": radioText = (Table<string>)value; break;
-                    case "lines": lines = (Table<List<string>>)value; break;
-                    case "pain": pain = (Table<Table<List<string>>>)value; break;
-                    case "talk": talk = (List<string>)value; break;
-                    case "radio": radio = (List<string>)value; break;
-                    case "civilians": civilians = (List<CivilianDef>)value; break;
-                    case "objectives": objectives = (List<Objective>)value; break;
-                    case "triggers": triggers = (List<Trigger>)value; break;
-                    case "grading": grading = (Grading)value; break;
-                    case "story": story = (StoryDef)value; break;
-                    case "personalities": personalities = (bool?)value; break;
-                    case "scenes": scenes = (List<SceneScript>)value; break;
-                    case "trip": trip = (IncidentTrip)value; break;
-                    case "real": real = (IncidentReal)value; break;
-                    case "serious": serious = (IncidentSerious)value; break;
-                    default: throw new Exception("no field " + k + " on Incident");
-                }
-            }
-        }
     }
     [OneOf(typeof(Incident))]
     public interface IIncident : ICopy, ICallKeyInc, ISceneCastIncCivilians, ISceneCastInc, IIsPacedCall, IToneOfInc, IHordeShape
@@ -4485,7 +4388,6 @@ namespace PaidLeave.Sim
         IncidentTrip trip { get; set; }
         new IncidentReal real { get; set; }
         IncidentSerious serious { get; set; }
-        object this[string k] { get; set; }
     }
 
     public sealed partial class Site : ICopy, ILevelOrSite
@@ -5431,6 +5333,7 @@ namespace PaidLeave.Sim
             fireLines = o.fireLines;
             fireWays = o.fireWays;
             fireWatch = o.fireWatch;
+            k9Known = o.k9Known;
             k9Asked = o.k9Asked;
             told = o.told;
             mayorCallsAt = o.mayorCallsAt;

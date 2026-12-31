@@ -278,7 +278,7 @@ namespace PaidLeave.Sim
         public Vec3 to;
     }
 
-    public sealed partial class Shape16
+    public sealed partial class Shape14
     {
         public Vec3 pos;
         public double yaw;
@@ -2014,7 +2014,7 @@ namespace PaidLeave.Sim
         {
             var own = i > 0 && f?.phase != "tour" ? (IFlightFrame)f?.wing?.At(i - 1) : null;
             if (f == null || own == null) return f;
-            var rest = new Shape16(f);
+            var rest = new Shape14(f);
             return Js.Make(new FpvFrame(rest), o1 =>
             {
                 o1.Assign(own);

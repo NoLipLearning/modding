@@ -13,12 +13,6 @@ namespace PaidLeave.Sim
         public List<IIncident> incidents;
     }
 
-    public sealed partial class Shape6
-    {
-        public Table<string> place;
-        public string look;
-    }
-
     public static class SharedCatalog
     {
         /// <summary>
@@ -116,13 +110,13 @@ namespace PaidLeave.Sim
                 );
             foreach (var (who, p) in (inc.stage?.people ?? new Table<StagePerson>()).Entries())
                 if (Js.Truthy(p.to) && !Target(p.to)) throw Wrong($"{who} faces \"{p.to}\", which isn't there");
-            void Check(string where, List<object> steps)
+            void Check(string where, List<ISceneStepOrSharedSchemasAction> steps)
             {
                 foreach (var a in steps.Each())
                 {
-                    if (Js.HasField(a, "place"))
+                    if (a is SceneStep && ((ISceneStep)a).place != null)
                     {
-                        var part3 = (Shape6)a;
+                        var part3 = (ISceneStep)a;
                         var place = part3.place;
                         var look = part3.look;
                         foreach (var (who, to) in place.Entries())
@@ -133,8 +127,8 @@ namespace PaidLeave.Sim
                         }
                         if (Js.Truthy(look) && !Target(look)) throw Wrong($"{where}: there is no \"{look}\"");
                     }
-                    if (!Js.HasField(a, "act")) continue;
-                    var act = (IActOrPersonAct)((Shape7)a).act;
+                    if (!(a is SceneStep || a is SharedSchemasAction) || a.act == null) continue;
+                    var act = a.act;
                     if (act is Act)
                     {
                         if (!pieces.Has(((Act)act).piece))
@@ -150,10 +144,10 @@ namespace PaidLeave.Sim
                 if (!people.Contains(who) && !(inc.personalities == true && who.Starts("type:")))
                     throw Wrong($"pain lines for \"{who}\", who isn't there");
             foreach (var t in inc.triggers ?? new List<Trigger>())
-                Check($"trigger {t.id}", t.@do.ConvertAll<object>(x4 => x4));
+                Check($"trigger {t.id}", t.@do.ConvertAll<ISceneStepOrSharedSchemasAction>(x4 => x4));
             foreach (var s in inc.scenes ?? new List<SceneScript>())
                 foreach (var n in s.nodes.Each())
-                    Check($"scene {s.id}, part {n.id}", n.steps.ConvertAll<object>(x5 => x5));
+                    Check($"scene {s.id}, part {n.id}", n.steps.ConvertAll(x5 => (ISceneStepOrSharedSchemasAction)x5));
             var versions = (inc.story?.cast ?? new List<StoryDefCast>()).ConvertAll(c => c.id);
             foreach (var v in new List<string>((inc.stage?.pieces ?? new List<StagePiece>()).FlatMap(
                 p => Js.ListOf<string>((object)p.version ?? new List<string>())
@@ -180,9 +174,9 @@ namespace PaidLeave.Sim
             {
                 if (c == null) return;
                 if (c.near != null) @out.Add(c.near);
-                if (c.all != null) c.all.ForAll(a1 => Walk((Condition)a1));
-                if (c.any != null) c.any.ForAll(a2 => Walk((Condition)a2));
-                if (c.not != null) Walk((Condition)c.not);
+                if (c.all != null) c.all.ForAll(Walk);
+                if (c.any != null) c.any.ForAll(Walk);
+                if (c.not != null) Walk(c.not);
             }
             foreach (var o in inc.objectives ?? new List<Objective>())
             {

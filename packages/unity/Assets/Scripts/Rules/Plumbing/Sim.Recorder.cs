@@ -177,24 +177,24 @@ namespace PaidLeave.Sim
         public object Copy() => new FrameBudget(this);
     }
 
-    public sealed partial class Shape18 : ICopy, IShape18
+    public sealed partial class Shape16 : ICopy, IShape16
     {
-        public Shape18() { }
-        public Shape18(Shape18 o)
+        public Shape16() { }
+        public Shape16(Shape16 o)
         {
             if (o == null) return;
             fingers = o.fingers;
         }
-        public Shape18(IShape18 o)
+        public Shape16(IShape16 o)
         {
             if (o == null) return;
             fingers = o.fingers;
         }
-        public object Copy() => new Shape18(this);
-        List<string> IShape18.fingers { get => fingers; set => fingers = value; }
+        public object Copy() => new Shape16(this);
+        List<string> IShape16.fingers { get => fingers; set => fingers = value; }
     }
-    [OneOf(typeof(Shape18))]
-    public interface IShape18 : ICopy
+    [OneOf(typeof(Shape16))]
+    public interface IShape16 : ICopy
     {
         List<string> fingers { get; set; }
     }

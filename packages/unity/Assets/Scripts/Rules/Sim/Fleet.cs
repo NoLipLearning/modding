@@ -267,7 +267,7 @@ namespace PaidLeave.Sim
                     ) * (Math.PI / 8);
                     var p = new Vec3 { x = o.pos.x + V8.Sin(a) * r, y = 0, z = o.pos.z + V8.Cos(a) * r };
                     if (!Clear(p)) continue;
-                    var end = Nav.FindPath(level, o.pos, p)?.At(-1);
+                    var end = Nav.FindPath(level, o.pos, p)?.FromEnd(1);
                     if (end != null && SharedMath.Dist2d(end, p) < 1) return p;
                 }
             }

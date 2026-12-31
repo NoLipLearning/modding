@@ -13,7 +13,7 @@ namespace PaidLeave.Sim
         public string reason;
     }
 
-    public sealed partial class Shape8
+    public sealed partial class Shape6
     {
         public string id;
         public string title;
@@ -220,7 +220,7 @@ namespace PaidLeave.Sim
                 return Bad($"The place \"{inc.level}\" has no site of kind \"{inc.site.kind}\".");
             var missing = SharedCatalog.MissingPoints(level, inc);
             if (missing.Count != 0) return Bad($"It uses points the place doesn't have: {missing.Join(", ")}.");
-            var rest = new Shape8(inc);
+            var rest = new Shape6(inc);
             return new CommunityCall {
                 file = file,
                 ok = true,

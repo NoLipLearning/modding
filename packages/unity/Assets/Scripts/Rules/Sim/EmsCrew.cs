@@ -377,7 +377,7 @@ namespace PaidLeave.Sim
                 a = way[0];
                 todo.InsertRange(0, new List<Vec3> { Js.Spread(way.Slice(1)) });
                 // From the last corner on, round whatever else is in the way.
-                var last = way.At(-1);
+                var last = way.FromEnd(1);
                 if (!Nav.Walkable(world.level, last, b))
                 {
                     var on = Nav.FindPath(world.level, last, b);
