@@ -45,3 +45,5 @@ Memory in the bar fight: script 146 to 178 MB, C# 146 to 159 MB, Unity 527 MB, a
 `menus-fix.patch`: what d97cc644d (menus) needs to compile: `FilmFile` in Front/App means `PaidLeave.Core.FilmFile`, not the one in Tape.
 
 `held-fix.patch`: what 58ed727d7 (moving cars) needs to compile and to start: `Side` in Cars/Paint means `PaidLeave.Three.Side`, and the `QuickCalls` change.
+
+`views-fix.patch`: what e9e5c9b2d (who and what is shown) needs to compile and to start: `IPerson`, `Seen` and `Joint` in Views and Core/Views.cs mean the ones in `PaidLeave.People`, and the `QuickCalls` change.
