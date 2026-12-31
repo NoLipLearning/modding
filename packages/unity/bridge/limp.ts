@@ -151,7 +151,11 @@ function stir(): void {
 function show(c: Still, broken: boolean): void {
   c.broken = broken;
   c.group.visible = !broken;
-  for (const x of things) if (x.still === c) x.group.visible = broken;
+  for (const x of things)
+    if (x.still === c) {
+      x.group.visible = broken;
+      if (broken && !x.group.parent) c.group.parent?.add(x.group);
+    }
 }
 
 class Loose extends Batch {
@@ -200,7 +204,8 @@ function hold(
 ): void {
   const rest = new THREE.Matrix4().makeRotationY(ry).setPosition(mid);
   pending.push({ group, about: [mid.x, mid.y, mid.z, size.x / 2, size.y / 2, size.z / 2, ry, kg], stays, rest: rest.invert(), still: c }); // prettier-ignore
-  group.visible = false;
+  // Out of the scene altogether: hundreds that are only hidden are still gone through in every picture.
+  group.removeFromParent();
 }
 
 export function bodies(w: () => World | null): void {
