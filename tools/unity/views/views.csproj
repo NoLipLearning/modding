@@ -10,7 +10,7 @@
     <Scripts>../../../packages/unity/Assets/Scripts</Scripts>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="$(Scripts)/People/**/*.cs;$(Scripts)/Views/**/*.cs;$(Scripts)/Items/**/*.cs;$(Scripts)/Town/**/*.cs;$(Scripts)/Three/**/*.cs;$(Scripts)/Sculpt/**/*.cs;$(Scripts)/Shapes/**/*.cs;$(Scripts)/Animals/**/*.cs;$(Scripts)/Cars/**/*.cs;$(Scripts)/Flecks/**/*.cs;$(Scripts)/Side/*.cs;$(Scripts)/HitSurfaces.cs;$(Scripts)/CarPanes.cs;$(Scripts)/PelletTrails.cs;$(Scripts)/WaterGrid.cs;$(Scripts)/Core/SceneList.cs;$(Scripts)/Core/Views*.cs;$(Scripts)/Core/IViews.cs;$(Scripts)/Core/LevelOnShow.cs" Exclude="$(Scripts)/**/*Unity.cs;$(Scripts)/**/*Host.cs" />
+    <Compile Include="$(Scripts)/People/**/*.cs;$(Scripts)/Views/**/*.cs;$(Scripts)/Items/**/*.cs;$(Scripts)/Town/**/*.cs;$(Scripts)/Three/**/*.cs;$(Scripts)/Sculpt/**/*.cs;$(Scripts)/Shapes/**/*.cs;$(Scripts)/Animals/**/*.cs;$(Scripts)/Cars/**/*.cs;$(Scripts)/Flecks/**/*.cs;$(Scripts)/Side/*.cs;$(Scripts)/HitSurfaces.cs;$(Scripts)/ViewPass.cs;$(Scripts)/Tasers.cs;$(Scripts)/Tug.cs;$(Scripts)/Balance.cs;$(Scripts)/CarPanes.cs;$(Scripts)/PelletTrails.cs;$(Scripts)/WaterGrid.cs;$(Scripts)/Core/SceneList.cs;$(Scripts)/Core/Views*.cs;$(Scripts)/Core/IViews.cs;$(Scripts)/Core/LevelOnShow.cs" Exclude="$(Scripts)/**/*Unity.cs;$(Scripts)/**/*Host.cs" />
     <ProjectReference Include="../rules-check/Rules.csproj" />
     <!-- The video, the sounds and the page. -->
     <ProjectReference Include="../replay/lib/Lib.csproj" />
