@@ -6,3 +6,5 @@ Copied as they are into C#. Eric decides whether to fix each one.
 |---|---|---|
 | `bridge/limp.ts`, `fall` | Somebody shot in the leg on a hill falls towards height 0, not onto the hillside. (Somebody hit by a car on a hill is left to the rules, which know the hill.) | Yes, on hilly streets, once falls run on Unity's physics |
 | `render/bagClear.ts`, `shellOf` | A bag model with a triangle whose corners are all on one spot would give the bag no proper place to hang | Only if a bag has such a triangle; not checked |
+- First aid (aidScene.ts): the med bag always stands at height 0, so on a hill it hangs in the air or sinks in.
+- First aid (aidScene.ts): the dressing grows by about a tenth every time first aid is given, because its size is not put back after it was taped to a body.

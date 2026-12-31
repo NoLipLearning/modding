@@ -70,7 +70,7 @@ namespace PaidLeave.People
         /// The caricatures' trunks against the everyday one, in `BigKind`'s order (`SHAPES` in bigHead.ts), and their heads.
         static readonly double[] bigTrunk = { 1, 1.12, 1.08, 0.8, 1.12, 0.84, 0.9 };
         const double BigHeadK = 1.3;
-        static (double w, double h) ChunkOf(bool neck, BigKind big)
+        internal static (double w, double h) ChunkOf(bool neck, BigKind big)
         {
             double w = neck ? 2 : 1.36, h = neck ? 2 : 0.9;
             if (big == BigKind.none) return (w, h);
