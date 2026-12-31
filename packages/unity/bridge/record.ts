@@ -72,7 +72,7 @@ class Recorder {
       audioBitsPerSecond,
       this.from.getAudioTracks().length > 0,
     );
-    ready.set(this.id, (...film) => this.done(...film));
+    ready.set(this.id, (path, size, why) => this.done(path, size, why));
     this.state = 'recording';
   }
   pause(): void {
