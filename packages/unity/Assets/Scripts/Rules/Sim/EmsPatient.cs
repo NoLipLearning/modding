@@ -37,7 +37,7 @@ namespace PaidLeave.Sim
         public double kneel;
     }
 
-    public sealed partial class Shape14
+    public sealed partial class Shape12
     {
         public bool polite;
         public double perp;
@@ -480,7 +480,7 @@ namespace PaidLeave.Sim
                 // Not in the face of an officer who is down there with them, if there is another way.
                 foreach (var l in new List<Layouts>(layouts) {
                     Js.Spread(layouts),
-                }.Map((x, i) => new Shape14(x) { polite = i < layouts.Count }))
+                }.Map((x, i) => new Shape12(x) { polite = i < layouts.Count }))
                 {
                     var g = EmsCrew.Ahead(p, l.perp, l.gap);
                     var push = EmsCrew.Ahead(g, head, -EmsCrew.GURNEY_REACH);

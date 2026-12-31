@@ -318,13 +318,13 @@ namespace PaidLeave.Sim
             {
                 if (c.all != null)
                 {
-                    object next = c.all.Find(x => !Met(w, (Condition)x));
-                    if (Js.Truthy(next)) DoCondition(w, input, (Condition)next);
+                    var next = c.all.Find(x => !Met(w, x));
+                    if (next != null) DoCondition(w, input, next);
                     return;
                 }
                 if (c.any != null)
                 {
-                    DoCondition(w, input, (Condition)c.any[0]);
+                    DoCondition(w, input, c.any[0]);
                     return;
                 }
                 var o = w.officer;
@@ -392,8 +392,8 @@ namespace PaidLeave.Sim
             bool Met(World w, Condition c)
             {
                 if (c.flag != null) return w.mission.flags.Contains(c.flag);
-                if (c.all != null) return c.all.TrueForAll(x => Met(w, (Condition)x));
-                if (c.any != null) return c.any.Exists(x => Met(w, (Condition)x));
+                if (c.all != null) return c.all.TrueForAll(x => Met(w, x));
+                if (c.any != null) return c.any.Exists(x => Met(w, x));
                 return false;
             }
 

@@ -78,7 +78,7 @@ namespace PaidLeave.Sim
     {
         /// <summary>It travels in a co-op player's message when they choose, which takes only these letters.</summary>
         public string id;
-        public List<SceneStep> steps;
+        public List<ISceneStep> steps;
         /// <summary>The player decides. `silence`: what happens if they say nothing for this long.</summary>
         public SceneNodeFork fork;
         public string next;

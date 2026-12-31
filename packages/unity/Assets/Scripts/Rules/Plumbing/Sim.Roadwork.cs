@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 
 namespace PaidLeave.Sim
 {
-    public sealed partial class WorksBit : ICopy, IShape19
+    public sealed partial class WorksBit : ICopy, IShape17
     {
         public WorksBit() { }
         public WorksBit(WorksBit o)
@@ -29,15 +29,15 @@ namespace PaidLeave.Sim
             z = o.z;
             return this;
         }
-        public WorksBit Assign(IShape19 o)
+        public WorksBit Assign(IShape17 o)
         {
             if (o == null) return this;
             if (o.x != null) x = o.x.Value;
             if (o.z != null) z = o.z.Value;
             return this;
         }
-        double? IShape19.x { get => x; set => x = value.Value; }
-        double? IShape19.z { get => z; set => z = value.Value; }
+        double? IShape17.x { get => x; set => x = value.Value; }
+        double? IShape17.z { get => z; set => z = value.Value; }
     }
 
     public sealed partial class Roadwork : ICopy, IRoadworkRulesPlace

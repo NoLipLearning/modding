@@ -55,7 +55,7 @@ namespace PaidLeave.Sim
             shove = o.shove;
             jump = o.jump;
         }
-        public PlayerInput(Shape15 o)
+        public PlayerInput(Shape13 o)
         {
             if (o == null) return;
             move = o.move;
@@ -1429,7 +1429,7 @@ namespace PaidLeave.Sim
         }
     }
 
-    public sealed partial class Vehicle : ICopy, ISomebody, ISeen, ISceneCastIncCivilians, ICarSolidCar, IStandUpWas, IGapCar, IShape26, IThingsO
+    public sealed partial class Vehicle : ICopy, ISomebody, ISeen, ISceneCastIncCivilians, ICarSolidCar, IStandUpWas, IGapCar, IShape24, IThingsO
     {
         public Vehicle() { }
         public Vehicle(Vehicle o)
@@ -1480,7 +1480,7 @@ namespace PaidLeave.Sim
             hirail = o.hirail;
             half = o.half;
         }
-        public Vehicle(Shape21 o)
+        public Vehicle(Shape19 o)
         {
             if (o == null) return;
             id = o.id;
@@ -1546,34 +1546,34 @@ namespace PaidLeave.Sim
         XZ IGapCar.half { get => half; set => half = value; }
         Vec3 IGapCar.pos { get => pos; set => pos = value; }
         double IGapCar.yaw { get => yaw; set => yaw = value; }
-        string IShape26.id { get => id; set => id = value; }
-        Vec3 IShape26.pos { get => pos; set => pos = value; }
-        double IShape26.yaw { get => yaw; set => yaw = value; }
-        bool IShape26.lights { get => lights; set => lights = value; }
-        bool IShape26.siren { get => siren; set => siren = value; }
-        double IShape26.speed { get => speed; set => speed = value; }
-        bool IShape26.police { get => police; set => police = value; }
-        double? IShape26.color { get => color; set => color = value; }
-        bool? IShape26.ambulance { get => ambulance; set => ambulance = value; }
-        bool? IShape26.engine { get => engine; set => engine = value; }
-        double? IShape26.flats { get => flats; set => flats = value; }
-        double? IShape26.wear { get => wear; set => wear = value; }
-        List<VehicleDents> IShape26.dents { get => dents; set => dents = value; }
-        double? IShape26.drift { get => drift; set => drift = value; }
-        bool? IShape26.hand { get => default; set => Js.NoField("Vehicle", "hand"); }
-        double? IShape26.blink { get => blink; set => blink = value; }
-        bool? IShape26.mud { get => mud; set => mud = value; }
-        double? IShape26.pit { get => default; set => Js.NoField("Vehicle", "pit"); }
-        double? IShape26.glass { get => glass; set => glass = value; }
-        bool? IShape26.stopped { get => default; set => Js.NoField("Vehicle", "stopped"); }
-        double? IShape26.window { get => window; set => window = value; }
-        bool? IShape26.hirail { get => hirail; set => hirail = value; }
-        bool? IShape26.suv { get => suv; set => suv = value; }
-        double? IShape26.rear { get => rear; set => rear = value; }
-        List<double> IShape26.leaves { get => leaves; set => leaves = value; }
-        double? IShape26.wreck { get => wreck; set => wreck = value; }
-        double? IShape26.trunkAt { get => trunkAt; set => trunkAt = value; }
-        double? IShape26.strips { get => strips; set => strips = value; }
+        string IShape24.id { get => id; set => id = value; }
+        Vec3 IShape24.pos { get => pos; set => pos = value; }
+        double IShape24.yaw { get => yaw; set => yaw = value; }
+        bool IShape24.lights { get => lights; set => lights = value; }
+        bool IShape24.siren { get => siren; set => siren = value; }
+        double IShape24.speed { get => speed; set => speed = value; }
+        bool IShape24.police { get => police; set => police = value; }
+        double? IShape24.color { get => color; set => color = value; }
+        bool? IShape24.ambulance { get => ambulance; set => ambulance = value; }
+        bool? IShape24.engine { get => engine; set => engine = value; }
+        double? IShape24.flats { get => flats; set => flats = value; }
+        double? IShape24.wear { get => wear; set => wear = value; }
+        List<VehicleDents> IShape24.dents { get => dents; set => dents = value; }
+        double? IShape24.drift { get => drift; set => drift = value; }
+        bool? IShape24.hand { get => default; set => Js.NoField("Vehicle", "hand"); }
+        double? IShape24.blink { get => blink; set => blink = value; }
+        bool? IShape24.mud { get => mud; set => mud = value; }
+        double? IShape24.pit { get => default; set => Js.NoField("Vehicle", "pit"); }
+        double? IShape24.glass { get => glass; set => glass = value; }
+        bool? IShape24.stopped { get => default; set => Js.NoField("Vehicle", "stopped"); }
+        double? IShape24.window { get => window; set => window = value; }
+        bool? IShape24.hirail { get => hirail; set => hirail = value; }
+        bool? IShape24.suv { get => suv; set => suv = value; }
+        double? IShape24.rear { get => rear; set => rear = value; }
+        List<double> IShape24.leaves { get => leaves; set => leaves = value; }
+        double? IShape24.wreck { get => wreck; set => wreck = value; }
+        double? IShape24.trunkAt { get => trunkAt; set => trunkAt = value; }
+        double? IShape24.strips { get => strips; set => strips = value; }
         XZ IThingsO.pos { get => pos; set => pos = (Vec3)value; }
     }
 
@@ -2333,7 +2333,7 @@ namespace PaidLeave.Sim
         public object Copy() => new WorldCrashes(this);
     }
 
-    public sealed partial class DoorState : ICopy, IShape25
+    public sealed partial class DoorState : ICopy, IShape23
     {
         public DoorState() { }
         public DoorState(DoorState o)
@@ -2353,6 +2353,6 @@ namespace PaidLeave.Sim
             offSide = o.offSide;
         }
         public object Copy() => new DoorState(this);
-        double IShape25.angle { get => angle; set => angle = value; }
+        double IShape23.angle { get => angle; set => angle = value; }
     }
 }

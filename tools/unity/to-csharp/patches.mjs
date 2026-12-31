@@ -16,6 +16,11 @@ export const PATCHES = {
     [null, '\n/** Why some JSON does not fit its schema. */\ntype Unfit = { issues: { path: string; message: string }[] };\n'],
   ],
   'shared/src/catalog.ts': [
+    ["import type { Act } from './stage';", "import type { Act } from './stage';\nimport type { SceneStep } from './scene';"],
+    ['steps: readonly object[]', "steps: readonly (NonNullable<Incident['triggers']>[number]['do'][number] | SceneStep)[]"],
+    ['= a as { place: Record<string, string>; look?: string }', "= a as Extract<SceneStep, { place: unknown }>"],
+    ["if (!('act' in a)) continue;", "if (!('act' in a) || !a.act) continue;"],
+    ["if ('place' in a) {", "if ('place' in a && a.place) {"],
     ["parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`)", '(parsed.error as unknown as Unfit).issues.map((i) => `${i.path}: ${i.message}`)'],
     [null, '\n/** Why some JSON does not fit its schema. */\ntype Unfit = { issues: { path: string; message: string }[] };\n'],
   ],
@@ -31,7 +36,12 @@ export const PATCHES = {
       return `\n/** Everything wrong with a call that its parts can't show on their own. */\nexport function incidentFaults(inc: Incident): string[] {\n  const out: string[] = [];${body}\n  return out;\n}\n`;
     }],
   ],
-  'shared/src/generator.ts': [['.map(clone)', '.map((c) => clone(c))']],
+  // Plain JSON all the way: the parts of a call are laid over each other by name.
+  'shared/src/generator.ts': [
+    ['function merge(', 'const plain = (v: unknown): unknown => JSON.parse(JSON.stringify(v));\n\nfunction merge('],
+    ['clone(base) as unknown as Obj', 'plain(base) as Obj'],
+    ['.map(clone)', '.map((c) => plain(c))'],
+  ],
   'sim/src/animalToss.ts': [
     ['Object.assign(b, ball, { y: Math.max(0, ball.y - BALL) });', 'b.x = ball.x;\n      b.y = Math.max(0, ball.y - BALL);\n      b.z = ball.z;\n      b.vx = ball.vx;\n      b.vy = ball.vy;\n      b.vz = ball.vz;'],
   ],

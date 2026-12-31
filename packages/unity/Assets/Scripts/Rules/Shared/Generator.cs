@@ -28,7 +28,7 @@ namespace PaidLeave.Sim
         public List<SceneScript> scenes;
     }
 
-    public sealed partial class Shape9
+    public sealed partial class Shape7
     {
         /// <summary>Shown in captions and the review ("Neighbor", "Caller").</summary>
         public string name;
@@ -107,6 +107,8 @@ namespace PaidLeave.Sim
 
         internal static T Clone<T>(T v) => Json.Read<T>(Json.Write(v));
 
+        internal static object Plain(object v) => Json.Read(Json.Write(v));
+
         internal static object Merge(object @base, object patch)
         {
             if (patch == null) return Clone(@base);
@@ -151,12 +153,12 @@ namespace PaidLeave.Sim
         /// <summary>The situation laid over its base, as plain JSON (parse it with IncidentSchema to check it).</summary>
         public static Table<object> AssembleSituation(IIncident @base, Table<object> situation)
         {
-            var @out = Js.ToTable<object>(Clone(@base));
+            var @out = (Table<object>)Plain(@base);
             foreach (var k in NOT_INHERITED.Each()) @out.Remove(k);
             // Nor whoever is only there to throw things in the base's own fight.
             @out["civilians"] = (@base.civilians ?? new List<CivilianDef>()).FindAll(
                 c => !Js.Truthy(c.brawls)
-            ).ConvertAll(c => Clone(c));
+            ).ConvertAll(c => Plain(c));
             var changes = situation.Without("base");
             foreach (var (k, v) in changes.Entries())
             {
@@ -186,7 +188,7 @@ namespace PaidLeave.Sim
             var add = here.ConvertAll(
                 arg =>
                 {
-                    var w = new Shape9(arg);
+                    var w = new Shape7(arg);
                     return new CivilianDef(w) { start = anchor, exit = anchor };
                 }
             );

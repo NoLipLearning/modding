@@ -122,7 +122,7 @@ namespace PaidLeave.Sim
         public double hordeKeep;
     }
 
-    public sealed partial class Shape18
+    public sealed partial class Shape16
     {
         public List<string> fingers;
     }
@@ -192,7 +192,7 @@ namespace PaidLeave.Sim
                 doorAngle = d.doorAngle,
                 inCar = d.state == "in_car" || d.loaded == true || slumps ? true : (bool?)null,
                 seatYaw = seat != null ? seat : (double?)null,
-                ragdoll = d.ragdoll != null ? d.ragdoll.pos.ToList() : null,
+                ragdoll = d.ragdoll != null ? d.ragdoll.pos.AsList() : null,
                 pantsDown = d.pantsDown == true ? true : (bool?)null,
             }, o1 =>
             {
@@ -298,10 +298,10 @@ namespace PaidLeave.Sim
                 o1.Assign(s?.fingers != null
                 && s.beats != null
                 && t != double.PositiveInfinity
-                    ? (IShape18)new Shape18 { fingers = s.fingers }
+                    ? (IShape16)new Shape16 { fingers = s.fingers }
                     : s?.move?.name == "flex"
                     && t != double.PositiveInfinity
-                        ? (IShape18)new Shape18 { fingers = new List<string> { "fistShake", "fistShake" } }
+                        ? (IShape16)new Shape16 { fingers = new List<string> { "fistShake", "fistShake" } }
                         : new Tag());
                 if (s != null
                 && t != double.PositiveInfinity

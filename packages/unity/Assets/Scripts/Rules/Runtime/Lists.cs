@@ -150,7 +150,7 @@ namespace PaidLeave.Sim
             for (var i = 0; i < from.Count; i++) list[(int)at + i] = from[i];
         }
 
-        public static List<T> ToList<T>(this IEnumerable<T> from) => new List<T>(from);
+        public static List<T> AsList<T>(this IEnumerable<T> from) => new List<T>(from);
 
         // ---- with the place in the list
 

@@ -260,7 +260,7 @@ export class Emitter {
       if (to.k === 'arr' && a.k === 'tuple')
         return e(call('Js.List', ...a.els.map((t, k) => this.conv(e(`${par(x, P.pri)}.Item${k + 1}`, t), to.el, n).c)), to);
       if (to.k === 'seq') return { ...x, t: to };
-      if (to.k === 'arr' && a.k === 'seq') return this.conv(e(`${par(x, P.pri)}.ToList()`, arr(a.el), P.pri, { fresh: true }), to, n);
+      if (to.k === 'arr' && a.k === 'seq') return this.conv(e(`${par(x, P.pri)}.AsList()`, arr(a.el), P.pri, { fresh: true }), to, n);
       if (to.k === 'arr' && x.flat !== false && ty.same(req(a), req(to.el))) return e(`new ${ty.str(to)} { ${x.c} }`, to);
       if (to.k === 'dict' && a.k === 'cls') {
         const d = a.node.decl;
@@ -277,7 +277,7 @@ export class Emitter {
         return e(call(`Js.FromTable<${ty.str(to)}>`, x.c), to);
       }
       if (to.k === 'f64' && a.k === 'arr') return e(`${par(x, P.pri)}.ToArray()`, to);
-      if (to.k === 'arr' && a.k === 'f64') return e(`${par(x, P.pri)}.ToList()`, to);
+      if (to.k === 'arr' && a.k === 'f64') return e(`${par(x, P.pri)}.AsList()`, to);
       if (to.k === 'str' && a.k === 'num') return e(call('Js.Str', x.c), to);
       if (n) this.err(n, `cannot turn ${ty.str(a)} into ${ty.str(to)}`);
       return x;
@@ -1003,7 +1003,7 @@ export class Emitter {
     if (x.t.k === 'seq' || x.t.k === 'set') return x;
     if (x.t.k === 'map') {
       const v = t.k === 'arr' && t.el.k === 'tuple' && t.el.els[1];
-      if (v && x.t.v.n && !v.n) return e(`${par(x, P.pri)}.ToList().ConvertAll(x => (x.Item1, x.Item2.Value))`, t, P.pri, { fresh: true });
+      if (v && x.t.v.n && !v.n) return e(`${par(x, P.pri)}.AsList().ConvertAll(x => (x.Item1, x.Item2.Value))`, t, P.pri, { fresh: true });
       return x;
     }
     if (x.t.k === 'str') return e(`Js.Chars(${x.c})`, arr(T.str));
@@ -1577,7 +1577,7 @@ export class Emitter {
       const chain = !!f.questionDotToken || x.chain;
       const fin = (r) => (r && chain ? { ...r, chain: true, maybe: true, t: isValue(r.t) ? opt(r.t) : r.t, int: false } : r);
       if (x.t.k === 'arr' || x.t.k === 'f64' || x.t.k === 'u8' || x.t.k === 'i32') return fin(arrayCall(this, n, x, dot, f.name.text, want));
-      if (x.t.k === 'seq') return fin(arrayCall(this, n, e(`${par(x, P.pri)}${dot}ToList()`, arr(x.t.el), P.pri, { fresh: true }), '.', f.name.text, want));
+      if (x.t.k === 'seq') return fin(arrayCall(this, n, e(`${par(x, P.pri)}${dot}AsList()`, arr(x.t.el), P.pri, { fresh: true }), '.', f.name.text, want));
       if (x.t.k === 'str') return fin(stringCall(this, n, x, dot, f.name.text));
       if (['map', 'set', 'weak'].includes(x.t.k)) return fin(mapCall(this, n, x, dot, f.name.text, want));
       if (x.t.k === 're') {

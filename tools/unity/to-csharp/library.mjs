@@ -386,5 +386,5 @@ function arrayFrom(em, n, want) {
     return e(call(`Js.From<${ty.str(el)}, ${ty.str(t.el)}>`, x.t.k === 'str' ? `Js.Chars(${x.c})` : x.c, f.c), t, P.pri, { fresh: true });
   }
   const el = x.t.k === 'str' ? T.str : x.t.k === 'f64' || x.t.k === 'u8' ? T.num : (x.t.el ?? { k: 'tuple', els: [x.t.key, x.t.v] });
-  return em.conv(e(x.t.k === 'str' ? `Js.Chars(${x.c})` : x.t.k === 'u8' ? `Js.Bytes(${x.c})` : `${par(x, P.pri)}.ToList()`, arr(el), P.pri, { fresh: true }), t, n);
+  return em.conv(e(x.t.k === 'str' ? `Js.Chars(${x.c})` : x.t.k === 'u8' ? `Js.Bytes(${x.c})` : `${par(x, P.pri)}.AsList()`, arr(el), P.pri, { fresh: true }), t, n);
 }
