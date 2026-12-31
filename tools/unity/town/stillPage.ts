@@ -11,7 +11,7 @@ const v = (n: number) => Math.round(n * 100) / 100;
 export function lines(top: THREE.Object3D, to: string[]): void {
   top.traverseVisible((o) => {
     const m = o as THREE.InstancedMesh;
-    if (!m.isMesh) return;
+    if (!m.isMesh || !(m.material as { color?: unknown }).color && !Array.isArray(m.material)) return;
     const at = m.geometry.attributes.position!;
     const p = top.position.clone();
     const where = [0, at.count - 1].flatMap((i) => p.set(at.getX(i), at.getY(i), at.getZ(i)).applyMatrix4(m.matrixWorld).toArray().map(v)); // prettier-ignore
@@ -39,6 +39,8 @@ export function lines(top: THREE.Object3D, to: string[]): void {
   /** What C# is trusted with in this picture. */
   held(): string[] {
     const all: string[] = [];
+    // Which version of a tree or a room shows depends a little on where the officer came from: here as if from close by.
+    views!.level.root.traverse((o) => { const l = o as THREE.LOD; if (l.isLOD) { for (const v of l.levels) v.object.visible = true; l.update(views!.camera); } }); // prettier-ignore
     const look = (o: THREE.Object3D) => {
       if (!o.visible) return;
       if ((o as { _held?: true })._held) lines(o, all);

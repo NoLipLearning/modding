@@ -35,7 +35,7 @@ for (const what of all) {
         if (!x || !y) return !x && !y ? null : 'one has none';
         if (x[1] !== y[1]) return `${x[1]} numbers, not ${y[1]}`;
         let worst = 0, at = 0;
-        for (let k = 0; k < x[1]; k++) { const d = Math.abs(fa[x[0] + k] - fb[y[0] + k]); if (!(d <= worst)) (worst = d), (at = k); }
+        for (let k = 0; k < x[1]; k++) { const d = Math.abs(fa[x[0] + k] - fb[y[0] + k]); if (!(d <= worst)) { worst = d; at = k; } }
         corners += x[1];
         return worst > 2e-4 ? `off by ${worst} at ${at} of ${x[1]}` : null;
       };

@@ -28,6 +28,9 @@ namespace PaidLeave.Town
         /// What goes under one of SceneList's roots.
         public readonly Group group = new Group { name = "still town", still = true };
         public readonly List<Piece> pieces = new List<Piece>();
+        /// Everything else of the same place.
+        public readonly LiveTown live;
+        public readonly Level level;
         /// The meshes of what was taken, in the order in which the old side counts its own.
         readonly List<Object3D> taken = new List<Object3D>();
         readonly HashSet<int> hidden = new HashSet<int>();
@@ -37,8 +40,11 @@ namespace PaidLeave.Town
         {
             // Built all the same and then thrown away. The same tables as `TABLES` in limp.ts.
             Func<Sim.Piece, Object3D, Batch> aside = (p, _) => knock && (p.furniture == "table" || p.furniture == "coffeeTable") ? new Batch() : null;
-            Loose.piece = Loose.onTop = aside;
+            var (piece, onTop) = (Loose.piece, Loose.onTop);
+            if (knock && piece == null) Loose.piece = Loose.onTop = aside;
+            this.level = level;
             var view = new LevelView(level, maxAniso, new Scene(), look);
+            (Loose.piece, Loose.onTop) = (piece, onTop);
             var moves = new HashSet<Object3D>(view.Moving());
             var before = new Dictionary<Object3D, List<object>>();
             var all = new List<Piece>();
@@ -60,6 +66,8 @@ namespace PaidLeave.Town
             }
             // What stands still as a whole goes as a whole.
             foreach (var p in all) if (before.ContainsKey(p.thing) && (p.inner < 0 || !before.ContainsKey(p.thing.parent))) pieces.Add(Measured(p));
+            // Counted with everything in it, as the old side counts its own; what stands still goes to `group` when it is taken.
+            live = new LiveTown(view, new HashSet<Object3D>(pieces.Where(p => p.inner < 0).Select(p => p.thing)));
         }
 
         /// A plain group around things that could as well hang straight under the place.
@@ -128,15 +136,17 @@ namespace PaidLeave.Town
             return p;
         }
 
-        /// From now on these (places in `pieces`) are drawn from here.
-        public void Take(IEnumerable<int> which)
+        /// From now on these (places in `pieces`) are drawn from here. Gives back how many meshes they have.
+        public int Take(IEnumerable<int> which)
         {
+            var before = taken.Count;
             foreach (var i in which)
             {
                 group.Add(pieces[i].thing);
                 pieces[i].thing.Traverse(o => { if (o is Mesh) taken.Add(o); });
             }
             group.changed++;
+            return taken.Count - before;
         }
 
         /// Nothing is taken any more, so that the same place can be taken again.
@@ -151,9 +161,11 @@ namespace PaidLeave.Town
         /// Only these of the taken meshes are out of the picture: a replay takes away what stands between its camera and the people.
         public void Hide(IEnumerable<int> which)
         {
+            var now = new HashSet<int>(which);
+            if (now.SetEquals(hidden)) return;
             foreach (var i in hidden) taken[i].visible = true;
             hidden.Clear();
-            foreach (var i in which) if (taken[i].visible) { taken[i].visible = false; hidden.Add(i); }
+            foreach (var i in now) if (taken[i].visible) { taken[i].visible = false; hidden.Add(i); }
             group.changed++;
         }
     }

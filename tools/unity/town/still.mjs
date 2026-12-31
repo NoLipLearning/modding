@@ -8,6 +8,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { performance } from 'node:perf_hooks';
+import { setTimeout } from 'node:timers';
 import vm from 'node:vm';
 import { load } from '../play/load.mjs';
 
@@ -41,7 +43,7 @@ const time = ({ still, run }) => {
 const before = {};
 for (const call of calls) {
   const asked = [];
-  const game = await open(call, { Begin: (...a) => asked.push(a), Count: () => 0, List() {}, Take() {}, Hide() {}, Show() {} });
+  const game = await open(call, { Begin: (...a) => asked.push(a), Count: () => 0, List() {}, Take() {}, Hide() {}, Show() {}, Whats: () => 0 });
   before[call] = time(game);
   writeFileSync(`${out}/${call}.asked.json`, JSON.stringify(asked));
 }
@@ -52,8 +54,14 @@ for (const call of calls) {
   const said = [];
   const town = {
     Begin: () => { n++; said.length = 0; }, // prettier-ignore
-    Count: () => made[n].length / 5,
-    List: (to) => to.set(made[n]),
+    Count: () => made[n].still.length / 5,
+    List: (to) => to.set(made[n].still),
+    Whats: () => made[n].what.length,
+    What: (_, to) => to.set(made[n].what),
+    Live: (_, a, k) => said.push(['live', ...a.slice(0, k)]),
+    Frame: (a, acts) => said.push(['frame', JSON.stringify([...a].map((x) => (Number.isNaN(x) ? null : x))), acts]),
+    Move: (_, a, k) => said.push(['move', ...a.slice(0, k * 12)]),
+    Wedge: (i, on) => said.push(['wedge', i, on ? 1 : 0]),
     Take: (a, k) => said.push(['take', ...a.slice(0, k)]),
     Hide: (a, k) => said.push(['hide', ...a.slice(0, k)]),
     Show: (on) => said.push(['show', on ? 1 : 0]),

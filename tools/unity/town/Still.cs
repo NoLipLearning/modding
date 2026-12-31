@@ -37,9 +37,25 @@ public static class Still
     /// Writes down what stands still in every place that was asked for.
     public static void Pieces(string dir, string call)
     {
-        var all = new List<double[]>();
+        var (all, extras) = (new List<object>(), 0);
         foreach (var asked in JsonDocument.Parse(File.ReadAllText($"{dir}/{call}.asked.json")).RootElement.EnumerateArray())
-            all.Add(Build(asked).pieces.SelectMany(p => new[] { p.index, p.inner, p.meshes, p.corners, p.sum }).ToArray());
+        {
+            var town = Build(asked);
+            all.Add(new { still = town.pieces.SelectMany(p => new[] { p.index, p.inner, p.meshes, p.corners, p.sum }).ToArray(), town.live.what });
+            // What every call here brings has to go in and come out again.
+            var at = town.live.view;
+            foreach (var site in town.level.sites ?? new List<PaidLeave.Sim.Site>())
+            {
+                if (site.adds == null) continue;
+                var look = asked[2].GetString();
+                var extra = new LiveTown(new LevelView(town.level, 8, at.scene, look == null ? null : Json.Read<NightLook>(look), new Additions { props = site.adds.props ?? new List<PaidLeave.Sim.Prop>(), lights = site.adds.lights ?? new List<PaidLeave.Sim.Light>(), parent = at.root, lamps = at.lamps }));
+                extra.view.Update(1);
+                extra.view.ApplyPieces(null, 1);
+                extra.view.Dispose();
+                extras++;
+            }
+        }
+        Console.WriteLine($"{call}: {extras} calls put their things into the place and took them out again");
         File.WriteAllText($"{dir}/{call}.pieces.json", JsonSerializer.Serialize(all));
     }
 
@@ -65,23 +81,54 @@ public static class Still
         var town = Build(asked[held.GetProperty("place").GetInt32()]);
         var scene = new SceneList(new Nobody());
         scene.roots.Add(town.group);
+        scene.roots.Add(town.live.view.root);
         var good = true;
         var (n, meshes) = (0, 0);
         var eye = new PerspectiveCamera();
+        var (stillN, alive, covered, away) = (0, new List<Object3D>(), new List<Object3D>(), new int[0]);
+        PaidLeave.Sim.Table<PaidLeave.Sim.PieceState> acts = null;
+        void Cover() { covered.Clear(); foreach (var i in away) if (alive[i].visible) { alive[i].visible = false; covered.Add(alive[i]); } }
         foreach (var picture in held.GetProperty("pictures").EnumerateArray())
         {
             foreach (var line in picture.GetProperty("said").EnumerateArray())
             {
+                // The same as TownHost.Frame.
+                if (line[0].GetString() == "frame")
+                {
+                    var now = JsonDocument.Parse(line[1].GetString()).RootElement.EnumerateArray().Select(x => x.ValueKind == JsonValueKind.Null ? double.NaN : x.GetDouble()).ToArray();
+                    foreach (var o in covered) o.visible = true;
+                    if (line[2].ValueKind == JsonValueKind.String) acts = Json.Read<PaidLeave.Sim.Table<PaidLeave.Sim.PieceState>>(line[2].GetString());
+                    if (!double.IsNaN(now[0])) { town.live.view.Update(now[0]); town.live.view.ShiftAt(double.IsNaN(now[2]) ? (double?)null : now[2]); }
+                    if (!double.IsNaN(now[1])) town.live.view.ApplyPieces(acts, now[1]);
+                    Cover();
+                    continue;
+                }
+                if (line[0].GetString() == "move")
+                {
+                    var rows = line.EnumerateArray().Skip(1).Select(x => x.GetDouble()).ToArray();
+                    foreach (var o in covered) o.visible = true;
+                    town.live.Move(rows, rows.Length / LiveTown.Row);
+                    Cover();
+                    continue;
+                }
                 var numbers = line.EnumerateArray().Skip(1).Select(x => x.GetInt32());
-                if (line[0].GetString() == "take") town.Take(numbers);
-                else if (line[0].GetString() == "hide") town.Hide(numbers);
+                if (line[0].GetString() == "take") stillN += town.Take(numbers);
+                else if (line[0].GetString() == "live") alive.AddRange(town.live.Take(numbers));
+                else if (line[0].GetString() == "wedge") town.live.Wedge(line[1].GetInt32(), line[2].GetInt32() == 1);
+                else if (line[0].GetString() == "hide")
+                {
+                    town.Hide(numbers.Where(i => i < stillN));
+                    foreach (var o in covered) o.visible = true;
+                    away = numbers.Where(i => i >= stillN).Select(i => i - stillN).ToArray();
+                    Cover();
+                }
                 else town.group.visible = numbers.First() == 1;
             }
             var at = picture.GetProperty("eye").EnumerateArray().Select(x => x.GetDouble()).ToArray();
             (eye.matrixWorld.elements[12], eye.matrixWorld.elements[13], eye.matrixWorld.elements[14]) = (at[0], at[1], at[2]);
             scene.Collect(eye);
             var ours = new List<(double[] at, string paint)>();
-            town.group.TraverseVisible(o => { if (o is Mesh m) ours.Add((Line(m, out var p), p)); });
+            foreach (var root in scene.roots) root.TraverseVisible(o => { if (o is Mesh m && m.All().First().color != null && !(o is Points || o is Sprite || o is PaidLeave.Three.Line)) ours.Add((Line(m, out var p), p)); });
             var theirs = picture.GetProperty("held").EnumerateArray().Select(x => JsonDocument.Parse(x.GetString()).RootElement).ToList();
             var missing = new List<string>();
             foreach (var t in theirs)
