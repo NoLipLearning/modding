@@ -18,9 +18,6 @@ namespace PaidLeave.Three
         public bool matrixAutoUpdate = true, matrixWorldAutoUpdate = true, matrixWorldNeedsUpdate;
         public bool visible = true, castShadow, receiveShadow, frustumCulled = true;
         public double renderOrder;
-        /// This and everything under it neither moves nor changes, until `changed` is raised.
-        public bool still;
-        public int changed;
         public readonly Dictionary<string, object> userData = new Dictionary<string, object>();
         /// Called just before this is drawn.
         public Action onBeforeRender;

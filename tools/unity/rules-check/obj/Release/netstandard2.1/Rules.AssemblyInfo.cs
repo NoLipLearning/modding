@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PaidLeave.Sim")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0e9c05b81e8424e76a2ce44a1f3b232c773b9351")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+54e0941833434b1f622147f7067881eb7cbc81d1")]
 [assembly: System.Reflection.AssemblyProductAttribute("PaidLeave.Sim")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PaidLeave.Sim")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
