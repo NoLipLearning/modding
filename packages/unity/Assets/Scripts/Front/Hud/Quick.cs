@@ -51,6 +51,12 @@ namespace PaidLeave.Front
             idle = q.Scene ? 0 : idle + dt;
             if (!Has(chosen) || idle > IdleS) Best();
         }
+        /// As another list has it: its lines, by id, and which one is chosen (Display.cs).
+        public void Stand(QuickFacts q, IEnumerable<string> ids, int sel)
+        {
+            lines = ids.Select(id => q.Lines.Concat(q.Also).First(l => l.Id == id)).ToArray();
+            chosen = lines.Length > sel ? lines[sel].Id : null;
+        }
         /// The mouse wheel: down (1) goes to the next line, up (-1) to the one before, round and round.
         public void Scroll(int dir)
         {

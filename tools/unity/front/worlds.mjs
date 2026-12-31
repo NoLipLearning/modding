@@ -12,7 +12,7 @@ export function call({ sim, content }, kind, seed, more = {}) {
   if (kind === 'shift') {
     const kinds = content.CATALOG.incidents.filter((i) => !i.tutorial && !i.case);
     const s = sim.createShift(content.CATALOG.levels.neighborhood, { seed, incidents: kinds, names: ['Unit 12'], length: 600, driverMode: 'random', twists: 'random', equipment: content.EQUIPMENT, ...more }); // prettier-ignore
-    return { world: () => sim.shiftWorld(s), step: (own) => s.ended || sim.stepShift(s, [{ ...bot(sim.shiftWorld(s), 0), ...own }]) }; // prettier-ignore
+    return { shift: s, world: () => sim.shiftWorld(s), step: (own) => s.ended || sim.stepShift(s, [{ ...bot(sim.shiftWorld(s), 0), ...own }]) }; // prettier-ignore
   }
   const real = content.ALL_REAL.find((i) => i.id === kind);
   let inc = real ?? content.CATALOG.incidents.find((i) => i.id === (kind === 'horde' ? 'bar-fight' : kind));

@@ -8,54 +8,6 @@ static class HudPart
 {
     static void Mark(Pen p, string s, double x, double y, double size) => Draw.Txt(p, s, x, y, size, "#abcdef", "center");
 
-    static HudState State(Json s)
-    {
-        bool Is(string name) => s[name].IsTrue();
-        var (off, fpv, lens, mic, voice, way) = (s["camOff"], s["fpv"], s["lens"], s["mic"], s["voice"], s["waypoint"]);
-        var state = new HudState
-        {
-            Captions = HudTold.Captions(s["captions"]), ShowHelp = Is("showHelp"), ShowNotes = Is("showNotes"), Paused = Is("paused"), CueHints = Is("cueHints"),
-            Wheel = Is("wheel"), WheelOpen = Is("wheelOpen"), GearOpen = Is("gearOpen"), Dark = Is("dark"), FlyIn = Is("flyIn"), Swarm = Is("swarm"), Hint = Is("hint"),
-            Watching = HudTold.Text(s["watching"]), Outline = HudTold.Box(s["outline"]),
-        };
-        if (s["hits"] is { } hits) state.Hits = hits.Items.Select(m => new HitMark { X = m["x"].Number, Z = m["z"].Number, Age = m["age"].Number }).ToList();
-        if (s["captionPx"] is { } px) state.CaptionPx = px.Number;
-        if (s["keys"] is { } keys) state.Keys = KeyMap(keys);
-        if (s["faces"] is { } faces) state.Faces = faces.Items.Select(HudTold.Box).ToList();
-        if (off != null) state.CamOff = new HudState.Off { Black = off["black"].IsTrue, Glitch = off["glitch"].IsTrue, Rec = off["rec"].IsTrue };
-        if (lens != null) state.Lens = new Lens(lens["fov"].Number, lens["fx"].Number);
-        if (way != null)
-        {
-            var (wp, spot) = (way["wp"], way["spot"]);
-            state.Waypoint = new HudState.Way
-            {
-                Wp = new Waypoint(HudTold.Place(wp["pos"]), wp["label"].Text), Spot = new WaypointSpot(spot["x"].Number, spot["y"].Number, spot["edge"].IsTrue),
-                Side = way["side"].Number, Dist = way["dist"].Number,
-            };
-        }
-        if (fpv != null)
-            state.Fpv = new HudState.Drone
-            {
-                F = FpvFacts.Read(fpv["f"]), Since = fpv["since"].Number,
-                Marks = fpv["marks"].Items.Select(m => new FpvMark { Name = m["name"].Text, Bag = m["bag"].Number, Dist = m["dist"].Number, X = m["x"].Number, Y = m["y"].Number }).ToList(),
-                Mates = fpv["mates"].Items.Select(m => new FpvMate { Name = m["name"].Text, X = m["x"].Number, Y = m["y"].Number }).ToList(),
-            };
-        if (voice != null)
-            state.Voice = new HudState.Voices
-            {
-                Listening = voice["listening"].IsTrue, Blocked = voice["blocked"].IsTrue, Heard = HudTold.Text(voice["heard"]?["text"]), Ok = voice["heard"]?["ok"].IsTrue ?? false,
-            };
-        if (mic != null)
-            state.Mic = new MicHud
-            {
-                Problem = HudTold.Text(mic["problem"]), Loading = mic["loading"] != null, Thinking = mic["thinking"].IsTrue, Holding = mic["holding"].IsTrue, Level = mic["level"].Number,
-                Text = mic["text"].Text, What = mic["what"].IsTrue, Quiet = mic["quiet"].IsTrue, Reported = mic["reported"].IsTrue, Chip = HudTold.Text(mic["chip"]),
-                Menu = mic["menu"].IsObject ? mic["menu"]["labels"].Items.Select(l => l.Text).ToList() : null, Sel = mic["menu"].IsObject ? (int)mic["menu"]["sel"].Number : 0,
-            };
-        return state;
-    }
-    static bool IsTrue(this Json j) => j is { IsTrue: true };
-    static Dictionary<string, string> KeyMap(Json j) => Keys.Actions.ToDictionary(a => a.action, a => j[a.action].Text);
 
     public static string Run(string text)
     {
@@ -86,13 +38,13 @@ static class HudPart
             var a = q.Items;
             if (a[0].Text == "hud")
             {
-                var (facts, state) = (HudFacts.Read(a[1]), State(a[2]));
+                var (facts, state) = (HudFacts.Read(a[1]), HudState.Read(a[2]));
                 Scale.SetTextScale(a[3].Number);
                 Locker.RankNow = (int)a[4].Number;
                 chance = 1;
                 return Json.Object(("all", HudTold.Draw(p => Hud.DrawPlayHud(p, facts, state))), ("left", Scale.TextScale()));
             }
-            var (line, keys, at) = (a[1].Text, KeyMap(a[2]), a[3].Items);
+            var (line, keys, at) = (a[1].Text, HudState.KeyMap(a[2]), a[3].Items);
             Scale.SetTextScale(a[8].Number);
             double wide = 0;
             var all = HudTold.Draw(p => wide = Prompt.DrawPrompt(p, Prompt.ParsePrompt(line), at[0].Number, at[1].Number, at[2].Number, a[4].Text, HudTold.Maybe(a[5]), HudTold.Maybe(a[6]), a[7].Text));

@@ -23,6 +23,14 @@ namespace PaidLeave
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("hud", sheet);
         }
 
+        /// A call's display drawn in C# (`--native-hud`), onto the same sheet. The script finds it as `hosts.display`.
+        public void Native(V8ScriptEngine js)
+        {
+            Front.Pen.Wide = sheet.Wide;
+            Front.Pen.Forget();
+            ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("display", new Front.Display(sheet.Take));
+        }
+
         /// `wait`: for a film, where every picture has to have its own display. A game shows it one picture late.
         public void Show(bool wait = false)
         {

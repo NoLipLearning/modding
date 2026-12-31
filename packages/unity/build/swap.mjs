@@ -47,6 +47,19 @@ export const bar = {
     );
   },
 };
+/** A call's display goes to C# when Unity has one there: bridge/front/display.ts is between play.ts and the old one. */
+export const display = {
+  name: 'display',
+  setup(b) {
+    b.onResolve({ filter: /^\.\/hud\/(hud|draw)$/ }, ({ importer, path }) =>
+      importer
+        .replaceAll('\\', '/')
+        .endsWith(path === './hud/hud' ? '/client/src/play.ts' : '/client/src/app.ts')
+        ? { path: resolve(here, '../bridge/front/display.ts') }
+        : undefined,
+    );
+  },
+};
 /**
  * carGlass.ts lists the cars standing about afresh for every line of sight, hundreds of times a picture. The rules stay as they
  * are; here the last list is handed out again for as long as nothing it was made of has changed.

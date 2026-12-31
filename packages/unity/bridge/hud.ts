@@ -41,6 +41,8 @@ measured(ctx);
 
 let told = 0;
 let fresh = true;
+/** C# drew this picture's display (front/display.ts), so what is on this canvas is not it. `others`: somebody else painted since it last did. */
+export const native = { drew: false, others: true };
 /** Before play.ts draws: an empty, see-through page. */
 export const clear = (): void => {
   if (book.list.length > 4000) {
@@ -49,9 +51,17 @@ export const clear = (): void => {
     fresh = true;
   }
   ctx.clearRect(0, 0, W, H);
+  native.drew = false;
 };
 /** After it: over to Unity. */
 export function hand(): void {
+  if (native.drew) {
+    // It has the sheet's list of words for itself.
+    told = 0;
+    fresh = true;
+    return;
+  }
+  native.others = true;
   const to = host();
   if (!to) return;
   to.Picture(Float64Array.from(screen.orders), book.list.slice(told).join('\u0001'), fresh);

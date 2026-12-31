@@ -131,6 +131,63 @@ namespace PaidLeave.Front
         public Voices Voice;
         public MicHud Mic;
         public Way Waypoint;
+
+        internal static Dictionary<string, string> KeyMap(Json j) => Front.Keys.Actions.ToDictionary(a => a.action, a => j[a.action].Text);
+        static Box Frame(Json j) => HudRead.Has(j) ? new Box(j.Num("x0"), j.Num("y0"), j.Num("x1"), j.Num("y1")) : null;
+        /// As play.ts has it for the old display. The parts that other files draw are only said to be there: Display.cs has them.
+        public static HudState Read(Json s)
+        {
+            var (off, fpv, lens, mic, voice, way) = (s["camOff"], s["fpv"], s["lens"], s["mic"], s["voice"], s["waypoint"]);
+            bool Up(string name) => s[name] is { } v && (v.IsObject || v.IsTrue);
+            var state = new HudState
+            {
+                Captions = s["captions"].Items.Select(c => new Caption(c.Str("who"), c.Str("text"), c.Num("until"), c.Maybe("from"), c.Maybe("spoken"))).ToList(),
+                ShowHelp = s.Flag("showHelp"), ShowNotes = s.Flag("showNotes"), Paused = s.Flag("paused"), CueHints = s.Flag("cueHints"), Dark = s.Flag("dark"), FlyIn = s.Flag("flyIn"),
+                Wheel = Up("wheel"), WheelOpen = s.Flag("wheelOpen"), GearOpen = s.Flag("gearOpen"), Swarm = Up("swarm"), Hint = Up("hint"),
+                Watching = s.Str("watching"), Outline = Frame(s["outline"]),
+            };
+            if (s["hits"] is { } hits) state.Hits = hits.Items.Select(m => new HitMark { X = m.Num("x"), Z = m.Num("z"), Age = m.Num("age") }).ToList();
+            if (s.Maybe("captionPx") is { } px) state.CaptionPx = px;
+            if (s["keys"] is { } keys) state.Keys = KeyMap(keys);
+            if (s["faces"] is { } faces) state.Faces = faces.Items.Select(Frame).ToList();
+            if (HudRead.Has(off)) state.CamOff = new Off { Black = off.Flag("black"), Glitch = off.Flag("glitch"), Rec = off.Flag("rec") };
+            if (HudRead.Has(lens)) state.Lens = new Lens(lens.Num("fov"), lens.Num("fx"));
+            if (HudRead.Has(way))
+            {
+                var (wp, spot) = (way["wp"], way["spot"]);
+                state.Waypoint = new Way
+                {
+                    Wp = new Waypoint(wp.Place("pos"), wp.Str("label")), Spot = new WaypointSpot(spot.Num("x"), spot.Num("y"), spot.Flag("edge")),
+                    Side = way.Num("side"), Dist = way.Num("dist"),
+                };
+            }
+            if (HudRead.Has(fpv))
+                state.Fpv = new Drone
+                {
+                    F = FpvFacts.Read(fpv["f"]), Since = fpv.Num("since"),
+                    Marks = fpv["marks"].Items.Select(m => new FpvMark
+                    {
+                        Name = m.Str("name"), Bag = m.Num("bag"), Dist = m.Num("dist"), X = m.Num("x"), Y = m.Num("y"), Edge = (int)m.Num("edge"), Netted = m.Flag("netted"),
+                    }).ToList(),
+                    Mates = fpv["mates"].Items.Select(m => new FpvMate { Name = m.Str("name"), X = m.Num("x"), Y = m.Num("y") }).ToList(),
+                };
+            if (HudRead.Has(voice))
+            {
+                var heard = voice["heard"];
+                state.Voice = new Voices { Listening = voice.Flag("listening"), Blocked = voice.Flag("blocked"), Heard = heard?.Str("text"), Ok = heard != null && heard.Flag("ok") };
+            }
+            if (HudRead.Has(mic))
+            {
+                var menu = HudRead.Has(mic["menu"]) ? mic["menu"] : null;
+                state.Mic = new MicHud
+                {
+                    Problem = mic.Str("problem"), Loading = HudRead.Has(mic["loading"]), Thinking = mic.Flag("thinking"), Holding = mic.Flag("holding"), Level = mic.Num("level"),
+                    Text = mic.Str("text"), What = mic.Flag("what"), Quiet = mic.Flag("quiet"), Reported = mic.Flag("reported"), Chip = mic.Str("chip"),
+                    Menu = menu?["labels"].Items.Select(l => l.Text).ToList(), Sel = menu == null ? 0 : (int)menu.Num("sel"),
+                };
+            }
+            return state;
+        }
     }
 
     /// The whole display of a call, tied together (packages/client/src/hud/hud.ts).

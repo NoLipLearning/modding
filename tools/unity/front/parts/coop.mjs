@@ -132,9 +132,16 @@ export async function ask() {
       const how = d.next();
       if (how < 0.12) await p.act('room', someRoom(), yes(0.5));
       else if (how < 0.35) await p.any(d, 'press', '[data-screen="coop"] button:not(#micTestBtn)');
-      else if (how < 0.4) await p.any(d, 'press', d.pick(['#joinBtn', '#hostBtn', '#lanHostBtn', '#copyLink', '.mute']));
+      else if (how < 0.4)
+        await p.any(d, 'press', d.pick(['#joinBtn', '#hostBtn', '#lanHostBtn', '#copyLink', '.mute']));
       else if (how < 0.46) await p.any(d, 'set', '#joinCode', typed());
-      else if (how < 0.5) await p.any(d, 'set', '#coopName', d.pick([...NAMES, 'a very very long name', '  ', 'fifteen chars..😀']));
+      else if (how < 0.5)
+        await p.any(
+          d,
+          'set',
+          '#coopName',
+          d.pick([...NAMES, 'a very very long name', '  ', 'fifteen chars..😀']),
+        );
       else if (how < 0.54) await p.any(d, 'set', '.mateVol', String(d.int(21) * 10));
       else if (how < 0.57) {
         await p.act('focus', '#joinCode', 0);
@@ -143,11 +150,11 @@ export async function ask() {
         await p.any(d, 'press', '#micTestBtn');
         // Who presses again before there is an answer has the microphone twice; most people wait.
         if (patient || yes(0.5)) await p.act('mic', yes(0.8) ? 'on' : 'denied');
-      }
-      else if (how < 0.69) await p.act('mic', d.pick(['on', 'on', 'on', 'denied', 'none', 'asking']));
+      } else if (how < 0.69) await p.act('mic', d.pick(['on', 'on', 'on', 'denied', 'none', 'asking']));
       else if (how < 0.75) await p.act('hear', d.pick([0, 0.01, 0.031, 0.05, 0.3, -0.6, 1]));
       else if (how < 0.8) await p.act('answer', d.pick(['ok', 'no', 'fail', 'fail']));
-      else if (how < 0.83) await p.act('lan', d.pick([{ ok: true, ip: ip(), port: 8787 + d.int(5) }, { ok: false, why: 'the port is taken' }])); // prettier-ignore
+      else if (how < 0.83)
+        await p.act('lan', d.pick([{ ok: true, ip: ip(), port: 8787 + d.int(5) }, { ok: false, why: 'the port is taken' }])); // prettier-ignore
       else if (how < 0.86) await p.act('hide', '[data-screen="coop"]', 0, yes(0.5));
       else if (how < 0.88) await p.act('pings', { a: d.next() * 300, b: d.next() * 300 });
       else if (how < 0.89) await p.act('status', d.pick(['The room is full.', '']));

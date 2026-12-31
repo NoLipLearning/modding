@@ -46,6 +46,16 @@ namespace PaidLeave.Front
         public SwarmFacts Now;
         public List<Mark> Marks = new List<Mark>();
 
+        /// As swarmHud.ts worked it out.
+        public static SwarmHud Read(Json s) => new SwarmHud
+        {
+            Now = new SwarmFacts { T = s.Num("t"), Phase = s.Str("phase"), At = s.Num("at"), N = s.Num("n"), Of = s.Num("of"), Left = s.Num("left"), Hp = s.Num("hp"), List = Array.Empty<SwarmFacts.Drone>() },
+            Marks = s["marks"].Items.Select(m => new Mark
+            {
+                Id = (int)m.Num("id"), Kind = (int)m.Num("kind"), X = m.Num("x"), Y = m.Num("y"), Dist = m.Num("dist"), Speed = m.Num("speed"), Hot = m.Flag("hot"), Edge = m.Maybe("edge"),
+            }).ToList(),
+        };
+
         const string Mono = "\"Share Tech Mono\",\"Consolas\",monospace", Green = "#39ff6a";
         const double W = Draw.W, H = Draw.H;
         /// The first one is found this long into the wave, and one more every `Each` (s).

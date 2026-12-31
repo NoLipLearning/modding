@@ -18,6 +18,7 @@ import { hands, ring, screen } from './web';
 import { answers } from './line';
 import './ui/body';
 import { lipsDone, ORDERS, useWorkers } from './page';
+import * as display from './front/display';
 import * as hud from './hud';
 import { hearken } from './mic';
 import { voices } from './voice';
@@ -80,6 +81,7 @@ const door = {
   begin(): void {
     void startSentry();
     flecks();
+    display.unless(() => pane.shows() || clip.busy());
     app = createApp(screen as unknown as HTMLCanvasElement);
     bodies(() => app.host.world());
     springs(() => app.host.world());
@@ -116,6 +118,7 @@ const door = {
     // What went into every tick of a film, to play the same call again by the rules alone.
     if (pressed && w) for (let t = tick ?? 0; t < w.tick; t++) log.push(pressed);
     paintPage(now, screen);
+    if (pane.shows() && display.under()) paintPage(now, screen);
     tellFilms();
     // With the page on the screen the display is painted along with it.
     if (!pane.shows()) hud.hand();
@@ -123,6 +126,8 @@ const door = {
   post: (): string => JSON.stringify(post),
   /** Every word on the display in this picture. */
   reads(): string {
+    const native = display.reads();
+    if (native !== null) return native;
     const out: string[] = [];
     const { orders, book } = screen;
     for (let i = 0; i < orders.length; i += 2 + orders[i + 1]!)
@@ -167,7 +172,9 @@ const door = {
   },
   keysAway: () => hands.key('Tab', true),
   press(json: string): void {
-    const { line, ...rest } = JSON.parse(json) as Partial<PlayerInput> & { line?: Parameters<typeof isAsk>[0] };
+    const { line, ...rest } = JSON.parse(json) as Partial<PlayerInput> & {
+      line?: Parameters<typeof isAsk>[0];
+    };
     pressed = { ...emptyInput(app.host.world()!), ...rest };
     if (line && isAsk(line)) pressed.ask = line.slice(4);
     else if (line) pressed.command = line;

@@ -28,7 +28,8 @@ export async function ask() {
         Array.from({ length: d.int(5) }, (_, k) => ({ name: d.pick(['Arrival', 'Contact', 'Shots', 'After']), t: k * total * 0.2 })),
       ); // prettier-ignore
       s = { ...s, duration: total };
-    } else if (how < 0.1) await p.act('marks', yes(0.4) ? null : d.next() * 90, yes(0.4) ? null : d.next() * 90);
+    } else if (how < 0.1)
+      await p.act('marks', yes(0.4) ? null : d.next() * 90, yes(0.4) ? null : d.next() * 90);
     else if (how < 0.13) await p.act(yes(0.6) ? 'show' : 'away');
     else if (how < 0.5) {
       s = { ...s, t: yes(0.1) ? 0 : d.next() * s.duration, paused: yes(0.3), recording: yes(0.3) };
@@ -39,7 +40,8 @@ export async function ask() {
     else if (how < 0.85) await p.any(d, 'tell', '#videoUi .tick', d.pick(['mouseenter', 'mouseleave']));
     else if (how < 0.88) await p.any(d, 'focus', '#videoUi button, #videoUi input, #videoUi select');
     else if (how < 0.9) await p.act('blur');
-    else if (how < 0.94) await p.any(d, 'tell', '#videoScrub', d.pick(['pointerdown', 'pointerup', 'pointerup']));
+    else if (how < 0.94)
+      await p.any(d, 'tell', '#videoScrub', d.pick(['pointerdown', 'pointerup', 'pointerup']));
     else if (how < 0.97) await p.any(d, 'set', '#videoScrub', String(d.int(1001)));
     else await p.any(d, 'set', '#bodycamSel', d.pick(['0', '1', 'auto', 'body', 'dash']));
   }
