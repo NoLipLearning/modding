@@ -71,7 +71,7 @@ namespace PaidLeave.Front
             var range = ClipRange(lastCall, null);
             var key = ClipKey(rec, range, format);
             if (clipReady?.key == key) return;
-            d.Videos.Start(rec, lastReview, Now.Me, true);
+            d.Videos.Start(rec, lastReview, Officer, true);
             var me = new Prep { Key = key, Job = new ClipJob() };
             prep = me;
             makingClip = true;
@@ -156,7 +156,7 @@ namespace PaidLeave.Front
             var ready = clipReady?.key == key ? clipReady.Value.film : null;
             var making = ready == null && prep?.Key == key ? prep : null;
             if (making == null) StopPrep();
-            if (from == "review" && ready == null && making == null) d.Videos.Start(rec, review, Now.Me, true);
+            if (from == "review" && ready == null && making == null) d.Videos.Start(rec, review, Officer, true);
             var job = clipRun = making?.Job ?? new ClipJob();
             if (ready != null)
             {
@@ -215,7 +215,7 @@ namespace PaidLeave.Front
             var job = clipRun = new ClipJob();
             clipPanel.Progress(0, job.Cancel);
             job.Progress = p => clipPanel.Progress(p, job.Cancel);
-            Making(job, j => d.Videos.MakeReel(parts, card, format, Now.Me, j)).Then(made => Ended(made, film =>
+            Making(job, j => d.Videos.MakeReel(parts, card, format, Officer, j)).Then(made => Ended(made, film =>
             {
                 var name = $"paid-leave-pd-shift-{(format == "vertical" ? "vertical" : "reel")}.{film.Ext}";
                 var ok = Download(film, name);

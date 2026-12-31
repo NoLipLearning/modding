@@ -134,6 +134,8 @@ namespace PaidLeave.Front
                     return;
                 }
                 MarkRideAlong();
+                // The old one only leaves the play standing behind the menu; here it would go on telling that the shift is over.
+                StopPlay();
                 ToMenu();
                 return;
             }
