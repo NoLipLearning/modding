@@ -69,7 +69,8 @@ namespace PaidLeave.Sim
                     s => s.id == snap.siteId
                 ) ?? (made?.id == snap.siteId ? made : null)
                 : null;
-            if (plain == null) throw new Exception($"level {level.id} has no site \"{snap.siteId}\"");
+            if (Js.Truthy(snap.siteId) && plain == null)
+                throw new Exception($"level {level.id} has no site \"{snap.siteId}\"");
             var site = rest.opts.patrol == true ? plain : SharedStageSite.DressSite(level, plain, incident);
             var rng = RngRules.CreateRng(0);
             rng.SetState(snap.rng);

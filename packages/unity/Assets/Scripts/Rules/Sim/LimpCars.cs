@@ -133,7 +133,7 @@ namespace PaidLeave.Sim
             }
             Look(world.driver.ragdoll);
             foreach (var x in world.extras.Each()) Look(x.ragdoll);
-            foreach (var id in world.bodies.Keys()) Look(world.bodies[id].rd);
+            foreach (var id in Js.Keys(world.bodies)) Look(world.bodies[id].rd);
             return @out;
         }
 

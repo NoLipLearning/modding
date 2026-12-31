@@ -1430,7 +1430,7 @@ namespace PaidLeave.Sim
         }
     }
 
-    public sealed partial class Vehicle : ICopy, ISomebody, ISeen, ISceneCastIncCivilians, ICarSolidCar, IStandUpWas, IGapCar, IShape24, IThingsO
+    public sealed partial class Vehicle : ICopy, ISomebody, ISeen, ISceneCastIncCivilians, ICarSolidCar, IStandUpWas, IGapCar, IThingsO
     {
         public Vehicle() { }
         public Vehicle(Vehicle o)
@@ -1528,6 +1528,34 @@ namespace PaidLeave.Sim
             hirail = o.hirail;
             half = o.half;
         }
+        public Vehicle(Shape23 o)
+        {
+            if (o == null) return;
+            pos = o.pos;
+            yaw = o.yaw;
+            speed = o.speed;
+            lights = o.lights;
+            siren = o.siren;
+            police = o.police;
+            color = o.color;
+            drift = o.drift;
+            ambulance = o.ambulance;
+            engine = o.engine;
+            suv = o.suv;
+            rear = o.rear;
+            leaves = o.leaves;
+            wreck = o.wreck;
+            glass = o.glass;
+            flats = o.flats;
+            dents = o.dents;
+            blink = o.blink;
+            mud = o.mud;
+            wear = o.wear;
+            strips = o.strips;
+            trunkAt = o.trunkAt;
+            window = o.window;
+            hirail = o.hirail;
+        }
         public object Copy() => new Vehicle(this);
         XZ ISomebody.pos { get => pos; set => pos = (Vec3)value; }
         double ISomebody.yaw { get => yaw; set => yaw = value; }
@@ -1547,34 +1575,6 @@ namespace PaidLeave.Sim
         XZ IGapCar.half { get => half; set => half = value; }
         Vec3 IGapCar.pos { get => pos; set => pos = value; }
         double IGapCar.yaw { get => yaw; set => yaw = value; }
-        string IShape24.id { get => id; set => id = value; }
-        Vec3 IShape24.pos { get => pos; set => pos = value; }
-        double IShape24.yaw { get => yaw; set => yaw = value; }
-        bool IShape24.lights { get => lights; set => lights = value; }
-        bool IShape24.siren { get => siren; set => siren = value; }
-        double IShape24.speed { get => speed; set => speed = value; }
-        bool IShape24.police { get => police; set => police = value; }
-        double? IShape24.color { get => color; set => color = value; }
-        bool? IShape24.ambulance { get => ambulance; set => ambulance = value; }
-        bool? IShape24.engine { get => engine; set => engine = value; }
-        double? IShape24.flats { get => flats; set => flats = value; }
-        double? IShape24.wear { get => wear; set => wear = value; }
-        List<VehicleDents> IShape24.dents { get => dents; set => dents = value; }
-        double? IShape24.drift { get => drift; set => drift = value; }
-        bool? IShape24.hand { get => default; set => Js.NoField("Vehicle", "hand"); }
-        double? IShape24.blink { get => blink; set => blink = value; }
-        bool? IShape24.mud { get => mud; set => mud = value; }
-        double? IShape24.pit { get => default; set => Js.NoField("Vehicle", "pit"); }
-        double? IShape24.glass { get => glass; set => glass = value; }
-        bool? IShape24.stopped { get => default; set => Js.NoField("Vehicle", "stopped"); }
-        double? IShape24.window { get => window; set => window = value; }
-        bool? IShape24.hirail { get => hirail; set => hirail = value; }
-        bool? IShape24.suv { get => suv; set => suv = value; }
-        double? IShape24.rear { get => rear; set => rear = value; }
-        List<double> IShape24.leaves { get => leaves; set => leaves = value; }
-        double? IShape24.wreck { get => wreck; set => wreck = value; }
-        double? IShape24.trunkAt { get => trunkAt; set => trunkAt = value; }
-        double? IShape24.strips { get => strips; set => strips = value; }
         XZ IThingsO.pos { get => pos; set => pos = (Vec3)value; }
     }
 
@@ -2338,7 +2338,7 @@ namespace PaidLeave.Sim
         public object Copy() => new WorldCrashes(this);
     }
 
-    public sealed partial class DoorState : ICopy, IShape23
+    public sealed partial class DoorState : ICopy
     {
         public DoorState() { }
         public DoorState(DoorState o)
@@ -2358,6 +2358,5 @@ namespace PaidLeave.Sim
             offSide = o.offSide;
         }
         public object Copy() => new DoorState(this);
-        double IShape23.angle { get => angle; set => angle = value; }
     }
 }

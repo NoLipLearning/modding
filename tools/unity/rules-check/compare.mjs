@@ -90,6 +90,7 @@ if (args[0] === 'catalog') {
   });
   await play(jobs);
   const again = [];
+  const crashes = new Map();
   let [msOld, msNew, played] = [0, 0, 0];
   for (const j of jobs) {
     const [a, b] = [read('old', j.out), read('new', j.out)];
@@ -106,8 +107,13 @@ if (args[0] === 'catalog') {
       continue;
     }
     failed++;
+    const crash = b[at]?.startsWith('crash') && `${b[at]} ${b.slice(at + 1).find((l) => l.includes('PaidLeave.Sim') && !l.includes('/Runtime/'))}`;
+    if (crash) {
+      crashes.set(crash, [...(crashes.get(crash) ?? []), `${j.out}@${at}/${a.length - 2}`]);
+      if (jobs.length > 1) continue;
+    }
     console.log(`${j.out}: parts at tick ${at} of ${a.length - 2}\n   old ${a[at]}\n   C#  ${b.slice(at, at + (b[at]?.startsWith('crash') ? 14 : 1)).join('\n')}`);
-    if (again.length < 8) again.push({ ...j, was: at });
+    if (again.length < 40) again.push({ ...j, was: at });
   }
   if (again.length) {
     // The very tick, then everything there is just before and at it.
@@ -119,8 +125,9 @@ if (args[0] === 'catalog') {
       return at < 0 ? [] : [at - 1, at].filter((t) => t >= 0).map((t) => ({ ...j, ticks: t, deep: undefined, dump: t, out: `${j.out}.${t}` }));
     });
     await play(looks, 'again');
-    for (const j of looks) if (fs.existsSync(`${out}/new/${j.out}.dump`) && fs.existsSync(`${out}/old/${j.out}.dump`)) console.log(`${j.out} (tick ${j.dump}): ${differ(`${j.out}.dump`).join('\n') || 'the same'}`);
+    for (const j of looks) if (fs.existsSync(`${out}/new/${j.out}.dump`) && fs.existsSync(`${out}/old/${j.out}.dump`)) console.log(`${j.out} (tick ${j.dump}): ${differ(`${j.out}.dump`, jobs.length > 1 ? 5 : 12).join('\n') || 'the same'}`);
   }
+  if (jobs.length > 1) for (const [c, l] of [...crashes].sort((a, b) => b[1].length - a[1].length)) console.log(`${l.length} x ${c}\n    ${l.slice(0, 4).join(' ')}`);
   console.log(`${jobs.length - failed} of ${jobs.length} the same, ${played} ticks; old ${Math.round(msOld)} ms, C# ${Math.round(msNew)} ms`);
 }
 process.exit(failed ? 1 : 0);

@@ -144,7 +144,7 @@ namespace PaidLeave.Sim
             foreach (var b in beats.Each())
             {
                 if (t < b.from || t >= b.from + BeatSecs(b.@do, b.hold ?? 0)) continue;
-                var part1 = BeatHands(b.@do, how.arms, b.hand);
+                var part1 = BeatHands(b.@do, how.arms, b.hand ?? "right");
                 var l = part1[0];
                 var r = part1[1];
                 if (l || r) fingers = new List<string> { l ? b.@do : (fingers?.At(0)), r ? b.@do : (fingers?.At(1)) };
