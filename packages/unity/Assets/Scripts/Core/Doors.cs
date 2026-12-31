@@ -164,7 +164,7 @@ namespace PaidLeave.Core
         /// `quiet`: only for a clip, with nothing of it on the screen.
         void Start(Json rec, Json review, int me, bool quiet = false);
         void PlayBest(IReadOnlyList<Json> parts, int me, Action done);
-        /// Closes it; the other half then says `IScreens.VideoClosed`, as when the player closes it.
+        /// Closes it; the other half says `IScreens.VideoClosed` before this returns, as when the player closes it.
         void Exit();
         /// The shift's best moments are on.
         bool ShowsBest { get; }
