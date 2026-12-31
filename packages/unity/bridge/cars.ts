@@ -11,7 +11,9 @@ import { elsewhere, type Sits } from '../../client/src/render/elsewhere';
 import { RAIL_TOP } from '../../client/src/render/railKit';
 import { crumpled, crumples, crumpling } from './crumple';
 import { pieces, sizes, takeOff, type Pieces } from './carPieces';
-import { carSits, groundY } from '../../client/src/render/terrain';
+import { deflate, flatten, type Flat } from './carWheels';
+import { tyresSlide } from '../../client/src/audio/carAudio';
+import { carSits, groundY, kerbs } from '../../client/src/render/terrain';
 
 type Car = NonNullable<Frame['cars']>[number];
 type Host = {
@@ -39,6 +41,12 @@ type Host = {
   /** What came off a car and where it is: read out here, put back on a friend's computer. */
   Keep(id: number, to: Float32Array): void;
   Put(id: number, from: Float32Array): void;
+  /** Four numbers each: least and most x, least and most z. */
+  Kerbs(boxes: Float32Array): void;
+  /** Which tyres are flat (bits, as the rules have them); 1 the rear ones slide, 2 in a lawn. */
+  Tyres(id: number, flats: number, slides: number): void;
+  /** Rubber left on the road since the last time (`MARK` numbers a strip): how many strips. */
+  Marks(to: Float32Array): number;
 };
 const host = () => (globalThis as unknown as { hosts?: { cars?: Host } }).hosts?.cars;
 
@@ -49,9 +57,16 @@ const HUB = 0.34;
 const JUMP = 4;
 /** What `Cars.Sits` writes. */
 const PARTS = 8;
-const SIZE = 3 + PARTS * 8;
+const WHEELS = 3 + PARTS * 8;
+/** Numbers a wheel (`Cars.Wheel`): how high over its road, how much of that is a flat tyre, how far on that, how hard it slides. */
+const WHEEL = 4;
+const SIZE = WHEELS + 4 * WHEEL;
+const MARK = 6;
 /** Numbers a part in what is told to a friend (`Cars.Kept`). */
 const KEPT = 12;
+/** Then how far each wheel went on its flat tyre (`Cars.All`). */
+const RAN = PARTS * KEPT;
+const ALL = RAN + 4;
 /** How far in front of a car and behind it the ground is measured, for what drags there (`Cars.Ahead`). */
 const AHEAD = 3.2;
 
@@ -67,7 +82,16 @@ const loose = (c: Car) => (c.hirail ? 0 : c.engine ? 3 : 7);
 const kind = (c: Car) =>
   `${c.engine ? 'e' : c.ambulance ? 'a' : c.hirail ? 'r' : c.suv ? 's' : c.police ? 'p' : ''}${c.color ?? ''}`;
 
-type Known = { pieces: Pieces; id: number; kind: string; x: number; z: number; dents: number; sag: number };
+type Known = {
+  pieces: Pieces;
+  id: number;
+  kind: string;
+  x: number;
+  z: number;
+  dents: number;
+  sag: number;
+  tyres: number;
+};
 /** The cars as they were in the last tick, in the rules' order. */
 let known: Known[] = [];
 let ids = 0;
@@ -82,13 +106,16 @@ let shown: { t: number; cars: readonly Car[] } | null = null;
 let world: () => World | null = () => null;
 let level: unknown = null;
 const pose: Float32Array[] = [];
+/** The kerbs that were handed over, and how many numbers those were. */
+let laid: readonly number[] | null = null;
+let long = 0;
 /** Room for what `Loose` says. */
 const spots = new Float32Array(64);
 let late: { x: number; y: number; z: number }[] = [];
 
 const settled = (c: Car) => {
   const s = carSits(c.pos, c.yaw);
-  return { ...s, y: s.y + (c.hirail ? RAIL_TOP : 0) - (c.flats ? 0.035 : 0) };
+  return { ...s, y: s.y + (c.hirail ? RAIL_TOP : 0) };
 };
 const standing = (f: Frame) => f.cars?.filter((c) => !c.stopped) ?? [];
 
@@ -117,12 +144,24 @@ function match(cars: readonly Car[]): Known[] {
     if (best && best.dents <= dents) left.delete(best);
     else best = undefined;
     const b = build(c);
-    const k = best ?? { pieces: pieces(c), id: ids++, kind: kind(c), x: 0, z: 0, dents: 0, sag: b.sag };
+    const k = best ?? {
+      pieces: pieces(c),
+      id: ids++,
+      kind: kind(c),
+      x: 0,
+      z: 0,
+      dents: 0,
+      sag: b.sag,
+      tyres: 0,
+    };
     if (!best) {
       h.Come(k.id, b.track, b.axle, -b.axle, b.weight, b.sag, b.half.x, b.half.z, loose(c));
       h.Shape(k.id, sizes(k.pieces));
     }
     for (const d of c.dents?.slice(k.dents) ?? []) h.Hurt(k.id, d.x, d.z, d.deep, !best);
+    const tyres = (c.flats ?? 0) * 4 + (tyresSlide(c) ? 1 : 0) + (c.mud ? 2 : 0);
+    if (tyres !== k.tyres) h.Tyres(k.id, c.flats ?? 0, tyres & 3);
+    k.tyres = tyres;
     [k.x, k.z, k.dents] = [c.pos.x, c.pos.z, dents];
     return k;
   });
@@ -184,7 +223,7 @@ const AGAIN = 5;
 const how = (part: number[]) => (part[0] === 2 ? part.slice(5).join() : `${part[0]}`);
 
 const kept = (id: number): number[] => {
-  const o = new Float32Array(PARTS * KEPT);
+  const o = new Float32Array(ALL);
   host()!.Keep(id, o);
   return Array.from(o, (v) => Math.round(v * 1e4) / 1e4);
 };
@@ -215,14 +254,14 @@ function share(w: World): void {
   if (first && greet.length) {
     const all = known
       .map((k) => [k.x, k.z, ...kept(k.id)])
-      .filter((a) => a.slice(2).some((v, i) => !(i % KEPT) && v));
+      .filter((a) => a.slice(2).some((v, i) => (i >= RAN || !(i % KEPT)) && v));
     say([...new Set(greet.map((d) => d.id))], all);
   }
   if (Math.round(fed * LOOK) % LOOK) return;
   // What has not moved for a second has come to rest, and what hung a second ago and still does goes on hanging. What is
   // gone here is said too: a copy that lost it asks like that, and whoever still has it answers (`heed`).
   const rest = known.flatMap((k) => {
-    if (!k.dents) return [];
+    if (!k.dents && k.tyres < 4) return [];
     const o = kept(k.id);
     let some = false;
     for (let e = 0; e < PARTS; e++) {
@@ -236,6 +275,12 @@ function share(w: World): void {
       } else o.fill(0, e * KEPT, (e + 1) * KEPT);
       lain.set(key, is);
     }
+    // How far a flat tyre has come changes all the time: that goes out every now and then.
+    const last = said.get(`${k.id} tyres`);
+    if (first && o.slice(RAN).some((v) => v) && (!last || fed - last.t > AGAIN - TICK)) {
+      said.set(`${k.id} tyres`, { is: '', t: fed });
+      some = true;
+    } else o.fill(0, RAN);
     return some ? [[k.x, k.z, ...o]] : [];
   });
   say(
@@ -249,7 +294,7 @@ function heard(data: unknown): boolean {
   if (!d || typeof d !== 'object' || typeof d.cars !== 'string') return false;
   if (!Number.isFinite(d.seat) || !Number.isFinite(d.t) || !Array.isArray(d.at) || d.at.length > 60)
     return true;
-  const at = d.at.filter((a) => Array.isArray(a) && a.length === 2 + PARTS * KEPT && a.every((v) => Number.isFinite(v) && Math.abs(v) < 1e5)); // prettier-ignore
+  const at = d.at.filter((a) => Array.isArray(a) && a.length === 2 + ALL && a.every((v) => Number.isFinite(v) && Math.abs(v) < 1e5)); // prettier-ignore
   told = [...told, { cars: d.cars, seat: d.seat, t: d.t, at }].slice(-12);
   return true;
 }
@@ -268,7 +313,7 @@ function heed(d: Told): void {
     const mine = kept(is.id);
     const has = [...mine];
     let [some, more] = [false, false];
-    for (let n = 0; n < o.length; n += KEPT) {
+    for (let n = 0; n < RAN; n += KEPT) {
       const [theirs, was] = [o[n]!, mine[n]!];
       const moved = [5, 6, 7].some((i) => Math.abs(o[n + i]! - mine[n + i]!) > 0.02);
       // It has been lying here since the last look, so it did not just fall off after that was sent.
@@ -283,6 +328,11 @@ function heed(d: Told): void {
       // The other way round: they lost what is still here.
       if (theirs === 3 && (was === 1 || was === 2)) more = true;
       else has.fill(0, n, n + KEPT);
+    }
+    for (let n = RAN; n < ALL; n++) {
+      if (o[n]! > mine[n]!) some = true;
+      // Theirs is less worn: they stood still, or came later. (A metre or two is only the way since.)
+      if (mine[n]! > o[n]! + 2 && o.slice(RAN).some((v) => v)) more = true;
     }
     if (some) host()!.Put(is.id, new Float32Array(o));
     if (more) back.push([is.x, is.z, ...has]);
@@ -343,7 +393,7 @@ function over(cars: readonly Car[], t: number): void {
       const k = n / steps;
       const mix = (x: number, y: number) => x + (y - x) * k;
       // (When it was hit in the meantime nobody knows. Where: most likely there, where it stopped.)
-      return { ...c, dents: o.dents, pos: { x: mix(o.pos.x, c.pos.x), y: mix(o.pos.y, c.pos.y), z: mix(o.pos.z, c.pos.z) }, yaw: turn(o.yaw, c.yaw, k) }; // prettier-ignore
+      return { ...c, dents: o.dents, flats: o.flats, pos: { x: mix(o.pos.x, c.pos.x), y: mix(o.pos.y, c.pos.y), z: mix(o.pos.z, c.pos.z) }, yaw: turn(o.yaw, c.yaw, k) }; // prettier-ignore
     });
     tick(at, n === steps ? t : start + n * TICK);
   }
@@ -355,7 +405,12 @@ function picture(cars: readonly Car[], t: number): void {
   if (w && w.level.id !== level) {
     level = w.level.id;
     forget();
+    laid = null;
     host()!.Room(new Float32Array(levelGeometry(w.level).colliders.flatMap((c) => [c.center.x, c.center.y, c.center.z, c.half.x, c.half.y, c.half.z]))); // prettier-ignore
+  }
+  if (kerbs() !== laid || laid.length !== long) {
+    [laid, long] = [kerbs(), kerbs().length];
+    host()!.Kerbs(new Float32Array(laid));
   }
   const frames = w?.frames;
   // Films of a call show frames older than the call itself.
@@ -408,6 +463,8 @@ type Rig = {
   roads: { g: THREE.Object3D; z: number; r: number }[];
   shades: { g: THREE.Object3D; rest: THREE.Matrix4 }[];
   off: (THREE.Group | null)[];
+  /** By wheel (front left, front right, rear left, rear right): how its flat tyre looks, null if it cannot. */
+  flat: (Flat | null | undefined)[];
 };
 const rigs = new Map<THREE.Object3D, Rig>();
 function rigOf(group: THREE.Object3D): Rig {
@@ -419,7 +476,7 @@ function rigOf(group: THREE.Object3D): Rig {
       old.off.forEach(bin);
       rigs.delete(g);
     }
-  r = { roads: [], shades: [], off: Array(PARTS).fill(null) as null[] };
+  r = { roads: [], shades: [], off: Array(PARTS).fill(null) as null[], flat: [] };
   for (const g of group.children) {
     if (g.name.startsWith('road:')) {
       const axle = g.children[0]!.position;
@@ -440,6 +497,7 @@ function bin(g: THREE.Group | null): void {
 
 const _r = new THREE.Matrix4();
 const _g = new THREE.Matrix4();
+const _g2 = new THREE.Matrix4();
 const _a = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
 const _e = new THREE.Euler();
@@ -468,13 +526,39 @@ function placed(i: number, group: THREE.Object3D, by: number): void {
   group.position.x -= Math.sin(turned.y) * back;
   group.position.z -= Math.cos(turned.y) * back;
   _r.compose(group.position, _q.setFromEuler(turned), _one).invert().multiply(_g);
-  const track = 0.86;
   for (const { g, z, r } of rig.roads) {
     // A wheel follows its corner up only once its spring is all the way out.
-    const up = (x: number) => Math.max(0, heave - pitch * z + roll * x - k.sag);
-    const [l, o] = [up(track), up(-track)];
+    // (A kerb lifts it, and a flat tyre lets it down.)
+    const first = z > 0 ? 0 : 2;
+    const track = k.pieces.out[first / 2]!;
+    const wheel = (side: number) => WHEELS + (first + (side > 0 ? 0 : 1)) * WHEEL;
+    // (How far it hangs in the air goes by the springs themselves: the body may be drawn rocking less.)
+    const up = (side: number) => {
+      const road = p[wheel(side)]!;
+      return road + by * Math.max(0, p[0]! - p[1]! * z + p[2]! * side * track - k.sag - road);
+    };
+    const [l, o] = [up(1), up(-1)];
     _a.makeRotationZ(Math.atan2(l - o, 2 * track)).setPosition(0, (l + o) / 2 + r, z);
-    lay(g, _a.premultiply(_r).multiply(_g.makeTranslation(0, -r, -z)));
+    lay(g, _a.premultiply(_r).multiply(_g2.makeTranslation(0, -r, -z)));
+    for (const side of [1, -1]) {
+      const [n, i4] = [wheel(side), first + (side > 0 ? 0 : 1)];
+      const ran = p[n + 2]!;
+      if (!ran) continue;
+      const f = (rig.flat[i4] ??= rig.flat[i4] === null ? null : deflate(group, z, side, k.pieces));
+      if (!f) continue;
+      const pivot = g.children[0]!;
+      const own = g.children.find((s) => s.name === `steer:${side}`);
+      g.updateWorldMatrix(true, false);
+      const fast = Math.abs(now[i]?.speed ?? 0);
+      flatten(f, g, {
+        down: (side > 0 ? l : o) - p[n]! + p[n + 1]!,
+        lean: ((l - o) * side) / (2 * track),
+        ran,
+        spin: pivot.rotation.x,
+        steer: own?.rotation.y ?? 0,
+        fast,
+      });
+    }
   }
   for (const { g, rest } of rig.shades) lay(g, _a.multiplyMatrices(_r, rest));
   for (let e = 0; e < PARTS; e++) {
@@ -502,6 +586,8 @@ function placed(i: number, group: THREE.Object3D, by: number): void {
   }
 }
 
+const strips = new Float32Array(MARK * 100);
+
 export function springs(w: () => World | null): void {
   crumples();
   if (!host()) return;
@@ -513,6 +599,11 @@ export function springs(w: () => World | null): void {
     picture,
     sits,
     placed,
+    marks(lay) {
+      for (let n = host()!.Marks(strips); n; n = host()!.Marks(strips))
+        for (let i = 0; i < n * MARK; i += MARK)
+          lay(strips[i]!, strips[i + 1]!, strips[i + 2]!, strips[i + 3]!, strips[i + 4]!, strips[i + 5]!);
+    },
     clear() {
       forget();
       for (const r of rigs.values()) r.off.forEach(bin);
