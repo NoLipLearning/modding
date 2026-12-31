@@ -52,6 +52,8 @@ export const elsewhere: {
     picture(cars: NonNullable<Frame['cars']>, t: number): void;
     /** How car `i` sits on its springs. */
     sits(i: number): Sits;
+    /** What lies loose on the dash of car `i`: for each thing how far along, how far off it, how far turned, how far tipped. */
+    dash?(i: number): ArrayLike<number> | null;
     /** Car `i` is placed, and its body rocks by `by` of what `sits` said: now its wheels and its loose parts. */
     placed(i: number, group: THREE.Object3D, by: number): void;
     /** The rubber left on the road since the last picture: from, to (x, z), how dark (0 to 1, -1 a rut in a lawn), how wide. */

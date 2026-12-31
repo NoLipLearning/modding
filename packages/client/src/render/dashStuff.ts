@@ -120,6 +120,13 @@ export function createDashStuff(car: THREE.Object3D) {
   let drop = 0;
   return {
     things,
+    /** Where they are when somebody else works it out (`elsewhere.cars.dash`). */
+    put(all: ArrayLike<number>): void {
+      things.forEach((o, i) => {
+        [o.x, o.y, o.turn, o.tip] = [all[i * 4]!, all[i * 4 + 1]!, all[i * 4 + 2]!, all[i * 4 + 3]!];
+      });
+      place();
+    },
     update(m: MotionState, t: number): void {
       const dt = last === undefined ? 0 : t - last;
       last = t;

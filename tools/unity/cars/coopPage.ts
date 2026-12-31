@@ -66,9 +66,9 @@ Object.assign(globalThis, {
 /** The broken lamps and the cracked windscreen of all three. */
 Object.assign(globalThis, {
   lamps() {
-    const o = new Float32Array(87);
+    const o = new Float32Array(103);
     return ids()
-      .map((id) => (hosts.cars.Sits(id, 1, o), o.slice(83).join(' ')))
+      .map((id) => (hosts.cars.Sits(id, 1, o), o.slice(83, 87).join(' ')))
       .join();
   },
 });

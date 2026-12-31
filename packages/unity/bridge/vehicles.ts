@@ -1,7 +1,7 @@
 /**
  * The shapes of the cars, the ambulance, the fire engine and the stretcher from C# (Assets/Scripts/Cars/Models,
  * `globalThis.hosts.vehicles`). Without `hosts.vehicles` (or with --old-vehicles) the browser's own are used, which are the same
- * corner for corner: `npx tsx tools/unity/models/compare.ts`.
+ * corner for corner: `node tools/unity/models/compare.mjs`.
  */
 import * as THREE from 'three';
 import type { Axle, Shapes } from '../../client/src/render/carKit';

@@ -65,7 +65,9 @@ const WHEELS = 3 + PARTS * 8;
 const WHEEL = 4;
 /** Then its broken lamps (bits), how far its windscreen is cracked and where from, and 1 when it brakes (`Cars.Lamp`). */
 const LAMPS = WHEELS + 4 * WHEEL;
-const SIZE = LAMPS + 4;
+/** Then what lies loose on its dash: four numbers each of four things (`Cars.Thing`). */
+const DASH = LAMPS + 4;
+const SIZE = DASH + 16;
 const MARK = 6;
 /** Numbers a part in what is told to a friend (`Cars.Kept`). */
 const KEPT = 12;
@@ -622,6 +624,7 @@ export function springs(w: () => World | null): void {
     picture,
     sits,
     placed,
+    dash: (i) => (known[i] && pose[i] ? pose[i]!.subarray(DASH, SIZE) : null),
     marks(lay) {
       if (!known.length || !all[0]) return;
       for (let n = host()!.Marks(strips); n; n = host()!.Marks(strips))

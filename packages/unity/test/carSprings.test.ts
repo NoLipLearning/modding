@@ -25,15 +25,18 @@ const shapes: number[][] = [];
 let first = -1;
 
 /** Numbers a car (`Cars.Size`), the cars of the last tick, and how often the C# was asked how they sit. */
-const SIZE = 87;
+const SIZE = 103;
 let these: number[] = [];
 let pictures = 0;
+/** What lies on the dash (x, height, turn, tip). */
+let slid: number[] = [];
 function sits(id: number, to: Float32Array): void {
   to.fill(0);
   to.set(lean);
   to.set([id === first ? bumper : 0, 1, 0.1, 9, 0, 0, 0, 1], 3);
   if (id === first) to.set(wheels, 67);
   if (id === first) to.set(lamps, 83);
+  to.set(slid, 87);
   if (id === first) for (const [e, state] of off) to.set([state, 1, 0.1, 9, 0, 0, 0, 1], 3 + e * 8);
 }
 
@@ -132,6 +135,15 @@ vi.mock('@ci/shared', async (real) => ({
 }));
 
 describe('cars on the C# springs of the Unity version', () => {
+  test('what lies on the dash of a patrol car is where the C# says', async () => {
+    slid = [0.1, 0.02, 0, 0, 0.3, 0.05, 1, 0.1, 0.45, 0, 0, 0, 0.6, 0, 0, 0];
+    const { root } = await drive(1, () => 1 / 30, { police: true });
+    slid = [];
+    const spots: string[] = [];
+    root.traverse((o) => Math.abs(o.position.z - 0.8) < 1e-6 && spots.push(`${o.position.x.toFixed(2)} ${o.position.y.toFixed(2)}`)); // prettier-ignore
+    expect(spots).toEqual(['0.10 1.08', '0.30 1.11', '0.45 1.06', '0.60 1.06']);
+  });
+
   test('the C# is asked once a picture for all cars together', async () => {
     pictures = 0;
     await drive(1, () => 1 / 60);
