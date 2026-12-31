@@ -11,6 +11,7 @@ import { elsewhere } from '../../../packages/client/src/render/elsewhere';
 import { buildFireEngine } from '../../../packages/client/src/render/fireEngine';
 import { buildRailTruck } from '../../../packages/client/src/render/railKit';
 import { liveryOf } from '../../../packages/client/src/cosmetics';
+import { springs } from '../../../packages/unity/bridge/cars';
 import { vehicles } from '../../../packages/unity/bridge/vehicles';
 
 type Any = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -172,4 +173,55 @@ g.build = (json: string): string => {
     v!.openCab!(s.doors, s.doors / 3);
   }
   return tell(root);
+};
+
+// ---- the same drive (Drive.cs), picture by picture ----
+
+let views: ReturnType<typeof createCarViews>;
+let thrown: string[] = [];
+let scene: THREE.Scene;
+g.drive = (sprung: boolean): void => {
+  if (sprung) springs(() => null);
+  elsewhere.bits = {
+    throw: (a: Any, b: Any, n: number, seed: number, colors: number[], out: boolean, how: Any) =>
+      thrown.push([n, seed, ...colors, out, how.what, ...[a.x, a.y, a.z, b.x, b.y, b.z].map((v) => v.toFixed(3))].join(' ')), // prettier-ignore
+  } as never;
+  scene = new THREE.Scene();
+  views = createCarViews(scene);
+};
+/** Everything that is seen of the cars: a line for each thing, and its numbers. */
+g.picture = (cars: string, t: number): string => {
+  thrown = [];
+  views.apply(JSON.parse(cars), t, { x: 0, z: 0 });
+  scene.updateMatrixWorld(true);
+  const names: string[] = [];
+  const all: number[] = [];
+  const sum = (a: ArrayLike<number>) => {
+    let [one, two] = [0, 0];
+    for (let i = 0; i < a.length; i++) {
+      one += a[i]!;
+      two += a[i]! * ((i % 7) + 1);
+    }
+    return [a.length, one, two];
+  };
+  const walk = (o: Any, path: string) => {
+    const l: number[] = [];
+    if (!o.isMesh || o.visible) {
+      l.push(...o.matrixWorld.elements);
+      if (o.isLight) l.push(o.intensity);
+      if (o.isInstancedMesh) l.push(o.count, ...sum(o.instanceMatrix.array.subarray(0, o.count * 16)));
+      else if (o.isMesh)
+        l.push(...sum(o.geometry.attributes.position.array), o.material.emissiveIntensity ?? 1);
+    }
+    names.push(`${path} ${o.visible} ${l.length}`);
+    all.push(...l);
+    if (o.visible) o.children.forEach((c: Any, i: number) => walk(c, `${path}/${i}${c.name}`));
+  };
+  // (Smoke and lumps of lawn are drawn by somebody else there.)
+  for (const o of scene.children[0]!.children as Any[]) {
+    const mine = o.isInstancedMesh ? o.renderOrder === -1 : true;
+    if (mine) walk(o, o.isInstancedMesh ? 'marks' : (o.name as string));
+  }
+  g.numbers = g.hosts.Floats(Float32Array.from(all));
+  return JSON.stringify({ names, thrown });
 };
