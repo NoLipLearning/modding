@@ -6,12 +6,12 @@ using UnityEngine;
 
 namespace PaidLeave
 {
-    static class LensFeature { public static bool Fresh; }
-    static class Eye { public static Tapes Tapes; public static void Shut() { } }
-    sealed class Limp : IDisposable { public string Told => ""; public void Dispose() { } }
-    sealed class Moonshine : IDisposable { public Moonshine(string folder) { } public string Hear(float[] pcm) => ""; public void Dispose() { } }
-    sealed class VoiceUnity : IDisposable { public VoiceUnity(V8ScriptEngine js, Mixer mixer, Transform under, bool home) { } public void Dispose() { } }
-    sealed class MenusUnity : IDisposable
+    public static class LensFeature { public static bool Fresh; }
+    public static class Eye { public static Tapes Tapes; public static void Shut() { } }
+    public sealed class Limp : IDisposable { public string Told => ""; public void Dispose() { } }
+    public sealed class Moonshine : IDisposable { public Moonshine(string folder) { } public string Hear(float[] pcm) => ""; public void Dispose() { } }
+    public sealed class VoiceUnity : IDisposable { public VoiceUnity(V8ScriptEngine js, Mixer mixer, Transform under, bool home) { } public void Dispose() { } }
+    public sealed class MenusUnity : IDisposable
     {
         public MenusUnity(V8ScriptEngine js, string downloads = null) { }
         public bool Open => false;
