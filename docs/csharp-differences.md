@@ -12,6 +12,7 @@ of the game at a time, with the reason.
 | Recordings that finish loading in the same picture are used in the order they were asked for. | Today it depends on which one the computer happens to finish first, which would make two runs differ. | No |
 | A mouth's shape is up to one picture (1/60 s) old, only while the rules are still TypeScript. | The answer comes back with the one call a picture makes to C#. Goes when the rules are C#. | No |
 | The live caption of an ad on the car radio comes one picture later, for the same reason. | As above. | No |
+| In today's video player, people are turned down for the narrator one picture later (seen once in 6,300 pictures, right after a jump). | As above. The C# player has it in the same picture. | No |
 
 Copied as they are, though they look like faults (for Eric to decide on later):
 
