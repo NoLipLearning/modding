@@ -1,5 +1,7 @@
 # Paid Leave PD · C# port checklist
 
+[December 31 handoff for Claude](csharp-handoff-dec31.md) · CI failures, PR stack and Unity review steps.
+
 ### A3 · town ambience audition
 
 18 sound types and the zone walk passed the reference audio tolerances. 43,930,624 samples checked across source switches. Needs Unity check. The Editor audition is isolated from the live game. LevelView still starts the old sound directly. No live switch without approval and native level selection.
