@@ -1,7 +1,7 @@
 import process from 'node:process';
 import { siteLevel } from '@ci/shared';
 import { tape, put, pinned } from '../kit.mjs';
-import { answers, bullet, callOf, clock, deps, how, log, page, say, saidLater } from '../stand.mjs';
+import { answers, bullet, callOf, camera, clock, deps, heard, how, log, officer, page, say, saidLater } from '../stand.mjs';
 pinned('client/src/video/player.ts');
 const { createVideoPlayer } = await import('../../../../packages/client/src/video/player.ts');
 const { securityTag } = await import('../../../../packages/client/src/video/fixedCams.ts');
@@ -19,7 +19,12 @@ async function run(name, recs, steps, o = {}) {
   log.length = 0;
   for (const k of Object.keys(answers)) answers[k] = [];
   clock.now = 0;
+  for (const k of Object.keys(heard)) delete heard[k];
   saidLater.length = 0;
+  camera.position.set(0, 0, 0);
+  camera.quaternion.identity();
+  camera.fov = 74;
+  officer.shown = true;
   const p = createVideoPlayer(deps);
   const film = [];
   const out = [];
@@ -78,7 +83,7 @@ const whole = [
 ]; // prettier-ignore
 for (const [call, seed] of whole) {
   const name = `${call} ${seed} whole`;
-  if (want(name)) await run(name, [tape(call, seed)], [start, play(90), key('ArrowRight'), play(60), key('ArrowRight'), play(700), press('camera', 'body'), play(60), key('ArrowRight'), play(200), press('next'), play(60), { do: 'seek', t: 1e9 }, play(20), key('Escape')], { own: seed === 7 ? 'real' : 'off' }); // prettier-ignore
+  if (want(name)) await run(name, [tape(call, seed)], [start, play(90), key('ArrowRight'), play(60), key('ArrowRight'), play(700), press('camera', '1'), play(60), key('ArrowRight'), play(200), press('next'), play(60), { do: 'seek', t: 1e9 }, play(20), key('Escape')], { own: seed === 7 ? 'real' : 'off' }); // prettier-ignore
 }
 for (const seed of [1, 7, 11]) {
   const name = `two officers ${seed}`;

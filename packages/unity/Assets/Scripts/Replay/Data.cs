@@ -294,6 +294,7 @@ namespace PaidLeave.Replay
         public int? si;
         public string color, label, text;
         public Orbit orbit;
+        public Freeze With(Action<Freeze> change) { var c = Copy<Freeze>(); change(c); return c; }
         public sealed class Orbit : Piece { public double dist; public Ev shot; }
     }
 

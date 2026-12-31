@@ -31,14 +31,14 @@ const xyz = (p) => [p.x, p.y, p.z];
 const odd = (s) => [...String(s)].reduce((n, c) => n + c.charCodeAt(0), 0) % 2 === 1;
 
 globalThis.performance = { now: () => clock.now * 1000 };
-const heard = {};
+export const heard = {};
 globalThis.localStorage = { getItem: (k) => heard[k] ?? null, setItem: (k, v) => void (heard[k] = v) };
 export const page = { keys: null, pointer: null, actions: null };
 globalThis.window = {
   addEventListener: (n, f) => void (n === 'keydown' ? (page.keys = f) : (page.pointer = f)),
 };
 globalThis.document = {
-  createElement: () => ({ getContext: () => ({}), toBlob: (f) => f('picture') }),
+  createElement: () => ({ getContext: () => ({ drawImage() {} }), toBlob: (f) => f('picture') }),
 };
 globalThis.requestAnimationFrame = (f) => void (say('breathe', true), f());
 globalThis.MessageChannel = class {
@@ -230,7 +230,7 @@ export const fakes = {
   'video/overlay': {
     FACE_OBSCURED: "The driver's face has been obscured.",
     drawVideoOverlay: (_ctx, s) => {
-      const { plan: _p, review: _r, camera: _c, spot, frozen, fpv, bullet, camOff, captions, ...rest } = s;
+      const { plan: _p, review: _r, camera: _c, spot, frozen, fpv, bullet, camOff, captions, suspect: _s, officerChest: _o, ...rest } = s;
       say('overlay', {
         ...rest,
         frozen: frozen && [frozen.label, frozen.t, frozen.target ?? null],
