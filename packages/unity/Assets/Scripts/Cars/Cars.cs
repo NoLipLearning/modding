@@ -113,6 +113,7 @@ namespace PaidLeave
             if (!old) (c.hitX, c.hitDeep) = ((float)x, Math.Max(c.hitDeep, (float)deep));
             var end = z > c.lng - 0.5 ? 1 : z < -(c.lng - 0.5) ? -1 : 0;
             var side = x < 0 ? -1 : 1;
+            Lamps(c, end, (float)x, (float)z, (float)deep);
             if (end != 0) Bumper(c, end, (float)x, (float)deep, old);
             // The wheel next to it loses its cap; the hardest hits on an end take both.
             if (deep >= Pops)
@@ -192,6 +193,7 @@ namespace PaidLeave
                 high = Math.Max(high, c.Up());
                 (c.hitX, c.hitDeep) = (0, 0);
                 Slides(c);
+                Brakes(c);
             }
             var ms = (Stopwatch.GetTimestamp() - from) * 1000.0 / Stopwatch.Frequency;
             ticks++;
@@ -203,7 +205,7 @@ namespace PaidLeave
         /// part that can come off: 0 (on), 1 (hangs), 2 (lies loose) or 3 (gone), its place and its turn. They are the front and
         /// the rear bumper, the caps of the front left, front right, rear left and rear right wheel, the left and the right door.
         /// A door that hangs has how far it is open (rad) in place of its place.
-        public const int Parts = 8, Size = 3 + Parts * 8 + 4 * Wheel;
+        public const int Parts = 8, Size = LampsAt + Lamp;
         readonly float[] hand = new float[Size];
         public void Sits(int id, double k, object to)
         {
@@ -233,6 +235,7 @@ namespace PaidLeave
                 var (w, n) = (c.wheels[i], 3 + Parts * 8 + i * Wheel);
                 (o[n], o[n + 1], o[n + 2], o[n + 3]) = (w.was + (w.Road - w.was) * k, w.wasDrop + (w.drop - w.wasDrop) * k, w.flat ? Math.Max(w.ran, 0.001f) : 0, w.slide);
             }
+            (o[LampsAt], o[LampsAt + 1], o[LampsAt + 2], o[LampsAt + 3]) = (c.lit.broken, c.lit.crack, c.lit.from, c.lit.brakes ? 1 : 0);
         }
         /// Where a bumper sat on its car when it tore (car's own space): what its shape is measured from.
         public double Seat(int id, int end) => cars.TryGetValue(id, out var c) && c.parts[end > 0 ? 0 : 1] is { } p ? p.seat.z : 0;
@@ -342,6 +345,7 @@ namespace PaidLeave
             public readonly List<int> near = new(), kerbs = new();
             public readonly Wheeled[] wheels = new Wheeled[4];
             public int slides;
+            public Lit lit;
             /// It came in with this tick, or was put somewhere else.
             public bool Fresh => seen < 2;
             /// How hard it brakes, and how hard it is pushed sideways (m/s²).
