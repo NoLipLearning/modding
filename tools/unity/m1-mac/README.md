@@ -47,3 +47,5 @@ Memory in the bar fight: script 146 to 178 MB, C# 146 to 159 MB, Unity 527 MB, a
 `held-fix.patch`: what 58ed727d7 (moving cars) needs to compile and to start: `Side` in Cars/Paint means `PaidLeave.Three.Side`, and the `QuickCalls` change.
 
 `views-fix.patch`: what e9e5c9b2d (who and what is shown) needs to compile and to start: `IPerson`, `Seen` and `Joint` in Views and Core/Views.cs mean the ones in `PaidLeave.People`, and the `QuickCalls` change.
+
+`people-fix.patch`: what 966948d3d (faces and bodies) needs to compile: `Part` means `PaidLeave.Sculpting.Part` in People/Bodies, `Filter` means `PaidLeave.Three.Filter` in SculptBody.cs and FaceKit.cs.
