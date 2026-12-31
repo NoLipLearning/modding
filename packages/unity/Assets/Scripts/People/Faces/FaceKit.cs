@@ -9,6 +9,7 @@ using static PaidLeave.People.FaceSums;
 
 namespace PaidLeave.People
 {
+    using Filter = PaidLeave.Three.Filter;
     /// The drawings of the stamped faces, one for each mood (the first half of faceKit.ts).
     static class FaceStamps
     {

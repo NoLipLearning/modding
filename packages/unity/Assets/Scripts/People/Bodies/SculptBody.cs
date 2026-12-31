@@ -7,6 +7,8 @@ using Mesh = PaidLeave.Three.Mesh;
 
 namespace PaidLeave.People
 {
+    using Part = PaidLeave.Sculpting.Part;
+    using Filter = PaidLeave.Three.Filter;
     /// One person's sculpted body (`createSculptBody` in body.ts): a mesh under each joint, its clothes, its wounds and the blood round them.
     public sealed class SculptBody
     {

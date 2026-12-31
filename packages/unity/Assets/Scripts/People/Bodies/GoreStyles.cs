@@ -37,7 +37,7 @@ namespace PaidLeave.People
             Tune = tunes["pro"];
             if (tunes.TryGetValue(hole, out var t)) (Tune, Hole) = (t, "pro");
             else Hole = hole == "tunnel" || hole == "crater" || hole == "chunk" || hole == "now" ? hole : "pro";
-            Gore.Shown = new Gore { style = Style, pro = Hole == "pro", oldest = Hole == "now", ring = Tune.ring, stain = Tune.stain, comic = Tune.comic, painted = Tune.flat };
+            Sculpting.Gore.Shown = new Sculpting.Gore { style = Style, pro = Hole == "pro", oldest = Hole == "now", ring = Tune.ring, stain = Tune.stain, comic = Tune.comic, painted = Tune.flat };
         }
     }
 }

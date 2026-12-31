@@ -14,7 +14,7 @@
     <Compile Include="../../../../packages/unity/Assets/Scripts/Sculpt/Look.cs" />
     <Compile Include="../../../../packages/unity/Assets/Scripts/FaceMotion.cs;../../../../packages/unity/Assets/Scripts/FaceHost.cs" />
     <Compile Include="../../../../packages/unity/Assets/Scripts/Animals/Sums.cs" />
-    <Compile Include="../../../../packages/unity/Assets/Scripts/Views/Gaze.cs;../../../../packages/unity/Assets/Scripts/People/IPosed.cs" />
+    <Compile Include="../../../../packages/unity/Assets/Scripts/Views/Gaze.cs;../../../../packages/unity/Assets/Scripts/Town/Js.cs;../../../../packages/unity/Assets/Scripts/People/IPosed.cs" />
     <ProjectReference Include="../../people-rules/Rules.csproj" />
   </ItemGroup>
   <ItemGroup>

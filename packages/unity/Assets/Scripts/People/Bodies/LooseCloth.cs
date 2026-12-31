@@ -61,7 +61,7 @@ namespace PaidLeave.People
         /// Puts a hole in `m` wherever the shot passes through it: `rin` metres the first time, `rout` after that.
         public static void Pierce(Mesh m, Vector3 at, Vector3 dir, double rin, double rout)
         {
-            if (Gore.Shown.oldest || m.userData.ContainsKey("trim")) return;
+            if (Sculpting.Gore.Shown.oldest || m.userData.ContainsKey("trim")) return;
             m.UpdateWorldMatrix(true, false);
             from.Copy(at).AddScaledVector(dir, -0.4);
             Through(m, from, dir, 1.2);
