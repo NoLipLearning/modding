@@ -59,6 +59,9 @@ namespace PaidLeave
             }
         }
 
+        /// Somebody wrote into Depth directly (WaterHost.cs): there may be water now.
+        public void Poured() => Dry = false;
+
         int At(double x, double z)
         {
             int i = (int)Math.Floor((x-X0)/Cell), j = (int)Math.Floor((z-Z0)/Cell);

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { hitPass } from './hitPass';
 
 /** How long a star is up (seconds), how many can be up at once, and its size when it bursts (metres). */
 const LASTS = 0.16;
@@ -49,6 +50,22 @@ export function createHitStars(scene: THREE.Object3D): {
       s.m.rotation.z = 0;
     },
     update(t, eye) {
+      // Nothing is asked of C# while none is up.
+      if (hitPass && stars.some((s) => t >= s.t && t < s.t + LASTS)) {
+        const a = hitPass.data;
+        a[0] = POOL;
+        a[1] = t;
+        stars.forEach((s, i) => (a[2 + i] = s.t));
+        hitPass.run(8, 2 + POOL, 2 + POOL * 3);
+        stars.forEach(({ m }, i) => {
+          m.visible = a[2 + i * 3]! > 0;
+          if (!m.visible) return;
+          m.quaternion.copy(eye.quaternion);
+          m.scale.setScalar(a[3 + i * 3]!);
+          m.material.opacity = a[4 + i * 3]!;
+        });
+        return;
+      }
       for (const s of stars) {
         const k = (t - s.t) / LASTS;
         s.m.visible = k >= 0 && k < 1;

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { firePass } from './firePass';
 
 /**
  * The cloud a dye pack throws up: hot pink smoke you can half see through, that bursts out, rolls up
@@ -87,11 +88,20 @@ export function createDyeSmoke(
     update(since) {
       points.visible = since !== null && since >= 0 && since < DYE_SMOKE_LIFE;
       if (!points.visible) return;
-      for (let i = 0; i < PUFFS; i++) {
-        const p = dyePuff(i, since!);
-        at.setXYZ(i, p.x, p.y, p.z);
-        look.setXYZ(i, p.r, p.alpha, rnd(i, 7));
-      }
+      if (firePass) {
+        const a = firePass.data;
+        a[0] = since!;
+        firePass.run(0, 1, PUFFS * 6);
+        for (let i = 0, o = 0; i < PUFFS; i++, o += 6) {
+          at.setXYZ(i, a[o]!, a[o + 1]!, a[o + 2]!);
+          look.setXYZ(i, a[o + 3]!, a[o + 4]!, a[o + 5]!);
+        }
+      } else
+        for (let i = 0; i < PUFFS; i++) {
+          const p = dyePuff(i, since!);
+          at.setXYZ(i, p.x, p.y, p.z);
+          look.setXYZ(i, p.r, p.alpha, rnd(i, 7));
+        }
       at.needsUpdate = look.needsUpdate = true;
     },
   };

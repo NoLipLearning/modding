@@ -158,6 +158,7 @@ texts come with it: put them in the credits or beside the game before it goes ou
 | Electron (desktop app)                                                                                      | https://www.electronjs.org                       | MIT (Chromium's notices ship in the app as LICENSES.chromium.html)             |
 | Web Audio methods in `packages/unity/Assets/Scripts/Sound`                                                  | https://www.chromium.org                         | BSD, notice needed in the credits                                              |
 | `packages/unity/build/hrtf.wav`, made from MIT's KEMAR measurements by Bill Gardner and Keith Martin (1994) | https://sound.media.mit.edu/resources/KEMAR.html | Free with no restrictions on use, commercial too; the authors must be credited |
+| earcut (its sums, in C#, in `packages/unity/Assets/Scripts/Shapes/Ears.cs`)                                 | https://github.com/mapbox/earcut                 | ISC, notice needed in the credits                                              |
 | NVorbis (Unity version)                                                                                     | https://github.com/NVorbis/NVorbis               | MIT                                                                            |
 
 ## Eric's own voice recordings (Dec 13, 2026)

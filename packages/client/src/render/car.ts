@@ -5,6 +5,7 @@ import { toon, toonUnique } from './style';
 import { carTypeFor, hash } from '@ci/sim';
 import { buildInterior } from './carInterior';
 import { isGlass, paneSetter } from './carPanes';
+import { putTheirs } from './carKit';
 import { mesh, plateTex, std } from './materials';
 import { DOOR_PIVOT, SPEC_OF, SUV_REAR_DOOR, carGeometry, doorPivot, type CarType } from './carShapes';
 import { TRUCK_GLASS_DROP, TRUCK_PLATE } from './truckShape';
@@ -255,17 +256,21 @@ function buildTrunk(
   const lid = new THREE.Group();
   lid.position.set(0, DECK + 0.012, -1.62);
   g.add(lid);
-  mesh(new THREE.BoxGeometry(1.58, 0.04, 0.72), paint, { x: 0, y: 0.02, z: -0.36 }, lid);
-  // Its back edge comes down over the tail, which slopes away under it.
-  mesh(new THREE.BoxGeometry(1.5, 0.1, 0.04), paint, { x: 0, y: -0.03, z: -0.7 }, lid);
-  const num = mesh(new THREE.PlaneGeometry(0.36, 0.36), unit, { x: 0, y: 0.042, z: -0.38 }, lid, false);
-  num.rotation.set(-Math.PI / 2, Math.PI, 0, 'YXZ');
+  if (!putTheirs('trunk lid', lid, { paint, unit }, (key) => key === 'paint')) {
+    mesh(new THREE.BoxGeometry(1.58, 0.04, 0.72), paint, { x: 0, y: 0.02, z: -0.36 }, lid);
+    // Its back edge comes down over the tail, which slopes away under it.
+    mesh(new THREE.BoxGeometry(1.5, 0.1, 0.04), paint, { x: 0, y: -0.03, z: -0.7 }, lid);
+    const num = mesh(new THREE.PlaneGeometry(0.36, 0.36), unit, { x: 0, y: 0.042, z: -0.38 }, lid, false);
+    num.rotation.set(-Math.PI / 2, Math.PI, 0, 'YXZ');
+  }
   const inside = new THREE.Group();
   inside.visible = false;
   g.add(inside);
   const y = DECK + 0.01;
+  const theirs = putTheirs('trunk', inside, {}, (key) => key === '#c4202a');
   // A dark liner so the tray reads as a hole, not as paint.
-  mesh(new THREE.BoxGeometry(1.5, 0.012, 0.66), std(0x15161a, 0.95), { x: 0, y, z: -1.97 }, inside, false);
+  if (!theirs)
+    mesh(new THREE.BoxGeometry(1.5, 0.012, 0.66), std(0x15161a, 0.95), { x: 0, y, z: -1.97 }, inside, false);
   const strips: THREE.Object3D[] = [];
   const stripMat = std(0x2a2a2a, 0.8);
   const spikeMat = std(0xe8c21a, 0.6);
@@ -273,6 +278,8 @@ function buildTrunk(
     const s = new THREE.Group();
     s.position.set(-0.2, y + 0.035, z);
     inside.add(s);
+    strips.push(s);
+    if (putTheirs('trunk strip', s)) continue;
     mesh(new THREE.BoxGeometry(0.95, 0.05, 0.1), stripMat, { x: 0, y: 0, z: 0 }, s, false);
     for (let i = 0; i < 6; i++)
       mesh(
@@ -282,8 +289,8 @@ function buildTrunk(
         s,
         false,
       );
-    strips.push(s);
   }
+  if (theirs) return { lid, inside, strips };
   const cone = std(0xff6a1a, 0.7);
   for (const x of [0.45, 0.62]) {
     const c = mesh(new THREE.ConeGeometry(0.08, 0.3, 8), cone, { x, y: y + 0.08, z: -2.12 }, inside, false);
@@ -414,13 +421,14 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
   // through gap under the sills, and a soft contact shadow sits under the whole car.
   const sh0 = mats();
   // The chassis, lower under the footwell so it doesn't lie over the floor in there (length, height, y, z).
-  const chassis = truck
-    ? []
-    : [
-        [2.05, 0.2, 0.27, -1.025],
-        [1, 0.11, 0.225, 0.5],
-        [1.05, 0.2, 0.27, 1.525],
-      ];
+  const chassis =
+    truck || putTheirs('chassis', g, { dark: sh0.dark! })
+      ? []
+      : [
+          [2.05, 0.2, 0.27, -1.025],
+          [1, 0.11, 0.225, 0.5],
+          [1.05, 0.2, 0.27, 1.525],
+        ];
   for (const [l, h, y, z] of chassis as [number, number, number, number][])
     mesh(new THREE.BoxGeometry(1.62, h, l), sh0.dark, { x: 0, y, z }, g, false);
   const shadow = mesh(
@@ -493,9 +501,10 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
     const h = hash(plate);
     const crate = std(0x9b7a4e, 0.9);
     const tarp = std([0x2b4a7a, 0x7a3b2b, 0x3b6a3f][h % 3]!, 0.9);
-    if (h % 3 !== 2)
+    if (h % 3 !== 2 && !putTheirs('bed crate', g, { crate }, () => true))
       mesh(new THREE.BoxGeometry(0.7, 0.4, 0.6), crate, { x: -0.25, y: 1.1, z: -1.95 }, g).rotation.y = 0.2;
-    mesh(new THREE.BoxGeometry(0.5, 0.18, 0.7), tarp, { x: 0.4, y: 1.0, z: -1.95 }, g).rotation.y = -0.1;
+    if (!putTheirs('bed tarp', g, { tarp }, () => true))
+      mesh(new THREE.BoxGeometry(0.5, 0.18, 0.7), tarp, { x: 0.4, y: 1.0, z: -1.95 }, g).rotation.y = -0.1;
   }
   return view;
 }

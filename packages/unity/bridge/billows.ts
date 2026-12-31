@@ -289,6 +289,38 @@ export function billows(h: BillowHost, place: () => void): void {
         update: (dt) => void (n && (n = h.StepShots(dt))),
       };
     };
+  /** One list said anew for every picture: `kind`, the time, how many numbers, then they. */
+  const said = (name: string, kind: number, most: number, wet: () => readonly Cut[] = () => []) => {
+    const all = new Float32Array(most);
+    let [n, t] = [0, 0];
+    return {
+      mesh: stand(name, () => {
+        if (!n) return;
+        const cuts = wet();
+        const at = more(5 + cuts.length * 7 + n);
+        if (at < 0) return;
+        const w = water(cuts, shown, at + 2);
+        shown[at] = 3;
+        shown[at + 1] = w;
+        through = cuts;
+        shown.set([kind, t, n], at + 2 + w);
+        shown.set(all.subarray(0, n), at + 5 + w);
+      }),
+      start: (now: number) => ((n = 0), void (t = now)),
+      put(...v: number[]) {
+        if (n + v.length <= most) for (const x of v) all[n++] = x;
+      },
+    };
+  };
+  elsewhere.running = () => {
+    let cuts: readonly Cut[] = [];
+    const s = said('fireTrail', 8, 220 * 4, () => cuts);
+    return { mesh: s.mesh, start: (t, c) => (s.start(t), void (cuts = c)), bit: s.put };
+  };
+  elsewhere.licks = () => {
+    const s = said('licks', 9, 32 * 6);
+    return { mesh: s.mesh, start: s.start, lick: s.put };
+  };
   // The same few fires again and again: everybody who burns burns alike.
   const known = new Map<string, number>();
   elsewhere.fire = (name, seats) => {

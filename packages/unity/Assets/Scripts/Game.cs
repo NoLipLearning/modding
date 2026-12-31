@@ -40,6 +40,7 @@ namespace PaidLeave
         Crumple crumple;
         GripHost grip;
         FlecksUnity flecks;
+        WaterUnity water;
         BalanceHost balance;
         Listener ear;
         double clock;
@@ -107,6 +108,8 @@ namespace PaidLeave
                 ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("cars", cars = new Cars());
                 ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("crumple", crumple = new Crumple());
             }
+            // --old-vehicles: the shapes of cars, ambulance, fire engine and stretcher as the browser makes them, to compare.
+            if (!args.Contains("--old-vehicles")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("vehicles", new VehicleHost());
             if (!args.Contains("--old-ground")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("ground", new GroundEffects());
             // --old-hands: the cuffing as the browser draws it, to compare.
             if (!args.Contains("--old-hands")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("grip", grip = new GripHost());
@@ -116,6 +119,12 @@ namespace PaidLeave
             if (!args.Contains("--old-animals")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("animals", new AnimalMotion());
             // --old-flecks: chips and dust as the browser game draws them, to compare; --old-billows: only smoke, fire, water and the flame out of a gun; --old-flash: only that flame.
             if (!args.Contains("--old-flecks")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("flecks", flecks = new FlecksUnity(paint, !args.Contains("--old-billows"), !args.Contains("--old-flash")));
+            // --old-calls: the long way into every ViewPass, to compare the speed.
+            if (!args.Contains("--old-calls")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("quick", new QuickCalls());
+            // --old-water: water on the ground; --old-hits: blood on the lens, a shotgun's streaks, holes in clothes, dents; --old-fireFX: foam, dye, running fire. As the browser game works them out, to compare.
+            if (!args.Contains("--old-water")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("water", water = new WaterUnity());
+            if (!args.Contains("--old-hits")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("hits", new HitHost());
+            if (!args.Contains("--old-fireFX")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("fireFX", new FireHost());
             if (!args.Contains("--old-breakables")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("breakables", new Breakables());
             // Opt in per system until its Unity review. The old switch always wins.
             ViewPass viewmodelPass = null;
@@ -250,6 +259,7 @@ namespace PaidLeave
                 if (!string.IsNullOrEmpty(sample)) File.AppendAllText(visualAudit, sample + Environment.NewLine);
             }
             flecks?.Draw(eye);
+            water?.Draw();
             // --profile=<file>: where the game's own code spends its time, for Chrome's or VS Code's profile viewer.
             if (profile != null && pictures == 60) js.BeginCpuProfile("play", V8CpuProfileFlags.EnableSampleCollection);
             if (speed != null && pictures > 60) { draws.Add((float)from.Elapsed.TotalMilliseconds); frames.Add(Time.unscaledDeltaTime); }
@@ -338,6 +348,7 @@ namespace PaidLeave
             if (cars != null) Debug.Log(cars.Told + "; " + crumple.Told);
             if (grip != null) Debug.Log(grip.Told);
             if (flecks != null) Debug.Log(flecks.Told);
+            if (water != null) Debug.Log(water.Told);
             if (balance != null) Debug.Log(balance.Told);
             if (side.Fault != "") Debug.LogWarning("side: " + side.Fault);
             if (film) film.Stop();
@@ -401,6 +412,7 @@ namespace PaidLeave
             side?.Dispose();
             limp?.Dispose();
             flecks?.Dispose();
+            water?.Dispose();
             menus?.Dispose();
             hud?.Dispose();
             friends?.Dispose();
