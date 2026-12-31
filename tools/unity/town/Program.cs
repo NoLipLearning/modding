@@ -43,6 +43,7 @@ public static class Program
             return good ? 0 : 1;
         }
         var sets = File.Exists($"{from}/sets.json") ? Json.Read<Table<List<Table<object>>>>(File.ReadAllText($"{from}/sets.json")) : null;
+        var states = File.Exists($"{from}/states.json") ? Json.Read<Table<List<string>>>(File.ReadAllText($"{from}/states.json")) : null;
         var failed = 0;
         foreach (var what in a[3..])
         {
@@ -59,8 +60,17 @@ public static class Program
                     var args = sets?[parts[1]]?[parts.Length > 2 ? int.Parse(parts[2]) : 0] ?? new Table<object>();
                     var set = SetKit.BuildSet(parts[1], args);
                     if (set == null) { Console.WriteLine($"{what} is not made in C#"); continue; }
-                    set.update?.Invoke(null, 0, 0);
-                    File.WriteAllText($"{to}/{name}.0.json", tell.Scene(set.group));
+                    // Just put down, a while later, and half a second and two seconds into every state, as referencePage.ts has it.
+                    var moments = new List<(string, double, double)> { (null, 0, 0) };
+                    if (set.update != null) moments.Add((null, 0, 3.7));
+                    foreach (var state in states?[parts[1]] ?? new List<string>()) { moments.Add((state, 0.5, 3.7)); moments.Add((state, 2, 5.2)); }
+                    var n = 0;
+                    foreach (var (state, since, t) in moments)
+                    {
+                        set.update?.Invoke(state, since, t);
+                        tell.NewShapes();
+                        File.WriteAllText($"{to}/{name}.{n++}.json", tell.Scene(set.group));
+                    }
                 }
                 else
                 {

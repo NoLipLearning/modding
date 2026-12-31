@@ -1,5 +1,5 @@
 // Lays the C# town beside the browser's, thing by thing: node tools/unity/town/compare.mjs REFERENCE OURS what...
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 const [ref, our, ...all] = process.argv.slice(2);
 const read = (dir, name, i) => JSON.parse(readFileSync(`${dir}/${name}.${i}.json`, 'utf8'));
 const numbers = (dir, name) => { const b = readFileSync(`${dir}/${name}.bin`); return new Float32Array(b.buffer, b.byteOffset, b.length / 4); };
@@ -23,10 +23,12 @@ for (const what of all) {
     const k = Object.keys(a);
     return k.length === Object.keys(b).length && k.every((q) => same(a[q], b[q], by));
   };
-  let elsewhere = 0, things = 0, corners = 0;
+  let moments = 0, elsewhere = 0, things = 0, corners = 0;
   try {
     const [fa, fb] = [numbers(ref, name), numbers(our, name)];
-    const times = what.startsWith('set:') ? 1 : 2;
+    let times = 0;
+    while (existsSync(`${ref}/${name}.${times}.json`)) times++;
+    moments = times;
     for (let i = 0; i < times; i++) {
       const [A, B] = [read(ref, name, i), read(our, name, i)];
       const list = (x, y) => {
@@ -103,7 +105,7 @@ for (const what of all) {
     say('could not compare', name, String(e), '');
   }
   if (wrong.size) failed++;
-  console.log(`${wrong.size ? 'WRONG' : 'same '} ${what}: ${things} things, ${corners} numbers${elsewhere ? `, ${elsewhere} cars left out` : ''}`);
+  console.log(`${wrong.size ? 'WRONG' : 'same '} ${what}: ${moments} moments, ${things} things, ${corners} numbers${elsewhere ? `, ${elsewhere} cars left out` : ''}`);
   for (const [k, w] of wrong) console.log(`   ${k} x${w.n}, first ${w.first}`);
 }
 console.log(`${all.length - failed} of ${all.length} are the same`);

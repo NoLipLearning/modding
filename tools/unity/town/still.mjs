@@ -16,7 +16,7 @@ const models = join(here, '../../../packages/client/public/models/street');
 const out = mkdtempSync(join(tmpdir(), 'still-'));
 const calls = process.argv.length > 2 ? process.argv.slice(2) : ['traffic-stop', 'noise-complaint', 'bar-fight', 'bank-robbery', 'horde'];
 const csharp = (what) =>
-  execFileSync('dotnet', ['run', '-c', 'Release', '--project', here, '--', what, models, out, ...calls], { stdio: 'inherit' });
+  execFileSync('dotnet', ['run', '-v', 'q', '--property', 'WarningLevel=0', '-c', 'Release', '--project', here, '--', what, models, out, ...calls], { stdio: 'inherit' });
 
 async function open(call, town) {
   const box = await load(`${here}/stillPage.ts`, `${out}/page.js`);
