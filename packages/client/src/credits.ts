@@ -160,7 +160,7 @@ export const CREDITS: readonly Credit[] = [
   },
   {
     what: 'Cutting shapes into triangles (desktop)',
-    who: 'Mapbox (earcut)',
+    who: 'earcut, Mapbox',
     licence: 'ISC',
     url: 'https://github.com/mapbox/earcut',
   },
