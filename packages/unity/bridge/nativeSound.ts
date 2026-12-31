@@ -81,24 +81,27 @@ const some = (): boolean => !!g.hosts?.audio;
 
 // ---- The list ----
 let list: unknown[] = [];
-/** C# has been told that this picture began. */
-let open = false;
+/** A picture began that C# has not been told of. */
+let fresh = true;
 let clock: () => number | null = () => null;
 let world: World | undefined;
 const put = (...call: unknown[]): void => void list.push(call);
 function hand(over: boolean): string {
   const calls = JSON.stringify(list);
   list = [];
-  const first = !open;
-  open = !over;
+  const first = fresh;
+  fresh = false;
   return host().Do(first, performance.now(), clock() ?? NaN, calls, over);
 }
 function ask<T>(...call: unknown[]): T {
   list.push(call);
   return JSON.parse(hand(false)) as T;
 }
-/** A new picture. */
-export const begins = (): void => void (open = false);
+/** A new picture. A key pressed since the last one still belongs to that one, on the sound's clock too. */
+export function begins(): void {
+  if (some() && list.length) hand(false);
+  fresh = true;
+}
 const SPACES = ['outdoors', 'small', 'hall'];
 /** The sound comes on. */
 export function starts(): void {

@@ -62,7 +62,6 @@ namespace PaidLeave.GameSound
             }
             public Space SpaceAt(double x, double z) => (Space)Spaces(x, z);
         }
-        sealed class Reel { public int Id; public Sfx.Tape Tape; public double At, End; public bool Over; }
 
         readonly Engine all;
         readonly ISoundCard card;
@@ -116,30 +115,45 @@ namespace PaidLeave.GameSound
         /// waits for the answer to the last call, and that comes back.
         public string Do(bool first, double ms, double game, string calls, bool over)
         {
-            if (first)
-            {
-                all.Tick(ms);
-                var now = card.Now;
-                if (all.Sfx.Desk != null) all.Sfx.Desk.Now = now;
-                if (alone != null) alone.Now = now;
-                come.AddRange(card.Arrived());
-                foreach (var id in card.Ended())
-                    if (all.Sfx.Desk?.Ended(id) != true && alone?.Ended(id) != true)
-                        foreach (var r in reels.Values) if (r.Tape.Desk.Ended(id)) break;
-            }
+            if (first) Begin(ms);
             this.game = double.IsNaN(game) ? (double?)null : game;
             JToken answer = null;
             foreach (var c in Read(calls)) answer = One((JArray)c);
             if (!over) return answer?.ToString(Formatting.None) ?? "null";
+            End();
+            var reply = new JObject { ["now"] = card.Now, ["mouths"] = Mouths(), ["news"] = news };
+            news = new JArray();
+            return reply.ToString(Formatting.None);
+        }
+        /// A new picture, `ms` on its own clock. After it whatever is C# asks the sounds itself, then comes `End`.
+        public void Begin(double ms)
+        {
+            all.Tick(ms);
+            var now = card.Now;
+            if (all.Sfx.Desk != null) all.Sfx.Desk.Now = now;
+            if (alone != null) alone.Now = now;
+            come.AddRange(card.Arrived());
+            foreach (var id in card.Ended())
+                if (all.Sfx.Desk?.Ended(id) != true && alone?.Ended(id) != true)
+                    foreach (var r in reels.Values) if (r.Ended(id)) break;
+        }
+        /// That was all of the picture: the mixer gets it.
+        public void End()
+        {
             if (all.Sfx.Desk?.Take() is { } orders) card.Post(orders);
             if (alone?.Take() is { } more) card.Post(more);
             // A recording that is in, and what somebody waited for, is for the next picture, as it is in a browser.
             foreach (var (id, length, channels) in come) all.Arrived(id, length, channels);
             come.Clear();
             all.Settle();
-            var reply = new JObject { ["now"] = card.Now, ["mouths"] = Mouths(), ["news"] = news };
-            news = new JArray();
-            return reply.ToString(Formatting.None);
+        }
+        /// The sound of the clip with this number, `seconds` long; null while the game has no sound.
+        public Reel Tape(int id, double seconds)
+        {
+            var r = Reel.Open(all, card, id, seconds);
+            if (r == null) return null;
+            foreach (var old in reels.Where(x => x.Value.Over).Select(x => x.Key).ToList()) reels.Remove(old);
+            return reels[id] = r;
         }
         // Whole numbers and broken ones come out of a JSON text as they went in; a date in somebody's line is no date here.
         static JArray Read(string calls)
@@ -161,7 +175,7 @@ namespace PaidLeave.GameSound
             }
             try
             {
-                if (onto != null) onto.Tape.Run(Now);
+                if (onto != null) onto.Run(Now);
                 else Now();
             }
             catch (Exception e) { all.Wrong(e); }
@@ -364,33 +378,11 @@ namespace PaidLeave.GameSound
             On("tool.guard", a => T.Guard());
 
             // The sound of a clip. Its clock stands still until it is told to go on.
-            Ask("tape", a =>
-            {
-                var tape = S.NewTape();
-                if (tape == null) return false;
-                card.TapeOn(a.N(0));
-                reels[a.N(0)] = new Reel { Id = a.N(0), Tape = tape, End = Math.Ceiling(a.D(1) * 48000) / 48000 };
-                return true;
-            });
-            On("tape.on", a => onto = a.Has(0) && reels.TryGetValue(a.N(0), out var r) ? r : null);
-            On("tape.to", a =>
-            {
-                if (!reels.TryGetValue(a.N(0), out var r) || r.Over) return;
-                var t = a.D(1);
-                // The clock moves in blocks of 128 samples: less than two of those is no step at all.
-                if (t - r.At < 256 / 48000.0 || t >= a.D(2)) return;
-                r.At = t;
-                var step = 128 / card.Rate;
-                Run(r, Math.Ceiling(t / step - 1e-6) * step);
-            });
-            On("tape.footage", a => { if (reels.TryGetValue(a.N(0), out var r)) r.Tape.Run(() => S.SetScene(a.B(1) ? Scene.World : Scene.Quiet)); });
-            On("tape.end", a =>
-            {
-                if (!reels.TryGetValue(a.N(0), out var r) || r.Over) return;
-                r.Over = true;
-                Run(r, r.End);
-                foreach (var old in reels.Where(x => x.Value.Over && x.Value != r).Select(x => x.Key).ToList()) reels.Remove(old);
-            });
+            Ask("tape", a => Tape(a.N(0), a.D(1)) != null);
+            On("tape.on", a => onto = Film(a.Has(0) ? a.N(0) : 0));
+            On("tape.to", a => Film(a.N(0))?.To(a.D(1)));
+            On("tape.footage", a => Film(a.N(0))?.Footage(a.B(1)));
+            On("tape.end", a => Film(a.N(0))?.End());
 
             // One sound by itself.
             void Here(string name, Action<V3?> f) => On("sfx." + name, a => f(a.At(0)));
@@ -449,10 +441,6 @@ namespace PaidLeave.GameSound
             return p.Seconds;
         }
 
-        void Run(Reel r, double until)
-        {
-            card.TapePost(r.Id, r.Tape.Desk.Take() ?? new double[0], until);
-            r.Tape.Desk.Now = until;
-        }
+        Reel Film(int id) => reels.TryGetValue(id, out var r) ? r : null;
     }
 }

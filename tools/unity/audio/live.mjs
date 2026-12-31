@@ -3,6 +3,7 @@
 // where) has to be the same in both. Needs .NET 8 (DOTNET=path to dotnet), Node and ffmpeg.
 //   node tools/unity/audio/live.mjs <seconds> [call] ...    these calls, or every one, with somebody hitting every key
 //   node tools/unity/audio/live.mjs script                  the fixed traffic stop, a minute of it
+//   node tools/unity/audio/live.mjs video                   the same and then its incident video
 // NATIVE=town: only the town's own noises are C#'s. OUT=folder keeps everything, OGG=folder the recordings for the next time.
 import { execFile, execFileSync } from 'node:child_process';
 import { cpus, tmpdir } from 'node:os';
@@ -130,7 +131,7 @@ const every = () => [
   ),
   'horde',
 ];
-const list = seconds === 'script' ? ['script'] : calls.length ? calls : every();
+const list = ['script', 'video'].includes(seconds) ? [seconds] : calls.length ? calls : every();
 let bad = 0;
 let sum = 0;
 let exact = 0;
@@ -139,7 +140,20 @@ async function compare(call) {
   const runs = ['', process.env.NATIVE ?? '1'].map((native) => async () => {
     const to = `${out}/${call}/${native ? 'cs' : 'ts'}`;
     mkdirSync(to, { recursive: true });
-    const how = call === 'script' ? ['script', '2'] : ['keys', seconds, `${to}/keys.json`, call];
+    // A minute and a half of the video, with a jump on, one back, and the patrol car's own camera.
+    const doing = [
+      { at: 900, seek: 60 },
+      { at: 1500, seek: 20 },
+      { at: 1800, view: 'dash' },
+    ];
+    if (call === 'video')
+      writeFileSync(`${to}/job.json`, JSON.stringify({ blur: false, dt: 1 / 30, n: 2700, every: 0, doing }));
+    const how =
+      call === 'script'
+        ? ['script', '2']
+        : call === 'video'
+          ? ['script', '2', 'video', to]
+          : ['keys', seconds, `${to}/keys.json`, call];
     const { stdout: said } = await start(
       dotnet,
       [`${out}/bin/play.dll`, `${out}/generated`, `${pub}/models`, ...how, 'sound', ogg, pub, `${root}/packages/unity/build/hrtf.wav`, to],
@@ -149,7 +163,7 @@ async function compare(call) {
     return {
       said,
       orders: read(to),
-      hash: said.split('\n').find((l) => l.startsWith(call === 'script' ? '7 ' : call)),
+      hash: said.split('\n').find((l) => l.startsWith(['script', 'video'].includes(call) ? '7 ' : call)),
     };
   });
   // TIMES=1 lets each have the computer to itself.
