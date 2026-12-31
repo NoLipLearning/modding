@@ -277,7 +277,7 @@ public static class Serve
         int bad = 0, seen = 0;
         float apart = 0, left = 0, most = 0, jump = 0;
         void Fault(bool on, string what) { if (on && bad++ < 20) Console.WriteLine("FAULT " + what); }
-        foreach (var what in new[] { "shove", "blow", "shot", "stop", "limp", "rise", "forty", "bang", "bangs" })
+        foreach (var what in new[] { "shove", "blow", "shot", "stop", "limp", "rise", "forty", "bang", "bangs", "bend", "back" })
         foreach (var from in Enumerable.Range(0, 8))
         foreach (var yaw in new[] { 0f, 2.4f })
         foreach (var who in new[] { 1, 2 })
@@ -299,6 +299,15 @@ public static class Serve
                     {
                         var on = what == "limp" ? (float)t : MathF.Min((float)t, 1);
                         (f[0], f[1], f[4], f[5], f[6], f[8]) = (dx * 3 * on, dz * 3 * on, what == "limp" || t < 1 ? 1 : 0, on * 12, 3, what == "limp" ? 1 : 0);
+                    }
+                    // At a run round a bend of 2 m, or turning right back on himself, and standing still from the second second on.
+                    if (what is "bend" or "back")
+                    {
+                        var s = 4.5f * MathF.Min((float)t, 2);
+                        var round = what == "bend" ? s / 2 : s > 4.5f ? MathF.PI : 0;
+                        if (what == "bend") (f[0], f[1]) = (dx * 2 * MathF.Sin(round) + dz * 2 * (1 - MathF.Cos(round)), dz * 2 * MathF.Sin(round) - dx * 2 * (1 - MathF.Cos(round)));
+                        else { var on = s > 4.5f ? 9 - s : s; (f[0], f[1]) = (dx * on, dz * on); }
+                        (f[2], f[4], f[5], f[6], f[7]) = (from * 0.785f + round, t < 2 ? 1 : 0, s * 4, 4.5f, t < 2 ? 1 : 0);
                     }
                     if (what == "rise") (f[20], f[3]) = (Math.Clamp(0.5f + (float)t * 0.5f, 0, 1), t > 0.6 ? 1 : 0);
                     var next = 1 + hit * 0.05;

@@ -4,6 +4,9 @@
  * read by them or sent to anybody. Without `hosts.balance` (or with --old-walk) everything is drawn as ever.
  */
 import { HANDLER, walkerId, type Frame, type World } from '@ci/sim';
+import { ANYWHERE } from '../../sim/src/personalSpace';
+import { collide } from '../../sim/src/player';
+import { geometryNow } from '../../sim/src/stopCar';
 import type { LifeInput } from '../../client/src/render/life';
 import { moves, type Blow, type Mover } from '../../client/src/render/moves';
 
@@ -28,11 +31,15 @@ const last = new Map<number, Float32Array>();
 const AWAKE_S = 2.2;
 /** What wakes him: his speed changing by this much at once (m/s), or turning this fast (rad/s). */
 const [SPEED, TURN] = [0.45, 2.5];
+/** Running round a bend, pulling this hard to the side (m/s2), and further than this from every officer nobody sees it (m). */
+const [BEND, FARTHEST] = [2.5, 35];
 /** Changing speed by this much in the very tick somebody shoves: it was him who was shoved (m/s). */
 const PUSHED = 3;
 /** As long as anybody could be behind: further back it starts afresh (s). */
 const LATE = 0.5;
 const SAME = 1e-4;
+/** Half as wide as a body, for walls (m). */
+const WIDE = 0.25;
 
 /** Every shove and every punch that landed, from the rules' own list, so that a copy that missed a few ticks has them too. */
 type Told = { t: number; punch?: { who: string; side: number; oi: number }; yank?: number };
@@ -125,6 +132,19 @@ export function spot(w: World, f: Frame, who: string | undefined): Spot | null {
   if (c) return { x: c.pos.x, z: c.pos.z, yaw: c.yaw, pose: c.pose };
   const p = f.walkers?.find((_, i) => walkerId(i) === who);
   return p ? { x: p.pos.x, z: p.pos.z, yaw: p.yaw } : null;
+}
+
+/** Carried on past the rules' spot, he stops at a wall like anybody else. */
+function clear(w: World, at: Float32Array, o: Float32Array): void {
+  if (Math.abs(o[0]!) + Math.abs(o[1]!) < 0.04) return;
+  const p = { x: at[0]! + o[0]!, y: 0, z: at[1]! + o[1]! };
+  const [x, z] = [p.x, p.z];
+  collide(p, WIDE, geometryNow(w).solids, ANYWHERE);
+  // Where the rules have him closer to it than that, that is where he is.
+  const free = { x: at[0]!, y: 0, z: at[1]! };
+  collide(free, WIDE, geometryNow(w).solids, ANYWHERE);
+  o[0]! += p.x - x - (free.x - at[0]!);
+  o[1]! += p.z - z - (free.z - at[1]!);
 }
 
 /**
@@ -240,7 +260,12 @@ export function weigh(world: () => World | null): void {
       }
       for (const x of blows) until = Math.max(until, x.t + AWAKE_S);
       const hurt = (now[4] && (now[8] || now[9])) || now[12] || now[13] || now[10] || now[20]! < 0.85;
-      if (thrown > SPEED || spin > TURN || hurt) until = Math.max(until, t + AWAKE_S);
+      const pace = Math.hypot(nx, nz);
+      const bends = pace > 2 && pace < 9 && pace * spin > BEND;
+      const seen = [frame.officer, ...(frame.others ?? [])].some(
+        (o) => Math.hypot(o.pos.x - now[0]!, o.pos.z - now[1]!) < FARTHEST,
+      );
+      if ((seen && (thrown > SPEED || spin > TURN || bends)) || hurt) until = Math.max(until, t + AWAKE_S);
       if (t > until) {
         sleep();
         blows = [];
@@ -251,6 +276,7 @@ export function weigh(world: () => World | null): void {
         blows = [];
         for (const [s, k, dx, dz] of starts) host()!.Startle(who, s!, k!, dx!, dz!);
         host()!.Step(who, t, now, b);
+        clear(w, now, b);
       }
       was.set(now);
       [before, at] = [at, t];
