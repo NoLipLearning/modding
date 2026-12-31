@@ -63,7 +63,7 @@ On `claude/project-thread-ev4um2`. **Needs Unity check**: nothing of this has ru
 
 Code in `Assets/Scripts/Front/`, comparison in [tools/unity/front](../tools/unity/front/README.md). **Needs Unity check**: it compiles against Unity's own classes (`dotnet build tools/unity/compile`), but nothing of it has run in Unity yet.
 
-- **On-screen display: can be switched on** with `--native-hud`; `--old-hud` always wins. It takes one text a picture (3.6 KB). Off by default until Eric has seen it. Films made inside the game still use the old one.
+- **On-screen display: can be switched on** with `--native-hud`; `--old-hud` always wins. It takes one text a picture (3.6 KB). Off by default until Eric has seen it. Films made inside the game still use the old one, and so do the two counters of the horde and the raccoons.
 - **Menu screens, layout, painting, mouse and keys of the page:** written, same answers as the old code, not switched on. They need the menu half of `app.ts`, which is being written.
 - **Settings, keys, saves, daily, ranks:** the same. The one-time import of a browser career is in `Keep/BrowserSave.cs`.
 - `Menus/PageUnity.cs` shows a C# page in Unity. The level editor's panel uses it too.
@@ -553,7 +553,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `demo.ts` | A8 | partly done | Front/Ui/DemoUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `desktop.ts` | A11 | not needed | Electron wrapper |
 | `fpvCam.ts` | A9 | partly done | Replay/Cameras/FpvCam.cs. Same answers as the old code; needs Unity check |
-| `hordeHud.ts` | A8 | partly done | Front/Hud/HordeHud.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `hordeHud.ts` | A8 | partly done | Front/Hud/HordeHud.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `input.ts` | A8 | partly done | Front/Hands.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `keys.ts` | A8 | partly done | Front/Keep/Keys.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `loop.ts` | A11 | not started |  |
@@ -562,7 +562,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `photo.ts` | A9 | partly done | Replay/Cameras/Photo.cs, PhotoUnity.cs. Same answers as the old code; needs Unity check |
 | `play.ts` | A11 | partly done | Game.cs hosts play. Job 1 includes weapon motion |
 | `quality.ts` | A8 | partly done | Front/Keep/Quality.cs. Same answers as the old code. Not switched on yet; needs Unity check |
-| `raccoonHud.ts` | A8 | partly done | Front/Hud/RaccoonHud.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `raccoonHud.ts` | A8 | partly done | Front/Hud/RaccoonHud.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `report.ts` | A13 | partly done | Reports.cs transports reports |
 | `saves.ts` | A8 | partly done | Front/Keep/Saves.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `sentry.ts` | A13 | partly done | Reports.cs transports reports |
