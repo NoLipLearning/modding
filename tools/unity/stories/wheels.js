@@ -22,7 +22,7 @@
     const own = Object.getPrototypeOf(c).updateMatrixWorld;
     c.updateMatrixWorld = function (force) {
       const kept = [this.position.clone(), this.quaternion.clone()];
-      const now = turns[Math.max(0, turn)];
+      const now = turns[Math.min(turns.length - 1, Math.max(0, turn))];
       const car = mine();
       const [x, z] = now.still ?? [car.pos.x, car.pos.z];
       const [s, k] = [Math.sin(now.at[2]), Math.cos(now.at[2])];
