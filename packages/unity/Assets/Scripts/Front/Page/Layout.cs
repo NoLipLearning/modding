@@ -169,15 +169,15 @@ namespace PaidLeave.Front
         public string Text => own ?? of.Join(from, to);
         public double X, Y, W;
         public Look S;
-        public Box Box;
+        public PageBox Box;
     }
     /// One box of the page. They are used again by the next layout. A number that is not there (`null`) is NaN here.
-    public sealed class Box
+    public sealed class PageBox
     {
         public El El;
         public Look S;
-        public Box Up;
-        public readonly List<Box> Kids = new List<Box>();
+        public PageBox Up;
+        public readonly List<PageBox> Kids = new List<PageBox>();
         /// Words, if that is all it is.
         public string Text;
         /// Its `display`, as it came to be where it stands. Null for words.
@@ -233,11 +233,11 @@ namespace PaidLeave.Front
         public static readonly HashSet<string> Unknown = new HashSet<string>();
 
         // ---- Boxes, used again every time ----
-        static readonly List<Box> boxes = new List<Box>();
+        static readonly List<PageBox> boxes = new List<PageBox>();
         static int used;
-        static Box Make(El el, Look s, Box up, string text = null)
+        static PageBox Make(El el, Look s, PageBox up, string text = null)
         {
-            if (used == boxes.Count) boxes.Add(new Box());
+            if (used == boxes.Count) boxes.Add(new PageBox());
             var b = boxes[used++];
             (b.El, b.S, b.Up, b.Text, b.Display) = (el, s, up, text, null);
             b.InLine = b.Field = b.Art = b.OnBoard = false;
@@ -255,7 +255,7 @@ namespace PaidLeave.Front
         static bool IsField(string tag) => tag == "input" || tag == "select" || tag == "textarea";
         static bool IsArt(string tag) => tag == "canvas" || tag == "img" || tag == "video" || tag == "svg";
         /// Something that is an item of a `flex` or `grid`, or stands apart, is always a box of its own.
-        static void Whole(Box b)
+        static void Whole(PageBox b)
         {
             b.Display = b.S[Its.Display] ?? "inline";
             var up = b.Up?.Display;
@@ -266,7 +266,7 @@ namespace PaidLeave.Front
             if (b.Display.StartsWith("inline", StringComparison.Ordinal)) b.Display = "block";
         }
         static readonly Regex Quoted = new Regex(@"^['""]([^\n\r\u2028\u2029]*)['""]\z"), Sign = new Regex(@"\\([\da-fA-F]{1,6}) ?");
-        static void Part(El e, Box b, string name)
+        static void Part(El e, PageBox b, string name)
         {
             var t = Css.Of(e, b.S, name);
             var says = t?[Its.Content];
@@ -278,7 +278,7 @@ namespace PaidLeave.Front
             if (words != "") p.Kids.Add(Make(null, t.Plain, p, words));
             b.Kids.Add(p);
         }
-        public static Box Grow(El e, Box up)
+        public static PageBox Grow(El e, PageBox up)
         {
             var s = Css.Of(e, up?.S);
             if (s == null || s[Its.Display] == "none") return null;
@@ -299,9 +299,9 @@ namespace PaidLeave.Front
             return b;
         }
         /// In a `flex` or `grid` every loose bit of text counts as if it were in an element of its own.
-        static void Wrap(Box b)
+        static void Wrap(PageBox b)
         {
-            Box loose = null;
+            PageBox loose = null;
             var to = 0;
             for (var i = 0; i < b.Kids.Count; i++)
             {
@@ -369,7 +369,7 @@ namespace PaidLeave.Front
             Measure(s);
             return (s.Up, s.Down, s.Ex);
         }
-        static double Raised(Box b, Box line)
+        static double Raised(PageBox b, PageBox line)
         {
             double by = 0;
             for (var k = b; k != null && k != line; k = k.Up) by += k.S.Raised;
@@ -438,7 +438,7 @@ namespace PaidLeave.Front
         }
 
         // ---- Measures ----
-        static void Edges(Box b, double whole)
+        static void Edges(PageBox b, double whole)
         {
             var s = b.S;
             if (s.EdgesAt != measures || s.EdgesTurn != Css.Turn)
@@ -463,12 +463,12 @@ namespace PaidLeave.Front
                 b.P[i] = s.Px(Its.Padding[i], whole);
             }
         }
-        static double Across(Box b) => b.P[1] + b.P[3] + b.B[1] + b.B[3];
-        static double Upright(Box b) => b.P[0] + b.P[2] + b.B[0] + b.B[2];
-        static double Sides(Box b) => Or0(b.M[1]) + Or0(b.M[3]);
+        static double Across(PageBox b) => b.P[1] + b.P[3] + b.B[1] + b.B[3];
+        static double Upright(PageBox b) => b.P[0] + b.P[2] + b.B[0] + b.B[2];
+        static double Sides(PageBox b) => Or0(b.M[1]) + Or0(b.M[3]);
         internal static bool IsSet(string v) => !string.IsNullOrEmpty(v) && v != "auto" && v != "none" && v != "normal";
         /// A width or height from the style sheet, borders and all; NaN: it says nothing.
-        static double Said(Box b, int name, double whole, bool upright = false)
+        static double Said(PageBox b, int name, double whole, bool upright = false)
         {
             var v = b.S[name];
             if (!IsSet(v) || No(whole) && v.IndexOf('%') >= 0) return None;
@@ -476,21 +476,21 @@ namespace PaidLeave.Front
             var n = b.S.Px(name, Or0(whole));
             return b.S[Its.BoxSizing] == "border-box" ? Math.Max(n, own) : n + own;
         }
-        static double ClampW(Box b, double v, double whole) => Math.Max(Or0(Said(b, Its.MinWidth, whole)), Math.Min(v, Or(Said(b, Its.MaxWidth, whole), double.PositiveInfinity)));
-        static double ClampH(Box b, double v, double whole) =>
+        static double ClampW(PageBox b, double v, double whole) => Math.Max(Or0(Said(b, Its.MinWidth, whole)), Math.Min(v, Or(Said(b, Its.MaxWidth, whole), double.PositiveInfinity)));
+        static double ClampH(PageBox b, double v, double whole) =>
             Math.Max(Or0(Said(b, Its.MinHeight, whole, true)), Math.Min(v, Or(Said(b, Its.MaxHeight, whole, true), double.PositiveInfinity)));
 
-        static bool Away(Box b) => b.S.Away;
-        static bool Inline(Box b) => b.Text != null || b.InLine || b.Display.StartsWith("inline", StringComparison.Ordinal);
-        static bool IsRow(Box b) => b.Display == "flex" && !(b.S[Its.Direction]?.StartsWith("column", StringComparison.Ordinal) ?? false);
-        static bool IsGrid(Box b) => b.Display == "grid";
-        static bool Stacked(Box b) => b.Display == "flex" && !IsRow(b);
+        static bool Away(PageBox b) => b.S.Away;
+        static bool Inline(PageBox b) => b.Text != null || b.InLine || b.Display.StartsWith("inline", StringComparison.Ordinal);
+        static bool IsRow(PageBox b) => b.Display == "flex" && !(b.S[Its.Direction]?.StartsWith("column", StringComparison.Ordinal) ?? false);
+        static bool IsGrid(PageBox b) => b.Display == "grid";
+        static bool Stacked(PageBox b) => b.Display == "flex" && !IsRow(b);
         /// What has a size of its own: how wide a field is when nobody says.
         const double Range = 129;
         /// The arrow of a `summary` and the air behind it, in letters.
         internal const double Arrow = 1.06;
         /// How big such a thing is by itself.
-        static (double w, double h) Own(Box b)
+        static (double w, double h) Own(PageBox b)
         {
             var e = b.El;
             if (e is Art a) return (a.Width, a.Height);
@@ -508,7 +508,7 @@ namespace PaidLeave.Front
         }
 
         /// The border box at its widest (`max`: nothing breaks) or narrowest. What it says stays true until the next layout.
-        static double Wish(Box b, bool max)
+        static double Wish(PageBox b, bool max)
         {
             var known = max ? b.Most : b.Least;
             if (No(known))
@@ -520,7 +520,7 @@ namespace PaidLeave.Front
             Edges(b, 0);
             return known;
         }
-        static double Work(Box b, bool max)
+        static double Work(PageBox b, bool max)
         {
             Edges(b, 0);
             var part = b.S[Its.Width]?.IndexOf('%') >= 0;
@@ -585,7 +585,7 @@ namespace PaidLeave.Front
         struct Piece
         {
             public double W, Mark;
-            public Box Box;
+            public PageBox Box;
             public Spelled Of;
             public int Bit, Edge;
             /// `Stop`: a `<br>`, the line ends here.
@@ -642,12 +642,12 @@ namespace PaidLeave.Front
             return known[raw] = new Spelled { Bits = bits.ToArray() };
         }
         /// Takes a run of inline boxes (`from` up to `to` of what is in `b`) apart into words, spaces, whole boxes and the edges of elements.
-        static void Pieces(Box b, int from, int to, bool max, double whole)
+        static void Pieces(PageBox b, int from, int to, bool max, double whole)
         {
             var space = true;
             for (var i = from; i < to; i++) if (!Away(b.Kids[i])) Walk(b.Kids[i], max, whole, ref space);
         }
-        static void Walk(Box b, bool max, double whole, ref bool space)
+        static void Walk(PageBox b, bool max, double whole, ref bool space)
         {
             var hold = b.S[Its.WhiteSpace] == "nowrap" || b.S[Its.WhiteSpace] == "pre";
             if (b.Text != null)
@@ -687,7 +687,7 @@ namespace PaidLeave.Front
             Add(new Piece { W = w + Sides(b), Box = b, Atom = true, Glue = hold });
         }
         /// As wide as what is in it, but no wider than there is room.
-        static double Fit(Box b, double whole)
+        static double Fit(PageBox b, double whole)
         {
             Edges(b, whole);
             var set = Said(b, Its.Width, whole);
@@ -766,15 +766,15 @@ namespace PaidLeave.Front
             }
             End(ref start, ref w);
         }
-        static readonly List<(Box box, double from)> open = new List<(Box, double)>();
-        static void Mark_(Box b, Box o, double from, double line, double to)
+        static readonly List<(PageBox box, double from)> open = new List<(PageBox, double)>();
+        static void Mark_(PageBox b, PageBox o, double from, double line, double to)
         {
             var (up, down, _) = Tall(o.S);
             var over = up + o.P[0] + o.B[0];
             o.Marks.Add(new Mark { X = from, Y = line - over - Raised(o, b), W = to - from, H = over + down + o.P[2] + o.B[2] });
         }
         /// Puts a run of inline boxes in lines from `top` down. Says how high they are together.
-        static double Write(Box b, int kidFrom, int kidTo, double left, double top, double room)
+        static double Write(PageBox b, int kidFrom, int kidTo, double left, double top, double room)
         {
             var y = top;
             var (p0, l0, o0) = (pieces, lines, order);
@@ -871,12 +871,12 @@ namespace PaidLeave.Front
 
         // ---- Boxes ----
         /// Its own room for margins: those of what is inside do not run out of it.
-        static bool Walled(Box b) =>
+        static bool Walled(PageBox b) =>
             b.Up == null || b.Display == "flex" || b.Display == "grid" || b.Display == "inline-block" || b.Up.Display == "flex" || b.Up.Display == "grid" || Away(b) || b.S.Cuts;
         static double Join(double a, double b) => Math.Max(Math.Max(a, b), 0) + Math.Min(Math.Min(a, b), 0);
 
         /// Lays out one box, with `whole` as the width of what it is in. `w` and `h`: somebody else decides them. NaN: nobody says.
-        static void Lay(Box b, double whole, double high, double w = None, double h = None)
+        static void Lay(PageBox b, double whole, double high, double w = None, double h = None)
         {
             Edges(b, whole);
             b.Runs.Clear();
@@ -914,7 +914,7 @@ namespace PaidLeave.Front
             // Where what stands apart would be, if it says nothing about that itself.
             if (b.Display != "block") foreach (var k in b.Kids) if (Away(k)) (k.X, k.Y) = (left, top);
         }
-        static void Lift(Box b, double dy)
+        static void Lift(PageBox b, double dy)
         {
             for (var i = 0; i < b.Marks.Count; i++)
             {
@@ -924,7 +924,7 @@ namespace PaidLeave.Front
             }
             foreach (var k in b.Kids) Lift(k, dy);
         }
-        static void Slide(Box b, double dx, double dy)
+        static void Slide(PageBox b, double dx, double dy)
         {
             for (var i = 0; i < b.Runs.Count; i++)
             {
@@ -934,7 +934,7 @@ namespace PaidLeave.Front
                 b.Runs[i] = r;
             }
         }
-        static void Shift(Box b, double dy)
+        static void Shift(PageBox b, double dy)
         {
             foreach (var k in b.Kids) k.Y += dy;
             foreach (var k in b.Kids) if (Inline(k)) Lift(k, dy);
@@ -942,7 +942,7 @@ namespace PaidLeave.Front
             b.Base += dy;
             b.First += dy;
         }
-        static double Flow(Box b, double cw, double ch, double left, double top)
+        static double Flow(PageBox b, double cw, double ch, double left, double top)
         {
             var (y, wait) = (0d, 0d);
             var fresh = true;
@@ -1000,11 +1000,11 @@ namespace PaidLeave.Front
             else y += wait;
             return y;
         }
-        struct Item { public Box K; public double Base, W, Min, Grow, Shrink; public int Row; public bool Loose; }
+        struct Item { public PageBox K; public double Base, W, Min, Grow, Shrink; public int Row; public bool Loose; }
         // On top of each other, like the pieces: an item can have items of its own.
         static Item[] item = new Item[128];
         static int items;
-        static int Take(Box b)
+        static int Take(PageBox b)
         {
             var from = items;
             foreach (var k in b.Kids)
@@ -1015,12 +1015,12 @@ namespace PaidLeave.Front
             }
             return from;
         }
-        static string How(Box b, Box k, int self, int all) => k.S[self] is { } own && IsSet(own) ? own : b.S[all] ?? "normal";
+        static string How(PageBox b, PageBox k, int self, int all) => k.S[self] is { } own && IsSet(own) ? own : b.S[all] ?? "normal";
         static bool Fills(string how) => how == "stretch" || how == "normal";
         static bool Ends(string how) => how.EndsWith("end", StringComparison.Ordinal);
-        static double WideOf(Box b, Box k, double cw) => No(k.M[1]) || No(k.M[3]) || !Fills(How(b, k, Its.AlignSelf, Its.AlignItems)) ? Fit(k, cw) : None;
+        static double WideOf(PageBox b, PageBox k, double cw) => No(k.M[1]) || No(k.M[3]) || !Fills(How(b, k, Its.AlignSelf, Its.AlignItems)) ? Fit(k, cw) : None;
         /// A `flex` that goes down the page. `least`: how high its inside has to be, when nobody says how high it is.
-        static double Stack(Box b, double cw, double ch, double left, double top, double least)
+        static double Stack(PageBox b, double cw, double ch, double left, double top, double least)
         {
             var from = Take(b);
             var to = items;
@@ -1088,8 +1088,8 @@ namespace PaidLeave.Front
             return Math.Max(0, y - top);
         }
         /// How far under the top of its margin its first words stand.
-        static double Rise(Box k) => Or0(k.M[0]) + Or(k.First, k.H);
-        static double Highest(Box k, string how, double lead) => k.H + Or0(k.M[0]) + Or0(k.M[2]) + (how == "baseline" ? lead - Rise(k) : 0);
+        static double Rise(PageBox k) => Or0(k.M[0]) + Or(k.First, k.H);
+        static double Highest(PageBox k, string how, double lead) => k.H + Or0(k.M[0]) + Or0(k.M[2]) + (how == "baseline" ? lead - Rise(k) : 0);
 
         // ---- Grids ----
         /// A column: the least it is (NaN: what is in it), the most (NaN: what is in it), and its share of what is left over.
@@ -1102,7 +1102,7 @@ namespace PaidLeave.Front
             public (Func<double, double> min, Func<double, double> max, double share)[] Some;
         }
         static readonly Regex Two = new Regex(@"^minmax\(([\s\S]*)\)\z"), Often = new Regex(@"^repeat\(([^,]+),([\s\S]*)\)\z");
-        static double GapX(Box b) => b.S.Px(Its.Columns, 0);
+        static double GapX(PageBox b) => b.S.Px(Its.Columns, 0);
         static Column[] Template(Look s)
         {
             Func<double, double> Size(string v) => Css.Length(v, Css.Em(s));
@@ -1121,7 +1121,7 @@ namespace PaidLeave.Front
                 return new Column { Some = Css.Split(m.Groups[2].Value, ' ').Select(Read).ToArray(), Times = No(n) ? 0 : (int)n, Fits = m.Groups[1].Value == "auto-fit" };
             }).ToArray();
         }
-        static Track[] Tracks(Box b, double cw)
+        static Track[] Tracks(PageBox b, double cw)
         {
             var says = b.S.Columns ??= Template(b.S);
             var all = new List<Track>();
@@ -1145,7 +1145,7 @@ namespace PaidLeave.Front
             }
             return all.ToArray();
         }
-        struct Spot { public Box K; public int Col, Row, Wide, High; }
+        struct Spot { public PageBox K; public int Col, Row, Wide, High; }
         struct Plan { public List<Spot> All; public Track[] Cols; public int Rows; }
         static readonly HashSet<(int, int)> taken = new HashSet<(int, int)>();
         /// Where from (-1: it does not say) and how many of a `grid-column` or `grid-row`.
@@ -1163,12 +1163,12 @@ namespace PaidLeave.Front
             return (on, (last < 0 ? all + 2 + last : last) - 1 - Math.Max(0, on));
         }
         /// Who stands where: first those that say so, then the others in the holes, along the rows.
-        static Plan Places(Box b, Track[] cols)
+        static Plan Places(PageBox b, Track[] cols)
         {
             taken.Clear();
             var n = cols.Length;
             var all = new List<Spot>();
-            void Put(Box k, int col, int row, int wide, int high)
+            void Put(PageBox k, int col, int row, int wide, int high)
             {
                 for (var x = 0; x < wide; x++) for (var y = 0; y < high; y++) taken.Add((col + x, row + y));
                 all.Add(new Spot { K = k, Col = col, Row = row, Wide = wide, High = high });
@@ -1232,7 +1232,7 @@ namespace PaidLeave.Front
             return all;
         }
         /// How wide the columns are, each with the gap after it. `max` null: in `room`; else what they would like (`Wish`).
-        static double[] Columns(Box b, Plan plan, double room, bool? max)
+        static double[] Columns(PageBox b, Plan plan, double room, bool? max)
         {
             var (cols, n, gap) = (plan.Cols, plan.Cols.Length, GapX(b));
             var least = new double[n];
@@ -1303,7 +1303,7 @@ namespace PaidLeave.Front
             for (var i = from; i < from + n && i < all.Length; i++) sum += all[i];
             return sum;
         }
-        static double Grid(Box b, double cw, double ch, double left, double top)
+        static double Grid(PageBox b, double cw, double ch, double left, double top)
         {
             var plan = Places(b, Tracks(b, cw));
             var w = Columns(b, plan, cw, null);
@@ -1366,7 +1366,7 @@ namespace PaidLeave.Front
         }
 
         /// A `flex` that goes along the line.
-        static double Beside(Box b, double cw, double ch, double left, double top)
+        static double Beside(PageBox b, double cw, double ch, double left, double top)
         {
             var gap = b.S.Px(Its.Columns, 0);
             var from = Take(b);
@@ -1480,9 +1480,9 @@ namespace PaidLeave.Front
         }
 
         // ---- The whole page ----
-        static readonly List<Box> later = new List<Box>();
+        static readonly List<PageBox> later = new List<PageBox>();
         /// From "beside what it is in" to "from the corner of the page", and scrolled.
-        static void Settle(Box b, double x, double y)
+        static void Settle(PageBox b, double x, double y)
         {
             b.X += x;
             b.Y += y;
@@ -1507,7 +1507,7 @@ namespace PaidLeave.Front
             }
         }
         /// An element inside a line: its pieces, and whole boxes in it.
-        static void Follow(Box b, double x, double y)
+        static void Follow(PageBox b, double x, double y)
         {
             for (var i = 0; i < b.Marks.Count; i++)
             {
@@ -1530,7 +1530,7 @@ namespace PaidLeave.Front
         }
         static readonly Regex Move = new Regex(@"(\w+)\(([^)]*)\)", RegexOptions.ECMAScript);
         /// What `transform` does to a box, as a canvas counts it; null: nothing.
-        internal static Matrix Turned(Box b)
+        internal static Matrix Turned(PageBox b)
         {
             if (!IsSet(b.S[Its.Transform])) return null;
             var (m, n, o, p, q, r) = (1d, 0d, 0d, 1d, b.X + b.W / 2, b.Y + b.H / 2);
@@ -1555,7 +1555,7 @@ namespace PaidLeave.Front
             Put(1, 0, 0, 1, -b.X - b.W / 2, -b.Y - b.H / 2);
             return new Matrix(m, n, o, p, q, r);
         }
-        static void Shove(Box b, double dy)
+        static void Shove(PageBox b, double dy)
         {
             b.Y += dy;
             for (var i = 0; i < b.Marks.Count; i++)
@@ -1568,7 +1568,7 @@ namespace PaidLeave.Front
             foreach (var k in b.Kids) Shove(k, dy);
         }
         /// What sticks to an edge of what it scrolls in, but never leaves the box it is in.
-        static void Stick(Box b)
+        static void Stick(PageBox b)
         {
             if (b.S[Its.Position] == "sticky" && b.Up != null)
             {
@@ -1586,7 +1586,7 @@ namespace PaidLeave.Front
             foreach (var k in b.Kids) Stick(k);
         }
         /// Every element hears where it is.
-        static void Tell(Box b)
+        static void Tell(PageBox b)
         {
             if (b.El != null)
             {
@@ -1604,7 +1604,7 @@ namespace PaidLeave.Front
             foreach (var k in b.Kids) Tell(k);
         }
         /// Everything in `e`, on a page this big. The boxes of the last time are gone with it.
-        public static Box Arrange(El e, double wide, double high)
+        public static PageBox Arrange(El e, double wide, double high)
         {
             Doc.Stale = false;
             var last = used;

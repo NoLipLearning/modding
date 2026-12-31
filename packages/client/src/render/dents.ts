@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { elsewhere } from './elsewhere';
+import { hits as host } from './hitPass';
 
 /** Where a car was hit, in its own space (left, front), and how deep (0 to 1). */
 export type Dent = { x: number; z: number; deep: number };
@@ -55,6 +56,24 @@ export function bend(
   const was = big ? finer(shape, to, dents, big) : shape;
   const src = was.getAttribute('position');
   if (!src) return null;
+  const ix = was.index?.array;
+  if (
+    host &&
+    !big &&
+    src instanceof THREE.BufferAttribute &&
+    src.array instanceof Float32Array &&
+    !(ix && ix.BYTES_PER_ELEMENT < 2)
+  ) {
+    // The Unity version bends it in C# (HitHost.cs).
+    const [at, to3] = [new Float32Array(src.array.length), new Float32Array(src.array.length)];
+    const m = new Float64Array([...to.elements, ...back.elements]);
+    const hits = new Float64Array(dents.flatMap((d) => [d.x, d.z, d.deep]));
+    if (!host.Bend(src.array, (ix as Uint16Array | undefined) ?? null, m, hits, at, to3)) return null;
+    const bent = was.clone();
+    bent.setAttribute('position', new THREE.BufferAttribute(at, 3));
+    bent.setAttribute('normal', new THREE.BufferAttribute(to3, 3));
+    return bent;
+  }
   let geo: THREE.BufferGeometry | null = null;
   for (let i = 0; i < src.count; i++) {
     v.fromBufferAttribute(src as THREE.BufferAttribute, i).applyMatrix4(to);

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { putTheirs } from './carKit';
 import { mesh, std } from './materials';
 import type { MotionState } from './carMotion';
 
@@ -91,17 +92,21 @@ const LANE = 0.8;
 export function createDashStuff(car: THREE.Object3D) {
   const things = looseThings();
   const cup = new THREE.Group();
-  mesh(new THREE.CylinderGeometry(0.036, 0.028, 0.1, 12), std(0x86603c, 0.8), v(0, 0.05, 0), cup, false);
-  mesh(new THREE.CylinderGeometry(0.039, 0.039, 0.014, 12), std(0x2e2119, 0.7), v(0, 0.105, 0), cup, false);
+  if (!putTheirs('dash cup', cup)) {
+    mesh(new THREE.CylinderGeometry(0.036, 0.028, 0.1, 12), std(0x86603c, 0.8), v(0, 0.05, 0), cup, false);
+    mesh(new THREE.CylinderGeometry(0.039, 0.039, 0.014, 12), std(0x2e2119, 0.7), v(0, 0.105, 0), cup, false);
+  }
   const donut = (icing: number) => {
     const g = new THREE.Group();
+    if (putTheirs('dash donut', g, { icing: std(icing, 0.6) })) return g;
     const ring = () => new THREE.TorusGeometry(0.034, 0.02, 8, 16).rotateX(Math.PI / 2);
     mesh(ring(), std(0xc98a45, 0.8), v(0, 0.02, 0), g, false);
     mesh(ring().scale(1.02, 0.8, 1.02), std(icing, 0.6), v(0, 0.028, 0), g, false);
     return g;
   };
   const paper = new THREE.Group();
-  mesh(new THREE.BoxGeometry(0.14, 0.004, 0.1), std(0x9c935f, 0.9), v(0, 0.002, 0), paper, false);
+  if (!putTheirs('dash paper', paper))
+    mesh(new THREE.BoxGeometry(0.14, 0.004, 0.1), std(0x9c935f, 0.9), v(0, 0.002, 0), paper, false);
   const shapes = [paper, cup, donut(0xf07fb4), donut(0x5b3420)];
   for (const s of shapes) car.add(s);
   const place = () =>
@@ -115,6 +120,13 @@ export function createDashStuff(car: THREE.Object3D) {
   let drop = 0;
   return {
     things,
+    /** Where they are when somebody else works it out (`elsewhere.cars.dash`). */
+    put(all: ArrayLike<number>): void {
+      things.forEach((o, i) => {
+        [o.x, o.y, o.turn, o.tip] = [all[i * 4]!, all[i * 4 + 1]!, all[i * 4 + 2]!, all[i * 4 + 3]!];
+      });
+      place();
+    },
     update(m: MotionState, t: number): void {
       const dt = last === undefined ? 0 : t - last;
       last = t;

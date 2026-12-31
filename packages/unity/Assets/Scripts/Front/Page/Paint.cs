@@ -33,7 +33,7 @@ namespace PaidLeave.Front
         static readonly Sheet board = new Sheet(new Book());
         static Pen ctx = sheet.Pen;
         /// The boxes that are painted on the board: those with only one thing in them, from the page down.
-        static readonly List<Box> under = new List<Box>();
+        static readonly List<PageBox> under = new List<PageBox>();
         /// Things in the style sheet that nobody here can paint.
         public static readonly HashSet<string> Unpainted = new HashSet<string>();
         const double Sqrt2 = 1.4142135623730951;
@@ -148,7 +148,7 @@ namespace PaidLeave.Front
         static double Snap(double v) => Js.Round(v * dots) / dots;
         static Rect Whole(double x, double y, double w, double h) => new Rect(Snap(x), Snap(y), Snap(x + w) - Snap(x), Snap(y + h) - Snap(y));
         /// The room inside the borders.
-        static Rect Inner(Box b, in Rect r) => new Rect(r.X + b.B[3], r.Y + b.B[0], r.W - b.B[1] - b.B[3], r.H - b.B[0] - b.B[2]);
+        static Rect Inner(PageBox b, in Rect r) => new Rect(r.X + b.B[3], r.Y + b.B[0], r.W - b.B[1] - b.B[3], r.H - b.B[0] - b.B[2]);
 
         /// Which corners of the box being painted are round, clockwise from the top left; unless it is all of them.
         static readonly bool[] round = new bool[4];
@@ -170,7 +170,7 @@ namespace PaidLeave.Front
             else if (r > 0) ctx.RoundRect(x, y, Math.Max(0, w), Math.Max(0, h), Math.Min(Math.Min(r, w / 2), h / 2));
             else ctx.Rect(x, y, w, h);
         }
-        static double Radius(Box b)
+        static double Radius(PageBox b)
         {
             var v = b.S[Its.Radius];
             some = false;
@@ -269,7 +269,7 @@ namespace PaidLeave.Front
             foreach (var s in stops) g.AddColorStop(Math.Max(0, Math.Min(1, s.At / line)), Ink(s.C));
             ctx.FillStyle = g;
         }
-        static void Gradient(string layer, Box b, in Rect box)
+        static void Gradient(string layer, PageBox b, in Rect box)
         {
             var g = Gradient(layer);
             if (g == null)
@@ -314,7 +314,7 @@ namespace PaidLeave.Front
             ctx.Restore();
         }
 
-        static void Background(Box b, in Rect box, double r)
+        static void Background(PageBox b, in Rect box, double r)
         {
             if (Seen(b.S[Its.Ground]))
             {
@@ -336,7 +336,7 @@ namespace PaidLeave.Front
             }
         }
         static readonly Regex Colour = new Regex("^(#|rgb|transparent|white|black)");
-        static void Shadows(Box b, in Rect box, double r, bool inner)
+        static void Shadows(PageBox b, in Rect box, double r, bool inner)
         {
             var v = b.S[Its.Shadow];
             if (string.IsNullOrEmpty(v) || v == "none") return;
@@ -388,7 +388,7 @@ namespace PaidLeave.Front
             }
         }
         /// A broken line along each side, with a piece at both ends, in Chrome's measures.
-        static void Dashes(Box b, in Rect r)
+        static void Dashes(PageBox b, in Rect r)
         {
             var (x, y, w, h) = (r.X, r.Y, r.W, r.H);
             for (var i = 0; i < 4; i++)
@@ -411,7 +411,7 @@ namespace PaidLeave.Front
             }
             ctx.SetLineDash();
         }
-        static void Border(Box b, in Rect r, double radius)
+        static void Border(PageBox b, in Rect r, double radius)
         {
             var (t, e, d, l) = (b.B[0], b.B[1], b.B[2], b.B[3]);
             if (t == 0 && e == 0 && d == 0 && l == 0) return;
@@ -500,7 +500,7 @@ namespace PaidLeave.Front
         static int place = 1;
         static double sheetW = 1, sheetH = 1;
         /// The page is left open here: the film is behind it.
-        static void Open(Film e, Box b, in Rect at)
+        static void Open(Film e, PageBox b, in Rect at)
         {
             if (e.Roll == 0 || ctx.GlobalAlpha == 0) return;
             var (x, y, w, h) = (at.X, at.Y, at.W, at.H);
@@ -521,7 +521,7 @@ namespace PaidLeave.Front
         }
 
         /// A picture from a file, as large as `object-fit` makes it.
-        static void Photo(Still e, Box b, in Rect at)
+        static void Photo(Still e, PageBox b, in Rect at)
         {
             if (e.NaturalWidth == 0) return;
             var (x, y, w, h) = (at.X, at.Y, at.W, at.H);
@@ -540,7 +540,7 @@ namespace PaidLeave.Front
             Drop = new Regex(@"^drop-shadow\((\S+) (\S+) (\S+) (.+)\)\z");
         static readonly Dictionary<string, (string name, double[] n)[]> paths = new Dictionary<string, (string, double[])[]>(StringComparer.Ordinal);
         /// The lines of an `svg`: only `path`, with the few letters the game writes in one.
-        static void LineArt(El e, Box b, in Rect at)
+        static void LineArt(El e, PageBox b, in Rect at)
         {
             var (x, y, w, h) = (at.X, at.Y, at.W, at.H);
             var view = Commas.Split(e.GetAttribute("viewBox") ?? "").Where(v => v != "").Select(Js.Num).ToArray();
@@ -707,7 +707,7 @@ namespace PaidLeave.Front
         internal static string From(string s, int i) => i >= s.Length ? "" : s.Substring(Math.Max(0, i));
         /// What stands in an empty field, or what was typed in it.
         static Look Typed(El e, Look s) => e.Value != "" ? s : s.With(Its.Color, Css.Of(e, s, "placeholder")?[Its.Color] ?? "#757575");
-        static void Input(Box b, in Rect at)
+        static void Input(PageBox b, in Rect at)
         {
             var e = b.El;
             var (up, down, _) = Layout.Tall(b.S);
@@ -736,7 +736,7 @@ namespace PaidLeave.Front
             }
             ctx.Restore();
         }
-        static void Choice(Box b, in Rect at)
+        static void Choice(PageBox b, in Rect at)
         {
             var (x, y, w, h) = (at.X, at.Y, at.W, at.H);
             var (up, down, _) = Layout.Tall(b.S);
@@ -761,7 +761,7 @@ namespace PaidLeave.Front
         }
         public const double Thumb = 16;
         internal static double Or(string s, double or) => string.IsNullOrEmpty(s) ? or : Js.Num(s);
-        static void Slider(Box b, in Rect at)
+        static void Slider(PageBox b, in Rect at)
         {
             var (x, w) = (at.X + 1, at.W - 2);
             var e = b.El;
@@ -791,7 +791,7 @@ namespace PaidLeave.Front
             ctx.Fill();
         }
         /// A box to tick, or one of the round ones.
-        static void Tick(Box b, in Rect at)
+        static void Tick(PageBox b, in Rect at)
         {
             if (b.S[Its.Appearance] == "none") return;
             var (x, y, w, h) = (at.X, at.Y, at.W, at.H);
@@ -834,7 +834,7 @@ namespace PaidLeave.Front
             return s.Substring(0, n);
         }
         /// A field with more than one line.
-        static void Area(Box b, in Rect at)
+        static void Area(PageBox b, in Rect at)
         {
             var (x, y, w, h) = (at.X, at.Y, at.W, at.H);
             var e = b.El;
@@ -890,7 +890,7 @@ namespace PaidLeave.Front
         }
         static double Or(double v, double or) => double.IsNaN(v) ? or : v;
         /// The number before a line of a list, or the little dot.
-        static void Marker(Box b)
+        static void Marker(PageBox b)
         {
             var kind = b.S[Its.Marker];
             var line = b.Y + Or(b.First, Or(b.Base, Layout.Tall(b.S).up));
@@ -918,7 +918,7 @@ namespace PaidLeave.Front
             ctx.Fill();
         }
         /// The arrow of `summary`. It stands in the line, so Layout.cs leaves this much room for it.
-        static void Arrow(Box b)
+        static void Arrow(PageBox b)
         {
             if (b.Runs.Count == 0) return;
             var size = Css.Em(b.S) * 0.66;
@@ -944,13 +944,13 @@ namespace PaidLeave.Front
 
         // ---- One box, and everything in it ----
         /// What was lifted out of the page in `b`, the lowest `z-index` first; the same ones in the order of the page. Null: nothing.
-        internal static List<Box> Lifted(Box b)
+        internal static List<PageBox> Lifted(PageBox b)
         {
-            List<Box> all = null;
+            List<PageBox> all = null;
             foreach (var k in b.Kids)
             {
                 if (!k.S.Lifted) continue;
-                all ??= new List<Box>();
+                all ??= new List<PageBox>();
                 var i = all.Count;
                 while (i > 0 && all[i - 1].S.Layer > k.S.Layer) i--;
                 all.Insert(i, k);
@@ -958,7 +958,7 @@ namespace PaidLeave.Front
             return all;
         }
         static double scale = 1;
-        static void Clothe(Box b, double x, double y, double w, double h)
+        static void Clothe(PageBox b, double x, double y, double w, double h)
         {
             if (ctx == sheet.Pen && b.OnBoard) return;
             var box = Whole(x, y, w, h);
@@ -968,7 +968,7 @@ namespace PaidLeave.Front
             Shadows(b, box, r, true);
             Border(b, box, r);
         }
-        static void One(Box b)
+        static void One(PageBox b)
         {
             if (b.Text != null || b.S[Its.Visibility] == "hidden") return;
             var (alpha, tint) = (ctx.GlobalAlpha, tints);
@@ -1036,7 +1036,7 @@ namespace PaidLeave.Front
             tints = tint;
         }
         /// A thin bar at the side of something that is longer than it can show.
-        static void Bar(Box b, in Rect at)
+        static void Bar(PageBox b, in Rect at)
         {
             var all = b.Inside + b.P[0] + b.P[2];
             var room = at.H - b.B[0] - b.B[2];
@@ -1048,7 +1048,7 @@ namespace PaidLeave.Front
             ctx.FillStyle = "rgba(233,235,240,0.35)";
             ctx.Fill();
         }
-        static void Ring(Box b, in Rect at)
+        static void Ring(PageBox b, in Rect at)
         {
             var own = b.S[Its.OutlineStyle];
             if (own == "none") return;
@@ -1088,7 +1088,7 @@ namespace PaidLeave.Front
         static string Words(List<string> list, int from) => from == 0 ? string.Join("\u0001", list) : string.Join("\u0001", list.Skip(from));
         /// One picture of `top`, on a page of `w` by `h`; null: an empty one. `zoom`: the size of the menus; `sharp`: dots of the
         /// screen for each step of the page. `below`: the on-screen display, when it is seen behind the page.
-        public static void Draw(Box top, double w, double h, double zoom, double sharp, Sheet below = null)
+        public static void Draw(PageBox top, double w, double h, double zoom, double sharp, Sheet below = null)
         {
             if (Host == null) return;
             if (!asked)
@@ -1104,7 +1104,7 @@ namespace PaidLeave.Front
             {
                 under.Add(b);
                 b.OnBoard = true;
-                Box only = null;
+                PageBox only = null;
                 var n = 0;
                 foreach (var k in b.Kids)
                 {

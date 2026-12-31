@@ -108,9 +108,9 @@ namespace PaidLeave.Front
         static double zoom = 1;
         /// Dots of the screen for each unit of the window (`devicePixelRatio`).
         public static double Sharp { get; private set; } = 1;
-        static Box top;
+        static PageBox top;
         /// The page as it was laid out last. Its boxes are used again by the next layout.
-        public static Box Top => top;
+        public static PageBox Top => top;
         static void Lay()
         {
             // The game itself says how big its menus are (ui/uiScale.ts), when the window changes or the player picks.
@@ -127,7 +127,7 @@ namespace PaidLeave.Front
             if (top != null) Look(top, x, y);
             return found;
         }
-        static void Look(Box b, double x, double y)
+        static void Look(PageBox b, double x, double y)
         {
             if (b.Text != null || b.S[Its.Visibility] == "hidden") return;
             if (Layout.Turned(b) is { } m)
@@ -158,7 +158,7 @@ namespace PaidLeave.Front
                 Lay();
             }
         }
-        static Box Find(El e) => top == null ? null : e.Laid;
+        static PageBox Find(El e) => top == null ? null : e.Laid;
 
         // ---- The mouse and the keys ----
         static double x, y;

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { elsewhere } from './elsewhere';
 import { HOT, lump } from './flames';
 import { toon } from './style';
 import { groundY, layOnHill } from './terrain';
@@ -18,6 +19,9 @@ const rnd = (i: number, k: number) => {
 };
 
 export function createFireTrail(scene: THREE.Object3D) {
+  // The Unity version draws the flames itself, with those of every other fire (Billows.cs); the black line stays here.
+  const cs = elsewhere.running?.();
+  if (cs) scene.add(cs.mesh);
   const body = new THREE.InstancedMesh(
     lump(),
     new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }),
@@ -54,8 +58,9 @@ export function createFireTrail(scene: THREE.Object3D) {
     },
     draw(line: readonly number[] | undefined, t: number, cuts: readonly Cut[]) {
       const bits = Math.min(MAX_BITS, (line?.length ?? 0) / 3);
-      body.visible = bits > 0;
-      body.count = bits * EACH;
+      body.visible = bits > 0 && !cs;
+      body.count = cs ? 0 : bits * EACH;
+      cs?.start(t, cuts);
       if (!line || !bits) return;
       for (let b = 0; b < bits; b++) {
         const [x, z, h] = [line[b * 3]!, line[b * 3 + 1]!, line[b * 3 + 2]!];
@@ -76,6 +81,10 @@ export function createFireTrail(scene: THREE.Object3D) {
           burnt.instanceMatrix.needsUpdate = true;
           burnt.count = Math.min(MAX_BURNT, ++laid);
           burnt.visible = true;
+        }
+        if (cs) {
+          cs.bit(x, floor, z, h);
+          continue;
         }
         for (let n = 0; n < EACH; n++) {
           // Its own number for each place, so a flame stays itself while others go out beside it.

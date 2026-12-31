@@ -10,6 +10,7 @@ No tick means nobody has looked at it closely in Unity yet; most of those run th
 Known to be missing:
 
 - Crash reports and the video of a bug report go to Sentry (`bridge/sentry.ts`, `Net/Reports.cs`) from a build that was given `SENTRY_DSN` when the game was bundled (Eric said yes on Dec 28; the address is not in this repository). A crash goes by itself, a video only when the player presses Send. Friends' voices are on no film (`friendGraph` in `audio/sfx.ts`), and such a build leaves no video file on the player's computer unless they tick the box. A build without the address sends nothing and puts the video in the player's Downloads. A crash of Unity itself is not reported.
+- Bug reports, their film, scores and the anonymous numbers are C# (`Tape/Moments.cs`, `Net/Desk.cs`; `bridge/bugs.ts` gives them the names `app.ts` knows). `--old-reports` runs the browser's own code. `node tools/unity/reports/compare.mjs` holds the two against each other without Unity. Four things did not work in Unity before: a scored call went without its replay, a report did not say what kind of computer it came from, a film that took more than two minutes to send was given up, and nobody was told that the game ends (the quit number, and your seat in a co-op game). A crash now also says which call and seed it was.
 - Films and clips on Windows (`Assets/Scripts/Tape/FilmWindows.cs`) are written but nobody has run them.
 - Voice commands that listen all the time: they use Chrome's own service. Mic mode (hold and talk) is there.
 
@@ -158,6 +159,14 @@ line on all eight kinds: suspect, bystander, walker, medic, firefighter, officer
 - [ ] Driving with friends in the seats `sim/vehicle.ts`, `sim/trip.ts` · traffic keeps right `sim/traffic.ts`
 - [ ] Chases, driving styles, crashes into buildings. RUN `render/crashFx.ts`, `render/crashKit.ts`; `sim/pursuit*.ts`, `sim/chase.ts`, `sim/aftermath.ts`
 
+**The shapes of every vehicle are C#** (`Assets/Scripts/Cars/Models`, hook `elsewhere.vehicle`, `bridge/vehicles.ts`, `VehicleHost.cs`): the three
+town cars, the patrol car, the SUV, the work truck, the ambulance, the fire engine and the stretcher, corner for corner the browser's.
+`node tools/unity/models/compare.mjs` checks that in Unity's JavaScript engine; run it after a change to either. They are made beside the game while it
+starts, and each is handed over once, in two calls. `--old-vehicles` uses the browser's. So are the patrol car's cabin and trunk, what lies about in cars and
+on the dash (`Cabin.cs`): one mesh a material, 63 to draw for a patrol car where it was 123. Colours, lettering and the pictures are still the TypeScript's. What they are built from is `Assets/Scripts/Shapes` (no Unity in it, for anything that is made of shapes):
+`Solid` (box, plane, cylinder, ring, ball, disc, lathe), `Outline` (an outline with holes, pushed out), `Kit` (many parts, one shape per material), `Place`
+(turned and moved). Their corners come in three.js's order.
+
 **Springs, torn bumpers, hubcaps and doors are C#** (`Assets/Scripts/Cars/Cars.cs`, `bridge/cars.ts`, `bridge/carPieces.ts`, hook `elsewhere.cars`): four springs, wheels and
 shadow that stay on the road, a bumper that hangs, drags and drops off. It is fed the rules' ticks, not pictures, so co-op players see the
 same. The rules still own place, speed, dents and hits. `--old-cars` gives the browser's lean back. Nothing in it is Unity's, so it runs without:
@@ -168,6 +177,7 @@ Where the parts of each vehicle are and how big is one table, `carPieces.ts`, to
 - A dent of 0.3 or more pops the cap of the wheel next to it: it rolls on its edge, wobbles and lies down.
 - A hit in the side (0.35, together) breaks the front door's latch: it swings with what the car does. Hit harder or again (0.7), run past a post or crashed with it open, it tears off. A very hard hit from the front (0.7) springs one too.
 - In co-op every copy works it out from the same ticks. The lowest seat says every 5 s how things hang and lie, and tells whoever joins later all of it (`share` in `bridge/cars.ts`); who lost something gets it back from whoever still has it. A copy that stood still or was put right by the server keeps its cars (`over`). `node tools/unity/cars/coop.mjs` plays three copies on the real C#, one of them stuttering, one late.
+- A call from the rules' JavaScript into C# costs about 0.02 ms whatever it does, so one a picture tells how all cars sit (`Cars.Picture`): 0.02 ms for ten cars, against 0.23 with one call each. What lies loose and new rubber are only asked for when there is any.
 - `... replay FILE` plays recorded calls to `hosts.cars` again: for the size of the tail kick in a real place without Unity.
 
 **Flat tyres, kerbs and skid marks are C# too** (`Assets/Scripts/Cars/Wheels.cs`, `bridge/carWheels.ts`). Story: `wheels.js`. New next to the browser:
@@ -176,6 +186,15 @@ Where the parts of each vehicle are and how big is one table, `carPieces.ts`, to
 - Each wheel climbs a kerb by itself (`kerbs()` in `render/terrain.ts`) and the bump goes into its spring. Looks only: speed and way stay the rules'.
 - Every wheel that slides leaves its own mark, darker the harder it slides, in place of two fixed lines behind the rear wheels. C# says where (`Marks`), `skidMarks.ts` lays it. ChatGPT's `SmallEffects.cs` does the sums of one strip and of tyre smoke, so the two go together.
 - Films need 10 pictures a second or more: a strip longer than 2.5 m between two pictures is left out, which looks like a gap.
+
+**Broken lamps, the cracked windscreen and brake lights** (`Assets/Scripts/Cars/Lamps.cs`, `bridge/carLamps.ts`; story `lamps.js`). New next to the browser:
+
+- A dent breaks the lamp nearest to it: dark, with teeth of glass in its edge. A patrol car's beam moves to the lamp that is left, and is out with both.
+- A dent in front of 0.3 or more cracks the windscreen, further with every hit. A window shot out is still `carPanes.ts`; the cracks go with it.
+- Every car that slows down harder than 2 m/s² shows brake lights, and keeps them on for six seconds at a stand. A crash does not count as braking.
+- All of it follows from the dents and the ticks, so co-op players see the same and nothing is sent.
+
+What slides about on a patrol car's dash is `Assets/Scripts/Cars/Dash.cs`: it goes by the ticks, so two players in one car see the same coffee slide.
 
 Clipping seen, for the pass over everything: a front wheel dips into the grass after an ambulance crash; a car pushing on against a wall at an angle gets a corner in up to 0.35 m; a hanging bumper swings out in front while backing off; the lettering of a rear door sinks into a dent.
 

@@ -125,7 +125,7 @@ sealed class Sight : IPainter, IPageHost
     public bool Rolls => true;
     public void Films(string all) { }
 
-    void Down(Box b)
+    void Down(PageBox b)
     {
         double N(double v) => double.IsNaN(v) ? -12345 : v;
         said.Add(b.El != null ? b.El.Tag : b.Text ?? "part");

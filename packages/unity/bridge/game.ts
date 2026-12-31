@@ -13,6 +13,7 @@ import { tug, tugged } from './tug';
 import { startFaces } from './faceMotion';
 import { apart, bodies, strewn } from './limp';
 import { springs } from './cars';
+import { vehicles } from './vehicles';
 import { flecks } from './flecks';
 import { hands, ring, screen } from './web';
 import { answers } from './line';
@@ -82,6 +83,7 @@ const door = {
     void startSentry();
     flecks();
     display.unless(() => pane.shows() || clip.busy());
+    vehicles();
     app = createApp(screen as unknown as HTMLCanvasElement);
     bodies(() => app.host.world());
     springs(() => app.host.world());
@@ -93,6 +95,7 @@ const door = {
     sound.begin(app.settings);
   },
   picked,
+  leave: hands.leave,
   /** From whoever plays the films: `playing`, `ended` or `error`. */
   roll,
   ahead: (): string => JSON.stringify(ahead()),

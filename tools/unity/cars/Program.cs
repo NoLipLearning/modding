@@ -154,6 +154,8 @@ public static class Program
                 var r = Ran(id);
                 Must(r.Zip(worn, (x, y) => Math.Abs(x - y)).Max() < 2, $"   {id} sees them as worn ({r[0]:0.0} and {r[2]:0.0} m)");
             }
+            string Lamps(string id) => (string)copies[id].Script.lamps();
+            Must(Lamps("ann").StartsWith("1 0.") && Lamps("bob") == Lamps("ann") && Lamps("cat") == Lamps("ann"), $"   all three see the same broken lamps, cracks and brake lights ({Lamps("ann")})");
             Must(last < 436 + 170, $"   and nothing differs any more from {last * Tick:0.0} s on (the last stutter ended at {436 * Tick:0.0} s)");
         }
         return bad == 0 ? 0 : 1;
@@ -433,6 +435,22 @@ public static class Program
             Must(true, "   nonsense from there does no harm");
         }
 
+        // Lamps, the windscreen and the brake lights.
+        {
+            float[] Hit(float x, float z, float deep) { var c = Fresh(); return Drive(c, 5, _ => (0, 0, 0), i => { if (i == 2) c.Hurt(0, x, z, deep, false); })[^1]; }
+            int Broken(float x, float z, float deep) => (int)Hit(x, z, deep)[Cars.LampsAt];
+            float Crack(float x, float z, float deep) => Hit(x, z, deep)[Cars.LampsAt + 1];
+            Must(Broken(0.6f, 2.4f, 0.2f) == 1 && Broken(-0.6f, 2.4f, 0.2f) == 2, "a hit on a front corner breaks the lamp there and only that");
+            Must(Broken(0.6f, -2.4f, 0.2f) == 4 && Broken(0, -2.4f, 0.5f) == 12, "   behind too, and a square hit takes both");
+            Must(Broken(0.6f, 2.4f, 0.1f) == 0 && Broken(0.95f, 0, 0.6f) == 0 && Broken(0.95f, 2.2f, 0.4f) == 1, "   not a tap, not a hit in the door, but one round the corner");
+            Must(Crack(0, 2.4f, 0.25f) == 0 && Crack(0, -2.4f, 0.9f) == 0 && Crack(0, 2.4f, 0.4f) is >= 0.2f and < 0.4f && Crack(0, 2.4f, 0.9f) > 0.8f, "the windscreen cracks from a hard hit in front, the harder the more");
+            var stops = Drive(Fresh(), 330, Straight(t => t < 2 ? 12 : Math.Max(0, 12 - (t - 2) * 6))).Select(x => x[Cars.LampsAt + 3] > 0).ToArray();
+            Must(!stops[55] && stops[65] && stops[130] && !stops[329], "brake lights: off when driving, on when braking and at the lights, off again when it is parked");
+            var on = Drive(Fresh(), 90, Straight(t => t < 1 ? 12 : t < 1.5 ? 12 - (t - 1) * 8 : 8)).Select(x => x[Cars.LampsAt + 3] > 0).ToArray();
+            Must(on[40] && !on[60], "   and off when it drives on");
+            Must(Drive(Fresh(), 60, Straight(t => 12 - t * 0.6f)).All(x => x[Cars.LampsAt + 3] == 0), "   and not when it only rolls out");
+        }
+
         // The same drive twice is the same to the last digit, and what is asked for a picture changes nothing.
         {
             string Run(int looks)
@@ -443,6 +461,21 @@ public static class Program
                 return string.Join(",", f.SelectMany(x => x).Select(x => BitConverter.SingleToInt32Bits(x)));
             }
             Must(Run(0) == Run(5), "two players with different computers see the same");
+        }
+
+        // What lies on the dash: still on a straight road, over to the right in a left bend, off the dash in a crash.
+        {
+            const int D = Cars.DashAt;
+            float[] Xs(float[] o) => Enumerable.Range(0, 4).Select(i => o[D + i * 4]).ToArray();
+            var straight = Drive(Fresh(), 150, i => (0, i * 0.3f, 0));
+            Must(Xs(straight[^1]).SequenceEqual(Xs(straight[0])), "on a straight road nothing on the dash moves");
+            // 12 m/s round a bend of 14 m, to the left.
+            var bend = Drive(Fresh(), 150, i => { var a = Math.Max(0, i - 20) * 0.4f / 14; return (14 * (1 - MathF.Cos(a)), Math.Min(i, 20) * 0.4f + 14 * MathF.Sin(a), a); });
+            var ends = Xs(bend[^1]);
+            Must(ends[0] < -0.6f && ends[3] < -0.2f, $"in a left bend it all slides to the right ({string.Join(" ", ends.Select(x => $"{x:0.00}"))})");
+            Must(bend.All(o => { var x = Xs(o); return x.Zip(x.Skip(1), (p, q) => q - p).Min() > 0.08f && x.Max(Math.Abs) < 0.7f; }), "   nothing through its neighbour or off the end");
+            var wall = Drive(Fresh(), 90, i => (0, Math.Min(i, 40) * 0.4f, 0));
+            Must(wall.Max(o => o[D + 5]) > 0.01f && wall[^1][D + 5] == 0, $"in a crash the coffee hops {wall.Max(o => o[D + 5]) * 100:0} cm and lands again");
         }
 
         // Ten cars, three of them with a bumper that drags: what it costs.
@@ -525,7 +558,8 @@ public static class Program
             case "Shape": cars.Shape((int)N(0), lists[1]); break;
             case "Go": cars.Go((int)N(0)); break;
             case "Hurt": cars.Hurt((int)N(0), N(1), N(2), N(3), N(4) > 0); break;
-            case "Next": cars.Next(lists[0], lists[1]); break;
+            case "Next": back = cars.Next(lists.Length > 0 ? lists[0] : new float[0], lists.Length > 1 ? lists[1] : new float[0]) ? "1" : ""; break;
+            case "Picture": back = string.Join(",", cars.Look(N(0)).Select(x => x.ToString("R"))); break;
             case "Sits": var o = new float[Cars.Size]; cars.Sits((int)N(0), N(1), o); back = string.Join(",", o.Select(x => x.ToString("R"))); break;
             case "Seat": back = cars.Seat((int)N(0), (int)N(1)).ToString("R"); break;
             case "Loose": var l = new List<float>(); cars.Loose(l); back = string.Join(",", l.Select(x => x.ToString("R"))); break;

@@ -136,6 +136,8 @@ export const hands = {
   scroll: (deltaY: number) => send(screen, 'wheel', { deltaY }),
   /** Another window came to the front: every key is let go. */
   away: () => send(view, 'blur', {}),
+  /** The game is about to end: a browser says so to a page that closes. */
+  leave: () => send(view, 'pagehide', {}),
   /** The mouse got free without the game asking for it. */
   loose: () => (page.exitPointerLock as () => void)(),
 };

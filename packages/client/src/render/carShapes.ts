@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { CAR_ROOF } from '@ci/sim';
 import { Kit, type Axle } from './carKit';
 import { FOOTWELL, underCar } from './footwell';
+import { elsewhere } from './elsewhere';
 import { suvParts, suvRearDoor, SUV_REAR_DOOR, SUV_ROOF } from './suvShape';
 import { TRUCK_DOOR, truckDoor, truckParts } from './truckShape';
 
@@ -333,42 +334,56 @@ export type CarGeo = {
 };
 const cache = new Map<string, CarGeo>();
 
+/** As the Unity version makes it, where there is one. */
+function theirs(type: CarType, police: boolean): CarGeo | null {
+  const name = `${type}${police ? ' police' : ''}`;
+  const body = elsewhere.vehicle?.(`car ${name}`);
+  const door = body && elsewhere.vehicle!(`door ${name}`);
+  if (!door) return null;
+  const rear = type === 'patrolSuv' ? elsewhere.vehicle!('rear door patrolSuv')?.parts : undefined;
+  return { body: body.parts, axles: body.axles, door: door.parts, ...(rear && { rearDoor: rear }) };
+}
+function drawn(type: CarType, police: boolean): CarGeo {
+  const k = new Kit();
+  const truck = type === 'workTruck';
+  if (truck) truckParts(k);
+  else if (type === 'patrolSuv') suvParts(k);
+  else {
+    carParts(k, type, police);
+    k.put('paint', bodyGeo(type));
+  }
+  const hang = (kit: Kit, s: number, o: THREE.Vector3) =>
+    truck ? truckDoor(kit, s, o) : doorParts(kit, s, o, SPECS[type], police);
+  const at = doorPivot(type);
+  const body = k.build();
+  const d = new Kit();
+  hang(d, 1, V(0, 0, 0));
+  const door = d.build();
+  // The passenger-side front door sits fixed on the body: build it into the body set.
+  const k2 = new Kit();
+  hang(k2, -1, V(-at.x, at.y, at.z));
+  const fixed = k2.build();
+  // And the driver-side one, used when the car has no opening door.
+  const k3 = new Kit();
+  hang(k3, 1, V(at.x, at.y, at.z));
+  const fixedR = k3.build();
+  for (const [k4, g] of Object.entries(fixed)) body[`L:${k4}`] = g;
+  for (const [k4, g] of Object.entries(fixedR)) body[`R:${k4}`] = g;
+  const c: CarGeo = { body, door, axles: k.axles };
+  if (type === 'patrolSuv') {
+    const kr = new Kit();
+    suvRearDoor(kr, -1, V(0, 0, 0));
+    c.rearDoor = kr.build();
+  }
+  return c;
+}
+
 /** The merged geometry of a body type (shared by every car of it). */
 export function carGeometry(type: CarType, police: boolean): CarGeo {
   const key = `${type}:${police}`;
   let c = cache.get(key);
   if (!c) {
-    const k = new Kit();
-    const truck = type === 'workTruck';
-    if (truck) truckParts(k);
-    else if (type === 'patrolSuv') suvParts(k);
-    else {
-      carParts(k, type, police);
-      k.put('paint', bodyGeo(type));
-    }
-    const hang = (kit: Kit, s: number, o: THREE.Vector3) =>
-      truck ? truckDoor(kit, s, o) : doorParts(kit, s, o, SPECS[type], police);
-    const at = doorPivot(type);
-    const body = k.build();
-    const d = new Kit();
-    hang(d, 1, V(0, 0, 0));
-    const door = d.build();
-    // The passenger-side front door sits fixed on the body: build it into the body set.
-    const k2 = new Kit();
-    hang(k2, -1, V(-at.x, at.y, at.z));
-    const fixed = k2.build();
-    // And the driver-side one, used when the car has no opening door.
-    const k3 = new Kit();
-    hang(k3, 1, V(at.x, at.y, at.z));
-    const fixedR = k3.build();
-    for (const [k4, g] of Object.entries(fixed)) body[`L:${k4}`] = g;
-    for (const [k4, g] of Object.entries(fixedR)) body[`R:${k4}`] = g;
-    c = { body, door, axles: k.axles };
-    if (type === 'patrolSuv') {
-      const kr = new Kit();
-      suvRearDoor(kr, -1, V(0, 0, 0));
-      c.rearDoor = kr.build();
-    }
+    c = theirs(type, police) ?? drawn(type, police);
     cache.set(key, c);
   }
   return c;
