@@ -48,8 +48,14 @@
     take(0.02, `streaks-${i}`);
     take(0.5, `after-${i}`);
   }
-  then(1.2, () => (([stand, him, spot] = [[-1.6, 7.4], [-2.4, 6.6], [-2.4, 1.2, 6.6]]), press({ weapon: 4 }))); // prettier-ignore
-  then(0.8, () => press({ weapon: 4, aim: true, fire: true }));
+  // A fresh start: he has to be standing.
+  start({ mission: 'traffic-stop', seed: 7 });
+  then(1, () => {
+    [stand, him, spot] = [[-1, 9.6], [-1.7, 9], [-1.7, 1.35, 9]]; // prettier-ignore
+    w().officer.longGun = { id: 'shotgun', mag: 8, spare: 8 };
+    return press({ weapon: 4 });
+  });
+  then(1.6, () => press({ weapon: 4, aim: true, fire: true }));
   then(0.03, () => ((him = null), press({ weapon: 4, aim: true })));
   take(0.1, 'lens-1');
   take(1.5, 'lens-2');
