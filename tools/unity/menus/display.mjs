@@ -7,7 +7,10 @@ const CALLS = ['traffic-stop', 'bar-fight', 'gas-station-armed', 'domestic-3b'];
 /** What goes by the real clock, and so is never the same in two games: the glow around what you look at, and the key hints. */
 const STILL = { 'ci-settings-v1': { useOutlines: false, hints: false } };
 export async function display({ unity }, say, everybody, out) {
-  const [was, is] = await Promise.all([unity('old display', { stored: STILL }), unity('C# display', { stored: STILL })]);
+  const [was, is] = await Promise.all([
+    unity('old display', { stored: STILL }),
+    unity('C# display', { stored: STILL }),
+  ]);
   everybody.push(was, is);
   await is.ask('nativeHud()');
   const both = (code) => Promise.all([was.ask(code), is.ask(code)]);
