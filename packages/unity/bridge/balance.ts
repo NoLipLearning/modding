@@ -38,7 +38,15 @@ const SAME = 1e-4;
 type Told = { t: number; punch?: { who: string; side: number; oi: number }; yank?: number };
 let told: Told[] = [];
 /** Something loud: where, how loud (1: a shot), how far off it still makes people jump (m), who made it and who it hit. */
-type Bang = { t: number; x: number; z: number; k: number; far: number; by?: string; hit?: string | undefined };
+type Bang = {
+  t: number;
+  x: number;
+  z: number;
+  k: number;
+  far: number;
+  by?: string;
+  hit?: string | undefined;
+};
 let bangs: Bang[] = [];
 /** Used to it: people who carry a gun, or work beside them, only blink and duck their heads (share of it). */
 const TRAINED = 0.4;
@@ -60,7 +68,9 @@ function loud(w: World, e: World['events'][number]): Bang | null {
       return { t, x: e.from.x, z: e.from.z, k: 1, far: 26, by, hit };
     }
     case 'grab':
-      return e.phase === 'bang' ? { t, ...flat(spotOf(e.oi)), k: 1, far: 26, by: `officer:${e.oi ?? 0}` } : null;
+      return e.phase === 'bang'
+        ? { t, ...flat(spotOf(e.oi)), k: 1, far: 26, by: `officer:${e.oi ?? 0}` }
+        : null;
     case 'door': {
       const d = e.how === 'kick' || e.how === 'slam' ? w.level.doors?.find((x) => x.id === e.id) : undefined;
       return d ? { t, ...flat(d.hinge), k: e.how === 'kick' ? 0.8 : 0.5, far: 8 } : null;
@@ -104,7 +114,7 @@ function listen(w: World): void {
 
 type Spot = { x: number; z: number; yaw: number; pose?: readonly number[] };
 /** Where the film has somebody in one tick, or null: then the picture has to do. */
-function spot(w: World, f: Frame, who: string | undefined): Spot | null {
+export function spot(w: World, f: Frame, who: string | undefined): Spot | null {
   if (!who) return null;
   const n = who.startsWith('suspect:') ? Number(who.slice(8)) : -1;
   if (n >= 0) {
@@ -217,7 +227,8 @@ export function weigh(world: () => World | null): void {
       // Somebody on the ground, or folded over, has nowhere left to duck to.
       const upright = f.tased === undefined && now[20]! > 0.3 && Math.abs(posed) < 0.3;
       for (const e of bangs) {
-        if (e.t <= at + SAME || e.t > t + SAME || !upright || !name || name === e.by || name === e.hit) continue;
+        if (e.t <= at + SAME || e.t > t + SAME || !upright || !name || name === e.by || name === e.hit)
+          continue;
         const [dx, dz] = [now[0]! - e.x, now[1]! - e.z];
         const d = Math.hypot(dx, dz);
         const calm = name.startsWith('officer:') || name === HANDLER ? TRAINED : 1;

@@ -730,10 +730,15 @@ export function createPlay(d: PlayDeps) {
     const bandage = w.officer.wound?.bandage ?? 0;
     if (gest && (w.t - gest.t > gestureDur(gest.id) || w.t < gest.t)) gest = null;
     if (!own.alive || own.seated) gest = null;
+    const hauling =
+      own.alive && !own.seated ? holds.haul?.(w.officers.indexOf(w.officer), d.views.camera) : null;
     if (w.officer.cuffProg > 0) {
       next =
         holds.hands?.(w.officers.indexOf(w.officer), d.views.camera) ?? cuffLook(w.officer.cuffProg, w.t);
       doing = 'cuff';
+    } else if (hauling) {
+      next = armed ? hauling.filter((h) => h.side === 'L') : hauling;
+      doing = 'haul';
     } else if (bandage > 0) {
       next = bandageLook(bandage / BANDAGE_S, w.t);
       doing = 'bandage';
@@ -757,7 +762,8 @@ export function createPlay(d: PlayDeps) {
     }
     if (handsFrom) {
       // Somebody about to be cuffed can be right in front of the lens: hands are out of his face at once.
-      const k = (w.t - handsFrom.t) / (doing === 'cuff' && holds.hands ? 0.07 : HAND_OVER_S);
+      const k =
+        (w.t - handsFrom.t) / ((doing === 'cuff' && holds.hands) || doing === 'haul' ? 0.07 : HAND_OVER_S);
       if (k >= 1 || k < 0 || !own.alive) handsFrom = null;
       else next = blendHands(handsFrom.hands, next, k);
     }
@@ -1409,7 +1415,7 @@ export function createPlay(d: PlayDeps) {
       case 'pulled': {
         // Hauling a man out of a fight: your own arm goes out for him, and you hear him come.
         if (mine(e)) {
-          shoveAt = e.t;
+          if (!holds.haul) shoveAt = e.t;
           input.kick(0.03 * d.settings.camFx, 0);
         }
         sfx.thud(w.civilians.find((c) => c.id === e.id)?.pos ?? w.driver.pos);

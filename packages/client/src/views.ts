@@ -1041,7 +1041,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       } else if (e.type === 'hordeSpawn') wasHit.delete(e.id); // somebody new
       lifting.note(e, (i) => stood[i]);
       const a = actOf(e);
-      if (a) acts[a.oi] = a.act;
+      // With real hands on him (packages/unity/bridge/haul.ts) nobody only reaches out.
+      if (a && !(e.type === 'pulled' && holds.haul)) acts[a.oi] = a.act;
     },
     applyTeammates(f, recorded = false) {
       mates.forEach((h, i) => {
@@ -1171,6 +1172,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         h.carry.hold(c.phone || c.body ? undefined : c.hold);
         h.carry.wear(c.wear);
         h.setBareHead(!!c.wear?.includes('bareHead'));
+        const id = civDefs[i]?.id;
+        if (id) holds.bystander?.(id, h, f, !c.body);
       });
       if (level.sedanDoor) level.sedanDoor.rotation.y = drawnDoor(f.driver.doorAngle);
       (f.doors ?? []).forEach((a, i) => {

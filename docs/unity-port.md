@@ -396,6 +396,12 @@ is (`cuffProg`) and how it ends; the drawing in the browser stays as it was.
   yanks and the officer's pulls throw it about, and both bodies hang on it. The rules still say who is ahead (`world.grab.bar`) and who gets it. Worked out once
   a tick from the rules' own events: `packages/unity/test/tug.test.ts`. A taser is fought over the same way. In Unity: `tools/unity/stories/tug.js` with
   `{what:'gun'}` or `'taser'`; the `TUG` part of the `GRIP` line says what it cost.
+- **Pulling somebody out of a brawl** (`Assets/Scripts/Haul.cs`, same door; `bridge/haul.ts`): the officer's hands close on his arm and the two of them haul on it:
+  he throws himself back at the fight every second or so, the officer hauls him off again. For everybody the call lets you pull (`crew.pull`), in the player's own
+  view and in the partner's. The rules still say who has whom and where they go (`world.pull`). They put him up to 2.4 m off while an arm is 0.4 m, so a hand is on him
+  only within 1.2 m: an officer who stands still loses his grip half way, one who goes along keeps it. A chair or a cone in his near hand: he is taken above the elbow.
+  A drawn gun leaves only the left hand. Checks: `packages/unity/test/haul.test.ts`, `grip.dll check`. Film: `tools/unity/grip/film.mjs bar-fight --partner --js
+  "$(cat tools/unity/grip/scenes/pull.js)" --from 2.2 --for 3`. The `HAUL` part of the `GRIP` line says what it cost.
 - Things people only hold (phones, bottles, knives, long guns) stay in TypeScript: `grips.ts` already closes jointed fingers round each of them.
 - For the clipping pass over everything: the list at the end of "Weight" below.
 

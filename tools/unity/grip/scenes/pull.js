@@ -1,61 +1,28 @@
 /* global ci, console */
-// Unfinished: two officers each go for a man in the bar fight, for film.mjs (--partner --js). The grab does not take yet: w.pull stays empty.
+// Two officers each pull a man out of the bar fight (film.mjs --partner --js): the first goes along with his, the second stands
+// still. `__men` picks others; `__goes` 1 has the second go along instead (-1: nobody).
 let n = 0;
 const ids = globalThis.__men ?? ['driver', 'fisherman'];
 const pos = (w, id) => (id === 'driver' ? w.driver.pos : w.civilians.find((c) => c.id === id).pos);
-ci.crew((w) => {
-  n++;
-  const out = [];
-  const mid = pos(w, 'otherMan');
-  for (const oi of [0, 1]) {
-    const o = w.officers[oi];
-    const id = ids[oi];
-    const h = w.pull?.held?.[id];
-    const p = pos(w, id);
-    o.weapon = 0;
-    let it = false;
-    if (!h && n < 200) {
-      const a = oi ? -0.5 : 0.7;
-      const dx = p.x - mid.x,
-        dz = p.z - mid.z,
-        l = Math.hypot(dx, dz) || 1;
-      const ux = l > 0.3 ? dx / l : Math.sin(a),
-        uz = l > 0.3 ? dz / l : Math.cos(a);
-      if (n < 60) Object.assign(o.pos, { x: p.x + ux * 1.1, z: p.z + uz * 1.1 });
-      it = n >= 66 + oi * 24 && n % 20 < 4;
-    }
-    const yaw = Math.atan2(-(p.x - o.pos.x), -(p.z - o.pos.z));
-    o.yaw = yaw;
-    out.push({ yaw, pitch: -0.08, interact: it });
+ci.crew((w, oi) => {
+  if (!oi) n++;
+  const o = w.officers[oi];
+  const [mid, p] = [pos(w, 'otherMan'), pos(w, ids[oi])];
+  const held = w.pull?.held?.[ids[oi]];
+  o.weapon = globalThis.__armed ? 1 : 0;
+  if (n < 60) {
+    const [dx, dz] = [p.x - mid.x, p.z - mid.z];
+    const l = Math.hypot(dx, dz);
+    const [ux, uz] = l > 0.3 ? [dx / l, dz / l] : [0.64, 0.77];
+    Object.assign(o.pos, { x: p.x + ux * 1.05, z: p.z + uz * 1.05 });
   }
-  if (n % 30 === 0)
-    console.error(
-      n,
-      w.t.toFixed(1),
-      JSON.stringify(w.officers.map((o) => [o.ai ?? 0, o.away ?? 0])),
-      JSON.stringify(w.officers.map((o) => [o.pos.x.toFixed(2), o.pos.z.toFixed(2)])),
-      JSON.stringify(
-        Object.entries(w.pull?.held ?? {}).map(([k, h]) => [
-          k,
-          h.oi,
-          h.back,
-          pos(w, k).x.toFixed(2),
-          pos(w, k).z.toFixed(2),
-          h.at.x.toFixed(2),
-          h.at.z.toFixed(2),
-        ]),
-      ),
-      w.driver.brawl,
-      !!w.incident.crew?.pull,
-      !!w.horde,
-      w.officers.map((o) => o.alive),
-      w.driver.state,
-      JSON.stringify(ids.map((i) => [pos(w, i).x.toFixed(2), pos(w, i).z.toFixed(2)])),
-      w.pull,
-      w.events
-        .slice(-4)
-        .map((e) => e.type)
-        .join(),
-    );
-  return out;
+  const [dx, dz] = [p.x - o.pos.x, p.z - o.pos.z];
+  const d = Math.hypot(dx, dz);
+  if (held && oi === (globalThis.__goes ?? 0) && d > 1.05) {
+    o.pos.x += (dx / d) * Math.min(0.09, d - 1.05);
+    o.pos.z += (dz / d) * Math.min(0.09, d - 1.05);
+  }
+  if (!oi && n % 15 === 0)
+    console.error(w.t.toFixed(1), JSON.stringify(Object.keys(w.pull?.held ?? {})), JSON.stringify((globalThis.hauling?.() ?? []).map((m) => [m.id, m.oi, +m.out[0].toFixed(2), +m.both.toFixed(2), +m.off.toFixed(3)]))); // prettier-ignore
+  return { yaw: Math.atan2(-dx, -dz), pitch: -0.12, interact: !held && n >= 66 && n % 20 < 4 };
 });
