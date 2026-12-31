@@ -25,3 +25,4 @@ Copied as they are into C#. Eric decides whether to fix each one.
 | **Editor** | | |
 | `editor/mount.ts` | A failed save only says "Can't save: [" and nothing more | Only for whoever makes levels |
 | `editor/editor.ts` | Blocks without a color get a color that does not exist; dragging something back to its start leaves an empty undo step; an arrow key during a drag is lost; Ctrl+Z then Add during a drag crashes the next move | Only for whoever makes levels |
+| `bridge/ui/dom.ts` | In today's Unity version the plan cannot be clicked, dragged or zoomed: a canvas made by code gets no mouse there. The C# does what the browser game does | Only for whoever makes levels |

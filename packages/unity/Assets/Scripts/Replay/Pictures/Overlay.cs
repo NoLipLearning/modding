@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 using PaidLeave.Front;
+using static PaidLeave.Front.Draw;
+using static PaidLeave.Front.Scale;
 using static PaidLeave.Replay.FromHud;
 
 namespace PaidLeave.Replay
@@ -116,7 +118,7 @@ namespace PaidLeave.Replay
         public const string FaceObscured = "The driver's face has been obscured.";
 
         /// The drone's own display (`drawFpvHud` in hud/fpvHud.ts): the pen, the flight, the time, and whether it is played live.
-        public static Action<Pen, JToken, double, bool> DrawFpvHud;
+        public static Action<Pen, JToken, double, bool> DrawFpvHud = (ctx, f, t, play) => FpvHud.DrawFpvHud(ctx, FpvFacts.Read(PaidLeave.Front.Json.Parse(f.ToString(Newtonsoft.Json.Formatting.None))), t, play);
 
         static (double x, double y)? Project(OverlayState.Lens cam, V3 p)
         {
@@ -459,7 +461,7 @@ namespace PaidLeave.Replay
         static bool Camera(Pen ctx, OverlayState s)
         {
             if (s.fpv == null && s.orbit) return false;
-            if (s.fpv == null && (s.angle == "dash" || s.angle == "sec")) LowRes(ctx);
+            if (s.fpv == null && (s.angle == "dash" || s.angle == "sec")) FromHud.LowRes(ctx);
             var blurred = s.faceBlur && PixelateHead(ctx, s);
             if (s.fpv != null) DrawFpvHud(ctx, s.fpv, s.t, false);
             else if (s.angle == "dash") DrawDashcamOverlay(ctx, s.t, Now(s));

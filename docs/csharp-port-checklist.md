@@ -65,7 +65,8 @@ On `claude/project-thread-ev4um2`. **Needs Unity check**: nothing of this has ru
 
 - What is there: the video player with its buttons, clips and reels, every camera, the words and cards on the video, voices and tools in replays, photo mode, the online connection and voice chat, the microphone and voice commands, the level editor.
 - What has to come before it can run in a call: the rules in C# (`PaidLeave.Rules`; the small `FromRules*.cs` files go then), people and town drawn by C#, and the sound hooks.
-- Not started: `bridge/videoBar.ts`, the editor's panel on screen, the lobby texts of `bridge/net.ts`.
+- The editor's panel (`Planner/EditorPage.cs`) and the video's buttons (`Replay/Player/VideoBar.cs`) stand on the C# page. They show in Unity once that page has its window there, and stay off by default until Eric has seen them.
+- Not started: the lobby texts of `bridge/net.ts`. `bridge/videoBar.ts` is not needed any more once the C# page is on.
 - [Old faults, for Eric to decide](csharp-old-faults-replay-net.md) · [What is different on purpose](csharp-differences.md)
 
 ### M1 · measurement tool

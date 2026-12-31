@@ -66,5 +66,5 @@ static class Program
         values++;
         return JToken.DeepEquals(want, got) ? null : $"{at}: old {Short(want)}, C# {Short(got)}";
     }
-    static string Short(JToken t) { var s = t.ToString(Formatting.None); return s.Length > 90 ? s[..90] + "…" : s; }
+    static string Short(JToken t) { var s = t.ToString(Formatting.None); return s.Length > 90 && Environment.GetEnvironmentVariable("LONG") == null ? s[..90] + "…" : s; }
 }
