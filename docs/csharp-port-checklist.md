@@ -1,10 +1,15 @@
 # Paid Leave PD · C# port checklist
 
+### A2 · pellet trails and hit surfaces
+
+60 streak frames, six body types, seven cloth passes and 1,198 dent vertices compared. Ordinary panel bending is in HitSurfaces.cs. Needs Unity check and live hookup. Hold impacts for claude/unity-car-wheels, debris for claude/project-thread-ev4um2 and hit stars for claude/real-hits-and-sounds.
+
+- Next up is A3, town ambience.
+
 ### A1 · water buffers
 
 930 frames passed numeric comparisons. Needs Unity check for material edges, lens shading and live hookup. Airborne water remains on the existing Billows path pending Claude. No defaults changed.
 
-- Next up is A2, bullet impacts.
 
 ### Job 2 comparison reports
 
@@ -33,7 +38,7 @@ The three optional hosts share Game.cs. With no flags these three systems use th
 - Lint flagged the existing mutable declaration in raccoonRig.ts and reference directive in bridge/ui/body.ts. Preserve both. See the draft PR for suite results and outstanding checks.
 - Retain the three opt-ins until the comparisons and Eric's Editor review pass.
 
-Of **765 files**, **706 still need work or verification**. This includes 107 with partial C# evidence and 21 on hold. The other 59 need no direct C# port. These are source counts, not a percentage of effort. Bridge and client rows can describe different parts of one feature.
+Of **765 files**, **706 still need work or verification**. This includes 111 with partial C# evidence and 21 on hold. The other 59 need no direct C# port. These are source counts, not a percentage of effort. Bridge and client rows can describe different parts of one feature.
 
 ## How to resume
 
@@ -56,9 +61,9 @@ Of **765 files**, **706 still need work or verification**. This includes 107 wit
 | `packages/sim` | 237 | 207 | 21 | 0 | 0 | 5 | 4 |
 | `packages/shared` | 26 | 24 | 1 | 0 | 0 | 0 | 1 |
 | `packages/director` | 11 | 10 | 0 | 0 | 0 | 0 | 1 |
-| `packages/client` | 444 | 329 | 63 | 0 | 0 | 9 | 43 |
+| `packages/client` | 444 | 325 | 67 | 0 | 0 | 9 | 43 |
 | `packages/unity/bridge` | 47 | 8 | 22 | 0 | 0 | 7 | 10 |
-| **Total** | 765 | 578 | 107 | 0 | 0 | 21 | 59 |
+| **Total** | 765 | 574 | 111 | 0 | 0 | 21 | 59 |
 
 ## Job map
 
@@ -67,7 +72,7 @@ Each file has one primary job for counting. A11–A14 cover additional client wo
 | Job | Main work | Files | New | Partial | Match | Default | Hold | Skip |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | A1 | Water, hose cuts and lens drops | 6 | 1 | 4 | 0 | 0 | 1 | 0 |
-| A2 | Bullet strikes, debris, cloth, dents and glass | 12 | 7 | 4 | 0 | 0 | 1 | 0 |
+| A2 | Bullet strikes, debris, cloth, dents and glass | 12 | 3 | 8 | 0 | 0 | 1 | 0 |
 | A3 | Town ambience and listener hookup | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
 | A4 | Other sound, music, voices and lip tracks | 38 | 35 | 1 | 0 | 0 | 0 | 2 |
 | A5 | Fire, smoke and haze | 12 | 5 | 3 | 0 | 0 | 4 | 0 |
@@ -657,7 +662,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `carKit.ts` | A7 | not started | Hold shared work |
 | `carLivery.ts` | A7 | not started |  |
 | `carMotion.ts` | A7 | partly done | Cars.cs. Hold suspension and wheels |
-| `carPanes.ts` | A2 | not started |  |
+| `carPanes.ts` | A2 | partly done | CarPanes.cs centres and rewind. Mesh binding remains |
 | `carShapes.ts` | A7 | not started |  |
 | `carViews.ts` | A7 | partly done | Cars.cs. Hold suspension and wheels |
 | `carryKit.ts` | A6 | not started |  |
@@ -668,7 +673,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `civicKit.ts` | A7 | not started |  |
 | `civilianTrim.ts` | A6 | not started |  |
 | `clods.ts` | A7 | not started |  |
-| `clothHoles.ts` | A2 | not started |  |
+| `clothHoles.ts` | A2 | partly done | HitSurfaces.cs rest-space slots. Ray hits and shader remain |
 | `courtKit.ts` | A7 | not started |  |
 | `crashFx.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
 | `crashKit.ts` | A7 | not started |  |
@@ -676,7 +681,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `dashStuff.ts` | A7 | not started |  |
 | `dataCenterPlace.ts` | A7 | not started |  |
 | `dayLook.ts` | A7 | not started |  |
-| `dents.ts` | A2 | partly done | Crumple.cs covers some panels |
+| `dents.ts` | A2 | partly done | HitSurfaces.cs ordinary vertices and Crumple.cs large panels |
 | `diaperKit.ts` | A6 | not started |  |
 | `dogCarry.ts` | A12 | not started |  |
 | `dogDrool.ts` | A12 | not started |  |
@@ -775,8 +780,8 @@ Join each directory heading and filename for the repository path. A blank note m
 | `paperwork.ts` | A6 | not started |  |
 | `parkKit.ts` | A7 | not started |  |
 | `partKit.ts` | A7 | not started |  |
-| `pelletStreaks.ts` | A2 | not started |  |
-| `pellets.ts` | A2 | not started |  |
+| `pelletStreaks.ts` | A2 | partly done | PelletTrails.cs instance matrices |
+| `pellets.ts` | A2 | partly done | Pellet suspect selection. Event fan-out remains |
 | `personHands.ts` | A6 | not started |  |
 | `plazaKit.ts` | A7 | not started |  |
 | `plazaPlace.ts` | A7 | not started |  |
