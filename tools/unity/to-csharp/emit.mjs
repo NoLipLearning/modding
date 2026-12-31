@@ -32,6 +32,7 @@ const NUL = () => e('null', T.nul, P.pri, { nul: true });
 
 export const quote = (s) =>
   '"' +
+  // eslint-disable-next-line no-control-regex
   s.replace(/[\\"\x00-\x1f\u007f-\u009f\u2028\u2029]/g, (c) =>
     c === '\\' ? '\\\\' : c === '"' ? '\\"' : c === '\n' ? '\\n' : c === '\t' ? '\\t' : c === '\r' ? '\\r'
       : '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')) +
