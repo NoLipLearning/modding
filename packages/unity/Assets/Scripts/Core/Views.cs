@@ -1265,11 +1265,17 @@ namespace PaidLeave.Core
         }
 
         /// Just before a picture is drawn from `from`, once everybody stands where they are going to be.
-        public void BeforeDraw(PerspectiveCamera from) => underfoot.Draw(from);
+        static readonly System.Diagnostics.Stopwatch running = System.Diagnostics.Stopwatch.StartNew();
+        readonly Vector3 drawnFrom = new Vector3();
+        public void BeforeDraw(PerspectiveCamera from)
+        {
+            level.BeforeDraw(from.GetWorldPosition(drawnFrom), running.Elapsed.TotalMilliseconds);
+            underfoot.Draw(from);
+        }
 
         // ---- Small things ----
 
-        public void SceneProps(Incident incident, List<SimEvent> events, double t) => props.Apply(incident, events, t);
+        public void SceneProps(IIncident incident, List<SimEvent> events, double t) => props.Apply(incident, events, t);
         public void StripGhost(LayPreviewResult at) => strips.SetGhost(at?.a, at?.b);
         public void Flash(Vector3 at, int which, SimEvent shot = null) => flashes.Flash(at, which, shot);
         public void FlashUpdate(double dt) => flashes.Update(dt);
