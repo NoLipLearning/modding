@@ -763,10 +763,10 @@ Join each directory heading and filename for the repository path. A blank note m
 | `carInterior.ts` | A7 | not started |  |
 | `carKit.ts` | A7 | not started | Hold shared work |
 | `carLivery.ts` | A7 | not started |  |
-| `carMotion.ts` | A7 | partly done | Cars/Paint/CarMotion.cs, built. Needs comparing and Unity check |
+| `carMotion.ts` | A7 | partly done | Cars/Paint/CarMotion.cs, same as the browser, not connected. Needs Unity check |
 | `carPanes.ts` | A2 | partly done | CarPanes.cs centres and rewind. Mesh binding remains |
 | `carShapes.ts` | A7 | not started |  |
-| `carViews.ts` | A7 | partly done | Cars/Paint/MovingCars.cs and SprungCars.cs, built, not connected. Needs comparing and Unity check |
+| `carViews.ts` | A7 | partly done | Cars/Paint/MovingCars.cs and SprungCars.cs, same as the browser, not connected. Needs Unity check |
 | `carryKit.ts` | A6 | not started |  |
 | `casings.ts` | A2 | partly done | SmallEffects.cs |
 | `ceilings.ts` | A7 | not started |  |
@@ -780,7 +780,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `crashFx.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
 | `crashKit.ts` | A7 | not started |  |
 | `cuffKit.ts` | A6 | not started |  |
-| `dashStuff.ts` | A7 | partly done | Cars/Paint/CarMotion.cs, built. Needs comparing and Unity check |
+| `dashStuff.ts` | A7 | partly done | Cars/Paint/CarMotion.cs, same as the browser, not connected. Needs Unity check |
 | `dataCenterPlace.ts` | A7 | not started |  |
 | `dayLook.ts` | A7 | not started |  |
 | `dents.ts` | A2 | partly done | PanelDents, Crumple.cs and Cars/Paint/CarDents.cs. Needs Unity check |
@@ -913,7 +913,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `shopKit.ts` | A7 | not started |  |
 | `signKit.ts` | A7 | not started |  |
 | `skiMask.ts` | A6 | not started |  |
-| `skidMarks.ts` | A7 | partly done | Cars/Paint/SkidMarks.cs, built, not connected. Needs comparing and Unity check |
+| `skidMarks.ts` | A7 | partly done | Cars/Paint/SkidMarks.cs, same as the browser, not connected. Needs Unity check |
 | `skirt.ts` | A6 | not started |  |
 | `sky.ts` | A7 | not started |  |
 | `slumpKit.ts` | A6 | not started |  |

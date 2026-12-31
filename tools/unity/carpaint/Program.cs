@@ -66,7 +66,7 @@ static class Program
         var t = JObject.Parse(json);
         root.UpdateMatrixWorld(true);
         // Which of theirs is which of ours: the same thing shared by the same parts.
-        var (mats, geos, pics) = (new Dictionary<int, Material>(), new Dictionary<int, BufferGeometry>(), new Dictionary<int, Source>());
+        var (mats, geos, pics) = (new Dictionary<int, Material>(), new Dictionary<int, BufferGeometry>(), new Dictionary<int, PaidLeave.Three.Source>());
         bool First<T>(string what, Dictionary<int, T> all, int i, T x) where T : class
         {
             if (all.TryGetValue(i, out var had)) { if (had != x) Tell($"{what}: another one than before"); return false; }
@@ -233,13 +233,18 @@ static class Program
 
     static int Main(string[] args)
     {
-        if (args[0] == "drive") return Drive.Run();
+        if (args[0] == "drive") return Drive.Run() + Drive.Coop();
         using var js = new V8ScriptEngine();
         js.Execute("globalThis.hosts = {}; globalThis.host = { Log() {}, Bytes() { return null; } };");
         var hosts = (ScriptObject)js.Global.GetProperty("hosts");
         hosts.SetProperty("vehicles", new VehicleHost());
         hosts.SetProperty("Floats", new Func<object, int>(a => { lists.Add(((ITypedArray<float>)a).ToArray()); return lists.Count - 1; }));
         js.Execute(File.ReadAllText(args[0]));
+        if (args.Length > 1)
+        {
+            if (args[1] == "springs") { hosts.SetProperty("cars", new Cars()); hosts.SetProperty("crumple", new Crumple()); }
+            return Drive.Compare(js, lists, args[1] == "springs") > 0 ? 1 : 0;
+        }
         var n = 0;
         foreach (var said in All())
         {
