@@ -7,7 +7,7 @@
     <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../../packages/unity/Assets/Scripts/Items/*.cs;../../../packages/unity/Assets/Scripts/Sculpt/*.cs;../../../packages/unity/Assets/Scripts/Shapes/*.cs;../../../packages/unity/Assets/Scripts/Three/*.cs;../../../packages/unity/Assets/Scripts/Town/**/*.cs;../../../packages/unity/Assets/Scripts/People/*.cs;../../../packages/unity/Assets/Scripts/Side/*.cs" />
+    <Compile Include="../../../packages/unity/Assets/Scripts/Items/*.cs;../../../packages/unity/Assets/Scripts/Sculpt/*.cs;../../../packages/unity/Assets/Scripts/Shapes/*.cs;../../../packages/unity/Assets/Scripts/Three/*.cs;../../../packages/unity/Assets/Scripts/Town/**/*.cs;../../../packages/unity/Assets/Scripts/People/*.cs;../../../packages/unity/Assets/Scripts/Side/*.cs;../../../packages/unity/Assets/Scripts/HitSurfaces.cs;../../../packages/unity/Assets/Scripts/PelletTrails.cs;../../../packages/unity/Assets/Scripts/WaterGrid.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.ClearScript.V8" Version="7.5.1.1" />

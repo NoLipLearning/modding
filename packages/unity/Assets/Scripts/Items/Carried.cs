@@ -25,7 +25,8 @@ namespace PaidLeave.Items
         public const double H = Math.PI / 2;
 
         /// Things in a hand, standing on their base at the origin.
-        public static readonly Table<Func<Group>> HOLDS = new Table<Func<Group>>
+        /// (Its papers lie in the hand another way than the desk's.)
+        public static readonly Table<Func<Group>> HOLDS = new Table<Func<Group>>().With(Paperwork.PAPERWORK).With(new Table<Func<Group>>
         {
             /// A turned table leg, held by the thin end; the top is where it broke off.
             ["tableLeg"] = () =>
@@ -148,7 +149,9 @@ namespace PaidLeave.Items
                     .Tube(0x20304a, (0.008, 0.008, 0.13), (0, 0.02, 0))
                     .Tube(0xd8dce2, (0.008, 0.002, 0.02), (0, 0.095, 0))
                     .Build("hold:pen"),
-        };
+        })
+            .With(Oddball.ODDBALL_HOLDS).With(Brawl.BRAWL_HOLDS).With(Plaza.PLAZA_HOLDS).With(FireCrew.FIRE_HOLDS).With(Medic.MEDIC_HOLDS)
+            .With(Crash.CRASH_HOLDS).With(Pump.PUMP_HOLDS).With(Home.HOME_HOLDS).With(Diaper.DIAPER_HOLDS);
 
         /// Every name `hold` may use.
         public static readonly List<string> HOLD_KINDS = Js.Cat(HOLDS.Keys, ITEM_KINDS.Filter(k => k != "cuffs"));
@@ -503,7 +506,8 @@ namespace PaidLeave.Items
                     return g;
                 },
             },
-        };
+        }
+            .With(Brawl.BRAWL_WEARS).With(ThirdTime.THIRD_TIME_WEARS).With(Bank.DUFFEL_WEARS).With(Donut.DONUT_WEARS).With(Diaper.DIAPER_WEARS);
 
         /// Every name `wear` may use.
         /// Worn on a foot: part of the sculpted leg (anatomy.ts), so it fits, bends and bleeds like a shoe.

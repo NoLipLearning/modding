@@ -4,7 +4,7 @@
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, URL } from 'node:url';
 const ts = createRequire(import.meta.url)('typescript');
 const S = ts.SyntaxKind;
 const home = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -24,7 +24,11 @@ const KW = new Set('long in out base fixed params string double lock object ref 
 const ident = (s) => (KW.has(s) ? '@' + s : s);
 const line = (n) => sf.getLineAndCharacterOfPosition(n.getStart()).line + 1;
 const bad = (n, why) => (warn.push(`${file}:${n === sf ? '' : line(n)} ${why ?? S[n.kind]}: ${n === sf ? '' : n.getText().slice(0, 100).replace(/\s+/g, ' ')}`), n === sf ? 'object' : `/*? ${n.getText().replace(/\*\//g, '* /')} ?*/`); // prettier-ignore
-const wraps = (e) => ts.isParenthesizedExpression(e) || ts.isNonNullExpression(e) || ts.isAsExpression(e) || ts.isSatisfiesExpression(e);
+const wraps = (e) =>
+  ts.isParenthesizedExpression(e) ||
+  ts.isNonNullExpression(e) ||
+  ts.isAsExpression(e) ||
+  ts.isSatisfiesExpression(e);
 const strip = (e) => { while (e && wraps(e)) e = e.expression; return e; }; // prettier-ignore
 const intVars = new Set();
 const sym = (n) => ck.getSymbolAtLocation(n);
@@ -32,9 +36,12 @@ const realSym = (e) => { let s = sym(e); if (s && s.flags & ts.SymbolFlags.Alias
 const declOf = (e) => realSym(e)?.valueDeclaration;
 const typeOf = (e) => ck.getTypeAtLocation(e);
 const nn = (t) => ck.getNonNullableType(t);
-const isNum = (t) => !!(nn(t).flags & F.NumberLike) || (nn(t).isUnion() && nn(t).types.every((q) => q.flags & F.NumberLike));
-const isBool = (t) => !!(nn(t).flags & F.BooleanLike) || (nn(t).isUnion() && nn(t).types.every((q) => q.flags & F.BooleanLike));
-const isStr = (t) => !!(nn(t).flags & F.StringLike) || (nn(t).isUnion() && nn(t).types.every((q) => q.flags & F.StringLike));
+const isNum = (t) =>
+  !!(nn(t).flags & F.NumberLike) || (nn(t).isUnion() && nn(t).types.every((q) => q.flags & F.NumberLike));
+const isBool = (t) =>
+  !!(nn(t).flags & F.BooleanLike) || (nn(t).isUnion() && nn(t).types.every((q) => q.flags & F.BooleanLike));
+const isStr = (t) =>
+  !!(nn(t).flags & F.StringLike) || (nn(t).isUnion() && nn(t).types.every((q) => q.flags & F.StringLike));
 const canMiss = (t) => t.isUnion() && t.types.some((q) => q.flags & (F.Undefined | F.Null));
 const isHex = (e) => {
   e = strip(e);
@@ -57,7 +64,8 @@ const isInt = (e) => {
   if (ts.isPropertyAccessExpression(e)) return e.name.text === 'count' || e.name.text === 'length';
   return false;
 };
-const COLOR = /^(hex|dark|coat|web|ink|cloth|tint|w0|color|deep|c0|shell|trim|wool|red|rim|deepHex|light|pale)$/;
+const COLOR =
+  /^(hex|dark|coat|web|ink|cloth|tint|w0|color|deep|c0|shell|trim|wool|red|rim|deepHex|light|pale)$/;
 const COUNT = /^(i|j|n|seg|cols|rows|sides|cuts)$/;
 const isTHREE = (t) => { const d = (t.symbol?.declarations ?? [])[0]; return !!d && /@types\/three|three\/(src|examples)/.test(d.getSourceFile().fileName); }; // prettier-ignore
 /** Types with fields that C# has as a class by name. */
@@ -70,7 +78,15 @@ function csType(t, name = '', init) {
   if (isBool(t)) return 'bool';
   if (t.flags & F.Void) return 'void';
   if (s && NAMED[s]) return NAMED[s];
-  if (ck.isTupleType(t)) return '(' + ck.getTypeArguments(t).map((q) => csType(q)).join(', ') + ')';
+  if (ck.isTupleType(t))
+    return (
+      '(' +
+      ck
+        .getTypeArguments(t)
+        .map((q) => csType(q))
+        .join(', ') +
+      ')'
+    );
   if (ck.isArrayType(t)) return `List<${csType(ck.getTypeArguments(t)[0])}>`;
   if (isTHREE(t) || (t.isIntersection?.() && t.types.some(isTHREE))) { const q = isTHREE(t) ? t.symbol.name : t.types.find(isTHREE).symbol.name; return /Geometry$/.test(q) ? 'BufferGeometry' : q === 'Object3DEventMap' ? 'Object3D' : q === 'Vector3Like' ? 'Vector3' : q; } // prettier-ignore
   const sig = t.getCallSignatures();
@@ -85,7 +101,8 @@ const num = (e) => { const s = e.getText().replace(/_/g, ''); return /^0x/i.test
 const dbl = (e) => { const s = strip(e); return ts.isNumericLiteral(s) && isInt(s) ? num(s) + '.0' : x(e); }; // prettier-ignore
 const cond = (e) => {
   const s = strip(e);
-  if (ts.isBinaryExpression(s) && [S.AmpersandAmpersandToken, S.BarBarToken].includes(s.operatorToken.kind)) return x(e);
+  if (ts.isBinaryExpression(s) && [S.AmpersandAmpersandToken, S.BarBarToken].includes(s.operatorToken.kind))
+    return x(e);
   const t = typeOf(e);
   if (isBool(t)) return canMiss(t) ? `${x(e)} == true` : x(e);
   if (isNum(t)) return `${x(e)} ${canMiss(t) ? 'is { } and not 0' : '!= 0'}`;
@@ -105,7 +122,12 @@ const args = (l) =>
 const isTuple = (e) => { const c = ck.getContextualType(e); return !!c && ck.isTupleType(nn(c)); }; // prettier-ignore
 let ind = 0;
 const pad = () => '    '.repeat(ind);
-const dblLit = (q) => (isInt(q) && !isHex(q) ? (ts.isNumericLiteral(strip(q)) || ts.isPrefixUnaryExpression(strip(q)) ? x(q) + '.0' : x(q)) : x(q));
+const dblLit = (q) =>
+  isInt(q) && !isHex(q)
+    ? ts.isNumericLiteral(strip(q)) || ts.isPrefixUnaryExpression(strip(q))
+      ? x(q) + '.0'
+      : x(q)
+    : x(q);
 function arrOf(e) {
   e = strip(e);
   const el = e.elements.map(strip);
@@ -138,7 +160,8 @@ const topName = (e) => {
   const fn = d && (ts.isFunctionDeclaration(d) || (ts.isVariableDeclaration(d) && d.initializer && (ts.isArrowFunction(strip(d.initializer)) || ts.isFunctionExpression(strip(d.initializer))))); // prettier-ignore
   return fn ? up(e.text) : null;
 };
-const literalOf = (e, t) => { // an object with named fields
+const literalOf = (e, t) => {
+  // an object with named fields
   const T = csType(t);
   const cap = !/Options$|Material$/.test(T);
   return `new ${T.replace(/\?$/, '')} { ${e.properties.map((p) => {
@@ -151,32 +174,108 @@ const literalOf = (e, t) => { // an object with named fields
 };
 function x(e) {
   switch (e.kind) {
-    case S.NumericLiteral: return num(e);
-    case S.StringLiteral: case S.NoSubstitutionTemplateLiteral: return JSON.stringify(e.text);
-    case S.TemplateExpression: return '$"' + e.head.text + e.templateSpans.map((s) => `{${ts.isConditionalExpression(strip(s.expression)) ? `(${x(s.expression)})` : x(s.expression)}}${s.literal.text}`).join('') + '"';
-    case S.TrueKeyword: return 'true'; case S.FalseKeyword: return 'false'; case S.NullKeyword: return 'null'; case S.ThisKeyword: return 'this';
-    case S.ParenthesizedExpression: { const i = x(e.expression); return wraps(e.expression) && !ts.isAsExpression(e.expression) ? i : /^\([^()]*\)$/.test(i) ? i : `(${i})`; }
-    case S.NonNullExpression: case S.SatisfiesExpression: return x(e.expression);
-    case S.AsExpression: { const t = typeOf(e); if (e.type.getText() === 'const' || !isTHREE(t) || /Material$/.test(t.symbol.name)) return x(e.expression); const T = csType(t); return T === csType(typeOf(e.expression)) || T === 'BufferGeometry' ? x(e.expression) : `((${T})${x(e.expression)})`; }
+    case S.NumericLiteral:
+      return num(e);
+    case S.StringLiteral:
+    case S.NoSubstitutionTemplateLiteral:
+      return JSON.stringify(e.text);
+    case S.TemplateExpression:
+      return (
+        '$"' +
+        e.head.text +
+        e.templateSpans
+          .map(
+            (s) =>
+              `{${ts.isConditionalExpression(strip(s.expression)) ? `(${x(s.expression)})` : x(s.expression)}}${s.literal.text}`,
+          )
+          .join('') +
+        '"'
+      );
+    case S.TrueKeyword:
+      return 'true';
+    case S.FalseKeyword:
+      return 'false';
+    case S.NullKeyword:
+      return 'null';
+    case S.ThisKeyword:
+      return 'this';
+    case S.ParenthesizedExpression: {
+      const i = x(e.expression);
+      return wraps(e.expression) && !ts.isAsExpression(e.expression)
+        ? i
+        : /^\([^()]*\)$/.test(i)
+          ? i
+          : `(${i})`;
+    }
+    case S.NonNullExpression:
+    case S.SatisfiesExpression:
+      return x(e.expression);
+    case S.AsExpression: {
+      const t = typeOf(e);
+      if (e.type.getText() === 'const' || !isTHREE(t) || /Material$/.test(t.symbol.name))
+        return x(e.expression);
+      const T = csType(t);
+      return T === csType(typeOf(e.expression)) || T === 'BufferGeometry'
+        ? x(e.expression)
+        : `((${T})${x(e.expression)})`;
+    }
     case S.Identifier: {
       if (e.text === 'undefined') return 'null';
       if (e.text === 'Infinity') return 'double.PositiveInfinity';
       const o = outer(e);
       if (o) return o;
       const d = declOf(e);
-      if (d && !ts.isParameter(d)) { const n = topName(e); if (n) return n; }
+      if (d && !ts.isParameter(d)) {
+        const n = topName(e);
+        if (n) return n;
+      }
       return ident(e.text);
     }
-    case S.PrefixUnaryExpression: if (e.operator === S.ExclamationToken) { const c = cond(e.operand); return / (!= null)$/.test(c) && !/&&|\|\|/.test(c) ? c.replace(/!= null$/, '== null') : /^[\w.@]+$/.test(c) || /^\(.*\)$/.test(c) ? '!' + c : `!(${c})`; } return { [S.MinusToken]: '-', [S.PlusToken]: '+', [S.PlusPlusToken]: '++', [S.MinusMinusToken]: '--' }[e.operator] + x(e.operand);
-    case S.PostfixUnaryExpression: return x(e.operand) + (e.operator === S.PlusPlusToken ? '++' : '--');
-    case S.ConditionalExpression: return `${cond(e.condition)} ? ${x(e.whenTrue)} : ${x(e.whenFalse)}`;
+    case S.PrefixUnaryExpression:
+      if (e.operator === S.ExclamationToken) {
+        const c = cond(e.operand);
+        return / (!= null)$/.test(c) && !/&&|\|\|/.test(c)
+          ? c.replace(/!= null$/, '== null')
+          : /^[\w.@]+$/.test(c) || /^\(.*\)$/.test(c)
+            ? '!' + c
+            : `!(${c})`;
+      }
+      return (
+        { [S.MinusToken]: '-', [S.PlusToken]: '+', [S.PlusPlusToken]: '++', [S.MinusMinusToken]: '--' }[
+          e.operator
+        ] + x(e.operand)
+      );
+    case S.PostfixUnaryExpression:
+      return x(e.operand) + (e.operator === S.PlusPlusToken ? '++' : '--');
+    case S.ConditionalExpression:
+      return `${cond(e.condition)} ? ${x(e.whenTrue)} : ${x(e.whenFalse)}`;
     case S.BinaryExpression: {
-      const o = e.operatorToken.getText(), l = e.left, r = e.right;
-      if (o === '**') return ts.isNumericLiteral(strip(r)) && num(strip(r)) === '2' && ts.isIdentifier(strip(l)) ? `${x(l)} * ${x(l)}` : `Math.Pow(${x(l)}, ${x(r)})`;
-      if (o === '/') return isInt(l) && isInt(r) ? (ts.isNumericLiteral(strip(r)) ? `${x(l)} / ${dbl(r)}` : `(double)${x(l)} / ${x(r)}`) : `${x(l)} / ${x(r)}`;
-      if (o === '=' && ts.isArrayLiteralExpression(l)) return `(${l.elements.map(x).join(', ')}) = ${ts.isArrayLiteralExpression(strip(r)) ? `(${strip(r).elements.map(x).join(', ')})` : x(r)}`;
+      const o = e.operatorToken.getText(),
+        l = e.left,
+        r = e.right;
+      if (o === '**')
+        return ts.isNumericLiteral(strip(r)) && num(strip(r)) === '2' && ts.isIdentifier(strip(l))
+          ? `${x(l)} * ${x(l)}`
+          : `Math.Pow(${x(l)}, ${x(r)})`;
+      if (o === '/')
+        return isInt(l) && isInt(r)
+          ? ts.isNumericLiteral(strip(r))
+            ? `${x(l)} / ${dbl(r)}`
+            : `(double)${x(l)} / ${x(r)}`
+          : `${x(l)} / ${x(r)}`;
+      if (o === '=' && ts.isArrayLiteralExpression(l))
+        return `(${l.elements.map(x).join(', ')}) = ${ts.isArrayLiteralExpression(strip(r)) ? `(${strip(r).elements.map(x).join(', ')})` : x(r)}`;
       if (o === '=' && ts.isElementAccessExpression(l)) return `${x(l)} = ${x(r)}`;
-      if (o === '&&' || o === '||') return isBool(typeOf(e)) || ts.isIfStatement(e.parent) || ts.isPrefixUnaryExpression(e.parent) || ts.isConditionalExpression(e.parent) || (ts.isParenthesizedExpression(e.parent)) ? `${cond(l)} ${o} ${cond(r)}` : o === '||' && (isNum(typeOf(e)) || isStr(typeOf(e))) ? `Js.Or(${x(l)}, ${x(r)})` : bad(e, 'value of ' + o);
+      if (o === '&&' || o === '||')
+        return isBool(typeOf(e)) ||
+          ts.isIfStatement(e.parent) ||
+          ts.isPrefixUnaryExpression(e.parent) ||
+          ts.isConditionalExpression(e.parent) ||
+          ts.isParenthesizedExpression(e.parent)
+          ? `${cond(l)} ${o} ${cond(r)}`
+          : o === '||' && (isNum(typeOf(e)) || isStr(typeOf(e)))
+            ? `Js.Or(${x(l)}, ${x(r)})`
+            : bad(e, 'value of ' + o);
       if (o === '>>>') return `(int)((uint)${x(l)} >> ${x(r)})`;
       if (o === '??' && isNum(typeOf(e))) return `${x(l)} ?? ${x(r)}`;
       if (o === 'instanceof') return `${x(l)} is ${r.getText().replace('THREE.', '')}`;
@@ -184,83 +283,163 @@ function x(e) {
       return `${x(l)} ${{ '===': '==', '!==': '!=' }[o] ?? o} ${x(r)}`;
     }
     case S.ArrayLiteralExpression: {
-      if (isTuple(e)) return `(${e.elements.some(ts.isSpreadElement) ? args(e.elements) : e.elements.map(x).join(', ')})`;
+      if (isTuple(e))
+        return `(${e.elements.some(ts.isSpreadElement) ? args(e.elements) : e.elements.map(x).join(', ')})`;
       const c = ck.getContextualType(e);
-      if (e.elements.some(ts.isSpreadElement)) return `Js.Cat<${csType(ck.getTypeArguments(typeOf(e))[0])}>(${e.elements.map((q) => (ts.isSpreadElement(q) ? x(q.expression) : `new[] { ${x(q)} }`)).join(', ')})`;
+      if (e.elements.some(ts.isSpreadElement))
+        return `Js.Cat<${csType(ck.getTypeArguments(typeOf(e))[0])}>(${e.elements.map((q) => (ts.isSpreadElement(q) ? x(q.expression) : `new[] { ${x(q)} }`)).join(', ')})`;
       const p = e.parent;
-      if (c && ck.isArrayType(nn(c)) && !(ts.isElementAccessExpression(p) || ts.isForOfStatement(p))) return `new ${csType(nn(c))} { ${e.elements.map(x).join(', ')} }`.replace('{  }', '()').replace(/> \(\)$/, '>()');
+      if (c && ck.isArrayType(nn(c)) && !(ts.isElementAccessExpression(p) || ts.isForOfStatement(p)))
+        return `new ${csType(nn(c))} { ${e.elements.map(x).join(', ')} }`
+          .replace('{  }', '()')
+          .replace(/> \(\)$/, '>()');
       if (!e.elements.length && ck.isArrayType(typeOf(e))) return bad(e);
       return arrOf(e).s;
     }
     case S.ElementAccessExpression: {
-      const b = strip(e.expression), i = strip(e.argumentExpression), t = nn(typeOf(b));
+      const b = strip(e.expression),
+        i = strip(e.argumentExpression),
+        t = nn(typeOf(b));
       if (ck.isTupleType(t) && ts.isNumericLiteral(i)) return `${x(b)}.Item${+i.text + 1}`;
       if (!isNum(typeOf(i))) return `${x(b)}[${x(i)}]`;
       if (ck.isTupleType(t) && !ts.isArrayLiteralExpression(b)) return bad(e);
       return `${ts.isArrayLiteralExpression(b) ? arrOf(b).s : x(b)}[${isInt(i) ? x(i) : `(int)(${x(i)})`}]`;
     }
     case S.PropertyAccessExpression: {
-      const t = e.expression.getText(), n = e.name.text;
+      const t = e.expression.getText(),
+        n = e.name.text;
       if (t === 'Math') return n === 'PI' ? 'Math.PI' : bad(e);
-      if (t === 'THREE') return { DoubleSide: 'Side.Double', BackSide: 'Side.Back', FrontSide: 'Side.Front', AdditiveBlending: 'Blending.Additive', NormalBlending: 'Blending.Normal' }[n] ?? bad(e);
-      if (n === 'length') { const T = nn(typeOf(e.expression)); return `${x(e.expression)}.${ck.isArrayType(T) && !declOf(strip(e.expression)) ? 'Count' : isStr(T) || csType(T).endsWith('[]') || ARR.has(realSym(strip(e.expression))) ? 'Length' : 'Count'}`; }
+      if (t === 'THREE')
+        return (
+          {
+            DoubleSide: 'Side.Double',
+            BackSide: 'Side.Back',
+            FrontSide: 'Side.Front',
+            AdditiveBlending: 'Blending.Additive',
+            NormalBlending: 'Blending.Normal',
+          }[n] ?? bad(e)
+        );
+      if (n === 'length') {
+        const T = nn(typeOf(e.expression));
+        return `${x(e.expression)}.${ck.isArrayType(T) && !declOf(strip(e.expression)) ? 'Count' : isStr(T) || csType(T).endsWith('[]') || ARR.has(realSym(strip(e.expression))) ? 'Length' : 'Count'}`;
+      }
       const q = e.questionDotToken ? '?' : '';
       if (t.startsWith('THREE.MathUtils')) return bad(e);
       return `${x(e.expression)}${q}.${isFn(e) && !/^(onBeforeRender|update|make|hold)$/.test(n) ? up(n) : ident(n)}`;
     }
     case S.NewExpression: {
-      const n = e.expression.getText().replace('THREE.', ''), a = e.arguments ?? [];
+      const n = e.expression.getText().replace('THREE.', ''),
+        a = e.arguments ?? [];
       if (n === 'Map' || n === 'Set') return `new ${csType(typeOf(e))}()`;
       if (n === 'Float32Array') return `new float[${x(a[0])}]`;
-      if (/Material$/.test(n)) return `new ${n} ${a.length && ts.isObjectLiteralExpression(strip(a[0])) ? literalOf(strip(a[0]), typeOf(e)).replace(/^new \w+ /, '') : a.length ? bad(a[0]) : '{ }'}`;
-      if (n === 'ExtrudeGeometry') { const o = strip(a[1]); return `new ExtrudeGeometry(${x(a[0])}, new ExtrudeOptions ${o && ts.isObjectLiteralExpression(o) ? `{ ${o.properties.map((p) => (ts.isPropertyAssignment(p) ? `${p.name.text} = ${x(p.initializer)}` : p.name ? p.name.text + ' = ' + p.name.text : bad(p))).join(', ')} }` : bad(e)})`; }
+      if (/Material$/.test(n))
+        return `new ${n} ${a.length && ts.isObjectLiteralExpression(strip(a[0])) ? literalOf(strip(a[0]), typeOf(e)).replace(/^new \w+ /, '') : a.length ? bad(a[0]) : '{ }'}`;
+      if (n === 'ExtrudeGeometry') {
+        const o = strip(a[1]);
+        return `new ExtrudeGeometry(${x(a[0])}, new ExtrudeOptions ${o && ts.isObjectLiteralExpression(o) ? `{ ${o.properties.map((p) => (ts.isPropertyAssignment(p) ? `${p.name.text} = ${x(p.initializer)}` : p.name ? p.name.text + ' = ' + p.name.text : bad(p))).join(', ')} }` : bad(e)})`;
+      }
       return `new ${{ PartKit: 'PartKit', Parts: 'Parts' }[n] ?? n}(${args(a)})`;
     }
-    case S.CallExpression: return call(e);
-    case S.ArrowFunction: case S.FunctionExpression: return lambda(e);
-    case S.ObjectLiteralExpression: { const c = ck.getContextualType(e); if (c && !c.isUnion?.()) { const n = c.aliasSymbol?.name ?? c.symbol?.name; if (n && n !== '__type' && n !== '__object') return literalOf(e, c); } if (c && canMiss(c)) { const q = nn(c), n = q.aliasSymbol?.name ?? q.symbol?.name; if (n && n !== '__type') return literalOf(e, q); } return bad(e); }
+    case S.CallExpression:
+      return call(e);
+    case S.ArrowFunction:
+    case S.FunctionExpression:
+      return lambda(e);
+    case S.ObjectLiteralExpression: {
+      const c = ck.getContextualType(e);
+      if (c && !c.isUnion?.()) {
+        const n = c.aliasSymbol?.name ?? c.symbol?.name;
+        if (n && n !== '__type' && n !== '__object') return literalOf(e, c);
+      }
+      if (c && canMiss(c)) {
+        const q = nn(c),
+          n = q.aliasSymbol?.name ?? q.symbol?.name;
+        if (n && n !== '__type') return literalOf(e, q);
+      }
+      return bad(e);
+    }
   }
   return bad(e);
 }
 const ARR = new Set();
 const chainNL = (e) => src.slice(e.expression.expression.end, e.expression.name.getStart()).includes('\n');
 const SMALL = { castShadow: 1 };
-void DEF; void SMALL;
+void DEF;
+void SMALL;
 function call(e) {
-  const f = e.expression, a = e.arguments;
+  const f = e.expression,
+    a = e.arguments;
   if (ts.isPropertyAccessExpression(f)) {
-    const o = f.expression.getText(), n = f.name.text;
+    const o = f.expression.getText(),
+      n = f.name.text;
     if (o === 'Math') {
       if (n === 'hypot') return `Js.Hypot(${args(a)})`;
       if (n === 'round') return `Math.Floor(${x(a[0])} + 0.5)`;
       if (n === 'floor' || n === 'ceil') return `Math.${n === 'ceil' ? 'Ceiling' : 'Floor'}(${x(a[0])})`;
-      if ((n === 'max' || n === 'min') && a.length > 2) return a.slice(1).reduce((s, q) => `${s}, ${x(q)}`, `Js.${up(n)}(${x(a[0])}`) + ')';
+      if ((n === 'max' || n === 'min') && a.length > 2)
+        return a.slice(1).reduce((s, q) => `${s}, ${x(q)}`, `Js.${up(n)}(${x(a[0])}`) + ')';
       return `Math.${up(n)}(${args(a)})`;
     }
-    if (o === 'THREE.MathUtils') return n === 'clamp' ? `Math.Max(${x(a[1])}, Math.Min(${x(a[2])}, ${x(a[0])}))` : n === 'smoothstep' ? `Smooth(${args(a)})` : bad(e);
-    if (o === 'Array' && n === 'from' && a.length === 2) { const l = strip(a[0]); if (ts.isObjectLiteralExpression(l)) return `Js.From(${x(l.properties[0].initializer)}, ${lambda(a[1])})`; }
+    if (o === 'THREE.MathUtils')
+      return n === 'clamp'
+        ? `Math.Max(${x(a[1])}, Math.Min(${x(a[2])}, ${x(a[0])}))`
+        : n === 'smoothstep'
+          ? `Smooth(${args(a)})`
+          : bad(e);
+    if (o === 'Array' && n === 'from' && a.length === 2) {
+      const l = strip(a[0]);
+      if (ts.isObjectLiteralExpression(l))
+        return `Js.From(${x(l.properties[0].initializer)}, ${lambda(a[1])})`;
+    }
     if (o === 'Object' && n === 'keys') return `Js.Keys(${x(a[0])})`;
     if (o === 'Object' && n === 'values') return `Js.Values(${x(a[0])})`;
     if (o === 'Array' || o === 'Object') return bad(e);
     const NL = chainNL(e);
     let com = '';
-    if (NL) { const m = (src.slice(f.expression.end, f.name.getStart()).match(/\/\/[^\n]*/g) ?? []).filter((q) => !/prettier/.test(q)); com = m.map((q) => `\n${pad()}    ${q}`).join(''); }
-    const b = x(f.expression), T = nn(typeOf(f.expression));
-    const list = ck.isArrayType(T) || ck.isTupleType(T), map = T.symbol?.name === 'Map';
+    if (NL) {
+      const m = (src.slice(f.expression.end, f.name.getStart()).match(/\/\/[^\n]*/g) ?? []).filter(
+        (q) => !/prettier/.test(q),
+      );
+      com = m.map((q) => `\n${pad()}    ${q}`).join('');
+    }
+    const b = x(f.expression),
+      T = nn(typeOf(f.expression));
+    const list = ck.isArrayType(T) || ck.isTupleType(T),
+      map = T.symbol?.name === 'Map';
     let nm = up(n);
     if (list) {
-      if (n === 'push') return a.length === 1 && !ts.isSpreadElement(a[0]) ? `${b}.Add(${x(a[0])})` : a.length === 1 ? `${b}.AddRange(${x(a[0].expression)})` : `${b}.AddRange(${arrOf({ kind: S.ArrayLiteralExpression, elements: a }).s})`;
-      if (n === 'forEach' && ts.isArrowFunction(a[0]) && a[0].parameters.length === 1 && !ts.isStatement(e.parent.parent)) nm = 'ForEach';
+      if (n === 'push')
+        return a.length === 1 && !ts.isSpreadElement(a[0])
+          ? `${b}.Add(${x(a[0])})`
+          : a.length === 1
+            ? `${b}.AddRange(${x(a[0].expression)})`
+            : `${b}.AddRange(${arrOf({ kind: S.ArrayLiteralExpression, elements: a }).s})`;
+      if (
+        n === 'forEach' &&
+        ts.isArrowFunction(a[0]) &&
+        a[0].parameters.length === 1 &&
+        !ts.isStatement(e.parent.parent)
+      )
+        nm = 'ForEach';
       if (n === 'includes') nm = 'Has';
       if (n === 'map') nm = 'Map';
-      if (n === 'some') nm = 'Some'; if (n === 'every') nm = 'Every'; if (n === 'find') nm = 'Find'; if (n === 'filter') nm = 'Filter';
+      if (n === 'some') nm = 'Some';
+      if (n === 'every') nm = 'Every';
+      if (n === 'find') nm = 'Find';
+      if (n === 'filter') nm = 'Filter';
       if (['reduce', 'sort'].includes(n)) return bad(e);
     }
-    if (map) {  }
     const q = f.questionDotToken ? '?' : '';
-    if (n === 'set' && ts.isIdentifier(strip(f.expression)) === false && /\.color$|\.emissive$/.test(o)) nm = 'Set';
+    if (n === 'set' && ts.isIdentifier(strip(f.expression)) === false && /\.color$|\.emissive$/.test(o))
+      nm = 'Set';
     const s = `${b}${com}${NL ? `\n${pad()}    ` : ''}${q}.${nm}(${args(a)})`;
-    if ((n === 'add' || n === 'clone' || n === 'remove') && isTHREE(T) && !ts.isExpressionStatement(e.parent) && ['Group', 'Mesh'].includes(csType(T))) return `((${csType(T)})${s})`;
+    if (
+      (n === 'add' || n === 'clone' || n === 'remove') &&
+      isTHREE(T) &&
+      !ts.isExpressionStatement(e.parent) &&
+      ['Group', 'Mesh'].includes(csType(T))
+    )
+      return `((${csType(T)})${s})`;
     return s;
   }
   if (ts.isIdentifier(f)) {
@@ -272,7 +451,13 @@ function call(e) {
   }
   return bad(e);
 }
-const unpack = (ps) => ps.filter((p) => ts.isArrayBindingPattern(p.name)).map((p) => `var (${p.name.elements.map((q) => (ts.isOmittedExpression(q) ? '_' : ident(q.name.text))).join(', ')}) = t${ps.indexOf(p)};`);
+const unpack = (ps) =>
+  ps
+    .filter((p) => ts.isArrayBindingPattern(p.name))
+    .map(
+      (p) =>
+        `var (${p.name.elements.map((q) => (ts.isOmittedExpression(q) ? '_' : ident(q.name.text))).join(', ')}) = t${ps.indexOf(p)};`,
+    );
 const params = (ps) =>
   ps.map((p, k) => {
     const init = p.initializer, nm = ts.isIdentifier(p.name) ? p.name.text : 't' + k;
@@ -286,10 +471,18 @@ const params = (ps) =>
   }).join(', '); // prettier-ignore
 function lambda(fn) {
   const nms = fn.parameters.map((p, i) => (ts.isIdentifier(p.name) ? ident(p.name.text) : 't' + i));
-  for (const p of fn.parameters) if (ts.isIdentifier(p.name) && isNum(typeOf(p)) && ['i', 'j'].includes(p.name.text)) intVars.add(sym(p.name));
-  const h = `${nms.length === 1 ? nms[0] : `(${nms.join(', ')})`} => `, u = unpack(fn.parameters);
+  for (const p of fn.parameters)
+    if (ts.isIdentifier(p.name) && isNum(typeOf(p)) && ['i', 'j'].includes(p.name.text))
+      intVars.add(sym(p.name));
+  const h = `${nms.length === 1 ? nms[0] : `(${nms.join(', ')})`} => `,
+    u = unpack(fn.parameters);
   if (ts.isBlock(fn.body)) return h.trimEnd() + '\n' + block(fn.body, u);
-  if (u.length) { ind++; const s = `${h.trimEnd()}\n${pad().slice(4)}{\n${pad()}${u.join(' ')}\n${pad()}return ${x(fn.body)};\n${pad().slice(4)}}`; ind--; return s; }
+  if (u.length) {
+    ind++;
+    const s = `${h.trimEnd()}\n${pad().slice(4)}{\n${pad()}${u.join(' ')}\n${pad()}return ${x(fn.body)};\n${pad().slice(4)}}`;
+    ind--;
+    return s;
+  }
   return h + x(fn.body);
 }
 function block(b, first = []) {
@@ -311,12 +504,17 @@ function varDecl(d) {
     if (ts.isArrayLiteralExpression(i)) {
       const hx = i.elements.map((q) => isHex(q));
       names.forEach((n, k) => hx[k] && n && intVars.add(sym(n)));
-      if (i.elements.every((q) => isNum(typeOf(q)))) return `${hx.every(Boolean) ? 'int' : 'double'} ${names.map((n, k) => `${ident(n.text)} = ${x(i.elements[k])}`).join(', ')};`;
+      if (i.elements.every((q) => isNum(typeOf(q))))
+        return `${hx.every(Boolean) ? 'int' : 'double'} ${names.map((n, k) => `${ident(n.text)} = ${x(i.elements[k])}`).join(', ')};`;
       return names.map((n, k) => `var ${ident(n.text)} = ${x(i.elements[k])};`).join(' ');
     }
     return `var (${names.map((n) => (n ? ident(n.text) : '_')).join(', ')}) = ${x(i)};`;
   }
-  if (ts.isObjectBindingPattern(d.name)) { if (ts.isIdentifier(i) || ts.isPropertyAccessExpression(i)) return `var (${d.name.elements.map((q) => ident(q.name.text)).join(', ')}) = (${d.name.elements.map((q) => `${x(i)}.${ident((q.propertyName ?? q.name).text)}`).join(', ')});`; return bad(d); }
+  if (ts.isObjectBindingPattern(d.name)) {
+    if (ts.isIdentifier(i) || ts.isPropertyAccessExpression(i))
+      return `var (${d.name.elements.map((q) => ident(q.name.text)).join(', ')}) = (${d.name.elements.map((q) => `${x(i)}.${ident((q.propertyName ?? q.name).text)}`).join(', ')});`;
+    return bad(d);
+  }
   const n = d.name.text;
   if (i && (ts.isArrowFunction(i) || ts.isFunctionExpression(i))) return func(up(n), i, '');
   const t = typeOf(d.name);
@@ -327,18 +525,22 @@ function varDecl(d) {
   }
   if (i && ts.isArrayLiteralExpression(i) && i.elements.length) {
     if (ck.isTupleType(nn(t))) return `${csType(nn(t))} ${ident(n)} = (${i.elements.map(x).join(', ')});`;
-    const A = arrOf(i); ARR.add(sym(d.name));
+    const A = arrOf(i);
+    ARR.add(sym(d.name));
     return `var ${ident(n)} = ${A.s};`;
   }
   if (i && ts.isArrayLiteralExpression(i)) return `var ${ident(n)} = new ${csType(t)}();`;
   if (!i) return `${csType(t)} ${ident(n)}${canMiss(t) ? ' = null' : ''};`;
-  if (!konst && /^(BufferGeometry|Group|Object3D|Material|Vector3)$/.test(csType(t))) return `${csType(t)} ${ident(n)} = ${x(i)};`;
+  if (!konst && /^(BufferGeometry|Group|Object3D|Material|Vector3)$/.test(csType(t)))
+    return `${csType(t)} ${ident(n)} = ${x(i)};`;
   if (i.kind === S.NullKeyword) return `${csType(t)} ${ident(n)} = null;`;
   return `var ${ident(n)} = ${x(i)};`;
 }
 const retType = (fn) => { const t = ck.getReturnTypeOfSignature(ck.getSignatureFromDeclaration(fn)); return csType(t); }; // prettier-ignore
 function func(name, fn, mod) {
-  const ps = params(fn.parameters), u = unpack(fn.parameters), T = retType(fn);
+  const ps = params(fn.parameters),
+    u = unpack(fn.parameters),
+    T = retType(fn);
   if (ts.isBlock(fn.body)) return `${mod}${T} ${name}(${ps})\n${block(fn.body, u)}`;
   ind++;
   const s = u.length ? `${mod}${T} ${name}(${ps})\n${pad().slice(4)}{\n${pad()}${u.join(' ')}\n${pad()}${T === 'void' ? '' : 'return '}${x(fn.body)};\n${pad().slice(4)}}` : `${mod}${T} ${name}(${ps}) =>\n${pad()}${x(fn.body)};`; // prettier-ignore
@@ -346,43 +548,94 @@ function func(name, fn, mod) {
   return s.replace(/ =>\n\s+(?=[^\n]{1,90}$)/, ' => ');
 }
 function stmt(s) {
-  const c = comments(s), p = pad();
+  const c = comments(s),
+    p = pad();
   switch (s.kind) {
-    case S.VariableStatement: return c + s.declarationList.declarations.map((d) => p + varDecl(d) + '\n').join('');
+    case S.VariableStatement:
+      return c + s.declarationList.declarations.map((d) => p + varDecl(d) + '\n').join('');
     case S.ExpressionStatement: {
       const e = strip(s.expression);
       // A list walked with its counter.
-      if (ts.isCallExpression(e) && ts.isPropertyAccessExpression(e.expression) && e.expression.name.text === 'forEach' && ts.isArrowFunction(e.arguments[0]) && ck.isArrayType(nn(typeOf(e.expression.expression)))) {
-        const fn = e.arguments[0], [a, i] = fn.parameters, l = x(e.expression.expression);
-        const nm = ts.isIdentifier(a.name) ? ident(a.name.text) : `(${a.name.elements?.map((q) => ident(q.name.text)).join(', ')})`;
+      if (
+        ts.isCallExpression(e) &&
+        ts.isPropertyAccessExpression(e.expression) &&
+        e.expression.name.text === 'forEach' &&
+        ts.isArrowFunction(e.arguments[0]) &&
+        ck.isArrayType(nn(typeOf(e.expression.expression)))
+      ) {
+        const fn = e.arguments[0],
+          [a, i] = fn.parameters,
+          l = x(e.expression.expression);
+        const nm = ts.isIdentifier(a.name)
+          ? ident(a.name.text)
+          : `(${a.name.elements?.map((q) => ident(q.name.text)).join(', ')})`;
         if (i) intVars.add(sym(i.name));
-        const inner = ts.isBlock(fn.body) ? fn.body.statements.map((q) => { ind++; const r = stmt(q); ind--; return r; }).join('') : `${p}    ${x(fn.body)};\n`;
-        if (i) { const k = i.name.text; return `${c}${p}for (var ${k} = 0; ${k} < ${l}.${ARR.has(realSym(strip(e.expression.expression))) ? 'Length' : 'Count'}; ${k}++)\n${p}{\n${p}    var ${nm} = ${l}[${k}];\n${inner}${p}}\n`; }
+        const inner = ts.isBlock(fn.body)
+          ? fn.body.statements
+              .map((q) => {
+                ind++;
+                const r = stmt(q);
+                ind--;
+                return r;
+              })
+              .join('')
+          : `${p}    ${x(fn.body)};\n`;
+        if (i) {
+          const k = i.name.text;
+          return `${c}${p}for (var ${k} = 0; ${k} < ${l}.${ARR.has(realSym(strip(e.expression.expression))) ? 'Length' : 'Count'}; ${k}++)\n${p}{\n${p}    var ${nm} = ${l}[${k}];\n${inner}${p}}\n`;
+        }
         return `${c}${p}foreach (var ${nm} in ${l})\n${p}{\n${inner}${p}}\n`;
       }
-      if (ts.isBinaryExpression(e) && e.operatorToken.kind === S.AmpersandAmpersandToken) return `${c}${p}if (${cond(e.left)}) ${x(e.right)};\n`;
+      if (ts.isBinaryExpression(e) && e.operatorToken.kind === S.AmpersandAmpersandToken)
+        return `${c}${p}if (${cond(e.left)}) ${x(e.right)};\n`;
       return c + p + x(e) + ';\n';
     }
     case S.ReturnStatement: {
       const e = s.expression && strip(s.expression);
-      if (e && ts.isObjectLiteralExpression(e)) { const t = ck.getContextualType(e); const n = t?.aliasSymbol?.name ?? t?.symbol?.name; if (!n || /^__/.test(n)) return c + p + `return (${e.properties.map((q) => (ts.isPropertyAssignment(q) ? x(q.initializer) : q.name ? ident(q.name.text) : bad(q))).join(', ')});\n`; }
+      if (e && ts.isObjectLiteralExpression(e)) {
+        const t = ck.getContextualType(e);
+        const n = t?.aliasSymbol?.name ?? t?.symbol?.name;
+        if (!n || /^__/.test(n))
+          return (
+            c +
+            p +
+            `return (${e.properties.map((q) => (ts.isPropertyAssignment(q) ? x(q.initializer) : q.name ? ident(q.name.text) : bad(q))).join(', ')});\n`
+          );
+      }
       return c + p + (e ? `return ${x(e)};` : 'return;') + '\n';
     }
     case S.IfStatement: return c + p + `if (${cond(s.expression)})\n` + body(s.thenStatement) + (s.elseStatement ? p + (ts.isIfStatement(s.elseStatement) ? 'else ' + stmt(s.elseStatement).trimStart() : 'else\n' + body(s.elseStatement)) : ''); // prettier-ignore
-    case S.ContinueStatement: return p + 'continue;\n';
-    case S.BreakStatement: return p + 'break;\n';
-    case S.EmptyStatement: return '';
-    case S.Block: return c + block(s) + '\n';
-    case S.WhileStatement: return c + p + `while (${cond(s.expression)})\n` + body(s.statement);
+    case S.ContinueStatement:
+      return p + 'continue;\n';
+    case S.BreakStatement:
+      return p + 'break;\n';
+    case S.EmptyStatement:
+      return '';
+    case S.Block:
+      return c + block(s) + '\n';
+    case S.WhileStatement:
+      return c + p + `while (${cond(s.expression)})\n` + body(s.statement);
     case S.SwitchStatement: {
       let o = c + p + `switch (${x(s.expression)})\n${p}{\n`;
       ind++;
       for (const q of s.caseBlock.clauses) {
         o += comments(q) + pad() + (ts.isDefaultClause(q) ? 'default:' : `case ${x(q.expression)}:`) + '\n';
         ind++;
-        const st = q.statements.length === 1 && ts.isBlock(q.statements[0]) ? q.statements[0].statements : q.statements;
+        const st =
+          q.statements.length === 1 && ts.isBlock(q.statements[0])
+            ? q.statements[0].statements
+            : q.statements;
         const decl = st.some(ts.isVariableStatement);
-        if (st.length) { if (decl) { o += pad().slice(4) + '{\n'; } o += st.map(stmt).join(''); const l = st[st.length - 1]; if (![S.BreakStatement, S.ReturnStatement, S.ContinueStatement].includes(l.kind)) o += pad() + 'break;\n'; if (decl) o += pad().slice(4) + '}\n'; }
+        if (st.length) {
+          if (decl) {
+            o += pad().slice(4) + '{\n';
+          }
+          o += st.map(stmt).join('');
+          const l = st[st.length - 1];
+          if (![S.BreakStatement, S.ReturnStatement, S.ContinueStatement].includes(l.kind))
+            o += pad() + 'break;\n';
+          if (decl) o += pad().slice(4) + '}\n';
+        }
         ind--;
       }
       ind--;
@@ -396,17 +649,20 @@ function stmt(s) {
       return c + p + `for (${int && d.length === 1 ? 'var' : int ? 'int' : 'double'} ${d.map((q) => `${ident(q.name.text)} = ${x(q.initializer)}`).join(', ')}; ${x(s.condition)}; ${x(s.incrementor)})\n` + body(s.statement); // prettier-ignore
     }
     case S.ForOfStatement: {
-      const d = s.initializer.declarations[0], ex = strip(s.expression);
+      const d = s.initializer.declarations[0],
+        ex = strip(s.expression);
       const nm = ts.isArrayBindingPattern(d.name) ? (d.name.elements.length === 1 ? ident(d.name.elements[0].name.text) : `(${d.name.elements.map((q) => (ts.isOmittedExpression(q) ? '_' : ident(q.name.text))).join(', ')})`) : ts.isIdentifier(d.name) ? ident(d.name.text) : bad(d); // prettier-ignore
       if (ts.isArrayLiteralExpression(ex) && !ex.elements.some(ts.isSpreadElement)) {
         const A = arrOf(ex);
-        if (ts.isArrayBindingPattern(d.name)) d.name.elements.forEach((q, i) => A.t?.[i] === 'int' && q.name && intVars.add(sym(q.name)));
+        if (ts.isArrayBindingPattern(d.name))
+          d.name.elements.forEach((q, i) => A.t?.[i] === 'int' && q.name && intVars.add(sym(q.name)));
         else if (A.int) intVars.add(sym(d.name));
         return c + p + `foreach (var ${nm} in ${A.s})\n` + body(s.statement);
       }
       return c + p + `foreach (var ${nm} in ${x(ex)})\n` + body(s.statement);
     }
-    case S.FunctionDeclaration: return c + p + func(up(s.name.text), s, '') + '\n';
+    case S.FunctionDeclaration:
+      return c + p + func(up(s.name.text), s, '') + '\n';
   }
   return c + p + bad(s) + '\n';
 }
@@ -414,7 +670,8 @@ function stmt(s) {
 const tops = new Map();
 for (const s of sf.statements) {
   if (ts.isVariableStatement(s)) for (const d of s.declarationList.declarations) if (ts.isIdentifier(d.name)) tops.set(d.name.text, s); // prettier-ignore
-  if (ts.isFunctionDeclaration(s) || ts.isTypeAliasDeclaration(s) || ts.isClassDeclaration(s)) tops.set(s.name.text, s);
+  if (ts.isFunctionDeclaration(s) || ts.isTypeAliasDeclaration(s) || ts.isClassDeclaration(s))
+    tops.set(s.name.text, s);
 }
 const exported = (s) => s.modifiers?.some((m) => m.kind === S.ExportKeyword);
 const need = new Set();
@@ -424,8 +681,9 @@ if (roots.length) roots.forEach(want);
 else for (const [n, s] of tops) if (exported(s) && !/_PIECES$/.test(n)) want(n);
 for (const s of need) if (ts.isVariableStatement(s)) for (const d of s.declarationList.declarations) { const i = d.initializer && strip(d.initializer); if (i && (isHex(i) || (isInt(i) && isNum(typeOf(d.name))))) intVars.add(sym(d.name)); if (i && ts.isArrayLiteralExpression(i) && !ck.isTupleType(typeOf(d.name))) ARR.add(sym(d.name)); } // prettier-ignore
 ind = 2;
-let out = '', before = '';
-const tableName = (n) => (HOMES.names[n] ?? camel(n));
+let out = '',
+  before = '';
+const tableName = (n) => HOMES.names[n] ?? camel(n);
 void tableName;
 for (const s of sf.statements) {
   if (!need.has(s)) continue;
@@ -435,22 +693,36 @@ for (const s of sf.statements) {
   if (ts.isFunctionDeclaration(s)) { out += comments(s) + pad() + func(up(s.name.text), s, 'public static ') + '\n'; continue; } // prettier-ignore
   if (ts.isTypeAliasDeclaration(s)) {
     if (NAMED[s.name.text]) continue;
-    if (!ts.isTypeLiteralNode(s.type)) { if (!ts.isUnionTypeNode(s.type) && !ts.isTupleTypeNode(s.type)) bad(s); continue; }
+    if (!ts.isTypeLiteralNode(s.type)) {
+      if (!ts.isUnionTypeNode(s.type) && !ts.isTupleTypeNode(s.type)) bad(s);
+      continue;
+    }
     out += comments(s) + `${pad()}public sealed class ${s.name.text}\n${pad()}{\n`;
     ind++;
-    for (const m of s.type.members) out += comments(m) + `${pad()}public ${csType(typeOf(m), m.name.text)} ${ident(m.name.text)};\n`;
+    for (const m of s.type.members)
+      out += comments(m) + `${pad()}public ${csType(typeOf(m), m.name.text)} ${ident(m.name.text)};\n`;
     ind--;
     out += pad() + '}\n';
     continue;
   }
   if (ts.isClassDeclaration(s)) { out += pad() + bad(s) + '\n'; continue; } // prettier-ignore
   for (const d of s.declarationList.declarations) {
-    const n = d.name.text, i = d.initializer && strip(d.initializer), c = comments(s), C = camel(n);
+    const n = d.name.text,
+      i = d.initializer && strip(d.initializer),
+      c = comments(s),
+      C = camel(n);
     const konst = s.declarationList.flags & ts.NodeFlags.Const;
     const ro = konst ? 'public static readonly' : 'static';
     if (i && ts.isArrowFunction(i)) { out += c + pad() + func(up(n), i, 'public static ') + '\n'; continue; } // prettier-ignore
     const t = typeOf(d.name);
-    if (i && ts.isObjectLiteralExpression(i) && i.properties.length && i.properties.every((q) => ts.isMethodDeclaration(q) || ts.isSpreadAssignment(q) || (q.name && isFn(q.name)))) {
+    if (
+      i &&
+      ts.isObjectLiteralExpression(i) &&
+      i.properties.length &&
+      i.properties.every(
+        (q) => ts.isMethodDeclaration(q) || ts.isSpreadAssignment(q) || (q.name && isFn(q.name)),
+      )
+    ) {
       out += `${c}${pad()}public static readonly Table<Func<Group>> ${C} = new Table<Func<Group>>\n${pad()}{\n`;
       ind++;
       const spreads = [];
@@ -471,7 +743,16 @@ for (const s of sf.statements) {
       if (spreads.length) warn.push(`${file}: ${C} also holds ${spreads.join(', ')}`);
       continue;
     }
-    if (i && ts.isObjectLiteralExpression(i) && i.properties.some((q) => ts.isPropertyAssignment(q) && ts.isObjectLiteralExpression(strip(q.initializer)) && strip(q.initializer).properties.some((w) => w.name?.text === 'make'))) {
+    if (
+      i &&
+      ts.isObjectLiteralExpression(i) &&
+      i.properties.some(
+        (q) =>
+          ts.isPropertyAssignment(q) &&
+          ts.isObjectLiteralExpression(strip(q.initializer)) &&
+          strip(q.initializer).properties.some((w) => w.name?.text === 'make'),
+      )
+    ) {
       out += `${c}${pad()}public static readonly Table<Worn> ${C} = new Table<Worn>\n${pad()}{\n`;
       ind++;
       for (const q of i.properties) {
@@ -481,7 +762,8 @@ for (const s of sf.statements) {
         out += comments(q) + `${pad()}[${JSON.stringify(q.name.text)}] = new Worn\n${pad()}{\n`;
         ind++;
         for (const w of o.properties) {
-          const k = w.name.text, v = ts.isPropertyAssignment(w) ? strip(w.initializer) : w;
+          const k = w.name.text,
+            v = ts.isPropertyAssignment(w) ? strip(w.initializer) : w;
           let r;
           if (ts.isMethodDeclaration(w) || ts.isArrowFunction(v)) { const fn = v; const nms = fn.parameters.map((p, z) => (ts.isIdentifier(p.name) ? ident(p.name.text) : 't' + z)); if (k === 'make' && !nms.length) nms.push('_'); const h = nms.length === 1 ? nms[0] : `(${nms.join(', ')})`; if (ts.isBlock(fn.body)) r = `${h} =>\n${block(fn.body)}`; else { ind++; r = `${h} =>\n${pad()}${x(fn.body)}`; ind--; } } // prettier-ignore
           else if (k === 'make') { const n = typeOf(v).getCallSignatures()[0].getParameters().length; r = n ? x(v) : `_ => ${x(v)}()`; } // prettier-ignore
@@ -500,7 +782,10 @@ for (const s of sf.statements) {
     if (i && ts.isArrayLiteralExpression(i) && !ck.isTupleType(nn(t))) { const A = arrOf(i); out += c + pad() + `${ro} ${A.t && A.t.length > 1 ? `(${A.t.join(', ')})[]` : A.int ? 'int[]' : i.elements[0] && ts.isStringLiteral(strip(i.elements[0])) ? 'string[]' : isNum(typeOf(i.elements[0])) ? 'double[]' : csType(typeOf(i.elements[0])) + '[]'} ${C} = ${A.s};\n`; continue; } // prettier-ignore
     if (i && ts.isObjectLiteralExpression(i) && i.properties.every((q) => ts.isPropertyAssignment(q) && isNum(typeOf(q.initializer)) && ts.isIdentifier(q.name))) { // a handful of named numbers
       out += c + pad() + `public static readonly (${i.properties.map((q) => 'double ' + ident(q.name.text)).join(', ')}) ${C} = (${i.properties.map((q) => x(q.initializer)).join(', ')});\n`; continue; } // prettier-ignore
-    out += c + pad() + `${ro} ${csType(t)} ${C}${i && i.kind !== S.NullKeyword ? ` = ${ck.isTupleType(nn(t)) && ts.isArrayLiteralExpression(i) ? `(${i.elements.map(x).join(', ')})` : x(i)}` : ''};\n`;
+    out +=
+      c +
+      pad() +
+      `${ro} ${csType(t)} ${C}${i && i.kind !== S.NullKeyword ? ` = ${ck.isTupleType(nn(t)) && ts.isArrayLiteralExpression(i) ? `(${i.elements.map(x).join(', ')})` : x(i)}` : ''};\n`;
   }
 }
 const first = sf.statements.find((s) => !ts.isImportDeclaration(s));
