@@ -158,6 +158,12 @@ export const CREDITS: readonly Credit[] = [
     licence: 'MIT',
     url: 'https://onnxruntime.ai',
   },
+  {
+    what: 'Cutting shapes into triangles (desktop)',
+    who: 'Mapbox (earcut)',
+    licence: 'ISC',
+    url: 'https://github.com/mapbox/earcut',
+  },
 ];
 
 /** Made here, by us: no outside source. */
