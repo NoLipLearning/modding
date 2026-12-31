@@ -463,6 +463,21 @@ public static class Program
             Must(Run(0) == Run(5), "two players with different computers see the same");
         }
 
+        // What lies on the dash: still on a straight road, over to the right in a left bend, off the dash in a crash.
+        {
+            const int D = Cars.DashAt;
+            float[] Xs(float[] o) => Enumerable.Range(0, 4).Select(i => o[D + i * 4]).ToArray();
+            var straight = Drive(Fresh(), 150, i => (0, i * 0.3f, 0));
+            Must(Xs(straight[^1]).SequenceEqual(Xs(straight[0])), "on a straight road nothing on the dash moves");
+            // 12 m/s round a bend of 14 m, to the left.
+            var bend = Drive(Fresh(), 150, i => { var a = Math.Max(0, i - 20) * 0.4f / 14; return (14 * (1 - MathF.Cos(a)), Math.Min(i, 20) * 0.4f + 14 * MathF.Sin(a), a); });
+            var ends = Xs(bend[^1]);
+            Must(ends[0] < -0.6f && ends[3] < -0.2f, $"in a left bend it all slides to the right ({string.Join(" ", ends.Select(x => $"{x:0.00}"))})");
+            Must(bend.All(o => { var x = Xs(o); return x.Zip(x.Skip(1), (p, q) => q - p).Min() > 0.08f && x.Max(Math.Abs) < 0.7f; }), "   nothing through its neighbour or off the end");
+            var wall = Drive(Fresh(), 90, i => (0, Math.Min(i, 40) * 0.4f, 0));
+            Must(wall.Max(o => o[D + 5]) > 0.01f && wall[^1][D + 5] == 0, $"in a crash the coffee hops {wall.Max(o => o[D + 5]) * 100:0} cm and lands again");
+        }
+
         // Ten cars, three of them with a bumper that drags: what it costs.
         {
             var c = Fresh(Enumerable.Range(0, 400).SelectMany(i => new float[] { i % 20 * 9, 1, i / 20 * 9, 1, 1, 1 }).ToArray());

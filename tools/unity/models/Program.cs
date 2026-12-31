@@ -18,7 +18,10 @@ static class Program
         Console.WriteLine($"all vehicles made in {first:0} ms, a second time in {clock.Elapsed.TotalMilliseconds:0} ms");
 
         using var js = new V8ScriptEngine();
-        js.Execute("globalThis.hosts = {}; globalThis.console = { log() {}, warn() {}, error() {}, info() {} };");
+        js.Execute("globalThis.hosts = {}; globalThis.console = { log() {}, warn() {}, error() {}, info() {} };"
+            // A canvas that takes everything and paints nothing: pictures are not compared here, only which one goes where.
+            + "const any = new Proxy(function () {}, { get: (_, k) => k === Symbol.toPrimitive ? () => 0 : any, apply: () => any, set: () => true });"
+            + "globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext: () => any }), createElementNS: () => ({ style: {}, addEventListener() {} }) };");
         var hosts = (ScriptObject)js.Global.GetProperty("hosts");
         hosts.SetProperty("vehicles", new VehicleHost());
         hosts.SetProperty("Names", new Func<string>(() => string.Join("\n", Vehicles.Names())));

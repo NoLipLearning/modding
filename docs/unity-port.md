@@ -161,8 +161,8 @@ line on all eight kinds: suspect, bystander, walker, medic, firefighter, officer
 **The shapes of every vehicle are C#** (`Assets/Scripts/Cars/Models`, hook `elsewhere.vehicle`, `bridge/vehicles.ts`, `VehicleHost.cs`): the three
 town cars, the patrol car, the SUV, the work truck, the ambulance, the fire engine and the stretcher, corner for corner the browser's.
 `node tools/unity/models/compare.mjs` checks that in Unity's JavaScript engine; run it after a change to either. They are made beside the game while it
-starts, and each is handed over once, in two calls. `--old-vehicles` uses the browser's. Colours, lettering, the inside of the player's cars, the trunk and the
-things on the dash are still the TypeScript's. What they are built from is `Assets/Scripts/Shapes` (no Unity in it, for anything that is made of shapes):
+starts, and each is handed over once, in two calls. `--old-vehicles` uses the browser's. So are the patrol car's cabin and trunk, what lies about in cars and
+on the dash (`Cabin.cs`): one mesh a material, 63 to draw for a patrol car where it was 123. Colours, lettering and the pictures are still the TypeScript's. What they are built from is `Assets/Scripts/Shapes` (no Unity in it, for anything that is made of shapes):
 `Solid` (box, plane, cylinder, ring, ball, disc, lathe), `Outline` (an outline with holes, pushed out), `Kit` (many parts, one shape per material), `Place`
 (turned and moved). Their corners come in three.js's order.
 
@@ -192,6 +192,8 @@ Where the parts of each vehicle are and how big is one table, `carPieces.ts`, to
 - A dent in front of 0.3 or more cracks the windscreen, further with every hit. A window shot out is still `carPanes.ts`; the cracks go with it.
 - Every car that slows down harder than 2 m/s² shows brake lights, and keeps them on for six seconds at a stand. A crash does not count as braking.
 - All of it follows from the dents and the ticks, so co-op players see the same and nothing is sent.
+
+What slides about on a patrol car's dash is `Assets/Scripts/Cars/Dash.cs`: it goes by the ticks, so two players in one car see the same coffee slide.
 
 Clipping seen, for the pass over everything: a front wheel dips into the grass after an ambulance crash; a car pushing on against a wall at an angle gets a corner in up to 0.35 m; a hanging bumper swings out in front while backing off; the lettering of a rear door sinks into a dent.
 
