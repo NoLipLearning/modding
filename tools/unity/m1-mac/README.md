@@ -41,3 +41,5 @@ Memory in the bar fight: script 146 to 178 MB, C# 146 to 159 MB, Unity 527 MB, a
 
 `core-fix.patch`: what 9e6d33e5c (everything joined) needs to compile and to start: `GameSound.Desk.Numbers` in full, and the `QuickCalls` change above.
 `scenes/hud.js` (the display on a traffic stop, wheels, notebook and pause) and `scenes/dog.js` (the police dog comes, sniffs round the car and is then shot) are the other two scenes.
+
+`menus-fix.patch`: what d97cc644d (menus) needs to compile: `FilmFile` in Front/App means `PaidLeave.Core.FilmFile`, not the one in Tape.
