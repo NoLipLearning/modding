@@ -1,3 +1,4 @@
+using PaidLeave.Front;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -52,7 +53,7 @@ namespace PaidLeave.Replay
         /// The last jump cut: how much was skipped, and the footage time it landed on.
         (double by, double at)? jumped;
         double orbitT;
-        readonly List<FromHud.Caption> captions = new List<FromHud.Caption>();
+        readonly List<Caption> captions = new List<Caption>();
         double lastHit = -99, flash;
         bool active;
         /// Rendering a clip: steady normal speed, no buttons.

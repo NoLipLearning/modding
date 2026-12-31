@@ -1,3 +1,4 @@
+using PaidLeave.Front;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -108,7 +109,7 @@ namespace PaidLeave.Replay
         }
         /// A caption stays up as long as its line took to say (older recordings have no length: a guess).
         static double HeldFor(Ev e, double guess) => e.dur != null ? e.dur.Value + 0.6 : guess;
-        void Caption(string who, string text, double until) => captions.Add(new FromHud.Caption { who = who, text = text, until = until });
+        void Caption(string who, string text, double until) => captions.Add(new Caption(who, text, until));
 
         void Words(Ev e)
         {
@@ -123,7 +124,7 @@ namespace PaidLeave.Replay
                 Caption(who, string.IsNullOrEmpty(e.tag) ? e.text : $"({e.tag}) {e.text}", e.t + HeldFor(e, 2.6));
             }
             else if (e.type == "radio") Caption(e.OtherText("from") ?? "DISPATCH", e.text, (voices.HeardAt(e) ?? e.t) + HeldFor(e, 4.5));
-            else if (e.type == "yell" && e.Flag("words") && !captions.Exists(c => c.until > e.t))
+            else if (e.type == "yell" && e.Flag("words") && !captions.Exists(c => c.Until > e.t))
                 Caption(FromRules.YellerName((int)e.OtherNumber("man")), e.OtherText("words"), e.t + e.dur.Value + 0.3);
             if (captions.Count > 2) captions.RemoveAt(0);
         }

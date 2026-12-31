@@ -370,7 +370,7 @@ sealed class VideoStand : IVideoRules, IVideoScene, IVideoSound, IVideoPage, IVi
             ["frozen"] = s.frozen == null ? null : new JArray(s.frozen.label, s.frozen.t, s.frozen.target),
             ["fpv"] = s.fpv == null ? null : new JArray(s.fpv["pos"]!["x"]!, s.fpv["pos"]!["y"]!, s.fpv["pos"]!["z"]!),
             ["bullet"] = s.bullet?.flight, ["camOff"] = s.camOff?.black,
-            ["captions"] = new JArray(s.captions.Select(c => new JArray(c.who, c.text, c.until))),
+            ["captions"] = new JArray(s.captions.Select(c => new JArray(c.Who, c.Text, c.Until))),
             ["spots"] = new JArray(Plain(s.spot("chest", null)), Plain(s.spot("hand", 1))),
         };
         if (s.jumped != 0) o["jumped"] = s.jumped;

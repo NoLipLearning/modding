@@ -10,7 +10,7 @@
     <Scripts>../../../../packages/unity/Assets/Scripts</Scripts>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="$(Scripts)/Front/Pen.cs;$(Scripts)/Front/Js.cs" Exclude="$(Scripts)/**/*Unity.cs" />
+    <Compile Include="$(Scripts)/Front/**/*.cs;$(Scripts)/Store/Store.cs" Exclude="$(Scripts)/**/*Unity.cs" />
     <Compile Include="$(Scripts)/ReplayCamera.cs" />
     <Compile Include="obj/Names.cs" />
     <Compile Include="$(Scripts)/Replay/**/*.cs;$(Scripts)/Online/**/*.cs;$(Scripts)/Talk/**/*.cs;$(Scripts)/Planner/**/*.cs" Exclude="$(Scripts)/**/*Unity.cs;$(Scripts)/**/*Host.cs" />
