@@ -8,6 +8,7 @@ using static PaidLeave.Town.RoomKit;
 
 namespace PaidLeave.Town
 {
+    using Room = PaidLeave.Sim.Room;
     public static partial class CourtKit
     {
         /// The Municipal Court on Market St, in what used to be a tennis shop: a temple front that is only a front, and

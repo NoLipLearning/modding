@@ -17,6 +17,9 @@ namespace PaidLeave
         public double listed;
         string[] book = Array.Empty<string>();
 
+        /// What is drawn from C#, for whoever adds to it.
+        public List<Three.Object3D> Roots => (scene ??= new SceneList(this)).roots;
+
         void Ours(double now, Camera eye, float tan)
         {
             scene ??= new SceneList(this);

@@ -9,6 +9,7 @@ using RegexOptions = System.Text.RegularExpressions.RegexOptions;
 
 namespace PaidLeave.Town
 {
+    using Side = PaidLeave.Three.Side;
     public static partial class StreetProps
     {
         internal static readonly JsMap<string, MeshToonMaterial> paints = new JsMap<string, MeshToonMaterial>();

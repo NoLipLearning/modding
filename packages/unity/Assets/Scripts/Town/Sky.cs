@@ -5,6 +5,7 @@ using PaidLeave.Three;
 
 namespace PaidLeave.Town
 {
+    using Side = PaidLeave.Three.Side;
     /// The sky (night, or a shift's day and dusk): a gradient from a deep blue overhead to a hazy horizon with a warm band of town
     /// glow, stars, the moon with its halo, and a far-off tree line with the odd building, water tower
     /// and lit window on it. All one shader on one inside-out sphere that sits on the far plane and

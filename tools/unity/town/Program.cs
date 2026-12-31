@@ -16,6 +16,9 @@ public static class Program
     public static int Main(string[] a)
     {
         if (a[0] == "shapes") { ShapeCheck.Run(); return 0; }
+        // still | held MODELS DIR call...: for still.mjs
+        var about = a[0] == "still" || a[0] == "held" ? a[0] : null;
+        if (about != null) a = new[] { a[1], a[2], a[2] }.Concat(a[3..]).ToArray();
         var (models, from, to) = (a[0], a[1], a[2]);
         Directory.CreateDirectory(to);
         StreetModels.file = name => $"{models}/{name}" is var p && File.Exists(p) ? File.ReadAllBytes(p) : null;
@@ -32,11 +35,16 @@ public static class Program
         Loose.car = (_, into) => Car(into);
         Loose.ambulance = (into, _) => Car(into);
         Loose.gurney = into => Car(into);
+        if (about != null)
+        {
+            Loose.level = id => SharedLevel.LoadLevel(Json.Read(File.ReadAllText($"content/levels/{id}.json")));
+            var good = true;
+            foreach (var call in a[3..]) if (about == "still") Still.Pieces(to, call); else good &= Still.Held(to, call);
+            return good ? 0 : 1;
+        }
         var sets = File.Exists($"{from}/sets.json") ? Json.Read<Table<List<Table<object>>>>(File.ReadAllText($"{from}/sets.json")) : null;
         var failed = 0;
-        // `still` before the rest: only counts what Unity would hold (Town/StillTown.cs).
-        var still = a[3] == "still";
-        foreach (var what in a[(still ? 4 : 3)..])
+        foreach (var what in a[3..])
         {
             var name = what.Replace(':', '_').Replace('/', '_').Replace('%', '_');
             var parts = what.Split(':');
@@ -62,12 +70,6 @@ public static class Program
                     Js.Seed(1);
                     var scene = new Scene();
                     var began = clock.ElapsedMilliseconds;
-                    if (still)
-                    {
-                        var town = new StillTown(level, 8, look);
-                        Console.WriteLine($"{what}: {town.pieces.Count} things stand still, {town.pieces.Sum(p => p.meshes)} meshes, {town.pieces.Sum(p => (long)p.corners)} corners, in {clock.ElapsedMilliseconds - began} ms");
-                        continue;
-                    }
                     var view = new LevelView(level, 8, scene, look);
                     var built = clock.ElapsedMilliseconds - began;
                     var n = 0;

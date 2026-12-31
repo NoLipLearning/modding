@@ -7,6 +7,7 @@ using static PaidLeave.Town.PartKits;
 
 namespace PaidLeave.Town
 {
+    using Side = PaidLeave.Three.Side;
     public static partial class ThirdTimeKit
     {
         /// The small things to fetch in "Third Time Today": his napkins, his bag and a blanket.

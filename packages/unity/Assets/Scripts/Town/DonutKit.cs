@@ -7,6 +7,7 @@ using static PaidLeave.Town.PartKits;
 
 namespace PaidLeave.Town
 {
+    using Side = PaidLeave.Three.Side;
     public static partial class DonutKit
     {
         /// Probable Cause Donuts for a crew: the glass case over the pink ones, with a full bag of powdered sugar on top of it,

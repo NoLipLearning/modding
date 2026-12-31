@@ -4,6 +4,7 @@ using System.Linq;
 using PaidLeave.Sim;
 using PaidLeave.Three;
 using Light = PaidLeave.Three.Light;
+using Line = PaidLeave.Three.Line;
 using Points = PaidLeave.Three.Points;
 
 namespace PaidLeave.Town
@@ -71,7 +72,7 @@ namespace PaidLeave.Town
             var any = false;
             top.Traverse(o =>
             {
-                if (o is Light || o is Points || o is Sprite || o.onBeforeRender != null) plain = false;
+                if (o is Light || o is Points || o is Line || o is Sprite || o.onBeforeRender != null) plain = false;
                 if (!(o is Mesh m)) return;
                 any = true;
                 foreach (var p in m.All()) if (p is ShaderMaterial || p is ArtMaterial) plain = false;
@@ -132,6 +133,15 @@ namespace PaidLeave.Town
                 pieces[i].thing.Traverse(o => { if (o is Mesh) taken.Add(o); });
             }
             group.changed++;
+        }
+
+        /// Nothing is taken any more, so that the same place can be taken again.
+        public void Release()
+        {
+            Hide(Array.Empty<int>());
+            group.Clear();
+            taken.Clear();
+            group.visible = true;
         }
 
         /// Only these of the taken meshes are out of the picture: a replay takes away what stands between its camera and the people.

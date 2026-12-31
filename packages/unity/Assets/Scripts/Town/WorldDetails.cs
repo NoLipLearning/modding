@@ -18,6 +18,7 @@ using static PaidLeave.Town.WorldTex;
 
 namespace PaidLeave.Town
 {
+    using Side = PaidLeave.Three.Side;
     /// Night-time dressing for a level: street furniture and yard props (from `decorateLevel`'s
     /// `decor` props), window and porch-light variety on houses, curbs, and wear on the ground
     /// (cracks, patches, oil, puddles, leaves, litter). Everything repeated is merged by material, so

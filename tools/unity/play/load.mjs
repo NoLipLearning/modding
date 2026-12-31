@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { bar, content } from '../../../packages/unity/build/swap.mjs';
+import { bar, content, town } from '../../../packages/unity/build/swap.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const { build } = createRequire(createRequire(`${root}/x.js`).resolve('tsx/package.json'))('esbuild');
@@ -21,7 +21,7 @@ export async function load(from, to, change = (code) => code) {
     format: 'iife',
     platform: 'neutral',
     mainFields: ['module', 'main'],
-    plugins: [content, bar],
+    plugins: [content, bar, town],
     alias: Object.fromEntries(
       ['director', 'shared', 'sim'].map((n) => [`@ci/${n}`, `${root}/packages/${n}/src/index.ts`]),
     ),

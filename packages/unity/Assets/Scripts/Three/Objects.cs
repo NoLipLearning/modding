@@ -151,12 +151,12 @@ namespace PaidLeave.Three
 
     public class InstancedMesh : Mesh
     {
-        public double count;
+        public int count;
         public readonly BufferAttribute instanceMatrix;
         public BufferAttribute instanceColor;
         public InstancedMesh(BufferGeometry geometry, Material material, double count) : base(geometry, material)
         {
-            this.count = Math.Floor(count);
+            this.count = (int)count;
             instanceMatrix = new BufferAttribute(new float[(int)count * 16], 16);
             var same = new Matrix4();
             for (var i = 0; i < this.count; i++) SetMatrixAt(i, same);

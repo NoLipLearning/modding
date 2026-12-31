@@ -17,6 +17,7 @@ using RegexOptions = System.Text.RegularExpressions.RegexOptions;
 
 namespace PaidLeave.Town
 {
+    using Side = PaidLeave.Three.Side;
     public sealed class ShopView
     {
         /// Blinks the mast light and flickers neon that is meant to flicker. `t` is seconds.

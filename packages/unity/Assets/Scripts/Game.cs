@@ -38,6 +38,7 @@ namespace PaidLeave
         Limp limp;
         Cars cars;
         Crumple crumple;
+        TownHost town;
         GripHost grip;
         FlecksUnity flecks;
         WaterUnity water;
@@ -136,6 +137,7 @@ namespace PaidLeave
             ViewPass doorsPass = null;
             if (args.Contains("--native-doors") && !args.Contains("--old-doors")) AttachDoors(ref doorsPass);
             if (doorsPass != null) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("doors", doorsPass);
+            if (args.Contains("--native-town") && !args.Contains("--old-town")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("town", town = new TownHost(stage));
             if (!args.Contains("--old-faces")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("faceMotion", new FaceHost());
             ear = new Listener(alone ? new MicHum(double.Parse(Arg("--hum") ?? "440")) : new MicUnity(), Path.Combine(Rules.Files, "listener"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("mic", ear);
@@ -352,6 +354,7 @@ namespace PaidLeave
             if (flecks != null) Debug.Log(flecks.Told);
             if (water != null) Debug.Log(water.Told);
             if (balance != null) Debug.Log(balance.Told);
+            if (town != null) Debug.Log(town.Told);
             if (side.Fault != "") Debug.LogWarning("side: " + side.Fault);
             if (film) film.Stop();
             (actor, menuFor, enabled) = (null, 0, false);

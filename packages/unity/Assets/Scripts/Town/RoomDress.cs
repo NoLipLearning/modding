@@ -10,6 +10,7 @@ using RegexOptions = System.Text.RegularExpressions.RegexOptions;
 
 namespace PaidLeave.Town
 {
+    using Room = PaidLeave.Sim.Room;
     public sealed class Run
     {
         public Sim.Wall wall;

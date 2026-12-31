@@ -8,6 +8,7 @@ using static PaidLeave.Town.Style;
 
 namespace PaidLeave.Town
 {
+    using Side = PaidLeave.Three.Side;
     /// Paid Leave PD's own street props out of Blender (tools/blender/street-props.py), read from their .glb files.
     /// The browser can also stand city-kit buildings about (`model`), if somebody has that kit on their own disk; it is not
     /// part of the game, so here they are always left out, as they are for everybody who plays it in the browser.

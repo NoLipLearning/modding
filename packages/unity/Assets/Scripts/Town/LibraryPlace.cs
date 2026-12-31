@@ -7,6 +7,7 @@ using static PaidLeave.Town.TicketPlace;
 
 namespace PaidLeave.Town
 {
+    using Side = PaidLeave.Three.Side;
     public static partial class LibraryPlace
     {
         /// The town library of "Third Time Today": the lobby he lies down in, the room of books behind its glass

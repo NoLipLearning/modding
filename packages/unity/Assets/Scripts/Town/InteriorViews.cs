@@ -13,6 +13,7 @@ using static PaidLeave.Town.WeaponModels;
 
 namespace PaidLeave.Town
 {
+    using Side = PaidLeave.Three.Side;
     public static partial class InteriorViews
     {
         internal static Vector3 V(double x, double y, double z) => new Vector3(x, y, z);

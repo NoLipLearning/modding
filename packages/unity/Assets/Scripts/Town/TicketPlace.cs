@@ -10,6 +10,7 @@ using static PaidLeave.Town.WorldTex;
 
 namespace PaidLeave.Town
 {
+    using Side = PaidLeave.Three.Side;
     public static partial class TicketPlace
     {
         public static Vector3 V(double x, double y, double z) => new Vector3(x, y, z);

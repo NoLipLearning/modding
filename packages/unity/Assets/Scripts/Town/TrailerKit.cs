@@ -9,6 +9,7 @@ using static PaidLeave.Town.Style;
 
 namespace PaidLeave.Town
 {
+    using Filter = PaidLeave.Three.Filter;
     /// The trailer court and its shared grill (the grill call): the smoker with THE brisket, the notice
     /// board, the line across the yard, lawn chairs, the cooler, and the dressed ends of the trailers.
     /// Every piece is authored with local +x facing the yard. Nearly all of it is plain colour, so it

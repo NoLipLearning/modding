@@ -5,6 +5,7 @@ using PaidLeave.Three;
 
 namespace PaidLeave.Town
 {
+    using Filter = PaidLeave.Three.Filter;
     public static partial class WorldTex
     {
         /// Small repeating textures for the world (siding, shingles, paving slabs, painted lines, chain link),

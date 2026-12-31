@@ -9,6 +9,7 @@ using static PaidLeave.Town.WorldTex;
 
 namespace PaidLeave.Town
 {
+    using Side = PaidLeave.Three.Side;
     /// Pickets and bushes as instanced meshes, coloured per instance. Built once, culled as a whole.
     public class Scatter
     {

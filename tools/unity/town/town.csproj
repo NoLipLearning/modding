@@ -12,6 +12,7 @@
     <Compile Include="../../../packages/unity/Assets/Scripts/Shapes/*.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Three/*.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Town/**/*.cs" />
+    <Compile Include="../../../packages/unity/Assets/Scripts/Core/SceneList.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Cars/Models/*.cs" />
     <ProjectReference Include="../rules-check/Rules.csproj" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />

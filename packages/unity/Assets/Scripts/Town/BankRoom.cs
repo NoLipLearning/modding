@@ -508,7 +508,7 @@ namespace PaidLeave.Town
                             if (DIGITS[(int)d][(int)b].ToString() == "1")
                                 Put(new List<double> { -0.105, 0.03, 0.115 }[(int)k] + bx, by, across ? 0.044 : 0.011, across ? 0.011 : 0.044);
                     }));
-                    bars.count = i;
+                    bars.count = (int)i;
                     bars.instanceMatrix.needsUpdate = true;
                 } };
         }
