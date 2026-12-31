@@ -129,7 +129,7 @@ namespace PaidLeave.Front
             Press("betaNoticeOff", () =>
             {
                 Settings.ShareNumbers = false;
-                SettingsChanged();
+                Settings.Save();
                 if (Doc.ById("shareNumbersOff") is { } off) off.Checked = true;
                 NoticeDone();
             });
