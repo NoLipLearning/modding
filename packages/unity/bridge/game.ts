@@ -95,6 +95,7 @@ const door = {
     sound.begin(app.settings);
   },
   picked,
+  leave: hands.leave,
   /** From whoever plays the films: `playing`, `ended` or `error`. */
   roll,
   ahead: (): string => JSON.stringify(ahead()),
