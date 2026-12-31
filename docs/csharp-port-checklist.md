@@ -1,10 +1,15 @@
 # Paid Leave PD · C# port checklist
 
+### A3 · town ambience audition
+
+18 sound types and the zone walk passed the reference audio tolerances. 43,930,624 samples checked across source switches. Needs Unity check. The Editor audition is isolated from the live game. LevelView still starts the old sound directly. No live switch without approval and native level selection.
+
+- Next up is Editor review of A1–A3. M1 measurements have not started.
+
 ### A2 · pellet trails and hit surfaces
 
 60 streak frames, six body types, seven cloth passes and 1,198 dent vertices compared. Ordinary panel bending is in HitSurfaces.cs. Needs Unity check and live hookup. Hold impacts for claude/unity-car-wheels, debris for claude/project-thread-ev4um2 and hit stars for claude/real-hits-and-sounds.
 
-- Next up is A3, town ambience.
 
 ### A1 · water buffers
 
@@ -516,7 +521,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `sfx.ts` | A4 | partly done | Mixer.cs and MadeSounds.cs. Skip Web Audio setup |
 | `shiftRadio.ts` | A4 | not started |  |
 | `smallSounds.ts` | A4 | not started |  |
-| `soundZones.ts` | A3 | partly done | TownSounds.cs needs hookup and sound comparison |
+| `soundZones.ts` | A3 | partly done | TownAudition.cs comparison. Live level selection pending |
 | `speech.ts` | A4 | not started |  |
 | `speechQueue.ts` | A4 | not started |  |
 | `swarmSound.ts` | A4 | not started |  |
