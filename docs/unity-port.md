@@ -176,6 +176,7 @@ Where the parts of each vehicle are and how big is one table, `carPieces.ts`, to
 - A dent of 0.3 or more pops the cap of the wheel next to it: it rolls on its edge, wobbles and lies down.
 - A hit in the side (0.35, together) breaks the front door's latch: it swings with what the car does. Hit harder or again (0.7), run past a post or crashed with it open, it tears off. A very hard hit from the front (0.7) springs one too.
 - In co-op every copy works it out from the same ticks. The lowest seat says every 5 s how things hang and lie, and tells whoever joins later all of it (`share` in `bridge/cars.ts`); who lost something gets it back from whoever still has it. A copy that stood still or was put right by the server keeps its cars (`over`). `node tools/unity/cars/coop.mjs` plays three copies on the real C#, one of them stuttering, one late.
+- A call from the rules' JavaScript into C# costs about 0.02 ms whatever it does, so one a picture tells how all cars sit (`Cars.Picture`): 0.02 ms for ten cars, against 0.23 with one call each. What lies loose and new rubber are only asked for when there is any.
 - `... replay FILE` plays recorded calls to `hosts.cars` again: for the size of the tail kick in a real place without Unity.
 
 **Flat tyres, kerbs and skid marks are C# too** (`Assets/Scripts/Cars/Wheels.cs`, `bridge/carWheels.ts`). Story: `wheels.js`. New next to the browser:

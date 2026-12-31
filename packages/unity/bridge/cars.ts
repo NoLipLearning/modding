@@ -33,8 +33,10 @@ type Host = {
   Shape(id: number, sizes: Float32Array): void;
   Go(id: number): void;
   Hurt(id: number, x: number, z: number, deep: number, old: boolean): void;
-  Next(ids: Float32Array, at: Float32Array): void;
-  Sits(id: number, k: number, to: Float32Array): void;
+  /** True: something lies loose and still moves. */
+  Next(ids: Float32Array, at: Float32Array): boolean;
+  /** Whether rubber was laid, then `SIZE` numbers for every car of the last `Next`: one call a picture for all of them. */
+  Picture(k: number, to: Float32Array): void;
   Seat(id: number, end: number): number;
   /** Where loose things still move, and how the ground is there. */
   Loose(to: Float32Array): number;
@@ -108,7 +110,10 @@ let was: readonly Car[] = [];
 let shown: { t: number; cars: readonly Car[] } | null = null;
 let world: () => World | null = () => null;
 let level: unknown = null;
-const pose: Float32Array[] = [];
+let all = new Float32Array(1);
+let pose: Float32Array[] = [];
+/** Something may lie loose: worth asking before the next tick. */
+let loosened = true;
 /** The kerbs that were handed over, and how many numbers those were. */
 let laid: readonly number[] | null = null;
 let long = 0;
@@ -161,7 +166,10 @@ function match(cars: readonly Car[]): Known[] {
       h.Come(k.id, b.track, b.axle, -b.axle, b.weight, b.sag, b.half.x, b.half.z, loose(c));
       h.Shape(k.id, sizes(k.pieces));
     }
-    for (const d of c.dents?.slice(k.dents) ?? []) h.Hurt(k.id, d.x, d.z, d.deep, !best);
+    for (const d of c.dents?.slice(k.dents) ?? []) {
+      h.Hurt(k.id, d.x, d.z, d.deep, !best);
+      loosened = true;
+    }
     const tyres = (c.flats ?? 0) * 4 + (tyresSlide(c) ? 1 : 0) + (c.mud ? 2 : 0);
     if (tyres !== k.tyres) h.Tyres(k.id, c.flats ?? 0, tyres & 3);
     k.tyres = tyres;
@@ -181,7 +189,7 @@ function tick(cars: readonly Car[], t: number): void {
     const [ahead, behind] = [groundY(c.pos.x + x, c.pos.z + z), groundY(c.pos.x - x, c.pos.z - z)];
     at.set([c.pos.x, s.y, c.pos.z, c.yaw, s.nose, s.left, ahead, behind], i * 8);
   });
-  const n = host()!.Loose(spots);
+  const n = loosened ? host()!.Loose(spots) : 0;
   if (n) {
     const under = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) {
@@ -192,7 +200,7 @@ function tick(cars: readonly Car[], t: number): void {
     }
     host()!.Under(under);
   }
-  host()!.Next(new Float32Array(known.map((k) => k.id)), at);
+  loosened = host()!.Next(new Float32Array(known.map((k) => k.id)), at);
   // (A car that was not there a tick ago was where it is now.)
   const before = now;
   was = cars.map((c, i) => {
@@ -337,7 +345,10 @@ function heed(d: Told): void {
       // Theirs is less worn: they stood still, or came later. (A metre or two is only the way since.)
       if (mine[n]! > o[n]! + 2 && o.slice(RAN).some((v) => v)) more = true;
     }
-    if (some) host()!.Put(is.id, new Float32Array(o));
+    if (some) {
+      host()!.Put(is.id, new Float32Array(o));
+      loosened = true;
+    }
     if (more) back.push([is.x, is.z, ...has]);
   }
   const from = room?.all.find((p) => p.seat === d.seat)?.id;
@@ -440,11 +451,14 @@ function picture(cars: readonly Car[], t: number): void {
   // A call shows what lies between its last two ticks; a film is a tick behind, and catches up below.
   const k = Math.max(0, Math.min(1, live ? (t - fed) / TICK + 1 : (t - fed) / TICK));
   const h = host()!;
-  while (pose.length < cars.length) pose.push(new Float32Array(SIZE));
+  if (all.length < 1 + known.length * SIZE) {
+    all = new Float32Array(1 + known.length * SIZE);
+    pose = known.map((_, i) => all.subarray(1 + i * SIZE, 1 + (i + 1) * SIZE));
+  }
+  if (known.length) h.Picture(k, all);
   late = cars.map((c, i) => {
     const [a, b] = [was[i], now[i]];
     if (!known[i]) return { x: 0, y: 0, z: 0 };
-    h.Sits(known[i]!.id, k, pose[i]!);
     if (!a || !b) return { x: 0, y: 0, z: 0 };
     const [sa, sb, s] = [settled(a), settled(b), settled(c)];
     return {
@@ -609,6 +623,7 @@ export function springs(w: () => World | null): void {
     sits,
     placed,
     marks(lay) {
+      if (!known.length || !all[0]) return;
       for (let n = host()!.Marks(strips); n; n = host()!.Marks(strips))
         for (let i = 0; i < n * MARK; i += MARK)
           lay(strips[i]!, strips[i + 1]!, strips[i + 2]!, strips[i + 3]!, strips[i + 4]!, strips[i + 5]!);

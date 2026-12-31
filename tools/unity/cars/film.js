@@ -13,9 +13,10 @@ if (!globalThis.OLD) {
     return x.responseText;
   };
   const cars = {};
-  for (const n of ['Room', 'Come', 'Shape', 'Go', 'Hurt', 'Next', 'Under', 'Put', 'Kerbs', 'Tyres'])
+  for (const n of ['Room', 'Come', 'Shape', 'Go', 'Hurt', 'Under', 'Put', 'Kerbs', 'Tyres'])
     cars[n] = (...a) => void ask(n, ...a);
-  cars.Sits = (id, k, to) => to.set(ask('Sits', id, k).split(',').map(Number));
+  cars.Next = (...a) => !!ask('Next', ...a);
+  cars.Picture = (k, to) => to.set(ask('Picture', k).split(',').map(Number));
   for (const n of ['Loose', 'Keep'])
     cars[n] = (...a) => {
       const to = a.pop();
