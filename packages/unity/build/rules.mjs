@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { pageData } from './page.mjs';
 import { bar, content } from './swap.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../..');
@@ -43,3 +44,5 @@ const all = (dir) =>
     .sort()
     .map((f) => JSON.parse(readFileSync(`${root}/content/${dir}/${f}`, 'utf8')));
 writeFileSync(`${out}/content.json`, JSON.stringify({ levels: all('levels'), incidents: all('incidents') }));
+// The menus' page for the C# (Assets/Scripts/Front/Page/Dom.cs, `Doc.Open`).
+writeFileSync(`${out}/page.json`, JSON.stringify(pageData()));
