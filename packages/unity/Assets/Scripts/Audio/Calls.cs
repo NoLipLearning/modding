@@ -379,7 +379,7 @@ namespace PaidLeave.GameSound
 
             // The sound of a clip. Its clock stands still until it is told to go on.
             Ask("tape", a => Tape(a.N(0), a.D(1)) != null);
-            On("tape.on", a => onto = Film(a.Has(0) ? a.N(0) : 0));
+            On("tape.on", a => onto = a.Has(0) ? Film(a.N(0)) : null);
             On("tape.to", a => Film(a.N(0))?.To(a.D(1)));
             On("tape.footage", a => Film(a.N(0))?.Footage(a.B(1)));
             On("tape.end", a => Film(a.N(0))?.End());

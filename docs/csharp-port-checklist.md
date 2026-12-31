@@ -2,6 +2,17 @@
 
 [December 31 handoff for Claude](csharp-handoff-dec31.md) · CI failures, PR stack and Unity review steps.
 
+### A3 and A4 · all sound, music, voices and lips (Claude, December 31)
+
+Everything today's sound code asks of the mixer is now worked out in C# (`packages/unity/Assets/Scripts/Audio`) and handed to the mixer that was already there. **Off by default. Needs Unity check**: nothing of this has run in Unity.
+
+- Switches: `--native-sound` for all of it, `--native-town-sound` for only the town's noises (A3), `--old-sound` and `--old-town-sound` to go back; an old switch always wins. Whichever side is on makes the sound alone, so nothing plays twice.
+- The rules still run in TypeScript, so today's code says what happened, with one call into C# a picture (`bridge/nativeSound.ts`).
+- Checks: `tools/unity/audio/live.mjs` plays the same call twice in ClearScript and compares every order for the mixer; `tools/unity/audio/lips.mjs` compares the lips; `sh tools/unity/replay/check.sh videosound friendsound` compares the sound of the C# video player and of friends' voices. Numbers are in the pull request.
+- For the C# replays, mic and voice chat (A9, A10): `VideoSound` (the video player's sound), `FriendSound` (friends' voices, and the player's own microphone on bug clips) and `Microphone`. Nothing makes them yet; whoever switches those on does.
+- Still TypeScript until the rules are C#: predicting the player's own shot (`predict.ts`), which walls and doors a sound goes through, and the words of a call.
+- [What is different on purpose, and old faults that were copied](csharp-differences.md)
+
 ### A1, A2, A5 · connected to the live picture (Claude, December 31)
 
 On `claude/project-thread-ev4um2`. **Needs Unity check**: nothing of this has run in Unity yet. Switches back: `--old-water`, `--old-hits`, `--old-fireFX`, and `--old-calls` for the short way into C#. How it works: [unity-flecks.md](unity-flecks.md).
@@ -11,15 +22,20 @@ On `claude/project-thread-ev4um2`. **Needs Unity check**: nothing of this has ru
 - The digests in `port-tests/hits.mjs` and `water.mjs` moved because the hooks were added to those files; `reference/typescript` is unchanged.
 - Still TypeScript on purpose: who a pellet hits (`pellets.ts`), pictures of bullet holes (`impactArt.ts`, `impacts.ts`), exactly where a round meets a building, scorch marks and the materials' own shader text.
 
+### A9 and A10 · replays, online play, mic and editor
+
+47 files have C# that gives the same answers as `reference/typescript` on the same input: 26 comparisons, `sh tools/unity/replay/check.sh`. Nothing is switched on and nothing has been compiled or run in Unity: **needs Unity check**. The files stay on "partly done" until then.
+
+- What is there: the video player with its buttons, clips and reels, every camera, the words and cards on the video, voices and tools in replays, photo mode, the online connection and voice chat, the microphone and voice commands, the level editor.
+- What has to come before it can run in a call: the rules in C# (`PaidLeave.Rules`; the small `FromRules*.cs` files go then), people and town drawn by C#, and the sound hooks.
+- Not started: `bridge/videoBar.ts`, the editor's panel on screen, the lobby texts of `bridge/net.ts`.
+- [Old faults, for Eric to decide](csharp-old-faults-replay-net.md) · [What is different on purpose](csharp-differences.md)
+
 ### M1 · measurement tool
 
 [Busy-call capture instructions](../tools/unity/m1/README.md). The 600-frame ClearScript WaterGrid smoke test passed. Needs Unity check. Waiting for a busy-call report before investigating walker speed or ranking Stage 4. No file status changes.
 
-### A3 · town ambience audition
-
-18 sound types and the zone walk passed the reference audio tolerances. 43,930,624 samples checked across source switches. Needs Unity check. The Editor audition is isolated from the live game. LevelView still starts the old sound directly. No live switch without approval and native level selection.
-
-- Next up is Editor review of A1–A3.
+- Next up is Editor review of A1–A4.
 
 ### A2 · pellet trails and hit surfaces
 
@@ -58,7 +74,7 @@ The three optional hosts share Game.cs. With no flags these three systems use th
 - Lint flagged the existing mutable declaration in raccoonRig.ts and reference directive in bridge/ui/body.ts. Preserve both. See the draft PR for suite results and outstanding checks.
 - Retain the three opt-ins until the comparisons and Eric's Editor review pass.
 
-Of **765 files**, **706 still need work or verification**. This includes 111 with partial C# evidence and 21 on hold. The other 59 need no direct C# port. These are source counts, not a percentage of effort. Bridge and client rows can describe different parts of one feature.
+Of **765 files**, **707 still need work or verification**. This includes 155 with partial C# evidence and 20 on hold. The other 58 need no direct C# port. These are source counts, not a percentage of effort. Bridge and client rows can describe different parts of one feature.
 
 ## How to resume
 
@@ -81,9 +97,9 @@ Of **765 files**, **706 still need work or verification**. This includes 111 wit
 | `packages/sim` | 237 | 207 | 21 | 0 | 0 | 5 | 4 |
 | `packages/shared` | 26 | 24 | 1 | 0 | 0 | 0 | 1 |
 | `packages/director` | 11 | 10 | 0 | 0 | 0 | 0 | 1 |
-| `packages/client` | 444 | 325 | 67 | 0 | 0 | 9 | 43 |
-| `packages/unity/bridge` | 47 | 8 | 22 | 0 | 0 | 7 | 10 |
-| **Total** | 765 | 567 | 118 | 0 | 0 | 21 | 59 |
+| `packages/client` | 444 | 249 | 145 | 0 | 0 | 8 | 42 |
+| `packages/unity/bridge` | 47 | 7 | 23 | 0 | 0 | 7 | 10 |
+| **Total** | 765 | 497 | 190 | 0 | 0 | 20 | 58 |
 
 ## Job map
 
@@ -94,13 +110,13 @@ Each file has one primary job for counting. A11–A14 cover additional client wo
 | A1 | Water, hose cuts and lens drops | 6 | 0 | 5 | 0 | 0 | 1 | 0 |
 | A2 | Bullet strikes, debris, cloth, dents and glass | 12 | 1 | 10 | 0 | 0 | 1 | 0 |
 | A3 | Town ambience and listener hookup | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
-| A4 | Other sound, music, voices and lip tracks | 38 | 35 | 1 | 0 | 0 | 0 | 2 |
+| A4 | Other sound, music, voices and lip tracks | 38 | 0 | 36 | 0 | 0 | 0 | 2 |
 | A5 | Fire, smoke and haze | 12 | 1 | 7 | 0 | 0 | 4 | 0 |
 | A6 | People, motion, clothing, equipment, wounds and blood | 110 | 81 | 24 | 0 | 0 | 5 | 0 |
 | A7 | World, buildings, lighting, vehicles and props | 96 | 86 | 6 | 0 | 0 | 4 | 0 |
 | A8 | HUD, menus, input, settings, save import and storage | 73 | 67 | 5 | 0 | 0 | 0 | 1 |
-| A9 | Cameras, replay presentation, clips, export and photo mode | 32 | 21 | 8 | 0 | 0 | 1 | 2 |
-| A10 | Network client, mic, voice commands and editor | 23 | 15 | 7 | 0 | 0 | 0 | 1 |
+| A9 | Cameras, replay presentation, clips, export and photo mode | 32 | 1 | 29 | 0 | 0 | 0 | 2 |
+| A10 | Network client, mic, voice commands and editor | 23 | 0 | 23 | 0 | 0 | 0 | 0 |
 | A11 | Application lifetime, frame loop, renderer and worker scheduling | 53 | 10 | 7 | 0 | 0 | 0 | 36 |
 | A12 | Animal models, movement and falls | 12 | 6 | 6 | 0 | 0 | 0 | 0 |
 | A13 | Diagnostics, reporting and bug capture | 7 | 1 | 4 | 0 | 0 | 0 | 2 |
@@ -475,7 +491,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `app.ts` | A11 | not started |  |
 | `beta.ts` | A13 | not started |  |
 | `bugClip.ts` | A13 | partly done | Tapes.cs handles capture |
-| `chestCues.ts` | A4 | not started |  |
+| `chestCues.ts` | A4 | partly done | Audio/ToolSounds.cs and Replay/ChestCues.cs |
 | `content.ts` | B1 | not started |  |
 | `cosmetics.ts` | A8 | not started |  |
 | `credits.ts` | A8 | not started |  |
@@ -483,14 +499,14 @@ Join each directory heading and filename for the repository path. A blank note m
 | `debugApi.ts` | A13 | not needed | Browser test entry |
 | `demo.ts` | A8 | not started |  |
 | `desktop.ts` | A11 | not needed | Electron wrapper |
-| `fpvCam.ts` | A9 | not started |  |
+| `fpvCam.ts` | A9 | partly done | Replay/Cameras/FpvCam.cs. Same answers as the old code; needs Unity check |
 | `hordeHud.ts` | A8 | not started |  |
 | `input.ts` | A8 | not started |  |
 | `keys.ts` | A8 | not started |  |
 | `loop.ts` | A11 | not started |  |
 | `main.ts` | A11 | not needed | Browser bootstrap and CSS |
 | `perf.ts` | A11 | not started |  |
-| `photo.ts` | A9 | not started |  |
+| `photo.ts` | A9 | partly done | Replay/Cameras/Photo.cs, PhotoUnity.cs. Same answers as the old code; needs Unity check |
 | `play.ts` | A11 | partly done | Game.cs hosts play. Job 1 includes weapon motion |
 | `quality.ts` | A8 | not started |  |
 | `raccoonHud.ts` | A8 | not started |  |
@@ -498,68 +514,68 @@ Join each directory heading and filename for the repository path. A blank note m
 | `saves.ts` | A8 | partly done | Store.cs handles persistence. Import browser saves once |
 | `sentry.ts` | A13 | partly done | Reports.cs transports reports |
 | `settings.ts` | A8 | not started |  |
-| `swarmCam.ts` | A9 | not started |  |
+| `swarmCam.ts` | A9 | partly done | Replay/Cameras/SwarmCam.cs. Same answers as the old code; needs Unity check |
 | `taserScene.ts` | A6 | not started |  |
 | `views.ts` | A11 | partly done | Tasers.cs. Hold runover changes |
-| `voiceCommands.ts` | A10 | not started |  |
-| `watch.ts` | A9 | not started |  |
+| `voiceCommands.ts` | A10 | partly done | Talk/VoiceCommands.cs. Same answers as the old code; needs Unity check |
+| `watch.ts` | A9 | partly done | Replay/Cameras/Watch.cs. Same answers as the old code; needs Unity check |
 
 ### `packages/client/src/audio` · 36
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `acoustics.ts` | A4 | not started |  |
-| `bodyFalls.ts` | A4 | not started |  |
-| `boomSound.ts` | A4 | not started |  |
-| `captionTime.ts` | A4 | not started |  |
-| `carAudio.ts` | A4 | not started |  |
-| `carRadio.ts` | A4 | not started |  |
-| `clipTape.ts` | A4 | not started |  |
-| `clips.ts` | A4 | not started |  |
-| `fallSurface.ts` | A4 | not started |  |
-| `fireSound.ts` | A4 | not started |  |
-| `fistSound.ts` | A4 | not started |  |
-| `fleetSound.ts` | A4 | not started |  |
-| `fpvSound.ts` | A4 | not started |  |
+| `acoustics.ts` | A4 | partly done | Acoustics.cs. The walls and doors are still asked in TypeScript until the rules are C# |
+| `bodyFalls.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `boomSound.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `captionTime.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `carAudio.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `carRadio.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `clipTape.ts` | A4 | partly done | Reel.cs, VideoSound.cs |
+| `clips.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `fallSurface.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `fireSound.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `fistSound.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `fleetSound.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `fpvSound.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
 | `ledger.ts` | A4 | not needed | Reference sound test log. Use for comparisons |
-| `lipSync.ts` | A4 | not started |  |
-| `lipWorker.ts` | A4 | not started |  |
-| `lips.ts` | A4 | not started |  |
-| `mouthTrack.ts` | A4 | not started |  |
-| `pieceMusic.ts` | A4 | not started |  |
-| `pieceSounds.ts` | A4 | not started |  |
-| `predict.ts` | A4 | not started |  |
-| `raccoonSounds.ts` | A4 | not started |  |
-| `reverb.ts` | A4 | not started |  |
-| `samples.ts` | A4 | not started |  |
-| `sceneSound.ts` | A4 | not started |  |
-| `sfx.ts` | A4 | partly done | Mixer.cs and MadeSounds.cs. Skip Web Audio setup |
-| `shiftRadio.ts` | A4 | not started |  |
-| `smallSounds.ts` | A4 | not started |  |
-| `soundZones.ts` | A3 | partly done | TownAudition.cs comparison. Live level selection pending |
-| `speech.ts` | A4 | not started |  |
-| `speechQueue.ts` | A4 | not started |  |
-| `swarmSound.ts` | A4 | not started |  |
-| `toolSounds.ts` | A4 | not started |  |
-| `voicePick.ts` | A4 | not started |  |
-| `voiceTone.ts` | A4 | not started |  |
-| `workingSet.ts` | A4 | not started |  |
+| `lipSync.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `lipWorker.ts` | A4 | partly done | Lips.cs, on a thread of its own |
+| `lips.ts` | A4 | partly done | Lips.cs, Mouths.cs |
+| `mouthTrack.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `pieceMusic.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `pieceSounds.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `predict.ts` | A4 | partly done | Predicting the own shot stays with the rules; its sounds are C# |
+| `raccoonSounds.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `reverb.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `samples.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `sceneSound.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `sfx.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `shiftRadio.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `smallSounds.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `soundZones.ts` | A3 | partly done | TownZones.cs in the live game, --native-town-sound |
+| `speech.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `speechQueue.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `swarmSound.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `toolSounds.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `voicePick.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `voiceTone.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `workingSet.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
 
 ### `packages/client/src/camera` · 2
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `ride.ts` | A9 | not started |  |
-| `rig.ts` | A9 | not started |  |
+| `ride.ts` | A9 | partly done | Replay/Cameras/Ride.cs. Same answers as the old code; needs Unity check |
+| `rig.ts` | A9 | partly done | Replay/Cameras/Rig.cs. Same answers as the old code; needs Unity check |
 
 ### `packages/client/src/editor` · 4
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `editor.ts` | A10 | not started |  |
-| `mount.ts` | A10 | not started |  |
-| `ops.ts` | A10 | not started |  |
-| `plan.ts` | A10 | not started |  |
+| `editor.ts` | A10 | partly done | Planner/. Same answers as the old code; needs Unity check |
+| `mount.ts` | A10 | partly done | Planner/. No panel on screen yet. Same answers as the old code; needs Unity check |
+| `ops.ts` | A10 | partly done | Planner/. Same answers as the old code; needs Unity check |
+| `plan.ts` | A10 | partly done | Planner/. Same answers as the old code; needs Unity check |
 
 ### `packages/client/src/hud` · 21
 
@@ -591,25 +607,25 @@ Join each directory heading and filename for the repository path. A blank note m
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `capture.ts` | A10 | partly done | MicUnity.cs |
-| `conversation.ts` | A10 | not started |  |
-| `intent.ts` | A10 | not started |  |
-| `listenWorker.ts` | A10 | not started |  |
-| `mic.ts` | A10 | not started |  |
-| `offline.ts` | A10 | partly done | Moonshine.cs |
-| `store.ts` | A10 | not started |  |
+| `capture.ts` | A10 | partly done | Talk/Capture.cs, MicSound.cs. Same answers as the old code; needs Unity check |
+| `conversation.ts` | A10 | partly done | Talk/Conversation.cs. Same answers as the old code; needs Unity check |
+| `intent.ts` | A10 | partly done | Talk/Intent.cs. Same answers as the old code; needs Unity check |
+| `listenWorker.ts` | A10 | partly done | Talk/ListenWorker.cs. Same answers as the old code; needs Unity check |
+| `mic.ts` | A10 | partly done | Talk/Mic.cs. Same answers as the old code; needs Unity check |
+| `offline.ts` | A10 | partly done | Talk/OfflineListener.cs. Same answers as the old code; needs Unity check |
+| `store.ts` | A10 | partly done | Talk/VoiceStore.cs. Same answers as the old code; needs Unity check |
 
 ### `packages/client/src/net` · 7
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `coop.ts` | A10 | not started |  |
-| `lag.ts` | A10 | not started |  |
-| `lan.ts` | A10 | not started |  |
-| `sameScene.ts` | A10 | not started |  |
-| `savedSeat.ts` | A10 | not needed | Browser tab storage. Keep Unity seat recovery via A8 |
-| `voice.ts` | A10 | partly done | VoiceUnity.cs |
-| `voiceMix.ts` | A10 | not started |  |
+| `coop.ts` | A10 | partly done | Online/Coop.cs, Server.cs. Same answers as the old code; needs Unity check |
+| `lag.ts` | A10 | partly done | Online/Lag.cs. Same answers as the old code; needs Unity check |
+| `lan.ts` | A10 | partly done | Online/Lan.cs. Same answers as the old code; needs Unity check |
+| `sameScene.ts` | A10 | partly done | Online/SameScene.cs. Same answers as the old code; needs Unity check |
+| `savedSeat.ts` | A10 | partly done | Online/SavedSeat.cs. Same answers as the old code; needs Unity check |
+| `voice.ts` | A10 | partly done | Online/Voice.cs, Peer.cs. Same answers as the old code; needs Unity check |
+| `voiceMix.ts` | A10 | partly done | Online/VoiceMix.cs. Same answers as the old code; needs Unity check |
 
 ### `packages/client/src/preview` · 32
 
@@ -671,12 +687,12 @@ Join each directory heading and filename for the repository path. A blank note m
 | `bodyFit.ts` | A6 | not started |  |
 | `bodyLight.ts` | A6 | not started |  |
 | `bodyShape.ts` | A6 | not started |  |
-| `bodycamPass.ts` | A9 | partly done | LensFeature.cs |
+| `bodycamPass.ts` | A9 | partly done | Replay/Pictures/BodycamPass.cs. Same answers as the old code; needs Unity check |
 | `boomFx.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
 | `brawlKit.ts` | A6 | not started |  |
 | `brotherKit.ts` | A7 | not started |  |
 | `buildingDress.ts` | A7 | not started |  |
-| `camOff.ts` | A9 | partly done | CamOffMotion.cs outside Job 1 |
+| `camOff.ts` | A9 | partly done | Replay/Cameras/CamOff.cs. Same answers as the old code; needs Unity check |
 | `car.ts` | A7 | not started | Hold shared work |
 | `carInterior.ts` | A7 | not started |  |
 | `carKit.ts` | A7 | not started | Hold shared work |
@@ -866,7 +882,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `townStreets.ts` | A7 | not started |  |
 | `trailerKit.ts` | A7 | not started |  |
 | `truckShape.ts` | A7 | not started |  |
-| `tumbleCam.ts` | A9 | Claude Code owns it | Runover camera |
+| `tumbleCam.ts` | A9 | partly done | Replay/Cameras/TumbleCam.cs. Same answers as the old code; needs Unity check |
 | `tyreSmoke.ts` | A5 | partly done | SmallEffects.cs |
 | `underfoot.ts` | A6 | not started |  |
 | `unseen.ts` | A11 | not started |  |
@@ -958,22 +974,22 @@ Join each directory heading and filename for the repository path. A blank note m
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `bulletCam.ts` | A9 | not started |  |
-| `chestReplay.ts` | A9 | not started |  |
-| `clipCards.ts` | A9 | not started |  |
+| `bulletCam.ts` | A9 | partly done | Replay/Cameras/BulletCam.cs. Same answers as the old code; needs Unity check |
+| `chestReplay.ts` | A9 | partly done | Replay/ChestReplay.cs. Same answers as the old code; needs Unity check |
+| `clipCards.ts` | A9 | partly done | Replay/Pictures/ClipCards.cs. Same answers as the old code; needs Unity check |
 | `clipEncoder.ts` | A9 | not needed | Browser export. Keep Unity film export |
-| `clipFormat.ts` | A9 | not started |  |
-| `cutaway.ts` | A9 | not started |  |
-| `dogCam.ts` | A9 | not started |  |
-| `export.ts` | A9 | not started |  |
-| `fixedCams.ts` | A9 | not started |  |
-| `frames.ts` | A9 | not started |  |
-| `heardLines.ts` | A9 | not started |  |
-| `overlay.ts` | A9 | not started |  |
-| `player.ts` | A9 | not started |  |
-| `replayLens.ts` | A9 | partly done | ReplayCamera.cs |
-| `replayVoices.ts` | A9 | not started |  |
-| `vertical.ts` | A9 | not started |  |
+| `clipFormat.ts` | A9 | partly done | Replay/Pictures/ClipFormat.cs. Same answers as the old code; needs Unity check |
+| `cutaway.ts` | A9 | partly done | Replay/Cameras/Cutaway.cs. Same answers as the old code; needs Unity check |
+| `dogCam.ts` | A9 | partly done | Replay/Cameras/DogCam.cs. Same answers as the old code; needs Unity check |
+| `export.ts` | A9 | partly done | Replay/Pictures/Exporter.cs. Same answers as the old code; needs Unity check |
+| `fixedCams.ts` | A9 | partly done | Replay/Cameras/FixedCams.cs. Same answers as the old code; needs Unity check |
+| `frames.ts` | A9 | partly done | Replay/Frames.cs. Same answers as the old code; needs Unity check |
+| `heardLines.ts` | A9 | partly done | Replay/Pictures/HeardLines.cs. Same answers as the old code; needs Unity check |
+| `overlay.ts` | A9 | partly done | Replay/Pictures/Overlay.cs. Same answers as the old code; needs Unity check |
+| `player.ts` | A9 | partly done | Replay/Player/. Same answers as the old code; needs Unity check |
+| `replayLens.ts` | A9 | partly done | Replay/Cameras/ReplayLens.cs. Same answers as the old code; needs Unity check |
+| `replayVoices.ts` | A9 | partly done | Replay/ReplayVoices.cs. Same answers as the old code; needs Unity check |
+| `vertical.ts` | A9 | partly done | Replay/Pictures/Vertical.cs. Same answers as the old code; needs Unity check |
 | `webm.ts` | A9 | not needed | Browser export. Keep Unity film export |
 
 ### `packages/unity/bridge` · 39
@@ -996,9 +1012,9 @@ Join each directory heading and filename for the repository path. A blank note m
 | `grip.ts` | A6 | partly done | Grip.cs |
 | `hud.ts` | A8 | partly done | HudUnity.cs |
 | `limp.ts` | A6 | Claude Code owns it | Runovers |
-| `line.ts` | A10 | partly done | Sockets.cs |
-| `lips.ts` | A4 | not started | Replace separate lip engine |
-| `mic.ts` | A10 | partly done | MicUnity.cs |
+| `line.ts` | A10 | partly done | Online/Lines.cs. Same answers as the old code; needs Unity check |
+| `lips.ts` | A4 | partly done | Lips.cs, Mouths.cs |
+| `mic.ts` | A10 | partly done | Talk/MicSound.cs, TalkUnity.cs. Same answers as the old code; needs Unity check |
 | `net.ts` | A10 | partly done | NetUnity.cs |
 | `page.ts` | X1 | not needed | Browser or engine shim. Retire after consumers |
 | `parcel.ts` | X1 | not needed | Browser or engine shim. Retire after consumers |
@@ -1006,7 +1022,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `play.ts` | A11 | partly done | Game.cs still invokes TS |
 | `record.ts` | A9 | partly done | Tapes.cs |
 | `renderer.ts` | A11 | partly done | Stage.cs |
-| `replayCamera.ts` | A9 | partly done | ReplayCamera.cs |
+| `replayCamera.ts` | A9 | partly done | Replay/Cameras/DesktopLens.cs. Same answers as the old code; needs Unity check |
 | `sentry.ts` | A13 | partly done | Reports.cs |
 | `side.ts` | A11 | not started | Replace work before retiring worker engine |
 | `sideWork.ts` | A11 | not started | Replace work before retiring worker engine |
@@ -1017,7 +1033,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `tug.ts` | A6 | Claude Code owns it | Grab. Tug.cs exists |
 | `video.ts` | A9 | partly done | VideoUnity.cs |
 | `videoBar.ts` | A9 | not started |  |
-| `voice.ts` | A10 | partly done | VoiceUnity.cs |
+| `voice.ts` | A10 | partly done | Online/Links.cs. Same answers as the old code; needs Unity check |
 | `web.ts` | X1 | not needed | Browser or engine shim. Retire after consumers |
 
 ### `packages/unity/bridge/ui` · 8
