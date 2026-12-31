@@ -12,6 +12,7 @@ import { RAIL_TOP } from '../../client/src/render/railKit';
 import { crumpled, crumples, crumpling } from './crumple';
 import { pieces, sizes, takeOff, type Pieces } from './carPieces';
 import { deflate, flatten, type Flat } from './carWheels';
+import { lit, type Lit } from './carLamps';
 import { tyresSlide } from '../../client/src/audio/carAudio';
 import { carSits, groundY, kerbs } from '../../client/src/render/terrain';
 
@@ -60,7 +61,9 @@ const PARTS = 8;
 const WHEELS = 3 + PARTS * 8;
 /** Numbers a wheel (`Cars.Wheel`): how high over its road, how much of that is a flat tyre, how far on that, how hard it slides. */
 const WHEEL = 4;
-const SIZE = WHEELS + 4 * WHEEL;
+/** Then its broken lamps (bits), how far its windscreen is cracked and where from, and 1 when it brakes (`Cars.Lamp`). */
+const LAMPS = WHEELS + 4 * WHEEL;
+const SIZE = LAMPS + 4;
 const MARK = 6;
 /** Numbers a part in what is told to a friend (`Cars.Kept`). */
 const KEPT = 12;
@@ -465,6 +468,7 @@ type Rig = {
   off: (THREE.Group | null)[];
   /** By wheel (front left, front right, rear left, rear right): how its flat tyre looks, null if it cannot. */
   flat: (Flat | null | undefined)[];
+  lit?: Lit;
 };
 const rigs = new Map<THREE.Object3D, Rig>();
 function rigOf(group: THREE.Object3D): Rig {
@@ -559,6 +563,11 @@ function placed(i: number, group: THREE.Object3D, by: number): void {
         fast,
       });
     }
+  }
+  if (!crumpling(group)) {
+    const c = now[i];
+    const says = { broken: p[LAMPS]!, crack: p[LAMPS + 1]!, from: p[LAMPS + 2]!, brakes: p[LAMPS + 3]! > 0 };
+    rig.lit = lit(group, rig.lit, says, `${c?.dents?.length ?? 0} ${c?.glass ?? 0}`);
   }
   for (const { g, rest } of rig.shades) lay(g, _a.multiplyMatrices(_r, rest));
   for (let e = 0; e < PARTS; e++) {
