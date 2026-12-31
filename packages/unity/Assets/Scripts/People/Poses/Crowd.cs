@@ -260,6 +260,9 @@ namespace PaidLeave.People
         /// What officer `i` begins to do with their arms.
         public void Act(int i, OfficerAct act) { if (act != null) acts[i] = act; }
 
+        /// Which way the last one posed on foot faces.
+        public double Yaw { get; private set; }
+
         public static bool Up(OfficerFrame o) => o.alive && o.lying != true;
 
         /// What they hold up for somebody to see, or null.
@@ -312,10 +315,11 @@ namespace PaidLeave.People
             else if (on is { } hold) pose = Holds.BentTo(FramePosing.Officer(new OfficerFrame(o) { aimBlend = 0, crouch = false }), hold);
             else pose = OfficerAct.Lay(FramePosing.Officer(o), arm, f.t);
             x.eyes = null;
+            Yaw = has is { } l ? o.yaw + Math.PI + SharedMath.WrapAngle(l.yaw - o.yaw - Math.PI) * l.w : (on?.yaw ?? o.yaw) + Math.PI;
             FramePosing.Others(h, who, f, 501 + i, new FramePosing.Other
             {
                 pose = pose, limp = o.body, x = has?.x ?? on?.x ?? o.pos.x, z = has?.z ?? on?.z ?? o.pos.z,
-                yaw = has is { } l ? o.yaw + Math.PI + SharedMath.WrapAngle(l.yaw - o.yaw - Math.PI) * l.w : (on?.yaw ?? o.yaw) + Math.PI,
+                yaw = Yaw,
                 armsHeld = up && (o.weapon != 0 || hose || bottle || has != null || on != null),
                 clasp = flying != null, face = up ? null : o.lying == true ? "pain" : "out",
             }, x);

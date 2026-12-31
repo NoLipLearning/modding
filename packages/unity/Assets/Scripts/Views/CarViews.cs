@@ -82,7 +82,7 @@ namespace PaidLeave.Views
 
         /// `lent`: somebody else moves springs, wheels and loose parts (null: as in the browser). `dents`: who bends the tall cars
         /// beside the picture (null: here, at once). `puffs`: who moves the tyre smoke (null: here).
-        public CarViews(Object3D scene, ICarPhysics lent = null, IDents dents = null, TyreSmoke.IPuffs puffs = null)
+        public CarViews(Object3D scene, ICarPhysics lent = null, IDents dents = null, IPuffs puffs = null)
         {
             this.lent = lent;
             this.dents = dents;

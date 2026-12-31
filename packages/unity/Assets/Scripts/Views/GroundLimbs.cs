@@ -10,13 +10,6 @@ namespace PaidLeave.Views
     using SkeletonRules = PaidLeave.Sim.SkeletonRules;
     using XZ = PaidLeave.Sim.XZ;
 
-    /// The sculptor of bodies, as far as a lone limb needs it (`createSculptBody`).
-    public interface ILimbSculpt
-    {
-        /// Hangs the sculpted meshes of somebody who looks like this on these joints only, and gives back the meshes.
-        IReadOnlyList<Mesh> Make(Look look, IReadOnlyList<(Joint joint, Object3D at)> pivots);
-    }
-
     /// Limbs lying on the ground: the very same limb, the same shoe, sleeve and skin, as the one they had.
     public sealed class GroundLimbs
     {
@@ -24,13 +17,13 @@ namespace PaidLeave.Views
         public sealed class Lying { public string limb; public XZ at; public double ry; public Look look; }
 
         public readonly Group group = new Group();
-        readonly ILimbSculpt sculpt;
+        readonly IPeople sculpt;
         readonly MeshStandardMaterial poolMat = new MeshStandardMaterial { color = new Color(0x4a0606), roughness = 0.25, transparent = true, opacity = 0.85 };
         readonly List<BufferGeometry> own = new List<BufferGeometry>();
         /// What is shown now.
         readonly List<(string limb, double x, double z)> shown = new List<(string, double, double)>();
 
-        public GroundLimbs(Object3D scene, ILimbSculpt sculpt)
+        public GroundLimbs(Object3D scene, IPeople sculpt)
         {
             this.sculpt = sculpt;
             scene.Add(group);
@@ -69,7 +62,7 @@ namespace PaidLeave.Views
                     : kind == "hand"
                         ? new[] { (right ? Joint.HandR : Joint.HandL, (Object3D)joint) }
                         : new[] { (right ? Joint.ElbowR : Joint.ElbowL, (Object3D)joint), (right ? Joint.HandR : Joint.HandL, hand) };
-                var meshes = sculpt.Make(l.look, pivots);
+                var meshes = sculpt.Limb(l.look, pivots);
                 if (kind == "arm") joint.Add(hand);
                 foreach (var m in meshes) own.Add(m.geometry);
                 var end = Stump.StumpMesh(wide);

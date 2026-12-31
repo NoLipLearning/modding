@@ -36,6 +36,7 @@ namespace PaidLeave.Sculpting
         public string outfitName, build, hat, hairdo;
         public Footwear left, right;
 
+        public Look Copy() => (Look)MemberwiseClone();
         public static Look Read(string json) => Read(JObject.Parse(json));
         public static Look Read(JObject o)
         {

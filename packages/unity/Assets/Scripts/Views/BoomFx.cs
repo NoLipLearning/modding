@@ -154,10 +154,10 @@ namespace PaidLeave.Views
             var g = new Group { visible = false };
             root.Add(g);
             var slot = new Slot { g = g };
-            slot.fire = Many(g, TyreSmoke.Cloud(), Glow(0xff5208, 1), FIRE);
-            slot.red = Many(g, TyreSmoke.Cloud(), Glow(0xd92405, 0.75), RED);
-            slot.heart = Many(g, TyreSmoke.Cloud(), Glow(0xffc740, 1.25), HEART);
-            slot.smoke = Many(g, TyreSmoke.Cloud(), Style.ToonUnique(new ToonOpts { color = 0xffffff, raw = true, smooth = true }), SMOKE);
+            slot.fire = Many(g, SmokePuffs.Cloud(), Glow(0xff5208, 1), FIRE);
+            slot.red = Many(g, SmokePuffs.Cloud(), Glow(0xd92405, 0.75), RED);
+            slot.heart = Many(g, SmokePuffs.Cloud(), Glow(0xffc740, 1.25), HEART);
+            slot.smoke = Many(g, SmokePuffs.Cloud(), Style.ToonUnique(new ToonOpts { color = 0xffffff, raw = true, smooth = true }), SMOKE);
             var tint = new Color();
             for (var i = 0; i < SMOKE; i++) slot.smoke.SetColorAt(i, tint.Set(DARK[i % 3]));
             slot.scrap = Many(g, new BoxGeometry(1, 1, 1), Style.ToonUnique(new ToonOpts { color = 0xffffff, raw = true }), SCRAP, true);
