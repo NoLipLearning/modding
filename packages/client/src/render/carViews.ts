@@ -210,7 +210,9 @@ export function createCarViews(scene: THREE.Scene) {
         // (In Unity the springs are its own; `m` then only tells how hard it brakes and turns.)
         const body = lent?.sits(i) ?? m;
         const sway = c.engine ? 0.5 : seated ? 0.45 : c.ambulance ? 0.8 : 1;
-        l.dash?.update(m, t);
+        const slid = l.dash && lent?.dash?.(i);
+        if (slid) l.dash!.put(slid);
+        else l.dash?.update(m, t);
         const slides = tyresSlide(c);
         l.tyres = skids.track(c, !lent && !c.mud && (slides || skidding(m, c.speed)), l.tyres ?? null);
         if (slides) smoke.from(c, t);

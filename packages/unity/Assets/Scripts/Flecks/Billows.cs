@@ -296,6 +296,10 @@ namespace PaidLeave
             warm.Clear();
             foreach (var b in burning) Flames(b);
             burning.Clear();
+            foreach (var l in low) Put(Lick, l);
+            low.Clear();
+            warm.AddRange(running);
+            running.Clear();
             wet = wetFrom = 0;
             if (muzzlesSeen) for (var i = 0; i < muzzles.Count; i++) { var m = muzzles[i]; Blast(m); m.shown = true; muzzles[i] = m; }
             muzzlesSeen = false;
@@ -313,15 +317,17 @@ namespace PaidLeave
             return Many[Cloud] + Many[Lick] + Many[Ball] + Many[Torn];
         }
 
-        void Put(int shape, Vector3 at, Vector3 x, Vector3 y, Vector3 z, Vector3 color, float what, float seed, float age, float heat)
+        void Put(int shape, Vector3 at, Vector3 x, Vector3 y, Vector3 z, Vector3 color, float what, float seed, float age, float heat) => Put(shape, Made(at, x, y, z, color, what, seed, age, heat));
+        void Put(int shape, in Lump l)
         {
             if (Many[shape] == Lumps[shape].Length) Array.Resize(ref Lumps[shape], Many[shape] * 2);
-            Lumps[shape][Many[shape]++] = new Lump
-            {
-                x = new(x.X, -y.X, -z.X, -at.X), y = new(-x.Y, y.Y, z.Y, at.Y), z = new(-x.Z, y.Z, z.Z, at.Z),
-                color = new(color, what), more = new(seed, age, heat, 0),
-            };
+            Lumps[shape][Many[shape]++] = l;
         }
+        static Lump Made(Vector3 at, Vector3 x, Vector3 y, Vector3 z, Vector3 color, float what, float seed, float age, float heat) => new()
+        {
+            x = new(x.X, -y.X, -z.X, -at.X), y = new(-x.Y, y.Y, z.Y, at.Y), z = new(-x.Z, y.Z, z.Z, at.Z),
+            color = new(color, what), more = new(seed, age, heat, 0),
+        };
 
         void Show(in Puff a, float left, Vector3 eye)
         {
@@ -376,6 +382,53 @@ namespace PaidLeave
         }
         static readonly Vector3[] Hot = { Light(0xfff3b0), Light(0xffc933), Light(0xff8a12), Light(0xf0480a), Light(0xa81c06) };
         static readonly Vector3 Ember = Light(0xffb52e), Water_ = Light(0x226a8c);
+
+        // ---- A fire that runs along the ground, and burning hats, tyres and embers: the same fat balls, low and close together ----
+
+        /// `f`: for each bit where it is (3, on the ground) and how high it burns, as fireTrail.ts has it. In the water of the last `Through`.
+        public void Trail(float t, ReadOnlySpan<float> f)
+        {
+            const int each = 5;
+            var cuts = wets.AsSpan(wetFrom, wet - wetFrom);
+            for (var b = 0; b + 4 <= f.Length; b += 4)
+            {
+                var (x, floor, z, h) = (f[b], f[b + 1], f[b + 2], f[b + 3]);
+                for (var j = 0; j < each; j++)
+                {
+                    // Its own number for each place, so a flame stays itself while others go out beside it.
+                    var i = (int)Math.Floor(x * 41.0 + z * 97.0 + 0.5) * each + j;
+                    var k = Cycle(t * (0.9f + Roll(i, 1) * 0.6f) + Roll(i, 2));
+                    var at = new Vector3(x + (Roll(i, 3) - 0.5f) * 0.5f + MathF.Sin(t * 3 + i) * 0.07f * k, 0.06f + k * h * 0.95f, z + (Roll(i, 4) - 0.5f) * 0.5f + MathF.Cos(t * 2.6f + i) * 0.07f * k);
+                    var dry = cuts.Length > 0 ? 1 - MathF.Min(1, Wet(cuts, at, 1, out _) * 1.8f) : 1;
+                    var r = h * (0.46f + 0.3f * Roll(i, 5)) * MathF.Min(1, 0.45f + k * 3) * MathF.Pow(1 - k, 0.7f) * dry;
+                    at.Y += floor;
+                    var c = MathF.Min(Hot.Length - 1.001f, (0.3f + k * 1.5f) * 3.3f);
+                    Fat(at, r, 1.05f + 1.1f * k, i, MathF.Sin(t * 2 + i) * 0.25f * k, Vector3.Lerp(Hot[(int)c], Hot[(int)c + 1], MathF.Floor(c % 1 * 2 + 0.5f) / 2), Roll(i, 6) * 6.28f, t + j);
+                }
+                if ((b >> 2) % 3 == 0) running.Add(new(x, floor + 0.3f, z, 0.6f * h));
+            }
+        }
+        /// `f`: for each where it is (3), how large, its number, and how much higher than wide (fireWaysView.ts).
+        public void Licks(float t, ReadOnlySpan<float> f)
+        {
+            for (var b = 0; b + 6 <= f.Length; b += 6)
+                for (var k = 0; k < 5; k++)
+                {
+                    var (big, i) = (f[b + 3], (int)f[b + 4] * 5 + k);
+                    var u = Cycle(t * 1.9f + Roll(i, 1));
+                    var r = big * (0.55f + 0.4f * Roll(i, 2)) * MathF.Pow(1 - u, 0.7f);
+                    var at = new Vector3(f[b] + (Roll(i, 3) - 0.5f) * big * 0.5f, f[b + 1] + u * big * f[b + 5], f[b + 2] + (Roll(i, 4) - 0.5f) * big * 0.5f);
+                    Fat(at, r, 1 + u, k, 0, Hot[(int)MathF.Min(Hot.Length - 1.001f, 0.8f + u * 4)], Roll(i, 6) * 6.28f, t + k);
+                }
+        }
+        readonly List<Vector4> running = new();
+        readonly List<Lump> low = new();
+        void Fat(Vector3 at, float r, float high, float turn, float lean, Vector3 tint, float seed, float age)
+        {
+            if (r < 0.002f) return;
+            var (cz, sz, cy, sy) = (MathF.Cos(lean) * r, MathF.Sin(lean) * r, MathF.Cos(turn), MathF.Sin(turn));
+            low.Add(Made(at, new(cz * cy, sz, -cz * sy), new Vector3(-sz * cy, cz, sz * sy) * high, new(sy * r, 0, cy * r), tint, 1, seed, age, 0));
+        }
 
         void Flames(in Burning b)
         {

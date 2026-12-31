@@ -168,10 +168,12 @@ namespace PaidLeave
         const float Out = 0.95f;
 
         /// One tick of the rules: eight numbers a car (x, y, z, yaw, nose up, left up, how high the ground is `Ahead` metres in
-        /// front of its middle and as far behind), in the order of `ids`.
-        public void Next(object ids, object at) => Next(Read(ids), Read(at));
-        public void Next(float[] ids, float[] at)
+        /// front of its middle and as far behind), in the order of `ids`. Says whether anything lies loose and still moves: only
+        /// then is `Loose` worth asking.
+        public bool Next(object ids, object at) => Next(Read(ids), Read(at));
+        public bool Next(float[] ids, float[] at)
         {
+            these = ids;
             var from = Stopwatch.GetTimestamp();
             for (var i = 0; i < ids.Length; i++)
                 if (cars.TryGetValue((int)ids[i], out var c)) c.To(at, i * 8);
@@ -194,18 +196,38 @@ namespace PaidLeave
                 (c.hitX, c.hitDeep) = (0, 0);
                 Slides(c);
                 Brakes(c);
+                c.dash.Step(c.Pulled, c.crash ? c.Knocked : 0);
             }
             var ms = (Stopwatch.GetTimestamp() - from) * 1000.0 / Stopwatch.Frequency;
             ticks++;
             spent += ms;
             worst = Math.Max(worst, ms);
+            foreach (var c in order)
+                foreach (var p in c.parts)
+                    if (p?.state == 2 && p.still <= Still) return true;
+            return false;
+        }
+        float[] these = Array.Empty<float>(), all = Array.Empty<float>();
+
+        /// All that a picture needs in one call, as every call from the rules' JavaScript costs time of its own: 1 if rubber was laid
+        /// (`Marks` has it), then for every car of the last `Next`, in that order, what `Sits` says.
+        public void Picture(double k, object to) { var n = Picture((float)k); ((ITypedArray<float>)to).Write(all, 0, (ulong)n, 0); }
+        public float[] Look(float k) => new ArraySegment<float>(all, 0, Picture(k)).ToArray();
+        int Picture(float k)
+        {
+            var n = 1 + these.Length * Size;
+            if (all.Length < n) all = new float[n];
+            Array.Clear(all, 0, n);
+            all[0] = laid.Count > 0 ? 1 : 0;
+            for (var i = 0; i < these.Length; i++) Sits((int)these[i], k, all, 1 + i * Size);
+            return n;
         }
 
         /// How a car sits, `k` of the way from the last tick but one to the last: heave, pitch, roll, then eight numbers for each
         /// part that can come off: 0 (on), 1 (hangs), 2 (lies loose) or 3 (gone), its place and its turn. They are the front and
         /// the rear bumper, the caps of the front left, front right, rear left and rear right wheel, the left and the right door.
         /// A door that hangs has how far it is open (rad) in place of its place.
-        public const int Parts = 8, Size = LampsAt + Lamp;
+        public const int Parts = 8, Size = DashAt + Things * Thing;
         readonly float[] hand = new float[Size];
         public void Sits(int id, double k, object to)
         {
@@ -213,15 +235,15 @@ namespace PaidLeave
             Sits(id, (float)k, hand);
             ((ITypedArray<float>)to).Write(hand, 0, Size, 0);
         }
-        public void Sits(int id, float k, float[] o)
+        public void Sits(int id, float k, float[] o, int a = 0)
         {
             if (!cars.TryGetValue(id, out var c)) return;
-            o[0] = c.was.heave + (c.now.heave - c.was.heave) * k;
-            o[1] = c.was.pitch + (c.now.pitch - c.was.pitch) * k;
-            o[2] = c.was.roll + (c.now.roll - c.was.roll) * k;
+            o[a] = c.was.heave + (c.now.heave - c.was.heave) * k;
+            o[a + 1] = c.was.pitch + (c.now.pitch - c.was.pitch) * k;
+            o[a + 2] = c.was.roll + (c.now.roll - c.was.roll) * k;
             for (var e = 0; e < Parts; e++)
             {
-                var (p, n) = (c.parts[e], 3 + e * 8);
+                var (p, n) = (c.parts[e], a + 3 + e * 8);
                 if (p == null) continue;
                 o[n] = p.state;
                 if (p.kind == 2 && p.state == 1) { o[n + 1] = p.wasOpen + (p.open - p.wasOpen) * k; continue; }
@@ -232,10 +254,11 @@ namespace PaidLeave
             }
             for (var i = 0; i < 4; i++)
             {
-                var (w, n) = (c.wheels[i], 3 + Parts * 8 + i * Wheel);
+                var (w, n) = (c.wheels[i], a + 3 + Parts * 8 + i * Wheel);
                 (o[n], o[n + 1], o[n + 2], o[n + 3]) = (w.was + (w.Road - w.was) * k, w.wasDrop + (w.drop - w.wasDrop) * k, w.flat ? Math.Max(w.ran, 0.001f) : 0, w.slide);
             }
-            (o[LampsAt], o[LampsAt + 1], o[LampsAt + 2], o[LampsAt + 3]) = (c.lit.broken, c.lit.crack, c.lit.from, c.lit.brakes ? 1 : 0);
+            (o[a + LampsAt], o[a + LampsAt + 1], o[a + LampsAt + 2], o[a + LampsAt + 3]) = (c.lit.broken, c.lit.crack, c.lit.from, c.lit.brakes ? 1 : 0);
+            c.dash.Say(k, o, a + DashAt);
         }
         /// Where a bumper sat on its car when it tore (car's own space): what its shape is measured from.
         public double Seat(int id, int end) => cars.TryGetValue(id, out var c) && c.parts[end > 0 ? 0 : 1] is { } p ? p.seat.z : 0;
@@ -346,10 +369,14 @@ namespace PaidLeave
             public readonly Wheeled[] wheels = new Wheeled[4];
             public int slides;
             public Lit lit;
+            public readonly Dash dash = new();
             /// It came in with this tick, or was put somewhere else.
             public bool Fresh => seen < 2;
             /// How hard it brakes, and how hard it is pushed sideways (m/s²).
             public float Brakes => -pull.x * Math.Sign(v.Along(MathF.Sin(to.yaw), MathF.Cos(to.yaw))) / Tick;
+            public float Pulled => Within(pull.z / Tick, 25);
+            /// How much its speed changed in this tick (m/s).
+            public float Knocked => pull.Long;
             public float Sideways => Math.Abs(pull.z) / Tick;
 
             const float G = 9.8f;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
@@ -12,6 +13,7 @@ namespace PaidLeave
     {
         readonly HttpClient web = new() { Timeout = TimeSpan.FromSeconds(20) };
         readonly Dictionary<int, Task<string>> all = new();
+        readonly List<Task<string>> nobody = new();
         readonly bool home;
         int last;
 
@@ -43,10 +45,18 @@ namespace PaidLeave
             return one.Result;
         }
 
+        /// Nobody will ask what became of it.
+        public void Drop(int id)
+        {
+            if (all.TryGetValue(id, out var one)) nobody.Add(one);
+            all.Remove(id);
+            nobody.RemoveAll(t => t.IsCompleted);
+        }
+
         /// On the way out the last numbers get a moment to leave.
         public void Dispose()
         {
-            try { Task.WaitAll(new List<Task>(all.Values).ToArray(), 1500); } catch { }
+            try { Task.WaitAll(all.Values.Concat(nobody).ToArray<Task>(), 1500); } catch { }
             web.Dispose();
         }
     }

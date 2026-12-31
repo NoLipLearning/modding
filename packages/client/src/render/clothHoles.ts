@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { BODY_SCALE } from '@ci/sim';
 import { unbent } from './faceBend';
 import { holeStyle } from './goreStyle';
+import { hits as host, plainShape } from './hitPass';
 
 /**
  * Loose cloth (a robe's skirt, an apron's, a ski mask): too big to be shot off in one piece, so a
@@ -16,6 +17,8 @@ type Holes = {
   plain: THREE.Material;
   cut: THREE.Material;
   next: number;
+  /** Its number in C#, in the Unity version. */
+  id: number;
 };
 
 /** Marks a worn mesh as cloth that takes holes. `trims` (hems sewn on it) get the same holes as the cloth. */
@@ -38,6 +41,7 @@ function open(m: Cloth): Holes {
     plain,
     cut: mat,
     next: 0,
+    id: host?.Cloth() ?? -1,
   };
   const before = plain.onBeforeCompile;
   const key = plain.customProgramCacheKey();
@@ -100,6 +104,16 @@ export function pierce(
   ray.set(from.copy(at as THREE.Vector3).addScaledVector(dir, -0.4), dir);
   ray.far = 1.2;
   const mesh = m as Cloth;
+  const through = host ? cross(m, dir) : -1;
+  if (host && through >= 0) {
+    if (!through) return;
+    for (const c of [mesh, ...((m.userData.trims as Cloth[] | undefined) ?? [])]) {
+      const o = open(c);
+      host.Pierce(o.id, rin, rout);
+      told(o);
+    }
+    return;
+  }
   const side = mesh.material.side;
   mesh.material.side = THREE.DoubleSide;
   const hits = ray.intersectObject(mesh, false);
@@ -126,6 +140,26 @@ export function pierce(
   });
 }
 
+const about = new Float64Array(42);
+const inv = new THREE.Matrix4();
+const slots = new Float64Array(32);
+/** The Unity version looks for them in C# (HitHost.cs). How often it went through, or -1: not on this one. */
+function cross(m: THREE.Mesh, dir: THREE.Vector3): number {
+  const g = plainShape(m);
+  if (!g) return -1;
+  about.set(m.matrixWorld.elements);
+  about.set(inv.copy(m.matrixWorld).invert().elements, 16);
+  about.set([from.x, from.y, from.z, dir.x, dir.y, dir.z, ray.far, m.scale.x, m.scale.y, m.scale.z], 32);
+  const rest = m.geometry.getAttribute('rest');
+  if (rest && !(rest.array instanceof Float32Array)) return -1;
+  return host!.Cross(g.places, g.triangles, (rest?.array as Float32Array | undefined) ?? null, about);
+}
+/** What C# knows of the holes, for the paint. */
+function told(o: Holes): void {
+  o.count.value = host!.Holes(o.id, slots);
+  o.at.forEach((v, i) => (i < o.count.value ? v.fromArray(slots, i * 4) : v));
+}
+
 /** How many holes are in it. */
 export const holesIn = (m: THREE.Mesh): number => (m.userData.holes as Holes | undefined)?.count.value ?? 0;
 
@@ -142,6 +176,7 @@ export function copyHoles(old: THREE.Mesh, now: THREE.Mesh): void {
   const o = old.userData.holes as Holes | undefined;
   if (!o) return;
   const n = open(now as Cloth);
+  host?.Copy(o.id, n.id);
   o.at.forEach((v, i) => n.at[i]!.copy(v));
   n.next = o.next;
   n.count.value = o.count.value;
