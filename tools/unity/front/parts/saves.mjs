@@ -125,6 +125,8 @@ export async function ask() {
   });
   const days = Array.from({ length: 500 }, (_, i) => daily.utcDate(T0 + i * 86400000));
   const rows = Array.from({ length: 60 }, () => days.filter(() => yes(0.75)).slice(0, 40));
+  // Days there never were: some roll over, and the others are none.
+  rows.push(['2026-13-01'], ['2026-02-32'], ['2026-00-10'], ['2026-02-28', '2026-02-30'], ['2026-02-29', '2026-02-30', '2026-02-31'], ['0000-01-01', '0000-01-02'], ['1899-12-31', '1900-01-01'], ['9999-12-30', '9999-12-31']); // prettier-ignore
   const stored = {};
   for (const n of ['ci-save-v1', 'ci-save-v2', 'ci-save-v3']) {
     localStorage.setItem(n, S(good[Number(n.at(-1)) - 1]));
