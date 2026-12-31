@@ -203,6 +203,11 @@ export class Emitter {
     if (ts.isNumericLiteral(u) || ts.isStringLiteral(u) || u.kind === K.TrueKeyword || u.kind === K.FalseKeyword) return u;
     if (ts.isPrefixUnaryExpression(u) && u.operator === K.MinusToken && ts.isNumericLiteral(u.operand)) return u;
   }
+  /** Whether a value can be `undefined` where it stands. */
+  mayMiss(n) {
+    const t = this.ck.getTypeAtLocation(n);
+    return (t.types ?? [t]).some((z) => z.flags & ts.TypeFlags.Undefined);
+  }
   sigOf(f) {
     const had = this.sigs.get(f);
     if (had) return had;
@@ -257,6 +262,8 @@ export class Emitter {
         if (to.k === 'dict' && to.v.k !== 'obj') return e(call(`Js.TableOf<${ty.str(to.v)}>`, x.c), to);
         if (to.k === 'arr' && to.el.k !== 'obj') return e(call(`Js.ListOf<${ty.str(to.el)}>`, x.c), to);
       }
+      // An event read back from a file has plain tables where a class could be one of several.
+      if (to.k === 'cls' && to.node.name === 'Hit') return e(call(`Js.FromTable<${ty.str(to)}>`, x.c), to);
       return e(`(${ty.str(to)})${par(x, P.un)}`, to, P.un);
     }
     if (a.k !== to.k) {
@@ -1074,6 +1081,8 @@ export class Emitter {
       if (ts.isShorthandPropertyAssignment(p)) return this.conv(this.ident(p.name), pt, p);
       if (ts.isMethodDeclaration(p)) return this.conv(this.lambda(p, pt), pt, p);
       if (ts.isGetAccessor(p)) return this.lambda(p, { k: 'fn', params: [], ret: pt });
+      // `null` for "let go of it", next to leaving it out: an empty text (see `OrNone` in the schemas).
+      if ((k === 'face' || k === 'hold') && pt?.k === 'str' && p.initializer.kind === K.NullKeyword) return e('""', T.str);
       return this.conv(this.x(p.initializer, pt), pt, p.initializer);
     };
     for (const p of n.properties) {
@@ -1545,7 +1554,7 @@ export class Emitter {
       if (p.lit) {
         const x = this.x(a, want);
         if (x.nul) out.push(this.as(p.lit, p.t));
-        else if (isValue(x.t) ? x.t.n : x.maybe && p.t.k === 'str') out.push(par(e(`${par(x, P.nn + 1)} ?? ${this.as(p.lit, p.t)}`, p.t, P.nn), 0));
+        else if (isValue(x.t) ? x.t.n : p.t.k === 'str' && (x.maybe || this.mayMiss(a))) out.push(par(e(`${par(x.t.k === 'obj' ? this.conv(x, p.t, a) : x, P.nn + 1)} ?? ${this.as(p.lit, p.t)}`, p.t, P.nn), 0));
         else out.push(this.conv(x, want, a).c);
         return;
       }
@@ -1811,7 +1820,7 @@ export class Emitter {
         const sm = this.ck.getSymbolAtLocation(d.name);
         const n = this.declare(sm, d.name.text, s);
         this.symT.set(sm, T.str);
-        return [`foreach (var ${n} in ${x.t.k === 'dict' ? `${x.c}.Keys()` : `Js.Keys(${x.c})`})${this.body(s.statement)}`];
+        return [`foreach (var ${n} in ${x.t.k === 'dict' && !this.mayMiss(s.expression) ? `${x.c}.Keys()` : `Js.Keys(${x.c})`})${this.body(s.statement)}`];
       }
       case K.WhileStatement:
         return [`${G}while (${this.cond(s.expression)})${this.body(s.statement)}${g}`];

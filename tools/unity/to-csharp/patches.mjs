@@ -2,6 +2,16 @@
 // form for them. Every one gives the same result, and the TypeScript compiler checks them like the rest.
 // Nothing here is written to the TypeScript files. A patch that no longer fits stops the converter.
 export const PATCHES = {
+  'sim/src/snapshot.ts': [
+    ['(made?.id === snap.siteId ? made : undefined)', '(made?.id === snap.siteId ? made : null)'],
+    ['if (plain === undefined) throw', 'if (snap.siteId && !plain) throw'],
+  ],
+  'sim/src/sight.ts': [
+    ["f.doors.map((angle) => ({ angle })) as World['doors']", "f.doors.map((angle) => ({ angle }) as World['doors'][number])"],
+    // A recorded car's `pit` is a number, a live one's is not, and sight doesn't ask.
+    ['.map((c, i) => ({ ...c, id: c.stopped ? STOP_CAR : `car${i}` })) as Vehicle[]', '.map(({ pit: _, ...c }, i) => ({ ...c, id: c.stopped ? STOP_CAR : `car${i}` }) as Vehicle)'],
+  ],
+  'director/src/partnerCams.ts': [['scoresFor(rec as Recording, f!, m, level)', 'scoresFor(rec, f!, m, level)']],
   'shared/src/beatSheet.ts': [
     [
       "for (const i of parsed.error.issues) errors.push(`${i.path.join('.') || 'incident'}: ${i.message}`);",

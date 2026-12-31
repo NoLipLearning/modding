@@ -315,7 +315,7 @@ namespace PaidLeave.Sim
         internal static List<string> SummaryLines(Recording rec, Review r)
         {
             var ev = rec.events;
-            var the = SharedPronouns.CalledInText(rec.suspect);
+            var the = SharedPronouns.CalledInText(rec.suspect ?? "Driver");
             var The = SharedPronouns.CalledFirst(rec.suspect);
             var knife = rec.weapon == "knife";
             var sum = new List<string>();
@@ -375,7 +375,7 @@ namespace PaidLeave.Sim
 
         /// <summary>What the narration calls the suspect ("driver" in older recordings).</summary>
         internal static string Noun(Recording rec) =>
-            SharedPronouns.CalledInText(rec.suspect).Replace1(Js.Re(@"^the ", ""), "");
+            SharedPronouns.CalledInText(rec.suspect ?? "Driver").Replace1(Js.Re(@"^the ", ""), "");
 
         /// <summary>Officer-to-driver distance at time t, from the recorded frames (0 if none).</summary>
         internal static double DistanceAt(Recording rec, double t)
@@ -409,7 +409,7 @@ namespace PaidLeave.Sim
                 said.Add(line);
                 return line;
             };
-            var the = SharedPronouns.CalledInText(rec.suspect);
+            var the = SharedPronouns.CalledInText(rec.suspect ?? "Driver");
             var The = SharedPronouns.CalledFirst(rec.suspect);
             // A line about the suspect the event happened to, reworded when that suspect is a woman.
             string S(IDripTag e, string text) =>

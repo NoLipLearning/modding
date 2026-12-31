@@ -24,7 +24,7 @@ namespace PaidLeave
         public NativeSound(SoundCard card, bool every, Func<double> random = null)
         {
             (this.card, this.every) = (card, every);
-            Engine = new Engine(this, random ?? new Random().NextDouble, new Desk.Numbers(SoundCard.Native, SoundCard.Native));
+            Engine = new Engine(this, random ?? new Random().NextDouble, new GameSound.Desk.Numbers(SoundCard.Native, SoundCard.Native));
             Calls = new Calls(Engine, this, Hears, (x, z) => space == null ? 0 : Convert.ToInt32(space.Invoke(false, x, z)));
         }
 

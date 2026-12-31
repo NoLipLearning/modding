@@ -7,8 +7,10 @@
     <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../../packages/unity/Assets/Scripts/Sculpt/*.cs;../../../packages/unity/Assets/Scripts/Side/*.cs;../../../packages/unity/Assets/Scripts/Shapes/*.cs;../../../packages/unity/Assets/Scripts/Three/*.cs;../../../packages/unity/Assets/Scripts/People/**/*.cs;../../../packages/unity/Assets/Scripts/ViewPass.cs;../../../packages/unity/Assets/Scripts/Balance.cs;../../../packages/unity/Assets/Scripts/Tasers.cs;../../../packages/unity/Assets/Scripts/Animals/*.cs" />
-    
+    <Compile Include="../../../packages/unity/Assets/Scripts/Sculpt/*.cs;../../../packages/unity/Assets/Scripts/Side/*.cs;../../../packages/unity/Assets/Scripts/Shapes/*.cs;../../../packages/unity/Assets/Scripts/Three/*.cs;../../../packages/unity/Assets/Scripts/People/**/*.cs;../../../packages/unity/Assets/Scripts/ViewPass.cs;../../../packages/unity/Assets/Scripts/Balance.cs;../../../packages/unity/Assets/Scripts/Tasers.cs;../../../packages/unity/Assets/Scripts/Animals/*.cs;../../../packages/unity/Assets/Scripts/Stride.cs;../../../packages/unity/Assets/Scripts/Falls.cs;../../../packages/unity/Assets/Scripts/Tug.cs" />
+    <!-- These two need the held things, the town and the sound as well: Unity compiles them. -->
+    <Compile Remove="../../../packages/unity/Assets/Scripts/People/IPerson.cs;../../../packages/unity/Assets/Scripts/People/Poses/Pull.cs" />
+    <ProjectReference Include="../people-rules/Rules.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.ClearScript.V8" Version="7.5.1.1" />

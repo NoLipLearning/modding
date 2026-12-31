@@ -629,7 +629,7 @@ namespace PaidLeave.Sim
             }
             var id = CrittersRules.CritterIndex(((RayHit2)hit).tag);
             if (id < 0) return false;
-            CrittersRules.HurtCritter(world, id, by, dir, hit.p, dmg, null, (string)hit.part, hit.dist);
+            CrittersRules.HurtCritter(world, id, by, dir, hit.p, dmg, null, (string)hit.part ?? "body", hit.dist);
             return true;
         }
 
