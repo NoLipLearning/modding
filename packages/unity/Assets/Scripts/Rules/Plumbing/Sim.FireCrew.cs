@@ -154,6 +154,7 @@ namespace PaidLeave.Sim
             fire = o.fire;
             at = o.at;
             lane = o.lane;
+            laneKnown = o.laneKnown;
             @base = o.@base;
             men = o.men;
             jets = o.jets;

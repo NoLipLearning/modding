@@ -15,6 +15,7 @@ namespace PaidLeave.Sim
             dueAt = o.dueAt;
             spawned = o.spawned;
             lane = o.lane;
+            laneKnown = o.laneKnown;
         }
         public object Copy() => new BackupCall(this);
     }

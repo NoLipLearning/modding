@@ -608,6 +608,7 @@ namespace PaidLeave.Sim
             forgot = o.forgot;
             metOne = o.metOne;
             wayOut = o.wayOut;
+            wayOutKnown = o.wayOutKnown;
             escaped = o.escaped;
             pulled = o.pulled;
             loaded = o.loaded;
@@ -1911,6 +1912,7 @@ namespace PaidLeave.Sim
             swarm = o.swarm;
             fpv = o.fpv;
             k9 = o.k9;
+            k9Known = o.k9Known;
             k9Asked = o.k9Asked;
             told = o.told;
             mess = o.mess;
@@ -2008,6 +2010,7 @@ namespace PaidLeave.Sim
             swarm = o.swarm;
             fpv = o.fpv;
             k9 = o.k9;
+            k9Known = o.k9Known;
             k9Asked = o.k9Asked;
             told = o.told;
             mess = o.mess;
@@ -2142,6 +2145,7 @@ namespace PaidLeave.Sim
                     case "swarm": return swarm;
                     case "fpv": return fpv;
                     case "k9": return k9;
+                    case "k9Known": return k9Known;
                     case "k9Asked": return k9Asked;
                     case "told": return told;
                     case "mess": return mess;
@@ -2247,6 +2251,7 @@ namespace PaidLeave.Sim
                     case "swarm": swarm = (Swarm)value; break;
                     case "fpv": fpv = (Fpv)value; break;
                     case "k9": k9 = (K9Unit)value; break;
+                    case "k9Known": k9Known = (bool?)value; break;
                     case "k9Asked": k9Asked = (string)value; break;
                     case "told": told = (List<string>)value; break;
                     case "mess": mess = (MessRulesMess)value; break;

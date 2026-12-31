@@ -237,7 +237,7 @@ namespace PaidLeave.Sim
                     path = KeepRight(RoadPath(w.level, car.pos, goal));
                 }
                 while (path.Count > 1 && Dist2d(car.pos, path[0]) < 6) path.Shift();
-                var end = path.At(-1) ?? goal;
+                var end = path.FromEnd(1) ?? goal;
                 var next = path.At(0) ?? goal;
                 // A car stopped in the way: pull out and pass it on whichever side has road.
                 var fx = V8.Sin(car.yaw);
@@ -404,7 +404,7 @@ namespace PaidLeave.Sim
                 var seat = VehicleRules.SeatOf(w, 0);
                 if (c?.state == "offered")
                 {
-                    var line = shift.radio.At(-1)?.text ?? c.kind;
+                    var line = shift.radio.FromEnd(1)?.text ?? c.kind;
                     if (Read($"offer:{Js.Str(c.n)}", line)) input.answer = true;
                     return;
                 }

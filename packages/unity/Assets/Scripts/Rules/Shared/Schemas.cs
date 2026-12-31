@@ -2625,6 +2625,7 @@ namespace PaidLeave.Sim
         public List<FireLine> fireLines;
         public FireWays fireWays;
         public FireWatch fireWatch;
+        public bool? k9Known;
         /// <summary>An officer radioed for him, and what dispatch said; and what a runner threw (see `k9Find.ts`).</summary>
         public string k9Asked;
         /// <summary>Small jokes already told this shift, when the mayor's office rings, and that you drove here yourself (townJokes.ts).</summary>

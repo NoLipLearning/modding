@@ -118,7 +118,7 @@ namespace PaidLeave.Sim
             }.Map((d, i) => new Suspects2 { d = d, id = Js.Truthy(i) ? $"extra{Js.Str(i)}" : "driver" });
             bool Left(string id) => !seen.Contains(id);
             var fire = world.fireCrew?.men ?? new List<FireMan>();
-            var hit = world.events.FindAll(x => x.type == "brawlHit" && Js.Same(x.by, "driver")).At(-1);
+            var hit = world.events.FindAll(x => x.type == "brawlHit" && Js.Same(x.by, "driver")).FromEnd(1);
             var beaten = hit?.type == "brawlHit" ? CivOf(world, hit.id) : null;
             var order = new List<string> {
                 Js.Spread(world.officers.FlatMap(

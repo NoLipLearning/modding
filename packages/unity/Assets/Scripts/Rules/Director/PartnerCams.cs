@@ -463,7 +463,7 @@ namespace PaidLeave.Sim
                 var j = k;
                 while (j < cams.Count && cams.At(j) == cams.At(k)) j++;
                 var cut = new CamCut { from = k * STEP_S, to = Math.Min(duration, j * STEP_S), cam = cams[(int)k] };
-                var last = @out.At(-1);
+                var last = @out.FromEnd(1);
                 // Too short to read: the picture stays where it was.
                 if (last != null && cut.to - cut.from < MIN_S) last.to = cut.to;
                 else if (last?.cam == cut.cam) last.to = cut.to;

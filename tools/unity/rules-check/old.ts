@@ -47,10 +47,16 @@ export function dump(x: unknown, skip: string[] = []): string {
   return out.join('\n') + '\n';
 }
 
+function fnv(s: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return (h >>> 0).toString(16);
+}
+
 const { levels, incidents } = buildCatalog(folder('levels'), folder('incidents'));
 const SKIP = ['level', 'incident', 'opts'];
 
-type Job = { kind: 'catalog' | 'call' | 'shift' | 'list'; id?: string; seed?: number; ticks?: number; dump?: number; officers?: number; time?: string; out: string };
+type Job = { kind: 'catalog' | 'call' | 'shift' | 'list'; id?: string; seed?: number; ticks?: number; dump?: number; deep?: number; officers?: number; time?: string; out: string };
 const jobs = JSON.parse(readFileSync(process.argv[2]!, 'utf8')) as Job[];
 for (const j of jobs) {
   const t0 = performance.now();
@@ -85,7 +91,9 @@ for (const j of jobs) {
     const put = (n: number) => {
       const w = world();
       if (j.dump === n) writeFileSync(`${j.out}.dump`, dump(w, SKIP));
-      lines.push(`${n} ${stateHash(w)} ${w.rng.state()} ${w.events.length}`);
+      // Now and then (and from `deep` on at every tick) everything there is, not only what the state hash sees.
+      const all = n % 30 === 0 || n >= (j.deep ?? Infinity) ? fnv(dump(w, [...SKIP, 'frames'])) : '-';
+      lines.push(`${n} ${stateHash(w)} ${w.rng.state()} ${w.events.length} ${all}`);
     };
     put(0);
     for (let n = 1; n <= j.ticks! && !done(); n++) { next(); put(n); }

@@ -14,6 +14,7 @@ namespace PaidLeave.Sim
         public double since;
         /// <summary>The road in, worked out once (null: the crew walks in). Missing until planned.</summary>
         public Lane lane;
+        public bool? laneKnown;
         /// <summary>0 is in charge of the patient; 1 drives, and has the stretcher.</summary>
         public List<Medic> medics;
         /// <summary>`up`: how far its wheels are off the ground. `deck`: how high the mattress is above them. `tilt`: stood on its foot end this far, till `stay` at least.</summary>
@@ -238,8 +239,8 @@ namespace PaidLeave.Sim
             }
             if (e.onFoot != true && theirs != null) Stolen(world, e, theirs);
             var car = e.onFoot == true ? null : theirs;
-            var a = e.medics[0];
-            var b = e.medics[1];
+            var a = e.medics.At(0);
+            var b = e.medics.At(1);
             var stood = a != null ? new Vec3(a.pos) : null;
             switch (e.phase)
             {
@@ -533,7 +534,11 @@ namespace PaidLeave.Sim
             var target = EmsPatient.PatientPos(world, EmsPatient.PickPatient(world, e.seen));
             // Pull up as near the patient as a straight run allows (playtest: the crew parked 20 m off and
             // took ages on foot); else behind your car, like backup.
-            if (e.lane == null) e.lane = PlanIn(world, target);
+            if (e.laneKnown != true)
+            {
+                e.lane = PlanIn(world, target);
+                e.laneKnown = true;
+            }
             var travel = e.lane != null ? e.lane.length / (DRIVE_SPEED * 0.8) + 2 : 0;
             if (world.t < e.dueAt - travel) return;
             // Sent with the first shot, before anybody was hurt or backup had parked: looked at again as it sets off.
@@ -649,8 +654,8 @@ namespace PaidLeave.Sim
 
         internal static void Approach(World world, EmsCall e, Vehicle car)
         {
-            var a = e.medics[0];
-            var b = e.medics[1];
+            var a = e.medics.At(0);
+            var b = e.medics.At(1);
             NoticeTheft(world, e, car);
             var ready = Fetch(world, e, car);
             if (!EmsPatient.SceneSafe(world))
@@ -790,8 +795,8 @@ namespace PaidLeave.Sim
 
         internal static void Treat(World world, EmsCall e)
         {
-            var a = e.medics[0];
-            var b = e.medics[1];
+            var a = e.medics.At(0);
+            var b = e.medics.At(1);
             var car = world.cars.Find(c => c.id == AMBULANCE);
             NoticeTheft(world, e, car);
             // (With the stretcher half out of the back, that is seen to first.)
@@ -827,8 +832,8 @@ namespace PaidLeave.Sim
         internal static void Onward(World world, EmsCall e)
         {
             var car = world.cars.Find(c => c.id == AMBULANCE);
-            var a = e.medics[0];
-            var b = e.medics[1];
+            var a = e.medics.At(0);
+            var b = e.medics.At(1);
             PackUp(e, a);
             FinishUp(a);
             FinishUp(b);
@@ -875,8 +880,8 @@ namespace PaidLeave.Sim
 
         internal static void Load(World world, EmsCall e, Vehicle car)
         {
-            var a = e.medics[0];
-            var b = e.medics[1];
+            var a = e.medics.At(0);
+            var b = e.medics.At(1);
             var t = world.t - e.partAt;
             var plan = e.plan;
             var g = e.gurney;
@@ -1013,8 +1018,8 @@ namespace PaidLeave.Sim
         /// <summary>Back to the ambulance (or out the way they came), with or without somebody.</summary>
         internal static void Wheel(World world, EmsCall e, Vehicle car)
         {
-            var a = e.medics[0];
-            var b = e.medics[1];
+            var a = e.medics.At(0);
+            var b = e.medics.At(1);
             NoticeTheft(world, e, car);
             // Wherever it is by now.
             if (car != null && !EmsVan.IsMoving(car))
@@ -1075,8 +1080,8 @@ namespace PaidLeave.Sim
             if (world.t - e.since < 0.6) return;
             // From an ambulance that isn't there any more, it is the way they would have come without one.
             var @out = e.onFoot == true ? e.@base : (e.exit ??= Backup.WalkInPoint(world));
-            var a = e.medics[0];
-            var b = e.medics[1];
+            var a = e.medics.At(0);
+            var b = e.medics.At(1);
             // Held up on the way (by each other, in a narrow hall), they have another go at it.
             var late = world.t - e.since > 45;
             // With nobody to be held up by, as near as they can get is near enough: they tried for 45 s from 1.7 m away.

@@ -1,3 +1,4 @@
+/* eslint-disable no-control-regex */
 // Turns the TypeScript of one module into C#. types.mjs says what the types become.
 import ts from 'typescript';
 import { T, opt, req, isValue, arr, dict, pascal, ident } from './types.mjs';
@@ -229,6 +230,8 @@ export class Emitter {
 
   // ---- conversions
   strict(x) {
+    // a?.Count ?? 0 is a whole number to C# as well.
+    if (!x.int && x.t.k === 'num' && /\?\.(Count|Length)\b[^.(]*$/.test(x.c)) return e(`(double${x.t.n ? '?' : ''})${par(x, P.un)}`, x.t, P.un);
     return x.int ? e(/^\d+$/.test(x.c) ? x.c + 'd' : `(double)${par(x, P.un)}`, T.num, /^\d+$/.test(x.c) ? P.pri : P.un) : x;
   }
   conv(x, to, n) {
@@ -991,12 +994,15 @@ export class Emitter {
       void k;
     });
     const open = `new ${ty.str(t)}${head ? `(${head})` : ''}`;
+    const laid = t.el.k === 'obj' && cs.some((c) => c.startsWith('Js.Spread('));
+    if (laid) return e(`Js.Laid(${open}${G} {${I}${L}${cs.join(`,${L}`)}${C}${i}${L}}${g})`, t, P.pri, { fresh: true });
     return e(cs.length ? `${open}${G} {${I}${L}${cs.join(`,${L}`)}${C}${i}${L}}${g}` : head ? open : open + '()', t, P.pri, { fresh: true });
   }
   /** Several values, some of them spread, as one list. */
   arrOf(xs, t) {
     const cs = xs.map((y) => (ts.isSpreadElement(y) ? `Js.Spread(${this.spreadList(y.expression, t).c})` : this.as(y, t.el)));
-    return `new ${this.ty.str(t)} { ${cs.join(', ')} }`;
+    const c = `new ${this.ty.str(t)} { ${cs.join(', ')} }`;
+    return t.el.k === 'obj' && c.includes('Js.Spread(') ? `Js.Laid(${c})` : c;
   }
   spreadList(n, t) {
     const x = this.x(n, t);
@@ -1315,7 +1321,9 @@ export class Emitter {
           const tt = this.tsType(el.name);
           const may = !el.initializer ? tt.flags & ts.TypeFlags.Undefined || (tt.types ?? []).some((z) => z.flags & ts.TypeFlags.Undefined) : true;
           const elT = x.t.k === 'f64' ? T.num : x.t.el;
-          y = may ? e(`${par(x, P.pri)}.At(${k})`, opt(elT)) : e(`${par(x, P.pri)}[${k}]`, elT);
+          // `list as [A, B]` is a promise nobody keeps: the list may still be empty.
+          const said = pat.parent.initializer && ts.isAsExpression(pat.parent.initializer) && !isValue(elT);
+          y = may || said ? e(`${par(x, P.pri)}.At(${k})`, may ? opt(elT) : elT) : e(`${par(x, P.pri)}[${k}]`, elT);
         } else {
           this.err(pat, 'takes apart ' + this.ty.str(x.t));
           y = e('null', T.obj);

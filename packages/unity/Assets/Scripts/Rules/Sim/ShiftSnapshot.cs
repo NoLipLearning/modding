@@ -190,7 +190,7 @@ namespace PaidLeave.Sim
         /// </summary>
         public static string ShiftHash(Shift shift)
         {
-            var last = shift.radio.At(-1);
+            var last = shift.radio.FromEnd(1);
             var h = 2166136261d;
             foreach (var ch in Js.Chars(last != null ? $"{last.who}:{last.text}" : ""))
             {

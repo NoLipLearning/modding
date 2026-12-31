@@ -123,6 +123,7 @@ export function arrayCall(em, n, x, dot, name, want) {
     case 'reverse':
       return e(m('Reversed'), x.t, P.pri, { fresh: x.fresh });
     case 'at':
+      if (/^-\d$/.test(a[0].getText())) return e(m('FromEnd', a[0].getText().slice(1)), opt(el), P.pri, { maybe: true });
       return e(m('At', em.num(a[0])), opt(el), P.pri, { maybe: true });
     case 'pop':
     case 'shift':

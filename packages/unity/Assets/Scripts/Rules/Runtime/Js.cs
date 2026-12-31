@@ -64,8 +64,14 @@ namespace PaidLeave.Sim
         public static T Copy<T>(T x) => x == null ? default : (T)((ICopy)x).Copy();
 
         /// <summary>The parts of a list on the way into another; nothing at all when there is no list.</summary>
-        public readonly struct Parts<T>
+        interface IParts
         {
+            IEnumerable All { get; }
+        }
+
+        public readonly struct Parts<T> : IParts
+        {
+            IEnumerable IParts.All => all;
             public readonly IEnumerable<T> all;
             public Parts(IEnumerable<T> all) => this.all = all;
         }
@@ -75,6 +81,16 @@ namespace PaidLeave.Sim
         public static void Add<T>(this List<T> list, Parts<T> parts)
         {
             if (parts.all != null) list.AddRange(parts.all);
+        }
+
+        /// <summary>A list of anything can hold a spread list as one of its things: this lays those out.</summary>
+        public static List<object> Laid(List<object> list)
+        {
+            var all = new List<object>(list.Count);
+            foreach (var x in list)
+                if (x is IParts p) foreach (var y in p.All) all.Add(y);
+                else all.Add(x);
+            return all;
         }
 
         public static List<T> List<T>(params T[] all) => new List<T>(all);

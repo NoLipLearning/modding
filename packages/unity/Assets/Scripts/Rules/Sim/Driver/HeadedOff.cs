@@ -69,8 +69,9 @@ namespace PaidLeave.Sim
         {
             var d = world.driver;
             if (d.extra != null) return null;
-            if (d.wayOut == null)
+            if (d.wayOutKnown != true)
             {
+                d.wayOutKnown = true;
                 var all = Exits(world);
                 var near = world.officers.FindAll(
                     o => o.alive

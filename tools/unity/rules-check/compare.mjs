@@ -28,6 +28,8 @@ const old = `${tmp}/old.mjs`;
 await build({ entryPoints: [`${here}/old.ts`], bundle: true, format: 'esm', platform: 'node', outfile: old, logLevel: 'error', loader: { '.json': 'json' }, tsconfig: `${src}/tsconfig.base.json`,
   alias: Object.fromEntries(['shared', 'sim', 'director'].map((p) => [`@ci/${p}`, `${src}/packages/${p}/src/index.ts`])) });
 fs.copyFileSync(`${here}/Check.csproj`, `${tmp}/build/Check.csproj`);
+fs.mkdirSync(`${tmp}/build/rules`, { recursive: true });
+fs.copyFileSync(`${here}/Rules.csproj`, `${tmp}/build/rules/Rules.csproj`);
 try {
   execFileSync('dotnet', ['build', 'Check.csproj', '-c', 'Release', `-p:RulesDir=${rules}`, `-p:CheckDir=${here}`, '-v', 'q', '-nologo', '-clp:NoSummary;ErrorsOnly'], { cwd: `${tmp}/build`, stdio: ['ignore', 'pipe', 'inherit'] });
 } catch (e) {
@@ -105,11 +107,19 @@ if (args[0] === 'catalog') {
     }
     failed++;
     console.log(`${j.out}: parts at tick ${at} of ${a.length - 2}\n   old ${a[at]}\n   C#  ${b.slice(at, at + (b[at]?.startsWith('crash') ? 14 : 1)).join('\n')}`);
-    if (again.length < 8) again.push({ ...j, ticks: at, dump: at, out: `${j.out}.at` }, { ...j, ticks: at - 1, dump: at - 1, out: `${j.out}.before` });
+    if (again.length < 8) again.push({ ...j, was: at });
   }
   if (again.length) {
-    await play(again.filter((j) => j.ticks >= 0), 'again');
-    for (const j of again) if (j.ticks >= 0 && fs.existsSync(`${out}/new/${j.out}.dump`) && fs.existsSync(`${out}/old/${j.out}.dump`)) console.log(`${j.out} (tick ${j.dump}): ${differ(`${j.out}.dump`).join('\n') || 'the same'}`);
+    // The very tick, then everything there is just before and at it.
+    const near = again.map((j) => ({ ...j, ticks: j.was, deep: Math.max(0, j.was - 31), out: `${j.out}.near` }));
+    await play(near, 'near');
+    const looks = near.flatMap((j) => {
+      const [a, b] = [read('old', j.out), read('new', j.out)];
+      const at = a.findIndex((l, k) => l !== b[k]);
+      return at < 0 ? [] : [at - 1, at].filter((t) => t >= 0).map((t) => ({ ...j, ticks: t, deep: undefined, dump: t, out: `${j.out}.${t}` }));
+    });
+    await play(looks, 'again');
+    for (const j of looks) if (fs.existsSync(`${out}/new/${j.out}.dump`) && fs.existsSync(`${out}/old/${j.out}.dump`)) console.log(`${j.out} (tick ${j.dump}): ${differ(`${j.out}.dump`).join('\n') || 'the same'}`);
   }
   console.log(`${jobs.length - failed} of ${jobs.length} the same, ${played} ticks; old ${Math.round(msOld)} ms, C# ${Math.round(msNew)} ms`);
 }

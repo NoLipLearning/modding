@@ -91,7 +91,29 @@ export const PATCHES = {
     ],
   ],
   // The two fields a recorded car really has, but its type doesn't say.
-  'sim/src/types.ts': [['    blink?: 1 | -1;\n    mud?: true;\n    /** Nose', '    /** Sliding sideways, and the handbrake on. */\n    drift?: number;\n    hand?: true;\n    blink?: 1 | -1;\n    mud?: true;\n    /** Nose']],
+  // "Nobody has looked yet" and "looked, and there is none" are both nothing in C#, so looking leaves a mark.
+  'sim/src/k9.ts': [['if (world.k9 !== undefined) return;', 'if (world.k9 || world.k9Known) return;\n  world.k9Known = true;']],
+  'sim/src/k9Find.ts': [['world.k9 === null &&', '!world.k9 && world.k9Known === true &&']],
+  'sim/src/ems.ts': [
+    ['  lane?: Lane | null;', '  lane?: Lane | null;\n  laneKnown?: true;'],
+    ['if (e.lane === undefined) e.lane = planIn(world, target);', 'if (!e.laneKnown) {\n    e.lane = planIn(world, target);\n    e.laneKnown = true;\n  }'],
+  ],
+  'sim/src/backup.ts': [
+    ['  lane?: Lane | null;', '  lane?: Lane | null;\n  laneKnown?: true;'],
+    ['if (b.lane === undefined) b.lane = planLane(world);', 'if (!b.laneKnown) {\n    b.lane = planLane(world);\n    b.laneKnown = true;\n  }'],
+  ],
+  'sim/src/fireCrew.ts': [
+    ['  lane?: Lane | null;', '  lane?: Lane | null;\n  laneKnown?: true;'],
+    ['if (c.lane === undefined) c.lane = planLane(world, c.at, ENGINE_HALF);', 'if (!c.laneKnown) {\n    c.lane = planLane(world, c.at, ENGINE_HALF);\n    c.laneKnown = true;\n  }'],
+  ],
+  'sim/src/driver/headedOff.ts': [
+    ['if (d.wayOut === undefined) {', 'if (!d.wayOutKnown) {\n    d.wayOutKnown = true;'],
+    ['  return d.wayOut;', '  return d.wayOut ?? null;'],
+  ],
+  'sim/src/types.ts': [
+    ['  wayOut?: Vec3 | null;', '  wayOut?: Vec3 | null;\n  wayOutKnown?: true;'],
+    ['  k9?: K9Unit | null;', '  k9?: K9Unit | null;\n  k9Known?: boolean;'],
+    ['    blink?: 1 | -1;\n    mud?: true;\n    /** Nose', '    /** Sliding sideways, and the handbrake on. */\n    drift?: number;\n    hand?: true;\n    blink?: 1 | -1;\n    mud?: true;\n    /** Nose']],
   'sim/src/traffic.ts': [['cross.get(car)?.values() ?? []', '(cross.get(car) ?? new Map<Vehicle, number>()).values()']],
   'sim/src/ragdoll/skeleton.ts': [["const a = 'pos' in src ? src.pos : src;", 'const a = numbersOf(src);'], [null, '\ndeclare function numbersOf(src: unknown): Float64Array;\n']],
   'director/src/adaptive.ts': [

@@ -5333,6 +5333,7 @@ namespace PaidLeave.Sim
             fireLines = o.fireLines;
             fireWays = o.fireWays;
             fireWatch = o.fireWatch;
+            k9Known = o.k9Known;
             k9Asked = o.k9Asked;
             told = o.told;
             mayorCallsAt = o.mayorCallsAt;

@@ -13,7 +13,7 @@ public sealed class Job
 {
     public string kind, id, time, @out;
     public double seed, ticks;
-    public double? dump, officers;
+    public double? dump, deep, officers;
 }
 
 public static class Check
@@ -39,7 +39,7 @@ public static class Check
         }
         void Go(object v, string at)
         {
-            if (v is Delegate) return;
+            if (v is Delegate || v is Rng) return;
             if (v == null || v is string || v is ValueType && !(v is ITuple)) { Line(at, Leaf(v)); return; }
             if (!(v is ValueType) && !on.Add(v)) { Line(at, "^"); return; }
             if (v is ITuple t) List(Enumerable.Range(0, t.Length).Select(i => t[i]), at);
@@ -47,7 +47,7 @@ public static class Check
             {
                 var rows = v is ITable q ? q.Keys().Select(k => (k, q.Read(k))) : Json.FieldsOf(v);
                 foreach (var (k, y) in rows.OrderBy(r => r.Item1, StringComparer.Ordinal))
-                    if (y != null && !(at == "" && skip.Contains(k))) Go(y, at == "" ? k : $"{at}.{k}");
+                    if (y != null && !k.EndsWith("Known") && !(at == "" && skip.Contains(k))) Go(y, at == "" ? k : $"{at}.{k}");
             }
             else if (v.GetType().IsGenericType && v.GetType().GetGenericTypeDefinition() == typeof(JsMap<,>))
             {
@@ -61,6 +61,13 @@ public static class Check
         }
         Go(x, "");
         return o.ToString();
+    }
+
+    static string Fnv(string s)
+    {
+        var h = 2166136261u;
+        foreach (var c in s) h = (h ^ c) * 16777619u;
+        return h.ToString("x");
     }
 
     static List<object> Folder(string root, string name) =>
@@ -116,7 +123,7 @@ public static class Check
                 {
                     var w = world();
                     if (j.dump == n) File.WriteAllText($"{j.@out}.dump", Dump(w, "level", "incident", "opts"));
-                    lines.Append($"{n} {WorldRules.StateHash(w)} {Js.Str(w.rng.State())} {w.events.Count}\n");
+                    lines.Append($"{n} {WorldRules.StateHash(w)} {Js.Str(w.rng.State())} {w.events.Count} {(n % 30 == 0 || n >= j.deep ? Fnv(Dump(w, "level", "incident", "opts", "frames")) : "-")}\n");
                 }
                 Put(0);
                 for (var n = 1; n <= j.ticks && !done(); n++) { next(); Put(n); }
