@@ -68,21 +68,27 @@ export function rules(css) {
   return out;
 }
 
-/** `import { html, sheets } from 'the-page'`: the whole page, but for its scripts and the picture the game is drawn on. */
+/** The whole page as `{ html, sheets }`, but for its scripts and the picture the game is drawn on. */
+export function pageData() {
+  const body = find(tree(page(readFileSync(`${client}/index.html`, 'utf8'))), (e) => e[0] === 'body');
+  if (!body) throw new Error('index.html has no body');
+  const read = (f) => rules(readFileSync(f, 'utf8'));
+  return {
+    html: body[2].filter((e) => !['boot', 'screen'].includes(e[1]?.id)),
+    sheets: [
+      read(`${here}/../bridge/ui/browser.css`),
+      read(`${client}/src/ui/styles.css`),
+      read(`${here}/../bridge/ui/menus.css`),
+    ],
+  };
+}
+/** `import { html, sheets } from 'the-page'` */
 export const thePage = () => ({
   name: 'the-page',
   setup(b) {
     b.onResolve({ filter: /^the-page$/ }, () => ({ path: 'the-page', namespace: 'page' }));
     b.onLoad({ filter: /./, namespace: 'page' }, () => {
-      const body = find(tree(page(readFileSync(`${client}/index.html`, 'utf8'))), (e) => e[0] === 'body');
-      if (!body) throw new Error('index.html has no body');
-      const html = body[2].filter((e) => !['boot', 'screen'].includes(e[1]?.id));
-      const read = (f) => rules(readFileSync(f, 'utf8'));
-      const sheets = [
-        read(`${here}/../bridge/ui/browser.css`),
-        read(`${client}/src/ui/styles.css`),
-        read(`${here}/../bridge/ui/menus.css`),
-      ];
+      const { html, sheets } = pageData();
       return {
         contents: `export const html = ${JSON.stringify(html)}, sheets = ${JSON.stringify(sheets)};`,
         loader: 'js',
