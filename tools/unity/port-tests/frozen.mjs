@@ -1,3 +1,4 @@
+import { URL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 

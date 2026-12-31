@@ -1,24 +1,30 @@
 # Paid Leave PD · Claude handoff for December 31, 2026
 
-**Start from [this handoff branch](https://github.com/NoLipLearning/modding/tree/chatgpt/csharp-handoff-dec31).** It contains the A3 code at `667ec2cfec084de1ffc150d814d367dc1ccc651e` plus documentation. No need to combine the earlier PRs again. The [port checklist](csharp-port-checklist.md) tracks 765 files. Of those, 574 are unstarted, 111 partial, 21 reserved and 59 excluded. None have cleared both comparison and Unity review.
+**Start from [this handoff branch](https://github.com/NoLipLearning/modding/tree/chatgpt/csharp-comparison-lint).** It contains the A3 code at `667ec2cfec084de1ffc150d814d367dc1ccc651e` plus the handoff and focused lint fix. No need to combine the earlier PRs again. The [port checklist](csharp-port-checklist.md) tracks 765 files. Of those, 574 are unstarted, 111 partial, 21 reserved and 59 excluded. None have cleared both comparison and Unity review.
 
 ## First things to do
 
 1. Fetch current branch tips and check for overlap before each job. Keep existing branches intact. Use a new `chatgpt/` branch and a draft PR for each job. Do not merge, force-push, rename or delete branches.
-2. Clear the six new comparison-script lint errors below in a follow-up. Keep the two inherited TypeScript errors separate. Run the focused checks from [port-tests](../tools/unity/port-tests/README.md).
+2. The six comparison-script errors are fixed on this branch. Leave the inherited TypeScript errors untouched. Reproduce the checks from [port-tests](../tools/unity/port-tests/README.md).
 3. Review the open A1–A3 work with Eric. **A1 and A2 have no live renderer hookup or launch flags.** The A3 comparison is Editor-only. Do not mistake the old visuals in the player for a C# test. No Unity Editor, Unity co-op or paired gameplay captures ran here.
 4. For a switchover, compare the same recording, seed, tick and camera or measure sound, check speed and memory, then get Eric's Unity approval. Keep the old path selectable until the finish line. Preserve reference bugs and report them. Record intentional divergences in `docs/csharp-differences.md`.
 5. M1 is the next measurement stage. No M1 work has started. Profile frame time and memory by TypeScript system on a busy Unity call. Investigate the slower walker loop before ranking Stage 4. If Unity is unavailable, build the measuring tool, provide run instructions and pause for Eric's numbers.
 
-## CI and outstanding failures
+## Comparison lint follow-up
+
+Claude, skip the six Node import fixes listed below. They are already included here. Focused ESLint went from six errors to zero. Both standalone builds passed with zero warnings. All 930 water frames, 60 pellet frames, six glass layouts, cloth checks and 1,198 dent vertices passed again. No runtime code changed.
+
+Water timing reversed on this run (105.75 ms C# vs 90.44 ms Node). The earlier run favored C#. Repeat under controlled conditions before switching. The full repo and Unity Editor were not rerun for this follow-up.
+
+## Earlier CI and outstanding failures
 
 All eight unit and QA test shards passed on each of PRs #647–652. The lint job and aggregate QA check failed on all six. [Latest lint log](https://github.com/NoLipLearning/modding/actions/runs/52892181807/job/163746616188) · [earlier baseline](https://github.com/NoLipLearning/modding/actions/runs/52855755636/job/163624458167)
 
 | File | Problem and next action |
 | --- | --- |
-| `tools/unity/port-tests/frozen.mjs` | Line 7 uses URL. Import URL from node:url. |
-| `tools/unity/port-tests/hits.mjs` | Lines 40 and 43 use performance. Import performance from node:perf_hooks. |
-| `tools/unity/port-tests/water.mjs` | Lines 24 and 32 need performance from node:perf_hooks. Line 36 needs Buffer from node:buffer. |
+| `tools/unity/port-tests/frozen.mjs` | Fixed here with URL from node:url. |
+| `tools/unity/port-tests/hits.mjs` | Fixed here with performance from node:perf_hooks. |
+| `tools/unity/port-tests/water.mjs` | Fixed here with performance from node:perf_hooks and Buffer from node:buffer. |
 | `packages/client/src/render/raccoonRig.ts` | Inherited prefer-const on line 342. Leave the reference untouched. |
 | `packages/unity/bridge/ui/body.ts` | Inherited triple-slash directive on line 1. Leave the reference untouched. |
 
