@@ -30,10 +30,11 @@ class onlineRules : IPart
     public object Run(string name, JToken input)
     {
         var page = new OnlinePage();
-        var rules = new SimRules(GameFiles.Calls);
-        var coop = new Coop(new CoopHooks(), rules, page.Dial, page.Clock, new SavedSeats(page.Session, page.Local, page.Today, page.Dice), () => "ws://here/ws");
-        static JArray At(IOfficer o) => new(o.Pos.x, o.Pos.y, o.Pos.z);
         var outs = new JArray();
+        string? wrong = null;
+        var rules = new SimRules(GameFiles.Calls);
+        var coop = new Coop(new CoopHooks { OnError = e => wrong = e }, rules, page.Dial, page.Clock, new SavedSeats(page.Session, page.Local, page.Today, page.Dice), () => "ws://here/ws");
+        static JArray At(IOfficer o) => new(o.Pos.x, o.Pos.y, o.Pos.z);
         foreach (var e in input["steps"]!)
         {
             page.Log = new JArray();
@@ -69,6 +70,9 @@ class onlineRules : IPart
                 row["frames"] = ((SimWorld)w).Of.frames.Count;
                 if (coop.Shift != null) row["calls"] = new JArray(coop.Shift.Calls.Select(c => new JArray(c.IncidentId, c.OfferedAt, (c.Recording as PaidLeave.Sim.Recording)?.frames.Count)));
             }
+            // Coop tells the game and goes on, as the old one does; here it is a difference.
+            if (wrong != null) row["wentWrong"] = wrong;
+            wrong = null;
             outs.Add(row);
         }
         return outs;
