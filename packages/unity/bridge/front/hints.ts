@@ -1,6 +1,6 @@
 import { canClear, commandEnabled, commandTarget, fleetCar, lowOnAmmo, needsFix, sceneChoices, sceneHasCall, seatOf, someoneInView, type World } from '@ci/sim'; // prettier-ignore
 import { shownClock } from '../../../client/src/render/timeOfDay';
-import { whichWorld } from './which';
+import { idOf } from './id';
 
 /** What the player has done so far on this call, counted, for the hints that go away once they are learned. */
 function done(w: World) {
@@ -25,7 +25,7 @@ export function hintsFacts(w: World) {
   const car = seat?.car ?? fleetCar(w);
   const clock = w.scene?.clock ?? shownClock(w.incident.clock);
   return {
-    world: whichWorld(w),
+    world: idOf(w),
     t: w.t,
     done: done(w),
     alive: o.alive,

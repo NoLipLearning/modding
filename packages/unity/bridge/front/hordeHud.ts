@@ -1,5 +1,5 @@
 import { officerName, type World } from '@ci/sim';
-import { whichWorld } from './which';
+import { idOf } from './id';
 
 /** The horde's own counter (Hud/HordeHud.cs). Undefined: no horde. */
 export function hordeFacts(w: World | null) {
@@ -8,7 +8,7 @@ export function hordeFacts(w: World | null) {
   const waves = w.events.filter((e) => e.type === 'hordeWave');
   const last = waves.at(-1);
   return {
-    world: whichWorld(w),
+    world: idOf(w),
     wave: h.wave,
     downed: h.downed,
     /** How often a wave came or was cleared, and the last time of it. */
