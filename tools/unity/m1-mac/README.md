@@ -38,3 +38,6 @@ Memory in the bar fight: script 146 to 178 MB, C# 146 to 159 MB, Unity 527 MB, a
 - `scenes/run.js`, `scenes/pull.js`: somebody at a run, and two officers each pulling a man out of the bar fight, as stories for the Unity build.
   `pull.js` wants a line in front that says who walks off with his man and whom the camera watches: `var how = { goes: 0, watch: false };`.
 - `m-film.sh <builds folder> <name> <story> [switches]` films one from start to end.
+
+`core-fix.patch`: what 9e6d33e5c (everything joined) needs to compile and to start: `GameSound.Desk.Numbers` in full, and the `QuickCalls` change above.
+`scenes/hud.js` (the display on a traffic stop, wheels, notebook and pause) and `scenes/dog.js` (the police dog comes, sniffs round the car and is then shot) are the other two scenes.
