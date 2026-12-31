@@ -161,7 +161,17 @@ namespace PaidLeave
         }
 
         [MenuItem("Paid Leave PD/Make the Windows version")]
-        public static void Windows() => Build(BuildTarget.StandaloneWindows64, "Paid Leave PD Unity test/Paid Leave PD Unity test.exe");
+        public static void Windows()
+        {
+            // --name: a version to try beside the one somebody plays. Unity keeps saves by the game's name, so it gets its own.
+            var args = Environment.GetCommandLineArgs();
+            var at = Array.IndexOf(args, "--name");
+            var usual = PlayerSettings.productName;
+            var name = at < 0 ? usual : args[at + 1];
+            PlayerSettings.productName = name;
+            try { Build(BuildTarget.StandaloneWindows64, $"{name}/{name}.exe"); }
+            finally { PlayerSettings.productName = usual; }
+        }
 
         static void Build(BuildTarget target, string file)
         {
