@@ -6,7 +6,8 @@
  */
 import { track } from './record';
 import './page';
-import { initAudio, setScene, setVolumes, type Scene } from '../../client/src/audio/sfx';
+import type { Scene } from '../../client/src/audio/sfx';
+import { begins, initAudio, native, sends, setScene, setVolumes, starts } from './nativeSound';
 import type { Settings } from '../../client/src/settings';
 
 type Host = {
@@ -156,6 +157,10 @@ class Node {
     else this.box.orders.push(Do.part, this.id);
   }
 }
+/** A part that C# made (bridge/nativeSound.ts), to join something to. */
+export const foreign = (context: Context, id: number): Node =>
+  Object.assign(Object.create(Node.prototype) as Node, { id, context, box: context.box });
+export const soundNow = (): number => now;
 class Gain extends Node {
   gain = new Param(this, 0, 1);
 }
@@ -412,6 +417,7 @@ let on = false;
 /** Before the game's own part of a picture: what time it is, which recordings are in, and which sounds are over. */
 export function hear(): void {
   if (!on) return;
+  begins();
   now = host().Now();
   for (let n = some.length; n === some.length;) {
     n = host().Read(some);
@@ -438,9 +444,12 @@ export function hear(): void {
 }
 /** After it: what was asked for goes to Unity. */
 export function send(): void {
-  if (!on || !main.orders.length) return;
-  host().Orders(Float64Array.from(main.orders));
+  if (!on) return;
+  // Friends' voices go into what C# made, and the town's noises alone into what is made here: whoever makes it goes first.
+  if (native()) sends();
+  if (main.orders.length) host().Orders(Float64Array.from(main.orders));
   main.orders = [];
+  if (!native()) sends();
 }
 /** The sound comes on, once. */
 export function begin(settings: Settings): void {
@@ -449,7 +458,10 @@ export function begin(settings: Settings): void {
     rate = host().Rate();
     late = host().Late();
     now = host().Now();
+    starts();
     initAudio();
+    // The recordings that are always there are asked for right away, not with the first picture.
+    if (native()) sends();
   }
   volumes(settings);
 }
