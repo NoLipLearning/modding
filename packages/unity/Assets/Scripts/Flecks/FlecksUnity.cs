@@ -100,7 +100,9 @@ namespace PaidLeave
         public void Draw(Camera eye)
         {
             var from = Stopwatch.GetTimestamp();
-            var moving = flecks.Changed || flecks.InAir > 0;
+            // First what the game's own code put in this picture: the rain lies in the same list as the dust.
+            Billows?.Take();
+            var moving = flecks.Changed || flecks.Airy;
             if (flecks.Changed)
             {
                 corners = flecks.DrawPieces();
@@ -108,7 +110,7 @@ namespace PaidLeave
                 pieces.SetSubMesh(0, new SubMeshDescriptor(0, corners) { bounds = Anywhere }, Quiet);
             }
             if (corners > 0) Graphics.RenderMesh(new RenderParams(solid) { shadowCastingMode = ShadowCastingMode.On, receiveShadows = true, worldBounds = Anywhere }, pieces, 0, Matrix4x4.identity);
-            if (flecks.InAir > 0)
+            if (flecks.Airy)
             {
                 static V3 N(Vector3 v) => new(v.x, v.y, v.z);
                 var t = eye.transform;

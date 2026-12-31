@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { EXTINGUISHER } from '@ci/sim';
+import { elsewhere } from './elsewhere';
+import { rng } from './sculpt/sdf';
 
 export type MistLook = {
   /** Furthest any drop gets from where the burst started, and the widest angle off its line, once it has spread. */
@@ -33,6 +35,7 @@ export type SprayMist = {
 };
 
 const DROPS = 72;
+const PEPPER = 0x8f5326;
 /** Seconds for the burst to reach the end of its cone, then how long the cloud hangs before it is gone. */
 const FLY = 0.32;
 export const MIST_LIFE = 1.9;
@@ -51,7 +54,8 @@ type Burst = {
   cone: number;
   /** Where each drop ends up, relative to the eye. */
   to: Float32Array;
-  points: THREE.Points;
+  /** The dots; none where C# draws the cloud. */
+  points: THREE.Points | null;
   /** The grill man's powder: thicker, and it doesn't sting. */
   powder: boolean;
   /** How solid powder is: many puffs on top of each other have to be thin ones. */
@@ -107,13 +111,31 @@ function stingOverlay(): THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial> {
  */
 const mistMaterial = () =>
   new THREE.PointsMaterial({
-    color: 0x8f5326,
+    color: PEPPER,
     map: dotTexture(),
     size: 0.16,
     transparent: true,
     opacity: 0,
     depthWrite: false,
   });
+
+/** A number from where and which way it was sprayed: the same on every player's computer, and in the video. */
+function seedOf(eye: THREE.Vector3, d: THREE.Vector3): number {
+  let h = 17;
+  for (const v of [eye.x, eye.y, eye.z, d.x * 9, d.y * 9, d.z * 9])
+    h = (Math.imul(h, 31) + Math.round(v * 100)) | 0;
+  return h >>> 0;
+}
+
+function dots(powder?: number): THREE.Points {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(DROPS * 3), 3));
+  const look = mistMaterial();
+  if (powder !== undefined) look.color.setHex(powder);
+  const points = new THREE.Points(geo, look);
+  points.frustumCulled = false;
+  return points;
+}
 
 export function createSprayMist(scene: THREE.Object3D, camera?: THREE.Object3D): SprayMist {
   const bursts: Burst[] = [];
@@ -123,7 +145,8 @@ export function createSprayMist(scene: THREE.Object3D, camera?: THREE.Object3D):
   warmGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3));
   const warm = new THREE.Points(warmGeo, mistMaterial());
   warm.frustumCulled = false;
-  scene.add(warm);
+  const other = elsewhere.mist?.();
+  if (!other) scene.add(warm);
   const overlay = stingOverlay();
   camera?.add(overlay);
   let sting = 0;
@@ -145,12 +168,15 @@ export function createSprayMist(scene: THREE.Object3D, camera?: THREE.Object3D):
     return tmp.dot(b.dir) / d >= Math.cos(b.cone) ? strength(b) : 0;
   };
   const remove = (b: Burst) => {
-    scene.remove(b.points);
-    b.points.geometry.dispose();
-    (b.points.material as THREE.Material).dispose();
+    if (b.points) {
+      scene.remove(b.points);
+      b.points.geometry.dispose();
+      (b.points.material as THREE.Material).dispose();
+    }
     bursts.splice(bursts.indexOf(b), 1);
   };
   const draw = (b: Burst) => {
+    if (!b.points) return;
     const pos = b.points.geometry.attributes.position as THREE.BufferAttribute;
     const k = Math.min(1, b.age / FLY);
     const out = 1 - (1 - k) * (1 - k);
@@ -174,13 +200,16 @@ export function createSprayMist(scene: THREE.Object3D, camera?: THREE.Object3D):
       if (side.lengthSq() < 1e-6) side.set(1, 0, 0);
       side.normalize();
       up.crossVectors(side, d);
+      // The dice come from the burst, so everybody on the call sees the same cloud.
+      const seed = seedOf(eye, d);
+      const dice = rng(seed);
       const to = new Float32Array(DROPS * 3);
       for (let i = 0; i < DROPS; i++) {
         // The first ring of drops marks the very edge and end of the cone; the rest fill it.
         const rim = i < 10;
-        const r = range * (rim ? 1 : 0.2 + 0.8 * Math.sqrt(Math.random()));
-        const a = cone * (rim ? 1 : Math.sqrt(Math.random())) * 0.999;
-        const turn = rim ? (i / 10) * Math.PI * 2 : Math.random() * Math.PI * 2;
+        const r = range * (rim ? 1 : 0.2 + 0.8 * Math.sqrt(dice()));
+        const a = cone * (rim ? 1 : Math.sqrt(dice())) * 0.999;
+        const turn = rim ? (i / 10) * Math.PI * 2 : dice() * Math.PI * 2;
         tmp
           .copy(d)
           .multiplyScalar(Math.cos(a))
@@ -189,13 +218,10 @@ export function createSprayMist(scene: THREE.Object3D, camera?: THREE.Object3D):
           .multiplyScalar(r * 0.999);
         to.set([tmp.x, tmp.y, tmp.z], i * 3);
       }
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(DROPS * 3), 3));
-      const look = mistMaterial();
-      if (powder !== undefined) look.color.setHex(powder);
-      const points = new THREE.Points(geo, look);
-      points.frustumCulled = false;
-      scene.add(points);
+      const points = other ? null : dots(powder);
+      if (points) scene.add(points);
+      // (Fewer and softer puffs there: each has to be thicker than a dot.)
+      other?.burst(seed, nozzle, eye, d, range, cone, powder ?? PEPPER, powder === undefined ? 0.3 : Math.min(0.7, thick * 1.6), powder !== undefined); // prettier-ignore
       const b: Burst = {
         age: 0,
         nozzle: nozzle.clone(),
@@ -213,6 +239,7 @@ export function createSprayMist(scene: THREE.Object3D, camera?: THREE.Object3D):
     },
     update(dt, cam) {
       clock += dt;
+      other?.update(dt);
       let now = 0;
       for (const b of [...bursts]) {
         // Powder is on you at once and then settles; spray hangs.
@@ -245,6 +272,7 @@ export function createSprayMist(scene: THREE.Object3D, camera?: THREE.Object3D):
       }),
     clear() {
       for (const b of [...bursts]) remove(b);
+      other?.clear();
       sting = 0;
       overlay.visible = false;
     },
