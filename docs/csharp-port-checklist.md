@@ -70,6 +70,17 @@ On `claude/project-thread-ev4um2`. **Needs Unity check**: nothing of this has ru
 - The digests in `port-tests/hits.mjs` and `water.mjs` moved because the hooks were added to those files; `reference/typescript` is unchanged.
 - Still TypeScript on purpose: who a pellet hits (`pellets.ts`), pictures of bullet holes (`impactArt.ts`, `impacts.ts`), exactly where a round meets a building, scorch marks and the materials' own shader text.
 
+### A8 · on-screen display, menus, settings and saves (Claude, December 31)
+
+Code in `Assets/Scripts/Front/`, comparison in [tools/unity/front](../tools/unity/front/README.md). **Needs Unity check**: nothing of it has been compiled or run in Unity yet.
+
+- **On-screen display: can be switched on** with `--native-hud`; `--old-hud` always wins. It takes one text a picture (3.6 KB). Off by default until Eric has seen it. Films made inside the game still use the old one, and so do the two counters of the horde and the raccoons.
+- **Menu screens, layout, painting, mouse and keys of the page:** written, same answers as the old code, not switched on. They need the menu half of `app.ts`, which is being written.
+- **Settings, keys, saves, daily, ranks:** the same. The one-time import of a browser career is in `Keep/BrowserSave.cs`.
+- `Menus/PageUnity.cs` shows a C# page in Unity. The level editor's panel uses it too.
+- Speed without Unity: laying out the title screen 24.6 ms in Node, 2.1 ms in C#; the settings 59.1 and 5.0. A picture of the display 0.6 ms in Node and 0.4 in C#, plus 0.5 to write the text for it, which goes away when the rules are in C#.
+- [Old faults, for Eric to decide](csharp-old-faults-menus.md) · [What is different on purpose](csharp-differences.md)
+
 ### A9 and A10 · replays, online play, mic and editor
 
 47 files have C# that gives the same answers as `reference/typescript` on the same input: 26 comparisons, `sh tools/unity/replay/check.sh`. Nothing is switched on and nothing has been compiled or run in Unity: **needs Unity check**. The files stay on "partly done" until then.
@@ -123,7 +134,7 @@ The three optional hosts share Game.cs. With no flags these three systems use th
 - Lint flagged the existing mutable declaration in raccoonRig.ts and reference directive in bridge/ui/body.ts. Preserve both. See the draft PR for suite results and outstanding checks.
 - Retain the three opt-ins until the comparisons and Eric's Editor review pass.
 
-Of **765 files**, **707 still need work or verification**. This includes 155 with partial C# evidence and 20 on hold. The other 58 need no direct C# port. These are source counts, not a percentage of effort. Bridge and client rows can describe different parts of one feature.
+Of **765 files**, **707 still need work or verification**. This includes 256 with partial C# evidence and 20 on hold. The other 58 need no direct C# port. These are source counts, not a percentage of effort. Bridge and client rows can describe different parts of one feature.
 
 ## How to resume
 
@@ -146,9 +157,9 @@ Of **765 files**, **707 still need work or verification**. This includes 155 wit
 | `packages/sim` | 237 | 207 | 21 | 0 | 0 | 5 | 4 |
 | `packages/shared` | 26 | 24 | 1 | 0 | 0 | 0 | 1 |
 | `packages/director` | 11 | 10 | 0 | 0 | 0 | 0 | 1 |
-| `packages/client` | 444 | 249 | 145 | 0 | 0 | 8 | 42 |
+| `packages/client` | 444 | 183 | 211 | 0 | 0 | 8 | 42 |
 | `packages/unity/bridge` | 47 | 7 | 23 | 0 | 0 | 7 | 10 |
-| **Total** | 765 | 497 | 190 | 0 | 0 | 20 | 58 |
+| **Total** | 765 | 431 | 256 | 0 | 0 | 20 | 58 |
 
 ## Job map
 
@@ -163,7 +174,7 @@ Each file has one primary job for counting. A11–A14 cover additional client wo
 | A5 | Fire, smoke and haze | 12 | 1 | 7 | 0 | 0 | 4 | 0 |
 | A6 | People, motion, clothing, equipment, wounds and blood | 110 | 81 | 24 | 0 | 0 | 5 | 0 |
 | A7 | World, buildings, lighting, vehicles and props | 96 | 86 | 6 | 0 | 0 | 4 | 0 |
-| A8 | HUD, menus, input, settings, save import and storage | 73 | 67 | 5 | 0 | 0 | 0 | 1 |
+| A8 | HUD, menus, input, settings, save import and storage | 73 | 1 | 71 | 0 | 0 | 0 | 1 |
 | A9 | Cameras, replay presentation, clips, export and photo mode | 32 | 1 | 29 | 0 | 0 | 0 | 2 |
 | A10 | Network client, mic, voice commands and editor | 23 | 0 | 23 | 0 | 0 | 0 | 0 |
 | A11 | Application lifetime, frame loop, renderer and worker scheduling | 53 | 10 | 7 | 0 | 0 | 0 | 36 |
@@ -542,27 +553,27 @@ Join each directory heading and filename for the repository path. A blank note m
 | `bugClip.ts` | A13 | partly done | Tapes.cs handles capture |
 | `chestCues.ts` | A4 | partly done | Audio/ToolSounds.cs and Replay/ChestCues.cs |
 | `content.ts` | B1 | not started |  |
-| `cosmetics.ts` | A8 | not started |  |
-| `credits.ts` | A8 | not started |  |
-| `daily.ts` | A8 | not started |  |
+| `cosmetics.ts` | A8 | partly done | Front/Keep/Cosmetics.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `credits.ts` | A8 | partly done | Front/Keep/Credits.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `daily.ts` | A8 | partly done | Front/Keep/Daily.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `debugApi.ts` | A13 | not needed | Browser test entry |
-| `demo.ts` | A8 | not started |  |
+| `demo.ts` | A8 | partly done | Front/Ui/DemoUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `desktop.ts` | A11 | not needed | Electron wrapper |
 | `fpvCam.ts` | A9 | partly done | Replay/Cameras/FpvCam.cs. Same answers as the old code; needs Unity check |
-| `hordeHud.ts` | A8 | not started |  |
-| `input.ts` | A8 | not started |  |
-| `keys.ts` | A8 | not started |  |
+| `hordeHud.ts` | A8 | partly done | Front/Hud/HordeHud.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `input.ts` | A8 | partly done | Front/Hands.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `keys.ts` | A8 | partly done | Front/Keep/Keys.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `loop.ts` | A11 | not started |  |
 | `main.ts` | A11 | not needed | Browser bootstrap and CSS |
 | `perf.ts` | A11 | not started |  |
 | `photo.ts` | A9 | partly done | Replay/Cameras/Photo.cs, PhotoUnity.cs. Same answers as the old code; needs Unity check |
 | `play.ts` | A11 | partly done | Game.cs hosts play. Job 1 includes weapon motion |
-| `quality.ts` | A8 | not started |  |
-| `raccoonHud.ts` | A8 | not started |  |
+| `quality.ts` | A8 | partly done | Front/Keep/Quality.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `raccoonHud.ts` | A8 | partly done | Front/Hud/RaccoonHud.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `report.ts` | A13 | partly done | Reports.cs transports reports |
-| `saves.ts` | A8 | partly done | Store.cs handles persistence. Import browser saves once |
+| `saves.ts` | A8 | partly done | Front/Keep/Saves.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `sentry.ts` | A13 | partly done | Reports.cs transports reports |
-| `settings.ts` | A8 | not started |  |
+| `settings.ts` | A8 | partly done | Front/Keep/Settings.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `swarmCam.ts` | A9 | partly done | Replay/Cameras/SwarmCam.cs. Same answers as the old code; needs Unity check |
 | `taserScene.ts` | A6 | not started |  |
 | `views.ts` | A11 | partly done | Tasers.cs. Hold runover changes |
@@ -630,27 +641,27 @@ Join each directory heading and filename for the repository path. A blank note m
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `crosshair.ts` | A8 | not started |  |
-| `draw.ts` | A8 | not started |  |
-| `fit.ts` | A8 | not started |  |
-| `fpvHud.ts` | A8 | not started |  |
-| `fpvMarks.ts` | A8 | not started |  |
-| `gear.ts` | A8 | not started |  |
-| `hints.ts` | A8 | not started |  |
-| `hitDir.ts` | A8 | not started |  |
-| `hud.ts` | A8 | not started |  |
-| `notebook.ts` | A8 | not started |  |
-| `objectives.ts` | A8 | not started |  |
-| `offFaces.ts` | A8 | not started |  |
-| `outline.ts` | A8 | not started |  |
-| `prompt.ts` | A8 | not started |  |
-| `quick.ts` | A8 | not started |  |
-| `scale.ts` | A8 | not started |  |
-| `shift.ts` | A8 | not started |  |
-| `swarmHud.ts` | A8 | not started |  |
-| `tutorial.ts` | A8 | not started |  |
-| `waypoint.ts` | A8 | not started |  |
-| `wheel.ts` | A8 | not started |  |
+| `crosshair.ts` | A8 | partly done | Front/Hud/Crosshair.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `draw.ts` | A8 | partly done | Front/Hud/Draw.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `fit.ts` | A8 | partly done | Front/Hud/Fit.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `fpvHud.ts` | A8 | partly done | Front/Hud/FpvHud.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `fpvMarks.ts` | A8 | partly done | Front/Hud/FpvMarks.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `gear.ts` | A8 | partly done | Front/Hud/GearWheel.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `hints.ts` | A8 | partly done | Front/Hud/Hints.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `hitDir.ts` | A8 | partly done | Front/Hud/HitDir.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `hud.ts` | A8 | partly done | Front/Hud/Hud.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `notebook.ts` | A8 | partly done | Front/Hud/Notebook.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `objectives.ts` | A8 | partly done | Front/Hud/Objectives.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `offFaces.ts` | A8 | partly done | Front/Hud/OffFaces.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `outline.ts` | A8 | partly done | Front/Hud/Outline.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `prompt.ts` | A8 | partly done | Front/Hud/Prompt.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `quick.ts` | A8 | partly done | Front/Hud/Quick.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `scale.ts` | A8 | partly done | Front/Hud/Scale.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `shift.ts` | A8 | partly done | Front/Hud/ShiftHud.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `swarmHud.ts` | A8 | partly done | Front/Hud/SwarmHud.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `tutorial.ts` | A8 | partly done | Front/Hud/Tutorial.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `waypoint.ts` | A8 | partly done | Front/Hud/Waypoint.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `wheel.ts` | A8 | partly done | Front/Hud/Wheel.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
 
 ### `packages/client/src/mic` · 7
 
@@ -982,42 +993,42 @@ Join each directory heading and filename for the repository path. A blank note m
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `actScene.ts` | A8 | not started |  |
-| `backdrop.ts` | A8 | not started |  |
-| `career.ts` | A8 | not started |  |
-| `cases.ts` | A8 | not started |  |
-| `clipUi.ts` | A8 | not started |  |
-| `code4Toast.ts` | A8 | not started |  |
-| `community.ts` | A8 | not started |  |
-| `coopHud.ts` | A8 | not started |  |
-| `coopOnline.ts` | A8 | not started |  |
-| `coopPanel.ts` | A8 | not started |  |
-| `credits.ts` | A8 | not started |  |
-| `daily.ts` | A8 | not started |  |
-| `devTools.ts` | A8 | not started |  |
+| `actScene.ts` | A8 | partly done | Front/Ui/ActSceneUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `backdrop.ts` | A8 | partly done | Front/Ui/BackdropUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `career.ts` | A8 | partly done | Front/Ui/CareerUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `cases.ts` | A8 | partly done | Front/Ui/CasesUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `clipUi.ts` | A8 | partly done | Front/Ui/ClipUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `code4Toast.ts` | A8 | partly done | Front/Ui/ToastUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `community.ts` | A8 | partly done | Front/Ui/CommunityUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `coopHud.ts` | A8 | partly done | Front/Ui/CoopHudUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `coopOnline.ts` | A8 | partly done | Front/Ui/CoopOnlineUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `coopPanel.ts` | A8 | partly done | Front/Ui/CoopPanelUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `credits.ts` | A8 | partly done | Front/Ui/CreditsUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `daily.ts` | A8 | partly done | Front/Ui/DailyUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `devTools.ts` | A8 | partly done | Front/Ui/DevToolsUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `dom.ts` | A8 | not needed | DOM helpers. Retain time display in UI |
-| `keysUi.ts` | A8 | not started |  |
-| `lagPanel.ts` | A8 | not started |  |
-| `makeWay.ts` | A8 | not started |  |
-| `menu.ts` | A8 | not started |  |
-| `micUi.ts` | A8 | not started |  |
-| `news.ts` | A8 | not started |  |
-| `pause.ts` | A8 | not started |  |
-| `questions.ts` | A8 | not started |  |
-| `rateCalls.ts` | A8 | not started |  |
-| `realCalls.ts` | A8 | not started |  |
-| `realSources.ts` | A8 | not started |  |
-| `review.ts` | A8 | not started |  |
-| `saveTools.ts` | A8 | not started |  |
-| `searchToast.ts` | A8 | not started |  |
-| `secrets.ts` | A8 | not started |  |
-| `shiftReport.ts` | A8 | not started |  |
-| `tomorrow.ts` | A8 | not started |  |
-| `uiScale.ts` | A8 | not started | Keep automatic text size. Skip CSS layout |
-| `videoControls.ts` | A8 | not started |  |
-| `voiceUi.ts` | A8 | not started |  |
-| `welcome.ts` | A8 | not started |  |
-| `xp.ts` | A8 | not started |  |
+| `keysUi.ts` | A8 | partly done | Front/Ui/KeysUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `lagPanel.ts` | A8 | partly done | Front/Ui/LagPanelUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `makeWay.ts` | A8 | partly done | Front/Ui/MakeWayUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `menu.ts` | A8 | partly done | Front/Ui/MenuUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `micUi.ts` | A8 | partly done | Front/Ui/MicUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `news.ts` | A8 | partly done | Front/Ui/NewsUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `pause.ts` | A8 | partly done | Front/Ui/PauseUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `questions.ts` | A8 | partly done | Front/Ui/QuestionsUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `rateCalls.ts` | A8 | partly done | Front/Ui/RateCallsUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `realCalls.ts` | A8 | partly done | Front/Ui/RealCallsUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `realSources.ts` | A8 | partly done | Front/Ui/RealSourcesUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `review.ts` | A8 | partly done | Front/Ui/ReviewUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `saveTools.ts` | A8 | partly done | Front/Ui/SaveToolsUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `searchToast.ts` | A8 | partly done | Front/Ui/ToastUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `secrets.ts` | A8 | partly done | Front/Ui/SecretsUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `shiftReport.ts` | A8 | partly done | Front/Ui/ShiftReportUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `tomorrow.ts` | A8 | partly done | Front/Ui/TomorrowUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `uiScale.ts` | A8 | partly done | Front/Ui/UiScaleUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `videoControls.ts` | A8 | partly done | Front/Ui/VideoControlsUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `voiceUi.ts` | A8 | partly done | Front/Ui/VoiceUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `welcome.ts` | A8 | partly done | Front/Ui/WelcomeUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `xp.ts` | A8 | partly done | Front/Ui/XpUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 
 ### `packages/client/src/video` · 17
 

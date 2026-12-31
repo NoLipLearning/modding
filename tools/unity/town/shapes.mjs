@@ -1,5 +1,5 @@
+/* global URL */
 // The basic shapes, three.js' own against ours: node tools/unity/town/shapes.mjs
-import { URL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import * as T from 'three';
 const V = (x, y) => new T.Vector2(x, y);
