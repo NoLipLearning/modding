@@ -36,8 +36,9 @@ namespace PaidLeave.Three
         public Vector3 SetX(double v) { x = v; return this; }
         public Vector3 SetY(double v) { y = v; return this; }
         public Vector3 SetZ(double v) { z = v; return this; }
-        public double GetComponent(int i) => i == 0 ? x : i == 1 ? y : z;
-        public Vector3 SetComponent(int i, double v) { if (i == 0) x = v; else if (i == 1) y = v; else z = v; return this; }
+        public double this[string k] { get => k == "x" ? x : k == "y" ? y : z; set { if (k == "x") x = value; else if (k == "y") y = value; else z = value; } }
+        public double GetComponent(double i) => i == 0 ? x : i == 1 ? y : z;
+        public Vector3 SetComponent(double i, double v) { if (i == 0) x = v; else if (i == 1) y = v; else z = v; return this; }
         public Vector3 Clone() => new Vector3(x, y, z);
         public Vector3 Copy(Vector3 v) => Set(v.x, v.y, v.z);
         public Vector3 Add(Vector3 v) => Set(x + v.x, y + v.y, z + v.z);
@@ -504,6 +505,8 @@ namespace PaidLeave.Three
         public Color Set(Color c) => Copy(c);
         public Color Set(double hex) => SetHex(hex);
         public Color Set(string style) => SetStyle(style);
+        /// Its red, green and blue put into a list, from place `at`.
+        public void ToArray(float[] to, int at = 0) { to[at] = (float)r; to[at + 1] = (float)g; to[at + 2] = (float)b; }
         public Color SetScalar(double k) { r = g = b = k; return this; }
         static double ToLinear(double c) => c < 0.04045 ? c * 0.0773993808 : Math.Pow(c * 0.9478672986 + 0.0521327014, 2.4);
         static double ToSrgb(double c) => c < 0.0031308 ? c * 12.92 : 1.055 * Math.Pow(c, 0.41666) - 0.055;

@@ -6,14 +6,16 @@ namespace PaidLeave.Sculpting
     /// The colours of a look, three numbers for each slot, as light adds up (palette.ts).
     public static class Palette
     {
-        const int White = 0xf0f0ec, GownBlack = 0x222224;
+        const int White = 0xf0f0ec;
+        public const int GownBlack = 0x222224;
+        public static readonly int[] ApronColours = { 0x3e6a3a, 0x8a6a3a, 0xe8e4da, 0x2f4a6e };
 
         static int Each(Func<int, double> channel)
         {
             int C(int s) => (int)Math.Floor(channel(s) + 0.5);
             return (C(16) << 16) | (C(8) << 8) | C(0);
         }
-        static int Shade(int hex, double f) => Each(s => Max(0, Min(255, ((hex >> s) & 255) * f)));
+        public static int Shade(int hex, double f) => Each(s => Max(0, Min(255, ((hex >> s) & 255) * f)));
         static int Mix(int a, int b, double t) => Each(s => ((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t);
         static int Tint(uint seed, int salt, params int[] list) => list[(int)(((seed >> salt) ^ salt) % list.Length)];
         static int Pick(uint h, uint salt, params int[] list) => list[(int)((unchecked((h ^ (salt * 0x9e3779b1)) * 2246822519) >> 8) % (uint)list.Length)];

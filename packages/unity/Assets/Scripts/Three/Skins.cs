@@ -46,8 +46,10 @@ namespace PaidLeave.Three
             bindMatrix.Copy(bind);
             bindMatrixInverse.Copy(bind).Invert();
         }
-        /// As three.js has it ("attached"): the turn back follows the mesh. Whoever draws it asks for this first.
-        public Matrix4 Unbind() => bindMatrixInverse.Copy(matrixWorld).Invert();
+        /// `DetachedBindMode`: the bones alone say where it is, and the turn back stays as it was when it was bound (legs).
+        public bool detached;
+        /// As three.js has it: "attached", the turn back follows the mesh. Whoever draws it asks for this first.
+        public Matrix4 Unbind() => bindMatrixInverse.Copy(detached ? bindMatrix : matrixWorld).Invert();
     }
 
     /// The paint of a person: what the browser's people ask of their shaders beyond the usual, as plain numbers. Missing means it isn't used.
@@ -74,6 +76,8 @@ namespace PaidLeave.Three
         public Vector2 eyes;
         /// The shape has edges, cloth or a mask of a person's own (`person` in bridge/stage.ts).
         public bool person;
+        /// Cloth that hangs free of the body (`uKind` of sculpt/fabric.ts): how much cotton, twill, wool and shine there is in its weave.
+        public Vector4 weave;
         /// It is lit a little from the front like all people (`uBodyLight`).
         public bool body;
         /// How strong that light is now, for everybody.

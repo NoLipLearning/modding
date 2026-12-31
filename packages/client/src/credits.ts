@@ -153,6 +153,12 @@ export const CREDITS: readonly Credit[] = [
     url: 'https://github.com/NVorbis/NVorbis',
   },
   {
+    what: 'Cutting flat shapes into triangles (earcut)',
+    who: 'Mapbox',
+    licence: 'ISC',
+    url: 'https://github.com/mapbox/earcut',
+  },
+  {
     what: 'Speech to words (Moonshine Tiny)',
     who: 'Useful Sensors',
     licence: 'MIT',

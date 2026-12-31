@@ -23,6 +23,7 @@ Shader "PaidLeave/Paint"
         _Self ("Glows in its own colours", Vector) = (0,0,0,0)
         _Cloth ("Clothes", 2D) = "white" {}
         _Clothed ("Has clothes", Float) = 0
+        _Weave ("Weave of hanging cloth", Vector) = (0,0,0,0)
         _Art ("1 firelight, 2 smoke", Float) = 0
         _ArtDark ("Smoke in the shade", Vector) = (0,0,0,0)
         _ArtLight ("Smoke in the light", Vector) = (0,0,0,0)
@@ -42,7 +43,7 @@ Shader "PaidLeave/Paint"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseColor, _BaseMap_ST, _Glow;
-            float4 _Self, _Eyes, _LaidU, _LaidV, _ArtDark, _ArtLight;
+            float4 _Self, _Weave, _Eyes, _LaidU, _LaidV, _ArtDark, _ArtLight;
             float _Art;
             float _GlowAt, _Shines;
             float _Lit, _Add, _Cutoff, _Flat, _Body, _Round, _Fogged, _DstA, _NearF, _NearU;
@@ -58,7 +59,7 @@ Shader "PaidLeave/Paint"
             float4 edge : TEXCOORD4; float4 cloth : TEXCOORD5; float4 paint : TEXCOORD6; float mask : TEXCOORD7;
             #endif
             float4 c : COLOR; };
-        struct Mid { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float2 uv : TEXCOORD2; float3 skin : TEXCOORD3; float3 glow : TEXCOORD10;
+        struct Mid { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float2 uv : TEXCOORD2; float3 skin : TEXCOORD3; float3 glow : TEXCOORD10; float3 hang : TEXCOORD11;
             #if defined(_FUR)
             float4 coat : TEXCOORD4; float3 hair : TEXCOORD5;
             #endif
@@ -144,9 +145,11 @@ Shader "PaidLeave/Paint"
         {
             Mid o;
             o.skin = _HoleKind > 1.5 ? float3(-i.at.x, i.at.yz) : (_HoleSize.w > 0.5 ? i.rest : float3(-i.at.x, i.at.yz)) * _HoleSize.xyz;
+            // Metres on the thing as it hangs (fabric.ts, `hanging`).
+            float4x4 m = GetObjectToWorldMatrix();
+            o.hang = float3(-i.at.x, i.at.yz) * float3(length(m._m00_m10_m20), length(m._m01_m11_m21), length(m._m02_m12_m22));
             #if defined(_PERSON)
             float3 here = float3(-i.at.x, i.at.yz);
-            float4x4 m = GetObjectToWorldMatrix();
             o.here = float4(here, i.mask);
             o.made = float3(-i.n.x, i.n.yz);
             o.grain = here * float3(length(m._m00_m10_m20), length(m._m01_m11_m21), length(m._m02_m12_m22));
@@ -235,6 +238,7 @@ Shader "PaidLeave/Paint"
                 if (_Clothed > 0.5) Cloth(c, i.here.xyz, i.made, i.grain, i.cloth, i.paint);
                 if (_MarkN > 0.5) { if (_MarkKind < 1.5) Soak(c, i.here.xyz, i.here.w); else Dots(c, i.here.xyz * _MarkSize.xyz); }
                 #endif
+                if (dot(_Weave, 1) > 0) c *= 1 + clWeave(_Weave, float2(i.hang.x + i.hang.z * 0.8, i.hang.y), i.hang);
                 if (_HoleN > 0.5) Holed(i.skin, c);
                 float d = distance(_WorldSpaceCameraPos, i.ws);
                 float f = (1 - exp(-_Haze.a * _Haze.a * d * d)) * _Fogged;
