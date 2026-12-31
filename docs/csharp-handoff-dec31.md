@@ -1,6 +1,6 @@
 # Paid Leave PD · Claude handoff for December 31, 2026
 
-**Start from [this handoff branch](https://github.com/NoLipLearning/modding/tree/chatgpt/csharp-comparison-lint).** It contains the A3 code at `667ec2cfec084de1ffc150d814d367dc1ccc651e` plus the handoff and focused lint fix. No need to combine the earlier PRs again. The [port checklist](csharp-port-checklist.md) tracks 765 files. Of those, 574 are unstarted, 111 partial, 21 reserved and 59 excluded. None have cleared both comparison and Unity review.
+**Start from [this handoff branch](https://github.com/NoLipLearning/modding/tree/chatgpt/csharp-profiler).** It contains the A3 code at `667ec2cfec084de1ffc150d814d367dc1ccc651e` plus the handoff, focused lint fix and M1 capture tool. No need to combine the earlier PRs again. The [port checklist](csharp-port-checklist.md) tracks 765 files. Of those, 574 are unstarted, 111 partial, 21 reserved and 59 excluded. None have cleared both comparison and Unity review.
 
 ## First things to do
 
@@ -8,7 +8,7 @@
 2. The six comparison-script errors are fixed on this branch. Leave the inherited TypeScript errors untouched. Reproduce the checks from [port-tests](../tools/unity/port-tests/README.md).
 3. Review the open A1–A3 work with Eric. **A1 and A2 have no live renderer hookup or launch flags.** The A3 comparison is Editor-only. Do not mistake the old visuals in the player for a C# test. No Unity Editor, Unity co-op or paired gameplay captures ran here.
 4. For a switchover, compare the same recording, seed, tick and camera or measure sound, check speed and memory, then get Eric's Unity approval. Keep the old path selectable until the finish line. Preserve reference bugs and report them. Record intentional divergences in `docs/csharp-differences.md`.
-5. M1 is the next measurement stage. No M1 work has started. Profile frame time and memory by TypeScript system on a busy Unity call. Investigate the slower walker loop before ranking Stage 4. If Unity is unavailable, build the measuring tool, provide run instructions and pause for Eric's numbers.
+5. [M1 capture tool](../tools/unity/m1/README.md) is ready for an Editor check. The ClearScript smoke test passed. Wait for Eric’s busy-call JSON and frames.csv before continuing. V8 source locations cover only part of the heap. Keep raw heap snapshots private. The walker investigation and Stage 4 ranking are still pending.
 
 ## Comparison lint follow-up
 
