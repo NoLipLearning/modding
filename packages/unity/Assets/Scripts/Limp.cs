@@ -89,6 +89,12 @@ namespace PaidLeave
         }
 
         static Vector3 V(float[] f, int i) => new(-f[i], f[i + 1], f[i + 2]);
+        /// To the page's own array, or to one of C#'s.
+        static void Give(float[] from, int n, object to)
+        {
+            if (to is float[] plain) Array.Copy(from, plain, Math.Min(n, plain.Length));
+            else ((ITypedArray<float>)to).Write(from, 0, (ulong)n, 0);
+        }
         static float[] Read(object a) => a as float[] ?? ((ITypedArray<float>)a).ToArray();
 
         GameObject New(string name, Transform under = null)
@@ -726,7 +732,7 @@ namespace PaidLeave
                 var p = m.points[i].bone.body.transform.TransformPoint(m.points[i].at);
                 (fifteen[i * 3], fifteen[i * 3 + 1], fifteen[i * 3 + 2]) = (-p.x, p.y, p.z);
             }
-            ((ITypedArray<float>)to).Write(fifteen, 0, 45, 0);
+            Give(fifteen, 45, to);
         }
 
         float[] all = Array.Empty<float>();
@@ -741,7 +747,7 @@ namespace PaidLeave
             }
             if (gun) Put(0, gun.transform);
             for (var i = 0; i < things.Count; i++) Put(7 + i * 7, things[i].body.transform);
-            ((ITypedArray<float>)to).Write(all, 0, (ulong)n, 0);
+            Give(all, n, to);
         }
     }
 }

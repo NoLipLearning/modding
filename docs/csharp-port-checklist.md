@@ -172,7 +172,7 @@ Each file has one primary job for counting. A11–A14 cover additional client wo
 | A3 | Town ambience and listener hookup | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
 | A4 | Other sound, music, voices and lip tracks | 38 | 0 | 36 | 0 | 0 | 0 | 2 |
 | A5 | Fire, smoke and haze | 12 | 1 | 7 | 0 | 0 | 4 | 0 |
-| A6 | People, motion, clothing, equipment, wounds and blood | 110 | 81 | 24 | 0 | 0 | 5 | 0 |
+| A6 | People, motion, clothing, equipment, wounds and blood | 110 | 69 | 36 | 0 | 0 | 5 | 0 |
 | A7 | World, buildings, lighting, vehicles and props | 96 | 86 | 6 | 0 | 0 | 4 | 0 |
 | A8 | HUD, menus, input, settings, save import and storage | 73 | 1 | 71 | 0 | 0 | 0 | 1 |
 | A9 | Cameras, replay presentation, clips, export and photo mode | 32 | 1 | 29 | 0 | 0 | 0 | 2 |
@@ -734,16 +734,16 @@ Join each directory heading and filename for the repository path. A blank note m
 | `anchorKit.ts` | A7 | not started |  |
 | `animalFloor.ts` | A12 | not started |  |
 | `apron.ts` | A6 | not started |  |
-| `armClear.ts` | A6 | not started |  |
+| `armClear.ts` | A6 | partly done | `People/Poses/ArmClear.cs`, whole, not switched on |
 | `assets.ts` | A11 | not started |  |
-| `attention.ts` | A6 | not started |  |
-| `bagClear.ts` | A6 | not started |  |
+| `attention.ts` | A6 | partly done | `People/Poses/Attention.cs`, whole, not switched on |
+| `bagClear.ts` | A6 | partly done | `People/Poses/BagClear.cs`, whole, not switched on |
 | `bankKit.ts` | A7 | not started |  |
 | `bankRoom.ts` | A7 | not started |  |
 | `batch.ts` | A11 | not started |  |
 | `bloodSplats.ts` | A6 | partly done | GroundEffects.cs |
 | `bloodTrail.ts` | A6 | partly done | GroundEffects.cs |
-| `bodyActing.ts` | A6 | partly done | Stride.cs |
+| `bodyActing.ts` | A6 | partly done | `People/Poses/BodyActing.cs`, whole, not switched on |
 | `bodyFit.ts` | A6 | not started |  |
 | `bodyLight.ts` | A6 | not started |  |
 | `bodyShape.ts` | A6 | not started |  |
@@ -808,19 +808,19 @@ Join each directory heading and filename for the repository path. A blank note m
 | `fleetDrone.ts` | A14 | partly done | Job 1 · Drones.cs |
 | `flop.ts` | A12 | partly done | AnimalMotion.cs |
 | `flopMeets.ts` | A12 | not started |  |
-| `foldArms.ts` | A6 | partly done | Grip.cs |
+| `foldArms.ts` | A6 | partly done | `People/Poses/FoldArms.cs`, whole, not switched on |
 | `footwell.ts` | A7 | not started |  |
 | `fpvDrone.ts` | A14 | partly done | Job 1 · Drones.cs |
 | `fpvPilot.ts` | A6 | not started |  |
 | `fuelPlace.ts` | A7 | not started |  |
 | `gaze.ts` | A6 | not started |  |
-| `gestureKeys.ts` | A6 | not started |  |
-| `gestures.ts` | A6 | not started |  |
+| `gestureKeys.ts` | A6 | partly done | `People/Poses/GestureKeys.cs`, whole, not switched on |
+| `gestures.ts` | A6 | partly done | `People/Poses/Gestures.cs`, whole, not switched on |
 | `gore.ts` | A6 | partly done | GroundEffects.cs |
 | `goreStyle.ts` | A6 | not started |  |
 | `grips.ts` | A6 | not started |  |
 | `groundKit.ts` | A7 | not started | Hold shared work |
-| `groundLimbs.ts` | A6 | partly done | GroundEffects.cs |
+| `groundLimbs.ts` | A6 | partly done | `People/Poses/GroundLimbs.cs`, whole, not switched on |
 | `handClearance.ts` | A6 | not started |  |
 | `handGrips.ts` | A6 | not started |  |
 | `handMath.ts` | A6 | not started |  |
@@ -835,10 +835,10 @@ Join each directory heading and filename for the repository path. A blank note m
 | `heldExtinguisher.ts` | A6 | not started |  |
 | `heldMotion.ts` | A6 | partly done | Job 1 · Viewmodel.cs |
 | `heldNozzle.ts` | A6 | not started |  |
-| `hillFeet.ts` | A6 | partly done | Stride.cs |
+| `hillFeet.ts` | A6 | partly done | `People/Poses/HillFeet.cs`, whole, not switched on |
 | `hillPlace.ts` | A7 | not started |  |
 | `hitStars.ts` | A2 | partly done | HitHost.cs, connected. Mesh remains. Needs Unity check |
-| `holds.ts` | A6 | partly done | Grip.cs |
+| `holds.ts` | A6 | partly done | `People/Poses/Holds.cs`, whole, not switched on |
 | `homeKit.ts` | A7 | not started |  |
 | `houseKit.ts` | A7 | not started |  |
 | `humanDetail.ts` | A6 | not started |  |
@@ -854,8 +854,8 @@ Join each directory heading and filename for the repository path. A blank note m
 | `lensDrops.ts` | A1 | partly done | LensDrops.cs, connected. Needs Unity check |
 | `levelView.ts` | A7 | partly done | Job 1 · Doors.cs |
 | `libraryPlace.ts` | A7 | not started |  |
-| `life.ts` | A6 | partly done | Stride.cs, Balance.cs and Tasers.cs |
-| `liftCrew.ts` | A6 | not started |  |
+| `life.ts` | A6 | partly done | `People/Poses/Life.cs`, whole, not switched on |
+| `liftCrew.ts` | A6 | partly done | `People/Poses/LiftCrew.cs`, whole, not switched on |
 | `lights.ts` | A7 | not started |  |
 | `liquid.ts` | A6 | partly done | GroundEffects.cs |
 | `longGunModel.ts` | A6 | not started |  |
@@ -864,12 +864,12 @@ Join each directory heading and filename for the repository path. A blank note m
 | `materials.ts` | A11 | not started |  |
 | `medicKit.ts` | A6 | not started |  |
 | `messView.ts` | A7 | partly done | Breakables.cs |
-| `moves.ts` | A6 | partly done | Balance.cs |
+| `moves.ts` | A6 | partly done | `People/Poses/Weight.cs`, whole, not switched on |
 | `netCloth.ts` | A14 | partly done | Job 1 · Drones.cs |
-| `noPop.ts` | A6 | not started |  |
-| `offFloor.ts` | A6 | not started |  |
-| `offWalls.ts` | A6 | not started |  |
-| `officerActs.ts` | A6 | not started |  |
+| `noPop.ts` | A6 | partly done | `People/Poses/NoPop.cs`, whole, not switched on |
+| `offFloor.ts` | A6 | partly done | `People/Poses/OffFloor.cs`, whole, not switched on |
+| `offWalls.ts` | A6 | partly done | `People/Poses/OffWalls.cs`, whole, not switched on |
+| `officerActs.ts` | A6 | partly done | `People/Poses/Crowd.cs`, whole, not switched on |
 | `officerLooks.ts` | A6 | not started |  |
 | `otherPeople.ts` | A6 | not started | Hold shared work |
 | `outfitKit.ts` | A6 | not started |  |
@@ -923,7 +923,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `stationLot.ts` | A7 | not started |  |
 | `stationParts.ts` | A7 | not started |  |
 | `stationWest.ts` | A7 | not started |  |
-| `steps.ts` | A6 | partly done | Stride.cs |
+| `steps.ts` | A6 | partly done | `People/Poses/Steps.cs`, whole, not switched on |
 | `stillCars.ts` | A7 | not started |  |
 | `streetBuilt.ts` | A7 | not started |  |
 | `streetKit.ts` | A7 | not started |  |
@@ -944,7 +944,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `truckShape.ts` | A7 | not started |  |
 | `tumbleCam.ts` | A9 | partly done | Replay/Cameras/TumbleCam.cs. Same answers as the old code; needs Unity check |
 | `tyreSmoke.ts` | A5 | partly done | SmallEffects.cs |
-| `underfoot.ts` | A6 | not started |  |
+| `underfoot.ts` | A6 | partly done | `People/Poses/Underfoot.cs`, whole, not switched on |
 | `unseen.ts` | A11 | not started |  |
 | `viewPass.ts` | A11 | not needed | TS handoff only. Retire in X1 |
 | `viewmodel.ts` | A6 | partly done | Job 1 · Viewmodel.cs |
@@ -1056,12 +1056,12 @@ Join each directory heading and filename for the repository path. A blank note m
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `balance.ts` | A6 | partly done | Balance.cs |
+| `balance.ts` | A6 | partly done | `People/Poses/Weight.cs`, whole, not switched on |
 | `billows.ts` | A1 | Claude Code owns it | Billows host spans A1 and A5 |
 | `carPieces.ts` | A7 | Claude Code owns it | Vehicle overlap |
 | `cars.ts` | A7 | Claude Code owns it | Vehicle overlap |
 | `clip.ts` | A9 | partly done | Clips.cs |
-| `clipping.ts` | A6 | not started |  |
+| `clipping.ts` | A6 | partly done | `People/Poses/Clipping.cs`, whole, not switched on |
 | `counters.ts` | A8 | not started |  |
 | `crumple.ts` | A7 | Claude Code owns it | Vehicle overlap |
 | `entry.ts` | B11 | not started | Replace TS step inside Rules.cs |
