@@ -64,7 +64,12 @@ export * from '../../client/src/audio/voiceTone';
 type Host = {
   /** Every sound, or only the town's own noises? */
   All(): boolean;
-  Do(first: boolean, ms: number, game: number, calls: string, over: boolean): string;
+  /** The list of numbers, whenever there is a new one. */
+  Room(list: Float64Array): void;
+  /** A picture of only numbers. Not a number comes back when there is something to tell. */
+  Quick: (filled: number, first: boolean, ms: number, game: number) => number;
+  Told(): string;
+  Do(first: boolean, ms: number, game: number, filled: number, calls: string, over: boolean): string;
   Say(id: number, pcm: Float32Array): void;
   World(hears: (...at: number[]) => string, space: (x: number, z: number) => number): void;
 };
@@ -75,8 +80,14 @@ const g = globalThis as unknown as {
   MediaStream: new (t: object[]) => MediaStream;
 };
 const host = () => g.hosts!.audio!;
-/** Are all the sounds C#'s? */
-export const native = (): boolean => !!g.hosts?.audio?.All();
+let asked: Host | undefined;
+let every = false;
+/** Are all the sounds C#'s? C# is asked once: this is wanted twenty times a picture, and every question takes its time. */
+export function native(): boolean {
+  const h = g.hosts?.audio;
+  if (h !== asked) every = !!(asked = h)?.All();
+  return every;
+}
 const some = (): boolean => !!g.hosts?.audio;
 
 // ---- The list ----
@@ -85,21 +96,54 @@ let list: unknown[] = [];
 let fresh = true;
 let clock: () => number | null = () => null;
 let world: World | undefined;
-const put = (...call: unknown[]): void => void list.push(call);
-function hand(over: boolean): string {
-  const calls = JSON.stringify(list);
+/**
+ * What comes with every picture goes as numbers, `[what, how many, ...]`: C# took longer to read a text of it than to do it. The
+ * rest stays a text, and LISTED keeps its place between them. The other numbers are those in Audio/Calls.cs.
+ */
+const LISTED = 0;
+const STEADY = { listener: 1, acoustics: 2, cars: 3, alarms: 4, hum: 5, walks: 6, town: 7, radio: 8 };
+let numbers = new Float64Array(2048);
+let filled = 0;
+let quick: Host['Quick'] | undefined;
+function number(what: number, ...n: number[]): void {
+  const end = filled + 2 + n.length;
+  if (end > numbers.length) {
+    const more = new Float64Array(end * 2);
+    more.set(numbers);
+    numbers = more;
+    quick = undefined;
+  }
+  numbers[filled] = what;
+  numbers[filled + 1] = n.length;
+  // As in a text of it: what is no number counts for nothing.
+  for (let i = 0; i < n.length; i++) numbers[filled + 2 + i] = Number.isFinite(n[i]) ? n[i]! : 0;
+  filled = end;
+}
+function put(...call: unknown[]): void {
+  number(LISTED);
+  list.push(call);
+}
+function hand(over: boolean): string | number {
+  if (!quick) {
+    host().Room(numbers);
+    quick = host().Quick;
+  }
+  const calls = list.length ? JSON.stringify(list) : '';
   list = [];
-  const first = fresh;
+  const [first, n] = [fresh, filled];
   fresh = false;
-  return host().Do(first, performance.now(), clock() ?? NaN, calls, over);
+  filled = 0;
+  if (calls || !over) return host().Do(first, performance.now(), clock() ?? NaN, n, calls, over);
+  const at = quick(n, first, performance.now(), clock() ?? NaN);
+  return Number.isNaN(at) ? host().Told() : at;
 }
 function ask<T>(...call: unknown[]): T {
-  list.push(call);
-  return JSON.parse(hand(false)) as T;
+  put(...call);
+  return JSON.parse(hand(false) as string) as T;
 }
 /** A new picture. A key pressed since the last one still belongs to that one, on the sound's clock too. */
 export function begins(): void {
-  if (some() && list.length) hand(false);
+  if (some() && filled) hand(false);
   fresh = true;
 }
 const SPACES = ['outdoors', 'small', 'hall'];
@@ -120,7 +164,13 @@ export function starts(): void {
 export function sends(): void {
   if (!some()) return;
   walk();
-  const back = JSON.parse(hand(true)) as { now: number; mouths: Mouth[]; news: [string, ...never[]][] };
+  const said = hand(true);
+  if (typeof said === 'number') {
+    heardAt = said;
+    if (talking.size) talking = new Map();
+    return;
+  }
+  const back = JSON.parse(said) as { now: number; mouths: Mouth[]; news: [string, ...never[]][] };
   heardAt = back.now;
   talking = new Map(back.mouths.map((m) => [m[0], m]));
   for (const [what, ...n] of back.news)
@@ -219,12 +269,12 @@ const arg = (a: unknown): unknown =>
  * Where a speaker stands. Today's code keeps hold of the place itself, which moves along with whoever it belongs to, so a voice
  * goes with somebody who walks and talks: C# hears of every step until nothing is said from there any more.
  */
-const numbers = new WeakMap<object, number>();
+const idOf = new WeakMap<object, number>();
 const walkers = new Map<number, { at: WeakRef<Vec>; x: number; y: number; z: number }>();
 function who(p?: Vec | null): number[] | null {
   if (!p) return null;
-  let id = numbers.get(p);
-  if (!id) numbers.set(p, (id = ++ids));
+  let id = idOf.get(p);
+  if (!id) idOf.set(p, (id = ++ids));
   walkers.set(id, { at: new WeakRef(p), x: p.x, y: p.y, z: p.z });
   return [p.x, p.y ?? 0, p.z, id];
 }
@@ -234,7 +284,7 @@ function walk(): void {
     if (!p) walkers.delete(id);
     else if (p.x !== was.x || p.y !== was.y || p.z !== was.z) {
       Object.assign(was, { x: p.x, y: p.y, z: p.z });
-      put('walks', id, spot(p));
+      number(STEADY.walks, id, p.x, p.y ?? 0, p.z);
     }
   }
 }
@@ -288,7 +338,9 @@ export const sfx: typeof own.sfx = new Proxy(own.sfx, {
     if (!native() || typeof name !== 'string' || !(name in old)) return Reflect.get(old, name, me) as unknown;
     return name === 'voice'
       ? (...a: unknown[]) => ask<boolean>('sfx.voice', ...a.map(arg))
-      : (...a: unknown[]) => put(`sfx.${name}`, ...a.map(arg));
+      : name === 'tripHum'
+        ? (level: number) => number(STEADY.hum, level)
+        : (...a: unknown[]) => put(`sfx.${name}`, ...a.map(arg));
   },
 });
 export const initAudio = (): void => (native() ? put('init') : own.initAudio());
@@ -299,10 +351,11 @@ export function setVolumes(v: Partial<own.Volumes>): void {
 export const setScene = (s: own.Scene): void => (native() ? put('scene', s) : own.setScene(s));
 export const sceneLevels: typeof own.sceneLevels = () => (native() ? ask('levels') : own.sceneLevels());
 export const setSilenced = (on: boolean): void => (native() ? put('silence', on) : own.setSilenced(on));
-export const holdAlarms = (held: boolean): void => (native() ? put('alarms', held) : own.holdAlarms(held));
+export const holdAlarms = (held: boolean): void =>
+  native() ? number(STEADY.alarms, +held) : own.holdAlarms(held);
 export const sting = (name: own.Sting): void => (native() ? put('sting', name) : own.sting(name));
 export function setListener(pos: Vec, fwd: Vec, up: Vec): void {
-  if (native()) put('listener', spot(pos), spot(fwd), spot(up));
+  if (native()) number(STEADY.listener, pos.x, pos.y, pos.z, fwd.x, fwd.y, fwd.z, up.x, up.y, up.z);
   else own.setListener(pos, fwd, up);
 }
 let ctx: Context | undefined;
@@ -349,7 +402,7 @@ export const tickAcoustics: typeof acoustics.tickAcoustics = (w, pos) => {
   if (native()) {
     world = w;
     walk();
-    put('acoustics', spot(pos));
+    number(STEADY.acoustics, pos.x, (pos as Vec).y ?? 0, pos.z);
   }
   return acoustics.tickAcoustics(w, pos);
 };
@@ -475,7 +528,12 @@ export const raccoonChatter: typeof raccoons.raccoonChatter = (c, t, ear) => {
 };
 export const carSounds: typeof cars.carSounds = (w, held) => {
   if (!native()) return cars.carSounds(w, held);
-  put('cars', spot(w.officer.pos), held ? [] : carsOf(w.cars), !!held);
+  const at = w.officer.pos as Vec;
+  const all = held ? [] : carsOf(w.cars);
+  number(
+    STEADY.cars, at.x, at.y ?? 0, at.z, +!!held, all.length,
+    ...all.flatMap((c) => [c.pos.x, c.pos.y, c.pos.z, c.yaw, c.speed, c.drift, +c.hand, +c.siren]),
+  ); // prettier-ignore
 };
 
 // ---- What goes on ----
@@ -651,7 +709,7 @@ export function createCarRadio(readAd: (text: string) => void): ReturnType<typeo
       const goes = !!shift && is;
       if (!goes && on === false) return;
       on = goes;
-      put('radio.update', id, shift?.seed ?? 0, shift?.t ?? 0, goes, held);
+      number(STEADY.radio, id, shift?.seed ?? 0, shift?.t ?? 0, +goes, +held);
     },
     stop() {
       if (on !== false) put('radio.stop', id);
@@ -668,7 +726,7 @@ export const startSoundZones: typeof town.startSoundZones = (level, isDay) => {
   put('town', id, level.sounds ?? []);
   return {
     update(dt) {
-      if (native()) return put('town.update', id, dt, isDay());
+      if (native()) return number(STEADY.town, id, dt, +isDay());
       const at = own.audioGraph();
       if (!at || !level.sounds?.length) return;
       const l = at.ctx.listener;
