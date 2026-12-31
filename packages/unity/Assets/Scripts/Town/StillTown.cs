@@ -32,8 +32,12 @@ namespace PaidLeave.Town
         readonly List<Object3D> taken = new List<Object3D>();
         readonly HashSet<int> hidden = new HashSet<int>();
 
-        public StillTown(Level level, double maxAniso, NightLook look)
+        /// `knock`: the old side knocks tables about (bridge/limp.ts), so it goes on drawing them and what stands on them.
+        public StillTown(Level level, double maxAniso, NightLook look, bool knock)
         {
+            // Built all the same and then thrown away. The same tables as `TABLES` in limp.ts.
+            Func<Sim.Piece, Object3D, Batch> aside = (p, _) => knock && (p.furniture == "table" || p.furniture == "coffeeTable") ? new Batch() : null;
+            Loose.piece = Loose.onTop = aside;
             var view = new LevelView(level, maxAniso, new Scene(), look);
             var moves = new HashSet<Object3D>(view.Moving());
             var before = new Dictionary<Object3D, List<object>>();

@@ -20,7 +20,8 @@ const csharp = (what) =>
 
 async function open(call, town) {
   const box = await load(`${here}/stillPage.ts`, `${out}/page.js`);
-  box.hosts = { town };
+  box.hosts = { town, limp: {} };
+  box.still.knock();
   // The game shows what is in the middle of a call; nobody touches anything.
   vm.runInContext('{ let s = 5; Math.random = () => (s = (s * 48271) % 2147483647) / 2147483647; }', box);
   box.play.load();

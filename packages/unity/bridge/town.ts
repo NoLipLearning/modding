@@ -6,13 +6,14 @@
  */
 import * as THREE from 'three';
 import * as real from '../../client/src/render/levelView';
+import { elsewhere } from '../../client/src/render/elsewhere';
 import { renderTime } from '../../client/src/render/timeOfDay';
 
 export * from '../../client/src/render/levelView';
 
 type Host = {
-  /** Starts building a place, beside everything else. */
-  Begin(level: string, time: string | null, look: string | null, aniso: number): void;
+  /** Starts building a place, beside everything else. `knock`: without the tables that can be knocked about, and what is on them. */
+  Begin(level: string, time: string | null, look: string | null, aniso: number, knock: boolean): void;
   /** How many things stand still there; waits until it is built. */
   Count(): number;
   /** Five numbers for each: where it hangs under the place, where in the group there (-1), its meshes, corners and their sum. */
@@ -43,7 +44,7 @@ let met = false;
 export const buildLevelView: typeof real.buildLevelView = (level, maxAniso, scene, look, only) => {
   const town = host();
   if (!town || only) return real.buildLevelView(level, maxAniso, scene, look, only);
-  town.Begin(JSON.stringify(level), renderTime(), look ? JSON.stringify(look) : null, maxAniso);
+  town.Begin(JSON.stringify(level), renderTime(), look ? JSON.stringify(look) : null, maxAniso, !!elsewhere.piece);
   const view = real.buildLevelView(level, maxAniso, scene, look);
   root = view.root;
   open = null;
@@ -84,7 +85,8 @@ function hold(top: Held): void {
 }
 
 function find(town: Host): void {
-  const all = root!.children;
+  // Without the models that limp.ts put in for its tables: C# has no such thing, and counts without them.
+  const all = root!.children.filter((o) => !o.userData.loose);
   if (!open) {
     const n = town.Count();
     const said = new Float64Array(n * FIELDS);
