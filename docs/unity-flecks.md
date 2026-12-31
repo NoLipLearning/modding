@@ -24,6 +24,20 @@ spreads flat under a ceiling and is lit from below by the fire; thrown water sto
 the time of landing that the rules gave them, and nothing here is ever asked by the rules. Smoke moves 30 times a second and water 60,
 drawn in between. The glow on the ground stays the browser's. `--old-billows` leaves only this part out, `--old-flecks` everything.
 
+**Explosions and crashes** (`Haze` in `Billows.cs`): `boomFx.ts`, `crashFx.ts` and `ramFx.ts` still work out every lump of fire, smoke and
+dust from how long ago it was. C# only puts it where there is room: along a wall, flat under a ceiling. Smoke gets smaller at the end instead of
+half see-through. Scrap and doors fly their whole way once (`Flights`), against walls, and lie there. The dye pack keeps its own look on purpose
+(`dyeSmoke.ts` says why).
+
+**Pepper spray and powder** (`Spray` in `Flecks.cs`): soft puffs in the rules' own cone, and never through a wall. The dice come from where and which way it was
+sprayed, so every player and the video see the same cloud. Who is stung stays with the rules and `sprayMist.ts`.
+
+**Torn lumps** (`Gobs.cs`): `lumps.ts` throws them with its own dice and draws the streaks on the walls; C# moves and draws the lumps. At a wall C#
+asks what it is like there and waits for the answer.
+
+**Rain** (`Raining` in `Flecks.cs`): a drop ends at the first roof, car park or street under it and splashes there. Rooms count as covered
+because of the ceilings below; a test looks at every building of every level.
+
 **Ceilings:** a level's own boxes (`levelGeometry().colliders`) hold none. `solidsOf` in `render/ceilings.ts` adds one over every room.
 
 **Handing over without rubbish:** three number lists are shared once with C# (`Share`): what is new, what comes back, and what this
@@ -43,13 +57,15 @@ friend's screen and in the incident video. This moves in steps of 1/120 s with d
 
 The first plays 45 hits on each of five maps at 30, 60 and 144 pictures a second, stuttering, and not watched at all: every piece
 has to end in exactly the same place, none inside anything or under the floor, and every mark of blood has to lie on something.
-It does the same with smoke and water at 45 walls of each map (never through one), and says what a big fire costs.
+It does the same with smoke and water at 45 walls of each map (never through one), with explosions, spray, torn lumps and rain, and says what a big fire
+and a shootout in the rain cost.
 
 To film it in Unity, once as it is and once with `--old-flecks`: `--story=tools/unity/stories/hits.js --bare --film=<folder>`
 (a wall, a stove, a car door, the cruiser's window). The blood is
 `tools/unity/stories/blood.js`, the same way: one round into a man with his back to a wall, seen from the side. The log's `FLECKS` line says what it costs for each picture.
 Smoke, fire and water: `tools/unity/stories/fire.js`, with and without `--old-billows` (log line `BILLOWS`): a big fire outdoors with
 the crew, then a small one in a room.
+Spray, powder, torn lumps, an ambulance blowing up and rain: `tools/unity/stories/wet.js`, with and without `--old-billows`.
 The gun's flame: `tools/unity/stories/flash.js`, with and without `--old-flash`: your own pistol, shotgun and rifle, then a suspect
 who shoots, seen from the side.
 

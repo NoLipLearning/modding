@@ -70,7 +70,8 @@ import { frameAt, frameIndex, shotFrame } from './frames';
 import { drawVideoOverlay, FACE_OBSCURED } from './overlay';
 import { canExport, createExporter } from './export';
 import { CUTAWAY_EVERY, createCutaway } from './cutaway';
-import { dogShot } from './dogCam';
+import { replayLens } from './replayLens';
+import { dogMount, dogShot } from './dogCam';
 import { fallShot, placeSecurityCam, securityTag, type FixedShot } from './fixedCams';
 import { createClipEncoder, type ClipEncoder } from './clipEncoder';
 import { createChestReplay } from './chestReplay';
@@ -242,14 +243,23 @@ export function createVideoPlayer(d: VideoDeps) {
     if (!secTag || bare() || !plan?.secCuts) return null;
     const i = plan.secCuts.findIndex(([a, b]) => t >= a && t < b);
     if (i < 0) return null;
-    if (!secShots.has(i)) {
+    const key = replayLens.place ? i * 1024 + camIdx : i;
+    if (replayLens.place && rec && !secShots.has(key)) {
+      // Anchor a fixed mount at the cut, even when the first picture requested is halfway through.
+      const first = frameAt(rec.frames, plan.secCuts[i]![0]);
+      if (first) {
+        f = first;
+        fo = camOf(first);
+      }
+    }
+    if (!secShots.has(key)) {
       secTargets[0]!.set(fo.pos.x, 1.2, fo.pos.z);
       secTargets[1]!.set(fo.pos.x, 1.7, fo.pos.z);
       secTargets[2]!.set(f.driver.pos.x, 1.2, f.driver.pos.z);
       secTargets[3]!.set(f.driver.pos.x, 1.7, f.driver.pos.z);
-      secShots.set(i, placeSecurityCam(d.views.level.root, secTargets));
+      secShots.set(key, placeSecurityCam(d.views.level.root, secTargets));
     }
-    return secShots.get(i) ?? null;
+    return secShots.get(key) ?? null;
   }
   const officerName = (e: SimEvent) => rec?.officers?.[e.oi ?? 0]?.toUpperCase() ?? 'OFFICER';
   /** The level and call the recording came from. */
@@ -1237,8 +1247,11 @@ export function createVideoPlayer(d: VideoDeps) {
     const origin = shot?.from ?? shooter?.pos;
     const impact = shot?.hit && 'p' in shot.hit ? shot.hit.p : suspect?.pos;
     let secOn = false;
+    let lensFov: number | undefined;
     let rideFov = 0;
-    const dog = !reconstruction && phase === 'play' && dogActive() ? dogShot(rec.frames, t) : null;
+    const onDog = !reconstruction && phase === 'play' && dogActive();
+    const mount = onDog && replayLens.place ? dogMount(rec.frames, t) : null;
+    const dog = mount ?? (onDog && !replayLens.place ? dogShot(rec.frames, t) : null);
     const dashOn = !dog && !reconstruction && phase === 'play' && dashActive();
     const fo = f ? camOf(f) : null;
     const speed = pace(t);
@@ -1284,57 +1297,74 @@ export function createVideoPlayer(d: VideoDeps) {
       tools.pose(fo, camIdx, t, r.bobX * 0.6, r.bobY, live ? dt * speed : 0);
       if (camOff) d.chest.camOff(camOff.lower, camOff.reach, camOff.press);
       const sec = !reconstruction && !dashOn && !dog && !drone && phase === 'play' ? secAt(f, fo) : null;
-      if (sec) {
-        cam.position.copy(sec.pos);
-        cam.lookAt(sec.look);
-        d.chest.set(0, 0, 0, 0, 0, fo.fl);
+      const wide = orbit || dashOn || !!dog || !!sec || !!drone;
+      const down = !fo.alive || !!fo.lying;
+      if (replayLens.place) {
+        fallen = down ? fallShot(fo.pos, fo.yaw) : null;
+        lensFov = replayLens.place({
+          cam,
+          level,
+          f,
+          frames: rec.frames,
+          camOf,
+          t: shot?.t ?? t,
+          screen: sec,
+          dog: mount,
+          dash: dashOn ? dash : null,
+          drone,
+          camOff,
+          orbit:
+            orbit && origin && impact
+              ? { origin, impact, u: (orbitT - 1.5) / Math.max(0.1, (frozen?.f.hold ?? 5.5) - 1.5) }
+              : null,
+        });
+      } else {
+        if (sec) {
+          cam.position.copy(sec.pos);
+          cam.lookAt(sec.look);
+        }
+        // The fall cam: the officer is down, so the bodycam lies on its side where they fell.
+        if (!down) fallen = null;
+        else fallen ??= fallShot(fo.pos, fo.yaw);
+        if (fallen && !orbit && !dashOn && !dog && !sec) {
+          cam.position.copy(fallen.pos);
+          cam.quaternion.setFromEuler(fallen.rot);
+        }
+        if (!orbit && !dashOn && !dog && !sec) tumble.apply(cam, down ? fo.body : undefined, t);
+        if (drone) {
+          fpvCamera(cam, drone, t, 1, crewSpots(f));
+        }
+        if (dog && 'pitch' in dog) {
+          cam.position.set(dog.x, dog.y, dog.z);
+          cam.rotation.set(dog.pitch, dog.yaw, dog.roll, 'YXZ');
+        }
+        if (dashOn && dash) {
+          // Fixed at the windshield, looking down the hood, wider than the bodycam.
+          const sin = Math.sin(dash.yaw);
+          const cos = Math.cos(dash.yaw);
+          cam.position.set(dash.x + sin * 0.95, dash.y + 1.28, dash.z + cos * 0.95);
+          cam.rotation.set(-0.03, dash.yaw + Math.PI, 0);
+        }
+        if (orbit && origin && impact) {
+          const u = Math.min(1, (orbitT - 1.5) / Math.max(0.1, (frozen?.f.hold ?? 5.5) - 1.5));
+          const ease = (1 - Math.cos(Math.PI * u)) / 2;
+          const dx = origin.x - impact.x,
+            dz = origin.z - impact.z;
+          const cx = (origin.x + impact.x) / 2,
+            cz = (origin.z + impact.z) / 2;
+          const rad = Math.max(4.75, Math.hypot(dx, dz) * 0.85 + 1.4) - 0.54 * Math.sin(Math.PI * u);
+          const ang = Math.atan2(dx, dz) - ((26 + 111 * ease) * Math.PI) / 180;
+          const y = shooter?.pos.y ?? 0;
+          cam.position.set(cx + Math.sin(ang) * rad, y + 1.86 + 0.86 * ease, cz + Math.cos(ang) * rad);
+          cam.lookAt(cx, (origin.y + impact.y) / 2 - 0.28, cz);
+        }
       }
       secOn = !!sec;
-      // The fall cam: the officer is down, so the bodycam lies on its side where they fell.
-      const down = !fo.alive || !!fo.lying;
-      if (!down) fallen = null;
-      else fallen ??= fallShot(fo.pos, fo.yaw);
-      if (fallen && !orbit && !dashOn && !dog && !sec) {
-        cam.position.copy(fallen.pos);
-        cam.quaternion.setFromEuler(fallen.rot);
-      }
-      if (!orbit && !dashOn && !dog && !sec) tumble.apply(cam, down ? fo.body : undefined, t);
-      if (drone) {
-        fpvCamera(cam, drone, t, 1, crewSpots(f));
-        d.chest.set(0, 0, 0, 0, 0, fo.fl);
-      }
       d.views.applyFpv(f, drone && drone.phase !== 'open' ? camIdx : -1);
-      const wide = orbit || dashOn || !!dog || !!sec || !!drone;
       const off = d.views.officer;
       off.root.visible = wide;
-      if (dog) {
-        cam.position.set(dog.x, dog.y, dog.z);
-        cam.rotation.set(dog.pitch, dog.yaw, dog.roll, 'YXZ');
-        d.chest.set(0, 0, 0, 0, 0, fo.fl);
-        d.views.hideDog();
-      }
-      if (dashOn && dash) {
-        // Fixed at the windshield, looking down the hood, wider than the bodycam.
-        const sin = Math.sin(dash.yaw);
-        const cos = Math.cos(dash.yaw);
-        cam.position.set(dash.x + sin * 0.95, dash.y + 1.28, dash.z + cos * 0.95);
-        cam.rotation.set(-0.03, dash.yaw + Math.PI, 0);
-        d.chest.set(0, 0, 0, 0, 0, fo.fl);
-      }
-      if (orbit && origin && impact) {
-        const u = Math.min(1, (orbitT - 1.5) / Math.max(0.1, (frozen?.f.hold ?? 5.5) - 1.5));
-        const ease = (1 - Math.cos(Math.PI * u)) / 2;
-        const dx = origin.x - impact.x,
-          dz = origin.z - impact.z;
-        const cx = (origin.x + impact.x) / 2,
-          cz = (origin.z + impact.z) / 2;
-        const rad = Math.max(4.75, Math.hypot(dx, dz) * 0.85 + 1.4) - 0.54 * Math.sin(Math.PI * u);
-        const ang = Math.atan2(dx, dz) - ((26 + 111 * ease) * Math.PI) / 180;
-        const y = shooter?.pos.y ?? 0;
-        cam.position.set(cx + Math.sin(ang) * rad, y + 1.86 + 0.86 * ease, cz + Math.cos(ang) * rad);
-        cam.lookAt(cx, (origin.y + impact.y) / 2 - 0.28, cz);
-        d.chest.set(0, 0, 0, 0, 0, fo.fl);
-      }
+      if (dog) d.views.hideDog();
+      if (wide) d.chest.set(0, 0, 0, 0, 0, fo.fl);
       const hose = wide ? undefined : f.fireCrew?.held?.find((h) => h.oi === camIdx);
       if (hose) d.chest.hose(hose, f.t);
       if (!wide && fo.bottle) d.chest.extinguisher({ on: false }, f.t);
@@ -1361,7 +1391,8 @@ export function createVideoPlayer(d: VideoDeps) {
     const fa = rec.frames[i]!;
     const fb = rec.frames[i - 1];
     const av = fb && fa.t > fb.t ? Math.abs(camOf(fa).yaw - camOf(fb).yaw) / (fa.t - fb.t) : 0;
-    const fov = drone ? cam.fov || FPV_FOV : orbit ? 51 : dashOn || dog ? 100 : secOn ? 88 : 74 + rideFov;
+    const fov =
+      lensFov ?? (drone ? cam.fov || FPV_FOV : orbit ? 51 : dashOn || dog ? 100 : secOn ? 88 : 74 + rideFov);
     if (cam.fov !== fov) {
       cam.fov = fov;
       cam.updateProjectionMatrix();
@@ -1377,7 +1408,7 @@ export function createVideoPlayer(d: VideoDeps) {
         for (const [dx, y, dz] of BODY_SAMPLES) focus[n++]!.set(p.x + dx, y, p.z + dz);
       if (origin && impact)
         focus[n]!.set((origin.x + impact.x) / 2, (origin.y + impact.y) / 2, (origin.z + impact.z) / 2);
-      if (orbitT < cutAt || orbitT - cutAt >= CUTAWAY_EVERY) {
+      if (replayLens.place || orbitT < cutAt || orbitT - cutAt >= CUTAWAY_EVERY) {
         cutAt = orbitT;
         cutaway.clear(cam.position, focus);
       } else cutaway.again();

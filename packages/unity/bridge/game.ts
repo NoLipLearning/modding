@@ -9,6 +9,7 @@ import './ui/around';
 import './store';
 import { weigh, weighed } from './balance';
 import { held, hold } from './grip';
+import { startFaces } from './faceMotion';
 import { apart, bodies, strewn } from './limp';
 import { springs } from './cars';
 import { flecks } from './flecks';
@@ -81,6 +82,7 @@ const door = {
     springs(() => app.host.world());
     hold(() => app.host.world());
     weigh(() => app.host.world());
+    startFaces(() => app.views.people());
     bindQuit(document.getElementById('quitBtn'));
     sound.begin(app.settings);
   },
