@@ -387,7 +387,7 @@ namespace PaidLeave.Sim
             }
             if (old?.name == name && (old.release ?? 0) > t + 1) return;
             var part1 = (IExpressionCue)old ?? new ExpressionCue { previous = null };
-            var last = new Shape25(part1);
+            var last = new Shape23(part1);
             s.face = new ExpressionCue {
                 name = name,
                 from = t,
@@ -811,7 +811,7 @@ namespace PaidLeave.Sim
                 // Upright: the client turns the head to `gaze` (nothing: the officer; null: straight ahead).
                 if (looked != null) s.gaze = new XZ { x = looked.x, z = looked.z };
                 else if (at != null) s.gaze = null;
-                else s.gaze = null;
+                else s.gaze = STRAIGHT_AHEAD;
             }
             else if (at != null)
             {
@@ -1317,5 +1317,8 @@ namespace PaidLeave.Sim
                     o1.Assign(s);
                 })
             );
+
+        /// <summary>For `gaze`: at nobody, straight ahead. In a file it is `null` (see Json.cs).</summary>
+        public static readonly XZ STRAIGHT_AHEAD = new XZ { x = double.NaN, z = double.NaN };
     }
 }

@@ -2,6 +2,7 @@
 //   node tools/unity/rules-check/compare.mjs traffic-stop:7 [more call:seed ...]   [--ticks 3000] [--officers 2] [--time day]
 //   node tools/unity/rules-check/compare.mjs all --seeds 1,2,3        every call
 //   node tools/unity/rules-check/compare.mjs shift/neighborhood:4     a whole patrol shift
+//   node tools/unity/rules-check/compare.mjs horde/bar-fight:3        a horde round
 //   node tools/unity/rules-check/compare.mjs catalog                  every level and call as read from content/
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -85,8 +86,8 @@ if (args[0] === 'catalog') {
   }
   const jobs = args.map((a) => {
     const [name, seed] = a.split(':');
-    const shift = name.startsWith('shift/');
-    return { kind: shift ? 'shift' : 'call', id: name.replace('shift/', ''), seed: +(seed ?? 1), ticks, officers, ...(time ? { time } : {}), out: a.replace(/[/:]/g, '.') };
+    const [, kind = 'call', id] = name.match(/^(?:(shift|horde)\/)?(.*)$/);
+    return { kind, id, seed: +(seed ?? 1), ticks, officers, ...(time ? { time } : {}), out: a.replace(/[/:]/g, '.') };
   });
   await play(jobs);
   const again = [];

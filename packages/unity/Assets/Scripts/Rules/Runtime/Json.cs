@@ -91,6 +91,10 @@ namespace PaidLeave.Sim
                 case null:
                     b.Append("null");
                     return;
+                case XZ at when double.IsNaN(at.x):
+                    // `StageRules.STRAIGHT_AHEAD`: no place.
+                    b.Append("null");
+                    return;
                 case string s:
                     Text(b, s);
                     return;
@@ -364,6 +368,7 @@ namespace PaidLeave.Sim
             var fields = Fields.Of(t).byName;
             foreach (var (k, v) in named)
                 if (v != null && fields.TryGetValue(k, out var f)) f.SetValue(o, To(f.FieldType, v));
+                else if (k == "gaze" && raw is ITable && fields.TryGetValue(k, out var eyes)) eyes.SetValue(o, StageRules.STRAIGHT_AHEAD);
             return o;
         }
 

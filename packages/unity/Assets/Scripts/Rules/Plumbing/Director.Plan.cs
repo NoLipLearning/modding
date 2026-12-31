@@ -227,18 +227,6 @@ namespace PaidLeave.Sim
             if (o.si != null) si = o.si;
             return this;
         }
-        public Draft Assign(IDraft o)
-        {
-            if (o == null) return this;
-            label = o.label;
-            text = o.text;
-            color = o.color;
-            target = o.target;
-            if (o.si != null) si = o.si;
-            t = o.t;
-            if (o.orbit != null) orbit = o.orbit;
-            return this;
-        }
         string IDraft.label { get => label; set => label = value; }
         string IDraft.text { get => text; set => text = value; }
         string IDraft.color { get => color; set => color = value; }

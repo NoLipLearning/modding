@@ -62,7 +62,7 @@ namespace PaidLeave.Sim
         public bool? rim;
     }
 
-    public sealed partial class Shape24
+    public sealed partial class Shape22
     {
         public Vec3 a;
         public Vec3 b;
@@ -904,13 +904,13 @@ namespace PaidLeave.Sim
             (4d, "elbowL", (double)-1),
             (6d, "elbowR", 1d),
         }.FlatMap(
-            pair => new List<Shape24> {
-                new Shape24 {
+            pair => new List<Shape22> {
+                new Shape22 {
                     a = new Vec3 { x = pair.Item3 * 0.035, y = -0.33, z = 0.015 },
                     b = new Vec3 { x = pair.Item3 * 0.055, y = -0.545, z = 0.015 },
                     r = 0.085,
                 },
-                new Shape24 {
+                new Shape22 {
                     a = new Vec3 { x = pair.Item3 * 0.03, y = -0.32, z = 0.08 },
                     b = new Vec3 { x = pair.Item3 * 0.045, y = -0.42, z = 0.165 },
                     r = 0.045,

@@ -1144,7 +1144,21 @@ export class Emitter {
         });
         continue;
       }
-      const x = this.x(p.expression, ts.isObjectLiteralExpression(s) ? undefined : undefined);
+      // ...(a ? { x } : b ? { y } : z): each branch says what it sets, and leaves the rest alone.
+      const leaves = (z) => (ts.isConditionalExpression(z) ? [...leaves(unwrap(z.whenTrue)), ...leaves(unwrap(z.whenFalse))] : [z]);
+      if (ts.isConditionalExpression(s) && leaves(s).some(ts.isObjectLiteralExpression)) {
+        const lay = (z) => {
+          if (ts.isObjectLiteralExpression(z)) return this.lateSets(z, o1(), t, nd, val).join(H);
+          if (!ts.isConditionalExpression(z)) return this.mergeInto(o1(), t, this.x(z), p);
+          const c = this.condE(z.condition).c;
+          const [a, b] = [lay(unwrap(z.whenTrue)), lay(unwrap(z.whenFalse))];
+          if (!a) return b && `if (!(${c})) {${I}${H}${b}${i}${H}}`;
+          return `if (${c}) {${I}${H}${a}${i}${H}}${b && ` else {${I}${H}${b}${i}${H}}`}`;
+        };
+        late.push(lay(s));
+        continue;
+      }
+      const x = this.x(p.expression);
       if (!base && !sets.size && !late.length) base = x;
       else late.push(this.mergeInto(o1(), t, x, p));
     }

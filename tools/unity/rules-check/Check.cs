@@ -99,10 +99,12 @@ public static class Check
                 Func<World> world;
                 Action next;
                 Func<bool> done;
-                if (j.kind == "call")
+                if (j.kind != "shift")
                 {
+                    var horde = j.kind == "horde";
                     var inc = catalog.incidents.Find(i => i.id == j.id);
-                    var w = WorldRules.CreateWorld(catalog.levels[inc.level], inc, new WorldOpts { seed = j.seed, time = j.time, driverMode = "random", twists = "random" });
+                    if (horde) inc = Horde.HordeIncident(inc);
+                    var w = WorldRules.CreateWorld(catalog.levels[inc.level], inc, new WorldOpts { seed = j.seed, time = j.time, driverMode = horde ? "comply" : "random", twists = horde ? null : "random", horde = horde ? true : (bool?)null });
                     for (var i = 1; i < bots.Count; i++) WorldRules.AddOfficer(w);
                     world = () => w;
                     next = () => WorldRules.StepAll(w, bots.Select((b, i) => b(w, i)).ToList());

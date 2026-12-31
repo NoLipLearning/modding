@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 
 namespace PaidLeave.Sim
 {
-    public sealed partial class SightRulesBody : ICopy, ISeen, ITasedFrameResult, IListAll, IWho2
+    public sealed partial class SightRulesBody : ICopy, ISeen, IListAll, IWho2
     {
         public SightRulesBody() { }
         public SightRulesBody(SightRulesBody o)
@@ -39,10 +39,10 @@ namespace PaidLeave.Sim
             folded = o.folded;
         }
         public object Copy() => new SightRulesBody(this);
-        public SightRulesBody Assign(ITasedFrameResult o)
+        public SightRulesBody Assign(TasedFrameResult o)
         {
             if (o == null) return this;
-            if (o.tased != null) tased = o.tased;
+            tased = o.tased;
             return this;
         }
         public SightRulesBody Assign(StageFrame o)
@@ -60,7 +60,6 @@ namespace PaidLeave.Sim
         Vec3 ISeen.pos { get => pos; set => pos = value; }
         double ISeen.yaw { get => yaw; set => yaw = value; }
         double? ISeen.up { get => default; set => Js.NoField("SightRulesBody", "up"); }
-        TasedFrame ITasedFrameResult.tased { get => tased; set => tased = value; }
         List<double> IListAll.body { get => default; set => Js.NoField("SightRulesBody", "body"); }
         List<double> IListAll.ragdoll { get => ragdoll; set => ragdoll = value; }
         Vec3 IWho2.pos { get => pos; set => pos = value; }
@@ -68,10 +67,10 @@ namespace PaidLeave.Sim
         List<double> IWho2.ragdoll { get => ragdoll; set => ragdoll = value; }
     }
 
-    public sealed partial class Shape23 : ICopy
+    public sealed partial class Shape21 : ICopy
     {
-        public Shape23() { }
-        public Shape23(Shape23 o)
+        public Shape21() { }
+        public Shape21(Shape21 o)
         {
             if (o == null) return;
             pos = o.pos;
@@ -101,7 +100,7 @@ namespace PaidLeave.Sim
             trunkAt = o.trunkAt;
             strips = o.strips;
         }
-        public Shape23(FrameCars o)
+        public Shape21(FrameCars o)
         {
             if (o == null) return;
             pos = o.pos;
@@ -131,6 +130,6 @@ namespace PaidLeave.Sim
             trunkAt = o.trunkAt;
             strips = o.strips;
         }
-        public object Copy() => new Shape23(this);
+        public object Copy() => new Shape21(this);
     }
 }

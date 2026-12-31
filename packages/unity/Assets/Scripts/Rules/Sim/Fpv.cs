@@ -1978,11 +1978,13 @@ namespace PaidLeave.Sim
                             ? new List<FpvFrameNetted> {
                                 Js.Make(new FpvFrameNetted { si = si, at = r.net }, o2 =>
                                 {
-                                    o2.Assign(r.mode == "peel"
-                                        ? new FpvFrameNetted { by = si }
-                                        : f.runners[(int)(1 - si)].mode == "help"
-                                            ? new FpvFrameNetted { by = 1 - si }
-                                            : new FpvFrameNetted());
+                                    if (r.mode == "peel") {
+                                        o2.by = si;
+                                    } else {
+                                        if (f.runners[(int)(1 - si)].mode == "help") {
+                                            o2.by = 1 - si;
+                                        }
+                                    }
                                     if (FpvNetActs.RunsInNet(r.mode)) {
                                         o2.up = true;
                                     }
