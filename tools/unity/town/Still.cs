@@ -31,7 +31,7 @@ public static class Still
     {
         TimeOfDay.SetRenderTime(asked[1].GetString());
         var look = asked[2].GetString();
-        return new StillTown(Json.Read<Level>(asked[0].GetString()), asked[3].GetDouble(), look == null ? null : Json.Read<NightLook>(look));
+        return new StillTown(Json.Read<Level>(asked[0].GetString()), asked[3].GetDouble(), look == null ? null : Json.Read<NightLook>(look), asked[4].GetBoolean());
     }
 
     /// Writes down what stands still in every place that was asked for.

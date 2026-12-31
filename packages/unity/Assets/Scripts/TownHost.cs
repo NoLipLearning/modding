@@ -46,10 +46,10 @@ namespace PaidLeave
             Loose.gurney = into => Car(into);
         }
 
-        public void Begin(string level, object time, object look, double aniso)
+        public void Begin(string level, object time, object look, double aniso, bool knock)
         {
             var (when, tint) = (time as string, look as string);
-            var now = $"{when}\n{tint}\n{aniso}\n{level}";
+            var now = $"{when}\n{tint}\n{aniso}\n{knock}\n{level}";
             var last = building;
             if (last?.Status == TaskStatus.RanToCompletion)
             {
@@ -64,7 +64,7 @@ namespace PaidLeave
                 try { last?.Wait(); } catch (AggregateException) { }
                 var clock = Stopwatch.StartNew();
                 TimeOfDay.SetRenderTime(when);
-                var town = new StillTown(Json.Read<Level>(level), aniso, tint == null ? null : Json.Read<NightLook>(tint));
+                var town = new StillTown(Json.Read<Level>(level), aniso, tint == null ? null : Json.Read<NightLook>(tint), knock);
                 ms = clock.Elapsed.TotalMilliseconds;
                 return town;
             });

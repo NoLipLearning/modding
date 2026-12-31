@@ -1,5 +1,6 @@
 /** The bridge as Unity runs it, for still.mjs: what of a place it leaves to C#, and what that looks like. */
 import '../../../packages/unity/bridge/video';
+import { bodies } from '../../../packages/unity/bridge/limp';
 import { views } from '../../../packages/unity/bridge/play';
 import * as stage from '../../../packages/unity/bridge/stage';
 import { told } from '../../../packages/unity/bridge/town';
@@ -21,6 +22,8 @@ export function lines(top: THREE.Object3D, to: string[]): void {
 }
 (globalThis as Record<string, unknown>).still = {
   told,
+  /** Tables can be knocked about, as in Unity (with `hosts.limp`). No call is shown to it, so nothing ever moves. */
+  knock: () => bodies(() => null),
   /** Milliseconds for handing one picture over. */
   hand(clock: () => number): number {
     const from = clock();
