@@ -181,6 +181,17 @@ namespace PaidLeave.Front
         public void FillText(string t, double x, double y, double most = 0) => Put(Order.fillText, Sheet.Book.Word(t), x, y, most);
         public void StrokeText(string t, double x, double y, double most = 0) => Put(Order.strokeText, Sheet.Book.Word(t), x, y, most);
 
+        /// Another canvas on this one: `(x, y)`, `(x, y, w, h)` or a piece of it, `(sx, sy, sw, sh, x, y, w, h)`.
+        public void DrawImage(Sheet from, params double[] a)
+        {
+            var all = new double[a.Length + 1];
+            all[0] = from.Id;
+            a.CopyTo(all, 1);
+            Put(Order.drawImage, all);
+        }
+        /// Dots that are in the book already (`Book.Image`), at x, y.
+        public void PutImageData(int image, double w, double h, double x, double y) => Put(Order.putImageData, image, w, h, x, y);
+
         public void ClearRect(double x, double y, double w, double h)
         {
             // A clean sheet: whatever nobody has drawn yet need not be drawn at all.
