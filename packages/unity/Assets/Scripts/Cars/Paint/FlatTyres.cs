@@ -7,6 +7,7 @@ using Js = PaidLeave.Town.Js;
 namespace PaidLeave.CarPaint
 {
     using Mesh = PaidLeave.Three.Mesh;
+    using Side = PaidLeave.Three.Side;
 
     public sealed class Flat
     {

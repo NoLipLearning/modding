@@ -60,6 +60,8 @@ namespace PaidLeave.Core
         /// Whose eyes the next pictures are seen through (an officer's number), or nobody's.
         void Wearer(int? oi);
         void ApplyFrame(TypesFrame f);
+        /// Just before a picture is drawn from `from`, once everybody stands where they are going to be: the patches of ground under feet.
+        void BeforeDraw(PerspectiveCamera from);
         void ApplyTeammates(TypesFrame f, bool recorded = false);
         /// The drone call. `flown`: whose drone this picture comes from (an officer's number), or -1.
         void ApplyFpv(TypesFrame f, int flown);

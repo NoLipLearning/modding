@@ -159,8 +159,8 @@ namespace PaidLeave.People
         List<double> from, shown;
         double at;
 
-        /// `coughed`: seconds since they began to cough (below 0: not). `sore`: the face of somebody hurt before, or null; `loud`: they are yelling.
-        public void Pose(IPosed h, FrameFireCrewMen m, TypesFrame f, double coughed, bool loud, string sore, Seen heard, FramePosing.Extra x)
+        /// `coughed`: seconds since they began to cough (below 0: not). `sore`: the face of somebody hurt before, or null; `loud`: they are yelling; `holds`: something is in their hand.
+        public void Pose(IPosed h, FrameFireCrewMen m, TypesFrame f, double coughed, bool loud, string sore, Seen heard, FramePosing.Extra x, bool holds = false)
         {
             var root = h.Bones.root;
             var i = (int)m.i;
@@ -191,7 +191,7 @@ namespace PaidLeave.People
             x.look = null;
             FramePosing.Others(h, who, f, 501 + i, new FramePosing.Other
             {
-                pose = pose, limp = m.body, x = m.x, z = m.z, yaw = m.yaw, face = face, armsHeld = m.act != "stand" && m.act != "run",
+                pose = pose, limp = m.body, x = m.x, z = m.z, yaw = m.yaw, face = face, armsHeld = m.act != "stand" && m.act != "run", carries = holds,
                 heard = m.act == "stand" || m.act == "walk" ? heard : null,
             }, x);
             root.position.y += m.y ?? 0;

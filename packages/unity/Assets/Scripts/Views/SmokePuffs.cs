@@ -5,17 +5,6 @@ using PaidLeave.Town;
 
 namespace PaidLeave.Views
 {
-    /// Smoke and steam: what something else can stand in for (`elsewhere.puffs` in the browser).
-    public interface IPuffs
-    {
-        InstancedMesh Mesh { get; }
-        void Add(double x, double y, double z, double up = 0.6, double vx = 0, double vz = 0, double r = 0.25, double grow = 1.4, double life = 6, double color = 0xd8dadc);
-        /// `cuts`: water that blows them apart. `eye`: where it is seen from. A puff that would swallow the camera shrinks out of its way.
-        void Update(double dt, Vector3 eye = null, List<Cut> cuts = null);
-        void Clear();
-        int Count();
-    }
-
     /// Smoke and steam as fat cartoon puffs that rise, swell, drift and hang about. Solid ones:
     /// you see round them, not through them, and they get the same ink line as everything else. They are
     /// lit like everything else too (white steam does not glow at night) and there are never more than `max`.
@@ -50,7 +39,7 @@ namespace PaidLeave.Views
             mesh.count = 0;
         }
 
-        public InstancedMesh Mesh => mesh;
+        public Object3D Mesh => mesh;
 
         static readonly double[,] Balls =
         {

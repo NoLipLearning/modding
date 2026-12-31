@@ -34,8 +34,10 @@ namespace PaidLeave.Core
         public IWreckGround wrecks;
         public IMuzzleFlame flame;
         public IRainElsewhere rain;
-        /// Smoke for this many puffs at most.
-        public Func<int, IPuffs> puffs;
+        /// Smoke, steam, water and fire in the air.
+        public IAirFx air;
+        /// Falls on Unity's physics (`Install()` comes before the first level is built); null: the rules' own bodies.
+        public Ragdolls falls;
         /// Reads the dog's model; null: the models folder.
         public Func<string, byte[]> file;
     }
@@ -122,8 +124,7 @@ namespace PaidLeave.Core
 
         /// The cars' springs, for whoever connects the computers of a co-op call.
         public SprungCars Springs => springs;
-        /// Falls on Unity's physics; null: the rules' own bodies.
-        public Ragdolls Falls;
+        public readonly Ragdolls Falls;
 
         readonly IPeople people;
         readonly Mouths mouths;
@@ -216,6 +217,7 @@ namespace PaidLeave.Core
         {
             (this.maxAniso, this.people, this.mouths, this.lent, levelData) = (maxAniso, people, mouths, lent ?? new ViewsLent(), first);
             lent = this.lent;
+            Falls = lent.falls;
             faces = new OtherFaces(mouths);
             scene.Add(ShadowWarmer());
             underfoot = new UnderfootView(scene);
@@ -233,7 +235,7 @@ namespace PaidLeave.Core
             props = new SceneProps(scene);
             springs = new SprungCars(world);
             cars = new MovingCars(scene, springs);
-            tyreSmoke = new TyreSmoke(scene, lent.puffs?.Invoke(44));
+            tyreSmoke = new TyreSmoke(scene, lent.air?.Puffs(44));
             clods = new Clods(scene);
             cars.smokes = (c, t) => tyreSmoke.From(c.pos.x, c.pos.z, c.yaw, t);
             cars.digs = (c, t) => clods.Throw(c.pos.x, c.pos.z, c.yaw, c.speed, t);
@@ -241,12 +243,12 @@ namespace PaidLeave.Core
             crashes = new CrashFx(scene, lent.haze);
             booms = new BoomFx(scene, lent.haze, lent.wrecks);
             roadwork = new RoadworkView(scene);
-            mess = new MessView(scene);
+            mess = new MessView(scene, lent.air);
             mess.SetLevel(first);
             ram = new RamFx(scene, lent.haze);
-            fleet = new FleetView(scene, lent.puffs);
+            fleet = new FleetView(scene, n => lent.air?.Puffs(n));
             litter = new LitterView(scene);
-            fireDept = new FireDepartment(scene, people, faces);
+            fireDept = new FireDepartment(scene, people, faces, lent.air, Falls);
             fireDept.SetLevel(first);
             dogCarry = new DogCarry(scene);
             racer = new FpvDrone(scene, Suspect);
@@ -604,7 +606,7 @@ namespace PaidLeave.Core
 
         public void AnimalHit(SimEvent e)
         {
-            if (e.type == "swarmHit" || e.type == "swarmBoom") (drones ??= new SwarmView(scene, lent.puffs)).Event(e);
+            if (e.type == "swarmHit" || e.type == "swarmBoom") (drones ??= new SwarmView(scene, n => lent.air?.Puffs(n))).Event(e);
             else if (e.type == "critterHit") (raccoons ??= new RaccoonView(scene, animalGround)).Hit(e);
             else if (e.type == "k9Hit")
             {
@@ -928,7 +930,7 @@ namespace PaidLeave.Core
 
         public void ApplySwarm(TypesFrame f, IReadOnlyList<SwarmTarget> targets)
         {
-            if (f.swarm != null) drones ??= new SwarmView(scene, lent.puffs);
+            if (f.swarm != null) drones ??= new SwarmView(scene, n => lent.air?.Puffs(n));
             if (drones == null) return;
             var n = targets?.Count ?? 0;
             while (after.Count > n) after.RemoveAt(after.Count - 1);

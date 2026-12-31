@@ -215,7 +215,7 @@ namespace PaidLeave.Views
             this.airFx = airFx;
             this.ragdolls = ragdolls;
             owedF = new double[FIRE_CREW];
-            puffs = airFx?.Puffs(MAX_PUFFS) ?? new FirePuffs(MAX_PUFFS);
+            puffs = airFx?.Puffs(MAX_PUFFS) ?? new SmokePuffs(MAX_PUFFS);
             // Where it lands on dry ground it splashes, as blood does; the pool then runs over the splashes.
             splashes = new BloodSplats(scene, 90, Liquid.SplashBlobs(), Liquid.SplashStreak(), Liquid.LiquidMaterial(new Color(Liquid.LIQUID.water.pool)));
             drops = airFx?.Drops(MAX_DROPS, Landed) ?? new WaterDrops(MAX_DROPS, Landed);
@@ -511,7 +511,7 @@ namespace PaidLeave.Views
                     var limp = ragdolls.Limp(man.who, f, m.body);
                     if (limp != null) extra.elsewhere = RagdollSkeleton.RagdollSkeleton_(limp);
                 }
-                man.posing.Pose(h, m, f, hack, loud, hurt, heard, extra);
+                man.posing.Pose(h, m, f, hack, loud, hurt, heard, extra, ToolOf(i, m.act) != null);
                 var face = down ? hurt ?? "out" : m.body != null || plain && (m.act == "panic" || loud || choking) ? "pain" : hurt;
                 // The face belongs to the body before anything lifts it off the ground.
                 var lift = m.y ?? 0;
