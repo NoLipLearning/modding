@@ -4,9 +4,28 @@ using PaidLeave.Replay;
 /// The C# video player with the same stand-ins round it as stand.mjs gives the old one, step by step the same buttons.
 class player : IPart
 {
+    static readonly System.Diagnostics.Stopwatch busy = new();
+    static long bytes, pictures;
+    public string Note => pictures == 0 ? "" : $"\n  C#: {pictures} pictures, {busy.Elapsed.TotalMilliseconds * 1000 / pictures:F0} microseconds and {bytes / pictures} bytes each";
+    /// The same steps once more, with nothing written down.
+    static void Time(JToken input)
+    {
+        var w = new VideoStand(input) { timing = true };
+        foreach (JObject s in input["steps"]!)
+        {
+            if ((string)s["do"]! != "play") { w.Do(s); continue; }
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            busy.Start();
+            w.Do(s);
+            busy.Stop();
+            bytes += GC.GetAllocatedBytesForCurrentThread() - before;
+            pictures += (int)s["n"]!;
+        }
+    }
     public object Run(string name, JToken input)
     {
         var w = new VideoStand(input);
+        if (Environment.GetEnvironmentVariable("TIME") != null) Time(input);
         return input["steps"]!.Select(s => { w.log.Clear(); w.Do((JObject)s); return new JObject { ["log"] = new JArray(w.log.ToArray<object>()), ["info"] = w.Info() }; }).ToList();
     }
 }
@@ -20,6 +39,8 @@ sealed class VideoStand : IVideoRules, IVideoScene, IVideoSound, IVideoPage, IVi
     readonly Dictionary<string, int> asked = new();
     double now;
     readonly List<Action> saidLater = new();
+    /// Nothing is written down: only the video's own work counts.
+    public bool timing;
     bool officer = true;
 
     public VideoStand(JToken input)
@@ -49,7 +70,8 @@ sealed class VideoStand : IVideoRules, IVideoScene, IVideoSound, IVideoPage, IVi
         _ => JToken.FromObject(v),
     };
     static string JsNumber(double d) => PaidLeave.Front.Js.Str(d);
-    public void Say(string name, params object?[] args) => log.Add(new JArray(new JToken[] { name }.Concat(args.Select(Plain)).ToArray<object>()));
+    public void Say(string name, params object?[] args) { if (!timing) Write(name, args); }
+    void Write(string name, object?[] args) => log.Add(new JArray(new JToken[] { name }.Concat(args.Select(Plain)).ToArray<object>()));
     JToken Answer(string kind)
     {
         asked.TryGetValue(kind, out var n);
@@ -84,6 +106,7 @@ sealed class VideoStand : IVideoRules, IVideoScene, IVideoSound, IVideoPage, IVi
                     now += (double)s["dt"]!;
                     p.Tick((double)s["dt"]!);
                     if (i % (int)s["every"]! == 0) p.Render((double)s["dt"]!);
+                    if (timing) log.Clear();
                 }
                 break;
             case "key": if (p.Key((string)s["code"]!, (bool?)s["ctrl"] ?? false)) Say("used"); break;

@@ -152,7 +152,7 @@ namespace PaidLeave.Replay
                     if (fallen != null && worn) { cam.pos = fallen.pos; cam.turn = fallen.Turn; }
                     if (worn) tumble.Apply(cam, down ? fo.body : null, t);
                     if (drone != null) FpvCam.Camera(cam, drone, t, 1, FpvCam.CrewSpots(f));
-                    if (dogShot is DogShot k9) { cam.pos = new V3(k9.x, k9.y, k9.z); cam.turn = Quat.YXZ(k9.pitch, k9.yaw, k9.roll); }
+                    if (dogShot is DogShot k9) { cam.pos = new V3(k9.x, k9.y, k9.z); cam.turn = Quat.YXZ(k9.pitch, k9.yaw, k9.roll); afterDog = true; }
                     if (dashOn)
                     {
                         // Fixed at the windshield, looking down the hood, wider than the bodycam.
@@ -228,8 +228,10 @@ namespace PaidLeave.Replay
             });
         }
 
-        /// A camera level across, tipped after it is turned: three.js in its own order, x, y, z.
-        static Quat Dash(double tip, double yaw) => Quat.XYZ(tip, yaw, 0);
+        /// An old fault, kept: the dog's shot leaves the camera's axes in another order, and the dashcam is tipped the other
+        /// way from then on (docs/csharp-old-faults-replay-net.md).
+        bool afterDog;
+        Quat Dash(double tip, double yaw) => afterDog ? Quat.YXZ(tip, yaw, 0) : Quat.XYZ(tip, yaw, 0);
         static V3? HitPoint(Ev shot)
         {
             var p = (shot?.Other("hit") as JObject)?["p"] as JObject;

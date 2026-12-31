@@ -4,10 +4,14 @@ import { createHash } from 'node:crypto';
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync, writeSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { URL, fileURLToPath } from 'node:url';
-import { CATALOG } from '../../../packages/sim/test/content.ts';
+import { buildCatalog } from '@ci/shared';
+import { contentFolder } from '../../../packages/sim/test/content.ts';
 import { createWorld, stepAll, chaosBot, toRecording, computeReview, addOfficer } from '@ci/sim';
 import { buildAdaptivePlan } from '@ci/director';
 
+/** Every call of the game, the real ones too. */
+const CATALOG = buildCatalog(contentFolder('levels'), contentFolder('incidents'));
+CATALOG.incidents = [...CATALOG.incidents, ...buildCatalog(contentFolder('levels'), contentFolder('real')).incidents];
 export const REFERENCE = 'f796a634cb80666fb106ec8de1d876f34fde5483';
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 /** Stops when an old file is no longer what it is on reference/typescript. Paths from packages/. */

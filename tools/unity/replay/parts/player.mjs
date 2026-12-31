@@ -14,6 +14,8 @@ const DT = 1 / 20;
 /** `n` pictures of `dt`; the narrator says how long he takes one picture later. */
 const play = (n, dt = DT, every = 1) => ({ do: 'play', n, dt, every });
 
+let busy = 0;
+let pictures = 0;
 async function run(name, recs, steps, o = {}) {
   Object.assign(how, { own: 'off', blur: false, sound: true, noFilm: false }, o);
   log.length = 0;
@@ -23,6 +25,7 @@ async function run(name, recs, steps, o = {}) {
   saidLater.length = 0;
   camera.position.set(0, 0, 0);
   camera.quaternion.identity();
+  camera.rotation.order = 'XYZ';
   camera.fov = 74;
   officer.shown = true;
   const p = createVideoPlayer(deps);
@@ -32,7 +35,8 @@ async function run(name, recs, steps, o = {}) {
     log.length = 0;
     const r = recs[s.rec ?? 0];
     if (s.do === 'start') p.start(r.rec, r.review, s.cam ?? 0);
-    else if (s.do === 'play')
+    else if (s.do === 'play') {
+      const t0 = Number(process.hrtime.bigint()) / 1e6;
       for (let i = 0; i < s.n; i++) {
         for (const f of saidLater.splice(0)) f();
         await settle();
@@ -40,7 +44,9 @@ async function run(name, recs, steps, o = {}) {
         p.tick(s.dt);
         if (i % s.every === 0) p.render(s.dt);
       }
-    else if (s.do === 'key') page.keys({ code: s.code, ctrlKey: !!s.ctrl, preventDefault: () => say('used') });
+      busy += Number(process.hrtime.bigint()) / 1e6 - t0;
+      pictures += s.n;
+    } else if (s.do === 'key') page.keys({ code: s.code, ctrlKey: !!s.ctrl, preventDefault: () => say('used') });
     else if (s.do === 'pointer') page.pointer();
     else if (s.do === 'press') page.actions[s.name](...(s.args ?? []));
     else if (s.do === 'seek') p.seek(s.t);
@@ -126,3 +132,21 @@ if (want('files')) {
   await run('files without sound', rs, [start, { do: 'clip', start: 4, end: 6 }], { sound: false });
   await run('files that cannot be', rs, [start, { do: 'clip', start: 4, end: 6 }, play(3)], { noFilm: true });
 }
+
+// What seldom happens in a call: a drone for a camera, a shop's security camera, and a bodycam that is switched off and on again later.
+const cams = [press('camera', '1'), play(20), key('ArrowRight'), play(20), key('ArrowRight'), play(20), key('ArrowRight'), play(20), press('camera', 'auto'), play(20)];
+const at = (t, n) => [{ do: 'seek', t }, play(n)];
+if (want('drone')) await run('drone', [tape('real-drone-shoplifters', 7)], [start, press('next'), play(250), ...cams, press('next'), play(40)]); // prettier-ignore
+if (want('drones of two')) await run('drones of two', [tape('real-drone-shoplifters', 7, { officers: 2 })], [{ ...start, cam: 1 }, press('next'), play(200), ...cams]); // prettier-ignore
+if (want('shop')) await run('shop', [tape('donut-heist', 1)], [start, press('next'), play(5), ...at(23.5, 100), key('ArrowRight'), key('ArrowRight'), play(10)]); // prettier-ignore
+if (want('dog and jumps')) {
+  const r = tape('traffic-stop', 7, { ticks: 3000 });
+  await run('dog and jumps', [r], [start, press('next'), play(5), ...r.plan.skips.flatMap(([a]) => at(a - 0.5, 60)), ...at(r.plan.dogCut[0] - 0.5, 80), press('camera', 'dash'), play(5), start, press('next'), play(5)]); // prettier-ignore
+}
+if (want('switched off')) {
+  const r = tape('bar-fight', 7);
+  const mark = (t, cue, o = {}) => ({ t, type: 'scene', cue, ...o });
+  const events = [...r.rec.events, mark(6, 'camOff'), mark(9, 'camOn'), mark(15, 'camOff', { later: '40 MINUTES LATER' }), mark(18, 'camOn')].sort((a, b) => a.t - b.t);
+  await run('switched off', [{ ...r, rec: { ...r.rec, events } }], [start, press('next'), play(520), { do: 'seek', t: 7 }, play(10), { do: 'clip', start: 5, end: 10 }], { own: 'real' }); // prettier-ignore
+}
+if (process.env.TIME) console.log(`old: ${pictures} pictures, ${Math.round((busy * 1000) / pictures)} microseconds each, its writing down included`);

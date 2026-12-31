@@ -6,7 +6,9 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
 /// A part: gets one case (its name and what went in) and gives back what the C# makes of it, to be laid beside the old answer.
-public interface IPart { object Run(string name, JToken input); double Slack => 1e-9; }
+public interface IPart { object Run(string name, JToken input); double Slack => 1e-9;
+    /// Said after the result, such as what one picture takes.
+    string Note => ""; }
 
 static class Program
 {
@@ -33,7 +35,7 @@ static class Program
             catch (Exception e) { clock.Stop(); fault = e.ToString(); }
             if (fault != null && wrong++ < 12) Console.WriteLine($"DIFFERENT {name}: {fault}");
         }
-        Console.WriteLine($"{part}: {cases - wrong} of {cases} cases the same, {values} values compared, C# {clock.ElapsedMilliseconds} ms (with reading its input)");
+        Console.WriteLine($"{part}: {cases - wrong} of {cases} cases the same, {values} values compared, C# {clock.ElapsedMilliseconds} ms (with reading its input){one.Note}");
         return wrong == 0 && cases > 0 ? 0 : 1;
     }
 

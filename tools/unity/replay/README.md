@@ -11,3 +11,9 @@
 
 Rules of the port: same names and same numbers as the old file, in one system at a time (never one small C# call per
 item from the script engine). A fault in the old code is copied and listed in `docs/csharp-old-faults-replay-net.md`.
+
+The whole player (`player`) runs the real `video/player.ts` with everything round it faked (`stand.mjs`) and writes down
+each thing it asks for, in order: 23 videos, buttons, clips and reels. `ONLY=shop` runs the cases with that in their name,
+`TIME=1` also says what one picture takes. Outside Unity, on one machine, one picture's decisions took about 0.12 ms in
+C# and 0.13 ms in the old code (whose number includes writing the log). The C# makes about 26 KB of garbage a picture.
+That is the video's own thinking only: drawing the people, the street and the sound is not in it.

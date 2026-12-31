@@ -1,3 +1,4 @@
+/* eslint @typescript-eslint/no-unused-vars: off, no-setter-return: off -- fields are taken out by name so the rest can be written down */
 // The old video player (client/src/video/player.ts) with everything around it stood in for: every call it makes to the
 // pictures, the sound and the page is written down in `log`. Cameras, plans and rules run as they are; what the rules
 // answer is kept in `answers`, because the C# side has no rules of its own here.
@@ -269,7 +270,7 @@ registerHooks({
     const from = ctx.parentURL ?? '';
     if (/client\/src\/(video|camera)\/(player|rig|ride)\.ts/.test(from) || from.includes('client/src/fpvCam') || from.includes('client/src/video/')) {
       if (from.includes('video/player') && kept[spec]) return { url: 'stand:' + spec, shortCircuit: true, format: 'module' };
-      const name = spec.startsWith('.') && new URL(spec, from).pathname.replace(/^.*client\/src\//, '').replace(/\.ts$/, '');
+      const name = spec.startsWith('.') && new globalThis.URL(spec, from).pathname.replace(/^.*client\/src\//, '').replace(/\.ts$/, '');
       if (name && fakes[name]) return { url: 'stand:' + name, shortCircuit: true, format: 'module' };
     }
     return next(spec, ctx);
