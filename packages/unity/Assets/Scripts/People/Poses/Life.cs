@@ -33,7 +33,7 @@ namespace PaidLeave.People
         {
             double ang, vel, wide, wideV, yaw, turn, vf;
             /// How far forward (minus) or back it has swung, and how far out from the body.
-            public (double swung, double wide) Step(double dt, LifeInput f, Gait g, double off, double held)
+            public (double swung, double wide) Step(double dt, in LifeInput f, Gait g, double off, double held)
             {
                 if (dt <= 0) return (ang, wide);
                 var fwd = g.vx * Math.Sin(f.yaw) + g.vz * Math.Cos(f.yaw);
@@ -44,7 +44,7 @@ namespace PaidLeave.People
                 turn += (spin - turn) * (1 - Math.Exp(-12 * dt));
                 var free = 1 - 0.8 * held;
                 var stride = g.moving ? Math.Sin(g.phase + off - 0.6) * (4 + 9 * g.run) : 0;
-                var reel = f.reel is { } r ? Math.Sin(f.t * 8 + off) * 26 * r.left : 0;
+                var reel = f.reel != null ? Math.Sin(f.t * 8 + off) * 26 * (f.reel[1] ?? 0) : 0;
                 var n = Math.Max(1, (int)Math.Ceiling(dt * 120));
                 var h = dt / n;
                 for (var i = 0; i < n; i++)
@@ -113,7 +113,7 @@ namespace PaidLeave.People
 
         /// The pose to draw now, from the rules' pose. `weighed`: the body's own weight is `IMover`'s work, so no wobble, lean or lurch here.
         /// The list is used again for the next picture.
-        public IReadOnlyList<double> Apply(IReadOnlyList<double> posed, LifeInput f, bool weighed = false)
+        public IReadOnlyList<double> Apply(IReadOnlyList<double> posed, in LifeInput f, bool weighed = false)
         {
             Clutch = null;
             var pose = posed;
@@ -225,9 +225,9 @@ namespace PaidLeave.People
             slowZ += (gait.vz - slowZ) * late;
             if (upright && this.going < 0.98) Breathe(pose, f.t);
             Talk(f, dt, P(0));
-            if (f.listener != null && speed < 0.35 && P(0) > 0.45 && !f.armsHeld)
+            if (f.listeningSince is { } since && speed < 0.35 && P(0) > 0.45 && !f.armsHeld)
             {
-                var nods = Attention.ListenNod(f.t - f.listener.since, f.listener.personality);
+                var nods = Attention.ListenNod(f.t - since, f.personality);
                 o[4] += nods;
                 o[2] += nods * 0.18;
             }
@@ -235,11 +235,12 @@ namespace PaidLeave.People
 
             if (f.limp != null && upright && !(weighed && gait.moving)) SimGait.LimpPose(o, f.limp, gait.moving ? gait.phase : (double?)null);
             Hurt(pose, f, dt, upright, kneels, weighed);
-            if (f.reel is { } reel && !(weighed && !reel.blind))
+            var blind = f.reel != null && f.reel.Count > 2 && (f.reel[2] ?? 0) != 0;
+            if (f.reel != null && (!weighed || blind))
             {
-                reeling[0] = reel.since;
-                reeling[1] = reel.left;
-                reeling[2] = reel.blind ? 1 : (double?)null;
+                reeling[0] = f.reel[0];
+                reeling[1] = f.reel[1];
+                reeling[2] = blind ? 1 : (double?)null;
                 Unsteady.ReelPose(o, seed, f.t, reeling);
             }
             if (locked) TasedRules.TasedShake(o, seed, f.tased.Value);
@@ -249,7 +250,7 @@ namespace PaidLeave.People
 
         static double Hypot(double a, double b) => Math.Sqrt(a * a + b * b);
 
-        void Walk(IReadOnlyList<double> pose, LifeInput f, double dt, bool weighed)
+        void Walk(IReadOnlyList<double> pose, in LifeInput f, double dt, bool weighed)
         {
             var o = @out;
             var run = gait.run;
@@ -301,10 +302,10 @@ namespace PaidLeave.People
         }
 
         /// Quick to rise with the voice, slow to fall, so the head dips on stresses and rests in pauses.
-        void Talk(LifeInput f, double dt, double up)
+        void Talk(in LifeInput f, double dt, double up)
         {
             var o = @out;
-            var v = Math.Min(1, f.voice / 3);
+            var v = Math.Min(1, f.voice / 3.0);
             loud += (v - loud) * (1 - Math.Exp(-(v > loud ? 22 : 7) * dt));
             stress += (loud - stress) * (1 - Math.Exp(-2.2 * dt));
             if (loud <= 0.01) return;
@@ -320,7 +321,7 @@ namespace PaidLeave.People
         }
 
         /// The head (and a little of the chest) turns to watch.
-        void Watch(LifeInput f, double dt, bool can, bool upright)
+        void Watch(in LifeInput f, double dt, bool can, bool upright)
         {
             var o = @out;
             double want = 0, nod = 0;
@@ -362,7 +363,7 @@ namespace PaidLeave.People
         }
 
         /// Arms that were shot in hang, and a good hand with nothing to do holds the hurt one.
-        void Hurt(IReadOnlyList<double> pose, LifeInput f, double dt, bool upright, bool kneels, bool weighed)
+        void Hurt(IReadOnlyList<double> pose, in LifeInput f, double dt, bool upright, bool kneels, bool weighed)
         {
             var o = @out;
             for (var i = 0; i < 2; i++)
@@ -393,7 +394,7 @@ namespace PaidLeave.People
         }
 
         /// Hits: knocked the way the blow went, the head snapping a beat behind the chest.
-        void Wobble(LifeInput f, bool upright)
+        void Wobble(in LifeInput f, bool upright)
         {
             var o = @out;
             double sy = Math.Sin(f.yaw), cy = Math.Cos(f.yaw);

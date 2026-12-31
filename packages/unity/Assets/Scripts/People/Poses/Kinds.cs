@@ -23,51 +23,6 @@ namespace PaidLeave.People
         public double loose;
     }
 
-    /// Where somebody looks (world). `head`: how much of the way the head goes (left out: all of it).
-    public sealed class LookAt
-    {
-        public double x, z;
-        public double? y, head;
-    }
-
-    /// Off balance: seconds since, how much is left (1 to 0), and whether it is spray in the eyes.
-    public readonly struct Reel
-    {
-        public readonly double since, left;
-        public readonly bool blind;
-        public Reel(double since, double left, bool blind = false) => (this.since, this.left, this.blind) = (since, left, blind);
-        public static Reel? Of(List<double?> r) => r == null || r.Count < 2 ? (Reel?)null : new Reel(r[0] ?? 0, r[1] ?? 0, r.Count > 2 && r[2] is { } b && b != 0);
-    }
-
-    /// A start at something: `kind` is "jump" or "freeze".
-    public sealed class Take { public double at; public string kind; }
-    public sealed class ActingWish { public bool off, holding; public Take take; }
-    public sealed class Listener { public double since; public string personality; }
-
-    /// What a body is told each picture (`LifeInput` in render/life.ts).
-    public sealed class LifeInput
-    {
-        public double t, x, z, yaw;
-        /// Their name in the frame's lists (`suspect:0`, a bystander's id).
-        public string who;
-        public LookAt lookAt;
-        public double? eyes;
-        public bool armsHeld, handsFull;
-        /// Seconds since the taser got them.
-        public double? tased;
-        public Reel? reel;
-        public string limp, hurtArms;
-        public PaidLeave.Sim.Stride stride;
-        public Listener listener;
-        public double voice;
-        /// The gesture each hand is making, left and right (a null inside: none).
-        public IReadOnlyList<string> fingers;
-        /// foldArms, hugSelf, signing, call, hugBag, holdL or holdR.
-        public string folded;
-        public ActingWish acting;
-        public LifeInput Clone() => (LifeInput)MemberwiseClone();
-    }
-
     /// One blow, as `Blow` in render/moves.ts.
     public struct Blow
     {
@@ -79,7 +34,7 @@ namespace PaidLeave.People
     {
         void Hit(in Blow b);
         /// What to add in this picture (the places are in `Sway`), or null.
-        float[] Step(LifeInput f, IReadOnlyList<double> pose, Gait g);
+        float[] Step(in LifeInput f, IReadOnlyList<double> pose, Gait g);
         void Reset();
     }
 
