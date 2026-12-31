@@ -27,7 +27,11 @@ export function call({ sim, content }, kind, seed, more = {}) {
 export function toTrunk(sim, w) {
   for (const car of w.cars)
     for (let a = 0; a < 6.28; a += 0.2) {
-      w.officer.pos = { x: car.pos.x + Math.sin(a) * 2.8, y: w.officer.pos.y, z: car.pos.z + Math.cos(a) * 2.8 };
+      w.officer.pos = {
+        x: car.pos.x + Math.sin(a) * 2.8,
+        y: w.officer.pos.y,
+        z: car.pos.z + Math.cos(a) * 2.8,
+      };
       if (sim.trunkCar(w)) return true;
     }
   return false;

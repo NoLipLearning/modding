@@ -1,9 +1,21 @@
 /** Keys and mouse: input.ts with the wheels it opens (hud/wheel.ts, hud/gear.ts, hud/quick.ts), hour-long fiddling on real calls. */
+/* global document, window */
 import { near } from '../hud.mjs';
 import { dice, old } from '../old.mjs';
 import { call, RULES, table, toTrunk } from '../worlds.mjs';
 
-const CALLS = ['traffic-stop', 'shift', 'real-raccoon-flood', 'bar-fight', 'horde', 'shift', 'domestic-3b', 'traffic-stop', 'shift', 'data-center'];
+const CALLS = [
+  'traffic-stop',
+  'shift',
+  'real-raccoon-flood',
+  'bar-fight',
+  'horde',
+  'shift',
+  'domestic-3b',
+  'traffic-stop',
+  'shift',
+  'data-center',
+];
 const OTHER = ['Tab', 'Escape', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Backspace', 'Enter', 'ControlLeft', 'ShiftRight', 'KeyP', 'F5', ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `Digit${n}`)]; // prettier-ignore
 
 export async function ask() {
@@ -56,7 +68,11 @@ export async function ask() {
     const mine = {};
     const only = (f) => (...a) => own === mine ? f(...a) : undefined; // prettier-ignore
     // Ears of this series only.
-    const [hear, hearHere, hearDoc] = [window.addEventListener, web.screen.addEventListener, document.addEventListener];
+    const [hear, hearHere, hearDoc] = [
+      window.addEventListener,
+      web.screen.addEventListener,
+      document.addEventListener,
+    ];
     window.addEventListener = (t, f) => hear.call(window, t, only(f));
     web.screen.addEventListener = (t, f) => hearHere.call(web.screen, t, only(f));
     document.addEventListener = (t, f) => hearDoc.call(document, t, only(f));
@@ -65,7 +81,11 @@ export async function ask() {
       smart: () => (world() ? wheel.quick.take(world()) : null),
       skip: () => (skips.push(!!d.int(2)), skips.at(-1)),
     }, () => how); // prettier-ignore
-    [window.addEventListener, web.screen.addEventListener, document.addEventListener] = [hear, hearHere, hearDoc];
+    [window.addEventListener, web.screen.addEventListener, document.addEventListener] = [
+      hear,
+      hearHere,
+      hearDoc,
+    ];
     if (web.held()) web.hands.loose();
     own = mine;
 
@@ -102,7 +122,8 @@ export async function ask() {
       far: () => move((d.next() - 0.5) * 700, (d.next() - 0.5) * 700),
       // The wheel remembers its page for a quarter of a minute.
       wait: () => d.int(2) || (now += 10 + d.next() * 6),
-      scroll: () => ((by) => (steps.push(['scroll', by]), web.hands.scroll(by)))(d.pick([120, -120, 3.5, -1, 0])),
+      scroll: () =>
+        ((by) => (steps.push(['scroll', by]), web.hands.scroll(by)))(d.pick([120, -120, 3.5, -1, 0])),
     };
     const RARE = {
       away: () => (steps.push(['away']), web.hands.away()),
@@ -112,7 +133,8 @@ export async function ask() {
       begin: () => ((yaw) => (steps.push(['begin', yaw]), hands.begin(yaw)))(d.next() * 6 - 3),
       end: () => (steps.push(['end']), hands.end()),
       gone: () => ((there = !there), look()),
-      kick: () => ((a, b) => (steps.push(['kick', a, b]), hands.kick(a, b)))(d.next() * 0.1, d.next() * 0.1 - 0.05),
+      kick: () =>
+        ((a, b) => (steps.push(['kick', a, b]), hands.kick(a, b)))(d.next() * 0.1, d.next() * 0.1 - 0.05),
       face: () => ((a, b) => (steps.push(['face', a, b]), b === null ? hands.face(a) : hands.face(a, b)))(d.next() * 6, d.pick([null, 0.4])), // prettier-ignore
       say: () => ((id, spoken) => (steps.push(['say', id, spoken]), hands.say(id, spoken)))(d.pick(['stop', 'ask:accuse', 'ask:', 'license']), !!d.int(2)), // prettier-ignore
       radio: () => (steps.push(['radio']), hands.answerRadio()),
@@ -126,12 +148,18 @@ export async function ask() {
     const all = [];
     for (let p = 0; p < 300; p++) {
       if (!d.int(12)) [mood, rate] = [posed && d.int(2) ? ['gun'] : d.pick(MOODS), d.pick([1, 3, 3, 9])];
-      if (p === 3) (there = true), posed && pose(), look(), RARE.begin();
+      if (p === 3) {
+        there = true;
+        if (posed) pose();
+        look();
+        RARE.begin();
+      }
       // Nobody stays on the pause screen, or without a call, for the rest of the day.
       if (p > 3 && !d.int(8) && hands.paused) RARE.resume();
       if (p > 3 && !d.int(8) && !there) RARE.gone();
       if (p > 3 && !d.int(150)) RARE.begin();
-      for (let k = d.int(rate) ? 0 : 1 + d.int(3); k > 0; k--) (d.int(40) ? HOW[d.pick(mood)] : RARE[d.pick(Object.keys(RARE))])();
+      for (let k = d.int(rate) ? 0 : 1 + d.int(3); k > 0; k--)
+        (d.int(40) ? HOW[d.pick(mood)] : RARE[d.pick(Object.keys(RARE))])();
       const dt = d.pick([1 / 60, 1 / 60, 1 / 30, 0.09, 0.26]);
       now += dt;
       web.ring(now);
@@ -144,9 +172,11 @@ export async function ask() {
         made.push(i);
         for (const [name, v] of Object.entries(i))
           if (name === 'ask' || name === 'command') came.add(name);
-          else if (v !== false && typeof v !== 'object' && name !== 'yaw' && name !== 'pitch') came.add(`${name} ${v}`);
+          else if (v !== false && typeof v !== 'object' && name !== 'yaw' && name !== 'pitch')
+            came.add(`${name} ${v}`);
         if (!posed && there && d.int(3)) {
-          const { yaw: _y, pitch: _p, move: _m, ...rest } = i;
+          const rest = { ...i };
+          for (const k of ['yaw', 'pitch', 'move']) delete rest[k];
           play.step(rest.command in sim.COMMANDS || rest.ask ? rest : {});
         }
       }
@@ -161,10 +191,37 @@ export async function ask() {
     seen.push({ all, answers, left: 0 });
   }
   // A series in which nothing ever happened would prove nothing.
-  for (const x of ['weapon 0', 'weapon 1', 'weapon 2', 'weapon 3', 'weapon 4', 'trunkGun beanbag', 'trunkGun shotgun', 'trunkGun rifle', 'trunkGun return', 'ask', 'command', 'firm true', 'spokenAsk true', 'siren true', 'jump true', 'skipStep true', 'notes true', 'open top', 'open talk', 'open restrain', 'open radio', 'gear']) // prettier-ignore
+  for (const x of [
+    'weapon 0',
+    'weapon 1',
+    'weapon 2',
+    'weapon 3',
+    'weapon 4',
+    'trunkGun beanbag',
+    'trunkGun shotgun',
+    'trunkGun rifle',
+    'trunkGun return',
+    'ask',
+    'command',
+    'firm true',
+    'spokenAsk true',
+    'siren true',
+    'jump true',
+    'skipStep true',
+    'notes true',
+    'open top',
+    'open talk',
+    'open restrain',
+    'open radio',
+    'gear',
+  ])
+    // prettier-ignore
     if (!came.has(x)) throw new Error(`no series came to "${x}"; it did to ${[...came].sort().join(', ')}`);
   return {
-    text: JSON.stringify({ facts: Object.fromEntries(Object.entries(facts).map(([k, t]) => [k, t.list])), series }),
+    text: JSON.stringify({
+      facts: Object.fromEntries(Object.entries(facts).map(([k, t]) => [k, t.list])),
+      series,
+    }),
     check: near(seen),
   };
 }
