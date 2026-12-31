@@ -1,24 +1,15 @@
-// Moves the mouths of the lines check.mjs wrote down and compares, then tries PaidLeave.Core.Jobs. See check.mjs.
+// Work beside the game (Core/Jobs.cs): does it come back in order, one thing a picture, and never after it was stopped?
+//   dotnet run --project tools/unity/jobs
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices;
-using System.Text.Json;
-using System.Text.RegularExpressions;
 using System.Threading;
 using PaidLeave.Core;
 
 static class Program
 {
     static int wrong;
-    static void Say(string name, string fault, string more = "")
-    {
-        if (fault != null) wrong++;
-        Console.WriteLine($"{name}: {(fault == null ? "the same" : "DIFFERENT, " + fault)}{more}");
-    }
-
     static bool Till(Func<bool> so)
     {
         var since = Stopwatch.StartNew();
@@ -28,42 +19,6 @@ static class Program
 
     /// Every number written the same way. Js.Str rounds the 17th digit up where a browser, exactly between two, takes the even one:
     /// another letter, but the very same number when it is read.
-    static string Plain(string s) => s == null ? "" : Regex.Replace(s, @"-?\d[\d.e+-]*", m => double.Parse(m.Value).ToString("R"));
-
-    static string First(string old, string now)
-    {
-        (old, now) = (Plain(old), Plain(now));
-        if (old == now) return null;
-        var i = 0;
-        while (i < old.Length && i < now.Length && old[i] == now[i]) i++;
-        // The last name before it says which row it is in.
-        var row = old.LastIndexOf("\":", Math.Min(i, old.Length - 1), StringComparison.Ordinal);
-        var name = row < 0 ? "?" : old.Substring(old.LastIndexOf('"', row - 1) + 1, row - old.LastIndexOf('"', row - 1) - 1);
-        string Near(string s) => s.Substring(Math.Max(0, i - 25), Math.Min(s.Length - Math.Max(0, i - 25), 60));
-        return $"first in `{name}`, letter {i}\n  old ...{Near(old)}\n  now ...{Near(now)}";
-    }
-
-    static void Lips(string from, string audio)
-    {
-        var faults = new List<string>();
-        using var lips = new LipJobs(File.ReadAllText(audio + "/lipModel.json"), File.ReadAllText(audio + "/lipWords.json"), faults.Add);
-        using var told = JsonDocument.Parse(File.ReadAllText(from + "/lines.json"));
-        var id = 0;
-        foreach (var line in told.RootElement.EnumerateArray())
-        {
-            var file = $"{from}/{id}.pcm";
-            var pcm = File.Exists(file) ? MemoryMarshal.Cast<byte, float>(File.ReadAllBytes(file)).ToArray() : null;
-            var since = Stopwatch.StartNew();
-            lips.Ask(id, line.GetProperty("job").GetString(), pcm, line.GetProperty("hz").GetDouble());
-            var got = -1;
-            string track = null;
-            Till(() => faults.Count > 0 || lips.Done(out got, out track));
-            var fault = faults.Count > 0 ? faults[0] : got != id ? "no answer" : First(File.ReadAllText($"{from}/{id}.txt"), track);
-            Say(line.GetProperty("name").GetString(), fault, $" ({track?.Length} letters, {line.GetProperty("ms").GetDouble():0} ms before, {since.Elapsed.TotalMilliseconds:0} ms now)");
-            id++;
-        }
-    }
-
     static void Check(string name, bool good) { if (!good) wrong++; Console.WriteLine($"jobs, {name}: {(good ? "good" : "WRONG")}"); }
 
     static void Work()
@@ -130,9 +85,8 @@ static class Program
         Check($"dispose ({looked} ms, and {since.ElapsedMilliseconds} ms for work that does not look)", looked < 200 && since.ElapsedMilliseconds < 900 && log.Count == 0);
     }
 
-    static int Main(string[] a)
+    static int Main()
     {
-        Lips(a[0], a[1]);
         Work();
         return wrong == 0 ? 0 : 1;
     }

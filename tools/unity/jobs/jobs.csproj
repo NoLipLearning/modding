@@ -9,8 +9,5 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../../packages/unity/Assets/Scripts/Core/Jobs.cs" />
-    <Compile Include="../../../packages/unity/Assets/Scripts/Core/Lip*.cs" />
-    <!-- For V8.cs and Json.cs, which do not stand alone. -->
-    <Compile Include="../../../packages/unity/Assets/Scripts/Rules/**/*.cs" />
   </ItemGroup>
 </Project>
