@@ -12,7 +12,7 @@ namespace PaidLeave
     /// pictures, so two players who see the same drive see the same car, whatever their computers manage.
     /// Nothing here is Unity's, so that tools/unity/cars can run it without. As in the browser's game: metres, y up, a car
     /// looks along its +z and has its left at +x; pitch above 0 is nose down, roll above 0 lifts the left.
-    public sealed class Cars
+    public sealed partial class Cars
     {
         /// One tick of the rules (s), and the small steps it is cut into.
         const float Tick = 1f / 30, Step = Tick / Cuts;
@@ -40,6 +40,7 @@ namespace PaidLeave
             {
                 var c = new Cars();
                 c.Room(new[] { 0, 1.5f, 2.5f, 6, 1.5f, 0.1f });
+                c.Kerbs(new[] { -9f, 9, -4, -3.8f });
                 c.Come(0, 0.78, 1.45, -1.45, 0.55, 0.11, 0.95, 2.4, 7);
                 c.Come(1, 0.78, 1.45, -1.45, 0.55, 0.11, 0.95, 2.4, 7);
                 var at = new float[16];
@@ -49,6 +50,7 @@ namespace PaidLeave
                     at[2] = t < 20 ? (t - 20) * 0.4f : (20 - t) * 0.1f;
                     if (t == 20) c.Hurt(0, 0, 2.4, 0.45, false);
                     if (t == 40) c.Hurt(0, 0, 2.4, 1, false);
+                    if (t == 5) c.Tyres(0, 9, 1);
                     if (t == 30) c.Hurt(1, 0.95, 0.4, 0.5, false);
                     if (t == 45) c.Hurt(1, 0.95, 0.4, 0.5, false);
                     c.Next(new float[] { 0, 1 }, at);
@@ -58,7 +60,7 @@ namespace PaidLeave
 
         /// A new place: the boxes that stand fast there (six numbers each: middle, half sizes). Every car is forgotten.
         public void Room(object boxes) { Warm(); Room(Read(boxes)); }
-        public void Room(float[] boxes) { walls = boxes; cars.Clear(); order.Clear(); }
+        public void Room(float[] boxes) { walls = boxes; cars.Clear(); order.Clear(); fresh.Clear(); laid.Clear(); }
 
         /// A car comes in: wheels this far out, front and rear axle, weight this high up, how far its springs give under its
         /// own weight, half its width and length, and what can come off it (1 the bumpers, 2 the hubcaps, 4 the front doors, added up).
@@ -83,6 +85,9 @@ namespace PaidLeave
             public readonly V3[] beam, bar;
             /// A front door on the left: its hinge, its middle from there, half its size.
             public readonly V3 hinge, middle, leaf;
+            /// The rims, and how wide the tyres are and how far out (front, rear).
+            public readonly float rim;
+            public readonly float[] wide, far;
             public float Long => -2 * middle.z;
             public Shapes(float[] n)
             {
@@ -90,6 +95,7 @@ namespace PaidLeave
                 (hub, face, cap, wheel) = (n[0], n[1], n[2], new[] { n[3], n[4] });
                 (beam, bar) = (new[] { At(5), At(11) }, new[] { At(8), At(14) });
                 (hinge, middle, leaf) = (At(17), At(20), At(23));
+                (rim, wide, far) = (n[26], new[] { n[27], n[28] }, new[] { n[29], n[30] });
             }
             /// How near the wheels a bumper gets that hangs there.
             public float Nearest(int end) => Math.Abs(wheel[end > 0 ? 0 : 1]) + hub + 0.16f;
@@ -97,7 +103,8 @@ namespace PaidLeave
         static readonly Shapes Plain = new(new[] {
             0.34f, 0.985f, 0.22f, 1.45f, -1.45f,
             0, 0.44f, 2.3f, 0.9f, 0.11f, 0.13f, 0, 0.44f, -2.3f, 0.9f, 0.11f, 0.13f,
-            0.93f, 0.62f, 0.85f, -0.005f, 0.23f, -0.575f, 0.05f, 0.49f, 0.58f });
+            0.93f, 0.62f, 0.85f, -0.005f, 0.23f, -0.575f, 0.05f, 0.49f, 0.58f,
+            0.22f, 0.2f, 0.2f, 0.86f, 0.86f });
 
         /// A new dent, before the tick it came in: where on the car, how deep (0 to 1). `old`: it was there when the car came.
         public void Hurt(int id, double x, double z, double deep, bool old)
@@ -167,11 +174,14 @@ namespace PaidLeave
             var from = Stopwatch.GetTimestamp();
             for (var i = 0; i < ids.Length; i++)
                 if (cars.TryGetValue((int)ids[i], out var c)) c.To(at, i * 8);
-            foreach (var c in order) Near(c);
+            laid.AddRange(fresh);
+            if (laid.Count > 2400) laid.RemoveRange(0, laid.Count - 2400);
+            fresh.Clear();
+            foreach (var c in order) { Near(c); Kerbed(c); }
             for (var s = 1; s <= Cuts; s++)
             {
                 var k = s / (float)Cuts;
-                foreach (var c in order) c.Rock(k);
+                foreach (var c in order) { c.Goes(k); Turn4(c, k); c.Rock(); }
                 foreach (var c in order)
                     foreach (var p in c.parts)
                         if (p?.state is 1 or 2) Move(c, p);
@@ -181,6 +191,7 @@ namespace PaidLeave
                 most = Math.Max(most, Math.Max(Math.Abs(c.now.pitch), Math.Abs(c.now.roll)));
                 high = Math.Max(high, c.Up());
                 (c.hitX, c.hitDeep) = (0, 0);
+                Slides(c);
             }
             var ms = (Stopwatch.GetTimestamp() - from) * 1000.0 / Stopwatch.Frequency;
             ticks++;
@@ -192,7 +203,7 @@ namespace PaidLeave
         /// part that can come off: 0 (on), 1 (hangs), 2 (lies loose) or 3 (gone), its place and its turn. They are the front and
         /// the rear bumper, the caps of the front left, front right, rear left and rear right wheel, the left and the right door.
         /// A door that hangs has how far it is open (rad) in place of its place.
-        public const int Parts = 8, Size = 3 + Parts * 8;
+        public const int Parts = 8, Size = 3 + Parts * 8 + 4 * Wheel;
         readonly float[] hand = new float[Size];
         public void Sits(int id, double k, object to)
         {
@@ -216,6 +227,11 @@ namespace PaidLeave
                 (o[n + 1], o[n + 2], o[n + 3]) = (at.x, at.y, at.z);
                 var q = Turn.Mix(p.wasTurn, p.turn, k);
                 (o[n + 4], o[n + 5], o[n + 6], o[n + 7]) = (q.x, q.y, q.z, q.w);
+            }
+            for (var i = 0; i < 4; i++)
+            {
+                var (w, n) = (c.wheels[i], 3 + Parts * 8 + i * Wheel);
+                (o[n], o[n + 1], o[n + 2], o[n + 3]) = (w.was + (w.Road - w.was) * k, w.wasDrop + (w.drop - w.wasDrop) * k, w.flat ? Math.Max(w.ran, 0.001f) : 0, w.slide);
             }
         }
         /// Where a bumper sat on its car when it tore (car's own space): what its shape is measured from.
@@ -246,10 +262,10 @@ namespace PaidLeave
         /// This long without moving (s), and it is left alone.
         const float Still = 0.4f;
 
-        /// What came off a car and where it is, for a friend's computer that was not there (twelve numbers a part), and the
-        /// same back in there.
-        public const int Kept = 12;
-        readonly float[] keep = new float[Parts * Kept];
+        /// What came off a car and where it is, for a friend's computer that was not there (twelve numbers a part, then how far
+        /// each wheel went on its flat tyre), and the same back in there.
+        public const int Kept = 12, All = Parts * Kept + 4;
+        readonly float[] keep = new float[All];
         public void Keep(int id, object to) { Keep(id, keep); ((ITypedArray<float>)to).Write(keep, 0, (ulong)keep.Length, 0); }
         public void Keep(int id, float[] o)
         {
@@ -258,11 +274,15 @@ namespace PaidLeave
             for (var i = 0; i < Parts; i++)
                 if (c.parts[i] is { } p)
                     new[] { p.state, p.side, p.deep, p.dragged, p.open, p.at.x, p.at.y, p.at.z, p.turn.x, p.turn.y, p.turn.z, p.turn.w }.CopyTo(o, i * Kept);
+            for (var i = 0; i < 4; i++) o[Parts * Kept + i] = c.wheels[i].ran;
         }
         public void Put(int id, object from) => Put(id, Read(from));
         public void Put(int id, float[] o)
         {
             if (!cars.TryGetValue(id, out var c)) return;
+            // (Whoever saw more of it is right: nobody counts a way that was not driven.)
+            for (var i = 0; i < 4; i++)
+                if (c.wheels[i].flat) c.wheels[i].ran = Math.Max(c.wheels[i].ran, o[Parts * Kept + i]);
             for (var i = 0; i < Parts; i++)
             {
                 var n = i * Kept;
@@ -319,7 +339,14 @@ namespace PaidLeave
             public V3 before;
             float rise, tipped, leaned, hopP, hopR, pushP, pushR, pushY;
             int seen;
-            public readonly List<int> near = new();
+            public readonly List<int> near = new(), kerbs = new();
+            public readonly Wheeled[] wheels = new Wheeled[4];
+            public int slides;
+            /// It came in with this tick, or was put somewhere else.
+            public bool Fresh => seen < 2;
+            /// How hard it brakes, and how hard it is pushed sideways (m/s²).
+            public float Brakes => -pull.x * Math.Sign(v.Along(MathF.Sin(to.yaw), MathF.Cos(to.yaw))) / Tick;
+            public float Sideways => Math.Abs(pull.z) / Tick;
 
             const float G = 9.8f;
             /// Over this (m/s²) a change of speed is a knock, not driving.
@@ -334,6 +361,7 @@ namespace PaidLeave
             {
                 var p = new Place { x = a[i], y = a[i + 1], z = a[i + 2], yaw = a[i + 3], nose = a[i + 4], left = a[i + 5], ahead = a[i + 6], behind = a[i + 7] }.Known();
                 was = now;
+                for (var w = 0; w < 4; w++) (wheels[w].was, wheels[w].wasDrop) = (wheels[w].Road, wheels[w].drop);
                 foreach (var e in parts) if (e != null) (e.wasAt, e.wasTurn, e.wasOpen) = (e.at, e.turn, e.open);
                 (felt, crash, before) = (default, false, went);
                 (hopP, hopR, pushP, pushR, pushY) = (0, 0, 0, 0, 0);
@@ -392,9 +420,12 @@ namespace PaidLeave
                 speed.roll += hopR;
             }
 
-            public void Rock(float k)
+            public void Goes(float k) => at = Place.Mix(from, to, k).Known();
+            /// How far the spring of a wheel is pushed in: a flat tyre lets it out.
+            float Give(int i, float x, float z) => wheels[i].drop - (now.heave - now.pitch * z + now.roll * x);
+
+            public void Rock()
             {
-                at = Place.Mix(from, to, k).Known();
                 if (seen < 2) return;
                 var (y, p, r) = (pushY, pushP, pushR);
                 // Each corner has a spring worth a quarter of the weight at rest. It pushes and never pulls: a tail that is
@@ -404,13 +435,17 @@ namespace PaidLeave
                 for (var i = 0; i < 4; i++)
                 {
                     var (x, z) = ((i & 1) == 0 ? track : -track, i < 2 ? front : rear);
-                    var give = -(now.heave - now.pitch * z + now.roll * x);
+                    var give = Give(i, x, z);
+                    wheels[i].load = 0;
                     var going = -(speed.heave - speed.pitch * z + speed.roll * x);
                     if (give < -sag) continue;
                     var f = stiff * give + damp * going;
                     // (Rubber: it stops a car and hardly throws it back.)
                     if (give > Stop) f += (give - Stop) * (going > 0 ? 1500 : 150) + Math.Max(0, going) * 14;
+                    // A kerb kicks. (More than real: it is to be seen from across the street.)
+                    if (wheels[i].hop > 0) f += Math.Min(wheels[i].hop, 0.05f) * 66 + Math.Max(0, wheels[i].fast) * 1.2f;
                     f = Math.Max(f, -G / 4);
+                    wheels[i].load = 1 + f * 4 / G;
                     y += f;
                     p -= f * z / Ip;
                     r += f * x / Ir;
@@ -421,7 +456,7 @@ namespace PaidLeave
                 for (var i = 0; i < 4; i++)
                 {
                     var (x, z) = ((i & 1) == 0 ? track : -track, i < 2 ? front : rear);
-                    if (-(now.heave - now.pitch * z + now.roll * x) >= -sag) continue;
+                    if (Give(i, x, z) >= -sag) continue;
                     y -= G / 4;
                     p += G / 4 * z / Ip;
                     r -= G / 4 * x / Ir;
@@ -439,7 +474,7 @@ namespace PaidLeave
             {
                 var most = 0f;
                 for (var i = 0; i < 4; i++)
-                    most = Math.Max(most, now.heave - now.pitch * (i < 2 ? front : rear) + now.roll * ((i & 1) == 0 ? track : -track) - sag);
+                    most = Math.Max(most, -Give(i, (i & 1) == 0 ? track : -track, i < 2 ? front : rear) - sag);
                 return most;
             }
 
@@ -680,7 +715,7 @@ namespace PaidLeave
             return false;
         }
 
-        static float Ground(Car c, Part p, V3 at) => p.state == 1 ? c.at.Ground(at) : p.flat.At(at);
+        float Ground(Car c, Part p, V3 at) => p.state == 1 ? c.at.Ground(at) : p.flat.At(at) + (p.kind == 1 ? Ridge(at) : 0);
 
         void Fall(Car c, Part p)
         {

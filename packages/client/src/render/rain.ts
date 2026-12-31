@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { elsewhere } from './elsewhere';
 
 /**
  * Rain Night's falling streaks: a box of short lines that follows the camera and wraps around it,
@@ -15,7 +16,13 @@ const FALL = 13;
 const STREAK = 0.45;
 const WIND = 1.6;
 
-export function createRain(scene: THREE.Scene): THREE.LineSegments {
+export function createRain(scene: THREE.Scene): THREE.Object3D {
+  const other = elsewhere.rain?.();
+  if (other) {
+    other.visible = false;
+    scene.add(other);
+    return other;
+  }
   const base = new Float32Array(DROPS * 3);
   let r = 0x2f6e2b1;
   const rnd = () => (r = (Math.imul(r, 1103515245) + 12345) >>> 0) / 4294967296;

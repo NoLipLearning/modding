@@ -1,6 +1,7 @@
-import { layGestures, ragdollSkeleton, type Face, type Frame, type Legs } from '@ci/sim';
+import { layGestures, ragdollSkeleton, type Face, type Frame, type Legs, type LimpBody } from '@ci/sim';
 import { mouths } from '../audio/mouthTrack';
 import { eyeState } from './attention';
+import { elsewhere } from './elsewhere';
 import { performanceAt } from './expression';
 import type { Look } from './gaze';
 import type { HumanView } from './humanView';
@@ -35,7 +36,7 @@ export function drawOther(
   p: {
     pose: readonly number[];
     /** Knocked down: the limp body they fell as, in place of the pose. */
-    limp?: Parameters<typeof ragdollSkeleton>[0] | undefined;
+    limp?: LimpBody | undefined;
     x: number;
     z: number;
     yaw: number;
@@ -65,7 +66,7 @@ export function drawOther(
   const grip = p.clasp ? (['clasp', 'clasp'] as const) : fingers;
   const mouth = (p.slot ? mouths.read(p.slot) : 0) || (p.open ?? 0);
   const eyes = face ? null : (p.heard ?? a?.gaze ?? p.eyes);
-  if (p.limp) h.applySkeleton(ragdollSkeleton(p.limp), f.t);
+  if (p.limp) h.applySkeleton(ragdollSkeleton(elsewhere.limp?.(who, f, p.limp) ?? p.limp), f.t);
   else
     h.applyLivePose(pose, {
       t: f.t,

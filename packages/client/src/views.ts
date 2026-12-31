@@ -1,3 +1,5 @@
+import { viewPass } from './render/viewPass';
+const tasers = viewPass('tasers', 97);
 import { createSwarmView, type SwarmTargets, type SwarmView } from './render/swarmView';
 import { drawnDoor } from './render/carShapes';
 import { RAIL_TOP } from './render/railKit';
@@ -373,7 +375,7 @@ function placeSuspect(
   f: Frame,
   slot: string,
   seed: number,
-  shock: boolean,
+  shockAge: number,
   key: string,
   attention: Attention,
   scene: string,
@@ -391,7 +393,14 @@ function placeSuspect(
   const eyes = attention.look(key, f.t, seed, d.gaze, !!d.attends);
   // What they feel shows whatever their hands are doing: on the ground, on the phone, behind a knife.
   const performance = d.ragdoll ? undefined : performanceAt(d.expression, f.t, d.face);
-  if (d.ragdoll)
+  if (d.ragdoll && tasers && shockAge >= 0 && shockAge < 5.5 && d.ragdoll.length === 45) {
+    const a = tasers.data;
+    a[0] = shockAge;
+    a[1] = seed + Number(key.slice(1));
+    a.set(d.ragdoll, 2);
+    tasers.run(2, 47, 45);
+    h.applySkeleton(ragdollSkeleton(a.subarray(0, 45)), f.t);
+  } else if (d.ragdoll)
     h.applySkeleton(elsewhere.body?.(Number(key.slice(1)), f) ?? driverSkeletonFromFrame(d), f.t);
   else {
     h.root.position.set(d.pos.x, d.pos.y, d.pos.z);
@@ -450,7 +459,7 @@ function placeSuspect(
     performance,
     {
       speaking: mouths.speaking(slot),
-      shock: shock && d.face === 'pain',
+      shock: shockAge >= 0 && shockAge < TASED_FACE && d.face === 'pain',
       gaze: d.ragdoll || d.phoneOut || d.face === 'pain' ? null : eyes,
     },
   );
@@ -1080,13 +1089,13 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       for (const h of extras) h.useCharacter(on);
     },
     applyFrame(f) {
-      lookFrom(camera);
+      lookFrom(camera, speechSeed, f.t);
       lens(camera);
       hitStars.update(f.t, camera);
       setCarsAt(f.cars);
       const shocked = (si: number) => {
         const s = f.t - (tasedAt[si] ?? Infinity);
-        return s >= 0 && s < TASED_FACE;
+        return s;
       };
       attention.see(
         whoIsThere(
@@ -1136,7 +1145,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         const blind = !!reeled(f, civDefs[i]?.id).reel?.[2];
         const face =
           civFace(hitOf(i), f.t, civLies(c)) ?? (c.body || blind ? 'pain' : soreFace(civDefs[i]?.id, f));
-        if (c.body) h.applySkeleton(ragdollSkeleton(c.body), f.t);
+        if (c.body)
+          h.applySkeleton(ragdollSkeleton(elsewhere.limp?.(civDefs[i]!.id, f, c.body) ?? c.body), f.t);
         else
           h.applyLivePose(c.pose, {
             t: f.t,
@@ -1443,6 +1453,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       // The dropped weapon lies where it fell: the pistol or the knife.
       const knife = f.groundGun.item === 'knife';
       const { big } = f.groundGun;
+      elsewhere.picture?.(f, camera);
       const flung = f.groundGun.visible ? elsewhere.gun?.(f) : null;
       for (const [g, on] of [
         [level.groundGun, !knife && !big],

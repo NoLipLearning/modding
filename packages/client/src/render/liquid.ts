@@ -1,3 +1,5 @@
+import { viewPass } from './viewPass';
+const ground = viewPass('ground', 4801);
 import * as THREE from 'three';
 import { hash32 } from './sculpt/sdf';
 import { toonUnique } from './style';
@@ -33,14 +35,20 @@ export function splashBlobs(spiky = false): THREE.BufferGeometry[] {
   return [0, 1, 2, 3].map((v) => {
     const g = new THREE.CircleGeometry(1, 22);
     const a = g.attributes.position!;
-    for (let i = 1; i < a.count; i++) {
-      const k = spiky
-        ? i % 2
-          ? 1.15 + ((hash32(v, i) % 1000) / 1000) * 0.5
-          : 0.5
-        : 0.62 + ((hash32(v, i) % 1000) / 1000) * 0.55;
-      a.setXY(i, a.getX(i) * k, a.getY(i) * k);
-    }
+    if (ground) {
+      ground.data[0] = +spiky;
+      for (let i = 1; i <= 22; i++) ground.data[i] = (hash32(v, i) % 1000) / 1000;
+      ground.run(7, 23, 23);
+      for (let i = 1; i <= 22; i++) a.setXY(i, a.getX(i) * ground.data[i]!, a.getY(i) * ground.data[i]!);
+    } else
+      for (let i = 1; i < a.count; i++) {
+        const k = spiky
+          ? i % 2
+            ? 1.15 + ((hash32(v, i) % 1000) / 1000) * 0.5
+            : 0.5
+          : 0.62 + ((hash32(v, i) % 1000) / 1000) * 0.55;
+        a.setXY(i, a.getX(i) * k, a.getY(i) * k);
+      }
     // Close the rim on itself.
     a.setXY(a.count - 1, a.getX(1), a.getY(1));
     return g;

@@ -1,3 +1,5 @@
+import { viewPass } from './viewPass';
+export const dronePass = viewPass('drones', 24000);
 import * as THREE from 'three';
 import { cellOf, type Shape } from './bodyShape';
 
@@ -160,6 +162,56 @@ export function createNetCloth() {
       },
     ): void {
       const n = Math.min(8, Math.max(1, Math.round(dt / STEP)));
+      // Two 441-knot grids, step settings, hand pins and swept body parts.
+      const native = dronePass;
+      if (native && limbs.length <= 64 && (o.held?.length ?? 0) <= 80) {
+        const b = native.data;
+        b.set(pos);
+        b.set(was, pos.length);
+        let j = pos.length * 2;
+        b[j++] = n;
+        b[j++] = floor;
+        b[j++] = o.drawn;
+        b[j++] = o.heap ?? 0;
+        b[j++] = +!!o.to;
+        b[j++] = o.to?.x ?? 0;
+        b[j++] = o.to?.z ?? 0;
+        b[j++] = o.held?.length ?? 0;
+        if (o.held)
+          for (const h of o.held) {
+            b[j++] = h.k;
+            h.at.toArray(b, j);
+            j += 3;
+            b[j++] = h.pull ?? 0.7;
+          }
+        b[j++] = limbs.length;
+        if (old.length !== limbs.length) old = limbs.map((l) => ({ a: l.a.clone(), b: l.b.clone(), r: l.r }));
+        for (let i = 0; i < limbs.length; i++) {
+          const l = limbs[i]!,
+            prev = old[i]!;
+          prev.a.toArray(b, j);
+          prev.b.toArray(b, j + 3);
+          l.a.toArray(b, j + 6);
+          l.b.toArray(b, j + 9);
+          j += 12;
+          prev.a.copy(l.a);
+          prev.b.copy(l.b);
+          b[j++] = l.r;
+          b[j++] = +!!l.shape;
+          if (l.shape) {
+            b.set(l.turn!.elements, j);
+            j += 9;
+            b.set(l.shape, j);
+            j += l.shape.length;
+          }
+        }
+        native.run(0, j, pos.length * 2);
+        for (let i = 0; i < pos.length; i++) {
+          pos[i] = b[i]!;
+          was[i] = b[i + pos.length]!;
+        }
+        return;
+      }
       const from = old.length === limbs.length ? old : limbs;
       const heap = o.heap ?? 0;
       for (let s = 1; s <= n; s++) {

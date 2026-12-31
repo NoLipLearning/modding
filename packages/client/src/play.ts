@@ -158,6 +158,7 @@ import { speakerName } from './hud/draw';
 import type { Caption } from './hud/draw';
 import type { GameRenderer } from './render/renderer';
 import { createTumbleCam } from './render/tumbleCam';
+import { sculptAhead } from './render/sculpt/ahead';
 import { woundedBody, type WorldViews } from './views';
 import { CAPTION_PX, GORE_AMOUNT, type Settings } from './settings';
 import { frameOf, isOut, partnerEye, watchTarget } from './watch';
@@ -349,6 +350,8 @@ export function createPlay(d: PlayDeps) {
     d.views.dropPrewarmed();
     warmQueue = [];
     shapeQueue = [];
+    bigQueue = [];
+    warming = undefined;
     warmNext = true;
     gore.reset();
     cues.reset();
@@ -357,8 +360,8 @@ export function createPlay(d: PlayDeps) {
     mist.clear();
   }
   /** Calls whose people have been built ahead, and the looks still to build (one a frame). */
-  const warmed = new WeakSet<object>();
-  const shaded = new WeakSet<object>();
+  let warming: object | undefined;
+  let shaded = false;
   let warmQueue: Look[] = [];
   /** Everyone on that call, the suspect too: their bodies are sculpted a part a frame before anybody is put together. */
   let shapeQueue: Look[] = [];
@@ -373,8 +376,15 @@ export function createPlay(d: PlayDeps) {
   function prewarmCall(): void {
     if (!shift || shift.call) return;
     const c = shift.calls.find((x) => x.state === 'enRoute');
-    if (c && !warmed.has(c)) {
-      warmed.add(c);
+    // Free diverted calls before their spares fill the next call's slots.
+    if (c !== warming) {
+      if (warming) d.views.dropPrewarmed();
+      warming = c;
+      warmQueue = [];
+      shapeQueue = [];
+      bigQueue = [];
+      shaded = false;
+      if (!c) return;
       const inc = shift.opts.incidents.find((i) => i.id === c.incidentId);
       if (inc) {
         const looks = callLooks(inc, c.seed);
@@ -383,6 +393,8 @@ export function createPlay(d: PlayDeps) {
           ...looks.extras.flatMap((l) => l ?? []),
         ];
         shapeQueue = [looks.driver, ...warmQueue];
+        // Work from opposite ends. Preserve the main thread fallback in Unity.
+        sculptAhead([...shapeQueue].reverse());
         bigQueue = inc.trip ? [looks.driver, ...warmQueue] : [];
         const site = c.site ?? shift.level.sites?.find((x) => x.id === c.siteId);
         if (site) navGrid(siteLevel(shift.level, dressSite(shift.level, site, inc)));
@@ -402,8 +414,8 @@ export function createPlay(d: PlayDeps) {
     }
     // Everybody is there: their shaders (and the dog's, whose model loads late) are built on the side,
     // while there is still a drive ahead.
-    if (c && !shaded.has(c)) {
-      shaded.add(c);
+    if (c && !shaded) {
+      shaded = true;
       void d.renderer.prewarm(d.views.scene, d.views.camera);
     }
   }
@@ -1960,6 +1972,7 @@ export function createPlay(d: PlayDeps) {
           own.fl && !own.seated,
           rd > 0 ? 1 - rd / rt : 0,
           input.paused ? 0 : dt,
+          w.tick,
         );
         if (camOff) chest.camOff(camOff.lower, camOff.reach, camOff.press);
         chest.punch(fistAt ? w.t - fistAt.t : -1, fistAt?.hand ?? 'R');

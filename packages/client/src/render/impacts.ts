@@ -1,9 +1,11 @@
+import { impactHits } from './impactBounds';
 import * as THREE from 'three';
 import type { SimEvent } from '@ci/shared';
 import { toonUnique } from './style';
 import { hash32, rng } from './sculpt/sdf';
 import { craterTex, dentTex, webTex } from './impactArt';
 import { createChips, type Chips } from './chips';
+import { elsewhere } from './elsewhere';
 
 /**
  * Bullet damage to the world. A round that lands on a wall, a car, a window or a bin chips it: a
@@ -172,7 +174,7 @@ export function probe(root: THREE.Object3D, p: THREE.Vector3, dir: THREE.Vector3
   ray.set(p.clone().addScaledVector(dir, -back), dir);
   ray.near = 0;
   ray.far = back + 0.3;
-  const hits = ray.intersectObjects(targets(root), false);
+  const hits = impactHits(targets(root), ray);
   for (const h of hits) {
     if (h.distance < back - 0.4) continue;
     const mesh = h.object as THREE.Mesh;
@@ -220,7 +222,7 @@ export function createImpacts(
   root: () => THREE.Object3D | null,
   boxes?: Parameters<typeof createChips>[1],
 ): Impacts {
-  const chips = createChips(scene, boxes);
+  const chips = (elsewhere.bits = createChips(scene, boxes));
   const craters = createDecals(scene, craterTex(), 140);
   const dents = createDecals(scene, dentTex(), 70);
   const webs = createDecals(scene, webTex(), 40, 0.35);

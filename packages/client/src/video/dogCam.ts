@@ -67,7 +67,7 @@ function soft(spots: readonly Spot[], t: number, key: Key, half: number): number
 }
 
 /** Where his camera is and looks at `t` (camera angles, as three.js turns them), or null without a dog. */
-export function dogShot(frames: readonly Frame[], t: number): DogShot | null {
+export function dogMount(frames: readonly Frame[], t: number) {
   if (!frames[frameIndex(frames, t)]?.k9) return null;
   const spots = spotsNear(frames, t);
   const at = (s: number) => [soft(spots, s, 'x', PLACE_S), soft(spots, s, 'z', PLACE_S)] as const;
@@ -76,6 +76,13 @@ export function dogShot(frames: readonly Frame[], t: number): DogShot | null {
   const [x1, z1] = at(t + 0.15);
   const run = Math.min(1, Math.hypot(x1 - x0, z1 - z0) / 0.3 / 5);
   const yaw = soft(spots, t, 'yaw', TURN_S);
+  return { x, z, run, yaw, look: soft(spots, t, 'look', TURN_S) };
+}
+
+export function dogShot(frames: readonly Frame[], t: number): DogShot | null {
+  const mount = dogMount(frames, t);
+  if (!mount) return null;
+  const { x, z, run, yaw, look } = mount;
   const ahead = AHEAD_M * (0.3 + 0.7 * run);
   const leg = t * STRIDES * 2 * Math.PI;
   return {
@@ -83,7 +90,7 @@ export function dogShot(frames: readonly Frame[], t: number): DogShot | null {
     y: CHEST_M + run * 0.05 * Math.sin(leg),
     z: z + Math.cos(yaw) * ahead,
     yaw: yaw + Math.PI,
-    pitch: soft(spots, t, 'look', TURN_S) + run * 0.045 * Math.cos(leg),
+    pitch: look + run * 0.045 * Math.cos(leg),
     roll: run * 0.03 * Math.sin(leg / 2),
   };
 }

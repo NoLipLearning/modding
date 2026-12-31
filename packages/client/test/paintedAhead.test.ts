@@ -76,6 +76,8 @@ async function answer(from = 0) {
   const mine = seen.painted;
   for (let k = from; k < Hired.all.length; k++) {
     const h = Hired.all[k]!;
+    // Completion may have started another job that answer() already drained.
+    if (h.gone) continue;
     const { clothes, looks, quality } = h.job;
     const parts = [...clothesOf(clothes, quality), ...looks.flatMap((l) => [...shapesOf(l, quality)])];
     for (const a of parts) h.onmessage!({ data: structuredClone(a) });

@@ -1,3 +1,4 @@
+import { dronePass as native } from './netCloth';
 import * as THREE from 'three';
 import { type Frame } from '@ci/sim';
 import { paint, PartKit } from './partKit';
@@ -324,18 +325,35 @@ export function createFpvDrone(
         let net = flying[k];
         if (!net) scene.add((net = flying[k] = netMesh()).root);
         net.root.visible = true;
-        const w = NET_SIDE * (0.12 + 0.88 * n.open);
-        e.set(-n.pitch, n.yaw, 0, 'YXZ');
-        net.cloth.lay((x, y, i) => {
-          // The weighted corners lead, the middle bags out behind, and the whole of it ripples.
-          const lag = -(0.5 - (x * x + y * y)) * 0.9 * n.open + 0.05 * Math.sin(t * 31 + i * 0.7) * n.open;
-          return v
-            .set(x * w, y * w, lag)
-            .applyEuler(e)
-            .add(n.pos as THREE.Vector3);
-        });
+        if (native) {
+          const b = native.data;
+          b[0] = n.open;
+          b[1] = t;
+          native.run(4, 2, 1323);
+          net.cloth.lay((_x, _y, i) =>
+            v
+              .fromArray(b, i * 3)
+              .applyEuler(e.set(-n.pitch, n.yaw, 0, 'YXZ'))
+              .add(n.pos as THREE.Vector3),
+          );
+        } else {
+          const w = NET_SIDE * (0.12 + 0.88 * n.open);
+          e.set(-n.pitch, n.yaw, 0, 'YXZ');
+          net.cloth.lay((x, y, i) => {
+            // The weighted corners lead, the middle bags out behind, and the whole of it ripples.
+            const lag = -(0.5 - (x * x + y * y)) * 0.9 * n.open + 0.05 * Math.sin(t * 31 + i * 0.7) * n.open;
+            return v
+              .set(x * w, y * w, lag)
+              .applyEuler(e)
+              .add(n.pos as THREE.Vector3);
+          });
+        }
         net.draw();
-        flew = { pos: net.cloth.pos.slice(), t };
+        if (!flew) flew = { pos: net.cloth.pos.slice(), t };
+        else {
+          flew.pos.set(net.cloth.pos);
+          flew.t = t;
+        }
       });
       for (const { si, at, by } of f?.netted ?? []) {
         const n = wornBy(si);
@@ -363,7 +381,16 @@ export function createFpvDrone(
         // The first flight is one drone's, and everybody watches it.
         r.visible = f.phase === 'tour' ? i === 0 && flown < 0 : i !== flown && !n.off;
         r.position.set(n.pos.x, n.pos.y, n.pos.z);
-        r.rotation.set(-n.tilt[0] * 0.9, n.yaw, f.phase === 'tour' || n.dead ? n.roll : -n.tilt[1] * 0.9);
+        if (native) {
+          const b = native.data;
+          b[0] = n.tilt[0];
+          b[1] = n.tilt[1];
+          b[2] = n.roll;
+          b[3] = +(f.phase === 'tour' || !!n.dead);
+          native.run(5, 4, 2);
+          r.rotation.set(b[0], n.yaw, b[1]);
+        } else
+          r.rotation.set(-n.tilt[0] * 0.9, n.yaw, f.phase === 'tour' || n.dead ? n.roll : -n.tilt[1] * 0.9);
       });
     },
   };

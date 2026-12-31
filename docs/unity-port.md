@@ -170,6 +170,13 @@ Where the parts of each vehicle are and how big is one table, `carPieces.ts`, to
 - In co-op every copy works it out from the same ticks. The lowest seat says every 5 s how things hang and lie, and tells whoever joins later all of it (`share` in `bridge/cars.ts`); who lost something gets it back from whoever still has it. A copy that stood still or was put right by the server keeps its cars (`over`). `node tools/unity/cars/coop.mjs` plays three copies on the real C#, one of them stuttering, one late.
 - `... replay FILE` plays recorded calls to `hosts.cars` again: for the size of the tail kick in a real place without Unity.
 
+**Flat tyres, kerbs and skid marks are C# too** (`Assets/Scripts/Cars/Wheels.cs`, `bridge/carWheels.ts`). Story: `wheels.js`. New next to the browser:
+
+- A flat tyre is squashed, comes loose after 4 m, loses its three strips and is a bare, sparking rim after 26 m. The car leans on it. How far each wheel ran is among what co-op players tell each other. The sparks are the effects' (`elsewhere.bits`) and only Unity draws them.
+- Each wheel climbs a kerb by itself (`kerbs()` in `render/terrain.ts`) and the bump goes into its spring. Looks only: speed and way stay the rules'.
+- Every wheel that slides leaves its own mark, darker the harder it slides, in place of two fixed lines behind the rear wheels. C# says where (`Marks`), `skidMarks.ts` lays it. ChatGPT's `SmallEffects.cs` does the sums of one strip and of tyre smoke, so the two go together.
+- Films need 10 pictures a second or more: a strip longer than 2.5 m between two pictures is left out, which looks like a gap.
+
 Clipping seen, for the pass over everything: a front wheel dips into the grass after an ambulance crash; a car pushing on against a wall at an angle gets a corner in up to 0.35 m; a hanging bumper swings out in front while backing off; the lettering of a rear door sinks into a dent.
 
 A fault of the shared rules, to fix after the move to C#: traffic that drives into a parked car stays stuck there for good.

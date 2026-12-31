@@ -6,6 +6,7 @@ import { setFlat, toon, toonUnique } from './style';
 import { Batch, BUILT_UP, type Frame } from './batch';
 import { addHouse } from './houseKit';
 import { KERB } from './groundKit';
+import { kerbAt } from './terrain';
 import { BUSH, Scatter, addBin, addChainLink, addMailbox, addPlanter } from './streetKit';
 import { slabTex } from './worldTex';
 import { itemParts, type ItemKind } from './itemModels';
@@ -558,6 +559,8 @@ export function buildWorldDetail(
         if (to - from < 0.5) return;
         const edge = alongZ ? (side < 0 ? a.minX : a.maxX) : side < 0 ? a.minZ : a.maxZ;
         const c = edge - side * 0.1;
+        const mid = (from + to) / 2;
+        kerbAt(alongZ ? c : mid, alongZ ? mid : c, alongZ ? 0.2 : to - from, alongZ ? to - from : 0.2);
         if (alongZ) solid.box(curb, 0.2, curbH, to - from, c, curbH / 2, (from + to) / 2);
         else solid.box(curb, to - from, curbH, 0.2, (from + to) / 2, curbH / 2, c);
       };
