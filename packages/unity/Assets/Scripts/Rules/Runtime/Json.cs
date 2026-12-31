@@ -431,7 +431,7 @@ namespace PaidLeave.Sim
             return all;
         }
 
-        public static List<string> Keys(object x) => Entries<object>(x).ConvertAll(e => e.Item1);
+        public static List<string> Keys(object x) => x == null ? new List<string>() : x is ITable t ? t.Keys() : Entries<object>(x).ConvertAll(e => e.Item1);
         public static List<V> Values<V>(object x) => Entries<V>(x).ConvertAll(e => e.Item2);
 
         /// <summary>The fields of something as a table of its own.</summary>

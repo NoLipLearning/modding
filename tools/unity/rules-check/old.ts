@@ -36,8 +36,8 @@ export function dump(x: unknown, skip: string[] = []): string {
     } else {
       const o = v as Record<string, unknown>;
       for (const k of Object.keys(o).sort()) {
-        // "Let go of it", in a file: C# has one kind of nothing, so there it is an empty text.
-        const y = o[k] === null && (k === 'hold' || k === 'face') ? '' : o[k];
+        // "Let go of it", in a file: C# has one kind of nothing, so there it is an empty text. (Where a medic turns to, also `face`, is a number or nothing.)
+        const y = o[k] === null && (k === 'hold' || (k === 'face' && !('yaw' in o))) ? '' : o[k];
         if (!(at === '' && skip.includes(k)) && y !== null) go(y, at ? `${at}.${k}` : k);
       }
     }

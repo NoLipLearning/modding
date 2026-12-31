@@ -60,6 +60,6 @@ namespace PaidLeave.Sim
 
         /// <summary>The same at the start of a sentence.</summary>
         public static string CalledFirst(string label = null) =>
-            CalledInText(label).Replace1(Js.Re(@"^the ", ""), "The ");
+            CalledInText(label ?? "Driver").Replace1(Js.Re(@"^the ", ""), "The ");
     }
 }

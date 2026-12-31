@@ -347,7 +347,7 @@ namespace PaidLeave.Sim
                     var c = Civ(world, id);
                     var s = c?.stage;
                     if (c == null || s == null || c.scared || c.state == "gone") return;
-                    StageRules.RunAct(world, new PersonAct { who = id, face = null });
+                    StageRules.RunAct(world, new PersonAct { who = id, face = "" });
                     if (s.hold == "trafficCone")
                     {
                         // It was a hat all along.

@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 
 namespace PaidLeave.Sim
 {
-    public sealed partial class Recording : ICopy, IHordeShape, IMoodCauseRec, IDogCutRec, IPartnerCutsRec
+    public sealed partial class Recording : ICopy, IMoodCauseRec, IDogCutRec
     {
         public Recording() { }
         public Recording(Recording o)
@@ -44,17 +44,11 @@ namespace PaidLeave.Sim
             extras = o.extras;
         }
         public object Copy() => new Recording(this);
-        List<IRecordingCivilians> IHordeShape.civilians { get => civilians; set => civilians = value; }
         string IMoodCauseRec.temper { get => temper; set => temper = value; }
         double IDogCutRec.seed { get => seed; set => seed = value; }
         List<SimEvent> IDogCutRec.events { get => events; set => events = value; }
         List<TypesFrame> IDogCutRec.frames { get => frames; set => frames = value; }
         double IDogCutRec.duration { get => duration; set => duration = value; }
-        List<string> IPartnerCutsRec.officers { get => officers; set => officers = value; }
-        List<SimEvent> IPartnerCutsRec.events { get => events; set => events = value; }
-        List<TypesFrame> IPartnerCutsRec.frames { get => frames; set => frames = value; }
-        double IPartnerCutsRec.duration { get => duration; set => duration = value; }
-        List<IRecordingCivilians> IPartnerCutsRec.civilians { get => civilians; set => civilians = value; }
     }
 
     public sealed partial class RecordingObjectives : ICopy
