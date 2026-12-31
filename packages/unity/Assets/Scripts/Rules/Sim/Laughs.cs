@@ -44,7 +44,7 @@ namespace PaidLeave.Sim
                 var loud = pool.FindAll(o => ToneOf((IToneOfInc)o.inc) == "loud");
                 if (loud.Count != 0) pool = loud;
             }
-            if (earlier.At(-1) == "dry")
+            if (earlier.FromEnd(1) == "dry")
             {
                 var notDry = pool.FindAll(o => ToneOf((IToneOfInc)o.inc) != "dry");
                 if (notDry.Count != 0) pool = notDry;

@@ -461,8 +461,8 @@ function typeCode(em, ty) {
             rowsP.push(`${t} ${iname}.${plain(k)} { get => default; set => Js.NoField("${name}", "${k}"); }`);
             continue;
           }
-          const get = em.conv(e(plain(k), own.t), q.t).c;
-          let set = em.conv(e('value', q.t), own.t).c;
+          const get = em.conv(e(plain(k), own.t, P.pri, { maybe: !isValue(own.t) }), q.t).c;
+          let set = em.conv(e('value', q.t, P.pri, { maybe: !isValue(q.t) }), own.t).c;
           if (isValue(own.t) && !own.t.n && q.t.n) set = 'value.Value';
           rowsP.push(`${t} ${iname}.${plain(k)} { get => ${get}; set => ${mine(k)} = ${set}; }`);
         }

@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 
 namespace PaidLeave.Sim
 {
-    public sealed partial class BodyHit : ICopy, IBodyHitOrRayHitOrRayHit2, IDripTag, IBodyHitOrRayHit, IShape24
+    public sealed partial class BodyHit : ICopy, IBodyHitOrRayHitOrRayHit2, IDripTag, IBodyHitOrRayHit, IShape22
     {
         public BodyHit() { }
         public BodyHit(BodyHit o)
@@ -45,11 +45,11 @@ namespace PaidLeave.Sim
         Vec3 IBodyHitOrRayHit.p { get => p; set => p = value; }
         Vec3 IBodyHitOrRayHit.n { get => n; set => n = value; }
         double IBodyHitOrRayHit.dist { get => dist; set => dist = value; }
-        double? IShape24.part { get => part; set => part = value.Value; }
+        double? IShape22.part { get => part; set => part = value.Value; }
     }
 
     [OneOf(typeof(BodyHit), typeof(RayHit), typeof(RayHit2))]
-    public interface IBodyHitOrRayHitOrRayHit2 : ICopy, IDripTag, IShape24
+    public interface IBodyHitOrRayHitOrRayHit2 : ICopy, IDripTag, IShape22
     {
         string kind { get; set; }
         new object part { get; set; }
@@ -59,7 +59,7 @@ namespace PaidLeave.Sim
     }
 
     [OneOf(typeof(BodyHit), typeof(RayHit))]
-    public interface IBodyHitOrRayHit : ICopy, IBodyHitOrRayHitOrRayHit2, IDripTag, IShape24
+    public interface IBodyHitOrRayHit : ICopy, IBodyHitOrRayHitOrRayHit2, IDripTag, IShape22
     {
         new string kind { get; set; }
         string zone { get; set; }

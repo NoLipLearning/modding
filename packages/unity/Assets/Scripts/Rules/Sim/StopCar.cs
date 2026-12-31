@@ -183,7 +183,12 @@ namespace PaidLeave.Sim
             var path = Js.ListOf<XZ>(world.incident.stopCar.routes[route]);
             return PursuitRail.RailOf(
                 world.level,
-                new SpikePoint { id = $"stop:{world.incident.id}:{route}", name = route, path = path, at = path.At(-1) }
+                new SpikePoint {
+                    id = $"stop:{world.incident.id}:{route}",
+                    name = route,
+                    path = path,
+                    at = path.FromEnd(1),
+                }
             );
         }
 

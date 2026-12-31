@@ -37,7 +37,7 @@ namespace PaidLeave.Sim
         public double kneel;
     }
 
-    public sealed partial class Shape14
+    public sealed partial class Shape12
     {
         public bool polite;
         public double perp;
@@ -118,7 +118,7 @@ namespace PaidLeave.Sim
             }.Map((d, i) => new Suspects2 { d = d, id = Js.Truthy(i) ? $"extra{Js.Str(i)}" : "driver" });
             bool Left(string id) => !seen.Contains(id);
             var fire = world.fireCrew?.men ?? new List<FireMan>();
-            var hit = world.events.FindAll(x => x.type == "brawlHit" && Js.Same(x.by, "driver")).At(-1);
+            var hit = world.events.FindAll(x => x.type == "brawlHit" && Js.Same(x.by, "driver")).FromEnd(1);
             var beaten = hit?.type == "brawlHit" ? CivOf(world, hit.id) : null;
             var order = new List<string> {
                 Js.Spread(world.officers.FlatMap(
@@ -480,7 +480,7 @@ namespace PaidLeave.Sim
                 // Not in the face of an officer who is down there with them, if there is another way.
                 foreach (var l in new List<Layouts>(layouts) {
                     Js.Spread(layouts),
-                }.Map((x, i) => new Shape14(x) { polite = i < layouts.Count }))
+                }.Map((x, i) => new Shape12(x) { polite = i < layouts.Count }))
                 {
                     var g = EmsCrew.Ahead(p, l.perp, l.gap);
                     var push = EmsCrew.Ahead(g, head, -EmsCrew.GURNEY_REACH);

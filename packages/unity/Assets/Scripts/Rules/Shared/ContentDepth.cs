@@ -102,7 +102,7 @@ namespace PaidLeave.Sim
             var seen = new JsMap<string, double?>();
             // A template line ({claim}) says something different each time, so only plain lines count.
             foreach (var l in lines) if (!l.Contains("{")) seen.Set(l, (seen.Get(l) ?? 0) + 1);
-            var repeats = new List<(string, double)>(seen.ToList().ConvertAll(x => (x.Item1, x.Item2.Value))).FindAll(
+            var repeats = new List<(string, double)>(seen.AsList().ConvertAll(x => (x.Item1, x.Item2.Value))).FindAll(
                 pair => pair.Item2 > 1
             ).ConvertAll(pair => pair.Item1);
             var twists = (inc.twists ?? new List<IncidentTwists>()).ConvertAll(t => t.id);

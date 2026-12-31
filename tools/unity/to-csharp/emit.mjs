@@ -1,3 +1,4 @@
+/* eslint-disable no-control-regex */
 // Turns the TypeScript of one module into C#. types.mjs says what the types become.
 import ts from 'typescript';
 import { T, opt, req, isValue, arr, dict, pascal, ident } from './types.mjs';
@@ -230,6 +231,8 @@ export class Emitter {
 
   // ---- conversions
   strict(x) {
+    // a?.Count ?? 0 is a whole number to C# as well.
+    if (!x.int && x.t.k === 'num' && /\?\.(Count|Length)\b[^.(]*$/.test(x.c)) return e(`(double${x.t.n ? '?' : ''})${par(x, P.un)}`, x.t, P.un);
     return x.int ? e(/^\d+$/.test(x.c) ? x.c + 'd' : `(double)${par(x, P.un)}`, T.num, /^\d+$/.test(x.c) ? P.pri : P.un) : x;
   }
   conv(x, to, n) {
@@ -261,7 +264,7 @@ export class Emitter {
       if (to.k === 'arr' && a.k === 'tuple')
         return e(call('Js.List', ...a.els.map((t, k) => this.conv(e(`${par(x, P.pri)}.Item${k + 1}`, t), to.el, n).c)), to);
       if (to.k === 'seq') return { ...x, t: to };
-      if (to.k === 'arr' && a.k === 'seq') return this.conv(e(`${par(x, P.pri)}.ToList()`, arr(a.el), P.pri, { fresh: true }), to, n);
+      if (to.k === 'arr' && a.k === 'seq') return this.conv(e(`${par(x, P.pri)}.AsList()`, arr(a.el), P.pri, { fresh: true }), to, n);
       if (to.k === 'arr' && x.flat !== false && ty.same(req(a), req(to.el))) return e(`new ${ty.str(to)} { ${x.c} }`, to);
       if (to.k === 'dict' && a.k === 'cls') {
         const d = a.node.decl;
@@ -278,7 +281,7 @@ export class Emitter {
         return e(call(`Js.FromTable<${ty.str(to)}>`, x.c), to);
       }
       if (to.k === 'f64' && a.k === 'arr') return e(`${par(x, P.pri)}.ToArray()`, to);
-      if (to.k === 'arr' && a.k === 'f64') return e(`${par(x, P.pri)}.ToList()`, to);
+      if (to.k === 'arr' && a.k === 'f64') return e(`${par(x, P.pri)}.AsList()`, to);
       if (to.k === 'str' && a.k === 'num') return e(call('Js.Str', x.c), to);
       if (n) this.err(n, `cannot turn ${ty.str(a)} into ${ty.str(to)}`);
       return x;
@@ -992,19 +995,22 @@ export class Emitter {
       void k;
     });
     const open = `new ${ty.str(t)}${head ? `(${head})` : ''}`;
+    const laid = t.el.k === 'obj' && cs.some((c) => c.startsWith('Js.Spread('));
+    if (laid) return e(`Js.Laid(${open}${G} {${I}${L}${cs.join(`,${L}`)}${C}${i}${L}}${g})`, t, P.pri, { fresh: true });
     return e(cs.length ? `${open}${G} {${I}${L}${cs.join(`,${L}`)}${C}${i}${L}}${g}` : head ? open : open + '()', t, P.pri, { fresh: true });
   }
   /** Several values, some of them spread, as one list. */
   arrOf(xs, t) {
     const cs = xs.map((y) => (ts.isSpreadElement(y) ? `Js.Spread(${this.spreadList(y.expression, t).c})` : this.as(y, t.el)));
-    return `new ${this.ty.str(t)} { ${cs.join(', ')} }`;
+    const c = `new ${this.ty.str(t)} { ${cs.join(', ')} }`;
+    return t.el.k === 'obj' && c.includes('Js.Spread(') ? `Js.Laid(${c})` : c;
   }
   spreadList(n, t) {
     const x = this.x(n, t);
     if (x.t.k === 'seq' || x.t.k === 'set') return x;
     if (x.t.k === 'map') {
       const v = t.k === 'arr' && t.el.k === 'tuple' && t.el.els[1];
-      if (v && x.t.v.n && !v.n) return e(`${par(x, P.pri)}.ToList().ConvertAll(x => (x.Item1, x.Item2.Value))`, t, P.pri, { fresh: true });
+      if (v && x.t.v.n && !v.n) return e(`${par(x, P.pri)}.AsList().ConvertAll(x => (x.Item1, x.Item2.Value))`, t, P.pri, { fresh: true });
       return x;
     }
     if (x.t.k === 'str') return e(`Js.Chars(${x.c})`, arr(T.str));
@@ -1316,7 +1322,9 @@ export class Emitter {
           const tt = this.tsType(el.name);
           const may = !el.initializer ? tt.flags & ts.TypeFlags.Undefined || (tt.types ?? []).some((z) => z.flags & ts.TypeFlags.Undefined) : true;
           const elT = x.t.k === 'f64' ? T.num : x.t.el;
-          y = may ? e(`${par(x, P.pri)}.At(${k})`, opt(elT)) : e(`${par(x, P.pri)}[${k}]`, elT);
+          // `list as [A, B]` is a promise nobody keeps: the list may still be empty.
+          const said = pat.parent.initializer && ts.isAsExpression(pat.parent.initializer) && !isValue(elT);
+          y = may || said ? e(`${par(x, P.pri)}.At(${k})`, may ? opt(elT) : elT) : e(`${par(x, P.pri)}[${k}]`, elT);
         } else {
           this.err(pat, 'takes apart ' + this.ty.str(x.t));
           y = e('null', T.obj);
@@ -1578,7 +1586,7 @@ export class Emitter {
       const chain = !!f.questionDotToken || x.chain;
       const fin = (r) => (r && chain ? { ...r, chain: true, maybe: true, t: isValue(r.t) ? opt(r.t) : r.t, int: false } : r);
       if (x.t.k === 'arr' || x.t.k === 'f64' || x.t.k === 'u8' || x.t.k === 'i32') return fin(arrayCall(this, n, x, dot, f.name.text, want));
-      if (x.t.k === 'seq') return fin(arrayCall(this, n, e(`${par(x, P.pri)}${dot}ToList()`, arr(x.t.el), P.pri, { fresh: true }), '.', f.name.text, want));
+      if (x.t.k === 'seq') return fin(arrayCall(this, n, e(`${par(x, P.pri)}${dot}AsList()`, arr(x.t.el), P.pri, { fresh: true }), '.', f.name.text, want));
       if (x.t.k === 'str') return fin(stringCall(this, n, x, dot, f.name.text));
       if (['map', 'set', 'weak'].includes(x.t.k)) return fin(mapCall(this, n, x, dot, f.name.text, want));
       if (x.t.k === 're') {

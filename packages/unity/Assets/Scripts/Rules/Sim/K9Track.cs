@@ -267,7 +267,7 @@ namespace PaidLeave.Sim
                 var d = Suspects.SuspectAt(world, si);
                 if (d.state == "flee" && !d.escaped && dog)
                 {
-                    var last = d.trail?.At(-1);
+                    var last = d.trail?.FromEnd(1);
                     if (last == null || SharedMath.Dist2d(last, d.pos) >= TRAIL_M && d.trail.Count < TRAIL_MAX)
                         d.trail = new List<Vec3>(d.trail ?? new List<Vec3>()) {
                             new Vec3 { x = d.pos.x, y = 0, z = d.pos.z },

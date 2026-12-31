@@ -40,7 +40,7 @@ namespace PaidLeave.Sim
                     var to = new Vec3 { x = d.pos.x + V8.Sin(a) * far, y = 0, z = d.pos.z + V8.Cos(a) * far };
                     if (to.x < b.minX + 3 || to.x > b.maxX - 3 || to.z < b.minZ + 3 || to.z > b.maxZ - 3) continue;
                     var path = Nav.FindPath(level, d.pos, to);
-                    var end = path?.At(-1);
+                    var end = path?.FromEnd(1);
                     if (path == null || end == null || SharedMath.Dist2d(end, to) > 4 || Indoors(end)) continue;
                     double @long = 0;
                     path.ForAll((p, i) => @long += SharedMath.Dist2d(Js.Truthy(i) ? path[(int)(i - 1)] : d.pos, p));

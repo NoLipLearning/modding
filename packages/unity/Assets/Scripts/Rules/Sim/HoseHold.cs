@@ -312,7 +312,7 @@ namespace PaidLeave.Sim
             if (input.fire || h.drag != null) h.on = true;
             else h.on = null;
             o.weapon = 0;
-            var rest = new Shape15(input);
+            var rest = new Shape13(input);
             return Js.Make(new PlayerInput(rest), o1 =>
             {
                 if (h.drag != null) {

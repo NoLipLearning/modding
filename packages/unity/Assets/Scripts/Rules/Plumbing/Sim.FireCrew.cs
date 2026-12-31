@@ -43,7 +43,7 @@ namespace PaidLeave.Sim
         Vec3 IFireManOrFront.pos { get => pos; set => pos = value; }
         double IFireManOrFront.yaw { get => yaw; set => yaw = value; }
         string IFireManOrFront.act { get => act; set => act = value; }
-        List<object> IFireManOrFront.path { get => path.ConvertAll<object>(x3 => x3); set => path = value.ConvertAll(x4 => (Vec3)x4); }
+        List<object> IFireManOrFront.path { get => path?.ConvertAll<object>(x3 => x3); set => path = value?.ConvertAll(x4 => (Vec3)x4); }
         bool IFireManOrFront.gone { get => gone; set => gone = value; }
         Vec3 IWho.pos { get => pos; set => pos = value; }
         double IWho.yaw { get => yaw; set => yaw = value; }
@@ -94,7 +94,7 @@ namespace PaidLeave.Sim
         public object Copy() => new FireManRun(this);
     }
 
-    public sealed partial class FireManAim : Vec3, IVec3OrXZ, ISimEventAtOrVec3OrXZ, IStagePieceOff, INoiseAt, IShape19
+    public sealed partial class FireManAim : Vec3, IVec3OrXZ, ISimEventAtOrVec3OrXZ, IStagePieceOff, INoiseAt, IShape17
     {
         public FireManAim() { }
         public FireManAim(FireManAim o)
@@ -125,8 +125,8 @@ namespace PaidLeave.Sim
         double INoiseAt.x { get => x; set => x = value; }
         double? INoiseAt.y { get => y; set => y = value.Value; }
         double INoiseAt.z { get => z; set => z = value; }
-        double? IShape19.x { get => x; set => x = value.Value; }
-        double? IShape19.z { get => z; set => z = value.Value; }
+        double? IShape17.x { get => x; set => x = value.Value; }
+        double? IShape17.z { get => z; set => z = value.Value; }
     }
 
     public sealed partial class FireManSpin : ICopy
@@ -154,6 +154,7 @@ namespace PaidLeave.Sim
             fire = o.fire;
             at = o.at;
             lane = o.lane;
+            laneKnown = o.laneKnown;
             @base = o.@base;
             men = o.men;
             jets = o.jets;

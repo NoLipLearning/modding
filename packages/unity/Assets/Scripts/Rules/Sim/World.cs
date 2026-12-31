@@ -962,7 +962,7 @@ namespace PaidLeave.Sim
         {
             var o = world.officers.At(0) ?? world.officer;
             var d = world.driver;
-            var parts = new List<object> {
+            var parts = Js.Laid(new List<object> {
                 world.tick,
                 o.pos.x,
                 o.pos.z,
@@ -1014,14 +1014,14 @@ namespace PaidLeave.Sim
                     }
                     : new List<object>()),
                 Js.Spread(world.ems != null
-                    ? new List<object> {
+                    ? Js.Laid(new List<object> {
                         world.ems.phase,
                         world.ems.part,
                         world.ems.patient,
                         world.ems.gurney.pos.x,
                         world.ems.gurney.pos.z,
                         Js.Spread(world.ems.medics.FlatMap(m => new List<object> { m.act, m.pos.x, m.pos.z, m.yaw })),
-                    }
+                    })
                     : new List<object>()),
                 Js.Spread(world.doors.FlatMap(
                     x => x.sticky == true
@@ -1041,7 +1041,7 @@ namespace PaidLeave.Sim
                     ? FireWaysRules.WaysHash(world.fireWays)?.ConvertAll<object>(x5 => x5)
                     : new List<object>()),
                 Js.Spread(world.fireCrew != null
-                    ? new List<object>(world.officers.ConvertAll(
+                    ? Js.Laid(new List<object>(world.officers.ConvertAll(
                         x => x.hose?.load ?? -1
                     ).ConvertAll<object>(x6 => x6)) {
                         Js.Spread((world.fireCrew.loose ?? new List<LooseHose>()).FlatMap(
@@ -1049,7 +1049,7 @@ namespace PaidLeave.Sim
                         ).ConvertAll<object>(x7 => x7)),
                         world.fireCrew.phase,
                         Js.Spread(world.fireCrew.men.FlatMap(m => new List<object> { m.act, m.pos.x, m.pos.z, m.yaw })),
-                    }
+                    })
                     : new List<object>()),
                 d.ragdoll != null ? d.ragdoll.pos[6] : -1,
                 d.ragdoll != null ? d.ragdoll.pos[7] : -1,
@@ -1091,15 +1091,15 @@ namespace PaidLeave.Sim
                     : new List<object>()),
                 Js.Spread(world.swarm != null ? SwarmRules.SwarmHash(world.swarm) : new List<object>()),
                 Js.Spread(world.critters != null
-                    ? new List<object> {
+                    ? Js.Laid(new List<object> {
                         world.critters.rng,
                         world.critters.killed,
                         Js.Spread(world.critters.list.FlatMap(c => new List<object> { c.x, c.z, c.st, c.hp })),
-                    }
+                    })
                     : new List<object>()),
-                world.strips?.Count ?? 0,
+                (double)(world.strips?.Count ?? 0),
                 world.pursuit?.phase ?? "",
-                world.crashes?.Count ?? 0,
+                (double)(world.crashes?.Count ?? 0),
                 Js.Spread((world.roadwork?.bits ?? new List<WorksBit>()).FlatMap(
                     b => Js.Truthy(b.tip) ? new List<double> { b.x, b.z, b.yaw } : new List<double>()
                 ).ConvertAll<object>(x11 => x11)),
@@ -1107,28 +1107,28 @@ namespace PaidLeave.Sim
                     c => c.pit != null ? new List<double> { c.pit.deep, c.pit.pull } : new List<double>()
                 ).ConvertAll<object>(x12 => x12)),
                 Js.Spread(world.mess != null
-                    ? new List<object> {
+                    ? Js.Laid(new List<object> {
                         (double)world.mess.slid.Count,
                         Js.Spread(world.mess.knocked.FlatMap(
                             k => new List<double> { k.x, k.z, k.at }
                         ).ConvertAll<object>(x13 => x13)),
-                    }
+                    })
                     : new List<object>()),
-                world.tries?.Count ?? 0,
+                (double)(world.tries?.Count ?? 0),
                 Js.Spread(world.officers.ConvertAll(
                     x => (x.down != null ? x.down.prog + 1 : 0) + (x.away == true ? 10 : 0)
                 ).ConvertAll<object>(x14 => x14)),
                 Js.Spread(world.officers.ConvertAll(
                     x => $"{Js.Str(x.weapon)}{(x.longGun?.id ?? "")}{Js.Str((object)x.longGun?.mag ?? "")}"
                 ).ConvertAll<object>(x15 => x15)),
-                Js.Spread(world.cars.ConvertAll(c => c.guns?.Count ?? -1).ConvertAll<object>(x16 => x16)),
+                Js.Spread(world.cars.ConvertAll(c => (double)(c.guns?.Count ?? -1)).ConvertAll<object>(x16 => x16)),
                 Js.Spread((world.pieces ?? new Table<PieceState>()).Entries().ConvertAll(
                     pair => $"{pair.Item1}:{pair.Item2.set}"
                 ).ConvertAll<object>(x17 => x17)),
                 Js.Spread(world.officers.ConvertAll(
                     x => x.wound != null ? $"{Js.Str(x.wound.bleed)}:{Js.Str(x.wound.bandage)}" : ""
                 ).ConvertAll<object>(x18 => x18)),
-            }.ConvertAll(v => v is double ? Js.ToFixed((double)v, 4) : (string)v);
+            }).ConvertAll(v => v is double ? Js.ToFixed((double)v, 4) : (string)v);
             var h = 2166136261d;
             foreach (var ch in Js.Chars(parts.Join("|")))
             {

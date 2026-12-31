@@ -257,8 +257,8 @@ namespace PaidLeave.Sim
                 object t = turns.At((p.n + i) % 4);
                 if (!Js.Truthy(t)) continue;
                 var part2 = Js.ListOf<string>(t);
-                var by = part2[0];
-                var to = part2[1];
+                var by = part2.At(0);
+                var to = part2.At(1);
                 if (!Ready(world, by) || DriverPull.IsHeld(world, by) || DriverPull.IsHeld(world, to)) continue;
                 if (p.spots[to] != null && !Ready(world, to)) continue;
                 // Not across the big man's own punch.

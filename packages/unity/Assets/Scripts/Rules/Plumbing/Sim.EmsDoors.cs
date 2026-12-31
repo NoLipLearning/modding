@@ -32,7 +32,7 @@ namespace PaidLeave.Sim
         public object Copy() => new HingeBack(this);
     }
 
-    public sealed partial class StandSpot : XZ, IVec3OrXZ, ISimEventAtOrVec3OrXZ, INoiseAt, IShape19, IStandSpot
+    public sealed partial class StandSpot : XZ, IVec3OrXZ, ISimEventAtOrVec3OrXZ, INoiseAt, IShape17, IStandSpot
     {
         public StandSpot() { }
         public StandSpot(StandSpot o)
@@ -63,14 +63,14 @@ namespace PaidLeave.Sim
         double INoiseAt.x { get => x; set => x = value; }
         double? INoiseAt.y { get => default; set => Js.NoField("StandSpot", "y"); }
         double INoiseAt.z { get => z; set => z = value; }
-        double? IShape19.x { get => x; set => x = value.Value; }
-        double? IShape19.z { get => z; set => z = value.Value; }
+        double? IShape17.x { get => x; set => x = value.Value; }
+        double? IShape17.z { get => z; set => z = value.Value; }
         double IStandSpot.x { get => x; set => x = value; }
         double IStandSpot.z { get => z; set => z = value; }
         double? IStandSpot.turn { get => turn; set => turn = value; }
     }
     [OneOf(typeof(StandSpot))]
-    public interface IStandSpot : ICopy, IVec3OrXZ, ISimEventAtOrVec3OrXZ, INoiseAt, IShape19
+    public interface IStandSpot : ICopy, IVec3OrXZ, ISimEventAtOrVec3OrXZ, INoiseAt, IShape17
     {
         new double x { get; set; }
         new double z { get; set; }

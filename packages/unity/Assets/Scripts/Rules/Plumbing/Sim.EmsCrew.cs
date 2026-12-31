@@ -112,7 +112,7 @@ namespace PaidLeave.Sim
         public object Copy() => new MedicGoalMoved(this);
     }
 
-    public sealed partial class MedicSeat : XZ, IVec3OrXZ, ISimEventAtOrVec3OrXZ, INoiseAt, IStandSpot, IShape19
+    public sealed partial class MedicSeat : XZ, IVec3OrXZ, ISimEventAtOrVec3OrXZ, INoiseAt, IStandSpot, IShape17
     {
         public MedicSeat() { }
         public MedicSeat(MedicSeat o)
@@ -139,8 +139,8 @@ namespace PaidLeave.Sim
         double IStandSpot.x { get => x; set => x = value; }
         double IStandSpot.z { get => z; set => z = value; }
         double? IStandSpot.turn { get => turn; set => turn = value.Value; }
-        double? IShape19.x { get => x; set => x = value.Value; }
-        double? IShape19.z { get => z; set => z = value.Value; }
+        double? IShape17.x { get => x; set => x = value.Value; }
+        double? IShape17.z { get => z; set => z = value.Value; }
     }
 
     public sealed partial class MedicOut : ICopy

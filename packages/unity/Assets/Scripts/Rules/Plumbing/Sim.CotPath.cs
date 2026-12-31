@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 
 namespace PaidLeave.Sim
 {
-    public sealed partial class CotSpot : XZ, IVec3OrXZ, ISimEventAtOrVec3OrXZ, INoiseAt, IShape19
+    public sealed partial class CotSpot : XZ, IVec3OrXZ, ISimEventAtOrVec3OrXZ, INoiseAt, IShape17
     {
         public CotSpot() { }
         public CotSpot(CotSpot o)
@@ -23,8 +23,8 @@ namespace PaidLeave.Sim
         double INoiseAt.x { get => x; set => x = value; }
         double? INoiseAt.y { get => default; set => Js.NoField("CotSpot", "y"); }
         double INoiseAt.z { get => z; set => z = value; }
-        double? IShape19.x { get => x; set => x = value.Value; }
-        double? IShape19.z { get => z; set => z = value.Value; }
+        double? IShape17.x { get => x; set => x = value.Value; }
+        double? IShape17.z { get => z; set => z = value.Value; }
     }
 
     public sealed partial class StandUpWas : ICopy, ISeen, IStandUpWas

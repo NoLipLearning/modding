@@ -16,16 +16,4 @@ namespace PaidLeave.Sim
         }
         public object Copy() => new Catalog(this);
     }
-
-    public sealed partial class Shape6 : ICopy
-    {
-        public Shape6() { }
-        public Shape6(Shape6 o)
-        {
-            if (o == null) return;
-            place = o.place;
-            look = o.look;
-        }
-        public object Copy() => new Shape6(this);
-    }
 }
