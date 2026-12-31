@@ -6,6 +6,8 @@ using static PaidLeave.Replay.FromHud;
 
 namespace PaidLeave.Replay
 {
+    using Pen = PaidLeave.Front.Pen;
+
     public sealed class ClipCardInfo
     {
         /// The call's name ("Traffic stop: expired plates"), and the place and time line from the briefing.

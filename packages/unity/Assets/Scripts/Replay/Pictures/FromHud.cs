@@ -6,6 +6,9 @@ using PaidLeave.Front;
 
 namespace PaidLeave.Replay
 {
+    using Pen = PaidLeave.Front.Pen;
+    using Sheet = PaidLeave.Front.Sheet;
+
     /// What the video's words need of the HUD: parts of hud/draw.ts, hud/scale.ts, audio/captionTime.ts and the page size of
     /// render/renderer.ts, as private copies. When PaidLeave.Front.Draw and Scale are there, this file goes and the video
     /// asks them. Not copied, because only live play uses it: the radio strip, the wheel's tip, the names of speakers.

@@ -7,6 +7,8 @@ using static PaidLeave.Replay.FromHud;
 
 namespace PaidLeave.Replay
 {
+    using Pen = PaidLeave.Front.Pen;
+
     /// Everything the words and marks over the video know of this moment (`OverlayState` in video/overlay.ts).
     public sealed class OverlayState
     {

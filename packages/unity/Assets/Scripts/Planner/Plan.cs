@@ -5,6 +5,9 @@ using PaidLeave.Front;
 
 namespace PaidLeave.Planner
 {
+    using Pen = PaidLeave.Front.Pen;
+    using Sheet = PaidLeave.Front.Sheet;
+
     /// What the plan view shows: metres to pixels and the world spot at the canvas centre.
     public sealed class PlanCam { public double x, z, scale; }
 

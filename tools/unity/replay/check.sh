@@ -4,6 +4,7 @@
 set -eu
 cd "$(dirname "$0")"
 mkdir -p ../../../artifact/replay
+node names.mjs
 dotnet build Check.csproj -c Release --nologo -v q -clp:ErrorsOnly
 bad=0
 if [ $# -gt 0 ]; then parts="$*"; else parts=$(cd parts && ls *.mjs | sed 's/\.mjs$//'); fi

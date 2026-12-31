@@ -7,7 +7,8 @@ import { setRenderTime } from '../../../../packages/client/src/render/timeOfDay.
 import { MAX_CUTS } from '../../../../packages/client/src/render/waterCuts.ts';
 import { LENS_DROPS } from '../../../../packages/client/src/render/lensDrops.ts';
 
-pinned('client/src/render/bodycamPass.ts', 'client/src/render/timeOfDay.ts', 'client/src/render/waterCuts.ts', 'client/src/render/lensDrops.ts', 'client/src/render/style.ts'); // prettier-ignore
+// waterCuts.ts and lensDrops.ts got a door to Unity since; without Unity, as here, they still work the old way.
+pinned('client/src/render/bodycamPass.ts', 'client/src/render/timeOfDay.ts', 'client/src/render/style.ts');
 put('lengths', { kind: 'lengths' }, { MAX_CUTS, LENS_DROPS, LENS_K });
 let clock = 0;
 globalThis.performance.now = () => clock;

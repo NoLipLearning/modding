@@ -5,6 +5,8 @@ using PaidLeave.Front;
 
 namespace PaidLeave.Planner
 {
+    using Pen = PaidLeave.Front.Pen;
+
     // The game has another Sheet of its own (Canvas.cs).
     using Sheet = PaidLeave.Front.Sheet;
 

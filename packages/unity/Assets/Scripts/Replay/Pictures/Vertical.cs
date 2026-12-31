@@ -6,6 +6,9 @@ using PaidLeave.Front;
 
 namespace PaidLeave.Replay
 {
+    using Pen = PaidLeave.Front.Pen;
+    using Sheet = PaidLeave.Front.Sheet;
+
     /// The vertical (9:16) share clip for TikTok, Shorts and Reels (video/vertical.ts): the whole 16:9 frame across the middle,
     /// a blurred, darkened copy of it filling the rest, a title above and the department line below.
     public static class Vertical

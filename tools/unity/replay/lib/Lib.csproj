@@ -12,6 +12,7 @@
   <ItemGroup>
     <Compile Include="$(Scripts)/Front/Pen.cs;$(Scripts)/Front/Js.cs" Exclude="$(Scripts)/**/*Unity.cs" />
     <Compile Include="$(Scripts)/ReplayCamera.cs" />
+    <Compile Include="obj/Names.cs" />
     <Compile Include="$(Scripts)/Replay/**/*.cs;$(Scripts)/Online/**/*.cs;$(Scripts)/Talk/**/*.cs;$(Scripts)/Planner/**/*.cs" Exclude="$(Scripts)/**/*Unity.cs;$(Scripts)/**/*Host.cs" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>
