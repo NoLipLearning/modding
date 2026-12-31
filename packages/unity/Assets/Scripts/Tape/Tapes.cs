@@ -25,7 +25,12 @@ namespace PaidLeave
             public int Waiting;
             public double Next;
             public long Heard;
-            public bool Stops, Bad;
+            public bool Stops;
+            /// Not to be finished, and: nobody wants it.
+            public volatile bool Bad, Gone;
+            /// Nobody has asked for it yet: what there is to say of it waits here.
+            public bool Held;
+            public string News;
             public float[] Some = new float[8192];
             public int Has;
             public Thread By;
@@ -46,7 +51,8 @@ namespace PaidLeave
 
         public bool Can { get { using var f = FilmFile.Make(); return f != null; } }
 
-        public int Start(int fps, int pictureBits, int soundBits, bool sound)
+        public int Start(int fps, int pictureBits, int soundBits, bool sound) => Begin(fps, pictureBits, soundBits, sound).Id;
+        Tape Begin(int fps, int pictureBits, int soundBits, bool sound)
         {
             Directory.CreateDirectory(folder);
             var t = new Tape { Id = ++last };
@@ -54,11 +60,11 @@ namespace PaidLeave
             (f.Wide, f.High, f.Fps, f.Rate, f.PictureBits, f.SoundBits, f.HasSound) = (Wide, High, fps, (int)mixer.Rate, pictureBits, soundBits, sound);
             f.Path = Path.Combine(folder, $"{Process.GetCurrentProcess().Id}-{t.Id}.mp4");
             t.By = new Thread(() => Write(t)) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "Film" };
-            t.Work.Add(f.Begin);
+            t.Work.Add(() => { if (!t.Bad) f.Begin(); });
             t.Ran.Start();
             t.By.Start();
             lock (all) all.Add(t);
-            return t.Id;
+            return t;
         }
 
         void Write(Tape t)
@@ -66,13 +72,15 @@ namespace PaidLeave
             var said = "";
             foreach (var job in t.Work.GetConsumingEnumerable())
             {
-                if (t.Bad) continue;
+                // (Also those of a film that went wrong: a picture has to be given back.)
                 try { job(); } catch (Exception e) { (t.Bad, said) = (true, e.Message); }
             }
             var size = 0L;
             try { if (!t.Bad) { t.File.Finish(); size = new FileInfo(t.File.Path).Length; } } catch (Exception e) { said = e.Message; }
             try { t.File.Dispose(); } catch (Exception e) { said += e.Message; }
-            news.Enqueue(JsonConvert.SerializeObject(new { id = t.Id, path = t.File.Path, size, why = said }));
+            if (t.Gone) Forget(t.File.Path);
+            var tell = JsonConvert.SerializeObject(new { id = t.Id, path = t.File.Path, size, seconds = Math.Round(t.Ran.Elapsed.TotalSeconds, 1), why = said });
+            lock (t) if (t.Held) t.News = tell; else if (!t.Gone) news.Enqueue(tell);
         }
 
         public bool Going { get { lock (all) return all.Count > 0 || Clipping; } }
@@ -85,7 +93,7 @@ namespace PaidLeave
             var t = Find(id);
             if (t == null) return;
             lock (all) all.Remove(t);
-            lock (t) { t.Stops = true; Pour(t); t.Work.CompleteAdding(); }
+            lock (t) { t.Stops = true; t.Ran.Stop(); Pour(t); t.Work.CompleteAdding(); }
         }
         /// A film that is ready, as JSON, or null. Size 0: it went wrong.
         public string Take() => news.TryDequeue(out var s) ? s : null;
@@ -94,6 +102,7 @@ namespace PaidLeave
         /// Does anybody want a picture now? Asked once for every picture of the game; the answer to give with it, or null.
         public object Wants()
         {
+            Turn();
             List<(Tape, double)> who = null;
             lock (all)
                 foreach (var t in all)
@@ -119,7 +128,7 @@ namespace PaidLeave
                         Interlocked.Increment(ref t.Waiting);
                         t.Work.Add(() =>
                         {
-                            try { t.File.Picture(bgra, at); }
+                            try { if (!t.Bad) t.File.Picture(bgra, at); }
                             finally { Interlocked.Decrement(ref t.Waiting); if (Interlocked.Decrement(ref left) == 0) spare.Add(bgra); }
                         });
                     }
@@ -145,7 +154,7 @@ namespace PaidLeave
         {
             if (t.Has == 0) return;
             var (some, n, at) = (t.Some, t.Has / 2, t.Heard / mixer.Rate);
-            t.Work.Add(() => t.File.Sound(some, n, at));
+            t.Work.Add(() => { if (!t.Bad) t.File.Sound(some, n, at); });
             t.Heard += n;
             (t.Some, t.Has) = (new float[8192], 0);
         }
