@@ -6,7 +6,7 @@ using PaidLeave.Front;
 /// The review and the shift report (parts/review.mjs).
 static class ReviewPart
 {
-    static void Say(string s) => UiPlay.Log.Add(s);
+    static void Say(string s) => PressPlay.Log.Add(s);
     static SaveData.Gain Gain(Json g) => g == null ? null : new SaveData.Gain
     {
         Xp = g["xp"].Number, Total = g["total"].Number, From = (int)g["from"].Number, To = (int)g["to"].Number,
@@ -53,7 +53,7 @@ static class ReviewPart
     public static string Run(string text)
     {
         (NewsUi.CardSlam, NewsUi.CardStamp) = (() => Say("slam"), () => Say("stamp"));
-        return UiPlay.Run(text, _ => { }, new Dictionary<string, Action<IReadOnlyList<Json>>>
+        return PressPlay.Run(text, _ => { }, new Dictionary<string, Action<IReadOnlyList<Json>>>
         {
             ["review"] = a => Review(a[0], a[1]),
             ["report"] = a => Report(a[0], a[1]),

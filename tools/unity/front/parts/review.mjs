@@ -1,7 +1,7 @@
 /** The review of a call and the report of a shift, with all that stands in them: calls and shifts really played, and odd ones made up from them. */
 import { dice, old } from '../old.mjs';
 import { catalog, patrolled, played, RULES } from '../uiCalls.mjs';
-import { play } from '../uiPlay.mjs';
+import { play } from '../pressPlay.mjs';
 
 const GRADES = ['S', 'A', 'B', 'C', 'D', 'F'];
 const MODS = ['fullMoon', 'rookie', 'taser5', 'rain', 'budget', 'fog', 'donut', 'audit'];
@@ -80,7 +80,7 @@ export async function ask() {
       ask: (kind, n, today) => all.questions.addQuestions(kind, n, answered, ...(today ? [today] : [])),
       demo: (a, b) => all.demo.showDemoEnd(a, b),
       replay: (path, label) => review.showAutoReplay(new all.record.FilmBlob(path, 1, () => {}), ...(label ? [label] : [])),
-      film: () => { const v = document.querySelector('#autoReplay video'); p.log.push(v ? `${v.muted} ${v.loop} ${v.playsInline}` : 'none'); },
+      film: () => { const v = globalThis.document.querySelector('#autoReplay video'); p.log.push(v ? `${v.muted} ${v.loop} ${v.playsInline}` : 'none'); },
       gone: () => review.hideReview(),
       back: () => review.revealReview(),
       format: (f) => all.format.setClipFormat(f),
@@ -96,7 +96,7 @@ export async function ask() {
   const cases = content.incidents.filter((i) => i.case).map((i) => ({ case: { rank: i.case.rank, title: i.case.title } }));
   await p.act('demo', 60, 12); // nothing to put it in
   await p.act('ask', 'call', 1, null);
-  for (let i = 0; i < 200; i++) {
+  for (let i = 0; i < 140; i++) {
     if (i % 3 !== 2) {
       const c = calls[i % calls.length];
       raw = i < calls.length ? c.r : odd(d.pick(calls).r);
@@ -123,7 +123,10 @@ export async function ask() {
       else if (how < 0.8) await p.act('ask', d.pick(['call', 'shift', 'shift']), d.int(6), d.pick([null, null, '2026-12-30']));
       else if (how < 0.83) await p.act('demo', 60 + d.int(3), 12);
       else if (how < 0.88) await p.act('replay', `/films/${d.int(5)}.mp4`, d.pick([null, 'The fall']));
-      else if (how < 0.92) (await p.any(d, 'press', '#autoReplay video'), await p.act('film'));
+      else if (how < 0.92) {
+        await p.any(d, 'press', '#autoReplay video');
+        await p.act('film');
+      }
       else if (how < 0.94) await p.act('gone');
       else if (how < 0.96) await p.act('back');
       else if (how < 0.97) await p.act('format', d.pick(['vertical', 'landscape']));

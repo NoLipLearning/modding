@@ -8,7 +8,7 @@ static class VideoControlsPart
 {
     sealed class Heard : IVideoActions
     {
-        static void Say(string s) => UiPlay.Log.Add(s);
+        static void Say(string s) => PressPlay.Log.Add(s);
         public void TogglePlay() => Say("togglePlay");
         public void Back() => Say("back");
         public void Next() => Say("next");
@@ -26,7 +26,7 @@ static class VideoControlsPart
     public static string Run(string text)
     {
         VideoControlsUi ui = null;
-        return UiPlay.Run(text, _ => ui = new VideoControlsUi(new Heard()), new Dictionary<string, Action<IReadOnlyList<Json>>>
+        return PressPlay.Run(text, _ => ui = new VideoControlsUi(new Heard()), new Dictionary<string, Action<IReadOnlyList<Json>>>
         {
             ["timeline"] = a => ui.SetTimeline(a[0].Number, a[1].Items, a[2].Items),
             ["marks"] = a => ui.SetMarks(Maybe(a[0]), Maybe(a[1])),

@@ -1,10 +1,10 @@
 /**
  * The co-op screen: hosting, joining, the lobby, its rows and its mic test, whether the server is up, and hosting on this
- * network; then the pings, the connection box of the pause screen and the line in the picture. Two pages: a computer that can
- * run the server itself is another one than a computer that cannot, but the panel is bound once, so the second is a second panel.
+ * network; then the pings, the connection box of the pause screen and the line in the picture. A computer that cannot run the
+ * server itself comes first; then a second panel is put on the same page for one that can, and both hear every press.
  */
 import { dice, old } from '../old.mjs';
-import { play } from '../uiPlay.mjs';
+import { play } from '../pressPlay.mjs';
 
 const NAMES = ['Sam', 'Officer Long Name', '<b>Kim</b>', 'Zoë “Z” O’Neil', '', 'Bo'];
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -127,11 +127,11 @@ export async function ask() {
     const players = people();
     return { status: d.pick(['idle', 'connecting', 'lobby', 'lobby', 'playing', 'ended']), code: room(), id: d.pick(['a', 'b', 'c']), players, isHost: yes(0.5), canStepIn: yes(0.2), pings: Object.fromEntries(players.filter(() => yes(0.7)).map((q) => [q.id, d.next() * 320])) }; // prettier-ignore
   };
-  async function round(n) {
+  async function round(n, patient) {
     for (let i = 0; i < n; i++) {
       const how = d.next();
       if (how < 0.12) await p.act('room', someRoom(), yes(0.5));
-      else if (how < 0.35) await p.any(d, 'press', '[data-screen="coop"] button');
+      else if (how < 0.35) await p.any(d, 'press', '[data-screen="coop"] button:not(#micTestBtn)');
       else if (how < 0.4) await p.any(d, 'press', d.pick(['#joinBtn', '#hostBtn', '#lanHostBtn', '#copyLink', '.mute']));
       else if (how < 0.46) await p.any(d, 'set', '#joinCode', typed());
       else if (how < 0.5) await p.any(d, 'set', '#coopName', d.pick([...NAMES, 'a very very long name', '  ', 'fifteen chars..😀']));
@@ -139,7 +139,11 @@ export async function ask() {
       else if (how < 0.57) {
         await p.act('focus', '#joinCode', 0);
         await p.act('key', d.pick(['Enter', 'KeyA']), d.pick(['Enter', 'a']), false);
-      } else if (how < 0.64) await p.any(d, 'press', '#micTestBtn');
+      } else if (how < 0.64) {
+        await p.any(d, 'press', '#micTestBtn');
+        // Who presses again before there is an answer has the microphone twice; most people wait.
+        if (patient || yes(0.5)) await p.act('mic', yes(0.8) ? 'on' : 'denied');
+      }
       else if (how < 0.69) await p.act('mic', d.pick(['on', 'on', 'on', 'denied', 'none', 'asking']));
       else if (how < 0.75) await p.act('hear', d.pick([0, 0.01, 0.031, 0.05, 0.3, -0.6, 1]));
       else if (how < 0.8) await p.act('answer', d.pick(['ok', 'no', 'fail', 'fail']));
@@ -152,17 +156,16 @@ export async function ask() {
     }
   }
   await p.act('panel', false);
-  await round(700);
+  await round(700, true);
   await p.act('game', 'https://play.example.com/');
   await round(150);
   await p.act('panel', true);
   await round(500);
 
   for (const url of ['ws://localhost:8787/ws', 'wss://a.b/ws', 'wss://a.b:99/ws/', 'ws://1.2.3.4', 'wss://a.b/x/ws?server=1', 'wss://a.b/wsx']) await p.act('health', url); // prettier-ignore
-  await p.act('online', 'wss://a.b/ws', 700, 4);
-  await p.act('online', 'ws://c.d/ws', 5000, null);
-  for (let i = 0; i < 60; i++) {
-    await p.act(d.pick(['answer']), d.pick(['ok', 'no', 'fail', 'fail', 'no']));
+  for (const [every, tries] of [[700, 4], [5000, null], [300, 9], [5000, 18]]) await p.act('online', 'wss://a.b/ws', every, tries); // prettier-ignore
+  for (let i = 0; i < 90; i++) {
+    await p.act('answer', d.pick(['ok', 'no', 'no', 'no', 'fail', 'fail', 'fail']));
     await p.act('ring', d.pick([16, 700, 1000, 9000]));
     if (yes(0.3)) await p.any(d, 'press', '#more button');
   }

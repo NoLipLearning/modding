@@ -1,6 +1,6 @@
 /**
  * Plays a menu the way a player does, for parts of check.mjs: presses, fields, keys, time. Every step is written down for
- * UiPlay.cs, which does the same to the C# page, and after each one both tell what they were asked to watch.
+ * PressPlay.cs, which does the same to the C# page, and after each one both tell what they were asked to watch.
  */
 import { pageData, told } from './old.mjs';
 
@@ -50,7 +50,7 @@ export function play(old, { watch, own = {}, day = Date.UTC(2026, 11, 31, 22, 30
       else if (how === 'key') g.document.activeElement.tell('keydown', { code: a[0], key: a[1], shiftKey: a[2], repeat: false }); // prettier-ignore
       else if (how === 'ring') web.ring((now += a[0]) / 1000);
       else if (how === 'deaf') deaf = a[0];
-      else if (how === 'store') a[1] === null ? localStorage.removeItem(a[0]) : localStorage.setItem(a[0], a[1]);
+      else if (how === 'store') g.localStorage[a[1] === null ? 'removeItem' : 'setItem'](...a);
       else await own[how](...a);
     } catch (e) {
       throw new Error(`step ${steps.length} ${JSON.stringify(steps.at(-1)).slice(0, 300)}`, { cause: e });
@@ -62,7 +62,7 @@ export function play(old, { watch, own = {}, day = Date.UTC(2026, 11, 31, 22, 30
       if (is !== was.get(sel)) saw[sel] = JSON.parse(is);
       was.set(sel, is);
     }
-    const kept = JSON.stringify(localStorage.all());
+    const kept = JSON.stringify(g.localStorage.all());
     if (kept !== was.get('')) saw.kept = JSON.parse(kept);
     was.set('', kept);
     seen.push(saw);

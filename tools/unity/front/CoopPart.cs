@@ -6,7 +6,7 @@ using PaidLeave.Front;
 /// The co-op screen and what belongs to it (parts/coop.mjs).
 static class CoopPart
 {
-    static void Say(params object[] all) => UiPlay.Log.Add(string.Join(" ", all.Select(a => a is bool b ? Js.Str(b) : a is double d ? Js.Str(d) : (string)a)));
+    static void Say(params object[] all) => PressPlay.Log.Add(string.Join(" ", all.Select(a => a is bool b ? Js.Str(b) : a is double d ? Js.Str(d) : (string)a)));
     static List<(string id, string name)> People(Json j) => j.Items.Select(p => (p["id"].Text, p["name"].Text)).ToList();
 
     sealed class Room : ICoop
@@ -124,7 +124,7 @@ static class CoopPart
         var server = new Server();
         CoopPanelUi panel = null;
         El box = null;
-        return UiPlay.Run(text, _ =>
+        return PressPlay.Run(text, _ =>
         {
             box = Doc.El("div");
             box.Id = "more";

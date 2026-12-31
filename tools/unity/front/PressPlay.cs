@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using PaidLeave.Front;
 
-/// Does to the C# page what uiPlay.mjs did to the old one, and tells the same things after every step.
-static class UiPlay
+/// Does to the C# page what pressPlay.mjs did to the old one, and tells the same things after every step.
+static class PressPlay
 {
     /// What was called, since the last step.
     public static readonly List<string> Log = new List<string>();

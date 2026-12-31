@@ -1,7 +1,7 @@
 /** Calls and shifts really played, by the bot that plays every call before a change goes in: for the parts that show how one went. */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, URL } from 'node:url';
 
 // Asked now: the old page has an address of its own kind.
 const content = fileURLToPath(new URL('../../../content', import.meta.url));

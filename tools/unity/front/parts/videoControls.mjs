@@ -1,6 +1,6 @@
 /** The buttons under the incident video: timelines, marks, cameras, and everything on them pressed, dragged and hovered. */
 import { dice, old } from '../old.mjs';
-import { play } from '../uiPlay.mjs';
+import { play } from '../pressPlay.mjs';
 
 const KINDS = ['command', 'reveal', 'shot', 'force', 'aid', 'camOff'];
 const VIEWS = [[], [{ id: '0', label: 'Sam' }, { id: '1', label: 'Unit 2' }], [{ id: 'auto', label: 'Best view' }, { id: 'body', label: 'Bodycam' }, { id: 'dash', label: 'Dashcam' }], [{ id: 'body', label: 'Bodycam' }]]; // prettier-ignore
