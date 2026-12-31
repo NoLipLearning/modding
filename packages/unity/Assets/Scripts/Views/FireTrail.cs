@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
+using PaidLeave.Sim;
 using PaidLeave.Three;
 using PaidLeave.Town;
 using static PaidLeave.Town.Style;
 
 namespace PaidLeave.Views
 {
+    using Js = PaidLeave.Town.Js;
+
     /// A line of fire running along the ground: the same fat balls of flame as every other fire, low and close
     /// together, and the black line they leave behind.
     public sealed class FireTrail

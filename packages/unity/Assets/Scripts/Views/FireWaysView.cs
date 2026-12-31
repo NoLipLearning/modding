@@ -8,6 +8,7 @@ using static PaidLeave.Town.Style;
 
 namespace PaidLeave.Views
 {
+    using Js = PaidLeave.Town.Js;
     using Side = PaidLeave.Three.Side;
     using Loose = PaidLeave.Sim.Loose;
 
