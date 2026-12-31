@@ -92,3 +92,37 @@ test('the same for the one who is run over', async () => {
   expect(own.filter((a) => a.startsWith('throw'))).toHaveLength(1);
   expect(own).toEqual(seen);
 });
+
+// Eric: physical things work on every kind of character. Only suspects fell the new way when nothing but a car had hit them.
+test('an officer who goes down without a car', async () => {
+  const thrown: number[] = [];
+  const quiet = () => {};
+  vi.stubGlobal('hosts', {
+    falls: {},
+    limp: {
+      Room: quiet, Thing: quiet, Again: quiet, Gun: quiet, Hit: quiet, Put: quiet, Things: quiet, Fall: quiet, Want: quiet,
+      Free: quiet, Follow: quiet, Step: quiet, Shape: quiet, Cars: quiet, Body: (_: number, to: Float32Array) => void to.fill(50),
+      Throw: (who: number) => void thrown.push(who),
+    },
+  }); // prettier-ignore
+  const { bodies, limpOf } = await import('../bridge/limp');
+  const { elsewhere } = await import('../../client/src/render/elsewhere');
+  const { officerFalls } = await import('../../sim/src/officerDown');
+  const incident = { ...IncidentSchema.parse(incidentJson), scenes: undefined };
+  const w = createWorld(loadLevel(levelJson), incident, { seed: 2, driverMode: 'comply' });
+  addOfficer(w, 'B');
+  bodies(() => w);
+  const eye = new PerspectiveCamera();
+  let ours = 0;
+  for (let n = 0; n < 60; n++) {
+    if (n < 10) Object.assign(w.officers[1]!.pos, SPOT);
+    if (n === 10) officerFalls(w, w.officers[1]!, { ...SPOT, x: SPOT.x - 3 }, 3);
+    step(w, emptyInput(w));
+    const f = w.frames.at(-1)!;
+    elsewhere.picture?.(f, eye);
+    const r = limpOf(w, f, 'officer:1');
+    if (r && elsewhere.limp!('officer:1', f, r)) ours++;
+  }
+  expect(thrown).toHaveLength(1);
+  expect(ours).toBeGreaterThan(20);
+});
