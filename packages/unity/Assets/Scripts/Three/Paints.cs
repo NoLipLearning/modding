@@ -62,6 +62,8 @@ namespace PaidLeave.Three
         public Blending blending = Blending.Normal;
         public bool transparent, vertexColors, flatShading, depthWrite = true, depthTest = true, colorWrite = true, fog = true, toneMapped = true, visible = true, wireframe, sizeAttenuation = true;
         public bool polygonOffset;
+        /// Painted over whatever is there, however near that is.
+        public bool overAll;
         public double polygonOffsetFactor, polygonOffsetUnits;
         /// Each dot of the screen is painted once, however many of these lie over each other.
         public bool stencilWrite;
