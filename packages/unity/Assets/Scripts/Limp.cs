@@ -33,6 +33,8 @@ namespace PaidLeave
             public bool led;
             /// Hit by a car: no knee to give way, and the rules' body goes too fast to be followed without knowing how fast.
             public bool thrown;
+            /// Tased: every muscle is locked, and shakes.
+            public bool stiff;
             public Vector3[] want, wantV;
             public GameObject all;
         }
@@ -421,6 +423,12 @@ namespace PaidLeave
             made = Math.Max(made, (Stopwatch.GetTimestamp() - from) * 1000d / Stopwatch.Frequency);
         }
 
+        /// After `Throw`: the current is still on. He goes over like a plank, and what sticks out of him hits the ground by itself.
+        public void Shock(int who)
+        {
+            if (bodies.TryGetValue(who, out var m)) m.stiff = true;
+        }
+
         // ---- Cars he can land on ----
 
         sealed class Car { public Rigidbody body; public Vector3 to; public Quaternion turn; public bool here; }
@@ -658,9 +666,13 @@ namespace PaidLeave
         {
             m.t += Tick;
             var own = 1 - m.hold;
-            Turn(m.chest, m.chest.start, 6 * own);
-            Turn(m.head, m.head.start, 6 * own);
-            for (var s = 0; s < 2; s++)
+            if (m.stiff) Shake(m);
+            else
+            {
+                Turn(m.chest, m.chest.start, 6 * own);
+                Turn(m.head, m.head.start, 6 * own);
+            }
+            for (var s = 0; s < 2 && !m.stiff; s++)
             {
                 Turn(m.fore[s], m.fore[s].start, 2.5f * own);
                 Turn(m.thigh[s], m.thigh[s].start, 2.5f * own);
@@ -676,6 +688,22 @@ namespace PaidLeave
                 var e = m.want[i] - m.wantV[i] * ((left - 1) * Tick) - here;
                 var a = Vector3.ClampMagnitude(e * (110 + 190 * m.hold) + (m.wantV[i] - b.body.GetPointVelocity(here)) * (13 + 11 * m.hold), 60 + 140 * m.hold) * pull;
                 b.body.AddForceAtPosition(a * b.body.mass / Shares(m, b), here);
+            }
+        }
+
+        /// Locked in the shape he had, and shivering around it: only turning, so that it never lifts him.
+        static void Shake(Man m)
+        {
+            var n = 0;
+            foreach (var b in m.bones)
+            {
+                n++;
+                if (b.on == null) continue;
+                var core = b == m.chest;
+                Turn(b, b.start, core || Array.IndexOf(m.thigh, b) >= 0 ? 30 : 17);
+                var w = 2 * Mathf.PI * (10 + n * 3 % 5 * 0.7f);
+                var hard = core ? 40 : b == m.head ? 90 : 160;
+                b.body.AddTorque(b.on.body.rotation * new Vector3(Mathf.Sin(w * m.t + n * 2.4f), 0, Mathf.Sin(w * m.t + n * 4.1f)) * hard, ForceMode.Acceleration);
             }
         }
 

@@ -1,11 +1,11 @@
 /* global game, how */
-// A suspect goes down, seen from the side: tased, shot in the chest or punched. Or somebody walks past, to watch the feet. To film
-// once as it is and once with --old-tasers, --old-falls or --old-stride. `how` goes in front: { what: 'taser', 'shot', 'fist' or 'walk' }.
+// A suspect goes down, seen from the side: tased, shot in the chest, punched or taken down. Or somebody walks past, to watch the feet. To film
+// once as it is and once with --old-tasers, --old-falls or --old-stride. `how` goes in front: { what: 'taser', 'shot', 'fist', 'down' or 'walk' }.
 (() => {
   const host = () => game.test.app().host;
   const w = () => host().world();
   const walk = how.what === 'walk';
-  const tool = { taser: 2, shot: 1, fist: 0 }[how.what];
+  const tool = { taser: 2, shot: 1, fist: 0, down: 0 }[how.what];
   let start = -1;
   let begun = -1;
   let mark = -1;
@@ -43,7 +43,7 @@
     aside();
     const [o, d] = [w().officer, w().driver];
     if (!walk) {
-      const far = how.what === 'fist' ? 0.9 : 3;
+      const far = { fist: 0.9, down: 1.2 }[how.what] ?? 3;
       o.weapon = tool;
       if (t < 2) {
         Object.assign(d.pos, { x: o.pos.x, y: 0, z: o.pos.z - far });
@@ -54,11 +54,11 @@
       const again = how.what === 'taser' ? since < 0.1 : since < 3 && since % 0.4 < 0.1;
       game.test.press({
         yaw: Math.atan2(-dx, -dz),
-        pitch: -Math.atan2(how.what === 'fist' ? 0 : 0.35, Math.hypot(dx, dz)),
-        fire: since >= 0 && again && !d.ragdoll,
+        pitch: -Math.atan2(['fist', 'down'].includes(how.what) ? 0 : 0.35, Math.hypot(dx, dz)),
+        [how.what === 'down' ? 'interact' : 'fire']: since >= 0 && again && !d.ragdoll,
       });
     }
-    if (t > (walk ? 7 : 8)) return (hash = !hash) ? `HASH ${game.hash()}` : 'done';
+    if (t > (walk ? 7 : 8)) return hash ? 'done' : ((hash = true), `HASH ${game.hash()}`);
     const m = Math.floor(t * 2);
     if (m === mark) return '';
     mark = m;
