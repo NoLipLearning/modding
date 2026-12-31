@@ -34,6 +34,9 @@ export function writeOthers(to) {
   const types = [...names].filter((n) => !taken.has(n)).map((n) => `    class ${n} { }`);
   const inner = [...spaces].map((s) => `namespace ${s} { class NamesOnly { } }`);
   mkdirSync(join(to, 'obj'), { recursive: true });
-  writeFileSync(join(to, 'obj/Others.cs'), `namespace PaidLeave\n{\n${types.join('\n')}\n}\n${inner.join('\n')}\n`);
+  writeFileSync(
+    join(to, 'obj/Others.cs'),
+    `namespace PaidLeave\n{\n${types.join('\n')}\n}\n${inner.join('\n')}\n`,
+  );
   return types.length;
 }
