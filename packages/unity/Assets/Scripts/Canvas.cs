@@ -16,6 +16,8 @@ namespace PaidLeave
         static readonly System.Collections.Concurrent.ConcurrentDictionary<int, Painter> all = new();
 
         public Texture2D picture;
+        /// The words its orders speak of by number, if they are not `Words`.
+        public volatile string[] book;
         readonly bool flip;
         readonly List<double[]> waiting = new();
         readonly Painter painter = new();
@@ -54,7 +56,7 @@ namespace PaidLeave
             if (waiting.Count == 0) return false;
             var todo = waiting.ToArray();
             waiting.Clear();
-            var words = Words;
+            var words = book ?? Words;
             busy = Task.Run(() => { foreach (var o in todo) painter.Run(o, words); return Read(); });
             return !now || Turn(true);
         }

@@ -73,6 +73,7 @@ namespace PaidLeave.Three
         static int made;
         public readonly int id = ++made;
         public string name = "";
+        internal object drawer;
         public Index index;
         public Attributes attributes = new Attributes();
         public List<Part> groups = new List<Part>();

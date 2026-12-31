@@ -58,7 +58,10 @@
         fire: since >= 0 && again && !d.ragdoll,
       });
     }
-    if (t > (walk ? 7 : 8)) return (hash = !hash) ? `HASH ${game.hash()}` : 'done';
+    if (t > (walk ? 7 : 8)) {
+      hash = !hash;
+      return hash ? `HASH ${game.hash()}` : 'done';
+    }
     const m = Math.floor(t * 2);
     if (m === mark) return '';
     mark = m;

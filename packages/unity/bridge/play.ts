@@ -12,6 +12,10 @@ import { lipsDone, useWorkers } from './page';
 import * as stage from './stage';
 import { springs } from './cars';
 import { vehicles } from './vehicles';
+import { weigh } from './balance';
+import { hold } from './grip';
+import { tug } from './tug';
+import { startFaces } from './faceMotion';
 import type * as THREE from 'three';
 import {
   createWorld,
@@ -45,6 +49,10 @@ const learned = new Map<string, number>();
 
 vehicles();
 springs(() => play?.world ?? null);
+hold(() => play?.world ?? null);
+weigh(() => play?.world ?? null);
+tug(() => play?.world ?? null);
+startFaces(() => views?.people() ?? []);
 
 /** The browser's painter of 3D pictures has nothing to do here: Unity draws. It only keeps what play.ts asked for. */
 export const renderer = {
