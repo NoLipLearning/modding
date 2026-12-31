@@ -168,6 +168,9 @@ namespace PaidLeave
                     case 5: for (var many = (int)picture[i++]; many > 0; many--, i += Billows.HazeNumbers) billows.Lie(picture.AsSpan(i, Billows.HazeNumbers)); break;
                     case 6: place.Rain(picture[i++]); break;
                     case 7: billows.SeenGobs(); break;
+                    // A fire that runs along the ground, and burning hats, tyres and embers: the time, how many numbers, then they.
+                    case 8: { var l = (int)picture[i + 1]; billows.Trail(picture[i], picture.AsSpan(i + 2, l)); i += 2 + l; break; }
+                    case 9: { var l = (int)picture[i + 1]; billows.Licks(picture[i], picture.AsSpan(i + 2, l)); i += 2 + l; break; }
                     default: return;
                 }
         }
