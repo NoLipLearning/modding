@@ -1,3 +1,4 @@
+/* global MutationObserver, setInterval, setTimeout */
 /** The page itself: everything of index.html in both, and what happens when things in it are pressed, changed and moved about. */
 import { dice, old, pageData, told } from '../old.mjs';
 
@@ -12,7 +13,7 @@ export async function ask() {
     for (const t of ['click', 'input', 'change', 'focus', 'blur']) e.addEventListener(t, () => heard.push(`${t} ${i}`));
   });
   let n = 0;
-  all[5].attrs; // the watch below tells once for all changes at a time
+  void all[5].attrs; // the watch below tells once for all changes at a time
   new MutationObserver(() => heard.push('watch')).observe(all[5], { attributes: true, attributeFilter: ['class'] });
   setInterval(() => heard.push(`every ${++n}`), 300);
   setTimeout(() => heard.push('once'), 700);

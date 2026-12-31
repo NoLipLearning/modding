@@ -1,3 +1,4 @@
+/* global URL */
 /**
  * The C# front end (packages/unity/Assets/Scripts/Front) beside the browser game's own files. Every part makes its questions,
  * answers them with the TypeScript, has the C# answer the same ones, and compares to the last letter.
@@ -55,7 +56,7 @@ async function one(name) {
   const { text, want, check } = await part.ask();
   const [i, o] = [join(to, `${name}.in`), join(to, `${name}.out`)];
   writeFileSync(i, text);
-  let said = '';
+  let said;
   try {
     said = (await run('dotnet', [join(here, 'bin/Release/net8.0/Front.dll'), name, i, o], { maxBuffer: 1e8 })).stdout; // prettier-ignore
   } catch (e) {
