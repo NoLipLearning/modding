@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
+using PaidLeave.Sim;
 using PaidLeave.Three;
 
 namespace PaidLeave.Town
 {
     using Side = PaidLeave.Three.Side;
-
+    using Filter = PaidLeave.Three.Filter;
     /// A shift modifier's night: colours and gains applied on top of a level's own (and the chunky
     /// style's) lighting. Same lights, different numbers, so no new shader programs.
     public sealed class NightLook

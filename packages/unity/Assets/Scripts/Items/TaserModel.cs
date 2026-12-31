@@ -5,6 +5,8 @@ using static PaidLeave.Town.WeaponModels;
 
 namespace PaidLeave.Items
 {
+    using Line = PaidLeave.Three.Line;
+    using Filter = PaidLeave.Three.Filter;
     /// What the taser in the hand is doing, from the rules.
     public struct TaserState
     {

@@ -9,7 +9,7 @@ namespace PaidLeave.Three
     public enum Filter { Nearest, Linear, LinearMipmapLinear }
 
     /// What a picture is made from: drawing orders, or plain dots.
-    public sealed class Source { public Page canvas; public byte[] data; public int width, height, version; }
+    public sealed class Source { public Page canvas; public byte[] data; public int width, height, version; internal object drawer; }
 
     public class Texture
     {
@@ -73,12 +73,14 @@ namespace PaidLeave.Three
         /// corner's glow, plus so much of the corner's colour, of its plain colour, and of the corner's glow.
         public double[] self;
         public Dictionary<string, object> userData = new Dictionary<string, object>();
+        internal object drawer;
         public bool needsUpdate { set { } }
         public void Dispose() { }
         public Material Clone()
         {
             var m = (Material)MemberwiseClone();
             m.id = ++made;
+            m.drawer = null;
             m.userData = new Dictionary<string, object>(userData);
             m.color = color?.Clone();
             m.emissive = emissive?.Clone();
@@ -91,6 +93,6 @@ namespace PaidLeave.Three
     public class MeshBasicMaterial : Material { public MeshBasicMaterial() { color = new Color(); } }
     public class LineBasicMaterial : Material { public LineBasicMaterial() { color = new Color(); } }
     public class PointsMaterial : Material { public PointsMaterial() { color = new Color(); size = 1; } }
-    /// The sky (`sky.ts`): its numbers and colours by name.
-    public class ShaderMaterial : Material { public readonly Dictionary<string, object> uniforms = new Dictionary<string, object>(); }
+    /// The sky (`sky.ts`), dye smoke and the glow under a fire: their numbers and colours by name. No fog on these unless they ask for it.
+    public class ShaderMaterial : Material { public readonly Dictionary<string, object> uniforms = new Dictionary<string, object>(); public ShaderMaterial() { fog = false; } }
 }

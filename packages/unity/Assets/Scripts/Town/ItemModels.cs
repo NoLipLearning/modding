@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using PaidLeave.Sim;
 using PaidLeave.Three;
+using Shape = PaidLeave.Three.Shape;
 using static PaidLeave.Town.ItemModels;
 using static PaidLeave.Town.Style;
 using static PaidLeave.Town.WeaponModels;

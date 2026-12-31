@@ -18,12 +18,14 @@ namespace PaidLeave.Three
         public bool matrixAutoUpdate = true, matrixWorldAutoUpdate = true, matrixWorldNeedsUpdate;
         public bool visible = true, castShadow, receiveShadow, frustumCulled = true;
         public double renderOrder;
-        /// This and everything under it neither moves nor changes, until `changed` is raised.
-        public bool still;
-        public int changed;
         public readonly Dictionary<string, object> userData = new Dictionary<string, object>();
         /// Called just before this is drawn.
         public Action onBeforeRender;
+        /// This and everything under it neither moves nor changes until `changed` goes up; it is then not even looked at.
+        public bool still;
+        public int changed;
+        /// What Core/SceneList.cs knows about it from the picture before.
+        internal object drawer;
 
         public Object3D()
         {
@@ -149,12 +151,12 @@ namespace PaidLeave.Three
 
     public class InstancedMesh : Mesh
     {
-        public double count;
+        public int count;
         public readonly BufferAttribute instanceMatrix;
         public BufferAttribute instanceColor;
         public InstancedMesh(BufferGeometry geometry, Material material, double count) : base(geometry, material)
         {
-            this.count = Math.Floor(count);
+            this.count = (int)count;
             instanceMatrix = new BufferAttribute(new float[(int)count * 16], 16);
             var same = new Matrix4();
             for (var i = 0; i < this.count; i++) SetMatrixAt(i, same);

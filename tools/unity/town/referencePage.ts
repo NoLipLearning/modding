@@ -17,6 +17,8 @@ type Out = { floats(list: ArrayLike<number>): [number, number] };
 
 /** Same dice on both sides, thrown again from the start for every scene. */
 let dice = 1;
+// The loader of the street props asks for it (web.ts has the same for the game).
+(globalThis as Any).AbortSignal ??= { any: () => ({}) };
 Math.random = () => {
   dice = (dice + 0x6d2b79f5) | 0;
   let t = Math.imul(dice ^ (dice >>> 15), 1 | dice);
@@ -140,14 +142,17 @@ export function tell(root: THREE.Object3D, out: Out): string {
 }
 
 const settle = async () => {
-  for (let i = 0; i < 50; i++) await Promise.resolve();
+  for (let i = 0; i < 2000; i++) await Promise.resolve();
 };
 export const kinds = SET_KINDS;
 /** The level as the rules hand it over: loaded, with its street dressing. */
 export const levelJson = (raw: unknown): string => JSON.stringify(decorateLevel(loadLevel(raw)));
 
-/** `what`: `level:<day|dusk|night|own>[:heat|moon|rain]`, or `set:<kind>`. */
-export async function build(what: string, arg: string, times: number[], out: Out): Promise<string[]> {
+/**
+ * `what`: `level:<day|dusk|night|own>[:heat|moon|rain]` at those `times`, or `set:<kind>`: just put down, a while later, and
+ * if it moves also half a second and two seconds into every state (`times`) an act can put it in. Program.cs does the same.
+ */
+export async function build(what: string, arg: string, times: number[] | string[], out: Out): Promise<string[]> {
   dice = 1;
   [geos, G] = [new Map(), []];
   const [kind, a, look] = what.split(':');
@@ -155,15 +160,21 @@ export async function build(what: string, arg: string, times: number[], out: Out
     const s = buildSet(a!, JSON.parse(arg) as never);
     if (!s) return [];
     await settle();
-    const { set, t } = JSON.parse(look ? decodeURIComponent(look) : '{"t":0}') as { set?: string; t: number };
-    s.update?.(set, t, t);
-    return [tell(s.group, out)];
+    const moments: [string | undefined, number, number][] = [[undefined, 0, 0]];
+    if (s.update) moments.push([undefined, 0, 3.7]);
+    for (const state of times as string[]) moments.push([state, 0.5, 3.7], [state, 2, 5.2]);
+    return moments.map((m) => {
+      s.update?.(...m);
+      // Smoke and fire change shape.
+      [geos, G] = [new Map(), []];
+      return tell(s.group, out);
+    });
   }
   setRenderTime(a === 'own' ? null : (a as 'day'));
   const scene = new THREE.Scene();
   const v = buildLevelView(JSON.parse(arg) as never, 8, scene, look ? NIGHT_LOOKS[look as 'heat'] : null);
   await settle();
-  return times.map((t) => {
+  return (times as number[]).map((t) => {
     v.strobe(t);
     v.applyPieces(undefined, t);
     return tell(scene, out);

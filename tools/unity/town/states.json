@@ -1,0 +1,16 @@
+{
+  "bankVault": ["count", "open"],
+  "crossingArm": ["up"],
+  "dyeBag": ["burst", "red"],
+  "evidenceSlot": ["out"],
+  "flamingoFlock": ["down", "tight"],
+  "groundFire": ["here", "low", "out"],
+  "orangeCord": ["tug"],
+  "parkedCar": ["flash", "shut"],
+  "pierGear": ["caught"],
+  "pinkCase": ["open"],
+  "singingMachine": ["off"],
+  "speaker": ["off"],
+  "tripodCamera": ["off"],
+  "wetCarpet": ["more", "lots"]
+}

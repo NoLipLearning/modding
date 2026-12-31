@@ -9,6 +9,7 @@
   <ItemGroup>
     <Compile Include="../../../packages/unity/Assets/Scripts/Cars/Paint/*.cs;../../../packages/unity/Assets/Scripts/Cars/Models/*.cs;../../../packages/unity/Assets/Scripts/Shapes/*.cs;../../../packages/unity/Assets/Scripts/Three/*.cs;../../../packages/unity/Assets/Scripts/Town/**/*.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/VehicleHost.cs;../../../packages/unity/Assets/Scripts/CarPanes.cs;../../../packages/unity/Assets/Scripts/PelletTrails.cs;../../../packages/unity/Assets/Scripts/WaterGrid.cs;../../../packages/unity/Assets/Scripts/Front/Js.cs;../../../packages/unity/Assets/Scripts/Front/Keep/Cosmetics.cs;../../../packages/unity/Assets/Scripts/Front/Keep/Mods.cs" />
+    <ProjectReference Include="../rules-check/Rules.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />

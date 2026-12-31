@@ -1,6 +1,8 @@
 using System;
+using PaidLeave.Sim;
 using PaidLeave.Three;
 using PaidLeave.Town;
+using Js = PaidLeave.Town.Js;
 
 namespace PaidLeave.CarPaint
 {

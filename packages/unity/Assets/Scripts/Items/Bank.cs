@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using PaidLeave.Sim;
 using PaidLeave.Three;
 using PaidLeave.Town;
 using static PaidLeave.Town.BodyFits;
@@ -10,6 +11,7 @@ using static PaidLeave.Town.Style;
 using static PaidLeave.Town.WeaponModels;
 
 using static PaidLeave.Items.Bits;
+using Js = PaidLeave.Town.Js;
 
 namespace PaidLeave.Items
 {

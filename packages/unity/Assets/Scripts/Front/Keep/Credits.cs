@@ -35,6 +35,7 @@ namespace PaidLeave.Front
             new Credit("Sound file reader (desktop)", "NVorbis authors", "MIT", "https://github.com/NVorbis/NVorbis"),
             new Credit("Speech to words (Moonshine Tiny)", "Useful Sensors", "MIT", "https://huggingface.co/onnx-community/moonshine-tiny-ONNX"),
             new Credit("Speech to words program (desktop)", "ONNX Runtime, Microsoft", "MIT", "https://onnxruntime.ai"),
+            new Credit("Cutting shapes into triangles (desktop)", "earcut, Mapbox", "ISC", "https://github.com/mapbox/earcut"),
         };
         public const string Ours =
             "Menu music, stings and the KPLD radio songs are synthesised by the game's own scripts. Calls, jokes and dialogue are original.";

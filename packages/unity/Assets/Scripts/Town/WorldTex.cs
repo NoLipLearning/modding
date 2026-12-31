@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using PaidLeave.Sim;
 using PaidLeave.Three;
 
 namespace PaidLeave.Town
 {
+    using Filter = PaidLeave.Three.Filter;
     public static partial class WorldTex
     {
         /// Small repeating textures for the world (siding, shingles, paving slabs, painted lines, chain link),
@@ -89,7 +91,7 @@ namespace PaidLeave.Town
                 {
                     x.fillStyle = "#e4e2dc";
                     x.FillRect(0, 0, 128, 128);
-                    double R(double n) => (((Math.Sin(n * 91.7) * 43758.5) % 1) + 1) % 1;
+                    double R(double n) => (((V8.Sin(n * 91.7) * 43758.5) % 1) + 1) % 1;
                     for (var i = 0; i < 90; i++)
                     {
                         x.fillStyle = $"rgba(90,86,80,{Js.Str(0.05 + R(i) * 0.07)})";

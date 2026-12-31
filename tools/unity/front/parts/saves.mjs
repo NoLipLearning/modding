@@ -1,3 +1,4 @@
+/* global localStorage, structuredClone */
 /** Settings, keys, saves of every version (whole and broken ones), and what a call, a shift and a Daily Shift add to a career. */
 import { dice, old } from '../old.mjs';
 

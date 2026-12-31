@@ -404,8 +404,7 @@ function call(e) {
     }
     const b = x(f.expression),
       T = nn(typeOf(f.expression));
-    const list = ck.isArrayType(T) || ck.isTupleType(T),
-      map = T.symbol?.name === 'Map';
+    const list = ck.isArrayType(T) || ck.isTupleType(T);
     let nm = up(n);
     if (list) {
       if (n === 'push')

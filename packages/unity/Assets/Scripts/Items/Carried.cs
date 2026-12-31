@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using PaidLeave.Sim;
 using PaidLeave.Three;
 using PaidLeave.Town;
 using static PaidLeave.Town.BodyFits;
@@ -10,9 +11,11 @@ using static PaidLeave.Town.Style;
 using static PaidLeave.Town.WeaponModels;
 
 using static PaidLeave.Items.Bits;
+using Js = PaidLeave.Town.Js;
 
 namespace PaidLeave.Items
 {
+    using Filter = PaidLeave.Three.Filter;
     using Side = PaidLeave.Three.Side;
 
     /// As `render/carryKit.ts`.
@@ -26,7 +29,7 @@ namespace PaidLeave.Items
 
         /// Things in a hand, standing on their base at the origin.
         /// (Its papers lie in the hand another way than the desk's.)
-        public static readonly Table<Func<Group>> HOLDS = new Table<Func<Group>>().With(Paperwork.PAPERWORK).With(new Table<Func<Group>>
+        public static readonly Table<Func<Group>> HOLDS = new Table<Func<Group>>().Merge(Paperwork.PAPERWORK).Merge(new Table<Func<Group>>
         {
             /// A turned table leg, held by the thin end; the top is where it broke off.
             ["tableLeg"] = () =>
@@ -150,11 +153,11 @@ namespace PaidLeave.Items
                     .Tube(0xd8dce2, (0.008, 0.002, 0.02), (0, 0.095, 0))
                     .Build("hold:pen"),
         })
-            .With(Oddball.ODDBALL_HOLDS).With(Brawl.BRAWL_HOLDS).With(Plaza.PLAZA_HOLDS).With(FireCrew.FIRE_HOLDS).With(Medic.MEDIC_HOLDS)
-            .With(Crash.CRASH_HOLDS).With(Pump.PUMP_HOLDS).With(Home.HOME_HOLDS).With(Diaper.DIAPER_HOLDS);
+            .Merge(Oddball.ODDBALL_HOLDS).Merge(Brawl.BRAWL_HOLDS).Merge(Plaza.PLAZA_HOLDS).Merge(FireCrew.FIRE_HOLDS).Merge(Medic.MEDIC_HOLDS)
+            .Merge(Crash.CRASH_HOLDS).Merge(Pump.PUMP_HOLDS).Merge(Home.HOME_HOLDS).Merge(Diaper.DIAPER_HOLDS);
 
         /// Every name `hold` may use.
-        public static readonly List<string> HOLD_KINDS = Js.Cat(HOLDS.Keys, ITEM_KINDS.Filter(k => k != "cuffs"));
+        public static readonly List<string> HOLD_KINDS = Js.Cat(HOLDS.Keys(), ITEM_KINDS.Filter(k => k != "cuffs"));
 
         /// One held or put-down thing, resting on its base at the origin.
         public static Group BuildHold(string kind)
@@ -507,13 +510,13 @@ namespace PaidLeave.Items
                 },
             },
         }
-            .With(Brawl.BRAWL_WEARS).With(ThirdTime.THIRD_TIME_WEARS).With(Bank.DUFFEL_WEARS).With(Donut.DONUT_WEARS).With(Diaper.DIAPER_WEARS);
+            .Merge(Brawl.BRAWL_WEARS).Merge(ThirdTime.THIRD_TIME_WEARS).Merge(Bank.DUFFEL_WEARS).Merge(Donut.DONUT_WEARS).Merge(Diaper.DIAPER_WEARS);
 
         /// Every name `wear` may use.
         /// Worn on a foot: part of the sculpted leg (anatomy.ts), so it fits, bends and bleeds like a shoe.
         public static readonly Table<Feet> ON_FOOT = new Table<Feet> { ["sockL"] = new Feet { L = "sock" }, ["sandalL"] = new Feet { L = "sandal" }, ["sandalR"] = new Feet { R = "sandal" }, ["flipFlopL"] = new Feet { L = "flipflop" }, ["flipFlopR"] = new Feet { R = "flipflop" } };
 
         /// `bare` and `bareHead` (the hat or mask is off) in a call are no models: the body itself changes (`setBare` and `setBareHead` in humanView.ts).
-        public static readonly List<string> WEAR_KINDS = Js.Cat(WEARS.Keys, ON_FOOT.Keys);
+        public static readonly List<string> WEAR_KINDS = Js.Cat(WEARS.Keys(), ON_FOOT.Keys());
     }
 }

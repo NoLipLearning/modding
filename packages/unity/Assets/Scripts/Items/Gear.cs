@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using PaidLeave.Sim;
 using PaidLeave.Sculpting;
 using PaidLeave.Three;
 using PaidLeave.Town;
@@ -15,6 +16,7 @@ using static PaidLeave.Items.Bits;
 namespace PaidLeave.Items
 {
     using Mesh = PaidLeave.Three.Mesh;
+    using Look = PaidLeave.Sculpting.Look;
     /// As `render/humanDetail.ts`.
     public static class Gear
     {

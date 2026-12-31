@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using PaidLeave.Sim;
 using PaidLeave.Models;
 using PaidLeave.Three;
 using PaidLeave.Town;
@@ -84,7 +85,7 @@ namespace PaidLeave.CarPaint
             parent?.Add(group);
             var red = Beacon(0x8c0d0a, 0xff1010);
             var blue = Beacon(0xc9ced6, 0xffffff);
-            var m = new Table<Material>().With(MedicMats());
+            var m = new Table<Material>().Merge(MedicMats());
             m["red"] = red;
             m["white2"] = blue;
             void Put(Object3D to, char of, string key, BufferGeometry geo)
@@ -233,7 +234,7 @@ namespace PaidLeave.CarPaint
             parent?.Add(group);
             var red = Beacon(0x8c0d0a, 0xff1010);
             var blue = Beacon(0xc9ced6, 0xffffff);
-            var m = new Table<Material>().With(EngineMats());
+            var m = new Table<Material>().Merge(EngineMats());
             m["red"] = red;
             m["white2"] = blue;
             Fill("fire engine", group, (to, of, key, geo) =>
