@@ -11,7 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(Scripts)/Front/**/*.cs;$(Scripts)/Store/Store.cs" Exclude="$(Scripts)/**/*Unity.cs" />
-    <Compile Include="$(Scripts)/ReplayCamera.cs" />
+    <Compile Include="$(Scripts)/ReplayCamera.cs;$(Scripts)/Core/Doors.cs" />
     <Compile Include="obj/Names.cs" />
     <Compile Include="$(Scripts)/Replay/**/*.cs;$(Scripts)/Online/**/*.cs;$(Scripts)/Talk/**/*.cs;$(Scripts)/Audio/**/*.cs;$(Scripts)/Planner/**/*.cs" Exclude="$(Scripts)/**/*Unity.cs;$(Scripts)/**/*Host.cs" />
     <ProjectReference Include="../../rules-check/Rules.csproj" />
