@@ -21,6 +21,11 @@ namespace PaidLeave.Three
         public readonly Dictionary<string, object> userData = new Dictionary<string, object>();
         /// Called just before this is drawn.
         public Action onBeforeRender;
+        /// This and everything under it neither moves nor changes until `changed` goes up; it is then not even looked at.
+        public bool still;
+        public int changed;
+        /// What Core/SceneList.cs knows about it from the picture before.
+        internal object drawer;
 
         public Object3D()
         {
