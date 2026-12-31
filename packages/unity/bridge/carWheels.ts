@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { elsewhere } from '../../client/src/render/elsewhere';
 import { std } from '../../client/src/render/materials';
-import { half, stuff, type Pieces } from './carPieces';
+import { half, LIP, stuff, type Pieces } from './carPieces';
 
 /** `Cars.Loosens` and `Cars.Bare` (m). */
 const LOOSENS = 4;
@@ -14,7 +14,7 @@ const BARE = 26;
 const STRIPS = 3;
 /** The k-th strip has flown off after so many metres. */
 const flies = (k: number) => LOOSENS + ((k + 1) * (BARE - LOOSENS)) / STRIPS;
-const steel = std(0x777b80);
+const steel = std(0x4b4e53);
 const RUBBER = [0x0b0b0d, 0x17171a];
 const SPARKS = [0xffd27a, 0xffa030];
 /** Corners round the tyre, and across it. */
@@ -87,9 +87,9 @@ export function deflate(group: THREE.Object3D, end: number, side: number, p: Pie
   for (const m of own?.children ?? []) if (p.tyre.has(stuff(m))) m.visible = false;
   // A drum with a lip on both sides, of few enough corners that it is seen to turn.
   for (const [radius, width] of [
-    [p.rim * 0.86, wide * 0.96],
-    [p.rim, 0.03],
-    [p.rim, 0.031],
+    [p.rim + 0.004, wide * 0.96],
+    [p.rim + LIP, 0.03],
+    [p.rim + LIP, 0.031],
   ] as const) {
     const out = width > 0.1 ? 0 : (width === 0.03 ? 1 : -1) * (wide / 2 - 0.02);
     const drum = new THREE.CylinderGeometry(radius, radius, width, 14).rotateZ(Math.PI / 2);

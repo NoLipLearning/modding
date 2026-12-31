@@ -89,6 +89,8 @@ const ENGINE: Pieces = {
   out: [0.95, 0.86],
   tread: [0.3, 0.48],
 };
+/** The edge of a bare rim stands so far out from the painted one (m): that is what it runs on. */
+export const LIP = 0.012;
 export const pieces = (c: { engine?: unknown; ambulance?: unknown; suv?: unknown }): Pieces =>
   c.engine ? ENGINE : c.ambulance ? AMBULANCE : c.suv ? SUV : CAR;
 export const sizes = (p: Pieces): Float32Array =>
@@ -96,7 +98,7 @@ export const sizes = (p: Pieces): Float32Array =>
     ...[p.hub, p.face, p.cap, ...p.wheel],
     ...[...p.beam[0], ...p.bar[0], ...p.beam[1], ...p.bar[1]],
     ...[...p.hinge, ...p.middle, ...p.leaf],
-    ...[p.rim, ...p.tread, ...p.out],
+    ...[p.rim + LIP, ...p.tread, ...p.out],
   ]);
 /** What a mesh of a car is made of: an ambulance and a fire engine have it in its name. */
 export const stuff = (o: THREE.Object3D) =>
