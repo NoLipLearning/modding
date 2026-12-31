@@ -76,7 +76,13 @@ const STILL = 2;
 const SETTLE = 12;
 
 /** `home`: where it stands in a new call. `half`: of a table, for the checks. */
-type Thing = { group: THREE.Group; rest: THREE.Matrix4; home: THREE.Vector3; half: THREE.Vector3 | null };
+type Thing = {
+  group: THREE.Group;
+  rest: THREE.Matrix4;
+  home: THREE.Vector3;
+  half: THREE.Vector3 | null;
+  size: number;
+};
 let world: () => World | null = () => null;
 let things: Thing[] = [];
 let level: unknown = null;
@@ -167,8 +173,31 @@ export function bodies(w: () => World | null): void {
     return drawn(number(who), b, f);
   };
   elsewhere.gun = flung;
+  elsewhere.picture = picture;
   elsewhere.heard = heard;
 }
+
+/**
+ * Every picture, whoever is in it: a player who is run over does not see his own body, but his copy has to throw it all the
+ * same, or what comes after it goes another way for him than for his friends.
+ */
+function picture(f: Frame, camera: THREE.PerspectiveCamera): void {
+  const w = world();
+  if (!live(w, f)) return;
+  room(w);
+  on(w, f);
+  // A mug far away is less than three dots high: a town full of them costs time in every picture.
+  const far = FAR / Math.tan(((camera.fov / 2) * Math.PI) / 180);
+  camera.getWorldPosition(_eye);
+  things.forEach((x, i) => {
+    if (x.half) return;
+    const o = 7 + i * 7;
+    x.group.visible =
+      _eye.distanceToSquared(_p.set(where[o]!, where[o + 1]!, where[o + 2]!)) < (x.size * far) ** 2;
+  });
+}
+const FAR = 175;
+const _eye = new THREE.Vector3();
 
 /** The place of this call, once: what stands fast, and what can be knocked. */
 function room(w: World): void {
@@ -206,6 +235,7 @@ function room(w: World): void {
       group,
       rest,
       home: new THREE.Vector3().fromArray(about),
+      size: Math.max(about[3]!, about[4]!, about[5]!) * 2,
       half: stays ? new THREE.Vector3().fromArray(about, 3) : null,
     };
   });

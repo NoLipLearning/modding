@@ -1,5 +1,6 @@
 import { IncidentSchema, loadLevel } from '@ci/shared';
 import { addOfficer, createWorld, emptyInput, step, type Vehicle } from '@ci/sim';
+import { PerspectiveCamera } from 'three';
 import { afterAll, beforeEach, expect, test, vi } from 'vitest';
 import levelJson from '../../../content/levels/route9.json';
 import incidentJson from '../../../content/incidents/traffic-stop.json';
@@ -12,7 +13,7 @@ beforeEach(() => vi.resetModules());
 
 const SPOT = { x: 0.2, y: 0, z: -14 };
 
-async function hit(who: 'suspect:0' | 'officer:1', pictures: number | 'stutter') {
+async function hit(who: 'suspect:0' | 'officer:1', pictures: number | 'stutter', drawn = true) {
   const asked: string[] = [];
   const say =
     (what: string) =>
@@ -36,6 +37,7 @@ async function hit(who: 'suspect:0' | 'officer:1', pictures: number | 'stutter')
   bodies(() => w);
   const him = who === 'suspect:0' ? w.driver : w.officers[1]!;
   const car = { id: 'runs', pos: { ...SPOT, z: SPOT.z + 6 }, yaw: Math.PI, speed: 0, steer: 0, lights: false, siren: false, seats: [-1], police: true } as Vehicle; // prettier-ignore
+  const eye = new PerspectiveCamera();
   let ours = 0;
   let next = 0;
   let off = 0;
@@ -50,6 +52,8 @@ async function hit(who: 'suspect:0' | 'officer:1', pictures: number | 'stutter')
     const gap = pictures === 'stutter' ? [0.004, 0.21, 0.03][n % 3]! : 1 / pictures;
     for (; next < w.t; next += gap) {
       const f = frameAt(w.frames, next);
+      if (f) elsewhere.picture?.(f, eye);
+      if (!drawn) continue;
       const r = f && f.t > w.t - 0.2 ? limpOf(w, f, who) : null;
       if (!r) continue;
       const seen = elsewhere.limp!(who, f!, r);
@@ -78,4 +82,13 @@ test.each(['suspect:0', 'officer:1'] as const)('%s', async (who) => {
     vi.resetModules();
     expect(flight((await hit(who, pictures)).asked)).toEqual(flight(asked));
   }
+});
+
+// Two players had the next body 18 cm apart: the one who was run over first does not see himself, and never threw himself.
+test('the same for the one who is run over', async () => {
+  const seen = (await hit('officer:1', 60)).asked;
+  vi.resetModules();
+  const own = (await hit('officer:1', 60, false)).asked;
+  expect(own.filter((a) => a.startsWith('throw'))).toHaveLength(1);
+  expect(own).toEqual(seen);
 });

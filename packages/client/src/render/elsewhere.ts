@@ -21,6 +21,8 @@ export const elsewhere: {
   body?: (i: number, f: Frame) => Skeleton | null;
   /** Anybody else's limp body in this picture, by the name the rules have for them, or null: as it is in `body`. */
   limp?: (who: string, f: Frame, body: LimpBody) => LimpBody | null;
+  /** Every picture, also when nobody in it lies about. */
+  picture?: (f: Frame, camera: THREE.PerspectiveCamera) => void;
   /** The dropped weapon in this picture, or null: where it lies. */
   gun?: (f: Frame) => { p: THREE.Vector3; q: THREE.Quaternion } | null;
   /** A piece of furniture that can be knocked: what it is made of goes in here. */

@@ -1441,6 +1441,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       // The dropped weapon lies where it fell: the pistol or the knife.
       const knife = f.groundGun.item === 'knife';
       const { big } = f.groundGun;
+      elsewhere.picture?.(f, camera);
       const flung = f.groundGun.visible ? elsewhere.gun?.(f) : null;
       for (const [g, on] of [
         [level.groundGun, !knife && !big],
