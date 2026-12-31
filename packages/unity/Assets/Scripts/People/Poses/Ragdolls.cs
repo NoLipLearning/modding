@@ -3,6 +3,8 @@ using System;
 using System.Collections.Generic;
 using PaidLeave.Sim;
 using PaidLeave.Three;
+using AddOptions = PaidLeave.Town.AddOptions;
+using Batch = PaidLeave.Town.Batch;
 using Skeleton = PaidLeave.Sim.Skeleton;
 
 namespace PaidLeave.People
@@ -36,23 +38,6 @@ namespace PaidLeave.People
         void Body(int who, float[] to);
         /// Place and turn of the gun (7 numbers), then of every thing.
         void Things(float[] to);
-    }
-
-    /// Where and how one part of a model goes in (the options of `Batch.add` in render/batch.ts). `frame`: x, y, z, ry.
-    public struct BatchPlace
-    {
-        public double ry, rx, rz;
-        public (double x, double y, double z, double ry)? frame;
-        public bool small;
-        public BufferGeometry far;
-    }
-
-    /// The part of render/batch.ts the furniture needs.
-    public interface IBatch
-    {
-        void Add(Material mat, BufferGeometry geo, double x, double y, double z, BatchPlace o = default);
-        /// `least`: how many triangles of plain colour it takes before they are cut into map tiles.
-        void Flush(Object3D root, bool cast, double least = 20_000);
     }
 
     public sealed class CoopMate
@@ -146,7 +131,6 @@ namespace PaidLeave.People
 
         readonly Func<World> world;
         readonly ILimpPhysics host;
-        readonly Func<IBatch> batch;
         /// Unity also has the falls of people who were not shot (`hosts.falls`).
         readonly bool otherFalls;
         readonly Func<CoopRoom> room;
@@ -169,11 +153,10 @@ namespace PaidLeave.People
         /// Weight (kg) of a thing, by how much room it takes: a mug is some 300 g, a laptop a kilo and a half.
         static double Heavy(Vector3 s) => Math.Min(2, Math.Max(0.15, s.x * s.y * s.z * 900));
 
-        public Ragdolls(Func<World> world, ILimpPhysics host, Func<IBatch> batch, bool otherFalls, Func<CoopRoom> room = null)
+        public Ragdolls(Func<World> world, ILimpPhysics host, bool otherFalls, Func<CoopRoom> room = null)
         {
             this.world = world;
             this.host = host;
-            this.batch = batch;
             this.otherFalls = otherFalls;
             this.room = room;
         }
@@ -185,7 +168,7 @@ namespace PaidLeave.People
         /// single things.
         sealed class Still
         {
-            public IBatch batch;
+            public Batch batch;
             public Group group;
             public bool broken;
         }
@@ -207,7 +190,7 @@ namespace PaidLeave.People
             var key = $"{root.id} {Math.Floor(x / CELL)} {Math.Floor(z / CELL)}";
             if (!open.TryGetValue(key, out var c))
             {
-                c = new Still { batch = batch(), group = new Group() };
+                c = new Still { batch = new Batch(), group = new Group() };
                 root.Add(c.group);
                 // What it is made of comes right after this call; by the first picture it is all in.
                 if (open.Count == 0)
@@ -252,15 +235,15 @@ namespace PaidLeave.People
                 }
         }
 
-        sealed class LooseBatch : IBatch
+        sealed class LooseBatch : Batch
         {
             readonly Ragdolls all;
             readonly Object3D root;
             public LooseBatch(Ragdolls all, Object3D root) { this.all = all; this.root = root; }
 
-            public void Add(Material mat, BufferGeometry geo, double x, double y, double z, BatchPlace o = default)
+            public override void Add(Material mat, BufferGeometry geo, double x, double y, double z, AddOptions o = null)
             {
-                var one = all.batch();
+                var one = new Batch();
                 one.Add(mat, geo, x, y, z, o);
                 var g = new Group();
                 one.Flush(g, true);
@@ -270,29 +253,29 @@ namespace PaidLeave.People
                 var c = all.StillAt(root, mid.x, mid.z);
                 c.batch.Add(mat, geo, x, y, z, o);
                 // It stood where the piece is, turned any way: the box round it, unturned, is near enough for a mug.
-                var ry = o.ry + (o.frame?.ry ?? 0);
+                var ry = (o?.ry ?? 0) + (o?.frame?.ry ?? 0);
                 geo.ComputeBoundingBox();
                 var size = geo.boundingBox.GetSize(new Vector3());
                 all.Hold(g, mid, size, ry, Heavy(size), false, c);
             }
 
             // Every part is a model of its own already.
-            public void Flush(Object3D to, bool cast, double least = 20_000) { }
+            public override void Flush(Object3D to, bool cast, double least = 20_000) { }
         }
 
-        sealed class WholeBatch : IBatch
+        sealed class WholeBatch : Batch
         {
-            readonly IBatch own;
+            readonly Batch own;
             readonly Still c;
-            public WholeBatch(IBatch own, Still c) { this.own = own; this.c = c; }
+            public WholeBatch(Batch own, Still c) { this.own = own; this.c = c; }
 
-            public void Add(Material mat, BufferGeometry geo, double x, double y, double z, BatchPlace o = default)
+            public override void Add(Material mat, BufferGeometry geo, double x, double y, double z, AddOptions o = null)
             {
                 own.Add(mat, geo, x, y, z, o);
                 c.batch.Add(mat, geo, x, y, z, o);
             }
 
-            public void Flush(Object3D root, bool cast, double least = 20_000) => own.Flush(root, cast, least);
+            public override void Flush(Object3D root, bool cast, double least = 20_000) => own.Flush(root, cast, least);
         }
 
         readonly List<(Group group, double[] about, bool stays, Matrix4 rest, Still still)> pending =
@@ -306,15 +289,18 @@ namespace PaidLeave.People
             group.RemoveFromParent();
         }
 
+        /// From now on the town's furniture and what stands on it can be knocked over. Before a level is built.
+        public void Install() => (Town.Loose.piece, Town.Loose.onTop) = (Piece, OnTop);
+
         /// A piece of furniture: what it is made of goes into the answer. Null: it can't be knocked.
-        public IBatch Piece(PaidLeave.Sim.Piece p, Object3D root)
+        public Batch Piece(PaidLeave.Sim.Piece p, Object3D root)
         {
             if (host == null || !TABLES.Contains(p.furniture)) return null;
             var g = new Group();
             root.Add(g);
             var s = SharedInterior.FURNITURE[p.furniture];
             var c = StillAt(root, p.center.x, p.center.z);
-            var b = new WholeBatch(batch(), c);
+            var b = new WholeBatch(new Batch(), c);
             // What it is made of comes right after this call; by the first picture it is all in.
             later.Enqueue(() => b.Flush(g, true));
             Hold(g, new Vector3(p.center.x, p.center.y, p.center.z), new Vector3(s.w, s.h, s.d), (p.turns ?? 0) * (Math.PI / 2), 18, true, c);
@@ -322,7 +308,7 @@ namespace PaidLeave.People
         }
 
         /// The small things standing on it.
-        public IBatch OnTop(PaidLeave.Sim.Piece p, Object3D root) =>
+        public Batch OnTop(PaidLeave.Sim.Piece p, Object3D root) =>
             host != null && TABLES.Contains(p.furniture) ? new LooseBatch(this, root) : null;
 
         // ---- Every picture ----

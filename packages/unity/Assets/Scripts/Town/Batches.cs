@@ -28,7 +28,7 @@ namespace PaidLeave.Town
         /// Adds `geo` at (x, y, z) in `frame`'s space (or the world), turned `ry` about Y after `rx` and `rz`.
         /// `small`: a detail too small to see past FAR, left out from there. `far`: a simpler shape
         /// standing in for it from there.
-        public void Add(Material mat, BufferGeometry geo, double x, double y, double z, AddOptions o = null)
+        public virtual void Add(Material mat, BufferGeometry geo, double x, double y, double z, AddOptions o = null)
         {
             o ??= new AddOptions();
             var f = o.frame;
@@ -83,7 +83,7 @@ namespace PaidLeave.Town
             this.square.Clear();
         }
         /// `least`: how many triangles of plain colour it takes before they are cut into map tiles.
-        public void Flush(Object3D root, bool cast, double least = 20000)
+        public virtual void Flush(Object3D root, bool cast, double least = 20000)
         {
             // Plain one-colour toon piles share one material and carry their colour per vertex, so the
             // whole town's solid colours cost one draw call (two with smooth parts) instead of one each.

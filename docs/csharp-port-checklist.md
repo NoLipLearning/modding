@@ -91,6 +91,12 @@ Code in `Assets/Scripts/Front/`, comparison in [tools/unity/front](../tools/unit
 - Not started: the lobby texts of `bridge/net.ts`. `bridge/videoBar.ts` is not needed any more once the C# page is on.
 - [Old faults, for Eric to decide](csharp-old-faults-replay-net.md) · [What is different on purpose](csharp-differences.md)
 
+### A6 · how people stand, walk, fall and gesture
+
+`packages/unity/Assets/Scripts/People/Poses`, off by default (`Poser.On`). The poser puts every joint where the old game does in 40 scenes: `tools/unity/people/compare.sh`. Not compared yet: weight, the tug over a gun, lifting, held things, car roofs, own-hand gestures, officers and the crowd, falls on Unity's physics. **Needs Unity check.**
+
+- [Old faults, for Eric to decide](csharp-old-faults-people.md)
+
 ### M1 · measurement tool
 
 [Busy-call capture instructions](../tools/unity/m1/README.md). The 600-frame ClearScript WaterGrid smoke test passed. Needs Unity check. Waiting for a busy-call report before investigating walker speed or ranking Stage 4. No file status changes.
