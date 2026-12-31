@@ -37,7 +37,7 @@ try {
   process.exit(1);
 }
 const env = { ...process.env, CONTENT: `${src}/content`, DOTNET_TieredPGO: '0' };
-const run = (cmd, a) => new Promise((ok, no) => spawn(cmd, a, { env, stdio: ['ignore', 'ignore', 'inherit'] }).on('exit', (c) => (c ? (console.log(`${cmd} stopped with ${c}`), process.exit(1)) : ok())));
+const run = (cmd, a) => new Promise((ok) => spawn(cmd, a, { env, stdio: ['ignore', 'ignore', 'inherit'] }).on('exit', (c) => (c ? (console.log(`${cmd} stopped with ${c}`), process.exit(1)) : ok())));
 const out = `${tmp}/out`;
 fs.rmSync(out, { recursive: true, force: true });
 for (const s of ['old', 'new']) fs.mkdirSync(`${out}/${s}`, { recursive: true });

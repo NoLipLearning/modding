@@ -134,7 +134,7 @@ The three optional hosts share Game.cs. With no flags these three systems use th
 - Lint flagged the existing mutable declaration in raccoonRig.ts and reference directive in bridge/ui/body.ts. Preserve both. See the draft PR for suite results and outstanding checks.
 - Retain the three opt-ins until the comparisons and Eric's Editor review pass.
 
-Of **765 files**, **707 still need work or verification**. This includes 155 with partial C# evidence and 20 on hold. The other 58 need no direct C# port. These are source counts, not a percentage of effort. Bridge and client rows can describe different parts of one feature.
+Of **765 files**, **707 still need work or verification**. This includes 256 with partial C# evidence and 20 on hold. The other 58 need no direct C# port. These are source counts, not a percentage of effort. Bridge and client rows can describe different parts of one feature.
 
 ## How to resume
 
