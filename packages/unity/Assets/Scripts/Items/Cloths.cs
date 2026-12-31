@@ -19,6 +19,7 @@ namespace PaidLeave.Items
                 polygonOffsetUnits = m.polygonOffsetUnits, self = m.self, body = true,
             };
             foreach (var (k, v) in m.userData) own.userData[k] = v;
+            own.weave = (m as PersonPaint)?.weave;
             return own;
         }
         /// The same for a paint the town may share: a copy for people only.
@@ -28,6 +29,7 @@ namespace PaidLeave.Items
         public static PersonPaint Hanging(PersonPaint m, string kind)
         {
             m.userData["weave"] = kind;
+            m.weave = kind switch { "cotton" => new Vector4(1, 0, 0, 0), "twill" => new Vector4(0.5, 0.45, 0, 0), "wool" => new Vector4(0, 0, 1, 0), _ => null };
             return m;
         }
         public static string WeaveOf(Material m) => m.userData.TryGetValue("weave", out var k) ? (string)k : null;

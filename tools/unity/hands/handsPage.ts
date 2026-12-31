@@ -19,6 +19,7 @@ import { createHeldNozzle } from '../../../packages/client/src/render/heldNozzle
 import { buildLongGuns, FORE_END } from '../../../packages/client/src/render/longGunModel';
 import { createSprayRig } from '../../../packages/client/src/render/sprayModel';
 import { createTaserRig } from '../../../packages/client/src/render/taserModel';
+import { createPersonHands, type HandUse } from '../../../packages/client/src/render/personHands';
 import { createWarmKit } from '../../../packages/client/src/render/warmKit';
 import { createMateTools } from '../../../packages/client/src/render/worldTools';
 import { wornCuffs } from '../../../packages/client/src/render/cuffKit';
@@ -313,6 +314,54 @@ const cuffs = wornCuffs(body, elbows, 0.17);
   cuffs.update();
   tell(`cuffs ${i}`, body);
 });
+
+// Somebody's fingers: talking, at the wheel, holding, shot at, healed, and back to the mittens.
+{
+  const both = new THREE.Group();
+  const joints = { L: new THREE.Group(), R: new THREE.Group() };
+  joints.L.position.x = 1;
+  both.add(joints.L, joints.R);
+  const mitts = { L: new THREE.Mesh(), R: new THREE.Mesh() };
+  for (const s of ['L', 'R'] as const) {
+    const geo = new THREE.BoxGeometry(0.1, 0.1, 0.1);
+    const c = Array.from({ length: geo.getAttribute('position').count }, (_, i) =>
+      i < 5 ? [0.4, 0.01, 0.01] : s === 'L' ? [0.7, 0.45, 0.3] : [0.02, 0.02, 0.03],
+    );
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(c.flat(), 3));
+    mitts[s] = new THREE.Mesh(geo, new THREE.MeshToonMaterial({ vertexColors: true }));
+    mitts[s].scale.setScalar(s === 'L' ? 2.2 : 2.6);
+    joints[s].add(mitts[s]);
+  }
+  let fem = false;
+  const h = createPersonHands(joints, (s) => mitts[s], () => fem); // prettier-ignore
+  const uses: HandUse[] = [
+    { bent: [0, 1] },
+    { bent: [1, 1], doing: ['point', 'count'] },
+    { bent: [1, 1], doing: ['nodding', null], hold: 'donut' },
+    { bent: [1, 1], hold: 'pizzaBox', both: true },
+    { bent: [1, 1], hold: 'nobody knows' },
+    { bent: [0, 0], wheel: [true, false] },
+  ];
+  uses.forEach((use, i) => {
+    h.step(1 + i * 0.1, true, use);
+    tell(`people ${i}`, both);
+  });
+  h.wound('L', new THREE.Vector3(0, -0.1, 0.02), 0.01);
+  const hit: Any[] = [];
+  for (const s of ['L', 'R'] as const)
+    for (const y of [-0.05, -0.12, -0.16, -0.2])
+      hit.push(h.shot(s, new THREE.Vector3(-0.5, y, 0.01), new THREE.Vector3(1, 0, 0)));
+  say('people shot', hit);
+  h.step(3, true, uses[1]!);
+  tell('people hurt', both);
+  fem = true;
+  h.heal();
+  h.dress();
+  h.step(4, true, uses[0]!);
+  tell('people healed', both);
+  h.step(5, false, uses[0]!);
+  tell('people far', both);
+}
 
 const yard = new THREE.Group();
 const dog = { root: new THREE.Group(), mouth: (v: THREE.Vector3) => v.set(1, 0.4, 2) };

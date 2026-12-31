@@ -13,6 +13,8 @@ namespace PaidLeave.Core
         public double[] dark = new double[3], light = new double[3], c = new double[4], glow = new double[3], self = new double[5], laid = new double[6], near = new double[2];
         /// Where the eyes look, or null for something without.
         public double[] eyes;
+        /// The weave of hanging cloth, or null.
+        public double[] weave;
     }
     public struct PictureLook { public bool srgb, wrap, sharp, flip; public int canvas; }
     /// The one who really draws (Stage.cs in Unity, a check outside it). The lists are the scene's own: read them, don't keep them.
@@ -292,6 +294,7 @@ namespace PaidLeave.Core
             Add(m.vertexColors); Add(m.flatShading); Add((int)m.side); Add((int)m.blending); Add(m.shade); Add(m.alphaTest);
             Add(m.depthWrite); Add(m.depthTest); Add(m.polygonOffset); Add(m.polygonOffsetFactor); Add(m.polygonOffsetUnits); Add(m.fog); Add(m.size);
             Add(live != null && live.body); Add(live != null && live.person);
+            if (live?.weave is { } was) { Add(was.x); Add(was.y); Add(was.z); Add(was.w); } else for (var i = 0; i < 4; i++) Add(0);
             if (m.self != null) foreach (var k in m.self) Add(k);
             if (on != null) foreach (var k in on.matrix.elements) Add(k);
             if (m is ArtMaterial own) { Add(own.dark); Add(own.light); }
@@ -312,6 +315,7 @@ namespace PaidLeave.Core
             if (on != null) { var e = on.matrix.elements; look.laid = new[] { e[0], e[3], e[6], e[1], e[4], e[7] }; }
             else look.laid = new double[] { 1, 0, 0, 0, 1, 0 };
             if (m.polygonOffset) look.near = new[] { m.polygonOffsetFactor, m.polygonOffsetUnits };
+            if (live?.weave is { } weave) look.weave = new[] { weave.x, weave.y, weave.z, weave.w };
             if (live?.eyes is { } eyes) look.eyes = new[] { eyes.x, eyes.y };
             if (art == 2 && m is ArtMaterial cloud) { look.dark = new[] { cloud.dark.r, cloud.dark.g, cloud.dark.b }; look.light = new[] { cloud.light.r, cloud.light.g, cloud.light.b }; }
             host.Paint(p.id, look);
