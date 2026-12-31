@@ -20,6 +20,7 @@ import {
 import { Batch } from '../../client/src/render/batch';
 import { elsewhere } from '../../client/src/render/elsewhere';
 
+const otherFalls = !!(globalThis as unknown as { hosts?: { falls?: unknown } }).hosts?.falls;
 type Host = {
   /** A new place: the boxes that stand fast there (six numbers each: middle, half sizes). */
   Room(boxes: Float32Array, ground: number): void;
@@ -265,7 +266,7 @@ function on(w: World, f: Frame): void {
       { length: w.extras.length + 1 },
       (_, i) => suspect(w, i)?.legDrop?.at ?? Infinity,
     );
-    const first = Math.min(...falls) - 1 / TICKS;
+    const first = Math.min(...falls, otherFalls ? f.t - 1 / TICKS : Infinity) - 1 / TICKS;
     at = before = w.frames.find((x) => x.t > first - 0.01 && x.t < first + FRESH)?.t ?? f.t;
   }
   if (at < f.t) {
@@ -327,8 +328,29 @@ function tick(w: World, frames: readonly Frame[], n: number): void {
 
 /** His first tick on the way down: from here Unity has a body for him. */
 function fall(w: World, i: number, frames: readonly Frame[], n: number): void {
-  const l = suspect(w, i)?.legDrop;
   const f = frames[n]!;
+  const drop = suspect(w, i)?.legDrop;
+  const prev = n > 0 ? shown(frames[n - 1]!, i) : undefined;
+  const current = shown(f, i);
+  let l: { at: number; part: number; dir: { x: number; y?: number; z: number } } | undefined = drop;
+  if (
+    otherFalls &&
+    (!drop || f.t - drop.at > FRESH) &&
+    prev &&
+    !prev.ragdoll &&
+    current?.ragdoll &&
+    !current.cuffs &&
+    suspect(w, i)?.state !== 'tased'
+  ) {
+    const start = points(prev),
+      landed = current.ragdoll;
+    // Recorded pelvic travel gives the velocity of the impact without deciding damage.
+    l = {
+      at: f.t,
+      part: -1,
+      dir: { x: (landed[6]! - start[6]!) * TICKS, z: (landed[8]! - start[8]!) * TICKS },
+    };
+  }
   if (!l || given.get(i) === l.at || f.t < l.at - 1e-6 || !shown(f, i)?.ragdoll) return;
   given.set(i, l.at);
   // Somebody who joins later finds him lying there.
@@ -340,7 +362,7 @@ function fall(w: World, i: number, frames: readonly Frame[], n: number): void {
   const now = points(b);
   host()!.Fall(i, now, points(a), 1 / 30, l.part, l.dir.x, l.dir.z);
   const g = w.groundGun;
-  if (g.visible && w.events.some((e) => e.type === 'drop' && Math.abs(e.t - l.at) < 0.05)) {
+  if (l.part >= 0 && g.visible && w.events.some((e) => e.type === 'drop' && Math.abs(e.t - l.at) < 0.05)) {
     const y = heightAt(w.level, g.pos.x, g.pos.z);
     host()!.Gun(i, now.slice(24, 27), new Float32Array([g.pos.x, y + 0.02, g.pos.z]), g.ry);
     gun = { t: l.at };

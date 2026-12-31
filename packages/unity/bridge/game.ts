@@ -9,6 +9,7 @@ import './ui/around';
 import './store';
 import { weigh, weighed } from './balance';
 import { held, hold } from './grip';
+import { tug, tugged } from './tug';
 import { startFaces } from './faceMotion';
 import { apart, bodies, strewn } from './limp';
 import { springs } from './cars';
@@ -34,6 +35,7 @@ import { film as roll, picked, tellFilms } from './ui/dom';
 import { door as pane, paintPage } from './ui/window';
 import { lightFire, emptyInput, isAsk, stateHash, type PlayerInput } from '@ci/sim';
 import type { PostParams } from '../../client/src/render/bodycamPass';
+import { createVisualAudit } from '../../client/src/render/visualAudit';
 import { createApp } from '../../client/src/app';
 import { bindQuit } from '../../client/src/desktop';
 
@@ -42,7 +44,7 @@ const g = globalThis as unknown as Record<string, unknown>;
 const files = g.fetch as (what: unknown) => Promise<unknown>;
 type Post = { Send(url: string, body: string, kind: string): number; Take(id: number): string | null };
 /** A bug report or the anonymous numbers, on their way to the server (Assets/Scripts/Net/Posts.cs). */
-const post = (to: Post, url: string, body: string, kind: string) =>
+const sendPost = (to: Post, url: string, body: string, kind: string) =>
   new Promise((ok, no) => {
     const id = to.Send(url, body, kind);
     const look = setInterval(() => {
@@ -58,7 +60,7 @@ const post = (to: Post, url: string, body: string, kind: string) =>
 g.fetch = (what: unknown, how?: { method?: string; body?: string; headers?: Record<string, string> }) => {
   const to = (g.hosts as { post?: Post } | undefined)?.post;
   if (to && typeof what === 'string' && how?.method === 'POST')
-    return post(to, what, how.body ?? '', how.headers?.['content-type'] ?? 'text/plain');
+    return sendPost(to, what, how.body ?? '', how.headers?.['content-type'] ?? 'text/plain');
   return get(what);
 };
 const get = (what: unknown) =>
@@ -71,6 +73,7 @@ let app: ReturnType<typeof createApp>;
 let pressed: PlayerInput | null = null;
 let log: PlayerInput[] = [];
 let told = 0;
+let audit: ReturnType<typeof createVisualAudit> | undefined;
 const door = {
   ...pane,
   /** Once, when Unity is ready: builds the game and shows the title screen. */
@@ -82,6 +85,7 @@ const door = {
     springs(() => app.host.world());
     hold(() => app.host.world());
     weigh(() => app.host.world());
+    tug(() => app.host.world());
     startFaces(() => app.views.people());
     bindQuit(document.getElementById('quitBtn'));
     sound.begin(app.settings);
@@ -150,17 +154,22 @@ const door = {
     strewn,
     held,
     weighed,
+    tugged,
     burn: (x: number, z: number, size: number) =>
       void lightFire(app.host.world()!, { x, y: 0, z, size, cause: 'bin' }),
     press: (p: Partial<PlayerInput>) => void (app.host.testInput = p),
   },
   /** The list of keys goes away, as in the browser's pictures. */
   shining: () => stage.shining(app.views),
+  visualAudit(): string {
+    const sample = (audit ??= createVisualAudit())(app.views, app.host.world());
+    return sample ? JSON.stringify(sample) : '';
+  },
   keysAway: () => hands.key('Tab', true),
   press(json: string): void {
-    const { line, ...rest } = JSON.parse(json) as Partial<PlayerInput> & { line?: string };
+    const { line, ...rest } = JSON.parse(json) as Partial<PlayerInput> & { line?: Parameters<typeof isAsk>[0] };
     pressed = { ...emptyInput(app.host.world()!), ...rest };
-    if (line && isAsk(line as never)) pressed.ask = line.slice(4);
+    if (line && isAsk(line)) pressed.ask = line.slice(4);
     else if (line) pressed.command = line;
     app.host.testInput = pressed;
   },

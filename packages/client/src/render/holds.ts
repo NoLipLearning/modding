@@ -19,6 +19,12 @@ export const holds: {
   at?: (oi: number, f: Frame) => Hold | undefined;
   /** He has just been posed: his arms. */
   mate?: (oi: number, h: HumanView) => void;
+  /** Somebody has hold of officer `oi`'s gun: where it goes in his hands (`o` as in Tug.cs), or null (packages/unity/bridge/tug.ts). */
+  pull?: (oi: number, f: Frame) => ArrayLike<number> | null;
+  /** The front of that gun as it is drawn now, the muzzle along -z: the other one's hands close on it. */
+  grabbed?: (at: THREE.Matrix4) => void;
+  /** The same for officer `oi` as the others see him, once he is posed. `armed`: does he still have it? */
+  hauled?: (oi: number, h: HumanView, f: Frame, armed: boolean) => void;
 } = {};
 
 /** `down`: how far he bends to it, 0 to 1. */

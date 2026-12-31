@@ -21,6 +21,7 @@ namespace PaidLeave
             {
                 (f[0], f[4], f[8], f[20]) = (i > 20 ? 1 : 0, i % 2, 1, i is > 40 and < 45 ? 0.5f : 1);
                 if (i % 20 == 0) balance.Hit(0, i / 30.0, i == 20 ? 0 : 1.3f, 1, 0, 1.5f, 0.1f);
+                if (i == 30) balance.Startle(0, 1, 1, 1, 0);
                 balance.Step(0, i / 30.0, f, o);
             }
             balance.Clear();
@@ -33,6 +34,8 @@ namespace PaidLeave
         public void Forget(int who) => balance.Forget(who);
         public void Hit(int who, double t, double k, double dx, double dz, double up, double side) =>
             balance.Hit(who, t, (float)k, (float)dx, (float)dz, (float)up, (float)side);
+        public void Startle(int who, double t, double k, double dx, double dz) =>
+            balance.Startle(who, t, (float)k, (float)dx, (float)dz);
 
         public void Step(int who, double t, object from, object to)
         {

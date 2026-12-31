@@ -8,7 +8,7 @@ namespace PaidLeave
     {
         public const int Stride = 68;
         const int EyeL = 4, EyeR = 5, X = 6, Y = 7, Pitch = 24, Yaw = 25, Roll = 26;
-        const int Jaw = 41, Shut = 45, Loud = 49;
+        const int Jaw = 41, Open = 42, Wide = 43, Round = 44, Shut = 45, Loud = 49;
         const double Step = 1.0 / 120;
         readonly Dictionary<int, Actor> actors = new Dictionary<int, Actor>();
         int call, last = -1;
@@ -38,7 +38,7 @@ namespace PaidLeave
             public int at;
             bool moving, rolling;
             int rollAt, blink, nextBlink;
-            double talk, shock, accent;
+            double talk, shock, accent, release, emphasis;
 
             double Noise(int n)
             {
@@ -86,6 +86,7 @@ namespace PaidLeave
             void Animate(int tick, float[] r, int b)
             {
                 bool still = r[b+59] != 0, blind = r[b+56] != 0;
+                if (still) emphasis = accent = release = 0;
                 double t = tick / 30.0, beat = Noise(0) * 6.28;
                 double left = r[b+57], right = r[b+58];
                 for (int j = 0; j < 50; j++) goal[j] = r[b+j];
@@ -107,16 +108,47 @@ namespace PaidLeave
                         goal[X] = -Math.Cos(angle); goal[Y] = Math.Sin(angle);
                     }
                     double breath = Math.Sin(t*1.65+beat);
-                    accent = Math.Max(accent*.73, Math.Max(0, goal[Loud]-pose[Loud]));
-                    goal[0] += .34*accent + .035*breath - .5*left;
-                    goal[1] += .25*accent + .03*breath - .5*right;
+                    // A stressed syllable lifts one brow first. Let the head settle back
+                    // more slowly so consecutive vowels don't produce a string of nods.
+                    double side = Noise(6) < .5 ? -1 : 1;
+                    double attack = Math.Max(goal[Loud]-pose[Loud], .7*(goal[Jaw]-pose[Jaw]));
+                    accent = Math.Max(accent*.70, Math.Min(1, 1.8*talk*Math.Max(0, attack)));
+                    release += (accent-release)*.2;
+                    double pulse = accent-.68*release;
+                    // Hold the stressed vowel across its onset. Give a sideways look
+                    // a delayed head tilt and a raised brow on the near side.
+                    double voice = talk*Math.Min(1,goal[Jaw]+.6*goal[Loud])*(1-goal[Shut]);
+                    emphasis += (voice-emphasis)*(voice>emphasis ? .56 : .22);
+                    double glance = Limit(gaze,1)*(1-.8*talk);
+                    double arch = .38*glance + .24*side*emphasis;
+                    goal[0] += arch + .25*emphasis;
+                    goal[1] -= arch - .25*emphasis;
+                    goal[EyeL] *= 1+.23*arch+.16*emphasis;
+                    goal[EyeR] *= 1-.23*arch+.16*emphasis;
+                    goal[Roll] += .115*glance+.075*side*emphasis;
+                    goal[Pitch] += .085*emphasis;
+                    goal[Jaw] = Math.Min(1.18, goal[Jaw]*(1+.23*voice));
+                    goal[Wide] = Math.Min(1.2, goal[Wide]*(1+.18*voice));
+                    goal[0] += (.46+.18*side)*accent + .035*breath - .5*left;
+                    goal[1] += (.46-.18*side)*accent + .03*breath - .5*right;
+                    // Keep scripted squints and closed eyes. Follow the lip shape with
+                    // the cheeks, leaving the timing of each sound to the voice track.
+                    double round = talk*goal[Round]*(1-goal[Shut]);
+                    double stretch = talk*goal[Wide]*(1-goal[Shut]);
+                    goal[11] += .32*round + .10*stretch;
+                    goal[12] += .32*round + .10*stretch;
+                    goal[19] += .38*round;
+                    goal[10] += .16*stretch;
+                    goal[17] += .13*side*pulse;
+                    goal[EyeL] *= 1+.29*accent;
+                    goal[EyeR] *= 1+.29*accent;
                     goal[EyeL] *= 1-.75*left; goal[EyeR] *= 1-.75*right;
                     goal[11] += .6*left; goal[12] += .6*right;
                     goal[17] += .9*(right-left);
-                    goal[Pitch] += .014*breath - high*.06 + .085*accent;
+                    goal[Pitch] += .014*breath - high*.06 + .17*pulse;
                     goal[Yaw] += .017*Math.Sin(t*.91+beat) + .065*gaze;
-                    goal[Roll] += .012*Math.Cos(t*1.23+beat);
-                    goal[29] += .009*breath + .04*accent;
+                    goal[Roll] += .012*Math.Cos(t*1.23+beat) + .062*side*pulse;
+                    goal[29] += .009*breath + .07*pulse;
                     goal[8] = Math.Max(goal[8], Math.Min(.8, Math.Max(0, Math.Abs(goal[X])-.25)*1.7));
                     goal[18] = Math.Max(goal[18], shock);
                 }
@@ -137,7 +169,11 @@ namespace PaidLeave
                 }
                 for (int j = Jaw; j <= Loud; j++)
                     pose[j] += ((still ? 0 : goal[j])-pose[j]) * (still ? 1 : r[b+60] == 0 ? .55 : j == Jaw ? .86 : 1);
-                if (pose[Shut] > .8) pose[Jaw] = Math.Min(pose[Jaw], .08);
+                if (pose[Shut] > .8)
+                {
+                    pose[Jaw] = Math.Min(pose[Jaw], .08);
+                    pose[Open] = Math.Min(pose[Open], .08);
+                }
                 for (int j = 0; j < 50; j++) result[j] = (float)pose[j];
                 if (!still && tick >= nextBlink)
                 {

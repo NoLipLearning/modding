@@ -53,10 +53,14 @@ if (!before) {
     globalThis.hosts = { ...globalThis.hosts, grip: {
       Clear: () => ask('clear'),
       Hold(who, t, prog, behind, from, to) { to.set(ask([who, t, prog, behind ? 1 : 0, ...from].join(' ')).split(' ').map(Number)); },
+      TugClear: () => ask('g clear'),
+      Yanked: (...a) => ask('g yank ' + a.join(' ')),
+      Tug(t, phase, left, bar, to) { to.set(ask(['g step', t, phase, left, bar].join(' ')).split(' ').map(Number)); },
     }, balance: {
       Clear: () => ask('b clear'),
       Forget: (who) => ask('b forget ' + who),
       Hit: (...a) => ask('b hit ' + a.join(' ')),
+      Startle: (...a) => ask('b startle ' + a.join(' ')),
       Step(who, t, from, to) { to.set(ask(['b step', who, t, ...from].join(' ')).split(' ').map(Number)); },
     } };
     const b = await import(/* @vite-ignore */ '/@fs${root}packages/unity/bridge/balance.ts');
@@ -64,7 +68,10 @@ if (!before) {
     globalThis.weighed = b.weighed;
     const g = await import(/* @vite-ignore */ '/@fs${root}packages/unity/bridge/grip.ts');
     g.hold(() => ci.world());
-    globalThis.held = g.held;`;
+    globalThis.held = g.held;
+    const u = await import(/* @vite-ignore */ '/@fs${root}packages/unity/bridge/tug.ts');
+    u.tug(() => ci.world());
+    globalThis.tugged = u.tugged;`;
 }
 const k = rest.indexOf('--js');
 if (k >= 0) js += rest.splice(k, 2)[1];

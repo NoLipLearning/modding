@@ -1,3 +1,5 @@
+import { viewPass } from './viewPass';
+const tasers = viewPass('tasers', 97);
 import * as THREE from 'three';
 
 /** Where one officer's wires end this frame. */
@@ -30,7 +32,7 @@ export type TaserWires = {
    */
   fired(oi: number, from: THREE.Vector3, to: THREE.Vector3, hit: boolean, air: boolean, ground: number): void;
   /** Call each frame with where each officer's wires end. */
-  update(dt: number, ends: (oi: number) => WireEnds): void;
+  update(dt: number, ends: (oi: number) => WireEnds, time?: number): void;
   /** The wires still joined to a taser or a suspect. */
   look(): WireLook[];
   /** Wires lying on the ground, joined to nothing. */
@@ -79,6 +81,7 @@ export function createTaserWires(scene: THREE.Object3D): TaserWires {
   const sparkMat = new THREE.LineBasicMaterial({ color: 0xa8dcff, toneMapped: false });
   const wires: Wire[] = [];
   let clock = 0;
+  let lastTick: number | undefined;
   const side = new THREE.Vector3();
   const tmp = new THREE.Vector3();
 
@@ -108,6 +111,28 @@ export function createTaserWires(scene: THREE.Object3D): TaserWires {
   };
 
   const draw = (wr: Wire): void => {
+    if (tasers) {
+      const a = tasers.data;
+      a.set([clock, wr.seed, wr.groundA, wr.groundB]);
+      wr.a.toArray(a, 4);
+      wr.b.toArray(a, 7);
+      a[10] = +wr.live;
+      a[11] = +wr.attached;
+      a[12] = wr.fly;
+      a[13] = +wr.held;
+      tasers.run(0, 14, 97);
+      wr.spark.visible = a[96] === 1;
+      for (let j = 0; j < 3; j++) {
+        const pos = (j === 2 ? wr.spark : wr.strands[j]!).geometry.attributes
+          .position as THREE.BufferAttribute;
+        for (let i = 0; i < pos.count; i++) {
+          const n = j * 42 + i * 3;
+          pos.setXYZ(i, a[n]!, a[n + 1]!, a[n + 2]!);
+        }
+        pos.needsUpdate = true;
+      }
+      return;
+    }
     side.set(wr.b.z - wr.a.z, 0, wr.a.x - wr.b.x);
     if (side.lengthSq() < 1e-6) side.set(1, 0, 0);
     side.normalize();
@@ -186,9 +211,55 @@ export function createTaserWires(scene: THREE.Object3D): TaserWires {
         spark: line(4, sparkMat),
       });
     },
-    update(dt, ends) {
-      clock += dt;
+    update(dt, ends, time) {
+      if (tasers && time !== undefined) {
+        const tick = Math.floor(time * 30 + 1e-6);
+        dt = lastTick === undefined ? 1 / 30 : Math.max(0, tick - lastTick) / 30;
+        lastTick = tick;
+        clock = tick / 30;
+      } else clock += dt;
       for (const wr of [...wires]) {
+        if (tasers) {
+          const loose = !joined(wr);
+          const e = loose ? undefined : ends(wr.oi);
+          const a = tasers.data;
+          a.set([
+            dt,
+            wr.groundA,
+            wr.groundB,
+            wr.fly,
+            +wr.held,
+            +wr.attached,
+            +wr.hit,
+            +wr.air,
+            +!!e?.muzzle,
+            +!!e?.target,
+            +!!e?.live,
+            e?.ground ?? 0,
+          ]);
+          wr.a.toArray(a, 12);
+          wr.b.toArray(a, 15);
+          e?.muzzle?.toArray(a, 18);
+          e?.target?.toArray(a, 21);
+          wr.dest.toArray(a, 24);
+          tasers.run(3, 27, 18);
+          wr.groundA = a[1]!;
+          wr.fly = a[3]!;
+          wr.held = !!a[4];
+          wr.attached = !!a[5];
+          wr.live = !!a[10];
+          wr.a.fromArray(a, 12);
+          wr.b.fromArray(a, 15);
+          if (loose) {
+            wr.lie -= dt;
+            if (wr.lie <= 0) {
+              remove(wr);
+              continue;
+            }
+          } else if (!joined(wr)) drop(wr);
+          draw(wr);
+          continue;
+        }
         if (!joined(wr)) {
           fall(wr.a, wr.groundA, dt);
           fall(wr.b, wr.groundB, dt);
@@ -232,6 +303,7 @@ export function createTaserWires(scene: THREE.Object3D): TaserWires {
       })),
     lying: () => wires.filter((wr) => !joined(wr)).length,
     clear() {
+      lastTick = undefined;
       for (const wr of [...wires]) remove(wr);
     },
   };

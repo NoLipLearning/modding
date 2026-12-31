@@ -1,3 +1,5 @@
+import { viewPass } from './viewPass';
+const breakables = viewPass('breakables', 2048);
 import * as THREE from 'three';
 import type { Level } from '@ci/shared';
 import { kerbsides, MESS, STAND_HALF, type Frame, type Kerbside } from '@ci/sim';
@@ -178,6 +180,10 @@ export function createMessView(scene: THREE.Scene) {
     const g = GOODS[s.goods]!;
     const [sin, cos] = [Math.sin(s.it.yaw), Math.cos(s.it.yaw)];
     const across = g.r > 0.1 ? 10 : 21;
+    if (d && breakables) {
+      breakables.data.set([g.n, d.age, d.vx, d.vz, sin, cos, g.r * g.tall, across, g.r > 0.1 ? 3 : 4, G]);
+      breakables.run(0, 10, 8 * g.n);
+    }
     for (let i = 0; i < g.n; i++) {
       const row = Math.floor(i / across) % (g.r > 0.1 ? 3 : 4);
       const lx = ((i % across) + 0.5) * ((STAND_HALF.x * 2 - 0.12) / across) - STAND_HALF.x + 0.06;
@@ -189,6 +195,17 @@ export function createMessView(scene: THREE.Scene) {
         at.set(x0, y0 + groundY(x0, z0), z0);
         q.setFromEuler(e.set(rnd(i, 2) * 6, rnd(i, 3) * 6, 0));
         size.set(g.r, g.r * g.tall, g.r);
+      } else if (breakables) {
+        const a = breakables.data,
+          j = i * 8;
+        at.set(x0 + a[j]!, a[j + 1]!, z0 + a[j + 2]!);
+        at.y += groundY(at.x, at.z);
+        q.setFromAxisAngle(at2.set(a[j + 3]!, 0, a[j + 4]!), a[j + 5]!);
+        size.set(g.r, g.r * g.tall, g.r);
+        if (a[j + 6]) {
+          at.y += g.r * 0.24;
+          size.set(g.r * 1.7, g.r * 0.24, g.r * 1.5);
+        }
       } else {
         // With the car, and out over the road.
         const k = 0.35 + rnd(i, 4) * 0.95;
@@ -221,10 +238,27 @@ export function createMessView(scene: THREE.Scene) {
     group.position.set(s.it.x, groundY(s.it.x, s.it.z), s.it.z);
     group.rotation.y = s.it.yaw;
     const [sin, cos] = [Math.sin(s.it.yaw), Math.cos(s.it.yaw)];
+    if (d && breakables) {
+      const a = breakables.data;
+      a.set([pieces.length, d.age, d.vx, d.vz, sin, cos, G]);
+      pieces.forEach((p, i) => {
+        a[7 + 2 * i] = p.y;
+        a[8 + 2 * i] = p.low;
+      });
+      breakables.run(1, 7 + pieces.length * 2, pieces.length * 4);
+    }
     pieces.forEach((p, i) => {
       if (!d) {
         p.obj.position.set(p.x, p.y, p.z);
         p.obj.rotation.set(0, 0, 0);
+        return;
+      }
+      if (breakables) {
+        const a = breakables.data,
+          j = i * 4,
+          over = a[j + 3]!;
+        p.obj.position.set(p.x + a[j]!, a[j + 1]!, p.z + a[j + 2]!);
+        p.obj.rotation.set((p.flat.x + 1.6 * (1 - over)) * over, p.flat.y * over, p.flat.z * over);
         return;
       }
       const k = 0.25 + rnd(i, 21) * 0.5;
@@ -250,7 +284,18 @@ export function createMessView(scene: THREE.Scene) {
       stub!.setMatrixAt(n, m4.compose(at, q, d ? one : size.setScalar(0)));
       if (d) {
         // Up on its own water, over twice, and down on the pavement beyond.
-        const t = tumble({ x: d.vx * 0.16, y: 8.2, z: d.vz * 0.16 }, 0.1, 0.2, d.age, 1.6);
+        if (breakables) {
+          breakables.data.set([d.age, d.vx, d.vz, G]);
+          breakables.run(2, 4, 4);
+        }
+        const t = breakables
+          ? {
+              x: breakables.data[0]!,
+              y: breakables.data[1]!,
+              z: breakables.data[2]!,
+              land: breakables.data[3]!,
+            }
+          : tumble({ x: d.vx * 0.16, y: 8.2, z: d.vz * 0.16 }, 0.1, 0.2, d.age, 1.6);
         const over = Math.min(1, d.age / t.land);
         at.set(it.x + t.x, t.y - 0.02 + groundY(it.x + t.x, it.z + t.z), it.z + t.z);
         q.setFromEuler(e.set(over * Math.PI * 4.5, it.yaw + over * 2.2, 0, 'YXZ'));
@@ -316,12 +361,18 @@ export function createMessView(scene: THREE.Scene) {
       surface.draw();
     }
     // They find the valve in the end: it sinks away.
-    const on = Math.min(1, Math.max(0, (MESS.spouts - d.age) / 2.5)) * Math.min(1, d.age / 0.15);
+    if (breakables) {
+      breakables.data.set([d.age, MESS.spouts]);
+      breakables.run(3, 2, 3);
+    }
+    const on =
+      breakables?.data[0] ??
+      Math.min(1, Math.max(0, (MESS.spouts - d.age) / 2.5)) * Math.min(1, d.age / 0.15);
     core.visible = on > 0.02;
     if (core.visible) {
       core.position.set(d.x, 0.08 + groundY(d.x, d.z), d.z);
-      const w = 1 + Math.sin(d.age * 23) * 0.09 + Math.sin(d.age * 37) * 0.06;
-      core.scale.set(w, on * (1.9 + Math.sin(d.age * 17) * 0.14), 2 - w);
+      const w = breakables?.data[1] ?? 1 + Math.sin(d.age * 23) * 0.09 + Math.sin(d.age * 37) * 0.06;
+      core.scale.set(w, breakables?.data[2] ?? on * (1.9 + Math.sin(d.age * 17) * 0.14), 2 - w);
       core.rotation.set(0, d.age * 5, 0);
     }
     if (dt > 0 && on > 0.02) {

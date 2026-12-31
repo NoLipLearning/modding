@@ -393,7 +393,7 @@ function hands(oi: number, cam: THREE.Camera): HandPose[] | null {
 }
 
 /** A partner's own arm, bent so that his hand is on it. */
-function reach(h: HumanView, s: 'L' | 'R', to: THREE.Vector3, k: number): void {
+export function reach(h: HumanView, s: 'L' | 'R', to: THREE.Vector3, k: number): void {
   const chest = h.pivots.spine!;
   chest.updateWorldMatrix(true, true);
   chest.getWorldPosition(_o);

@@ -196,16 +196,18 @@ function face(k: Kit): void {
         new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(s * 0.89, 0.36, wz),
       );
   }
-  k.box('trim', 1.5, 0.16, 0.08, 0, 0.45, -2.36);
+  k.bumper(() => k.box('trim', 1.5, 0.16, 0.08, 0, 0.45, -2.36));
   // Twin tailpipes, as far back as the patrol sedan's bumper guard.
   for (const s of [-1, 1]) k.box('chrome', 0.1, 0.06, 0.16, s * 0.5, 0.36, -2.42);
   // Push bar.
-  for (const s of [-1, 1]) {
-    k.box('push', 0.06, 0.52, 0.06, s * 0.36, 0.64, 2.47);
-    k.box('push', 0.05, 0.05, 0.12, s * 0.36, 0.5, 2.42);
-    k.box(s > 0 ? 'red' : 'blue', 0.2, 0.045, 0.03, s * 0.2, 0.7, 2.47);
-  }
-  for (const y of [0.46, 0.88]) k.box('push', 0.8, 0.055, 0.055, 0, y, 2.47);
+  k.bumper(() => {
+    for (const s of [-1, 1]) {
+      k.box('push', 0.06, 0.52, 0.06, s * 0.36, 0.64, 2.47);
+      k.box('push', 0.05, 0.05, 0.12, s * 0.36, 0.5, 2.42);
+      k.box(s > 0 ? 'red' : 'blue', 0.2, 0.045, 0.03, s * 0.2, 0.7, 2.47);
+    }
+    for (const y of [0.46, 0.88]) k.box('push', 0.8, 0.055, 0.055, 0, y, 2.47);
+  });
 }
 
 function wheels(k: Kit): void {

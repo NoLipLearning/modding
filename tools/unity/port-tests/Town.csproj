@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Scripts>../../../packages/unity/Assets/Scripts</Scripts>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <Compile Include="TownTest.cs;$(Scripts)/TownTrack.cs;$(Scripts)/Made/TownSounds.cs;$(Scripts)/Made/MadeSounds.cs" />
+  </ItemGroup>
+</Project>

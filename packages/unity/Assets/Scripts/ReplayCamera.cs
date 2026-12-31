@@ -11,6 +11,46 @@ namespace PaidLeave
         static double Smooth(double x) => x*x*(3-2*x);
         static double Wrap(double a) => Atan2(Sin(a), Cos(a));
 
+        // Clip a segment from the action to the lens against padded walls.
+        // A lens in the empty room behind a wall passes a point-only test.
+        static bool Slab(double offset, double step, double half, ref double enter, ref double exit)
+        {
+            if (Abs(step)<1e-8) return Abs(offset)<=half;
+            double a=(-half-offset)/step, b=(half-offset)/step;
+            enter=Max(enter,Min(a,b));
+            exit=Min(exit,Max(a,b));
+            return enter<=exit;
+        }
+
+        static double Clear(float[] walls, double x, double y, double z,
+                            double dx, double dy, double dz)
+        {
+            double nearest=1;
+            for (int i=0;i<walls.Length;i+=6)
+            {
+                double enter=0, exit=nearest;
+                if (Slab(x-walls[i],dx,walls[i+3]+.24,ref enter,ref exit) &&
+                    Slab(z-walls[i+2],dz,walls[i+5]+.24,ref enter,ref exit) &&
+                    Slab(y-walls[i+1],dy,walls[i+4]+.24,ref enter,ref exit) && enter>0)
+                    nearest=enter;
+            }
+            return nearest;
+        }
+
+        // Pick a single side and radius for the whole shot. The same inputs
+        // give the same path on a seek, with no side switches as the lens moves.
+        static double Arc(float[] walls, double x, double y, double z, double heading,
+                          double radius, double sweep)
+        {
+            double clear=1;
+            for (int i=0;i<=16;i++)
+            {
+                double k=i/16.0, angle=heading-(26+111*k)*sweep;
+                clear=Min(clear,Clear(walls,x,y,z,Sin(angle)*radius,.85+.9*k,Cos(angle)*radius));
+            }
+            return clear;
+        }
+
         // Row layout in bridge/replayCamera.ts. 0 = mount, 1 = recording time, 2..4 = anchor.
         // Then mount-specific cues. 29 = floor. 32 onwards = people's boxes (centre and half size).
         public static void Place(float[] a, int n, float[] walls)
@@ -42,15 +82,29 @@ namespace PaidLeave
                     roll = a[11] + (a[27] > 0 ? 0 : .012*walk*Sin(t*8)-.2*a[8]);
                     fov += 2*walk*walk;
                     break;
-                case 1: // Orbit. Start and finish at rest, keeping both ends of the actual shot in frame.
+                case 9: // Bullet close-up. Keep the lens on the visible side of a wall.
+                    double sx=a[5]-x, sy=a[6]-y, sz=a[7]-z;
+                    double visible=Clear(walls,x,y,z,sx,sy,sz);
+                    x+=sx*visible; y+=sy*visible; z+=sz*visible;
+                    fov=a[8]; aim=true;
+                    break;
+                case 1: // Follow the start of a long trajectory from the shooter's side.
                     double u=Unit(a[8]), k=u*u*u*(10+u*(-15+6*u));
-                    double dx=x-a[5], dz=z-a[7];
-                    tx=(x+a[5])*.5; ty=Max(a[29]+.95,(y+a[6])*.5-.18); tz=(z+a[7])*.5;
-                    span=Sqrt(dx*dx+dz*dz);
-                    double angle=Atan2(dx,dz)-(26+111*k)*PI/180;
-                    double radius=Max(3.75,span*.87+1.55)-.42*Pow(Sin(PI*u),2);
-                    x=tx+Sin(angle)*radius; z=tz+Cos(angle)*radius;
-                    y=ty+.86+.85*k;
+                    double dx=x-a[5], dz=z-a[7], length=Sqrt(dx*dx+dz*dz);
+                    span=Min(length,8);
+                    double focus=length>8 ? 4/length : .5;
+                    tx=x-dx*focus; tz=z-dz*focus;
+                    ty=Max(a[29]+.95,y+(a[6]-y)*focus-.18);
+                    double heading=Atan2(dx,dz), radius=Max(3.75,span*.87+1.55);
+                    double sweep=PI/180;
+                    double left=Arc(walls,tx,ty,tz,heading,radius,sweep);
+                    double right=Arc(walls,tx,ty,tz,heading,radius,-sweep);
+                    if (right>left) sweep=-sweep;
+                    double angle=heading-(26+111*k)*sweep;
+                    radius-=.42*Pow(Sin(PI*u),2);
+                    double ox=Sin(angle)*radius, oz=Cos(angle)*radius, oy=.85+.9*k;
+                    double scale=Min(Max(left,right),Clear(walls,tx,ty,tz,ox,oy,oz));
+                    x=tx+ox*scale; z=tz+oz*scale; y=ty+oy*scale;
                     aim=true;
                     break;
                 case 2: // Fixed shop mount
