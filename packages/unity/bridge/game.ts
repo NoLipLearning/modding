@@ -35,7 +35,8 @@ import * as sound from './sound';
 import { picture } from './entry';
 import { film as roll, picked, tellFilms } from './ui/dom';
 import { door as pane, paintPage } from './ui/window';
-import { lightFire, emptyInput, isAsk, stateHash, type PlayerInput } from '@ci/sim';
+import { lightFire, emptyInput, isAsk, stateHash, type PlayerInput, kerbsides, addOfficer } from '@ci/sim';
+import { officerFalls } from '../../sim/src/officerDown';
 import type { PostParams } from '../../client/src/render/bodycamPass';
 import { createVisualAudit } from '../../client/src/render/visualAudit';
 import { createApp } from '../../client/src/app';
@@ -155,6 +156,9 @@ const door = {
   },
   /** Checks that play a whole shift: the game as the browser's own checks reach it (`window.__ci`), and the keyboard. */
   test: {
+    kerbsides,
+    addOfficer,
+    officerFalls,
     app: () => app,
     hands,
     apart,

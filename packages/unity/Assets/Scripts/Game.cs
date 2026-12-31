@@ -101,6 +101,8 @@ namespace PaidLeave
             if (!args.Contains("--old-tasers")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("tasers", new Tasers());
             // --old-bodies: as the rules' own physics has them, to compare.
             if (!args.Contains("--old-bodies")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("limp", limp = new Limp());
+            // Off until Eric has seen it: once a tased body tips over, it is Unity's, stiff and shaking.
+            if (args.Contains("--native-tasers")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("shocks", true);
             if (!args.Contains("--old-falls")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("falls", new Falls());
             // --old-cars: they lean and bounce as in the browser, and nothing comes off, to compare.
             if (!args.Contains("--old-cars"))
@@ -137,7 +139,8 @@ namespace PaidLeave
             if (args.Contains("--native-doors") && !args.Contains("--old-doors")) AttachDoors(ref doorsPass);
             if (doorsPass != null) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("doors", doorsPass);
             if (args.Contains("--native-hud") && !args.Contains("--old-hud")) hud.Native(js, menus.Page);
-            if (!args.Contains("--old-faces")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("faceMotion", new FaceHost());
+            // Off until it does all that faceActing.ts does: glances with the whites showing, wind-ups and nods are missing.
+            if (args.Contains("--native-faces")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("faceMotion", new FaceHost());
             ear = new Listener(alone ? new MicHum(double.Parse(Arg("--hum") ?? "440")) : new MicUnity(), Path.Combine(Rules.Files, "listener"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("mic", ear);
             if (!args.Contains("--old-microFX")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("microFX", new SmallEffects());

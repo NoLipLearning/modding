@@ -13,15 +13,18 @@ import { clipping, freed, type Clip, type Solid } from './clipping';
 import {
   carSolid,
   driverSkeletonFromFrame,
+  HANDLER,
   particlesFromSkeleton,
   ragdollSkeleton,
   type Frame,
   type LimpBody,
+  type Ragdoll,
   type World,
 } from '@ci/sim';
 import { Batch } from '../../client/src/render/batch';
 import { elsewhere } from '../../client/src/render/elsewhere';
 
+const shocks = !!(globalThis as unknown as { hosts?: { shocks?: boolean } }).hosts?.shocks;
 const otherFalls = !!(globalThis as unknown as { hosts?: { falls?: unknown } }).hosts?.falls;
 type Host = {
   /** A new place: the boxes that stand fast there (six numbers each: middle, half sizes). */
@@ -40,6 +43,8 @@ type Host = {
   ): void;
   /** Hit by a car: his last two ticks in the rules' own hands. */
   Throw(who: number, now: Float32Array, was: Float32Array, dt: number): void;
+  /** Right after `Throw`: he is being tased, and goes over stiff and shaking. */
+  Shock?(who: number): void;
   /** What a car is like from the side (see `carSolid`), and then where they all are at the end of a tick. */
   Shape(id: number, line: Float32Array, low: number, high: number): void;
   Cars(at: Float32Array): void;
@@ -404,6 +409,7 @@ function tick(w: World, frames: readonly Frame[], n: number): void {
   at = f.t;
   for (let i = 0; i <= w.extras.length; i++) if (!bodies_.has(i)) fall(w, i, frames, n);
   thrown(w, frames, n);
+  shocked(w, frames, n);
   // Also for somebody who joined long after it was all over.
   if (told?.limp === name(w) && at >= told.t) heed();
   if (at > until) return;
@@ -420,7 +426,8 @@ function tick(w: World, frames: readonly Frame[], n: number): void {
       const r = limpOf(w, f, b.thrown.who);
       const s = i < OTHERS ? suspect(w, i) : null;
       // On his feet again, in cuffs, or lying just as the rules have him for a while already.
-      if (b.back < 0 && (!r || s?.handsBehind || at > b.at + STILL + 0.3)) b.back = at;
+      if (b.back < 0 && (!r || s?.handsBehind || (s && shown(f, i)?.cuffs) || at > b.at + STILL + 0.3))
+        b.back = at;
       if (!r || (b.back >= 0 && at > b.back + BACK)) {
         h.Free(i);
         bodies_.delete(i);
@@ -464,31 +471,7 @@ function tick(w: World, frames: readonly Frame[], n: number): void {
 function fall(w: World, i: number, frames: readonly Frame[], n: number): void {
   const f = frames[n]!;
   const drop = suspect(w, i)?.legDrop;
-  const prev = n > 0 ? shown(frames[n - 1]!, i) : undefined;
-  const current = shown(f, i);
-  let l: { at: number; part: number; dir: { x: number; y?: number; z: number } } | undefined = drop;
-  if (
-    otherFalls &&
-    (!drop || f.t - drop.at > FRESH) &&
-    prev &&
-    !prev.ragdoll &&
-    current?.ragdoll &&
-    !current.cuffs &&
-    suspect(w, i)?.state !== 'tased' &&
-    // A car has its own way with him (`thrown`).
-    !w.events.some(
-      (e) => e.type === 'carHit' && e.kind === 'hit' && e.who === `suspect:${i}` && e.t > f.t - FRESH,
-    )
-  ) {
-    const start = points(prev),
-      landed = current.ragdoll;
-    // Recorded pelvic travel gives the velocity of the impact without deciding damage.
-    l = {
-      at: f.t,
-      part: -1,
-      dir: { x: (landed[6]! - start[6]!) * TICKS, z: (landed[8]! - start[8]!) * TICKS },
-    };
-  }
+  const l = drop;
   if (!l || given.get(i) === l.at || f.t < l.at - 1e-6 || !shown(f, i)?.ragdoll) return;
   given.set(i, l.at);
   // Somebody who joins later finds him lying there.
@@ -550,16 +533,107 @@ function thrown(w: World, frames: readonly Frame[], n: number): void {
     const [now, was] = [limpOf(w, f, e.who), limpOf(w, last, e.who)];
     if (given.get(i) === e.t || !now || !was) continue;
     given.set(i, e.t);
-    // Unity's ground is flat. On a hill he stays with the rules.
-    const high = (d: number) => heightAt(w.level, e.at.x + e.dir.x * d, e.at.z + e.dir.z * d);
-    if ([-4, 0, 6, 14].some((d) => Math.abs(high(d)) > 0.12)) continue;
-    const out = new Float32Array(now);
-    host()!.Throw(i, out, new Float32Array(was), f.t - last.t);
-    const close = (s: Solid) => Math.hypot(Math.max(0, Math.abs(s.p.x - e.at.x) - s.half.x), Math.max(0, Math.abs(s.p.z - e.at.z) - s.half.z)) < 25; // prettier-ignore
-    bodies_.set(i, { at: e.t, out, was: out.slice(), end: out, ends: out, back: -1, lean: 0, thrown: { who: e.who, walls: walls.filter(close) } }); // prettier-ignore
-    until = Math.max(until, at + STILL + 2);
-    if (things.length) [until, rest] = [Math.max(until, at + SETTLE + 8), at + SETTLE];
+    limp(w, e.who, e, e.t, now, was, f.t - last.t);
   }
+  // Everybody else who goes down, whatever did it: shot, bowled over, taken down, blown off his feet. Every part of him goes on as fast
+  // as the rules sent it: with only the hips' speed a man who is thrown to the ground sat down politely.
+  const first = frames[n - 2];
+  if (!otherFalls || !first || f.t - first.t > 0.2) return;
+  for (const [who, now] of down(w, f)) {
+    const i = number(who);
+    if (bodies_.has(i) || bodies_.size >= MANY || f.t - (given.get(i) ?? -1) < FRESH) continue;
+    const was = limpOf(w, last, who);
+    // A taser's shakes are the rules' own.
+    if (!was || limpOf(w, first, who)) continue;
+    const s = i < OTHERS ? suspect(w, i) : null;
+    if ((s ? s.ragdoll : w.bodies?.[who]?.rd)?.tased) continue;
+    // A leg shot is `fall`'s, and one in cuffs is in somebody's hands.
+    if (s && (shown(f, i)?.cuffs || (s.legDrop && f.t - s.legDrop.at < 1))) continue;
+    given.set(i, last.t);
+    const [x, z] = [now[6]! - was[6]!, now[8]! - was[8]!];
+    const l = Math.hypot(x, z) || 1;
+    limp(
+      w,
+      who,
+      { at: { x: now[6]!, z: now[8]! }, dir: { x: x / l, z: z / l } },
+      last.t,
+      now,
+      was,
+      f.t - last.t,
+    );
+  }
+}
+/** Tased, and past the moment his own locked muscles held him up: how it goes over is dealt in the rules (ragdoll/tase.ts). */
+function shocked(w: World, frames: readonly Frame[], n: number): void {
+  const f = frames[n]!;
+  const last = frames[n - 1];
+  if (!shocks || !last) return;
+  const all: [string, Ragdoll | null | undefined][] = [w.driver, ...w.extras].map((d, i) => [
+    `suspect:${i}`,
+    d.ragdoll,
+  ]);
+  for (const [who, b] of Object.entries(w.bodies ?? {})) all.push([who, b.rd]);
+  for (const [who, rd] of all) {
+    const z = rd?.tased;
+    // Lying down already, there is no way to go.
+    if (!z?.speed) continue;
+    // By the clock of the rules, not by how far this copy's world is: every copy starts at the same tick.
+    const over = z.at + z.lock + z.low;
+    const i = number(who);
+    if (last.t < over - 1e-6 || f.t > over + FRESH || given.get(i) === over || bodies_.size >= MANY) continue;
+    const [now, was] = [limpOf(w, f, who), limpOf(w, last, who)];
+    if (!now || !was) continue;
+    given.set(i, over);
+    const way = { x: Math.sin(z.way), z: Math.cos(z.way) };
+    limp(w, who, { at: { x: now[6]!, z: now[8]! }, dir: way }, over, now, was, f.t - last.t);
+    if (bodies_.has(i)) host()!.Shock?.(i);
+  }
+}
+
+/** A bomb in a crowd: no more than this many at once, the rest fall as the rules have it. */
+const MANY = 8;
+
+/** Unity has a body for them from here on. */
+function limp(
+  w: World,
+  who: string,
+  { at: p, dir }: { at: { x: number; z: number }; dir: { x: number; z: number } },
+  t: number,
+  now: LimpBody,
+  was: LimpBody,
+  dt: number,
+): void {
+  // Unity's ground is flat. On a hill he stays with the rules.
+  const high = (d: number) => heightAt(w.level, p.x + dir.x * d, p.z + dir.z * d);
+  if ([-4, 0, 6, 14].some((d) => Math.abs(high(d)) > 0.12)) return;
+  const i = number(who);
+  const out = new Float32Array(now);
+  host()!.Throw(i, out, new Float32Array(was), dt);
+  const close = (s: Solid) => Math.hypot(Math.max(0, Math.abs(s.p.x - p.x) - s.half.x), Math.max(0, Math.abs(s.p.z - p.z) - s.half.z)) < 25; // prettier-ignore
+  bodies_.set(i, { at: t, out, was: out.slice(), end: out, ends: out, back: -1, lean: 0, thrown: { who, walls: walls.filter(close) } }); // prettier-ignore
+  until = Math.max(until, at + STILL + 2);
+  if (things.length) [until, rest] = [Math.max(until, at + SETTLE + 8), at + SETTLE];
+}
+
+/** Everybody who is limp in this tick. */
+function* down(w: Pick<World, 'civilians'>, f: Frame): Generator<[string, LimpBody]> {
+  const some = (
+    kind: string,
+    all: readonly ({ body?: LimpBody | null } | null | undefined)[] | undefined,
+    from = 0,
+  ) =>
+    (all ?? []).flatMap((p, i): [string, LimpBody][] => (p?.body ? [[`${kind}:${i + from}`, p.body]] : []));
+  yield* some(
+    'suspect',
+    [f.driver, ...(f.extras ?? [])].map((d) => ({ body: d?.ragdoll })),
+  );
+  yield* some('officer', [f.officer, ...(f.others ?? [])]);
+  yield* some('medic', f.ems?.medics);
+  yield* some('walker', f.walkers);
+  for (const m of f.fireCrew?.men ?? []) if (m.body) yield [`fire:${m.i}`, m.body];
+  for (const [i, c] of (f.civilians ?? []).entries())
+    if (c?.body && w.civilians[i]) yield [w.civilians[i].id, c.body];
+  if (f.k9?.handler.body) yield [HANDLER, f.k9.handler.body];
 }
 
 /** What Unity has every car down as, by its place in the picture. */
