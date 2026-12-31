@@ -18,6 +18,8 @@ const CORNERS = [
 export function createDrool(): {
   root: THREE.Group;
   update(t: number, on: boolean): void;
+  /** The same, worked out in Unity (`animalHost.ts`): numbers from `d[i]` on. */
+  put(d: Float64Array, i: number): void;
   dispose(): void;
 } {
   const root = new THREE.Group();
@@ -59,6 +61,17 @@ export function createDrool(): {
         r.drop.visible = y < FALL_M;
         r.drop.position.y = r.y - Math.min(FALL_M, y);
       }
+    },
+    put(d, i) {
+      root.visible = d[i] === 1;
+      if (!root.visible) return;
+      tongue.scale.y = d[i + 1]!;
+      runs.forEach((r, n) => {
+        const k = i + 2 + n * 3;
+        r.strand.scale.y = d[k]!;
+        r.drop.visible = d[k + 1] === 1;
+        r.drop.position.y = r.y - d[k + 2]!;
+      });
     },
     dispose() {
       root.removeFromParent();
