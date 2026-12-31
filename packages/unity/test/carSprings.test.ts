@@ -13,6 +13,9 @@ let bumper = 0;
 /** What came off the first car besides (part, state), what the C# says of it to a friend, and what it was told by one. */
 let off: [number, number][] = [];
 let kept: number[] = [];
+/** The first car's wheels, four numbers each, and the rubber on the road. */
+let wheels: number[] = [];
+const strips: number[] = [];
 const put: number[][] = [];
 /** What the C# was told about where each car's parts are. */
 const shapes: number[][] = [];
@@ -39,12 +42,20 @@ beforeAll(() => {
         to.fill(0);
         to.set(lean);
         to.set([id === first ? bumper : 0, 1, 0.1, 9, 0, 0, 0, 1], 3);
+        if (id === first) to.set(wheels, 67);
         if (id === first) for (const [e, state] of off) to.set([state, 1, 0.1, 9, 0, 0, 0, 1], 3 + e * 8);
       },
       Seat: () => 2.1,
       Loose: () => 0,
       Under: () => {},
       Keep: (id: number, to: Float32Array) => void to.fill(0).set(id === first ? kept : []),
+      Kerbs: () => {},
+      Tyres: (id: number, flats: number, slides: number) => void told.push(`tyres ${id} ${flats} ${slides}`),
+      Marks(to: Float32Array) {
+        const n = strips.length / 6;
+        to.set(strips.splice(0));
+        return n;
+      },
       Put: (id: number, from: Float32Array) => void put.push([id, ...from]),
     },
   };
@@ -57,6 +68,8 @@ afterEach(() => {
   first = -1;
   off = [];
   kept = [];
+  wheels = [];
+  strips.length = 0;
   put.length = 0;
   elsewhere.room = undefined;
 });
@@ -223,6 +236,80 @@ describe('cars on the C# springs of the Unity version', () => {
     }
   });
 
+  /** The rubber of one wheel as it is drawn: how low, how high, how far out to both sides. */
+  const rubber = (car: THREE.Object3D) => {
+    car.updateMatrixWorld(true);
+    const box = new THREE.Box3();
+    car.getObjectByName('road:F')!.traverseVisible((o) => {
+      const m = o as THREE.Mesh;
+      const of = m.name === 'flat tyre' || m.userData.part === 'rubber' || m.name.endsWith(':rubber');
+      const pos = m.geometry?.getAttribute('position');
+      if (!m.isMesh || !of) return;
+      const v = new THREE.Vector3();
+      for (let i = 0; i < pos!.count; i++) {
+        v.fromBufferAttribute(pos!, i).applyMatrix4(m.matrixWorld);
+        if (v.x > car.position.x) box.expandByPoint(v);
+      }
+    });
+    return box;
+  };
+  test.each([
+    ['car', {}, 0.12],
+    ['SUV', { police: true, suv: true }, 0.12],
+    ['ambulance', { ambulance: true, half: { x: 1.06, z: 2.95 } }, 0.13],
+    ['fire engine', { ambulance: true, engine: true, half: { x: 1.15, z: 3.6 } }, 0.16],
+  ])(
+    'a flat tyre of the %s is squashed, then in strips, then gone, and never in the road',
+    async (_, more, down) => {
+      // Front left: down on it, fresh.
+      wheels = [-down + 0.02, -down + 0.02, 1, 0];
+      const flat = (await drive(0.6, () => 1 / 60, { flats: 1, ...more })).cars[0]!;
+      expect(told.some((l) => l === `tyres ${first} 1 0`)).toBe(true);
+      const box = rubber(flat);
+      expect(box.min.y).toBeGreaterThan(-0.004);
+      expect(box.min.y).toBeLessThan(0.03);
+      elsewhere.cars!.clear();
+      first = -1;
+      wheels = [-down, -down, 12, 0];
+      const worn = (await drive(0.6, () => 1 / 60, { flats: 1, ...more })).cars[0]!;
+      expect(rubber(worn).min.y).toBeGreaterThan(-0.004);
+      elsewhere.cars!.clear();
+      first = -1;
+      lean = [-down, 0, 0];
+      wheels = [-down, -down, 40, 0];
+      const gone = (await drive(0.6, () => 1 / 60, { flats: 1, ...more })).cars[0]!;
+      expect(rubber(gone).isEmpty()).toBe(true);
+      // The steel rim stands on the road, not in it.
+      const rim = new THREE.Box3();
+      gone.getObjectByName('road:F')!.children[0]!.children[0]!.children.forEach((o) => {
+        const m = o as THREE.Mesh;
+        if (m.name === 'bare rim') rim.expandByObject(m, true);
+      });
+      expect(Math.abs(rim.min.y), 'rim').toBeLessThan(0.025);
+    },
+  );
+
+  test('new tyres in place of flat ones are whole again', async () => {
+    wheels = [-0.12, -0.12, 40, 0];
+    const { views, root } = await drive(0.6, () => 1 / 60, { flats: 1 });
+    wheels = [];
+    views.apply([make(0), make(5, { color: 1 })], 0.7);
+    const car = root.children.find((o) => o.getObjectByName('road:F'))!;
+    expect(rubber(car).min.y).toBeCloseTo(0, 1);
+  });
+
+  test('a mark on the road is laid where the C# says, darker the harder a tyre slid', async () => {
+    strips.push(0, 0, 0, 0.5, 0.2, 0.2, 1, 0, 1, 0.5, 1, 0.4, 2, 0, 2, 0.5, -1, 0.2);
+    const { root } = await drive(0.1, () => 1 / 60);
+    const count = (n: string) => (root.getObjectByName(n) as THREE.InstancedMesh).count;
+    expect(count('skidMarks')).toBe(4);
+    expect(count('lawnRuts')).toBe(1);
+    const m = new THREE.Matrix4();
+    (root.getObjectByName('skidMarks') as THREE.InstancedMesh).getMatrixAt(3, m);
+    expect(new THREE.Vector3().setFromMatrixPosition(m).x).toBeCloseTo(1, 5);
+    expect(new THREE.Vector3().setFromMatrixScale(m).x).toBeCloseTo(2, 5);
+  });
+
   test('a game that stood still for a while goes on with the same cars, and with what hangs on them', async () => {
     bumper = 1;
     let i = 0;
@@ -235,8 +322,33 @@ describe('cars on the C# springs of the Unity version', () => {
     expect(root.children.filter((o) => o.name === 'loose bumper' && o.visible)).toHaveLength(1);
   });
 
+  test('how far a flat tyre went is told now and then, and to whoever says less', async () => {
+    kept = [...Array<number>(96).fill(0), 30, 0, 0, 0];
+    wheels = [-0.12, -0.12, 30, 0];
+    const sent: { at: number[][] }[] = [];
+    const all = [{ id: 'a', seat: 0 }, { id: 'b', seat: 1 }]; // prettier-ignore
+    elsewhere.room = () => ({ me: 0, all, tell: (_, data) => void sent.push(data as never) });
+    await drive(8, () => 1 / 60, { flats: 1 });
+    expect(sent).toHaveLength(2);
+    expect(sent[0]!.at[0]!.slice(98)).toEqual([30, 0, 0, 0]);
+    sent.length = 0;
+    elsewhere.cars!.clear();
+    first = -1;
+    elsewhere.room = () => ({ me: 1, all, tell: (_, data) => void sent.push(data as never) });
+    const from = (ran: number) => ({ cars: 'x 1', seat: 0, t: 0.5, at: [[0, 6, ...Array<number>(96).fill(0), ran, 0, 0, 0]] }); // prettier-ignore
+    elsewhere.heard!(from(12));
+    await drive(1, () => 1 / 60, { flats: 1 });
+    expect(put).toHaveLength(0);
+    expect(sent[0]!.at[0]!.slice(98)).toEqual([30, 0, 0, 0]);
+    elsewhere.cars!.clear();
+    first = -1;
+    elsewhere.heard!(from(50));
+    await drive(1, () => 1 / 60, { flats: 1 });
+    expect(put[0]!.slice(97)).toEqual([50, 0, 0, 0]);
+  });
+
   test('a friend who joins late is told what came off, and puts it there; nonsense is ignored', async () => {
-    const part = (e: number, ...v: number[]) => [...Array<number>(e * 12).fill(0), ...v, ...Array<number>((8 - e) * 12 - v.length).fill(0)]; // prettier-ignore
+    const part = (e: number, ...v: number[]) => [...Array<number>(e * 12).fill(0), ...v, ...Array<number>((8 - e) * 12 - v.length + 4).fill(0)]; // prettier-ignore
     const lies = part(2, 2, 1, 0, 0, 0, 1.5, 0.01, 9, 0, 0, 0, 1);
     kept = lies;
     const sent: [string, unknown][] = [];
@@ -259,7 +371,7 @@ describe('cars on the C# springs of the Unity version', () => {
     for (const bad of [
       { cars: 1 },
       { cars: 'x' },
-      { ...(message as object), at: [[1, 2], 'x', null, Array(98).fill(NaN)] },
+      { ...(message as object), at: [[1, 2], 'x', null, Array(102).fill(NaN)] },
     ])
       // prettier-ignore
       elsewhere.heard!(bad);

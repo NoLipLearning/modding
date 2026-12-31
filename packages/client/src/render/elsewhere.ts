@@ -51,10 +51,14 @@ export const elsewhere: {
     sits(i: number): Sits;
     /** Car `i` is placed, and its body rocks by `by` of what `sits` said: now its wheels and its loose parts. */
     placed(i: number, group: THREE.Object3D, by: number): void;
+    /** The rubber left on the road since the last picture: from, to (x, z), how dark (0 to 1, -1 a rut in a lawn), how wide. */
+    marks(lay: (ax: number, az: number, bx: number, bz: number, dark: number, wide: number) => void): void;
     clear(): void;
   };
   /** What flies off when something is hit, and its dust, in place of the chips here (packages/unity/bridge/flecks.ts). */
   chips?: (boxes: () => readonly { center: THREE.Vector3Like; half: THREE.Vector3Like }[]) => Chips;
+  /** The chips of the scene on show, for whatever else throws some (packages/unity/bridge/carWheels.ts). */
+  bits?: Chips;
   /** Smoke, thrown water and flames, in place of the lumps here (packages/unity/bridge/billows.ts). */
   puffs?: (max: number) => Puffs;
   /**

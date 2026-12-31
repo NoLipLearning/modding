@@ -3,6 +3,7 @@ import type { Level } from '@ci/shared';
 import { seededRng } from '@ci/shared';
 import { Batch } from './batch';
 import { toonUnique } from './style';
+import { kerbAt } from './terrain';
 
 type Rect = { minX: number; maxX: number; minZ: number; maxZ: number };
 const overlaps = (a: Rect, b: Rect) =>
@@ -206,6 +207,7 @@ export function buildGround(level: Level, root: THREE.Object3D): void {
         if (t1 - t > 0.5) {
           const len = t1 - t;
           const mid = (t + t1) / 2;
+          kerbAt(alongZ ? touch : mid, alongZ ? mid : touch, alongZ ? 0.18 : len, alongZ ? len : 0.18);
           if (alongZ) b.box(kerb, 0.18, KERB, len, touch, KERB / 2, mid);
           else b.box(kerb, len, KERB, 0.18, mid, KERB / 2, touch);
         }
