@@ -424,6 +424,9 @@ tick; the browser draws him there at once. Here his body has to get there: the f
 - Everybody is worked out once a tick from the call's film (`world.frames`), and a picture shows what is between two ticks. Shoves and punches come from
   the rules' own events. So both players see the same stagger at any picture speed: `packages/unity/test/balance.test.ts`. (The film carries a shove
   out at 7 m/s, `sim/src/shown.ts`: whoever looks for a sudden jump finds none. That is why people slid instead of staggering in the first build.)
+- Running: he leans into a bend and into getting going; whoever turns right back or stops dead skids on for a step (up to about half a metre), sits back
+  into it with his arms out and comes after. He stops at walls (`clear` in `bridge/balance.ts`). Only somebody turning hard at a run, within 35 m
+  of an officer, is worked out. On top of `Stride.cs`, which plants the feet. Film: `grip/film.mjs traffic-stop --view side --js` with `scenes/run.js`.
 - Ducking (`Startle`): a shot, a kicked or slammed door, a crash or the ambulance going up makes everybody in earshot duck away from it, whoever they are; officers
   and the dog handler less. Nearer is sooner and deeper, and a second bang soon after moves them less. It lies on top of the rules' own reactions
   (`sim/src/jolts.ts`), which play the same whatever the direction and leave some people out. Not in the horde. In Unity: `stories/tug.js` with `{what:'bang'}`.
