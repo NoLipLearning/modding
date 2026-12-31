@@ -11,6 +11,15 @@ On `claude/project-thread-ev4um2`. **Needs Unity check**: nothing of this has ru
 - The digests in `port-tests/hits.mjs` and `water.mjs` moved because the hooks were added to those files; `reference/typescript` is unchanged.
 - Still TypeScript on purpose: who a pellet hits (`pellets.ts`), pictures of bullet holes (`impactArt.ts`, `impacts.ts`), exactly where a round meets a building, scorch marks and the materials' own shader text.
 
+### A9 and A10 · replays, online play, mic and editor
+
+47 files have C# that gives the same answers as `reference/typescript` on the same input: 26 comparisons, `sh tools/unity/replay/check.sh`. Nothing is switched on and nothing has been compiled or run in Unity: **needs Unity check**. The files stay on "partly done" until then.
+
+- What is there: the video player with its buttons, clips and reels, every camera, the words and cards on the video, voices and tools in replays, photo mode, the online connection and voice chat, the microphone and voice commands, the level editor.
+- What has to come before it can run in a call: the rules in C# (`PaidLeave.Rules`; the small `FromRules*.cs` files go then), people and town drawn by C#, and the sound hooks.
+- Not started: `bridge/videoBar.ts`, the editor's panel on screen, the lobby texts of `bridge/net.ts`.
+- [Old faults, for Eric to decide](csharp-old-faults-replay-net.md) · [What is different on purpose](csharp-differences.md)
+
 ### M1 · measurement tool
 
 [Busy-call capture instructions](../tools/unity/m1/README.md). The 600-frame ClearScript WaterGrid smoke test passed. Needs Unity check. Waiting for a busy-call report before investigating walker speed or ranking Stage 4. No file status changes.
@@ -58,7 +67,7 @@ The three optional hosts share Game.cs. With no flags these three systems use th
 - Lint flagged the existing mutable declaration in raccoonRig.ts and reference directive in bridge/ui/body.ts. Preserve both. See the draft PR for suite results and outstanding checks.
 - Retain the three opt-ins until the comparisons and Eric's Editor review pass.
 
-Of **765 files**, **706 still need work or verification**. This includes 111 with partial C# evidence and 21 on hold. The other 59 need no direct C# port. These are source counts, not a percentage of effort. Bridge and client rows can describe different parts of one feature.
+Of **765 files**, **707 still need work or verification**. This includes 155 with partial C# evidence and 20 on hold. The other 58 need no direct C# port. These are source counts, not a percentage of effort. Bridge and client rows can describe different parts of one feature.
 
 ## How to resume
 
@@ -81,9 +90,9 @@ Of **765 files**, **706 still need work or verification**. This includes 111 wit
 | `packages/sim` | 237 | 207 | 21 | 0 | 0 | 5 | 4 |
 | `packages/shared` | 26 | 24 | 1 | 0 | 0 | 0 | 1 |
 | `packages/director` | 11 | 10 | 0 | 0 | 0 | 0 | 1 |
-| `packages/client` | 444 | 325 | 67 | 0 | 0 | 9 | 43 |
+| `packages/client` | 444 | 283 | 111 | 0 | 0 | 8 | 42 |
 | `packages/unity/bridge` | 47 | 8 | 22 | 0 | 0 | 7 | 10 |
-| **Total** | 765 | 567 | 118 | 0 | 0 | 21 | 59 |
+| **Total** | 765 | 532 | 155 | 0 | 0 | 20 | 58 |
 
 ## Job map
 
@@ -99,8 +108,8 @@ Each file has one primary job for counting. A11–A14 cover additional client wo
 | A6 | People, motion, clothing, equipment, wounds and blood | 110 | 81 | 24 | 0 | 0 | 5 | 0 |
 | A7 | World, buildings, lighting, vehicles and props | 96 | 86 | 6 | 0 | 0 | 4 | 0 |
 | A8 | HUD, menus, input, settings, save import and storage | 73 | 67 | 5 | 0 | 0 | 0 | 1 |
-| A9 | Cameras, replay presentation, clips, export and photo mode | 32 | 21 | 8 | 0 | 0 | 1 | 2 |
-| A10 | Network client, mic, voice commands and editor | 23 | 15 | 7 | 0 | 0 | 0 | 1 |
+| A9 | Cameras, replay presentation, clips, export and photo mode | 32 | 1 | 29 | 0 | 0 | 0 | 2 |
+| A10 | Network client, mic, voice commands and editor | 23 | 0 | 23 | 0 | 0 | 0 | 0 |
 | A11 | Application lifetime, frame loop, renderer and worker scheduling | 53 | 10 | 7 | 0 | 0 | 0 | 36 |
 | A12 | Animal models, movement and falls | 12 | 6 | 6 | 0 | 0 | 0 | 0 |
 | A13 | Diagnostics, reporting and bug capture | 7 | 1 | 4 | 0 | 0 | 0 | 2 |
@@ -483,14 +492,14 @@ Join each directory heading and filename for the repository path. A blank note m
 | `debugApi.ts` | A13 | not needed | Browser test entry |
 | `demo.ts` | A8 | not started |  |
 | `desktop.ts` | A11 | not needed | Electron wrapper |
-| `fpvCam.ts` | A9 | not started |  |
+| `fpvCam.ts` | A9 | partly done | Replay/Cameras/FpvCam.cs. Same answers as the old code; needs Unity check |
 | `hordeHud.ts` | A8 | not started |  |
 | `input.ts` | A8 | not started |  |
 | `keys.ts` | A8 | not started |  |
 | `loop.ts` | A11 | not started |  |
 | `main.ts` | A11 | not needed | Browser bootstrap and CSS |
 | `perf.ts` | A11 | not started |  |
-| `photo.ts` | A9 | not started |  |
+| `photo.ts` | A9 | partly done | Replay/Cameras/Photo.cs, PhotoUnity.cs. Same answers as the old code; needs Unity check |
 | `play.ts` | A11 | partly done | Game.cs hosts play. Job 1 includes weapon motion |
 | `quality.ts` | A8 | not started |  |
 | `raccoonHud.ts` | A8 | not started |  |
@@ -498,11 +507,11 @@ Join each directory heading and filename for the repository path. A blank note m
 | `saves.ts` | A8 | partly done | Store.cs handles persistence. Import browser saves once |
 | `sentry.ts` | A13 | partly done | Reports.cs transports reports |
 | `settings.ts` | A8 | not started |  |
-| `swarmCam.ts` | A9 | not started |  |
+| `swarmCam.ts` | A9 | partly done | Replay/Cameras/SwarmCam.cs. Same answers as the old code; needs Unity check |
 | `taserScene.ts` | A6 | not started |  |
 | `views.ts` | A11 | partly done | Tasers.cs. Hold runover changes |
-| `voiceCommands.ts` | A10 | not started |  |
-| `watch.ts` | A9 | not started |  |
+| `voiceCommands.ts` | A10 | partly done | Talk/VoiceCommands.cs. Same answers as the old code; needs Unity check |
+| `watch.ts` | A9 | partly done | Replay/Cameras/Watch.cs. Same answers as the old code; needs Unity check |
 
 ### `packages/client/src/audio` · 36
 
@@ -549,17 +558,17 @@ Join each directory heading and filename for the repository path. A blank note m
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `ride.ts` | A9 | not started |  |
-| `rig.ts` | A9 | not started |  |
+| `ride.ts` | A9 | partly done | Replay/Cameras/Ride.cs. Same answers as the old code; needs Unity check |
+| `rig.ts` | A9 | partly done | Replay/Cameras/Rig.cs. Same answers as the old code; needs Unity check |
 
 ### `packages/client/src/editor` · 4
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `editor.ts` | A10 | not started |  |
-| `mount.ts` | A10 | not started |  |
-| `ops.ts` | A10 | not started |  |
-| `plan.ts` | A10 | not started |  |
+| `editor.ts` | A10 | partly done | Planner/. Same answers as the old code; needs Unity check |
+| `mount.ts` | A10 | partly done | Planner/. No panel on screen yet. Same answers as the old code; needs Unity check |
+| `ops.ts` | A10 | partly done | Planner/. Same answers as the old code; needs Unity check |
+| `plan.ts` | A10 | partly done | Planner/. Same answers as the old code; needs Unity check |
 
 ### `packages/client/src/hud` · 21
 
@@ -591,25 +600,25 @@ Join each directory heading and filename for the repository path. A blank note m
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `capture.ts` | A10 | partly done | MicUnity.cs |
-| `conversation.ts` | A10 | not started |  |
-| `intent.ts` | A10 | not started |  |
-| `listenWorker.ts` | A10 | not started |  |
-| `mic.ts` | A10 | not started |  |
-| `offline.ts` | A10 | partly done | Moonshine.cs |
-| `store.ts` | A10 | not started |  |
+| `capture.ts` | A10 | partly done | Talk/Capture.cs, MicSound.cs. Same answers as the old code; needs Unity check |
+| `conversation.ts` | A10 | partly done | Talk/Conversation.cs. Same answers as the old code; needs Unity check |
+| `intent.ts` | A10 | partly done | Talk/Intent.cs. Same answers as the old code; needs Unity check |
+| `listenWorker.ts` | A10 | partly done | Talk/ListenWorker.cs. Same answers as the old code; needs Unity check |
+| `mic.ts` | A10 | partly done | Talk/Mic.cs. Same answers as the old code; needs Unity check |
+| `offline.ts` | A10 | partly done | Talk/OfflineListener.cs. Same answers as the old code; needs Unity check |
+| `store.ts` | A10 | partly done | Talk/VoiceStore.cs. Same answers as the old code; needs Unity check |
 
 ### `packages/client/src/net` · 7
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `coop.ts` | A10 | not started |  |
-| `lag.ts` | A10 | not started |  |
-| `lan.ts` | A10 | not started |  |
-| `sameScene.ts` | A10 | not started |  |
-| `savedSeat.ts` | A10 | not needed | Browser tab storage. Keep Unity seat recovery via A8 |
-| `voice.ts` | A10 | partly done | VoiceUnity.cs |
-| `voiceMix.ts` | A10 | not started |  |
+| `coop.ts` | A10 | partly done | Online/Coop.cs, Server.cs. Same answers as the old code; needs Unity check |
+| `lag.ts` | A10 | partly done | Online/Lag.cs. Same answers as the old code; needs Unity check |
+| `lan.ts` | A10 | partly done | Online/Lan.cs. Same answers as the old code; needs Unity check |
+| `sameScene.ts` | A10 | partly done | Online/SameScene.cs. Same answers as the old code; needs Unity check |
+| `savedSeat.ts` | A10 | partly done | Online/SavedSeat.cs. Same answers as the old code; needs Unity check |
+| `voice.ts` | A10 | partly done | Online/Voice.cs, Peer.cs. Same answers as the old code; needs Unity check |
+| `voiceMix.ts` | A10 | partly done | Online/VoiceMix.cs. Same answers as the old code; needs Unity check |
 
 ### `packages/client/src/preview` · 32
 
@@ -671,12 +680,12 @@ Join each directory heading and filename for the repository path. A blank note m
 | `bodyFit.ts` | A6 | not started |  |
 | `bodyLight.ts` | A6 | not started |  |
 | `bodyShape.ts` | A6 | not started |  |
-| `bodycamPass.ts` | A9 | partly done | LensFeature.cs |
+| `bodycamPass.ts` | A9 | partly done | Replay/Pictures/BodycamPass.cs. Same answers as the old code; needs Unity check |
 | `boomFx.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
 | `brawlKit.ts` | A6 | not started |  |
 | `brotherKit.ts` | A7 | not started |  |
 | `buildingDress.ts` | A7 | not started |  |
-| `camOff.ts` | A9 | partly done | CamOffMotion.cs outside Job 1 |
+| `camOff.ts` | A9 | partly done | Replay/Cameras/CamOff.cs. Same answers as the old code; needs Unity check |
 | `car.ts` | A7 | not started | Hold shared work |
 | `carInterior.ts` | A7 | not started |  |
 | `carKit.ts` | A7 | not started | Hold shared work |
@@ -866,7 +875,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `townStreets.ts` | A7 | not started |  |
 | `trailerKit.ts` | A7 | not started |  |
 | `truckShape.ts` | A7 | not started |  |
-| `tumbleCam.ts` | A9 | Claude Code owns it | Runover camera |
+| `tumbleCam.ts` | A9 | partly done | Replay/Cameras/TumbleCam.cs. Same answers as the old code; needs Unity check |
 | `tyreSmoke.ts` | A5 | partly done | SmallEffects.cs |
 | `underfoot.ts` | A6 | not started |  |
 | `unseen.ts` | A11 | not started |  |
@@ -958,22 +967,22 @@ Join each directory heading and filename for the repository path. A blank note m
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `bulletCam.ts` | A9 | not started |  |
-| `chestReplay.ts` | A9 | not started |  |
-| `clipCards.ts` | A9 | not started |  |
+| `bulletCam.ts` | A9 | partly done | Replay/Cameras/BulletCam.cs. Same answers as the old code; needs Unity check |
+| `chestReplay.ts` | A9 | partly done | Replay/ChestReplay.cs. Same answers as the old code; needs Unity check |
+| `clipCards.ts` | A9 | partly done | Replay/Pictures/ClipCards.cs. Same answers as the old code; needs Unity check |
 | `clipEncoder.ts` | A9 | not needed | Browser export. Keep Unity film export |
-| `clipFormat.ts` | A9 | not started |  |
-| `cutaway.ts` | A9 | not started |  |
-| `dogCam.ts` | A9 | not started |  |
-| `export.ts` | A9 | not started |  |
-| `fixedCams.ts` | A9 | not started |  |
-| `frames.ts` | A9 | not started |  |
-| `heardLines.ts` | A9 | not started |  |
-| `overlay.ts` | A9 | not started |  |
-| `player.ts` | A9 | not started |  |
-| `replayLens.ts` | A9 | partly done | ReplayCamera.cs |
-| `replayVoices.ts` | A9 | not started |  |
-| `vertical.ts` | A9 | not started |  |
+| `clipFormat.ts` | A9 | partly done | Replay/Pictures/ClipFormat.cs. Same answers as the old code; needs Unity check |
+| `cutaway.ts` | A9 | partly done | Replay/Cameras/Cutaway.cs. Same answers as the old code; needs Unity check |
+| `dogCam.ts` | A9 | partly done | Replay/Cameras/DogCam.cs. Same answers as the old code; needs Unity check |
+| `export.ts` | A9 | partly done | Replay/Pictures/Exporter.cs. Same answers as the old code; needs Unity check |
+| `fixedCams.ts` | A9 | partly done | Replay/Cameras/FixedCams.cs. Same answers as the old code; needs Unity check |
+| `frames.ts` | A9 | partly done | Replay/Frames.cs. Same answers as the old code; needs Unity check |
+| `heardLines.ts` | A9 | partly done | Replay/Pictures/HeardLines.cs. Same answers as the old code; needs Unity check |
+| `overlay.ts` | A9 | partly done | Replay/Pictures/Overlay.cs. Same answers as the old code; needs Unity check |
+| `player.ts` | A9 | partly done | Replay/Player/. Same answers as the old code; needs Unity check |
+| `replayLens.ts` | A9 | partly done | Replay/Cameras/ReplayLens.cs. Same answers as the old code; needs Unity check |
+| `replayVoices.ts` | A9 | partly done | Replay/ReplayVoices.cs. Same answers as the old code; needs Unity check |
+| `vertical.ts` | A9 | partly done | Replay/Pictures/Vertical.cs. Same answers as the old code; needs Unity check |
 | `webm.ts` | A9 | not needed | Browser export. Keep Unity film export |
 
 ### `packages/unity/bridge` · 39
@@ -996,9 +1005,9 @@ Join each directory heading and filename for the repository path. A blank note m
 | `grip.ts` | A6 | partly done | Grip.cs |
 | `hud.ts` | A8 | partly done | HudUnity.cs |
 | `limp.ts` | A6 | Claude Code owns it | Runovers |
-| `line.ts` | A10 | partly done | Sockets.cs |
+| `line.ts` | A10 | partly done | Online/Lines.cs. Same answers as the old code; needs Unity check |
 | `lips.ts` | A4 | not started | Replace separate lip engine |
-| `mic.ts` | A10 | partly done | MicUnity.cs |
+| `mic.ts` | A10 | partly done | Talk/MicSound.cs, TalkUnity.cs. Same answers as the old code; needs Unity check |
 | `net.ts` | A10 | partly done | NetUnity.cs |
 | `page.ts` | X1 | not needed | Browser or engine shim. Retire after consumers |
 | `parcel.ts` | X1 | not needed | Browser or engine shim. Retire after consumers |
@@ -1006,7 +1015,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `play.ts` | A11 | partly done | Game.cs still invokes TS |
 | `record.ts` | A9 | partly done | Tapes.cs |
 | `renderer.ts` | A11 | partly done | Stage.cs |
-| `replayCamera.ts` | A9 | partly done | ReplayCamera.cs |
+| `replayCamera.ts` | A9 | partly done | Replay/Cameras/DesktopLens.cs. Same answers as the old code; needs Unity check |
 | `sentry.ts` | A13 | partly done | Reports.cs |
 | `side.ts` | A11 | not started | Replace work before retiring worker engine |
 | `sideWork.ts` | A11 | not started | Replace work before retiring worker engine |
@@ -1017,7 +1026,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `tug.ts` | A6 | Claude Code owns it | Grab. Tug.cs exists |
 | `video.ts` | A9 | partly done | VideoUnity.cs |
 | `videoBar.ts` | A9 | not started |  |
-| `voice.ts` | A10 | partly done | VoiceUnity.cs |
+| `voice.ts` | A10 | partly done | Online/Links.cs. Same answers as the old code; needs Unity check |
 | `web.ts` | X1 | not needed | Browser or engine shim. Retire after consumers |
 
 ### `packages/unity/bridge/ui` · 8

@@ -66,6 +66,10 @@ Three more switches, each with its own C# file and all without any of Unity's co
 whatever it works out: finding the method 5, wrapping the list 5, reading and writing it 10. `QuickCalls` keeps hold of each list and copies
 straight out of it: 1.3. `viewPass.ts` uses it for every `ViewPass`, ChatGPT's too, so nobody has to change anything. A new `ViewPass` gets it by itself.
 
+Who calls how often, counted in a bar fight of 25 s (Dec 31, `tools/unity/play`, 1,650 pictures): `stride` 53 times a picture, balance 3, tasers 1.6, small effects 0.9,
+falls 0.4, cars 3.1 before their own single call, grip none (one a picture during cuffing). At 20 microseconds the steps alone were about a millisecond. Balance, grip and faces keep the
+ordinary way: together under 0.1 ms. The limp bodies could not be counted without Unity.
+
 ## The checks
 
     node tools/unity/flecks/check.mjs      # .NET 8, a few seconds, no Unity

@@ -67,6 +67,10 @@ const drawnByUnity = {
     b.onResolve({ filter: /^\.\/sentry$/ }, ({ importer }) =>
       importer.replaceAll('\\', '/').includes('/client/src/') ? { path: resolve(here, '../bridge/sentry.ts') } : null,
     );
+    // Bug reports, their film and the anonymous numbers.
+    b.onResolve({ filter: /^\.\/(bugClip|report|beta)$/ }, ({ importer }) =>
+      importer.replaceAll('\\', '/').endsWith('/client/src/app.ts') ? { path: resolve(here, '../bridge/bugs.ts') } : null,
+    );
     // And makes the films: bridge/clip.ts in place of a browser's encoder.
     b.onResolve({ filter: /[\\/]clipEncoder$/ }, ({ importer }) =>
       importer.replaceAll('\\', '/').includes('/client/src/') ? { path: resolve(here, '../bridge/clip.ts') } : null,

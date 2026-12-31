@@ -103,6 +103,8 @@ namespace PaidLeave
             if (!args.Contains("--old-tasers")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("tasers", new Tasers());
             // --old-bodies: as the rules' own physics has them, to compare.
             if (!args.Contains("--old-bodies")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("limp", limp = new Limp());
+            // Off until Eric has seen it: once a tased body tips over, it is Unity's, stiff and shaking.
+            if (args.Contains("--native-tasers")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("shocks", true);
             if (!args.Contains("--old-falls")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("falls", new Falls());
             // --old-cars: they lean and bounce as in the browser, and nothing comes off, to compare.
             if (!args.Contains("--old-cars"))
@@ -138,7 +140,8 @@ namespace PaidLeave
             ViewPass doorsPass = null;
             if (args.Contains("--native-doors") && !args.Contains("--old-doors")) AttachDoors(ref doorsPass);
             if (doorsPass != null) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("doors", doorsPass);
-            if (!args.Contains("--old-faces")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("faceMotion", new FaceHost());
+            // Off until it does all that faceActing.ts does: glances with the whites showing, wind-ups and nods are missing.
+            if (args.Contains("--native-faces")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("faceMotion", new FaceHost());
             ear = new Listener(alone ? new MicHum(double.Parse(Arg("--hum") ?? "440")) : new MicUnity(), Path.Combine(Rules.Files, "listener"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("mic", ear);
             if (!args.Contains("--old-microFX")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("microFX", new SmallEffects());
@@ -148,6 +151,8 @@ namespace PaidLeave
             if (alone) AudioListener.volume = 0;
             var tapes = Eye.Tapes = new Tapes(sound.Mixer, Path.Combine(Application.temporaryCachePath, "films"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("tapes", tapes);
+            // --old-reports: bug reports, their film and the numbers as the browser's own code has them, to compare.
+            if (!args.Contains("--old-reports")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("desk", net.Desk(store.Store));
             stage.Late = () => tapes.Clipping;
             sound.Card.Side = () => tapes.Side;
             friends = new VoiceUnity(js, sound.Mixer, eye.transform, alone);
@@ -404,7 +409,13 @@ namespace PaidLeave
         }
 
         // Unity's WebRTC package takes itself down between this and OnDestroy.
-        void OnApplicationQuit() => friends?.Dispose();
+        void OnApplicationQuit()
+        {
+            friends?.Dispose();
+            if (stage == null) return;
+            // What a browser does when its page closes: the seat in a co-op game is kept, and the last numbers go out.
+            try { Door.InvokeMethod("leave"); } catch (Exception e) { Debug.LogException(e); }
+        }
 
         void OnDestroy()
         {
