@@ -38,6 +38,7 @@ namespace PaidLeave
         Limp limp;
         Cars cars;
         Crumple crumple;
+        TownHost town;
         GripHost grip;
         FlecksUnity flecks;
         WaterUnity water;
@@ -139,6 +140,7 @@ namespace PaidLeave
             // Off until it does all that faceActing.ts does: glances with the whites showing, wind-ups and nods are missing.
             if (args.Contains("--native-faces")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("faceMotion", new FaceHost());
             if (args.Contains("--native-hud") && !args.Contains("--old-hud")) hud.Native(js, menus.Page);
+            if (args.Contains("--native-town") && !args.Contains("--old-town")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("town", town = new TownHost(stage));
             ear = new Listener(alone ? new MicHum(double.Parse(Arg("--hum") ?? "440")) : new MicUnity(), Path.Combine(Rules.Files, "listener"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("mic", ear);
             if (!args.Contains("--old-microFX")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("microFX", new SmallEffects());
@@ -354,6 +356,7 @@ namespace PaidLeave
             if (flecks != null) Debug.Log(flecks.Told);
             if (water != null) Debug.Log(water.Told);
             if (balance != null) Debug.Log(balance.Told);
+            if (town != null) Debug.Log(town.Told);
             if (side.Fault != "") Debug.LogWarning("side: " + side.Fault);
             if (film) film.Stop();
             (actor, menuFor, enabled) = (null, 0, false);

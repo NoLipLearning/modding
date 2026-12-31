@@ -138,6 +138,13 @@ namespace PaidLeave.Three
         /// How much thicker it is for the shadow alone, in metres, and that its front throws it (`interiorView`).
         public double shadowFat;
         public Mesh(BufferGeometry geometry = null, Material material = null) { this.geometry = geometry; this.material = material; }
+        /// Its paint, or its paints.
+        public List<Material> All() => materials ?? new List<Material> { material };
+        public void Repaint(Func<Material, Material> to)
+        {
+            if (materials == null) material = to(material);
+            else for (var i = 0; i < materials.Count; i++) materials[i] = to(materials[i]);
+        }
         public Mesh(BufferGeometry geometry, List<Material> materials) { this.geometry = geometry; this.materials = materials; }
         protected override Object3D Blank() => new Mesh(geometry, material) { materials = materials, shadowFat = shadowFat };
     }
@@ -150,7 +157,7 @@ namespace PaidLeave.Three
         public InstancedMesh(BufferGeometry geometry, Material material, double count) : base(geometry, material)
         {
             this.count = (int)count;
-            instanceMatrix = new BufferAttribute(new float[this.count * 16], 16);
+            instanceMatrix = new BufferAttribute(new float[(int)count * 16], 16);
             var same = new Matrix4();
             for (var i = 0; i < this.count; i++) SetMatrixAt(i, same);
         }
@@ -228,17 +235,18 @@ namespace PaidLeave.Three
     {
         public Color color;
         public double intensity = 1;
+        /// How far it reaches (0: for ever) and how fast it fades, for a lamp or a spot.
+        public double distance, decay = 2;
         public readonly LightShadow shadow = new LightShadow();
         public Light(Color color = null, double intensity = 1) { this.color = color?.Clone() ?? new Color(); this.intensity = intensity; }
     }
     public class PointLight : Light
     {
-        public double distance, decay;
         public PointLight(Color color = null, double intensity = 1, double distance = 0, double decay = 2) : base(color, intensity) { this.distance = distance; this.decay = decay; }
     }
     public class SpotLight : Light
     {
-        public double distance, angle, penumbra, decay;
+        public double angle, penumbra;
         public Object3D target = new Object3D();
         public SpotLight(Color color = null, double intensity = 1, double distance = 0, double angle = Math.PI / 3, double penumbra = 0, double decay = 2) : base(color, intensity)
         {

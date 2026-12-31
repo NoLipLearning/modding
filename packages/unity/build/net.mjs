@@ -1,7 +1,7 @@
 // Bundles generated/game.js: the whole browser game, menus and co-op and all, for Unity (bridge/game.ts). And generated/coop.js:
 // only the calls and co-op, without a page (bridge/net.ts), which is what the co-op checks play.
 // And generated/side.js: what makes bodies ahead, in an engine beside the game's (bridge/sideWork.ts).
-import { cars, display } from './swap.mjs';
+import { cars, display, town } from './swap.mjs';
 import { execSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -111,5 +111,5 @@ for (const [from, to, ...plugins] of [
     },
     nodePaths: [`${root}/node_modules`],
     outfile: resolve(here, `../generated/${to}.js`),
-    plugins: [globs, cars, ...plugins],
+    plugins: [globs, cars, town, ...plugins],
   });

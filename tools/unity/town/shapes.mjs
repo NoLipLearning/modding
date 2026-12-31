@@ -2,6 +2,7 @@
 // The basic shapes, three.js' own against ours: node tools/unity/town/shapes.mjs
 import { execFileSync } from 'node:child_process';
 import * as T from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 const V = (x, y) => new T.Vector2(x, y);
 const star = new T.Shape([V(0, 0), V(2, 0.2), V(1.5, 1.5), V(0.2, 1)]);
 star.holes.push(new T.Path().absarc(1, 0.7, 0.3, 0, Math.PI * 2, false));
@@ -22,6 +23,7 @@ const all = [
   new T.ShapeGeometry(star), new T.ShapeGeometry(bend, 5), new T.ShapeGeometry(oval, 8),
   new T.ExtrudeGeometry(star, { depth: 0.3, bevelEnabled: false }), new T.ExtrudeGeometry(bend, { depth: 1, bevelThickness: 0.1, bevelSize: 0.05, bevelSegments: 2, curveSegments: 6 }),
   new T.BoxGeometry(1, 2, 3).toNonIndexed().rotateX(0.4).rotateY(1).scale(1, 2, 0.5).translate(1, 2, 3),
+  new RoundedBoxGeometry(1, 2, 3, 1, 0.2), new RoundedBoxGeometry(0.4, 0.3, 0.2, 3, 0.5),
 ];
 const numbers = (g) => [...(g.index?.array ?? []), ...['position', 'normal', 'uv'].flatMap((k) => [...g.attributes[k].array])];
 const mine = execFileSync('dotnet', ['run', '--project', new URL('.', import.meta.url).pathname, 'shapes'], { maxBuffer: 1 << 28 }).toString().trim().split('\n');

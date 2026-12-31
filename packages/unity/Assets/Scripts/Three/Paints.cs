@@ -62,6 +62,8 @@ namespace PaidLeave.Three
         public Blending blending = Blending.Normal;
         public bool transparent, vertexColors, flatShading, depthWrite = true, depthTest = true, colorWrite = true, fog = true, toneMapped = true, visible = true, wireframe, sizeAttenuation = true;
         public bool polygonOffset;
+        /// Painted over whatever is there, however near that is.
+        public bool overAll;
         public double polygonOffsetFactor, polygonOffsetUnits;
         /// Each dot of the screen is painted once, however many of these lie over each other.
         public bool stencilWrite;
@@ -91,6 +93,6 @@ namespace PaidLeave.Three
     public class MeshBasicMaterial : Material { public MeshBasicMaterial() { color = new Color(); } }
     public class LineBasicMaterial : Material { public LineBasicMaterial() { color = new Color(); } }
     public class PointsMaterial : Material { public PointsMaterial() { color = new Color(); size = 1; } }
-    /// The sky (`sky.ts`): its numbers and colours by name.
-    public class ShaderMaterial : Material { public readonly Dictionary<string, object> uniforms = new Dictionary<string, object>(); }
+    /// The sky (`sky.ts`), dye smoke and the glow under a fire: their numbers and colours by name. No fog on these unless they ask for it.
+    public class ShaderMaterial : Material { public readonly Dictionary<string, object> uniforms = new Dictionary<string, object>(); public ShaderMaterial() { fog = false; } }
 }
