@@ -83,6 +83,7 @@ type Thing = {
   home: THREE.Vector3;
   half: THREE.Vector3 | null;
   size: number;
+  still: Still;
 };
 let world: () => World | null = () => null;
 let things: Thing[] = [];
@@ -115,6 +116,44 @@ const TABLES = ['table', 'coffeeTable'];
 /** Weight (kg) of a thing, by how much room it takes: a mug is some 300 g, a laptop a kilo and a half. */
 const heavy = (s: THREE.Vector3) => Math.min(2, Math.max(0.15, s.x * s.y * s.z * 900));
 
+/**
+ * Furniture and mugs that nobody has touched yet, some rooms' worth in one model, as the browser has them: hundreds of single
+ * mugs across a town cost two milliseconds in every picture. The first one that moves breaks its model up into the single things.
+ */
+type Still = { batch: Batch; group: THREE.Group; broken: boolean };
+const CELL = 20;
+const open = new Map<string, Still>();
+function still(root: THREE.Object3D, x: number, z: number): Still {
+  const key = `${root.id} ${Math.floor(x / CELL)} ${Math.floor(z / CELL)}`;
+  let c = open.get(key);
+  if (!c) {
+    c = { batch: new Batch(), group: new THREE.Group(), broken: false };
+    root.add(c.group);
+    // What it is made of comes right after this call; by the first picture it is all in.
+    if (!open.size)
+      void Promise.resolve().then(() => {
+        for (const x of open.values()) x.batch.flush(x.group, true, Infinity);
+        open.clear();
+      });
+    open.set(key, c);
+  }
+  return c;
+}
+/** Breaks up the models of whatever is no longer where it stood. */
+function stir(): void {
+  things.forEach((x, i) => {
+    if (x.still.broken) return;
+    const o = 7 + i * 7;
+    for (let k = 0; k < 7; k++)
+      if (Math.abs(where[o + k]! - stood[o + k]!) > 0.0005) return show(x.still, true);
+  });
+}
+function show(c: Still, broken: boolean): void {
+  c.broken = broken;
+  c.group.visible = !broken;
+  for (const x of things) if (x.still === c) x.group.visible = broken;
+}
+
 class Loose extends Batch {
   constructor(private root: THREE.Object3D) {
     super();
@@ -126,18 +165,30 @@ class Loose extends Batch {
     one.flush(g, true);
     this.root.add(g);
     const b = new THREE.Box3().setFromObject(g);
+    const mid = b.getCenter(new THREE.Vector3());
+    const c = still(this.root, mid.x, mid.z);
+    c.batch.add(...a);
     // It stood where the piece is, turned any way: the box round it, unturned, is near enough for a mug.
     const [x, y, z, o = {}] = [a[2], a[3], a[4], a[5]];
     void [x, y, z];
     const ry = (o.ry ?? 0) + (o.frame?.ry ?? 0);
     a[1].computeBoundingBox();
     const size = a[1].boundingBox!.getSize(new THREE.Vector3());
-    hold(g, b.getCenter(new THREE.Vector3()), size, ry, heavy(size), false);
+    hold(g, mid, size, ry, heavy(size), false, c);
   }
 }
-class Whole extends Batch {}
+class Whole extends Batch {
+  constructor(private c: Still) {
+    super();
+  }
+  override add(...a: Parameters<Batch['add']>): void {
+    super.add(...a);
+    this.c.batch.add(...a);
+  }
+}
 
-const pending: { group: THREE.Group; about: number[]; stays: boolean; rest: THREE.Matrix4 }[] = [];
+const pending: { group: THREE.Group; about: number[]; stays: boolean; rest: THREE.Matrix4; still: Still }[] =
+  [];
 function hold(
   group: THREE.Group,
   mid: THREE.Vector3,
@@ -145,9 +196,11 @@ function hold(
   ry: number,
   kg: number,
   stays: boolean,
+  c: Still,
 ): void {
   const rest = new THREE.Matrix4().makeRotationY(ry).setPosition(mid);
-  pending.push({ group, about: [mid.x, mid.y, mid.z, size.x / 2, size.y / 2, size.z / 2, ry, kg], stays, rest: rest.invert() }); // prettier-ignore
+  pending.push({ group, about: [mid.x, mid.y, mid.z, size.x / 2, size.y / 2, size.z / 2, ry, kg], stays, rest: rest.invert(), still: c }); // prettier-ignore
+  group.visible = false;
 }
 
 export function bodies(w: () => World | null): void {
@@ -158,10 +211,11 @@ export function bodies(w: () => World | null): void {
     const g = new THREE.Group();
     root.add(g);
     const s = FURNITURE[p.furniture!];
-    const b = new Whole();
+    const c = still(root, p.center.x, p.center.z);
+    const b = new Whole(c);
     // What it is made of comes right after this call; by the first picture it is all in.
     void Promise.resolve().then(() => b.flush(g, true));
-    hold(g, new THREE.Vector3(p.center.x, p.center.y, p.center.z), new THREE.Vector3(s.w, s.h, s.d), (p.turns ?? 0) * (Math.PI / 2), 18, true); // prettier-ignore
+    hold(g, new THREE.Vector3(p.center.x, p.center.y, p.center.z), new THREE.Vector3(s.w, s.h, s.d), (p.turns ?? 0) * (Math.PI / 2), 18, true, c); // prettier-ignore
     return b;
   };
   elsewhere.onTop = (p, root) => (TABLES.includes(p.furniture!) ? new Loose(root) : null);
@@ -191,7 +245,7 @@ function picture(f: Frame, camera: THREE.PerspectiveCamera): void {
   const far = FAR / Math.tan(((camera.fov / 2) * Math.PI) / 180);
   camera.getWorldPosition(_eye);
   things.forEach((x, i) => {
-    if (x.half) return;
+    if (x.half || !x.still.broken) return;
     const o = 7 + i * 7;
     x.group.visible =
       _eye.distanceToSquared(_p.set(where[o]!, where[o + 1]!, where[o + 2]!)) < (x.size * far) ** 2;
@@ -210,7 +264,10 @@ function room(w: World): void {
   if (same) {
     shots = w.events.filter((e) => e.t <= at + 1e-6).length;
     // Should the room have been built again for it, the same things lie in it.
-    pending.splice(0).forEach(({ group, rest }, i) => Object.assign(things[i] ?? {}, { group, rest }));
+    pending
+      .splice(0)
+      .forEach(({ group, rest, still }, i) => Object.assign(things[i] ?? {}, { group, rest, still }));
+    stir();
     laid = -1;
     return;
   }
@@ -230,11 +287,12 @@ function room(w: World): void {
   const fast = levelGeometry(w.level).colliders.filter((c) => !table(c));
   walls = fast.map((c) => ({ p: c.center, half: c.half }));
   h.Room(new Float32Array(fast.flatMap((c) => [c.center.x, c.center.y, c.center.z, c.half.x, c.half.y, c.half.z])), 0); // prettier-ignore
-  things = pending.splice(0).map(({ group, rest, about, stays }, i) => {
+  things = pending.splice(0).map(({ group, rest, about, stays, still }, i) => {
     h.Thing(i, new Float32Array(about), stays);
     return {
       group,
       rest,
+      still,
       home: new THREE.Vector3().fromArray(about),
       size: Math.max(about[3]!, about[4]!, about[5]!) * 2,
       half: stays ? new THREE.Vector3().fromArray(about, 3) : null,
@@ -257,6 +315,7 @@ function settle(): void {
   read();
   stood = where.slice();
   whereWas.set(where);
+  for (const x of things) if (x.still.broken) show(x.still, false);
   lay(0);
   laid = -1;
 }
@@ -392,6 +451,7 @@ function tick(w: World, frames: readonly Frame[], n: number): void {
   }
   whereWas.set(where);
   read();
+  stir();
   if (rest > 0 && at >= rest - 0.01) tell(w);
 }
 
@@ -574,6 +634,7 @@ function heed(): void {
     }
     read();
     whereWas.set(where);
+    stir();
     slide = { from, t: at };
   }
   told = null;
