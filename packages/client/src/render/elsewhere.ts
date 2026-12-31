@@ -2,6 +2,7 @@ import type * as THREE from 'three';
 import type { Piece } from '@ci/shared';
 import type { Frame, LimpBody, Skeleton } from '@ci/sim';
 import type { Batch } from './batch';
+import type { Shapes } from './carKit';
 import type { Chips } from './chips';
 import type { Seat } from './fireKit';
 import type { Puffs } from './smokePuffs';
@@ -37,6 +38,8 @@ export const elsewhere: {
   } | null;
   /** The small things standing on it. */
   onTop?: (p: Piece, root: THREE.Object3D) => Batch | null;
+  /** The shapes of a vehicle or of a part of one (packages/unity/bridge/vehicles.ts); null: it has no such thing. */
+  vehicle?: (name: string) => Shapes | null;
   /** A tall car (ambulance, fire engine) was hit: it does what `dentCar` does, a few pictures later. False: it can't. */
   dent?: (
     car: THREE.Object3D,
@@ -49,6 +52,8 @@ export const elsewhere: {
     picture(cars: NonNullable<Frame['cars']>, t: number): void;
     /** How car `i` sits on its springs. */
     sits(i: number): Sits;
+    /** What lies loose on the dash of car `i`: for each thing how far along, how far off it, how far turned, how far tipped. */
+    dash?(i: number): ArrayLike<number> | null;
     /** Car `i` is placed, and its body rocks by `by` of what `sits` said: now its wheels and its loose parts. */
     placed(i: number, group: THREE.Object3D, by: number): void;
     /** The rubber left on the road since the last picture: from, to (x, z), how dark (0 to 1, -1 a rut in a lawn), how wide. */
@@ -121,6 +126,18 @@ export const elsewhere: {
     /** Where the barrel ends, and the shot: which way, which gun, and when. */
     shot(at: THREE.Vector3Like, e: { dir: THREE.Vector3Like; gun?: 'shotgun' | 'rifle'; t: number }): void;
     update(dt: number): void;
+  };
+  /** A fire that runs along the ground (fireTrail.ts): said anew for every picture, a bit at a time, on the ground, and how high it burns. */
+  running?: () => {
+    mesh: THREE.Object3D;
+    start(t: number, cuts: readonly Cut[]): void;
+    bit(x: number, y: number, z: number, high: number): void;
+  };
+  /** Burning hats, tyres and embers (fireWaysView.ts). `i`: a number of its own. */
+  licks?: () => {
+    mesh: THREE.Object3D;
+    start(t: number): void;
+    lick(x: number, y: number, z: number, big: number, i: number, tall: number): void;
   };
   fire?: (
     name: string,

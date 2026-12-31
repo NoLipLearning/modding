@@ -4,7 +4,7 @@ import type { World } from '@ci/sim';
 import { springs } from '../../../packages/unity/bridge/cars';
 import { elsewhere } from '../../../packages/client/src/render/elsewhere';
 
-type Host = { Keep(id: number, to: Float32Array): void };
+type Host = { Keep(id: number, to: Float32Array): void; Sits(id: number, k: number, to: Float32Array): void };
 declare const hosts: { cars: Host };
 declare const post: (from: string, to: string, json: string) => void;
 
@@ -61,6 +61,15 @@ Object.assign(globalThis, {
       for (let e = 0; e < 8; e++) out.push(o[e * 12]!, ...(o[e * 12] === 2 ? o.slice(e * 12 + 5, e * 12 + 8) : [0, 0, 0])); // prettier-ignore
     }
     return JSON.stringify(out);
+  },
+});
+/** The broken lamps and the cracked windscreen of all three. */
+Object.assign(globalThis, {
+  lamps() {
+    const o = new Float32Array(103);
+    return ids()
+      .map((id) => (hosts.cars.Sits(id, 1, o), o.slice(83, 87).join(' ')))
+      .join();
   },
 });
 /** How far the flat tyres went. */

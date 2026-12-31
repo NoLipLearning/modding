@@ -15,12 +15,30 @@ let off: [number, number][] = [];
 let kept: number[] = [];
 /** The first car's wheels, four numbers each, and the rubber on the road. */
 let wheels: number[] = [];
+/** Its lamps: broken ones, how far the windscreen is cracked and where from, 1 when it brakes. */
+let lamps: number[] = [];
 const strips: number[] = [];
 const put: number[][] = [];
 /** What the C# was told about where each car's parts are. */
 const shapes: number[][] = [];
 /** The first car that came in: the one that crashes. */
 let first = -1;
+
+/** Numbers a car (`Cars.Size`), the cars of the last tick, and how often the C# was asked how they sit. */
+const SIZE = 103;
+let these: number[] = [];
+let pictures = 0;
+/** What lies on the dash (x, height, turn, tip). */
+let slid: number[] = [];
+function sits(id: number, to: Float32Array): void {
+  to.fill(0);
+  to.set(lean);
+  to.set([id === first ? bumper : 0, 1, 0.1, 9, 0, 0, 0, 1], 3);
+  if (id === first) to.set(wheels, 67);
+  if (id === first) to.set(lamps, 83);
+  to.set(slid, 87);
+  if (id === first) for (const [e, state] of off) to.set([state, 1, 0.1, 9, 0, 0, 0, 1], 3 + e * 8);
+}
 
 beforeAll(() => {
   const g: object = new Proxy({}, { get: (_t, k) => (k === 'then' ? undefined : () => g), set: () => true });
@@ -37,13 +55,15 @@ beforeAll(() => {
       Go: (id: number) => void told.push(`go ${id}`),
       Hurt: (id: number, x: number, z: number, deep: number, old: boolean) =>
         void told.push(`hurt ${id} ${x} ${z} ${deep} ${old}`),
-      Next: (ids: Float32Array, at: Float32Array) => void told.push(`${ids.join()}: ${at.join()}`),
-      Sits(id: number, __: number, to: Float32Array) {
-        to.fill(0);
-        to.set(lean);
-        to.set([id === first ? bumper : 0, 1, 0.1, 9, 0, 0, 0, 1], 3);
-        if (id === first) to.set(wheels, 67);
-        if (id === first) for (const [e, state] of off) to.set([state, 1, 0.1, 9, 0, 0, 0, 1], 3 + e * 8);
+      Next(ids: Float32Array, at: Float32Array) {
+        these = [...ids];
+        told.push(`${ids.join()}: ${at.join()}`);
+        return false;
+      },
+      Picture(_: number, all: Float32Array) {
+        pictures++;
+        all[0] = strips.length ? 1 : 0;
+        these.forEach((id, i) => sits(id, all.subarray(1 + i * SIZE, 1 + (i + 1) * SIZE)));
       },
       Seat: () => 2.1,
       Loose: () => 0,
@@ -69,6 +89,7 @@ afterEach(() => {
   off = [];
   kept = [];
   wheels = [];
+  lamps = [];
   strips.length = 0;
   put.length = 0;
   elsewhere.room = undefined;
@@ -114,6 +135,22 @@ vi.mock('@ci/shared', async (real) => ({
 }));
 
 describe('cars on the C# springs of the Unity version', () => {
+  test('what lies on the dash of a patrol car is where the C# says', async () => {
+    slid = [0.1, 0.02, 0, 0, 0.3, 0.05, 1, 0.1, 0.45, 0, 0, 0, 0.6, 0, 0, 0];
+    const { root } = await drive(1, () => 1 / 30, { police: true });
+    slid = [];
+    const spots: string[] = [];
+    root.traverse((o) => Math.abs(o.position.z - 0.8) < 1e-6 && spots.push(`${o.position.x.toFixed(2)} ${o.position.y.toFixed(2)}`)); // prettier-ignore
+    expect(spots).toEqual(['0.10 1.08', '0.30 1.11', '0.45 1.06', '0.60 1.06']);
+  });
+
+  test('the C# is asked once a picture for all cars together', async () => {
+    pictures = 0;
+    await drive(1, () => 1 / 60);
+    expect(pictures).toBeGreaterThan(55);
+    expect(pictures).toBeLessThan(62);
+  });
+
   test('two players whose computers draw at a different pace tell it exactly the same', async () => {
     await drive(3, () => 1 / 144);
     const fast = told.filter((l) => l !== 'room').map((l) => l.replace(/^go.*/, ''));
@@ -288,6 +325,36 @@ describe('cars on the C# springs of the Unity version', () => {
       expect(Math.abs(rim.min.y), 'rim').toBeLessThan(0.025);
     },
   );
+
+  test.each([
+    ['car', {}],
+    ['pickup', { color: 0x6b4a2f }],
+    ['SUV', { police: true, suv: true }],
+    ['ambulance', { ambulance: true, half: { x: 1.06, z: 2.95 } }],
+    ['fire engine', { ambulance: true, engine: true, half: { x: 1.15, z: 3.6 } }],
+  ])('the %s breaks one lamp, cracks its windscreen and brakes, and no other car does', async (_, more) => {
+    const named = (car: THREE.Object3D, name: string) => {
+      const box = new THREE.Box3();
+      car.updateMatrixWorld(true);
+      const back = car.matrixWorld.clone().invert();
+      for (const o of car.children)
+        if (o.name === name) box.union(new THREE.Box3().setFromObject(o, true).applyMatrix4(back));
+      return box;
+    };
+    const glow = (car: THREE.Object3D) =>
+      Math.max(0, ...car.children.filter((o) => /\btail$/.test(`${o.name} ${o.userData.part ?? ""}`.trim())).map((o) => ((o as THREE.Mesh).material as THREE.MeshToonMaterial).emissiveIntensity)); // prettier-ignore
+    lamps = [1, 0.6, 0.3, 1];
+    const [hit, other] = (await drive(0.6, () => 1 / 60, more)).cars as [THREE.Object3D, THREE.Object3D];
+    const [lamp, cracks] = [named(hit, 'broken lamp'), named(hit, 'cracks')];
+    expect(lamp.min.x, 'only on its left').toBeGreaterThan(0.2);
+    expect(lamp.min.z, 'in front').toBeGreaterThan(2);
+    expect(cracks.isEmpty()).toBe(false);
+    expect(cracks.min.y).toBeGreaterThan(0.9);
+    expect(cracks.min.z).toBeGreaterThan(0.2);
+    expect(glow(hit)).toBeGreaterThan(5);
+    expect(glow(other)).toBeLessThan(1);
+    expect(named(other, 'broken lamp').isEmpty() && named(other, 'cracks').isEmpty()).toBe(true);
+  });
 
   test('new tyres in place of flat ones are whole again', async () => {
     wheels = [-0.12, -0.12, 40, 0];

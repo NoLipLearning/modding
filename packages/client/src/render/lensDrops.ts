@@ -1,3 +1,5 @@
+import { hitPass } from './hitPass';
+
 /**
  * Blood on the bodycam lens. A round that hits flesh within arm's reach of the camera throws a few
  * drops onto the glass; each one runs down, leaves a thin streak and fades. They are drawn by the
@@ -32,6 +34,7 @@ export function createLensDrops(amount: () => number): LensDrops {
   const reset = () => {
     for (let i = 0; i < LENS_DROPS; i++) data[i * 4 + 3] = -1;
   };
+  if (hitPass) return inUnity(hitPass, amount, data);
   reset();
   return {
     data,
@@ -66,11 +69,40 @@ export function createLensDrops(amount: () => number): LensDrops {
       }
     },
     reset,
-    count() {
-      let n = 0;
-      for (let i = 0; i < LENS_DROPS; i++) if (data[i * 4 + 3]! >= 0) n++;
-      return n;
+    count: () => shownIn(data),
+  };
+}
+
+function shownIn(data: Float32Array): number {
+  let n = 0;
+  for (let i = 0; i < LENS_DROPS; i++) if (data[i * 4 + 3]! >= 0) n++;
+  return n;
+}
+/** The Unity version keeps them in C# (LensDrops.cs); the numbers for the lens come back into the same list. */
+function inUnity(pass: NonNullable<typeof hitPass>, amount: () => number, data: Float32Array): LensDrops {
+  const a = pass.data;
+  const mine = pass.run(0, 0, 1)[0]!;
+  const ask = (op: number, given: number): number => {
+    a[0] = mine;
+    pass.run(op, given, 25);
+    for (let i = 0; i < data.length; i++) data[i] = a[i + 1]!;
+    return a[0]!;
+  };
+  ask(3, 1);
+  return {
+    data,
+    hit(dist, seed) {
+      if (amount() <= 0 || dist > LENS_RANGE) return 0;
+      [a[1], a[2], a[3]] = [dist, seed, amount()];
+      return ask(1, 4);
     },
+    update(dt) {
+      if (!shownIn(data)) return;
+      a[1] = dt;
+      ask(2, 2);
+    },
+    reset: () => void ask(3, 1),
+    count: () => shownIn(data),
   };
 }
 
