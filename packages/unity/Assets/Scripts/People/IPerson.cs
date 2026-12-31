@@ -57,6 +57,8 @@ namespace PaidLeave.People
     /// Makes people (`createHumanView`), and their shapes ahead of time.
     public interface IPeople
     {
+        /// A new picture begins, most likely taken from here (`lookFrom` in render/faceRig.ts): whose faces are drawn, and how finely.
+        void Begin(PerspectiveCamera camera, double seed, double t);
         IPerson Make(Look look, Object3D parent);
         /// Sculpts one part these people will need. False when none is missing.
         bool Prebuild(Look look);
