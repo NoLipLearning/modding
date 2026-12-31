@@ -15,6 +15,8 @@ namespace PaidLeave.Front
         public bool Repeat, ShiftKey, CtrlKey, MetaKey, AltKey;
         public int Button;
         public double DeltaY, MovementX, MovementY;
+        /// Where the mouse is, in the units `GetBoundingClientRect` answers in.
+        public double ClientX, ClientY;
         public bool DefaultPrevented { get; private set; }
         public bool Stopped { get; private set; }
         public void PreventDefault() => DefaultPrevented = true;
