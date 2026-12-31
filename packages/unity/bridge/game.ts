@@ -19,6 +19,7 @@ import { hands, ring, screen } from './web';
 import { answers } from './line';
 import './ui/body';
 import { lipsDone, ORDERS, useWorkers } from './page';
+import * as display from './front/display';
 import * as hud from './hud';
 import { hearken } from './mic';
 import { voices } from './voice';
@@ -82,6 +83,7 @@ const door = {
   begin(): void {
     void startSentry();
     flecks();
+    display.unless(clip.busy);
     vehicles();
     app = createApp(screen as unknown as HTMLCanvasElement);
     bodies(() => app.host.world());
@@ -127,6 +129,8 @@ const door = {
   post: (): string => JSON.stringify(post),
   /** Every word on the display in this picture. */
   reads(): string {
+    const native = display.reads();
+    if (native !== null) return native;
     const out: string[] = [];
     const { orders, book } = screen;
     for (let i = 0; i < orders.length; i += 2 + orders[i + 1]!)

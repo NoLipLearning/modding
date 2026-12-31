@@ -14,7 +14,15 @@ namespace PaidLeave.Front
         /// A check can say which day it is.
         public static string Fixed;
         public static string Today => Fixed ?? UtcDate(Clock.Date());
-        static double Number(string date) => Math.Round((DateTime.ParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal) - Zero).TotalDays);
+        /// The day's number, as `Date.parse` counts it: February 30 is March 2, and a month 13 is no day at all (NaN), which a save can hold.
+        static double Number(string date)
+        {
+            int Part(int from, int n) => int.Parse(date.Substring(from, n), CultureInfo.InvariantCulture);
+            var (y, m, d) = (Part(0, 4), Part(5, 2), Part(8, 2));
+            if (m < 1 || m > 12 || d < 1 || d > 31) return double.NaN;
+            // Every 400 years have as many days, and C# knows no year 0.
+            return (new DateTime(2000 + y % 400, m, 1) - new DateTime(1970, 1, 1)).TotalDays + (y / 400 - 5) * 146097.0 + d - 1;
+        }
         /// The date `n` days before (after, below 0).
         public static string DaysAgo(string date, int n) => UtcDate((Number(date) - n) * 86400000);
 

@@ -138,6 +138,7 @@ namespace PaidLeave
             if (doorsPass != null) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("doors", doorsPass);
             // Off until it does all that faceActing.ts does: glances with the whites showing, wind-ups and nods are missing.
             if (args.Contains("--native-faces")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("faceMotion", new FaceHost());
+            if (args.Contains("--native-hud") && !args.Contains("--old-hud")) hud.Native(js, menus.Page);
             ear = new Listener(alone ? new MicHum(double.Parse(Arg("--hum") ?? "440")) : new MicUnity(), Path.Combine(Rules.Files, "listener"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("mic", ear);
             if (!args.Contains("--old-microFX")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("microFX", new SmallEffects());

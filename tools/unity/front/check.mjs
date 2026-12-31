@@ -72,7 +72,12 @@ if (alone) process.exit((await one(alone[0])) ? 1 : 0);
 const tsx = fileURLToPath(import.meta.resolve('tsx'));
 const bad = await Promise.all(
   parts.map((name) =>
-    run(process.execPath, ['--import', pathToFileURL(tsx).href, fileURLToPath(import.meta.url), '--one', name, to], { maxBuffer: 1e8 }).then( // prettier-ignore
+    run(
+      process.execPath,
+      ['--import', pathToFileURL(tsx).href, fileURLToPath(import.meta.url), '--one', name, to],
+      { maxBuffer: 1e8 },
+    ).then(
+      // prettier-ignore
       (r) => void process.stdout.write(r.stdout + r.stderr),
       (e) => (process.stdout.write(e.stdout + e.stderr), true),
     ),

@@ -32,6 +32,7 @@ public sealed class Host
     public void Dress(int id, object edge, object cloth, object paint, object mask) { }
     public void Sky(string json) { }
     public void Lips(int id, string job, object pcm, double hz) { }
+    public void Face(double x, double y, double wide, double high, double square) { }
     public void Log(string s) => Console.WriteLine("# " + s.Replace("\n", " | "));
 }
 

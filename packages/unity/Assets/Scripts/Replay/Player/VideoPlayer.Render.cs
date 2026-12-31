@@ -1,3 +1,4 @@
+using PaidLeave.Front;
 using System;
 using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
@@ -211,7 +212,7 @@ namespace PaidLeave.Replay
                 fpv = drone, frozenEl = frozen != null ? frozenEl : 0,
                 bullet = flight != null ? new OverlayState.BulletLook { flight = flight.flight, distance = flight.distance, pellet = flight.pellet } : null,
                 orbit = orbit, angle = shotNow, secTag = secOn ? call.securityTag : null,
-                captions = reconstruction != null ? new List<FromHud.Caption>() : captions,
+                captions = reconstruction != null ? new List<Caption>() : captions,
                 plan = plan, unit = rec.officers != null && camIdx < rec.officers.Count ? rec.officers[camIdx].ToUpperInvariant() : null,
                 outcome = (string)review["outcome"], recording = page.Recording,
                 camera = OverlayState.Lens.At(cam.pos, new[] { cam.turn.x, cam.turn.y, cam.turn.z, cam.turn.w }, cam.fov),

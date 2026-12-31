@@ -15,23 +15,30 @@ faults**. This folder checks that, without Unity:
 
 `drawing(canvas, ORDERS)` / `Told.Drawing(sheet)` say what is on a sheet; `told(element, ORDERS)` / `Told.Page(element)` what is in the page.
 
+The parts `layout*` and `window*` share `sight.mjs` and `Sight.cs`: both pages go through the same steps, and after each one every box,
+every text, every order of the painting, the cursor, the focus and the scrolling are compared (`*odd`: on pages of boxes with any style at all).
+`npx tsx tools/unity/front/speed.mjs` says how long one picture of the page takes, old and new.
+
 ## What is there
 
-| Old | New |
-| --- | --- |
-| a canvas and its `ctx` | `Sheet`, `Pen` (`Pen.cs`): the same names with a capital, `ctx.fillStyle = x` is `pen.FillStyle = x` |
-| `ctx.measureText(s).width` | `pen.MeasureText(s)` |
-| `document`, elements | `Doc`, `El`, `Art` (canvas), `Still` (img), `Film` (video), `Words` (`Page/Dom.cs`) |
-| `el('div', 'cls', 'text')`, `mmss` | `Doc.El("div", "cls", "text")`, `Doc.Mmss(s)` |
-| `document.getElementById`, `querySelector(All)` | `Doc.ById`, `Doc.Query`, `Doc.QueryAll` |
-| `e.dataset.fooBar`, `e.style.maxHeight` | `e.Data["foo-bar"]`, `e.Style["max-height"]` |
-| `addEventListener` on an element; on document or window | `e.On("click", () => ...)`; `Doc.On("keydown", e => ...)` |
-| `setTimeout`, `setInterval`, `clear...`, `requestAnimationFrame`, `performance.now`, `Date.now`, `Math.random` | `Clock.SetTimeout`, `SetInterval`, `Clear`, `RequestFrame`, `Now`, `Date()`, `Random()` |
-| `Promise.resolve().then(f)` | `Clock.Soon(f)` |
-| `MutationObserver`, `IntersectionObserver`, `ResizeObserver` | `Watch.Attributes`, `Watch.Seen`, `Watch.Size` |
-| `localStorage` | `Kept.Get / Set / Remove` |
-| `${n}`, `toFixed`, `Math.round`, `parseFloat`, `Number(s)`, `s.slice(0, n)`, `JSON` | `Js.Str`, `Js.Fixed`, `Js.Round`, `Js.ParseFloat`, `Js.Num`, `Js.Head`, `Json` (never C#'s own way with numbers: it differs, and it follows the computer's language) |
-| settings, keys, saves, daily, modifiers, ranks, cosmetics, quality, credits, demo | `Keep/`: `Settings`, `Keys`, `SaveData`, `Daily`, `Mod`, `Rank`, `Locker`, `QualityPreset`, `Credit`, `Demo` |
+| Old                                                                                                            | New                                                                                                                                                                  |
+| -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| a canvas and its `ctx`                                                                                         | `Sheet`, `Pen` (`Pen.cs`): the same names with a capital, `ctx.fillStyle = x` is `pen.FillStyle = x`                                                                 |
+| `ctx.measureText(s).width`                                                                                     | `pen.MeasureText(s)`                                                                                                                                                 |
+| `document`, elements                                                                                           | `Doc`, `El`, `Art` (canvas), `Still` (img), `Film` (video), `Words` (`Page/Dom.cs`)                                                                                  |
+| `el('div', 'cls', 'text')`, `mmss`                                                                             | `Doc.El("div", "cls", "text")`, `Doc.Mmss(s)`                                                                                                                        |
+| `document.getElementById`, `querySelector(All)`                                                                | `Doc.ById`, `Doc.Query`, `Doc.QueryAll`                                                                                                                              |
+| `e.dataset.fooBar`, `e.style.maxHeight`                                                                        | `e.Data["foo-bar"]`, `e.Style["max-height"]`                                                                                                                         |
+| `addEventListener` on an element; on document or window                                                        | `e.On("click", () => ...)`; `Doc.On("keydown", e => ...)`                                                                                                            |
+| `setTimeout`, `setInterval`, `clear...`, `requestAnimationFrame`, `performance.now`, `Date.now`, `Math.random` | `Clock.SetTimeout`, `SetInterval`, `Clear`, `RequestFrame`, `Now`, `Date()`, `Random()`                                                                              |
+| `Promise.resolve().then(f)`                                                                                    | `Clock.Soon(f)`                                                                                                                                                      |
+| `MutationObserver`, `IntersectionObserver`, `ResizeObserver`                                                   | `Watch.Attributes`, `Watch.Seen`, `Watch.Size`                                                                                                                       |
+| `bridge/ui/layout.ts`                                                                                          | `Layout`, `PageBox` (`Page/Layout.cs`): where everything goes                                                                                                        |
+| `bridge/ui/paint.ts`                                                                                           | `Painting`, `IPainter` (`Page/Paint.cs`): the boxes as orders for the sheets                                                                                         |
+| `bridge/ui/window.ts`                                                                                          | `PageWindow` (`Page/Window.cs`): the mouse, the keys, what is typed, the painting once a picture                                                                     |
+| `localStorage`                                                                                                 | `Kept.Get / Set / Remove`                                                                                                                                            |
+| `${n}`, `toFixed`, `Math.round`, `parseFloat`, `Number(s)`, `s.slice(0, n)`, `JSON`                            | `Js.Str`, `Js.Fixed`, `Js.Round`, `Js.ParseFloat`, `Js.Num`, `Js.Head`, `Json` (never C#'s own way with numbers: it differs, and it follows the computer's language) |
+| settings, keys, saves, daily, modifiers, ranks, cosmetics, quality, credits, demo                              | `Keep/`: `Settings`, `Keys`, `SaveData`, `Daily`, `Mod`, `Rank`, `Locker`, `QualityPreset`, `Credit`, `Demo`                                                         |
 
 ## Rules
 

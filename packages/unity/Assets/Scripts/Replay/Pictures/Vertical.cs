@@ -62,13 +62,13 @@ namespace PaidLeave.Replay
             var cw = src.Width * cover;
             var ch = src.Height * cover;
             ctx.Filter = $"blur({Js.Str(Js.Round(w / 40))}px) brightness(0.4)";
-            FromHud.DrawImage(ctx, src, (w - cw) / 2, (h - ch) / 2, cw, ch);
+            ctx.DrawImage(src, (w - cw) / 2, (h - ch) / 2, cw, ch);
             ctx.Filter = "none";
             ctx.FillStyle = "rgba(0, 0, 0, 0.35)";
             ctx.FillRect(0, 0, w, h);
             // The whole bodycam frame, edge to edge.
             var r = FrameRect(w, h, src.Width, src.Height);
-            FromHud.DrawImage(ctx, src, r.x, r.y, r.w, r.h);
+            ctx.DrawImage(src, r.x, r.y, r.w, r.h);
             ctx.FillStyle = "rgba(255, 255, 255, 0.85)";
             ctx.FillRect(0, r.y - 3, w, 3);
             ctx.FillRect(0, r.y + r.h, w, 3);

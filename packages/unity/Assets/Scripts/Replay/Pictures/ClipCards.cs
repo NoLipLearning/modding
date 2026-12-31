@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PaidLeave.Front;
+using static PaidLeave.Front.Draw;
+using static PaidLeave.Front.Scale;
 using static PaidLeave.Replay.FromHud;
 
 namespace PaidLeave.Replay
