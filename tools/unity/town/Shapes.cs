@@ -28,6 +28,7 @@ static class ShapeCheck
             new ShapeGeometry(star), new ShapeGeometry(bend, 5), new ShapeGeometry(oval, 8),
             new ExtrudeGeometry(star, new ExtrudeOptions { depth = 0.3, bevelEnabled = false }), new ExtrudeGeometry(bend, new ExtrudeOptions { depth = 1, bevelThickness = 0.1, bevelSize = 0.05, bevelSegments = 2, curveSegments = 6 }),
             new BoxGeometry(1, 2, 3).ToNonIndexed().RotateX(0.4).RotateY(1).Scale(1, 2, 0.5).Translate(1, 2, 3),
+            new RoundedBoxGeometry(1, 2, 3, 1, 0.2), new RoundedBoxGeometry(0.4, 0.3, 0.2, 3, 0.5),
         };
         foreach (var g in all)
         {
