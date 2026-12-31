@@ -1,6 +1,6 @@
 import type * as THREE from 'three';
 import type { Piece } from '@ci/shared';
-import type { Frame, Skeleton } from '@ci/sim';
+import type { Frame, LimpBody, Skeleton } from '@ci/sim';
 import type { Batch } from './batch';
 import type { Chips } from './chips';
 import type { Seat } from './fireKit';
@@ -13,12 +13,16 @@ export type Sits = { heave: number; pitch: number; roll: number };
 
 /**
  * Things that something other than the rules' own physics may move, for the eye only: the Unity version lends its
- * physics to a body that was shot in the leg, the gun it dropped and what stood on the table (packages/unity/bridge/limp.ts).
+ * physics to a body that was shot in the leg or hit by a car, the gun it dropped and what stood on the table (packages/unity/bridge/limp.ts).
  * There is still one body: it is told here how it lies, instead of by the rules. In a browser nothing is set.
  */
 export const elsewhere: {
   /** Suspect `i`'s body in this picture, or null: as the rules have it. */
   body?: (i: number, f: Frame) => Skeleton | null;
+  /** Anybody else's limp body in this picture, by the name the rules have for them, or null: as it is in `body`. */
+  limp?: (who: string, f: Frame, body: LimpBody) => LimpBody | null;
+  /** Every picture, also when nobody in it lies about. */
+  picture?: (f: Frame, camera: THREE.PerspectiveCamera) => void;
   /** The dropped weapon in this picture, or null: where it lies. */
   gun?: (f: Frame) => { p: THREE.Vector3; q: THREE.Quaternion } | null;
   /** A piece of furniture that can be knocked: what it is made of goes in here. */
