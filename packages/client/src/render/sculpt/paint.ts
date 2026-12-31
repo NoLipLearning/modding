@@ -170,9 +170,15 @@ export function bakeTile(name: SegmentName, v: Variant, built: Built, rough: boo
 export function paintPicture(
   into: THREE.DataTexture | null,
   tiles: readonly (readonly [SegmentName, Uint8Array | null | undefined, Float32Array])[],
+  /** Puts them in place instead (Unity). */
+  colour?: (data: Uint8Array) => void,
 ): THREE.DataTexture {
   const tex = into ?? new THREE.DataTexture(new Uint8Array(PAINT_W * PAINT_H * 4), PAINT_W, PAINT_H);
   const data = tex.image.data as Uint8Array;
+  if (colour) {
+    colour(data);
+    tiles = [];
+  }
   const pixels = new Uint32Array(data.buffer, data.byteOffset, PAINT_W * PAINT_H);
   const c = new THREE.Color();
   // The four bytes of each slot's colour in one go: this runs whenever anybody walks in.

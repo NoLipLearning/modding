@@ -97,6 +97,8 @@ namespace PaidLeave
             hud = new HudUnity(js);
             side = new Side(Rules.Text("side.js"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("side", side);
+            // --old-sculpt: people's shapes, clothes and wounds made by the TypeScript, to compare.
+            if (!args.Contains("--old-sculpt")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("sculpt", new SculptHost(side));
             if (!args.Contains("--old-tasers")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("tasers", new Tasers());
             // --old-bodies: as the rules' own physics has them, to compare.
             if (!args.Contains("--old-bodies")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("limp", limp = new Limp());
