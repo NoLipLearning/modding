@@ -2,6 +2,54 @@
 
 [December 31 handoff for Claude](csharp-handoff-dec31.md) · CI failures, PR stack and Unity review steps.
 
+### A11 and X1 · what still goes through the script engine, and what has to be finished first (Claude, December 31)
+
+Thread "Move app start and frame loop to C#", code in `Assets/Scripts/Core/`. Read from `claude/unity-everything` at 2e112b9a. Three script engines start with the game: the game's own (`Game.cs`), one that makes bodies ahead (`Side.cs`, only from the first job on) and one that times lips (`Lips` in `Stage.cs`). `Rules.cs` starts a fourth for `--check` only.
+
+**In every picture, in this order** (`frame` in `bridge/game.ts`, called by `Stage.Draw`)
+
+| # | What | Old file | Job | Done when |
+| --- | --- | --- | --- | --- |
+| 1 | Mouse, keys, typing, window size | `MenusUnity.cs` to `ui/window.ts`, `web.ts` | A8, A11 | the menus' page and the play input take them in C# |
+| 2 | Timers and everything that waits (`setTimeout`, promises, `fetch`) | `page.ts`, `ui/around.ts` | A11 | nothing old is left that sets one; new code uses `Core/Jobs.cs` |
+| 3 | Microphone and friends' voices | `bridge/mic.ts`, `voice.ts` | A10 | |
+| 4 | Films and clips under way | `record.ts`, `clip.ts` | A9 | |
+| 5 | Bodies made ahead | `side.ts`, `sideWork.ts` | A6, A11 | `Sculpt` and the raccoon coat are asked for in C# (`Core/Jobs.cs`) |
+| 6 | App: which screen is up, menus, reports, quality governor | `app.ts` | A8 has the menu half, A11 the rest | cut below |
+| 7 | One picture of a call: input, ticks, events to captions, sounds and hands, camera | `play.ts` (2,173 lines), `loop.ts` | A11 | needs 8 to 11 |
+| 8 | The rules, 30 times a second | `sim`, `shared`, `director` | B1 to B11 | converted, same hash on every tick |
+| 9 | Co-op messages | `net/`, `NetUnity.cs` | A10 | needs 8 |
+| 10 | Everybody and everything in its place | `views.ts` and `render/` | A6, A7, A12, A14, cars | each on the C# scene; `views.ts` itself is A11 |
+| 11 | Effects | `gore.ts`, `boomFx.ts`, `crashFx.ts`, `taserScene.ts` and others | A1, A2, A5 | the sums are in C#, but the old side still asks for them and holds what they are drawn on |
+| 12 | Handing the scene to Unity (the biggest cost: 4.3 of 8.8 ms in the bar fight) | `stage.ts` | A11 | `Core/SceneList.cs` draws from the C# scene, next to the old one while both exist |
+| 13 | The replay in place of the call | `video/` | A9 | needs 10 and 12 |
+| 14 | Words and signs over the picture | `hud/`, `bridge/hud.ts` | A8 | |
+| 15 | Sounds of this picture | `audio/`, `bridge/sound.ts` | A3, A4 | |
+| 16 | The menus' page painted | `bridge/ui/` | A8 | |
+
+**Not every picture, but it keeps the engine in too:** lip timing (A4 has it in C#, `Audio/LipSync.cs`), saves (A8), bug reports and Sentry (A13), loading calls and levels (B1), the film scripts in `tools/unity/stories` (JavaScript that runs inside the player, A11), and the doors the checks use (`hash`, `log`, `view`, `press`; A11).
+
+**How systems can move one at a time.** The rules' state that changes is small: 9 KB as JSON in the traffic stop, 13 in the noise complaint, 28 in the bar fight, and 0.04 to 0.11 ms to write out in Node, 30 times a second. (All frames, events, the level and the call are left out; each new frame is 1 to 5 KB more.) So `Core` hands the C# side a copy of the old world after every tick, as the same `World` the converted rules have. A C# view reads that `World` and never asks where it came from. When the rules move, the copy stops and the views notice nothing. C# views never write to it. Measured in Node only; reading it in C# is not measured yet.
+
+**The cut in `app.ts`**
+
+| Goes with the menus (A8) | Goes with the start and the frame loop (A11) |
+| --- | --- |
+| settings, save, career, daily, all screens and what their buttons do, results and shift report, bug report window, share sheet, toasts, lobby panel | making the parts and starting them, `frame`, `start`, `startShift` and `coopBegin` from the point where a world is made, preset and quality governor (`perf.ts`), title screen's camera, mode (`menu`, `play`, `review`, `video`, `clip`) |
+
+The menus ask for a call through one door (`ICalls`: start, start a shift, leave, pause, watch) and hear back through one (`IScreens`: finished, paused, a new call came, the room changed).
+
+**Before the engine can go (X1), in this order**
+
+1. B1 to B11: the rules in C#, every tick the same (rules thread).
+2. A6, A7, A12, A14 and cars: everything `views.ts` puts in place exists on the C# scene (people, town and cars threads).
+3. A11: `SceneList`, then `views.ts` and `play.ts`.
+4. A3 and A4: sounds and voices, fed with events by `play` in C#.
+5. A8: display, then menus with their half of `app.ts`.
+6. A9 and A10: replays, clips, co-op, microphone.
+7. A13: reports. A11: stories and checks.
+8. X1: `game.js`, `side.js`, `lips.js`, `rules.js`, ClearScript and the V8 files out of the build. Then a full call, a full shift and a co-op game in a player without them.
+
 ### A1, A2, A5 · connected to the live picture (Claude, December 31)
 
 On `claude/project-thread-ev4um2`. **Needs Unity check**: nothing of this has run in Unity yet. Switches back: `--old-water`, `--old-hits`, `--old-fireFX`, and `--old-calls` for the short way into C#. How it works: [unity-flecks.md](unity-flecks.md).
