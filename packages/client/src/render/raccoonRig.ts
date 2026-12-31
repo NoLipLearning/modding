@@ -339,7 +339,7 @@ export class Mover {
       d[0] = dt;
       d[1] = to.length;
       for (let i = 0; i < to.length; i++) {
-        let j = 2 + 3 * i;
+        const j = 2 + 3 * i;
         d[j] = this.off[i]!.x;
         d[j + 1] = this.off[i]!.v;
         d[j + 2] = FADE[i]!;
