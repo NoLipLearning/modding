@@ -57,7 +57,7 @@ export async function old({ page = false, files = {}, swap = {} } = {}) {
   });
   // Node has some of a browser's things of its own, and the bridge puts its own in their place.
   const g = globalThis;
-  for (const n of ['navigator', 'localStorage', 'sessionStorage'])
+  for (const n of ['navigator', 'localStorage', 'sessionStorage', 'performance'])
     Object.defineProperty(g, n, { value: undefined, writable: true, configurable: true, enumerable: true });
   g.localStorage = storage();
   return import(pathToFileURL(out).href);
