@@ -1,8 +1,13 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { LevelSchema, levelGeometry } from '@ci/shared';
+import { decorateLevel, LevelSchema, levelGeometry, placeBuildings, type Level } from '@ci/shared';
+import type { Vehicle } from '@ci/sim';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { flecks } from '../bridge/flecks';
+import { createBoomFx } from '../../client/src/render/boomFx';
+import { createLumps } from '../../client/src/render/lumps';
+import { createRain } from '../../client/src/render/rain';
+import { createSprayMist } from '../../client/src/render/sprayMist';
 import { createChips } from '../../client/src/render/chips';
 import { elsewhere } from '../../client/src/render/elsewhere';
 import { solidsOf } from '../../client/src/render/ceilings';
@@ -30,8 +35,11 @@ const picture = (...all: THREE.Object3D[]): number => {
   shown[0] = 0;
   for (let i = 0; i < l.length;) {
     const what = l[i++]!;
-    const many = [0, 1, 0, 1 + l[i]!, 19][what]!;
-    said.push([['', 'Seen', 'SeenMuzzles', 'Through', 'Burn'][what]!, ...l.slice(i, i + many)]);
+    const many = [0, 1, 0, 1 + l[i]!, 19, 1 + l[i]! * 13, 1, 0][what]!;
+    said.push([
+      ['', 'Seen', 'SeenMuzzles', 'Through', 'Burn', 'Haze', 'Rain', 'SeenGobs'][what]!,
+      ...l.slice(i, i + many),
+    ]);
     i += many;
   }
   return lumps;
@@ -63,13 +71,42 @@ describe('smoke, fire and water drawn elsewhere', () => {
         back.set([1, 4, 0, 5, 0.04]);
         return 0;
       },
+      Flights: say('Flights'),
+      Free: say('Free', 1),
+      Spray: say('Spray'),
+      StepSpray: say('StepSpray'),
+      ClearSpray: say('ClearSpray'),
+      Gobs: say('Gobs'),
+      ClearGobs: say('ClearGobs'),
+      Gob: () => said.push(['Gob', ...given.slice(0, 20)]),
+      // The first one comes to a wall at once, and slides down it afterwards.
+      StepGobs: (dt: number, one: number) => {
+        said.push(['StepGobs', dt, one]);
+        const answered = told('AnswerGob').length > 0;
+        back.set(dt || !answered ? [1, 0, answered ? 2 : 1, 1, answered ? 1.2 : 1.4, 2, 0, 1] : [0]);
+        return 1;
+      },
+      AnswerGob: say('AnswerGob'),
     };
     const none = () => {};
     (globalThis as { hosts?: unknown }).hosts = { flecks: { Place: say('Place'), Reset: none, Step: none, Count: () => 0, Billows } }; // prettier-ignore
     flecks();
   });
   afterEach(() => {
-    for (const k of ['chips', 'puffs', 'drops', 'fire', 'muzzle'] as const) delete elsewhere[k];
+    for (const k of [
+      'chips',
+      'puffs',
+      'drops',
+      'fire',
+      'muzzle',
+      'haze',
+      'mist',
+      'rain',
+      'gobs',
+      'free',
+      'flights',
+    ] as const)
+      delete elsewhere[k];
     delete (globalThis as { hosts?: unknown }).hosts;
   });
 
@@ -156,6 +193,94 @@ describe('smoke, fire and water drawn elsewhere', () => {
       expect(told('Burn')).toHaveLength(1 + 2 * i);
       expect(told('Through').slice(1)).toEqual(Array(i).fill(['Through', 7, 1, 2, 3, 4, 5, 6, 7]));
     }
+  });
+
+  it('blows an ambulance up without the lumps of the browser', () => {
+    const scene = new THREE.Scene();
+    const car = { id: 'wreck:1', wreck: 1, pos: { x: 5, y: 0, z: 6 }, yaw: 0 } as unknown as Vehicle;
+    createBoomFx(scene).apply([car], 1.3);
+    const names: string[] = [];
+    scene.traverseVisible((o) => (o as THREE.InstancedMesh).isInstancedMesh && names.push(o.name));
+    picture(scene);
+    const [, many, ...all] = told('Haze')[0] as [string, number, ...number[]];
+    expect(many).toBeGreaterThan(20);
+    expect(all.every(Number.isFinite)).toBe(true);
+    expect(told('Flights')).toHaveLength(1);
+    // Only its solid bits are lumps of the browser's own.
+    expect(names.filter((n) => /fire|smoke/i.test(n))).toEqual([]);
+    createBoomFx(new THREE.Scene()).apply([], 9);
+  });
+
+  it('sprays the same cloud for everybody, and not a dot of the browser', () => {
+    const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+    const scene = new THREE.Scene();
+    const mist = createSprayMist(scene);
+    mist.fired(v(0.2, 1.1, 0), v(0, 1.4, 0), v(0, 0, -1), 3.4, 0.32);
+    // A friend's can is drawn elsewhere, but the burst is the same one.
+    createSprayMist(scene).fired(v(9, 1.1, 0), v(0, 1.4, 0), v(0, 0, -1), 3.4, 0.32);
+    const [a, b] = told('Spray');
+    expect(a![1]).toBe(b![1]);
+    expect(scene.children).toHaveLength(0);
+    // Who is stung stays with the game's own code.
+    for (let i = 0; i < 20; i++) mist.update(1 / 60, v(0, 1.4, -2));
+    expect(mist.sting()).toBeGreaterThan(0);
+    expect(told('StepSpray')).toHaveLength(20);
+    mist.clear();
+    mist.update(1 / 60, v(0, 1.4, -2));
+    expect(told('StepSpray')).toHaveLength(20);
+  });
+
+  it('throws torn lumps, asks what the wall is like, and draws the streak there', () => {
+    const scene = new THREE.Scene();
+    const lumps = createLumps(scene, () => [], () => ({ x: 1, y: 1.4, z: 2.1 })); // prettier-ignore
+    picture(scene);
+    expect(told('SeenGobs')).toHaveLength(0);
+    lumps.throw({ x: 1, y: 1.4, z: 1 }, { x: 0, y: 0, z: 1 }, 5, 3, 0x224488, true);
+    expect(told('Gob')).toHaveLength(5);
+    lumps.update(1 / 60);
+    expect(told('AnswerGob')[0]!.slice(1, 3)).toEqual([0, true]);
+    expect(lumps.streaks()).toBe(1);
+    lumps.update(1 / 60);
+    picture(scene);
+    expect(told('SeenGobs')).toHaveLength(1);
+    expect(scene.children.some((o) => (o as THREE.Mesh).geometry instanceof THREE.DodecahedronGeometry)).toBe(false); // prettier-ignore
+  });
+
+  it('rains only when it rains', () => {
+    const scene = new THREE.Scene();
+    const rain = createRain(scene);
+    picture(scene);
+    expect(told('Rain')).toHaveLength(0);
+    rain.visible = true;
+    picture(scene);
+    expect(told('Rain')).toHaveLength(1);
+  });
+
+  it('has a roof over every building of every level, or it would rain inside', () => {
+    const dir = new URL('../../../content/levels/', import.meta.url);
+    const raw: Record<string, Level> = {};
+    for (const f of readdirSync(dir)) {
+      const l = LevelSchema.parse(JSON.parse(readFileSync(new URL(f, dir), 'utf8')));
+      raw[l.id] = l;
+    }
+    const open: string[] = [];
+    let many = 0;
+    for (const id of Object.keys(raw)) {
+      const level = decorateLevel(placeBuildings(raw[id]!, raw));
+      const all = solidsOf(level);
+      for (const { area: a, sign } of level.buildings ?? []) {
+        many++;
+        for (let i = 1; i < 100; i++) {
+          const [x, z] = [a.minX + ((a.maxX - a.minX) * (i % 10)) / 10, a.minZ + ((a.maxZ - a.minZ) * Math.floor(i / 10)) / 10]; // prettier-ignore
+          if (i % 10 === 0 || i < 10) continue;
+          if (all.some(({ center: c, half: h }) => Math.abs(x - c.x) < h.x && Math.abs(z - c.z) < h.z && c.y + h.y > 2.2)) continue; // prettier-ignore
+          open.push(`${id} ${sign ?? ''} at ${x}, ${z}`);
+          break;
+        }
+      }
+    }
+    expect(many).toBeGreaterThan(30);
+    expect(open).toEqual([]);
   });
 
   it('has a ceiling over every room, for the smoke to stop at', () => {

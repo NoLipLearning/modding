@@ -6,6 +6,7 @@
  */
 import * as THREE from 'three';
 import { elsewhere } from '../../client/src/render/elsewhere';
+import { groundY } from '../../client/src/render/terrain';
 import type { Cut } from '../../client/src/render/waterCuts';
 
 export type BillowHost = {
@@ -18,6 +19,17 @@ export type BillowHost = {
   /** `many`, `water`: how many numbers of each stand in `given`, one after the other. */
   StepSmoke(pool: number, dt: number, many: number, water: number): number;
   StepWater(pool: number, dt: number, many: number): number;
+  /** Where big things land that are thrown once, and how much of a straight way is free (Flecks.cs). */
+  Flights(thrown: Float32Array, floor: Float32Array | null, into: Float32Array): void;
+  Free(ax: number, ay: number, az: number, bx: number, by: number, bz: number): number;
+  Spray(seed: number, about: Float32Array): void;
+  StepSpray(dt: number): void;
+  ClearSpray(): void;
+  Gobs(max: number): void;
+  ClearGobs(): void;
+  Gob(floor: Float32Array | null): void;
+  StepGobs(dt: number, one: number): number;
+  AnswerGob(i: number, sticks: boolean, x: number, z: number): void;
   /** Whether it draws the flame out of a gun too (not with --old-flash). */
   Muzzles: boolean;
   Shot(about: Float32Array): void;
@@ -25,7 +37,7 @@ export type BillowHost = {
 };
 
 /** As in Billows.cs. */
-const [PUFF, DROP] = [12, 9];
+const [PUFF, DROP, HAZE, THROWN, TICKS] = [12, 9, 13, 7, 90];
 const none = new THREE.BufferGeometry();
 const plain = new THREE.MeshBasicMaterial();
 
@@ -68,6 +80,17 @@ function inbox(max: number, wide: number) {
     },
     clear: () => void (n = 0),
   };
+}
+
+/** The ground round a place, `side` heights a side and a metre apart; null where it is flat. */
+export function heights(x: number, z: number, side: number): Float32Array | null {
+  const [x0, z0] = [Math.round(x) - (side - 1) / 2, Math.round(z) - (side - 1) / 2];
+  const to = new Float32Array(4 + side * side);
+  to.set([x0, z0, 1, side]);
+  let flat = true;
+  for (let j = 0; j < side; j++)
+    for (let i = 0; i < side; i++) if ((to[4 + j * side + i] = groundY(x0 + i, z0 + j))) flat = false;
+  return flat ? null : to;
 }
 
 /** `place`: tells C# what stands fast here, if it does not know yet. */
@@ -138,6 +161,116 @@ export function billows(h: BillowHost, place: () => void): void {
         h.Clear(pool);
       },
       count: () => n + box.many(),
+    };
+  };
+  elsewhere.haze = () => {
+    // Said once, shown as often as the picture is drawn (a split screen, the video's small one).
+    const all = new Float32Array(HAZE * 160);
+    let n = 0;
+    return {
+      mesh: stand('haze', () => {
+        if (!n) return;
+        place();
+        const at = more(2 + n);
+        if (at < 0) return;
+        shown[at] = 5;
+        shown[at + 1] = n / HAZE;
+        shown.set(all.subarray(0, n), at + 2);
+      }),
+      start: () => void (n = 0),
+      put(from, at, r, color, hot, turn, age) {
+        if (r < 0.002 || n + HAZE > all.length) return;
+        c.set(color);
+        for (const v of [from.x, from.y, from.z, at.x, at.y, at.z, r, c.r, c.g, c.b, hot ? 1 : 0, turn, age])
+          all[n++] = v;
+      },
+    };
+  };
+  elsewhere.mist = () => {
+    let left = 0;
+    return {
+      burst(seed, nozzle, eye, dir, range, cone, color, thick, powder) {
+        place();
+        c.set(color);
+        left = 4;
+        h.Spray(seed >>> 0, new Float32Array([nozzle.x, nozzle.y, nozzle.z, eye.x, eye.y, eye.z, dir.x, dir.y, dir.z, range, cone, c.r, c.g, c.b, thick, powder ? 1 : 0])); // prettier-ignore
+      },
+      update(dt) {
+        if (left <= 0) return;
+        left -= dt;
+        h.StepSpray(dt);
+      },
+      clear: () => ((left = 0), h.ClearSpray()),
+    };
+  };
+  elsewhere.rain = () =>
+    stand('rain', () => {
+      place();
+      const at = more(2);
+      if (at > 0) shown.set([6, (performance.now() / 1000) % 3600], at);
+    });
+  elsewhere.gobs = (max) => {
+    h.Gobs(max);
+    const [p, into] = [new THREE.Vector3(), new THREE.Vector3()];
+    let [some, moving] = [false, false];
+    return {
+      mesh: stand('lumps', () => {
+        const at = some ? more(1) : -1;
+        if (at > 0) shown[at] = 7;
+      }),
+      throw(i, n, sticky) {
+        place();
+        given[0] = i;
+        given.set(n, 1);
+        given[19] = sticky ? 1 : 0;
+        h.Gob(heights(n[0]!, n[2]!, 13));
+        some = moving = true;
+      },
+      step(dt, wall, slid, one = -1) {
+        if (!moving) return;
+        // Whoever waits at a wall goes on as soon as it knows what the wall is like, still in this step.
+        for (let again = 0, d = dt; again < 20; again++, d = 0) {
+          moving = h.StepGobs(d, one) > 0 || one >= 0;
+          let asked = false;
+          for (let k = 1; k < 1 + back[0]! * 7; k += 7) {
+            const [i, what, x, y, z, ix, iz] = back.subarray(k, k + 7) as unknown as [number, number, number, number, number, number, number]; // prettier-ignore
+            if (what === 2) {
+              slid(i, y);
+              continue;
+            }
+            asked = true;
+            const to = wall(i, p.set(x, y, z), into.set(ix, 0, iz));
+            h.AnswerGob(i, !!to, to?.x ?? 0, to?.z ?? 0);
+          }
+          if (!asked) break;
+        }
+      },
+      clear() {
+        some = moving = false;
+        h.ClearGobs();
+      },
+    };
+  };
+  elsewhere.free = (a, b) => (place(), h.Free(a.x, a.y, a.z, b.x, b.y, b.z));
+  elsewhere.flights = (at, thrown) => {
+    place();
+    const wide = 1 + TICKS * 3;
+    const all = new Float32Array((thrown.length / THROWN) * wide);
+    h.Flights(thrown, heights(at.x, at.z, 41), all);
+    return {
+      down: (i) => all[i * wide]!,
+      place(i, age, to) {
+        const o = i * wide + 1;
+        const k = Math.min(TICKS - 1, Math.max(0, age * 30));
+        const [a, b] = [o + Math.floor(k) * 3, o + Math.min(TICKS - 1, Math.floor(k) + 1) * 3];
+        const f = k % 1;
+        to.set(
+          all[a]! + (all[b]! - all[a]!) * f,
+          all[a + 1]! + (all[b + 1]! - all[a + 1]!) * f,
+          all[a + 2]! + (all[b + 2]! - all[a + 2]!) * f,
+        );
+        return Math.min(age, all[i * wide]!);
+      },
     };
   };
   if (h.Muzzles)

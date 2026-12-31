@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { groundY } from './terrain';
 import { toonUnique } from './style';
 import { rng } from './sculpt/sdf';
+import { elsewhere } from './elsewhere';
 
 /** Torn lumps kept on the ground (the oldest are reused). */
 const MAXLUMPS = 400;
@@ -66,7 +67,9 @@ export function createLumps(
   lumpMesh.receiveShadow = true;
   lumpMesh.frustumCulled = false;
   lumpMesh.setColorAt(0, new THREE.Color(0));
-  scene.add(lumpMesh);
+  // In Unity C# moves and draws them; which are thrown, and the streaks on the walls, stay here.
+  const other = elsewhere.gobs?.(MAXLUMPS);
+  scene.add(other?.mesh ?? lumpMesh);
   const lp = new Float32Array(MAXLUMPS * 3);
   const lv = new Float32Array(MAXLUMPS * 3);
   const lr = new Float32Array(MAXLUMPS * 3);
@@ -164,7 +167,8 @@ export function createLumps(
       spin[i * 3 + 1] = (r() - 0.5) * 14;
       spin[i * 3 + 2] = (r() - 0.5) * 14;
       c.setHex(r() < 0.62 ? LUMP_FLESH[Math.floor(r() * LUMP_FLESH.length)]! : area);
-      lumpMesh.setColorAt(i, c.multiplyScalar(0.8 + r() * 0.3));
+      c.multiplyScalar(0.8 + r() * 0.3);
+      if (!other) lumpMesh.setColorAt(i, c);
       lp[i * 3] = x0;
       lp[i * 3 + 1] = y0;
       lp[i * 3 + 2] = z0;
@@ -174,6 +178,12 @@ export function createLumps(
       bounced[i] = 0;
       sticky[i] = Math.floor(r() * STICK_ONE_IN) === 0 ? 1 : 0;
       streakOf[i] = -1;
+      if (other) {
+        const o = i * 3;
+        other.throw(i, [x0, y0, z0, vx, vy, vz, lr[o]!, lr[o + 1]!, lr[o + 2]!, spin[o]!, spin[o + 1]!, spin[o + 2]!, ls[o]!, ls[o + 1]!, ls[o + 2]!, c.r, c.g, c.b], sticky[i] === 1); // prettier-ignore
+        if (!fly) other.step(1, atWall, slidTo, i);
+        continue;
+      }
       startBox[i] = world.findIndex((b) => within(b, x0, y0, z0));
       flying[i] = 1;
       flyingCount++;
@@ -181,6 +191,7 @@ export function createLumps(
       if (!fly) for (let n = 0; n < 6 / STEP && flying[i]; n++) stepLump(i, world);
       writeLump(i);
     }
+    if (other) return;
     lumpMesh.instanceMatrix.needsUpdate = true;
     if (lumpMesh.instanceColor) lumpMesh.instanceColor.needsUpdate = true;
   };
@@ -202,6 +213,40 @@ export function createLumps(
     );
     streakMesh.setMatrixAt(k, _m);
     streakMesh.instanceMatrix.needsUpdate = true;
+  };
+  /** Whether lump `i` sticks to the wall it just hit; if so it sits on it from now on, at the head of a streak. */
+  function sticks(i: number, into: THREE.Vector3, alongX: boolean): boolean {
+    const o = i * 3;
+    const wall = streaks < MAXSTREAKS ? wallAt(_p.set(lp[o]!, lp[o + 1]!, lp[o + 2]!), into.clone()) : null;
+    if (!wall) return false;
+    streakWall[streaks] = alongX ? wall.x : wall.z;
+    // The lump itself sits on that wall too.
+    if (alongX) lp[o] = wall.x - into.x * 0.012;
+    else lp[o + 2] = wall.z - into.z * 0.012;
+    const wide = 0.034 * ls[o]!;
+    _m.compose(
+      _p.set(alongX ? wall.x : lp[o]!, lp[o + 1]!, alongX ? lp[o + 2]! : wall.z),
+      _q.identity(),
+      alongX ? _s.set(0.004, wide * 1.15, wide) : _s.set(wide, wide * 1.15, 0.004),
+    );
+    hitMesh.setMatrixAt(streaks, _m);
+    hitMesh.instanceMatrix.needsUpdate = true;
+    hitMesh.count = streaks + 1;
+    flying[i] = 2;
+    stuckY[i] = lp[o + 1]!;
+    streakOf[i] = streaks;
+    streakAxis[streaks] = alongX ? 0 : 1;
+    streakMesh.count = ++streaks;
+    return true;
+  }
+  /** What C# asks and tells: a lump of its own came to a wall there, or slid down one that far. */
+  const atWall = (i: number, p: THREE.Vector3, into: THREE.Vector3) => {
+    lp.set([p.x, p.y, p.z], i * 3);
+    return sticks(i, into, into.x !== 0) ? { x: lp[i * 3]!, z: lp[i * 3 + 2]! } : null;
+  };
+  const slidTo = (i: number, y: number) => {
+    lp[i * 3 + 1] = y;
+    writeStreak(i);
   };
   /** One fixed step of one lump: gravity, the ground, and the level's boxes. */
   function stepLump(i: number, world: readonly LumpBox[]): void {
@@ -257,31 +302,7 @@ export function createLumps(
       if (alongX) lp[o] = b.center.x + Math.sign(dx || 1) * (b.half.x + 0.015);
       else lp[o + 2] = b.center.z + Math.sign(dz || 1) * (b.half.z + 0.015);
       const into = _s.set(alongX ? -Math.sign(dx || 1) : 0, 0, alongX ? 0 : -Math.sign(dz || 1));
-      const wall =
-        sticky[i] && lp[o + 1]! > 0.3 && streaks < MAXSTREAKS
-          ? wallAt(_p.set(lp[o]!, lp[o + 1]!, lp[o + 2]!), into.clone())
-          : null;
-      if (wall) {
-        streakWall[streaks] = alongX ? wall.x : wall.z;
-        // The lump itself sits on that wall too.
-        if (alongX) lp[o] = wall.x - into.x * 0.012;
-        else lp[o + 2] = wall.z - into.z * 0.012;
-        const wide = 0.034 * ls[o]!;
-        _m.compose(
-          _p.set(alongX ? wall.x : lp[o]!, lp[o + 1]!, alongX ? lp[o + 2]! : wall.z),
-          _q.identity(),
-          alongX ? _s.set(0.004, wide * 1.15, wide) : _s.set(wide, wide * 1.15, 0.004),
-        );
-        hitMesh.setMatrixAt(streaks, _m);
-        hitMesh.instanceMatrix.needsUpdate = true;
-        hitMesh.count = streaks + 1;
-        flying[i] = 2;
-        stuckY[i] = lp[o + 1]!;
-        streakOf[i] = streaks;
-        streakAxis[streaks] = alongX ? 0 : 1;
-        streakMesh.count = ++streaks;
-        return;
-      }
+      if (sticky[i] && lp[o + 1]! > 0.3 && sticks(i, into.clone(), alongX)) return;
       if (alongX) lv[o] = -lv[o]! * BOUNCE;
       else lv[o + 2] = -lv[o + 2]! * BOUNCE;
       if (bounced[i]) {
@@ -295,6 +316,7 @@ export function createLumps(
   return {
     throw: throwLumps,
     update(dt) {
+      if (other) return void (dt > 0 && other.step(dt, atWall, slidTo));
       if (flyingCount === 0 || dt <= 0) return;
       const world = boxes();
       acc = Math.min(acc + dt, 0.1);
@@ -313,6 +335,7 @@ export function createLumps(
       hitMesh.count = 0;
       acc = 0;
       lumpMesh.count = 0;
+      other?.clear();
     },
     count: () => lumpsUsed,
     resting: () => {

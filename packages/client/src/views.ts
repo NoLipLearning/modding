@@ -1144,7 +1144,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         const blind = !!reeled(f, civDefs[i]?.id).reel?.[2];
         const face =
           civFace(hitOf(i), f.t, civLies(c)) ?? (c.body || blind ? 'pain' : soreFace(civDefs[i]?.id, f));
-        if (c.body) h.applySkeleton(ragdollSkeleton(c.body), f.t);
+        if (c.body)
+          h.applySkeleton(ragdollSkeleton(elsewhere.limp?.(civDefs[i]!.id, f, c.body) ?? c.body), f.t);
         else
           h.applyLivePose(c.pose, {
             t: f.t,
@@ -1449,6 +1450,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       // The dropped weapon lies where it fell: the pistol or the knife.
       const knife = f.groundGun.item === 'knife';
       const { big } = f.groundGun;
+      elsewhere.picture?.(f, camera);
       const flung = f.groundGun.visible ? elsewhere.gun?.(f) : null;
       for (const [g, on] of [
         [level.groundGun, !knife && !big],

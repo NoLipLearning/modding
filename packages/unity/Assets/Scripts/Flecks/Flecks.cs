@@ -78,7 +78,7 @@ namespace PaidLeave
             }
         }
 
-        float Floor(int which, float x, float z)
+        public float Floor(int which, float x, float z)
         {
             if (which < 0) return 0;
             var f = floors[which];
@@ -154,6 +154,68 @@ namespace PaidLeave
             return hit;
         }
 
+        /// The same for a long way: a cell at a time, as each knows only what stands in it.
+        public bool StoppedFar(Vector3 a, Vector3 b, out Vector3 at, out Vector3 n)
+        {
+            var d = b - a;
+            for (float t = 0; t < 1;)
+            {
+                // To where the next cell begins, and a hair into it.
+                float Next(float p, float q)
+                {
+                    if (MathF.Abs(q) < 1e-6f) return 1;
+                    var c = MathF.Floor((p + q * t) / Cell) + (q > 0 ? 1 : 0);
+                    return (c * Cell - p) / q;
+                }
+                var to = MathF.Min(1, MathF.Max(t, MathF.Min(Next(a.X, d.X), Next(a.Z, d.Z))) + 1e-3f / MathF.Max(1e-3f, d.Length()));
+                if (Stopped(a + d * t, a + d * to, out at, out n)) return true;
+                t = to;
+            }
+            (at, n) = (b, Vector3.Zero);
+            return false;
+        }
+
+        /// Numbers in one thing thrown, as `Flights` takes it: where from, how fast, and how high its middle is when it lies.
+        public const int ThrownNumbers = 7, FlightTicks = 90;
+        /// Where big things fly that are thrown once (an ambulance's doors): 30 places a second for three seconds, then it lies there. All of the
+        /// way at once, so a replay can jump about in it. Fills `to`, for each thing when it came down (s) and then its places.
+        public void Flights(ReadOnlySpan<float> thrown, float[] floor, Span<float> to)
+        {
+            const int wide = 1 + FlightTicks * 3;
+            const float step = 1 / 60f;
+            var level = Level(floor);
+            for (var i = 0; (i + 1) * ThrownNumbers <= thrown.Length; i++)
+            {
+                var f = thrown.Slice(i * ThrownNumbers, ThrownNumbers);
+                var (at, v, low) = (new Vector3(f[0], f[1], f[2]), new Vector3(f[3], f[4], f[5]), f[6]);
+                var o = to.Slice(i * wide, wide);
+                var (still, hits) = (false, 0);
+                o[0] = FlightTicks / 30f;
+                for (var k = 0; k < FlightTicks; k++)
+                {
+                    (o[1 + k * 3], o[2 + k * 3], o[3 + k * 3]) = (at.X, at.Y, at.Z);
+                    for (var j = 0; j < 2 && !still; j++)
+                    {
+                        v.Y -= 9.8f * step;
+                        var goes = at + v * step;
+                        var hit = StoppedFar(at, goes, out var end, out var n);
+                        if (hit) goes = end + n * MathF.Max(0.01f, n.Y > 0.5f ? low : 0.06f);
+                        var y = Floor(level, goes.X, goes.Z) + low;
+                        if (goes.Y <= y) (hit, goes.Y, n) = (true, y, Vector3.UnitY);
+                        // Off a wall it must not be put into the next one.
+                        if (hit && StoppedFar(at, goes, out end, out var m)) goes = end + m * 0.01f;
+                        at = goes;
+                        if (!hit) continue;
+                        v = Off(v, n, 0.24f, 0.55f);
+                        if (n.Y < 0.5f) continue;
+                        // Scraped to a halt after a hop or two.
+                        if (++hits < 5 && (v.Y > 0.6f || v.LengthSquared() > 0.3f)) continue;
+                        (still, o[0]) = (true, (k * 2 + j + 1) * step);
+                    }
+                }
+            }
+        }
+
         public bool Within(Vector3 p)
         {
             foreach (var i in wide) if (In(boxes[i])) return true;
@@ -187,12 +249,119 @@ namespace PaidLeave
         }
 
         /// The oldest hills are only asked by pieces that lie still by now.
-        int Level(float[] floor)
+        public int Level(float[] floor)
         {
             if (floor == null) return -1;
-            for (var i = floors.Count - 1; i >= 0 && i > floors.Count - 9; i--) if (floors[i][0] == floor[0] && floors[i][1] == floor[1]) return i;
+            for (var i = floors.Count - 1; i >= 0 && i > floors.Count - 9; i--) if (floors[i].Length == floor.Length && floors[i][0] == floor[0] && floors[i][1] == floor[1]) return i;
             floors.Add(floor);
             return floors.Count - 1;
+        }
+
+        // ---- Pepper spray and powder (render/sprayMist.ts) ----
+
+        /// One soft puff of it: out of the can, to where it belongs in the cone, and then along with the wind as far as there is room.
+        struct Mist { public Vector3 from, to, drift, color, n; public float age, life, r0, r1, thick, turn, spin, seed, off; public bool powder; }
+        public const int Mists = 640, PerBurst = 26;
+        const float Fly = 0.32f, FadeFrom = 0.8f, MistLife = 1.9f;
+        readonly Mist[] mists = new Mist[Mists];
+        int mist;
+        public int Misty { get; private set; }
+
+        /// The dice come from the burst itself, so everybody on the call sees the same cloud, and a wall stops it. `eye`, `way`, `range` and
+        /// `cone` are the rules' own; `nozzle` is only where it is drawn from.
+        public void Spray(uint seed, Vector3 nozzle, Vector3 eye, Vector3 way, float range, float cone, Vector3 color, float thick, bool powder)
+        {
+            if (way.LengthSquared() < 1e-9f) return;
+            way = Vector3.Normalize(way);
+            var d = new Dice(seed);
+            var side = Vector3.Normalize(MathF.Abs(way.Y) < 0.99f ? new Vector3(way.Z, 0, -way.X) : Vector3.UnitX);
+            var up = Vector3.Cross(side, way);
+            // The can is held in front of the eye: round a corner it would spray from the other side of the wall.
+            if (Stopped(eye, nozzle, out _, out _)) nozzle = eye;
+            for (var i = 0; i < PerBurst; i++)
+            {
+                var (far, wide, turn) = (range * (0.2f + 0.8f * MathF.Sqrt(d.Roll())), cone * MathF.Sqrt(d.Roll()), d.Roll() * 6.283f);
+                var r = MathF.Min(0.12f + far * 0.085f, 0.4f) * (0.8f + d.Roll() * 0.4f);
+                // Its soft edge may reach a little past the cone, never the thick of it.
+                far = MathF.Min(far, range - r * 0.5f);
+                var to = eye + (way * MathF.Cos(wide) + (side * MathF.Cos(turn) + up * MathF.Sin(turn)) * MathF.Sin(wide)) * far;
+                var m = new Mist
+                {
+                    from = nozzle, off = -1, r0 = 0.03f, r1 = r, thick = thick, powder = powder, life = MistLife * (0.8f + 0.2f * d.Roll()),
+                    turn = d.Roll() * 6.28f, spin = d.Both() * 0.5f, seed = d.Roll(), color = color * (0.88f + d.Roll() * 0.24f),
+                };
+                // It ends at the street first: from below it would come up inside whatever stands there.
+                const float low = 0.04f;
+                var street = to.Y < low && eye.Y > low;
+                if (street) to = Vector3.Lerp(eye, to, (eye.Y - low) / (eye.Y - to.Y));
+                if (StoppedFar(eye, to, out var hit, out var n))
+                {
+                    (to, m.n, m.off) = (hit + n * (0.03f + 0.1f * d.Roll()), n, Vector3.Dot(hit, n));
+                    // In a corner, off this wall may be into the next: then back the way it came.
+                    if (Within(to)) to = hit - Vector3.Normalize(hit - eye) * 0.03f;
+                }
+                else if (street) (m.n, m.off) = (Vector3.UnitY, 0);
+                m.to = to;
+                m.drift = new Vector3(0.2f, 0.05f, 0.1f) * (MistLife - Fly);
+                if (StoppedFar(to, to + m.drift, out hit, out _)) m.drift = (hit - to) * 0.9f;
+                mists[mist++ % Mists] = m;
+            }
+            Misty = PerBurst;
+        }
+        public void StepSpray(float dt)
+        {
+            if (Misty == 0) return;
+            Misty = 0;
+            for (var i = 0; i < Mists; i++)
+            {
+                ref var m = ref mists[i];
+                if (m.life <= 0) continue;
+                // Powder is on you at once and then settles; spray hangs.
+                m.age += m.powder && m.age > Fly ? dt * 2 : dt;
+                if (m.age >= m.life) m.life = 0; else Misty++;
+            }
+        }
+        public void ClearSpray() { Array.Clear(mists, 0, Mists); (mist, Misty) = (0, 0); }
+        static (Vector3 at, float r, float thick) Hangs(in Mist m)
+        {
+            var k = MathF.Min(1, m.age / Fly);
+            var out_ = 1 - (1 - k) * (1 - k);
+            var gone = MathF.Max(0, (m.age - FadeFrom) / (m.life - FadeFrom));
+            return (Vector3.Lerp(m.from, m.to, out_) + m.drift * (MathF.Max(0, m.age - Fly) / (MistLife - Fly)), m.r0 + (m.r1 - m.r0) * out_ + 0.05f * MathF.Max(0, m.age - Fly), m.thick * MathF.Min(1, m.age * 20) * (1 - gone));
+        }
+        /// For the checks: where it all hangs, and how wide.
+        public List<Vector4> Hanging()
+        {
+            var to = new List<Vector4>();
+            foreach (var m in mists) if (m.life > 0) { var (at, r, _) = Hangs(m); to.Add(new(at, r)); }
+            return to;
+        }
+
+        // ---- Rain (render/rain.ts) ----
+
+        public const int RainDrops = 900;
+        const float RainHalf = 9, RainHigh = 10, RainFall = 13, RainLong = 0.45f, RainWind = 1.6f, Splash = 0.14f;
+        static readonly Vector3[] rains = RainPlaces();
+        static Vector3[] RainPlaces()
+        {
+            var d = new Dice(0x2f6e2b1);
+            var to = new Vector3[RainDrops];
+            for (var i = 0; i < RainDrops; i++) to[i] = new(d.Roll() * 2 * RainHalf, d.Roll() * RainHigh, d.Roll() * 2 * RainHalf);
+            return to;
+        }
+        float rain = -1;
+        /// It rains in this picture; `t`: the clock it falls by.
+        public void Rain(float t) => rain = t;
+        /// Whether there is anything to draw in the air.
+        public bool Airy => InAir > 0 || Misty > 0 || rain >= 0;
+
+        /// The top of the highest thing that stands here, or `low` if there is none higher.
+        public float Top(float x, float z, float low)
+        {
+            foreach (var i in wide) Look(boxes[i], ref low);
+            if (cells.TryGetValue(((int)MathF.Floor(x / Cell), (int)MathF.Floor(z / Cell)), out var near)) foreach (var i in near) Look(boxes[i], ref low);
+            return low;
+            void Look(in Box b, ref float low) { if (b.max.Y > low && x > b.min.X && x < b.max.X && z > b.min.Z && z < b.max.Z) low = b.max.Y; }
         }
 
         // ---- Something is hit ----
@@ -511,9 +680,9 @@ namespace PaidLeave
 
         /// Numbers to a corner: place, colour and how thick, then across, up, seed and size (0 for a spark: it glows by itself, -1 for a drop),
         /// and how far in front of the surface it came from, so that it is not cut off there.
-        public const int AirNumbers = 12, AirQuads = Puffs + Sparks + Drops;
+        public const int AirNumbers = 12, AirQuads = Puffs + Sparks + Drops + Mists + RainDrops * 2;
         public float[] AirMesh = new float[AirQuads * 4 * AirNumbers];
-        readonly (float far, int which)[] order = new (float, int)[Puffs];
+        readonly (float far, int which)[] order = new (float, int)[Puffs + Mists];
 
         /// Fills AirMesh, four corners to a puff or spark, the farthest first; returns how many corners. The eye and what is right
         /// and up for it are Unity's.
@@ -524,9 +693,12 @@ namespace PaidLeave
             var near = Vector4.Zero;
             for (var i = 0; i < Puffs; i++)
                 if (puffs[i].life > 0) order[many++] = (-(new Vector3(-puffs[i].at.X, puffs[i].at.Y, puffs[i].at.Z) - eye).LengthSquared(), i);
+            for (var i = 0; i < Mists && Misty > 0; i++)
+                if (mists[i].life > 0) order[many++] = (-(Hangs(mists[i]).at * new Vector3(-1, 1, 1) - eye).LengthSquared(), Puffs + i);
             Array.Sort(order, 0, many);
             for (var j = 0; j < many; j++)
             {
+                if (order[j].which >= Puffs) { Misted(mists[order[j].which - Puffs]); continue; }
                 ref var p = ref puffs[order[j].which];
                 var u = p.age / p.life;
                 // Swells fast, then thins away.
@@ -565,7 +737,52 @@ namespace PaidLeave
                 var tip = v / MathF.Max(fast, 0.01f) * wide;
                 Quad(at - tail - side, at - tail + side, at + tip + side, at + tip - side, p.color, 1, (tail.Length() + wide) / (2 * wide), -1);
             }
+            if (rain >= 0) Raining(rain);
+            rain = -1;
             return o / AirNumbers;
+
+            void Misted(in Mist m)
+            {
+                var (at, r, thick) = Hangs(m);
+                var turn = m.turn + m.spin * m.age;
+                var (s, c) = (MathF.Sin(turn), MathF.Cos(turn));
+                var (x, y, n) = ((right * c + up * s) * r, (up * c - right * s) * r, new Vector3(-m.n.X, m.n.Y, m.n.Z));
+                near = m.off == -1 && m.n == Vector3.Zero ? new Vector4(9, 0, 0, 0) : new Vector4(Vector3.Dot(at, m.n) - m.off, Vector3.Dot(x, n), Vector3.Dot(y, n), 0);
+                at.X = -at.X;
+                Quad(at - x - y, at - x + y, at + x + y, at + x - y, m.color, thick, m.seed + turn * 0.0001f, r);
+            }
+
+            // Drops that keep their place in a box that repeats all over the world, so one can walk through them. Each ends at the first
+            // roof, car park or street under it, and jumps up there for a moment.
+            void Raining(float t)
+            {
+                static float Wrap(float v, float n) => v - MathF.Floor(v / n) * n;
+                var tint = new Vector3(0.11f, 0.16f, 0.24f);
+                var me = new Vector3(-eye.X, eye.Y, eye.Z);
+                for (var i = 0; i < RainDrops; i++)
+                {
+                    var p = rains[i];
+                    var x = me.X - RainHalf + Wrap(p.X - me.X + t * RainWind, 2 * RainHalf);
+                    var z = me.Z - RainHalf + Wrap(p.Z - me.Z, 2 * RainHalf);
+                    var y = me.Y - RainHigh / 2 + Wrap(p.Y - me.Y - t * RainFall, RainHigh);
+                    var low = Top(x, z, 0);
+                    if (y >= low)
+                    {
+                        var (a, b) = (new Vector3(-x, y, z), new Vector3(-(x - RainLong * (RainWind / RainFall)), y + RainLong, z));
+                        var side = Vector3.Cross(b - a, a - eye);
+                        if (side.LengthSquared() < 1e-9f) continue;
+                        side = Vector3.Normalize(side) * MathF.Max(0.0022f, (a - eye).Length() * 0.0006f);
+                        Quad(a - side, a + side, b + side, b - side, tint, 1, 0, 0);
+                        continue;
+                    }
+                    // How long ago it came down, by how far below that it would be by now.
+                    var ago = (low - y) / RainFall / Splash;
+                    if (ago >= 1 || low > eye.Y - 0.1f) continue;
+                    var at = new Vector3(-(x - (low - y) * (RainWind / RainFall)), low + 0.012f + 0.07f * ago * (1 - ago), z);
+                    var flat = 0.012f + 0.045f * ago;
+                    Quad(at - right * flat - up * 0.006f, at - right * flat + up * 0.006f, at + right * flat + up * 0.006f, at + right * flat - up * 0.006f, tint * (1.6f * (1 - ago)), 1, 0, 0);
+                }
+            }
 
             void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 color, float thick, float seed, float r)
             {

@@ -14,6 +14,7 @@ namespace PaidLeave
     {
         const int Batch = 64;
         readonly Billows billows;
+        readonly Flecks place;
         readonly Material paint;
         readonly Mesh[] shapes;
         readonly List<MaterialPropertyBlock> blocks = new();
@@ -35,6 +36,7 @@ namespace PaidLeave
         public BillowsUnity(Flecks place, bool muzzles = true)
         {
             Muzzles = muzzles;
+            this.place = place;
             billows = new Billows(place);
             paint = new Material(Shader.Find("PaidLeave/Billow")) { name = "Billows" };
             shapes = Array.ConvertAll(BillowShapes.All(), s => Many(s.at, s.n, s.ball, s.ix));
@@ -100,11 +102,54 @@ namespace PaidLeave
             return n;
         }
 
+        /// `thrown`: seven numbers a thing (Flecks.Flights). `into`: the script's own list, filled once for a wreck and then kept there.
+        public void Flights(object thrown, object floor, object into)
+        {
+            var to = (ITypedArray<float>)into;
+            var all = new float[to.Length];
+            place.Flights(Read(thrown), Read(floor), all);
+            to.Write(all, 0, to.Length, 0);
+        }
+        /// Pepper spray and powder: twelve numbers, as Flecks.Spray takes them, and how thick.
+        public void Spray(double seed, object about)
+        {
+            var f = Read(about);
+            place.Spray((uint)seed, new(f[0], f[1], f[2]), new(f[3], f[4], f[5]), new(f[6], f[7], f[8]), f[9], f[10], new(f[11], f[12], f[13]), f[14], f[15] > 0);
+        }
+        public void StepSpray(double dt) => place.StepSpray((float)dt);
+        public void ClearSpray() => place.ClearSpray();
+
+        // Torn lumps (Gobs.cs): `Gob` takes the numbers in `given`, and the asks go into `back`.
+        public void Gobs(int max) => billows.Gobs.Room(max);
+        public void ClearGobs() => billows.Gobs.Clear();
+        public void Gob(object floor)
+        {
+            given.Read(0, PaidLeave.Gobs.Numbers, fresh, 0);
+            billows.Gobs.Throw(fresh.AsSpan(0, PaidLeave.Gobs.Numbers), Read(floor));
+        }
+        /// `one`: only that lump, all of its way; -1 for all of them. Says how many still move.
+        public int StepGobs(double dt, int one)
+        {
+            var from = Stopwatch.GetTimestamp();
+            billows.Gobs.Step((float)dt, down, one);
+            back.Write(down, 0, (ulong)(1 + (int)down[0] * PaidLeave.Gobs.Asks), 0);
+            time += (Stopwatch.GetTimestamp() - from) * 1000d / Stopwatch.Frequency;
+            return billows.Gobs.Moving;
+        }
+        public void AnswerGob(int i, bool sticks, double x, double z) => billows.Gobs.Answer(i, sticks, (float)x, (float)z);
+
+        /// How much of the way from the first place to the second is free, from 0 to 1.
+        public double Free(double ax, double ay, double az, double bx, double by, double bz)
+        {
+            V3 a = new((float)ax, (float)ay, (float)az), b = new((float)bx, (float)by, (float)bz);
+            return place.StoppedFar(a, b, out var at, out _) ? V3.Distance(a, at) / Math.Max(1e-4f, V3.Distance(a, b)) : 1;
+        }
+
         // ---- One picture ----
 
         /// What the bridge wrote down since the last picture: 1 a pool that is in it, 2 the flames out of guns, 3 water (how many numbers,
         /// then they), 4 a fire (which seats, its time, its size, and the sixteen numbers of where it lies).
-        void Take()
+        public void Take()
         {
             if (shown == null) return;
             shown.Read(0, 1, picture, 0);
@@ -119,6 +164,10 @@ namespace PaidLeave
                     case 2: billows.SeenMuzzles(); break;
                     case 3: var w = (int)picture[i++]; billows.Through(picture.AsSpan(i, w)); i += w; break;
                     case 4: billows.Burn((int)picture[i], picture[i + 1], picture[i + 2], picture.AsSpan(i + 3, 16)); i += 19; break;
+                    // Clouds worked out from the time alone: how many, then their numbers.
+                    case 5: for (var many = (int)picture[i++]; many > 0; many--, i += Billows.HazeNumbers) billows.Lie(picture.AsSpan(i, Billows.HazeNumbers)); break;
+                    case 6: place.Rain(picture[i++]); break;
+                    case 7: billows.SeenGobs(); break;
                     default: return;
                 }
         }
@@ -126,7 +175,6 @@ namespace PaidLeave
         public void Draw(Camera eye)
         {
             var from = Stopwatch.GetTimestamp();
-            Take();
             var at = eye.transform.position;
             var all = billows.Draw(new V3(-at.x, at.y, at.z));
             var block = 0;
