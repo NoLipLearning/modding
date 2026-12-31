@@ -46,7 +46,10 @@
       fire: bang && [0, 2, 2.4, 2.8].some((s) => since >= s && since < s + 0.1),
       interact: how.win !== false && w().grab?.phase === 'struggle' && now % 0.26 < 0.1,
     });
-    if (since > 5) return (hash = !hash) ? `HASH ${game.hash()}` : 'done';
+    if (since > 5) {
+      hash = !hash;
+      return hash ? `HASH ${game.hash()}` : 'done';
+    }
     const m = Math.floor(t * 4);
     if (m === mark) return '';
     mark = m;

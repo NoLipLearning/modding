@@ -1,3 +1,4 @@
+/* global URL */
 /**
  * The old display and menus, as they run in Unity today: the browser game's own files on the stand-in for a web page
  * (packages/unity/bridge), with what build/said.mjs says differently there. For the parts of check.mjs.
