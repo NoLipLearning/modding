@@ -19,22 +19,27 @@ const { build } = (() => {
 })();
 const out = resolve(here, '../generated');
 mkdirSync(out, { recursive: true });
-const bundle = (from, to, plugins = []) => build({
-  entryPoints: [resolve(here, '../bridge', from)],
-  bundle: true,
-  charset: 'ascii',
-  logLevel: 'error',
-  logOverride: { 'empty-import-meta': 'silent' },
-  // The drawing code comes along too; what belongs to a web page is in bridge/page.ts.
-  define: { 'import.meta.env': '{"BASE_URL":"/","DEV":false,"PROD":true}', 'import.meta.url': '""' },
-  format: 'iife',
-  platform: 'neutral',
-  mainFields: ['module', 'main'],
-  plugins,
-  alias: { '@ci/director': `${root}/packages/director/src/index.ts`, '@ci/shared': `${root}/packages/shared/src/index.ts`, '@ci/sim': `${root}/packages/sim/src/index.ts` },
-  nodePaths: [`${root}/node_modules`],
-  outfile: `${out}/${to}`,
-});
+const bundle = (from, to, plugins = []) =>
+  build({
+    entryPoints: [resolve(here, '../bridge', from)],
+    bundle: true,
+    charset: 'ascii',
+    logLevel: 'error',
+    logOverride: { 'empty-import-meta': 'silent' },
+    // The drawing code comes along too; what belongs to a web page is in bridge/page.ts.
+    define: { 'import.meta.env': '{"BASE_URL":"/","DEV":false,"PROD":true}', 'import.meta.url': '""' },
+    format: 'iife',
+    platform: 'neutral',
+    mainFields: ['module', 'main'],
+    plugins,
+    alias: {
+      '@ci/director': `${root}/packages/director/src/index.ts`,
+      '@ci/shared': `${root}/packages/shared/src/index.ts`,
+      '@ci/sim': `${root}/packages/sim/src/index.ts`,
+    },
+    nodePaths: [`${root}/node_modules`],
+    outfile: `${out}/${to}`,
+  });
 await bundle('entry.ts', 'rules.js');
 await bundle('lips.ts', 'lips.js');
 // Today's play.ts itself with the incident video, in place of the first one (see docs/unity-play.md).

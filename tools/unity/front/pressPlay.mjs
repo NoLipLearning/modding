@@ -47,7 +47,8 @@ export function play(old, { watch, own = {}, day = Date.UTC(2026, 11, 31, 22, 30
       } else if (how === 'focus') at().focus();
       else if (how === 'blur') dom.page.focus?.blur();
       else if (how === 'hide') at().hidden = a[2];
-      else if (how === 'key') g.document.activeElement.tell('keydown', { code: a[0], key: a[1], shiftKey: a[2], repeat: false }); // prettier-ignore
+      else if (how === 'key')
+        g.document.activeElement.tell('keydown', { code: a[0], key: a[1], shiftKey: a[2], repeat: false }); // prettier-ignore
       else if (how === 'ring') web.ring((now += a[0]) / 1000);
       else if (how === 'deaf') deaf = a[0];
       else if (how === 'store') g.localStorage[a[1] === null ? 'removeItem' : 'setItem'](...a);

@@ -43,7 +43,16 @@ export async function ask() {
     if (yes(0.3)) o.extras = some(['custody', 'fled', 'dead', 'down', 'loose'], d.int(4)).map((outcome, i) => ({ label: `Man ${i}`, outcome })); // prettier-ignore
     if (yes(0.3)) o.civilians = some(['safe', 'left', 'hurt', 'killed'], d.int(4)).map((outcome, i) => ({ id: `${i}`, name: `Pat ${i}`, outcome })); // prettier-ignore
     if (yes(0.3)) o.officers = ['Sam', 'Lee', 'Unit 3'].slice(d.int(3)).map((name) => ({ name, cmds: d.int(3), shots: d.int(5), hits: d.int(3), unjustified: d.int(2), tasers: d.int(3), civilianHits: d.int(3), down: yes(0.3), friendly: d.int(2) })); // prettier-ignore
-    if (yes(0.3)) o.items = d.pick([[], [['Tased a bystander', -20], ['Fine', 0], ['Calm', 7.5]], [['No verbal commands', -5]]]);
+    if (yes(0.3))
+      o.items = d.pick([
+        [],
+        [
+          ['Tased a bystander', -20],
+          ['Fine', 0],
+          ['Calm', 7.5],
+        ],
+        [['No verbal commands', -5]],
+      ]);
     if (yes(0.3)) o.objectives = some(['done', 'failed', 'open'], d.int(4)).map((status, i) => ({ id: `${i}`, text: `Goal ${i}`, status })); // prettier-ignore
     if (yes(0.2)) o.news = ['Man Bites “Dog”', 'The dog declined to comment.'];
     if (yes(0.3)) o.you = d.int(3);
@@ -90,10 +99,25 @@ export async function ask() {
   globalThis.noise = (n) => p.log.push(n);
   const gain = () => {
     const [xp, total] = [d.pick([0, d.int(150), 12.5]), d.pick([0, 79, 80, 199, 380, 6500, d.int(8000)])];
-    const parts = d.pick([undefined, [], [['Showing up', 15], ['Score 84.5', 42]]]);
-    return { xp, total: total + xp, from: sim.rankIndex(total), to: sim.rankIndex(total + xp), ...(parts ? { parts } : {}) };
+    const parts = d.pick([
+      undefined,
+      [],
+      [
+        ['Showing up', 15],
+        ['Score 84.5', 42],
+      ],
+    ]);
+    return {
+      xp,
+      total: total + xp,
+      from: sim.rankIndex(total),
+      to: sim.rankIndex(total + xp),
+      ...(parts ? { parts } : {}),
+    };
   };
-  const cases = content.incidents.filter((i) => i.case).map((i) => ({ case: { rank: i.case.rank, title: i.case.title } }));
+  const cases = content.incidents
+    .filter((i) => i.case)
+    .map((i) => ({ case: { rank: i.case.rank, title: i.case.title } }));
   await p.act('demo', 60, 12); // nothing to put it in
   await p.act('ask', 'call', 1, null);
   for (let i = 0; i < 140; i++) {
@@ -120,14 +144,14 @@ export async function ask() {
       const how = d.next();
       if (how < 0.5) await p.any(d, 'press', '#review button, #review summary, #review kbd');
       else if (how < 0.75) await p.act('ring', d.pick([10, 16, 300, 500, 1000, 2000]));
-      else if (how < 0.8) await p.act('ask', d.pick(['call', 'shift', 'shift']), d.int(6), d.pick([null, null, '2026-12-30']));
+      else if (how < 0.8)
+        await p.act('ask', d.pick(['call', 'shift', 'shift']), d.int(6), d.pick([null, null, '2026-12-30']));
       else if (how < 0.83) await p.act('demo', 60 + d.int(3), 12);
       else if (how < 0.88) await p.act('replay', `/films/${d.int(5)}.mp4`, d.pick([null, 'The fall']));
       else if (how < 0.92) {
         await p.any(d, 'press', '#autoReplay video');
         await p.act('film');
-      }
-      else if (how < 0.94) await p.act('gone');
+      } else if (how < 0.94) await p.act('gone');
       else if (how < 0.96) await p.act('back');
       else if (how < 0.97) await p.act('format', d.pick(['vertical', 'landscape']));
       else if (how < 0.98) await p.act('store', 'ci.clipFormat', d.pick([null, 'round', 'landscape']));

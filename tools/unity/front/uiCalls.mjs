@@ -7,7 +7,11 @@ import { fileURLToPath, URL } from 'node:url';
 const content = fileURLToPath(new URL('../../../content', import.meta.url));
 const folder = (n) => readdirSync(join(content, n)).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(readFileSync(join(content, n, f), 'utf8'))); // prettier-ignore
 /** The old rules, for `files` of `old()`. */
-export const RULES = { sim: 'sim/src/index.ts', shared: 'shared/src/index.ts', director: 'director/src/index.ts' };
+export const RULES = {
+  sim: 'sim/src/index.ts',
+  shared: 'shared/src/index.ts',
+  director: 'director/src/index.ts',
+};
 export const catalog = ({ shared }) => shared.buildCatalog(folder('levels'), folder('incidents'));
 
 /** The world of one call after `secs` seconds, played by one or more officers. */

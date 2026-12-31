@@ -125,7 +125,7 @@ namespace PaidLeave.Front
             // A promotion is the news of the shift: it comes before the list, where nobody has to scroll for it.
             if (gain != null && gain.To > gain.From) inner.Append(XpUi.Block(gain));
             inner.Append(list);
-            if (daily != null) inner.Append(ShareBlock(daily));
+            if (daily != null) inner.Append(DailyUi.ShareBlock(daily.Rec, daily.Practice, daily.Best is { } b ? (b.prev.Yes() ? b.prev : null, b.newBest) : ((Json, bool)?)null));
             if (gain != null && gain.Xp > 0 && gain.To <= gain.From) inner.Append(XpUi.Block(gain));
             if (tomorrow != null && tomorrow.Count > 0) inner.Append(TomorrowUi.Block(tomorrow));
             inner.Append(actions);
@@ -165,36 +165,6 @@ namespace PaidLeave.Front
             }
             if (Footage(c)) li.Append(NewsUi.Line(c["headline"]));
             return li;
-        }
-
-        /// The share line and Copy button (ui/daily.ts `shareBlock`).
-        static El ShareBlock(DailyNote d)
-        {
-            var box = Doc.El("div", "shareBlock");
-            box.Id = "shareBlock";
-            var score = d.Rec["score"].Number;
-            var line = Daily.ShareLine(d.Rec["date"].Text, d.Rec["mods"].Items.Select(m => m.Text), d.Rec["grades"].Items.Select(g => g.Text).ToList(), score, d.Practice);
-            var text = Doc.El("code", "", line);
-            text.Id = "shareLine";
-            var copy = Doc.El("button", "btn2 small", "Copy");
-            copy.Id = "shareCopyBtn";
-            copy.Type = "button";
-            copy.On("click", () => ClipUi.CopyText(line, ok =>
-            {
-                copy.TextContent = ok ? "Copied" : "Copy failed";
-                Clock.SetTimeout(() => copy.TextContent = "Copy", 1800);
-            }));
-            box.Append(Doc.El("div", "sb-k", d.Practice ? "Practice run: not your official result" : "Share your result"), text, copy);
-            if (d.Practice || !(d.Best is { } best)) return box;
-            var had = best.prev.Yes();
-            var note = best.newBest
-                ? had ? $"New best Daily! {Js.Str(score)} pts beats your {best.prev["score"].Say()} from {best.prev["date"].Text}." : $"New best Daily! {Js.Str(score)} pts. Now beat it tomorrow."
-                : had ? $"Your best Daily is still {best.prev["score"].Say()} pts ({best.prev["date"].Text}). Tomorrow, maybe." : "";
-            if (note == "") return box;
-            var b = Doc.El("div", "sb-best" + (best.newBest ? " pos" : ""), note);
-            b.Id = "dailyBestNote";
-            box.Append(b);
-            return box;
         }
     }
 }

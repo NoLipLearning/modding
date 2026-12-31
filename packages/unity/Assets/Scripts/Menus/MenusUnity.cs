@@ -63,6 +63,8 @@ namespace PaidLeave
             Application.focusChanged += Focus;
         }
 
+        /// The sheet the page is painted on: a call's display goes under it.
+        internal MenuSheet Page => sheet;
         ScriptObject Door => (ScriptObject)js.Global.GetProperty("game");
         /// False while a film fills the screen: the 3D behind it need not be drawn then.
         public bool Scene => (bool)Door.InvokeMethod("scene");

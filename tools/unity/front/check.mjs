@@ -1,3 +1,4 @@
+/* global URL */
 /**
  * The C# front end (packages/unity/Assets/Scripts/Front) beside the browser game's own files. Every part makes its questions,
  * answers them with the TypeScript, has the C# answer the same ones, and compares to the last letter.
@@ -55,7 +56,7 @@ async function one(name) {
   const { text, want, check } = await part.ask();
   const [i, o] = [join(to, `${name}.in`), join(to, `${name}.out`)];
   writeFileSync(i, text);
-  let said = '';
+  let said;
   try {
     said = (await run('dotnet', [join(here, 'bin/Release/net8.0/Front.dll'), name, i, o], { maxBuffer: 1e8 })).stdout; // prettier-ignore
   } catch (e) {
@@ -71,7 +72,12 @@ if (alone) process.exit((await one(alone[0])) ? 1 : 0);
 const tsx = fileURLToPath(import.meta.resolve('tsx'));
 const bad = await Promise.all(
   parts.map((name) =>
-    run(process.execPath, ['--import', pathToFileURL(tsx).href, fileURLToPath(import.meta.url), '--one', name, to], { maxBuffer: 1e8 }).then( // prettier-ignore
+    run(
+      process.execPath,
+      ['--import', pathToFileURL(tsx).href, fileURLToPath(import.meta.url), '--one', name, to],
+      { maxBuffer: 1e8 },
+    ).then(
+      // prettier-ignore
       (r) => void process.stdout.write(r.stdout + r.stderr),
       (e) => (process.stdout.write(e.stdout + e.stderr), true),
     ),

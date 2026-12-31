@@ -27,7 +27,8 @@ export async function ask() {
 
   // Whatever was asked for and has not come yet, the oldest first. `null` breaks it.
   const asked = [];
-  const promise = () => new Promise((yes_, no) => asked.push((v) => (v === null ? no(new Error('no')) : yes_(v))));
+  const promise = () =>
+    new Promise((yes_, no) => asked.push((v) => (v === null ? no(new Error('no')) : yes_(v))));
   let rate, card, hud, clip, film;
   const p = play(all, {
     watch: ['#rateGrid', '#rateAsk', '#actAsk', '#actPick', '.actHud', '#clipUi', '#code4Toast', '#searchToast', '#secretToast'], // prettier-ignore
@@ -84,11 +85,27 @@ export async function ask() {
   const time = () => p.act('ring', d.pick([16, 400, 3000, 5000]));
 
   // Scoring the calls: what is kept from before may be nothing, broken, or odd.
-  for (const kept of [null, '{', '[]', 'null', '3', '{"a":1}', JSON.stringify({ [ids[1]]: { n: 7, fav: true, text: 'Nice', at: 1, sent: true }, [ids[2]]: { n: 3 }, [ids[4]]: 0 })]) { // prettier-ignore
+  for (const kept of [
+    null,
+    '{',
+    '[]',
+    'null',
+    '3',
+    '{"a":1}',
+    JSON.stringify({
+      [ids[1]]: { n: 7, fav: true, text: 'Nice', at: 1, sent: true },
+      [ids[2]]: { n: 3 },
+      [ids[4]]: 0,
+    }),
+  ]) {
+    // prettier-ignore
     await p.act('store', 'ci-call-scores', kept);
     await p.act('load');
   }
-  await p.act('rate', calls.map(({ id, title }) => ({ id, title })));
+  await p.act(
+    'rate',
+    calls.map(({ id, title }) => ({ id, title })),
+  );
   for (let i = 0; i < 850; i++) {
     const how = d.next();
     if (how < 0.1) await p.act('ask', d.pick([...ids, 'nobody']));
@@ -97,7 +114,8 @@ export async function ask() {
     else if (how < 0.56) await p.any(d, 'press', '#rateGrid button');
     else if (how < 0.62) await p.any(d, 'set', '#rateAsk textarea', d.pick(WORDS));
     else if (how < 0.65) await p.act('tick', '#rateAsk input', yes(0.7));
-    else if (how < 0.8) await p.act('answer', d.pick([null, { ok: true, message: 'Sent.' }, { ok: true, message: 'Thank you.' }, { ok: false, message: 'Offline.' }])); // prettier-ignore
+    else if (how < 0.8)
+      await p.act('answer', d.pick([null, { ok: true, message: 'Sent.' }, { ok: true, message: 'Thank you.' }, { ok: false, message: 'Offline.' }])); // prettier-ignore
     else if (how < 0.93) await key();
     else if (how < 0.95) await p.act(d.pick(['hideRate', 'refresh', 'open']));
     else if (how < 0.96) await p.act('blur');
@@ -140,15 +158,21 @@ export async function ask() {
     else if (how < 0.13) await p.act('wrap');
     else if (how < 0.45) await p.any(d, 'press', '#actAsk button');
     else if (how < 0.55) await p.any(d, 'set', '#actAsk textarea', d.pick(WORDS));
-    else if (how < 0.75) await p.act('answer', d.pick([null, { ok: true, message: 'Sent.' }, { ok: false, message: 'Offline.' }])); // prettier-ignore
+    else if (how < 0.75)
+      await p.act('answer', d.pick([null, { ok: true, message: 'Sent.' }, { ok: false, message: 'Offline.' }])); // prettier-ignore
     else if (how < 0.95) await key();
     else if (how < 0.97) await p.act('hideAct');
     else await time();
   }
   await p.act('hideAct');
   for (let i = 0; i < 60; i++) {
-    if (i % 3 === 0) await p.act('film', d.pick([null, [], [d.next() * 90], [60, 60, d.next() * 60], [30.5, 12.25]]));
-    await p.act('ship', Array.from({ length: d.int(4) }, () => d.pick(['a1', 'b2', 'c3', ''])), d.pick([null, null, 'Too big', 'Offline.', '']));
+    if (i % 3 === 0)
+      await p.act('film', d.pick([null, [], [d.next() * 90], [60, 60, d.next() * 60], [30.5, 12.25]]));
+    await p.act(
+      'ship',
+      Array.from({ length: d.int(4) }, () => d.pick(['a1', 'b2', 'c3', ''])),
+      d.pick([null, null, 'Too big', 'Offline.', '']),
+    );
   }
 
   // The clip card.
@@ -156,7 +180,8 @@ export async function ask() {
   for (let i = 0; i < 300; i++) {
     const how = d.next();
     if (how < 0.3) await p.act('progress', d.pick([d.next(), d.next(), -1, 2]));
-    else if (how < 0.45) await p.act('done', d.pick(['Saved in Videos.', 'It <b>broke</b>', '']), yes(0.6), ['copy', 'share', 'still'].filter(() => yes(0.5)), d.pick([null, null, 'Reel saved', ''])); // prettier-ignore
+    else if (how < 0.45)
+      await p.act('done', d.pick(['Saved in Videos.', 'It <b>broke</b>', '']), yes(0.6), ['copy', 'share', 'still'].filter(() => yes(0.5)), d.pick([null, null, 'Reel saved', ''])); // prettier-ignore
     else if (how < 0.65) await p.any(d, 'press', '#clipUi button');
     else if (how < 0.85) await key();
     else if (how < 0.93) await p.act('hideClip');
@@ -168,7 +193,8 @@ export async function ask() {
   const finds = () => Array.from({ length: d.int(4) }, () => ({ kind: d.pick(['gun', 'knife', 'drugs', 'cash', 'junk', 'junk']), text: d.pick(['a pistol', '<b>lint</b>', '$40']) })); // prettier-ignore
   for (let i = 0; i < 260; i++) {
     const how = d.next();
-    if (how < 0.2) await p.act('code4', { outcome: d.pick(['Arrest', 'He “fled”']), consequence: d.pick(['Paid leave', 'No  action taken', 'Promoted']), memo: 'Memo.', ...(yes(0.5) ? { cover: d.pick(['We saw nothing.', '']) } : {}) }); // prettier-ignore
+    if (how < 0.2)
+      await p.act('code4', { outcome: d.pick(['Arrest', 'He “fled”']), consequence: d.pick(['Paid leave', 'No  action taken', 'Promoted']), memo: 'Memo.', ...(yes(0.5) ? { cover: d.pick(['We saw nothing.', '']) } : {}) }); // prettier-ignore
     else if (how < 0.35) await p.act('search', finds());
     else if (how < 0.45) await p.act('found', d.pick(['A tooth', '<i>x</i>']), d.pick([null, '', 'Sam']));
     else if (how < 0.6) {
