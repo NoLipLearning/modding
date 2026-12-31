@@ -29,3 +29,12 @@ Memory in the bar fight: script 146 to 178 MB, C# 146 to 159 MB, Unity 527 MB, a
 
 `ab.sh` turns parts on and off, `m-patrol.sh` with `patrol.js` times the patrol map, `m1sum.py` and `jobs.py` read a capture. They use the folders on Eric's Mac.
 `walk-near-walls.patch` is a fix for `packages/native-sim/Walk.cs`: not compiled or run yet.
+
+## The people pieces (`claude/project-thread-ldsxv4` at cfdeba31)
+
+- `ldsxv4-fix.patch`: the two changes it needs to run in Unity once it is combined with 2e112b9a. `Sculpting.Shapes` is written in full
+  (the cars brought in a namespace of the same name), and `QuickCalls.Open` answers -1 for a part that isn't a `ViewPass` (AnimalMotion),
+  which then goes the ordinary way.
+- `scenes/run.js`, `scenes/pull.js`: somebody at a run, and two officers each pulling a man out of the bar fight, as stories for the Unity build.
+  `pull.js` wants a line in front that says who walks off with his man and whom the camera watches: `var how = { goes: 0, watch: false };`.
+- `m-film.sh <builds folder> <name> <story> [switches]` films one from start to end.
