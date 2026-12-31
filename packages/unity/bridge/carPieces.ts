@@ -104,18 +104,18 @@ export const sizes = (p: Pieces): Float32Array =>
 export const stuff = (o: THREE.Object3D) =>
   (o.userData.part as string | undefined) ?? o.name.split(':')[1] ?? '';
 
-/** The half of a shape that is in front (`end` 1) or behind (-1), or on the left (1) or right (-1) by `x`; null if there is none. */
-export function half(
+/** The faces of a shape whose middle passes `takes`, as a shape of their own; null if there are none. */
+export function cut(
   geo: THREE.BufferGeometry,
-  end: number,
-  by: 'x' | 'z' = 'z',
+  takes: (x: number, y: number, z: number) => boolean,
 ): THREE.BufferGeometry | null {
   const all = geo.index ? geo.toNonIndexed() : geo;
   const pos = all.getAttribute('position');
-  const at = (i: number) => (by === 'x' ? pos.getX(i) : pos.getZ(i));
   const mine: number[] = [];
-  for (let i = 0; i + 2 < pos.count; i += 3)
-    if ((at(i) + at(i + 1) + at(i + 2)) * end > 0) mine.push(i, i + 1, i + 2);
+  for (let i = 0; i + 2 < pos.count; i += 3) {
+    const mid = (a: 'getX' | 'getY' | 'getZ') => (pos[a](i) + pos[a](i + 1) + pos[a](i + 2)) / 3;
+    if (takes(mid('getX'), mid('getY'), mid('getZ'))) mine.push(i, i + 1, i + 2);
+  }
   if (!mine.length) return null;
   const out = new THREE.BufferGeometry();
   for (const [name, a] of Object.entries(all.attributes)) {
@@ -127,6 +127,12 @@ export function half(
   }
   return out;
 }
+/** The half of a shape that is in front (`end` 1) or behind (-1), or on the left (1) or right (-1) by `x`; null if there is none. */
+export const half = (
+  geo: THREE.BufferGeometry,
+  end: number,
+  by: 'x' | 'z' = 'z',
+): THREE.BufferGeometry | null => cut(geo, (x, _y, z) => (by === 'x' ? x : z) * end > 0);
 
 /** Takes the bumper off the car, bent as it is by now, as a thing of its own. */
 function loosen(group: THREE.Object3D, end: number, high: number, seat: number): THREE.Group {

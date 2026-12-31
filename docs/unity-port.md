@@ -177,6 +177,13 @@ Where the parts of each vehicle are and how big is one table, `carPieces.ts`, to
 - Every wheel that slides leaves its own mark, darker the harder it slides, in place of two fixed lines behind the rear wheels. C# says where (`Marks`), `skidMarks.ts` lays it. ChatGPT's `SmallEffects.cs` does the sums of one strip and of tyre smoke, so the two go together.
 - Films need 10 pictures a second or more: a strip longer than 2.5 m between two pictures is left out, which looks like a gap.
 
+**Broken lamps, the cracked windscreen and brake lights** (`Assets/Scripts/Cars/Lamps.cs`, `bridge/carLamps.ts`; story `lamps.js`). New next to the browser:
+
+- A dent breaks the lamp nearest to it: dark, with teeth of glass in its edge. A patrol car's beam moves to the lamp that is left, and is out with both.
+- A dent in front of 0.3 or more cracks the windscreen, further with every hit. A window shot out is still `carPanes.ts`; the cracks go with it.
+- Every car that slows down harder than 2 m/s² shows brake lights, and keeps them on for six seconds at a stand. A crash does not count as braking.
+- All of it follows from the dents and the ticks, so co-op players see the same and nothing is sent.
+
 Clipping seen, for the pass over everything: a front wheel dips into the grass after an ambulance crash; a car pushing on against a wall at an angle gets a corner in up to 0.35 m; a hanging bumper swings out in front while backing off; the lettering of a rear door sinks into a dent.
 
 A fault of the shared rules, to fix after the move to C#: traffic that drives into a parked car stays stuck there for good.
