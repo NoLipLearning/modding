@@ -20,7 +20,7 @@ namespace PaidLeave.Front
             if (v == 0) return "0";
             if (Math.Abs(v) < 1e15 && v == Math.Floor(v)) return ((long)v).ToString(Inv);
             string e = null;
-            for (var digits = 14; digits <= 16; digits++)
+            for (var digits = Math.Abs(v) < 2.3e-308 ? 0 : 14; digits <= 16; digits++)
             {
                 e = v.ToString("E" + digits, Inv);
                 if (double.Parse(e, NumberStyles.Float, Inv) == v) break;
@@ -28,7 +28,7 @@ namespace PaidLeave.Front
             var minus = e[0] == '-' ? "-" : "";
             if (minus != "") e = e.Substring(1);
             var at = e.IndexOf('E');
-            var d = (e.Substring(0, 1) + e.Substring(2, at - 2)).TrimEnd('0');
+            var d = e.Substring(0, at).Replace(".", "").TrimEnd('0');
             var n = int.Parse(e.Substring(at + 1), NumberStyles.AllowLeadingSign, Inv) + 1;
             if (n > 21 || n < -5)
                 return $"{minus}{d[0]}{(d.Length > 1 ? "." + d.Substring(1) : "")}e{(n > 0 ? "+" : "-")}{Math.Abs(n - 1).ToString(Inv)}";
