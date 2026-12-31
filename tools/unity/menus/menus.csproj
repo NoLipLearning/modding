@@ -9,11 +9,14 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Menus.cs" />
+    <Compile Include="Native.cs" />
     <Compile Include="../net/Net.cs" />
     <Compile Include="../net/StoreCheck.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Menus/*.cs" Exclude="../../../packages/unity/Assets/Scripts/Menus/*Unity.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Hud/*.cs" Exclude="../../../packages/unity/Assets/Scripts/Hud/HudUnity.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Front/**/*.cs" Exclude="../../../packages/unity/Assets/Scripts/Front/**/*Unity.cs" />
+    <Compile Include="../../../packages/unity/Assets/Scripts/Core/Doors.cs" />
+    <Compile Include="../../../packages/unity/Assets/Scripts/Planner/*.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Mic/*.cs" Exclude="../../../packages/unity/Assets/Scripts/Mic/*Unity.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Side/*.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Sound/*.cs" Exclude="../../../packages/unity/Assets/Scripts/Sound/SoundUnity.cs" />

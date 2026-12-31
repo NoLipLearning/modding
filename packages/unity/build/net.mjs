@@ -1,7 +1,7 @@
 // Bundles generated/game.js: the whole browser game, menus and co-op and all, for Unity (bridge/game.ts). And generated/coop.js:
 // only the calls and co-op, without a page (bridge/net.ts), which is what the co-op checks play.
 // And generated/side.js: what makes bodies ahead, in an engine beside the game's (bridge/sideWork.ts).
-import { cars, display } from './swap.mjs';
+import { cars, controls, display } from './swap.mjs';
 import { execSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -71,7 +71,9 @@ const drawnByUnity = {
     );
     // Bug reports, their film and the anonymous numbers.
     b.onResolve({ filter: /^\.\/(bugClip|report|beta)$/ }, ({ importer }) =>
-      importer.replaceAll('\\', '/').endsWith('/client/src/app.ts') ? { path: resolve(here, '../bridge/bugs.ts') } : null,
+      importer.replaceAll('\\', '/').endsWith('/client/src/app.ts')
+        ? { path: resolve(here, '../bridge/bugs.ts') }
+        : null,
     );
     // And makes the films: bridge/clip.ts in place of a browser's encoder.
     b.onResolve({ filter: /[\\/]clipEncoder$/ }, ({ importer }) =>
@@ -84,7 +86,7 @@ const drawnByUnity = {
 const number = rules(root, buildSync);
 for (const [from, to, ...plugins] of [
   ['net', 'coop'],
-  ['game', 'game', thePage(), drawnByUnity, display, said],
+  ['game', 'game', thePage(), drawnByUnity, display, controls, said],
   ['sideWork', 'side'],
 ])
   await build({

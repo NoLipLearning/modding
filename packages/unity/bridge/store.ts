@@ -38,6 +38,13 @@ function memory(): Host {
 }
 const host = (g.hosts as { store?: Host } | undefined)?.store ?? memory();
 
+/** With the menus in C# (`--native-menus`) the save and the settings are theirs alone (Front/Keep): nothing here may write over them. */
+const theirs = (name: string): boolean => {
+  if (!(g.hosts as { menus?: object } | undefined)?.menus) return false;
+  if (name !== 'ci-settings-v1' && !name.startsWith('ci-save-')) return false;
+  console.error(new Error(`the script wanted to write ${name}, which the menus in C# keep`));
+  return true;
+};
 /** What the names in `sessionStorage` start with, so that the two stay apart. */
 const SEAT = 'session.';
 /** One of the browser's two stores. */
@@ -48,9 +55,9 @@ function storage(first: string): Storage {
       .map((n) => n.slice(first.length));
   return {
     getItem: (name) => host.Get(first + name) ?? null,
-    setItem: (name, text) => host.Set(first + name, String(text)),
-    removeItem: (name) => host.Remove(first + name),
-    clear: () => names().forEach((n) => host.Remove(first + n)),
+    setItem: (name, text) => void (theirs(first + name) || host.Set(first + name, String(text))),
+    removeItem: (name) => void (theirs(first + name) || host.Remove(first + name)),
+    clear: () => names().forEach((n) => theirs(first + n) || host.Remove(first + n)),
     key: (i) => names()[i] ?? null,
     get length() {
       return names().length;

@@ -31,6 +31,18 @@ namespace PaidLeave
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("display", new Front.PlayDisplay(sheet.Take, menus.Below));
         }
 
+        /// While the page is C# (`--native-menus`): whatever draws the display does it by way of `DisplayUnder`, which knows when it goes
+        /// under the page. `native`: C# draws it (`--native-hud`).
+        public DisplayUnder UnderPage(V8ScriptEngine js, bool native)
+        {
+            var under = new DisplayUnder(sheet);
+            var hosts = (ScriptObject)js.Global.GetProperty("hosts");
+            hosts.SetProperty("hud", under);
+            // The page takes it from `Below` by itself, so nothing is hung under it here.
+            if (native) hosts.SetProperty("display", new Front.PlayDisplay(under.Take, (id, orders, words, size) => { }));
+            return under;
+        }
+
         /// `wait`: for a film, where every picture has to have its own display. A game shows it one picture late.
         public void Show(bool wait = false)
         {
