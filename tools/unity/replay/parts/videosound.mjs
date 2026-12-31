@@ -10,14 +10,13 @@ import { sources } from '../../play/sources.mjs';
 import { CATALOG, CALLS, put, tape } from '../kit.mjs';
 import { fileURLToPath } from 'node:url';
 
-const lists = fileURLToPath(new URL('../../../../artifact/replay/sounds', import.meta.url));
+const lists = fileURLToPath(new globalThis.URL('../../../../artifact/replay/sounds', import.meta.url));
 sources(lists);
 writeLists(lists, () => true);
 
 /** What went to C# in this picture, and the same said to VideoSound. */
 let js = [];
 let cs = [];
-let hands = 0;
 const answers = { play: 2, pcm: 1, reaction: true, 'sfx.voice': true, tape: true, settled: true };
 globalThis.hosts = {
   audio: {
@@ -38,7 +37,14 @@ const both = (theirs, name, ...ours) => {
   return theirs();
 };
 
-for (const call of [...CALLS, 'data-center', 'real-drone-shoplifters', 'real-raccoon-flood', 'grill-incident', 'bar-fight'])
+for (const call of [
+  ...CALLS,
+  'data-center',
+  'real-drone-shoplifters',
+  'real-raccoon-flood',
+  'grill-incident',
+  'bar-fight',
+])
   for (const seed of [1, 7]) {
     const { rec } = tape(call, seed, { officers: seed === 7 ? 2 : 1 });
     const incident = CATALOG.incidents.find((x) => x.id === call);
@@ -69,7 +75,8 @@ for (const call of [...CALLS, 'data-center', 'real-drone-shoplifters', 'real-rac
     rec.frames.forEach((f, n) => {
       const inside = [];
       const at = { x: f.officer.pos.x, y: 1.5, z: f.officer.pos.z };
-      const one = (theirs, name, ...ours) => (film ? inside.push([theirs, name, ours]) : both(theirs, name, ...ours));
+      const one = (theirs, name, ...ours) =>
+        film ? inside.push([theirs, name, ours]) : both(theirs, name, ...ours);
       if (n === 500) {
         cs.push(['Tape', 8]);
         film = old.createClipTape(8);
@@ -98,18 +105,56 @@ for (const call of [...CALLS, 'data-center', 'real-drone-shoplifters', 'real-rac
           const voice = e.type === 'radio' ? 'dispatch' : e.type === 'cmd' ? 'officer' : 'driver';
           const slot = voice === 'driver' ? `${rec.incidentId}/driver` : undefined;
           one(() => void old.clipSoon(e.text, voice, slot, e), 'Fetch', e.text, voice, slot ?? null, ev);
-          one(() => {
-            const c = old.playClip(e.text, voice, 0.8, voice === 'officer' ? undefined : 0, e.rate ?? 1, voice === 'driver' ? at : undefined, 0.2, slot, undefined, e, 5);
-            c.level(0.3);
-            if (k % 3 === 0) c.stop();
-          }, 'Play', e.text, voice, 0.8, voice === 'officer' ? null : 0, e.rate ?? 1, voice === 'driver' ? p : null, 0.2, slot ?? null, ev, 5, k % 3 === 0);
+          one(
+            () => {
+              const c = old.playClip(
+                e.text,
+                voice,
+                0.8,
+                voice === 'officer' ? undefined : 0,
+                e.rate ?? 1,
+                voice === 'driver' ? at : undefined,
+                0.2,
+                slot,
+                undefined,
+                e,
+                5,
+              );
+              c.level(0.3);
+              if (k % 3 === 0) c.stop();
+            },
+            'Play',
+            e.text,
+            voice,
+            0.8,
+            voice === 'officer' ? null : 0,
+            e.rate ?? 1,
+            voice === 'driver' ? p : null,
+            0.2,
+            slot ?? null,
+            ev,
+            5,
+            k % 3 === 0,
+          );
         }
       }
       one(() => old.raccoonChatter(f.critters, f.t, f.officer.pos), 'Chatter', 'f');
       one(() => swarm.update(f, at), 'Swarm', 'f', vec(at));
-      one(() => old.setListener(at, { x: 0, y: 0, z: -1 }, { x: 0, y: 1, z: 0 }), 'Listener', vec(at), [0, 0, -1], [0, 1, 0]);
+      one(
+        () => old.setListener(at, { x: 0, y: 0, z: -1 }, { x: 0, y: 1, z: 0 }),
+        'Listener',
+        vec(at),
+        [0, 0, -1],
+        [0, 1, 0],
+      );
       const dark = n % 400 > 380;
-      one(() => music.update(dark ? undefined : musicPiece(level.props), f.pieces, at), 'Music', dark ? null : 'speaker', 'f', vec(at));
+      one(
+        () => music.update(dark ? undefined : musicPiece(level.props), f.pieces, at),
+        'Music',
+        dark ? null : 'speaker',
+        'f',
+        vec(at),
+      );
       one(() => old.carSounds(f, dark), 'Cars', 'f', dark);
       if (!dark) {
         one(() => pieces.update(level.props, f.pieces, f.t), 'Pieces', 'call', 'f');
