@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Who and what is shown in a call (Core/Views.cs) and all it stands on, compiled the way Unity does: C# 9 against netstandard2.1. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>PaidLeave.Views</AssemblyName>
+    <NoWarn>CS0649;CS0169;CS0414</NoWarn>
+    <Scripts>../../../packages/unity/Assets/Scripts</Scripts>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Scripts)/People/**/*.cs;$(Scripts)/Views/**/*.cs;$(Scripts)/Items/**/*.cs;$(Scripts)/Town/**/*.cs;$(Scripts)/Three/**/*.cs;$(Scripts)/Sculpt/**/*.cs;$(Scripts)/Shapes/**/*.cs;$(Scripts)/Animals/**/*.cs;$(Scripts)/Cars/**/*.cs;$(Scripts)/Flecks/**/*.cs;$(Scripts)/Side/*.cs;$(Scripts)/HitSurfaces.cs;$(Scripts)/PelletTrails.cs;$(Scripts)/WaterGrid.cs;$(Scripts)/Core/SceneList.cs;$(Scripts)/Core/Views*.cs" Exclude="$(Scripts)/**/*Unity.cs;$(Scripts)/**/*Host.cs" />
+    <ProjectReference Include="../rules-check/Rules.csproj" />
+    <!-- The video, the sounds and the page. -->
+    <ProjectReference Include="../replay/lib/Lib.csproj" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+</Project>
