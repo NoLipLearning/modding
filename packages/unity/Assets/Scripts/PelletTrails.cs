@@ -42,6 +42,8 @@ namespace PaidLeave
         public readonly float[] Matrices = new float[Capacity*16];
         int next;
         public PelletTrails() => Reset();
+        /// Streaks in the air.
+        public int InAir { get { var n = 0; foreach (var k in pool) if (k.On) n++; return n; } }
 
         public void Reset()
         {

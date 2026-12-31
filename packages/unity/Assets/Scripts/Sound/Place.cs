@@ -3,7 +3,7 @@ using System;
 namespace PaidLeave
 {
     /// Puts a sound somewhere in the world: how loud from there, and from which side it comes to the ears.
-    public sealed class Place : Part
+    public sealed class SoundPlace : Part
     {
         const int Taps = Heads.Taps, Size = Taps * 2, Bins = Heads.Bins, Line = 256, Fade = 2048;
         /// Chromium's own measurements of a head, once they are ready (`Heads`).
@@ -11,7 +11,7 @@ namespace PaidLeave
         int model;
         double near = 1, roll = 1, far = 10000;
 
-        public Place(Mixer m) : base(m)
+        public SoundPlace(Mixer m) : base(m)
         {
             Knobs = new[] { new Knob(m, 0), new Knob(m, 0), new Knob(m, 0) };
             Wide = 2;

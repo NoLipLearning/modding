@@ -2,6 +2,15 @@
 
 [December 31 handoff for Claude](csharp-handoff-dec31.md) · CI failures, PR stack and Unity review steps.
 
+### A1, A2, A5 · connected to the live picture (Claude, December 31)
+
+On `claude/project-thread-ev4um2`. **Needs Unity check**: nothing of this has run in Unity yet. Switches back: `--old-water`, `--old-hits`, `--old-fireFX`, and `--old-calls` for the short way into C#. How it works: [unity-flecks.md](unity-flecks.md).
+
+- Eleven scenes compared number by number in ClearScript (`node tools/unity/effects/check.mjs`): ten the same to the last digit or within 0.004 mm, running flames within 0.015 mm.
+- Five real calls (eight plays) with old and new: same state hash, and the same sum over everything handed over to be drawn (every tenth picture). These calls have no fire crew, so foam, hoses and running fire are only covered by the scenes.
+- The digests in `port-tests/hits.mjs` and `water.mjs` moved because the hooks were added to those files; `reference/typescript` is unchanged.
+- Still TypeScript on purpose: who a pellet hits (`pellets.ts`), pictures of bullet holes (`impactArt.ts`, `impacts.ts`), exactly where a round meets a building, scorch marks and the materials' own shader text.
+
 ### M1 · measurement tool
 
 [Busy-call capture instructions](../tools/unity/m1/README.md). The 600-frame ClearScript WaterGrid smoke test passed. Needs Unity check. Waiting for a busy-call report before investigating walker speed or ranking Stage 4. No file status changes.
@@ -74,7 +83,7 @@ Of **765 files**, **706 still need work or verification**. This includes 111 wit
 | `packages/director` | 11 | 10 | 0 | 0 | 0 | 0 | 1 |
 | `packages/client` | 444 | 325 | 67 | 0 | 0 | 9 | 43 |
 | `packages/unity/bridge` | 47 | 8 | 22 | 0 | 0 | 7 | 10 |
-| **Total** | 765 | 574 | 111 | 0 | 0 | 21 | 59 |
+| **Total** | 765 | 567 | 118 | 0 | 0 | 21 | 59 |
 
 ## Job map
 
@@ -82,11 +91,11 @@ Each file has one primary job for counting. A11–A14 cover additional client wo
 
 | Job | Main work | Files | New | Partial | Match | Default | Hold | Skip |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A1 | Water, hose cuts and lens drops | 6 | 1 | 4 | 0 | 0 | 1 | 0 |
-| A2 | Bullet strikes, debris, cloth, dents and glass | 12 | 3 | 8 | 0 | 0 | 1 | 0 |
+| A1 | Water, hose cuts and lens drops | 6 | 0 | 5 | 0 | 0 | 1 | 0 |
+| A2 | Bullet strikes, debris, cloth, dents and glass | 12 | 1 | 10 | 0 | 0 | 1 | 0 |
 | A3 | Town ambience and listener hookup | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
 | A4 | Other sound, music, voices and lip tracks | 38 | 35 | 1 | 0 | 0 | 0 | 2 |
-| A5 | Fire, smoke and haze | 12 | 5 | 3 | 0 | 0 | 4 | 0 |
+| A5 | Fire, smoke and haze | 12 | 1 | 7 | 0 | 0 | 4 | 0 |
 | A6 | People, motion, clothing, equipment, wounds and blood | 110 | 81 | 24 | 0 | 0 | 5 | 0 |
 | A7 | World, buildings, lighting, vehicles and props | 96 | 86 | 6 | 0 | 0 | 4 | 0 |
 | A8 | HUD, menus, input, settings, save import and storage | 73 | 67 | 5 | 0 | 0 | 0 | 1 |
@@ -684,7 +693,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `civicKit.ts` | A7 | not started |  |
 | `civilianTrim.ts` | A6 | not started |  |
 | `clods.ts` | A7 | not started |  |
-| `clothHoles.ts` | A2 | partly done | HitSurfaces.cs rest-space slots. Ray hits and shader remain |
+| `clothHoles.ts` | A2 | partly done | HitHost.cs finds the holes, connected. Material text remains. Needs Unity check |
 | `courtKit.ts` | A7 | not started |  |
 | `crashFx.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
 | `crashKit.ts` | A7 | not started |  |
@@ -692,7 +701,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `dashStuff.ts` | A7 | not started |  |
 | `dataCenterPlace.ts` | A7 | not started |  |
 | `dayLook.ts` | A7 | not started |  |
-| `dents.ts` | A2 | partly done | HitSurfaces.cs ordinary vertices and Crumple.cs large panels |
+| `dents.ts` | A2 | partly done | HitHost.cs ordinary panels and Crumple.cs large ones, connected. Needs Unity check |
 | `diaperKit.ts` | A6 | not started |  |
 | `dogCarry.ts` | A12 | not started |  |
 | `dogDrool.ts` | A12 | not started |  |
@@ -700,7 +709,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `dogView.ts` | A12 | partly done | AnimalMotion.cs |
 | `donutKit.ts` | A7 | not started |  |
 | `doorOff.ts` | A7 | partly done | Job 1 · Doors.cs |
-| `dyeSmoke.ts` | A5 | not started |  |
+| `dyeSmoke.ts` | A5 | partly done | FireHost.cs, connected. Material remains. Needs Unity check |
 | `edgeKit.ts` | A7 | not started |  |
 | `elsewhere.ts` | A7 | not started | Hold shared work |
 | `expression.ts` | A6 | not started |  |
@@ -717,8 +726,8 @@ Join each directory heading and filename for the repository path. A blank note m
 | `fireEngine.ts` | A7 | not started | Hold shared work |
 | `fireEngineShape.ts` | A7 | not started | Hold shared work |
 | `fireKit.ts` | A7 | not started |  |
-| `fireTrail.ts` | A5 | not started |  |
-| `fireWaysView.ts` | A5 | not started |  |
+| `fireTrail.ts` | A5 | partly done | Billows.cs flames, connected. Black line remains. Needs Unity check |
+| `fireWaysView.ts` | A5 | partly done | FireHost.cs and Billows.cs, connected. Models remain. Needs Unity check |
 | `flames.ts` | A5 | partly done | Billows.cs. Hold shared host |
 | `fleetDrone.ts` | A14 | partly done | Job 1 · Drones.cs |
 | `flop.ts` | A12 | partly done | AnimalMotion.cs |
@@ -752,21 +761,21 @@ Join each directory heading and filename for the repository path. A blank note m
 | `heldNozzle.ts` | A6 | not started |  |
 | `hillFeet.ts` | A6 | partly done | Stride.cs |
 | `hillPlace.ts` | A7 | not started |  |
-| `hitStars.ts` | A2 | not started |  |
+| `hitStars.ts` | A2 | partly done | HitHost.cs, connected. Mesh remains. Needs Unity check |
 | `holds.ts` | A6 | partly done | Grip.cs |
 | `homeKit.ts` | A7 | not started |  |
 | `houseKit.ts` | A7 | not started |  |
 | `humanDetail.ts` | A6 | not started |  |
 | `humanView.ts` | A6 | partly done | Falls.cs |
 | `impactArt.ts` | A2 | not started |  |
-| `impactBounds.ts` | A2 | not started |  |
+| `impactBounds.ts` | A2 | partly done | HitHost.cs boxes, connected. The exact hit remains. Needs Unity check |
 | `impacts.ts` | A2 | partly done | Flecks.cs handles debris. Hold shared host |
 | `interiorClutter.ts` | A7 | not started |  |
 | `interiorView.ts` | A7 | not started |  |
 | `itemModels.ts` | A6 | not started |  |
 | `jailKit.ts` | A7 | not started |  |
 | `k9Motion.ts` | A12 | partly done | AnimalMotion.cs |
-| `lensDrops.ts` | A1 | partly done | LensDrops.cs seeded slots and age |
+| `lensDrops.ts` | A1 | partly done | LensDrops.cs, connected. Needs Unity check |
 | `levelView.ts` | A7 | partly done | Job 1 · Doors.cs |
 | `libraryPlace.ts` | A7 | not started |  |
 | `life.ts` | A6 | partly done | Stride.cs, Balance.cs and Tasers.cs |
@@ -791,7 +800,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `paperwork.ts` | A6 | not started |  |
 | `parkKit.ts` | A7 | not started |  |
 | `partKit.ts` | A7 | not started |  |
-| `pelletStreaks.ts` | A2 | partly done | PelletTrails.cs instance matrices |
+| `pelletStreaks.ts` | A2 | partly done | PelletTrails.cs, connected. Needs Unity check |
 | `pellets.ts` | A2 | partly done | Pellet suspect selection. Event fan-out remains |
 | `personHands.ts` | A6 | not started |  |
 | `plazaKit.ts` | A7 | not started |  |
@@ -826,7 +835,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `skirt.ts` | A6 | not started |  |
 | `sky.ts` | A7 | not started |  |
 | `slumpKit.ts` | A6 | not started |  |
-| `smokeEye.ts` | A5 | not started |  |
+| `smokeEye.ts` | A5 | partly done | FireHost.cs, connected. Needs Unity check |
 | `smokePuffs.ts` | A5 | partly done | SmallEffects.cs |
 | `smokes.ts` | A5 | not started |  |
 | `spareLamps.ts` | A7 | not started |  |
@@ -866,7 +875,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `visualAudit.ts` | A13 | not needed | Reference pose inspection tool |
 | `wallShape.ts` | A7 | not started |  |
 | `warmKit.ts` | A7 | not started |  |
-| `waterCuts.ts` | A1 | not started |  |
+| `waterCuts.ts` | A1 | partly done | FireHost.cs, connected. Needs Unity check |
 | `weaponModels.ts` | A6 | not started |  |
 | `wheels.ts` | A7 | Claude Code owns it | Wheel work |
 | `workTrucks.ts` | A7 | not started |  |
@@ -901,8 +910,8 @@ Join each directory heading and filename for the repository path. A blank note m
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
 | `waterDrops.ts` | A1 | partly done | Billows.cs water step. Hold shared host |
-| `waterGrid.ts` | A1 | partly done | WaterGrid.cs flow buffers |
-| `waterSurface.ts` | A1 | partly done | WaterSurface.cs geometry and depth texture data |
+| `waterGrid.ts` | A1 | partly done | WaterGrid.cs, connected. Pouring in remains. Needs Unity check |
+| `waterSurface.ts` | A1 | partly done | WaterSurface.cs drawn by WaterUnity.cs, connected. Needs Unity check |
 
 ### `packages/client/src/ui` · 36
 

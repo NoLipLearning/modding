@@ -14,6 +14,7 @@ import { tug, tugged } from './tug';
 import { startFaces } from './faceMotion';
 import { apart, bodies, strewn } from './limp';
 import { springs } from './cars';
+import { vehicles } from './vehicles';
 import { flecks } from './flecks';
 import { hands, ring, screen } from './web';
 import { answers } from './line';
@@ -81,6 +82,7 @@ const door = {
   begin(): void {
     void startSentry();
     flecks();
+    vehicles();
     app = createApp(screen as unknown as HTMLCanvasElement);
     bodies(() => app.host.world());
     springs(() => app.host.world());
@@ -170,7 +172,9 @@ const door = {
   },
   keysAway: () => hands.key('Tab', true),
   press(json: string): void {
-    const { line, ...rest } = JSON.parse(json) as Partial<PlayerInput> & { line?: Parameters<typeof isAsk>[0] };
+    const { line, ...rest } = JSON.parse(json) as Partial<PlayerInput> & {
+      line?: Parameters<typeof isAsk>[0];
+    };
     pressed = { ...emptyInput(app.host.world()!), ...rest };
     if (line && isAsk(line)) pressed.ask = line.slice(4);
     else if (line) pressed.command = line;

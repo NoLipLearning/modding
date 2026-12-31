@@ -107,7 +107,7 @@ namespace PaidLeave
                 case 3: return new Record(this);
                 case 4: return new Tone(this);
                 case 5: return new Filter(this);
-                case 6: return new Place(this);
+                case 6: return new SoundPlace(this);
                 case 7: return new Shaper(this);
                 case 8: return new Squeeze(this);
                 case 9: return new Room(this);
@@ -147,7 +147,7 @@ namespace PaidLeave
                     case 24: { var k = on.Knobs[(int)o[i++]]; i++; var t = o[i++]; var s = o[i++]; var n = (int)o[i++]; k.Follow(Some(o, ref i, n), t, s); break; }
                     case 25: on.Knobs[(int)o[i++]].Cancel(o[i++]); break;
                     case 31: ((Line)on).Wire = Wire((int)o[i++]); break;
-                    case 30: ((Place)on).Put((int)o[i++], o[i++]); break;
+                    case 30: ((SoundPlace)on).Put((int)o[i++], o[i++]); break;
                     default: throw new ArgumentException("no order " + what);
                 }
             }

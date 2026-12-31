@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { SimEvent } from '@ci/shared';
+import { hitPass } from './hitPass';
 
 /**
  * A shotgun's pellets on their way (Eric, Dec 26: "is there spread on the shotgun"). There always was; nothing
@@ -37,6 +38,7 @@ export function createPelletStreaks(scene: THREE.Scene): PelletStreaks {
   mesh.castShadow = false;
   for (let i = 0; i < CAP; i++) mesh.setMatrixAt(i, NONE);
   scene.add(mesh);
+  if (hitPass) return inUnity(hitPass, mesh);
   type Streak = { from: THREE.Vector3; dir: THREE.Vector3; end: number; at: number; on: boolean };
   const pool: Streak[] = Array.from({ length: CAP }, () => ({
     from: new THREE.Vector3(),
@@ -104,5 +106,39 @@ export function createPelletStreaks(scene: THREE.Scene): PelletStreaks {
       mesh.instanceMatrix.needsUpdate = true;
     },
     count: () => pool.filter((k) => k.on).length,
+  };
+}
+
+/** The Unity version works them out in C# (PelletTrails.cs), into the same matrices. */
+function inUnity(pass: NonNullable<typeof hitPass>, mesh: THREE.InstancedMesh): PelletStreaks {
+  const a = pass.data;
+  const to = mesh.instanceMatrix.array;
+  const mine = pass.run(4, 0, 1)[0]!;
+  let up = 0;
+  const ask = (op: number, given: number) => {
+    a[0] = mine;
+    pass.run(op, given, 1 + CAP * 16);
+    up = a[0]!;
+    for (let i = 0; i < to.length; i++) to[i] = a[i + 1]!;
+    mesh.instanceMatrix.needsUpdate = true;
+  };
+  return {
+    shot(e) {
+      if (e.type !== 'shot' || !e.pellets?.length) return;
+      a.set([e.from.x, e.from.y, e.from.z, 1 + e.pellets.length], 1);
+      let n = 5;
+      for (const { dir, hit } of [{ dir: e.dir, hit: e.hit }, ...e.pellets]) {
+        const p = hit && 'p' in hit ? hit.p : null;
+        for (const v of [dir.x, dir.y, dir.z, p ? 1 : 0, p?.x ?? 0, p?.y ?? 0, p?.z ?? 0]) a[n++] = v;
+      }
+      ask(5, n);
+    },
+    update(dt) {
+      if (!up) return;
+      a[1] = dt;
+      ask(6, 2);
+    },
+    reset: () => ask(7, 1),
+    count: () => up,
   };
 }

@@ -9,6 +9,7 @@
   let start = -1;
   let begun = -1;
   let mark = -1;
+  let hash = false;
   globalThis.story = (now) => {
     if (start < 0) {
       host().start({
@@ -39,13 +40,16 @@
     }
     const since = begun < 0 ? -1 : now - begun;
     game.test.press({
-      yaw: bang ? 0.35 : Math.atan2(-(d.pos.x - o.pos.x), -(d.pos.z - o.pos.z)),
+      yaw: bang ? -0.15 : Math.atan2(-(d.pos.x - o.pos.x), -(d.pos.z - o.pos.z)),
       pitch: bang ? 0.2 : -0.1,
       // One shot, and three close together: he gets used to it.
       fire: bang && [0, 2, 2.4, 2.8].some((s) => since >= s && since < s + 0.1),
       interact: how.win !== false && w().grab?.phase === 'struggle' && now % 0.26 < 0.1,
     });
-    if (since > 5) return 'done';
+    if (since > 5) {
+      hash = !hash;
+      return hash ? `HASH ${game.hash()}` : 'done';
+    }
     const m = Math.floor(t * 4);
     if (m === mark) return '';
     mark = m;

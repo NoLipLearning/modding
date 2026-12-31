@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { hitPass, hits as host } from './hitPass';
 
 // Only inspect runs of triangles that overlap the short impact segment.
 // Hold bounds weakly so unloading the building releases its index.
@@ -11,8 +12,15 @@ const ranges = new WeakMap<
     pv: number;
     iv: number | undefined;
     boxes: THREE.Box3[];
+    /** In the Unity version C# has the boxes (HitHost.cs), under this number. */
+    id: number;
   }
 >();
+const gone = host && new FinalizationRegistry<number>((id) => host!.Forget(id));
+/** The most runs C# hands back. */
+const RUNS = 32;
+const listed = (a: ArrayLike<number> | undefined) =>
+  !a || a instanceof Uint16Array || a instanceof Uint32Array;
 const inv = new THREE.Matrix4(),
   a = new THREE.Vector3(),
   b = new THREE.Vector3(),
@@ -60,18 +68,38 @@ function cast(m: THREE.Mesh, ray: THREE.Raycaster, out: THREE.Intersection[]) {
     if (g.boundingSphere && !segment.intersectsSphere(g.boundingSphere)) return;
     if (g.boundingBox && !segment.intersectsBox(g.boundingBox)) return;
     const boxes: THREE.Box3[] = [];
-    for (let start = 0; start < n; start += STEP) {
+    const id =
+      host && pos.array instanceof Float32Array && pos.itemSize === 3 && listed(idx?.array)
+        ? host.Boxes(pos.array, (idx?.array as Uint16Array | undefined) ?? null)
+        : 0;
+    for (let start = 0; !id && start < n; start += STEP) {
       const box = new THREE.Box3(),
         end = Math.min(n, start + STEP);
       for (let i = start; i < end; i++) box.expandByPoint(v.fromBufferAttribute(pos, idx ? idx.getX(i) : i));
       boxes.push(box);
     }
-    entry = { pos, index: idx, pv: pos.version, iv: idx?.version, boxes };
+    entry = { pos, index: idx, pv: pos.version, iv: idx?.version, boxes, id };
     ranges.set(g, entry);
+    if (id) gone!.register(entry, id);
   }
   // Preserve pane indices, original hit ordering and shared geometry.
   const saved = g.drawRange;
   try {
+    if (entry.id) {
+      const d = hitPass!.data;
+      const { min, max } = segment;
+      [d[0], d[1], d[2], d[3], d[4], d[5], d[6]] = [entry.id, min.x, min.y, min.z, max.x, max.y, max.z];
+      const many = hitPass!.run(9, 7, 1 + RUNS * 2)[0]!;
+      // More than it hands back never happens with a segment this short; then all of it is looked at.
+      if (many > RUNS) return void m.raycast(ray, out);
+      const ways = d.slice(1, 1 + many * 2);
+      for (let i = 0; i < ways.length; i += 2) {
+        const start = ways[i]! * STEP;
+        g.drawRange = { start, count: Math.min(n, ways[i + 1]! * STEP) - start };
+        m.raycast(ray, out);
+      }
+      return;
+    }
     const boxes = entry.boxes;
     for (let i = 0; i < boxes.length;) {
       if (!segment.intersectsBox(boxes[i]!)) {

@@ -1,5 +1,6 @@
 import { jetAt, type Frame } from '@ci/sim';
 import { HOSE_MEN } from './fireCrewKit';
+import { firePass } from './firePass';
 
 /**
  * Where a hose's water goes through things: every stream as a few straight lengths, and the wide place
@@ -15,8 +16,19 @@ const STREAM_R = 0.55;
 const SPLASH_R = 1;
 
 export function cutsOf(f: Frame | null | undefined): Cut[] {
-  return (f?.fireCrew?.jets ?? [])
-    .filter((j) => HOSE_MEN.includes(j.man) || j.man >= 20)
+  const jets = (f?.fireCrew?.jets ?? []).filter((j) => HOSE_MEN.includes(j.man) || j.man >= 20);
+  if (!jets.length) return [];
+  if (firePass) {
+    const a = firePass.data;
+    a[0] = jets.length;
+    jets.forEach((j, i) => a.set([j.x, j.y, j.z, j.vx, j.vy, j.vz, j.t], 1 + i * 7));
+    firePass.run(2, 1 + jets.length * 7, 1 + MAX_CUTS * 7);
+    return Array.from({ length: a[0]! }, (_, i) => {
+      const o = 1 + i * 7;
+      return { ax: a[o]!, ay: a[o + 1]!, az: a[o + 2]!, bx: a[o + 3]!, by: a[o + 4]!, bz: a[o + 5]!, r: a[o + 6]! }; // prettier-ignore
+    });
+  }
+  return jets
     .flatMap((j) => {
       const p = Array.from({ length: PIECES + 1 }, (_, k) => jetAt(j, (j.t * k) / PIECES));
       const end = p[PIECES]!;
