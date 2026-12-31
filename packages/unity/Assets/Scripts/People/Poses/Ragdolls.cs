@@ -1,0 +1,1049 @@
+// From packages/unity/bridge/limp.ts
+using System;
+using System.Collections.Generic;
+using PaidLeave.Sim;
+using PaidLeave.Three;
+using Skeleton = PaidLeave.Sim.Skeleton;
+
+namespace PaidLeave.People
+{
+    /// Unity's physics as the bodies use it (Scripts/Limp.cs; LimpPhysics.cs is the Unity side).
+    public interface ILimpPhysics
+    {
+        /// A new place: the boxes that stand fast there (six numbers each: middle, half sizes).
+        void Room(float[] boxes, double ground);
+        /// A thing that can be knocked about: `[x, y, z, half x, half y, half z, turn, weight]`. Heavy ones spring back.
+        void Thing(int id, float[] about, bool stays);
+        void Again();
+        void Fall(int who, float[] now, float[] was, double dt, int part, double x, double z);
+        /// Hit by a car: his last two ticks in the rules' own hands.
+        void Throw(int who, float[] now, float[] was, double dt);
+        /// What a car is like from the side (see `CarSolid`), and then where they all are at the end of a tick.
+        void Shape(int id, float[] line, double low, double high);
+        void Cars(float[] at);
+        void Gun(int who, float[] from, float[] to, double turn);
+        void Hit(int who, double x, double y, double z, double dx, double dy, double dz);
+        /// Where the rules have him; `hold` is how hard Unity's body goes after it (0 to 1).
+        void Want(int who, float[] at, double hold);
+        /// From here on he lies as `Want` says, to the millimetre, and only pushes things out of his way.
+        void Follow(int who);
+        void Free(int who);
+        /// One tick of the rules.
+        void Step();
+        /// Puts a thing down somewhere else: x, y, z and its turn.
+        void Put(int id, double x, double y, double z, double qx, double qy, double qz, double qw);
+        /// Writes into `to`; leaves it alone for somebody there is no body for.
+        void Body(int who, float[] to);
+        /// Place and turn of the gun (7 numbers), then of every thing.
+        void Things(float[] to);
+    }
+
+    /// Where and how one part of a model goes in (the options of `Batch.add` in render/batch.ts). `frame`: x, y, z, ry.
+    public struct BatchPlace
+    {
+        public double ry, rx, rz;
+        public (double x, double y, double z, double ry)? frame;
+        public bool small;
+        public BufferGeometry far;
+    }
+
+    /// The part of render/batch.ts the furniture needs.
+    public interface IBatch
+    {
+        void Add(Material mat, BufferGeometry geo, double x, double y, double z, BatchPlace o = default);
+        /// `least`: how many triangles of plain colour it takes before they are cut into map tiles.
+        void Flush(Object3D root, bool cast, double least = 20_000);
+    }
+
+    public sealed class CoopMate
+    {
+        public string id;
+        public double seat;
+    }
+
+    /// In co-op: my seat on the call, everybody's (-1: not on it), and how to tell one of them something.
+    public sealed class CoopRoom
+    {
+        public double me;
+        public IReadOnlyList<CoopMate> all;
+        public Action<string, Told> tell;
+    }
+
+    /// Where the first seat has things at rest. `at`: the thing's number and then its seven numbers.
+    public sealed class Told
+    {
+        public string limp;
+        public double seat, t;
+        public List<List<double>> at;
+    }
+
+    /// The dropped gun in this picture.
+    public sealed class FlungGun
+    {
+        public readonly Vector3 p = new Vector3();
+        public readonly Quaternion q = new Quaternion();
+    }
+
+    /// For the checks (`apart` in limp.ts).
+    public sealed class ApartResult
+    {
+        public double hips, worst;
+        public double[] each;
+        public Clip unity, rules;
+    }
+
+    /// For the checks (`strewn` in limp.ts).
+    public sealed class StrewnResult
+    {
+        public double t;
+        public double[] bodies, things;
+    }
+
+    /// Unity's own physics for a suspect shot in the leg: his body, the gun he lets go of, and what stands on the tables; and for
+    /// anybody at all who is hit by a car, with the cars he can land on. For the eye only. The rules go on moving their own body,
+    /// which is the one that gets hit, cuffed and carried; Unity's starts as he stood when the round landed and is drawn towards
+    /// the rules' one. Its clock is the rules' own, tick by tick, and it is fed nothing but what the rules recorded, so every copy
+    /// of a co-op call sees the same fall however fast its pictures come. A Mac and a PC may still round differently: the gun and
+    /// the body end where the rules have them, and where a mug came to rest the player in the first seat tells the others (`Tell`).
+    /// Without a host everything is as the rules have it.
+    public sealed class Ragdolls
+    {
+        /// Only this long after the round can a fall still be picked up; after that the rules' body is on show already.
+        const double FRESH = 0.25;
+        /// Handing the body back takes this long (s).
+        const double BACK = 0.35;
+        /// The fall is Unity's. Between these two (s after the round) it goes over into the rules' body, and from then on he is
+        /// where a round, a hand or a pair of cuffs finds him.
+        const double LED = 1;
+        const double LIES = 1.8;
+        /// Hit by a car, the same two: he is on his way for longer.
+        const double LANDED = 1.2;
+        const double STILL = 2;
+        /// After a fall things may still roll about.
+        const double SETTLE = 12;
+
+        /// `home`: where it stands in a new call. `half`: of a table, for the checks.
+        sealed class Knock
+        {
+            public Group group;
+            public Matrix4 rest;
+            public Vector3 home, half;
+            public double size;
+            public Still still;
+        }
+
+        sealed class Down
+        {
+            public double at;
+            /// Hit by a car: who it is (see `LimpOf`), and the walls he can end up against.
+            public string thrown;
+            public List<ClipSolid> walls;
+            /// `out`, `was`: the last two ticks of Unity's body; `end`, `ends`: of the rules' one, out of what it was in (`Freed`).
+            public float[] @out, was, end, ends;
+            /// `lean`: how much of the rules' body is in the picture (0 to 1).
+            public double back, lean;
+        }
+
+        readonly Func<World> world;
+        readonly ILimpPhysics host;
+        readonly Func<IBatch> batch;
+        /// Unity also has the falls of people who were not shot (`hosts.falls`).
+        readonly bool otherFalls;
+        readonly Func<CoopRoom> room;
+
+        List<Knock> things = new List<Knock>();
+        string level;
+        World call;
+        /// The last tick that went to Unity, and the one before: a picture is somewhere in between.
+        double at = -1;
+        const double TICKS = 30;
+        double before = -1;
+        double until = -1;
+        double? gun;
+        int shots;
+        /// In the order they went down.
+        readonly List<(int i, Down b)> bodies_ = new List<(int, Down)>();
+        readonly Dictionary<int, double> given = new Dictionary<int, double>();
+
+        static readonly List<string> TABLES = new List<string> { "table", "coffeeTable" };
+        /// Weight (kg) of a thing, by how much room it takes: a mug is some 300 g, a laptop a kilo and a half.
+        static double Heavy(Vector3 s) => Math.Min(2, Math.Max(0.15, s.x * s.y * s.z * 900));
+
+        public Ragdolls(Func<World> world, ILimpPhysics host, Func<IBatch> batch, bool otherFalls, Func<CoopRoom> room = null)
+        {
+            this.world = world;
+            this.host = host;
+            this.batch = batch;
+            this.otherFalls = otherFalls;
+            this.room = room;
+        }
+
+        // ---- Furniture and mugs ----
+
+        /// Furniture and mugs that nobody has touched yet, some rooms' worth in one model, as the browser has them: hundreds of
+        /// single mugs across a town cost two milliseconds in every picture. The first one that moves breaks its model up into the
+        /// single things.
+        sealed class Still
+        {
+            public IBatch batch;
+            public Group group;
+            public bool broken;
+        }
+
+        const double CELL = 20;
+        readonly Dictionary<string, Still> open = new Dictionary<string, Still>();
+        readonly List<Still> opened = new List<Still>();
+        /// What the browser leaves until the whole room has been handed over, in the order it was asked for.
+        readonly Queue<Action> later = new Queue<Action>();
+
+        /// The room is all in: makes the models. Every ask for a picture does it too, so only a caller that draws before that needs it.
+        public void Built()
+        {
+            while (later.Count > 0) later.Dequeue()();
+        }
+
+        Still StillAt(Object3D root, double x, double z)
+        {
+            var key = $"{root.id} {Math.Floor(x / CELL)} {Math.Floor(z / CELL)}";
+            if (!open.TryGetValue(key, out var c))
+            {
+                c = new Still { batch = batch(), group = new Group() };
+                root.Add(c.group);
+                // What it is made of comes right after this call; by the first picture it is all in.
+                if (open.Count == 0)
+                    later.Enqueue(() =>
+                    {
+                        foreach (var s in opened) s.batch.Flush(s.group, true, double.PositiveInfinity);
+                        open.Clear();
+                        opened.Clear();
+                    });
+                open[key] = c;
+                opened.Add(c);
+            }
+            return c;
+        }
+
+        /// Breaks up the models of whatever is no longer where it stood.
+        void Stir()
+        {
+            for (var i = 0; i < things.Count; i++)
+            {
+                var x = things[i];
+                if (x.still.broken) continue;
+                var o = 7 + i * 7;
+                for (var k = 0; k < 7; k++)
+                    if (Math.Abs((double)where[o + k] - stood[o + k]) > 0.0005)
+                    {
+                        Show(x.still, true);
+                        break;
+                    }
+            }
+        }
+
+        void Show(Still c, bool broken)
+        {
+            c.broken = broken;
+            c.group.visible = !broken;
+            foreach (var x in things)
+                if (x.still == c)
+                {
+                    x.group.visible = broken;
+                    if (broken && x.group.parent == null) c.group.parent?.Add(x.group);
+                }
+        }
+
+        sealed class LooseBatch : IBatch
+        {
+            readonly Ragdolls all;
+            readonly Object3D root;
+            public LooseBatch(Ragdolls all, Object3D root) { this.all = all; this.root = root; }
+
+            public void Add(Material mat, BufferGeometry geo, double x, double y, double z, BatchPlace o = default)
+            {
+                var one = all.batch();
+                one.Add(mat, geo, x, y, z, o);
+                var g = new Group();
+                one.Flush(g, true);
+                root.Add(g);
+                var b = new Box3().SetFromObject(g);
+                var mid = b.GetCenter(new Vector3());
+                var c = all.StillAt(root, mid.x, mid.z);
+                c.batch.Add(mat, geo, x, y, z, o);
+                // It stood where the piece is, turned any way: the box round it, unturned, is near enough for a mug.
+                var ry = o.ry + (o.frame?.ry ?? 0);
+                geo.ComputeBoundingBox();
+                var size = geo.boundingBox.GetSize(new Vector3());
+                all.Hold(g, mid, size, ry, Heavy(size), false, c);
+            }
+
+            // Every part is a model of its own already.
+            public void Flush(Object3D to, bool cast, double least = 20_000) { }
+        }
+
+        sealed class WholeBatch : IBatch
+        {
+            readonly IBatch own;
+            readonly Still c;
+            public WholeBatch(IBatch own, Still c) { this.own = own; this.c = c; }
+
+            public void Add(Material mat, BufferGeometry geo, double x, double y, double z, BatchPlace o = default)
+            {
+                own.Add(mat, geo, x, y, z, o);
+                c.batch.Add(mat, geo, x, y, z, o);
+            }
+
+            public void Flush(Object3D root, bool cast, double least = 20_000) => own.Flush(root, cast, least);
+        }
+
+        readonly List<(Group group, double[] about, bool stays, Matrix4 rest, Still still)> pending =
+            new List<(Group, double[], bool, Matrix4, Still)>();
+
+        void Hold(Group group, Vector3 mid, Vector3 size, double ry, double kg, bool stays, Still c)
+        {
+            var rest = new Matrix4().MakeRotationY(ry).SetPosition(mid);
+            pending.Add((group, new[] { mid.x, mid.y, mid.z, size.x / 2, size.y / 2, size.z / 2, ry, kg }, stays, rest.Invert(), c));
+            // Out of the scene altogether: hundreds that are only hidden are still gone through in every picture.
+            group.RemoveFromParent();
+        }
+
+        /// A piece of furniture: what it is made of goes into the answer. Null: it can't be knocked.
+        public IBatch Piece(PaidLeave.Sim.Piece p, Object3D root)
+        {
+            if (host == null || !TABLES.Contains(p.furniture)) return null;
+            var g = new Group();
+            root.Add(g);
+            var s = SharedInterior.FURNITURE[p.furniture];
+            var c = StillAt(root, p.center.x, p.center.z);
+            var b = new WholeBatch(batch(), c);
+            // What it is made of comes right after this call; by the first picture it is all in.
+            later.Enqueue(() => b.Flush(g, true));
+            Hold(g, new Vector3(p.center.x, p.center.y, p.center.z), new Vector3(s.w, s.h, s.d), (p.turns ?? 0) * (Math.PI / 2), 18, true, c);
+            return b;
+        }
+
+        /// The small things standing on it.
+        public IBatch OnTop(PaidLeave.Sim.Piece p, Object3D root) =>
+            host != null && TABLES.Contains(p.furniture) ? new LooseBatch(this, root) : null;
+
+        // ---- Every picture ----
+
+        const double FAR = 175;
+        readonly Vector3 _eye = new Vector3();
+
+        /// Every picture, whoever is in it: a player who is run over does not see his own body, but his copy has to throw it all
+        /// the same, or what comes after it goes another way for him than for his friends. `fov`: the camera's, up and down, degrees.
+        public void Picture(TypesFrame f, Object3D camera, double fov)
+        {
+            Built();
+            var w = world();
+            if (host == null || !Live(w, f)) return;
+            Place(w);
+            On(w, f);
+            // A mug far away is less than three dots high: a town full of them costs time in every picture.
+            var far = FAR / Math.Tan(((fov / 2) * Math.PI) / 180);
+            camera.GetWorldPosition(_eye);
+            for (var i = 0; i < things.Count; i++)
+            {
+                var x = things[i];
+                if (x.half != null || !x.still.broken) continue;
+                var o = 7 + i * 7;
+                var reach = x.size * far;
+                x.group.visible = _eye.DistanceToSquared(_p.Set(where[o], where[o + 1], where[o + 2])) < reach * reach;
+            }
+        }
+
+        /// The place of this call, once: what stands fast, and what can be knocked.
+        void Place(World w)
+        {
+            var h = host;
+            if (w == call) return;
+            // Put right by the server in the middle of a call: the same call, so what lies about goes on lying there.
+            var same = call != null && Name(call) == Name(w) && Math.Abs(w.t - at) < 5;
+            call = w;
+            if (same)
+            {
+                shots = w.events.FindAll(e => e.t <= at + 1e-6).Count;
+                // Should the room have been built again for it, the same things lie in it.
+                for (var i = 0; i < pending.Count && i < things.Count; i++)
+                    (things[i].group, things[i].rest, things[i].still) = (pending[i].group, pending[i].rest, pending[i].still);
+                pending.Clear();
+                Stir();
+                laid = -1;
+                return;
+            }
+            at = before = until = rest = laid = heeded = -1;
+            gun = null;
+            said = null;
+            slide = null;
+            shots = w.events.Count;
+            bodies_.Clear();
+            given.Clear();
+            shapes.Clear();
+            if (w.level.id == level && pending.Count == 0)
+            {
+                h.Again();
+                Settle();
+                return;
+            }
+            level = w.level.id;
+            var boxes = new List<float>();
+            walls = new List<ClipSolid>();
+            foreach (var c in SharedInterior.LevelGeometry(w.level).colliders)
+            {
+                if (TABLES.Exists(t => c.tag == $"furniture:{t}")) continue;
+                walls.Add(Wall(c));
+                boxes.AddRange(new[] { (float)c.center.x, (float)c.center.y, (float)c.center.z, (float)c.half.x, (float)c.half.y, (float)c.half.z });
+            }
+            h.Room(boxes.ToArray(), 0);
+            things = new List<Knock>();
+            for (var i = 0; i < pending.Count; i++)
+            {
+                var (group, about, stays, inverse, still) = pending[i];
+                h.Thing(i, Floats(about), stays);
+                things.Add(new Knock
+                {
+                    group = group,
+                    rest = inverse,
+                    still = still,
+                    home = new Vector3().FromArray(about),
+                    size = Math.Max(about[3], Math.Max(about[4], about[5])) * 2,
+                    half = stays ? new Vector3().FromArray(about, 3) : null,
+                });
+            }
+            pending.Clear();
+            Settle();
+        }
+
+        static ClipSolid Wall(Box c) => new ClipSolid
+        {
+            p = new Vector3(c.center.x, c.center.y, c.center.z),
+            half = new Vector3(c.half.x, c.half.y, c.half.z),
+        };
+
+        /// Where everything stands in a new call.
+        float[] stood = new float[0];
+        List<ClipSolid> walls = new List<ClipSolid>();
+
+        /// All that he can be in, the tables as they stand now.
+        List<ClipSolid> Solids()
+        {
+            var all = new List<ClipSolid>(walls);
+            for (var i = 0; i < things.Count; i++)
+            {
+                var half = things[i].half;
+                if (half == null) continue;
+                var o = 10 + i * 7;
+                all.Add(new ClipSolid
+                {
+                    p = new Vector3(where[7 + i * 7], where[8 + i * 7], where[9 + i * 7]),
+                    q = new Quaternion(where[o], where[o + 1], where[o + 2], where[o + 3]),
+                    half = half,
+                });
+            }
+            return all;
+        }
+
+        void Settle()
+        {
+            Read();
+            stood = (float[])where.Clone();
+            where.CopyTo(whereWas, 0);
+            foreach (var x in things)
+                if (x.still.broken) Show(x.still, false);
+            Lay(0);
+            laid = -1;
+        }
+
+        /// Frames of a video of the call are older than the call itself: those show what the rules had.
+        static bool Live(World w, TypesFrame f) => w != null && w.frames.Count > 1 && f.t > w.t - 0.2;
+
+        readonly Matrix4 _m = new Matrix4();
+        readonly Vector3 _p = new Vector3();
+        readonly Quaternion _q = new Quaternion();
+        readonly Vector3 _p2 = new Vector3();
+        readonly Quaternion _q2 = new Quaternion();
+        readonly Vector3 _one = new Vector3(1, 1, 1);
+        float[] where = new float[7];
+        float[] whereWas = new float[7];
+        /// Where things were when a friend's copy put them down somewhere else, to slide there from (`Tell`).
+        float[] slide;
+        double slideAt;
+        const double SLIDE = 0.6;
+
+        void Read()
+        {
+            var n = 7 + things.Count * 7;
+            if (where.Length != n) (where, whereWas) = (new float[n], new float[n]);
+            host?.Things(where);
+        }
+
+        /// Thing `o / 7 - 1` (0: the gun) as it is at `t`, into `p` and `q`.
+        void Between(int o, double t, Vector3 p, Quaternion q)
+        {
+            var u = at > before ? Math.Max(0, Math.Min(1, (t - before) / (at - before))) : 1;
+            p.Set(whereWas[o], whereWas[o + 1], whereWas[o + 2]).Lerp(_p2.Set(where[o], where[o + 1], where[o + 2]), u);
+            q.Set(whereWas[o + 3], whereWas[o + 4], whereWas[o + 5], whereWas[o + 6])
+                .Slerp(_q2.Set(where[o + 3], where[o + 4], where[o + 5], where[o + 6]), u);
+            if (slide == null || o == 0) return;
+            var k = Math.Min(1, Math.Max(0, (t - slideAt) / SLIDE));
+            p.Lerp(_p2.Set(slide[o], slide[o + 1], slide[o + 2]), 1 - k);
+            q.Slerp(_q2.Set(slide[o + 3], slide[o + 4], slide[o + 5], slide[o + 6]), 1 - k);
+        }
+
+        double laid = -1;
+
+        void Lay(double t)
+        {
+            if (t == laid) return;
+            laid = t;
+            for (var i = 0; i < things.Count; i++)
+            {
+                var x = things[i];
+                Between(7 + i * 7, t, _p, _q);
+                _m.Compose(_p, _q, _one).Multiply(x.rest);
+                x.group.matrixAutoUpdate = false;
+                x.group.matrix.Copy(_m);
+                x.group.matrixWorldNeedsUpdate = true;
+            }
+            if (slide != null && t > slideAt + SLIDE) slide = null;
+        }
+
+        static Driver Suspect(World w, int i) => i == 0 ? w.driver : At(w.extras, i - 1);
+        static SightRulesBody Shown(TypesFrame f, int i) => i == 0 ? f.driver : At(f.extras, i - 1);
+        static T At<T>(List<T> list, int i) where T : class => list != null && i >= 0 && i < list.Count ? list[i] : null;
+
+        static float[] Floats(IReadOnlyList<double> a)
+        {
+            var o = new float[a.Count];
+            for (var i = 0; i < o.Length; i++) o[i] = (float)a[i];
+            return o;
+        }
+
+        static double[] Doubles(float[] a)
+        {
+            var o = new double[a.Length];
+            for (var i = 0; i < o.Length; i++) o[i] = a[i];
+            return o;
+        }
+
+        static float[] Points(SightRulesBody d) =>
+            Floats((IReadOnlyList<double>)d.ragdoll ?? RagdollBody.ParticlesFromSkeleton(Raycast.DriverSkeletonFromFrame(d)));
+
+        /// Everything on to the tick this picture is on its way to.
+        void On(World w, TypesFrame f)
+        {
+            // This may be the first picture for a while: the clock starts just before the fall, whoever draws it how late.
+            if (at < 0)
+            {
+                var first = double.PositiveInfinity;
+                for (var i = 0; i < w.extras.Count + 1; i++) first = Math.Min(first, Suspect(w, i)?.legDrop?.at ?? double.PositiveInfinity);
+                foreach (var e in w.events)
+                    if (e.type == "carHit" && e.t > f.t - FRESH) first = Math.Min(first, e.t);
+                first = Math.Min(first, otherFalls ? f.t - 1 / TICKS : double.PositiveInfinity) - 1 / TICKS;
+                var from = w.frames.Find(x => x.t > first - 0.01 && x.t < first + FRESH);
+                at = before = from?.t ?? f.t;
+            }
+            if (at < f.t)
+            {
+                // Ticks come in order, and most often it is only the last one.
+                var i = w.frames.Count;
+                while (i > 0 && w.frames[i - 1].t > at + 1e-6) i--;
+                for (; i < w.frames.Count && at < f.t - 1e-6; i++)
+                {
+                    // Put right by the server, a copy can skip a few ticks: what lies about still gets all of its time.
+                    var missed = Math.Min(30, Js.Round((w.frames[i].t - at) * TICKS) - 1);
+                    if (at <= until)
+                        for (var n = 0; n < missed; n++) host.Step();
+                    Tick(w, w.frames, i);
+                }
+            }
+            if (f.t < until + 1 || slide != null) Lay(f.t);
+        }
+
+        int Find(int i) => bodies_.FindIndex(x => x.i == i);
+
+        void Set(int i, Down b)
+        {
+            var k = Find(i);
+            if (k < 0) bodies_.Add((i, b));
+            else bodies_[k] = (i, b);
+        }
+
+        void Tick(World w, List<TypesFrame> frames, int n)
+        {
+            var f = frames[n];
+            before = at;
+            at = f.t;
+            for (var i = 0; i <= w.extras.Count; i++)
+                if (Find(i) < 0) Fall(w, i, frames, n);
+            Thrown(w, frames, n);
+            // Also for somebody who joined long after it was all over.
+            if (told != null && told.limp == Name(w) && at >= told.t) Heed();
+            if (at > until) return;
+            var h = host;
+            for (; shots < w.events.Count && w.events[shots].t <= at + 1e-6; shots++)
+            {
+                var e = w.events[shots];
+                if (e.type != "shot" || !(e.hit is Hit hit) || hit.kind != "driver") continue;
+                var si = (int)(e.si ?? 0);
+                var k = Find(si);
+                if (k >= 0 && e.t > bodies_[k].b.at + 0.01)
+                {
+                    var dir = (Vec3)e.dir;
+                    h.Hit(si, hit.p.x, hit.p.y, hit.p.z, dir.x, dir.y, dir.z);
+                }
+            }
+            Drive(w, f);
+            for (var k = 0; k < bodies_.Count; k++)
+            {
+                var (i, b) = bodies_[k];
+                if (b.thrown != null)
+                {
+                    var r = LimpOf(w.civilians, f, b.thrown);
+                    var who = i < OTHERS ? Suspect(w, i) : null;
+                    // On his feet again, in cuffs, or lying just as the rules have him for a while already.
+                    if (b.back < 0 && (r == null || who?.handsBehind == true || at > b.at + STILL + 0.3)) b.back = at;
+                    if (r == null || (b.back >= 0 && at > b.back + BACK))
+                    {
+                        h.Free(i);
+                        bodies_.RemoveAt(k--);
+                        continue;
+                    }
+                    b.ends = b.end;
+                    b.end = Clipping.Freed(r, b.walls);
+                    h.Want(i, b.end, Math.Max(0.3, Math.Min(1, 0.3 + (at - b.at - 0.5) * 0.7)));
+                    continue;
+                }
+                var d = Shown(f, i);
+                var s = Suspect(w, i);
+                // The cuffs, the medics and whoever else has hands on him go by the rules' body: from here on so does the picture.
+                if (b.back < 0 && (d?.ragdoll == null || d.cuffs == true || s == null || s.handsBehind || s.state != "prone")) b.back = at;
+                if (d?.ragdoll == null || (b.back >= 0 && at > b.back + BACK))
+                {
+                    h.Free(i);
+                    bodies_.RemoveAt(k--);
+                    continue;
+                }
+                // Nearly a free fall first, led just enough to come down on the same side of things. Then the rules' body, which
+                // by now lies about there, has the last word.
+                b.ends = b.end;
+                b.end = Clipping.Freed(d.ragdoll, Solids());
+                h.Want(i, b.end, Math.Max(0.16, Math.Min(1, (at - b.at - 0.4) / 1.1)));
+            }
+            h.Step();
+            foreach (var (i, b) in bodies_)
+            {
+                b.@out.CopyTo(b.was, 0);
+                h.Body(i, b.@out);
+                var (from, to) = b.thrown != null ? (LANDED, STILL) : (LED, LIES);
+                b.lean = Math.Max(0, Math.Min(1, (at - b.at - from) / (to - from)));
+                if (b.lean == 1) h.Follow(i);
+            }
+            where.CopyTo(whereWas, 0);
+            Read();
+            Stir();
+            if (rest > 0 && at >= rest - 0.01) Tell(w);
+        }
+
+        /// His first tick on the way down: from here Unity has a body for him.
+        void Fall(World w, int i, List<TypesFrame> frames, int n)
+        {
+            var f = frames[n];
+            var drop = Suspect(w, i)?.legDrop;
+            var prev = n > 0 ? Shown(frames[n - 1], i) : null;
+            var current = Shown(f, i);
+            var found = drop != null;
+            double lAt = 0, part = 0, dx = 0, dz = 0;
+            if (drop != null) (lAt, part, dx, dz) = (drop.at, drop.part, drop.dir.x, drop.dir.z);
+            if (otherFalls &&
+                (drop == null || f.t - drop.at > FRESH) &&
+                prev != null &&
+                prev.ragdoll == null &&
+                current?.ragdoll != null &&
+                current.cuffs != true &&
+                Suspect(w, i)?.state != "tased" &&
+                // A car has its own way with him (`Thrown`).
+                !w.events.Exists(e => e.type == "carHit" && e.kind as string == "hit" && e.who as string == $"suspect:{i}" && e.t > f.t - FRESH))
+            {
+                var start = Points(prev);
+                var landed = current.ragdoll;
+                // Recorded pelvic travel gives the velocity of the impact without deciding damage.
+                found = true;
+                (lAt, part, dx, dz) = (f.t, -1, (landed[6] - start[6]) * TICKS, (landed[8] - start[8]) * TICKS);
+            }
+            if (!found || (given.TryGetValue(i, out var had) && had == lAt) || f.t < lAt - 1e-6 || Shown(f, i)?.ragdoll == null) return;
+            given[i] = lAt;
+            // Somebody who joins later finds him lying there.
+            if (f.t - lAt > FRESH) return;
+            // The last two ticks he was on his feet.
+            var up = new List<TypesFrame>();
+            for (var k = Math.Max(0, n - 9); k < n; k++)
+                if (Shown(frames[k], i) != null && Shown(frames[k], i).ragdoll == null) up.Add(frames[k]);
+            var b = Shown(up.Count > 0 ? up[up.Count - 1] : f, i);
+            var a = up.Count > 1 ? Shown(up[up.Count - 2], i) : b;
+            var now = Points(b);
+            host.Fall(i, now, Points(a), 1.0 / 30, (int)part, dx, dz);
+            var g = w.groundGun;
+            if (part >= 0 && g.visible && w.events.Exists(e => e.type == "drop" && Math.Abs(e.t - lAt) < 0.05))
+            {
+                var y = SharedTerrain.HeightAt(w.level, g.pos.x, g.pos.z);
+                host.Gun(i, new[] { now[24], now[25], now[26] }, new[] { (float)g.pos.x, (float)(y + 0.02), (float)g.pos.z }, g.ry);
+                gun = lAt;
+            }
+            Set(i, new Down { at = lAt, @out = now, was = (float[])now.Clone(), end = now, ends = now, back = -1, lean = 0 });
+            Read();
+            where.CopyTo(whereWas, 0);
+            until = at + SETTLE + 8;
+            rest = at + SETTLE;
+        }
+
+        // ---- Hit by a car ----
+
+        /// Unity goes by numbers: suspects have their own, everybody else gets one from here on.
+        const int OTHERS = 100;
+        readonly Dictionary<string, int> numbers = new Dictionary<string, int>();
+
+        int Number(string who)
+        {
+            var (kind, i) = Split(who);
+            if (kind == "suspect") return i ?? 0;
+            if (!numbers.ContainsKey(who)) numbers[who] = OTHERS + numbers.Count;
+            return numbers[who];
+        }
+
+        static (string kind, int? i) Split(string who)
+        {
+            var parts = who.Split(':');
+            return (parts[0], parts.Length > 1 && int.TryParse(parts[1], out var i) ? i : (int?)null);
+        }
+
+        /// The rules' limp body of anybody, by the name the rules have for them (sim/src/carHit.ts, `onFoot`).
+        public static IReadOnlyList<double> LimpOf(IReadOnlyList<Civilian> civilians, TypesFrame f, string who)
+        {
+            var (kind, n) = Split(who);
+            var i = n ?? 0;
+            switch (kind)
+            {
+                case "suspect": return n == null ? null : Shown(f, i)?.ragdoll;
+                case "officer": return (i != 0 ? At(f.others, i - 1) : f.officer)?.body;
+                case "medic": return n == null ? null : At(f.ems?.medics, i)?.body;
+                case "fire": return f.fireCrew?.men.Find(m => m.i == n)?.body;
+                case "walker": return n == null ? null : At(f.walkers, i)?.body;
+                case "k9": return f.k9?.handler.body;
+                default:
+                    for (var k = 0; k < civilians.Count; k++)
+                        if (civilians[k].id == who) return At(f.civilians, k)?.body;
+                    return null;
+            }
+        }
+
+        /// Everybody a car hit just now. They start from the rules' body, one tick after it: by then it is known how fast that goes.
+        void Thrown(World w, List<TypesFrame> frames, int n)
+        {
+            var f = frames[n];
+            if (n == 0) return;
+            var last = frames[n - 1];
+            for (var k = w.events.Count - 1; k >= 0 && w.events[k].t > f.t - FRESH; k--)
+            {
+                var e = w.events[k];
+                if (e.type != "carHit" || e.kind as string != "hit" || last.t < e.t - 1e-6) continue;
+                var who = (string)e.who;
+                var i = Number(who);
+                var now = LimpOf(w.civilians, f, who);
+                var was = LimpOf(w.civilians, last, who);
+                if ((given.TryGetValue(i, out var had) && had == e.t) || now == null || was == null) continue;
+                given[i] = e.t;
+                // Unity's ground is flat. On a hill he stays with the rules.
+                var hill = false;
+                foreach (var d in new double[] { -4, 0, 6, 14 })
+                    hill |= Math.Abs(SharedTerrain.HeightAt(w.level, e.at.x + e.dir.x * d, e.at.z + e.dir.z * d)) > 0.12;
+                if (hill) continue;
+                var o = Floats(now);
+                host.Throw(i, o, Floats(was), f.t - last.t);
+                var close = walls.FindAll(s =>
+                    V8.Hypot(Math.Max(0, Math.Abs(s.p.x - e.at.x) - s.half.x), Math.Max(0, Math.Abs(s.p.z - e.at.z) - s.half.z)) < 25);
+                Set(i, new Down { at = e.t, @out = o, was = (float[])o.Clone(), end = o, ends = o, back = -1, lean = 0, thrown = who, walls = close });
+                until = Math.Max(until, at + STILL + 2);
+                if (things.Count > 0) (until, rest) = (Math.Max(until, at + SETTLE + 8), at + SETTLE);
+            }
+        }
+
+        /// What Unity has every car down as, by its place in the picture.
+        readonly Dictionary<int, string> shapes = new Dictionary<int, string>();
+
+        /// The cars close to somebody who was thrown, as the rules have them at the end of this tick.
+        void Drive(World w, TypesFrame f)
+        {
+            var flying = new List<Down>();
+            foreach (var (_, b) in bodies_)
+                if (b.thrown != null) flying.Add(b);
+            if (flying.Count == 0 && shapes.Count == 0) return;
+            var all = new List<double>();
+            var shown = new HashSet<int>();
+            for (var i = 0; f.cars != null && i < f.cars.Count; i++)
+            {
+                var c = f.cars[i];
+                if (!flying.Exists(b => V8.Hypot(b.@out[6] - c.pos.x, b.@out[8] - c.pos.z) < 14)) continue;
+                var half = At(w.cars, i)?.half;
+                var s = RagdollCarSolid.CarSolid(new Vehicle
+                {
+                    pos = c.pos, yaw = c.yaw, speed = c.speed, suv = c.suv, ambulance = c.ambulance, engine = c.engine, half = half,
+                });
+                var like = $"{s.line.Count} {s.@long} {s.low} {s.high}";
+                if (!shapes.TryGetValue(i, out var had) || had != like)
+                {
+                    shapes[i] = like;
+                    var line = new List<float>();
+                    foreach (var pair in s.line)
+                        foreach (var v in pair) line.Add((float)v);
+                    host.Shape(i, line.ToArray(), s.low, s.high);
+                }
+                shown.Add(i);
+                all.AddRange(new[] { i, c.pos.x, c.pos.y + SharedTerrain.CarOnGround(w.level, c.pos, c.yaw).y, c.pos.z, c.yaw });
+            }
+            foreach (var i in new List<int>(shapes.Keys))
+                if (!shown.Contains(i)) shapes.Remove(i);
+            host.Cars(Floats(all));
+        }
+
+        // ---- Where things came to rest ----
+
+        /// When what was knocked about lies still, for `Tell`.
+        double rest = -1;
+        /// What the first seat said, until this copy is as far.
+        Told told;
+        double heeded = -1;
+        /// Said already, and to whom: somebody who joins later hears it too.
+        sealed class Said
+        {
+            public Told what;
+            public readonly HashSet<string> to = new HashSet<string>();
+        }
+        Said said;
+        static string Name(World w) => $"{w.incident.id} {Js.Str(w.seed)}";
+
+        void Tell(World w)
+        {
+            // He may still shove things about as he crawls: again every so often, and once more when Unity is done with it all.
+            rest = at < until - 0.01 ? Math.Min(at + 2, until) : -1;
+            var r = room?.Invoke();
+            if (r == null) return;
+            var moved = new List<List<double>>();
+            for (var i = 0; i < things.Count; i++)
+            {
+                var o = 7 + i * 7;
+                var a = new List<double> { i };
+                var off = false;
+                for (var k = 0; k < 7; k++)
+                {
+                    var v = Js.Round(where[o + k] * 1e4) / 1e4;
+                    a.Add(v);
+                    off |= Math.Abs(v - stood[o + k]) > 0.001;
+                }
+                if (off) moved.Add(a);
+            }
+            if (said != null && Same(said.what.at, moved)) return;
+            said = new Said { what = new Told { limp = Name(w), seat = r.me, t = at, at = moved } };
+            Pass();
+        }
+
+        static bool Same(List<List<double>> a, List<List<double>> b)
+        {
+            if (a.Count != b.Count) return false;
+            for (var i = 0; i < a.Count; i++)
+            {
+                if (a[i].Count != b[i].Count) return false;
+                for (var k = 0; k < a[i].Count; k++)
+                    if (a[i][k] != b[i][k]) return false;
+            }
+            return true;
+        }
+
+        void Pass()
+        {
+            var r = said != null ? room?.Invoke() : null;
+            if (r == null) return;
+            foreach (var p in r.all)
+                if (p.seat > r.me && !said.to.Contains(p.id))
+                {
+                    said.to.Add(p.id);
+                    r.tell(p.id, said.what);
+                }
+        }
+
+        /// From a friend's computer, so anything may be in it: a `Told`, or a table as the rules' `Json.Read` gives it.
+        /// True: it was about where things came to rest.
+        public bool Heard(object data)
+        {
+            if (host == null) return false;
+            object limp = null, seat = null, t = null, list = null;
+            if (data is Told own) (limp, seat, t, list) = (own.limp, own.seat, own.t, own.at);
+            else if (data is Table<object> d)
+            {
+                object Get(string k) => d.Has(k) ? d[k] : null;
+                (limp, seat, t, list) = (Get("limp"), Get("seat"), Get("t"), Get("at"));
+            }
+            if (!(limp is string name)) return false;
+            // Who has only just joined may hear it before the call is on the screen: whether it is about this one is seen to later.
+            var me = room?.Invoke()?.me ?? double.PositiveInfinity;
+            if (!(seat is double from) || from >= me || !(t is double when)) return true;
+            if (!(list is System.Collections.IList rows) || rows.Count > 200) return true;
+            if (told != null && told.limp == name && told.seat < from) return true;
+            var at_ = new List<List<double>>();
+            foreach (var row in rows)
+            {
+                if (!(row is System.Collections.IList a) || a.Count != 8) continue;
+                var numbers_ = new List<double>();
+                foreach (var v in a)
+                    if (v is double x && Js.IsFinite(x)) numbers_.Add(x);
+                if (numbers_.Count == 8) at_.Add(numbers_);
+            }
+            told = new Told { limp = name, seat = from, t = when, at = at_ };
+            return true;
+        }
+
+        void Heed()
+        {
+            if (told.t > heeded)
+            {
+                heeded = told.t;
+                var from = (float[])where.Clone();
+                foreach (var a in told.at)
+                {
+                    var i = a[0];
+                    if (!(i >= 0 && i < things.Count && Math.Floor(i) == i)) continue;
+                    var h = things[(int)i].home;
+                    if (V8.Hypot(a[1] - h.x, a[2] - h.y, a[3] - h.z) < 6) host.Put((int)i, a[1], a[2], a[3], a[4], a[5], a[6], a[7]);
+                }
+                Read();
+                where.CopyTo(whereWas, 0);
+                Stir();
+                slide = from;
+                slideAt = at;
+            }
+            told = null;
+        }
+
+        // ---- What the game asks for ----
+
+        /// Suspect `i`'s body in this picture, or null: as the rules have it.
+        public Skeleton Body(int i, TypesFrame f)
+        {
+            Built();
+            var w = world();
+            if (host == null || !Live(w, f)) return null;
+            Place(w);
+            On(w, f);
+            var r = Shown(f, i).ragdoll;
+            var own = r != null ? Drawn(i, r, f) : null;
+            return own != null ? RagdollSkeleton.RagdollSkeleton_(own) : null;
+        }
+
+        /// Anybody else's limp body in this picture, by the name the rules have for them, or null: as it is in `body`.
+        public double[] Limp(string who, TypesFrame f, IReadOnlyList<double> body)
+        {
+            Built();
+            var w = world();
+            if (host == null || !Live(w, f)) return null;
+            Place(w);
+            On(w, f);
+            return Drawn(Number(who), body, f);
+        }
+
+        /// Number `i` in this picture, whose body the rules have at `r`; or null, if that is all there is.
+        double[] Drawn(int i, IReadOnlyList<double> r, TypesFrame f)
+        {
+            var n = Find(i);
+            if (n < 0) return null;
+            var b = bodies_[n].b;
+            var k = b.back < 0 ? 0 : Math.Max(0, Math.Min(1, (f.t - b.back) / BACK));
+            double Soft(double x) => x * x * (3 - 2 * x);
+            var lean = 1 - (1 - Soft(b.lean)) * (1 - Soft(k));
+            var u = at > before ? Math.Max(0, Math.Min(1, (f.t - before) / (at - before))) : 1;
+            // Cuffs and hands go by the rules' body to the millimetre, so there it is that one.
+            var exact = Soft(k);
+            var all = new double[r.Count];
+            for (var j = 0; j < all.Length; j++)
+            {
+                var own = b.was[j] + ((double)b.@out[j] - b.was[j]) * u;
+                var end = b.ends[j] + ((double)b.end[j] - b.ends[j]) * u;
+                all[j] = own + (end + (r[j] - end) * exact - own) * lean;
+            }
+            if (i == 0)
+                for (var j = 0; j < all.Length; j++) seen[j] = (float)all[j];
+            return all;
+        }
+
+        /// The body in the last picture, for the checks.
+        readonly float[] seen = new float[45];
+
+        readonly FlungGun lies = new FlungGun();
+        static readonly Vector3 Upright = new Vector3(0, 1, 0);
+        const double FLIES = 4;
+
+        /// The dropped weapon in this picture, or null: where it lies.
+        public FlungGun Gun(TypesFrame f)
+        {
+            Built();
+            var w = world();
+            if (host == null || !Live(w, f)) return null;
+            Place(w);
+            On(w, f);
+            if (said != null) Pass();
+            if (gun == null || f.t > gun + FLIES)
+            {
+                gun = null;
+                return null;
+            }
+            Between(0, f.t, lies.p, lies.q);
+            // The last bit of the way, if something was in between.
+            var k = Math.Max(0, Math.Min(1, (f.t - gun.Value - FLIES + 0.6) / 0.6));
+            if (k != 0)
+            {
+                var g = w.groundGun;
+                lies.p.Lerp(_p.Set(g.pos.x, g.pos.y, g.pos.z), k);
+                lies.q.Slerp(_q.SetFromAxisAngle(Upright, g.ry), k);
+            }
+            return lies;
+        }
+
+        // ---- For the checks ----
+
+        /// How far the body on show is from the rules' one, at the hips and at the worst point (m), and how deep either of them is
+        /// in the room or in himself.
+        public ApartResult Apart()
+        {
+            var w = world();
+            var r = w?.driver.ragdoll?.pos;
+            if (r == null) return null;
+            var k = Find(0);
+            var p = Doubles(k >= 0 ? seen : Floats(r));
+            var still = new List<ClipSolid>();
+            foreach (var c in SharedInterior.LevelGeometry(w.level).colliders) still.Add(Wall(c));
+            double Off(int i) => V8.Hypot(p[i * 3] - r[i * 3], p[i * 3 + 1] - r[i * 3 + 1], p[i * 3 + 2] - r[i * 3 + 2]);
+            var worst = double.NegativeInfinity;
+            var each = new double[15];
+            for (var i = 0; i < 15; i++)
+            {
+                worst = Math.Max(worst, Off(i));
+                each[i] = Js.Round(Off(i) * 100);
+            }
+            return new ApartResult
+            {
+                hips = Off(2),
+                worst = worst,
+                each = each,
+                unity = Clipping.Of(p, k >= 0 ? Solids() : still),
+                rules = Clipping.Of(r, still),
+            };
+        }
+
+        /// The last tick, everybody Unity has a body for, and all that can be knocked about, the gun first.
+        public StrewnResult Strewn()
+        {
+            var all = new List<double>();
+            foreach (var (_, b) in bodies_) all.AddRange(Doubles(b.@out));
+            return new StrewnResult { t = at, bodies = all.ToArray(), things = Doubles(where) };
+        }
+    }
+}
