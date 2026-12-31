@@ -26,7 +26,7 @@ namespace PaidLeave.Front
         public static bool Flag(this Json j, string name) => j[name] is { IsTrue: true };
         public static string Str(this Json j, string name) => j[name]?.Text;
         public static Vec3 Place(this Json j, string name) => Place(j[name]);
-        public static Vec3 Place(Json p) => new Vec3(p.Num("x"), p.Num("y"), p.Num("z"));
+        public static Vec3 Place(Json p) => !Has(p) ? default : new Vec3(p.Num("x"), p.Num("y"), p.Num("z"));
         public static double Hypot(double x, double y) => System.Math.Sqrt(x * x + y * y);
         public static double Hypot(double x, double y, double z) => System.Math.Sqrt(x * x + y * y + z * z);
     }

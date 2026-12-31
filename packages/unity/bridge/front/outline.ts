@@ -75,5 +75,7 @@ function carDoor(w: World, eye: Vec3) {
 function gun(w: World, eye: Vec3) {
   if (!canSecure(w)) return undefined;
   const at = w.groundGun.pos;
-  return clearView(w, eye, toward({ x: at.x, y: at.y + 0.1, z: at.z }, eye)) ? { id: 'groundGun', at } : undefined;
+  return clearView(w, eye, toward({ x: at.x, y: at.y + 0.1, z: at.z }, eye))
+    ? { id: 'groundGun', at }
+    : undefined;
 }
