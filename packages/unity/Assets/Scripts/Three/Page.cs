@@ -20,6 +20,7 @@ namespace PaidLeave.Three
             "resetTransform", "setLineDash", "lineDashOffset", "miterLimit",
         };
         static readonly Dictionary<string, int> Number = Orders.Select((s, i) => (s, i)).ToDictionary(q => q.s, q => q.i);
+        internal static int Order(string name) => Number[name];
         static int made;
         public readonly int id = ++made;
         public List<double> orders = new List<double>();

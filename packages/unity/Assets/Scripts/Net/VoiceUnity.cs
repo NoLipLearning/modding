@@ -32,9 +32,11 @@ namespace PaidLeave
         readonly bool home;
         readonly float[] block = new float[8192];
 
-        public VoiceUnity(V8ScriptEngine js, Mixer mixer, Transform under, bool home)
+        public VoiceUnity(Mixer mixer, Transform under, bool home) => (this.mixer, this.under, this.home) = (mixer, under, home);
+
+        /// For online play that runs as a script. The one in C# (Online/) needs no script engine: it takes the plain one above.
+        public VoiceUnity(V8ScriptEngine js, Mixer mixer, Transform under, bool home) : this(mixer, under, home)
         {
-            (this.mixer, this.under, this.home) = (mixer, under, home);
             js.Execute("globalThis.hosts ??= {}");
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("voice", this);
         }
@@ -91,7 +93,12 @@ namespace PaidLeave
         {
             var n = (int)Math.Min((ulong)block.Length, pcm.Length);
             pcm.Read(0, (ulong)n, block, 0);
-            foreach (var f in friends.Values) f.Mine?.SetData(new ReadOnlySpan<float>(block, 0, n), 1, (int)rate);
+            Say(block, n, rate);
+        }
+        /// The same from C#: the first `n` of `pcm`.
+        public void Say(float[] pcm, int n, double rate)
+        {
+            foreach (var f in friends.Values) f.Mine?.SetData(new ReadOnlySpan<float>(pcm, 0, n), 1, (int)rate);
         }
 
         static RTCSessionDescription Sdp(string type, string sdp) => new() { type = Enum.Parse<RTCSdpType>(type, true), sdp = sdp };

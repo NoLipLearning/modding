@@ -147,6 +147,12 @@ export const CREDITS: readonly Credit[] = [
     url: 'https://github.com/NVorbis/NVorbis',
   },
   {
+    what: 'Cutting flat shapes into triangles (earcut)',
+    who: 'Mapbox',
+    licence: 'ISC',
+    url: 'https://github.com/mapbox/earcut',
+  },
+  {
     what: 'Speech to words (Moonshine Tiny)',
     who: 'Useful Sensors',
     licence: 'MIT',
@@ -157,6 +163,12 @@ export const CREDITS: readonly Credit[] = [
     who: 'ONNX Runtime, Microsoft',
     licence: 'MIT',
     url: 'https://onnxruntime.ai',
+  },
+  {
+    what: 'Cutting shapes into triangles (desktop)',
+    who: 'earcut, Mapbox',
+    licence: 'ISC',
+    url: 'https://github.com/mapbox/earcut',
   },
 ];
 

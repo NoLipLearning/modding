@@ -20,6 +20,7 @@ import { hands, ring, screen } from './web';
 import { answers } from './line';
 import './ui/body';
 import { lipsDone, ORDERS, useWorkers } from './page';
+import * as display from './front/display';
 import * as hud from './hud';
 import { hearken } from './mic';
 import { voices } from './voice';
@@ -35,7 +36,8 @@ import * as sound from './sound';
 import { picture } from './entry';
 import { film as roll, picked, tellFilms } from './ui/dom';
 import { door as pane, paintPage } from './ui/window';
-import { lightFire, emptyInput, isAsk, stateHash, type PlayerInput } from '@ci/sim';
+import { lightFire, emptyInput, isAsk, stateHash, type PlayerInput, kerbsides, addOfficer } from '@ci/sim';
+import { officerFalls } from '../../sim/src/officerDown';
 import type { PostParams } from '../../client/src/render/bodycamPass';
 import { createVisualAudit } from '../../client/src/render/visualAudit';
 import { createApp } from '../../client/src/app';
@@ -82,6 +84,7 @@ const door = {
   begin(): void {
     void startSentry();
     flecks();
+    display.unless(clip.busy);
     vehicles();
     app = createApp(screen as unknown as HTMLCanvasElement);
     bodies(() => app.host.world());
@@ -128,6 +131,8 @@ const door = {
   post: (): string => JSON.stringify(post),
   /** Every word on the display in this picture. */
   reads(): string {
+    const native = display.reads();
+    if (native !== null) return native;
     const out: string[] = [];
     const { orders, book } = screen;
     for (let i = 0; i < orders.length; i += 2 + orders[i + 1]!)
@@ -153,6 +158,9 @@ const door = {
   },
   /** Checks that play a whole shift: the game as the browser's own checks reach it (`window.__ci`), and the keyboard. */
   test: {
+    kerbsides,
+    addOfficer,
+    officerFalls,
     app: () => app,
     hands,
     apart,

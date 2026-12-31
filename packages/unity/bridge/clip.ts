@@ -7,6 +7,7 @@ import type { ClipEncoder } from '../../client/src/video/clipEncoder';
 import { Book, Canvas } from './page';
 import { FilmBlob, ready } from './record';
 import { drawn } from './renderer';
+import { reel } from './nativeSound';
 import { Context } from './sound';
 import { clear, measured } from './hud';
 import { screen } from './web';
@@ -30,6 +31,7 @@ export const clipUnsupported = (): string | null =>
 /** The picture that is waiting to be rendered, or for room in the encoder. */
 let want: { id: number; at: number; tall: Canvas | null; sent: boolean; ok: () => void } | null = null;
 let current = 0;
+reel.now = () => current;
 /** Clips that are being made. */
 const open = new Set<number>();
 export const busy = (): boolean => open.size > 0;

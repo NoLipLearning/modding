@@ -1,13 +1,14 @@
 // Bundles generated/game.js: the whole browser game, menus and co-op and all, for Unity (bridge/game.ts). And generated/coop.js:
 // only the calls and co-op, without a page (bridge/net.ts), which is what the co-op checks play.
 // And generated/side.js: what makes bodies ahead, in an engine beside the game's (bridge/sideWork.ts).
-import { cars } from './swap.mjs';
+import { cars, display, town } from './swap.mjs';
 import { execSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { thePage } from './page.mjs';
+import { nativeSound } from './native.mjs';
 import { said } from './said.mjs';
 import { rules } from './version.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
@@ -65,7 +66,9 @@ const drawnByUnity = {
         : null,
     );
     b.onResolve({ filter: /^\.\/sentry$/ }, ({ importer }) =>
-      importer.replaceAll('\\', '/').includes('/client/src/') ? { path: resolve(here, '../bridge/sentry.ts') } : null,
+      importer.replaceAll('\\', '/').includes('/client/src/')
+        ? { path: resolve(here, '../bridge/sentry.ts') }
+        : null,
     );
     // Bug reports, their film and the anonymous numbers.
     b.onResolve({ filter: /^\.\/(bugClip|report|beta)$/ }, ({ importer }) =>
@@ -73,14 +76,16 @@ const drawnByUnity = {
     );
     // And makes the films: bridge/clip.ts in place of a browser's encoder.
     b.onResolve({ filter: /[\\/]clipEncoder$/ }, ({ importer }) =>
-      importer.replaceAll('\\', '/').includes('/client/src/') ? { path: resolve(here, '../bridge/clip.ts') } : null,
+      importer.replaceAll('\\', '/').includes('/client/src/')
+        ? { path: resolve(here, '../bridge/clip.ts') }
+        : null,
     );
   },
 };
 const number = rules(root, buildSync);
 for (const [from, to, ...plugins] of [
   ['net', 'coop'],
-  ['game', 'game', thePage(), drawnByUnity, said],
+  ['game', 'game', thePage(), drawnByUnity, display, nativeSound, said],
   ['sideWork', 'side'],
 ])
   await build({
@@ -107,5 +112,5 @@ for (const [from, to, ...plugins] of [
     },
     nodePaths: [`${root}/node_modules`],
     outfile: resolve(here, `../generated/${to}.js`),
-    plugins: [globs, cars, ...plugins],
+    plugins: [globs, cars, town, ...plugins],
   });
