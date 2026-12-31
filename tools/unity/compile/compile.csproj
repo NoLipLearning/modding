@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Does what touches Unity compile, without Unity? With an older Unity's own list of what it can do, so a complaint about something
+       newer is not a fault. dotnet build tools/unity/compile -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9</LangVersion>
+    <NuGetAudit>false</NuGetAudit>
+    <NoWarn>CS0649;CS0169;CS0414;CS8632</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../packages/unity/Assets/Scripts/**/*.cs" Exclude="../../../packages/unity/Assets/Scripts/LensFeature.cs;../../../packages/unity/Assets/Scripts/Limp.cs;../../../packages/unity/Assets/Scripts/Menus/MenusUnity.cs;../../../packages/unity/Assets/Scripts/Mic/Moonshine.cs;../../../packages/unity/Assets/Scripts/Net/VoiceUnity.cs;../../../packages/unity/Assets/Scripts/Tape/Eye.cs" />
+    <PackageReference Include="UnityEngine.Modules" Version="2021.3.33" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Microsoft.ClearScript.V8" Version="7.5.1.1" />
+    <PackageReference Include="NVorbis" Version="0.10.5" />
+    <PackageReference Include="SkiaSharp" Version="3.119.4" />
+    <PackageReference Include="SkiaSharp.HarfBuzz" Version="3.119.4" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,23 @@
+// In place of the few files that need Unity's own packages (URP, input, WebRTC, the listener's engine) or a newer Unity: only what
+// the rest asks of them, so that everything else can be compiled without Unity.
+using System;
+using Microsoft.ClearScript.V8;
+using UnityEngine;
+
+namespace PaidLeave
+{
+    static class LensFeature { public static bool Fresh; }
+    static class Eye { public static Tapes Tapes; public static void Shut() { } }
+    sealed class Limp : IDisposable { public string Told => ""; public void Dispose() { } }
+    sealed class Moonshine : IDisposable { public Moonshine(string folder) { } public string Hear(float[] pcm) => ""; public void Dispose() { } }
+    sealed class VoiceUnity : IDisposable { public VoiceUnity(V8ScriptEngine js, Mixer mixer, Transform under, bool home) { } public void Dispose() { } }
+    sealed class MenusUnity : IDisposable
+    {
+        public MenusUnity(V8ScriptEngine js, string downloads = null) { }
+        public bool Open => false;
+        public float Fit() => 0;
+        public void Input() { }
+        public void Show(bool wait = false) { }
+        public void Dispose() { }
+    }
+}

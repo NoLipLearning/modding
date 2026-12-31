@@ -244,7 +244,7 @@ namespace PaidLeave.Core
             if (p.v == from.version || from.canvas == null && from.data == null) return p.id;
             p.v = from.version;
             var c = from.canvas;
-            var how = new PictureLook { srgb = t.srgb, wrap = t.wrapS == Wrap.Repeat, sharp = t.magFilter == Filter.Nearest, flip = t.flipY, canvas = c != null ? first + c.id : 0 };
+            var how = new PictureLook { srgb = t.srgb, wrap = t.wrapS == Wrap.Repeat, sharp = t.magFilter == Three.Filter.Nearest, flip = t.flipY, canvas = c != null ? first + c.id : 0 };
             if (c == null)
             {
                 host.Picture(p.id, from.width, from.height, Array.Empty<double>(), Array.Empty<string>(), how);
