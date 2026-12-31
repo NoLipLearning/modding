@@ -16,10 +16,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
-const only = process.argv.slice(2);
+const [first, ...others] = process.argv.slice(2);
+// Each part has a process of its own: the old page is one for everybody in it, and they run side by side.
+const alone = first === '--one' ? others : null;
+const only = alone ? alone.slice(0, 1) : process.argv.slice(2);
 const parts = readdirSync(join(here, 'parts')).filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4)).filter((p) => !only.length || only.includes(p)); // prettier-ignore
-execFileSync('dotnet', ['build', join(here, 'Front.csproj'), '-c', 'Release', '-v', 'q', '--nologo'], { stdio: 'inherit' }); // prettier-ignore
-const to = mkdtempSync(join(tmpdir(), 'front-'));
+if (!alone) execFileSync('dotnet', ['build', join(here, 'Front.csproj'), '-c', 'Release', '-v', 'q', '--nologo'], { stdio: 'inherit' }); // prettier-ignore
+const to = alone ? alone[1] : mkdtempSync(join(tmpdir(), 'front-'));
 const run = promisify(execFile);
 
 /** The first place where two answers part. */
@@ -36,26 +39,42 @@ function differ(a, b, at = '') {
     const more = kb.find((k) => !(k in a));
     return more === undefined ? null : `${at}.${more}: only in the new one`;
   }
+  if (typeof a === 'string' && typeof b === 'string') {
+    let i = 0;
+    while (a[i] === b[i]) i++;
+    const near = (t) => JSON.stringify(t.slice(Math.max(0, i - 60), i + 100));
+    return `${at}, letter ${i}: old ${near(a)}, new ${near(b)}`;
+  }
   return `${at}: old ${JSON.stringify(a)?.slice(0, 200)}, new ${JSON.stringify(b)?.slice(0, 200)}`;
 }
 const count = (v) => (v && typeof v === 'object' ? Object.values(v).reduce((n, x) => n + count(x), 0) : 1);
 
+/** One part, in here. */
+async function one(name) {
+  const part = await import(pathToFileURL(join(here, 'parts', `${name}.mjs`)).href);
+  const { text, want, check } = await part.ask();
+  const [i, o] = [join(to, `${name}.in`), join(to, `${name}.out`)];
+  writeFileSync(i, text);
+  let said = '';
+  try {
+    said = (await run('dotnet', [join(here, 'bin/Release/net8.0/Front.dll'), name, i, o], { maxBuffer: 1e8 })).stdout; // prettier-ignore
+  } catch (e) {
+    console.log(`${name}: STOPPED ${e.stderr?.slice(0, 1500)}`);
+    return true;
+  }
+  const got = JSON.parse(readFileSync(o, 'utf8'));
+  const d = check ? check(got) : differ(JSON.parse(JSON.stringify(want)), got);
+  console.log(`${said}${d ? `${name}: DIFFERENT ${d}` : `${name}: the same, ${count(got)} answers`}`);
+  return !!d;
+}
+if (alone) process.exit((await one(alone[0])) ? 1 : 0);
+const tsx = fileURLToPath(import.meta.resolve('tsx'));
 const bad = await Promise.all(
-  parts.map(async (name) => {
-    const part = await import(pathToFileURL(join(here, 'parts', `${name}.mjs`)).href);
-    const { text, want, check } = await part.ask();
-    const [i, o] = [join(to, `${name}.in`), join(to, `${name}.out`)];
-    writeFileSync(i, text);
-    try {
-      await run('dotnet', [join(here, 'bin/Release/net8.0/Front.dll'), name, i, o], { maxBuffer: 1e8 });
-    } catch (e) {
-      console.log(`${name}: STOPPED ${e.stderr?.slice(0, 1500)}`);
-      return true;
-    }
-    const got = JSON.parse(readFileSync(o, 'utf8'));
-    const d = check ? check(got) : differ(JSON.parse(JSON.stringify(want)), got);
-    console.log(d ? `${name}: DIFFERENT ${d}` : `${name}: the same, ${count(got)} answers`);
-    return !!d;
-  }),
+  parts.map((name) =>
+    run(process.execPath, ['--import', pathToFileURL(tsx).href, fileURLToPath(import.meta.url), '--one', name, to], { maxBuffer: 1e8 }).then( // prettier-ignore
+      (r) => void process.stdout.write(r.stdout + r.stderr),
+      (e) => (process.stdout.write(e.stdout + e.stderr), true),
+    ),
+  ),
 );
 process.exit(bad.some(Boolean) ? 1 : 0);
