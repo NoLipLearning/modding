@@ -5,6 +5,7 @@ using PaidLeave.Core;
 
 namespace PaidLeave.Front
 {
+    using FilmFile = PaidLeave.Core.FilmFile;
     /// Share clip and the shift's reel: made out of sight, then kept with the player's downloads.
     public sealed partial class Menus
     {

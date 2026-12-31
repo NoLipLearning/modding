@@ -3,6 +3,7 @@ using PaidLeave.Core;
 
 namespace PaidLeave.Front
 {
+    using FilmFile = PaidLeave.Core.FilmFile;
     /// The bug report and the clip of the last seconds that goes with it, and the pause screen it is part of.
     public sealed partial class Menus
     {

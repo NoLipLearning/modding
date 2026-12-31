@@ -6,6 +6,7 @@ using PaidLeave.Core;
 
 namespace PaidLeave.Front
 {
+    using FilmFile = PaidLeave.Core.FilmFile;
     /// Every screen of the game and what its buttons do: the half of client/src/app.ts that has the save and the settings. The other
     /// half makes the worlds and draws them; Core/Doors.cs is what the two know of each other. It wants the page to be there (`Doc.Open`).
     ///

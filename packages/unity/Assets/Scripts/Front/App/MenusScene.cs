@@ -5,6 +5,7 @@ using PaidLeave.Core;
 
 namespace PaidLeave.Front
 {
+    using FilmFile = PaidLeave.Core.FilmFile;
     /// Acting out a scene (the clock over the picture, and the card that sends the film), and what comes up in the corner during a
     /// call: what was found, duels, Code 4 and the town's secrets.
     public sealed partial class Menus

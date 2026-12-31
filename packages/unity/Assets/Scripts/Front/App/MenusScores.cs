@@ -5,6 +5,7 @@ using PaidLeave.Core;
 
 namespace PaidLeave.Front
 {
+    using FilmFile = PaidLeave.Core.FilmFile;
     /// Rate the calls: the film of the call being scored, the score card, and what goes to the developers.
     public sealed partial class Menus
     {
