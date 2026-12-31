@@ -474,7 +474,9 @@ namespace PaidLeave.Sim
             );
             return Js.Make(new WorksBit(b), o1 =>
             {
-                o1.Assign(hit ? (IShape17)new WorksBit() : next);
+                if (!(hit)) {
+                    o1.Assign(next);
+                }
                 o1.vx = hit ? 0 : b.vx * slow;
                 o1.vz = hit ? 0 : b.vz * slow;
                 o1.yaw = b.yaw + b.spin * Types.DT;

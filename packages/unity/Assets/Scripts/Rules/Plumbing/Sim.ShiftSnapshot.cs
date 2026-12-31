@@ -22,10 +22,10 @@ namespace PaidLeave.Sim
         public object Copy() => new ShiftSnapshot(this);
     }
 
-    public sealed partial class Shape20 : ICopy
+    public sealed partial class Shape18 : ICopy
     {
-        public Shape20() { }
-        public Shape20(Shape20 o)
+        public Shape18() { }
+        public Shape18(Shape18 o)
         {
             if (o == null) return;
             n = o.n;
@@ -62,7 +62,7 @@ namespace PaidLeave.Sim
             pursuit = o.pursuit;
             carId = o.carId;
         }
-        public Shape20(ShiftCall o)
+        public Shape18(ShiftCall o)
         {
             if (o == null) return;
             n = o.n;
@@ -99,13 +99,13 @@ namespace PaidLeave.Sim
             pursuit = o.pursuit;
             carId = o.carId;
         }
-        public object Copy() => new Shape20(this);
+        public object Copy() => new Shape18(this);
     }
 
-    public sealed partial class Shape21 : ICopy
+    public sealed partial class Shape19 : ICopy
     {
-        public Shape21() { }
-        public Shape21(Shape21 o)
+        public Shape19() { }
+        public Shape19(Shape19 o)
         {
             if (o == null) return;
             seed = o.seed;
@@ -125,7 +125,7 @@ namespace PaidLeave.Sim
             pursuitRun = o.pursuitRun;
             freeRoam = o.freeRoam;
         }
-        public Shape21(ShiftOpts o)
+        public Shape19(ShiftOpts o)
         {
             if (o == null) return;
             seed = o.seed;
@@ -145,6 +145,6 @@ namespace PaidLeave.Sim
             pursuitRun = o.pursuitRun;
             freeRoam = o.freeRoam;
         }
-        public object Copy() => new Shape21(this);
+        public object Copy() => new Shape19(this);
     }
 }

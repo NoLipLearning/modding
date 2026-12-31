@@ -138,7 +138,7 @@ namespace PaidLeave.Sim
         public object Copy() => new LostLimb(this);
     }
 
-    public sealed partial class WorldOpts : ICopy, IShiftOptsOrWorldOpts, IHeardFromResult, IWorldOpts
+    public sealed partial class WorldOpts : ICopy, IShiftOptsOrWorldOpts, IWorldOpts
     {
         public WorldOpts() { }
         public WorldOpts(WorldOpts o)
@@ -204,7 +204,7 @@ namespace PaidLeave.Sim
             boom = o.boom;
         }
         public object Copy() => new WorldOpts(this);
-        public WorldOpts Assign(IHeardFromResult o)
+        public WorldOpts Assign(HeardFromResult o)
         {
             if (o == null) return this;
             if (o.heardOf != null) heardOf = o.heardOf;
@@ -218,7 +218,6 @@ namespace PaidLeave.Sim
         Equipment IShiftOptsOrWorldOpts.equipment { get => equipment; set => equipment = value; }
         bool? IShiftOptsOrWorldOpts.freeRoam { get => freeRoam; set => freeRoam = value; }
         List<string> IShiftOptsOrWorldOpts.mods { get => mods; set => mods = value; }
-        HeardOf IHeardFromResult.heardOf { get => heardOf; set => heardOf = value; }
         double IWorldOpts.seed { get => seed; set => seed = value; }
         string IWorldOpts.time { get => time; set => time = value; }
         string IWorldOpts.driverMode { get => driverMode; set => driverMode = value; }
@@ -248,7 +247,7 @@ namespace PaidLeave.Sim
         double? IWorldOpts.boom { get => boom; set => boom = value; }
     }
     [OneOf(typeof(WorldOpts))]
-    public interface IWorldOpts : ICopy, IHeardFromResult
+    public interface IWorldOpts : ICopy
     {
         double seed { get; set; }
         string time { get; set; }
@@ -269,7 +268,7 @@ namespace PaidLeave.Sim
         bool? briefed { get; set; }
         List<string> mods { get; set; }
         Table<string> storyVars { get; set; }
-        new HeardOf heardOf { get; set; }
+        HeardOf heardOf { get; set; }
         string temper { get; set; }
         string personality { get; set; }
         string record { get; set; }
@@ -280,7 +279,7 @@ namespace PaidLeave.Sim
     }
 
     [OneOf(typeof(WorldOpts), typeof(ShiftOpts))]
-    public interface IShiftOptsOrWorldOpts : ICopy, IWorldOpts, IHeardFromResult
+    public interface IShiftOptsOrWorldOpts : ICopy, IWorldOpts
     {
         new double seed { get; set; }
         new string time { get; set; }
@@ -1481,7 +1480,7 @@ namespace PaidLeave.Sim
             hirail = o.hirail;
             half = o.half;
         }
-        public Vehicle(Shape19 o)
+        public Vehicle(Shape17 o)
         {
             if (o == null) return;
             id = o.id;
@@ -1528,7 +1527,7 @@ namespace PaidLeave.Sim
             hirail = o.hirail;
             half = o.half;
         }
-        public Vehicle(Shape23 o)
+        public Vehicle(Shape21 o)
         {
             if (o == null) return;
             pos = o.pos;

@@ -623,15 +623,6 @@ namespace PaidLeave.Sim
             up = o.up;
         }
         public object Copy() => new FpvFrameNetted(this);
-        public FpvFrameNetted Assign(FpvFrameNetted o)
-        {
-            if (o == null) return this;
-            si = o.si;
-            at = o.at;
-            if (o.by != null) by = o.by;
-            if (o.up != null) up = o.up;
-            return this;
-        }
     }
 
     public sealed partial class FpvFrameShed : ICopy

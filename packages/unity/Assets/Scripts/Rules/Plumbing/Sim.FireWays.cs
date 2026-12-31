@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 
 namespace PaidLeave.Sim
 {
-    public sealed partial class Cell : XZ, IVec3OrXZ, ISimEventAtOrVec3OrXZ, INoiseAt, IShape17
+    public sealed partial class Cell : XZ, IVec3OrXZ, ISimEventAtOrVec3OrXZ, INoiseAt
     {
         public Cell() { }
         public Cell(Cell o)
@@ -26,8 +26,6 @@ namespace PaidLeave.Sim
         double INoiseAt.x { get => x; set => x = value; }
         double? INoiseAt.y { get => default; set => Js.NoField("Cell", "y"); }
         double INoiseAt.z { get => z; set => z = value; }
-        double? IShape17.x { get => x; set => x = value.Value; }
-        double? IShape17.z { get => z; set => z = value.Value; }
     }
 
     public sealed partial class Tyre : ICopy
@@ -49,7 +47,7 @@ namespace PaidLeave.Sim
         public object Copy() => new Tyre(this);
     }
 
-    public sealed partial class Sheet : XZ, IVec3OrXZ, ISimEventAtOrVec3OrXZ, INoiseAt, ICornerOfS, IWideOfS, IShape17
+    public sealed partial class Sheet : XZ, IVec3OrXZ, ISimEventAtOrVec3OrXZ, INoiseAt, ICornerOfS, IWideOfS
     {
         public Sheet() { }
         public Sheet(Sheet o)
@@ -79,8 +77,6 @@ namespace PaidLeave.Sim
         double ICornerOfS.yaw { get => yaw; set => yaw = value; }
         double ICornerOfS.open { get => open; set => open = value; }
         double IWideOfS.open { get => open; set => open = value; }
-        double? IShape17.x { get => x; set => x = value.Value; }
-        double? IShape17.z { get => z; set => z = value.Value; }
     }
 
     public sealed partial class FireWays : ICopy
@@ -129,7 +125,7 @@ namespace PaidLeave.Sim
         public object Copy() => new FireWaysTrail(this);
     }
 
-    public sealed partial class FireWaysFoam : XZ, IVec3OrXZ, ISimEventAtOrVec3OrXZ, INoiseAt, IShape17
+    public sealed partial class FireWaysFoam : XZ, IVec3OrXZ, ISimEventAtOrVec3OrXZ, INoiseAt
     {
         public FireWaysFoam() { }
         public FireWaysFoam(FireWaysFoam o)
@@ -148,11 +144,9 @@ namespace PaidLeave.Sim
         double INoiseAt.x { get => x; set => x = value; }
         double? INoiseAt.y { get => default; set => Js.NoField("FireWaysFoam", "y"); }
         double INoiseAt.z { get => z; set => z = value; }
-        double? IShape17.x { get => x; set => x = value.Value; }
-        double? IShape17.z { get => z; set => z = value.Value; }
     }
 
-    public sealed partial class Best3 : XZ, IVec3OrXZ, ISimEventAtOrVec3OrXZ, INoiseAt, IShape17
+    public sealed partial class Best3 : XZ, IVec3OrXZ, ISimEventAtOrVec3OrXZ, INoiseAt
     {
         public Best3() { }
         public Best3(Best3 o)
@@ -170,8 +164,6 @@ namespace PaidLeave.Sim
         double INoiseAt.x { get => x; set => x = value; }
         double? INoiseAt.y { get => default; set => Js.NoField("Best3", "y"); }
         double INoiseAt.z { get => z; set => z = value; }
-        double? IShape17.x { get => x; set => x = value.Value; }
-        double? IShape17.z { get => z; set => z = value.Value; }
     }
 
     public sealed partial class WideOfS : ICopy, IWideOfS

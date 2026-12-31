@@ -74,7 +74,7 @@ namespace PaidLeave.Sim
         public double nextYell;
         public List<double> said;
         /// <summary>When an officer was last soaked, by index.</summary>
-        public List<double> wet;
+        public List<double?> wet;
         /// <summary>Hoses nobody has hold of, and who is not knocked over again yet by a hose of ours (`hoseHold.ts`).</summary>
         public List<LooseHose> loose;
         public Table<double?> doused;
@@ -336,7 +336,7 @@ namespace PaidLeave.Sim
                 jets = new List<FrameFireCrewJets>(),
                 nextYell = 0,
                 said = new List<double>(),
-                wet = new List<double>(),
+                wet = new List<double?>(),
             };
             MissionRules.Radio(world, f.cause == "bin" ? FireCrewLines.FIRE_RADIO.bin : FireCrewLines.FIRE_RADIO.fire);
         }

@@ -447,7 +447,7 @@ namespace PaidLeave.Sim
         double? limbRange { get; set; }
     }
 
-    public sealed partial class Tag : ICopy, IIv, ITalkKeysPressed, IBig, IShape16, ISceneRulesShape
+    public sealed partial class Tag : ICopy, IIv, ITalkKeysPressed, IBig, ISceneRulesShape
     {
         public Tag() { }
         public Tag(Tag o)
@@ -462,7 +462,6 @@ namespace PaidLeave.Sim
         bool? ITalkKeysPressed.spokenAsk { get => default; set => Js.NoField("Tag", "spokenAsk"); }
         bool? ITalkKeysPressed.firm { get => default; set => Js.NoField("Tag", "firm"); }
         string IBig.big { get => default; set => Js.NoField("Tag", "big"); }
-        List<string> IShape16.fingers { get => default; set => Js.NoField("Tag", "fingers"); }
         string ISceneRulesShape.command { get => default; set => Js.NoField("Tag", "command"); }
         string ISceneRulesShape.ask { get => default; set => Js.NoField("Tag", "ask"); }
         public double? this[string k]
@@ -787,32 +786,6 @@ namespace PaidLeave.Sim
         public object Copy() => new P(this);
     }
 
-    public sealed partial class Shape17 : ICopy, IShape17
-    {
-        public Shape17() { }
-        public Shape17(Shape17 o)
-        {
-            if (o == null) return;
-            x = o.x;
-            z = o.z;
-        }
-        public Shape17(IShape17 o)
-        {
-            if (o == null) return;
-            x = o.x;
-            z = o.z;
-        }
-        public object Copy() => new Shape17(this);
-        double? IShape17.x { get => x; set => x = value; }
-        double? IShape17.z { get => z; set => z = value; }
-    }
-    [OneOf(typeof(Shape17))]
-    public interface IShape17 : ICopy
-    {
-        double? x { get; set; }
-        double? z { get; set; }
-    }
-
     public sealed partial class Line2 : ICopy, ILine, ISpeakerOfE
     {
         public Line2() { }
@@ -917,10 +890,10 @@ namespace PaidLeave.Sim
         public object Copy() => new Feet(this);
     }
 
-    public sealed partial class Shape25 : ICopy, IExpressionCue, IExpressionBeat
+    public sealed partial class Shape23 : ICopy, IExpressionCue, IExpressionBeat
     {
-        public Shape25() { }
-        public Shape25(Shape25 o)
+        public Shape23() { }
+        public Shape23(Shape23 o)
         {
             if (o == null) return;
             name = o.name;
@@ -933,7 +906,7 @@ namespace PaidLeave.Sim
             held = o.held;
             take = o.take;
         }
-        public Shape25(IExpressionCue o)
+        public Shape23(IExpressionCue o)
         {
             if (o == null) return;
             name = o.name;
@@ -946,7 +919,7 @@ namespace PaidLeave.Sim
             held = o.held;
             take = o.take;
         }
-        public object Copy() => new Shape25(this);
+        public object Copy() => new Shape23(this);
         string IExpressionCue.name { get => name; set => name = value; }
         double IExpressionCue.from { get => from.Value; set => from = value; }
         double IExpressionCue.until { get => until.Value; set => until = value; }
@@ -956,7 +929,7 @@ namespace PaidLeave.Sim
         bool? IExpressionCue.challenged { get => challenged; set => challenged = value; }
         bool? IExpressionCue.held { get => held; set => held = value; }
         string IExpressionCue.take { get => take; set => take = value; }
-        IExpressionBeat IExpressionCue.previous { get => default; set => Js.NoField("Shape25", "previous"); }
+        IExpressionBeat IExpressionCue.previous { get => default; set => Js.NoField("Shape23", "previous"); }
         string IExpressionBeat.name { get => name; set => name = value; }
         double IExpressionBeat.from { get => from.Value; set => from = value; }
         double IExpressionBeat.until { get => until.Value; set => until = value; }
@@ -968,10 +941,10 @@ namespace PaidLeave.Sim
         string IExpressionBeat.take { get => take; set => take = value; }
     }
 
-    public sealed partial class Shape26 : ICopy, IShape26
+    public sealed partial class Shape24 : ICopy, IShape24
     {
-        public Shape26() { }
-        public Shape26(Shape26 o)
+        public Shape24() { }
+        public Shape24(Shape24 o)
         {
             if (o == null) return;
             start = o.start;
@@ -995,7 +968,7 @@ namespace PaidLeave.Sim
             slumped = o.slumped;
             brawlWith = o.brawlWith;
         }
-        public Shape26(IShape26 o)
+        public Shape24(IShape24 o)
         {
             if (o == null) return;
             start = o.start;
@@ -1019,30 +992,30 @@ namespace PaidLeave.Sim
             slumped = o.slumped;
             brawlWith = o.brawlWith;
         }
-        public object Copy() => new Shape26(this);
-        string IShape26.start { get => start; set => start = value; }
-        string IShape26.label { get => label; set => label = value; }
-        IncidentRolesExtrasIntents IShape26.intents { get => intents; set => intents = value; }
-        string IShape26.asHappened { get => asHappened; set => asHappened = value; }
-        bool? IShape26.unarmed { get => unarmed; set => unarmed = value; }
-        string IShape26.gun { get => gun; set => gun = value; }
-        string IShape26.style { get => style; set => style = value; }
-        string IShape26.temper { get => temper; set => temper = value; }
-        string IShape26.fleeTo { get => fleeTo; set => fleeTo = value; }
-        IIncidentRolesDriverLook IShape26.look { get => look; set => look = value; }
-        List<double> IShape26.exitAfter { get => exitAfter; set => exitAfter = value; }
-        bool? IShape26.staysInCar { get => staysInCar; set => staysInCar = value; }
-        string IShape26.seat { get => seat; set => seat = value; }
-        bool? IShape26.onFoot { get => onFoot; set => onFoot = value; }
-        double? IShape26.boltFor { get => boltFor; set => boltFor = value; }
-        bool? IShape26.onSight { get => onSight; set => onSight = value; }
-        string IShape26.escapeRadio { get => escapeRadio; set => escapeRadio = value; }
-        bool? IShape26.startsDown { get => startsDown; set => startsDown = value; }
-        bool? IShape26.slumped { get => slumped; set => slumped = value; }
-        string IShape26.brawlWith { get => brawlWith; set => brawlWith = value; }
+        public object Copy() => new Shape24(this);
+        string IShape24.start { get => start; set => start = value; }
+        string IShape24.label { get => label; set => label = value; }
+        IncidentRolesExtrasIntents IShape24.intents { get => intents; set => intents = value; }
+        string IShape24.asHappened { get => asHappened; set => asHappened = value; }
+        bool? IShape24.unarmed { get => unarmed; set => unarmed = value; }
+        string IShape24.gun { get => gun; set => gun = value; }
+        string IShape24.style { get => style; set => style = value; }
+        string IShape24.temper { get => temper; set => temper = value; }
+        string IShape24.fleeTo { get => fleeTo; set => fleeTo = value; }
+        IIncidentRolesDriverLook IShape24.look { get => look; set => look = value; }
+        List<double> IShape24.exitAfter { get => exitAfter; set => exitAfter = value; }
+        bool? IShape24.staysInCar { get => staysInCar; set => staysInCar = value; }
+        string IShape24.seat { get => seat; set => seat = value; }
+        bool? IShape24.onFoot { get => onFoot; set => onFoot = value; }
+        double? IShape24.boltFor { get => boltFor; set => boltFor = value; }
+        bool? IShape24.onSight { get => onSight; set => onSight = value; }
+        string IShape24.escapeRadio { get => escapeRadio; set => escapeRadio = value; }
+        bool? IShape24.startsDown { get => startsDown; set => startsDown = value; }
+        bool? IShape24.slumped { get => slumped; set => slumped = value; }
+        string IShape24.brawlWith { get => brawlWith; set => brawlWith = value; }
     }
-    [OneOf(typeof(Shape26))]
-    public interface IShape26 : ICopy
+    [OneOf(typeof(Shape24))]
+    public interface IShape24 : ICopy
     {
         string start { get; set; }
         string label { get; set; }
@@ -1347,7 +1320,7 @@ namespace PaidLeave.Sim
         public object Copy() => new IncidentBriefing(this);
     }
 
-    public sealed partial class IncidentRolesDriver : ICopy, IShape26
+    public sealed partial class IncidentRolesDriver : ICopy, IShape24
     {
         public IncidentRolesDriver() { }
         public IncidentRolesDriver(IncidentRolesDriver o)
@@ -1370,26 +1343,26 @@ namespace PaidLeave.Sim
             look = o.look;
         }
         public object Copy() => new IncidentRolesDriver(this);
-        string IShape26.start { get => default; set => Js.NoField("IncidentRolesDriver", "start"); }
-        string IShape26.label { get => label; set => label = value; }
-        IncidentRolesExtrasIntents IShape26.intents { get => default; set => Js.NoField("IncidentRolesDriver", "intents"); }
-        string IShape26.asHappened { get => default; set => Js.NoField("IncidentRolesDriver", "asHappened"); }
-        bool? IShape26.unarmed { get => default; set => Js.NoField("IncidentRolesDriver", "unarmed"); }
-        string IShape26.gun { get => default; set => Js.NoField("IncidentRolesDriver", "gun"); }
-        string IShape26.style { get => style; set => style = value; }
-        string IShape26.temper { get => temper; set => temper = value; }
-        string IShape26.fleeTo { get => fleeTo; set => fleeTo = value; }
-        IIncidentRolesDriverLook IShape26.look { get => look; set => look = value; }
-        List<double> IShape26.exitAfter { get => exitAfter; set => exitAfter = value; }
-        bool? IShape26.staysInCar { get => staysInCar; set => staysInCar = value; }
-        string IShape26.seat { get => seat; set => seat = value; }
-        bool? IShape26.onFoot { get => onFoot; set => onFoot = value; }
-        double? IShape26.boltFor { get => boltFor; set => boltFor = value; }
-        bool? IShape26.onSight { get => onSight; set => onSight = value; }
-        string IShape26.escapeRadio { get => escapeRadio; set => escapeRadio = value; }
-        bool? IShape26.startsDown { get => startsDown; set => startsDown = value; }
-        bool? IShape26.slumped { get => slumped; set => slumped = value; }
-        string IShape26.brawlWith { get => brawlWith; set => brawlWith = value; }
+        string IShape24.start { get => default; set => Js.NoField("IncidentRolesDriver", "start"); }
+        string IShape24.label { get => label; set => label = value; }
+        IncidentRolesExtrasIntents IShape24.intents { get => default; set => Js.NoField("IncidentRolesDriver", "intents"); }
+        string IShape24.asHappened { get => default; set => Js.NoField("IncidentRolesDriver", "asHappened"); }
+        bool? IShape24.unarmed { get => default; set => Js.NoField("IncidentRolesDriver", "unarmed"); }
+        string IShape24.gun { get => default; set => Js.NoField("IncidentRolesDriver", "gun"); }
+        string IShape24.style { get => style; set => style = value; }
+        string IShape24.temper { get => temper; set => temper = value; }
+        string IShape24.fleeTo { get => fleeTo; set => fleeTo = value; }
+        IIncidentRolesDriverLook IShape24.look { get => look; set => look = value; }
+        List<double> IShape24.exitAfter { get => exitAfter; set => exitAfter = value; }
+        bool? IShape24.staysInCar { get => staysInCar; set => staysInCar = value; }
+        string IShape24.seat { get => seat; set => seat = value; }
+        bool? IShape24.onFoot { get => onFoot; set => onFoot = value; }
+        double? IShape24.boltFor { get => boltFor; set => boltFor = value; }
+        bool? IShape24.onSight { get => onSight; set => onSight = value; }
+        string IShape24.escapeRadio { get => escapeRadio; set => escapeRadio = value; }
+        bool? IShape24.startsDown { get => startsDown; set => startsDown = value; }
+        bool? IShape24.slumped { get => slumped; set => slumped = value; }
+        string IShape24.brawlWith { get => brawlWith; set => brawlWith = value; }
     }
 
     public sealed partial class IncidentRolesExtrasIntents : ICopy, IModIntentOddsOdds
@@ -1563,7 +1536,7 @@ namespace PaidLeave.Sim
         new string sex { get; set; }
     }
 
-    public sealed partial class IncidentRolesExtras : ICopy, IShape26
+    public sealed partial class IncidentRolesExtras : ICopy, IShape24
     {
         public IncidentRolesExtras() { }
         public IncidentRolesExtras(IncidentRolesExtras o)
@@ -1581,26 +1554,26 @@ namespace PaidLeave.Sim
             look = o.look;
         }
         public object Copy() => new IncidentRolesExtras(this);
-        string IShape26.start { get => start; set => start = value; }
-        string IShape26.label { get => label; set => label = value; }
-        IncidentRolesExtrasIntents IShape26.intents { get => intents; set => intents = value; }
-        string IShape26.asHappened { get => asHappened; set => asHappened = value; }
-        bool? IShape26.unarmed { get => unarmed; set => unarmed = value; }
-        string IShape26.gun { get => gun; set => gun = value; }
-        string IShape26.style { get => style; set => style = value; }
-        string IShape26.temper { get => temper; set => temper = value; }
-        string IShape26.fleeTo { get => fleeTo; set => fleeTo = value; }
-        IIncidentRolesDriverLook IShape26.look { get => (IIncidentRolesDriverLook)look; set => look = (IIncidentRolesExtrasLook)value; }
-        List<double> IShape26.exitAfter { get => default; set => Js.NoField("IncidentRolesExtras", "exitAfter"); }
-        bool? IShape26.staysInCar { get => default; set => Js.NoField("IncidentRolesExtras", "staysInCar"); }
-        string IShape26.seat { get => default; set => Js.NoField("IncidentRolesExtras", "seat"); }
-        bool? IShape26.onFoot { get => default; set => Js.NoField("IncidentRolesExtras", "onFoot"); }
-        double? IShape26.boltFor { get => default; set => Js.NoField("IncidentRolesExtras", "boltFor"); }
-        bool? IShape26.onSight { get => default; set => Js.NoField("IncidentRolesExtras", "onSight"); }
-        string IShape26.escapeRadio { get => default; set => Js.NoField("IncidentRolesExtras", "escapeRadio"); }
-        bool? IShape26.startsDown { get => default; set => Js.NoField("IncidentRolesExtras", "startsDown"); }
-        bool? IShape26.slumped { get => default; set => Js.NoField("IncidentRolesExtras", "slumped"); }
-        string IShape26.brawlWith { get => default; set => Js.NoField("IncidentRolesExtras", "brawlWith"); }
+        string IShape24.start { get => start; set => start = value; }
+        string IShape24.label { get => label; set => label = value; }
+        IncidentRolesExtrasIntents IShape24.intents { get => intents; set => intents = value; }
+        string IShape24.asHappened { get => asHappened; set => asHappened = value; }
+        bool? IShape24.unarmed { get => unarmed; set => unarmed = value; }
+        string IShape24.gun { get => gun; set => gun = value; }
+        string IShape24.style { get => style; set => style = value; }
+        string IShape24.temper { get => temper; set => temper = value; }
+        string IShape24.fleeTo { get => fleeTo; set => fleeTo = value; }
+        IIncidentRolesDriverLook IShape24.look { get => (IIncidentRolesDriverLook)look; set => look = (IIncidentRolesExtrasLook)value; }
+        List<double> IShape24.exitAfter { get => default; set => Js.NoField("IncidentRolesExtras", "exitAfter"); }
+        bool? IShape24.staysInCar { get => default; set => Js.NoField("IncidentRolesExtras", "staysInCar"); }
+        string IShape24.seat { get => default; set => Js.NoField("IncidentRolesExtras", "seat"); }
+        bool? IShape24.onFoot { get => default; set => Js.NoField("IncidentRolesExtras", "onFoot"); }
+        double? IShape24.boltFor { get => default; set => Js.NoField("IncidentRolesExtras", "boltFor"); }
+        bool? IShape24.onSight { get => default; set => Js.NoField("IncidentRolesExtras", "onSight"); }
+        string IShape24.escapeRadio { get => default; set => Js.NoField("IncidentRolesExtras", "escapeRadio"); }
+        bool? IShape24.startsDown { get => default; set => Js.NoField("IncidentRolesExtras", "startsDown"); }
+        bool? IShape24.slumped { get => default; set => Js.NoField("IncidentRolesExtras", "slumped"); }
+        string IShape24.brawlWith { get => default; set => Js.NoField("IncidentRolesExtras", "brawlWith"); }
     }
 
     public sealed partial class IncidentRoles : ICopy, ISceneCastIncRoles

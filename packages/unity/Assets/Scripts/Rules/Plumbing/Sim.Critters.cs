@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 
 namespace PaidLeave.Sim
 {
-    public sealed partial class Critter : XZ, IVec3OrXZ, ISimEventAtOrVec3OrXZ, INoiseAt, IShape17
+    public sealed partial class Critter : XZ, IVec3OrXZ, ISimEventAtOrVec3OrXZ, INoiseAt
     {
         public Critter() { }
         public Critter(Critter o)
@@ -55,8 +55,6 @@ namespace PaidLeave.Sim
         double INoiseAt.x { get => x; set => x = value; }
         double? INoiseAt.y { get => y; set => y = value.Value; }
         double INoiseAt.z { get => z; set => z = value; }
-        double? IShape17.x { get => x; set => x = value.Value; }
-        double? IShape17.z { get => z; set => z = value.Value; }
     }
 
     public sealed partial class Critters : ICopy

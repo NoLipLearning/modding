@@ -321,7 +321,7 @@ namespace PaidLeave.Sim
         public object Copy() => new StageBodyPassing(this);
     }
 
-    public sealed partial class StageBodyHears : XZ, IVec3OrXZ, ISimEventAtOrVec3OrXZ, INoiseAt, IShape17
+    public sealed partial class StageBodyHears : XZ, IVec3OrXZ, ISimEventAtOrVec3OrXZ, INoiseAt
     {
         public StageBodyHears() { }
         public StageBodyHears(StageBodyHears o)
@@ -345,8 +345,6 @@ namespace PaidLeave.Sim
         double INoiseAt.x { get => x; set => x = value; }
         double? INoiseAt.y { get => default; set => Js.NoField("StageBodyHears", "y"); }
         double INoiseAt.z { get => z; set => z = value; }
-        double? IShape17.x { get => x; set => x = value.Value; }
-        double? IShape17.z { get => z; set => z = value.Value; }
     }
 
     public sealed partial class StageFrame : ICopy
@@ -364,12 +362,6 @@ namespace PaidLeave.Sim
             folded = o.folded;
         }
         public object Copy() => new StageFrame(this);
-        public StageFrame Assign(IShape16 o)
-        {
-            if (o == null) return this;
-            if (o.fingers != null) fingers = o.fingers;
-            return this;
-        }
     }
 
     public sealed partial class PieceState : ICopy

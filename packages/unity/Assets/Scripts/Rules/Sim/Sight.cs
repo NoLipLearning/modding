@@ -52,7 +52,7 @@ namespace PaidLeave.Sim
         public string folded;
     }
 
-    public sealed partial class Shape23
+    public sealed partial class Shape21
     {
         public Vec3 pos;
         public double yaw;
@@ -144,7 +144,7 @@ namespace PaidLeave.Sim
                 cars = (f.cars ?? new List<FrameCars>()).Map(
                     (arg, i) =>
                     {
-                        var c = new Shape23(arg);
+                        var c = new Shape21(arg);
                         return new Vehicle(c) { id = c.stopped == true ? Points.STOP_CAR : $"car{Js.Str(i)}" };
                     }
                 ),
