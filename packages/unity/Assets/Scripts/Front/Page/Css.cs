@@ -7,21 +7,53 @@ using System.Text.RegularExpressions;
 namespace PaidLeave.Front
 {
     /// How something looks: names of the style sheet and what they come to. A name that is not there is null.
-    public sealed class Look
+    /// Once `Css.Of` has made one it stays as it is, and everybody who looks the same has the same one: what Layout.cs works out
+    /// of it (the other half of this class) is worked out once.
+    public sealed partial class Look
     {
-        readonly Dictionary<string, string> all = new Dictionary<string, string>(StringComparer.Ordinal);
+        static readonly Dictionary<string, int> ids = new Dictionary<string, int>(StringComparer.Ordinal);
+        static readonly List<string> names = new List<string>();
+        /// The number of a name, for whoever asks for it often.
+        internal static int Id(string name)
+        {
+            if (ids.TryGetValue(name, out var i)) return i;
+            ids[name] = i = names.Count;
+            names.Add(name);
+            return i;
+        }
+        internal static string Name(int id) => names[id];
+        internal static int Known => names.Count;
+
+        string[] all;
+        /// How big its letters are.
+        internal double Letter = double.NaN;
+        public Look() => all = new string[names.Count + 8];
+        internal string this[int id]
+        {
+            get => id < all.Length ? all[id] : null;
+            set
+            {
+                if (id >= all.Length) Array.Resize(ref all, names.Count + 8);
+                all[id] = value;
+            }
+        }
         public string this[string name]
         {
-            get => all.TryGetValue(name, out var v) ? v : null;
-            set => all[name] = value;
+            get => ids.TryGetValue(name, out var i) ? this[i] : null;
+            set => this[Id(name)] = value;
         }
-        public IEnumerable<string> Names => all.Keys;
-        public Look Copy()
+        public IEnumerable<string> Names
         {
-            var l = new Look();
-            foreach (var p in all) l.all[p.Key] = p.Value;
-            return l;
+            get { for (var i = 0; i < all.Length; i++) if (all[i] != null) yield return names[i]; }
         }
+        public Look Copy() => new Look { all = (string[])all.Clone(), Letter = Letter };
+
+        // ---- What it was made of: Css.Of asks whether it has made this one before ----
+        internal Dictionary<int, Look> Kin;
+        internal Look Next;
+        internal string Part;
+        internal int[] Rules;
+        internal (string name, string value)[] Hand;
     }
 
     /// The browser game's own style sheet, worked out for the elements of Dom.cs: which rules count, and what they come to
@@ -54,7 +86,14 @@ namespace PaidLeave.Front
         static Regex R(string s) => new Regex(s, RegexOptions.CultureInvariant);
 
         // ---- Selectors ----
-        sealed class Selector { public Func<El, bool> Test; public int Weight; public string Part = ""; }
+        sealed class Selector
+        {
+            public Func<El, bool> Test;
+            public int Weight;
+            public string Part = "";
+            /// What an element must have for it, if only one thing is asked: an `id`, else a class, else a tag.
+            public string Id, Class, Tag;
+        }
         /// What the mouse and the keyboard are on; Window.cs keeps it.
         public static Func<El, bool> Hover = _ => false, Ringed = _ => false, Within = _ => false;
         static readonly Dictionary<string, Func<El, bool>> States = new Dictionary<string, Func<El, bool>>
@@ -66,11 +105,19 @@ namespace PaidLeave.Front
             ["disabled"] = e => e.HasAttribute("disabled"),
             ["checked"] = e => e.Checked,
             ["empty"] = e => e.ChildNodes.Count == 0,
-            ["first-child"] = e => e.Parent?.FirstElementChild == e,
+            ["first-child"] = e => e.Parent != null && Kin(e, false, false) == null,
             ["focus-within"] = e => Within(e),
-            ["last-of-type"] = e => e.Parent?.Children.LastOrDefault(k => k.Tag == e.Tag) == e,
-            ["last-child"] = e => e.Parent?.LastElementChild == e,
+            ["last-of-type"] = e => e.Parent != null && Kin(e, true, true) == null,
+            ["last-child"] = e => e.Parent != null && Kin(e, true, false) == null,
         };
+        /// The nearest element beside it, before or after it; `same`: with the same tag. Null: there is none.
+        static El Kin(El e, bool after, bool same)
+        {
+            var all = e.Parent.ChildNodes;
+            var by = after ? 1 : -1;
+            for (var i = all.IndexOf(e) + by; i >= 0 && i < all.Count; i += by) if (all[i] is El k && (!same || k.Tag == e.Tag)) return k;
+            return null;
+        }
         static readonly Regex Nth = R(@"^(?:([+-]?\d*)n)?([+-]?\d+)?$");
         /// `2n`, `-n + 2`, `3`, `odd`.
         static Func<El, bool> Count(string says)
@@ -83,7 +130,16 @@ namespace PaidLeave.Front
             var b = m.Groups[2].Success ? int.Parse(m.Groups[2].Value) : 0;
             return e =>
             {
-                var i = (e.Parent == null ? -1 : e.Parent.Children.TakeWhile(k => k != e).Count()) + 1 - b;
+                var i = -b;
+                if (e.Parent != null)
+                {
+                    i++;
+                    foreach (var n in e.Parent.ChildNodes)
+                    {
+                        if (n == e) break;
+                        if (n is El) i++;
+                    }
+                }
                 return i + b > 0 && (a != 0 ? i % a == 0 && i / a >= 0 : i == 0);
             };
         }
@@ -93,6 +149,7 @@ namespace PaidLeave.Front
         {
             var tests = new List<Func<El, bool>>();
             var (weight, part) = (0, "");
+            string ofId = null, ofClass = null, ofTag = null;
             while (s != "")
             {
                 var m = Piece.Match(s);
@@ -103,16 +160,19 @@ namespace PaidLeave.Front
                 {
                     if (tag == "*") continue;
                     weight++;
+                    ofTag = tag;
                     tests.Add(e => e.Tag == tag);
                 }
                 else if (G(2) is { } id)
                 {
                     weight += 10000;
+                    ofId = id;
                     tests.Add(e => e.GetAttribute("id") == id);
                 }
                 else if (G(3) is { } cls)
                 {
                     weight += 100;
+                    ofClass = cls;
                     tests.Add(e => e.ClassList.Contains(cls));
                 }
                 else if (G(4) is { } attr)
@@ -136,7 +196,11 @@ namespace PaidLeave.Front
                 {
                     var none = Split(not, ',').Select(Read).ToArray();
                     weight += none.Max(n => n.Weight);
-                    tests.Add(e => !none.Any(n => n.Test(e)));
+                    tests.Add(e =>
+                    {
+                        foreach (var n in none) if (n.Test(e)) return false;
+                        return true;
+                    });
                 }
                 else
                 {
@@ -149,7 +213,7 @@ namespace PaidLeave.Front
             var all = tests.ToArray();
             return new Selector
             {
-                Weight = weight, Part = part,
+                Weight = weight, Part = part, Id = ofId, Class = ofClass, Tag = ofTag,
                 Test = all.Length == 1 ? all[0] : e =>
                 {
                     foreach (var t in all) if (!t(e)) return false;
@@ -174,10 +238,16 @@ namespace PaidLeave.Front
                         for (var p = e.Parent; p != null; p = p.Parent) if (before(p)) return true;
                         return false;
                     }
-                    var kin = e.Parent == null ? new List<El>() : e.Parent.Children.TakeWhile(k => k != e).ToList();
-                    return how == "+" ? kin.Count > 0 && before(kin[kin.Count - 1]) : kin.Any(before);
+                    if (e.Parent == null) return false;
+                    if (how == "+") return Kin(e, false, false) is { } k && before(k);
+                    foreach (var n in e.Parent.ChildNodes)
+                    {
+                        if (n == e) return false;
+                        if (n is El b && before(b)) return true;
+                    }
+                    return false;
                 }
-                all = new Selector { Test = e => last.Test(e) && Near(e), Weight = all.Weight + last.Weight, Part = last.Part };
+                all = new Selector { Test = e => last.Test(e) && Near(e), Weight = all.Weight + last.Weight, Part = last.Part, Id = last.Id, Class = last.Class, Tag = last.Tag };
             }
             return all;
         }
@@ -279,10 +349,23 @@ namespace PaidLeave.Front
         {
             public Selector Of;
             public int Weight, Order;
-            public string Media;
-            public (string name, string value, bool must)[] Says;
+            public Media On;
+            /// What it says, by number and in the order it counts: first as it is written, then the short forms taken apart, then those that
+            /// wait for a `var(...)`.
+            public (int name, string value, bool must)[] Says;
         }
-        static List<Rule> rules = new List<Rule>();
+        /// An `@media`, and whether it fits the window as it is now.
+        sealed class Media { public string Asks; public bool Fits; }
+        /// The rules for one part (`before`; '' is the element itself) by what they need, so that only a few have to be asked.
+        sealed class Shelf
+        {
+            public readonly Dictionary<string, List<int>> Ids = new Dictionary<string, List<int>>(StringComparer.Ordinal), Classes = new Dictionary<string, List<int>>(StringComparer.Ordinal),
+                Tags = new Dictionary<string, List<int>>(StringComparer.Ordinal);
+            public readonly List<int> Rest = new List<int>();
+        }
+        static Rule[] rules = Array.Empty<Rule>();
+        static readonly Dictionary<string, Shelf> shelves = new Dictionary<string, Shelf>(StringComparer.Ordinal);
+        static readonly Dictionary<string, Media> medias = new Dictionary<string, Media>(StringComparer.Ordinal);
         /// Rules nobody here can follow, by selector: for the check, so that nothing goes missing in silence.
         public static readonly List<string> Skipped = new List<string>();
         /// The window, in the page's own units, and the size of a letter at the top of the page (`rem`).
@@ -318,6 +401,8 @@ namespace PaidLeave.Front
             var all = new List<Rule>();
             ends.Clear();
             Skipped.Clear();
+            medias.Clear();
+            shelves.Clear();
             var order = 0;
             var first = sheets.Items[0].Items.Count;
             foreach (var r in sheets.Items.SelectMany(s => s.Items))
@@ -326,18 +411,66 @@ namespace PaidLeave.Front
                 var sel = r.Items[0].Text;
                 if (sel.StartsWith("@keyframes ")) ends[sel.Substring(11)] = says;
                 else
+                {
+                    var asks = r.Items[1].Text ?? "";
+                    if (!medias.TryGetValue(asks, out var on)) medias[asks] = on = new Media { Asks = asks };
+                    var plain = InOrder(says);
                     foreach (var s in Split(sel, ','))
                         try
                         {
                             var of = Read(s);
                             // Any rule of the game wins over the first sheet.
-                            all.Add(new Rule { Of = of, Weight = of.Weight + (order >= first ? 10000000 : 0), Order = order, Media = r.Items[1].Text, Says = says });
+                            all.Add(new Rule { Of = of, Weight = of.Weight + (order >= first ? 10000000 : 0), Order = order, On = on, Says = plain });
                         }
                         catch (FormatException e) { Skipped.Add($"{s}: {e.Message}"); }
+                }
                 order++;
             }
-            rules = all.OrderBy(r => r.Weight).ThenBy(r => r.Order).ToList();
+            rules = all.OrderBy(r => r.Weight).ThenBy(r => r.Order).ToArray();
+            for (var i = 0; i < rules.Length; i++)
+            {
+                var of = rules[i].Of;
+                if (!shelves.TryGetValue(of.Part, out var shelf)) shelves[of.Part] = shelf = new Shelf();
+                if (of.Id != null) Put(shelf.Ids, of.Id, i);
+                else if (of.Class != null) Put(shelf.Classes, of.Class, i);
+                else if (of.Tag != null) Put(shelf.Tags, of.Tag, i);
+                else shelf.Rest.Add(i);
+            }
+            Forget();
         }
+        static void Put(Dictionary<string, List<int>> on, string name, int i)
+        {
+            if (!on.TryGetValue(name, out var l)) on[name] = l = new List<int>();
+            l.Add(i);
+        }
+        static (int, string, bool)[] InOrder((string name, string value, bool must)[] says)
+        {
+            var all = new List<(int, string, bool)>();
+            foreach (var (name, v, must) in says) all.Add((Look.Id(name), v, must));
+            // A later short form undoes an earlier long one, so they are taken apart in the order they come.
+            foreach (var (name, v, must) in says)
+                if (!v.Contains("var(")) foreach (var (n, x) in Long(name, v)) all.Add((Look.Id(n), x, must));
+            foreach (var (name, v, must) in says)
+                if (v.Contains("var(")) foreach (var (n, _) in Long(name, v)) if (n != name) all.Add((Look.Id(n), $"\u0001{name}\u0001{v}", must));
+            return all.ToArray();
+        }
+
+        // Every look there is, by what it is in; those of the page itself start here. Another window or sheet: they start over.
+        static readonly Dictionary<int, Look> tops = new Dictionary<int, Look>();
+        static int made;
+        static (double w, double h, double rem) seen;
+        /// How often the window changed: sizes that were worked out before that no longer count.
+        internal static int Turn { get; private set; }
+        static void Forget()
+        {
+            tops.Clear();
+            made = 0;
+            seen = (View.W, View.H, View.Rem);
+            Turn++;
+            foreach (var m in medias.Values) m.Fits = Fits(m.Asks);
+        }
+        /// Looks whether the window is another one now.
+        internal static void Fresh() { if (seen.w != View.W || seen.h != View.H || seen.rem != View.Rem) Forget(); }
         static readonly string[] HandedDown =
         {
             "color", "font-family", "font-size", "font-weight", "font-style", "letter-spacing", "line-height", "text-align", "text-transform",
@@ -355,53 +488,109 @@ namespace PaidLeave.Front
             for (var i = 0; i < 9 && v.Contains("var("); i++) v = Var.Replace(v, m => s[m.Groups[1].Value] ?? m.Groups[2].Value, 1);
             return v;
         }
+        static readonly int[] handed = HandedDown.Select(Look.Id).ToArray();
+        static readonly string[] firsts = HandedDown.Select(n => First[n]).ToArray();
+        static readonly int Animation = Look.Id("animation"), FontSize = Look.Id("font-size"), Spacing = Look.Id("letter-spacing"), Color = Look.Id("color");
+        static readonly List<int> hits = new List<int>();
+        static readonly List<(string name, string value)> bare = new List<(string, string)>();
+        static readonly Said said = new Said(), loud = new Said();
+        /// What was said about each name, by its number.
+        sealed class Said
+        {
+            string[] all = new string[256];
+            public readonly List<int> Names = new List<int>();
+            public string this[int n]
+            {
+                get => n < all.Length ? all[n] : null;
+                set
+                {
+                    if (n >= all.Length) Array.Resize(ref all, Look.Known + 64);
+                    if (all[n] == null && value != null) Names.Add(n);
+                    all[n] = value;
+                }
+            }
+            public void Clear()
+            {
+                foreach (var n in Names) all[n] = null;
+                Names.Clear();
+            }
+        }
+        static void Try(List<int> some, El e)
+        {
+            foreach (var i in some) if (rules[i].On.Fits && rules[i].Of.Test(e)) hits.Add(i);
+        }
         /// How `e` looks (or its `::before` and so on), given how what it is in looks. Null: no rule makes such a part.
         public static Look Of(El e, Look up, string part = "")
         {
-            var said = new Dictionary<string, string>(StringComparer.Ordinal);
-            var loud = new Dictionary<string, string>(StringComparer.Ordinal);
-            var any = false;
-            foreach (var r in rules)
+            Fresh();
+            hits.Clear();
+            if (shelves.TryGetValue(part, out var shelf))
             {
-                if (r.Of.Part != part || !r.Of.Test(e) || !Fits(r.Media)) continue;
-                any = true;
-                foreach (var (name, v, must) in r.Says) (must ? loud : said)[name] = v;
-                // A later short form undoes an earlier long one, so they are taken apart in the order they come.
-                foreach (var (name, v, must) in r.Says)
-                    if (!v.Contains("var(")) foreach (var (n, x) in Long(name, v)) (must ? loud : said)[n] = x;
-                foreach (var (name, v, must) in r.Says)
-                    if (v.Contains("var(")) foreach (var (n, _) in Long(name, v)) if (n != name) (must ? loud : said)[n] = $"\u0001{name}\u0001{v}";
+                if (shelf.Ids.Count > 0 && e.GetAttribute("id") is { } id && shelf.Ids.TryGetValue(id, out var some)) Try(some, e);
+                var classes = e.ClassList.List;
+                for (var i = 0; i < classes.Length; i++)
+                    if (Array.IndexOf(classes, classes[i]) == i && shelf.Classes.TryGetValue(classes[i], out some)) Try(some, e);
+                if (shelf.Tags.TryGetValue(e.Tag, out some)) Try(some, e);
+                Try(shelf.Rest, e);
+                hits.Sort();
             }
-            if (part != "" && !any) return null;
-            if (part == "") foreach (var (n, v) in e.Style.Own) foreach (var (k, x) in Long(n, v)) said[k] = x;
-            if (said.TryGetValue("animation", out var a) && Run.Match(a) is { Success: true } run && ends.TryGetValue(run.Groups[1].Value, out var end))
-                foreach (var (n, v, _) in end) foreach (var (k, x) in Long(n, v)) said[k] = x;
-            foreach (var p in loud) said[p.Key] = p.Value;
+            if (part != "" && hits.Count == 0) return null;
+            var own = part == "" ? e.Style.Own : bare;
+            var key = part.Length;
+            foreach (var i in hits) key = unchecked(key * 31 + i);
+            foreach (var (n, v) in own) key = unchecked((key * 31 + n.GetHashCode()) * 31 + v.GetHashCode());
+            var kin = up == null ? tops : up.Kin ??= new Dictionary<int, Look>();
+            kin.TryGetValue(key, out var first);
+            for (var l = first; l != null; l = l.Next) if (Same(l, part, own)) return l;
+            // Bars that grow and names that change make new ones all the time.
+            if (++made > 6000) { tops.Clear(); made = 0; }
+            var s = Make(up, own);
+            (s.Part, s.Rules, s.Hand, s.Next) = (part, hits.ToArray(), own.ToArray(), first);
+            return kin[key] = s;
+        }
+        static bool Same(Look l, string part, List<(string name, string value)> own)
+        {
+            if (l.Part != part || l.Rules.Length != hits.Count || l.Hand.Length != own.Count) return false;
+            for (var i = 0; i < hits.Count; i++) if (l.Rules[i] != hits[i]) return false;
+            for (var i = 0; i < own.Count; i++) if (l.Hand[i].name != own[i].name || l.Hand[i].value != own[i].value) return false;
+            return true;
+        }
+        static bool Custom(int n) => Look.Name(n).StartsWith("--", StringComparison.Ordinal);
+        static Look Make(Look up, List<(string name, string value)> own)
+        {
+            said.Clear();
+            loud.Clear();
+            foreach (var i in hits) foreach (var (n, v, must) in rules[i].Says) (must ? loud : said)[n] = v;
+            foreach (var (n, v) in own) foreach (var (k, x) in Long(n, v)) said[Look.Id(k)] = x;
+            if (said[Animation] is { } a && Run.Match(a) is { Success: true } run && ends.TryGetValue(run.Groups[1].Value, out var end))
+                foreach (var (n, v, _) in end) foreach (var (k, x) in Long(n, v)) said[Look.Id(k)] = x;
+            foreach (var n in loud.Names) said[n] = loud[n];
             var s = new Look();
-            foreach (var n in HandedDown) s[n] = up?[n] ?? First[n];
+            for (var i = 0; i < handed.Length; i++) s[handed[i]] = up?[handed[i]] ?? firsts[i];
             if (up != null) foreach (var n in up.Names) if (n.StartsWith("--", StringComparison.Ordinal)) s[n] = up[n];
-            foreach (var p in said) if (p.Key.StartsWith("--", StringComparison.Ordinal)) s[p.Key] = p.Value;
-            foreach (var p in said)
+            foreach (var n in said.Names) if (Custom(n)) s[n] = said[n];
+            foreach (var n in said.Names)
             {
-                var (n, v) = (p.Key, p.Value);
-                if (n.StartsWith("--", StringComparison.Ordinal)) continue;
+                if (Custom(n) || said[n] == null) continue;
+                var v = said[n];
                 if (v.Length > 0 && v[0] == '\u0001')
                 {
                     var bits = v.Split('\u0001');
-                    v = Long(bits[1], Fill(bits[2], s)).FirstOrDefault(x => x.name == n).value ?? "";
+                    v = Long(bits[1], Fill(bits[2], s)).FirstOrDefault(x => x.name == Look.Name(n)).value ?? "";
                 }
                 else v = Fill(v, s);
-                if (v == "inherit") v = up?[n] ?? (First.TryGetValue(n, out var f) ? f : "");
+                if (v == "inherit") v = up?[n] ?? (First.TryGetValue(Look.Name(n), out var f) ? f : "");
                 s[n] = v;
             }
             // Sizes given in letters go by the letters of what it is in.
-            var was = Js.ParseFloat(up?["font-size"] ?? "16");
-            s["font-size"] = Js.Str(Length(s["font-size"], was)(was)) + "px";
-            if (s["letter-spacing"].EndsWith("em")) s["letter-spacing"] = Js.Str(Length(s["letter-spacing"], Em(s))(0)) + "px";
-            foreach (var n in s.Names.ToArray()) if (s[n] == "currentColor") s[n] = s["color"];
+            var was = up == null ? 16 : Em(up);
+            s[FontSize] = Js.Str(Length(s[FontSize], was)(was)) + "px";
+            s.Letter = Js.ParseFloat(s[FontSize]);
+            if (s[Spacing].EndsWith("em", StringComparison.Ordinal)) s[Spacing] = Js.Str(Length(s[Spacing], Em(s))(0)) + "px";
+            for (var i = 0; i < Look.Known; i++) if (s[i] == "currentColor") s[i] = s[Color];
             return s;
         }
-        public static double Em(Look s) => Js.ParseFloat(s["font-size"]);
+        public static double Em(Look s) => double.IsNaN(s.Letter) ? s.Letter = Js.ParseFloat(s["font-size"] ?? "16") : s.Letter;
 
         // ---- Lengths ----
         static readonly Dictionary<(string, double, double, double), Func<double, double>> lengths = new Dictionary<(string, double, double, double), Func<double, double>>();
