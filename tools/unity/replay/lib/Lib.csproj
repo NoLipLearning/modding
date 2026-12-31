@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What Unity compiles: C# 9 against netstandard2.1. Unity-free files only. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>PaidLeave.Replay</AssemblyName>
+    <NoWarn>CS0649</NoWarn>
+    <Scripts>../../../../packages/unity/Assets/Scripts</Scripts>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Scripts)/Front/**/*.cs" Exclude="$(Scripts)/**/*Unity.cs" />
+    <Compile Include="$(Scripts)/ReplayCamera.cs" />
+    <Compile Include="$(Scripts)/Replay/**/*.cs;$(Scripts)/Online/**/*.cs;$(Scripts)/Talk/**/*.cs;$(Scripts)/Planner/**/*.cs" Exclude="$(Scripts)/**/*Unity.cs;$(Scripts)/**/*Host.cs" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+</Project>
