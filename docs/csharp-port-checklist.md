@@ -1,6 +1,14 @@
 # Paid Leave PD · C# port checklist
 
-**Job 1 · combined source · 30 December 2026**
+**Job 2 · comparison reports · 30 December 2026**
+
+[Run the comparison](../packages/native-sim/README.md#job-2-comparison) on a recorded tape. The command stages the frozen Job 1 rules and compares the hybrid candidate tick by tick. It writes HTML and JSON, with optional paired PNGs supplied by the tester.
+
+- On traffic-stop, seeds 1, 7 and 11 passed 30 hybrid ticks each. A deliberate yaw change was identified at tick 3 with both values. The native probe still relies on Node for unported state and both hashes. Full RNG order remains unverified.
+- No new gameplay ports or switches. Totals remain unchanged. **Needs Unity check** for paired captures, co-op and performance in the player.
+- Next is **A1, water**. Refresh Claude branches first. Leave Billows and Flecks untouched and skip any overlapping work.
+
+### Job 1 baseline
 
 The four Job 1 inputs below are together on `chatgpt/csharp-combined`. The reference for Job 2 is the same commit pinned once as `reference/typescript`. Never update that reference. Use the combined branch as the starting point for later work. **Needs Unity check**. File counts are unchanged because the visual ports were already counted as partial in Job 0.
 
@@ -17,7 +25,7 @@ The three optional hosts share Game.cs. With no flags these three systems use th
 - Type check, browser build, 64 focused tests, 12 standalone C# tests and 64 flag combinations passed outside Unity. The Node rules script ran 1,800 ticks each on seeds 7, 8, 11 and 12. No Unity comparison was made.
 - The native experiment still takes unported state from Node. Node calculates both hashes. No full native call or speed verdict. Keep the walker timing issue for M1.
 - Lint flagged the existing mutable declaration in raccoonRig.ts and reference directive in bridge/ui/body.ts. Preserve both. See the draft PR for suite results and outstanding checks.
-- Next is **Job 2**, the comparison tool. Retain the three opt-ins until the comparisons and Eric's Editor review pass.
+- Retain the three opt-ins until the comparisons and Eric's Editor review pass.
 
 Of **765 files**, **706 still need work or verification**. This includes 104 with partial C# evidence and 21 on hold. The other 59 need no direct C# port. These are source counts, not a percentage of effort. Bridge and client rows can describe different parts of one feature.
 

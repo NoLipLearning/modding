@@ -1,5 +1,51 @@
 # Native simulation experiment
 
+## Job 2 comparison
+
+From the repo root, with npm dependencies installed, Node 22+, Python 3.10+, Git, tar and .NET 8 available, run
+
+```sh
+python packages/native-sim/compare.py traffic-stop 7 inputs.json artifact/check-7
+```
+
+Use the recorded inputs.json from a native-sim trace. The JSON object must have
+the same call and integer seed plus a nonempty inputs array of single-player
+frames with numeric yaw. Use the random driver mode supported by the recorder.
+The output folder must be new. The command never generates substitute inputs.
+It stages the rules, shared code, content and recorder from the frozen Job 1
+commit of `reference/typescript`. If Git lacks the object, an export is accepted
+only when the same files pass the pinned digest. Fetch the reference if needed.
+
+Open report.html or consume report.json. Exit 0 means no hybrid differences,
+1 means a difference and 2 means an invalid or failed run. Tick 0 is the initial
+world. The checker compares the complete serialized state in traversal order,
+including RNG state, then stateHash. The first difference includes the tick,
+field and expected and observed values or a structural mismatch. Traces are
+temporary and can be large. The report identifies the input bytes by SHA-256.
+
+Process wall time includes launch and file I/O. Peak bytes measure each process
+separately. The native probe does much less work than the full Node run.
+Do not infer a game speedup or add memory peaks together. Node supplies all
+unported fields and both hashes. Full native RNG call order is still unverified.
+
+### Paired pictures
+
+Install Pillow for PNG validation. Add `--captures path/to/pair.json` to include existing PNGs beside each other.
+The manifest contains two objects named `reference` and `candidate`. Each needs
+`file` (relative to the manifest), `call`, `seed`, `inputSha256` (from the tape),
+`tick` and `camera` (the recorded camera identity and pose). Both sets of metadata
+must agree and refer to this run. The tool checks the supplied metadata and
+copies the images. It cannot validate how they were filmed. Inspect shape,
+position, size and timing in Unity before switching defaults.
+
+Run `python packages/native-sim/test_compare.py` for the report regression tests.
+They record the real QA bot and check a clean run, input guards, overwrite
+protection and the first of two deliberately changed candidate yaw values.
+The older commands below are individual experiment checks against a checkout.
+Use compare.py for frozen comparisons.
+
+## Earlier experiment checks
+
 Install the repo dependencies, Node with tsx and .NET 8. From here run
 `sh test.sh traffic-stop 7 12` (call, seed, ticks). The printed temporary folder
 retains the input tape, both full traces and native output. Reuse with
