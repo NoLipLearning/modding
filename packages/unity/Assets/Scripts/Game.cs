@@ -117,7 +117,7 @@ namespace PaidLeave
             if (!args.Contains("--old-vehicles")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("vehicles", new VehicleHost());
             if (!args.Contains("--old-ground")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("ground", new GroundEffects());
             // --old-hands: the cuffing as the browser draws it, to compare.
-            if (!args.Contains("--old-hands")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("grip", grip = new GripHost { Pulls = args.Contains("--new-pull") });
+            if (!args.Contains("--old-hands")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("grip", grip = new GripHost { Pulls = !args.Contains("--old-pull") });
             if (!args.Contains("--old-stride")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("stride", new Stride());
             // --old-walk: people shoved, hit and limping as the browser draws them, to compare; --old-run: only their running.
             if (!args.Contains("--old-walk")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("balance", balance = new BalanceHost(!args.Contains("--old-run")));

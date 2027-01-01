@@ -2,7 +2,7 @@
  * Pulling somebody out of a brawl: the officer's hands on his arm, and the two of them hauling on it. Whether the hand can be
  * on him and what it does to both bodies is worked out in C# (Assets/Scripts/Haul.cs, `globalThis.hosts.grip`), laid on the
  * game's own bodies here. For the eye only: the rules say who has whom (`world.pull`), where they go and when he is loose
- * again. Out of arm's length there is no hand on him, and none is drawn. Without --new-pull, or in a browser, as ever.
+ * again. Out of arm's length there is no hand on him, and none is drawn. With --old-pull, or in a browser, as ever.
  */
 import * as THREE from 'three';
 import { BODY_SCALE, isHeld, RIG, type Frame, type World } from '@ci/sim';
