@@ -155,25 +155,27 @@ namespace PaidLeave.Core
             var from = System.Diagnostics.Stopwatch.GetTimestamp();
             try
             {
-                app.Frame(dt, clock * 1000);
+                using (Timed.Of("the rest of a picture")) app.Frame(dt, clock * 1000);
             }
             catch (Exception e)
             {
                 // One bad picture is told and passed over. Not hundreds of them.
                 if (faults++ < 20) Debug.LogException(e);
             }
-            effects.Draw(eye);
+            using (Timed.Of("smoke, blood, water")) effects.Draw(eye);
             states.Turn();
-            page.Show(alone);
+            using (Timed.Of("page")) page.Show(alone);
             if (!page.Open)
             {
+                using var timed = Timed.Of("display: to the graphics card");
                 under.Show();
                 hud.Show(alone);
             }
             // The first pictures make the town and everybody in it.
             if (speed != null && ++pictures > 60)
             {
-                if (pictures == 61) swept = GC.CollectionCount(0);
+                if (pictures == 61) { swept = GC.CollectionCount(0); Timed.Begin(); }
+                else Timed.Next();
                 waits.Add(Time.unscaledDeltaTime * 1000);
                 works.Add((System.Diagnostics.Stopwatch.GetTimestamp() - from) * 1000f / System.Diagnostics.Stopwatch.Frequency);
             }
@@ -208,7 +210,8 @@ namespace PaidLeave.Core
                 + $"{waits.Count} pictures, {1000 / waits.Average():0} a second, {faults} bad\n"
                 + $"a whole picture: {Of(waits)}\nour C#: {Of(works)}\n"
                 + $"start: {ready:0.0} s to make the game, {first:0.0} s from the double click to the first picture\n"
-                + $"memory: C# {GC.GetTotalMemory(false) / 1048576} MB, Unity {UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576} MB, swept {GC.CollectionCount(0) - swept} times\n";
+                + $"memory: C# {GC.GetTotalMemory(false) / 1048576} MB, Unity {UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576} MB, swept {GC.CollectionCount(0) - swept} times\n"
+                + $"what our C# is made of, in an average picture:\n{Timed.Say()}";
         }
 
         /// From `OnApplicationQuit`: the seat in a co-op game is kept, and the last numbers go out.

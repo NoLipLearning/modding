@@ -242,7 +242,7 @@ namespace PaidLeave.Core
             // Another level has other cars.
             if (!Views.Building) Room.Connect(Views.Springs, Views.Falls);
             Talk.Begin();
-            Sounds.Begin(now);
+            using (Timed.Of("sound")) Sounds.Begin(now);
             try
             {
                 Video.Page.Begin();
@@ -277,7 +277,7 @@ namespace PaidLeave.Core
                 // A clip that is made draws by itself (`Begin`), and nobody else may.
                 else if (behind) Behind(dt, now / 1000);
             }
-            finally { Sounds.End(); }
+            finally { using (Timed.Of("sound")) Sounds.End(); }
             return Video.Page.End();
         }
 

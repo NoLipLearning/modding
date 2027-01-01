@@ -258,6 +258,7 @@ namespace PaidLeave.Front
         static readonly Regex RuleKeys = new Regex(@"\b([FGV])\b(?= {2}|\s+to\s)");
         /// The rules' prompts name the default keys (F, G, V); show the player's own instead.
         public static string WithKeys(string hint, IReadOnlyDictionary<string, string> k) =>
+            hint.IndexOf("F", System.StringComparison.Ordinal) < 0 && hint.IndexOf("G", System.StringComparison.Ordinal) < 0 && hint.IndexOf("V", System.StringComparison.Ordinal) < 0 ? hint :
             RuleKeys.Replace(hint, m => Keys.Label(k[m.Value == "F" ? "use" : m.Value == "G" ? "peek" : "kick"]));
 
         static readonly Regex Three = new Regex(@" \(1, 2 or 3\)\z"), Columns = new Regex(@"^ {2}(.+?) {2}(.+)\z");

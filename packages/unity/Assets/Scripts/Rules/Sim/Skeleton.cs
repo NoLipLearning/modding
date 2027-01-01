@@ -960,27 +960,37 @@ namespace PaidLeave.Sim
             r = 0.42,
         };
 
+        static HitVolume Place(Skeleton s, HitParts h, double part)
+        {
+            var j = s[h.pivot];
+            var k = BODY_SCALE;
+            var wa = Apply(j.R, new Vec3 { x = h.a.x * k, y = h.a.y * k, z = h.a.z * k });
+            var wb = Apply(j.R, new Vec3 { x = h.b.x * k, y = h.b.y * k, z = h.b.z * k });
+            return new HitVolume(h) {
+                r = h.r * k,
+                part = part,
+                a = new Vec3 { x = j.p.x + wa.x, y = j.p.y + wa.y, z = j.p.z + wa.z },
+                b = new Vec3 { x = j.p.x + wb.x, y = j.p.y + wb.y, z = j.p.z + wb.z },
+            };
+        }
+
         /// <summary>World-space capsules for a posed skeleton: the `HIT_PARTS` in order, then the shoes, the hands and the head's rim.</summary>
         public static List<HitVolume> HitVolumes(Skeleton s, bool big = false)
         {
-            HitVolume Place(HitParts h, double part)
-            {
-                var j = s[h.pivot];
-                var k = BODY_SCALE;
-                var wa = Apply(j.R, new Vec3 { x = h.a.x * k, y = h.a.y * k, z = h.a.z * k });
-                var wb = Apply(j.R, new Vec3 { x = h.b.x * k, y = h.b.y * k, z = h.b.z * k });
-                return new HitVolume(h) {
-                    r = h.r * k,
-                    part = part,
-                    a = new Vec3 { x = j.p.x + wa.x, y = j.p.y + wa.y, z = j.p.z + wa.z },
-                    b = new Vec3 { x = j.p.x + wb.x, y = j.p.y + wb.y, z = j.p.z + wb.z },
-                };
-            }
-            return new List<HitVolume> {
-                Js.Spread((big ? BIG_HIT_PARTS : HIT_PARTS).Map(Place)),
-                Js.Spread(new List<Feet>(FEET) { Js.Spread(HANDS) }.ConvertAll(f => Place(f.h, f.@as))),
-                Place(big ? BIG_RIM : RIM, 0),
-            };
+            var parts = big ? BIG_HIT_PARTS : HIT_PARTS;
+            var all = new List<HitVolume>(parts.Count + FEET.Count + HANDS.Count + 1);
+            for (var i = 0; i < parts.Count; i++) all.Add(Place(s, parts[i], i));
+            foreach (var f in FEET) all.Add(Place(s, f.h, f.@as));
+            foreach (var f in HANDS) all.Add(Place(s, f.h, f.@as));
+            all.Add(Place(s, big ? BIG_RIM : RIM, 0));
+            return all;
+        }
+
+        /// <summary>The first of `HitVolumes` in that zone, without making the others.</summary>
+        internal static HitVolume HitVolumeIn(Skeleton s, string zone)
+        {
+            for (var i = 0; i < HIT_PARTS.Count; i++) if (HIT_PARTS[i].zone == zone) return Place(s, HIT_PARTS[i], i);
+            return HitVolumes(s).Find(v => v.zone == zone);
         }
     }
 }

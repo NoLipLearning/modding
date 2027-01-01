@@ -358,11 +358,17 @@ namespace PaidLeave.Three
         public Matrix4 Premultiply(Matrix4 m) => MultiplyMatrices(m, this);
         public Matrix4 MultiplyMatrices(Matrix4 a, Matrix4 b)
         {
-            double[] p = a.elements, q = b.elements, to = new double[16];
-            for (var c = 0; c < 4; c++)
-                for (var r = 0; r < 4; r++)
-                    to[c * 4 + r] = p[r] * q[c * 4] + p[r + 4] * q[c * 4 + 1] + p[r + 8] * q[c * 4 + 2] + p[r + 12] * q[c * 4 + 3];
-            Array.Copy(to, elements, 16);
+            double[] p = a.elements, q = b.elements, to = elements;
+            double p0 = p[0], p1 = p[1], p2 = p[2], p3 = p[3], p4 = p[4], p5 = p[5], p6 = p[6], p7 = p[7], p8 = p[8], p9 = p[9], p10 = p[10], p11 = p[11], p12 = p[12], p13 = p[13], p14 = p[14], p15 = p[15];
+            // A column of `b` is read before the same column is written, so either one may be this one.
+            for (var c = 0; c < 16; c += 4)
+            {
+                double x = q[c], y = q[c + 1], z = q[c + 2], w = q[c + 3];
+                to[c] = p0 * x + p4 * y + p8 * z + p12 * w;
+                to[c + 1] = p1 * x + p5 * y + p9 * z + p13 * w;
+                to[c + 2] = p2 * x + p6 * y + p10 * z + p14 * w;
+                to[c + 3] = p3 * x + p7 * y + p11 * z + p15 * w;
+            }
             return this;
         }
         public double Determinant()

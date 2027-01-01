@@ -16,7 +16,8 @@ namespace PaidLeave
         readonly Three.PerspectiveCamera bodycam = new Three.PerspectiveCamera();
         /// Milliseconds spent on it, all together.
         public double listed;
-        string[] book = Array.Empty<string>();
+        string[] book = new string[1024];
+        int inBook;
 
         /// What is drawn from C#, for whoever adds to it.
         public List<Three.Object3D> Roots => (scene ??= new SceneList(this)).roots;
@@ -52,15 +53,17 @@ namespace PaidLeave
             if (from.parent == null) from.UpdateMatrixWorld();
             Views.Unseen.DrawnFrom(from);
             scene.Collect(from);
-            Settle();
+            using (Timed.Of("scene: new shapes")) Settle();
             nums = scene.numbers;
             painting = false;
+            var painted = Timed.Of("painted pictures to the card");
             var sheeted = Stopwatch.GetTimestamp();
             foreach (var s in sheets.Values)
                 // Every one that is done goes to the graphics card: not all of a town's in one picture.
                 if (Share > 0 && Spent(sheeted) > Share) { painting = true; break; }
                 // A sign that blinks is never done.
                 else painting |= s.Turn(waitForPictures) && !s.Shown;
+            painted.Dispose();
 
             var e = from.matrixWorld.elements;
             Vector3 Column(int c) => new(-(float)e[c * 4], (float)e[c * 4 + 1], (float)e[c * 4 + 2]);
@@ -110,8 +113,9 @@ namespace PaidLeave
         void ISceneHost.Paint(int id, PaintLook p) => Wear(id, p);
         void ISceneHost.Picture(int id, int w, int h, double[] orders, IReadOnlyList<string> words, PictureLook how)
         {
-            // The painters read the words beside the game: more words means a new list, never a longer one.
-            if (book.Length != words.Count) book = words.ToArray();
+            // The painters read the words beside the game, but only the ones they were told of: new ones go behind those, or in a longer list.
+            if (words.Count > book.Length) Array.Resize(ref book, Math.Max(words.Count, book.Length * 2));
+            for (; inBook < words.Count; inBook++) book[inBook] = words[inBook];
             var s = Hang(id, w, h, orders, how);
             s.book = book;
         }

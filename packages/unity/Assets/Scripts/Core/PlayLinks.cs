@@ -147,8 +147,8 @@ namespace PaidLeave.Core
         public void WarmShadows() => screen.WarmShadows();
         public void Render(Scene scene, PerspectiveCamera camera, R.PostParams post, double dt)
         {
-            views.BeforeDraw(camera);
-            screen.Render(scene, camera, post, dt);
+            using (Timed.Of("scene: before drawing")) views.BeforeDraw(camera);
+            using (Timed.Of("scene: to the graphics card")) screen.Render(scene, camera, post, dt);
         }
     }
 

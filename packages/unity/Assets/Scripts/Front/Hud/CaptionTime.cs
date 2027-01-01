@@ -26,7 +26,14 @@ namespace PaidLeave.Front
 
         static readonly Regex Breath = new Regex("(?<=[.!?,;:\u2014])\\s+");
         /// Splits a line where a speaker would breathe: after a sentence, a comma, a dash.
-        public static List<string> PhrasesOf(string text) => Breath.Split(text).Where(p => p != "").ToList();
+        public static List<string> PhrasesOf(string text)
+        {
+            // Asked for in every picture a caption is up.
+            if (phrases.TryGetValue(text, out var had)) return had;
+            if (phrases.Count > 200) phrases.Clear();
+            return phrases[text] = Breath.Split(text).Where(p => p != "").ToList();
+        }
+        static readonly Dictionary<string, List<string>> phrases = new Dictionary<string, List<string>>();
 
         /// The part of a timed line on screen `at` seconds into its `seconds` of voice: phrase by phrase, by its share of the letters.
         public static string CaptionShown(string text, double at, double seconds)

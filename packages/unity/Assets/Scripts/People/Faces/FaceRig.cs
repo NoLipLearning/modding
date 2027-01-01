@@ -275,7 +275,7 @@ namespace PaidLeave.People
             }
             var big = false;
             foreach (var h in front) big |= h.r > OneRound && Hypot(h.x, h.y - FaceBend.MouthY) < h.r + 0.05;
-            FaceDraw.DrawFace(pic.g, a, style, Rubber, runs, Max(0, Min(1, (t - mouthAt) / 2.5)), torn?.Invoke(), big);
+            using (PaidLeave.Core.Timed.Of("faces")) FaceDraw.DrawFace(pic.g, a, style, Rubber, runs, Max(0, Min(1, (t - mouthAt) / 2.5)), torn?.Invoke(), big);
             pic.tex.needsUpdate = true;
             drawn++;
             FacesDrawn++;

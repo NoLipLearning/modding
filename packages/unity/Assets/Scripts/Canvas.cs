@@ -72,6 +72,8 @@ namespace PaidLeave
                 {
                     if (picture.isReadable && (picture.width != painter.Wide || picture.height != painter.High)) picture.Reinitialize(painter.Wide, painter.High, TextureFormat.RGBA32, true);
                     Fill(got.Result);
+                    // A face is painted again and again, a megabyte each time: the room is kept for the next one. A sign is painted once.
+                    if (Shown) lock (spare) if (spare.Count < 12) spare.Add(got.Result);
                     Shown = true;
                 }
             }
@@ -112,14 +114,29 @@ namespace PaidLeave
             Graphics.CopyTexture(again, picture);
         }
 
+        static readonly List<byte[]> spare = new();
+        static byte[] Room(int size)
+        {
+            lock (spare)
+                for (var i = spare.Count - 1; i >= 0; i--)
+                    if (spare[i].Length == size) { var got = spare[i]; spare.RemoveAt(i); return got; }
+            return new byte[size];
+        }
+        [ThreadStatic] static byte[] line;
         byte[] Read()
         {
-            var data = painter.Read();
-            if (!flip) return data;
-            var to = new byte[data.Length];
             int row = painter.Wide * 4, h = painter.High;
-            for (var y = 0; y < h; y++) Buffer.BlockCopy(data, y * row, to, (h - 1 - y) * row, row);
-            return to;
+            var data = Room(row * h);
+            painter.Read(data);
+            if (!flip) return data;
+            if (line == null || line.Length < row) line = new byte[row];
+            for (int y = 0, z = h - 1; y < z; y++, z--)
+            {
+                Buffer.BlockCopy(data, y * row, line, 0, row);
+                Buffer.BlockCopy(data, z * row, data, y * row, row);
+                Buffer.BlockCopy(line, 0, data, z * row, row);
+            }
+            return data;
         }
     }
 }

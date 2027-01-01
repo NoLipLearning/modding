@@ -187,6 +187,18 @@ namespace PaidLeave.Sim
         {
             var def = world.incident.story;
             if (def == null) return new List<QuestionDef>();
+            // The display asks for them several times a picture, and a call's story doesn't change. Nobody changes the list.
+            var known = asked.Get(def);
+            if (known.list != null && known.own == def.questions && known.common == def.common && known.facts == def.facts) return known.list;
+            var list = Questions(def);
+            asked.Set(def, (list, def.questions, def.common, def.facts));
+            return list;
+        }
+        static readonly WeakMap<StoryDef, (List<QuestionDef> list, object own, object common, object facts)> asked =
+            new WeakMap<StoryDef, (List<QuestionDef> list, object own, object common, object facts)>();
+
+        static List<QuestionDef> Questions(StoryDef def)
+        {
             var has = new JsSet<string>(def.facts.ConvertAll(f => f.id));
             var own = def.questions;
             // A call's `common` list is the order, and may name its own questions too (to lead with one).
@@ -205,10 +217,8 @@ namespace PaidLeave.Sim
         /// <summary>Fills a story line: the story's vars, plus {claim} and {truth} for one fact.</summary>
         public static string StoryText(Story story, string text, StoryFact fact = null)
         {
-            var vars = fact != null
-                ? new Table<string>(story.vars) { ["claim"] = fact.claim, ["truth"] = fact.truth }
-                : story.vars;
-            return Cap(SharedDialogue.FillText(text, vars));
+            var vars = story.vars;
+            return Cap(fact == null ? SharedDialogue.FillText(text, vars) : SharedDialogue.FillText(text, k => k == "claim" ? fact.claim : k == "truth" ? fact.truth : vars[k]));
         }
 
         /// <summary>A fact the officer can call out: said, contradicted by evidence, and not dealt with yet.</summary>

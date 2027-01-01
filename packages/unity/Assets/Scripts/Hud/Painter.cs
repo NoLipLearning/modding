@@ -107,13 +107,18 @@ namespace PaidLeave
         /// A copy of the dots, top row first.
         public byte[] Read()
         {
-            lock (door) Wake();
             var data = new byte[Wide * High * 4];
+            Read(data);
+            return data;
+        }
+        /// The same into room that is there already.
+        public void Read(byte[] data)
+        {
+            lock (door) Wake();
             using var shot = surface.Snapshot();
             var pin = GCHandle.Alloc(data, GCHandleType.Pinned);
             try { shot.ReadPixels(new SKImageInfo(Wide, High, SKColorType.Rgba8888, see), pin.AddrOfPinnedObject(), Wide * 4, 0, 0); }
             finally { pin.Free(); }
-            return data;
         }
 
         /// The same into a sheet that is there already.

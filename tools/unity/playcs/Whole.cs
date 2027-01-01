@@ -133,7 +133,7 @@ static partial class Program
         var app = new App(new AppParts
         {
             Say = s => Console.WriteLine("     " + s), Aside = (Environment.GetEnvironmentVariable("ALONE") ?? "") is "stops" or "loading", Content = content, Calls = made + "/calls", OpenCalls = () => { }, Effects = effects, Screen = Make<IAppScreen>("screen"), Sound = card, Store = store, Tapes = new Tapes(card.Mixer, made + "/films"),
-            VideoTapes = Make<PaidLeave.Replay.ITapes>("tapes"), Display = (o, w, fresh) => { display++; if (fresh) words = w; else words += w; (orders, afresh, last) = (o.Length, afresh || fresh, o); }, Keep = (p, n) => true,
+            VideoTapes = Make<PaidLeave.Replay.ITapes>("tapes"), Display = (o, w, fresh) => { display++; if (fresh) words = w; else if (Environment.GetEnvironmentVariable("ALONE") != "speed") words += w; (orders, afresh, last) = (o.Length, afresh || fresh, o); }, Keep = (p, n) => true,
             Model = f => File.Exists(site + "/models/" + f) ? File.ReadAllBytes(site + "/models/" + f) : Directory.GetFiles(site + "/models", Path.GetFileName(f), SearchOption.AllDirectories).Select(File.ReadAllBytes).FirstOrDefault() ?? Missed("model " + f),
             Talk = new Talker(), Room = a => real ? ours = new LanCheck.RealRoom(a, Make<IRoomVoice>("voice"), Wrong) : Make<IAppRoom>("room"), Reports = _ => Make<IReports>("reports"), Quit = () => { }, Wrong = Wrong,
         });
@@ -176,7 +176,7 @@ static partial class Program
                 clock += 1000 / 30.0;
                 Clock.Ring(clock);
                 var t = Stopwatch.StartNew();
-                try { app.Frame(1 / 30.0, clock); } catch (Exception e) { Wrong(e); }
+                try { using (PaidLeave.Core.Timed.Of("the rest of a picture")) app.Frame(1 / 30.0, clock); PaidLeave.Core.Timed.Next(); } catch (Exception e) { Wrong(e); }
                 PageWindow.Paint(clock / 1000, Under());
                 var ms = t.Elapsed.TotalMilliseconds;
                 (sum, n2, worst) = (sum + ms, n2 + 1, Math.Max(worst, ms));
@@ -214,6 +214,28 @@ static partial class Program
         {
             LanCheck.Run(app.Files, Want);
             Want(faults == 0, $"{faults} faults in all");
+            return faults;
+        }
+        // ALONE=speed: what a picture costs in two calls, in time and in new memory (what Unity has to sweep up again).
+        if (Environment.GetEnvironmentVariable("ALONE") == "speed")
+        {
+            var kept = new Counted();
+            answers["screen.Render"] = a => { kept.Draw((PaidLeave.Three.Scene)a[0], (PaidLeave.Three.PerspectiveCamera)a[1]); effects.Drawn(); return null; };
+            answers["screen.Draw"] = a => { kept.Draw(((IViews)a[0]).scene, ((IViews)a[0]).camera); effects.Drawn(); return null; };
+            foreach (var call in (Environment.GetEnvironmentVariable("CALL") ?? "traffic-stop,bar-fight").Split(','))
+            {
+                app.Alone(call, 12);
+                Turn(6);
+                (sum, n2, worst) = (0, 0, 0);
+                var (bytes, sweeps) = (GC.GetAllocatedBytesForCurrentThread(), GC.CollectionCount(0));
+                Console.WriteLine($"SPEED {call}");
+                PaidLeave.Core.Timed.Memory = GC.GetAllocatedBytesForCurrentThread;
+                PaidLeave.Core.Timed.Begin();
+                Turn(double.Parse(Environment.GetEnvironmentVariable("SECONDS_LONG") ?? "20"));
+                Console.WriteLine($"     {call}: {sum / n2:0.00} ms a picture, worst {worst:0}, {(GC.GetAllocatedBytesForCurrentThread() - bytes) / 1024.0 / n2:0} KB of new memory each, swept {GC.CollectionCount(0) - sweeps} times");
+                Console.Write(PaidLeave.Core.Timed.Say());
+                PaidLeave.Core.Timed.On = false;
+            }
             return faults;
         }
         // ALONE=memory: calls one after the other, twice round. What Unity is given to keep must not grow with them.
