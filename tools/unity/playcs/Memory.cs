@@ -10,6 +10,15 @@ sealed class Counted : ISceneHost
     public readonly HashSet<int> shapes = new(), paints = new(), pictures = new();
     readonly Dictionary<int, PaintLook> looks = new();
     readonly Dictionary<int, (int shape, int paint)> standing = new();
+    /// What Unity has to do for one picture (`ALONE=speed`): things handed over anew and drawn one by one, things that stand (each a piece), corners
+    /// sent to the graphics card, things put down and taken away again.
+    public sealed class Load { public long loose, looseShadows, stands, sent, sentCorners, put, gone, pictures, looseCorners, standCorners; }
+    public Load load = new();
+    readonly Dictionary<int, int> corners = new();
+    readonly Dictionary<int, (int pieces, int corners)> pieces = new();
+    /// Who the loose things and the new shapes belong to, added up.
+    public readonly Dictionary<string, (double loose, double corners)> by = new();
+    void By(string who, int l, int c) { by.TryGetValue(who, out var was); by[who] = (was.loose + l, was.corners + c); }
     readonly SceneList list;
     public long bytes;
     readonly Dictionary<int, long> size = new();
@@ -23,13 +32,16 @@ sealed class Counted : ISceneHost
     public void Shape(int id, int kind, float[] at, float[] n, float[] uv, float[] c, int cSize, int[] index, float[] bone, float[] weight, float[] rest)
     {
         shapes.Add(id);
+        (load.sent, load.sentCorners) = (load.sent + 1, load.sentCorners + at.Length / 3);
+        corners[id] = at.Length / 3;
+        By($"shape {id} of {at.Length / 3}", 0, at.Length / 3);
         // What Unity keeps: place, upright, colour, picture place, and what is there of the rest.
         Is(id, at.Length / 3 * (12 + 12 + 16 + (uv != null ? 8 : 0) + (bone != null ? 32 : 0) + (rest != null ? 12 : 0)) + (index?.Length ?? at.Length / 3) * 4);
     }
     public void Dress(int id, float[] edge, float[] cloth, float[] paint, float[] mask) { }
     public void Parts(int id, (int start, int count)[] parts) { }
     public void Paint(int id, PaintLook p) { paints.Add(id); looks[id] = p; }
-    public void Picture(int id, int w, int h, double[] orders, IReadOnlyList<string> words, PictureLook how) { pictures.Add(id); if (wide.TryGetValue(id, out var was) && was != (w, h)) resized++; wide[id] = (w, h); Is(id, w * h * 4L * 4 / 3); }
+    public void Picture(int id, int w, int h, double[] orders, IReadOnlyList<string> words, PictureLook how) { pictures.Add(id); load.pictures++; if (wide.TryGetValue(id, out var was) && was != (w, h)) resized++; wide[id] = (w, h); Is(id, w * h * 4L * 4 / 3); }
     public void Dots(int id, byte[] data) { }
     public void Image(int id, byte[] data) { }
     public void Fur(int id, IReadOnlyDictionary<string, double[]> coat, float[] table, int wide, int high) { }
@@ -48,9 +60,11 @@ sealed class Counted : ISceneHost
         if (list.roots.Count != 1 || list.roots[0] != scene) { list.roots.Clear(); list.roots.Add(scene); }
         (list.fog, list.background) = (scene.fog, scene.background as Color);
         if (eye.parent == null) eye.UpdateMatrixWorld();
+        load = new();
         list.Collect(eye);
         Read(list.numbers);
         foreach (var (shape, paint) in standing.Values) Has(shape, paint);
+        foreach (var (many, all) in pieces.Values) (load.stands, load.standCorners) = (load.stands + many, load.standCorners + all);
     }
     void Has(int shape, int paint)
     {
@@ -121,7 +135,7 @@ sealed class Counted : ISceneHost
         {
             var what = (int)n[i++];
             if (what == 0) return;
-            if (what == 13) { standing.Remove((int)n[i++]); continue; }
+            if (what == 13) { load.gone++; pieces.Remove((int)n[i]); standing.Remove((int)n[i++]); continue; }
             var keep = 0;
             if (what == 12) { keep = (int)n[i]; i += 2; what = 1; }
             switch (what)
@@ -136,12 +150,20 @@ sealed class Counted : ISceneHost
                 case 1:
                     Has((int)n[i], (int)n[i + 1]);
                     if (keep != 0) standing[keep] = ((int)n[i], (int)n[i + 1]);
-                    var flags = (int)n[i + 4];
+                    var (flags, shape) = ((int)n[i + 4], (int)n[i]);
                     i += 18;
                     if ((flags & 2) != 0) i += 36;
                     if ((flags & 4) != 0) i += 1 + 12 * (int)n[i];
                     if ((flags & 8) != 0) i += 5 + 4 * (int)n[i];
                     if ((flags & 64) != 0) i += 8 + 5 * (int)n[i];
+                    var copies = (flags & 16) != 0 ? (int)n[i] : 1;
+                    if (keep != 0)
+                    {
+                        // As `Together` in Stage.cs: small solid ones become one piece.
+                        var one = copies >= 8 && corners.GetValueOrDefault(shape) is var v && v <= 600 && (long)v * copies <= 400000;
+                        (pieces[keep], load.put) = ((one ? 1 : copies, copies * corners.GetValueOrDefault(shape)), load.put + 1);
+                    }
+                    else { load.loose += copies; load.looseCorners += copies * corners.GetValueOrDefault(shape); if ((flags & 1) != 0) load.looseShadows += copies; By($"shape {shape} of {corners.GetValueOrDefault(shape)}{((flags & 16) != 0 ? " many" : "")}", copies, 0); }
                     if ((flags & 16) != 0) i += 1 + ((flags & 32) != 0 ? 15 : 12) * (int)n[i];
                     break;
                 default: throw new Exception("the list goes wrong at " + what);

@@ -19,7 +19,7 @@ namespace PaidLeave
     /// the dog. It hands over shapes and paints when they change, and every picture a list of what goes where.
     public sealed partial class Stage : IDisposable
     {
-        sealed class Form { public Mesh mesh; public int kind; public bool skinned; public Vector3[] dots; public Color[] colors; public int stamp = -1; public bool again; }
+        sealed class Form { public Mesh mesh; public int kind; public bool skinned; public Vector3[] dots; public Color[] colors; public int stamp = -1; public bool again; public int[] index; public float[] uv; public Vector3[] moved; }
         sealed class Look { public Material mat; public int map, shines, art; public Texture2D table; public float size; public bool see, simple; }
 
         static int Id(string s) => Shader.PropertyToID(s);
@@ -112,6 +112,7 @@ namespace PaidLeave
         void Make(int id, int kind, float[] at, float[] n, float[] uv, float[] c, int cSize, int[] index, float[] bone, float[] weight, float[] rest)
         {
             if (!forms.TryGetValue(id, out var f)) forms[id] = f = new Form { mesh = new Mesh { name = "stage " + id, indexFormat = IndexFormat.UInt32 }, kind = kind };
+            if (Moved(f, kind, at, n, uv, c, index, bone, rest)) return;
             var v = Triples(at);
             Color[] colors = null;
             if (c is { } q)
@@ -154,6 +155,23 @@ namespace PaidLeave
                 for (var i = 0; i + 2 < ix.Length; i += 3) (ix[i + 1], ix[i + 2]) = (ix[i + 2], ix[i + 1]);
                 m.SetTriangles(ix, 0);
             }
+        }
+
+        /// The same shape with its corners elsewhere (a net, water), as it comes in every picture: only those are given, and nothing new is made.
+        static bool Moved(Form f, int kind, float[] at, float[] n, float[] uv, float[] c, int[] index, float[] bone, float[] rest)
+        {
+            var same = f.mesh.isReadable && kind == 0 && index != null && f.index == index && f.uv == uv && n != null && c == null && bone == null && rest == null && f.mesh.vertexCount == at.Length / 3;
+            (f.index, f.uv) = (index, uv);
+            if (!same) return false;
+            if (f.moved?.Length != at.Length / 3) { f.moved = new Vector3[at.Length / 3]; f.mesh.MarkDynamic(); }
+            void Turn(float[] q) { var to = f.moved; for (int i = 0, o = 0; i < to.Length; i++, o += 3) to[i] = new(-q[o], q[o + 1], q[o + 2]); }
+            f.stamp = -1;
+            Turn(at);
+            f.mesh.SetVertices(f.moved);
+            Turn(n);
+            f.mesh.SetNormals(f.moved);
+            f.mesh.RecalculateBounds();
+            return true;
         }
 
         static T[] Filled<T>(int n, T with) { var a = new T[n]; Array.Fill(a, with); return a; }

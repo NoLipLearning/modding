@@ -48,13 +48,16 @@ namespace PaidLeave.Views
         /// on them, or on its way off them. `since`: the catch it belongs to, `off`: when it came off.
         sealed class Net
         {
+            /// Half of how thick a cord is (m).
+            const double THICK = 0.006;
             public readonly Group root = new Group();
-            readonly InstancedMesh cord, weight;
+            readonly InstancedMesh weight;
+            /// All the cords are one shape: 840 things to draw, each by itself, is more than the rest of the scene.
+            readonly BufferAttribute corners, sides;
             readonly List<int> lead = new List<int>();
             public readonly NetCloth cloth = new NetCloth();
-            readonly Vector3 a = new Vector3(), b = new Vector3(), d = new Vector3(), up = new Vector3(0, 1, 0), one = new Vector3(0, 1, 0);
+            readonly Vector3 a = new Vector3();
             readonly Matrix4 m = new Matrix4();
-            readonly Quaternion turn = new Quaternion();
 
             public readonly List<Snag> snags = new List<Snag>();
             public readonly List<Snag> hooks = new List<Snag>();
@@ -67,7 +70,19 @@ namespace PaidLeave.Views
 
             public Net()
             {
-                cord = new InstancedMesh(new CylinderGeometry(0.006, 0.006, 1, 4, 1, true), PartKits.Paint(0xf2f0e4), NetCloth.CORDS.Count);
+                var many = NetCloth.CORDS.Count;
+                var faces = new List<int>();
+                for (var n = 0; n < many; n++)
+                    for (var s = 0; s < 4; s++)
+                    {
+                        int lo = n * 8 + s, lo2 = n * 8 + (s + 1) % 4;
+                        faces.AddRange(new[] { lo, lo2, lo + 4, lo2, lo2 + 4, lo + 4 });
+                    }
+                var shape = new BufferGeometry();
+                shape.SetAttribute("position", corners = new BufferAttribute(new float[many * 24], 3));
+                shape.SetAttribute("normal", sides = new BufferAttribute(new float[many * 24], 3));
+                shape.SetIndex(faces);
+                var cord = new Mesh(shape, PartKits.Paint(0xf2f0e4));
                 for (var i = 0; i < NetCloth.RIM.Count; i += 5) lead.Add(NetCloth.RIM[i]);
                 weight = new InstancedMesh(new SphereGeometry(0.026, 8, 6), PartKits.Paint(0xc23a34), lead.Count);
                 root.Add(cord, weight);
@@ -79,22 +94,38 @@ namespace PaidLeave.Views
 
             public void Draw()
             {
-                for (var n = 0; n < NetCloth.CORDS.Count; n++)
+                float[] pos = cloth.pos, to = corners.array, side = sides.array;
+                int[] from = NetCloth.from, till = NetCloth.till;
+                for (int n = 0, o = 0; n < from.Length; n++, o += 24)
                 {
-                    var (i, j, _) = NetCloth.CORDS[n];
-                    Knot(a, i);
-                    Knot(b, j);
-                    var l = d.SubVectors(b, a).Length();
-                    if (l == 0) l = 1e-4;
-                    turn.SetFromUnitVectors(up, d.DivideScalar(l));
-                    cord.SetMatrixAt(n, m.Compose(a.Add(b).MultiplyScalar(0.5), turn, one.Set(1, l, 1)));
+                    int i = from[n], j = till[n];
+                    double dx = pos[j] - pos[i], dy = pos[j + 1] - pos[i + 1], dz = pos[j + 2] - pos[i + 2];
+                    var l = Math.Sqrt(dx * dx + dy * dy + dz * dz);
+                    if (l < 1e-6) (dx, dy, dz) = (0, 1, 0);
+                    else (dx, dy, dz) = (dx / l, dy / l, dz / l);
+                    // Two ways square to the cord and to each other: u = d x (an axis it doesn't run along), w = d x u.
+                    double ux, uy, uz;
+                    if (Math.Abs(dy) < 0.9) (ux, uy, uz) = (-dz, 0, dx);
+                    else (ux, uy, uz) = (0, dz, -dy);
+                    var k = 1 / Math.Sqrt(ux * ux + uy * uy + uz * uz);
+                    (ux, uy, uz) = (ux * k, uy * k, uz * k);
+                    double wx = dy * uz - dz * uy, wy = dz * ux - dx * uz, wz = dx * uy - dy * ux;
+                    for (var s = 0; s < 4; s++)
+                    {
+                        double x = s == 0 ? ux : s == 1 ? wx : s == 2 ? -ux : -wx, y = s == 0 ? uy : s == 1 ? wy : s == 2 ? -uy : -wy, z = s == 0 ? uz : s == 1 ? wz : s == 2 ? -uz : -wz;
+                        int p = o + s * 3, q = p + 12;
+                        (side[p], side[p + 1], side[p + 2]) = ((float)x, (float)y, (float)z);
+                        (side[q], side[q + 1], side[q + 2]) = ((float)x, (float)y, (float)z);
+                        (to[p], to[p + 1], to[p + 2]) = ((float)(pos[i] + x * THICK), (float)(pos[i + 1] + y * THICK), (float)(pos[i + 2] + z * THICK));
+                        (to[q], to[q + 1], to[q + 2]) = ((float)(pos[j] + x * THICK), (float)(pos[j + 1] + y * THICK), (float)(pos[j + 2] + z * THICK));
+                    }
                 }
                 for (var n = 0; n < lead.Count; n++)
                 {
                     Knot(a, lead[n]);
                     weight.SetMatrixAt(n, m.MakeTranslation(a.x, a.y, a.z));
                 }
-                cord.instanceMatrix.needsUpdate = true;
+                corners.needsUpdate = sides.needsUpdate = true;
                 weight.instanceMatrix.needsUpdate = true;
             }
         }
@@ -290,7 +321,7 @@ namespace PaidLeave.Views
             {
                 over = limbs[0];
                 n.cloth.Lay(overHead);
-                for (var k = 0; k < 14; k++) n.cloth.Step(0.1, limbs, floor, k / 14.0);
+                for (var k = 0; k < 14; k++) n.cloth.Step(0.1, limbs, floor, k / 14.0, most: 6);
             }
             n.held = null;
             n.snags.Clear();
@@ -504,6 +535,7 @@ namespace PaidLeave.Views
 
         public void Apply(FpvFrame f, double flown, double t)
         {
+            using var timed = Core.Timed.Of("the drone and its nets");
             now = t;
             for (var i = 0; i < 2; i++) body(i)?.SetNet(null);
             foreach (var l in flying) if (l != null) l.root.visible = false;

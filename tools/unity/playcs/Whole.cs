@@ -89,6 +89,7 @@ static partial class Program
             var tone = Enumerable.Range(0, 36000).Select(i => (float)(0.3 * Math.Sin(i * 0.03))).ToArray();
             card.Shelf.Open = f =>
             {
+                Sweep.Unpacked.AddOrUpdate(f, 1, (_, n) => n + 1);
                 var bare = f.StartsWith("voice/") ? f[6..] : f;
                 if (there.Contains(bare[..bare.LastIndexOf('.')])) return (new[] { tone }, 24000);
                 Missed("recording " + f);
@@ -201,7 +202,8 @@ static partial class Program
                 if (PaidLeave.Core.Timed.On && ms > slowFrom) Console.WriteLine($"     picture {n2 + 1}: {ms:0} ms; {PaidLeave.Core.Timed.Last}");
                 (sum, n2, worst) = (sum + ms, n2 + 1, Math.Max(worst, ms));
                 var heard = new float[3200];
-                card.Mixer.Fill(heard, 2);
+                // Unity mixes on a thread of its own, but whoever starts a sound waits for it.
+                using (PaidLeave.Core.Timed.Of("mixing the sound (beside the game)")) card.Mixer.Fill(heard, 2);
                 foreach (var v in heard) loud = Math.Max(loud, Math.Abs(v));
             }
         }
@@ -278,21 +280,51 @@ static partial class Program
             var kept = new Counted();
             answers["screen.Render"] = a => { kept.Draw((PaidLeave.Three.Scene)a[0], (PaidLeave.Three.PerspectiveCamera)a[1]); effects.Drawn(); return null; };
             answers["screen.Draw"] = a => { kept.Draw(((IViews)a[0]).scene, ((IViews)a[0]).camera); effects.Drawn(); return null; };
-            foreach (var call in (Environment.GetEnvironmentVariable("CALL") ?? "traffic-stop,bar-fight").Split(','))
+            var asked = Environment.GetEnvironmentVariable("CALL") ?? "traffic-stop,bar-fight";
+            // CALL=all: every call there is, and a list of them with the slowest first.
+            var every = asked == "all" ? app.Files.Book.Incidents.Select(i => i.id).Concat(app.Files.Book.Real.Select(i => i.id)).Distinct() : asked.Split(',');
+            var table = new List<(double ms, string line)>();
+            foreach (var call in every)
             {
                 app.Alone(call, 12);
+                kept.by.Clear();
+                // BOT=1: the chaos bot plays it, and shoots at drones, so that something happens. SKIP=70: so many seconds go by first.
+                if (double.TryParse(Environment.GetEnvironmentVariable("SKIP"), out var skip)) { app.Play.TestInput = null; app.Play.Advance(skip); }
+                if (Environment.GetEnvironmentVariable("BOT") != null) app.Play.TestInput = Sweep.Player(app.Play);
                 // START=1: from the very first picture on.
                 if (Environment.GetEnvironmentVariable("START") == null) Turn(6);
                 (sum, n2, worst) = (0, 0, 0);
+                Sweep.Unpacked.Clear();
                 var (bytes, sweeps) = (GC.GetAllocatedBytesForCurrentThread(), GC.CollectionCount(0));
                 Console.WriteLine($"SPEED {call}");
                 PaidLeave.Core.Timed.Memory = GC.GetAllocatedBytesForCurrentThread;
                 PaidLeave.Core.Timed.Begin();
-                Turn(double.Parse(Environment.GetEnvironmentVariable("SECONDS_LONG") ?? "20"));
+                var (most, all, pics) = (new Counted.Load(), new Counted.Load(), 0);
+                Counted.Load seen = null;
+                Turn(double.Parse(Environment.GetEnvironmentVariable("SECONDS_LONG") ?? "20"), () =>
+                {
+                    var l = kept.load;
+                    if (l == seen) return app.Desk.Mode != "play";
+                    seen = l; pics++;
+                    foreach (var f in typeof(Counted.Load).GetFields())
+                    {
+                        var v = (long)f.GetValue(l);
+                        f.SetValue(all, (long)f.GetValue(all) + v);
+                        f.SetValue(most, Math.Max((long)f.GetValue(most), v));
+                    }
+                    return app.Desk.Mode != "play";
+                });
+                pics = Math.Max(1, pics);
+                Console.WriteLine($"     {Sweep.Unpacked.Values.Sum()} recordings unpacked, {Sweep.Unpacked.Values.Sum(n => n - 1)} of them not for the first time");
+                Console.WriteLine($"     until {app.Play.World.t:0} s, {app.Desk.Mode}");
+                Console.WriteLine($"     for Unity, a picture (most): {string.Join(", ", typeof(Counted.Load).GetFields().Select(f => $"{f.Name} {(long)f.GetValue(all) / pics} ({f.GetValue(most)})"))}");
+                foreach (var (who, n) in kept.by.OrderByDescending(x => x.Value.loose).Take(6).Concat(kept.by.OrderByDescending(x => x.Value.corners).Take(5))) Console.WriteLine($"       {who}: {n.loose / pics:0.0} loose, {n.corners / pics:0} corners sent a picture");
                 Console.WriteLine($"     {call}: {sum / n2:0.00} ms a picture, worst {worst:0}, {(GC.GetAllocatedBytesForCurrentThread() - bytes) / 1024.0 / n2:0} KB of new memory each, swept {GC.CollectionCount(0) - sweeps} times");
-                Console.Write(PaidLeave.Core.Timed.Say());
+                table.Add((sum / Math.Max(1, n2), $"{sum / Math.Max(1, n2),6:0.00} ms, longest {worst,4:0}; loose {all.loose / pics,4} ({most.loose,4}), corners {all.looseCorners / pics / 1000,4}k ({most.looseCorners / 1000,4}k), standing {most.stands,5}, corners {most.standCorners / 1000,5}k, sent {all.sentCorners / pics,5} ({most.sentCorners / 1000,4}k)  {call}"));
+                if (asked != "all") Console.Write(PaidLeave.Core.Timed.Say());
                 PaidLeave.Core.Timed.On = false;
             }
+            foreach (var (_, line) in table.OrderByDescending(x => x.ms)) Console.WriteLine("TABLE " + line);
             return faults;
         }
         // ALONE=memory: calls one after the other, twice round. What Unity is given to keep must not grow with them.
