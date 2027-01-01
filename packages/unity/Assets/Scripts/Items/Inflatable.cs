@@ -12,7 +12,7 @@ namespace PaidLeave.Items
     /// legs, and the little fan at the back that keeps it up. A suit is one shape per joint that can stand anywhere between limp and tight; each of
     /// those shapes is made once and shared by everybody in the same suit, so nothing is worked out while the air only trickles.
     /// Measures are the body's own (Rig.cs), in the space of the joint each piece hangs from.
-    public static class Inflatable
+    public static partial class Inflatable
     {
         public static readonly string[] KINDS = { "duck", "pigeon", "lobster", "axolotl", "pickle", "cow", "donut", "cactus", "frog" };
         /// The fan, in the spine's space: its middle and how wide it is.
@@ -102,7 +102,7 @@ namespace PaidLeave.Items
                 return this;
             }
             public Shell Ball(int hex, double x, double y, double z, double rx, double ry, double rz, (double, double, double)? turn = null) =>
-                Add(new SphereGeometry(1, 14, 10), hex, new Vector3(x, y, z), turn, new Vector3(rx, ry, rz));
+                Add(rough ? new SphereGeometry(1, 8, 6) : new SphereGeometry(1, 14, 10), hex, new Vector3(x, y, z), turn, new Vector3(rx, ry, rz));
             /// A round horn or spike: wide at the foot, blunt on top.
             public Shell Spike(int hex, double x, double y, double z, double r, double h, (double, double, double)? turn = null) =>
                 Add(new CylinderGeometry(r * 0.25, r, h, 12, 2), hex, new Vector3(x, y, z), turn);
@@ -415,13 +415,13 @@ namespace PaidLeave.Items
         const double ANKLE = -0.205;
         const double RING_Y = 0.83, RING_R = 0.52, RING_T = 0.255;
 
-        static Shell TrunkOf(Cut c)
+        static Shell TrunkOf(Cut c, int around = 72, int along = 64)
         {
             var s = new Shell { tall = c.ring ? 1 : TALL };
             if (c.ring)
             {
                 // A donut stands on its edge, and the face is in the hole.
-                const int round = 44, tube = 20;
+                int round = rough ? 22 : 44, tube = rough ? 10 : 20;
                 for (var i = 0; i < round; i++)
                     for (var j = 0; j < tube; j++)
                     {
@@ -443,7 +443,6 @@ namespace PaidLeave.Items
             else
             {
                 double foot = c.line[0].y, top = c.line[c.line.Length - 1].y;
-                const int around = 72, along = 64;
                 // Rows are closer together where it bends in.
                 double Row(double v) => Math.Max(foot, Math.Min(top, foot + (top - foot) * (v + Math.Sin(v * Math.PI * 2) * 0.035)));
                 // How near the next seam is (0 on it, 1 between two), and the gathers along it.
@@ -497,11 +496,12 @@ namespace PaidLeave.Items
         }
         static Shell Sleeve(Cut c, bool upper, int side)
         {
+            int around = rough ? 9 : 20, along = rough ? 7 : 14;
             var s = new Shell { limb = true };
             var r = c.sleeve;
             // Upper arm into the trunk, forearm down to a tight cuff; the hand sticks out.
             double from = upper ? 0.1 : 0.06, to = upper ? -0.27 : -0.2;
-            s.Skin(20, 14, (a, v) =>
+            s.Skin(around, along, (a, v) =>
             {
                 var w = r * (upper ? 1.08 : 1);
                 // The forearm ends in elastic with a frill after it.
@@ -518,7 +518,7 @@ namespace PaidLeave.Items
         {
             var s = new Shell { limb = true };
             double r = c.leg * (upper ? 1.06 : 1), from = upper ? 0.06 : 0.08, to = upper ? -0.3 : -0.2;
-            s.Skin(18, 8, (a, v) =>
+            s.Skin(rough ? 9 : 18, rough ? 5 : 8, (a, v) =>
             {
                 var w = r * (v > 0.99 ? 0.4 : v < 0.01 ? 0.5 : v < 0.15 ? 0.9 : 1);
                 return new Vector3(Math.Sin(a) * w, to + (from - to) * v, Math.Cos(a) * w);
@@ -546,10 +546,14 @@ namespace PaidLeave.Items
         {
             var key = kind + "/" + part;
             if (shells.TryGetValue(key, out var s)) return s;
+            return shells[key] = part[0] == '~' ? Rough(kind, part.Substring(1)) : Sewn(kind, part);
+        }
+        static Shell Sewn(string kind, string part)
+        {
             var c = CUTS[kind];
-            return shells[key] = part switch
+            return part switch
             {
-                "trunk" => TrunkOf(c),
+                "trunk" => rough ? TrunkOf(c, 26, 24) : TrunkOf(c),
                 "armL" => Sleeve(c, true, 1), "armR" => Sleeve(c, true, -1),
                 "foreL" => Sleeve(c, false, 1), "foreR" => Sleeve(c, false, -1),
                 "thigh" => Trouser(c, true),
@@ -656,6 +660,8 @@ namespace PaidLeave.Items
             /// Everything in and on the window, and the cloud in there.
             public Group glass, cloud;
             public int step = -1, sick = -1, wet = -1;
+            /// So far off that the plain shapes do.
+            public bool far;
             public double haze = -1, size = 1, beat;
             /// Where the suit was and how far it lags behind: it is a balloon, it wobbles.
             public Vector3 was, speed, lag, lagV;
@@ -879,7 +885,7 @@ namespace PaidLeave.Items
         static void Fit(Piece p, int step)
         {
             p.step = step;
-            p.skin.geometry = Shape(p.kind, p.part, step);
+            p.skin.geometry = Shape(p.kind, p.far ? "~" + p.part : p.part, step);
             if (p.glass == null) return;
             var (c, air) = (CUTS[p.kind], (double)step / FULL);
             // The fan goes where the cloth goes, and so does the window.
@@ -894,14 +900,16 @@ namespace PaidLeave.Items
         }
 
         /// How much air is in somebody's suit (0 limp, 1 as it should be, 1.5 about to go), how thick the pepper in it is (0..1), how far their lunch has got
-        /// on the inside of the window (0 kept it, 0.2 just hit, 1 settled), and the same for pepper on the outside.
-        public static void Show(Carry carry, double air, double haze, double sick = 0, double wet = 0)
+        /// on the inside of the window (0 kept it, 0.2 just hit, 1 settled), and the same for pepper on the outside. `away`: metres from the camera.
+        public static void Show(Carry carry, double air, double haze, double sick = 0, double wet = 0, double away = 0)
         {
             var step = (int)Math.Round(Math.Max(0, Math.Min((double)MOST / FULL, air)) * FULL);
             foreach (var g in carry.Worn)
             {
                 if (!g.userData.TryGetValue(PIECE, out var o)) continue;
                 var p = (Piece)o;
+                var far = away > (p.far ? FAR - 2 : FAR);
+                if (far != p.far) { Plain(p, far); p.step = -1; }
                 if (p.step != step) Fit(p, step);
                 if (p.glass == null) continue;
                 foreach (var (what, mesh, now, was) in new[] { (0, p.lunch, sick, p.sick), (1, p.pepper, wet, p.wet) })

@@ -944,6 +944,10 @@ namespace PaidLeave.Core
             h.Dressed.carry.Hold(c.phone || c.body != null ? null : c.hold);
             h.Dressed.carry.Wear(c.wear);
             h.SetBareHead(c.wear != null && c.wear.Contains("bareHead"));
+            // A suit for two is a person twice as big; out of it they are themselves again.
+            var suited = Inflatable.KindOf(c.wear) != null;
+            h.Bones.root.scale.SetScalar(PaidLeave.People.Rig.Scale * (suited ? c.size ?? 1 : 1));
+            if (suited) Inflatable.Show(h.Dressed.carry, c.air ?? 1, c.haze ?? 0, c.sick ?? 0, c.wet ?? 0, Math.Sqrt(Math.Pow(c.pos.x - camera.position.x, 2) + Math.Pow(c.pos.z - camera.position.z, 2)) / (c.size ?? 1));
             Holds.Bystander(id, h, f, c.body == null);
         }
 

@@ -43,6 +43,8 @@ namespace PaidLeave.Core
         void HitFrom(ISimEventAtOrVec3OrXZ at) => hitMarks.Add(new F.HitMark { X = at.x, Z = at.z });
         Vector3 Muzzle() => d.chest != null ? V(d.chest.MuzzleWorld()) : d.views.Camera.position;
 
+        static Vector3 Three(PaidLeave.Replay.V3 v) => new Vector3(v.x, v.y, v.z);
+
         void SprayFrom(Vector3 nozzle, SimEvent e, World w)
         {
             if (d.mist == null) return;
@@ -392,6 +394,17 @@ namespace PaidLeave.Core
                     Moments?.Scene(happening, DriverAt(w, e));
                     break;
                 case "punch": Punch(w, e, mine); break;
+                case "suit":
+                {
+                    var big = Civ(e.id)?.suit?.size ?? 1;
+                    var at = (Vec3)e.at;
+                    Sfx?.Suit(e.phase, P(at, at.y + big), big);
+                    if (d.mist != null)
+                        foreach (var p in PaidLeave.Views.SuitPuffs.Of(e.phase, new PaidLeave.Replay.V3(at.x, at.y, at.z), e.ry ?? 0, big))
+                            d.mist.Fired(Three(p.from), Three(p.from), Three(p.way), p.range, p.cone, PaidLeave.Views.SuitPuffs.INK, p.thick);
+                    break;
+                }
+                case "riotGear": Sfx?.Suit("gear", mine ? (V3?)null : P(MatePos(w, e))); break;
                 case "hordeSpawn":
                     // A cleared body comes back as a new rioter, wounds and all mended.
                     if (d.gore != null && d.views.BodyHit(new Sim.Hit

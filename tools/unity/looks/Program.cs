@@ -67,6 +67,7 @@ static class Program
             Console.WriteLine(name);
         }
         var all = Inflatable.KINDS;
+        Crowd.Shots(Shot);
         Shot("suits-front", new[] { 0, 1.7, 7.4 }, new[] { 0, 1.0, 0.0 }, 32, 1800, 640, g => { for (var i = 0; i < all.Length; i++) Somebody(g, (i - 4) * 1.2, 0, (4 - i) * 0.04, i, new[] { Inflatable.Name(all[i], i) }, i % 2 == 0 ? "idle" : "agitated"); });
         Shot("suits-back", new[] { 0, 1.7, 7.4 }, new[] { 0, 1.0, 0.0 }, 32, 1800, 640, g => { for (var i = 0; i < all.Length; i++) Somebody(g, (i - 4) * 1.2, 0, Math.PI + 0.5, i, new[] { "suit:" + all[i] }); });
         Shot("air", new[] { 0, 1.7, 7.4 }, new[] { 0, 1.0, 0.0 }, 32, 1800, 640, g =>

@@ -248,6 +248,13 @@ namespace PaidLeave.Replay
                 }
                 case "carCrash": sound.CarCrash(e.Place("at")?.At(0.8), e.OtherNumber("speed")); return;
                 case "spiked": sound.Tyre(e.pos.Value.At(0.3)); return;
+                case "suit":
+                {
+                    var big = e.OtherText("big") != null ? 2 : 1;
+                    sound.Suit(e.OtherText("phase"), e.Place("at")?.At(big), big);
+                    return;
+                }
+                case "riotGear": sound.Suit("gear", OfficerAt(e), 1); return;
                 case "stripLaid": sound.Strip(e.Place("a").Value.At(0.1)); return;
                 default:
                     if (e.type.StartsWith("critter", StringComparison.Ordinal) || e.type == "k9Hit") sound.Animal(e);

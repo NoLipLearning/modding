@@ -1,0 +1,203 @@
+// Photographs of the march as the game itself draws it, without Unity: a round is played by the bot of Marches.cs with the real Play and Views,
+// and every kind of thing that happens to a suit is photographed once, a moment after. Every triangle near it is written down for march.mjs to draw.
+//   dotnet run -c Release -- march shots <folder> [seconds] [seed]     then     node march.mjs <folder> 1200
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using PaidLeave.Core;
+using PaidLeave.GameSound;
+using PaidLeave.Sim;
+using PaidLeave.Three;
+using F = PaidLeave.Front;
+using Mesh = PaidLeave.Three.Mesh;
+using Points = PaidLeave.Three.Points;
+using Line = PaidLeave.Three.Line;
+using Vec3 = PaidLeave.Sim.Vec3;
+
+static partial class Program
+{
+    static int MarchShots(PaidLeave.Replay.CallBook book, string content, string folder, double seconds, double seed)
+    {
+        Directory.CreateDirectory(folder);
+        PaidLeave.People.Poser.On = true;
+        answers.Clear();
+        var sound = new Engine(new Quiet(), new Random(1).NextDouble, new Desk.Numbers(1, 0));
+        var wrong = new HashSet<string>();
+        sound.Wrong = e => wrong.Add(e.ToString());
+        var clock = 0.0;
+        var deps = new PlayDeps
+        {
+            renderer = Make<IPlayRenderer>("renderer"), settings = new F.Settings(), hints = new Learned(), sound = sound,
+            random = new Random(2).NextDouble, now = () => clock, show = (o, t, anew) => { },
+        };
+        Play play = null;
+        var flecks = new PaidLeave.Flecks();
+        var effects = new EffectsLent(flecks, new PaidLeave.Billows(flecks));
+        effects.Install();
+        PaidLeave.Town.Loose.level = id => SharedLevel.LoadLevel(Json.Read(File.ReadAllText(System.IO.Path.Combine(content, "levels", id + ".json"))));
+        var w = March(book, seed);
+        var views = new PaidLeave.Core.Views(w.level, 8, new PaidLeave.People.PeopleMaker(), sound.Mouths, () => play?.World, effects.Lent);
+        var gore = new PaidLeave.People.Gore(views.scene, () => 1, () => views.level.root, () => views.camera.GetWorldPosition(new Vector3()), () => effects.Solids, flecks);
+        // (Spray as dots: what Unity draws it with is not here.)
+        PlayLinks.Connect(deps, views, new PaidLeave.Views.ChestRig(views.camera), gore, new PaidLeave.Views.TaserWires(views.scene), new PaidLeave.Views.SprayMist(views.scene, views.camera, null), deps.renderer);
+        HoldsLink.Install(() => play?.World);
+        play = new Play(deps);
+        play.Start(w);
+        play.TestInput = i =>
+        {
+            var b = MarchInput(w, 0);
+            (i.move, i.yaw, i.pitch, i.fire, i.aim, i.sprint, i.interact, i.weapon) = (b.move, b.yaw, b.pitch, b.fire, b.aim, b.sprint, b.interact, b.weapon);
+        };
+        // How long after each the picture is best (s).
+        var wait = new Dictionary<string, double> { ["fan"] = 0.15, ["drip"] = 0.3, ["sick"] = 0.6, ["fill"] = 1.2, ["fly"] = 0.35, ["trail"] = 0.15, ["burst"] = 0.25, ["land"] = 0.3, ["boing"] = 0.05, ["sag"] = 0.9, ["shed"] = 0.9, ["waddle"] = 1.2, ["roll"] = 0.9 };
+        var plan = new List<(double at, string name, string who)>();
+        var had = new Dictionary<string, int>();
+        var seen = 0;
+        var took = new List<double>();
+        var camera = new PerspectiveCamera(50, 16 / 9.0, 0.05, 400);
+        void Take(string name, Vector3 eye, Vector3 at, double far)
+        {
+            camera.position.Copy(eye);
+            double dx = at.x - eye.x, dy = at.y - eye.y, dz = at.z - eye.z;
+            camera.rotation.Set(Math.Atan2(dy, Math.Sqrt(dx * dx + dz * dz)), Math.Atan2(-dx, -dz), 0, "YXZ");
+            Photo.Write(System.IO.Path.Combine(folder, name + ".tri"), views.scene, camera, camera.fov, at, far);
+        }
+        for (var n = 0; n < 60 * seconds && !w.mission.ended; n++)
+        {
+            clock += 1000 / 60.0;
+            sound.Tick(clock);
+            var s = Stopwatch.StartNew();
+            play.Frame(1 / 60.0);
+            took.Add(s.Elapsed.TotalMilliseconds);
+            sound.Settle();
+            for (; seen < w.events.Count; seen++)
+            {
+                var e = w.events[seen];
+                if (e.type != "suit") continue;
+                had[e.phase] = had.GetValueOrDefault(e.phase) + 1;
+                if (had[e.phase] == 1 || had[e.phase] == 3 && e.phase != "drip") plan.Add((w.t + wait.GetValueOrDefault(e.phase, 0.3), $"{e.phase}-{had[e.phase]}", e.id));
+            }
+            foreach (var (t, name, who) in plan.Where(x => x.at <= w.t).ToList())
+            {
+                plan.Remove((t, name, who));
+                var c = w.civilians.Find(x => x.id == who);
+                if (c == null) continue;
+                // From in front and a little to the side, from as far as they are big.
+                double a = c.yaw + (name.StartsWith("fan") || name.StartsWith("fly") || name.StartsWith("trail") ? 2.2 : 0.6), far = 4.2 * c.suit.size;
+                Take(name, new Vector3(c.pos.x + Math.Sin(a) * far, c.pos.y + 1.9 * c.suit.size, c.pos.z + Math.Cos(a) * far), new Vector3(c.pos.x, c.pos.y + 0.9 * c.suit.size, c.pos.z), 14);
+                Console.WriteLine($"{w.t,6:0.0} {name} {who} {c.suit.kind} {c.state} {c.suit.act}");
+            }
+            if (n % 900 == 600)
+            {
+                var all = w.civilians.Where(c => c.suit != null && c.state != "gone").ToList();
+                if (all.Count == 0) continue;
+                double x = all.Average(c => c.pos.x), z = all.Average(c => c.pos.z);
+                Take($"all-{w.t:000}", new Vector3(x + 9, 7, z + 11), new Vector3(x, 0.5, z), 22);
+                Photo.Write(System.IO.Path.Combine(folder, $"bodycam-{w.t:000}.tri"), views.scene, views.camera, views.camera.fov, new Vector3(w.officer.pos.x, 0, w.officer.pos.z), 22);
+                Console.WriteLine($"{w.t,6:0.0} everybody: {all.Count}, on the ground {w.litter?.Count ?? 0}; spray left {w.officer.pepper}, holds {w.officer.weapon}");
+            }
+        }
+        var late = took.Skip(200).OrderBy(x => x).ToList();
+        Console.WriteLine($"a picture {late.Average():0.0} ms of C#, slowest 1 in 100 {late[late.Count * 99 / 100]:0.0}; {string.Join(" ", had.Select(k => k.Key + " " + k.Value))}");
+        foreach (var e in wrong.Take(5)) Console.WriteLine("BAD " + e);
+        return wrong.Count;
+    }
+
+    /// Every triangle of a scene near one spot as it stands. (Grown from Shots.cs of the ragdoll work; this one has sprays in it too.)
+    static class Photo
+    {
+        public static void Write(string file, Object3D scene, Object3D camera, double fov, Vector3 middle, double far)
+        {
+            scene.UpdateMatrixWorld(true);
+            camera.UpdateWorldMatrix(true, false);
+            using var to = new BinaryWriter(File.Create(file));
+            var eye = camera.matrixWorld.elements;
+            foreach (var e in eye) to.Write((float)e);
+            to.Write((float)fov);
+            var (a, v, sum) = (new[] { new Vector3(), new Vector3(), new Vector3() }, new Vector3(), new Vector3());
+            bool Near(Vector3 p) => Math.Abs(p.x - middle.x) < far && Math.Abs(p.z - middle.z) < far;
+            void Corner(double x, double y, double z, double r, double g, double b) { foreach (var k in new[] { x, y, z, r, g, b }) to.Write((float)k); }
+            void Shape(Mesh m, Matrix4 world, Color tint)
+            {
+                var g = m.geometry;
+                var p = g?.GetAttribute("position");
+                var paint = m.All()[0];
+                if (p == null || paint == null || paint.transparent && paint.opacity < 0.5 || paint is ShaderMaterial || paint.transparent && paint.map != null) return;
+                var c = g.GetAttribute("color");
+                var flat = paint.color ?? new Color(0x888888);
+                var index = g.index;
+                var n = Math.Min(index != null ? index.count : p.count, g.drawCount);
+                Matrix4[] bones = null;
+                if (m is SkinnedMesh skin && skin.skeleton != null)
+                {
+                    var back = skin.Unbind();
+                    bones = skin.skeleton.bones.Select((b, i) => back.Clone().Multiply(b.matrixWorld).Multiply(skin.skeleton.boneInverses[i]).Multiply(skin.bindMatrix)).ToArray();
+                }
+                BufferAttribute si = bones == null ? null : g.GetAttribute("skinIndex"), sw = bones == null ? null : g.GetAttribute("skinWeight");
+                for (var i = 0; i + 2 < n; i += 3)
+                {
+                    for (var k = 0; k < 3; k++)
+                    {
+                        var j = index != null ? (int)index.GetX(i + k) : i + k;
+                        v.Set(p.GetX(j), p.GetY(j), p.GetZ(j));
+                        if (bones != null)
+                        {
+                            sum.Set(0, 0, 0);
+                            for (var b = 0; b < 4; b++)
+                            {
+                                var much = sw.array[j * 4 + b];
+                                if (much > 0) sum.AddScaledVector(a[k].Copy(v).ApplyMatrix4(bones[(int)si.array[j * 4 + b]]), much);
+                            }
+                            v.Copy(sum);
+                        }
+                        a[k].Copy(v).ApplyMatrix4(world);
+                    }
+                    if (!a.Any(Near)) continue;
+                    for (var k = 0; k < 3; k++)
+                    {
+                        var j = index != null ? (int)index.GetX(i + k) : i + k;
+                        var (r, gr, bl) = c != null && paint.vertexColors ? (c.GetX(j), c.GetY(j), c.GetZ(j)) : (1, 1, 1);
+                        Corner(a[k].x, a[k].y, a[k].z, r * flat.r * tint.r, gr * flat.g * tint.g, bl * flat.b * tint.b);
+                    }
+                }
+            }
+            void Dots(Points m)
+            {
+                var p = m.geometry?.GetAttribute("position");
+                var paint = m.All()[0];
+                if (p == null || paint?.color == null || paint.opacity < 0.02) return;
+                // Nothing here is see-through: the thinner the cloud, the smaller its dots.
+                var half = 0.02 + 0.12 * Math.Min(0.5, paint.opacity);
+                for (var i = 0; i < Math.Min(p.count, m.geometry.drawCount); i++)
+                {
+                    v.FromBufferAttribute(p, i).ApplyMatrix4(m.matrixWorld);
+                    if (!Near(v)) continue;
+                    foreach (var (x, y) in new[] { (-1, -1), (1, -1), (1, 1), (-1, -1), (1, 1), (-1, 1) })
+                        Corner(v.x + (eye[0] * x + eye[4] * y) * half, v.y + (eye[1] * x + eye[5] * y) * half, v.z + (eye[2] * x + eye[6] * y) * half, paint.color.r, paint.color.g, paint.color.b);
+                }
+            }
+            // The road is painted by what Unity has: a grey one in its place, a hair lower.
+            foreach (var (x, z) in new[] { (-1, -1), (-1, 1), (1, 1), (-1, -1), (1, 1), (1, -1) }) Corner(middle.x + x * far * 3, -0.03, middle.z + z * far * 3, 0.1, 0.1, 0.11);
+            var white = new Color(0xffffff);
+            void Go(Object3D o)
+            {
+                if (!o.visible) return;
+                if (o is InstancedMesh many)
+                {
+                    var m = new Matrix4();
+                    for (var i = 0; i < many.count; i++)
+                    {
+                        many.GetMatrixAt(i, m);
+                        Shape(many, many.matrixWorld.Clone().Multiply(m), many.instanceColor == null ? white : new Color().SetRGB(many.instanceColor.GetX(i), many.instanceColor.GetY(i), many.instanceColor.GetZ(i)));
+                    }
+                }
+                else if (o is Points dots) Dots(dots);
+                else if (o is Mesh mesh && !(o is Line || o is LineSegments)) Shape(mesh, mesh.matrixWorld, white);
+                foreach (var x in o.children) Go(x);
+            }
+            Go(scene);
+        }
+    }
+}
