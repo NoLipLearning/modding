@@ -33,6 +33,8 @@ namespace PaidLeave.People
         internal const double SHOULDER_X = Rig.ShoulderX * Rig.Scale, SHOULDER_Y = 0.33, SHOULDER_Z = 0.1;
         /// How long he takes to bend down to it and to come up again (s).
         const double DOWN_S = 0.28, UP_S = 0.4;
+        /// How fast his lens goes after a man who goes down meanwhile (per s).
+        const double FOLLOW = 10;
         /// How far up the forearm the hand closes, as in Grip.cs.
         internal const double UP = 0.32;
 
@@ -50,6 +52,11 @@ namespace PaidLeave.People
             /// The officer's hands and the forearm under each. World.
             public OnArm[] hands;
         }
+        /// Whoever an officer has or has just had hold of: that body stays out of his lens until he has come up again.
+        sealed class Close { public Bones body; public double t, last, w; public readonly Vector3 way = new Vector3(); }
+        /// From the lens to his skin at the least (m), how long after the cuffs are on, and how long it takes to come and to go (s).
+        const double KEEP = 0.27, AFTER = 1, COME = 0.12, GO = 0.4;
+
         /// The rules' own progress per officer at the last tick and how fast it goes, so that it runs on between ticks.
         sealed class Went { public double t, p, rate; }
 
@@ -57,6 +64,7 @@ namespace PaidLeave.People
         readonly Grip host = new Grip();
         readonly Dictionary<int, Held> all = new Dictionary<int, Held>();
         readonly Dictionary<int, Went> went = new Dictionary<int, Went>();
+        readonly Dictionary<int, Close> close = new Dictionary<int, Close>();
         World call;
 
         public Cuffing(Func<World> world) => this.world = world;
@@ -161,6 +169,12 @@ namespace PaidLeave.People
                 return;
             }
             if (Hang(w, id, who, f, free, cuffed)) free = true;
+            if (all.TryGetValue(id, out var g))
+            {
+                if (!close.TryGetValue(g.oi, out var c)) close[g.oi] = c = new Close { last = f.t };
+                (c.body, c.t) = (who.Bones, f.t);
+                c.way.Copy(g.way);
+            }
             if (free && (cuffed || all.ContainsKey(id))) Apart(who.Bones);
         }
 
@@ -171,6 +185,7 @@ namespace PaidLeave.People
                 call = w;
                 all.Clear();
                 went.Clear();
+                close.Clear();
                 host.Clear();
             }
             all.TryGetValue(id, out var g);
@@ -205,6 +220,8 @@ namespace PaidLeave.People
                 // Whose arm is whose is settled before a hand has closed: he may still be going down when it starts.
                 var fresh = g.prog == 0 || prog < 0.19;
                 var upright = _a.Set(0, 1, 0).ApplyQuaternion(_q).y > 0.6;
+                _look.Copy(g.look);
+                _lens.Copy(g.lens);
                 // On the ground: from the side of him, not over his head.
                 if (!upright)
                 {
@@ -216,6 +233,13 @@ namespace PaidLeave.People
                 else g.look.Copy(_o).AddScaledVector(g.way, 0.2).SetY(_o.y + 0.22);
                 g.lens.Copy(g.look).AddScaledVector(g.way, BACK);
                 g.lens.y = Math.Max(by.pos.y + LOW, Math.Min(by.pos.y + HIGH, g.look.y + LENS_UP));
+                // From standing over him to down beside him in one move, not from one picture to the next.
+                if (g.w > 0)
+                {
+                    var k2 = 1 - Math.Exp(-dt * FOLLOW);
+                    g.look.Copy(_look.Lerp(g.look, k2));
+                    g.lens.Copy(_lens.Lerp(g.lens, k2));
+                }
                 if (fresh && upright && w.opts.handsOn != true) g.crossed = _b.Set(-g.way.z, 0, g.way.x).ApplyQuaternion(_qi).x < 0;
                 else if (fresh && !upright)
                 {
@@ -306,10 +330,58 @@ namespace PaidLeave.People
             return null;
         }
 
+        static readonly Vector3 _look = new Vector3(), _lens = new Vector3(), _near = new Vector3(), _far = new Vector3(), _off = new Vector3();
+        /// Out of a round bar between two joints, if the lens is nearer to it than `keep`.
+        static void Out(Vector3 lens, Object3D a, double ay, Object3D b, double by, double thick, double keep, Vector3 way)
+        {
+            a.LocalToWorld(_near.Set(0, ay, 0));
+            b.LocalToWorld(_far.Set(0, by, 0)).Sub(_near);
+            var k = Math.Max(0, Math.Min(1, _off.SubVectors(lens, _near).Dot(_far) / Math.Max(1e-9, _far.LengthSq())));
+            _off.SubVectors(lens, _near.AddScaledVector(_far, k));
+            var far = _off.Length();
+            if (far >= thick + keep) return;
+            // Away from him, and back the way the officer came, so that somebody who drops forward goes down in front of the lens.
+            _off.MultiplyScalar(1 / Math.Max(1e-4, far)).AddScaledVector(way, 0.5);
+            _off.y += 0.25;
+            lens.AddScaledVector(_off.Normalize(), thick + keep - far);
+        }
+
+        /// However he goes down, and whoever he is: no part of him comes through the lens.
+        void Clear(int oi, Object3D cam, TypesFrame f)
+        {
+            if (!close.TryGetValue(oi, out var c)) return;
+            var on = f.t - c.t < AFTER;
+            var dt = Math.Max(0, Math.Min(0.1, f.t - c.last));
+            c.last = f.t;
+            c.w = Math.Max(0, Math.Min(1, c.w + (on ? dt / COME : -dt / GO)));
+            if (!on && c.w == 0 || f.t < c.t - 0.2)
+            {
+                close.Remove(oi);
+                return;
+            }
+            var (h, keep) = (c.body, KEEP * Ease(c.w));
+            h.root.UpdateMatrixWorld(true);
+            for (var i = 0; i < 4; i++)
+            {
+                Out(cam.position, h.neck, 0.1, h.neck, Rig.HeadY, 0.2, keep, c.way);
+                Out(cam.position, h.hips, 0, h.neck, 0, 0.17, keep, c.way);
+                foreach (var a in h.arms) Out(cam.position, a.sh, 0, a.el, 0, 0.07, keep * 0.6, c.way);
+                foreach (var l in h.legs) Out(cam.position, l.hip, 0, l.knee, 0, 0.09, keep, c.way);
+            }
+            cam.UpdateMatrixWorld();
+        }
+
         void Lens(int oi, Object3D cam, TypesFrame f)
         {
+            if (!Live(world(), f)) return;
+            Bend(oi, cam, f);
+            Clear(oi, cam, f);
+        }
+
+        void Bend(int oi, Object3D cam, TypesFrame f)
+        {
             var g = Mine(oi);
-            if (g == null || !Live(world(), f)) return;
+            if (g == null) return;
             var k = Ease(g.w);
             cam.position.Lerp(g.lens, k);
             // He looks at what his hands do; the player's own look still moves it a little.

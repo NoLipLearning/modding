@@ -1291,6 +1291,7 @@ namespace PaidLeave.Sim
                     seed = c.seed,
                     time = shift.time,
                     inShift = true,
+                    handsOn = shift.patrol.opts.handsOn,
                     briefed = c.briefed == true ? true : (bool?)null,
                     storyVars = c.storyVars != null ? c.storyVars : null,
                     driverMode = tut != null

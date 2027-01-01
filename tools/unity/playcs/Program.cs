@@ -16,6 +16,7 @@ using Path = System.IO.Path;
 /// dotnet run                      a traffic stop, 20 seconds
 /// dotnet run -- bar-fight 40      another call, that long
 /// dotnet run -- shift 60          a patrol shift
+/// dotnet run -- cuffs             is anybody ever in the lens while he is cuffed (Cuffs.cs); a way behind it, such as kneeling: only that
 /// dotnet run -- desk              one call and one shift from start to end, as the menus ask for them (Desk.cs)
 /// node whole.mjs                  the whole game from the title screen to the video (Whole.cs)
 /// dotnet run -- every 15          each call there is; "bare" behind it: with every part left out that may be
@@ -111,6 +112,7 @@ static partial class Program
         Content.Read = path => File.ReadAllText($"{content}/{path}");
         IEnumerable<string> All(string folder) => Directory.GetFiles($"{content}/{folder}", "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(File.ReadAllText);
         var book = PaidLeave.Replay.CallBook.Read(All("levels"), All("incidents"), All("real"));
+        if (args.Length > 0 && args[0] == "cuffs") return Cuffs(book, content, args.Length > 1 ? args[1] : null);
         var call = args.Length > 0 ? args[0] : "traffic-stop";
         var seconds = args.Length > 1 ? double.Parse(args[1]) : 20;
         bare = args.Contains("bare");

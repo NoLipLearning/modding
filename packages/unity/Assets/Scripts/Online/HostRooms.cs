@@ -215,6 +215,7 @@ namespace PaidLeave.Online
                     mods = s.Field("mods") is { } mods && mods.Items.Count > 0 ? mods.Items.Select(m => m.Text).ToList() : null,
                     driverMode = Said("driverMode") ?? "random", twists = "random", ragdoll = ragdoll, equipment = files.Equipment,
                 });
+                made.patrol.opts.handsOn = true;
                 (shift, world) = (made, Sim.ShiftRules.ShiftWorld(made));
                 return;
             }
@@ -228,7 +229,7 @@ namespace PaidLeave.Online
             var call = Sim.WorldRules.CreateWorld(Level(act != null ? CallDesk.PatrolMap : horde ? incident.level : Said("levelId") ?? incident.level), incident, new Sim.WorldOpts
             {
                 seed = seed, driverMode = mode, twists = mode == "asHappened" ? "asHappened" : "random", ragdoll = ragdoll, equipment = files.Equipment,
-                horde = horde ? true : (bool?)null, patrol = act != null ? true : (bool?)null,
+                horde = horde ? true : (bool?)null, handsOn = true, patrol = act != null ? true : (bool?)null,
                 act = act == null ? null : Sim.ActScene.CleanAct(new Sim.ActPick { spot = act["spot"].Text, role = act["role"].Text }),
             });
             call.officers[0].name = Players[0].Name;

@@ -76,7 +76,7 @@ namespace PaidLeave.Core
             var world = Sim.WorldRules.CreateWorld(level, incident, new Sim.WorldOpts
             {
                 seed = o["seed"].Number, driverMode = Text(o, "driverMode"), twists = Twists(o["twists"]), ragdoll = files.Ragdoll(Text(o, "ragdoll")),
-                equipment = files.Equipment, horde = Flag(o, "horde"), bigJump = Flag(o, "bigJump"), site = Text(o, "site"), k9 = Flag(o, "k9"), boom = Number(o, "boom"),
+                equipment = files.Equipment, horde = Flag(o, "horde"), bigJump = Flag(o, "bigJump"), site = Text(o, "site"), k9 = Flag(o, "k9"), boom = Number(o, "boom"), handsOn = true,
                 temper = Text(o, "temper"), personality = Text(o, "personality"), record = Text(o, "record"),
                 storyVars = Text(o, "reason") is { } reason ? new Sim.Table<string> { ["reason"] = reason } : null,
             });
@@ -142,6 +142,8 @@ namespace PaidLeave.Core
                 length = Number(o, "length"), spike = Text(o, "spike"), pursuitRun = Flag(o, "pursuitRun"), freeRoam = Flag(o, "freeRoam"),
                 firstShift = Flag(o, "firstShift"), early = Flag(o, "early"), mods = mods, daily = Text(o, "daily"), time = Text(o, "time"),
             });
+            // The calls of the shift take it from there.
+            shift.patrol.opts.handsOn = true;
             views.SetLook(Town.Style.LookFor(mods), shift.time);
             views.SetLevel(shift.patrol.level);
             Show(() => play.StartShift(shift));

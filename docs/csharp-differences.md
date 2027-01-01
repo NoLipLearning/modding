@@ -49,6 +49,8 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **Weave of hanging cloth** is drawn by Unity's own paint (`Paint.shader`), in the same amounts as the browser's.
 - **Hair no longer shows through hats.** In the old game it showed in a gap between a cap and its bill, and between a fire helmet and its brim. The bills of the cap and the visor sit about a centimetre higher, a fire helmet's band reaches its brim, a beanie is a little wider, and the crowns are rounder. Check: `dotnet run --project tools/unity/people/hats -c Release`.
 
+- **Somebody being handcuffed turns his back to the officer** and so goes down away from him. In the old game he stayed face to face, and once the cuffs closed he dropped forward through the camera, which is 40 cm from him by then. It is the rules' own switch `handsOn` (`Rules/Sim/Driver/Turned.cs`), set where a call or shift begins (`CallDesk.cs`, `HostRooms.cs`), so a friend's copy has it too; a call hosted by the old server keeps the old way. Besides, his body is kept at least 20 cm from the lens however he goes down (`People/Poses/Cuffing.cs`), and the officer's hands are gone as soon as they let go. Check: `dotnet run -c Release -- cuffs` in `tools/unity/playcs`.
+
 ## Bug reports and their films
 
 - **A bug report carries the last forty lines of the game's log**, as the desktop app's do. Today's Unity build sends none. The player's own folder is written as `~`.
