@@ -271,8 +271,11 @@ namespace PaidLeave.Sim
         }
 
         /// <summary>The way there on foot, and none at all when there isn't one: nobody goes through a wall to get to a fire.</summary>
-        internal static List<Vec3> Route(World world, Vec3 from, Vec3 to) =>
-            Nav.FindPath(world.level, from, to) != null ? EmsCrew.WayTo(world, from, to) : new List<Vec3>();
+        internal static List<Vec3> Route(World world, Vec3 from, Vec3 to)
+        {
+            var way = Nav.FindPath(world.level, from, to);
+            return way != null ? EmsCrew.AroundCars(world, from, way) : new List<Vec3>();
+        }
 
         internal static bool ClearOfCars(World world, Vec3 p) =>
             !world.cars.Exists(v => Far(v.pos, p) < (v.half?.z ?? 2.4) + 0.3);

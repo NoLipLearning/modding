@@ -18,6 +18,7 @@ using Path = System.IO.Path;
 /// dotnet run -- shift 60          a patrol shift
 /// dotnet run -- cuffs             is anybody ever in the lens while he is cuffed (Cuffs.cs); a way behind it, such as kneeling: only that
 /// dotnet run -- crowd             big crowds: what they cost and how they behave (Crowds.cs)
+/// dotnet run -- unseen            is whoever is in the picture after all still moved before it is drawn (LeftOut.cs)
 /// dotnet run -- desk              one call and one shift from start to end, as the menus ask for them (Desk.cs)
 /// node whole.mjs                  the whole game from the title screen to the video (Whole.cs)
 /// dotnet run -- every 15          each call there is; "bare" behind it: with every part left out that may be
@@ -116,6 +117,7 @@ static partial class Program
         if (args.Length > 0 && args[0] == "cuffs") return Cuffs(book, content, args.Length > 1 ? args[1] : null);
         if (args.Length > 2 && args[0] == "march" && args[1] is "shots" or "clip" or "full" or "above") return MarchShots(book, content, args[2], args.Length > 3 ? double.Parse(args[3]) : 90, args.Length > 4 ? double.Parse(args[4]) : 7, args[1] != "shots", args[1] == "full", args[1] == "above");
         if (args.Length > 0 && args[0] == "crowd") return Crowds(book, args.Length > 1 ? args[1] : null, args.Length > 2 ? args[2] : "0/1");
+        if (args.Length > 0 && args[0] == "unseen") return LeftOut();
         if (args.Length > 0 && args[0] == "march") return Marches(book, args.Length > 1 ? args[1] : null);
         var call = args.Length > 0 ? args[0] : "traffic-stop";
         var seconds = args.Length > 1 ? double.Parse(args[1]) : 20;

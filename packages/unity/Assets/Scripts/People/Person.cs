@@ -578,7 +578,7 @@ namespace PaidLeave.People
         // ---- What the posing asks of the body (`IBodyParts`) ----
 
         public Variant Shape { get; private set; }
-        public double Depth(string part, Vector3 at) => sculpt.Depth(Bones.Named(part), at);
+        public double Depth(Joint part, Vector3 at) => sculpt.Depth(part, at);
         public void SetAnkle(int side, Quaternion q)
         {
             sculpt.SetAnkle(side == 0, q);

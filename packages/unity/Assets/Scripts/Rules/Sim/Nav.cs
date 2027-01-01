@@ -33,85 +33,60 @@ namespace PaidLeave.Sim
     /// <summary>A binary min-heap of cells keyed by f score; ties go to the cell pushed first, so paths are the same everywhere.</summary>
     public sealed class Heap
     {
-        private List<double> k = new List<double>();
+        // In plain rows of numbers: a long way over the map asks thousands of cells, and a whole fire crew sets off in one step.
+        private int[] k = new int[256];
 
-        private List<double> f = new List<double>();
+        private double[] f = new double[256];
 
-        private List<double> order = new List<double>();
+        private int[] order = new int[256];
 
-        private double n = 0;
+        private int n = 0;
 
-        public double size
+        private int count = 0;
+
+        public double size => count;
+
+        public void Clear() => n = count = 0;
+
+        public void Push(double cell, double by)
         {
-            get
+            if (count == k.Length)
             {
-                return this.k.Count;
+                Array.Resize(ref k, count * 2);
+                Array.Resize(ref f, count * 2);
+                Array.Resize(ref order, count * 2);
             }
-        }
-
-        public void Clear()
-        {
-            this.order.SetLength(0);
-            this.f.SetLength(0);
-            this.k.SetLength(0);
-            this.n = 0;
-        }
-
-        private bool Less(double a, double b)
-        {
-            var fa = this.f[(int)a];
-            var fb = this.f[(int)b];
-            return fa < fb || fa == fb && this.order[(int)a] < this.order[(int)b];
-        }
-
-        private void Swap(double a, double b)
-        {
-            var k = this.k[(int)a];
-            this.k.Put(a, this.k[(int)b]);
-            this.k.Put(b, k);
-            var f = this.f[(int)a];
-            this.f.Put(a, this.f[(int)b]);
-            this.f.Put(b, f);
-            var o = this.order[(int)a];
-            this.order.Put(a, this.order[(int)b]);
-            this.order.Put(b, o);
-        }
-
-        public void Push(double cell, double f)
-        {
-            double i = this.k.Count;
-            this.k.Add(cell);
-            this.f.Add(f);
-            this.order.Add(this.n++);
+            var i = count++;
+            var mine = n++;
+            // (Pushed last, so behind everything as near.)
             while (i > 0)
             {
-                var p = Js.Shr(i - 1, 1);
-                if (!this.Less(i, p)) break;
-                this.Swap(i, p);
+                var p = (i - 1) >> 1;
+                if (!(by < f[p])) break;
+                (k[i], f[i], order[i]) = (k[p], f[p], order[p]);
                 i = p;
             }
+            (k[i], f[i], order[i]) = ((int)cell, by, mine);
         }
 
         public double Pop()
         {
-            var top = this.k[0];
-            double last = this.k.Count - 1;
-            this.Swap(0, last);
-            this.k.Pop();
-            this.f.Pop();
-            this.order.Pop();
-            double i = 0;
+            var top = k[0];
+            var last = --count;
+            var cell = k[last];
+            var by = f[last];
+            var mine = order[last];
+            var i = 0;
             for (; ; )
             {
-                var l = i * 2 + 1;
-                var r = l + 1;
-                var m = i;
-                if (l < this.k.Count && this.Less(l, m)) m = l;
-                if (r < this.k.Count && this.Less(r, m)) m = r;
-                if (m == i) break;
-                this.Swap(i, m);
-                i = m;
+                var c = i * 2 + 1;
+                if (c >= last) break;
+                if (c + 1 < last && (f[c + 1] < f[c] || f[c + 1] == f[c] && order[c + 1] < order[c])) c++;
+                if (!(f[c] < by || f[c] == by && order[c] < mine)) break;
+                (k[i], f[i], order[i]) = (k[c], f[c], order[c]);
+                i = c;
             }
+            (k[i], f[i], order[i]) = (cell, by, mine);
             return top;
         }
     }
@@ -276,8 +251,10 @@ namespace PaidLeave.Sim
             for (int k = 0; k <= n; k++)
             {
                 var t = Js.Truthy(n) ? k / n : 0;
-                var c = CellOf(g, new XZ { x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t });
-                if (!Js.Truthy(g.free.At(c.j * g.w + c.i))) return false;
+                // (`CellOf`, without making anything: asked for every step of every walk.)
+                var i = Math.Max(0, Math.Min(g.w - 1, Math.Floor((a.x + (b.x - a.x) * t - g.minX) / CELL)));
+                var j = Math.Max(0, Math.Min(g.h - 1, Math.Floor((a.z + (b.z - a.z) * t - g.minZ) / CELL)));
+                if (!Js.Truthy(g.free.At(j * g.w + i))) return false;
             }
             return true;
         }
@@ -302,31 +279,32 @@ namespace PaidLeave.Sim
             var seen = g.seen;
             var heap = g.heap;
             var gs = g.g;
-            double Hx(double k)
+            int w = (int)g.w, h = (int)g.h, ei = (int)e.i, ej = (int)e.j, last = (int)goal, mark = (int)st;
+            var free = g.free;
+            double Hx(int i, int j)
             {
-                var dx = Math.Abs(k % g.w - e.i);
-                var dz = Math.Abs(Math.Floor(k / g.w) - e.j);
+                var dx = Math.Abs(i - ei);
+                var dz = Math.Abs(j - ej);
                 return Math.Max(dx, dz) + (1.4142135623730951 - 1) * Math.Min(dx, dz);
             }
             heap.Clear();
-            seen[(int)start] = (int)st;
+            seen[(int)start] = mark;
             gs[(int)start] = 0;
-            came[(int)start] = (int)-1;
-            heap.Push(start, Hx(start));
+            came[(int)start] = -1;
+            heap.Push(start, Hx((int)s.i, (int)s.j));
             var found = start == goal;
-            while (Js.Truthy(heap.size)
-            && !found)
+            while (heap.size > 0 && !found)
             {
-                var cur = heap.Pop();
-                if (cur == goal)
+                var cur = (int)heap.Pop();
+                if (cur == last)
                 {
                     found = true;
                     break;
                 }
-                if (closed.At(cur) == st) continue;
-                closed[(int)cur] = (int)st;
-                var ci = cur % g.w;
-                var cj = Math.Floor(cur / g.w);
+                if (closed[cur] == mark) continue;
+                closed[cur] = mark;
+                var ci = cur % w;
+                var cj = cur / w;
                 for (int dj = -1; dj <= 1; dj++)
                 {
                     for (int di = -1; di <= 1; di++)
@@ -334,20 +312,17 @@ namespace PaidLeave.Sim
                         if (di == 0 && dj == 0) continue;
                         var ni = ci + di;
                         var nj = cj + dj;
-                        if (ni < 0 || nj < 0 || ni >= g.w || nj >= g.h) continue;
-                        var nk = nj * g.w + ni;
-                        if (!Js.Truthy(g.free.At(nk)) || closed.At(nk) == st) continue;
-                        if (di != 0
-                            && dj != 0
-                            && (!Js.Truthy(g.free.At(cj * g.w + ni))
-                            || !Js.Truthy(g.free.At(nj * g.w + ci))))
-                            continue;
-                        var cost = gs[(int)cur] + (di != 0 && dj != 0 ? 1.4142135623730951 : 1);
-                        if (seen.At(nk) == st && cost >= gs[(int)nk]) continue;
-                        seen[(int)nk] = (int)st;
-                        gs[(int)nk] = cost;
-                        came[(int)nk] = (int)cur;
-                        heap.Push(nk, cost + Hx(nk));
+                        if (ni < 0 || nj < 0 || ni >= w || nj >= h) continue;
+                        var nk = nj * w + ni;
+                        if (free[nk] == 0 || closed[nk] == mark) continue;
+                        var slant = di != 0 && dj != 0;
+                        if (slant && (free[cj * w + ni] == 0 || free[nj * w + ci] == 0)) continue;
+                        var cost = gs[cur] + (slant ? 1.4142135623730951 : 1);
+                        if (seen[nk] == mark && cost >= gs[nk]) continue;
+                        seen[nk] = mark;
+                        gs[nk] = cost;
+                        came[nk] = cur;
+                        heap.Push(nk, cost + Hx(ni, nj));
                     }
                 }
             }

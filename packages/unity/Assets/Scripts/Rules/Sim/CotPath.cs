@@ -141,33 +141,28 @@ namespace PaidLeave.Sim
             var bz = g.z - c * reach;
             var dx = s * all;
             var dz = c * all;
-            return ColliderGrid.SolidsNearPoint(StopCar.GeometryNow(world).solids, g.x, g.z, 2).Exists(
-                b =>
-                {
-                    var t0 = 0d;
-                    var t1 = 1d;
-                    foreach (var item in new List<List<double>> {
-                        new List<double> { bx, dx, b.minX, b.maxX },
-                        new List<double> { bz, dz, b.minZ, b.maxZ },
-                    })
-                    {
-                        var p = item[0];
-                        var d = item[1];
-                        var lo = item[2];
-                        var hi = item[3];
-                        if (Math.Abs(d) < 1e-9)
-                        {
-                            if (p <= lo || p >= hi) return false;
-                            continue;
-                        }
-                        var u = (lo - p) / d;
-                        var v = (hi - p) / d;
-                        t0 = Math.Max(t0, Math.Min(u, v));
-                        t1 = Math.Min(t1, Math.Max(u, v));
-                    }
-                    return t0 < t1 - 0.01;
-                }
-            );
+            // Between lo and hi on one axis, as the part t0 to t1 of the way.
+            bool Cut(double p, double d, double lo, double hi, ref double t0, ref double t1)
+            {
+                if (Math.Abs(d) < 1e-9) return !(p <= lo || p >= hi);
+                var u = (lo - p) / d;
+                var v = (hi - p) / d;
+                t0 = Math.Max(t0, Math.Min(u, v));
+                t1 = Math.Min(t1, Math.Max(u, v));
+                return true;
+            }
+            var near = ColliderGrid.SolidsNearPoint(StopCar.GeometryNow(world).solids, g.x, g.z, 2);
+            for (int i = 0; i < near.Count; i++)
+            {
+                var b = near[i];
+                var t0 = 0d;
+                var t1 = 1d;
+                if (Cut(bx, dx, b.minX, b.maxX, ref t0, ref t1)
+                    && Cut(bz, dz, b.minZ, b.maxZ, ref t0, ref t1)
+                    && t0 < t1 - 0.01)
+                    return true;
+            }
+            return false;
         }
 
         /// <summary>What that costs: as good as half a metre deep.</summary>

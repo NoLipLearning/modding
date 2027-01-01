@@ -72,8 +72,9 @@ namespace PaidLeave.Sim
         {
             double y = 0;
             if (level.hills == null) return y;
-            foreach (var k in level.hills)
+            for (var i = 0; i < level.hills.Count; i++)
             {
+                var k = level.hills[i];
                 var u = (x - k.x) / k.rx;
                 var v = (z - k.z) / k.rz;
                 var d = 1 - u * u - v * v;

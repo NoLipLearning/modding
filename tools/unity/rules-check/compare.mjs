@@ -33,15 +33,23 @@ const old = `${tmp}/old.mjs`;
 await build({ entryPoints: [`${here}/old.ts`], bundle: true, format: 'esm', platform: 'node', outfile: old, logLevel: 'error', loader: { '.json': 'json' }, tsconfig: `${src}/tsconfig.base.json`,
   alias: Object.fromEntries(['shared', 'sim', 'director'].map((p) => [`@ci/${p}`, `${src}/packages/${p}/src/index.ts`])),
   plugins: [{ name: 'asked', setup: (b) => b.onResolve({ filter: /^\.\/clips$/ }, () => ({ path: `${here}/asked.ts` })) }] });
-fs.copyFileSync(`${here}/Check.csproj`, `${tmp}/build/Check.csproj`);
-fs.mkdirSync(`${tmp}/build/rules`, { recursive: true });
-fs.copyFileSync(`${here}/Rules.csproj`, `${tmp}/build/rules/Rules.csproj`);
-try {
-  execFileSync('dotnet', ['build', 'Check.csproj', '-c', 'Release', `-p:RulesDir=${rules}`, `-p:CheckDir=${here}`, '-v', 'q', '-nologo', '-clp:NoSummary;ErrorsOnly'], { cwd: `${tmp}/build`, stdio: ['ignore', 'pipe', 'inherit'] });
-} catch (e) {
-  console.log(String(e.stdout).slice(0, 4000));
-  process.exit(1);
+/// Builds the C# rules of this copy of the repo, or of another one.
+function make(to, top) {
+  const of = (p) => path.join(top, path.relative(src, p));
+  fs.mkdirSync(`${to}/rules`, { recursive: true });
+  fs.copyFileSync(`${here}/Check.csproj`, `${to}/Check.csproj`);
+  fs.copyFileSync(`${here}/Rules.csproj`, `${to}/rules/Rules.csproj`);
+  try {
+    execFileSync('dotnet', ['build', 'Check.csproj', '-c', 'Release', `-p:RulesDir=${of(rules)}`, `-p:CheckDir=${of(here)}`, '-v', 'q', '-nologo', '-clp:NoSummary;ErrorsOnly'], { cwd: to, stdio: ['ignore', 'pipe', 'inherit'] });
+  } catch (e) {
+    console.log(String(e.stdout).slice(0, 4000));
+    process.exit(1);
+  }
+  return `${to}/bin/Release/net8.0/check.dll`;
 }
+const dll = make(`${tmp}/build`, src);
+// AGAINST=<another copy of the repo>: against the C# rules there, instead of the TypeScript.
+const before = process.env.AGAINST && make(`${tmp}/before`, path.resolve(process.env.AGAINST));
 const env = { ...process.env, CONTENT: `${src}/content`, DOTNET_TieredPGO: '0' };
 const run = (cmd, a) => new Promise((ok) => spawn(cmd, a, { env, stdio: ['ignore', 'ignore', 'inherit'] }).on('exit', (c) => (c ? (console.log(`${cmd} stopped with ${c}`), process.exit(1)) : ok())));
 const out = `${tmp}/out`;
@@ -55,7 +63,7 @@ async function play(jobs, tag = 'jobs', wide = lanes) {
   const t = (side) => async () => {
     await Promise.all(parts.map((p, n) => {
       fs.writeFileSync(files(side, n), JSON.stringify(p.map((j) => ({ ...j, out: `${out}/${side}/${j.out}` }))));
-      return side === 'old' ? run('node', ['--enable-source-maps', old, files(side, n)]) : run('dotnet', [`${tmp}/build/bin/Release/net8.0/check.dll`, files(side, n)]);
+      return side === 'old' && !before ? run('node', ['--enable-source-maps', old, files(side, n)]) : run('dotnet', [side === 'old' ? before : dll, files(side, n)]);
     }));
   };
   await t('old')();
