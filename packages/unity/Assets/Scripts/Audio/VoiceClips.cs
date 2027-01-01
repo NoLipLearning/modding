@@ -28,7 +28,9 @@ namespace PaidLeave.GameSound
         /// actor's own takes in two lists: `castTrim` without the gain, `castLevels`).
         Dictionary<string, double[]> trims = new Dictionary<string, double[]>(), castTrim = new Dictionary<string, double[]>();
         Dictionary<string, double> castLevels = new Dictionary<string, double>();
-        readonly ClipCache clips = new ClipCache();
+        // All the people of a call fit in: a drone flight alone has 190 lines, 68 MB. With less room they push each other out and are read
+        // in again without end. What is really in memory has a limit of its own (`Shelf.Room`).
+        readonly ClipCache clips = new ClipCache(actors: 80 * 1024 * 1024);
         readonly List<Source> playing = new List<Source>();
 
         public VoiceClips(Engine all) => this.all = all;
@@ -59,10 +61,18 @@ namespace PaidLeave.GameSound
             if (!id.StartsWith("cast/", StringComparison.Ordinal)) return index.TryGetValue(id, out var f) ? f : null;
             return all.Cast.seconds.TryGetValue(id.Substring(5), out var s) && s != 0 ? id + ".m4a" : null;
         }
+        readonly Dictionary<string, string> keys = new Dictionary<string, string>();
+        /// The same few lines are asked for again and again while somebody may say them.
+        string KeyOf(string text)
+        {
+            if (keys.TryGetValue(text, out var key)) return key;
+            if (keys.Count > 2000) keys.Clear();
+            return keys[text] = VoiceCast.LineKey(text);
+        }
         /// `reaction`: a sound without words (scream, gasp) in place of the text.
         string IdOf(string text, string voice, string slot, string reaction, int take)
         {
-            var key = reaction ?? VoiceCast.LineKey(text);
+            var key = reaction ?? KeyOf(text);
             var kind = reaction != null ? "reaction" : voice;
             var first = all.Cast.Take(slot, kind, key);
             // A take nobody has recorded yet: the nearest calmer one plays (the rules time it the same way).

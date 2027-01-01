@@ -249,7 +249,8 @@ namespace PaidLeave.Core
                 state.Act = Act(w);
                 state.Horde = Horde(w);
                 state.Raccoons = w?.critters?.flood == true ? Sim.CrittersRules.CrittersLeft(w) : 0;
-                state.OnPatrolMap = w?.level.id == PatrolMap;
+                // A march is no time for sightseeing: nothing in town is found during one.
+                state.OnPatrolMap = w?.level.id == PatrolMap && !Sim.Protest.On(w);
                 if (state.OnPatrolMap) Eyes();
                 Officers(w);
                 Results(shift);
