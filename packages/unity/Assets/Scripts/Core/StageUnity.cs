@@ -85,10 +85,11 @@ namespace PaidLeave
         }
 
         /// Shapes made since the last picture. Most never change again, so Unity need not keep a copy of its own beside the one on the graphics card.
+        /// Small ones keep it: `Together` makes one thing of many of them.
         readonly List<Form> fresh = new List<Form>();
         void Settle()
         {
-            foreach (var f in fresh) if (!f.again && f.mesh && f.mesh.isReadable) f.mesh.UploadMeshData(true);
+            foreach (var f in fresh) if (!f.again && f.mesh && f.mesh.isReadable && f.mesh.vertexCount > Small) f.mesh.UploadMeshData(true);
             fresh.Clear();
         }
         /// One that does change after all gets a new mesh, which it keeps its copy of.

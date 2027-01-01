@@ -164,12 +164,13 @@ namespace PaidLeave.Core
             }
             using (Timed.Of("smoke, blood, water")) effects.Draw(eye);
             states.Turn();
-            using (Timed.Of("page")) page.Show(alone);
+            // Only a film waits until its words are painted. A speed test must not, or it measures the painting, which a game never waits for.
+            using (Timed.Of("page")) page.Show(film != null);
             if (!page.Open)
             {
                 using var timed = Timed.Of("display: to the graphics card");
                 under.Show();
-                hud.Show(alone);
+                hud.Show(film != null);
             }
             // The first pictures make the town and everybody in it.
             if (speed != null && ++pictures > 60)
