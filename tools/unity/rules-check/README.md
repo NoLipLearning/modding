@@ -18,6 +18,7 @@ node tools/unity/rules-check/compare.mjs shift/neighborhood:4 --ticks 19000
 node tools/unity/rules-check/compare.mjs horde/bar-fight:3
 node tools/unity/rules-check/compare.mjs bar-fight:5 --officers 2       # co-op
 node tools/unity/rules-check/compare.mjs bar-fight:7 --speed            # how long a tick takes
+node tools/unity/rules-check/compare.mjs all --seeds 7 --lines           # also which voice lines are read in ahead (Core/NextLines.cs)
 node tools/unity/rules-check/compare.mjs catalog                        # content/ as both read it
 ```
 
