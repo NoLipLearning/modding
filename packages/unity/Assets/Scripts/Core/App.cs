@@ -58,6 +58,8 @@ namespace PaidLeave.Core
         public bool Demo;
         /// A place is built beside the game, behind a card that moves (`Loads`). Otherwise the game stands still meanwhile, as a film wants it.
         public bool Aside;
+        /// How much of a crowd comes, always; null: as many as this computer has shown it can hold (CrowdRoom.cs).
+        public double? CrowdRoom;
         /// The player's own calls, and how that folder is opened for them; null: there is none.
         public string Calls;
         public Action OpenCalls;
@@ -125,6 +127,8 @@ namespace PaidLeave.Core
             var settings = Settings.Load();
             governor = new PerfGovernor(settings.Quality == "auto" || settings.Quality == "custom" ? "medium" : settings.Quality);
             deps = new PlayDeps { settings = settings };
+            crowdRoom = new CrowdRoom(parts.CrowdRoom);
+            Sim.Gather.Share = crowdRoom.Share;
             BodyShapes.Low = Graphics.Sculpt == "low";
 
             Files = new GameFiles(parts.Content, parts.Calls, parts.Demo);
@@ -238,6 +242,7 @@ namespace PaidLeave.Core
         public bool Frame(double dt, double now)
         {
             clock = now;
+            making.Restart();
             Views.camera.aspect = parts.Aspect();
             lan.Turn();
             Room.Begin(now / 1000);
@@ -281,7 +286,19 @@ namespace PaidLeave.Core
                 else if (behind) Behind(dt, now / 1000);
             }
             finally { using (Timed.Of("sound")) Sounds.End(); }
+            if (Sim.Gather.On) Crowd(dt);
             return Video.Page.End();
+        }
+
+        /// How much of a crowd comes to the next call or shift (CrowdRoom.cs).
+        readonly CrowdRoom crowdRoom;
+        readonly System.Diagnostics.Stopwatch making = new System.Diagnostics.Stopwatch();
+        void Crowd(double dt)
+        {
+            var came = !loading && Desk.Mode == "play" && Play.World != null ? Sim.Gather.Of(Play.World) : 0;
+            if (came > 0) crowdRoom.Frame(dt * 1000, making.Elapsed.TotalMilliseconds, came, deps.settings.Quality == "auto" && governor.Quality != "high");
+            else crowdRoom.Over();
+            Sim.Gather.Share = crowdRoom.Share;
         }
 
         // ---- Before a call or shift is there ----

@@ -123,7 +123,7 @@ namespace PaidLeave.People
                 double big = (1.05 + 0.14 * a.pop * rubber) * (old ? 0.93 : 1);
                 double white = Clamp(Max(Ease(0.98, 1.16, (a.el + a.er) / 2), a.white));
                 // Small dots in big whites are fear up close, but blank eyes from across the street: the further off, the less so.
-                var wide = white * (1 - 0.35 * off);
+                var wide = white * (1 - 0.5 * off);
                 double rx = 0.0175 * big,
                     ry = 0.0245 * big;
                 double wx = Mix(rx, rx + 0.0085, wide),
@@ -155,7 +155,7 @@ namespace PaidLeave.People
                         g.globalAlpha = 1;
                     }
                     double small = Mix(1, 0.6 * a.pupil, white) * (a.pupil > 1 ? Mix(Pow(a.pupil, 0.5), 1, white) : 1);
-                    small = Max(small, Min(1, small + (0.85 - small) * off));
+                    small = Max(small, Min(1, small + (0.9 - small) * off));
                     double sx = ex + a.gx * Mix(0.009, 0.0115, white) - s * a.cross * Mix(0.006, 0.0095, white),
                         sy = ey + a.gy * Mix(0.007, 0.0125, white);
                     if (white > 0.02)
@@ -202,11 +202,13 @@ namespace PaidLeave.People
                         g.Stroke();
                     }
                     else Ell(sx, sy, rx * small, ry * small, Ink);
+                    // The glint ate half of a small pupil: from a few steps away that was grey, not black.
+                    var glint = Sqrt(small) * (1 - 0.45 * off);
                     Ell(
                         sx - 0.005 * small,
                         sy + 0.0085 * small,
-                        0.0056 * Sqrt(small),
-                        0.006 * Sqrt(small),
+                        0.0056 * glint,
+                        0.006 * glint,
                         "#fff"
                     );
                     if (a.pupil > 1.05) Ell(sx + 0.006, sy - 0.008, 0.003, 0.0032, "#fff");

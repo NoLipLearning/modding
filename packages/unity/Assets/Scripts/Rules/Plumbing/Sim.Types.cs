@@ -173,6 +173,7 @@ namespace PaidLeave.Sim
             boom = o.boom;
             mobs = o.mobs;
             crowds = o.crowds;
+            crowd = o.crowd;
         }
         public WorldOpts(IWorldOpts o)
         {
@@ -206,6 +207,7 @@ namespace PaidLeave.Sim
             boom = o.boom;
             mobs = (o as WorldOpts)?.mobs;
             crowds = (o as WorldOpts)?.crowds;
+            crowd = (o as WorldOpts)?.crowd;
         }
         public object Copy() => new WorldOpts(this);
         public WorldOpts Assign(HeardFromResult o)

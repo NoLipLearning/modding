@@ -62,6 +62,8 @@ namespace PaidLeave.Sim
         /// <summary>Running round something: turned by this much (radians), and for how long they have been stuck (s).</summary>
         public double bend;
         public double stuck;
+        /// <summary>Ticks between two people on the ground with no way out.</summary>
+        public double wedged;
         /// <summary>No second stumble before this.</summary>
         public double sure;
     }
@@ -116,6 +118,8 @@ namespace PaidLeave.Sim
         const double ROOM = 0.7, BUMP = 0.62;
         /// <summary>Nobody gets nearer to anybody than this, whatever they want: standing, and when one of the two runs, with arms and legs going (m).</summary>
         const double BODY = 0.5, RUNNING = 0.6;
+        /// <summary>And nobody's feet come nearer than this to somebody who lies there, measured from the middle of them (m).</summary>
+        const double LIE = 0.5;
         /// <summary>Standing in a crowd they are this far apart (m).</summary>
         const double APART = 0.8;
         const double R = 0.28;
@@ -309,11 +313,19 @@ namespace PaidLeave.Sim
             readonly int[] head = new int[SIZE];
             int[] next = new int[128];
             public readonly List<Civilian> all = new List<Civilian>();
+            /// Whoever lies there, from head to feet: two lines each, by way of the hips.
+            public readonly List<(double ax, double az, double bx, double bz)> lying = new List<(double, double, double, double)>();
+            /// Where those who are still falling come down.
+            public readonly List<(double ax, double az, double bx, double bz)> landing = new List<(double, double, double, double)>();
             static int Key(int x, int z) => (x * 73856093 ^ z * 19349663) & (SIZE - 1);
             public void Fill(World world)
             {
                 all.Clear();
+                lying.Clear();
+                landing.Clear();
                 Array.Fill(head, -1);
+                if (world.driver.ragdoll != null) Lies(world.driver.ragdoll);
+                foreach (var d in world.extras) if (d.ragdoll != null) Lies(d.ragdoll);
                 foreach (var c in world.civilians)
                 {
                     if (c.state == "gone" || c.pos.y < -1) continue;
@@ -322,7 +334,35 @@ namespace PaidLeave.Sim
                     if (i == next.Length) Array.Resize(ref next, i * 2);
                     var k = Key((int)Math.Floor(c.pos.x), (int)Math.Floor(c.pos.z));
                     (next[i], head[k]) = (head[k], i);
+                    if (c.state == "down" && world.bodies?[c.id]?.rd is { } rd) Lies(rd);
                 }
+            }
+            public void Lies(Ragdoll rd)
+            {
+                var p = rd.pos;
+                int head = (int)RagdollBody.P.head * 3, hips = (int)RagdollBody.P.pelvis * 3, l = (int)RagdollBody.P.footL * 3, r = (int)RagdollBody.P.footR * 3;
+                lying.Add((p[head], p[head + 2], p[hips], p[hips + 2]));
+                lying.Add((p[hips], p[hips + 2], (p[l] + p[r]) / 2, (p[l + 2] + p[r + 2]) / 2));
+                if (rd.sleeping) return;
+                var on = 0.4 / (Types.DT / RagdollBody.SUBSTEPS);
+                double x = (p[hips] - rd.prev[hips]) * on, z = (p[hips + 2] - rd.prev[hips + 2]) * on;
+                if (x * x + z * z > 0.04) landing.Add((p[head] + x, p[head + 2] + z, (p[l] + p[r]) / 2 + x, (p[l + 2] + p[r + 2]) / 2 + z));
+            }
+            /// How far from here to the nearest of them, and the way out. 9 when nobody is near.
+            public double Lying(double px, double pz, out double ox, out double oz) => Least(lying, px, pz, out ox, out oz);
+            public bool Free(double x, double z) => Least(lying, x, z, out _, out _) > 0.55 && Least(landing, x, z, out _, out _) > 0.55;
+            static double Least(List<(double ax, double az, double bx, double bz)> lying, double px, double pz, out double ox, out double oz)
+            {
+                var least = 9.0;
+                (ox, oz) = (0, 0);
+                foreach (var (ax, az, bx, bz) in lying)
+                {
+                    if (ax - px > 3 || px - ax > 3 || az - pz > 3 || pz - az > 3) continue;
+                    double dx = bx - ax, dz = bz - az, k = Math.Max(0, Math.Min(1, ((px - ax) * dx + (pz - az) * dz) / Math.Max(1e-6, dx * dx + dz * dz)));
+                    double x = px - ax - dx * k, z = pz - az - dz * k, d = Math.Sqrt(x * x + z * z);
+                    if (d < least) (least, ox, oz) = (d, x, z);
+                }
+                return least;
             }
             /// Everybody within a metre, by their number in `all`. Two squares may share a drawer, so the caller measures.
             public void Beside(XZ p, List<int> to)
@@ -337,6 +377,7 @@ namespace PaidLeave.Sim
         }
         [ThreadStatic] static Floor floor;
         [ThreadStatic] static List<int> beside;
+        static readonly List<Civilian> NOBODY = new List<Civilian>();
 
         /// <summary>One tick for every crowd, after the other bystanders have had theirs.</summary>
         public static void Update(World world)
@@ -377,8 +418,8 @@ namespace PaidLeave.Sim
                 var own = !m.held && !reeling;
                 if (own) Think(world, c, rng, fallen);
                 var (vx, vz) = own ? Want(world, c) : (0, 0);
-                // The ones who scare easily run blind: into whoever stands there, and over whoever lies there.
-                if (own && m.act == "flee" && m.nerve < 0.45) Round(c, ref vx, ref vz);
+                // The ones who scare easily run blind into whoever stands there. Everybody sees who lies there, just not always in time.
+                if (own && m.act == "flee") Round(c, m.nerve < 0.45, ref vx, ref vz);
                 Press(world, c, rng, ref vx, ref vz, ref down);
                 // Somebody next to them took them along.
                 if (c.state == "down") continue;
@@ -389,6 +430,17 @@ namespace PaidLeave.Sim
                     Gather.RoundThings(world.level, c.pos);
                     Settle(world, c, solids);
                 }
+                if (OffLying(world, c))
+                {
+                    Settle(world, c, solids);
+                    // Out of the one and into the next, or the wall: no way through here. They crouch until somebody has got up.
+                    if (own && Runs(c) && world.rising?[c.id] == null && floor.Lying(c.pos.x, c.pos.z, out _, out _) < LIE - 0.08 && ++m.wedged > 4)
+                    {
+                        m.wedged = 0;
+                        Act(c, "duck", world.t + 0.8 + m.nerve);
+                    }
+                }
+                else m.wedged = 0;
                 if (m.held) continue;
                 double gx = (c.pos.x - x) / Types.DT, gz = (c.pos.z - z) / Types.DT;
                 if (own) Stuck(c, Math.Sqrt(vx * vx + vz * vz), Math.Sqrt(gx * gx + gz * gz));
@@ -400,6 +452,7 @@ namespace PaidLeave.Sim
                 Show(c, Pose(world, c, reeling), yaw, speed, m.act == "flinch" || m.act == "duck" ? 14 : 7);
             }
             Part(world, solids);
+            Untangle(world, solids);
             s.rng = rng.State();
         }
 
@@ -439,6 +492,73 @@ namespace PaidLeave.Sim
                 }
                 if (!any) return;
             }
+        }
+        /// <summary>Two of them landing in the same place roll off each other, as long as they haven't come to rest.</summary>
+        static void Untangle(World world, List<IAabb> solids)
+        {
+            const double WIDE = 0.5, ROLL = 0.04;
+            static (double x, double z) On(double[] p, int k)
+            {
+                // Five spots from head to feet.
+                int head = (int)RagdollBody.P.head * 3, hips = (int)RagdollBody.P.pelvis * 3, l = (int)RagdollBody.P.footL * 3, r = (int)RagdollBody.P.footR * 3;
+                double fx = (p[l] + p[r]) / 2, fz = (p[l + 2] + p[r + 2]) / 2;
+                return k == 0 ? (p[head], p[head + 2]) : k == 1 ? ((p[head] + p[hips]) / 2, (p[head + 2] + p[hips + 2]) / 2) : k == 2 ? (p[hips], p[hips + 2]) : k == 3 ? ((p[hips] + fx) / 2, (p[hips + 2] + fz) / 2) : (fx, fz);
+            }
+            void Shift(Ragdoll rd, double x, double z)
+            {
+                int hips = (int)RagdollBody.P.pelvis * 3, head = (int)RagdollBody.P.head * 3;
+                foreach (var k in new ReadOnlySpan<int>(new[] { hips, head }))
+                {
+                    var at = new Vec3 { x = rd.pos[k] + x, y = 0, z = rd.pos[k + 2] + z };
+                    var (ax, az) = (at.x, at.z);
+                    Player.Collide(at, 0.2, solids, world.level.bounds);
+                    if (at.x != ax || at.z != az) return;
+                }
+                foreach (var a in new[] { rd.pos, rd.prev, rd.lastTick })
+                    for (var i = 0; a != null && i < a.Length; i += 3) (a[i], a[i + 2]) = (a[i] + x, a[i + 2] + z);
+            }
+            for (var i = 0; i < floor.all.Count; i++)
+            {
+                var c = floor.all[i];
+                if (c.mob == null || c.mob.held || c.state != "down" || !(world.bodies?[c.id]?.rd is { } a)) continue;
+                for (var j = i + 1; j < floor.all.Count; j++)
+                {
+                    var o = floor.all[j];
+                    if (o.mob == null || o.state != "down" || !Near(o.pos, c.pos, 2.6) || !(world.bodies[o.id]?.rd is { } b) || a.sleeping && b.sleeping) continue;
+                    double least = WIDE, x = 0, z = 0;
+                    for (var k = 0; k < 5; k++)
+                        for (var n = 0; n < 5; n++)
+                        {
+                            var (p, q) = (On(a.pos, k), On(b.pos, n));
+                            double dx = p.x - q.x, dz = p.z - q.z, d = Math.Sqrt(dx * dx + dz * dz);
+                            if (d < least) (least, x, z) = (d, dx, dz);
+                        }
+                    if (least >= WIDE) continue;
+                    // Across each other: apart by their hips.
+                    if (least < 0.1) (x, z) = (On(a.pos, 2).x - On(b.pos, 2).x, On(a.pos, 2).z - On(b.pos, 2).z);
+                    var l = Math.Sqrt(x * x + z * z);
+                    if (l < 0.01) (x, z, l) = (V8.Sin(c.mob.beat), V8.Cos(c.mob.beat), 1);
+                    var by = Math.Min(ROLL, WIDE - least) / l;
+                    if (!a.sleeping) Shift(a, x * by * (b.sleeping ? 1 : 0.5), z * by * (b.sleeping ? 1 : 0.5));
+                    if (!b.sleeping) Shift(b, -x * by * (a.sleeping ? 1 : 0.5), -z * by * (a.sleeping ? 1 : 0.5));
+                }
+            }
+        }
+
+        /// <summary>Nobody walks through somebody on the ground: out to the side of them, as fast as they came.</summary>
+        static bool OffLying(World world, Civilian c)
+        {
+            if (floor.lying.Count == 0) return false;
+            var d = floor.Lying(c.pos.x, c.pos.z, out var x, out var z);
+            if (d >= LIE) return false;
+            if (d < 0.01) (x, z, d) = (V8.Sin(c.mob.beat), V8.Cos(c.mob.beat), 1);
+            // On hands and knees, still getting up: they shuffle aside, and get up there.
+            var up = world.rising?[c.id];
+            var k = Math.Min(up != null ? 0.025 : 0.16, LIE - d) / d;
+            c.pos.x += x * k;
+            c.pos.z += z * k;
+            if (up != null) (up.x, up.z) = (up.x + x * k, up.z + z * k);
+            return true;
         }
         static bool Stands(World world, Civilian c) => Up(c) && !Ems.OnGurney(world, c.id);
         static bool Runs(Civilian c) => c.mob?.act == "flee";
@@ -583,18 +703,27 @@ namespace PaidLeave.Sim
         }
 
         /// <summary>A runner sees whoever stands in the way and goes round, as far as there is time. In the thick of it there isn't.</summary>
-        static void Round(Civilian c, ref double vx, ref double vz)
+        static void Round(Civilian c, bool looks, ref double vx, ref double vz)
         {
             const double SEES = 2.4, WIDE = 0.75;
             var v = Math.Sqrt(vx * vx + vz * vz);
             if (v < 1) return;
             double fx = vx / v, fz = vz / v, turn = 0;
-            foreach (var o in floor.all)
+            foreach (var (ax, az, bx, bz) in floor.lying)
+            {
+                // The end of them that is nearer to the way they run: round that one.
+                double sa = (ax - c.pos.x) * fz - (az - c.pos.z) * fx, sb = (bx - c.pos.x) * fz - (bz - c.pos.z) * fx;
+                double on = ((ax + bx) / 2 - c.pos.x) * fx + ((az + bz) / 2 - c.pos.z) * fz;
+                double lo = Math.Min(sa, sb) - LIE, hi = Math.Max(sa, sb) + LIE;
+                if (on < 0 || on > SEES || lo > 0 || hi < 0) continue;
+                turn += (hi < -lo ? 1 : -1) * (1 - on / SEES) * 1.6;
+            }
+            foreach (var o in looks ? floor.all : NOBODY)
             {
                 double x = o.pos.x - c.pos.x, z = o.pos.z - c.pos.z;
                 if (x > SEES || x < -SEES || z > SEES || z < -SEES || o == c) continue;
                 // Whoever runs along with them is no obstacle.
-                if (Runs(o) && o.state != "down") continue;
+                if (Runs(o) || o.state == "down") continue;
                 double on = x * fx + z * fz, side = x * fz - z * fx;
                 if (on < 0.2 || on > SEES || Math.Abs(side) > WIDE) continue;
                 var way = Math.Abs(side) < 0.05 ? (c.mob.beat > Math.PI ? 1 : -1) : side > 0 ? -1 : 1;
@@ -602,8 +731,8 @@ namespace PaidLeave.Sim
             }
             if (turn == 0) return;
             turn = Math.Max(-0.9, Math.Min(0.9, turn));
-            double ax = fx + fz * turn, az = fz - fx * turn, l = Math.Sqrt(ax * ax + az * az);
-            (vx, vz) = (ax / l * v, az / l * v);
+            double gx = fx + fz * turn, gz = fz - fx * turn, l = Math.Sqrt(gx * gx + gz * gz);
+            (vx, vz) = (gx / l * v, gz / l * v);
         }
 
         static void Stuck(Civilian c, double want, double got)
@@ -635,17 +764,7 @@ namespace PaidLeave.Sim
                 double x = c.pos.x - o.pos.x, z = c.pos.z - o.pos.z;
                 var d = Math.Sqrt(x * x + z * z);
                 var ahead = v > 2 && -(x * vx + z * vz) > 0.3 * d * v;
-                if (o.state == "down")
-                {
-                    if (ahead && d < BUMP && world.t >= m.sure)
-                    {
-                        m.sure = world.t + 1.5;
-                        if (down < MOST_TRIPPED && rng.Next() < 0.8) Trip(world, c, vx / v, vz / v, v, ref down);
-                        if (c.state == "down") return;
-                    }
-                    continue;
-                }
-                if (d >= ROOM) continue;
+                if (o.state == "down" || d >= ROOM) continue;
                 if (ahead && d < BUMP && o.mob != null && !o.mob.held && world.t >= m.sure)
                 {
                     m.sure = world.t + 0.8;
@@ -669,6 +788,13 @@ namespace PaidLeave.Sim
                 var k = (ROOM - Math.Min(d, ROOM)) / ROOM * 3.2 / d;
                 px += x * k;
                 pz += z * k;
+            }
+            // A foot caught on somebody who lies there.
+            if (v > 2 && world.t >= m.sure && floor.lying.Count > 0 && floor.Lying(c.pos.x, c.pos.z, out var lx, out var lz) < BUMP && lx * vx + lz * vz < 0)
+            {
+                m.sure = world.t + 1.5;
+                if (down < MOST_TRIPPED && rng.Next() < 0.8) Trip(world, c, vx / v, vz / v, v, ref down);
+                if (c.state == "down") return;
             }
             void Off(Vec3 o, double room, ref double ax, ref double az)
             {
@@ -702,12 +828,28 @@ namespace PaidLeave.Sim
             vz += pz * most;
         }
 
+        static readonly double[] LANDS = { 0, 0.7, -0.7, 1.4, -1.4 };
         static void Trip(World world, Civilian c, double x, double z, double v, ref int down)
         {
+            // They land where nobody lies yet: straight on, or to the side they can. No room at all: they keep their feet.
+            var found = false;
+            foreach (var turn in LANDS)
+            {
+                double s = V8.Sin(turn), k = V8.Cos(turn), dx = x * k + z * s, dz = z * k - x * s;
+                var free = true;
+                // Falling people fly on for a metre or two.
+                for (var far = 0.7; free && far < 3; far += 0.45) free = floor.Free(c.pos.x + dx * far, c.pos.z + dz * far);
+                if (!free) continue;
+                (x, z, found) = (dx, dz, true);
+                break;
+            }
+            if (!found) return;
             var i = world.civilians.IndexOf(c);
             down++;
             world.mobs.trips++;
             HandsOn.KnockOver(world, new OnFoot { kind = "civ", i = i, id = c.id, pos = c.pos }, new XZ { x = x, z = z }, Math.Min(3.2, v * 0.8));
+            // Where they will lie, for the next one who trips this very tick.
+            floor.landing.Add((c.pos.x + x * 0.8, c.pos.z + z * 0.8, c.pos.x + x * 2.6, c.pos.z + z * 2.6));
         }
 
         static List<double> Pose(World world, Civilian c, bool reeling)
