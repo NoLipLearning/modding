@@ -1,6 +1,7 @@
 // From packages/unity/bridge/limp.ts
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PaidLeave.Sim;
 using PaidLeave.Three;
 using AddOptions = PaidLeave.Town.AddOptions;
@@ -392,9 +393,10 @@ namespace PaidLeave.People
             level = w.level.id;
             var boxes = new List<float>();
             walls = new List<ClipSolid>();
-            foreach (var c in SharedInterior.LevelGeometry(w.level).colliders)
+            var geometry = SharedInterior.LevelGeometry(w.level);
+            // Chairs, sofas and benches as they are drawn: on the seat, not on a block as high as the back.
+            foreach (var c in geometry.colliders.FindAll(c => !Mayhem.Light(w.level, c)).SelectMany(c => LimpCars.SoftSeat(w.level, geometry, c)))
             {
-                if (Mayhem.Light(w.level, c)) continue;
                 walls.Add(Wall(c));
                 boxes.AddRange(new[] { (float)c.center.x, (float)c.center.y, (float)c.center.z, (float)c.half.x, (float)c.half.y, (float)c.half.z });
             }

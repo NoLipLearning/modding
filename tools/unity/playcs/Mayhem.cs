@@ -100,7 +100,6 @@ static partial class Program
                 {
                     var o = (int)RagdollBody.P.pelvis * 3;
                     if (!from.ContainsKey(id)) from[id] = (b.rd.pos[o], b.rd.pos[o + 2]);
-                    if (name == "chairs" && n > 118 && n < 290 && n % 6 == 0) Console.Write($" [{w.t:0.0} {id.Split(':')[^1]} {b.rd.pos[o + 1]:0.00}]");
                     high[id] = Math.Max(high.GetValueOrDefault(id), b.rd.pos[o + 1]);
                     // The row of chairs by the wall: which of them a flying body went into.
                     if (name == "chairs")
@@ -113,7 +112,7 @@ static partial class Program
             }
             Console.WriteLine();
             // Lying still on the ground, or up again: nobody in the air.
-            var floats = (w.bodies ?? new Table<Fallen>()).Entries().Where(x => x.Item2.rd.pos[(int)RagdollBody.P.pelvis * 3 + 1] > 0.45 && x.Item2.rd.sleeping).Select(x => x.Item1).ToList();
+            var floats = (w.bodies ?? new Table<Fallen>()).Entries().Where(x => x.Item2.rd.pos[(int)RagdollBody.P.pelvis * 3 + 1] > (name == "chairs" ? 0.8 : 0.45) && (x.Item2.rd.sleeping || name == "chairs")).Select(x => x.Item1).ToList();
             var wrong = floats.Count > 0 || (on ? far.Count < 2 && name != "sidewalk" || name == "sidewalk" && (w.toppled?.Count ?? 0) < 3 : w.toppled != null);
             if (name == "chairs") { Console.WriteLine($"    chairs hit: {chairs.Count} of 6"); wrong |= on && chairs.Count < 4; }
             if (wrong) bad++;
