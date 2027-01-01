@@ -7,7 +7,7 @@
     <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../../packages/unity/Assets/Scripts/Cars/Models/*.cs;../../../packages/unity/Assets/Scripts/Items/*.cs;../../../packages/unity/Assets/Scripts/Sculpt/*.cs;../../../packages/unity/Assets/Scripts/Shapes/*.cs;../../../packages/unity/Assets/Scripts/Three/*.cs;../../../packages/unity/Assets/Scripts/Town/**/*.cs;../../../packages/unity/Assets/Scripts/People/*.cs;../../../packages/unity/Assets/Scripts/Side/*.cs;../../../packages/unity/Assets/Scripts/HitSurfaces.cs;../../../packages/unity/Assets/Scripts/PelletTrails.cs;../../../packages/unity/Assets/Scripts/WaterGrid.cs" />
+    <Compile Include="../../../packages/unity/Assets/Scripts/Cars/Models/*.cs;../../../packages/unity/Assets/Scripts/Items/*.cs;../../../packages/unity/Assets/Scripts/Animals/Sums.cs;../../../packages/unity/Assets/Scripts/Viewmodel.cs;../../../packages/unity/Assets/Scripts/ViewPass.cs;../../../packages/unity/Assets/Scripts/Sculpt/*.cs;../../../packages/unity/Assets/Scripts/Shapes/*.cs;../../../packages/unity/Assets/Scripts/Three/*.cs;../../../packages/unity/Assets/Scripts/Town/**/*.cs;../../../packages/unity/Assets/Scripts/People/*.cs;../../../packages/unity/Assets/Scripts/Side/*.cs;../../../packages/unity/Assets/Scripts/HitSurfaces.cs;../../../packages/unity/Assets/Scripts/PelletTrails.cs;../../../packages/unity/Assets/Scripts/WaterGrid.cs" />
     <ProjectReference Include="../rules-check/Rules.csproj" />
   </ItemGroup>
   <ItemGroup>

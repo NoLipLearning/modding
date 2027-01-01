@@ -8,6 +8,9 @@ using Index = PaidLeave.Three.Index;
 
 namespace PaidLeave.People
 {
+    // Inside, because PaidLeave has a Part of its own that would win otherwise.
+    using Part = PaidLeave.Sculpting.Part;
+
     /// One untouched part of a body with its lists as they are drawn (`Built` in body.ts). Everybody shaped the same shares it.
     public sealed class Built
     {
