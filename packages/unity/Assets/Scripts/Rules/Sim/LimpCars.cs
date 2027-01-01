@@ -51,7 +51,8 @@ namespace PaidLeave.Sim
         /// </summary>
         public static List<Box> SoftSeat(Level level, LevelGeometry geometry, Box b)
         {
-            if (b.tag == null || !SHAPES.TryGetValue(b.tag, out var s)) return new List<Box> { b };
+            // Without `Mayhem.On` only what the old game had: sofas and armchairs.
+            if (b.tag == null || !SHAPES.TryGetValue(b.tag, out var s) || !Mayhem.On && s.arm == 0) return new List<Box> { b };
             var hit = seats.Get(b);
             if (hit != null) return hit;
             // The block and the drawn piece are made from the very same middle.
@@ -91,7 +92,6 @@ namespace PaidLeave.Sim
             StopCar.GeometryNow(world).colliders.FindAll(
                 b => Math.Abs(b.center.x - rd.pos[(int)(RagdollBody.P.pelvis * 3)]) < b.half.x + REACH
                 && Math.Abs(b.center.z - rd.pos[(int)(RagdollBody.P.pelvis * 3 + 2)]) < b.half.z + REACH
-                && Mayhem.Firm(world, b)
             ).FlatMap(b => SoftSeat(world.level, StopCar.GeometryNow(world), b));
 
         /// <summary>As far as `stepRagdoll` looks, and a bit (m).</summary>

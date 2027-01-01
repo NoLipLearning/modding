@@ -30,6 +30,10 @@ namespace PaidLeave.Items
             public bool both;
             /// How far each elbow is bent, 0 or more: a raised hand opens.
             public (double, double) bent;
+            /// What they do with nothing else to do (running, arms crossed), or null, and how far each arm hangs down: fingers that are still on
+            /// their way to a gesture, or back from it, are loose.
+            public string loose;
+            public (double, double) hangs;
         }
 
         /// What the fingers do in a gesture. Anything not here is an open, talking hand.
@@ -196,10 +200,11 @@ namespace PaidLeave.Items
             var grip = use.hold != null ? GRIPS[use.hold] : null;
             if (use.hold != null && right) return grip != null ? FingersFor(grip) : POSES["hook"];
             if (use.both && grip != null) return OtherFingers(grip);
+            if (act != null && act != "clasp" && (right ? use.hangs.Item2 : use.hangs.Item1) > 0.9) act = null;
             if (act != null) return POSES[DOING.TryGetValue(act, out var pose) ? pose : "open"];
             if ((right ? use.wheel?.Item2 : use.wheel?.Item1) == true) return FingersFor(RIM);
             if (grip?.both == true && bent) return FingersFor(grip);
-            return POSES[bent ? "open" : "loose"];
+            return POSES[use.loose ?? (bent ? "open" : "loose")];
         }
 
         /// Shows the fingers (`on`) or the mittens, and moves them on to time `t`. `body`: the person is drawn at all.

@@ -94,6 +94,7 @@ static partial class Program
         var names = StagedCrashes.Names.Where(n => args.Contains(n)).ToArray();
         if (names.Length == 0) names = StagedCrashes.Names;
         if (Arg("sound") is { } sounds) return CrashSounds(sounds);
+        if (!PhysX()) { Console.WriteLine("PhysX is not built yet: sh tools/unity/physx/build.sh"); return 1; }
         var shots = Arg("shots");
         var at = (Arg("at") ?? "3,8").Split(',').Select(s => double.Parse(s, CultureInfo.InvariantCulture)).ToArray();
         var until = Arg("until") is { } u ? double.Parse(u, CultureInfo.InvariantCulture) : shots != null ? at.Max() + 0.1 : 9;
@@ -118,7 +119,11 @@ static partial class Program
             var billows = new PaidLeave.Billows(flecks);
             var effects = new EffectsLent(flecks, billows);
             effects.Install();
-            effects.Lent.falls = new Ragdolls(() => play?.World, new Stiff(), true);
+            // People fall as in Unity, and how deep they get into cars and each other is measured.
+            var real = new Real();
+            var falls = effects.Lent.falls = new Ragdolls(() => play?.World, real, true);
+            var sunk = new Sunk(real);
+            var looked = 0;
             PaidLeave.Town.Loose.level = id => SharedLevel.LoadLevel(Json.Read(File.ReadAllText(Path.Combine(content, "levels", id + ".json"))));
             var fresh = PaidLeave.Replay.CallBook.Read(Directory.GetFiles($"{content}/levels", "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(File.ReadAllText), new[] { File.ReadAllText($"{content}/incidents/{Staged.Call}.json") }, Array.Empty<string>());
             var call = fresh.Incident(Staged.Call);
@@ -150,6 +155,7 @@ static partial class Program
                 play.Frame(1 / 60.0);
                 if (n > 30) slowest = Math.Max(slowest, watch.Elapsed.TotalMilliseconds);
                 sound.Settle();
+                if (w.frames.Count > looked) { looked = w.frames.Count; sunk.Look(w, falls); }
                 // Nobody who is on their feet stands in a car.
                 if (w.tick != tick)
                 {
@@ -173,6 +179,12 @@ static partial class Program
                 if (shots == null || next >= at.Length || w.t < at[next]) continue;
                 Orbit.Take(views.scene, views.camera, $"{shots}/{name}-{(on ? "on" : "off")}-{next:00}", flecks, billows);
                 next++;
+            }
+            if (Mayhem.On)
+            {
+                var deep = sunk.Bad(false);
+                Console.WriteLine($"{(deep ? "BAD " : "ok  ")}{name}, limp bodies: {sunk.Said()}");
+                if (deep) bad++;
             }
             if (inside > 0.1) { bad++; Console.WriteLine($"BAD  {name}: somebody on their feet is {inside:0.00} m in a car"); }
             var mine = w.cars.Where(c => c.dents != null).ToList();

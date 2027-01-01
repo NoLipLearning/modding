@@ -16,13 +16,15 @@ namespace PaidLeave.Core
         public static void Begin(Play play, string name)
         {
             var w = play.World;
-            if (Array.IndexOf(Names, name) < 0) throw new ArgumentException($"No such scene: {name}. There is {string.Join(", ", Names)}.");
+            var tumbles = name.StartsWith("tumbles:", StringComparison.Ordinal);
+            if (Array.IndexOf(Names, name) < 0 && !tumbles) throw new ArgumentException($"No such scene: {name}. There is {string.Join(", ", Names)}.");
             Vehicle car = null;
             var pins = new List<(Walker who, double x, double z, double yaw)>();
             var was = 0.0;
             var hands = false;
             var flung = 0;
             var awake = new HashSet<Walker>();
+            var ways = new List<(double x, double z, double v)>();
 
             void Person(double x, double z, double yaw)
             {
@@ -57,6 +59,9 @@ namespace PaidLeave.Core
                     // Nobody is to walk into the picture to ask about it.
                     w.officer.pos = new Vec3 { x = -23, y = w.officer.pos.y, z = -60 };
                     break;
+                default:
+                    Tumbles(w, int.Parse(name.Substring(8)), Person, ways);
+                    break;
             }
 
             // How far along the cruiser is, and where it wants to be across: past the lamp post, and into everything else.
@@ -85,14 +90,26 @@ namespace PaidLeave.Core
                     if (who.down == true || CarHit.Reeling(w, Raycast.WalkerId(w.walkers.IndexOf(who)))) continue;
                     (who.pos.x, who.pos.z, who.yaw, who.react, who.waitT) = (x, z, yaw, null, 1);
                 }
+                if (tumbles)
+                {
+                    while (flung < pins.Count && w.t >= 1 + flung * 0.25)
+                    {
+                        var who = pins[flung].who;
+                        awake.Add(who);
+                        var (x, z, v) = ways[flung++];
+                        var him = CarHit.OnFoot(w).Find(p => p.id == Raycast.WalkerId(w.walkers.IndexOf(who)));
+                        if (him != null) CarHit.BowlOver(w, him, new XZ { x = x, z = z }, v, "blast");
+                    }
+                    return;
+                }
                 if (name == "chairs")
                 {
-                    // One after the other into the row of chairs by the wall.
+                    // One after the other, at a slant, into the row of chairs by the wall.
                     while (flung < pins.Count && w.t >= 2 + flung * 0.55)
                     {
                         var id = Raycast.WalkerId(w.walkers.IndexOf(pins[flung++].who));
                         var him = CarHit.OnFoot(w).Find(p => p.id == id);
-                        if (him != null) CarHit.BowlOver(w, him, new XZ { x = 0, z = 1 }, 6.5, "blast");
+                        if (him != null) CarHit.BowlOver(w, him, new XZ { x = 0.55, z = 0.84 }, 7, "blast");
                     }
                     return;
                 }
@@ -144,6 +161,33 @@ namespace PaidLeave.Core
                     default:
                         return (new Vec3 { x = -27, y = 1.5, z = -21.6 }, new Vec3 { x = -22.4, y = 0.6, z = -19.4 }, 58);
                 }
+            }
+        }
+
+        /// For the check, not for a film (`tumbles:1`, `tumbles:2`...): people all over town, each thrown at something that stands near him.
+        static void Tumbles(World w, int seed, Action<double, double, double> person, List<(double x, double z, double v)> ways)
+        {
+            var random = new Random(seed);
+            var g = SharedInterior.LevelGeometry(w.level);
+            var all = g.colliders.FindAll(c => c.half.y > 0.2 && c.center.y - c.half.y < 0.5 && Math.Abs(SharedTerrain.HeightAt(w.level, c.center.x, c.center.z)) < 0.05);
+            var light = all.FindAll(c => Mayhem.Light(w.level, c));
+            bool Open(double x, double z, double room) => !g.solids.Exists(s => x > s.minX - room && x < s.maxX + room && z > s.minZ - room && z < s.maxZ + room)
+                && Math.Abs(SharedTerrain.HeightAt(w.level, x, z)) < 0.05;
+            // The officer stands where nobody flies.
+            for (var tries = 0; ways.Count < 16 && tries < 4000; tries++)
+            {
+                var from = random.Next(4) > 0 ? light : all;
+                var c = from[random.Next(from.Count)];
+                double turn = random.NextDouble() * Math.PI * 2, far = 1.2 + random.NextDouble() * 2.5;
+                double x = c.center.x + Math.Sin(turn) * (far + Math.Min(c.half.x, 3)), z = c.center.z + Math.Cos(turn) * (far + Math.Min(c.half.z, 3));
+                if (!Open(x, z, 0.4) || !Open(x - Math.Sin(turn) * 0.6, z - Math.Cos(turn) * 0.6, 0.2)) continue;
+                if (V8.Hypot(x - w.officer.pos.x, z - w.officer.pos.z) < 12) continue;
+                // In pairs close to each other: the second lands on the first.
+                person(x, z, turn + Math.PI);
+                ways.Add((-Math.Sin(turn), -Math.Cos(turn), 5 + random.NextDouble() * 6));
+                if (ways.Count % 2 == 1 || !Open(x + Math.Sin(turn) * 0.9, z + Math.Cos(turn) * 0.9, 0.3)) continue;
+                person(x + Math.Sin(turn) * 0.9, z + Math.Cos(turn) * 0.9, turn + Math.PI);
+                ways.Add((-Math.Sin(turn), -Math.Cos(turn), 5 + random.NextDouble() * 6));
             }
         }
     }

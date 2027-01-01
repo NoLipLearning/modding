@@ -325,12 +325,49 @@ namespace PaidLeave.People
             fold.Apply(bones.arms, folded, !string.IsNullOrEmpty(Finger(f, 0)), !string.IsNullOrEmpty(Finger(f, 1)), f.t);
             var corners = Apart(f.t) ? noCorners : body.PropCorners();
             ArmClear.ClearArms(bones, body.Shape, corners, around, f.t, WallsHere());
+            // Only then: a turned hand must not push an arm somewhere else.
+            Hold(a, f, folded);
             OffTheFloor(false);
             var u = Math.Max(0, Math.Min(1, (-(PoseKey.ElR < a.Count ? a[PoseKey.ElR] : 0) - 0.7) / (1 - 0.7)));
             var hung = ClearHung(f.t, u * u * (3 - 2 * u));
             noPop.Apply(f.t);
             if (hung) bones.held.quaternion.Identity();
             else TipHeld(f.t);
+        }
+
+        readonly Palms palms = new Palms();
+        readonly Quaternion[] handWas = new Quaternion[2];
+        /// What the fingers do with no gesture to make: a pose of `HandPoses`, or null.
+        public string Loose { get; private set; }
+
+        static readonly string[] BLOWS = { "punch", "hookWindR", "hookR", "hookWindL", "hookL" };
+        static readonly int[] BLOW = { PoseKey.SpineY, PoseKey.ShLx, PoseKey.ShLz, PoseKey.ElL, PoseKey.ShRx, PoseKey.ShRz, PoseKey.ElR };
+
+        /// He is hitting somebody, or winding up for it: his arms and back are close to one of those poses.
+        static bool Swinging(IReadOnlyList<double> a)
+        {
+            foreach (var name in BLOWS)
+            {
+                var blow = SkeletonRules.POSES[name];
+                var off = 0.0;
+                foreach (var i in BLOW) off += Math.Abs((i < a.Count ? a[i] : 0) - blow[i]);
+                if (off < 0.18 * BLOW.Length) return true;
+            }
+            return false;
+        }
+
+        /// Turns the palms and bends the wrists for what he is doing.
+        void Hold(IReadOnlyList<double> a, in LifeInput f, string folded)
+        {
+            bool armed = bones.gun.visible || bones.knife.visible;
+            (handWas[0], handWas[1]) = (fromQ[(int)Joint.HandL], fromQ[(int)Joint.HandR]);
+            double V(int i) => i < a.Count ? a[i] : 0;
+            palms.Apply(bones, new Palms.Of
+            {
+                doing = Doing, folded = folded, armed = bones.gun.visible, held = armed || body.Held != null, busy = f.armsHeld && !armed,
+                sitting = V(PoseKey.HipLx) < -1 && V(PoseKey.HipRx) < -1 && V(PoseKey.HipsX) < 0.5, onBack = V(PoseKey.HipsX) < -0.6,
+            }, f.t, handWas, limpness);
+            Loose = f.tased != null || Swinging(a) ? "fist" : life.gait.run > 0.4 ? "soft" : !string.IsNullOrEmpty(folded) ? "reach" : null;
         }
 
         /// A bag in the hand is carried clear of the body: never while they lie, or with a gun out instead.
@@ -362,7 +399,7 @@ namespace PaidLeave.People
             OffWalls.TipUp(bones.held, body.Ends(), unglazed, shoulderAt, ground, tip, t);
         }
 
-        /// How each hand of a limp body hung last picture, and how far he has gone limp (0 to 1).
+        /// How each hand hung on its arm last picture, and how far he has gone limp (0 to 1).
         double limpness = 1, floppedAt = -9;
         readonly OffFloor.Hang[] hang = { new OffFloor.Hang(), new OffFloor.Hang() };
 
@@ -376,17 +413,15 @@ namespace PaidLeave.People
             for (var i = 0; i < 2; i++)
             {
                 var a = bones.arms[i];
-                var points = i == 0 ? OffFloor.HAND_POINTS_L : OffFloor.HAND_POINTS_R;
                 a.el.UpdateWorldMatrix(true, false);
                 if (limp)
                 {
                     OffFloor.LimpHand(a.el, a.hand.position, a.hand.quaternion, i, limpness, near, hang[i], drawnAt - floppedAt);
                     continue;
                 }
-                OffFloor.BendClear(a.el, a.hand.position, a.hand.quaternion, points, near);
-                OffFloor.BendOut(a.el, a.hand.position, a.hand.quaternion, points);
+                OffFloor.FirmHand(a.el, a.hand.position, a.hand.quaternion, i, hang[i], drawnAt - floppedAt);
             }
-            if (limp) floppedAt = drawnAt;
+            floppedAt = drawnAt;
             if (!low) return;
             for (var i = 0; i < 2; i++)
             {

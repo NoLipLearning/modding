@@ -424,8 +424,9 @@ namespace PaidLeave.Sim
             var rng = world.rngFx;
             var corner = off > 0.7;
             var clear = thrown || !corner && hard > CAR_HIT.launchFrom && rng.Next() < Mayhem.Launch;
-            var go = hard * (clear ? rng.Range(1.5, 1.75) : corner ? rng.Range(0.4, 0.6) : rng.Range(0.25, 0.5));
+            var go = clear ? Mayhem.Clear(rng, hard) : hard * (corner ? rng.Range(0.4, 0.6) : rng.Range(0.25, 0.5));
             var up = clear ? 2.4 + hard * rng.Range(0.2, 0.32) : rng.Range(1.9, 2.7) + hard * 0.06;
+            if (clear && Mayhem.On) up = 1.8 + (up - 2.4) * 0.75;
             if (clear && !thrown) up += Mayhem.High(rng);
             // Knocked over by somebody who flies: never faster than that one came.
             if (passed) (go, up) = (hard * rng.Range(0.85, 1.05), 1.7 + hard * rng.Range(0.1, 0.2));
