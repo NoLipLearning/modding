@@ -5,6 +5,25 @@ using System.Text.RegularExpressions;
 
 namespace PaidLeave.Front
 {
+    /// The day on every camera's stamp: the one the call's own story gives ("On November 28th, ..."), which the incident video reads out.
+    public static class CamDay
+    {
+        static readonly Regex Said = new Regex(@"\b(January|February|March|April|May|June|July|August|September|October|November|December) ([0-9]{1,2})(st|nd|rd|th)\b");
+        static readonly string[] Months = { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
+        static string last;
+        static int month = 11, day = 25;
+        public static string Text => $"2026-{month:00}-{day:00}";
+        public static string Slashes => $"{month:00}/{day:00}/2026";
+        /// `intro`: what the call's video opens with. Without a day in it, it is November 25th.
+        public static void Of(string intro)
+        {
+            if (ReferenceEquals(intro, last)) return;
+            last = intro;
+            var m = Said.Match(intro ?? "");
+            (month, day) = m.Success ? (System.Array.IndexOf(Months, m.Groups[1].Value) + 1, int.Parse(m.Groups[2].Value)) : (11, 25);
+        }
+    }
+
     /// `From` and `Spoken` are set for a line the game timed: when its voice started and when it stops. Such a caption comes up
     /// phrase by phrase with the voice, and dims once the voice is done.
     public sealed class Caption
@@ -57,12 +76,12 @@ namespace PaidLeave.Front
         public static string ClockStr(double t, bool full = false, string clock = null)
         {
             var (h, m, s) = Time(t, clock);
-            return full ? $"2026-11-25 T{h}:{m}:{s}Z" : $"{(h[0] == '0' ? h.Substring(1) : h)}:{m}:{s}";
+            return full ? $"{CamDay.Text} T{h}:{m}:{s}Z" : $"{(h[0] == '0' ? h.Substring(1) : h)}:{m}:{s}";
         }
         static string DayAndTime(double t, string clock)
         {
             var (h, m, s) = Time(t, clock);
-            return $"11/25/2026  {h}:{m}:{s}";
+            return $"{CamDay.Slashes}  {h}:{m}:{s}";
         }
 
         static bool Blinks(double t) => Math.Floor(t * 1.4) % 2 == 0;
@@ -189,6 +208,8 @@ namespace PaidLeave.Front
         static Strip strip;
         /// Where the radio strip was drawn last (null: none up), so what shares the top of the screen can move clear.
         public static Strip RadioStrip() => strip;
+        /// The script's own display draws the strip, and it ends here; null: none is up. Only `Bottom` is known then.
+        public static void StripIs(double? bottom) => strip = bottom is { } b ? new Strip { Left = 0, Right = W, Bottom = b } : null;
 
         /// How to use an open wheel: under it, or above it when tall captions reach that far up and the radio leaves room there.
         /// With neither free it stays away, rather than print over words.

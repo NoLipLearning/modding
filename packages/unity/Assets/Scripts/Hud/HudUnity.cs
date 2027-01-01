@@ -15,10 +15,17 @@ namespace PaidLeave
         readonly HudSheet sheet = new(1);
         Texture2D picture;
 
-        public HudUnity(V8ScriptEngine js)
+        /// For the game without a script engine (Core/AppUnity.cs).
+        public HudUnity()
         {
             foreach (var f in JArray.Parse(Resources.Load<TextAsset>("hud/fonts").text))
                 Letters.Add((string)f["name"], (int)f["weight"], Resources.Load<TextAsset>("hud/" + (string)f["file"]).bytes);
+        }
+        /// The display while the page is C# and no script draws it: whoever draws it gives it to `Take` of this.
+        public DisplayUnder UnderPage() => new DisplayUnder(sheet);
+
+        public HudUnity(V8ScriptEngine js) : this()
+        {
             js.Execute("globalThis.hosts ??= {}");
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("hud", sheet);
         }
@@ -29,6 +36,18 @@ namespace PaidLeave
             Front.Pen.Wide = sheet.Wide;
             Front.Pen.Forget();
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("display", new Front.PlayDisplay(sheet.Take, menus.Below));
+        }
+
+        /// While the page is C# (`--native-menus`): whatever draws the display does it by way of `DisplayUnder`, which knows when it goes
+        /// under the page. `native`: C# draws it (`--native-hud`).
+        public DisplayUnder UnderPage(V8ScriptEngine js, bool native)
+        {
+            var under = new DisplayUnder(sheet);
+            var hosts = (ScriptObject)js.Global.GetProperty("hosts");
+            hosts.SetProperty("hud", under);
+            // The page takes it from `Below` by itself, so nothing is hung under it here.
+            if (native) hosts.SetProperty("display", new Front.PlayDisplay(under.Take, (id, orders, words, size) => { }));
+            return under;
         }
 
         /// `wait`: for a film, where every picture has to have its own display. A game shows it one picture late.

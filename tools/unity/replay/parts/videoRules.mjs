@@ -21,6 +21,8 @@ const tagOf = (site, levelId) => {
   if (s.includes('alibi') || s.includes('motel')) return 'ALIBI INN OFFICE';
   return null;
 };
+/** In C# nothing and not there are the same. */
+const full = (x) => JSON.parse(JSON.stringify(x, (_, v) => v ?? undefined));
 const paper = (rv) => { const h = headlineFor(rv); return [h.paper, h.headline, h.sub]; }; // prettier-ignore
 
 for (const id of CALLS)
@@ -79,7 +81,7 @@ for (const id of CALLS)
         props: level.props.map((p) => [p.id ?? null, p.params?.model ?? null, p.pos.x, p.pos.y, p.pos.z, p.rotY ?? null]),
         doors: (level.doors ?? []).map((d) => [d.id, d.kind ?? null, d.hinge.x, d.hinge.y ?? 0, d.hinge.z]),
       },
-      plan: buildAdaptivePlan(rec, review, incident.intro, { avoid, level }),
+      plan: full(buildAdaptivePlan(rec, review, incident.intro, { avoid, level })),
       sees, ground: spots.map(([x, z]) => surfaceAt(level, x, z)),
     }); // prettier-ignore
   }

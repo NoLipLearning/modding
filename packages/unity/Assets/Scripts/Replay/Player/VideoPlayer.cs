@@ -311,6 +311,7 @@ namespace PaidLeave.Replay
             scene.Cast(r, call);
             // Lines heard in recent videos of this call are left out where another fits.
             var heard = r.officers?.Count > 0 ? new List<string>() : heardLines.HeardFor(r.incidentId);
+            PaidLeave.Front.CamDay.Of(call.intro);
             plan = rules.BuildPlan(r, rv, page.FaceBlur ? call.intro + " " + Overlay.FaceObscured : call.intro, heard, call);
             if (!quiet) heardLines.RememberHeard(r.incidentId, plan);
             voices.Load(r);

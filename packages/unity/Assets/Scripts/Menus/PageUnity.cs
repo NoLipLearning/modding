@@ -52,6 +52,9 @@ namespace PaidLeave
             Application.focusChanged += Focus;
         }
 
+        /// The sheet the page is painted on: it also knows the clipboard and the player's Downloads.
+        internal MenuSheet Page => sheet;
+
         /// Something of the page is on the screen: then this shows the display too, and `HudUnity.Show` must not be called.
         public bool Open => PageWindow.Painted;
 
