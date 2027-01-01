@@ -27,6 +27,7 @@
 - `Sim/Driver/ReachIn.cs` (new), `Ai.cs`, `Wildcards.cs`, `Twists.cs`, `Scene.cs`, `Skeleton.cs`, `Director/Plan.cs`: a driver who goes for something walks back to the car and leans in for it, or takes it from the waistband.
 - `Sim/PersonalSpace.cs`, `K9.cs`: an open car door is solid, and medics and backup keep clear of it.
 - `Sim/PersonalSpace.cs` (`RoundDoorEdge`), `Driver/ReachIn.cs`, `Driver/Ai.cs`: a driver who reaches into the car walks round the edge of the open door, and straightens up before he turns to you.
+- `Sim/EmsBeside.cs`: an officer who comes to cuff goes to the side across from the medic if there is floor there, also when he comes from the feet.
 - `Sim/Ems.cs`, `Backup.cs`: nobody cuffs somebody the medics are lifting or have on the stretcher; the medics wait for cuffs that are going on.
 - `Sim/Walk.cs`, `Backup.cs`: everybody on foot goes wide round the edge of an open car door (not in Real Calls).
 - `Sim/EmsBeside.cs` (`KneelsToCuff`, `Reaches`), `EmsPatient.cs`: officer and medic kneel on opposite sides of somebody, measured where the picture puts them; medics stay on the patient's side of a counter.
