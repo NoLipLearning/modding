@@ -568,8 +568,8 @@ Join each directory heading and filename for the repository path. A blank note m
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
 | `app.ts` | A11 | partly done | The menus' half is Front/App, off by default (`--native-menus`); calls and shifts (start, pause, end, reports, try-out levels, the room's side) are `Core/CallDesk.cs`, `dotnet run -- desk` in `tools/unity/playcs` starts and ends them without a script engine; needs Unity check |
-| `beta.ts` | A13 | not started |  |
-| `bugClip.ts` | A13 | partly done | Tapes.cs handles capture |
+| `beta.ts` | A13 | partly done | Net/Desk.cs; Core/ReportDoor.cs, FilmDoor.cs and ReportsUnity.cs; checked by tools/unity/doors. Waits for the C# start of the game; needs Unity check |
+| `bugClip.ts` | A13 | partly done | Tape/Moments.cs; Core/ReportDoor.cs, FilmDoor.cs and ReportsUnity.cs; checked by tools/unity/doors. Waits for the C# start of the game; needs Unity check |
 | `chestCues.ts` | A4 | partly done | Audio/ToolSounds.cs and Replay/ChestCues.cs |
 | `content.ts` | B1 | partly done | `Core/GameFiles.cs` reads every call, case and level from the game's files; not connected |
 | `cosmetics.ts` | A8 | partly done | Front/Keep/Cosmetics.cs. Same answers as the old code. Not switched on yet; needs Unity check |

@@ -19,6 +19,7 @@ using Path = System.IO.Path;
 /// dotnet run -- desk              one call and one shift from start to end, as the menus ask for them (Desk.cs)
 /// dotnet run -- every 15          each call there is; "bare" behind it: with every part left out that may be
 /// "real" behind it: with the real people, cars, town, hands, wires, spray and blood (Core/PlayLinks.cs) in place of stand-ins
+/// "video" behind it: the same, and then the incident video of that call (Watch.cs)
 static partial class Program
 {
     /// Colours, fonts and the like, which come along with the words.
@@ -98,7 +99,7 @@ static partial class Program
     /// Only the people and the settings: whatever else is missing has to be skipped.
     static bool bare;
     /// What is drawn is the real thing; only the screen and Unity's own flecks are missing.
-    static bool real;
+    static bool real, watch;
 
     static int Main(string[] args)
     {
@@ -111,7 +112,8 @@ static partial class Program
         var call = args.Length > 0 ? args[0] : "traffic-stop";
         var seconds = args.Length > 1 ? double.Parse(args[1]) : 20;
         bare = args.Contains("bare");
-        real = args.Contains("real");
+        watch = args.Contains("video");
+        real = watch || args.Contains("real");
         if (call != "every") { Run(book, content, call, seconds, true); return 0; }
 
         var bad = 0;
@@ -146,6 +148,7 @@ static partial class Program
         };
         if (bare) deps = new PlayDeps { views = deps.views, settings = deps.settings, now = deps.now };
         PaidLeave.Core.Views views = null;
+        PaidLeave.Replay.VideoNeeds needs = null;
         Play play = null;
         if (real)
         {
@@ -154,10 +157,13 @@ static partial class Program
             effects.Install();
             views = new PaidLeave.Core.Views(book.Level("route9"), 8, new PaidLeave.People.PeopleMaker(), sound.Mouths, () => play?.World, effects.Lent);
             var chest = new PaidLeave.Views.ChestRig(views.camera);
+            var wires = new PaidLeave.Views.TaserWires(views.scene);
+            var mist = new PaidLeave.Views.SprayMist(views.scene, views.camera, effects.Mist);
             var gore = new PaidLeave.People.Gore(views.scene, () => 1, () => views.level.root, () => views.camera.GetWorldPosition(new Vector3()),
                 () => effects.Solids, flecks);
             answers["renderer.Render"] = _ => { views.scene.UpdateMatrixWorld(); effects.Drawn(); return null; };
-            PlayLinks.Connect(deps, views, chest, gore, new PaidLeave.Views.TaserWires(views.scene), new PaidLeave.Views.SprayMist(views.scene, views.camera, effects.Mist), deps.renderer);
+            PlayLinks.Connect(deps, views, chest, gore, wires, mist, deps.renderer);
+            needs = new PaidLeave.Replay.VideoNeeds { Views = views, Gore = gore, Chest = chest, Wires = wires, Mist = mist, Book = book, Sound = sound };
         }
         play = new Play(deps);
 
@@ -230,6 +236,7 @@ static partial class Program
             views.scene.Traverse(o => { things++; foreach (var n in o.matrixWorld.elements) if (double.IsNaN(n) || double.IsInfinity(n)) { broken++; break; } });
             Console.WriteLine($"  the real picture: {views.People().Count(p => p != null)} bodies, {things} things in the scene, {broken} with a place that is no number");
         }
+        if (watch) Watch(needs, last, call, () => { clock += 1000 / 60.0; sound.Sfx.Log.Clear(); sound.Tick(clock); }, sound.Settle);
         if (!tell) return;
         string List(IEnumerable<KeyValuePair<string, int>> all) => string.Join(", ", all.Select(x => $"{x.Key} {x.Value}"));
         Console.WriteLine("\nevents: " + List(kinds));
