@@ -107,6 +107,8 @@ namespace PaidLeave.Replay
     public interface ICutaway
     {
         void Clear(V3 cam, IReadOnlyList<V3> targets);
+        /// `Clear` for a camera that circles: also what is right in front of the lens, and nothing blinks. `fresh`: a circle begins.
+        void Circle(V3 cam, IReadOnlyList<V3> targets, bool fresh);
         void Again();
         void Restore();
     }

@@ -77,7 +77,7 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **The sky** of a call is the sky of its hour, in the call, its video and behind an open front door (Duck Pond, the noise complaint and others were grey or black).
 - **The fields by the church** have no black holes, and a headlamp on somebody lying down throws no beam.
 - **Key hints** don't say again what the prompt already says, and letters on signs are measured before they are painted, so they fit.
-- **A camera circling a room** leaves nothing hanging in the air where a wall was taken away: window panes, panels, lamps, the bricks, sign and awning outside, or the glass of a jukebox. Tall furniture goes whole or stays whole, and the shops further on keep their fronts. Signs keep their letters, and a hanging sign goes with its letters.
+- **A camera circling a room** leaves nothing hanging in the air where a wall was taken away: window panes, panels, lamps, the bricks, sign and awning outside, or the glass of a jukebox. Tall furniture goes whole or stays whole, and the shops further on keep their fronts. Signs keep their letters, and a hanging sign goes with its letters. What was in the way stays away for a second, so nothing blinks, and so does a pillar or a wall right in front of the lens.
 - **The incident video**: the drone's display and every label stay above the buttons and off the subtitles, and "Caption size" counts there too.
 - **The horde** has no radio call, task list or "Code 4" of the bar fight; on patrol with no call running there is no "Code 4" either.
 - **A ticket** for somebody who was stopped for nothing in particular names no reason (it said "{reason}").
