@@ -12,22 +12,23 @@ using UnityEngine;
 namespace PaidLeave
 {
     /// `--menu-walk=<folder>`: somebody who goes through the menus alone, in the real game: title, settings, career, a call from its card,
-    /// pause, leave, a call to its review and its video. With `--native-menus` it is the C# page, without it today's, by the same
-    /// mouse and keys. It leaves pictures and `walk.txt` with what worked and how long the pictures of each part took. Its save is a
+    /// pause, leave, a call to its review and its video. Then the game closes and starts once more, to see that a changed setting and
+    /// the career stayed. With `--native-menus` it is the C# page, without it today's, by the same mouse and keys. It leaves pictures and `walk.txt` with what worked and how long the pictures of each part took. Its save is a
     /// new one of its own; the player's is never opened.
     public sealed class MenuWalkUnity
     {
         readonly V8ScriptEngine js;
         readonly bool native;
-        readonly string folder;
+        readonly string folder, saves, had;
         readonly List<string> told = new();
         /// Since the last part: whole pictures, and what the game itself had to do in each, in milliseconds.
         readonly List<float> whole = new(), own = new();
         bool bad;
 
-        public MenuWalkUnity(V8ScriptEngine js, bool native, string folder)
+        /// `saves`: the folder of its own save. `had`: what the career said before the game was closed; null on the first time through.
+        public MenuWalkUnity(V8ScriptEngine js, bool native, string folder, string saves, string had)
         {
-            (this.js, this.native, this.folder) = (js, native, Path.GetFullPath(folder));
+            (this.js, this.native, this.folder, this.saves, this.had) = (js, native, Path.GetFullPath(folder), saves, had == null ? null : Uri.UnescapeDataString(had));
             Directory.CreateDirectory(this.folder);
             Application.logMessageReceived += Heard;
         }
@@ -148,6 +149,48 @@ namespace PaidLeave
         string World(string what) => Convert.ToString(js.Evaluate("((w) => " + what + ")(game.test.app().host.world())"), CultureInfo.InvariantCulture);
         double CallTime => double.TryParse(World("w ? w.t : -1"), NumberStyles.Float, CultureInfo.InvariantCulture, out var t) ? t : -1;
 
+        bool Ticked(string sel) => native ? Doc.Query(sel).Checked : (bool)js.Evaluate("document.querySelector('" + sel + "').checked");
+        string Words(string sel) => native ? Doc.Query(sel).TextContent : (string)js.Evaluate("document.querySelector('" + sel + "').textContent");
+        const string Title = "section[data-screen=home] ", Options = "section[data-screen=settings] ", Career = "section[data-screen=personnel] ", Box = "#invertChk";
+
+        IEnumerator OpenSettings()
+        {
+            yield return Click(Title + "[data-go=settings]");
+            yield return Click(Options + "[data-tab=all]");
+            yield return Until("the setting", () => Where(Box) != null);
+        }
+
+        string career;
+        /// Closed and started once more: is everything still there?
+        IEnumerator Stayed()
+        {
+            Say(Words("#rankLine") == had, "after a restart the career is the same: " + Words("#rankLine"));
+            yield return OpenSettings();
+            Say(Passed && Ticked(Box), "and the changed setting too");
+            yield return Shot("9 settings after restart");
+            End();
+        }
+        void End()
+        {
+            Application.logMessageReceived -= Heard;
+            if (had != null || bad) told.Add(bad ? "SOMETHING IS BAD" : "ALL GOOD");
+            else career = Words("#rankLine");
+            File.AppendAllLines(Path.Combine(folder, "walk.txt"), told);
+            Debug.Log("WALK " + told[told.Count - 1]);
+            Application.Quit();
+        }
+        /// The first time through went well: once more, with the same save. Called when that is on the disk.
+        public void StartAgain()
+        {
+            if (career == null) return;
+            var all = Environment.GetCommandLineArgs();
+            var next = new System.Diagnostics.ProcessStartInfo(System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName) { UseShellExecute = false };
+            for (var i = 1; i < all.Length; i++) next.ArgumentList.Add(all[i]);
+            next.ArgumentList.Add("--walk-again=" + saves);
+            next.ArgumentList.Add("--walk-career=" + Uri.EscapeDataString(career));
+            System.Diagnostics.Process.Start(next);
+        }
+
         IEnumerator Call(string card)
         {
             yield return Click("#pickBtn");
@@ -160,13 +203,34 @@ namespace PaidLeave
 
         public IEnumerator Go()
         {
+            if (had == null) File.Delete(Path.Combine(folder, "walk.txt"));
             yield return Until("the title screen", () => Where("#pickBtn") != null, 60);
+            if (had != null)
+            {
+                yield return new WaitForSecondsRealtime(1);
+                yield return Stayed();
+                yield break;
+            }
             yield return new WaitForSecondsRealtime(1);
             Cost("opening");
             yield return new WaitForSecondsRealtime(2);
             yield return Shot("1 title");
             Cost("title");
             Say(Passed, native ? "the title screen, in C#" : "the title screen, today's");
+
+            yield return OpenSettings();
+            var was = Passed && Ticked(Box);
+            yield return Click(Box);
+            Say(Passed && !was && Ticked(Box), "the settings open, and one is changed");
+            yield return Shot("1b settings");
+            yield return Click(Options + ".back");
+            yield return Click("#personnelBtn");
+            yield return Until("the career", () => Where("#persTitle") != null);
+            yield return Shot("1c career");
+            Say(Passed && Words("#persBody").Length > 0, "the career opens");
+            yield return Click(Career + ".back");
+            yield return Until("the title screen", () => Where("#pickBtn") != null);
+            Cost("settings and career");
 
             yield return Call("2 card");
             Say(Passed, "a call started from its card");
@@ -210,11 +274,7 @@ namespace PaidLeave
             yield return Shot("8 end");
             Say(Passed, "and back to the title screen");
 
-            Application.logMessageReceived -= Heard;
-            told.Add(bad ? "SOMETHING IS BAD" : "ALL GOOD");
-            File.WriteAllLines(Path.Combine(folder, "walk.txt"), told);
-            Debug.Log("WALK " + told[told.Count - 1]);
-            Application.Quit();
+            End();
         }
     }
 }
