@@ -22,6 +22,7 @@
 - `Sim/Recorder.cs`: the recording has the clock the player saw, in a shift too (the same in TypeScript).
 - `Shared/TimeOfDay.cs`: the video's title card says the recording's hour (`CaptionAt`, the same in TypeScript).
 - `Director/Best.cs`: a best moment stops before the bodycam is switched off (`LitUntil`, the same in TypeScript).
+- Only faster, with the same numbers (`AGAINST=<the copy before it> compare.mjs all --seeds 7` after any more of this): `Runtime/V8.cs` (sines up to 16 turns), `Sim/Player.cs` (`Edges`), `Sim/Doors.cs` (`DoorFar`), `Sim/Walk.cs`, `Sim/Nav.cs`, `Sim/Ems.cs`, `Sim/EmsCrew.cs`, `Sim/FireCrew.cs`, `Sim/CotPath.cs` (`CotAcross`), `Sim/ColliderGrid.cs` (`SolidsNearPoint`), `Sim/Raycast.cs`, `Sim/Skeleton.cs`, `Sim/Ragdoll/Solver.cs`, `Shared/Terrain.cs`.
 
 Add a line here with every other change.
 
@@ -34,6 +35,7 @@ node tools/unity/rules-check/compare.mjs horde/bar-fight:3
 node tools/unity/rules-check/compare.mjs bar-fight:5 --officers 2       # co-op
 node tools/unity/rules-check/compare.mjs bar-fight:7 --speed            # how long a tick takes
 node tools/unity/rules-check/compare.mjs all --seeds 7 --lines           # also which voice lines are read in ahead (Core/NextLines.cs)
+AGAINST=<another copy of the repo> node tools/unity/rules-check/compare.mjs all --seeds 7   # against the C# there: for making it faster
 node tools/unity/rules-check/compare.mjs catalog                        # content/ as both read it
 ```
 

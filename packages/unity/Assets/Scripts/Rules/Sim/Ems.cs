@@ -719,7 +719,7 @@ namespace PaidLeave.Sim
             // A locked door in the way: they wait for the officer to open it.
             double locked = world.doors.IndexWhere(
                 (st, i) => st.locked
-                && e.medics.Exists(m => Doors.DoorDistance(world, i, m.pos) < 1.2)
+                && e.medics.Exists(m => !Doors.DoorFar(world.level.doors[(int)i], m.pos, 1.2) && Doors.DoorDistance(world, i, m.pos) < 1.2)
             );
             if (locked >= 0)
             {

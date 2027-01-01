@@ -285,6 +285,11 @@ namespace PaidLeave.Core
             var v = new LevelView(next, maxAniso, scene, look, only);
             Hills.Set(next);
             OffWalls.SetWalls(next);
+            if (only == null)
+            {
+                AtRest.Settle(v);
+                Impacts.Ready(v.root);
+            }
             return v;
         }
 

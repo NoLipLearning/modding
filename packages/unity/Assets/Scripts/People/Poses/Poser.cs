@@ -342,7 +342,7 @@ namespace PaidLeave.People
                 var up = shoulderAt.SetFromMatrixPosition(R.sh.matrixWorld).y - hips.GetWorldPosition(hipsAt).y;
                 if (up > 0.15)
                 {
-                    BagClear.ClearBag(R, hung, bones, body.Depth, nearby.Count > 0 ? bagWall : null, bag, t, raised);
+                    BagClear.ClearBag(R, hung, bones, body, nearby.Count > 0 ? bagWall : null, bag, t, raised);
                     return true;
                 }
             }

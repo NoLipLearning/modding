@@ -57,7 +57,18 @@ namespace PaidLeave.People
             public readonly Quaternion turn = new Quaternion();
             public readonly Vector3 axis = new Vector3(1, 0, 0);
             public double sin, cos = 1;
+            /// The way back at the heights that `Unbend` looks at (`Way.Back`), for how it is turned now.
+            public readonly double[] ak = new double[21], bk = new double[21];
+            public void Turned()
+            {
+                for (var i = 0; i <= 20; i++)
+                {
+                    double w = WithFoot(ShoeTop + i * Step), a = 1 - w + w * cos, b = w * sin, k = 1 / (a * a + b * b);
+                    (ak[i], bk[i]) = (a * k, -b * k);
+                }
+            }
         }
+        const double Step = (ShinEnd - ShoeTop) / 20;
 
         Look c;
         /// The clothes stay those of the look it was made with; `SetLook` only changes their colours.
@@ -482,6 +493,7 @@ namespace PaidLeave.People
             if (half > 1e-9) a.axis.Set(turn.x / half, turn.y / half, turn.z / half);
             a.sin = 2 * half * turn.w;
             a.cos = 1 - 2 * half * half;
+            a.Turned();
             double x = leg.mesh.scale.x, y = leg.mesh.scale.y;
             // Bent as it is drawn: out of the mesh's own squashed space, round the ankle, and back into it.
             bones[onLeft ? 1 : 2].matrixWorld.MakeScale(1 / x, 1 / y, 1 / x)
@@ -524,6 +536,13 @@ namespace PaidLeave.People
                 return AsHigh(y, z);
             }
             public double Miss(double y) => High(WithFoot(y)) - y;
+            /// The same at the `i`th of the heights.
+            public double Miss(Ankle at, int i)
+            {
+                double ak = at.ak[i], bk = at.bk[i];
+                double y = (py + uy * -along) * ak + cy * bk, z = (pz + uz * -along) * ak + cz * bk;
+                return AsHigh(y + uy * along + AnkleY, z + uz * along) - (ShoeTop + i * Step);
+            }
         }
         static readonly (double x, double y, double z)[] found = new (double, double, double)[22];
         /// The spots on the straight leg that the bend brings to this one: one, or a few in the crease. Says how many are in `found`.
@@ -533,11 +552,11 @@ namespace PaidLeave.People
             var n = 0;
             if (AsHigh(y, z) >= ShinEnd) found[n++] = (x, y, z);
             if (way.High(1) <= ShoeTop) found[n++] = way.Back(1);
-            const double step = (ShinEnd - ShoeTop) / 20;
-            var was = way.Miss(ShoeTop);
+            const double step = Step;
+            var was = way.Miss(a, 0);
             for (var i = 1; i <= 20; i++)
             {
-                double lo = ShoeTop + (i - 1) * step, hi = lo + step, now = way.Miss(hi);
+                double lo = ShoeTop + (i - 1) * step, hi = lo + step, now = way.Miss(a, i);
                 if (was > 0 != now > 0)
                 {
                     for (var k = 0; k < 12; k++)
@@ -627,9 +646,22 @@ namespace PaidLeave.People
         {
             var p = On(pivot);
             if (p == null) return 1;
-            var (x, y, z) = Straighten(p, at.x, at.y, at.z);
             double sx = p.mesh.scale.x, sy = p.mesh.scale.y;
-            return p.Grid.At(x / sx, y / sy, z / sx) * Math.Min(sx, sy);
+            var g = p.Grid;
+            var bend = BentAt(p);
+            if (bend != null)
+            {
+                // Turned back it is never nearer to the ankle than it is now, and just as far along the line the foot turns on.
+                // So what is further out than the corners of the leg's box stays outside it.
+                double lx = g.ox * sx, ly = g.oy * sy - AnkleY, lz = g.oz * sx, hx = lx + (g.nx - 1) * g.cell * sx, hy = ly + (g.ny - 1) * g.cell * sy, hz = lz + (g.nz - 1) * g.cell * sx;
+                double mx = at.x, my = at.y - AnkleY, mz = at.z, fx = J.Max(-lx, hx), fy = J.Max(-ly, hy), fz = J.Max(-lz, hz);
+                var u = bend.axis;
+                double along = mx * u.x + my * u.y + mz * u.z;
+                double least = J.Min(lx * u.x, hx * u.x) + J.Min(ly * u.y, hy * u.y) + J.Min(lz * u.z, hz * u.z), most = J.Max(lx * u.x, hx * u.x) + J.Max(ly * u.y, hy * u.y) + J.Max(lz * u.z, hz * u.z);
+                if (along < least - 1e-9 || along > most + 1e-9 || mx * mx + my * my + mz * mz > fx * fx + fy * fy + fz * fz + 1e-9) return Math.Min(sx, sy);
+            }
+            var (x, y, z) = Straighten(p, at.x, at.y, at.z);
+            return g.At(x / sx, y / sy, z / sx) * Math.Min(sx, sy);
         }
 
         /// Walks a ray (joint space, rig units) through the part on `pivot` as it stands now: where it first goes in and where it comes out again
