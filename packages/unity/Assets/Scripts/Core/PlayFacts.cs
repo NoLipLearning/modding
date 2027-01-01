@@ -118,8 +118,8 @@ namespace PaidLeave.Core
                 Broken = car != null && FleetRules.NeedsFix(car), Fleet = w.fleet != null, FleetBusy = w.fleet?.jobs.Count > 0,
                 CanRepair = Menu.CommandEnabled(w, "repair"), CanAmmo = Menu.CommandEnabled(w, "ammo"), LowAmmo = FleetRules.LowOnAmmo(w),
                 Pursuit = w.pursuit?.phase, Strips = w.strips?.Count > 0,
-                // The one he deals with.
-                State = d.state, Hp = d.hp, Near = V8.Hypot(d.pos.x - o.pos.x, d.pos.z - o.pos.z),
+                // The one he deals with (nobody in the horde: the call's own man is out of sight there).
+                State = w.horde != null ? "gone" : d.state, Hp = d.hp, Near = V8.Hypot(d.pos.x - o.pos.x, d.pos.z - o.pos.z),
                 Shot = w.events.Exists(e => e.type == "shot" && e.by is string by && by == "driver" && w.t - e.t < 3),
                 Searched = w.events.Exists(e => e.type == "search"), Noted = w.events.Exists(e => e.type == "note"), CanClear = Interactions.CanClear(w),
                 Watching = SceneRules.SceneHasCall(w) && SceneRules.SceneChoices(w).Count == 0,

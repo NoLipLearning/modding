@@ -202,6 +202,19 @@ static class Sweep
         for (var i = 0; i < 2; i++) ear.Hear(new PaidLeave.Talk.Clip { samples = new float[10] }, heard.Add);
         k.Want(heard.Count == 2 && heard[0] == null && heard[1] == "hands up", "the listener broke once and hears again");
 
+        // A headlamp's beam: whole on somebody's feet, gone on somebody flat on the ground.
+        var head = new PaidLeave.Three.Object3D();
+        var lamp = new PaidLeave.Three.Object3D { name = PaidLeave.Items.Carried.GLARE };
+        var beam = new PaidLeave.Three.Object3D { name = PaidLeave.Items.Carried.BEAM };
+        head.Add(lamp); head.Add(beam);
+        foreach (var (high, seen) in new[] { (1.4, true), (0.3, false) })
+        {
+            head.position.Set(0, PaidLeave.Town.Terrain.GroundY(0, 0) + high, 0);
+            head.UpdateMatrixWorld(true);
+            PaidLeave.Items.Carried.Glare(lamp, new PaidLeave.Three.Matrix4());
+            k.Want(beam.visible == seen, $"a headlamp {high} m up {(seen ? "throws" : "throws no")} beam");
+        }
+
         // The first aid bag on a hill.
         var hill = k.App.Files.Book.LevelOf("hillside");
         PaidLeave.Town.Terrain.SetTerrain(hill);
@@ -484,6 +497,7 @@ static class Sweep
             app.Desk.Mode = "play"; app.Play.Input.Resume();
             k.Turn(8, null);
             k.Want(app.Play.Captions().All(c => c.who != "DISPATCH"), "the horde: the bar fight's radio call stays out of it");
+            k.Want(PlayFacts.Hints(app.Play.World).State == "gone", "the horde: nobody to pat down");
             End("the horde", 900);
             Leave();
 

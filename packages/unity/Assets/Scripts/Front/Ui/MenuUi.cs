@@ -245,12 +245,15 @@ namespace PaidLeave.Front
             Go(screen ?? Screen);
         }
         public void Hide() => menu.Hidden = true;
+        /// A page of the menu opens.
+        public event Action<string> Shown;
         public void Go(string next)
         {
             var from = Screen;
             Screen = next;
             menu.Data["screen"] = next;
             for (var i = 0; i < sections.Length; i++) sections[i].Hidden = Screens[i] != next;
+            Shown?.Invoke(next);
             // The new screen fades in; asking how wide it is makes the style sheet see it without the class first.
             var sec = Section(next);
             sec.ClassList.Remove("enter");

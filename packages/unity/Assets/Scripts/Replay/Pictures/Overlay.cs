@@ -455,7 +455,7 @@ namespace PaidLeave.Replay
                     var all = Js.Round(s.jumped);
                     var m = Js.Str(Math.Floor(all / 60));
                     var sec = Js.Str(all % 60).PadLeft(2, '0');
-                    Txt(ctx, $"▶▶ {m}:{sec} LATER", 28, 96, 16, "#ffffff", "left", Display, "700");
+                    Txt(ctx, $"▶▶ {m}:{sec} LATER", s.fpv != null ? 48 : 28, s.fpv != null ? 138 : 96, 16, "#ffffff", "left", Display, "700");
                 }
                 if (!s.clip) Timeline(ctx, s);
                 // The bodycam, dash and other cameras print the time themselves.
