@@ -39,7 +39,7 @@ namespace PaidLeave.Core
         readonly string speed;
         readonly System.Collections.Generic.List<float> waits = new(), works = new();
         readonly System.Collections.Generic.List<string> slow = new();
-        (double at, float work, int sweeps, string parts) before;
+        (double at, float work, int sweeps, string parts, string ran) before;
         double ready, first = -1;
         int swept;
         readonly TalkUnity talk;
@@ -157,6 +157,7 @@ namespace PaidLeave.Core
                 Clock.Ring(clock * 1000);
             }
             var from = System.Diagnostics.Stopwatch.GetTimestamp();
+            var ranFrom = speed == null ? 0 : Ran();
             try
             {
                 using (Timed.Of("the rest of a picture")) app.Frame(dt, clock * 1000);
@@ -190,8 +191,8 @@ namespace PaidLeave.Core
                 // Unity says how long a picture took once the next one begins, so what it was made of is kept until then.
                 var all = Time.unscaledDeltaTime * 1000;
                 if (pictures > 1 && all > 33 && slow.Count < 60)
-                    slow.Add(FormattableString.Invariant($"  {before.at:0.0} s, picture {pictures - 1}: {all:0.0} ms, our C# {before.work:0.0}, {(GC.CollectionCount(0) > before.sweeps ? "memory swept" : "no sweep")}; {before.parts}"));
-                before = (clock, work, GC.CollectionCount(0), Timed.Last);
+                    slow.Add(FormattableString.Invariant($"  {before.at:0.0} s, picture {pictures - 1}: {all:0.0} ms, our C# {before.work:0.0}{before.ran}, {(GC.CollectionCount(0) > before.sweeps ? "memory swept" : "no sweep")}; {before.parts}"));
+                before = (clock, work, GC.CollectionCount(0), Timed.Last, ranFrom < 0 || work < 33 ? "" : FormattableString.Invariant($" (the processor worked on it for {Ran() - ranFrom:0} of them)"));
             }
             if (until >= 0 && clock > until)
             {
@@ -204,6 +205,16 @@ namespace PaidLeave.Core
                 Application.Quit();
             }
         }
+
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern IntPtr GetCurrentThread();
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool GetThreadTimes(IntPtr thread, out long made, out long ended, out long system, out long own);
+        /// How long the processor really worked for the game's own thread so far (ms, in steps of about 16). A stop in which it hardly worked was a
+        /// wait: for the disk, for another thread, or because another program had the processor. -1: can't be told here.
+        static double Ran() => GetThreadTimes(GetCurrentThread(), out _, out _, out var system, out var own) ? (system + own) / 10000d : -1;
+#else
+        static double Ran() => -1;
+#endif
 
         /// What the speed test found, in thousandths of a second. "Our C#" is the game's own part of a picture, without Unity's and the graphics card's.
         string Speed()
