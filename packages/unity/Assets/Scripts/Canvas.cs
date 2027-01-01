@@ -23,6 +23,8 @@ namespace PaidLeave
         readonly Painter painter = new();
         readonly int id;
         Task<byte[]> busy;
+        /// Something has been painted on it.
+        public bool Shown { get; private set; }
 
         public Sheet(int id, int w, int h, bool srgb, bool flip)
         {
@@ -64,6 +66,7 @@ namespace PaidLeave
                     if (picture.width != painter.Wide || picture.height != painter.High) picture.Reinitialize(painter.Wide, painter.High, TextureFormat.RGBA32, true);
                     picture.SetPixelData(got.Result, 0);
                     picture.Apply(true);
+                    Shown = true;
                 }
             }
             if (waiting.Count == 0) return false;

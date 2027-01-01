@@ -302,6 +302,11 @@ namespace PaidLeave.Core
 
         public void SetLevel(Level next)
         {
+            Finish();
+            PutLevel(next);
+        }
+        void PutLevel(Level next)
+        {
             props.Apply(null, new List<SimEvent>(), 0);
             if (next == levelData) return;
             lent.level?.Invoke(next);
@@ -329,8 +334,67 @@ namespace PaidLeave.Core
             level = new LevelOnShow(whole, additions);
         }
 
+        // ---- A place that is built beside the game ----
+
+        /// `SetPlace` only notes what is asked for: it is built on a thread of its own while the game asks `Built` once a picture and leaves
+        /// everything here alone.
+        public bool Aside;
+        Action plan;
+        System.Threading.Tasks.Task building;
+        public bool Building => plan != null;
+        public bool Built(Action<Exception> wrong)
+        {
+            if (plan == null) return true;
+            building ??= System.Threading.Tasks.Task.Run(plan);
+            if (!building.IsCompleted) return false;
+            if (building.Exception is { } e) wrong?.Invoke(e.InnerException ?? e);
+            Finish();
+            return true;
+        }
+        /// Whoever can't wait for it.
+        public void Finish()
+        {
+            if (plan == null) return;
+            var (todo, was) = (plan, building);
+            (plan, building) = (null, null);
+            try { was?.Wait(); }
+            catch (AggregateException) { was = null; }
+            // Not begun, or it went wrong there: here, then.
+            if (was == null) todo();
+        }
+        public void SetPlace(NightLook next, string time, bool ownClock, Level to)
+        {
+            Finish();
+            var tries = 0;
+            plan = () => Place(next, time, ownClock, to, tries++ > 0);
+            if (!Aside) Finish();
+        }
+        /// `SetLook` and `SetLevel` with the town built once instead of twice. `anew`: whatever is on show is not to be relied on.
+        void Place(NightLook next, string time, bool ownClock, Level to, bool anew)
+        {
+            var same = !anew && next == look && time == TimeOfDay.RenderTime();
+            TimeOfDay.SetRenderTime(time, ownClock);
+            if (!same)
+            {
+                look = next;
+                rain.rain.visible = look?.rain == true;
+                var ground = SharedLevel.SiteExtrasOf(to)?.@base ?? to;
+                if (ground != levelData)
+                {
+                    lent.level?.Invoke(ground);
+                    fireDept.SetLevel(ground);
+                    mess.SetLevel(ground);
+                }
+                Rebuild(ground);
+            }
+            PutLevel(to);
+            // The furniture's models too, which would otherwise wait for the first picture.
+            Falls?.Built();
+        }
+
         public void SetLook(NightLook next, string time = null, bool ownClock = false)
         {
+            Finish();
             var same = next == look && time == TimeOfDay.RenderTime();
             TimeOfDay.SetRenderTime(time, ownClock);
             if (same) return;
@@ -995,6 +1059,7 @@ namespace PaidLeave.Core
             PlaceMedics(f);
             PlaceAnimals(f);
             PlaceGurney(f.ems);
+            Everybody = true;
             PlaceWalkers(f);
             PlaceMotorists(f);
             // What the medics have put on people: once everybody is where they are going to be.
@@ -1195,6 +1260,16 @@ namespace PaidLeave.Core
             else if (met < town.Count) people.SculptAhead(new[] { town[met++] });
         }
 
+        /// Behind the loading card: only a few new bodies in one picture. `Everybody`: nobody had to wait in the last one.
+        public bool Gently;
+        public bool Everybody { get; private set; }
+        int Few(int all, int have)
+        {
+            if (!Gently || all <= have + 1) return all;
+            Everybody = false;
+            return have + 1;
+        }
+
         static object WhoIs(FrameWalkers w) => w.who ?? (object)w.job;
 
         void PlaceWalkers(TypesFrame f)
@@ -1213,6 +1288,7 @@ namespace PaidLeave.Core
             }
             var gap = Math.Min(0.1, Math.Max(0, f.t - walkedAt));
             walkedAt = f.t;
+            n = Few(n, walkers.Count);
             while (walkers.Count < n)
             {
                 // Passers-by are dressed by hand, the same for everyone who sees them.
@@ -1267,13 +1343,14 @@ namespace PaidLeave.Core
                 motorists[motorists.Count - 1].Dispose();
                 motorists.RemoveAt(motorists.Count - 1);
             }
-            while (motorists.Count < driven.Count)
+            var n1 = Few(driven.Count, motorists.Count);
+            while (motorists.Count < n1)
             {
                 var h = people.Make(MotoristLook(motorists.Count), scene);
                 EmptyHands(h);
                 motorists.Add(h);
             }
-            for (var i = 0; i < driven.Count; i++)
+            for (var i = 0; i < n1; i++)
             {
                 var c = driven[i];
                 CrewPosing.Motorist(motorists[i], c, (c.hirail == true ? PaintedCars.RAIL_TOP : 0) + Terrain.CarSits(c.pos, c.yaw).y, f.t);

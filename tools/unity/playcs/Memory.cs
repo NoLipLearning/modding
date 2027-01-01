@@ -16,6 +16,8 @@ sealed class Counted : ISceneHost
     public int missing, let;
     public Counted() { list = new SceneList(this) { leads = true }; }
 
+    public double Share { set => list.share = value; }
+    public bool Settled => list.whole;
     void Is(int id, long n) { if (size.TryGetValue(id, out var was)) bytes -= was; bytes += size[id] = n; }
     public void Shape(int id, int kind, float[] at, float[] n, float[] uv, float[] c, int cSize, int[] index, float[] bone, float[] weight, float[] rest)
     {

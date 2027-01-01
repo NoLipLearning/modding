@@ -132,7 +132,7 @@ static partial class Program
         var watch = Stopwatch.StartNew();
         var app = new App(new AppParts
         {
-            Content = content, Calls = made + "/calls", OpenCalls = () => { }, Effects = effects, Screen = Make<IAppScreen>("screen"), Sound = card, Store = store, Tapes = new Tapes(card.Mixer, made + "/films"),
+            Aside = (Environment.GetEnvironmentVariable("ALONE") ?? "") is "stops" or "loading", Content = content, Calls = made + "/calls", OpenCalls = () => { }, Effects = effects, Screen = Make<IAppScreen>("screen"), Sound = card, Store = store, Tapes = new Tapes(card.Mixer, made + "/films"),
             VideoTapes = Make<PaidLeave.Replay.ITapes>("tapes"), Display = (o, w, fresh) => { display++; if (fresh) words = w; else words += w; (orders, afresh, last) = (o.Length, afresh || fresh, o); }, Keep = (p, n) => true,
             Model = f => File.Exists(site + "/models/" + f) ? File.ReadAllBytes(site + "/models/" + f) : Directory.GetFiles(site + "/models", Path.GetFileName(f), SearchOption.AllDirectories).Select(File.ReadAllBytes).FirstOrDefault() ?? Missed("model " + f),
             Talk = new Talker(), Room = a => real ? ours = new LanCheck.RealRoom(a, Make<IRoomVoice>("voice"), Wrong) : Make<IAppRoom>("room"), Reports = _ => Make<IReports>("reports"), Quit = () => { }, Wrong = Wrong,
@@ -162,7 +162,7 @@ static partial class Program
         Sheet Under()
         {
             var on = new Sheet(new Book()) { Width = 1280, Height = 720 };
-            if (app.Desk.Mode != "video" || Environment.GetEnvironmentVariable("SHOTS") == null) return on;
+            if (app.Desk.Mode != "video" && !words.Contains("GOING 10-8") || Environment.GetEnvironmentVariable("SHOTS") == null) return on;
             on.Book.Empty();
             on.Book.List.AddRange(words.Split('\u0001'));
             on.Orders.Clear();
@@ -241,12 +241,39 @@ static partial class Program
             Want(faults == 0, $"{faults} faults in all");
             return faults;
         }
-        // ALONE=stops: a shift to its end, and every picture that holds the game up.
-        if (Environment.GetEnvironmentVariable("ALONE") == "stops")
+        // ALONE=stops: a shift to its end, and every picture that holds the game up. ALONE=loading: only how calls and shifts begin behind their card.
+        if (Environment.GetEnvironmentVariable("ALONE") is "stops" or "loading")
         {
             var kept = new Counted();
             var draw = new Stopwatch();
             void Shown(PaidLeave.Three.Scene scene, PaidLeave.Three.PerspectiveCamera eye) { draw.Start(); kept.Draw(scene, eye); draw.Stop(); effects.Drawn(); }
+            answers["screen.Share"] = a => { if (a.Length > 0) kept.Share = (double)a[0]; return null; };
+            answers["screen.Settled"] = _ => kept.Settled;
+            // Waits behind the card, in real time as a player does, until the game itself is on the display.
+            void Loading(string what)
+            {
+                var (from, pictures, most, all) = (Stopwatch.StartNew(), 0, 0.0, new List<double>());
+                var t0 = app.Play.World.t;
+                while (from.Elapsed.TotalSeconds < 30)
+                {
+                    (worst, n2) = (0, 0);
+                    Turn(1 / 60.0);
+                    (pictures, most) = (pictures + 1, Math.Max(most, worst));
+                    all.Add(worst);
+                    if (worst > 60) Console.WriteLine($"     picture {pictures} of {what}: {worst:0} ms{(app.Views.Building ? ", while it is built" : "")}, {GC.CollectionCount(2)} big tidyings so far");
+                    if (!words.Contains("GOING 10-8")) break;
+                    if (Environment.GetEnvironmentVariable("SHOTS") is { } to && pictures % 20 == 0 && sheet.Turn(true) is { } p)
+                    {
+                        using var image = SkiaSharp.SKImage.FromPixelCopy(new SkiaSharp.SKImageInfo(p.Wide, p.High, SkiaSharp.SKColorType.Rgba8888, SkiaSharp.SKAlphaType.Premul), p.Dots, p.Wide * 4);
+                        using var png = image.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+                        File.WriteAllBytes($"{to}/loading-{what}-{pictures}.png", png.ToArray());
+                    }
+                    System.Threading.Thread.Sleep(Math.Max(0, 16 - (int)worst));
+                }
+                Want(!words.Contains("GOING 10-8"), $"{what} is there after {from.Elapsed.TotalSeconds:0.0} s, {pictures} pictures, the game's clock went on {app.Play.World.t - t0:0.00} s");
+                Want(most < 700, $"{what}: the card stood still for {most:0} ms at most; longest {string.Join(" ", all.OrderByDescending(x => x).Take(6).Select(x => x.ToString("0")))}");
+                Want(app.Views.Everybody, "everybody in the street has a body");
+            }
             answers["screen.Render"] = a => { Shown((PaidLeave.Three.Scene)a[0], (PaidLeave.Three.PerspectiveCamera)a[1]); return null; };
             answers["screen.Draw"] = a => { Shown(((IViews)a[0]).scene, ((IViews)a[0]).camera); return null; };
             var chaos = Sim.Chaos.ChaosBot(7);
@@ -257,6 +284,34 @@ static partial class Program
             Console.WriteLine($"     starting: {start.Elapsed.TotalMilliseconds:0} ms");
             app.Desk.Mode = "play";
             app.Play.Input.Resume();
+            Loading("a shift");
+            if (Environment.GetEnvironmentVariable("ALONE") == "loading")
+            {
+                Turn(2);
+                foreach (var id in new[] { "bar-fight", "traffic-stop", "bank-heist" })
+                {
+                    app.Desk.Stop();
+                    app.Desk.Mode = "menu";
+                    Turn(0.5);
+                    app.Alone(id, 12);
+                    Loading(id);
+                    Turn(1);
+                }
+                // Left at once, and begun anew while the place is still being built.
+                app.Alone("bar-fight", 3);
+                Turn(0.05);
+                app.Desk.Stop();
+                app.Desk.Mode = "menu";
+                Turn(0.1);
+                app.Alone("traffic-stop", 4);
+                Turn(0.05);
+                app.Alone("bar-fight", 5);
+                Loading("the third of three in a row");
+                Turn(1);
+                Want(app.Play.World.incident.id == "bar-fight" && kept.missing == 0, $"it is the last one that plays, and {kept.missing} things drawn that were let go of");
+                Want(faults == 0, $"{faults} faults in all");
+                return faults;
+            }
             (string, double) At() => (app.Desk.Mode, app.Play.Shift?.t ?? 0);
             void Look(int pictures)
             {

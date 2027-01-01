@@ -67,6 +67,10 @@ namespace PaidLeave.Core
         /// Gets the footage of a call that is over ready for the video (`Videos.Ahead`).
         public Action<Sim.Recording> Ahead;
 
+        /// A call or shift has begun; and, once a picture, whether it still has to wait for its place (`App.Loads`).
+        public Action Began;
+        public Func<double, bool> Loads;
+
         // ---- A call ----
 
         public void Start(Json o)
@@ -74,8 +78,6 @@ namespace PaidLeave.Core
             forget();
             var (incident, level) = Place(o);
             var time = Text(o, "time");
-            // Tests ask for night, which here means the level's own sky.
-            views.SetLook(null, time == "night" ? null : time ?? CallTime(incident, level), time == null);
             var world = Sim.WorldRules.CreateWorld(level, incident, new Sim.WorldOpts
             {
                 seed = o["seed"].Number, driverMode = Text(o, "driverMode"), twists = Twists(o["twists"]), ragdoll = files.Ragdoll(Text(o, "ragdoll")),
@@ -84,7 +86,8 @@ namespace PaidLeave.Core
                 storyVars = Text(o, "reason") is { } reason ? new Sim.Table<string> { ["reason"] = reason } : null,
             });
             // The call's site may add its own cars and lamps to the map.
-            views.SetLevel(world.level);
+            // Tests ask for night, which here means the level's own sky.
+            views.SetPlace(null, time == "night" ? null : time ?? CallTime(incident, level), time == null, world.level);
             foreach (var name in o["officers"].Each()) Sim.WorldRules.AddOfficer(world, name.Text);
             if (o["car"].Yes())
             {
@@ -147,8 +150,7 @@ namespace PaidLeave.Core
             });
             // The calls of the shift take it from there.
             shift.patrol.opts.handsOn = true;
-            views.SetLook(Town.Style.LookFor(mods), shift.time);
-            views.SetLevel(shift.patrol.level);
+            views.SetPlace(Town.Style.LookFor(mods), shift.time, false, shift.patrol.level);
             Show(() => play.StartShift(shift));
             return shift.time;
         }
@@ -160,6 +162,7 @@ namespace PaidLeave.Core
             picture.ResetExposure();
             start();
             (on, told) = (true, null);
+            Began?.Invoke();
         }
         public void Stop()
         {
@@ -180,7 +183,7 @@ namespace PaidLeave.Core
             screens().Turn(Now);
             // Between the calls of a shift the last one's day stays.
             if (Mode == "play" && on && play.World is { } w && w.opts.patrol != true) CamDay.Of(w.incident.intro);
-            if (Mode != "play" || !on || !play.Frame(dt)) return;
+            if (Mode != "play" || !on || Loads?.Invoke(dt) == true || !play.Frame(dt)) return;
             var over = (object)play.Shift ?? play.World;
             if (over == null || over == told) return;
             told = over;
@@ -194,16 +197,14 @@ namespace PaidLeave.Core
         {
             var w = ((SimWorld)world).Of;
             forget();
-            views.SetLook(null, CallTime(w.incident, w.level), true);
-            views.SetLevel(w.level);
+            views.SetPlace(null, CallTime(w.incident, w.level), true, w.level);
             Show(() => play.Start(w, room));
         }
         void IRoomPlay.StartShift(IShift shift, Coop room, int me)
         {
             var s = ((SimShift)shift).Of;
             forget();
-            views.SetLook(Town.Style.LookFor(s.opts.mods), s.time);
-            views.SetLevel(Sim.ShiftRules.ShiftWorld(s).level);
+            views.SetPlace(Town.Style.LookFor(s.opts.mods), s.time, false, Sim.ShiftRules.ShiftWorld(s).level);
             Show(() => play.StartShift(s, room));
         }
         void IRoomPlay.Replace(IWorld world) { if (on) play.ReplaceWorld(((SimWorld)world).Of); }

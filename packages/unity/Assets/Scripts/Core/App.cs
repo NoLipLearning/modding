@@ -18,6 +18,9 @@ namespace PaidLeave.Core
     {
         void SetQuality(QualityPreset preset);
         void ResetExposure();
+        /// Behind the loading card: how long (ms) new things may take in one picture (0: as long as it takes), and whether all of them are there.
+        double Share { set; }
+        bool Settled { get; }
     }
     /// The microphone with its listener (Talk/TalkUnity.cs).
     public interface IAppTalk
@@ -51,6 +54,8 @@ namespace PaidLeave.Core
         /// The folder with the levels, calls and lines (build/content.mjs).
         public string Content;
         public bool Demo;
+        /// A place is built beside the game, behind a card that moves (`Loads`). Otherwise the game stands still meanwhile, as a film wants it.
+        public bool Aside;
         /// The player's own calls, and how that folder is opened for them; null: there is none.
         public string Calls;
         public Action OpenCalls;
@@ -153,14 +158,15 @@ namespace PaidLeave.Core
                 else WeaponModels.SetSleeveColor(look.outfit == "judge" ? 0x222224 : look.outfit == "robe" || look.outfit == "hoodie" ? look.top : look.skin);
             };
             deps.sound = Sounds.Engine;
-            deps.show = parts.Display;
+            deps.show = (orders, words, fresh) => { if (!loading) parts.Display?.Invoke(orders, words, fresh); };
             deps.now = () => clock;
             PlayLinks.Connect(deps, Views, chest, gore, wires, mist, parts.Screen);
             HoldsLink.Install(() => Play?.World, parts.Haul);
             deps.sculptAhead = looks => Views.SculptAhead(looks);
             Play = new Play(deps);
 
-            Desk = new CallDesk(Play, Views, Files, this, () => Menus, (r, v) => Video.Videos.Keep(r, v), () => Video.Videos.Forget()) { Ahead = r => Video.Videos.Ahead(r) };
+            Desk = new CallDesk(Play, Views, Files, this, () => Menus, (r, v) => Video.Videos.Keep(r, v), () => Video.Videos.Forget()) { Ahead = r => Video.Videos.Ahead(r), Loads = Loads, Began = () => loading = parts.Aside };
+            Views.Aside = parts.Aside;
             Video = new VideoKit(new VideoNeeds
             {
                 Views = Views, Gore = gore, Chest = chest, Wires = wires, Mist = mist, Book = Files.Book, Screen = parts.Screen,
@@ -232,7 +238,7 @@ namespace PaidLeave.Core
             lan.Turn();
             Room.Begin(now / 1000);
             // Another level has other cars.
-            Room.Connect(Views.Springs, Views.Falls);
+            if (!Views.Building) Room.Connect(Views.Springs, Views.Falls);
             Talk.Begin();
             Sounds.Begin(now);
             try
@@ -240,6 +246,9 @@ namespace PaidLeave.Core
                 Video.Page.Begin();
                 if (deps.settings.Quality == "auto" && (Desk.Mode == "play" || Desk.Mode == "video") && governor.Frame(dt * 1000) != null) Use(Graphics);
                 Desk.Frame(dt, now);
+                // Left before it was there.
+                if (loading && Desk.Mode != "play") Loaded();
+                if (loading) card.Draw(dt, parts.Display);
                 Room.Update(Desk.Mode == "play" && Desk.Now.Coop, films.Recording);
                 if (filmWords && Desk.Mode != "video")
                 {
@@ -260,6 +269,52 @@ namespace PaidLeave.Core
             }
             finally { Sounds.End(); }
             return Video.Page.End();
+        }
+
+        // ---- Before a call or shift is there ----
+
+        bool loading, drawing;
+        double loadedFor;
+        readonly LoadingCard card = new LoadingCard();
+        /// How much of a picture's time (ms) new things may take meanwhile, and how long (s) it may last once the place is built.
+        const double LoadShare = 14, LoadMost = 6;
+        /// Once a picture before the play has its turn. True: it has to wait. First the place is built beside the game, then it is handed to
+        /// whoever draws in small shares, and then the play begins behind the card, until everybody in the street has a body.
+        bool Loads(double dt)
+        {
+            if (!loading) return false;
+            if (!Views.Built(parts.Wrong))
+            {
+                (drawing, loadedFor) = (false, 0);
+                return true;
+            }
+            loadedFor += dt;
+            parts.Screen.Share = LoadShare;
+            if (!drawing)
+            {
+                // From where the player will stand: things far off come in a rougher version.
+                var (w, cam) = (Play.World, Views.camera);
+                if (w != null) cam.position.Set(w.officer.pos.x, w.officer.pos.y + 1.5, w.officer.pos.z);
+                Views.level.Update(clock / 1000);
+                Views.BeforeDraw(cam);
+                parts.Screen.Render(Views.scene, cam, new PostParams(), dt);
+                drawing = parts.Screen.Settled || loadedFor > LoadMost;
+                return true;
+            }
+            if (Views.Gently && Views.Everybody && parts.Screen.Settled || loadedFor > LoadMost)
+            {
+                Loaded();
+                return false;
+            }
+            Views.Gently = true;
+            return false;
+        }
+        void Loaded()
+        {
+            Views.Finish();
+            (loading, drawing, loadedFor, Views.Gently, parts.Screen.Share) = (false, false, 0, false, 0);
+            card.Again();
+            Play.DisplayAgain();
         }
 
         /// Co-op hosted on this computer.

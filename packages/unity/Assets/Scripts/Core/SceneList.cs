@@ -57,6 +57,11 @@ namespace PaidLeave.Core
         /// The list, and how much of it counts.
         public float[] numbers = new float[1 << 14];
         public int length;
+        /// How long (ms) handing over new things may take in one picture; 0: until it is done. Only for when nobody sees it: what is not there
+        /// yet is left out. `whole`: nothing was left out of the last picture.
+        public double share;
+        public bool whole { get; private set; } = true;
+        readonly System.Diagnostics.Stopwatch given = new System.Diagnostics.Stopwatch();
 
         readonly ISceneHost host;
         int ids, keptN, turn, revs, room;
@@ -435,6 +440,20 @@ namespace PaidLeave.Core
         void Item(Mesh o, Thing t, Material m, int part, int kind)
         {
             if (!Shows(m)) return;
+            // Only the time for new things counts: on a slow computer all the rest must not use it up.
+            var fresh = share > 0 && (m.drawer == null || o.geometry.drawer == null);
+            if (fresh && given.Elapsed.TotalMilliseconds > share)
+            {
+                whole = false;
+                if (quiet != null) quiet.waiting = true;
+                return;
+            }
+            if (fresh) given.Start();
+            Hand(o, t, m, part, kind);
+            if (fresh) given.Stop();
+        }
+        void Hand(Mesh o, Thing t, Material m, int part, int kind)
+        {
             var id = Paint(m);
             if (id == 0) return;
             if (o is Flock flock) { Herd(flock, t, id); return; }
@@ -592,6 +611,8 @@ namespace PaidLeave.Core
         public int Collect(PerspectiveCamera eye)
         {
             turn++;
+            whole = true;
+            given.Reset();
             if (turn % Often == 0 || more) Clear();
             room = Room;
             length = 0;

@@ -52,7 +52,13 @@ namespace PaidLeave
             Views.Unseen.DrawnFrom(from);
             scene.Collect(from);
             nums = scene.numbers;
-            foreach (var s in sheets.Values) s.Turn(waitForPictures);
+            painting = false;
+            var sheeted = Stopwatch.GetTimestamp();
+            foreach (var s in sheets.Values)
+                // Every one that is done goes to the graphics card: not all of a town's in one picture.
+                if (Share > 0 && Spent(sheeted) > Share) { painting = true; break; }
+                // A sign that blinks is never done.
+                else painting |= s.Turn(waitForPictures) && !s.Shown;
 
             var e = from.matrixWorld.elements;
             Vector3 Column(int c) => new(-(float)e[c * 4], (float)e[c * 4 + 1], (float)e[c * 4 + 2]);
@@ -72,6 +78,12 @@ namespace PaidLeave
             }
             listed += (Stopwatch.GetTimestamp() - began) * 1000d / Stopwatch.Frequency;
         }
+
+        static double Spent(long since) => (Stopwatch.GetTimestamp() - since) * 1000d / Stopwatch.Frequency;
+        bool painting;
+        /// `SceneList.share`, and whether everything there is to see is there.
+        public double Share { get => scene?.share ?? 0; set => (scene ??= new SceneList(this)).share = value; }
+        public bool Settled => scene != null && scene.whole && !painting;
 
         void ISceneHost.Shape(int id, int kind, float[] at, float[] n, float[] uv, float[] c, int cSize, int[] index, float[] bone, float[] weight, float[] rest) =>
             Make(id, kind, at, n, uv, c, cSize, index, bone, weight, rest);

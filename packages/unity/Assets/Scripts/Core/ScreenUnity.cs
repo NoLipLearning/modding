@@ -28,6 +28,9 @@ namespace PaidLeave.Core
             pass = new BodycamPass(1280, 720, () => now * 1000, TimeOfDay.RenderTime);
         }
 
+        public double Share { set => stage.Share = value; }
+        public bool Settled => Blind || stage.Settled;
+
         /// Another call: the sensor starts over (`resetExposure`).
         public void ResetExposure() => LensFeature.Fresh = true;
 

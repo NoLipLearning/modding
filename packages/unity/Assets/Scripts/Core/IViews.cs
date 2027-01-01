@@ -21,6 +21,8 @@ namespace PaidLeave.Core
         void SetLevel(Level level);
         /// A shift modifier's night colours (null: the usual ones), and the time of day the town is drawn at (null: the level's own).
         void SetLook(NightLook look, string time = null, bool ownClock = false);
+        /// Both at once, for a call or shift that begins.
+        void SetPlace(NightLook look, string time, bool ownClock, Level level);
 
         // ---- Who is in the call ----
 
