@@ -12,6 +12,8 @@ namespace PaidLeave
     public sealed class FlecksUnity : IDisposable
     {
         readonly Flecks flecks = new();
+        /// What is drawn here, for blood and wounds without TypeScript between (`flecks` of People/Wounds/Gore.cs). One of the two fills it, never both.
+        public Flecks Flecks => flecks;
         readonly Mesh pieces, air;
         readonly Material solid, cloud;
         static readonly Bounds Anywhere = new(Vector3.zero, Vector3.one * 2000);

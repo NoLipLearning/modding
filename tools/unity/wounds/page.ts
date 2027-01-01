@@ -39,7 +39,11 @@ g.start = (json: string): void => {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(m.at), 3));
     if (m.corners) geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(m.corners), 3));
-    const mat = new THREE.MeshToonMaterial({ color: m.color, vertexColors: !!m.corners, transparent: !!m.see });
+    const mat = new THREE.MeshToonMaterial({
+      color: m.color,
+      vertexColors: !!m.corners,
+      transparent: !!m.see,
+    });
     const mesh = m.copies ? new THREE.InstancedMesh(geo, mat, m.copies.length) : new THREE.Mesh(geo, mat);
     if (m.copies)
       (m.copies as Any[]).forEach((c, i) => {
@@ -82,7 +86,8 @@ g.start = (json: string): void => {
           : { enter: from.clone().addScaledVector(d, 0.1), exit: from.clone().addScaledVector(d, 0.4) },
       carve: (n: string, at: THREE.Vector3, r: number, seed: number, later: boolean) =>
         say('carve', n, n4(at.x, at.y, at.z, r), seed >>> 0, !!later),
-      pierce: (at: Any, d: Any, a: number, b: number) => say('pierce', n4(at.x, at.y, at.z, d.x, d.y, d.z, a, b)),
+      pierce: (at: Any, d: Any, a: number, b: number) =>
+        say('pierce', n4(at.x, at.y, at.z, d.x, d.y, d.z, a, b)),
       shotHand: (s: string, at: THREE.Vector3, d: THREE.Vector3) =>
         say('hand', s, n4(at.x, at.y, at.z, d.x, d.y, d.z)),
       colorAt: (n: string) => (n === 'neck' ? 0x123456 : undefined),
@@ -143,5 +148,11 @@ g.picture = (): string => {
     for (const c of o.children) walk(c);
   };
   scene.children.forEach(walk);
-  return JSON.stringify({ things, told: told.splice(0), lens: [...gore.lens], count: gore.count(), aiding: gore.aiding() });
+  return JSON.stringify({
+    things,
+    told: told.splice(0),
+    lens: [...gore.lens],
+    count: gore.count(),
+    aiding: gore.aiding(),
+  });
 };
