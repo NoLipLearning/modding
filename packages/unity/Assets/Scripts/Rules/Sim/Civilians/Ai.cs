@@ -57,6 +57,7 @@ namespace PaidLeave.Sim
             return (world.incident.civilians ?? new List<CivilianDef>()).FindAll(
                 def => (!Js.Truthy(def.twist)
                 || world.twists.Contains(def.twist))
+                && !Mobs.Is(def.id)
                 && WalksOn(world, def)
             ).ConvertAll(def => Place(world, def, taken, RollBehavior(world, def)));
         }
@@ -194,6 +195,11 @@ namespace PaidLeave.Sim
         public static void CivUp(World world, Civilian c)
         {
             c.fighter = null;
+            if (c.mob != null)
+            {
+                Mobs.GotUp(world, c);
+                return;
+            }
             if (DriverPile.InPile(world, c) != null)
             {
                 // Only bowled over in the pile: straight back into it, fish in hand.
@@ -275,7 +281,7 @@ namespace PaidLeave.Sim
             foreach (var c in world.civilians.Each())
             {
                 c.t += Types.DT;
-                if (c.state == "gone" || c.fighter != null) continue;
+                if (c.state == "gone" || c.fighter != null || c.mob != null) continue;
                 if (Ems.OnGurney(world, c.id))
                 {
                     c.stride = null;
@@ -503,7 +509,7 @@ namespace PaidLeave.Sim
         /// <summary>An order aimed at a civilian. Reluctant people need telling more than once.</summary>
         public static void CivilianOrder(World world, Civilian c, string id)
         {
-            if (!CivActive(c)) return;
+            if (!CivActive(c) || c.mob != null && Mobs.Order(world, c, id)) return;
             var n = c.told[id] = (c.told[id] ?? 0) + 1;
             var ok = n.Value >= NEEDS[c.behavior].Value || c.scared && c.behavior != "refuse";
             var o = world.officer;
@@ -613,7 +619,7 @@ namespace PaidLeave.Sim
                     zone = zone,
                     blow = blow,
                     dead = dead,
-                    up = world.horde == null
+                    up = !Protest.StaysDown(world)
                     && Bleed.GetsUp(world, c.id, zone, weapon, dead, blow),
                 }
             );

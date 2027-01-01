@@ -154,6 +154,8 @@ namespace PaidLeave.People
         // Who gets redrawn this picture: people close by every time, the rest take turns, less often the further off.
         static readonly Vector3 eye = new Vector3(), ahead = new Vector3(0, 0, -1);
         static int drawn;
+        /// More faces close by than may be drawn in one picture: then only those right before the lens are new in every one.
+        static bool crowded;
         const int PerPicture = 7;
         /// For checks: how many faces have been drawn so far.
         public static int FacesDrawn { get; private set; }
@@ -163,6 +165,7 @@ namespace PaidLeave.People
             Motion?.Begin(seed, (int)Math.Floor(t * 30 + 1e-6));
             eye.Copy(from);
             ahead.Copy(towards);
+            crowded = drawn > PerPicture;
             drawn = 0;
             BodyLight.Set();
         }
@@ -179,7 +182,7 @@ namespace PaidLeave.People
         public static double DrawEvery(double distance, bool inFront)
         {
             if (!inFront && distance > 2) return 0.5;
-            return distance < 5 ? 0 : distance < 10 ? 1.0 / 30 : distance < 20 ? 1.0 / 12 : distance < 40 ? 0.25 : 1;
+            return distance < (crowded ? 1.8 : 5) ? 0 : distance < 10 ? 1.0 / 30 : distance < 20 ? 1.0 / 12 : distance < 40 ? 0.25 : 1;
         }
 
         /// The widest hole one handgun round leaves, going in or coming out, in the head's own units.
@@ -401,7 +404,7 @@ namespace PaidLeave.People
             var every = DrawEvery(far, _far.Dot(ahead) > -0.5);
             var late = t - due;
             // Somebody who has waited long enough goes first, however many have been drawn already.
-            if (pic == null || due == 0 || (late >= 0 && (far < 5 || drawn < PerPicture || late > 0.25)))
+            if (pic == null || due == 0 || (late >= 0 && (far < (crowded ? 1.8 : 5) || drawn < PerPicture || late > 0.25)))
             {
                 Paint(t, a);
                 due = t + every;

@@ -68,7 +68,7 @@ namespace PaidLeave.Replay
         public VideoCall Open(Recording r)
         {
             var film = Film(r);
-            var incident = book.IncidentOf(r.incidentId);
+            var incident = Sim.Mobs.Filmed(book.IncidentOf(r.incidentId), (r.civilians ?? new List<Recording.Person>()).ConvertAll(c => (c.id, c.name)));
             var place = book.LevelOf(r.levelId);
             // A site made on the spot (an on-view stop) comes with the recording.
             var site = film.site ?? (string.IsNullOrEmpty(r.siteId) ? null : place.sites?.Find(s => s.id == r.siteId));

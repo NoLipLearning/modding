@@ -105,6 +105,8 @@ namespace PaidLeave.Core
             sound = SoundUnity.On(eye.gameObject, folder != null);
             if (alone) AudioListener.volume = 0;
             var tapes = Eye.Tapes = new Tapes(sound.Mixer, Temp("films"));
+            // --crowds: more people in the streets and round the calls (Rules/Sim/Gather.cs).
+            Sim.Gather.On = args.Contains("--crowds");
             // --old-bodies: falls as the rules' own physics has them.
             if (!args.Contains("--old-bodies")) limp = new LimpPhysics(new Limp());
 

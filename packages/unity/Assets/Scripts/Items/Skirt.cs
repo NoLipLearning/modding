@@ -255,6 +255,7 @@ namespace PaidLeave.Items
         static bool As(double[] lay, ref int k, Quaternion q, double near) => As(lay, ref k, q.x, near) & As(lay, ref k, q.y, near) & As(lay, ref k, q.z, near) & As(lay, ref k, q.w, near);
         static void Keep(double[] lay, ref int k, Quaternion q) { lay[k++] = q.x; lay[k++] = q.y; lay[k++] = q.z; lay[k++] = q.w; }
 
+        /// `near`: a smaller move than this leaves the cloth as it lies.
         /// Lays the skirt over the legs. Each spot goes with the thigh beside it, and below the knee with the shin; the
         /// cloth between them is stretched from one leg to the other, as over a lap. Nothing of it ends up inside a leg.
         /// `near`: a smaller move than this leaves the cloth as it lies.

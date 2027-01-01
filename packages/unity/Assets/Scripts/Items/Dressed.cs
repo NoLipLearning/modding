@@ -75,6 +75,10 @@ namespace PaidLeave.Items
                 case "head": return bones.brow;
                 case "hips": return bones.hips;
                 case "handL": return bones.L.hand;
+                case "armL": return bones.L.sh;
+                case "armR": return bones.R.sh;
+                case "foreL": return bones.L.el;
+                case "foreR": return bones.R.el;
                 case "thighL": return bones.LL.hip;
                 case "thighR": return bones.RL.hip;
                 case "footL": case "shinL": return bones.LL.knee;
@@ -88,6 +92,13 @@ namespace PaidLeave.Items
         {
             var leg = on == "thighL" ? "hipL" : on == "thighR" ? "hipR" : on == "shinL" ? "kneeL" : on == "shinR" ? "kneeR" : null;
             if (leg != null) return new BodyFit { depth = p => depth(leg, p) };
+            if (on == "head")
+            {
+                // (Hair and all; the head's own group is as big as their hat.)
+                double wide = bones.head.scale.x * bones.brow.scale.x, tall = bones.head.scale.y * bones.brow.scale.y, deep = bones.head.scale.z * bones.brow.scale.z;
+                var skull = new Vector3();
+                return new BodyFit { depth = p => depth("neck", skull.Set(p.x * wide, p.y * tall, p.z * deep)) };
+            }
             double up;
             if (on == "spine") up = 0;
             else if (on == "hips") up = Rig.SpineY;
@@ -287,6 +298,10 @@ namespace PaidLeave.Items
         /// Somebody else has already made room for the bag (`Poser`): how its carrier stands to it, for the way it swings. Null: nobody carries one.
         public void CarriedBy(Vector3 forward, Vector3 away) => bag.carrier = forward == null ? null : new Carrier { forward = forward, away = away };
 
+        /// How much a leg may move before the cloth over it is laid anew: more for somebody far away.
+        public double Loose = 0.004;
+        bool tucked;
+
         /// Once a picture, after the pose. `busy`: the left hand has something else to do (they fall, or drive). `floor`: how high the ground is at x, z.
         /// Back: the left hand has hold of what the right one holds.
         public bool Update(double t, bool busy, Func<double, double, double> floor)
@@ -310,11 +325,22 @@ namespace PaidLeave.Items
         void Drape()
         {
             waited = 0;
-            if (wear.flap != null) Apron.DrapeFlap(wear.flap, bones.legs);
-            if (wear.skirts != null) foreach (var m in wear.skirts) Skirt.DrapeSkirt(m, bones.legs);
+            // In a blow-up suit anything hanging over the legs is tucked up: a lifted knee would push it out through the front.
+            bool was = tucked;
+            tucked = carry.Suited;
+            if (wear.flap != null)
+            {
+                if (was || tucked) wear.flap.visible = !tucked;
+                if (!tucked) Apron.DrapeFlap(wear.flap, bones.legs, Loose / 2);
+            }
+            if (wear.skirts != null) foreach (var m in wear.skirts)
+            {
+                if (was || tucked) m.visible = !tucked;
+                if (!tucked) Skirt.DrapeSkirt(m, bones.legs, Loose);
+            }
             // Put on over the rest later (a gown).
             foreach (var g in carry.Worn)
-                if (g.parent == bones.hips && g.children.Count != 0 && g.children[0].name == Skirt.LAID) Skirt.DrapeSkirt((Mesh)g.children[0], bones.legs);
+                if (g.parent == bones.hips && g.children.Count != 0 && g.children[0].name == Skirt.LAID) Skirt.DrapeSkirt((Mesh)g.children[0], bones.legs, Loose);
         }
 
         static void Fly(Flying f, double t, Func<double, double, double> floor)

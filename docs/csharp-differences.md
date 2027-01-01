@@ -85,3 +85,7 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **Title screen**: one card at a time. **Credits** name what this game is built with.
 - **The car's computer** stands above the "F8 Bug?" button, and the horde's line goes under a radio message instead of over it.
 - **The horde** offers no lines to say to the man of the bar fight, and the note of a town secret goes under the horde's own line.
+
+## New in the C# game
+
+- **Big crowds** (`Rules/Sim/Mobs.cs`): up to 100 more people at a call that asks for them with `WorldOpts.mobs`. With `--crowds` (off by default) people gather round 34 calls and friends walk the streets in groups (`Rules/Sim/Gather.cs`), and the horde has twice as many rioters, with as few as before swinging at once. Real Calls stay as they are. People further away have a simpler body and are posed less often (`Core/Glances.cs`, `People/Bodies/Rough.cs`), which changes nothing in the rules. See it: `--csharp --crowds --call=look:park-streaker`, `look:street`, `horde`, or `crowd:60`. Check: `dotnet run -c Release -- crowd` (also `crowd calls 0/4` and `crowd film`) in `tools/unity/playcs`.

@@ -17,6 +17,7 @@
 - `Shared/TimeOfDay.cs`, `Sim/World.cs`, `Shared/Schemas.cs`: which calls get the sky of their hour.
 - `Sim/Commands.cs`: a ticket without a reason (`Filled`).
 - `Sim/Horde.cs`: the bar fight's radio call isn't given.
+- Big crowds (`Sim/Mobs.cs`, all new): one line each in `World.cs`, `Snapshot.cs`, `Player.cs`, `PersonalSpace.cs` and `Civilians/Ai.cs`, and the field `mobs` or `mob` copied in `Plumbing/Sim.Types.cs` and `Plumbing/Shared.Schemas.cs`. `Raycast.cs`: whether a shot passes somebody of a crowd is worked out bone by bone only within 2 m of them, not 5. `Gather.cs` (new) says who comes to which call; `Shift.cs`, `World.cs` and `Horde.cs` ask it only with `crowds` in the options. Without them a call goes as before.
 - `Sim/Modifiers.cs`: takes a list of words too (a co-op shift hosted with mutators on crashed).
 - `Sim/Interactions.cs`, `Sim/Mission.cs`: no Code 4 and no camera switched off between two calls (the same in TypeScript).
 - `Sim/Recorder.cs`: the recording has the clock the player saw, in a shift too (the same in TypeScript).

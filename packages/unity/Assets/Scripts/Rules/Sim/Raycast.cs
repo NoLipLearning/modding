@@ -556,7 +556,8 @@ namespace PaidLeave.Sim
             {
                 if (c.state == "gone") continue;
                 var limp = Bodies.BodyOf(world, c.id);
-                if (limp == null && GoesPast(c.pos, origin, rd, best?.dist ?? maxDist)) continue;
+                // In a crowd (Mobs.cs, Protest.cs) that leaves too many: standing up, an ordinary body ends well within two metres.
+                if (limp == null && GoesPast(c.pos, origin, rd, best?.dist ?? maxDist, !big && (c.mob != null || c.suit is { size: < 1.2 }) ? 2 : 5)) continue;
                 List<HitVolume> volumes = null;
                 Skeleton skel;
                 if (still != null && still.TryGetValue(c, out var had)) (skel, volumes) = had;

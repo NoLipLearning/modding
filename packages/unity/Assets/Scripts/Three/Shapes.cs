@@ -83,6 +83,8 @@ namespace PaidLeave.Three
         public readonly int id = System.Threading.Interlocked.Increment(ref made);
         public string name = "";
         internal object drawer;
+        /// Drawn in place of this one, for somebody far away; everything else still asks this one.
+        public BufferGeometry instead;
         public Index index;
         public Attributes attributes = new Attributes();
         public List<Part> groups = new List<Part>();

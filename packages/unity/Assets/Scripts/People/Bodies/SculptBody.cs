@@ -39,6 +39,8 @@ namespace PaidLeave.People
             public Built built;
             public Mesh mesh;
             public BufferGeometry whole;
+            /// With fewer corners, and the colours it was made with.
+            public readonly (BufferGeometry shape, BufferAttribute colour, int version)[] rough = new (BufferGeometry, BufferAttribute, int)[Rough.Cells.Length];
             public Wounded dug;
             public Wound wound;
             /// Where this part was wounded and when: the stain spreads from each.
@@ -753,7 +755,44 @@ namespace PaidLeave.People
             picture.Dispose();
             material.Dispose();
             legMaterial.Dispose();
-            foreach (var p in parts) p?.dots?.material.Dispose();
+            foreach (var p in parts)
+            {
+                p?.dots?.material.Dispose();
+                if (p != null) foreach (var r in p.rough) r.shape?.Dispose();
+            }
+        }
+
+        bool covered;
+        /// Inside something closed from the neck to the wrists and the shoes: nobody sees what is under it, so it isn't drawn.
+        public void Cover(bool on)
+        {
+            if (on == covered && !on) return;
+            covered = on;
+            for (var i = 0; i < parts.Length; i++)
+                if (parts[i] is { } p && (Place)i is not (Place.Neck or Place.HandL or Place.HandR or Place.ElbowL or Place.ElbowR)) p.mesh.visible = !on;
+        }
+
+        /// How roughly the whole parts are drawn: 0 as they are, 1 and 2 for further and further away. False: some are still to be made (`made` says
+        /// how many may be made now), and are drawn finer until then. A part with a hole in it stays as it is.
+        public bool SetRough(int level, ref int made)
+        {
+            var all = true;
+            foreach (var p in parts)
+            {
+                if (p == null || !p.mesh.visible) continue;
+                if (level == 0) { p.whole.instead = null; continue; }
+                var had = p.rough[level - 1];
+                var colour = p.whole.GetAttribute("color");
+                if (had.shape == null || had.colour != colour || had.version != colour.version)
+                {
+                    if (made <= 0) { all = false; continue; }
+                    made -= Rough.Has(p.built, level - 1) ? 1 : 8;
+                    had.shape?.Dispose();
+                    p.rough[level - 1] = had = (Rough.Of(p.built, level - 1).Worn(p.whole), colour, colour.version);
+                }
+                p.whole.instead = had.shape;
+            }
+            return all;
         }
     }
 }

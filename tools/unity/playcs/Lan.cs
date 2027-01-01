@@ -145,6 +145,13 @@ static class LanCheck
         Until(() => false, 8);
         want(Resyncs() == 0 && Errors() == "", $"{a.Coop.World?.T:0.0} s of it, both the same: {Resyncs()} times not {Errors()}");
 
+        a.Coop.Stop();
+        Until(() => all.All(p => p.Coop.Status != CoopStatus.Playing), 5);
+        a.Coop.Start(Json.Object(("incidentId", "traffic-stop"), ("seed", 5), ("driverMode", "comply"), ("horde", true), ("protest", true)));
+        want(Until(() => all.All(p => p.Coop.Status == CoopStatus.Playing), 15), $"a march in suits together {Errors()}");
+        Until(() => false, 8);
+        want(Resyncs() == 0 && Errors() == "", $"{a.Coop.World?.T:0.0} s of it, both the same: {Resyncs()} times not {Errors()}");
+
         // Rubbish, and a web page from somewhere else.
         string Says(string text)
         {
