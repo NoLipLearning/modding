@@ -67,7 +67,7 @@ namespace PaidLeave.Items
         public static BufferGeometry Crown() =>
             Shared("crown", () =>
             {
-                var g = new SphereGeometry(1, 20, 9, 0, Math.PI * 2, 0, Math.PI / 2);
+                var g = new SphereGeometry(1, 36, 14, 0, Math.PI * 2, 0, Math.PI / 2);
                 var p = g.attributes["position"];
                 for (var i = 0; i < p.count; i++)
                 {
@@ -335,16 +335,17 @@ namespace PaidLeave.Items
             {
                 case "cap":
                     Cap(color, 0.01);
-                    BrimOf(HatLine.EDGE_Y + 0.014).scale.Set(w * 1.06, w * 0.9, d * 1.12);
+                    // High enough that its root is inside the crown: lower, hair showed in the gap.
+                    BrimOf(HatLine.EDGE_Y + 0.026).scale.Set(w * 1.06, w * 0.9, d * 1.12);
                     add(Crown(), color, g, 0, top + 0.012, back).scale.SetScalar(0.011);
                     break;
                 case "visor":
                     Band(color, 0.02, HatLine.EDGE_Y + 0.012, 0.036);
-                    BrimOf(HatLine.EDGE_Y + 0.012).scale.Set(w * 1.12, w * 0.94, d * 1.18);
+                    BrimOf(HatLine.EDGE_Y + 0.02).scale.Set(w * 1.12, w * 0.94, d * 1.18);
                     break;
                 case "beanie":
-                    Cap(color, 0.012);
-                    Band(color, 0.019, HatLine.EDGE_Y + 0.01, 0.042);
+                    Cap(color, 0.016);
+                    Band(color, 0.028, HatLine.EDGE_Y + 0.01, 0.042);
                     break;
                 case "hardhat":
                 {
@@ -368,7 +369,7 @@ namespace PaidLeave.Items
                         rib.scale.Set(0.016, hi + 0.045, (Math.Abs(a) > 0 ? (w + d) / 2 : d) + 0.032);
                         rib.rotation.y = a;
                     }
-                    Band(trim, 0.041, HatLine.EDGE_Y + 0.016, 0.028);
+                    Band(trim, 0.041, HatLine.EDGE_Y + 0.008, 0.046);
                     var brim = add(Cyl(1, 1, 1, 24), shell, g, 0, HatLine.EDGE_Y - 0.004, back - 0.028);
                     brim.scale.Set(w + 0.062, 0.012, d + 0.1);
                     brim.rotation.x = -0.07;
