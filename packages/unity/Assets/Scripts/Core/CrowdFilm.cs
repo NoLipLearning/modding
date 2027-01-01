@@ -1,4 +1,5 @@
 using PaidLeave.Sim;
+using Vec3 = PaidLeave.Sim.Vec3;
 using Json = PaidLeave.Front.Json;
 
 namespace PaidLeave.Core
@@ -10,6 +11,24 @@ namespace PaidLeave.Core
     {
         /// In the street before the bar, where the officers arrive.
         public static Json Plans(int n) => Json.Parse("[{\"id\":\"film\",\"n\":" + n + ",\"at\":{\"x\":-10.5,\"z\":-42},\"r\":9,\"mood\":\"protest\"}]");
+
+        /// From behind and above the officer, who stands still: the suspect and everybody round him.
+        public static void Above(Play play)
+        {
+            var (o, d) = (play.World.officer, play.World.driver);
+            Vec3 a = new Vec3(o.pos), b = new Vec3(d.pos);
+            double x = b.x - a.x, z = b.z - a.z, far = System.Math.Max(0.1, System.Math.Sqrt(x * x + z * z));
+            (x, z) = (x / far, z / far);
+            play.Outside = f => (new Vec3 { x = a.x - x * 15, y = a.y + 11, z = a.z - z * 15 }, new Vec3 { x = (a.x + b.x) / 2, y = a.y + 0.5, z = (a.z + b.z) / 2 }, 62);
+            play.TestInput = i => (i.yaw, i.pitch) = (o.yaw, 0);
+        }
+
+        /// Along Main Street.
+        public static void Street(Play play)
+        {
+            // Main Street, the sidewalk before the shops.
+            play.Outside = f => (new Vec3 { x = 0, y = 5, z = -72 }, new Vec3 { x = 0, y = 0, z = -40 }, 62);
+        }
 
         public static void Begin(Play play, bool side = false)
         {

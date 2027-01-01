@@ -451,6 +451,18 @@ namespace PaidLeave.Core
             var crowd = call.StartsWith("crowd:") ? int.Parse(call.Split(':')[1]) : -1;
             var beside = call.EndsWith(":side");
             if (crowd >= 0) call = "bar-fight";
+            // "look:park-streaker": a call from above, with everybody who came to look (Rules/Sim/Gather.cs). "look:street": the town as a shift begins.
+            var above = call.StartsWith("look:");
+            if (above) call = call.Substring(5);
+            if (call == "street")
+            {
+                Desk.StartShift(Json.Object(("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll), ("time", "day")));
+                Desk.Mode = "play";
+                untidy = true;
+                Sounds.Scene("world");
+                CrowdFilm.Street(Play);
+                return;
+            }
             var what = Json.Object(("mission", horde ? "bar-fight" : call), ("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll));
             if (horde) (what["horde"], what["driverMode"]) = (true, "comply");
             if (crowd >= 0) what["driverMode"] = "comply";
@@ -459,6 +471,11 @@ namespace PaidLeave.Core
             Desk.Mode = "play";
             untidy = true;
             Sounds.Scene("world");
+            if (above)
+            {
+                CrowdFilm.Above(Play);
+                return;
+            }
             if (crowd >= 0)
             {
                 CrowdFilm.Begin(Play, beside);

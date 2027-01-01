@@ -33,12 +33,70 @@ static partial class Program
         return i;
     }
 
-    static int Crowds(PaidLeave.Replay.CallBook book, string only)
+    /// "crowd calls 0/4": every call that gets a crowd, a quarter of them: who is there and where, and the chaos bot plays two minutes of it.
+    static int CrowdCalls(PaidLeave.Replay.CallBook book, string part)
     {
+        var bad = 0;
+        var (k, of) = (int.Parse(part.Split('/')[0]), int.Parse(part.Split('/')[1]));
+        foreach (var id in Gather.Calls.Where((_, i) => i % of == k))
+        {
+            var incident = book.Incident(id);
+            if (incident == null) { bad++; Console.WriteLine($"BAD  there is no call {id}"); continue; }
+            var level = book.Level(incident.level ?? "neighborhood");
+            if (incident.level == null && WorldRules.MatchingSites(level, incident).Count == 0) { Console.WriteLine($"     {id}: no place for it on the map"); continue; }
+            World Make(double seed, bool crowds) => WorldRules.CreateWorld(level, incident, new WorldOpts { seed = seed, driverMode = "random", twists = "random", crowds = crowds ? true : (bool?)null });
+            var w = Make(7, true);
+            var mobs = w.civilians.Where(c => c.mob != null).ToList();
+            var asked = Mobs.Of(w.opts)?.Sum(p => p.n) ?? 0;
+            var road = mobs.Count(c => Gather.OnRoad(w.level, c.pos));
+            var near = mobs.Count == 0 ? 0 : mobs.Min(c => Math.Sqrt(Math.Pow(c.pos.x - w.driver.pos.x, 2) + Math.Pow(c.pos.z - w.driver.pos.z, 2)));
+            var inside = mobs.Count(c => SharedInterior.RoomAt(w.level, c.pos.x, c.pos.z) != null);
+            // The same bot on both: whatever goes wrong only with the crowd is the crowd's doing.
+            string Play(bool crowds)
+            {
+                var world = Make(7, crowds);
+                var bot = Chaos.ChaosBot(7);
+                var said = new SortedSet<string>();
+                for (var t = 0; t < 30 * 60 && !WorldRules.IsFinished(world); t++)
+                {
+                    WorldRules.Step(world, bot(world, 0));
+                    if (t % 30 == 0) foreach (var s in Chaos.Sanity(world)) said.Add(s[0]);
+                }
+                return string.Join(", ", said);
+            }
+            string Try(bool crowds) { try { return Play(crowds); } catch (Exception e) { return e.GetType().Name + " " + e.Message + e.StackTrace.Split('\n')[0]; } }
+            var (with, without) = (Try(true), Try(false));
+            var ok = mobs.Count >= asked * 0.7 && asked > 0 && road == 0 && with == without;
+            if (!ok) bad++;
+            if (Environment.GetEnvironmentVariable("WHERE") != null) Console.WriteLine($"{id} officer {w.officer.pos.x:0},{w.officer.pos.z:0} suspect {w.driver.pos.x:0},{w.driver.pos.z:0} " + string.Join(" ", Mobs.Of(w.opts).Select(p => $"{p.at.x:0},{p.at.z:0}")));
+            Console.WriteLine($"{(ok ? "ok  " : "BAD ")} {id}: {mobs.Count} of {asked}, {inside} inside, {road} on the road, nearest {near:0.0} m, in {string.Join(" ", Mobs.Of(w.opts)?.Select(p => p.id + " " + p.n) ?? new string[0])}{(with != without ? $"; with: {with}; without: {without}" : "")}");
+        }
+        return bad > 0 ? 1 : 0;
+    }
+
+    static int Crowds(PaidLeave.Replay.CallBook book, string only, string part = "0/1")
+    {
+        if (only == "calls") return CrowdCalls(book, part);
         if (only == "where") { foreach (var seed in new[] { 7.0, 12 }) { var o = Crowd(book, 0, seed).officer; Console.WriteLine($"{o.pos.x:0.0} {o.pos.y:0.0} {o.pos.z:0.0} yaw {o.yaw:0.00}"); } return 0; }
         var bad = 0;
         void Check(bool ok, string what) { if (!ok) bad++; Console.WriteLine($"{(ok ? "ok  " : "BAD ")} {what}"); }
 
+        if (only == "film")
+        {
+            // The recording for the incident video: everybody of the crowd is in it, and what it weighs.
+            foreach (var n in new[] { 0, 60 })
+            {
+                var w = Crowd(book, n);
+                var before = GC.GetTotalMemory(true);
+                for (var k = 0; k < 1800; k++) WorldRules.Step(w, CrowdInput(w, k < 900));
+                var weighs = (GC.GetTotalMemory(true) - before) / 1048576.0;
+                var r = Recorder.ToRecording(w);
+                var seen = Mobs.Filmed(book.IncidentOf(r.incidentId), r.civilians.ConvertAll(c => (c.id, c.name))).civilians;
+                Check(seen.Count(c => Mobs.Is(c.id)) == w.civilians.Count(c => c.mob != null) && r.frames[^1].civilians.Count == r.civilians.Count, $"a video has the whole crowd in it ({r.civilians.Count} of {w.civilians.Count}); a minute of it weighs {weighs:0} MB");
+                GC.KeepAlive(w);
+            }
+            return bad > 0 ? 1 : 0;
+        }
         if (only != "check") foreach (var quiet in new[] { true, false })
             foreach (var n in new[] { 0, 0, 20, 40, 60, 100 })
             {

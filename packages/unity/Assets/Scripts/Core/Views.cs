@@ -1333,6 +1333,12 @@ namespace PaidLeave.Core
             }
             n = walkers.Count;
             for (var i = 0; i < n; i++)
+                if (!glances.Waits(walkers[i], f.walkers[i], i, f, camera, late ??= PlaceWalker)) PlaceWalker(i, f, glances.Gap(walkers[i], gap));
+        }
+        Action<int, TypesFrame, double> late;
+
+        void PlaceWalker(int i, TypesFrame f, double gap)
+        {
             {
                 var w = f.walkers[i];
                 var h = walkers[i];

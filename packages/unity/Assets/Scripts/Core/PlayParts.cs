@@ -174,6 +174,7 @@ namespace PaidLeave.Core
         void SetHandLook(HandLook look);
         /// Bodycam-off sequence: gun lowers, the gloved left hand reaches for the camera. After `Set`, like all below.
         void CamOff(double lower, double reach, double press);
+        void NoHands();
         /// The big hook, `u` seconds after its wind-up started (negative = none).
         void Punch(double u, string hand);
         /// Both hands shove forward, `u` seconds after the shove (negative = none).

@@ -274,6 +274,8 @@ static partial class Program
             Want(faults == 0, $"{faults} faults in all");
             return faults;
         }
+        // CROWDS=1: as `--crowds`.
+        PaidLeave.Sim.Gather.On = Environment.GetEnvironmentVariable("CROWDS") != null;
         // ALONE=speed: what a picture costs in two calls, in time and in new memory (what Unity has to sweep up again).
         if (Environment.GetEnvironmentVariable("ALONE") == "speed")
         {

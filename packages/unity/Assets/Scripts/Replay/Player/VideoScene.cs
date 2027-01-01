@@ -72,7 +72,7 @@ namespace PaidLeave.Replay
         {
             street?.ShowAll();
             street = null;
-            incident = book.IncidentOf(r.incidentId);
+            incident = Sim.Mobs.Filmed(book.IncidentOf(r.incidentId), (r.civilians ?? new List<Recording.Person>()).ConvertAll(c => (c.id, c.name)));
             targets.Clear();
             if (incident.swarm?.targets is { } all) foreach (var x in all) targets.Add(new SwarmTarget { at = x.at, kind = x.kind });
             shown = (Sim.Level)call.level;

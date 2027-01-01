@@ -174,7 +174,6 @@ namespace PaidLeave.Sim
 
         public static World CreateWorld(Level level, IIncident incident, IWorldOpts opts)
         {
-            incident = Mobs.Incident(incident, Mobs.Of(opts));
             var equipment = opts.equipment ?? EquipmentRules.DEFAULT_EQUIPMENT;
             // The call's own pieces stand at the place it happens (see shared stage.ts).
             var site = opts.patrol == true
@@ -193,6 +192,9 @@ namespace PaidLeave.Sim
                 ? new Level(onSite) { env = incident.env }
                 : onSite;
             var at = new ParkedCarWorld { level = lv, site = site };
+            if (opts is WorldOpts { crowds: true, mobs: null } mine && opts.patrol != true)
+                mine.mobs = Gather.Plans(lv, incident, opts, RolePoint(at, incident.roles.officer?.start, "playerStart"), RolePoint(at, incident.roles.driver.seat, "driverSeat"));
+            incident = Mobs.Incident(incident, Mobs.Of(opts));
             // The walking grid for this call's level, built now while the call loads rather than the first
             // time someone walks somewhere (which stalled a frame mid-call).
             Nav.NavGrid(lv);

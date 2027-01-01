@@ -31,7 +31,8 @@ namespace PaidLeave.Core
 
         sealed class One
         {
-            public double t = double.NegativeInfinity, wall, far;
+            public double t = double.NegativeInfinity, wall, far, gap;
+            public string pose;
             public bool lay, phone;
             public int rank, i, rough;
             public bool settled;
@@ -62,7 +63,7 @@ namespace PaidLeave.Core
             var n = f.civilians?.Count ?? 0;
             for (var i = 0; i < n; i++)
             {
-                if (i >= defs.Count || !Mobs.Is(defs[i].id)) { if (i < all.Count) all[i] = null; continue; }
+                if (i >= defs.Count || !Mobs.Is(defs[i].id) && !(defs[i].id.Length > 1 && defs[i].id[0] == 'h' && char.IsDigit(defs[i].id[1]))) { if (i < all.Count) all[i] = null; continue; }
                 while (all.Count <= i) all.Add(null);
                 var s = all[i];
                 if (s == null)
@@ -91,6 +92,39 @@ namespace PaidLeave.Core
             s.settled = h.SetRough(level, ref making);
             if (s.who != h) making = 0;
         }
+
+        /// Passers-by, in the same way: simpler when far away, and then not posed anew in every picture. True: this one keeps the pose they have.
+        public bool Waits(IPerson h, FrameWalkers w, int i, TypesFrame f, PerspectiveCamera camera, Action<int, TypesFrame, double> pose)
+        {
+            if (!On) return false;
+            if (!passers.TryGetValue(h, out var s))
+            {
+                passers.Add(h, s = new One());
+                var mine = s;
+                s.late = () => { var gap = Math.Min(0.3, Math.Max(0, now.t - mine.t)); (mine.t, mine.wall) = (now.t, wall); if (now.walkers != null && mine.i < now.walkers.Count) pose(mine.i, now, gap); };
+            }
+            double dx = w.pos.x - camera.position.x, dz = w.pos.z - camera.position.z;
+            (s.far, s.i) = (dx * dx + dz * dz, i);
+            Roughen(h, s);
+            var plain = s.who == h && w.down != true && w.body == null && string.IsNullOrEmpty(w.who) && !s.lay && s.pose == w.pose;
+            (s.who, s.lay, s.pose) = (h, w.down == true || w.body != null, w.pose);
+            if (plain && f.t >= s.t)
+            {
+                var unseen = Unseen.Is(h.Bones.root, h.Bones.neck);
+                if (Math.Max(f.t - s.t, wall - s.wall) < (unseen ? UNSEEN : s.far > FAR * FAR ? LATER : s.far > 12 * 12 ? SOON : 0))
+                {
+                    h.Bones.root.position.Set(w.pos.x, PaidLeave.People.Hills.Y(w.pos.x, w.pos.z) + (w.ride ?? w.up ?? 0), w.pos.z);
+                    h.Bones.root.rotation.Set(0, w.yaw, 0);
+                    if (unseen) Unseen.LeaveOut(h.Bones.root, h.Bones.neck, s.late);
+                    return true;
+                }
+            }
+            (s.gap, s.t, s.wall) = (f.t - s.t, f.t, wall);
+            return false;
+        }
+        /// How long since this one was posed (s), for how far their legs have gone.
+        public double Gap(IPerson h, double gap) => On && passers.TryGetValue(h, out var s) && s.gap > gap && s.gap < 0.3 ? s.gap : gap;
+        readonly System.Runtime.CompilerServices.ConditionalWeakTable<IPerson, One> passers = new System.Runtime.CompilerServices.ConditionalWeakTable<IPerson, One>();
 
         void Done(One s)
         {
