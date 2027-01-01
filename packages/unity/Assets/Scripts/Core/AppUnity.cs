@@ -16,6 +16,7 @@ namespace PaidLeave.Core
     /// For a look without hands: `--csharp --film=<folder> [--call=traffic-stop] [--seed=12] [--seconds=30]` starts that call by itself,
     /// walks up to the driver, talks, and quits. `--speed=<file>` in place of `--film` does the same in the window, as fast as it can, and
     /// writes down how fast that was. `--quality=low|medium|high|ultra` picks the graphics, High without it: Auto takes the steady 33 ms of a film for a slow computer and steps down.
+    /// `--bot`: somebody who shoots, chases and throws nets instead of talking (Rough.cs).
     public sealed class AppUnity : IDisposable
     {
         readonly Store store;
@@ -128,7 +129,7 @@ namespace PaidLeave.Core
                 film.Into(folder, eye, sound);
             }
             var call = Arg("--call") ?? "traffic-stop";
-            app.Alone(call, int.TryParse(Arg("--seed"), out var s) ? s : 12, Arg("--quality") ?? "high");
+            app.Alone(call, int.TryParse(Arg("--seed"), out var s) ? s : 12, Arg("--quality") ?? "high", args.Contains("--bot"));
             until = double.TryParse(Arg("--seconds"), out var n) ? n : 30;
         }
 
@@ -219,9 +220,15 @@ namespace PaidLeave.Core
             const string made = "Mono";
 #endif
             if (waits.Count == 0) return "no pictures were timed: give it more --seconds\n";
+            // The worst moment of the run, which an average hides.
+            var seconds = new System.Collections.Generic.List<int>();
+            double into = 0;
+            foreach (var x in waits) { var k = (int)(into / 1000); while (seconds.Count <= k) seconds.Add(0); seconds[k]++; into += x; }
+            if (seconds.Count > 1) seconds.RemoveAt(seconds.Count - 1);
             return $"{made}, {SystemInfo.graphicsDeviceName}, {SystemInfo.graphicsDeviceType}, {Screen.width}x{Screen.height}, {app.Graphics.Key}\n"
                 + $"{waits.Count} pictures, {1000 / waits.Average():0} a second, {faults} bad\n"
                 + $"a whole picture: {Of(waits)}\nour C#: {Of(works)}\n"
+                + $"the slowest second: {seconds.Min()} pictures, {seconds.IndexOf(seconds.Min())} s after the first one counted; seconds under 60 pictures: {seconds.Count(x => x < 60)} of {seconds.Count}\n"
                 + $"start: {ready:0.0} s to make the game, {first:0.0} s from the double click to the first picture\n"
                 + $"made ready beside it: {Beforehand.Made} pieces in {Beforehand.Took:0.0} s{(Beforehand.Done ? "" : ", not done yet")}\n"
                 + $"memory: C# {GC.GetTotalMemory(false) / 1048576} MB, Unity {UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576} MB, swept {GC.CollectionCount(0) - swept} times\n"
