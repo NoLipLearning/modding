@@ -118,6 +118,7 @@ static partial class Program
         if (args.Length > 0 && args[0] == "cuffs") return Cuffs(book, content, args.Length > 1 ? args[1] : null);
         if (args.Length > 0 && args[0] == "chaos") return Chaos(book, content, args.Length > 1 ? args[1] : null);
         if (args.Length > 0 && args[0] == "wrists") return Wrists.Run();
+        if (args.Length > 0 && args[0] == "crash") return Crash(content, args.Skip(1).ToArray());
         if (args.Length > 0 && args[0] == "hands") return EverybodysHands(book, content, args.Length > 1 ? args[1] : null);
         var call = args.Length > 0 ? args[0] : "traffic-stop";
         var seconds = args.Length > 1 ? double.Parse(args[1]) : 20;

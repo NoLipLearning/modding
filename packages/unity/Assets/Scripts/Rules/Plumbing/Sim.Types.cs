@@ -1468,6 +1468,7 @@ namespace PaidLeave.Sim
             blink = o.blink;
             mud = o.mud;
             slide = o.slide;
+            shunt = o.shunt;
             wear = o.wear;
             strips = o.strips;
             trunkAt = o.trunkAt;

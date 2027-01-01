@@ -1099,7 +1099,7 @@ namespace PaidLeave.Sim
                     if (stiff && rd.tased?.shape != null && (double)it % 2 == 0)
                         HoldShape(pos, rd.tased.shape, rd.tased.turn);
                     if (rd.handsBehind) HandsBehind(rd);
-                    if (beside.Count != 0 && (Mayhem.On ? it % 5 == 0 : it == 0 && (double)s % 2 == 0))
+                    if (beside.Count != 0 && (Mayhem.Apart ? it % 5 == 0 : it == 0 && (double)s % 2 == 0))
                         piled = OffOthers(rd, beside, contact)
                         || piled;
                     Collide(rd, boxes, bounds, budget, contact, ground);

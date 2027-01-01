@@ -449,17 +449,18 @@ namespace PaidLeave.Core
             // The horde is not a call of its own, but something that happens in the bar.
             var horde = call == "horde";
             var scene = call.StartsWith("chaos:") ? call.Substring(6) : null;
-            if (scene != null) call = Staged.Call;
+            var crash = call.StartsWith("crash:") ? call.Substring(6) : null;
+            if (scene != null || crash != null) call = Staged.Call;
             var what = Json.Object(("mission", horde ? "bar-fight" : call), ("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll));
             if (horde) (what["horde"], what["driverMode"]) = (true, "comply");
             Desk.Start(what);
             Desk.Mode = "play";
             untidy = true;
             Sounds.Scene("world");
-            if (scene != null)
+            if (scene != null || crash != null)
             {
                 deps.settings.CamFx = 0;
-                Staged.Begin(Play, scene);
+                if (crash != null) StagedCrashes.Begin(Play, crash); else Staged.Begin(Play, scene);
                 return;
             }
             if (horde)
