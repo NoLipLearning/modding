@@ -79,7 +79,7 @@ class videosound : IPart
         var call = Json.Read<VideoCall>(input["call"]!.ToString());
         Side a = new(lists), b = new(lists);
         var ground = new Ground(input["ground"]!["blocks"]!.ToObject<List<Ground.Block>>(), input["ground"]!["edges"]!.ToObject<List<Ground.Edge>>());
-        var video = new VideoSound(b.all, b.calls, new VoiceStore(), () => ground, () => 0);
+        var video = new VideoSound(b.all, b.calls.Turns, new VoiceStore(), () => ground, () => 0);
         object mine = new Said { clip = new PaidLeave.Talk.Clip { samples = Enumerable.Range(0, 800).Select(i => (float)Math.Sin(i / 9.0)).ToArray(), rate = 16000 } };
         var how = typeof(VideoSound).GetInterfaces().SelectMany(i => i.GetMethods()).GroupBy(m => m.Name).ToDictionary(g => g.Key, g => g.First());
         IClipTape? tape = null;

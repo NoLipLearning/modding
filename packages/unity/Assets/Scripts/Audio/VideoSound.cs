@@ -13,7 +13,7 @@ namespace PaidLeave.GameSound
     public sealed class VideoSound : IVideoSound, IReplaySound, IToolSounds
     {
         readonly Engine all;
-        readonly Calls calls;
+        readonly Turns turns;
         readonly VoiceStore own;
         readonly Func<Ground> ground;
         readonly Func<int> film;
@@ -22,9 +22,9 @@ namespace PaidLeave.GameSound
 
         /// `own`: what the player said into the microphone. `ground`: what there is to fall on in the scene on show, null for none
         /// (the rules know). `film`: the number of the film that is being made (`Clips.Reel`).
-        public VideoSound(Engine all, Calls calls, VoiceStore own, Func<Ground> ground, Func<int> film)
+        public VideoSound(Engine all, Turns turns, VoiceStore own, Func<Ground> ground, Func<int> film)
         {
-            (this.all, this.calls, this.own, this.ground, this.film) = (all, calls, own, ground, film);
+            (this.all, this.turns, this.own, this.ground, this.film) = (all, turns, own, ground, film);
             scenery = new Scenery(all);
         }
 
@@ -261,7 +261,7 @@ namespace PaidLeave.GameSound
         }
         public IClipTape Tape(double seconds)
         {
-            var reel = calls.Tape(film(), seconds);
+            var reel = turns.Tape(film(), seconds);
             return reel == null ? null : new ClipTape(all, reel, seconds);
         }
     }
