@@ -144,6 +144,76 @@ namespace PaidLeave.People
             }
         }
 
+        /// How a limp hand hangs on its arm: turned about its own length, then folded towards the palm (or the back of the hand, below 0).
+        public sealed class Hang { public double turn, fold; public int way; }
+        /// The furthest a hand folds at the wrist, either way (radians), and how fast a limp one turns or folds (radians a second).
+        const double Fold = 1.3, Flop = 18;
+        static readonly Vector3 _down = new Vector3(0, -1, 0), _long = new Vector3(0, 1, 0), _across = new Vector3(0, 0, 1);
+        static readonly Vector3 _dir = new Vector3();
+        static readonly Quaternion _swing = new Quaternion();
+
+        /// A wrist folds towards the palm or the back of the hand, never sideways over the thumb: for that the whole forearm
+        /// turns first. So a hand that was bent out of the floor or a wall keeps pointing where it points, but is turned about
+        /// its own length until it gets there by folding. `side`: 0 left, 1 right. `way`: 1 folded towards the palm, -1 the
+        /// other way, 0 not yet known; kept, so that it doesn't flip back and forth half way.
+        static (double turn, double fold) Wrist(Quaternion q, int side, ref int way)
+        {
+            _dir.Copy(_down).ApplyQuaternion(q);
+            var far = Math.Acos(Math.Max(-1, Math.Min(1, -_dir.y)));
+            double x = _dir.x, z = _dir.z, flat = V8.Hypot(x, z);
+            // The left palm looks along -x, the right one along x.
+            var palm = side == 0 ? -1 : 1;
+            var (turn, fold) = (0.0, 0.0);
+            if (far < 0.02 || flat < 1e-4) way = 0;
+            else
+            {
+                var towards = x * palm / flat;
+                if (way == 0 || towards * way < -0.35) way = towards >= 0 ? 1 : -1;
+                var u = way * palm;
+                var k = Math.Min(1, far / 0.5);
+                turn = Math.Atan2(-u * z, u * x) * k * k * (3 - 2 * k);
+                fold = way * Math.Min(Fold, far);
+            }
+            Lay(q, side, turn, fold);
+            return (turn, fold);
+        }
+        static void Lay(Quaternion q, int side, double turn, double fold) =>
+            q.SetFromAxisAngle(_long, turn).Multiply(_swing.SetFromAxisAngle(_across, side == 0 ? -fold : fold));
+
+        /// A limp hand, start to end: it hangs (`k`: how much), keeps out of `near` and the floor, and does all of that as a wrist can.
+        /// `was`: how it was drawn `dt` seconds ago; it gets no further than a hand flops in that time.
+        public static void LimpHand(Object3D parent, Vector3 at, Quaternion q, int side, double k, IReadOnlyList<Solid> near, Hang was, double dt)
+        {
+            var points = side == 0 ? HAND_POINTS_L : HAND_POINTS_R;
+            Droop(parent, at, q, k);
+            BendClear(parent, at, q, points, near);
+            // Turned about its length it may touch somewhere else: a few times round, and it lies.
+            var (turn, fold) = (0.0, 0.0);
+            for (var i = 0; i < 4; i++)
+            {
+                BendOut(parent, at, q, points);
+                (turn, fold) = Wrist(q, side, ref was.way);
+            }
+            if (dt > 0 && dt < 0.1)
+            {
+                double Near(double to, double from) => from + Math.Max(-Flop * dt, Math.Min(Flop * dt, to - from));
+                (turn, fold) = (Near(turn, was.turn), Near(fold, was.fold));
+                Lay(q, side, turn, fold);
+            }
+            (was.turn, was.fold) = (turn, fold);
+        }
+
+        /// Nobody holds a limp hand up: off the floor it hangs from the wrist. `k`: how much of it.
+        public static void Droop(Object3D parent, Vector3 at, Quaternion q, double k)
+        {
+            _r.Copy(at).ApplyMatrix4(parent.matrixWorld);
+            var u = Math.Max(0, Math.Min(1, (_r.y - Hills.Y(_r.x, _r.z) - 0.25) / 0.3)) * k;
+            if (u <= 0) return;
+            parent.matrixWorld.Decompose(_p, _q, _s);
+            _dir.Copy(_down).ApplyQuaternion(_q.Invert()).MultiplyScalar(0.7 * u).Add(_down).Normalize();
+            q.Premultiply(_swing.SetFromUnitVectors(_down, _dir));
+        }
+
         /// How far a hand or foot of the fallen may sink into a cushion or a mattress (m).
         const double Soft = 0.02;
         static readonly Vector3 _out = new Vector3();

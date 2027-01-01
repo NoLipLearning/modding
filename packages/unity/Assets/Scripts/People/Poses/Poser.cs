@@ -112,9 +112,10 @@ namespace PaidLeave.People
             drawn = true;
             drawnAt = t;
             var u = (t - crossAt) / (crossFor == 0 ? 1 : crossFor);
+            limpness = u >= 0 && u < 1 ? u * u * (3 - 2 * u) : 1;
             if (u >= 0 && u < 1)
             {
-                var k = 1 - u * u * (3 - 2 * u);
+                var k = 1 - limpness;
                 for (var i = 0; i < Bones.Count; i++)
                 {
                     bones.All[i].position.Lerp(fromP[i], k);
@@ -361,6 +362,10 @@ namespace PaidLeave.People
             OffWalls.TipUp(bones.held, body.Ends(), unglazed, shoulderAt, ground, tip, t);
         }
 
+        /// How each hand of a limp body hung last picture, and how far he has gone limp (0 to 1).
+        double limpness = 1, floppedAt = -9;
+        readonly OffFloor.Hang[] hang = { new OffFloor.Hang(), new OffFloor.Hang() };
+
         /// The last thing that is done to a pose or a fall: the hands (and limp feet) lie on the ground, not in it.
         void OffTheFloor(bool limp)
         {
@@ -373,9 +378,15 @@ namespace PaidLeave.People
                 var a = bones.arms[i];
                 var points = i == 0 ? OffFloor.HAND_POINTS_L : OffFloor.HAND_POINTS_R;
                 a.el.UpdateWorldMatrix(true, false);
+                if (limp)
+                {
+                    OffFloor.LimpHand(a.el, a.hand.position, a.hand.quaternion, i, limpness, near, hang[i], drawnAt - floppedAt);
+                    continue;
+                }
                 OffFloor.BendClear(a.el, a.hand.position, a.hand.quaternion, points, near);
                 OffFloor.BendOut(a.el, a.hand.position, a.hand.quaternion, points);
             }
+            if (limp) floppedAt = drawnAt;
             if (!low) return;
             for (var i = 0; i < 2; i++)
             {

@@ -87,3 +87,6 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **Title screen**: one card at a time. **Credits** name what this game is built with.
 - **The car's computer** stands above the "F8 Bug?" button, and the horde's line goes under a radio message instead of over it.
 - **The horde** offers no lines to say to the man of the bar fight, and the note of a town secret goes under the horde's own line.
+- **Limp hands** (Eric, Jan 1) fold at the wrist only towards the palm or the back of the hand; the forearm turns first. In the old game a hand
+  on the floor or against a wall could fold up to 90 degrees sideways over the thumb. In the air they hang, and the fingers stay loose instead of
+  opening and shutting with the elbow. Check: `dotnet run -c Release -- wrists` in `tools/unity/playcs`.
