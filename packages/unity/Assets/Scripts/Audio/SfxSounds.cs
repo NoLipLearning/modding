@@ -27,8 +27,8 @@ namespace PaidLeave.GameSound
 
         bool Rec(string name, Node to, double loud = 1, double delay = 0, double speed = 1, long? pick = null) => all.Samples.Play(name, to, loud, delay, speed, pick);
 
-        /// Where a sound goes: placed in the world when `at` is given, else straight into the bus.
-        internal Node Out(V3? at, Node bus = null)
+        /// Where a sound goes: placed in the world when `at` is given, else straight into the bus. `near`: as loud as it gets up to this far (m).
+        internal Node Out(V3? at, Node bus = null, double near = 2)
         {
             bus ??= W.Bus;
             if (W.Desk == null || bus == null) return null;
@@ -45,7 +45,7 @@ namespace PaidLeave.GameSound
             }
             place.Heads = true;
             place.Fade = Fade.Inverse;
-            place.Near = 2;
+            place.Near = near;
             place.Rolloff = 1;
             place.X.Value = heard.At.x;
             place.Y.Value = heard.At.y;
@@ -586,6 +586,20 @@ namespace PaidLeave.GameSound
             Note("swing");
             var d = Out(at);
             if (!Rec("swing", d, 0.45, delay)) Hit(d, 0.24, 500, 1500, 0.2, Pass.Band, 1.2, delay);
+        }
+        /// A whole person against the front of a car (`metal`), or coming down flat after a flight: low, heavy, and heard from further off
+        /// than what is said around it.
+        public void BodyHit(V3? at, double speed, bool metal = true)
+        {
+            Note("bodyHit");
+            var hard = Math.Min(1, Math.Max(0.4, speed / 12));
+            var d = Out(at, null, 9);
+            Beep(d, metal ? 105 : 85, 0.34, 2.4 * hard, Wave.Sine, 36);
+            Beep(d, 190, 0.07, 1.1 * hard, Wave.Triangle, 70);
+            Hit(d, 0.16, 1100, 110, 1.9 * hard, Pass.Low, 0.8);
+            if (!metal) return;
+            Hit(d, 0.05, 2600, 700, 0.9 * hard, Pass.Band, 1);
+            Rec("carCrash", d, 0.8 * hard);
         }
         /// A car into something hard: a scrape is a knock, full speed is the whole front of the car.
         public void CarCrash(V3? at = null, double speed = 12)

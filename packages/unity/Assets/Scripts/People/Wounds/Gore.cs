@@ -500,7 +500,7 @@ namespace PaidLeave.People
                 case "carHit":
                 case "bodyLands":
                     if (particles && e.at != null)
-                        flecks.Dust(Liquid.Hash32(Js.Round(e.t * 100), Js.Round(e.at.x * 50)), new((float)e.at.x, e.type == "carHit" ? 0.7f : 0.03f, (float)e.at.z), System.Numerics.Vector3.UnitY, 4, new(0.62f, 0.58f, 0.54f));
+                        flecks.Dust(Liquid.Hash32(Js.Round(e.t * 100), Js.Round(e.at.x * 50)), new((float)e.at.x, e.type == "carHit" ? 0.7f : 0.03f, (float)e.at.z), System.Numerics.Vector3.UnitY, 3, new(0.62f, 0.58f, 0.54f), true);
                     break;
                 case "critterHit": case "k9Hit": Animal(e, particles); break;
                 case "carGlass": impacts.Glass(e, particles); break;

@@ -93,6 +93,8 @@ namespace PaidLeave.Sim
                 incident = rest.opts.horde == true ? (IIncident)Horde.HordeIncident(incident) : incident,
                 rng = rng,
                 rngFx = rngFx,
+                toppled = rest.toppled,
+                knocked = rest.knocked,
             };
         }
     }

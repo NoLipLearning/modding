@@ -702,10 +702,10 @@ namespace PaidLeave.Core
         /// With `Mayhem.On`: metal is heard and dust is seen when a car runs into somebody, not only them.
         void Bang(World w, SimEvent e)
         {
-            d.gore?.ApplyEvent(e, d.views.Driver);
             if (w.cars.Find(c => c.id == e.car as string) == null || e.speed < 5 || w.t - lastBang < 0.25) return;
             lastBang = w.t;
-            Sfx?.CarCrash(new V3(e.at.x, 0.8, e.at.z), 18);
+            d.gore?.ApplyEvent(e, d.views.Driver);
+            Sfx?.BodyHit(new V3(e.at.x, 0.8, e.at.z), (double)e.speed);
         }
 
         /// With `Mayhem.On`: whoever comes down out of the air is heard, and the dust flies.
@@ -723,8 +723,7 @@ namespace PaidLeave.Core
                     flying.Remove(id);
                     if (from < 1) continue;
                     var at = new V3(x, 0.2, z);
-                    Sfx?.Thud(at);
-                    Sfx?.Kick(at);
+                    Sfx?.BodyHit(at, 5 + from * 2, false);
                     d.gore?.ApplyEvent(new SimEvent { t = w.t, type = "bodyLands", who = id, at = new Vec3 { x = x, y = 0, z = z } }, d.views.Driver);
                 }
             }

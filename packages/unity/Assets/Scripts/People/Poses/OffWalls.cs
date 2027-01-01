@@ -66,6 +66,8 @@ namespace PaidLeave.People
             }
             foreach (var c in geometry.colliders)
             {
+                // A chair that flies off is not where the level has it: a hand that bends out of it there bends out of nothing.
+                if (PaidLeave.Sim.Mayhem.On && PaidLeave.Sim.Mayhem.Light(level, c)) continue;
                 var s = new Solid { x = c.center.x, y = c.center.y, z = c.center.z, hx = c.half.x, hy = c.half.y, hz = c.half.z, sin = 0, cos = 1, car = c.tag == "car", seat = Seats.IsMatch(c.tag ?? "") };
                 if (own != null && c.tag == "car" && V8.Hypot(s.x - own.x, s.z - own.z) < 0.6) parked.Add(s);
                 Add(s);

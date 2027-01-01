@@ -301,7 +301,8 @@ namespace PaidLeave.Sim
         /// </summary>
         public static LevelGeometry GeometryNow(IGeometryNowWorld world)
         {
-            var g = SharedInterior.LevelGeometry(world.level);
+            // What has been knocked away is in nobody's way any more (Mayhem.cs).
+            var g = Mayhem.Left(world as World, SharedInterior.LevelGeometry(world.level));
             var car = StopCar_((IStopCarW)world);
             var from = car != null ? Points.ParkedCar((IParkedCarWorld)world)?.pos : null;
             if (car == null || from == null) return g;
