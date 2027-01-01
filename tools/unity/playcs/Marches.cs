@@ -80,7 +80,7 @@ static partial class Program
                 var up = w.civilians.Where(c => c.suit != null && c.state != "gone" && c.state != "down").ToList();
                 most = Math.Max(most, up.Count);
                 looks++;
-                if (up.Any(c => c.suit.act != "fly" && w.officers.Any(o => o.alive && Math.Sqrt(Math.Pow(c.pos.x - o.pos.x, 2) + Math.Pow(c.pos.z - o.pos.z, 2)) < 0.7 * (0.55 + 0.45 * c.suit.size)))) close++;
+                if (up.Any(c => c.suit.act != "fly" && w.officers.Any(o => o.alive && Math.Sqrt(Math.Pow(c.pos.x - o.pos.x, 2) + Math.Pow(c.pos.z - o.pos.z, 2)) < 0.65 * Protest.Room(c)))) close++;
                 if (w.tick % 15 == 0) foreach (var c in up)
                 {
                     if (double.IsNaN(c.pos.x + c.pos.y + c.yaw) || c.pose.Any(double.IsNaN)) deep = double.NaN;

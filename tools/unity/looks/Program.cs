@@ -49,7 +49,7 @@ static class Program
         var h = people.Make(PaidLeave.Views.OfficerLooks.OfficerLook(seat), on);
         h.Bones.gun.visible = tool != 0;
         Stand(h, x, z, yaw, wear, pose, null, 3, bend);
-        h.Dressed.tools.Sprayer(RiotGear.HasWand(wear.ToList()));
+        h.Dressed.tools.Sprayer(RiotGear.HasFogger(wear.ToList()));
         h.Dressed.tools.Set(tool, 0, 3, true);
         h.Bones.root.UpdateMatrixWorld(true);
         RiotGear.Steady(h.Dressed, yaw);
@@ -62,13 +62,18 @@ static class Program
     {
         on.UpdateMatrixWorld(true);
         Vector3 a = from.Dressed.tools.Tip(), b = to.Bones.root.GetObjectByName("fan").LocalToWorld(new Vector3());
-        var paint = Style.Toon(0xff8a2a, new ToonOpts { transparent = true, opacity = 0.34, depthWrite = false, raw = true, emissive = 0xff8a2a, emissiveIntensity = 0.5 });
-        for (var i = 0; i < 26; i++)
+        // Fine drops in the game's own colour (Views/SprayMist.cs): a thin fog that widens, no bright middle.
+        var fog = new MeshBasicMaterial { color = new Color(0xc9976b), transparent = true, opacity = 0.11, depthWrite = false };
+        var fine = new MeshBasicMaterial { color = new Color(0xa8683c), transparent = true, opacity = 0.55, depthWrite = false };
+        var rng = new Random(4);
+        double Off() => rng.NextDouble() + rng.NextDouble() - 1;
+        for (var i = 0; i < 620; i++)
         {
-            double t = i / 25.0, r = 0.012 + t * 0.085;
-            var m = new Mesh(new SphereGeometry(r, 12, 8), paint) { castShadow = false };
+            var drop = i % 3 != 0;
+            double t = Math.Pow(rng.NextDouble(), 0.75), wide = 0.015 + t * 0.24;
+            var m = new Mesh(new SphereGeometry(drop ? 0.0035 : 0.025 + t * 0.085, 8, 6), drop ? fine : fog) { castShadow = false, receiveShadow = false };
             m.position.LerpVectors(a, b, t);
-            m.position.x += Math.Sin(i * 2.4) * t * 0.06; m.position.y += Math.Cos(i * 3.1) * t * 0.07; m.position.z += Math.Sin(i * 4.7) * t * 0.06;
+            m.position.x += Off() * wide; m.position.y += Off() * wide; m.position.z += Off() * wide;
             on.Add(m);
         }
     }
@@ -194,13 +199,22 @@ static class Program
                     h.Bones.root.rotation.y = o.yaw + Math.PI;
                     h.Bones.gun.visible = o.weapon != 0;
                     h.Dressed.carry.Wear(o.wear);
-                    h.Dressed.tools.Sprayer(RiotGear.HasWand(o.wear));
+                    h.Dressed.tools.Sprayer(RiotGear.HasFogger(o.wear));
                     h.Dressed.tools.Set((int)o.weapon, 0, f.t, false);
                     posing.Pose(h, 0, o, f, new List<PaidLeave.Sim.Door>(), new FramePosing.Extra());
                     h.Update(f.t);
                     RiotGear.Steady(h.Dressed, posing.Yaw);
                 }
             }
+        });
+        // The heads in the worst places: looking down, up, over each shoulder, running, and flat on their back.
+        Shot("moves", new[] { -0.3, 1.45, 5.4 }, new[] { -0.3, 0.95, 0.0 }, 28, 1900, 900, g =>
+        {
+            var worn = RiotGear.ALL.Take(5).ToArray();
+            var heads = new[] { (0.5, 0.0), (-0.45, 0.0), (0.2, 0.9), (0.2, -0.9) };
+            for (var i = 0; i < 4; i++) { var (nod, turn) = heads[i]; Officer(g, i, -2.5 + i * 0.95, 0, 0.5, worn, "idle", p => (p[PoseKey.HeadX], p[PoseKey.HeadY]) = (nod, turn), 3); }
+            Officer(g, 1, 1.35, 0, 0.9, worn, "run");
+            Officer(g, 2, 2.3, 0.9, 1.9, worn, "down");
         });
         Shot("riot", new[] { 0, 1.5, 5.2 }, new[] { 0, 0.85, 0.0 }, 30, 1700, 760, g =>
         {

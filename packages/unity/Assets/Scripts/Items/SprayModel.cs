@@ -18,22 +18,23 @@ namespace PaidLeave.Items
         /// The nozzle, in the can's own space.
         public Vector3 muzzle { get; private set; }
         readonly Vector3 canMuzzle;
-        /// The can, and the lance on a hose that riot gear has instead (made when it is first wanted).
+        /// The can, and the big can that riot gear has instead (made when it is first wanted).
         readonly Group can = new Group();
-        Group wand;
-        public bool Wand { get; private set; }
+        Group big;
+        public bool Big { get; private set; }
         public void Sprayer(bool on)
         {
-            if (on == Wand) return;
-            Wand = on;
-            if (wand == null)
+            if (on == Big) return;
+            Big = on;
+            if (big == null)
             {
-                group.Add(wand = RiotGear.Wand());
-                wand.Add(RiotGear.OwnHose());
-                wand.Traverse(o => { o.frustumCulled = false; o.castShadow = false; });
+                group.Add(big = RiotGear.Fogger());
+                // Turned in a little, so the wearer sees the can beside the fist.
+                big.rotation.Set(0.06, 0.3, 0);
+                big.Traverse(o => { o.frustumCulled = false; o.castShadow = false; });
             }
-            (wand.visible, can.visible) = (on, !on);
-            muzzle = on ? RiotGear.NOSE : canMuzzle;
+            (big.visible, can.visible) = (on, !on);
+            muzzle = on ? RiotGear.NOSE.Clone().ApplyEuler(big.rotation) : canMuzzle;
         }
         readonly Group button, guard;
         readonly Vector3 bt;

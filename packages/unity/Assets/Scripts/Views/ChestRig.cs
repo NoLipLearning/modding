@@ -302,7 +302,7 @@ namespace PaidLeave.Views
         public void Wearing(List<string> worn)
         {
             inside.Wear(worn);
-            pepperParts.Sprayer(RiotGear.HasWand(worn));
+            pepperParts.Sprayer(RiotGear.HasFogger(worn));
             var gloves = worn != null && worn.Contains("riotArms");
             if (gloves == guarded) return;
             guarded = gloves;
@@ -439,7 +439,7 @@ namespace PaidLeave.Views
             }
             // The left hand comes up to support the pistol as it is aimed, and lets go to reload. A long gun always has both.
             if (weapon == 2) hands.Pose(weapon, 0, taserParts.carry, taserCarryW);
-            else hands.Pose(weapon == 3 && pepperParts.Wand ? 2 : weapon, (weapon == 4 ? 1 : a) * (1 - rl) * (1 - leftAway), carry, carryW);
+            else hands.Pose(weapon == 3 && pepperParts.Big ? 2 : weapon, (weapon == 4 ? 1 : a) * (1 - rl) * (1 - leftAway), carry, carryW);
             double off = jointed[0].group.visible ? 1 : 0;
             leftAway = dt == null ? off : leftAway + (off - leftAway) * Math.Min(1, dt.Value * 16);
             taken[0] = taken[1] = false;

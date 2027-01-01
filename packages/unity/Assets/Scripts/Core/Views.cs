@@ -967,7 +967,7 @@ namespace PaidLeave.Core
             b.gun.visible = o.alive && o.seated != true && o.weapon != 0 && !flies;
             var x = new FramePosing.Extra { voice = open & 3, elsewhere = o.seated == true ? null : Limp(who, f, o.body) };
             h.Dressed.carry.Wear(o.seated == true ? RiotGear.InCar(o.wear) : o.wear);
-            h.Dressed.tools.Sprayer(RiotGear.HasWand(o.wear));
+            h.Dressed.tools.Sprayer(RiotGear.HasFogger(o.wear));
             if (o.seated == true)
             {
                 posing.Pose(h, i, o, f, levelData.doors, x);

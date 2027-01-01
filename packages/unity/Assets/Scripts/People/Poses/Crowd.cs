@@ -317,8 +317,8 @@ namespace PaidLeave.People
             // A riot shield is held up in front, unless that arm is needed for something else.
             var guard = up && has == null && on == null && flying == null && !hose && !bottle && arm == null && o.weapon != 4 && o.wear?.Contains("riotShield") == true;
             if (guard) pose = new List<double>(pose) { [PoseKey.ShLx] = -0.75, [PoseKey.ShLz] = 0.25, [PoseKey.ElL] = -1.0 };
-            // The garden lance is worked from the chest, not along the eye: both hands stay below the tin on a gas mask.
-            if (up && o.weapon == 3 && has == null && on == null && arm == null && Items.RiotGear.HasWand(o.wear))
+            // The big can is worked from the chest, not along the eye: both hands stay below the gas mask.
+            if (up && o.weapon == 3 && has == null && on == null && arm == null && Items.RiotGear.HasFogger(o.wear))
                 pose = new List<double>(pose) { [PoseKey.ShRx] = pose[PoseKey.ShRx] + 0.5 * o.aimBlend, [PoseKey.ElR] = pose[PoseKey.ElR] - 0.12 * o.aimBlend, [PoseKey.ShLx] = pose[PoseKey.ShLx] + (guard ? 0 : 0.42 * o.aimBlend) };
             x.eyes = null;
             Yaw = has is { } l ? o.yaw + Math.PI + SharedMath.WrapAngle(l.yaw - o.yaw - Math.PI) * l.w : (on?.yaw ?? o.yaw) + Math.PI;

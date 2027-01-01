@@ -8,6 +8,8 @@ namespace PaidLeave.Views
     public static class SuitPuffs
     {
         public const int INK = 0xe8741c;
+        /// What the big can blows: pepper fog, dull and not flame coloured.
+        public const int FOG = 0xc9976b;
         public struct Puff { public V3 from, way; public double range, cone, thick; }
         static readonly Puff[] NONE = { };
 

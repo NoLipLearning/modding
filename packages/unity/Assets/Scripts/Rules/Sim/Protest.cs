@@ -272,7 +272,7 @@ namespace PaidLeave.Sim
                 if (d >= 0 && d < best) (best, who, at, into) = (d, c, body, false);
             }
             var b = at ?? new Vec3 { x = eye.x + fwd.x * FRONT, y = eye.y + fwd.y * FRONT, z = eye.z + fwd.z * FRONT };
-            world.events.Add(new SimEvent { t = world.t, type = "spray", hit = who != null, a = eye, b = b });
+            world.events.Add(new SimEvent { t = world.t, type = "spray", hit = who != null, a = eye, b = b, big = Wears(world.officer, "riotArmor") ? "can" : null });
             if (who == null) return true;
             var rng = RngRules.CreateRng(world.horde.protest.rng);
             var su = who.suit;
@@ -743,8 +743,8 @@ namespace PaidLeave.Sim
             if (l > FENCE && c.suit.act != "leave") (c.pos.x, c.pos.z) = (CENTER.x + x / l * FENCE, CENTER.z + z / l * FENCE);
         }
 
-        /// <summary>How close a blown up suit comes to an officer: a little nearer than where a charge bounces off them.</summary>
-        public static double Room(Civilian c) => 0.55 + 0.45 * c.suit.size;
+        /// <summary>How close a blown up suit comes to an officer: an arm's length. Only a charge comes closer.</summary>
+        public static double Room(Civilian c) => 0.85 + 0.45 * c.suit.size;
 
         /// <summary>Balloons are wide: they squash up against each other, no closer. A line stays a line.</summary>
         static void Apart(World world, List<Civilian> all)
@@ -768,7 +768,7 @@ namespace PaidLeave.Sim
                 if (!o.alive || o.away == true) continue;
                 foreach (var c in all)
                 {
-                    if (!Up(c) || c.suit.act == "fly") continue;
+                    if (!Up(c) || c.suit.act == "fly" || c.suit.act == "charge") continue;
                     double x = c.pos.x - o.pos.x, z = c.pos.z - o.pos.z, d = V8.Hypot(x, z), room = Room(c);
                     if (d >= room || d < 1e-4) continue;
                     var k = (room - d) / d * 0.5;

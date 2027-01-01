@@ -187,6 +187,7 @@ namespace PaidLeave.Replay
                     if (own) chest.SprayPressed();
                     V3 a = Spot(e, "a").Value, b = Spot(e, "b").Value;
                     mist.Fired(Tip(a), a, b - a, eq.sprayRange, eq.sprayCone, null, null);
+                    if (e.OtherText("big") != null) mist.Fired(Tip(a), a, b - a, eq.sprayRange * 0.9, eq.sprayCone * 0.8, PaidLeave.Views.SuitPuffs.FOG, 0.3);
                     break;
                 }
                 case "suit" when live && mist != null && Spot(e, "at") is V3 at:

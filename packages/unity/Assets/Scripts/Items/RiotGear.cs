@@ -17,11 +17,11 @@ namespace PaidLeave.Items
     {
         /// In the order it goes on.
         public static readonly string[] ALL = { "riotArmor", "riotLegs", "riotArms", "riotMask", "riotHelmet", "riotShield" };
-        /// What stays on in a car: two tanks and a shield don't fit behind a wheel.
+        /// What stays on in a car: shoulder caps and a shield don't fit behind a wheel.
         static readonly List<string> SEATED = new List<string> { "riotLegs", "riotArms", "riotMask", "riotHelmet" };
         public static List<string> InCar(List<string> wear) => wear != null && wear.Contains("riotArmor") ? SEATED : wear;
-        /// The spray comes off the back, through a hose, instead of out of a can.
-        public static bool HasWand(List<string> wear) => wear != null && wear.Contains("riotArmor");
+        /// The spray comes in the big can.
+        public static bool HasFogger(List<string> wear) => wear != null && wear.Contains("riotArmor");
         const double H = Math.PI / 2;
         const int SHELL = 0x232a3a, PAD = 0x14161d, EDGE = 0x39435a, STRAP = 0x0d0e12, GOLD = 0xe8b82a, ORANGE = 0xe8641c, STEEL = 0xaab2bd;
         /// Stickers on hire equipment stay on.
@@ -72,42 +72,28 @@ namespace PaidLeave.Items
             k.Add(Paint(0x10141c), new CylinderGeometry(0.014, 0.014, 0.012, 12), (0.075, 0.405, 0.08), (H, 0, 0));
             k.Box(0xc9ced6, (0.11, 0.008, 0.03), (0.07, 0.389, 0.03), (0, 0, -0.35));
             var g = k.Build("wear:riotHelmet");
-            // Far enough out for a gas mask, and its filter comes out below.
-            var visor = new Mesh(new CylinderGeometry(0.188, 0.208, 0.17, 28, 3, true, -H * 0.9, H * 1.8).Scale(1, 1, 1.26), Clear(0.2)) { castShadow = false, receiveShadow = false, renderOrder = 3 };
-            At(g, visor, 0, 0.17, -0.002);
-            var lip = new Mesh(new CylinderGeometry(0.209, 0.21, 0.013, 28, 1, true, -H * 0.9, H * 1.8).Scale(1, 1, 1.26), Toon(EDGE, new ToonOpts { side = Side.Double }));
-            At(g, lip, 0, 0.087, -0.002);
+            // Far enough out and down for a gas mask: its nose and its filter stay behind it.
+            var visor = new Mesh(new CylinderGeometry(0.188, 0.212, 0.208, 28, 3, true, -H * 0.9, H * 1.8).Scale(1, 1, 1.27), Clear(0.2)) { castShadow = false, receiveShadow = false, renderOrder = 3 };
+            At(g, visor, 0, 0.151, -0.002);
+            var lip = new Mesh(new CylinderGeometry(0.213, 0.214, 0.013, 28, 1, true, -H * 0.9, H * 1.8).Scale(1, 1, 1.27), Toon(EDGE, new ToonOpts { side = Side.Double }));
+            At(g, lip, 0, 0.049, -0.002);
             foreach (var s in new[] { -1, 1 }) At(g, new Mesh(new CylinderGeometry(0.026, 0.026, 0.016, 12), Paint(EDGE)), s * 0.196, 0.235, 0.012, 0, 0, H);
             At(g, Label("PLPD", "#f2c500", "#232a3a", 0.12, 0.04), 0, 0.292, 0.187, -0.42);
             At(g, Label(OWNER, "#c22a20", "#f2efe6", 0.11, 0.046), 0.089, 0.275, -0.178, 0.24, Math.PI - 0.5, 0.06);
             return g;
         }
 
-        const int RUBBER = 0x2b2e36, HOSE = 0x3f9a4a, RIM = 0xe8641c, CAN = 0x7d8f5a;
-        /// A rubber band from the cheek (`y`) to the middle of the back of the head (`up`), over the hair.
-        static BufferGeometry Band(BodyFit fit, int side, double y, double up)
+        const int RUBBER = 0x111216, FILTER = 0x2b302c;
+        /// How far the head reaches from the middle of it, this way (0 ahead, the wearer's left is +) at this height, hair included.
+        static double Reach(BodyFit fit, double way, double y, double gap)
         {
-            const int N = 16;
+            double r = 0.27, x = Math.Sin(way), z = Math.Cos(way);
             var p = new Vector3();
-            var r = new double[N + 1];
-            double A(int i) => 0.98 + i * (Math.PI - 0.96) / N;
-            for (var i = 0; i <= N; i++)
-                for (r[i] = 0.24; r[i] > 0.08; r[i] -= 0.005) if (fit.depth(p.Set(side * Math.Sin(A(i)) * r[i], y + (up - y) * i / N, Math.Cos(A(i)) * r[i] - 0.01)) < 0.006) break;
-            var (at, index) = (new List<double>(), new List<double>());
-            for (var i = 0; i <= N; i++)
-            {
-                // Pulled tight: it goes straight over a dip.
-                double reach = r[i];
-                for (var j = 1; j < 4; j++) if (i - j >= 0 && i + j <= N) reach = Math.Max(reach, (r[i - j] + r[i + j]) / 2);
-                foreach (var (o, h) in new[] { (0.0, 0.011), (0.007, 0.011), (0.007, -0.011), (0.0, -0.011) })
-                    at.AddRange(new[] { side * Math.Sin(A(i)) * (reach + o), y + (up - y) * i / N + h, Math.Cos(A(i)) * (reach + o) - 0.01 });
-                if (i == 0) continue;
-                for (var j = 0; j < 3; j++)
-                {
-                    int a = (i - 1) * 4 + j, b = a + 1, c = a + 4, d = c + 1;
-                    index.AddRange(side < 0 ? new double[] { a, c, b, b, c, d } : new double[] { a, b, c, b, d, c });
-                }
-            }
+            for (; r > 0.085; r -= 0.003) if (fit.depth(p.Set(x * r, y, z * r)) < gap) break;
+            return r;
+        }
+        static BufferGeometry Shape(List<double> at, List<double> index)
+        {
             var g = new BufferGeometry();
             g.SetAttribute("position", new Float32BufferAttribute(at, 3));
             g.SetAttribute("uv", new Float32BufferAttribute(new List<double>(new double[at.Count / 3 * 2]), 2));
@@ -115,113 +101,204 @@ namespace PaidLeave.Items
             g.ComputeVertexNormals();
             return g;
         }
-        /// A gas mask for a duck pond: lenses like a deep sea diver's, so everybody can see how worried the eyes are, and a filter the size of a soup
-        /// tin. The rubber lies on the very face it is on. Goes on with or without the helmet, and over whatever hair there is.
+        /// A flat rubber strap from the edge of the mask (`from` round the head, height `y`) to the pad at the back of it, over the hair.
+        static BufferGeometry Band(BodyFit fit, int side, double from, double y, double up)
+        {
+            const int N = 20;
+            double A(int i) => from + i * (Math.PI - 0.1 - from) / N;
+            double Y(int i) { var t = i / (double)N; return y + (up - y) * t * t * (3 - 2 * t); }
+            var r = new double[N + 1];
+            for (var i = 0; i <= N; i++) r[i] = Math.Max(Reach(fit, side * A(i), Y(i) + 0.007, 0.002), Reach(fit, side * A(i), Y(i) - 0.007, 0.002));
+            // Pulled tight: straight over a dip, and no corners.
+            for (var pass = 0; pass < 6; pass++)
+                for (var i = 1; i < N; i++) r[i] = Math.Max(r[i], (r[i - 1] + r[i + 1]) / 2);
+            var (at, index) = (new List<double>(), new List<double>());
+            for (var i = 0; i <= N; i++)
+            {
+                foreach (var (o, h) in new[] { (-0.008, 0.009), (0.005, 0.009), (0.005, -0.009), (-0.008, -0.009) })
+                    at.AddRange(new[] { side * Math.Sin(A(i)) * (r[i] + o), Y(i) + h, Math.Cos(A(i)) * (r[i] + o) });
+                if (i == 0) continue;
+                for (var j = 0; j < 3; j++)
+                {
+                    int a = (i - 1) * 4 + j, b = a + 1, c = a + 4, d = c + 1;
+                    index.AddRange(side < 0 ? new double[] { a, c, b, b, c, d } : new double[] { a, b, c, b, d, c });
+                }
+            }
+            return Shape(at, index);
+        }
+        /// An ordinary black police gas mask: one wide lens, a short nose with the valve in it, one filter on the left cheek, a harness of flat straps. The
+        /// rubber is made in rings from the edge of the lens to the edge of the mask, on the very face it is on. Goes on with or without the helmet, over
+        /// whatever hair there is; all of it stays behind the helmet's visor (`Helmet`: 0.2 out at the sides, 0.25 ahead).
         static Group Mask(BodyFit fit)
         {
-            const double LX = 0.068, LY = 0.197, R = 0.056;
-            var p = new Vector3();
-            // The front of the face here, coming from ahead.
-            double Front(double x, double y) { double z = 0.24; for (; z > 0.0; z -= 0.006) if (fit.depth(p.Set(x, y, z)) < 0.009) break; return z; }
-            const int ACROSS = 30, UP = 34;
-            var (at, index) = (new List<double>(), new List<double>());
-            var open = new bool[(ACROSS + 1) * (UP + 1)];
-            for (var j = 0; j <= UP; j++)
-                for (var i = 0; i <= ACROSS; i++)
+            const int N = 56, RINGS = 14;
+            // Both edges as (round the head, height), for a turn `t`.
+            (double way, double y) Egg(double t, double wide, double mid, double up, double down, double square)
+            {
+                double c = Math.Cos(t), s = Math.Sin(t), k = Math.Pow(Math.Pow(Math.Abs(c), square) + Math.Pow(Math.Abs(s), square), -1 / square);
+                return (c * k * wide, mid + s * k * (s > 0 ? up : down));
+            }
+            (double way, double y) Lens(double t)
+            {
+                var (way, y) = Egg(t, 0.86, 0.204, 0.056, 0.052, 3.4);
+                // Room for the nose under it.
+                return (way, y < 0.204 ? y + 0.02 * Math.Exp(-way * way / 0.05) : y);
+            }
+            // (Narrower at the chin than at the brow.)
+            (double way, double y) Edge(double t) => Egg(t, Math.Sin(t) < 0 ? 1.3 + 0.25 * Math.Sin(t) : 1.3, 0.16, 0.128, 0.142, 2.5);
+            // The lens: one even bend, far enough out for the brow, the nose and the lashes.
+            double wide = 0, ahead = 0;
+            for (var i = -8; i <= 8; i++)
+                for (var j = 0; j <= 6; j++)
                 {
-                    // (Round at the corners: the pieces of a square pulled in to an egg.)
-                    double u = i * 2.0 / ACROSS - 1, v = j * 2.0 / UP - 1, x = u * Math.Sqrt(1 - v * v / 2) * 0.139, y = 0.152 + v * Math.Sqrt(1 - u * u / 2) * 0.138;
-                    at.AddRange(new[] { x, y, Math.Max(0.02, Front(x, y)) + 0.006 });
-                    open[j * (ACROSS + 1) + i] = Math.Sqrt((Math.Abs(x) - LX) * (Math.Abs(x) - LX) + (y - LY) * (y - LY)) < R * (Math.Abs(x) > LX + 0.02 ? 0.85 : 1.03);
+                    double way = i * 0.86 / 8, y = 0.152 + j * 0.018 + (Math.Abs(i) < 3 && j == 0 ? 0.02 : 0), r = Reach(fit, way, y, 0.005) + 0.008;
+                    if (Math.Abs(i) > 4) wide = Math.Max(wide, r); else ahead = Math.Max(ahead, r);
                 }
-            // Rubber doesn't show every dimple: lifted to the middle of its neighbours where those are further out.
-            for (var pass = 0; pass < 4; pass++)
-                for (var j = 1; j < UP; j++)
-                    for (var i = 1; i < ACROSS; i++)
+            (wide, ahead) = (Math.Min(wide, 0.18), Math.Min(Math.Max(ahead, wide), 0.205));
+            double Bend(double way) => 1 / Math.Sqrt(Math.Pow(Math.Sin(way) / wide, 2) + Math.Pow(Math.Cos(way) / ahead, 2));
+            Vector3 At3(double way, double y, double r) => new Vector3(Math.Sin(way) * r, y, Math.Cos(way) * r);
+
+            var far = new double[RINGS + 1, N];
+            (double way, double y) On(int i, int j)
+            {
+                double t = j * Math.PI * 2 / N, k = i / (double)RINGS;
+                var (a, b) = (Lens(t), Edge(t));
+                return (a.way + (b.way - a.way) * k, a.y + (b.y - a.y) * k);
+            }
+            for (var i = 0; i <= RINGS; i++)
+                for (var j = 0; j < N; j++)
+                {
+                    var (way, y) = On(i, j);
+                    double k = i / (double)RINGS, lens = Bend(way), face = Reach(fit, way, y, 0.008) + 0.003;
+                    far[i, j] = i == 0 ? lens : Math.Max(face, face + (lens - face) * Math.Pow(1 - k, 2));
+                }
+            // Rubber doesn't show every dimple: pulled out to the middle of its neighbours.
+            for (var pass = 0; pass < 5; pass++)
+                for (var i = 1; i <= RINGS; i++)
+                    for (var j = 0; j < N; j++)
                     {
-                        int n = (j * (ACROSS + 1) + i) * 3 + 2, w = (ACROSS + 1) * 3;
-                        at[n] = Math.Max(at[n], (at[n - 3] + at[n + 3] + at[n - w] + at[n + w]) / 4);
+                        int l = (j + N - 1) % N, m = (j + 1) % N;
+                        far[i, j] = Math.Max(far[i, j], i == RINGS ? (far[i, l] + far[i, m]) / 2 : (far[i, l] + far[i, m] + far[i - 1, j] + far[i + 1, j]) / 4);
                     }
-            for (var j = 0; j < UP; j++)
-                for (var i = 0; i < ACROSS; i++)
+            var (at, index) = (new List<double>(), new List<double>());
+            for (var i = 0; i <= RINGS; i++)
+                for (var j = 0; j < N; j++)
                 {
-                    int a = j * (ACROSS + 1) + i, b = a + 1, c = a + ACROSS + 1, d = c + 1;
-                    if (!(open[a] && open[b] && open[c])) index.AddRange(new double[] { a, b, c });
-                    if (!(open[b] && open[d] && open[c])) index.AddRange(new double[] { b, d, c });
+                    var (way, y) = On(i, j);
+                    var p = At3(way, y, far[i, j]);
+                    at.AddRange(new[] { p.x, p.y, p.z });
+                    if (i == RINGS) continue;
+                    int a = i * N + j, b = i * N + (j + 1) % N, c = a + N, d = b + N;
+                    index.AddRange(new double[] { a, c, b, b, c, d });
                 }
-            var face = new BufferGeometry();
-            face.SetAttribute("position", new Float32BufferAttribute(at, 3));
-            face.SetIndex(index);
-            face.ComputeVertexNormals();
-            var skin = new Mesh(face, Toon(RUBBER, new ToonOpts { emissive = RUBBER, emissiveIntensity = 0.3, side = Side.Double, smooth = true }));
-            // How far out the lenses must be to clear the brow, the nose and the lashes.
-            double near = 0;
-            for (var i = 0; i < 12; i++) near = Math.Max(near, Front(LX + Math.Cos(i * H / 3) * R * 0.85, LY + Math.Sin(i * H / 3) * R * 0.85));
-            near = Math.Min(0.175, near + 0.012);
-            double snout = Math.Max(Front(0, 0.11), Front(0, 0.06));
-            var k = new PartKit();
-            foreach (var s in new[] { -1, 1 })
+            var skin = new Mesh(Shape(at, index), Toon(RUBBER, new ToonOpts { emissive = RUBBER, emissiveIntensity = 0.15, side = Side.Double, smooth = true }));
+            List<Vector3> Round(int i)
             {
-                var turn = (0.0, s * 0.24, 0.0);
-                k.Add(Paint(RIM, 0.3), new TorusGeometry(R, 0.0125, 8, 30), (s * LX, LY, near), turn);
-                k.Add(Paint(RUBBER, 0.3), new CylinderGeometry(R + 0.003, R + 0.011, 0.11, 28, 1, true).RotateX(H), (s * (LX - 0.012), LY, near - 0.053), turn);
-                // Cheek straps, round to the back of the head.
-                foreach (var (y, up) in new[] { (0.235, 0.27), (0.1, 0.14) })
-                    k.Add(Paint(STRAP), Band(fit, s, y, up), (0, 0, 0));
-                k.Box(STEEL, (0.02, 0.03, 0.01), (s * 0.13, 0.235, 0.055), (0, s * 1.1, 0));
+                var line = new List<Vector3>();
+                for (var j = 0; j < N; j++) { var (way, y) = On(i, j); line.Add(At3(way, y, far[i, j] + (i == 0 ? 0.001 : -0.002))); }
+                return line;
             }
-            // Nose piece, and the tin: it hangs off the right of it, out of the way of a shield.
-            k.Add(Paint(RUBBER, 0.3), Bowl(0.062, 0.068, 0.07, 0, Math.PI * 2, 0, Math.PI), (0, 0.083, snout - 0.012));
-            k.Add(Paint(STEEL), new CylinderGeometry(0.03, 0.034, 0.014, 18), (0.016, 0.083, snout + 0.056), (H, 0, 0));
-            foreach (var y in new[] { -0.01, 0.0, 0.01 }) k.Box(STRAP, (0.036, 0.004, 0.004), (0.016, 0.083 + y, snout + 0.064));
-            // (Along the tin is z here.)
-            var tin = new Matrix4().MakeRotationFromEuler(new Euler(0.42, -0.72, 0, "YXZ")).SetPosition(-0.02, 0.07, snout);
+            var k2 = new PartKit();
+            // The frame of the lens, and the rolled edge that lies on the skin.
+            k2.Add(Paint(0x0e0f13, 0.2), new TubeGeometry(new CatmullRomCurve3(Round(0), true), 90, 0.0075, 7, true), (0, 0, 0));
+            k2.Add(Paint(RUBBER, 0.3), new TubeGeometry(new CatmullRomCurve3(Round(RINGS), true), 90, 0.0085, 7, true), (0, 0, 0));
+            // The harness: three straps a side to one pad.
+            double Rim(double y) { var best = 1.1; for (var j = 0; j < N / 4 + 1; j++) foreach (var q in new[] { j, N - 1 - j }) { var e = On(RINGS, q); if (Math.Abs(e.y - y) < 0.016) best = e.way; } return best; }
+            foreach (var s in new[] { -1, 1 })
+                foreach (var (y, up) in new[] { (0.25, 0.235), (0.17, 0.215), (0.085, 0.195) })
+                {
+                    var from = Rim(y) - 0.03;
+                    k2.Add(Paint(STRAP), Band(fit, s, from, y, up), (0, 0, 0));
+                    // A flat buckle where it starts.
+                    var b = At3(s * (from + 0.13), y, Math.Max(Reach(fit, s * (from + 0.13), y, 0.002), Reach(fit, s * (from + 0.2), y, 0.002)) + 0.006);
+                    k2.Box(STEEL, (0.02, 0.024, 0.006), (b.x, b.y, b.z), (0, s * (from + 0.13), 0));
+                }
+            var nape = Math.Max(Reach(fit, Math.PI, 0.215, 0.002), Math.Max(Reach(fit, Math.PI - 0.16, 0.215, 0.002), Reach(fit, Math.PI + 0.16, 0.215, 0.002)));
+            k2.Add(Paint(STRAP), new RoundedBoxGeometry(0.075, 0.07, 0.016, 2, 0.007), (0, 0.215, -nape - 0.002));
+            // The nose: short, a valve with slots in the front of it.
+            var snout = Math.Max(Reach(fit, 0, 0.115, 0.004), Reach(fit, 0, 0.08, 0.004));
+            k2.Add(Paint(RUBBER, 0.3), Bowl(0.056, 0.05, 0.052, 0, Math.PI * 2, 0, Math.PI), (0, 0.092, snout - 0.01));
+            k2.Add(Paint(0x0e0f13, 0.2), new CylinderGeometry(0.024, 0.029, 0.016, 20), (0, 0.09, snout + 0.041), (H - 0.0, 0, 0));
+            foreach (var y in new[] { -0.011, 0.0, 0.011 }) k2.Box(0x4a4f5a, (0.03, 0.0035, 0.004), (0, 0.09 + y, snout + 0.049));
+            // The filter, screwed into the left cheek.
+            const double CHEEK = 0.82, LOW = 0.083;
+            var cheek = Reach(fit, CHEEK, LOW, 0.004);
+            var tin = new Matrix4().MakeRotationFromEuler(new Euler(0.2, CHEEK + 0.08, 0, "YXZ")).SetPosition(Math.Sin(CHEEK) * cheek, LOW, Math.Cos(CHEEK) * cheek);
             BufferGeometry Tin(BufferGeometry part, double z) => part.Translate(0, 0, z).ApplyMatrix4(tin);
-            k.Add(Paint(STEEL), Tin(new CylinderGeometry(0.036, 0.04, 0.035, 18).RotateX(H), 0.036), (0, 0, 0));
-            k.Add(Paint(CAN, 0.3), Tin(new CylinderGeometry(0.052, 0.052, 0.05, 22).RotateX(H), 0.068), (0, 0, 0));
-            foreach (var z in new[] { 0.045, 0.092 }) k.Add(Paint(STEEL), Tin(new TorusGeometry(0.052, 0.006, 6, 22), z), (0, 0, 0));
-            k.Add(Paint(STRAP), Tin(new CylinderGeometry(0.043, 0.043, 0.012, 20).RotateX(H), 0.092), (0, 0, 0));
-            foreach (var x in new[] { -0.02, 0, 0.02 }) k.Add(Paint(CAN, 0.3), Tin(new BoxGeometry(0.008, 0.054, 0.006).Translate(x * 0.9, 0, 0), 0.098), (0, 0, 0));
-            var g = k.Build("wear:riotMask");
+            k2.Add(Paint(RUBBER, 0.3), Tin(new CylinderGeometry(0.03, 0.04, 0.03, 20).RotateX(H), 0.006), (0, 0, 0));
+            k2.Add(Paint(FILTER, 0.25), Tin(new CylinderGeometry(0.038, 0.038, 0.026, 24).RotateX(H), 0.032), (0, 0, 0));
+            k2.Add(Paint(0x454b46, 0.15), Tin(new TorusGeometry(0.0365, 0.0035, 6, 24), 0.045), (0, 0, 0));
+            k2.Add(Paint(0x0e0f13, 0.2), Tin(new CylinderGeometry(0.021, 0.021, 0.004, 18).RotateX(H), 0.046), (0, 0, 0));
+            var g = k2.Build("wear:riotMask");
             g.Add(skin);
-            foreach (var s in new[] { -1, 1 })
+            // The glass: from the middle of the lens out to its frame.
+            (at, index) = (new List<double>(), new List<double>());
+            const int OUT = 5;
+            for (var i = 0; i <= OUT; i++)
+                for (var j = 0; j < N; j++)
+                {
+                    var (way, y) = Lens(j * Math.PI * 2 / N);
+                    double k = i / (double)OUT;
+                    (way, y) = (way * k, 0.208 + (y - 0.208) * k);
+                    var p = At3(way, y, Bend(way) + 0.001);
+                    at.AddRange(new[] { p.x, p.y, p.z });
+                    if (i == OUT) continue;
+                    int a = i * N + j, b = i * N + (j + 1) % N, c = a + N, d = b + N;
+                    index.AddRange(new double[] { a, c, b, b, c, d });
+                }
+            g.Add(new Mesh(Shape(at, index), Clear(0.16)) { castShadow = false, receiveShadow = false, renderOrder = 2 });
+            // A shine on one side, so it reads as glass.
+            foreach (var (way, size) in new[] { (-0.56, 0.03), (-0.47, 0.017) })
             {
-                At(g, new Mesh(new CircleGeometry(R, 26), Clear(0.22)) { castShadow = false, receiveShadow = false, renderOrder = 2 }, s * LX, LY, near + 0.002, 0, s * 0.24);
-                // A shine, so it reads as glass.
-                At(g, new Mesh(new CapsuleGeometry(0.004, 0.02, 3, 6), Clear(0.85)) { castShadow = false, receiveShadow = false, renderOrder = 2 }, s * LX - 0.026, LY + 0.026, near + 0.006, 0, s * 0.24, -0.8);
+                var p = At3(way, 0.225, Bend(way) + 0.003);
+                At(g, new Mesh(new CapsuleGeometry(0.0032, size, 3, 6), Clear(0.7)) { castShadow = false, receiveShadow = false, renderOrder = 2 }, p.x, p.y, p.z, 0, way, -0.5);
             }
-            var owner = Label(OWNER, "#c22a20", "#f2efe6", 0.054, 0.027);
-            owner.geometry.RotateX(-H).Translate(0, 0.0535, 0.068).ApplyMatrix4(tin);
-            g.Add(owner);
             return g;
         }
 
-        // ---- The wand and its hose ----
+        // ---- The big can ----
 
-        /// The garden sprayer's lance, in the space of a tool (muzzle down -z, `GripSpace`): a pistol grip, a tap, a pipe, a brass nose.
-        public static Group Wand()
+        /// Crowd spray, the size of a small fire extinguisher, in the space of a tool (muzzle down -z, `GripSpace`): a pistol grip with a trigger, a fat nozzle on
+        /// top, and the can hanging in front of the fist.
+        public static Group Fogger()
         {
             var b = new Bag();
             MeshToonMaterial Of(int hex) => Toon(hex, new ToonOpts { raw = true, emissive = hex, emissiveIntensity = 0.14 });
-            MeshToonMaterial black = Of(0x1a1c22), orange = Of(ORANGE), brass = Of(0xd9a833), steel = Of(STEEL);
-            var gs = (Func<double, double, double, Vector3>)WeaponModels.GripSpace;
+            MeshToonMaterial black = Of(0x1a1c22), orange = Of(ORANGE), steel = Of(STEEL), red = Of(0xc22a20);
+            const double Z = -0.118, R = 0.052;
             b.Box(0.032, 0.125, 0.044, black, 0, WeaponModels.GRIP.y, WeaponModels.GRIP.z, WeaponModels.GRIP.tilt, 0, 0, 0.008);
-            b.Limb(steel, gs(0, -0.055, 0), gs(0, -0.085, 0.002), 0.017);
-            b.Box(0.04, 0.046, 0.11, orange, 0, 0.018, 0.01, 0, 0, 0, 0.012);
-            b.Box(0.012, 0.045, 0.012, orange, 0, -0.03, -0.012, 0.25, 0, 0, 0.004);
-            b.Limb(black, V(0, 0.02, -0.03), V(0, 0.02, -0.09), 0.02);
-            b.Limb(steel, V(0, 0.02, -0.08), V(0, 0.02, -0.3), 0.0105);
-            b.Limb(orange, V(0, 0.02, -0.19), V(0, 0.02, -0.21), 0.017);
-            b.Add(new CylinderGeometry(0.014, 0.024, 0.045, 14), brass, 0, 0.02, -0.315, H);
-            b.Add(new CylinderGeometry(0.025, 0.025, 0.014, 14), brass, 0, 0.02, -0.342, H);
-            var g = new Group { name = "wand" };
+            // The head over both, the nozzle, the trigger and its pin.
+            b.Box(0.04, 0.034, 0.16, black, 0, 0.022, -0.05, 0, 0, 0, 0.01);
+            b.Limb(black, V(0, 0.022, -0.12), V(0, 0.022, -0.185), 0.018);
+            b.Add(new CylinderGeometry(0.019, 0.027, 0.03, 16), red, 0, 0.022, -0.2, -H);
+            b.Box(0.012, 0.048, 0.01, red, 0, -0.022, -0.026, 0.3, 0, 0, 0.004);
+            b.Add(new TorusGeometry(0.013, 0.0028, 6, 16), steel, 0.03, 0.03, -0.03, 0, H);
+            // The can: collar, shoulder, body, foot.
+            b.Add(new CylinderGeometry(0.026, 0.026, 0.022, 18), steel, 0, -0.003, Z);
+            b.Add(new SphereGeometry(R, 22, 8, 0, Math.PI * 2, 0, H).Scale(1, 0.55, 1), orange, 0, -0.04, Z);
+            b.Add(new CylinderGeometry(R, R, 0.22, 24), orange, 0, -0.15, Z);
+            b.Add(new CylinderGeometry(R + 0.002, R + 0.002, 0.014, 24), black, 0, -0.055, Z);
+            b.Add(new CylinderGeometry(R + 0.002, R - 0.004, 0.02, 24), black, 0, -0.262, Z);
+            var g = new Group { name = "fogger" };
             b.Build(g, true);
+            // Labels on both sides, bent round it.
+            foreach (var s in new[] { -1, 1 })
+            {
+                void Wrap(string text, string ink, string board, double y, double high)
+                {
+                    const double ARC = 2.1;
+                    var m = new Mesh(new CylinderGeometry(R + 0.0015, R + 0.0015, high, 18, 1, true, -ARC / 2, ARC), TicketPlace.SignMat(text, ink, board, ARC * R, high)) { castShadow = false };
+                    // Turned towards its owner, who has to read it too.
+                    At(g, m, 0, y, Z, 0, s * (H - 0.5));
+                }
+                Wrap("EXTRA\nHOT", "#1d1b22", "#f2c500", -0.115, 0.082);
+                Wrap("NOT FOR SALAD", "#f2efe6", "#c22a20", -0.177, 0.03);
+                Wrap("PAID LEAVE PD", "#f2c500", "#232a3a", -0.215, 0.03);
+            }
             return g;
         }
-        /// The bit of hose the wearer sees: from the grip, down and away to the right.
-        public static Mesh OwnHose() => new Mesh(new TubeGeometry(new CatmullRomCurve3(new List<Vector3> { BUTT.Clone(), BUTT.Clone().Add(V(0.004, -0.06, 0.02)), V(0.07, -0.25, 0.06), V(0.2, -0.3, 0.13), V(0.36, -0.42, 0.3) }), 24, 0.012, 9), Paint(HOSE, 0.3));
-        /// The very front of it, and where the hose goes in, in its own space.
-        public static readonly Vector3 NOSE = new Vector3(0, 0.02, -0.35), BUTT = WeaponModels.GripSpace(0, -0.085, 0.002);
+        /// The very front of it, in its own space.
+        public static readonly Vector3 NOSE = new Vector3(0, 0.022, -0.218);
         static Vector3 V(double x, double y, double z) => new Vector3(x, y, z);
 
         // ---- What its wearer sees of it ----
@@ -261,9 +338,9 @@ namespace PaidLeave.Items
             {
                 void Ring(double a, double b, double n, int hex, double opacity, int order) =>
                     edge.Add(new Mesh(Frame(a, b, n, 2.2), Flat(hex, opacity)) { frustumCulled = false, renderOrder = order });
-                // Glass that is a little dirtier towards the rim, the orange rim, and the rubber outside it.
+                // Glass that is a little dirtier towards the rim, the frame, and the rubber outside it.
                 for (var i = 0; i < 4; i++) Ring(0.955 + i * 0.02, 0.945 + i * 0.02, 4.0, 0x8fb4c4, 0.035, 60);
-                Ring(1.035, 1.025, 4.4, RIM, 0.55, 61);
+                Ring(1.035, 1.025, 4.4, 0x2b2f38, 0.6, 61);
                 Ring(1.05, 1.045, 4.4, 0x14161c, 0.96, 62);
                 breath = Flat(0xdfeaf0, 0);
                 // (Many faint layers, so that it has no edge.)
@@ -301,77 +378,6 @@ namespace PaidLeave.Items
                 pane.visible = shield && low < 1;
                 var k = low * low * (3 - 2 * low);
                 pane.position.Set(-0.66 + swayX, -0.74 - k * 0.5 + swayY, -0.62);
-            }
-        }
-
-        /// A hose of one shape that is bent again every picture, in place: no new lists, no new shapes.
-        sealed class Hose : Group
-        {
-            const int RINGS = 15, SIDES = 8;
-            const double R = 0.014;
-            readonly BufferGeometry shape = new BufferGeometry();
-            readonly BufferAttribute at = new BufferAttribute(new float[RINGS * SIDES * 3], 3), out_ = new BufferAttribute(new float[RINGS * SIDES * 3], 3);
-            readonly Vector3[] line = new Vector3[RINGS];
-            readonly Vector3 way = new Vector3(), side = new Vector3(), up = new Vector3(), b = new Vector3(), c = new Vector3(), end = new Vector3(), pull = new Vector3();
-            /// Where it comes over the shoulder, and how far out the vest is.
-            public Vector3 from;
-            public double front;
-            /// The wand on its clip, while the hand has something else to do.
-            public Group clipped;
-            public Hose()
-            {
-                name = "hose";
-                var index = new List<int>();
-                for (var i = 0; i < RINGS - 1; i++)
-                    for (var j = 0; j < SIDES; j++)
-                    {
-                        int p = i * SIDES + j, q = i * SIDES + (j + 1) % SIDES;
-                        index.AddRange(new[] { p, q, p + SIDES, q, q + SIDES, p + SIDES });
-                    }
-                shape.SetAttribute("position", at).SetAttribute("normal", out_).SetIndex(index);
-                for (var i = 0; i < RINGS; i++) line[i] = new Vector3();
-                Add(new Mesh(shape, Paint(HOSE, 0.3)) { frustumCulled = false });
-            }
-            /// To the wand in this hand, or to the one on the clip. World matrices must be fresh.
-            public void Follow(Object3D wand)
-            {
-                clipped.visible = wand == null;
-                wand ??= clipped;
-                wand.UpdateWorldMatrix(true, false);
-                UpdateWorldMatrix(true, false);
-                end.Copy(BUTT).ApplyMatrix4(wand.matrixWorld);
-                pull.Copy(BUTT); pull.y -= 0.1;
-                pull.ApplyMatrix4(wand.matrixWorld);
-                WorldToLocal(end); WorldToLocal(pull);
-                pull.Sub(end).Normalize();
-                // It leaves the shoulder downwards and the grip the way the grip points, with slack in between.
-                var far = end.DistanceTo(from);
-                var slack = Math.Min(0.34, 0.1 + far * 0.45);
-                b.Copy(from); b.y -= slack; b.z += 0.07;
-                c.Copy(end).AddScaledVector(pull, slack);
-                for (var i = 0; i < RINGS; i++)
-                {
-                    double t = i / (RINGS - 1.0), s = 1 - t;
-                    var l = line[i].Copy(from).MultiplyScalar(s * s * s).AddScaledVector(b, 3 * s * s * t).AddScaledVector(c, 3 * s * t * t).AddScaledVector(end, t * t * t);
-                    // Round the chest and the cans on it, not through them.
-                    double w = 0.36, d = front + 0.1, r = Math.Sqrt(l.x * l.x / (w * w) + l.z * l.z / (d * d)), k = Math.Min(1, Math.Min(t, s) * 7);
-                    if (r > 0.01 && r < 1 && l.y > -0.15 && l.y < 0.46) { l.x *= 1 + (1 / r - 1) * k; l.z *= 1 + (1 / r - 1) * k; }
-                }
-                for (var i = 0; i < RINGS; i++)
-                {
-                    way.Copy(line[Math.Min(RINGS - 1, i + 1)]).Sub(line[Math.Max(0, i - 1)]).Normalize();
-                    side.Set(way.y, -way.x, 0);
-                    if (side.LengthSq() < 0.01) side.Set(0, way.z, -way.y);
-                    side.Normalize();
-                    up.CrossVectors(way, side);
-                    for (var j = 0; j < SIDES; j++)
-                    {
-                        double a = j * Math.PI * 2 / SIDES, x = Math.Cos(a), y = Math.Sin(a), nx = side.x * x + up.x * y, ny = side.y * x + up.y * y, nz = side.z * x + up.z * y;
-                        out_.SetXYZ(i * SIDES + j, nx, ny, nz);
-                        at.SetXYZ(i * SIDES + j, line[i].x + nx * R, line[i].y + ny * R, line[i].z + nz * R);
-                    }
-                }
-                at.needsUpdate = out_.needsUpdate = true;
             }
         }
 
@@ -413,39 +419,10 @@ namespace PaidLeave.Items
             // A medal nobody asks about.
             k.Box(0x3d6fd0, (0.022, 0.05, 0.006), (0.17, 0.43, front + 0.034));
             k.Add(Paint(GOLD, 0.35), new CylinderGeometry(0.022, 0.022, 0.008, 14), (0.17, 0.395, front + 0.036), (H, 0, 0));
-            // The thing off a garden centre shelf: two tanks of the strong stuff, a pump, and a hose to the shoulder.
-            double rear = -back - 0.115;
-            foreach (var s in new[] { -1, 1 })
-            {
-                k.Add(Shiny(ORANGE), new CylinderGeometry(0.088, 0.088, 0.26, 20), (s * 0.1, 0.27, rear));
-                k.Add(Shiny(ORANGE), Bowl(0.088, 0.06, 0.088), (s * 0.1, 0.4, rear));
-                k.Add(Shiny(ORANGE), Bowl(0.088, 0.05, 0.088), (s * 0.1, 0.14, rear), (Math.PI, 0, 0));
-                k.Tube(STEEL, (0.03, 0.034, 0.04), (s * 0.1, 0.465, rear));
-                foreach (var y in new[] { 0.2, 0.345 }) k.Add(Paint(STRAP), new TorusGeometry(0.09, 0.008, 5, 20), (s * 0.1, y, rear), (H, 0, 0));
-            }
-            k.Tube(STEEL, (0.012, 0.012, 0.2), (0, 0.475, rear), (0, 0, H), 8);
-            // (The gauge has been in the red since it was hired.)
-            k.Add(Paint(WHITE), new CylinderGeometry(0.036, 0.036, 0.02, 16), (0, 0.5, rear - 0.01), (H, 0, 0));
-            k.Box(0xc22a20, (0.006, 0.03, 0.004), (0.008, 0.508, rear - 0.022), (0, 0, -0.7));
-            var hose = new List<(double x, double y, double z)> { (-0.1, 0.48, rear), (-0.16, 0.53, rear + 0.03), (-0.225, 0.56, -back + 0.02), (-0.245, 0.575, 0), (-0.235, 0.53, front - 0.08), (-0.215, 0.44, front + 0.03) };
-            for (var i = 1; i < hose.Count; i++)
-            {
-                Vector3 a = new Vector3(hose[i - 1].x, hose[i - 1].y, hose[i - 1].z), b = new Vector3(hose[i].x, hose[i].y, hose[i].z), way = b.Clone().Sub(a);
-                var e = new Euler().SetFromQuaternion(new Quaternion().SetFromUnitVectors(new Vector3(0, 1, 0), way.Clone().Normalize()));
-                k.Add(Paint(HOSE, 0.3), new CapsuleGeometry(0.014, way.Length(), 4, 8), ((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2), (e.x, e.y, e.z));
-            }
             // Zip ties on the belt, enough for a wedding.
             for (var i = 0; i < 5; i++) k.Add(Paint(WHITE), new TorusGeometry(0.05 + i * 0.003, 0.004, 4, 16), (0.235 + i * 0.003, 0.05, -back + 0.01 - i * 0.004), (0.1 * i, 0.4 - i * 0.1, 0.2 * i));
             var g = k.Build("wear:riotArmor");
-            // The wand hangs on the vest until somebody takes it.
-            var hoseOn = new Hose { from = new Vector3(-0.215, 0.44, front + 0.03), front = front, clipped = Wand() };
-            At(g, new Mesh(new BoxGeometry(0.06, 0.03, 0.03), Paint(STRAP)), -0.235, 0.165, front + 0.03);
-            hoseOn.clipped.position.Set(-0.235, 0.2, front + 0.062);
-            hoseOn.clipped.rotation.Set(-H, 0, -0.6);
-            g.Add(hoseOn.clipped, hoseOn);
-            At(g, Label("EXTRA HOT", "#1d1b22", "#f2c500", 0.24, 0.062), 0, 0.3, rear - 0.092, 0, Math.PI);
-            At(g, Label("NOT FOR SALAD", "#f2efe6", "#c22a20", 0.24, 0.05), 0, 0.243, rear - 0.092, 0, Math.PI);
-            At(g, Label("RIOT TEAM", "#f2c500", "#232a3a", 0.36, 0.066), 0, 0.155, -back - 0.0315, 0, Math.PI);
+            At(g, Label("RIOT TEAM", "#f2c500", "#232a3a", 0.4, 0.1), 0, 0.33, -back - 0.0315, 0, Math.PI);
             return g;
         }
         const int WHITE = 0xf2efe6;
@@ -514,17 +491,12 @@ namespace PaidLeave.Items
         }
         static readonly Quaternion _q = new Quaternion();
         static readonly Euler _e = new Euler(0, 0, 0, "YXZ");
-        /// After the pose: keeps the shield upright and facing ahead, whatever the arm is doing, and takes the hose to the wand in the hand. `yaw`:
+        /// After the pose: keeps the shield upright and facing ahead, whatever the arm is doing. `yaw`:
         /// which way its owner faces.
         public static void Steady(Dressed on, double yaw)
         {
             foreach (var g in on.carry.Worn)
             {
-                if (g.name == "wear:riotArmor")
-                {
-                    foreach (var part in g.children) (part as Hose)?.Follow(on.tools.WandOut);
-                    continue;
-                }
                 if (g.name != "wear:riotShield") continue;
                 g.parent.UpdateWorldMatrix(true, false);
                 g.parent.matrixWorld.Decompose(new Vector3(), _q, new Vector3());
