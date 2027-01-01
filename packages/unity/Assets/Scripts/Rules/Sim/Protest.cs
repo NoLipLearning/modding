@@ -142,6 +142,8 @@ namespace PaidLeave.Sim
         {
             o.horde = true;
             o.protest = true;
+            // This crowd is the crowd.
+            o.crowds = null;
             o.time = "day";
             o.mobs = new List<MobPlan> { new MobPlan { id = "suits", n = POOL, at = new XZ { x = CENTER.x, z = CENTER.z }, r = 19, mood = "held", name = "Protester" } };
             return o;

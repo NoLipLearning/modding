@@ -449,8 +449,26 @@ namespace PaidLeave.Core
             var horde = call == "horde";
             // "Hot Air", the march in inflatable suits.
             var march = call == "hot-air";
+            // "crowd:60": that many people before the bar (Rules/Sim/Mobs.cs).
+            var crowd = call.StartsWith("crowd:") ? int.Parse(call.Split(':')[1]) : -1;
+            var beside = call.EndsWith(":side");
+            if (crowd >= 0) call = "bar-fight";
+            // "look:park-streaker": a call from above, with everybody who came to look (Rules/Sim/Gather.cs). "look:street": the town as a shift begins.
+            var above = call.StartsWith("look:");
+            if (above) call = call.Substring(5);
+            if (call == "street")
+            {
+                Desk.StartShift(Json.Object(("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll), ("time", "day")));
+                Desk.Mode = "play";
+                untidy = true;
+                Sounds.Scene("world");
+                CrowdFilm.Street(Play);
+                return;
+            }
             var what = Json.Object(("mission", horde || march ? "bar-fight" : call), ("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll));
             if (horde) (what["horde"], what["driverMode"]) = (true, "comply");
+            if (crowd >= 0) what["driverMode"] = "comply";
+            if (crowd > 0) what["mobs"] = CrowdFilm.Plans(crowd);
             if (march) (what["horde"], what["protest"], what["driverMode"]) = (true, true, "comply");
             Desk.Start(what);
             Desk.Mode = "play";
@@ -463,6 +481,16 @@ namespace PaidLeave.Core
                     var b = MarchBot.Input(Play.World);
                     (i.yaw, i.pitch, i.move, i.sprint, i.aim, i.fire, i.weapon, i.interact) = (b.yaw, b.pitch, b.move, b.sprint, b.aim, b.fire, b.weapon, b.interact);
                 };
+                return;
+            }
+            if (above)
+            {
+                CrowdFilm.Above(Play);
+                return;
+            }
+            if (crowd >= 0)
+            {
+                CrowdFilm.Begin(Play, beside);
                 return;
             }
             if (horde)

@@ -231,6 +231,7 @@ namespace PaidLeave.Core
             Falls?.Install();
             this.lent.level?.Invoke(first);
             faces = new OtherFaces(mouths);
+            glances = new Glances((i, f) => PlaceBystander(bystanders[i], i, f));
             scene.Add(ShadowWarmer());
             underfoot = new UnderfootView(scene);
             whole = Build(first);
@@ -917,6 +918,9 @@ namespace PaidLeave.Core
         /// A call made after a real video: its moves are the video's.
         bool Real => speechScene.StartsWith("real-", StringComparison.Ordinal);
 
+        /// Who of a big crowd is posed anew in this picture (Core/Glances.cs).
+        readonly Glances glances;
+
         void PlaceBystander(IPerson h, int i, TypesFrame f)
         {
             var c = f.civilians != null && i < f.civilians.Count ? f.civilians[i] : null;
@@ -1067,7 +1071,10 @@ namespace PaidLeave.Core
                 if (d != null) PlaceSuspect(others[i], d, f, i + 1);
             }
             LayLimbs(f);
-            for (var i = 0; i < bystanders.Count; i++) PlaceBystander(bystanders[i], i, f);
+            glances.Begin(f, camera, civDefs);
+            for (var i = 0; i < bystanders.Count; i++)
+                if (glances.Skips(bystanders[i], i, f)) glances.Move(bystanders[i], f.civilians[i]);
+                else PlaceBystander(bystanders[i], i, f);
             PlaceDoors(f);
             PlaceCars(f);
             level.ApplyPieces(f.pieces, f.t);
@@ -1326,6 +1333,12 @@ namespace PaidLeave.Core
             }
             n = walkers.Count;
             for (var i = 0; i < n; i++)
+                if (!glances.Waits(walkers[i], f.walkers[i], i, f, camera, late ??= PlaceWalker)) PlaceWalker(i, f, glances.Gap(walkers[i], gap));
+        }
+        Action<int, TypesFrame, double> late;
+
+        void PlaceWalker(int i, TypesFrame f, double gap)
+        {
             {
                 var w = f.walkers[i];
                 var h = walkers[i];

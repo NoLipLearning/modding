@@ -114,7 +114,7 @@ static partial class Program
         IEnumerable<string> All(string folder) => Directory.GetFiles($"{content}/{folder}", "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(File.ReadAllText);
         var book = PaidLeave.Replay.CallBook.Read(All("levels"), All("incidents"), All("real"));
         if (args.Length > 0 && args[0] == "cuffs") return Cuffs(book, content, args.Length > 1 ? args[1] : null);
-        if (args.Length > 0 && args[0] == "crowd") return Crowds(book, args.Length > 1 ? args[1] : null);
+        if (args.Length > 0 && args[0] == "crowd") return Crowds(book, args.Length > 1 ? args[1] : null, args.Length > 2 ? args[2] : "0/1");
         if (args.Length > 0 && args[0] == "march") return Marches(book, args.Length > 1 ? args[1] : null);
         var call = args.Length > 0 ? args[0] : "traffic-stop";
         var seconds = args.Length > 1 ? double.Parse(args[1]) : 20;
