@@ -56,7 +56,7 @@ namespace PaidLeave
             tugWorst = Math.Max(tugWorst, at);
         }
 
-        /// Real hands in the brawl pull: with --new-pull, until Eric has approved it.
+        /// Real hands in the brawl pull (off with --old-pull).
         public bool Pulls;
         public void HaulClear() => haul.Clear();
         public void Haul(int who, double t, bool held, double dist, double ahead, double left, object to)
