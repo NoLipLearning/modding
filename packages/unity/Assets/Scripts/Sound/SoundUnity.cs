@@ -1,13 +1,11 @@
 using System;
 using System.IO;
-using Microsoft.ClearScript;
-using Microsoft.ClearScript.V8;
 using UnityEngine;
 
 namespace PaidLeave
 {
     /// Lets Unity's speakers play what the game's own sound code asks for: the only file of the sound that knows Unity.
-    /// Put it on after `play.js` has been loaded and before the first call opens. It takes Unity's own way of placing
+    /// It takes Unity's own way of placing
     /// sounds out of it: directions and distance are all worked out in Place.cs.
     public sealed class SoundUnity : MonoBehaviour
     {
@@ -16,7 +14,7 @@ namespace PaidLeave
         public Mixer Mixer => card.Mixer;
         double picture;
 
-        public static SoundUnity On(GameObject with, V8ScriptEngine js, bool patient = false)
+        public static SoundUnity On(GameObject with, bool patient = false)
         {
             AudioSettings.GetDSPBufferSize(out var size, out var count);
             var rate = AudioSettings.outputSampleRate;
@@ -26,8 +24,6 @@ namespace PaidLeave
                 Ahead = Math.Max(0.02, (double)size / rate + 0.012),
             };
             card.Mixer.Log = s => Debug.LogWarning(s);
-            js.Execute("globalThis.hosts ??= {}");
-            ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("sound", card);
             // OnAudioFilterRead is only called beside something that plays, or on the listener.
             // Beside both, Unity doesn't know which of the two it is for, so it gets a thing of its own.
             var speaker = new GameObject("Speaker");
