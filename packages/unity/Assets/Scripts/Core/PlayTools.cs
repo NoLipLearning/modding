@@ -114,6 +114,11 @@ namespace PaidLeave.Core
         World last;
         double next;
         int count = -1;
+        /// All that can be said during a drone flight, and how far down that list everything is asked for.
+        List<SimEvent> flight;
+        int asked;
+        /// So many lines of it at a time: each has to be unpacked, and a whole flight at once holds the picture up.
+        const int Each = 4;
         static readonly string[] Theirs = { "open", "detail", "listen", "close", "help", "heard" }, Ours = { "question", "afterDetail", "afterListen" };
 
         public void Warm(World w, S.VoiceClips clips)
@@ -121,6 +126,7 @@ namespace PaidLeave.Core
             if (clips == null || w.floor == null) return;
             if (w == last && w.t < next && next - w.t < 0.6 && count == w.floor.waiting.Count) return;
             count = w.floor.waiting.Count;
+            if (w != last || !FpvRules.FpvFlying(w)) flight = null;
             last = w;
             next = w.t + 0.22;
             string id = w.incident.id, who = w.driver.personality?.id;
@@ -130,7 +136,14 @@ namespace PaidLeave.Core
                 clips.Soon(e.text, DialogueFloor.VoiceOf(e), SharedVoiceCast.SpeakerSlot(id, e, who));
             }
             // A scripted scene (the Real Calls) knows what it says next, nearest first.
-            foreach (var e in SceneRules.SceneAhead(w)) clips.Soon(e.text, DialogueFloor.VoiceOf(e), SharedVoiceCast.SpeakerSlot(id, e, who), Play.How(e));
+            if (FpvRules.FpvFlying(w))
+            {
+                // In the air anything can be next. The list stays the same, so every line is asked for once.
+                if (flight == null) (flight, asked) = (SceneRules.SceneAhead(w), 0);
+                for (var i = 0; i < Each && asked < flight.Count; i++, asked++)
+                    clips.Soon(flight[asked].text, DialogueFloor.VoiceOf(flight[asked]), SharedVoiceCast.SpeakerSlot(id, flight[asked], who), Play.How(flight[asked]));
+            }
+            else foreach (var e in SceneRules.SceneAhead(w)) clips.Soon(e.text, DialogueFloor.VoiceOf(e), SharedVoiceCast.SpeakerSlot(id, e, who), Play.How(e));
             if (w.opts.patrol == true || w.mission.ended || V8.Hypot(w.officer.pos.x - w.driver.pos.x, w.officer.pos.z - w.driver.pos.z) > 14) return;
             var slot = SharedVoiceCast.SuspectSlot(id, 0, who);
             var t = DialogueCheckin.TopicFor(w);
