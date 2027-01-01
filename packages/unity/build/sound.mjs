@@ -28,5 +28,10 @@ export function writeLists(to, there = (f) => existsSync(`${to}/${f}`)) {
     if (kept.length) sfx[name] = kept;
   }
   save('sfx/index.json', { sounds: sfx });
+  // What the browser game has inside its code, for the sounds in C#: who has takes of their own, and how words look on lips.
+  const src = (f) => JSON.parse(readFileSync(resolve(pub, '../..', f), 'utf8'));
+  save('cast.json', src('../content/voices/cast.json'));
+  save('lipModel.json', src('client/src/audio/lipModel.json'));
+  save('lipWords.json', src('client/src/audio/lipWords.json'));
   return Object.keys(clips).length;
 }

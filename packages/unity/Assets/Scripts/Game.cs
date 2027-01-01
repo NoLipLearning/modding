@@ -37,6 +37,8 @@ namespace PaidLeave
         PageUnity page;
         ScriptDoors doors;
         DisplayUnder under;
+        /// --menu-walk: somebody goes through the menus alone, to check them.
+        MenuWalkUnity walk;
         HudUnity hud;
         Side side;
         Limp limp;
@@ -96,7 +98,9 @@ namespace PaidLeave
             js = Rules.Engine();
             stage = new Stage(js, paint) { moon = moon };
             // A film starts from an empty save, and leaves the player's own alone.
-            store = new StoreUnity(js, alone ? Path.Combine(Application.temporaryCachePath, "film " + Guid.NewGuid()) : null);
+            // So does somebody who walks through the menus alone; that one has played before.
+            var walking = alone ? null : Arg("--menu-walk");
+            store = new StoreUnity(js, alone ? Path.Combine(Application.temporaryCachePath, "film " + Guid.NewGuid()) : walking != null ? MenuWalkUnity.Saves() : null);
             net = new NetUnity(js, alone);
             // Off until Eric has seen it: the menus in C#. Never in a film or a speed test; the old switch always wins.
             var native = args.Contains("--native-menus") && !args.Contains("--old-menus") && !alone;
@@ -108,8 +112,8 @@ namespace PaidLeave
             if (!args.Contains("--old-tasers")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("tasers", new Tasers());
             // --old-bodies: as the rules' own physics has them, to compare.
             if (!args.Contains("--old-bodies")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("limp", limp = new Limp());
-            // Off until Eric has seen it: once a tased body tips over, it is Unity's, stiff and shaking.
-            if (args.Contains("--native-tasers")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("shocks", true);
+            // --old-shocks: a tased body is the rules' own all the way down, to compare. Else it is Unity's once it tips over, stiff and shaking.
+            if (!args.Contains("--old-shocks")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("shocks", true);
             if (!args.Contains("--old-falls")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("falls", new Falls());
             // --old-cars: they lean and bounce as in the browser, and nothing comes off, to compare.
             if (!args.Contains("--old-cars"))
@@ -153,6 +157,15 @@ namespace PaidLeave
             if (!args.Contains("--old-microFX")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("microFX", new SmallEffects());
             if (!args.Contains("--old-cameras")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("replayCamera", new ReplayHost());
             sound = SoundUnity.On(eye.gameObject, js, filming);
+            // The sounds in C#: all of them, or only the town's own noises. The old switch always wins.
+            var everySound = args.Contains("--native-sound") && !args.Contains("--old-sound");
+            NativeSound nativeSound = null;
+            if (everySound || args.Contains("--native-town-sound") && !args.Contains("--old-town-sound"))
+            {
+                nativeSound = new NativeSound(sound.Card, everySound);
+                nativeSound.Engine.Wrong = e => Debug.LogException(e);
+                ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("audio", nativeSound);
+            }
             // Nobody listens to a check, and it may run at night.
             if (alone) AudioListener.volume = 0;
             var tapes = Eye.Tapes = new Tapes(sound.Mixer, Path.Combine(Application.temporaryCachePath, "films"));
@@ -161,11 +174,17 @@ namespace PaidLeave
             if (!args.Contains("--old-reports")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("desk", net.Desk(store.Store));
             stage.Late = () => tapes.Clipping;
             sound.Card.Side = () => tapes.Side;
+            if (nativeSound != null) (nativeSound.TapeLoud, nativeSound.TapeMix) = (tapes.Loud, tapes.Mix);
             friends = new VoiceUnity(js, sound.Mixer, eye.transform, alone);
             js.Execute("game.js", Rules.Text("game.js"));
             stage.Begin();
             Door.InvokeMethod("begin");
             doors?.Open(Application.Quit);
+            if (walking != null)
+            {
+                walk = new MenuWalkUnity(js, native, walking);
+                StartCoroutine(walk.Go());
+            }
             Debug.Log($"READY in {from.Elapsed.TotalSeconds:0.0} s");
 
             if (filming)
@@ -273,6 +292,7 @@ namespace PaidLeave
             var dt = Time.deltaTime;
             clock += dt;
             pictures++;
+            var all = walk != null ? Stopwatch.StartNew() : null;
             if (story) Tell();
             if (actor != null) Act();
             else if (page != null) page.Input();
@@ -299,6 +319,7 @@ namespace PaidLeave
             else menus.Show(filming);
             if (bare) Shader.SetGlobalTexture("_HudSheet", Texture2D.blackTexture);
             else if (!(page != null ? page.Open : menus.Open)) hud.Show(filming);
+            if (all != null) walk.Picture(all.Elapsed.TotalMilliseconds);
             // Now it is drawn as it is after this tick; one picture later the next shot may be going off.
             if (compareTicks != null)
             {

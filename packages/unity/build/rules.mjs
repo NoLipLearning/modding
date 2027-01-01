@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { nativeSound } from './native.mjs';
 import { pageData } from './page.mjs';
 import { bar, content } from './swap.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
@@ -42,7 +43,7 @@ const bundle = (from, to, plugins = []) =>
 await bundle('entry.ts', 'rules.js');
 await bundle('lips.ts', 'lips.js');
 // Today's play.ts itself with the incident video, in place of the first one (see docs/unity-play.md).
-await bundle('video.ts', 'play.js', [content, bar]);
+await bundle('video.ts', 'play.js', [content, bar, nativeSound]);
 const all = (dir) =>
   readdirSync(`${root}/content/${dir}`)
     .filter((f) => f.endsWith('.json'))

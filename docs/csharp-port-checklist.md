@@ -50,6 +50,17 @@ The menus ask for a call through one door (`ICalls`: start, start a shift, leave
 7. A13: reports. A11: stories and checks.
 8. X1: `game.js`, `side.js`, `lips.js`, `rules.js`, ClearScript and the V8 files out of the build. Then a full call, a full shift and a co-op game in a player without them.
 
+### A3 and A4 · all sound, music, voices and lips (Claude, December 31)
+
+Everything today's sound code asks of the mixer is now worked out in C# (`packages/unity/Assets/Scripts/Audio`) and handed to the mixer that was already there. **Off by default. Needs Unity check**: nothing of this has run in Unity.
+
+- Switches: `--native-sound` for all of it, `--native-town-sound` for only the town's noises (A3), `--old-sound` and `--old-town-sound` to go back; an old switch always wins. Whichever side is on makes the sound alone, so nothing plays twice.
+- The rules still run in TypeScript, so today's code says what happened, with one call into C# a picture (`bridge/nativeSound.ts`).
+- Checks: `tools/unity/audio/live.mjs` plays the same call twice in ClearScript and compares every order for the mixer; `tools/unity/audio/lips.mjs` compares the lips; `sh tools/unity/replay/check.sh videosound friendsound` compares the sound of the C# video player and of friends' voices. Numbers are in the pull request.
+- For the C# replays, mic and voice chat (A9, A10): `VideoSound` (the video player's sound), `FriendSound` (friends' voices, and the player's own microphone on bug clips) and `Microphone`. Nothing makes them yet; whoever switches those on does.
+- Still TypeScript until the rules are C#: predicting the player's own shot (`predict.ts`), which walls and doors a sound goes through, and the words of a call.
+- [What is different on purpose, and old faults that were copied](csharp-differences.md)
+
 ### A1, A2, A5 · connected to the live picture (Claude, December 31)
 
 On `claude/project-thread-ev4um2`. **Needs Unity check**: nothing of this has run in Unity yet. Switches back: `--old-water`, `--old-hits`, `--old-fireFX`, and `--old-calls` for the short way into C#. How it works: [unity-flecks.md](unity-flecks.md).
@@ -64,7 +75,7 @@ On `claude/project-thread-ev4um2`. **Needs Unity check**: nothing of this has ru
 Code in `Assets/Scripts/Front/`, comparison in [tools/unity/front](../tools/unity/front/README.md). **Needs Unity check**: nothing of it has been compiled or run in Unity yet.
 
 - **On-screen display: can be switched on** with `--native-hud`; `--old-hud` always wins. It takes one text a picture (3.6 KB). Off by default until Eric has seen it. Films made inside the game still use the old one, and so do the two counters of the horde and the raccoons.
-- **Menus: can be switched on** with `--native-menus`; `--old-menus` always wins, and films and speed tests never use them. The play is still the script's (bridge/front/half.ts), and only the C# side writes the save and the settings then. Off by default until Eric has seen it; not yet run in Unity. One run through without Unity: `node tools/unity/menus/native.mjs`.
+- **Menus: can be switched on** with `--native-menus`; `--old-menus` always wins, and films and speed tests never use them. The play is still the script's (bridge/front/half.ts), and only the C# side writes the save and the settings then. Off by default until Eric has seen it; not yet run in Unity. One run through without Unity: `node tools/unity/menus/native.mjs`. In Unity: start the built game with `--native-menus --menu-walk=<folder>` (and once with `--menu-walk` alone for today's menus); it uses a save of its own, clicks through title, call, pause, review and video, and leaves pictures and `walk.txt` with what worked and the time each picture took.
 - **Menu screens, layout, painting, mouse and keys of the page:** written, same answers as the old code, not switched on. They need the menu half of `app.ts`, which is being written.
 - **Settings, keys, saves, daily, ranks:** the same. The one-time import of a browser career is in `Keep/BrowserSave.cs`.
 - `Menus/PageUnity.cs` shows a C# page in Unity. The level editor's panel uses it too.
@@ -85,11 +96,7 @@ Code in `Assets/Scripts/Front/`, comparison in [tools/unity/front](../tools/unit
 
 [Busy-call capture instructions](../tools/unity/m1/README.md). The 600-frame ClearScript WaterGrid smoke test passed. Needs Unity check. Waiting for a busy-call report before investigating walker speed or ranking Stage 4. No file status changes.
 
-### A3 · town ambience audition
-
-18 sound types and the zone walk passed the reference audio tolerances. 43,930,624 samples checked across source switches. Needs Unity check. The Editor audition is isolated from the live game. LevelView still starts the old sound directly. No live switch without approval and native level selection.
-
-- Next up is Editor review of A1–A3.
+- Next up is Editor review of A1–A4.
 
 ### A2 · pellet trails and hit surfaces
 
@@ -151,9 +158,9 @@ Of **765 files**, **707 still need work or verification**. This includes 155 wit
 | `packages/sim` | 237 | 207 | 21 | 0 | 0 | 5 | 4 |
 | `packages/shared` | 26 | 24 | 1 | 0 | 0 | 0 | 1 |
 | `packages/director` | 11 | 10 | 0 | 0 | 0 | 0 | 1 |
-| `packages/client` | 444 | 217 | 177 | 0 | 0 | 8 | 42 |
-| `packages/unity/bridge` | 47 | 8 | 22 | 0 | 0 | 7 | 10 |
-| **Total** | 765 | 466 | 221 | 0 | 0 | 20 | 58 |
+| `packages/client` | 444 | 182 | 212 | 0 | 0 | 8 | 42 |
+| `packages/unity/bridge` | 47 | 7 | 23 | 0 | 0 | 7 | 10 |
+| **Total** | 765 | 430 | 257 | 0 | 0 | 20 | 58 |
 
 ## Job map
 
@@ -164,7 +171,7 @@ Each file has one primary job for counting. A11–A14 cover additional client wo
 | A1 | Water, hose cuts and lens drops | 6 | 0 | 5 | 0 | 0 | 1 | 0 |
 | A2 | Bullet strikes, debris, cloth, dents and glass | 12 | 1 | 10 | 0 | 0 | 1 | 0 |
 | A3 | Town ambience and listener hookup | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
-| A4 | Other sound, music, voices and lip tracks | 38 | 35 | 1 | 0 | 0 | 0 | 2 |
+| A4 | Other sound, music, voices and lip tracks | 38 | 0 | 36 | 0 | 0 | 0 | 2 |
 | A5 | Fire, smoke and haze | 12 | 1 | 7 | 0 | 0 | 4 | 0 |
 | A6 | People, motion, clothing, equipment, wounds and blood | 110 | 81 | 24 | 0 | 0 | 5 | 0 |
 | A7 | World, buildings, lighting, vehicles and props | 96 | 86 | 6 | 0 | 0 | 4 | 0 |
@@ -542,10 +549,10 @@ Join each directory heading and filename for the repository path. A blank note m
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `app.ts` | A11 | not started |  |
+| `app.ts` | A11 | partly done | The menus' half is Front/App. Off by default (`--native-menus`); needs Unity check |
 | `beta.ts` | A13 | not started |  |
 | `bugClip.ts` | A13 | partly done | Tapes.cs handles capture |
-| `chestCues.ts` | A4 | not started |  |
+| `chestCues.ts` | A4 | partly done | Audio/ToolSounds.cs and Replay/ChestCues.cs |
 | `content.ts` | B1 | not started |  |
 | `cosmetics.ts` | A8 | partly done | Front/Keep/Cosmetics.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `credits.ts` | A8 | partly done | Front/Keep/Credits.cs. Same answers as the old code. Not switched on yet; needs Unity check |
@@ -578,42 +585,42 @@ Join each directory heading and filename for the repository path. A blank note m
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `acoustics.ts` | A4 | not started |  |
-| `bodyFalls.ts` | A4 | not started |  |
-| `boomSound.ts` | A4 | not started |  |
-| `captionTime.ts` | A4 | not started |  |
-| `carAudio.ts` | A4 | not started |  |
-| `carRadio.ts` | A4 | not started |  |
-| `clipTape.ts` | A4 | not started |  |
-| `clips.ts` | A4 | not started |  |
-| `fallSurface.ts` | A4 | not started |  |
-| `fireSound.ts` | A4 | not started |  |
-| `fistSound.ts` | A4 | not started |  |
-| `fleetSound.ts` | A4 | not started |  |
-| `fpvSound.ts` | A4 | not started |  |
+| `acoustics.ts` | A4 | partly done | Acoustics.cs. The walls and doors are still asked in TypeScript until the rules are C# |
+| `bodyFalls.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `boomSound.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `captionTime.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `carAudio.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `carRadio.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `clipTape.ts` | A4 | partly done | Reel.cs, VideoSound.cs |
+| `clips.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `fallSurface.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `fireSound.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `fistSound.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `fleetSound.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `fpvSound.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
 | `ledger.ts` | A4 | not needed | Reference sound test log. Use for comparisons |
-| `lipSync.ts` | A4 | not started |  |
-| `lipWorker.ts` | A4 | not started |  |
-| `lips.ts` | A4 | not started |  |
-| `mouthTrack.ts` | A4 | not started |  |
-| `pieceMusic.ts` | A4 | not started |  |
-| `pieceSounds.ts` | A4 | not started |  |
-| `predict.ts` | A4 | not started |  |
-| `raccoonSounds.ts` | A4 | not started |  |
-| `reverb.ts` | A4 | not started |  |
-| `samples.ts` | A4 | not started |  |
-| `sceneSound.ts` | A4 | not started |  |
-| `sfx.ts` | A4 | partly done | Mixer.cs and MadeSounds.cs. Skip Web Audio setup |
-| `shiftRadio.ts` | A4 | not started |  |
-| `smallSounds.ts` | A4 | not started |  |
-| `soundZones.ts` | A3 | partly done | TownAudition.cs comparison. Live level selection pending |
-| `speech.ts` | A4 | not started |  |
-| `speechQueue.ts` | A4 | not started |  |
-| `swarmSound.ts` | A4 | not started |  |
-| `toolSounds.ts` | A4 | not started |  |
-| `voicePick.ts` | A4 | not started |  |
-| `voiceTone.ts` | A4 | not started |  |
-| `workingSet.ts` | A4 | not started |  |
+| `lipSync.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `lipWorker.ts` | A4 | partly done | Lips.cs, on a thread of its own |
+| `lips.ts` | A4 | partly done | Lips.cs, Mouths.cs |
+| `mouthTrack.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `pieceMusic.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `pieceSounds.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `predict.ts` | A4 | partly done | Predicting the own shot stays with the rules; its sounds are C# |
+| `raccoonSounds.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `reverb.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `samples.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `sceneSound.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `sfx.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `shiftRadio.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `smallSounds.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `soundZones.ts` | A3 | partly done | TownZones.cs in the live game, --native-town-sound |
+| `speech.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `speechQueue.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `swarmSound.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `toolSounds.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `voicePick.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `voiceTone.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `workingSet.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
 
 ### `packages/client/src/camera` · 2
 
@@ -1067,7 +1074,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `hud.ts` | A8 | partly done | HudUnity.cs |
 | `limp.ts` | A6 | Claude Code owns it | Runovers |
 | `line.ts` | A10 | partly done | Online/Lines.cs. Same answers as the old code; needs Unity check |
-| `lips.ts` | A4 | not started | Replace separate lip engine |
+| `lips.ts` | A4 | partly done | Lips.cs, Mouths.cs |
 | `mic.ts` | A10 | partly done | Talk/MicSound.cs, TalkUnity.cs. Same answers as the old code; needs Unity check |
 | `net.ts` | A10 | partly done | NetUnity.cs |
 | `page.ts` | X1 | not needed | Browser or engine shim. Retire after consumers |

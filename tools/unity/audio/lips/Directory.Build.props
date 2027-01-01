@@ -1,0 +1,8 @@
+<Project>
+  <!-- Built files go to the temp folder, never into the repo. -->
+  <PropertyGroup>
+    <Built>$([System.IO.Path]::Combine($([System.IO.Path]::GetTempPath()), 'paid-leave-lips'))/</Built>
+    <BaseIntermediateOutputPath>$(Built)obj/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(Built)bin/</BaseOutputPath>
+  </PropertyGroup>
+</Project>

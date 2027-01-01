@@ -19,7 +19,7 @@
     <Compile Include="../../../packages/unity/Assets/Scripts/Planner/*.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Mic/*.cs" Exclude="../../../packages/unity/Assets/Scripts/Mic/*Unity.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Side/*.cs" />
-    <Compile Include="../../../packages/unity/Assets/Scripts/Sound/*.cs" Exclude="../../../packages/unity/Assets/Scripts/Sound/SoundUnity.cs" />
+    <Compile Include="../../../packages/unity/Assets/Scripts/Sound/*.cs" Exclude="../../../packages/unity/Assets/Scripts/Sound/*Unity.cs;../../../packages/unity/Assets/Scripts/Sound/NativeSound.cs" />
     <ProjectReference Include="../net/std/sockets.csproj" />
   </ItemGroup>
   <ItemGroup>
