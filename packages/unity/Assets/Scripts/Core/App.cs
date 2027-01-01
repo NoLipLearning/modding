@@ -454,6 +454,9 @@ namespace PaidLeave.Core
             var beside = call.EndsWith(":side");
             if (crowd >= 0) call = "bar-fight";
             // "look:park-streaker": a call from above, with everybody who came to look (Rules/Sim/Gather.cs). "look:street": the town as a shift begins.
+            // "pepper:park-streaker": that call, and the officer walks up to whoever is nearest and sprays them (MessFilm.cs).
+            var pepper = call.StartsWith("pepper:");
+            if (pepper) call = call.Substring(7);
             var above = call.StartsWith("look:");
             if (above) call = call.Substring(5);
             if (call == "street")
@@ -489,6 +492,11 @@ namespace PaidLeave.Core
                     var b = MarchBot.Input(Play.World);
                     (i.yaw, i.pitch, i.move, i.sprint, i.aim, i.fire, i.weapon, i.interact) = (b.yaw, b.pitch, b.move, b.sprint, b.aim, b.fire, b.weapon, b.interact);
                 };
+                return;
+            }
+            if (pepper)
+            {
+                MessFilm.Ordinary(Play);
                 return;
             }
             if (above)

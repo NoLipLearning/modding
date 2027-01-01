@@ -35,6 +35,35 @@ namespace PaidLeave.Core
             };
         }
 
+        /// The can on everybody's belt, in any other call: `--call=pepper:park-streaker --seconds=12`.
+        public static void Ordinary(Play play)
+        {
+            double? yaw = null;
+            double pitch = 0;
+            play.TestInput = i =>
+            {
+                var w = play.World;
+                var o = w.officer;
+                yaw ??= o.yaw;
+                (Vec3 pos, double d) best = (null, 1e9);
+                void See(Vec3 p) { var d = SharedMath.Dist2d(p, o.pos); if (p.y > -1 && d < best.d) best = (p, d); }
+                if (w.driver.state != "in_car") See(w.driver.pos);
+                foreach (var e in w.extras) if (e.state != "in_car") See(e.pos);
+                if (best.pos == null) foreach (var c in w.civilians) if (c.state != "gone") See(c.pos);
+                (i.move, i.fire, i.aim, i.interact) = (new XZ(), false, false, false);
+                i.weapon = o.weapon == 3 ? (double?)null : 3;
+                if (best.pos == null) return;
+                var eye = PaidLeave.Sim.Player.EyeOf(o);
+                double x = best.pos.x - eye.x, z = best.pos.z - eye.z, y = best.pos.y + 1.3 - eye.y, k = 1 - Math.Exp(-6 * Types.DT);
+                yaw += SharedMath.WrapAngle(Math.Atan2(-x, -z) - yaw.Value) * k;
+                pitch += (Math.Atan2(y, Math.Sqrt(x * x + z * z)) - pitch) * k;
+                (i.yaw, i.pitch) = (yaw.Value, pitch);
+                i.move = new XZ { x = 0, z = best.d > 2.4 ? 1 : best.d < 1.6 ? -0.6 : 0 };
+                i.sprint = best.d > 8;
+                i.fire = i.aim = best.d < 3.2 && w.t % 4 > 1;
+            };
+        }
+
         /// Before each step: sets the scene and says what the player does.
         public PlayerInput Step(World w)
         {

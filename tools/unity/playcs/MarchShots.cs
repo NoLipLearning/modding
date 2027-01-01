@@ -22,7 +22,13 @@ using Vec3 = PaidLeave.Sim.Vec3;
 
 static partial class Program
 {
-    static int MarchShots(PaidLeave.Replay.CallBook book, string content, string folder, double seconds, double seed, bool clip = false, bool full = false, bool above = false, bool mess = false)
+    // "march pepper <folder> 12 12": the can on everybody's belt, in an ordinary call.
+    static World Ordinary(PaidLeave.Replay.CallBook book, double seed)
+    {
+        var incident = book.Incident("park-streaker");
+        return WorldRules.CreateWorld(book.Level(incident.level), incident, new WorldOpts { seed = seed, driverMode = "random", twists = "random", handsOn = true });
+    }
+    static int MarchShots(PaidLeave.Replay.CallBook book, string content, string folder, double seconds, double seed, bool clip = false, bool full = false, bool above = false, bool mess = false, bool pepper = false)
     {
         Directory.CreateDirectory(folder);
         PaidLeave.People.Poser.On = true;
@@ -41,7 +47,7 @@ static partial class Program
         var effects = new EffectsLent(flecks, new PaidLeave.Billows(flecks));
         effects.Install();
         PaidLeave.Town.Loose.level = id => SharedLevel.LoadLevel(Json.Read(File.ReadAllText(System.IO.Path.Combine(content, "levels", id + ".json"))));
-        var w = March(book, seed);
+        var w = pepper ? Ordinary(book, seed) : March(book, seed);
         var views = new PaidLeave.Core.Views(w.level, 8, new PaidLeave.People.PeopleMaker(), sound.Mouths, () => play?.World, effects.Lent);
         var gore = new PaidLeave.People.Gore(views.scene, () => 1, () => views.level.root, () => views.camera.GetWorldPosition(new Vector3()), () => effects.Solids, flecks);
         PlayLinks.Connect(deps, views, new PaidLeave.Views.ChestRig(views.camera), gore, new PaidLeave.Views.TaserWires(views.scene), new PaidLeave.Views.SprayMist(views.scene, views.camera, effects.Mist), deps.renderer);
@@ -55,6 +61,7 @@ static partial class Program
         };
         if (above) PaidLeave.Core.MarchFilm.Above(play);
         else if (full) PaidLeave.Core.MarchFilm.Full(play);
+        else if (pepper) PaidLeave.Core.MessFilm.Ordinary(play);
         else if (mess) PaidLeave.Core.MessFilm.Begin(play);
         else if (clip) PaidLeave.Core.MarchFilm.Begin(play);
         Photo.wet = flecks;

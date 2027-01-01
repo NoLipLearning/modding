@@ -114,7 +114,7 @@ static partial class Program
         IEnumerable<string> All(string folder) => Directory.GetFiles($"{content}/{folder}", "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(File.ReadAllText);
         var book = PaidLeave.Replay.CallBook.Read(All("levels"), All("incidents"), All("real"));
         if (args.Length > 0 && args[0] == "cuffs") return Cuffs(book, content, args.Length > 1 ? args[1] : null);
-        if (args.Length > 2 && args[0] == "march" && args[1] is "shots" or "clip" or "mess" or "full" or "above") return MarchShots(book, content, args[2], args.Length > 3 ? double.Parse(args[3]) : 90, args.Length > 4 ? double.Parse(args[4]) : 7, args[1] != "shots", args[1] == "full", args[1] == "above", args[1] == "mess");
+        if (args.Length > 2 && args[0] == "march" && args[1] is "shots" or "clip" or "mess" or "pepper" or "full" or "above") return MarchShots(book, content, args[2], args.Length > 3 ? double.Parse(args[3]) : 90, args.Length > 4 ? double.Parse(args[4]) : 7, args[1] != "shots", args[1] == "full", args[1] == "above", args[1] == "mess", args[1] == "pepper");
         if (args.Length > 0 && args[0] == "crowd") return Crowds(book, args.Length > 1 ? args[1] : null, args.Length > 2 ? args[2] : "0/1");
         if (args.Length > 0 && args[0] == "march") return Marches(book, args.Length > 1 ? args[1] : null);
         var call = args.Length > 0 ? args[0] : "traffic-stop";
