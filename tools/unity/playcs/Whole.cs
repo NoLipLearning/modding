@@ -233,7 +233,7 @@ static partial class Program
         }
         // ALONE=calls:0/4, buttons, modes, room: Sweep.cs.
         var alone = Environment.GetEnvironmentVariable("ALONE") ?? "";
-        if (alone.StartsWith("calls:") || alone.StartsWith("modes") || alone is "buttons" or "room" or "fixed" or "reported")
+        if (alone.StartsWith("calls:") || alone.StartsWith("modes") || alone is "buttons" or "room" or "fixed" or "reported" or "still")
         {
             var kit = new Sweep.Kit { Shot = Shot, App = app, Made = made, Site = site, Content = content, Want = Want, Turn = Turn, Faults = () => faults, Films = () => film, Missing = missing, Display = () => words, Browsed = () => browsed };
             Sweep.Listen(kit);
@@ -242,6 +242,7 @@ static partial class Program
             else if (alone == "room") Sweep.Room(kit, ours);
             else if (alone == "fixed") Sweep.Fixed(kit);
             else if (alone == "reported") Sweep.Reported(kit);
+            else if (alone == "still") Sweep.Still(kit);
             else
             {
                 var part = alone[6..].Split('/');
@@ -738,9 +739,11 @@ static partial class Program
             };
             Turn(12, () => app.Play.World.horde.wave > 0);
             Look("hot-air-part");
-            Turn(45, () => app.Play.World.horde.downed > 1);
+            // (Now and then somebody covers a fan for a while, so the second one takes this player longer: 1 time in 30 over 25 seconds.)
+            var from = app.Play.World.t;
+            Turn(90, () => app.Play.World.horde.downed > 1);
             Turn(0.2);
-            Want(Hud().Contains("Popped 2") || Hud().Contains("Popped 3"), "it counts: " + Hud());
+            Want(app.Play.World.horde.downed > 1 && Hud().Contains($"Popped {app.Play.World.horde.downed}"), $"it counts, {app.Play.World.t - from:0} s in, seed {app.Play.World.seed}: {Hud()}");
             Look("hot-air-count");
             Sim.MissionRules.EndMission(app.Play.World, 1, "hordeOver");
             Turn(6, () => Doc.ById("hotAirCard") != null);
