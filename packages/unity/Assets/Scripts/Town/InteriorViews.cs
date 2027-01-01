@@ -335,7 +335,7 @@ namespace PaidLeave.Town
             var glass = ToonUnique(new ToonOpts { color = 0x0b1420, raw = true, roughness = 0.05, metalness = 0.4, transparent = true, opacity = 0.35, depthWrite = false });
             var panes = geo.glass.Map(g => new BoxGeometry(g.half.x * 2, g.half.y * 2, g.half.z * 2).Translate(g.center.x, g.center.y, g.center.z));
             if (panes.Count != 0)
-                MakeMesh(BufferGeometry.Merge(panes), glass, V(0, 0, 0), root, false);
+                MakeMesh(BufferGeometry.Merge(panes), glass, V(0, 0, 0), root, false).name = Hung.Name;
             foreach (var g in panes)
                 g.Dispose();
             // Floors merged by kind and colour, textured in world metres; every ceiling is one mesh.

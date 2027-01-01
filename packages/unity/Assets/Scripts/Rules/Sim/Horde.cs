@@ -318,6 +318,8 @@ namespace PaidLeave.Sim
                 c.state = "gone";
                 c.pos = new Vec3 { x = o.pos.x, y = -200, z = o.pos.z };
             }
+            // The bar fight's own radio call is not for this one.
+            world.mission.dispatchIdx = world.incident.dispatch.Count;
             world.horde = new HordeState {
                 wave = 0,
                 toSpawn = 0,

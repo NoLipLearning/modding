@@ -116,7 +116,7 @@ export const page = (html) =>
   change(
     html,
     [
-      ['this computer (private, any browser, ~40 MB download once)', 'this computer (private, works without internet)'],
+      ['this computer (private, any browser, ~40 MB download once)', 'this computer (private, no internet)'],
       ['When the call starts, your browser asks to use the microphone.', 'When the call starts, the game uses your microphone.'],
       ['The video, the call, its seed and your browser go with it,', SENDS ? 'The video, the call, its seed and your kind of computer go with it,' : 'The call, its seed and your kind of computer go with it,'],
       ...(SENDS ? [['id="bugSaveCopy" checked', 'id="bugSaveCopy"']] : []),

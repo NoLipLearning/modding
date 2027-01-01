@@ -36,6 +36,8 @@ namespace PaidLeave.Replay
         /// The security camera's tag, on a security shot ("QUIK FUEL").
         public string secTag;
         public List<Caption> captions = new List<Caption>();
+        /// The player's "Caption size".
+        public double captionPx = 22;
         /// The footage is the drone's right now.
         public JToken fpv;
         public Plan plan;
@@ -298,7 +300,7 @@ namespace PaidLeave.Replay
         }
 
         /// Department-style rings on the live footage: a white outer and a coloured inner ring, with a label.
-        static void DrawHighlights(Pen ctx, OverlayState s)
+        static void DrawHighlights(Pen ctx, OverlayState s, double words)
         {
             foreach (var h in s.plan.highlights)
             {
@@ -314,7 +316,8 @@ namespace PaidLeave.Replay
                 Ring(ctx, x, y, r + 6, "#ffffff", 2);
                 Ring(ctx, x, y, r, h.color, 4);
                 var lx = Math.Min(W - 40, Math.Max(40, x));
-                var ly = y - r - 22 < 150 ? y + r + 30 : y - r - 22;
+                // Never on the subtitles, which end above the player's buttons.
+                var ly = Math.Min(words - 18, y - r - 22 < 150 ? y + r + 30 : y - r - 22);
                 ctx.Font = "700 18px \"Barlow Condensed\",sans-serif";
                 var w = ctx.MeasureText(h.label) + 20;
                 ctx.FillStyle = "rgba(0,0,0,.65)";
@@ -432,10 +435,10 @@ namespace PaidLeave.Replay
             else
             {
                 blurred = Camera(ctx, s);
-                DrawCaptions(ctx, s.captions, s.t, Math.Min(H - 90, Math.Max(H / 2, s.floor - 18)));
+                var words = DrawCaptions(ctx, s.captions, s.t, Math.Min(H - 90, Math.Max(H / 2, s.floor - 18)), s.captionPx);
                 var f = s.frozen;
                 var black = s.camOff?.black == true;
-                if (f == null && !s.orbit && !black && !s.dark) DrawHighlights(ctx, s);
+                if (f == null && !s.orbit && !black && !s.dark) DrawHighlights(ctx, s, words);
                 if (f != null && !s.orbit) FreezeFrame(ctx, s, f);
                 if (s.bullet != null)
                 {
@@ -521,7 +524,7 @@ namespace PaidLeave.Replay
             ctx.Restore();
             if (u == 1)
                 Txt(ctx, (shot.OtherText("gun") == "shotgun" ? "PRIMARY PELLET" : "SHOT PATH") + "  /  " + Js.Str(FromRules.Feet(distance)) + " FT",
-                    W / 2, 132, 19, "#ffca55", "center", Display, "700");
+                    W / 2, 148, 19, "#ffca55", "center", Display, "700");
         }
     }
 }

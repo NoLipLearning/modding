@@ -313,6 +313,7 @@ sealed class VideoStand : IVideoRules, IVideoScene, IVideoSound, IVideoPage, IVi
 
     // ---- The page ----
 
+    public double CaptionPx => 22;
     public bool FaceBlur => (bool)how["blur"]!;
     public void Exit() => Say("exit");
     public void Share(double start, double end) => Say("share", start, end);

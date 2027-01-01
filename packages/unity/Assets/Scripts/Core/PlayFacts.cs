@@ -155,7 +155,7 @@ namespace PaidLeave.Core
                 Refused = No(o.refused), MissionRefused = No(w.mission.refused), Ended = w.mission.ended, Patrol = w.opts.patrol == true,
                 Choosing = SceneRules.SceneOffers(w).Count > 0, Talking = SceneRules.SceneHasCall(w), InView = CiviliansTarget.SomeoneInView(w), Use = Interactions.UseHint(w),
                 Trunk = car == null ? null : LongGuns.GunsIn(car, w.equipment).ConvertAll(g => g.id), Aid = Interactions.CanAid(w) ? Bleed.AidSecondsLeft(w.driver) : (double?)null,
-                CanBandage = OfficerWounds.CanBandage(o), CanClear = Interactions.CanClear(w), Cues = cues && FacingInSight(w) ? Menu.VisibleCues(w) : new List<string>(),
+                CanBandage = OfficerWounds.CanBandage(o), CanClear = w.opts.patrol != true && w.horde == null && Interactions.CanClear(w), Cues = cues && FacingInSight(w) ? Menu.VisibleCues(w) : new List<string>(),
                 One = roles.driver.label, Two = roles.extras?.At(0)?.label, FpvTitle = fpv?.open.title, FpvSub = fpv?.open.sub, Aim = Crosshair(w),
                 Objectives = Objectives(w), Tutorial = Tutorial(w), Notebook = Notebook(w), Shift = shift == null ? null : ShiftNow(shift),
             };
@@ -188,7 +188,7 @@ namespace PaidLeave.Core
         {
             var mate = w.officer != w.officers.At(0);
             var list = new List<F.ObjectivesFacts.Objective>();
-            if (w.incident.objectives != null)
+            if (w.incident.objectives != null && w.horde == null)
                 foreach (var o in w.incident.objectives)
                     list.Add(new F.ObjectivesFacts.Objective
                     {

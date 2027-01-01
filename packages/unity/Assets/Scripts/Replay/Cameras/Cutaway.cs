@@ -90,14 +90,31 @@ namespace PaidLeave.Replay
                 Cast(cam, t);
                 Cast(t, cam);
             }
-            // With a wall or a ceiling gone, its posters and lamps would hang in the air.
-            if (!hidden.Exists(o => o.name == Town.Hung.Wall)) return;
+            // With a wall or a ceiling gone, its posters, windows and lamps would hang in the air. Some of those are things of their own
+            // that nobody named: small, well off the floor, and in the room or just outside it.
+            var rooms = new List<Box>();
+            var any = false;
+            foreach (var o in hidden)
+            {
+                if (o.name != Town.Hung.Wall) continue;
+                any = true;
+                var b = o.shape.Bounds.Moved(o.world);
+                if (b.max.y - b.min.y > 1.5) rooms.Add(b);
+            }
+            if (!any) return;
             foreach (var o in level.Everything())
             {
-                if (o.name != Town.Hung.Name || !o.visible) continue;
+                if (!o.visible || o.name != Town.Hung.Name && !(o.IsMesh && Floats(o, rooms))) continue;
                 o.visible = false;
                 hidden.Add(o);
             }
+        }
+        static bool Floats(SceneThing m, List<Box> rooms)
+        {
+            if (rooms.Count == 0) return false;
+            var b = m.shape.Bounds.Moved(m.world);
+            if (b.IsEmpty || b.max.x - b.min.x > 3 || b.max.z - b.min.z > 3) return false;
+            return rooms.Exists(r => b.min.y > r.min.y + 1.15 && b.min.x > r.min.x - 1.5 && b.max.x < r.max.x + 1.5 && b.min.z > r.min.z - 1.5 && b.max.z < r.max.z + 1.5);
         }
 
         /// Hides again what the last `Clear` hid, without a single sight line: the camera moves only a little between

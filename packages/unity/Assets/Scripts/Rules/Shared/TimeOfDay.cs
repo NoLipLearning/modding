@@ -52,6 +52,8 @@ namespace PaidLeave.Sim
         /// <summary>Places drawn in whatever light the call happens in; the rest have a sky of their own.</summary>
         internal static readonly List<string> DRAWN_BY_CALL = new List<string> {
             "neighborhood",
+            // (Its front door opens on the street: the noise complaint is at five past two.)
+            "apartment",
             "church-road",
             "last-chance",
             "half-acre",

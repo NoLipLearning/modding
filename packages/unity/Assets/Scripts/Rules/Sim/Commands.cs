@@ -238,6 +238,10 @@ namespace PaidLeave.Sim
             return w.officer.alive && w.proc.searchedAt < 0 && Near(w, 1.9) && (DriverMood.SUBMITTING.Contains(d.state) || d.state == "tased" && d.t > 1 || d.state == "down" && d.hp > 0);
         }
 
+        /// <summary>A line with its blanks filled in. Who was stopped for nothing in particular gets a ticket all the same.</summary>
+        public static string Filled(string said, Table<string> vars) =>
+            SharedDialogue.FillText(vars["reason"] == null ? said.Replace(" for {reason}", "") : said, vars);
+
         /// <summary>Officer shouts a command; compliance moves by distance, aim, intent, mood and repetition.</summary>
         public static void IssueCommand(World world, string id, bool firm = false)
         {
@@ -261,7 +265,7 @@ namespace PaidLeave.Sim
                     ? BackupText(world)
                     : Suspects.AboutSuspectText(world, info.text));
             // Said again while they still haven't listened, it comes out as a shout.
-            var filled = SharedDialogue.FillText(said, MainSuspectVars(world));
+            var filled = Filled(said, MainSuspectVars(world));
             var text = loud ? filled.ToUpperInvariant() : filled;
             DialogueFloor.Say(
                 world,

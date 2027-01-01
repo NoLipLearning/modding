@@ -219,7 +219,7 @@ namespace PaidLeave.Replay
                 spot = (part, si) => Spot(f, cam.pos, part, si ?? 0),
                 camOff = camOff is CamOffLook o ? new OverlayState.CamOffLook { glitch = o.glitch, black = o.black, rec = o.rec } : null,
                 dark = dark && !secOn, later = dark ? FromRules.LaterAt(rec.events, t) : null,
-                faceBlur = page.FaceBlur, caption = call.caption, clip = Bare,
+                faceBlur = page.FaceBlur, captionPx = page.CaptionPx, caption = call.caption, clip = Bare,
             });
             if (Bare) return;
             page.Update(new VideoButtons

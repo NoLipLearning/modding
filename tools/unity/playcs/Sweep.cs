@@ -16,6 +16,7 @@ using Sim = PaidLeave.Sim;
 /// ALONE=calls:bar-fight   that one
 /// ALONE=buttons      every button, list and slider of every screen
 /// ALONE=modes        (or one of modes:keys, pause, rideBtn, spikeBtn, swarmBtn, shiftBtn, roam, horde) shifts of every kind, the horde to its end, pause, restart and quit, every key in a call, saves after a restart
+/// ALONE=pages        a picture of each menu page and of the horde's first wave, in the folder SHOTS names (Whole.cs)
 /// ALONE=room         co-op from the menus: this game hosts, a friend joins, drops out and comes back; a call with its review and video, a shift, the horde
 /// ALONE=fixed        faults that were found and mended, each looked at once so that it stays away
 /// SEED=5             another run of the same
@@ -89,6 +90,7 @@ static class Sweep
             });
             foreach (var n in r.matrixWorld.elements) if (Odd(n)) { if (said.Add(who + "odd")) k.Want(false, $"{call}: the body of {who} has a place that is no number"); break; }
         }
+        foreach (var c in k.App.Play.Captions()) if (c.text.Contains("{") && said.Add("raw")) k.Want(false, $"{call}: a raw word is said: {c.text}");
         Man("the suspect", w.driver.pos, v.driver, w.driver.state == "gone" || w.opts.patrol == true || w.horde != null);
         for (var i = 0; i < w.civilians.Count; i++) Man($"civilian {i} ({w.civilians[i].state})", w.civilians[i].pos, i < v.civilians.Count ? v.civilians[i] : null, w.civilians[i].state == "gone");
         if (Odd(w.officer.pos.x) || Odd(w.officer.pos.y)) { if (said.Add("me")) k.Want(false, $"{call}: the officer is nowhere"); }
@@ -189,6 +191,7 @@ static class Sweep
         public void Hear(int id, float[] samples) => OnMessage(Loads < 2 ? new() { type = "failed", id = id, why = "broken" } : new() { type = "heard", id = id, text = "hands up" });
     }
 
+    sealed class Place : Sim.ISceneCastIncCivilians { public string id { get; set; } public object Copy() => new Place { id = id }; }
     public static void Fixed(Kit k)
     {
         // The microphone.
@@ -248,6 +251,26 @@ static class Sweep
         k.Want(hung > 0 && walls > 0 && low > 0.5 && corners < all / 4, $"{hung} meshes of what hangs, from {low:0.00} m up, {corners} of {all} corners; {walls} of walls");
         k.App.Menus.ToMenu();
         k.Want(File.Exists(k.Content + "/../packages/client/public/menu/calls/data-center.webp"), "the data center has its picture");
+
+        // By day in town it is day outside an open front door too.
+        foreach (var id in new[] { "case-duck-pond-accords", "noise-complaint" })
+        {
+            k.App.Desk.Start(Call(id, Seed));
+            k.App.Desk.Mode = "play";
+            k.Turn(1, null);
+            w = k.App.Play.World;
+            var sky = PaidLeave.Sim.SharedTimeOfDay.CallTime(new Sim.CallTimeIncident { when = w.incident.when, env = w.incident.env, clock = w.incident.clock }, new Place { id = w.level.id });
+            k.Want(sky != null, $"{id} has the sky of its hour");
+            k.App.Menus.ToMenu();
+        }
+
+        // The talk list leaves the taser's readout free.
+        var at = PaidLeave.Front.OffFaces.ClearSpot(new[] { (728d, 410d), (874d, 410d) }, 190, 134, new List<PaidLeave.Front.Box> { new PaidLeave.Front.Box(770, 445, 858, 510) });
+        k.Want(at == 1, "the talk list moves off the taser's readout");
+
+        // A ticket for somebody who was stopped for nothing in particular.
+        var ticket = Sim.Commands.Filled(Sim.Commands.COMMANDS["ticket"].text, new Sim.Table<string>());
+        k.Want(ticket == "I'm writing you a ticket.", $"a ticket without a reason: \"{ticket}\"");
     }
 
     // ---- Buttons ----
@@ -459,6 +482,8 @@ static class Sweep
         {
             app.Desk.Start(Json.Object(("mission", "bar-fight"), ("seed", Seed), ("driverMode", "comply"), ("twists", "random"), ("ragdoll", "floppy"), ("horde", true)));
             app.Desk.Mode = "play"; app.Play.Input.Resume();
+            k.Turn(8, null);
+            k.Want(app.Play.Captions().All(c => c.who != "DISPATCH"), "the horde: the bar fight's radio call stays out of it");
             End("the horde", 900);
             Leave();
 

@@ -198,6 +198,8 @@ namespace PaidLeave.Town
                 }
             }
             b2.Flush(root, true, BUILT_UP);
+            // The video's circling view takes the panes away with their walls.
+            root.Traverse(o => { if (o is Mesh m && (m.material == litA || m.material == litB || m.material == dark)) m.name = Hung.Name; });
         }
     }
 
