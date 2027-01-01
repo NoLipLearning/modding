@@ -252,6 +252,7 @@ namespace PaidLeave.Core
             springs = new SprungCars(world);
             cars = new MovingCars(scene, springs);
             Cars.Sinks = Smash.On ? 0.55f : 0.28f;
+            Cars.Drops = Smash.On;
             if (Smash.On) cars.Panels(world);
             if (Smash.On && lent.chips != null) cars.smash = new SmashFx(scene, lent.chips, lent.air?.Puffs(SmashFx.Most));
             tyreSmoke = new TyreSmoke(scene, lent.air?.Puffs(44));

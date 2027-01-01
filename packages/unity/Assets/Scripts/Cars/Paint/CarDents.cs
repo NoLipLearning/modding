@@ -206,8 +206,16 @@ namespace PaidLeave.CarPaint
         public void Picture()
         {
             foreach (var j in jobs.ToArray()) if (--j.left <= 0) Finish(j);
-            foreach (var w in wrecks.ToArray()) if (--w.left <= 0) Finish(w);
+            // One car a picture, and only what is ready: nobody waits for the metal unless it is very late.
+            foreach (var w in wrecks.ToArray())
+            {
+                if (--w.left > 0 || !w.work.IsCompleted && w.left > -Patience) continue;
+                Finish(w);
+                break;
+            }
         }
+        /// So many pictures more it may take (half a second in a film).
+        const int Patience = 15;
         public bool Bending(Object3D car) => jobs.Exists(j => j.car == car) || wrecks.Exists(w => w.car == car);
         /// The car is gone.
         public void Forget(Object3D car)

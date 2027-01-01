@@ -540,6 +540,7 @@ namespace PaidLeave.Sim
                         {
                             kept = Smash.Hit(world, hit.other, hit.at, V8.Sin(course) * car.speed, V8.Cos(course) * car.speed, Smash.Weight(car));
                             CarDents.DentAt(car, hit.at, hard);
+                            Smash.Near(world, car, hit.at, hard);
                             if (hit.other != null && hit.other.rail == null) CarDents.DentAt(hit.other, hit.at, hard);
                         }
                         if (car.ai == null && !ByCrew(car)) TownJokes.HitBuilding(world, car.pos);

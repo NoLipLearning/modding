@@ -39,7 +39,8 @@ namespace PaidLeave.CarPaint
             public double hinge, open, rate, rest;
             public V at, v, w;
             public Q turn;
-            public double quiet;
+            /// How long it has been still, and how long it has lain on something.
+            public double quiet, tired;
             public bool still;
         }
         sealed class Wreck
@@ -59,6 +60,8 @@ namespace PaidLeave.CarPaint
         /// Is the new metal of this car still on its way?
         public Func<Object3D, bool> bending = _ => false;
         double clock = double.NaN;
+        /// Cutting one out of a car takes a moment: one in a picture.
+        bool made;
 
         public LoosePanels(Object3D root, Func<World> world) => (this.root, this.world) = (root, world);
 
@@ -133,7 +136,11 @@ namespace PaidLeave.CarPaint
             foreach (var p in w.parts)
             {
                 if (p == null) continue;
-                if (t >= p.due && !bending(g)) Goes(w, p, t);
+                if (t >= p.due && !bending(g) && !(made && p.thing == null))
+                {
+                    made |= p.thing == null;
+                    Goes(w, p, t);
+                }
                 if (p.state != 1) continue;
                 if (p.kind < BAR && Math.Abs(c.speed) > WIND && p.open > 0.2)
                 {
@@ -200,7 +207,7 @@ namespace PaidLeave.CarPaint
         void Flies(Wreck w, Part p, float wind)
         {
             var (_, at, turn) = Sits(w, p);
-            (p.state, p.at, p.turn, p.still, p.quiet) = (2, at, turn, false, 0);
+            (p.state, p.at, p.turn, p.still, p.quiet, p.tired) = (2, at, turn, false, 0, 0);
             V left = Turned(V.UnitX, w.turn), ahead = Turned(V.UnitZ, w.turn);
             // What sat on the car goes on as the car went before the hit.
             var went = w.before.LengthSquared() > w.v.LengthSquared() ? w.before : w.v;
@@ -217,8 +224,9 @@ namespace PaidLeave.CarPaint
                     p.w = left * (7 + 2 * b) + ahead * a * 2;
                     break;
                 case BAR:
-                    p.v = went * 0.72f + new V(0, 2.6f + 0.5f * a, 0) + left * b * 1.2f;
-                    p.w = left * (5 + a) + V.UnitY * b * 5;
+                    // It skids off the roof and spins flat, like a dropped tray: end over end it stood on its end up there.
+                    p.v = went * 0.72f + new V(0, 2.2f + 0.4f * a, 0) + left * (b < 0 ? -1 : 1) * (1.6f + 0.8f * Math.Abs(b));
+                    p.w = left * (1.1f + 0.4f * a) + V.UnitY * (b < 0 ? -1 : 1) * (3.5f + 2 * Math.Abs(b));
                     break;
                 default:
                     // Like a spear.
@@ -238,6 +246,7 @@ namespace PaidLeave.CarPaint
         /// What lies or flies about moves on, once all cars stand where they are.
         public void Step(double t)
         {
+            made = false;
             var dt = t - clock;
             if (double.IsNaN(dt) || dt < 0 || dt > 1) { clock = t; return; }
             var steps = (int)(dt / STEP);
@@ -250,7 +259,7 @@ namespace PaidLeave.CarPaint
                     if (p.still)
                     {
                         if (!Woken(p)) continue;
-                        (p.still, p.quiet) = (false, 0);
+                        (p.still, p.quiet, p.tired) = (false, 0, 0);
                     }
                     for (var n = 0; n < steps && !p.still; n++) Move(p);
                     Put(p, p.at, p.turn);
@@ -274,7 +283,7 @@ namespace PaidLeave.CarPaint
             p.w *= 1 - 0.5f * dt;
             p.at += p.v * dt;
             p.turn = Q.Normalize(new Q(p.w * dt / 2, 0) * p.turn + p.turn);
-            var touched = false;
+            bool touched = false, up = false;
             for (var i = 0; i < 8; i++)
             {
                 var arm = Turned(new V((i & 1) == 0 ? -p.half.X : p.half.X, (i & 2) == 0 ? -p.half.Y : p.half.Y, (i & 4) == 0 ? -p.half.Z : p.half.Z), p.turn);
@@ -285,10 +294,21 @@ namespace PaidLeave.CarPaint
                     touched = true;
                     Push(p, arm, V.UnitY, under, default, 0.5f);
                 }
-                foreach (var w in wrecks.Values) touched |= OnCar(p, w, arm, p.at + arm);
+                foreach (var w in wrecks.Values) if (OnCar(p, w, arm, p.at + arm))
+                    {
+                        touched = up = true;
+                        // Nothing stays lying on a car, or leaning against one.
+                        var off = new V(p.at.X - w.at.X, 0, p.at.Z - w.at.Z);
+                        if (off.LengthSquared() > 1e-4f) p.v += V.Normalize(off) * 1.2f * dt;
+                    }
             }
+            // On its edge or its end it topples: sheet metal and a light bar lie flat.
+            var flat = Turned(V.UnitY, p.turn);
+            var lies = Math.Abs(flat.Y) > 0.93f;
+            if (touched && !lies) p.w += V.Cross(flat.Y < 0 ? -flat : flat, V.UnitY) * 16 * dt;
             Walls(p);
-            p.quiet = touched && p.v.LengthSquared() < 0.05f && p.w.LengthSquared() < 0.25f ? p.quiet + STEP : 0;
+            if (touched) p.tired += STEP;
+            p.quiet = touched && !up && (lies || p.tired > 4) && p.v.LengthSquared() < 0.05f && p.w.LengthSquared() < 0.25f ? p.quiet + STEP : 0;
             if (p.quiet > 0.35) (p.still, p.v, p.w) = (true, default, default);
         }
 
@@ -471,8 +491,12 @@ namespace PaidLeave.CarPaint
             for (var k = first; k <= last; k++) for (var i = 0; i <= ACROSS; i++) sum += y[i, k];
             var mean = sum / ((last - first + 1) * (ACROSS + 1));
             double z0 = Z(first), z1 = Z(last);
+            // Buckled, but not so much that it stands on what hangs down: lying flat is lying flat.
+            double low1 = double.PositiveInfinity, high1 = double.NegativeInfinity;
+            for (var k = first; k <= last; k++) for (var i = 0; i <= ACROSS; i++) (low1, high1) = (Math.Min(low1, y[i, k]), Math.Max(high1, y[i, k]));
+            var less = Math.Min(1, 0.26 / Math.Max(1e-3, high1 - low1));
             p.mid = new V(0, (float)mean, (float)((z0 + z1) / 2));
-            p.half = new V((float)wide, 0.05f, (float)((z1 - z0) / 2));
+            p.half = new V((float)wide, (float)Math.Max(0.05, Math.Min(mean - low1, high1 - mean) * less * 0.8), (float)((z1 - z0) / 2));
             p.hinge = (p.kind == HOOD ? -1 : 1) * (z1 - z0) / 2;
             // The sheet: its shape from the car, and a crease across it that stands out of it.
             double Crease(int k) => 0.07 * Math.Max(0, 1 - Math.Abs(k - (first + last) / 2.0) / 2);
@@ -481,7 +505,7 @@ namespace PaidLeave.CarPaint
             for (var i = 0; i <= ACROSS; i++)
                 for (var k = first; k <= last; k++)
                 {
-                    grid[i, k - first] = new Vector3(X(i), y[i, k] - mean + 0.012 + Crease(k), Z(k) - p.mid.Z);
+                    grid[i, k - first] = new Vector3(X(i), (y[i, k] - mean) * less + 0.012 + Crease(k), Z(k) - p.mid.Z);
                     hole[i, k - first] = new Vector3(X(i) * 0.94, y[i, k] + 0.012, z0 + (Z(k) - z0) * 0.96 + (z1 - z0) * 0.02);
                 }
             Add(thing, Cloth(grid, 0, false), paint);

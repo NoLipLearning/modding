@@ -49,6 +49,10 @@ namespace PaidLeave.Sim
         internal const double TURNS = 2.6;
         internal const double MOST_SPIN = 3.4;
 
+        /// <summary>So fast a crash makes people beside it stumble, and so fast it takes them off their feet (m/s).</summary>
+        internal const double JUMP = 9;
+        internal const double FELLS = 14;
+
         /// <summary>How long a driver in traffic sits there after it (s).</summary>
         internal const double SITS = 3.5;
 
@@ -94,6 +98,36 @@ namespace PaidLeave.Sim
             other.shunt = s;
             other.slide = null;
             return 1 - share;
+        }
+
+        /// <summary>
+        /// Metal and glass fly where a car crashed hard: whoever stands right there is knocked over, and a few steps away they stumble back.
+        /// (An officer only stumbles: nobody loses the game's controls to somebody else's crash.) Not through a wall.
+        /// </summary>
+        internal static void Near(World world, Vehicle car, Vec3 at, double speed)
+        {
+            if (!On || speed < JUMP) return;
+            foreach (var p in CarHit.OnFoot(world))
+            {
+                double dx = p.pos.x - at.x, dz = p.pos.z - at.z;
+                var d = V8.Hypot(dx, dz);
+                if (d > 5 || d < 1e-3 || CarHit.Reeling(world, p.id) || CarHit.CrewOf(car, p.kind)) continue;
+                // (Over the roofs of the cars.)
+                if (!Raycast.LineOfSight(world, new Vec3 { x = car.pos.x, y = p.pos.y + 3, z = car.pos.z }, new Vec3(p.pos) { y = p.pos.y + 2 })) continue;
+                // Away from the car, rather than along it.
+                double ax = p.pos.x - car.pos.x, az = p.pos.z - car.pos.z;
+                double sin = V8.Sin(car.yaw), cos = V8.Cos(car.yaw), side = ax * cos - az * sin < 0 ? -1 : 1;
+                var dir = new XZ { x = dx / d + cos * side, z = dz / d - sin * side };
+                var l = Js.Or(V8.Hypot(dir.x, dir.z), 1);
+                (dir.x, dir.z) = (dir.x / l, dir.z / l);
+                if (speed >= FELLS && d < 3.6 && p.kind != "officer")
+                {
+                    CarHit.BowlOver(world, p, dir, 3.2, "debris");
+                    continue;
+                }
+                CarHit.Reel(world, p.id, dir, 3);
+                CarHit.Startle(world, p);
+            }
         }
 
         static double Within(double v, double most) => Math.Max(-most, Math.Min(most, v));
@@ -261,6 +295,7 @@ namespace PaidLeave.Sim
             {
                 world.events.Add(new SimEvent { t = world.t, type = "carCrash", speed = into, car = car.id, at = new Vec3(hit.at) });
                 CarDents.DentAt(car, hit.at, into);
+                Near(world, car, hit.at, into);
                 if (hit.other != null && hit.other.rail == null) CarDents.DentAt(hit.other, hit.at, into);
             }
             // What went into it goes on into the next car, or comes back a little; what went past it stays.

@@ -55,7 +55,7 @@ namespace PaidLeave.Core
                     // Out of the alley, over Market Street and into the front of the credit union.
                     Mine(-21.6, -114.5, Math.PI, "patrol");
                     top = 20;
-                    Person(-19.2, -139.6, 0.4);
+                    Person(-18.9, -140.2, 0.4);
                     break;
                 case "tbone":
                     Mine(0, -14, 0, "suv");
@@ -158,10 +158,10 @@ namespace PaidLeave.Core
                 Vec3 P(double x, double y, double z) => new Vec3 { x = x, y = y, z = z };
                 return name switch
                 {
-                    "wall" => (P(-15.7, 2.2, -136.9), P(-21.6, 0.9, Math.Max(-136.9, Math.Min(-127, at.z - 1))), 60),
+                    "wall" => (P(-13.4, 2.6, -136), P(-20.4, 0.8, -138.6), 50),
                     "kinds" => (P(0.2, 6.5, 26), P(0, 0.3, 14), 60),
                     "row" => (P(8.3, 2.6, 21.5), P(0.9, 0.9, Math.Max(13, Math.Min(21.5, at.z + 9))), 62),
-                    "ambulance" => (P(6.3, 1.7, 26), P(0.6, 1, Math.Max(12, Math.Min(21, at.z + 4))), 58),
+                    "ambulance" => (P(-10.5, 3, 28.5), P(1, 0.6, 27.3), 62),
                     _ => (P(5.4, 2.3, 34.5), P(0, 0.9, Math.Max(13, Math.Min(27, at.z + 9))), 50),
                 };
             }

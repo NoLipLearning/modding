@@ -139,6 +139,8 @@ static partial class Program
             var sparks = 0;
             var lumps = 0;
             var slowest = 0.0;
+            var inside = 0.0;
+            var tick = w.tick;
             var watch = new System.Diagnostics.Stopwatch();
             for (var n = 0; n < until * 60; n++)
             {
@@ -148,6 +150,18 @@ static partial class Program
                 play.Frame(1 / 60.0);
                 if (n > 30) slowest = Math.Max(slowest, watch.Elapsed.TotalMilliseconds);
                 sound.Settle();
+                // Nobody who is on their feet stands in a car.
+                if (w.tick != tick)
+                {
+                    tick = w.tick;
+                    foreach (var p in CarHit.OnFoot(w))
+                    foreach (var c in w.cars)
+                    {
+                        var deep = CarHit.CAR_HIT.person - OffCar(c, p.pos);
+                        inside = Math.Max(inside, deep);
+                        if (deep > 0.1 || args.Contains("near") && OffCar(c, p.pos) < 2) Console.WriteLine($"    {w.t:0.00} {p.id} {(deep > 0.1 ? "is in" : "is by")} {c.id}: {OffCar(c, p.pos):0.00} m off it, at {p.pos.x:0.0},{p.pos.z:0.0}, {(CarHit.Reeling(w, p.id) ? "reeling" : "")} the car {(c.shunt != null ? "shoved" : "")} {c.speed:0.0} m/s");
+                    }
+                }
                 (sparks, lumps) = (Math.Max(sparks, flecks.Glowing), Math.Max(lumps, flecks.Count));
                 for (; seen < w.events.Count; seen++)
                 {
@@ -160,6 +174,7 @@ static partial class Program
                 Orbit.Take(views.scene, views.camera, $"{shots}/{name}-{(on ? "on" : "off")}-{next:00}", flecks, billows);
                 next++;
             }
+            if (inside > 0.1) { bad++; Console.WriteLine($"BAD  {name}: somebody on their feet is {inside:0.00} m in a car"); }
             var mine = w.cars.Where(c => c.dents != null).ToList();
             Console.WriteLine($"{name}, {(on ? "crumple" : "as it is")}: slowest picture {slowest:0.0} ms; {string.Join("; ", mine.Select(c => $"{c.id} at {c.pos.x:0.0},{c.pos.z:0.0} turned {c.yaw * 57.3:0} going {c.speed:0.0}, dents {string.Join(" ", c.dents.Select(d => $"{d.x:0.0}/{d.z:0.0}/{d.deep:0.00}"))}"))}");
             if (views.Crashes is { } fx)
@@ -181,6 +196,15 @@ static partial class Program
         }
         (Smash.On, Mayhem.On) = (false, false);
         return bad;
+    }
+
+    /// How far somebody stands from a car's side (m), 0 inside it.
+    static double OffCar(Vehicle car, Vec3 at)
+    {
+        var half = car.half ?? VehicleRules.CAR_HALF;
+        double s = Math.Sin(car.yaw), c = Math.Cos(car.yaw), dx = at.x - car.pos.x, dz = at.z - car.pos.z;
+        double x = Math.Max(0, Math.Abs(dx * c - dz * s) - half.x), z = Math.Max(0, Math.Abs(dx * s + dz * c) - half.z);
+        return Math.Sqrt(x * x + z * z);
     }
 
     static int CrashSounds(string folder)
@@ -218,7 +242,7 @@ static partial class Program
             double Db(double v) => 20 * Math.Log10(Math.Max(1e-6, v));
             var key = $"{name}{(on ? "-on" : "-off")}";
             if (!on) was[name] = Db(most);
-            var fine = !on || Db(most) - was[name] < 2 && (Db(most) - was[name] > -4 || name == "pile") && peak < 1;
+            var fine = !on || Db(most) - was[name] is > 5 and < 18 && peak < 1;
             if (!fine) bad++;
             Console.WriteLine($"{(fine ? "ok  " : "BAD ")}{key,-9} peak {Db(peak):0.0} dB, loudest 0.4 s {Db(most):0.0} dB, all 5 s {Db(Loud(0, heard.Count)):0.0} dB{(on ? $", {Db(most) - was[name]:+0.0;-0.0} dB" : "")}");
             using var to = new BinaryWriter(File.Create($"{folder}/crash-{key}.wav"));

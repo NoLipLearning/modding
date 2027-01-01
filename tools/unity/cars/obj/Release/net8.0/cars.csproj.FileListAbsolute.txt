@@ -1,0 +1,17 @@
+/tmp/bend-IQG8R2/bin/cars
+/tmp/bend-IQG8R2/bin/cars.deps.json
+/tmp/bend-IQG8R2/bin/cars.runtimeconfig.json
+/tmp/bend-IQG8R2/bin/cars.dll
+/tmp/bend-IQG8R2/bin/cars.pdb
+/home/user/modding/tools/unity/cars/obj/Release/net8.0/cars.csproj.AssemblyReference.cache
+/home/user/modding/tools/unity/cars/obj/Release/net8.0/cars.GeneratedMSBuildEditorConfig.editorconfig
+/home/user/modding/tools/unity/cars/obj/Release/net8.0/cars.AssemblyInfoInputs.cache
+/home/user/modding/tools/unity/cars/obj/Release/net8.0/cars.AssemblyInfo.cs
+/home/user/modding/tools/unity/cars/obj/Release/net8.0/cars.csproj.CoreCompileInputs.cache
+/home/user/modding/tools/unity/cars/obj/Release/net8.0/cars.sourcelink.json
+/home/user/modding/tools/unity/cars/obj/Release/net8.0/cars.csproj.Up2Date
+/home/user/modding/tools/unity/cars/obj/Release/net8.0/cars.dll
+/home/user/modding/tools/unity/cars/obj/Release/net8.0/refint/cars.dll
+/home/user/modding/tools/unity/cars/obj/Release/net8.0/cars.pdb
+/home/user/modding/tools/unity/cars/obj/Release/net8.0/cars.genruntimeconfig.cache
+/home/user/modding/tools/unity/cars/obj/Release/net8.0/ref/cars.dll

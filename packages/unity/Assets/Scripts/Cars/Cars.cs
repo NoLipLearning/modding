@@ -139,7 +139,7 @@ namespace PaidLeave
                 if (!old) torn++;
             }
             // It goes at once when the hit was that hard, or when it hung already.
-            if (p.state == 1 && p.deep >= Goes) p.off = true;
+            if (p.state == 1 && p.deep >= (Drops ? Tears : Goes)) p.off = true;
         }
         void Cap(Car c, int end, int side, bool old)
         {
@@ -342,6 +342,8 @@ namespace PaidLeave
 
         /// How far in a bumper sits after the hardest hit (m): as far as the metal behind it went, which is further with `--crumple`.
         public static float Sinks = 0.28f;
+        /// With `--crumple` a bumper that tears falls off: one that hung on by a bolt in front of a folded nose leaned on nothing.
+        public static bool Drops;
 
         struct Lean { public float heave, pitch, roll; }
 
@@ -713,6 +715,13 @@ namespace PaidLeave
                     }
                     else foreach (var o in order) Bump(o, p, arm, at, o == c);
                 }
+            }
+            // A bent one doesn't come to stand like an arch: it topples onto its flat side.
+            if (Drops && p.state == 2 && p.kind == 0 && touching > 0)
+            {
+                var up = p.turn.Of(new V3(0, 1, 0));
+                if (up.y < 0) up *= -1;
+                if (up.y < 0.97f) p.w += up.Cross(new V3(0, 1, 0)) * (14 * Step);
             }
             p.at += p.v * Step;
             if (p.kind == 0) p.turn = p.turn.On(p.w, Step);

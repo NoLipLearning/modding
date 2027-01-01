@@ -175,7 +175,7 @@ namespace PaidLeave.CarPaint
                     Toward(g, end != 0 ? k : side * 0.3, 0.5, end != 0 ? end * 0.3 : k);
                     g.LocalToWorld(p.Set(end != 0 ? d.x * 0.5 + k * 0.5 : d.x, 0, end != 0 ? d.z : d.z + k * 0.6));
                     p.y = Terrain.GroundY(p.x, p.z) + 0.15;
-                    chips.Puff(p, way, 1 + (int)(3 * hard), Seed(c, d, 40 + k), 0xb9ae9c);
+                    chips.Puff(p, way, 1 + (int)(3 * hard), Seed(c, d, 40 + k), 0x968c7d);
                 }
             }
             for (var n = 0; n < 6; n++)
@@ -213,13 +213,13 @@ namespace PaidLeave.CarPaint
                 var n = ++w.puffed;
                 var since = n * PUFF - w.at;
                 // (A moment until it boils out.)
-                if (since < 0.15 || n % (since < 3 ? 1 : since < 6 ? 2 : 4) != 0) continue;
+                if (since < 0.15 || n % ((since < 3 ? 1 : since < 6 ? 2 : 4) * (c.engine == true ? 3 : 1)) != 0) continue;
                 var fierce = Math.Max(0, 1 - since / 6) * w.boils;
-                double x = (Dice(n, 1) - 0.5) * 1.1, z = half - 0.65 - 0.3 * w.boils - Dice(n, 2) * 0.3;
-                var high = c.engine == true ? 1.25 : c.ambulance == true ? 1.2 : 0.98;
+                double x = (Dice(n, 1) - 0.5) * 1.1, z = c.engine == true ? half + 0.12 - 0.3 * w.boils + Dice(n, 2) * 0.2 : half - 0.65 - 0.3 * w.boils - Dice(n, 2) * 0.3;
+                var high = c.engine == true ? 0.95 : c.ambulance == true ? 1.2 : 0.98;
                 puffs.Add(c.pos.x + s * z + o * x, g.position.y + high, c.pos.z + o * z - s * x, 0.55 + 1.3 * fierce + 0.25 * Dice(n, 3),
                     (Dice(n, 4) - 0.5) * (0.3 + 0.8 * fierce), (Dice(n, 5) - 0.5) * (0.3 + 0.8 * fierce),
-                    0.06 + 0.06 * fierce, 0.2 + 0.24 * fierce + 0.08 * Dice(n, 6), 1.5 + 0.7 * Dice(n, 7), 0xf4f6f7);
+                    0.06 + 0.06 * fierce, 0.2 + 0.24 * fierce + 0.08 * Dice(n, 6), 1.5 + 0.7 * Dice(n, 7), 0xd2d7da);
                 Puffed++;
             }
         }

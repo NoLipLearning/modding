@@ -627,13 +627,15 @@ namespace PaidLeave.GameSound
             row = near && t >= rowAt && t - rowAt < 0.5 ? row + 1 : 0;
             (rowAt, rowOf) = (t, at);
             if (row > 3) return;
-            var d = Out(at);
+            // (As loud as up close for the first nine metres: it is heard down the street.)
+            var d = Out(at, null, 9);
             var hard = Math.Min(1, Math.Max(0.35, speed / 18)) * Math.Pow(0.55, row);
-            if (!Rec("carCrash", d, 0.78 * hard)) Hit(d, 0.45, 1800, 200, 0.75 * hard, Pass.Low, 0.8);
-            Beep(d, 72, 0.3, 0.5 * hard, Wave.Sine, 34);
+            if (!Rec("carCrash", d, 1.15 * hard)) Hit(d, 0.45, 1800, 200, 1.1 * hard, Pass.Low, 0.8);
+            Beep(d, 84, 0.42, 1.3 * hard, Wave.Sine, 32);
+            Hit(d, 0.22, 900, 90, 1.1 * hard, Pass.Low, 0.8);
             // Sheet metal gives way in steps, each lower than the last.
             var folds = row > 0 ? 1 : 2 + (int)(3 * hard);
-            for (var i = 0; i < folds; i++) Hit(d, 0.11, 1900 - i * 240, 480, (0.34 - i * 0.045) * hard, Pass.Band, 2.6, 0.03 + i * 0.065 + Random() * 0.02);
+            for (var i = 0; i < folds; i++) Hit(d, 0.11, 1900 - i * 240, 480, (0.5 - i * 0.06) * hard, Pass.Band, 2.6, 0.03 + i * 0.065 + Random() * 0.02);
             if (row > 0) return;
             if (speed > 10)
             {
