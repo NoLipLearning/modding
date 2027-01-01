@@ -103,7 +103,8 @@ namespace PaidLeave.Front
             else if (!s.Home) lines.Add(($"SHIFT {Hm(s.Length - s.T)} LEFT", dim));
             foreach (var id in s.Mods) lines.Add(($"+ {Mod.ById(id).Name.ToUpperInvariant()}", "#e8c26a"));
             double bw = Scale.Fs(300), lh = Scale.Fs(22), bh = lines.Count * lh + 16;
-            double x = Draw.W - 34 - bw, y = Draw.H - 34 - bh;
+            // Above the "F8 Bug?" button, which has the corner.
+            double x = Draw.W - 34 - bw, y = Draw.H - 60 - bh;
             pen.FillStyle = "rgba(8,14,10,.88)";
             pen.FillRect(x, y, bw, bh);
             pen.StrokeStyle = "rgba(160,170,165,.7)";

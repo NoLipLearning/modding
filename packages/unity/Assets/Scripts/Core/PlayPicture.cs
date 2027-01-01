@@ -59,7 +59,8 @@ namespace PaidLeave.Core
             mic?.Update(dt);
             if (!Input.Paused) warmSpeech.Warm(world, d.sound?.Clips);
             var held = net == null && Input.Paused;
-            var alpha = Frozen ? 1 : loop.Advance(dt, held);
+            double alpha;
+            using (Timed.Of("rules")) alpha = Frozen ? 1 : loop.Advance(dt, held);
             var w = world;
             if (shift != null) OnShift(w, held);
             else carRadio?.Stop();
@@ -104,7 +105,7 @@ namespace PaidLeave.Core
             views.SetBig(high);
             views.Wearer(Me);
             LineUp(w);
-            views.ApplyFrame(f);
+            using (Timed.Of("people and cars")) views.ApplyFrame(f);
             if (f.critters?.up != null) Moments?.RaccoonChatter(f.critters.up, f.t, P(f.officer.pos));
             views.ApplySwarm(f, w.incident.swarm?.targets ?? noTargets);
             views.Strips?.SetGhost(Spikes.StripGhost(w, Me));
@@ -196,8 +197,8 @@ namespace PaidLeave.Core
             var cu = R.CamOff.Clock(w.mission.ended, w.mission.endReason, w.mission.endAt, t);
             var camOff = cu >= 0 ? R.CamOff.Look(cu) : (R.CamOffLook?)null;
             if (camOff is { } off) Turned(cam, off.pitch, 0, off.roll);
-            Around(w, f, cam, held, flown);
-            HandsAndTools(w, f, own, r, cam, dt, still, camOff, meIdx, drone != null || flyIn != null || zoom is { } zz && zz.k > 0.12, mate == null && drone == null);
+            using (Timed.Of("sound")) Around(w, f, cam, held, flown);
+            using (Timed.Of("hands and tools")) HandsAndTools(w, f, own, r, cam, dt, still, camOff, meIdx, drone != null || flyIn != null || zoom is { } zz && zz.k > 0.12, mate == null && drone == null);
             d.mist?.Update(still, cam.position);
             if (!Input.Paused)
             {
@@ -248,7 +249,7 @@ namespace PaidLeave.Core
                 fade = camOff?.black == true || SceneRules.SceneDark(w) ? 1
                     : w.officer.alive || mate != null ? 0 : Math.Min(w.officer.down != null ? 0.25 : 0.7, w.officer.deathT / 5),
             }, dt);
-            Display(w, f, own, cam, dt, camOff, drone, flyIn != null, mate != null);
+            using (Timed.Of("display: what it says")) Display(w, f, own, cam, dt, camOff, drone, flyIn != null, mate != null);
         }
 
         /// Everything that goes on sounding around the officer.
@@ -398,7 +399,7 @@ namespace PaidLeave.Core
                 },
                 Hint = hint != null,
                 Outline = target != null ? F.Outline.ScreenBox(target, project) : null,
-                Faces = wheel.Quick.Lines.Count > 0 ? F.OffFaces.FacesOnScreen(HeadsSeen(), eye, project) : (IReadOnlyList<F.Box>)Array.Empty<F.Box>(),
+                Faces = wheel.Quick.Lines.Count > 0 ? KeptFree(w, F.OffFaces.FacesOnScreen(HeadsSeen(), eye, project)) : (IReadOnlyList<F.Box>)Array.Empty<F.Box>(),
                 Waypoint = way,
                 Captions = captions,
                 Hits = hitMarks,
@@ -426,6 +427,12 @@ namespace PaidLeave.Core
             Problem = m.problem, Loading = m.loading != null, Thinking = m.thinking, Holding = m.holding, What = m.what, Quiet = m.quiet, Reported = m.reported,
             Level = m.level, Text = m.text, Chip = m.chip, Menu = m.labels, Sel = m.sel,
         };
+        /// The readout on the back of the taser in your hand is kept free of the talk list as a face is.
+        static IReadOnlyList<F.Box> KeptFree(World w, List<F.Box> faces)
+        {
+            if (w.officer.weapon == 2) faces.Add(new F.Box(770, 445, 858, 510));
+            return faces;
+        }
         IEnumerable<F.HeadSeen> HeadsSeen()
         {
             foreach (var h in d.views.People())
@@ -457,7 +464,7 @@ namespace PaidLeave.Core
             F.Hud.DrawSwarmHud = pen => F.SwarmHud.DrawSwarmHud(pen, sky);
             F.Hud.DrawHint = (pen, y) => F.Hints.DrawHint(pen, hint, y);
             sheet.Pen.ClearRect(0, 0, sheet.Width, sheet.Height);
-            F.Hud.DrawPlayHud(sheet.Pen, facts, state);
+            using (Timed.Of("display: laying it out")) F.Hud.DrawPlayHud(sheet.Pen, facts, state);
             if (!full && Same(sheet.Orders)) return;
             shown = sheet.Orders.ToArray();
             var fresh = anew;

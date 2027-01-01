@@ -54,6 +54,7 @@ namespace PaidLeave.Town
                 glow = Mix(NIGHT_SKY.glow, look.sky, rain ? 0.2 : 0.45), ridge = Mix(NIGHT_SKY.ridge, look.background, 0.5), moon = look.moon,
                 stars = rain ? 0 : look.moonGain > 2.5 ? 0.6 : 1, moonGain = rain ? 0.15 : Math.Min(2, look.moonGain / 1.6) };
         }
+        static readonly System.Diagnostics.Stopwatch Flying = System.Diagnostics.Stopwatch.StartNew();
         /// The sky dome, and the colour the fog should use so the town fades into the horizon.
         public static SkyBuildSky BuildSky(SkyColors c, Vector3 moonPos)
         {
@@ -76,10 +77,11 @@ namespace PaidLeave.Town
             mat.uniforms["uClouds"] = c.clouds ?? 0;
             mat.uniforms["uCloud"] = Col(c.cloud ?? 0xffffff);
             mat.uniforms["uLit"] = c.lit ?? 1;
-            // Seconds, for the clouds: whoever draws it keeps this going.
+            // Seconds, for the clouds.
             mat.uniforms["uTime"] = 0.0;
             var mesh = new Mesh(new SphereGeometry(1, 48, 24), mat);
             mesh.name = "sky";
+            if (c.clouds > 0) mesh.onBeforeRender = () => mat.uniforms["uTime"] = Flying.Elapsed.TotalSeconds;
             mesh.frustumCulled = false;
             mesh.renderOrder = -1000;
             // The haze matches the sky just above the horizon (at night with a little of the town glow in it).

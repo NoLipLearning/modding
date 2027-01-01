@@ -41,12 +41,13 @@ Shader "PaidLeave/Paint"
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry" }
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        // Every number of a paint that is in the list above has to be in here, or Unity sets up each thing it draws one by one (no SRP Batcher).
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseColor, _BaseMap_ST, _Glow;
             float4 _Self, _Weave, _Eyes, _LaidU, _LaidV, _ArtDark, _ArtLight;
             float _Art;
             float _GlowAt, _Shines;
-            float _Lit, _Add, _Cutoff, _Flat, _Body, _Round, _Fogged, _DstA, _NearF, _NearU;
+            float _Lit, _Add, _Cutoff, _Flat, _Body, _Round, _Fogged, _DstA, _NearF, _NearU, _Clothed;
         CBUFFER_END
         // What only somebody drawn by the stage has (Stage.cs), in the numbers of today's game (left and right swapped).
         float _Bent, _Boned, _HoleN, _HoleKind;

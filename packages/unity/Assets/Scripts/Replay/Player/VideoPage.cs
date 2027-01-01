@@ -28,6 +28,7 @@ namespace PaidLeave.Replay
         }
 
         public bool FaceBlur => screens().Settings.FaceBlur;
+        public double CaptionPx => Settings.CaptionPx(screens().Settings.CaptionSize);
         public void Exit() => screens().VideoClosed();
         public void Share(double start, double end) => screens().ShareMarked(start, end);
         public void ShowButtons() => bar.Show();

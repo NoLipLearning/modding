@@ -66,6 +66,13 @@ namespace PaidLeave.Sim
             rows[used++] = new Row { key = key, value = value, live = true };
         }
 
+        /// <summary>Makes room for so many at once.</summary>
+        protected void Room(int many)
+        {
+            if (many > rows.Length) Array.Resize(ref rows, many);
+            at.EnsureCapacity(many);
+        }
+
         protected bool Drop(K key)
         {
             if (!Where(key, out var i)) return false;
@@ -244,7 +251,13 @@ namespace PaidLeave.Sim
             if (from != null) foreach (var (k, v) in from) this[k] = v;
         }
 
-        public Table(Table<V> from) : this() => Merge(from);
+        public Table(Table<V> from) : this()
+        {
+            if (from == null) return;
+            Room(from.Count);
+            if (from.numbered) { Merge(from); return; }
+            using (var rows = from.Rows()) while (rows.MoveNext()) Store(rows.Current.Item1, rows.Current.Item2);
+        }
 
         public V this[string key]
         {

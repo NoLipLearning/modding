@@ -747,7 +747,7 @@ namespace PaidLeave.Front
             ctx.BeginPath();
             ctx.Rect(left, y, w - (left - x) - 20, h);
             ctx.Clip();
-            Write(o?.TextContent ?? "", b.S, left, y + (h - up - down) / 2 + up);
+            Write(string.Join(" ", (o?.TextContent ?? "").Split((char[])null, StringSplitOptions.RemoveEmptyEntries)), b.S, left, y + (h - up - down) / 2 + up);
             ctx.Restore();
             // The arrow.
             var (cx, cy) = (x + w - b.B[1] - 9, y + h / 2);

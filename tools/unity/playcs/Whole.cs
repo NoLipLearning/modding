@@ -72,6 +72,7 @@ static partial class Program
         byte[] Missed(string f) { lock (missing) missing.Add(f); return null; }
         var sheet = new MenuSheet(_ => { }, () => "") { File = f => File.Exists(Path.Combine(site, f)) ? File.ReadAllBytes(Path.Combine(site, f)) : Missed("picture " + f), Downloads = made };
         Pen.Wide = sheet.Wide;
+        PaidLeave.Three.Pen.Wide = sheet.Wide;
         Pen.Forget();
         var to = new PageSheet(sheet);
         (Doc.Host, Painting.Host) = (to, to);
@@ -133,11 +134,18 @@ static partial class Program
         var app = new App(new AppParts
         {
             Say = s => Console.WriteLine("     " + s), Aside = (Environment.GetEnvironmentVariable("ALONE") ?? "") is "stops" or "loading", Content = content, Calls = made + "/calls", OpenCalls = () => { }, Effects = effects, Screen = Make<IAppScreen>("screen"), Sound = card, Store = store, Tapes = new Tapes(card.Mixer, made + "/films"),
-            VideoTapes = Make<PaidLeave.Replay.ITapes>("tapes"), Display = (o, w, fresh) => { display++; if (fresh) words = w; else words += w; (orders, afresh, last) = (o.Length, afresh || fresh, o); }, Keep = (p, n) => true,
+            VideoTapes = Make<PaidLeave.Replay.ITapes>("tapes"), Display = (o, w, fresh) => { display++; if (fresh) words = w; else if (Environment.GetEnvironmentVariable("ALONE") != "speed") words += w; (orders, afresh, last) = (o.Length, afresh || fresh, o); }, Keep = (p, n) => true,
             Model = f => File.Exists(site + "/models/" + f) ? File.ReadAllBytes(site + "/models/" + f) : Directory.GetFiles(site + "/models", Path.GetFileName(f), SearchOption.AllDirectories).Select(File.ReadAllBytes).FirstOrDefault() ?? Missed("model " + f),
             Talk = new Talker(), Room = a => real ? ours = new LanCheck.RealRoom(a, Make<IRoomVoice>("voice"), Wrong) : Make<IAppRoom>("room"), Reports = _ => Make<IReports>("reports"), Quit = () => { }, Wrong = Wrong,
         });
         Want(true, $"everything is made, in {watch.Elapsed.TotalSeconds:0.0} s");
+        // The rules are made ready beside the game, as in Unity (Core/Beforehand.cs). A speed test here runs faster than the clock, so it waits for them.
+        PaidLeave.Core.Beforehand.Begin();
+        if (Environment.GetEnvironmentVariable("ALONE") == "speed")
+        {
+            while (!PaidLeave.Core.Beforehand.Done) System.Threading.Thread.Sleep(20);
+            Want(PaidLeave.Core.Beforehand.Made > 1000, $"{PaidLeave.Core.Beforehand.Made} pieces of the rules are ready after {watch.Elapsed.TotalSeconds:0.0} s");
+        }
         Want(app.Files.Contents.Community?.Count == 2, $"the calls folder: {string.Join(", ", app.Files.Contents.Community?.Select(c => c.ToString().Length > 160 ? c.ToString()[..160] : c.ToString()) ?? Array.Empty<string>())}");
 
         // How often the officer's own hands had hold of somebody, and any of them that is nowhere.
@@ -176,7 +184,7 @@ static partial class Program
                 clock += 1000 / 30.0;
                 Clock.Ring(clock);
                 var t = Stopwatch.StartNew();
-                try { app.Frame(1 / 30.0, clock); } catch (Exception e) { Wrong(e); }
+                try { using (PaidLeave.Core.Timed.Of("the rest of a picture")) app.Frame(1 / 30.0, clock); PaidLeave.Core.Timed.Next(); } catch (Exception e) { Wrong(e); }
                 PageWindow.Paint(clock / 1000, Under());
                 var ms = t.Elapsed.TotalMilliseconds;
                 (sum, n2, worst) = (sum + ms, n2 + 1, Math.Max(worst, ms));
@@ -193,13 +201,14 @@ static partial class Program
         Told("the title screen");
         // ALONE=calls:0/4, buttons, modes, room: Sweep.cs.
         var alone = Environment.GetEnvironmentVariable("ALONE") ?? "";
-        if (alone.StartsWith("calls:") || alone.StartsWith("modes") || alone is "buttons" or "room")
+        if (alone.StartsWith("calls:") || alone.StartsWith("modes") || alone is "buttons" or "room" or "fixed")
         {
             var kit = new Sweep.Kit { App = app, Made = made, Site = site, Content = content, Want = Want, Turn = Turn, Faults = () => faults, Missing = missing, Display = () => words, Browsed = () => browsed };
             Sweep.Listen(kit);
             if (alone == "buttons") Sweep.Buttons(kit);
             else if (alone.StartsWith("modes")) Sweep.Modes(kit, alone.Length > 6 ? alone[6..] : "");
             else if (alone == "room") Sweep.Room(kit, ours);
+            else if (alone == "fixed") Sweep.Fixed(kit);
             else
             {
                 var part = alone[6..].Split('/');
@@ -209,11 +218,67 @@ static partial class Program
             Sweep.Done(kit);
             return faults;
         }
+        // ALONE=pages: a picture of each page of the menu, and of the horde's first wave, in the folder SHOTS names.
+        if (alone == "pages")
+        {
+            var folder = Environment.GetEnvironmentVariable("SHOTS") ?? made;
+            Directory.CreateDirectory(folder);
+            Painter shown = null;
+            void Shot(string name)
+            {
+                Turn(0.5);
+                for (var i = 0; i < 10; i++) { Turn(0.05); if (sheet.Turn(true) is { } now) shown = now; }
+                using var image = SkiaSharp.SKImage.FromPixelCopy(new SkiaSharp.SKImageInfo(shown.Wide, shown.High, SkiaSharp.SKColorType.Rgba8888, SkiaSharp.SKAlphaType.Premul), shown.Dots, shown.Wide * 4);
+                using var png = image.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+                File.WriteAllBytes($"{folder}/{name}.png", png.ToArray());
+            }
+            Shot("first");
+            if (Doc.ById("browserSaveNo") is { } no) { no.Click(); Shot("first-answered"); }
+            foreach (var page in new[] { "settings", "locker", "credits" }) { Doc.QueryAll($"[data-go={page}]").First().Click(); Shot(page); if (page != "settings") { PageWindow.Move(640, 400); PageWindow.Wheel(5000); Shot(page + "-below"); } Doc.QueryAll(".back").First(b => b.GetBoundingClientRect().W > 0).Click(); }
+            Doc.QueryAll("[data-go=settings]").First().Click();
+            Doc.ById("setTabAll")?.Click();
+            foreach (var id in new[] { "micListenerSel", "gfxScale", "captionSel" })
+                if (Doc.ById(id) is { } row)
+                {
+                    if (row.Closest("details") is { } fold) fold.Open = true;
+                    Turn(0.1);
+                    PageWindow.Move(640, 400); PageWindow.Wheel(row.GetBoundingClientRect().Y - 300);
+                    Shot("settings-" + id);
+                }
+            Doc.ById("menu").Hidden = true;
+            app.Desk.Start(Json.Object(("mission", "bar-fight"), ("seed", 5), ("driverMode", "comply"), ("twists", "random"), ("ragdoll", "floppy"), ("horde", true)));
+            app.Desk.Mode = "play"; app.Play.Input.Resume();
+            Turn(8, () => Doc.QueryAll("*").Any(e => e.Children.Count() == 0 && e.TextContent == "WAVE 1"));
+            Shot("horde");
+            return faults;
+        }
         // ALONE=lan: hosting co-op on this computer, in real time (about a minute).
         if (Environment.GetEnvironmentVariable("ALONE") == "lan")
         {
             LanCheck.Run(app.Files, Want);
             Want(faults == 0, $"{faults} faults in all");
+            return faults;
+        }
+        // ALONE=speed: what a picture costs in two calls, in time and in new memory (what Unity has to sweep up again).
+        if (Environment.GetEnvironmentVariable("ALONE") == "speed")
+        {
+            var kept = new Counted();
+            answers["screen.Render"] = a => { kept.Draw((PaidLeave.Three.Scene)a[0], (PaidLeave.Three.PerspectiveCamera)a[1]); effects.Drawn(); return null; };
+            answers["screen.Draw"] = a => { kept.Draw(((IViews)a[0]).scene, ((IViews)a[0]).camera); effects.Drawn(); return null; };
+            foreach (var call in (Environment.GetEnvironmentVariable("CALL") ?? "traffic-stop,bar-fight").Split(','))
+            {
+                app.Alone(call, 12);
+                Turn(6);
+                (sum, n2, worst) = (0, 0, 0);
+                var (bytes, sweeps) = (GC.GetAllocatedBytesForCurrentThread(), GC.CollectionCount(0));
+                Console.WriteLine($"SPEED {call}");
+                PaidLeave.Core.Timed.Memory = GC.GetAllocatedBytesForCurrentThread;
+                PaidLeave.Core.Timed.Begin();
+                Turn(double.Parse(Environment.GetEnvironmentVariable("SECONDS_LONG") ?? "20"));
+                Console.WriteLine($"     {call}: {sum / n2:0.00} ms a picture, worst {worst:0}, {(GC.GetAllocatedBytesForCurrentThread() - bytes) / 1024.0 / n2:0} KB of new memory each, swept {GC.CollectionCount(0) - sweeps} times");
+                Console.Write(PaidLeave.Core.Timed.Say());
+                PaidLeave.Core.Timed.On = false;
+            }
             return faults;
         }
         // ALONE=memory: calls one after the other, twice round. What Unity is given to keep must not grow with them.
@@ -237,6 +302,9 @@ static partial class Program
                 if (round == 0) first = kept.bytes;
             }
             Want(kept.let > 0 && kept.missing == 0, $"{kept.let} things let go of, {kept.missing} of them still wanted");
+            Want(kept.resized == 0, $"{kept.resized} pictures changed their size (Canvas.cs can not do that)");
+            Want(Counted.Smaller() is var small && small.wrong == null, $"the smaller copies of a painted picture: {small.wrong ?? "right"}, {small.ms:0.0} ms for a face");
+            Want(Counted.Packed() == null, $"a sheet packed away and painted on again: {Counted.Packed() ?? "the same, dot for dot"}");
             Want(kept.bytes < first * 1.15, $"after nine calls Unity keeps {kept.bytes / 1e6:0} MB, after three it was {first / 1e6:0}");
             Want(faults == 0, $"{faults} faults in all");
             return faults;

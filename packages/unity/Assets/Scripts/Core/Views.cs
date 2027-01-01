@@ -1411,6 +1411,8 @@ namespace PaidLeave.Core
         {
             level.BeforeDraw(from.GetWorldPosition(drawnFrom), running.Elapsed.TotalMilliseconds);
             underfoot.Draw(from);
+            foreach (var o in scene.children)
+                if (o.visible && o.userData.TryGetValue(Items.Carried.LAMPS, out var turn)) ((Action<Matrix4>)turn)(from.matrixWorld);
         }
 
         // ---- Small things ----

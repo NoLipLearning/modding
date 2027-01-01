@@ -73,7 +73,7 @@ namespace PaidLeave.Core
 
         // ---- What is remembered from one picture to the next ----
 
-        sealed class Shaped : Three.Drawn { public Shaped(object of) : base(of) { } public int rev, turn, count, groups, drawn; public bool split; public readonly BufferAttribute[] of = new BufferAttribute[14]; public readonly int[] v = new int[14]; public int[] index; }
+        sealed class Shaped : Three.Drawn { public Shaped(object of) : base(of) { } public int rev, turn, count, groups, drawn, changed; public Attributes list; public bool split; public readonly BufferAttribute[] of = new BufferAttribute[14]; public readonly int[] v = new int[14]; public int[] index; }
         sealed class Painted : Three.Drawn { public Painted(object of) : base(of) { } public int turn, shown, map, shines, cloth; public double[] was; public int many; }
         sealed class Pictured : Three.Drawn { public Pictured(object of) : base(of) { } public int v = -1; }
         /// Everything that was handed over and not let go of.
@@ -203,6 +203,14 @@ namespace PaidLeave.Core
             var s = (Shaped)g.drawer;
             if (s != null && s.turn == turn && (!parts || s.split)) return s;
             var a = g.attributes;
+            if (s != null && s.list == a && s.changed == a.changed && s.of[0] is { } had && !(parts && !s.split) && s.count == had.count && s.index == g.index?.array
+                && s.drawn == (kind == 0 ? 0 : (int)Math.Min(had.count, g.drawCount)) && s.groups == (s.split ? g.groups.Count : 0))
+            {
+                // The same lists as in the last picture: only what is in them can have changed.
+                var still = true;
+                for (var i = 0; still && i < 11; i++) still = s.of[i] == null || s.of[i].version == s.v[i];
+                if (still) { s.turn = turn; return s; }
+            }
             var p = a.position;
             if (p == null) return null;
             if (s == null) shapes.Add(s = new Shaped(g) { id = ++ids, count = -1 });
@@ -210,6 +218,7 @@ namespace PaidLeave.Core
             // Cut in parts only for somebody with a paint for each: a plain box has six, and is one thing to draw.
             if (parts) s.split = true;
             s.turn = turn;
+            (s.list, s.changed) = (a, a.changed);
             BufferAttribute A(string k) => g.GetAttribute(k);
             var color = a.color;
             now[0] = p;
@@ -275,7 +284,7 @@ namespace PaidLeave.Core
             for (var i = 0; i < orders.Length; i += 2 + (int)orders[i + 1])
                 if ((int)orders[i] is var what && (what == Putting || what == Copying)) orders[i + 2] += first;
             host.Picture(p.id, (int)c.width, (int)c.height, orders, Page.Words, how);
-            c.orders = new List<double>();
+            c.Told();
             return p.id;
         }
 
@@ -531,7 +540,7 @@ namespace PaidLeave.Core
         {
             if (o is Mesh x)
             {
-                if (o.name == "sky") { skySeen = true; if (leads && x.material is ShaderMaterial s) host.Sky(s.uniforms); return; }
+                if (o.name == "sky") { skySeen = true; o.onBeforeRender?.Invoke(); if (leads && x.material is ShaderMaterial s) host.Sky(s.uniforms); return; }
                 var kind = o is Points ? 1 : o is LineSegments ? 3 : o is Line ? 2 : o is Sprite ? 4 : 0;
                 if (o.onBeforeRender != null) { Always(o); o.onBeforeRender(); }
                 if (x.material is ArtMaterial { art: 3 } lens) { Always(o); Push(10, lens.sting); return; }
@@ -610,6 +619,7 @@ namespace PaidLeave.Core
         /// One picture, seen from `eye`. Leaves the list in `numbers`, without the camera in front of it.
         public int Collect(PerspectiveCamera eye)
         {
+            using var timed = Timed.Of("scene: looking for changes");
             turn++;
             whole = true;
             given.Reset();

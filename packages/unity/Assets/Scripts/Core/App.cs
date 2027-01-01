@@ -21,6 +21,8 @@ namespace PaidLeave.Core
         /// Behind the loading card: how long (ms) new things may take in one picture (0: as long as it takes), and whether all of them are there.
         double Share { set; }
         bool Settled { get; }
+        /// What it holds on to at the moment, for the developer menu: shapes, pictures, and paints.
+        (double shapes, double pictures, double paints) Kept { get; }
     }
     /// The microphone with its listener (Talk/TalkUnity.cs).
     public interface IAppTalk
@@ -242,7 +244,7 @@ namespace PaidLeave.Core
             // Another level has other cars.
             if (!Views.Building) Room.Connect(Views.Springs, Views.Falls);
             Talk.Begin();
-            Sounds.Begin(now);
+            using (Timed.Of("sound")) Sounds.Begin(now);
             try
             {
                 Video.Page.Begin();
@@ -277,7 +279,7 @@ namespace PaidLeave.Core
                 // A clip that is made draws by itself (`Begin`), and nobody else may.
                 else if (behind) Behind(dt, now / 1000);
             }
-            finally { Sounds.End(); }
+            finally { using (Timed.Of("sound")) Sounds.End(); }
             return Video.Page.End();
         }
 
@@ -419,8 +421,14 @@ namespace PaidLeave.Core
         }
 
         /// For a film or a check: this call by itself, with somebody who walks up to the driver and talks to them.
-        public void Alone(string call, double seed)
+        /// `quality`: with this graphics setting; null: as the settings say.
+        public void Alone(string call, double seed, string quality = null)
         {
+            if (quality != null)
+            {
+                deps.settings.Quality = quality;
+                SettingsChanged();
+            }
             Doc.ById("menu").Hidden = true;
             // Nobody presses the start button, and that is what wakes the sound.
             Sounds.MarkCall();
@@ -502,7 +510,7 @@ namespace PaidLeave.Core
             get
             {
                 var s = deps.settings;
-                return s.Quality == "custom" ? s.Custom : QualityPreset.Of(s.Quality == "auto" ? governor.Quality : s.Quality);
+                return s.Quality == "custom" ? s.Custom : s.Quality == "auto" ? QualityPreset.Auto(governor.Quality) : QualityPreset.Of(s.Quality);
             }
         }
         void Use(QualityPreset q)
@@ -534,8 +542,7 @@ namespace PaidLeave.Core
             Views.SetUniform(uniform.Top, uniform.Bottom);
         }
         public void ResetExposure() => parts.Screen.ResetExposure();
-        /// Unity does not say; the developer menu shows noughts.
-        public (double geometries, double textures, double programs) Memory => (0, 0, 0);
+        public (double geometries, double textures, double programs) Memory => parts.Screen.Kept;
         public double? Fps => governor.AvgMs > 0 ? 1000 / governor.AvgMs : (double?)null;
         public (double top, double height) Picture => (0, PageWindow.Top.H);
 

@@ -106,6 +106,7 @@ namespace PaidLeave.People
             }
             (arms, legs) = (new[] { L, R }, new[] { LL, RL });
             for (var i = 0; i < Count; i++) rest[i] = all[i].position.Clone();
+            Underfoot.Plant(root, new Feet { knees = new[] { LL.knee, RL.knee }, hips = hips, neck = neck });
 
             held = Under(R.hand, 0, Rig.HeldY, Rig.HeldZ);
             held.scale.SetScalar(Rig.HeldSize);

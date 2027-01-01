@@ -84,6 +84,7 @@ namespace PaidLeave.People
             sculpt = new SculptBody(look, bones);
             fingers = new PersonHands(bones.L.hand, bones.R.hand, Mitten, () => Fem);
             dressed = new Dressed(bones, look, look.glasses, (part, at) => sculpt.Depth(Bones.Named(part), at)) { OnBody = Reshod };
+            bones.root.userData[Carried.LAMPS] = (Action<Matrix4>)dressed.Glare;
             var quirk = look.top ^ look.hair ^ (look.bottom >> 3);
             var living = FaceRig.Live;
             face = new FaceKit(Skull, look.skin, quirk & 3, Fem, look.old, living);

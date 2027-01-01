@@ -7,6 +7,7 @@
     <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../../../packages/unity/Assets/Scripts/Core/Timed.cs" />
     <Compile Include="../../../../packages/unity/Assets/Scripts/People/Faces/*.cs" />
     <Compile Include="../../../../packages/unity/Assets/Scripts/People/Bodies/BodyLight.cs;../../../../packages/unity/Assets/Scripts/People/Bodies/BodyPaints.cs" />
     <Compile Include="../../../../packages/unity/Assets/Scripts/People/Rig.cs" />

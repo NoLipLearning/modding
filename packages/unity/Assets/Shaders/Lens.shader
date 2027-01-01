@@ -35,7 +35,8 @@ Shader "PaidLeave/Lens"
             float Far(float2 uv) { return LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams); }
             float Ink(float2 uv)
             {
-                float2 t = max(1, _ScreenParams.y / 1080) / _ScreenParams.xy;
+                // Never less than a dot of the 3D, which may be drawn smaller than the window.
+                float2 t = max(max(1, _ScreenParams.y / 1080) / _ScreenParams.xy, 1 / _ScaledScreenParams.xy);
                 float c = Far(uv), l = Far(uv - float2(t.x, 0)), r = Far(uv + float2(t.x, 0)), u = Far(uv + float2(0, t.y)), d = Far(uv - float2(0, t.y));
                 float zn = min(min(min(c, l), min(r, u)), d);
                 float e = max(-(l + r - 2 * c), -(u + d - 2 * c)) / zn;

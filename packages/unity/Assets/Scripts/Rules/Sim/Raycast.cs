@@ -427,6 +427,20 @@ namespace PaidLeave.Sim
         public static Vec3 Above(World world, XZ p, double h) =>
             new Vec3 { x = p.x, y = SharedTerrain.HeightAt(world.level, p.x, p.z) + h, z = p.z };
 
+        /// <summary>
+        /// The ray stays so far from a body that no part of it can be met: nobody reaches out five metres, big ones neither. Seen from above,
+        /// so that a fall or a floor doesn't matter. Most people at a call are ruled out by it before their body is worked out at all.
+        /// </summary>
+        static bool GoesPast(Vec3 p, Vec3 origin, Vec3 rd, double far)
+        {
+            if (p == null) return false;
+            double x = p.x - origin.x, z = p.z - origin.z, flat = rd.x * rd.x + rd.z * rd.z;
+            var t = flat > 1e-12 ? Math.Min(far, Math.Max(0, (x * rd.x + z * rd.z) / flat)) : 0;
+            x -= rd.x * t;
+            z -= rd.z * t;
+            return x * x + z * z > 25;
+        }
+
         /// <summary>Where a ray meets one body no further off than `far`, or null. `skip` leaves out what is no longer there.</summary>
         public static MeetBodyResult MeetBody(
             Skeleton skel,
@@ -437,6 +451,7 @@ namespace PaidLeave.Sim
             Func<HitVolume, bool> skip = null
         )
         {
+            if (GoesPast(skel.hips?.p, origin, rd, far)) return null;
             skip ??= _1 => false;
             Met near = null;
             Met rim = null;
@@ -522,7 +537,9 @@ namespace PaidLeave.Sim
             foreach (var c in opts.civilians == false ? new List<Civilian>() : world.civilians)
             {
                 if (c.state == "gone") continue;
-                var skel = Bodies.BodyOf(world, c.id) ?? SkeletonRules.ForwardKinematics(c.pose, c.pos, c.yaw);
+                var limp = Bodies.BodyOf(world, c.id);
+                if (limp == null && GoesPast(c.pos, origin, rd, best?.dist ?? maxDist)) continue;
+                var skel = limp ?? SkeletonRules.ForwardKinematics(c.pose, c.pos, c.yaw);
                 var h = MeetBody(skel, big, origin, rd, best?.dist ?? maxDist);
                 if (h != null)
                 {
@@ -540,6 +557,7 @@ namespace PaidLeave.Sim
                     {
                         var limp = Bodies.BodyOf(world, WalkerId(i));
                         if (w.down == true && limp == null || StreetStop.OffStreet(w)) return;
+                        if (limp == null && GoesPast(w.pos, origin, rd, best?.dist ?? maxDist)) return;
                         var skel = limp ?? (w.post != null
                             ? SkeletonRules.ForwardKinematics(
                                 Residents.PostBody(world.level, w),

@@ -12,6 +12,12 @@
 
 - `Sim/Driver/Turned.cs`: a man going down onto his chest still turns his back while he is cuffed.
 - `Sim/Shift.cs`: the calls of a shift take `handsOn` from it.
+- `Sim/Commands.cs`: somebody a scene has lying down answers orders without getting up (`StaysDown`).
+- `Director/PartnerCams.cs`, `Director/Best.cs`: a partner's camera against something isn't picked (`AgainstSomething`).
+- `Shared/TimeOfDay.cs`, `Sim/World.cs`, `Shared/Schemas.cs`: which calls get the sky of their hour.
+- `Sim/Commands.cs`: a ticket without a reason (`Filled`).
+- `Sim/Horde.cs`: the bar fight's radio call isn't given.
+- `Sim/Modifiers.cs`: takes a list of words too (a co-op shift hosted with mutators on crashed).
 
 Add a line here with every other change.
 

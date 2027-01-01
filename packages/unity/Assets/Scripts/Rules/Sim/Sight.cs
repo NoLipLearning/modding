@@ -99,7 +99,7 @@ namespace PaidLeave.Sim
                 var m = SkeletonRules.Apply(s.handR.R, new Vec3 { x = 0, y = -0.08, z = 0.03 });
                 return new Vec3 { x = s.handR.p.x + m.x, y = s.handR.p.y + m.y, z = s.handR.p.z + m.z };
             }
-            var v = SkeletonRules.HitVolumes(s).Find(h => h.zone == (part == "head" ? "head" : "torso"));
+            var v = SkeletonRules.HitVolumeIn(s, part == "head" ? "head" : "torso");
             return new Vec3 { x = (v.a.x + v.b.x) / 2, y = (v.a.y + v.b.y) / 2, z = (v.a.z + v.b.z) / 2 };
         }
 

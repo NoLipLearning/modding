@@ -10,5 +10,6 @@
     <Compile Include="../../../packages/unity/Assets/Scripts/Shapes/*.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Three/*.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Core/SceneList.cs" />
+    <Compile Include="../../../packages/unity/Assets/Scripts/Core/Timed.cs" />
   </ItemGroup>
 </Project>

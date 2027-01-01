@@ -47,7 +47,12 @@ namespace PaidLeave.Three
     public sealed class Attributes : Dictionary<string, BufferAttribute>
     {
         /// One that is not there is null.
-        public new BufferAttribute this[string k] { get => Get(k); set => base[k] = value; }
+        public new BufferAttribute this[string k] { get => Get(k); set { base[k] = value; changed++; } }
+        /// Goes up with every list that is put in or taken out, so that whoever draws it need not look them all up again.
+        public int changed;
+        public new bool Remove(string k) { changed++; return base.Remove(k); }
+        public new void Add(string k, BufferAttribute a) { changed++; base.Add(k, a); }
+        public new void Clear() { changed++; base.Clear(); }
         BufferAttribute Get(string k) => TryGetValue(k, out var a) ? a : null;
         void Set(string k, BufferAttribute a) { if (a == null) Remove(k); else this[k] = a; }
         public BufferAttribute position { get => Get("position"); set => Set("position", value); }

@@ -226,6 +226,7 @@ namespace PaidLeave.Replay
     public interface IVideoPage
     {
         bool FaceBlur { get; }
+        double CaptionPx { get; }
         void Exit();
         void Share(double start, double end);
         void ShowButtons();

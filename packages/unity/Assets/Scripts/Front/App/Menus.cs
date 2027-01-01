@@ -159,6 +159,7 @@ namespace PaidLeave.Front
             BindStarts();
             menu = MenuUi.Bind(Settings, all.Calls, new MenuUi.Hooks
             {
+                OnceOver = true,
                 OnChange = () =>
                 {
                     SettingsChanged();
@@ -219,8 +220,8 @@ namespace PaidLeave.Front
 
             Track(Json.Object(("type", "session")));
             Clock.SetInterval(() => d.Reports.Flush(Shares), 30000);
-            BindWelcome();
             BrowserSaveUi.Bind(() => save, Another);
+            BindWelcome();
             BindScores();
             BindScene();
             BindBugs();

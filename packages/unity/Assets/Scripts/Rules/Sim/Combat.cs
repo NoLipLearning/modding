@@ -850,7 +850,7 @@ namespace PaidLeave.Sim
                 if (s.state == "in_car")
                 {
                     // Behind whole glass he never feels it; through a window that is open or broken he does.
-                    var part1 = SkeletonRules.HitVolumes(Raycast.SuspectSkeleton(s)).Find(v => v.zone == "head");
+                    var part1 = SkeletonRules.HitVolumeIn(Raycast.SuspectSkeleton(s), "head");
                     var a = part1.a;
                     var b = part1.b;
                     Consider(

@@ -82,6 +82,41 @@ namespace PaidLeave.Town
             this.piles.Clear();
             this.square.Clear();
         }
+        /// Everything in it that hangs goes into a batch of its own (see `Hung`).
+        internal Batch Apart(Hung hung)
+        {
+            var off = new Batch();
+            var all = new List<BufferGeometry>();
+            foreach (var (_, geos) in this.piles) all.AddRange(geos);
+            var up = hung.Of(all);
+            if (up.Count == 0) return off;
+            foreach (var mat in new List<Material>(this.piles.Keys()))
+            {
+                var geos = this.piles.Get(mat);
+                var those = geos.FindAll(up.Contains);
+                if (those.Count == 0) continue;
+                off.piles.Set(mat, those);
+                if (those.Count == geos.Count) this.piles.Delete(mat);
+                else this.piles.Set(mat, geos.FindAll(g => !up.Contains(g)));
+                foreach (var g in those)
+                {
+                    if (!this.square.Has(g)) continue;
+                    off.square.Set(g, this.square.Get(g));
+                    this.square.Delete(g);
+                }
+            }
+            return off;
+        }
+        /// As `Flush`, with what hangs in meshes of its own, so that the cutaway can take it away with its wall.
+        internal void FlushRoom(Object3D root, bool cast, double least, Hung hung)
+        {
+            var off = Apart(hung);
+            Flush(root, cast, least);
+            var group = new Group();
+            off.Flush(group, cast, least);
+            group.Traverse(o => { if (o is Mesh) o.name = Hung.Name; });
+            if (group.children.Count != 0) root.Add(group);
+        }
         /// `least`: how many triangles of plain colour it takes before they are cut into map tiles.
         public virtual void Flush(Object3D root, bool cast, double least = 20000)
         {

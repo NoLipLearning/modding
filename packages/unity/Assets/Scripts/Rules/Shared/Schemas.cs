@@ -2153,6 +2153,7 @@ namespace PaidLeave.Sim
         /// night map). Patrol Shift calls keep the shift's sky.
         /// </summary>
         public LevelEnv env;
+        public string clock;
     }
 
     public sealed partial class GeometryNowWorld

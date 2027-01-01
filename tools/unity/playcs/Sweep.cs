@@ -16,7 +16,9 @@ using Sim = PaidLeave.Sim;
 /// ALONE=calls:bar-fight   that one
 /// ALONE=buttons      every button, list and slider of every screen
 /// ALONE=modes        (or one of modes:keys, pause, rideBtn, spikeBtn, swarmBtn, shiftBtn, roam, horde) shifts of every kind, the horde to its end, pause, restart and quit, every key in a call, saves after a restart
+/// ALONE=pages        a picture of each menu page and of the horde's first wave, in the folder SHOTS names (Whole.cs)
 /// ALONE=room         co-op from the menus: this game hosts, a friend joins, drops out and comes back; a call with its review and video, a shift, the horde
+/// ALONE=fixed        faults that were found and mended, each looked at once so that it stays away
 /// SEED=5             another run of the same
 static class Sweep
 {
@@ -77,9 +79,19 @@ static class Sweep
             if (!r.visible) { if (said.Add(who + "unseen")) Console.WriteLine($"     note {call}: {who} is not shown at {w.t:0} s"); return; }
             var far = Math.Sqrt(Math.Pow(r.position.x - at.x, 2) + Math.Pow(r.position.z - at.z, 2));
             if ((Odd(far) || far > 3) && said.Add(who + "far")) k.Want(false, $"{call}: the body of {who} is {far:0.0} m from where he is, at {w.t:0} s");
+            // The shins bend with bones of their own. Worked out as the picture does it, they have to be under him.
+            r.Traverse(o =>
+            {
+                if (o is not PaidLeave.People.LegMesh { skeleton: { } bones } leg) return;
+                var knee = new PaidLeave.Three.Vector3().FromBufferAttribute(leg.geometry.attributes.position, 0).ApplyMatrix4(bones.bones[0].matrixWorld).ApplyMatrix4(leg.Unbind());
+                leg.LocalToWorld(knee);
+                var off = Math.Sqrt(Math.Pow(knee.x - r.position.x, 2) + Math.Pow(knee.z - r.position.z, 2));
+                if ((Odd(off) || off > 3) && said.Add(who + "legs")) k.Want(false, $"{call}: a shin of {who} is {off:0.0} m from him, at {w.t:0} s");
+            });
             foreach (var n in r.matrixWorld.elements) if (Odd(n)) { if (said.Add(who + "odd")) k.Want(false, $"{call}: the body of {who} has a place that is no number"); break; }
         }
-        Man("the suspect", w.driver.pos, v.driver, w.driver.state == "gone" || w.opts.patrol == true);
+        foreach (var c in k.App.Play.Captions()) if (c.text.Contains("{") && said.Add("raw")) k.Want(false, $"{call}: a raw word is said: {c.text}");
+        Man("the suspect", w.driver.pos, v.driver, w.driver.state == "gone" || w.opts.patrol == true || w.horde != null);
         for (var i = 0; i < w.civilians.Count; i++) Man($"civilian {i} ({w.civilians[i].state})", w.civilians[i].pos, i < v.civilians.Count ? v.civilians[i] : null, w.civilians[i].state == "gone");
         if (Odd(w.officer.pos.x) || Odd(w.officer.pos.y)) { if (said.Add("me")) k.Want(false, $"{call}: the officer is nowhere"); }
         foreach (var n in v.camera.matrixWorld.elements) if (Odd(n)) { if (said.Add("cam")) k.Want(false, $"{call}: the camera is nowhere at {w.t:0} s"); break; }
@@ -168,6 +180,134 @@ static class Sweep
         }
     }
 
+    // ---- What was mended ----
+
+    sealed class Deaf : PaidLeave.Talk.IListenWorker
+    {
+        public int Loads;
+        public Action<PaidLeave.Talk.WorkerNews> OnMessage { get; set; }
+        public Action OnError { get; set; }
+        public void Load() => Loads++;
+        public void Hear(int id, float[] samples) => OnMessage(Loads < 2 ? new() { type = "failed", id = id, why = "broken" } : new() { type = "heard", id = id, text = "hands up" });
+    }
+
+    sealed class Place : Sim.ISceneCastIncCivilians { public string id { get; set; } public object Copy() => new Place { id = id }; }
+    public static void Fixed(Kit k)
+    {
+        // The microphone.
+        k.Want(Settings.Read(Json.Parse("{\"micListener\":\"browser\"}")).MicListener == "offline", "a browser game's save listens on this computer");
+        k.Want(PaidLeave.Talk.VoiceCommands.Normalize("Don\u2019t move!") == "don't move", "a curly apostrophe is heard as a plain one");
+        var (deaf, heard) = (new Deaf(), new List<string>());
+        var ear = new PaidLeave.Talk.OfflineListener(() => deaf);
+        for (var i = 0; i < 2; i++) ear.Hear(new PaidLeave.Talk.Clip { samples = new float[10] }, heard.Add);
+        k.Want(heard.Count == 2 && heard[0] == null && heard[1] == "hands up", "the listener broke once and hears again");
+
+        // A headlamp's beam: whole on somebody's feet, gone on somebody flat on the ground.
+        var head = new PaidLeave.Three.Object3D();
+        var lamp = new PaidLeave.Three.Object3D { name = PaidLeave.Items.Carried.GLARE };
+        var beam = new PaidLeave.Three.Object3D { name = PaidLeave.Items.Carried.BEAM };
+        head.Add(lamp); head.Add(beam);
+        foreach (var (high, seen) in new[] { (1.4, true), (0.3, false) })
+        {
+            head.position.Set(0, PaidLeave.Town.Terrain.GroundY(0, 0) + high, 0);
+            head.UpdateMatrixWorld(true);
+            PaidLeave.Items.Carried.Glare(lamp, new PaidLeave.Three.Matrix4());
+            k.Want(beam.visible == seen, $"a headlamp {high} m up {(seen ? "throws" : "throws no")} beam");
+        }
+
+        // Things that were written but hung from nothing: the shadows under feet, the lamps, the clouds, a dye pack's smoke and a fire's glow.
+        var folk = k.App.Views.scene.children.FindAll(o => o.userData.ContainsKey("person"));
+        k.Want(folk.Count > 0 && folk.TrueForAll(o => o.userData.ContainsKey("feet") && o.userData.ContainsKey(PaidLeave.Items.Carried.LAMPS)), $"all {folk.Count} people have shadows under their feet, and lamps that turn");
+        foreach (var o in folk) o.UpdateWorldMatrix(true, true);
+        var spots = PaidLeave.People.Underfoot.Lay(k.App.Views.scene, folk[0].position, new PaidLeave.People.LaidPatch[PaidLeave.People.Underfoot.MOST]);
+        k.Want(spots > 0, $"{spots} soft shadows lie under them");
+        // They go along with whoever walks or kneels: what is not marked as new counts as standing still, and is drawn where it was.
+        var patches = (PaidLeave.Three.InstancedMesh)k.App.Views.scene.children.Find(o => o.name == "underfoot");
+        var drawnAt = patches.instanceMatrix.version;
+        k.App.Views.BeforeDraw(new PaidLeave.Three.PerspectiveCamera());
+        k.Want(patches.instanceMatrix.version > drawnAt, "the shadows are laid afresh for every picture");
+        var day = PaidLeave.Town.Sky.BuildSky(PaidLeave.Town.Sky.DAY_SKY, new PaidLeave.Three.Vector3(1, 1, 1)).mesh;
+        day.onBeforeRender?.Invoke();
+        k.Want((double)((PaidLeave.Three.ShaderMaterial)day.material).uniforms["uTime"] > 0, "the clouds move");
+        var dye = PaidLeave.Town.DyeSmokes.CreateDyeSmoke();
+        dye.update(1);
+        k.Want(dye.points.visible && dye.points.material is PaidLeave.Three.ArtMaterial { art: 2, transparent: true } && dye.points.geometry.GetAttribute("look").array[1] > 0.1, "a dye pack's smoke is to be seen");
+        dye.update(null);
+        k.Want(!dye.points.visible, "and goes away");
+        var fire = PaidLeave.Town.Flamess.Flames("fire", new List<PaidLeave.Town.Seat> { new PaidLeave.Town.Seat { x = 0.3, h = 1 } });
+        k.Want(((PaidLeave.Three.Mesh)fire.group.children[0]).material is PaidLeave.Three.MeshBasicMaterial, "a fire throws its glow on the ground");
+
+        // The first aid bag on a hill.
+        var hill = k.App.Files.Book.LevelOf("hillside");
+        PaidLeave.Town.Terrain.SetTerrain(hill);
+        double top = 0, hx = 0, hz = 0;
+        for (var x = -60; x <= 60; x += 4)
+            for (var z = -60; z <= 60; z += 4)
+                if (PaidLeave.Town.Terrain.GroundY(x, z) is var h && h > top) (top, hx, hz) = (h, x, z);
+        var (scene, body) = (new PaidLeave.Three.Scene(), new PaidLeave.Three.Group());
+        scene.Add(body);
+        body.position.Set(hx, top, hz);
+        var aid = new PaidLeave.People.AidScene(scene);
+        for (var i = 0; i < 2; i++) aid.Start(null, body, new PaidLeave.Three.Vector3(hx + 1, top + 1.3, hz), false);
+        var bag = scene.children.First(c => c != body && c.visible);
+        k.Want(top > 0.5 && Math.Abs(bag.position.y - PaidLeave.Town.Terrain.GroundY(bag.position.x, bag.position.z)) < 0.01, $"the bag stands on the hill ({bag.position.y:0.00} of {top:0.00} m)");
+
+        // The man in the library stays down when he shows his hands.
+        k.App.Desk.Start(Call("real-third-time-today", Seed));
+        k.App.Desk.Mode = "play";
+        k.App.Play.Input.Resume();
+        k.Turn(1, null);
+        var w = k.App.Play.World;
+        foreach (var order in new[] { "hands", "hands", "hands", "stop", "turn" })
+        {
+            Sim.Commands.IssueCommand(w, order);
+            k.App.Play.Advance(1.5);
+            k.Want(w.driver.state == "standing" && w.driver.stage.body == "lie" && !w.driver.facingAway, $"told \"{order}\" the man in the library stays down ({w.driver.state}, {w.driver.stage.body}, will {w.driver.compliance:0})");
+        }
+        k.App.Menus.ToMenu();
+
+        // What hangs on a wall is a thing of its own, and little of the room is.
+        k.App.Desk.Start(Call("bar-fight", Seed));
+        k.App.Desk.Mode = "play";
+        k.Turn(1, null);
+        int hung = 0, walls = 0, corners = 0, all = 0;
+        var low = double.PositiveInfinity;
+        k.App.Views.scene.Traverse(o =>
+        {
+            if (o is not PaidLeave.Three.Mesh m) return;
+            var n = (int)(m.geometry.attributes.position?.count ?? 0);
+            all += n;
+            if (o.name == PaidLeave.Town.Hung.Wall) walls++;
+            if (o.name != PaidLeave.Town.Hung.Name) return;
+            (hung, corners) = (hung + 1, corners + n);
+            m.geometry.ComputeBoundingBox();
+            low = Math.Min(low, m.geometry.boundingBox.min.y);
+        });
+        k.Want(hung > 0 && walls > 0 && low > 0.5 && corners < all / 4, $"{hung} meshes of what hangs, from {low:0.00} m up, {corners} of {all} corners; {walls} of walls");
+        k.App.Menus.ToMenu();
+        k.Want(File.Exists(k.Content + "/../packages/client/public/menu/calls/data-center.webp"), "the data center has its picture");
+
+        // By day in town it is day outside an open front door too.
+        foreach (var id in new[] { "case-duck-pond-accords", "noise-complaint" })
+        {
+            k.App.Desk.Start(Call(id, Seed));
+            k.App.Desk.Mode = "play";
+            k.Turn(1, null);
+            w = k.App.Play.World;
+            var sky = PaidLeave.Sim.SharedTimeOfDay.CallTime(new Sim.CallTimeIncident { when = w.incident.when, env = w.incident.env, clock = w.incident.clock }, new Place { id = w.level.id });
+            k.Want(sky != null, $"{id} has the sky of its hour");
+            k.App.Menus.ToMenu();
+        }
+
+        // The talk list leaves the taser's readout free.
+        var at = PaidLeave.Front.OffFaces.ClearSpot(new[] { (728d, 410d), (874d, 410d) }, 190, 134, new List<PaidLeave.Front.Box> { new PaidLeave.Front.Box(770, 445, 858, 510) });
+        k.Want(at == 1, "the talk list moves off the taser's readout");
+
+        // A ticket for somebody who was stopped for nothing in particular.
+        var ticket = Sim.Commands.Filled(Sim.Commands.COMMANDS["ticket"].text, new Sim.Table<string>());
+        k.Want(ticket == "I'm writing you a ticket.", $"a ticket without a reason: \"{ticket}\"");
+    }
+
     // ---- Buttons ----
 
     /// A real click of the mouse in the middle of it; false when something else lies over it.
@@ -199,8 +339,31 @@ static class Sweep
     /// What the player sees, as words: for "did that do anything".
     static string Page(Kit k) => k.App.Desk.Mode + k.App.Desk.Now.World + k.App.Desk.Now.Shift + string.Join("|", Doc.QueryAll("*").Where(e => e.GetBoundingClientRect().W > 0).Select(e => e.Id + e.ClassName + string.Join(",", e.Attributes.Select(a => a.name + a.value)) + (e.Children.Any() ? "" : e.TextContent) + (e.Tag is "input" or "select" or "textarea" ? e.Value + e.Checked : ""))) + k.App.Play.Input.Paused + k.Browsed();
 
+    /// The graphics in the settings: every choice there is changes what is drawn, and Auto and High are as sharp as the window.
+    static void Graphics(Kit k)
+    {
+        var (preset, scale, shadows) = (Doc.ById("qualitySel"), Doc.ById("gfxScale"), Doc.ById("gfxShadows"));
+        void Pick(El e, string v) { e.Value = v; e.Tell("change"); Clock.Settle(); k.Turn(0.07, null); }
+        QualityPreset Now() => k.App.Graphics;
+        k.Want(scale.Options.Count == 4 && scale.Options.All(o => Js.ParseFloat(o.Value) <= 1), "no sharpness is offered that Unity does not draw");
+        foreach (var name in new[] { "high", "ultra", "auto" })
+        {
+            Pick(preset, name);
+            k.Want(Now().Part == 1 && Now().ShadowMap >= 2048 && scale.Value == "1", $"{name} is as sharp as the window ({Now().Key}, the list says {scale.Value})");
+        }
+        Pick(shadows, "1024");
+        k.Want(Now().Part == 1 && Now().ShadowMap == 1024, $"softer shadows alone leave the sharpness as it is ({Now().Key})");
+        foreach (var o in scale.Options.Select(o => o.Value).ToList())
+        {
+            Pick(scale, o);
+            k.Want(Js.Str(Now().Part) == o && scale.Value == o, $"sharpness {o} is drawn at {Now().Part}");
+        }
+        Pick(preset, "auto");
+    }
+
     public static void Buttons(Kit k)
     {
+        Graphics(k);
         var said = new HashSet<string>();
         var luck = new Random((int)Seed);
         var (tried, did, under) = (new SortedDictionary<string, int>(), new HashSet<string>(), new SortedDictionary<string, int>());
@@ -270,6 +433,8 @@ static class Sweep
                     if (shift?.opts.freeRoam == true && !shift.calls.Exists(c => c.state == "offered")) keys.answer = false;
                     return keys;
                 }
+                // (Somebody in a seat is put back into it with every step.)
+                foreach (var car in w.cars) if (car.seats.IndexOf(0) is var seat && seat >= 0) car.seats[seat] = -1;
                 (w.officer.seated, w.officer.pos) = (null, new Sim.Vec3(to.at));
                 return Sim.WorldRules.EmptyInput(w);
             };
@@ -298,6 +463,7 @@ static class Sweep
             Bot(false);
             var s = app.Play.Shift;
             k.Want(Mode() != "play", $"{what} comes to its end ({Mode()}, {s?.t:0} s)");
+            if (Mode() == "play" && s != null) Console.WriteLine($"     it stands at step {Sim.RideAlong.RideAlongStep(s)}, in a call {s.call != null}, calls {string.Join(",", s.calls.Select(c => c.state))}, the officer at {app.Play.World.officer.pos.x:0.0} {app.Play.World.officer.pos.z:0.0}");
             if (Mode() == "video") { k.Turn(4, null); app.Video.Videos.Exit(); k.Turn(0.3, null); }
             if (Mode() == "review") { k.Turn(0.3, null); var text = Doc.ById("review").TextContent; Read(k, what + ", the report", text, said); k.Want(text.Length > 150, $"{what}: a report of {text.Length} letters"); }
         }
@@ -374,6 +540,9 @@ static class Sweep
         {
             app.Desk.Start(Json.Object(("mission", "bar-fight"), ("seed", Seed), ("driverMode", "comply"), ("twists", "random"), ("ragdoll", "floppy"), ("horde", true)));
             app.Desk.Mode = "play"; app.Play.Input.Resume();
+            k.Turn(8, null);
+            k.Want(app.Play.Captions().All(c => c.who != "DISPATCH"), "the horde: the bar fight's radio call stays out of it");
+            k.Want(PlayFacts.Hints(app.Play.World).State == "gone" && PlayFacts.Quick(app.Play.World).Lines.Length == 0, "the horde: nobody to pat down or talk to");
             End("the horde", 900);
             Leave();
 

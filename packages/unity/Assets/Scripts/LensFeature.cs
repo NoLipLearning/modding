@@ -51,7 +51,11 @@ namespace PaidLeave
                 var d = graph.GetTextureDesc(r.activeColorTexture);
                 (d.msaaSamples, d.bindTextureMS, d.clearBuffer, d.depthBufferBits) = (MSAASamples.None, false, false, 0);
                 d.name = "Lens picture";
+                // The 3D may be drawn smaller than the window (ScreenUnity.SetQuality). The lens makes it whole again, so the words in it stay sharp.
+                var (wide, high, whole) = (d.width, d.height, frame.Get<UniversalCameraData>());
+                (d.width, d.height) = (whole.camera.pixelWidth, whole.camera.pixelHeight);
                 var to = graph.CreateTexture(d);
+                (d.width, d.height) = (wide, high);
                 (d.name, d.useMipMap, d.autoGenerateMips, d.filterMode) = ("Seen", true, false, FilterMode.Trilinear);
                 var seen = graph.CreateTexture(d);
                 using var b = graph.AddUnsafePass<Data>("Bodycam", out var data);

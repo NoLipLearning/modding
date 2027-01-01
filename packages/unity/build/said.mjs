@@ -116,7 +116,7 @@ export const page = (html) =>
   change(
     html,
     [
-      ['this computer (private, any browser, ~40 MB download once)', 'this computer (private, works without internet)'],
+      ['this computer (private, any browser, ~40 MB download once)', 'this computer (private, no internet)'],
       ['When the call starts, your browser asks to use the microphone.', 'When the call starts, the game uses your microphone.'],
       ['The video, the call, its seed and your browser go with it,', SENDS ? 'The video, the call, its seed and your kind of computer go with it,' : 'The call, its seed and your kind of computer go with it,'],
       ...(SENDS ? [['id="bugSaveCopy" checked', 'id="bugSaveCopy"']] : []),
@@ -125,6 +125,8 @@ export const page = (html) =>
       ['id="micTestBtn">Test microphone', 'id="micTestSet">Test microphone'],
       // It leaves out what only Chrome can do: always listening, through Google.
       ['<div class="field"> <span class="lbl" id="voiceCommandsLbl">', '<div class="field" style="display: none"><span class="lbl" id="voiceCommandsLbl">'],
+      // There is one kind of people here; the browser game's blocks were not brought over.
+      ['<div class="field"> <label for="bodiesSel">', '<div class="field" style="display: none"><label for="bodiesSel">'],
       [`<option value="browser"> the browser's speech service (Chrome/Edge, sends your audio to it) </option>`, ''],
     ],
     'index.html',
