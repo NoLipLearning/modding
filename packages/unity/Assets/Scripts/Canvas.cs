@@ -18,7 +18,7 @@ namespace PaidLeave
         public Texture2D picture;
         /// The words its orders speak of by number, if they are not `Words`.
         public volatile string[] book;
-        readonly bool flip;
+        readonly bool flip, srgb;
         readonly List<double[]> waiting = new();
         readonly Painter painter = new();
         readonly int id;
@@ -34,7 +34,7 @@ namespace PaidLeave
 
         public Sheet(int id, int w, int h, bool srgb, bool flip)
         {
-            (this.id, this.flip) = (id, flip);
+            (this.id, this.flip, this.srgb) = (id, flip, srgb);
             picture = new Texture2D(w, h, TextureFormat.RGBA32, true, !srgb) { anisoLevel = 4, wrapMode = TextureWrapMode.Clamp };
             Painter.Other = n => all.TryGetValue(n, out var p) ? p : null;
             if (id > 0) all[id] = painter;
@@ -103,15 +103,21 @@ namespace PaidLeave
         {
             if (picture.isReadable)
             {
-                picture.SetPixelData(data, 0);
-                picture.Apply(true, Lean);
+                picture.Apply(Put(picture, data), Lean);
                 return;
             }
-            if (data.Length != picture.width * picture.height * 4) { Debug.LogError("canvas: a picture changed its size"); return; }
+            if (data.Length != picture.width * picture.height * 4 && data.Length != Mips.Size(picture.width, picture.height)) { Debug.LogError("canvas: a picture changed its size"); return; }
             if (!again) again = new Texture2D(picture.width, picture.height, picture.graphicsFormat, picture.mipmapCount, UnityEngine.Experimental.Rendering.TextureCreationFlags.MipChain);
-            again.SetPixelData(data, 0);
-            again.Apply(true);
+            again.Apply(Put(again, data));
             Graphics.CopyTexture(again, picture);
+        }
+
+        /// True when Unity still has to make the smaller copies: whoever painted it has them in there already.
+        static bool Put(Texture2D on, byte[] data)
+        {
+            if (data.Length == Mips.Size(on.width, on.height)) { on.LoadRawTextureData(data); return false; }
+            on.SetPixelData(data, 0);
+            return true;
         }
 
         static readonly List<byte[]> spare = new();
@@ -126,9 +132,9 @@ namespace PaidLeave
         byte[] Read()
         {
             int row = painter.Wide * 4, h = painter.High;
-            var data = Room(row * h);
+            var data = Room(Mips.Size(painter.Wide, h));
             painter.Read(data);
-            if (!flip) return data;
+            if (!flip) { Mips.Fill(data, painter.Wide, h, srgb); return data; }
             if (line == null || line.Length < row) line = new byte[row];
             for (int y = 0, z = h - 1; y < z; y++, z--)
             {
@@ -136,6 +142,7 @@ namespace PaidLeave
                 Buffer.BlockCopy(data, z * row, data, y * row, row);
                 Buffer.BlockCopy(line, 0, data, z * row, row);
             }
+            Mips.Fill(data, painter.Wide, h, srgb);
             return data;
         }
     }

@@ -57,6 +57,28 @@ sealed class Counted : ISceneHost
         if (!shapes.Contains(shape) || !looks.TryGetValue(paint, out var p)) { missing++; return; }
         foreach (var m in new[] { p.map, p.shines, p.cloth }) if (m != 0 && !pictures.Contains(m)) missing++;
     }
+    /// The smaller copies (Hud/Mips.cs): a plain colour stays itself all the way down, black and white mix as light, and every shape of picture fits.
+    public static (string wrong, double ms) Smaller()
+    {
+        foreach (var (w, h) in new[] { (512, 512), (256, 64), (300, 17), (1, 9), (7, 1), (1, 1) })
+            foreach (var srgb in new[] { true, false })
+                for (var c = 0; c < 256; c += w > 200 ? 51 : 1)
+                {
+                    var all = new byte[PaidLeave.Mips.Size(w, h)];
+                    Array.Fill(all, (byte)c, 0, w * h * 4);
+                    PaidLeave.Mips.Fill(all, w, h, srgb);
+                    if (all.Any(x => x != c)) return ($"{c} doesn't stay {c} at {w} by {h}", 0);
+                }
+        var two = new byte[PaidLeave.Mips.Size(2, 2)];
+        Array.Fill(two, (byte)255, 0, 8);
+        PaidLeave.Mips.Fill(two, 2, 2, true);
+        if (two[16] != 188) return ($"half white is {two[16]}", 0);
+        var face = new byte[PaidLeave.Mips.Size(512, 512)];
+        PaidLeave.Mips.Fill(face, 512, 512, true);
+        var from = System.Diagnostics.Stopwatch.StartNew();
+        PaidLeave.Mips.Fill(face, 512, 512, true);
+        return (null, from.Elapsed.TotalMilliseconds);
+    }
     /// A sheet that was packed away and painted on again must be the same, dot for dot, as one that stayed awake.
     public static string Packed()
     {

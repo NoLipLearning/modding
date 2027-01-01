@@ -139,6 +139,13 @@ static partial class Program
             Talk = new Talker(), Room = a => real ? ours = new LanCheck.RealRoom(a, Make<IRoomVoice>("voice"), Wrong) : Make<IAppRoom>("room"), Reports = _ => Make<IReports>("reports"), Quit = () => { }, Wrong = Wrong,
         });
         Want(true, $"everything is made, in {watch.Elapsed.TotalSeconds:0.0} s");
+        // The rules are made ready beside the game, as in Unity (Core/Beforehand.cs). A speed test here runs faster than the clock, so it waits for them.
+        PaidLeave.Core.Beforehand.Begin();
+        if (Environment.GetEnvironmentVariable("ALONE") == "speed")
+        {
+            while (!PaidLeave.Core.Beforehand.Done) System.Threading.Thread.Sleep(20);
+            Want(PaidLeave.Core.Beforehand.Made > 1000, $"{PaidLeave.Core.Beforehand.Made} pieces of the rules are ready after {watch.Elapsed.TotalSeconds:0.0} s");
+        }
         Want(app.Files.Contents.Community?.Count == 2, $"the calls folder: {string.Join(", ", app.Files.Contents.Community?.Select(c => c.ToString().Length > 160 ? c.ToString()[..160] : c.ToString()) ?? Array.Empty<string>())}");
 
         // How often the officer's own hands had hold of somebody, and any of them that is nowhere.
@@ -296,6 +303,7 @@ static partial class Program
             }
             Want(kept.let > 0 && kept.missing == 0, $"{kept.let} things let go of, {kept.missing} of them still wanted");
             Want(kept.resized == 0, $"{kept.resized} pictures changed their size (Canvas.cs can not do that)");
+            Want(Counted.Smaller() is var small && small.wrong == null, $"the smaller copies of a painted picture: {small.wrong ?? "right"}, {small.ms:0.0} ms for a face");
             Want(Counted.Packed() == null, $"a sheet packed away and painted on again: {Counted.Packed() ?? "the same, dot for dot"}");
             Want(kept.bytes < first * 1.15, $"after nine calls Unity keeps {kept.bytes / 1e6:0} MB, after three it was {first / 1e6:0}");
             Want(faults == 0, $"{faults} faults in all");

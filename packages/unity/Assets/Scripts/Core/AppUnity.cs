@@ -112,6 +112,7 @@ namespace PaidLeave.Core
                 Room = a => room = new RoomUnity(() => a.Menus, a.Desk, WorldOf(a), a.Files.Book, store, a.Files.Number, a.Sounds.Engine, sound.Mixer, a.Talk.Sound, eye.transform, alone),
                 Reports = footage => (reports = new ReportsUnity(alone, store, footage)).Door,
             });
+            Beforehand.Begin();
             room.Room.Fps = () => app.Desk.Fps;
             Application.focusChanged += talk.Focus;
             ready = from.Elapsed.TotalSeconds;
