@@ -581,11 +581,11 @@ Join each directory heading and filename for the repository path. A blank note m
 | `hordeHud.ts` | A8 | partly done | Front/Hud/HordeHud.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `input.ts` | A8 | partly done | Front/Hands.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `keys.ts` | A8 | partly done | Front/Keep/Keys.cs. Same answers as the old code. Not switched on yet; needs Unity check |
-| `loop.ts` | A11 | not started |  |
+| `loop.ts` | A11 | partly done | `Core/PlayCams.cs` (PlayLoop) |
 | `main.ts` | A11 | not needed | Browser bootstrap and CSS |
-| `perf.ts` | A11 | not started |  |
+| `perf.ts` | A11 | partly done | `Core/Perf.cs` |
 | `photo.ts` | A9 | partly done | Replay/Cameras/Photo.cs, PhotoUnity.cs. Same answers as the old code; needs Unity check |
-| `play.ts` | A11 | partly done | Game.cs hosts play. Job 1 includes weapon motion |
+| `play.ts` | A11 | partly done | `Core/Play*.cs`, a whole call plays without a script engine (`tools/unity/playcs`); not connected |
 | `quality.ts` | A8 | partly done | Front/Keep/Quality.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `raccoonHud.ts` | A8 | partly done | Front/Hud/RaccoonHud.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `report.ts` | A13 | partly done | Reports.cs transports reports |
@@ -911,7 +911,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `railKit.ts` | A7 | partly done | Town/RailKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `rain.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
 | `ramFx.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
-| `renderer.ts` | A11 | partly done | Stage.cs draws the scene |
+| `renderer.ts` | A11 | partly done | Core/ScreenUnity.cs draws a C# scene through the lens (`Stage.Show`); needs Unity check |
 | `roadworkView.ts` | A7 | partly done | Town/RoadworkView.cs. Same as the old code (`small:` in tools/unity/town); waits for `views.ts` in C# to call it |
 | `robberyKit.ts` | A7 | partly done | Town/RobberyKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `roomDress.ts` | A7 | partly done | Town/RoomDress.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
@@ -1097,7 +1097,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `page.ts` | X1 | not needed | Browser or engine shim. Retire after consumers |
 | `parcel.ts` | X1 | not needed | Browser or engine shim. Retire after consumers |
 | `places.ts` | A11 | not started | Replace work before retiring worker engine |
-| `play.ts` | A11 | partly done | Game.cs still invokes TS |
+| `play.ts` | A11 | partly done | `Core/Play*.cs`, a whole call plays without a script engine (`tools/unity/playcs`); not connected |
 | `record.ts` | A9 | partly done | Tapes.cs |
 | `renderer.ts` | A11 | partly done | Stage.cs |
 | `replayCamera.ts` | A9 | partly done | Replay/Cameras/DesktopLens.cs. Same answers as the old code; needs Unity check |
