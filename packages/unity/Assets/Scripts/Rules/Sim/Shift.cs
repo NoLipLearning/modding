@@ -241,7 +241,7 @@ namespace PaidLeave.Sim
         public HeardOf heardOf;
     }
 
-    public sealed partial class Shape19
+    public sealed partial class Shape17
     {
         public string id;
         public Vec3 pos;
@@ -1269,15 +1269,13 @@ namespace PaidLeave.Sim
             || shift.calls.Exists(c => c.k9Asked == true);
 
         /// <summary>The latest thing they did that nobody has brought up yet, for somebody at the next call.</summary>
-        internal static IHeardFromResult HeardFrom(Shift shift)
+        internal static HeardFromResult HeardFrom(Shift shift)
         {
             if (shift.calls.FindAll(c => c.broughtUp == true).Count >= DialogueHeardOf.HEARD_MAX)
                 return new HeardFromResult();
             var c1 = shift.calls.FindAll(x => Js.Truthy(x.deed) && x.broughtUp != true).FromEnd(1);
             return c1 != null
-                ? (IHeardFromResult)new HeardFromResult {
-                    heardOf = new HeardOf { deed = c1.deed, call = c1.incidentId, n = c1.n },
-                }
+                ? new HeardFromResult { heardOf = new HeardOf { deed = c1.deed, call = c1.incidentId, n = c1.n } }
                 : new HeardFromResult();
         }
 
@@ -1303,7 +1301,9 @@ namespace PaidLeave.Sim
                     record = c.pinned != null ? c.pinned.record : null,
                 }, o1 =>
                 {
-                    o1.Assign(tut != null ? (IHeardFromResult)new WorldOpts() : HeardFrom(shift));
+                    if (!(tut != null)) {
+                        o1.Assign(HeardFrom(shift));
+                    }
                     if (c.site != null) {
                         o1.siteDef = c.site;
                     } else {
@@ -1344,7 +1344,7 @@ namespace PaidLeave.Sim
                 w.cars = UnitCars(shift).ConvertAll(
                     arg =>
                     {
-                        var car = new Shape19(arg);
+                        var car = new Shape17(arg);
                         return new Vehicle(car) {
                             pos = new Vec3(car.pos),
                             seats = new List<double>(car.seats),

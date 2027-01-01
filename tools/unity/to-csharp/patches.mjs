@@ -2,6 +2,21 @@
 // form for them. Every one gives the same result, and the TypeScript compiler checks them like the rest.
 // Nothing here is written to the TypeScript files. A patch that no longer fits stops the converter.
 export const PATCHES = {
+  'sim/src/snapshot.ts': [
+    ['(made?.id === snap.siteId ? made : undefined)', '(made?.id === snap.siteId ? made : null)'],
+    ['if (plain === undefined) throw', 'if (snap.siteId && !plain) throw'],
+  ],
+  // C# has one kind of nothing, and here nothing is the officer: straight ahead is a spot that is no place.
+  'sim/src/stage.ts': [
+    ['else s.gaze = null;', 'else s.gaze = STRAIGHT_AHEAD;'],
+    [null, '\n/** For `gaze`: at nobody, straight ahead. In a file it is `null` (see Json.cs). */\nexport const STRAIGHT_AHEAD = { x: NaN, z: NaN };\n'],
+  ],
+  'sim/src/sight.ts': [
+    ["f.doors.map((angle) => ({ angle })) as World['doors']", "f.doors.map((angle) => ({ angle }) as World['doors'][number])"],
+    // A recorded car's `pit` is a number, a live one's is not, and sight doesn't ask.
+    ['.map((c, i) => ({ ...c, id: c.stopped ? STOP_CAR : `car${i}` })) as Vehicle[]', '.map(({ pit: _, ...c }, i) => ({ ...c, id: c.stopped ? STOP_CAR : `car${i}` }) as Vehicle)'],
+  ],
+  'director/src/partnerCams.ts': [['scoresFor(rec as Recording, f!, m, level)', 'scoresFor(rec, f!, m, level)']],
   'shared/src/beatSheet.ts': [
     [
       "for (const i of parsed.error.issues) errors.push(`${i.path.join('.') || 'incident'}: ${i.message}`);",
@@ -103,6 +118,8 @@ export const PATCHES = {
     ['if (b.lane === undefined) b.lane = planLane(world);', 'if (!b.laneKnown) {\n    b.lane = planLane(world);\n    b.laneKnown = true;\n  }'],
   ],
   'sim/src/fireCrew.ts': [
+    // Who the water got and when, by officer: some of them never.
+    ['  wet: number[];', '  wet: (number | null)[];'],
     ['  lane?: Lane | null;', '  lane?: Lane | null;\n  laneKnown?: true;'],
     ['if (c.lane === undefined) c.lane = planLane(world, c.at, ENGINE_HALF);', 'if (!c.laneKnown) {\n    c.lane = planLane(world, c.at, ENGINE_HALF);\n    c.laneKnown = true;\n  }'],
   ],

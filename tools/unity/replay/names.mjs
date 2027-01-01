@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const scripts = fileURLToPath(new globalThis.URL('../../../packages/unity/Assets/Scripts/', import.meta.url));
 const here =
-  /^(ReplayCamera\.cs|Store\/Store\.cs|(Front|Replay|Online|Talk|Audio|Planner)\/(?!.*(Unity|Host)\.cs$).*)$/;
+  /^(ReplayCamera\.cs|Store\/Store\.cs|Core\/Doors\.cs|(Front|Replay|Online|Talk|Audio|Planner)\/(?!.*(Unity|Host)\.cs$).*)$/;
 const names = new Map();
 const known = new Set();
 for (const f of readdirSync(scripts, { recursive: true }).map((x) => x.replaceAll('\\', '/'))) {

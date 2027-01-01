@@ -52,14 +52,8 @@ namespace PaidLeave.Sim
         public string folded;
     }
 
-    public sealed partial class Shape23
+    public sealed partial class Shape21
     {
-        public double angle;
-    }
-
-    public sealed partial class Shape24
-    {
-        public string id;
         public Vec3 pos;
         public double yaw;
         public bool lights;
@@ -77,8 +71,6 @@ namespace PaidLeave.Sim
         public bool? hand;
         public double? blink;
         public bool? mud;
-        /// <summary>Nose (1) or tail (-1) down the hole in the road, by how much (0 to 1).</summary>
-        public double? pit;
         /// <summary>Broken windows, one bit each.</summary>
         public double? glass;
         /// <summary>The call's stopped car (drawn by its place, not as traffic), and how far up its window is.</summary>
@@ -148,12 +140,14 @@ namespace PaidLeave.Sim
             return new RaycastPlace {
                 level = level,
                 site = null,
-                doors = f.doors.ConvertAll(
-                    angle => (IShape23)new Shape23 { angle = angle }
-                ).ConvertAll(x1 => (DoorState)x1),
+                doors = f.doors.ConvertAll(angle => new DoorState { angle = angle }),
                 cars = (f.cars ?? new List<FrameCars>()).Map(
-                    (c, i) => (IShape24)new Shape24(c) { id = c.stopped == true ? Points.STOP_CAR : $"car{Js.Str(i)}" }
-                ).ConvertAll(x2 => (Vehicle)x2),
+                    (arg, i) =>
+                    {
+                        var c = new Shape21(arg);
+                        return new Vehicle(c) { id = c.stopped == true ? Points.STOP_CAR : $"car{Js.Str(i)}" };
+                    }
+                ),
                 glass = f.glass != null ? f.glass : null,
             };
         }

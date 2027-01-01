@@ -450,7 +450,7 @@ tick; the browser draws him there at once. Here his body has to get there: the f
   and the dog handler less. Nearer is sooner and deeper, and a second bang soon after moves them less. It lies on top of the rules' own reactions
   (`sim/src/jolts.ts`), which play the same whatever the direction and leave some people out. Not in the horde. In Unity: `stories/tug.js` with `{what:'bang'}`.
 - Whoever only stands or strolls is not worked out at all; he wakes when hit, limping, reeling, turning or changing speed at once.
-- `--old-walk` draws it as the browser does, to compare. The `BALANCE` line in the log says what it cost.
+- `--old-walk` draws it as the browser does, to compare; `--old-run` only the running. The brawl pull is off without `--new-pull`. The `BALANCE` line in the log says what it cost.
 - Not in here: falls and loose bodies (`Limp.cs`), tasers, animals.
 - Without Unity: `tools/unity/grip/film.mjs`, as above; `grip.dll check` also throws people about in every way and looks for faults,
   `grip.dll trace <asked.txt>` writes down what went in and came out.

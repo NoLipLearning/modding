@@ -39,3 +39,9 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **A damaged horde record** (the word `null`) counts as no record. The old code crashes.
 - **Enter in an open list with no chosen row** does nothing. The old Unity page throws an error.
 - **Where today's Unity page does not do what a browser does, the C# does what the browser does:** the demo's card, the microphone test that never stopped, the invisible box after a failed copy, and the size and length limit of the comment boxes.
+
+## Cars, clothes and things people hold
+
+- **Ambulance windows:** every ambulance has panes of its own, so shooting out one leaves the others whole.
+- **Things worn for one call** keep their size when a person's look changes in the middle of it.
+- **Weave of hanging cloth** is drawn by Unity's own paint (`Paint.shader`), in the same amounts as the browser's.

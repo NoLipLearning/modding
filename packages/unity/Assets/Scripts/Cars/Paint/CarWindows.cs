@@ -66,8 +66,9 @@ namespace PaidLeave.CarPaint
             }
             if (g.back != null) mids.Add((CarPanes.Pane.Back, CarPanes.EndCentre(g.back[0], g.back[1])));
 
-            var panes = new CarPanes();
-            var glass = new List<BufferAttribute>();
+            // Each window by its mesh, not by its corners: a dent gives the mesh a shape of its own, and the window is broken in that one.
+            var panes = new List<(int bit, PaidLeave.Three.Mesh mesh, int from, float[] whole)>();
+            var shown = 0;
             // The light on the windscreen goes with it.
             var glints = new List<Object3D>();
             group.UpdateMatrixWorld(true);
@@ -78,7 +79,6 @@ namespace PaidLeave.CarPaint
                 if (part == "glint") glints.Add(o);
                 if (!(o is Mesh mesh) || !IsGlass(part)) return;
                 var pos = mesh.geometry.attributes.position;
-                glass.Add(pos);
                 // Where it hangs when it is shut and wound up.
                 var at = mesh.position.Clone();
                 mesh.position.Set(0, 0, 0);
@@ -95,16 +95,24 @@ namespace PaidLeave.CarPaint
                         if (seen.Add((Math.Round(v.x * 1000), Math.Round(v.y * 1000), Math.Round(v.z * 1000)))) mid.Add(v);
                     }
                     mid.MultiplyScalar(1.0 / seen.Count);
-                    foreach (var (pane, c) in mids) panes.Bind(pane, c, new ShotPoint(mid.x, mid.y, mid.z), pos.array, from * 3);
+                    foreach (var (pane, c) in mids)
+                        if (c.Plus(new ShotPoint(-mid.x, -mid.y, -mid.z)).Length <= 0.09) panes.Add((1 << (int)pane, mesh, from, new ArraySegment<float>(pos.array, from * 3, 18).ToArray()));
                 }
                 mesh.position.Copy(at);
                 mesh.UpdateMatrixWorld(true);
             });
             return broken =>
             {
-                panes.Set(broken);
-                foreach (var a in glass) a.needsUpdate = true;
-                foreach (var o in glints) o.visible = panes.Glint;
+                if (broken == shown) return;
+                foreach (var (bit, mesh, from, whole) in panes)
+                {
+                    if (((shown ^ broken) & bit) == 0) continue;
+                    var pos = mesh.geometry.attributes.position;
+                    for (var i = 0; i < 6; i++) Array.Copy(whole, (broken & bit) == 0 ? i * 3 : 0, pos.array, (from + i) * 3, 3);
+                    pos.needsUpdate = true;
+                }
+                shown = broken;
+                foreach (var o in glints) o.visible = (shown & 1) == 0;
             };
         }
     }

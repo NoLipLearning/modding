@@ -121,6 +121,12 @@ export const CREDITS: readonly Credit[] = [
     url: 'https://quaternius.com',
   },
   { what: '3D engine', who: 'three.js authors', licence: 'MIT', url: 'https://threejs.org' },
+  {
+    what: 'Cutting flat shapes into triangles (Unity version)',
+    who: 'Mapbox (earcut)',
+    licence: 'ISC',
+    url: 'https://github.com/mapbox/earcut',
+  },
   { what: 'Data checks', who: 'Zod authors', licence: 'MIT', url: 'https://zod.dev' },
   {
     what: 'Desktop app',

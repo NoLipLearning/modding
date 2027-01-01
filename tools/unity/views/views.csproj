@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Who and what is shown in a call (Core/Views.cs) and all it stands on, compiled the way Unity does: C# 9 against netstandard2.1. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>PaidLeave.Views</AssemblyName>
+    <NoWarn>CS0649;CS0169;CS0414</NoWarn>
+    <Scripts>../../../packages/unity/Assets/Scripts</Scripts>
+    <UnityOnly>$(Scripts)/Rules.cs;$(Scripts)/Limp.cs;$(Scripts)/Stage.cs;$(Scripts)/Canvas.cs;$(Scripts)/Game.cs;$(Scripts)/TownAudition.cs;$(Scripts)/LensFeature.cs;$(Scripts)/Film.cs;$(Scripts)/Tape/Eye.cs</UnityOnly>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Every script that needs nothing of Unity's, together in one piece: that is how two things of one name are found. -->
+    <Compile Include="$(Scripts)/**/*.cs" Exclude="$(Scripts)/Rules/**/*.cs;$(Scripts)/**/*Unity.cs;$(Scripts)/**/*Host.cs;$(UnityOnly)" />
+    <ProjectReference Include="../rules-check/Rules.csproj" />
+    <PackageReference Include="Microsoft.ClearScript.V8" Version="7.5.1.1" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="SkiaSharp" Version="3.119.4" />
+    <PackageReference Include="SkiaSharp.HarfBuzz" Version="3.119.4" />
+    <PackageReference Include="HarfBuzzSharp" Version="8.3.1.5" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
+    <PackageReference Include="NVorbis" Version="0.10.5" />
+  </ItemGroup>
+</Project>

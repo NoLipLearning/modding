@@ -1,6 +1,6 @@
-/* global Buffer */
 // The browser game's own town, written down for compare.mjs.
 // node tools/unity/town/reference.mjs OUT [what...]   what: neighborhood:night, neighborhood:day, set:stool:0 (the first way in sets.json)...
+import { Buffer } from 'node:buffer';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

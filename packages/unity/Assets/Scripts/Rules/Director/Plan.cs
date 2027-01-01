@@ -315,7 +315,7 @@ namespace PaidLeave.Sim
         internal static List<string> SummaryLines(Recording rec, Review r)
         {
             var ev = rec.events;
-            var the = SharedPronouns.CalledInText(rec.suspect);
+            var the = SharedPronouns.CalledInText(rec.suspect ?? "Driver");
             var The = SharedPronouns.CalledFirst(rec.suspect);
             var knife = rec.weapon == "knife";
             var sum = new List<string>();
@@ -375,7 +375,7 @@ namespace PaidLeave.Sim
 
         /// <summary>What the narration calls the suspect ("driver" in older recordings).</summary>
         internal static string Noun(Recording rec) =>
-            SharedPronouns.CalledInText(rec.suspect).Replace1(Js.Re(@"^the ", ""), "");
+            SharedPronouns.CalledInText(rec.suspect ?? "Driver").Replace1(Js.Re(@"^the ", ""), "");
 
         /// <summary>Officer-to-driver distance at time t, from the recorded frames (0 if none).</summary>
         internal static double DistanceAt(Recording rec, double t)
@@ -409,7 +409,7 @@ namespace PaidLeave.Sim
                 said.Add(line);
                 return line;
             };
-            var the = SharedPronouns.CalledInText(rec.suspect);
+            var the = SharedPronouns.CalledInText(rec.suspect ?? "Driver");
             var The = SharedPronouns.CalledFirst(rec.suspect);
             // A line about the suspect the event happened to, reworded when that suspect is a woman.
             string S(IDripTag e, string text) =>
@@ -530,57 +530,55 @@ namespace PaidLeave.Sim
                         o2.Assign(Whose(reach));
                         o2.target = "hand";
                         o2.color = YELLOW;
-                        o2.Assign(exit != null
-                            ? (IDraft)new Draft {
-                                label = "DRIVER REACHES INTO VEHICLE",
-                                text = S(
+                        if (exit != null) {
+                            o2.label = "DRIVER REACHES INTO VEHICLE";
+                            o2.text = S(
+                                reach,
+                                P(
+                                    "reach",
+                                    new List<string> {
+                                        "The driver turns away and reaches back into the vehicle.",
+                                        "The driver turns and reaches back inside the car.",
+                                        "The driver leans back into the vehicle, out of the officer's view.",
+                                        "The driver reaches into the car. The officer cannot see his hands.",
+                                        "The driver ducks back inside the vehicle and reaches for something.",
+                                    }
+                                )
+                            );
+                        } else {
+                            if (rec.weapon == "knife"
+                            && InKitchen(rec)) {
+                                o2.label = $"{WHO} REACHES";
+                                o2.text = S(
                                     reach,
                                     P(
                                         "reach",
                                         new List<string> {
-                                            "The driver turns away and reaches back into the vehicle.",
-                                            "The driver turns and reaches back inside the car.",
-                                            "The driver leans back into the vehicle, out of the officer's view.",
-                                            "The driver reaches into the car. The officer cannot see his hands.",
-                                            "The driver ducks back inside the vehicle and reaches for something.",
+                                            $"{The} turns toward the kitchen counter and reaches for something.",
+                                            $"{The} moves to the counter and reaches for an object.",
+                                            $"{The} steps toward the counter. His hands leave the officer's view.",
+                                            $"{The} turns his back and reaches toward the counter.",
+                                            $"{The} goes for the counter, against instructions.",
                                         }
                                     )
-                                ),
+                                );
+                            } else {
+                                o2.label = $"{WHO} REACHES";
+                                o2.text = S(
+                                    reach,
+                                    P(
+                                        "reach",
+                                        new List<string> {
+                                            $"{The} turns away and reaches for something.",
+                                            $"{The} moves a hand toward a pocket.",
+                                            $"{The} reaches toward his waistband.",
+                                            $"{The}'s hand disappears from view.",
+                                            $"{The} reaches for an object the officer cannot see.",
+                                        }
+                                    )
+                                );
                             }
-                            : rec.weapon == "knife"
-                            && InKitchen(rec)
-                                ? (IDraft)new Draft {
-                                    label = $"{WHO} REACHES",
-                                    text = S(
-                                        reach,
-                                        P(
-                                            "reach",
-                                            new List<string> {
-                                                $"{The} turns toward the kitchen counter and reaches for something.",
-                                                $"{The} moves to the counter and reaches for an object.",
-                                                $"{The} steps toward the counter. His hands leave the officer's view.",
-                                                $"{The} turns his back and reaches toward the counter.",
-                                                $"{The} goes for the counter, against instructions.",
-                                            }
-                                        )
-                                    ),
-                                }
-                                : new Draft {
-                                    label = $"{WHO} REACHES",
-                                    text = S(
-                                        reach,
-                                        P(
-                                            "reach",
-                                            new List<string> {
-                                                $"{The} turns away and reaches for something.",
-                                                $"{The} moves a hand toward a pocket.",
-                                                $"{The} reaches toward his waistband.",
-                                                $"{The}'s hand disappears from view.",
-                                                $"{The} reaches for an object the officer cannot see.",
-                                            }
-                                        )
-                                    ),
-                                });
+                        }
                     })
                 );
             }

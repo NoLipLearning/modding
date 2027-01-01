@@ -207,7 +207,7 @@ namespace PaidLeave.Sim
         public string acting;
     }
 
-    public sealed partial class Shape18
+    public sealed partial class Shape16
     {
         public string hand;
         public string face;
@@ -1044,9 +1044,9 @@ namespace PaidLeave.Sim
             if (written != null || def?.acted == true) world.floor.acts = null;
             if (beats.Count == 0) return;
             s.acts = Beats.JoinBeats(
-                new List<IShape18>((s.acts ?? new List<ISceneStateActs>()).ConvertAll(x1 => (IShape18)x1)) {
+                new List<IShape16>((s.acts ?? new List<ISceneStateActs>()).ConvertAll(x1 => (IShape16)x1)) {
                     Js.Spread(beats.ConvertAll(
-                        b => (IShape18)new Shape18 {
+                        b => (IShape16)new Shape16 {
                             at = world.t + Math.Max(
                                 0,
                                 Beats.WordTime(text, b.on, secs) + (b.late ?? 0) - Beats.StrokeAt(b)

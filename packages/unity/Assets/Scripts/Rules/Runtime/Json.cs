@@ -91,6 +91,10 @@ namespace PaidLeave.Sim
                 case null:
                     b.Append("null");
                     return;
+                case XZ at when double.IsNaN(at.x):
+                    // `StageRules.STRAIGHT_AHEAD`: no place.
+                    b.Append("null");
+                    return;
                 case string s:
                     Text(b, s);
                     return;
@@ -364,8 +368,25 @@ namespace PaidLeave.Sim
             var fields = Fields.Of(t).byName;
             foreach (var (k, v) in named)
                 if (v != null && fields.TryGetValue(k, out var f)) f.SetValue(o, To(f.FieldType, v));
+                else if (k == "gaze" && raw is ITable && fields.TryGetValue(k, out var eyes)) eyes.SetValue(o, StageRules.STRAIGHT_AHEAD);
+            if (o is SimEvent e) Settle(e);
             return o;
         }
+
+        /// <summary>Places and hits an event holds under a name that can also be a word or a number: of the classes the live game puts there.</summary>
+        static void Settle(SimEvent e)
+        {
+            if (e.hit is ITable hit && hit.Has("kind")) e.hit = To<Hit>(hit);
+            e.from = Spot(e.from);
+            e.to = Spot(e.to);
+            e.a = Spot(e.a);
+            e.n = Spot(e.n);
+            e.who = Spot(e.who);
+            e.by = Spot(e.by);
+            e.car = Spot(e.car);
+        }
+        static object Spot(object x) =>
+            !(x is ITable t) || !t.Has("x") || !t.Has("z") ? x : t.Has("y") ? To<Vec3>(t) : (object)To<XZ>(t);
 
         static object Numbers(Type el, object raw)
         {
@@ -431,7 +452,7 @@ namespace PaidLeave.Sim
             return all;
         }
 
-        public static List<string> Keys(object x) => Entries<object>(x).ConvertAll(e => e.Item1);
+        public static List<string> Keys(object x) => x == null ? new List<string>() : x is ITable t ? t.Keys() : Entries<object>(x).ConvertAll(e => e.Item1);
         public static List<V> Values<V>(object x) => Entries<V>(x).ConvertAll(e => e.Item2);
 
         /// <summary>The fields of something as a table of its own.</summary>

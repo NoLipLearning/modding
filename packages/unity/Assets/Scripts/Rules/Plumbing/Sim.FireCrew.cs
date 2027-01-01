@@ -94,7 +94,7 @@ namespace PaidLeave.Sim
         public object Copy() => new FireManRun(this);
     }
 
-    public sealed partial class FireManAim : Vec3, IVec3OrXZ, ISimEventAtOrVec3OrXZ, IStagePieceOff, INoiseAt, IShape17
+    public sealed partial class FireManAim : Vec3, IVec3OrXZ, ISimEventAtOrVec3OrXZ, IStagePieceOff, INoiseAt
     {
         public FireManAim() { }
         public FireManAim(FireManAim o)
@@ -125,8 +125,6 @@ namespace PaidLeave.Sim
         double INoiseAt.x { get => x; set => x = value; }
         double? INoiseAt.y { get => y; set => y = value.Value; }
         double INoiseAt.z { get => z; set => z = value; }
-        double? IShape17.x { get => x; set => x = value.Value; }
-        double? IShape17.z { get => z; set => z = value.Value; }
     }
 
     public sealed partial class FireManSpin : ICopy

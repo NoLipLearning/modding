@@ -30,10 +30,13 @@ namespace PaidLeave.Sculpting
     {
         public int skin, top, bottom, hair;
         public bool vest, gloves, strapped, barefoot, bare, old, big, woman;
+        /// Worn over the body like a hat, so it changes none of its shapes (`Dressed`).
+        public bool glasses;
         public Outfit outfit;
         public string outfitName, build, hat, hairdo;
         public Footwear left, right;
 
+        public Look Copy() => (Look)MemberwiseClone();
         public static Look Read(string json) => Read(JObject.Parse(json));
         public static Look Read(JObject o)
         {
@@ -43,7 +46,7 @@ namespace PaidLeave.Sculpting
             {
                 skin = (int)o["skin"], top = (int)o["top"], bottom = (int)o["bottom"], hair = (int)o["hair"],
                 vest = Yes(o, "vest"), gloves = Yes(o, "gloves"), strapped = Yes(o, "strapped"), barefoot = Yes(o, "barefoot"),
-                bare = Yes(o, "bare"), old = Yes(o, "old"), big = Yes(o, "big"), woman = (string)o["sex"] == "f",
+                bare = Yes(o, "bare"), old = Yes(o, "old"), big = Yes(o, "big"), glasses = Yes(o, "glasses"), woman = (string)o["sex"] == "f",
                 outfitName = name, outfit = Named(name, Outfit.none, Outfit.other),
                 build = Some(o, "build"), hat = Some(o, "hat"), hairdo = Some(o, "hairdo"),
                 left = Named((string)feet?["L"], Footwear.none, Footwear.sneaker), right = Named((string)feet?["R"], Footwear.none, Footwear.sneaker),

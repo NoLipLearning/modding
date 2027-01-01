@@ -1,4 +1,3 @@
-/* global performance */
 // Does Unity hold exactly the part of the town that the script engine stops drawing?
 //   node tools/unity/town/still.mjs [call ...]        needs `dotnet` 8 on the path; about a minute
 // Each call is opened twice in the bridge: once to hear which place it is, once with what the C# (Town/StillTown.cs) has of it. Then
@@ -7,6 +6,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { performance } from 'node:perf_hooks';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';

@@ -1,6 +1,6 @@
-/* global URL */
 // The basic shapes, three.js' own against ours: node tools/unity/town/shapes.mjs
 import { execFileSync } from 'node:child_process';
+import { URL } from 'node:url';
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 const V = (x, y) => new T.Vector2(x, y);

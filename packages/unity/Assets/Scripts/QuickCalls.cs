@@ -22,10 +22,12 @@ namespace PaidLeave
         }
         readonly List<Line> lines = new();
 
-        /// `values`: the script's own list, the same one for good. Back: its number for the function below.
+        /// `values`: the script's own list, the same one for good. Back: its number for the function below, or -1 when the part isn't a
+        /// `ViewPass` and is called the ordinary way.
         public int Open(object pass, object values)
         {
-            var l = new Line { pass = (ViewPass)pass, list = (ITypedArray<double>)values };
+            if (!(pass is ViewPass part)) return -1;
+            var l = new Line { pass = part, list = (ITypedArray<double>)values };
             l.room = (int)l.list.Length;
             l.scratch = new double[l.room];
             l.go = at =>

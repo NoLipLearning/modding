@@ -63,7 +63,7 @@ namespace PaidLeave.Sim
             var extras = world.incident.roles.extras;
             return SharedPronouns.AboutPerson(
                 text,
-                (Js.Truthy(world.si) ? (IShape27)extras?.At(world.si - 1) : driver)?.look?.sex
+                (Js.Truthy(world.si) ? (IShape24)extras?.At(world.si - 1) : driver)?.look?.sex
             );
         }
 

@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { buildCatalog, type Level } from '@ci/shared';
 import {
-  addOfficer, createShift, createWorld, isFinished, shiftWorld, stateHash, stepAll, stepShift, computeReview, toRecording,
+  addOfficer, createShift, hordeIncident, createWorld, isFinished, shiftWorld, stateHash, stepAll, stepShift, computeReview, toRecording,
   chaosBot, type World,
 } from '@ci/sim';
 import { buildPlan } from '@ci/director';
@@ -36,8 +36,8 @@ export function dump(x: unknown, skip: string[] = []): string {
     } else {
       const o = v as Record<string, unknown>;
       for (const k of Object.keys(o).sort()) {
-        // "Let go of it", in a file: C# has one kind of nothing, so there it is an empty text.
-        const y = o[k] === null && (k === 'hold' || k === 'face') ? '' : o[k];
+        // "Let go of it", in a file: C# has one kind of nothing, so there it is an empty text. (Where a medic turns to, also `face`, is a number or nothing.)
+        const y = o[k] === null && k === 'gaze' ? { x: NaN, z: NaN } : o[k] === null && (k === 'hold' || (k === 'face' && !('yaw' in o))) ? '' : o[k];
         if (!(at === '' && skip.includes(k)) && y !== null) go(y, at ? `${at}.${k}` : k);
       }
     }
@@ -56,7 +56,7 @@ function fnv(s: string): string {
 const { levels, incidents } = buildCatalog(folder('levels'), folder('incidents'));
 const SKIP = ['level', 'incident', 'opts'];
 
-type Job = { kind: 'catalog' | 'call' | 'shift' | 'list'; id?: string; seed?: number; ticks?: number; dump?: number; deep?: number; officers?: number; time?: string; out: string };
+type Job = { kind: 'catalog' | 'call' | 'horde' | 'shift' | 'list'; id?: string; seed?: number; ticks?: number; dump?: number; deep?: number; fast?: boolean; officers?: number; time?: string; out: string };
 const jobs = JSON.parse(readFileSync(process.argv[2]!, 'utf8')) as Job[];
 for (const j of jobs) {
   const t0 = performance.now();
@@ -75,9 +75,10 @@ for (const j of jobs) {
     let world: () => World;
     let next: () => void;
     let done: () => boolean;
-    if (j.kind === 'call') {
-      const inc = incidents.find((i) => i.id === j.id)!;
-      const w = createWorld(levels[inc.level]!, inc, { seed, ...time, driverMode: 'random', twists: 'random' });
+    if (j.kind !== 'shift') {
+      const own = incidents.find((i) => i.id === j.id)!;
+      const inc = j.kind === 'horde' ? hordeIncident(own) : own;
+      const w = createWorld(levels[inc.level]!, inc, { seed, ...time, ...(j.kind === 'horde' ? { driverMode: 'comply', horde: true } : { driverMode: 'random', twists: 'random' }) });
       for (let i = 1; i < bots.length; i++) addOfficer(w);
       world = () => w;
       next = () => stepAll(w, bots.map((b, i) => b(w, i)));
@@ -95,6 +96,15 @@ for (const j of jobs) {
       const all = n % 30 === 0 || n >= (j.deep ?? Infinity) ? fnv(dump(w, [...SKIP, 'frames'])) : '-';
       lines.push(`${n} ${stateHash(w)} ${w.rng.state()} ${w.events.length} ${all}`);
     };
+    if (j.fast) {
+      // Only the rules: no hashes, nothing written down. The first play warms up, the last one counts.
+      const each: number[] = [];
+      while (each.length < j.ticks! && !done()) { const a = performance.now(); next(); each.push(performance.now() - a); }
+      const all = each.reduce((a, b) => a + b, 0);
+      const sorted = [...each].sort((a, b) => a - b);
+      writeFileSync(j.out, JSON.stringify({ ticks: each.length, mean: all / each.length, p99: sorted[Math.floor(each.length * 0.99)], most: sorted.at(-1), kb: 0 }));
+      continue;
+    }
     put(0);
     for (let n = 1; n <= j.ticks! && !done(); n++) { next(); put(n); }
     const w = world();

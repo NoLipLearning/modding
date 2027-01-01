@@ -247,6 +247,7 @@ namespace PaidLeave
             On("_Flat", p.flat);
             On("_Body", p.body);
             On("_Clothed", p.cloth != 0);
+            m.SetVector("_Weave", p.weave == null ? Vector4.zero : V(p.weave, 0, (float)p.weave[3]));
             if (p.cloth != 0 && sheets.TryGetValue(p.cloth, out var wear)) m.SetTexture("_Cloth", wear.picture);
             if (p.person) m.EnableKeyword("_PERSON"); else m.DisableKeyword("_PERSON");
             On("_Fogged", p.fog);

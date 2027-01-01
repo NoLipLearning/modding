@@ -409,12 +409,6 @@ namespace PaidLeave.Sim
         public double on;
     }
 
-    public sealed partial class Shape17
-    {
-        public double? x;
-        public double? z;
-    }
-
     public sealed partial class Line2
     {
         public double? take;
@@ -450,7 +444,7 @@ namespace PaidLeave.Sim
         public HitParts h;
     }
 
-    public sealed partial class Shape26
+    public sealed partial class Shape23
     {
         public string name;
         public double? from;
@@ -465,7 +459,7 @@ namespace PaidLeave.Sim
         public string take;
     }
 
-    public sealed partial class Shape27
+    public sealed partial class Shape24
     {
         public string start;
         public string label;

@@ -16,7 +16,8 @@ function cb(em, n, el, ret, extra = []) {
   if (ts.isArrowFunction(u) || ts.isFunctionExpression(u)) count = u.parameters.length;
   else {
     const x = em.x(n);
-    if (x.t.k === 'fn') count = Math.min(x.t.params.length, params.length);
+    // The place in the list goes along to a named function too, if it takes one: `list.map(place)`.
+    if (x.t.k === 'fn') count = Math.min(x.t.params.length, x.t.params[params.length]?.k === 'num' ? params.length + 1 : params.length);
   }
   const two = count > params.length;
   const want = { k: 'fn', params: two ? [...params, T.num] : params, ret };

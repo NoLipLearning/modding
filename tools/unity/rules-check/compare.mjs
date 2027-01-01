@@ -2,6 +2,8 @@
 //   node tools/unity/rules-check/compare.mjs traffic-stop:7 [more call:seed ...]   [--ticks 3000] [--officers 2] [--time day]
 //   node tools/unity/rules-check/compare.mjs all --seeds 1,2,3        every call
 //   node tools/unity/rules-check/compare.mjs shift/neighborhood:4     a whole patrol shift
+//   node tools/unity/rules-check/compare.mjs horde/bar-fight:3        a horde round
+//   node tools/unity/rules-check/compare.mjs bar-fight:3 --speed      how long a tick takes in both
 //   node tools/unity/rules-check/compare.mjs catalog                  every level and call as read from content/
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -21,6 +23,7 @@ const ticks = +opt('--ticks', 9000);
 const seeds = opt('--seeds', '1,2,3').split(',').map(Number);
 const officers = +opt('--officers', 1);
 const time = opt('--time');
+const speed = args.includes('--speed') && !!args.splice(args.indexOf('--speed'), 1);
 const lanes = +opt('--lanes', os.cpus().length);
 
 fs.mkdirSync(`${tmp}/build`, { recursive: true });
@@ -42,9 +45,9 @@ const out = `${tmp}/out`;
 fs.rmSync(out, { recursive: true, force: true });
 for (const s of ['old', 'new']) fs.mkdirSync(`${out}/${s}`, { recursive: true });
 
-async function play(jobs, tag = 'jobs') {
+async function play(jobs, tag = 'jobs', wide = lanes) {
   const files = (side, n) => `${out}/${tag}.${side}.${n}.json`;
-  const parts = Array.from({ length: Math.min(lanes, jobs.length) }, () => []);
+  const parts = Array.from({ length: Math.min(wide, jobs.length) }, () => []);
   jobs.forEach((j, k) => parts[k % parts.length].push(j));
   const t = (side) => async () => {
     await Promise.all(parts.map((p, n) => {
@@ -85,11 +88,22 @@ if (args[0] === 'catalog') {
   }
   const jobs = args.map((a) => {
     const [name, seed] = a.split(':');
-    const shift = name.startsWith('shift/');
-    return { kind: shift ? 'shift' : 'call', id: name.replace('shift/', ''), seed: +(seed ?? 1), ticks, officers, ...(time ? { time } : {}), out: a.replace(/[/:]/g, '.') };
+    const [, kind = 'call', id] = name.match(/^(?:(shift|horde)\/)?(.*)$/);
+    return { kind, id, seed: +(seed ?? 1), ticks, officers, ...(time ? { time } : {}), out: a.replace(/[/:]/g, '.') };
   });
+  if (speed) {
+    // One at a time, each one after a warm-up of its own.
+    for (const j of jobs) {
+      await play([{ ...j, fast: true, out: `${j.out}.warm` }, { ...j, fast: true }], 'speed', 1);
+      const [a, b] = ['old', 'new'].map((s) => JSON.parse(read(s, j.out)[0]));
+      const say = (x) => `${x.mean.toFixed(2)} ms a tick, 1 in 100 over ${x.p99.toFixed(1)}, longest ${x.most.toFixed(1)}`;
+      console.log(`${j.out} (${a.ticks} ticks)\n   old ${say(a)}\n   C#  ${say(b)}, ${b.kb.toFixed(0)} KB of memory a tick`);
+    }
+    process.exit(0);
+  }
   await play(jobs);
   const again = [];
+  const crashes = new Map();
   let [msOld, msNew, played] = [0, 0, 0];
   for (const j of jobs) {
     const [a, b] = [read('old', j.out), read('new', j.out)];
@@ -106,8 +120,13 @@ if (args[0] === 'catalog') {
       continue;
     }
     failed++;
+    const crash = b[at]?.startsWith('crash') && `${b[at]} ${b.slice(at + 1).find((l) => l.includes('PaidLeave.Sim') && !l.includes('/Runtime/'))}`;
+    if (crash) {
+      crashes.set(crash, [...(crashes.get(crash) ?? []), `${j.out}@${at}/${a.length - 2}`]);
+      if (jobs.length > 1) continue;
+    }
     console.log(`${j.out}: parts at tick ${at} of ${a.length - 2}\n   old ${a[at]}\n   C#  ${b.slice(at, at + (b[at]?.startsWith('crash') ? 14 : 1)).join('\n')}`);
-    if (again.length < 8) again.push({ ...j, was: at });
+    if (again.length < 40) again.push({ ...j, was: at });
   }
   if (again.length) {
     // The very tick, then everything there is just before and at it.
@@ -119,8 +138,9 @@ if (args[0] === 'catalog') {
       return at < 0 ? [] : [at - 1, at].filter((t) => t >= 0).map((t) => ({ ...j, ticks: t, deep: undefined, dump: t, out: `${j.out}.${t}` }));
     });
     await play(looks, 'again');
-    for (const j of looks) if (fs.existsSync(`${out}/new/${j.out}.dump`) && fs.existsSync(`${out}/old/${j.out}.dump`)) console.log(`${j.out} (tick ${j.dump}): ${differ(`${j.out}.dump`).join('\n') || 'the same'}`);
+    for (const j of looks) if (fs.existsSync(`${out}/new/${j.out}.dump`) && fs.existsSync(`${out}/old/${j.out}.dump`)) console.log(`${j.out} (tick ${j.dump}): ${differ(`${j.out}.dump`, jobs.length > 1 ? 5 : 12).join('\n') || 'the same'}`);
   }
+  if (jobs.length > 1) for (const [c, l] of [...crashes].sort((a, b) => b[1].length - a[1].length)) console.log(`${l.length} x ${c}\n    ${l.slice(0, 4).join(' ')}`);
   console.log(`${jobs.length - failed} of ${jobs.length} the same, ${played} ticks; old ${Math.round(msOld)} ms, C# ${Math.round(msNew)} ms`);
 }
 process.exit(failed ? 1 : 0);
