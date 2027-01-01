@@ -38,6 +38,8 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **A browser career can be brought over once:** a new player gets a card on the title screen, and picks the file they saved in the browser game's settings. It never replaces a career that has something in it. The answer is kept under `ci-browser-import`.
 - **A damaged horde record** (the word `null`) counts as no record. The old code crashes.
 - **Enter in an open list with no chosen row** does nothing. The old Unity page throws an error.
+- **With `--native-menus`, while the play is still the script's:** a short message on the screen, and a command picked in the same moment as the script's turn, come one picture later (about a hundredth of a second).
+- **When a film of the rating or a scene cannot be saved**, the C# says so. The old code says nothing.
 - **Where today's Unity page does not do what a browser does, the C# does what the browser does:** the demo's card, the microphone test that never stopped, the invisible box after a failed copy, and the size and length limit of the comment boxes.
 
 ## Cars, clothes and things people hold

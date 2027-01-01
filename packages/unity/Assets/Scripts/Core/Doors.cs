@@ -37,7 +37,8 @@ namespace PaidLeave.Core
         /// The world is the patrol map; then where the camera is and which way it looks.
         public bool OnPatrolMap;
         public double X, Z, Dx, Dz;
-        /// What happened since the last picture, as the rules say it. Only `search`, `found`, `duel` and `secret` are read.
+        /// What happened in this world since it was last here, as the rules say it; in a new one, all there is. Only `search`, `found`,
+        /// `duel` and `secret` are read.
         public IReadOnlyList<Json> Events = Array.Empty<Json>();
         /// The world's officers by name; null for one without.
         public IReadOnlyList<string> Officers = Array.Empty<string>();
@@ -163,7 +164,7 @@ namespace PaidLeave.Core
         /// `quiet`: only for a clip, with nothing of it on the screen.
         void Start(Json rec, Json review, int me, bool quiet = false);
         void PlayBest(IReadOnlyList<Json> parts, int me, Action done);
-        /// Closes it; the other half then says `IScreens.VideoClosed`, as when the player closes it.
+        /// Closes it; the other half says `IScreens.VideoClosed` before this returns, as when the player closes it.
         void Exit();
         /// The shift's best moments are on.
         bool ShowsBest { get; }

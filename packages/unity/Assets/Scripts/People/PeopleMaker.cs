@@ -13,6 +13,8 @@ namespace PaidLeave.People
     {
         /// Gives a new body its weight (`Mover` in render/moves.ts); null: they move as before.
         public Func<IMover> weight;
+        /// A hole in a hat is cut underneath the bend its wearer's face gives it.
+        static PeopleMaker() => LooseCloth.Unbent = FaceBend.Unbent;
 
         public void Begin(PerspectiveCamera camera, double seed, double t)
         {

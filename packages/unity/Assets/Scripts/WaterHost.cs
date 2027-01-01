@@ -21,21 +21,13 @@ namespace PaidLeave
             public readonly double[] at = new double[16];
             public float[] color = new float[3];
         }
-        protected readonly List<Pool> pools = new();
+        public readonly List<Pool> pools = new();
 
         /// `depth`: the script's own list, one number a cell, kept for good.
         public int Make(int n, double cell, double drain, double film, object depth)
         {
             pools.Add(new Pool { grid = new WaterGrid(n, cell, drain, film), depth = (ITypedArray<float>)depth });
             return pools.Count - 1;
-        }
-
-        /// A pool the C# side keeps itself (Flecks/AirUnity.cs). `r`, `g`, `b`: in light and not as on the screen.
-        public Pool Hang(WaterGrid grid, double lift, float r, float g, float b)
-        {
-            var p = new Pool { grid = grid, surface = new WaterSurface(grid, lift), color = new[] { r, g, b } };
-            pools.Add(p);
-            return p;
         }
 
         /// Dry, and laid out again round (x, z). `floor`, `wall`: the height of every cell, and whether water can't go there.

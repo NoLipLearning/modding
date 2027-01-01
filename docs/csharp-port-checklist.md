@@ -78,13 +78,14 @@ On `claude/project-thread-ev4um2`. **Needs Unity check**: nothing of this has ru
 - Eleven scenes compared number by number in ClearScript (`node tools/unity/effects/check.mjs`): ten the same to the last digit or within 0.004 mm, running flames within 0.015 mm.
 - Five real calls (eight plays) with old and new: same state hash, and the same sum over everything handed over to be drawn (every tenth picture). These calls have no fire crew, so foam, hoses and running fire are only covered by the scenes.
 - The digests in `port-tests/hits.mjs` and `water.mjs` moved because the hooks were added to those files; `reference/typescript` is unchanged.
-- Still TypeScript on purpose: who a pellet hits (`pellets.ts`), pictures of bullet holes (`impactArt.ts`, `impacts.ts`), exactly where a round meets a building, scorch marks and the materials' own shader text.
+- Still TypeScript on purpose: who a pellet hits (`pellets.ts`), scorch marks and the materials' own shader text.
 
 ### A8 · on-screen display, menus, settings and saves (Claude, December 31)
 
 Code in `Assets/Scripts/Front/`, comparison in [tools/unity/front](../tools/unity/front/README.md). **Needs Unity check**: nothing of it has been compiled or run in Unity yet.
 
 - **On-screen display: can be switched on** with `--native-hud`; `--old-hud` always wins. It takes one text a picture (3.6 KB). Off by default until Eric has seen it. Films made inside the game still use the old one, and so do the two counters of the horde and the raccoons.
+- **Menus: can be switched on** with `--native-menus`; `--old-menus` always wins, and films and speed tests never use them. The play is still the script's (bridge/front/half.ts), and only the C# side writes the save and the settings then. Off by default until Eric has seen it; not yet run in Unity. One run through without Unity: `node tools/unity/menus/native.mjs`. In Unity: start the built game with `--native-menus --menu-walk=<folder>` (and once with `--menu-walk` alone for today's menus); it uses a save of its own, clicks through title, call, pause, review and video, and leaves pictures and `walk.txt` with what worked and the time each picture took.
 - **Menu screens, layout, painting, mouse and keys of the page:** written, same answers as the old code, not switched on. They need the menu half of `app.ts`, which is being written.
 - **Settings, keys, saves, daily, ranks:** the same. The one-time import of a browser career is in `Keep/BrowserSave.cs`.
 - `Menus/PageUnity.cs` shows a C# page in Unity. The level editor's panel uses it too.
@@ -566,7 +567,7 @@ Join each directory heading and filename for the repository path. A blank note m
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `app.ts` | A11 | not started |  |
+| `app.ts` | A11 | partly done | The menus' half is Front/App. Off by default (`--native-menus`); needs Unity check |
 | `beta.ts` | A13 | not started |  |
 | `bugClip.ts` | A13 | partly done | Tapes.cs handles capture |
 | `chestCues.ts` | A4 | partly done | Audio/ToolSounds.cs and Replay/ChestCues.cs |
@@ -581,11 +582,11 @@ Join each directory heading and filename for the repository path. A blank note m
 | `hordeHud.ts` | A8 | partly done | Front/Hud/HordeHud.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `input.ts` | A8 | partly done | Front/Hands.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `keys.ts` | A8 | partly done | Front/Keep/Keys.cs. Same answers as the old code. Not switched on yet; needs Unity check |
-| `loop.ts` | A11 | not started |  |
+| `loop.ts` | A11 | partly done | `Core/PlayCams.cs` (PlayLoop) |
 | `main.ts` | A11 | not needed | Browser bootstrap and CSS |
-| `perf.ts` | A11 | not started |  |
+| `perf.ts` | A11 | partly done | `Core/Perf.cs` |
 | `photo.ts` | A9 | partly done | Replay/Cameras/Photo.cs, PhotoUnity.cs. Same answers as the old code; needs Unity check |
-| `play.ts` | A11 | partly done | Game.cs hosts play. Job 1 includes weapon motion |
+| `play.ts` | A11 | partly done | `Core/Play*.cs`, a whole call plays without a script engine (`tools/unity/playcs`); not connected |
 | `quality.ts` | A8 | partly done | Front/Keep/Quality.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `raccoonHud.ts` | A8 | partly done | Front/Hud/RaccoonHud.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `report.ts` | A13 | partly done | Reports.cs transports reports |
@@ -746,34 +747,34 @@ Join each directory heading and filename for the repository path. A blank note m
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `aidScene.ts` | A6 | not started |  |
+| `aidScene.ts` | A6 | partly done | `People/Wounds/AidScene.cs`, compared with the browser over 354 pictures (`tools/unity/wounds`), the same; not switched on. Needs Unity check |
 | `ambulance.ts` | A7 | not started | Hold shared work |
 | `ambulanceShape.ts` | A7 | not started | Hold shared work |
-| `anchorKit.ts` | A7 | not started |  |
+| `anchorKit.ts` | A7 | partly done | Town/AnchorKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `animalFloor.ts` | A12 | not started |  |
 | `apron.ts` | A6 | not started |  |
 | `armClear.ts` | A6 | partly done | `People/Poses/ArmClear.cs`, whole, not switched on |
 | `assets.ts` | A11 | not started |  |
 | `attention.ts` | A6 | partly done | `People/Poses/Attention.cs`, whole, not switched on |
 | `bagClear.ts` | A6 | partly done | `People/Poses/BagClear.cs`, whole, not switched on |
-| `bankKit.ts` | A7 | not started |  |
-| `bankRoom.ts` | A7 | not started |  |
+| `bankKit.ts` | A7 | partly done | Town/BankKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `bankRoom.ts` | A7 | partly done | Town/BankRoom.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `batch.ts` | A11 | not started |  |
-| `bloodSplats.ts` | A6 | partly done | GroundEffects.cs |
-| `bloodTrail.ts` | A6 | partly done | GroundEffects.cs |
+| `bloodSplats.ts` | A6 | partly done | `Views/BloodSplats.cs`, compared with the browser over 354 pictures (`tools/unity/wounds`), the same; not switched on. Needs Unity check |
+| `bloodTrail.ts` | A6 | partly done | `People/Wounds/BloodTrail.cs`, compared with the browser over 354 pictures (`tools/unity/wounds`), the same; not switched on. Needs Unity check |
 | `bodyActing.ts` | A6 | partly done | `People/Poses/BodyActing.cs`, whole, not switched on |
 | `bodyFit.ts` | A6 | not started |  |
-| `bodyLight.ts` | A6 | not started |  |
+| `bodyLight.ts` | A6 | partly done | `People/Bodies/BodyLight.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `bodyShape.ts` | A6 | not started |  |
 | `bodycamPass.ts` | A9 | partly done | Replay/Pictures/BodycamPass.cs. Same answers as the old code; needs Unity check |
 | `boomFx.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
 | `brawlKit.ts` | A6 | not started |  |
-| `brotherKit.ts` | A7 | not started |  |
-| `buildingDress.ts` | A7 | not started |  |
+| `brotherKit.ts` | A7 | partly done | Town/BrotherKit.cs. Worn parts wait for the C# people; needs Unity check (`--native-town`) |
+| `buildingDress.ts` | A7 | partly done | Town/BuildingDress.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `camOff.ts` | A9 | partly done | Replay/Cameras/CamOff.cs. Same answers as the old code; needs Unity check |
 | `car.ts` | A7 | not started | Hold shared work |
 | `carInterior.ts` | A7 | not started |  |
-| `carKit.ts` | A7 | not started | Hold shared work |
+| `carKit.ts` | A7 | partly done | Town/CarKit.cs. Only the parts the town needs; the cars thread has the rest; needs Unity check (`--native-town`) |
 | `carLivery.ts` | A7 | not started |  |
 | `carMotion.ts` | A7 | partly done | Cars/Paint/CarMotion.cs, same as the browser, not connected. Needs Unity check |
 | `carPanes.ts` | A2 | partly done | CarPanes.cs centres and rewind. Mesh binding remains |
@@ -781,45 +782,45 @@ Join each directory heading and filename for the repository path. A blank note m
 | `carViews.ts` | A7 | partly done | Cars/Paint/MovingCars.cs and SprungCars.cs, same as the browser, not connected. Needs Unity check |
 | `carryKit.ts` | A6 | not started |  |
 | `casings.ts` | A2 | partly done | SmallEffects.cs |
-| `ceilings.ts` | A7 | not started |  |
+| `ceilings.ts` | A7 | partly done | Town/Ceilings.cs. Same as the old code (`small:` in tools/unity/town); waits for `views.ts` in C# to call it |
 | `character.ts` | A6 | not started |  |
 | `chips.ts` | A2 | partly done | Flecks.cs handles debris. Hold shared host |
-| `civicKit.ts` | A7 | not started |  |
+| `civicKit.ts` | A7 | partly done | Town/CivicKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `civilianTrim.ts` | A6 | not started |  |
 | `clods.ts` | A7 | not started |  |
 | `clothHoles.ts` | A2 | partly done | HitHost.cs finds the holes, connected. Material text remains. Needs Unity check |
-| `courtKit.ts` | A7 | not started |  |
+| `courtKit.ts` | A7 | partly done | Town/CourtKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `crashFx.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
-| `crashKit.ts` | A7 | not started |  |
+| `crashKit.ts` | A7 | partly done | Town/CrashKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `cuffKit.ts` | A6 | not started |  |
 | `dashStuff.ts` | A7 | partly done | Cars/Paint/CarMotion.cs, same as the browser, not connected. Needs Unity check |
-| `dataCenterPlace.ts` | A7 | not started |  |
-| `dayLook.ts` | A7 | not started |  |
+| `dataCenterPlace.ts` | A7 | partly done | Town/DataCenterPlace.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `dayLook.ts` | A7 | partly done | Town/DayLook.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `dents.ts` | A2 | partly done | PanelDents, Crumple.cs and Cars/Paint/CarDents.cs. Needs Unity check |
 | `diaperKit.ts` | A6 | not started |  |
 | `dogCarry.ts` | A12 | not started |  |
 | `dogDrool.ts` | A12 | not started |  |
 | `dogFall.ts` | A12 | partly done | AnimalMotion.cs |
 | `dogView.ts` | A12 | partly done | AnimalMotion.cs |
-| `donutKit.ts` | A7 | not started |  |
+| `donutKit.ts` | A7 | partly done | Town/DonutKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `doorOff.ts` | A7 | partly done | Job 1 · Doors.cs |
 | `dyeSmoke.ts` | A5 | partly done | FireHost.cs, connected. Material remains. Needs Unity check |
-| `edgeKit.ts` | A7 | not started |  |
+| `edgeKit.ts` | A7 | partly done | Town/EdgeKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `elsewhere.ts` | A7 | not started | Hold shared work |
-| `expression.ts` | A6 | not started |  |
-| `expressionStyles.ts` | A6 | not started |  |
-| `fabricFlecks.ts` | A6 | not started |  |
-| `faceActing.ts` | A6 | partly done | FaceMotion.cs |
-| `faceBend.ts` | A6 | not started |  |
-| `faceDraw.ts` | A6 | not started |  |
-| `faceKit.ts` | A6 | not started |  |
-| `faceRig.ts` | A6 | partly done | FaceMotion.cs |
-| `faceTorn.ts` | A6 | Claude Code owns it | Pepper spray or torn flesh |
+| `expression.ts` | A6 | partly done | `People/Faces/Expression.cs`, same numbers as the browser, not switched on. Needs Unity check |
+| `expressionStyles.ts` | A6 | partly done | `People/Faces/ExpressionStyles.cs`, same numbers as the browser, not switched on. Needs Unity check |
+| `fabricFlecks.ts` | A6 | partly done | `People/Wounds/FabricFlecks.cs`, compared with the browser over 354 pictures (`tools/unity/wounds`), the same; not switched on. Needs Unity check |
+| `faceActing.ts` | A6 | partly done | `People/Faces/FaceActing.cs`, same numbers as the browser, not switched on. Needs Unity check |
+| `faceBend.ts` | A6 | partly done | `People/Faces/FaceBend.cs`, same numbers as the browser, not switched on. Needs Unity check |
+| `faceDraw.ts` | A6 | partly done | `People/Faces/FaceDraw.cs`, same numbers as the browser, not switched on. Needs Unity check |
+| `faceKit.ts` | A6 | partly done | `People/Faces/FaceKit.cs`, same numbers as the browser, not switched on. Needs Unity check |
+| `faceRig.ts` | A6 | partly done | `People/Faces/FaceRig.cs`, same numbers as the browser, not switched on. Needs Unity check |
+| `faceTorn.ts` | A6 | partly done | `People/Faces/FaceTorn.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `fireCrewKit.ts` | A6 | not started |  |
 | `fireDepartment.ts` | A7 | not started |  |
 | `fireEngine.ts` | A7 | not started | Hold shared work |
 | `fireEngineShape.ts` | A7 | not started | Hold shared work |
-| `fireKit.ts` | A7 | not started |  |
+| `fireKit.ts` | A7 | partly done | Town/FireKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `fireTrail.ts` | A5 | partly done | Billows.cs flames, connected. Black line remains. Needs Unity check |
 | `fireWaysView.ts` | A5 | partly done | FireHost.cs and Billows.cs, connected. Models remain. Needs Unity check |
 | `flames.ts` | A5 | partly done | Billows.cs. Hold shared host |
@@ -830,22 +831,22 @@ Join each directory heading and filename for the repository path. A blank note m
 | `footwell.ts` | A7 | not started |  |
 | `fpvDrone.ts` | A14 | partly done | Job 1 · Drones.cs |
 | `fpvPilot.ts` | A6 | not started |  |
-| `fuelPlace.ts` | A7 | not started |  |
-| `gaze.ts` | A6 | not started |  |
+| `fuelPlace.ts` | A7 | partly done | Town/FuelPlace.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `gaze.ts` | A6 | partly done | `Views/Gaze.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `gestureKeys.ts` | A6 | partly done | `People/Poses/GestureKeys.cs`, whole, not switched on |
 | `gestures.ts` | A6 | partly done | `People/Poses/Gestures.cs`, whole, not switched on |
-| `gore.ts` | A6 | partly done | GroundEffects.cs |
-| `goreStyle.ts` | A6 | not started |  |
+| `gore.ts` | A6 | partly done | `People/Wounds/Gore.cs`, compared with the browser over 354 pictures (`tools/unity/wounds`), the same; not switched on. Needs Unity check |
+| `goreStyle.ts` | A6 | partly done | `People/Bodies/GoreStyles.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `grips.ts` | A6 | not started |  |
-| `groundKit.ts` | A7 | not started | Hold shared work |
+| `groundKit.ts` | A7 | partly done | Town/GroundKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `groundLimbs.ts` | A6 | partly done | `People/Poses/GroundLimbs.cs`, whole, not switched on |
 | `handClearance.ts` | A6 | not started |  |
 | `handGrips.ts` | A6 | not started |  |
 | `handMath.ts` | A6 | not started |  |
-| `handMotion.ts` | A6 | partly done | Job 1 · Viewmodel.cs |
+| `handMotion.ts` | A6 | partly done | `Items/HandMotion.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `handPoses.ts` | A6 | not started |  |
 | `handProps.ts` | A6 | not started |  |
-| `handPunch.ts` | A6 | not started |  |
+| `handPunch.ts` | A6 | partly done | `Items/HandPunch.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `handRig.ts` | A6 | not started |  |
 | `handSculpt.ts` | A6 | not started |  |
 | `handSleeve.ts` | A6 | not started |  |
@@ -854,31 +855,31 @@ Join each directory heading and filename for the repository path. A blank note m
 | `heldMotion.ts` | A6 | partly done | Job 1 · Viewmodel.cs |
 | `heldNozzle.ts` | A6 | not started |  |
 | `hillFeet.ts` | A6 | partly done | `People/Poses/HillFeet.cs`, whole, not switched on |
-| `hillPlace.ts` | A7 | not started |  |
+| `hillPlace.ts` | A7 | partly done | Town/HillPlace.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `hitStars.ts` | A2 | partly done | HitHost.cs, connected. Mesh remains. Needs Unity check |
 | `holds.ts` | A6 | partly done | `People/Poses/Holds.cs`, whole, not switched on |
-| `homeKit.ts` | A7 | not started |  |
-| `houseKit.ts` | A7 | not started |  |
+| `homeKit.ts` | A7 | partly done | Town/HomeKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `houseKit.ts` | A7 | partly done | Town/HouseKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `humanDetail.ts` | A6 | not started |  |
 | `humanView.ts` | A6 | partly done | `People/Person.cs`, `People/PeopleMaker.cs`, whole, not switched on |
-| `impactArt.ts` | A2 | not started |  |
+| `impactArt.ts` | A2 | partly done | `People/Wounds/ImpactArt.cs`, compared with the browser over 354 pictures (`tools/unity/wounds`), the same; not switched on. Needs Unity check |
 | `impactBounds.ts` | A2 | partly done | HitHost.cs boxes, connected. The exact hit remains. Needs Unity check |
 | `impacts.ts` | A2 | partly done | Flecks.cs handles debris. Hold shared host |
-| `interiorClutter.ts` | A7 | not started |  |
-| `interiorView.ts` | A7 | not started |  |
+| `interiorClutter.ts` | A7 | partly done | Town/InteriorClutter.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `interiorView.ts` | A7 | partly done | Town/InteriorViews.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `itemModels.ts` | A6 | not started |  |
-| `jailKit.ts` | A7 | not started |  |
+| `jailKit.ts` | A7 | partly done | Town/JailKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `k9Motion.ts` | A12 | partly done | AnimalMotion.cs |
 | `lensDrops.ts` | A1 | partly done | LensDrops.cs, connected. Needs Unity check |
 | `levelView.ts` | A7 | partly done | Job 1 · Doors.cs |
-| `libraryPlace.ts` | A7 | not started |  |
+| `libraryPlace.ts` | A7 | partly done | Town/LibraryPlace.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `life.ts` | A6 | partly done | `People/Poses/Life.cs`, whole, not switched on |
 | `liftCrew.ts` | A6 | partly done | `People/Poses/LiftCrew.cs`, whole, not switched on |
-| `lights.ts` | A7 | not started |  |
+| `lights.ts` | A7 | partly done | Town/FlashLights.cs. Same as the old code (`small:` in tools/unity/town); waits for `views.ts` in C# to call it |
 | `liquid.ts` | A6 | partly done | GroundEffects.cs |
 | `longGunModel.ts` | A6 | not started |  |
 | `lumps.ts` | A6 | Claude Code owns it | Pepper spray or torn flesh |
-| `marketKit.ts` | A7 | not started |  |
+| `marketKit.ts` | A7 | partly done | Town/MarketKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `materials.ts` | A11 | not started |  |
 | `medicKit.ts` | A6 | not started |  |
 | `messView.ts` | A7 | partly done | Breakables.cs |
@@ -892,73 +893,73 @@ Join each directory heading and filename for the repository path. A blank note m
 | `otherPeople.ts` | A6 | not started | Hold shared work |
 | `outfitKit.ts` | A6 | not started |  |
 | `paperwork.ts` | A6 | not started |  |
-| `parkKit.ts` | A7 | not started |  |
-| `partKit.ts` | A7 | not started |  |
+| `parkKit.ts` | A7 | partly done | Town/ParkKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `partKit.ts` | A7 | partly done | Town/PartKits.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `pelletStreaks.ts` | A2 | partly done | PelletTrails.cs, connected. Needs Unity check |
 | `pellets.ts` | A2 | partly done | Pellet suspect selection. Event fan-out remains |
 | `personHands.ts` | A6 | partly done | Items/PersonHands.cs, same numbers as the browser, not connected. Needs Unity check |
 | `plazaKit.ts` | A7 | not started |  |
-| `plazaPlace.ts` | A7 | not started |  |
-| `pondKit.ts` | A7 | not started |  |
-| `pumpCallKit.ts` | A7 | not started |  |
-| `pumpKit.ts` | A7 | not started |  |
-| `quikFuelKit.ts` | A7 | not started |  |
+| `plazaPlace.ts` | A7 | partly done | Town/PlazaPlace.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `pondKit.ts` | A7 | partly done | Town/PondKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `pumpCallKit.ts` | A7 | partly done | Town/PumpCallKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `pumpKit.ts` | A7 | partly done | Town/PumpKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `quikFuelKit.ts` | A7 | partly done | Town/QuikFuelKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `raccoonMesh.ts` | A12 | not started |  |
-| `raccoonPlace.ts` | A7 | not started |  |
+| `raccoonPlace.ts` | A7 | partly done | Town/RaccoonPlace.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `raccoonRig.ts` | A12 | partly done | AnimalMotion.cs |
 | `raccoonView.ts` | A12 | partly done | AnimalMotion.cs |
 | `raccoonWorker.ts` | A12 | not started |  |
-| `railKit.ts` | A7 | not started |  |
+| `railKit.ts` | A7 | partly done | Town/RailKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `rain.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
 | `ramFx.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
 | `renderer.ts` | A11 | partly done | Core/ScreenUnity.cs draws a C# scene through the lens (`Stage.Show`); needs Unity check |
-| `roadworkView.ts` | A7 | not started |  |
-| `robberyKit.ts` | A7 | not started |  |
-| `roomDress.ts` | A7 | not started |  |
-| `roomKit.ts` | A7 | not started |  |
-| `sceneProps.ts` | A7 | not started |  |
+| `roadworkView.ts` | A7 | partly done | Town/RoadworkView.cs. Same as the old code (`small:` in tools/unity/town); waits for `views.ts` in C# to call it |
+| `robberyKit.ts` | A7 | partly done | Town/RobberyKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `roomDress.ts` | A7 | partly done | Town/RoomDress.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `roomKit.ts` | A7 | partly done | Town/RoomKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `sceneProps.ts` | A7 | partly done | Town/SceneProps.cs. Same as the old code (`small:` in tools/unity/town); waits for `views.ts` in C# to call it |
 | `sculpt.ts` | A6 | not started |  |
 | `secondHand.ts` | A6 | not started |  |
-| `setKit.ts` | A7 | not started |  |
-| `setOddball.ts` | A7 | not started |  |
-| `shopDress.ts` | A7 | not started |  |
-| `shopKit.ts` | A7 | not started |  |
-| `signKit.ts` | A7 | not started |  |
+| `setKit.ts` | A7 | partly done | Town/SetKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `setOddball.ts` | A7 | partly done | Town/SetOddball.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `shopDress.ts` | A7 | partly done | Town/ShopDress.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `shopKit.ts` | A7 | partly done | Town/ShopKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `signKit.ts` | A7 | partly done | Town/SignKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `skiMask.ts` | A6 | not started |  |
 | `skidMarks.ts` | A7 | partly done | Cars/Paint/SkidMarks.cs, same as the browser, not connected. Needs Unity check |
 | `skirt.ts` | A6 | not started |  |
-| `sky.ts` | A7 | not started |  |
+| `sky.ts` | A7 | partly done | Town/Sky.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `slumpKit.ts` | A6 | not started |  |
 | `smokeEye.ts` | A5 | partly done | FireHost.cs, connected. Needs Unity check |
 | `smokePuffs.ts` | A5 | partly done | SmallEffects.cs |
 | `smokes.ts` | A5 | not started |  |
-| `spareLamps.ts` | A7 | not started |  |
-| `spikeStrip.ts` | A7 | not started |  |
+| `spareLamps.ts` | A7 | partly done | Town/SpareLampss.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `spikeStrip.ts` | A7 | partly done | Town/SpikeStrips.cs. Same as the old code (`small:` in tools/unity/town); waits for `views.ts` in C# to call it |
 | `sprayMist.ts` | A6 | Claude Code owns it | Pepper spray or torn flesh |
 | `sprayModel.ts` | A6 | not started |  |
-| `stationEast.ts` | A7 | not started |  |
-| `stationKit.ts` | A7 | not started |  |
-| `stationLot.ts` | A7 | not started |  |
-| `stationParts.ts` | A7 | not started |  |
-| `stationWest.ts` | A7 | not started |  |
+| `stationEast.ts` | A7 | partly done | Town/StationEasts.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `stationKit.ts` | A7 | partly done | Town/StationKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `stationLot.ts` | A7 | partly done | Town/StationLots.cs. Same except the parked cruisers, which come from the cars thread; needs Unity check (`--native-town`) |
+| `stationParts.ts` | A7 | partly done | Town/StationParts.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `stationWest.ts` | A7 | partly done | Town/StationWests.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `steps.ts` | A6 | partly done | `People/Poses/Steps.cs`, whole, not switched on |
-| `stillCars.ts` | A7 | not started |  |
-| `streetBuilt.ts` | A7 | not started |  |
-| `streetKit.ts` | A7 | not started |  |
-| `streetProps.ts` | A7 | not started |  |
+| `stillCars.ts` | A7 | partly done | Town/StillCars.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `streetBuilt.ts` | A7 | partly done | Town/StreetBuilt.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `streetKit.ts` | A7 | partly done | Town/StreetKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `streetProps.ts` | A7 | partly done | Town/StreetProps.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `stump.ts` | A6 | partly done | GroundEffects.cs |
-| `style.ts` | A7 | not started |  |
+| `style.ts` | A7 | partly done | Town/Style.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `suvShape.ts` | A7 | not started | Hold shared work |
 | `swarmView.ts` | A14 | partly done | Job 1 · Drones.cs |
 | `swell.ts` | A6 | not started |  |
 | `taserModel.ts` | A6 | not started |  |
 | `taserWires.ts` | A6 | partly done | Tasers.cs |
-| `terrain.ts` | A7 | not started | Hold shared work |
-| `thirdTimeKit.ts` | A7 | not started |  |
-| `ticketPlace.ts` | A7 | not started |  |
-| `timeOfDay.ts` | A7 | not started |  |
-| `townStreets.ts` | A7 | not started |  |
-| `trailerKit.ts` | A7 | not started |  |
+| `terrain.ts` | A7 | partly done | Town/Terrain.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `thirdTimeKit.ts` | A7 | partly done | Town/ThirdTimeKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `ticketPlace.ts` | A7 | partly done | Town/TicketPlace.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `timeOfDay.ts` | A7 | partly done | Town/TimeOfDay.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `townStreets.ts` | A7 | partly done | Town/TownStreets.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `trailerKit.ts` | A7 | partly done | Town/TrailerKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `truckShape.ts` | A7 | not started |  |
 | `tumbleCam.ts` | A9 | partly done | Replay/Cameras/TumbleCam.cs. Same answers as the old code; needs Unity check |
 | `tyreSmoke.ts` | A5 | partly done | SmallEffects.cs |
@@ -967,29 +968,29 @@ Join each directory heading and filename for the repository path. A blank note m
 | `viewPass.ts` | A11 | not needed | TS handoff only. Retire in X1 |
 | `viewmodel.ts` | A6 | partly done | Job 1 · Viewmodel.cs |
 | `visualAudit.ts` | A13 | not needed | Reference pose inspection tool |
-| `wallShape.ts` | A7 | not started |  |
+| `wallShape.ts` | A7 | partly done | Town/WallShape.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `warmKit.ts` | A7 | not started |  |
 | `waterCuts.ts` | A1 | partly done | FireHost.cs, connected. Needs Unity check |
 | `weaponModels.ts` | A6 | not started |  |
 | `wheels.ts` | A7 | Claude Code owns it | Wheel work |
-| `workTrucks.ts` | A7 | not started |  |
-| `worldDetail.ts` | A7 | not started | Hold shared work |
+| `workTrucks.ts` | A7 | partly done | Town/WorkTrucks.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `worldDetail.ts` | A7 | partly done | Town/WorldDetails.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `worldLongGuns.ts` | A6 | not started |  |
-| `worldTex.ts` | A7 | not started |  |
+| `worldTex.ts` | A7 | partly done | Town/WorldTex.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `worldTools.ts` | A6 | not started |  |
-| `yardKit.ts` | A7 | not started |  |
+| `yardKit.ts` | A7 | partly done | Town/YardKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 
 ### `packages/client/src/render/sculpt` · 15
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `ahead.ts` | A6 | not started |  |
+| `ahead.ts` | A6 | partly done | `People/Bodies/SculptAhead.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `anatomy.ts` | A6 | not started |  |
-| `bigHead.ts` | A6 | not started |  |
-| `body.ts` | A6 | not started |  |
+| `bigHead.ts` | A6 | partly done | `People/Bodies/BigHeads.cs`, same numbers as the browser, not switched on. Needs Unity check |
+| `body.ts` | A6 | partly done | `People/Bodies/SculptBody.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `carve.ts` | A6 | not started |  |
 | `clothDetail.ts` | A6 | not started |  |
-| `dots.ts` | A6 | not started |  |
+| `dots.ts` | A6 | partly done | `People/Bodies/Dots.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `edges.ts` | A6 | not started |  |
 | `fabric.ts` | A6 | not started |  |
 | `hatLine.ts` | A6 | not started |  |

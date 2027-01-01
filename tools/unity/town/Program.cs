@@ -11,6 +11,18 @@ using Loose = PaidLeave.Town.Loose;
 
 /// The C# town, written down for compare.mjs.
 /// town shapes | town MODELS REFERENCE OUT what...   REFERENCE is where reference.mjs left the levels; `what` as it takes it.
+/// One moment of small.json.
+public sealed class Small
+{
+    public double t;
+    public Incident incident;
+    public List<SimEvent> events;
+    public List<FrameStrips> strips;
+    public FrameStrips ghost;
+    public FrameRoadwork works;
+    public Vec3 flash;
+    public double which;
+}
 public static class Program
 {
     public static int Main(string[] a)
@@ -54,7 +66,30 @@ public static class Program
                 var clock = Stopwatch.StartNew();
                 using var numbers = File.Create($"{to}/{name}.bin");
                 var tell = new Tell(numbers);
-                if (parts[0] == "set")
+                if (parts[0] == "small")
+                {
+                    var level = Load(parts[1]);
+                    PaidLeave.Town.Terrain.SetTerrain(level);
+                    Js.Seed(1);
+                    var scene = new Scene();
+                    var (props, strips, works, lights) = (new SceneProps(scene), new SpikeStrips(scene), new RoadworkView(scene), new FlashLights(scene));
+                    var n = 0;
+                    foreach (var m in Json.Read<List<Small>>(File.ReadAllText($"{from}/small.json")))
+                    {
+                        props.Apply(m.incident, m.events, m.t);
+                        strips.Apply(m.strips);
+                        strips.SetGhost(m.ghost);
+                        works.Apply(m.works, m.t);
+                        lights.Flash(new Vector3(m.flash.x, m.flash.y, m.flash.z), (int)m.which);
+                        lights.Update(0.03);
+                        File.WriteAllText($"{to}/{name}.{n++}.json", tell.Scene(scene));
+                    }
+                    var (ours, theirs) = (Ceilings.SolidsOf(level), System.Text.Json.JsonSerializer.Deserialize<double[][]>(File.ReadAllText($"{from}/{name}.solids.json")));
+                    var same = ours.Count == theirs.Length && ours.Zip(theirs, (b, t) => new[] { b.center.x, b.center.y, b.center.z, b.half.x, b.half.y, b.half.z }.Zip(t, (x, y) => Math.Abs(x - y)).Max()).All(d => d < 1e-9);
+                    Console.WriteLine($"{what}: walls and ceilings {(same ? "the same" : "DIFFERENT")}, {ours.Count} and {theirs.Length}");
+                    if (!same) failed++;
+                }
+                else if (parts[0] == "set")
                 {
                     Js.Seed(1);
                     var args = sets?[parts[1]]?[parts.Length > 2 ? int.Parse(parts[2]) : 0] ?? new Table<object>();

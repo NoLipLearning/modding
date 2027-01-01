@@ -9,6 +9,10 @@ Copied as they are into C#, unless it says otherwise. Eric decides whether to fi
 | `ui/micUi.ts` | Two quick clicks on the test open the microphone twice | Rarely |
 | Bug report window | Keys typed in it also reach the menu behind it | Yes, a letter can press something behind the window |
 | `ui/clipUi.ts`, copying a text | When copying fails, an invisible text box stays in the page | No |
+| Bug report | After a report that could not be sent, the note about the clip is missing | Rarely |
+| Bug report | It says "clip is in your Downloads" even when saving the clip failed | Yes, if the disk refuses |
+| After a call, video closed | The review that opens again has no case note | Yes, if one looks for it |
+| After a call, rating film | Skipping while the film is still being made does nothing | Rarely |
 | Horde, best run | An old save without a wave number shows the word "undefined" | Only with an old save |
 | **Display and keys** | | |
 | `hud/wheel.ts` | Letting go of the talk key does not start the 15 seconds after which the wheel forgets its page | Barely |

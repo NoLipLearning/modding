@@ -1,0 +1,44 @@
+diff --git a/packages/client/src/render/viewPass.ts b/packages/client/src/render/viewPass.ts
+index f51e4a6e0..662615dbe 100644
+--- a/packages/client/src/render/viewPass.ts
++++ b/packages/client/src/render/viewPass.ts
+@@ -11,8 +11,8 @@ export function viewPass(key: string, size: number) {
+   if (!host) return undefined;
+   const data = new Float64Array(size);
+   const quick = hosts?.quick;
+-  if (quick) {
+-    const line = quick.Open(host, data);
++  const line = quick?.Open(host, data) ?? -1;
++  if (quick && line >= 0) {
+     const go = quick.Run;
+     return {
+       data,
+diff --git a/packages/unity/Assets/Scripts/QuickCalls.cs b/packages/unity/Assets/Scripts/QuickCalls.cs
+index bf67744f7..d7d6b562e 100644
+--- a/packages/unity/Assets/Scripts/QuickCalls.cs
++++ b/packages/unity/Assets/Scripts/QuickCalls.cs
+@@ -22,9 +22,10 @@ namespace PaidLeave
+         }
+         readonly List<Line> lines = new();
+ 
+-        /// `values`: the script's own list, the same one for good. Back: its number for the function below.
++        /// `values`: the script's own list, the same one for good. Back: its number for the function below, or -1 for a part with a `Run` of its own (AnimalMotion).
+         public int Open(object pass, object values)
+         {
++            if (pass is not ViewPass) return -1;
+             var l = new Line { pass = (ViewPass)pass, list = (ITypedArray<double>)values };
+             l.room = (int)l.list.Length;
+             l.scratch = new double[l.room];
+diff --git a/packages/unity/Assets/Scripts/Sound/NativeSound.cs b/packages/unity/Assets/Scripts/Sound/NativeSound.cs
+index b0e9ee2fb..ad436336d 100644
+--- a/packages/unity/Assets/Scripts/Sound/NativeSound.cs
++++ b/packages/unity/Assets/Scripts/Sound/NativeSound.cs
+@@ -24,7 +24,7 @@ namespace PaidLeave
+         public NativeSound(SoundCard card, bool every, Func<double> random = null)
+         {
+             (this.card, this.every) = (card, every);
+-            Engine = new Engine(this, random ?? new Random().NextDouble, new Desk.Numbers(SoundCard.Native, SoundCard.Native));
++            Engine = new Engine(this, random ?? new Random().NextDouble, new GameSound.Desk.Numbers(SoundCard.Native, SoundCard.Native));
+             Calls = new Calls(Engine, this, Hears, (x, z) => space == null ? 0 : Convert.ToInt32(space.Invoke(false, x, z)));
+         }
+ 

@@ -28,8 +28,8 @@ const ARM = (RIG.upperArm + RIG.foreArm) * BODY_SCALE - 0.012;
 const HIGH = 0.8;
 /** How high an officer's shoulders are (m). */
 const SHOULDERS = 0.98;
-/** Where the player's own hands do it, from his lens (m): beside the middle, down, ahead. And how far they reach from it. */
-const OWN = { x: 0.16, y: -0.11, z: -0.6, long: 0.95 };
+/** Where the player's own hands do it, from his lens (m): low at his side, so that the man's hand isn't in front of his own face. And how far they reach from it. */
+const OWN = { x: 0.44, y: -0.3, z: -0.62, long: 0.95 };
 
 type Man = {
   id: string;

@@ -9,6 +9,7 @@ using static PaidLeave.Town.BrotherKit;
 using static PaidLeave.Town.CourtKit;
 using static PaidLeave.Town.CrashKit;
 using static PaidLeave.Town.DataCenterPlace;
+using static PaidLeave.Town.DiaperKit;
 using static PaidLeave.Town.DonutKit;
 using static PaidLeave.Town.FireKit;
 using static PaidLeave.Town.FuelPlace;
@@ -355,6 +356,7 @@ namespace PaidLeave.Town
         .Merge(BROTHER_PIECES)
         .Merge(ROBBERY_PIECES)
         .Merge(DONUT_PIECES)
+        .Merge(Still(DIAPER_PIECES))
         .Merge(Still(SLUMP_PIECES))
         .Merge(Moving(RAIL_PIECES))
         .Merge(ANCHOR_PIECES)

@@ -11,9 +11,8 @@ namespace PaidLeave
     /// drawing code calls it as `hosts.flecks` (bridge/flecks.ts); --old-flecks leaves it out, to compare.
     public sealed class FlecksUnity : IDisposable
     {
-        readonly Flecks flecks = new();
-        /// What it draws, for the views in C# (Air.cs).
-        public Flecks Core => flecks;
+        /// What is drawn here, for what says it from C# (`flecks` of People/Wounds/Gore.cs). One of the two fills it, never both.
+        public readonly Flecks flecks = new();
         readonly Mesh pieces, air;
         readonly Material solid, cloud;
         static readonly Bounds Anywhere = new(Vector3.zero, Vector3.one * 2000);
