@@ -43,7 +43,9 @@ namespace PaidLeave.Town
                 return (this.y + this.row) / Signs.HT;
             }
         }
-        public Group Build()
+        public Group Build() => Kit().Build("set:bankSigns", false);
+        /// The pictures, each still a shape of its own.
+        internal PartKit Kit()
         {
             var c = new Page();
             c.width = Signs.W;
@@ -77,7 +79,7 @@ namespace PaidLeave.Town
                     uv.SetXY(i, (px[0] + uv.GetX(i) * px[2]) / Signs.W, 1 - (px[1] + (1 - uv.GetY(i)) * px[3]) / Signs.HT);
                 k.Add(mat, geo, at, (0, ry, 0));
             }
-            return k.Build("set:bankSigns", false);
+            return k;
         }
     }
 
@@ -98,10 +100,11 @@ namespace PaidLeave.Town
             this.geos.Push(g.Translate(x, y, z));
             return this;
         }
-        public Mesh Build()
+        public Mesh Build() => Build(this.geos);
+        internal static Mesh Build(List<BufferGeometry> geos)
         {
             glowing ??= new MeshBasicMaterial { vertexColors = true, fog = true };
-            return new Mesh(BufferGeometry.Merge(this.geos), glowing);
+            return new Mesh(BufferGeometry.Merge(geos), glowing);
         }
     }
 

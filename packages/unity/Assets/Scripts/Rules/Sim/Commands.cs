@@ -250,6 +250,8 @@ namespace PaidLeave.Sim
             var d = world.driver;
             // An officer on the ground can still call for backup.
             if (world.t < m.cmdReadyAt || !o.alive && !(o.down != null && id == "backup")) return;
+            // Only on a stop is there a license to run, and a name to read out.
+            if (id == "runLicense" && !StopRules.IsStop(world)) return;
             var info = COMMANDS[id];
             // A shouted order cuts in on anyone, and a pat-down or a radio call is done now with its line
             // said when there is room. Conversation waits for the officer's own mouth to be free.

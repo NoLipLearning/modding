@@ -28,7 +28,7 @@ for (const f of readdirSync(scripts, { recursive: true }).map((x) => x.replaceAl
 // What the replay asks the town for, answered as by a call on its own.
 const asked = {
   'PaidLeave.Town.TimeOfDay': 'public static string RenderTime() => null;',
-  'PaidLeave.Town.Hung': 'public const string Name = "hung", Wall = "inside wall";',
+  'PaidLeave.Town.Hung': /public const string .*;/.exec(readFileSync(scripts + 'Town/Hung.cs', 'utf8'))[0],
 };
 const out = [...names]
   .filter(([full]) => !known.has(full))

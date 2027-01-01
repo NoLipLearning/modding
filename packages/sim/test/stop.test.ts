@@ -41,6 +41,13 @@ function giveLicense(w: World): void {
   w.driver.story!.facts.forEach((f) => (f.lying = false));
 }
 
+test('a license is only run on a stop, where there is a name to read out', () => {
+  const w = makeWorld({ seed: 3 });
+  w.driver.story = null; // as in the bank
+  say(w, 'runLicense');
+  expect(w.events.filter((e) => e.type === 'cmd')).toEqual([]);
+});
+
 describe('why the stop was made', () => {
   test('every run has a reason, and the officer says it', () => {
     const reasons = new Set<string>();
