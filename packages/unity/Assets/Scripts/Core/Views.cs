@@ -958,6 +958,8 @@ namespace PaidLeave.Core
             var flies = f.fpv != null && FpvRules.FpvPilot(f.fpv, i);
             b.gun.visible = o.alive && o.seated != true && o.weapon != 0 && !flies;
             var x = new FramePosing.Extra { voice = open & 3, elsewhere = o.seated == true ? null : Limp(who, f, o.body) };
+            h.Dressed.carry.Wear(o.seated == true ? RiotGear.InCar(o.wear) : o.wear);
+            h.Dressed.tools.Sprayer(RiotGear.HasWand(o.wear));
             if (o.seated == true)
             {
                 posing.Pose(h, i, o, f, levelData.doors, x);
@@ -976,6 +978,7 @@ namespace PaidLeave.Core
             faces.Show(h, who, f, 501 + i, b.root.position.x, b.root.position.z, posing.Yaw, null, up ? null : o.lying == true ? "pain" : "out", slot);
             // After the pose: the box goes where his hands are now.
             FpvPilot.DressPilot(h, up && flies ? f.fpv : null, f.t);
+            RiotGear.Steady(h.Dressed, posing.Yaw);
         }
 
         // ---- Every picture ----

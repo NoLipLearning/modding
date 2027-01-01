@@ -92,6 +92,13 @@ namespace PaidLeave.Items
         {
             var leg = on == "thighL" ? "hipL" : on == "thighR" ? "hipR" : on == "shinL" ? "kneeL" : on == "shinR" ? "kneeR" : null;
             if (leg != null) return new BodyFit { depth = p => depth(leg, p) };
+            if (on == "head")
+            {
+                // (Hair and all; the head's own group is as big as their hat.)
+                double wide = bones.head.scale.x * bones.brow.scale.x, tall = bones.head.scale.y * bones.brow.scale.y, deep = bones.head.scale.z * bones.brow.scale.z;
+                var skull = new Vector3();
+                return new BodyFit { depth = p => depth("neck", skull.Set(p.x * wide, p.y * tall, p.z * deep)) };
+            }
             double up;
             if (on == "spine") up = 0;
             else if (on == "hips") up = Rig.SpineY;
