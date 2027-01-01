@@ -67,7 +67,8 @@ static partial class Program
         /// Metres; past this a player sees it.
         public const double MOST = 0.06;
         const float SIZE = 1.78f / 1.96f;
-        /// From point to point and how thick, as the rules and Limp.cs have it; the fingers reach past the hand.
+        /// From point to point and how thick, as the rules and Limp.cs have it; the fingers reach past the hand. (Not the shoes:
+        /// the drawn foot bends out of everything, `OffFloor.BendClear`.)
         static readonly (int a, int b, float r)[] RODS =
         {
             (0, 0, .27f), (0, 1, .165f), (1, 2, .165f), (2, 9, .13f), (2, 12, .13f), (3, 4, .08f), (4, 5, .08f), (6, 7, .08f), (7, 8, .08f),

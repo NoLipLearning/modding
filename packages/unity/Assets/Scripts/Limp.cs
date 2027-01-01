@@ -110,6 +110,7 @@ namespace PaidLeave
             return o;
         }
 
+        BoxCollider floor;
         public void Room(object boxes, double ground)
         {
             foreach (var x in things) UnityEngine.Object.DestroyImmediate(x.body.gameObject);
@@ -125,7 +126,7 @@ namespace PaidLeave
                 (b.center, b.size, b.sharedMaterial) = (V(f, i), new Vector3(f[i + 3], f[i + 4], f[i + 5]) * 2, slick);
                 if (b.size.y > 1.6f) walls.Add(b);
             }
-            var floor = room.AddComponent<BoxCollider>();
+            floor = room.AddComponent<BoxCollider>();
             (floor.center, floor.size, floor.sharedMaterial) = (new(0, (float)ground - 2, 0), new(2000, 4, 2000), cloth);
         }
 
@@ -515,7 +516,7 @@ namespace PaidLeave
         }
 
         /// Flesh as thick as it is drawn (sim/src/ragdoll/body.ts has the sizes), from `a` to `b` in the room.
-        void Rod(Bone bone, Vector3 a, Vector3 b, float r)
+        Collider Rod(Bone bone, Vector3 a, Vector3 b, float r)
         {
             r *= Size;
             var t = bone.body.transform;
@@ -524,11 +525,13 @@ namespace PaidLeave
             {
                 var ball = t.gameObject.AddComponent<SphereCollider>();
                 (ball.radius, ball.center, ball.sharedMaterial) = (r, p, cloth);
-                return;
+                return ball;
             }
             // Every rod lies along its bone.
             var c = t.gameObject.AddComponent<CapsuleCollider>();
             (c.radius, c.height, c.center, c.sharedMaterial) = (r, (p - q).magnitude + r * 2, (p + q) / 2, cloth);
+            if (Mathf.Abs(q.x - p.x) + Mathf.Abs(q.y - p.y) < 0.02f) c.direction = 2;
+            return c;
         }
 
         /// How far it bends about its own x (from, to), and how far the other ways, in degrees.
@@ -595,6 +598,13 @@ namespace PaidLeave
                 Rod(m.thigh[s], p[hi], p[kn], 0.12f);
                 Rod(m.shin[s], p[kn], p[fo], 0.08f);
                 Rod(m.shin[s], p[fo], p[fo], 0.1f);
+                if (wild && floor)
+                {
+                    // His shoe, to the toes: it went through the seat of a chair while his ankle was still clear of it. On the floor
+                    // the drawn foot bends flat (`OffFloor.BendOut`), so there it must not hold his leg up.
+                    var toes = m.shin[s].body.rotation * Vector3.forward;
+                    Physics.IgnoreCollision(Rod(m.shin[s], p[fo] + toes * 0.02f, p[fo] + toes * 0.17f, 0.075f), floor);
+                }
                 Join(m.fore[s], -135, 2, 25, 8);
                 Join(m.shin[s], -2, 125, 6, 4);
                 Join(m.thigh[s], -105, 25, 20, 28);

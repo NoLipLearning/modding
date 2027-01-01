@@ -123,8 +123,12 @@ namespace PaidLeave.People
             public Matrix4 rest;
             public Vector3 home, half;
             public double size;
+            /// Half of it, and how heavy.
+            public double[] whole;
             /// Out of its place, as the rules have it (`World.knocked`).
             public bool off;
+            /// Where the level has it, to the last digit.
+            public (double, double) level;
             /// When somebody's foot last met it.
             public double foot = -9;
             public Still still;
@@ -430,6 +434,7 @@ namespace PaidLeave.People
                     rest = inverse,
                     still = still,
                     street = street,
+                    whole = new double[] { about[3], about[4], about[5], about[7] },
                     home = new Vector3().FromArray(about),
                     size = Math.Max(about[3], Math.Max(about[4], about[5])) * 2,
                     half = stays ? new Vector3().FromArray(about, 3) : null,
@@ -531,6 +536,42 @@ namespace PaidLeave.People
                 x.group.matrixWorldNeedsUpdate = true;
             }
             if (slide != null && t > slideAt + SLIDE) slide = null;
+            if (!Mayhem.On) return;
+            // Hands and feet bend out of them where they are now.
+            var flung = new List<Solid>();
+            var gone = new HashSet<(double, double)>();
+            foreach (var i in about)
+            {
+                var x = things[i];
+                gone.Add(x.level);
+                if (x.whole[3] <= 2) continue;
+                Between(7 + i * 7, t, _p, _q);
+                // Of a chair the seat and what is under it; its back is only a few slats.
+                var high = x.whole[3] < 7 ? Math.Min(0.2475, x.whole[1]) : x.whole[1];
+                _p.Add(_p2.Set(0, high - x.whole[1], 0).ApplyQuaternion(_q));
+                flung.Add(new Solid { x = _p.x, y = _p.y, z = _p.z, hx = x.whole[0], hy = high, hz = x.whole[2], turn = new Quaternion().Copy(_q) });
+            }
+            // A shoe lies across somebody's neck, not in it.
+            foreach (var (_, d) in bodies_)
+            {
+                var b = d.@out;
+                if (d.thrown == null || b == null) continue;
+                var hips = new Vector3(b[6], b[7], b[8]);
+                void Part(int from, int to, double wide)
+                {
+                    _p.Set(b[from * 3], b[from * 3 + 1], b[from * 3 + 2]);
+                    _p2.Set(b[to * 3], b[to * 3 + 1], b[to * 3 + 2]);
+                    var along = new Vector3().Copy(_p2).Sub(_p);
+                    var far = along.Length();
+                    if (far < 0.01) return;
+                    _p.Add(_p2).MultiplyScalar(0.5);
+                    flung.Add(new Solid { x = _p.x, y = _p.y, z = _p.z, hx = wide, hy = far / 2 + wide * 0.5, hz = wide, turn = new Quaternion().SetFromUnitVectors(new Vector3(0, 1, 0), along.Normalize()), whose = hips });
+                }
+                Part(0, 1, 0.19);
+                Part(1, 2, 0.14);
+                for (var k = 9; k < 15; k += 3) Part(k, k + 1, 0.085);
+            }
+            OffWalls.SetFlung(flung, gone);
         }
 
         static Driver Suspect(World w, int i) => i == 0 ? w.driver : At(w.extras, i - 1);
@@ -965,6 +1006,7 @@ namespace PaidLeave.People
                 var i = things.FindIndex(x => Math.Abs(x.home.x - b.center.x) < 0.01 && Math.Abs(x.home.z - b.center.z) < 0.01 && Math.Abs(x.home.y - b.center.y) < 0.5 && x.size > 0.4);
                 if (i < 0) continue;
                 things[i].off = true;
+                things[i].level = (b.center.x, b.center.z);
                 about.Add(i);
                 var e = w.events.FindLast(x => x.type == "coneHit" && x.dir != null && x.t > at - FRESH && x.pos is Vec3 p && p.x == b.center.x && p.z == b.center.z);
                 // Cars run into it themselves, and so does whoever flies into it. This is so that it is never left standing, and goes off to the

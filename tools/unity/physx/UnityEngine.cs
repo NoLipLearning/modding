@@ -359,14 +359,15 @@ namespace UnityEngine
         internal override Vector3 Size => new(radius, 0, 0);
         internal override Pose Local => new(center, Quaternion.identity);
     }
-    /// Along its y.
+    /// Along its y, or its z (`direction` 2).
     public sealed class CapsuleCollider : Collider
     {
         public Vector3 center;
         public float radius = 0.5f, height = 2;
+        public int direction = 1;
         internal override int Kind => 2;
         internal override Vector3 Size => new(radius, Math.Max(0.0001f, height / 2 - radius), 0);
-        internal override Pose Local => new(center, Quaternion.Euler(0, 0, 90));
+        internal override Pose Local => new(center, direction == 2 ? Quaternion.Euler(0, 90, 0) : Quaternion.Euler(0, 0, 90));
     }
     public sealed class MeshCollider : Collider
     {
