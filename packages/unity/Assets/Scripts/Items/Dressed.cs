@@ -84,7 +84,7 @@ namespace PaidLeave.Items
         }
 
         /// How far a spot is outside the trunk and the neck, standing straight: what worn things lie on.
-        BodyFit FitOf(string on)
+        public BodyFit FitOf(string on)
         {
             var leg = on == "thighL" ? "hipL" : on == "thighR" ? "hipR" : on == "shinL" ? "kneeL" : on == "shinR" ? "kneeR" : null;
             if (leg != null) return new BodyFit { depth = p => depth(leg, p) };
@@ -151,10 +151,11 @@ namespace PaidLeave.Items
         }
 
         /// Another look, or the same one on another body. `reshaped`: the body under it has another shape, so what lies on it is made again.
-        public void SetLook(Look next, bool withGlasses, bool reshaped)
+        /// `stayOff`: a hat that was knocked off stays where it lies.
+        public void SetLook(Look next, bool withGlasses, bool reshaped, bool stayOff = false)
         {
             (look, glasses, variant) = (next, withGlasses, Variant.For(next));
-            if (Key() != wearing || flying.Count != 0) Rewear();
+            if (stayOff ? Key() != wearing && flying.Count == 0 : Key() != wearing || flying.Count != 0) Rewear();
             FitTrunk();
             FitHead();
             if (reshaped) carry.Refit();
@@ -337,6 +338,8 @@ namespace PaidLeave.Items
         }
         /// They lie or fall: a bag just hangs.
         public void LetGo() { bag.t = -1; bag.carrier = null; }
+        /// Somebody else has already made room for the bag (`Poser`): how its carrier stands to it, for the way it swings. Null: nobody carries one.
+        public void CarriedBy(Vector3 forward, Vector3 away) => bag.carrier = forward == null ? null : new Carrier { forward = forward, away = away };
 
         /// Once a picture, after the pose. `busy`: the left hand has something else to do (they fall, or drive). `floor`: how high the ground is at x, z.
         /// Back: the left hand has hold of what the right one holds.

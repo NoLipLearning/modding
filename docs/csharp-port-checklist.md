@@ -105,6 +105,8 @@ Code in `Assets/Scripts/Front/`, comparison in [tools/unity/front](../tools/unit
 
 `packages/unity/Assets/Scripts/People/Poses`, off by default (`Poser.On`). The poser puts every joint where the old game does in 40 scenes: `tools/unity/people/compare.sh`. Not compared yet: weight, the tug over a gun, lifting, held things, car roofs, own-hand gestures, officers and the crowd, falls on Unity's physics. **Needs Unity check.**
 
+The whole person (`People/Person.cs`, made by `People/PeopleMaker.cs`, which is the `IPeople` that `Core/Views.cs` asks for) joins the poser, body, face, fingers, clothes and held things. Nothing makes one yet: whoever starts the game asks `Poser.On` first. Six people dressed, posed, shot, restyled and healed are the same as in the old game (138 checks): `tools/unity/people/whole/compare.sh`. Not compared there: how the living face moves, and the fingers' shapes. **Needs Unity check.**
+
 - [Old faults, for Eric to decide](csharp-old-faults-people.md)
 
 ### M1 · measurement tool
@@ -858,7 +860,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `homeKit.ts` | A7 | not started |  |
 | `houseKit.ts` | A7 | not started |  |
 | `humanDetail.ts` | A6 | not started |  |
-| `humanView.ts` | A6 | partly done | Falls.cs |
+| `humanView.ts` | A6 | partly done | `People/Person.cs`, `People/PeopleMaker.cs`, whole, not switched on |
 | `impactArt.ts` | A2 | not started |  |
 | `impactBounds.ts` | A2 | partly done | HitHost.cs boxes, connected. The exact hit remains. Needs Unity check |
 | `impacts.ts` | A2 | partly done | Flecks.cs handles debris. Hold shared host |
@@ -909,7 +911,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `railKit.ts` | A7 | not started |  |
 | `rain.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
 | `ramFx.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
-| `renderer.ts` | A11 | partly done | Stage.cs draws the scene |
+| `renderer.ts` | A11 | partly done | Core/ScreenUnity.cs draws a C# scene through the lens (`Stage.Show`); needs Unity check |
 | `roadworkView.ts` | A7 | not started |  |
 | `robberyKit.ts` | A7 | not started |  |
 | `roomDress.ts` | A7 | not started |  |
