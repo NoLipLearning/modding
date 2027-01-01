@@ -21,7 +21,7 @@ namespace PaidLeave
             public readonly double[] at = new double[16];
             public float[] color = new float[3];
         }
-        protected readonly List<Pool> pools = new();
+        public readonly List<Pool> pools = new();
 
         /// `depth`: the script's own list, one number a cell, kept for good.
         public int Make(int n, double cell, double drain, double film, object depth)

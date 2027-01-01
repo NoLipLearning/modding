@@ -408,14 +408,12 @@ namespace PaidLeave.People
 
         void ShotBody(SimEvent e, Hit flesh, IPerson h, bool particles)
         {
-            Vector3 p = flesh.p.At(), dir = V(e.dir), outOf = null;
-            if (flesh.part != null && flesh.local != null)
-            {
-                Joint joint;
-                (outOf, joint) = Wound(e, flesh, h, particles);
-                if (particles && spurts.Count < 6)
-                    spurts.Add(new Spurt { owner = h, joint = joint, local = h.Bones[joint].WorldToLocal(outOf.Clone()), dir = dir.Clone(), left = 2.6, next = 0.15, seed = Liquid.Hash32(e.t, 99) });
-            }
+            // (A very old recording doesn't say where on the body: nothing shows then, as in the browser.)
+            if (flesh.part == null || flesh.local == null) return;
+            Vector3 p = flesh.p.At(), dir = V(e.dir);
+            var (outOf, joint) = Wound(e, flesh, h, particles);
+            if (particles && spurts.Count < 6)
+                spurts.Add(new Spurt { owner = h, joint = joint, local = h.Bones[joint].WorldToLocal(outOf.Clone()), dir = dir.Clone(), left = 2.6, next = 0.15, seed = Liquid.Hash32(e.t, 99) });
             if (particles)
             {
                 // A burst out the back, which is most of what makes a hit feel like a hit, and a spit from the way in.

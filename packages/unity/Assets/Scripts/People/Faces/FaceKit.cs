@@ -431,8 +431,8 @@ namespace PaidLeave.People
     /// Faces by mood: a flat picture wrapped onto the skin of the sculpted head, so it stays crisp at any distance (faceKit.ts).
     public sealed class FaceKit
     {
-        /// What wounds have taken out of a face (`tornFace` in faceTorn.ts): the head's shape as it is now, and its slots. Nobody set it: nothing.
-        public static Func<BufferGeometry, float[], ITorn> TornFace;
+        /// What wounds have taken out of a face (`tornFace` in faceTorn.ts): the head's shape as it is now, and its slots.
+        public static Func<BufferGeometry, float[], ITorn> TornFace = FaceTorn.Of;
 
         static readonly Dictionary<string, PersonPaint> paints = new Dictionary<string, PersonPaint>();
         static bool Dark(int skin) => new Color(skin).GetHSL().l < 0.3;

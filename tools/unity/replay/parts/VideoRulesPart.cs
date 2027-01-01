@@ -23,7 +23,7 @@ class videoRules : IPart
         {
             ["call"] = new JObject
             {
-                ["title"] = call.title, ["intro"] = call.intro, ["caption"] = call.caption, ["tag"] = call.securityTag, ["targets"] = call.swarmTargets ?? JValue.CreateNull(),
+                ["title"] = call.title, ["intro"] = call.intro, ["caption"] = call.caption, ["tag"] = call.securityTag == null ? JValue.CreateNull() : new JValue(call.securityTag), ["targets"] = call.swarmTargets ?? JValue.CreateNull(),
                 ["props"] = new JArray(call.props.Select(p => new JArray(p.id, p.model, p.pos.x, p.pos.y, p.pos.z, p.rotY))),
                 ["doors"] = new JArray(call.doors.Select(d => new JArray(d.id, d.kind, d.hinge.x, d.hinge.y, d.hinge.z))),
             },

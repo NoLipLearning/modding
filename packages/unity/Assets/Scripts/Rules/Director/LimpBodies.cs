@@ -48,8 +48,8 @@ namespace PaidLeave.Sim
                     Js.Spread((f.extras ?? new List<SightRulesBody>()).ConvertAll<IListAll>(x4 => x4)),
                 }
             )) yield return each3;
-            foreach (var each5 in List("civ", f.civilians.ConvertAll<IListAll>(x6 => x6))) yield return each5;
-            foreach (var each7 in List("walker", f.walkers.ConvertAll<IListAll>(x8 => x8))) yield return each7;
+            foreach (var each5 in List("civ", f.civilians?.ConvertAll<IListAll>(x6 => x6))) yield return each5;
+            foreach (var each7 in List("walker", f.walkers?.ConvertAll<IListAll>(x8 => x8))) yield return each7;
             foreach (var each9 in List("medic", f.ems?.medics?.ConvertAll<IListAll>(x10 => x10))) yield return each9;
             foreach (var each11 in List("handler", new List<IListAll> { f.k9?.handler })) yield return each11;
             foreach (var m in f.fireCrew?.men ?? new List<FrameFireCrewMen>())

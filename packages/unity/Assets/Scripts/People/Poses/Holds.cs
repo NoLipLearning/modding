@@ -14,7 +14,7 @@ namespace PaidLeave.People
 
     /// Hands that have hold of somebody, worked out by something other than the drawing itself. For the eye only: the rules
     /// still say how far the cuffing is and how it ends. With nothing set, everything is drawn as ever.
-    /// A camera is the thing it is drawn from; a hand pose is whatever draws the officer's hands.
+    /// A camera is the thing it is drawn from.
     public static class Holds
     {
         public const int WALKER_ID = 1000;
@@ -26,9 +26,9 @@ namespace PaidLeave.People
         /// Officer `oi`'s own camera: down and in to where the hands work.
         public static Action<int, Object3D, TypesFrame> lens;
         /// His own two hands, or null: as before.
-        public static Func<int, Object3D, IReadOnlyList<object>> hands;
+        public static Func<int, Object3D, IReadOnlyList<HandPose>> hands;
         /// His own hands on somebody he is hauling out of a fight, or null.
-        public static Func<int, Object3D, IReadOnlyList<object>> haul;
+        public static Func<int, Object3D, IReadOnlyList<HandPose>> haul;
         /// Where officer `oi` stands meanwhile, seen by the others, and how much (0 to 1) of it is this.
         public static Func<int, TypesFrame, Hold?> at;
         /// He has just been posed: his arms.

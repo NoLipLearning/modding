@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PaidLeave.Animals;
 using PaidLeave.CarPaint;
 using PaidLeave.GameSound;
@@ -35,6 +36,8 @@ namespace PaidLeave.Core
     /// What the old game had Unity do in its place (`elsewhere`), for whoever puts the game together. Anything left out is done the browser's way.
     public sealed class ViewsLent
     {
+        /// Another level is going to be on show, before anything is built or moves in it.
+        public Action<Level> level;
         public IHaze haze;
         public IWreckGround wrecks;
         public IMuzzleFlame flame;
@@ -223,6 +226,10 @@ namespace PaidLeave.Core
             (this.maxAniso, this.people, this.mouths, this.lent, levelData) = (maxAniso, people, mouths, lent ?? new ViewsLent(), first);
             lent = this.lent;
             Falls = lent.falls;
+            // What the town leaves to others, before the first street is built: cars that stand about, and furniture that can be knocked over.
+            PaidLeave.CarPaint.Standing.Hook();
+            Falls?.Install();
+            this.lent.level?.Invoke(first);
             faces = new OtherFaces(mouths);
             scene.Add(ShadowWarmer());
             underfoot = new UnderfootView(scene);
@@ -297,6 +304,7 @@ namespace PaidLeave.Core
         {
             props.Apply(null, new List<SimEvent>(), 0);
             if (next == levelData) return;
+            lent.level?.Invoke(next);
             fireDept.SetLevel(next);
             mess.SetLevel(next);
             // A call that only parks cars and hangs lamps on the map already on show: keep the town and add just those.
@@ -534,6 +542,9 @@ namespace PaidLeave.Core
             foreach (var list in spare.Values) Drop(list);
             spare.Clear();
         }
+
+        /// These people turn up soon: their bodies are made beside the game.
+        public void SculptAhead(IReadOnlyList<ILook> looks) => people.SculptAhead(looks.Select(Dressed).ToList());
 
         public void ReadyForAnything()
         {
