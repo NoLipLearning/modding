@@ -54,6 +54,8 @@ namespace PaidLeave.Replay
         public int color;
         /// Where the nozzle is by now, while it runs. None: it stays where it was.
         public Func<V3> held;
+        /// Where whatever it was aimed at is by then, seen from that nozzle. None: it stays where it was.
+        public Func<V3, V3> onto;
         /// What comes out of the can: as the riot gear's big one, or the one on everybody's belt.
         public const int PEPPER = 0xe87a1c;
         public static Stream Spray(V3 nozzle, V3 eye, V3 to, bool hit, bool big, double floor, Func<V3> held) =>

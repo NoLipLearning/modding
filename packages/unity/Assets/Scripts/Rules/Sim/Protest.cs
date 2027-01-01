@@ -444,6 +444,18 @@ namespace PaidLeave.Sim
             if (o.ai != null) o.gear = new List<string>(GEAR);
         }
 
+        /// <summary>The first of them all here at once, for a film that begins in the middle of it.</summary>
+        public static void AtOnce(World world, int count)
+        {
+            var (h, p) = (world.horde, world.horde.protest);
+            var rng = RngRules.CreateRng(p.rng);
+            (p.phase, h.nextWaveAt) = ("march", world.t);
+            Waves(world, rng);
+            h.toSpawn = count - world.civilians.FindAll(c => c.suit != null && c.state != "gone").Count;
+            for (var i = 0; i < 300 && h.toSpawn > 0 && Free(world) is { } free; i++) Arrive(world, free, rng);
+            p.rng = rng.State();
+        }
+
         static void Waves(World world, Rng rng)
         {
             var h = world.horde;

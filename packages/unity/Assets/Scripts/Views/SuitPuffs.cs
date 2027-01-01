@@ -27,8 +27,8 @@ namespace PaidLeave.Views
             }
             switch (phase)
             {
-                // Out of the fan like a garden hose.
-                case "hurl": return new[] { One(0.62, 0.46, Math.PI, 1.5, 0.35, 0.75, 0.034, LUNCH), One(0.62, 0.46, Math.PI - 0.25, 1.1, 0.4, 0.55, 0.018, LUNCH), One(0.62, 0.46, Math.PI + 0.3, 1.2, 0.3, 0.5, 0.016, LUNCH) };
+                // Out of the fan like a fire hose, all the way to the road.
+                case "hurl": return new[] { One(0.74, 0.42, Math.PI, 1.7, 1.07, 1.3, 0.14, LUNCH), One(0.71, 0.42, Math.PI - 0.22, 1.25, 0.95, 1.1, 0.085, SOUP), One(0.76, 0.42, Math.PI + 0.26, 1.35, 0.95, 1.0, 0.075, LUNCH) };
                 case "rain": return new[] { One(0.5, 0.45, Math.PI, 0.5, 0.9, 0.28, 0.026, LUNCH) };
                 case "burst":
                 {

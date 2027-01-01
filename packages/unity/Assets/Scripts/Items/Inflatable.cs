@@ -660,6 +660,11 @@ namespace PaidLeave.Items
             public Mesh skin, glow, blades, lunch, pepper;
             /// Everything in and on the window, and the cloud in there.
             public Group glass, cloud;
+            /// The fan without its sticker, and all of the suit in one (`Sew`), on the trunk.
+            public Group works;
+            public Joined one;
+            public bool joined;
+            public int state;
             public int step = -1, sick = -1, wet = -1;
             /// So far off that the plain shapes do.
             public bool far;
@@ -669,13 +674,15 @@ namespace PaidLeave.Items
             public double t = double.NaN;
             /// The head of whoever is in it.
             public Object3D head;
+            /// How far that head was put back so as not to come out of the window.
+            public readonly Vector3 kept = new Vector3();
         }
         const string PIECE = "suit";
 
         static Group Made(string kind, string part, int state)
         {
             var g = new Group { name = "wear:suit:" + kind };
-            var p = new Piece { kind = kind, part = part, size = part == "trunk" ? SIZES[state] : 1, beat = state * 1.7 };
+            var p = new Piece { kind = kind, part = part, size = part == "trunk" ? SIZES[state] : 1, state = state, beat = state * 1.7 };
             g.userData[PIECE] = p;
             p.skin = new Mesh(Shape(kind, part, FULL), Vinyl(state)) { castShadow = true, receiveShadow = true };
             g.Add(p.skin);
@@ -711,18 +718,19 @@ namespace PaidLeave.Items
             lit ??= Style.ToonUnique(new ToonOpts { color = new Color(0xff5a1e), emissive = 0xff4a10, emissiveIntensity = 1.8, raw = true });
             var fan = new Group { name = "fan" };
             fan.rotation.y = Math.PI;
+            fan.Add(p.works = new Group { name = "works" });
             // A collar of cloth and the frame, the glow of whatever is in there, the blades and a guard over them: the same shapes for everybody.
             frame ??= One(new TorusGeometry(FAN_R + 0.022, 0.034, 8, 26).Scale(1, 1, 0.8), new TorusGeometry(FAN_R, 0.02, 8, 26).Translate(0, 0, 0.018));
             disc ??= new CircleGeometry(FAN_R, 22);
             blades ??= One(Blade(0), Blade(1), Blade(2), Blade(3));
             guard ??= One(new TorusGeometry(FAN_R * 0.5, 0.004, 5, 18).Translate(0, 0, 0.025), Bar(0), Bar(Math.PI / 3), Bar(-Math.PI / 3));
-            fan.Add(new Mesh(frame, black));
+            p.works.Add(new Mesh(frame, black));
             p.glow = new Mesh(disc, lit);
-            fan.Add(p.glow);
+            p.works.Add(p.glow);
             p.blades = new Mesh(blades, black);
             p.blades.position.z = 0.008;
-            fan.Add(p.blades);
-            fan.Add(new Mesh(guard, black));
+            p.works.Add(p.blades);
+            p.works.Add(new Mesh(guard, black));
             // The sticker that gives it away.
             var says = new Mesh(sticker ??= new PlaneGeometry(0.25, 0.066), TicketPlace.SignMat("AIR GOES IN HERE", "#1d1b22", "#f2d34a", 0.25, 0.066));
             says.castShadow = says.receiveShadow = false;
@@ -778,15 +786,21 @@ namespace PaidLeave.Items
         static void Patch(Piece p)
         {
             tape ??= Style.ToonUnique(new ToonOpts { color = new Color(0x9aa0a6), raw = true, smooth = true });
+            p.skin.Add(new Mesh(Strips(p.kind), tape) { castShadow = false, name = "tape" });
+        }
+        static readonly Dictionary<string, BufferGeometry> strips = new Dictionary<string, BufferGeometry>();
+        static BufferGeometry Strips(string kind)
+        {
+            if (strips.TryGetValue(kind, out var g)) return g;
             var s = new Shell();
-            var c = CUTS[p.kind];
+            var c = CUTS[kind];
             foreach (var way in new[] { -1, 1 })
             {
                 var path = new List<Vector3>();
                 for (var i = 0; i <= 8; i++) { var k = i / 4.0 - 1; path.Add(On(c, -0.25 + k * 0.075, 0.2 + way * k * 0.06, 0.004)); }
                 s.Rope(0xffffff, 0.024, 0.006, false, path);
             }
-            p.skin.Add(new Mesh(s.At(1), tape) { castShadow = false, name = "tape" });
+            return strips[kind] = s.At(1);
         }
         static BufferGeometry Blade(int i) => new BoxGeometry(0.035, FAN_R * 0.85, 0.004).Translate(0, FAN_R * 0.45, 0).RotateY(0.5).RotateZ(i * Math.PI / 2).ToNonIndexed();
 
@@ -877,6 +891,8 @@ namespace PaidLeave.Items
                 _head.Set(0, 0.17, 0.02);
                 p.head.LocalToWorld(_head);
                 g.parent.WorldToLocal(_head);
+                // (Where it would be. Else it would tip the suit back, and the suit would push it back further.)
+                _head.Sub(p.kept);
                 var give = 1 - 0.35 * soft;
                 (tipX, tipZ) = (Math.Max(-0.6, Math.Min(0.6, Math.Atan2(_head.z, _head.y) - 0.02)) * give, -Math.Max(-0.6, Math.Min(0.6, Math.Atan2(_head.x, _head.y))) * give);
             }
@@ -899,14 +915,70 @@ namespace PaidLeave.Items
             if (p.glass == null) return;
             var (c, air) = (CUTS[p.kind], (double)step / FULL);
             // The fan goes where the cloth goes, and so does the window.
-            p.blades.parent.position.Copy(Trunk(new Vector3(0, FanY(p.kind), -BackOf(c)), air));
+            p.works.parent.position.Copy(Trunk(new Vector3(0, FanY(p.kind), -BackOf(c)), air));
             p.glow.visible = step > 1;
             double y = c.ring ? RING_Y : FACE_UP, z = GlassZ(c);
             Vector3 mid = Trunk(new Vector3(0, y, z), air), up = Trunk(new Vector3(0, y + WY, z - 0.02), air), low = Trunk(new Vector3(0, y - WY, z), air), side = Trunk(new Vector3(WX, y, z - 0.06), air);
             p.glass.position.Set(0, (up.y + low.y) / 2, mid.z);
             p.glass.rotation.x = -Math.Atan2(low.z - up.z, up.y - low.y) * 0.8;
             p.glass.scale.Set(side.x / WX, (up.y - low.y) / (WY * 2), 1);
-            foreach (var tape in p.skin.children) tape.visible = step > FULL * 0.9 && step <= FULL;
+            foreach (var tape in p.skin.children) tape.visible = Taped(step);
+        }
+
+        /// The corners of a shape that stick out furthest, every way: enough to know what it goes through.
+        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<BufferGeometry, float[]> tips = new System.Runtime.CompilerServices.ConditionalWeakTable<BufferGeometry, float[]>();
+        static float[] Tips(BufferGeometry g)
+        {
+            var (p, found) = (g.attributes.position.array, new List<int>());
+            for (var way = 0; way < 27; way++)
+            {
+                int dx = way % 3 - 1, dy = way / 3 % 3 - 1, dz = way / 9 - 1, best = 0;
+                var most = float.NegativeInfinity;
+                for (var i = 0; i + 2 < p.Length; i += 3) { var far = p[i] * dx + p[i + 1] * dy + p[i + 2] * dz; if (far > most) (most, best) = (far, i); }
+                if (way != 13 && p.Length > 2 && !found.Contains(best)) found.Add(best);
+            }
+            var all = new float[found.Count * 3];
+            for (var i = 0; i < found.Count; i++) Array.Copy(p, found[i], all, i * 3, 3);
+            return all;
+        }
+        static readonly Matrix4 back = new Matrix4(), there = new Matrix4();
+        /// Whoever coughs or looks down inside a suit has their face against the window, and not through it: the head goes back as far as it takes.
+        public static void KeepIn(Carry carry, Object3D neck, double high)
+        {
+            neck.position.Set(0, high, 0);
+            Piece trunk = null;
+            foreach (var g in carry.Worn) if (g.userData.TryGetValue(PIECE, out var o) && o is Piece { glass: { } } p) trunk = p;
+            if (trunk == null) return;
+            trunk.kept.Set(0, 0, 0);
+            trunk.glass.UpdateWorldMatrix(true, false);
+            neck.UpdateWorldMatrix(false, true);
+            back.Copy(trunk.glass.matrixWorld).Invert();
+            var most = 0.0;
+            void Of(Object3D o)
+            {
+                if (!o.visible) return;
+                if (o is Mesh { geometry: { } g } m && g.attributes.position != null)
+                {
+                    var e = there.MultiplyMatrices(back, m.matrixWorld).elements;
+                    var t = tips.GetValue(g, Tips);
+                    for (var i = 0; i < t.Length; i += 3)
+                    {
+                        double x = e[0] * t[i] + e[4] * t[i + 1] + e[8] * t[i + 2] + e[12], y = e[1] * t[i] + e[5] * t[i + 1] + e[9] * t[i + 2] + e[13];
+                        // (Above and beside the window as well: what lies between two of these corners is in it.)
+                        if (Math.Abs(x) > WX * 1.5 || Math.Abs(y) > WY * 1.5) continue;
+                        most = Math.Max(most, e[2] * t[i] + e[6] * t[i + 1] + e[10] * t[i + 2] + e[14] - Glass(Math.Max(-WX, Math.Min(WX, x)), Math.Max(-WY, Math.Min(WY, y))) + 0.03);
+                    }
+                }
+                foreach (var k in o.children) Of(k);
+            }
+            Of(neck);
+            if (most <= 0) return;
+            // Straight back from the window, in the words of what the neck hangs on.
+            var w = trunk.glass.matrixWorld.elements;
+            var way = new Vector3(w[8], w[9], w[10]).MultiplyScalar(-Math.Min(0.45, most));
+            var up = new Vector3().Copy(neck.GetWorldPosition(new Vector3())).Add(way);
+            neck.position.Copy(neck.parent.WorldToLocal(up));
+            trunk.kept.Copy(neck.position).Sub(new Vector3(0, high, 0));
         }
 
         /// How much air is in somebody's suit (0 limp, 1 as it should be, 1.7 about to go), how thick the pepper in it is (0..1), how far their lunch has got
@@ -914,10 +986,12 @@ namespace PaidLeave.Items
         public static void Show(Carry carry, double air, double haze, double sick = 0, double wet = 0, bool plain = false)
         {
             var step = (int)Math.Round(Math.Max(0, Math.Min((double)MOST / FULL, air)) * FULL);
+            Piece trunk = null;
             foreach (var g in carry.Worn)
             {
                 if (!g.userData.TryGetValue(PIECE, out var o)) continue;
                 var p = (Piece)o;
+                if (p.part == "trunk") trunk = p;
                 if (plain != p.far) { Plain(p, plain); p.step = -1; }
                 if (p.step != step) Fit(p, step);
                 if (p.glass == null) continue;
@@ -935,6 +1009,9 @@ namespace PaidLeave.Items
                 if (p.cloud.visible && p.cloud.children.Count == 0) Smoke(p);
                 for (var i = 0; i < p.cloud.children.Count; i++) ((Mesh)p.cloud.children[i]).material.opacity = Math.Min(0.62, Math.Max(0, haze * 1.25 - i * 0.07));
             }
+            if (trunk == null) return;
+            if (!trunk.joined) { trunk.joined = true; trunk.one = Join(carry); }
+            if (trunk.one != null) Sew(trunk.one);
         }
     }
 }

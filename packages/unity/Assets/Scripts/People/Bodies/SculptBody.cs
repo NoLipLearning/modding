@@ -762,11 +762,17 @@ namespace PaidLeave.People
             }
         }
 
-        bool covered;
+        bool covered, sleeved;
         /// Inside something closed from the neck to the wrists and the shoes: nobody sees what is under it, so it isn't drawn.
-        public void Cover(bool on)
+        /// `far`: from there nobody sees into the sleeves either.
+        public void Cover(bool on, bool far = false)
         {
             if (on == covered && !on) return;
+            if (on && far != sleeved || !on && sleeved)
+            {
+                sleeved = on && far;
+                foreach (var i in new[] { Place.ElbowL, Place.ElbowR }) if (parts[(int)i] is { } p) p.mesh.visible = !sleeved;
+            }
             covered = on;
             for (var i = 0; i < parts.Length; i++)
                 if (parts[i] is { } p && (Place)i is not (Place.Neck or Place.HandL or Place.HandR or Place.ElbowL or Place.ElbowR)) p.mesh.visible = !on;

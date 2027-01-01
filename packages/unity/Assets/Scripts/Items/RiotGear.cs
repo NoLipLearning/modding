@@ -57,6 +57,8 @@ namespace PaidLeave.Items
             k.Add(shell, new CylinderGeometry(0.172, 0.166, 0.07, 28, 1, true, H * 0.72, Math.PI * 2 - H * 1.44).Scale(1, 1, 1.08), (0, 0.198, -0.008), (0, Math.PI - H * 2, 0));
             // The flap over the neck, and the ear cups.
             k.Add(Paint(PAD), new CylinderGeometry(0.158, 0.184, 0.11, 24, 1, true, H * 0.86, Math.PI * 2 - H * 1.72).Scale(1, 1, 1.05), (0, 0.13, -0.022), (0, Math.PI - H * 2, 0));
+            // Below it a soft curtain down the nape: looking down lifts the flap, and there is still no bare neck.
+            k.Add(Toon(PAD, new ToonOpts { side = Side.Double }), new CylinderGeometry(0.15, 0.126, 0.1, 20, 1, true, H * 0.92, Math.PI * 2 - H * 1.84), (0, 0.045, -0.018), (0, Math.PI - H * 2, 0));
             foreach (var s in new[] { -1, 1 })
             {
                 k.Add(Paint(PAD), new CylinderGeometry(0.052, 0.058, 0.035, 14), (s * 0.166, 0.17, 0.0), (0, 0, H));

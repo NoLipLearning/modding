@@ -121,6 +121,43 @@ static partial class Program
                 }
             }
         }
+        // How far anything of a face is in front of the window of their suit (m), and who was there before the first picture and came from nowhere after it.
+        double through = -1;
+        var parts = new Dictionary<string, double>();
+        string whose = "";
+        void Noses()
+        {
+            for (var i = 0; i < w.civilians.Count && i < views.civilians.Count; i++)
+            {
+                var c = w.civilians[i];
+                if (c.suit == null || c.state == "gone") continue;
+                var person = (PaidLeave.People.Person)views.civilians[i];
+                Object3D pane = null;
+                person.Bones.root.Traverse(o => { if (o.name == "window" && o.parent?.visible == true) pane = o; });
+                if (pane == null) continue;
+                pane.UpdateWorldMatrix(true, false);
+                var back = new Matrix4().Copy(pane.matrixWorld).Invert();
+                person.Bones.neck.UpdateWorldMatrix(true, true);
+                void Of(Object3D o)
+                {
+                    if (!o.visible || o == pane || o.name == "window") return;
+                    if (o is Mesh { geometry: { } g } m && !(m is SkinnedMesh) && g.attributes.position is { } at)
+                    {
+                        var to = new Matrix4().MultiplyMatrices(back, m.matrixWorld);
+                        for (var k = 0; k < at.count; k += 2)
+                        {
+                            var p = new Vector3(at.GetX(k), at.GetY(k), at.GetZ(k)).ApplyMatrix4(to);
+                            if (p.x * p.x / 0.0625 + p.y * p.y / 0.1 > 1) continue;
+                            var over = p.z + 0.95 * p.x * p.x + 0.15 * p.y * p.y;
+                            if (Environment.GetEnvironmentVariable("NOSES") == "1") { var key = $"{at.count} {o.name} under {o.parent?.name}, air {(w.civilians[i].suit.act)} {c.suit.kind}"; if (!parts.TryGetValue(key, out var q) || q < over) parts[key] = over; }
+                            if (over > through) (through, whose) = (over, $"neck {person.Bones.neck.rotation.x:0.00} {person.Bones.neck.rotation.y:0.00} air {c.suit.air:0.0} dose {c.suit.dose:0.0} {c.suit.kind} at {w.t:0.0} s, {c.suit.act}, {(string.IsNullOrEmpty(o.name) ? "a part" : o.name)}");
+                        }
+                    }
+                    foreach (var k in o.children) Of(k);
+                }
+                Of(person.Bones.neck);
+            }
+        }
         // `EVERY=5` in front: a picture of every fifth one, to look at how something moves.
         var every = int.Parse(Environment.GetEnvironmentVariable("EVERY") ?? "30");
         for (var n = 0; n < 60 * seconds && !w.mission.ended; n++)
@@ -132,6 +169,7 @@ static partial class Program
             took.Add(s.Elapsed.TotalMilliseconds);
             sound.Settle();
             if (above && n % 6 == 0) Feet();
+            if (n % 6 == 0) Noses();
             for (; seen < w.events.Count; seen++)
             {
                 var e = w.events[seen];
@@ -166,6 +204,11 @@ static partial class Program
         if (above) Console.WriteLine($"feet: {slid / gone:0.00} m of sliding for each metre walked ({gone:0} m); hands inside another suit {100 * inside / hands:0.0}% of the time; longest {string.Join(", ", worst.OrderBy(k => -k.Value).Take(6).Select(k => $"{k.Key} {k.Value:0.0} s"))}");
         var late = took.Skip(200).OrderBy(x => x).ToList();
         Console.WriteLine($"a picture {late.Average():0.0} ms of C#, slowest 1 in 100 {late[late.Count * 99 / 100]:0.0}; {string.Join(" ", had.Select(k => k.Key + " " + k.Value))}");
+        Console.WriteLine($"the nearest any face came to the window of its suit: {-through * 100:0.0} cm ({whose})");
+        foreach (var (k, v) in parts.OrderBy(k => -k.Value).Take(40)) Console.WriteLine($"{v * 100,7:0.0} {k}");
+        if (through > -0.012) wrong.Add($"a face comes through the window: {whose}");
+        // (The mess film begins in the middle of it: whoever comes later pops up in plain view.)
+        if (mess && w.events.Any(e => e.type == "hordeSpawn" && e.t > 0)) wrong.Add("somebody appeared after the film began");
         foreach (var e in wrong.Take(5)) Console.WriteLine("BAD " + e);
         return wrong.Count;
     }

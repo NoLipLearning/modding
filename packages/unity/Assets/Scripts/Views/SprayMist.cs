@@ -180,7 +180,7 @@ namespace PaidLeave.Views
                 if ((r.left -= dt) <= 0) { runs.RemoveAt(i); continue; }
                 var now = r.s.held();
                 // On somebody it stays on them; into the air it goes along with the hand.
-                other.Aim(r.which, now, r.s.hit ? r.s.to : r.s.to + (now - r.s.nozzle), r.s.hit);
+                other.Aim(r.which, now, r.s.onto != null ? r.s.onto(now) : r.s.hit ? r.s.to : r.s.to + (now - r.s.nozzle), r.s.hit);
             }
         }
 

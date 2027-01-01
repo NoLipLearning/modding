@@ -28,6 +28,10 @@ namespace PaidLeave.Core
         {
             var film = new MessFilm();
             play.NoRadio = true;
+            // Everybody is there before the first picture: nobody appears out of nothing.
+            film.Set(play.World);
+            Protest.AtOnce(play.World, CAST.Length);
+            film.Cast(play.World);
             play.TestInput = i =>
             {
                 var b = film.Step(play.World);
@@ -64,35 +68,40 @@ namespace PaidLeave.Core
             };
         }
 
+        /// The officer, dressed already.
+        void Set(World w)
+        {
+            var o = w.officer;
+            (from, yaw) = (new XZ { x = o.pos.x, z = o.pos.z }, o.yaw);
+            ahead = new XZ { x = -Math.Sin(yaw), z = -Math.Cos(yaw) };
+            (o.gear, o.weapon) = (new List<string>(Protest.GEAR), 3);
+        }
+        /// And everybody in their place.
+        void Cast(World w)
+        {
+            foreach (var c in w.civilians)
+            {
+                if (c.suit == null || c.state == "gone" || ids.Count >= CAST.Length) continue;
+                var (n, who) = (ids.Count, CAST[ids.Count]);
+                double x = from.x + ahead.x * who.far + ahead.z * who.left, z = from.z + ahead.z * who.far - ahead.x * who.left;
+                (c.pos, c.yaw) = (new Vec3 { x = x, y = SharedTerrain.HeightAt(w.level, x, z), z = z }, Face(n));
+                (c.suit.kind, c.suit.role, c.suit.coming, c.path) = (who.kind, "march", false, null);
+                if (n is 0 or 3 or 5) c.suit.sign = null;
+                ids.Add(c.id);
+            }
+        }
+        double Face(int n) => Math.Atan2(-ahead.x, -ahead.z) + CAST[n].turn;
+
         /// Before each step: sets the scene and says what the player does.
         public PlayerInput Step(World w)
         {
             var (o, h, t) = (w.officer, w.horde, w.t);
-            if (from == null)
-            {
-                (from, yaw, h.nextWaveAt) = (new XZ { x = o.pos.x, z = o.pos.z }, o.yaw, t);
-                ahead = new XZ { x = -Math.Sin(yaw), z = -Math.Cos(yaw) };
-                (o.gear, h.protest.phase, o.weapon) = (new List<string>(Protest.GEAR), "march", 3);
-            }
             var i = new PlayerInput { move = new XZ(), yaw = yaw, pitch = pitch };
             if (w.tick == tick) return i;
             tick = w.tick;
             o.pepper = 60;
             h.protest.broke = -1;
             if (h.wave == 1) h.nextWaveAt = -1;
-            if (h.wave == 1 && ids.Count == 0 && h.toSpawn > 0 && h.toSpawn < CAST.Length) h.toSpawn = CAST.Length;
-            // All of them at once: it has begun already.
-            XZ Spot(int n) => new XZ { x = from.x + ahead.x * CAST[n].far + ahead.z * CAST[n].left, z = from.z + ahead.z * CAST[n].far - ahead.x * CAST[n].left };
-            double Face(int n) => Math.Atan2(-ahead.x, -ahead.z) + CAST[n].turn;
-            foreach (var c in w.civilians)
-            {
-                if (c.suit == null || c.state == "gone" || ids.Contains(c.id) || ids.Count >= CAST.Length) continue;
-                var n = ids.Count;
-                (c.pos, c.yaw) = (new Vec3 { x = Spot(n).x, y = c.pos.y, z = Spot(n).z }, Face(n));
-                (c.suit.kind, c.suit.role, c.suit.coming) = (CAST[n].kind, "march", false);
-                if (n is 0 or 3 or 5) c.suit.sign = null;
-                ids.Add(c.id);
-            }
             Civilian Who(int n) => n < ids.Count ? w.civilians.Find(c => c.id == ids[n]) : null;
             // Each stands and waits for their turn; whoever had it does as they like.
             void Waits(int n, double until)
@@ -101,7 +110,7 @@ namespace PaidLeave.Core
                 if (c?.suit == null || c.suit.act != "walk" || t >= until) return;
                 (c.suit.to, c.suit.until, c.suit.sickAt, c.yaw) = (null, t + 1, -1, Face(n));
             }
-            for (var n = 0; n < CAST.Length; n++) Waits(n, n == 0 ? BALL : n == 1 ? SLIP : n == 3 ? FAN + 5 : n is 5 or 6 ? LUNCH + 1.2 : n == 2 ? TIGHT : BALL + 2);
+            for (var n = 0; n < CAST.Length; n++) Waits(n, n == 0 ? BALL : n == 1 ? SLIP : n == 3 ? FAN + 5 : n is 5 or 6 ? LUNCH + 2.4 : n == 2 ? TIGHT : BALL + 2);
             bool Once(string what, double at) => t >= at && done.Add(what);
             Suit S(int n) => Who(n)?.suit;
             if (Once("gone", FAN + 1) && S(1) is { act: "walk" } gone) (gone.act, gone.at, gone.way, gone.left) = ("leave", t, "waddle", t);

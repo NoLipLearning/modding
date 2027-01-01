@@ -84,7 +84,12 @@ namespace PaidLeave
                 j.n = (nozzle - to) / far;
                 j.to = to + j.n * MathF.Min(body, far * 0.6f);
             }
-            else if (StoppedFar(nozzle, to, out var hit, out var n)) (j.to, j.n, j.ends) = (hit, n, 2);
+            else
+            {
+                if (StoppedFar(nozzle, to, out var hit, out var n)) (j.to, j.n, j.ends) = (hit, n, 2);
+                // Aimed at the road it ends on the road. (The ground is none of the boxes.)
+                if (j.to.Y < j.floor && nozzle.Y > j.floor + 0.05f) (j.to, j.n, j.ends) = (Vector3.Lerp(nozzle, j.to, (nozzle.Y - j.floor) / (nozzle.Y - j.to.Y)), Vector3.UnitY, 2);
+            }
         }
 
         void Squirted(float dt)
