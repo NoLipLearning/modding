@@ -149,7 +149,8 @@ namespace PaidLeave
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("mic", ear);
             if (!args.Contains("--old-microFX")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("microFX", new SmallEffects());
             if (!args.Contains("--old-cameras")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("replayCamera", new ReplayHost());
-            sound = SoundUnity.On(eye.gameObject, js, filming);
+            sound = SoundUnity.On(eye.gameObject, filming);
+            ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("sound", sound.Card);
             // The sounds in C#: all of them, or only the town's own noises. The old switch always wins.
             var everySound = args.Contains("--native-sound") && !args.Contains("--old-sound");
             NativeSound nativeSound = null;

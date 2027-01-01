@@ -24,7 +24,7 @@ namespace PaidLeave.Replay
         public IVideoScreen Screen;
         /// The sounds, and what the player said into the microphone.
         public Engine Sound;
-        public Calls Calls;
+        public Turns Turns;
         public Talk.VoiceStore Own;
         public VoiceTone Voices;
         /// What makes films of the screen and clips, and who waits for which.
@@ -55,7 +55,7 @@ namespace PaidLeave.Replay
             var rules = new VideoRules(n.Book);
             Page = new VideoPage(n.Films, new VideoBar(), n.Screens, n.Keep, n.Heard);
             Scene = new VideoScene(n.Views, n.Gore, n.Chest, n.Book, n.Voices, n.Screen, Page, n.Wires != null, n.Mist != null);
-            Sound = new VideoSound(n.Sound, n.Calls, n.Own, () => Under(Scene.OnShow), () => Page.Making);
+            Sound = new VideoSound(n.Sound, n.Turns, n.Own, () => Under(Scene.OnShow), () => Page.Making);
             var tools = new ChestReplay(n.Chest, Scene, Sound, n.Wires, n.Mist);
             Player = new VideoPlayer(rules, Scene, Sound, Page, Scene, tools,
                 p => new ReplayVoices(Sound, l => p.Place(l.e, l.voice), p.Skips), new HeardLines(n.Memory));
