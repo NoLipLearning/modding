@@ -628,7 +628,7 @@ kbd {
 #videoUi .time {
   font-family: var(--mono);
   font-size: 18px;
-  color: var(--muted);
+  color: var(--fg);
   font-variant-numeric: tabular-nums;
   min-width: 90px;
 }

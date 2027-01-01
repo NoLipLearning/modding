@@ -64,10 +64,17 @@ namespace PaidLeave.Sim
         /// </summary>
         public static string CallTime(CallTimeIncident incident, ISceneCastIncCivilians level)
         {
-            if (incident.env != null || !DRAWN_BY_CALL.Contains(level.id) || RunsAt(incident.when, "night"))
-                return null;
-            return incident.when.At(0);
+            if (OwnSky(incident.env, incident.clock) || !DRAWN_BY_CALL.Contains(level.id)) return null;
+            if (incident.env != null) return incident.when?.At(0) ?? "day";
+            return RunsAt(incident.when, "night") ? null : incident.when.At(0);
         }
+
+        /// <summary>
+        /// Whether the sky written in a call is the one it is played under: only for dawn, which the town has no sky for.
+        /// (Calls built on another one got its dull morning along with the rest, at half past eleven.)
+        /// </summary>
+        public static bool OwnSky(LevelEnv env, string clock) =>
+            env != null && int.TryParse((clock ?? "").Split(':')[0], out var h) && h >= 4 && h < 8;
 
         /// <summary>The shift card's one-liner for a day or swing shift (the graveyard needs no introduction).</summary>
         public static readonly Table<string> SHIFT_TAGLINES = new Table<string> {

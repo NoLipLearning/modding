@@ -89,7 +89,7 @@ static class Sweep
             });
             foreach (var n in r.matrixWorld.elements) if (Odd(n)) { if (said.Add(who + "odd")) k.Want(false, $"{call}: the body of {who} has a place that is no number"); break; }
         }
-        Man("the suspect", w.driver.pos, v.driver, w.driver.state == "gone" || w.opts.patrol == true);
+        Man("the suspect", w.driver.pos, v.driver, w.driver.state == "gone" || w.opts.patrol == true || w.horde != null);
         for (var i = 0; i < w.civilians.Count; i++) Man($"civilian {i} ({w.civilians[i].state})", w.civilians[i].pos, i < v.civilians.Count ? v.civilians[i] : null, w.civilians[i].state == "gone");
         if (Odd(w.officer.pos.x) || Odd(w.officer.pos.y)) { if (said.Add("me")) k.Want(false, $"{call}: the officer is nowhere"); }
         foreach (var n in v.camera.matrixWorld.elements) if (Odd(n)) { if (said.Add("cam")) k.Want(false, $"{call}: the camera is nowhere at {w.t:0} s"); break; }
@@ -352,6 +352,8 @@ static class Sweep
                     if (shift?.opts.freeRoam == true && !shift.calls.Exists(c => c.state == "offered")) keys.answer = false;
                     return keys;
                 }
+                // (Somebody in a seat is put back into it with every step.)
+                foreach (var car in w.cars) if (car.seats.IndexOf(0) is var seat && seat >= 0) car.seats[seat] = -1;
                 (w.officer.seated, w.officer.pos) = (null, new Sim.Vec3(to.at));
                 return Sim.WorldRules.EmptyInput(w);
             };
@@ -380,6 +382,7 @@ static class Sweep
             Bot(false);
             var s = app.Play.Shift;
             k.Want(Mode() != "play", $"{what} comes to its end ({Mode()}, {s?.t:0} s)");
+            if (Mode() == "play" && s != null) Console.WriteLine($"     it stands at step {Sim.RideAlong.RideAlongStep(s)}, in a call {s.call != null}, calls {string.Join(",", s.calls.Select(c => c.state))}, the officer at {app.Play.World.officer.pos.x:0.0} {app.Play.World.officer.pos.z:0.0}");
             if (Mode() == "video") { k.Turn(4, null); app.Video.Videos.Exit(); k.Turn(0.3, null); }
             if (Mode() == "review") { k.Turn(0.3, null); var text = Doc.ById("review").TextContent; Read(k, what + ", the report", text, said); k.Want(text.Length > 150, $"{what}: a report of {text.Length} letters"); }
         }

@@ -121,11 +121,10 @@ namespace PaidLeave.Front
             // Cuffed is not checked: pat him down, then call Code 4.
             var cuffed = w.State == "cuffed";
             if (cuffed && !w.Searched && w.Near < 3 && !w.Watching) all.Add("search");
-            if (w.CanClear && (cuffed ? w.Searched : w.T > 20) && w.T > 8) all.Add("codeFour");
             if (!w.Light && IsDark(w) && w.T > 3) all.Add("light");
             // Nobody chats with the dead, unless somebody else is standing there.
             if ((w.Hp > 0 || w.Bystander) && w.InView && w.Near < 12 && !w.Watching) all.Add("talk");
-            if (!notesOpen && w.Noted) all.Add("notes");
+            // Not "Code 4" and not the notebook: both stand on the screen already, with their keys, whenever they are of use.
             return all;
         }
 

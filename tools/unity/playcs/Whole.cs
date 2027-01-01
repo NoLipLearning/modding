@@ -72,6 +72,7 @@ static partial class Program
         byte[] Missed(string f) { lock (missing) missing.Add(f); return null; }
         var sheet = new MenuSheet(_ => { }, () => "") { File = f => File.Exists(Path.Combine(site, f)) ? File.ReadAllBytes(Path.Combine(site, f)) : Missed("picture " + f), Downloads = made };
         Pen.Wide = sheet.Wide;
+        PaidLeave.Three.Pen.Wide = sheet.Wide;
         Pen.Forget();
         var to = new PageSheet(sheet);
         (Doc.Host, Painting.Host) = (to, to);

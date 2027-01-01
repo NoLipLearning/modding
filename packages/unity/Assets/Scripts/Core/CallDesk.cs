@@ -127,7 +127,7 @@ namespace PaidLeave.Core
             return (incident, level);
         }
         static string CallTime(Sim.IIncident incident, Sim.Level level) =>
-            Sim.SharedTimeOfDay.CallTime(new Sim.CallTimeIncident { when = incident.when, env = incident.env }, new PlaceName { id = level.id });
+            Sim.SharedTimeOfDay.CallTime(new Sim.CallTimeIncident { when = incident.when, env = incident.env, clock = incident.clock }, new PlaceName { id = level.id });
         /// All of a level that `CallTime` reads.
         sealed class PlaceName : Sim.ISceneCastIncCivilians
         {

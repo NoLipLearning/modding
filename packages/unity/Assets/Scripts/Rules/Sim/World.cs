@@ -186,7 +186,7 @@ namespace PaidLeave.Sim
             // The site's own cars, lamps and rooms join the shared map for this call.
             var onSite = SharedLevel.SiteLevel(level, site);
             // A story mission can bring its own sky (a daytime call on the night map).
-            var lv = incident.env != null
+            var lv = SharedTimeOfDay.OwnSky(incident.env, incident.clock)
             && opts.patrol != true
             && opts.inShift != true
                 ? new Level(onSite) { env = incident.env }

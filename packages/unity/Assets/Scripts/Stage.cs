@@ -62,6 +62,7 @@ namespace PaidLeave
         {
             (this.engine, this.paint) = (engine, paint);
             Sheet.Font(Resources.Load<TextAsset>("letters").bytes);
+            Three.Pen.Wide = (font, words) => Letters.Read(font).Shape(words, out _);
             // Without a script engine everything is drawn from C# (`Show` in Core/StageUnity.cs).
             if (engine == null) return;
             engine.AddHostObject("host", this);

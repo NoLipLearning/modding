@@ -4528,6 +4528,7 @@ namespace PaidLeave.Sim
             if (o == null) return;
             when = o.when;
             env = o.env;
+            clock = o.clock;
         }
         public object Copy() => new CallTimeIncident(this);
     }
