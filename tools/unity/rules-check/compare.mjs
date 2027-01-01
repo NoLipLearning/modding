@@ -4,6 +4,7 @@
 //   node tools/unity/rules-check/compare.mjs shift/neighborhood:4     a whole patrol shift
 //   node tools/unity/rules-check/compare.mjs horde/bar-fight:3        a horde round
 //   node tools/unity/rules-check/compare.mjs bar-fight:3 --speed      how long a tick takes in both
+//   node tools/unity/rules-check/compare.mjs all --seeds 7 --lines    also which voice lines are read in ahead (Core/NextLines.cs)
 //   node tools/unity/rules-check/compare.mjs catalog                  every level and call as read from content/
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -24,12 +25,14 @@ const seeds = opt('--seeds', '1,2,3').split(',').map(Number);
 const officers = +opt('--officers', 1);
 const time = opt('--time');
 const speed = args.includes('--speed') && !!args.splice(args.indexOf('--speed'), 1);
+const lines = args.includes('--lines') && !!args.splice(args.indexOf('--lines'), 1);
 const lanes = +opt('--lanes', os.cpus().length);
 
 fs.mkdirSync(`${tmp}/build`, { recursive: true });
 const old = `${tmp}/old.mjs`;
 await build({ entryPoints: [`${here}/old.ts`], bundle: true, format: 'esm', platform: 'node', outfile: old, logLevel: 'error', loader: { '.json': 'json' }, tsconfig: `${src}/tsconfig.base.json`,
-  alias: Object.fromEntries(['shared', 'sim', 'director'].map((p) => [`@ci/${p}`, `${src}/packages/${p}/src/index.ts`])) });
+  alias: Object.fromEntries(['shared', 'sim', 'director'].map((p) => [`@ci/${p}`, `${src}/packages/${p}/src/index.ts`])),
+  plugins: [{ name: 'asked', setup: (b) => b.onResolve({ filter: /^\.\/clips$/ }, () => ({ path: `${here}/asked.ts` })) }] });
 fs.copyFileSync(`${here}/Check.csproj`, `${tmp}/build/Check.csproj`);
 fs.mkdirSync(`${tmp}/build/rules`, { recursive: true });
 fs.copyFileSync(`${here}/Rules.csproj`, `${tmp}/build/rules/Rules.csproj`);
@@ -89,7 +92,7 @@ if (args[0] === 'catalog') {
   const jobs = args.map((a) => {
     const [name, seed] = a.split(':');
     const [, kind = 'call', id] = name.match(/^(?:(shift|horde)\/)?(.*)$/);
-    return { kind, id, seed: +(seed ?? 1), ticks, officers, ...(time ? { time } : {}), out: a.replace(/[/:]/g, '.') };
+    return { kind, id, seed: +(seed ?? 1), ticks, officers, lines, ...(time ? { time } : {}), out: a.replace(/[/:]/g, '.') };
   });
   if (speed) {
     // One at a time, each one after a warm-up of its own.
