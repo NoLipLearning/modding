@@ -39,9 +39,14 @@ namespace PaidLeave.CarPaint
             public double hinge, open, rate, rest;
             public V at, v, w;
             public Q turn;
-            /// How long it has been still, and how long it has lain on something.
-            public double quiet, tired;
+            /// How long it has been still, how long it has lain on something, and how long up on a car (little hops and all).
+            public double quiet, tired, perched;
             public bool still;
+            /// Since when it lies down for good (s, 0: not yet), how fast it tips over, its own metal, and what lies near it on the road.
+            public double lays;
+            public float tips;
+            public List<V> metal;
+            public List<(Object3D thing, V mid, V half)> near;
         }
         sealed class Wreck
         {
@@ -207,7 +212,7 @@ namespace PaidLeave.CarPaint
         void Flies(Wreck w, Part p, float wind)
         {
             var (_, at, turn) = Sits(w, p);
-            (p.state, p.at, p.turn, p.still, p.quiet, p.tired) = (2, at, turn, false, 0, 0);
+            (p.state, p.at, p.turn, p.still, p.quiet, p.tired, p.perched, p.lays) = (2, at, turn, false, 0, 0, 0, 0);
             V left = Turned(V.UnitX, w.turn), ahead = Turned(V.UnitZ, w.turn);
             // What sat on the car goes on as the car went before the hit.
             var went = w.before.LengthSquared() > w.v.LengthSquared() ? w.before : w.v;
@@ -259,7 +264,7 @@ namespace PaidLeave.CarPaint
                     if (p.still)
                     {
                         if (!Woken(p)) continue;
-                        (p.still, p.quiet, p.tired) = (false, 0, 0);
+                        (p.still, p.quiet, p.tired, p.perched, p.lays) = (false, 0, 0, 0, 0);
                     }
                     for (var n = 0; n < steps && !p.still; n++) Move(p);
                     Put(p, p.at, p.turn);
@@ -276,6 +281,11 @@ namespace PaidLeave.CarPaint
         void Move(Part p)
         {
             const float dt = (float)STEP;
+            if (p.lays > 0)
+            {
+                Lays(p, dt);
+                return;
+            }
             p.v.Y -= 9.8f * dt;
             // (Sheet metal sails a little.)
             var air = p.kind < BAR ? 0.35f : 0.05f;
@@ -308,8 +318,149 @@ namespace PaidLeave.CarPaint
             if (touched && !lies) p.w += V.Cross(flat.Y < 0 ? -flat : flat, V.UnitY) * 16 * dt;
             Walls(p);
             if (touched) p.tired += STEP;
-            p.quiet = touched && !up && (lies || p.tired > 4) && p.v.LengthSquared() < 0.05f && p.w.LengthSquared() < 0.25f ? p.quiet + STEP : 0;
-            if (p.quiet > 0.35) (p.still, p.v, p.w) = (true, default, default);
+            // Leaning half on a car, half on the road: it stays as it leans.
+            if (touched && p.tired > 2.5 && p.v.LengthSquared() < 0.3f)
+            {
+                (p.still, p.v, p.w) = (true, default, default);
+                return;
+            }
+            if (up || !touched && p.perched > 0 && p.v.LengthSquared() < 1) p.perched += STEP;
+            else if (!up) p.perched = 0;
+            if (up)
+            {
+                // A ladder may stay up on the engine, and nothing trembles up there for ever.
+                var since = (float)(p.perched - (p.kind == LADDER ? 0.5 : 1.2));
+                if (since < 0) return;
+                p.v *= 1 - Math.Min(0.5f, 12 * since * dt);
+                p.w *= 1 - Math.Min(0.5f, 12 * since * dt);
+                p.quiet = p.v.LengthSquared() < 0.05f && p.w.LengthSquared() < 0.25f ? p.quiet + STEP : 0;
+                if (p.quiet > 0.2 || since > 1.5f) (p.still, p.v, p.w) = (true, default, default);
+            }
+            // It has bounced enough: now it lies down.
+            else if (touched && p.tired > 0.4 && p.v.LengthSquared() < 2.5f) Lie(p);
+        }
+
+        /// Left to bounce on its corners a bent sheet rocks for ever. So once it has landed it tips onto its flat side, slides clear of what
+        /// lies there already, and then it is still.
+        void Lie(Part p)
+        {
+            (p.lays, p.tips) = (STEP, 0.8f);
+            p.metal ??= Metal(p.thing, 90);
+            p.near = new List<(Object3D, V, V)>();
+            foreach (var o in root.children)
+            {
+                if (o == p.thing || !o.visible || o.name == null || !o.name.StartsWith("loose", StringComparison.Ordinal)) continue;
+                double x = o.position.x - p.at.X, z = o.position.z - p.at.Z;
+                if (x * x + z * z > 9) continue;
+                V lo = new V(99), hi = new V(-99);
+                foreach (var v in Metal(o, 200)) (lo, hi) = (V.Min(lo, v), V.Max(hi, v));
+                if (lo.X < hi.X) p.near.Add((o, (lo + hi) / 2, (hi - lo) / 2));
+            }
+        }
+
+        /// Spots all over a thing, at most about so many of each of its meshes.
+        static List<V> Metal(Object3D thing, int most)
+        {
+            var all = new List<V>();
+            foreach (var o in thing.children)
+            {
+                if (!(o is Mesh m) || m.geometry?.GetAttribute("position") is not { } pos) continue;
+                for (int i = 0, by = Math.Max(1, pos.count / most); i < pos.count; i += by) all.Add(new V((float)pos.GetX(i), (float)pos.GetY(i), (float)pos.GetZ(i)));
+            }
+            return all;
+        }
+
+        void Lays(Part p, float dt)
+        {
+            p.lays += dt;
+            p.tired += dt;
+            // The side it is nearer to lying on, and the road under it.
+            var side = Turned(V.UnitY, p.turn);
+            if (side.Y < 0) side = -side;
+            float Road(float x, float z) => (float)Terrain.GroundY(x, z);
+            const float BY = 0.4f;
+            var road = V.Normalize(new V(Road(p.at.X - BY, p.at.Z) - Road(p.at.X + BY, p.at.Z), 2 * BY, Road(p.at.X, p.at.Z - BY) - Road(p.at.X, p.at.Z + BY)));
+            var axis = V.Cross(side, road);
+            var off = axis.Length();
+            if (off > 0.003f)
+            {
+                // It falls over faster and faster, as a thing on its edge does.
+                p.tips += (4 + 16 * off) * dt;
+                var left = (float)Math.Atan2(off, V.Dot(side, road));
+                p.turn = Q.Normalize(Q.CreateFromAxisAngle(axis / off, Math.Min(left, p.tips * dt)) * p.turn);
+            }
+            p.w = new V(0, p.w.Y * (1 - 6 * dt), 0);
+            p.turn = Q.Normalize(Q.CreateFromAxisAngle(V.UnitY, p.w.Y * dt) * p.turn);
+            p.v.X *= 1 - 5 * dt;
+            p.v.Z *= 1 - 5 * dt;
+            // Clear of a bumper that lies there, and of a car.
+            var clear = true;
+            foreach (var (o, mid, size) in p.near)
+            {
+                var turn = new Q((float)o.quaternion.x, (float)o.quaternion.y, (float)o.quaternion.z, (float)o.quaternion.w);
+                var at = new V((float)o.position.x, (float)o.position.y, (float)o.position.z) + Turned(mid, turn);
+                if (!Within(p.at, p.turn, p.half, at, turn, size, out var way)) continue;
+                clear = false;
+                p.v += way * 9 * dt;
+            }
+            p.at.X += p.v.X * dt;
+            p.at.Z += p.v.Z * dt;
+            var lowest = float.NegativeInfinity;
+            foreach (var spot in p.metal)
+            {
+                var arm = Turned(spot, p.turn);
+                lowest = Math.Max(lowest, Road(p.at.X + arm.X, p.at.Z + arm.Z) - arm.Y);
+            }
+            foreach (var w in wrecks.Values)
+                for (var i = 0; i < 8; i++)
+                {
+                    var arm = Turned(new V((i & 1) == 0 ? -p.half.X : p.half.X, (i & 2) == 0 ? -p.half.Y : p.half.Y, (i & 4) == 0 ? -p.half.Z : p.half.Z), p.turn);
+                    if (!OnCar(p, w, arm, p.at + arm)) continue;
+                    var away = new V(p.at.X - w.at.X, 0, p.at.Z - w.at.Z);
+                    if (away.LengthSquared() > 1e-4f) p.v += V.Normalize(away) * 2 * dt;
+                    clear = false;
+                }
+            // (It came down on a car after all: that is another matter.)
+            if (!clear && p.at.Y > lowest + 0.3f && p.lays > 0.3)
+            {
+                (p.lays, p.perched) = (0, 1);
+                return;
+            }
+            Walls(p);
+            // Down onto the road, and never into it.
+            p.v.Y -= 9.8f * dt;
+            p.at.Y += p.v.Y * dt;
+            var down = p.at.Y <= lowest + 0.002f;
+            if (down) (p.at.Y, p.v.Y) = (Math.Min(lowest, p.at.Y + 1.5f * dt), 0);
+            var settled = down && p.at.Y > lowest - 0.003f && off <= 0.02f && clear && p.v.X * p.v.X + p.v.Z * p.v.Z < 0.01f;
+            if (!settled && p.lays < 2.5) return;
+            p.at.Y = lowest;
+            (p.still, p.v, p.w, p.near) = (true, default, default, null);
+        }
+
+        /// Do two things on the road lie in each other, seen from above? Then which way is out, the shortest.
+        static bool Within(V a, Q aTurn, V aHalf, V b, Q bTurn, V bHalf, out V way)
+        {
+            way = default;
+            var least = float.PositiveInfinity;
+            var ways = new V[6];
+            for (var i = 0; i < 3; i++)
+            {
+                var one = i == 0 ? V.UnitX : i == 1 ? V.UnitY : V.UnitZ;
+                (ways[i], ways[i + 3]) = (Turned(one, aTurn), Turned(one, bTurn));
+            }
+            foreach (var w in ways)
+            {
+                var n = new V(w.X, 0, w.Z);
+                if (n.LengthSquared() < 0.04f) continue;
+                n = V.Normalize(n);
+                float Reach(int from, V half) => half.X * Math.Abs(V.Dot(ways[from], n)) + half.Y * Math.Abs(V.Dot(ways[from + 1], n)) + half.Z * Math.Abs(V.Dot(ways[from + 2], n));
+                var gap = V.Dot(a - b, n);
+                var into = Reach(0, aHalf) + Reach(3, bHalf) + 0.02f - Math.Abs(gap);
+                if (into <= 0) return false;
+                if (into < least) (least, way) = (into, gap < 0 ? -n : n);
+            }
+            return true;
         }
 
         /// A corner that is in a car comes out of it, over the top or at the side, and goes along with it. (What lies flat it drives over.)
@@ -634,6 +785,14 @@ namespace PaidLeave.CarPaint
             var (loose, off) = (0, 0);
             foreach (var w in wrecks.Values) foreach (var p in w.parts) if (p != null) (loose, off) = (loose + (p.state == 1 ? 1 : 0), off + (p.state == 2 ? 1 : 0));
             return (loose, off);
+        }
+
+        /// For checks: the pieces off their car that do not lie still yet, and how they stand.
+        public IEnumerable<string> Restless()
+        {
+            foreach (var w in wrecks.Values) foreach (var p in w.parts)
+                    if (p != null && p.state == 2 && !p.still)
+                        yield return $"{(p.kind == HOOD ? "hood" : p.kind == TRUNK ? "trunk lid" : p.kind == BAR ? "light bar" : "part")} at {p.at.X:0.00} {p.at.Y:0.00} {p.at.Z:0.00}, up {Turned(V.UnitY, p.turn).Y:0.00}, turns {p.w.Length():0.0}, moves {p.v.Length():0.0}";
         }
 
         /// The car is gone, or is built anew: its pieces go with it.

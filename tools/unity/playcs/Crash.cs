@@ -145,6 +145,8 @@ static partial class Program
             var lumps = 0;
             var slowest = 0.0;
             var inside = 0.0;
+            string moving = null;
+            const double RESTS = 6;
             var tick = w.tick;
             var watch = new System.Diagnostics.Stopwatch();
             for (var n = 0; n < until * 60; n++)
@@ -168,6 +170,12 @@ static partial class Program
                         if (deep > 0.1 || args.Contains("near") && OffCar(c, p.pos) < 2) Console.WriteLine($"    {w.t:0.00} {p.id} {(deep > 0.1 ? "is in" : "is by")} {c.id}: {OffCar(c, p.pos):0.00} m off it, at {p.pos.x:0.0},{p.pos.z:0.0}, {(CarHit.Reeling(w, p.id) ? "reeling" : "")} the car {(c.shunt != null ? "shoved" : "")} {c.speed:0.0} m/s");
                     }
                 }
+                // What came off a car lies still in the end.
+                foreach (var loose in views.Restless)
+                {
+                    if (w.t > RESTS) moving = $"{w.t:0.0} {loose}";
+                    if (args.Contains("loose") && n % 15 == 0) Console.WriteLine($"    {w.t:0.00} {loose}");
+                }
                 (sparks, lumps) = (Math.Max(sparks, flecks.Glowing), Math.Max(lumps, flecks.Count));
                 for (; seen < w.events.Count; seen++)
                 {
@@ -187,6 +195,7 @@ static partial class Program
                 if (deep) bad++;
             }
             if (inside > 0.1) { bad++; Console.WriteLine($"BAD  {name}: somebody on their feet is {inside:0.00} m in a car"); }
+            if (moving != null) { bad++; Console.WriteLine($"BAD  {name}: still not at rest at {moving}"); }
             var mine = w.cars.Where(c => c.dents != null).ToList();
             Console.WriteLine($"{name}, {(on ? "crumple" : "as it is")}: slowest picture {slowest:0.0} ms; {string.Join("; ", mine.Select(c => $"{c.id} at {c.pos.x:0.0},{c.pos.z:0.0} turned {c.yaw * 57.3:0} going {c.speed:0.0}, dents {string.Join(" ", c.dents.Select(d => $"{d.x:0.0}/{d.z:0.0}/{d.deep:0.00}"))}"))}");
             if (views.Crashes is { } fx)

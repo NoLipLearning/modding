@@ -72,6 +72,9 @@ namespace PaidLeave.CarPaint
 
         /// With `--crumple`: hoods, trunk lids, light bars and ladders that come off. Or null.
         LoosePanels panels;
+
+        /// For checks: the hoods, lids and bars off their cars that do not lie still yet.
+        public IEnumerable<string> Restless => panels?.Restless() ?? Array.Empty<string>();
         public LoosePanels Panels(Func<World> world) => panels = new LoosePanels(root, world) { bending = dents.Bending };
         /// What flies, breaks and steams in a crash, with `Smash.On`.
         public SmashFx smash;

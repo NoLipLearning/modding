@@ -136,6 +136,8 @@ namespace PaidLeave.Core
         public SprungCars Springs => springs;
         /// What flies off crashed cars, for the checks; null without `Smash.On`.
         public SmashFx Crashes => cars.smash;
+        /// For checks: what came off a car and does not lie still yet.
+        public IEnumerable<string> Restless => cars.Restless;
         public readonly Ragdolls Falls;
 
         readonly IPeople people;
