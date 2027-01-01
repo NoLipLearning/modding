@@ -30,6 +30,8 @@ static partial class Sweep
         public Action<bool, string> Want;
         public Action<double, Func<bool>> Turn;
         public Func<int> Faults;
+        /// How many clips were begun so far.
+        public Func<int> Films;
         /// What was asked for and is not there.
         public SortedSet<string> Missing;
         /// Errors that somebody caught without a word.
@@ -109,7 +111,8 @@ static partial class Sweep
         var t = 0.0;
         var at = (-1.0, "");
         var still = 0.0;
-        while (k.App.Desk.Mode == "video" && t < 400)
+        // (Long enough for the longest call, 13 minutes of it.)
+        while (k.App.Desk.Mode == "video" && t < 600)
         {
             k.Turn(1, () => k.App.Desk.Mode != "video");
             t++;

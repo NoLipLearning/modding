@@ -49,7 +49,7 @@ static partial class Sweep
     public static void Reported(Kit k)
     {
         var only = Environment.GetEnvironmentVariable("ONLY") ?? "";
-        foreach (var (name, check) in new (string, Action<Kit>)[] { ("partner", Partner), ("reach", Reaches), ("doors", CarDoorStops), ("talk", TalkFits), ("dog", DogWaits), ("wheels", Wheels), ("seat", SeatedHands), ("voices", RealVoices) })
+        foreach (var (name, check) in new (string, Action<Kit>)[] { ("partner", Partner), ("reach", Reaches), ("doors", CarDoorStops), ("talk", TalkFits), ("dog", DogWaits), ("wheels", Wheels), ("seat", SeatedHands), ("voices", RealVoices), ("share", NoFilmUnasked) })
             if (only == "" || only.Split(',').Contains(name)) check(k);
     }
 
@@ -171,6 +171,21 @@ static partial class Sweep
         }
         k.Want(lines > 10 && odd.Count == 0, $"{voices} people said {lines} lines, each in one voice all call {string.Join("; ", odd)}");
         k.Want(worst < 0.1, $"and nobody is more than {worst * 100:0}% off how they were recorded");
+    }
+
+    // "it keeps on trying to render my video to share"
+    static void NoFilmUnasked(Kit k)
+    {
+        var w = Begin(k, "traffic-stop", Seed);
+        var bot = Sim.Chaos.ChaosBot(Seed);
+        k.App.Play.TestInput = null;
+        k.App.Play.Autopilot = (_, x) => bot(x, 0);
+        for (var t = 0; t < 900 && k.App.Desk.Mode == "play"; t++) { k.App.Play.Advance(1); k.Turn(0.07, null); }
+        k.App.Play.Autopilot = null;
+        k.Want(k.App.Desk.Mode == "review", $"the stop ends in its review ({k.App.Desk.Mode})");
+        var before = k.Films();
+        k.Turn(8, null);
+        k.Want(k.Films() == before && k.App.Desk.Mode == "review", $"reading it for 8 seconds makes no clip ({k.Films() - before}) and goes nowhere ({k.App.Desk.Mode})");
     }
 
     // "why did the dog reandomly show up unprompted"

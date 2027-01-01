@@ -22,6 +22,13 @@
 - `Sim/Recorder.cs`: the recording has the clock the player saw, in a shift too (the same in TypeScript).
 - `Shared/TimeOfDay.cs`: the video's title card says the recording's hour (`CaptionAt`, the same in TypeScript).
 - `Director/Best.cs`: a best moment stops before the bodycam is switched off (`LitUntil`, the same in TypeScript).
+- `Sim/Raycast.cs`, `Combat.cs`, `Shotgun.cs`, `Rifle.cs`: a round meets an officer's real body, standing or limp, and leaves a wound there.
+- `Sim/Driver/ReachIn.cs` (new), `Ai.cs`, `Wildcards.cs`, `Twists.cs`, `Scene.cs`, `Skeleton.cs`, `Director/Plan.cs`: a driver who goes for something walks back to the car and leans in for it, or takes it from the waistband.
+- `Sim/PersonalSpace.cs`, `K9.cs`: an open car door is solid, and medics and backup keep clear of it.
+- `Sim/K9.cs`: dispatch says the dog can be had; he only comes when called.
+- `Sim/Menu.cs`, `Commands.cs`, `Mission.cs`, `Driver/Lines.cs`: what can be said fits what has been said and done.
+- `Sim/Dialogue/Floor.cs`, `Delivery.cs`: a person's lines all play at one speed, closer to how they were recorded.
+- `Sim/Looks.cs`: caps instead of bare visors on ordinary people.
 
 Add a line here with every other change.
 
