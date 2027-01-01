@@ -15,6 +15,7 @@ import { join } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
+import { writeOthers } from './others.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const [first, ...others] = process.argv.slice(2);
@@ -22,6 +23,7 @@ const [first, ...others] = process.argv.slice(2);
 const alone = first === '--one' ? others : null;
 const only = alone ? alone.slice(0, 1) : process.argv.slice(2);
 const parts = readdirSync(join(here, 'parts')).filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4)).filter((p) => !only.length || only.includes(p)); // prettier-ignore
+if (!alone) writeOthers(here);
 if (!alone) execFileSync('dotnet', ['build', join(here, 'Front.csproj'), '-c', 'Release', '-v', 'q', '--nologo'], { stdio: 'inherit' }); // prettier-ignore
 const to = alone ? alone[1] : mkdtempSync(join(tmpdir(), 'front-'));
 const run = promisify(execFile);
