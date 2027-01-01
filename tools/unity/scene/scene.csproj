@@ -9,6 +9,6 @@
   <ItemGroup>
     <Compile Include="../../../packages/unity/Assets/Scripts/Shapes/*.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Three/*.cs" />
-    <Compile Include="../../../packages/unity/Assets/Scripts/Core/*.cs" Exclude="../../../packages/unity/Assets/Scripts/Core/*Unity.cs" />
+    <Compile Include="../../../packages/unity/Assets/Scripts/Core/SceneList.cs" />
   </ItemGroup>
 </Project>

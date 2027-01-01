@@ -100,7 +100,7 @@ namespace PaidLeave.Sim
         internal const double WHIP = 0.045;
 
         /// <summary>When the hands start going back (seconds into it), or undefined for one without hands.</summary>
-        public static double? ArmsUntil(string name) => BeatDefs.BEAT_DEFS[name].arm?.At(-1).At(0);
+        public static double? ArmsUntil(string name) => BeatDefs.BEAT_DEFS[name].arm?.FromEnd(1).At(0);
 
         /// <summary>How long a beat takes in all, with its hold.</summary>
         public static double BeatSecs(string name, double hold = 0) => BeatDefs.BEAT_DEFS[name].secs + hold;
@@ -144,7 +144,7 @@ namespace PaidLeave.Sim
             foreach (var b in beats.Each())
             {
                 if (t < b.from || t >= b.from + BeatSecs(b.@do, b.hold ?? 0)) continue;
-                var part1 = BeatHands(b.@do, how.arms, b.hand);
+                var part1 = BeatHands(b.@do, how.arms, b.hand ?? "right");
                 var l = part1[0];
                 var r = part1[1];
                 if (l || r) fingers = new List<string> { l ? b.@do : (fingers?.At(0)), r ? b.@do : (fingers?.At(1)) };
@@ -187,7 +187,7 @@ namespace PaidLeave.Sim
         )
         {
             var first = keys[0][0];
-            var last = keys.At(-1)[0];
+            var last = keys.FromEnd(1)[0];
             if (t <= 0 || t >= secs + hold) return;
             var back = t - last - hold;
             var w = (t < first ? Ease(t / first) : back > 0 ? 1 - Ease(back / (secs - last)) : 1) * Math.Min(1, size);
@@ -475,7 +475,7 @@ namespace PaidLeave.Sim
             }
             if (Js.Truthy(listener) && officer)
             {
-                var last = text.SplitBy(" ").At(-1);
+                var last = text.SplitBy(" ").FromEnd(1);
                 var soft = text.Ends("?")
                     ? new List<string> { "leanIn", "chinUp", "cock" }
                     : Js.Re(@"!$", "").IsMatch(text)

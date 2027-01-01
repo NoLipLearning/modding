@@ -82,10 +82,10 @@ namespace PaidLeave.Sim
         List<string> wear { get; set; }
     }
 
-    public sealed partial class Shape15 : ICopy
+    public sealed partial class Shape13 : ICopy
     {
-        public Shape15() { }
-        public Shape15(Shape15 o)
+        public Shape13() { }
+        public Shape13(Shape13 o)
         {
             if (o == null) return;
             move = o.move;
@@ -116,7 +116,7 @@ namespace PaidLeave.Sim
             shove = o.shove;
             jump = o.jump;
         }
-        public Shape15(PlayerInput o)
+        public Shape13(PlayerInput o)
         {
             if (o == null) return;
             move = o.move;
@@ -147,6 +147,6 @@ namespace PaidLeave.Sim
             shove = o.shove;
             jump = o.jump;
         }
-        public object Copy() => new Shape15(this);
+        public object Copy() => new Shape13(this);
     }
 }

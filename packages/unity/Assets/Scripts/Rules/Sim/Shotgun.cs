@@ -12,7 +12,7 @@ namespace PaidLeave.Sim
         public double dmg;
     }
 
-    public sealed partial class Shape24
+    public sealed partial class Shape20
     {
         public double? part;
     }
@@ -183,7 +183,7 @@ namespace PaidLeave.Sim
                         var dir = new List<Pellet>(all).SortJs((x, y) => y.dmg - x.dmg)[0].dir;
                         if (off != null
                             && Limbs.TakeLimb(world, off.limb, off.part, hits.Find(h => h.part == off.part).p, dir))
-                            foreach (var p in all) if (((IShape24)p.hit).part == off.part) p.dmg = 0;
+                            foreach (var p in all) if (((IShape20)p.hit).part == off.part) p.dmg = 0;
                         var mine = new List<Pellet>(all).SortJs((x, y) => x.dmg - y.dmg);
                         var last = mine.Pop();
                         foreach (var p in mine.Each())

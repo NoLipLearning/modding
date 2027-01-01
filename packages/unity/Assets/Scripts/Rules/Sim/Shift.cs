@@ -241,7 +241,7 @@ namespace PaidLeave.Sim
         public HeardOf heardOf;
     }
 
-    public sealed partial class Shape21
+    public sealed partial class Shape17
     {
         public string id;
         public Vec3 pos;
@@ -365,7 +365,7 @@ namespace PaidLeave.Sim
         internal static double NextGap(Shift shift)
         {
             if (shift.opts.freeRoam == true) return shift.rng.Range(FreeRoam.ROAM_GAP[0], FreeRoam.ROAM_GAP[1]);
-            if (ShiftShape.BigNext(shift, 30) && shift.calls.At(-1)?.state != "handedOff")
+            if (ShiftShape.BigNext(shift, 30) && shift.calls.FromEnd(1)?.state != "handedOff")
                 return shift.rng.Range(ShiftShape.REST[0], ShiftShape.REST[1]);
             var g = shift.opts.early == true
             || shift.opts.firstShift == true
@@ -410,7 +410,7 @@ namespace PaidLeave.Sim
         // A breather after a long scene. A handoff or a run of quick calls brings dispatch back sooner.
         public static List<double> PatrolGap(List<IPatrolGapCalls> calls)
         {
-            var last = calls.At(-1);
+            var last = calls.FromEnd(1);
             if (last == null || last.state == "handedOff") return new List<double> { 15, 20 };
             var duration = (last.endedAt ?? 0) - (last.startedAt ?? 0);
             if (duration > 120 || last.kind == "Pursuit") return new List<double> { 24, 30 };
@@ -550,7 +550,7 @@ namespace PaidLeave.Sim
         /// <summary>The call dispatch is offering or the officers are driving to, if any.</summary>
         public static ShiftCall PendingCall(Shift shift)
         {
-            var c = shift.calls.At(-1);
+            var c = shift.calls.FromEnd(1);
             return c != null && (c.state == "offered" || c.state == "enRoute") ? c : null;
         }
 
@@ -648,7 +648,7 @@ namespace PaidLeave.Sim
             {
                 FreeRoam.UpdateGasFire(shift, RadioQuiet(shift), (who, text) => Say(shift, who, text));
                 // The press of a partner who answered the same call a moment later is not a goodbye.
-                var answered = shift.t - (shift.calls.At(-1)?.acceptedAt ?? -99) < FreeRoam.ANSWERED_S;
+                var answered = shift.t - (shift.calls.FromEnd(1)?.acceptedAt ?? -99) < FreeRoam.ANSWERED_S;
                 double by = c?.state == "offered" || answered ? -1 : inputs.FindIndex(i => i?.answer == true);
                 if (FreeRoam.SignedOff(shift, by))
                 {
@@ -914,7 +914,7 @@ namespace PaidLeave.Sim
         /// <summary>Each exchange belongs to one call. Never hold an offer, a briefing or an emergency behind it.</summary>
         public static void RadioFollowup(Shift s)
         {
-            var c = s.calls.At(-1);
+            var c = s.calls.FromEnd(1);
             if (c == null
                 || s.call != null
                 || s.ended
@@ -937,7 +937,7 @@ namespace PaidLeave.Sim
                     || !Modifiers.HasMod(s.opts.mods, "rookie")
                     || s.t - c.exchange.at < 3)
                     return;
-                if (s.radio.At(-1)?.t != c.exchange.at) return;
+                if (s.radio.FromEnd(1)?.t != c.exchange.at) return;
                 c.exchange.replied = true;
                 Say(s, "partner", JsonAfterCall[c.exchange.key][1]);
                 return;
@@ -969,7 +969,7 @@ namespace PaidLeave.Sim
 
         internal static double RadioQuiet(Shift shift)
         {
-            var last = shift.radio.At(-1);
+            var last = shift.radio.FromEnd(1);
             return last != null ? shift.t - (last.t + DialogueFloor.LineSeconds(last.text, "dispatch")) : 99;
         }
 
@@ -1162,7 +1162,7 @@ namespace PaidLeave.Sim
             if (gas.Count != 0) options = gas;
             // Pacing (plan P8): no kind or place twice running, and spread over the town's districts. A first
             // shift keeps its picked, close-by calls and only avoids the same place twice.
-            var last = shift.calls.At(-1)?.siteId;
+            var last = shift.calls.FromEnd(1)?.siteId;
             var fresh = options.FindAll(o => o.siteId != last);
             var earlier = shift.calls.ConvertAll(
                 c => new PacedCall {
@@ -1269,15 +1269,13 @@ namespace PaidLeave.Sim
             || shift.calls.Exists(c => c.k9Asked == true);
 
         /// <summary>The latest thing they did that nobody has brought up yet, for somebody at the next call.</summary>
-        internal static IHeardFromResult HeardFrom(Shift shift)
+        internal static HeardFromResult HeardFrom(Shift shift)
         {
             if (shift.calls.FindAll(c => c.broughtUp == true).Count >= DialogueHeardOf.HEARD_MAX)
                 return new HeardFromResult();
-            var c1 = shift.calls.FindAll(x => Js.Truthy(x.deed) && x.broughtUp != true).At(-1);
+            var c1 = shift.calls.FindAll(x => Js.Truthy(x.deed) && x.broughtUp != true).FromEnd(1);
             return c1 != null
-                ? (IHeardFromResult)new HeardFromResult {
-                    heardOf = new HeardOf { deed = c1.deed, call = c1.incidentId, n = c1.n },
-                }
+                ? new HeardFromResult { heardOf = new HeardOf { deed = c1.deed, call = c1.incidentId, n = c1.n } }
                 : new HeardFromResult();
         }
 
@@ -1303,7 +1301,9 @@ namespace PaidLeave.Sim
                     record = c.pinned != null ? c.pinned.record : null,
                 }, o1 =>
                 {
-                    o1.Assign(tut != null ? (IHeardFromResult)new WorldOpts() : HeardFrom(shift));
+                    if (!(tut != null)) {
+                        o1.Assign(HeardFrom(shift));
+                    }
                     if (c.site != null) {
                         o1.siteDef = c.site;
                     } else {
@@ -1344,7 +1344,7 @@ namespace PaidLeave.Sim
                 w.cars = UnitCars(shift).ConvertAll(
                     arg =>
                     {
-                        var car = new Shape21(arg);
+                        var car = new Shape17(arg);
                         return new Vehicle(car) {
                             pos = new Vec3(car.pos),
                             seats = new List<double>(car.seats),

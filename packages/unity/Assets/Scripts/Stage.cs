@@ -61,6 +61,8 @@ namespace PaidLeave
         {
             (this.engine, this.paint) = (engine, paint);
             Sheet.Font(Resources.Load<TextAsset>("letters").bytes);
+            // Without a script engine everything is drawn from C# (`Show` in Core/StageUnity.cs).
+            if (engine == null) return;
             engine.AddHostObject("host", this);
             foreach (var f in Directory.Exists(Models) ? Directory.GetFiles(Models) : Array.Empty<string>()) models[Path.GetFileName(f)] = f;
             lips = new Lips();
@@ -247,6 +249,7 @@ namespace PaidLeave
             On("_Flat", p.flat);
             On("_Body", p.body);
             On("_Clothed", p.cloth != 0);
+            m.SetVector("_Weave", p.weave == null ? Vector4.zero : V(p.weave, 0, (float)p.weave[3]));
             if (p.cloth != 0 && sheets.TryGetValue(p.cloth, out var wear)) m.SetTexture("_Cloth", wear.picture);
             if (p.person) m.EnableKeyword("_PERSON"); else m.DisableKeyword("_PERSON");
             On("_Fogged", p.fog);
@@ -675,7 +678,7 @@ namespace PaidLeave
 
         public void Dispose()
         {
-            lips.Dispose();
+            lips?.Dispose();
             if (town) UnityEngine.Object.Destroy(town.gameObject);
             foreach (var f in forms.Values) UnityEngine.Object.Destroy(f.mesh);
             foreach (var l in looks.Values) { UnityEngine.Object.Destroy(l.mat); if (l.table) UnityEngine.Object.Destroy(l.table); }

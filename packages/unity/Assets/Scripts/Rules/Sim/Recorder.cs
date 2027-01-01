@@ -122,11 +122,6 @@ namespace PaidLeave.Sim
         public double hordeKeep;
     }
 
-    public sealed partial class Shape18
-    {
-        public List<string> fingers;
-    }
-
     public sealed partial class BeforeHit
     {
         public double t;
@@ -192,14 +187,13 @@ namespace PaidLeave.Sim
                 doorAngle = d.doorAngle,
                 inCar = d.state == "in_car" || d.loaded == true || slumps ? true : (bool?)null,
                 seatYaw = seat != null ? seat : (double?)null,
-                ragdoll = d.ragdoll != null ? d.ragdoll.pos.ToList() : null,
+                ragdoll = d.ragdoll != null ? d.ragdoll.pos.AsList() : null,
                 pantsDown = d.pantsDown == true ? true : (bool?)null,
             }, o1 =>
             {
-                o1.Assign(d.zapped != null
-                && d.state == "in_car"
-                    ? (ITasedFrameResult)TasedRules.TasedFrame(d.zapped, t)
-                    : new SightRulesBody());
+                if (d.zapped != null && d.state == "in_car") {
+                    o1.Assign(TasedRules.TasedFrame(d.zapped, t));
+                }
                 if (Js.Truthy(d.lost?.Count)) {
                     o1.lost = d.lost.ConvertAll(l => new LostLimb(l) { at = new XZ(l.at) });
                 }
@@ -295,14 +289,16 @@ namespace PaidLeave.Sim
                 attends = s?.attends == true && s.bang != true ? true : (bool?)null,
             }, o1 =>
             {
-                o1.Assign(s?.fingers != null
+                if (s?.fingers != null
                 && s.beats != null
-                && t != double.PositiveInfinity
-                    ? (IShape18)new Shape18 { fingers = s.fingers }
-                    : s?.move?.name == "flex"
-                    && t != double.PositiveInfinity
-                        ? (IShape18)new Shape18 { fingers = new List<string> { "fistShake", "fistShake" } }
-                        : new Tag());
+                && t != double.PositiveInfinity) {
+                    o1.fingers = s.fingers;
+                } else {
+                    if (s?.move?.name == "flex"
+                    && t != double.PositiveInfinity) {
+                        o1.fingers = new List<string> { "fistShake", "fistShake" };
+                    }
+                }
                 if (s != null
                 && t != double.PositiveInfinity
                 && Js.Truthy(FoldedAs(s))) {

@@ -212,7 +212,7 @@ namespace PaidLeave
         /// All that a picture needs in one call, as every call from the rules' JavaScript costs time of its own: 1 if rubber was laid
         /// (`Marks` has it), then for every car of the last `Next`, in that order, what `Sits` says.
         public void Picture(double k, object to) { var n = Picture((float)k); ((ITypedArray<float>)to).Write(all, 0, (ulong)n, 0); }
-        public float[] Look(float k) => new ArraySegment<float>(all, 0, Picture(k)).ToArray();
+        public float[] Look(float k) { var n = Picture(k); return new ArraySegment<float>(all, 0, n).ToArray(); }
         int Picture(float k)
         {
             var n = 1 + these.Length * Size;

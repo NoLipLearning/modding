@@ -9,6 +9,7 @@ import './ui/around';
 import './store';
 import { weigh, weighed } from './balance';
 import { held, hold } from './grip';
+import { haul, hauling } from './haul';
 import { tug, tugged } from './tug';
 import { startFaces } from './faceMotion';
 import { apart, bodies, strewn } from './limp';
@@ -104,6 +105,7 @@ const door = {
     hold(() => app.host.world());
     weigh(() => app.host.world());
     tug(() => app.host.world());
+    haul(() => app.host.world());
     startFaces(() => app.views.people());
     if (!half) bindQuit(document.getElementById('quitBtn'));
     sound.begin(app.settings);
@@ -195,6 +197,7 @@ const door = {
     held,
     weighed,
     tugged,
+    hauling,
     burn: (x: number, z: number, size: number) =>
       void lightFire(app.host.world()!, { x, y: 0, z, size, cause: 'bin' }),
     press: (p: Partial<PlayerInput>) => void (app.host.testInput = p),

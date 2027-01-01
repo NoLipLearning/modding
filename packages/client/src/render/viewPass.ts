@@ -11,8 +11,8 @@ export function viewPass(key: string, size: number) {
   if (!host) return undefined;
   const data = new Float64Array(size);
   const quick = hosts?.quick;
-  if (quick) {
-    const line = quick.Open(host, data);
+  const line = quick ? quick.Open(host, data) : -1;
+  if (quick && line >= 0) {
     const go = quick.Run;
     return {
       data,

@@ -309,9 +309,9 @@ namespace PaidLeave.Sim
                     || Js.Re(@"^-+$", "").IsMatch(cells.At(1) ?? "")
                     || Js.Re(@"^(t|time)$", "i").IsMatch(cells.At(1) ?? ""))
                     continue;
-                var at = cells[1];
-                var who = cells[2];
-                var what = cells[3];
+                var at = cells.At(1);
+                var who = cells.At(2);
+                var what = cells.At(3);
                 var t = Seconds(at);
                 if (t == null)
                 {
@@ -481,8 +481,8 @@ namespace PaidLeave.Sim
                     errors.Add($"grading line \"{l}\" must start with skip, endings, wording, bonus or penalty");
                     continue;
                 }
-                var key = m[1];
-                var val = m[2];
+                var key = m.At(1);
+                var val = m.At(2);
                 if (key == "skip")
                 {
                     g["procedure"] = Js.Make(new Table<object>((Table<object>)g["procedure"]), o1 =>

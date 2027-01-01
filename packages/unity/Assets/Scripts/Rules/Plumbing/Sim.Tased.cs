@@ -60,7 +60,7 @@ namespace PaidLeave.Sim
         Tased zapped { get; set; }
     }
 
-    public sealed partial class TasedFrameResult : ICopy, ITasedFrameResult
+    public sealed partial class TasedFrameResult : ICopy
     {
         public TasedFrameResult() { }
         public TasedFrameResult(TasedFrameResult o)
@@ -68,17 +68,6 @@ namespace PaidLeave.Sim
             if (o == null) return;
             tased = o.tased;
         }
-        public TasedFrameResult(ITasedFrameResult o)
-        {
-            if (o == null) return;
-            tased = o.tased;
-        }
         public object Copy() => new TasedFrameResult(this);
-        TasedFrame ITasedFrameResult.tased { get => tased; set => tased = value; }
-    }
-    [OneOf(typeof(TasedFrameResult))]
-    public interface ITasedFrameResult : ICopy
-    {
-        TasedFrame tased { get; set; }
     }
 }

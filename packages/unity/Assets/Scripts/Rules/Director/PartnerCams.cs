@@ -389,7 +389,7 @@ namespace PaidLeave.Sim
         /// a second the cameras are scored on the biggest thing going on that somebody can see; the cuts are then
         /// the line through those scores that shows the most for the fewest cuts.
         /// </summary>
-        public static List<List<CamCut>> PartnerCuts(IPartnerCutsRec rec, Level level = null)
+        public static List<List<CamCut>> PartnerCuts(PartnerCutsRec rec, Level level = null)
         {
             var n = rec.officers?.Count ?? 1;
             if (n < 2 || rec.frames.Count == 0) return new List<List<CamCut>>();
@@ -412,7 +412,7 @@ namespace PaidLeave.Sim
                     ? new List<DirectorPartnerCamsMoment>(on).SortJs((a, b) => Now(b) - Now(a)).Slice(0, 3)
                     : new List<DirectorPartnerCamsMoment>())
                 {
-                    var s = ScoresFor((Recording)rec, f, m, level);
+                    var s = ScoresFor(rec, f, m, level);
                     if (!s.Exists(x => x > 0)) continue;
                     row = Js.Range<double>(n, (_, i) => (s.At(i) ?? 0) * Now(m));
                     break;
@@ -463,7 +463,7 @@ namespace PaidLeave.Sim
                 var j = k;
                 while (j < cams.Count && cams.At(j) == cams.At(k)) j++;
                 var cut = new CamCut { from = k * STEP_S, to = Math.Min(duration, j * STEP_S), cam = cams[(int)k] };
-                var last = @out.At(-1);
+                var last = @out.FromEnd(1);
                 // Too short to read: the picture stays where it was.
                 if (last != null && cut.to - cut.from < MIN_S) last.to = cut.to;
                 else if (last?.cam == cut.cam) last.to = cut.to;

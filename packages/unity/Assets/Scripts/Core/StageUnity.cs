@@ -17,6 +17,9 @@ namespace PaidLeave
         public double listed;
         string[] book = Array.Empty<string>();
 
+        /// What is drawn from C#, for whoever adds to it.
+        public List<Three.Object3D> Roots => (scene ??= new SceneList(this)).roots;
+
         void Ours(double now, Camera eye, float tan)
         {
             scene ??= new SceneList(this);
@@ -29,6 +32,45 @@ namespace PaidLeave
             nums = scene.numbers;
             listed += (Stopwatch.GetTimestamp() - from) * 1000d / Stopwatch.Frequency;
             Listed(0, now, eye, tan);
+        }
+
+        /// One picture with nothing in it from the script engine: all of `street`, seen from `from` (`gl.render` in render/renderer.ts). What the lens
+        /// does to it is sent apart (`BodycamPassUnity.Send`). Not in the same picture as `Draw`: both move the camera and count the lamps.
+        public void Show(Three.Scene street, Three.PerspectiveCamera from, double now, Camera eye, bool waitForPictures)
+        {
+            var began = Stopwatch.GetTimestamp();
+            scene ??= new SceneList(this);
+            scene.leads = true;
+            if (scene.roots.Count != 1 || scene.roots[0] != street)
+            {
+                scene.roots.Clear();
+                scene.roots.Add(street);
+            }
+            (scene.fog, scene.background) = (street.fog, street.background as Three.Color);
+            // Hanging on nothing, nobody else works out where it is.
+            if (from.parent == null) from.UpdateMatrixWorld();
+            Views.Unseen.DrawnFrom(from);
+            scene.Collect(from);
+            nums = scene.numbers;
+            foreach (var s in sheets.Values) s.Turn(waitForPictures);
+
+            var e = from.matrixWorld.elements;
+            Vector3 Column(int c) => new(-(float)e[c * 4], (float)e[c * 4 + 1], (float)e[c * 4 + 2]);
+            eye.transform.SetPositionAndRotation(Column(3), Quaternion.LookRotation(-Column(2), Column(1)));
+            eye.fieldOfView = (float)from.fov;
+            eye.clearFlags = plain != null ? CameraClearFlags.SolidColor : CameraClearFlags.Skybox;
+            if (plain is { } flat) eye.backgroundColor = flat;
+            stamp++;
+            drawn = lamp = 0;
+            Shader.SetGlobalFloat("_PdSting", 0);
+            Listed(0, now, eye, Mathf.Tan(eye.fieldOfView * Mathf.Deg2Rad / 2));
+            for (; lamp < lamps.Count; lamp++) lamps[lamp].enabled = false;
+            foreach (var k in kept.Values)
+            {
+                drawn += k.shown.Count;
+                foreach (var (how, form, part, at) in k.drawn) Put(how, form, part, at);
+            }
+            listed += (Stopwatch.GetTimestamp() - began) * 1000d / Stopwatch.Frequency;
         }
 
         void ISceneHost.Shape(int id, int kind, float[] at, float[] n, float[] uv, float[] c, int cSize, int[] index, float[] bone, float[] weight, float[] rest) =>

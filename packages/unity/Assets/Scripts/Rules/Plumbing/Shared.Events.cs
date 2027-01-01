@@ -24,7 +24,7 @@ namespace PaidLeave.Sim
         public object Copy() => new Hit(this);
     }
 
-    public sealed partial class SimEvent : ICopy, ILine, ISpoken, IDripTag, IShape10OrSimEvent, ISceneSilencesLine, ISpeakerOfE, IKeepPursuitsEvents, IFirstSeenE
+    public sealed partial class SimEvent : ICopy, ILine, ISpoken, IDripTag, IShape8OrSimEvent, ISceneSilencesLine, ISpeakerOfE, IKeepPursuitsEvents, IFirstSeenE
     {
         public SimEvent() { }
         public SimEvent(SimEvent o)
@@ -248,7 +248,7 @@ namespace PaidLeave.Sim
         double? ISpoken.dur { get => dur; set => dur = value; }
         double? ISpoken.oi { get => oi; set => oi = value; }
         double? IDripTag.si { get => si; set => si = value; }
-        double IShape10OrSimEvent.t { get => t; set => t = value; }
+        double IShape8OrSimEvent.t { get => t; set => t = value; }
         string ISceneSilencesLine.type { get => type; set => type = value; }
         string ISceneSilencesLine.who { get => (string)who; set => who = value; }
         string ISceneSilencesLine.group { get => group; set => group = value; }
@@ -534,8 +534,8 @@ namespace PaidLeave.Sim
         }
     }
 
-    [OneOf(typeof(SimEvent), typeof(Shape10))]
-    public interface IShape10OrSimEvent : ICopy
+    [OneOf(typeof(SimEvent), typeof(Shape8))]
+    public interface IShape8OrSimEvent : ICopy
     {
         double t { get; set; }
     }

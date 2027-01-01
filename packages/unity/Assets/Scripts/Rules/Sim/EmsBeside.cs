@@ -243,7 +243,7 @@ namespace PaidLeave.Sim
                 }
             }
             var @out = new List<Vec3>();
-            for (double k = by.At(-1).Value; k > 0; k = by[(int)k]) @out.Insert(0, new Vec3(nodes[(int)k]));
+            for (double k = by.FromEnd(1).Value; k > 0; k = by[(int)k]) @out.Insert(0, new Vec3(nodes[(int)k]));
             return @out;
         }
     }

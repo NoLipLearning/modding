@@ -503,7 +503,7 @@ namespace PaidLeave.Sim
                 {
                     b.key = null;
                     if (StageRules.FacePassing(world, who) == null)
-                        StageRules.ActBeat(world, who, new ActBeatB { face = null });
+                        StageRules.ActBeat(world, who, new ActBeatB { face = "" });
                 }
                 if (b.beats == null && !(b.face != null && t < (b.face.release ?? 0))) world.acting.Remove(who);
                 return;

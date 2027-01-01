@@ -278,7 +278,7 @@ namespace PaidLeave.Sim
         public Vec3 to;
     }
 
-    public sealed partial class Shape16
+    public sealed partial class Shape14
     {
         public Vec3 pos;
         public double yaw;
@@ -1978,11 +1978,13 @@ namespace PaidLeave.Sim
                             ? new List<FpvFrameNetted> {
                                 Js.Make(new FpvFrameNetted { si = si, at = r.net }, o2 =>
                                 {
-                                    o2.Assign(r.mode == "peel"
-                                        ? new FpvFrameNetted { by = si }
-                                        : f.runners[(int)(1 - si)].mode == "help"
-                                            ? new FpvFrameNetted { by = 1 - si }
-                                            : new FpvFrameNetted());
+                                    if (r.mode == "peel") {
+                                        o2.by = si;
+                                    } else {
+                                        if (f.runners[(int)(1 - si)].mode == "help") {
+                                            o2.by = 1 - si;
+                                        }
+                                    }
                                     if (FpvNetActs.RunsInNet(r.mode)) {
                                         o2.up = true;
                                     }
@@ -2014,7 +2016,7 @@ namespace PaidLeave.Sim
         {
             var own = i > 0 && f?.phase != "tour" ? (IFlightFrame)f?.wing?.At(i - 1) : null;
             if (f == null || own == null) return f;
-            var rest = new Shape16(f);
+            var rest = new Shape14(f);
             return Js.Make(new FpvFrame(rest), o1 =>
             {
                 o1.Assign(own);

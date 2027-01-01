@@ -120,7 +120,7 @@ namespace PaidLeave.Sim
         {
             if (s.opts.tutorial != null || s.opts.pursuitRun == true || s.opts.freeRoam == true) return false;
             if (s.home != null) return true;
-            var last = s.calls.At(-1);
+            var last = s.calls.FromEnd(1);
             if (last != null && last.state != "done" && last.state != "handedOff") return false;
             if (!BigOut(s) && s.t < lastCallAt) return false;
             return s.t >= (last?.endedAt ?? 0) + HOME_AFTER;

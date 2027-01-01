@@ -16,6 +16,7 @@ namespace PaidLeave.Sim
         public bool spawned;
         /// <summary>The road in, worked out once when called (null: he walks in). Missing until planned.</summary>
         public Lane lane;
+        public bool? laneKnown;
     }
 
     /// <summary>What the backup officer is up to (kept on his `Officer`, so snapshots carry it).</summary>
@@ -437,7 +438,11 @@ namespace PaidLeave.Sim
         {
             var b = world.backup;
             if (b == null || b.spawned || world.mission.ended) return;
-            if (b.lane == null) b.lane = PlanLane(world);
+            if (b.laneKnown != true)
+            {
+                b.lane = PlanLane(world);
+                b.laneKnown = true;
+            }
             var lane = b.lane;
             var travel = lane != null ? lane.length / (DRIVE_SPEED * 0.8) + 2 : 0;
             if (world.t < b.dueAt - travel) return;

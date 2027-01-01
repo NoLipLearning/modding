@@ -52,7 +52,7 @@ namespace PaidLeave.Sim
         public static bool Zapped(World world, IZappedD d) => d.zapped != null && world.t - d.zapped.at < TASED.cycle;
 
         /// <summary>For the picture.</summary>
-        public static ITasedFrameResult TasedFrame(Tased t, double now) =>
+        public static TasedFrameResult TasedFrame(Tased t, double now) =>
             new TasedFrameResult { tased = new TasedFrame { @for = Js.Round((now - t.at) * 1000) / 1000 } };
 
         internal static readonly List<double> LOCKED = SkeletonRules.Pose(

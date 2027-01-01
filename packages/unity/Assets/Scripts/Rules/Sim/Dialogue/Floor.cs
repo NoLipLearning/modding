@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 
 namespace PaidLeave.Sim
 {
-    public sealed partial class Shape11
+    public sealed partial class Shape9
     {
         public Table<double?> seconds;
     }
@@ -277,7 +277,7 @@ namespace PaidLeave.Sim
 
     public static class DialogueFloor
     {
-        internal static readonly Shape11 JsonLineLengths = Content.Load<Shape11>("dialogue/lineLengths.json");
+        internal static readonly Shape9 JsonLineLengths = Content.Load<Shape9>("dialogue/lineLengths.json");
 
         /// <summary>
         /// Who has the floor. The sim knows how long every line takes to say (content/dialogue/

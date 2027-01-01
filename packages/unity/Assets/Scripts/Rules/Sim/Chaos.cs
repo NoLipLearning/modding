@@ -52,7 +52,7 @@ namespace PaidLeave.Sim
         public List<string> hashes;
     }
 
-    public sealed partial class Shape10
+    public sealed partial class Shape8
     {
         public double t;
     }
@@ -346,8 +346,8 @@ namespace PaidLeave.Sim
                     result.firstTalk = talk.Find(e => e.type == "speak")?.t;
                     double last = 0;
                     double quiet = 0;
-                    foreach (var e in new List<IShape10OrSimEvent>(talk.ConvertAll<IShape10OrSimEvent>(x1 => x1)) {
-                        new Shape10 { t = w1.t },
+                    foreach (var e in new List<IShape8OrSimEvent>(talk.ConvertAll<IShape8OrSimEvent>(x1 => x1)) {
+                        new Shape8 { t = w1.t },
                     })
                     {
                         quiet = Math.Max(quiet, e.t - last);

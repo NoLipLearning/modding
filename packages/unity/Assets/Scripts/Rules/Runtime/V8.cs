@@ -1046,7 +1046,160 @@ public static partial class V8
         return hx > 0 ? t : -t;
     }
 
-    public static double Pow(double x, double y) => Math.Pow(x, y);
+    /// <summary>x to the power y, as V8 has it: not what `Math.Pow` gives, which is also another one on Windows and Mac.</summary>
+    public static double Pow(double x, double y)
+    {
+        if (y == 2) return x * x;
+        if (y == 0) return 1;
+        if (double.IsNaN(x) || double.IsNaN(y)) return double.NaN;
+        if ((x == 1 || x == -1) && double.IsInfinity(y)) return double.NaN;
+        if (x == 0 || double.IsInfinity(x) || double.IsInfinity(y)) return Math.Pow(x, y);
+        long bx = BitConverter.DoubleToInt64Bits(x), by = BitConverter.DoubleToInt64Bits(y);
+        int hx = (int)(bx >> 32), hy = (int)(by >> 32);
+        uint lx = (uint)bx, ly = (uint)by;
+        int ix = hx & 0x7fffffff, iy = hy & 0x7fffffff;
+
+        // Whether y is a whole number: 0 no, 1 odd, 2 even. Only asked for a negative x.
+        var whole = 0;
+        if (hx < 0)
+        {
+            if (iy >= 0x43400000) whole = 2;
+            else if (iy >= 0x3ff00000)
+            {
+                var k = (iy >> 20) - 0x3ff;
+                if (k > 20)
+                {
+                    var j = ly >> (52 - k);
+                    if (j << (52 - k) == ly) whole = 2 - (int)(j & 1);
+                }
+                else if (ly == 0)
+                {
+                    var j = iy >> (20 - k);
+                    if (j << (20 - k) == iy) whole = 2 - (j & 1);
+                }
+            }
+        }
+        if (ly == 0)
+        {
+            if (iy == 0x3ff00000) return hy < 0 ? 1 / x : x;
+            if (hy == 0x3fe00000 && hx >= 0) return Math.Sqrt(x);
+        }
+        var ax = Math.Abs(x);
+        if (lx == 0 && ix == 0x3ff00000) return hx < 0 ? whole == 0 ? double.NaN : whole == 1 ? -1 : 1 : 1;
+        if (hx < 0 && whole == 0) return double.NaN;
+        var s = hx < 0 && whole == 1 ? -1.0 : 1.0;
+
+        double t1, t2, t, u, v, w;
+        if (iy > 0x41e00000)
+        {
+            if (iy > 0x43f00000)
+            {
+                if (ix <= 0x3fefffff) return hy < 0 ? double.PositiveInfinity : 0;
+                if (ix >= 0x3ff00000) return hy > 0 ? double.PositiveInfinity : 0;
+            }
+            if (ix < 0x3fefffff) return hy < 0 ? s * double.PositiveInfinity : s * 0.0;
+            if (ix > 0x3ff00000) return hy > 0 ? s * double.PositiveInfinity : s * 0.0;
+            t = ax - 1;
+            w = t * t * (0.5 - t * (0.3333333333333333333333 - t * 0.25));
+            u = 1.44269502162933349609e+00 * t;
+            v = t * 1.92596299112661746887e-08 - w * 1.44269504088896338700e+00;
+            t1 = LowGone(u + v);
+            t2 = v - (t1 - u);
+        }
+        else
+        {
+            var n = 0;
+            if (ix < 0x00100000)
+            {
+                ax *= 9007199254740992.0;
+                n -= 53;
+                ix = (int)(BitConverter.DoubleToInt64Bits(ax) >> 32);
+            }
+            n += (ix >> 20) - 0x3ff;
+            var j = ix & 0x000fffff;
+            ix = j | 0x3ff00000;
+            int k;
+            if (j <= 0x3988E) k = 0;
+            else if (j < 0xBB67A) k = 1;
+            else
+            {
+                k = 0;
+                n += 1;
+                ix -= 0x00100000;
+            }
+            ax = WithHigh(ax, ix);
+            double bp = k == 0 ? 1 : 1.5, dpH = k == 0 ? 0 : 5.84962487220764160156e-01, dpL = k == 0 ? 0 : 1.35003920212974897128e-08;
+            u = ax - bp;
+            v = 1 / (ax + bp);
+            var ss = u * v;
+            var sH = LowGone(ss);
+            var tH = WithHigh(0, ((ix >> 1) | 0x20000000) + 0x00080000 + (k << 18));
+            var tL = ax - (tH - bp);
+            var sL = v * (u - sH * tH - sH * tL);
+            var s2 = ss * ss;
+            var r = s2 * s2 * (5.99999999999994648725e-01 + s2 * (4.28571428578550184252e-01 + s2 * (3.33333329818377432918e-01
+                + s2 * (2.72728123808534006489e-01 + s2 * (2.30660745775561754067e-01 + s2 * 2.06975017800338417784e-01)))));
+            r += sL * (sH + ss);
+            s2 = sH * sH;
+            tH = LowGone(3.0 + s2 + r);
+            tL = r - (tH - 3.0 - s2);
+            u = sH * tH;
+            v = sL * tH + tL * ss;
+            var pH = LowGone(u + v);
+            var pL = v - (pH - u);
+            var zH = 9.61796700954437255859e-01 * pH;
+            var zL = -7.02846165095275826516e-09 * pH + pL * 9.61796693925975554329e-01 + dpL;
+            t = n;
+            t1 = LowGone(zH + zL + dpH + t);
+            t2 = zL - (t1 - t - dpH - zH);
+        }
+
+        var y1 = LowGone(y);
+        var p = (y - y1) * t1 + y * t2;
+        var q = y1 * t1;
+        var z = p + q;
+        var bz = BitConverter.DoubleToInt64Bits(z);
+        var jj = (int)(bz >> 32);
+        var ii = (int)bz;
+        if (jj >= 0x40900000)
+        {
+            if (((jj - 0x40900000) | ii) != 0 || p + 8.0085662595372944372e-0017 > z - q) return s * double.PositiveInfinity;
+        }
+        else if ((jj & 0x7fffffff) >= 0x4090cc00)
+        {
+            if (((jj - unchecked((int)0xc090cc00)) | ii) != 0 || p <= z - q) return s * 0.0;
+        }
+        var i = jj & 0x7fffffff;
+        var kk = (i >> 20) - 0x3ff;
+        var m = 0;
+        if (i > 0x3fe00000)
+        {
+            m = jj + (0x00100000 >> (kk + 1));
+            kk = ((m & 0x7fffffff) >> 20) - 0x3ff;
+            t = WithHigh(0, m & ~(0x000fffff >> kk));
+            m = ((m & 0x000fffff) | 0x00100000) >> (20 - kk);
+            if (jj < 0) m = -m;
+            q -= t;
+        }
+        t = LowGone(p + q);
+        u = t * 6.93147182464599609375e-01;
+        v = (p - (t - q)) * 6.93147180559945286227e-01 + t * -1.90465429995776804525e-09;
+        z = u + v;
+        w = v - (z - u);
+        t = z * z;
+        t1 = z - t * (1.66666666666666019037e-01 + t * (-2.77777777770155933842e-03 + t * (6.61375632143793436117e-05
+            + t * (-1.65339022054652515390e-06 + t * 4.13813679705723846039e-08))));
+        // The last bracket belongs outside the division; V8 has it inside, and so do all the numbers of the old game.
+        var last = z * t1 / (t1 - 2.0 - (w + z * w));
+        z = 1.0 - (last - z);
+        jj = (int)(BitConverter.DoubleToInt64Bits(z) >> 32) + (m << 20);
+        z = jj >> 20 <= 0 ? ScaleB(z, m) : WithHigh(z, jj);
+        return s * z;
+    }
+
+    private static double LowGone(double x) => BitConverter.Int64BitsToDouble(BitConverter.DoubleToInt64Bits(x) & unchecked((long)0xffffffff00000000));
+
+    private static double WithHigh(double x, int high) => BitConverter.Int64BitsToDouble(((long)high << 32) | (BitConverter.DoubleToInt64Bits(x) & 0xffffffffL));
 
     public static double Hypot(double x, double y)
     {

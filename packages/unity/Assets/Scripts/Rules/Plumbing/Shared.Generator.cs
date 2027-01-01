@@ -28,10 +28,10 @@ namespace PaidLeave.Sim
         public object Copy() => new WalkOn(this);
     }
 
-    public sealed partial class Shape9 : ICopy
+    public sealed partial class Shape7 : ICopy
     {
-        public Shape9() { }
-        public Shape9(Shape9 o)
+        public Shape7() { }
+        public Shape7(Shape7 o)
         {
             if (o == null) return;
             name = o.name;
@@ -47,7 +47,7 @@ namespace PaidLeave.Sim
             sex = o.sex;
             brawls = o.brawls;
         }
-        public Shape9(WalkOn o)
+        public Shape7(WalkOn o)
         {
             if (o == null) return;
             name = o.name;
@@ -63,6 +63,6 @@ namespace PaidLeave.Sim
             sex = o.sex;
             brawls = o.brawls;
         }
-        public object Copy() => new Shape9(this);
+        public object Copy() => new Shape7(this);
     }
 }

@@ -30,6 +30,9 @@ namespace PaidLeave.Three
         public BufferAttribute SetZ(double i, double v) { array[(int)i * itemSize + 2] = (float)v; return this; }
         public BufferAttribute SetXY(double i, double x, double y) { var k = (int)i * itemSize; array[k] = (float)x; array[k + 1] = (float)y; return this; }
         public BufferAttribute SetXYZ(double i, double x, double y, double z) { var k = (int)i * itemSize; array[k] = (float)x; array[k + 1] = (float)y; array[k + 2] = (float)z; return this; }
+        public BufferAttribute SetXYZW(double i, double x, double y, double z, double w) { SetXYZ(i, x, y, z); array[(int)i * itemSize + 3] = (float)w; return this; }
+        public double GetComponent(double i, double k) => array[(int)i * itemSize + (int)k];
+        public BufferAttribute SetComponent(double i, double k, double v) { array[(int)i * itemSize + (int)k] = (float)v; return this; }
         public BufferAttribute Clone() => new BufferAttribute((float[])array.Clone(), itemSize, normalized);
         public BufferAttribute SetUsage(object how) => this;
     }
@@ -43,6 +46,8 @@ namespace PaidLeave.Three
     /// The lists of a shape by name, in the order they were given.
     public sealed class Attributes : Dictionary<string, BufferAttribute>
     {
+        /// One that is not there is null.
+        public new BufferAttribute this[string k] { get => Get(k); set => base[k] = value; }
         BufferAttribute Get(string k) => TryGetValue(k, out var a) ? a : null;
         void Set(string k, BufferAttribute a) { if (a == null) Remove(k); else this[k] = a; }
         public BufferAttribute position { get => Get("position"); set => Set("position", value); }
@@ -277,6 +282,54 @@ namespace PaidLeave.Three
 
     // The makers: the same corners in the same order as the ones of three.js.
 
+    /// A box with rounded edges and corners, the one from three.js's extras. With no segments it is a plain unit box.
+    public class RoundedBoxGeometry : BoxGeometry
+    {
+        public RoundedBoxGeometry(double width = 1, double height = 1, double depth = 1, int segments = 2, double radius = 0.1)
+            : base(1, 1, 1, segments * 2 + 1, segments * 2 + 1, segments * 2 + 1)
+        {
+            var total = segments * 2 + 1;
+            radius = Math.Min(Math.Min(width / 2, height / 2), Math.Min(depth / 2, radius));
+            if (total == 1) return;
+            var loose = ToNonIndexed();
+            index = null;
+            foreach (var part in new[] { "position", "normal", "uv" }) SetAttribute(part, loose.attributes[part]);
+            float[] at = attributes["position"].array, facing = attributes["normal"].array, uv = attributes["uv"].array;
+            double bx = width / 2 - radius, by = height / 2 - radius, bz = depth / 2 - radius, half = 0.5 / total;
+            var faceTris = at.Length / 6;
+            for (int i = 0, j = 0; i < at.Length; i += 3, j += 2)
+            {
+                double x = at[i], y = at[i + 1], z = at[i + 2];
+                var n = new Vector3(x - Math.Sign(x) * half, y - Math.Sign(y) * half, z - Math.Sign(z) * half).Normalize();
+                at[i] = (float)(bx * Math.Sign(x) + n.x * radius);
+                at[i + 1] = (float)(by * Math.Sign(y) + n.y * radius);
+                at[i + 2] = (float)(bz * Math.Sign(z) + n.z * radius);
+                facing[i] = (float)n.x; facing[i + 1] = (float)n.y; facing[i + 2] = (float)n.z;
+                double u, v;
+                switch (i / faceTris)
+                {
+                    case 0: { var f = new Vector3(1, 0, 0); u = Across(f, n, 2, 1, radius, depth); v = 1 - Across(f, n, 1, 2, radius, height); break; }
+                    case 1: { var f = new Vector3(-1, 0, 0); u = 1 - Across(f, n, 2, 1, radius, depth); v = 1 - Across(f, n, 1, 2, radius, height); break; }
+                    case 2: { var f = new Vector3(0, 1, 0); u = 1 - Across(f, n, 0, 2, radius, width); v = Across(f, n, 2, 0, radius, depth); break; }
+                    case 3: { var f = new Vector3(0, -1, 0); u = 1 - Across(f, n, 0, 2, radius, width); v = 1 - Across(f, n, 2, 0, radius, depth); break; }
+                    case 4: { var f = new Vector3(0, 0, 1); u = 1 - Across(f, n, 0, 1, radius, width); v = 1 - Across(f, n, 1, 0, radius, height); break; }
+                    default: { var f = new Vector3(0, 0, -1); u = Across(f, n, 0, 1, radius, width); v = 1 - Across(f, n, 1, 0, radius, height); break; }
+                }
+                uv[j] = (float)u; uv[j + 1] = (float)v;
+            }
+        }
+
+        /// How far across the picture a corner is (axes: 0 is x, 1 is y, 2 is z).
+        static double Across(Vector3 face, Vector3 normal, int uvAxis, int gone, double radius, double side)
+        {
+            double arc = 2 * Math.PI * radius / 4, middle = Math.Max(side - 2 * radius, 0);
+            var n = new Vector3(gone == 0 ? 0 : normal.x, gone == 1 ? 0 : normal.y, gone == 2 ? 0 : normal.z).Normalize();
+            double ofArc = 0.5 * arc / (arc + middle), turned = 1 - n.AngleTo(face) / (Math.PI / 4);
+            var along = uvAxis == 0 ? n.x : uvAxis == 1 ? n.y : n.z;
+            return Math.Sign(along) == 1 ? turned * ofArc : middle / (arc + middle) + ofArc + ofArc * (1 - turned);
+        }
+    }
+
     public class BoxGeometry : BufferGeometry
     {
         public BoxGeometry(double w = 1, double h = 1, double d = 1, double nx = 1, double ny = 1, double nz = 1)
@@ -324,8 +377,11 @@ namespace PaidLeave.Three
     /// Standing along y, `top` and `foot` wide (radius).
     public class CylinderGeometry : BufferGeometry
     {
+        public readonly double radiusTop, radiusBottom;
+        public readonly bool openEnded;
         public CylinderGeometry(double top = 1, double foot = 1, double h = 1, double around = 32, double along = 1, bool open = false, double from = 0, double turn = Math.PI * 2)
         {
+            (radiusTop, radiusBottom, openEnded) = (top, foot, open);
             int seg = (int)Math.Floor(around), rows = (int)Math.Floor(along);
             var m = new Making();
             var slope = (foot - top) / h;

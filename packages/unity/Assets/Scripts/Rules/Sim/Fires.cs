@@ -289,7 +289,7 @@ namespace PaidLeave.Sim
             double Count() => (born[root] = (born[root] ?? 0) + 1).Value;
             bool Free(XZ p) =>
                 !kin.Exists(o => V8.Hypot(o.x - p.x, o.z - p.z) < SAME)
-                && !running.Exists(l => V8.Hypot(l.way.At(-2).Value - p.x, l.way.At(-1).Value - p.z) < SAME)
+                && !running.Exists(l => V8.Hypot(l.way.FromEnd(2).Value - p.x, l.way.FromEnd(1).Value - p.z) < SAME)
                 && V8.Hypot(from.x - p.x, from.z - p.z) < CREEP_REACH;
             var here = new Vec3 { x = f.x, y = 0, z = f.z };
             // The nearest thing that burns, if it can get to it: by its heat, or by running over petrol or grass.

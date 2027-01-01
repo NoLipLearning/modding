@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 
 namespace PaidLeave.Sim
 {
-    public sealed partial class Kerbside : XZ, IVec3OrXZ, ISimEventAtOrVec3OrXZ, INoiseAt, IShape19
+    public sealed partial class Kerbside : XZ, IVec3OrXZ, ISimEventAtOrVec3OrXZ, INoiseAt
     {
         public Kerbside() { }
         public Kerbside(Kerbside o)
@@ -32,8 +32,6 @@ namespace PaidLeave.Sim
         double INoiseAt.x { get => x; set => x = value; }
         double? INoiseAt.y { get => default; set => Js.NoField("Kerbside", "y"); }
         double INoiseAt.z { get => z; set => z = value; }
-        double? IShape19.x { get => x; set => x = value.Value; }
-        double? IShape19.z { get => z; set => z = value.Value; }
     }
 
     public sealed partial class Knocked : ICopy
@@ -126,10 +124,10 @@ namespace PaidLeave.Sim
         public object Copy() => new MessLines(this);
     }
 
-    public sealed partial class Shape17 : ICopy
+    public sealed partial class Shape15 : ICopy
     {
-        public Shape17() { }
-        public Shape17(Shape17 o)
+        public Shape15() { }
+        public Shape15(Shape15 o)
         {
             if (o == null) return;
             x = o.x;
@@ -139,7 +137,7 @@ namespace PaidLeave.Sim
             vx = o.vx;
             vz = o.vz;
         }
-        public Shape17(Knocked o)
+        public Shape15(Knocked o)
         {
             if (o == null) return;
             x = o.x;
@@ -149,6 +147,6 @@ namespace PaidLeave.Sim
             vx = o.vx;
             vz = o.vz;
         }
-        public object Copy() => new Shape17(this);
+        public object Copy() => new Shape15(this);
     }
 }

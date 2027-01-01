@@ -271,7 +271,7 @@ namespace PaidLeave.Sim
 
         /// <summary>Which character walker number `wi` is. The body the client draws is rolled the same way (views.ts).</summary>
         public static string StreetVoice(double wi, double? job = null) =>
-            RoadworkRules.WORKERS.At(job ?? -1)?.voice ?? (voices[(int)wi] ??= (Looks.RollLook(
+            RoadworkRules.WORKERS.At(job ?? -1)?.voice ?? voices.At(wi) ?? voices.Put(wi, (Looks.RollLook(
                 wi * 7919 + 13,
                 "walker"
             ).sex == "f"

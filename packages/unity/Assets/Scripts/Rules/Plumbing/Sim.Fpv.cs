@@ -527,7 +527,7 @@ namespace PaidLeave.Sim
             best = o.best;
             off = o.off;
         }
-        public FpvFrame(Shape16 o)
+        public FpvFrame(Shape14 o)
         {
             if (o == null) return;
             pos = o.pos;
@@ -623,15 +623,6 @@ namespace PaidLeave.Sim
             up = o.up;
         }
         public object Copy() => new FpvFrameNetted(this);
-        public FpvFrameNetted Assign(FpvFrameNetted o)
-        {
-            if (o == null) return this;
-            si = o.si;
-            at = o.at;
-            if (o.by != null) by = o.by;
-            if (o.up != null) up = o.up;
-            return this;
-        }
     }
 
     public sealed partial class FpvFrameShed : ICopy
@@ -649,10 +640,10 @@ namespace PaidLeave.Sim
         public object Copy() => new FpvFrameShed(this);
     }
 
-    public sealed partial class Shape16 : ICopy
+    public sealed partial class Shape14 : ICopy
     {
-        public Shape16() { }
-        public Shape16(Shape16 o)
+        public Shape14() { }
+        public Shape14(Shape14 o)
         {
             if (o == null) return;
             pos = o.pos;
@@ -684,7 +675,7 @@ namespace PaidLeave.Sim
             netted = o.netted;
             shed = o.shed;
         }
-        public Shape16(FpvFrame o)
+        public Shape14(FpvFrame o)
         {
             if (o == null) return;
             pos = o.pos;
@@ -716,6 +707,6 @@ namespace PaidLeave.Sim
             netted = o.netted;
             shed = o.shed;
         }
-        public object Copy() => new Shape16(this);
+        public object Copy() => new Shape14(this);
     }
 }

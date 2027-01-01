@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The C# half of the comparison with the old game (compare.mjs builds and runs it). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>check</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <NoWarn>CS1591;CS0162;CS0168;CS0219;CS0108;CS0649;CS1717;CS1718</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Built on its own first, as Unity does: newer .NET has methods of the same name that count otherwise. -->
+    <ProjectReference Include="rules/Rules.csproj" />
+    <Compile Include="$(CheckDir)/Check.cs" />
+  </ItemGroup>
+</Project>

@@ -66,6 +66,7 @@ namespace PaidLeave.Sim
         public double fire;
         public Vec3 at;
         public Lane lane;
+        public bool? laneKnown;
         public Vec3 @base;
         public List<FireMan> men;
         /// <summary>`by`: the officer who holds it, by index.</summary>
@@ -73,7 +74,7 @@ namespace PaidLeave.Sim
         public double nextYell;
         public List<double> said;
         /// <summary>When an officer was last soaked, by index.</summary>
-        public List<double> wet;
+        public List<double?> wet;
         /// <summary>Hoses nobody has hold of, and who is not knocked over again yet by a hose of ours (`hoseHold.ts`).</summary>
         public List<LooseHose> loose;
         public Table<double?> doused;
@@ -283,7 +284,7 @@ namespace PaidLeave.Sim
             if (!EmsCrew.Standable(world, p) || FuelRules.Walled(world, p, at, 0.9)) return false;
             if (!ClearOfCars(world, p)) return false;
             var way = Nav.FindPath(world.level, c.@base, p);
-            var end = way?.At(-1);
+            var end = way?.FromEnd(1);
             if (end == null || Far(end, p) > 0.4) return false;
             double @long = 0;
             way.Reduce(c.@base, (a, b) => Js.Then(@long += Far(a, b), b));
@@ -335,7 +336,7 @@ namespace PaidLeave.Sim
                 jets = new List<FrameFireCrewJets>(),
                 nextYell = 0,
                 said = new List<double>(),
-                wet = new List<double>(),
+                wet = new List<double?>(),
             };
             MissionRules.Radio(world, f.cause == "bin" ? FireCrewLines.FIRE_RADIO.bin : FireCrewLines.FIRE_RADIO.fire);
         }
@@ -343,7 +344,11 @@ namespace PaidLeave.Sim
         internal static void Arrive(World world, FireCrew c)
         {
             if (world.mission.ended) return;
-            if (c.lane == null) c.lane = Backup.PlanLane(world, c.at, ENGINE_HALF);
+            if (c.laneKnown != true)
+            {
+                c.lane = Backup.PlanLane(world, c.at, ENGINE_HALF);
+                c.laneKnown = true;
+            }
             var lane = c.lane;
             var travel = lane != null ? lane.length / (DRIVE_SPEED * 0.8) + 2 : 0;
             if (world.t < c.dueAt - travel) return;
@@ -478,7 +483,7 @@ namespace PaidLeave.Sim
                     }
                 }
                 // Nowhere to see it from: as near as he can get.
-                return Route(world, c.@base, c.at).At(-1) ?? new Vec3(c.@base);
+                return Route(world, c.@base, c.at).FromEnd(1) ?? new Vec3(c.@base);
             }
             var spots = new Table<Vec3> {
                 [CAPTAIN] = Spot(0.15, 7),
@@ -604,7 +609,7 @@ namespace PaidLeave.Sim
             if (!sorted.Exists(f => Fires.RunLine(world, f, BesideEngine(car, f), "engine", c.doomed ?? false)))
                 return "none";
             // (Every try takes a number: the line that did start is the last one.)
-            c.run = world.fireLines.At(-1).id;
+            c.run = world.fireLines.FromEnd(1).id;
             c.savedAt = null;
             c.nextYell = world.t + 0.2;
             if (c.beaten != true && c.doomed != true && world.rng.Next() < 0.4)
@@ -1239,7 +1244,7 @@ namespace PaidLeave.Sim
             var d = Far(m.pos, l.to);
             if (d > 3 || m.path.Count != 0 && d > 1.2)
             {
-                var end = m.path.At(-1);
+                var end = m.path.FromEnd(1);
                 if (end == null || Far(end, l.to) > 1.5) m.path = Route(world, m.pos, l.to);
                 Go(world, m, "run");
                 return true;

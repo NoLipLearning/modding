@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The doors to films and reports without Unity: `node tools/unity/doors/check.mjs`. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9</LangVersion>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <NuGetAudit>false</NuGetAudit>
+    <NoWarn>CS0649;CS0618</NoWarn>
+    <S>../../../packages/unity/Assets/Scripts</S>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(S)/Front/**/*.cs" Exclude="$(S)/**/*Unity.cs" />
+    <Compile Include="$(S)/Core/Doors.cs;$(S)/Core/FilmDoor.cs;$(S)/Core/ReportDoor.cs;$(S)/Store/Store.cs;$(S)/Planner/*.cs" />
+    <Compile Include="$(S)/Tape/Tapes.cs;$(S)/Tape/Moments.cs;$(S)/Net/Desk.cs;$(S)/Net/Posts.cs;$(S)/Net/Reports.cs" />
+    <Compile Include="$(S)/Online/Server.cs;$(S)/Replay/Pictures/Films.cs;$(S)/Replay/Pictures/Export.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Microsoft.ClearScript.V8" Version="7.5.1.1" />
+  </ItemGroup>
+</Project>

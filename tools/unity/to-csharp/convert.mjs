@@ -461,8 +461,8 @@ function typeCode(em, ty) {
             rowsP.push(`${t} ${iname}.${plain(k)} { get => default; set => Js.NoField("${name}", "${k}"); }`);
             continue;
           }
-          const get = em.conv(e(plain(k), own.t), q.t).c;
-          let set = em.conv(e('value', q.t), own.t).c;
+          const get = em.conv(e(plain(k), own.t, P.pri, { maybe: !isValue(own.t) }), q.t).c;
+          let set = em.conv(e('value', q.t, P.pri, { maybe: !isValue(q.t) }), own.t).c;
           if (isValue(own.t) && !own.t.n && q.t.n) set = 'value.Value';
           rowsP.push(`${t} ${iname}.${plain(k)} { get => ${get}; set => ${mine(k)} = ${set}; }`);
         }
@@ -543,7 +543,10 @@ void [G, g, L, P, opt, req];
 if (!process.env.OUT) {
   const meta = (p) => {
     const id = createHash('md5').update('PaidLeave.Sim/' + path.relative(out, p).split(path.sep).join('/')).digest('hex');
-    if (!fs.existsSync(p + '.meta')) fs.writeFileSync(p + '.meta', `fileFormatVersion: 2\nguid: ${id}`);
+    // The way Unity writes them itself, or it changes them on every machine.
+    const kind = fs.statSync(p).isDirectory() ? 'folderAsset: yes\nDefaultImporter' : p.endsWith('.asmdef') ? 'AssemblyDefinitionImporter' : '';
+    const text = `fileFormatVersion: 2\nguid: ${id}` + (kind && `\n${kind}:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n`);
+    if (!fs.existsSync(p + '.meta') || kind) fs.writeFileSync(p + '.meta', text);
   };
   meta(out);
   for (const x of fs.readdirSync(out, { recursive: true })) if (!x.endsWith('.meta')) meta(path.join(out, x));

@@ -45,7 +45,7 @@ namespace PaidLeave.Sim
                 var next = pool.FindAll(x => keep(x));
                 if (next.Count != 0) pool = next;
             }
-            var last = earlier.At(-1);
+            var last = earlier.FromEnd(1);
             if (last == null) return pool;
             Narrow(o => CallKind(o.inc) != last.kind);
             Narrow(o => o.siteId != last.siteId);

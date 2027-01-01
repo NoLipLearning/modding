@@ -119,7 +119,7 @@ namespace PaidLeave.Sim
         {
             var ev = rec.events;
             var seed = rec.seed;
-            var suspect = SharedPronouns.CalledInText(rec.suspect);
+            var suspect = SharedPronouns.CalledInText(rec.suspect ?? "Driver");
             string Say(string key, string who = null, double n = 0)
             {
                 who ??= suspect;

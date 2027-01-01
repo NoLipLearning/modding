@@ -1,0 +1,4 @@
+<Project>
+  <!-- The converted rules, for the people build next door (its own folder, so the two builds never share files). -->
+  <Import Project="../rules-check/Rules.csproj" />
+</Project>

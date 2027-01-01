@@ -47,12 +47,12 @@ namespace PaidLeave.Sim
         /// stop, and decides which seated tells the officer sees at the window. Everything it keeps is plain
         /// data on `driver.personality`, so a co-op snapshot carries it.
         /// </summary>
-        public static readonly List<PersonalityDef> PERSONALITIES = Schemas.Parse<Shape12>(
+        public static readonly List<PersonalityDef> PERSONALITIES = Schemas.Parse<Shape10>(
             Schemas.PersonalitiesFileSchema,
             JsonPersonalities
         ).personalities;
 
-        public static readonly List<HookDef> HOOKS = Schemas.Parse<Shape13>(Schemas.HooksFileSchema, JsonHooks).hooks;
+        public static readonly List<HookDef> HOOKS = Schemas.Parse<Shape11>(Schemas.HooksFileSchema, JsonHooks).hooks;
 
         /// <summary>The types added with mic mode. Tests with fixed seeds keep drawing only from the older six.</summary>
         public static readonly JsSet<string> EXTRA_TYPES = new JsSet<string>(new List<string> {

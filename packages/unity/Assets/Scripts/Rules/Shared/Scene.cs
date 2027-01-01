@@ -78,7 +78,7 @@ namespace PaidLeave.Sim
     {
         /// <summary>It travels in a co-op player's message when they choose, which takes only these letters.</summary>
         public string id;
-        public List<SceneStep> steps;
+        public List<ISceneStep> steps;
         /// <summary>The player decides. `silence`: what happens if they say nothing for this long.</summary>
         public SceneNodeFork fork;
         public string next;
@@ -216,7 +216,7 @@ namespace PaidLeave.Sim
                 }.FindAll(x => x != null).Count;
                 if (ways != 1) @out.Add($"\"{n.id}\" needs exactly one of fork, next, branch, random, end or done");
                 if (Js.Truthy(n.reason) && n.end == null) @out.Add($"\"{n.id}\" has a reason but no end");
-                if (n.branch?.At(-1)?.@if != null) @out.Add($"the last branch of \"{n.id}\" must have no \"if\"");
+                if (n.branch?.FromEnd(1)?.@if != null) @out.Add($"the last branch of \"{n.id}\" must have no \"if\"");
                 if (n.fork?.choices.TrueForAll(c => c.@if != null) == true && n.fork.silence == null)
                     @out.Add($"every choice in \"{n.id}\" has an \"if\", so it needs a silence too");
                 if (n.fork?.duel != null && n.fork.choices.Count != 3)

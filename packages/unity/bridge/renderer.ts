@@ -7,6 +7,7 @@ import { drawnFrom } from '../../client/src/render/unseen';
 import type { GameRenderer } from '../../client/src/render/renderer';
 import { finishFaces } from './faceMotion';
 import * as hud from './hud';
+import { placeShown } from './places';
 
 import './replayCamera';
 
@@ -42,7 +43,7 @@ export const createRenderer = (): GameRenderer =>
     render(scene: THREE.Scene, cam: THREE.PerspectiveCamera, p: unknown) {
       drawnFrom(cam);
       finishFaces();
-      scene.updateMatrixWorld();
+      placeShown(scene);
       if (!cam.parent) cam.updateMatrixWorld();
       post = p;
       drawn++;

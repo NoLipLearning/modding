@@ -27,12 +27,12 @@ const [UPPER, FORE] = [RIG.upperArm * BODY_SCALE, RIG.foreArm * BODY_SCALE];
 /** From the hands' work to the officer's lens: back towards him, and up (m). */
 const LENS = { back: 0.4, up: 0.42, low: 0.62, high: 1.32 };
 /** An officer's shoulders from his lens, level (m): out, down, behind. */
-const SHOULDER = { x: RIG.shoulderX * BODY_SCALE, y: 0.33, z: 0.1 };
+export const SHOULDER = { x: RIG.shoulderX * BODY_SCALE, y: 0.33, z: 0.1 };
 /** How long he takes to bend down to it and to come up again (s). */
 const [DOWN_S, UP_S] = [0.28, 0.4];
 
 /** How far up the forearm the hand closes, as in Grip.cs. */
-const UP = 0.32;
+export const UP = 0.32;
 
 type Held = {
   id: number;
@@ -48,7 +48,7 @@ type Held = {
   way: THREE.Vector3;
   w: number;
   /** The officer's hands and the forearm under each: where it is, and which way its elbow lies. World. */
-  hands: { p: THREE.Vector3; up: THREE.Vector3; close: number; turn: number; over: boolean; t: number }[];
+  hands: OnArm[];
   prog: number;
   over: boolean;
   /** Are his arms ours to move? */
@@ -61,7 +61,7 @@ const all = new Map<number, Held>();
 const went = new Map<number, { t: number; p: number; rate: number }>();
 
 /** Frames of a video of the call are older than the call itself: those show what the rules had. */
-const live = (w: World | null, f: Frame): w is World => !!w && w.frames.length > 1 && f.t > w.t - 0.2;
+export const live = (w: World | null, f: Frame): w is World => !!w && w.frames.length > 1 && f.t > w.t - 0.2;
 
 function progress(w: World, oi: number, t: number): number {
   const o = w.officers[oi]!;
@@ -119,7 +119,7 @@ const _m = new THREE.Matrix4();
 const _to = new THREE.Quaternion();
 const Y = new THREE.Vector3(0, 1, 0);
 
-const officerIn = (f: Frame, oi: number) => (oi ? f.others?.[oi - 1] : f.officer);
+export const officerIn = (f: Frame, oi: number) => (oi ? f.others?.[oi - 1] : f.officer);
 
 /** Points a man's arm: the elbow and the wrist, both in the space of his chest (m). `k`: how much of it. */
 function aim(h: HumanView, s: 'L' | 'R', elbow: THREE.Vector3, wrist: THREE.Vector3, k: number): void {
@@ -190,15 +190,7 @@ function hang(id: number, h: HumanView, f: Frame, free: boolean, cuffed: boolean
   free ||= _a.set(0, 0, 1).applyQuaternion(_q).y < (g?.free ? -0.2 : -0.5);
   const inChest = (v: THREE.Vector3) => v.sub(_o).applyQuaternion(_qi);
   if (!g) {
-    const point = () => ({
-      p: new THREE.Vector3(),
-      up: new THREE.Vector3(0, 1, 0),
-      close: 0,
-      turn: 0,
-      over: false,
-      t: f.t,
-    });
-    g = { id, oi, t: f.t, h, crossed: false, out: new Float32Array(28), lens: new THREE.Vector3(), look: new THREE.Vector3(), way: new THREE.Vector3(), w: 0, hands: [point(), point()], prog: 0, over: false, free }; // prettier-ignore
+    g = { id, oi, t: f.t, h, crossed: false, out: new Float32Array(28), lens: new THREE.Vector3(), look: new THREE.Vector3(), way: new THREE.Vector3(), w: 0, hands: [onArm(f.t), onArm(f.t)], prog: 0, over: false, free }; // prettier-ignore
     all.set(id, g);
   }
   const dt = f.t - g.t;
@@ -311,7 +303,7 @@ const mine = (oi: number) => {
   for (const g of all.values()) if (g.oi === oi && g.w > 0) return g;
   return undefined;
 };
-const ease = (k: number) => k * k * (3 - 2 * k);
+export const ease = (k: number) => k * k * (3 - 2 * k);
 
 function lens(oi: number, cam: THREE.Camera, f: Frame): void {
   const g = mine(oi);
@@ -337,58 +329,90 @@ const mix = (a: readonly number[], b: readonly number[], k: number) => a.map((v,
 /** Round something as thick as a sleeve: half way between reaching and holding a bar. */
 const ROUND = mix(POSES.reach, POSES.hook, 0.55);
 
+/** A hand of the officer's own on somebody's forearm: where, and which way its elbow lies (world), and how shut it is. */
+export type OnArm = {
+  p: THREE.Vector3;
+  up: THREE.Vector3;
+  close: number;
+  turn: number;
+  over: boolean;
+  t: number;
+};
+export const onArm = (t: number): OnArm => ({
+  p: new THREE.Vector3(),
+  up: new THREE.Vector3(0, 1, 0),
+  close: 0,
+  turn: 0,
+  over: false,
+  t,
+});
+
+/** That hand before his lens, `i` 0 his left one. `t`: now; `drop`: still so far below (m); `open`: its fingers before they shut. */
+export function handOn(
+  h: OnArm,
+  i: number,
+  cam: THREE.Camera,
+  t: number,
+  drop: number,
+  open = POSES.reach,
+): HandPose {
+  // prettier-ignore
+  _qi.copy(cam.quaternion).invert();
+  _w.set(0, 0, -1).applyQuaternion(cam.quaternion);
+  const flip = i ? 1 : -1;
+  // From above: palm down on the forearm, thumb towards his hand, fingers over it and down the far side.
+  _y.set(SHOULDER.x * flip * 0.6, -SHOULDER.y, SHOULDER.z).applyQuaternion(cam.quaternion).add(cam.position); // prettier-ignore
+  _z.subVectors(h.p, _y).normalize();
+  // The back of the hand to the lens: pointing away from it, the sleeve would lie over the hand that does the work.
+  _z.multiplyScalar(0.4).add(_w);
+  _z.y -= 0.2;
+  _x.set(flip, 0, 0)
+    .applyQuaternion(cam.quaternion)
+    .lerp(h.up, 0.25 + 0.75 * h.close)
+    .normalize();
+  _z.addScaledVector(_x, -_z.dot(_x)).normalize();
+  _x.multiplyScalar(-flip);
+  _y.crossVectors(_z, _x);
+  // Fingers never down the picture, or the arm comes from above and lies over everything: with his hand away
+  // from the officer the thumb goes towards his elbow instead. It rolls round there, it does not jump.
+  const down = _v.copy(_y).applyQuaternion(_qi).y;
+  if (down < -0.35) h.over = true;
+  else if (down > 0.1) h.over = false;
+  const dt = Math.min(0.1, Math.max(0, t - h.t));
+  h.t = t;
+  h.turn = Math.max(0, Math.min(1, h.turn + (h.over ? dt : -dt) / ROLL_S));
+  if (h.turn) {
+    _x.applyAxisAngle(_z, flip * Math.PI * ease(h.turn));
+    _y.crossVectors(_z, _x);
+  }
+  _to.setFromRotationMatrix(_m.makeBasis(_x, _y, _z));
+  const off = 0.4 + 0.6 * h.close;
+  _v.copy(h.p)
+    .addScaledVector(_y, -0.06)
+    .addScaledVector(_z, -0.068 * off);
+  cam.worldToLocal(_v).divideScalar(ARMS_SCALE);
+  _v.y -= drop;
+  _to.premultiply(_qi);
+  return {
+    side: i ? 'R' : 'L',
+    x: _v.x,
+    y: _v.y,
+    z: _v.z,
+    q: [_to.x, _to.y, _to.z, _to.w] as const,
+    fingers: mix(open, ROUND, h.close),
+  };
+}
+
 function hands(oi: number, cam: THREE.Camera): HandPose[] | null {
   const g = mine(oi);
   if (!g || g.over) return null;
   cam.updateMatrixWorld();
-  _qi.copy(cam.quaternion).invert();
-  _w.set(0, 0, -1).applyQuaternion(cam.quaternion);
+  // Up from below as he bends down to it, not through whatever is in front of the lens.
+  const drop = 1.2 * (1 - ease(Math.min(1, Math.max(0, g.prog - 0.05) / 0.17)));
   return g.hands.map((h, i) => {
-    const flip = i ? 1 : -1;
-    // From above: palm down on the forearm, thumb towards his hand, fingers over it and down the far side.
-    _y.set(SHOULDER.x * flip * 0.6, -SHOULDER.y, SHOULDER.z).applyQuaternion(cam.quaternion).add(cam.position); // prettier-ignore
-    _z.subVectors(h.p, _y).normalize();
-    // The back of the hand to the lens: pointing away from it, the sleeve would lie over the hand that does the work.
-    _z.multiplyScalar(0.4).add(_w);
-    _z.y -= 0.2;
-    _x.set(flip, 0, 0)
-      .applyQuaternion(cam.quaternion)
-      .lerp(h.up, 0.25 + 0.75 * h.close)
-      .normalize();
-    _z.addScaledVector(_x, -_z.dot(_x)).normalize();
-    _x.multiplyScalar(-flip);
-    _y.crossVectors(_z, _x);
-    // Fingers never down the picture, or the arm comes from above and lies over everything: with his hand away
-    // from the officer the thumb goes towards his elbow instead. It rolls round there, it does not jump.
-    const down = _v.copy(_y).applyQuaternion(_qi).y;
-    if (down < -0.35) h.over = true;
-    else if (down > 0.1) h.over = false;
-    const dt = Math.min(0.1, Math.max(0, g.t - h.t));
-    h.t = g.t;
-    h.turn = Math.max(0, Math.min(1, h.turn + (h.over ? dt : -dt) / ROLL_S));
-    if (h.turn) {
-      _x.applyAxisAngle(_z, flip * Math.PI * ease(h.turn));
-      _y.crossVectors(_z, _x);
-    }
-    _to.setFromRotationMatrix(_m.makeBasis(_x, _y, _z));
-    const off = 0.4 + 0.6 * h.close;
-    _v.copy(h.p)
-      .addScaledVector(_y, -0.06)
-      .addScaledVector(_z, -0.068 * off);
-    cam.worldToLocal(_v).divideScalar(ARMS_SCALE);
-    // Up from below as he bends down to it, not through whatever is in front of the lens.
-    _v.y -= 1.2 * (1 - ease(Math.min(1, Math.max(0, g.prog - 0.05) / 0.17)));
-    _to.premultiply(_qi);
     const cuffs = i === 1 && !g.out[24];
-    return {
-      side: i ? 'R' : 'L',
-      x: _v.x,
-      y: _v.y,
-      z: _v.z,
-      q: [_to.x, _to.y, _to.z, _to.w] as const,
-      fingers: mix(cuffs && h.close < 0.5 ? POSES.pinch : POSES.reach, ROUND, h.close),
-      ...(cuffs && !g.out[23] ? { holds: 'cuffs' } : {}),
-    };
+    const pose = handOn(h, i, cam, g.t, drop, cuffs && h.close < 0.5 ? POSES.pinch : POSES.reach);
+    return cuffs && !g.out[23] ? { ...pose, holds: 'cuffs' } : pose;
   });
 }
 

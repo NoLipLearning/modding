@@ -25,15 +25,15 @@ namespace PaidLeave.Sim
 
     public static class FirstShift
     {
-        internal static double LastLine(Shift s) => s.radio.At(-1)?.t ?? -99;
+        internal static double LastLine(Shift s) => s.radio.FromEnd(1)?.t ?? -99;
 
         /// <summary>Seconds since anything happened on the call (any event).</summary>
-        internal static double CallQuiet(Shift s) => s.call != null ? s.call.t - (s.call.events.At(-1)?.t ?? 0) : 0;
+        internal static double CallQuiet(Shift s) => s.call != null ? s.call.t - (s.call.events.FromEnd(1)?.t ?? 0) : 0;
 
         /// <summary>The spike-strip pursuit, while it is the current call (the first shift's finale, plan K7).</summary>
         internal static ShiftCall Chase(Shift s)
         {
-            var c = s.calls.At(-1);
+            var c = s.calls.FromEnd(1);
             return c?.pursuit == true && (c.state == "offered" || c.state == "enRoute") ? c : null;
         }
 

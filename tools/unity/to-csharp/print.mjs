@@ -1,3 +1,4 @@
+/* eslint-disable no-control-regex */
 // A small line-breaking printer. Code strings carry marks for where a line may be broken.
 export const G = '\x01'; // group start
 export const g = '\x02'; // group end
@@ -9,9 +10,8 @@ export const H = '\x07'; // always a new line
 export const C = '\x0e'; // a comma only when broken
 const WIDTH = 120;
 
-// The marks are control characters on purpose.
-// eslint-disable-next-line no-control-regex
-export const strip = (s) => s.replace(/[\x01-\x05\x0e]/g, '').replace(/[\x06\x07]/g, ' ');
+const [GONE, GAP] = ['[\x01-\x05\x0e]', '[\x06\x07]'].map((marks) => new RegExp(marks, 'g'));
+export const strip = (s) => s.replace(GONE, '').replace(GAP, ' ');
 
 export function print(src) {
   // Which groups hold a forced break (they break too).

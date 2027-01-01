@@ -129,7 +129,7 @@ namespace PaidLeave.Sim
         public object Copy() => new ShiftLine(this);
     }
 
-    public sealed partial class ShiftOpts : ICopy, IWorldOpts, IShiftOptsOrWorldOpts, IHeardFromResult
+    public sealed partial class ShiftOpts : ICopy, IWorldOpts, IShiftOptsOrWorldOpts
     {
         public ShiftOpts() { }
         public ShiftOpts(ShiftOpts o)
@@ -189,7 +189,6 @@ namespace PaidLeave.Sim
         Equipment IShiftOptsOrWorldOpts.equipment { get => equipment; set => equipment = value; }
         bool? IShiftOptsOrWorldOpts.freeRoam { get => freeRoam; set => freeRoam = value; }
         List<string> IShiftOptsOrWorldOpts.mods { get => mods; set => mods = value; }
-        HeardOf IHeardFromResult.heardOf { get => default; set => Js.NoField("ShiftOpts", "heardOf"); }
     }
 
     public sealed partial class Shift : ICopy, IShiftOrWorld
@@ -424,7 +423,7 @@ namespace PaidLeave.Sim
         double IFirstShiftShape.d { get => d; set => d = value; }
     }
 
-    public sealed partial class HeardFromResult : ICopy, IHeardFromResult
+    public sealed partial class HeardFromResult : ICopy
     {
         public HeardFromResult() { }
         public HeardFromResult(HeardFromResult o)
@@ -432,24 +431,13 @@ namespace PaidLeave.Sim
             if (o == null) return;
             heardOf = o.heardOf;
         }
-        public HeardFromResult(IHeardFromResult o)
-        {
-            if (o == null) return;
-            heardOf = o.heardOf;
-        }
         public object Copy() => new HeardFromResult(this);
-        HeardOf IHeardFromResult.heardOf { get => heardOf; set => heardOf = value; }
-    }
-    [OneOf(typeof(HeardFromResult))]
-    public interface IHeardFromResult : ICopy
-    {
-        HeardOf heardOf { get; set; }
     }
 
-    public sealed partial class Shape21 : ICopy
+    public sealed partial class Shape17 : ICopy
     {
-        public Shape21() { }
-        public Shape21(Shape21 o)
+        public Shape17() { }
+        public Shape17(Shape17 o)
         {
             if (o == null) return;
             id = o.id;
@@ -496,7 +484,7 @@ namespace PaidLeave.Sim
             hirail = o.hirail;
             half = o.half;
         }
-        public Shape21(Vehicle o)
+        public Shape17(Vehicle o)
         {
             if (o == null) return;
             id = o.id;
@@ -543,6 +531,6 @@ namespace PaidLeave.Sim
             hirail = o.hirail;
             half = o.half;
         }
-        public object Copy() => new Shape21(this);
+        public object Copy() => new Shape17(this);
     }
 }

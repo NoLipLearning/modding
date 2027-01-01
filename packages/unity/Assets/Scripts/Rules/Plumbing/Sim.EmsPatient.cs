@@ -57,10 +57,10 @@ namespace PaidLeave.Sim
         public object Copy() => new Layouts(this);
     }
 
-    public sealed partial class Shape14 : ICopy
+    public sealed partial class Shape12 : ICopy
     {
-        public Shape14() { }
-        public Shape14(Shape14 o)
+        public Shape12() { }
+        public Shape12(Shape12 o)
         {
             if (o == null) return;
             polite = o.polite;
@@ -68,13 +68,13 @@ namespace PaidLeave.Sim
             gap = o.gap;
             kneel = o.kneel;
         }
-        public Shape14(Layouts o)
+        public Shape12(Layouts o)
         {
             if (o == null) return;
             perp = o.perp;
             gap = o.gap;
             kneel = o.kneel;
         }
-        public object Copy() => new Shape14(this);
+        public object Copy() => new Shape12(this);
     }
 }

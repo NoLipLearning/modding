@@ -52,6 +52,9 @@ let cars: Solid[] = [];
 let metal: CarSolid[] = [];
 export const carsNow = (): readonly CarSolid[] => metal;
 
+/** All the boxes by their squares, for the code in Unity that needs its own copy (`animalHost.ts`). */
+export const wallsNow = (): ReadonlyMap<number, readonly Solid[]> => walls;
+
 /** Called when a level's view is built, like `setTerrain`. */
 export function setWalls(level: Level): void {
   walls = new Map();

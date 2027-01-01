@@ -597,7 +597,7 @@ namespace PaidLeave.Sim
             if (took != null)
                 Add(
                     toHospital
-                        ? $"EMS took {SharedPronouns.CalledInText(rec.suspect)} to hospital"
+                        ? $"EMS took {SharedPronouns.CalledInText(rec.suspect ?? "Driver")} to hospital"
                         : "EMS took the injured bystander to hospital",
                     3
                 );
@@ -760,7 +760,7 @@ namespace PaidLeave.Sim
                 outcome = outcome,
                 verdict = verdict,
                 truth = new CommonDialogueAccuse {
-                    label = $"What {SharedPronouns.CalledInText(rec.suspect)} had:",
+                    label = $"What {SharedPronouns.CalledInText(rec.suspect ?? "Driver")} had:",
                     text = SharedPronouns.AboutPerson(TruthText(rec, Has, reveal?.item), rec.suspectSex),
                 },
                 duration = rec.duration,

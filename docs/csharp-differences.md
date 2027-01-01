@@ -41,3 +41,15 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **With `--native-menus`, while the play is still the script's:** a short message on the screen, and a command picked in the same moment as the script's turn, come one picture later (about a hundredth of a second).
 - **When a film of the rating or a scene cannot be saved**, the C# says so. The old code says nothing.
 - **Where today's Unity page does not do what a browser does, the C# does what the browser does:** the demo's card, the microphone test that never stopped, the invisible box after a failed copy, and the size and length limit of the comment boxes.
+
+## Cars, clothes and things people hold
+
+- **Ambulance windows:** every ambulance has panes of its own, so shooting out one leaves the others whole.
+- **Things worn for one call** keep their size when a person's look changes in the middle of it.
+- **Weave of hanging cloth** is drawn by Unity's own paint (`Paint.shader`), in the same amounts as the browser's.
+
+## Bug reports and their films
+
+- **A bug report carries the last forty lines of the game's log**, as the desktop app's do. Today's Unity build sends none. The player's own folder is written as `~`.
+- **A film that could not be written** is removed from the disk at once. Today's Unity build leaves the piece until the game closes.
+- **The footage of the last two calls** can still be sent after the next one began, and never goes with the wrong call.

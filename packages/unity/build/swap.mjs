@@ -110,3 +110,14 @@ function carsNow(world: Place, boxes: readonly Box[]) {
     });
   },
 };
+/** The still part of a place is drawn from C#: bridge/town.ts stands before render/levelView.ts. */
+export const town = {
+  name: 'town',
+  setup(b) {
+    b.onResolve({ filter: /[\\/]levelView$/ }, ({ importer }) =>
+      /[\\/]client[\\/]src[\\/]views\.ts$/.test(importer)
+        ? { path: resolve(here, '../bridge/town.ts') }
+        : undefined,
+    );
+  },
+};

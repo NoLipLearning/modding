@@ -16,6 +16,7 @@ namespace PaidLeave.Sim
             phase = o.phase;
             since = o.since;
             lane = o.lane;
+            laneKnown = o.laneKnown;
             medics = o.medics;
             gurney = o.gurney;
             grip = o.grip;
