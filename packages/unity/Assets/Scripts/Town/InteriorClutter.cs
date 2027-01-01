@@ -225,7 +225,8 @@ namespace PaidLeave.Town
                     Cyl(M(0xd8d8d4, 0.4), f, 0.035, 0.1, w * 0.25, h + 0.05, -0.1);
                     break;
                     case "chair":
-                    if (k < 0.6)
+                    // (A chair that can fly leaves it behind in the air.)
+                    if (k < 0.6 && !Mayhem.On)
                         Box(M(0x3a4a3a, 0.95), f, 0.4, 0.08, 0.1, 0, 0.62, -d / 2 + 0.1);
                     break;
                     case "tv":

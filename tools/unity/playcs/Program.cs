@@ -17,6 +17,9 @@ using Path = System.IO.Path;
 /// dotnet run -- bar-fight 40      another call, that long
 /// dotnet run -- shift 60          a patrol shift
 /// dotnet run -- cuffs             is anybody ever in the lens while he is cuffed (Cuffs.cs); a way behind it, such as kneeling: only that
+/// dotnet run -- chaos             the wilder falls and crashes, off and on (Mayhem.cs)
+/// dotnet run -- wrists            no limp hand folds sideways or ends up in the floor (Wrists.cs)
+/// dotnet run -- hands             everybody's wrists and hands while they do ordinary things (Hands.cs)
 /// dotnet run -- desk              one call and one shift from start to end, as the menus ask for them (Desk.cs)
 /// node whole.mjs                  the whole game from the title screen to the video (Whole.cs)
 /// dotnet run -- every 15          each call there is; "bare" behind it: with every part left out that may be
@@ -113,6 +116,9 @@ static partial class Program
         IEnumerable<string> All(string folder) => Directory.GetFiles($"{content}/{folder}", "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(File.ReadAllText);
         var book = PaidLeave.Replay.CallBook.Read(All("levels"), All("incidents"), All("real"));
         if (args.Length > 0 && args[0] == "cuffs") return Cuffs(book, content, args.Length > 1 ? args[1] : null);
+        if (args.Length > 0 && args[0] == "chaos") return Chaos(book, content, args.Length > 1 ? args[1] : null);
+        if (args.Length > 0 && args[0] == "wrists") return Wrists.Run();
+        if (args.Length > 0 && args[0] == "hands") return EverybodysHands(book, content, args.Length > 1 ? args[1] : null);
         var call = args.Length > 0 ? args[0] : "traffic-stop";
         var seconds = args.Length > 1 ? double.Parse(args[1]) : 20;
         bare = args.Contains("bare");

@@ -662,7 +662,7 @@ namespace PaidLeave.Sim
         /// Not into the box next to it: a man felled in his diner booth was pushed out of the sofa into the table and
         /// back into the sofa, and stayed in both. He comes out over the top or at the side now.
         /// </summary>
-        internal static double WayOut(List<Box> boxes, Box b, double r, double x, double y, double z)
+        internal static double WayOut(List<Box> boxes, Box b, double r, double x, double y, double z, double[] hips = null)
         {
             var c = b.center;
             var h = b.half;
@@ -678,6 +678,7 @@ namespace PaidLeave.Sim
             if (@out[2] <= 0 || @out[3] <= 0) return -1;
             // Never the downward face of a box resting on the ground.
             if (under <= r + 1e-6) @out.Put(2, double.PositiveInfinity);
+            if (Mayhem.On) Mayhem.OneSide(b, hips, x, z, @out);
             double first = -1;
             double m = -1;
             for (int k = 0; k < 6; k++) if (first < 0 || @out[k] < @out[(int)first]) first = k;
@@ -739,13 +740,16 @@ namespace PaidLeave.Sim
                         f.r,
                         pos[(int)a] * f.wa + pos[(int)b] * f.wb,
                         pos[(int)(a + 1)] * f.wa + pos[(int)(b + 1)] * f.wb,
-                        pos[(int)(a + 2)] * f.wa + pos[(int)(b + 2)] * f.wb
+                        pos[(int)(a + 2)] * f.wa + pos[(int)(b + 2)] * f.wb,
+                        pos
                     );
                     if (m < 0) continue;
                     var amount = Math.Min(depth, left);
                     budget[(int)f.a] -= amount;
                     budget[(int)f.b] -= amount;
                     ShiftFlesh(rd, f, Js.Shr(m, 1), m % 2 == 0 ? -amount : amount);
+                    if (Mayhem.On)
+                        foreach (var j in new[] { (int)a, (int)b }) Mayhem.Stopped(rd, j + (int)Js.Shr(m, 1), m % 2 == 0 ? -1 : 1, 0.5);
                     contact[(int)f.a] = (byte)Js.Or32(contact[(int)f.a], 2);
                     contact[(int)f.b] = (byte)Js.Or32(contact[(int)f.b], 2);
                 }
@@ -875,7 +879,7 @@ namespace PaidLeave.Sim
                 foreach (var b in boxes.Each())
                 {
                     if (budget[i] <= 0) break;
-                    var m = WayOut(boxes, b, r, pos[(int)o], pos[(int)(o + 1)], pos[(int)(o + 2)]);
+                    var m = WayOut(boxes, b, r, pos[(int)o], pos[(int)(o + 1)], pos[(int)(o + 2)], pos);
                     if (m < 0) continue;
                     var amount = Math.Min(depth, budget[i]);
                     budget[i] -= amount;
@@ -883,6 +887,7 @@ namespace PaidLeave.Sim
                     // Move prev too: a push-out relocates the particle without giving it speed.
                     pos[(int)(o + Js.Shr(m, 1))] += shift;
                     rd.prev[(int)(o + Js.Shr(m, 1))] += shift;
+                    if (Mayhem.On) Mayhem.Stopped(rd, (int)(o + Js.Shr(m, 1)), shift < 0 ? -1 : 1, 1);
                     contact[i] = (byte)Js.Or32(contact[i], 2);
                 }
                 var floor = ground != null ? ground(pos[(int)o], pos[(int)(o + 2)]) + r : r;
@@ -916,7 +921,7 @@ namespace PaidLeave.Sim
                 }
                 else
                 {
-                    prev[(int)(o + 1)] = pos[(int)(o + 1)] - (pos[(int)(o + 1)] - prev[(int)(o + 1)]) * (1 - f);
+                    prev[(int)(o + 1)] = pos[(int)(o + 1)] - (pos[(int)(o + 1)] - prev[(int)(o + 1)]) * (1 - (Mayhem.Flies(rd) ? 0.02 : f));
                 }
             }
         }
@@ -1082,7 +1087,7 @@ namespace PaidLeave.Sim
                     pos[o + 1] += vy;
                     pos[o + 2] += vz;
                 }
-                budget.Fill(MAX_PUSH);
+                budget.Fill(Mayhem.Flies(rd) ? Mayhem.PUSH : MAX_PUSH);
                 contact.Fill(0);
                 // A rigid (tased) body needs more solver passes to hold its shape exactly while it falls.
                 var iterations = stiff
@@ -1094,7 +1099,7 @@ namespace PaidLeave.Sim
                     if (stiff && rd.tased?.shape != null && (double)it % 2 == 0)
                         HoldShape(pos, rd.tased.shape, rd.tased.turn);
                     if (rd.handsBehind) HandsBehind(rd);
-                    if (beside.Count != 0 && it == 0 && (double)s % 2 == 0)
+                    if (beside.Count != 0 && (Mayhem.On ? it % 5 == 0 : it == 0 && (double)s % 2 == 0))
                         piled = OffOthers(rd, beside, contact)
                         || piled;
                     Collide(rd, boxes, bounds, budget, contact, ground);

@@ -106,14 +106,14 @@ namespace PaidLeave.People
         static readonly Quaternion _raw = new Quaternion();
         static readonly Quaternion _best = new Quaternion();
 
-        /// Moves the arms (their shoulder and elbow joints) out of the head and chest. `props` are points on what
+        /// (`hurry`: somebody stands close by, who moves too.) Moves the arms (their shoulder and elbow joints) out of the head and chest. `props` are points on what
         /// the right hand holds, in the hand's space. Everything is worked out in the chest's space.
-        public static void ClearArms(Bones piv, Variant v, IReadOnlyList<Vector3> props, ArmsAway was, double t, Walls wall = null)
+        public static void ClearArms(Bones piv, Variant v, IReadOnlyList<Vector3> props, ArmsAway was, double t, Walls wall = null, bool hurry = false)
         {
             var dt = t - was.t;
             was.t = t;
             // The first picture, or a jump in the replay: straight there.
-            var k = dt < 0 || dt > 0.5 ? 1 : 1 - Math.Exp(-Rate * dt);
+            var k = dt < 0 || dt > 0.5 ? 1 : 1 - Math.Exp(-(hurry ? 2 : 1) * Rate * dt);
             piv.neck.UpdateMatrix();
             var intoHead = _m.Copy(piv.neck.matrix).Invert();
             for (var s = 0; s < 2; s++)
@@ -189,7 +189,7 @@ namespace PaidLeave.People
                 sh.quaternion.Copy(_best);
                 el.rotation.x = bestBend;
                 _q.Copy(sh.quaternion).Multiply(_raw.Invert());
-                var most = k == 1 ? double.PositiveInfinity : Fastest * dt;
+                var most = k == 1 ? double.PositiveInfinity : (hurry ? 2 : 1) * Fastest * dt;
                 var turn = own.turn.AngleTo(_q);
                 own.turn.Slerp(_q, turn > 1e-6 ? Math.Min(k, most / turn) : 1);
                 own.bend += Math.Max(-most, Math.Min(most, (el.rotation.x - rawBend - own.bend) * k));

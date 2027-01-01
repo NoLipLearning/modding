@@ -514,6 +514,14 @@ namespace PaidLeave.People
             return n < 0 ? null : CAUGHT[n];
         }
         readonly PersonHands.Use use = new PersonHands.Use();
+        /// How much of a hold each hand has of the wheel, since when, and how long taking it lasts (s).
+        readonly double[] wheelK = new double[2];
+        double wheelAt = -9;
+        const double WHEEL_S = 0.16;
+        static readonly Vector3 _fore = new Vector3();
+        static readonly Quaternion _turned = new Quaternion();
+        /// How far a forearm points straight down (1).
+        static double Down(Arm a) => -_fore.Set(0, -1, 0).ApplyQuaternion(a.el.GetWorldQuaternion(_turned)).y;
 
         public void Update(double t)
         {
@@ -528,8 +536,15 @@ namespace PaidLeave.People
                 }
             sculpt.Update(t);
             var wheel = (driving && OnWheel(bones.L), driving && OnWheel(bones.R));
-            if (wheel.Item1) bones.L.hand.quaternion.Copy(Grips.WHEEL_WRISTS[0]);
-            if (wheel.Item2) bones.R.hand.quaternion.Copy(Grips.WHEEL_WRISTS[1]);
+            // Hands come off the wheel and go back to it, they don't click.
+            var since = t - wheelAt;
+            wheelAt = t;
+            for (var i = 0; i < 2; i++)
+            {
+                var (on, had) = ((i == 0 ? wheel.Item1 : wheel.Item2) ? 1.0 : 0, wheelK[i]);
+                wheelK[i] = since < 0 || since > 0.5 ? on : had + Math.Max(-since / WHEEL_S, Math.Min(since / WHEEL_S, on - had));
+                if (wheelK[i] > 0 && !poser.Limp) bones.arms[i].hand.quaternion.Slerp(Grips.WHEEL_WRISTS[i], wheelK[i]);
+            }
             var carrier = poser.Bag.carrier;
             dressed.CarriedBy(carrier?.forward, carrier?.away);
             use.both = dressed.Update(t, poser.Free || driving, Hills.Y);
@@ -537,7 +552,10 @@ namespace PaidLeave.People
             use.hold = Clench ? null : bones.gun.visible ? "gun" : bones.knife.visible ? "knife" : dressed.carry.Kind;
             use.doing = Clench ? ((string, string)?)null : net != null ? (InNet(t, 0), InNet(t, 1)) : doing != null ? (doing[0], doing[1]) : ((string, string)?)null;
             use.wheel = Clench ? (true, true) : wheel;
-            use.bent = (Math.Abs(bones.L.el.rotation.x), Math.Abs(bones.R.el.rotation.x));
+            // (Limp fingers hang: they opened and shut with every bend of a loose elbow.)
+            use.bent = poser.Limp ? (0, 0) : (Math.Abs(bones.L.el.rotation.x), Math.Abs(bones.R.el.rotation.x));
+            use.loose = poser.Limp || driving ? null : poser.Loose;
+            use.hangs = poser.Limp ? (0, 0) : (Down(bones.L), Down(bones.R));
             fingers.Step(t, FaceRig.ViewerNear(bones.root.position), use);
             face.Sync(); // a wound on the head takes the face with it
             // Passers-by, drivers, partners: nobody tells them what to feel, but they blink and look about.
