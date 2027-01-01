@@ -159,7 +159,7 @@ namespace PaidLeave.Town
             foreach (var p in only?.props ?? level.props) Place(p);
             scatter.Flush(root);
             if (only == null) updates.Add(BuildWorldDetail(level, root, maxAniso, props).update);
-            if (level.interior != null) props.Flush(root, true, BUILT_UP);
+            if (level.interior != null) props.FlushTown(root, true, BUILT_UP, Hung.OnWalls(level));
             else props.Flush(root, true);
             if (only == null) lamps = CreateSpareLamps(level, root);
             foreach (var l in only?.lights ?? level.lights ?? new List<Sim.Light>()) AddLight(l);
@@ -365,7 +365,13 @@ namespace PaidLeave.Town
                     piece.group.scale.SetScalar(Num("scale", 1));
                     piece.group.visible = !Set("gone");
                     if (!string.IsNullOrEmpty(p.id)) pieces.Add(new CallPiece { id = p.id, view = piece, hidden = Set("gone") });
-                    if (ROOMS.Has(model)) root.Add(RoomUpClose(piece.group));
+                    if (ROOMS.Has(model))
+                    {
+                        // Its signs and lamps are pictures and glowing shapes of their own; the walls they are on can be taken away.
+                        foreach (var o in piece.group.children)
+                            if (o is Mesh && string.IsNullOrEmpty(o.name) && new Box3().SetFromObject(o).min.y > y + 0.6) o.name = Hung.Name;
+                        root.Add(RoomUpClose(piece.group));
+                    }
                     if (Set("rides")) riders.Add(piece.group);
                     if (model == "crossingArm") movingArm = true;
                     break;
@@ -508,7 +514,8 @@ namespace PaidLeave.Town
             }
             else
             {
-                MakeMesh(new BoxGeometry(d.width, 2.05, 0.05), Std(d.color ?? 0x4a3524, 0.7), V(d.width / 2, 1.03, 0), g);
+                // It goes with its wall when a camera looks through that.
+                MakeMesh(new BoxGeometry(d.width, 2.05, 0.05), Std(d.color ?? 0x4a3524, 0.7), V(d.width / 2, 1.03, 0), g).name = Hung.Name;
                 // The wedge an officer kicks under one that won't stay open: out of sight until then.
                 var wedge = MakeMesh(new BoxGeometry(0.09, 0.06, 0.34), Std(0xf08a24, 0.8), V(d.width - 0.16, 0.035, 0), g);
                 wedge.name = "wedge";

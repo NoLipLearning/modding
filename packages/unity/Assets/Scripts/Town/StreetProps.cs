@@ -75,7 +75,7 @@ namespace PaidLeave.Town
                     if (merged == null)
                         continue;
                     var m = new Mesh(merged, mat);
-                    m.name = "streetProps";
+                    m.name = Hung.Props;
                     m.castShadow = m.receiveShadow = true;
                     root.Add(m);
                 }

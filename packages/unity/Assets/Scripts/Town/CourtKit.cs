@@ -425,7 +425,7 @@ namespace PaidLeave.Town
             Camera(k, lit, 0.1, 2.75, 7.6, H);
             Camera(k, lit, 16.9, 2.75, 10.6, -2.2);
             Hang((MID, 2.62, 10.915), (2.0, 0.32), Math.PI, Plate("THANK YOU FOR PLEADING", 0x5a1c1c), 260);
-            var @out = k.Bake("set:courtRoom");
+            var @out = k.BakeRoom("set:courtRoom");
             @out.Add(Js.Cat<Object3D>(signs.Build().children, new List<Object3D> { lit.Build() }).ToArray());
             return @out;
         }
@@ -509,7 +509,7 @@ namespace PaidLeave.Town
             }
             foreach (var (x, z) in new List<(double, double)> { (16.0, 2.3), (15.9, 3.4), (16.02, 1.4) })
                 Ball(k, x, 0.036, z);
-            var @out = k.Bake("set:courtChambers");
+            var @out = k.BakeRoom("set:courtChambers");
             @out.Add(Js.Cat<Object3D>(signs.Build().children, new List<Object3D> { lit.Build() }).ToArray());
             var c = new Page();
             c.width = c.height = 512;

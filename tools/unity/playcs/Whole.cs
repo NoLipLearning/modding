@@ -100,7 +100,16 @@ static partial class Program
         // What the last drawing of the display came with.
         var (words, orders, afresh) = ("", 0, false);
         answers["screen.Render"] = a => { drawn++; ((PaidLeave.Three.Scene)a[0]).UpdateMatrixWorld(); effects.Drawn(); return null; };
-        answers["screen.Draw"] = a => { drawn++; ((IViews)a[0]).scene.UpdateMatrixWorld(); effects.Drawn(); return null; };
+        // ORBIT=<folder>: pictures of the video's circling view (Orbit.cs).
+        var circling = Environment.GetEnvironmentVariable("ORBIT");
+        answers["screen.Draw"] = a =>
+        {
+            drawn++;
+            ((IViews)a[0]).scene.UpdateMatrixWorld();
+            if (circling != null && ((PaidLeave.Replay.PostParams)a[1]).recon) Orbit.Look((IViews)a[0], (double)a[2], circling, (Environment.GetEnvironmentVariable("ALONE") ?? "").Replace("calls:", ""));
+            effects.Drawn();
+            return null;
+        };
         answers["room.Room"] = _ => Make<ICoopRoom>("coop");
         answers["room.Voice"] = _ => Make<IRoomVoice>("voice");
         answers["coop.Me"] = _ => -1;

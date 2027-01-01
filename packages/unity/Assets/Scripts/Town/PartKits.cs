@@ -41,6 +41,41 @@ namespace PaidLeave.Town
             var (top, bottom, h) = b_;
             return this.Add(Paint(hex), new CylinderGeometry(top, bottom, h, seg), at, rot);
         }
+        /// As `Bake`, for the inside of a building, whose floor is at 0: what hangs and what is too tall to see over are meshes of their own, so
+        /// that the video's cutaway can take away a thing whole (`Hung`).
+        internal Group BakeRoom(string name)
+        {
+            var hung = new Hung(0);
+            var up = hung.Of(Parts());
+            var tall = hung.TallOf(Parts().FindAll(g => !up.Contains(g)));
+            var group = new Group();
+            group.name = name;
+            foreach (var (called, mine) in new List<(string, Predicate<BufferGeometry>)> { (Hung.Name, up.Contains), (Hung.Tall, tall.Contains), (Hung.Low, _ => true) })
+            {
+                var kit = new PartKit();
+                foreach (var mat in new List<Material>(this.by.Keys()))
+                {
+                    var geos = this.by.Get(mat);
+                    var those = geos.FindAll(mine);
+                    if (those.Count == 0) continue;
+                    kit.by.Set(mat, those);
+                    this.by.Set(mat, geos.FindAll(g => !mine(g)));
+                }
+                foreach (var m in new List<Object3D>(kit.Bake(name).children))
+                {
+                    m.name = called;
+                    group.Add(m);
+                }
+            }
+            this.by.Clear();
+            return group;
+        }
+        List<BufferGeometry> Parts()
+        {
+            var all = new List<BufferGeometry>();
+            foreach (var (_, geos) in this.by) all.AddRange(geos);
+            return all;
+        }
         /// Like `build`, with every part in one draw: the colours go into the corners. For big pieces made of `paint`.
         public Group Bake(string name, bool shadows = true)
         {
