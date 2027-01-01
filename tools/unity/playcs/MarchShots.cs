@@ -1,6 +1,7 @@
 // Photographs of the march as the game itself draws it, without Unity: a round is played by the bot of Marches.cs with the real Play and Views,
 // and every kind of thing that happens to a suit is photographed once, a moment after. Every triangle near it is written down for march.mjs to draw.
 //   dotnet run -c Release -- march shots <folder> [seconds] [seed]     then     node march.mjs <folder> 1200
+//   "march full <folder> 40 12": as many suits as there can be at once (`MarchFilm.Full`), the same way.
 //   "march clip <folder> 20 12": the twenty second film (Core/MarchFilm.cs) through the bodycam, twice a second.
 using System;
 using System.Collections.Generic;
@@ -19,7 +20,7 @@ using Vec3 = PaidLeave.Sim.Vec3;
 
 static partial class Program
 {
-    static int MarchShots(PaidLeave.Replay.CallBook book, string content, string folder, double seconds, double seed, bool clip = false)
+    static int MarchShots(PaidLeave.Replay.CallBook book, string content, string folder, double seconds, double seed, bool clip = false, bool full = false)
     {
         Directory.CreateDirectory(folder);
         PaidLeave.People.Poser.On = true;
@@ -51,7 +52,8 @@ static partial class Program
             var b = PaidLeave.Core.MarchBot.Input(w, 0);
             (i.move, i.yaw, i.pitch, i.fire, i.aim, i.sprint, i.interact, i.weapon) = (b.move, b.yaw, b.pitch, b.fire, b.aim, b.sprint, b.interact, b.weapon);
         };
-        if (clip) PaidLeave.Core.MarchFilm.Begin(play);
+        if (full) PaidLeave.Core.MarchFilm.Full(play);
+        else if (clip) PaidLeave.Core.MarchFilm.Begin(play);
         // How long after each the picture is best (s).
         var wait = new Dictionary<string, double> { ["fan"] = 0.15, ["drip"] = 0.3, ["sick"] = 0.6, ["fill"] = 1.2, ["fly"] = 0.35, ["trail"] = 0.15, ["burst"] = 0.25, ["land"] = 0.3, ["boing"] = 0.05, ["sag"] = 0.9, ["shed"] = 0.9, ["waddle"] = 1.2, ["roll"] = 0.9 };
         var plan = new List<(double at, string name, string who)>();

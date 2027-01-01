@@ -47,6 +47,7 @@ namespace PaidLeave.Front
     /// The display of "Hot Air", and the card when the street is empty. Nothing of it touches the career.
     public sealed class HotAirHud
     {
+        const double LOW = 0.62;
         const string BestKey = "ci.hotAirBest";
         /// Until Eric has seen it: `--hot-air` beside `--csharp` (Core/AppUnity.cs) puts it in the menus.
         public static bool Offered => AddressUi.Has("hotAir");
@@ -88,8 +89,9 @@ namespace PaidLeave.Front
             (last, seen, banner, previous, bannerUntil) = (null, 0, "", "", 0);
             el.Style["display"] = "none";
         }
-        static string Big(string text, string small = null) =>
-            $"<br><span style=\"display:block;margin-top:14px;padding:8px 22px;border-radius:6px;background:rgba(0,0,0,.72);font-size:26px\">{text}" +
+        /// `down`: how far down the window. What you put on is put on before your face: that card stays off it.
+        static string Big(string text, string small = null, double down = 0) =>
+            $"<br><span style=\"display:block;margin-top:{Js.Str(Js.Round(14 + down * PageWindow.Top.H))}px;padding:8px 22px;border-radius:6px;background:rgba(0,0,0,.72);font-size:26px\">{text}" +
             (small == null ? "" : $"<br><span style=\"font-size:16px;color:#fff\">{small}</span>") + "</span>";
 
         /// `use`: the key that puts things on, as this player has it.
@@ -117,8 +119,8 @@ namespace PaidLeave.Front
             if (f.Phase == "gear")
             {
                 html = $"HOT AIR · Riot gear {Js.Str(f.On)} of {Js.Str(f.Of)}" + (f.Next != null
-                    ? Big($"Put on the {Piece(f.Next)}: press {use}", f.On == 0 ? "They're coming down Mill Road." : f.Next == "riotHelmet" ? "You smell like a garden hose now." : null)
-                    : f.Waiting > 0 ? Big("You're dressed", "Your partner's still looking for the other shin.") : Big("You're dressed", "Here they come."));
+                    ? Big($"Put on the {Piece(f.Next)}: press {use}", f.On == 0 ? "They're coming down Mill Road." : f.Next == "riotHelmet" ? "You smell like a garden hose now." : null, LOW)
+                    : f.Waiting > 0 ? Big("You're dressed", "Your partner's still looking for the other shin.", LOW) : Big("You're dressed", "Here they come.", LOW));
             }
             else
             {

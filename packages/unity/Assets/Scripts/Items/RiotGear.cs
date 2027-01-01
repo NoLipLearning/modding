@@ -83,7 +83,7 @@ namespace PaidLeave.Items
             return g;
         }
 
-        const int RUBBER = 0x111216, FILTER = 0x2b302c;
+        const int RUBBER = 0x111216, FILTER = 0x26282c;
         /// How far the head reaches from the middle of it, this way (0 ahead, the wearer's left is +) at this height, hair included.
         static double Reach(BodyFit fit, double way, double y, double gap)
         {
@@ -221,14 +221,14 @@ namespace PaidLeave.Items
             k2.Add(Paint(0x0e0f13, 0.2), new CylinderGeometry(0.024, 0.029, 0.016, 20), (0, 0.09, snout + 0.041), (H - 0.0, 0, 0));
             foreach (var y in new[] { -0.011, 0.0, 0.011 }) k2.Box(0x4a4f5a, (0.03, 0.0035, 0.004), (0, 0.09 + y, snout + 0.049));
             // The filter, screwed into the left cheek.
-            const double CHEEK = 0.82, LOW = 0.083;
+            const double CHEEK = 0.76, LOW = 0.083;
             var cheek = Reach(fit, CHEEK, LOW, 0.004);
             var tin = new Matrix4().MakeRotationFromEuler(new Euler(0.2, CHEEK + 0.08, 0, "YXZ")).SetPosition(Math.Sin(CHEEK) * cheek, LOW, Math.Cos(CHEEK) * cheek);
             BufferGeometry Tin(BufferGeometry part, double z) => part.Translate(0, 0, z).ApplyMatrix4(tin);
-            k2.Add(Paint(RUBBER, 0.3), Tin(new CylinderGeometry(0.03, 0.04, 0.03, 20).RotateX(H), 0.006), (0, 0, 0));
-            k2.Add(Paint(FILTER, 0.25), Tin(new CylinderGeometry(0.038, 0.038, 0.026, 24).RotateX(H), 0.032), (0, 0, 0));
-            k2.Add(Paint(0x454b46, 0.15), Tin(new TorusGeometry(0.0365, 0.0035, 6, 24), 0.045), (0, 0, 0));
-            k2.Add(Paint(0x0e0f13, 0.2), Tin(new CylinderGeometry(0.021, 0.021, 0.004, 18).RotateX(H), 0.046), (0, 0, 0));
+            k2.Add(Paint(RUBBER, 0.3), Tin(new CylinderGeometry(0.03, 0.04, 0.03, 20).RotateX(H), 0), (0, 0, 0));
+            k2.Add(Paint(FILTER, 0.25), Tin(new CylinderGeometry(0.038, 0.038, 0.026, 24).RotateX(H), 0.022), (0, 0, 0));
+            k2.Add(Paint(0x44474c, 0.15), Tin(new TorusGeometry(0.0365, 0.0035, 6, 24), 0.035), (0, 0, 0));
+            k2.Add(Paint(0x0e0f13, 0.2), Tin(new CylinderGeometry(0.021, 0.021, 0.004, 18).RotateX(H), 0.036), (0, 0, 0));
             var g = k2.Build("wear:riotMask");
             g.Add(skin);
             // The glass: from the middle of the lens out to its frame.

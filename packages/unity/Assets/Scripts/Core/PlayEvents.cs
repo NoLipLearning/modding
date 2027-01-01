@@ -51,7 +51,7 @@ namespace PaidLeave.Core
             var eye = V((Vec3)e.a);
             d.mist.Fired(nozzle, eye, V(e.b).Sub(eye), w.equipment.pepper.range, w.equipment.pepper.cone);
             // The big can of the riot gear: a fat fog on top of the ordinary mist.
-            if (e.big != null) d.mist.Fired(nozzle, eye, V(e.b).Sub(eye), w.equipment.pepper.range * 0.9, w.equipment.pepper.cone * 0.8, PaidLeave.Views.SuitPuffs.FOG, 0.3);
+            if (e.big != null) d.mist.Fired(nozzle, eye, V(e.b).Sub(eye), w.equipment.pepper.range * 0.9, w.equipment.pepper.cone * 0.8, PaidLeave.Views.SuitPuffs.FOG, 0.22);
         }
         /// A puff of it, out to where it ends.
         void Puff(Vector3 nozzle, SimEvent e)

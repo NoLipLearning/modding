@@ -878,7 +878,8 @@ namespace PaidLeave.Sim
                 Js.Spread((world.fireCrew?.men ?? new List<FireMan>()).ConvertAll<IWho>(x4 => x4)),
                 Js.Spread(world.k9 != null ? new List<IWho> { world.k9.handler } : new List<IWho>()),
             })
-                Lift(p.pos);
+                // (Somebody flying about in a balloon is the one who doesn't stand.)
+                if (!((p as Civilian)?.suit?.act == "fly")) Lift(p.pos);
             // On the medics' stretcher: that much above the slope. In the ambulance: out of sight.
             var e = world.ems;
             foreach (var id in e != null

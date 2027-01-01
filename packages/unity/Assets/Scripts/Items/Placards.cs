@@ -18,7 +18,7 @@ namespace PaidLeave.Items
             "NO\nBOSSES", "I USED\nPTO FOR THIS", "MY OTHER SUIT\nIS A SUIT", "NOT A\nHANDLE", "HONK IF\nYOU'RE SALARIED", "THIS IS\nMY BACK",
             "ASK ME ABOUT\nMY FAN", "I CAN'T\nSEE", "WRONG\nMARCH", "BOSSES\nARE PEOPLE TOO\n(NO)", "DO NOT\nSPRAY HOLE", "WE HAVE\nSNACKS",
         };
-        static readonly (string ink, string board)[] PAINT = { ("#1d1b22", "#c99a62"), ("#b3241c", "#f2efe6"), ("#1d1b22", "#f2d34a"), ("#1c4fa0", "#f2efe6") };
+        static readonly (string ink, string board)[] PAINT = { ("#1d1b22", "#e6bf86"), ("#b3241c", "#f2efe6"), ("#1d1b22", "#f2d34a"), ("#1c4fa0", "#f2efe6") };
         public static string Kind(int i) => "placard" + i % SAYS.Length;
 
         /// How high its middle is when it lies flat in the road.

@@ -200,6 +200,8 @@ namespace PaidLeave.Core
         public Func<TypesFrame, (Vec3 at, Vec3 look, double fov)> Outside;
         /// Films: the officer who plays is in that picture as well.
         public bool OutsideMe;
+        /// For a film: nothing of the radio in the picture.
+        public bool NoRadio;
         /// Tests and films: what each officer on a call does this step, instead of the keyboard: changes an input that asks for nothing.
         public Action<World, int, PlayerInput> CrewInput;
         /// Tests: a bot plays instead of the keyboard (the first-hour run); time then moves only by `Advance`.
@@ -274,7 +276,7 @@ namespace PaidLeave.Core
             stepPhase = 0;
             TestInput = null;
             Outside = null;
-            OutsideMe = false;
+            OutsideMe = NoRadio = false;
             CrewInput = null;
             ClearPicture();
             loop.Reset();
@@ -282,7 +284,8 @@ namespace PaidLeave.Core
             rig.Reset(w.frames.Count > 0 ? PlayCams.Seen(w.frames[0].officer, ownSeen) : PlayCams.Seen(FrameOfNow(w.officer), ownSeen));
             Input.Begin(w.officer.yaw);
             // The ride-along's own panel teaches the keys; the list would crowd it.
-            Input.ShowHelp = w.incident.tutorial == null;
+            // So does the riot gear's card, which says the one key that matters.
+            Input.ShowHelp = w.incident.tutorial == null && !Protest.On(w);
             helpAutoHide = true;
             hint = null;
             target = null;

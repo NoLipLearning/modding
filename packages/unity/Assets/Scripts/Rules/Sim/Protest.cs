@@ -108,7 +108,7 @@ namespace PaidLeave.Sim
         public const int POOL = 34;
         /// <summary>The crossing in front of the station.</summary>
         static readonly XZ CENTER = new XZ { x = 4, z = -80 };
-        const double FENCE = 22, REACH = 2.4, FRONT = 3.2, PUFF = 0.34, FLOAT = 2.6, OUT = 36, TANK = 60;
+        const double FENCE = 22, REACH = 2.4, FRONT = 3.2, PUFF = 0.34, FLOAT = 3.2, OUT = 36, TANK = 60;
         public static readonly string[] SUITS = { "duck", "pigeon", "lobster", "axolotl", "pickle", "cow", "donut", "cactus", "frog" };
         public const int LOOKS = 5;
         /// <summary>The march is this many waves long. Then everybody has gone home.</summary>
@@ -117,6 +117,8 @@ namespace PaidLeave.Sim
         public static readonly string[] GEAR = { "riotLegs", "riotArmor", "riotArms", "riotMask", "riotHelmet", "riotShield" };
         const int SIGNS = 12;
 
+        /// <summary>Ticks between one "No boss-es" of the whole march and the next.</summary>
+        const int CHANT = 54;
         static readonly string[] CHANTS = { "No bosses!", "No! Boss! Es!", "Whose street? Mill Street!", "We're not leaving! We can't sit down!", "What do we want? Air!", "Louder! I can't hear in this thing!" };
         static readonly string[] FRONT_LINES = { "It's waterproof, man.", "Ha! Nothing.", "You got it on the window.", "Did you just spray a @?", "Keep going, it was dusty." };
         static readonly string[] BLIND_LINES = { "I can't see! Who's got me?", "Which way's the road?", "It's all orange!", "Somebody wipe me!" };
@@ -171,7 +173,8 @@ namespace PaidLeave.Sim
             var o = world.officer;
             o.pos = new Vec3 { x = CENTER.x + 9, y = 0, z = CENTER.z - 5 };
             o.yaw = Math.PI / 2;
-            foreach (var x in world.officers) (x.pepper, x.weapon) = (TANK, 0);
+            // (No flashlight in broad daylight: in a fog it makes a glowing middle, like a fire.)
+            foreach (var x in world.officers) (x.pepper, x.weapon, x.fl) = (TANK, 0, false);
             Radio(world, "Dispatch: Unit 12, the No Bosses march is on Mill Road. The riot gear is rented. Put it on.");
         }
 
@@ -394,6 +397,12 @@ namespace PaidLeave.Sim
                 Tick(world, c, rng);
             }
             Apart(world, mine);
+            // All of them together, muffled by the vinyl, for as long as they think it is going well.
+            if (world.tick % CHANT == 0 && Mood(h) == "march")
+            {
+                var all = mine.FindAll(c => Up(c) && c.suit.act == "walk" && c.suit.blind < world.t);
+                if (all.Count >= 4) Happens(world, all[all.Count / 2], "chant");
+            }
             if (world.t >= p.chantAt && mine.Count > 0)
             {
                 p.chantAt = world.t + (Mood(h) == "panic" ? rng.Range(1.8, 3.2) : rng.Range(3.5, 6.5));
@@ -568,7 +577,7 @@ namespace PaidLeave.Sim
                 s.haze = Math.Max(0, s.haze - Types.DT * 0.12);
                 if (c.state != "down") Drop(world, c, 0.5);
                 // Nobody stays for the speeches: out of it, and home.
-                if (!s.hurt && since > 4.5 + s.beat * 0.35)
+                if (!s.hurt && since > (s.end == "burst" ? 1 : 4.5) + s.beat * (s.end == "burst" ? 0.15 : 0.35))
                 {
                     Bodies.ClearPerson(world, c.id);
                     (c.state, c.t) = ("idle", 0);
@@ -1049,17 +1058,19 @@ namespace PaidLeave.Sim
         static void Filling(World world, Civilian c, double since, Rng rng)
         {
             var s = c.suit;
-            // A moment in which nothing happens. Then it does.
-            var k = SharedMath.Clamp((since - 0.5) / 1.9, 0, 1);
+            // A moment in which nothing happens. Then it does, and when nothing more fits in there is another such moment.
+            var k = SharedMath.Clamp((since - 0.4) / 1.5, 0, 1);
+            var full = since > 1.95;
             s.haze = Math.Max(s.haze, k * 0.95);
-            s.air = 1 + k * k * 0.5 + (k > 0 ? V8.Sin(since * 16) * 0.04 * k : 0);
+            s.air = 1 + k * k * 0.68 + (k > 0 ? V8.Sin(since * 16) * 0.04 * k : 0);
             if (c.state == "down") (c.state, c.t) = ("idle", 0);
             if (world.bodies?[c.id] != null) Bodies.ClearPerson(world, c.id);
             var t = world.t * 13 + s.beat;
-            var p = Arms(SkeletonRules.POSES["idle"], -1.2 + V8.Sin(t) * 0.9, 1.15, -1.2 - V8.Sin(t) * 0.9, 1.15, -0.4);
+            var wave = full ? 0 : V8.Sin(t) * 0.9;
+            var p = Arms(SkeletonRules.POSES["idle"], -1.2 + wave, 1.15, -1.2 - wave, 1.15, -0.4);
             p[2] = 0.25 + V8.Sin(since * 9) * 0.25 * k;
-            var spin = since < 0.5 ? 0 : s.veer < 0 ? -3.2 : 3.2;
-            var v = since < 0.5 ? 0 : 1.9;
+            var spin = since < 0.4 || full ? 0 : s.veer < 0 ? -3.2 : 3.2;
+            var v = since < 0.4 || full ? 0 : 1.3;
             Go(world, c, V8.Sin(c.yaw) * v, V8.Cos(c.yaw) * v);
             Mobs.Show(c, p, c.yaw + spin * Types.DT / (1 - V8.Exp(-6 * Types.DT)), v, 14);
             if (since > 1.3) Says(world, c, FILL_LINES, rng, 2.2);
@@ -1077,14 +1088,14 @@ namespace PaidLeave.Sim
             if (s.end != "fly")
             {
                 (s.act, s.at) = ("out", world.t);
-                if (s.end == "burst") s.air = 0.3;
+                if (s.end == "burst") s.air = 0.08;
                 Drop(world, c, s.end == "burst" ? 2.6 : 0.6);
                 return;
             }
             (s.act, s.at) = ("fly", world.t);
             // Down, as far as anybody else's rules go: nobody steers this.
             (c.state, c.t, c.stride) = ("down", 0, null);
-            s.v = new Vec3 { x = V8.Sin(c.yaw) * 5, y = 4.2, z = V8.Cos(c.yaw) * 5 };
+            s.v = new Vec3 { x = V8.Sin(c.yaw) * 0.8, y = 5.2, z = V8.Cos(c.yaw) * 0.8 };
             s.veer = rng.Range(2.2, 4.5) * (rng.Next() < 0.5 ? -1 : 1);
         }
 
@@ -1100,10 +1111,11 @@ namespace PaidLeave.Sim
             c.yaw = SharedMath.WrapAngle(c.yaw + s.veer * Types.DT);
             if (left > 0)
             {
-                var want = 7.5 * (0.4 + left * 0.6);
+                // Straight up first, for everybody to see; then it gets hold of them.
+                var want = 6.5 * SharedMath.Clamp((since - 0.35) / 0.6, 0, 1) * (0.45 + left * 0.55);
                 s.v.x = SharedMath.Damp(s.v.x, V8.Sin(c.yaw) * want, 3, Types.DT);
                 s.v.z = SharedMath.Damp(s.v.z, V8.Cos(c.yaw) * want, 3, Types.DT);
-                var up = 1.5 + V8.Sin(since * 4 + s.beat) * 1.1;
+                var up = 1.3 + 1.5 * left + V8.Sin(since * 4 + s.beat) * 0.6;
                 s.v.y = SharedMath.Damp(s.v.y, (ground + up - c.pos.y) * 3.5, 4, Types.DT);
                 // What comes out of the fan, behind them all the way.
                 if (world.tick % 9 == 0) Happens(world, c, "trail");

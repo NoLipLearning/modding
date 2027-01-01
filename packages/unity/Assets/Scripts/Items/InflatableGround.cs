@@ -14,6 +14,8 @@ namespace PaidLeave.Items
         public const string LIMP = "limp:";
         /// Shapes are made plain while this is on.
         static bool rough;
+        /// And without their own eyes: flat on the road they get larger ones.
+        static bool blind;
 
         static Shell Rough(string kind, string part)
         {
@@ -92,11 +94,19 @@ namespace PaidLeave.Items
                     s.Ball(c.ring ? c.arm : c.main, side * 0.2, 0.012, 1.08, 0.18, 0.034, 0.27, (0, side * 0.22, 0));
                     s.Ball(c.foot, side * 0.3, 0.014, 1.4, 0.15, 0.045, 0.21, (0, side * 0.7, 0));
                 }
-                rough = true;
+                rough = blind = true;
                 try { Take(TrunkOf(c, 36, 34), Lay); }
-                finally { rough = false; }
+                finally { rough = blind = false; }
                 // Nobody home: the dark of the inside through the window.
                 if (!c.ring) s.Ball(INSIDE, Bent(FACE_UP), 0.012, MIDDLE - FACE_UP, FACE_RX * 1.24, 0.012, FACE_RY * TALL * 1.04);
+                // The face it had looks up from the road, or a red one is only a stain: two eyes as large as plates, over the window. (A frog has its own.)
+                if (!c.ring && kind != "frog")
+                    foreach (var side in new[] { -1, 1 })
+                    {
+                        double ex = Bent(1.2) + side * 0.2, ez = MIDDLE - 1.2 + side * 0.03;
+                        s.Ball(WHITE, ex, 0.085, ez, 0.135, 0.05, 0.15);
+                        s.Ball(BLACK, ex + side * 0.03, 0.125, ez + 0.03, 0.06, 0.022, 0.07);
+                    }
                 // The fan fell out, next to it.
                 var fan = c.ring ? 1.12 : 0.8;
                 s.Add(new CylinderGeometry(FAN_R, FAN_R, 0.05, 16, 1), 0x202026, new Vector3(fan, 0.026, -0.12));

@@ -7,9 +7,10 @@ namespace PaidLeave.Views
     /// The pepper that comes out of a blow-up suit, in the call and in its video alike: clouds of the powder kind, which sting nobody.
     public static class SuitPuffs
     {
-        public const int INK = 0xe8741c;
+        /// (Never orange: a bright cloud of it round somebody looks like a fire.)
+        public const int INK = 0xa07c4c;
         /// What the big can blows: pepper fog, dull and not flame coloured.
-        public const int FOG = 0xc9976b;
+        public const int FOG = 0x8c7654;
         public struct Puff { public V3 from, way; public double range, cone, thick; }
         static readonly Puff[] NONE = { };
 

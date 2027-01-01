@@ -395,7 +395,8 @@ namespace PaidLeave.Core
             // A new player's first three shifts always show the marker, whatever the setting (plan W12).
             var wp = idle ? null : (set.Waypoints || shift?.opts.early == true || shift?.opts.firstShift == true ? F.Waypoint.WaypointFor(places) : null) ?? F.Waypoint.HelpWaypoint(places, lostFor);
             F.HudState.Way way = null;
-            if (wp != null)
+            // The march comes to you.
+            if (wp != null && !Protest.On(w))
             {
                 double dx = wp.Pos.X - o.pos.x, dz = wp.Pos.Z - o.pos.z;
                 var side = dx * Math.Cos(o.yaw) - dz * Math.Sin(o.yaw) < 0 ? -1 : 1;

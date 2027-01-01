@@ -448,7 +448,7 @@ namespace PaidLeave.Core
             // The horde is not a call of its own, but something that happens in the bar.
             var horde = call == "horde";
             // "Hot Air", the march in inflatable suits.
-            var march = call is "hot-air" or "hot-air:clip";
+            var march = call is "hot-air" or "hot-air:clip" or "hot-air:full";
             // "crowd:60": that many people before the bar (Rules/Sim/Mobs.cs).
             var crowd = call.StartsWith("crowd:") ? int.Parse(call.Split(':')[1]) : -1;
             var beside = call.EndsWith(":side");
@@ -474,9 +474,10 @@ namespace PaidLeave.Core
             Desk.Mode = "play";
             untidy = true;
             Sounds.Scene("world");
-            if (call == "hot-air:clip")
+            if (call is "hot-air:clip" or "hot-air:full")
             {
-                MarchFilm.Begin(Play);
+                if (call == "hot-air:clip") MarchFilm.Begin(Play);
+                else MarchFilm.Full(Play);
                 return;
             }
             if (march)

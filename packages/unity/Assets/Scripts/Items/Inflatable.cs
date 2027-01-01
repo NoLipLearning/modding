@@ -18,7 +18,7 @@ namespace PaidLeave.Items
         /// The fan, in the spine's space: its middle and how wide it is.
         public const double FAN_Y = -0.05, FAN_R = 0.135;
         /// How many shapes there are from limp (0) to normal (`FULL`); above that it is blown up too far.
-        const int FULL = 12, MOST = 18;
+        const int FULL = 12, MOST = 21;
 
         // ---- Shaping ----
 
@@ -133,7 +133,7 @@ namespace PaidLeave.Items
             if (air > 1)
             {
                 // Too much of it: rounder everywhere, most of all in the middle.
-                var k = 1 + (air - 1) * (0.55 + 0.35 * Math.Cos(Math.Min(1, Math.Abs(p.y - 0.25)) * 1.5));
+                var k = 1 + (air - 1) * (0.62 + 0.4 * Math.Cos(Math.Min(1, Math.Abs(p.y - 0.25)) * 1.5));
                 return new Vector3(p.x * k, p.y + (p.y - 0.2) * (air - 1) * 0.35, p.z * k);
             }
             // Where the cloth ends up with nothing in it. Round the window it keeps its shape: that seam is the stiffest thing on it.
@@ -225,6 +225,7 @@ namespace PaidLeave.Items
 
         static void Eyes(Shell s, double x, double y, double z, double r, int white = WHITE)
         {
+            if (blind) return;
             foreach (var side in new[] { -1, 1 })
             {
                 s.Ball(white, side * x, y, z, r, r * 1.1, r * 0.8);
@@ -899,7 +900,7 @@ namespace PaidLeave.Items
             foreach (var tape in p.skin.children) tape.visible = step > FULL * 0.9 && step <= FULL;
         }
 
-        /// How much air is in somebody's suit (0 limp, 1 as it should be, 1.5 about to go), how thick the pepper in it is (0..1), how far their lunch has got
+        /// How much air is in somebody's suit (0 limp, 1 as it should be, 1.7 about to go), how thick the pepper in it is (0..1), how far their lunch has got
         /// on the inside of the window (0 kept it, 0.2 just hit, 1 settled), and the same for pepper on the outside. `plain`: far enough off for the plain shapes.
         public static void Show(Carry carry, double air, double haze, double sick = 0, double wet = 0, bool plain = false)
         {
