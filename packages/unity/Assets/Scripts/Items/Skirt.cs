@@ -197,14 +197,15 @@ namespace PaidLeave.Items
 
         static readonly List<Vector3> ring = Js.From(ROUND, _ => new Vector3());
 
+        /// `near`: a smaller move than this leaves the cloth as it lies.
         /// Lays the skirt over the legs. Each spot goes with the thigh beside it, and below the knee with the shin; the
         /// cloth between them is stretched from one leg to the other, as over a lap. Nothing of it ends up inside a leg.
-        public static void DrapeSkirt(Mesh skirt, People.Leg[] legs)
+        public static void DrapeSkirt(Mesh skirt, People.Leg[] legs, double near = 0.004)
         {
             var was = skirt.userData.TryGetValue("lay", out var old) ? (List<double>)old : null;
             var now = legs.FlatMap(l => new List<double> { l.hip.quaternion.x, l.hip.quaternion.y, l.hip.quaternion.z, l.hip.quaternion.w, l.knee.quaternion.x, l.knee.quaternion.y, l.knee.quaternion.z, l.knee.quaternion.w, l.hip.position.y });
             now.AddRange(new[] { skirt.scale.x, skirt.scale.y });
-            if (was != null && now.Map((v, i) => Math.Abs(v - was[i]) < 0.004).Every(same => same))
+            if (was != null && now.Map((v, i) => Math.Abs(v - was[i]) < near).Every(same => same))
                 return;
             skirt.userData["lay"] = now;
             var g = skirt.geometry;

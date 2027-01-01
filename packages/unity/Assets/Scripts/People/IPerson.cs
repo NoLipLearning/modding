@@ -37,6 +37,10 @@ namespace PaidLeave.People
         /// Both hands shut on something that isn't theirs.
         bool Clench { get; set; }
         double HandSize { get; }
+        /// How roughly the body is drawn from far away, 0 to 2 (`SculptBody.SetRough`).
+        bool SetRough(int level, ref int made);
+        /// What was last asked for. Anything worn over the body can go by it: its `geometry.instead` is what is drawn in its place.
+        int Rough { get; }
         BodyFit FitOf(string part);
 
         // ---- Wounds ----

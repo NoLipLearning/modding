@@ -57,7 +57,8 @@ namespace PaidLeave.Sim
         /// <summary>Every tick: the standing and flashlight secrets fill while held and go off once, then reset.</summary>
         public static void UpdateSecrets(World w)
         {
-            if (!InTown(w)) return;
+            // A march is no time for sightseeing, and its card would lie under the riot gear's.
+            if (!InTown(w) || Protest.On(w)) return;
             foreach (var s in DO.Each())
             {
                 var k = s.trigger.kind;

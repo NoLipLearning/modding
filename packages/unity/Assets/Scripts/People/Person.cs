@@ -84,6 +84,7 @@ namespace PaidLeave.People
             sculpt = new SculptBody(look, bones);
             fingers = new PersonHands(bones.L.hand, bones.R.hand, Mitten, () => Fem);
             dressed = new Dressed(bones, look, look.glasses, (part, at) => sculpt.Depth(Bones.Named(part), at)) { OnBody = Reshod };
+            dressed.carry.OnHood = Hood;
             bones.root.userData[Carried.LAMPS] = (Action<Matrix4>)dressed.Glare;
             var quirk = look.top ^ look.hair ^ (look.bottom >> 3);
             var living = FaceRig.Live;
@@ -114,6 +115,7 @@ namespace PaidLeave.People
         {
             var was = look;
             look = next.Copy();
+            if (hooded) UnderHood();
             // A restyling says nothing of these: they stay.
             look.vest |= was.vest;
             look.gloves |= was.gloves;
@@ -195,6 +197,19 @@ namespace PaidLeave.People
             look.left = Look.Named(feet?.L, Footwear.none, Footwear.sneaker);
             look.right = Look.Named(feet?.R, Footwear.none, Footwear.sneaker);
             look.strapped = strapped;
+            Remake();
+        }
+
+        /// Their own hair and hat, while something closed is over the whole head.
+        bool hooded;
+        string ownHair, ownHat;
+        void UnderHood() { (ownHair, ownHat) = (look.hairdo, look.hat); (look.hairdo, look.hat) = ("buzz", null); }
+        void Hood(bool on)
+        {
+            look = look.Copy();
+            hooded = on;
+            if (on) UnderHood();
+            else (look.hairdo, look.hat) = (ownHair, ownHat);
             Remake();
         }
 
@@ -523,6 +538,9 @@ namespace PaidLeave.People
         /// How far a forearm points straight down (1).
         static double Down(Arm a) => -_fore.Set(0, -1, 0).ApplyQuaternion(a.el.GetWorldQuaternion(_turned)).y;
 
+        public int Rough { get; private set; }
+        public bool SetRough(int level, ref int made) { Rough = level; dressed.Loose = level == 0 ? 0.004 : level == 1 ? 0.03 : 0.08; return sculpt.SetRough(level, ref made); }
+
         public void Update(double t)
         {
             clock = t;
@@ -534,6 +552,7 @@ namespace PaidLeave.People
                     stumps[i].position.Copy(pivot.position);
                     stumps[i].quaternion.Copy(pivot.quaternion);
                 }
+            sculpt.Cover(dressed.carry.Suited);
             sculpt.Update(t);
             var wheel = (driving && OnWheel(bones.L), driving && OnWheel(bones.R));
             // Hands come off the wheel and go back to it, they don't click.
@@ -551,12 +570,12 @@ namespace PaidLeave.People
             var doing = poser.Doing;
             use.hold = Clench ? null : bones.gun.visible ? "gun" : bones.knife.visible ? "knife" : dressed.carry.Kind;
             use.doing = Clench ? ((string, string)?)null : net != null ? (InNet(t, 0), InNet(t, 1)) : doing != null ? (doing[0], doing[1]) : ((string, string)?)null;
-            use.wheel = Clench ? (true, true) : wheel;
+            use.wheel = Clench ? (true, true) : (wheel.Item1 || dressed.carry.Shielded, wheel.Item2);
             // (Limp fingers hang: they opened and shut with every bend of a loose elbow.)
             use.bent = poser.Limp ? (0, 0) : (Math.Abs(bones.L.el.rotation.x), Math.Abs(bones.R.el.rotation.x));
             use.loose = poser.Limp || driving ? null : poser.Loose;
             use.hangs = poser.Limp ? (0, 0) : (Down(bones.L), Down(bones.R));
-            fingers.Step(t, FaceRig.ViewerNear(bones.root.position), use);
+            fingers.Step(t, Rough == 0 && FaceRig.ViewerNear(bones.root.position), use);
             face.Sync(); // a wound on the head takes the face with it
             // Passers-by, drivers, partners: nobody tells them what to feel, but they blink and look about.
             if (rig != null && !asked)
@@ -572,7 +591,11 @@ namespace PaidLeave.People
 
         public Variant Shape { get; private set; }
         public double Depth(string part, Vector3 at) => sculpt.Depth(Bones.Named(part), at);
-        public void SetAnkle(int side, Quaternion q) => sculpt.SetAnkle(side == 0, q);
+        public void SetAnkle(int side, Quaternion q)
+        {
+            sculpt.SetAnkle(side == 0, q);
+            if (hooded) Inflatable.Ankle(dressed.carry, side == 0 ? bones.LL.knee : bones.RL.knee, q);
+        }
         public string Held => dressed.carry.Kind;
         public bool Settled => dressed.carry.Settled;
         public bool HardHead => look.hat == "fireHelmet" || (look.hairdo == "bun" && look.woman);

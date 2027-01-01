@@ -287,7 +287,7 @@ namespace PaidLeave.Sim
             var up = winded && weapon != "pistol" && !arg.dead;
             DropPerson(world, id, FALLS[weapon], new Drop { zone = zone, blow = arg.blow, dead = arg.dead, up = up });
             // Finished off where they lay counts too: the review used to say a dead bystander had recovered.
-            var killed = arg.dead && world.horde == null && !world.events.Exists(
+            var killed = arg.dead && !Protest.StaysDown(world) && !world.events.Exists(
                 e => e.type == "civilianHit"
                 && e.id == id
                 && e.dead == true

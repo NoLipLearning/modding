@@ -8,7 +8,7 @@ namespace PaidLeave.Items
     /// Something a call puts on somebody, over their own clothes (`Worn` in render/carryKit.ts).
     public sealed class Worn
     {
-        /// The joint it hangs from: "spine", "neck", "head" (the skull's own size), "hips", "footL", "footR", "handL", "thighL", "thighR", "shinL", "shinR".
+        /// The joint it hangs from: "spine", "neck", "head" (the skull's own size), "hips", "footL", "footR", "handL", "armL", "armR", "foreL", "foreR", "thighL", "thighR", "shinL", "shinR".
         public string on;
         /// Made for the body it goes on.
         public Func<BodyFit, Group> make;
