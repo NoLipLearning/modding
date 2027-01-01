@@ -49,7 +49,12 @@ namespace PaidLeave.Replay
                 var (path, size, why) = (j["path"].Text, j["size"].Number, j["why"]?.Text);
                 if (size > 0)
                     then(new FilmFile { Path = path, Ext = System.IO.Path.GetExtension(path).TrimStart('.'), Bytes = size, Seconds = j["seconds"] is { IsNumber: true } n ? n.Number : 0 }, why);
-                else then(null, string.IsNullOrEmpty(why) ? "The video could not be written." : why);
+                else
+                {
+                    // What there is of it only takes room.
+                    Tapes.Forget(path);
+                    then(null, string.IsNullOrEmpty(why) ? "The video could not be written." : why);
+                }
             }
         }
     }

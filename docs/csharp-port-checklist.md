@@ -568,8 +568,8 @@ Join each directory heading and filename for the repository path. A blank note m
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
 | `app.ts` | A11 | partly done | The menus' half is Front/App. Off by default (`--native-menus`); needs Unity check |
-| `beta.ts` | A13 | not started |  |
-| `bugClip.ts` | A13 | partly done | Tapes.cs handles capture |
+| `beta.ts` | A13 | partly done | Net/Desk.cs; Core/ReportDoor.cs, FilmDoor.cs and ReportsUnity.cs; checked by tools/unity/doors. Waits for the C# start of the game; needs Unity check |
+| `bugClip.ts` | A13 | partly done | Tape/Moments.cs; Core/ReportDoor.cs, FilmDoor.cs and ReportsUnity.cs; checked by tools/unity/doors. Waits for the C# start of the game; needs Unity check |
 | `chestCues.ts` | A4 | partly done | Audio/ToolSounds.cs and Replay/ChestCues.cs |
 | `content.ts` | B1 | partly done | `Core/GameFiles.cs` reads every call, case and level from the game's files; not connected |
 | `cosmetics.ts` | A8 | partly done | Front/Keep/Cosmetics.cs. Same answers as the old code. Not switched on yet; needs Unity check |
@@ -589,9 +589,9 @@ Join each directory heading and filename for the repository path. A blank note m
 | `play.ts` | A11 | partly done | `Core/Play*.cs`, a whole call plays without a script engine (`tools/unity/playcs`); not connected |
 | `quality.ts` | A8 | partly done | Front/Keep/Quality.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `raccoonHud.ts` | A8 | partly done | Front/Hud/RaccoonHud.cs. Same answers as the old code. Not switched on yet; needs Unity check |
-| `report.ts` | A13 | partly done | Reports.cs transports reports |
+| `report.ts` | A13 | partly done | Net/Desk.cs; Core/ReportDoor.cs, FilmDoor.cs and ReportsUnity.cs; checked by tools/unity/doors. Waits for the C# start of the game; needs Unity check |
 | `saves.ts` | A8 | partly done | Front/Keep/Saves.cs. Same answers as the old code. Not switched on yet; needs Unity check |
-| `sentry.ts` | A13 | partly done | Reports.cs transports reports |
+| `sentry.ts` | A13 | partly done | Net/Reports.cs; Core/ReportDoor.cs, FilmDoor.cs and ReportsUnity.cs; checked by tools/unity/doors. Waits for the C# start of the game; needs Unity check |
 | `settings.ts` | A8 | partly done | Front/Keep/Settings.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `swarmCam.ts` | A9 | partly done | Replay/Cameras/SwarmCam.cs. Same answers as the old code; needs Unity check |
 | `taserScene.ts` | A6 | not started |  |

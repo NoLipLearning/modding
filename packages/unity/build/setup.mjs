@@ -26,7 +26,7 @@ const dir = (p) => (mkdirSync(`${assets}/${p}`, { recursive: true }), `${assets}
 
 for (const f of ['rules', 'net']) execFileSync(process.execPath, [`${here}/${f}.mjs`], { stdio: 'inherit' });
 const res = dir('Resources');
-for (const f of ['rules.js', 'game.js', 'side.js', 'lips.js', 'content.json', 'page.json'])
+for (const f of ['rules.js', 'game.js', 'side.js', 'lips.js', 'content.json', 'page.json', 'build.json'])
   copyFileSync(resolve(here, '../generated', f), `${res}/${f}.txt`);
 // Signs and labels: Barlow Condensed SemiBold and Barlow Medium, unless a folder with others is given.
 for (const [f, own] of [['bold.ttf', 'barlow-condensed-600'], ['text.ttf', 'barlow-500']]) writeFileSync(`${dir('Resources/fonts')}/${f}`, letters ? readFileSync(`${letters}/${f}`) : letter(own)); // prettier-ignore

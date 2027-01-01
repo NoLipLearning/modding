@@ -3,7 +3,7 @@
 // And generated/side.js: what makes bodies ahead, in an engine beside the game's (bridge/sideWork.ts).
 import { cars, controls, display, town } from './swap.mjs';
 import { execSync } from 'node:child_process';
-import { readFileSync, readdirSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -85,6 +85,15 @@ const drawnByUnity = {
   },
 };
 const number = rules(root, buildSync);
+/** Which build this is, which rules it has, and where its crash reports go: nowhere, unless whoever builds says so. */
+const about = {
+  build: `${sha} ${new Date().toISOString().slice(0, 10)}`,
+  rules: number,
+  sentry: process.env.SENTRY_DSN ?? '',
+};
+// The same for the C# that starts without a script (Core/ReportsUnity.cs).
+mkdirSync(resolve(here, '../generated'), { recursive: true });
+writeFileSync(resolve(here, '../generated/build.json'), JSON.stringify(about));
 for (const [from, to, ...plugins] of [
   ['net', 'coop'],
   ['game', 'game', thePage(), drawnByUnity, display, controls, nativeSound, said],
@@ -100,10 +109,9 @@ for (const [from, to, ...plugins] of [
     define: {
       'import.meta.env': '{"BASE_URL":"/","DEV":false,"PROD":true}',
       'import.meta.url': '""',
-      __RULES__: JSON.stringify(number),
-      // Where crash reports go (bridge/sentry.ts). Nowhere, unless whoever builds says so.
-      __SENTRY__: JSON.stringify(process.env.SENTRY_DSN ?? ''),
-      __BUILD__: JSON.stringify(`${sha} ${new Date().toISOString().slice(0, 10)}`),
+      __RULES__: JSON.stringify(about.rules),
+      __SENTRY__: JSON.stringify(about.sentry),
+      __BUILD__: JSON.stringify(about.build),
     },
     format: 'iife',
     platform: 'neutral',
