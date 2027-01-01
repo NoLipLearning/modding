@@ -221,7 +221,7 @@ namespace PaidLeave.CarPaint
                     view.setWindow(0);
                 }
             }
-            view.setGlass = CarWindows.Setter(g, type);
+            view.setGlass = CarWindows.Setter(g, type, out view.pane);
             if (type == "pickup")
             {
                 // Something in the bed, the same every time for this truck.

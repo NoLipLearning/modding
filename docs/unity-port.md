@@ -195,6 +195,8 @@ Where the parts of each vehicle are and how big is one table, `carPieces.ts`, to
 - Every car that slows down harder than 2 m/s² shows brake lights, and keeps them on for six seconds at a stand. A crash does not count as braking.
 - All of it follows from the dents and the ticks, so co-op players see the same and nothing is sent.
 
+**What flies and breaks in a crash, with `--crumple`** (`Assets/Scripts/Cars/Paint/SmashFx.cs`, hooked in by `MovingCars.smash`): sparks, flakes of its own paint and dust where a new dent comes, windows that go by how hard and where the hit was (`Breaks`; the rules' `glass` is not touched), sparks under a bent car that slides on, and steam from a radiator. All from the dents in the frame, so co-op and the film show the same. The sound is `Sfx.Smashed`: layers by speed, and a row of cars counts as one crash. Check: `tools/unity/playcs -- crash`, with `shots=` for pictures (chips, sparks, dust and steam are drawn too) and `sound=` for .wav files with how loud they are.
+
 What slides about on a patrol car's dash is `Assets/Scripts/Cars/Dash.cs`: it goes by the ticks, so two players in one car see the same coffee slide.
 
 Clipping seen, for the pass over everything: a front wheel dips into the grass after an ambulance crash; a car pushing on against a wall at an angle gets a corner in up to 0.35 m; a hanging bumper swings out in front while backing off; the lettering of a rear door sinks into a dent.

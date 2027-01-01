@@ -798,6 +798,8 @@ namespace PaidLeave
             }
         }
 
+        /// For the checks: sparks in the air.
+        public int Glowing { get { var n = 0; foreach (var s in sparks) if (s.life > 0) n++; return n; } }
         /// Where every piece is, for the checks: place, and 1 if it lies still.
         public List<(Vector3 at, bool still, bool stays)> All()
         {

@@ -591,11 +591,55 @@ namespace PaidLeave.GameSound
         public void CarCrash(V3? at = null, double speed = 12)
         {
             Note("carCrash");
+            if (Layered?.Invoke() == true) { Smashed(at, speed); return; }
             var d = Out(at);
             var hard = Math.Min(1, Math.Max(0.35, speed / 18));
             if (Rec("carCrash", d, 0.95 * hard)) return;
             Beep(d, 70, 0.3, hard, Wave.Sine, 34);
             Hit(d, 0.45, 1800, 200, 0.9 * hard, Pass.Low, 0.8);
+        }
+        /// Is a car crash made of layers (`Smash.On`)? Told by who knows the rules (Core/LiveSounds.cs).
+        public static Func<bool> Layered;
+        /// The last crash of a row of them: when, where, and how many there were.
+        double rowAt = -9;
+        V3? rowOf;
+        int row;
+        /// The thud, the metal folding up, glass from 10 m/s on, a hubcap and small bits rolling out, and from 12 m/s the radiator.
+        /// Cars that run into one another within a moment are one crash: the later ones only knock, each softer, and a fifth is not heard.
+        void Smashed(V3? at, double speed)
+        {
+            var t = W.Desk?.Now ?? 0;
+            var near = rowOf is { } a && at is { } b ? Math.Abs(a.x - b.x) + Math.Abs(a.z - b.z) < 30 : rowOf == null == (at == null);
+            row = near && t >= rowAt && t - rowAt < 0.5 ? row + 1 : 0;
+            (rowAt, rowOf) = (t, at);
+            if (row > 3) return;
+            var d = Out(at);
+            var hard = Math.Min(1, Math.Max(0.35, speed / 18)) * Math.Pow(0.55, row);
+            if (!Rec("carCrash", d, 0.78 * hard)) Hit(d, 0.45, 1800, 200, 0.75 * hard, Pass.Low, 0.8);
+            Beep(d, 72, 0.3, 0.5 * hard, Wave.Sine, 34);
+            // Sheet metal gives way in steps, each lower than the last.
+            var folds = row > 0 ? 1 : 2 + (int)(3 * hard);
+            for (var i = 0; i < folds; i++) Hit(d, 0.11, 1900 - i * 240, 480, (0.34 - i * 0.045) * hard, Pass.Band, 2.6, 0.03 + i * 0.065 + Random() * 0.02);
+            if (row > 0) return;
+            if (speed > 10)
+            {
+                Hit(d, 0.06, 5200, 2400, 0.3 * hard, Pass.High, 0.8, 0.05);
+                GlassFalls(d, 3 + (int)(5 * hard), 0.25 * hard, 0.16, 0.08);
+            }
+            if (speed > 8)
+            {
+                // A hubcap: it rings, and rocks faster and faster until it lies flat.
+                Beep(d, 1320, 0.9, 0.035 * hard, Wave.Triangle, 1210, 0.55);
+                double when = 0.6, gap = 0.17;
+                for (var i = 0; i < 9; i++)
+                {
+                    Hit(d, 0.04, 3900, 2300, (0.15 - i * 0.012) * hard, Pass.Band, 5, when);
+                    when += gap;
+                    gap *= 0.84;
+                }
+                for (var i = 0; i < 3; i++) Beep(d, 2350 + Random() * 1500, 0.07, 0.03 * hard, Wave.Triangle, null, 0.45 + i * 0.3 + Random() * 0.2);
+            }
+            if (speed > 12) Hit(d, 3.2, 5200, 3300, 0.085 * hard, Pass.High, 0.7, 0.3);
         }
         public void Cuff(V3? at = null)
         {

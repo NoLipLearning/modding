@@ -1,5 +1,7 @@
 // The harder car crashes (Rules/Sim/Smash.cs): the scenes of Core/StagedCrashes.cs, with the real town, cars and people.
 // dotnet run -c Release -- crash [wall|tbone|row|ambulance|kinds|all] [off|on|both] [shots=<folder>] [at=2.1,2.3,3] [chaos]
+// With `sound=<folder with sfx/index.json and its .ogg>` instead: single crashes and a row of them as .wav there, how loud they are, and with
+// the switch off.
 // With `shots` it draws what stands in the scene at those moments (Orbit.cs), without Unity.
 using System;
 using System.Collections.Generic;
@@ -19,6 +21,7 @@ static partial class Program
         string Arg(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?.Substring(name.Length + 1);
         var names = StagedCrashes.Names.Where(n => args.Contains(n)).ToArray();
         if (names.Length == 0) names = StagedCrashes.Names;
+        if (Arg("sound") is { } sounds) return CrashSounds(sounds);
         var shots = Arg("shots");
         var at = (Arg("at") ?? "3,8").Split(',').Select(s => double.Parse(s, CultureInfo.InvariantCulture)).ToArray();
         var until = Arg("until") is { } u ? double.Parse(u, CultureInfo.InvariantCulture) : shots != null ? at.Max() + 0.1 : 9;
@@ -40,7 +43,8 @@ static partial class Program
             };
             Play play = null;
             var flecks = new PaidLeave.Flecks();
-            var effects = new EffectsLent(flecks, new PaidLeave.Billows(flecks));
+            var billows = new PaidLeave.Billows(flecks);
+            var effects = new EffectsLent(flecks, billows);
             effects.Install();
             effects.Lent.falls = new Ragdolls(() => play?.World, new Stiff(), true);
             PaidLeave.Town.Loose.level = id => SharedLevel.LoadLevel(Json.Read(File.ReadAllText(Path.Combine(content, "levels", id + ".json"))));
@@ -55,6 +59,8 @@ static partial class Program
             StagedCrashes.Begin(play, name);
             var seen = 0;
             var next = 0;
+            var sparks = 0;
+            var lumps = 0;
             var slowest = 0.0;
             var watch = new System.Diagnostics.Stopwatch();
             for (var n = 0; n < until * 60; n++)
@@ -65,6 +71,7 @@ static partial class Program
                 play.Frame(1 / 60.0);
                 if (n > 30) slowest = Math.Max(slowest, watch.Elapsed.TotalMilliseconds);
                 sound.Settle();
+                (sparks, lumps) = (Math.Max(sparks, flecks.Glowing), Math.Max(lumps, flecks.Count));
                 for (; seen < w.events.Count; seen++)
                 {
                     var e = w.events[seen];
@@ -73,14 +80,77 @@ static partial class Program
                 }
                 if (args.Contains("path") && n % 15 == 0 && w.cars.Find(c => c.id == "staged") is { } s) Console.WriteLine($"    {w.t:0.00} at {s.pos.x:0.0},{s.pos.z:0.0} going {s.speed:0.0}");
                 if (shots == null || next >= at.Length || w.t < at[next]) continue;
-                Orbit.Take(views.scene, views.camera, $"{shots}/{name}-{(on ? "on" : "off")}-{next:00}");
+                Orbit.Take(views.scene, views.camera, $"{shots}/{name}-{(on ? "on" : "off")}-{next:00}", flecks, billows);
                 next++;
             }
             var mine = w.cars.Where(c => c.dents != null).ToList();
             Console.WriteLine($"{name}, {(on ? "crumple" : "as it is")}: slowest picture {slowest:0.0} ms; {string.Join("; ", mine.Select(c => $"{c.id} at {c.pos.x:0.0},{c.pos.z:0.0} turned {c.yaw * 57.3:0} going {c.speed:0.0}, dents {string.Join(" ", c.dents.Select(d => $"{d.x:0.0}/{d.z:0.0}/{d.deep:0.00}"))}"))}");
+            if (views.Crashes is { } fx)
+            {
+                // Hard hits leave broken windows, and a deep one in front steams to the end.
+                var boils = mine.Any(c => c.dents.Any(d => d.z >= (c.half?.z ?? 2.4) - 0.05 && d.deep > 0.52));
+                var fine = fx.Bursts > 0 && sparks > 0 && fx.Panes > 0 && (fx.Puffed > 0 || !boils);
+                Console.WriteLine($"{(fine ? "ok  " : "BAD ")}{name}: {fx.Bursts} bursts, at most {sparks} sparks at once, {fx.Scrapes} scrapes, {fx.Panes} windows broken, {fx.Puffed} puffs of steam, {lumps} bits lie about");
+                if (!fine) bad++;
+                // The same frames again, as the film shows them: from the start, the same things happen.
+                var (bursts, panes) = (fx.Bursts, fx.Panes);
+                foreach (var f in w.frames) views.ApplyFrame(f);
+                var alike = fx.Bursts == bursts * 2 && fx.Panes == panes * 2;
+                Console.WriteLine($"{(alike ? "ok  " : "BAD ")}{name} in the film: {fx.Bursts - bursts} bursts, {fx.Panes - panes} windows broken");
+                if (!alike) bad++;
+            }
+            else if (on) { bad++; Console.WriteLine("BAD  nothing flies"); }
             if (mine.Count == 0 || w.cars.Any(c => double.IsNaN(c.pos.x) || c.ai == null && Math.Abs(c.speed) > 0.5 && until > 8)) { bad++; Console.WriteLine("BAD"); }
         }
         (Smash.On, Mayhem.On) = (false, false);
+        return bad;
+    }
+
+    static int CrashSounds(string folder)
+    {
+        var was = new Dictionary<string, double>();
+        var bad = 0;
+        foreach (var on in new[] { false, true })
+        foreach (var (name, hits) in new (string, (double at, double speed)[])[]
+        {
+            ("7", new[] { (0.1, 7.0) }), ("12", new[] { (0.1, 12.0) }), ("18", new[] { (0.1, 18.0) }), ("row", new[] { (0.1, 16.1), (0.16, 14.4), (0.26, 7.4) }),
+            ("pile", Enumerable.Range(0, 10).Select(i => (0.1 + i * 0.05, 15.0)).ToArray()),
+        })
+        {
+            Smash.On = on;
+            var card = new PaidLeave.SoundCard(folder, 48000, null) { Patient = true };
+            var live = new LiveSounds(card, () => new F.Settings(), () => null, () => null, new Random(1).NextDouble);
+            live.Engine.Sfx.Begin(card.Now());
+            var heard = new List<float>();
+            var part = new float[1600];
+            var next = 0;
+            // (A moment first for the recordings to be read.)
+            for (var n = -60; n < 60 * 5; n++)
+            {
+                live.Begin((n + 60) * 1000 / 60.0);
+                if (n < 0) System.Threading.Thread.Sleep(5);
+                for (; next < hits.Length && n / 60.0 >= hits[next].at; next++) live.Engine.Sfx.CarCrash(new PaidLeave.GameSound.V3(0, 0.8, -6), hits[next].speed);
+                live.End();
+                card.Mixer.Fill(part, 2);
+                if (n >= 0) heard.AddRange(part);
+            }
+            var peak = heard.Max(Math.Abs);
+            // The loudest 0.4 s, and the whole.
+            double Loud(int from, int many) => Math.Sqrt(heard.Skip(from).Take(many).Sum(v => (double)v * v) / many);
+            var most = Enumerable.Range(0, 20).Max(i => Loud(i * 9600, 38400));
+            double Db(double v) => 20 * Math.Log10(Math.Max(1e-6, v));
+            var key = $"{name}{(on ? "-on" : "-off")}";
+            if (!on) was[name] = Db(most);
+            var fine = !on || Db(most) - was[name] < 2 && (Db(most) - was[name] > -4 || name == "pile") && peak < 1;
+            if (!fine) bad++;
+            Console.WriteLine($"{(fine ? "ok  " : "BAD ")}{key,-9} peak {Db(peak):0.0} dB, loudest 0.4 s {Db(most):0.0} dB, all 5 s {Db(Loud(0, heard.Count)):0.0} dB{(on ? $", {Db(most) - was[name]:+0.0;-0.0} dB" : "")}");
+            using var to = new BinaryWriter(File.Create($"{folder}/crash-{key}.wav"));
+            var bytes = heard.Count * 2;
+            to.Write("RIFF".ToCharArray()); to.Write(36 + bytes); to.Write("WAVEfmt ".ToCharArray()); to.Write(16); to.Write((short)1); to.Write((short)2);
+            to.Write(48000); to.Write(192000); to.Write((short)4); to.Write((short)16); to.Write("data".ToCharArray()); to.Write(bytes);
+            foreach (var v in heard) to.Write((short)(Math.Clamp(v, -1, 1) * 32767));
+        }
+        Smash.On = false;
         return bad;
     }
 }
