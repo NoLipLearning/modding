@@ -465,7 +465,8 @@ namespace PaidLeave.Sim
                 h.nextWaveAt = -1;
                 h.toSpawn = Size(h.wave);
                 (p.done, p.broke) = (0, -1);
-                p.kind = h.wave == 1 ? "march" : h.wave == 2 ? "guards" : h.wave >= LAST ? "parade" : p.order[(int)((h.wave - 3) % p.order.Count)];
+                p.kind = h.wave == 1 ? "march" : h.wave == 2 ? "guards" : h.wave >= LAST ? "parade" : // (The riot always comes, and last before the parade: it is what all of it grows into.)
+                    h.wave == 4 ? "riot" : p.order.Find(k => k != "riot");
                 foreach (var o in world.officers)
                 {
                     o.pepper = TANK;
