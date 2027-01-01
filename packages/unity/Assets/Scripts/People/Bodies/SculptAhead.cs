@@ -145,6 +145,8 @@ namespace PaidLeave.People
             return !broken;
         }
 
+        /// Somebody is being made right now.
+        public static bool Busy => worker != null;
         /// Once a picture: takes in what has been made. Without this nothing ever arrives.
         public static void Deliver(int most = 1) => worker?.Deliver(most);
 

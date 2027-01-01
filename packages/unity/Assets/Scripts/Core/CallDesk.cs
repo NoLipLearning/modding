@@ -64,6 +64,9 @@ namespace PaidLeave.Core
             state.Officers = names;
         }
 
+        /// Gets the footage of a call that is over ready for the video (`Videos.Ahead`).
+        public Action<Sim.Recording> Ahead;
+
         // ---- A call ----
 
         public void Start(Json o)
@@ -261,6 +264,7 @@ namespace PaidLeave.Core
             state.CallsDone = done;
             if (resultOf == (shift, done)) return;
             resultOf = (shift, done);
+            if (last?.recording != null) Ahead?.Invoke(last.recording);
             state.LastResult = last == null ? null : GameFiles.Show(last.result);
         }
         /// What happened in this world since the menus last heard of it. One that is new to them is told from its beginning.

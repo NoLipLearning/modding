@@ -30,8 +30,8 @@ namespace PaidLeave.People
             public PersonPaint.Bend bend;
         }
         /// Bent copies nobody is wearing just now, by the material they copy: handed on rather than thrown away.
-        static readonly ConditionalWeakTable<Material, List<Bent>> spare = new ConditionalWeakTable<Material, List<Bent>>();
-        static readonly ConditionalWeakTable<Material, Material> straight = new ConditionalWeakTable<Material, Material>();
+        static readonly Beside<Material, List<Bent>> spare = new Beside<Material, List<Bent>>();
+        static readonly Beside<Material, Material> straight = new Beside<Material, Material>();
         /// The material a bent one was made from (any other: itself). Change that one, and the bend goes on top of it.
         public static Material Unbent(Material m) => straight.TryGetValue(m, out var from) ? from : m;
         /// For tests: how many bent materials have ever been made.
@@ -65,7 +65,7 @@ namespace PaidLeave.People
                 mat = src.Clone();
                 mat.userData["bend"] = bend;
             }
-            straight.Add(mat, src);
+            straight.Set(mat, src);
             return new Bent { mat = mat, from = src, bend = bend };
         }
 

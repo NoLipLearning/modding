@@ -198,7 +198,7 @@ namespace PaidLeave.CarPaint
         }
 
         /// A pair of wheels built as one shape, as a left and a right one (kept: every car of a type shares them).
-        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<BufferGeometry, BufferGeometry[]> halves = new System.Runtime.CompilerServices.ConditionalWeakTable<BufferGeometry, BufferGeometry[]>();
+        static readonly Beside<BufferGeometry, BufferGeometry[]> halves = new Beside<BufferGeometry, BufferGeometry[]>();
         static BufferGeometry[] Halved(BufferGeometry geo) => halves.GetValue(geo, g =>
         {
             BufferAttribute pos = g.GetAttribute("position");

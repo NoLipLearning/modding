@@ -14,12 +14,13 @@ namespace PaidLeave.Replay
         // ---- Between the rules' recording and the video's: the same names, so one is written out and the other read. ----
 
         readonly ConditionalWeakTable<Recording, Sim.Recording> films = new ConditionalWeakTable<Recording, Sim.Recording>();
-        /// The recording of a call that was just played, for the video. The rules' own one is kept with it.
-        public Recording Take(Sim.Recording r)
+        /// The recording of a call that was just played, for the video. Takes a second for a long one; any thread.
+        public static Recording Copy(Sim.Recording r) => Json.Read<Recording>(Sim.Json.Write(r));
+        /// Keeps the rules' own recording with its copy.
+        public Recording Take(Sim.Recording r, Recording copy)
         {
-            var mine = Json.Read<Recording>(Sim.Json.Write(r));
-            films.Add(mine, r);
-            return mine;
+            films.Add(copy, r);
+            return copy;
         }
         /// And the other way, for one that came out of a file.
         Sim.Recording Film(Recording r) => films.GetValue(r, x => Sim.Json.Read<Sim.Recording>(Json.Write(x)));

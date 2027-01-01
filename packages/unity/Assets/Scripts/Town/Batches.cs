@@ -210,7 +210,7 @@ namespace PaidLeave.Town
             }
             return g;
         }
-        internal static readonly JsMap<BufferGeometry, BatchThing> squares = new JsMap<BufferGeometry, BatchThing>();
+        internal static readonly Beside<BufferGeometry, BatchThing> squares = new Beside<BufferGeometry, BatchThing>();
         /// The biggest side of a part of a room that nobody misses past FAR, in metres.
         public static readonly double TINY = 0.14;
         /// Whether a part of a room is too small to miss past FAR: a mug, a pen, a light switch.
