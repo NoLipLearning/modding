@@ -86,8 +86,12 @@ namespace PaidLeave.Views
             }
         }
 
-        /// The outline of where a carried strip will land, from one end to the other.
-        public void SetGhost(XZ a, XZ b) => Place(ghost, a, b, 0.03);
+        /// The outline of where a carried strip will land, from one end to the other; nulls: no outline.
+        public void SetGhost(XZ a, XZ b)
+        {
+            if (a != null) Place(ghost, a, b, 0.03);
+            else ghost.visible = false;
+        }
         /// No outline, for `null`.
         public void SetGhost(FrameStrips s)
         {

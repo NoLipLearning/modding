@@ -18,7 +18,7 @@ namespace PaidLeave.Core
         bool warm, bloom = true;
 
         /// Filming: wait for every painted picture, so that no still shows one half done.
-        public bool Filming;
+        public bool Filming { get; set; }
         /// The game goes on, but nothing is painted (`blind`).
         public bool Blind;
 
@@ -38,7 +38,7 @@ namespace PaidLeave.Core
             eye.GetUniversalAdditionalCameraData().renderShadows = preset.Shadows;
         }
 
-        /// A face to make unreadable (`OverlayState.face`), or null: nobody's.
+        /// A face to make unreadable in this picture (`OverlayState.face`), or null: nobody's. After `Render`, which begins with nobody's.
         public void Blur(OverlayState.FaceSquares face) => stage.Face(face?.x ?? 0, face?.y ?? 0, face?.w ?? 0, face?.h ?? 0, face?.square ?? 1);
 
         /// Unity builds shaders one way only, all that are loaded, so once is enough. What a shadow needs is among them.
@@ -56,6 +56,7 @@ namespace PaidLeave.Core
         public void Render(Three.Scene scene, Three.PerspectiveCamera camera, PostParams post, double dt)
         {
             now += dt;
+            Blur(null);
             if (Blind)
             {
                 // What painting would have left behind for the next picture's hands and held things.
