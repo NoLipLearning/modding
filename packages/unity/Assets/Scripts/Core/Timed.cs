@@ -55,11 +55,15 @@ namespace PaidLeave.Core
             (On, thread, pictures) = (true, Environment.CurrentManagedThreadId, 0);
         }
         static int pictures;
+        /// What took longest in the picture that is done: every part of a thousandth of a second or more, four at most.
+        public static string Last = "";
         /// A picture is done.
         public static void Next()
         {
             if (!On) return;
             pictures++;
+            double Ms(long t) => t * 1000d / Stopwatch.Frequency;
+            Last = string.Join(", ", all.Values.Where(p => Ms(p.now) >= 1).OrderByDescending(p => p.now).Take(4).Select(p => FormattableString.Invariant($"{p.name} {Ms(p.now):0.0}")));
             foreach (var p in all.Values) (p.longest, p.now) = (Math.Max(p.longest, p.now), 0);
         }
 
