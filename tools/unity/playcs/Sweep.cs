@@ -77,6 +77,15 @@ static class Sweep
             if (!r.visible) { if (said.Add(who + "unseen")) Console.WriteLine($"     note {call}: {who} is not shown at {w.t:0} s"); return; }
             var far = Math.Sqrt(Math.Pow(r.position.x - at.x, 2) + Math.Pow(r.position.z - at.z, 2));
             if ((Odd(far) || far > 3) && said.Add(who + "far")) k.Want(false, $"{call}: the body of {who} is {far:0.0} m from where he is, at {w.t:0} s");
+            // The shins bend with bones of their own. Worked out as the picture does it, they have to be under him.
+            r.Traverse(o =>
+            {
+                if (o is not PaidLeave.People.LegMesh { skeleton: { } bones } leg) return;
+                var knee = new PaidLeave.Three.Vector3().FromBufferAttribute(leg.geometry.attributes.position, 0).ApplyMatrix4(bones.bones[0].matrixWorld).ApplyMatrix4(leg.Unbind());
+                leg.LocalToWorld(knee);
+                var off = Math.Sqrt(Math.Pow(knee.x - r.position.x, 2) + Math.Pow(knee.z - r.position.z, 2));
+                if ((Odd(off) || off > 3) && said.Add(who + "legs")) k.Want(false, $"{call}: a shin of {who} is {off:0.0} m from him, at {w.t:0} s");
+            });
             foreach (var n in r.matrixWorld.elements) if (Odd(n)) { if (said.Add(who + "odd")) k.Want(false, $"{call}: the body of {who} has a place that is no number"); break; }
         }
         Man("the suspect", w.driver.pos, v.driver, w.driver.state == "gone" || w.opts.patrol == true);

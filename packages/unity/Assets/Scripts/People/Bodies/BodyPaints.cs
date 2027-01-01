@@ -87,11 +87,11 @@ namespace PaidLeave.People
     }
 
     /// A lower leg: a skinned mesh whose bones say themselves where they are, in the mesh's own space (`DetachedBindMode`), with a ball of its own round
-    /// it. Whoever draws it must not call `Unbind`, which is for bones that stand in the world: `bindMatrixInverse` is right as it is.
+    /// it. `detached` is what keeps `Unbind` from taking its place in the world off once more, which left everybody without shins.
     public sealed class LegMesh : SkinnedMesh
     {
         public Sphere boundingSphere;
-        public LegMesh(BufferGeometry g, Material m) : base(g, m) { }
+        public LegMesh(BufferGeometry g, Material m) : base(g, m) { detached = true; }
         protected override Object3D Blank() => new LegMesh(geometry, material) { skeleton = skeleton, boundingSphere = boundingSphere };
     }
 }
