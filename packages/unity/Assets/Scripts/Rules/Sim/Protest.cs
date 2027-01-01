@@ -312,13 +312,19 @@ namespace PaidLeave.Sim
             return true;
         }
 
+        /// <summary>One less for this part, once each: whoever is on their way home already, or full, was counted then.</summary>
+        static void Counts(World world, Suit s)
+        {
+            if (s.act is "walk" or "charge" or "spent") world.horde.protest.done++;
+        }
+
         static void Fill(World world, Civilian c, Rng rng)
         {
             var s = c.suit;
+            Counts(world, s);
             (s.act, s.at, s.dose) = ("fill", world.t, 1);
             s.behind = null;
             Sign(world, c);
-            world.horde.protest.done++;
             if (rng.Next() < 0.17) Queasy(world, c, rng.Range(0.9, 1.6));
             // The first one always flies: that is how you find out.
             var r = rng.Next();
@@ -599,10 +605,12 @@ namespace PaidLeave.Sim
             }
             if (c.state == "down")
             {
+                // Lying down they forget the way home: a new one from where they get up.
+                (s.exit, s.to) = (null, s.exit != null ? null : s.to);
                 // Shot: the air goes out of it, and it was never about that.
                 if (world.bodies?[c.id] != null && world.bodies[c.id].upAt == null)
                 {
-                    if (s.act != "leave") world.horde.protest.done++;
+                    Counts(world, s);
                     Sign(world, c);
                     (s.act, s.at, s.hurt) = ("out", world.t, true);
                 }
@@ -1189,7 +1197,9 @@ namespace PaidLeave.Sim
                     c.suit.bumped = world.t;
                     OfficerDown.OfficerFalls(world, world.officers[(int)p.i], c.pos, 1.6);
                 }
-                else if (p.kind == "civ" && world.civilians[(int)p.i].suit is { } s && s.act != "fill" && s.act != "shed") HandsOn.KnockOver(world, p, dir, Math.Min(3.4, v * 0.5));
+                // (Who stays on their feet makes no sound either, or it would boing thirty times a second.)
+                else if (p.kind != "civ" || world.civilians[(int)p.i].suit is not { } s || s.act == "fill" || s.act == "shed") continue;
+                else HandsOn.KnockOver(world, p, dir, Math.Min(3.4, v * 0.5));
                 Happens(world, c, "boing");
             }
         }
