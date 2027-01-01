@@ -59,6 +59,8 @@ namespace PaidLeave.Core
         /// May be null: nothing is filmed.
         public Tapes Tapes;
         public ITapes VideoTapes;
+        /// Real hands when somebody is pulled out of a fight (off with --old-pull).
+        public bool Haul = true;
         /// Falls on Unity's physics; null: the rules' own.
         public ILimpPhysics Limp;
         public IAppTalk Talk;
@@ -151,6 +153,8 @@ namespace PaidLeave.Core
             deps.show = parts.Display;
             deps.now = () => clock;
             PlayLinks.Connect(deps, Views, chest, gore, wires, mist, parts.Screen);
+            HoldsLink.Install(() => Play?.World, parts.Haul);
+            deps.sculptAhead = looks => Views.SculptAhead(looks);
             Play = new Play(deps);
 
             Desk = new CallDesk(Play, Views, Files, this, () => Menus, (r, v) => Video.Videos.Keep(r, v), () => Video.Videos.Forget());
@@ -288,17 +292,43 @@ namespace PaidLeave.Core
             Desk.Start(Json.Object(("mission", call), ("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll)));
             Desk.Mode = "play";
             Sounds.Scene("world");
-            var todo = new Queue<(double at, Action<Sim.PlayerInput> what)>(new (double, Action<Sim.PlayerInput>)[]
+            var todo = new Queue<(double after, Action<Sim.PlayerInput> what)>(new (double, Action<Sim.PlayerInput>)[]
             {
-                (2, i => i.command = "hands"), (4, i => i.ask = "why"), (6, i => i.command = "license"), (8.5, i => i.command = "out"),
+                (0.5, i => i.command = "hands"), (3, i => i.ask = "why"), (6, i => i.command = "license"), (10, i => i.command = "out"),
             });
+            double there = -1, yaw = double.NaN;
+            // Until he has left the seat he was in.
+            Sim.Vec3 seat = null;
             Play.TestInput = i =>
             {
                 var w = Play.World;
-                double dx = w.driver.pos.x - w.officer.pos.x, dz = w.driver.pos.z - w.officer.pos.z, far = Math.Sqrt(dx * dx + dz * dz);
-                (i.yaw, i.pitch) = (Math.Atan2(-dx, -dz), Math.Atan2(-0.1, Math.Max(far, 0.5)));
-                i.move = new Sim.XZ { x = 0, z = far > 2 ? 1 : 0 };
-                while (todo.Count > 0 && w.t >= todo.Peek().at) todo.Dequeue().what(i);
+                Sim.Vec3 me = w.officer.pos, him = w.driver.pos;
+                double To(double x, double z) => Math.Atan2(me.x - x, me.z - z);
+                seat ??= new Sim.Vec3(him);
+                var seated = Math.Abs(him.x - seat.x) + Math.Abs(him.z - seat.z) < 0.3;
+                // In his car the way goes round it: out beside it on his side, along it, and then to his window.
+                double sin = Math.Sin(w.driver.yaw), cos = Math.Cos(w.driver.yaw), dx = me.x - him.x, dz = me.z - him.z;
+                double ahead = dx * sin + dz * cos, left = dx * cos - dz * sin;
+                double x = him.x, z = him.z, far = Math.Sqrt(dx * dx + dz * dz);
+                var walk = far > 2;
+                if (seated)
+                {
+                    const double Lane = 1.7;
+                    double a = 0.15, l = 1.25;
+                    if (ahead < -1 || left < 0.9) (a, l) = left < Lane - 0.35 ? (Math.Max(ahead, -4), Lane) : (-0.3, Lane);
+                    (x, z) = (him.x + sin * a + cos * l, him.z + cos * a - sin * l);
+                    walk = Math.Abs(ahead - 0.15) > 0.25 || Math.Abs(left - 1.25) > 0.25;
+                }
+                if (!walk) (x, z) = (him.x, him.z);
+                if (there < 0 && (!walk || !seated)) there = w.t;
+                // He turns like somebody, not all at once.
+                var want = To(x, z);
+                if (double.IsNaN(yaw)) yaw = want;
+                var turn = Math.Atan2(Math.Sin(want - yaw), Math.Cos(want - yaw));
+                yaw += Math.Max(-0.12, Math.Min(0.12, turn));
+                (i.yaw, i.pitch) = (yaw, walk ? -0.05 : Math.Atan2(-0.25, Math.Max(far, 0.5)));
+                i.move = new Sim.XZ { x = 0, z = walk && Math.Abs(turn) < 0.6 ? 1 : 0 };
+                while (there >= 0 && todo.Count > 0 && w.t - there >= todo.Peek().after) todo.Dequeue().what(i);
             };
         }
 

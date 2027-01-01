@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -85,6 +86,20 @@ static partial class Program
         });
         Want(true, $"everything is made, in {watch.Elapsed.TotalSeconds:0.0} s");
 
+        // How often the officer's own hands had hold of somebody, and any of them that is nowhere.
+        int cuffing = 0, hauling = 0;
+        IReadOnlyList<PaidLeave.People.HandPose> Seen(IReadOnlyList<PaidLeave.People.HandPose> all, ref int n)
+        {
+            if (all == null) return null;
+            n++;
+            foreach (var h in all)
+                if (!(Math.Abs(h.x) + Math.Abs(h.y) + Math.Abs(h.z) < 20) || h.q.Concat(h.fingers).Any(double.IsNaN)) Wrong(new Exception($"a hand at {h.x} {h.y} {h.z}"));
+            return all;
+        }
+        var (hands, haul) = (PaidLeave.People.Holds.hands, PaidLeave.People.Holds.haul);
+        PaidLeave.People.Holds.hands = (oi, cam) => Seen(hands(oi, cam), ref cuffing);
+        PaidLeave.People.Holds.haul = (oi, cam) => Seen(haul(oi, cam), ref hauling);
+
         var clock = 0.0;
         double worst = 0, sum = 0;
         var loud = 0f;
@@ -111,12 +126,36 @@ static partial class Program
         Turn(3);
         Want(app.Desk.Mode == "menu" && Shows("menu"), "the title screen is there");
         Told("the title screen");
-        // ALONE=1: as a film in Unity starts it, past the start button.
+        // ALONE=traffic-stop: as a film in Unity starts it, past the start button.
         if (Environment.GetEnvironmentVariable("ALONE") != null)
         {
-            app.Alone("traffic-stop", 12);
-            Turn(15);
+            app.Alone(Environment.GetEnvironmentVariable("ALONE"), 12);
+            for (var i = 0; i < 20; i++)
+            {
+                Turn(1);
+                var w = app.Play.World;
+                double dx = w.officer.pos.x - w.driver.pos.x, dz = w.officer.pos.z - w.driver.pos.z, sin = Math.Sin(w.driver.yaw), cos = Math.Cos(w.driver.yaw);
+                Console.WriteLine($"     {w.t:0} s: the driver is {w.driver.state}; the officer is {dx * sin + dz * cos:0.00} m ahead of him and {dx * cos - dz * sin:0.00} m to his left, at {w.officer.pos.y:0.00}");
+            }
             Told("a call by itself");
+            // The car is solid, whichever side he runs at it from.
+            app.Alone("traffic-stop", 12);
+            for (var side = 0; side < 12; side++)
+            {
+                var w = app.Play.World;
+                var (him, way) = (w.driver.pos, side * Math.PI / 6);
+                w.officer.pos = new Sim.Vec3 { x = him.x + Math.Sin(way) * 5, y = 0, z = him.z + Math.Cos(way) * 5 };
+                app.Play.TestInput = i => (i.yaw, i.move, i.sprint) = (way, new Sim.XZ { x = 0, z = 1 }, true);
+                // He slides along it and past: at no time is he in it or on it.
+                var bad = 0;
+                for (var i = 0; i < 60; i++)
+                {
+                    Turn(1 / 20.0);
+                    double x = w.officer.pos.x - him.x, z = w.officer.pos.z - him.z;
+                    if (w.officer.pos.y > 0.05 || x > -1.6 && x < 0.75 && z > -2.7 && z < 2.4) bad++;
+                }
+                Want(bad == 0, $"run at from {side * 30} degrees he stays out of the car ({bad} of 60 looks in it)");
+            }
             Want(faults == 0, $"{faults} faults in all");
             return faults;
         }
@@ -178,6 +217,12 @@ static partial class Program
         Turn(1);
         Told("to its end");
         Want(faults == 0, $"{faults} faults in all");
+        // Two men hauling on each other in a bar: walk up and pull.
+        app.Alone("bar-fight", 12);
+        app.Play.TestInput = null;
+        Finish(60);
+        Console.WriteLine($"     hands on a man while cuffing him: {cuffing} pictures; pulling one out of a fight: {hauling}");
+        Want(cuffing > 0 && hauling > 0, "the officer's hands take hold");
         app.Closing();
         return faults;
     }

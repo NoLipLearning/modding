@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PaidLeave.Animals;
 using PaidLeave.CarPaint;
 using PaidLeave.GameSound;
@@ -541,6 +542,9 @@ namespace PaidLeave.Core
             foreach (var list in spare.Values) Drop(list);
             spare.Clear();
         }
+
+        /// These people turn up soon: their bodies are made beside the game.
+        public void SculptAhead(IReadOnlyList<ILook> looks) => people.SculptAhead(looks.Select(Dressed).ToList());
 
         public void ReadyForAnything()
         {

@@ -28,6 +28,7 @@ namespace PaidLeave.Core
             deps.wires = wires == null ? null : new WiresLink(wires);
             deps.mist = mist == null ? null : new MistLink(mist);
             deps.renderer = renderer == null ? null : new ScreenLink(renderer, views);
+            deps.holds = new HoldsLink();
             return deps;
         }
         internal static V3 V(Vector3 v) => new V3(v.x, v.y, v.z);
@@ -199,6 +200,33 @@ namespace PaidLeave.Core
             foreach (var n in o) pull.Add(n);
             return rig.Pulled(pull);
         }
+    }
+
+    /// Hands that have hold of somebody (People/Poses/Holds.cs). With nothing hung there, as if it weren't there.
+    public sealed class HoldsLink : IPlayHolds
+    {
+        /// Hangs them there: cuffing, the fight over the gun, pulling somebody out of a brawl. Once, before the first call.
+        public static void Install(Func<World> world, bool haul = true)
+        {
+            new PaidLeave.People.Cuffing(world).Install();
+            new PaidLeave.People.Pull(world).Install();
+            if (haul) new PaidLeave.People.Hauling(world).Install();
+        }
+
+        static List<HandPose> Poses(IReadOnlyList<PaidLeave.People.HandPose> all)
+        {
+            if (all == null) return null;
+            var to = new List<HandPose>(all.Count);
+            foreach (var p in all) to.Add(new HandPose { side = p.side, x = p.x, y = p.y, z = p.z, q = p.q, fingers = p.fingers, holds = p.holds });
+            return to;
+        }
+        public void Lens(int oi, PerspectiveCamera cam, TypesFrame f) => PaidLeave.People.Holds.lens?.Invoke(oi, cam, f);
+        public List<HandPose> Hands(int oi, PerspectiveCamera cam) => Poses(PaidLeave.People.Holds.hands?.Invoke(oi, cam));
+        public List<HandPose> Haul(int oi, PerspectiveCamera cam) => Poses(PaidLeave.People.Holds.haul?.Invoke(oi, cam));
+        public float[] Pull(int oi, TypesFrame f) => PaidLeave.People.Holds.pull?.Invoke(oi, f);
+        public void Grabbed(Matrix4 at) => PaidLeave.People.Holds.grabbed?.Invoke(at);
+        public bool HasHands => PaidLeave.People.Holds.hands != null;
+        public bool HasHaul => PaidLeave.People.Holds.haul != null;
     }
 
     /// Blood, wounds and chips.
