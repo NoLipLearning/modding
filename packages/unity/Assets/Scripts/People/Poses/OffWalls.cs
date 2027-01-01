@@ -213,6 +213,28 @@ namespace PaidLeave.People
             }
         }
 
+        /// How much room there is in front of somebody's chest (`spine`) until the next person (m).
+        public static double RoomAhead(Object3D spine, object who, double t)
+        {
+            var room = 9.0;
+            _back.SetFromRotationMatrix(spine.matrixWorld).Invert();
+            _s.Set(0, 0.25, 0).ApplyMatrix4(spine.matrixWorld);
+            foreach (var (k, v) in standing)
+            {
+                if (k == who || Math.Abs(v.t - t) > 0.1 || Math.Abs(v.parts[0].x - _s.x) > Near || Math.Abs(v.parts[0].z - _s.z) > Near) continue;
+                for (var i = 0; i < v.parts.Length; i++)
+                {
+                    var s = v.parts[i];
+                    // His hands move about too much to go by, and his head is above.
+                    if (i == 1 || i == 5 || i == 8) continue;
+                    var thick = Math.Max(s.hx, s.hz);
+                    _p.Set(s.x - _s.x, s.y - _s.y, s.z - _s.z).ApplyQuaternion(_back);
+                    if (_p.z > 0 && Math.Abs(_p.x) < 0.24 + thick && Math.Abs(_p.y) < 0.2 + s.hy) room = Math.Min(room, _p.z - thick);
+                }
+            }
+            return room;
+        }
+
         static readonly Vector3 _p = new Vector3();
         static readonly Vector3 _s = new Vector3();
         static readonly Quaternion _back = new Quaternion();

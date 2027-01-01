@@ -657,6 +657,21 @@ static partial class Program
             Want(faults == 0, $"{faults} faults in all");
             return faults;
         }
+        // ALONE=film CALL=bar-fight SHOTS=<folder> TIMES=19,19.2: what a film in Unity (`--film`) sees at those seconds, for shots.mjs to draw.
+        if (Environment.GetEnvironmentVariable("ALONE") == "film")
+        {
+            app.Alone(Environment.GetEnvironmentVariable("CALL") ?? "bar-fight", 12);
+            (PaidLeave.Three.Scene scene, PaidLeave.Three.PerspectiveCamera eye) seen = default;
+            answers["screen.Render"] = a => { seen = ((PaidLeave.Three.Scene)a[0], (PaidLeave.Three.PerspectiveCamera)a[1]); seen.scene.UpdateMatrixWorld(); effects.Drawn(); return null; };
+            var at = 0.0;
+            foreach (var t in Environment.GetEnvironmentVariable("TIMES").Split(',').Select(x => double.Parse(x, System.Globalization.CultureInfo.InvariantCulture)))
+            {
+                for (; at < t - 0.01; at += 1 / 30.0) Turn(1 / 30.0);
+                var o = app.Play.World.officer.pos;
+                Shots.Write($"{Environment.GetEnvironmentVariable("SHOTS")}/film-{t:000.00}.tri", seen.scene, seen.eye, seen.eye.fov, new(o.x, 0, o.z), 7);
+            }
+            return faults;
+        }
         // ALONE=horde: only that.
         if (Environment.GetEnvironmentVariable("ALONE") == "horde")
         {

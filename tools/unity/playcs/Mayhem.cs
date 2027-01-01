@@ -15,7 +15,7 @@ static partial class Program
     static readonly Dictionary<string, string> before = new();
 
     /// What was knocked away is in nobody's way, somebody who joins has it too, and the picture was told of each.
-    static IEnumerable<string> Knocked(World w, Real real, Level level, IIncident call, bool on, string name)
+    static IEnumerable<string> Knocked(World w, Measured real, Level level, IIncident call, bool on, string name)
     {
         if (!on) { if (w.knocked != null) yield return "things were knocked away with the switch off"; yield break; }
         if (name != "skittles" && !name.Contains(':') && !(w.knocked?.Count >= 2)) { yield return "nothing was knocked away"; yield break; }
@@ -72,7 +72,8 @@ static partial class Program
             var flecks = new PaidLeave.Flecks();
             var effects = new EffectsLent(flecks, new PaidLeave.Billows(flecks));
             effects.Install();
-            var real = new Real();
+            var limp = new LimpPhysics(new PaidLeave.Limp { wild = Mayhem.On });
+            var real = new Measured(limp);
             var falls = effects.Lent.falls = new Ragdolls(() => play?.World, real, true);
             var sunk = new Sunk(real);
             var rules = new Sunk(real);
@@ -87,7 +88,8 @@ static partial class Program
             play = new Play(deps);
             var w = WorldRules.CreateWorld(fresh.Level(call.level), call, new WorldOpts { seed = 12, driverMode = "random", twists = "none", time = "day" });
             play.Start(w);
-            Staged.Begin(play, name);
+            // FRONT=1: the chairs from straight ahead.
+            Staged.Begin(play, name == "chairs" && Environment.GetEnvironmentVariable("FRONT") != null ? "chairs:front" : name);
             var high = new Dictionary<string, double>();
             var far = new Dictionary<string, double>();
             var from = new Dictionary<string, (double, double)>();
@@ -146,7 +148,7 @@ static partial class Program
             if (on && sunk.Bad(name.Contains(':'))) wrong = true;
             Console.WriteLine("    how deep: " + sunk.Said());
             Console.WriteLine("    the rules' own bodies: " + rules.Said());
-            Console.WriteLine("    " + real.own.Told);
+            Console.WriteLine("    " + limp.Told);
             if (wrong) bad++;
             Console.WriteLine($"{(wrong ? "BAD " : "ok  ")}{name}, {(on ? "wild" : "as it is")}: {far.Count} people went down, highest {string.Join(" ", high.Select(h => $"{h.Key} {h.Value:0.0}/{far[h.Key]:0.0}"))} (m up/away); {w.toppled?.Count ?? 0} street things run over, {w.knocked?.Count ?? 0} knocked out of the way; Unity got {real.things.Count} things ({real.heavy} big), {real.thrown.Count} bodies, {real.woken} wakes, {real.shapes.Count} car shapes; floating: {string.Join(", ", floats)}");
         }

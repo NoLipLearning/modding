@@ -16,6 +16,9 @@ namespace PaidLeave.Core
         public static void Begin(Play play, string name)
         {
             var w = play.World;
+            // `chairs:front`: the same scene from straight ahead and a little above, to tell touching from going through.
+            var front = name == "chairs:front";
+            if (front) name = "chairs";
             var seats = name.StartsWith("seats:", StringComparison.Ordinal);
             var tumbles = seats || name.StartsWith("tumbles:", StringComparison.Ordinal);
             if (Array.IndexOf(Names, name) < 0 && !tumbles) throw new ArgumentException($"No such scene: {name}. There is {string.Join(", ", Names)}.");
@@ -160,6 +163,7 @@ namespace PaidLeave.Core
                         return (new Vec3 { x = Math.Max(at.x - 10, -88.4), y = 1.7, z = -82.5 }, new Vec3 { x = Math.Max(at.x - 4, -88.3), y = 1.1, z = -74.6 }, 62);
                     }
                     default:
+                        if (front) return (new Vec3 { x = -21.9, y = 2.6, z = -22.3 }, new Vec3 { x = -21.9, y = 0.3, z = -18.7 }, 62);
                         return (new Vec3 { x = -27, y = 1.5, z = -21.6 }, new Vec3 { x = -22.4, y = 0.6, z = -19.4 }, 58);
                 }
             }

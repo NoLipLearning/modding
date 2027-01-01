@@ -61,6 +61,8 @@ Copied as they are, though they look like faults (for Eric to decide on later):
   Nobody passes through things: a chair, table or bin only flies off if it has room to go (`Mayhem.Room`), else it stands firm and he lies on or against it; whoever comes down on a table stays on it; what lies where somebody gets up is kicked aside first; heads stay out of walls. That check runs the limp bodies in Unity's own physics engine without Unity (`sh tools/unity/physx/build.sh` once) and measures how deep everybody drawn sinks into walls, cars, furniture, floor and each other (`Depth.cs`). One scene: `-- chaos tumbles:3` throws people at furniture and walls all over town; `LIST=all` names every overlap, `TRACE=<thing ids>` follows a thing.
   Furniture is solid for every body part, also between its joints (`Mayhem.BonesOut`); tables stand firm until somebody knocks them, a limb on its way goes round what stands there (`Mayhem.Round`), and a chair wedged
   between him and a wall hops free (`Limp.Hop`). Arms and hands keep off the real size of people close by (`OffWalls.Girth`, not behind the switch). Check: `SEATS=8 dotnet run -c Release -- chaos` throws some 140 people at chairs and tables.
+  A film of a staged scene writes `sunk.txt` beside its pictures: who is how deep in what, tick by tick (`Core/Sunk.cs`). `--call=chaos:chairs:front` films the chairs from straight ahead.
+- **Nobody holds his arms into whoever stands right in front of him** (Jan 1, C# only): crossed or half raised arms hang until there is room (`Poser.MakeRoom`). To see here what a film in Unity sees: `ALONE=film CALL=bar-fight TIMES=19,19.2 SHOTS=<folder> node tools/unity/playcs/whole.mjs`, then `shots.mjs`.
 
 ## Bug reports and their films
 
