@@ -781,7 +781,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `carViews.ts` | A7 | partly done | Cars/Paint/MovingCars.cs and SprungCars.cs, same as the browser, not connected. Needs Unity check |
 | `carryKit.ts` | A6 | not started |  |
 | `casings.ts` | A2 | partly done | SmallEffects.cs |
-| `ceilings.ts` | A7 | not started |  |
+| `ceilings.ts` | A7 | partly done | Town/Ceilings.cs. Same as the old code (`small:` in tools/unity/town); waits for `views.ts` in C# to call it |
 | `character.ts` | A6 | not started |  |
 | `chips.ts` | A2 | partly done | Flecks.cs handles debris. Hold shared host |
 | `civicKit.ts` | A7 | partly done | Town/CivicKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
@@ -874,7 +874,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `libraryPlace.ts` | A7 | partly done | Town/LibraryPlace.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `life.ts` | A6 | partly done | `People/Poses/Life.cs`, whole, not switched on |
 | `liftCrew.ts` | A6 | partly done | `People/Poses/LiftCrew.cs`, whole, not switched on |
-| `lights.ts` | A7 | not started |  |
+| `lights.ts` | A7 | partly done | Town/FlashLights.cs. Same as the old code (`small:` in tools/unity/town); waits for `views.ts` in C# to call it |
 | `liquid.ts` | A6 | partly done | GroundEffects.cs |
 | `longGunModel.ts` | A6 | not started |  |
 | `lumps.ts` | A6 | Claude Code owns it | Pepper spray or torn flesh |
@@ -912,11 +912,11 @@ Join each directory heading and filename for the repository path. A blank note m
 | `rain.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
 | `ramFx.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
 | `renderer.ts` | A11 | partly done | Stage.cs draws the scene |
-| `roadworkView.ts` | A7 | not started |  |
+| `roadworkView.ts` | A7 | partly done | Town/RoadworkView.cs. Same as the old code (`small:` in tools/unity/town); waits for `views.ts` in C# to call it |
 | `robberyKit.ts` | A7 | partly done | Town/RobberyKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `roomDress.ts` | A7 | partly done | Town/RoomDress.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `roomKit.ts` | A7 | partly done | Town/RoomKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
-| `sceneProps.ts` | A7 | not started |  |
+| `sceneProps.ts` | A7 | partly done | Town/SceneProps.cs. Same as the old code (`small:` in tools/unity/town); waits for `views.ts` in C# to call it |
 | `sculpt.ts` | A6 | not started |  |
 | `secondHand.ts` | A6 | not started |  |
 | `setKit.ts` | A7 | partly done | Town/SetKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
@@ -933,7 +933,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `smokePuffs.ts` | A5 | partly done | SmallEffects.cs |
 | `smokes.ts` | A5 | not started |  |
 | `spareLamps.ts` | A7 | partly done | Town/SpareLampss.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
-| `spikeStrip.ts` | A7 | not started |  |
+| `spikeStrip.ts` | A7 | partly done | Town/SpikeStrips.cs. Same as the old code (`small:` in tools/unity/town); waits for `views.ts` in C# to call it |
 | `sprayMist.ts` | A6 | Claude Code owns it | Pepper spray or torn flesh |
 | `sprayModel.ts` | A6 | not started |  |
 | `stationEast.ts` | A7 | partly done | Town/StationEasts.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
