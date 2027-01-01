@@ -1,3 +1,4 @@
+/* global performance, setTimeout */
 // Does Unity hold exactly the part of the town that the script engine stops drawing?
 //   node tools/unity/town/still.mjs [call ...]        needs `dotnet` 8 on the path; about a minute
 // Each call is opened twice in the bridge: once to hear which place it is, once with what the C# (Town/StillTown.cs) has of it. Then
@@ -6,7 +7,6 @@
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { performance } from 'node:perf_hooks';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
@@ -21,25 +21,28 @@ const csharp = (what) =>
 
 async function open(call, town) {
   const box = await load(`${here}/stillPage.ts`, `${out}/page.js`);
-  box.hosts = { town };
+  box.hosts = { town, limp: {} };
+  box.still.knock();
   // The game shows what is in the middle of a call; nobody touches anything.
   vm.runInContext('{ let s = 5; Math.random = () => (s = (s * 48271) % 2147483647) / 2147483647; }', box);
   box.play.load();
   if (call === 'horde') box.play.horde(12);
   else box.play.start(call, 12);
   let now = 0;
+  // The street props come from files, a little after the rest.
+  for (let i = 0; i < 20; i++) await new Promise((done) => setTimeout(done, 5));
   const run = (n) => { for (let i = 0; i < n; i++) box.play.frame((now += 1 / 60), 1 / 60); }; // prettier-ignore
   return { still: box.still, run };
 }
 const time = ({ still, run }) => {
   const all = [];
-  for (let i = 0; i < 90; i++) { run(1); all.push(still.hand(() => performance.now())); } // prettier-ignore
-  return all.sort((a, b) => a - b)[45].toFixed(2);
+  for (let i = 0; i < 45; i++) { run(1); all.push(still.hand(() => performance.now())); } // prettier-ignore
+  return all.slice(15).sort((a, b) => a - b)[15].toFixed(2);
 };
 const before = {};
 for (const call of calls) {
   const asked = [];
-  const game = await open(call, { Begin: (...a) => asked.push(a), Count: () => 0, List() {}, Take() {}, Hide() {}, Show() {} });
+  const game = await open(call, { Begin: (...a) => asked.push(a), Count: () => 0, List() {}, Take() {}, Hide() {}, Show() {}, Whats: () => 0 });
   before[call] = time(game);
   writeFileSync(`${out}/${call}.asked.json`, JSON.stringify(asked));
 }
@@ -50,8 +53,14 @@ for (const call of calls) {
   const said = [];
   const town = {
     Begin: () => { n++; said.length = 0; }, // prettier-ignore
-    Count: () => made[n].length / 5,
-    List: (to) => to.set(made[n]),
+    Count: () => made[n].still.length / 5,
+    List: (to) => to.set(made[n].still),
+    Whats: () => made[n].what.length,
+    What: (_, to) => to.set(made[n].what),
+    Live: (_, a, k) => said.push(['live', ...a.slice(0, k)]),
+    Frame: (a, acts) => said.push(['frame', JSON.stringify([...a].map((x) => (Number.isNaN(x) ? null : x))), acts]),
+    Move: (_, a, k) => said.push(['move', ...a.slice(0, k * 12)]),
+    Wedge: (i, on) => said.push(['wedge', i, on ? 1 : 0]),
     Take: (a, k) => said.push(['take', ...a.slice(0, k)]),
     Hide: (a, k) => said.push(['hide', ...a.slice(0, k)]),
     Show: (on) => said.push(['show', on ? 1 : 0]),

@@ -808,9 +808,10 @@ function collect(v: WorldViews): number {
   room = 600;
   v.scene.onBeforeRender(gl, v.scene, v.camera, null as never, null as never, null as never);
   skySeen = false;
-  town.before(v.camera);
+  town.before(v.scene, v.camera, bodyLight.value);
+  const theirs = town.leads();
   const fog = v.scene.fog as THREE.FogExp2 | null;
-  push(6, fog?.color.r ?? 0, fog?.color.g ?? 0, fog?.color.b ?? 0, fog?.density ?? 0);
+  if (!theirs) push(6, fog?.color.r ?? 0, fog?.color.g ?? 0, fog?.color.b ?? 0, fog?.density ?? 0);
   const walk = (o: THREE.Object3D) => {
     if (!o.visible || town.held(o)) return;
     const c = o.children;
@@ -851,10 +852,12 @@ function collect(v: WorldViews): number {
     for (let i = 0; i < c.length; i++) walk(c[i]!);
   };
   walk(v.scene);
-  town.after();
   leftovers();
-  if (!skySeen) plainSky(v);
-  push(7, bodyLight.value);
+  if (theirs) skyWas = '';
+  else {
+    if (!skySeen) plainSky(v);
+    push(7, bodyLight.value);
+  }
   push(0);
   return at;
 }

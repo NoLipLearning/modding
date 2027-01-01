@@ -25,6 +25,8 @@ namespace PaidLeave.People
 
         static readonly Vector3 ANKLE = new Vector3(0, -Rig.Shin, 0);
         static int made;
+        /// The how manyth person this is: what is theirs by chance goes by it.
+        public readonly int number;
 
         readonly Bones bones;
         public Bones Bones => bones;
@@ -48,6 +50,8 @@ namespace PaidLeave.People
         bool free;
         public bool Limp { get; private set; }
         public void MarkFree() => free = true;
+        /// The joints are where a fall or something else put them, not in a pose.
+        public bool Free => free;
         /// The bag's owner, for whoever draws it (null: nobody carries one).
         public BagHold Bag => bag;
         /// What the fingers of each hand are doing (null: nothing in particular).
@@ -59,7 +63,7 @@ namespace PaidLeave.People
         {
             (this.bones, this.body) = (bones, body);
             (root, hips, spine, neck, L, R) = (bones.root, bones.hips, bones.spine, bones.neck, bones.L, bones.R);
-            life = new Life(++made * 7919);
+            life = new Life((number = ++made) * 7919);
             acting = new BodyActing(made);
             noPop = new NoPop(new[] { L.sh, L.el, R.sh, R.el });
             twist = new TwistEase(bones.arms);
