@@ -23,6 +23,12 @@ namespace PaidLeave
         readonly Painter painter = new();
         readonly int id;
         Task<byte[]> busy;
+        /// Once a picture is on the graphics card, Unity needs no copy of its own. Not with the script engine, whose sheets may change size.
+        public static bool Lean;
+        /// Where a picture that is painted again goes first, as nothing can be written on the lean one.
+        Texture2D again;
+        static Task packing;
+        const int Long = 10000;
         /// Something has been painted on it.
         public bool Shown { get; private set; }
 
@@ -40,6 +46,7 @@ namespace PaidLeave
         public void Dispose()
         {
             UnityEngine.Object.Destroy(picture);
+            if (again) UnityEngine.Object.Destroy(again);
             if (id > 0) all.TryRemove(id, out _);
             waiting.Clear();
             if (busy is { IsCompleted: false }) busy.ContinueWith(_ => painter.Dispose());
@@ -63,13 +70,18 @@ namespace PaidLeave
                 if (got.IsFaulted) Debug.LogError("canvas: " + got.Exception.InnerException);
                 else
                 {
-                    if (picture.width != painter.Wide || picture.height != painter.High) picture.Reinitialize(painter.Wide, painter.High, TextureFormat.RGBA32, true);
-                    picture.SetPixelData(got.Result, 0);
-                    picture.Apply(true);
+                    if (picture.isReadable && (picture.width != painter.Wide || picture.height != painter.High)) picture.Reinitialize(painter.Wide, painter.High, TextureFormat.RGBA32, true);
+                    Fill(got.Result);
                     Shown = true;
                 }
             }
-            if (waiting.Count == 0) return false;
+            if (waiting.Count == 0)
+            {
+                // Nobody paints on it any more, it seems. One at a time, beside the game.
+                if (painter.Idle(Long) && packing is not { IsCompleted: false }) packing = Task.Run(() => painter.Rest(Long));
+                if (again && painter.Asleep) { UnityEngine.Object.Destroy(again); again = null; }
+                return false;
+            }
             var todo = waiting.ToArray();
             waiting.Clear();
             var words = book ?? Words;
@@ -82,6 +94,22 @@ namespace PaidLeave
                 return Read();
             });
             return !now || Turn(true);
+        }
+
+        /// Puts these dots on the picture.
+        public void Fill(byte[] data)
+        {
+            if (picture.isReadable)
+            {
+                picture.SetPixelData(data, 0);
+                picture.Apply(true, Lean);
+                return;
+            }
+            if (data.Length != picture.width * picture.height * 4) { Debug.LogError("canvas: a picture changed its size"); return; }
+            if (!again) again = new Texture2D(picture.width, picture.height, picture.graphicsFormat, picture.mipmapCount, UnityEngine.Experimental.Rendering.TextureCreationFlags.MipChain);
+            again.SetPixelData(data, 0);
+            again.Apply(true);
+            Graphics.CopyTexture(again, picture);
         }
 
         byte[] Read()

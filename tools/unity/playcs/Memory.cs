@@ -13,7 +13,8 @@ sealed class Counted : ISceneHost
     readonly SceneList list;
     public long bytes;
     readonly Dictionary<int, long> size = new();
-    public int missing, let;
+    public int missing, let, resized;
+    readonly Dictionary<int, (int, int)> wide = new();
     public Counted() { list = new SceneList(this) { leads = true }; }
 
     public double Share { set => list.share = value; }
@@ -28,7 +29,7 @@ sealed class Counted : ISceneHost
     public void Dress(int id, float[] edge, float[] cloth, float[] paint, float[] mask) { }
     public void Parts(int id, (int start, int count)[] parts) { }
     public void Paint(int id, PaintLook p) { paints.Add(id); looks[id] = p; }
-    public void Picture(int id, int w, int h, double[] orders, IReadOnlyList<string> words, PictureLook how) { pictures.Add(id); Is(id, w * h * 4L * 4 / 3); }
+    public void Picture(int id, int w, int h, double[] orders, IReadOnlyList<string> words, PictureLook how) { pictures.Add(id); if (wide.TryGetValue(id, out var was) && was != (w, h)) resized++; wide[id] = (w, h); Is(id, w * h * 4L * 4 / 3); }
     public void Dots(int id, byte[] data) { }
     public void Image(int id, byte[] data) { }
     public void Fur(int id, IReadOnlyDictionary<string, double[]> coat, float[] table, int wide, int high) { }
@@ -56,6 +57,41 @@ sealed class Counted : ISceneHost
         if (!shapes.Contains(shape) || !looks.TryGetValue(paint, out var p)) { missing++; return; }
         foreach (var m in new[] { p.map, p.shines, p.cloth }) if (m != 0 && !pictures.Contains(m)) missing++;
     }
+    /// A sheet that was packed away and painted on again must be the same, dot for dot, as one that stayed awake.
+    public static string Packed()
+    {
+        var words = new[] { "#204080c0", "rgba(255, 90, 10, 0.3)", "bold 20px sans-serif", "Paid Leave" };
+        double O(string name) => PaidLeave.Three.Page.Order(name);
+        var one = new List<double>();
+        var two = new List<double>();
+        void Add(List<double> to, string name, params double[] n) { to.Add(O(name)); to.Add(n.Length); to.AddRange(n); }
+        Add(one, "size", 200, 120);
+        Add(one, "fillStyle", 0);
+        Add(one, "fillRect", 10, 10, 150, 80);
+        Add(one, "translate", 13, 7);
+        Add(one, "rotate", 0.3);
+        Add(one, "fillStyle", 1);
+        Add(two, "fillRect", 20, 5, 90, 60);
+        Add(two, "strokeRect", 30, 15, 50, 30);
+        using var awake = new PaidLeave.Painter();
+        using var packed = new PaidLeave.Painter();
+        foreach (var p in new[] { awake, packed }) p.Run(one.ToArray(), words);
+        packed.Rest();
+        if (!packed.Asleep) return "it was not packed";
+        // Copied from while it is packed, as one sheet does from another.
+        using var copy = new PaidLeave.Painter { Near = _ => packed };
+        var three = new List<double>();
+        Add(three, "size", 200, 120);
+        Add(three, "drawImage", 1, 0, 0);
+        copy.Run(three.ToArray(), words);
+        if (!copy.Read().AsSpan().SequenceEqual(awake.Read())) return "a copy of it is not the same";
+        packed.Rest();
+        foreach (var p in new[] { awake, packed }) p.Run(two.ToArray(), words);
+        packed.Rest();
+        var (a, b) = (awake.Read(), packed.Read());
+        return !a.AsSpan().SequenceEqual(b) ? "painted on again it is not the same" : a.All(x => x == 0) ? "nothing was painted" : null;
+    }
+
     /// Goes through the list as Stage.cs does.
     void Read(float[] n)
     {

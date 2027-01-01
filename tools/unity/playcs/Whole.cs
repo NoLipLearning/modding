@@ -237,6 +237,8 @@ static partial class Program
                 if (round == 0) first = kept.bytes;
             }
             Want(kept.let > 0 && kept.missing == 0, $"{kept.let} things let go of, {kept.missing} of them still wanted");
+            Want(kept.resized == 0, $"{kept.resized} pictures changed their size (Canvas.cs can not do that)");
+            Want(Counted.Packed() == null, $"a sheet packed away and painted on again: {Counted.Packed() ?? "the same, dot for dot"}");
             Want(kept.bytes < first * 1.15, $"after nine calls Unity keeps {kept.bytes / 1e6:0} MB, after three it was {first / 1e6:0}");
             Want(faults == 0, $"{faults} faults in all");
             return faults;

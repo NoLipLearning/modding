@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using PaidLeave.Core;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace PaidLeave
 {
@@ -51,6 +52,7 @@ namespace PaidLeave
             if (from.parent == null) from.UpdateMatrixWorld();
             Views.Unseen.DrawnFrom(from);
             scene.Collect(from);
+            Settle();
             nums = scene.numbers;
             painting = false;
             var sheeted = Stopwatch.GetTimestamp();
@@ -79,6 +81,22 @@ namespace PaidLeave
             listed += (Stopwatch.GetTimestamp() - began) * 1000d / Stopwatch.Frequency;
         }
 
+        /// Shapes made since the last picture. Most never change again, so Unity need not keep a copy of its own beside the one on the graphics card.
+        readonly List<Form> fresh = new List<Form>();
+        void Settle()
+        {
+            foreach (var f in fresh) if (!f.again && f.mesh && f.mesh.isReadable) f.mesh.UploadMeshData(true);
+            fresh.Clear();
+        }
+        /// One that does change after all gets a new mesh, which it keeps its copy of.
+        void Anew(Form f)
+        {
+            var (old, made) = (f.mesh, new Mesh { name = f.mesh.name, indexFormat = IndexFormat.UInt32 });
+            (f.mesh, f.again) = (made, true);
+            foreach (var k in kept.Values) foreach (var r in k.shown) if (r.GetComponent<MeshFilter>() is var at && at.sharedMesh == old) at.sharedMesh = made;
+            UnityEngine.Object.Destroy(old);
+        }
+
         static double Spent(long since) => (Stopwatch.GetTimestamp() - since) * 1000d / Stopwatch.Frequency;
         bool painting;
         /// `SceneList.share`, and whether everything there is to see is there.
@@ -97,7 +115,7 @@ namespace PaidLeave
             var s = Hang(id, w, h, orders, how);
             s.book = book;
         }
-        void ISceneHost.Dots(int id, byte[] data) { var t = sheets[id].picture; t.SetPixelData(data, 0); t.Apply(true); }
+        void ISceneHost.Dots(int id, byte[] data) => sheets[id].Fill(data);
         void ISceneHost.Image(int id, byte[] data) => Sheet.Images[id] = data;
         /// Unity never throws these away by itself.
         void ISceneHost.Let(Left what, int id)

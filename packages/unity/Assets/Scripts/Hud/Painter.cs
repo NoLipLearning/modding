@@ -2,6 +2,8 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
+using System.IO.Compression;
 using System.Runtime.InteropServices;
 using HarfBuzzSharp;
 using SkiaSharp;
@@ -44,11 +46,59 @@ namespace PaidLeave
 
         public void Dispose()
         {
-            Forget();
-            surface?.Dispose();
-            surface = null;
-            if (dots != IntPtr.Zero) Marshal.FreeHGlobal(dots);
-            dots = IntPtr.Zero;
+            lock (door)
+            {
+                Forget();
+                surface?.Dispose();
+                (surface, asleep) = (null, null);
+                if (dots != IntPtr.Zero) Marshal.FreeHGlobal(dots);
+                dots = IntPtr.Zero;
+            }
+        }
+
+        // Most sheets are painted once and then only looked at, as a copy on the graphics card. Until somebody paints on one again
+        // its dots are kept packed, which takes a fraction of the room and loses nothing.
+        readonly object door = new();
+        byte[] asleep;
+        bool running, clipped;
+        int stirred;
+        SKMatrix stood;
+
+        public bool Asleep => asleep != null;
+        /// Nobody has painted on it or copied from it for this many milliseconds.
+        public bool Idle(int ms) => surface != null && !running && unchecked(Environment.TickCount - stirred) >= ms;
+
+        /// Packs the dots away, unless somebody has come for them since. On any thread.
+        public void Rest(int ms = 0)
+        {
+            lock (door)
+            {
+                // `glass` has dots that others read, and how a clip was cut can't be asked back.
+                if (!Idle(ms) || dots != IntPtr.Zero || past.Count > 0 || clipped) return;
+                var raw = new byte[Wide * High * 4];
+                Read(raw, SKColorType.Rgba8888);
+                var to = new MemoryStream();
+                using (var pack = new DeflateStream(to, CompressionLevel.Fastest, true)) pack.Write(raw, 0, raw.Length);
+                stood = surface.Canvas.TotalMatrix;
+                asleep = to.ToArray();
+                surface.Dispose();
+                surface = null;
+            }
+        }
+        void Wake()
+        {
+            stirred = Environment.TickCount;
+            if (asleep == null) return;
+            var raw = new byte[Wide * High * 4];
+            using (var from = new DeflateStream(new MemoryStream(asleep), CompressionMode.Decompress))
+                for (int at = 0, n; at < raw.Length && (n = from.Read(raw, at, raw.Length - at)) > 0;) at += n;
+            asleep = null;
+            var info = new SKImageInfo(Wide, High, SKColorType.Rgba8888, SKAlphaType.Premul);
+            surface = SKSurface.Create(info);
+            using var image = SKImage.FromPixelCopy(info, raw, Wide * 4);
+            using var p = new SKPaint { BlendMode = SKBlendMode.Src };
+            surface.Canvas.DrawImage(image, 0, 0, p);
+            surface.Canvas.SetMatrix(in stood);
         }
 
         /// The finished dots, top row first: red, green, blue, see-through. Good until the next `Run`. Only for `glass`.
@@ -57,6 +107,7 @@ namespace PaidLeave
         /// A copy of the dots, top row first.
         public byte[] Read()
         {
+            lock (door) Wake();
             var data = new byte[Wide * High * 4];
             using var shot = surface.Snapshot();
             var pin = GCHandle.Alloc(data, GCHandleType.Pinned);
@@ -112,6 +163,7 @@ namespace PaidLeave
             var large = SKMatrix.CreateScale(size, size);
             surface.Canvas.SetMatrix(in large);
             past.Clear();
+            clipped = false;
             path.Reset();
             pen = new Pen { fill = SKColors.Black, stroke = SKColors.Black, alpha = 1, width = 1, cap = "butt", join = "miter", mix = "source-over", font = "10px sans-serif", align = "start", line = "alphabetic", miter = 10 };
         }
@@ -266,6 +318,12 @@ namespace PaidLeave
         /// Paints a list of orders. `words` is the list its words are numbers in.
         public void Run(double[] o, string[] words)
         {
+            lock (door) { Wake(); running = true; }
+            try { Follow(o, words); }
+            finally { lock (door) { running = false; stirred = Environment.TickCount; } }
+        }
+        void Follow(double[] o, string[] words)
+        {
             this.words = words;
             if (surface == null) Fresh(300, 150);
             for (var i = 0; i < o.Length;)
@@ -301,7 +359,7 @@ namespace PaidLeave
                     case "roundRect": path.AddRoundRect(SKRect.Create(N(0), N(1), N(2), N(3)), N(4), N(4)); break;
                     case "fill": path.FillType = N(0) > 0 ? SKPathFillType.EvenOdd : SKPathFillType.Winding; using (var p = Paint(false)) c.DrawPath(path, p); break;
                     case "stroke": using (var p = Paint(true)) c.DrawPath(path, p); break;
-                    case "clip": path.FillType = N(0) > 0 ? SKPathFillType.EvenOdd : SKPathFillType.Winding; c.ClipPath(path, SKClipOperation.Intersect, true); break;
+                    case "clip": path.FillType = N(0) > 0 ? SKPathFillType.EvenOdd : SKPathFillType.Winding; c.ClipPath(path, SKClipOperation.Intersect, true); clipped |= past.Count == 0; break;
                     case "fillRect": using (var p = Paint(false)) c.DrawRect(SKRect.Create(N(0), N(1), N(2), N(3)), p); break;
                     case "strokeRect": using (var p = Paint(true)) c.DrawRect(SKRect.Create(N(0), N(1), N(2), N(3)), p); break;
                     case "clearRect": using (var p = new SKPaint { BlendMode = SKBlendMode.Clear }) c.DrawRect(SKRect.Create(N(0), N(1), N(2), N(3)), p); break;
@@ -362,9 +420,16 @@ namespace PaidLeave
         void Copy(double[] o, int at, int n)
         {
             var from = (Near ?? Other)((int)o[at]);
-            if (from?.surface == null) return;
+            if (from == null) return;
             float N(int k) => (float)o[at + k];
-            using var image = from.surface.Snapshot();
+            SKImage seen;
+            lock (from.door)
+            {
+                from.Wake();
+                if (from.surface == null) return;
+                seen = from.surface.Snapshot();
+            }
+            using var image = seen;
             using var p = Paint(false);
             // Of the ink only `globalAlpha` counts for a picture, not how see-through the colour before it was.
             p.Shader = null;

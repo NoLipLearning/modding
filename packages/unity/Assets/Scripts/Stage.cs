@@ -19,7 +19,7 @@ namespace PaidLeave
     /// the dog. It hands over shapes and paints when they change, and every picture a list of what goes where.
     public sealed partial class Stage : IDisposable
     {
-        sealed class Form { public Mesh mesh; public int kind; public bool skinned; public Vector3[] dots; public Color[] colors; public int stamp = -1; }
+        sealed class Form { public Mesh mesh; public int kind; public bool skinned; public Vector3[] dots; public Color[] colors; public int stamp = -1; public bool again; }
         sealed class Look { public Material mat; public int map, shines, art; public Texture2D table; public float size; public bool see; }
 
         static int Id(string s) => Shader.PropertyToID(s);
@@ -61,6 +61,7 @@ namespace PaidLeave
         {
             (this.engine, this.paint) = (engine, paint);
             Sheet.Font(Resources.Load<TextAsset>("letters").bytes);
+            Sheet.Lean = engine == null;
             // Without a script engine everything is drawn from C# (`Show` in Core/StageUnity.cs).
             if (engine == null) return;
             engine.AddHostObject("host", this);
@@ -114,7 +115,9 @@ namespace PaidLeave
                 for (var i = 0; i < v.Length; i++) colors[i] = new(q[i * cSize], q[i * cSize + 1], q[i * cSize + 2], cSize > 3 ? q[i * cSize + 3] : 1);
             }
             f.stamp = -1;
+            if (!f.mesh.isReadable) Anew(f);
             if (kind == 1) { (f.dots, f.colors) = (v, colors); f.mesh.MarkDynamic(); return; }
+            if (Sheet.Lean && !f.again) fresh.Add(f);
             var m = f.mesh;
             m.Clear();
             m.vertices = v;
@@ -297,7 +300,7 @@ namespace PaidLeave
         {
             if (id == -1) Sheet.Words = Sheet.Words.Concat(JArray.Parse((string)data).Select(x => (string)x)).ToArray();
             else if (id < -1) Sheet.Images[-2 - id] = ((ITypedArray<byte>)data).ToArray();
-            else { var t = sheets[id].picture; t.SetPixelData(((ITypedArray<byte>)data).ToArray(), 0); t.Apply(true); }
+            else sheets[id].Fill(((ITypedArray<byte>)data).ToArray());
         }
 
         // ---- One picture ----
