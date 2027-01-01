@@ -61,6 +61,29 @@ namespace PaidLeave.Core
             };
         }
 
+        /// `--call=hot-air:above --seconds=24`: the same biggest crowd, seen from outside. Eight seconds over their heads, eight at the height of their feet, and eight beside the
+        /// officer as they spray. To see what a bodycam in the middle of it never shows: feet that slide, hands that go into the next suit.
+        public static void Above(Play play)
+        {
+            Full(play);
+            play.OutsideMe = true;
+            Vec3 mid = null;
+            play.Outside = f =>
+            {
+                var w = play.World;
+                var me = w.officer.pos;
+                // Where most of them are, followed slowly.
+                double x = 0, z = 0, n = 0;
+                foreach (var c in w.civilians)
+                    if (c.suit != null && c.state != "gone" && c.suit.act == "walk") (x, z, n) = (x + c.pos.x, z + c.pos.z, n + 1);
+                if (n > 0) mid = mid == null ? new Vec3 { x = x / n, y = me.y, z = z / n } : new Vec3 { x = mid.x + (x / n - mid.x) * 0.02, y = me.y, z = mid.z + (z / n - mid.z) * 0.02 };
+                var at = mid ?? me;
+                if (f.t < 8) return (new Vec3 { x = at.x + 7 - f.t * 0.3, y = at.y + 4.2, z = at.z + 6 }, new Vec3 { x = at.x, y = at.y + 0.6, z = at.z }, 56);
+                if (f.t < 16) return (new Vec3 { x = at.x + 6.5, y = at.y + 0.75, z = at.z + 5 - (f.t - 8) * 0.5 }, new Vec3 { x = at.x, y = at.y + 0.6, z = at.z }, 46);
+                return (new Vec3 { x = me.x + 2.4, y = me.y + 2, z = me.z + 2.4 }, new Vec3 { x = me.x - 0.6, y = me.y + 0.8, z = me.z - 0.6 }, 56);
+            };
+        }
+
         /// Before each step: sets the scene and says what the player does.
         public PlayerInput Step(World w)
         {

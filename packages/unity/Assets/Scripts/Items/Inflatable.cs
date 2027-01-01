@@ -697,30 +697,34 @@ namespace PaidLeave.Items
         static double GlassZ(Cut c) => c.ring ? 0.12 : On(c, 0, FACE_Y).z;
 
         static MeshToonMaterial black, lit, tape;
+        static BufferGeometry frame, disc, blades, guard, sticker, ball, pane, streaks;
+        static BufferGeometry Bar(double turn) => new BoxGeometry(FAN_R * 2, 0.007, 0.007).RotateZ(turn).Translate(0, 0, 0.024);
+        static BufferGeometry One(params BufferGeometry[] parts)
+        {
+            var all = new List<BufferGeometry>();
+            foreach (var g in parts) all.Add(g.index != null ? g.ToNonIndexed() : g);
+            return BufferGeometry.Merge(all);
+        }
         static void Workings(Group g, Piece p)
         {
             black ??= Style.ToonUnique(new ToonOpts { color = new Color(0x202026), raw = true });
             lit ??= Style.ToonUnique(new ToonOpts { color = new Color(0xff5a1e), emissive = 0xff4a10, emissiveIntensity = 1.8, raw = true });
             var fan = new Group { name = "fan" };
             fan.rotation.y = Math.PI;
-            // A collar of cloth, the frame, the glow of whatever is in there, the blades and a guard over them.
-            fan.Add(new Mesh(new TorusGeometry(FAN_R + 0.022, 0.034, 8, 26).Scale(1, 1, 0.8), black));
-            fan.Add(new Mesh(new TorusGeometry(FAN_R, 0.02, 8, 26).Translate(0, 0, 0.018), black));
-            p.glow = new Mesh(new CircleGeometry(FAN_R, 22), lit);
+            // A collar of cloth and the frame, the glow of whatever is in there, the blades and a guard over them: the same shapes for everybody.
+            frame ??= One(new TorusGeometry(FAN_R + 0.022, 0.034, 8, 26).Scale(1, 1, 0.8), new TorusGeometry(FAN_R, 0.02, 8, 26).Translate(0, 0, 0.018));
+            disc ??= new CircleGeometry(FAN_R, 22);
+            blades ??= One(Blade(0), Blade(1), Blade(2), Blade(3));
+            guard ??= One(new TorusGeometry(FAN_R * 0.5, 0.004, 5, 18).Translate(0, 0, 0.025), Bar(0), Bar(Math.PI / 3), Bar(-Math.PI / 3));
+            fan.Add(new Mesh(frame, black));
+            p.glow = new Mesh(disc, lit);
             fan.Add(p.glow);
-            p.blades = new Mesh(BufferGeometry.Merge(new List<BufferGeometry> { Blade(0), Blade(1), Blade(2), Blade(3) }), black);
+            p.blades = new Mesh(blades, black);
             p.blades.position.z = 0.008;
             fan.Add(p.blades);
-            foreach (var turn in new[] { 0, Math.PI / 3, -Math.PI / 3 })
-            {
-                var bar = new Mesh(new BoxGeometry(FAN_R * 2, 0.007, 0.007), black);
-                bar.position.z = 0.024;
-                bar.rotation.z = turn;
-                fan.Add(bar);
-            }
-            fan.Add(new Mesh(new TorusGeometry(FAN_R * 0.5, 0.004, 5, 18).Translate(0, 0, 0.025), black));
+            fan.Add(new Mesh(guard, black));
             // The sticker that gives it away.
-            var says = new Mesh(new PlaneGeometry(0.25, 0.066), TicketPlace.SignMat("AIR GOES IN HERE", "#1d1b22", "#f2d34a", 0.25, 0.066));
+            var says = new Mesh(sticker ??= new PlaneGeometry(0.25, 0.066), TicketPlace.SignMat("AIR GOES IN HERE", "#1d1b22", "#f2d34a", 0.25, 0.066));
             says.castShadow = says.receiveShadow = false;
             says.position.Set(0, FAN_R + 0.1, 0.012);
             says.rotation.Set(-0.06, 0, 0.05);
@@ -733,37 +737,42 @@ namespace PaidLeave.Items
             clear ??= new MeshBasicMaterial { color = new Color(0xdcecf4), transparent = true, opacity = 0.1, depthWrite = false, side = PaidLeave.Three.Side.Double };
             shine ??= new MeshBasicMaterial { color = new Color(0xffffff), transparent = true, opacity = 0.4, depthWrite = false, side = PaidLeave.Three.Side.Double };
             p.glass = new Group { name = "window" };
-            Mesh Pane(Material m, int order, IReadOnlyList<(double x, double y)> rim, double off)
+            static void Flat(Shell s, IReadOnlyList<(double x, double y)> rim, double off)
             {
-                var s = new Shell { raw = true };
                 double mx = 0, my = 0;
+                var o = s.at.Count;
                 foreach (var (x, y) in rim) (mx, my) = (mx + x / rim.Count, my + y / rim.Count);
                 s.Put(new Vector3(mx, my, Glass(mx, my) + off), new Color(0xffffff));
                 foreach (var ring in new[] { 0.5, 1.0 }) foreach (var (x, y) in rim) { double a = mx + (x - mx) * ring, b = my + (y - my) * ring; s.Put(new Vector3(a, b, Glass(a, b) + off), new Color(0xffffff)); }
                 var n = rim.Count;
-                for (var i = 0; i < n; i++) { int k = (i + 1) % n; s.faces.AddRange(new[] { 0, 1 + k, 1 + i, 1 + i, 1 + k, 1 + n + k, 1 + i, 1 + n + k, 1 + n + i }); }
-                var mesh = new Mesh(s.At(1), m) { castShadow = false, receiveShadow = false, renderOrder = order };
-                p.glass.Add(mesh);
-                return mesh;
+                for (var i = 0; i < n; i++) { int k = (i + 1) % n; foreach (var c in new[] { 0, 1 + k, 1 + i, 1 + i, 1 + k, 1 + n + k, 1 + i, 1 + n + k, 1 + n + i }) s.faces.Add(o + c); }
             }
-            var round = new List<(double, double)>();
-            for (var i = 0; i < 32; i++) round.Add((Math.Sin(i * Math.PI / 16) * WX * 1.02, Math.Cos(i * Math.PI / 16) * WY * 1.02));
-            Pane(clear, 4, round, 0);
-            // The sky in the plastic: two slanting streaks.
-            foreach (var (x, w) in new[] { (-0.12, 0.022), (-0.075, 0.008) }) Pane(shine, 5, new[] { (x - w, -0.02), (x + w, -0.02), (x + w + 0.075, 0.19), (x - w + 0.075, 0.19) }, 0.003);
+            if (pane == null)
+            {
+                var round = new List<(double, double)>();
+                for (var i = 0; i < 32; i++) round.Add((Math.Sin(i * Math.PI / 16) * WX * 1.02, Math.Cos(i * Math.PI / 16) * WY * 1.02));
+                var (all, two) = (new Shell { raw = true }, new Shell { raw = true });
+                Flat(all, round, 0);
+                // The sky in the plastic: two slanting streaks.
+                foreach (var (x, w) in new[] { (-0.12, 0.022), (-0.075, 0.008) }) Flat(two, new[] { (x - w, -0.02), (x + w, -0.02), (x + w + 0.075, 0.19), (x - w + 0.075, 0.19) }, 0.003);
+                (pane, streaks) = (all.At(1), two.At(1));
+            }
+            p.glass.Add(new Mesh(pane, clear) { castShadow = false, receiveShadow = false, renderOrder = 4 }, new Mesh(streaks, shine) { castShadow = false, receiveShadow = false, renderOrder = 5 });
             p.lunch = new Mesh(Mess(0, 0), Vinyl(0)) { castShadow = false, receiveShadow = false, visible = false };
             p.pepper = new Mesh(Mess(1, 0), Vinyl(0)) { castShadow = false, receiveShadow = false, visible = false };
             p.glass.Add(p.lunch, p.pepper);
             p.cloud = new Group { visible = false };
-            for (var i = 0; i < 7; i++)
-            {
-                // Each a cloud of its own colour: a flat one would be a lid.
-                var puff = new Mesh(new SphereGeometry(1, 14, 9), new MeshBasicMaterial { color = new Color(new[] { 0xe8741c, 0xf7a548, 0xd2600f }[i % 3]), transparent = true, opacity = 0, depthWrite = false }) { castShadow = false, receiveShadow = false, renderOrder = 2 };
-                p.cloud.Add(puff);
-            }
             p.glass.Add(p.cloud);
-            Drift(p, 0);
             g.Add(p.glass);
+        }
+        /// Only once somebody has pepper in there: most of a big march never does.
+        static void Smoke(Piece p)
+        {
+            ball ??= new SphereGeometry(1, 14, 9);
+            for (var i = 0; i < 7; i++)
+                // Each a cloud of its own colour: a flat one would be a lid.
+                p.cloud.Add(new Mesh(ball, new MeshBasicMaterial { color = new Color(new[] { 0xe8741c, 0xf7a548, 0xd2600f }[i % 3]), transparent = true, opacity = 0, depthWrite = false }) { castShadow = false, receiveShadow = false, renderOrder = 2 });
+            Drift(p, 0);
         }
         /// Mended with what was in the garage.
         static void Patch(Piece p)
@@ -923,6 +932,7 @@ namespace PaidLeave.Items
                 if (Math.Abs(p.haze - haze) < 0.02) continue;
                 p.haze = haze;
                 p.cloud.visible = haze > 0.02;
+                if (p.cloud.visible && p.cloud.children.Count == 0) Smoke(p);
                 for (var i = 0; i < p.cloud.children.Count; i++) ((Mesh)p.cloud.children[i]).material.opacity = Math.Min(0.62, Math.Max(0, haze * 1.25 - i * 0.07));
             }
         }

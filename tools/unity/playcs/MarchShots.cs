@@ -2,6 +2,7 @@
 // and every kind of thing that happens to a suit is photographed once, a moment after. Every triangle near it is written down for march.mjs to draw.
 //   dotnet run -c Release -- march shots <folder> [seconds] [seed]     then     node march.mjs <folder> 1200
 //   "march full <folder> 40 12": as many suits as there can be at once (`MarchFilm.Full`), the same way.
+//   "march above <folder> 24 12": that crowd seen from outside (`MarchFilm.Above`).
 //   "march clip <folder> 20 12": the twenty second film (Core/MarchFilm.cs) through the bodycam, twice a second.
 using System;
 using System.Collections.Generic;
@@ -20,7 +21,7 @@ using Vec3 = PaidLeave.Sim.Vec3;
 
 static partial class Program
 {
-    static int MarchShots(PaidLeave.Replay.CallBook book, string content, string folder, double seconds, double seed, bool clip = false, bool full = false)
+    static int MarchShots(PaidLeave.Replay.CallBook book, string content, string folder, double seconds, double seed, bool clip = false, bool full = false, bool above = false)
     {
         Directory.CreateDirectory(folder);
         PaidLeave.People.Poser.On = true;
@@ -52,7 +53,8 @@ static partial class Program
             var b = PaidLeave.Core.MarchBot.Input(w, 0);
             (i.move, i.yaw, i.pitch, i.fire, i.aim, i.sprint, i.interact, i.weapon) = (b.move, b.yaw, b.pitch, b.fire, b.aim, b.sprint, b.interact, b.weapon);
         };
-        if (full) PaidLeave.Core.MarchFilm.Full(play);
+        if (above) PaidLeave.Core.MarchFilm.Above(play);
+        else if (full) PaidLeave.Core.MarchFilm.Full(play);
         else if (clip) PaidLeave.Core.MarchFilm.Begin(play);
         // How long after each the picture is best (s).
         var wait = new Dictionary<string, double> { ["fan"] = 0.15, ["drip"] = 0.3, ["sick"] = 0.6, ["fill"] = 1.2, ["fly"] = 0.35, ["trail"] = 0.15, ["burst"] = 0.25, ["land"] = 0.3, ["boing"] = 0.05, ["sag"] = 0.9, ["shed"] = 0.9, ["waddle"] = 1.2, ["roll"] = 0.9 };
@@ -68,6 +70,48 @@ static partial class Program
             camera.rotation.Set(Math.Atan2(dy, Math.Sqrt(dx * dx + dz * dz)), Math.Atan2(-dx, -dz), 0, "YXZ");
             Photo.Write(System.IO.Path.Combine(folder, name + ".tri"), views.scene, camera, camera.fov, at, far);
         }
+        // From outside: how far the foot they stand on slides, as a share of the way they go, and how often a hand is inside somebody else's suit.
+        var old = new Dictionary<string, (Vector3 l, Vector3 r, double x, double z)>();
+        double slid = 0, gone = 0, hands = 0, inside = 0;
+        var worst = new Dictionary<string, double>();
+        void Feet()
+        {
+            var suits = w.civilians.Select((c, i) => (c, i)).Where(k => k.c.suit?.act == "walk" && k.c.state != "gone" && k.i < views.civilians.Count).ToList();
+            foreach (var (c, i) in suits)
+            {
+                var bones = ((PaidLeave.People.Person)views.civilians[i]).Bones;
+                Vector3 Foot(PaidLeave.People.Leg leg) { leg.knee.UpdateWorldMatrix(true, false); return leg.knee.LocalToWorld(new Vector3(0, -0.34, 0)); }
+                var now = (l: Foot(bones.LL), r: Foot(bones.RL), x: c.pos.x, z: c.pos.z);
+                if (old.TryGetValue(c.id, out var was))
+                {
+                    var (a, b) = now.l.y < now.r.y ? (now.l, was.l) : (now.r, was.r);
+                    var way = Math.Sqrt((now.x - was.x) * (now.x - was.x) + (now.z - was.z) * (now.z - was.z));
+                    if (way > 0.03 && way < 0.5 && now.l.y < now.r.y == was.l.y < was.r.y)
+                    {
+                        var slip = Math.Sqrt((a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z));
+                        // (A metre and more: put somewhere else. Nobody sees the feet of whoever is out of the picture.)
+                        if (slip > 1 || w.t > 16) continue;
+                        (slid, gone) = (slid + slip, gone + way);
+                    }
+                }
+                old[c.id] = now;
+                foreach (var arm in bones.arms)
+                {
+                    arm.hand.UpdateWorldMatrix(true, false);
+                    var h = arm.hand.GetWorldPosition(new Vector3());
+                    hands++;
+                    foreach (var (o, _) in suits)
+                    {
+                        // A suit is about 0.4 m from its middle at the height of hands.
+                        double dx = h.x - o.pos.x, dz = h.z - o.pos.z, far = Math.Sqrt(dx * dx + dz * dz);
+                        if (o == c || far > 0.36 * o.suit.size) continue;
+                        inside++;
+                        worst[c.id + " in " + o.id] = worst.GetValueOrDefault(c.id + " in " + o.id) + 0.1;
+                        break;
+                    }
+                }
+            }
+        }
         for (var n = 0; n < 60 * seconds && !w.mission.ended; n++)
         {
             clock += 1000 / 60.0;
@@ -76,6 +120,7 @@ static partial class Program
             play.Frame(1 / 60.0);
             took.Add(s.Elapsed.TotalMilliseconds);
             sound.Settle();
+            if (above && n % 6 == 0) Feet();
             for (; seen < w.events.Count; seen++)
             {
                 var e = w.events[seen];
@@ -95,7 +140,7 @@ static partial class Program
                 Console.WriteLine($"{w.t,6:0.0} {name} {who} {c.suit.kind} {c.state} {c.suit.act}");
             }
             // The short film: what the bodycam sees, twice a second.
-            if (clip && n % 30 == 0) Photo.Write(System.IO.Path.Combine(folder, $"cam-{w.t:00.0}.tri"), views.scene, views.camera, views.camera.fov, new Vector3(w.officer.pos.x, 0, w.officer.pos.z), 22);
+            if (clip && n % 30 == 0) Photo.Write(System.IO.Path.Combine(folder, $"cam-{w.t:00.0}.tri"), views.scene, views.camera, views.camera.fov, above ? views.camera.position.Clone() : new Vector3(w.officer.pos.x, 0, w.officer.pos.z), 22);
             if (!clip && n % 900 == 600)
             {
                 var all = w.civilians.Where(c => c.suit != null && c.state != "gone").ToList();
@@ -106,6 +151,7 @@ static partial class Program
                 Console.WriteLine($"{w.t,6:0.0} everybody: {all.Count}, on the ground {w.litter?.Count ?? 0}; spray left {w.officer.pepper}, holds {w.officer.weapon}");
             }
         }
+        if (above) Console.WriteLine($"feet: {slid / gone:0.00} m of sliding for each metre walked ({gone:0} m); hands inside another suit {100 * inside / hands:0.0}% of the time; longest {string.Join(", ", worst.OrderBy(k => -k.Value).Take(6).Select(k => $"{k.Key} {k.Value:0.0} s"))}");
         var late = took.Skip(200).OrderBy(x => x).ToList();
         Console.WriteLine($"a picture {late.Average():0.0} ms of C#, slowest 1 in 100 {late[late.Count * 99 / 100]:0.0}; {string.Join(" ", had.Select(k => k.Key + " " + k.Value))}");
         foreach (var e in wrong.Take(5)) Console.WriteLine("BAD " + e);

@@ -73,9 +73,9 @@ namespace PaidLeave.Items
             k.Box(0xc9ced6, (0.11, 0.008, 0.03), (0.07, 0.389, 0.03), (0, 0, -0.35));
             var g = k.Build("wear:riotHelmet");
             // Far enough out and down for a gas mask: its nose and its filter stay behind it.
-            var visor = new Mesh(new CylinderGeometry(0.188, 0.212, 0.208, 28, 3, true, -H * 0.9, H * 1.8).Scale(1, 1, 1.27), Clear(0.2)) { castShadow = false, receiveShadow = false, renderOrder = 3 };
+            var visor = new Mesh(new CylinderGeometry(0.188, 0.212, 0.208, 28, 3, true, -H * 0.9, H * 1.8).Scale(1, 1, 1.31), Clear(0.13)) { castShadow = false, receiveShadow = false, renderOrder = 3 };
             At(g, visor, 0, 0.151, -0.002);
-            var lip = new Mesh(new CylinderGeometry(0.213, 0.214, 0.013, 28, 1, true, -H * 0.9, H * 1.8).Scale(1, 1, 1.27), Toon(EDGE, new ToonOpts { side = Side.Double }));
+            var lip = new Mesh(new CylinderGeometry(0.213, 0.214, 0.013, 28, 1, true, -H * 0.9, H * 1.8).Scale(1, 1, 1.31), Toon(EDGE, new ToonOpts { side = Side.Double }));
             At(g, lip, 0, 0.049, -0.002);
             foreach (var s in new[] { -1, 1 }) At(g, new Mesh(new CylinderGeometry(0.026, 0.026, 0.016, 12), Paint(EDGE)), s * 0.196, 0.235, 0.012, 0, 0, H);
             At(g, Label("PLPD", "#f2c500", "#232a3a", 0.12, 0.04), 0, 0.292, 0.187, -0.42);
@@ -128,7 +128,7 @@ namespace PaidLeave.Items
         }
         /// An ordinary black police gas mask: one wide lens, a short nose with the valve in it, one filter on the left cheek, a harness of flat straps. The
         /// rubber is made in rings from the edge of the lens to the edge of the mask, on the very face it is on. Goes on with or without the helmet, over
-        /// whatever hair there is; all of it stays behind the helmet's visor (`Helmet`: 0.2 out at the sides, 0.25 ahead).
+        /// whatever hair there is; all of it stays behind the helmet's visor (`Helmet`: 0.2 out at the sides, 0.26 ahead).
         static Group Mask(BodyFit fit)
         {
             const int N = 56, RINGS = 14;
@@ -215,11 +215,13 @@ namespace PaidLeave.Items
                 }
             var nape = Math.Max(Reach(fit, Math.PI, 0.215, 0.002), Math.Max(Reach(fit, Math.PI - 0.16, 0.215, 0.002), Reach(fit, Math.PI + 0.16, 0.215, 0.002)));
             k2.Add(Paint(STRAP), new RoundedBoxGeometry(0.075, 0.07, 0.016, 2, 0.007), (0, 0.215, -nape - 0.002));
-            // The nose: short, a valve with slots in the front of it.
+            // The nose: short, a round valve in the front of it.
             var snout = Math.Max(Reach(fit, 0, 0.115, 0.004), Reach(fit, 0, 0.08, 0.004));
-            k2.Add(Paint(RUBBER, 0.3), Bowl(0.056, 0.05, 0.052, 0, Math.PI * 2, 0, Math.PI), (0, 0.092, snout - 0.01));
-            k2.Add(Paint(0x0e0f13, 0.2), new CylinderGeometry(0.024, 0.029, 0.016, 20), (0, 0.09, snout + 0.041), (H - 0.0, 0, 0));
-            foreach (var y in new[] { -0.011, 0.0, 0.011 }) k2.Box(0x4a4f5a, (0.03, 0.0035, 0.004), (0, 0.09 + y, snout + 0.049));
+            k2.Add(Paint(RUBBER, 0.3), Bowl(0.056, 0.05, 0.044, 0, Math.PI * 2, 0, Math.PI), (0, 0.092, snout - 0.012));
+            // (As black as the rest and round in the middle: a darker hole with bars across looked like an open mouth.)
+            k2.Add(Paint(RUBBER, 0.3), new CylinderGeometry(0.022, 0.028, 0.014, 20), (0, 0.09, snout + 0.03), (H, 0, 0));
+            k2.Add(Paint(FILTER, 0.25), new TorusGeometry(0.0165, 0.003, 6, 20), (0, 0.09, snout + 0.037));
+            k2.Add(Paint(FILTER, 0.25), new CylinderGeometry(0.006, 0.006, 0.004, 12), (0, 0.09, snout + 0.038), (H, 0, 0));
             // The filter, screwed into the left cheek.
             const double CHEEK = 0.76, LOW = 0.083;
             var cheek = Reach(fit, CHEEK, LOW, 0.004);

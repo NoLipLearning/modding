@@ -730,6 +730,16 @@ namespace PaidLeave.People
             }
         }
 
+        bool covered;
+        /// Inside something closed from the neck to the wrists and the shoes: nobody sees what is under it, so it isn't drawn.
+        public void Cover(bool on)
+        {
+            if (on == covered && !on) return;
+            covered = on;
+            for (var i = 0; i < parts.Length; i++)
+                if (parts[i] is { } p && (Place)i is not (Place.Neck or Place.HandL or Place.HandR or Place.ElbowL or Place.ElbowR)) p.mesh.visible = !on;
+        }
+
         /// How roughly the whole parts are drawn: 0 as they are, 1 and 2 for further and further away. False: some are still to be made (`made` says
         /// how many may be made now), and are drawn finer until then. A part with a hole in it stays as it is.
         public bool SetRough(int level, ref int made)
@@ -737,7 +747,7 @@ namespace PaidLeave.People
             var all = true;
             foreach (var p in parts)
             {
-                if (p == null) continue;
+                if (p == null || !p.mesh.visible) continue;
                 if (level == 0) { p.whole.instead = null; continue; }
                 var had = p.rough[level - 1];
                 var colour = p.whole.GetAttribute("color");

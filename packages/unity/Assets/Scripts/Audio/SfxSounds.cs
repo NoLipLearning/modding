@@ -715,7 +715,7 @@ namespace PaidLeave.GameSound
                 case "fill": Beep(d, 170 * low, 0.9, 0.16, Wave.Triangle, 620 * low); Hit(d, 0.9, 900, 3400, 0.16, Pass.Band, 2); for (var i = 0; i < 4; i++) Hit(d, 0.05, 1700 + i * 350, 2300 + i * 350, 0.16, Pass.Band, 9, 0.2 + i * 0.17); break;
                 case "fly": Hit(d, 0.06, 2200, 700, 0.5, Pass.Band, 1.5); Raspberry(260, 120, 1.5, 0.26); break;
                 case "trail": Raspberry(150 + Random() * 90, 120, 0.28, 0.14); break;
-                case "burst": Beep(d, 150 * low, 0.28, 1.5, Wave.Sine, 40); Hit(d, 0.05, 5200, 1500, 1.7, Pass.Band, 0.7); Hit(d, 0.3, 1500, 160, 1.5, Pass.Low, 0.7); Hit(d, 0.9, 4200, 1800, 0.22, Pass.High, 0.7, 0.04); Raspberry(120, 60, 0.4, 0.14, 0.25); break;
+                case "burst": Beep(d, 150 * low, 0.34, 2.8, Wave.Sine, 38); Hit(d, 0.06, 5200, 1500, 3.2, Pass.Band, 0.7); Hit(d, 0.38, 1500, 160, 3, Pass.Low, 0.7); Hit(d, 0.9, 4200, 1800, 0.22, Pass.High, 0.7, 0.04); Raspberry(120, 60, 0.4, 0.14, 0.25); break;
                 // "No! Boss! Es!" by a dozen people in balloons: no words, only the beat and the vowels.
                 case "chant":
                     foreach (var (when, hz, vowel, dur, loud) in new[] { (0.0, 165.0, 520.0, 0.3, 1.0), (0.42, 185.0, 760.0, 0.26, 1.15), (0.78, 150.0, 480.0, 0.34, 0.9) })

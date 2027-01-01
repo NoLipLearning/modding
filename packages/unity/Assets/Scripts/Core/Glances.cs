@@ -14,6 +14,9 @@ namespace PaidLeave.Core
     {
         /// This many of the nearest are always posed.
         const int NEAREST = 16;
+        /// In a blow-up suit there is little to see of a pose: only so many are always posed, and nearer ones than these (m) some thirty times a second.
+        const int SUITED = 5;
+        const double SUIT_FAR = 10;
         /// So many after them (m, and people) get half the pictures, the rest a quarter.
         const int NEAR = 44;
         const double FAR = 24;
@@ -143,12 +146,14 @@ namespace PaidLeave.Core
             // Somebody new, who stands there as they were made.
             if (s.who != h) still = false;
             (s.lay, s.phone, s.who) = (lies, c.phone, h);
-            if (still && s.rank >= NEAREST && f.t >= s.t)
+            // (Who swells, flies or has no air left turns and tumbles: in every picture, like somebody who falls.)
+            var suited = c.air is > 0.9 and < 1.1 && Items.Inflatable.KindOf(c.wear) != null;
+            if (still && s.rank >= (suited ? SUITED : NEAREST) && f.t >= s.t)
             {
                 // By the game's time and by the real one: a slowed down replay must not go in steps.
                 var old = Math.Max(f.t - s.t, wall - s.wall);
                 var unseen = Unseen.Is(h.Bones.root, h.Bones.neck);
-                if (old < (unseen ? UNSEEN : s.rank < NEAR && s.far < FAR * FAR ? SOON : LATER))
+                if (old < (unseen ? UNSEEN : s.rank < NEAR && s.far < (suited ? SUIT_FAR * SUIT_FAR : FAR * FAR) ? SOON : LATER))
                 {
                     if (unseen) Unseen.LeaveOut(h.Bones.root, h.Bones.neck, s.late);
                     return true;

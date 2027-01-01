@@ -544,6 +544,7 @@ namespace PaidLeave.People
                     stumps[i].position.Copy(pivot.position);
                     stumps[i].quaternion.Copy(pivot.quaternion);
                 }
+            sculpt.Cover(dressed.carry.Suited);
             sculpt.Update(t);
             var wheel = (driving && OnWheel(bones.L), driving && OnWheel(bones.R));
             if (wheel.Item1) bones.L.hand.quaternion.Copy(Grips.WHEEL_WRISTS[0]);

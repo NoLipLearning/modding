@@ -968,7 +968,30 @@ namespace PaidLeave.Sim
             return p;
         }
 
-        static List<double> Dance(World world, Civilian c, bool blind, double d)
+        /// <summary>Somebody's suit is where a hand would go: that arm folds up beside their own suit instead of into the next one.</summary>
+        static List<double> HandsIn(World world, Civilian c, List<double> p)
+        {
+            double fx = V8.Sin(c.yaw), fz = V8.Cos(c.yaw);
+            for (var i = 0; i < 2; i++)
+            {
+                var side = i == 0 ? 0.42 : -0.42;
+                // Round about where the hand is when it reaches out.
+                double hx = c.pos.x + (fx * 0.42 + fz * side) * c.suit.size, hz = c.pos.z + (fz * 0.42 - fx * side) * c.suit.size, k = 0;
+                foreach (var o in world.civilians)
+                    if (o != c && o.suit is { bare: false } && Up(o))
+                        k = Math.Max(k, SharedMath.Clamp((0.78 * o.suit.size - V8.Hypot(o.pos.x - hx, o.pos.z - hz)) / 0.25, 0, 1));
+                if (k <= 0) continue;
+                var at = 6 + i * 3;
+                // (With a sign in it the hand keeps its tilt, or the sign lies down.)
+                double up = i == 1 && c.suit.sign != null ? 0 : -0.35, el = i == 1 && c.suit.sign != null ? p[at] + p[at + 2] : -2;
+                p[at] += (up - p[at]) * k;
+                p[at + 2] += (el - p[at + 2]) * k;
+            }
+            return p;
+        }
+
+        static List<double> Dance(World world, Civilian c, bool blind, double d) => HandsIn(world, c, Dances(world, c, blind, d));
+        static List<double> Dances(World world, Civilian c, bool blind, double d)
         {
             var s = c.suit;
             var t = world.t * 6 + s.beat;

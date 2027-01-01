@@ -538,8 +538,8 @@ namespace PaidLeave.Sim
             {
                 if (c.state == "gone") continue;
                 var limp = Bodies.BodyOf(world, c.id);
-                // In a crowd (Mobs.cs) that leaves too many: standing up, an ordinary body ends well within two metres.
-                if (limp == null && GoesPast(c.pos, origin, rd, best?.dist ?? maxDist, c.mob != null && !big ? 2 : 5)) continue;
+                // In a crowd (Mobs.cs, Protest.cs) that leaves too many: standing up, an ordinary body ends well within two metres.
+                if (limp == null && GoesPast(c.pos, origin, rd, best?.dist ?? maxDist, !big && (c.mob != null || c.suit is { size: < 1.2 }) ? 2 : 5)) continue;
                 var skel = limp ?? SkeletonRules.ForwardKinematics(c.pose, c.pos, c.yaw);
                 var h = MeetBody(skel, big, origin, rd, best?.dist ?? maxDist);
                 if (h != null)

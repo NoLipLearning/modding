@@ -30,8 +30,8 @@ namespace PaidLeave.Items
             p.far = far;
             if (p.glass == null) return;
             var fan = p.blades.parent;
-            for (var i = 3; i < fan.children.Count; i++) fan.children[i].visible = !far;
-            for (var i = 0; i < 3; i++) p.glass.children[i].visible = !far;
+            for (var i = 2; i < fan.children.Count; i++) fan.children[i].visible = !far;
+            for (var i = 0; i < 2; i++) p.glass.children[i].visible = !far;
         }
 
         /// Its shapes are everybody's: not to be thrown away with it.
