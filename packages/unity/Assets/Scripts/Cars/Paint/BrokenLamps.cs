@@ -253,7 +253,8 @@ namespace PaidLeave.CarPaint
             }
             var cracked = says.crack != 0 && !double.IsNaN(says.crack);
             var key = cracked ? $"{Js.Str(says.crack)} {bent}" : "";
-            if (key != l.drawn)
+            // (`stale`: the glass under them was bent since, see `CarDents`.)
+            if (key != l.drawn || l.cracks != null && l.cracks.userData.ContainsKey("stale"))
             {
                 l.drawn = key;
                 l.cracks?.RemoveFromParent();

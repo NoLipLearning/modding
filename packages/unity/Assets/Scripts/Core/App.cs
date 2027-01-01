@@ -460,11 +460,15 @@ namespace PaidLeave.Core
                 SettingsChanged();
             }
             Doc.ById("menu").Hidden = true;
+            Menus.Filmed = true;
             // Nobody presses the start button, and that is what wakes the sound.
             Sounds.MarkCall();
             Sounds.Wake();
             // The horde is not a call of its own, but something that happens in the bar.
             var horde = call.StartsWith("horde");
+            var scene = call.StartsWith("chaos:") ? call.Substring(6) : null;
+            var crash = call.StartsWith("crash:") ? call.Substring(6) : null;
+            if (scene != null || crash != null) call = Staged.Call;
             // "Hot Air", the march in inflatable suits.
             var march = call is "hot-air" or "hot-air:clip" or "hot-air:full" or "hot-air:above";
             // "crowd:60": that many people before the bar (Rules/Sim/Mobs.cs).
@@ -492,6 +496,12 @@ namespace PaidLeave.Core
             Desk.Mode = "play";
             untidy = true;
             Sounds.Scene("world");
+            if (scene != null || crash != null)
+            {
+                deps.settings.CamFx = 0;
+                if (crash != null) StagedCrashes.Begin(Play, crash); else Staged.Begin(Play, scene);
+                return;
+            }
             if (call is "hot-air:clip" or "hot-air:full" or "hot-air:above")
             {
                 if (call == "hot-air:clip") MarchFilm.Begin(Play);

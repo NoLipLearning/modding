@@ -55,12 +55,12 @@ static partial class Program
             string Play(bool crowds)
             {
                 var world = Make(7, crowds);
-                var bot = Chaos.ChaosBot(7);
+                var bot = PaidLeave.Sim.Chaos.ChaosBot(7);
                 var said = new SortedSet<string>();
                 for (var t = 0; t < 30 * 60 && !WorldRules.IsFinished(world); t++)
                 {
                     WorldRules.Step(world, bot(world, 0));
-                    if (t % 30 == 0) foreach (var s in Chaos.Sanity(world)) said.Add(s[0]);
+                    if (t % 30 == 0) foreach (var s in PaidLeave.Sim.Chaos.Sanity(world)) said.Add(s[0]);
                 }
                 return string.Join(", ", said);
             }
@@ -184,7 +184,7 @@ static partial class Program
             var bar = book.Incident("bar-fight");
             var w = WorldRules.CreateWorld(book.Level(bar.level ?? "neighborhood"), bar, new WorldOpts { seed = 12, driverMode = "comply", twists = "random", horde = true, crowds = big ? true : (bool?)null });
             w.horde.wave = 2;
-            var bot = Chaos.ChaosBot(12);
+            var bot = PaidLeave.Sim.Chaos.ChaosBot(12);
             int chair = 0, near = 0;
             for (var k = 0; k < 40 * 30; k++)
             {

@@ -30,6 +30,7 @@ namespace PaidLeave.Core
         {
             (this.card, this.settings, this.world, this.level) = (card, settings, world, level);
             speakers = new Speakers(card);
+            Sfx.Layered = () => Smash.On;
             Engine = speakers.Sounds(random);
             Turns = new Turns(Engine, speakers);
             Engine.Ledger.Clock = () => this.world()?.t;
