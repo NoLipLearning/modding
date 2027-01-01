@@ -340,6 +340,9 @@ namespace PaidLeave
 
         // ---- the body on its four springs ----
 
+        /// How far in a bumper sits after the hardest hit (m): as far as the metal behind it went, which is further with `--crumple`.
+        public static float Sinks = 0.28f;
+
         struct Lean { public float heave, pitch, roll; }
 
         sealed class Car
@@ -524,7 +527,7 @@ namespace PaidLeave
             public void Hang(Part p, float x)
             {
                 var rest = shape.beam[p.end > 0 ? 0 : 1];
-                p.seat = rest - new V3(0, 0, p.end * 0.28f * Math.Min(1, p.deep));
+                p.seat = rest - new V3(0, 0, p.end * Sinks * Math.Min(1, p.deep));
                 // It lets go where it was hit.
                 p.side = x > 0.05f ? -1 : 1;
                 p.held = new V3(p.side * Bolt * p.half.x, 0.03f, 0);

@@ -128,6 +128,8 @@ namespace PaidLeave.CarPaint
             c.ambulance == true ? (c.engine == true ? "fireEngine" : c.wreck != null ? "ambulanceWreck" : "ambulance")
             : c.hirail == true ? "railTruck"
             : c.police ? (c.suv == true ? "suv" : "police") : "car";
+        /// What folds like which (`Creases`): an ordinary car by its body.
+        static string BodyOf(FrameCars c) => KindOf(c) is var kind && kind == "car" ? PaintedCars.TypeOf(PaintedCars.Common(c.color ?? 0x6e7378)) : kind;
         static string KeyOf(FrameCars c)
         {
             var kind = KindOf(c);
@@ -226,12 +228,18 @@ namespace PaidLeave.CarPaint
             var hurt = c.dents?.Count ?? 0;
             if (hurt > l.dented)
             {
-                dents.Hit(l.view.group, c.dents.GetRange(l.dented, hurt - l.dented), engine ? FireCrewRules.ENGINE_HALF.z : van ? VehicleRules.AMBULANCE_HALF.z : (double?)null);
-                panels?.Hit(l.view, c, c.dents.GetRange(l.dented, hurt - l.dented), t, old);
+                var anew = c.dents.GetRange(l.dented, hurt - l.dented);
+                if (Smash.On) dents.Fold(l.view.group, anew, BodyOf(c));
+                else dents.Hit(l.view.group, anew, engine ? FireCrewRules.ENGINE_HALF.z : van ? VehicleRules.AMBULANCE_HALF.z : (double?)null);
+                panels?.Hit(l.view, c, anew, t, old);
                 l.dented = hurt;
             }
             var blink = c.blink ?? 0;
-            if (blink != 0) l.blinkers ??= PaintedCars.Blinkers(l.view.group);
+            if (blink != 0 && l.blinkers == null)
+            {
+                l.blinkers = PaintedCars.Blinkers(l.view.group);
+                if (Smash.On && hurt > 0) dents.Late(l.view.group, l.blinkers, c.dents, BodyOf(c));
+            }
             if (l.blinkers != null) foreach (var b in l.blinkers) b.visible = blink != 0 && Convert.ToDouble(b.userData["side"]) == blink && t * 1.5 % 1 < 0.55;
 
             var sits = Terrain.CarSits(new XZ { x = c.pos.x, z = c.pos.z }, c.yaw);
