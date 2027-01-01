@@ -23,8 +23,9 @@ namespace PaidLeave.Core
     public interface IAppTalk
     {
         MicSound Sound { get; }
-        Mic Mic { get; }
-        VoiceCommands Voice { get; }
+        /// For the play, which makes them when it is made itself (`PlayDeps.mic`, `.voice`).
+        Mic MakeMic(MicDeps deps);
+        VoiceCommands MakeVoice(Action<Heard> onHeard);
         VoiceStore Voices { get; }
         void Begin();
     }
@@ -33,6 +34,12 @@ namespace PaidLeave.Core
     {
         ICoopRoom Room { get; }
         IRoomVoice Voice { get; }
+        /// The cars and falls on the screen: a friend's knocks reach them, and theirs the friend (SceneRoom.cs).
+        void Connect(SprungCars cars, Ragdolls falls);
+        CoopRoom Falls();
+        /// The talk key of the voice chat.
+        void Key(string code, bool down, bool repeat);
+        void Blur();
         void Begin(double now);
         void Update(bool playing, bool filming);
         void Bye();
@@ -54,7 +61,7 @@ namespace PaidLeave.Core
         public ITapes VideoTapes;
         /// Falls on Unity's physics; null: the rules' own.
         public ILimpPhysics Limp;
-        public Func<MicDeps, Action<Heard>, IAppTalk> Talk;
+        public IAppTalk Talk;
         public Func<App, IAppRoom> Room;
         /// Gets where the footage is (`Videos.Footage`).
         public Func<Func<Json, string>, IReports> Reports;
@@ -90,8 +97,8 @@ namespace PaidLeave.Core
         readonly ChestRig chest;
         readonly IReports reports;
         readonly Mover weight;
-        /// Who makes the falls, or null.
-        readonly Ragdolls falls;
+        readonly FilmDoor films;
+        Mic mic;
         /// The level on show.
         Sim.Level level;
         double clock;
@@ -110,18 +117,12 @@ namespace PaidLeave.Core
 
             // The hooks by which the town, the cars, the people and the effects find each other. All of them before the first level.
             StreetModels.file = parts.Model;
-            Loose.level = Files.Book.Level;
-            Standing.Hook();
             BodyLight.LitLevel = TimeOfDay.LitLevel;
             Poser.On = true;
             parts.Effects.Install();
             var lent = parts.Effects.Lent;
             lent.level += l => level = l;
-            if (parts.Limp != null)
-            {
-                lent.falls = falls = new Ragdolls(() => Play?.World, parts.Limp, true);
-                falls.Install();
-            }
+            if (parts.Limp != null) lent.falls = new Ragdolls(() => Play?.World, parts.Limp, true, () => Room?.Falls());
 
             Sounds = new LiveSounds(parts.Sound, () => deps.settings, () => Play?.World, () => level);
             Sounds.Engine.Wrong = parts.Wrong;
@@ -135,17 +136,9 @@ namespace PaidLeave.Core
             var wires = new TaserWires(Views.scene);
             var mist = new SprayMist(Views.scene, Views.camera, parts.Effects.Mist);
 
-            // The microphone is made before the play, which says only when it is made itself what to ask of it.
-            var asks = new MicDeps { enabled = () => false, key = () => "", allowed = _ => false, label = id => id, act = (a, b, c) => { }, blocked = () => true };
-            Action<Heard> heard = _ => { };
-            Talk = parts.Talk(asks, h => heard(h));
-            deps.voice = onHeard => { heard = onHeard; return Talk.Voice; };
-            deps.mic = from =>
-            {
-                (asks.context, asks.session, asks.enabled, asks.key, asks.allowed) = (from.context, from.session, from.enabled, from.key, from.allowed);
-                (asks.label, asks.act, asks.blocked, asks.listener) = (from.label, from.act, from.blocked, from.listener);
-                return Talk.Mic;
-            };
+            Talk = parts.Talk;
+            deps.voice = Talk.MakeVoice;
+            deps.mic = from => mic = Talk.MakeMic(from);
             deps.said = Talk.Voices;
             deps.hints = this;
             deps.rideAlongDone = () => Menus?.RideAlongDone == true;
@@ -165,15 +158,17 @@ namespace PaidLeave.Core
             {
                 Views = Views, Gore = gore, Chest = chest, Wires = wires, Mist = mist, Book = Files.Book, Screen = parts.Screen,
                 Sound = Sounds.Engine, Turns = Sounds.Turns, Own = Talk.Voices, Voices = Sounds.Engine.Tone, Films = new Films(parts.VideoTapes),
-                Heard = () => parts.Tapes, Keep = parts.Keep, Memory = new Remembers(parts.Store), Screens = () => Menus,
+                Heard = () => Sounds.Engine.Sfx.Record() ? parts.Tapes : null, Keep = parts.Keep, Memory = new Remembers(parts.Store), Screens = () => Menus,
             });
             Room = parts.Room(this);
             reports = parts.Reports(Video.Videos.Footage);
+            films = new FilmDoor(parts.Tapes, Video.Films, Sounds.Engine.Sfx.Record, s => parts.Wrong(new InvalidOperationException(s)));
             TakeMouse();
+            TakeKeys();
             Menus = new Menus(new MenuDoors
             {
                 Calls = Desk, Sounds = Sounds, Room = Room.Room, Voice = Room.Voice, Videos = Video.Videos, Reports = reports,
-                Films = new FilmDoor(parts.Tapes, Video.Films, () => true, s => parts.Wrong(new InvalidOperationException(s))),
+                Films = films,
                 Contents = Files.Contents, Mic = new MicInput(Talk.Sound), MicTest = MicTest.Hooks(Talk.Sound, Talk.Voices),
                 DrawLivery = CarPicture.Draw, FreeMouse = Play.Input.Loose, Quit = parts.Quit,
             });
@@ -195,6 +190,26 @@ namespace PaidLeave.Core
             PageWindow.GameLoose = hands.Loose;
         }
 
+        /// The keys that talk: to suspects, and to friends.
+        void TakeKeys()
+        {
+            Doc.On("keydown", e =>
+            {
+                mic?.KeyDown(e.Code, e.Repeat, Doc.Focus is { Types: true });
+                Room.Key(e.Code, true, e.Repeat);
+            });
+            Doc.On("keyup", e =>
+            {
+                mic?.KeyUp(e.Code);
+                Room.Key(e.Code, false, false);
+            });
+            Doc.On("blur", _ =>
+            {
+                mic?.Blur();
+                Room.Blur();
+            });
+        }
+
         /// The level of the call that is picked in the menu.
         Sim.Level MenuLevel() => Files.Book.LevelOf(Files.Book.IncidentOf(deps.settings.Mission).level);
 
@@ -207,6 +222,8 @@ namespace PaidLeave.Core
             clock = now;
             Views.camera.aspect = parts.Aspect();
             Room.Begin(now / 1000);
+            // Another level has other cars.
+            Room.Connect(Views.Springs, Views.Falls);
             Talk.Begin();
             Sounds.Begin(now);
             try
@@ -214,10 +231,10 @@ namespace PaidLeave.Core
                 Video.Page.Begin();
                 if (deps.settings.Quality == "auto" && (Desk.Mode == "play" || Desk.Mode == "video") && governor.Frame(dt * 1000) != null) Use(Graphics);
                 Desk.Frame(dt, now);
-                var making = Menus.MakingClip;
-                Room.Update(Desk.Mode == "play" && Desk.Now.Coop, Video.Page.Making != 0);
-                if (Desk.Mode == "video" || Desk.Mode == "clip" || making) Video.Videos.Turn(dt);
-                else if (Desk.Mode != "play") Behind(dt, now / 1000);
+                Room.Update(Desk.Mode == "play" && Desk.Now.Coop, films.Recording);
+                if (Desk.Mode == "video") Video.Videos.Turn(dt);
+                // A clip that is made draws by itself (`Begin`), and nobody else may.
+                else if (Desk.Mode != "play" && Desk.Mode != "clip" && !Menus.MakingClip) Behind(dt, now / 1000);
             }
             finally { Sounds.End(); }
             return Video.Page.End();

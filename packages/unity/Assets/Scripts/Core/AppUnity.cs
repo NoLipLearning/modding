@@ -31,14 +31,32 @@ namespace PaidLeave.Core
         readonly LimpPhysics limp;
         readonly App app;
         readonly Film film;
-        TalkUnity talk;
+        readonly TalkUnity talk;
         RoomUnity room;
         ReportsUnity reports;
         double clock, until = -1;
         int faults;
         bool gone;
 
-        public AppUnity(Game game)
+        /// Makes the game. Unity fills a class's fixed tables as soon as it meets a method that uses them, which is before that method's first
+        /// line: so how the lines are read is said here, before anything that knows a rule is even looked at. Null: it did not start.
+        public static AppUnity Start(Game game)
+        {
+            Sim.Content.Read = path => File.ReadAllText(Path.Combine(Rules.Files, "content", path));
+            try { return Make(game); }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                Debug.LogError("The game did not start.");
+                // Nobody is there to close a film.
+                if (Environment.GetCommandLineArgs().Any(a => a.StartsWith("--film="))) Application.Quit(1);
+                return null;
+            }
+        }
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static AppUnity Make(Game game) => new AppUnity(game);
+
+        AppUnity(Game game)
         {
             var from = System.Diagnostics.Stopwatch.StartNew();
             var args = Environment.GetCommandLineArgs();
@@ -67,16 +85,18 @@ namespace PaidLeave.Core
             // --old-bodies: falls as the rules' own physics has them.
             if (!args.Contains("--old-bodies")) limp = new LimpPhysics(new Limp());
 
+            talk = new TalkUnity(alone ? new MicHum(440) : (IMic)new MicUnity(), Path.Combine(Rules.Files, "listener"), store, (mic, live) => room?.ToClip(mic, live));
             app = new App(new AppParts
             {
                 Content = Path.Combine(Rules.Files, "content"), Effects = effects.Effects, Screen = screen, Sound = sound.Card, Store = store,
                 Tapes = tapes, VideoTapes = new TapesUnity(tapes), Limp = limp, Display = under.Take, Keep = (path, name) => page.Page.Keep(name, path),
                 Model = name => Path.Combine(Rules.Files, "models", Path.GetFileName(name)) is var p && File.Exists(p) ? File.ReadAllBytes(p) : null,
                 Aspect = () => (double)Game.Size.x / Game.Size.y, Gpu = SystemInfo.graphicsDeviceName, Quit = Application.Quit, Wrong = Debug.LogException,
-                Talk = (asks, heard) => talk = new TalkUnity(alone ? new MicHum(440) : (IMic)new MicUnity(), Path.Combine(Rules.Files, "listener"), store, asks, heard),
+                Talk = talk,
                 Room = a => room = new RoomUnity(() => a.Menus, a.Desk, WorldOf(a), a.Files.Book, store, a.Files.Number, a.Sounds.Engine, sound.Mixer, a.Talk.Sound, eye.transform, alone),
                 Reports = footage => (reports = new ReportsUnity(alone, store, footage)).Door,
             });
+            room.Room.Fps = () => app.Desk.Fps;
             Application.focusChanged += talk.Focus;
             Debug.Log($"READY in {from.Elapsed.TotalSeconds:0.0} s, all in C#");
 

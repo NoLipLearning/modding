@@ -87,7 +87,7 @@ namespace PaidLeave
             if (args.Contains("--csharp"))
             {
                 filming = Arg("--film") != null;
-                whole = new Core.AppUnity(this);
+                whole = Core.AppUnity.Start(this);
                 return;
             }
             (proof, speed, profile) = (Arg("--proof"), Arg("--speed"), Arg("--profile"));

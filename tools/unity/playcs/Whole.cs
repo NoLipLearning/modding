@@ -25,22 +25,26 @@ static partial class Program
     sealed class Talker : IAppTalk
     {
         public MicSound Sound { get; } = new MicSound(new DeafMic());
-        public Mic Mic { get; }
-        public VoiceCommands Voice { get; }
         public VoiceStore Voices { get; } = new VoiceStore();
-        public Talker(MicDeps deps, Action<Heard> heard)
+        readonly Timers timers = new Timers(() => 0, () => 0);
+        public Mic MakeMic(MicDeps deps)
         {
-            deps.timers = new Timers(() => 0, () => 0);
+            deps.timers = timers;
             (deps.getItem, deps.setItem) = (_ => null, (_, _) => { });
-            Mic = new Mic(deps, new Capture(Sound));
-            Voice = new VoiceCommands(heard, () => null, deps.timers);
+            return new Mic(deps, new Capture(Sound));
         }
+        public VoiceCommands MakeVoice(Action<Heard> heard) => new VoiceCommands(heard, () => null, timers);
         public void Begin() { }
     }
 
     /// `made`: page.json, fonts and room for the saves. `content`: the repository's.
     static int Whole(string content, string made, string site)
     {
+        // Unity fills fixed tables much earlier than .NET does. So all of them at once, with nothing said but how the lines are read.
+        PaidLeave.Sim.Content.Read = path => File.ReadAllText(Path.Combine(content, path));
+        foreach (var t in new[] { typeof(App).Assembly, typeof(PaidLeave.Sim.Content).Assembly }.Distinct().SelectMany(a => a.GetTypes()).Where(t => !t.ContainsGenericParameters))
+            try { System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(t.TypeHandle); }
+            catch (Exception e) { Want(false, $"the fixed tables of {t.Name}: {e.InnerException?.Message}"); }
         foreach (var f in Directory.GetFiles(made + "/fonts", "*.ttf"))
         {
             var n = Path.GetFileNameWithoutExtension(f);
@@ -77,7 +81,7 @@ static partial class Program
             Content = content, Effects = effects, Screen = Make<IAppScreen>("screen"), Sound = card, Store = store, Tapes = new Tapes(card.Mixer, made + "/films"),
             VideoTapes = Make<PaidLeave.Replay.ITapes>("tapes"), Display = (o, w, fresh) => display++, Keep = (p, n) => true,
             Model = f => File.Exists(site + "/models/" + f) ? File.ReadAllBytes(site + "/models/" + f) : Directory.GetFiles(site + "/models", Path.GetFileName(f), SearchOption.AllDirectories).Select(File.ReadAllBytes).FirstOrDefault(),
-            Talk = (d, h) => new Talker(d, h), Room = _ => Make<IAppRoom>("room"), Reports = _ => Make<IReports>("reports"), Quit = () => { }, Wrong = Wrong,
+            Talk = new Talker(), Room = _ => Make<IAppRoom>("room"), Reports = _ => Make<IReports>("reports"), Quit = () => { }, Wrong = Wrong,
         });
         Want(true, $"everything is made, in {watch.Elapsed.TotalSeconds:0.0} s");
 
@@ -153,7 +157,12 @@ static partial class Program
         Turn(20);
         Told("a shift");
         Finish(2400);
-        Want(app.Desk.Mode == "review", $"it ends in {app.Desk.Mode}");
+        // Its best moments play by themselves, and then comes the report.
+        Want(app.Desk.Mode == "video", $"its best moments play ({app.Desk.Mode})");
+        Turn(5);
+        app.Video.Videos.Exit();
+        Turn(0.5);
+        Want(app.Desk.Mode == "review", $"then its report ({app.Desk.Mode})");
         Turn(1);
         Told("to its end");
         Want(faults == 0, $"{faults} faults in all");

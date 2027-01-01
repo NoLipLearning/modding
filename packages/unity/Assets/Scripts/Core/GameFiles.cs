@@ -30,6 +30,8 @@ namespace PaidLeave.Core
             List<string> All(string folder) => Names(Path.Combine(content, folder)).Select(File.ReadAllText).ToList();
             levels = All("levels");
             Book = CallBook.Read(levels, All("incidents"), All("real"));
+            // The police station's rooms are painted from its plan as written.
+            Town.Loose.level = id => levels.Select(t => Sim.Json.Read(t)).Where(l => (l as Sim.Table<object>)?["id"] as string == id).Select(Sim.SharedLevel.LoadLevel).FirstOrDefault();
             Equipment = Sim.Content.Load<Sim.Equipment>("equipment/default.json");
             ragdolls = Sim.Content.Load<Sim.Table<Sim.RagdollStyle>>("physics/ragdoll.json");
 

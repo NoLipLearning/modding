@@ -54,12 +54,14 @@ namespace PaidLeave.Replay
         {
             (book, Films) = (n.Book, n.Films);
             var rules = new VideoRules(n.Book);
-            Page = new VideoPage(n.Films, new VideoBar(), n.Screens, n.Keep, n.Heard);
+            var bar = new VideoBar();
+            Page = new VideoPage(n.Films, bar, n.Screens, n.Keep, n.Heard);
             Scene = new VideoScene(n.Views, n.Gore, n.Chest, n.Book, n.Voices, n.Screen, Page, n.Wires != null, n.Mist != null);
             Sound = new VideoSound(n.Sound, n.Turns, n.Own, () => Under(Scene.OnShow), () => Page.Making);
             var tools = new ChestReplay(n.Chest, Scene, Sound, n.Wires, n.Mist);
             Player = new VideoPlayer(rules, Scene, Sound, Page, Scene, tools,
                 p => new ReplayVoices(Sound, l => p.Place(l.e, l.voice), p.Skips), new HeardLines(n.Memory));
+            bar.Player = Player;
             Scene.Follow(Player.Cam3D);
             Videos = new Videos(Player, Page, rules, () => n.Films.Tapes.Can);
         }

@@ -5,14 +5,14 @@ of the game at a time, with the reason.
 
 ## Sound (A3 and A4, `packages/unity/Assets/Scripts/Audio`)
 
-| Different | Why | Can you hear it? |
-| --- | --- | --- |
-| No robot voice when a line has no recording. | That was the browser's own, for developers. Unity never had it, so today's Unity game murmurs there too. | No |
-| The list of recordings is read once and not tried again. | In a browser the download can fail. In Unity the list is a file on the disk. | No |
-| Recordings that finish loading in the same picture are used in the order they were asked for. | Today it depends on which one the computer happens to finish first, which would make two runs differ. | No |
-| A mouth's shape is up to one picture (1/60 s) old, only while the rules are still TypeScript. | The answer comes back with the one call a picture makes to C#. Goes when the rules are C#. | No |
-| The live caption of an ad on the car radio comes one picture later, for the same reason. | As above. | No |
-| In today's video player, people are turned down for the narrator one picture later (seen once in 6,300 pictures, right after a jump). | As above. The C# player has it in the same picture. | No |
+| Different                                                                                                                             | Why                                                                                                      | Can you hear it? |
+| ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ---------------- |
+| No robot voice when a line has no recording.                                                                                          | That was the browser's own, for developers. Unity never had it, so today's Unity game murmurs there too. | No               |
+| The list of recordings is read once and not tried again.                                                                              | In a browser the download can fail. In Unity the list is a file on the disk.                             | No               |
+| Recordings that finish loading in the same picture are used in the order they were asked for.                                         | Today it depends on which one the computer happens to finish first, which would make two runs differ.    | No               |
+| A mouth's shape is up to one picture (1/60 s) old, only while the rules are still TypeScript.                                         | The answer comes back with the one call a picture makes to C#. Goes when the rules are C#.               | No               |
+| The live caption of an ad on the car radio comes one picture later, for the same reason.                                              | As above.                                                                                                | No               |
+| In today's video player, people are turned down for the narrator one picture later (seen once in 6,300 pictures, right after a jump). | As above. The C# player has it in the same picture.                                                      | No               |
 
 Copied as they are, though they look like faults (for Eric to decide on later):
 
@@ -53,3 +53,9 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **A bug report carries the last forty lines of the game's log**, as the desktop app's do. Today's Unity build sends none. The player's own folder is written as `~`.
 - **A film that could not be written** is removed from the disk at once. Today's Unity build leaves the piece until the game closes.
 - **The footage of the last two calls** can still be sent after the next one began, and never goes with the wrong call.
+
+## Everybody and everything in the picture (`views.ts`)
+
+- **The medic's bag** is not built anew when a mask or pads are merely not mentioned any more.
+- **Blood splats** have no comic ink line or shine yet, and fall the same way for everybody in a co-op call.
+- **Walls hidden for a camera** come back in the next picture, not in the same one.

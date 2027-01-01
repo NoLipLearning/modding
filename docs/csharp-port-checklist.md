@@ -97,9 +97,11 @@ Code in `Assets/Scripts/Front/`, comparison in [tools/unity/front](../tools/unit
 47 files have C# that gives the same answers as `reference/typescript` on the same input: 26 comparisons, `sh tools/unity/replay/check.sh`. Nothing is switched on and nothing has been compiled or run in Unity: **needs Unity check**. The files stay on "partly done" until then.
 
 - What is there: the video player with its buttons, clips and reels, every camera, the words and cards on the video, voices and tools in replays, photo mode, the online connection and voice chat, the microphone and voice commands, the level editor.
-- What has to come before it can run in a call: the rules in C# (`PaidLeave.Rules`; the small `FromRules*.cs` files go then), people and town drawn by C#, and the sound hooks.
-- The editor's panel (`Planner/EditorPage.cs`) and the video's buttons (`Replay/Player/VideoBar.cs`) stand on the C# page. They show in Unity once that page has its window there, and stay off by default until Eric has seen them.
-- Not started: the lobby texts of `bridge/net.ts`. `bridge/videoBar.ts` is not needed any more once the C# page is on.
+- It runs on the C# rules, the C# street, people, cars and hands (`Core/Views.cs`), and the C# sound. `Core/PlayLinks.cs` puts the live call on them.
+- `Core/App.cs` makes every part of the game once, the video, clips, microphone and co-op room included, and runs the pictures; `Core/AppUnity.cs` gives it what Unity has. Switch: `--csharp` (the script engine is then never made); by itself: `--csharp --film=<folder> --call=traffic-stop --seconds=30`. Check without Unity: `node tools/unity/playcs/whole.mjs`.
+- The level editor opens from the C# menus (`Front/App/MenusStart.cs`).
+- Calls and their incident videos play outside Unity: `tools/unity/playcs` with `real` or `video` behind the command.
+- Not there: a co-op server on the player's own computer. Today's Unity game has none either.
 - [Old faults, for Eric to decide](csharp-old-faults-replay-net.md) · [What is different on purpose](csharp-differences.md)
 
 ### A6 · how people stand, walk, fall and gesture
@@ -567,9 +569,9 @@ Join each directory heading and filename for the repository path. A blank note m
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `app.ts` | A11 | partly done | The menus' half is Front/App, off by default (`--native-menus`); calls and shifts (start, pause, end, reports, try-out levels, the room's side) are `Core/CallDesk.cs`, `dotnet run -- desk` in `tools/unity/playcs` starts and ends them without a script engine; needs Unity check |
-| `beta.ts` | A13 | not started |  |
-| `bugClip.ts` | A13 | partly done | Tapes.cs handles capture |
+| `app.ts` | A11 | written | Menus in Front/App, calls in `Core/CallDesk.cs`, the rest in `Core/App.cs` and `Core/AppUnity.cs`; on with `--csharp`. Title screen, call, review, video and a shift run without a script engine in `tools/unity/playcs/whole.mjs`; needs its first run in Unity |
+| `beta.ts` | A13 | partly done | Net/Desk.cs; Core/ReportDoor.cs, FilmDoor.cs and ReportsUnity.cs; checked by tools/unity/doors. Waits for the C# start of the game; needs Unity check |
+| `bugClip.ts` | A13 | partly done | Tape/Moments.cs; Core/ReportDoor.cs, FilmDoor.cs and ReportsUnity.cs; checked by tools/unity/doors. Waits for the C# start of the game; needs Unity check |
 | `chestCues.ts` | A4 | partly done | Audio/ToolSounds.cs and Replay/ChestCues.cs |
 | `content.ts` | B1 | partly done | `Core/GameFiles.cs` reads every call, case and level from the game's files; not connected |
 | `cosmetics.ts` | A8 | partly done | Front/Keep/Cosmetics.cs. Same answers as the old code. Not switched on yet; needs Unity check |
@@ -595,7 +597,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `settings.ts` | A8 | partly done | Front/Keep/Settings.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `swarmCam.ts` | A9 | partly done | Replay/Cameras/SwarmCam.cs. Same answers as the old code; needs Unity check |
 | `taserScene.ts` | A6 | not started |  |
-| `views.ts` | A11 | partly done | Tasers.cs. Hold runover changes |
+| `views.ts` | A11 | partly done | Core/Views.cs, linked to the live call by Core/PlayLinks.cs. Every call ran on it outside Unity; needs Unity check |
 | `voiceCommands.ts` | A10 | partly done | Talk/VoiceCommands.cs. Same answers as the old code; needs Unity check |
 | `watch.ts` | A9 | partly done | Replay/Cameras/Watch.cs. Same answers as the old code; needs Unity check |
 
@@ -652,7 +654,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
 | `editor.ts` | A10 | partly done | Planner/. Same answers as the old code; needs Unity check |
-| `mount.ts` | A10 | partly done | Planner/. No panel on screen yet. Same answers as the old code; needs Unity check |
+| `mount.ts` | A10 | partly done | Planner/, opened by the C# menus (Front/App/MenusStart.cs). Same answers as the old code; needs Unity check |
 | `ops.ts` | A10 | partly done | Planner/. Same answers as the old code; needs Unity check |
 | `plan.ts` | A10 | partly done | Planner/. Same answers as the old code; needs Unity check |
 
@@ -782,7 +784,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `carViews.ts` | A7 | partly done | Cars/Paint/MovingCars.cs and SprungCars.cs, same as the browser, not connected. Needs Unity check |
 | `carryKit.ts` | A6 | not started |  |
 | `casings.ts` | A2 | partly done | SmallEffects.cs |
-| `ceilings.ts` | A7 | partly done | Town/Ceilings.cs. Same as the old code (`small:` in tools/unity/town); waits for `views.ts` in C# to call it |
+| `ceilings.ts` | A7 | partly done | Town/Ceilings.cs. Same as the old code (`small:` in tools/unity/town); Core/Views.cs calls it; needs Unity check |
 | `character.ts` | A6 | not started |  |
 | `chips.ts` | A2 | partly done | Flecks.cs handles debris. Hold shared host |
 | `civicKit.ts` | A7 | partly done | Town/CivicKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
@@ -875,7 +877,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `libraryPlace.ts` | A7 | partly done | Town/LibraryPlace.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `life.ts` | A6 | partly done | `People/Poses/Life.cs`, whole, not switched on |
 | `liftCrew.ts` | A6 | partly done | `People/Poses/LiftCrew.cs`, whole, not switched on |
-| `lights.ts` | A7 | partly done | Town/FlashLights.cs. Same as the old code (`small:` in tools/unity/town); waits for `views.ts` in C# to call it |
+| `lights.ts` | A7 | partly done | Town/FlashLights.cs. Same as the old code (`small:` in tools/unity/town); Core/Views.cs calls it; needs Unity check |
 | `liquid.ts` | A6 | partly done | GroundEffects.cs |
 | `longGunModel.ts` | A6 | not started |  |
 | `lumps.ts` | A6 | Claude Code owns it | Pepper spray or torn flesh |
@@ -913,11 +915,11 @@ Join each directory heading and filename for the repository path. A blank note m
 | `rain.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
 | `ramFx.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
 | `renderer.ts` | A11 | partly done | Core/ScreenUnity.cs draws a C# scene through the lens (`Stage.Show`); needs Unity check |
-| `roadworkView.ts` | A7 | partly done | Town/RoadworkView.cs. Same as the old code (`small:` in tools/unity/town); waits for `views.ts` in C# to call it |
+| `roadworkView.ts` | A7 | partly done | Town/RoadworkView.cs. Same as the old code (`small:` in tools/unity/town); Core/Views.cs calls it; needs Unity check |
 | `robberyKit.ts` | A7 | partly done | Town/RobberyKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `roomDress.ts` | A7 | partly done | Town/RoomDress.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `roomKit.ts` | A7 | partly done | Town/RoomKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
-| `sceneProps.ts` | A7 | partly done | Town/SceneProps.cs. Same as the old code (`small:` in tools/unity/town); waits for `views.ts` in C# to call it |
+| `sceneProps.ts` | A7 | partly done | Town/SceneProps.cs. Same as the old code (`small:` in tools/unity/town); Core/Views.cs calls it; needs Unity check |
 | `sculpt.ts` | A6 | not started |  |
 | `secondHand.ts` | A6 | not started |  |
 | `setKit.ts` | A7 | partly done | Town/SetKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
@@ -934,7 +936,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `smokePuffs.ts` | A5 | partly done | SmallEffects.cs |
 | `smokes.ts` | A5 | not started |  |
 | `spareLamps.ts` | A7 | partly done | Town/SpareLampss.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
-| `spikeStrip.ts` | A7 | partly done | Town/SpikeStrips.cs. Same as the old code (`small:` in tools/unity/town); waits for `views.ts` in C# to call it |
+| `spikeStrip.ts` | A7 | partly done | Town/SpikeStrips.cs. Same as the old code (`small:` in tools/unity/town); Core/Views.cs calls it; needs Unity check |
 | `sprayMist.ts` | A6 | Claude Code owns it | Pepper spray or torn flesh |
 | `sprayModel.ts` | A6 | not started |  |
 | `stationEast.ts` | A7 | partly done | Town/StationEasts.cs. Draws the same as the old code; needs Unity check (`--native-town`) |

@@ -30,7 +30,7 @@ namespace PaidLeave.Town
         /// The bodycam clock for the time on show (a night shift, or a call on its own, keeps the call's clock).
         public static string ShownClock(string clock)
         {
-            return Js.Truthy(current) && current != "night" && !callsOwnClock ? SharedTimeOfDay.ClockAt(current, clock) : clock;
+            return Js.Truthy(current) && current != "night" && !callsOwnClock ? SharedTimeOfDay.ClockAt(current, clock ?? "02:14:07") : clock;
         }
         /// In full daylight a police car's white lamps keep this much: any brighter burns faces out to plain white.
         internal static readonly double DAY_LAMP = 0.15;
