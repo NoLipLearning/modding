@@ -71,7 +71,7 @@ namespace PaidLeave.Town
             bool Near(string kind, double x, double z) => (level.sites ?? new List<Site>()).Some(st => st.kinds.Has(kind) && Js.Entries(st.points ?? new Table<Vec3>()).Some(a_ =>
                 {
                     var (name, q) = a_;
-                    return !new Regex(@"^(playerStart|storeExit|backYard|patrolCar|callerExit|parkExit)$").Test(name) && Js.Hypot(q.x - x, q.z - z) < 5.5;
+                    return !Js.Rx(@"^(playerStart|storeExit|backYard|patrolCar|callerExit|parkExit)$").Test(name) && Js.Hypot(q.x - x, q.z - z) < 5.5;
             }));
             var bottleCols = new List<double> { 0xb4620e, 0x2f7a3a, 0xcfe0e0, 0x7a2a1a, 0x2a5a8a };
             var goodsCols = new List<double> { 0xd23a2a, 0xe8b020, 0x2a7ac8, 0x3a9a4a, 0xe86a20, 0xd8d4c4, 0x8a3a9a };
@@ -83,7 +83,7 @@ namespace PaidLeave.Town
                 Put(M(hex, 0.3), new CylinderGeometry(0.014 * big, 0.014 * big, 0.07 * big, 8), f, x, y + 0.235 * big, z);
                 Put(M(0xc9a24a, 0.4), new CylinderGeometry(0.016 * big, 0.016 * big, 0.012, 8), f, x, y + 0.275 * big, z);
             }
-            var trades = SharedLevel.EveryRoom(level).Filter(r => new Regex(@" shop$", RegexOptions.IgnoreCase).Test(r.name) && !new Regex(@"library", RegexOptions.IgnoreCase).Test(r.name));
+            var trades = SharedLevel.EveryRoom(level).Filter(r => Js.Rx(@" shop$", RegexOptions.IgnoreCase).Test(r.name) && !Js.Rx(@"library", RegexOptions.IgnoreCase).Test(r.name));
             bool ShopAt(double x, double z) => trades.Some(r => r.areas.Some(a => x > a.minX && x < a.maxX && z > a.minZ && z < a.maxZ));
             foreach (var p in pieces)
             {
@@ -245,7 +245,7 @@ namespace PaidLeave.Town
             var world = new BatchFrame { x = 0, y = 0, z = 0, ry = 0 };
             foreach (var r in rooms)
             {
-                if (!new Regex(@"hall", RegexOptions.IgnoreCase).Test(r.id))
+                if (!Js.Rx(@"hall", RegexOptions.IgnoreCase).Test(r.id))
                     continue;
                 foreach (var a in r.areas)
                 {

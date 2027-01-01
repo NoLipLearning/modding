@@ -135,6 +135,9 @@ namespace PaidLeave.Town
         }
         /// `x` with a few changes made to it.
         public static T With<T>(T x, Action<T> f) { f(x); return x; }
+        static readonly System.Collections.Concurrent.ConcurrentDictionary<(string, RegexOptions), Regex> patterns = new System.Collections.Concurrent.ConcurrentDictionary<(string, RegexOptions), Regex>();
+        /// A pattern, read once: reading it takes far longer than using it, and some are asked for thousands of times in a town.
+        public static Regex Rx(string pattern, RegexOptions how = RegexOptions.None) => patterns.GetOrAdd((pattern, how), p => new Regex(p.Item1, p.Item2));
         public static bool Test(this Regex r, string s) => r.IsMatch(s ?? "undefined");
 
         public static PaidLeave.Three.Vector3 At(this Vec3 v) => v == null ? null : new PaidLeave.Three.Vector3(v.x, v.y, v.z);

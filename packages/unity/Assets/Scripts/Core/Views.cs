@@ -346,7 +346,10 @@ namespace PaidLeave.Core
         {
             if (plan == null) return true;
             building ??= System.Threading.Tasks.Task.Run(plan);
-            if (!building.IsCompleted) return false;
+            // The pictures meanwhile are only a card, so wait here rather than let Unity do it: Unity fills the spare time of a picture with tidying
+            // up memory, and every thread stands still for that, the one that builds too.
+            try { if (!building.Wait(12)) return false; }
+            catch (AggregateException) { }
             if (building.Exception is { } e) wrong?.Invoke(e.InnerException ?? e);
             Finish();
             return true;
