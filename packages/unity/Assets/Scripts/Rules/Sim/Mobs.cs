@@ -401,7 +401,13 @@ namespace PaidLeave.Sim
             foreach (var c in world.civilians)
             {
                 var m = c.mob;
-                if (m == null || c.state == "gone") continue;
+                if (m == null)
+                {
+                    // The call's own bystanders go their own way (Crowd.cs), but where there is a crowd they don't walk through the fallen either.
+                    if (Stands(world, c) && OffLying(world, c)) Settle(world, c, solids);
+                    continue;
+                }
+                if (c.state == "gone") continue;
                 if (!m.held) c.t += Types.DT;
                 if (Ems.OnGurney(world, c.id))
                 {
@@ -520,11 +526,11 @@ namespace PaidLeave.Sim
             for (var i = 0; i < floor.all.Count; i++)
             {
                 var c = floor.all[i];
-                if (c.mob == null || c.mob.held || c.state != "down" || !(world.bodies?[c.id]?.rd is { } a)) continue;
+                if (c.mob?.held == true || c.state != "down" || !(world.bodies?[c.id]?.rd is { } a)) continue;
                 for (var j = i + 1; j < floor.all.Count; j++)
                 {
                     var o = floor.all[j];
-                    if (o.mob == null || o.state != "down" || !Near(o.pos, c.pos, 2.6) || !(world.bodies[o.id]?.rd is { } b) || a.sleeping && b.sleeping) continue;
+                    if (o.mob?.held == true || o.state != "down" || !Near(o.pos, c.pos, 2.6) || !(world.bodies[o.id]?.rd is { } b) || a.sleeping && b.sleeping) continue;
                     double least = WIDE, x = 0, z = 0;
                     for (var k = 0; k < 5; k++)
                         for (var n = 0; n < 5; n++)
@@ -537,7 +543,7 @@ namespace PaidLeave.Sim
                     // Across each other: apart by their hips.
                     if (least < 0.1) (x, z) = (On(a.pos, 2).x - On(b.pos, 2).x, On(a.pos, 2).z - On(b.pos, 2).z);
                     var l = Math.Sqrt(x * x + z * z);
-                    if (l < 0.01) (x, z, l) = (V8.Sin(c.mob.beat), V8.Cos(c.mob.beat), 1);
+                    if (l < 0.01) (x, z, l) = (V8.Sin(c.mob?.beat ?? 0), V8.Cos(c.mob?.beat ?? 0), 1);
                     var by = Math.Min(ROLL, WIDE - least) / l;
                     if (!a.sleeping) Shift(a, x * by * (b.sleeping ? 1 : 0.5), z * by * (b.sleeping ? 1 : 0.5));
                     if (!b.sleeping) Shift(b, -x * by * (a.sleeping ? 1 : 0.5), -z * by * (a.sleeping ? 1 : 0.5));
@@ -551,7 +557,7 @@ namespace PaidLeave.Sim
             if (floor.lying.Count == 0) return false;
             var d = floor.Lying(c.pos.x, c.pos.z, out var x, out var z);
             if (d >= LIE) return false;
-            if (d < 0.01) (x, z, d) = (V8.Sin(c.mob.beat), V8.Cos(c.mob.beat), 1);
+            if (d < 0.01) (x, z, d) = (V8.Sin(c.mob?.beat ?? 0), V8.Cos(c.mob?.beat ?? 0), 1);
             // On hands and knees, still getting up: they shuffle aside, and get up there.
             var up = world.rising?[c.id];
             var k = Math.Min(up != null ? 0.025 : 0.16, LIE - d) / d;

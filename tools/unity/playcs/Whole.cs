@@ -281,6 +281,79 @@ static partial class Program
         }
         // CROWDS=1: as `--crowds`.
         PaidLeave.Sim.Gather.On = Environment.GetEnvironmentVariable("CROWDS") != null;
+        // ALONE=fallen: sixty people run from a shot, and some go down. Do the drawn legs of those who run go through those who lie there, and do
+        // these lie in each other? Measured on the joints as they are drawn, not by the places in the rules. SEED=12 alone, WHO=1: names and times.
+        if (Environment.GetEnvironmentVariable("ALONE") == "fallen")
+        {
+            PaidLeave.Sim.Gather.On = true;
+            // Of those who lie there what is really in the way: trunk, head, thighs and shins, with how thick they are (m).
+            List<(PaidLeave.Three.Vector3 a, PaidLeave.Three.Vector3 b, double r)> Rods(PaidLeave.People.Bones b)
+            {
+                PaidLeave.Three.Vector3 At(PaidLeave.Three.Object3D o, double up = 0) => new PaidLeave.Three.Vector3(0, up, 0).ApplyMatrix4(o.matrixWorld);
+                var rods = new List<(PaidLeave.Three.Vector3, PaidLeave.Three.Vector3, double)> { (At(b.hips), At(b.neck), 0.17), (At(b.neck, 0.12), At(b.neck, 0.28), 0.17) };
+                foreach (var (hip, knee) in new[] { (PaidLeave.People.Joint.HipL, PaidLeave.People.Joint.KneeL), (PaidLeave.People.Joint.HipR, PaidLeave.People.Joint.KneeR) })
+                {
+                    var shin = b.Rest(PaidLeave.People.Joint.Hips).y + b.Rest(hip).y + b.Rest(knee).y - 0.06;
+                    rods.Add((At(b[hip]), At(b[knee]), 0.09));
+                    rods.Add((At(b[knee]), At(b[knee], -shin), 0.07));
+                }
+                return rods;
+            }
+            static double Apart((PaidLeave.Three.Vector3 a, PaidLeave.Three.Vector3 b, double r) p, (PaidLeave.Three.Vector3 a, PaidLeave.Three.Vector3 b, double r) q)
+            {
+                var least = 9.0;
+                // Seven spots along each are close enough for limbs this short.
+                for (var i = 0; i <= 6; i++)
+                    for (var j = 0; j <= 6; j++)
+                    {
+                        double k = i / 6.0, n = j / 6.0, x = p.a.x + (p.b.x - p.a.x) * k - q.a.x - (q.b.x - q.a.x) * n, y = p.a.y + (p.b.y - p.a.y) * k - q.a.y - (q.b.y - q.a.y) * n, z = p.a.z + (p.b.z - p.a.z) * k - q.a.z - (q.b.z - q.a.z) * n;
+                        least = Math.Min(least, Math.Sqrt(x * x + y * y + z * z));
+                    }
+                return least - p.r - q.r;
+            }
+            int through = 0, into = 0, lay = 0;
+            double deepest = 0, deep = 0;
+            foreach (var seed in Environment.GetEnvironmentVariable("SEED") is { } one ? new[] { int.Parse(one) } : new[] { 12, 1, 2, 3 })
+            {
+                app.Alone("crowd:60:side", seed);
+                Turn(6);
+                var since = new Dictionary<string, int>();
+                for (var k = 0; k < 7 * 30; k++)
+                {
+                    Turn(1 / rate);
+                    app.Views.scene.UpdateMatrixWorld(true);
+                    var w = app.Play.World;
+                    var all = w.civilians.Select((c, i) => (c, h: app.Views.civilians[i])).Where(q => q.h.Bones.root.visible && q.c.state != "gone").ToList();
+                    foreach (var (c, _) in all) since[c.id] = c.state == "down" ? since.GetValueOrDefault(c.id) + 1 : 0;
+                    // Half a second to land.
+                    var down = all.Where(q => since[q.c.id] > 15).Select(q => (q.c, rods: Rods(q.h.Bones))).ToList();
+                    lay += down.Count;
+                    foreach (var (c, h) in all.Where(q => q.c.state != "down" && PaidLeave.Sim.RisingRules.RisingNow(w, q.c.id) == null))
+                    {
+                        var legs = Rods(h.Bones).Skip(2).ToList();
+                        foreach (var d in down)
+                        {
+                            if (Math.Abs(d.c.pos.x - c.pos.x) > 3 || Math.Abs(d.c.pos.z - c.pos.z) > 3) continue;
+                            var inside = -legs.Min(l => d.rods.Min(r => Apart(l, r)));
+                            if (inside < 0.04) continue;
+                            (through, deepest) = (through + 1, Math.Max(deepest, inside));
+                            if (Environment.GetEnvironmentVariable("WHO") != null) Console.WriteLine($"     {seed} {w.t:0.0} {c.id} {c.mob?.act ?? "-"} in {d.c.id} by {inside:0.00}; at {c.pos.x:0.00} {c.pos.z:0.00}");
+                        }
+                    }
+                    for (var i = 0; i < down.Count; i++)
+                        for (var j = i + 1; j < down.Count; j++)
+                        {
+                            var inside = -down[i].rods.Min(a => down[j].rods.Min(b => Apart(a, b)));
+                            if (inside < 0.06) continue;
+                            (into, deep) = (into + 1, Math.Max(deep, inside));
+                            if (Environment.GetEnvironmentVariable("WHO") != null && k % 10 == 0) Console.WriteLine($"     {seed} {w.t:0.0} {down[i].c.id} lies in {down[j].c.id} by {inside:0.00}");
+                        }
+                }
+            }
+            Want(lay > 500 && through < lay / 300, $"no drawn leg goes through somebody on the ground ({through} times in {lay}, deepest {deepest:0.00} m)");
+            Want(into < lay / 300, $"and those on the ground don't lie in each other ({into} times in {lay}, deepest {deep:0.00} m)");
+            return faults;
+        }
         // ALONE=speed: what a picture costs in two calls, in time and in new memory (what Unity has to sweep up again).
         if (Environment.GetEnvironmentVariable("ALONE") == "speed")
         {
