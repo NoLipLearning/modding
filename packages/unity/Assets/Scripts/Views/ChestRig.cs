@@ -124,6 +124,7 @@ namespace PaidLeave.Views
         readonly Vector3 carry = new Vector3(), work = new Vector3();
 
         readonly Casings brass;
+        readonly RiotGear.Inside inside;
         readonly HandMotion motion = new HandMotion();
         readonly HandSway sway = new HandSway();
         double nearDim = 1;
@@ -218,6 +219,7 @@ namespace PaidLeave.Views
             magFloor = new Vector3(0, -0.06, 0.003).ApplyEuler(new Euler(grip.tilt, 0, 0)).Add(new Vector3(0, grip.y, grip.z));
 
             brass = new Casings(camera);
+            inside = new RiotGear.Inside(camera);
         }
 
         double PitchNow() => looking.SetFromQuaternion(camera.quaternion, "YXZ").x;
@@ -246,6 +248,15 @@ namespace PaidLeave.Views
 
         /// Skin and glove colours of the officer's hands.
         public void SetHandLook(HandLook look)
+        {
+            own = look;
+            Paint(guarded ? GUARDED : own);
+        }
+        /// Riot gloves go over the whole hand.
+        static readonly HandLook GUARDED = new HandLook { skin = 0x1a1c24, glove = 0x1a1c24, guard = 0x39435a, whole = true };
+        HandLook own = HandSculpt.DEFAULT_HAND_LOOK;
+        bool guarded;
+        void Paint(HandLook look)
         {
             hands.SetLook(look);
             foreach (var m in offHand) HandSculpt.PaintHand(m.geometry, look);
@@ -286,6 +297,17 @@ namespace PaidLeave.Views
 
         /// Bursts left in the pepper spray, for its gauge. Call before `Set`.
         public void SprayState(int charges) => bursts = charges;
+
+        /// What they have on, for the gear that is seen from inside (riot gear: mask, visor, shield, and a lance instead of the can). Call before `Set`.
+        public void Wearing(List<string> worn)
+        {
+            inside.Wear(worn);
+            pepperParts.Sprayer(RiotGear.HasFogger(worn));
+            var gloves = worn != null && worn.Contains("riotArms");
+            if (gloves == guarded) return;
+            guarded = gloves;
+            Paint(guarded ? GUARDED : own);
+        }
 
         /// Which long gun is in the hands (weapon 4).
         public void LongGunLook(string id) => longParts.Look(id);
@@ -417,7 +439,7 @@ namespace PaidLeave.Views
             }
             // The left hand comes up to support the pistol as it is aimed, and lets go to reload. A long gun always has both.
             if (weapon == 2) hands.Pose(weapon, 0, taserParts.carry, taserCarryW);
-            else hands.Pose(weapon, (weapon == 4 ? 1 : a) * (1 - rl) * (1 - leftAway), carry, carryW);
+            else hands.Pose(weapon == 3 && pepperParts.Big ? 2 : weapon, (weapon == 4 ? 1 : a) * (1 - rl) * (1 - leftAway), carry, carryW);
             double off = jointed[0].group.visible ? 1 : 0;
             leftAway = dt == null ? off : leftAway + (off - leftAway) * Math.Min(1, dt.Value * 16);
             taken[0] = taken[1] = false;
@@ -463,6 +485,7 @@ namespace PaidLeave.Views
             torch.intensity = flashlight ? 9 * nearDim : 0;
             spill.intensity = flashlight ? 2.2 * nearDim : 0;
             torch.shadow.autoUpdate = flashlight;
+            inside.Update(camera, arms.position.x + swayNow.x, arms.position.y + swayNow.y, weapon == 4 || weapon == 1 && a > 0.3 || leftAway > 0.1 || reload > 0, dt);
         }
         public void Set(int weapon, double aim, double recoil, double bobX, double bobY, bool flashlight, double reload, double? dt) =>
             Set(weapon, aim, recoil, bobX, bobY, flashlight, reload, dt, null);

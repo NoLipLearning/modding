@@ -155,7 +155,6 @@ sealed class Counted : ISceneHost
                 case 11: Has((int)n[i], (int)n[i + 1]); i += 4 + (int)n[i + 3]; break;
                 case 1:
                     Has((int)n[i], (int)n[i + 1]);
-                    if (keep == 0) Count((int)n[i]);
                     if (keep != 0) standing[keep] = ((int)n[i], (int)n[i + 1]);
                     var (flags, shape) = ((int)n[i + 4], (int)n[i]);
                     i += 18;

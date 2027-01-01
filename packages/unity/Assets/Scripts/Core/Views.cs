@@ -948,6 +948,10 @@ namespace PaidLeave.Core
             h.Dressed.carry.Hold(c.phone || c.body != null ? null : c.hold);
             h.Dressed.carry.Wear(c.wear);
             h.SetBareHead(c.wear != null && c.wear.Contains("bareHead"));
+            // A suit for two is a person twice as big; out of it they are themselves again.
+            var suited = Inflatable.KindOf(c.wear) != null;
+            h.Bones.root.scale.SetScalar(PaidLeave.People.Rig.Scale * (suited ? c.size ?? 1 : 1));
+            if (suited) Inflatable.Show(h.Dressed.carry, c.air ?? 1, c.haze ?? 0, c.sick ?? 0, c.wet ?? 0, h.Rough > ((c.size ?? 1) > 1 ? 1 : 0));
             Holds.Bystander(id, h, f, c.body == null);
         }
 
@@ -962,6 +966,8 @@ namespace PaidLeave.Core
             var flies = f.fpv != null && FpvRules.FpvPilot(f.fpv, i);
             b.gun.visible = o.alive && o.seated != true && o.weapon != 0 && !flies;
             var x = new FramePosing.Extra { voice = open & 3, elsewhere = o.seated == true ? null : Limp(who, f, o.body) };
+            h.Dressed.carry.Wear(o.seated == true ? RiotGear.InCar(o.wear) : o.wear);
+            h.Dressed.tools.Sprayer(RiotGear.HasFogger(o.wear));
             if (o.seated == true)
             {
                 posing.Pose(h, i, o, f, levelData.doors, x);
@@ -980,6 +986,7 @@ namespace PaidLeave.Core
             faces.Show(h, who, f, 501 + i, b.root.position.x, b.root.position.z, posing.Yaw, null, up ? null : o.lying == true ? "pain" : "out", slot);
             // After the pose: the box goes where his hands are now.
             FpvPilot.DressPilot(h, up && flies ? f.fpv : null, f.t);
+            RiotGear.Steady(h.Dressed, posing.Yaw);
         }
 
         // ---- Every picture ----

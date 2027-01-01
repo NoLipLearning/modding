@@ -159,6 +159,8 @@ namespace PaidLeave.People
         /// Larger pupils further away, or a frightened crowd is all white eyes. Only with crowds (Core/Glances.cs).
         public static bool Afar;
         public static double Patience = 0.25;
+        /// More faces close by than may be drawn in one picture: then only those right before the lens are new in every one. Only with a crowd about (`Afar`).
+        static bool crowded;
         /// For checks: how many faces have been drawn so far.
         public static int FacesDrawn { get; private set; }
         /// Once per picture, before anybody is posed: where the camera is and which way it looks.
@@ -167,6 +169,7 @@ namespace PaidLeave.People
             Motion?.Begin(seed, (int)Math.Floor(t * 30 + 1e-6));
             eye.Copy(from);
             ahead.Copy(towards);
+            crowded = Afar && drawn > PerPicture;
             drawn = 0;
             BodyLight.Set();
         }
@@ -183,7 +186,7 @@ namespace PaidLeave.People
         public static double DrawEvery(double distance, bool inFront)
         {
             if (!inFront && distance > 2) return 0.5;
-            return distance < 5 ? 0 : distance < 10 ? 1.0 / 30 : distance < 20 ? 1.0 / 12 : distance < 40 ? 0.25 : 1;
+            return distance < (crowded ? 1.8 : 5) ? 0 : distance < 10 ? 1.0 / 30 : distance < 20 ? 1.0 / 12 : distance < 40 ? 0.25 : 1;
         }
 
         /// The widest hole one handgun round leaves, going in or coming out, in the head's own units.
@@ -407,7 +410,7 @@ namespace PaidLeave.People
             var every = DrawEvery(far, _far.Dot(ahead) > -0.5);
             var late = t - due;
             // Somebody who has waited long enough goes first, however many have been drawn already.
-            if (pic == null || due == 0 || (late >= 0 && (far < 5 || drawn < PerPicture || late > Patience)))
+            if (pic == null || due == 0 || (late >= 0 && (far < (crowded ? 1.8 : 5) || drawn < PerPicture || late > Patience)))
             {
                 Paint(t, a);
                 due = t + every;

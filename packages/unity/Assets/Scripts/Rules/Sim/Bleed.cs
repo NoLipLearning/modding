@@ -90,7 +90,7 @@ namespace PaidLeave.Sim
         {
             if (dead) return false;
             if (weapon != "pistol") return true;
-            if (world.horde != null || world.bleeds?[id] != null) return false;
+            if (Protest.StaysDown(world) || world.bleeds?[id] != null) return false;
             return (zone == "leg" || zone == "arm") && (blow?.weapon ?? "pistol") == "pistol";
         }
 

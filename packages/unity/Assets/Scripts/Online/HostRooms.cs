@@ -202,7 +202,8 @@ namespace PaidLeave.Online
         {
             var files = all.Files;
             string Said(string name) => pick.Field(name)?.Text;
-            var horde = pick.Field("horde").Yes();
+            var march = pick.Field("protest").Yes();
+            var horde = march || pick.Field("horde").Yes();
             var id = horde ? Sim.Horde.HORDE_INCIDENT : Said("incidentId");
             var (seed, ragdoll) = (pick.Field("seed")?.Number ?? all.Seed(), files.Ragdoll(Said("ragdoll") ?? "floppy"));
             if (pick.Field("shift") is { } s)
@@ -222,16 +223,17 @@ namespace PaidLeave.Online
             var incident = files.Book.Incident(id) ?? throw new InvalidOperationException($"no mission \"{id}\"");
             // Friends do not have the files in your calls folder.
             if (!files.Book.Incidents.Contains(incident) && !files.Book.Real.Contains(incident)) throw new InvalidOperationException("your own calls can only be played alone");
-            if (horde) incident = Sim.Horde.HordeIncident(incident, Sim.Gather.On);
+            if (horde && !march) incident = Sim.Horde.HordeIncident(incident, Sim.Gather.On);
             var act = pick.Field("act");
             // A Real Call goes the way it went in the video, whatever the host's settings say.
             var mode = files.Book.Real.Contains(incident) ? "asHappened" : Said("driverMode") ?? "random";
-            var call = Sim.WorldRules.CreateWorld(Level(act != null ? CallDesk.PatrolMap : horde ? incident.level : Said("levelId") ?? incident.level), incident, new Sim.WorldOpts
+            Sim.WorldOpts As(Sim.WorldOpts opts) => march ? Sim.Protest.Opts(opts) : opts;
+            var call = Sim.WorldRules.CreateWorld(Level(act != null ? CallDesk.PatrolMap : horde ? incident.level : Said("levelId") ?? incident.level), incident, As(new Sim.WorldOpts
             {
                 seed = seed, driverMode = mode, twists = mode == "asHappened" ? "asHappened" : "random", ragdoll = ragdoll, equipment = files.Equipment,
                 crowds = Sim.Gather.On ? true : (bool?)null, crowd = Sim.Gather.On ? Sim.Gather.Share : null, horde = horde ? true : (bool?)null, handsOn = true, patrol = act != null ? true : (bool?)null,
                 act = act == null ? null : Sim.ActScene.CleanAct(new Sim.ActPick { spot = act["spot"].Text, role = act["role"].Text }),
-            });
+            }));
             call.officers[0].name = Players[0].Name;
             foreach (var p in Players.Skip(1)) Sim.WorldRules.AddOfficer(call, p.Name);
             (shift, world) = (null, call);
@@ -507,6 +509,7 @@ namespace PaidLeave.Online
             if (m.Field("ragdoll") != null) clean["ragdoll"] = OneOf("ragdoll", Bodies);
             if (m.Field("act") is { } act) clean["act"] = Json.Object(("spot", Word(act, "spot", 40)), ("role", Word(act, "role", 40)));
             if (m.Field("horde").Yes()) clean["horde"] = true;
+            if (m.Field("protest").Yes()) clean["protest"] = true;
             if (m.Field("shift") is { } s)
             {
                 if (!s.IsObject) throw new BadMessage();

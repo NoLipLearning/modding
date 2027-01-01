@@ -29,7 +29,7 @@ const { TRACE } = process.env;
 const run = spawnSync(
   TRACE ? 'dotnet-trace' : (process.env.DOTNET ?? 'dotnet'),
   TRACE
-    ? ['collect', '--format', 'speedscope', '-o', TRACE, '--', 'dotnet', 'bin/Release/net8.0/playcs.dll', ...whole]
+    ? ['collect', ...(process.env.ALLOC ? ['--profile', 'gc-verbose'] : []), '--format', process.env.ALLOC ? 'NetTrace' : 'speedscope', '-o', TRACE, '--', 'dotnet', 'bin/Release/net8.0/playcs.dll', ...whole]
     : ['run', '-c', 'Release', '--', ...whole],
   { cwd: here, stdio: 'inherit' },
 );

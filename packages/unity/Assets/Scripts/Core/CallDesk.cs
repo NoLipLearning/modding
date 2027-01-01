@@ -77,15 +77,17 @@ namespace PaidLeave.Core
         {
             forget();
             var (incident, level) = Place(o);
-            var time = Text(o, "time");
-            var world = Sim.WorldRules.CreateWorld(level, incident, new Sim.WorldOpts
+            var march = o["protest"].Yes();
+            var time = march ? "day" : Text(o, "time");
+            Sim.WorldOpts As(Sim.WorldOpts opts) => march ? Sim.Protest.Opts(opts) : opts;
+            var world = Sim.WorldRules.CreateWorld(level, incident, As(new Sim.WorldOpts
             {
                 seed = o["seed"].Number, driverMode = Text(o, "driverMode"), twists = Twists(o["twists"]), ragdoll = files.Ragdoll(Text(o, "ragdoll")),
                 equipment = files.Equipment, horde = Flag(o, "horde"), bigJump = Flag(o, "bigJump"), site = Text(o, "site"), k9 = Flag(o, "k9"), boom = Number(o, "boom"), handsOn = true,
                 temper = Text(o, "temper"), personality = Text(o, "personality"), record = Text(o, "record"),
                 crowds = Sim.Gather.On ? true : (bool?)null, crowd = Sim.Gather.On ? Sim.Gather.Share : null, mobs = o["mobs"].Yes() ? Sim.Json.Read<List<Sim.MobPlan>>(o["mobs"].ToString()) : null,
                 storyVars = Text(o, "reason") is { } reason ? new Sim.Table<string> { ["reason"] = reason } : null,
-            });
+            }));
             // The call's site may add its own cars and lamps to the map.
             // Tests ask for night, which here means the level's own sky.
             views.SetPlace(null, time == "night" ? null : time ?? CallTime(incident, level), time == null, world.level);
@@ -103,6 +105,12 @@ namespace PaidLeave.Core
         (Sim.IIncident, Sim.Level) Place(Json o)
         {
             var incident = book.IncidentOf(Text(o, "mission"));
+            if (o["protest"].Yes())
+            {
+                // "Hot Air": the same corner, and the call as it is. Its crowd comes with the options (Sim.Protest.Opts).
+                incident = book.IncidentOf(Sim.Horde.HORDE_INCIDENT);
+                return (incident, book.LevelOf(incident.level));
+            }
             if (o["horde"].Yes())
             {
                 // Plan 13: the horde runs on the bar fight's corner of town, its bystanders swapped for rioters.
@@ -198,7 +206,8 @@ namespace PaidLeave.Core
         {
             var w = ((SimWorld)world).Of;
             forget();
-            views.SetPlace(null, CallTime(w.incident, w.level), true, w.level);
+            var march = Sim.Protest.Asked(w.opts);
+            views.SetPlace(null, march ? w.opts.time : CallTime(w.incident, w.level), !march, w.level);
             Show(() => play.Start(w, room));
         }
         void IRoomPlay.StartShift(IShift shift, Coop room, int me)
@@ -240,7 +249,8 @@ namespace PaidLeave.Core
                 state.Act = Act(w);
                 state.Horde = Horde(w);
                 state.Raccoons = w?.critters?.flood == true ? Sim.CrittersRules.CrittersLeft(w) : 0;
-                state.OnPatrolMap = w?.level.id == PatrolMap;
+                // A march is no time for sightseeing: nothing in town is found during one.
+                state.OnPatrolMap = w?.level.id == PatrolMap && !Sim.Protest.On(w);
                 if (state.OnPatrolMap) Eyes();
                 Officers(w);
                 Results(shift);
@@ -305,7 +315,43 @@ namespace PaidLeave.Core
                 ("last", last == null ? null : Json.Object(("wave", last.wave ?? 0), ("cleared", last.cleared == true))),
                 ("officers", Json.List(w.officers.Select((o, i) => (Json)Sim.Recorder.OfficerName(o, i)))),
                 ("downedBy", h.downedBy == null ? null : Json.List(w.officers.Select((_, i) => (Json)(i < h.downedBy.Count ? h.downedBy[i] : 0)))),
-                ("up", up), ("bodies", bodies));
+                ("up", up), ("bodies", bodies), ("march", h.protest == null ? null : March(w)));
+        }
+        /// "Hot Air" (Rules/Sim/Protest.cs): Front/Hud/HotAirHud.cs says it.
+        static Json March(Sim.World w)
+        {
+            var p = w.horde.protest;
+            var o = w.officer;
+            int came = 0, sick = 0, street = 0, hurt = 0;
+            foreach (var e in w.events)
+                if (e.type == "hordeSpawn") came++;
+                else if (e.type == "suit" && e.phase == "sick") sick++;
+            Sim.Civilian near = null;
+            var best = 4.5;
+            double fx = -Sim.V8.Sin(o.yaw), fz = -Sim.V8.Cos(o.yaw);
+            foreach (var c in w.civilians)
+            {
+                if (!(c.suit is { } s) || c.state == "gone") continue;
+                if (s.hurt) { hurt++; continue; }
+                if (s.act != "out" && !s.bare) street++;
+                if (s.bare || s.act is "fill" or "fly" or "out" or "shed" || c.state == "down") continue;
+                double x = c.pos.x - o.pos.x, z = c.pos.z - o.pos.z, d = Sim.V8.Hypot(x, z);
+                // Whoever is in front of the player.
+                if (d < best && x * fx + z * fz > d * 0.75) (best, near) = (d, c);
+            }
+            string hint = null;
+            if (o.gear?.Count == Sim.Protest.GEAR.Length && o.weapon != 3) hint = "holster";
+            else if (near != null)
+            {
+                double x = o.pos.x - near.pos.x, z = o.pos.z - near.pos.z;
+                var front = x * Sim.V8.Sin(near.yaw) + z * Sim.V8.Cos(near.yaw) > 0;
+                hint = near.suit.act == "leave" ? "leaving" : Sim.Protest.Covered(w, near) ? "covered" : near.suit.blind > w.t && front ? "fogged" : front && w.horde.downed < 12 ? "front" : null;
+            }
+            bool Dressing(Sim.Officer x) => x.ai == null && x.away != true && (x.gear?.Count ?? 0) < Sim.Protest.GEAR.Length;
+            return Json.Object(("phase", p.phase), ("kind", Maybe(p.kind)), ("last", (double)Sim.Protest.LAST), ("sick", sick), ("street", street), ("litter", p.litter),
+                ("home", Math.Max(0, came - w.horde.downed - hurt - street)), ("ended", w.mission.ended), ("clear", p.clearAt >= 0 && w.mission.ended),
+                ("next", Maybe(Dressing(o) ? Sim.Protest.GEAR[o.gear?.Count ?? 0] : null)), ("on", o.gear?.Count ?? 0), ("of", Sim.Protest.GEAR.Length),
+                ("waiting", w.officers.Count(x => x != o && Dressing(x))), ("hint", Maybe(hint)));
         }
 
         // ---- What came of it ----

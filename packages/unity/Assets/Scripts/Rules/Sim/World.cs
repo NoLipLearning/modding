@@ -644,6 +644,7 @@ namespace PaidLeave.Sim
                                 world,
                                 HoseHoldRules.HoldHose(world, Grab.UpdateGrab(world, i, keyed))
                             );
+                            input = Protest.Hands(world, input);
                             var seated = VehicleRules.UpdateSeated(world, input);
                             if (!seated) Player.UpdateOfficerMovement(world, input);
                             OfficerWounds.UpdateWounds(world, input);
@@ -707,7 +708,7 @@ namespace PaidLeave.Sim
                                 );
                             if (keys.spokenAsk == true) world.floor.spokenAsk = null;
                             // Plan 13 step 11: in the horde arena the use key picks up things to swing.
-                            if (world.horde != null && Horde.HordePickUp(world, input.interact && !o.lastInteract))
+                            if (world.horde != null && (Protest.PutOn(world, input.interact && !o.lastInteract) || Horde.HordePickUp(world, input.interact && !o.lastInteract)))
                                 o.lastInteract = input.interact;
                             else
                                 Suspects.AsSuspect(
@@ -842,7 +843,7 @@ namespace PaidLeave.Sim
             StageRules.SettleFaces(world);
             if (world.incident.real == null) DialogueAttention.UpdateAttention(world);
             MissionRules.UpdateMission(world);
-            Nudge.UpdateNudge(world, inputs);
+            if (!Protest.On(world)) Nudge.UpdateNudge(world, inputs);
             ShotsFiredRules.UpdateShotsFired(world);
             ClosingRules.UpdateClosing(world);
             DialogueFloor.UpdateFloor(world);
@@ -878,7 +879,8 @@ namespace PaidLeave.Sim
                 Js.Spread((world.fireCrew?.men ?? new List<FireMan>()).ConvertAll<IWho>(x4 => x4)),
                 Js.Spread(world.k9 != null ? new List<IWho> { world.k9.handler } : new List<IWho>()),
             })
-                Lift(p.pos);
+                // (Somebody flying about in a balloon is the one who doesn't stand.)
+                if (!((p as Civilian)?.suit?.act == "fly")) Lift(p.pos);
             // On the medics' stretcher: that much above the slope. In the ambulance: out of sight.
             var e = world.ems;
             foreach (var id in e != null

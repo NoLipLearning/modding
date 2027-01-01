@@ -20,6 +20,9 @@ namespace PaidLeave.Core
         public static int Most = 12;
         /// From here on, and from here on (m), less often still.
         const double NEAR = 12, FAR = 24;
+        /// In a blow-up suit there is little to see of a pose: only so many are always posed, and nearer ones than these (m) some thirty times a second.
+        const int SUITED = 5;
+        const double SUIT_FAR = 10;
         /// From here on (m, seen as through the chest camera) fewer corners will do. A little nearer than that before all of them are back.
         static readonly double[] Rough = { 4.5, 11 };
         const double Back = 0.88;
@@ -38,7 +41,7 @@ namespace PaidLeave.Core
             public string pose;
             public bool lay, phone;
             public int i, rough;
-            public bool now, unseen, changed;
+            public bool now, unseen, changed, suited;
             public bool Away => unseen && far > 100 && Unseen.Behind(who.Bones.root);
             public double due;
             public bool settled;
@@ -72,7 +75,7 @@ namespace PaidLeave.Core
             var n = f.civilians?.Count ?? 0;
             for (var i = 0; i < n; i++)
             {
-                if (i >= defs.Count || !Mobs.Is(defs[i].id) && !(Gather.On && defs[i].id.Length > 1 && defs[i].id[0] == 'h' && char.IsDigit(defs[i].id[1]))) { if (i < all.Count) all[i] = null; continue; }
+                if (i >= defs.Count || !Mobs.Is(defs[i].id) && !(defs[i].id.Length > 1 && defs[i].id[0] == 'h' && char.IsDigit(defs[i].id[1]))) { if (i < all.Count) all[i] = null; continue; }
                 while (all.Count <= i) all.Add(null);
                 var s = all[i];
                 if (s == null)
@@ -84,6 +87,8 @@ namespace PaidLeave.Core
                 var p = f.civilians[i].pos;
                 double dx = p.x - camera.position.x, dz = p.z - camera.position.z;
                 s.far = dx * dx + dz * dz;
+                // (Who swells, flies or has no air left is looked at like anybody else.)
+                s.suited = f.civilians[i].air is > 0.9 and < 1.1 && Items.Inflatable.KindOf(f.civilians[i].wear) != null;
                 byDistance.Add(s);
             }
             People.FaceRig.Afar = Gather.On || byDistance.Count > 0;
@@ -93,12 +98,12 @@ namespace PaidLeave.Core
             for (var k = 0; k < byDistance.Count; k++)
             {
                 var s = byDistance[k];
-                s.now = s.who == null || f.t < s.t || k < NEAREST && s.far < BESIDE * BESIDE;
+                s.now = s.who == null || f.t < s.t || k < (s.suited ? SUITED : NEAREST) && s.far < BESIDE * BESIDE;
                 if (s.now) continue;
                 s.unseen = Unseen.Is(s.who.Bones.root, s.who.Bones.neck);
                 // By the game's time and by the real one: a slowed down replay must not go in steps.
                 var old = Math.Max(f.t - s.t, wall - s.wall);
-                s.due = old / (s.Away ? AWAY : s.unseen ? UNSEEN : s.far > FAR * FAR ? LATER : s.far > NEAR * NEAR ? NEXT : SOON);
+                s.due = old / (s.Away ? AWAY : s.unseen ? UNSEEN : s.far > (s.suited ? SUIT_FAR * SUIT_FAR : FAR * FAR) ? LATER : s.far > NEAR * NEAR ? NEXT : SOON);
                 if (s.due >= 1) waiting.Add(s);
             }
             waiting.Sort(longest);
@@ -122,7 +127,7 @@ namespace PaidLeave.Core
         /// Passers-by, in the same way: simpler when far away, and then not posed anew in every picture. True: this one keeps the pose they have.
         public bool Waits(IPerson h, FrameWalkers w, int i, TypesFrame f, PerspectiveCamera camera, Action<int, TypesFrame, double> pose)
         {
-            if (!On || !Gather.On) return false;
+            if (!On) return false;
             if (!passers.TryGetValue(h, out var s))
             {
                 passers.Add(h, s = new One());
@@ -154,7 +159,7 @@ namespace PaidLeave.Core
             return false;
         }
         /// How long since this one was posed (s), for how far their legs have gone.
-        public double Gap(IPerson h, double gap) => On && Gather.On && passers.TryGetValue(h, out var s) && s.gap > gap && s.gap < 0.3 ? s.gap : gap;
+        public double Gap(IPerson h, double gap) => On && passers.TryGetValue(h, out var s) && s.gap > gap && s.gap < 0.3 ? s.gap : gap;
         readonly System.Runtime.CompilerServices.ConditionalWeakTable<IPerson, One> passers = new System.Runtime.CompilerServices.ConditionalWeakTable<IPerson, One>();
 
         void Done(One s)

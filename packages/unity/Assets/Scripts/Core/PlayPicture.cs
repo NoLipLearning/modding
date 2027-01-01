@@ -197,8 +197,9 @@ namespace PaidLeave.Core
             // Whoever plays is a person standing by the car (or on the roof), seen from out there.
             if (views.Officer is { } me)
             {
-                me.Root.visible = flyIn != null ? flyIn < 0.93 : drone != null;
-                if (drone != null || flyIn != null)
+                var filmed = outside != null && OutsideMe;
+                me.Root.visible = flyIn != null ? flyIn < 0.93 : drone != null || filmed;
+                if (drone != null || flyIn != null || filmed)
                 {
                     me.Root.position.Set(own.pos.x, own.pos.y, own.pos.z);
                     me.Root.rotation.y = own.yaw + Math.PI;
@@ -312,6 +313,7 @@ namespace PaidLeave.Core
                     own.alive && own.weapon != 0 ? PlayCams.ToolClearance(w, cam.position, cam.quaternion) : double.PositiveInfinity,
                     own.alive && own.fl && own.seated != true ? PlayCams.BeamClearance(w, cam.position, cam.quaternion) : double.PositiveInfinity, d.settings.CamFx);
                 Raycast.Move();
+                chest.Wearing(own.alive && own.seated != true && there ? own.wear : null);
                 chest.SprayState((int)o.pepper);
                 chest.LongGunLook(o.longGun?.id);
                 chest.Set(weapon, own.aimBlend, own.recoil, r.bobX * 0.6, r.bobY, own.fl && own.seated != true, reload, still, w.tick);
@@ -395,7 +397,8 @@ namespace PaidLeave.Core
             // A new player's first three shifts always show the marker, whatever the setting (plan W12).
             var wp = idle ? null : (set.Waypoints || shift?.opts.early == true || shift?.opts.firstShift == true ? F.Waypoint.WaypointFor(places) : null) ?? F.Waypoint.HelpWaypoint(places, lostFor);
             F.HudState.Way way = null;
-            if (wp != null)
+            // The march comes to you.
+            if (wp != null && !Protest.On(w))
             {
                 double dx = wp.Pos.X - o.pos.x, dz = wp.Pos.Z - o.pos.z;
                 var side = dx * Math.Cos(o.yaw) - dz * Math.Sin(o.yaw) < 0 ? -1 : 1;
