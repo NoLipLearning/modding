@@ -90,7 +90,7 @@ namespace PaidLeave.Sim
                 officers = officers,
                 level = SharedLevel.SiteLevel(level, site),
                 site = site,
-                incident = rest.opts.horde == true ? (IIncident)Horde.HordeIncident(incident) : incident,
+                incident = Mobs.Incident(rest.opts.horde == true ? (IIncident)Horde.HordeIncident(incident) : incident, Mobs.Of(rest.opts)),
                 rng = rng,
                 rngFx = rngFx,
             };

@@ -198,7 +198,9 @@ namespace PaidLeave.Sim
         internal static void LetBy(World world)
         {
             var here = world.civilians.FindAll(
-                c => c.state != "gone"
+                // (The crowd's own rules keep its people apart, here and below: Mobs.cs.)
+                c => c.mob == null
+                && c.state != "gone"
                 && c.state != "down"
                 && world.bodies?[c.id] == null
             );
@@ -283,6 +285,7 @@ namespace PaidLeave.Sim
                 if (c.state == "gone"
                     || c.state == "down"
                     || c.fighter != null
+                    || c.mob != null
                     || c.stage?.move != null
                     || !Near(c.pos))
                     continue;
@@ -515,6 +518,7 @@ namespace PaidLeave.Sim
             foreach (var c in world.civilians.Each())
             {
                 if (c.fighter != null
+                    || c.mob != null
                     || c.state == "gone"
                     || c.state == "down"
                     || world.bodies?[c.id] != null
