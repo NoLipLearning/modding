@@ -21,7 +21,7 @@ namespace PaidLeave.Town
         sealed class Part { public Box3 box; public bool stands; }
         readonly Dictionary<(int, int), List<Part>> cells = new Dictionary<(int, int), List<Part>>();
         readonly Queue<Part> fresh = new Queue<Part>();
-        readonly List<Box3> tall = new List<Box3>();
+        readonly List<Box3> tall = new List<Box3>(), told = new List<Box3>();
 
         /// `floor`: how high the floor is, for a room not yet in its place. Without it the ground tells.
         public Hung(double? floor = null) { this.floor = floor; }
@@ -56,7 +56,7 @@ namespace PaidLeave.Town
         {
             var box = new Box3(new Vector3(x - halfX, y - halfY, z - halfZ), new Vector3(x + halfX, y + halfY, z + halfZ));
             Put(box);
-            if (halfY * 2 > Over) tall.Add(box);
+            if (halfY * 2 > Over) tall.Add(box); else told.Add(box);
         }
 
         /// Which of these parts, none of which hangs, belong to something tall: a bookcase, its books and what lies on top.
@@ -67,17 +67,24 @@ namespace PaidLeave.Town
                 var b = g.boundingBox;
                 if (b.max.y - b.min.y > Over && b.max.x - b.min.x < 3 && b.max.z - b.min.z < 3) tall.Add(b);
             }
-            return new HashSet<BufferGeometry>(parts.Where(g =>
+            var with = new HashSet<BufferGeometry>(parts.Where(g =>
             {
                 var b = g.boundingBox;
                 return tall.Exists(t => b.min.x > t.min.x - 0.12 && b.max.x < t.max.x + 0.12 && b.min.z > t.min.z - 0.12 && b.max.z < t.max.z + 0.12);
             }));
+            if (with.Count == 0) return with;
+            // And what nothing else holds up: the long rails of a cell's bars.
+            var rest = new Hung(floor);
+            foreach (var b in told) rest.Put(b);
+            with.UnionWith(rest.Of(parts.Where(g => !with.Contains(g))));
+            return with;
         }
 
         /// Whether a part outdoors is on a wall of a place that can be walked into: corner stones, window frames, a cornice.
         internal static Predicate<BufferGeometry> OnWalls(Sim.Level level)
         {
-            const double Out = 0.4, Side = 8;
+            // A lamp over a back door reaches further out than a window frame.
+            const double Out = 0.4, Arm = 1.2, Side = 8;
             var at = new Dictionary<(int, int), List<Box3>>();
             IEnumerable<(int, int)> Of(Box3 b)
             {
@@ -86,7 +93,7 @@ namespace PaidLeave.Town
             }
             foreach (var w in level.interior?.walls ?? new List<Sim.Wall>())
             {
-                var r = (w.thick ?? 0.12) / 2 + Out;
+                var r = (w.thick ?? 0.12) / 2 + Arm;
                 var box = new Box3(new Vector3(Math.Min(w.from.x, w.to.x) - r, -1, Math.Min(w.from.z, w.to.z) - r),
                     new Vector3(Math.Max(w.from.x, w.to.x) + r, (w.height ?? level.interior.height) + 1.2, Math.Max(w.from.z, w.to.z) + r));
                 foreach (var c in Of(box))
@@ -99,9 +106,11 @@ namespace PaidLeave.Town
             {
                 if (g.boundingBox == null) g.ComputeBoundingBox();
                 var b = g.boundingBox;
+                var lamp = b.min.y > 1.5 && b.max.y < 3.2 && b.max.x - b.min.x < 0.7 && b.max.z - b.min.z < 0.7;
+                bool In(Box3 w, double less) => b.min.x > w.min.x + less && b.max.x < w.max.x - less && b.min.z > w.min.z + less && b.max.z < w.max.z - less && b.max.y < w.max.y;
                 // In one wall's box from end to end, so it is in every cell it touches: one is enough.
                 return at.TryGetValue(((int)Math.Floor(b.min.x / Side), (int)Math.Floor(b.min.z / Side)), out var all)
-                    && all.Exists(w => b.min.x > w.min.x && b.max.x < w.max.x && b.min.z > w.min.z && b.max.z < w.max.z && b.max.y < w.max.y);
+                    && all.Exists(w => In(w, Arm - Out) || lamp && In(w, 0));
             };
         }
 

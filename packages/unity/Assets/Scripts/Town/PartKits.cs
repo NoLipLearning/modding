@@ -43,25 +43,29 @@ namespace PaidLeave.Town
         }
         /// As `Bake`, for the inside of a building, whose floor is at 0: what hangs and what is too tall to see over are meshes of their own, so
         /// that the video's cutaway can take away a thing whole (`Hung`).
-        internal Group BakeRoom(string name)
+        /// A sign and a lamp go with what they are on.
+        internal Group BakeRoom(string name, Signs signs = null, Glow lit = null)
         {
+            var pictures = signs?.Kit() ?? new PartKit();
+            var shiny = lit?.geos ?? new List<BufferGeometry>();
+            var all = Parts();
+            all.AddRange(pictures.Parts());
+            all.AddRange(shiny);
             var hung = new Hung(0);
-            var up = hung.Of(Parts());
-            var tall = hung.TallOf(Parts().FindAll(g => !up.Contains(g)));
+            var up = hung.Of(all);
+            // The dark sheets inside a wall (`Shade` in RoomKit.cs) go with the wall, though they reach the floor.
+            up.UnionWith(all.FindAll(g => g.boundingBox.max.y - g.boundingBox.min.y > 2.5 && Math.Min(g.boundingBox.max.x - g.boundingBox.min.x, g.boundingBox.max.z - g.boundingBox.min.z) < 0.01));
+            var tall = hung.TallOf(all.FindAll(g => !up.Contains(g)));
             var group = new Group();
             group.name = name;
-            foreach (var (called, mine) in new List<(string, Predicate<BufferGeometry>)> { (Hung.Name, up.Contains), (Hung.Tall, tall.Contains), (Hung.Low, _ => true) })
+            foreach (var (called, mine) in new List<(string, Predicate<BufferGeometry>)> { (Hung.Name, up.Contains), (Hung.Tall, tall.Contains),
+                (Hung.Low, g => !up.Contains(g) && !tall.Contains(g)) })
             {
-                var kit = new PartKit();
-                foreach (var mat in new List<Material>(this.by.Keys()))
-                {
-                    var geos = this.by.Get(mat);
-                    var those = geos.FindAll(mine);
-                    if (those.Count == 0) continue;
-                    kit.by.Set(mat, those);
-                    this.by.Set(mat, geos.FindAll(g => !mine(g)));
-                }
-                foreach (var m in new List<Object3D>(kit.Bake(name).children))
+                var made = new List<Object3D>(Only(mine).Bake(name).children);
+                made.AddRange(pictures.Only(mine).Build(name, false).children);
+                var glows = shiny.FindAll(mine);
+                if (glows.Count != 0) made.Add(Glow.Build(glows));
+                foreach (var m in made)
                 {
                     m.name = called;
                     group.Add(m);
@@ -69,6 +73,16 @@ namespace PaidLeave.Town
             }
             this.by.Clear();
             return group;
+        }
+        PartKit Only(Predicate<BufferGeometry> mine)
+        {
+            var kit = new PartKit();
+            foreach (var (mat, geos) in this.by)
+            {
+                var those = geos.FindAll(mine);
+                if (those.Count != 0) kit.by.Set(mat, those);
+            }
+            return kit;
         }
         List<BufferGeometry> Parts()
         {

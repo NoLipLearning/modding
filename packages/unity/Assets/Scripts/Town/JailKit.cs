@@ -386,8 +386,7 @@ namespace PaidLeave.Town
             signs.Put((2.55, 2.5, D - 0.075), (1.7, 0.28), Math.PI, Plate("COME BACK SOON", 0x1a2a2c, 0xaef0d0), 260);
             Camera(k, lit, W - 0.1, 2.75, 10.6, -2.2);
             Camera(k, lit, 0.1, 2.75, 4.0, 1.0);
-            var @out = k.BakeRoom("set:jailRoom");
-            @out.Add(Js.Cat<Object3D>(signs.Build().children, new List<Object3D> { lit.Build() }).ToArray());
+            var @out = k.BakeRoom("set:jailRoom", signs, lit);
             return @out;
         }
         public static readonly Table<Func<Group>> JAIL_PIECES = new Table<Func<Group>> { ["jailFront"] = Front, ["jailRoom"] = Room };

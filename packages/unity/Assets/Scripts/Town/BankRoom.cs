@@ -176,8 +176,7 @@ namespace PaidLeave.Town
             Hang((7, 2.6, 11.915), (1.7, 0.3), Math.PI, Plate("THANK YOU FOR YOUR MONEY", 0x5a1c1c));
             Camera(k, lit, 0.1, 2.75, 11.8, 2.3);
             Camera(k, lit, 13.9, 2.75, 7.9, -H);
-            var @out = k.BakeRoom("set:bankLobby");
-            @out.Add(Js.Cat<Object3D>(signs.Build().children, new List<Object3D> { lit.Build() }).ToArray());
+            var @out = k.BakeRoom("set:bankLobby", signs, lit);
             var mat = new MeshBasicMaterial { map = SealTexture(), color = 0xd8d2c4, fog = true };
             var m = new Mesh(seal, mat);
             m.position.Set(7, 0.0095, 10.1);
@@ -384,8 +383,7 @@ namespace PaidLeave.Town
             signs.Put((12.98, 2.3, 3.112), (1.5, 0.5), 0, Notice("LOANS (NO)", "ASK US HOW. WE WILL ALSO SAY NO.", GREEN));
             Plant(k, 13.45, 3.6, 1.2);
             Camera(k, lit, 10.4, 2.8, 3.1, 0.3);
-            var @out = k.BakeRoom("set:bankTellers");
-            @out.Add(Js.Cat<Object3D>(signs.Build().children, new List<Object3D> { lit.Build() }).ToArray());
+            var @out = k.BakeRoom("set:bankTellers", signs, lit);
             return @out;
         }
         /// A portrait in oils of somebody who looks like he charges for it.
@@ -451,8 +449,7 @@ namespace PaidLeave.Town
                     Note(0.1, 0.54, 0.34, 0.36, "#f0c0c0", "GLENN DOES NOT\nWORK HERE NOW");
                     Note(0.54, 0.5, 0.36, 0.4, "#c8e0f0", "WHOEVER ATE MY\nLUNCH: IT WAS OLD");
             });
-            var @out = k.BakeRoom("set:bankOffice");
-            @out.Add(signs.Build().children.ToArray());
+            var @out = k.BakeRoom("set:bankOffice", signs);
             return @out;
         }
         /// The street side: half columns and the brass plate by the door.
@@ -571,11 +568,8 @@ namespace PaidLeave.Town
             k.Box(BRASS, (0.58, 0.28, 0.03), (0, 2.52, DEEP + 0.02));
             Frame(k, (0, 2.83, DEEP + 0.05), (2.3, 0.26), 0);
             var signs = new Signs().Put((0, 2.83, DEEP + 0.052), (2.3, 0.26), 0, Plate("TIME LOCK: 10 MINUTES. WE CAN'T OPEN IT EITHER."), 440);
-            var @out = k.BakeRoom("set:bankVault");
-            @out.Add(signs.Build().children.ToArray());
             var lamp = new Glow().Add(0xfff0d0, 1.5, new BoxGeometry(0.8, 0.02, 0.06), (0, MIDDLE + 0.8, 0.3));
-            @out.Add(lamp.Build());
-            return @out;
+            return k.BakeRoom("set:bankVault", signs, lamp);
         }
         public static readonly Table<Func<Table<object>, SetView>> BANK_ROOM = new Table<Func<Table<object>,
             SetView>> { ["bankLobby"] = _ => Lobby(), ["bankTellers"] = _ => Tellers(), ["bankOffice"] = _ => Office(), ["bankFront"] = _ => Front(),

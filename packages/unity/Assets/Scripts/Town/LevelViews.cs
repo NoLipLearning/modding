@@ -367,9 +367,9 @@ namespace PaidLeave.Town
                     if (!string.IsNullOrEmpty(p.id)) pieces.Add(new CallPiece { id = p.id, view = piece, hidden = Set("gone") });
                     if (ROOMS.Has(model))
                     {
-                        // Its signs and lamps are pictures and glowing shapes of their own; the walls they are on can be taken away.
+                        // The station's signs and lamps are pictures and glowing shapes of their own (other rooms: `BakeRoom`); the walls they are on can be taken away.
                         foreach (var o in piece.group.children)
-                            if (o is Mesh && string.IsNullOrEmpty(o.name) && new Box3().SetFromObject(o).min.y > y + 0.6) o.name = Hung.Name;
+                            if (model.StartsWith("station") && o is Mesh && string.IsNullOrEmpty(o.name) && new Box3().SetFromObject(o).min.y > y + 0.6) o.name = Hung.Name;
                         root.Add(RoomUpClose(piece.group));
                     }
                     if (Set("rides")) riders.Add(piece.group);

@@ -22,6 +22,48 @@ static class Orbit
         if (since < 0.7) return;
         since = 0;
         Take(views.scene, views.camera, $"{folder}/{call}-{n++:00}");
+        if (Environment.GetEnvironmentVariable("ORBIT_ROUND") is { } places && n == 1) foreach (var place in places.Split(' ')) Round(views, place, folder);
+    }
+
+    /// ORBIT_ROUND="set:courtRoom 18,-130": the same view in a place no call is in: round the middle of the thing with that name, or round that spot.
+    /// Six from where that camera flies, without what the cutaway hides, and one with everything.
+    static void Round(IViews views, string place, string folder)
+    {
+        var mid = new Vector3();
+        if (place.Contains(','))
+        {
+            var at = place.Split(',').Select(double.Parse).ToArray();
+            mid.Set(at[0], 0, at[1]);
+        }
+        else
+        {
+            Object3D found = null;
+            views.level.root.Traverse(o => { if (o.name == place) found ??= o; });
+            if (found == null) { Console.WriteLine($"     note: nothing is called {place}"); return; }
+            new Box3().SetFromObject(found).GetCenter(mid);
+            mid.y = 0;
+        }
+        var street = new ThingThree(views.level.root);
+        for (var i = 0; i < 7; i++)
+        {
+            var eye = new PerspectiveCamera(50, 16.0 / 9, 0.05, 400);
+            var round = i * Math.PI / 3;
+            eye.position.Set(mid.x + Math.Sin(round) * 4.6, 2.3, mid.z + Math.Cos(round) * 4.6);
+            // (`LookAt` turns the back of a camera to the spot.)
+            eye.LookAt(new Vector3(2 * eye.position.x - mid.x, 2 * eye.position.y - 0.9, 2 * eye.position.z - mid.z));
+            eye.UpdateMatrixWorld(true);
+            var cut = new Cutaway(street);
+            if (i < 6) cut.Clear(new V3(eye.position.x, eye.position.y, eye.position.z), new[] { -1.0, 0, 1 }.SelectMany(x => new[] { 0.5, 1.2 }.Select(y => new V3(mid.x + x, y, mid.z + x / 2))).ToArray());
+            street.Settle();
+            // The video that is playing has its own walls out of the way.
+            var away = new List<Object3D>();
+            if (i == 6) views.level.root.Traverse(o => { if (!o.visible && (o.name == "hung" || o.name.Contains(" wall") || o.name.Contains(" furniture") || o.name == "streetProps" || o.name == "sheet")) away.Add(o); });
+            foreach (var o in away) o.visible = true;
+            Take(views.scene, eye, $"{folder}/{place.Replace(':', '-')}-{i}");
+            foreach (var o in away) o.visible = false;
+            cut.Restore();
+            street.ShowAll();
+        }
     }
 
     static void Take(Scene scene, PerspectiveCamera cam, string to)
