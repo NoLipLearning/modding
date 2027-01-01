@@ -29,6 +29,8 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **Low-resolution camera look:** its small sheet is emptied for each picture, because Unity keeps what was drawn on it.
 - **Level editor:** its map fills the screen. Today's Unity page squeezes it to a thin line, because it does not understand one
   word of the style sheet (`initial`); the browser always did.
+- **Words of the incident video:** captions and the radio call end above the player's buttons, wherever those begin. In the old game
+  a second line could run under them. A saved clip has no buttons, so there they are where they were.
 - **Online:** a server message that is not proper data shows other error words than the browser's.
 - **Voice chat:** an answer and an address that arrive in the same picture go out in the browser's order, answer first. Today's Unity build sends the address first.
 - **Microphone meter:** gets small pieces of sound as in the browser (128 samples), not the 2048 of today's Unity build.

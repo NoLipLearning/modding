@@ -95,6 +95,7 @@ static partial class Program
             };
         }
         int drawn = 0, display = 0;
+        double[] last = Array.Empty<double>();
         // What the last drawing of the display came with.
         var (words, orders, afresh) = ("", 0, false);
         answers["screen.Render"] = a => { drawn++; ((PaidLeave.Three.Scene)a[0]).UpdateMatrixWorld(); effects.Drawn(); return null; };
@@ -132,7 +133,7 @@ static partial class Program
         var app = new App(new AppParts
         {
             Content = content, Calls = made + "/calls", OpenCalls = () => { }, Effects = effects, Screen = Make<IAppScreen>("screen"), Sound = card, Store = store, Tapes = new Tapes(card.Mixer, made + "/films"),
-            VideoTapes = Make<PaidLeave.Replay.ITapes>("tapes"), Display = (o, w, fresh) => { display++; if (fresh) words = w; else words += w; (orders, afresh) = (o.Length, afresh || fresh); }, Keep = (p, n) => true,
+            VideoTapes = Make<PaidLeave.Replay.ITapes>("tapes"), Display = (o, w, fresh) => { display++; if (fresh) words = w; else words += w; (orders, afresh, last) = (o.Length, afresh || fresh, o); }, Keep = (p, n) => true,
             Model = f => File.Exists(site + "/models/" + f) ? File.ReadAllBytes(site + "/models/" + f) : Directory.GetFiles(site + "/models", Path.GetFileName(f), SearchOption.AllDirectories).Select(File.ReadAllBytes).FirstOrDefault() ?? Missed("model " + f),
             Talk = new Talker(), Room = a => real ? ours = new LanCheck.RealRoom(a, Make<IRoomVoice>("voice"), Wrong) : Make<IAppRoom>("room"), Reports = _ => Make<IReports>("reports"), Quit = () => { }, Wrong = Wrong,
         });
@@ -157,6 +158,17 @@ static partial class Program
         double worst = 0, sum = 0;
         var loud = 0f;
         var n2 = 0;
+        // The display under the page, for a picture of both.
+        Sheet Under()
+        {
+            var on = new Sheet(new Book()) { Width = 1280, Height = 720 };
+            if (app.Desk.Mode != "video" || Environment.GetEnvironmentVariable("SHOTS") == null) return on;
+            on.Book.Empty();
+            on.Book.List.AddRange(words.Split('\u0001'));
+            on.Orders.Clear();
+            on.Orders.AddRange(last);
+            return on;
+        }
         void Turn(double seconds, Func<bool> until = null)
         {
             for (var i = 0; i < seconds * 30 && until?.Invoke() != true; i++)
@@ -165,7 +177,7 @@ static partial class Program
                 Clock.Ring(clock);
                 var t = Stopwatch.StartNew();
                 try { app.Frame(1 / 30.0, clock); } catch (Exception e) { Wrong(e); }
-                PageWindow.Paint(clock / 1000, new Sheet { Width = 1280, Height = 720 });
+                PageWindow.Paint(clock / 1000, Under());
                 var ms = t.Elapsed.TotalMilliseconds;
                 (sum, n2, worst) = (sum + ms, n2 + 1, Math.Max(worst, ms));
                 var heard = new float[3200];
@@ -271,6 +283,60 @@ static partial class Program
             Look(300);
             app.Video.Videos.Exit();
             Look(60);
+            return faults;
+        }
+        // ALONE=video, or video:bar-fight: the words of an incident video stay above its buttons, in windows of several sizes. Every size leaves
+        // a picture in SHOTS, when that names a folder.
+        if (alone.StartsWith("video"))
+        {
+            var call = alone.Length > 6 ? alone[6..] : "traffic-stop";
+            app.Alone(call, 12);
+            var bot2 = Sim.Chaos.ChaosBot(7);
+            app.Play.Autopilot = (_, w) => bot2(w, 0);
+            for (var i = 0; i < 300 && app.Desk.Mode == "play"; i++) { app.Play.Advance(1); Turn(0.1); }
+            Turn(1);
+            var shots = Environment.GetEnvironmentVariable("SHOTS");
+            Painter seen = null;
+            foreach (var (w, h) in new[] { (1280, 720), (1366, 768), (1920, 1080), (2560, 1080), (1280, 960), (3840, 2160) })
+            {
+                PageWindow.Size(w, h);
+                Turn(0.2);
+                Doc.QueryAll("button").First(e => e.GetBoundingClientRect().W > 0 && e.TextContent.Contains("watch", StringComparison.OrdinalIgnoreCase)).Click();
+                double least = 999, top = 0;
+                var (most, lines, phases) = (0, 0, new HashSet<string>());
+                for (var i = 0; i < 90 * 30 && app.Desk.Mode == "video"; i++)
+                {
+                    Turn(1 / 30.0);
+                    var phase = app.Video.Player.Phase;
+                    if (phase == "outro") break;
+                    if (phase == "intro") continue;
+                    top = app.Video.Page.Floor;
+                    var book = words.Split('\u0001');
+                    var font = "";
+                    var now = 0;
+                    for (var k = 0; k < last.Length; k += 2 + (int)last[k + 1])
+                    {
+                        if (last[k] == (int)Order.font) font = book[(int)last[k + 2]];
+                        // The captions and the radio's words are the only ones in these two.
+                        if (last[k] != (int)Order.fillText || !(font.StartsWith("500 22px") || font.StartsWith("500 24px"))) continue;
+                        now++;
+                        least = Math.Min(least, top - last[k + 4]);
+                    }
+                    lines += now;
+                    if (shots != null && now > 0 && (phases.Add(phase) || phase == "play" && now > most))
+                    {
+                        if (sheet.Turn(true) is { } p) seen = p;
+                        using var image = SkiaSharp.SKImage.FromPixelCopy(new SkiaSharp.SKImageInfo(seen.Wide, seen.High, SkiaSharp.SKColorType.Rgba8888, SkiaSharp.SKAlphaType.Premul), seen.Dots, seen.Wide * 4);
+                        using var png = image.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+                        File.WriteAllBytes($"{shots}/{call}-{w}x{h}-{phase}.png", png.ToArray());
+                    }
+                    if (phase == "play") most = Math.Max(most, now);
+                }
+                Want(lines > 0 && least > 5, $"{call} in {w}x{h}: {lines} lines of words, the lowest ends {least:0} above the buttons, which begin at {top:0}");
+                app.Video.Videos.Exit();
+                Turn(0.2);
+            }
+            Want(faults == 0, $"{faults} faults in all");
             return faults;
         }
         // ALONE=horde: only that.

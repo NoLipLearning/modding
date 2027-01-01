@@ -251,6 +251,7 @@ namespace PaidLeave.Replay
 
         public bool Overlay(OverlayState s)
         {
+            if (!s.clip) s.floor = page.Floor;
             var drawn = PaidLeave.Replay.Overlay.DrawVideoOverlay(page.Screen.Pen, s);
             screen.Blur(s.face);
             return drawn;
