@@ -143,8 +143,11 @@ static partial class Program
         }
         LanCheck.RealRoom ours = null;
         var watch = Stopwatch.StartNew();
+        // Those who fall lie as Unity has them (its own physics, ../physx), and not only as the rules do. OWN=1: as the rules do.
+        var unity = Environment.GetEnvironmentVariable("ALONE") == "fallen" && Environment.GetEnvironmentVariable("OWN") == null && Program.PhysX() ? new Program.Real() : null;
         var app = new App(new AppParts
         {
+            Limp = unity,
             Say = s => Console.WriteLine("     " + s), Aside = (Environment.GetEnvironmentVariable("ALONE") ?? "") is "stops" or "loading", Content = content, Calls = made + "/calls", OpenCalls = () => { }, Effects = effects, Screen = Make<IAppScreen>("screen"), Sound = card, Store = store, Tapes = new Tapes(card.Mixer, made + "/films"),
             VideoTapes = Make<PaidLeave.Replay.ITapes>("tapes"), Display = (o, w, fresh) => { display++; if (fresh) words = w; else if (Environment.GetEnvironmentVariable("ALONE") != "speed") words += w; (orders, afresh, last) = (o.Length, afresh || fresh, o); }, Keep = (p, n) => true,
             Model = f => File.Exists(site + "/models/" + f) ? File.ReadAllBytes(site + "/models/" + f) : Directory.GetFiles(site + "/models", Path.GetFileName(f), SearchOption.AllDirectories).Select(File.ReadAllBytes).FirstOrDefault() ?? Missed("model " + f),
@@ -319,6 +322,8 @@ static partial class Program
             {
                 app.Alone("crowd:60:side", seed);
                 Turn(6);
+                var sunk = unity == null ? null : new Program.Sunk(unity);
+                var looked = 0;
                 var since = new Dictionary<string, int>();
                 for (var k = 0; k < 7 * 30; k++)
                 {
@@ -330,6 +335,7 @@ static partial class Program
                     // Half a second to land.
                     var down = all.Where(q => since[q.c.id] > 15).Select(q => (q.c, rods: Rods(q.h.Bones))).ToList();
                     lay += down.Count;
+                    if (sunk != null && w.frames.Count > looked) { looked = w.frames.Count; sunk.Look(w, app.Views.Falls); }
                     foreach (var (c, h) in all.Where(q => q.c.state != "down" && PaidLeave.Sim.RisingRules.RisingNow(w, q.c.id) == null))
                     {
                         var legs = Rods(h.Bones).Skip(2).ToList();
@@ -351,7 +357,9 @@ static partial class Program
                             if (Environment.GetEnvironmentVariable("WHO") != null && k % 10 == 0) Console.WriteLine($"     {seed} {w.t:0.0} {down[i].c.id} lies in {down[j].c.id} by {inside:0.00}");
                         }
                 }
+                if (sunk != null) Console.WriteLine($"     {seed}: {sunk.Said()}");
             }
+            Console.WriteLine(unity != null ? "     as Unity's physics has them" : "     as the rules have them");
             Want(lay > 500 && through < lay / 300, $"no drawn leg goes through somebody on the ground ({through} times in {lay}, deepest {deepest:0.00} m)");
             Want(into < lay / 300, $"and those on the ground don't lie in each other ({into} times in {lay}, deepest {deep:0.00} m)");
             return faults;

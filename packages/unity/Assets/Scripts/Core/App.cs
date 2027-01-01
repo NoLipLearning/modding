@@ -478,6 +478,9 @@ namespace PaidLeave.Core
             // "look:park-streaker": a call from above, with everybody who came to look (Rules/Sim/Gather.cs). "look:street": the town as a shift begins.
             var above = call.StartsWith("look:");
             if (above) call = call.Substring(5);
+            // "look:bank-heist:close": the biggest group of them, from the front.
+            var close = above && call.EndsWith(":close");
+            if (close) call = call.Substring(0, call.Length - 6);
             if (call == "street")
             {
                 Desk.StartShift(Json.Object(("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll), ("time", "day")));
@@ -520,7 +523,7 @@ namespace PaidLeave.Core
             }
             if (above)
             {
-                CrowdFilm.Above(Play);
+                if (close) CrowdFilm.Close(Play); else CrowdFilm.Above(Play);
                 return;
             }
             if (crowd >= 0)
