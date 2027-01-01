@@ -12,8 +12,6 @@ namespace PaidLeave.Items
     {
         /// "limp:cow" and "limp:cow:3" among the things on the ground.
         public const string LIMP = "limp:";
-        /// From here on (m) the plain shapes do.
-        const double FAR = 24;
         /// Shapes are made plain while this is on.
         static bool rough;
 

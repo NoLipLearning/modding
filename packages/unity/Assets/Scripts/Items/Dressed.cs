@@ -291,17 +291,32 @@ namespace PaidLeave.Items
         /// Somebody else has already made room for the bag (`Poser`): how its carrier stands to it, for the way it swings. Null: nobody carries one.
         public void CarriedBy(Vector3 forward, Vector3 away) => bag.carrier = forward == null ? null : new Carrier { forward = forward, away = away };
 
+        /// How much a leg may move before the cloth over it is laid anew: more for somebody far away.
+        public double Loose = 0.004;
+        bool tucked;
+
         /// Once a picture, after the pose. `busy`: the left hand has something else to do (they fall, or drive). `floor`: how high the ground is at x, z.
         /// Back: the left hand has hold of what the right one holds.
         public bool Update(double t, bool busy, Func<double, double, double> floor)
         {
             cuffs.Update();
             if (bones.smoke.visible && bones.smoke.children.Count == 0) bones.smoke.Add(Smokes.Cigarette());
-            if (wear.flap != null) Apron.DrapeFlap(wear.flap, bones.legs);
-            if (wear.skirts != null) foreach (var m in wear.skirts) Skirt.DrapeSkirt(m, bones.legs);
+            // In a blow-up suit anything hanging over the legs is tucked up: a lifted knee would push it out through the front.
+            bool was = tucked;
+            tucked = carry.Suited;
+            if (wear.flap != null)
+            {
+                if (was || tucked) wear.flap.visible = !tucked;
+                if (!tucked) Apron.DrapeFlap(wear.flap, bones.legs, Loose / 2);
+            }
+            if (wear.skirts != null) foreach (var m in wear.skirts)
+            {
+                if (was || tucked) m.visible = !tucked;
+                if (!tucked) Skirt.DrapeSkirt(m, bones.legs, Loose);
+            }
             // Put on over the rest later (a gown).
             foreach (var g in carry.Worn)
-                if (g.parent == bones.hips && g.children.Count != 0 && g.children[0].name == Skirt.LAID) Skirt.DrapeSkirt((Mesh)g.children[0], bones.legs);
+                if (g.parent == bones.hips && g.children.Count != 0 && g.children[0].name == Skirt.LAID) Skirt.DrapeSkirt((Mesh)g.children[0], bones.legs, Loose);
             var two = busy || bones.gun.visible || bones.knife.visible ? null : carry.InBoth;
             var both = two != null && SecondHand.Take(bones.L, two.kind, two.spot, HandSize) > 0.5;
             carry.Phone(bones.phone.visible);

@@ -94,6 +94,8 @@ namespace PaidLeave.Core
             sound = SoundUnity.On(eye.gameObject, folder != null);
             if (alone) AudioListener.volume = 0;
             var tapes = Eye.Tapes = new Tapes(sound.Mixer, Temp("films"));
+            // --crowds: more people in the streets and round the calls (Rules/Sim/Gather.cs).
+            Sim.Gather.On = args.Contains("--crowds");
             // --old-bodies: falls as the rules' own physics has them.
             if (!args.Contains("--old-bodies")) limp = new LimpPhysics(new Limp());
 
@@ -104,6 +106,8 @@ namespace PaidLeave.Core
                 try { Directory.CreateDirectory(calls); }
                 catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Debug.LogWarning("The calls folder: " + e.Message); }
             Doc.Browse = Application.OpenURL;
+            // --hot-air: the march in inflatable suits is in the menus (Front/Hud/HotAirHud.cs).
+            if (args.Contains("--hot-air")) PaidLeave.Front.AddressUi.Search = "hotAir=1";
             app = new App(new AppParts
             {
                 Aside = !alone, Content = Path.Combine(Rules.Files, "content"), Calls = calls, OpenCalls = calls == null ? (Action)null : () => Application.OpenURL(new Uri(calls).AbsoluteUri), Effects = effects.Effects, Screen = screen, Sound = sound.Card, Store = store,

@@ -231,6 +231,7 @@ namespace PaidLeave.Core
             Falls?.Install();
             this.lent.level?.Invoke(first);
             faces = new OtherFaces(mouths);
+            glances = new Glances((i, f) => PlaceBystander(bystanders[i], i, f));
             scene.Add(ShadowWarmer());
             underfoot = new UnderfootView(scene);
             whole = Build(first);
@@ -917,6 +918,9 @@ namespace PaidLeave.Core
         /// A call made after a real video: its moves are the video's.
         bool Real => speechScene.StartsWith("real-", StringComparison.Ordinal);
 
+        /// Who of a big crowd is posed anew in this picture (Core/Glances.cs).
+        readonly Glances glances;
+
         void PlaceBystander(IPerson h, int i, TypesFrame f)
         {
             var c = f.civilians != null && i < f.civilians.Count ? f.civilians[i] : null;
@@ -947,7 +951,7 @@ namespace PaidLeave.Core
             // A suit for two is a person twice as big; out of it they are themselves again.
             var suited = Inflatable.KindOf(c.wear) != null;
             h.Bones.root.scale.SetScalar(PaidLeave.People.Rig.Scale * (suited ? c.size ?? 1 : 1));
-            if (suited) Inflatable.Show(h.Dressed.carry, c.air ?? 1, c.haze ?? 0, c.sick ?? 0, c.wet ?? 0, Math.Sqrt(Math.Pow(c.pos.x - camera.position.x, 2) + Math.Pow(c.pos.z - camera.position.z, 2)) / (c.size ?? 1));
+            if (suited) Inflatable.Show(h.Dressed.carry, c.air ?? 1, c.haze ?? 0, c.sick ?? 0, c.wet ?? 0, h.Rough > ((c.size ?? 1) > 1 ? 1 : 0));
             Holds.Bystander(id, h, f, c.body == null);
         }
 
@@ -1071,7 +1075,10 @@ namespace PaidLeave.Core
                 if (d != null) PlaceSuspect(others[i], d, f, i + 1);
             }
             LayLimbs(f);
-            for (var i = 0; i < bystanders.Count; i++) PlaceBystander(bystanders[i], i, f);
+            glances.Begin(f, camera, civDefs);
+            for (var i = 0; i < bystanders.Count; i++)
+                if (glances.Skips(bystanders[i], i, f)) glances.Move(bystanders[i], f.civilians[i]);
+                else PlaceBystander(bystanders[i], i, f);
             PlaceDoors(f);
             PlaceCars(f);
             level.ApplyPieces(f.pieces, f.t);
@@ -1330,6 +1337,12 @@ namespace PaidLeave.Core
             }
             n = walkers.Count;
             for (var i = 0; i < n; i++)
+                if (!glances.Waits(walkers[i], f.walkers[i], i, f, camera, late ??= PlaceWalker)) PlaceWalker(i, f, glances.Gap(walkers[i], gap));
+        }
+        Action<int, TypesFrame, double> late;
+
+        void PlaceWalker(int i, TypesFrame f, double gap)
+        {
             {
                 var w = f.walkers[i];
                 var h = walkers[i];

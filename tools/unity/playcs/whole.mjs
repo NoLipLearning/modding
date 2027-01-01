@@ -23,9 +23,14 @@ const lines = Object.keys(JSON.parse(readFileSync(`${pub}/voice/index.json`, 'ut
 const own = readdirSync(`${pub}/voice/cast`, { recursive: true }).map((f) => `cast/${bare(f)}`);
 const sounds = readdirSync(`${pub}/sfx`, { recursive: true }).map((f) => `sfx/${bare(f)}`);
 writeFileSync(`${made}/recordings.txt`, [...lines, ...own, ...sounds].join('\n'));
+// TRACE=file: written down by dotnet-trace as it runs (`dotnet tool install -g dotnet-trace`), after a run that built it.
+const whole = ['whole', made, `${root}/packages/client/public`];
+const { TRACE } = process.env;
 const run = spawnSync(
-  process.env.DOTNET ?? 'dotnet',
-  ['run', '-c', 'Release', '--', 'whole', made, `${root}/packages/client/public`],
+  TRACE ? 'dotnet-trace' : (process.env.DOTNET ?? 'dotnet'),
+  TRACE
+    ? ['collect', '--format', 'speedscope', '-o', TRACE, '--', 'dotnet', 'bin/Release/net8.0/playcs.dll', ...whole]
+    : ['run', '-c', 'Release', '--', ...whole],
   { cwd: here, stdio: 'inherit' },
 );
 process.exitCode = run.status ?? 1;

@@ -80,7 +80,7 @@ static class Crowd
                     var up = new Group();
                     up.position.y = y;
                     g.Add(up);
-                    Inflatable.Show(Program.Somebody(up, x, 0, 0.2, i, new[] { Inflatable.Name(all[i], i) }).Dressed.carry, 1, 0, 0, 0, j * 40);
+                    Inflatable.Show(Program.Somebody(up, x, 0, 0.2, i, new[] { Inflatable.Name(all[i], i) }).Dressed.carry, 1, 0, 0, 0, j > 0);
                 }
         });
         foreach (var k in new[] { "duck", "donut" })
@@ -90,7 +90,7 @@ static class Crowd
             var h = Program.Somebody(g, 0, 0, 0, 1, new[] { "suit:" + k });
             int Worn() => h.Dressed.carry.Worn.Sum(Count);
             var near = Worn();
-            Inflatable.Show(h.Dressed.carry, 1, 0, 0, 0, 50);
+            Inflatable.Show(h.Dressed.carry, 1, 0, 0, 0, true);
             Console.WriteLine($"  {k}: {near} triangles near, {Worn()} plain, {Count(Inflatable.Whole(k, 0))} whole, {Count(Inflatable.Limp("limp:" + k))} on the ground");
         }
     }

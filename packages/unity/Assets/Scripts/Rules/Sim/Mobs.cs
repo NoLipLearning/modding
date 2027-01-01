@@ -17,6 +17,10 @@ namespace PaidLeave.Sim
         public double r;
         /// <summary>The way they face; left out: whatever there is to see.</summary>
         public double? yaw;
+        /// <summary>What there is to see; left out: the officers.</summary>
+        public XZ look;
+        /// <summary>Only in this room (the level's), or with "" only outside. Left out: anywhere.</summary>
+        public string room;
         /// <summary>"gawk" (onlookers), "protest" (they chant and press forward) or "held" (somebody else moves them).</summary>
         public string mood;
         /// <summary>Shown in captions.</summary>
@@ -141,6 +145,19 @@ namespace PaidLeave.Sim
             return copy;
         }
 
+        /// <summary>The same call with the crowd that is in a recording of it.</summary>
+        public static IIncident Filmed(IIncident incident, List<(string id, string name)> there)
+        {
+            var some = there.FindAll(c => Is(c.id));
+            if (some.Count == 0) return incident;
+            var of = (incident.civilians ?? new List<CivilianDef>()).FindAll(c => !Is(c.id));
+            var copy = (IIncident)incident.Copy();
+            copy.civilians = new List<CivilianDef>(of);
+            foreach (var (id, name) in some)
+                copy.civilians.Add(new CivilianDef { id = id, name = name, start = "playerStart", exit = "playerStart", odds = new Table<double?> { ["calm"] = 1 }, asHappened = "calm" });
+            return copy;
+        }
+
         /// <summary>Puts them in place as the call is made. Whoever finds no room is not there.</summary>
         public static void Begin(World world)
         {
@@ -185,6 +202,9 @@ namespace PaidLeave.Sim
 
         static bool Blocked(World world, MobPlan p, XZ at)
         {
+            if (p?.room != null && (SharedInterior.RoomAt(world.level, at.x, at.z) ?? "") != p.room) return true;
+            if (Gather.InWater(world.level, at)) return true;
+            if (p?.room == "" && Gather.OnRoad(world.level, at)) return true;
             if (p?.clear != null) foreach (var c in p.clear) if (V8.Hypot(at.x - c.x, at.z - c.z) < c.r) return true;
             foreach (var o in world.officers) if (Near(o.pos, at, START)) return true;
             if (Near(world.driver.pos, at, START)) return true;
@@ -202,7 +222,7 @@ namespace PaidLeave.Sim
         static Civilian Person(World world, MobPlan p, string id, Vec3 at, Rng rng)
         {
             var pose = SkeletonRules.POSES["idle"];
-            var look = new XZ { x = world.officer.pos.x, z = world.officer.pos.z };
+            var look = p.look != null ? new XZ { x = p.look.x, z = p.look.z } : new XZ { x = world.officer.pos.x, z = world.officer.pos.z };
             var films = p.mood == "gawk" && rng.Next() < 0.35;
             return new Civilian {
                 id = id,

@@ -94,6 +94,8 @@ namespace PaidLeave.Items
         bool strapped, hooded;
         /// A riot shield is in the left fist.
         public bool Shielded { get; private set; }
+        /// Inside a blow-up suit.
+        public bool Suited { get; private set; }
         /// Something closed goes over the whole head (a suit, a riot helmet): no hair of theirs fits beside it.
         public Action<bool> OnHood;
         void Dress()
@@ -145,6 +147,7 @@ namespace PaidLeave.Items
                 }
             bool strap = kinds.Exists(Brawl.PRESSES), hood = kinds.Exists(Inflatable.Hoods);
             Shielded = kinds.Contains("riotShield");
+            Suited = Inflatable.KindOf(kinds) != null;
             kindsNow = new List<string>(kinds);
             if (hood != hooded) OnHood?.Invoke(hooded = hood);
             // Only when the body changes: it builds the whole of it again.

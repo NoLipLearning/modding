@@ -900,16 +900,15 @@ namespace PaidLeave.Items
         }
 
         /// How much air is in somebody's suit (0 limp, 1 as it should be, 1.5 about to go), how thick the pepper in it is (0..1), how far their lunch has got
-        /// on the inside of the window (0 kept it, 0.2 just hit, 1 settled), and the same for pepper on the outside. `away`: metres from the camera.
-        public static void Show(Carry carry, double air, double haze, double sick = 0, double wet = 0, double away = 0)
+        /// on the inside of the window (0 kept it, 0.2 just hit, 1 settled), and the same for pepper on the outside. `plain`: far enough off for the plain shapes.
+        public static void Show(Carry carry, double air, double haze, double sick = 0, double wet = 0, bool plain = false)
         {
             var step = (int)Math.Round(Math.Max(0, Math.Min((double)MOST / FULL, air)) * FULL);
             foreach (var g in carry.Worn)
             {
                 if (!g.userData.TryGetValue(PIECE, out var o)) continue;
                 var p = (Piece)o;
-                var far = away > (p.far ? FAR - 2 : FAR);
-                if (far != p.far) { Plain(p, far); p.step = -1; }
+                if (plain != p.far) { Plain(p, plain); p.step = -1; }
                 if (p.step != step) Fit(p, step);
                 if (p.glass == null) continue;
                 foreach (var (what, mesh, now, was) in new[] { (0, p.lunch, sick, p.sick), (1, p.pepper, wet, p.wet) })

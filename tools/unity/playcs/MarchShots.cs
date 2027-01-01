@@ -47,7 +47,7 @@ static partial class Program
         play.Start(w);
         play.TestInput = i =>
         {
-            var b = MarchInput(w, 0);
+            var b = PaidLeave.Core.MarchBot.Input(w, 0);
             (i.move, i.yaw, i.pitch, i.fire, i.aim, i.sprint, i.interact, i.weapon) = (b.move, b.yaw, b.pitch, b.fire, b.aim, b.sprint, b.interact, b.weapon);
         };
         // How long after each the picture is best (s).
