@@ -230,14 +230,14 @@ namespace PaidLeave.People
                     var side = _b.Set(1, 0, 0).ApplyQuaternion(_q).SetY(0).Normalize();
                     var on = g.way.MultiplyScalar(0.35).Dot(side) < 0 ? -1 : 1;
                     g.way.AddScaledVector(side, on).Normalize();
-                    // A medic bent over his chest from the other side: further down, at the wrists, or their heads meet. On this
-                    // same side, with a counter or a wall across from them: as far along from the medic as the arms can reach.
+                    // A medic bent over him too: at the other end of his back from the medic, or their heads meet. Further still
+                    // on this same side, with a counter or a wall across from them.
                     var medic = w.ems?.medics.Find(m => !m.gone && m.seat == null && V8.Hypot(m.pos.x - _o.x, m.pos.z - _o.z) < 1.3);
                     var along = 0.2;
                     if (medic != null)
                     {
                         _v.Set(medic.pos.x - _o.x, 0, medic.pos.z - _o.z);
-                        along = _v.Dot(side) * on < 0.2 ? -0.35 : _v.Dot(_a) > -0.2 ? -0.45 : 0.4;
+                        along = _v.Dot(_a) > -0.4 ? -0.45 : _v.Dot(side) * on < 0.2 ? 0.2 : 0.4;
                     }
                     g.look.Copy(_o).Add(_a.MultiplyScalar(along)).SetY(_o.y + 0.1);
                 }
