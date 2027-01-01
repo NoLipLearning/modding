@@ -1,0 +1,191 @@
+using System;
+using System.IO;
+using System.Linq;
+using PaidLeave.Front;
+using PaidLeave.Online;
+using PaidLeave.People;
+using PaidLeave.Talk;
+using UnityEngine;
+using Clock = PaidLeave.Front.Clock;
+
+namespace PaidLeave.Core
+{
+    /// `--csharp`: the whole game without the script engine, which is never made. Gives App.cs what Unity has: the screen, the speakers, the
+    /// microphone, the page with the mouse and keys, the saves and the lines to the server. Game.cs makes one and calls `Picture`.
+    ///
+    /// For a look without hands: `--csharp --film=<folder> [--call=traffic-stop] [--seed=12] [--seconds=30]` starts that call by itself,
+    /// walks up to the driver, talks, and quits.
+    public sealed class AppUnity : IDisposable
+    {
+        readonly Store store;
+        readonly Stage stage;
+        readonly FlecksUnity flecks;
+        readonly WaterUnity water;
+        readonly EffectsLentUnity effects;
+        readonly ScreenUnity screen;
+        readonly SoundUnity sound;
+        readonly PageUnity page;
+        readonly HudUnity hud;
+        readonly DisplayUnder under;
+        readonly Camera eye;
+        readonly LimpPhysics limp;
+        readonly App app;
+        readonly Film film;
+        readonly TalkUnity talk;
+        RoomUnity room;
+        ReportsUnity reports;
+        double clock, until = -1;
+        int faults;
+        bool gone;
+
+        /// Makes the game. Unity fills a class's fixed tables as soon as it meets a method that uses them, which is before that method's first
+        /// line: so how the lines are read is said here, before anything that knows a rule is even looked at. Null: it did not start.
+        public static AppUnity Start(Game game)
+        {
+            Sim.Content.Read = path => File.ReadAllText(Path.Combine(Rules.Files, "content", path));
+            try { return Make(game); }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                Debug.LogError("The game did not start.");
+                // Nobody is there to close a film.
+                if (Environment.GetCommandLineArgs().Any(a => a.StartsWith("--film="))) Application.Quit(1);
+                return null;
+            }
+        }
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static AppUnity Make(Game game) => new AppUnity(game);
+
+        AppUnity(Game game)
+        {
+            var from = System.Diagnostics.Stopwatch.StartNew();
+            var args = Environment.GetCommandLineArgs();
+            string Arg(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?.Substring(name.Length + 1);
+            eye = game.eye;
+            var folder = Arg("--film");
+            // A film starts from an empty save, reaches nobody and is not heard.
+            var alone = folder != null;
+            string Temp(string name) => Path.Combine(Application.temporaryCachePath, name);
+
+            store = new Store(alone ? Temp("film " + Guid.NewGuid()) : Path.Combine(Application.persistentDataPath, "saves"));
+            if (store.Trouble != null) Debug.LogWarning("Saves: " + store.Trouble);
+            Kept.Use(store);
+            stage = new Stage(null, game.paint) { moon = game.moon };
+            page = new PageUnity(alone ? Temp("downloads") : null) { Now = () => clock };
+            hud = new HudUnity();
+            under = hud.UnderPage();
+            page.Below = under.Below;
+            flecks = new FlecksUnity(game.paint);
+            water = new WaterUnity();
+            effects = new EffectsLentUnity(flecks, water);
+            screen = new ScreenUnity(stage, eye) { Filming = alone };
+            sound = SoundUnity.On(eye.gameObject, alone);
+            if (alone) AudioListener.volume = 0;
+            var tapes = Eye.Tapes = new Tapes(sound.Mixer, Temp("films"));
+            // --old-bodies: falls as the rules' own physics has them.
+            if (!args.Contains("--old-bodies")) limp = new LimpPhysics(new Limp());
+
+            talk = new TalkUnity(alone ? new MicHum(440) : (IMic)new MicUnity(), Path.Combine(Rules.Files, "listener"), store, (mic, live) => room?.ToClip(mic, live));
+            // The player's own calls lie beside the saves. A film plays without them.
+            var calls = alone ? null : Path.Combine(Application.persistentDataPath, "calls");
+            if (calls != null)
+                try { Directory.CreateDirectory(calls); }
+                catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Debug.LogWarning("The calls folder: " + e.Message); }
+            Doc.Browse = Application.OpenURL;
+            app = new App(new AppParts
+            {
+                Content = Path.Combine(Rules.Files, "content"), Calls = calls, OpenCalls = calls == null ? (Action)null : () => Application.OpenURL(new Uri(calls).AbsoluteUri), Effects = effects.Effects, Screen = screen, Sound = sound.Card, Store = store,
+                Tapes = tapes, VideoTapes = new TapesUnity(tapes), Limp = limp, Haul = !args.Contains("--old-pull"), Display = under.Take, Keep = (path, name) => page.Page.Keep(name, path),
+                Model = name => Path.Combine(Rules.Files, "models", Path.GetFileName(name)) is var p && File.Exists(p) ? File.ReadAllBytes(p) : null,
+                Aspect = () => (double)Game.Size.x / Game.Size.y, Gpu = SystemInfo.graphicsDeviceName, Quit = Application.Quit, Wrong = Debug.LogException,
+                Talk = talk,
+                Room = a => room = new RoomUnity(() => a.Menus, a.Desk, WorldOf(a), a.Files.Book, store, a.Files.Number, a.Sounds.Engine, sound.Mixer, a.Talk.Sound, eye.transform, alone),
+                Reports = footage => (reports = new ReportsUnity(alone, store, footage)).Door,
+            });
+            room.Room.Fps = () => app.Desk.Fps;
+            Application.focusChanged += talk.Focus;
+            Debug.Log($"READY in {from.Elapsed.TotalSeconds:0.0} s, all in C#");
+
+            if (!alone) return;
+            film = game.gameObject.AddComponent<Film>();
+            film.Into(folder, eye, sound);
+            var call = Arg("--call") ?? "traffic-stop";
+            app.Alone(call, int.TryParse(Arg("--seed"), out var s) ? s : 12);
+            until = double.TryParse(Arg("--seconds"), out var n) ? n : 30;
+        }
+
+        /// The world on the screen under the name the voices know it by; the same one for as long as it is the same.
+        static Func<IWorld> WorldOf(App app)
+        {
+            SimWorld last = null;
+            return () =>
+            {
+                var w = app.Play.World;
+                return w == null ? last = null : last?.Of == w ? last : last = new SimWorld(w);
+            };
+        }
+
+        /// One picture, from `Game.Update`.
+        public void Picture(float dt)
+        {
+            if (gone) return;
+            clock += dt;
+            if (film == null) page.Input();
+            else
+            {
+                page.Fit();
+                Clock.Ring(clock * 1000);
+            }
+            try
+            {
+                app.Frame(dt, clock * 1000);
+            }
+            catch (Exception e)
+            {
+                // One bad picture is told and passed over. Not hundreds of them.
+                if (faults++ < 20) Debug.LogException(e);
+            }
+            effects.Draw(eye);
+            page.Show(film != null);
+            if (!page.Open)
+            {
+                under.Show();
+                hud.Show(film != null);
+            }
+            if (until >= 0 && clock > until)
+            {
+                var w = app.Play.World;
+                Debug.Log($"played {w?.tick} ticks of {w?.incident.id}, {stage.drawn} things on screen, {faults} bad pictures, mode {app.Desk.Mode}");
+                Debug.Log($"SOUND speakers asked {sound.asked} times, loudest {sound.loudest:0.00}");
+                film.Stop();
+                until = -1;
+                Application.Quit();
+            }
+        }
+
+        /// From `OnApplicationQuit`: the seat in a co-op game is kept, and the last numbers go out.
+        public void Quit()
+        {
+            if (gone) return;
+            gone = true;
+            try { app.Closing(); } catch (Exception e) { Debug.LogException(e); }
+            room.Dispose();
+        }
+
+        public void Dispose()
+        {
+            Quit();
+            Application.focusChanged -= talk.Focus;
+            Eye.Shut();
+            reports.Dispose();
+            talk.Dispose();
+            limp?.Dispose();
+            flecks.Dispose();
+            water.Dispose();
+            page.Dispose();
+            hud.Dispose();
+            store.Dispose();
+            stage.Dispose();
+        }
+    }
+}

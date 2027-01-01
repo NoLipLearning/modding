@@ -23,13 +23,13 @@ namespace PaidLeave.People
         public static Func<Material, Material> Unbent = m => m;
 
         /// Marks a worn mesh as cloth that takes holes. `trims` (hems sewn on it) get the same holes as the cloth.
-        public static void AsCloth(Mesh m, params Mesh[] trims)
+        public static void AsCloth(Object3D m, params Mesh[] trims)
         {
             m.userData["cloth"] = true;
             if (trims.Length > 0) m.userData["trims"] = trims;
             foreach (var t in trims) t.userData["cloth"] = t.userData["trim"] = true;
         }
-        public static bool IsCloth(Mesh m) => m.userData.TryGetValue("cloth", out var on) && on is true;
+        public static bool IsCloth(Object3D m) => m.userData.TryGetValue("cloth", out var on) && on is true;
         static Holes In(Mesh m) => m.userData.TryGetValue("holes", out var o) ? (Holes)o : null;
 
         static Holes Open(Mesh m)

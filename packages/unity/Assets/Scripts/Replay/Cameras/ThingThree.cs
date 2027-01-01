@@ -119,7 +119,7 @@ namespace PaidLeave.Replay
         int counted = -1;
 
         sealed class Seen { public SceneShape shape; public float[] at; public int version; public Index index; public int groups; }
-        static readonly ConditionalWeakTable<BufferGeometry, Seen> shapes = new ConditionalWeakTable<BufferGeometry, Seen>();
+        static readonly Beside<BufferGeometry, Seen> shapes = new Beside<BufferGeometry, Seen>();
         static SceneShape ShapeOf(BufferGeometry g)
         {
             var s = shapes.GetValue(g, x => new Seen { shape = new SceneShape { kind = x.GetType().Name }, version = -1 });

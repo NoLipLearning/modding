@@ -1,4 +1,4 @@
-// From packages/sim/src/shift.ts
+// From packages/sim/src/shift.ts, changed by hand since: converting it again would undo that (tools/unity/rules-check/README.md)
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
@@ -241,7 +241,7 @@ namespace PaidLeave.Sim
         public HeardOf heardOf;
     }
 
-    public sealed partial class Shape17
+    public sealed partial class Shape16
     {
         public string id;
         public Vec3 pos;
@@ -1291,6 +1291,7 @@ namespace PaidLeave.Sim
                     seed = c.seed,
                     time = shift.time,
                     inShift = true,
+                    handsOn = shift.patrol.opts.handsOn,
                     briefed = c.briefed == true ? true : (bool?)null,
                     storyVars = c.storyVars != null ? c.storyVars : null,
                     driverMode = tut != null
@@ -1344,7 +1345,7 @@ namespace PaidLeave.Sim
                 w.cars = UnitCars(shift).ConvertAll(
                     arg =>
                     {
-                        var car = new Shape17(arg);
+                        var car = new Shape16(arg);
                         return new Vehicle(car) {
                             pos = new Vec3(car.pos),
                             seats = new List<double>(car.seats),

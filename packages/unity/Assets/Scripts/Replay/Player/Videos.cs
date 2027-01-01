@@ -30,34 +30,64 @@ namespace PaidLeave.Replay
 
         // ---- The footage ----
 
-        sealed class Kept { public Sim.Recording Of; public JObject Review; public Recording Read; }
+        sealed class Kept { public int Film, Run; public Sim.Recording Of; public JObject Review; public Recording Read; public Task<Recording> Work; }
         readonly List<Kept> kept = new List<Kept>();
+        int films, run;
 
         /// The footage of a finished call and what was made of it, before the menus hear of the call. They get the answer as `recording`, and
         /// give it back here; the footage itself is far too long to go through a text.
         public Words Keep(Sim.Recording r, Sim.Review review)
         {
-            var i = kept.FindIndex(k => k.Of == r);
-            if (i < 0)
-            {
-                i = kept.Count;
-                kept.Add(new Kept { Of = r });
-            }
-            kept[i].Review = JObject.Parse(Sim.Json.Write(review));
-            return Words.Object(("film", i), ("incidentId", r.incidentId), ("seed", r.seed), ("duration", r.duration));
+            var k = Had(r);
+            k.Review = JObject.Parse(Sim.Json.Write(review));
+            return Words.Object(("film", k.Film), ("incidentId", r.incidentId), ("seed", r.seed), ("duration", r.duration));
         }
-        /// Another call or shift begins: the footage of the last one goes.
-        public void Forget() => kept.Clear();
+        /// Gets a finished call's footage ready for the video beside the game, so that nothing waits for it at the end of the shift.
+        public void Ahead(Sim.Recording r)
+        {
+            Had(r);
+            // In a shift without an end the rules throw the oldest away too.
+            var unheard = kept.FindAll(k => k.Review == null);
+            if (unheard.Count > 8) kept.Remove(unheard[0]);
+        }
+        Kept Had(Sim.Recording r)
+        {
+            var k = kept.Find(x => x.Of == r);
+            if (k == null)
+            {
+                // Lists of its own: whoever made the recording may still be writing in his.
+                var own = new Sim.Recording(r) { frames = new List<Sim.TypesFrame>(r.frames), events = new List<Sim.SimEvent>(r.events) };
+                kept.Add(k = new Kept { Of = r, Film = ++films, Work = Task.Run(() => VideoRules.Copy(own)) });
+            }
+            k.Run = run;
+            return k;
+        }
+        /// Another call or shift begins. The footage of the last two stays: a clip or a rating of them may still be on its way.
+        public void Forget()
+        {
+            run++;
+            kept.RemoveAll(k => k.Run < run - 2);
+        }
+        /// The whole footage as JSON, for a report; or null when it is gone.
+        public string Footage(Words rec) =>
+            rec["film"] is { IsNumber: true } n
+                ? (kept.Find(k => k.Film == (int)n.Number) is { } had ? Sim.Json.Write(had.Of) : null)
+                : rec.ToString();
 
         /// A recording by its number; or one from a file, which has everything in it.
         (Recording rec, JObject review) Find(Words rec, Words review)
         {
             if (rec["film"] is { IsNumber: true } n)
             {
-                var i = (int)n.Number;
-                if (i < 0 || i >= kept.Count) throw new InvalidOperationException("The footage of this call is gone.");
-                var k = kept[i];
-                return (k.Read ??= rules.Take(k.Of), k.Review);
+                var k = kept.Find(x => x.Film == (int)n.Number) ?? throw new InvalidOperationException("The footage of this call is gone.");
+                if (k.Read == null)
+                {
+                    Recording copy;
+                    try { copy = k.Work.GetAwaiter().GetResult(); }
+                    catch (Exception) { copy = VideoRules.Copy(k.Of); }
+                    (k.Read, k.Work) = (rules.Take(k.Of, copy), null);
+                }
+                return (k.Read, k.Review);
             }
             return (Json.Read<Recording>(rec.ToString()), JObject.Parse(review.ToString()));
         }

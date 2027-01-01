@@ -16,8 +16,13 @@ using Path = System.IO.Path;
 /// dotnet run                      a traffic stop, 20 seconds
 /// dotnet run -- bar-fight 40      another call, that long
 /// dotnet run -- shift 60          a patrol shift
+/// dotnet run -- cuffs             is anybody ever in the lens while he is cuffed (Cuffs.cs); a way behind it, such as kneeling: only that
+/// dotnet run -- desk              one call and one shift from start to end, as the menus ask for them (Desk.cs)
+/// node whole.mjs                  the whole game from the title screen to the video (Whole.cs)
 /// dotnet run -- every 15          each call there is; "bare" behind it: with every part left out that may be
-static class Program
+/// "real" behind it: with the real people, cars, town, hands, wires, spray and blood (Core/PlayLinks.cs) in place of stand-ins
+/// "video" behind it: the same, and then the incident video of that call (Watch.cs)
+static partial class Program
 {
     /// Colours, fonts and the like, which come along with the words.
     static readonly System.Text.RegularExpressions.Regex Style = new(@"^(#|rgba?\(|\d+ ?\d*px|butt$|miter$|round$|source-over$|start$|center$|left$|right$|middle$|alphabetic$|none$)|\dpx ");
@@ -95,17 +100,24 @@ static class Program
 
     /// Only the people and the settings: whatever else is missing has to be skipped.
     static bool bare;
+    /// What is drawn is the real thing; only the screen and Unity's own flecks are missing.
+    static bool real, watch;
 
     static int Main(string[] args)
     {
         var content = "content";
         while (!Directory.Exists(content + "/levels")) content = "../" + content;
+        if (args.Length > 0 && args[0] == "desk") return AtTheDesk(content);
+        if (args.Length > 2 && args[0] == "whole") return Whole(content, args[1], args[2]);
         Content.Read = path => File.ReadAllText($"{content}/{path}");
         IEnumerable<string> All(string folder) => Directory.GetFiles($"{content}/{folder}", "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(File.ReadAllText);
         var book = PaidLeave.Replay.CallBook.Read(All("levels"), All("incidents"), All("real"));
+        if (args.Length > 0 && args[0] == "cuffs") return Cuffs(book, content, args.Length > 1 ? args[1] : null);
         var call = args.Length > 0 ? args[0] : "traffic-stop";
         var seconds = args.Length > 1 ? double.Parse(args[1]) : 20;
         bare = args.Contains("bare");
+        watch = args.Contains("video");
+        real = watch || args.Contains("real");
         if (call != "every") { Run(book, content, call, seconds, true); return 0; }
 
         var bad = 0;
@@ -139,7 +151,26 @@ static class Program
             show = (o, text, anew) => { drawn++; orders += o.Length; if (text.Length > 0) words.AddRange(text.Split('\u0001')); },
         };
         if (bare) deps = new PlayDeps { views = deps.views, settings = deps.settings, now = deps.now };
-        var play = new Play(deps);
+        PaidLeave.Core.Views views = null;
+        PaidLeave.Replay.VideoNeeds needs = null;
+        Play play = null;
+        if (real)
+        {
+            var flecks = new PaidLeave.Flecks();
+            var effects = new EffectsLent(flecks, new PaidLeave.Billows(flecks));
+            effects.Install();
+            PaidLeave.Town.Loose.level = id => SharedLevel.LoadLevel(PaidLeave.Sim.Json.Read(File.ReadAllText(Path.Combine(content, "levels", id + ".json"))));
+            views = new PaidLeave.Core.Views(book.Level("route9"), 8, new PaidLeave.People.PeopleMaker(), sound.Mouths, () => play?.World, effects.Lent);
+            var chest = new PaidLeave.Views.ChestRig(views.camera);
+            var wires = new PaidLeave.Views.TaserWires(views.scene);
+            var mist = new PaidLeave.Views.SprayMist(views.scene, views.camera, effects.Mist);
+            var gore = new PaidLeave.People.Gore(views.scene, () => 1, () => views.level.root, () => views.camera.GetWorldPosition(new Vector3()),
+                () => effects.Solids, flecks);
+            answers["renderer.Render"] = _ => { views.scene.UpdateMatrixWorld(); effects.Drawn(); return null; };
+            PlayLinks.Connect(deps, views, chest, gore, wires, mist, deps.renderer);
+            needs = new PaidLeave.Replay.VideoNeeds { Views = views, Gore = gore, Chest = chest, Wires = wires, Mist = mist, Book = book, Sound = sound };
+        }
+        play = new Play(deps);
 
         if (call == "shift")
         {
@@ -166,8 +197,6 @@ static class Program
         play.TestInput = i =>
         {
             var w = play.World;
-            // Rules/Sim/LimpCars.cs, LimpBeside, falls over a list that isn't there yet when the first body goes limp. Take this out once it asks first.
-            w.bodies ??= new Table<Fallen>();
             double dx = w.driver.pos.x - w.officer.pos.x, dz = w.driver.pos.z - w.officer.pos.z, far = Math.Sqrt(dx * dx + dz * dz);
             i.yaw = Math.Atan2(-dx, -dz);
             i.pitch = Math.Atan2(-0.1, Math.Max(far, 0.5));
@@ -206,6 +235,13 @@ static class Program
         play.Stop();
 
         Console.WriteLine($"{call}: {frames} pictures{(over ? ", over" : "")}, {captions.Count} captions, {heard.Count} sounds, {host.Loads} recordings, display drawn {drawn}x ({orders} numbers, {words.Count} words); a picture took {sum / Math.Max(1, frames - 61):0.00} ms, the longest {most:0.0}");
+        if (real)
+        {
+            int things = 0, broken = 0;
+            views.scene.Traverse(o => { things++; foreach (var n in o.matrixWorld.elements) if (double.IsNaN(n) || double.IsInfinity(n)) { broken++; break; } });
+            Console.WriteLine($"  the real picture: {views.People().Count(p => p != null)} bodies, {things} things in the scene, {broken} with a place that is no number");
+        }
+        if (watch) Watch(needs, last, call, () => { clock += 1000 / 60.0; sound.Sfx.Log.Clear(); sound.Tick(clock); }, sound.Settle);
         if (!tell) return;
         string List(IEnumerable<KeyValuePair<string, int>> all) => string.Join(", ", all.Select(x => $"{x.Key} {x.Value}"));
         Console.WriteLine("\nevents: " + List(kinds));

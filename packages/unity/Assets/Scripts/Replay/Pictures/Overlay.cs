@@ -52,6 +52,8 @@ namespace PaidLeave.Replay
         public string caption;
         /// Rendering a share clip: bodycam overlay and captions only, no player chrome.
         public bool clip;
+        /// Where the player's buttons begin: captions and the radio's words end above it.
+        public double floor = Draw.H;
 
         /// `ctx.getImageData`: x, y, wide and high in dots of the canvas; red, green, blue and see-through of every dot.
         /// Null (or giving null) when the picture is not on the page, as in Unity: then the lens makes the squares, from `face`.
@@ -255,10 +257,14 @@ namespace PaidLeave.Replay
                 var h = Math.Max(4, 150 * amp * env);
                 ctx.FillRect(x0 + i * (bw + gap), 300 - h / 2, bw, h);
             }
-            double y = 440;
-            foreach (var l in lines)
+            // All of it ends above the player's buttons: a long call starts higher, and then its first lines make room.
+            var said = lines.Where(l => s.phaseT >= l.at).ToList();
+            double High(Plan.Said l) => WrapLines(ctx, l.text, 980, 24).Count * 34 + 40;
+            var room = s.floor - 16 + 34 + 40;
+            var y = Math.Max(415, Math.Min(440, room - lines.Sum(High)));
+            while (said.Count > 1 && y + said.Sum(High) > room) said.RemoveAt(0);
+            foreach (var l in said)
             {
-                if (s.phaseT < l.at) break;
                 var shown = Math.Min(1, (s.phaseT - l.at) / (FromRules.SpeechSeconds(l.text) * 0.85));
                 var text = Js.Head(l.text, (int)Math.Ceiling(l.text.Length * shown));
                 Txt(ctx, "DISPATCH", 150, y - 30, 14, SealGold, "left", Display, "700");
@@ -426,7 +432,7 @@ namespace PaidLeave.Replay
             else
             {
                 blurred = Camera(ctx, s);
-                DrawCaptions(ctx, s.captions, s.t, H - 90);
+                DrawCaptions(ctx, s.captions, s.t, Math.Min(H - 90, Math.Max(H / 2, s.floor - 18)));
                 var f = s.frozen;
                 var black = s.camOff?.black == true;
                 if (f == null && !s.orbit && !black && !s.dark) DrawHighlights(ctx, s);

@@ -5,7 +5,7 @@ using PaidLeave.Shapes;
 namespace PaidLeave.Three
 {
     /// A list of numbers, so many to a corner. Stored as they are drawn (float), worked out in doubles.
-    public class BufferAttribute
+    public class BufferAttribute : Remembered
     {
         public float[] array;
         public readonly int itemSize;
@@ -67,7 +67,7 @@ namespace PaidLeave.Three
     }
 
     /// Triangles: what everything that is drawn is made of.
-    public class BufferGeometry
+    public class BufferGeometry : Remembered
     {
         public sealed class Part { public int start, count, materialIndex; }
         static int made;
@@ -100,7 +100,7 @@ namespace PaidLeave.Three
         public void AddGroup(double start, double count, double material = 0) => groups.Add(new Part { start = (int)start, count = (int)count, materialIndex = (int)material });
         public void ClearGroups() => groups = new List<Part>();
         public void SetDrawRange(double start, double count) { if (start != 0) throw new ArgumentException("drawing starts at the first corner"); drawCount = count; }
-        public void Dispose() { }
+        public void Dispose() => Drawn.Drop(ref drawer);
 
         public BufferGeometry ApplyMatrix4(Matrix4 m)
         {

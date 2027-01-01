@@ -78,6 +78,7 @@ public static partial class Program
         if (Environment.GetEnvironmentVariable("FILMS") != null) (menu.Rolls, menu.Rolling) = (true, Rolling);
         hosts.SetProperty("menu", menu);
         hosts.SetProperty("hud", display);
+        Native(hosts, js);
         // As `--native-hud` does it (HudUnity.Native).
         js.AddHostObject("nativeHud", new Action(() =>
         {
@@ -109,7 +110,7 @@ public static partial class Program
         {
             shown = menu.Turn(true) ?? shown;
             // Without a page on the screen Unity's display is what there is to see (HudUnity.cs).
-            if (!(bool)((dynamic)js.Global.GetProperty("game")).shows()) shown = display.Turn(true) ?? shown;
+            if (!(doors != null ? PaidLeave.Front.PageWindow.Painted : (bool)((dynamic)js.Global.GetProperty("game")).shows())) shown = display.Turn(true) ?? shown;
             using var bmp = SKImage.FromPixelCopy(new SKImageInfo(shown.Wide, shown.High, SKColorType.Rgba8888, SKAlphaType.Premul), shown.Dots, shown.Wide * 4);
             using var both = Behind(bmp);
             using var png = both.Encode(SKEncodedImageFormat.Png, 100);
@@ -122,6 +123,7 @@ public static partial class Program
         var due = (int)Math.Min(4800, (now - heard) * 48000);
         heard = now;
         if (due > 0) sound.Mixer.Fill(new float[due * 2], 2);
+        if (doors != null) NativeTurn(now);
         if (menu.Picked() is { } text) ((dynamic)js.Global.GetProperty("game")).picked(text);
         foreach (var (id, r) in rolls.ToList())
             if (r.plays && !r.told)

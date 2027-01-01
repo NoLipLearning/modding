@@ -1,0 +1,507 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using PaidLeave;
+using PaidLeave.Core;
+using PaidLeave.Front;
+using PaidLeave.Talk;
+using Json = PaidLeave.Front.Json;
+using Sim = PaidLeave.Sim;
+using S = PaidLeave.GameSound;
+
+/// The whole game as Unity starts it with `--csharp` (Core/App.cs), from the title screen through a call to its review, its video and a shift.
+/// Only the screen, the microphone, the line to the server and the encoder are stand-ins. whole.mjs makes what it needs.
+static partial class Program
+{
+    sealed class DeafMic : IMicrophone
+    {
+        public string State => "none";
+        public int Rate => 48000;
+        public void Open() { }
+        public void Close() { }
+        public int Read(float[] to) => 0;
+    }
+    /// The web page that the last link went to.
+    static string browsed = "";
+    /// A film with nothing in it.
+    sealed class NoFilm : PaidLeave.FilmFile
+    {
+        public override void Begin() => File.WriteAllBytes(Path, new byte[4000]);
+        public override void Picture(byte[] bgra, double at) { }
+        public override void Sound(float[] pairs, int n, double at) { }
+        public override void Finish() { }
+        public override void Dispose() { }
+    }
+    sealed class Talker : IAppTalk
+    {
+        public MicSound Sound { get; } = new MicSound(new DeafMic());
+        public VoiceStore Voices { get; } = new VoiceStore();
+        readonly Timers timers = new Timers(() => 0, () => 0);
+        public Mic MakeMic(MicDeps deps)
+        {
+            deps.timers = timers;
+            (deps.getItem, deps.setItem) = (_ => null, (_, _) => { });
+            return new Mic(deps, new Capture(Sound));
+        }
+        public VoiceCommands MakeVoice(Action<Heard> heard) => new VoiceCommands(heard, () => null, timers);
+        public void Begin() { }
+    }
+
+    /// `made`: page.json, fonts and room for the saves. `content`: the repository's.
+    static int Whole(string content, string made, string site)
+    {
+        // Unity fills fixed tables much earlier than .NET does. So all of them at once, with nothing said but how the lines are read.
+        PaidLeave.Sim.Content.Read = path => File.ReadAllText(Path.Combine(content, path));
+        foreach (var t in new[] { typeof(App).Assembly, typeof(PaidLeave.Sim.Content).Assembly }.Distinct().SelectMany(a => a.GetTypes()).Where(t => !t.ContainsGenericParameters))
+            try { System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(t.TypeHandle); }
+            catch (Exception e) { Want(false, $"the fixed tables of {t.Name}: {e.InnerException?.Message}"); }
+        foreach (var f in Directory.GetFiles(made + "/fonts", "*.ttf"))
+        {
+            var n = Path.GetFileNameWithoutExtension(f);
+            var cut = n.LastIndexOf('-');
+            Letters.Add(n[..cut] switch { "barlow-condensed" => "Barlow Condensed", "barlow" => "Barlow", _ => "IBM Plex Mono" }, int.Parse(n[(cut + 1)..]), File.ReadAllBytes(f));
+        }
+        using var store = new Store(made + "/saves");
+        Kept.Use(store);
+        void Wrong(Exception e) { faults++; if (faults < 12) Console.WriteLine("WRONG " + e); }
+        Clock.Fault = Wrong;
+        // What was asked for and is not there. The recordings are not read here: one that exists is a second and a half of a tone.
+        var missing = new SortedSet<string>();
+        byte[] Missed(string f) { lock (missing) missing.Add(f); return null; }
+        var sheet = new MenuSheet(_ => { }, () => "") { File = f => File.Exists(Path.Combine(site, f)) ? File.ReadAllBytes(Path.Combine(site, f)) : Missed("picture " + f), Downloads = made };
+        Pen.Wide = sheet.Wide;
+        Pen.Forget();
+        var to = new PageSheet(sheet);
+        (Doc.Host, Painting.Host) = (to, to);
+        Doc.Open(Json.Parse(File.ReadAllText(made + "/page.json")));
+        PageWindow.Open();
+        PageWindow.Size(1280, 720);
+
+        var flecks = new Flecks();
+        var effects = new EffectsLent(flecks, new Billows(flecks));
+        var card = new SoundCard(made, 48000, null);
+        if (File.Exists(made + "/recordings.txt"))
+        {
+            var there = File.ReadAllLines(made + "/recordings.txt").ToHashSet();
+            var tone = Enumerable.Range(0, 36000).Select(i => (float)(0.3 * Math.Sin(i * 0.03))).ToArray();
+            card.Shelf.Open = f =>
+            {
+                var bare = f.StartsWith("voice/") ? f[6..] : f;
+                if (there.Contains(bare[..bare.LastIndexOf('.')])) return (new[] { tone }, 24000);
+                Missed("recording " + f);
+                return null;
+            };
+        }
+        int drawn = 0, display = 0;
+        double[] last = Array.Empty<double>();
+        // What the last drawing of the display came with.
+        var (words, orders, afresh) = ("", 0, false);
+        answers["screen.Render"] = a => { drawn++; ((PaidLeave.Three.Scene)a[0]).UpdateMatrixWorld(); effects.Drawn(); return null; };
+        answers["screen.Draw"] = a => { drawn++; ((IViews)a[0]).scene.UpdateMatrixWorld(); effects.Drawn(); return null; };
+        answers["room.Room"] = _ => Make<ICoopRoom>("coop");
+        answers["room.Voice"] = _ => Make<IRoomVoice>("voice");
+        answers["coop.Me"] = _ => -1;
+        answers["reports.Build"] = _ => "check 2027";
+        answers["reports.System"] = _ => "a check";
+        // A call of the player's own, and a file that is none.
+        Directory.CreateDirectory(made + "/calls");
+        var mine = Json.Parse(File.ReadAllText(content + "/incidents/traffic-stop.json"));
+        mine["id"] = "my-stop";
+        File.WriteAllText(made + "/calls/mine.json", mine.ToString());
+        File.WriteAllText(made + "/calls/broken.json", "{ no");
+        var real = (Environment.GetEnvironmentVariable("ALONE") ?? "") is { } part0 && (part0.StartsWith("modes") || part0 is "buttons" or "room");
+        answers["voice.Trouble"] = _ => "";
+        // A camera that writes down what it was asked and always has its film at once.
+        var films = new Queue<string>();
+        var film = 0;
+        string Film(object id) { var f = $"{made}/films/clip-{id}.mp4"; File.WriteAllBytes(f, new byte[4000]); films.Enqueue($"{{\"id\":{id},\"path\":\"{f}\",\"size\":4000,\"seconds\":6}}"); return f; }
+        // A link opens the browser.
+        Doc.Browse = web => { browsed = web; };
+        if (real)
+        {
+            PaidLeave.FilmFile.Other = () => new NoFilm();
+            answers["tapes.Can"] = answers["tapes.Room"] = _ => true;
+            answers["tapes.Start"] = answers["tapes.Reel"] = _ => ++film;
+            answers["tapes.Stop"] = a => Film(a[0]);
+            answers["tapes.End"] = a => (bool)a[1] ? Film(a[0]) : null;
+            answers["tapes.Take"] = _ => films.Count > 0 ? films.Dequeue() : null;
+        }
+        LanCheck.RealRoom ours = null;
+        var watch = Stopwatch.StartNew();
+        var app = new App(new AppParts
+        {
+            Content = content, Calls = made + "/calls", OpenCalls = () => { }, Effects = effects, Screen = Make<IAppScreen>("screen"), Sound = card, Store = store, Tapes = new Tapes(card.Mixer, made + "/films"),
+            VideoTapes = Make<PaidLeave.Replay.ITapes>("tapes"), Display = (o, w, fresh) => { display++; if (fresh) words = w; else words += w; (orders, afresh, last) = (o.Length, afresh || fresh, o); }, Keep = (p, n) => true,
+            Model = f => File.Exists(site + "/models/" + f) ? File.ReadAllBytes(site + "/models/" + f) : Directory.GetFiles(site + "/models", Path.GetFileName(f), SearchOption.AllDirectories).Select(File.ReadAllBytes).FirstOrDefault() ?? Missed("model " + f),
+            Talk = new Talker(), Room = a => real ? ours = new LanCheck.RealRoom(a, Make<IRoomVoice>("voice"), Wrong) : Make<IAppRoom>("room"), Reports = _ => Make<IReports>("reports"), Quit = () => { }, Wrong = Wrong,
+        });
+        Want(true, $"everything is made, in {watch.Elapsed.TotalSeconds:0.0} s");
+        Want(app.Files.Contents.Community?.Count == 2, $"the calls folder: {string.Join(", ", app.Files.Contents.Community?.Select(c => c.ToString().Length > 160 ? c.ToString()[..160] : c.ToString()) ?? Array.Empty<string>())}");
+
+        // How often the officer's own hands had hold of somebody, and any of them that is nowhere.
+        int cuffing = 0, hauling = 0;
+        IReadOnlyList<PaidLeave.People.HandPose> Seen(IReadOnlyList<PaidLeave.People.HandPose> all, ref int n)
+        {
+            if (all == null) return null;
+            n++;
+            foreach (var h in all)
+                if (!(Math.Abs(h.x) + Math.Abs(h.y) + Math.Abs(h.z) < 20) || h.q.Concat(h.fingers).Any(double.IsNaN)) Wrong(new Exception($"a hand at {h.x} {h.y} {h.z}"));
+            return all;
+        }
+        var (hands, haul) = (PaidLeave.People.Holds.hands, PaidLeave.People.Holds.haul);
+        PaidLeave.People.Holds.hands = (oi, cam) => Seen(hands(oi, cam), ref cuffing);
+        PaidLeave.People.Holds.haul = (oi, cam) => Seen(haul(oi, cam), ref hauling);
+
+        var clock = 0.0;
+        double worst = 0, sum = 0;
+        var loud = 0f;
+        var n2 = 0;
+        // The display under the page, for a picture of both.
+        Sheet Under()
+        {
+            var on = new Sheet(new Book()) { Width = 1280, Height = 720 };
+            if (app.Desk.Mode != "video" || Environment.GetEnvironmentVariable("SHOTS") == null) return on;
+            on.Book.Empty();
+            on.Book.List.AddRange(words.Split('\u0001'));
+            on.Orders.Clear();
+            on.Orders.AddRange(last);
+            return on;
+        }
+        void Turn(double seconds, Func<bool> until = null)
+        {
+            for (var i = 0; i < seconds * 30 && until?.Invoke() != true; i++)
+            {
+                clock += 1000 / 30.0;
+                Clock.Ring(clock);
+                var t = Stopwatch.StartNew();
+                try { app.Frame(1 / 30.0, clock); } catch (Exception e) { Wrong(e); }
+                PageWindow.Paint(clock / 1000, Under());
+                var ms = t.Elapsed.TotalMilliseconds;
+                (sum, n2, worst) = (sum + ms, n2 + 1, Math.Max(worst, ms));
+                var heard = new float[3200];
+                card.Mixer.Fill(heard, 2);
+                foreach (var v in heard) loud = Math.Max(loud, Math.Abs(v));
+            }
+        }
+        void Told(string what) { Console.WriteLine($"     {what}: {drawn} pictures of the street, {display} of the display, {sum / Math.Max(1, n2):0.0} ms each, worst {worst:0}, loudest {loud:0.00}"); Want(loud > 0.01 || what == "the title screen", "it is heard"); (drawn, display, sum, n2, worst, loud) = (0, 0, 0, 0, 0, 0); }
+        bool Shows(string id) => Doc.ById(id) is { } e && e.GetBoundingClientRect().W > 0;
+
+        Turn(3);
+        Want(app.Desk.Mode == "menu" && Shows("menu"), "the title screen is there");
+        Told("the title screen");
+        // ALONE=calls:0/4, buttons, modes, room: Sweep.cs.
+        var alone = Environment.GetEnvironmentVariable("ALONE") ?? "";
+        if (alone.StartsWith("calls:") || alone.StartsWith("modes") || alone is "buttons" or "room")
+        {
+            var kit = new Sweep.Kit { App = app, Made = made, Site = site, Content = content, Want = Want, Turn = Turn, Faults = () => faults, Missing = missing, Display = () => words, Browsed = () => browsed };
+            Sweep.Listen(kit);
+            if (alone == "buttons") Sweep.Buttons(kit);
+            else if (alone.StartsWith("modes")) Sweep.Modes(kit, alone.Length > 6 ? alone[6..] : "");
+            else if (alone == "room") Sweep.Room(kit, ours);
+            else
+            {
+                var part = alone[6..].Split('/');
+                if (part.Length == 2) Sweep.Calls(kit, int.Parse(part[0]), int.Parse(part[1]));
+                else Sweep.Calls(kit, 0, 1, alone[6..]);
+            }
+            Sweep.Done(kit);
+            return faults;
+        }
+        // ALONE=lan: hosting co-op on this computer, in real time (about a minute).
+        if (Environment.GetEnvironmentVariable("ALONE") == "lan")
+        {
+            LanCheck.Run(app.Files, Want);
+            Want(faults == 0, $"{faults} faults in all");
+            return faults;
+        }
+        // ALONE=memory: calls one after the other, twice round. What Unity is given to keep must not grow with them.
+        if (Environment.GetEnvironmentVariable("ALONE") == "memory")
+        {
+            var kept = new Counted();
+            answers["screen.Render"] = a => { kept.Draw((PaidLeave.Three.Scene)a[0], (PaidLeave.Three.PerspectiveCamera)a[1]); effects.Drawn(); return null; };
+            answers["screen.Draw"] = a => { kept.Draw(((IViews)a[0]).scene, ((IViews)a[0]).camera); effects.Drawn(); return null; };
+            var first = 0L;
+            for (var round = 0; round < 3; round++)
+            {
+                foreach (var call in new[] { "birch-produce", "bar-fight", "bank-heist" })
+                {
+                    app.Alone(call, 12);
+                    Turn(4);
+                    GC.Collect(); GC.WaitForPendingFinalizers();
+                    Turn(4);
+                    Console.WriteLine($"     {call}: {kept}; worst picture {worst:0} ms");
+                    worst = 0;
+                }
+                if (round == 0) first = kept.bytes;
+            }
+            Want(kept.let > 0 && kept.missing == 0, $"{kept.let} things let go of, {kept.missing} of them still wanted");
+            Want(kept.bytes < first * 1.15, $"after nine calls Unity keeps {kept.bytes / 1e6:0} MB, after three it was {first / 1e6:0}");
+            Want(faults == 0, $"{faults} faults in all");
+            return faults;
+        }
+        // ALONE=stops: a shift to its end, and every picture that holds the game up.
+        if (Environment.GetEnvironmentVariable("ALONE") == "stops")
+        {
+            var kept = new Counted();
+            var draw = new Stopwatch();
+            void Shown(PaidLeave.Three.Scene scene, PaidLeave.Three.PerspectiveCamera eye) { draw.Start(); kept.Draw(scene, eye); draw.Stop(); effects.Drawn(); }
+            answers["screen.Render"] = a => { Shown((PaidLeave.Three.Scene)a[0], (PaidLeave.Three.PerspectiveCamera)a[1]); return null; };
+            answers["screen.Draw"] = a => { Shown(((IViews)a[0]).scene, ((IViews)a[0]).camera); return null; };
+            var chaos = Sim.Chaos.ChaosBot(7);
+            // Somebody looks at the title screen for a few seconds, as anybody does.
+            for (var wait = Stopwatch.StartNew(); wait.Elapsed.TotalSeconds < 8;) { Turn(1 / 60.0); System.Threading.Thread.Sleep(8); }
+            var start = Stopwatch.StartNew();
+            app.Desk.StartShift(Json.Object(("seed", 4), ("driverMode", "random"), ("twists", "random"), ("ragdoll", "floppy"), ("length", 600), ("early", true)));
+            Console.WriteLine($"     starting: {start.Elapsed.TotalMilliseconds:0} ms");
+            app.Desk.Mode = "play";
+            app.Play.Input.Resume();
+            (string, double) At() => (app.Desk.Mode, app.Play.Shift?.t ?? 0);
+            void Look(int pictures)
+            {
+                for (var i = 0; i < pictures; i++)
+                {
+                    (worst, n2) = (0, 0);
+                    draw.Reset();
+                    var gcs = GC.CollectionCount(2);
+                    Turn(1 / 30.0);
+                    if (worst > 60) Console.WriteLine($"     {At()} picture {i}: {worst:0} ms, {draw.Elapsed.TotalMilliseconds:0} of it handing over, {GC.CollectionCount(2) - gcs} big tidyings; {app.Play.World?.incident.id} {app.Play.Shift?.call?.incident.id}");
+                }
+            }
+            Look(60 * 30);
+            app.Play.Autopilot = (shift, w) =>
+            {
+                var to = shift != null && shift.call == null ? shift.calls.Find(c => c.state == "enRoute") : null;
+                if (to == null) return chaos(w, 0);
+                (w.officer.seated, w.officer.pos) = (null, new Sim.Vec3(to.at));
+                return Sim.WorldRules.EmptyInput(w);
+            };
+            Console.WriteLine("     fast forward");
+            for (var i = 0; i < 2400 && app.Desk.Mode == "play"; i++) { app.Play.Advance(1); Look(3); }
+            Console.WriteLine("     its best moments");
+            Look(300);
+            app.Video.Videos.Exit();
+            Look(60);
+            return faults;
+        }
+        // ALONE=video, or video:bar-fight: the words of an incident video stay above its buttons, in windows of several sizes. Every size leaves
+        // a picture in SHOTS, when that names a folder.
+        if (alone.StartsWith("video"))
+        {
+            var call = alone.Length > 6 ? alone[6..] : "traffic-stop";
+            app.Alone(call, 12);
+            var bot2 = Sim.Chaos.ChaosBot(7);
+            app.Play.Autopilot = (_, w) => bot2(w, 0);
+            for (var i = 0; i < 300 && app.Desk.Mode == "play"; i++) { app.Play.Advance(1); Turn(0.1); }
+            Turn(1);
+            var shots = Environment.GetEnvironmentVariable("SHOTS");
+            Painter seen = null;
+            foreach (var (w, h) in new[] { (1280, 720), (1366, 768), (1920, 1080), (2560, 1080), (1280, 960), (3840, 2160) })
+            {
+                PageWindow.Size(w, h);
+                Turn(0.2);
+                Doc.QueryAll("button").First(e => e.GetBoundingClientRect().W > 0 && e.TextContent.Contains("watch", StringComparison.OrdinalIgnoreCase)).Click();
+                double least = 999, top = 0;
+                var (most, lines, phases) = (0, 0, new HashSet<string>());
+                for (var i = 0; i < 90 * 30 && app.Desk.Mode == "video"; i++)
+                {
+                    Turn(1 / 30.0);
+                    var phase = app.Video.Player.Phase;
+                    if (phase == "outro") break;
+                    if (phase == "intro") continue;
+                    top = app.Video.Page.Floor;
+                    var book = words.Split('\u0001');
+                    var font = "";
+                    var now = 0;
+                    for (var k = 0; k < last.Length; k += 2 + (int)last[k + 1])
+                    {
+                        if (last[k] == (int)Order.font) font = book[(int)last[k + 2]];
+                        // The captions and the radio's words are the only ones in these two.
+                        if (last[k] != (int)Order.fillText || !(font.StartsWith("500 22px") || font.StartsWith("500 24px"))) continue;
+                        now++;
+                        least = Math.Min(least, top - last[k + 4]);
+                    }
+                    lines += now;
+                    if (shots != null && now > 0 && (phases.Add(phase) || phase == "play" && now > most))
+                    {
+                        if (sheet.Turn(true) is { } p) seen = p;
+                        using var image = SkiaSharp.SKImage.FromPixelCopy(new SkiaSharp.SKImageInfo(seen.Wide, seen.High, SkiaSharp.SKColorType.Rgba8888, SkiaSharp.SKAlphaType.Premul), seen.Dots, seen.Wide * 4);
+                        using var png = image.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+                        File.WriteAllBytes($"{shots}/{call}-{w}x{h}-{phase}.png", png.ToArray());
+                    }
+                    if (phase == "play") most = Math.Max(most, now);
+                }
+                Want(lines > 0 && least > 5, $"{call} in {w}x{h}: {lines} lines of words, the lowest ends {least:0} above the buttons, which begin at {top:0}");
+                app.Video.Videos.Exit();
+                Turn(0.2);
+            }
+            Want(faults == 0, $"{faults} faults in all");
+            return faults;
+        }
+        // ALONE=horde: only that.
+        if (Environment.GetEnvironmentVariable("ALONE") == "horde")
+        {
+            app.Alone("horde", 12);
+            Turn(20);
+            Want(app.Play.World.horde != null, $"the horde is there, {app.Play.World.events.Count(e => e.type == "shot")} shots");
+            Told("the horde");
+            Want(faults == 0, $"{faults} faults in all");
+            return faults;
+        }
+        // ALONE=bar-fight: he goes in and up to them.
+        if (Environment.GetEnvironmentVariable("ALONE") == "bar-fight")
+        {
+            app.Alone("bar-fight", 12);
+            var near = 99.0;
+            Turn(30, () =>
+            {
+                var w = app.Play.World;
+                near = Math.Min(near, Math.Sqrt(Math.Pow(w.officer.pos.x - w.driver.pos.x, 2) + Math.Pow(w.officer.pos.z - w.driver.pos.z, 2)));
+                return near < 2.2;
+            });
+            Want(near < 2.2, $"the officer comes up to him in the bar: {near:0.0} m, {app.Play.World.t:0} s in");
+            Want(CamDay.Text == "2026-11-28", $"the camera's day is the story's: {CamDay.Text}");
+            Want(faults == 0, $"{faults} faults in all");
+            return faults;
+        }
+        // ALONE=traffic-stop: as a film in Unity starts it, past the start button.
+        if (Environment.GetEnvironmentVariable("ALONE") != null)
+        {
+            app.Alone(Environment.GetEnvironmentVariable("ALONE"), 12);
+            for (var i = 0; i < 20; i++)
+            {
+                Turn(1);
+                var w = app.Play.World;
+                double dx = w.officer.pos.x - w.driver.pos.x, dz = w.officer.pos.z - w.driver.pos.z, sin = Math.Sin(w.driver.yaw), cos = Math.Cos(w.driver.yaw);
+                Console.WriteLine($"     {w.t:0} s: the driver is {w.driver.state}; the officer is {dx * sin + dz * cos:0.00} m ahead of him and {dx * cos - dz * sin:0.00} m to his left, at {w.officer.pos.y:0.00}");
+            }
+            Told("a call by itself");
+            // Hands that take hold: a man cuffed, and (with a second officer there) one pulled out of a bar fight.
+            foreach (var call in new[] { "traffic-stop", "bar-fight" })
+            {
+                (cuffing, hauling) = (0, 0);
+                app.Desk.Start(Json.Object(("mission", call), ("seed", 12), ("driverMode", "random"), ("twists", "random"), ("ragdoll", "floppy")));
+                app.Desk.Mode = "play";
+                // Somebody beside him, or the fight is not pulled apart but broken up.
+                if (call == "bar-fight")
+                {
+                    var w = app.Play.World;
+                    w.officers.Add(new Sim.Officer(w.officer));
+                    w.officer.pos = new Sim.Vec3 { x = w.driver.pos.x + 1.7, y = w.driver.pos.y, z = w.driver.pos.z + 0.4 };
+                }
+                var most = 0.0;
+                app.Play.TestInput = i =>
+                {
+                    var w = app.Play.World;
+                    var him = w.driver;
+                    double dx = w.officer.pos.x - him.pos.x, dz = w.officer.pos.z - him.pos.z, far = Math.Sqrt(dx * dx + dz * dz);
+                    most = Math.Max(most, w.officer.cuffProg);
+                    (i.yaw, i.pitch) = (Math.Atan2(dx, dz), -0.4);
+                    i.move = new Sim.XZ { x = 0, z = far > 1.1 ? 1 : 0 };
+                    // Once he has him, at arm's length: tables and people are in the way of one who only walks straight.
+                    if (call == "bar-fight" && w.pull?.held?["driver"] != null) w.officer.pos = new Sim.Vec3 { x = him.pos.x + 1.05, y = him.pos.y, z = him.pos.z };
+                    if (call == "bar-fight") i.interact = w.tick % 20 == 0 && Sim.DriverPull.PullHere(w) != null;
+                    else
+                    {
+                        i.interact = far < 1.7 && him.state is "prone" or "kneeling";
+                        if (w.tick % 90 == 60) i.command = him.state == "in_car" ? "out" : "ground";
+                    }
+                };
+                Turn(75, () => cuffing + hauling > 60);
+                Console.WriteLine($"     {call}: hands on a man while cuffing him {cuffing} pictures ({most:0.00} done), while pulling him out of a fight {hauling}, {app.Play.World?.t:0} s in, he is {app.Play.World?.driver.state}");
+                Want(cuffing + hauling > 20, "the officer's hands take hold");
+            }
+            // The car is solid, whichever side he runs at it from.
+            app.Alone("traffic-stop", 12);
+            for (var side = 0; side < 12; side++)
+            {
+                var w = app.Play.World;
+                var (him, way) = (w.driver.pos, side * Math.PI / 6);
+                w.officer.pos = new Sim.Vec3 { x = him.x + Math.Sin(way) * 5, y = 0, z = him.z + Math.Cos(way) * 5 };
+                app.Play.TestInput = i => (i.yaw, i.move, i.sprint) = (way, new Sim.XZ { x = 0, z = 1 }, true);
+                // He slides along it and past: at no time is he in it or on it.
+                var bad = 0;
+                for (var i = 0; i < 60; i++)
+                {
+                    Turn(1 / 20.0);
+                    double x = w.officer.pos.x - him.x, z = w.officer.pos.z - him.z;
+                    if (w.officer.pos.y > 0.05 || x > -1.6 && x < 0.75 && z > -2.7 && z < 2.4) bad++;
+                }
+                Want(bad == 0, $"run at from {side * 30} degrees he stays out of the car ({bad} of 60 looks in it)");
+            }
+            Want(faults == 0, $"{faults} faults in all");
+            return faults;
+        }
+        Doc.ById("startBtn").Click();
+        Want(app.Desk.Mode == "play" && app.Play.World != null, $"the start button starts {app.Play.World?.incident.id}");
+        var bot = Sim.Chaos.ChaosBot(7);
+        app.Play.Input.Resume();
+        // Somebody at the keys: the play goes at its own pace, as it does for a player.
+        app.Play.TestInput = i => { var b = bot(app.Play.World, 0); (i.yaw, i.pitch, i.move, i.command, i.ask, i.weapon, i.fire, i.aim) = (b.yaw, b.pitch, b.move, b.command, b.ask, b.weapon, b.fire, b.aim); };
+        Turn(10);
+        Want(app.Play.World.t > 5, $"ten seconds of it: the call is at {app.Play.World.t:0.0} s");
+        Told("the call");
+        // To its end, as fast as it goes.
+        void Finish(double seconds)
+        {
+            app.Play.TestInput = null;
+            app.Play.Autopilot = (shift, w) =>
+            {
+                // The bot never finds its way across town: it is put down where dispatch sends it.
+                var to = shift != null && shift.call == null ? shift.calls.Find(c => c.state == "enRoute") : null;
+                if (to == null) return bot(w, 0);
+                (w.officer.seated, w.officer.pos) = (null, new Sim.Vec3(to.at));
+                return Sim.WorldRules.EmptyInput(w);
+            };
+            for (var i = 0; i < seconds && app.Desk.Mode == "play"; i++) { app.Play.Advance(1); Turn(0.1); }
+            app.Play.Autopilot = null;
+        }
+        Finish(900);
+        Want(app.Desk.Mode == "review", $"it ends in {app.Desk.Mode}");
+        Told("to its end");
+        Turn(1);
+        void Press(string what)
+        {
+            var b = Doc.QueryAll("button").FirstOrDefault(e => e.GetBoundingClientRect().W > 0 && e.TextContent.Contains(what, StringComparison.OrdinalIgnoreCase));
+            Want(b != null, $"a button \"{what}\"{(b == null ? ", among " + string.Join(" | ", Doc.QueryAll("button").Where(e => e.GetBoundingClientRect().W > 0).Select(e => e.TextContent.Trim())) : "")}");
+            b?.Click();
+        }
+        Press("watch");
+        Turn(3);
+        Want(orders > 0 && words.Contains("2026") | words.Contains("NOVEMBER", StringComparison.OrdinalIgnoreCase), $"its title card has words: {words.Replace('\u0001', ' ')[..Math.Min(160, words.Length)]}");
+        Turn(17);
+        Want(app.Desk.Mode == "video", $"its incident video plays ({app.Desk.Mode})");
+        Told("the video");
+        app.Video.Videos.Exit();
+        Turn(0.5);
+        Press("menu");
+        Turn(1);
+        Want(app.Desk.Mode == "menu", "back at the title screen");
+        Want(orders == 0, "nothing of the video is left on the display");
+        // A second call, and its own display comes up whole.
+        afresh = false;
+        app.Desk.Start(Json.Object(("mission", "bar-fight"), ("seed", 5), ("driverMode", "random"), ("twists", "random"), ("ragdoll", "floppy")));
+        app.Desk.Mode = "play";
+        app.Play.Input.Resume();
+        Turn(3);
+        Want(afresh && orders > 0 && app.Play.DisplayReads().Contains("2026-11-28"), $"a second call has its display, with its own day: {app.Play.DisplayReads().Split('\n').FirstOrDefault(x => x.Contains("2026"))}");
+        app.Desk.StartShift(Json.Object(("seed", 4), ("driverMode", "random"), ("twists", "random"), ("ragdoll", "floppy"), ("length", 600), ("early", true)));
+        app.Desk.Mode = "play";
+        app.Play.Input.Resume();
+        Turn(20);
+        Told("a shift");
+        Finish(2400);
+        // Its best moments play by themselves, and then comes the report.
+        Want(app.Desk.Mode == "video", $"its best moments play ({app.Desk.Mode})");
+        Turn(5);
+        app.Video.Videos.Exit();
+        Turn(0.5);
+        Want(app.Desk.Mode == "review", $"then its report ({app.Desk.Mode})");
+        Turn(1);
+        Told("to its end");
+        Want(faults == 0, $"{faults} faults in all");
+        app.Closing();
+        return faults;
+    }
+}

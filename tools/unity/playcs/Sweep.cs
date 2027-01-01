@@ -1,0 +1,518 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using PaidLeave;
+using PaidLeave.Core;
+using PaidLeave.Front;
+using PaidLeave.Online;
+using System.Diagnostics;
+using System.Threading;
+using Json = PaidLeave.Front.Json;
+using Sim = PaidLeave.Sim;
+
+/// Looks for faults in the whole game, not for differences with the old one. In front of whole.mjs:
+/// ALONE=calls:0/4    every fourth call and Real Call, from the first: played to its end by the chaos bot, its review read, its video watched to the end
+/// ALONE=calls:bar-fight   that one
+/// ALONE=buttons      every button, list and slider of every screen
+/// ALONE=modes        (or one of modes:keys, pause, rideBtn, spikeBtn, swarmBtn, shiftBtn, roam, horde) shifts of every kind, the horde to its end, pause, restart and quit, every key in a call, saves after a restart
+/// ALONE=room         co-op from the menus: this game hosts, a friend joins, drops out and comes back; a call with its review and video, a shift, the horde
+/// SEED=5             another run of the same
+static class Sweep
+{
+    public sealed class Kit
+    {
+        public App App;
+        public string Made, Site, Content;
+        public Action<bool, string> Want;
+        public Action<double, Func<bool>> Turn;
+        public Func<int> Faults;
+        /// What was asked for and is not there.
+        public SortedSet<string> Missing;
+        /// Errors that somebody caught without a word.
+        public SortedDictionary<string, int> Quiet = new();
+        /// The words the display was last drawn with.
+        public Func<string> Display, Browsed;
+    }
+
+    static double Seed => double.Parse(Environment.GetEnvironmentVariable("SEED") ?? "12");
+
+    public static void Listen(Kit k)
+    {
+        AppDomain.CurrentDomain.FirstChanceException += (_, e) =>
+        {
+            var where = e.Exception.StackTrace?.Split('\n').FirstOrDefault(l => l.Contains("PaidLeave"))?.Trim() ?? "";
+            var said = $"{e.Exception.GetType().Name}: {e.Exception.Message} {where}";
+            lock (k.Quiet) k.Quiet[said] = k.Quiet.GetValueOrDefault(said) + 1;
+        };
+    }
+
+    static readonly string[] Bad = { "undefined", "NaN", "[object", "System.", "PaidLeave.", "Infinity", "{0", "${" };
+    /// Words no player should ever read.
+    static string Nonsense(string text) => text == null ? null : Bad.FirstOrDefault(b => text.Contains(b, StringComparison.Ordinal)) ?? (text.Split(' ', '\n', '\u0001').Any(w => w is "null" or "null." or "null,") ? "null" : null);
+    static void Read(Kit k, string where, string text, HashSet<string> said)
+    {
+        if (Nonsense(text) is { } b && said.Add(where + b))
+        {
+            var at = text.IndexOf(b, StringComparison.Ordinal);
+            k.Want(false, $"{where}: \"{b}\" in the words: {text.Substring(Math.Max(0, at - 50), Math.Min(120, text.Length - Math.Max(0, at - 50))).Replace('\n', ' ').Replace('\u0001', '|')}");
+        }
+    }
+    static bool Odd(double v) => double.IsNaN(v) || double.IsInfinity(v);
+    static IEnumerable<El> Seen(string sel) => Doc.QueryAll(sel).Where(e => e.GetBoundingClientRect() is { W: > 0, H: > 0 });
+
+    /// Everybody who should be on the screen is, and is somewhere.
+    static void Look(Kit k, string call, HashSet<string> said)
+    {
+        var w = k.App.Play.World;
+        if (w == null) return;
+        var v = k.App.Views;
+        void Man(string who, Sim.Vec3 at, PaidLeave.People.IPerson p, bool gone)
+        {
+            if (gone || at == null) return;
+            if (Odd(at.x) || Odd(at.y) || Odd(at.z)) { if (said.Add(who + "nan")) k.Want(false, $"{call}: {who} is nowhere at {w.t:0} s"); return; }
+            if (at.y < -3 && said.Add(who + "low")) k.Want(false, $"{call}: {who} is under the ground ({at.y:0.0}) at {w.t:0} s");
+            if (p == null) { if (said.Add(who + "none")) k.Want(false, $"{call}: {who} has no body at {w.t:0} s"); return; }
+            var r = p.Bones.root;
+            if (!r.visible) { if (said.Add(who + "unseen")) Console.WriteLine($"     note {call}: {who} is not shown at {w.t:0} s"); return; }
+            var far = Math.Sqrt(Math.Pow(r.position.x - at.x, 2) + Math.Pow(r.position.z - at.z, 2));
+            if ((Odd(far) || far > 3) && said.Add(who + "far")) k.Want(false, $"{call}: the body of {who} is {far:0.0} m from where he is, at {w.t:0} s");
+            foreach (var n in r.matrixWorld.elements) if (Odd(n)) { if (said.Add(who + "odd")) k.Want(false, $"{call}: the body of {who} has a place that is no number"); break; }
+        }
+        Man("the suspect", w.driver.pos, v.driver, w.driver.state == "gone" || w.opts.patrol == true);
+        for (var i = 0; i < w.civilians.Count; i++) Man($"civilian {i} ({w.civilians[i].state})", w.civilians[i].pos, i < v.civilians.Count ? v.civilians[i] : null, w.civilians[i].state == "gone");
+        if (Odd(w.officer.pos.x) || Odd(w.officer.pos.y)) { if (said.Add("me")) k.Want(false, $"{call}: the officer is nowhere"); }
+        foreach (var n in v.camera.matrixWorld.elements) if (Odd(n)) { if (said.Add("cam")) k.Want(false, $"{call}: the camera is nowhere at {w.t:0} s"); break; }
+    }
+
+    static Json Call(string id, double seed) => Json.Object(("mission", id), ("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", "floppy"));
+
+    /// Watches what is on until the player would be back at the review.
+    static void Video(Kit k, string call, HashSet<string> said)
+    {
+        var p = k.App.Video.Player;
+        var t = 0.0;
+        var at = (-1.0, "");
+        var still = 0.0;
+        while (k.App.Desk.Mode == "video" && t < 400)
+        {
+            k.Turn(1, () => k.App.Desk.Mode != "video");
+            t++;
+            if (k.App.Desk.Mode != "video") break;
+            Read(k, call + ", the video", k.Display(), said);
+            still = at == (p.Time, p.Phase) ? still + 1 : 0;
+            at = (p.Time, p.Phase);
+            // The last card stays until somebody closes it.
+            if (p.Phase == "outro" && still > 12) break;
+            if (still > 40) break;
+        }
+        k.Want(p.Phase == "outro" || k.App.Desk.Mode != "video", $"{call}: the video comes to its end (after {t:0} s: {p.Phase} at {p.Time:0.0}, still for {still:0})");
+        if (k.App.Desk.Mode == "video") k.App.Video.Videos.Exit();
+        k.Turn(0.3, null);
+        k.Want(k.App.Desk.Mode == "review", $"{call}: after the video comes the review ({k.App.Desk.Mode})");
+    }
+
+    public static void Calls(Kit k, int from, int of, string only = null)
+    {
+        var all = k.App.Files.Book.Incidents.Select(i => i.id).Concat(k.App.Files.Book.Real.Select(i => i.id)).Distinct().Where(i => only == null || i == only).ToList();
+        Console.WriteLine($"{all.Count} calls");
+        for (var n = from; n < all.Count; n += of)
+        {
+            var id = all[n];
+            var said = new HashSet<string>();
+            var before = k.Faults();
+            try
+            {
+                k.App.Desk.Start(Call(id, Seed));
+                k.App.Desk.Mode = "play";
+                k.App.Play.Input.Resume();
+                var captions = new HashSet<string>();
+                // At a player's own pace first, then faster.
+                var w = k.App.Play.World;
+                for (var i = 0; i < 8 && k.App.Desk.Mode == "play"; i++)
+                {
+                    k.Turn(0.5, null);
+                    Look(k, id, said);
+                    Read(k, id + ", the display", k.App.Play.DisplayReads(), said);
+                }
+                k.Want(w.t > 2, $"{id} is on: {w.t:0.0} s");
+                var bot = Sim.Chaos.ChaosBot(Seed);
+                k.App.Play.TestInput = null;
+                k.App.Play.Autopilot = (_, x) => bot(x, 0);
+                var t = 0;
+                for (; t < 1500 && k.App.Desk.Mode == "play"; t++)
+                {
+                    k.App.Play.Advance(1);
+                    k.Turn(0.07, null);
+                    foreach (var (who, text) in k.App.Play.Captions()) { captions.Add(text); Read(k, id + ", a caption", who + " " + text, said); }
+                    if (t % 5 == 0) { Look(k, id, said); Read(k, id + ", the display", k.App.Play.DisplayReads(), said); }
+                }
+                k.App.Play.Autopilot = null;
+                k.Want(k.App.Desk.Mode == "review", $"{id}: comes to its end ({k.App.Desk.Mode}, {w.t:0} s, the suspect is {w.driver.state}, {captions.Count} lines)");
+                if (captions.Count == 0) k.Want(false, $"{id}: nobody said a word");
+                if (k.App.Desk.Mode != "review") { k.App.Menus.ToMenu(); continue; }
+                k.Turn(0.3, null);
+                var review = Doc.ById("review").TextContent;
+                k.Want(review.Length > 150, $"{id}: a review of {review.Length} letters");
+                Read(k, id + ", the review", review, said);
+                var b = Seen("#review button").FirstOrDefault(e => e.TextContent.Contains("watch", StringComparison.OrdinalIgnoreCase));
+                k.Want(b != null, $"{id}: the video can be watched");
+                b?.Click();
+                k.Turn(0.2, null);
+                if (b != null) Video(k, id, said);
+                k.App.Menus.ToMenu();
+                k.Turn(0.2, null);
+            }
+            catch (Exception e) { k.Want(false, $"{id}: {e}"); k.App.Play.Autopilot = null; k.App.Menus.ToMenu(); }
+            Console.WriteLine($"{(k.Faults() == before ? "GOOD" : "BAD ")} {id}");
+        }
+    }
+
+    // ---- Buttons ----
+
+    /// A real click of the mouse in the middle of it; false when something else lies over it.
+    static string lastHit = "";
+    static bool Hit(El e)
+    {
+        var r = e.GetBoundingClientRect();
+        double x = r.X + r.W / 2, y = r.Y + r.H / 2;
+        if (x < 0 || y < 0 || x > 1280 || y > 720) return false;
+        var got = false;
+        lastHit = "nothing";
+        void Heard(Happening h) => got = true;
+        void Any(Happening h) => lastHit = h.Target is El o ? Name(o) : "?";
+        e.AddEventListener("click", Heard);
+        Doc.Root.AddEventListener("click", Any);
+        PageWindow.Move(x, y);
+        PageWindow.Button(0, true);
+        PageWindow.Button(0, false);
+        e.RemoveEventListener("click", Heard);
+        Doc.Root.RemoveEventListener("click", Any);
+        return got;
+    }
+    static string Name(El e)
+    {
+        if (e.Id != "") return "#" + e.Id;
+        var t = string.Join(" ", e.TextContent.Split((char[])null, StringSplitOptions.RemoveEmptyEntries));
+        return $"{e.Tag}.{e.ClassName} '{(t.Length > 40 ? t[..40] : t)}'";
+    }
+    /// What the player sees, as words: for "did that do anything".
+    static string Page(Kit k) => k.App.Desk.Mode + k.App.Desk.Now.World + k.App.Desk.Now.Shift + string.Join("|", Doc.QueryAll("*").Where(e => e.GetBoundingClientRect().W > 0).Select(e => e.Id + e.ClassName + string.Join(",", e.Attributes.Select(a => a.name + a.value)) + (e.Children.Any() ? "" : e.TextContent) + (e.Tag is "input" or "select" or "textarea" ? e.Value + e.Checked : ""))) + k.App.Play.Input.Paused + k.Browsed();
+
+    public static void Buttons(Kit k)
+    {
+        var said = new HashSet<string>();
+        var luck = new Random((int)Seed);
+        var (tried, did, under) = (new SortedDictionary<string, int>(), new HashSet<string>(), new SortedDictionary<string, int>());
+        var over = new Dictionary<string, string>();
+        var trail = new Queue<string>();
+        var playing = 0;
+        for (var n = 0; n < 400; n++)
+        {
+            var mode = k.App.Desk.Mode;
+            // In a call for a while: then the pause, whose buttons are like any others.
+            if (mode == "play" && !k.App.Play.Input.Paused && ++playing % 3 == 0) PageWindow.Key("Escape", true);
+            if (mode == "video" && luck.Next(6) == 0) k.App.Video.Videos.Exit();
+            var all = Seen("button, select, input, summary, a, textarea").Where(e => !e.Disabled && e.Id != "quitBtn" && e.Id != "hostBtn" && e.Type != "file").ToList();
+            if (all.Count == 0) { k.Turn(0.3, null); continue; }
+            // What was pressed least comes first, or nobody ever gets to the far ends.
+            var e = all.OrderBy(x => tried.GetValueOrDefault(Name(x)) + luck.NextDouble() * 3).First();
+            var name = Name(e);
+            tried[name] = tried.GetValueOrDefault(name) + 1;
+            trail.Enqueue(name);
+            if (trail.Count > 6) trail.Dequeue();
+            var (before, bad) = (Page(k), k.Faults());
+            try
+            {
+                if (e.Tag == "select" && e.Options.Count > 0) { e.Value = e.Options[luck.Next(e.Options.Count)].Value; e.Tell("input"); e.Tell("change"); }
+                else if (e.Type == "range") { e.Value = Js.Str(Js.Num(e.Min) + luck.NextDouble() * (Js.Num(e.Max) - Js.Num(e.Min))); e.Tell("input"); e.Tell("change"); }
+                else if (e.Types) { e.Focus(); PageWindow.Type("Ab"); e.Tell("change"); }
+                else if (!Hit(e))
+                {
+                    var r = e.GetBoundingClientRect();
+                    if (r.X + r.W / 2 is >= 0 and <= 1280 && r.Y + r.H / 2 is >= 0 and <= 720) { under[name] = under.GetValueOrDefault(name) + 1; over[name] = lastHit; }
+                    if (e.IsConnected) e.Click();
+                }
+                Clock.Settle();
+                k.Turn(0.07, null);
+                if (Page(k) != before) did.Add(name);
+                k.Turn(k.App.Desk.Mode == "menu" ? 0.1 : 0.4, null);
+                Read(k, "the page", string.Join("\n", Seen("*").Where(x => !x.Children.Any()).Select(x => x.TextContent)), said);
+            }
+            catch (Exception x) { k.Want(false, $"{name}: {x}"); }
+            if (k.Faults() != bad) Console.WriteLine($"     after: {string.Join(" > ", trail)}");
+        }
+        Console.WriteLine($"{tried.Count} different things pressed, {tried.Values.Sum()} times");
+        foreach (var (name, times) in tried) if (!did.Contains(name)) Console.WriteLine($"DEAD {name}: pressed {times}x and nothing changed");
+        foreach (var (name, times) in under) Console.WriteLine($"UNDER {name}: {times}x a click did not get to it, but to {over[name]}");
+    }
+
+    // ---- Shifts, the horde, keys and saves ----
+
+    public static void Modes(Kit k, string only)
+    {
+        bool On(string part) => only == "" || only == part;
+        var said = new HashSet<string>();
+        var app = k.App;
+        string Mode() => app.Desk.Mode;
+        void Until(Func<bool> done, int most) { for (var i = 0; i < most && !done(); i++) { app.Play.Advance(1); k.Turn(0.07, null); if (i % 20 == 0) { Look(k, "a shift", said); Read(k, "the display", app.Play.DisplayReads(), said); } } }
+        void Bot(bool go)
+        {
+            var bot = Sim.Chaos.ChaosBot(Seed);
+            app.Play.TestInput = null;
+            app.Play.Autopilot = !go ? null : (shift, w) =>
+            {
+                var to = shift != null && shift.call == null ? shift.calls.Find(c => c.state == "enRoute") : null;
+                if (to == null)
+                {
+                    // The answer key with nothing to answer signs off in free roam.
+                    var keys = bot(w, 0);
+                    if (shift?.opts.freeRoam == true && !shift.calls.Exists(c => c.state == "offered")) keys.answer = false;
+                    return keys;
+                }
+                (w.officer.seated, w.officer.pos) = (null, new Sim.Vec3(to.at));
+                return Sim.WorldRules.EmptyInput(w);
+            };
+        }
+        void Press(string id)
+        {
+            var b = Doc.ById(id);
+            k.Want(b != null, $"there is a button {id}");
+            b?.Click();
+            Clock.Settle();
+            k.Turn(0.5, null);
+        }
+        void Leave()
+        {
+            Bot(false);
+            if (Mode() == "video") { app.Video.Videos.Exit(); k.Turn(0.3, null); }
+            if (Mode() == "play") { PageWindow.Key("Escape", true); k.Turn(0.2, null); k.Want(app.Desk.Now.Paused, "Escape pauses"); Press("pauseQuit"); Press("pauseYes"); }
+            else if (Mode() != "menu") app.Menus.ToMenu();
+            k.Turn(0.3, null);
+            k.Want(Mode() == "menu", $"back at the title screen ({Mode()})");
+        }
+        void End(string what, int most)
+        {
+            Bot(true);
+            Until(() => Mode() != "play", most);
+            Bot(false);
+            var s = app.Play.Shift;
+            k.Want(Mode() != "play", $"{what} comes to its end ({Mode()}, {s?.t:0} s)");
+            if (Mode() == "video") { k.Turn(4, null); app.Video.Videos.Exit(); k.Turn(0.3, null); }
+            if (Mode() == "review") { k.Turn(0.3, null); var text = Doc.ById("review").TextContent; Read(k, what + ", the report", text, said); k.Want(text.Length > 150, $"{what}: a report of {text.Length} letters"); }
+        }
+
+        if (On("keys"))
+        {
+            // Every key, in a call and in a car; then a pause, a restart and out.
+            Press("shiftBtn");
+            k.Want(Mode() == "play" && app.Desk.Now.Shift != 0, "a Patrol Shift starts");
+            k.Turn(1, null);
+            foreach (var round in new[] { "on patrol", "in a call" })
+            {
+                if (round == "in a call") { Leave(); app.Desk.Start(Call("bar-fight", Seed)); app.Desk.Mode = "play"; app.Play.Input.Resume(); k.Turn(1, null); }
+                var at = app.Play.World.officer.pos.x + app.Play.World.officer.pos.z;
+                PageWindow.Key("KeyW", true); k.Turn(1.5, null); PageWindow.Key("KeyW", false);
+                k.Want(Math.Abs(app.Play.World.officer.pos.x + app.Play.World.officer.pos.z - at) > 0.3, $"{round}: W walks");
+                foreach (var (action, _, code) in Keys.Actions.Concat(new[] { ("1", "", "Digit1"), ("2", "", "Digit2"), ("3", "", "Digit3"), ("4", "", "Digit4"), ("5", "", "Digit5"), ("6", "", "Digit6"), ("7", "", "Digit7"), ("8", "", "Digit8"), ("tab", "", "Tab"), ("space", "", "Space"), ("mute", "", "KeyM"), ("enter", "", "Enter"), ("F8", "", "F8") }))
+                {
+                    var bad = k.Faults();
+                    PageWindow.Key(code, true); k.Turn(0.15, null); PageWindow.Key(code, false); k.Turn(0.15, null);
+                    PageWindow.Key(code, true); k.Turn(0.8, null); PageWindow.Move(640, 360, 40, 25); k.Turn(0.1, null); PageWindow.Key(code, false); k.Turn(0.3, null);
+                    // (A shot ends the call soon enough, and a click may press a button of the review.)
+                    foreach (var b in Mode() == "play" ? new[] { 0, 1, 2 } : new int[0]) { PageWindow.Button(b, true); k.Turn(0.1, null); PageWindow.Button(b, false); k.Turn(0.1, null); }
+                    if (Mode() != "play")
+                    {
+                        Console.WriteLine($"     over after the key for {action} ({Mode()})");
+                        app.Menus.ToMenu(); k.Turn(0.3, null);
+                        app.Desk.Start(Call("traffic-stop", Seed)); app.Desk.Mode = "play"; app.Play.Input.Resume(); k.Turn(0.5, null);
+                    }
+                    Look(k, round, said);
+                    Read(k, round + ", the display", app.Play.DisplayReads(), said);
+                    if (k.Faults() != bad) Console.WriteLine($"     after the key for {action}");
+                    if (app.Desk.Now.Paused) { app.Play.Input.Resume(); k.Turn(0.2, null); }
+                }
+            }
+            k.Want(Mode() == "play", "still in the call after every key");
+            Leave();
+        }
+        if (On("pause"))
+        {
+            Press("startBtn");
+            k.Want(Mode() == "play", "the start button");
+            k.Turn(2, null);
+            var seed = app.Desk.Now.Seed;
+            PageWindow.Key("Escape", true); k.Turn(0.3, null);
+            var t = app.Desk.Now.T; k.Turn(1, null);
+            k.Want(app.Desk.Now.T == t, "time stands still in the pause");
+            Press("pauseSame"); Press("pauseYes");
+            k.Want(Mode() == "play" && app.Desk.Now.Seed == seed && !app.Desk.Now.Paused, $"the same again ({Mode()}, {app.Desk.Now.Seed} and {seed}, paused {app.Desk.Now.Paused})");
+            PageWindow.Key("Escape", true); k.Turn(0.3, null);
+            Press("pauseResume");
+            k.Want(!app.Desk.Now.Paused, "resume goes on");
+            Leave();
+
+        }
+        foreach (var (what, id, most) in new[] { ("the ride-along", "rideBtn", 1500), ("the Spike Strip", "spikeBtn", 900), ("the data center", "swarmBtn", 1500), ("a shift", "shiftBtn", 3000) })
+        {
+            if (!On(id)) continue;
+            Press(id);
+            k.Want(Mode() == "play", $"{what} starts");
+            k.Turn(3, null);
+            End(what, most);
+            Leave();
+        }
+        if (On("roam"))
+        {
+            Press("roamBtn");
+            k.Want(Mode() == "play", "free roam starts");
+            Bot(true); Until(() => Mode() != "play", 300); Bot(false);
+            k.Want(Mode() == "play" && app.Desk.Now.Shift != 0, $"free roam goes on ({Mode()}, {app.Play.Shift?.t:0} s, {(Mode() == "review" ? Doc.ById("review").TextContent[..260] : "")})");
+            Leave();
+        }
+        if (On("horde"))
+        {
+            app.Desk.Start(Json.Object(("mission", "bar-fight"), ("seed", Seed), ("driverMode", "comply"), ("twists", "random"), ("ragdoll", "floppy"), ("horde", true)));
+            app.Desk.Mode = "play"; app.Play.Input.Resume();
+            End("the horde", 900);
+            Leave();
+
+        }
+        // The daily, and what is kept of everything.
+        var daily = Seen("#dailyStrip button").FirstOrDefault() ?? Doc.ById("dailyStrip");
+        daily?.Click(); k.Turn(0.3, null);
+        var save = new SortedDictionary<string, string>();
+        k.Turn(1, null);
+        foreach (var f in Directory.GetFiles(k.Made + "/saves")) save[Path.GetFileName(f)] = $"{new FileInfo(f).Length}";
+        Console.WriteLine("     saved: " + string.Join(", ", save.Select(x => $"{x.Key} {x.Value}")));
+        k.Want(only != "" && only != "shiftBtn" || SaveData.Load().Count("shifts") > 0 && SaveData.Load().Count("calls") > 0, $"the career is on the disk: {SaveData.Load().Count("shifts")} shifts, {SaveData.Load().Count("calls")} calls, {SaveData.Load().Xp} XP");
+    }
+
+    // ---- Co-op ----
+
+    /// Everything as the host sees it, with real lines and so in real time.
+    public static void Room(Kit k, LanCheck.RealRoom ours)
+    {
+        var app = k.App;
+        var said = new HashSet<string>();
+        var watch = Stopwatch.StartNew();
+        LanCheck.Player friend = null;
+        bool Until(Func<bool> done, double seconds)
+        {
+            for (var end = watch.Elapsed.TotalSeconds + seconds; watch.Elapsed.TotalSeconds < end;)
+            {
+                var at = watch.Elapsed.TotalSeconds;
+                friend?.Turn(at);
+                k.Turn(0.034, null);
+                if (done()) return true;
+                var rest = 1 / 30.0 - (watch.Elapsed.TotalSeconds - at);
+                if (rest > 0) Thread.Sleep((int)(rest * 1000));
+            }
+            return false;
+        }
+        void Press(string id)
+        {
+            var b = Doc.ById(id);
+            k.Want(b != null && b.GetBoundingClientRect().W > 0 && !b.Disabled, $"the button {id} can be pressed ({b?.GetBoundingClientRect().W}, {b?.Disabled}, {b?.Hidden}, {b?.Closest("[hidden]")?.Id})");
+            b?.Click();
+            Clock.Settle();
+        }
+        // By the title screen's own buttons.
+        void ToCoop()
+        {
+            for (var i = 0; i < 4 && Seen("button").FirstOrDefault(e => e.ClassName.Contains("back")) is { } back; i++) { back.Click(); Until(() => false, 0.3); }
+            if (!Seen("[data-go='coop']").Any()) Press("playBtn");
+            Until(() => false, 0.3);
+            Seen("[data-go='coop']").FirstOrDefault()?.Click();
+        }
+        string Mode() => app.Desk.Mode;
+        int Off() => ours.Coop.Lag.Summary().Resyncs + friend.Coop.Lag.Summary().Resyncs;
+        string Errors() => string.Join(" | ", friend.Errors.Take(3));
+        string Says() => Doc.ById("coopStatus").TextContent;
+        bool Both() => ours.Coop.Status == CoopStatus.Playing && friend.Coop.Status == CoopStatus.Playing;
+
+        ToCoop();
+        Until(() => false, 0.5);
+        Press("lanHostBtn");
+        k.Want(Until(() => ours.Coop.Code.Length == 4, 6), $"a room: {ours.Coop.Code} ({Says()})");
+        Until(() => false, 0.5);
+        var code = Doc.ById("lobbyCode").TextContent;
+        var (room, host) = LanUi.ReadJoinCode(code);
+        k.Want(room == ours.Coop.Code && host != null, $"the code to pass on: {code}");
+        if (host == null) return;
+        friend = new LanCheck.Player(app.Files, LanUi.Ws(new LanUi.Host("127.0.0.1", host.Port)), 1.3);
+        friend.Coop.Join(room, "Ben");
+        k.Want(Until(() => ours.Coop.Players.Count == 2, 6), "a friend comes in");
+        Until(() => false, 0.5);
+        k.Want(Doc.ById("lobbyPlayers").TextContent.Contains("Ben"), "and is in the list");
+
+        Press("coopStart");
+        k.Want(Until(() => Both() && Mode() == "play", 10), $"the call starts for both ({Mode()}) {Errors()}");
+        var me = app.Play.World.officer.pos.x + app.Play.World.officer.pos.z;
+        PageWindow.Key("KeyW", true); Until(() => false, 1.5); PageWindow.Key("KeyW", false);
+        k.Want(Math.Abs(app.Play.World.officer.pos.x + app.Play.World.officer.pos.z - me) > 0.3, "W walks here too");
+        for (var i = 0; i < 5; i++) { Until(() => false, 2); Look(k, "co-op", said); Read(k, "the display in co-op", k.Display() + app.Play.DisplayReads(), said); }
+        k.Want(app.Play.World.officers.Count == 2, $"{app.Play.World.officers.Count} officers");
+        k.Want(Off() == 0 && Errors() == "", $"both games the same: {Off()} times not {Errors()}");
+        PageWindow.Key("Escape", true); Until(() => false, 0.5);
+        k.Want(app.Desk.Now.Paused && Seen("#pauseVoice").Any(), "the pause, with the friend's voice in it");
+        Read(k, "the pause in co-op", string.Join(" ", Seen("#pause *").Where(x => !x.Children.Any()).Select(x => x.TextContent)), said);
+        Press("pauseResume");
+        friend.Break();
+        k.Want(Until(() => friend.Coop.Status != CoopStatus.Playing, 5) && Until(Both, 12), $"the friend drops out and is back {Errors()}");
+
+        // To its end by the same bot, as far as the host's keys go.
+        var bot = Sim.Chaos.ChaosBot(Seed);
+        app.Play.Autopilot = (_, x) => bot(x, 0);
+        var over = Until(() => Mode() != "play", 30);
+        app.Play.Autopilot = null;
+        if (over)
+        {
+            k.Want(Mode() == "review", $"the review after the call ({Mode()})");
+            Until(() => false, 1);
+            Read(k, "the review in co-op", Doc.ById("review").TextContent, said);
+            var b = Seen("#review button").FirstOrDefault(e => e.TextContent.Contains("watch", StringComparison.OrdinalIgnoreCase));
+            k.Want(b != null, "the video can be watched together");
+            b?.Click();
+            Until(() => false, 4);
+            k.Want(Mode() == "video", $"the video runs ({Mode()})");
+            Read(k, "the video in co-op", k.Display(), said);
+            app.Video.Videos.Exit();
+            Until(() => false, 0.5);
+        }
+        else
+        {
+            Console.WriteLine("     the call was not over in time; the host leaves it");
+            PageWindow.Key("Escape", true); Until(() => false, 0.4);
+            Press("pauseQuit"); Press("pauseYes");
+            Until(() => Mode() == "menu", 5);
+        }
+        k.Want(Off() == 0 && Errors() == "", $"still the same: {Off()} times not {Errors()}");
+        foreach (var (what, id) in new[] { ("a shift together", "coopShift"), ("free roam together", "coopRoam") })
+        {
+            if (!Seen("#" + id).Any()) { ToCoop(); Until(() => false, 0.5); }
+            Press(id);
+            k.Want(Until(() => Both() && Mode() == "play" && friend.Coop.Shift != null, 15), $"{what} ({Mode()}, {ours.Coop.Status}, {friend.Coop.Status}) {Errors()} {Says()}");
+            Until(() => false, 6);
+            Look(k, what, said);
+            k.Want(Off() == 0 && Errors() == "", $"{what}: {Off()} times not the same {Errors()}");
+            PageWindow.Key("Escape", true); Until(() => false, 0.4);
+            Press("pauseQuit"); Press("pauseYes");
+            k.Want(Until(() => Mode() == "menu" && friend.Coop.Status != CoopStatus.Playing, 6), $"the host ends it for both ({Mode()}, {friend.Coop.Status})");
+            Until(() => false, 0.5);
+        }
+        // Here the friend hosts nothing: he leaves, and then so do we.
+        friend.Coop.Leave();
+        k.Want(Until(() => ours.Coop.Players.Count == 1, 5), "the friend leaves");
+        if (!Seen("#leaveBtn").Any()) { ToCoop(); Until(() => false, 0.5); }
+        Press("leaveBtn");
+        k.Want(Until(() => Seen("#lanHostBtn").Any(), 5), $"and the room is closed ({Says()})");
+    }
+
+    public static void Done(Kit k)
+    {
+        foreach (var m in k.Missing) Console.WriteLine("MISSING " + m);
+        lock (k.Quiet) foreach (var (what, n) in k.Quiet) Console.WriteLine($"QUIET {n}x {what}");
+        k.Want(k.Faults() == 0, $"{k.Faults()} faults in all");
+    }
+}

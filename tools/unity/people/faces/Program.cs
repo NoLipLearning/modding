@@ -474,7 +474,6 @@ public static class Program
 
     public static int Main(string[] a)
     {
-        FaceKit.TornFace = (g, slots) => heads.First(h => h.geometry == g).torn;
         using var js = new V8ScriptEngine();
         js.AddHostObject("host", new Host());
         js.Execute("globalThis.hosts = {}");

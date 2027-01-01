@@ -23,7 +23,7 @@ namespace PaidLeave.People
         const int Run = 96 * 3;
         /// The boxes round the runs of a shape; forgotten together with it.
         sealed class Runs { public BufferAttribute at; public PaidLeave.Three.Index index; public int version, corners; public double[] boxes; }
-        static readonly ConditionalWeakTable<BufferGeometry, Runs> known = new ConditionalWeakTable<BufferGeometry, Runs>();
+        static readonly Beside<BufferGeometry, Runs> known = new Beside<BufferGeometry, Runs>();
 
         /// Everything met between `from` and `far` metres along `dir` (one long), nearest first. Shapes with several paints are left out.
         public static List<RayHit> Cast(IReadOnlyList<Mesh> meshes, Vector3 from, Vector3 dir, double far)
@@ -56,7 +56,6 @@ namespace PaidLeave.People
             if (known.TryGetValue(g, out var r))
             {
                 if (r.at == p && r.index == g.index && r.version == p.version && r.corners == (g.index?.count ?? p.count)) return r;
-                known.Remove(g);
             }
             var n = g.index?.count ?? p.count;
             r = new Runs { at = p, index = g.index, version = p.version, corners = n, boxes = new double[(n + Run - 1) / Run * 6] };
@@ -73,7 +72,7 @@ namespace PaidLeave.People
                 var b = k * 6;
                 (r.boxes[b], r.boxes[b + 1], r.boxes[b + 2], r.boxes[b + 3], r.boxes[b + 4], r.boxes[b + 5]) = (x0, y0, z0, x1, y1, z1);
             }
-            known.Add(g, r);
+            known.Set(g, r);
             return r;
         }
 

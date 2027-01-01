@@ -13,6 +13,6 @@
   <ItemGroup>
     <!-- Built on its own first, as Unity does: newer .NET has methods of the same name that count otherwise. -->
     <ProjectReference Include="rules/Rules.csproj" />
-    <Compile Include="$(CheckDir)/Check.cs" />
+    <Compile Include="$(CheckDir)/Check.cs;$(CheckDir)/../../../packages/unity/Assets/Scripts/Core/NextLines.cs" />
   </ItemGroup>
 </Project>

@@ -27,12 +27,20 @@ namespace PaidLeave
         public Light moon;
         public Shader paint;
 
+        /// --csharp: the whole game without the script engine. Then nothing else here is made.
+        Core.AppUnity whole;
         V8ScriptEngine js;
         Stage stage;
         StoreUnity store;
         NetUnity net;
         VoiceUnity friends;
         MenusUnity menus;
+        /// --native-menus: the page and the menus in C#, in place of `menus`.
+        PageUnity page;
+        ScriptDoors doors;
+        DisplayUnder under;
+        /// --menu-walk: somebody goes through the menus alone, to check them.
+        MenuWalkUnity walk;
         HudUnity hud;
         Side side;
         Limp limp;
@@ -76,6 +84,12 @@ namespace PaidLeave
             string Arg(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
             if (args.Contains("--check")) { Check(Arg("--check-out")); return; }
             if (Arg("--hear") is { } spoken) { Hear(spoken); return; }
+            if (args.Contains("--csharp"))
+            {
+                filming = Arg("--film") != null;
+                whole = Core.AppUnity.Start(this);
+                return;
+            }
             (proof, speed, profile) = (Arg("--proof"), Arg("--speed"), Arg("--profile"));
             // Optional test report. CreateNew prevents overwriting another run.
             visualAudit = Arg("--visual-audit");
@@ -93,10 +107,16 @@ namespace PaidLeave
             js = Rules.Engine();
             stage = new Stage(js, paint) { moon = moon };
             // A film starts from an empty save, and leaves the player's own alone.
-            store = new StoreUnity(js, alone ? Path.Combine(Application.temporaryCachePath, "film " + Guid.NewGuid()) : null);
+            // So does somebody who walks through the menus alone; that one has played before.
+            var walking = alone ? null : Arg("--menu-walk");
+            string saves = null;
+            store = new StoreUnity(js, alone ? Path.Combine(Application.temporaryCachePath, "film " + Guid.NewGuid()) : walking != null ? saves = Arg("--walk-again") ?? MenuWalkUnity.Saves() : null);
             net = new NetUnity(js, alone);
-            menus = new MenusUnity(js, alone ? Path.Combine(Application.temporaryCachePath, "downloads") : null);
+            // Off until Eric has seen it: the menus in C#. Never in a film or a speed test; the old switch always wins.
+            var native = args.Contains("--native-menus") && !args.Contains("--old-menus") && !alone;
+            if (!native) menus = new MenusUnity(js, alone ? Path.Combine(Application.temporaryCachePath, "downloads") : null);
             hud = new HudUnity(js);
+            if (native) NativeMenus(args.Contains("--native-hud") && !args.Contains("--old-hud"));
             side = new Side(Rules.Text("side.js"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("side", side);
             // --old-sculpt: people's shapes, clothes and wounds made by the TypeScript, to compare.
@@ -117,7 +137,7 @@ namespace PaidLeave
             if (!args.Contains("--old-vehicles")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("vehicles", new VehicleHost());
             if (!args.Contains("--old-ground")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("ground", new GroundEffects());
             // --old-hands: the cuffing as the browser draws it, to compare.
-            if (!args.Contains("--old-hands")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("grip", grip = new GripHost { Pulls = args.Contains("--new-pull") });
+            if (!args.Contains("--old-hands")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("grip", grip = new GripHost { Pulls = !args.Contains("--old-pull") });
             if (!args.Contains("--old-stride")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("stride", new Stride());
             // --old-walk: people shoved, hit and limping as the browser draws them, to compare; --old-run: only their running.
             if (!args.Contains("--old-walk")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("balance", balance = new BalanceHost(!args.Contains("--old-run")));
@@ -143,13 +163,14 @@ namespace PaidLeave
             if (doorsPass != null) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("doors", doorsPass);
             // Off until it does all that faceActing.ts does: glances with the whites showing, wind-ups and nods are missing.
             if (args.Contains("--native-faces")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("faceMotion", new FaceHost());
-            if (args.Contains("--native-hud") && !args.Contains("--old-hud")) hud.Native(js, menus.Page);
+            if (!native && args.Contains("--native-hud") && !args.Contains("--old-hud")) hud.Native(js, menus.Page);
             if (args.Contains("--native-town") && !args.Contains("--old-town")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("town", town = new TownHost(stage));
             ear = new Listener(alone ? new MicHum(double.Parse(Arg("--hum") ?? "440")) : new MicUnity(), Path.Combine(Rules.Files, "listener"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("mic", ear);
             if (!args.Contains("--old-microFX")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("microFX", new SmallEffects());
             if (!args.Contains("--old-cameras")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("replayCamera", new ReplayHost());
-            sound = SoundUnity.On(eye.gameObject, js, filming);
+            sound = SoundUnity.On(eye.gameObject, filming);
+            ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("sound", sound.Card);
             // The sounds in C#: all of them, or only the town's own noises. The old switch always wins.
             var everySound = args.Contains("--native-sound") && !args.Contains("--old-sound");
             NativeSound nativeSound = null;
@@ -160,7 +181,7 @@ namespace PaidLeave
                 ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("audio", nativeSound);
             }
             // Nobody listens to a check, and it may run at night.
-            if (alone) AudioListener.volume = 0;
+            if (alone || walking != null) AudioListener.volume = 0;
             var tapes = Eye.Tapes = new Tapes(sound.Mixer, Path.Combine(Application.temporaryCachePath, "films"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("tapes", tapes);
             // --old-reports: bug reports, their film and the numbers as the browser's own code has them, to compare.
@@ -172,6 +193,12 @@ namespace PaidLeave
             js.Execute("game.js", Rules.Text("game.js"));
             stage.Begin();
             Door.InvokeMethod("begin");
+            doors?.Open(Application.Quit);
+            if (walking != null)
+            {
+                walk = new MenuWalkUnity(js, native, walking, saves, Arg("--walk-career"));
+                StartCoroutine(walk.Go());
+            }
             Debug.Log($"READY in {from.Elapsed.TotalSeconds:0.0} s");
 
             if (filming)
@@ -215,6 +242,19 @@ namespace PaidLeave
             }
             else Door.InvokeMethod("film", Arg("--call") ?? "traffic-stop", seed);
             Debug.Log($"OPENED in {from.Elapsed.TotalSeconds:0.0} s");
+        }
+
+        /// Before game.js: the page, the same saves as ever for the menus (now only they write them), and their doors to the script.
+        void NativeMenus(bool display)
+        {
+            Front.Kept.Use(store.Store);
+            page = new PageUnity { Now = () => clock };
+            under = hud.UnderPage(js, display);
+            page.Below = under.Below;
+            doors = new ScriptDoors(text => (string)Door.InvokeMethod("menus", text), (what, a, b, c) => (bool)Door.InvokeMethod("hand", what, a, b, c));
+            var hosts = (ScriptObject)js.Global.GetProperty("hosts");
+            hosts.SetProperty("menu", new MenuHelp(page.Page));
+            hosts.SetProperty("menus", doors);
         }
 
         BusyProfile busy;
@@ -262,12 +302,15 @@ namespace PaidLeave
 
         void Update()
         {
+            whole?.Picture(Time.deltaTime);
             if (stage == null) return;
             var dt = Time.deltaTime;
             clock += dt;
             pictures++;
+            var all = walk != null ? Stopwatch.StartNew() : null;
             if (story) Tell();
             if (actor != null) Act();
+            else if (page != null) page.Input();
             else if (!filming) menus.Input();
             else menus.Fit();
             var from = Stopwatch.StartNew();
@@ -283,9 +326,15 @@ namespace PaidLeave
             // --profile=<file>: where the game's own code spends its time, for Chrome's or VS Code's profile viewer.
             if (profile != null && pictures == 60) js.BeginCpuProfile("play", V8CpuProfileFlags.EnableSampleCollection);
             if (speed != null && pictures > 60) { draws.Add((float)from.Elapsed.TotalMilliseconds); frames.Add(Time.unscaledDeltaTime); }
-            menus.Show(filming);
+            if (page != null)
+            {
+                page.Show();
+                if (!page.Open) under.Show();
+            }
+            else menus.Show(filming);
             if (bare) Shader.SetGlobalTexture("_HudSheet", Texture2D.blackTexture);
-            else if (!menus.Open) hud.Show(filming);
+            else if (!(page != null ? page.Open : menus.Open)) hud.Show(filming);
+            if (all != null) walk.Picture(all.Elapsed.TotalMilliseconds);
             // Now it is drawn as it is after this tick; one picture later the next shot may be going off.
             if (compareTicks != null)
             {
@@ -425,6 +474,7 @@ namespace PaidLeave
         // Unity's WebRTC package takes itself down between this and OnDestroy.
         void OnApplicationQuit()
         {
+            whole?.Quit();
             friends?.Dispose();
             if (stage == null) return;
             // What a browser does when its page closes: the seat in a co-op game is kept, and the last numbers go out.
@@ -433,6 +483,7 @@ namespace PaidLeave
 
         void OnDestroy()
         {
+            whole?.Dispose();
             if (busy != null) SampleBusy(true);
             Eye.Shut();
             ear?.Dispose();
@@ -441,10 +492,13 @@ namespace PaidLeave
             flecks?.Dispose();
             water?.Dispose();
             menus?.Dispose();
+            page?.Dispose();
             hud?.Dispose();
             friends?.Dispose();
             net?.Dispose();
             store?.Dispose();
+            // Only now the save is on the disk and free for the next one.
+            walk?.StartAgain();
             stage?.Dispose();
             js?.Dispose();
         }

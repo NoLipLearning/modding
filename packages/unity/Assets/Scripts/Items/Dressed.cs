@@ -173,7 +173,7 @@ namespace PaidLeave.Items
             // The holes go with them.
             var (from, to) = (old.meshes.FindAll(Cloths.IsCloth), wear.meshes.FindAll(Cloths.IsCloth));
             for (var i = 0; i < Math.Min(from.Count, to.Count); i++)
-                if (HolesIn(from[i]) is ClothHoles h) Open(to[i]).CopyFrom(h);
+                LooseCloth.CopyHoles(from[i], to[i]);
         }
 
         /// Shows or hides the clothes together with the body.
@@ -237,71 +237,17 @@ namespace PaidLeave.Items
             }
         }
 
-        /// The holes in a piece of loose cloth, for its paint: `userData["holes"]`. Null: whole.
-        public static ClothHoles HolesIn(Object3D m) => m.userData.TryGetValue("holes", out var h) ? (ClothHoles)h : null;
-        static ClothHoles Open(Object3D m)
-        {
-            var h = HolesIn(m);
-            if (h == null) m.userData["holes"] = h = new ClothHoles();
-            return h;
-        }
-
         /// A round goes through the loose cloth (a robe's skirt, an apron, a hat): a hole `rin` metres wide going in and `rout` going out.
         public void Pierce(Vector3 at, Vector3 dir, double rin, double rout)
         {
             var way = dir.Clone().Normalize();
-            var from = at.Clone().AddScaledVector(way, -0.4);
-            foreach (var m in wear.meshes)
-            {
-                if (!Cloths.IsCloth(m) || m.userData.ContainsKey("trim")) continue;
-                var hits = Through(m, from, way, 1.2);
-                if (hits.Count == 0) continue;
-                var (far, spots) = (hits.ConvertAll(h => h.far).ToArray(), hits.ConvertAll(h => h.at).ToArray());
-                Open(m).Pierce(far, spots, rin, rout);
-                if (m.userData.TryGetValue("trims", out var trims))
-                    foreach (var t in (List<Mesh>)trims) Open(t).Pierce(far, spots, rin, rout);
-            }
-        }
-
-        /// Where a shot goes through a piece of cloth, nearest first, in the cloth as it was made (`rest`: before it was laid over the knees).
-        static List<(double far, ShotPoint at)> Through(Mesh m, Vector3 from, Vector3 way, double most)
-        {
-            m.UpdateWorldMatrix(true, false);
-            var back = m.matrixWorld.Clone().Invert();
-            Vector3 o = from.Clone().ApplyMatrix4(back), d = from.Clone().Add(way).ApplyMatrix4(back).Sub(o);
-            var g = m.geometry;
-            var (place, rest) = (g.attributes["position"], g.GetAttribute("rest") ?? g.attributes["position"]);
-            var found = new List<(double far, ShotPoint at)>();
-            Vector3 a = new Vector3(), b = new Vector3(), c = new Vector3(), q = new Vector3(), s = new Vector3(), n = new Vector3();
-            int count = g.index?.count ?? place.count;
-            for (var i = 0; i + 2 < count; i += 3)
-            {
-                int ia = i, ib = i + 1, ic = i + 2;
-                if (g.index != null) (ia, ib, ic) = ((int)g.index.array[i], (int)g.index.array[i + 1], (int)g.index.array[i + 2]);
-                a.FromBufferAttribute(place, ia);
-                b.FromBufferAttribute(place, ib).Sub(a);
-                c.FromBufferAttribute(place, ic).Sub(a);
-                // Its length along `d` is metres: `d` is one metre of the world.
-                n.CrossVectors(d, c);
-                double det = b.Dot(n);
-                if (det == 0) continue;
-                s.Copy(o).Sub(a);
-                double u = s.Dot(n) / det;
-                if (u < 0 || u > 1) continue;
-                q.CrossVectors(s, b);
-                double v = d.Dot(q) / det, k = c.Dot(q) / det;
-                if (v < 0 || u + v > 1 || k < 0 || k > most) continue;
-                q.Set(0, 0, 0).AddScaledVector(a.FromBufferAttribute(rest, ia), 1 - u - v).AddScaledVector(a.FromBufferAttribute(rest, ib), u).AddScaledVector(a.FromBufferAttribute(rest, ic), v);
-                found.Add((k, new ShotPoint(q.x * m.scale.x, q.y * m.scale.y, q.z * m.scale.z)));
-            }
-            found.Sort((x, y) => x.far.CompareTo(y.far));
-            return found;
+            foreach (var m in wear.meshes) if (Cloths.IsCloth(m)) LooseCloth.Pierce(m, at, way, rin, rout);
         }
 
         /// Whole again: holes shut, what was shot off back, hat and glasses on.
         public void Heal()
         {
-            foreach (var m in wear.meshes) m.userData.Remove("holes");
+            foreach (var m in wear.meshes) LooseCloth.Mend(m);
             foreach (var (m, size) in Pairs()) m.scale.Copy(size);
             torn.Clear();
             foreach (var l in wear.loose)

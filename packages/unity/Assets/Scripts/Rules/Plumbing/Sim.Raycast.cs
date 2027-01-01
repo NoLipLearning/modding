@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 
 namespace PaidLeave.Sim
 {
-    public sealed partial class RayHit : ICopy, IBodyHitOrRayHitOrRayHit2, IDripTag, IBodyHitOrRayHit, IShape20
+    public sealed partial class RayHit : ICopy, IBodyHitOrRayHitOrRayHit2, IDripTag, IBodyHitOrRayHit, IShape19
     {
         public RayHit() { }
         public RayHit(RayHit o)
@@ -45,10 +45,10 @@ namespace PaidLeave.Sim
         Vec3 IBodyHitOrRayHit.p { get => p; set => p = value; }
         Vec3 IBodyHitOrRayHit.n { get => n; set => n = value; }
         double IBodyHitOrRayHit.dist { get => dist; set => dist = value; }
-        double? IShape20.part { get => part; set => part = value.Value; }
+        double? IShape19.part { get => part; set => part = value.Value; }
     }
 
-    public sealed partial class RayHit2 : ICopy, IBodyHitOrRayHitOrRayHit2, IDripTag, IShape20
+    public sealed partial class RayHit2 : ICopy, IBodyHitOrRayHitOrRayHit2, IDripTag, IShape19
     {
         public RayHit2() { }
         public RayHit2(RayHit2 o)
@@ -69,7 +69,7 @@ namespace PaidLeave.Sim
         Vec3 IBodyHitOrRayHitOrRayHit2.n { get => n; set => n = value; }
         double IBodyHitOrRayHitOrRayHit2.dist { get => dist; set => dist = value; }
         double? IDripTag.si { get => default; set => Js.NoField("RayHit2", "si"); }
-        double? IShape20.part { get => default; set => Js.NoField("RayHit2", "part"); }
+        double? IShape19.part { get => default; set => Js.NoField("RayHit2", "part"); }
     }
 
     public sealed partial class RayBoxResult : ICopy

@@ -17,7 +17,14 @@ namespace PaidLeave.Replay
     using VoiceTone = PaidLeave.GameSound.VoiceTone;
 
     /// Puts the street on the screen as the camera of `views` sees it, through the bodycam's glass (`renderer.render` of the old game).
-    public interface IVideoScreen { void Draw(IViews views, PostParams post, double dt); }
+    public interface IVideoScreen
+    {
+        /// A film is being made: no picture may be half painted.
+        bool Filming { set; }
+        void Draw(IViews views, PostParams post, double dt);
+        /// Makes a face unreadable in the picture just drawn; null: nobody's, as in every new picture.
+        void Blur(OverlayState.FaceSquares face);
+    }
 
     /// The people, the street and the tools of the incident video: what `VideoPlayer` decides, done to the very `IViews` the live game
     /// plays on (the picture half of client/src/video/player.ts).
@@ -237,11 +244,18 @@ namespace PaidLeave.Replay
             Look();
             street?.Settle();
             views.BeforeDraw(views.camera);
+            screen.Filming = page.Making != 0;
             screen.Draw(views, post, dt);
             page.Drawn();
         }
 
-        public bool Overlay(OverlayState s) => PaidLeave.Replay.Overlay.DrawVideoOverlay(page.Screen.Pen, s);
+        public bool Overlay(OverlayState s)
+        {
+            if (!s.clip) s.floor = page.Floor;
+            var drawn = PaidLeave.Replay.Overlay.DrawVideoOverlay(page.Screen.Pen, s);
+            screen.Blur(s.face);
+            return drawn;
+        }
         public void TitleCard(ClipCardInfo c, double p) => ClipCards.DrawClipTitle(page.Screen.Pen, c, p);
         public void EndCard(ClipEndInfo c, double p) => ClipCards.DrawClipEnd(page.Screen.Pen, c, p);
         public void ReelCard(ReelCardInfo c, double p, double total) => ClipCards.DrawReelCard(page.Screen.Pen, c, p, total);

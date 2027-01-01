@@ -63,11 +63,12 @@ namespace PaidLeave
         protected override bool Finished => false;
     }
 
-    /// The end of a wire in the mix.
-    public sealed class Line : Part
+    /// The end of a wire in the mix. Not called Line: everything in a `PaidLeave.…` namespace would then see this one before the drawing's own
+    /// `Three.Line`, and `o is Line` is silently never true (a taser's wires were drawn as triangles).
+    public sealed class WireEnd : Part
     {
         public Wire Wire;
-        public Line(Mixer mixer) : base(mixer) { }
+        public WireEnd(Mixer mixer) : base(mixer) { }
         protected override void Turn() => Silent = Wire == null || !Wire.Read(L);
     }
 }

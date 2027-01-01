@@ -16,7 +16,7 @@ import { apart, bodies, strewn } from './limp';
 import { springs } from './cars';
 import { vehicles } from './vehicles';
 import { flecks } from './flecks';
-import { hands, ring, screen } from './web';
+import { hands, held as holds, ring, screen } from './web';
 import { answers } from './line';
 import './ui/body';
 import { lipsDone, ORDERS, useWorkers } from './page';
@@ -42,6 +42,7 @@ import type { PostParams } from '../../client/src/render/bodycamPass';
 import { createVisualAudit } from '../../client/src/render/visualAudit';
 import { createApp } from '../../client/src/app';
 import { bindQuit } from '../../client/src/desktop';
+import { createHalf, type MenusHost } from './front/half';
 
 const g = globalThis as unknown as Record<string, unknown>;
 /** Is the co-op server up? A line to it tells the same as its own health page. Everything else is a file. */
@@ -73,7 +74,17 @@ const get = (what: unknown) =>
     : files(what);
 
 let seen = true;
-let app: ReturnType<typeof createApp>;
+/** What is used of the game here, whichever half runs it. */
+type App = Pick<ReturnType<typeof createApp>, 'views' | 'settings' | 'frame'> & {
+  host: {
+    world: ReturnType<typeof createApp>['host']['world'];
+    start(o: object): void;
+    testInput: Partial<PlayerInput> | null;
+  };
+};
+let app: App;
+/** The game without its menus, which are C# then (`--native-menus`). Null: app.ts with its own page, as ever. */
+let half: ReturnType<typeof createHalf> | null = null;
 let pressed: PlayerInput | null = null;
 let log: PlayerInput[] = [];
 let told = 0;
@@ -86,7 +97,9 @@ const door = {
     flecks();
     display.unless(clip.busy);
     vehicles();
-    app = createApp(screen as unknown as HTMLCanvasElement);
+    const menus = (g.hosts as { menus?: MenusHost } | undefined)?.menus;
+    if (menus) half = createHalf(screen as unknown as HTMLCanvasElement, menus);
+    app = (half ?? createApp(screen as unknown as HTMLCanvasElement)) as unknown as App;
     bodies(() => app.host.world());
     springs(() => app.host.world());
     hold(() => app.host.world());
@@ -94,10 +107,24 @@ const door = {
     tug(() => app.host.world());
     haul(() => app.host.world());
     startFaces(() => app.views.people());
-    bindQuit(document.getElementById('quitBtn'));
+    if (!half) bindQuit(document.getElementById('quitBtn'));
     sound.begin(app.settings);
   },
   picked,
+  /** The menus in C# ask for something (front/half.ts `menus`). */
+  menus: (text: string): string => half!.menus(text),
+  /** What the player did that was not for the page in C#. True: the game holds the mouse now. */
+  hand(
+    what: 'key' | 'button' | 'move' | 'scroll' | 'away' | 'loose',
+    a?: unknown,
+    b?: unknown,
+    c?: unknown,
+  ): boolean {
+    (hands[what] as (...all: unknown[]) => void)(a, b, c);
+    return holds();
+  },
+  /** For the check of the menus in C#: the time one picture's text takes to make, in milliseconds. */
+  cost: (times: number): number => half!.cost(times),
   leave: hands.leave,
   /** From whoever plays the films: `playing`, `ended` or `error`. */
   roll,
@@ -123,6 +150,8 @@ const door = {
     const w = app.host.world();
     // What went into every tick of a film, to play the same call again by the rules alone.
     if (pressed && w) for (let t = tick ?? 0; t < w.tick; t++) log.push(pressed);
+    // The page is C#'s, and that puts the display under it by itself.
+    if (half) return hud.hand();
     paintPage(now, screen);
     tellFilms();
     // With the page on the screen the display is painted along with it.
