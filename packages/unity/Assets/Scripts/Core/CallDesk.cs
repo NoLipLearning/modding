@@ -83,6 +83,7 @@ namespace PaidLeave.Core
                 seed = o["seed"].Number, driverMode = Text(o, "driverMode"), twists = Twists(o["twists"]), ragdoll = files.Ragdoll(Text(o, "ragdoll")),
                 equipment = files.Equipment, horde = Flag(o, "horde"), bigJump = Flag(o, "bigJump"), site = Text(o, "site"), k9 = Flag(o, "k9"), boom = Number(o, "boom"), handsOn = true,
                 temper = Text(o, "temper"), personality = Text(o, "personality"), record = Text(o, "record"),
+                mobs = o["mobs"].Yes() ? Sim.Json.Read<List<Sim.MobPlan>>(o["mobs"].ToString()) : null,
                 storyVars = Text(o, "reason") is { } reason ? new Sim.Table<string> { ["reason"] = reason } : null,
             });
             // The call's site may add its own cars and lamps to the map.

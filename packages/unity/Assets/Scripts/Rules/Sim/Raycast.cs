@@ -431,14 +431,14 @@ namespace PaidLeave.Sim
         /// The ray stays so far from a body that no part of it can be met: nobody reaches out five metres, big ones neither. Seen from above,
         /// so that a fall or a floor doesn't matter. Most people at a call are ruled out by it before their body is worked out at all.
         /// </summary>
-        static bool GoesPast(Vec3 p, Vec3 origin, Vec3 rd, double far)
+        static bool GoesPast(Vec3 p, Vec3 origin, Vec3 rd, double far, double reach = 5)
         {
             if (p == null) return false;
             double x = p.x - origin.x, z = p.z - origin.z, flat = rd.x * rd.x + rd.z * rd.z;
             var t = flat > 1e-12 ? Math.Min(far, Math.Max(0, (x * rd.x + z * rd.z) / flat)) : 0;
             x -= rd.x * t;
             z -= rd.z * t;
-            return x * x + z * z > 25;
+            return x * x + z * z > reach * reach;
         }
 
         /// <summary>Where a ray meets one body no further off than `far`, or null. `skip` leaves out what is no longer there.</summary>
@@ -538,7 +538,8 @@ namespace PaidLeave.Sim
             {
                 if (c.state == "gone") continue;
                 var limp = Bodies.BodyOf(world, c.id);
-                if (limp == null && GoesPast(c.pos, origin, rd, best?.dist ?? maxDist)) continue;
+                // In a crowd (Mobs.cs) that leaves too many: standing up, an ordinary body ends well within two metres.
+                if (limp == null && GoesPast(c.pos, origin, rd, best?.dist ?? maxDist, c.mob != null && !big ? 2 : 5)) continue;
                 var skel = limp ?? SkeletonRules.ForwardKinematics(c.pose, c.pos, c.yaw);
                 var h = MeetBody(skel, big, origin, rd, best?.dist ?? maxDist);
                 if (h != null)

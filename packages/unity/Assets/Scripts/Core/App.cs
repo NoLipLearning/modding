@@ -447,12 +447,23 @@ namespace PaidLeave.Core
             Sounds.Wake();
             // The horde is not a call of its own, but something that happens in the bar.
             var horde = call == "horde";
+            // "crowd:60": that many people before the bar (Rules/Sim/Mobs.cs).
+            var crowd = call.StartsWith("crowd:") ? int.Parse(call.Split(':')[1]) : -1;
+            var beside = call.EndsWith(":side");
+            if (crowd >= 0) call = "bar-fight";
             var what = Json.Object(("mission", horde ? "bar-fight" : call), ("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll));
             if (horde) (what["horde"], what["driverMode"]) = (true, "comply");
+            if (crowd >= 0) what["driverMode"] = "comply";
+            if (crowd > 0) what["mobs"] = CrowdFilm.Plans(crowd);
             Desk.Start(what);
             Desk.Mode = "play";
             untidy = true;
             Sounds.Scene("world");
+            if (crowd >= 0)
+            {
+                CrowdFilm.Begin(Play, beside);
+                return;
+            }
             if (horde)
             {
                 // Against a crowd, somebody who runs about and shoots.

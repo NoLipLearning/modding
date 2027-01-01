@@ -482,6 +482,9 @@ namespace PaidLeave.Views
             hand.quaternion.Copy(OFF_HAND.qFrom).Slerp(OFF_HAND.qTo, reach);
         }
 
+        /// A camera beside it all: no hands of his own in front of it. Call after everything else.
+        public void NoHands() { foreach (var h in jointed) h.group.visible = false; }
+
         static int Side(string side) => side == "L" ? 0 : 1;
 
         /// The big hook, `u` seconds after its wind-up started (negative = none); `side`: "L" or "R". Call after `Set`. Returns a camera roll.

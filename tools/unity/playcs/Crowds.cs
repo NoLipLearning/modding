@@ -35,6 +35,7 @@ static partial class Program
 
     static int Crowds(PaidLeave.Replay.CallBook book, string only)
     {
+        if (only == "where") { foreach (var seed in new[] { 7.0, 12 }) { var o = Crowd(book, 0, seed).officer; Console.WriteLine($"{o.pos.x:0.0} {o.pos.y:0.0} {o.pos.z:0.0} yaw {o.yaw:0.00}"); } return 0; }
         var bad = 0;
         void Check(bool ok, string what) { if (!ok) bad++; Console.WriteLine($"{(ok ? "ok  " : "BAD ")} {what}"); }
 
@@ -42,17 +43,20 @@ static partial class Program
             foreach (var n in new[] { 0, 0, 20, 40, 60, 100 })
             {
                 var w = Crowd(book, n);
-                var times = new List<double>();
+                var (times, sweeps) = (new List<double>(), new List<double>());
                 var made = GC.GetAllocatedBytesForCurrentThread();
                 for (var k = 0; k < 900; k++)
                 {
+                    var swept = GC.CollectionCount(0);
                     var t = Stopwatch.StartNew();
                     WorldRules.Step(w, CrowdInput(w, quiet));
+                    // The memory being swept is .NET's own affair, and counted apart.
+                    if (GC.CollectionCount(0) != swept) { sweeps.Add(t.Elapsed.TotalMilliseconds); continue; }
                     times.Add(t.Elapsed.TotalMilliseconds);
                 }
                 made = GC.GetAllocatedBytesForCurrentThread() - made;
                 var late = times.Skip(100).OrderBy(x => x).ToList();
-                Console.WriteLine($"{(quiet ? "quiet" : "shots")} {n,3} asked, {w.civilians.Count(c => c.mob != null),3} there: a step {late.Average():0.00} ms, slowest 1 in 100 {late[late.Count * 99 / 100]:0.00}, new memory {made / 900 / 1024} KB a step; down {w.civilians.Count(c => c.state == "down")}, trips {w.mobs?.trips}, shots {w.events.Count(e => e.type == "shot")}");
+                Console.WriteLine($"{(quiet ? "quiet" : "shots")} {n,3} asked, {w.civilians.Count(c => c.mob != null),3} there: a step {late.Average():0.00} ms, slowest 1 in 100 {late[late.Count * 99 / 100]:0.00}, slowest {late[^1]:0.0}, swept {sweeps.Count} times up to {sweeps.DefaultIfEmpty().Max():0} ms, new memory {made / 900 / 1024} KB a step; down {w.civilians.Count(c => c.state == "down")}, trips {w.mobs?.trips}, shots {w.events.Count(e => e.type == "shot")}");
             }
         if (only == "cost") return 0;
 

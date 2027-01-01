@@ -196,6 +196,8 @@ namespace PaidLeave.Core
         public bool Frozen;
         /// Tests and films: changes what the keys say, for as long as it is set.
         public Action<PlayerInput> TestInput;
+        /// Films: a camera beside it all, where it stands and looks and how wide (degrees), in place of the officer's own. Nothing of the display is drawn.
+        public Func<TypesFrame, (Vec3 at, Vec3 look, double fov)> Outside;
         /// Tests and films: what each officer on a call does this step, instead of the keyboard: changes an input that asks for nothing.
         public Action<World, int, PlayerInput> CrewInput;
         /// Tests: a bot plays instead of the keyboard (the first-hour run); time then moves only by `Advance`.
@@ -269,6 +271,7 @@ namespace PaidLeave.Core
             wetAt = -99;
             stepPhase = 0;
             TestInput = null;
+            Outside = null;
             CrewInput = null;
             ClearPicture();
             loop.Reset();
