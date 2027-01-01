@@ -25,7 +25,7 @@ namespace PaidLeave
             [Key.LeftBracket] = "BracketLeft", [Key.RightBracket] = "BracketRight", [Key.Equals] = "Equal",
             [Key.NumpadPlus] = "NumpadAdd", [Key.NumpadMinus] = "NumpadSubtract", [Key.NumpadPeriod] = "NumpadDecimal",
         };
-        static string Name(Key k) =>
+        internal static string Name(Key k) =>
             Names.TryGetValue(k, out var name) ? name : k >= Key.A && k <= Key.Z ? "Key" + k : k.ToString();
 
         /// What the browser game's desktop app gives it (packages/client/src/desktop.ts): with this there is a Quit button.
@@ -63,6 +63,8 @@ namespace PaidLeave
             Application.focusChanged += Focus;
         }
 
+        /// The sheet the page is painted on: a call's display goes under it.
+        internal MenuSheet Page => sheet;
         ScriptObject Door => (ScriptObject)js.Global.GetProperty("game");
         /// False while a film fills the screen: the 3D behind it need not be drawn then.
         public bool Scene => (bool)Door.InvokeMethod("scene");

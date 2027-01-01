@@ -1,4 +1,4 @@
-/* global localStorage, structuredClone */
+/* global structuredClone, localStorage */
 /** Settings, keys, saves of every version (whole and broken ones), and what a call, a shift and a Daily Shift add to a career. */
 import { dice, old } from '../old.mjs';
 
@@ -71,7 +71,19 @@ export async function ask() {
   for (let i = 0; i < 400; i++) {
     at += d.next() * 2e7;
     const date = daily.utcDate(at);
-    const kind = d.pick(['run', 'run', 'shift', 'shift', 'daily', 'begin', 'stamp', 'secret', 'tutorial', 'dev', 'reset']);
+    const kind = d.pick([
+      'run',
+      'run',
+      'shift',
+      'shift',
+      'daily',
+      'begin',
+      'stamp',
+      'secret',
+      'tutorial',
+      'dev',
+      'reset',
+    ]);
     const step = { kind, at };
     if (kind === 'run') {
       Object.assign(step, { run: run(at), review: yes(0.8) ? review() : undefined, time: yes(0.5) });
@@ -92,7 +104,8 @@ export async function ask() {
       Object.assign(step, { id: d.pick(['case-1', 'case-2']), stamp: { grade: d.pick(GRADES), score: d.int(100), endings: some(['a', 'b'], 2), plays: d.int(5) } }); // prettier-ignore
       save = saves.withCaseStamp(save, step.id, step.stamp);
     } else if (kind === 'secret') save = saves.withSecret(save, (step.id = d.pick(['duck', 'gnome', 'pie'])));
-    else if (kind === 'tutorial') save = saves.withTutorial(save, (step.id = d.pick(['rideAlong', 'hint.talk'])), (step.value = d.pick([true, 1, 2]))); // prettier-ignore
+    else if (kind === 'tutorial')
+      save = saves.withTutorial(save, (step.id = d.pick(['rideAlong', 'hint.talk'])), (step.value = d.pick([true, 1, 2]))); // prettier-ignore
     else if (kind === 'dev') save = saves.withDevCases(save, (step.value = yes(0.5)));
     else if (yes(0.15)) save = saves.emptySave();
     else step.kind = 'none';
@@ -100,13 +113,30 @@ export async function ask() {
     career_.push(S(save), saves.careerText(save, 'traffic-stop'), saves.isFirstShift(save), saves.rideAlongDone(save), saves.hintUses(save, 'talk'), saves.caseStamp(save, 'case-1') ?? null, saves.casesUnlockedByDev(save), saves.dailyVsBest(save, date), saves.foundSecrets(save)); // prettier-ignore
   }
   // ---- Saves as they may lie on a disk ----
-  const good = [V1, { ...save, version: 2 }, save, { ...save, history: Array.from({ length: 30 }, (_, i) => run(T0 - i)) }];
+  const good = [
+    V1,
+    { ...save, version: 2 },
+    save,
+    { ...save, history: Array.from({ length: 30 }, (_, i) => run(T0 - i)) },
+  ];
   const texts = ['', 'null', '{', '[]', '3', '{"version":4}', '{"version":"3"}', '{"version":3}', '{"version":2}', '{"version":1}', ...good.map(S)]; // prettier-ignore
   for (let i = 0; i < 1500; i++) texts.push(S(harm(d.pick(good))));
   for (let i = 0; i < 20; i++) texts.push(S(save).slice(0, d.int(S(save).length)));
   // ---- Settings ----
   const mine = { ...settings.DEFAULT_SETTINGS, keys: { talk: 'KeyP', nobody: 'KeyI', 5: 'KeyO' }, mutators: ['rain', 'donut'], textScale: 1.25, name: 'Eric' }; // prettier-ignore
-  const set = ['', 'null', '0', '""', '"a"', '[]', '{}', '{', S(mine), '{"textScale":1.5}', '{"textScale":1.5,"textAuto":true}'];
+  const set = [
+    '',
+    'null',
+    '0',
+    '""',
+    '"a"',
+    '[]',
+    '{}',
+    '{',
+    S(mine),
+    '{"textScale":1.5}',
+    '{"textScale":1.5,"textAuto":true}',
+  ];
   for (let i = 0; i < 1500; i++) set.push(S(harm(mine)));
   const asSet = (t) => {
     localStorage.setItem('ci-settings-v1', t);
@@ -126,6 +156,8 @@ export async function ask() {
   });
   const days = Array.from({ length: 500 }, (_, i) => daily.utcDate(T0 + i * 86400000));
   const rows = Array.from({ length: 60 }, () => days.filter(() => yes(0.75)).slice(0, 40));
+  // Days there never were: some roll over, and the others are none.
+  rows.push(['2026-13-01'], ['2026-02-32'], ['2026-00-10'], ['2026-02-28', '2026-02-30'], ['2026-02-29', '2026-02-30', '2026-02-31'], ['0000-01-01', '0000-01-02'], ['1899-12-31', '1900-01-01'], ['9999-12-30', '9999-12-31']); // prettier-ignore
   const stored = {};
   for (const n of ['ci-save-v1', 'ci-save-v2', 'ci-save-v3']) {
     localStorage.setItem(n, S(good[Number(n.at(-1)) - 1]));
@@ -142,7 +174,11 @@ export async function ask() {
       labels: CODES.map(keys.keyLabel),
       actions: keys.ACTIONS,
       daily: days.map((x) => [mods.dailySeed(x), mods.dailyMods(x), mods.modNames(mods.dailyMods(x)), daily.daysAgo(x, 1), daily.shareLine(x, mods.dailyMods(x), some(['A'], x.charCodeAt(9) - 48 + 1), 84.5, x.endsWith('1'))]), // prettier-ignore
-      streaks: rows.map((r) => [daily.currentStreak(r, days[39]), daily.bestStreak(r), daily.gradeText(r.map(() => 'B'))]),
+      streaks: rows.map((r) => [
+        daily.currentStreak(r, days[39]),
+        daily.bestStreak(r),
+        daily.gradeText(r.map(() => 'B')),
+      ]),
       mods: mods.MODIFIERS,
       ranks: career.RANKS,
       progress: [0, 79.5, 80, 1399, 6499, 6500, 1e6].map(career.xpProgress),

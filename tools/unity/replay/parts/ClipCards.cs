@@ -14,7 +14,7 @@ class clipCards : IPart
             page.Pen.Font = "20px x";
             return input["cuts"]!.Select(c => Vertical.WrapLines(page.Pen, (string)c["text"]!, (double)c["width"]!, (int)c["max"]!)).ToList();
         }
-        FromHud.TextScale = (double)input["size"]!;
+        Scale.SetTextScale((double)input["size"]!);
         var (info, total) = (input["info"]!, (double)input["total"]!);
         Action<double> draw = kind switch
         {

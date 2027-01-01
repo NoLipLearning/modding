@@ -10,15 +10,16 @@ static class Told
         Order.fillStyle, Order.strokeStyle, Order.lineCap, Order.lineJoin, Order.shadowColor, Order.globalCompositeOperation, Order.font, Order.textAlign,
         Order.textBaseline, Order.filter, Order.fillText, Order.strokeText,
     };
-    public static Json Drawing(Sheet sheet)
+    public static Json Drawing(Sheet sheet) => Drawing(sheet.Orders, sheet.Book.List);
+    public static Json Drawing(IReadOnlyList<double> o, IReadOnlyList<string> words)
     {
-        var (o, all) = (sheet.Orders, Json.List());
+        var all = Json.List();
         for (var i = 0; i < o.Count;)
         {
             var (name, n) = ((Order)(int)o[i], (int)o[i + 1]);
-            var a = o.GetRange(i + 2, n).Select(v => (Json)v).ToList();
+            var a = Enumerable.Range(i + 2, n).Select(k => (Json)o[k]).ToList();
             i += 2 + n;
-            Json Word(Json v) => sheet.Book.List[(int)v.Number];
+            Json Word(Json v) => words[(int)v.Number];
             if ((name == Order.fillStyle || name == Order.strokeStyle) && a[0].Number < 0)
                 for (var k = 2 - (int)a[0].Number; k < n; k += 2) a[k] = Word(a[k]);
             else if (Words.Contains(name)) a[0] = Word(a[0]);

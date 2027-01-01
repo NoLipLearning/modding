@@ -25,6 +25,11 @@ namespace PaidLeave
         /// Thrown out of balance he reels from one side to the other for this long (s), this far (m), this fast (rad/s).
         const float Reels = 1.5f, Wide = 0.2f, Sway = 8.4f;
 
+        /// Somebody running has this pace at least (m/s), and all of the rest of this from there.
+        const float Runs = 2.0f, Flat = 1.6f;
+        /// So much of the speed he loses or turns away from carries him on past the rules' spot, and never faster than this (m/s).
+        const float Carry = 0.85f, Slides = 2.4f;
+
         struct Hinge { public float a, v; }
         /// A bang: how long he stays ducked (s), at the least and on top of it for the loudest, and how much less the next one does.
         const float Ducks = 0.14f, Longer = 0.34f, Used = 0.62f;
@@ -40,6 +45,8 @@ namespace PaidLeave
             public float ox, oz, ovx, ovz;
             /// The hips' own speed, smoothed as a body does.
             public float vx, vz, turn;
+            /// How much of a run he was in a moment ago (0 to 1), and what his feet do about it: to the front and to his left (m/s2).
+            public float fast, drive, bend, skid;
             /// Moved by a shove until then, and his own pace before it (m/s).
             public double armed = -1;
             public float gx, gz;
@@ -58,6 +65,8 @@ namespace PaidLeave
         }
         readonly Dictionary<int, Man> men = new();
 
+        /// Running with weight, too (off with --old-run).
+        public bool running = true;
         public void Clear() => men.Clear();
         public void Forget(int who) => men.Remove(who);
 
@@ -105,7 +114,11 @@ namespace PaidLeave
                 men[who] = m = new Man { on = true, n = to };
                 (m.x, m.z, m.yaw, m.px, m.pz, m.pyaw, m.hips) = (f[0], f[1], f[2], f[0], f[1], f[2], f[20]);
                 // Already on his way when he is first seen.
-                if (f[4] > 0) (m.vx, m.vz) = (MathF.Sin(f[2]) * f[6], MathF.Cos(f[2]) * f[6]);
+                if (f[4] > 0)
+                {
+                    (m.vx, m.vz) = (MathF.Sin(f[2]) * f[6], MathF.Cos(f[2]) * f[6]);
+                    if (running) (m.gx, m.gz) = (m.vx, m.vz);
+                }
             }
             var steps = (int)(to - m.n);
             Rise(m, t, f, steps * Dt);
@@ -179,6 +192,30 @@ namespace PaidLeave
             return m.way;
         }
         static float Reeling(Man m) => m.reel * MathF.Max(0, 1 - m.since / Reels);
+
+        /// Running, a body has a way of its own. He leans into it to get going and into the bend, and what he turns away from or stops
+        /// doing carries him on for a step: his feet slide, he sits back into it and comes back. `ax`, `az`: how his pace changes (m/s).
+        static void Run(Man m, float ax, float az, float sin, float cos, bool up)
+        {
+            var v = MathF.Sqrt(m.gx * m.gx + m.gz * m.gz);
+            var run = up ? Math.Clamp((v - Runs) / Flat, 0, 1) : 0;
+            m.fast = run > m.fast ? Near(m.fast, run, 14) : Near(m.fast, run, 3);
+            var lost = 0f;
+            if (m.fast > 0.02f && v > 0.05f)
+            {
+                float along = (ax * m.gx + az * m.gz) / v;
+                // Getting faster is work and carries him nowhere.
+                float bx = ax - MathF.Max(0, along) * m.gx / v, bz = az - MathF.Max(0, along) * m.gz / v;
+                m.ovx -= bx * Carry * m.fast;
+                m.ovz -= bz * Carry * m.fast;
+                var o = MathF.Sqrt(m.ovx * m.ovx + m.ovz * m.ovz);
+                if (o > Slides && m.reel <= 0) { m.ovx *= Slides / o; m.ovz *= Slides / o; }
+                lost = MathF.Max(0, -along) / Dt * m.fast;
+            }
+            m.drive = Near(m.drive, (ax * sin + az * cos) / Dt * m.fast, 12);
+            m.bend = Near(m.bend, (ax * cos - az * sin) / Dt * m.fast, 12);
+            m.skid = Near(m.skid, MathF.Min(1, lost / 14), lost / 14 > m.skid ? 20 : 5);
+        }
 
         void Tick(Man m, double t, float[] f, float at)
         {
@@ -255,7 +292,9 @@ namespace PaidLeave
             else
             {
                 if (far > Fast * 1.6f * Dt) (dx, dz) = (m.vx * Dt, m.vz * Dt);
-                (m.gx, m.gz) = (Near(m.gx, dx / Dt, 14), Near(m.gz, dz / Dt, 14));
+                float gx = Near(m.gx, dx / Dt, 14), gz = Near(m.gz, dz / Dt, 14);
+                if (running) Run(m, gx - m.gx, gz - m.gz, sin, cos, up && f[11] <= 0 || f[7] > 0);
+                (m.gx, m.gz) = (gx, gz);
             }
 
             var off = MathF.Sqrt(m.ox * m.ox + m.oz * m.oz);
@@ -279,7 +318,7 @@ namespace PaidLeave
             m.since += Dt;
             var reel = Reeling(m);
             // Out of balance: moving another way than his feet were going, or leaning over them. The arms go out for it.
-            var tipped = MathF.Min(1, MathF.Sqrt(m.ovx * m.ovx + m.ovz * m.ovz) / 1.5f + MathF.Max(0, MathF.Abs(m.pitch.a) + MathF.Abs(m.roll.a) - 0.22f) + f[10] + 0.9f * reel);
+            var tipped = MathF.Min(1, MathF.Sqrt(m.ovx * m.ovx + m.ovz * m.ovz) / 1.5f + MathF.Max(0, MathF.Abs(m.pitch.a) + MathF.Abs(m.roll.a) - 0.22f) + f[10] + 0.9f * reel + 0.8f * m.skid);
             m.out_ = Near(m.out_, up && !busy ? tipped : 0, tipped > m.out_ ? 16 : 4.5f);
             m.wheel += (5 + 9 * m.out_) * Dt;
 
@@ -294,9 +333,13 @@ namespace PaidLeave
             var tone = m.limp;
             var w = 5 + 7 * tone;
             var stand = up ? 1f : 0f;
+            // A runner meets it with his weight instead of being thrown by it.
+            var meets = 1 - 0.75f * m.fast;
+            var forth = stand * (Math.Clamp(0.022f * m.drive, -0.3f, 0.2f) - 0.12f * m.skid);
+            var into = stand * Math.Clamp(-0.9f * MathF.Atan(m.bend / 9.8f), -0.38f, 0.38f);
             // Backwards it goes until the feet have caught up.
-            Pull(ref m.pitch, stand * (0.38f * on - 0.1f * heave) + 0.22f * m.push, w, 0.42f, -fwd * 0.42f / Trunk * stand, 0.62f);
-            Pull(ref m.roll, stand * (0.36f * (onR - onL) - 0.26f * reel * m.way * MathF.Cos(m.since * Sway - 0.5f)), w, 0.42f, side * 0.36f / Trunk * stand, 0.45f);
+            Pull(ref m.pitch, forth + stand * (0.38f * on - 0.1f * heave) + 0.22f * m.push, w, 0.42f, -fwd * 0.42f / Trunk * stand * meets, 0.62f);
+            Pull(ref m.roll, into + stand * (0.36f * (onR - onL) - 0.26f * reel * m.way * MathF.Cos(m.since * Sway - 0.5f)), w, 0.42f, side * 0.36f / Trunk * stand * meets, 0.45f);
             Pull(ref m.yawS, 0, w + 1, 0.4f, -twist * 0.12f, 0.6f);
             float nodded = m.pitch.v, tippedV = m.roll.v;
             // The head stays behind what the trunk does, then comes after it. The eyes want to be level.
@@ -327,10 +370,10 @@ namespace PaidLeave
                 if (wide.a < -0.04f) { wide.a = -0.04f; if (wide.v < 0) wide.v *= -0.3f; }
             }
             // Knees that give: what a stagger, a limp and catching himself have in common.
-            var give2 = 0.11f * on - 0.03f * heave + 0.07f * m.out_ + 0.04f * MathF.Min(1, off);
+            var give2 = 0.11f * on - 0.03f * heave + 0.07f * m.out_ + 0.04f * MathF.Min(1, off) + 0.09f * m.skid;
             Pull(ref m.sink, stand * give2 + 0.05f * m.push, 15, 0.7f, 0, 0.16f);
             if (m.sink.a < -0.03f) m.sink.a = -0.03f;
-            Pull(ref m.hip, 0.17f * (onL - onR), 14, 0.6f, 0, 0.2f);
+            Pull(ref m.hip, 0.17f * (onL - onR) + 0.35f * into, 14, 0.6f, 0, 0.2f);
         }
     }
 }

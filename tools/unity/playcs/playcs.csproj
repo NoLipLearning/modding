@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- One live call without Unity and without a script engine (Core, the files called Play). Run in this folder with "dotnet run": it plays a traffic stop. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9</LangVersion>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <NuGetAudit>false</NuGetAudit>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>CS1591;CS0162;CS0168;CS0219;CS0108;CS0649;CS1717;CS1718;CS1587</NoWarn>
+    <Scripts>../../../packages/unity/Assets/Scripts</Scripts>
+    <UnityOnly>$(Scripts)/Rules.cs;$(Scripts)/Limp.cs;$(Scripts)/Stage.cs;$(Scripts)/Canvas.cs;$(Scripts)/Game.cs;$(Scripts)/TownAudition.cs;$(Scripts)/LensFeature.cs;$(Scripts)/Film.cs;$(Scripts)/Tape/Eye.cs</UnityOnly>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs;Desk.cs" />
+    <!-- Every script that needs nothing of Unity's (as tools/unity/views has them). -->
+    <Compile Include="$(Scripts)/**/*.cs" Exclude="$(Scripts)/Rules/**/*.cs;$(Scripts)/**/*Unity.cs;$(Scripts)/**/*Host.cs;$(UnityOnly)" />
+    <ProjectReference Include="rules/PlayRules.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.ClearScript.V8" Version="7.5.1.1" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
+    <PackageReference Include="NVorbis" Version="0.10.5" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="SkiaSharp" Version="3.119.4" />
+    <PackageReference Include="SkiaSharp.HarfBuzz" Version="3.119.4" />
+    <PackageReference Include="HarfBuzzSharp" Version="8.3.1.5" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="8.3.1.5" />
+  </ItemGroup>
+</Project>

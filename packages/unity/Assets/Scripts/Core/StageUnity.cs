@@ -1,0 +1,104 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using PaidLeave.Core;
+using UnityEngine;
+
+namespace PaidLeave
+{
+    /// What is drawn straight from C# (Core/SceneList.cs), in the same picture and beside what the script engine hands over.
+    /// A view in C# puts its things under one of `scene.roots`, and its old side stops drawing them.
+    public sealed partial class Stage : ISceneHost
+    {
+        public SceneList scene;
+        readonly Three.PerspectiveCamera bodycam = new Three.PerspectiveCamera();
+        /// Milliseconds spent on it, all together.
+        public double listed;
+        string[] book = Array.Empty<string>();
+
+        /// What is drawn from C#, for whoever adds to it.
+        public List<Three.Object3D> Roots => (scene ??= new SceneList(this)).roots;
+
+        void Ours(double now, Camera eye, float tan)
+        {
+            scene ??= new SceneList(this);
+            if (scene.roots.Count == 0 && scene.Standing == 0) return;
+            var from = Stopwatch.GetTimestamp();
+            var e = bodycam.matrixWorld.elements;
+            for (var r = 0; r < 3; r++) for (var c = 0; c < 4; c++) e[c * 4 + r] = nums[r * 4 + c];
+            bodycam.fov = nums[12];
+            scene.Collect(bodycam);
+            nums = scene.numbers;
+            listed += (Stopwatch.GetTimestamp() - from) * 1000d / Stopwatch.Frequency;
+            Listed(0, now, eye, tan);
+        }
+
+        /// One picture with nothing in it from the script engine: all of `street`, seen from `from` (`gl.render` in render/renderer.ts). What the lens
+        /// does to it is sent apart (`BodycamPassUnity.Send`). Not in the same picture as `Draw`: both move the camera and count the lamps.
+        public void Show(Three.Scene street, Three.PerspectiveCamera from, double now, Camera eye, bool waitForPictures)
+        {
+            var began = Stopwatch.GetTimestamp();
+            scene ??= new SceneList(this);
+            scene.leads = true;
+            if (scene.roots.Count != 1 || scene.roots[0] != street)
+            {
+                scene.roots.Clear();
+                scene.roots.Add(street);
+            }
+            (scene.fog, scene.background) = (street.fog, street.background as Three.Color);
+            // Hanging on nothing, nobody else works out where it is.
+            if (from.parent == null) from.UpdateMatrixWorld();
+            Views.Unseen.DrawnFrom(from);
+            scene.Collect(from);
+            nums = scene.numbers;
+            foreach (var s in sheets.Values) s.Turn(waitForPictures);
+
+            var e = from.matrixWorld.elements;
+            Vector3 Column(int c) => new(-(float)e[c * 4], (float)e[c * 4 + 1], (float)e[c * 4 + 2]);
+            eye.transform.SetPositionAndRotation(Column(3), Quaternion.LookRotation(-Column(2), Column(1)));
+            eye.fieldOfView = (float)from.fov;
+            eye.clearFlags = plain != null ? CameraClearFlags.SolidColor : CameraClearFlags.Skybox;
+            if (plain is { } flat) eye.backgroundColor = flat;
+            stamp++;
+            drawn = lamp = 0;
+            Shader.SetGlobalFloat("_PdSting", 0);
+            Listed(0, now, eye, Mathf.Tan(eye.fieldOfView * Mathf.Deg2Rad / 2));
+            for (; lamp < lamps.Count; lamp++) lamps[lamp].enabled = false;
+            foreach (var k in kept.Values)
+            {
+                drawn += k.shown.Count;
+                foreach (var (how, form, part, at) in k.drawn) Put(how, form, part, at);
+            }
+            listed += (Stopwatch.GetTimestamp() - began) * 1000d / Stopwatch.Frequency;
+        }
+
+        void ISceneHost.Shape(int id, int kind, float[] at, float[] n, float[] uv, float[] c, int cSize, int[] index, float[] bone, float[] weight, float[] rest) =>
+            Make(id, kind, at, n, uv, c, cSize, index, bone, weight, rest);
+        void ISceneHost.Dress(int id, float[] edge, float[] cloth, float[] paint, float[] mask) => Clothe(id, edge, cloth, paint, mask);
+        void ISceneHost.Parts(int id, (int start, int count)[] parts) => Cut(id, parts);
+        void ISceneHost.Paint(int id, PaintLook p) => Wear(id, p);
+        void ISceneHost.Picture(int id, int w, int h, double[] orders, IReadOnlyList<string> words, PictureLook how)
+        {
+            // The painters read the words beside the game: more words means a new list, never a longer one.
+            if (book.Length != words.Count) book = words.ToArray();
+            var s = Hang(id, w, h, orders, how);
+            s.book = book;
+        }
+        void ISceneHost.Dots(int id, byte[] data) { var t = sheets[id].picture; t.SetPixelData(data, 0); t.Apply(true); }
+        void ISceneHost.Image(int id, byte[] data) => Sheet.Images[id] = data;
+        void ISceneHost.Fur(int id, IReadOnlyDictionary<string, double[]> coat, float[] table, int wide, int high) => Coat(id, coat, table, wide, high);
+
+        void ISceneHost.Sky(IReadOnlyDictionary<string, object> numbers)
+        {
+            plain = null;
+            Night();
+            foreach (var (k, v) in numbers)
+                if (v is Three.Color c) sky.SetColor(k, new Color((float)c.r, (float)c.g, (float)c.b).gamma);
+                else if (v is Three.Vector3 d) sky.SetVector(k, new Vector4((float)d.x, (float)d.y, (float)d.z, 1));
+                else if (v is double n) sky.SetFloat(k, (float)n);
+        }
+        void ISceneHost.Sky(Three.Color c) => plain = new Color((float)c.r, (float)c.g, (float)c.b).gamma;
+        void Night() { if (!sky) RenderSettings.skybox = sky = new Material(RenderSettings.skybox); }
+    }
+}

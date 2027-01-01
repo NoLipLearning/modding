@@ -58,7 +58,7 @@ export async function old({ page = false, files = {}, swap = {} } = {}) {
   });
   // Node has some of a browser's things of its own, and the bridge puts its own in their place.
   const g = globalThis;
-  for (const n of ['navigator', 'localStorage', 'sessionStorage'])
+  for (const n of ['navigator', 'localStorage', 'sessionStorage', 'performance'])
     Object.defineProperty(g, n, { value: undefined, writable: true, configurable: true, enumerable: true });
   g.localStorage = storage();
   return import(pathToFileURL(out).href);
@@ -106,12 +106,13 @@ const WORDS = new Set(['fillStyle', 'strokeStyle', 'lineCap', 'lineJoin', 'shado
 export function drawing(sheet, ORDERS) {
   const { orders, book } = sheet;
   const out = [];
-  for (let i = 0; i < orders.length; ) {
+  for (let i = 0; i < orders.length;) {
     const [name, n] = [ORDERS[orders[i]], orders[i + 1]];
     i += 2;
     const a = orders.slice(i, (i += n));
     // A colour that runs: how long its line is (below 0), the line, and then pairs of a place and a colour.
-    if (a[0] < 0 && /^(fill|stroke)Style$/.test(name)) for (let k = 2 - a[0]; k < n; k += 2) a[k] = book.list[a[k]];
+    if (a[0] < 0 && /^(fill|stroke)Style$/.test(name))
+      for (let k = 2 - a[0]; k < n; k += 2) a[k] = book.list[a[k]];
     else if (WORDS.has(name) || name === 'fillText' || name === 'strokeText') a[0] = book.list[a[0]];
     out.push([name, ...a]);
   }
@@ -120,7 +121,9 @@ export function drawing(sheet, ORDERS) {
 /** A piece of the page as it stands: tag, attributes, styles by hand, what is typed or ticked, pictures, and what is inside. C#: `Told.Page(e)`. */
 export function told(e, ORDERS) {
   if (e.tag === undefined) return e.textContent;
-  const a = Object.fromEntries([...e.attrs].filter(([k]) => k !== 'style').sort(([x], [y]) => (x < y ? -1 : 1)));
+  const a = Object.fromEntries(
+    [...e.attrs].filter(([k]) => k !== 'style').sort(([x], [y]) => (x < y ? -1 : 1)),
+  );
   const out = { tag: e.tag, a, own: Object.fromEntries([...e.own].sort(([x], [y]) => (x < y ? -1 : 1))) };
   if (/^(input|select|textarea)$/.test(e.tag)) Object.assign(out, { value: e.value, checked: e.checked });
   if (e.canvas) out.drawing = drawing(e.canvas, ORDERS);

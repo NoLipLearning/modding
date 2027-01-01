@@ -235,7 +235,11 @@ namespace PaidLeave.Replay
         public double t;
         public string type;
         public int? oi, si;
-        public string id, text, who, civ, by, tag;
+        public string id, text, civ, tag;
+        /// Words in most kinds, an officer's number in a few. What stands in the recording stays as it is, so that it can be
+        /// handed back to the rules unchanged.
+        [JsonIgnore] public string who => OtherText("who");
+        [JsonIgnore] public string by => OtherText("by");
         public double? dur, wait, rate;
         public V3? pos;
         public Ev With(Action<Ev> change) { var c = Copy<Ev>(); change(c); return c; }

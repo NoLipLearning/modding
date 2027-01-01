@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9</LangVersion>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <NuGetAudit>false</NuGetAudit>
+    <NoWarn>1591;1587</NoWarn>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../packages/unity/Assets/Scripts/Shapes/*.cs" />
+    <Compile Include="../../../packages/unity/Assets/Scripts/Three/*.cs" />
+    <Compile Include="../../../packages/unity/Assets/Scripts/Town/**/*.cs" />
+    <Compile Include="../../../packages/unity/Assets/Scripts/Core/SceneList.cs" />
+    <Compile Include="../../../packages/unity/Assets/Scripts/Cars/Models/*.cs" />
+    <ProjectReference Include="../rules-check/Rules.csproj" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+</Project>

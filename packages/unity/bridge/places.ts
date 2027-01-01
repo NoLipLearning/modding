@@ -49,7 +49,18 @@ function place(o: Placed, force: boolean | undefined): void {
   o._rev = ++revs;
   o._over = over;
 }
+/** Only for the picture that is about to be drawn: whatever is hidden waits, and is worked out in the picture it appears in. */
+let shownOnly = false;
+export function placeShown(scene: THREE.Object3D): void {
+  shownOnly = !(globalThis as { placeAll?: boolean }).placeAll;
+  try {
+    scene.updateMatrixWorld();
+  } finally {
+    shownOnly = false;
+  }
+}
 proto.updateMatrixWorld = function (this: Placed, force?: boolean): void {
+  if (shownOnly && !this.visible) return;
   place(this, force);
   const c = this.children;
   for (let i = 0, n = c.length; i < n; i++) c[i]!.updateMatrixWorld(force);

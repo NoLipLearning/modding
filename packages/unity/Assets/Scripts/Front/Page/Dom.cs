@@ -15,6 +15,8 @@ namespace PaidLeave.Front
         public bool Repeat, ShiftKey, CtrlKey, MetaKey, AltKey;
         public int Button;
         public double DeltaY, MovementX, MovementY;
+        /// Where the mouse is, in the units `GetBoundingClientRect` answers in.
+        public double ClientX, ClientY;
         public bool DefaultPrevented { get; private set; }
         public bool Stopped { get; private set; }
         public void PreventDefault() => DefaultPrevented = true;
@@ -101,6 +103,7 @@ namespace PaidLeave.Front
         string typed, ticked;
         Place at;
         int atTurn = -1;
+        PageBox laid;
         public double ScrollTop;
         public int TabIndex;
         /// An `input` for files: what is in the file the player picked, or null.
@@ -124,6 +127,8 @@ namespace PaidLeave.Front
             get => atTurn == Doc.Turn ? at : default;
             set => (at, atTurn) = (value, Doc.Turn);
         }
+        /// Its box in the last layout; null, if it had no part in that one.
+        internal PageBox Laid { get => atTurn == Doc.Turn ? laid : null; set => laid = value; }
         /// As a browser answers it: with everything that was changed until now.
         Place Real
         {

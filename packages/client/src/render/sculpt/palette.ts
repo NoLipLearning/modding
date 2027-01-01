@@ -2,6 +2,7 @@ import { goreStyle, holeStyle, type GoreStyle } from '../goreStyle';
 import type { Build, Hairdo, Hat, Outfit, Sex } from '@ci/shared';
 import * as THREE from 'three';
 import { capAlbedo, saturate } from '../style';
+import { made } from './host';
 
 /** Material slots of a sculpted body. The geometry stores slots; colours come from a palette. */
 /** Brighter meat with a near-black torn edge, for the new hole ideas. */
@@ -237,6 +238,10 @@ export function buildPalette(
   c: SculptColors,
   out: Float32Array = new Float32Array(SLOT_COUNT * 3),
 ): Float32Array {
+  if (made) {
+    made.palette(c, out);
+    return out;
+  }
   const h = looksHash(c);
   const lip = mix(c.skin, 0x8a3a3a, 0.5);
   const gown = c.outfit === 'judge' && !c.vest;

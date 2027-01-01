@@ -43,6 +43,8 @@ namespace PaidLeave.Front
         }
         SaveData With(params (string, Json)[] more) => new SaveData(With(Raw, more));
         public SaveData WithCosmetics(string uniform, string livery) => With(("cosmetics", Json.Object(("uniform", uniform), ("livery", livery))));
+        /// The developer menu's XP.
+        public SaveData WithXp(double xp) => With(("career", With(Career, ("xp", xp))));
         public SaveData WithName(string name) => With(("profile", With(Profile, ("name", name))));
 
         public static SaveData Empty() => new SaveData(Json.Object(

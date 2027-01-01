@@ -9,6 +9,7 @@ import './ui/around';
 import './store';
 import { weigh, weighed } from './balance';
 import { held, hold } from './grip';
+import { haul, hauling } from './haul';
 import { tug, tugged } from './tug';
 import { startFaces } from './faceMotion';
 import { apart, bodies, strewn } from './limp';
@@ -19,6 +20,7 @@ import { hands, ring, screen } from './web';
 import { answers } from './line';
 import './ui/body';
 import { lipsDone, ORDERS, useWorkers } from './page';
+import * as display from './front/display';
 import * as hud from './hud';
 import { hearken } from './mic';
 import { voices } from './voice';
@@ -82,6 +84,7 @@ const door = {
   begin(): void {
     void startSentry();
     flecks();
+    display.unless(clip.busy);
     vehicles();
     app = createApp(screen as unknown as HTMLCanvasElement);
     bodies(() => app.host.world());
@@ -89,6 +92,7 @@ const door = {
     hold(() => app.host.world());
     weigh(() => app.host.world());
     tug(() => app.host.world());
+    haul(() => app.host.world());
     startFaces(() => app.views.people());
     bindQuit(document.getElementById('quitBtn'));
     sound.begin(app.settings);
@@ -127,6 +131,8 @@ const door = {
   post: (): string => JSON.stringify(post),
   /** Every word on the display in this picture. */
   reads(): string {
+    const native = display.reads();
+    if (native !== null) return native;
     const out: string[] = [];
     const { orders, book } = screen;
     for (let i = 0; i < orders.length; i += 2 + orders[i + 1]!)
@@ -162,6 +168,7 @@ const door = {
     held,
     weighed,
     tugged,
+    hauling,
     burn: (x: number, z: number, size: number) =>
       void lightFire(app.host.world()!, { x, y: 0, z, size, cause: 'bin' }),
     press: (p: Partial<PlayerInput>) => void (app.host.testInput = p),

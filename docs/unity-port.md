@@ -9,9 +9,10 @@ No tick means nobody has looked at it closely in Unity yet; most of those run th
 
 Known to be missing:
 
-- Crash reports and the video of a bug report go to Sentry (`bridge/sentry.ts`, `Net/Reports.cs`) from a build that was given `SENTRY_DSN` when the game was bundled (Eric said yes on Dec 28; the address is not in this repository). A crash goes by itself, a video only when the player presses Send. Friends' voices are on no film (`friendGraph` in `audio/sfx.ts`), and such a build leaves no video file on the player's computer unless they tick the box. A build without the address sends nothing and puts the video in the player's Downloads. A crash of Unity itself is not reported.
+- Crash reports and the video of a bug report go to Sentry (`bridge/sentry.ts`, `Net/Reports.cs`) from a build that was given `SENTRY_DSN` when the game was bundled (Eric said yes on Dec 28; the address is not in this repository). A crash goes by itself, a video only when the player presses Send. Friends' voices are on no film (`friendGraph` in `audio/sfx.ts`; check: `tools/unity/stories/coop.sh friends`, then `tones.py` on the video), and such a build leaves no video file on the player's computer unless they tick the box. A build without the address sends nothing and puts the video in the player's Downloads. A crash of Unity itself is not reported.
 - Bug reports, their film, scores and the anonymous numbers are C# (`Tape/Moments.cs`, `Net/Desk.cs`; `bridge/bugs.ts` gives them the names `app.ts` knows). `--old-reports` runs the browser's own code. `node tools/unity/reports/compare.mjs` holds the two against each other without Unity. Four things did not work in Unity before: a scored call went without its replay, a report did not say what kind of computer it came from, a film that took more than two minutes to send was given up, and nobody was told that the game ends (the quit number, and your seat in a co-op game). A crash now also says which call and seed it was.
 - Films and clips on Windows (`Assets/Scripts/Tape/FilmWindows.cs`) are written but nobody has run them.
+- The player's own voice is not on a bug video in Unity (in the browser it is, unless they are muted).
 - Voice commands that listen all the time: they use Chrome's own service. Mic mode (hold and talk) is there.
 
 Not tried yet:
@@ -331,7 +332,7 @@ Every screen is REDO: today it is HTML in `packages/client/index.html`, styled b
 - [x] The plan of the video. RUN `packages/director`
 - [ ] The player: rebuilt scenes, cameras, chapters `video/player.ts`, `video/frames.ts`, `video/cutaway.ts`, `video/chestReplay.ts`, `video/dogCam.ts`, `video/fixedCams.ts`, `video/clipCards.ts`, `video/heardLines.ts`, `video/replayVoices.ts`
 - [x] What is written over it. REDO (canvas) `video/overlay.ts` · buttons and timeline `ui/videoControls.ts`
-- [ ] Saving a clip, wide and 9:16, with sound. REDO, needs another encoder `video/clipEncoder.ts`, `video/webm.ts`, `video/export.ts`, `video/vertical.ts`, `video/clipFormat.ts`, `audio/clipTape.ts`, `ui/clipUi.ts`
+- [x] Saving a clip, wide and 9:16, with sound. REDO, needs another encoder `video/clipEncoder.ts`, `video/webm.ts`, `video/export.ts`, `video/vertical.ts`, `video/clipFormat.ts`, `audio/clipTape.ts`, `ui/clipUi.ts`
 
 ## 10. Everything around it
 
@@ -422,6 +423,12 @@ is (`cuffProg`) and how it ends; the drawing in the browser stays as it was.
   yanks and the officer's pulls throw it about, and both bodies hang on it. The rules still say who is ahead (`world.grab.bar`) and who gets it. Worked out once
   a tick from the rules' own events: `packages/unity/test/tug.test.ts`. A taser is fought over the same way. In Unity: `tools/unity/stories/tug.js` with
   `{what:'gun'}` or `'taser'`; the `TUG` part of the `GRIP` line says what it cost.
+- **Pulling somebody out of a brawl** (`Assets/Scripts/Haul.cs`, same door; `bridge/haul.ts`): the officer's hands close on his arm and the two of them haul on it:
+  he throws himself back at the fight every second or so, the officer hauls him off again. For everybody the call lets you pull (`crew.pull`), in the player's own
+  view and in the partner's. The rules still say who has whom and where they go (`world.pull`). They put him up to 2.4 m off while an arm is 0.4 m, so a hand is on him
+  only within 1.2 m: an officer who stands still loses his grip half way, one who goes along keeps it. A chair or a cone in his near hand: he is taken above the elbow.
+  A drawn gun leaves only the left hand. Checks: `packages/unity/test/haul.test.ts`, `grip.dll check`. Film: `tools/unity/grip/film.mjs bar-fight --partner --js
+  "$(cat tools/unity/grip/scenes/pull.js)" --from 2.2 --for 3`. The `HAUL` part of the `GRIP` line says what it cost.
 - Things people only hold (phones, bottles, knives, long guns) stay in TypeScript: `grips.ts` already closes jointed fingers round each of them.
 - For the clipping pass over everything: the list at the end of "Weight" below.
 
@@ -437,11 +444,14 @@ tick; the browser draws him there at once. Here his body has to get there: the f
 - Everybody is worked out once a tick from the call's film (`world.frames`), and a picture shows what is between two ticks. Shoves and punches come from
   the rules' own events. So both players see the same stagger at any picture speed: `packages/unity/test/balance.test.ts`. (The film carries a shove
   out at 7 m/s, `sim/src/shown.ts`: whoever looks for a sudden jump finds none. That is why people slid instead of staggering in the first build.)
+- Running: he leans into a bend and into getting going; whoever turns right back or stops dead skids on for a step (up to about half a metre), sits back
+  into it with his arms out and comes after. He stops at walls (`clear` in `bridge/balance.ts`). Only somebody turning hard at a run, within 35 m
+  of an officer, is worked out. On top of `Stride.cs`, which plants the feet. Film: `grip/film.mjs traffic-stop --view side --js` with `scenes/run.js`.
 - Ducking (`Startle`): a shot, a kicked or slammed door, a crash or the ambulance going up makes everybody in earshot duck away from it, whoever they are; officers
   and the dog handler less. Nearer is sooner and deeper, and a second bang soon after moves them less. It lies on top of the rules' own reactions
   (`sim/src/jolts.ts`), which play the same whatever the direction and leave some people out. Not in the horde. In Unity: `stories/tug.js` with `{what:'bang'}`.
 - Whoever only stands or strolls is not worked out at all; he wakes when hit, limping, reeling, turning or changing speed at once.
-- `--old-walk` draws it as the browser does, to compare. The `BALANCE` line in the log says what it cost.
+- `--old-walk` draws it as the browser does, to compare; `--old-run` only the running. The brawl pull is off without `--new-pull`. The `BALANCE` line in the log says what it cost.
 - Not in here: falls and loose bodies (`Limp.cs`), tasers, animals.
 - Without Unity: `tools/unity/grip/film.mjs`, as above; `grip.dll check` also throws people about in every way and looks for faults,
   `grip.dll trace <asked.txt>` writes down what went in and came out.

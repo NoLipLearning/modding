@@ -95,3 +95,44 @@ test('a shot makes him duck away from it, the same at every picture speed', asyn
   ])
     expect(ducks(other.asked)).toEqual(one);
 });
+
+/** Ticks in which C# is asked about somebody running, straight on or round a bend, so far from the officer. */
+async function ran(bend: boolean, far: number) {
+  let asked = 0;
+  const balance: BalanceHost = { Clear() {}, Forget() {}, Hit() {}, Startle() {}, Step: () => void asked++ };
+  vi.stubGlobal('hosts', { balance });
+  const { weigh } = await import('../bridge/balance');
+  const incident = { ...IncidentSchema.parse(incidentJson), scenes: undefined };
+  const w = createWorld(loadLevel(levelJson), incident, { seed: 2, driverMode: 'comply' });
+  weigh(() => w);
+  const him = (await import('../../client/src/render/moves')).moves.body!();
+  const d = w.driver;
+  let yaw = 0;
+  const p = { x: w.officer.pos.x, z: w.officer.pos.z - far };
+  for (let n = 0; n < 75; n++) {
+    if (n === 15) asked = 0;
+    if (bend && n > 15) yaw += 4.5 / 2 / 30;
+    p.x += (Math.sin(yaw) * 4.5) / 30;
+    p.z += (Math.cos(yaw) * 4.5) / 30;
+    Object.assign(d.pos, { ...p, y: 0 });
+    Object.assign(d, { state: 'standing', yaw, t: 0, compliance: 60 });
+    step(w, emptyInput(w));
+    const f = w.frames.at(-1)!;
+    const at = {
+      t: f.t,
+      who: 'suspect:0',
+      x: f.driver.pos.x,
+      z: f.driver.pos.z,
+      yaw: f.driver.yaw,
+      lookAt: null,
+    };
+    him.step(at, f.driver.pose, { ...GAIT, moving: true, speed: 4.5, run: 1 } as never);
+  }
+  return asked;
+}
+
+test('only a runner who turns hard, where an officer can see it, is worked out', async () => {
+  expect(await ran(true, 15)).toBeGreaterThan(40);
+  vi.resetModules();
+  expect(await ran(true, 80)).toBe(0);
+});

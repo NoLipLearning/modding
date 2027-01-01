@@ -20,6 +20,7 @@ import {
   type Variant,
 } from './anatomy';
 import { bigScale, type BigKind } from './bigHead';
+import { made, type Bones, type Hurt, type Ready, type Worn } from './host';
 import { allocGrid, meshGrid, type Grid, type MeshData } from './mesher';
 import { buildPalette, Slot, SLOT_COUNT, type SculptColors } from './palette';
 import type { Build, Outfit } from '@ci/shared';
@@ -215,8 +216,25 @@ export function buildGrid(seg: SegmentDef, v: Variant, q: SculptQuality): Grid {
   return g;
 }
 
-function toBuilt(grid: Grid, mesh: MeshData, name: SegmentName): Built {
+const skinned = (r: Bones): Built['skin'] => [
+  new THREE.BufferAttribute(r.bones!, 4),
+  new THREE.BufferAttribute(r.weights!, 4),
+];
+function toBuilt(grid: Grid, mesh: MeshData, name: SegmentName, ready?: Ready): Built {
   const position = new THREE.BufferAttribute(mesh.position, 3);
+  if (ready?.ball) {
+    const [x, y, z, r] = ready.ball;
+    return {
+      ...(ready.bones ? { skin: skinned(ready) } : {}),
+      grid,
+      mesh,
+      position,
+      normal: new THREE.BufferAttribute(mesh.normal, 3),
+      slots: new THREE.BufferAttribute(mesh.slots, 3),
+      index: new THREE.BufferAttribute(mesh.index, 1),
+      sphere: new THREE.Sphere(new THREE.Vector3(x, y, z), r),
+    };
+  }
   const sphere = new THREE.Sphere();
   sphere.setFromPoints(
     Array.from({ length: Math.min(mesh.vertexCount, 4000) }, (_, i) => {
@@ -252,6 +270,10 @@ export function prebuild(c: SculptColors): boolean {
 export function getBuilt(seg: SegmentDef, v: Variant, q: SculptQuality = quality): Built {
   const key = `${seg.name}|${seg.variantKey(v)}|${q}`;
   let b = cache.get(key);
+  if (!b && made) {
+    const a = made.part(seg.name, JSON.stringify(v), q);
+    cache.set(key, (b = toBuilt(a.grid, a.mesh, seg.name, a)));
+  }
   if (!b) {
     const grid = buildGrid(seg, v, q);
     const mesh = meshGrid(grid);
@@ -269,7 +291,7 @@ export type ShapeAnswer = {
   mesh: MeshData;
   tileKey: string;
   tile: Uint8Array | null;
-};
+} & Ready;
 /** Builds a look's parts one after another, for whoever takes them (the worker). */
 export function* shapesOf(c: SculptColors, q: SculptQuality): Generator<ShapeAnswer> {
   const v = variantFor(c);
@@ -297,7 +319,7 @@ export function* clothesOf(looks: readonly SculptColors[], q: SculptQuality): Ge
 }
 /** Takes in a part made elsewhere, unless it has been needed and made here since. */
 export function adoptShape(a: ShapeAnswer): void {
-  if (!cache.has(a.key)) cache.set(a.key, toBuilt(a.grid, a.mesh, a.name));
+  if (!cache.has(a.key)) cache.set(a.key, toBuilt(a.grid, a.mesh, a.name, a));
   if (!tiles.has(a.tileKey)) tiles.set(a.tileKey, a.tile);
 }
 /** Whether every part of this look is there. */
@@ -328,7 +350,12 @@ const tileKey = (seg: SegmentDef, v: Variant, q: SculptQuality) =>
 function getTile(seg: SegmentDef, v: Variant, q: SculptQuality): Uint8Array | null {
   const key = tileKey(seg, v, q);
   let t = tiles.get(key);
-  if (t === undefined) tiles.set(key, (t = bakeTile(seg.name, v, getBuilt(seg, v, q), q === 'low')));
+  if (t === undefined) {
+    t = made
+      ? made.tile(seg.name, JSON.stringify(v), q)
+      : bakeTile(seg.name, v, getBuilt(seg, v, q), q === 'low');
+    tiles.set(key, t);
+  }
   return t;
 }
 
@@ -398,6 +425,8 @@ type Part = {
   dots?: Dots;
   /** Carved but not rebuilt yet (see `carve`'s `later`). */
   stale: boolean;
+  /** Its wounds, where C# digs them. */
+  hurt?: Hurt;
 };
 
 /** Handgun holes under this size (metres) are drawn, not dug, on the parts sculpted too coarsely for them. */
@@ -415,6 +444,18 @@ function paint(color: Float32Array, slots: Float32Array, palette: Float32Array):
     color[i * 3 + 1] = palette[a + 1]! + (palette[b + 1]! - palette[a + 1]!) * w;
     color[i * 3 + 2] = palette[a + 2]! + (palette[b + 2]! - palette[a + 2]!) * w;
   }
+}
+
+/** Puts on what C# worked out for each corner; `dress` and `edgeAttribute` do it here. */
+function wear(geo: THREE.BufferGeometry, w: Worn): void {
+  if (w.cloth) geo.setAttribute('pdCloth4', new THREE.BufferAttribute(w.cloth, 4, true));
+  if (w.paint) geo.setAttribute('pdPaint', new THREE.BufferAttribute(w.paint, 4));
+  if (w.edge) geo.setAttribute('pdEdge', new THREE.BufferAttribute(w.edge, 4));
+}
+/** New numbers in an attribute that stays. */
+function refill(to: THREE.BufferAttribute, from: ArrayLike<number>): void {
+  (to.array as Float32Array).set(from);
+  to.needsUpdate = true;
 }
 
 /** Outfits with long sleeves, the belly each build gets, and how wide its torso is drawn (plan C8). */
@@ -627,6 +668,7 @@ export function createSculptBody(
   /** The clothes stay those of the look it was made with; `setLook` only changes their colours. */
   const madeAs = { ...c };
   const variant = variantFor(c);
+  const told = made ? JSON.stringify(variant) : '';
   const width = BUILD_WIDTH[c.build ?? 'average'];
   const q = quality;
   const palette = buildPalette(c);
@@ -737,13 +779,18 @@ export function createSculptBody(
     base.setAttribute('position', built.position);
     base.setAttribute('normal', built.normal);
     base.setIndex(built.index);
-    const baseColor = new THREE.BufferAttribute(new Float32Array(built.mesh.vertexCount * 3), 3);
-    paint(baseColor.array as Float32Array, built.mesh.slots, palette);
+    const worn = made?.dress(seg.name, told, q, c, palette, palette, false);
+    const baseColor = new THREE.BufferAttribute(
+      worn?.color ?? new Float32Array(built.mesh.vertexCount * 3),
+      3,
+    );
+    if (!worn) paint(baseColor.array as Float32Array, built.mesh.slots, palette);
     base.setAttribute('color', baseColor);
     const clothes = PARTS.includes(seg.name);
-    if (clothes) dress(base, c, seg.name, built.mesh.position, built.mesh.slots, built, false);
+    if (worn) wear(base, worn);
+    else if (clothes) dress(base, c, seg.name, built.mesh.position, built.mesh.slots, built, false);
     const edge = edgeOf(seg, variant);
-    if (edge) edgeAttribute(base, edge, built.mesh.slots, palette);
+    if (edge && !worn) edgeAttribute(base, edge, built.mesh.slots, palette);
     base.boundingSphere = built.sphere.clone();
     let mesh = new THREE.Mesh(base, clothes ? material : seg.head ? headMaterial() : bareMaterial());
     if (built.skin) {
@@ -788,6 +835,12 @@ export function createSculptBody(
     picture.value = paintPicture(
       picture.value,
       dressed.map((p) => [p.seg.name, tile(p), colorsOf(p.seg.name)] as const),
+      made
+        ? (data) => {
+            const ready = dressed.filter(tile).map((p) => p.seg.name);
+            made!.picture(told, q, ready.join(), palette, down?.hips ?? null, down?.shins ?? null, data);
+          }
+        : undefined,
     );
     toBake = dressed.filter((p) => tile(p) === undefined).map((p) => p.seg);
   };
@@ -795,33 +848,53 @@ export function createSculptBody(
   const headPart = parts.get('neck')!; // missing only on a lone limb (groundLimbs.ts), which has no use for one
   const [legL, legR] = [parts.get('kneeL'), parts.get('kneeR')];
 
+  const flows = (p: Part) => supportsDetail(p.soaks.length) && p.seg.name === 'spine';
+  const redo = <K extends 0 | 1 | 2>(p: Part, what: K) => {
+    const colors = colorsOf(p.seg.name);
+    const flow = what ? !!p.detail : flows(p);
+    return made!.remake(
+      p.hurt!,
+      what,
+      c,
+      colors,
+      palette,
+      !!down,
+      flow,
+      p.soaks,
+      clock,
+      p.mesh.scale,
+      downOf(p),
+    );
+  };
   const remesh = (p: Part) => {
     p.stale = false;
-    const data = meshGrid(p.grid!);
-    setEdge(data, p.seg, variant, p.grid!.cell);
+    const anew = p.hurt ? redo(p, 0) : null;
+    const data = anew ?? meshGrid(p.grid!);
+    if (!anew) setEdge(data, p.seg, variant, p.grid!.cell);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(data.position, 3));
     geo.setAttribute('normal', new THREE.BufferAttribute(data.normal, 3));
     geo.setIndex(new THREE.BufferAttribute(data.index, 1));
-    const color = new THREE.BufferAttribute(new Float32Array(data.vertexCount * 3), 3);
-    paint(color.array as Float32Array, data.slots, colorsOf(p.seg.name));
+    const color = new THREE.BufferAttribute(anew?.color ?? new Float32Array(data.vertexCount * 3), 3);
+    if (!anew) paint(color.array as Float32Array, data.slots, colorsOf(p.seg.name));
     geo.setAttribute('color', color);
     const edge = edgeOf(p.seg, variant);
-    if (edge) edgeAttribute(geo, edge, data.slots, palette);
-    if (PARTS.includes(p.seg.name))
+    if (anew) wear(geo, anew);
+    else if (edge) edgeAttribute(geo, edge, data.slots, palette);
+    if (!anew && PARTS.includes(p.seg.name))
       dress(geo, c, p.seg.name, data.position, data.slots, p.built, true, !!down);
     const side = ankleSide(p.seg.name);
     if (side) {
-      const skin = skinOf(data.position, side, p.mesh.scale.y, p.mesh.scale.x)!;
+      const skin = anew ? skinned(anew)! : skinOf(data.position, side, p.mesh.scale.y, p.mesh.scale.x)!;
       geo.setAttribute('skinIndex', skin[0]);
       geo.setAttribute('skinWeight', skin[1]);
     }
     geo.boundingSphere = p.built.sphere.clone();
     p.wound?.geo.dispose();
     p.wound = { geo, slots: new THREE.BufferAttribute(data.slots, 3), color };
-    if (supportsDetail(p.soaks.length) && p.seg.name === 'spine') {
+    if (flows(p)) {
       p.detail ??= createDetail(material, (m) => sharpEdges(clothed(m, picture)));
-      geo.setAttribute('pdMask', new THREE.BufferAttribute(fabricMask(data.slots), 1));
+      geo.setAttribute('pdMask', new THREE.BufferAttribute(anew?.mask ?? fabricMask(data.slots), 1));
       p.mesh.material = p.detail.material;
     } else if (p.detail) {
       p.mesh.material = material; // only ever a trunk
@@ -829,7 +902,9 @@ export function createSculptBody(
       delete p.detail;
     }
     p.mesh.geometry = geo;
-    stain(p);
+    // C# has stained it already.
+    if (anew && !p.detail) p.soakedAt = clock;
+    else stain(p);
   };
   let clock = 0;
   /** Built or healed since the last `update`. */
@@ -841,6 +916,15 @@ export function createSculptBody(
     if (!p.wound || !p.soaks.length) return;
     if (p.detail) {
       p.detail.update(p.soaks, clock, downOf(p));
+      p.soakedAt = clock;
+      return;
+    }
+    if (p.hurt) {
+      const w = redo(p, 2);
+      const { pdPaint, pdEdge } = p.wound.geo.attributes as Record<string, THREE.BufferAttribute>;
+      refill(p.wound.color, w.color);
+      if (w.paint) refill(pdPaint!, w.paint);
+      if (w.edge) refill(pdEdge!, w.edge);
       p.soakedAt = clock;
       return;
     }
@@ -869,6 +953,18 @@ export function createSculptBody(
     picturize();
     for (const p of parts.values()) {
       const clothes = PARTS.includes(p.seg.name);
+      if (made) {
+        const w = made.dress(p.seg.name, told, q, c, colorsOf(p.seg.name), palette, !!down);
+        wear(p.base, w);
+        refill(p.baseColor, w.color);
+        if (!p.wound) continue;
+        const h = redo(p, 1);
+        wear(p.wound.geo, h);
+        refill(p.wound.color, h.color);
+        if (p.detail) stain(p);
+        else if (p.soaks.length) p.soakedAt = clock;
+        continue;
+      }
       if (clothes)
         dress(p.base, c, p.seg.name, p.built.mesh.position, p.built.mesh.slots, p.built, false, !!down);
       paint(p.baseColor.array as Float32Array, p.built.mesh.slots, colorsOf(p.seg.name));
@@ -973,11 +1069,12 @@ export function createSculptBody(
           !(t >= newest + SOAK_SECONDS && p.soakedAt < newest + SOAK_SECONDS)
         )
           continue;
-        paint(
-          p.wound.color.array as Float32Array,
-          p.wound.slots.array as Float32Array<ArrayBuffer>,
-          colorsOf(p.seg.name),
-        );
+        if (!p.hurt)
+          paint(
+            p.wound.color.array as Float32Array,
+            p.wound.slots.array as Float32Array<ArrayBuffer>,
+            colorsOf(p.seg.name),
+          );
         stain(p);
       }
     },
@@ -1041,6 +1138,7 @@ export function createSculptBody(
       if (!p.grid) {
         const g = p.built.grid;
         p.grid = { ...g, d: g.d.slice(), slot: g.slot.slice() };
+        p.hurt = made?.wound(p.seg.name, told, q);
       }
       // A stain is as big as its hole, the same on a part that is drawn wider than the trunk.
       const size = Math.min(1, 0.3 + radius * 9) * Math.min(1, CHUNK.spine![0] / sx);
@@ -1048,22 +1146,26 @@ export function createSculptBody(
       if (same) same.size = Math.max(same.size ?? 1, size);
       else p.soaks.push({ x: local.x, y: local.y, z: local.z, t0: clock, size });
       const t0 = performance.now();
-      carveGrid(
-        p.grid,
-        local.x,
-        local.y,
-        local.z,
-        radius / BODY_SCALE / sx,
-        seed,
-        {
-          d0: p.built.grid.d,
-          slot0: p.built.grid.slot,
-          bone: p.seg.bone,
-          ribs: p.seg.name === 'spine',
-          thin: p.seg.name === 'neck' || p.seg.name === 'spine' ? 1 : 1 / sx,
-        },
-        sy / sx,
-      );
+      const thin = p.seg.name === 'neck' || p.seg.name === 'spine' ? 1 : 1 / sx;
+      const wide = radius / BODY_SCALE / sx;
+      if (p.hurt) p.hurt.Dig(local.x, local.y, local.z, wide, seed, sy / sx, thin, p.grid.d);
+      else
+        carveGrid(
+          p.grid,
+          local.x,
+          local.y,
+          local.z,
+          wide,
+          seed,
+          {
+            d0: p.built.grid.d,
+            slot0: p.built.grid.slot,
+            bone: p.seg.bone,
+            ribs: p.seg.name === 'spine',
+            thin,
+          },
+          sy / sx,
+        );
       if (later) p.stale = true;
       else remesh(p);
       const ms = performance.now() - t0;
@@ -1120,6 +1222,8 @@ export function createSculptBody(
       for (const p of parts.values()) {
         // Also when it is dug but not drawn yet, or the hole would come back on the next `update`.
         p.grid = null;
+        p.hurt?.Drop();
+        delete p.hurt;
         p.stale = false;
         p.soaks.length = 0;
         if (p.dots) {

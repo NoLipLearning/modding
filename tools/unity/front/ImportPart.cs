@@ -37,7 +37,7 @@ static class ImportPart
             now = SaveData.Load();
             Doc.Open(q["page"]);
             BrowserSaveUi.Bind(() => now, s => now = s);
-            f(Doc.ById("whatsNew"));
+            f(Doc.ById("bringSave"));
         }
         void Pick(string what)
         {

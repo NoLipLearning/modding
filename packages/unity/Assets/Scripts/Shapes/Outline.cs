@@ -38,7 +38,22 @@ namespace PaidLeave.Shapes
             });
             at = b;
         }
-        public void Arc(double x, double y, double r, double from, double to, bool clockwise)
+        public void CurveTo(double ax, double ay, double bx, double by, double x, double y)
+        {
+            P2 a = at, b = new P2(x, y);
+            double On(double t, double p, double q, double r, double s) { var k = 1 - t; return k * k * k * p + 3 * k * k * t * q + 3 * k * t * t * r + t * t * t * s; }
+            Add(a, fine =>
+            {
+                var l = new List<P2>();
+                for (var i = 0; i <= fine; i++) { var t = (double)i / fine; l.Add(new P2(On(t, a.X, ax, bx, b.X), On(t, a.Y, ay, by, b.Y))); }
+                return l;
+            });
+            at = b;
+        }
+        /// Where the line has got to.
+        public P2 End => at;
+        public void Arc(double x, double y, double r, double from, double to, bool clockwise) => Oval(x, y, r, r, from, to, clockwise);
+        public void Oval(double x, double y, double rx, double ry, double from, double to, bool clockwise)
         {
             const double round = Math.PI * 2, tiny = 2.220446049250313e-16;
             var swing = to - from;
@@ -47,7 +62,7 @@ namespace PaidLeave.Shapes
             while (swing > round) swing -= round;
             if (swing < tiny) swing = same ? 0 : round;
             if (clockwise && !same) swing = swing == round ? -round : swing - round;
-            P2 On(double t) => new P2(x + r * Math.Cos(from + t * swing), y + r * Math.Sin(from + t * swing));
+            P2 On(double t) => new P2(x + rx * Math.Cos(from + t * swing), y + ry * Math.Sin(from + t * swing));
             var start = On(0);
             if (parts.Count > 0 && !start.Equals(at)) LineTo(start.X, start.Y);
             Add(start, fine =>
@@ -87,6 +102,24 @@ namespace PaidLeave.Shapes
                 if (dx * dx + dy * dy <= 1e-10 * 1e-10 * big * big) { l.RemoveAt(k); i--; continue; }
                 was = p;
             }
+        }
+        /// The outline itself as triangles, without thickness: its corners, and three numbers a triangle.
+        public (List<P2> points, List<int> faces) Flat(int fine, IReadOnlyList<Outline> holes)
+        {
+            static void Shut(List<P2> l) { if (l.Count > 2 && l[l.Count - 1].Equals(l[0])) l.RemoveAt(l.Count - 1); }
+            var all = Points(fine);
+            if (!Clockwise(all)) all.Reverse();
+            Shut(all);
+            var starts = new List<int>();
+            foreach (var h in holes)
+            {
+                var l = h.Points(fine);
+                if (Clockwise(l)) l.Reverse();
+                Shut(l);
+                starts.Add(all.Count);
+                all.AddRange(l);
+            }
+            return (all, Ears.Cut(all, starts));
         }
         /// Which way a corner goes when its edges are moved out by one.
         static P2 Way(P2 at, P2 before, P2 after)
