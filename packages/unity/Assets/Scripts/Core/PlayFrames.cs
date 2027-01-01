@@ -4,6 +4,8 @@ using PaidLeave.Sim;
 
 namespace PaidLeave.Core
 {
+    using Stride = PaidLeave.Sim.Stride;
+
     /// The picture between two ticks (video/frames.ts), made with the types of the rules. The bodycam video has its own, for recordings
     /// it read from a file (Replay/Frames.cs).
     public static class PlayFrames

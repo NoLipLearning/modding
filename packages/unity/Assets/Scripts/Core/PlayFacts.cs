@@ -259,7 +259,7 @@ namespace PaidLeave.Core
         {
             var o = w.officer;
             if (!o.alive || o.seated == true || w.opts.patrol == true) return null;
-            var eye = Player.EyeOf(o);
+            var eye = Sim.Player.EyeOf(o);
             double Far(Vec3 p) => V8.Hypot(p.x - o.pos.x, p.z - o.pos.z);
             var suspects = new List<F.OutlineFacts.Person>();
             var i = -1;

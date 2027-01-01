@@ -911,7 +911,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `railKit.ts` | A7 | not started |  |
 | `rain.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
 | `ramFx.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
-| `renderer.ts` | A11 | partly done | Stage.cs draws the scene |
+| `renderer.ts` | A11 | partly done | Core/ScreenUnity.cs draws a C# scene through the lens (`Stage.Show`); needs Unity check |
 | `roadworkView.ts` | A7 | not started |  |
 | `robberyKit.ts` | A7 | not started |  |
 | `roomDress.ts` | A7 | not started |  |
