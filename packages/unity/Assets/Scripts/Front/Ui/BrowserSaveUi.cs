@@ -2,15 +2,15 @@ using System;
 
 namespace PaidLeave.Front
 {
-    /// The card on the title screen that asks a new player for the save of the browser game (Keep/BrowserSave.cs). It hangs where
-    /// "What's new" hangs, which a new player never gets to see.
+    /// The card on the title screen that asks a new player for the save of the browser game (Keep/BrowserSave.cs). The old desktop app
+    /// has a note there that only says where Export and Import are; this one takes its place.
     public static class BrowserSaveUi
     {
-        /// Call it after `WelcomeUi`. `set`: what the menu does with another save.
+        /// `set`: what the menu does with another save.
         public static void Bind(Func<SaveData> get, Action<SaveData> set)
         {
-            var card = Doc.ById("whatsNew");
-            if (card == null || !card.Hidden || !BrowserSave.Offer(get())) return;
+            var card = Doc.ById("bringSave");
+            if (card == null || !BrowserSave.Offer(get())) return;
             var said = Doc.El("span", null, " Save it there first: Settings, Export save. Then pick that file here.");
             var file = Doc.El("input");
             (file.Type, file.Hidden) = ("file", true);

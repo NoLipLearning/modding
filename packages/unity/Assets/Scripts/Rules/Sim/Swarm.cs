@@ -814,7 +814,7 @@ namespace PaidLeave.Sim
         }
 
         public static List<object> SwarmHash(Swarm k) =>
-            new List<object> {
+            Js.Laid(new List<object> {
                 k.rng,
                 k.phase,
                 k.n,
@@ -822,7 +822,7 @@ namespace PaidLeave.Sim
                 k.hp,
                 k.killed,
                 Js.Spread(k.list.FlatMap(c => new List<object> { c.id, c.st, c.x, c.y, c.z, c.hp })),
-            };
+            });
 
         /// <summary>Each drone in the picture: id, kind, x, y, z, its speed three ways, what it is doing, and what it is after.</summary>
         public const double SWARM_STRIDE = 10;

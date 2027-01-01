@@ -98,7 +98,7 @@ namespace PaidLeave.Sim
                     new SayOpts { how = "cut" }
                 );
                 w.oiTag = tag;
-                var e = w.events.At(-1);
+                var e = w.events.FromEnd(1);
                 s.answer = w.t + Js.Or(e?.type == "cmd" ? e.dur : (double?)null, 2) + 0.3;
             }
             else if (s.step == 1 && w.t >= s.answer)

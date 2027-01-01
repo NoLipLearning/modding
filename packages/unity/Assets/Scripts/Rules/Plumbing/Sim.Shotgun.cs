@@ -18,24 +18,24 @@ namespace PaidLeave.Sim
         public object Copy() => new Pellet(this);
     }
 
-    public sealed partial class Shape24 : ICopy, IShape24
+    public sealed partial class Shape20 : ICopy, IShape20
     {
-        public Shape24() { }
-        public Shape24(Shape24 o)
+        public Shape20() { }
+        public Shape20(Shape20 o)
         {
             if (o == null) return;
             part = o.part;
         }
-        public Shape24(IShape24 o)
+        public Shape20(IShape20 o)
         {
             if (o == null) return;
             part = o.part;
         }
-        public object Copy() => new Shape24(this);
-        double? IShape24.part { get => part; set => part = value; }
+        public object Copy() => new Shape20(this);
+        double? IShape20.part { get => part; set => part = value; }
     }
-    [OneOf(typeof(Shape24))]
-    public interface IShape24 : ICopy
+    [OneOf(typeof(Shape20))]
+    public interface IShape20 : ICopy
     {
         double? part { get; set; }
     }

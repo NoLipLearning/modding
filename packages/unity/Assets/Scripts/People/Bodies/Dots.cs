@@ -69,14 +69,14 @@ namespace PaidLeave.People
     {
         public const int Max = 8;
         const double SoakSeconds = 10;
-        public static bool Supports(int count) => count > 0 && count <= Max && Gore.Shown.Soaks;
+        public static bool Supports(int count) => count > 0 && count <= Max && Sculpting.Gore.Shown.Soaks;
 
         public readonly PersonPaint material;
         readonly PersonPaint.Marks marks;
         public ClothDetail(PersonPaint of)
         {
             material = (PersonPaint)of.Clone();
-            material.marks = marks = new PersonPaint.Marks { kind = 1, width = Gore.Shown.stain, at = new Vector4[Max], more = new double[Max] };
+            material.marks = marks = new PersonPaint.Marks { kind = 1, width = Sculpting.Gore.Shown.stain, at = new Vector4[Max], more = new double[Max] };
             for (var i = 0; i < Max; i++) (marks.at[i], marks.more[i]) = (new Vector4(0, 0, 0, -1), 1);
             marks.down.Set(0, -1, 0);
         }

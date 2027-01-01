@@ -197,9 +197,9 @@ namespace PaidLeave.Sim
                 );
             }
             if (c.flag != null) return world.mission.flags.Contains(c.flag);
-            if (c.all != null) return c.all.TrueForAll(x => CheckCondition(world, (Condition)x));
-            if (c.any != null) return c.any.Exists(x => CheckCondition(world, (Condition)x));
-            return !CheckCondition(world, (Condition)c.not);
+            if (c.all != null) return c.all.TrueForAll(x => CheckCondition(world, x));
+            if (c.any != null) return c.any.Exists(x => CheckCondition(world, x));
+            return !CheckCondition(world, c.not);
         }
 
         internal static void RunAction(World world, SharedSchemasAction a)

@@ -85,10 +85,10 @@ namespace PaidLeave
         /// The mixer of the clip that is being made: its sounds come to an end too.
         public Mixer Side { get; private set; }
         /// These orders, and then its sound up to `until` seconds.
-        public void Sound(int id, ITypedArray<double> orders, double until)
+        public void Sound(int id, ITypedArray<double> orders, double until) => Mix(id, orders.ToArray(), until);
+        public void Mix(int id, double[] o, double until)
         {
             if (!clips.TryGetValue(id, out var c) || c.Sound == null) return;
-            var o = orders.ToArray();
             c.Work.Add(() =>
             {
                 Started(c);
@@ -107,10 +107,12 @@ namespace PaidLeave
 
         public bool Room(int id) => !clips.TryGetValue(id, out var c) || c.Bad || Volatile.Read(ref c.Waiting) < 5;
         /// The next picture. `scene`: the 3D under it is what Unity draws next. `more`: the orders of the tall canvas.
-        public void Picture(int id, double at, bool scene, ITypedArray<double> orders, string words, ITypedArray<double> more, string moreWords)
+        public void Picture(int id, double at, bool scene, ITypedArray<double> orders, string words, ITypedArray<double> more, string moreWords) =>
+            Picture(id, at, scene, orders.ToArray(), words.Split('\u0001'), more.ToArray(), moreWords.Split('\u0001'));
+        /// The same from C#.
+        public void Picture(int id, double at, bool scene, double[] o, string[] w, double[] m, string[] mw)
         {
             if (!clips.TryGetValue(id, out var c)) return;
-            var (o, w, m, mw) = (orders.ToArray(), words.Split('\u0001'), more.ToArray(), moreWords.Split('\u0001'));
             var owed = scene ? asked = new Owed() : null;
             Interlocked.Increment(ref c.Waiting);
             c.Work.Add(() =>

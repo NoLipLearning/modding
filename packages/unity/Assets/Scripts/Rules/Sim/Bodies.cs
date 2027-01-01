@@ -246,7 +246,7 @@ namespace PaidLeave.Sim
                 blow.part,
                 blow.dir,
                 opts.dead != true,
-                blow.weapon
+                blow.weapon ?? "pistol"
             ) : null;
             RagdollControl.HitBody(
                 world,

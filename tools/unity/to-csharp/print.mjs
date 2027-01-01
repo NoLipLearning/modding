@@ -1,3 +1,4 @@
+/* eslint-disable no-control-regex */
 // A small line-breaking printer. Code strings carry marks for where a line may be broken.
 export const G = '\x01'; // group start
 export const g = '\x02'; // group end

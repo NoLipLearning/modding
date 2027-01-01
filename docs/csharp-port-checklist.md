@@ -50,6 +50,27 @@ The menus ask for a call through one door (`ICalls`: start, start a shift, leave
 7. A13: reports. A11: stories and checks.
 8. X1: `game.js`, `side.js`, `lips.js`, `rules.js`, ClearScript and the V8 files out of the build. Then a full call, a full shift and a co-op game in a player without them.
 
+### A3 and A4 · all sound, music, voices and lips (Claude, December 31)
+
+Everything today's sound code asks of the mixer is now worked out in C# (`packages/unity/Assets/Scripts/Audio`) and handed to the mixer that was already there. **Off by default. Needs Unity check**: nothing of this has run in Unity.
+
+- Switches: `--native-sound` for all of it, `--native-town-sound` for only the town's noises (A3), `--old-sound` and `--old-town-sound` to go back; an old switch always wins. Whichever side is on makes the sound alone, so nothing plays twice.
+- The rules still run in TypeScript, so today's code says what happened, with one call into C# a picture (`bridge/nativeSound.ts`).
+- Checks: `tools/unity/audio/live.mjs` plays the same call twice in ClearScript and compares every order for the mixer; `tools/unity/audio/lips.mjs` compares the lips; `sh tools/unity/replay/check.sh videosound friendsound` compares the sound of the C# video player and of friends' voices. Numbers are in the pull request.
+- For the C# replays, mic and voice chat (A9, A10): `VideoSound` (the video player's sound), `FriendSound` (friends' voices, and the player's own microphone on bug clips) and `Microphone`. Nothing makes them yet; whoever switches those on does.
+- Still TypeScript until the rules are C#: predicting the player's own shot (`predict.ts`), which walls and doors a sound goes through, and the words of a call.
+- [What is different on purpose, and old faults that were copied](csharp-differences.md)
+
+### B1–B11 · every rule of the game (Claude, December 31)
+
+On `claude/project-thread-clu7dl`, in `packages/unity/Assets/Scripts/Rules`. All of `packages/sim`, `packages/shared` and `packages/director` is C# now: 274 files, made by a converter from the TypeScript and checked against it. **Needs Unity check**: it builds in the Editor, nobody has played it there. Nothing is switched over. How it works and how to compare: [tools/unity/rules-check/README.md](../tools/unity/rules-check/README.md).
+
+- All 73 levels and calls are read the same from `content/`.
+- All 55 calls, one run each (seed 7, chaos bot playing), are the same on every tick: state hash, order of random numbers, number of events, everything in the world every 30 ticks, and at the end the whole recording, the grade and the incident video plan. 135,000 ticks.
+- The same for one whole patrol shift (15,902 ticks), one horde round, and two officers in three calls, a horde round and the start of a shift.
+- Speed in .NET on the same machine: a tick takes 0.16 to 0.57 ms in C# and 0.18 to 0.83 ms in Node. C# makes 80 to 290 KB of garbage a tick. Unity's own numbers are still to be measured.
+- "matches" below means the file was converted and took part in these runs. Branches of the rules that the bot never reached are converted but not compared.
+
 ### A1, A2, A5 · connected to the live picture (Claude, December 31)
 
 On `claude/project-thread-ev4um2`. **Needs Unity check**: nothing of this has run in Unity yet. Switches back: `--old-water`, `--old-hits`, `--old-fireFX`, and `--old-calls` for the short way into C#. How it works: [unity-flecks.md](unity-flecks.md).
@@ -59,24 +80,38 @@ On `claude/project-thread-ev4um2`. **Needs Unity check**: nothing of this has ru
 - The digests in `port-tests/hits.mjs` and `water.mjs` moved because the hooks were added to those files; `reference/typescript` is unchanged.
 - Still TypeScript on purpose: who a pellet hits (`pellets.ts`), pictures of bullet holes (`impactArt.ts`, `impacts.ts`), exactly where a round meets a building, scorch marks and the materials' own shader text.
 
+### A8 · on-screen display, menus, settings and saves (Claude, December 31)
+
+Code in `Assets/Scripts/Front/`, comparison in [tools/unity/front](../tools/unity/front/README.md). **Needs Unity check**: nothing of it has been compiled or run in Unity yet.
+
+- **On-screen display: can be switched on** with `--native-hud`; `--old-hud` always wins. It takes one text a picture (3.6 KB). Off by default until Eric has seen it. Films made inside the game still use the old one, and so do the two counters of the horde and the raccoons.
+- **Menu screens, layout, painting, mouse and keys of the page:** written, same answers as the old code, not switched on. They need the menu half of `app.ts`, which is being written.
+- **Settings, keys, saves, daily, ranks:** the same. The one-time import of a browser career is in `Keep/BrowserSave.cs`.
+- `Menus/PageUnity.cs` shows a C# page in Unity. The level editor's panel uses it too.
+- Speed without Unity: laying out the title screen 24.6 ms in Node, 2.1 ms in C#; the settings 59.1 and 5.0. A picture of the display 0.6 ms in Node and 0.4 in C#, plus 0.5 to write the text for it, which goes away when the rules are in C#.
+- [Old faults, for Eric to decide](csharp-old-faults-menus.md) · [What is different on purpose](csharp-differences.md)
+
 ### A9 and A10 · replays, online play, mic and editor
 
 47 files have C# that gives the same answers as `reference/typescript` on the same input: 26 comparisons, `sh tools/unity/replay/check.sh`. Nothing is switched on and nothing has been compiled or run in Unity: **needs Unity check**. The files stay on "partly done" until then.
 
 - What is there: the video player with its buttons, clips and reels, every camera, the words and cards on the video, voices and tools in replays, photo mode, the online connection and voice chat, the microphone and voice commands, the level editor.
 - What has to come before it can run in a call: the rules in C# (`PaidLeave.Rules`; the small `FromRules*.cs` files go then), people and town drawn by C#, and the sound hooks.
-- Not started: `bridge/videoBar.ts`, the editor's panel on screen, the lobby texts of `bridge/net.ts`.
+- The editor's panel (`Planner/EditorPage.cs`) and the video's buttons (`Replay/Player/VideoBar.cs`) stand on the C# page. They show in Unity once that page has its window there, and stay off by default until Eric has seen them.
+- Not started: the lobby texts of `bridge/net.ts`. `bridge/videoBar.ts` is not needed any more once the C# page is on.
 - [Old faults, for Eric to decide](csharp-old-faults-replay-net.md) · [What is different on purpose](csharp-differences.md)
+
+### A6 · how people stand, walk, fall and gesture
+
+`packages/unity/Assets/Scripts/People/Poses`, off by default (`Poser.On`). The poser puts every joint where the old game does in 40 scenes: `tools/unity/people/compare.sh`. Not compared yet: weight, the tug over a gun, lifting, held things, car roofs, own-hand gestures, officers and the crowd, falls on Unity's physics. **Needs Unity check.**
+
+- [Old faults, for Eric to decide](csharp-old-faults-people.md)
 
 ### M1 · measurement tool
 
 [Busy-call capture instructions](../tools/unity/m1/README.md). The 600-frame ClearScript WaterGrid smoke test passed. Needs Unity check. Waiting for a busy-call report before investigating walker speed or ranking Stage 4. No file status changes.
 
-### A3 · town ambience audition
-
-18 sound types and the zone walk passed the reference audio tolerances. 43,930,624 samples checked across source switches. Needs Unity check. The Editor audition is isolated from the live game. LevelView still starts the old sound directly. No live switch without approval and native level selection.
-
-- Next up is Editor review of A1–A3.
+- Next up is Editor review of A1–A4.
 
 ### A2 · pellet trails and hit surfaces
 
@@ -115,7 +150,7 @@ The three optional hosts share Game.cs. With no flags these three systems use th
 - Lint flagged the existing mutable declaration in raccoonRig.ts and reference directive in bridge/ui/body.ts. Preserve both. See the draft PR for suite results and outstanding checks.
 - Retain the three opt-ins until the comparisons and Eric's Editor review pass.
 
-Of **765 files**, **707 still need work or verification**. This includes 155 with partial C# evidence and 20 on hold. The other 58 need no direct C# port. These are source counts, not a percentage of effort. Bridge and client rows can describe different parts of one feature.
+Of **765 files**, **439 still need work or verification**. This includes 199 with partial C# evidence and 15 on hold. Another 268 match and wait for the look in Unity. The other 58 need no direct C# port. These are source counts, not a percentage of effort. Bridge and client rows can describe different parts of one feature.
 
 ## How to resume
 
@@ -135,12 +170,12 @@ Of **765 files**, **707 still need work or verification**. This includes 155 wit
 
 | Source | Files | New | Partial | Match | Default | Hold | Skip |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `packages/sim` | 237 | 207 | 21 | 0 | 0 | 5 | 4 |
-| `packages/shared` | 26 | 24 | 1 | 0 | 0 | 0 | 1 |
-| `packages/director` | 11 | 10 | 0 | 0 | 0 | 0 | 1 |
-| `packages/client` | 444 | 283 | 111 | 0 | 0 | 8 | 42 |
+| `packages/sim` | 237 | 0 | 0 | 233 | 0 | 0 | 4 |
+| `packages/shared` | 26 | 0 | 0 | 25 | 0 | 0 | 1 |
+| `packages/director` | 11 | 0 | 0 | 10 | 0 | 0 | 1 |
+| `packages/client` | 444 | 217 | 177 | 0 | 0 | 8 | 42 |
 | `packages/unity/bridge` | 47 | 8 | 22 | 0 | 0 | 7 | 10 |
-| **Total** | 765 | 532 | 155 | 0 | 0 | 20 | 58 |
+| **Total** | 765 | 225 | 199 | 268 | 0 | 15 | 58 |
 
 ## Job map
 
@@ -151,28 +186,28 @@ Each file has one primary job for counting. A11–A14 cover additional client wo
 | A1 | Water, hose cuts and lens drops | 6 | 0 | 5 | 0 | 0 | 1 | 0 |
 | A2 | Bullet strikes, debris, cloth, dents and glass | 12 | 1 | 10 | 0 | 0 | 1 | 0 |
 | A3 | Town ambience and listener hookup | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
-| A4 | Other sound, music, voices and lip tracks | 38 | 35 | 1 | 0 | 0 | 0 | 2 |
+| A4 | Other sound, music, voices and lip tracks | 38 | 0 | 36 | 0 | 0 | 0 | 2 |
 | A5 | Fire, smoke and haze | 12 | 1 | 7 | 0 | 0 | 4 | 0 |
-| A6 | People, motion, clothing, equipment, wounds and blood | 110 | 81 | 24 | 0 | 0 | 5 | 0 |
+| A6 | People, motion, clothing, equipment, wounds and blood | 110 | 69 | 36 | 0 | 0 | 5 | 0 |
 | A7 | World, buildings, lighting, vehicles and props | 96 | 86 | 6 | 0 | 0 | 4 | 0 |
-| A8 | HUD, menus, input, settings, save import and storage | 73 | 67 | 5 | 0 | 0 | 0 | 1 |
+| A8 | HUD, menus, input, settings, save import and storage | 73 | 1 | 71 | 0 | 0 | 0 | 1 |
 | A9 | Cameras, replay presentation, clips, export and photo mode | 32 | 1 | 29 | 0 | 0 | 0 | 2 |
 | A10 | Network client, mic, voice commands and editor | 23 | 0 | 23 | 0 | 0 | 0 | 0 |
 | A11 | Application lifetime, frame loop, renderer and worker scheduling | 53 | 10 | 7 | 0 | 0 | 0 | 36 |
 | A12 | Animal models, movement and falls | 12 | 6 | 6 | 0 | 0 | 0 | 0 |
 | A13 | Diagnostics, reporting and bug capture | 7 | 1 | 4 | 0 | 0 | 0 | 2 |
 | A14 | Drone, swarm and net visuals after Job 1 | 4 | 0 | 4 | 0 | 0 | 0 | 0 |
-| B1 | Shared data, content, snapshots, RNG, math and state hash | 37 | 29 | 4 | 0 | 0 | 0 | 4 |
-| B2 | Weapons, ray tests, damage and wounds | 13 | 12 | 1 | 0 | 0 | 0 | 0 |
-| B3 | Motion, navigation, contact, doors and bodies | 39 | 32 | 5 | 0 | 0 | 2 | 0 |
-| B4 | Vehicles, drivers on the road and traffic | 19 | 17 | 0 | 0 | 0 | 2 | 0 |
-| B5 | People, perception, crowds, arrests and live AI | 42 | 28 | 12 | 0 | 0 | 1 | 1 |
-| B6 | Conversation, commands, partner, backup and dispatch | 28 | 28 | 0 | 0 | 0 | 0 | 0 |
-| B7 | K9, animals, responders, fire and water | 36 | 36 | 0 | 0 | 0 | 0 | 0 |
-| B8 | Calls, scenes, shifts, career, scoring and review | 36 | 36 | 0 | 0 | 0 | 0 | 0 |
-| B9 | Other modes, drones, horde and duel | 12 | 12 | 0 | 0 | 0 | 0 | 0 |
-| B10 | Director, recorder, replay rules and co-op sync | 13 | 12 | 0 | 0 | 0 | 0 | 1 |
-| B11 | World and complete call step | 2 | 1 | 1 | 0 | 0 | 0 | 0 |
+| B1 | Shared data, content, snapshots, RNG, math and state hash | 37 | 1 | 1 | 31 | 0 | 0 | 4 |
+| B2 | Weapons, ray tests, damage and wounds | 13 | 0 | 0 | 13 | 0 | 0 | 0 |
+| B3 | Motion, navigation, contact, doors and bodies | 39 | 0 | 0 | 39 | 0 | 0 | 0 |
+| B4 | Vehicles, drivers on the road and traffic | 19 | 0 | 0 | 19 | 0 | 0 | 0 |
+| B5 | People, perception, crowds, arrests and live AI | 42 | 0 | 0 | 41 | 0 | 0 | 1 |
+| B6 | Conversation, commands, partner, backup and dispatch | 28 | 0 | 0 | 28 | 0 | 0 | 0 |
+| B7 | K9, animals, responders, fire and water | 36 | 0 | 0 | 36 | 0 | 0 | 0 |
+| B8 | Calls, scenes, shifts, career, scoring and review | 36 | 0 | 0 | 36 | 0 | 0 | 0 |
+| B9 | Other modes, drones, horde and duel | 12 | 0 | 0 | 12 | 0 | 0 | 0 |
+| B10 | Director, recorder, replay rules and co-op sync | 13 | 0 | 0 | 12 | 0 | 0 | 1 |
+| B11 | World and complete call step | 2 | 1 | 0 | 1 | 0 | 0 | 0 |
 | X1 | Remove scripting dependencies from Unity builds | 9 | 0 | 0 | 0 | 0 | 0 | 9 |
 
 **A11** includes boot, scene submission and background jobs. **A12** covers the animals players see while B7 handles their rules. **A13** keeps opt-in diagnostics and reporting. **A14** verifies the drone code brought in by Job 1 and covers remaining presentation. **X1** retires the Unity use of all TS shims, scripts, worker and lip engines, ClearScript and V8 runtime binaries. Check Game.cs, Rules.cs, Side.cs, build inputs and the packaged player. Keep the standalone browser and Node reference runnable.
@@ -209,315 +244,315 @@ Join each directory heading and filename for the repository path. A blank note m
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `actScene.ts` | B8 | not started |  |
-| `acting.ts` | B3 | not started |  |
-| `aftermath.ts` | B8 | not started |  |
-| `animalRoom.ts` | B7 | not started |  |
-| `animalShape.ts` | B7 | not started |  |
-| `animalToss.ts` | B7 | not started |  |
-| `awards.ts` | B8 | not started |  |
-| `backup.ts` | B6 | not started |  |
+| `actScene.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `acting.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `aftermath.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `animalRoom.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `animalShape.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `animalToss.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `awards.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `backup.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
 | `balance.ts` | B1 | not needed | Offline QA bot |
-| `banter.ts` | B6 | not started |  |
-| `beanbag.ts` | B2 | not started |  |
-| `beatDefs.ts` | B8 | not started |  |
-| `beats.ts` | B8 | not started |  |
-| `bleed.ts` | B2 | not started |  |
-| `bodies.ts` | B3 | not started |  |
-| `carDents.ts` | B4 | not started |  |
-| `carGlass.ts` | B4 | not started |  |
-| `carHit.ts` | B4 | Claude Code owns it | Runovers |
-| `carRadio.ts` | B4 | not started |  |
-| `career.ts` | B8 | not started |  |
-| `cases.ts` | B8 | not started |  |
-| `cast.ts` | B5 | not started |  |
+| `banter.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
+| `beanbag.ts` | B2 | matches | Converted. Whole calls compared, see the note at the top |
+| `beatDefs.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `beats.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `bleed.ts` | B2 | matches | Converted. Whole calls compared, see the note at the top |
+| `bodies.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `carDents.ts` | B4 | matches | Converted. Whole calls compared, see the note at the top |
+| `carGlass.ts` | B4 | matches | Converted. Whole calls compared, see the note at the top |
+| `carHit.ts` | B4 | matches | Converted. Whole calls compared, see the note at the top |
+| `carRadio.ts` | B4 | matches | Converted. Whole calls compared, see the note at the top |
+| `career.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `cases.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `cast.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
 | `chaos.ts` | B1 | not needed | Offline QA bot |
-| `chase.ts` | B4 | not started |  |
-| `closing.ts` | B8 | not started |  |
-| `colliderGrid.ts` | B3 | partly done | ColliderGrid.cs |
-| `combat.ts` | B2 | not started |  |
-| `commands.ts` | B6 | not started |  |
-| `copBarks.ts` | B6 | not started |  |
-| `cotPath.ts` | B7 | not started |  |
-| `coverStory.ts` | B8 | not started |  |
-| `crew.ts` | B8 | not started |  |
-| `critters.ts` | B7 | not started |  |
-| `crowd.ts` | B5 | partly done | Crowd.cs |
-| `districts.ts` | B8 | not started |  |
-| `doors.ts` | B3 | partly done | Walk.cs covers collision or panels |
-| `drives.ts` | B4 | not started |  |
-| `duel.ts` | B9 | not started |  |
-| `ems.ts` | B7 | not started |  |
-| `emsBeside.ts` | B7 | not started |  |
-| `emsBoom.ts` | B7 | not started |  |
-| `emsCare.ts` | B7 | not started |  |
-| `emsCrew.ts` | B7 | not started |  |
-| `emsDoors.ts` | B7 | not started |  |
-| `emsPatient.ts` | B7 | not started |  |
-| `emsPose.ts` | B7 | not started |  |
-| `emsShock.ts` | B7 | not started |  |
-| `emsVan.ts` | B7 | not started |  |
-| `equipment.ts` | B1 | not started |  |
-| `extinguisher.ts` | B7 | not started |  |
-| `faces.ts` | B3 | not started |  |
-| `fireCrew.ts` | B7 | not started |  |
-| `fireCrewLines.ts` | B7 | not started |  |
-| `fireCrewPose.ts` | B7 | not started |  |
-| `fireLines.ts` | B7 | not started |  |
-| `fireWays.ts` | B7 | not started |  |
-| `fires.ts` | B7 | not started |  |
-| `firstShift.ts` | B8 | not started |  |
-| `fists.ts` | B3 | not started |  |
-| `fleet.ts` | B9 | not started |  |
-| `fpv.ts` | B9 | not started |  |
-| `fpvDice.ts` | B9 | not started |  |
-| `fpvNetActs.ts` | B9 | not started |  |
-| `fpvNets.ts` | B9 | not started |  |
-| `fpvPoses.ts` | B9 | not started |  |
-| `fpvTour.ts` | B9 | not started |  |
-| `freeRoam.ts` | B8 | not started |  |
-| `fuel.ts` | B7 | not started |  |
-| `gait.ts` | B3 | not started |  |
-| `grab.ts` | B3 | Claude Code owns it | Grab |
-| `handsOn.ts` | B3 | not started |  |
-| `headline.ts` | B8 | not started |  |
-| `heat.ts` | B9 | not started |  |
-| `heave.ts` | B8 | not started |  |
-| `horde.ts` | B9 | not started |  |
-| `hoseHold.ts` | B7 | not started |  |
-| `ia.ts` | B8 | not started |  |
+| `chase.ts` | B4 | matches | Converted. Whole calls compared, see the note at the top |
+| `closing.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `colliderGrid.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `combat.ts` | B2 | matches | Converted. Whole calls compared, see the note at the top |
+| `commands.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
+| `copBarks.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
+| `cotPath.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `coverStory.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `crew.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `critters.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `crowd.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `districts.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `doors.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `drives.ts` | B4 | matches | Converted. Whole calls compared, see the note at the top |
+| `duel.ts` | B9 | matches | Converted. Whole calls compared, see the note at the top |
+| `ems.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `emsBeside.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `emsBoom.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `emsCare.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `emsCrew.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `emsDoors.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `emsPatient.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `emsPose.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `emsShock.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `emsVan.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `equipment.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `extinguisher.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `faces.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `fireCrew.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `fireCrewLines.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `fireCrewPose.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `fireLines.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `fireWays.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `fires.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `firstShift.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `fists.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `fleet.ts` | B9 | matches | Converted. Whole calls compared, see the note at the top |
+| `fpv.ts` | B9 | matches | Converted. Whole calls compared, see the note at the top |
+| `fpvDice.ts` | B9 | matches | Converted. Whole calls compared, see the note at the top |
+| `fpvNetActs.ts` | B9 | matches | Converted. Whole calls compared, see the note at the top |
+| `fpvNets.ts` | B9 | matches | Converted. Whole calls compared, see the note at the top |
+| `fpvPoses.ts` | B9 | matches | Converted. Whole calls compared, see the note at the top |
+| `fpvTour.ts` | B9 | matches | Converted. Whole calls compared, see the note at the top |
+| `freeRoam.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `fuel.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `gait.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `grab.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `handsOn.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `headline.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `heat.ts` | B9 | matches | Converted. Whole calls compared, see the note at the top |
+| `heave.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `horde.ts` | B9 | matches | Converted. Whole calls compared, see the note at the top |
+| `hoseHold.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `ia.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
 | `index.ts` | B1 | not needed | TS re-exports only |
-| `interactions.ts` | B5 | not started |  |
-| `jolts.ts` | B3 | not started |  |
-| `jump.ts` | B3 | not started |  |
-| `k9.ts` | B7 | not started |  |
-| `k9Bolt.ts` | B7 | not started |  |
-| `k9Calm.ts` | B7 | not started |  |
-| `k9Chase.ts` | B7 | not started |  |
-| `k9Find.ts` | B7 | not started |  |
-| `k9Hurt.ts` | B7 | not started |  |
-| `k9Round.ts` | B7 | not started |  |
-| `k9Track.ts` | B7 | not started |  |
-| `keys.ts` | B3 | not started |  |
-| `laughs.ts` | B6 | not started |  |
-| `limbs.ts` | B2 | not started |  |
-| `limpCars.ts` | B4 | Claude Code owns it | Runovers |
-| `longGunPeople.ts` | B5 | not started |  |
-| `longGuns.ts` | B2 | not started |  |
-| `looks.ts` | B3 | not started |  |
-| `menu.ts` | B6 | not started |  |
-| `mess.ts` | B8 | not started |  |
-| `mission.ts` | B8 | not started |  |
-| `modifiers.ts` | B8 | not started |  |
-| `moreMoves.ts` | B3 | not started |  |
-| `moveKit.ts` | B3 | not started |  |
-| `muck.ts` | B8 | not started |  |
-| `nav.ts` | B3 | partly done | Navigation.cs |
-| `net.ts` | B10 | not started |  |
-| `nudge.ts` | B8 | not started |  |
-| `officerActing.ts` | B3 | not started |  |
-| `officerDown.ts` | B3 | not started |  |
-| `officerWounds.ts` | B2 | not started |  |
-| `others.ts` | B7 | not started |  |
-| `othersActing.ts` | B3 | not started |  |
-| `pacing.ts` | B8 | not started |  |
-| `passing.ts` | B4 | not started |  |
-| `personalSpace.ts` | B5 | not started |  |
-| `player.ts` | B3 | partly done | Walk.cs covers collision or panels |
-| `points.ts` | B1 | not started |  |
-| `pursuit.ts` | B4 | not started |  |
-| `pursuitCrash.ts` | B4 | not started |  |
-| `pursuitLines.ts` | B4 | not started |  |
-| `pursuitRail.ts` | B4 | not started |  |
-| `pursuitStyles.ts` | B4 | not started |  |
-| `pursuitTraffic.ts` | B4 | not started |  |
-| `pursuitTries.ts` | B4 | not started |  |
-| `raycast.ts` | B2 | partly done | Sight.cs handles perception rays only |
-| `raycastTags.ts` | B2 | not started |  |
-| `recorder.ts` | B10 | not started |  |
-| `residents.ts` | B5 | not started |  |
-| `review.ts` | B8 | not started |  |
-| `rideAlong.ts` | B8 | not started |  |
-| `rifle.ts` | B2 | not started |  |
-| `rising.ts` | B3 | not started |  |
-| `rng.ts` | B1 | partly done | Foundations.cs |
-| `roadwork.ts` | B8 | not started |  |
-| `rookie.ts` | B8 | not started |  |
-| `rooms.ts` | B8 | not started |  |
-| `roundCar.ts` | B7 | not started |  |
-| `scene.ts` | B8 | not started |  |
-| `search.ts` | B5 | not started |  |
-| `secrets.ts` | B8 | not started |  |
-| `shift.ts` | B8 | not started |  |
-| `shiftShape.ts` | B8 | not started |  |
-| `shiftSnapshot.ts` | B1 | not started |  |
-| `shotgun.ts` | B2 | not started |  |
-| `shotsFired.ts` | B2 | not started |  |
-| `shown.ts` | B3 | not started |  |
-| `sight.ts` | B5 | partly done | Sight.cs |
-| `sights.ts` | B2 | not started |  |
-| `skeleton.ts` | B3 | not started |  |
-| `smoke.ts` | B7 | not started |  |
-| `snapshot.ts` | B1 | not started |  |
-| `spikes.ts` | B4 | not started |  |
-| `stage.ts` | B8 | not started |  |
-| `stickyDoors.ts` | B3 | not started |  |
-| `stop.ts` | B8 | not started |  |
-| `stopCar.ts` | B4 | not started |  |
-| `streetStop.ts` | B8 | not started |  |
-| `streetTalk.ts` | B6 | not started |  |
-| `suspects.ts` | B5 | partly done | People.cs covers selected decisions |
-| `swarm.ts` | B9 | not started |  |
-| `swarmShape.ts` | B9 | not started |  |
-| `tased.ts` | B2 | not started |  |
-| `tells.ts` | B5 | not started |  |
-| `tended.ts` | B3 | not started |  |
-| `townJokes.ts` | B6 | not started |  |
-| `traffic.ts` | B4 | not started |  |
-| `trip.ts` | B8 | not started |  |
-| `tumble.ts` | B3 | not started |  |
-| `tutorial.ts` | B8 | not started |  |
-| `types.ts` | B1 | partly done | Foundations.cs |
-| `unsteady.ts` | B3 | not started |  |
-| `vehicle.ts` | B4 | not started |  |
-| `walk.ts` | B3 | partly done | Walk.cs covers collision or panels |
-| `wardrobe.ts` | B3 | not started |  |
-| `water.ts` | B7 | not started |  |
-| `woozy.ts` | B3 | not started |  |
-| `world.ts` | B11 | partly done | Comparison.cs probes fields only. B1 must port stateHash |
+| `interactions.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `jolts.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `jump.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `k9.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `k9Bolt.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `k9Calm.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `k9Chase.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `k9Find.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `k9Hurt.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `k9Round.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `k9Track.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `keys.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `laughs.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
+| `limbs.ts` | B2 | matches | Converted. Whole calls compared, see the note at the top |
+| `limpCars.ts` | B4 | matches | Converted. Whole calls compared, see the note at the top |
+| `longGunPeople.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `longGuns.ts` | B2 | matches | Converted. Whole calls compared, see the note at the top |
+| `looks.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `menu.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
+| `mess.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `mission.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `modifiers.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `moreMoves.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `moveKit.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `muck.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `nav.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `net.ts` | B10 | matches | Converted. Whole calls compared, see the note at the top |
+| `nudge.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `officerActing.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `officerDown.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `officerWounds.ts` | B2 | matches | Converted. Whole calls compared, see the note at the top |
+| `others.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `othersActing.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `pacing.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `passing.ts` | B4 | matches | Converted. Whole calls compared, see the note at the top |
+| `personalSpace.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `player.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `points.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `pursuit.ts` | B4 | matches | Converted. Whole calls compared, see the note at the top |
+| `pursuitCrash.ts` | B4 | matches | Converted. Whole calls compared, see the note at the top |
+| `pursuitLines.ts` | B4 | matches | Converted. Whole calls compared, see the note at the top |
+| `pursuitRail.ts` | B4 | matches | Converted. Whole calls compared, see the note at the top |
+| `pursuitStyles.ts` | B4 | matches | Converted. Whole calls compared, see the note at the top |
+| `pursuitTraffic.ts` | B4 | matches | Converted. Whole calls compared, see the note at the top |
+| `pursuitTries.ts` | B4 | matches | Converted. Whole calls compared, see the note at the top |
+| `raycast.ts` | B2 | matches | Converted. Whole calls compared, see the note at the top |
+| `raycastTags.ts` | B2 | matches | Converted. Whole calls compared, see the note at the top |
+| `recorder.ts` | B10 | matches | Converted. Whole calls compared, see the note at the top |
+| `residents.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `review.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `rideAlong.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `rifle.ts` | B2 | matches | Converted. Whole calls compared, see the note at the top |
+| `rising.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `rng.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `roadwork.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `rookie.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `rooms.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `roundCar.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `scene.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `search.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `secrets.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `shift.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `shiftShape.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `shiftSnapshot.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `shotgun.ts` | B2 | matches | Converted. Whole calls compared, see the note at the top |
+| `shotsFired.ts` | B2 | matches | Converted. Whole calls compared, see the note at the top |
+| `shown.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `sight.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `sights.ts` | B2 | matches | Converted. Whole calls compared, see the note at the top |
+| `skeleton.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `smoke.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `snapshot.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `spikes.ts` | B4 | matches | Converted. Whole calls compared, see the note at the top |
+| `stage.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `stickyDoors.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `stop.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `stopCar.ts` | B4 | matches | Converted. Whole calls compared, see the note at the top |
+| `streetStop.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `streetTalk.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
+| `suspects.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `swarm.ts` | B9 | matches | Converted. Whole calls compared, see the note at the top |
+| `swarmShape.ts` | B9 | matches | Converted. Whole calls compared, see the note at the top |
+| `tased.ts` | B2 | matches | Converted. Whole calls compared, see the note at the top |
+| `tells.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `tended.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `townJokes.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
+| `traffic.ts` | B4 | matches | Converted. Whole calls compared, see the note at the top |
+| `trip.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `tumble.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `tutorial.ts` | B8 | matches | Converted. Whole calls compared, see the note at the top |
+| `types.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `unsteady.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `vehicle.ts` | B4 | matches | Converted. Whole calls compared, see the note at the top |
+| `walk.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `wardrobe.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `water.ts` | B7 | matches | Converted. Whole calls compared, see the note at the top |
+| `woozy.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `world.ts` | B11 | matches | Converted. Whole calls compared, see the note at the top |
 
 ### `packages/sim/src/brain` · 6
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `attach.ts` | B5 | partly done | Brain.cs |
-| `hints.ts` | B5 | partly done | Brain.cs |
+| `attach.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `hints.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
 | `index.ts` | B5 | not needed | TS re-exports only |
-| `life.ts` | B5 | partly done | Life.cs and Places.cs |
-| `memory.ts` | B5 | partly done | Brain.cs |
-| `traits.ts` | B5 | partly done | Brain.cs |
+| `life.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `memory.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `traits.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
 
 ### `packages/sim/src/civilians` · 5
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `ai.ts` | B5 | partly done | People.cs covers selected decisions |
-| `assist.ts` | B5 | partly done | People.cs covers selected decisions |
-| `lines.ts` | B5 | not started |  |
-| `onward.ts` | B5 | not started |  |
-| `target.ts` | B5 | not started |  |
+| `ai.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `assist.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `lines.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `onward.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `target.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
 
 ### `packages/sim/src/dialogue` · 20
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `attention.ts` | B6 | not started |  |
-| `beats.ts` | B6 | not started |  |
-| `checkin.ts` | B6 | not started |  |
-| `delivery.ts` | B6 | not started |  |
-| `expressions.ts` | B6 | not started |  |
-| `floor.ts` | B6 | not started |  |
-| `gestures.ts` | B6 | not started |  |
-| `guessFace.ts` | B6 | not started |  |
-| `heardOf.ts` | B6 | not started |  |
-| `hearing.ts` | B6 | not started |  |
-| `interrupt.ts` | B6 | not started |  |
-| `onekey.ts` | B6 | not started |  |
-| `pace.ts` | B6 | not started |  |
-| `personal.ts` | B6 | not started |  |
-| `reactions.ts` | B6 | not started |  |
-| `silence.ts` | B6 | not started |  |
-| `story.ts` | B6 | not started |  |
-| `takes.ts` | B6 | not started |  |
-| `talk.ts` | B6 | not started |  |
-| `unasked.ts` | B6 | not started |  |
+| `attention.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
+| `beats.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
+| `checkin.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
+| `delivery.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
+| `expressions.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
+| `floor.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
+| `gestures.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
+| `guessFace.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
+| `heardOf.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
+| `hearing.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
+| `interrupt.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
+| `onekey.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
+| `pace.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
+| `personal.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
+| `reactions.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
+| `silence.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
+| `story.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
+| `takes.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
+| `talk.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
+| `unasked.ts` | B6 | matches | Converted. Whole calls compared, see the note at the top |
 
 ### `packages/sim/src/driver` · 21
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `actions.ts` | B5 | not started |  |
-| `ai.ts` | B5 | not started |  |
-| `brawl.ts` | B5 | not started | Wait for pull state |
-| `fight.ts` | B5 | not started |  |
-| `headedOff.ts` | B5 | not started |  |
-| `legShot.ts` | B5 | not started |  |
-| `lines.ts` | B5 | not started |  |
-| `mood.ts` | B5 | not started |  |
-| `personality.ts` | B5 | partly done | People.cs covers selected decisions |
-| `pile.ts` | B5 | not started | Wait for pull state |
-| `pull.ts` | B5 | Claude Code owns it | Brawl pull |
-| `runOff.ts` | B5 | not started |  |
-| `shootout.ts` | B5 | not started |  |
-| `slump.ts` | B5 | not started |  |
-| `struggle.ts` | B5 | not started |  |
-| `temper.ts` | B5 | partly done | People.cs covers selected decisions |
-| `turned.ts` | B5 | not started |  |
-| `twists.ts` | B5 | not started |  |
-| `wildcards.ts` | B5 | not started |  |
-| `woundPose.ts` | B5 | not started |  |
-| `yelps.ts` | B5 | not started |  |
+| `actions.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `ai.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `brawl.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `fight.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `headedOff.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `legShot.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `lines.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `mood.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `personality.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `pile.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `pull.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `runOff.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `shootout.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `slump.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `struggle.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `temper.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `turned.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `twists.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `wildcards.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `woundPose.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
+| `yelps.ts` | B5 | matches | Converted. Whole calls compared, see the note at the top |
 
 ### `packages/sim/src/ragdoll` · 9
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `body.ts` | B3 | not started |  |
-| `brace.ts` | B3 | not started |  |
-| `carSolid.ts` | B3 | Claude Code owns it | Runover contact |
-| `control.ts` | B3 | not started |  |
-| `forces.ts` | B3 | not started |  |
-| `skeleton.ts` | B3 | not started |  |
-| `solver.ts` | B3 | not started |  |
-| `styles.ts` | B3 | not started |  |
-| `tase.ts` | B3 | not started |  |
+| `body.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `brace.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `carSolid.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `control.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `forces.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `skeleton.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `solver.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `styles.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
+| `tase.ts` | B3 | matches | Converted. Whole calls compared, see the note at the top |
 
 ### `packages/shared/src` · 26
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `beatSheet.ts` | B1 | not started |  |
-| `catalog.ts` | B1 | not started |  |
-| `clock.ts` | B1 | not started |  |
-| `community.ts` | B1 | not started |  |
-| `contentDepth.ts` | B1 | not started |  |
-| `decor.ts` | B1 | not started |  |
-| `dialogue.ts` | B1 | not started |  |
-| `events.ts` | B1 | not started |  |
-| `generator.ts` | B1 | not started |  |
+| `beatSheet.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `catalog.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `clock.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `community.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `contentDepth.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `decor.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `dialogue.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `events.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `generator.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
 | `index.ts` | B1 | not needed | TS re-exports only |
-| `interior.ts` | B1 | not started |  |
-| `level.ts` | B1 | not started |  |
-| `math.ts` | B1 | partly done | Foundations.cs and V8.cs |
-| `openUp.ts` | B1 | not started |  |
-| `outfits.ts` | B1 | not started |  |
-| `personality.ts` | B1 | not started |  |
-| `pronouns.ts` | B1 | not started |  |
-| `scene.ts` | B1 | not started |  |
-| `schemas.ts` | B1 | not started |  |
-| `secrets.ts` | B1 | not started |  |
-| `stage.ts` | B1 | not started |  |
-| `stageSite.ts` | B1 | not started |  |
-| `terrain.ts` | B1 | not started |  |
-| `timeOfDay.ts` | B1 | not started |  |
-| `voice.ts` | B1 | not started |  |
-| `voiceCast.ts` | B1 | not started |  |
+| `interior.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `level.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `math.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `openUp.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `outfits.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `personality.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `pronouns.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `scene.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `schemas.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `secrets.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `stage.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `stageSite.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `terrain.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `timeOfDay.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `voice.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `voiceCast.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
 
 ### `packages/director/src` · 11
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `adaptive.ts` | B10 | not started |  |
-| `best.ts` | B10 | not started |  |
-| `clip.ts` | B10 | not started |  |
-| `dogCam.ts` | B10 | not started |  |
+| `adaptive.ts` | B10 | matches | Converted. Whole calls compared, see the note at the top |
+| `best.ts` | B10 | matches | Converted. Whole calls compared, see the note at the top |
+| `clip.ts` | B10 | matches | Converted. Whole calls compared, see the note at the top |
+| `dogCam.ts` | B10 | matches | Converted. Whole calls compared, see the note at the top |
 | `index.ts` | B10 | not needed | TS re-exports only |
-| `limpBodies.ts` | B10 | not started |  |
-| `narration.ts` | B10 | not started |  |
-| `partnerCams.ts` | B10 | not started |  |
-| `plan.ts` | B10 | not started |  |
-| `spin.ts` | B10 | not started |  |
-| `timeline.ts` | B10 | not started |  |
+| `limpBodies.ts` | B10 | matches | Converted. Whole calls compared, see the note at the top |
+| `narration.ts` | B10 | matches | Converted. Whole calls compared, see the note at the top |
+| `partnerCams.ts` | B10 | matches | Converted. Whole calls compared, see the note at the top |
+| `plan.ts` | B10 | matches | Converted. Whole calls compared, see the note at the top |
+| `spin.ts` | B10 | matches | Converted. Whole calls compared, see the note at the top |
+| `timeline.ts` | B10 | matches | Converted. Whole calls compared, see the note at the top |
 
 ### `packages/client` · 1
 
@@ -532,29 +567,29 @@ Join each directory heading and filename for the repository path. A blank note m
 | `app.ts` | A11 | not started |  |
 | `beta.ts` | A13 | not started |  |
 | `bugClip.ts` | A13 | partly done | Tapes.cs handles capture |
-| `chestCues.ts` | A4 | not started |  |
+| `chestCues.ts` | A4 | partly done | Audio/ToolSounds.cs and Replay/ChestCues.cs |
 | `content.ts` | B1 | not started |  |
-| `cosmetics.ts` | A8 | not started |  |
-| `credits.ts` | A8 | not started |  |
-| `daily.ts` | A8 | not started |  |
+| `cosmetics.ts` | A8 | partly done | Front/Keep/Cosmetics.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `credits.ts` | A8 | partly done | Front/Keep/Credits.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `daily.ts` | A8 | partly done | Front/Keep/Daily.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `debugApi.ts` | A13 | not needed | Browser test entry |
-| `demo.ts` | A8 | not started |  |
+| `demo.ts` | A8 | partly done | Front/Ui/DemoUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `desktop.ts` | A11 | not needed | Electron wrapper |
 | `fpvCam.ts` | A9 | partly done | Replay/Cameras/FpvCam.cs. Same answers as the old code; needs Unity check |
-| `hordeHud.ts` | A8 | not started |  |
-| `input.ts` | A8 | not started |  |
-| `keys.ts` | A8 | not started |  |
+| `hordeHud.ts` | A8 | partly done | Front/Hud/HordeHud.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `input.ts` | A8 | partly done | Front/Hands.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `keys.ts` | A8 | partly done | Front/Keep/Keys.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `loop.ts` | A11 | not started |  |
 | `main.ts` | A11 | not needed | Browser bootstrap and CSS |
 | `perf.ts` | A11 | not started |  |
 | `photo.ts` | A9 | partly done | Replay/Cameras/Photo.cs, PhotoUnity.cs. Same answers as the old code; needs Unity check |
 | `play.ts` | A11 | partly done | Game.cs hosts play. Job 1 includes weapon motion |
-| `quality.ts` | A8 | not started |  |
-| `raccoonHud.ts` | A8 | not started |  |
+| `quality.ts` | A8 | partly done | Front/Keep/Quality.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `raccoonHud.ts` | A8 | partly done | Front/Hud/RaccoonHud.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `report.ts` | A13 | partly done | Reports.cs transports reports |
-| `saves.ts` | A8 | partly done | Store.cs handles persistence. Import browser saves once |
+| `saves.ts` | A8 | partly done | Front/Keep/Saves.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `sentry.ts` | A13 | partly done | Reports.cs transports reports |
-| `settings.ts` | A8 | not started |  |
+| `settings.ts` | A8 | partly done | Front/Keep/Settings.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `swarmCam.ts` | A9 | partly done | Replay/Cameras/SwarmCam.cs. Same answers as the old code; needs Unity check |
 | `taserScene.ts` | A6 | not started |  |
 | `views.ts` | A11 | partly done | Tasers.cs. Hold runover changes |
@@ -565,42 +600,42 @@ Join each directory heading and filename for the repository path. A blank note m
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `acoustics.ts` | A4 | not started |  |
-| `bodyFalls.ts` | A4 | not started |  |
-| `boomSound.ts` | A4 | not started |  |
-| `captionTime.ts` | A4 | not started |  |
-| `carAudio.ts` | A4 | not started |  |
-| `carRadio.ts` | A4 | not started |  |
-| `clipTape.ts` | A4 | not started |  |
-| `clips.ts` | A4 | not started |  |
-| `fallSurface.ts` | A4 | not started |  |
-| `fireSound.ts` | A4 | not started |  |
-| `fistSound.ts` | A4 | not started |  |
-| `fleetSound.ts` | A4 | not started |  |
-| `fpvSound.ts` | A4 | not started |  |
+| `acoustics.ts` | A4 | partly done | Acoustics.cs. The walls and doors are still asked in TypeScript until the rules are C# |
+| `bodyFalls.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `boomSound.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `captionTime.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `carAudio.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `carRadio.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `clipTape.ts` | A4 | partly done | Reel.cs, VideoSound.cs |
+| `clips.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `fallSurface.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `fireSound.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `fistSound.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `fleetSound.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `fpvSound.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
 | `ledger.ts` | A4 | not needed | Reference sound test log. Use for comparisons |
-| `lipSync.ts` | A4 | not started |  |
-| `lipWorker.ts` | A4 | not started |  |
-| `lips.ts` | A4 | not started |  |
-| `mouthTrack.ts` | A4 | not started |  |
-| `pieceMusic.ts` | A4 | not started |  |
-| `pieceSounds.ts` | A4 | not started |  |
-| `predict.ts` | A4 | not started |  |
-| `raccoonSounds.ts` | A4 | not started |  |
-| `reverb.ts` | A4 | not started |  |
-| `samples.ts` | A4 | not started |  |
-| `sceneSound.ts` | A4 | not started |  |
-| `sfx.ts` | A4 | partly done | Mixer.cs and MadeSounds.cs. Skip Web Audio setup |
-| `shiftRadio.ts` | A4 | not started |  |
-| `smallSounds.ts` | A4 | not started |  |
-| `soundZones.ts` | A3 | partly done | TownAudition.cs comparison. Live level selection pending |
-| `speech.ts` | A4 | not started |  |
-| `speechQueue.ts` | A4 | not started |  |
-| `swarmSound.ts` | A4 | not started |  |
-| `toolSounds.ts` | A4 | not started |  |
-| `voicePick.ts` | A4 | not started |  |
-| `voiceTone.ts` | A4 | not started |  |
-| `workingSet.ts` | A4 | not started |  |
+| `lipSync.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `lipWorker.ts` | A4 | partly done | Lips.cs, on a thread of its own |
+| `lips.ts` | A4 | partly done | Lips.cs, Mouths.cs |
+| `mouthTrack.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `pieceMusic.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `pieceSounds.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `predict.ts` | A4 | partly done | Predicting the own shot stays with the rules; its sounds are C# |
+| `raccoonSounds.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `reverb.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `samples.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `sceneSound.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `sfx.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `shiftRadio.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `smallSounds.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `soundZones.ts` | A3 | partly done | TownZones.cs in the live game, --native-town-sound |
+| `speech.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `speechQueue.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `swarmSound.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `toolSounds.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `voicePick.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `voiceTone.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
+| `workingSet.ts` | A4 | partly done | Same orders as today, --native-sound. Needs Unity check |
 
 ### `packages/client/src/camera` · 2
 
@@ -622,27 +657,27 @@ Join each directory heading and filename for the repository path. A blank note m
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `crosshair.ts` | A8 | not started |  |
-| `draw.ts` | A8 | not started |  |
-| `fit.ts` | A8 | not started |  |
-| `fpvHud.ts` | A8 | not started |  |
-| `fpvMarks.ts` | A8 | not started |  |
-| `gear.ts` | A8 | not started |  |
-| `hints.ts` | A8 | not started |  |
-| `hitDir.ts` | A8 | not started |  |
-| `hud.ts` | A8 | not started |  |
-| `notebook.ts` | A8 | not started |  |
-| `objectives.ts` | A8 | not started |  |
-| `offFaces.ts` | A8 | not started |  |
-| `outline.ts` | A8 | not started |  |
-| `prompt.ts` | A8 | not started |  |
-| `quick.ts` | A8 | not started |  |
-| `scale.ts` | A8 | not started |  |
-| `shift.ts` | A8 | not started |  |
-| `swarmHud.ts` | A8 | not started |  |
-| `tutorial.ts` | A8 | not started |  |
-| `waypoint.ts` | A8 | not started |  |
-| `wheel.ts` | A8 | not started |  |
+| `crosshair.ts` | A8 | partly done | Front/Hud/Crosshair.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `draw.ts` | A8 | partly done | Front/Hud/Draw.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `fit.ts` | A8 | partly done | Front/Hud/Fit.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `fpvHud.ts` | A8 | partly done | Front/Hud/FpvHud.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `fpvMarks.ts` | A8 | partly done | Front/Hud/FpvMarks.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `gear.ts` | A8 | partly done | Front/Hud/GearWheel.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `hints.ts` | A8 | partly done | Front/Hud/Hints.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `hitDir.ts` | A8 | partly done | Front/Hud/HitDir.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `hud.ts` | A8 | partly done | Front/Hud/Hud.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `notebook.ts` | A8 | partly done | Front/Hud/Notebook.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `objectives.ts` | A8 | partly done | Front/Hud/Objectives.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `offFaces.ts` | A8 | partly done | Front/Hud/OffFaces.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `outline.ts` | A8 | partly done | Front/Hud/Outline.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `prompt.ts` | A8 | partly done | Front/Hud/Prompt.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `quick.ts` | A8 | partly done | Front/Hud/Quick.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `scale.ts` | A8 | partly done | Front/Hud/Scale.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `shift.ts` | A8 | partly done | Front/Hud/ShiftHud.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `swarmHud.ts` | A8 | partly done | Front/Hud/SwarmHud.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `tutorial.ts` | A8 | partly done | Front/Hud/Tutorial.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `waypoint.ts` | A8 | partly done | Front/Hud/Waypoint.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
+| `wheel.ts` | A8 | partly done | Front/Hud/Wheel.cs. Same answers as the old code. On with `--native-hud`; needs Unity check |
 
 ### `packages/client/src/mic` · 7
 
@@ -715,16 +750,16 @@ Join each directory heading and filename for the repository path. A blank note m
 | `anchorKit.ts` | A7 | not started |  |
 | `animalFloor.ts` | A12 | not started |  |
 | `apron.ts` | A6 | not started |  |
-| `armClear.ts` | A6 | not started |  |
+| `armClear.ts` | A6 | partly done | `People/Poses/ArmClear.cs`, whole, not switched on |
 | `assets.ts` | A11 | not started |  |
-| `attention.ts` | A6 | not started |  |
-| `bagClear.ts` | A6 | not started |  |
+| `attention.ts` | A6 | partly done | `People/Poses/Attention.cs`, whole, not switched on |
+| `bagClear.ts` | A6 | partly done | `People/Poses/BagClear.cs`, whole, not switched on |
 | `bankKit.ts` | A7 | not started |  |
 | `bankRoom.ts` | A7 | not started |  |
 | `batch.ts` | A11 | not started |  |
 | `bloodSplats.ts` | A6 | partly done | GroundEffects.cs |
 | `bloodTrail.ts` | A6 | partly done | GroundEffects.cs |
-| `bodyActing.ts` | A6 | partly done | Stride.cs |
+| `bodyActing.ts` | A6 | partly done | `People/Poses/BodyActing.cs`, whole, not switched on |
 | `bodyFit.ts` | A6 | not started |  |
 | `bodyLight.ts` | A6 | not started |  |
 | `bodyShape.ts` | A6 | not started |  |
@@ -789,19 +824,19 @@ Join each directory heading and filename for the repository path. A blank note m
 | `fleetDrone.ts` | A14 | partly done | Job 1 · Drones.cs |
 | `flop.ts` | A12 | partly done | AnimalMotion.cs |
 | `flopMeets.ts` | A12 | not started |  |
-| `foldArms.ts` | A6 | partly done | Grip.cs |
+| `foldArms.ts` | A6 | partly done | `People/Poses/FoldArms.cs`, whole, not switched on |
 | `footwell.ts` | A7 | not started |  |
 | `fpvDrone.ts` | A14 | partly done | Job 1 · Drones.cs |
 | `fpvPilot.ts` | A6 | not started |  |
 | `fuelPlace.ts` | A7 | not started |  |
 | `gaze.ts` | A6 | not started |  |
-| `gestureKeys.ts` | A6 | not started |  |
-| `gestures.ts` | A6 | not started |  |
+| `gestureKeys.ts` | A6 | partly done | `People/Poses/GestureKeys.cs`, whole, not switched on |
+| `gestures.ts` | A6 | partly done | `People/Poses/Gestures.cs`, whole, not switched on |
 | `gore.ts` | A6 | partly done | GroundEffects.cs |
 | `goreStyle.ts` | A6 | not started |  |
 | `grips.ts` | A6 | not started |  |
 | `groundKit.ts` | A7 | not started | Hold shared work |
-| `groundLimbs.ts` | A6 | partly done | GroundEffects.cs |
+| `groundLimbs.ts` | A6 | partly done | `People/Poses/GroundLimbs.cs`, whole, not switched on |
 | `handClearance.ts` | A6 | not started |  |
 | `handGrips.ts` | A6 | not started |  |
 | `handMath.ts` | A6 | not started |  |
@@ -816,10 +851,10 @@ Join each directory heading and filename for the repository path. A blank note m
 | `heldExtinguisher.ts` | A6 | not started |  |
 | `heldMotion.ts` | A6 | partly done | Job 1 · Viewmodel.cs |
 | `heldNozzle.ts` | A6 | not started |  |
-| `hillFeet.ts` | A6 | partly done | Stride.cs |
+| `hillFeet.ts` | A6 | partly done | `People/Poses/HillFeet.cs`, whole, not switched on |
 | `hillPlace.ts` | A7 | not started |  |
 | `hitStars.ts` | A2 | partly done | HitHost.cs, connected. Mesh remains. Needs Unity check |
-| `holds.ts` | A6 | partly done | Grip.cs |
+| `holds.ts` | A6 | partly done | `People/Poses/Holds.cs`, whole, not switched on |
 | `homeKit.ts` | A7 | not started |  |
 | `houseKit.ts` | A7 | not started |  |
 | `humanDetail.ts` | A6 | not started |  |
@@ -835,8 +870,8 @@ Join each directory heading and filename for the repository path. A blank note m
 | `lensDrops.ts` | A1 | partly done | LensDrops.cs, connected. Needs Unity check |
 | `levelView.ts` | A7 | partly done | Job 1 · Doors.cs |
 | `libraryPlace.ts` | A7 | not started |  |
-| `life.ts` | A6 | partly done | Stride.cs, Balance.cs and Tasers.cs |
-| `liftCrew.ts` | A6 | not started |  |
+| `life.ts` | A6 | partly done | `People/Poses/Life.cs`, whole, not switched on |
+| `liftCrew.ts` | A6 | partly done | `People/Poses/LiftCrew.cs`, whole, not switched on |
 | `lights.ts` | A7 | not started |  |
 | `liquid.ts` | A6 | partly done | GroundEffects.cs |
 | `longGunModel.ts` | A6 | not started |  |
@@ -845,12 +880,12 @@ Join each directory heading and filename for the repository path. A blank note m
 | `materials.ts` | A11 | not started |  |
 | `medicKit.ts` | A6 | not started |  |
 | `messView.ts` | A7 | partly done | Breakables.cs |
-| `moves.ts` | A6 | partly done | Balance.cs |
+| `moves.ts` | A6 | partly done | `People/Poses/Weight.cs`, whole, not switched on |
 | `netCloth.ts` | A14 | partly done | Job 1 · Drones.cs |
-| `noPop.ts` | A6 | not started |  |
-| `offFloor.ts` | A6 | not started |  |
-| `offWalls.ts` | A6 | not started |  |
-| `officerActs.ts` | A6 | not started |  |
+| `noPop.ts` | A6 | partly done | `People/Poses/NoPop.cs`, whole, not switched on |
+| `offFloor.ts` | A6 | partly done | `People/Poses/OffFloor.cs`, whole, not switched on |
+| `offWalls.ts` | A6 | partly done | `People/Poses/OffWalls.cs`, whole, not switched on |
+| `officerActs.ts` | A6 | partly done | `People/Poses/Crowd.cs`, whole, not switched on |
 | `officerLooks.ts` | A6 | not started |  |
 | `otherPeople.ts` | A6 | not started | Hold shared work |
 | `outfitKit.ts` | A6 | not started |  |
@@ -904,7 +939,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `stationLot.ts` | A7 | not started |  |
 | `stationParts.ts` | A7 | not started |  |
 | `stationWest.ts` | A7 | not started |  |
-| `steps.ts` | A6 | partly done | Stride.cs |
+| `steps.ts` | A6 | partly done | `People/Poses/Steps.cs`, whole, not switched on |
 | `stillCars.ts` | A7 | not started |  |
 | `streetBuilt.ts` | A7 | not started |  |
 | `streetKit.ts` | A7 | not started |  |
@@ -925,7 +960,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `truckShape.ts` | A7 | not started |  |
 | `tumbleCam.ts` | A9 | partly done | Replay/Cameras/TumbleCam.cs. Same answers as the old code; needs Unity check |
 | `tyreSmoke.ts` | A5 | partly done | SmallEffects.cs |
-| `underfoot.ts` | A6 | not started |  |
+| `underfoot.ts` | A6 | partly done | `People/Poses/Underfoot.cs`, whole, not switched on |
 | `unseen.ts` | A11 | not started |  |
 | `viewPass.ts` | A11 | not needed | TS handoff only. Retire in X1 |
 | `viewmodel.ts` | A6 | partly done | Job 1 · Viewmodel.cs |
@@ -974,42 +1009,42 @@ Join each directory heading and filename for the repository path. A blank note m
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `actScene.ts` | A8 | not started |  |
-| `backdrop.ts` | A8 | not started |  |
-| `career.ts` | A8 | not started |  |
-| `cases.ts` | A8 | not started |  |
-| `clipUi.ts` | A8 | not started |  |
-| `code4Toast.ts` | A8 | not started |  |
-| `community.ts` | A8 | not started |  |
-| `coopHud.ts` | A8 | not started |  |
-| `coopOnline.ts` | A8 | not started |  |
-| `coopPanel.ts` | A8 | not started |  |
-| `credits.ts` | A8 | not started |  |
-| `daily.ts` | A8 | not started |  |
-| `devTools.ts` | A8 | not started |  |
+| `actScene.ts` | A8 | partly done | Front/Ui/ActSceneUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `backdrop.ts` | A8 | partly done | Front/Ui/BackdropUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `career.ts` | A8 | partly done | Front/Ui/CareerUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `cases.ts` | A8 | partly done | Front/Ui/CasesUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `clipUi.ts` | A8 | partly done | Front/Ui/ClipUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `code4Toast.ts` | A8 | partly done | Front/Ui/ToastUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `community.ts` | A8 | partly done | Front/Ui/CommunityUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `coopHud.ts` | A8 | partly done | Front/Ui/CoopHudUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `coopOnline.ts` | A8 | partly done | Front/Ui/CoopOnlineUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `coopPanel.ts` | A8 | partly done | Front/Ui/CoopPanelUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `credits.ts` | A8 | partly done | Front/Ui/CreditsUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `daily.ts` | A8 | partly done | Front/Ui/DailyUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `devTools.ts` | A8 | partly done | Front/Ui/DevToolsUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `dom.ts` | A8 | not needed | DOM helpers. Retain time display in UI |
-| `keysUi.ts` | A8 | not started |  |
-| `lagPanel.ts` | A8 | not started |  |
-| `makeWay.ts` | A8 | not started |  |
-| `menu.ts` | A8 | not started |  |
-| `micUi.ts` | A8 | not started |  |
-| `news.ts` | A8 | not started |  |
-| `pause.ts` | A8 | not started |  |
-| `questions.ts` | A8 | not started |  |
-| `rateCalls.ts` | A8 | not started |  |
-| `realCalls.ts` | A8 | not started |  |
-| `realSources.ts` | A8 | not started |  |
-| `review.ts` | A8 | not started |  |
-| `saveTools.ts` | A8 | not started |  |
-| `searchToast.ts` | A8 | not started |  |
-| `secrets.ts` | A8 | not started |  |
-| `shiftReport.ts` | A8 | not started |  |
-| `tomorrow.ts` | A8 | not started |  |
-| `uiScale.ts` | A8 | not started | Keep automatic text size. Skip CSS layout |
-| `videoControls.ts` | A8 | not started |  |
-| `voiceUi.ts` | A8 | not started |  |
-| `welcome.ts` | A8 | not started |  |
-| `xp.ts` | A8 | not started |  |
+| `keysUi.ts` | A8 | partly done | Front/Ui/KeysUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `lagPanel.ts` | A8 | partly done | Front/Ui/LagPanelUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `makeWay.ts` | A8 | partly done | Front/Ui/MakeWayUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `menu.ts` | A8 | partly done | Front/Ui/MenuUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `micUi.ts` | A8 | partly done | Front/Ui/MicUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `news.ts` | A8 | partly done | Front/Ui/NewsUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `pause.ts` | A8 | partly done | Front/Ui/PauseUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `questions.ts` | A8 | partly done | Front/Ui/QuestionsUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `rateCalls.ts` | A8 | partly done | Front/Ui/RateCallsUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `realCalls.ts` | A8 | partly done | Front/Ui/RealCallsUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `realSources.ts` | A8 | partly done | Front/Ui/RealSourcesUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `review.ts` | A8 | partly done | Front/Ui/ReviewUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `saveTools.ts` | A8 | partly done | Front/Ui/SaveToolsUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `searchToast.ts` | A8 | partly done | Front/Ui/ToastUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `secrets.ts` | A8 | partly done | Front/Ui/SecretsUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `shiftReport.ts` | A8 | partly done | Front/Ui/ShiftReportUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `tomorrow.ts` | A8 | partly done | Front/Ui/TomorrowUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `uiScale.ts` | A8 | partly done | Front/Ui/UiScaleUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `videoControls.ts` | A8 | partly done | Front/Ui/VideoControlsUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `voiceUi.ts` | A8 | partly done | Front/Ui/VoiceUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `welcome.ts` | A8 | partly done | Front/Ui/WelcomeUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
+| `xp.ts` | A8 | partly done | Front/Ui/XpUi.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 
 ### `packages/client/src/video` · 17
 
@@ -1037,12 +1072,12 @@ Join each directory heading and filename for the repository path. A blank note m
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `balance.ts` | A6 | partly done | Balance.cs |
+| `balance.ts` | A6 | partly done | `People/Poses/Weight.cs`, whole, not switched on |
 | `billows.ts` | A1 | Claude Code owns it | Billows host spans A1 and A5 |
 | `carPieces.ts` | A7 | Claude Code owns it | Vehicle overlap |
 | `cars.ts` | A7 | Claude Code owns it | Vehicle overlap |
 | `clip.ts` | A9 | partly done | Clips.cs |
-| `clipping.ts` | A6 | not started |  |
+| `clipping.ts` | A6 | partly done | `People/Poses/Clipping.cs`, whole, not switched on |
 | `counters.ts` | A8 | not started |  |
 | `crumple.ts` | A7 | Claude Code owns it | Vehicle overlap |
 | `entry.ts` | B11 | not started | Replace TS step inside Rules.cs |
@@ -1054,7 +1089,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `hud.ts` | A8 | partly done | HudUnity.cs |
 | `limp.ts` | A6 | Claude Code owns it | Runovers |
 | `line.ts` | A10 | partly done | Online/Lines.cs. Same answers as the old code; needs Unity check |
-| `lips.ts` | A4 | not started | Replace separate lip engine |
+| `lips.ts` | A4 | partly done | Lips.cs, Mouths.cs |
 | `mic.ts` | A10 | partly done | Talk/MicSound.cs, TalkUnity.cs. Same answers as the old code; needs Unity check |
 | `net.ts` | A10 | partly done | NetUnity.cs |
 | `page.ts` | X1 | not needed | Browser or engine shim. Retire after consumers |

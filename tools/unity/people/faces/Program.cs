@@ -11,7 +11,11 @@ using Newtonsoft.Json.Linq;
 using PaidLeave;
 using PaidLeave.People;
 using PaidLeave.Three;
+using PaidLeave.Views;
+using Gaze = PaidLeave.Views.Gaze;
 using Mesh = PaidLeave.Three.Mesh;
+using SimEvent = PaidLeave.Sim.SimEvent;
+using XZ = PaidLeave.Sim.XZ;
 
 /// See compare.mjs. One of Unity's JavaScript engines plays the browser's faces; the C# does what was written down, and everything is compared.
 public static class Program
@@ -139,18 +143,13 @@ public static class Program
     }
 
     // ---- eyes --------------------------------------------------------------------------------------------
-    static Attention eyes;
-    static void Looks(GazeLook? l)
+    static Gaze eyes;
+    static void Looks(Seen l)
     {
-        if (l is { } k) Keep("looks", 1, k.x, k.z, k.y ?? double.NaN, k.head, Is(k.now));
+        if (l != null) Keep("looks", 1, l.x, l.z, l.y ?? double.NaN, l.head ?? 1);
         else Keep("looks", 0);
-        Says("looks at", l?.who);
     }
-    static GazeEvent Event(JToken e) => new GazeEvent
-    {
-        type = (string)e["type"], t = (double)e["t"], dur = Maybe(e["dur"]), oi = (int?)e["oi"], si = (int?)e["si"], man = (string)e["man"], who = (string)e["who"], civ = (string)e["civ"],
-        id = (string)e["id"], text = (string)e["text"], words = (string)e["words"], x = Num(e["from"]?["x"]), z = Num(e["from"]?["z"]),
-    };
+    static SimEvent Event(JToken e) => PaidLeave.Sim.Json.Read<SimEvent>(e.ToString());
 
     // ---- somebody ----------------------------------------------------------------------------------------
     sealed class One { public Object3D neck; public Mesh skull; public int head; public FaceKit kit; public FaceRig rig; public FaceHead face; }
@@ -350,34 +349,34 @@ public static class Program
                 break;
 
             case "names":
-                var names = Attention.NamesIn((string)o["text"]);
+                var names = Gaze.NamesIn((string)o["text"]);
                 Keep("names at", names.Select(x => x.at).ToArray());
                 Says("names", names.Select(x => x.who).ToArray());
                 break;
-            case "attention": eyes = new Attention(); break;
+            case "attention": eyes = new Gaze(); break;
             case "clear": eyes.Clear(); break;
             case "happens":
                 var e = Event(o["event"]);
                 eyes.Note(e);
-                Says("speaker", Attention.SpeakerKey(e));
+                Says("speaker", Gaze.SpeakerKey(e));
                 break;
             case "see":
-                var all = new GazePeople();
+                var all = new Dictionary<string, GazePerson>();
                 foreach (var x in o["all"])
                 {
                     var q = x[1];
-                    all.Set((string)x[0], new GazePerson
+                    all[(string)x[0]] = new GazePerson
                     {
                         x = (double)q["x"], z = (double)q["z"], y = (double)q["y"], sex = (string)q["sex"], @out = Yes(q["out"]), armed = Yes(q["armed"]), aim = Maybe(q["aim"]),
-                        side = (string)q["side"] == "officer" ? GazeSide.Officer : (string)q["side"] == "suspect" ? GazeSide.Suspect : GazeSide.Other,
-                    });
+                        side = (string)q["side"],
+                    };
                 }
                 eyes.See(all);
                 break;
             case "hears": Looks(eyes.Hears((string)o["k"], D("t"), D("s"))); break;
             case "passing": Looks(eyes.Passing((string)o["k"], D("t"), D("s"))); break;
             case "looks":
-                var given = Yes(o["unsaid"]) ? default : None(o["given"]) ? GazeGiven.Nothing : GazeGiven.Spot((double)o["given"]["x"], (double)o["given"]["z"]);
+                var given = Yes(o["unsaid"]) ? null : None(o["given"]) ? Gaze.Nothing : new XZ { x = (double)o["given"]["x"], z = (double)o["given"]["z"] };
                 Looks(eyes.Look((string)o["k"], D("t"), D("s"), given, Yes(o["attends"])));
                 break;
 
@@ -426,7 +425,7 @@ public static class Program
                 var z = o["input"];
                 var s = z["speaking"];
                 var gaze = z["gaze"];
-                people[I("i")].rig.Step(D("t"), new FaceInput
+                people[I("i")].rig.Step(D("t"), new RigInput
                 {
                     face = (string)z["face"], eyes = (int)Num(z["eyes"]), opening = Num(z["opening"]), neck = None(z["neck"]) || (bool)z["neck"], shock = Yes(z["shock"]), blind = Yes(z["blind"]),
                     performance = Expressions.PerformanceAt(Cue(o["cue"]), D("t")),

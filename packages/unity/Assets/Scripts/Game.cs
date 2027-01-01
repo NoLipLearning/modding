@@ -104,8 +104,8 @@ namespace PaidLeave
             if (!args.Contains("--old-tasers")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("tasers", new Tasers());
             // --old-bodies: as the rules' own physics has them, to compare.
             if (!args.Contains("--old-bodies")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("limp", limp = new Limp());
-            // Off until Eric has seen it: once a tased body tips over, it is Unity's, stiff and shaking.
-            if (args.Contains("--native-tasers")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("shocks", true);
+            // --old-shocks: a tased body is the rules' own all the way down, to compare. Else it is Unity's once it tips over, stiff and shaking.
+            if (!args.Contains("--old-shocks")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("shocks", true);
             if (!args.Contains("--old-falls")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("falls", new Falls());
             // --old-cars: they lean and bounce as in the browser, and nothing comes off, to compare.
             if (!args.Contains("--old-cars"))
@@ -141,14 +141,24 @@ namespace PaidLeave
             ViewPass doorsPass = null;
             if (args.Contains("--native-doors") && !args.Contains("--old-doors")) AttachDoors(ref doorsPass);
             if (doorsPass != null) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("doors", doorsPass);
-            if (args.Contains("--native-town") && !args.Contains("--old-town")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("town", town = new TownHost(stage));
             // Off until it does all that faceActing.ts does: glances with the whites showing, wind-ups and nods are missing.
             if (args.Contains("--native-faces")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("faceMotion", new FaceHost());
+            if (args.Contains("--native-hud") && !args.Contains("--old-hud")) hud.Native(js, menus.Page);
+            if (args.Contains("--native-town") && !args.Contains("--old-town")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("town", town = new TownHost(stage));
             ear = new Listener(alone ? new MicHum(double.Parse(Arg("--hum") ?? "440")) : new MicUnity(), Path.Combine(Rules.Files, "listener"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("mic", ear);
             if (!args.Contains("--old-microFX")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("microFX", new SmallEffects());
             if (!args.Contains("--old-cameras")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("replayCamera", new ReplayHost());
             sound = SoundUnity.On(eye.gameObject, js, filming);
+            // The sounds in C#: all of them, or only the town's own noises. The old switch always wins.
+            var everySound = args.Contains("--native-sound") && !args.Contains("--old-sound");
+            NativeSound nativeSound = null;
+            if (everySound || args.Contains("--native-town-sound") && !args.Contains("--old-town-sound"))
+            {
+                nativeSound = new NativeSound(sound.Card, everySound);
+                nativeSound.Engine.Wrong = e => Debug.LogException(e);
+                ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("audio", nativeSound);
+            }
             // Nobody listens to a check, and it may run at night.
             if (alone) AudioListener.volume = 0;
             var tapes = Eye.Tapes = new Tapes(sound.Mixer, Path.Combine(Application.temporaryCachePath, "films"));
@@ -157,6 +167,7 @@ namespace PaidLeave
             if (!args.Contains("--old-reports")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("desk", net.Desk(store.Store));
             stage.Late = () => tapes.Clipping;
             sound.Card.Side = () => tapes.Side;
+            if (nativeSound != null) (nativeSound.TapeLoud, nativeSound.TapeMix) = (tapes.Loud, tapes.Mix);
             friends = new VoiceUnity(js, sound.Mixer, eye.transform, alone);
             js.Execute("game.js", Rules.Text("game.js"));
             stage.Begin();

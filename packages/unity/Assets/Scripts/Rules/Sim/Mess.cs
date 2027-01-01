@@ -75,7 +75,7 @@ namespace PaidLeave.Sim
         public string theirs;
     }
 
-    public sealed partial class Shape17
+    public sealed partial class Shape15
     {
         public double x;
         public double z;
@@ -542,7 +542,7 @@ namespace PaidLeave.Sim
             return world.mess.knocked.ConvertAll(
                 arg =>
                 {
-                    var k = new Shape17(arg);
+                    var k = new Shape15(arg);
                     return new FrameMess(k) { age = world.t - arg.at };
                 }
             );

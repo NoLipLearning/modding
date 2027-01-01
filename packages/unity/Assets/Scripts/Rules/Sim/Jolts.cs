@@ -317,7 +317,7 @@ namespace PaidLeave.Sim
                 if (walker != null && world.walkers.At(Js.Num(walker.At(1)))?.react != null) continue;
                 StageRules.ActBeat(world, p.who, new ActBeatB { @do = name });
                 var beats = ((IStageBody)body ?? StageRules.PersonOf(world, p.who)?.stage)?.beats;
-                if (beats != null) beats.Put(beats.Count - 1, new Doing(beats.At(-1)) { from = from });
+                if (beats != null) beats.Put(beats.Count - 1, new Doing(beats.FromEnd(1)) { from = from });
                 if (!StageRules.FaceFresh(world, p.who) && StageRules.FacePassing(world, p.who) == null)
                     StageRules.FaceUntil(world, p.who, FACES[loud][(int)(k % FACES[loud].Count)], from + 1.3);
             }

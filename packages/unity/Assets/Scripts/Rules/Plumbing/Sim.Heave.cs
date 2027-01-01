@@ -34,7 +34,7 @@ namespace PaidLeave.Sim
         public object Copy() => new HeaveRulesHeave(this);
     }
 
-    public sealed partial class HeaveRulesSpot : Vec3, IVec3OrXZ, ISimEventAtOrVec3OrXZ, IStagePieceOff, INoiseAt, IShape19
+    public sealed partial class HeaveRulesSpot : Vec3, IVec3OrXZ, ISimEventAtOrVec3OrXZ, IStagePieceOff, INoiseAt
     {
         public HeaveRulesSpot() { }
         public HeaveRulesSpot(HeaveRulesSpot o)
@@ -69,8 +69,6 @@ namespace PaidLeave.Sim
         double INoiseAt.x { get => x; set => x = value; }
         double? INoiseAt.y { get => y; set => y = value.Value; }
         double INoiseAt.z { get => z; set => z = value; }
-        double? IShape19.x { get => x; set => x = value.Value; }
-        double? IShape19.z { get => z; set => z = value.Value; }
     }
 
     public sealed partial class WideResult : ICopy

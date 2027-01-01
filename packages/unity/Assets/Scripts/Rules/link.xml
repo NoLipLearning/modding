@@ -1,0 +1,4 @@
+<linker>
+  <!-- The rules are read and written by field name (Runtime/Json.cs). -->
+  <assembly fullname="PaidLeave.Sim" preserve="all" />
+</linker>

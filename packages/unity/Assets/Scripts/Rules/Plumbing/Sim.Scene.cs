@@ -88,7 +88,7 @@ namespace PaidLeave.Sim
         public object Copy() => new SceneStateDone(this);
     }
 
-    public sealed partial class SceneStateActs : ICopy, IBeatsShape, IOfficerBeatB, IActBeatB, IShape20, ISceneStateActs
+    public sealed partial class SceneStateActs : ICopy, IBeatsShape, IOfficerBeatB, IActBeatB, IShape16, ISceneStateActs
     {
         public SceneStateActs() { }
         public SceneStateActs(SceneStateActs o)
@@ -128,12 +128,12 @@ namespace PaidLeave.Sim
         string IActBeatB.face { get => face; set => face = value; }
         string IActBeatB.hand { get => hand; set => hand = value; }
         double? IActBeatB.hold { get => hold; set => hold = value; }
-        string IShape20.hand { get => hand; set => hand = value; }
-        string IShape20.face { get => face; set => face = value; }
-        string IShape20.hands { get => hands; set => hands = value; }
-        string IShape20.@do { get => @do; set => @do = value; }
-        double IShape20.at { get => at; set => at = value; }
-        string IShape20.who { get => who; set => who = value; }
+        string IShape16.hand { get => hand; set => hand = value; }
+        string IShape16.face { get => face; set => face = value; }
+        string IShape16.hands { get => hands; set => hands = value; }
+        string IShape16.@do { get => @do; set => @do = value; }
+        double IShape16.at { get => at; set => at = value; }
+        string IShape16.who { get => who; set => who = value; }
         double ISceneStateActs.at { get => at; set => at = value; }
         string ISceneStateActs.who { get => who; set => who = value; }
         string ISceneStateActs.@do { get => @do; set => @do = value; }
@@ -352,10 +352,10 @@ namespace PaidLeave.Sim
         string acting { get; set; }
     }
 
-    public sealed partial class Shape20 : ICopy, ISceneStateActs, IBeatsShape, IOfficerBeatB, IActBeatB, IShape20
+    public sealed partial class Shape16 : ICopy, ISceneStateActs, IBeatsShape, IOfficerBeatB, IActBeatB, IShape16
     {
-        public Shape20() { }
-        public Shape20(Shape20 o)
+        public Shape16() { }
+        public Shape16(Shape16 o)
         {
             if (o == null) return;
             hand = o.hand;
@@ -365,7 +365,7 @@ namespace PaidLeave.Sim
             at = o.at;
             who = o.who;
         }
-        public Shape20(IShape20 o)
+        public Shape16(IShape16 o)
         {
             if (o == null) return;
             hand = o.hand;
@@ -375,35 +375,35 @@ namespace PaidLeave.Sim
             at = o.at;
             who = o.who;
         }
-        public object Copy() => new Shape20(this);
+        public object Copy() => new Shape16(this);
         double ISceneStateActs.at { get => at; set => at = value; }
         string ISceneStateActs.who { get => who; set => who = value; }
         string ISceneStateActs.@do { get => @do; set => @do = value; }
         string ISceneStateActs.hands { get => hands; set => hands = value; }
         string ISceneStateActs.face { get => face; set => face = value; }
         string ISceneStateActs.hand { get => hand; set => hand = value; }
-        double? ISceneStateActs.until { get => default; set => Js.NoField("Shape20", "until"); }
-        double? ISceneStateActs.hold { get => default; set => Js.NoField("Shape20", "hold"); }
-        bool? ISceneStateActs.heard { get => default; set => Js.NoField("Shape20", "heard"); }
+        double? ISceneStateActs.until { get => default; set => Js.NoField("Shape16", "until"); }
+        double? ISceneStateActs.hold { get => default; set => Js.NoField("Shape16", "hold"); }
+        bool? ISceneStateActs.heard { get => default; set => Js.NoField("Shape16", "heard"); }
         double IBeatsShape.at { get => at; set => at = value; }
         string IBeatsShape.who { get => who; set => who = value; }
         string IBeatsShape.@do { get => @do; set => @do = value; }
-        double? IBeatsShape.hold { get => default; set => Js.NoField("Shape20", "hold"); }
+        double? IBeatsShape.hold { get => default; set => Js.NoField("Shape16", "hold"); }
         string IOfficerBeatB.@do { get => @do; set => @do = value; }
         string IOfficerBeatB.hands { get => hands; set => hands = value; }
         string IActBeatB.@do { get => @do; set => @do = value; }
         string IActBeatB.face { get => face; set => face = value; }
         string IActBeatB.hand { get => hand; set => hand = value; }
-        double? IActBeatB.hold { get => default; set => Js.NoField("Shape20", "hold"); }
-        string IShape20.hand { get => hand; set => hand = value; }
-        string IShape20.face { get => face; set => face = value; }
-        string IShape20.hands { get => hands; set => hands = value; }
-        string IShape20.@do { get => @do; set => @do = value; }
-        double IShape20.at { get => at; set => at = value; }
-        string IShape20.who { get => who; set => who = value; }
+        double? IActBeatB.hold { get => default; set => Js.NoField("Shape16", "hold"); }
+        string IShape16.hand { get => hand; set => hand = value; }
+        string IShape16.face { get => face; set => face = value; }
+        string IShape16.hands { get => hands; set => hands = value; }
+        string IShape16.@do { get => @do; set => @do = value; }
+        double IShape16.at { get => at; set => at = value; }
+        string IShape16.who { get => who; set => who = value; }
     }
-    [OneOf(typeof(Shape20))]
-    public interface IShape20 : ICopy, ISceneStateActs, IBeatsShape, IOfficerBeatB, IActBeatB
+    [OneOf(typeof(Shape16))]
+    public interface IShape16 : ICopy, ISceneStateActs, IBeatsShape, IOfficerBeatB, IActBeatB
     {
         new string hand { get; set; }
         new string face { get; set; }

@@ -7,7 +7,7 @@ using static PaidLeave.People.FaceSums;
 namespace PaidLeave.People
 {
     /// What the game says about a face, once a picture.
-    public sealed class FaceInput
+    public sealed class RigInput
     {
         public string face = "calm";
         /// -1 and 1 to the sides, 2 half shut, 3 shut.
@@ -23,6 +23,19 @@ namespace PaidLeave.People
         public bool blind;
         /// Who they are watching (world), for eyes that stay on them while the head catches up.
         public GazeLook? gaze;
+    }
+
+    /// Where somebody looks.
+    public struct GazeLook
+    {
+        public double x, z;
+        public double? y;
+        /// How far the head goes along with the eyes: 1 turns to face them, less is a glance.
+        public double head;
+        /// The person it is, if it is one.
+        public string who;
+        /// Worth breaking off anything for.
+        public bool now;
     }
 
     /// A hole in a head, in the head mesh's own units.
@@ -281,7 +294,7 @@ namespace PaidLeave.People
             if (!gone) bend.Dress(neck, head(), refit);
         }
 
-        public void Step(double t, FaceInput i)
+        public void Step(double t, RigInput i)
         {
             gone = false;
             var dt = t - last;

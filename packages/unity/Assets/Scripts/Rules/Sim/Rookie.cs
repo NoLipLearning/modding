@@ -237,7 +237,7 @@ namespace PaidLeave.Sim
                     path = KeepRight(RoadPath(w.level, car.pos, goal));
                 }
                 while (path.Count > 1 && Dist2d(car.pos, path[0]) < 6) path.Shift();
-                var end = path.At(-1) ?? goal;
+                var end = path.FromEnd(1) ?? goal;
                 var next = path.At(0) ?? goal;
                 // A car stopped in the way: pull out and pass it on whichever side has road.
                 var fx = V8.Sin(car.yaw);
@@ -318,13 +318,13 @@ namespace PaidLeave.Sim
             {
                 if (c.all != null)
                 {
-                    object next = c.all.Find(x => !Met(w, (Condition)x));
-                    if (Js.Truthy(next)) DoCondition(w, input, (Condition)next);
+                    var next = c.all.Find(x => !Met(w, x));
+                    if (next != null) DoCondition(w, input, next);
                     return;
                 }
                 if (c.any != null)
                 {
-                    DoCondition(w, input, (Condition)c.any[0]);
+                    DoCondition(w, input, c.any[0]);
                     return;
                 }
                 var o = w.officer;
@@ -392,8 +392,8 @@ namespace PaidLeave.Sim
             bool Met(World w, Condition c)
             {
                 if (c.flag != null) return w.mission.flags.Contains(c.flag);
-                if (c.all != null) return c.all.TrueForAll(x => Met(w, (Condition)x));
-                if (c.any != null) return c.any.Exists(x => Met(w, (Condition)x));
+                if (c.all != null) return c.all.TrueForAll(x => Met(w, x));
+                if (c.any != null) return c.any.Exists(x => Met(w, x));
                 return false;
             }
 
@@ -404,7 +404,7 @@ namespace PaidLeave.Sim
                 var seat = VehicleRules.SeatOf(w, 0);
                 if (c?.state == "offered")
                 {
-                    var line = shift.radio.At(-1)?.text ?? c.kind;
+                    var line = shift.radio.FromEnd(1)?.text ?? c.kind;
                     if (Read($"offer:{Js.Str(c.n)}", line)) input.answer = true;
                     return;
                 }

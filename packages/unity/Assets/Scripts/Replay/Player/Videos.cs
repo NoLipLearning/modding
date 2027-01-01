@@ -1,0 +1,148 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Newtonsoft.Json.Linq;
+using PaidLeave.Core;
+using PaidLeave.Front;
+using Words = PaidLeave.Front.Json;
+
+namespace PaidLeave.Replay
+{
+    using FilmFile = PaidLeave.Core.FilmFile;
+
+    /// The incident video as the menus know it, on `VideoPlayer` (the video half of client/src/app.ts).
+    public sealed class Videos : IVideos
+    {
+        readonly VideoPlayer player;
+        readonly VideoPage page;
+        readonly VideoRules rules;
+        readonly Func<bool> canFilm;
+
+        /// `canFilm`: this computer can make a video file.
+        public Videos(VideoPlayer player, VideoPage page, VideoRules rules, Func<bool> canFilm)
+        {
+            (this.player, this.page, this.rules, this.canFilm) = (player, page, rules, canFilm);
+            Doc.On("keydown", e => { if (player.Key(e.Code, e.CtrlKey, e.MetaKey, e.AltKey)) e.PreventDefault(); });
+            Doc.On("pointerdown", e => player.Pointer());
+        }
+
+        // ---- The footage ----
+
+        sealed class Kept { public Sim.Recording Of; public JObject Review; public Recording Read; }
+        readonly List<Kept> kept = new List<Kept>();
+
+        /// The footage of a finished call and what was made of it, before the menus hear of the call. They get the answer as `recording`, and
+        /// give it back here; the footage itself is far too long to go through a text.
+        public Words Keep(Sim.Recording r, Sim.Review review)
+        {
+            var i = kept.FindIndex(k => k.Of == r);
+            if (i < 0)
+            {
+                i = kept.Count;
+                kept.Add(new Kept { Of = r });
+            }
+            kept[i].Review = JObject.Parse(Sim.Json.Write(review));
+            return Words.Object(("film", i), ("incidentId", r.incidentId), ("seed", r.seed), ("duration", r.duration));
+        }
+        /// Another call or shift begins: the footage of the last one goes.
+        public void Forget() => kept.Clear();
+
+        /// A recording by its number; or one from a file, which has everything in it.
+        (Recording rec, JObject review) Find(Words rec, Words review)
+        {
+            if (rec["film"] is { IsNumber: true } n)
+            {
+                var i = (int)n.Number;
+                if (i < 0 || i >= kept.Count) throw new InvalidOperationException("The footage of this call is gone.");
+                var k = kept[i];
+                return (k.Read ??= rules.Take(k.Of), k.Review);
+            }
+            return (Json.Read<Recording>(rec.ToString()), JObject.Parse(review.ToString()));
+        }
+        IReadOnlyList<ReelPart> Parts(IReadOnlyList<Words> parts) => parts.Select(p =>
+        {
+            var (rec, review) = Find(p["rec"], p["review"]);
+            return new ReelPart
+            {
+                rec = rec, review = review, start = p["start"].Number, end = p["end"].Number, label = p["label"]?.Text,
+                cam = p["cam"] is { IsNumber: true } c ? (int)c.Number : (int?)null,
+                slow = p["slow"] is { IsList: true } s ? s.Items.Select(x => x.Number).ToArray() : null,
+            };
+        }).ToList();
+
+        // ---- Watching ----
+
+        public void Start(Words rec, Words review, int me, bool quiet = false)
+        {
+            var (r, v) = Find(rec, review);
+            player.Start(r, v, me, quiet);
+        }
+        public void PlayBest(IReadOnlyList<Words> parts, int me, Action done) => player.PlayBest(Parts(parts), me, done);
+        public void Exit() => player.Exit();
+        public bool ShowsBest => player.Showing != null;
+        public Words WatchState() => Words.Parse(Json.Write(player.Watch()));
+        public void Follow(Words state) => player.FollowWatch(Json.Read<WatchState>(state.ToString()));
+        public void Buttons(bool on) => player.Chrome(on);
+
+        /// One picture of the video on the screen, between the page's `Begin` and `End`.
+        public void Turn(double dt)
+        {
+            page.Clear();
+            player.Tick(dt);
+            player.Render(dt);
+        }
+
+        // ---- Files ----
+
+        public string CannotClip() => canFilm() ? null : "This computer cannot make videos: it has no H.264 encoder.";
+
+        static ClipOptions How(string format, ClipJob job, CancellationTokenSource stop) => new ClipOptions
+        {
+            format = format, signal = stop.Token,
+            progress = p =>
+            {
+                // Called off: the player looks at the token after every picture.
+                if (job.Cancelled) stop.Cancel();
+                else job.Progress(p);
+            },
+        };
+        static async void Tell(Func<Task<ClipResult>> make, ClipJob job)
+        {
+            FilmFile film = null;
+            string why = null;
+            try
+            {
+                var r = await make();
+                film = (FilmFile)r.blob;
+                (film.Ext, film.Seconds) = (r.ext, r.seconds);
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception e) { why = e.Message; }
+            job.Then(film, why);
+        }
+        public void MakeClip(double start, double end, string format, bool background, ClipJob job)
+        {
+            var o = How(format, job, new CancellationTokenSource());
+            o.background = background;
+            Tell(() => player.MakeClip(start, end, o), job);
+        }
+        public void MakeReel(IReadOnlyList<Words> parts, Words card, string format, int me, ClipJob job)
+        {
+            var o = How(format, job, new CancellationTokenSource());
+            o.startCam = me;
+            Tell(() => player.MakeReel(Parts(parts), Json.Read<AwardsCardInfo>(card.ToString()), o), job);
+        }
+        public async void MakeStill(double at, string format, Action<FilmFile, string> then)
+        {
+            FilmFile film = null;
+            string why = null;
+            try { film = (FilmFile)await player.MakeStill(at, format); }
+            catch (Exception e) { why = e.Message; }
+            then(film, why);
+        }
+        /// Windows and Macs have none that a game can open: the file lies with what the player downloads.
+        public Action ShareSheet(FilmFile film, string name, string title) => null;
+    }
+}

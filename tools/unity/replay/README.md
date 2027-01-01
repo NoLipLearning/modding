@@ -17,3 +17,7 @@ each thing it asks for, in order: 23 videos, buttons, clips and reels. `ONLY=sho
 `TIME=1` also says what one picture takes. Outside Unity, on one machine, one picture's decisions took about 0.12 ms in
 C# and 0.13 ms in the old code (whose number includes writing the log). The C# makes about 26 KB of garbage a picture.
 That is the video's own thinking only: drawing the people, the street and the sound is not in it.
+
+`onlineRules` and `videoRules` run on the real rules in C# (`Assets/Scripts/Rules`), through `Online/SimRules.cs` and
+`Replay/Player/VideoRules.cs`. On Dec 31 the calls could not be loaded in C# yet, so `onlineRules` and the `call` half of
+`videoRules` stop there; the headlines and the dirt on the lens already match. `RulesDir=<folder>` builds with another copy of the rules.

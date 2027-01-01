@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 
 namespace PaidLeave.Sim
 {
-    public partial class Vec3 : XZ, IVec3OrXZ, ISimEventAtOrVec3OrXZ, IStagePieceOff, INoiseAt, IShape19
+    public partial class Vec3 : XZ, IVec3OrXZ, ISimEventAtOrVec3OrXZ, IStagePieceOff, INoiseAt
     {
         public Vec3() { }
         public Vec3(Vec3 o)
@@ -54,8 +54,6 @@ namespace PaidLeave.Sim
         double INoiseAt.x { get => x; set => x = value; }
         double? INoiseAt.y { get => y; set => y = value.Value; }
         double INoiseAt.z { get => z; set => z = value; }
-        double? IShape19.x { get => x; set => x = value.Value; }
-        double? IShape19.z { get => z; set => z = value.Value; }
         public double? this[string k]
         {
             get
@@ -82,7 +80,7 @@ namespace PaidLeave.Sim
     }
 
     [OneOf(typeof(Vec3), typeof(Spot), typeof(Fire), typeof(FireManAim), typeof(HeaveRulesSpot), typeof(XZ), typeof(Critter), typeof(StandSpot), typeof(MedicSeat), typeof(Cell), typeof(Best3), typeof(FireWaysFoam), typeof(Sheet), typeof(FlatResult), typeof(Kerbside), typeof(CotSpot), typeof(StageBodyHears))]
-    public interface IVec3OrXZ : ICopy, ISimEventAtOrVec3OrXZ, INoiseAt, IShape19
+    public interface IVec3OrXZ : ICopy, ISimEventAtOrVec3OrXZ, INoiseAt
     {
         new double x { get; set; }
         new double z { get; set; }

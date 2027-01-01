@@ -651,8 +651,7 @@ const LINES = [
   "I have been standing here for an hour and nobody, nobody has asked me what I think about any of this, them, or him.", 'the sheer hershey they\u2019re \u017Fhe \u212Aid',
 ]; // prettier-ignore
 const looks = (l: G.Look | null) => {
-  keep('looks', l ? [1, l.x, l.z, l.y ?? NaN, l.head, +!!l.now] : [0]);
-  says('looks at', l?.who);
+  keep('looks', l ? [1, l.x, l.z, l.y ?? NaN, l.head] : [0]);
 };
 plays.gaze = () => {
   for (const text of LINES) {

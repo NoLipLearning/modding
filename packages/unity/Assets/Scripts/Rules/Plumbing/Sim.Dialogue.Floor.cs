@@ -5,15 +5,15 @@ using System.Text.RegularExpressions;
 
 namespace PaidLeave.Sim
 {
-    public sealed partial class Shape11 : ICopy
+    public sealed partial class Shape9 : ICopy
     {
-        public Shape11() { }
-        public Shape11(Shape11 o)
+        public Shape9() { }
+        public Shape9(Shape9 o)
         {
             if (o == null) return;
             seconds = o.seconds;
         }
-        public object Copy() => new Shape11(this);
+        public object Copy() => new Shape9(this);
     }
 
     public sealed partial class Line : ICopy, ISpeakerOfE, ILine

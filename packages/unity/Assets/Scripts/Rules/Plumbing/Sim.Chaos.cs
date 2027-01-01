@@ -78,16 +78,16 @@ namespace PaidLeave.Sim
         public object Copy() => new PlayResult(this);
     }
 
-    public sealed partial class Shape10 : ICopy, IShape10OrSimEvent
+    public sealed partial class Shape8 : ICopy, IShape8OrSimEvent
     {
-        public Shape10() { }
-        public Shape10(Shape10 o)
+        public Shape8() { }
+        public Shape8(Shape8 o)
         {
             if (o == null) return;
             t = o.t;
         }
-        public object Copy() => new Shape10(this);
-        double IShape10OrSimEvent.t { get => t; set => t = value; }
+        public object Copy() => new Shape8(this);
+        double IShape8OrSimEvent.t { get => t; set => t = value; }
     }
 
     public sealed partial class People : ICopy

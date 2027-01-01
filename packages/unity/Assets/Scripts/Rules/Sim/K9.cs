@@ -154,7 +154,8 @@ namespace PaidLeave.Sim
         /// </summary>
         public static void PlanK9(World world, bool force = false)
         {
-            if (world.k9 != null) return;
+            if (world.k9 != null || world.k9Known == true) return;
+            world.k9Known = true;
             if (!(StopRules.IsStop(world)
                 || K9CalmRules.IsCrisis(world))
                 || world.opts.k9 == false
@@ -588,7 +589,7 @@ namespace PaidLeave.Sim
                 case "approach":
                     if (Step(world, TROT))
                     {
-                        var last = Ring(world).At(-1);
+                        var last = Ring(world).FromEnd(1);
                         var door = Points.PointAt(world, "driverDoor") ?? last;
                         // Round the car, then in to the driver's door on his own feet.
                         k.path = new List<Vec3>(Ring(world).Slice(1)) {

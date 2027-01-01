@@ -1,3 +1,4 @@
+/* eslint-disable no-control-regex */
 // Turns the TypeScript of one module into C#. types.mjs says what the types become.
 import ts from 'typescript';
 import { T, opt, req, isValue, arr, dict, pascal, ident } from './types.mjs';
@@ -204,6 +205,11 @@ export class Emitter {
     if (ts.isNumericLiteral(u) || ts.isStringLiteral(u) || u.kind === K.TrueKeyword || u.kind === K.FalseKeyword) return u;
     if (ts.isPrefixUnaryExpression(u) && u.operator === K.MinusToken && ts.isNumericLiteral(u.operand)) return u;
   }
+  /** Whether a value can be `undefined` where it stands. */
+  mayMiss(n) {
+    const t = this.ck.getTypeAtLocation(n);
+    return (t.types ?? [t]).some((z) => z.flags & ts.TypeFlags.Undefined);
+  }
   sigOf(f) {
     const had = this.sigs.get(f);
     if (had) return had;
@@ -231,6 +237,8 @@ export class Emitter {
 
   // ---- conversions
   strict(x) {
+    // a?.Count ?? 0 is a whole number to C# as well.
+    if (!x.int && x.t.k === 'num' && /\?\.(Count|Length)\b[^.(]*$/.test(x.c)) return e(`(double${x.t.n ? '?' : ''})${par(x, P.un)}`, x.t, P.un);
     return x.int ? e(/^\d+$/.test(x.c) ? x.c + 'd' : `(double)${par(x, P.un)}`, T.num, /^\d+$/.test(x.c) ? P.pri : P.un) : x;
   }
   conv(x, to, n) {
@@ -256,13 +264,15 @@ export class Emitter {
         if (to.k === 'dict' && to.v.k !== 'obj') return e(call(`Js.TableOf<${ty.str(to.v)}>`, x.c), to);
         if (to.k === 'arr' && to.el.k !== 'obj') return e(call(`Js.ListOf<${ty.str(to.el)}>`, x.c), to);
       }
+      // An event read back from a file has plain tables where a class could be one of several.
+      if (to.k === 'cls' && to.node.name === 'Hit') return e(call(`Js.FromTable<${ty.str(to)}>`, x.c), to);
       return e(`(${ty.str(to)})${par(x, P.un)}`, to, P.un);
     }
     if (a.k !== to.k) {
       if (to.k === 'arr' && a.k === 'tuple')
         return e(call('Js.List', ...a.els.map((t, k) => this.conv(e(`${par(x, P.pri)}.Item${k + 1}`, t), to.el, n).c)), to);
       if (to.k === 'seq') return { ...x, t: to };
-      if (to.k === 'arr' && a.k === 'seq') return this.conv(e(`${par(x, P.pri)}.ToList()`, arr(a.el), P.pri, { fresh: true }), to, n);
+      if (to.k === 'arr' && a.k === 'seq') return this.conv(e(`${par(x, P.pri)}.AsList()`, arr(a.el), P.pri, { fresh: true }), to, n);
       if (to.k === 'arr' && x.flat !== false && ty.same(req(a), req(to.el))) return e(`new ${ty.str(to)} { ${x.c} }`, to);
       if (to.k === 'dict' && a.k === 'cls') {
         const d = a.node.decl;
@@ -279,7 +289,7 @@ export class Emitter {
         return e(call(`Js.FromTable<${ty.str(to)}>`, x.c), to);
       }
       if (to.k === 'f64' && a.k === 'arr') return e(`${par(x, P.pri)}.ToArray()`, to);
-      if (to.k === 'arr' && a.k === 'f64') return e(`${par(x, P.pri)}.ToList()`, to);
+      if (to.k === 'arr' && a.k === 'f64') return e(`${par(x, P.pri)}.AsList()`, to);
       if (to.k === 'str' && a.k === 'num') return e(call('Js.Str', x.c), to);
       if (n) this.err(n, `cannot turn ${ty.str(a)} into ${ty.str(to)}`);
       return x;
@@ -798,6 +808,8 @@ export class Emitter {
     if (o === K.BarBarEqualsToken) return e(`${l.c} = ${call('Js.Or', l.c, this.as(n.right, l.t))}`, l.t, P.asg);
     if (o === K.QuestionQuestionEqualsToken) {
       const r = this.as(n.right, req(l.t));
+      // A place past the end of a list is still empty.
+      if (l.list) return e(`${l.list}.At(${l.at}) ?? ${l.list}.Put(${l.at}, ${r})`, req(l.t), P.nn);
       return e(`${l.c} ??= ${r}`, req(l.t), P.asg);
     }
     if (l.t.k === 'str') return e(`${l.c} += ${this.strOf(this.x(n.right)).c}`, T.str, P.asg);
@@ -993,19 +1005,22 @@ export class Emitter {
       void k;
     });
     const open = `new ${ty.str(t)}${head ? `(${head})` : ''}`;
+    const laid = t.el.k === 'obj' && cs.some((c) => c.startsWith('Js.Spread('));
+    if (laid) return e(`Js.Laid(${open}${G} {${I}${L}${cs.join(`,${L}`)}${C}${i}${L}}${g})`, t, P.pri, { fresh: true });
     return e(cs.length ? `${open}${G} {${I}${L}${cs.join(`,${L}`)}${C}${i}${L}}${g}` : head ? open : open + '()', t, P.pri, { fresh: true });
   }
   /** Several values, some of them spread, as one list. */
   arrOf(xs, t) {
     const cs = xs.map((y) => (ts.isSpreadElement(y) ? `Js.Spread(${this.spreadList(y.expression, t).c})` : this.as(y, t.el)));
-    return `new ${this.ty.str(t)} { ${cs.join(', ')} }`;
+    const c = `new ${this.ty.str(t)} { ${cs.join(', ')} }`;
+    return t.el.k === 'obj' && c.includes('Js.Spread(') ? `Js.Laid(${c})` : c;
   }
   spreadList(n, t) {
     const x = this.x(n, t);
     if (x.t.k === 'seq' || x.t.k === 'set') return x;
     if (x.t.k === 'map') {
       const v = t.k === 'arr' && t.el.k === 'tuple' && t.el.els[1];
-      if (v && x.t.v.n && !v.n) return e(`${par(x, P.pri)}.ToList().ConvertAll(x => (x.Item1, x.Item2.Value))`, t, P.pri, { fresh: true });
+      if (v && x.t.v.n && !v.n) return e(`${par(x, P.pri)}.AsList().ConvertAll(x => (x.Item1, x.Item2.Value))`, t, P.pri, { fresh: true });
       return x;
     }
     if (x.t.k === 'str') return e(`Js.Chars(${x.c})`, arr(T.str));
@@ -1070,6 +1085,8 @@ export class Emitter {
       if (ts.isShorthandPropertyAssignment(p)) return this.conv(this.ident(p.name), pt, p);
       if (ts.isMethodDeclaration(p)) return this.conv(this.lambda(p, pt), pt, p);
       if (ts.isGetAccessor(p)) return this.lambda(p, { k: 'fn', params: [], ret: pt });
+      // `null` for "let go of it", next to leaving it out: an empty text (see `OrNone` in the schemas).
+      if ((k === 'face' || k === 'hold') && pt?.k === 'str' && p.initializer.kind === K.NullKeyword) return e('""', T.str);
       return this.conv(this.x(p.initializer, pt), pt, p.initializer);
     };
     for (const p of n.properties) {
@@ -1131,7 +1148,21 @@ export class Emitter {
         });
         continue;
       }
-      const x = this.x(p.expression, ts.isObjectLiteralExpression(s) ? undefined : undefined);
+      // ...(a ? { x } : b ? { y } : z): each branch says what it sets, and leaves the rest alone.
+      const leaves = (z) => (ts.isConditionalExpression(z) ? [...leaves(unwrap(z.whenTrue)), ...leaves(unwrap(z.whenFalse))] : [z]);
+      if (ts.isConditionalExpression(s) && leaves(s).some(ts.isObjectLiteralExpression)) {
+        const lay = (z) => {
+          if (ts.isObjectLiteralExpression(z)) return this.lateSets(z, o1(), t, nd, val).join(H);
+          if (!ts.isConditionalExpression(z)) return this.mergeInto(o1(), t, this.x(z), p);
+          const c = this.condE(z.condition).c;
+          const [a, b] = [lay(unwrap(z.whenTrue)), lay(unwrap(z.whenFalse))];
+          if (!a) return b && `if (!(${c})) {${I}${H}${b}${i}${H}}`;
+          return `if (${c}) {${I}${H}${a}${i}${H}}${b && ` else {${I}${H}${b}${i}${H}}`}`;
+        };
+        late.push(lay(s));
+        continue;
+      }
+      const x = this.x(p.expression);
       if (!base && !sets.size && !late.length) base = x;
       else late.push(this.mergeInto(o1(), t, x, p));
     }
@@ -1317,7 +1348,9 @@ export class Emitter {
           const tt = this.tsType(el.name);
           const may = !el.initializer ? tt.flags & ts.TypeFlags.Undefined || (tt.types ?? []).some((z) => z.flags & ts.TypeFlags.Undefined) : true;
           const elT = x.t.k === 'f64' ? T.num : x.t.el;
-          y = may ? e(`${par(x, P.pri)}.At(${k})`, opt(elT)) : e(`${par(x, P.pri)}[${k}]`, elT);
+          // `list as [A, B]` is a promise nobody keeps: the list may still be empty.
+          const said = pat.parent.initializer && ts.isAsExpression(pat.parent.initializer) && !isValue(elT);
+          y = may || said ? e(`${par(x, P.pri)}.At(${k})`, may ? opt(elT) : elT) : e(`${par(x, P.pri)}[${k}]`, elT);
         } else {
           this.err(pat, 'takes apart ' + this.ty.str(x.t));
           y = e('null', T.obj);
@@ -1539,7 +1572,7 @@ export class Emitter {
       if (p.lit) {
         const x = this.x(a, want);
         if (x.nul) out.push(this.as(p.lit, p.t));
-        else if (isValue(x.t) ? x.t.n : x.maybe && p.t.k === 'str') out.push(par(e(`${par(x, P.nn + 1)} ?? ${this.as(p.lit, p.t)}`, p.t, P.nn), 0));
+        else if (isValue(x.t) ? x.t.n : p.t.k === 'str' && (x.maybe || this.mayMiss(a))) out.push(par(e(`${par(x.t.k === 'obj' ? this.conv(x, p.t, a) : x, P.nn + 1)} ?? ${this.as(p.lit, p.t)}`, p.t, P.nn), 0));
         else out.push(this.conv(x, want, a).c);
         return;
       }
@@ -1579,7 +1612,7 @@ export class Emitter {
       const chain = !!f.questionDotToken || x.chain;
       const fin = (r) => (r && chain ? { ...r, chain: true, maybe: true, t: isValue(r.t) ? opt(r.t) : r.t, int: false } : r);
       if (x.t.k === 'arr' || x.t.k === 'f64' || x.t.k === 'u8' || x.t.k === 'i32') return fin(arrayCall(this, n, x, dot, f.name.text, want));
-      if (x.t.k === 'seq') return fin(arrayCall(this, n, e(`${par(x, P.pri)}${dot}ToList()`, arr(x.t.el), P.pri, { fresh: true }), '.', f.name.text, want));
+      if (x.t.k === 'seq') return fin(arrayCall(this, n, e(`${par(x, P.pri)}${dot}AsList()`, arr(x.t.el), P.pri, { fresh: true }), '.', f.name.text, want));
       if (x.t.k === 'str') return fin(stringCall(this, n, x, dot, f.name.text));
       if (['map', 'set', 'weak'].includes(x.t.k)) return fin(mapCall(this, n, x, dot, f.name.text, want));
       if (x.t.k === 're') {
@@ -1805,7 +1838,7 @@ export class Emitter {
         const sm = this.ck.getSymbolAtLocation(d.name);
         const n = this.declare(sm, d.name.text, s);
         this.symT.set(sm, T.str);
-        return [`foreach (var ${n} in ${x.t.k === 'dict' ? `${x.c}.Keys()` : `Js.Keys(${x.c})`})${this.body(s.statement)}`];
+        return [`foreach (var ${n} in ${x.t.k === 'dict' && !this.mayMiss(s.expression) ? `${x.c}.Keys()` : `Js.Keys(${x.c})`})${this.body(s.statement)}`];
       }
       case K.WhileStatement:
         return [`${G}while (${this.cond(s.expression)})${this.body(s.statement)}${g}`];

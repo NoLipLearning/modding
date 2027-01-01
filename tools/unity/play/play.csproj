@@ -10,6 +10,7 @@
     <Compile Include="../../../packages/unity/Assets/Scripts/Hud/*.cs" Exclude="../../../packages/unity/Assets/Scripts/Hud/HudUnity.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Cars/*.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Sound/*.cs" Exclude="../../../packages/unity/Assets/Scripts/Sound/SoundUnity.cs" />
+    <Compile Include="../../../packages/unity/Assets/Scripts/Audio/*.cs" Exclude="../../../packages/unity/Assets/Scripts/Audio/VideoSound.cs;../../../packages/unity/Assets/Scripts/Audio/FriendSound.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Grip*.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Balance*.cs" />
     <Compile Include="../../../packages/unity/Assets/Scripts/Tug.cs" />

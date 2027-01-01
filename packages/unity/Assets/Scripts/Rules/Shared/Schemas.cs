@@ -75,11 +75,6 @@ namespace PaidLeave.Sim
         public ShapeNot not;
     }
 
-    public sealed partial class Shape7
-    {
-        public object act;
-    }
-
     public sealed partial class CallDepthInc
     {
         public string id;
@@ -414,12 +409,6 @@ namespace PaidLeave.Sim
         public double on;
     }
 
-    public sealed partial class Shape19
-    {
-        public double? x;
-        public double? z;
-    }
-
     public sealed partial class Line2
     {
         public double? take;
@@ -455,7 +444,7 @@ namespace PaidLeave.Sim
         public HitParts h;
     }
 
-    public sealed partial class Shape28
+    public sealed partial class Shape23
     {
         public string name;
         public double? from;
@@ -470,7 +459,7 @@ namespace PaidLeave.Sim
         public string take;
     }
 
-    public sealed partial class Shape29
+    public sealed partial class Shape24
     {
         public string start;
         public string label;
@@ -1371,12 +1360,12 @@ namespace PaidLeave.Sim
         public List<WalkOn> walkOns;
     }
 
-    public sealed partial class Shape12
+    public sealed partial class Shape10
     {
         public List<PersonalityDef> personalities;
     }
 
-    public sealed partial class Shape13
+    public sealed partial class Shape11
     {
         public List<HookDef> hooks;
     }
@@ -1604,9 +1593,9 @@ namespace PaidLeave.Sim
         public double? radius;
         public string who;
         public string flag;
-        public List<object> all;
-        public List<object> any;
-        public object not;
+        public List<Condition> all;
+        public List<Condition> any;
+        public Condition not;
     }
 
     public sealed partial class SharedSchemasAction
@@ -2630,6 +2619,7 @@ namespace PaidLeave.Sim
         public List<FireLine> fireLines;
         public FireWays fireWays;
         public FireWatch fireWatch;
+        public bool? k9Known;
         /// <summary>An officer radioed for him, and what dispatch said; and what a runner threw (see `k9Find.ts`).</summary>
         public string k9Asked;
         /// <summary>Small jokes already told this shift, when the mayor's office rings, and that you drove here yourself (townJokes.ts).</summary>

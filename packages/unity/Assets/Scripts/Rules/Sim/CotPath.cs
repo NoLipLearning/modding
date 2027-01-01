@@ -275,7 +275,7 @@ namespace PaidLeave.Sim
                     };
                 left -= d;
             }
-            return new AlongResult { at = way.At(-1), part = false };
+            return new AlongResult { at = way.FromEnd(1), part = false };
         }
 
         /// <summary>How far it is on foot to `to` from everywhere up to `most` metres from it, by square (see `cotWay`).</summary>

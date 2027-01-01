@@ -350,13 +350,18 @@ function hang(c: Canvas, [x, y, w, h]: Rect, size = 1): void {
   const is = `${size};${tints.length ? ink('#c84') : ''};${c.orders.join()}`;
   if (sent.get(c.id) !== is) {
     sent.set(c.id, is);
-    // Its own words, by the numbers it knows them by; those of the 3D's signs in between are left empty.
-    const words: string[] = [];
-    for (const n of new Set(c.orders)) if (c.book.list[n] !== undefined) words[n] = word(c.book.list[n]!);
-    host()!.Art(c.id, Float64Array.from(c.orders), Array.from(words, (s) => s ?? '').join('\u0001'), size);
     hung++;
+    // Drawn by somebody else, who hands it over (front/display.ts).
+    if (c.give) c.give(c.id, size);
+    else give(c, word, size);
   }
   (ctx.drawImage as (from: unknown, ...a: number[]) => void)(c, x, y, w, h);
+}
+function give(c: Canvas, word: (w: string) => string, size: number): void {
+  // Its own words, by the numbers it knows them by; those of the 3D's signs in between are left empty.
+  const words: string[] = [];
+  for (const n of new Set(c.orders)) if (c.book.list[n] !== undefined) words[n] = word(c.book.list[n]!);
+  host()!.Art(c.id, Float64Array.from(c.orders), Array.from(words, (s) => s ?? '').join('\u0001'), size);
 }
 
 /** Where the films are in this picture, in parts of the whole; what is cut off around them now; and that for Unity. */

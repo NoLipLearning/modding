@@ -502,6 +502,9 @@ export class Types {
       node.key = 'N:' + (node.decl ? this.declKey(node.decl) : name);
       if (this.nodes.has(node.key)) return this.nodes.get(node.key);
       this.nodes.set(node.key, node);
+      // Its own fields may mention it.
+      const slot = this.cache.get(t.id);
+      if (slot && !slot.done) slot.t = { k: 'cls', node };
       for (const x of parts) this.family.set(x.id, node);
       // Every `E<…>` is an event, also one made later on.
       const by = parts[0].aliasSymbol;

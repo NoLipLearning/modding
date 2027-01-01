@@ -16,7 +16,8 @@ function cb(em, n, el, ret, extra = []) {
   if (ts.isArrowFunction(u) || ts.isFunctionExpression(u)) count = u.parameters.length;
   else {
     const x = em.x(n);
-    if (x.t.k === 'fn') count = Math.min(x.t.params.length, params.length);
+    // The place in the list goes along to a named function too, if it takes one: `list.map(place)`.
+    if (x.t.k === 'fn') count = Math.min(x.t.params.length, x.t.params[params.length]?.k === 'num' ? params.length + 1 : params.length);
   }
   const two = count > params.length;
   const want = { k: 'fn', params: two ? [...params, T.num] : params, ret };
@@ -123,6 +124,7 @@ export function arrayCall(em, n, x, dot, name, want) {
     case 'reverse':
       return e(m('Reversed'), x.t, P.pri, { fresh: x.fresh });
     case 'at':
+      if (/^-\d$/.test(a[0].getText())) return e(m('FromEnd', a[0].getText().slice(1)), opt(el), P.pri, { maybe: true });
       return e(m('At', em.num(a[0])), opt(el), P.pri, { maybe: true });
     case 'pop':
     case 'shift':
@@ -386,5 +388,5 @@ function arrayFrom(em, n, want) {
     return e(call(`Js.From<${ty.str(el)}, ${ty.str(t.el)}>`, x.t.k === 'str' ? `Js.Chars(${x.c})` : x.c, f.c), t, P.pri, { fresh: true });
   }
   const el = x.t.k === 'str' ? T.str : x.t.k === 'f64' || x.t.k === 'u8' ? T.num : (x.t.el ?? { k: 'tuple', els: [x.t.key, x.t.v] });
-  return em.conv(e(x.t.k === 'str' ? `Js.Chars(${x.c})` : x.t.k === 'u8' ? `Js.Bytes(${x.c})` : `${par(x, P.pri)}.ToList()`, arr(el), P.pri, { fresh: true }), t, n);
+  return em.conv(e(x.t.k === 'str' ? `Js.Chars(${x.c})` : x.t.k === 'u8' ? `Js.Bytes(${x.c})` : `${par(x, P.pri)}.AsList()`, arr(el), P.pri, { fresh: true }), t, n);
 }

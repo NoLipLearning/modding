@@ -26,7 +26,7 @@ namespace PaidLeave.Sim
             foreach (var f in @base.freezes.Each())
             {
                 if (f.orbit == null && AtShot(f.t)) continue;
-                var last = freezes.At(-1);
+                var last = freezes.FromEnd(1);
                 var reach = Js.Re(@" REACHES", "").IsMatch(f.label);
                 var nearReveal = reach
                 && @base.freezes.Exists(g => Reveal(g) && g.t >= f.t && g.t - f.t < 2.5);
