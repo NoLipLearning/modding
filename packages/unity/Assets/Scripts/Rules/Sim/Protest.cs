@@ -177,7 +177,7 @@ namespace PaidLeave.Sim
 
         static void Radio(World world, string text) => world.events.Add(new SimEvent { t = world.t, type = "radio", text = text });
         static void Happens(World world, Civilian c, string phase) =>
-            world.events.Add(new SimEvent { t = world.t, type = "suit", id = c.id, kind = c.suit.kind, phase = phase, at = new Vec3(c.pos) });
+            world.events.Add(new SimEvent { t = world.t, type = "suit", id = c.id, kind = c.suit.kind, phase = phase, at = new Vec3(c.pos), ry = c.yaw, big = c.suit.size > 1 ? "two" : null });
 
         // ---- Getting dressed ----
 
@@ -910,7 +910,10 @@ namespace PaidLeave.Sim
                 // Chin on the knees and let the suit do the rest. Round and round: the angle only ever grows, so no picture goes backwards.
                 s.spin += went * Types.DT / 0.55;
                 var ball = Arms(SkeletonRules.POSES["idle"], -1.1, 1.1, -1.1, 1.1, -0.9);
-                (ball[0], ball[1], ball[2], ball[12], ball[13], ball[14], ball[15]) = (0.62, s.spin, 0.5, -1.2, 1.4, -1.2, 1.4);
+                (ball[0], ball[1], ball[2], ball[12], ball[13], ball[14], ball[15]) = (0.92 + 0.36 * V8.Cos(s.spin - 2.03), s.spin, 0.5, -1.2, 1.4, -1.2, 1.4);
+                // (Up and over their own head and down again, or the animal's face would go through the road. The long suits need more; the hips come
+                // half a radian late through the easing.)
+                if (s.kind == "lobster" || s.kind == "pickle" || s.kind == "cactus") ball[0] += 0.1 + 0.1 * V8.Cos(s.spin - 2.03);
                 var ease = 1 - V8.Exp(-9 * Types.DT);
                 for (var i = 0; i < ball.Count; i++) c.blend[i] = i == 1 ? ball[i] : c.blend[i] + (ball[i] - c.blend[i]) * ease;
                 c.pose = c.blend.Slice();
@@ -1085,6 +1088,8 @@ namespace PaidLeave.Sim
                 s.v.z = SharedMath.Damp(s.v.z, V8.Cos(c.yaw) * want, 3, Types.DT);
                 var up = 1.5 + V8.Sin(since * 4 + s.beat) * 1.1;
                 s.v.y = SharedMath.Damp(s.v.y, (ground + up - c.pos.y) * 3.5, 4, Types.DT);
+                // What comes out of the fan, behind them all the way.
+                if (world.tick % 9 == 0) Happens(world, c, "trail");
             }
             else s.v.y -= 11 * Types.DT;
             var to = new Vec3 { x = c.pos.x + s.v.x * Types.DT, y = Math.Max(ground, c.pos.y + s.v.y * Types.DT), z = c.pos.z + s.v.z * Types.DT };

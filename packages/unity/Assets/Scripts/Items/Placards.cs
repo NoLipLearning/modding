@@ -21,6 +21,9 @@ namespace PaidLeave.Items
         static readonly (string ink, string board)[] PAINT = { ("#1d1b22", "#c99a62"), ("#b3241c", "#f2efe6"), ("#1d1b22", "#f2d34a"), ("#1c4fa0", "#f2efe6") };
         public static string Kind(int i) => "placard" + i % SAYS.Length;
 
+        /// How high its middle is when it lies flat in the road.
+        public const double LIES = 0.012;
+
         /// The arm sticks out to the side in one of those suits; the stick stands up all the same.
         const double LEAN = 0.72;
 

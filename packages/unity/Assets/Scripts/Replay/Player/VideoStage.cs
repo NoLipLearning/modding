@@ -144,6 +144,8 @@ namespace PaidLeave.Replay
         void TasedScream(V3? at, double seconds);
         void Tyre(V3 at);
         void Strip(V3 at);
+        /// Something happened to somebody's blow-up suit (`Sfx.Suit`).
+        void Suit(string phase, V3? at, double size);
         void Whiz();
         /// One of this suspect's own recorded screams; false when he has none.
         bool Scream(string slot, V3? at);

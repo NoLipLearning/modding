@@ -189,6 +189,10 @@ namespace PaidLeave.Replay
                     mist.Fired(Tip(a), a, b - a, eq.sprayRange, eq.sprayCone, null, null);
                     break;
                 }
+                case "suit" when live && mist != null && Spot(e, "at") is V3 at:
+                    foreach (var p in PaidLeave.Views.SuitPuffs.Of(e.OtherText("phase"), at, e.OtherNumber("ry") ?? 0, e.OtherText("big") != null ? 2 : 1))
+                        mist.Fired(p.from, p.from, p.way, p.range, p.cone, PaidLeave.Views.SuitPuffs.INK, p.thick);
+                    break;
                 case "extinguisher" when e.OtherText("phase") == "puff" && live && mist != null && Spot(e, "a") is V3 a:
                 {
                     var nozzle = own ? chest.MuzzleWorld() : a;

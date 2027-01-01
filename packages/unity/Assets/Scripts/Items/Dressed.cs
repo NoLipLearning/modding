@@ -300,6 +300,7 @@ namespace PaidLeave.Items
 
         /// How much a leg may move before the cloth over it is laid anew: more for somebody far away.
         public double Loose = 0.004;
+        bool tucked;
 
         /// Once a picture, after the pose. `busy`: the left hand has something else to do (they fall, or drive). `floor`: how high the ground is at x, z.
         /// Back: the left hand has hold of what the right one holds.
@@ -307,8 +308,19 @@ namespace PaidLeave.Items
         {
             cuffs.Update();
             if (bones.smoke.visible && bones.smoke.children.Count == 0) bones.smoke.Add(Smokes.Cigarette());
-            if (wear.flap != null) Apron.DrapeFlap(wear.flap, bones.legs, Loose / 2);
-            if (wear.skirts != null) foreach (var m in wear.skirts) Skirt.DrapeSkirt(m, bones.legs, Loose);
+            // In a blow-up suit anything hanging over the legs is tucked up: a lifted knee would push it out through the front.
+            bool was = tucked;
+            tucked = carry.Suited;
+            if (wear.flap != null)
+            {
+                if (was || tucked) wear.flap.visible = !tucked;
+                if (!tucked) Apron.DrapeFlap(wear.flap, bones.legs, Loose / 2);
+            }
+            if (wear.skirts != null) foreach (var m in wear.skirts)
+            {
+                if (was || tucked) m.visible = !tucked;
+                if (!tucked) Skirt.DrapeSkirt(m, bones.legs, Loose);
+            }
             // Put on over the rest later (a gown).
             foreach (var g in carry.Worn)
                 if (g.parent == bones.hips && g.children.Count != 0 && g.children[0].name == Skirt.LAID) Skirt.DrapeSkirt((Mesh)g.children[0], bones.legs, Loose);
