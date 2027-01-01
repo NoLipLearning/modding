@@ -72,8 +72,6 @@ namespace PaidLeave
         public void Dispose()
         {
             Shader.SetGlobalVector(Box, Vector4.zero);
-            // Nothing may still point at the picture that goes.
-            Shader.SetGlobalTexture(Sheet, Texture2D.blackTexture);
             sheet.Dispose();
             if (picture != null) UnityEngine.Object.Destroy(picture);
         }

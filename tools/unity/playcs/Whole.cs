@@ -304,6 +304,18 @@ static partial class Program
             Want(kept.let > 0 && kept.missing == 0, $"{kept.let} things let go of, {kept.missing} of them still wanted");
             Want(kept.resized == 0, $"{kept.resized} pictures changed their size (Canvas.cs can not do that)");
             Want(Counted.Smaller() is var small && small.wrong == null, $"the smaller copies of a painted picture: {small.wrong ?? "right"}, {small.ms:0.0} ms for a face");
+            // Unity's file of pipelines (Core/Prepared.cs): goes with a new build and when it is too large, and nothing else in the folder does.
+            var temp = Directory.CreateDirectory(made + "/temp").FullName;
+            var (pipes, other) = (temp + "/" + Prepared.Name, temp + "/keep.bin");
+            string After(string build, int size)
+            {
+                File.WriteAllBytes(other, new byte[9 << 20]);
+                if (size > 0) File.WriteAllBytes(pipes, new byte[size]);
+                Prepared.Clear(temp, build);
+                return File.Exists(other) ? File.Exists(pipes) ? "stays" : "goes" : "took something else along";
+            }
+            var cleared = $"{After("a", 1000)}, {After("a", 1000)}, {After("b", 1000)}, {After("b", 9 << 20)}, {After("b", 1000)}";
+            Want(cleared == "goes, stays, goes, goes, stays", "old pipelines: " + cleared);
             Want(Counted.Packed() == null, $"a sheet packed away and painted on again: {Counted.Packed() ?? "the same, dot for dot"}");
             Want(kept.bytes < first * 1.15, $"after nine calls Unity keeps {kept.bytes / 1e6:0} MB, after three it was {first / 1e6:0}");
             Want(faults == 0, $"{faults} faults in all");

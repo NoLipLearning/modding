@@ -28,12 +28,12 @@ namespace PaidLeave
         string where;
         JArray places = new();
 
-        public FilmsUnity(MenuSheet sheet, Action<int, string> tell, bool rolls = true)
+        public FilmsUnity(MenuSheet sheet, Action<int, string> tell)
         {
             (this.sheet, this.tell) = (sheet, tell);
             UnityEngine.Object.DontDestroyOnLoad(room);
             var shader = Resources.Load<Shader>("Films");
-            if (shader == null || !rolls) return;
+            if (shader == null) return;
             lay = new Material(shader);
             sheet.Rolls = true;
             sheet.Rolling = Rolling;
@@ -137,14 +137,9 @@ namespace PaidLeave
 
         public void Dispose()
         {
-            // Stopped first: a film that still plays writes its next picture to the graphics card.
-            foreach (var r in rolls.Values) if (r.player != null) r.player.Stop();
-            rolls.Clear();
             UnityEngine.Object.Destroy(room);
             if (lay != null) UnityEngine.Object.Destroy(lay);
-            if (both == null) return;
-            both.Release();
-            UnityEngine.Object.Destroy(both);
+            if (both != null) both.Release();
         }
     }
 }

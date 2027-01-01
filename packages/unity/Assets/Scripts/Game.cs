@@ -81,6 +81,7 @@ namespace PaidLeave
         {
             QualitySettings.vSyncCount = 1;
             var args = Environment.GetCommandLineArgs();
+            if (Application.platform == RuntimePlatform.WindowsPlayer && Core.Prepared.Clear(Application.temporaryCachePath, Application.buildGUID) is { } cleared) Debug.Log(cleared);
             string Arg(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
             if (args.Contains("--check")) { Check(Arg("--check-out")); return; }
             if (Arg("--hear") is { } spoken) { Hear(spoken); return; }

@@ -44,10 +44,7 @@ namespace PaidLeave.Core
         ReportsUnity reports;
         double clock, until = -1;
         int faults, pictures;
-        bool gone, shut;
-        /// From the moment somebody closes the game: when that was, and how many empty pictures are still to come.
-        double asked = -1;
-        int empty = 10;
+        bool gone;
 
         /// Makes the game. Unity fills a class's fixed tables as soon as it meets a method that uses them, which is before that method's first
         /// line: so how the lines are read is said here, before anything that knows a rule is even looked at. Null: it did not start.
@@ -83,7 +80,7 @@ namespace PaidLeave.Core
             if (store.Trouble != null) Debug.LogWarning("Saves: " + store.Trouble);
             Kept.Use(store);
             stage = new Stage(null, game.paint) { moon = game.moon };
-            page = new PageUnity(alone ? Temp("downloads") : null, !args.Contains("--no-films")) { Now = () => clock };
+            page = new PageUnity(alone ? Temp("downloads") : null) { Now = () => clock };
             hud = new HudUnity();
             states = new ReadyUnity(Arg("--trace-states"), args.Contains("--cold"));
             under = hud.UnderPage();
@@ -116,7 +113,6 @@ namespace PaidLeave.Core
                 Reports = footage => (reports = new ReportsUnity(alone, store, footage)).Door,
             });
             Beforehand.Begin();
-            if (!args.Contains("--close-at-once")) Application.wantsToQuit += MayQuit;
             room.Room.Fps = () => app.Desk.Fps;
             Application.focusChanged += talk.Focus;
             ready = from.Elapsed.TotalSeconds;
@@ -148,7 +144,6 @@ namespace PaidLeave.Core
         /// One picture, from `Game.Update`.
         public void Picture(float dt)
         {
-            if (asked >= 0) Leave();
             if (gone) return;
             if (first < 0) first = Time.realtimeSinceStartupAsDouble;
             clock += dt;
@@ -221,32 +216,6 @@ namespace PaidLeave.Core
                 + $"what our C# is made of, in an average picture:\n{Timed.Say()}";
         }
 
-        /// Closing the game takes a few pictures more. Everything is let go of while Unity still draws, so the graphics card is done with it
-        /// before Unity takes down the card's own side. All at once, Direct3D 12 now and then crashed as the game closed.
-        /// `--close-at-once` leaves that out, to compare.
-        bool MayQuit()
-        {
-            var now = Time.realtimeSinceStartupAsDouble;
-            if (asked < 0) asked = now;
-            // Should the pictures have stopped coming, nobody is kept waiting.
-            return empty <= 0 || now - asked > 3;
-        }
-        void Leave()
-        {
-            if (empty <= 0) return;
-            if (!shut)
-            {
-                AudioListener.volume = 0;
-                // Black, with nothing in it.
-                (eye.cullingMask, eye.clearFlags, eye.backgroundColor) = (0, CameraClearFlags.SolidColor, Color.black);
-                Dispose();
-                return;
-            }
-            if (--empty > 0) return;
-            Debug.Log("CLOSED everything is let go of");
-            Application.Quit();
-        }
-
         /// From `OnApplicationQuit`: the seat in a co-op game is kept, and the last numbers go out.
         public void Quit()
         {
@@ -258,12 +227,19 @@ namespace PaidLeave.Core
 
         public void Dispose()
         {
-            if (shut) return;
-            shut = true;
-            // One that fails doesn't keep the others, the saves least of all.
-            static void Each(params Action[] all) { foreach (var a in all) try { a(); } catch (Exception e) { Debug.LogException(e); } }
-            Each(Quit, () => Application.focusChanged -= talk.Focus, Eye.Shut, states.Dispose, reports.Dispose, talk.Dispose, () => limp?.Dispose(),
-                flecks.Dispose, water.Dispose, page.Dispose, hud.Dispose, store.Dispose, stage.Dispose);
+            Quit();
+            Application.focusChanged -= talk.Focus;
+            Eye.Shut();
+            states.Dispose();
+            reports.Dispose();
+            talk.Dispose();
+            limp?.Dispose();
+            flecks.Dispose();
+            water.Dispose();
+            page.Dispose();
+            hud.Dispose();
+            store.Dispose();
+            stage.Dispose();
         }
     }
 }
