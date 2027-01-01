@@ -121,8 +121,9 @@ namespace PaidLeave
             var free = f[1] > 0.5f;
             var take = m.behind ? TakeBehind : Take;
             var click = m.behind ? ClickBehind : Click;
-            // The cuffs are on, but the pose he goes over to still has his arms out in front: they stay where they are until it has them behind.
-            var keep = m.over && f[2] > 0.5f && free && m.late < 1.2f && (f[17] > -0.12f || f[23] > -0.12f);
+            // The cuffs are on, but the pose he goes over to still has his arms out in front, or wider apart than the chain is long: they stay
+            // where they are until it has them together behind him.
+            var keep = m.over && f[2] > 0.5f && free && m.late < 3f && (f[17] > -0.12f || f[23] > -0.12f || Vector3.Distance(V(f, 15), V(f, 21)) > 0.27f);
             if (keep) m.late += dt;
             else if (m.over) m.k = Math.Max(0, m.k - dt / 0.32f);
             Vector3 goal = default;
