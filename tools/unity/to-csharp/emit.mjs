@@ -808,6 +808,8 @@ export class Emitter {
     if (o === K.BarBarEqualsToken) return e(`${l.c} = ${call('Js.Or', l.c, this.as(n.right, l.t))}`, l.t, P.asg);
     if (o === K.QuestionQuestionEqualsToken) {
       const r = this.as(n.right, req(l.t));
+      // A place past the end of a list is still empty.
+      if (l.list) return e(`${l.list}.At(${l.at}) ?? ${l.list}.Put(${l.at}, ${r})`, req(l.t), P.nn);
       return e(`${l.c} ??= ${r}`, req(l.t), P.asg);
     }
     if (l.t.k === 'str') return e(`${l.c} += ${this.strOf(this.x(n.right)).c}`, T.str, P.asg);

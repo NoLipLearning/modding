@@ -12,10 +12,12 @@ namespace PaidLeave
         long spent, worst, first;
         int calls;
         const int Start = 20;
+        public readonly bool Running;
 
         /// Everything has run once before anybody is shoved, so that the first shove of a call doesn't have to wait for it.
-        public BalanceHost()
+        public BalanceHost(bool running = true)
         {
+            balance.running = Running = running;
             (f[3], f[20]) = (1, 1);
             for (var i = 1; i < 60; i++)
             {

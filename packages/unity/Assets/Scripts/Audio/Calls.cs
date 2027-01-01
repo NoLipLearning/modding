@@ -115,12 +115,40 @@ namespace PaidLeave.GameSound
         /// waits for the answer to the last call, and that comes back.
         public string Do(bool first, double ms, double game, string calls, bool over)
         {
-            if (first) Begin(ms);
-            this.game = double.IsNaN(game) ? (double?)null : game;
+            Starts(first, ms, game);
             JToken answer = null;
             foreach (var c in Read(calls)) answer = One((JArray)c);
-            if (!over) return answer?.ToString(Formatting.None) ?? "null";
+            return over ? Over() : answer?.ToString(Formatting.None) ?? "null";
+        }
+        /// The same with what comes with every picture as numbers, `[what, how many, ...]`: a text of it took longer to read than the
+        /// sounds took to make. `Listed`: here comes the next one of `calls`, which is empty when there are none.
+        public string Do(bool first, double ms, double game, double[] numbers, int filled, string calls, bool over)
+        {
+            Starts(first, ms, game);
+            var answer = Mixed(numbers, filled, calls);
+            return over ? Over() : answer?.ToString(Formatting.None) ?? "null";
+        }
+        /// A whole picture of only numbers. What it is on the sound's clock; not a number: there is something to tell, `Told` has it.
+        public double Quick(bool first, double ms, double game, double[] numbers, int filled)
+        {
+            Starts(first, ms, game);
+            Mixed(numbers, filled, "");
             End();
+            return news.Count > 0 || tracks.Count > 0 || all.Mouths.Slots.Any() ? double.NaN : card.Now;
+        }
+        void Starts(bool first, double ms, double game)
+        {
+            if (first) Begin(ms);
+            this.game = double.IsNaN(game) ? (double?)null : game;
+        }
+        string Over()
+        {
+            End();
+            return Told();
+        }
+        /// The news of the picture, and whose mouths are open.
+        public string Told()
+        {
             var reply = new JObject { ["now"] = card.Now, ["mouths"] = Mouths(), ["news"] = news };
             news = new JArray();
             return reply.ToString(Formatting.None);
@@ -161,18 +189,64 @@ namespace PaidLeave.GameSound
             using var r = new JsonTextReader(new System.IO.StringReader(calls)) { DateParseHandling = DateParseHandling.None, FloatParseHandling = FloatParseHandling.Double };
             return JArray.Load(r);
         }
+        /// These numbers are bridge/nativeSound.ts's too.
+        const int Listed = 0, Ears = 1, Walls = 2, Around = 3, Alarms = 4, Hum = 5, Walks = 6, Town = 7, Ads = 8;
+        static readonly string[] Names = { "", "listener", "acoustics", "cars", "alarms", "sfx.tripHum", "walks", "town.update", "radio.update" };
+        JToken Mixed(double[] n, int filled, string calls)
+        {
+            var texts = calls.Length > 0 ? Read(calls) : null;
+            JToken answer = null;
+            for (int i = 0, text = 0; i < filled; i += 2 + (int)n[i + 1])
+            {
+                var (what, at) = ((int)n[i], i + 2);
+                answer = what == Listed ? One((JArray)texts[text++]) : One(Names[what], () => { Steady(what, n, at); return null; });
+            }
+            return answer;
+        }
+        void Steady(int what, double[] n, int i)
+        {
+            V3 P(int at) => new V3(n[i + at], n[i + at + 1], n[i + at + 2]);
+            switch (what)
+            {
+                case Ears: all.Sfx.SetListener(P(0), P(3), P(6)); break;
+                case Walls: all.Acoustics.Tick(world, P(0)); break;
+                case Around:
+                    var cars = new Car[(int)n[i + 4]];
+                    for (var c = 0; c < cars.Length; c++)
+                    {
+                        var k = 5 + c * 8;
+                        cars[c] = new Car { pos = P(k), yaw = n[i + k + 3], speed = n[i + k + 4], drift = n[i + k + 5], hand = n[i + k + 6] != 0, siren = n[i + k + 7] != 0 };
+                    }
+                    all.Moments.Cars(P(0), cars, n[i + 3] != 0);
+                    break;
+                case Alarms: all.Sfx.HoldAlarms(n[i] != 0); break;
+                case Hum: all.Sfx.TripHum(n[i]); break;
+                case Walks: Walked((int)n[i], P(1)); break;
+                case Town: if (towns.TryGetValue((int)n[i], out var t)) t.Update(n[i + 1], n[i + 2] != 0); break;
+                case Ads: Radio((int)n[i]).Update(n[i + 1], n[i + 2], n[i + 3] != 0, n[i + 4] != 0); break;
+            }
+        }
+        void Walked(int id, V3 to)
+        {
+            if (speakers.TryGetValue(id, out var r) && r.TryGetTarget(out var who)) who.At = to;
+            else
+            {
+                speakers.Remove(id);
+                news.Add(new JArray("quiet", id));
+            }
+        }
         /// A check hears what was asked for.
         public Action<string> Asked;
         JToken One(JArray call)
         {
             var name = (string)call[0];
+            return One(name, () => does.TryGetValue(name, out var f) ? f(new Args(call)) : throw new ArgumentException("the sounds have no " + name));
+        }
+        JToken One(string name, Func<JToken> f)
+        {
             Asked?.Invoke(name);
             JToken answer = null;
-            void Now()
-            {
-                if (!does.TryGetValue(name, out var f)) throw new ArgumentException("the sounds have no " + name);
-                answer = f(new Args(call));
-            }
+            void Now() => answer = f();
             try
             {
                 if (onto != null) onto.Run(Now);
@@ -269,16 +343,7 @@ namespace PaidLeave.GameSound
             On("markCall", a => all.Ledger.MarkCall());
 
             // What is said.
-            On("walks", a =>
-            {
-                var id = a.N(0);
-                if (speakers.TryGetValue(id, out var r) && r.TryGetTarget(out var who)) who.At = a.Spot(1);
-                else
-                {
-                    speakers.Remove(id);
-                    news.Add(new JArray("quiet", id));
-                }
-            });
+            On("walks", a => Walked(a.N(0), a.Spot(1)));
             On("say", a =>
             {
                 var id = a.N(0);

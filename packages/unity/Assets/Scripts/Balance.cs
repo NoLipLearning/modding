@@ -65,6 +65,8 @@ namespace PaidLeave
         }
         readonly Dictionary<int, Man> men = new();
 
+        /// Running with weight, too (off with --old-run).
+        public bool running = true;
         public void Clear() => men.Clear();
         public void Forget(int who) => men.Remove(who);
 
@@ -115,7 +117,7 @@ namespace PaidLeave
                 if (f[4] > 0)
                 {
                     (m.vx, m.vz) = (MathF.Sin(f[2]) * f[6], MathF.Cos(f[2]) * f[6]);
-                    (m.gx, m.gz) = (m.vx, m.vz);
+                    if (running) (m.gx, m.gz) = (m.vx, m.vz);
                 }
             }
             var steps = (int)(to - m.n);
@@ -291,7 +293,7 @@ namespace PaidLeave
             {
                 if (far > Fast * 1.6f * Dt) (dx, dz) = (m.vx * Dt, m.vz * Dt);
                 float gx = Near(m.gx, dx / Dt, 14), gz = Near(m.gz, dz / Dt, 14);
-                Run(m, gx - m.gx, gz - m.gz, sin, cos, up && f[11] <= 0 || f[7] > 0);
+                if (running) Run(m, gx - m.gx, gz - m.gz, sin, cos, up && f[11] <= 0 || f[7] > 0);
                 (m.gx, m.gz) = (gx, gz);
             }
 

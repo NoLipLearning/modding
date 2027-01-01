@@ -60,7 +60,7 @@ namespace PaidLeave.Core
         /// Whose eyes the next pictures are seen through (an officer's number), or nobody's.
         void Wearer(int? oi);
         void ApplyFrame(TypesFrame f);
-        /// Just before a picture is drawn from `from`, once everybody stands where they are going to be: the patches of ground under feet.
+        /// Just before a picture is drawn from `from`, once everybody stands where they are going to be: the patches of ground under feet, and where the sun's shadow falls.
         void BeforeDraw(PerspectiveCamera from);
         void ApplyTeammates(TypesFrame f, bool recorded = false);
         /// The drone call. `flown`: whose drone this picture comes from (an officer's number), or -1.
@@ -87,7 +87,7 @@ namespace PaidLeave.Core
         // ---- Small things ----
 
         /// The loose things of a call's scenes; null: no call on screen.
-        void SceneProps(Incident incident, List<SimEvent> events, double t);
+        void SceneProps(IIncident incident, List<SimEvent> events, double t);
         /// The outline of the spike strips an officer is about to lay, or null.
         void StripGhost(LayPreviewResult at);
         /// Light from a shot at `at`. `which`: 0 the officer's own, 1 anybody else's.

@@ -11,6 +11,8 @@ import type { LifeInput } from '../../client/src/render/life';
 import { moves, type Blow, type Mover } from '../../client/src/render/moves';
 
 export type BalanceHost = {
+  /** False: running as the browser draws it (--old-run). */
+  Running?: boolean;
   Clear(): void;
   Forget(who: number): void;
   Hit(who: number, t: number, k: number, dx: number, dz: number, up: number, side: number): void;
@@ -260,11 +262,14 @@ export function weigh(world: () => World | null): void {
       }
       for (const x of blows) until = Math.max(until, x.t + AWAKE_S);
       const hurt = (now[4] && (now[8] || now[9])) || now[12] || now[13] || now[10] || now[20]! < 0.85;
+      const running = host()!.Running !== false;
       const pace = Math.hypot(nx, nz);
-      const bends = pace > 2 && pace < 9 && pace * spin > BEND;
-      const seen = [frame.officer, ...(frame.others ?? [])].some(
-        (o) => Math.hypot(o.pos.x - now[0]!, o.pos.z - now[1]!) < FARTHEST,
-      );
+      const bends = running && pace > 2 && pace < 9 && pace * spin > BEND;
+      const seen =
+        !running ||
+        [frame.officer, ...(frame.others ?? [])].some(
+          (o) => Math.hypot(o.pos.x - now[0]!, o.pos.z - now[1]!) < FARTHEST,
+        );
       if ((seen && (thrown > SPEED || spin > TURN || bends)) || hurt) until = Math.max(until, t + AWAKE_S);
       if (t > until) {
         sleep();
@@ -276,7 +281,7 @@ export function weigh(world: () => World | null): void {
         blows = [];
         for (const [s, k, dx, dz] of starts) host()!.Startle(who, s!, k!, dx!, dz!);
         host()!.Step(who, t, now, b);
-        clear(w, now, b);
+        if (running) clear(w, now, b);
       }
       was.set(now);
       [before, at] = [at, t];

@@ -419,7 +419,8 @@ export function hear(): void {
   if (!on) return;
   begins();
   now = host().Now();
-  for (let n = some.length; n === some.length;) {
+  // Nobody is asked for what nobody waits for: each question is a slow walk to C# and back.
+  for (let n = reading.size ? some.length : 0; n === some.length;) {
     n = host().Read(some);
     for (let i = 0; i < n; i += 3) {
       const [id, length, channels] = [some[i]!, some[i + 1]!, some[i + 2]!];
@@ -429,7 +430,7 @@ export function hear(): void {
       else who.fail(new Error('no such recording'));
     }
   }
-  for (let n = some.length; n === some.length;) {
+  for (let n = going.size ? some.length : 0; n === some.length;) {
     n = host().Ended(some);
     for (let i = 0; i < n; i++) {
       const s = going.get(some[i]!);
