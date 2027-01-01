@@ -91,7 +91,11 @@ namespace PaidLeave.Items
         List<string> kindsNow = new List<string>();
         string wornKey = "";
         Feet shod;
-        bool strapped;
+        bool strapped, hooded;
+        /// A riot shield is in the left fist.
+        public bool Shielded { get; private set; }
+        /// Something closed goes over the whole head (a suit, a riot helmet): no hair of theirs fits beside it.
+        public Action<bool> OnHood;
         void Dress()
         {
             foreach (var w in worn) PartKits.DropModel(w.g);
@@ -138,8 +142,10 @@ namespace PaidLeave.Items
                     now.L = f.L ?? now.L;
                     now.R = f.R ?? now.R;
                 }
-            bool strap = kinds.Exists(Brawl.PRESSES);
+            bool strap = kinds.Exists(Brawl.PRESSES), hood = kinds.Exists(Inflatable.Hoods);
+            Shielded = kinds.Contains("riotShield");
             kindsNow = new List<string>(kinds);
+            if (hood != hooded) OnHood?.Invoke(hooded = hood);
             // Only when the body changes: it builds the whole of it again.
             if (now?.L != shod?.L || now?.R != shod?.R || strap != strapped) onBody?.Invoke(shod = now, strapped = strap);
             Dress();

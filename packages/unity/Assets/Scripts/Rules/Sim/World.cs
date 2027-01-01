@@ -705,7 +705,7 @@ namespace PaidLeave.Sim
                                 );
                             if (keys.spokenAsk == true) world.floor.spokenAsk = null;
                             // Plan 13 step 11: in the horde arena the use key picks up things to swing.
-                            if (world.horde != null && Horde.HordePickUp(world, input.interact && !o.lastInteract))
+                            if (world.horde != null && (Protest.PutOn(world, input.interact && !o.lastInteract) || Horde.HordePickUp(world, input.interact && !o.lastInteract)))
                                 o.lastInteract = input.interact;
                             else
                                 Suspects.AsSuspect(

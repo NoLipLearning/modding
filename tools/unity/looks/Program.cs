@@ -67,12 +67,35 @@ static class Program
             Console.WriteLine(name);
         }
         var all = Inflatable.KINDS;
-        Shot("suits-front", new[] { 0, 1.7, 7.4 }, new[] { 0, 1.0, 0.0 }, 32, 1800, 640, g => { for (var i = 0; i < all.Length; i++) Somebody(g, (i - 3.5) * 1.3, 0, (3.5 - i) * 0.04, i, new[] { "suit:" + all[i] }, i % 2 == 0 ? "idle" : "agitated"); });
-        Shot("suits-back", new[] { 0, 1.7, 7.4 }, new[] { 0, 1.0, 0.0 }, 32, 1800, 640, g => { for (var i = 0; i < all.Length; i++) Somebody(g, (i - 3.5) * 1.3, 0, Math.PI + 0.5, i, new[] { "suit:" + all[i] }); });
+        Shot("suits-front", new[] { 0, 1.7, 7.4 }, new[] { 0, 1.0, 0.0 }, 32, 1800, 640, g => { for (var i = 0; i < all.Length; i++) Somebody(g, (i - 4) * 1.2, 0, (4 - i) * 0.04, i, new[] { Inflatable.Name(all[i], i) }, i % 2 == 0 ? "idle" : "agitated"); });
+        Shot("suits-back", new[] { 0, 1.7, 7.4 }, new[] { 0, 1.0, 0.0 }, 32, 1800, 640, g => { for (var i = 0; i < all.Length; i++) Somebody(g, (i - 4) * 1.2, 0, Math.PI + 0.5, i, new[] { "suit:" + all[i] }); });
         Shot("air", new[] { 0, 1.7, 7.4 }, new[] { 0, 1.0, 0.0 }, 32, 1800, 640, g =>
         {
             var air = new[] { 0, 0.25, 0.5, 0.75, 1, 1.2, 1.5 };
             for (var i = 0; i < 7; i++) Inflatable.Show(Somebody(g, (i - 3) * 1.45, 0, 0.3, i, new[] { "suit:" + all[i == 6 ? 0 : 5] }, "idle", "pain").Dressed.carry, air[i], i >= 4 ? (i - 4) * 0.45 : 0);
+        });
+        Shot("sick", new[] { 0, 1.45, 6.6 }, new[] { 0, 1.05, 0.0 }, 30, 1800, 760, g =>
+        {
+            var at = new[] { 0, 0.08, 0.2, 0.45, 0.7, 1 };
+            for (var i = 0; i < 6; i++) Inflatable.Show(Somebody(g, (i - 2.5) * 1.25, 0, (2.5 - i) * 0.08, i, new[] { Inflatable.Name(all[new[] { 8, 0, 3, 5, 4, 1 }[i]], i) }, "idle", "pain").Dressed.carry, 1, i == 0 ? 0.9 : 0, at[i], i == 0 ? 0.5 : 0);
+        });
+        // The same suit from every side, and in every way people end up: full, then limp.
+        void Round(string name, string[] kinds, double air) => Shot(name, new[] { 0, 2.0, 8.6 }, new[] { 0, 0.9, 0.0 }, 30, 1800, 1000, g =>
+        {
+            var poses = new[] { "idle", "run", "shoved", "assist", "down", "agitated" };
+            for (var i = 0; i < 12; i++)
+            {
+                var h = Somebody(g, (i % 6 - 2.5) * 1.35, i < 6 ? -1.3 : 1.3, i * Math.PI / 3 + (i < 6 ? 0 : 0.5), i, new[] { Inflatable.Name(kinds[i % kinds.Length], i) }, i < 6 ? "idle" : poses[i - 6], "pain");
+                Inflatable.Show(h.Dressed.carry, air, 0, i % 4 == 0 ? 0.7 : 0);
+            }
+        });
+        Round("round-full", new[] { "duck", "cow", "frog", "donut" }, 1);
+        Round("round-limp", new[] { "pigeon", "lobster", "frog", "donut", "pickle", "cow" }, 0.1);
+        Round("round-half", new[] { "axolotl", "cactus", "frog", "donut", "duck", "pickle" }, 0.5);
+        Shot("shield", new[] { 1.5, 1.35, 2.2 }, new[] { 0.1, 0.95, 0.0 }, 34, 1800, 900, g =>
+        {
+            Officer(g, 0, -0.75, 0, 0.3, RiotGear.ALL, "idle", Guarding);
+            Officer(g, 1, 0.45, 0, -1.9, RiotGear.ALL, "idle", Guarding);
         });
         Shot("march", new[] { -0.6, 1.25, 7.0 }, new[] { 0.1, 1.05, 0.0 }, 40, 1700, 956, g =>
         {
@@ -87,7 +110,7 @@ static class Program
             // The one being dealt with.
             var d = Somebody(g, 0.35, 1.6, 0.75, 2, new[] { "suit:cow" });
             Inflatable.Show(d.Dressed.carry, 1.25, 0.55);
-            Officer(g, 0, -0.75, 1.35, 1.25, RiotGear.ALL.Take(4).ToArray(), "assist", p => { (p[PoseKey.ShRx], p[PoseKey.ShRz], p[PoseKey.ElR]) = (-1.35, 0.1, -0.1); p[PoseKey.ShLx] = -0.7; p[PoseKey.ElL] = -0.9; }, new SprayRig().group);
+            Officer(g, 0, -1.05, 1.3, 1.25, RiotGear.ALL.Take(4).ToArray(), "idle", p => { (p[PoseKey.ShRx], p[PoseKey.ShRz], p[PoseKey.ElR]) = (-1.1, 0.1, -0.1); (p[2], p[PoseKey.ShLx], p[PoseKey.ElL]) = (0.45, -0.4, -0.9); }, new SprayRig().group);
             Officer(g, 1, 2.5, 1.7, Math.PI + 0.35, RiotGear.ALL, "idle", Guarding);
         });
         Shot("riot", new[] { 0, 1.5, 5.2 }, new[] { 0, 0.85, 0.0 }, 30, 1700, 760, g =>

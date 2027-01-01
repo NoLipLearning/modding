@@ -619,7 +619,7 @@ namespace PaidLeave.Sim
                     zone = zone,
                     blow = blow,
                     dead = dead,
-                    up = world.horde == null
+                    up = !Protest.StaysDown(world)
                     && Bleed.GetsUp(world, c.id, zone, weapon, dead, blow),
                 }
             );

@@ -1,0 +1,879 @@
+// Written for the C# game: the old one has no such mode.
+using System;
+using System.Collections.Generic;
+
+namespace PaidLeave.Sim
+{
+    /// <summary>Somebody in an inflatable suit, and how it is going in there.</summary>
+    public sealed partial class Suit : ICopy
+    {
+        public object Copy() => MemberwiseClone();
+        /// <summary>Which animal (Items/Inflatable.cs), and the sign they carry.</summary>
+        public string kind;
+        public string sign;
+        /// <summary>march, guard, conga, riot, parade.</summary>
+        public string role;
+        /// <summary>walk, charge, spent (ran past, puffing), fill (the pepper is working), fly, out (done for).</summary>
+        public string act;
+        /// <summary>Since when.</summary>
+        public double at;
+        /// <summary>How big: 1, or the parade balloon.</summary>
+        public double size = 1;
+        /// <summary>Air in the suit (0 limp, 1 right, 1.5 about to go), how thick the pepper is in it, and how much went in so far (1 is enough).</summary>
+        public double air = 1;
+        public double haze;
+        public double dose;
+        /// <summary>Pepper all over the window until then: they see nothing.</summary>
+        public double blind = -1;
+        /// <summary>Where they are off to, until when, their own beat, and how well they watch their back (0..1).</summary>
+        public XZ to;
+        public double until;
+        public double beat;
+        public double wary;
+        /// <summary>Conga and back to back: who is next to them in the line, by id.</summary>
+        public string behind;
+        /// <summary>Flying: how fast, and which way they veer. `end`: fly, sag or burst.</summary>
+        public Vec3 v;
+        public double veer;
+        public string end;
+        /// <summary>The officer who did it, and when each was last bounced off.</summary>
+        public double by = -1;
+        public double bumped = -9;
+        /// <summary>When they last spoke up.</summary>
+        public double spoke = -9;
+    }
+
+    public sealed partial class ProtestState : ICopy
+    {
+        public object Copy() => MemberwiseClone();
+        /// <summary>gear (getting dressed at the van), march.</summary>
+        public string phase;
+        public double at;
+        public double rng;
+        public string kind;
+        /// <summary>The order the surprises come in, different every time.</summary>
+        public List<string> order;
+        /// <summary>Said already: how the fan works.</summary>
+        public bool told;
+        public double chantAt;
+    }
+
+    public sealed partial class Civilian { public Suit suit; }
+    public sealed partial class HordeState { public ProtestState protest; }
+    public sealed partial class WorldOpts { public bool? protest; }
+    public sealed partial class Officer
+    {
+        /// <summary>What they have put on over the uniform (names from Items/RiotGear.cs).</summary>
+        public List<string> gear;
+        public double gearAt;
+    }
+    public sealed partial class OfficerFrame { public List<string> wear; }
+    public sealed partial class FrameCivilians
+    {
+        public double? air;
+        public double? haze;
+        public double? size;
+    }
+
+    /// <summary>
+    /// "Hot Air": the No Bosses march comes down Mill Road to the station, everybody in an inflatable suit. Pepper spray runs
+    /// off the front; the one way in is the fan on their behind. It runs on the horde's clockwork (waves, the police line,
+    /// how it ends) with other people in it, held by Mobs.cs so that they keep out of each other.
+    /// </summary>
+    public static class Protest
+    {
+        public const int POOL = 34;
+        /// <summary>The crossing in front of the station.</summary>
+        static readonly XZ CENTER = new XZ { x = 4, z = -80 };
+        const double FENCE = 22, REACH = 2.4, FRONT = 3.2, PUFF = 0.34, FLOAT = 2.6;
+        public static readonly string[] SUITS = { "duck", "pigeon", "lobster", "axolotl", "pickle", "cow", "donut", "cactus" };
+        /// <summary>In the order they go on.</summary>
+        public static readonly string[] GEAR = { "riotLegs", "riotArmor", "riotArms", "riotHelmet", "riotShield" };
+        const int SIGNS = 12;
+
+        static readonly string[] CHANTS = { "No bosses!", "No! Boss! Es!", "Whose street? Mill Street!", "We're not leaving! We can't sit down!", "What do we want? Air!", "Louder! I can't hear in this thing!" };
+        static readonly string[] FRONT_LINES = { "It's waterproof, man.", "Ha! Nothing.", "You got it on the window.", "Did you just spray a @?", "Keep going, it was dusty." };
+        static readonly string[] BLIND_LINES = { "I can't see! Who's got me?", "Which way's the road?", "It's all orange!", "Somebody wipe me!" };
+        static readonly string[] IN_LINES = { "What was that? What'd you do?", "Hey. Hey! That's my fan!", "Oh no. Oh, it's in here.", "Get off my fan!" };
+        static readonly string[] FILL_LINES = { "It's in the suit! It's in the suit!", "Zipper! Where's the zipper?", "I can taste it with my eyes!", "Get me out! Get me out of the @!", "Unplug me! Unplug me!" };
+        static readonly string[] WARN_LINES = { "Behind you! Your fan!", "Cover your butts!", "He's going for the fans!", "Don't turn around!" };
+        static readonly string[] CHARGE_LINES = { "Bounce him!", "Get the cops!", "Excuse me! Coming through!", "I can't stop!" };
+
+        public static bool On(World world) => world.horde?.protest != null;
+        /// <summary>A rioter who is hit is out of the round; somebody who falls over in a balloon gets up again.</summary>
+        public static bool StaysDown(World world) => world.horde != null && world.horde.protest == null;
+
+        /// <summary>Turns the options of a call into this mode's: it is a horde round with another crowd.</summary>
+        public static WorldOpts Opts(WorldOpts o)
+        {
+            o.horde = true;
+            o.protest = true;
+            o.time = "day";
+            o.mobs = new List<MobPlan> { new MobPlan { id = "suits", n = POOL, at = new XZ { x = CENTER.x, z = CENTER.z }, r = 19, mood = "held", name = "Protester" } };
+            return o;
+        }
+        public static bool Asked(IWorldOpts o) => (o as WorldOpts)?.protest == true;
+
+        /// <summary>After `Horde.StartHorde`: everybody off stage, the officers in front of the station.</summary>
+        public static void Start(World world)
+        {
+            var h = world.horde;
+            var rng = RngRules.CreateRng(Js.Ushr(Js.Xor32(world.seed, 0x1f1a7ab1), 0));
+            h.center = new XZ { x = CENTER.x, z = CENTER.z };
+            h.props = new List<HordeProp>();
+            h.nextWaveAt = -1;
+            var order = new List<string> { "pairs", "conga", "riot" };
+            // The first two teach, the big one comes last; what is between is anybody's guess.
+            for (var i = order.Count - 1; i > 0; i--)
+            {
+                var j = (int)Math.Floor(rng.Next() * (i + 1));
+                (order[i], order[j]) = (order[j], order[i]);
+            }
+            h.protest = new ProtestState { phase = "gear", at = world.t, rng = rng.State(), order = order, chantAt = world.t + 4 };
+            var o = world.officer;
+            o.pos = new Vec3 { x = CENTER.x + 9, y = 0, z = CENTER.z - 5 };
+            o.yaw = Math.PI / 2;
+            foreach (var x in world.officers) (x.pepper, x.weapon) = (60, 0);
+            Radio(world, "Dispatch: Unit 12, the No Bosses march is on Mill Road. The riot gear is rented. Put it on.");
+        }
+
+        static void Radio(World world, string text) => world.events.Add(new SimEvent { t = world.t, type = "radio", text = text });
+        static void Happens(World world, Civilian c, string phase) =>
+            world.events.Add(new SimEvent { t = world.t, type = "suit", id = c.id, kind = c.suit.kind, phase = phase, at = new Vec3(c.pos) });
+
+        // ---- Getting dressed ----
+
+        /// <summary>The use key puts on the next piece, one at a time. True: the key was for that.</summary>
+        public static bool PutOn(World world, bool pressed)
+        {
+            if (!On(world)) return false;
+            var o = world.officer;
+            o.gear ??= new List<string>();
+            if (!pressed || o.gear.Count >= GEAR.Length || world.t < o.gearAt || !o.alive) return false;
+            o.gear = new List<string>(o.gear) { GEAR[o.gear.Count] };
+            o.gearAt = world.t + 0.45;
+            double oi = world.officers.IndexOf(o);
+            world.events.Add(new SimEvent { t = world.t, type = "riotGear", kind = o.gear[o.gear.Count - 1], oi = oi > 0 ? oi : (double?)null });
+            if (o.gear.Count == GEAR.Length) o.weapon = 3;
+            return true;
+        }
+        public static bool Wears(Officer o, string piece) => o.gear != null && o.gear.Contains(piece);
+
+        // ---- The spray ----
+
+        static XZ Ahead(Civilian c) => new XZ { x = V8.Sin(c.yaw), z = V8.Cos(c.yaw) };
+
+        /// <summary>The fan, on their behind (m).</summary>
+        public static Vec3 Fan(Civilian c)
+        {
+            var f = Ahead(c);
+            var s = c.suit.size;
+            return new Vec3 { x = c.pos.x - f.x * 0.42 * s, y = c.pos.y + 0.6 * s, z = c.pos.z - f.z * 0.42 * s };
+        }
+
+        /// <summary>Somebody stands right behind them, so nobody gets at the fan.</summary>
+        public static bool Covered(World world, Civilian c)
+        {
+            if (c.state == "down") return false;
+            var f = Ahead(c);
+            foreach (var o in world.civilians)
+            {
+                if (o == c || o.suit == null || !Up(o) || o.suit.act == "fill") continue;
+                double x = o.pos.x - c.pos.x, z = o.pos.z - c.pos.z, d = V8.Hypot(x, z);
+                if (d < 1.35 && -(x * f.x + z * f.z) > d * 0.8) return true;
+            }
+            return false;
+        }
+
+        static bool Up(Civilian c) => c.state != "down" && c.state != "gone";
+        static bool Sprayable(Civilian c) => c.suit != null && c.state != "gone" && c.suit.act != "fill" && c.suit.act != "fly" && c.suit.act != "out";
+
+        /// <summary>One puff of the can. True: this mode dealt with it.</summary>
+        public static bool Spray(World world, Vec3 eye, Vec3 fwd)
+        {
+            if (!On(world)) return false;
+            var o = world.officer;
+            o.pepper -= 1;
+            o.nextShot = world.t + PUFF;
+            Civilian who = null;
+            Vec3 at = null;
+            var into = false;
+            var best = double.PositiveInfinity;
+            double Seen(Vec3 p, double reach, double cone)
+            {
+                double x = p.x - eye.x, y = p.y - eye.y, z = p.z - eye.z, d = V8.Hypot(x, y, z);
+                if (d > reach || d < 0.01 || (x * fwd.x + y * fwd.y + z * fwd.z) / d < V8.Cos(cone)) return -1;
+                return Raycast.LineOfSight(world, eye, p) ? d : -1;
+            }
+            foreach (var c in world.civilians)
+            {
+                if (!Sprayable(c)) continue;
+                var s = c.suit;
+                var f = Ahead(c);
+                double ox = o.pos.x - c.pos.x, oz = o.pos.z - c.pos.z, od = Math.Max(0.01, V8.Hypot(ox, oz));
+                if (od > REACH + FRONT + s.size) continue;
+                // On the ground they lie like a beetle, and every side is the wrong side.
+                var behind = c.state == "down" || -(ox * f.x + oz * f.z) > od * 0.25;
+                var fan = Fan(c);
+                if (c.state == "down") fan = new Vec3 { x = c.pos.x, y = c.pos.y + 0.3, z = c.pos.z };
+                // Up close a fan is a big thing to miss.
+                var d = behind ? Seen(fan, REACH + (s.size - 1), 0.4) : -1;
+                if (d >= 0 && d - 1 < best) (best, who, at, into) = (d - 1, c, fan, true);
+                if (c.state == "down") continue;
+                var body = new Vec3 { x = c.pos.x, y = c.pos.y + 1.15 * s.size, z = c.pos.z };
+                d = Seen(body, FRONT, 0.34);
+                if (d >= 0 && d < best) (best, who, at, into) = (d, c, body, false);
+            }
+            var b = at ?? new Vec3 { x = eye.x + fwd.x * FRONT, y = eye.y + fwd.y * FRONT, z = eye.z + fwd.z * FRONT };
+            world.events.Add(new SimEvent { t = world.t, type = "spray", hit = who != null, a = eye, b = b });
+            if (who == null) return true;
+            var rng = RngRules.CreateRng(world.horde.protest.rng);
+            var su = who.suit;
+            if (into && !Covered(world, who))
+            {
+                su.dose += 0.25 / (su.size * su.size);
+                su.by = world.officers.IndexOf(o);
+                su.haze = Math.Max(su.haze, Math.Min(0.3, su.dose * 0.3));
+                Happens(world, who, "fan");
+                if (su.dose >= 1 - 1e-9) Fill(world, who, rng);
+                else
+                {
+                    // That tickles. They look round for it, but not at once: about long enough for a good burst.
+                    if (su.until < world.t + 5 && su.act != "charge") (su.to, su.until) = (null, world.t + 1.2);
+                    Says(world, who, IN_LINES, rng, 5);
+                }
+            }
+            else if (who.state != "down")
+            {
+                double fx = Ahead(who).x * (o.pos.x - who.pos.x) + Ahead(who).z * (o.pos.z - who.pos.z);
+                Happens(world, who, "drip");
+                if (fx > 0)
+                {
+                    // All over the window. It does not hurt, but it is all they see.
+                    if (su.blind < world.t) Says(world, who, rng.Next() < 0.5 ? FRONT_LINES : BLIND_LINES, rng, 2);
+                    su.blind = world.t + 4.5;
+                    if (su.act == "charge") (su.act, su.at) = ("spent", world.t);
+                }
+                else Says(world, who, FRONT_LINES, rng, 4);
+            }
+            world.horde.protest.rng = rng.State();
+            return true;
+        }
+
+        static void Fill(World world, Civilian c, Rng rng)
+        {
+            var s = c.suit;
+            (s.act, s.at, s.dose) = ("fill", world.t, 1);
+            s.behind = null;
+            // The first one always flies: that is how you find out.
+            var r = rng.Next();
+            s.end = world.horde.downed == 0 || s.size > 1 || r < 0.5 ? "fly" : r < 0.75 ? "burst" : "sag";
+            s.veer = rng.Range(-1, 1);
+            s.v = new Vec3();
+            s.spoke = -9;
+            Says(world, c, FILL_LINES, rng, 0);
+            Happens(world, c, "fill");
+            // Whoever sees it has learned something.
+            foreach (var o in world.civilians)
+                if (o.suit != null && o != c && Up(o) && SharedMath.Dist2d(o.pos, c.pos) < 9) o.suit.wary = Math.Min(1, o.suit.wary + 0.12);
+            var near = Nearest(world, c, 9, o => o.suit.act == "walk");
+            if (near != null && world.horde.wave > 1) Says(world, near, WARN_LINES, rng, 6);
+        }
+
+        static Civilian Nearest(World world, Civilian c, double r, Predicate<Civilian> ok)
+        {
+            Civilian best = null;
+            foreach (var o in world.civilians)
+            {
+                if (o == c || o.suit == null || !Up(o) || !ok(o)) continue;
+                var d = SharedMath.Dist2d(o.pos, c.pos);
+                if (d < r) (best, r) = (o, d);
+            }
+            return best;
+        }
+
+        static void Says(World world, Civilian c, string[] lines, Rng rng, double again)
+        {
+            if (world.t < c.suit.spoke + again) return;
+            c.suit.spoke = world.t;
+            CiviliansAi.CivSay(world, c, lines[(int)Math.Floor(rng.Next() * lines.Length)].Replace("@", c.suit.kind), again == 0);
+        }
+
+        // ---- The march ----
+
+        static double Size(double wave) => wave <= 1 ? 7 : Math.Min(POOL - 6, 7 + wave * 3);
+
+        public static void Update(World world)
+        {
+            var h = world.horde;
+            var p = h.protest;
+            var rng = RngRules.CreateRng(p.rng);
+            foreach (var o in world.officers) Dressed(world, o);
+            if (p.phase == "gear")
+            {
+                // They wait for nobody for ever.
+                var ready = world.officers.TrueForAll(o => o.ai != null || o.away == true || o.gear?.Count == GEAR.Length);
+                if (ready || world.t > p.at + 30)
+                {
+                    (p.phase, p.at) = ("march", world.t);
+                    h.nextWaveAt = world.t + 1.5;
+                }
+            }
+            Waves(world, rng);
+            var mine = new List<Civilian>();
+            foreach (var c in world.civilians) if (c.suit != null && c.state != "gone") mine.Add(c);
+            foreach (var c in mine)
+            {
+                c.t += Types.DT;
+                Tick(world, c, rng);
+            }
+            Apart(world, mine);
+            if (world.t >= p.chantAt && mine.Count > 0)
+            {
+                p.chantAt = world.t + rng.Range(3.5, 6.5);
+                var loud = mine[(int)Math.Floor(rng.Next() * mine.Count)];
+                if (Up(loud) && loud.suit.act == "walk" && loud.suit.blind < world.t) Says(world, loud, CHANTS, rng, 8);
+            }
+            p.rng = rng.State();
+        }
+
+        static void Dressed(World world, Officer o)
+        {
+            if (o.ai != null) o.gear = new List<string>(GEAR);
+        }
+
+        static void Waves(World world, Rng rng)
+        {
+            var h = world.horde;
+            var p = h.protest;
+            var left = 0;
+            foreach (var c in world.civilians) if (c.suit != null && Up(c) || c.suit != null && c.state == "down" && c.suit.act != "out") left++;
+            if (p.phase == "march" && h.wave > 0 && h.toSpawn <= 0 && left == 0 && h.nextWaveAt < 0)
+            {
+                h.nextWaveAt = world.t + 7;
+                world.events.Add(new SimEvent { t = world.t, type = "hordeWave", wave = h.wave, cleared = true });
+            }
+            if (h.nextWaveAt >= 0 && world.t >= h.nextWaveAt)
+            {
+                h.wave++;
+                h.nextWaveAt = -1;
+                h.toSpawn = Size(h.wave);
+                p.kind = h.wave == 1 ? "march" : h.wave == 2 ? "guards" : h.wave % 5 == 0 ? "parade" : p.order[(int)((h.wave - 3) % p.order.Count)];
+                foreach (var o in world.officers)
+                {
+                    o.pepper = 60;
+                    if (o.alive) o.hp = 100;
+                }
+                world.events.Add(new SimEvent { t = world.t, type = "hordeWave", wave = h.wave, cleared = false });
+                Radio(world, p.kind switch
+                {
+                    "march" => "Dispatch: spray does nothing from the front. Those suits have a fan. It's on the butt.",
+                    "guards" => "Dispatch: they've worked it out. They're watching their behinds.",
+                    "pairs" => "Dispatch: they're going butt to butt. Shove them apart.",
+                    "conga" => "Dispatch: be advised, it's a conga line. Start at the back.",
+                    "riot" => "Dispatch: it's a riot now. They bounce.",
+                    _ => "Dispatch: they brought the parade balloon. It's got a fan like a truck.",
+                });
+            }
+            if (h.toSpawn > 0 && world.tick % 6 == 0)
+            {
+                var free = Free(world);
+                if (free != null) Arrive(world, free, rng);
+            }
+        }
+
+        /// <summary>A place in the pool: somebody off stage, or whoever has been lying there the longest.</summary>
+        static Civilian Free(World world)
+        {
+            Civilian old = null;
+            foreach (var c in world.civilians)
+            {
+                if (c.mob?.held != true) continue;
+                if (c.state == "gone") return c;
+                if (c.suit?.act == "out" && world.t > c.suit.at + 6 && (old == null || c.suit.at < old.suit.at)) old = c;
+            }
+            if (old != null) Horde.ClearBody(world, old);
+            return old;
+        }
+
+        static readonly XZ[] WAYS = { new XZ { x = -17, z = -80 }, new XZ { x = 25, z = -79 }, new XZ { x = 0, z = -60 }, new XZ { x = 0, z = -99 } };
+
+        static void Arrive(World world, Civilian c, Rng rng)
+        {
+            var h = world.horde;
+            var p = h.protest;
+            var n = h.toSpawn--;
+            // All of them down the same road, one march.
+            var way = WAYS[(int)(Math.Floor(h.wave * 7 + world.seed) % WAYS.Length)];
+            Vec3 at = null;
+            for (var i = 0; i < 12 && at == null; i++)
+            {
+                var q = new Vec3 { x = way.x + rng.Range(-4, 4), y = 0, z = way.z + rng.Range(-4, 4) };
+                if (Nav.Walkable(world.level, q, q)) at = q;
+            }
+            at ??= new Vec3 { x = CENTER.x, y = 0, z = CENTER.z };
+            at.y = SharedTerrain.HeightAt(world.level, at.x, at.z);
+            var big = p.kind == "parade" && n == Size(h.wave);
+            var role = big ? "parade" : p.kind switch
+            {
+                "march" => "march",
+                "guards" => rng.Next() < 0.5 ? "guard" : "march",
+                "pairs" => "pair",
+                "conga" => "conga",
+                _ => rng.Next() < 0.55 ? "riot" : "guard",
+            };
+            var was = p.kind == "pairs" || p.kind == "conga" ? Last(world, role, p.kind == "pairs" ? 1 : 5) : null;
+            (c.state, c.t, c.hp, c.pos) = ("idle", 0, 100, at);
+            c.yaw = V8.Atan2(CENTER.x - at.x, CENTER.z - at.z);
+            (c.path, c.goal, c.scared, c.phoneOut, c.stagger, c.stride) = (new List<Vec3>(), null, false, false, 0, null);
+            c.pose = SkeletonRules.POSES["idle"].Slice();
+            c.blend = c.pose.Slice();
+            c.suit = new Suit
+            {
+                kind = SUITS[(int)Math.Floor(rng.Next() * SUITS.Length)], role = role, act = "walk", at = world.t, size = big ? 2 : 1,
+                sign = !big && role != "riot" && rng.Next() < 0.6 ? "placard" + Js.Str(Math.Floor(rng.Next() * SIGNS)) : null,
+                beat = rng.Range(0, 6.28), veer = rng.Next() < 0.5 ? -1 : 1, until = world.t,
+                wary = role == "march" ? 0 : Math.Min(0.9, 0.3 + h.wave * 0.06), behind = was?.id, bumped = world.t + rng.Range(0, 3) - 4,
+            };
+            world.events.Add(new SimEvent { t = world.t, type = "hordeSpawn", id = c.id });
+            if (big) Says(world, c, new[] { "MAKE WAY FOR THE @!" }, rng, 0);
+        }
+
+        /// <summary>The one to line up with: nobody has them yet, and the line is not too long.</summary>
+        static Civilian Last(World world, string role, int most)
+        {
+            foreach (var c in world.civilians)
+            {
+                if (c.suit == null || c.suit.role != role || !Up(c) || c.suit.act != "walk") continue;
+                if (world.civilians.Exists(o => o.suit?.behind == c.id && Up(o))) continue;
+                var n = 1;
+                for (var q = Ahead(world, c); q != null && n < 9; q = Ahead(world, q)) n++;
+                if (n <= most) return c;
+            }
+            return null;
+        }
+        /// <summary>Whoever they are holding on to, while that one is still on their feet.</summary>
+        static Civilian Ahead(World world, Civilian c)
+        {
+            var id = c.suit.behind;
+            if (id == null) return null;
+            var o = world.civilians.Find(q => q.id == id);
+            if (o?.suit != null && Up(o) && o.suit.act == "walk") return o;
+            c.suit.behind = null;
+            return null;
+        }
+
+        // ---- One of them, one tick ----
+
+        static void Tick(World world, Civilian c, Rng rng)
+        {
+            var s = c.suit;
+            var since = world.t - s.at;
+            // The pepper in there only ever thins out once it is over.
+            if (s.act == "out")
+            {
+                s.air = Math.Max(0.08, s.air - Types.DT * 0.9);
+                s.haze = Math.Max(0, s.haze - Types.DT * 0.12);
+                if (c.state != "down") Drop(world, c, 0.5);
+                return;
+            }
+            if (s.act == "fly")
+            {
+                Fly(world, c, since, rng);
+                return;
+            }
+            if (s.act == "fill")
+            {
+                Filling(world, c, since, rng);
+                return;
+            }
+            if (c.state == "down")
+            {
+                // Shot: the air goes out of it, and it was never about that.
+                if (world.bodies?[c.id] != null && world.bodies[c.id].upAt == null) (s.act, s.at) = ("out", world.t);
+                return;
+            }
+            if (c.state != "idle") c.state = "idle";
+            s.haze = Math.Max(s.dose * 0.3, s.haze - Types.DT * 0.1);
+            if (s.dose > 0) s.dose = Math.Max(0, s.dose - Types.DT * 0.05);
+            if (CarHit.Reeling(world, c.id))
+            {
+                (s.to, s.until) = (null, world.t);
+                if (s.act == "charge") (s.act, s.at) = ("spent", world.t);
+                Mobs.Show(c, Arms(SkeletonRules.POSES["shoved"], -0.9, 1.1, -0.9, 1.1), c.yaw, 0, 12);
+                return;
+            }
+            var o = Horde.NearestOfficer(world, c.pos);
+            double ox = o.pos.x - c.pos.x, oz = o.pos.z - c.pos.z, d = Math.Max(0.01, V8.Hypot(ox, oz));
+            var blind = s.blind > world.t;
+            var lead = s.behind != null ? Ahead(world, c) : null;
+            if (s.act == "charge")
+            {
+                Charge(world, c, o, ox, oz, d, since, rng);
+                return;
+            }
+            if (s.act == "spent")
+            {
+                // All that way in a balloon: bent over, getting their breath, fan in the air.
+                var puffed = Arms(SkeletonRules.POSES["idle"], 0.25, 0.9, 0.25, 0.9);
+                puffed[2] = 0.55 + V8.Sin(world.t * 7) * 0.06;
+                Mobs.Show(c, puffed, c.yaw, 0, 8);
+                if (since > 2.6) (s.act, s.at, s.bumped) = ("walk", world.t, world.t);
+                return;
+            }
+            if ((s.role == "riot" || s.role == "parade") && !blind && d < 11 && d > 2 && world.t > s.bumped + (s.size > 1 ? 7 : 4) && Charging(world) < 2 + world.officers.Count)
+            {
+                (s.act, s.at, s.to) = ("charge", world.t, new XZ { x = ox / d, z = oz / d });
+                Says(world, c, CHARGE_LINES, rng, 6);
+                Tells.CivilianTell(world, c.id, "swing", 0.7);
+                return;
+            }
+            var (vx, vz) = (0.0, 0.0);
+            double yaw = c.yaw, turn = 2.2;
+            if (lead != null && !blind)
+            {
+                var f = Ahead(lead);
+                if (s.role == "pair")
+                {
+                    // Butt to butt: wherever the other one looks, they look the other way.
+                    (vx, vz) = (lead.pos.x - f.x * 1.0 - c.pos.x, lead.pos.z - f.z * 1.0 - c.pos.z);
+                    yaw = lead.yaw + Math.PI;
+                    turn = 6;
+                }
+                else
+                {
+                    (vx, vz) = (lead.pos.x - f.x * 1.05 - c.pos.x, lead.pos.z - f.z * 1.05 - c.pos.z);
+                    yaw = V8.Atan2(lead.pos.x - c.pos.x, lead.pos.z - c.pos.z);
+                    turn = 5;
+                }
+                var far = V8.Hypot(vx, vz);
+                var pace = Math.Min(3, far * 3) / Math.Max(0.05, far);
+                (vx, vz) = (vx * pace, vz * pace);
+            }
+            else
+            {
+                if (s.to == null && world.t >= s.until || s.to != null && (world.t >= s.until || V8.Hypot(s.to.x - c.pos.x, s.to.z - c.pos.z) < 0.6)) Wander(world, c, rng);
+                if (s.to != null)
+                {
+                    double x = s.to.x - c.pos.x, z = s.to.z - c.pos.z, l = Math.Max(0.05, V8.Hypot(x, z));
+                    var v = blind ? 1.3 : s.role == "conga" ? 1.25 : s.size > 1 ? 0.8 : 0.95;
+                    (vx, vz) = (x / l * v, z / l * v);
+                    yaw = V8.Atan2(x, z);
+                }
+                // Once they know, they keep their front to you. You are quicker than a balloon.
+                if (!blind && s.role != "conga" && d < 6 && s.wary > 0)
+                {
+                    yaw = V8.Atan2(ox, oz);
+                    turn = (0.5 + s.wary * 1.1) / s.size;
+                    (vx, vz) = (vx * 0.4, vz * 0.4);
+                }
+                else if (s.role == "march" && s.to == null) yaw = c.yaw + V8.Sin(world.t * 0.8 + s.beat) * 0.4;
+            }
+            var was = new Vec3(c.pos);
+            Go(world, c, vx, vz);
+            var went = V8.Hypot(c.pos.x - was.x, c.pos.z - was.z) / Types.DT;
+            // `Show` has its own ease for the turn; this is how fast they can turn at all.
+            var by = SharedMath.Clamp(SharedMath.WrapAngle(yaw - c.yaw), -turn * Types.DT, turn * Types.DT);
+            Mobs.Show(c, Dance(world, c, blind, d), SharedMath.WrapAngle(c.yaw + by / (1 - V8.Exp(-6 * Types.DT))), went, 9);
+        }
+
+        static int Charging(World world)
+        {
+            var n = 0;
+            foreach (var c in world.civilians) if (c.suit?.act == "charge") n++;
+            return n;
+        }
+
+        static void Wander(World world, Civilian c, Rng rng)
+        {
+            var s = c.suit;
+            s.to = null;
+            s.until = world.t + rng.Range(1, 2.5);
+            if (rng.Next() < 0.3) return;
+            for (var i = 0; i < 6; i++)
+            {
+                var a = rng.Range(0, Math.PI * 2);
+                var r = rng.Range(0, 10);
+                var q = new XZ { x = CENTER.x + V8.Sin(a) * r, z = CENTER.z + V8.Cos(a) * r };
+                if (!Nav.Walkable(world.level, c.pos, q)) continue;
+                (s.to, s.until) = (q, world.t + rng.Range(5, 10));
+                return;
+            }
+            // Round a corner: as the crow does not fly.
+            var path = Nav.FindPath(world.level, c.pos, new Vec3 { x = CENTER.x, y = 0, z = CENTER.z });
+            if (path != null && path.Count > 0) (s.to, s.until) = (new XZ { x = path[0].x, z = path[0].z }, world.t + 6);
+        }
+
+        static void Go(World world, Civilian c, double vx, double vz)
+        {
+            c.pos.x += vx * Types.DT;
+            c.pos.z += vz * Types.DT;
+            Solid(world, c);
+            c.pos.y = SharedTerrain.HeightAt(world.level, c.pos.x, c.pos.z);
+        }
+        static void Solid(World world, Civilian c)
+        {
+            var r = Math.Min(0.6, 0.4 * c.suit.size);
+            Player.Collide(c.pos, r, StopCar.GeometryNow(world).solids, world.level.bounds);
+            VehicleRules.CollideCars(world, c.pos, r);
+            double x = c.pos.x - CENTER.x, z = c.pos.z - CENTER.z, l = V8.Hypot(x, z);
+            if (l > FENCE) (c.pos.x, c.pos.z) = (CENTER.x + x / l * FENCE, CENTER.z + z / l * FENCE);
+        }
+
+        /// <summary>Balloons are wide: they squash up against each other, no closer. A line stays a line.</summary>
+        static void Apart(World world, List<Civilian> all)
+        {
+            for (var i = 0; i < all.Count; i++)
+                for (var j = i + 1; j < all.Count; j++)
+                {
+                    Civilian a = all[i], b = all[j];
+                    if (!Up(a) || !Up(b)) continue;
+                    var room = (a.suit.size + b.suit.size) * 0.47;
+                    double x = b.pos.x - a.pos.x, z = b.pos.z - a.pos.z, d = V8.Hypot(x, z);
+                    if (d >= room || d < 1e-4) continue;
+                    var k = (room - d) / d * 0.25;
+                    (a.pos.x, a.pos.z, b.pos.x, b.pos.z) = (a.pos.x - x * k, a.pos.z - z * k, b.pos.x + x * k, b.pos.z + z * k);
+                    Solid(world, a);
+                    Solid(world, b);
+                }
+        }
+
+        // ---- How they stand: arms well out, or they would be inside the balloon ----
+
+        static List<double> Arms(List<double> from, double lx, double lz, double rx, double rz, double el = -0.5)
+        {
+            var p = from.Slice();
+            (p[6], p[7], p[8], p[9], p[10], p[11]) = (lx, lz, el, rx, -rz, el);
+            return p;
+        }
+
+        static List<double> Dance(World world, Civilian c, bool blind, double d)
+        {
+            var s = c.suit;
+            var t = world.t * 6 + s.beat;
+            var idle = SkeletonRules.POSES["idle"];
+            // Arms out in front, feeling for the world.
+            if (blind) return Arms(idle, -1.3 + V8.Sin(t) * 0.2, 0.85, -1.3 - V8.Sin(t) * 0.2, 0.85, -0.2);
+            List<double> p;
+            if (s.role == "conga" && s.behind != null) p = Arms(idle, -1.35, 0.85, -1.35, 0.85, -0.1);
+            // One hand behind, flat over the fan, as if that helped.
+            else if (s.role == "guard" && d < 7) p = Arms(idle, -0.8 + V8.Sin(t) * 0.3, 1, 0.9, 0.85, -0.6);
+            else p = Arms(idle, -0.5 - Math.Max(0, V8.Sin(t)) * 1.1, 1.05, s.sign != null ? -0.9 - V8.Sin(t * 0.5) * 0.15 : -0.5 - Math.Max(0, -V8.Sin(t)) * 1.1, 0.95, -0.8);
+            p[0] -= Math.Abs(V8.Sin(t * 0.5)) * 0.05;
+            p[2] += V8.Sin(t * 0.5) * 0.08;
+            p[3] += V8.Sin(t * 0.5 + 1) * 0.28;
+            return p;
+        }
+
+        // ---- Running at somebody in a balloon ----
+
+        static void Charge(World world, Civilian c, Officer o, double ox, double oz, double d, double since, Rng rng)
+        {
+            var s = c.suit;
+            // Winds up on the spot first, and cannot change their mind much after.
+            if (since < 0.7)
+            {
+                s.to = new XZ { x = ox / d, z = oz / d };
+                Mobs.Show(c, Arms(SkeletonRules.POSES["shoved"], 0.5, 1, 0.5, 1), V8.Atan2(ox, oz), 0, 10);
+                return;
+            }
+            var v = s.size > 1 ? 3.4 : 4.3;
+            var was = new Vec3(c.pos);
+            Go(world, c, s.to.x * v, s.to.z * v);
+            var went = V8.Hypot(c.pos.x - was.x, c.pos.z - was.z) / Types.DT;
+            var p = Arms(SkeletonRules.POSES["run"], -0.9, 1.2, -0.9, 1.2);
+            Mobs.Show(c, p, V8.Atan2(s.to.x, s.to.z), went, 12);
+            d = SharedMath.Dist2d(c.pos, o.pos);
+            if (d < 0.75 + 0.35 * s.size && o.alive && o.away != true && since < 9)
+            {
+                Bounce(world, c, o, s.to, rng);
+                (s.act, s.at, s.bumped) = ("spent", world.t, world.t);
+                // They come off it as well.
+                CarHit.Reel(world, c.id, new XZ { x = -s.to.x, z = -s.to.z }, 2.2);
+                return;
+            }
+            if (since > 2.6 || since > 1 && went < 0.8) (s.act, s.at, s.bumped) = ("spent", world.t, world.t);
+        }
+
+        /// <summary>Hit by a balloon with somebody in it: it does not hurt much, it just moves you.</summary>
+        static void Bounce(World world, Civilian c, Officer o, XZ dir, Rng rng)
+        {
+            var big = c.suit.size > 1;
+            var hurt = (big ? 22 : 11) * (Wears(o, "riotArmor") ? 0.7 : 1) * (Wears(o, "riotHelmet") ? 0.8 : 1);
+            // The shield takes it, when it is in the way.
+            var facing = -(V8.Sin(o.yaw) * -dir.x + V8.Cos(o.yaw) * -dir.z);
+            var held = Wears(o, "riotShield") && facing > 0.5;
+            if (held) hurt *= 0.4;
+            var push = big ? 9 : held ? 3.5 : 6;
+            o.vel.x += dir.x * push;
+            o.vel.z += dir.z * push;
+            o.hp -= hurt;
+            double oi = world.officers.IndexOf(o);
+            var who = oi > 0 ? oi : (double?)null;
+            Happens(world, c, "boing");
+            world.events.Add(new SimEvent { t = world.t, type = "officerHit", hp = o.hp, by = "fist", at = new XZ { x = c.pos.x, z = c.pos.z }, oi = who });
+            Fists.OfficerFistsOf(o).reel = 0.35;
+            world.events.Add(new SimEvent { t = world.t, type = "officerStagger", oi = who });
+            if (o.hp <= 0) OfficerDown.OfficerFalls(world, o, c.pos);
+            else if (big || !held && rng.Next() < 0.15) OfficerDown.OfficerFalls(world, o, c.pos, 1.6);
+        }
+
+        // ---- Full of pepper ----
+
+        static void Filling(World world, Civilian c, double since, Rng rng)
+        {
+            var s = c.suit;
+            // A moment in which nothing happens. Then it does.
+            var k = SharedMath.Clamp((since - 0.5) / 1.9, 0, 1);
+            s.haze = Math.Max(s.haze, k * 0.95);
+            s.air = 1 + k * k * 0.5 + (k > 0 ? V8.Sin(since * 16) * 0.04 * k : 0);
+            if (c.state == "down") (c.state, c.t) = ("idle", 0);
+            if (world.bodies?[c.id] != null) Bodies.ClearPerson(world, c.id);
+            var t = world.t * 13 + s.beat;
+            var p = Arms(SkeletonRules.POSES["idle"], -1.2 + V8.Sin(t) * 0.9, 1.15, -1.2 - V8.Sin(t) * 0.9, 1.15, -0.4);
+            p[2] = 0.25 + V8.Sin(since * 9) * 0.25 * k;
+            var spin = since < 0.5 ? 0 : s.veer < 0 ? -3.2 : 3.2;
+            var v = since < 0.5 ? 0 : 1.9;
+            Go(world, c, V8.Sin(c.yaw) * v, V8.Cos(c.yaw) * v);
+            Mobs.Show(c, p, c.yaw + spin * Types.DT / (1 - V8.Exp(-6 * Types.DT)), v, 14);
+            if (since > 1.3) Says(world, c, FILL_LINES, rng, 2.2);
+            if (since < 2.7) return;
+            var h = world.horde;
+            h.downed++;
+            if (s.by >= 0)
+            {
+                h.downedBy ??= world.officers.ConvertAll(_ => 0d);
+                while (h.downedBy.Count <= s.by) h.downedBy.Add(0);
+                h.downedBy[(int)s.by]++;
+            }
+            Happens(world, c, s.end);
+            if (s.end == "burst") Burst(world, c, rng, 2.6);
+            if (s.end != "fly")
+            {
+                (s.act, s.at) = ("out", world.t);
+                if (s.end == "burst") s.air = 0.3;
+                Drop(world, c, s.end == "burst" ? 2.6 : 0.6);
+                return;
+            }
+            (s.act, s.at) = ("fly", world.t);
+            // Down, as far as anybody else's rules go: nobody steers this.
+            (c.state, c.t, c.stride) = ("down", 0, null);
+            s.v = new Vec3 { x = V8.Sin(c.yaw) * 5, y = 4.2, z = V8.Cos(c.yaw) * 5 };
+            s.veer = rng.Range(2.2, 4.5) * (rng.Next() < 0.5 ? -1 : 1);
+        }
+
+        /// <summary>Let go of like a party balloon: the air comes out of the fan and they go the other way.</summary>
+        static void Fly(World world, Civilian c, double since, Rng rng)
+        {
+            var s = c.suit;
+            var left = SharedMath.Clamp(1 - since / FLOAT, 0, 1);
+            s.air = 0.2 + left * 1.25;
+            s.haze = Math.Max(0.2, s.haze - Types.DT * 0.2);
+            if (world.tick % 9 == 0) s.veer = SharedMath.Clamp(s.veer + rng.Range(-3, 3), -6, 6);
+            var ground = SharedTerrain.HeightAt(world.level, c.pos.x, c.pos.z);
+            c.yaw = SharedMath.WrapAngle(c.yaw + s.veer * Types.DT);
+            if (left > 0)
+            {
+                var want = 7.5 * (0.4 + left * 0.6);
+                s.v.x = SharedMath.Damp(s.v.x, V8.Sin(c.yaw) * want, 3, Types.DT);
+                s.v.z = SharedMath.Damp(s.v.z, V8.Cos(c.yaw) * want, 3, Types.DT);
+                var up = 1.5 + V8.Sin(since * 4 + s.beat) * 1.1;
+                s.v.y = SharedMath.Damp(s.v.y, (ground + up - c.pos.y) * 3.5, 4, Types.DT);
+            }
+            else s.v.y -= 11 * Types.DT;
+            var to = new Vec3 { x = c.pos.x + s.v.x * Types.DT, y = Math.Max(ground, c.pos.y + s.v.y * Types.DT), z = c.pos.z + s.v.z * Types.DT };
+            c.pos = new Vec3(to);
+            Solid(world, c);
+            double hx = c.pos.x - to.x, hz = c.pos.z - to.z, hit = V8.Hypot(hx, hz);
+            if (hit > 0.02)
+            {
+                // Boing, off the wall.
+                hx /= hit;
+                hz /= hit;
+                var into = s.v.x * hx + s.v.z * hz;
+                if (into < -2) Happens(world, c, "boing");
+                if (into < 0) (s.v.x, s.v.z) = (s.v.x - hx * into * 1.8, s.v.z - hz * into * 1.8);
+                c.yaw = V8.Atan2(s.v.x, s.v.z);
+            }
+            var t = since * 19 + s.beat;
+            var p = Arms(SkeletonRules.POSES["idle"], -1.5 + V8.Sin(t) * 0.5, 1.4, -1.5 - V8.Sin(t) * 0.5, 1.4, -0.3);
+            (p[1], p[12], p[14], p[13], p[15]) = (0.75 + V8.Sin(since * 7) * 0.5, V8.Sin(t) * 0.7, -V8.Sin(t) * 0.7, 0.5, 0.5);
+            for (var i = 0; i < p.Count; i++) c.blend[i] += (p[i] - c.blend[i]) * (1 - V8.Exp(-12 * Types.DT));
+            c.pose = c.blend.Slice();
+            c.stride = null;
+            Bowl(world, c);
+            if (left > 0 || c.pos.y > ground + 0.05) return;
+            (s.act, s.at) = ("out", world.t);
+            if (s.size > 1) Burst(world, c, rng, 6);
+            Happens(world, c, "land");
+            Drop(world, c, 2.4);
+        }
+
+        /// <summary>Whoever is in the way of a flying balloon goes over.</summary>
+        static void Bowl(World world, Civilian c)
+        {
+            if (c.pos.y > 1.5) return;
+            var v = V8.Hypot(c.suit.v.x, c.suit.v.z);
+            if (v < 2) return;
+            var dir = new XZ { x = c.suit.v.x / v, z = c.suit.v.z / v };
+            foreach (var p in CarHit.OnFoot(world))
+            {
+                if (p.id == c.id || V8.Hypot(p.pos.x - c.pos.x, p.pos.z - c.pos.z) > 0.85 * c.suit.size) continue;
+                if (p.kind == "officer")
+                {
+                    // Once each flight is funny.
+                    if (c.suit.bumped > c.suit.at) continue;
+                    c.suit.bumped = world.t;
+                    OfficerDown.OfficerFalls(world, world.officers[(int)p.i], c.pos, 1.6);
+                }
+                else if (p.kind == "civ" && world.civilians[(int)p.i].suit is { } s && s.act != "fill") HandsOn.KnockOver(world, p, dir, Math.Min(3.4, v * 0.5));
+                Happens(world, c, "boing");
+            }
+        }
+
+        /// <summary>It pops: everybody round it is knocked off their feet, and gets a noseful through their own fan.</summary>
+        static void Burst(World world, Civilian c, Rng rng, double r)
+        {
+            foreach (var o in world.civilians)
+            {
+                if (o == c || !Sprayable(o) || !Up(o)) continue;
+                double x = o.pos.x - c.pos.x, z = o.pos.z - c.pos.z, d = Math.Max(0.05, V8.Hypot(x, z));
+                if (d > r) continue;
+                o.suit.dose += 0.5 / o.suit.size;
+                o.suit.by = c.suit.by;
+                if (o.suit.dose >= 1) Fill(world, o, rng);
+                else CarHit.Reel(world, o.id, new XZ { x = x / d, z = z / d }, 3);
+            }
+        }
+
+        static void Drop(World world, Civilian c, double speed)
+        {
+            var f = Ahead(c);
+            Bodies.DropPerson(world, c.id, "takedown", new Drop
+            {
+                thrown = new BlowThrown { vel = new Vec3 { x = f.x * speed, y = 0.6, z = f.z * speed }, at = RagdollBody.P.neck }, up = false,
+            });
+            (c.state, c.t, c.stride) = ("down", 0, null);
+        }
+
+        // ---- What the picture needs ----
+
+        static readonly Table<List<string>> WORN = Worn();
+        static Table<List<string>> Worn()
+        {
+            var t = new Table<List<string>>();
+            foreach (var k in SUITS) t[k] = new List<string> { "suit:" + k };
+            return t;
+        }
+        public static void Frame(Civilian c, FrameCivilians f)
+        {
+            var s = c.suit;
+            if (s == null || c.state == "gone") return;
+            f.wear = WORN[s.kind];
+            f.hold = Up(c) && s.act != "fill" ? s.sign : null;
+            f.air = Js.Round(s.air * 50) / 50;
+            f.haze = Js.Round(s.haze * 50) / 50;
+            if (s.size != 1) f.size = s.size;
+        }
+    }
+}

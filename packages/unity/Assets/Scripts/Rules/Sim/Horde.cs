@@ -332,7 +332,8 @@ namespace PaidLeave.Sim
                 roleRng = RngRules.CreateRng(Js.Ushr(Js.Xor32(world.seed, 0x40de5), 0)).State(),
                 rolePlan = new List<string>(),
             };
-            LayProps(world);
+            if (Protest.Asked(world.opts)) Protest.Start(world);
+            else LayProps(world);
         }
 
         /// <summary>Six things to pick up, scattered round the arena.</summary>
@@ -558,6 +559,11 @@ namespace PaidLeave.Sim
                     o.pos.z = h.center.z + oz / ol * HORDE.fence;
                 }
             }
+            if (h.protest != null)
+            {
+                Protest.Update(world);
+                return;
+            }
             var fighters = world.civilians.FindAll(c => c.fighter != null || c.state == "gone");
             var up = fighters.FindAll(c => c.fighter != null && c.state != "down" && c.state != "gone");
             // Waves.
@@ -696,6 +702,7 @@ namespace PaidLeave.Sim
             c.state = "gone";
             c.pos = new Vec3 { x = c.pos.x, y = -200, z = c.pos.z };
             c.fighter = null;
+            c.suit = null;
             world.events.Add(new SimEvent { t = world.t, type = "hordeCleared", id = c.id });
         }
 

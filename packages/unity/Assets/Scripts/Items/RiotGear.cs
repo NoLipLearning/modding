@@ -51,7 +51,7 @@ namespace PaidLeave.Items
             k.Add(shell, Bowl(0.172, 0.17, 0.186), (0, 0.232, -0.008));
             k.Add(shell, new CylinderGeometry(0.172, 0.166, 0.07, 28, 1, true, H * 0.72, Math.PI * 2 - H * 1.44).Scale(1, 1, 1.08), (0, 0.198, -0.008), (0, Math.PI - H * 2, 0));
             // The flap over the neck, and the ear cups.
-            k.Add(Paint(PAD), new CylinderGeometry(0.15, 0.172, 0.1, 20, 1, true, H * 1.3, Math.PI * 1.4).Scale(1, 1, 1.05), (0, 0.13, -0.022), (0, Math.PI - H * 2, 0));
+            k.Add(Paint(PAD), new CylinderGeometry(0.158, 0.184, 0.11, 24, 1, true, H * 0.86, Math.PI * 2 - H * 1.72).Scale(1, 1, 1.05), (0, 0.13, -0.022), (0, Math.PI - H * 2, 0));
             foreach (var s in new[] { -1, 1 })
             {
                 k.Add(Paint(PAD), new CylinderGeometry(0.052, 0.058, 0.035, 14), (s * 0.166, 0.17, 0.0), (0, 0, H));
@@ -72,7 +72,7 @@ namespace PaidLeave.Items
             var lip = new Mesh(new CylinderGeometry(0.2, 0.2, 0.012, 24, 1, true, -H * 0.86, H * 1.72).Scale(1, 1, 1.07), Toon(EDGE, new ToonOpts { side = Side.Double }));
             At(g, lip, 0, 0.044, 0.012);
             At(g, Label("PLPD", "#f2c500", "#232a3a", 0.12, 0.04), 0, 0.292, 0.187, -0.42);
-            At(g, Label(OWNER, "#c22a20", "#f2efe6", 0.13, 0.054), 0, 0.27, -0.215, 0.25, Math.PI, 0.06);
+            At(g, Label(OWNER, "#c22a20", "#f2efe6", 0.13, 0.054), 0, 0.275, -0.201, 0.2, Math.PI, 0.06);
             return g;
         }
 
@@ -100,7 +100,7 @@ namespace PaidLeave.Items
                 k.Add(Paint(EDGE), new TorusGeometry(0.165, 0.014, 6, 22).Scale(1, 1.1, 1), (s * 0.37, 0.477, 0), (H, 0, -s * 0.5));
                 k.Add(Paint(GOLD, 0.35), new CylinderGeometry(0.022, 0.022, 0.016, 10), (s * 0.44, 0.608, 0), (0, 0, -s * 0.5));
                 // Side straps.
-                foreach (var y in new[] { 0.14, 0.25 }) k.Box(STRAP, (0.02, 0.035, front + back - 0.05), (s * 0.315, y, (front - back) / 2));
+                foreach (var y in new[] { 0.14, 0.25 }) k.Add(Paint(STRAP), BodyFits.Strap(fit, (0.02, 0.035, 0.34), (s * 0.3, y, 0)), (0, 0, 0));
             }
             for (var i = 0; i < 3; i++) k.Add(Shiny(i == 1 ? EDGE : SHELL), new RoundedBoxGeometry(0.42 - i * 0.03, 0.068, 0.055, 3, 0.02), (0, 0.25 - i * 0.07, front - 0.004));
             k.Add(shell, new RoundedBoxGeometry(0.5, 0.38, 0.06, 3, 0.026), (0, 0.3, -back));
@@ -114,12 +114,33 @@ namespace PaidLeave.Items
             // A medal nobody asks about.
             k.Box(0x3d6fd0, (0.022, 0.05, 0.006), (0.17, 0.43, front + 0.034));
             k.Add(Paint(GOLD, 0.35), new CylinderGeometry(0.022, 0.022, 0.008, 14), (0.17, 0.395, front + 0.036), (H, 0, 0));
-            // A bunch of zip ties on the back, enough for a wedding.
-            for (var i = 0; i < 7; i++) k.Add(Paint(WHITE), new TorusGeometry(0.055 + i * 0.003, 0.004, 4, 16), (0.2 + i * 0.004, 0.06, -back - 0.02 - i * 0.004), (0.1 * i, 0.4 - i * 0.1, 0.2 * i));
+            // The thing off a garden centre shelf: two tanks of the strong stuff, a pump, and a hose to the shoulder.
+            double rear = -back - 0.115;
+            foreach (var s in new[] { -1, 1 })
+            {
+                k.Add(Shiny(ORANGE), new CylinderGeometry(0.088, 0.088, 0.26, 20), (s * 0.1, 0.27, rear));
+                k.Add(Shiny(ORANGE), Bowl(0.088, 0.06, 0.088), (s * 0.1, 0.4, rear));
+                k.Add(Shiny(ORANGE), Bowl(0.088, 0.05, 0.088), (s * 0.1, 0.14, rear), (Math.PI, 0, 0));
+                k.Tube(STEEL, (0.03, 0.034, 0.04), (s * 0.1, 0.465, rear));
+                foreach (var y in new[] { 0.2, 0.345 }) k.Add(Paint(STRAP), new TorusGeometry(0.09, 0.008, 5, 20), (s * 0.1, y, rear), (H, 0, 0));
+            }
+            k.Tube(STEEL, (0.012, 0.012, 0.2), (0, 0.475, rear), (0, 0, H), 8);
+            // (The gauge has been in the red since it was hired.)
+            k.Add(Paint(WHITE), new CylinderGeometry(0.036, 0.036, 0.02, 16), (0, 0.5, rear - 0.01), (H, 0, 0));
+            k.Box(0xc22a20, (0.006, 0.03, 0.004), (0.008, 0.508, rear - 0.022), (0, 0, -0.7));
+            var hose = new List<(double x, double y, double z)> { (-0.1, 0.48, rear), (-0.16, 0.53, rear + 0.03), (-0.225, 0.56, -back + 0.02), (-0.245, 0.575, 0), (-0.235, 0.53, front - 0.08), (-0.215, 0.44, front + 0.03) };
+            for (var i = 1; i < hose.Count; i++)
+            {
+                Vector3 a = new Vector3(hose[i - 1].x, hose[i - 1].y, hose[i - 1].z), b = new Vector3(hose[i].x, hose[i].y, hose[i].z), way = b.Clone().Sub(a);
+                var e = new Euler().SetFromQuaternion(new Quaternion().SetFromUnitVectors(new Vector3(0, 1, 0), way.Clone().Normalize()));
+                k.Add(Paint(STRAP), new CapsuleGeometry(0.014, way.Length(), 4, 8), ((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2), (e.x, e.y, e.z));
+            }
+            // Zip ties on the belt, enough for a wedding.
+            for (var i = 0; i < 5; i++) k.Add(Paint(WHITE), new TorusGeometry(0.05 + i * 0.003, 0.004, 4, 16), (0.235 + i * 0.003, 0.05, -back + 0.01 - i * 0.004), (0.1 * i, 0.4 - i * 0.1, 0.2 * i));
             var g = k.Build("wear:riotArmor");
-            At(g, Label("PAID LEAVE", "#f2c500", "#232a3a", 0.44, 0.085), 0, 0.425, -back - 0.032, 0, Math.PI);
-            At(g, Label("RIOT\nTEAM", "#f2efe6", "#232a3a", 0.4, 0.18), 0, 0.285, -back - 0.032, 0, Math.PI);
-            At(g, Label(OWNER, "#c22a20", "#f2efe6", 0.2, 0.07), -0.12, 0.16, -back - 0.034, 0, Math.PI, 0.08);
+            At(g, Label("EXTRA HOT", "#1d1b22", "#f2c500", 0.24, 0.062), 0, 0.3, rear - 0.092, 0, Math.PI);
+            At(g, Label("NOT FOR SALAD", "#f2efe6", "#c22a20", 0.24, 0.05), 0, 0.243, rear - 0.092, 0, Math.PI);
+            At(g, Label("RIOT TEAM", "#f2c500", "#232a3a", 0.36, 0.066), 0, 0.155, -back - 0.0315, 0, Math.PI);
             return g;
         }
         const int WHITE = 0xf2efe6;
@@ -151,8 +172,15 @@ namespace PaidLeave.Items
         {
             var k = new PartKit();
             const double w = 0.33, h = 0.56;
-            k.Box(STRAP, (0.03, 0.2, 0.03), (0, 0, -0.045));
-            foreach (var y in new[] { -0.1, 0.1 }) k.Box(STRAP, (0.05, 0.03, 0.05), (0, y, -0.02));
+            // The bar for the fist, its two feet on the pane, and a pad for the knuckles.
+            k.Tube(STRAP, (0.019, 0.019, 0.26), (GRIP.x, GRIP.y, GRIP.z));
+            foreach (var y in new[] { -0.12, 0.12 })
+            {
+                k.Box(STRAP, (0.034, 0.034, -GRIP.z), (GRIP.x, GRIP.y + y, GRIP.z / 2));
+                k.Box(EDGE, (0.08, 0.06, 0.016), (GRIP.x, GRIP.y + y, -0.012));
+                foreach (var x in new[] { -0.026, 0.026 }) k.Tube(STEEL, (0.008, 0.008, 0.008), (GRIP.x + x, GRIP.y + y, 0.012), (H, 0, 0), 8);
+            }
+            k.Add(Paint(PAD), new RoundedBoxGeometry(0.09, 0.16, 0.02, 2, 0.008), (GRIP.x, GRIP.y, -0.014));
             foreach (var s in new[] { -1, 1 })
             {
                 k.Box(EDGE, (0.02, h * 2, 0.024), (s * w, 0, -0.07), (0, s * -0.35, 0));
@@ -169,12 +197,14 @@ namespace PaidLeave.Items
             g.Add(turned);
             return g;
         }
-        /// Along the forearm, in front of the knuckles.
-        static Group OnArm()
+        /// Where the bar is behind the pane, from the middle of it.
+        static readonly (double x, double y, double z) GRIP = (0.07, 0.1, -0.13);
+        /// The bar is in the fist: everything turns about that.
+        static Group InHand()
         {
             var g = Shield();
-            var s = g.children[0];
-            s.position.Set(0.02, -0.13, 0.13);
+            g.position.Set(0, Grips.HELD_AT.Item2, Grips.HELD_AT.Item3);
+            g.children[0].position.Set(-GRIP.x, -GRIP.y, -GRIP.z);
             return g;
         }
         static readonly Quaternion _q = new Quaternion();
@@ -211,7 +241,7 @@ namespace PaidLeave.Items
                     new Worn { on = "thighR", make = fit => Guard("riotLegs", Around(fit, -0.1) + 0.014, -0.05, -0.19, false, false) },
                 },
             },
-            ["riotShield"] = new Worn { on = "foreL", make = _ => OnArm() },
+            ["riotShield"] = new Worn { on = "handL", make = _ => InHand() },
         };
     }
 }

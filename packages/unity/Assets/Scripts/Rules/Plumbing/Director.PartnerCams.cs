@@ -42,6 +42,7 @@ namespace PaidLeave.Sim
             body = o.body;
             lg = o.lg;
             bottle = o.bottle;
+            wear = o.wear;
         }
         public object Copy() => new OfficerFrame(this);
         public OfficerFrame Assign(BodyFrameResult o)

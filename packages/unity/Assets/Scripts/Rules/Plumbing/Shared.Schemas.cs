@@ -47,6 +47,9 @@ namespace PaidLeave.Sim
             stride = o.stride;
             hold = o.hold;
             wear = o.wear;
+            air = o.air;
+            haze = o.haze;
+            size = o.size;
             gaze = o.gaze;
             attends = o.attends;
             expression = o.expression;

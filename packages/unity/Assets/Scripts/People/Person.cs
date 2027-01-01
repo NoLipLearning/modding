@@ -84,6 +84,7 @@ namespace PaidLeave.People
             sculpt = new SculptBody(look, bones);
             fingers = new PersonHands(bones.L.hand, bones.R.hand, Mitten, () => Fem);
             dressed = new Dressed(bones, look, look.glasses, (part, at) => sculpt.Depth(Bones.Named(part), at)) { OnBody = Reshod };
+            dressed.carry.OnHood = Hood;
             bones.root.userData[Carried.LAMPS] = (Action<Matrix4>)dressed.Glare;
             var quirk = look.top ^ look.hair ^ (look.bottom >> 3);
             var living = FaceRig.Live;
@@ -114,6 +115,7 @@ namespace PaidLeave.People
         {
             var was = look;
             look = next.Copy();
+            if (hooded) UnderHood();
             // A restyling says nothing of these: they stay.
             look.vest |= was.vest;
             look.gloves |= was.gloves;
@@ -195,6 +197,19 @@ namespace PaidLeave.People
             look.left = Look.Named(feet?.L, Footwear.none, Footwear.sneaker);
             look.right = Look.Named(feet?.R, Footwear.none, Footwear.sneaker);
             look.strapped = strapped;
+            Remake();
+        }
+
+        /// Their own hair and hat, while something closed is over the whole head.
+        bool hooded;
+        string ownHair, ownHat;
+        void UnderHood() { (ownHair, ownHat) = (look.hairdo, look.hat); (look.hairdo, look.hat) = ("buzz", null); }
+        void Hood(bool on)
+        {
+            look = look.Copy();
+            hooded = on;
+            if (on) UnderHood();
+            else (look.hairdo, look.hat) = (ownHair, ownHat);
             Remake();
         }
 
@@ -536,7 +551,7 @@ namespace PaidLeave.People
             var doing = poser.Doing;
             use.hold = Clench ? null : bones.gun.visible ? "gun" : bones.knife.visible ? "knife" : dressed.carry.Kind;
             use.doing = Clench ? ((string, string)?)null : net != null ? (InNet(t, 0), InNet(t, 1)) : doing != null ? (doing[0], doing[1]) : ((string, string)?)null;
-            use.wheel = Clench ? (true, true) : wheel;
+            use.wheel = Clench ? (true, true) : (wheel.Item1 || dressed.carry.Shielded, wheel.Item2);
             use.bent = (Math.Abs(bones.L.el.rotation.x), Math.Abs(bones.R.el.rotation.x));
             fingers.Step(t, FaceRig.ViewerNear(bones.root.position), use);
             face.Sync(); // a wound on the head takes the face with it
@@ -554,7 +569,11 @@ namespace PaidLeave.People
 
         public Variant Shape { get; private set; }
         public double Depth(string part, Vector3 at) => sculpt.Depth(Bones.Named(part), at);
-        public void SetAnkle(int side, Quaternion q) => sculpt.SetAnkle(side == 0, q);
+        public void SetAnkle(int side, Quaternion q)
+        {
+            sculpt.SetAnkle(side == 0, q);
+            if (hooded) Inflatable.Ankle(dressed.carry, side == 0 ? bones.LL.knee : bones.RL.knee, q);
+        }
         public string Held => dressed.carry.Kind;
         public bool Settled => dressed.carry.Settled;
         public bool HardHead => look.hat == "fireHelmet" || (look.hairdo == "bun" && look.woman);
