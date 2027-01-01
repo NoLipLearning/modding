@@ -20,6 +20,7 @@ $U -batchmode -quit -projectPath . -executeMethod PaidLeave.Make.Mac --to <folde
 ```
 
 `--native` after `.Mac` or `.Windows` makes the C# into machine code first (IL2CPP; needs that part of Unity and a C++ compiler). Only for `--csharp`.
+`--development` makes the only kind of build that `--trace-states` works in. It listens on the network, so Windows may ask about its firewall.
 
 The same three are in the editor under the "Paid Leave PD" menu. The built game understands:
 
