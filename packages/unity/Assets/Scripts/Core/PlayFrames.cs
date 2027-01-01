@@ -202,6 +202,7 @@ namespace PaidLeave.Core
                             {
                                 (o2.pose, o2.stride) = Between(c.pose, c.stride, n.pose, n.stride, k);
                                 o2.body = Limp(c.body, n.body, k);
+                                if (c.air is { } air && n.air is { } then) o2.air = air + (then - air) * k;
                             });
                         }
                     )

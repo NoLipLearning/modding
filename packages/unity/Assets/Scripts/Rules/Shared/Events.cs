@@ -324,6 +324,8 @@ namespace PaidLeave.Sim
             "hordeCleared",
             "hordeWindup",
             "hordeShot",
+            "suit",
+            "riotGear",
             "witnessCall",
             "streetCuffs",
             "critterHit",

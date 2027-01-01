@@ -96,7 +96,7 @@ namespace PaidLeave.Sim
                 "takedown",
                 new Drop {
                     thrown = new BlowThrown { vel = vel, at = RagdollBody.P.neck },
-                    up = c != null && world.horde != null ? (object)false : HANDS.@out,
+                    up = c != null && Protest.StaysDown(world) ? (object)false : HANDS.@out,
                 }
             );
             Floored(world, p, HANDS.@out);

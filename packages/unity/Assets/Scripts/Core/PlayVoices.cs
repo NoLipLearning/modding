@@ -107,7 +107,7 @@ namespace PaidLeave.Core
         /// "voice" at the scene, "radio" for dispatch, null for what the rules did not time.
         void ShowCaption(string who, string text, S.Spoken spoken, string channel = null, string slot = null)
         {
-            if (world == null || spoken == null) return;
+            if (world == null || spoken == null || NoRadio && channel == "radio") return;
             var w = world;
             var c = new F.Caption(who, text, w.t + S.CaptionTime.ForClip(spoken.Seconds));
             if (channel != null)

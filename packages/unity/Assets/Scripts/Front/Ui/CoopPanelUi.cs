@@ -39,6 +39,8 @@ namespace PaidLeave.Front
         void StartShift();
         void StartRoam();
         void StartHorde();
+        /// "Hot Air", the march in inflatable suits.
+        void StartMarch();
         bool HordeFound();
         /// Back into the call the others are on.
         void StepIn();
@@ -59,6 +61,7 @@ namespace PaidLeave.Front
         readonly ICoop coop;
         readonly Settings settings;
         readonly ICoopActions on;
+        readonly El march;
         readonly ILanServer app;
         readonly El codeIn, statusEl, screen, players;
         readonly LobbyMicUi micTest;
@@ -110,6 +113,13 @@ namespace PaidLeave.Front
             Get("coopShift").On("click", on.StartShift);
             Get("coopRoam").On("click", on.StartRoam);
             Get("coopHorde").On("click", on.StartHorde);
+            if (HotAirHud.Offered)
+            {
+                march = Doc.El("button", "btn2 wide", "Hot Air together");
+                (march.Id, march.Type, march.Hidden) = ("coopMarch", "button", true);
+                march.On("click", on.StartMarch);
+                Get("coopHorde").After(march);
+            }
             Get("coopBack").On("click", () =>
             {
                 Wait("Getting you back in…");
@@ -215,6 +225,7 @@ namespace PaidLeave.Front
             foreach (var id in new[] { "coopShift", "coopRoam", "coopCallField", "actPick" }) Get(id).Hidden = no;
             // The horde stays a secret: the button shows only for a host who has already found it.
             Get("coopHorde").Hidden = no || !on.HordeFound();
+            if (march != null) march.Hidden = no;
             var alone = coop.Players.Count < 2;
             Get("coopAct").Disabled = alone;
             Get("actNeeds").Hidden = !alone;

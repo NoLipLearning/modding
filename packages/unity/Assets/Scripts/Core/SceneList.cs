@@ -451,7 +451,7 @@ namespace PaidLeave.Core
         {
             if (!Shows(m)) return;
             // Only the time for new things counts: on a slow computer all the rest must not use it up.
-            var fresh = share > 0 && (m.drawer == null || o.geometry.drawer == null);
+            var fresh = share > 0 && (m.drawer == null || (o.geometry.instead ?? o.geometry).drawer == null);
             if (fresh && given.Elapsed.TotalMilliseconds > share)
             {
                 whole = false;
@@ -474,7 +474,7 @@ namespace PaidLeave.Core
             var holes = live?.holes is { count: > 0 } h ? h : null;
             var marks = live?.marks is { count: > 0 } k ? k : null;
             var flags = (o.castShadow ? Shadow : 0) | (live?.bend != null ? Bent : 0) | (skin != null ? Boned : 0) | (holes != null ? Holed : 0) | (inst != null ? Many : 0) | (inst?.instanceColor != null ? Tinted : 0) | (marks != null ? Marked : 0);
-            var form = Shape(o.geometry, kind, part >= 0);
+            var form = Shape(o.geometry.instead ?? o.geometry, kind, part >= 0);
             if (form == null) return;
             if (quiet != null) quiet.paints.Add(m);
             if (kind != 1 && kind != 4 && (flags & ~(Shadow | Many | Tinted)) == 0) { if (Stands(o, t, part, form, id, flags)) return; }

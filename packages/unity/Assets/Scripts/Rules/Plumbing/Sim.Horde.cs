@@ -99,6 +99,7 @@ namespace PaidLeave.Sim
             props = o.props;
             roleRng = o.roleRng;
             rolePlan = o.rolePlan;
+            protest = o.protest;
         }
         public object Copy() => new HordeState(this);
         double IHeatStateOrHordeState.landed { get => landed; set => landed = value; }

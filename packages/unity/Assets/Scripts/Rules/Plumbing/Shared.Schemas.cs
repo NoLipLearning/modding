@@ -47,6 +47,11 @@ namespace PaidLeave.Sim
             stride = o.stride;
             hold = o.hold;
             wear = o.wear;
+            air = o.air;
+            haze = o.haze;
+            size = o.size;
+            sick = o.sick;
+            wet = o.wet;
             gaze = o.gaze;
             attends = o.attends;
             expression = o.expression;
@@ -5249,6 +5254,7 @@ namespace PaidLeave.Sim
             traffic = o.traffic;
             crowd = o.crowd;
             horde = o.horde;
+            mobs = o.mobs;
             t = o.t;
             tick = o.tick;
             secretT = o.secretT;

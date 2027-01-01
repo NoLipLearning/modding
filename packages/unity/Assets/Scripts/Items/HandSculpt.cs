@@ -23,7 +23,12 @@ namespace PaidLeave.Items
     }
 
     /// The colours of a hand, as a painter writes them.
-    public sealed class HandLook { public int skin, glove, guard; }
+    public sealed class HandLook
+    {
+        public int skin, glove, guard;
+        /// The glove covers the fingertips: no nails show.
+        public bool whole;
+    }
 
     /// Sculpted first-person hands, made with the same tool as the bodies (handSculpt.ts): a hand is described as a few rounded shapes
     /// (palm, finger bones, thumb), sampled on a grid and meshed smooth.
@@ -192,7 +197,7 @@ namespace PaidLeave.Items
             var slot = (byte[])geo.userData["slot"];
             var attr = geo.attributes.color ??= new BufferAttribute(new float[slot.Length * 3], 3);
             // The last one is the fingernails (`HandRig`): the skin, a little paler and pinker.
-            var rgb = new[] { new Color(look.glove), new Color(look.skin), new Color(look.guard), new Color(WATCH_HEX), new Color(FACE_HEX), new Color(look.skin).Lerp(new Color(0xffd9cf), 0.45) };
+            var rgb = new[] { new Color(look.glove), new Color(look.skin), new Color(look.guard), new Color(WATCH_HEX), new Color(FACE_HEX), new Color(look.skin).Lerp(new Color(0xffd9cf), look.whole ? 0 : 0.45) };
             for (var v = 0; v < slot.Length; v++) rgb[slot[v]].ToArray(attr.array, v * 3);
             attr.needsUpdate = true;
         }
