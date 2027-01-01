@@ -19,6 +19,7 @@ using Sim = PaidLeave.Sim;
 /// ALONE=pages        a picture of each menu page and of the horde's first wave, in the folder SHOTS names (Whole.cs)
 /// ALONE=room         co-op from the menus: this game hosts, a friend joins, drops out and comes back; a call with its review and video, a shift; leaving, a closed room and a cut line in the middle of a call
 /// ALONE=fixed        faults that were found and mended, each looked at once so that it stays away
+/// ALONE=still        what stands still in the town and is changed all the same says so (windows shot out, rough play); CALLS=a,b: in these calls
 /// ALONE=reported     what Eric reported from playing, each fault looked at once (Reported.cs)
 /// SEED=5             another run of the same
 static partial class Sweep
@@ -200,6 +201,93 @@ static partial class Sweep
     sealed class Place : Sim.ISceneCastIncCivilians { public string id { get; set; } public object Copy() => new Place { id = id }; }
     /// How often each recording was unpacked.
     public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, int> Unpacked = new();
+
+    /// The town stands still for the scene until somebody says otherwise (`AtRest`). Here everything a call can change in it is changed: rough play,
+    /// every window of every car shot out, the call's own pieces taken away. Whatever stands still and looks different must have said so.
+    public static void Still(Kit k)
+    {
+        var broken = 0;
+        foreach (var call in (Environment.GetEnvironmentVariable("CALLS") ?? "traffic-stop,cartel-shootout,case-pump-three,stuck-at-crossing,bank-heist,grill-incident").Split(','))
+        {
+            k.App.Alone(call, 12);
+            k.Turn(1, null);
+            var root = k.App.Views.level.root;
+            List<double> Look(PaidLeave.Three.Object3D o)
+            {
+                var to = new List<double>();
+                PaidLeave.Town.AtRest.Look(o, to);
+                o.Traverse(c =>
+                {
+                    if (c is PaidLeave.Three.Mesh m && m.geometry != null) to.Add(m.geometry.attributes.color?.version ?? 0);
+                });
+                return to;
+            }
+            List<PaidLeave.Three.Object3D> Parts(PaidLeave.Three.Object3D o) { var to = new List<PaidLeave.Three.Object3D>(); o.Traverse(to.Add); return to; }
+            var all = root.children.Where(o => o.still).Select(o => (o, was: Look(o), said: o.changed, parts: Parts(o).Select(Look).ToList())).ToList();
+            var silent = new HashSet<PaidLeave.Three.Object3D>();
+            void See(string when)
+            {
+                foreach (var (o, was, said, parts) in all)
+                {
+                    if (o.changed != said || Look(o).SequenceEqual(was) || !silent.Add(o)) continue;
+                    // Which one: the deepest whose numbers are others now.
+                    var now = Parts(o);
+                    var at = parts.Count == now.Count ? Enumerable.Range(0, now.Count).Last(i => !Look(now[i]).SequenceEqual(parts[i])) : -1;
+                    var path = "";
+                    for (var p = at < 0 ? o : now[at]; p != null; p = p.parent) path = $"{p.GetType().Name} '{p.name}' ({p.parent?.children.IndexOf(p)}){(path == "" ? "" : " > ")}{path}";
+                    k.Want(false, $"{call}, {when}: changed without a word: {path}{(at < 0 ? $", {parts.Count} parts before, {now.Count} now" : "")}");
+                }
+            }
+            k.App.Play.TestInput = PaidLeave.Core.Rough.Of(k.App.Play, 12);
+            for (var i = 0; i < 20; i++) { k.Turn(2, null); See("rough play"); }
+
+            // Every pane of every car, three rounds each.
+            var hits = new PaidLeave.People.Impacts(k.App.Views.scene, () => root, new NoChips());
+            var panes = 0;
+            root.UpdateMatrixWorld(true);
+            var glass = new List<PaidLeave.Three.Mesh>();
+            root.Traverse(o => { if (o is PaidLeave.Three.Mesh m && m.userData.TryGetValue("part", out var part) && part as string is "glass" or "glassDoor") glass.Add((PaidLeave.Three.Mesh)o); });
+            var loose = glass.Count(m => { for (PaidLeave.Three.Object3D o = m; o != null; o = o.parent) if (o.still) return false; return true; });
+            foreach (var m in glass)
+            {
+                var at = m.geometry.attributes.position;
+                for (var first = 0; first + 6 <= at.count; first += 6)
+                {
+                    PaidLeave.Three.Vector3 V(int i) => new PaidLeave.Three.Vector3().FromBufferAttribute(at, first + i).ApplyMatrix4(m.matrixWorld);
+                    var (a, b, c) = (V(0), V(1), V(2));
+                    var mid = a.Clone().Add(b).Add(c).MultiplyScalar(1 / 3.0);
+                    var n = b.Clone().Sub(a).Cross(c.Clone().Sub(a)).Normalize();
+                    var version = at.version;
+                    for (var i = 0; i < 3; i++)
+                        hits.Hit(new PaidLeave.Sim.SimEvent
+                        {
+                            type = "shot", t = i, from = new PaidLeave.Sim.Vec3 { x = mid.x + n.x, y = mid.y + n.y, z = mid.z + n.z }, dir = new PaidLeave.Sim.Vec3 { x = -n.x, y = -n.y, z = -n.z },
+                            hit = new PaidLeave.Sim.Hit { kind = "world", tag = "car", p = new PaidLeave.Sim.Vec3 { x = mid.x, y = mid.y, z = mid.z }, n = new PaidLeave.Sim.Vec3 { x = n.x, y = n.y, z = n.z } },
+                        }, false);
+                    if (at.version != version) panes++;
+                }
+            }
+            See("windows shot out");
+            broken += panes;
+            hits.Reset();
+            See("windows whole again");
+            // What is moved by hand may hang in nothing that stands still.
+            foreach (var m in k.App.Views.level.Moving())
+                for (var o = m; o != null; o = o.parent) if (o.still) { k.Want(false, $"{call}: '{m.name}' moves, in something that stands still"); break; }
+            Console.WriteLine($"     {call}: {all.Count} things stand still, {glass.Count} windows' meshes, {glass.Count - loose} of them in something that stands still, {panes} panes shot out");
+        }
+        k.Want(broken > 0, $"{broken} panes came down");
+    }
+    sealed class NoChips : PaidLeave.People.IChips
+    {
+        public void Throw(PaidLeave.Three.Vector3 at, PaidLeave.Three.Vector3 n, int many, uint seed, IReadOnlyList<int> colours, bool fly, double speed, double size, PaidLeave.People.Surface what, IReadOnlyList<PaidLeave.Three.Vector3> pane = null) { }
+        public void Puff(PaidLeave.Three.Vector3 at, PaidLeave.Three.Vector3 n, int many, uint seed, int colour) { }
+        public void Blood(PaidLeave.Three.Vector3 at, PaidLeave.Three.Vector3 way, int many, double speed, uint seed) { }
+        public IReadOnlyList<PaidLeave.People.Landed> Landed() => new PaidLeave.People.Landed[0];
+        public void Update(double dt) { }
+        public void Reset() { }
+        public int Count => 0;
+    }
 
     public static void Fixed(Kit k)
     {

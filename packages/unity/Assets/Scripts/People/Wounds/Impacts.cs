@@ -196,6 +196,8 @@ namespace PaidLeave.People
             var pos = p.mesh.geometry.attributes.position;
             for (var i = 0; i < 6; i++) { var v = to(i); pos.SetXYZ(p.first + i, v.x, v.y, v.z); }
             pos.needsUpdate = true;
+            // The town stands still: it has to be told.
+            AtRest.Touch(p.mesh);
         }
         static Vector3 Middle(Vector3[] all)
         {
