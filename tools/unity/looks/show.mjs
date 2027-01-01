@@ -1,6 +1,7 @@
 // Draws what Program.cs wrote down, in a browser without a window: node tools/unity/looks/show.mjs <folder>
 // Same lights and toon steps as the game by day; not its outlines, fog or shadows on people. For looking at shapes, not for judging the light.
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { URL } from 'node:url';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
@@ -65,7 +66,7 @@ await p.goto(`http://localhost:${server.address().port}/`);
 await p.waitForFunction('window.ready');
 for (const f of readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5))) {
   if (only.length && !only.includes(f)) continue;
-  await p.evaluate((n) => window.draw(n), f);
+  await p.evaluate((n) => globalThis.draw(n), f);
   await p.locator('canvas').screenshot({ path: join(dir, f + '.png') });
   console.log(join(dir, f + '.png'));
 }
