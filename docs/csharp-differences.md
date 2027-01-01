@@ -5,14 +5,14 @@ of the game at a time, with the reason.
 
 ## Sound (A3 and A4, `packages/unity/Assets/Scripts/Audio`)
 
-| Different | Why | Can you hear it? |
-| --- | --- | --- |
-| No robot voice when a line has no recording. | That was the browser's own, for developers. Unity never had it, so today's Unity game murmurs there too. | No |
-| The list of recordings is read once and not tried again. | In a browser the download can fail. In Unity the list is a file on the disk. | No |
-| Recordings that finish loading in the same picture are used in the order they were asked for. | Today it depends on which one the computer happens to finish first, which would make two runs differ. | No |
-| A mouth's shape is up to one picture (1/60 s) old, only while the rules are still TypeScript. | The answer comes back with the one call a picture makes to C#. Goes when the rules are C#. | No |
-| The live caption of an ad on the car radio comes one picture later, for the same reason. | As above. | No |
-| In today's video player, people are turned down for the narrator one picture later (seen once in 6,300 pictures, right after a jump). | As above. The C# player has it in the same picture. | No |
+| Different                                                                                                                             | Why                                                                                                      | Can you hear it? |
+| ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ---------------- |
+| No robot voice when a line has no recording.                                                                                          | That was the browser's own, for developers. Unity never had it, so today's Unity game murmurs there too. | No               |
+| The list of recordings is read once and not tried again.                                                                              | In a browser the download can fail. In Unity the list is a file on the disk.                             | No               |
+| Recordings that finish loading in the same picture are used in the order they were asked for.                                         | Today it depends on which one the computer happens to finish first, which would make two runs differ.    | No               |
+| A mouth's shape is up to one picture (1/60 s) old, only while the rules are still TypeScript.                                         | The answer comes back with the one call a picture makes to C#. Goes when the rules are C#.               | No               |
+| The live caption of an ad on the car radio comes one picture later, for the same reason.                                              | As above.                                                                                                | No               |
+| In today's video player, people are turned down for the narrator one picture later (seen once in 6,300 pictures, right after a jump). | As above. The C# player has it in the same picture.                                                      | No               |
 
 Copied as they are, though they look like faults (for Eric to decide on later):
 
@@ -47,9 +47,18 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **Ambulance windows:** every ambulance has panes of its own, so shooting out one leaves the others whole.
 - **Things worn for one call** keep their size when a person's look changes in the middle of it.
 - **Weave of hanging cloth** is drawn by Unity's own paint (`Paint.shader`), in the same amounts as the browser's.
+- **Hair no longer shows through hats.** In the old game it showed in a gap between a cap and its bill, and between a fire helmet and its brim. The bills of the cap and the visor sit about a centimetre higher, a fire helmet's band reaches its brim, a beanie is a little wider, and the crowns are rounder. Check: `dotnet run --project tools/unity/people/hats -c Release`.
+
+- **Somebody being handcuffed turns his back to the officer** and so goes down away from him. In the old game he stayed face to face, and once the cuffs closed he dropped forward through the camera, which is 40 cm from him by then. It is the rules' own switch `handsOn` (`Rules/Sim/Driver/Turned.cs`), set where a call or shift begins (`CallDesk.cs`, `HostRooms.cs`), so a friend's copy has it too; a call hosted by the old server keeps the old way. Besides, his body is kept at least 20 cm from the lens however he goes down (`People/Poses/Cuffing.cs`), and the officer's hands are gone as soon as they let go. Check: `dotnet run -c Release -- cuffs` in `tools/unity/playcs`.
 
 ## Bug reports and their films
 
 - **A bug report carries the last forty lines of the game's log**, as the desktop app's do. Today's Unity build sends none. The player's own folder is written as `~`.
 - **A film that could not be written** is removed from the disk at once. Today's Unity build leaves the piece until the game closes.
 - **The footage of the last two calls** can still be sent after the next one began, and never goes with the wrong call.
+
+## Everybody and everything in the picture (`views.ts`)
+
+- **The medic's bag** is not built anew when a mask or pads are merely not mentioned any more.
+- **Blood splats** have no comic ink line or shine yet, and fall the same way for everybody in a co-op call.
+- **Walls hidden for a camera** come back in the next picture, not in the same one.

@@ -410,7 +410,7 @@ is (`cuffProg`) and how it ends; the drawing in the browser stays as it was.
 - `Assets/Scripts/Grip.cs`: the arms and hands themselves, no Unity types. `GripHost.cs`: its door (`hosts.grip`). `bridge/grip.ts`: lays it on the game's own
   bodies, moves the officer's lens in behind the man, and gives the officer's hands their pose. The places it hooks into are in `client/src/render/holds.ts`.
 - `--old-hands` draws it as the browser does, to compare.
-- `WorldOpts.handsOn` (off): a kneeling suspect, or one with his hands up, turns his back for it (`sim/src/driver/turned.ts`). This one is a rule,
+- `WorldOpts.handsOn` (off in the old game, on in the C# one): a kneeling suspect, or one with his hands up, turns his back for it (`sim/src/driver/turned.ts`). This one is a rule,
   so both players in co-op must have it on. Without it the hands still work, from the front.
 - A loose body lying on its chest has its arms pulled back too. On its back only the officer's hands follow.
 - Without Unity: `node tools/unity/grip/film.mjs traffic-stop --mode comply --from 69.2 --for 2.2 --time day` films it in the browser with this very C# answering
@@ -451,7 +451,7 @@ tick; the browser draws him there at once. Here his body has to get there: the f
   and the dog handler less. Nearer is sooner and deeper, and a second bang soon after moves them less. It lies on top of the rules' own reactions
   (`sim/src/jolts.ts`), which play the same whatever the direction and leave some people out. Not in the horde. In Unity: `stories/tug.js` with `{what:'bang'}`.
 - Whoever only stands or strolls is not worked out at all; he wakes when hit, limping, reeling, turning or changing speed at once.
-- `--old-walk` draws it as the browser does, to compare; `--old-run` only the running. The brawl pull is off without `--new-pull`. The `BALANCE` line in the log says what it cost.
+- `--old-walk` draws it as the browser does, to compare; `--old-run` only the running. `--old-pull` shows the brawl pull as before. The `BALANCE` line in the log says what it cost.
 - Not in here: falls and loose bodies (`Limp.cs`), tasers, animals.
 - Without Unity: `tools/unity/grip/film.mjs`, as above; `grip.dll check` also throws people about in every way and looks for faults,
   `grip.dll trace <asked.txt>` writes down what went in and came out.

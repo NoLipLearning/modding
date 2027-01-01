@@ -88,20 +88,19 @@ namespace PaidLeave.GameSound
         readonly Dictionary<int, Mic> mics = new Dictionary<int, Mic>();
         readonly Dictionary<int, (Playing line, Desk desk, double until)> playing = new Dictionary<int, (Playing, Desk, double)>();
         readonly Dictionary<int, float[]> spoken = new Dictionary<int, float[]>();
-        readonly Dictionary<int, Reel> reels = new Dictionary<int, Reel>();
         /// The mouths that move, and which of their lines the other side has by number.
         readonly Dictionary<LipTrack, int> tracks = new Dictionary<LipTrack, int>();
         JArray news = new JArray();
-        readonly List<(int id, int length, int channels)> come = new List<(int, int, int)>();
         int trackIds, adIds;
         double? game;
         Reel onto;
-        /// The town's noises while all the other sounds are still today's.
-        Desk alone;
+        /// What every picture begins and ends with, and the clips.
+        public readonly Turns Turns;
 
         public Calls(Engine all, ISoundCard card, Func<V3, V3, double[]> hears, Func<double, double, int> spaces)
         {
             (this.all, this.card) = (all, card);
+            Turns = new Turns(all, card);
             world = new World { Hears = hears, Spaces = spaces };
             all.Ledger.Clock = () => game;
             List();
@@ -154,35 +153,9 @@ namespace PaidLeave.GameSound
             return reply.ToString(Formatting.None);
         }
         /// A new picture, `ms` on its own clock. After it whatever is C# asks the sounds itself, then comes `End`.
-        public void Begin(double ms)
-        {
-            all.Tick(ms);
-            var now = card.Now;
-            if (all.Sfx.Desk != null) all.Sfx.Desk.Now = now;
-            if (alone != null) alone.Now = now;
-            come.AddRange(card.Arrived());
-            foreach (var id in card.Ended())
-                if (all.Sfx.Desk?.Ended(id) != true && alone?.Ended(id) != true)
-                    foreach (var r in reels.Values) if (r.Ended(id)) break;
-        }
-        /// That was all of the picture: the mixer gets it.
-        public void End()
-        {
-            if (all.Sfx.Desk?.Take() is { } orders) card.Post(orders);
-            if (alone?.Take() is { } more) card.Post(more);
-            // A recording that is in, and what somebody waited for, is for the next picture, as it is in a browser.
-            foreach (var (id, length, channels) in come) all.Arrived(id, length, channels);
-            come.Clear();
-            all.Settle();
-        }
-        /// The sound of the clip with this number, `seconds` long; null while the game has no sound.
-        public Reel Tape(int id, double seconds)
-        {
-            var r = Reel.Open(all, card, id, seconds);
-            if (r == null) return null;
-            foreach (var old in reels.Where(x => x.Value.Over).Select(x => x.Key).ToList()) reels.Remove(old);
-            return reels[id] = r;
-        }
+        public void Begin(double ms) => Turns.Begin(ms);
+        public void End() => Turns.End();
+        Reel Tape(int id, double seconds) => Turns.Tape(id, seconds);
         // Whole numbers and broken ones come out of a JSON text as they went in; a date in somebody's line is no date here.
         static JArray Read(string calls)
         {
@@ -422,7 +395,7 @@ namespace PaidLeave.GameSound
             // The same with today's sounds around it: which part they come out of, where its ears are, and whether the game is on.
             On("town.alone", a =>
             {
-                alone ??= new Desk(all.Host, all.Numbers) { Now = card.Now };
+                var alone = Turns.Alone ??= new Desk(all.Host, all.Numbers) { Now = card.Now };
                 if (towns.TryGetValue(a.N(0), out var t)) t.Update(a.D(1), a.B(2), alone, alone.Theirs(a.N(3)), a.Spot(4), a.B(5));
             });
             On("town.stop", a => { if (towns.TryGetValue(a.N(0), out var t)) t.Stop(); towns.Remove(a.N(0)); });
@@ -506,6 +479,6 @@ namespace PaidLeave.GameSound
             return p.Seconds;
         }
 
-        Reel Film(int id) => reels.TryGetValue(id, out var r) ? r : null;
+        Reel Film(int id) => Turns.Film(id);
     }
 }

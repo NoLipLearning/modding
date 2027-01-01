@@ -14,6 +14,7 @@ import {
 } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { content } from './content.mjs';
 import { films } from './films.mjs';
 import { listener } from './listen.mjs';
 import { letter, writeFonts } from './fonts.mjs';
@@ -50,6 +51,7 @@ for (const f of readdirSync(`${pub}/models`, { recursive: true, withFileTypes: t
     copyFileSync(`${f.parentPath}/${f.name}`, `${dir('../generated/streaming/models')}/${f.name}`);
 for (const f of readdirSync(`${pub}/menu/calls`).filter((f) => !f.endsWith('.webm')))
   copyFileSync(`${pub}/menu/calls/${f}`, `${dir('../generated/streaming/menu/calls')}/${f}`);
+console.log(`rules ${content(dir('../generated/streaming/content'))}`);
 await films(dir('../generated/streaming/menu'));
 await listener(dir('../generated/streaming/listener'));
 

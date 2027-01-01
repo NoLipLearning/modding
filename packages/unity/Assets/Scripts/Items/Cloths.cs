@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using PaidLeave.People;
 using PaidLeave.Three;
 using PaidLeave.Town;
 
@@ -35,13 +36,7 @@ namespace PaidLeave.Items
         public static string WeaveOf(Material m) => m.userData.TryGetValue("weave", out var k) ? (string)k : null;
 
         /// A worn thing that a round goes through and leaves a hole in. `trims` (hems sewn on it) get the same holes as the cloth.
-        public static void AsCloth(Object3D m, List<Mesh> trims = null)
-        {
-            m.userData["cloth"] = true;
-            if (trims == null) return;
-            m.userData["trims"] = trims;
-            foreach (var t in trims) t.userData["cloth"] = t.userData["trim"] = true;
-        }
-        public static bool IsCloth(Object3D m) => m.userData.ContainsKey("cloth");
+        public static void AsCloth(Object3D m, List<Mesh> trims = null) => LooseCloth.AsCloth(m, trims?.ToArray() ?? new Mesh[0]);
+        public static bool IsCloth(Object3D m) => LooseCloth.IsCloth(m);
     }
 }

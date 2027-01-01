@@ -27,6 +27,8 @@ namespace PaidLeave
         public Light moon;
         public Shader paint;
 
+        /// --csharp: the whole game without the script engine. Then nothing else here is made.
+        Core.AppUnity whole;
         V8ScriptEngine js;
         Stage stage;
         StoreUnity store;
@@ -82,6 +84,12 @@ namespace PaidLeave
             string Arg(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
             if (args.Contains("--check")) { Check(Arg("--check-out")); return; }
             if (Arg("--hear") is { } spoken) { Hear(spoken); return; }
+            if (args.Contains("--csharp"))
+            {
+                filming = Arg("--film") != null;
+                whole = Core.AppUnity.Start(this);
+                return;
+            }
             (proof, speed, profile) = (Arg("--proof"), Arg("--speed"), Arg("--profile"));
             // Optional test report. CreateNew prevents overwriting another run.
             visualAudit = Arg("--visual-audit");
@@ -129,7 +137,7 @@ namespace PaidLeave
             if (!args.Contains("--old-vehicles")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("vehicles", new VehicleHost());
             if (!args.Contains("--old-ground")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("ground", new GroundEffects());
             // --old-hands: the cuffing as the browser draws it, to compare.
-            if (!args.Contains("--old-hands")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("grip", grip = new GripHost { Pulls = args.Contains("--new-pull") });
+            if (!args.Contains("--old-hands")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("grip", grip = new GripHost { Pulls = !args.Contains("--old-pull") });
             if (!args.Contains("--old-stride")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("stride", new Stride());
             // --old-walk: people shoved, hit and limping as the browser draws them, to compare; --old-run: only their running.
             if (!args.Contains("--old-walk")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("balance", balance = new BalanceHost(!args.Contains("--old-run")));
@@ -161,7 +169,8 @@ namespace PaidLeave
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("mic", ear);
             if (!args.Contains("--old-microFX")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("microFX", new SmallEffects());
             if (!args.Contains("--old-cameras")) ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("replayCamera", new ReplayHost());
-            sound = SoundUnity.On(eye.gameObject, js, filming);
+            sound = SoundUnity.On(eye.gameObject, filming);
+            ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("sound", sound.Card);
             // The sounds in C#: all of them, or only the town's own noises. The old switch always wins.
             var everySound = args.Contains("--native-sound") && !args.Contains("--old-sound");
             NativeSound nativeSound = null;
@@ -293,6 +302,7 @@ namespace PaidLeave
 
         void Update()
         {
+            whole?.Picture(Time.deltaTime);
             if (stage == null) return;
             var dt = Time.deltaTime;
             clock += dt;
@@ -464,6 +474,7 @@ namespace PaidLeave
         // Unity's WebRTC package takes itself down between this and OnDestroy.
         void OnApplicationQuit()
         {
+            whole?.Quit();
             friends?.Dispose();
             if (stage == null) return;
             // What a browser does when its page closes: the seat in a co-op game is kept, and the last numbers go out.
@@ -472,6 +483,7 @@ namespace PaidLeave
 
         void OnDestroy()
         {
+            whole?.Dispose();
             if (busy != null) SampleBusy(true);
             Eye.Shut();
             ear?.Dispose();

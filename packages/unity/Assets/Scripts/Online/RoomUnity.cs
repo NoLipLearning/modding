@@ -11,13 +11,16 @@ namespace PaidLeave.Online
     /// The co-op room and friends' voices, whole and without the script engine: the line to the server, the room for the menus, the links
     /// between players, the microphone and the sound. Takes the place of Net/NetUnity.cs's lines and bridge/net.ts and voice.ts; never
     /// have both. Every picture: `Begin` first of all, `Update` once the play has moved.
-    public sealed class RoomUnity : IDisposable
+    public sealed class RoomUnity : IAppRoom, IDisposable
     {
         readonly OnlineUnity online;
         readonly VoiceUnity friends;
         readonly Links links;
         readonly FriendSound sound;
+        readonly SceneRoom scene;
         public Room Room { get; }
+        ICoopRoom IAppRoom.Room => Room;
+        IRoomVoice IAppRoom.Voice => Voice;
         public RoomVoice Voice { get; }
         /// For the play: `Pump`, `SendInput`, `Predicted`.
         public Coop Coop => online.Coop;
@@ -42,7 +45,20 @@ namespace PaidLeave.Online
                 new GameSound.Microphone(mic, (pcm, rate) => friends.Say(pcm, pcm.Length, rate)), sound, () => Doc.Focus is { Types: true }));
             Room.Voice = Voice;
             Room.Signal = Voice.Heard;
+            scene = new SceneRoom(Room, () => play.Showing != null);
         }
+
+        public void Connect(CarPaint.SprungCars cars, People.Ragdolls falls) => scene.Connect(cars, falls);
+        public People.CoopRoom Falls() => scene.Falls();
+        public void Key(string code, bool down, bool repeat)
+        {
+            if (down) Voice.KeyDown(code, repeat);
+            else Voice.KeyUp(code);
+        }
+        public void Blur() => Voice.Blur();
+
+        /// What the player says with the talk key held goes into a film of the play too (`Capture`).
+        public void ToClip(Talk.IMicStream mic, Func<bool> live) => sound.AddMicToClip(mic, live);
 
         /// `now`: the picture's own clock in seconds. Also while no call is on the screen.
         public void Begin(double now)

@@ -6,6 +6,8 @@ import {
   chaosBot, type World,
 } from '@ci/sim';
 import { buildPlan } from '@ci/director';
+import { createVoiceWarmer } from '../../../packages/client/src/audio/predict';
+import { asked } from './asked';
 
 const root = process.env.CONTENT!;
 const folder = (name: string): unknown[] =>
@@ -56,7 +58,7 @@ function fnv(s: string): string {
 const { levels, incidents } = buildCatalog(folder('levels'), folder('incidents'));
 const SKIP = ['level', 'incident', 'opts'];
 
-type Job = { kind: 'catalog' | 'call' | 'horde' | 'shift' | 'list'; id?: string; seed?: number; ticks?: number; dump?: number; deep?: number; fast?: boolean; officers?: number; time?: string; out: string };
+type Job = { kind: 'catalog' | 'call' | 'horde' | 'shift' | 'list'; id?: string; seed?: number; ticks?: number; dump?: number; deep?: number; fast?: boolean; lines?: boolean; officers?: number; time?: string; out: string };
 const jobs = JSON.parse(readFileSync(process.argv[2]!, 'utf8')) as Job[];
 for (const j of jobs) {
   const t0 = performance.now();
@@ -89,12 +91,20 @@ for (const j of jobs) {
       next = () => stepShift(sh, bots.map((b, i) => b(shiftWorld(sh), i)));
       done = () => sh.ended;
     }
+    const nextLines = createVoiceWarmer();
+    // The lines whose recordings are read in ahead (audio/predict.ts).
+    const ahead = (w: World): string => {
+      if (!j.lines) return '';
+      asked.length = 0;
+      nextLines(w);
+      return ` ${asked.length} ${fnv(asked.map((l) => `${l}\n`).join(''))}`;
+    };
     const put = (n: number) => {
       const w = world();
       if (j.dump === n) writeFileSync(`${j.out}.dump`, dump(w, SKIP));
       // Now and then (and from `deep` on at every tick) everything there is, not only what the state hash sees.
       const all = n % 30 === 0 || n >= (j.deep ?? Infinity) ? fnv(dump(w, [...SKIP, 'frames'])) : '-';
-      lines.push(`${n} ${stateHash(w)} ${w.rng.state()} ${w.events.length} ${all}`);
+      lines.push(`${n} ${stateHash(w)} ${w.rng.state()} ${w.events.length} ${all}${ahead(w)}`);
     };
     if (j.fast) {
       // Only the rules: no hashes, nothing written down. The first play warms up, the last one counts.

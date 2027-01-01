@@ -14,7 +14,7 @@ public sealed class Job
     public string kind, id, time, @out;
     public double seed, ticks;
     public double? dump, deep, officers;
-    public bool fast;
+    public bool fast, lines;
 }
 
 public static class Check
@@ -122,11 +122,21 @@ public static class Check
                     next = () => ShiftRules.StepShift(sh, bots.Select((b, i) => b(ShiftRules.ShiftWorld(sh), i)).ToList());
                     done = () => sh.ended;
                 }
+                // The lines whose recordings are read in ahead (Core/NextLines.cs).
+                var ahead = new StringBuilder();
+                var nextLines = new PaidLeave.Core.NextLines((text, voice, slot, take) => ahead.Append($"{text}|{voice}|{slot}|{take ?? 1}\n"));
                 void Put(int n)
                 {
                     var w = world();
                     if (j.dump == n) File.WriteAllText($"{j.@out}.dump", Dump(w, "level", "incident", "opts"));
-                    lines.Append($"{n} {WorldRules.StateHash(w)} {Js.Str(w.rng.State())} {w.events.Count} {(n % 30 == 0 || n >= j.deep ? Fnv(Dump(w, "level", "incident", "opts", "frames")) : "-")}\n");
+                    lines.Append($"{n} {WorldRules.StateHash(w)} {Js.Str(w.rng.State())} {w.events.Count} {(n % 30 == 0 || n >= j.deep ? Fnv(Dump(w, "level", "incident", "opts", "frames")) : "-")}{Ahead(w)}\n");
+                }
+                string Ahead(World w)
+                {
+                    if (!j.lines) return "";
+                    ahead.Clear();
+                    nextLines.Update(w);
+                    return $" {ahead.ToString().Count(c => c == '\n')} {Fnv(ahead.ToString())}";
                 }
                 if (j.fast)
                 {
