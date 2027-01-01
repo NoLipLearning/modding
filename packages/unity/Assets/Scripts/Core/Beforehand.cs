@@ -33,8 +33,11 @@ namespace PaidLeave.Core
             // What a call needs in its first seconds comes first, the many rules after it.
             Those(typeof(Play).Assembly, t => t.Namespace == "PaidLeave.GameSound" || t.Namespace == "PaidLeave.Core" && Outer(t).Name.StartsWith("Play", StringComparison.Ordinal));
             Those(typeof(PaidLeave.Sim.WorldRules).Assembly, t => t.Namespace == "PaidLeave.Sim");
+            Those(typeof(Play).Assembly, t => Array.IndexOf(Drawn, t.Namespace) >= 0);
             (Took, Done) = (watch.Elapsed.TotalSeconds, true);
         }
+        /// All that draws the play: the first shot, the first wound and the first spray came with theirs (up to 158 ms on the PC).
+        static readonly string[] Drawn = { "PaidLeave.Three", "PaidLeave.Views", "PaidLeave.People", "PaidLeave.Items", "PaidLeave.Sculpting", "PaidLeave.Shapes", "PaidLeave.Models", "PaidLeave.Animals", "PaidLeave.CarPaint", "PaidLeave.Town", "PaidLeave.Talk", "PaidLeave.Front" };
         static Type Outer(Type t) { while (t.DeclaringType != null) t = t.DeclaringType; return t; }
 
         static void Those(Assembly from, Func<Type, bool> wanted)

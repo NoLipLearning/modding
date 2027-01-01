@@ -142,13 +142,15 @@ namespace PaidLeave.Sim
         /// </summary>
         public const double UPRIGHT = 1.2;
 
-        public static double CotHalf(double tilt = 0) => GURNEY_HALF.z * V8.Cos(tilt) + 0.22 * V8.Sin(tilt);
+        public static double CotHalf(double tilt = 0) =>
+            tilt == 0 ? GURNEY_HALF.z : GURNEY_HALF.z * V8.Cos(tilt) + 0.22 * V8.Sin(tilt);
 
         /// <summary>How far it is raised then (m), so that it stands on its foot wheels and its push bar clears the floor.</summary>
         public static double CotLift(double deck, double tilt = 0) =>
             Js.Truthy(tilt) ? Math.Max(0.72 * V8.Sin(tilt), V8.Sin(tilt) - (deck + 0.1) * V8.Cos(tilt) + 0.02) : 0;
 
-        public static double CotReach(double tilt = 0) => 0.45 + 0.05 * V8.Sin(tilt) + CotHalf(tilt);
+        public static double CotReach(double tilt = 0) =>
+            tilt == 0 ? 0.45 + CotHalf() : 0.45 + 0.05 * V8.Sin(tilt) + CotHalf(tilt);
 
         /// <summary>Brisk: playtest said the crew felt slow, and an emergency should feel urgent.</summary>
         internal const double WALK = 3.1;
@@ -244,9 +246,12 @@ namespace PaidLeave.Sim
         /// <summary>How far outside the car a spot is (m): negative inside it.</summary>
         public static double Clearance(Vehicle car, Vec3 p)
         {
-            var l = ToLocal(car, p);
+            var s = V8.Sin(car.yaw);
+            var c = V8.Cos(car.yaw);
+            var dx = p.x - car.pos.x;
+            var dz = p.z - car.pos.z;
             var half = car.half ?? VehicleRules.CAR_HALF;
-            return Math.Max(Math.Abs(l.x) - half.x, Math.Abs(l.z) - half.z);
+            return Math.Max(Math.Abs(dx * c - dz * s) - half.x, Math.Abs(dx * s + dz * c) - half.z);
         }
 
         /// <summary>The ground segment a-b passes through the car, with a little room to spare unless it starts or ends that close.</summary>
@@ -473,12 +478,25 @@ namespace PaidLeave.Sim
         /// </summary>
         internal static VehicleDents CotHit(World world, Vec3 g, double yaw, double tilt = 0)
         {
+            var hit = new VehicleDents { deep = 0, x = 0, z = 0 };
+            // As far out as any spot on it gets, with a little over: what is further off can't touch it.
+            var most = GURNEY_HALF.x + CotHalf(tilt) + 0.01;
+            List<IAabb> near = null;
+            var all = ColliderGrid.SolidsNearPoint(StopCar.GeometryNow(world).solids, g.x, g.z, 1.1);
+            for (int i = 0; i < all.Count; i++)
+            {
+                var b = all[i];
+                if (b.minX < g.x + most && b.maxX > g.x - most && b.minZ < g.z + most && b.maxZ > g.z - most)
+                    (near ??= new List<IAabb>()).Add(b);
+            }
+            List<Vehicle> cars = null;
+            for (int i = 0; i < world.cars.Count; i++)
+                if (Clearance(world.cars[i], g) < 1.1) (cars ??= new List<Vehicle>()).Add(world.cars[i]);
+            if (near == null && cars == null) return hit;
+            near ??= new List<IAabb>();
+            cars ??= new List<Vehicle>();
             var s = V8.Sin(yaw);
             var c = V8.Cos(yaw);
-            var near = ColliderGrid.SolidsNearPoint(StopCar.GeometryNow(world).solids, g.x, g.z, 1.1);
-            var cars = world.cars.FindAll(v => Clearance(v, g) < 1.1);
-            var hit = new VehicleDents { deep = 0, x = 0, z = 0 };
-            if (near.Count == 0 && cars.Count == 0) return hit;
             void Take(double deep, double x, double z)
             {
                 if (deep > hit.deep)

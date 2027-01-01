@@ -32,27 +32,24 @@ namespace PaidLeave.Sim
         public static bool OverWater(Level level, double x, double z)
         {
             if (level.edges == null) return false;
-            var s = seas.Get(level);
-            if (s == null) seas.Set(level, s = Look(level));
+            var s = seas.Get(level) ?? SeasOf(level);
             return On(s.water, x, z) && !On(s.piers, x, z);
         }
-        /// <summary>(Asked for every foot of everybody in every picture: it makes nothing new.)</summary>
-        static bool On(List<IAabb> all, double x, double z)
-        {
-            for (var i = 0; i < all.Count; i++)
-            {
-                var a = all[i];
-                if (x > a.minX && x < a.maxX && z > a.minZ && z < a.maxZ) return true;
-            }
-            return false;
-        }
-        static Seas Look(Level level)
+        static Seas SeasOf(Level level)
         {
             List<IAabb> Of(string kind) =>
                 level.edges.FlatMap(
                     e => e.kind == kind && e.area != null ? new List<IAabb> { e.area } : new List<IAabb>()
                 );
-            return new Seas { water = Of("water"), piers = Of("pier") };
+            var s = new Seas { water = Of("water"), piers = Of("pier") };
+            seas.Set(level, s);
+            return s;
+        }
+        // Asked hundreds of times in a picture (every foot and hand near the ground): nothing may be made here.
+        static bool On(List<IAabb> all, double x, double z)
+        {
+            for (var i = 0; i < all.Count; i++) if (all[i] is var a && x > a.minX && x < a.maxX && z > a.minZ && z < a.maxZ) return true;
+            return false;
         }
 
         /// <summary>
@@ -74,9 +71,10 @@ namespace PaidLeave.Sim
         internal static double HumpsAt(Level level, double x, double z)
         {
             double y = 0;
-            if (level.hills == null) return 0;
-            foreach (var k in level.hills)
+            if (level.hills == null) return y;
+            for (var i = 0; i < level.hills.Count; i++)
             {
+                var k = level.hills[i];
                 var u = (x - k.x) / k.rx;
                 var v = (z - k.z) / k.rz;
                 var d = 1 - u * u - v * v;

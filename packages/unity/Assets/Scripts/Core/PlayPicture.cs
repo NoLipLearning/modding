@@ -308,9 +308,11 @@ namespace PaidLeave.Core
             var left = tasers.Before(w);
             if (chest != null)
             {
+                Raycast.HoldStill();
                 chest.Moving(o.yaw, o.pitch, V8.Hypot(o.vel.x, o.vel.z),
                     own.alive && own.weapon != 0 ? PlayCams.ToolClearance(w, cam.position, cam.quaternion) : double.PositiveInfinity,
                     own.alive && own.fl && own.seated != true ? PlayCams.BeamClearance(w, cam.position, cam.quaternion) : double.PositiveInfinity, d.settings.CamFx);
+                Raycast.Move();
                 chest.Wearing(own.alive && own.seated != true && there ? own.wear : null);
                 chest.SprayState((int)o.pepper);
                 chest.LongGunLook(o.longGun?.id);

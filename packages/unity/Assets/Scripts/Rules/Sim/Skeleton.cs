@@ -713,29 +713,30 @@ namespace PaidLeave.Sim
         {
             var c = V8.Cos(a);
             var s = V8.Sin(a);
-            return new List<double> { 1, 0, 0, 0, c, -s, 0, s, c };
+            return new List<double>(9) { 1, 0, 0, 0, c, -s, 0, s, c };
         }
 
         internal static List<double> Ry(double a)
         {
             var c = V8.Cos(a);
             var s = V8.Sin(a);
-            return new List<double> { c, 0, s, 0, 1, 0, -s, 0, c };
+            return new List<double>(9) { c, 0, s, 0, 1, 0, -s, 0, c };
         }
 
         internal static List<double> Rz(double a)
         {
             var c = V8.Cos(a);
             var s = V8.Sin(a);
-            return new List<double> { c, -s, 0, s, c, 0, 0, 0, 1 };
+            return new List<double>(9) { c, -s, 0, s, c, 0, 0, 0, 1 };
         }
 
         public static List<double> Mul(List<double> a, List<double> b)
         {
-            var o = new List<double> { 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+            // Made at its full size: a list that grows is three.
+            var o = new List<double>(9);
             for (int r = 0; r < 3; r++)
                 for (int c = 0; c < 3; c++)
-                    o.Put(r * 3 + c, a[r * 3] * b[c] + a[r * 3 + 1] * b[3 + c] + a[r * 3 + 2] * b[6 + c]);
+                    o.Add(a[r * 3] * b[c] + a[r * 3 + 1] * b[3 + c] + a[r * 3 + 2] * b[6 + c]);
             return o;
         }
 

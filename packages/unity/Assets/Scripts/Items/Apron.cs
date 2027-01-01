@@ -34,15 +34,17 @@ namespace PaidLeave.Items
             return g;
         }
 
+        static readonly double[] now = new double[8];
         /// Lays the apron over the legs: down from the waist, over a knee or a shin that is out in front of it, and
         /// straight down from there (they used to come through the cloth). Each half follows its own leg.
         public static void DrapeFlap(Mesh flap, People.Leg[] legs, double near = 0.002)
         {
             double top = FLAP.y + FLAP.@long / 2;
             // For each leg the corners the cloth goes over: how far out, how far down.
-            var lay = legs.FlatMap(leg =>
+            var lay = now;
+            for (var l = 0; l < 2; l++)
             {
-                var (hip, knee) = (leg.hip, leg.knee);
+                var (hip, knee) = (legs[l].hip, legs[l].knee);
                 joint.Copy(knee.position).ApplyQuaternion(hip.quaternion).Add(hip.position);
                 // A bent knee points between where the thigh faces and where the shin does.
                 spot.Copy(FORWARD).ApplyQuaternion(knee.quaternion).Add(FORWARD).ApplyQuaternion(hip.quaternion);
@@ -52,12 +54,15 @@ namespace PaidLeave.Items
                 turn.MultiplyQuaternions(hip.quaternion, knee.quaternion);
                 spot.Set(0, -SHIN.down, SHIN.@out).ApplyQuaternion(turn).Add(joint);
                 double low = spot.z - flap.position.z;
-                return low > @out ? new[] { @out, down, low, top - spot.y } : new[] { @out, down, @out, down };
-            });
-            var was = flap.userData.TryGetValue("lay", out var old) ? (List<double>)old : null;
-            if (lay.Map((v, i) => Math.Abs(v - (was?[i] ?? 0)) < near).Every(same => same))
-                return;
-            flap.userData["lay"] = lay;
+                (lay[l * 4], lay[l * 4 + 1]) = (@out, down);
+                (lay[l * 4 + 2], lay[l * 4 + 3]) = low > @out ? (low, top - spot.y) : (@out, down);
+            }
+            var was = flap.userData.TryGetValue("lay", out var old) ? (double[])old : null;
+            var same = true;
+            for (var i = 0; i < 8; i++) same &= Math.Abs(lay[i] - (was?[i] ?? 0)) < near;
+            if (same) return;
+            if (was == null) flap.userData["lay"] = was = new double[8];
+            lay.CopyTo(was, 0);
             var g = flap.geometry;
             var p = g.GetAttribute("position"); var rest = g.GetAttribute("rest");
             for (var i = 0; i < p.count; i++)

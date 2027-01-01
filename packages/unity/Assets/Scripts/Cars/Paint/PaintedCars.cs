@@ -37,6 +37,8 @@ namespace PaidLeave.CarPaint
         public Action<double> setWindow;
         /// Takes out the windows that are broken (one bit each, see `CarPanes.Pane`).
         public Action<int> setGlass;
+        /// The six corners of such a window in the world, whole and where it is now; null if the car has none there.
+        public Func<int, IReadOnlyList<Vector3>> pane;
         /// Patrol cars: the trunk lid (turns up about its hinge) and what's inside (spike strips first).
         public Group lid, inside;
         public List<Group> strips;
@@ -83,7 +85,7 @@ namespace PaidLeave.CarPaint
                 case "ambulanceWreck": { var v = Ambulance(parent); Burn(v.group); return v; }
                 case "fireEngine": return FireEngine(parent);
                 case "railTruck": return RailTruck(parent);
-                case "car": return Car(new CarLook { color = color, headOn = true, plate = $"KX-{Js.Str(color % 9000 + 1000)}" }, parent);
+                case "car": return Car(Common(color), parent);
                 case "police":
                 case "suv":
                     var car = Car(new CarLook { color = 0x101216, police = true, headOn = true, plate = "HC-0012", type = kind == "suv" ? "patrolSuv" : null }, parent);
@@ -92,6 +94,9 @@ namespace PaidLeave.CarPaint
                 default: throw new ArgumentException($"no such vehicle: {kind}");
             }
         }
+
+        /// An ordinary car in traffic, by its colour.
+        internal static CarLook Common(double color) => new CarLook { color = color, headOn = true, plate = $"KX-{Js.Str(color % 9000 + 1000)}" };
 
         static BoxGeometry lampGeo;
         static MeshBasicMaterial lampPaint;

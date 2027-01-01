@@ -112,9 +112,10 @@ namespace PaidLeave.People
             drawn = true;
             drawnAt = t;
             var u = (t - crossAt) / (crossFor == 0 ? 1 : crossFor);
+            limpness = u >= 0 && u < 1 ? u * u * (3 - 2 * u) : 1;
             if (u >= 0 && u < 1)
             {
-                var k = 1 - u * u * (3 - 2 * u);
+                var k = 1 - limpness;
                 for (var i = 0; i < Bones.Count; i++)
                 {
                     bones.All[i].position.Lerp(fromP[i], k);
@@ -292,11 +293,16 @@ namespace PaidLeave.People
         readonly Func<Vector3, double> bagWall;
         static readonly Func<double, double, double> ground = Hills.Y;
 
-        ArmClear.Walls WallsHere()
+        /// The same and the people beside him.
+        readonly List<Solid> close = new List<Solid>();
+        ArmClear.Walls WallsHere(double t)
         {
             spine.UpdateWorldMatrix(true, false);
             nearby = OffWalls.SolidsBy(shoulderAt.SetFromMatrixPosition(spine.matrixWorld));
-            if (nearby.Count == 0) return null;
+            close.Clear();
+            close.AddRange(nearby);
+            OffWalls.OthersBy(shoulderAt, this, t, close);
+            if (close.Count == 0) return null;
             spine.GetWorldQuaternion(chestTurn).Invert();
             return wallDepth;
         }
@@ -304,7 +310,7 @@ namespace PaidLeave.People
         double WallDepth(Vector3 p, Object3D sh, double r, Vector3 o)
         {
             shoulderAt.Copy(sh.position).ApplyMatrix4(spine.matrixWorld);
-            var d = OffWalls.DeepIn(nearby, p.ApplyMatrix4(spine.matrixWorld), shoulderAt, r * Rig.Scale, o);
+            var d = OffWalls.DeepIn(close, p.ApplyMatrix4(spine.matrixWorld), shoulderAt, r * Rig.Scale, o);
             if (d != 0) o.ApplyQuaternion(chestTurn);
             return d / Rig.Scale;
         }
@@ -323,13 +329,51 @@ namespace PaidLeave.People
         {
             fold.Apply(bones.arms, folded, !string.IsNullOrEmpty(Finger(f, 0)), !string.IsNullOrEmpty(Finger(f, 1)), f.t);
             var corners = Apart(f.t) ? noCorners : body.PropCorners();
-            ArmClear.ClearArms(bones, body.Shape, corners, around, f.t, WallsHere());
+            ArmClear.ClearArms(bones, body.Shape, corners, around, f.t, WallsHere(f.t), close.Count > nearby.Count);
+            // Only then: a turned hand must not push an arm somewhere else.
+            Hold(a, f, folded);
             OffTheFloor(false);
             var u = Math.Max(0, Math.Min(1, (-(PoseKey.ElR < a.Count ? a[PoseKey.ElR] : 0) - 0.7) / (1 - 0.7)));
             var hung = ClearHung(f.t, u * u * (3 - 2 * u));
             noPop.Apply(f.t);
             if (hung) bones.held.quaternion.Identity();
             else TipHeld(f.t);
+            OffWalls.Stands(this, bones, f.t);
+        }
+
+        readonly Palms palms = new Palms();
+        readonly Quaternion[] handWas = new Quaternion[2];
+        /// What the fingers do with no gesture to make: a pose of `HandPoses`, or null.
+        public string Loose { get; private set; }
+
+        static readonly string[] BLOWS = { "punch", "hookWindR", "hookR", "hookWindL", "hookL" };
+        static readonly int[] BLOW = { PoseKey.SpineY, PoseKey.ShLx, PoseKey.ShLz, PoseKey.ElL, PoseKey.ShRx, PoseKey.ShRz, PoseKey.ElR };
+
+        /// He is hitting somebody, or winding up for it: his arms and back are close to one of those poses.
+        static bool Swinging(IReadOnlyList<double> a)
+        {
+            foreach (var name in BLOWS)
+            {
+                var blow = SkeletonRules.POSES[name];
+                var off = 0.0;
+                foreach (var i in BLOW) off += Math.Abs((i < a.Count ? a[i] : 0) - blow[i]);
+                if (off < 0.18 * BLOW.Length) return true;
+            }
+            return false;
+        }
+
+        /// Turns the palms and bends the wrists for what he is doing.
+        void Hold(IReadOnlyList<double> a, in LifeInput f, string folded)
+        {
+            bool armed = bones.gun.visible || bones.knife.visible;
+            (handWas[0], handWas[1]) = (fromQ[(int)Joint.HandL], fromQ[(int)Joint.HandR]);
+            double V(int i) => i < a.Count ? a[i] : 0;
+            palms.Apply(bones, new Palms.Of
+            {
+                doing = Doing, folded = folded, armed = bones.gun.visible, held = armed || body.Held != null, busy = f.armsHeld && !armed,
+                sitting = V(PoseKey.HipLx) < -1 && V(PoseKey.HipRx) < -1 && V(PoseKey.HipsX) < 0.5, onBack = V(PoseKey.HipsX) < -0.6,
+            }, f.t, handWas, limpness);
+            Loose = f.tased != null || Swinging(a) ? "fist" : life.gait.run > 0.4 ? "soft" : !string.IsNullOrEmpty(folded) ? "reach" : null;
         }
 
         /// A bag in the hand is carried clear of the body: never while they lie, or with a gun out instead.
@@ -342,7 +386,7 @@ namespace PaidLeave.People
                 var up = shoulderAt.SetFromMatrixPosition(R.sh.matrixWorld).y - hips.GetWorldPosition(hipsAt).y;
                 if (up > 0.15)
                 {
-                    BagClear.ClearBag(R, hung, bones, body.Depth, nearby.Count > 0 ? bagWall : null, bag, t, raised);
+                    BagClear.ClearBag(R, hung, bones, body, nearby.Count > 0 ? bagWall : null, bag, t, raised);
                     return true;
                 }
             }
@@ -361,6 +405,10 @@ namespace PaidLeave.People
             OffWalls.TipUp(bones.held, body.Ends(), unglazed, shoulderAt, ground, tip, t);
         }
 
+        /// How each hand hung on its arm last picture, and how far he has gone limp (0 to 1).
+        double limpness = 1, floppedAt = -9;
+        readonly OffFloor.Hang[] hang = { new OffFloor.Hang(), new OffFloor.Hang() };
+
         /// The last thing that is done to a pose or a fall: the hands (and limp feet) lie on the ground, not in it.
         void OffTheFloor(bool limp)
         {
@@ -371,11 +419,15 @@ namespace PaidLeave.People
             for (var i = 0; i < 2; i++)
             {
                 var a = bones.arms[i];
-                var points = i == 0 ? OffFloor.HAND_POINTS_L : OffFloor.HAND_POINTS_R;
                 a.el.UpdateWorldMatrix(true, false);
-                OffFloor.BendClear(a.el, a.hand.position, a.hand.quaternion, points, near);
-                OffFloor.BendOut(a.el, a.hand.position, a.hand.quaternion, points);
+                if (limp)
+                {
+                    OffFloor.LimpHand(a.el, a.hand.position, a.hand.quaternion, i, limpness, near, hang[i], drawnAt - floppedAt);
+                    continue;
+                }
+                OffFloor.FirmHand(a.el, a.hand.position, a.hand.quaternion, i, hang[i], drawnAt - floppedAt);
             }
+            floppedAt = drawnAt;
             if (!low) return;
             for (var i = 0; i < 2; i++)
             {

@@ -58,7 +58,8 @@ namespace PaidLeave.Views
         {
             if (!looking) return;
             From(camera);
-            foreach (var (root, neck, move) in left) if (!Is(root, neck)) move();
+            // Somebody who is posed after all may leave their face out in turn (Core/Glances.cs): the list can grow while it is gone through.
+            for (var i = 0; i < left.Count && i < 2000; i++) if (!Is(left[i].root, left[i].neck)) left[i].move();
             left.Clear();
             looking = false;
         }

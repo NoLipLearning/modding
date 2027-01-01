@@ -66,7 +66,7 @@ namespace PaidLeave.Sim
                 (def, i) =>
                 {
                     var st = world.doors[(int)i];
-                    if (st.open || st.locked || def.kind == "gate") return;
+                    if (st.open || st.locked || Doors.DoorFar(def, pos, 0.7) || def.kind == "gate") return;
                     if (Doors.DoorDistance(world, i, pos) < 0.7)
                     {
                         st.open = true;

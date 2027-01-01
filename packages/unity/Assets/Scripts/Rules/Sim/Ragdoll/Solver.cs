@@ -229,27 +229,35 @@ namespace PaidLeave.Sim
 
         internal static readonly double HIP_FORWARD_DRIVEN = 130 * Math.PI / 180;
 
+        /// <summary>A particle and how far it is moved: no lists, because a crowd of falling people asks for thousands a second.</summary>
+        internal readonly struct Pull
+        {
+            internal readonly double i, x, y, z;
+
+            internal Pull(double i, double x, double y, double z) => (this.i, this.x, this.y, this.z) = (i, x, y, z);
+        }
+
         /// <summary>`C &gt;= 0` for a value `C` that is linear in the particles: moves them by its gradients (PBD).</summary>
-        internal static void SolvePlane(double[] pos, double c, List<List<double>> grads, Func<double, double> w)
+        internal static void SolvePlane(double[] pos, double c, ReadOnlySpan<Pull> grads, Func<double, double> w)
         {
             if (c >= 0) return;
             double sum = 0;
-            foreach (var item in grads.Each())
+            foreach (var item in grads)
             {
-                var i = item[0];
-                var gx = item[1];
-                var gy = item[2];
-                var gz = item[3];
+                var i = item.i;
+                var gx = item.x;
+                var gy = item.y;
+                var gz = item.z;
                 sum += w(i) * (gx * gx + gy * gy + gz * gz);
             }
             if (sum < 1e-12) return;
             var l = -c / sum;
-            foreach (var item in grads.Each())
+            foreach (var item in grads)
             {
-                var i = item[0];
-                var gx = item[1];
-                var gy = item[2];
-                var gz = item[3];
+                var i = item.i;
+                var gx = item.x;
+                var gy = item.y;
+                var gz = item.z;
                 var k = l * w(i);
                 pos[(int)(i * 3)] += gx * k;
                 pos[(int)(i * 3 + 1)] += gy * k;
@@ -298,28 +306,26 @@ namespace PaidLeave.Sim
             var sb = V8.Sin(HIP_BACK);
             var cf = V8.Cos(forward);
             var sf = V8.Sin(forward);
-            var nb = new List<double> { fx * cb - yx * sb, fy * cb - yy * sb, fz * cb - yz * sb };
-            var nf = new List<double> { -(fx * cf + yx * sf), -(fy * cf + yy * sf), -(fz * cf + yz * sf) };
-            foreach (var item in new List<List<double>> {
-                new List<double> { RagdollBody.P.hipL, RagdollBody.P.kneeL, RagdollBody.P.footL },
-                new List<double> { RagdollBody.P.hipR, RagdollBody.P.kneeR, RagdollBody.P.footR },
-            })
+            var nb = (x: fx * cb - yx * sb, y: fy * cb - yy * sb, z: fz * cb - yz * sb);
+            var nf = (x: -(fx * cf + yx * sf), y: -(fy * cf + yy * sf), z: -(fz * cf + yz * sf));
+            for (var side = 0; side < 2; side++)
             {
-                var hip = item[0];
-                var knee = item[1];
-                var foot = item[2];
-                foreach (var n in new List<List<double>> { nb, nf })
+                var hip = side == 0 ? RagdollBody.P.hipL : RagdollBody.P.hipR;
+                var knee = side == 0 ? RagdollBody.P.kneeL : RagdollBody.P.kneeR;
+                var foot = side == 0 ? RagdollBody.P.footL : RagdollBody.P.footR;
+                for (var way = 0; way < 2; way++)
                 {
-                    var c = (G(knee, 0) - G(hip, 0)) * n[0] + (G(knee, 1) - G(
+                    var n = way == 0 ? nb : nf;
+                    var c = (G(knee, 0) - G(hip, 0)) * n.x + (G(knee, 1) - G(
                         hip,
                         1
-                    )) * n[1] + (G(knee, 2) - G(hip, 2)) * n[2];
+                    )) * n.y + (G(knee, 2) - G(hip, 2)) * n.z;
                     SolvePlane(
                         pos,
                         c,
-                        new List<List<double>> {
-                            new List<double> { knee, n[0], n[1], n[2] },
-                            new List<double> { hip, -n[0], -n[1], -n[2] },
+                        stackalloc Pull[] {
+                            new Pull(knee, n.x, n.y, n.z),
+                            new Pull(hip, -n.x, -n.y, -n.z),
                         },
                         w
                     );
@@ -347,10 +353,10 @@ namespace PaidLeave.Sim
                 SolvePlane(
                     pos,
                     c1,
-                    new List<List<double>> {
-                        new List<double> { knee, sx, sy, sz },
-                        new List<double> { hip, -sx * (1 - t), -sy * (1 - t), -sz * (1 - t) },
-                        new List<double> { foot, -sx * t, -sy * t, -sz * t },
+                    stackalloc Pull[] {
+                        new Pull(knee, sx, sy, sz),
+                        new Pull(hip, -sx * (1 - t), -sy * (1 - t), -sz * (1 - t)),
+                        new Pull(foot, -sx * t, -sy * t, -sz * t),
                     },
                     w
                 );
@@ -375,10 +381,10 @@ namespace PaidLeave.Sim
                 SolvePlane(
                     pos,
                     KNEE_TWIST_TAN * oc - sg * oe,
-                    new List<List<double>> {
-                        new List<double> { knee, gx, gy, gz },
-                        new List<double> { hip, -gx * (1 - t), -gy * (1 - t), -gz * (1 - t) },
-                        new List<double> { foot, -gx * t, -gy * t, -gz * t },
+                    stackalloc Pull[] {
+                        new Pull(knee, gx, gy, gz),
+                        new Pull(hip, -gx * (1 - t), -gy * (1 - t), -gz * (1 - t)),
+                        new Pull(foot, -gx * t, -gy * t, -gz * t),
                     },
                     w
                 );
@@ -418,10 +424,10 @@ namespace PaidLeave.Sim
         )
         {
             double G(double i, double k) => pos[(int)(i * 3 + k)];
-            var d1 = new List<double> { G(a1, 0) - G(a0, 0), G(a1, 1) - G(a0, 1), G(a1, 2) - G(a0, 2) };
-            var d2 = new List<double> { G(b1, 0) - G(b0, 0), G(b1, 1) - G(b0, 1), G(b1, 2) - G(b0, 2) };
-            var r = new List<double> { G(a0, 0) - G(b0, 0), G(a0, 1) - G(b0, 1), G(a0, 2) - G(b0, 2) };
-            double Dot(List<double> u, List<double> v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+            var d1 = (x: G(a1, 0) - G(a0, 0), y: G(a1, 1) - G(a0, 1), z: G(a1, 2) - G(a0, 2));
+            var d2 = (x: G(b1, 0) - G(b0, 0), y: G(b1, 1) - G(b0, 1), z: G(b1, 2) - G(b0, 2));
+            var r = (x: G(a0, 0) - G(b0, 0), y: G(a0, 1) - G(b0, 1), z: G(a0, 2) - G(b0, 2));
+            static double Dot((double x, double y, double z) u, (double x, double y, double z) v) => u.x * v.x + u.y * v.y + u.z * v.z;
             var aa = Dot(d1, d1);
             var ee = Dot(d2, d2);
             var f = Dot(d2, r);
@@ -442,9 +448,9 @@ namespace PaidLeave.Sim
                 t = 1;
                 s = Math.Min(far, Math.Max(0, (b - c) / aa));
             }
-            var nx = r[0] + d1[0] * s - d2[0] * t;
-            var ny = r[1] + d1[1] * s - d2[1] * t;
-            var nz = r[2] + d1[2] * s - d2[2] * t;
+            var nx = r.x + d1.x * s - d2.x * t;
+            var ny = r.y + d1.y * s - d2.y * t;
+            var nz = r.z + d1.z * s - d2.z * t;
             var dist = V8.Hypot(nx, ny, nz);
             if (dist < 1e-6) return;
             var ux = nx / dist;
@@ -455,11 +461,11 @@ namespace PaidLeave.Sim
             SolvePlane(
                 pos,
                 dist - least,
-                new List<List<double>> {
-                    new List<double> { a0, ux * (1 - s), uy * (1 - s), uz * (1 - s) },
-                    new List<double> { a1, ux * s, uy * s, uz * s },
-                    new List<double> { b0, -ux * (1 - t), -uy * (1 - t), -uz * (1 - t) },
-                    new List<double> { b1, -ux * t, -uy * t, -uz * t },
+                stackalloc Pull[] {
+                    new Pull(a0, ux * (1 - s), uy * (1 - s), uz * (1 - s)),
+                    new Pull(a1, ux * s, uy * s, uz * s),
+                    new Pull(b0, -ux * (1 - t), -uy * (1 - t), -uz * (1 - t)),
+                    new Pull(b1, -ux * t, -uy * t, -uz * t),
                 },
                 w
             );
@@ -640,9 +646,9 @@ namespace PaidLeave.Sim
                 SolvePlane(
                     pos,
                     c,
-                    new List<List<double>> {
-                        new List<double> { elbow, 0, 1 - RagdollBody.FINGERS, 0 },
-                        new List<double> { hand, 0, RagdollBody.FINGERS, 0 },
+                    stackalloc Pull[] {
+                        new Pull(elbow, 0, 1 - RagdollBody.FINGERS, 0),
+                        new Pull(hand, 0, RagdollBody.FINGERS, 0),
                     },
                     w
                 );
@@ -662,7 +668,7 @@ namespace PaidLeave.Sim
         /// Not into the box next to it: a man felled in his diner booth was pushed out of the sofa into the table and
         /// back into the sofa, and stayed in both. He comes out over the top or at the side now.
         /// </summary>
-        internal static double WayOut(List<Box> boxes, Box b, double r, double x, double y, double z)
+        internal static double WayOut(List<Box> boxes, Box b, double r, double x, double y, double z, double[] hips = null)
         {
             var c = b.center;
             var h = b.half;
@@ -678,6 +684,7 @@ namespace PaidLeave.Sim
             if (@out[2] <= 0 || @out[3] <= 0) return -1;
             // Never the downward face of a box resting on the ground.
             if (under <= r + 1e-6) @out.Put(2, double.PositiveInfinity);
+            if (Mayhem.On) Mayhem.OneSide(b, hips, x, z, @out);
             double first = -1;
             double m = -1;
             for (int k = 0; k < 6; k++) if (first < 0 || @out[k] < @out[(int)first]) first = k;
@@ -739,13 +746,16 @@ namespace PaidLeave.Sim
                         f.r,
                         pos[(int)a] * f.wa + pos[(int)b] * f.wb,
                         pos[(int)(a + 1)] * f.wa + pos[(int)(b + 1)] * f.wb,
-                        pos[(int)(a + 2)] * f.wa + pos[(int)(b + 2)] * f.wb
+                        pos[(int)(a + 2)] * f.wa + pos[(int)(b + 2)] * f.wb,
+                        pos
                     );
                     if (m < 0) continue;
                     var amount = Math.Min(depth, left);
                     budget[(int)f.a] -= amount;
                     budget[(int)f.b] -= amount;
                     ShiftFlesh(rd, f, Js.Shr(m, 1), m % 2 == 0 ? -amount : amount);
+                    if (Mayhem.On)
+                        foreach (var j in new[] { (int)a, (int)b }) Mayhem.Stopped(rd, j + (int)Js.Shr(m, 1), m % 2 == 0 ? -1 : 1, 0.5);
                     contact[(int)f.a] = (byte)Js.Or32(contact[(int)f.a], 2);
                     contact[(int)f.b] = (byte)Js.Or32(contact[(int)f.b], 2);
                 }
@@ -875,7 +885,7 @@ namespace PaidLeave.Sim
                 foreach (var b in boxes.Each())
                 {
                     if (budget[i] <= 0) break;
-                    var m = WayOut(boxes, b, r, pos[(int)o], pos[(int)(o + 1)], pos[(int)(o + 2)]);
+                    var m = WayOut(boxes, b, r, pos[(int)o], pos[(int)(o + 1)], pos[(int)(o + 2)], pos);
                     if (m < 0) continue;
                     var amount = Math.Min(depth, budget[i]);
                     budget[i] -= amount;
@@ -883,6 +893,7 @@ namespace PaidLeave.Sim
                     // Move prev too: a push-out relocates the particle without giving it speed.
                     pos[(int)(o + Js.Shr(m, 1))] += shift;
                     rd.prev[(int)(o + Js.Shr(m, 1))] += shift;
+                    if (Mayhem.On) Mayhem.Stopped(rd, (int)(o + Js.Shr(m, 1)), shift < 0 ? -1 : 1, 1);
                     contact[i] = (byte)Js.Or32(contact[i], 2);
                 }
                 var floor = ground != null ? ground(pos[(int)o], pos[(int)(o + 2)]) + r : r;
@@ -916,7 +927,7 @@ namespace PaidLeave.Sim
                 }
                 else
                 {
-                    prev[(int)(o + 1)] = pos[(int)(o + 1)] - (pos[(int)(o + 1)] - prev[(int)(o + 1)]) * (1 - f);
+                    prev[(int)(o + 1)] = pos[(int)(o + 1)] - (pos[(int)(o + 1)] - prev[(int)(o + 1)]) * (1 - (Mayhem.Flies(rd) ? 0.02 : f));
                 }
             }
         }
@@ -1082,7 +1093,7 @@ namespace PaidLeave.Sim
                     pos[o + 1] += vy;
                     pos[o + 2] += vz;
                 }
-                budget.Fill(MAX_PUSH);
+                budget.Fill(Mayhem.Flies(rd) ? Mayhem.PUSH : MAX_PUSH);
                 contact.Fill(0);
                 // A rigid (tased) body needs more solver passes to hold its shape exactly while it falls.
                 var iterations = stiff
@@ -1094,7 +1105,7 @@ namespace PaidLeave.Sim
                     if (stiff && rd.tased?.shape != null && (double)it % 2 == 0)
                         HoldShape(pos, rd.tased.shape, rd.tased.turn);
                     if (rd.handsBehind) HandsBehind(rd);
-                    if (beside.Count != 0 && it == 0 && (double)s % 2 == 0)
+                    if (beside.Count != 0 && (Mayhem.Apart ? it % 5 == 0 : it == 0 && (double)s % 2 == 0))
                         piled = OffOthers(rd, beside, contact)
                         || piled;
                     Collide(rd, boxes, bounds, budget, contact, ground);

@@ -535,6 +535,14 @@ namespace PaidLeave.People
             return n < 0 ? null : CAUGHT[n];
         }
         readonly PersonHands.Use use = new PersonHands.Use();
+        /// How much of a hold each hand has of the wheel, since when, and how long taking it lasts (s).
+        readonly double[] wheelK = new double[2];
+        double wheelAt = -9;
+        const double WHEEL_S = 0.16;
+        static readonly Vector3 _fore = new Vector3();
+        static readonly Quaternion _turned = new Quaternion();
+        /// How far a forearm points straight down (1).
+        static double Down(Arm a) => -_fore.Set(0, -1, 0).ApplyQuaternion(a.el.GetWorldQuaternion(_turned)).y;
 
         public int Rough { get; private set; }
         public bool SetRough(int level, ref int made) { Rough = level; dressed.Loose = level == 0 ? 0.004 : level == 1 ? 0.03 : 0.08; return sculpt.SetRough(level, ref made); }
@@ -553,8 +561,15 @@ namespace PaidLeave.People
             sculpt.Cover(dressed.carry.Suited);
             sculpt.Update(t);
             var wheel = roomy ? room.On : (driving && OnWheel(bones.L), driving && OnWheel(bones.R));
-            if (!roomy && wheel.Item1) bones.L.hand.quaternion.Copy(Grips.WHEEL_WRISTS[0]);
-            if (!roomy && wheel.Item2) bones.R.hand.quaternion.Copy(Grips.WHEEL_WRISTS[1]);
+            // Hands come off the wheel and go back to it, they don't click. (With a door beside them, `SeatRoom` lays them on it.)
+            var since = t - wheelAt;
+            wheelAt = t;
+            for (var i = 0; i < 2; i++)
+            {
+                var (on, had) = ((i == 0 ? wheel.Item1 : wheel.Item2) ? 1.0 : 0, wheelK[i]);
+                wheelK[i] = since < 0 || since > 0.5 ? on : had + Math.Max(-since / WHEEL_S, Math.Min(since / WHEEL_S, on - had));
+                if (!roomy && wheelK[i] > 0 && !poser.Limp) bones.arms[i].hand.quaternion.Slerp(Grips.WHEEL_WRISTS[i], wheelK[i]);
+            }
             var carrier = poser.Bag.carrier;
             dressed.CarriedBy(carrier?.forward, carrier?.away);
             use.both = dressed.Update(t, poser.Free || driving, Hills.Y);
@@ -562,7 +577,10 @@ namespace PaidLeave.People
             use.hold = Clench ? null : bones.gun.visible ? "gun" : bones.knife.visible ? "knife" : dressed.carry.Kind;
             use.doing = Clench ? ((string, string)?)null : net != null ? (InNet(t, 0), InNet(t, 1)) : doing != null ? (doing[0], doing[1]) : ((string, string)?)null;
             use.wheel = Clench ? (true, true) : (wheel.Item1 || dressed.carry.Shielded, wheel.Item2);
-            use.bent = (Math.Abs(bones.L.el.rotation.x), Math.Abs(bones.R.el.rotation.x));
+            // (Limp fingers hang: they opened and shut with every bend of a loose elbow.)
+            use.bent = poser.Limp ? (0, 0) : (Math.Abs(bones.L.el.rotation.x), Math.Abs(bones.R.el.rotation.x));
+            use.loose = poser.Limp || driving ? null : poser.Loose;
+            use.hangs = poser.Limp ? (0, 0) : (Down(bones.L), Down(bones.R));
             fingers.Step(t, Rough == 0 && FaceRig.ViewerNear(bones.root.position), use);
             face.Sync(); // a wound on the head takes the face with it
             // Passers-by, drivers, partners: nobody tells them what to feel, but they blink and look about.
@@ -578,7 +596,7 @@ namespace PaidLeave.People
         // ---- What the posing asks of the body (`IBodyParts`) ----
 
         public Variant Shape { get; private set; }
-        public double Depth(string part, Vector3 at) => sculpt.Depth(Bones.Named(part), at);
+        public double Depth(Joint part, Vector3 at) => sculpt.Depth(part, at);
         public void SetAnkle(int side, Quaternion q)
         {
             sculpt.SetAnkle(side == 0, q);

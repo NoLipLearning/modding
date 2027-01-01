@@ -165,7 +165,7 @@ namespace PaidLeave.Sim
                     foreach (var i in g.cells.Get(ix * g.nz + iz) ?? new List<double>()) visit(boxes[(int)i]);
         }
 
-        internal static readonly WeakMap<List<IAabb>, JsMap<string, List<IAabb>>> pointCache = new WeakMap<List<IAabb>, JsMap<string, List<IAabb>>>();
+        internal static readonly WeakMap<List<IAabb>, Dictionary<(double ix, double iz, double reach), List<IAabb>>> pointCache = new WeakMap<List<IAabb>, Dictionary<(double ix, double iz, double reach), List<IAabb>>>();
 
         /// <summary>The solid footprints that could be within `reach` of a point: all of them that are, and few that aren't.</summary>
         public static List<IAabb> SolidsNearPoint(List<IAabb> solids, double x, double z, double reach)
@@ -173,14 +173,13 @@ namespace PaidLeave.Sim
             var cells = pointCache.Get(solids);
             if (cells == null)
             {
-                cells = new JsMap<string, List<IAabb>>();
+                cells = new Dictionary<(double ix, double iz, double reach), List<IAabb>>();
                 pointCache.Set(solids, cells);
             }
             var ix = Math.Floor(x / CELL);
             var iz = Math.Floor(z / CELL);
-            var key = $"{Js.Str(ix)},{Js.Str(iz)},{Js.Str(reach)}";
-            var near = cells.Get(key);
-            if (near == null)
+            var key = (ix, iz, reach);
+            if (!cells.TryGetValue(key, out var near))
             {
                 // Worked out the first time anything stands in this square, then kept.
                 var pad = reach + PAD;
@@ -190,7 +189,7 @@ namespace PaidLeave.Sim
                     && s.maxZ + pad >= iz * CELL
                     && s.minZ - pad <= (iz + 1) * CELL
                 );
-                cells.Set(key, near);
+                cells[key] = near;
             }
             return near;
         }

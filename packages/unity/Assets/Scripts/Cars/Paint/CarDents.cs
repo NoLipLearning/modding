@@ -10,7 +10,7 @@ namespace PaidLeave.CarPaint
 
     /// Pushes a car's panels in where it was hit (dents.ts; the sums themselves are `PanelDents` for a car and `Metal` for the tall ones).
     /// Every mesh gets its own copy of its shape, so other cars built from the same parts stay straight. An ambulance or a fire engine is
-    /// bent beside the picture, on a thread of its own, and shows it a few pictures later.
+    /// bent beside the picture, on a thread of its own, and shows it a few pictures later. With `Smash.On` every car is, by `Folds`.
     public sealed class CarDents
     {
         sealed class Part { public Mesh mesh; public BufferGeometry was; public string[] names; public Metal metal; public Matrix4 to; }
@@ -18,6 +18,11 @@ namespace PaidLeave.CarPaint
         /// So many pictures after the hit the new metal is there: always as many, so that a film of it comes out the same.
         const int LATER = 4;
         readonly List<Job> jobs = new List<Job>();
+
+        sealed class Sheet { public Mesh mesh; public BufferGeometry was; public Matrix4 to; public Folds folds; }
+        /// A hard crash: the shapes that are being folded, and all meshes the car had then.
+        sealed class Wreck { public Object3D car; public Creases how; public List<(double x, double z, double deep)> dents; public List<Sheet> sheets; public HashSet<Mesh> seen; public Task work; public int left = LATER; }
+        readonly List<Wreck> wrecks = new List<Wreck>();
 
         /// Every mesh of the car that can bend, and where it sits on the car.
         static void Each(Object3D car, Action<Mesh, Matrix4> with)
@@ -123,10 +128,100 @@ namespace PaidLeave.CarPaint
             }
         }
 
+        // ---- with `Smash.On` ----
+
+        static List<(double, double, double)> Bare(List<VehicleDents> dents) => dents.ConvertAll(d => (d.x, d.z, d.deep));
+        static Sheet Flat(Mesh m, Matrix4 to, Creases how)
+        {
+            var was = m.geometry;
+            // (A window is taken out by the numbers of its corners, a shape of several paints is painted by them: those are not cut finer, nor is the shadow under it.)
+            var folds = new Folds(was.index?.array, (double[])to.elements.Clone(), (double[])to.Clone().Invert().elements.Clone(), how, was.groups.Count > 0 || Pane(m, how) || m.name == "shade", was is PlaneGeometry || m.userData.ContainsKey("sheet"), Proud(CarPieces.Stuff(m)));
+            foreach (var (name, a) in was.attributes) folds.Has(name, a.array, a.itemSize);
+            return new Sheet { mesh = m, was = was, to = to, folds = folds };
+        }
+        /// What lies on what at the ends of a car: the sheet metal, dark holes in it, then lamps and bright work.
+        static double Proud(string stuff) => stuff switch { "paint" => 0, "white" => 0, "door" => 0, "" => 0, "dark" => 0.014, "trim" => 0.014, "bumper" => 0.014, _ => 0.03 };
+        static bool Pane(Mesh m, Creases how) => how.panes && CarWindows.IsGlass(CarPieces.Stuff(m));
+
+        /// A hard crash: every car folds beside the picture. `kind`: see `Creases.Of`.
+        public void Fold(Object3D car, List<VehicleDents> dents, string kind)
+        {
+            foreach (var j in wrecks.FindAll(j => j.car == car)) Finish(j);
+            var w = new Wreck { car = car, how = Creases.Of(kind), dents = Bare(dents), sheets = new List<Sheet>(), seen = new HashSet<Mesh>() };
+            Each(car, (m, to) =>
+            {
+                // (A window may be shot out while this is worked out: it waits, it is only a few corners.)
+                if (Pane(m, w.how)) return;
+                w.seen.Add(m);
+                w.sheets.Add(Flat(m, to, w.how));
+            });
+            w.work = Task.Run(() => Parallel.ForEach(w.sheets, s => s.folds.Bend(w.dents)));
+            wrecks.Add(w);
+        }
+
+        void Finish(Wreck w)
+        {
+            wrecks.Remove(w);
+            w.work.Wait();
+            foreach (var s in w.sheets)
+            {
+                if (s.mesh.geometry == s.was) Put(s);
+                // (Something was cut off it in the meantime: what is left is folded now.)
+                else Now(s.mesh, s.to, w.how, w.dents);
+            }
+            // The windows, and what was hung on it since: the hole of a broken lamp.
+            Each(w.car, (m, to) => { if (!w.seen.Contains(m)) Now(m, to, w.how, w.dents); });
+            // The cracks lie on the windscreen as it was.
+            foreach (var o in w.car.children) if (o.name == "cracks") o.userData["stale"] = true;
+        }
+        static void Now(Mesh m, Matrix4 to, Creases how, List<(double, double, double)> dents)
+        {
+            var s = Flat(m, to, how);
+            s.folds.Bend(dents);
+            Put(s);
+        }
+        static void Put(Sheet s)
+        {
+            if (s.folds.made == null) return;
+            var geo = new BufferGeometry();
+            foreach (var l in s.folds.made) geo.SetAttribute(l.name, new BufferAttribute(l.all, l.size, s.was.GetAttribute(l.name)?.normalized ?? false));
+            foreach (var g in s.was.groups) geo.AddGroup(g.start, g.count, g.materialIndex);
+            var b = s.folds.ball;
+            geo.boundingSphere = new Sphere(new Vector3(b[0], b[1], b[2]), b[3]);
+            var own = s.mesh.userData.ContainsKey("ownShape");
+            s.mesh.geometry = geo;
+            s.mesh.userData["ownShape"] = true;
+            if (s.was is PlaneGeometry) s.mesh.userData["sheet"] = true;
+            if (own) s.was.Dispose();
+        }
+        /// Something hung on a car that had crashed before: folded as the car is there.
+        public void Late(Object3D car, IEnumerable<Mesh> late, List<VehicleDents> dents, string kind)
+        {
+            if (Bending(car)) return;
+            var mine = new HashSet<Mesh>(late);
+            Each(car, (m, to) => { if (mine.Contains(m)) Now(m, to, Creases.Of(kind), Bare(dents)); });
+        }
+
         /// Another picture: puts on what is due.
-        public void Picture() { foreach (var j in jobs.ToArray()) if (--j.left <= 0) Finish(j); }
-        public bool Bending(Object3D car) => jobs.Exists(j => j.car == car);
+        public void Picture()
+        {
+            foreach (var j in jobs.ToArray()) if (--j.left <= 0) Finish(j);
+            // One car a picture, and only what is ready: nobody waits for the metal unless it is very late.
+            foreach (var w in wrecks.ToArray())
+            {
+                if (--w.left > 0 || !w.work.IsCompleted && w.left > -Patience) continue;
+                Finish(w);
+                break;
+            }
+        }
+        /// So many pictures more it may take (half a second in a film).
+        const int Patience = 15;
+        public bool Bending(Object3D car) => jobs.Exists(j => j.car == car) || wrecks.Exists(w => w.car == car);
         /// The car is gone.
-        public void Forget(Object3D car) => jobs.RemoveAll(j => j.car == car);
+        public void Forget(Object3D car)
+        {
+            jobs.RemoveAll(j => j.car == car);
+            wrecks.RemoveAll(w => w.car == car);
+        }
     }
 }

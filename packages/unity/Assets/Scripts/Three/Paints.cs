@@ -26,7 +26,7 @@ namespace PaidLeave.Three
     public class Texture
     {
         static int made;
-        public readonly int id = ++made;
+        public readonly int id = System.Threading.Interlocked.Increment(ref made);
         public Source source = new Source();
         public string name = "";
         public Wrap wrapS = Wrap.Clamp, wrapT = Wrap.Clamp;
@@ -65,7 +65,7 @@ namespace PaidLeave.Three
     public class Material : Remembered
     {
         static int made;
-        public int id { get; private set; } = ++made;
+        public int id { get; private set; } = System.Threading.Interlocked.Increment(ref made);
         public string name = "";
         public Color color;
         public Texture map, emissiveMap, gradientMap, alphaMap;
@@ -92,7 +92,7 @@ namespace PaidLeave.Three
         public Material Clone()
         {
             var m = (Material)MemberwiseClone();
-            m.id = ++made;
+            m.id = System.Threading.Interlocked.Increment(ref made);
             (m.drawer, m.notes) = (null, null);
             m.userData = new Dictionary<string, object>(userData);
             m.color = color?.Clone();
