@@ -31,7 +31,7 @@ static partial class Program
             foreach (var what in new[] { "taser", "shove", "gun", "bare" })
             {
                 var w = March(book, 3);
-                while (w.t < (what == "bare" ? 37 : 9)) WorldRules.Step(w, what == "bare" ? new PlayerInput { move = new XZ(), yaw = 1.5 } : MarchInput(w, 0));
+                while (w.t < (what == "bare" ? 37 : 9)) WorldRules.Step(w, what == "bare" ? new PlayerInput { move = new XZ(), yaw = 1.5 } : PaidLeave.Core.MarchBot.Input(w, 0));
                 var c = w.civilians.First(x => x.suit != null && x.state != "gone" && x.suit.act == "walk");
                 var o = w.officer;
                 var (from, downs, acts) = (w.events.Count, 0, new HashSet<string>());
