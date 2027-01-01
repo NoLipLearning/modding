@@ -486,7 +486,8 @@ namespace PaidLeave.Sim
                     var push = EmsCrew.Ahead(g, head, -EmsCrew.GURNEY_REACH);
                     // Level with the chest, not the hips.
                     var treat = EmsCrew.Ahead(EmsCrew.Ahead(p, l.perp, l.kneel), head, 0.3);
-                    if (l.polite && !EmsBeside.NobodyAt(world, treat)) continue;
+                    if (l.polite && !(EmsBeside.NobodyAt(world, treat) && EmsBeside.NobodyKneels(world, treat))) continue;
+                    if (!EmsBeside.Reaches(world, p, treat)) continue;
                     if (CotFits(world, g, head)
                         && Free(world, push, 0.3)
                         && Free(world, treat, 0.1)

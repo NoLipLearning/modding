@@ -85,6 +85,14 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **Title screen**: one card at a time. **Credits** name what this game is built with.
 - **The car's computer** stands above the "F8 Bug?" button, and the horde's line goes under a radio message instead of over it.
 - **The horde** offers no lines to say to the man of the bar fight, and the note of a town secret goes under the horde's own line.
+- **Your own team** can be shot: a round leaves a wound where it lands, and a second one finds them on the ground.
+- **A driver going for a weapon** walks back and leans into the car for it instead of having it in the hand.
+- **An open car door** is solid for everybody, and arms of people in cars stay out of the door, the wheel and the dash (`People/Poses/SeatRoom.cs`).
+- **Medics and officers** never share a spot: backup kneels beside them to cuff and then steps back. Nobody calms down right after a shot.
+- **The K9** comes only when called, and **the talk list** drops what has been answered or no longer fits.
+- **Voices**: each person keeps one speed (and so one pitch) all call, whatever the mood; the bodycam's mic bends loud voices about half as hard.
+- **The share video** is only made when somebody asks for it.
+- **Wheels** fill their arches, and ordinary people wear caps instead of bare visors.
 
 ## New in the C# game
 

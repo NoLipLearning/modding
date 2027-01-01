@@ -26,6 +26,10 @@ namespace PaidLeave.Sim
         public string tag;
         public string part;
         public PaneHit pane;
+        /// <summary>An officer: where on them it landed, as for anybody else.</summary>
+        public string zone;
+        public double? limb;
+        public Vec3 local;
     }
 
     public sealed partial class RayBoxResult
@@ -78,6 +82,32 @@ namespace PaidLeave.Sim
 
     public static class Raycast
     {
+        /// <summary>Which officer this hit, or -1.</summary>
+        public static double CopHit(IBodyHitOrRayHitOrRayHit2 h) =>
+            h?.kind == "world" && ((RayHit2)h).tag?.Starts("officer:") == true ? Js.Num(((RayHit2)h).tag.Slice(8)) : -1;
+
+        /// <summary>The same hit as the rest of the game is told of it: on a person, with a place on their body.</summary>
+        internal static Hit WorldHit(RayHit2 h) =>
+            CopHit(h) >= 0
+                ? new Hit { kind = "civilian", id = h.tag, zone = h.zone, part = h.limb, local = h.local, p = h.p, n = h.n }
+                : new Hit { kind = "world", p = h.p, n = h.n, tag = h.tag };
+
+        /// <summary>An officer on their feet, crouched or sat in a car, as far as a round is concerned.</summary>
+        internal static Skeleton OfficerBody(World world, Officer o)
+        {
+            var sits = o.seated == true;
+            var pose = SkeletonRules.POSES[sits ? "seated" : o.crouch ? "assist" : "idle"];
+            return SkeletonRules.ForwardKinematics(
+                pose,
+                new Vec3 {
+                    x = o.pos.x,
+                    y = sits ? o.pos.y + (o.perch ?? 0) : SharedTerrain.HeightAt(world.level, o.pos.x, o.pos.z),
+                    z = o.pos.z,
+                },
+                o.yaw + Math.PI
+            );
+        }
+
         internal static Vec3 At(Vec3 o, Vec3 d, double t) =>
             new Vec3 { x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t };
 
@@ -654,32 +684,26 @@ namespace PaidLeave.Sim
                     (o, oi) =>
                     {
                         if (oi == opts.shooter
-                            || !o.alive
                             || o.away == true
                             || o.seated == true
                             && !Js.Truthy(opts.glass))
                             return;
-                        var rise = SharedTerrain.HeightAt(world.level, o.pos.x, o.pos.z);
-                        var sat = o.seated == true ? o.pos.y + (o.perch ?? 0) : 0;
-                        var a = new Vec3 {
-                            x = o.pos.x,
-                            y = o.seated == true ? sat + 0.66 : rise + (o.down != null ? 0.2 : 0.3),
-                            z = o.pos.z,
-                        };
-                        var b = new Vec3 {
-                            x = o.pos.x,
-                            y = o.seated == true ? sat + 1.42 : rise + (o.down != null ? 0.3 : o.crouch ? 1.1 : 1.6),
-                            z = o.pos.z,
-                        };
-                        var t = RayCapsule(origin, rd, a, b, o.down != null ? 0.45 : o.seated == true ? 0.2 : 0.27);
-                        if (t < 0 || t > maxDist || best != null && t >= best.dist) return;
-                        var p = At(origin, rd, t);
+                        // Their real body, like everybody else's: where a round lands is where the hole is. On the
+                        // ground it is the limp body that is hit.
+                        var who = $"officer:{Js.Str(oi)}";
+                        var limp = o.seated == true ? null : Bodies.BodyOf(world, who);
+                        if (!o.alive && limp == null) return;
+                        var met = MeetBody(limp ?? OfficerBody(world, o), big, origin, rd, best?.dist ?? maxDist);
+                        if (met == null) return;
                         best = new RayHit2 {
                             kind = "world",
-                            p = p,
-                            n = SharedMath.Normalize(SharedMath.Sub(p, ClosestOnSegment(p, a, b))),
-                            dist = t,
-                            tag = $"officer:{Js.Str(oi)}",
+                            p = met.p,
+                            n = met.n,
+                            dist = met.dist,
+                            tag = who,
+                            zone = met.zone,
+                            limb = met.part,
+                            local = met.local,
                         };
                     }
                 );

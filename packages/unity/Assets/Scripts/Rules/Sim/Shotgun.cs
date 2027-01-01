@@ -75,7 +75,7 @@ namespace PaidLeave.Sim
                     p = h.p,
                     n = h.n,
                 };
-            return new Hit { kind = "world", p = h.p, n = h.n, tag = ((RayHit2)h).tag };
+            return Raycast.WorldHit((RayHit2)h);
         }
 
         /// <summary>The trigger with the shotgun up and a shell in it (the caller has checked both).</summary>
@@ -115,7 +115,7 @@ namespace PaidLeave.Sim
                     new RaycastOpts { shooter = world.officers.IndexOf(o), glass = glass }
                 );
                 CarGlass.BreakPanes(world, glass);
-                var zone = hit != null && hit.kind != "world" ? ((IBodyHitOrRayHit)hit).zone : null;
+                var zone = hit == null ? null : hit.kind != "world" ? ((IBodyHitOrRayHit)hit).zone : ((RayHit2)hit).zone;
                 var dmg = Js.Truthy(zone)
                 && hit != null
                     ? sg.damage[zone].Value * PelletScale(hit.dist, sg.falloff, sg.farScale)
@@ -126,7 +126,7 @@ namespace PaidLeave.Sim
             var onSuspect = pellets.FindAll(p => p.hit?.kind == "driver");
             var main = ((new List<Pellet>(onSuspect).SortJs(
                 (x, y) => y.dmg - x.dmg
-            ).At(0) ?? pellets.Find(p => p.hit?.kind == "civilian")) ?? pellets.Find(
+            ).At(0) ?? pellets.Find(p => p.hit?.kind == "civilian" || Raycast.CopHit(p.hit) >= 0)) ?? pellets.Find(
                 p => p.hit?.kind == "world"
                 && Js.Truthy(p.hit.part)
             )) ?? pellets[0];
@@ -209,40 +209,36 @@ namespace PaidLeave.Sim
                     }
                 );
             }
-            // A bystander is hit once, by everything that reached them.
+            // A bystander, or a partner in the crossfire, is hit once, by everything that reached them.
             var civs = new JsMap<string, Civs2>();
             foreach (var p in pellets)
             {
-                if (p.hit?.kind != "civilian") continue;
-                var c = civs.Get(((RayHit)p.hit).id) ?? new Civs2 {
-                    zone = ((RayHit)p.hit).zone,
+                var hit = SharedHit(p.hit);
+                if (hit?.kind != "civilian") continue;
+                var c = civs.Get(hit.id) ?? new Civs2 {
+                    zone = hit.zone,
                     dmg = 0,
                     top = 0,
-                    blow = new Blow { part = (double)p.hit.part, dir = p.dir },
+                    blow = new Blow { part = hit.part.Value, dir = p.dir },
                 };
                 c.dmg += p.dmg;
                 if (p.dmg > c.top)
                 {
                     c.top = p.dmg;
-                    c.zone = ((RayHit)p.hit).zone;
+                    c.zone = hit.zone;
                     c.blow = new Blow {
-                        part = (double)p.hit.part,
+                        part = hit.part.Value,
                         dir = p.dir,
                         weapon = p.hit.dist <= sg.falloff[1] ? "shotgun" : "pistol",
                     };
                 }
-                civs.Set(((RayHit)p.hit).id, c);
+                civs.Set(hit.id, c);
             }
-            foreach (var (id, c) in civs) Combat.HitCivilian(world, id, c.zone, c.dmg, "officer", "pistol", c.blow);
-            // Crossfire: a partner or backup officer in the pattern takes one hit, however many pellets.
-            var cops = new JsSet<string>(pellets.FlatMap(
-                p => p.hit?.kind == "world"
-                && ((RayHit2)p.hit).tag.Starts("officer:")
-                    ? new List<string> { ((RayHit2)p.hit).tag }
-                    : new List<string>()
-            ));
+            foreach (var (id, c) in civs)
+                if (id.Starts("officer:"))
+                    Combat.PartnerHit(world, Js.Num(id.Slice(8)), world.officers.IndexOf(o), c.zone, c.dmg, c.blow);
+                else Combat.HitCivilian(world, id, c.zone, c.dmg, "officer", "pistol", c.blow);
             foreach (var p in pellets.Each()) if (p.hit != null) Combat.CritterShot(world, p.hit, "shotgun", p.dir);
-            foreach (var tag in cops) Combat.PartnerHit(world, Js.Num(tag.Slice(8)), world.officers.IndexOf(o));
         }
     }
 }

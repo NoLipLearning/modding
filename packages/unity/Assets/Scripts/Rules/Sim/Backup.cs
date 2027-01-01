@@ -592,6 +592,8 @@ namespace PaidLeave.Sim
             }
             while (brain.path.Count > 1 && SharedMath.Dist2d(o.pos, brain.path[0]) < 0.5) brain.path.Shift();
             var next = brain.path[0];
+            // Round the edge of an open car door, not through it.
+            next = PersonalSpace.RoundDoorEdge(world, o.pos, next) ?? next;
             // A shut door in his way: he opens it. A locked one stays shut.
             if (Doors.ShutDoorCrossing(world, o.pos, next) != null) WalkRules.OpenDoors(world, o.pos);
             var dx = next.x - o.pos.x;
@@ -722,7 +724,9 @@ namespace PaidLeave.Sim
             input1.yaw = YawTo(o.pos, d.pos);
             input1.pitch = V8.Atan2(chest.y - eye.y, Math.Max(0.5, dist));
 
-            var done = d.state == "cuffed" || d.state == "down";
+            // Once they are about to lift him onto the stretcher the medics have him: nobody climbs onto it with cuffs.
+            var theirs = Ems.OnGurney(world, "driver") || world.ems is { phase: "load", patient: "driver" } && o.cuffProg <= 0;
+            var done = d.state == "cuffed" || d.state == "down" || theirs;
             var watch = DriverHeadedOff.DoorToWatch(world, LeadOfficer(world).pos);
             var hold = StickyDoors.DoorToHold(world) ?? (watch != null ? new DoorToHoldResult { at = watch } : null);
             var threat = d.gunOut || d.knifeOut && d.state == "armed";
@@ -756,11 +760,13 @@ namespace PaidLeave.Sim
                 }
                 MoveTo(world, o, brain, input1, CoverSpot(world, brain), 1);
             }
-            else if (cuffable && !meCuffing && d.t > 1.2)
+            else if (cuffable && !theirs && !meCuffing && d.t > 1.2)
             {
                 // You cover, he cuffs.
                 input1.weapon = 0;
-                if (dist < 1.5 && Interactions.CanCuff(world))
+                var beside = dist < 3 ? EmsBeside.BesideMedics(world, o, d) : null;
+                if (beside != null && o.cuffProg <= 0) MoveTo(world, o, brain, input1, beside, 0.1);
+                else if (dist < 1.5 && Interactions.CanCuff(world))
                 {
                     input1.interact = true;
                     input1.move = new XZ { x = 0, z = 0 };
@@ -782,7 +788,10 @@ namespace PaidLeave.Sim
             else if (done)
             {
                 input1.weapon = 0;
-                MoveTo(world, o, brain, input1, d.pos, 2.6);
+                // The medics have him: out of their way, or they carry him right through the officer.
+                var back = dist < 4.5 ? EmsBeside.OutOfTheWay(world, o, d.pos) : null;
+                if (back != null) MoveTo(world, o, brain, input1, back, 0.15);
+                else MoveTo(world, o, brain, input1, d.pos, 2.6);
             }
             else if (hold != null)
             {

@@ -8,51 +8,10 @@ namespace PaidLeave.Sim
     public static class DialogueDelivery
     {
         /// <summary>
-        /// How lines are delivered (plans/10-dialogue-flow.md, step 8): a panicking person talks a little
-        /// faster and higher and a drunk one slower; the radio waits for a gap in the conversation; the
+        /// How lines are delivered (plans/10-dialogue-flow.md, step 8): the radio waits for a gap in the conversation; the
         /// person looks at the officer who spoke; and two officers asking at once get "One at a time!".
         /// Nothing here rolls dice.
         /// </summary>
-        /// <summary>Panic above this starts to speed a person up, to at most `RATE_PANIC` at full panic.</summary>
-        public const double RATE_PANIC_FROM = 40;
-
-        public const double RATE_PANIC = 1.08;
-
-        /// <summary>A drunk person's lines are this much slower.</summary>
-        public const double RATE_DRUNK = 0.92;
-
-        /// <summary>How fast the main suspect says a line right now (1 = as recorded). The sound side plays it at this rate.</summary>
-        public static double DeliveryRate(World world)
-        {
-            var d = world.driver;
-            if (d.temper.kind == "drunk") return RATE_DRUNK;
-            var over = SharedMath.Clamp((d.mood.panic - RATE_PANIC_FROM) / (100 - RATE_PANIC_FROM), 0, 1);
-            return Js.Round((1 + over * (RATE_PANIC - 1)) * 100) / 100;
-        }
-
-        /// <summary>How much quicker (and so a touch higher) a shouted line is played, and a yelled one in capitals.</summary>
-        public const double RATE_SHOUT = 1.05;
-
-        public const double RATE_YELL = 1.1;
-
-        /// <summary>How much slower a line with a stumble in it is played.</summary>
-        public const double RATE_HESITANT = 0.95;
-
-        /// <summary>
-        /// How the words themselves ask to be said, whoever says them: a shout is quicker and brighter, a
-        /// line with "uh" or a trailing-off in it drags. Worked out from the text alone, so every player
-        /// hears the same delivery and it costs no new recordings.
-        /// </summary>
-        public static double Inflection(string text)
-        {
-            var letters = text.Replace1(Js.Re(@"[^A-Za-z]", "g"), "");
-            if (letters.Length >= 6 && letters == letters.ToUpperInvariant()) return RATE_YELL;
-            if (Js.Re(@"\b(uh+|um+|er+m?)\b|\.\.\.|…", "i").IsMatch(text)) return RATE_HESITANT;
-            double shouts = (Js.Match(text, Js.Re(@"!", "g")) ?? new List<string>()).Count;
-            if (shouts >= 2 || shouts == 1 && text.Length <= 40) return RATE_SHOUT;
-            return 1;
-        }
-
         /// <summary>The longest a routine radio line waits for the people at the scene to stop talking.</summary>
         public const double RADIO_WAIT_MAX = 6;
 

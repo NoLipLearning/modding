@@ -39,6 +39,7 @@ namespace PaidLeave.Sim
             if (hit.kind != "world") return tags.Contains("person");
             var tag = ((RayHit2)hit).tag;
             if (tag == "ground") return false;
+            if (Raycast.CopHit(hit) >= 0) return tags.Contains("person");
             if (tag.Starts("critter:") || tag.Starts("drone:")) return true;
             if (tag.Starts("door:")) return tags.Contains("door");
             if (tag.Starts("furniture")) return tags.Contains("furniture");
@@ -69,7 +70,7 @@ namespace PaidLeave.Sim
                     p = h.p,
                     n = h.n,
                 };
-            return new Hit { kind = "world", p = h.p, n = h.n, tag = ((RayHit2)h).tag };
+            return Raycast.WorldHit((RayHit2)h);
         }
 
         internal static string PersonOf(IBodyHitOrRayHitOrRayHit2 h) =>
@@ -79,6 +80,7 @@ namespace PaidLeave.Sim
                     ? ((RayHit)h).id
                     : ((RayHit2)h).tag.Starts("critter:")
                     || ((RayHit2)h).tag.Starts("drone:")
+                    || Raycast.CopHit(h) >= 0
                     || ((RayHit2)h).tag == K9Hurt.K9_TAG
                         ? ((RayHit2)h).tag
                         : null;
@@ -224,11 +226,14 @@ namespace PaidLeave.Sim
                         new Blow { part = (double)hit.part, dir = dir, weapon = "rifle" }
                     );
                 else if (Combat.CritterShot(world, hit, "rifle", dir, 3)) continue;
-                else if (((RayHit2)hit).tag.Starts("officer:"))
+                else if (Raycast.CopHit(hit) >= 0)
                     Combat.PartnerHit(
                         world,
-                        Js.Num(((RayHit2)hit).tag.Slice(8)),
-                        world.officers.IndexOf(world.officer)
+                        Raycast.CopHit(hit),
+                        world.officers.IndexOf(world.officer),
+                        ((RayHit2)hit).zone,
+                        rf.damage[((RayHit2)hit).zone].Value * scale,
+                        new Blow { part = ((RayHit2)hit).limb.Value, dir = dir, weapon = "rifle" }
                     );
             }
         }

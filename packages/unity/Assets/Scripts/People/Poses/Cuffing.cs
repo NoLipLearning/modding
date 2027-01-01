@@ -230,7 +230,9 @@ namespace PaidLeave.People
                     var side = _b.Set(1, 0, 0).ApplyQuaternion(_q).SetY(0).Normalize();
                     var on = g.way.MultiplyScalar(0.35).Dot(side) < 0 ? -1 : 1;
                     g.way.AddScaledVector(side, on).Normalize();
-                    g.look.Copy(_o).Add(_a.MultiplyScalar(0.2)).SetY(_o.y + 0.1);
+                    // A medic bent over his chest from the other side: further down, at the wrists, or their heads meet.
+                    var medic = w.ems != null && w.ems.medics.Exists(m => !m.gone && m.seat == null && V8.Hypot(m.pos.x - _o.x, m.pos.z - _o.z) < 1.3);
+                    g.look.Copy(_o).Add(_a.MultiplyScalar(medic ? -0.1 : 0.2)).SetY(_o.y + 0.1);
                 }
                 else g.look.Copy(_o).AddScaledVector(g.way, 0.2).SetY(_o.y + 0.22);
                 g.lens.Copy(g.look).AddScaledVector(g.way, BACK);

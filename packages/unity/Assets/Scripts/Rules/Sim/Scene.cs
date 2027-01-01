@@ -1831,7 +1831,7 @@ namespace PaidLeave.Sim
             {
                 d.beatDone = true;
                 DriverActions.SetState(world, "reaching");
-                world.events.Add(new SimEvent { t = world.t, type = "reach" });
+                world.events.Add(ReachIn.Event(world));
             }
             PartDone(world);
             return BETWEEN;
@@ -2138,6 +2138,13 @@ namespace PaidLeave.Sim
             var asks = ListOf(def.@if);
             // An ordinary conversation doesn't start over a drawn gun, or once somebody has been hurt.
             var plain = def.when == null && !asks.Exists(x => LATE.Contains(x));
+            // Nor does small talk in handcuffs with somebody who has just been shot ("What's your real name?").
+            if (world.incident.real == null
+                && (def.with ?? "driver") == "driver"
+                && world.driver.wounded
+                && asks.Contains("cuffed")
+                && !asks.Contains("shot"))
+                return false;
             if (plain && s.rough) return false;
             if (ArmedPlayer(world) && plain && def.ignores?.Contains("gun") != true)
             {
