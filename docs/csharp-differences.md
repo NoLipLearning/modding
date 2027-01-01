@@ -47,6 +47,7 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **Ambulance windows:** every ambulance has panes of its own, so shooting out one leaves the others whole.
 - **Things worn for one call** keep their size when a person's look changes in the middle of it.
 - **Weave of hanging cloth** is drawn by Unity's own paint (`Paint.shader`), in the same amounts as the browser's.
+- **Hair no longer shows through hats.** In the old game it showed in a gap between a cap and its bill, and between a fire helmet and its brim. The bills of the cap and the visor sit about a centimetre higher, a fire helmet's band reaches its brim, a beanie is a little wider, and the crowns are rounder. Check: `dotnet run --project tools/unity/people/hats -c Release`.
 
 ## Bug reports and their films
 
