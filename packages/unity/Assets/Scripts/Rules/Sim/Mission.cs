@@ -206,7 +206,12 @@ namespace PaidLeave.Sim
 
         internal static void RunAction(World world, SharedSchemasAction a)
         {
-            if (a.radio != null) Radio(world, a.radio);
+            if (a.radio != null)
+            {
+                // "Unit 14 is two minutes out", with Unit 14 standing there or twenty seconds away by dispatch's own word.
+                if (world.backup == null || !Js.Re(@"\b(unit 14|fourteen|backup)('s| is)\b.*\bminutes? out\b", "i").IsMatch(a.radio))
+                    Radio(world, a.radio);
+            }
             else if (a.send != null)
             {
                 var c = world.civilians.Find(x => x.id == a.send);

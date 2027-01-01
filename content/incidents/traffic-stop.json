@@ -13676,7 +13676,7 @@
                 "label": "How do you spell Cole?",
                 "say": "How do you spell Cole?",
                 "acting": "driver:caught",
-                "next": "name_5"
+                "next": "name_7"
               },
               {
                 "label": "You had to think about that",

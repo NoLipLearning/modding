@@ -341,7 +341,7 @@ namespace PaidLeave.Sim
         /// The takes on one recorded voice, as playback rates: 1 is as recorded, the others a little higher or
         /// lower. Small enough that nobody sounds sped up, far enough apart to tell two people apart.
         /// </summary>
-        public static readonly List<double> CAST_RATES = new List<double> { 1, 0.93, 1.07, 0.88, 1.12, 0.96, 1.04 };
+        public static readonly List<double> CAST_RATES = new List<double> { 1, 0.95, 1.05, 0.91, 1.09, 0.97, 1.03 };
 
         /// <summary>
         /// How fast this person's lines play, so they keep one voice all call and nobody else at the scene
@@ -434,14 +434,10 @@ namespace PaidLeave.Sim
                 SharedVoiceCast.SpeakerSlot(world.incident.id, e, world.driver?.personality?.id),
                 e.take ?? 1
             );
-            // Each person keeps their own take on their voice (the cast), and the main suspect's delivery
-            // follows their state: quicker when panicking, slower when drunk.
-            var rate = CastRate(world, e);
-            if (e.type == "speak" && Js.Same(e.who, "driver") && !Js.Truthy(e.si))
-                rate *= DialogueDelivery.DeliveryRate(world);
-            // Everyone at the scene says a shout like a shout and a stumble like a stumble.
-            if (lane == "talk") rate *= DialogueDelivery.Inflection(e.text);
-            rate = Js.Round(rate * 100) / 100;
+            // Each person keeps their own take on their voice (the cast), the same for every line they say. Playing a recording
+            // faster also makes it higher, so a speed that followed the mood or the punctuation gave one person a new voice
+            // with every line, like a machine. The mood is in how the line was recorded.
+            var rate = Js.Round(CastRate(world, e) * 100) / 100;
             if (rate != 1)
             {
                 e.rate = rate;

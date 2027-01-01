@@ -530,7 +530,7 @@ namespace PaidLeave.Sim
                         o2.Assign(Whose(reach));
                         o2.target = "hand";
                         o2.color = YELLOW;
-                        if (exit != null) {
+                        if (exit != null && reached.how == "car") {
                             o2.label = "DRIVER REACHES INTO VEHICLE";
                             o2.text = S(
                                 reach,
@@ -591,7 +591,7 @@ namespace PaidLeave.Sim
                         o3.dur = 2.2;
                         o3.target = "hand";
                         o3.color = YELLOW;
-                        o3.label = exit != null ? $"{Who} reaches into vehicle" : $"{Who} reaches";
+                        o3.label = exit != null && reached.how == "car" ? $"{Who} reaches into vehicle" : $"{Who} reaches";
                     })
                 );
             }

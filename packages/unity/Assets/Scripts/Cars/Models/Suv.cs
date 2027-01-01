@@ -32,7 +32,7 @@ namespace PaidLeave.Models
         }
 
         /// The back wheels' arches, and how far forward and back the cabin is hollow.
-        static readonly (double z, double r) ARCH = (-1.45, 0.43);
+        static readonly (double z, double r) ARCH = (-1.45, 0.39);
         static readonly (double front, double back) HOLLOW = (0.88, -1.58);
         const double BOTTOM = 0.36;
 
@@ -46,8 +46,8 @@ namespace PaidLeave.Models
             s.LineTo(0.03, FOOTWELL.under);
             s.LineTo(0.94, FOOTWELL.under);
             s.LineTo(0.97, bot);
-            s.LineTo(1.45 - 0.43, bot);
-            s.Arc(1.45, bot, 0.43, Math.PI, 0, true);
+            s.LineTo(1.45 - 0.39, bot);
+            s.Arc(1.45, bot, 0.39, Math.PI, 0, true);
             s.LineTo(2.26, bot);
             // Nose: a rolled bumper, an upright grille face, a crowned bonnet.
             s.CurveTo(2.4, 0.4, 2.4, 0.56);
@@ -159,7 +159,7 @@ namespace PaidLeave.Models
                 k.Box("amber", 0.12, 0.05, 0.05, s * 0.72, 0.69, -2.335, 0, s * 0.2);
                 k.Box("trim", 0.07, 0.1, 2.0, s * 0.9, 0.4, 0);
                 foreach (var wz in WHEELS)
-                    k.Put("trim", Solid.Torus(0.44, 0.04, 5, 14, Math.PI), Place.Y(Math.PI / 2, s * 0.89, 0.36, wz));
+                    k.Put("trim", Solid.Torus(0.4, 0.04, 5, 14, Math.PI), Place.Y(Math.PI / 2, s * 0.89, 0.36, wz));
             }
             k.Bumper(() => k.Box("trim", 1.5, 0.16, 0.08, 0, 0.45, -2.36));
             // Twin tailpipes, as far back as the patrol sedan's bumper guard.

@@ -283,6 +283,8 @@ namespace PaidLeave.Front
             {
                 if (e.Code != code || e.Repeat || e.CtrlKey || e.MetaKey || e.AltKey) return;
                 if (Mode != "review" || Doc.ById("review").Hidden) return;
+                // R and C reload and crouch in play: a press still meant for that does nothing here.
+                if (Clock.Now - readingAt < 1500) return;
                 if (e.Target?.Closest("input, textarea, select") != null) return;
                 e.PreventDefault();
                 then(e);

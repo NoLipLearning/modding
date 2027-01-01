@@ -20,7 +20,8 @@ namespace PaidLeave.People
         /// Once a picture, after posing, with the time of the game or of the recording.
         void Update(double t);
         /// Sits them low enough in a car that nothing on their head meets the roof.
-        void FitRoof(double t, bool inCar);
+        /// `seat` and `ahead` (the way the car points): their arms stay in the room that seat has. Without `seat` the arms are left alone.
+        void FitRoof(double t, bool inCar, SeatRoom.Seat? seat = null, double ahead = 0);
         /// A hit of strength `k` (1: a pistol round) along (`dx`, `dz`), `up` the body and to its `side`.
         void Jolt(double t, double k, double dx, double dz, double up = 1, double side = 0);
     }
