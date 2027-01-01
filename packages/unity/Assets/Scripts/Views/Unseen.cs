@@ -26,6 +26,9 @@ namespace PaidLeave.Views
             to.Set(x * k, y * k, z * k);
         }
 
+        /// How far (m) a place is from the lens, as far as is known yet.
+        public static double Away(double x, double y, double z) => Math.Sqrt((x - eye.x) * (x - eye.x) + (y - eye.y) * (y - eye.y) + (z - eye.z) * (z - eye.z));
+
         static bool Out(double x, double y, double z)
         {
             double dx = x - eye.x, dy = y - eye.y, dz = z - eye.z;

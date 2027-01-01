@@ -84,3 +84,4 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **The talk list** keeps off the readout on the taser.
 - **Title screen**: one card at a time. **Credits** name what this game is built with.
 - **The car's computer** stands above the "F8 Bug?" button, and the horde's line goes under a radio message instead of over it.
+- **The horde** offers no lines to say to the man of the bar fight, and the note of a town secret goes under the horde's own line.

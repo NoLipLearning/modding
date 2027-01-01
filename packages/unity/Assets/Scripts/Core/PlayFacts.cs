@@ -58,6 +58,8 @@ namespace PaidLeave.Core
         /// offered, as they read now.
         public static F.QuickFacts Quick(World w, IReadOnlyList<string> was = null)
         {
+            // In the horde nobody is there to talk to: the call's own man is out of sight.
+            if (w.horde != null) return new F.QuickFacts { Lines = Array.Empty<F.QuickLine>(), Also = Array.Empty<F.QuickLine>() };
             var lines = Menu.QuickLines(w);
             var fresh = Menu.FollowUps(w);
             F.QuickLine Line(string id) =>

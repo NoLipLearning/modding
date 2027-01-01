@@ -105,6 +105,12 @@ namespace PaidLeave.Front
             // Under a radio line, which has the top of the screen.
             var top = Draw.RadioStrip() is { } radio ? $"{Js.Str(Js.Round((radio.Bottom + 8) / Draw.H * PageWindow.Top.H))}px" : "18px";
             if (top != place) el.Style["top"] = place = top;
+            // The note of a town secret goes under it.
+            if (Doc.ById("secretToast") is { } note)
+            {
+                var r = el.GetBoundingClientRect();
+                note.Style["top"] = $"{Js.Str(Js.Round(r.Y + r.H + 10))}px";
+            }
             if (html == previous) return;
             el.InnerHTML = html;
             previous = html;

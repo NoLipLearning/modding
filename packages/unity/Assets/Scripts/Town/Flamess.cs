@@ -81,6 +81,19 @@ namespace PaidLeave.Town
                     mesh.instanceColor.needsUpdate = true;
                 } };
         }
+        /// Brightest in the middle, gone at the edge.
+        static Texture GlowFade()
+        {
+            const int n = 64;
+            var px = new byte[n * n * 4];
+            for (var i = 0; i < n * n; i++)
+            {
+                var k = Math.Max(0, 1 - 2 * Js.Hypot((i % n + 0.5) / n - 0.5, (i / n + 0.5) / n - 0.5));
+                px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = (byte)Math.Round(255 * k * k);
+                px[i * 4 + 3] = 255;
+            }
+            return new DataTexture(px, n, n) { minFilter = Three.Filter.Linear, magFilter = Three.Filter.Linear, needsUpdate = true };
+        }
         /// The flames of one fire on these seats.
         public static Fire Flames(string name, List<Seat> seats)
         {
@@ -93,7 +106,8 @@ namespace PaidLeave.Town
             sparkMat ??= new MeshBasicMaterial { color = 0xffb52e, toneMapped = false };
             var sparks = new InstancedMesh(new TetrahedronGeometry(0.035), sparkMat, cs != null ? 0 : SPARKS);
             sparks.frustumCulled = false;
-            glowMat ??= new ShaderMaterial { name = "fireGlow", transparent = true, depthWrite = false, blending = Blending.Additive };
+            glowMat ??= new MeshBasicMaterial { name = "fireGlow", color = new Color(1, 0.16, 0.012), map = GlowFade(), transparent = true, opacity = 0.7,
+                blending = Blending.Additive, depthWrite = false, toneMapped = false, fog = false };
             var glow = new Mesh(new PlaneGeometry(1, 1).RotateX(-Math.PI / 2), glowMat);
             glow.position.y = 0.02;
             group.Add(glow, body.mesh, sparks);

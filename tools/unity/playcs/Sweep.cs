@@ -215,6 +215,23 @@ static class Sweep
             k.Want(beam.visible == seen, $"a headlamp {high} m up {(seen ? "throws" : "throws no")} beam");
         }
 
+        // Things that were written but hung from nothing: the shadows under feet, the lamps, the clouds, a dye pack's smoke and a fire's glow.
+        var folk = k.App.Views.scene.children.FindAll(o => o.userData.ContainsKey("person"));
+        k.Want(folk.Count > 0 && folk.TrueForAll(o => o.userData.ContainsKey("feet") && o.userData.ContainsKey(PaidLeave.Items.Carried.LAMPS)), $"all {folk.Count} people have shadows under their feet, and lamps that turn");
+        foreach (var o in folk) o.UpdateWorldMatrix(true, true);
+        var spots = PaidLeave.People.Underfoot.Lay(k.App.Views.scene, folk[0].position, new PaidLeave.People.LaidPatch[PaidLeave.People.Underfoot.MOST]);
+        k.Want(spots > 0, $"{spots} soft shadows lie under them");
+        var day = PaidLeave.Town.Sky.BuildSky(PaidLeave.Town.Sky.DAY_SKY, new PaidLeave.Three.Vector3(1, 1, 1)).mesh;
+        day.onBeforeRender?.Invoke();
+        k.Want((double)((PaidLeave.Three.ShaderMaterial)day.material).uniforms["uTime"] > 0, "the clouds move");
+        var dye = PaidLeave.Town.DyeSmokes.CreateDyeSmoke();
+        dye.update(1);
+        k.Want(dye.points.visible && dye.points.children.Exists(o => ((PaidLeave.Three.Mesh)o).material is PaidLeave.Three.MeshBasicMaterial { opacity: > 0.1 }), "a dye pack's smoke is to be seen");
+        dye.update(null);
+        k.Want(!dye.points.visible, "and goes away");
+        var fire = PaidLeave.Town.Flamess.Flames("fire", new List<PaidLeave.Town.Seat> { new PaidLeave.Town.Seat { x = 0.3, h = 1 } });
+        k.Want(((PaidLeave.Three.Mesh)fire.group.children[0]).material is PaidLeave.Three.MeshBasicMaterial, "a fire throws its glow on the ground");
+
         // The first aid bag on a hill.
         var hill = k.App.Files.Book.LevelOf("hillside");
         PaidLeave.Town.Terrain.SetTerrain(hill);
@@ -497,7 +514,7 @@ static class Sweep
             app.Desk.Mode = "play"; app.Play.Input.Resume();
             k.Turn(8, null);
             k.Want(app.Play.Captions().All(c => c.who != "DISPATCH"), "the horde: the bar fight's radio call stays out of it");
-            k.Want(PlayFacts.Hints(app.Play.World).State == "gone", "the horde: nobody to pat down");
+            k.Want(PlayFacts.Hints(app.Play.World).State == "gone" && PlayFacts.Quick(app.Play.World).Lines.Length == 0, "the horde: nobody to pat down or talk to");
             End("the horde", 900);
             Leave();
 
