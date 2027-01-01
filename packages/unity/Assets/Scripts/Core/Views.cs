@@ -129,6 +129,8 @@ namespace PaidLeave.Core
         public IReadOnlyList<IPerson> extras => others;
         public IReadOnlyList<IPerson> civilians => bystanders;
         public IReadOnlyList<IPerson> teammates => mates;
+        /// The two medics, for the checks.
+        public IReadOnlyList<IPerson> Medics => medics;
 
         /// The cars' springs, for whoever connects the computers of a co-op call.
         public SprungCars Springs => springs;

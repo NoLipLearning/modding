@@ -44,25 +44,66 @@ namespace PaidLeave.Sim
         public static bool NobodyAt(World world, Vec3 p) =>
             world.officers.TrueForAll(o => o.away == true || o.down != null || SharedMath.Dist2d(o.pos, p) > APART);
 
+        /// <summary>
+        /// Where an officer at `from` is seen kneeling while they cuff this suspect. That is not where the rules have them:
+        /// the picture brings them right up to the one they cuff, to the side of somebody lying down (`Cuffing.cs`).
+        /// </summary>
+        public static Vec3 KneelsToCuff(World world, Driver d, Vec3 from)
+        {
+            var to = EmsCrew.Towards(d.pos, from);
+            if (d.state != "prone" && d.state != "down") return EmsCrew.Ahead(d.pos, to, KNEEL);
+            var head = HeadOf(world, d);
+            var side = head + (V8.Sin(to - head) >= 0 ? 1 : -1) * Math.PI / 2;
+            return EmsCrew.Ahead(EmsCrew.Ahead(d.pos, head, CUFF_AT), side, CUFF_BESIDE);
+        }
+
+        /// <summary>That far up from the hips, and out from the middle of them (m).</summary>
+        internal const double CUFF_AT = 0.5, CUFF_BESIDE = 0.45;
+
+        static double HeadOf(World world, Driver d) => EmsPatient.HeadDir(world, d == world.driver ? "driver" : $"extra{Js.Str(world.extras.IndexOf(d) + 1)}");
+
         /// <summary>Nobody is putting the cuffs on right there.</summary>
         internal static bool NobodyKneels(World world, Vec3 p) =>
-            world.officers.TrueForAll(o => o.cuffProg <= 0 || o.down != null || SharedMath.Dist2d(o.pos, p) > APART);
+            world.officers.TrueForAll(o =>
+            {
+                if (o.cuffProg <= 0 || o.down != null) return true;
+                var near = new List<Driver>(world.extras) { world.driver }.SortJs((a, b) => SharedMath.Dist2d(a.pos, o.pos) - SharedMath.Dist2d(b.pos, o.pos))[0];
+                var at = SharedMath.Dist2d(near.pos, o.pos) < 1.9 ? KneelsToCuff(world, near, o.pos) : o.pos;
+                return SharedMath.Dist2d(at, p) > BOTH_KNEEL;
+            });
+
+        /// <summary>Two people on their knees over the same one, bent down to them (m).</summary>
+        internal const double BOTH_KNEEL = 0.85;
 
         /// <summary>
-        /// Where an officer kneels to cuff somebody the medics are at, or are coming to: as near as he can get to where he
-        /// is without kneeling in one of them. Null: where he is will do.
+        /// Where an officer stands to cuff somebody the medics are at, or are coming to, so that he kneels in none of them: as
+        /// near to where he is as he can get. Null: where he is will do. Nowhere: he waits where he is until there is room.
         /// </summary>
-        public static Vec3 BesideMedics(World world, Officer o, Vec3 them)
+        public static Vec3 BesideMedics(World world, Officer o, Driver d)
         {
             var e = world.ems;
             if (e == null) return null;
-            var full = e.medics.FindAll(m => !m.gone && m.seat == null && m.down != true).ConvertAll(m => m.pos);
-            if (e.plan != null && SharedMath.Dist2d(e.plan.treat, them) < 2) full.Add(e.plan.treat);
-            bool Clear(Vec3 p) => full.TrueForAll(q => SharedMath.Dist2d(p, q) > APART + 0.1);
+            var crew = e.medics.FindAll(m => !m.gone && m.seat == null && m.down != true).ConvertAll(m => m.pos);
+            var full = new List<Vec3>(crew);
+            if (e.plan != null && SharedMath.Dist2d(e.plan.treat, d.pos) < 2) full.Add(e.plan.treat);
+            bool Clear(Vec3 p) => full.TrueForAll(q => SharedMath.Dist2d(p, q) > APART && SharedMath.Dist2d(KneelsToCuff(world, d, p), q) > BOTH_KNEEL);
             if (Clear(o.pos)) return null;
-            return Js.Range<Vec3>(12, (_, i) => EmsCrew.Ahead(them, i * Math.PI / 6, 1.15))
+            var head = HeadOf(world, d);
+            var spot = new List<double> { 1, -1 }.FlatMap(s => new List<double> { 0.5, 0.1, 0.8 }.ConvertAll(
+                    k => EmsCrew.Ahead(EmsCrew.Ahead(d.pos, head, k), head + s * Math.PI / 2, 1)))
                 .FindAll(p => Free(world, p) && Clear(p))
                 .SortJs((a, b) => SharedMath.Dist2d(a, o.pos) - SharedMath.Dist2d(b, o.pos)).At(0);
+            // Round whoever lies there, not over them.
+            if (spot != null) return RoundPeople(world, o.pos, new List<Vec3> { spot }).At(0) ?? spot;
+            return crew.Exists(q => SharedMath.Dist2d(q, d.pos) < 3) ? new Vec3(o.pos) : null;
+        }
+
+        /// <summary>Nothing between somebody working at `q` and the one who lies at `p`, such as a counter.</summary>
+        public static bool Reaches(World world, Vec3 p, Vec3 q)
+        {
+            var far = Math.Max(SharedMath.Dist2d(p, q), 0.01);
+            var k = Math.Min(1, 0.45 / far);
+            return Nav.Walkable(world.level, q, new Vec3 { x = p.x + (q.x - p.x) * k, y = 0, z = p.z + (q.z - p.z) * k });
         }
 
         /// <summary>Where an officer with nothing left to do there stands back to; null when no medic is at work with them.</summary>
@@ -82,7 +123,14 @@ namespace PaidLeave.Sim
                 kept.Add(g);
                 kept.Add(new Vec3 { x = (g.x + them.x) / 2, y = g.y, z = (g.z + them.z) / 2 });
             }
-            return Js.Range<Vec3>(16, (_, i) => EmsCrew.Ahead(them, i * Math.PI / 8, 2.8))
+            // And where the stretcher is going to stand, with whoever pushes it.
+            if (e.plan?.push != null && SharedMath.Dist2d(e.plan.push, them) < 5)
+            {
+                kept.Add(e.plan.push);
+                kept.Add(EmsCrew.Ahead(e.plan.push, e.plan.gurneyYaw, EmsCrew.GURNEY_REACH));
+            }
+            if (SharedMath.Dist2d(o.pos, them) > 2.3 && kept.TrueForAll(q => SharedMath.Dist2d(o.pos, q) > 1.1)) return new Vec3(o.pos);
+            return new List<double> { 2.8, 3.6 }.FlatMap(r => Js.Range<Vec3>(16, (_, i) => EmsCrew.Ahead(them, i * Math.PI / 8, r)))
                 .FindAll(p => Free(world, p) && Nav.Walkable(world.level, o.pos, p) && kept.TrueForAll(q => SharedMath.Dist2d(p, q) > 1.3) && Clear(p))
                 .SortJs((a, b) => SharedMath.Dist2d(a, o.pos) - SharedMath.Dist2d(b, o.pos)).At(0);
         }
@@ -106,19 +154,23 @@ namespace PaidLeave.Sim
                 new KneelBesideResult { at = EmsCrew.Ahead(p, head, -1.3), face = head },
             };
             var all = new List<KneelBesideResult>(sides) { Js.Spread(ends) }.FindAll(s => Free(world, s.at));
-            return (all.Find(s => NobodyAt(world, s.at)) ?? all.At(0)) ?? sides[0];
+            var near1 = all.FindAll(s => Reaches(world, p, s.at));
+            if (near1.Count > 0) all = near1;
+            return (all.Find(s => NobodyAt(world, s.at) && NobodyKneels(world, s.at)) ?? all.At(0)) ?? sides[0];
         }
 
         /// <summary>Above the head, or, with an officer there, at one shoulder.</summary>
         public static AtHeadResult AtHead(World world, Vec3 p, double head, Vec3 treat)
         {
             var above = new AtHeadResult { to = EmsCrew.Ahead(p, head, 1.38), face = head + Math.PI };
-            if (NobodyAt(world, above.to) && Free(world, above.to)) return above;
+            if (NobodyAt(world, above.to) && Free(world, above.to) && Reaches(world, p, above.to)) return above;
             Vec3 Side(double x) => EmsCrew.SideStep(EmsCrew.Ahead(p, head, 0.5), head, x);
             var spots = new List<Vec3> { Side(KNEEL), Side(-KNEEL) }.SortJs(
                 (a, b) => SharedMath.Dist2d(a, treat) - SharedMath.Dist2d(b, treat)
             );
-            var to = spots.Find(q => Free(world, q) && NobodyAt(world, q));
+            var to = spots.Find(q => Free(world, q) && NobodyAt(world, q) && Reaches(world, p, q));
+            // The other side of a counter is no place to work from: in beside the other medic, then.
+            if (to == null && !Reaches(world, p, above.to)) to = EmsCrew.Ahead(treat, head, -0.75);
             return to != null
                 ? new AtHeadResult {
                     to = to,

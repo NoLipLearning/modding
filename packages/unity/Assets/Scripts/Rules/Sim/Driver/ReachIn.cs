@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace PaidLeave.Sim
 {
@@ -64,14 +65,23 @@ namespace PaidLeave.Sim
             var stand = Points.PointAt(world, "driverStand");
             d.doorAngle = SharedMath.Damp(d.doorAngle, -1.05, 7, Types.DT);
             // On the wrong side of the open door: round its edge, not through it.
-            var round = PersonalSpace.RoundDoorEdge(world, d.pos, at);
-            if (round != null) return DriverActions.Chase(world, round, PACE);
+            var round = PersonalSpace.RoundDoorEdge(world, d.pos, at, true);
+            if (round != null)
+            {
+                d.path = new List<Vec3>();
+                return Step(d, round, PACE);
+            }
             if (SharedMath.Dist2d(d.pos, stand) > 0.3 && SharedMath.Dist2d(d.pos, at) > SharedMath.Dist2d(stand, at) + 0.05)
                 return DriverActions.Chase(world, stand, PACE);
             // The last step, in past the door.
-            var (dx, dz) = (at.x - d.pos.x, at.z - d.pos.z);
+            return Step(d, at, PACE * 0.6);
+        }
+
+        static double Step(Driver d, Vec3 to, double pace)
+        {
+            var (dx, dz) = (to.x - d.pos.x, to.z - d.pos.z);
             var far = Js.Or(V8.Hypot(dx, dz), 1);
-            var step = Math.Min(far, PACE * 0.6 * Types.DT);
+            var step = Math.Min(far, pace * Types.DT);
             d.pos = new Vec3 { x = d.pos.x + dx / far * step, y = d.pos.y, z = d.pos.z + dz / far * step };
             return V8.Atan2(dx, dz);
         }

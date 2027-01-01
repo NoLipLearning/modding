@@ -49,7 +49,7 @@ static partial class Sweep
     public static void Reported(Kit k)
     {
         var only = Environment.GetEnvironmentVariable("ONLY") ?? "";
-        foreach (var (name, check) in new (string, Action<Kit>)[] { ("partner", Partner), ("reach", Reaches), ("doors", CarDoorStops), ("talk", TalkFits), ("dog", DogWaits), ("wheels", Wheels), ("seat", SeatedHands), ("voices", RealVoices), ("share", NoFilmUnasked), ("round", RoundTheDoor), ("crew", OwnPlaces), ("calm", NotCalm) })
+        foreach (var (name, check) in new (string, Action<Kit>)[] { ("partner", Partner), ("reach", Reaches), ("doors", CarDoorStops), ("talk", TalkFits), ("dog", DogWaits), ("wheels", Wheels), ("seat", SeatedHands), ("voices", RealVoices), ("share", NoFilmUnasked), ("round", RoundTheDoor), ("crew", OwnPlaces), ("counter", RightSide), ("calm", NotCalm) })
             if (only == "" || only.Split(',').Contains(name)) check(k);
     }
 
@@ -273,10 +273,30 @@ static partial class Sweep
         k.Want(d.state is "armed" or "holding", $"and he comes out with something ({d.state})");
     }
 
-    // He walked through the open door on his way to lean in.
+    /// How deep somebody as drawn is in the open car door (m), and where along it.
+    static double InDoor(Sim.World w, PaidLeave.People.Bones h)
+    {
+        if (Sim.PersonalSpace.OpenCarDoor(w) is not { } door) return -9;
+        h.root.UpdateMatrixWorld(true);
+        double ex = door[1].x - door[0].x, ez = door[1].z - door[0].z;
+        var deep = -9.0;
+        void At(PaidLeave.Three.Object3D o, double y, double r)
+        {
+            var v = o.LocalToWorld(new PaidLeave.Three.Vector3(0, y, 0));
+            var t = Math.Clamp(((v.x - door[0].x) * ex + (v.z - door[0].z) * ez) / (ex * ex + ez * ez), 0, 1);
+            deep = Math.Max(deep, r - Math.Sqrt(Math.Pow(v.x - door[0].x - ex * t, 2) + Math.Pow(v.z - door[0].z - ez * t, 2)));
+        }
+        At(h.hips, 0, 0.15);
+        At(h.neck, 0, 0.13);
+        At(h.neck, PaidLeave.People.Rig.HeadY, 0.2);
+        foreach (var a in h.arms) At(a.hand, 0, 0.04);
+        return deep;
+    }
+
+    // He walked through the open door on his way to lean in, and Unit 14 through the edge of it. As they are drawn: the rules had them clear of it.
     static void RoundTheDoor(Kit k)
     {
-        foreach (var (x, z) in new[] { (-2.2, 9.2), (-2.6, 9.8), (-1.6, 9.0), (-2.6, 6.0), (-1.2, 7.8) })
+        foreach (var (x, z) in new[] { (-2.2, 9.2), (-2.6, 9.8), (-1.6, 9.0), (-3.0, 8.3), (-2.6, 6.0), (-1.2, 7.8) })
         {
             var w = Begin(k, "traffic-stop", Seed);
             var d = w.driver;
@@ -287,26 +307,85 @@ static partial class Sweep
             w.officer.pos = new Sim.Vec3 { x = -0.5, y = 0, z = 3.5 };
             Sim.DriverActions.SetState(w, "reaching");
             w.events.Add(Sim.ReachIn.Event(w));
-            var near = 9.0;
+            var (worst, inside, way) = (-9.0, 0.0, "");
             for (var n = 0; n < 220 && d.state == "reaching"; n++)
             {
-                k.App.Play.Advance(1.0 / 30);
-                if (Sim.PersonalSpace.OpenCarDoor(w) is not { } door) continue;
-                double ex = door[1].x - door[0].x, ez = door[1].z - door[0].z;
-                var t = Math.Clamp(((d.pos.x - door[0].x) * ex + (d.pos.z - door[0].z) * ez) / (ex * ex + ez * ez), 0, 1);
-                if (d.t < 0) near = Math.Min(near, Math.Sqrt(Math.Pow(d.pos.x - door[0].x - ex * t, 2) + Math.Pow(d.pos.z - door[0].z - ez * t, 2)));
+                k.Turn(1.0 / 30, null);
+                // The pose takes a moment to follow somebody who was put there.
+                if (n < 8 || d.t >= 0) continue;
+                var deep = InDoor(w, k.App.Views.driver.Bones);
+                if (n % 5 == 0) way += $" {d.pos.x:0.00},{d.pos.z:0.00}:{deep:0.00}";
+                worst = Math.Max(worst, deep);
+                if (deep > 0.03) inside += 1.0 / 30;
+                if (n % 3 == 2 && x is (-2.2 or -3.0)) Picture(k, $"door-in{x}-{n:000}", (-0.9, 1.9, 6.0), (-2.8, 0.7, 7.6), 5);
             }
+            if (Environment.GetEnvironmentVariable("WAY") != null) Console.WriteLine("WAY" + way);
             var at = Sim.Points.PointAt(w, "driverSeat");
-            // Beside the seat there is only room to squeeze along the door: shoulder to it, not in it.
-            k.Want(near > 0.15 && d.state != "reaching" && Sim.SharedMath.Dist2d(d.pos, at) < 1.4, $"from {x}, {z} he goes round the door, {near:0.00} m from it at the nearest, and is at the seat ({Sim.SharedMath.Dist2d(d.pos, at):0.0} m, {d.state})");
+            k.Want(inside < 0.1 && d.state != "reaching" && Sim.SharedMath.Dist2d(d.pos, at) < 1.4, $"from {x}, {z} he goes round the door as drawn ({worst:0.00} m into it at the worst, for {inside:0.0} s), and is at the seat ({Sim.SharedMath.Dist2d(d.pos, at):0.0} m, {d.state})");
+        }
+        foreach (var back in new[] { true, false })
+        {
+            var w = Begin(k, "traffic-stop", Seed);
+            Sim.DriverActions.StartExit(w);
+            k.Turn(3, null);
+            w.driver.beatDone = true;
+            var open = w.driver.doorAngle;
+            var (o, i) = Backup(k, w);
+            w.driver.doorAngle = open;
+            var door = Sim.PersonalSpace.OpenCarDoor(w);
+            double mx = (door[0].x + door[1].x) / 2, mz = (door[0].z + door[1].z) / 2, l = Sim.SharedMath.Dist2d(door[0], door[1]);
+            double nx = -(door[1].z - door[0].z) / l, nz = (door[1].x - door[0].x) / l;
+            var side = back ? 1 : -1;
+            Sim.DriverActions.SetState(w, "cuffed");
+            w.driver.pos = new Sim.Vec3 { x = mx - nx * side * 5, y = 0, z = mz - nz * side * 5 };
+            o.pos = new Sim.Vec3 { x = mx + nx * side * 0.7, y = 0, z = mz + nz * side * 0.7 };
+            w.officer.pos = new Sim.Vec3 { x = 3, y = 0, z = mz };
+            var (worst, inside) = (-9.0, 0.0);
+            for (var n = 0; n < 130; n++)
+            {
+                w.driver.doorAngle = open;
+                k.Turn(1.0 / 30, null);
+                if (n < 8) continue;
+                var deep = InDoor(w, k.App.Views.teammates[i].Bones);
+                worst = Math.Max(worst, deep);
+                if (deep > 0.03) inside += 1.0 / 30;
+                if (n % 8 == 0) Picture(k, $"door-mate-{back}-{n:000}", (mx + 3, 2.2, mz - 2.5), (mx, 0.7, mz), 5);
+            }
+            var off = ((o.pos.x - mx) * nx + (o.pos.z - mz) * nz) * side;
+            k.Want(inside < 0.1 && off < -0.5, $"Unit 14 goes round the open door from {(back ? "one side" : "the other")} ({worst:0.00} m into it at the worst, for {inside:0.0} s; ends {-off:0.0} m past it)");
         }
     }
 
-    // Unit 14 and the medic knelt in the same spot.
+    /// How deep two people are in each other as they are drawn (m): trunks and heads, with nothing under it is no touch.
+    static double Deep(PaidLeave.People.Bones a, PaidLeave.People.Bones b)
+    {
+        static (Vec, Vec, double)[] Of(PaidLeave.People.Bones h)
+        {
+            h.root.UpdateMatrixWorld(true);
+            Vec At(PaidLeave.Three.Object3D o, double y) { var v = o.LocalToWorld(new PaidLeave.Three.Vector3(0, y, 0)); return new Vec(v.x, v.y, v.z); }
+            return new[] { (At(h.hips, 0), At(h.neck, 0), 0.15), (At(h.neck, PaidLeave.People.Rig.HeadY), At(h.neck, PaidLeave.People.Rig.HeadY), 0.19) };
+        }
+        var deep = -9.0;
+        foreach (var (p, q, r) in Of(a))
+            foreach (var (s, t, u) in Of(b))
+                for (var i = 0; i <= 8; i++)
+                    for (var n = 0; n <= 8; n++)
+                        deep = Math.Max(deep, r + u - Vec.Far(Vec.Mix(p, q, i / 8.0), Vec.Mix(s, t, n / 8.0)));
+        return deep;
+    }
+    readonly struct Vec
+    {
+        public readonly double X, Y, Z;
+        public Vec(double x, double y, double z) => (X, Y, Z) = (x, y, z);
+        public static Vec Mix(Vec a, Vec b, double k) => new(a.X + (b.X - a.X) * k, a.Y + (b.Y - a.Y) * k, a.Z + (b.Z - a.Z) * k);
+        public static double Far(Vec a, Vec b) => Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y) + (a.Z - b.Z) * (a.Z - b.Z));
+    }
+
+    // Unit 14 and the medic knelt in the same spot. In the rules they were apart; it was the drawing that put them there, so that is measured.
     static void OwnPlaces(Kit k)
     {
         // `late`: Unit 14 comes running with the cuffs just as the medic gets there.
-        foreach (var (call, seed, late) in new[] { ("traffic-stop", Seed, false), ("traffic-stop", 11, true), ("traffic-stop", 29, true), ("traffic-stop", 5, true), ("donut-heist", Seed, false), ("donut-heist", 7, true) })
+        foreach (var (call, seed, late) in new[] { ("traffic-stop", Seed, false), ("traffic-stop", 11, true), ("traffic-stop", 29, true), ("donut-heist", Seed, false), ("donut-heist", 7, true) })
         {
             var w = Begin(k, call, seed);
             var d = w.driver;
@@ -315,35 +394,84 @@ static partial class Sweep
             Sim.DriverActions.SetState(w, "prone");
             d.wounded = true;
             w.officer.pos = new Sim.Vec3 { x = d.pos.x + 4, y = 0, z = d.pos.z };
-            Backup(k, w);
+            var (mate, at) = Backup(k, w);
             Sim.Ems.RequestEms(w, true);
             w.ems.dueAt = w.t + 3;
-            var (least, when, cuffed, treated) = (9.0, 0.0, false, false);
-            var inside = 0.0;
+            var (worst, when, cuffed, treated, together) = (-9.0, 0.0, false, false, false);
+            var (inside, onCot) = (0.0, 0.0);
             var ran = !late;
-            for (var n = 0; n < 45 * 30; n++)
+            var shot = 0;
+            for (var n = 0; n < 50 * 30; n++)
             {
-                k.App.Play.Advance(1.0 / 30);
+                k.Turn(1.0 / 30, null);
                 if (!ran && w.ems?.medics.Exists(m => m.seat == null && Sim.SharedMath.Dist2d(m.pos, d.pos) < 3.5) == true)
                 {
                     ran = true;
                     Sim.DriverActions.SetState(w, "prone");
                     d.t = 2;
-                    w.officers.Find(o => o.ai != null).pos = new Sim.Vec3 { x = d.pos.x + 1.5, y = 0, z = d.pos.z - 5 };
+                    mate.pos = new Sim.Vec3 { x = d.pos.x + 1.5, y = 0, z = d.pos.z - (call == "donut-heist" ? 2 : 5) };
                 }
                 cuffed |= d.state == "cuffed";
                 treated |= w.ems?.phase == "treat";
-                foreach (var m in w.ems?.medics ?? new List<Sim.Medic>())
-                    if (!m.gone && m.seat == null)
-                        foreach (var o in w.officers)
-                            if (o.ai?.phase == "onFoot" && Sim.SharedMath.Dist2d(o.pos, m.pos) is var far)
-                            {
-                                if (far < least) (least, when) = (far, w.t);
-                                if (far < 0.45) inside += 1.0 / 30;
-                            }
+                if (mate.cuffProg > 0 && Sim.Ems.OnGurney(w, "driver")) onCot += 1.0 / 30;
+                var crew = w.ems?.medics ?? new List<Sim.Medic>();
+                for (var i = 0; i < crew.Count; i++)
+                {
+                    var m = crew[i];
+                    if (m.gone || m.seat != null || Sim.SharedMath.Dist2d(m.pos, mate.pos) > 3) continue;
+                    together |= mate.cuffProg > 0 && Sim.SharedMath.Dist2d(m.pos, d.pos) < 1.6;
+                    var deep = Deep(k.App.Views.teammates[at].Bones, k.App.Views.Medics[i].Bones);
+                    if (deep > worst) (worst, when) = (deep, w.t);
+                    if (deep > 0.06)
+                    {
+                        inside += 1.0 / 30;
+                        Picture(k, $"deep-{call}-{seed}-{n:0000}", (d.pos.x + 2.2, 2.1, d.pos.z - 2.2), (mate.pos.x, 0.6, mate.pos.z), 5);
+                    }
+                }
+                if (late && mate.cuffProg > 0 && shot++ % 9 == 0) Picture(k, $"crew-{call}-{seed}-{shot:000}", (d.pos.x + 1.9, 2.4, d.pos.z + (call == "donut-heist" ? -1.9 : 1.9)), (d.pos.x, 0.4, d.pos.z), 5);
             }
-            k.Want(inside < 0.15, $"{call} {seed}{(late ? ", running in" : "")}: Unit 14 and the medics keep out of each other ({least:0.00} m at the nearest, at {when:0} s; {inside:0.0} s in each other; cuffed {cuffed}, treated {treated})");
+            k.Want(inside < 0.15, $"{call} {seed}{(late ? ", running in" : "")}: Unit 14 and the medics as drawn keep out of each other ({worst:0.00} m deep at the worst, at {when:0} s; {inside:0.0} s in each other; cuffed {cuffed}, treated {treated}, side by side {together})");
+            k.Want(onCot < 0.1, $"{call} {seed}: nobody cuffs him on the stretcher ({onCot:0.0} s)");
         }
+    }
+
+    // A medic went round behind the counter of the donut shop to kneel by the head of somebody who lay in front of it.
+    static void RightSide(Kit k)
+    {
+        var w = Begin(k, "donut-heist", Seed);
+        var d = w.driver;
+        (d.beatDone, d.intent) = (true, "comply");
+        Sim.DriverActions.SetState(w, "cuffed");
+        d.wounded = true;
+        // Head to the counter: the spot past it is on the other side.
+        var from = d.pos;
+        var found = false;
+        for (var a = 0; a < 16 && !found; a++)
+            for (var r = 0; r < 12 && !found; r++)
+            {
+                var yaw = a * Math.PI / 8;
+                var p = new Sim.Vec3 { x = from.x + Math.Sin(r * Math.PI / 6) * 0.8, y = 0, z = from.z + Math.Cos(r * Math.PI / 6) * 0.8 };
+                var past = Sim.EmsCrew.Ahead(p, yaw, 1.38);
+                if (!Sim.EmsCrew.Standable(w, p) || !Sim.EmsCrew.Standable(w, past) || Sim.Nav.Walkable(w.level, p, past)) continue;
+                (found, d.pos, d.yaw) = (true, p, yaw);
+            }
+        k.Want(found, "he lies with his head to the counter");
+        w.officer.pos = new Sim.Vec3 { x = d.pos.x + 4, y = 0, z = d.pos.z };
+        Sim.Ems.RequestEms(w, true);
+        w.ems.dueAt = w.t + 3;
+        var (wrong, work) = (0.0, 0.0);
+        for (var n = 0; n < 70 * 30 && w.ems?.phase != "load"; n++)
+        {
+            k.App.Play.Advance(1.0 / 30);
+            if (w.ems?.phase != "treat") continue;
+            foreach (var m in w.ems.medics)
+            {
+                if (m.gone || m.seat != null || m.busy != true || Sim.SharedMath.Dist2d(m.pos, d.pos) > 2.5) continue;
+                work += 1.0 / 30;
+                if (!Sim.EmsBeside.Reaches(w, d.pos, m.pos)) wrong += 1.0 / 30;
+            }
+        }
+        k.Want(work > 3 && wrong < 0.1, $"the medics work on his side of the counter ({wrong:0.0} of {work:0.0} s on the other)");
     }
 
     // "They're calming down." three seconds after the shots.

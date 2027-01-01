@@ -922,6 +922,8 @@ namespace PaidLeave.Sim
                         && Math.Abs(SharedMath.WrapAngle(m.yaw - faces[(int)i])) < 0.25
                     );
                     if (!set.TrueForAll(x => x)) return;
+                    // Cuffs going on right now: they wait for that, and do not lift him out of the officer's hands.
+                    if (t < 8 && world.officers.Exists(o => o.cuffProg > 0 && SharedMath.Dist2d(o.pos, p) < 1.9)) return;
                     PackUp(e, a);
                     var from = new Vec3(EmsPatient.PatientPos(world, e.patient));
                     // Off the ground and straightened out.

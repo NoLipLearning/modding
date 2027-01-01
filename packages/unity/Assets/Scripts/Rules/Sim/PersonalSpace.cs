@@ -414,23 +414,44 @@ namespace PaidLeave.Sim
             return new List<Vec3> { At(CAR_DOOR.x, CAR_DOOR.z), At(x1, z1) };
         }
 
-        /// <summary>Where to walk first to get from `from` to `to` without going through the open door; null when it is not in between.</summary>
-        internal static Vec3 RoundDoorEdge(World world, Vec3 from, Vec3 to)
+        /// <summary>How far somebody walking keeps the middle of them from the edge of that door (m): their arms swing.</summary>
+        internal const double ROUND_DOOR = 0.68;
+
+        /// <summary>
+        /// Where to walk first to get from `from` to `to` without going through the open door or brushing its edge; null when
+        /// the straight way is clear. `seat`: it is the seat they want, and they come to it from behind, not along the panel. Out from the panel first, then wide round the edge, then in on the other side.
+        /// </summary>
+        internal static Vec3 RoundDoorEdge(World world, Vec3 from, Vec3 to, bool seat = false)
         {
+            if (V8.Hypot(world.driver.pos.x - from.x, world.driver.pos.z - from.z) > 30) return null;
             var door = OpenCarDoor(world);
             if (door == null) return null;
             var (h, e) = (door[0], door[1]);
             var l = V8.Hypot(e.x - h.x, e.z - h.z);
             var (ex, ez) = ((e.x - h.x) / l, (e.z - h.z) / l);
-            double Along(Vec3 p) => (p.x - h.x) * ex + (p.z - h.z) * ez;
-            double Off(Vec3 p) => (p.x - h.x) * ez - (p.z - h.z) * ex;
-            var (a, b) = (Off(from), Off(to));
-            if (a * b >= 0) return null;
-            var through = Along(from) + (Along(to) - Along(from)) * a / (a - b);
-            if (through < -BODY || through > l + BODY + 0.1) return null;
-            // Just past the edge, a hair onto the far side, so that he does not stop level with it.
-            var (u, n) = (l + BODY + 0.3, b > 0 ? 0.1 : -0.1);
-            return new Vec3 { x = h.x + ex * u + ez * n, y = 0, z = h.z + ez * u - ex * n };
+            // From the edge: on along the door, and off it towards where they are going.
+            var side = (to.x - h.x) * ez - (to.z - h.z) * ex < 0 ? -1 : 1;
+            (double u, double n) In(Vec3 p) => ((p.x - e.x) * ex + (p.z - e.z) * ez, ((p.x - h.x) * ez - (p.z - h.z) * ex) * side);
+            var (a, b) = (In(from), In(to));
+            if (V8.Hypot(a.u, a.n) > 6 || b.u < -l - 1) return null;
+            Vec3 Out(double u, double n) => new Vec3 { x = e.x + ex * u + ez * n * side, y = from.y, z = e.z + ez * u - ex * n * side };
+            var (du, dn) = (b.u - a.u, b.n - a.n);
+            var k = Math.Max(0, Math.Min(1, -(a.u * du + a.n * dn) / Math.Max(1e-6, du * du + dn * dn)));
+            var miss = V8.Hypot(a.u + du * k, a.n + dn * k);
+            Vec3 by;
+            if (a.n < 0)
+            {
+                var through = a.u - du * a.n / Js.Or(dn, 1);
+                // Past the hinge is round the front of the car, and past the edge with room to spare is clear.
+                if (through < -l - BODY || through > 0 && miss > ROUND_DOOR - 0.12) return null;
+                by = a.u < 0.05 && a.n > -0.5 ? Out(0.15, -0.65) : Out(ROUND_DOOR + 0.12, 0.1);
+            }
+            // Somebody on the run leans, head first: two corners, not one sharp one.
+            else if (seat && a.u > -0.5) by = a.u > 0.15 ? Out(0.1, 0.85) : Out(-0.55, 0.8);
+            // Round already: not back over the edge on the way in.
+            else if (a.u > -0.05 && k < 1 && miss < Math.Min(ROUND_DOOR - 0.12, V8.Hypot(a.u, a.n) - 0.02)) by = a.u > 0.15 ? Out(0.1, 0.85) : Out(-0.15, 0.7);
+            else return null;
+            return Nav.Walkable(world.level, by, by) ? by : null;
         }
 
         /// <summary>
