@@ -37,6 +37,8 @@ namespace PaidLeave.CarPaint
         public Action<double> setWindow;
         /// Takes out the windows that are broken (one bit each, see `CarPanes.Pane`).
         public Action<int> setGlass;
+        /// The six corners of such a window in the world, whole and where it is now; null if the car has none there.
+        public Func<int, IReadOnlyList<Vector3>> pane;
         /// Patrol cars: the trunk lid (turns up about its hinge) and what's inside (spike strips first).
         public Group lid, inside;
         public List<Group> strips;

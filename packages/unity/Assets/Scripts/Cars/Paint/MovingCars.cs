@@ -56,6 +56,7 @@ namespace PaidLeave.CarPaint
             public bool flat;
             public List<Mesh> blinkers;
             public DashSlide dash;
+            public readonly SmashFx.Wreck wreck = new SmashFx.Wreck();
         }
 
         readonly Group root = new Group { name = "cars" };
@@ -72,6 +73,8 @@ namespace PaidLeave.CarPaint
         /// With `--crumple`: hoods, trunk lids, light bars and ladders that come off. Or null.
         LoosePanels panels;
         public LoosePanels Panels(Func<World> world) => panels = new LoosePanels(root, world) { bending = dents.Bending };
+        /// What flies, breaks and steams in a crash, with `Smash.On`.
+        public SmashFx smash;
 
         public MovingCars(Object3D parent, ICarSprings springs = null)
         {
@@ -187,6 +190,7 @@ namespace PaidLeave.CarPaint
             springs?.Marks((ax, az, bx, bz, dark, wide) => (dark < 0 ? ruts : skids).Lay(ax, az, bx, bz, dark, wide));
             for (var i = 0; i < many; i++) One(cars[i], live[i], i, t, eye, ph, on);
             panels?.Step(t);
+            smash?.Apply(t);
         }
 
         void One(FrameCars c, Live l, int i, double t, (double x, double z)? eye, double ph, bool on)
@@ -212,6 +216,7 @@ namespace PaidLeave.CarPaint
             l.ruts = ruts.Track(c, springs == null && mud, l.ruts);
             if (slides) smokes?.Invoke(c, t);
             if (mud) digs?.Invoke(c, t);
+            smash?.Before(c, l.view, l.wreck, l.at is { } o && Js.Hypot(o.x - c.pos.x, o.z - c.pos.z) < 4, t);
             var went = AxleTurn.Drove(l.at, (c.pos.x, c.pos.z), c.yaw);
             l.steer = AxleTurn.Steered(l.steer, went, c.yaw - (l.at?.yaw ?? c.yaw), engine ? 4.2 : 2.8);
             l.wheels.Roll(went, l.steer);
@@ -241,6 +246,7 @@ namespace PaidLeave.CarPaint
             springs?.Placed(i, g, sway);
             panels?.Placed(l.view, c, t);
             if (c.wreck != null) return;
+            smash?.After(c, l.view, l.wreck, t);
 
             var v = l.view;
             if (v.beacon != null) v.beacon.emissiveIntensity = 0.4 + 9 * Math.Pow(Math.Max(0, Math.Sin(t * 7)), 3);
@@ -248,7 +254,7 @@ namespace PaidLeave.CarPaint
             double Leaf(int n, double or) => c.leaves != null && n < c.leaves.Count ? c.leaves[n] : or;
             v.openBack?.Invoke(Leaf(0, c.rear ?? 0), Leaf(1, c.rear ?? 0));
             v.openCab?.Invoke(Leaf(2, 0), Leaf(3, 0));
-            v.setGlass?.Invoke((int)(c.glass ?? 0));
+            v.setGlass?.Invoke((int)(c.glass ?? 0) | l.wreck.broken);
             if (v.lid != null)
             {
                 // Up fast, a moment's hold, then down (TRUNK_OPEN_S seconds in all, as the rules have it).
@@ -284,6 +290,7 @@ namespace PaidLeave.CarPaint
             foreach (var l in live) Drop(l);
             live.Clear();
             springs?.Clear();
+            smash?.Clear();
             skids.Clear();
             ruts.Clear();
         }
