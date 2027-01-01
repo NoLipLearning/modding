@@ -92,3 +92,5 @@ Copied as they are, though they look like faults (for Eric to decide on later):
   opening and shutting with the elbow. Check: `dotnet run -c Release -- wrists` in `tools/unity/playcs`.
 - **Chairs, toilets and benches** have a seat and a back for whoever falls on them. They were one block as high as the back, so people thrown onto
   a row of chairs lay a metre up, on nothing. Unity's physics now has sofas in their real shape too (`SoftSeat` in `Rules/Sim/LimpCars.cs`).
+- **Harder car crashes, off until Eric has seen them** (`--crumple`, `Rules/Sim/Smash.cs`): a struck car is shoved and spun and takes along who
+  and what is in its way; metal folds, hoods, lids, light bars and ladders come off, with sparks, glass and steam. More in `docs/unity-port.md`, "Cars".
