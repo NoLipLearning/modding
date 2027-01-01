@@ -3,18 +3,38 @@ import { writeFileSync } from 'node:fs';
 import { POSES } from '@ci/sim';
 import * as THREE from 'three';
 import { expect, it, vi } from 'vitest';
-import { createHumanView, type HumanColors, type HumanView } from '../../../../packages/client/src/render/humanView';
+import {
+  createHumanView,
+  type HumanColors,
+  type HumanView,
+} from '../../../../packages/client/src/render/humanView';
 import { lookFrom } from '../../../../packages/client/src/render/faceRig';
 import type { LifeInput } from '../../../../packages/client/src/render/life';
 
 const BASE = { skin: 0xd9a27a, top: 0x335577, bottom: 0x22334a, hair: 0x2a1a10 };
 const PEOPLE: { look: HumanColors; hold?: string; wear?: string[] }[] = [
   { look: { ...BASE }, hold: 'cup' },
-  { look: { ...BASE, sex: 'f', hairdo: 'bun', outfit: 'apron', glasses: true }, hold: 'foodBag', wear: ['headphones'] },
-  { look: { ...BASE, build: 'heavy', hat: 'cap', outfit: 'robe', old: true }, hold: 'trafficCone', wear: ['backpack', 'headlamp'] },
+  {
+    look: { ...BASE, sex: 'f', hairdo: 'bun', outfit: 'apron', glasses: true },
+    hold: 'foodBag',
+    wear: ['headphones'],
+  },
+  {
+    look: { ...BASE, build: 'heavy', hat: 'cap', outfit: 'robe', old: true },
+    hold: 'trafficCone',
+    wear: ['backpack', 'headlamp'],
+  },
   { look: { ...BASE, vest: true, gloves: true, hat: 'fireHelmet', outfit: 'turnout' } },
-  { look: { ...BASE, sex: 'f', hairdo: 'long', build: 'slim', outfit: 'hoodie' }, hold: 'phoneEar', wear: ['sandalL', 'sandalR', 'waistGrip'] },
-  { look: { ...BASE, build: 'stocky', hat: 'beanie', hairdo: 'bald', glasses: true, outfit: 'tank' }, hold: 'foodBagArm', wear: ['neckBrace'] },
+  {
+    look: { ...BASE, sex: 'f', hairdo: 'long', build: 'slim', outfit: 'hoodie' },
+    hold: 'phoneEar',
+    wear: ['sandalL', 'sandalR', 'waistGrip'],
+  },
+  {
+    look: { ...BASE, build: 'stocky', hat: 'beanie', hairdo: 'bald', glasses: true, outfit: 'tank' },
+    hold: 'foodBagArm',
+    wear: ['neckBrace'],
+  },
 ];
 const PARTS = ['neck', 'spine', 'hips', 'shoulderL', 'elbowL', 'handR', 'hipL', 'kneeR'] as const;
 
@@ -46,7 +66,13 @@ it('writes down whole people', () => {
         h.root.updateMatrixWorld(true);
         h.setFace(face, 1, 0, undefined, { gaze: f.lookAt });
         h.update(t);
-        say({ op: 'frame', t, pose: n === 3 ? 'aim' : 'idle', p: [...(n === 3 ? (POSES.offAim ?? POSES.idle) : POSES.idle)], face: face ?? null });
+        say({
+          op: 'frame',
+          t,
+          pose: n === 3 ? 'aim' : 'idle',
+          p: [...(n === 3 ? (POSES.offAim ?? POSES.idle) : POSES.idle)],
+          face: face ?? null,
+        });
       }
     };
     /** Everything hanging on them, in the order it hangs there. */
@@ -65,7 +91,13 @@ it('writes down whole people', () => {
             mid[2]! += a.getZ(i) / a.count;
           }
           const paint = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.MeshToonMaterial;
-          all.push({ path, count: a.count, mid, at: [...m.matrixWorld.elements], color: paint.color?.getHex() ?? -1 });
+          all.push({
+            path,
+            count: a.count,
+            mid,
+            at: [...m.matrixWorld.elements],
+            color: paint.color?.getHex() ?? -1,
+          });
         }
         o.children.forEach((c, i) => walk(c, on, `${path}/${i}`));
       };
