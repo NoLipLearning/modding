@@ -115,6 +115,7 @@ static partial class Program
         var book = PaidLeave.Replay.CallBook.Read(All("levels"), All("incidents"), All("real"));
         if (args.Length > 0 && args[0] == "cuffs") return Cuffs(book, content, args.Length > 1 ? args[1] : null);
         if (args.Length > 0 && args[0] == "crowd") return Crowds(book, args.Length > 1 ? args[1] : null);
+        if (args.Length > 0 && args[0] == "march") return Marches(book, args.Length > 1 ? args[1] : null);
         var call = args.Length > 0 ? args[0] : "traffic-stop";
         var seconds = args.Length > 1 ? double.Parse(args[1]) : 20;
         bare = args.Contains("bare");

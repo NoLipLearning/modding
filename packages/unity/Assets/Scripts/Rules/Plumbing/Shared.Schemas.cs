@@ -50,6 +50,8 @@ namespace PaidLeave.Sim
             air = o.air;
             haze = o.haze;
             size = o.size;
+            sick = o.sick;
+            wet = o.wet;
             gaze = o.gaze;
             attends = o.attends;
             expression = o.expression;

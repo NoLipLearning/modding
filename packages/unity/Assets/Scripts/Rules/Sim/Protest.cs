@@ -13,7 +13,7 @@ namespace PaidLeave.Sim
         public string sign;
         /// <summary>march, guard, conga, riot, parade.</summary>
         public string role;
-        /// <summary>walk, charge, spent (ran past, puffing), fill (the pepper is working), fly, out (done for).</summary>
+        /// <summary>walk, charge, spent (ran past, puffing), fill (the pepper is working), fly, out (done for), then off home: leave, shed (getting out of the suit).</summary>
         public string act;
         /// <summary>Since when.</summary>
         public double at;
@@ -41,6 +41,20 @@ namespace PaidLeave.Sim
         public double bumped = -9;
         /// <summary>When they last spoke up.</summary>
         public double spoke = -9;
+        /// <summary>Which colour and wear of that animal (Items/Inflatable.cs `STATES`).</summary>
+        public int look;
+        /// <summary>Lunch: when it comes up (-1: it stays down), and how far it is down the inside of the window (0..1). `wet`: the same for pepper on the outside.</summary>
+        public double sickAt = -1;
+        public double sick;
+        public double wet;
+        /// <summary>Going home: waddle, shed or roll; where to, since when; and out of the suit already.</summary>
+        public string way;
+        public XZ exit;
+        public double left;
+        public double spin;
+        public bool bare;
+        /// <summary>Hurt for real (a round): they stay where they are.</summary>
+        public bool hurt;
     }
 
     public sealed partial class ProtestState : ICopy
@@ -56,6 +70,11 @@ namespace PaidLeave.Sim
         /// <summary>Said already: how the fan works.</summary>
         public bool told;
         public double chantAt;
+        /// <summary>How many of this wave are finished or going, and since when the rest have had enough (-1: not yet).</summary>
+        public double done;
+        public double broke = -1;
+        public double litter;
+        public double clearAt = -1;
     }
 
     public sealed partial class Civilian { public Suit suit; }
@@ -73,6 +92,8 @@ namespace PaidLeave.Sim
         public double? air;
         public double? haze;
         public double? size;
+        public double? sick;
+        public double? wet;
     }
 
     /// <summary>
@@ -85,10 +106,13 @@ namespace PaidLeave.Sim
         public const int POOL = 34;
         /// <summary>The crossing in front of the station.</summary>
         static readonly XZ CENTER = new XZ { x = 4, z = -80 };
-        const double FENCE = 22, REACH = 2.4, FRONT = 3.2, PUFF = 0.34, FLOAT = 2.6;
-        public static readonly string[] SUITS = { "duck", "pigeon", "lobster", "axolotl", "pickle", "cow", "donut", "cactus" };
+        const double FENCE = 22, REACH = 2.4, FRONT = 3.2, PUFF = 0.34, FLOAT = 2.6, OUT = 36;
+        public static readonly string[] SUITS = { "duck", "pigeon", "lobster", "axolotl", "pickle", "cow", "donut", "cactus", "frog" };
+        public const int LOOKS = 5;
+        /// <summary>The march is this many waves long. Then everybody has gone home.</summary>
+        public const int LAST = 5;
         /// <summary>In the order they go on.</summary>
-        public static readonly string[] GEAR = { "riotLegs", "riotArmor", "riotArms", "riotHelmet", "riotShield" };
+        public static readonly string[] GEAR = { "riotLegs", "riotArmor", "riotArms", "riotMask", "riotHelmet", "riotShield" };
         const int SIGNS = 12;
 
         static readonly string[] CHANTS = { "No bosses!", "No! Boss! Es!", "Whose street? Mill Street!", "We're not leaving! We can't sit down!", "What do we want? Air!", "Louder! I can't hear in this thing!" };
@@ -96,8 +120,15 @@ namespace PaidLeave.Sim
         static readonly string[] BLIND_LINES = { "I can't see! Who's got me?", "Which way's the road?", "It's all orange!", "Somebody wipe me!" };
         static readonly string[] IN_LINES = { "What was that? What'd you do?", "Hey. Hey! That's my fan!", "Oh no. Oh, it's in here.", "Get off my fan!" };
         static readonly string[] FILL_LINES = { "It's in the suit! It's in the suit!", "Zipper! Where's the zipper?", "I can taste it with my eyes!", "Get me out! Get me out of the @!", "Unplug me! Unplug me!" };
-        static readonly string[] WARN_LINES = { "Behind you! Your fan!", "Cover your butts!", "He's going for the fans!", "Don't turn around!" };
+        static readonly string[] WARN_LINES = { "Behind you! Your fan!", "Cover your butts!", "They're going for the fans!", "Don't turn around!" };
         static readonly string[] CHARGE_LINES = { "Bounce him!", "Get the cops!", "Excuse me! Coming through!", "I can't stop!" };
+
+        static readonly string[] SICK_LINES = { "I'm gonna be sick.", "Oh no. I had chili.", "Not in the suit. Not in the suit.", "It's on the window.", "It's in my shoes." };
+        static readonly string[] SAW_LINES = { "Did they just throw up in there?", "Oh, don't. I'll go too.", "I saw it slide.", "Don't look at it. Don't look at it." };
+        static readonly string[] BUMP_LINES = { "Sorry!", "Was that a car?", "Who's that?", "Is this still the march?" };
+        static readonly string[] LOST_LINES = { "Is that supposed to happen?", "Why's the @ flying?", "Wait, are we losing?", "Did anybody bring water?", "Does this thing have a zipper?" };
+        static readonly string[] PANIC_LINES = { "Everybody off the street!", "They're doing the fans!", "Go! Go! I can't bend my knees!", "My deposit!", "Where's the van? Who's got the van?" };
+        static readonly string[] HOME_LINES = { "I'm going home.", "I only came for the snacks.", "I've got work tomorrow.", "Nope. I'm done.", "My mom's parked on Fifth.", "I'm not getting that deposit back." };
 
         public static bool On(World world) => world.horde?.protest != null;
         /// <summary>A rioter who is hit is out of the round; somebody who falls over in a balloon gets up again.</summary>
@@ -178,7 +209,7 @@ namespace PaidLeave.Sim
             var f = Ahead(c);
             foreach (var o in world.civilians)
             {
-                if (o == c || o.suit == null || !Up(o) || o.suit.act == "fill") continue;
+                if (o == c || o.suit == null || !Up(o) || o.suit.act == "fill" || o.suit.act == "leave" || o.suit.act == "shed") continue;
                 double x = o.pos.x - c.pos.x, z = o.pos.z - c.pos.z, d = V8.Hypot(x, z);
                 if (d < 1.35 && -(x * f.x + z * f.z) > d * 0.8) return true;
             }
@@ -186,7 +217,7 @@ namespace PaidLeave.Sim
         }
 
         static bool Up(Civilian c) => c.state != "down" && c.state != "gone";
-        static bool Sprayable(Civilian c) => c.suit != null && c.state != "gone" && c.suit.act != "fill" && c.suit.act != "fly" && c.suit.act != "out";
+        static bool Sprayable(Civilian c) => c.suit != null && c.state != "gone" && c.suit.act != "fill" && c.suit.act != "fly" && c.suit.act != "out" && c.suit.act != "shed" && !c.suit.bare;
 
         /// <summary>One puff of the can. True: this mode dealt with it.</summary>
         public static bool Spray(World world, Vec3 eye, Vec3 fwd)
@@ -235,6 +266,7 @@ namespace PaidLeave.Sim
                 su.by = world.officers.IndexOf(o);
                 su.haze = Math.Max(su.haze, Math.Min(0.3, su.dose * 0.3));
                 Happens(world, who, "fan");
+                if (su.dose >= 0.5 && rng.Next() < 0.16) Queasy(world, who, rng.Range(0.3, 1.2));
                 if (su.dose >= 1 - 1e-9) Fill(world, who, rng);
                 else
                 {
@@ -252,6 +284,7 @@ namespace PaidLeave.Sim
                     // All over the window. It does not hurt, but it is all they see.
                     if (su.blind < world.t) Says(world, who, rng.Next() < 0.5 ? FRONT_LINES : BLIND_LINES, rng, 2);
                     su.blind = world.t + 4.5;
+                    su.wet = Math.Max(su.wet, 0.15);
                     if (su.act == "charge") (su.act, su.at) = ("spent", world.t);
                 }
                 else Says(world, who, FRONT_LINES, rng, 4);
@@ -265,6 +298,9 @@ namespace PaidLeave.Sim
             var s = c.suit;
             (s.act, s.at, s.dose) = ("fill", world.t, 1);
             s.behind = null;
+            Sign(world, c);
+            world.horde.protest.done++;
+            if (rng.Next() < 0.35) Queasy(world, c, rng.Range(0.9, 1.6));
             // The first one always flies: that is how you find out.
             var r = rng.Next();
             s.end = world.horde.downed == 0 || s.size > 1 || r < 0.5 ? "fly" : r < 0.75 ? "burst" : "sag";
@@ -275,7 +311,13 @@ namespace PaidLeave.Sim
             Happens(world, c, "fill");
             // Whoever sees it has learned something.
             foreach (var o in world.civilians)
-                if (o.suit != null && o != c && Up(o) && SharedMath.Dist2d(o.pos, c.pos) < 9) o.suit.wary = Math.Min(1, o.suit.wary + 0.12);
+                if (o.suit != null && !o.suit.bare && o != c && Up(o) && SharedMath.Dist2d(o.pos, c.pos) < 9)
+                {
+                    o.suit.wary = Math.Min(1, o.suit.wary + 0.12);
+                    if (rng.Next() < 0.07) Queasy(world, o, rng.Range(1, 4));
+                    // Not what they signed up for.
+                    else if (world.horde.wave > 1 && o.suit.act == "walk" && o.suit.size <= 1 && rng.Next() < 0.05) Leave(world, o, rng);
+                }
             var near = Nearest(world, c, 9, o => o.suit.act == "walk");
             if (near != null && world.horde.wave > 1) Says(world, near, WARN_LINES, rng, 6);
         }
@@ -330,9 +372,9 @@ namespace PaidLeave.Sim
             Apart(world, mine);
             if (world.t >= p.chantAt && mine.Count > 0)
             {
-                p.chantAt = world.t + rng.Range(3.5, 6.5);
+                p.chantAt = world.t + (Mood(h) == "panic" ? rng.Range(1.8, 3.2) : rng.Range(3.5, 6.5));
                 var loud = mine[(int)Math.Floor(rng.Next() * mine.Count)];
-                if (Up(loud) && loud.suit.act == "walk" && loud.suit.blind < world.t) Says(world, loud, CHANTS, rng, 8);
+                if (Up(loud) && loud.suit.act == "walk" && loud.suit.blind < world.t) Says(world, loud, Mood(h) == "march" ? CHANTS : Mood(h) == "lost" ? LOST_LINES : PANIC_LINES, rng, 8);
             }
             p.rng = rng.State();
         }
@@ -346,19 +388,45 @@ namespace PaidLeave.Sim
         {
             var h = world.horde;
             var p = h.protest;
-            var left = 0;
-            foreach (var c in world.civilians) if (c.suit != null && Up(c) || c.suit != null && c.state == "down" && c.suit.act != "out") left++;
-            if (p.phase == "march" && h.wave > 0 && h.toSpawn <= 0 && left == 0 && h.nextWaveAt < 0)
+            var (left, here) = (0, 0);
+            foreach (var c in world.civilians)
             {
-                h.nextWaveAt = world.t + 7;
-                world.events.Add(new SimEvent { t = world.t, type = "hordeWave", wave = h.wave, cleared = true });
+                if (c.suit == null || c.state == "gone" || c.suit.hurt) continue;
+                here++;
+                if (c.suit.act == "walk" || c.suit.act == "charge" || c.suit.act == "spent" || c.suit.act == "fill" || c.suit.act == "fly") left++;
+            }
+            if (p.phase == "march" && h.wave > 0 && h.toSpawn <= 0)
+            {
+                // Past this the rest of them have had enough, one after the other.
+                if (p.broke < 0 && p.done >= Size(h.wave) * (h.wave < 3 ? 0.8 : 0.6))
+                {
+                    p.broke = world.t;
+                    if (h.wave > 1) Radio(world, h.wave >= LAST ? "Dispatch: they're breaking up. Let them go." : "Dispatch: that one's had enough. Some of them are leaving.");
+                }
+                if (h.wave >= LAST)
+                {
+                    if (here > 0) p.clearAt = -1;
+                    else if (p.clearAt < 0) p.clearAt = world.t + 2.5;
+                    else if (world.t >= p.clearAt && !world.mission.ended)
+                    {
+                        world.events.Add(new SimEvent { t = world.t, type = "hordeWave", wave = h.wave, cleared = true });
+                        Radio(world, "Dispatch: street's clear. The rental place wants to know who's paying for the suits.");
+                        MissionRules.EndMission(world, 6, "hordeOver");
+                    }
+                }
+                else if (left == 0 && h.nextWaveAt < 0)
+                {
+                    h.nextWaveAt = world.t + 7;
+                    world.events.Add(new SimEvent { t = world.t, type = "hordeWave", wave = h.wave, cleared = true });
+                }
             }
             if (h.nextWaveAt >= 0 && world.t >= h.nextWaveAt)
             {
                 h.wave++;
                 h.nextWaveAt = -1;
                 h.toSpawn = Size(h.wave);
-                p.kind = h.wave == 1 ? "march" : h.wave == 2 ? "guards" : h.wave % 5 == 0 ? "parade" : p.order[(int)((h.wave - 3) % p.order.Count)];
+                (p.done, p.broke) = (0, -1);
+                p.kind = h.wave == 1 ? "march" : h.wave == 2 ? "guards" : h.wave >= LAST ? "parade" : p.order[(int)((h.wave - 3) % p.order.Count)];
                 foreach (var o in world.officers)
                 {
                     o.pepper = 60;
@@ -433,7 +501,7 @@ namespace PaidLeave.Sim
                 kind = SUITS[(int)Math.Floor(rng.Next() * SUITS.Length)], role = role, act = "walk", at = world.t, size = big ? 2 : 1,
                 sign = !big && role != "riot" && rng.Next() < 0.6 ? "placard" + Js.Str(Math.Floor(rng.Next() * SIGNS)) : null,
                 beat = rng.Range(0, 6.28), veer = rng.Next() < 0.5 ? -1 : 1, until = world.t,
-                wary = role == "march" ? 0 : Math.Min(0.9, 0.3 + h.wave * 0.06), behind = was?.id, bumped = world.t + rng.Range(0, 3) - 4,
+                look = (int)Math.Floor(rng.Next() * LOOKS), wary = role == "march" ? 0 : Math.Min(0.9, 0.3 + h.wave * 0.06), behind = was?.id, bumped = world.t + rng.Range(0, 3) - 4,
             };
             world.events.Add(new SimEvent { t = world.t, type = "hordeSpawn", id = c.id });
             if (big) Says(world, c, new[] { "MAKE WAY FOR THE @!" }, rng, 0);
@@ -475,8 +543,17 @@ namespace PaidLeave.Sim
                 s.air = Math.Max(0.08, s.air - Types.DT * 0.9);
                 s.haze = Math.Max(0, s.haze - Types.DT * 0.12);
                 if (c.state != "down") Drop(world, c, 0.5);
+                // Nobody stays for the speeches: out of it, and home.
+                if (!s.hurt && since > 4.5 + s.beat * 0.35)
+                {
+                    Bodies.ClearPerson(world, c.id);
+                    (c.state, c.t) = ("idle", 0);
+                    (s.way, s.left) = ("shed", world.t);
+                    (s.act, s.at) = ("shed", world.t);
+                }
                 return;
             }
+            Window(world, c, rng);
             if (s.act == "fly")
             {
                 Fly(world, c, since, rng);
@@ -490,7 +567,12 @@ namespace PaidLeave.Sim
             if (c.state == "down")
             {
                 // Shot: the air goes out of it, and it was never about that.
-                if (world.bodies?[c.id] != null && world.bodies[c.id].upAt == null) (s.act, s.at) = ("out", world.t);
+                if (world.bodies?[c.id] != null && world.bodies[c.id].upAt == null)
+                {
+                    if (s.act != "leave") world.horde.protest.done++;
+                    Sign(world, c);
+                    (s.act, s.at, s.hurt) = ("out", world.t, true);
+                }
                 return;
             }
             if (c.state != "idle") c.state = "idle";
@@ -501,6 +583,22 @@ namespace PaidLeave.Sim
                 (s.to, s.until) = (null, world.t);
                 if (s.act == "charge") (s.act, s.at) = ("spent", world.t);
                 Mobs.Show(c, Arms(SkeletonRules.POSES["shoved"], -0.9, 1.1, -0.9, 1.1), c.yaw, 0, 12);
+                return;
+            }
+            if (s.act == "shed")
+            {
+                Shed(world, c, since, rng);
+                return;
+            }
+            if (s.act == "leave")
+            {
+                Home(world, c, rng);
+                return;
+            }
+            var broke = world.horde.protest.broke;
+            if (broke >= 0 && s.act == "walk" && world.t > broke + 0.6 && rng.Next() < Types.DT * (s.size > 1 ? 0.1 : 0.35))
+            {
+                Leave(world, c, rng);
                 return;
             }
             var o = Horde.NearestOfficer(world, c.pos);
@@ -572,6 +670,7 @@ namespace PaidLeave.Sim
             var was = new Vec3(c.pos);
             Go(world, c, vx, vz);
             var went = V8.Hypot(c.pos.x - was.x, c.pos.z - was.z) / Types.DT;
+            if (blind) Feel(world, c, V8.Hypot(vx, vz), went, rng);
             // `Show` has its own ease for the turn; this is how fast they can turn at all.
             var by = SharedMath.Clamp(SharedMath.WrapAngle(yaw - c.yaw), -turn * Types.DT, turn * Types.DT);
             Mobs.Show(c, Dance(world, c, blind, d), SharedMath.WrapAngle(c.yaw + by / (1 - V8.Exp(-6 * Types.DT))), went, 9);
@@ -617,7 +716,7 @@ namespace PaidLeave.Sim
             Player.Collide(c.pos, r, StopCar.GeometryNow(world).solids, world.level.bounds);
             VehicleRules.CollideCars(world, c.pos, r);
             double x = c.pos.x - CENTER.x, z = c.pos.z - CENTER.z, l = V8.Hypot(x, z);
-            if (l > FENCE) (c.pos.x, c.pos.z) = (CENTER.x + x / l * FENCE, CENTER.z + z / l * FENCE);
+            if (l > FENCE && c.suit.act != "leave") (c.pos.x, c.pos.z) = (CENTER.x + x / l * FENCE, CENTER.z + z / l * FENCE);
         }
 
         /// <summary>Balloons are wide: they squash up against each other, no closer. A line stays a line.</summary>
@@ -638,6 +737,175 @@ namespace PaidLeave.Sim
                 }
         }
 
+        // ---- Lunch ----
+
+        /// <summary>It is coming up. Once each.</summary>
+        static void Queasy(World world, Civilian c, double wait)
+        {
+            if (c.suit.sickAt < 0 && c.suit.sick <= 0 && !c.suit.bare) c.suit.sickAt = world.t + wait;
+        }
+
+        /// <summary>What is on the window: lunch on the inside, pepper on the outside. Both slide.</summary>
+        static void Window(World world, Civilian c, Rng rng)
+        {
+            var s = c.suit;
+            if (s.bare) return;
+            if (s.wet > 0) s.wet = s.blind < world.t && s.wet >= 1 ? 0 : Math.Min(1, s.wet + Types.DT * 0.25);
+            if (s.sick > 0) s.sick = Math.Min(1, s.sick + Types.DT * 0.14);
+            if (s.sickAt < 0 || world.t < s.sickAt || s.sick > 0 || s.act == "shed") return;
+            s.sickAt = -1;
+            s.sick = 0.05;
+            s.blind = Math.Max(s.blind, world.t + 7);
+            if (s.act == "charge") (s.act, s.at) = ("spent", world.t);
+            Happens(world, c, "sick");
+            Says(world, c, SICK_LINES, rng, 0);
+            // It goes round.
+            var told = false;
+            foreach (var o in world.civilians)
+            {
+                if (o == c || o.suit == null || o.suit.bare || !Up(o) || SharedMath.Dist2d(o.pos, c.pos) > 4) continue;
+                if (rng.Next() < 0.28) Queasy(world, o, rng.Range(0.8, 2.6));
+                else if (!told && o.suit.act == "walk")
+                {
+                    told = true;
+                    Says(world, o, SAW_LINES, rng, 3);
+                }
+            }
+        }
+
+        /// <summary>Walking about without seeing: into people, walls and cars.</summary>
+        static void Feel(World world, Civilian c, double want, double went, Rng rng)
+        {
+            var s = c.suit;
+            if (world.t < s.bumped + 1.1 || want < 0.5) return;
+            var f = Ahead(c);
+            var o = Nearest(world, c, 1.02, q => q.suit.act != "fill" && (q.pos.x - c.pos.x) * f.x + (q.pos.z - c.pos.z) * f.z > 0.2);
+            if (o == null && went > want * 0.45) return;
+            s.bumped = world.t;
+            (s.to, s.until) = (null, world.t);
+            Happens(world, c, "boing");
+            CarHit.Reel(world, c.id, new XZ { x = -f.x, z = -f.z }, 1.8);
+            if (o != null) CarHit.Reel(world, o.id, new XZ { x = f.x, z = f.z }, 2.4);
+            Says(world, c, BUMP_LINES, rng, 3);
+        }
+
+        // ---- Going home ----
+
+        static string Mood(HordeState h)
+        {
+            var gone = h.protest.done / Math.Max(1, Size(h.wave));
+            return h.protest.broke >= 0 ? "panic" : h.wave > 1 && gone > 0.25 || h.wave >= 4 ? "lost" : "march";
+        }
+
+        /// <summary>The sign stays behind.</summary>
+        static void Sign(World world, Civilian c)
+        {
+            if (c.suit.sign == null) return;
+            Litter(world, c, c.suit.sign, 0.5);
+            c.suit.sign = null;
+        }
+        static void Litter(World world, Civilian c, string item, double side)
+        {
+            double x = c.pos.x + V8.Cos(c.yaw) * side, z = c.pos.z - V8.Sin(c.yaw) * side;
+            var list = new List<Litter>(world.litter ?? new List<Litter>());
+            list.Add(new Litter { item = item, pos = new Vec3 { x = x, y = SharedTerrain.HeightAt(world.level, x, z), z = z }, ry = c.yaw + c.suit.beat });
+            world.litter = list;
+            world.horde.protest.litter++;
+        }
+
+        static void Leave(World world, Civilian c, Rng rng)
+        {
+            var s = c.suit;
+            var r = rng.Next();
+            world.horde.protest.done++;
+            s.way = s.size > 1 || r < 0.4 ? "waddle" : r < 0.72 ? "shed" : "roll";
+            (s.behind, s.left) = (null, world.t);
+            Sign(world, c);
+            Says(world, c, HOME_LINES, rng, 1);
+            Happens(world, c, s.way);
+            (s.act, s.at) = (s.way == "shed" ? "shed" : "leave", world.t);
+        }
+
+        /// <summary>Out of it on the spot: down with the air, arms, one leg, and the suit stays where it is.</summary>
+        static void Shed(World world, Civilian c, double since, Rng rng)
+        {
+            var s = c.suit;
+            const double TAKES = 2.2;
+            s.air = Math.Max(0.06, s.air - Types.DT * 0.8);
+            s.haze = Math.Max(0, s.haze - Types.DT * 0.6);
+            var t = world.t * 11 + s.beat;
+            var p = Arms(SkeletonRules.POSES["idle"], -0.6 + V8.Sin(t) * 0.7, 1.25, -0.6 - V8.Sin(t) * 0.7, 1.25, -1.1);
+            p[2] = 0.35 + V8.Sin(t * 0.5) * 0.3;
+            p[3] = V8.Sin(t * 0.7) * 0.4;
+            Mobs.Show(c, p, c.yaw, 0, 10);
+            if (since < TAKES) return;
+            Litter(world, c, Worn(s).Substring(5).Insert(0, "limp:"), 0);
+            Happens(world, c, "shed");
+            (s.bare, s.act, s.at, s.sick, s.wet, s.haze, s.blind) = (true, "leave", world.t, 0, 0, 0, -1);
+            s.left = world.t;
+            Says(world, c, HOME_LINES, rng, 4);
+        }
+
+        /// <summary>Off down the road, as fast as that goes.</summary>
+        static void Home(World world, Civilian c, Rng rng)
+        {
+            var s = c.suit;
+            if (s.exit == null)
+            {
+                var far = double.PositiveInfinity;
+                foreach (var w in WAYS)
+                {
+                    var l = V8.Hypot(w.x - c.pos.x, w.z - c.pos.z);
+                    // Not past the officer who has the can.
+                    var o = Horde.NearestOfficer(world, c.pos);
+                    if ((w.x - c.pos.x) * (o.pos.x - c.pos.x) + (w.z - c.pos.z) * (o.pos.z - c.pos.z) > 0) l += 8;
+                    if (l < far) (far, s.exit) = (l, new XZ { x = w.x, z = w.z });
+                }
+                c.path = Nav.FindPath(world.level, c.pos, new Vec3 { x = s.exit.x, y = 0, z = s.exit.z }) ?? new List<Vec3>();
+            }
+            while (c.path.Count > 1 && SharedMath.Dist2d(c.path[0], c.pos) < 0.8) c.path.RemoveAt(0);
+            // At the crossing's edge they go straight on, out of sight.
+            var at = c.path.Count > 0 ? new XZ { x = c.path[0].x, z = c.path[0].z } : s.exit;
+            double ex = s.exit.x - CENTER.x, ez = s.exit.z - CENTER.z;
+            if (V8.Hypot(s.exit.x - c.pos.x, s.exit.z - c.pos.z) < 1.5) (c.path, s.to) = (new List<Vec3>(), new XZ { x = s.exit.x + ex, z = s.exit.z + ez });
+            if (s.to != null && c.path.Count == 0) at = s.to;
+            if (V8.Hypot(c.pos.x - CENTER.x, c.pos.z - CENTER.z) > OUT || world.t > s.left + 28)
+            {
+                Horde.ClearBody(world, c);
+                return;
+            }
+            double x = at.x - c.pos.x, z = at.z - c.pos.z, d = Math.Max(0.05, V8.Hypot(x, z));
+            var blind = s.blind > world.t;
+            var v = s.bare ? 4.4 : s.way == "roll" ? 2.9 : blind ? 1.2 : s.size > 1 ? 1.4 : 1.9;
+            var was = new Vec3(c.pos);
+            Go(world, c, x / d * v, z / d * v);
+            var went = V8.Hypot(c.pos.x - was.x, c.pos.z - was.z) / Types.DT;
+            var yaw = V8.Atan2(x, z);
+            if (s.way == "roll" && !s.bare)
+            {
+                // Chin on the knees and let the suit do the rest. Round and round: the angle only ever grows, so no picture goes backwards.
+                s.spin += went * Types.DT / 0.55;
+                var ball = Arms(SkeletonRules.POSES["idle"], -1.1, 1.1, -1.1, 1.1, -0.9);
+                (ball[0], ball[1], ball[2], ball[12], ball[13], ball[14], ball[15]) = (0.62, s.spin, 0.5, -1.2, 1.4, -1.2, 1.4);
+                var ease = 1 - V8.Exp(-9 * Types.DT);
+                for (var i = 0; i < ball.Count; i++) c.blend[i] = i == 1 ? ball[i] : c.blend[i] + (ball[i] - c.blend[i]) * ease;
+                c.pose = c.blend.Slice();
+                c.stride = null;
+                c.yaw = SharedMath.WrapAngle(c.yaw + SharedMath.Clamp(SharedMath.WrapAngle(yaw - c.yaw), -4 * Types.DT, 4 * Types.DT));
+                return;
+            }
+            if (s.bare) Mobs.Show(c, SkeletonRules.POSES["run"], yaw, went, 10);
+            else
+            {
+                var p = Dance(world, c, blind, 99);
+                // Side to side like a penguin, and a look back now and then.
+                p[3] += V8.Sin(world.t * 9 + s.beat) * 0.35;
+                p[5] = V8.Sin(world.t * 1.3 + s.beat) > 0.6 ? 0.9 : 0;
+                Mobs.Show(c, p, yaw, went, 9);
+            }
+            if (blind) Feel(world, c, v, went, rng);
+        }
+
         // ---- How they stand: arms well out, or they would be inside the balloon ----
 
         static List<double> Arms(List<double> from, double lx, double lz, double rx, double rz, double el = -0.5)
@@ -652,6 +920,13 @@ namespace PaidLeave.Sim
             var s = c.suit;
             var t = world.t * 6 + s.beat;
             var idle = SkeletonRules.POSES["idle"];
+            // Bent over, both hands on a window they cannot wipe.
+            if (s.sick > 0 && s.sick < 0.35)
+            {
+                var ill = Arms(idle, -1.5, 0.85, -1.5, 0.85, -1.1);
+                ill[2] = 0.5 + V8.Sin(world.t * 15) * 0.1;
+                return ill;
+            }
             // Arms out in front, feeling for the world.
             if (blind) return Arms(idle, -1.3 + V8.Sin(t) * 0.2, 0.85, -1.3 - V8.Sin(t) * 0.2, 0.85, -0.2);
             List<double> p;
@@ -826,7 +1101,7 @@ namespace PaidLeave.Sim
                     c.suit.bumped = world.t;
                     OfficerDown.OfficerFalls(world, world.officers[(int)p.i], c.pos, 1.6);
                 }
-                else if (p.kind == "civ" && world.civilians[(int)p.i].suit is { } s && s.act != "fill") HandsOn.KnockOver(world, p, dir, Math.Min(3.4, v * 0.5));
+                else if (p.kind == "civ" && world.civilians[(int)p.i].suit is { } s && s.act != "fill" && s.act != "shed") HandsOn.KnockOver(world, p, dir, Math.Min(3.4, v * 0.5));
                 Happens(world, c, "boing");
             }
         }
@@ -858,18 +1133,24 @@ namespace PaidLeave.Sim
 
         // ---- What the picture needs ----
 
+        static string Name(string kind, int look) => "suit:" + kind + (look == 0 ? "" : ":" + look);
+        static string Worn(Suit s) => Name(s.kind, s.look);
         static readonly Table<List<string>> WORN = Worn();
         static Table<List<string>> Worn()
         {
             var t = new Table<List<string>>();
-            foreach (var k in SUITS) t[k] = new List<string> { "suit:" + k };
+            foreach (var k in SUITS)
+                for (var i = 0; i < LOOKS; i++) t[k + i] = new List<string> { Name(k, i) };
             return t;
         }
         public static void Frame(Civilian c, FrameCivilians f)
         {
             var s = c.suit;
             if (s == null || c.state == "gone") return;
-            f.wear = WORN[s.kind];
+            if (s.bare) return;
+            f.wear = WORN[s.kind + s.look];
+            if (s.sick > 0) f.sick = Js.Round(s.sick * 50) / 50;
+            if (s.wet > 0) f.wet = Js.Round(s.wet * 50) / 50;
             f.hold = Up(c) && s.act != "fill" ? s.sign : null;
             f.air = Js.Round(s.air * 50) / 50;
             f.haze = Js.Round(s.haze * 50) / 50;
