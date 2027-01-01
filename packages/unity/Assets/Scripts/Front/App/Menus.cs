@@ -159,6 +159,7 @@ namespace PaidLeave.Front
             BindStarts();
             menu = MenuUi.Bind(Settings, all.Calls, new MenuUi.Hooks
             {
+                OnceOver = true,
                 OnChange = () =>
                 {
                     SettingsChanged();

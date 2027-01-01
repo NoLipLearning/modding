@@ -178,11 +178,34 @@ namespace PaidLeave
             var args = Environment.GetCommandLineArgs();
             var at = Array.IndexOf(args, "--to");
             var to = Path.Combine(at < 0 ? "../../../builds" : args[at + 1], file);
-            var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, target = target, locationPathName = to });
+            // --native: the C# made into machine code ahead of time (IL2CPP), to time beside the usual one. Only for `--csharp`: the script engine makes code while it runs.
+            var native = Array.IndexOf(args, "--native") >= 0;
+            var all = UnityEditor.Build.NamedBuildTarget.Standalone;
+            var (backend, strip) = (PlayerSettings.GetScriptingBackend(all), PlayerSettings.GetManagedStrippingLevel(all));
+            BuildReport r;
+            try
+            {
+                if (native)
+                {
+                    PlayerSettings.SetScriptingBackend(all, ScriptingImplementation.IL2CPP);
+                    PlayerSettings.SetManagedStrippingLevel(all, ManagedStrippingLevel.Minimal);
+                }
+                r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, target = target, locationPathName = to });
+            }
+            finally
+            {
+                if (native)
+                {
+                    PlayerSettings.SetScriptingBackend(all, backend);
+                    PlayerSettings.SetManagedStrippingLevel(all, strip);
+                }
+            }
             if (r.summary.result != BuildResult.Succeeded) throw new Exception($"{target}: {r.summary.result}");
             var data = target == BuildTarget.StandaloneOSX ? to + "/Contents/Resources/Data" : Path.ChangeExtension(to, null) + "_Data";
             Directory.CreateDirectory(data);
             Copy(Path.GetFullPath("generated/streaming"), Path.GetFullPath(data) + "/StreamingAssets");
+            // What the graphics card can make ahead (Core/ReadyUnity.cs).
+            if (Directory.Exists("states")) Copy(Path.GetFullPath("states"), Path.GetFullPath(data) + "/StreamingAssets/states");
             Debug.Log($"BUILT {to} {r.summary.totalSize / 1048576} MB in {r.summary.totalTime.TotalSeconds:0} s");
         }
 

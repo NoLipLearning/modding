@@ -199,8 +199,31 @@ static class Sweep
     /// What the player sees, as words: for "did that do anything".
     static string Page(Kit k) => k.App.Desk.Mode + k.App.Desk.Now.World + k.App.Desk.Now.Shift + string.Join("|", Doc.QueryAll("*").Where(e => e.GetBoundingClientRect().W > 0).Select(e => e.Id + e.ClassName + string.Join(",", e.Attributes.Select(a => a.name + a.value)) + (e.Children.Any() ? "" : e.TextContent) + (e.Tag is "input" or "select" or "textarea" ? e.Value + e.Checked : ""))) + k.App.Play.Input.Paused + k.Browsed();
 
+    /// The graphics in the settings: every choice there is changes what is drawn, and Auto and High are as sharp as the window.
+    static void Graphics(Kit k)
+    {
+        var (preset, scale, shadows) = (Doc.ById("qualitySel"), Doc.ById("gfxScale"), Doc.ById("gfxShadows"));
+        void Pick(El e, string v) { e.Value = v; e.Tell("change"); Clock.Settle(); k.Turn(0.07, null); }
+        QualityPreset Now() => k.App.Graphics;
+        k.Want(scale.Options.Count == 4 && scale.Options.All(o => Js.ParseFloat(o.Value) <= 1), "no sharpness is offered that Unity does not draw");
+        foreach (var name in new[] { "high", "ultra", "auto" })
+        {
+            Pick(preset, name);
+            k.Want(Now().Part == 1 && Now().ShadowMap >= 2048 && scale.Value == "1", $"{name} is as sharp as the window ({Now().Key}, the list says {scale.Value})");
+        }
+        Pick(shadows, "1024");
+        k.Want(Now().Part == 1 && Now().ShadowMap == 1024, $"softer shadows alone leave the sharpness as it is ({Now().Key})");
+        foreach (var o in scale.Options.Select(o => o.Value).ToList())
+        {
+            Pick(scale, o);
+            k.Want(Js.Str(Now().Part) == o && scale.Value == o, $"sharpness {o} is drawn at {Now().Part}");
+        }
+        Pick(preset, "auto");
+    }
+
     public static void Buttons(Kit k)
     {
+        Graphics(k);
         var said = new HashSet<string>();
         var luck = new Random((int)Seed);
         var (tried, did, under) = (new SortedDictionary<string, int>(), new HashSet<string>(), new SortedDictionary<string, int>());

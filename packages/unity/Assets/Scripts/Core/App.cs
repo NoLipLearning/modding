@@ -419,8 +419,14 @@ namespace PaidLeave.Core
         }
 
         /// For a film or a check: this call by itself, with somebody who walks up to the driver and talks to them.
-        public void Alone(string call, double seed)
+        /// `quality`: with this graphics setting; null: as the settings say.
+        public void Alone(string call, double seed, string quality = null)
         {
+            if (quality != null)
+            {
+                deps.settings.Quality = quality;
+                SettingsChanged();
+            }
             Doc.ById("menu").Hidden = true;
             // Nobody presses the start button, and that is what wakes the sound.
             Sounds.MarkCall();
@@ -502,7 +508,7 @@ namespace PaidLeave.Core
             get
             {
                 var s = deps.settings;
-                return s.Quality == "custom" ? s.Custom : QualityPreset.Of(s.Quality == "auto" ? governor.Quality : s.Quality);
+                return s.Quality == "custom" ? s.Custom : s.Quality == "auto" ? QualityPreset.Auto(governor.Quality) : QualityPreset.Of(s.Quality);
             }
         }
         void Use(QualityPreset q)

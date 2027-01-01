@@ -14,7 +14,8 @@ namespace PaidLeave.Core
     /// microphone, the page with the mouse and keys, the saves and the lines to the server. Game.cs makes one and calls `Picture`.
     ///
     /// For a look without hands: `--csharp --film=<folder> [--call=traffic-stop] [--seed=12] [--seconds=30]` starts that call by itself,
-    /// walks up to the driver, talks, and quits.
+    /// walks up to the driver, talks, and quits. `--speed=<file>` in place of `--film` does the same in the window, as fast as it can, and
+    /// writes down how fast that was. `--quality=low|medium|high|ultra` picks the graphics; a speed test has High without it, as Auto would change on the way.
     public sealed class AppUnity : IDisposable
     {
         readonly Store store;
@@ -31,11 +32,18 @@ namespace PaidLeave.Core
         readonly LimpPhysics limp;
         readonly App app;
         readonly Film film;
+        readonly ReadyUnity states;
+        /// Nobody plays: a film or a speed test.
+        readonly bool alone;
+        readonly string speed;
+        readonly System.Collections.Generic.List<float> waits = new(), works = new();
+        double ready, first = -1;
+        int swept;
         readonly TalkUnity talk;
         RoomUnity room;
         ReportsUnity reports;
         double clock, until = -1;
-        int faults;
+        int faults, pictures;
         bool gone;
 
         /// Makes the game. Unity fills a class's fixed tables as soon as it meets a method that uses them, which is before that method's first
@@ -49,7 +57,7 @@ namespace PaidLeave.Core
                 Debug.LogException(e);
                 Debug.LogError("The game did not start.");
                 // Nobody is there to close a film.
-                if (Environment.GetCommandLineArgs().Any(a => a.StartsWith("--film="))) Application.Quit(1);
+                if (Environment.GetCommandLineArgs().Any(a => a.StartsWith("--film=") || a.StartsWith("--speed="))) Application.Quit(1);
                 return null;
             }
         }
@@ -64,7 +72,8 @@ namespace PaidLeave.Core
             eye = game.eye;
             var folder = Arg("--film");
             // A film starts from an empty save, reaches nobody and is not heard.
-            var alone = folder != null;
+            speed = folder == null ? Arg("--speed") : null;
+            alone = folder != null || speed != null;
             string Temp(string name) => Path.Combine(Application.temporaryCachePath, name);
 
             store = new Store(alone ? Temp("film " + Guid.NewGuid()) : Path.Combine(Application.persistentDataPath, "saves"));
@@ -73,13 +82,14 @@ namespace PaidLeave.Core
             stage = new Stage(null, game.paint) { moon = game.moon };
             page = new PageUnity(alone ? Temp("downloads") : null) { Now = () => clock };
             hud = new HudUnity();
+            states = new ReadyUnity(Arg("--trace-states"), args.Contains("--cold"));
             under = hud.UnderPage();
             page.Below = under.Below;
             flecks = new FlecksUnity(game.paint);
             water = new WaterUnity();
             effects = new EffectsLentUnity(flecks, water);
-            screen = new ScreenUnity(stage, eye) { Filming = alone };
-            sound = SoundUnity.On(eye.gameObject, alone);
+            screen = new ScreenUnity(stage, eye) { Filming = folder != null, AsSet = Arg("--quality") != null };
+            sound = SoundUnity.On(eye.gameObject, folder != null);
             if (alone) AudioListener.volume = 0;
             var tapes = Eye.Tapes = new Tapes(sound.Mixer, Temp("films"));
             // --old-bodies: falls as the rules' own physics has them.
@@ -104,13 +114,18 @@ namespace PaidLeave.Core
             });
             room.Room.Fps = () => app.Desk.Fps;
             Application.focusChanged += talk.Focus;
-            Debug.Log($"READY in {from.Elapsed.TotalSeconds:0.0} s, all in C#");
+            ready = from.Elapsed.TotalSeconds;
+            Debug.Log($"READY in {ready:0.0} s, all in C#");
 
             if (!alone) return;
-            film = game.gameObject.AddComponent<Film>();
-            film.Into(folder, eye, sound);
+            if (speed != null) (QualitySettings.vSyncCount, Application.targetFrameRate) = (0, -1);
+            else
+            {
+                film = game.gameObject.AddComponent<Film>();
+                film.Into(folder, eye, sound);
+            }
             var call = Arg("--call") ?? "traffic-stop";
-            app.Alone(call, int.TryParse(Arg("--seed"), out var s) ? s : 12);
+            app.Alone(call, int.TryParse(Arg("--seed"), out var s) ? s : 12, Arg("--quality") ?? (speed != null ? "high" : null));
             until = double.TryParse(Arg("--seconds"), out var n) ? n : 30;
         }
 
@@ -129,13 +144,15 @@ namespace PaidLeave.Core
         public void Picture(float dt)
         {
             if (gone) return;
+            if (first < 0) first = Time.realtimeSinceStartupAsDouble;
             clock += dt;
-            if (film == null) page.Input();
+            if (!alone) page.Input();
             else
             {
                 page.Fit();
                 Clock.Ring(clock * 1000);
             }
+            var from = System.Diagnostics.Stopwatch.GetTimestamp();
             try
             {
                 app.Frame(dt, clock * 1000);
@@ -146,21 +163,52 @@ namespace PaidLeave.Core
                 if (faults++ < 20) Debug.LogException(e);
             }
             effects.Draw(eye);
-            page.Show(film != null);
+            states.Turn();
+            page.Show(alone);
             if (!page.Open)
             {
                 under.Show();
-                hud.Show(film != null);
+                hud.Show(alone);
+            }
+            // The first pictures make the town and everybody in it.
+            if (speed != null && ++pictures > 60)
+            {
+                if (pictures == 61) swept = GC.CollectionCount(0);
+                waits.Add(Time.unscaledDeltaTime * 1000);
+                works.Add((System.Diagnostics.Stopwatch.GetTimestamp() - from) * 1000f / System.Diagnostics.Stopwatch.Frequency);
             }
             if (until >= 0 && clock > until)
             {
                 var w = app.Play.World;
                 Debug.Log($"played {w?.tick} ticks of {w?.incident.id}, {stage.drawn} things on screen, {faults} bad pictures, mode {app.Desk.Mode}");
                 Debug.Log($"SOUND speakers asked {sound.asked} times, loudest {sound.loudest:0.00}");
-                film.Stop();
+                if (film != null) film.Stop();
+                if (speed != null) File.WriteAllText(speed, Speed());
                 until = -1;
                 Application.Quit();
             }
+        }
+
+        /// What the speed test found, in thousandths of a second. "Our C#" is the game's own part of a picture, without Unity's and the graphics card's.
+        string Speed()
+        {
+            static string Of(System.Collections.Generic.List<float> all)
+            {
+                var s = all.OrderBy(x => x).ToArray();
+                float At(double part) => s[(int)((s.Length - 1) * part)];
+                return $"average {s.Average():0.00}, median {At(0.5):0.00}, slowest 1% from {At(0.99):0.00}, longest {s[^1]:0.0}, over 50: {s.Count(x => x > 50)}";
+            }
+#if ENABLE_IL2CPP
+            const string made = "native (IL2CPP)";
+#else
+            const string made = "Mono";
+#endif
+            if (waits.Count == 0) return "no pictures were timed: give it more --seconds\n";
+            return $"{made}, {SystemInfo.graphicsDeviceName}, {SystemInfo.graphicsDeviceType}, {Screen.width}x{Screen.height}, {app.Graphics.Key}\n"
+                + $"{waits.Count} pictures, {1000 / waits.Average():0} a second, {faults} bad\n"
+                + $"a whole picture: {Of(waits)}\nour C#: {Of(works)}\n"
+                + $"start: {ready:0.0} s to make the game, {first:0.0} s from the double click to the first picture\n"
+                + $"memory: C# {GC.GetTotalMemory(false) / 1048576} MB, Unity {UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576} MB, swept {GC.CollectionCount(0) - swept} times\n";
         }
 
         /// From `OnApplicationQuit`: the seat in a co-op game is kept, and the last numbers go out.
@@ -177,6 +225,7 @@ namespace PaidLeave.Core
             Quit();
             Application.focusChanged -= talk.Focus;
             Eye.Shut();
+            states.Dispose();
             reports.Dispose();
             talk.Dispose();
             limp?.Dispose();
