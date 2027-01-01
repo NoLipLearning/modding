@@ -113,19 +113,49 @@ static partial class Program
         Turn(10);
         Want(app.Play.World.t > 5, $"ten seconds of it: the call is at {app.Play.World.t:0.0} s");
         Told("the call");
-        Turn(900, () => app.Desk.Mode != "play");
+        // To its end, as fast as it goes.
+        void Finish(double seconds)
+        {
+            app.Play.TestInput = null;
+            app.Play.Autopilot = (shift, w) =>
+            {
+                // The bot never finds its way across town: it is put down where dispatch sends it.
+                var to = shift != null && shift.call == null ? shift.calls.Find(c => c.state == "enRoute") : null;
+                if (to == null) return bot(w, 0);
+                (w.officer.seated, w.officer.pos) = (null, new Sim.Vec3(to.at));
+                return Sim.WorldRules.EmptyInput(w);
+            };
+            for (var i = 0; i < seconds && app.Desk.Mode == "play"; i++) { app.Play.Advance(1); Turn(0.1); }
+            app.Play.Autopilot = null;
+        }
+        Finish(900);
         Want(app.Desk.Mode == "review", $"it ends in {app.Desk.Mode}");
         Told("to its end");
         Turn(1);
-        var video = Doc.Query("#review button") == null ? null : new[] { "watchBtn", "videoBtn", "reviewVideo" }.Select(Doc.ById).FirstOrDefault(e => e != null);
-        if (video != null)
+        void Press(string what)
         {
-            video.Click();
-            Turn(15);
-            Want(app.Desk.Mode == "video", "its incident video plays");
-            Told("the video");
+            var b = Doc.QueryAll("button").FirstOrDefault(e => e.GetBoundingClientRect().W > 0 && e.TextContent.Contains(what, StringComparison.OrdinalIgnoreCase));
+            Want(b != null, $"a button \"{what}\"{(b == null ? ", among " + string.Join(" | ", Doc.QueryAll("button").Where(e => e.GetBoundingClientRect().W > 0).Select(e => e.TextContent.Trim())) : "")}");
+            b?.Click();
         }
-        else Want(false, "a button for the video");
+        Press("watch");
+        Turn(20);
+        Want(app.Desk.Mode == "video", $"its incident video plays ({app.Desk.Mode})");
+        Told("the video");
+        app.Video.Videos.Exit();
+        Turn(0.5);
+        Press("menu");
+        Turn(1);
+        Want(app.Desk.Mode == "menu", "back at the title screen");
+        app.Desk.StartShift(Json.Object(("seed", 4), ("driverMode", "random"), ("twists", "random"), ("ragdoll", "floppy"), ("length", 600), ("early", true)));
+        app.Desk.Mode = "play";
+        app.Play.Input.Resume();
+        Turn(20);
+        Told("a shift");
+        Finish(2400);
+        Want(app.Desk.Mode == "review", $"it ends in {app.Desk.Mode}");
+        Turn(1);
+        Told("to its end");
         Want(faults == 0, $"{faults} faults in all");
         app.Closing();
         return faults;
