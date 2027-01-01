@@ -1,4 +1,4 @@
-// From packages/sim/src/shift.ts
+// From packages/sim/src/shift.ts, changed by hand since: converting it again would undo that (tools/unity/rules-check/README.md)
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;

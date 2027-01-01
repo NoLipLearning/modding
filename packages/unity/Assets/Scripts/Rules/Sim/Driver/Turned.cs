@@ -1,4 +1,4 @@
-// From packages/sim/src/driver/turned.ts
+// From packages/sim/src/driver/turned.ts, changed by hand since: converting it again would undo that (tools/unity/rules-check/README.md)
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
