@@ -168,6 +168,8 @@ namespace PaidLeave.Core
         void Set(int weapon, double aim, double recoil, double bobX, double bobY, bool flashlight, double reload, double dt, double tick);
         /// Where the view points, how fast you move, how close a wall is, and how near whatever the flashlight lands on. Before `Set`.
         void Moving(double yaw, double pitch, double speed, double wall, double beam, double fx);
+        /// What they have on, for riot gear seen from inside. Before `Set`.
+        void Wearing(List<string> worn);
         /// A fright (shot at, hit): the hands shake for a few seconds. 0 to 1.
         void Rattle(double amount);
         /// Skin and glove colours of the officer's hands.

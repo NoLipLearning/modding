@@ -55,6 +55,8 @@ namespace PaidLeave.Items
         static readonly (double, double, double)[] FRONT = { (0, -0.025, -0.13), (0, -0.03, -0.128), (0, -0.006, -0.018) };
         readonly Group guns = new Group(), swing = new Group();
         readonly Group[] models;
+        readonly Group can = WorldTools.BuildWorldSpray();
+        Group wand;
         readonly Dictionary<string, Group> variants = new Dictionary<string, Group>();
         string gun = "shotgun";
         double drawnAt = double.NegativeInfinity;
@@ -68,10 +70,13 @@ namespace PaidLeave.Items
         /// Which long gun is out ("beanbag", "shotgun", "rifle", "lmg"), or null.
         public string Long => Tool == 4 ? gun : null;
 
+        readonly Object3D hand;
         public MateTools(Object3D hand)
         {
-            models = new[] { BuildWorldPistol(), WorldTools.BuildWorldTaser(), WorldTools.BuildWorldSpray(), guns };
+            this.hand = hand;
+            models = new[] { BuildWorldPistol(), WorldTools.BuildWorldTaser(), new Group(), guns };
             // Rotate around the centre of each handle, never around the slide.
+            models[2].Add(can);
             for (var i = 0; i < models.Length; i++)
             {
                 models[i].position.Set(0, i == 2 ? 0.08 : 0.1, i == 2 ? -0.02 : -0.03);
@@ -80,6 +85,15 @@ namespace PaidLeave.Items
             hand.Add(swing);
             Show();
         }
+        /// The spray is a lance on a hose (riot gear) instead of a can.
+        public void Sprayer(bool on)
+        {
+            if (on == (wand?.visible == true)) return;
+            if (wand == null) models[2].Add(wand = RiotGear.Wand());
+            (wand.visible, can.visible) = (on, !on);
+        }
+        /// The lance, while it is in the hand.
+        public Group WandOut => Tool == 3 && wand?.visible == true && hand.visible ? wand : null;
         void Show() { for (var i = 0; i < models.Length; i++) models[i].visible = i == Tool - 1; }
 
         /// Shows the tool for this weapon number; `t` is the clock in seconds, `recoil` the officer's 0 to 1 kick.
@@ -117,6 +131,7 @@ namespace PaidLeave.Items
         public Vector3 Tip()
         {
             var i = Math.Max(0, Tool - 1);
+            if (i == 2 && wand?.visible == true) return wand.LocalToWorld(RiotGear.NOSE.Clone());
             var tip = LongGuns.TIP;
             var (x, y, z) = i < 3 ? FRONT[i] : (0, -0.01, gun == "rifle" ? tip.rifle : gun == "lmg" ? tip.lmg : gun == "beanbag" ? tip.beanbag : tip.shotgun);
             return models[i].LocalToWorld(new Vector3(x, y, z));

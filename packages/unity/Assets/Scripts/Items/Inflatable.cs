@@ -530,9 +530,9 @@ namespace PaidLeave.Items
         static Shell Foot(Cut c)
         {
             var s = new Shell { raw = true };
-            var ball = new SphereGeometry(1, 20, 14).Scale(0.19, 0.155, 0.325);
+            var ball = new SphereGeometry(1, 20, 14).Scale(0.2, 0.165, 0.345);
             var at = ball.attributes.position;
-            for (var i = 0; i < at.count; i++) at.array[i * 3 + 1] = Math.Max(-0.118f, at.array[i * 3 + 1]);
+            for (var i = 0; i < at.count; i++) at.array[i * 3 + 1] = Math.Max(-0.124f, at.array[i * 3 + 1]);
             s.Add(ball, 0xffffff, new Vector3(0, -0.2 - ANKLE, 0.07));
             for (var i = 0; i < s.at.Count; i++) { var ink = Ink(c.foot); (s.paint[i * 3], s.paint[i * 3 + 1], s.paint[i * 3 + 2]) = ((float)ink.r, (float)ink.g, (float)ink.b); }
             return s;

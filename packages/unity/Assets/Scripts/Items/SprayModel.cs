@@ -16,7 +16,25 @@ namespace PaidLeave.Items
 
         public readonly Group group = new Group();
         /// The nozzle, in the can's own space.
-        public readonly Vector3 muzzle;
+        public Vector3 muzzle { get; private set; }
+        readonly Vector3 canMuzzle;
+        /// The can, and the lance on a hose that riot gear has instead (made when it is first wanted).
+        readonly Group can = new Group();
+        Group wand;
+        public bool Wand { get; private set; }
+        public void Sprayer(bool on)
+        {
+            if (on == Wand) return;
+            Wand = on;
+            if (wand == null)
+            {
+                group.Add(wand = RiotGear.Wand());
+                wand.Add(RiotGear.OwnHose());
+                wand.Traverse(o => { o.frustumCulled = false; o.castShadow = false; });
+            }
+            (wand.visible, can.visible) = (on, !on);
+            muzzle = on ? RiotGear.NOSE : canMuzzle;
+        }
         readonly Group button, guard;
         readonly Vector3 bt;
         readonly Mesh[] pips = new Mesh[GAUGE_PIPS];
@@ -43,14 +61,15 @@ namespace PaidLeave.Items
             b.Box(0.036, 0.026, 0.04, M.black, 0, head.y, head.z, WeaponModels.GRIP.tilt, 0, 0, 0.005);
             var noz = gs(0, 0.072, -0.03);
             b.Box(0.012, 0.012, 0.022, M.dark, 0, noz.y, noz.z, WeaponModels.GRIP.tilt, 0, 0, 0.002);
-            b.Build(group);
+            b.Build(can);
+            group.Add(can);
             // The button, under the thumb: it sinks when pressed.
             button = new Group();
             bt = gs(0, 0.086, 0.004);
             new Bag().Box(0.02, 0.006, 0.02, M.orange, 0, 0, 0, 0, 0, 0, 0.002).Build(button);
             button.position.Copy(bt);
             button.rotation.x = WeaponModels.GRIP.tilt;
-            group.Add(button);
+            can.Add(button);
             // The flip-top guard: a hoop hinged at the back of the head, down over the button until the thumb flips it.
             guard = new Group();
             guard.position.Copy(gs(0, 0.084, 0.018));
@@ -64,7 +83,7 @@ namespace PaidLeave.Items
             hinge.rotation.x = WeaponModels.GRIP.tilt;
             guard.position.Set(0, 0, 0);
             hinge.Add(guard);
-            group.Add(hinge);
+            can.Add(hinge);
             // The gauge: a row of lights on the back of the head, facing the camera. Lit = a burst left.
             on = ToonUnique(new ToonOpts { color = 0x1c7a30, emissive = 0x2cff55, emissiveIntensity = 2.4, raw = true });
             off = ToonUnique(new ToonOpts { color = 0x1a1d1a, emissive = 0x000000, emissiveIntensity = 0, raw = true });
@@ -77,7 +96,7 @@ namespace PaidLeave.Items
                 pip.frustumCulled = false;
                 group.Add(pips[i] = pip);
             }
-            muzzle = V(0, gs(0, 0.072, 0).y, gs(0, 0.072, 0).z - 0.05);
+            muzzle = canMuzzle = V(0, gs(0, 0.072, 0).y, gs(0, 0.072, 0).z - 0.05);
         }
 
         /// The button went down: a burst, or an empty hiss.
