@@ -31,8 +31,8 @@ try {
     logLevel: 'error',
     outfile: `${out}/page.js`,
   });
-  // Nothing of the build is left behind here.
-  execFileSync(dotnet, ['build', here, '-c', 'Release', '-o', `${out}/bin`, `-p:BaseIntermediateOutputPath=${out}/obj/`, '-v', 'q', '--nologo', '-nodeReuse:false'], { stdio: 'inherit' }); // prettier-ignore
+  // The rules are a second project, so the half-built files stay in each project's own obj folder (git leaves it out).
+  execFileSync(dotnet, ['build', here, '-c', 'Release', '-o', `${out}/bin`, '-v', 'q', '--nologo', '-nodeReuse:false'], { stdio: 'inherit' }); // prettier-ignore
   status = spawnSync(dotnet, [`${out}/bin/faces.dll`, `${out}/page.js`, ...process.argv.slice(2)], { stdio: 'inherit' }).status ?? 1; // prettier-ignore
 } finally {
   rmSync(out, { recursive: true, force: true });
