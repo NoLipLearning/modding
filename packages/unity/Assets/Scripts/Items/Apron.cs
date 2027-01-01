@@ -36,7 +36,7 @@ namespace PaidLeave.Items
 
         /// Lays the apron over the legs: down from the waist, over a knee or a shin that is out in front of it, and
         /// straight down from there (they used to come through the cloth). Each half follows its own leg.
-        public static void DrapeFlap(Mesh flap, People.Leg[] legs)
+        public static void DrapeFlap(Mesh flap, People.Leg[] legs, double near = 0.002)
         {
             double top = FLAP.y + FLAP.@long / 2;
             // For each leg the corners the cloth goes over: how far out, how far down.
@@ -55,7 +55,7 @@ namespace PaidLeave.Items
                 return low > @out ? new[] { @out, down, low, top - spot.y } : new[] { @out, down, @out, down };
             });
             var was = flap.userData.TryGetValue("lay", out var old) ? (List<double>)old : null;
-            if (lay.Map((v, i) => Math.Abs(v - (was?[i] ?? 0)) < 0.002).Every(same => same))
+            if (lay.Map((v, i) => Math.Abs(v - (was?[i] ?? 0)) < near).Every(same => same))
                 return;
             flap.userData["lay"] = lay;
             var g = flap.geometry;
@@ -65,14 +65,15 @@ namespace PaidLeave.Items
                 double x = rest.GetX(i), y = rest.GetY(i);
                 double left = Smooth(x, -0.05, 0.05);
                 double dz = 0, down = 0;
-                foreach (var (leg, share) in new (double, double)[] { (0, left), (4, 1 - left) })
+                for (var half = 0; half < 2; half++)
                 {
+                    var (leg, share) = half == 0 ? (0, left) : (4, 1 - left);
                     // This much cloth hangs between the waist and here: it is used up from corner to corner.
                     double cloth = FLAP.@long / 2 - y;
                     double z = 0, d = 0;
-                    foreach (var c in new[] { leg, leg + 2 })
+                    for (var c = leg; c <= leg + 2; c += 2)
                     {
-                        double sz = lay[(int)(c)] - z, sd = lay[(int)(c + 1)] - d;
+                        double sz = lay[c] - z, sd = lay[c + 1] - d;
                         double far = Js.Hypot(sz, sd);
                         if (far < 1e-3)
                             continue;

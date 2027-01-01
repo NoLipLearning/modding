@@ -29,7 +29,7 @@ namespace PaidLeave.Items
 
         /// Things in a hand, standing on their base at the origin.
         /// (Its papers lie in the hand another way than the desk's.)
-        public static readonly Table<Func<Group>> HOLDS = new Table<Func<Group>>().Merge(Paperwork.PAPERWORK).Merge(new Table<Func<Group>>
+        public static readonly Table<Func<Group>> HOLDS = new Table<Func<Group>>().Merge(Paperwork.PAPERWORK).Merge(Placards.PLACARDS).Merge(new Table<Func<Group>>
         {
             /// A turned table leg, held by the thin end; the top is where it broke off.
             ["tableLeg"] = () =>
@@ -525,7 +525,7 @@ namespace PaidLeave.Items
                 },
             },
         }
-            .Merge(Brawl.BRAWL_WEARS).Merge(ThirdTime.THIRD_TIME_WEARS).Merge(Bank.DUFFEL_WEARS).Merge(Donut.DONUT_WEARS).Merge(Diaper.DIAPER_WEARS);
+            .Merge(Brawl.BRAWL_WEARS).Merge(ThirdTime.THIRD_TIME_WEARS).Merge(Bank.DUFFEL_WEARS).Merge(Donut.DONUT_WEARS).Merge(Diaper.DIAPER_WEARS).Merge(Inflatable.SUIT_WEARS).Merge(RiotGear.RIOT_WEARS);
 
         /// Every name `wear` may use.
         /// Worn on a foot: part of the sculpted leg (anatomy.ts), so it fits, bends and bleeds like a shoe.

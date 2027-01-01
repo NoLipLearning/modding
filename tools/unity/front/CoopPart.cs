@@ -48,6 +48,7 @@ static class CoopPart
         public void StartShift() => Say("startShift", Url());
         public void StartRoam() => Say("startRoam", Url());
         public void StartHorde() => Say("startHorde", Url());
+        public void StartMarch() => Say("startMarch", Url());
         public bool HordeFound() => Found;
         public void StepIn() => Say("stepIn", Url());
         public void Leave() => Say("leave", Url());

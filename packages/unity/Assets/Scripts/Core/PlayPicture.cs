@@ -185,11 +185,21 @@ namespace PaidLeave.Core
             // The call opens outside, on the building, and comes up over the wall to the officer.
             var flyIn = f.swarm?.phase == "open" && mate == null ? Math.Min(1, f.t / Js.Or(w.incident.swarm?.open, 1)) : (double?)null;
             if (flyIn is { } far) PlayCams.SwarmOpen(cam, far);
+            var outside = Outside?.Invoke(f);
+            if (outside is { } film)
+            {
+                var lens = new R.Lens { pos = new R.V3(film.at.x, film.at.y, film.at.z) };
+                lens.LookAt(new R.V3(film.look.x, film.look.y, film.look.z));
+                lens.fov = film.fov;
+                PlayCams.Put(lens, cam);
+                fallK = 0;
+            }
             // Whoever plays is a person standing by the car (or on the roof), seen from out there.
             if (views.Officer is { } me)
             {
-                me.Root.visible = flyIn != null ? flyIn < 0.93 : drone != null;
-                if (drone != null || flyIn != null)
+                var filmed = outside != null && OutsideMe;
+                me.Root.visible = flyIn != null ? flyIn < 0.93 : drone != null || filmed;
+                if (drone != null || flyIn != null || filmed)
                 {
                     me.Root.position.Set(own.pos.x, own.pos.y, own.pos.z);
                     me.Root.rotation.y = own.yaw + Math.PI;
@@ -204,7 +214,7 @@ namespace PaidLeave.Core
             var camOff = cu >= 0 ? R.CamOff.Look(cu) : (R.CamOffLook?)null;
             if (camOff is { } off) Turned(cam, off.pitch, 0, off.roll);
             using (Timed.Of("sound")) Around(w, f, cam, held, flown);
-            using (Timed.Of("hands and tools")) HandsAndTools(w, f, own, r, cam, dt, still, camOff, meIdx, drone != null || flyIn != null || zoom is { } zz && zz.k > 0.12, mate == null && drone == null);
+            using (Timed.Of("hands and tools")) HandsAndTools(w, f, own, r, cam, dt, still, camOff, meIdx, outside != null || drone != null || flyIn != null || zoom is { } zz && zz.k > 0.12, mate == null && drone == null && outside == null);
             using (Timed.Of("mist")) d.mist?.Update(still, cam.position);
             if (!Input.Paused)
             {
@@ -242,7 +252,7 @@ namespace PaidLeave.Core
             var muck = MuckRules.MuckAt(w.events, Me, w.t);
             d.renderer?.Render(views.Scene, cam, new R.PostParams
             {
-                damage = drone != null ? 0 : damage,
+                damage = drone != null || outside != null ? 0 : damage,
                 angVel = r.angVel * camFx,
                 rollShutter = r.rollShutter * camFx,
                 fx = camFx,
@@ -256,6 +266,7 @@ namespace PaidLeave.Core
                 fade = camOff?.black == true || SceneRules.SceneDark(w) ? 1
                     : w.officer.alive || mate != null ? 0 : Math.Min(w.officer.down != null ? 0.25 : 0.7, w.officer.deathT / 5),
             }, dt);
+            if (outside != null) return;
             using (Timed.Of("display: what it says")) Display(w, f, own, cam, dt, camOff, drone, flyIn != null, mate != null);
         }
 
@@ -300,6 +311,7 @@ namespace PaidLeave.Core
                 chest.Moving(o.yaw, o.pitch, V8.Hypot(o.vel.x, o.vel.z),
                     own.alive && own.weapon != 0 ? PlayCams.ToolClearance(w, cam.position, cam.quaternion) : double.PositiveInfinity,
                     own.alive && own.fl && own.seated != true ? PlayCams.BeamClearance(w, cam.position, cam.quaternion) : double.PositiveInfinity, d.settings.CamFx);
+                chest.Wearing(own.alive && own.seated != true && there ? own.wear : null);
                 chest.SprayState((int)o.pepper);
                 chest.LongGunLook(o.longGun?.id);
                 chest.Set(weapon, own.aimBlend, own.recoil, r.bobX * 0.6, r.bobY, own.fl && own.seated != true, reload, still, w.tick);
@@ -327,6 +339,7 @@ namespace PaidLeave.Core
             ShowProps(w);
             // Both hands are on the patient: the weapon is out of sight until the dressing is on.
             if (d.gore?.Aiding() == true || away) chest?.CamOff(1, 0, 0);
+            if (Outside != null) chest?.NoHands();
             tasers.After(w, still);
             cues?.Update(new S.ToolState
             {
@@ -382,7 +395,8 @@ namespace PaidLeave.Core
             // A new player's first three shifts always show the marker, whatever the setting (plan W12).
             var wp = idle ? null : (set.Waypoints || shift?.opts.early == true || shift?.opts.firstShift == true ? F.Waypoint.WaypointFor(places) : null) ?? F.Waypoint.HelpWaypoint(places, lostFor);
             F.HudState.Way way = null;
-            if (wp != null)
+            // The march comes to you.
+            if (wp != null && !Protest.On(w))
             {
                 double dx = wp.Pos.X - o.pos.x, dz = wp.Pos.Z - o.pos.z;
                 var side = dx * Math.Cos(o.yaw) - dz * Math.Sin(o.yaw) < 0 ? -1 : 1;

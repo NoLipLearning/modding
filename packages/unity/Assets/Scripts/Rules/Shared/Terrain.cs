@@ -33,17 +33,26 @@ namespace PaidLeave.Sim
         {
             if (level.edges == null) return false;
             var s = seas.Get(level);
-            if (s == null)
+            if (s == null) seas.Set(level, s = Look(level));
+            return On(s.water, x, z) && !On(s.piers, x, z);
+        }
+        /// <summary>(Asked for every foot of everybody in every picture: it makes nothing new.)</summary>
+        static bool On(List<IAabb> all, double x, double z)
+        {
+            for (var i = 0; i < all.Count; i++)
             {
-                List<IAabb> Of(string kind) =>
-                    level.edges.FlatMap(
-                        e => e.kind == kind && e.area != null ? new List<IAabb> { e.area } : new List<IAabb>()
-                    );
-                s = new Seas { water = Of("water"), piers = Of("pier") };
-                seas.Set(level, s);
+                var a = all[i];
+                if (x > a.minX && x < a.maxX && z > a.minZ && z < a.maxZ) return true;
             }
-            bool On(IAabb a) => x > a.minX && x < a.maxX && z > a.minZ && z < a.maxZ;
-            return s.water.Exists(On) && !s.piers.Exists(On);
+            return false;
+        }
+        static Seas Look(Level level)
+        {
+            List<IAabb> Of(string kind) =>
+                level.edges.FlatMap(
+                    e => e.kind == kind && e.area != null ? new List<IAabb> { e.area } : new List<IAabb>()
+                );
+            return new Seas { water = Of("water"), piers = Of("pier") };
         }
 
         /// <summary>
@@ -65,7 +74,8 @@ namespace PaidLeave.Sim
         internal static double HumpsAt(Level level, double x, double z)
         {
             double y = 0;
-            foreach (var k in level.hills ?? new List<LevelHills>())
+            if (level.hills == null) return 0;
+            foreach (var k in level.hills)
             {
                 var u = (x - k.x) / k.rx;
                 var v = (z - k.z) / k.rz;

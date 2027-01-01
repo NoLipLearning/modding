@@ -72,7 +72,7 @@ namespace PaidLeave.Replay
         {
             street?.ShowAll();
             street = null;
-            incident = book.IncidentOf(r.incidentId);
+            incident = Sim.Mobs.Filmed(book.IncidentOf(r.incidentId), (r.civilians ?? new List<Recording.Person>()).ConvertAll(c => (c.id, c.name)));
             targets.Clear();
             if (incident.swarm?.targets is { } all) foreach (var x in all) targets.Add(new SwarmTarget { at = x.at, kind = x.kind });
             shown = (Sim.Level)call.level;
@@ -188,6 +188,8 @@ namespace PaidLeave.Replay
             views.ApplySwarm(x, targets);
             views.SceneProps(incident, rules.Events(events), t);
             views.ApplyTeammates(x, true);
+            var own = wearer is { } i ? i == 0 ? x.officer : i <= (x.others?.Count ?? 0) ? x.others[i - 1] : null : null;
+            chest.Wearing(own != null && own.alive && own.seated != true && own.lying != true ? own.wear : null);
         }
         public void Drones(Frame f, int own) => views.ApplyFpv(rules.Frame(f), own);
 
@@ -210,7 +212,11 @@ namespace PaidLeave.Replay
         }
         public void HideDog() => views.HideDog();
 
-        public void NoHands(bool light) => chest.Set(0, 0, 0, 0, 0, light, 0, null);
+        public void NoHands(bool light)
+        {
+            chest.Wearing(null);
+            chest.Set(0, 0, 0, 0, 0, light, 0, null);
+        }
         public void SwitchOff(CamOffLook look) => chest.CamOff(look.lower, look.reach, look.press);
         public void Hose(FireCrew.Hose hose, double t) => chest.Hose(true, hose.load ?? 0, t);
         public void Bottle(double t) => chest.Extinguisher(true, false, t);

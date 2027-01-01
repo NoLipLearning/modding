@@ -29,6 +29,12 @@ namespace PaidLeave.Front
                 // No review, career or XP: a results line, then back to the title screen.
                 var me = Now.Me;
                 StopPlay();
+                if (HotAirFacts.Read(call["horde"]) is { } march)
+                {
+                    ToMenu();
+                    hotAirHud.Finish(march, me, d.Room.HasWorld ? (Action)null : () => Start(FreshSeed(lastRun)));
+                    return;
+                }
                 var text = hordeHud.Finish(HordeFacts.Read(call["horde"]), me);
                 ToMenu();
                 HordeToast(text);

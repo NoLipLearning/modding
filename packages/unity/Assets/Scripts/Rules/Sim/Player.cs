@@ -110,7 +110,8 @@ namespace PaidLeave.Sim
             var o = world.officer;
             foreach (var c in world.civilians)
             {
-                if (c.state == "gone" || c.state == "down") continue;
+                // A crowd makes way (Mobs.cs): nobody is ever walled in by people.
+                if (c.state == "gone" || c.state == "down" || c.mob != null) continue;
                 var dx = o.pos.x - c.pos.x;
                 var dz = o.pos.z - c.pos.z;
                 var dist = V8.Hypot(dx, dz);

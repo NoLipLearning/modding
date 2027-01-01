@@ -867,6 +867,7 @@ namespace PaidLeave.Sim
                 world.events.Add(new SimEvent { t = world.t, type = "dryFire" });
                 return;
             }
+            if (Protest.Spray(world, eye, fwd)) return;
             o.pepper -= 1;
             o.nextShot = world.t + pz.fireInterval;
             var stung = CrittersRules.CrittersInFront(world, o, pz.range, pz.cone * 1.6);

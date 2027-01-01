@@ -1,0 +1,168 @@
+using System;
+using System.Collections.Generic;
+using PaidLeave.Sim;
+using Vec3 = PaidLeave.Sim.Vec3;
+
+namespace PaidLeave.Core
+{
+    /// All of "Hot Air" in twenty seconds, for a film: `--csharp --film=<folder> --call=hot-air:clip --seconds=20`.
+    /// Gets dressed, seen from the front; then through the bodycam: sprays one who flies off, one throws up in their suit, one bursts, and the rest go home.
+    /// The rules are the game's own. Only who stands where, and when things start, is set here.
+    public sealed class MarchFilm
+    {
+        public const int PEOPLE = 12;
+        const double DRESSED = 2.9, FIRST = 10.5, SECOND = 11.4;
+        static readonly string[] KINDS = { "duck", "axolotl", "cow", "pickle", "pigeon", "donut", "lobster", "frog", "cactus", "duck", "cow", "pigeon" };
+        /// How far before the officer and how far to their left they stand. The first three are the ones it is about.
+        static readonly (double far, double left)[] SPOTS = { (3, -0.7), (4.8, 2.6), (2.6, 5.2), (6.6, 0.9), (6.2, -0.9), (5.9, -3.6), (6.4, 2.8), (8, 1.9), (8.2, -0.2), (8, -2.6), (9.8, 1.2), (9.9, -1.6) };
+
+        readonly List<string> ids = new List<string>();
+        XZ from;
+        double yaw, pitch, tick = -1;
+        bool second;
+        double burst = -1;
+
+        public static void Begin(Play play)
+        {
+            var film = new MarchFilm();
+            var o = play.World.officer;
+            var at = new Vec3(o.pos);
+            play.OutsideMe = play.NoRadio = true;
+            // Before them as they get dressed, and slowly closer.
+            play.Outside = f => (new Vec3 { x = at.x - 3.2 + f.t * 0.14, y = at.y + 1.2, z = at.z + 1.1 }, new Vec3 { x = at.x, y = at.y + 0.8, z = at.z }, 46);
+            play.TestInput = i =>
+            {
+                if (play.World.t > DRESSED) play.Outside = null;
+                var b = film.Step(play.World);
+                (i.yaw, i.pitch, i.move, i.aim, i.fire, i.weapon, i.interact) = (b.yaw, b.pitch, b.move, b.aim, b.fire, b.weapon, b.interact);
+            };
+        }
+
+        /// `--call=hot-air:full`: as many suits as there can be, all at once and nobody going home, with somebody already dressed who sprays. For measuring speed.
+        public static void Full(Play play)
+        {
+            double tick = -1;
+            var all = false;
+            play.NoRadio = true;
+            play.TestInput = i =>
+            {
+                var w = play.World;
+                var h = w.horde;
+                if (w.tick != tick)
+                {
+                    tick = w.tick;
+                    w.officer.gear ??= new List<string>(Protest.GEAR);
+                    w.officer.pepper = 60;
+                    if (h.wave == 1 && !all) (all, h.toSpawn) = (true, Protest.POOL);
+                    h.protest.broke = -1;
+                }
+                var b = MarchBot.Input(w, 0);
+                (i.move, i.yaw, i.pitch, i.fire, i.aim, i.sprint, i.interact, i.weapon) = (b.move, b.yaw, b.pitch, b.fire, b.aim, b.sprint, b.interact, b.weapon);
+            };
+        }
+
+        /// `--call=hot-air:above --seconds=24`: the same biggest crowd, seen from outside. Eight seconds over their heads, eight at the height of their feet, and eight beside the
+        /// officer as they spray. To see what a bodycam in the middle of it never shows: feet that slide, hands that go into the next suit.
+        public static void Above(Play play)
+        {
+            Full(play);
+            play.OutsideMe = true;
+            Vec3 mid = null;
+            play.Outside = f =>
+            {
+                var w = play.World;
+                var me = w.officer.pos;
+                // Where most of them are, followed slowly.
+                double x = 0, z = 0, n = 0;
+                foreach (var c in w.civilians)
+                    if (c.suit != null && c.state != "gone" && c.suit.act == "walk") (x, z, n) = (x + c.pos.x, z + c.pos.z, n + 1);
+                if (n > 0) mid = mid == null ? new Vec3 { x = x / n, y = me.y, z = z / n } : new Vec3 { x = mid.x + (x / n - mid.x) * 0.02, y = me.y, z = mid.z + (z / n - mid.z) * 0.02 };
+                var at = mid ?? me;
+                if (f.t < 8) return (new Vec3 { x = at.x + 7 - f.t * 0.3, y = at.y + 4.2, z = at.z + 6 }, new Vec3 { x = at.x, y = at.y + 0.6, z = at.z }, 56);
+                if (f.t < 16) return (new Vec3 { x = at.x + 6.5, y = at.y + 0.75, z = at.z + 5 - (f.t - 8) * 0.5 }, new Vec3 { x = at.x, y = at.y + 0.6, z = at.z }, 46);
+                return (new Vec3 { x = me.x + 2.4, y = me.y + 2, z = me.z + 2.4 }, new Vec3 { x = me.x - 0.6, y = me.y + 0.8, z = me.z - 0.6 }, 56);
+            };
+        }
+
+        /// Before each step: sets the scene and says what the player does.
+        public PlayerInput Step(World w)
+        {
+            var (o, h, t) = (w.officer, w.horde, w.t);
+            if (from == null) (from, yaw, h.nextWaveAt) = (new XZ { x = o.pos.x, z = o.pos.z }, o.yaw, t);
+            var i = new PlayerInput { move = new XZ(), yaw = yaw, pitch = pitch };
+            if (w.tick == tick) return i;
+            tick = w.tick;
+            // One wave is all there is.
+            if (h.wave == 1) h.nextWaveAt = -1;
+            if (h.wave == 1 && ids.Count == 0 && h.toSpawn > 0 && h.toSpawn < PEOPLE) h.toSpawn = PEOPLE;
+            foreach (var c in w.civilians)
+            {
+                if (c.suit == null || c.state == "gone" || ids.Contains(c.id) || ids.Count >= PEOPLE) continue;
+                var (far, left) = SPOTS[ids.Count];
+                c.pos = new Vec3 { x = from.x - far, y = c.pos.y, z = from.z + left };
+                c.yaw = -Math.PI / 2;
+                c.suit.kind = KINDS[ids.Count];
+                c.suit.role = "march";
+                ids.Add(c.id);
+            }
+            Civilian Who(int n) => n < ids.Count ? w.civilians.Find(c => c.id == ids[n]) : null;
+            for (var n = 0; n < 3; n++)
+            {
+                // These three wait for their turn.
+                var c = Who(n);
+                if (c?.suit == null || c.suit.act != "walk") continue;
+                (c.suit.to, c.suit.until) = (null, t + 1);
+                // Only one of them is ill.
+                if (n != 1) c.suit.sickAt = -1;
+                c.yaw = n == 1 && t > DRESSED ? Math.Atan2(o.pos.x - c.pos.x, o.pos.z - c.pos.z) : -Math.PI / 2;
+                if (n == 1 && t > FIRST - 1 && c.suit.sick <= 0 && c.suit.sickAt < 0) c.suit.sickAt = t;
+            }
+            if (Who(2)?.suit is { act: "fill" } s && !second) (second, s.end) = (true, "burst");
+            // Off over the heads of the others in a wide bend and back, not into a wall.
+            if (Who(0)?.suit is { act: "fly" } up) up.veer = SharedMath.Clamp(SharedMath.WrapAngle(-Math.PI / 2 + (t - up.at) * 2.1 - Who(0).yaw) * 3, -4, 4);
+            // A short film: both are half full already.
+            if (t > DRESSED && Who(0)?.suit is { act: "walk" } first && first.at < DRESSED) first.dose = Math.Max(first.dose, 0.4);
+            if (t > SECOND && !second && Who(2)?.suit is { act: "walk" } half) half.dose = Math.Max(half.dose, 0.8);
+            if (second && burst < 0) burst = h.protest.broke = t;
+
+            if (o.gear == null || o.gear.Count < Protest.GEAR.Length) i.interact = w.tick % 8 < 4;
+            else if (o.weapon != 3) i.weapon = 3;
+            var look = new Vec3 { x = from.x - 6, y = 1, z = from.z };
+            var spray = t > DRESSED && t < FIRST ? Who(0) : t > SECOND && (burst < 0 || t < burst + 6) ? Who(2) : null;
+            // On the way to the next one already, while looking at whoever is ill.
+            var next = spray ?? (t >= FIRST && burst < 0 ? Who(2) : null);
+            if (next != null)
+            {
+                double x = next.pos.x + 2.1 - o.pos.x, z = next.pos.z - o.pos.z, l = Math.Sqrt(x * x + z * z);
+                if (next.suit.act == "walk" && l > 0.15)
+                {
+                    double fx = -Math.Sin(yaw), fz = -Math.Cos(yaw);
+                    i.move = new XZ { x = (x * -fz + z * fx) / l, z = (x * fx + z * fz) / l };
+                }
+                i.aim = i.fire = spray != null && next.suit.act == "walk" && l < 0.6;
+            }
+            if (spray != null)
+            {
+                look = spray.suit.act == "walk" ? Protest.Fan(spray) : new Vec3 { x = spray.pos.x, y = spray.pos.y + 0.9, z = spray.pos.z };
+                // Their fill is wide: a step back for it.
+                if (spray.suit.act == "fill" && SharedMath.Dist2d(spray.pos, o.pos) < 3.8) i.move = new XZ { x = 0, z = -0.8 };
+            }
+            else if (t >= FIRST && t <= SECOND && Who(1) is { } ill) look = new Vec3 { x = ill.pos.x, y = ill.pos.y + 1, z = ill.pos.z };
+            else if (burst >= 0)
+            {
+                // Whoever is still on their way, all of them together.
+                double x = 0, z = 0, n = 0;
+                foreach (var c in w.civilians)
+                    if (c.suit != null && c.state != "gone" && c.suit.act != "out") (x, z, n) = (x + c.pos.x, z + c.pos.z, n + 1);
+                if (n > 0) look = new Vec3 { x = x / n, y = 0.8, z = z / n };
+            }
+            var eye = PaidLeave.Sim.Player.EyeOf(o);
+            double ax = look.x - eye.x, ay = look.y - eye.y, az = look.z - eye.z;
+            var k = 1 - Math.Exp(-5 * Types.DT);
+            yaw += SharedMath.WrapAngle(Math.Atan2(-ax, -az) - yaw) * k;
+            pitch += (Math.Atan2(ay, Math.Sqrt(ax * ax + az * az)) - pitch) * k;
+            (i.yaw, i.pitch) = (yaw, pitch);
+            return i;
+        }
+    }
+}

@@ -171,6 +171,9 @@ namespace PaidLeave.Sim
             legShots = o.legShots;
             handsOn = o.handsOn;
             boom = o.boom;
+            mobs = o.mobs;
+            protest = o.protest;
+            crowds = o.crowds;
         }
         public WorldOpts(IWorldOpts o)
         {
@@ -202,6 +205,9 @@ namespace PaidLeave.Sim
             legShots = o.legShots;
             handsOn = o.handsOn;
             boom = o.boom;
+            mobs = (o as WorldOpts)?.mobs;
+            protest = (o as WorldOpts)?.protest;
+            crowds = (o as WorldOpts)?.crowds;
         }
         public object Copy() => new WorldOpts(this);
         public WorldOpts Assign(HeardFromResult o)
@@ -437,6 +443,8 @@ namespace PaidLeave.Sim
             deathT = o.deathT;
             lastFire = o.lastFire;
             lastInteract = o.lastInteract;
+            gear = o.gear;
+            gearAt = o.gearAt;
             kickReadyAt = o.kickReadyAt;
             autoCuff = o.autoCuff;
             lean = o.lean;
@@ -815,6 +823,8 @@ namespace PaidLeave.Sim
             brain = o.brain;
             react = o.react;
             stage = o.stage;
+            mob = o.mob;
+            suit = o.suit;
         }
         public object Copy() => new Civilian(this);
         IStageBody ICivilianOrDriver.stage { get => stage; set => stage = value; }
@@ -1844,6 +1854,7 @@ namespace PaidLeave.Sim
             traffic = o.traffic;
             crowd = o.crowd;
             horde = o.horde;
+            mobs = o.mobs;
             act = o.act;
             t = o.t;
             tick = o.tick;
@@ -1947,6 +1958,7 @@ namespace PaidLeave.Sim
             traffic = o.traffic;
             crowd = o.crowd;
             horde = o.horde;
+            mobs = o.mobs;
             act = o.act;
             t = o.t;
             tick = o.tick;

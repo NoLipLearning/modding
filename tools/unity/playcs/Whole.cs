@@ -190,14 +190,17 @@ static partial class Program
         }
         // A speed test lists every picture that took longer (ms): SLOW_FROM.
         var slowFrom = double.Parse(Environment.GetEnvironmentVariable("SLOW_FROM") ?? "33");
+        // RATE: so many pictures a second in a speed test.
+        PaidLeave.Core.Glances.On = Environment.GetEnvironmentVariable("ALL_POSED") == null;
+        var rate = double.Parse(Environment.GetEnvironmentVariable("RATE") ?? "30");
         void Turn(double seconds, Func<bool> until = null)
         {
-            for (var i = 0; i < seconds * 30 && until?.Invoke() != true; i++)
+            for (var i = 0; i < seconds * rate && until?.Invoke() != true; i++)
             {
-                clock += 1000 / 30.0;
+                clock += 1000 / rate;
                 Clock.Ring(clock);
                 var t = Stopwatch.StartNew();
-                try { using (PaidLeave.Core.Timed.Of("the rest of a picture")) app.Frame(1 / 30.0, clock); PaidLeave.Core.Timed.Next(); } catch (Exception e) { Wrong(e); }
+                try { using (PaidLeave.Core.Timed.Of("the rest of a picture")) app.Frame(1 / rate, clock); PaidLeave.Core.Timed.Next(); } catch (Exception e) { Wrong(e); }
                 PageWindow.Paint(clock / 1000, Under());
                 var ms = t.Elapsed.TotalMilliseconds;
                 if (PaidLeave.Core.Timed.On && ms > slowFrom) Console.WriteLine($"     picture {n2 + 1}: {ms:0} ms; {PaidLeave.Core.Timed.Last}");
@@ -276,6 +279,8 @@ static partial class Program
             Want(faults == 0, $"{faults} faults in all");
             return faults;
         }
+        // CROWDS=1: as `--crowds`.
+        PaidLeave.Sim.Gather.On = Environment.GetEnvironmentVariable("CROWDS") != null;
         // ALONE=speed: what a picture costs in two calls, in time and in new memory (what Unity has to sweep up again).
         if (Environment.GetEnvironmentVariable("ALONE") == "speed")
         {
@@ -294,11 +299,23 @@ static partial class Program
                 if (double.TryParse(Environment.GetEnvironmentVariable("SKIP"), out var skip)) { app.Play.TestInput = null; app.Play.Advance(skip); }
                 if (Environment.GetEnvironmentVariable("BOT") != null) app.Play.TestInput = PaidLeave.Core.Rough.Of(app.Play, 12);
                 // START=1: from the very first picture on.
-                if (Environment.GetEnvironmentVariable("START") == null) Turn(6);
+                if (Environment.GetEnvironmentVariable("START") == null && Environment.GetEnvironmentVariable("SHOTS") == null) Turn(6);
                 (sum, n2, worst) = (0, 0, 0);
                 each.Clear();
                 Sweep.Unpacked.Clear();
                 var (bytes, sweeps) = (GC.GetAllocatedBytesForCurrentThread(), GC.CollectionCount(0));
+                // SHOTS=folder TIMES=2,5.5: pictures at those seconds, for shots.mjs, in place of the speed.
+                if (Environment.GetEnvironmentVariable("SHOTS") is { } shots)
+                {
+                    Directory.CreateDirectory(shots);
+                    foreach (var at in (Environment.GetEnvironmentVariable("TIMES") ?? "8").Split(',').Select(double.Parse))
+                    {
+                        Turn(60, () => app.Play.World.t >= at);
+                        var eye = app.Views.camera;
+                        Shots.Write($"{shots}/{call.Replace(':', '-')}-{at:00.0}.tri", app.Views.scene, eye, eye.fov, eye.position, 30);
+                    }
+                    continue;
+                }
                 Console.WriteLine($"SPEED {call}");
                 PaidLeave.Core.Timed.Memory = GC.GetAllocatedBytesForCurrentThread;
                 PaidLeave.Core.Timed.Begin();
@@ -323,6 +340,21 @@ static partial class Program
                 Console.WriteLine($"     for Unity, a picture (most): {string.Join(", ", typeof(Counted.Load).GetFields().Select(f => $"{f.Name} {(long)f.GetValue(all) / pics} ({f.GetValue(most)})"))}");
                 foreach (var (who, n) in kept.by.OrderByDescending(x => x.Value.loose).Take(6).Concat(kept.by.OrderByDescending(x => x.Value.corners).Take(5))) Console.WriteLine($"       {who}: {n.loose / pics:0.0} loose, {n.corners / pics:0} corners sent a picture");
                 Console.WriteLine($"     {call}: {sum / n2:0.00} ms a picture, worst {worst:0}, {(GC.GetAllocatedBytesForCurrentThread() - bytes) / 1024.0 / n2:0} KB of new memory each, swept {GC.CollectionCount(0) - sweeps} times");
+                // BODY=1: what somebody of the crowd is made of.
+                if (Environment.GetEnvironmentVariable("BODY") != null)
+                    foreach (var h in new[] { 4, 12, 20, 25, 31, 37, 44, 50, 60 }.Where(k => k < app.Views.civilians.Count).Select(k => app.Views.civilians[k]))
+                    {
+                        var parts = new List<string>();
+                        long total = 0;
+                        h.Bones.root.Traverse(o =>
+                        {
+                            if (o is not PaidLeave.Three.Mesh m) return;
+                            var c = ((m.geometry.instead ?? m.geometry).index?.count ?? m.geometry.GetAttribute("position")?.count ?? 0) / 3;
+                            if (m.visible) total += c;
+                            parts.Add($"{m.parent?.name}/{m.name}{(m.visible ? "" : "(off)")}{(m.castShadow ? "" : "(no shadow)")} {c}");
+                        });
+                        Console.WriteLine($"     BODY {total} at {h.Bones.root.position.DistanceTo(app.Views.camera.position):0.0} m: " + string.Join(", ", parts));
+                    }
                 // The heaviest stretch of 60 pictures: half of them took longer than this (a memory sweep here and there doesn't count).
                 var heavy = Enumerable.Range(0, Math.Max(1, each.Count / 60)).Select(i => (ms: each.Skip(i * 60).Take(60).OrderBy(x => x).ElementAtOrDefault(30), i)).Max();
                 table.Add((heavy.ms, $"{sum / Math.Max(1, n2),6:0.00} ms, heaviest {heavy.ms,5:0.0} at picture {heavy.i * 60,4}, longest {worst,4:0}; loose {all.loose / pics,4} ({most.loose,4}), corners {all.looseCorners / pics / 1000,4}k ({most.looseCorners / 1000,4}k), standing {most.stands,5}, corners {most.standCorners / 1000,5}k, sent {all.sentCorners / pics,5} ({most.sentCorners / 1000,4}k)  {call}"));
@@ -660,6 +692,44 @@ static partial class Program
                 app.Video.Videos.Exit();
                 Turn(0.2);
             }
+            Want(faults == 0, $"{faults} faults in all");
+            return faults;
+        }
+        // ALONE=hot-air: the march in inflatable suits, from its button in the menu to the card at the end (SHOTS: a folder for pictures).
+        if (Environment.GetEnvironmentVariable("ALONE") == "hot-air")
+        {
+            string Hud() => Doc.ById("hotAirHud").TextContent;
+            var pictures = Environment.GetEnvironmentVariable("SHOTS") != null;
+            void Look(string name) { if (pictures) Shot(name); }
+            Want(Doc.ById("hotAirBtn") != null, "its button is in the menu");
+            Look("hot-air-menu");
+            Doc.ById("hotAirBtn").Click();
+            Turn(3, () => app.Play.World?.horde != null);
+            Want(Sim.Protest.On(app.Play.World), "the march is there");
+            Turn(1);
+            Want(Hud().Contains("shin guards: press F"), "it says what to put on: " + Hud());
+            Look("hot-air-gear");
+            app.Play.TestInput = i =>
+            {
+                var b = MarchBot.Input(app.Play.World);
+                (i.yaw, i.pitch, i.move, i.sprint, i.aim, i.fire, i.weapon, i.interact) = (b.yaw, b.pitch, b.move, b.sprint, b.aim, b.fire, b.weapon, b.interact);
+            };
+            Turn(12, () => app.Play.World.horde.wave > 0);
+            Look("hot-air-part");
+            Turn(25, () => app.Play.World.horde.downed > 1);
+            Turn(0.2);
+            Want(Hud().Contains("Popped 2") || Hud().Contains("Popped 3"), "it counts: " + Hud());
+            Look("hot-air-count");
+            Sim.MissionRules.EndMission(app.Play.World, 1, "hordeOver");
+            Turn(6, () => Doc.ById("hotAirCard") != null);
+            Want(Doc.ById("hotAirCard") != null, "a card at the end: " + Doc.ById("hotAirCard")?.TextContent);
+            Look("hot-air-end");
+            Doc.QueryAll("#hotAirCard button").First().Click();
+            Turn(2);
+            Want(Doc.ById("hotAirCard") == null && Sim.Protest.On(app.Play.World) && app.Play.World.t < 5, "and again is the same march");
+            app.Alone("hot-air", 12);
+            Turn(10);
+            Want(app.Play.World.officer.gear?.Count == Sim.Protest.GEAR.Length, "a film of it dresses itself");
             Want(faults == 0, $"{faults} faults in all");
             return faults;
         }
