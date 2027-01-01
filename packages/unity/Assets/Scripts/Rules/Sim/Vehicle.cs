@@ -231,6 +231,7 @@ namespace PaidLeave.Sim
                 if (p.x - R < b.minX || p.x + R > b.maxX || p.z - R < b.minZ || p.z + R > b.maxZ) return true;
                 foreach (var s in ColliderGrid.SolidsNearPoint(solids, p.x, p.z, R))
                 {
+                    if (Mayhem.Soft(world, s)) continue;
                     var dx = p.x - Math.Max(s.minX, Math.Min(p.x, s.maxX));
                     var dz = p.z - Math.Max(s.minZ, Math.Min(p.z, s.maxZ));
                     if (dx * dx + dz * dz < R * R) return true;
@@ -613,6 +614,7 @@ namespace PaidLeave.Sim
             {
                 foreach (var s in ColliderGrid.SolidsNearPoint(solids, p.x, p.z, R))
                 {
+                    if (Mayhem.Soft(world, s)) continue;
                     var x = Math.Max(s.minX, Math.Min(p.x, s.maxX));
                     var z = Math.Max(s.minZ, Math.Min(p.z, s.maxZ));
                     if (V8.Pow(p.x - x, 2) + V8.Pow(p.z - z, 2) < R * R)
@@ -731,7 +733,7 @@ namespace PaidLeave.Sim
             var b = world.level.bounds;
             if (p.x < b.minX || p.x > b.maxX || p.z < b.minZ || p.z > b.maxZ) return true;
             foreach (var s in SharedInterior.LevelGeometry(world.level).solids)
-                if (p.x > s.minX && p.x < s.maxX && p.z > s.minZ && p.z < s.maxZ) return true;
+                if (p.x > s.minX && p.x < s.maxX && p.z > s.minZ && p.z < s.maxZ && !Mayhem.Soft(world, s)) return true;
             foreach (var other in world.cars)
             {
                 if (other == car) continue;

@@ -94,8 +94,10 @@ namespace PaidLeave.Core
             sound = SoundUnity.On(eye.gameObject, folder != null);
             if (alone) AudioListener.volume = 0;
             var tapes = Eye.Tapes = new Tapes(sound.Mixer, Temp("films"));
+            // --chaos: wilder falls and crashes (Rules/Sim/Mayhem.cs). Before anything of a level is made. --call=chaos:skittles and others: Staged.cs.
+            Sim.Mayhem.On = args.Contains("--chaos");
             // --old-bodies: falls as the rules' own physics has them.
-            if (!args.Contains("--old-bodies")) limp = new LimpPhysics(new Limp());
+            if (!args.Contains("--old-bodies")) limp = new LimpPhysics(new Limp { wild = Sim.Mayhem.On });
 
             talk = new TalkUnity(alone ? new MicHum(440) : (IMic)new MicUnity(), Path.Combine(Rules.Files, "listener"), store, (mic, live) => room?.ToClip(mic, live));
             // The player's own calls lie beside the saves. A film plays without them.

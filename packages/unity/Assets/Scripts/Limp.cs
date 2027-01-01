@@ -40,6 +40,9 @@ namespace PaidLeave
         }
         sealed class Prop { public Rigidbody body; public Vector3 at; public Quaternion turn; public bool stays, over; }
 
+        /// Set before the first room: tables and chairs fly as far as they are knocked, instead of going back to their place.
+        public bool wild;
+
         readonly Scene scene;
         readonly PhysicsScene physics;
         readonly List<Prop> things = new();
@@ -155,8 +158,36 @@ namespace PaidLeave
                 // Squeezed between him and a table a mug pops out. It is not fired through the wall.
                 (r.maxDepenetrationVelocity, r.maxLinearVelocity) = (1.5f, 4);
             }
+            if (wild && f[7] > 2)
+            {
+                (r.maxDepenetrationVelocity, r.maxLinearVelocity, r.maxAngularVelocity, r.angularDamping) = (3, 15, 14, 0.25f);
+                r.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+                r.centerOfMass = new(0, -half.y * 0.25f, 0);
+                // Chairs stand half under their table, and some bins against a wall: that must not shoot them away.
+                var own = o.GetComponent<BoxCollider>();
+                foreach (var y in things)
+                    if ((y.at - x.at).sqrMagnitude < 4 && y.body.mass > 2 && Overlap(own, x, y.body.GetComponent<BoxCollider>(), y.at, y.turn)) Physics.IgnoreCollision(own, y.body.GetComponent<BoxCollider>());
+                if (!stays)
+                    foreach (var c in room.GetComponents<BoxCollider>())
+                        if (c.size.y < 4 && Overlap(own, x, c, Vector3.zero, Quaternion.identity)) Physics.IgnoreCollision(own, c);
+            }
             r.Sleep();
             things.Add(x);
+        }
+
+        static bool Overlap(Collider own, Prop x, Collider c, Vector3 at, Quaternion turn) => Physics.ComputePenetration(own, x.at, x.turn, c, at, turn, out _, out _);
+
+        /// A car comes by (`wild`): what stands within reach of it takes part.
+        public void Wake(double x, double z)
+        {
+            var at = new Vector3(-(float)x, 0, (float)z);
+            foreach (var t in things)
+            {
+                var o = t.body.gameObject;
+                if (o.activeSelf || (t.body.transform.position - at).sqrMagnitude > 14 * 14) continue;
+                o.SetActive(true);
+                t.body.Sleep();
+            }
         }
 
         /// Only what stands close enough to be knocked takes part: the patrol map has a whole town of tables and mugs.
@@ -168,6 +199,8 @@ namespace PaidLeave
                 var o = x.body.gameObject;
                 var yes = (x.body.transform.position - him).sqrMagnitude < 20 * 20;
                 foreach (var m in bodies.Values) yes |= (x.body.transform.position - m.hips.body.position).sqrMagnitude < 20 * 20;
+                // Still on its way after a car went through it.
+                yes |= wild && o.activeSelf && !x.body.IsSleeping();
                 if (yes) close++;
                 if (yes == o.activeSelf) continue;
                 o.SetActive(yes);
@@ -590,7 +623,7 @@ namespace PaidLeave
                     c.body.MovePosition(Vector3.Lerp(c.body.position, c.to, 1f / (Steps - n)));
                     c.body.MoveRotation(Quaternion.Slerp(c.body.rotation, c.turn, 1f / (Steps - n)));
                 }
-                foreach (var x in things) if (x.stays && x.body.gameObject.activeSelf) Spring(x);
+                if (!wild) foreach (var x in things) if (x.stays && x.body.gameObject.activeSelf) Spring(x);
                 if (gun) Lead();
                 physics.Simulate(Tick);
                 steps++;

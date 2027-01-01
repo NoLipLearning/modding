@@ -1,0 +1,117 @@
+// The wilder falls and crashes (Rules/Sim/Mayhem.cs): the scenes of Core/Staged.cs with the switch off and on, with the real town and people.
+// dotnet run -c Release -- chaos [skittles|sidewalk|chairs]
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using PaidLeave.Core;
+using PaidLeave.GameSound;
+using PaidLeave.People;
+using PaidLeave.Sim;
+using F = PaidLeave.Front;
+
+static partial class Program
+{
+    /// Unity's physics without the physics: everything stays where it was put. Who and what it is asked about is written down.
+    sealed class Stiff : ILimpPhysics
+    {
+        public readonly List<float[]> things = new();
+        public readonly HashSet<int> thrown = new();
+        public readonly Dictionary<int, float[]> at = new();
+        public int woken, cars, heavy;
+        public void Room(float[] boxes, double ground) => things.Clear();
+        public void Thing(int id, float[] about, bool stays) { things.Add(about); if (about[7] > 2) heavy++; }
+        public void Again() { }
+        public void Fall(int who, float[] now, float[] was, double dt, int part, double x, double z) => at[who] = now;
+        public void Throw(int who, float[] now, float[] was, double dt) { at[who] = now; thrown.Add(who); }
+        public void Shape(int id, float[] line, double low, double high) => cars++;
+        public void Wake(double x, double z) => woken++;
+        public void Cars(float[] at) { }
+        public void Gun(int who, float[] from, float[] to, double turn) { }
+        public void Hit(int who, double x, double y, double z, double dx, double dy, double dz) { }
+        public void Want(int who, float[] to, double hold) => at[who] = to;
+        public void Follow(int who) { }
+        public void Free(int who) => at.Remove(who);
+        public void Step() { }
+        public void Put(int id, double x, double y, double z, double qx, double qy, double qz, double qw) { }
+        public void Body(int who, float[] to) { if (at.TryGetValue(who, out var a)) a.CopyTo(to, 0); }
+        public void Things(float[] to)
+        {
+            for (var i = 0; i < things.Count; i++)
+            {
+                Array.Copy(things[i], 0, to, 7 + i * 7, 3);
+                (to[11 + i * 7], to[13 + i * 7]) = (MathF.Sin(things[i][6] / 2), MathF.Cos(things[i][6] / 2));
+            }
+        }
+    }
+
+    static int Chaos(PaidLeave.Replay.CallBook book, string content, string only)
+    {
+        Poser.On = true;
+        var bad = 0;
+        foreach (var name in Staged.Names)
+        foreach (var on in new[] { false, true })
+        {
+            if (only != null && only != name) continue;
+            Mayhem.On = on;
+            answers.Clear();
+            var sound = new Engine(new Quiet(), new Random(1).NextDouble, new Desk.Numbers(1, 0));
+            var clock = 0.0;
+            var deps = new PlayDeps
+            {
+                renderer = Make<IPlayRenderer>("renderer"), settings = new F.Settings(), hints = new Learned(), sound = sound,
+                random = new Random(2).NextDouble, now = () => clock, show = (o, t, anew) => { },
+            };
+            Play play = null;
+            var flecks = new PaidLeave.Flecks();
+            var effects = new EffectsLent(flecks, new PaidLeave.Billows(flecks));
+            effects.Install();
+            var stiff = new Stiff();
+            effects.Lent.falls = new Ragdolls(() => play?.World, stiff, true);
+            PaidLeave.Town.Loose.level = id => SharedLevel.LoadLevel(Json.Read(File.ReadAllText(System.IO.Path.Combine(content, "levels", id + ".json"))));
+            // Everything about the level afresh: what gives way is worked out once for each.
+            var fresh = PaidLeave.Replay.CallBook.Read(Directory.GetFiles($"{content}/levels", "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(File.ReadAllText), new[] { File.ReadAllText($"{content}/incidents/{Staged.Call}.json") }, Array.Empty<string>());
+            var call = fresh.Incident(Staged.Call);
+            var views = new PaidLeave.Core.Views(fresh.Level(call.level), 8, new PeopleMaker(), sound.Mouths, () => play?.World, effects.Lent);
+            var gore = new Gore(views.scene, () => 1, () => views.level.root, () => views.camera.GetWorldPosition(new PaidLeave.Three.Vector3()), () => effects.Solids, flecks);
+            PlayLinks.Connect(deps, views, new PaidLeave.Views.ChestRig(views.camera), gore, new PaidLeave.Views.TaserWires(views.scene), new PaidLeave.Views.SprayMist(views.scene, views.camera, effects.Mist), deps.renderer);
+            play = new Play(deps);
+            var w = WorldRules.CreateWorld(fresh.Level(call.level), call, new WorldOpts { seed = 12, driverMode = "random", twists = "none", time = "day" });
+            play.Start(w);
+            Staged.Begin(play, name);
+            var high = new Dictionary<string, double>();
+            var far = new Dictionary<string, double>();
+            var from = new Dictionary<string, (double, double)>();
+            var seen = 0;
+            for (var n = 0; n < 60 * 10; n++)
+            {
+                clock += 1000 / 60.0;
+                sound.Tick(clock);
+                play.Frame(1 / 60.0);
+                sound.Settle();
+                for (; seen < w.events.Count; seen++)
+                {
+                    var e = w.events[seen];
+                    if (e.type == "carHit") Console.WriteLine($"    {e.t:0.00} {e.by} {e.kind} {e.who} {(e.at is { } p ? $"{p.x:0.0},{p.z:0.0}" : "")}");
+                    if (e.type is "coneHit" or "messHit" or "carCrash") Console.WriteLine($"    {e.t:0.00} {e.type} {(e.pos is Vec3 p ? $"{p.x:0.0},{p.z:0.0}" : "")}");
+                }
+                foreach (var (id, b) in (w.bodies ?? new Table<Fallen>()).Entries())
+                {
+                    var o = (int)RagdollBody.P.pelvis * 3;
+                    if (!from.ContainsKey(id)) from[id] = (b.rd.pos[o], b.rd.pos[o + 2]);
+                    high[id] = Math.Max(high.GetValueOrDefault(id), b.rd.pos[o + 1]);
+                    far[id] = V8.Hypot(b.rd.pos[o] - from[id].Item1, b.rd.pos[o + 2] - from[id].Item2);
+                }
+                if (w.cars.Count > 0 && n % 60 == 0 && n > 0) Console.Write($" car {w.cars.Last().pos.x:0.0},{w.cars.Last().pos.z:0.0} at {w.cars.Last().speed:0.0};");
+            }
+            Console.WriteLine();
+            // Lying still on the ground, or up again: nobody in the air.
+            var floats = (w.bodies ?? new Table<Fallen>()).Entries().Where(x => x.Item2.rd.pos[(int)RagdollBody.P.pelvis * 3 + 1] > 0.45 && x.Item2.rd.sleeping).Select(x => x.Item1).ToList();
+            var wrong = floats.Count > 0 || (on ? far.Count < 2 && name != "sidewalk" || name == "sidewalk" && (w.toppled?.Count ?? 0) < 4 : w.toppled != null);
+            if (wrong) bad++;
+            Console.WriteLine($"{(wrong ? "BAD " : "ok  ")}{name}, {(on ? "wild" : "as it is")}: {far.Count} people went down, highest {string.Join(" ", high.Select(h => $"{h.Key} {h.Value:0.0}/{far[h.Key]:0.0}"))} (m up/away); {w.toppled?.Count ?? 0} things knocked away; Unity got {stiff.things.Count} things ({stiff.heavy} big), {stiff.thrown.Count} bodies, {stiff.woken} wakes, {stiff.cars} car shapes; floating: {string.Join(", ", floats)}");
+        }
+        Mayhem.On = false;
+        return bad;
+    }
+}

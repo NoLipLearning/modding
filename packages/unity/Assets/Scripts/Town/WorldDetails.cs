@@ -175,10 +175,10 @@ namespace PaidLeave.Town
                 switch (prm["type"])
                 {
                     case "bin":
-                    AddBin(solid, f, Js.Number(prm["color"]), Js.Truthy(prm["recycle"]));
+                    AddBin(Loose.street?.Invoke("bin", f, @out) ?? solid, f, Js.Number(prm["color"]), Js.Truthy(prm["recycle"]));
                     break;
                     case "mailbox":
-                    AddMailbox(solid, f, Js.Number(prm["color"]));
+                    AddMailbox(Loose.street?.Invoke("mailbox", f, @out) ?? solid, f, Js.Number(prm["color"]));
                     break;
                     case "pole":
                     {
@@ -259,7 +259,7 @@ namespace PaidLeave.Town
                         break;
                     }
                     case "planter":
-                    AddPlanter(solid, f, Hash(p.pos.x, p.pos.z, 3));
+                    AddPlanter(Loose.street?.Invoke("planter", f, @out) ?? solid, f, Hash(p.pos.x, p.pos.z, 3));
                     break;
                     case "bike":
                     {

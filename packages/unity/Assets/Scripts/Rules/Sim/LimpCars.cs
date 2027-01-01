@@ -92,6 +92,7 @@ namespace PaidLeave.Sim
             StopCar.GeometryNow(world).colliders.FindAll(
                 b => Math.Abs(b.center.x - rd.pos[(int)(RagdollBody.P.pelvis * 3)]) < b.half.x + REACH
                 && Math.Abs(b.center.z - rd.pos[(int)(RagdollBody.P.pelvis * 3 + 2)]) < b.half.z + REACH
+                && Mayhem.Firm(world, b)
             ).FlatMap(b => SoftSeat(world, b));
 
         /// <summary>As far as `stepRagdoll` looks, and a bit (m).</summary>

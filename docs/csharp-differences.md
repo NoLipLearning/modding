@@ -55,6 +55,8 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 
 - **Somebody being handcuffed turns his back to the officer** and so goes down away from him. In the old game he stayed face to face, and once the cuffs closed he dropped forward through the camera, which is 40 cm from him by then. It is the rules' own switch `handsOn` (`Rules/Sim/Driver/Turned.cs`), set where a call or shift begins (`CallDesk.cs`, `HostRooms.cs`), so a friend's copy has it too; a call hosted by the old server keeps the old way. Besides, his body is kept at least 20 cm from the lens however he goes down (`People/Poses/Cuffing.cs`), and the officer's hands are gone as soon as they let go. The bracelets no longer vanish for a picture as they close, and his wrists stay together while he goes down (they swung half a metre apart). Check: `dotnet run -c Release -- cuffs` in `tools/unity/playcs`.
 
+- **Wilder falls and crashes, off until Eric has seen them** (`--chaos`, `Rules/Sim/Mayhem.cs`): flying bodies bowl over whoever they hit, a car throws more people clear and higher, and bins, mailboxes, flower pots, tables and chairs fly off instead of standing fast. In the rules what was knocked away still stands in the way of people on foot, and everybody in a co-op game would need the same switch: both to be settled if it goes in. Film: `--csharp --film=<folder> --call=chaos:skittles|sidewalk|chairs --seconds=9`, with and without `--chaos`. Check: `dotnet run -c Release -- chaos` in `tools/unity/playcs`.
+
 ## Bug reports and their films
 
 - **A bug report carries the last forty lines of the game's log**, as the desktop app's do. Today's Unity build sends none. The player's own folder is written as `~`.
