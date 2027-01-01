@@ -9,10 +9,36 @@ namespace PaidLeave.Views
     {
         /// (Never orange: a bright cloud of it round somebody looks like a fire.)
         public const int INK = 0xa07c4c;
-        /// What the big can blows: pepper fog, dull and not flame coloured.
-        public const int FOG = 0x8c7654;
+        /// What was for lunch, and the pepper that went round in there until it was soup.
+        public const int LUNCH = 0x93962a, SOUP = 0x96501c;
         public struct Puff { public V3 from, way; public double range, cone, thick; }
         static readonly Puff[] NONE = { };
+
+        static readonly Stream[] DRY = { };
+        /// What comes out of it wet. `floor`: how high the ground is, when they are not on it.
+        public static IReadOnlyList<Stream> Wet(string phase, V3 at, double yaw, double size, double? floor = null)
+        {
+            double fx = Math.Sin(yaw), fz = Math.Cos(yaw), low = floor ?? at.y;
+            Stream One(double up, double out0, double turn, double far, double down, double flow, double wide, int color)
+            {
+                double x = Math.Sin(yaw + turn), z = Math.Cos(yaw + turn);
+                var from = new V3(at.x + x * out0 * size, at.y + up * size, at.z + z * out0 * size);
+                return new Stream { nozzle = from, eye = from, to = new V3(from.x + x * far * size, from.y - down, from.z + z * far * size), floor = low, flow = flow, wide = wide * size, color = color };
+            }
+            switch (phase)
+            {
+                // Out of the fan like a garden hose.
+                case "hurl": return new[] { One(0.62, 0.46, Math.PI, 1.5, 0.35, 0.75, 0.034, LUNCH), One(0.62, 0.46, Math.PI - 0.25, 1.1, 0.4, 0.55, 0.018, LUNCH), One(0.62, 0.46, Math.PI + 0.3, 1.2, 0.3, 0.5, 0.016, LUNCH) };
+                case "rain": return new[] { One(0.5, 0.45, Math.PI, 0.5, 0.9, 0.28, 0.026, LUNCH) };
+                case "burst":
+                {
+                    var all = new Stream[9];
+                    for (var i = 0; i < all.Length; i++) all[i] = One(0.8 + 0.3 * (i % 3), 0.3, i * Math.PI * 2 / all.Length, 1.4 + 0.5 * (i % 2), -0.35 + 0.5 * (i % 3), 0.22, i % 3 == 0 ? 0.03 : 0.018, i % 3 == 1 ? LUNCH : SOUP);
+                    return all;
+                }
+                default: return DRY;
+            }
+        }
 
         /// `at`: where their feet are; `yaw`: where they face (the fan is at the back); `size`: 2 for a suit for two.
         public static IReadOnlyList<Puff> Of(string phase, V3 at, double yaw, double size)
@@ -26,6 +52,7 @@ namespace PaidLeave.Views
                 case "fan": return new[] { One(0.95, 0.45, bx, 0.9, bz, 0.55, 0.6, 0.1) };
                 case "fly": return new[] { One(0.95, 0.55, bx, -0.1, bz, 1.9, 0.4, 0.4) };
                 case "trail": return new[] { One(0.95, 0.5, bx, -0.05, bz, 1.2, 0.35, 0.24) };
+                case "coughfit": return new[] { One(0.95, 0.45, bx, 0.3, bz, 0.5, 0.6, 0.12) };
                 case "shed": case "sag": return new[] { One(0.6, 0, 0, 1, 0, 1, 0.9, 0.14) };
                 case "burst":
                 {

@@ -280,6 +280,7 @@ namespace PaidLeave.Core
         public MistLink(R.ISprayMist mist) => this.mist = mist;
         public void Fired(Vector3 nozzle, Vector3 eye, Vector3 dir, double range, double cone, int? powder = null, double? thick = null) =>
             mist.Fired(PlayLinks.V(nozzle), PlayLinks.V(eye), PlayLinks.V(dir), range, cone, powder, thick);
+        public void Squirt(R.Stream s, double range = 0, double cone = 0) => mist.Squirt(s, range, cone);
         public void Update(double dt, Vector3 eye) => mist.Update(dt, PlayLinks.V(eye));
         public void Clear() => mist.Clear();
     }

@@ -10,7 +10,7 @@ namespace PaidLeave
     ///
     /// Every throw rolls its own dice from the hit itself and moves in steps of one length, so the same shot throws the same
     /// pieces to the same places on every computer, at any number of pictures a second, live or in the replay.
-    public sealed class Flecks
+    public sealed partial class Flecks
     {
         public const float Tick = 1 / 120f;
         /// Pieces that stay lying about, and those of a moment. The oldest make room.
@@ -31,7 +31,7 @@ namespace PaidLeave
         struct Puff { public Vector3 at, v, color, n; public float age, life, r0, r1, thick, turn, spin, seed, off; }
         struct Spark { public Vector3 at, v; public float age, life, wide; public int floor; }
         /// A drop of blood: how wide, and how large a mark it leaves (0 for none).
-        struct Drop { public Vector3 at, v, color; public float age, wide, mark; public int floor; }
+        struct Drop { public Vector3 at, v, color; public float age, wide, mark, low; public int floor; }
         struct Box { public Vector3 min, max; }
 
         readonly Piece[] pieces = new Piece[Pieces];
@@ -310,6 +310,7 @@ namespace PaidLeave
         }
         public void StepSpray(float dt)
         {
+            Squirted(dt);
             if (Misty == 0) return;
             Misty = 0;
             for (var i = 0; i < Mists; i++)
@@ -321,7 +322,7 @@ namespace PaidLeave
                 if (m.age >= m.life) m.life = 0; else Misty++;
             }
         }
-        public void ClearSpray() { Array.Clear(mists, 0, Mists); (mist, Misty) = (0, 0); }
+        public void ClearSpray() { Array.Clear(mists, 0, Mists); (mist, Misty) = (0, 0); ClearSquirts(); }
         static (Vector3 at, float r, float thick) Hangs(in Mist m)
         {
             var k = MathF.Min(1, m.age / Fly);
@@ -353,7 +354,7 @@ namespace PaidLeave
         /// It rains in this picture; `t`: the clock it falls by.
         public void Rain(float t) => rain = t;
         /// Whether there is anything to draw in the air.
-        public bool Airy => InAir > 0 || Misty > 0 || rain >= 0;
+        public bool Airy => InAir > 0 || Misty > 0 || Wet || rain >= 0;
 
         /// The top of the highest thing that stands here, or `low` if there is none higher.
         public float Top(float x, float z, float low)
@@ -516,6 +517,8 @@ namespace PaidLeave
                 var way = MathF.Atan2(p.v.Z, p.v.X);
                 landed.AddRange(new[] { at.X, at.Y, at.Z, n.X, n.Y, n.Z, p.mark, (way < 0 ? way + 2 * MathF.PI : way) + 10 * MathF.Floor(MathF.Sqrt(p.v.X * p.v.X + p.v.Z * p.v.Z)) });
             }
+            // Something wet that isn't blood: it makes a puddle of its own.
+            if (p.mark < 0) Puddled(at, n, -p.mark * 2.4f, p.color);
             p.wide = 0;
         }
 
@@ -525,6 +528,7 @@ namespace PaidLeave
             Array.Clear(puffs, 0, Puffs);
             Array.Clear(sparks, 0, Sparks);
             Array.Clear(drops, 0, Drops);
+            ClearSquirts();
             landed.Clear();
             floors.Clear();
             (piece, puff, spark, drop, used, left, Moving, InAir, Changed) = (0, 0, 0, 0, 0, 0, 0, 0, true);
@@ -566,7 +570,7 @@ namespace PaidLeave
                     p.v.Y -= 9.8f * Tick;
                     var (to, t, n) = (p.at + p.v * Tick, 1f, Vector3.Zero);
                     if (Side(p.at, to, ref t, ref n)) { Land(ref p, p.at + (to - p.at) * t, n); continue; }
-                    var y = Floor(p.floor, to.X, to.Z);
+                    var y = p.floor < 0 ? p.low : Floor(p.floor, to.X, to.Z);
                     if (to.Y < y) { Land(ref p, new(to.X, y, to.Z), Vector3.UnitY); continue; }
                     p.at = to;
                 }
@@ -680,7 +684,7 @@ namespace PaidLeave
 
         /// Numbers to a corner: place, colour and how thick, then across, up, seed and size (0 for a spark: it glows by itself, -1 for a drop),
         /// and how far in front of the surface it came from, so that it is not cut off there.
-        public const int AirNumbers = 12, AirQuads = Puffs + Sparks + Drops + Mists + RainDrops * 2;
+        public const int AirNumbers = 12, AirQuads = Puffs + Sparks + Drops + Mists + RainDrops * 2 + Beads + Puddles;
         public float[] AirMesh = new float[AirQuads * 4 * AirNumbers];
         readonly (float far, int which)[] order = new (float, int)[Puffs + Mists];
 
@@ -737,6 +741,7 @@ namespace PaidLeave
                 var tip = v / MathF.Max(fast, 0.01f) * wide;
                 Quad(at - tail - side, at - tail + side, at + tip + side, at + tip - side, p.color, 1, (tail.Length() + wide) / (2 * wide), -1);
             }
+            if (Wet) Squirts();
             if (rain >= 0) Raining(rain);
             rain = -1;
             return o / AirNumbers;
@@ -750,6 +755,49 @@ namespace PaidLeave
                 near = m.off == -1 && m.n == Vector3.Zero ? new Vector4(9, 0, 0, 0) : new Vector4(Vector3.Dot(at, m.n) - m.off, Vector3.Dot(x, n), Vector3.Dot(y, n), 0);
                 at.X = -at.X;
                 Quad(at - x - y, at - x + y, at + x + y, at + x - y, m.color, thick, m.seed + turn * 0.0001f, r);
+            }
+
+            // Lying first, then what flies over it. A rope is drawn a bead at a time; each shares its edge with the next, so there are no gaps.
+            void Squirts()
+            {
+                near = Vector4.Zero;
+                foreach (ref var p in puddles.AsSpan())
+                {
+                    if (p.r <= 0) continue;
+                    var (at, n) = (new Vector3(-p.at.X, p.at.Y, p.at.Z), new Vector3(-p.n.X, p.n.Y, p.n.Z));
+                    var size = p.r * p.Swell;
+                    var x = Vector3.Normalize(MathF.Abs(n.Y) < 0.9f ? Vector3.Cross(n, Vector3.UnitY) : Vector3.Cross(n, new Vector3(p.lie, 0, 1)));
+                    var (s, y) = (x * size, Vector3.Cross(n, x) * size * 0.8f);
+                    at += n * p.lift;
+                    Quad(at - s - y, at - s + y, at + s + y, at + s - y, p.color, 1, 1, -1);
+                }
+                for (var i = 0; i < Beads; i++)
+                {
+                    ref var a = ref beads[i];
+                    if (!a.live) continue;
+                    ref var b = ref beads[a.before];
+                    var (at, v) = (a.At, a.Way);
+                    (at.X, v.X) = (-at.X, -v.X);
+                    var side = Vector3.Cross(v, at - eye);
+                    if (side.LengthSquared() < 1e-9f) continue;
+                    side = Vector3.Normalize(side) * a.Wide;
+                    if (b.live && a.seq > 0 && b.seed == a.seed && b.seq == a.seq - 1 && !a.Loose)
+                    {
+                        // The one before it is further along.
+                        var (to, w) = (b.At, b.Way);
+                        (to.X, w.X) = (-to.X, -w.X);
+                        var next = Vector3.Cross(w, to - eye);
+                        if (next.LengthSquared() < 1e-9f) continue;
+                        next = Vector3.Normalize(next) * (b.Loose ? b.Wide * 0.3f : b.Wide);
+                        Rope(at - side, at + side, to + next, to - next, a.color);
+                        continue;
+                    }
+                    if (!a.Loose) continue;
+                    // Further out it falls apart into long drops.
+                    var tip = Vector3.Normalize(v) * a.Wide;
+                    var tail = tip * (2.2f + 2 * a.dice);
+                    Quad(at - tail - side, at - tail + side, at + tip + side, at + tip - side, a.color, 1, (tail.Length() + a.Wide) / (2 * a.Wide), -1);
+                }
             }
 
             // Drops that keep their place in a box that repeats all over the world, so one can walk through them. Each ends at the first
@@ -784,9 +832,12 @@ namespace PaidLeave
                 }
             }
 
-            void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 color, float thick, float seed, float r)
+            // Round across and the same all along: every corner lies in the middle of a drop.
+            void Rope(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 color) => Four(a, b, c, d, color, 1, 0.5f, -1, 0);
+            void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 color, float thick, float seed, float r) => Four(a, b, c, d, color, thick, seed, r, 1);
+            void Four(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 color, float thick, float seed, float r, float end)
             {
-                Corner(a, 0, 0); Corner(b, 0, 1); Corner(c, 1, 1); Corner(d, 1, 0);
+                Corner(a, 0, 0); Corner(b, 0, 1); Corner(c, end, 1); Corner(d, end, 0);
                 void Corner(Vector3 at, float u, float v)
                 {
                     var m = AirMesh;

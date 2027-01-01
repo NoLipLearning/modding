@@ -41,9 +41,30 @@ namespace PaidLeave.Replay
         void Clear();
     }
 
+    /// Something wet on its way (Flecks/Squirts.cs).
+    public struct Stream
+    {
+        /// Out of `nozzle` (on a straight way from `eye`) to `to`, where the ground is `floor` high.
+        public V3 nozzle, eye, to;
+        public double floor;
+        /// It lands on somebody; or else it goes on until it is out of push.
+        public bool hit;
+        /// For so many seconds; half as thick as it gets (m); 0xrrggbb.
+        public double flow, wide;
+        public int color;
+        /// Where the nozzle is by now, while it runs. None: it stays where it was.
+        public Func<V3> held;
+        /// What comes out of the can: as the riot gear's big one, or the one on everybody's belt.
+        public const int PEPPER = 0xc8641e;
+        public static Stream Spray(V3 nozzle, V3 eye, V3 to, bool hit, bool big, double floor, Func<V3> held) =>
+            new Stream { nozzle = nozzle, eye = eye, to = to, hit = hit, floor = floor, held = held, color = PEPPER, flow = big ? 0.4 : 0.55, wide = big ? 0.027 : 0.015 };
+    }
+
     /// The clouds of spray and powder (client/src/render/sprayMist.ts). `powder`: a colour, null for pepper; `thick` goes with it.
     public interface ISprayMist
     {
+        /// A stream of something wet. `range` and `cone`: where it stings whoever walks into it; no range: it doesn't.
+        void Squirt(Stream s, double range = 0, double cone = 0);
         void Fired(V3 nozzle, V3 eye, V3 dir, double range, double cone, int? powder, double? thick);
         void Update(double dt, V3 camera);
         void Clear();
@@ -186,13 +207,13 @@ namespace PaidLeave.Replay
                     if (!live || mist == null) return;
                     if (own) chest.SprayPressed();
                     V3 a = Spot(e, "a").Value, b = Spot(e, "b").Value;
-                    mist.Fired(Tip(a), a, b - a, eq.sprayRange, eq.sprayCone, null, null);
-                    if (e.OtherText("big") != null) mist.Fired(Tip(a), a, b - a, eq.sprayRange * 0.9, eq.sprayCone * 0.8, PaidLeave.Views.SuitPuffs.FOG, 0.22);
+                    mist.Squirt(Stream.Spray(Tip(a), a, b, e.Flag("hit"), e.OtherText("big") != null, a.y - 1.45, () => Tip(a)), eq.sprayRange, eq.sprayCone);
                     break;
                 }
                 case "suit" when live && mist != null && Spot(e, "at") is V3 at:
                     foreach (var p in PaidLeave.Views.SuitPuffs.Of(e.OtherText("phase"), at, e.OtherNumber("ry") ?? 0, e.OtherText("big") != null ? 2 : 1))
                         mist.Fired(p.from, p.from, p.way, p.range, p.cone, PaidLeave.Views.SuitPuffs.INK, p.thick);
+                    foreach (var s in PaidLeave.Views.SuitPuffs.Wet(e.OtherText("phase"), at, e.OtherNumber("ry") ?? 0, e.OtherText("big") != null ? 2 : 1)) mist.Squirt(s);
                     break;
                 case "extinguisher" when e.OtherText("phase") == "puff" && live && mist != null && Spot(e, "a") is V3 a:
                 {

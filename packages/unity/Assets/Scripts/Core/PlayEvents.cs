@@ -45,13 +45,13 @@ namespace PaidLeave.Core
 
         static Vector3 Three(PaidLeave.Replay.V3 v) => new Vector3(v.x, v.y, v.z);
 
-        void SprayFrom(Vector3 nozzle, SimEvent e, World w)
+        void SprayFrom(Vector3 nozzle, SimEvent e, World w, Func<Vector3> held = null)
         {
             if (d.mist == null) return;
             var eye = V((Vec3)e.a);
-            d.mist.Fired(nozzle, eye, V(e.b).Sub(eye), w.equipment.pepper.range, w.equipment.pepper.cone);
-            // The big can of the riot gear: a fat fog on top of the ordinary mist.
-            if (e.big != null) d.mist.Fired(nozzle, eye, V(e.b).Sub(eye), w.equipment.pepper.range * 0.9, w.equipment.pepper.cone * 0.8, PaidLeave.Views.SuitPuffs.FOG, 0.22);
+            static PaidLeave.Replay.V3 R(Vector3 v) => new PaidLeave.Replay.V3(v.x, v.y, v.z);
+            d.mist.Squirt(PaidLeave.Replay.Stream.Spray(R(nozzle), R(eye), R(V(e.b)), Js.Truthy(e.hit), e.big != null, SharedTerrain.HeightAt(w.level, e.b.x, e.b.z),
+                held == null ? null : () => R(held())), w.equipment.pepper.range, w.equipment.pepper.cone);
         }
         /// A puff of it, out to where it ends.
         void Puff(Vector3 nozzle, SimEvent e)
@@ -284,7 +284,7 @@ namespace PaidLeave.Core
                 case "spray":
                     Sfx?.Spray();
                     d.chest?.SprayPressed();
-                    SprayFrom(Muzzle(), e, w);
+                    SprayFrom(Muzzle(), e, w, Muzzle);
                     break;
                 case "extinguisher":
                     if (e.phase == "puff")
@@ -400,10 +400,12 @@ namespace PaidLeave.Core
                 {
                     var big = Civ(e.id)?.suit?.size ?? 1;
                     var at = (Vec3)e.at;
-                    Sfx?.Suit(e.phase, P(at, at.y + big), big);
+                    Sfx?.Suit(e.phase, P(at, at.y + big), big, PaidLeave.GameSound.VoiceTone.Pick("suit/" + e.id));
                     if (d.mist != null)
                         foreach (var p in PaidLeave.Views.SuitPuffs.Of(e.phase, new PaidLeave.Replay.V3(at.x, at.y, at.z), e.ry ?? 0, big))
                             d.mist.Fired(Three(p.from), Three(p.from), Three(p.way), p.range, p.cone, PaidLeave.Views.SuitPuffs.INK, p.thick);
+                    if (d.mist != null)
+                        foreach (var s in PaidLeave.Views.SuitPuffs.Wet(e.phase, new PaidLeave.Replay.V3(at.x, at.y, at.z), e.ry ?? 0, big, SharedTerrain.HeightAt(w.level, at.x, at.z))) d.mist.Squirt(s);
                     break;
                 }
                 case "riotGear": Sfx?.Suit("gear", mine ? (V3?)null : P(MatePos(w, e))); break;

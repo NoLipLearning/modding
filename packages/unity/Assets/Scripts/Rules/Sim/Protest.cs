@@ -13,7 +13,7 @@ namespace PaidLeave.Sim
         public string sign;
         /// <summary>march, guard, conga, riot, parade.</summary>
         public string role;
-        /// <summary>walk, charge, spent (ran past, puffing), fill (the pepper is working), fly, out (done for), then off home: leave, shed (getting out of the suit).</summary>
+        /// <summary>walk, charge, spent (ran past, puffing), fill (the pepper is working), fly, tight, ball, out (done for), then off home: leave, shed (getting out of the suit).</summary>
         public string act;
         /// <summary>Since when.</summary>
         public double at;
@@ -32,7 +32,7 @@ namespace PaidLeave.Sim
         public double wary;
         /// <summary>Conga and back to back: who is next to them in the line, by id.</summary>
         public string behind;
-        /// <summary>Flying: how fast, and which way they veer. `end`: fly, sag or burst.</summary>
+        /// <summary>Flying: how fast, and which way they veer. `end`: fly, sag, burst, tight or ball.</summary>
         public Vec3 v;
         public double veer;
         public string end;
@@ -103,7 +103,7 @@ namespace PaidLeave.Sim
     /// off the front; the one way in is the fan on their behind. It runs on the horde's clockwork (waves, the police line,
     /// how it ends) with other people in it, held by Mobs.cs so that they keep out of each other.
     /// </summary>
-    public static class Protest
+    public static partial class Protest
     {
         public const int POOL = 34;
         /// <summary>The crossing in front of the station.</summary>
@@ -236,7 +236,7 @@ namespace PaidLeave.Sim
         }
 
         static bool Up(Civilian c) => c.state != "down" && c.state != "gone";
-        static bool Sprayable(Civilian c) => c.suit != null && c.state != "gone" && c.suit.act != "fill" && c.suit.act != "fly" && c.suit.act != "out" && c.suit.act != "shed" && !c.suit.bare;
+        static bool Sprayable(Civilian c) => c.suit != null && c.state != "gone" && c.suit.act != "fill" && c.suit.act is not ("fly" or "tight" or "ball" or "out" or "shed") && !c.suit.bare;
 
         /// <summary>One puff of the can. True: this mode dealt with it.</summary>
         public static bool Spray(World world, Vec3 eye, Vec3 fwd)
@@ -274,9 +274,20 @@ namespace PaidLeave.Sim
                 d = Seen(body, FRONT, 0.34);
                 if (d >= 0 && d < best) (best, who, at, into) = (d, c, body, false);
             }
+            if (at != null && !into)
+            {
+                // On the vinyl, not inside it.
+                double x = eye.x - at.x, z = eye.z - at.z, l = Math.Max(0.5, V8.Hypot(x, z)), out1 = Math.Min(l * 0.6, 0.4 * who.suit.size);
+                at = new Vec3 { x = at.x + x / l * out1, y = at.y, z = at.z + z / l * out1 };
+            }
             var b = at ?? new Vec3 { x = eye.x + fwd.x * FRONT, y = eye.y + fwd.y * FRONT, z = eye.z + fwd.z * FRONT };
             world.events.Add(new SimEvent { t = world.t, type = "spray", hit = who != null, a = eye, b = b, big = Wears(world.officer, "riotArmor") ? "can" : null });
-            if (who == null) return true;
+            if (who == null)
+            {
+                // Next to them: on the road, unless it was meant for the sky.
+                if (fwd.y < 0.15) Spill(world, eye.x + fwd.x * 2.9, eye.z + fwd.z * 2.9, 0.16);
+                return true;
+            }
             var rng = RngRules.CreateRng(world.horde.protest.rng);
             var su = who.suit;
             if (into && !Covered(world, who))
@@ -285,6 +296,7 @@ namespace PaidLeave.Sim
                 su.by = world.officers.IndexOf(o);
                 su.haze = Math.Max(su.haze, Math.Min(0.3, su.dose * 0.3));
                 Happens(world, who, "fan");
+                Itches(su, 9);
                 if (su.dose >= 0.5 && rng.Next() < 0.05) Queasy(world, who, rng.Range(0.3, 1.2));
                 if (su.dose >= 1 - 1e-9) Fill(world, who, rng);
                 else
@@ -298,6 +310,7 @@ namespace PaidLeave.Sim
             {
                 double fx = Ahead(who).x * (o.pos.x - who.pos.x) + Ahead(who).z * (o.pos.z - who.pos.z);
                 Happens(world, who, "drip");
+                Spill(world, who.pos.x + (o.pos.x - who.pos.x) / Math.Max(1, V8.Hypot(o.pos.x - who.pos.x, o.pos.z - who.pos.z)) * 0.55, who.pos.z + (o.pos.z - who.pos.z) / Math.Max(1, V8.Hypot(o.pos.x - who.pos.x, o.pos.z - who.pos.z)) * 0.55, 0.22);
                 if (fx > 0)
                 {
                     // All over the window. It does not hurt, but it is all they see.
@@ -323,12 +336,12 @@ namespace PaidLeave.Sim
             var s = c.suit;
             Counts(world, s);
             (s.act, s.at, s.dose) = ("fill", world.t, 1);
-            s.behind = null;
+            (s.behind, s.fit, s.tipAt) = (null, -1, -1);
             Sign(world, c);
             if (rng.Next() < 0.17) Queasy(world, c, rng.Range(0.9, 1.6));
             // The first one always flies: that is how you find out.
             var r = rng.Next();
-            s.end = world.horde.downed == 0 || s.size > 1 || r < 0.5 ? "fly" : r < 0.75 ? "burst" : "sag";
+            s.end = world.horde.downed == 0 || s.size > 1 || r < 0.38 ? "fly" : r < 0.58 ? "burst" : r < 0.76 ? "ball" : r < 0.93 ? "tight" : "sag";
             s.veer = rng.Range(-1, 1);
             s.v = new Vec3();
             s.spoke = -9;
@@ -432,7 +445,7 @@ namespace PaidLeave.Sim
             {
                 if (c.suit == null || c.state == "gone" || c.suit.hurt) continue;
                 here++;
-                if (c.suit.act == "walk" || c.suit.act == "charge" || c.suit.act == "spent" || c.suit.act == "fill" || c.suit.act == "fly") left++;
+                if (c.suit.act == "walk" || c.suit.act == "charge" || c.suit.act == "spent" || c.suit.act is "fill" or "fly" or "tight" or "ball") left++;
             }
             if (p.phase == "march" && h.wave > 0 && h.toSpawn <= 0)
             {
@@ -604,8 +617,19 @@ namespace PaidLeave.Sim
                 Filling(world, c, since, rng);
                 return;
             }
+            if (s.act == "tight")
+            {
+                Tight(world, c, since, rng);
+                return;
+            }
+            if (s.act == "ball")
+            {
+                Ball(world, c, since, rng);
+                return;
+            }
             if (c.state == "down")
             {
+                (s.fit, s.tipAt) = (-1, -1);
                 // Lying down they forget the way home: a new one from where they get up.
                 (s.exit, s.to) = (null, s.exit != null ? null : s.to);
                 // Shot: the air goes out of it, and it was never about that.
@@ -618,6 +642,7 @@ namespace PaidLeave.Sim
                 return;
             }
             if (c.state != "idle") c.state = "idle";
+            if (Tipped(world, c)) return;
             s.haze = Math.Max(s.dose * 0.3, s.haze - Types.DT * 0.1);
             if (s.dose > 0) s.dose = Math.Max(0, s.dose - Types.DT * 0.05);
             if (CarHit.Reeling(world, c.id))
@@ -632,6 +657,9 @@ namespace PaidLeave.Sim
                 Shed(world, c, since, rng);
                 return;
             }
+            // Still getting to their feet: first that.
+            if (world.rising?[c.id] != null) return;
+            if (Slips(world, c, rng) || Coughs(world, c, rng)) return;
             if (s.act == "leave")
             {
                 Home(world, c, rng);
@@ -792,6 +820,18 @@ namespace PaidLeave.Sim
                     var k = (room - d) / d * 0.5;
                     (c.pos.x, c.pos.z) = (c.pos.x + x * k, c.pos.z + z * k);
                     Solid(world, c);
+                    // With their back to a wall they cannot: along it then, whichever way there is room.
+                    if (SharedMath.Dist2d(c.pos, o.pos) > room * 0.72) continue;
+                    double wx = c.pos.x, wz = c.pos.z, most = 0;
+                    Vec3 best = null;
+                    foreach (var side in new[] { 1, -1 })
+                    {
+                        (c.pos.x, c.pos.z) = (wx - z / d * side * 0.09, wz + x / d * side * 0.09);
+                        Solid(world, c);
+                        var far = SharedMath.Dist2d(c.pos, o.pos) + V8.Hypot(c.pos.x - wx, c.pos.z - wz);
+                        if (far > most + 1e-6) (most, best) = (far, new Vec3(c.pos));
+                    }
+                    (c.pos.x, c.pos.z) = (best.x, best.z);
                 }
             }
         }
@@ -811,12 +851,16 @@ namespace PaidLeave.Sim
             if (s.bare) return;
             if (s.wet > 0) s.wet = s.blind < world.t && s.wet >= 1 ? 0 : Math.Min(1, s.wet + Types.DT * 0.25);
             if (s.sick > 0) s.sick = Math.Min(1, s.sick + Types.DT * 0.14);
+            Hurls(world, c, rng);
             if (s.sickAt < 0 || world.t < s.sickAt || s.sick > 0 || s.act == "shed") return;
             s.sickAt = -1;
             s.sick = 0.05;
             s.blind = Math.Max(s.blind, world.t + 7);
             if (s.act == "charge") (s.act, s.at) = ("spent", world.t);
+            s.fit = -1;
             Happens(world, c, "sick");
+            // Half of it stays in there with them.
+            if (rng.Next() < 0.5) s.hurlAt = world.t + 1.05;
             Says(world, c, SICK_LINES, rng, 0);
             // It goes round.
             var told = false;
@@ -942,17 +986,7 @@ namespace PaidLeave.Sim
             var yaw = V8.Atan2(x, z);
             if (s.way == "roll" && !s.bare)
             {
-                // Chin on the knees and let the suit do the rest. Round and round: the angle only ever grows, so no picture goes backwards.
-                s.spin += went * Types.DT / 0.55;
-                var ball = Arms(SkeletonRules.POSES["idle"], -1.1, 1.1, -1.1, 1.1, -0.9);
-                (ball[0], ball[1], ball[2], ball[12], ball[13], ball[14], ball[15]) = (0.92 + 0.36 * V8.Cos(s.spin - 2.03), s.spin, 0.5, -1.2, 1.4, -1.2, 1.4);
-                // (Up and over their own head and down again, or the animal's face would go through the road. The long suits need more; the hips come
-                // half a radian late through the easing.)
-                if (s.kind == "lobster" || s.kind == "pickle" || s.kind == "cactus") ball[0] += 0.1 + 0.1 * V8.Cos(s.spin - 2.03);
-                var ease = 1 - V8.Exp(-9 * Types.DT);
-                for (var i = 0; i < ball.Count; i++) c.blend[i] = i == 1 ? ball[i] : c.blend[i] + (ball[i] - c.blend[i]) * ease;
-                c.pose = c.blend.Slice();
-                c.stride = null;
+                Rolled(c, went, 9);
                 c.yaw = SharedMath.WrapAngle(c.yaw + SharedMath.Clamp(SharedMath.WrapAngle(yaw - c.yaw), -4 * Types.DT, 4 * Types.DT));
                 return;
             }
@@ -1117,6 +1151,18 @@ namespace PaidLeave.Sim
             }
             Happens(world, c, s.end);
             if (s.end == "burst") Burst(world, c, rng, 2.6);
+            if (s.end == "tight")
+            {
+                (s.act, s.at) = ("tight", world.t);
+                return;
+            }
+            if (s.end == "ball")
+            {
+                var lane = Lane(world, c);
+                (s.act, s.at, s.v, s.spin) = ("ball", world.t, new Vec3 { x = lane.x, y = 0, z = lane.z }, 0);
+                (c.state, c.t, c.stride) = ("down", 0, null);
+                return;
+            }
             if (s.end != "fly")
             {
                 (s.act, s.at) = ("out", world.t);
@@ -1125,6 +1171,8 @@ namespace PaidLeave.Sim
                 return;
             }
             (s.act, s.at) = ("fly", world.t);
+            // All that spinning.
+            if (s.sick <= 0 && rng.Next() < 0.6) s.sickAt = world.t + 0.7;
             // Down, as far as anybody else's rules go: nobody steers this.
             (c.state, c.t, c.stride) = ("down", 0, null);
             s.v = new Vec3 { x = V8.Sin(c.yaw) * 0.8, y = 5.2, z = V8.Cos(c.yaw) * 0.8 };
@@ -1151,6 +1199,7 @@ namespace PaidLeave.Sim
                 s.v.y = SharedMath.Damp(s.v.y, (ground + up - c.pos.y) * 3.5, 4, Types.DT);
                 // What comes out of the fan, behind them all the way.
                 if (world.tick % 9 == 0) Happens(world, c, "trail");
+                if (s.sick > 0 && world.tick % 9 == 4) Rains(world, c, rng);
             }
             else s.v.y -= 11 * Types.DT;
             var to = new Vec3 { x = c.pos.x + s.v.x * Types.DT, y = Math.Max(ground, c.pos.y + s.v.y * Types.DT), z = c.pos.z + s.v.z * Types.DT };
@@ -1200,7 +1249,7 @@ namespace PaidLeave.Sim
                 }
                 // (Who stays on their feet makes no sound either, or it would boing thirty times a second.)
                 else if (p.kind != "civ" || world.civilians[(int)p.i].suit is not { } s || s.act == "fill" || s.act == "shed") continue;
-                else HandsOn.KnockOver(world, p, dir, Math.Min(3.4, v * 0.5));
+                else Topple(world, world.civilians[(int)p.i], dir, Math.Min(3.4, v * 0.5), 1);
                 Happens(world, c, "boing");
             }
         }
@@ -1223,6 +1272,7 @@ namespace PaidLeave.Sim
                 double x = o.pos.x - c.pos.x, z = o.pos.z - c.pos.z, d = Math.Max(0.05, V8.Hypot(x, z));
                 if (d > r) continue;
                 o.suit.dose += 0.5 / o.suit.size;
+                Itches(o.suit, 8);
                 o.suit.by = c.suit.by;
                 if (o.suit.dose >= 1) Fill(world, o, rng);
                 else CarHit.Reel(world, o.id, new XZ { x = x / d, z = z / d }, 3);
@@ -1251,7 +1301,7 @@ namespace PaidLeave.Sim
                 for (var i = 0; i < LOOKS; i++) t[k + i] = new List<string> { Name(k, i) };
             return t;
         }
-        public static void Frame(Civilian c, FrameCivilians f)
+        public static void Frame(World world, Civilian c, FrameCivilians f)
         {
             var s = c.suit;
             if (s == null || c.state == "gone") return;
@@ -1260,7 +1310,8 @@ namespace PaidLeave.Sim
             if (s.sick > 0) f.sick = Js.Round(s.sick * 50) / 50;
             if (s.wet > 0) f.wet = Js.Round(s.wet * 50) / 50;
             f.hold = Up(c) && s.act != "fill" ? s.sign : null;
-            f.air = Js.Round(s.air * 50) / 50;
+            // Every cough goes through the whole balloon.
+            f.air = Js.Round((s.air + (s.fit >= 0 ? Bark(world.t - s.fit) * 0.1 : 0)) * 50) / 50;
             f.haze = Js.Round(s.haze * 50) / 50;
             if (s.size != 1) f.size = s.size;
         }
