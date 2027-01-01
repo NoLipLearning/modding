@@ -36,7 +36,7 @@ static partial class Program
         };
         answers["screen.Blur"] = a => { if (a[0] != null) blurred++; return null; };
         n.Screen = Make<IVideoScreen>("screen");
-        n.Calls = new Sounds.Calls(n.Sound, Make<Sounds.ISoundCard>("card"), null, null);
+        n.Turns = new Sounds.Turns(n.Sound, Make<Sounds.ISoundCard>("card"));
         n.Own = new PaidLeave.Talk.VoiceStore();
         n.Voices = n.Sound.Tone;
         n.Films = new Films(Make<ITapes>("tapes"));

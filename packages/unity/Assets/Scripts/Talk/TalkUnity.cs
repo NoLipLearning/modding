@@ -41,26 +41,35 @@ namespace PaidLeave.Talk
         /// Voice chat asks this one for the microphone too.
         public MicSound Sound { get; }
         public OfflineListener Listener { get; }
-        public Mic Mic { get; }
-        public VoiceCommands Voice { get; }
+        public Mic Mic { get; private set; }
+        public VoiceCommands Voice { get; private set; }
         public VoiceStore Voices { get; } = new VoiceStore();
 
-        /// `folder`: with the listener's files (build/listen.mjs). `deps`: the game's part; the clock, the listener and where
-        /// reports go are filled in here. `onHeard`: what voice control heard. `toClip`: see Capture.
-        public TalkUnity(IMic device, string folder, Store store, MicDeps deps, Action<Heard> onHeard, Action<IMicStream, Func<bool>> toClip = null)
+        readonly Store store;
+        readonly Action<IMicStream, Func<bool>> toClip;
+
+        /// `folder`: with the listener's files (build/listen.mjs). `toClip`: see Capture.
+        public TalkUnity(IMic device, string folder, Store store, Action<IMicStream, Func<bool>> toClip = null)
         {
-            this.device = device;
+            (this.device, this.store, this.toClip) = (device, store, toClip);
             Sound = new MicSound(new Microphone(device));
             // The files come with the game, so there is no download to tell of.
             worker = new ListenWorker(_ => File.Exists(Path.Combine(folder, "words.txt")) ? new Ear(folder) : throw new FileNotFoundException("the listener's files are not in " + folder));
             Listener = new OfflineListener(() => worker);
+        }
+
+        /// Mic mode. `deps`: the game's part (`PlayDeps.mic`); the clock, the listener and where reports go are filled in here.
+        public Mic MakeMic(MicDeps deps)
+        {
             deps.offline = Listener;
             deps.timers = timers;
             deps.getItem = store.Get;
             deps.setItem = store.Set;
-            Mic = new Mic(deps, new Capture(Sound, toClip));
-            Voice = new VoiceCommands(onHeard, () => new OfflineRecognition(Sound, Listener), timers);
+            return Mic = new Mic(deps, new Capture(Sound, toClip));
         }
+        /// Voice control. `onHeard`: what it heard (`PlayDeps.voice`).
+        public VoiceCommands MakeVoice(Action<Heard> onHeard) =>
+            Voice = new VoiceCommands(onHeard, () => new OfflineRecognition(Sound, Listener), timers);
 
         /// The clock that `VoiceStore.Stage` and `Claim` want.
         public double Now => timers.Now;
@@ -76,13 +85,13 @@ namespace PaidLeave.Talk
         /// From `OnApplicationFocus`.
         public void Focus(bool front)
         {
-            if (!front) Mic.Blur();
+            if (!front) Mic?.Blur();
         }
 
         public void Dispose()
         {
-            Mic.Close();
-            Voice.Want(false);
+            Mic?.Close();
+            Voice?.Want(false);
             worker.Dispose();
             device.Close();
         }

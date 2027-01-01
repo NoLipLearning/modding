@@ -225,6 +225,9 @@ namespace PaidLeave.Core
             (this.maxAniso, this.people, this.mouths, this.lent, levelData) = (maxAniso, people, mouths, lent ?? new ViewsLent(), first);
             lent = this.lent;
             Falls = lent.falls;
+            // What the town leaves to others, before the first street is built: cars that stand about, and furniture that can be knocked over.
+            PaidLeave.CarPaint.Standing.Hook();
+            Falls?.Install();
             this.lent.level?.Invoke(first);
             faces = new OtherFaces(mouths);
             scene.Add(ShadowWarmer());

@@ -44,6 +44,9 @@ namespace PaidLeave.Online
             Room.Signal = Voice.Heard;
         }
 
+        /// What the player says with the talk key held goes into a film of the play too (`Capture`).
+        public void ToClip(Talk.IMicStream mic, Func<bool> live) => sound.AddMicToClip(mic, live);
+
         /// `now`: the picture's own clock in seconds. Also while no call is on the screen.
         public void Begin(double now)
         {

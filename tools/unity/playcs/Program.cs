@@ -155,6 +155,7 @@ static partial class Program
             var flecks = new PaidLeave.Flecks();
             var effects = new EffectsLent(flecks, new PaidLeave.Billows(flecks));
             effects.Install();
+            PaidLeave.Town.Loose.level = id => SharedLevel.LoadLevel(PaidLeave.Sim.Json.Read(File.ReadAllText(Path.Combine(content, "levels", id + ".json"))));
             views = new PaidLeave.Core.Views(book.Level("route9"), 8, new PaidLeave.People.PeopleMaker(), sound.Mouths, () => play?.World, effects.Lent);
             var chest = new PaidLeave.Views.ChestRig(views.camera);
             var wires = new PaidLeave.Views.TaserWires(views.scene);
