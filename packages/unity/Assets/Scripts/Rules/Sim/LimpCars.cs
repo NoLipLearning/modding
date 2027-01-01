@@ -201,7 +201,7 @@ namespace PaidLeave.Sim
             {
                 var fast = Math.Abs(car.speed);
                 if (!Near(rd, car.pos.x, car.pos.z, (car.half?.z ?? 2.4) + 1.2)) continue;
-                if (rd.sleeping && fast > 0.2)
+                if (rd.sleeping && (fast > 0.2 || Mayhem.On && RagdollCarSolid.In(RagdollCarSolid.CarSolid(new CarSolidCar(car) { pos = Stands(world, car) }), rd.pos)))
                 {
                     rd.sleeping = false;
                     rd.calmTime = 0;

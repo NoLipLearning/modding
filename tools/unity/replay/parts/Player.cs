@@ -307,6 +307,7 @@ sealed class VideoStand : IVideoRules, IVideoScene, IVideoSound, IVideoPage, IVi
         readonly VideoStand w;
         public Cut(VideoStand w) => this.w = w;
         public void Clear(V3 cam, IReadOnlyList<V3> targets) => w.Say("clear", cam, new JArray(targets.Select(x => new JArray(x.x, x.y, x.z))));
+        public void Circle(V3 cam, IReadOnlyList<V3> targets, bool fresh) => Clear(cam, targets);
         public void Again() => w.Say("again");
         public void Restore() => w.Say("restore");
     }

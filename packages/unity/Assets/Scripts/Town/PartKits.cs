@@ -58,8 +58,10 @@ namespace PaidLeave.Town
             var tall = hung.TallOf(all.FindAll(g => !up.Contains(g)));
             var group = new Group();
             group.name = name;
-            foreach (var (called, mine) in new List<(string, Predicate<BufferGeometry>)> { (Hung.Name, up.Contains), (Hung.Tall, tall.Contains),
-                (Hung.Low, g => !up.Contains(g) && !tall.Contains(g)) })
+            var sorts = new List<(string, Predicate<BufferGeometry>)> { (Hung.Name, up.Contains), (Hung.Low, g => !up.Contains(g) && !tall.Contains(g)) };
+            // Each tall thing by itself, or the pillar in the way would take the wall panels across the room with it.
+            foreach (var one in Hung.Each(tall)) sorts.Add(($"{Hung.Tall} {sorts.Count} of {name}", one.Contains));
+            foreach (var (called, mine) in sorts)
             {
                 var made = new List<Object3D>(Only(mine).Bake(name).children);
                 made.AddRange(pictures.Only(mine).Build(name, false).children);
