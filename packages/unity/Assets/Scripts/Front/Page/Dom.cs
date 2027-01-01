@@ -429,6 +429,7 @@ namespace PaidLeave.Front
             }
             if (to.Tag == "summary" && to.Parent != null) to.Parent.Open = !to.Parent.Open;
             if (to.Tag == "input" && to.Type == "file") Doc.Ask(to);
+            if (to.Closest("a")?.Href is { } web && (web.StartsWith("https://") || web.StartsWith("http://"))) Doc.Browse(web);
             if (to.Tag != "label") return;
             var name = to.GetAttribute("for");
             var own = !string.IsNullOrEmpty(name) ? Doc.Root.QuerySelector("#" + name) : to.QuerySelector("input, select");
@@ -740,6 +741,8 @@ namespace PaidLeave.Front
         public static El Root { get; private set; } = new El("html");
         public static El Body { get; private set; } = Root.AppendChild(new El("body"));
         public static IPageHost Host;
+        /// Opens a web page in the player's own browser: what a click on a link does.
+        public static Action<string> Browse = _ => { };
         /// Something changed, so the page has to be laid out and painted again.
         public static bool Changed = true;
         /// Nobody has laid it out since the last change.

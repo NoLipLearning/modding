@@ -32,7 +32,36 @@ static class LanCheck
         public double Waited => to.Waited;
     }
 
-    sealed class Player
+    /// The game's own room, as RoomUnity.cs makes it, but for the friends' voices.
+    public sealed class RealRoom : IAppRoom
+    {
+        readonly Alarms clock = new Alarms();
+        readonly SceneRoom scene;
+        public readonly PaidLeave.Online.Room Room;
+        public readonly Coop Coop;
+        ICoopRoom IAppRoom.Room => Room;
+        public IRoomVoice Voice { get; }
+        public RealRoom(App app, IRoomVoice voice, Action<Exception> wrong)
+        {
+            clock.Fault = wrong;
+            var hooks = new CoopHooks();
+            var seats = new SavedSeats(new Drawer(), new Drawer(), () => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+            var lines = new Lines();
+            Coop = new Coop(hooks, new SimRules(app.Files.Book), u => new PaidLeave.Online.Line(lines, clock, u, "x"), clock, seats, () => Server.Url(PageAddress.App));
+            Room = new PaidLeave.Online.Room(hooks, () => app.Menus, app.Desk, seats, clock, () => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) { Voice = Voice = voice };
+            Room.Open(Coop);
+            scene = new SceneRoom(Room, () => ((IRoomPlay)app.Desk).Showing != null);
+        }
+        public void Connect(PaidLeave.CarPaint.SprungCars cars, PaidLeave.People.Ragdolls falls) => scene.Connect(cars, falls);
+        public PaidLeave.People.CoopRoom Falls() => scene.Falls();
+        public void Key(string code, bool down, bool repeat) { }
+        public void Blur() { }
+        public void Begin(double now) => clock.Ring(now);
+        public void Update(bool playing, bool filming) { }
+        public void Bye() { }
+    }
+
+    public sealed class Player
     {
         public readonly Alarms Clock = new Alarms();
         readonly Lines lines = new Lines();

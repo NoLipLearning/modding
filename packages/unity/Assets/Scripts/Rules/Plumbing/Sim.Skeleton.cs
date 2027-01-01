@@ -143,16 +143,16 @@ namespace PaidLeave.Sim
         public object Copy() => new HitVolume(this);
     }
 
-    public sealed partial class Shape22 : ICopy
+    public sealed partial class Shape21 : ICopy
     {
-        public Shape22() { }
-        public Shape22(Shape22 o)
+        public Shape21() { }
+        public Shape21(Shape21 o)
         {
             if (o == null) return;
             a = o.a;
             b = o.b;
             r = o.r;
         }
-        public object Copy() => new Shape22(this);
+        public object Copy() => new Shape21(this);
     }
 }

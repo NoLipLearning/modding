@@ -98,7 +98,38 @@ export const PATCHES = {
     ['type Boxes = { has(i: number): boolean };', 'type Boxes = ReadonlySet<number>;'],
     ['mine: under.length ? { has: (i) => mine.has(i) || under.includes(i) } : mine', 'mine: under.length ? new Set([...mine, ...under]) : mine'],
   ],
+  // Given back bare, where 'clear' may come back too, these became a table that nobody can read as a place to stop.
+  'sim/src/pursuitTraffic.ts': [
+    [
+      'return { stopAt: { x: car.pos.x + fx * ahead, z: car.pos.z + fz * ahead } };',
+      'const short: { stopAt: XZ } = { stopAt: { x: car.pos.x + fx * ahead, z: car.pos.z + fz * ahead } };\n    return short;',
+    ],
+    [
+      `return {
+    stopAt: { x: rail.x[at]! + ax * (t + go) + sx * off, z: rail.z[at]! + az * (t + go) + sz * off },
+  };`,
+      `const kerb: { stopAt: XZ } = {
+    stopAt: { x: rail.x[at]! + ax * (t + go) + sx * off, z: rail.z[at]! + az * (t + go) + sz * off },
+  };
+  return kerb;`,
+    ],
+  ],
   'sim/src/scene.ts': [
+    // Said to be a gesture of the scene, or it gets a class of its own that has no room for `hold` (joinBeats).
+    [
+      `who: b.hands ? 'officer' : (b.who ?? who),
+      ...(b.do ? { do: b.do } : {}),
+      ...(b.hands ? { hands: b.hands } : {}),
+      ...(b.face !== undefined ? { face: b.face } : {}),
+      ...(b.hand ? { hand: b.hand } : {}),
+    })),`,
+      `who: b.hands ? 'officer' : (b.who ?? who),
+      ...(b.do ? { do: b.do } : {}),
+      ...(b.hands ? { hands: b.hands } : {}),
+      ...(b.face !== undefined ? { face: b.face } : {}),
+      ...(b.hand ? { hand: b.hand } : {}),
+    }) as NonNullable<SceneState['acts']>[number]),`,
+    ],
     ['const { command, ask, ...rest } = keys;', 'const { command, ask } = keys;\n  const rest: T = { ...keys };\n  delete rest.command;\n  delete rest.ask;'],
     [
       'Object.assign({}, ...(incident.scenes ?? []).map((s) => s.props ?? {})) as NonNullable<\n    SceneScript[\'props\']\n  >;',

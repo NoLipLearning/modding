@@ -24,7 +24,7 @@ namespace PaidLeave.Sim
         public string node;
         public double step;
         /// <summary>What people are about to do on the words of the line being said.</summary>
-        public List<ISceneStateActs> acts;
+        public List<SceneStateActs> acts;
         /// <summary>The last big reaction (dialogue/takes.ts).</summary>
         public SceneStateTook took;
         /// <summary>The next step can't happen before this; between scenes, the next one can't start before it.</summary>
@@ -205,16 +205,6 @@ namespace PaidLeave.Sim
         public double? take;
         public double? loud;
         public string acting;
-    }
-
-    public sealed partial class Shape16
-    {
-        public string hand;
-        public string face;
-        public string hands;
-        public string @do;
-        public double at;
-        public string who;
     }
 
     public sealed partial class SceneRulesShape
@@ -1044,9 +1034,9 @@ namespace PaidLeave.Sim
             if (written != null || def?.acted == true) world.floor.acts = null;
             if (beats.Count == 0) return;
             s.acts = Beats.JoinBeats(
-                new List<IShape16>((s.acts ?? new List<ISceneStateActs>()).ConvertAll(x1 => (IShape16)x1)) {
+                new List<SceneStateActs>(s.acts ?? new List<SceneStateActs>()) {
                     Js.Spread(beats.ConvertAll(
-                        b => (IShape16)new Shape16 {
+                        b => new SceneStateActs {
                             at = world.t + Math.Max(
                                 0,
                                 Beats.WordTime(text, b.on, secs) + (b.late ?? 0) - Beats.StrokeAt(b)
@@ -1059,7 +1049,7 @@ namespace PaidLeave.Sim
                         }
                     )),
                 }
-            )?.ConvertAll(x2 => (ISceneStateActs)x2);
+            );
         }
 
         /// <summary>
@@ -1088,12 +1078,12 @@ namespace PaidLeave.Sim
             var now = first != null && who != "officer" ? !StageRules.FaceFresh(world, who) : (bool?)null;
             if (now == true) StageRules.FaceUntil(world, who, first.face, until);
             s.acts = Beats.JoinBeats(
-                new List<ISceneStateActs>(s.acts ?? new List<ISceneStateActs>()) {
+                new List<SceneStateActs>(s.acts ?? new List<SceneStateActs>()) {
                     Js.Spread((now == true ? beats.FindAll(b => b != first) : beats).ConvertAll(
                         b =>
                         {
                             if (Js.Truthy(b.hands))
-                                return (ISceneStateActs)new SceneStateActs {
+                                return new SceneStateActs {
                                     at = world.t + Math.Max(0, Beats.WordTime(text, b.on, secs) - Beats.StrokeAt(b)),
                                     who = "officer",
                                     hands = b.hands,
@@ -1104,7 +1094,7 @@ namespace PaidLeave.Sim
                             var lag = Js.Truthy(move)
                                 ? -Beats.BeatInfo(move).hit
                                 : Js.Truthy(b.on) ? -0.12 : by == who ? 0 : Math.Min(0.5, secs * 0.35);
-                            return (ISceneStateActs)new SceneStateActs {
+                            return new SceneStateActs {
                                 at = world.t + Math.Max(0, Beats.WordTime(text, b.on, secs) + lag),
                                 who = by,
                                 until = until,
@@ -1123,12 +1113,12 @@ namespace PaidLeave.Sim
             var s = world.scene;
             if (!Js.Truthy(s.acts?.Count)) return;
             // Decided first: one of these may be the face the next one has to wait for.
-            var late = new JsSet<ISceneStateActs>(s.acts.FindAll(
+            var late = new JsSet<SceneStateActs>(s.acts.FindAll(
                 a => Js.Truthy(a.until)
                 && Js.Truthy(a.face)
                 && StageRules.FaceFresh(world, a.who)
             ));
-            bool Waits(ISceneStateActs a) => late.Has(a);
+            bool Waits(SceneStateActs a) => late.Has(a);
             foreach (var a in s.acts.Each())
             {
                 if (world.t < a.at || Waits(a)) continue;
@@ -1146,7 +1136,7 @@ namespace PaidLeave.Sim
                             new ActBeatB { @do = a.@do, hold = Js.Truthy(a.hold) ? a.hold : (double?)null }
                         );
                 }
-                else if (a.who != "officer") StageRules.ActBeat(world, a.who, (IActBeatB)a);
+                else if (a.who != "officer") StageRules.ActBeat(world, a.who, a);
                 else
                 {
                     if (Js.Truthy(a.face))
@@ -1156,8 +1146,7 @@ namespace PaidLeave.Sim
                             a.face,
                             a.until ?? world.t + DialogueReactions.LINGER
                         );
-                    if (Js.Truthy(a.@do) || Js.Truthy(a.hands))
-                        OfficerActing.OfficerDoes(world, (IOfficerBeatB)a, s.by);
+                    if (Js.Truthy(a.@do) || Js.Truthy(a.hands)) OfficerActing.OfficerDoes(world, a, s.by);
                 }
             }
             s.acts = s.acts.FindAll(a => world.t < a.at || Waits(a));

@@ -91,6 +91,7 @@ namespace PaidLeave.Core
             if (calls != null)
                 try { Directory.CreateDirectory(calls); }
                 catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Debug.LogWarning("The calls folder: " + e.Message); }
+            Doc.Browse = Application.OpenURL;
             app = new App(new AppParts
             {
                 Content = Path.Combine(Rules.Files, "content"), Calls = calls, OpenCalls = calls == null ? (Action)null : () => Application.OpenURL(new Uri(calls).AbsoluteUri), Effects = effects.Effects, Screen = screen, Sound = sound.Card, Store = store,

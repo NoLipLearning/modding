@@ -241,7 +241,7 @@ namespace PaidLeave.Sim
         public HeardOf heardOf;
     }
 
-    public sealed partial class Shape17
+    public sealed partial class Shape16
     {
         public string id;
         public Vec3 pos;
@@ -1344,7 +1344,7 @@ namespace PaidLeave.Sim
                 w.cars = UnitCars(shift).ConvertAll(
                     arg =>
                     {
-                        var car = new Shape17(arg);
+                        var car = new Shape16(arg);
                         return new Vehicle(car) {
                             pos = new Vec3(car.pos),
                             seats = new List<double>(car.seats),

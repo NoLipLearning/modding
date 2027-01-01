@@ -22,7 +22,7 @@ namespace PaidLeave.Sim
         public Snapshot call;
     }
 
-    public sealed partial class Shape18
+    public sealed partial class Shape17
     {
         /// <summary>1, 2, 3… in the order dispatch offered them.</summary>
         public double n;
@@ -86,7 +86,7 @@ namespace PaidLeave.Sim
         public string carId;
     }
 
-    public sealed partial class Shape19
+    public sealed partial class Shape18
     {
         public double seed;
         /// <summary>Shift length in seconds (default 30 minutes, 15 on a first shift).</summary>
@@ -143,12 +143,12 @@ namespace PaidLeave.Sim
             rest["calls"] = shift.calls.ConvertAll(
                 arg =>
                 {
-                    var c = new Shape18(arg);
+                    var c = new Shape17(arg);
                     return c;
                 }
             );
             var incidents = shift.opts.incidents;
-            var opts = new Shape19(shift.opts);
+            var opts = new Shape18(shift.opts);
             rest["opts"] = opts;
             return new ShiftSnapshot {
                 version = 1,

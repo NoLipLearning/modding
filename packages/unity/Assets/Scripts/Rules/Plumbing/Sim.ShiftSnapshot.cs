@@ -22,129 +22,129 @@ namespace PaidLeave.Sim
         public object Copy() => new ShiftSnapshot(this);
     }
 
+    public sealed partial class Shape17 : ICopy
+    {
+        public Shape17() { }
+        public Shape17(Shape17 o)
+        {
+            if (o == null) return;
+            n = o.n;
+            incidentId = o.incidentId;
+            siteId = o.siteId;
+            site = o.site;
+            kind = o.kind;
+            k9 = o.k9;
+            k9Asked = o.k9Asked;
+            place = o.place;
+            address = o.address;
+            repeated = o.repeated;
+            seed = o.seed;
+            storyVars = o.storyVars;
+            state = o.state;
+            offeredAt = o.offeredAt;
+            acceptedAt = o.acceptedAt;
+            updates = o.updates;
+            exchange = o.exchange;
+            brief = o.brief;
+            briefed = o.briefed;
+            startedAt = o.startedAt;
+            endedAt = o.endedAt;
+            awaySince = o.awaySince;
+            awayTold = o.awayTold;
+            at = o.at;
+            big = o.big;
+            told = o.told;
+            result = o.result;
+            happened = o.happened;
+            deed = o.deed;
+            broughtUp = o.broughtUp;
+            pinned = o.pinned;
+            pursuit = o.pursuit;
+            carId = o.carId;
+        }
+        public Shape17(ShiftCall o)
+        {
+            if (o == null) return;
+            n = o.n;
+            incidentId = o.incidentId;
+            siteId = o.siteId;
+            site = o.site;
+            kind = o.kind;
+            k9 = o.k9;
+            k9Asked = o.k9Asked;
+            place = o.place;
+            address = o.address;
+            repeated = o.repeated;
+            seed = o.seed;
+            storyVars = o.storyVars;
+            state = o.state;
+            offeredAt = o.offeredAt;
+            acceptedAt = o.acceptedAt;
+            updates = o.updates;
+            exchange = o.exchange;
+            brief = o.brief;
+            briefed = o.briefed;
+            startedAt = o.startedAt;
+            endedAt = o.endedAt;
+            awaySince = o.awaySince;
+            awayTold = o.awayTold;
+            at = o.at;
+            big = o.big;
+            told = o.told;
+            result = o.result;
+            happened = o.happened;
+            deed = o.deed;
+            broughtUp = o.broughtUp;
+            pinned = o.pinned;
+            pursuit = o.pursuit;
+            carId = o.carId;
+        }
+        public object Copy() => new Shape17(this);
+    }
+
     public sealed partial class Shape18 : ICopy
     {
         public Shape18() { }
         public Shape18(Shape18 o)
         {
             if (o == null) return;
-            n = o.n;
-            incidentId = o.incidentId;
-            siteId = o.siteId;
-            site = o.site;
-            kind = o.kind;
-            k9 = o.k9;
-            k9Asked = o.k9Asked;
-            place = o.place;
-            address = o.address;
-            repeated = o.repeated;
             seed = o.seed;
-            storyVars = o.storyVars;
-            state = o.state;
-            offeredAt = o.offeredAt;
-            acceptedAt = o.acceptedAt;
-            updates = o.updates;
-            exchange = o.exchange;
-            brief = o.brief;
-            briefed = o.briefed;
-            startedAt = o.startedAt;
-            endedAt = o.endedAt;
-            awaySince = o.awaySince;
-            awayTold = o.awayTold;
-            at = o.at;
-            big = o.big;
-            told = o.told;
-            result = o.result;
-            happened = o.happened;
-            deed = o.deed;
-            broughtUp = o.broughtUp;
-            pinned = o.pinned;
-            pursuit = o.pursuit;
-            carId = o.carId;
+            length = o.length;
+            firstShift = o.firstShift;
+            early = o.early;
+            names = o.names;
+            driverMode = o.driverMode;
+            twists = o.twists;
+            equipment = o.equipment;
+            ragdoll = o.ragdoll;
+            mods = o.mods;
+            daily = o.daily;
+            time = o.time;
+            tutorial = o.tutorial;
+            spike = o.spike;
+            pursuitRun = o.pursuitRun;
+            freeRoam = o.freeRoam;
         }
-        public Shape18(ShiftCall o)
+        public Shape18(ShiftOpts o)
         {
             if (o == null) return;
-            n = o.n;
-            incidentId = o.incidentId;
-            siteId = o.siteId;
-            site = o.site;
-            kind = o.kind;
-            k9 = o.k9;
-            k9Asked = o.k9Asked;
-            place = o.place;
-            address = o.address;
-            repeated = o.repeated;
             seed = o.seed;
-            storyVars = o.storyVars;
-            state = o.state;
-            offeredAt = o.offeredAt;
-            acceptedAt = o.acceptedAt;
-            updates = o.updates;
-            exchange = o.exchange;
-            brief = o.brief;
-            briefed = o.briefed;
-            startedAt = o.startedAt;
-            endedAt = o.endedAt;
-            awaySince = o.awaySince;
-            awayTold = o.awayTold;
-            at = o.at;
-            big = o.big;
-            told = o.told;
-            result = o.result;
-            happened = o.happened;
-            deed = o.deed;
-            broughtUp = o.broughtUp;
-            pinned = o.pinned;
-            pursuit = o.pursuit;
-            carId = o.carId;
+            length = o.length;
+            firstShift = o.firstShift;
+            early = o.early;
+            names = o.names;
+            driverMode = o.driverMode;
+            twists = o.twists;
+            equipment = o.equipment;
+            ragdoll = o.ragdoll;
+            mods = o.mods;
+            daily = o.daily;
+            time = o.time;
+            tutorial = o.tutorial;
+            spike = o.spike;
+            pursuitRun = o.pursuitRun;
+            freeRoam = o.freeRoam;
         }
         public object Copy() => new Shape18(this);
-    }
-
-    public sealed partial class Shape19 : ICopy
-    {
-        public Shape19() { }
-        public Shape19(Shape19 o)
-        {
-            if (o == null) return;
-            seed = o.seed;
-            length = o.length;
-            firstShift = o.firstShift;
-            early = o.early;
-            names = o.names;
-            driverMode = o.driverMode;
-            twists = o.twists;
-            equipment = o.equipment;
-            ragdoll = o.ragdoll;
-            mods = o.mods;
-            daily = o.daily;
-            time = o.time;
-            tutorial = o.tutorial;
-            spike = o.spike;
-            pursuitRun = o.pursuitRun;
-            freeRoam = o.freeRoam;
-        }
-        public Shape19(ShiftOpts o)
-        {
-            if (o == null) return;
-            seed = o.seed;
-            length = o.length;
-            firstShift = o.firstShift;
-            early = o.early;
-            names = o.names;
-            driverMode = o.driverMode;
-            twists = o.twists;
-            equipment = o.equipment;
-            ragdoll = o.ragdoll;
-            mods = o.mods;
-            daily = o.daily;
-            time = o.time;
-            tutorial = o.tutorial;
-            spike = o.spike;
-            pursuitRun = o.pursuitRun;
-            freeRoam = o.freeRoam;
-        }
-        public object Copy() => new Shape19(this);
     }
 }

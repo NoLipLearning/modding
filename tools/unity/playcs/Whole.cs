@@ -23,6 +23,17 @@ static partial class Program
         public void Close() { }
         public int Read(float[] to) => 0;
     }
+    /// The web page that the last link went to.
+    static string browsed = "";
+    /// A film with nothing in it.
+    sealed class NoFilm : PaidLeave.FilmFile
+    {
+        public override void Begin() => File.WriteAllBytes(Path, new byte[4000]);
+        public override void Picture(byte[] bgra, double at) { }
+        public override void Sound(float[] pairs, int n, double at) { }
+        public override void Finish() { }
+        public override void Dispose() { }
+    }
     sealed class Talker : IAppTalk
     {
         public MicSound Sound { get; } = new MicSound(new DeafMic());
@@ -56,7 +67,10 @@ static partial class Program
         Kept.Use(store);
         void Wrong(Exception e) { faults++; if (faults < 12) Console.WriteLine("WRONG " + e); }
         Clock.Fault = Wrong;
-        var sheet = new MenuSheet(_ => { }, () => "") { File = f => File.Exists(Path.Combine(site, f)) ? File.ReadAllBytes(Path.Combine(site, f)) : null, Downloads = made };
+        // What was asked for and is not there. The recordings are not read here: one that exists is a second and a half of a tone.
+        var missing = new SortedSet<string>();
+        byte[] Missed(string f) { lock (missing) missing.Add(f); return null; }
+        var sheet = new MenuSheet(_ => { }, () => "") { File = f => File.Exists(Path.Combine(site, f)) ? File.ReadAllBytes(Path.Combine(site, f)) : Missed("picture " + f), Downloads = made };
         Pen.Wide = sheet.Wide;
         Pen.Forget();
         var to = new PageSheet(sheet);
@@ -68,6 +82,18 @@ static partial class Program
         var flecks = new Flecks();
         var effects = new EffectsLent(flecks, new Billows(flecks));
         var card = new SoundCard(made, 48000, null);
+        if (File.Exists(made + "/recordings.txt"))
+        {
+            var there = File.ReadAllLines(made + "/recordings.txt").ToHashSet();
+            var tone = Enumerable.Range(0, 36000).Select(i => (float)(0.3 * Math.Sin(i * 0.03))).ToArray();
+            card.Shelf.Open = f =>
+            {
+                var bare = f.StartsWith("voice/") ? f[6..] : f;
+                if (there.Contains(bare[..bare.LastIndexOf('.')])) return (new[] { tone }, 24000);
+                Missed("recording " + f);
+                return null;
+            };
+        }
         int drawn = 0, display = 0;
         // What the last drawing of the display came with.
         var (words, orders, afresh) = ("", 0, false);
@@ -84,13 +110,31 @@ static partial class Program
         mine["id"] = "my-stop";
         File.WriteAllText(made + "/calls/mine.json", mine.ToString());
         File.WriteAllText(made + "/calls/broken.json", "{ no");
+        var real = (Environment.GetEnvironmentVariable("ALONE") ?? "") is { } part0 && (part0.StartsWith("modes") || part0 is "buttons" or "room");
+        answers["voice.Trouble"] = _ => "";
+        // A camera that writes down what it was asked and always has its film at once.
+        var films = new Queue<string>();
+        var film = 0;
+        string Film(object id) { var f = $"{made}/films/clip-{id}.mp4"; File.WriteAllBytes(f, new byte[4000]); films.Enqueue($"{{\"id\":{id},\"path\":\"{f}\",\"size\":4000,\"seconds\":6}}"); return f; }
+        // A link opens the browser.
+        Doc.Browse = web => { browsed = web; };
+        if (real)
+        {
+            PaidLeave.FilmFile.Other = () => new NoFilm();
+            answers["tapes.Can"] = answers["tapes.Room"] = _ => true;
+            answers["tapes.Start"] = answers["tapes.Reel"] = _ => ++film;
+            answers["tapes.Stop"] = a => Film(a[0]);
+            answers["tapes.End"] = a => (bool)a[1] ? Film(a[0]) : null;
+            answers["tapes.Take"] = _ => films.Count > 0 ? films.Dequeue() : null;
+        }
+        LanCheck.RealRoom ours = null;
         var watch = Stopwatch.StartNew();
         var app = new App(new AppParts
         {
             Content = content, Calls = made + "/calls", OpenCalls = () => { }, Effects = effects, Screen = Make<IAppScreen>("screen"), Sound = card, Store = store, Tapes = new Tapes(card.Mixer, made + "/films"),
             VideoTapes = Make<PaidLeave.Replay.ITapes>("tapes"), Display = (o, w, fresh) => { display++; if (fresh) words = w; else words += w; (orders, afresh) = (o.Length, afresh || fresh); }, Keep = (p, n) => true,
-            Model = f => File.Exists(site + "/models/" + f) ? File.ReadAllBytes(site + "/models/" + f) : Directory.GetFiles(site + "/models", Path.GetFileName(f), SearchOption.AllDirectories).Select(File.ReadAllBytes).FirstOrDefault(),
-            Talk = new Talker(), Room = _ => Make<IAppRoom>("room"), Reports = _ => Make<IReports>("reports"), Quit = () => { }, Wrong = Wrong,
+            Model = f => File.Exists(site + "/models/" + f) ? File.ReadAllBytes(site + "/models/" + f) : Directory.GetFiles(site + "/models", Path.GetFileName(f), SearchOption.AllDirectories).Select(File.ReadAllBytes).FirstOrDefault() ?? Missed("model " + f),
+            Talk = new Talker(), Room = a => real ? ours = new LanCheck.RealRoom(a, Make<IRoomVoice>("voice"), Wrong) : Make<IAppRoom>("room"), Reports = _ => Make<IReports>("reports"), Quit = () => { }, Wrong = Wrong,
         });
         Want(true, $"everything is made, in {watch.Elapsed.TotalSeconds:0.0} s");
         Want(app.Files.Contents.Community?.Count == 2, $"the calls folder: {string.Join(", ", app.Files.Contents.Community?.Select(c => c.ToString().Length > 160 ? c.ToString()[..160] : c.ToString()) ?? Array.Empty<string>())}");
@@ -135,6 +179,24 @@ static partial class Program
         Turn(3);
         Want(app.Desk.Mode == "menu" && Shows("menu"), "the title screen is there");
         Told("the title screen");
+        // ALONE=calls:0/4, buttons, modes, room: Sweep.cs.
+        var alone = Environment.GetEnvironmentVariable("ALONE") ?? "";
+        if (alone.StartsWith("calls:") || alone.StartsWith("modes") || alone is "buttons" or "room")
+        {
+            var kit = new Sweep.Kit { App = app, Made = made, Site = site, Content = content, Want = Want, Turn = Turn, Faults = () => faults, Missing = missing, Display = () => words, Browsed = () => browsed };
+            Sweep.Listen(kit);
+            if (alone == "buttons") Sweep.Buttons(kit);
+            else if (alone.StartsWith("modes")) Sweep.Modes(kit, alone.Length > 6 ? alone[6..] : "");
+            else if (alone == "room") Sweep.Room(kit, ours);
+            else
+            {
+                var part = alone[6..].Split('/');
+                if (part.Length == 2) Sweep.Calls(kit, int.Parse(part[0]), int.Parse(part[1]));
+                else Sweep.Calls(kit, 0, 1, alone[6..]);
+            }
+            Sweep.Done(kit);
+            return faults;
+        }
         // ALONE=lan: hosting co-op on this computer, in real time (about a minute).
         if (Environment.GetEnvironmentVariable("ALONE") == "lan")
         {
