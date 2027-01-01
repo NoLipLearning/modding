@@ -221,12 +221,17 @@ static class Sweep
         foreach (var o in folk) o.UpdateWorldMatrix(true, true);
         var spots = PaidLeave.People.Underfoot.Lay(k.App.Views.scene, folk[0].position, new PaidLeave.People.LaidPatch[PaidLeave.People.Underfoot.MOST]);
         k.Want(spots > 0, $"{spots} soft shadows lie under them");
+        // They go along with whoever walks or kneels: what is not marked as new counts as standing still, and is drawn where it was.
+        var patches = (PaidLeave.Three.InstancedMesh)k.App.Views.scene.children.Find(o => o.name == "underfoot");
+        var drawnAt = patches.instanceMatrix.version;
+        k.App.Views.BeforeDraw(new PaidLeave.Three.PerspectiveCamera());
+        k.Want(patches.instanceMatrix.version > drawnAt, "the shadows are laid afresh for every picture");
         var day = PaidLeave.Town.Sky.BuildSky(PaidLeave.Town.Sky.DAY_SKY, new PaidLeave.Three.Vector3(1, 1, 1)).mesh;
         day.onBeforeRender?.Invoke();
         k.Want((double)((PaidLeave.Three.ShaderMaterial)day.material).uniforms["uTime"] > 0, "the clouds move");
         var dye = PaidLeave.Town.DyeSmokes.CreateDyeSmoke();
         dye.update(1);
-        k.Want(dye.points.visible && dye.points.children.Exists(o => ((PaidLeave.Three.Mesh)o).material is PaidLeave.Three.MeshBasicMaterial { opacity: > 0.1 }), "a dye pack's smoke is to be seen");
+        k.Want(dye.points.visible && dye.points.material is PaidLeave.Three.ArtMaterial { art: 2, transparent: true } && dye.points.geometry.GetAttribute("look").array[1] > 0.1, "a dye pack's smoke is to be seen");
         dye.update(null);
         k.Want(!dye.points.visible, "and goes away");
         var fire = PaidLeave.Town.Flamess.Flames("fire", new List<PaidLeave.Town.Seat> { new PaidLeave.Town.Seat { x = 0.3, h = 1 } });

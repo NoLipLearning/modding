@@ -41,6 +41,8 @@ namespace PaidLeave.Views
                 mesh.SetColorAt(i, dark.SetScalar(p.dark));
             }
             mesh.count = n;
+            // Without this whoever draws takes it for standing still, and the patches stay where somebody stood a moment ago.
+            mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true;
         }
     }
 }
