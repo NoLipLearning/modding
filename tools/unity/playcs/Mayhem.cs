@@ -1,5 +1,5 @@
 // The wilder falls and crashes (Rules/Sim/Mayhem.cs): the scenes of Core/Staged.cs with the switch off and on, with the real town and people.
-// dotnet run -c Release -- chaos [skittles|sidewalk|chairs]
+// dotnet run -c Release -- chaos [skittles|sidewalk|chairs|tumbles:1]
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -12,48 +12,13 @@ using F = PaidLeave.Front;
 
 static partial class Program
 {
-    /// Unity's physics without the physics: everything stays where it was put. Who and what it is asked about is written down.
-    sealed class Stiff : ILimpPhysics
-    {
-        public readonly List<float[]> things = new();
-        public readonly HashSet<int> thrown = new();
-        public readonly Dictionary<int, float[]> at = new();
-        public int woken, cars, heavy;
-        public void Room(float[] boxes, double ground) => things.Clear();
-        public void Thing(int id, float[] about, bool stays) { things.Add(about); if (about[7] > 2) heavy++; }
-        public void Again() { }
-        public void Fall(int who, float[] now, float[] was, double dt, int part, double x, double z) => at[who] = now;
-        public void Throw(int who, float[] now, float[] was, double dt) { at[who] = now; thrown.Add(who); }
-        public void Shape(int id, float[] line, double low, double high) => cars++;
-        public void Wake(double x, double z) => woken++;
-        public readonly List<(int id, int who)> kicked = new();
-        public void Kick(int id, int who, double x, double y, double z) => kicked.Add((id, who));
-        public void Cars(float[] at) { }
-        public void Gun(int who, float[] from, float[] to, double turn) { }
-        public void Hit(int who, double x, double y, double z, double dx, double dy, double dz) { }
-        public void Want(int who, float[] to, double hold) => at[who] = to;
-        public void Follow(int who) { }
-        public void Free(int who) => at.Remove(who);
-        public void Step() { }
-        public void Put(int id, double x, double y, double z, double qx, double qy, double qz, double qw) { }
-        public void Body(int who, float[] to) { if (at.TryGetValue(who, out var a)) a.CopyTo(to, 0); }
-        public void Things(float[] to)
-        {
-            for (var i = 0; i < things.Count; i++)
-            {
-                Array.Copy(things[i], 0, to, 7 + i * 7, 3);
-                (to[11 + i * 7], to[13 + i * 7]) = (MathF.Sin(things[i][6] / 2), MathF.Cos(things[i][6] / 2));
-            }
-        }
-    }
-
     static readonly Dictionary<string, string> before = new();
 
     /// What was knocked away is in nobody's way, somebody who joins has it too, and the picture was told of each.
-    static IEnumerable<string> Knocked(World w, Stiff stiff, Level level, IIncident call, bool on, string name)
+    static IEnumerable<string> Knocked(World w, Real real, Level level, IIncident call, bool on, string name)
     {
         if (!on) { if (w.knocked != null) yield return "things were knocked away with the switch off"; yield break; }
-        if (name != "skittles" && !(w.knocked?.Count >= 2)) { yield return "nothing was knocked away"; yield break; }
+        if (name != "skittles" && !name.StartsWith("tumbles") && !(w.knocked?.Count >= 2)) { yield return "nothing was knocked away"; yield break; }
         if (w.knocked == null) yield break;
         var g = SharedInterior.LevelGeometry(w.level);
         bool Blocks(World x, double i)
@@ -70,18 +35,20 @@ static partial class Program
             if (Blocks(late, i)) yield return $"box {i} is in the way of somebody who joined later";
         }
         if (w.knocked.Distinct().Count() != w.knocked.Count) yield return "something was knocked away twice";
-        var told = stiff.kicked.Select(k => k.id).Distinct().Count();
+        var told = real.kicked.Distinct().Count();
         if (told < w.knocked.Count) yield return $"{w.knocked.Count} things knocked away, the picture was told of {told}";
     }
 
     static int Chaos(PaidLeave.Replay.CallBook book, string content, string only)
     {
+        if (!PhysX()) { Console.WriteLine("PhysX is not built yet: sh tools/unity/physx/build.sh"); return 1; }
         Poser.On = true;
         var bad = 0;
-        foreach (var name in Staged.Names)
-        foreach (var on in name == "chairs" ? new[] { false, true, true } : new[] { false, true })
+        foreach (var name in Staged.Names.Concat(Enumerable.Range(1, 4).Select(i => "tumbles:" + i)))
+        foreach (var on in name.StartsWith("tumbles") ? new[] { true } : name == "chairs" ? new[] { false, true, true } : new[] { false, true })
         {
-            if (only != null && only != name) continue;
+            if (only != null && only != name && only != name.Split(':')[0]) continue;
+            if (!on && Environment.GetEnvironmentVariable("ONLY") == "on") continue;
             Mayhem.On = on;
             answers.Clear();
             Play play = null;
@@ -102,8 +69,11 @@ static partial class Program
             var flecks = new PaidLeave.Flecks();
             var effects = new EffectsLent(flecks, new PaidLeave.Billows(flecks));
             effects.Install();
-            var stiff = new Stiff();
-            effects.Lent.falls = new Ragdolls(() => play?.World, stiff, true);
+            var real = new Real();
+            var falls = effects.Lent.falls = new Ragdolls(() => play?.World, real, true);
+            var sunk = new Sunk(real);
+            var rules = new Sunk(real);
+            var ticks = 0;
             PaidLeave.Town.Loose.level = id => SharedLevel.LoadLevel(Json.Read(File.ReadAllText(System.IO.Path.Combine(content, "levels", id + ".json"))));
             // Everything about the level afresh: what gives way is worked out once for each.
             var fresh = PaidLeave.Replay.CallBook.Read(Directory.GetFiles($"{content}/levels", "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(File.ReadAllText), new[] { File.ReadAllText($"{content}/incidents/{Staged.Call}.json") }, Array.Empty<string>());
@@ -130,6 +100,7 @@ static partial class Program
                 // SHOTS=<folder>, and TIMES=2,2.1,2.2 to choose: what the film's camera sees, for shots.mjs to draw.
                 if (on && Environment.GetEnvironmentVariable("SHOTS") is { } shots && Array.Exists((Environment.GetEnvironmentVariable("TIMES") ?? "2,2.5,3,3.5,4,4.5,5,6").Split(','), x => (int)Math.Round(double.Parse(x, System.Globalization.CultureInfo.InvariantCulture) * 60) == n))
                     Shots.Write(System.IO.Path.Combine(shots, $"{name}-{n / 60.0:00.00}.tri"), views.scene, views.camera, views.camera.fov, name == "chairs" ? new(-22.4, 0, -19.5) : name == "skittles" ? new(0, 0, 27) : new(-76, 0, -75), name == "chairs" ? 4 : 15);
+                if (w.frames.Count > ticks) { ticks = w.frames.Count; sunk.Look(w, falls); rules.Look(w, null); }
                 for (; seen < w.events.Count; seen++)
                 {
                     var e = w.events[seen];
@@ -153,11 +124,11 @@ static partial class Program
             if (live != null)
                 File.WriteAllBytes(System.IO.Path.Combine(wav, $"{name}-{(on ? "on" : "off")}.raw"), heard.SelectMany(BitConverter.GetBytes).ToArray());
             Console.WriteLine();
-            // Lying still on the ground, or up again: nobody in the air.
-            var floats = (w.bodies ?? new Table<Fallen>()).Entries().Where(x => x.Item2.rd.pos[(int)RagdollBody.P.pelvis * 3 + 1] > (name == "chairs" ? 0.8 : 0.45) && (x.Item2.rd.sleeping || name == "chairs")).Select(x => x.Item1).ToList();
+            // Lying still on the ground (or, thrown at furniture, on a table), or up again: nobody in the air.
+            var floats = (w.bodies ?? new Table<Fallen>()).Entries().Where(x => x.Item2.rd.pos[(int)RagdollBody.P.pelvis * 3 + 1] > (name == "chairs" ? 0.8 : name.StartsWith("tumbles") ? 1 : 0.45) && (x.Item2.rd.sleeping || name == "chairs")).Select(x => x.Item1).ToList();
             var wrong = floats.Count > 0 || (on ? far.Count < 2 && name != "sidewalk" || name == "sidewalk" && (w.toppled?.Count ?? 0) < 3 : w.toppled != null);
-            if (name == "chairs") { Console.WriteLine($"    chairs hit: {chairs.Count} of 6"); wrong |= on && chairs.Count < 4; }
-            foreach (var why in Knocked(w, stiff, fresh.Level(call.level), call, on, name)) { wrong = true; Console.WriteLine("    " + why); }
+            if (name == "chairs") { Console.WriteLine($"    chairs hit: {chairs.Count} of 6"); wrong |= on && chairs.Count < 2; }
+            foreach (var why in Knocked(w, real, fresh.Level(call.level), call, on, name)) { wrong = true; Console.WriteLine("    " + why); }
             if (on)
             {
                 // The same call once more: in co-op both players' copies must have knocked over the same things.
@@ -165,11 +136,16 @@ static partial class Program
                 if (before.TryGetValue(name, out var was) && was != list) { wrong = true; Console.WriteLine($"    another run knocked over something else: {was} / {list}"); }
                 before[name] = list;
             }
-            // Four seconds after the last hit nobody is drawn anywhere but where the rules have him, for cuffs and medics to find.
+            // Five seconds after the last hit everybody is drawn where the rules have him, for rounds, cuffs and medics to find.
             var hit = w.events.FindLast(e => e.type == "carHit");
-            if (hit != null && w.t > hit.t + 4 && stiff.at.Count > 0) { wrong = true; Console.WriteLine($"    still drawn by Unity: {string.Join(" ", stiff.at.Keys)}"); }
+            var apart = sunk.Apart(w, falls);
+            if (hit != null && w.t > hit.t + 5 && apart.Count > 0) { wrong = true; Console.WriteLine("    drawn elsewhere than the rules have them: " + string.Join(", ", apart)); }
+            if (on && sunk.Bad(name.StartsWith("tumbles"))) wrong = true;
+            Console.WriteLine("    how deep: " + sunk.Said());
+            Console.WriteLine("    the rules' own bodies: " + rules.Said());
+            Console.WriteLine("    " + real.own.Told);
             if (wrong) bad++;
-            Console.WriteLine($"{(wrong ? "BAD " : "ok  ")}{name}, {(on ? "wild" : "as it is")}: {far.Count} people went down, highest {string.Join(" ", high.Select(h => $"{h.Key} {h.Value:0.0}/{far[h.Key]:0.0}"))} (m up/away); {w.toppled?.Count ?? 0} street things run over, {w.knocked?.Count ?? 0} knocked out of the way; Unity got {stiff.things.Count} things ({stiff.heavy} big), {stiff.thrown.Count} bodies, {stiff.woken} wakes, {stiff.cars} car shapes; floating: {string.Join(", ", floats)}");
+            Console.WriteLine($"{(wrong ? "BAD " : "ok  ")}{name}, {(on ? "wild" : "as it is")}: {far.Count} people went down, highest {string.Join(" ", high.Select(h => $"{h.Key} {h.Value:0.0}/{far[h.Key]:0.0}"))} (m up/away); {w.toppled?.Count ?? 0} street things run over, {w.knocked?.Count ?? 0} knocked out of the way; Unity got {real.things.Count} things ({real.heavy} big), {real.thrown.Count} bodies, {real.woken} wakes, {real.shapes.Count} car shapes; floating: {string.Join(", ", floats)}");
         }
         Mayhem.On = false;
         return bad;

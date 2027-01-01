@@ -26,9 +26,12 @@ namespace PaidLeave.People
         /// A car comes by here: what stands close to it takes part from now on.
         void Wake(double x, double z);
         /// The rules say this thing is out of its place: from here on it goes where it is pushed, off with this speed (m/s; none: as it lies).
-        /// `who` (-1: nobody) goes through it for a moment instead of landing on it.
-        void Kick(int id, int who, double x, double y, double z);
+        void Kick(int id, double x, double y, double z);
         void Cars(float[] at);
+        /// Whether nothing that was knocked about is in the way where he is wanted.
+        bool Clear(int who);
+        /// Whoever is on his feet close to what flies about: x, y, z at the end of this tick.
+        void Stand(float[] at);
         void Gun(int who, float[] from, float[] to, double turn);
         void Hit(int who, double x, double y, double z, double dx, double dy, double dz);
         /// Where the rules have him; `hold` is how hard Unity's body goes after it (0 to 1).
@@ -139,6 +142,10 @@ namespace PaidLeave.People
             public float[] @out, was, end, ends;
             /// `lean`: how much of the rules' body is in the picture (0 to 1).
             public double back, lean;
+            /// With `Mayhem.On`: when he began to be led to where the rules have him, and from where.
+            public double led = -1;
+            public float[] from;
+            public double over;
         }
 
         readonly Func<World> world;
@@ -329,7 +336,7 @@ namespace PaidLeave.People
             var b = new WholeBatch(new Batch(), c);
             later.Enqueue(() => b.Flush(g, true));
             var size = kind == "bin" ? new Vector3(0.6, 0.96, 0.66) : kind == "mailbox" ? new Vector3(0.24, 1.22, 0.5) : new Vector3(0.44, 0.78, 0.44);
-            Hold(g, new Vector3(f.x, size.y / 2, f.z), size, f.ry, kind == "bin" ? 11 : 8, false, c, true);
+            Hold(g, new Vector3(f.x, size.y / 2, f.z), size, f.ry, kind == "bin" ? 16 : kind == "mailbox" ? 25 : 12, false, c, true);
             return b;
         }
 
@@ -390,6 +397,7 @@ namespace PaidLeave.People
             shots = w.events.Count;
             bodies_.Clear();
             about.Clear();
+            pots = null;
             heard = 0;
             given.Clear();
             shapes.Clear();
@@ -601,6 +609,7 @@ namespace PaidLeave.People
                 Ploughs(w, f);
                 Kicked(w, f);
             }
+            if (Mayhem.On) Beside(w, f);
             if (at > until) return;
             var h = host;
             for (; shots < w.events.Count && w.events[shots].t <= at + 1e-6; shots++)
@@ -616,12 +625,18 @@ namespace PaidLeave.People
                 }
             }
             Drive(w, f);
+            if (Mayhem.On) Standing(f);
             for (var k = 0; k < bodies_.Count; k++)
             {
                 var (i, b) = bodies_[k];
                 if (b.thrown != null)
                 {
                     var r = LimpOf(w.civilians, f, b.thrown);
+                    if (Mayhem.On && r != null)
+                    {
+                        Lead(w, f, i, b, r);
+                        continue;
+                    }
                     var who = i < OTHERS ? Suspect(w, i) : null;
                     // On his feet again, in cuffs, somebody about to lay hands on him, or lying just as the rules have him for a while already.
                     if (b.back < 0 && (r == null || who?.handsBehind == true || at > b.at + STILL + 0.3 || (at > b.at + LANDED && Helped(f, r[6], r[8])))) b.back = at;
@@ -658,6 +673,7 @@ namespace PaidLeave.People
             {
                 b.@out.CopyTo(b.was, 0);
                 h.Body(i, b.@out);
+                if (Mayhem.On && b.thrown != null) continue;
                 var (from, to) = b.thrown != null ? (LANDED, STILL) : (LED, LIES);
                 b.lean = Math.Max(0, Math.Min(1, (at - b.at - from) / (to - from)));
                 if (b.lean == 1) h.Follow(i);
@@ -666,6 +682,106 @@ namespace PaidLeave.People
             Read();
             Stir();
             if (rest > 0 && at >= rest - 0.01) Tell(w);
+        }
+
+        /// With `Mayhem.On`: in the picture he is where Unity has him, and nowhere in between, or he would be in a chair on the way.
+        /// He is drawn to where the rules have him, and pushes away whatever lies there. Once he lies as they say, or somebody needs him
+        /// where they say, he is led the last bit by hand, and stays there, solid to whoever and whatever comes his way, until he is up.
+        void Lead(World w, TypesFrame f, int i, Down b, IReadOnlyList<double> r)
+        {
+            b.ends = b.end;
+            b.end = Clipping.Freed(r, b.walls);
+            var t = at - b.at;
+            var needed = i < OTHERS && Suspect(w, i)?.handsBehind == true || t > LANDED && Helped(f, r[6], r[8]) || Rises(w, b.thrown);
+            if (b.back < 0 && needed) b.back = at;
+            if (b.led < 0)
+            {
+                double off = 0;
+                for (var k = 0; k < 45; k += 3) off = Math.Max(off, V8.Hypot(b.@out[k] - b.end[k], b.@out[k + 1] - b.end[k + 1], b.@out[k + 2] - b.end[k + 2]));
+                if (t < LONGEST * 2 && (!host.Clear(i) && (!needed || at < b.back + 1) || !needed && !(t > LANDED && off < 0.08) && t < LONGEST))
+                {
+                    host.Want(i, b.end, Math.Max(0.3, Math.Min(1, 0.3 + (t - 0.5) * 0.7)));
+                    return;
+                }
+                (b.led, b.from, b.over) = (at - 1 / TICKS, (float[])b.@out.Clone(), BACK + Math.Min(0.6, off * 0.6));
+                host.Follow(i);
+            }
+            double Soft(double x) => x * x * (3 - 2 * x);
+            var lean = Soft(Math.Min(1, (at - b.led) / b.over));
+            var exact = b.back < 0 ? 0 : Soft(Math.Min(1, (at - b.back) / BACK));
+            var to = new float[45];
+            for (var k = 0; k < 45; k++)
+            {
+                var end = b.end[k] + (r[k] - b.end[k]) * exact;
+                to[k] = (float)(b.from[k] + (end - b.from[k]) * lean);
+            }
+            host.Want(i, to, 1);
+            // From the last tick on it is the rules' own, to the millimetre.
+            b.lean = lean >= 1 ? 1 : 0;
+        }
+
+        /// As long as this after the hit he can take to lie as the rules have him (s).
+        const double LONGEST = 3.5;
+
+        /// On his way up again, by the rules.
+        static bool Rises(World w, string who) => w.bodies?[who]?.upAt is double up && w.t >= up - EARLY;
+
+        /// So long before that (s) he is led to where he gets up.
+        const double EARLY = 1.3;
+
+        /// Whoever lies close to somebody who flies is solid to him as well, and nobody gets up through a chair.
+        void Beside(World w, TypesFrame f)
+        {
+            for (var k = 0; k < bodies_.Count; k++)
+            {
+                var (i, b) = bodies_[k];
+                if (b.thrown == null) continue;
+                if (LimpOf(w.civilians, f, b.thrown) == null)
+                {
+                    Shove(b.end);
+                    host.Free(i);
+                    bodies_.RemoveAt(k--);
+                }
+                else if (Rises(w, b.thrown)) until = Math.Max(until, at + 1);
+            }
+            if (about.Count == 0 && !bodies_.Exists(x => x.b.thrown != null && x.b.led < 0)) return;
+            void Lies(string who, IReadOnlyList<double> r)
+            {
+                if (r == null) return;
+                var i = Number(who);
+                if (Find(i) >= 0) return;
+                // Or something that was knocked about lies where he does.
+                if (!bodies_.Exists(x => x.b.led < 0 && V8.Hypot(x.b.@out[6] - r[6], x.b.@out[8] - r[8]) < 6)
+                    && !about.Exists(k => V8.Hypot(where[7 + k * 7] - r[6], where[9 + k * 7] - r[8]) < 1.6)) return;
+                // Just going down: that is another matter (`Fall`, `Thrown`).
+                if (w.events.FindLast(e => e.type == "carHit" && e.who as string == who) is { } hit && hit.t > at - FRESH) return;
+                if (Hilly(w, r[6], r[8], 1, 0, -1, 0, 1)) return;
+                var o = Floats(r);
+                host.Throw(i, o, o, 1 / TICKS);
+                host.Follow(i);
+                Set(i, new Down { at = at - LONGEST, thrown = who, walls = new List<ClipSolid>(), @out = o, was = (float[])o.Clone(), end = o, ends = o, from = o, led = 0, over = BACK, back = 0, lean = 1 });
+            }
+            for (var i = 0; i < (f.walkers?.Count ?? 0); i++) Lies("walker:" + i, f.walkers[i].body);
+            foreach (var c in w.civilians) Lies(c.id, LimpOf(w.civilians, f, c.id));
+            for (var i = 0; i < (f.others?.Count ?? 0) + 1; i++) Lies("officer:" + i, LimpOf(w.civilians, f, "officer:" + i));
+            for (var i = 0; i < (f.ems?.medics?.Count ?? 0); i++) Lies("medic:" + i, LimpOf(w.civilians, f, "medic:" + i));
+            for (var i = 0; i <= w.extras.Count; i++)
+                if (Suspect(w, i)?.legDrop == null || at > Suspect(w, i).legDrop.at + LIES + 1) Lies("suspect:" + i, LimpOf(w.civilians, f, "suspect:" + i));
+        }
+
+        /// Out of the way of somebody getting to his feet.
+        void Shove(float[] him)
+        {
+            foreach (var i in about)
+            {
+                double dx = where[7 + i * 7] - him[6], dz = where[9 + i * 7] - him[8], far = V8.Hypot(dx, dz);
+                if (far > 0.9 || where[8 + i * 7] > 1.6) continue;
+                things[i].foot = at;
+                var k = far > 0.01 ? 2.4 / far : 0;
+                host.Wake(him[6], him[8]);
+                host.Kick(i, dx * k, 0.9, dz * k);
+                (until, rest) = (Math.Max(until, at + 4), at + 3);
+            }
         }
 
         /// An officer or a medic on his feet this close to him: what they reach for is the rules' body, so that is the one to show.
@@ -851,24 +967,48 @@ namespace PaidLeave.People
                 things[i].off = true;
                 about.Add(i);
                 var e = w.events.FindLast(x => x.type == "coneHit" && x.dir != null && x.t > at - FRESH && x.pos is Vec3 p && p.x == b.center.x && p.z == b.center.z);
-                double vx = 0, vz = 0;
-                var who = -1;
-                // Cars run into it themselves.
-                if (e != null && e.kind as string == "body" && e.dir is Vec3 v)
+                // Cars run into it themselves, and so does whoever flies into it. This is so that it is never left standing, and goes off to the
+                // side, as what is not hit dead centre does: going the same way as him it ended up under him.
+                var v = e?.dir is Vec3 going ? going : new Vec3();
+                double fast = V8.Hypot(v.x, v.z), side = 0;
+                if (things[i].street && fast > 4)
                 {
-                    (vx, vz) = (v.x, v.z);
-                    var near = 2.0;
-                    foreach (var (n, d) in bodies_)
-                    {
-                        var far = V8.Hypot(d.@out[6] - b.center.x, d.@out[8] - b.center.z);
-                        if (far < near) (near, who) = (far, n);
-                    }
+                    foreach (var (_, d) in bodies_)
+                        if (d.thrown != null && V8.Hypot(d.@out[6] - b.center.x, d.@out[8] - b.center.z) < 3)
+                            side += (b.center.x - d.@out[6]) * v.z - (b.center.z - d.@out[8]) * v.x;
+                    side = (side < 0 || side == 0 && i % 2 == 0 ? -1 : 1) * Math.Min(4, 1.5 + fast * 0.15) * 2.5 / fast;
                 }
-                host.Kick(i, who, vx, 0, vz);
+                var hit = e != null && e.kind as string == "body";
+                var on = hit ? 0.2 : 0;
+                host.Kick(i, v.x * on + v.z * side, hit ? 0.5 : side != 0 ? 1.5 : 0, v.z * on - v.x * side);
                 (until, rest) = (Math.Max(until, at + SETTLE), at + SETTLE - 2);
+            }
+            // A flower pot is not in the rules' way at all: whoever lands on it takes it along.
+            if (pots == null)
+            {
+                pots = new List<int>();
+                var solid = SharedInterior.LevelGeometry(w.level).colliders;
+                for (var i = 0; i < things.Count; i++)
+                    if (things[i].street && !solid.Exists(b => Math.Abs(things[i].home.x - b.center.x) < 0.01 && Math.Abs(things[i].home.z - b.center.z) < 0.01)) pots.Add(i);
+            }
+            for (var k = pots.Count - 1; k >= 0; k--)
+            {
+                var x = things[pots[k]];
+                if (!x.off && !bodies_.Exists(b => b.b.thrown != null && V8.Hypot(b.b.@out[6] - x.home.x, b.b.@out[8] - x.home.z) < 1.5)) continue;
+                if (!x.off)
+                {
+                    x.off = true;
+                    about.Add(pots[k]);
+                    host.Kick(pots[k], 0, 0, 0);
+                    (until, rest) = (Math.Max(until, at + SETTLE), at + SETTLE - 2);
+                }
+                pots.RemoveAt(k);
             }
             Feet(w, f);
         }
+
+        /// The things by the road that the rules let everybody through, and that still stand.
+        List<int> pots;
 
         /// Whoever walks into what lies about kicks it out of his way: in the rules there is nothing there any more.
         void Feet(World w, TypesFrame f)
@@ -886,16 +1026,43 @@ namespace PaidLeave.People
                     x.foot = at;
                     var k = far > 0.01 ? 1.6 / far : 0;
                     host.Wake(p.x, p.z);
-                    host.Kick(i, -1, dx * k, 0.7, dz * k);
+                    host.Kick(i, dx * k, 0.7, dz * k);
                     (until, rest) = (Math.Max(until, at + 4), at + 3);
                 }
             }
-            Foot(f.officer.pos, f.officer.body);
-            foreach (var o in f.others ?? new List<OfficerFrame>()) Foot(o.pos, o.body);
-            foreach (var c in f.civilians ?? new List<FrameCivilians>()) Foot(c.pos, c.body);
-            foreach (var c in f.walkers ?? new List<FrameWalkers>()) Foot(c.pos, c.body);
-            for (var i = 0; i <= w.extras.Count; i++)
-                if (Shown(f, i) is { } d) Foot(d.pos, d.ragdoll);
+            OnFeet(f, Foot);
+        }
+
+        bool upright;
+
+        void Standing(TypesFrame f)
+        {
+            var all = new List<float>();
+            void One(Vec3 p, IReadOnlyList<double> body)
+            {
+                if (p == null || body != null) return;
+                foreach (var i in about)
+                {
+                    double dx = where[7 + i * 7] - p.x, dz = where[9 + i * 7] - p.z;
+                    if (dx * dx + dz * dz > 9) continue;
+                    all.AddRange(new[] { (float)p.x, (float)p.y, (float)p.z });
+                    return;
+                }
+            }
+            OnFeet(f, One);
+            if (all.Count == 0 && !upright) return;
+            upright = all.Count > 0;
+            host.Stand(all.ToArray());
+        }
+
+        static void OnFeet(TypesFrame f, Action<Vec3, IReadOnlyList<double>> one)
+        {
+            one(f.officer.pos, f.officer.body);
+            foreach (var o in f.others ?? new List<OfficerFrame>()) one(o.pos, o.body);
+            foreach (var c in f.civilians ?? new List<FrameCivilians>()) one(c.pos, c.body);
+            foreach (var c in f.walkers ?? new List<FrameWalkers>()) one(c.pos, c.body);
+            for (var i = 0; i <= (f.extras?.Count ?? 0); i++)
+                if (Shown(f, i) is { } d) one(d.pos, d.ragdoll);
         }
 
         /// The cars close to somebody who was thrown, as the rules have them at the end of this tick.

@@ -9,10 +9,15 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Program.cs;Desk.cs;Watch.cs;Whole.cs;Lan.cs;Orbit.cs;Sweep.cs;Cuffs.cs;Memory.cs;Mayhem.cs;Shots.cs;Wrists.cs" />
+    <Compile Include="Program.cs;Desk.cs;Watch.cs;Whole.cs;Lan.cs;Orbit.cs;Sweep.cs;Cuffs.cs;Memory.cs;Mayhem.cs;Depth.cs;Shots.cs;Wrists.cs" />
     <!-- The whole game but for what needs Unity, and the rules on their own, as Unity builds them. -->
     <ProjectReference Include="../views/views.csproj" />
     <ProjectReference Include="../rules-check/Rules.csproj" />
+  </ItemGroup>
+  <!-- Falls on PhysX itself (../physx, built by its build.sh), with Unity's own script for them. -->
+  <PropertyGroup><DefineConstants>$(DefineConstants);UNITY_5_3_OR_NEWER</DefineConstants></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../physx/UnityEngine.cs;../../../packages/unity/Assets/Scripts/Limp.cs;../../../packages/unity/Assets/Scripts/People/Poses/LimpPhysics.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4" />
