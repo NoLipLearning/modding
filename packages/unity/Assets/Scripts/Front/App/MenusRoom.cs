@@ -49,6 +49,7 @@ namespace PaidLeave.Front
                 m.d.Room.Start(pick);
             }
             public void StartHorde() => m.d.Room.Start(m.HordePick());
+            public void StartMarch() => m.d.Room.Start(m.MarchPick());
             public bool HordeFound() => HordeHud.HordeFound();
             public void StepIn() => m.d.Room.StepIn();
             public void Leave() => m.LeaveRoom();

@@ -140,6 +140,7 @@ static partial class Program
         }
         LanCheck.RealRoom ours = null;
         var watch = Stopwatch.StartNew();
+        if (Environment.GetEnvironmentVariable("ALONE") == "hot-air") AddressUi.Search = "hotAir=1";
         var app = new App(new AppParts
         {
             Say = s => Console.WriteLine("     " + s), Aside = (Environment.GetEnvironmentVariable("ALONE") ?? "") is "stops" or "loading", Content = content, Calls = made + "/calls", OpenCalls = () => { }, Effects = effects, Screen = Make<IAppScreen>("screen"), Sound = card, Store = store, Tapes = new Tapes(card.Mixer, made + "/films"),
@@ -622,6 +623,44 @@ static partial class Program
                 app.Video.Videos.Exit();
                 Turn(0.2);
             }
+            Want(faults == 0, $"{faults} faults in all");
+            return faults;
+        }
+        // ALONE=hot-air: the march in inflatable suits, from its button in the menu to the card at the end (SHOTS: a folder for pictures).
+        if (Environment.GetEnvironmentVariable("ALONE") == "hot-air")
+        {
+            string Hud() => Doc.ById("hotAirHud").TextContent;
+            var pictures = Environment.GetEnvironmentVariable("SHOTS") != null;
+            void Look(string name) { if (pictures) Shot(name); }
+            Want(Doc.ById("hotAirBtn") != null, "its button is in the menu");
+            Look("hot-air-menu");
+            Doc.ById("hotAirBtn").Click();
+            Turn(3, () => app.Play.World?.horde != null);
+            Want(Sim.Protest.On(app.Play.World), "the march is there");
+            Turn(1);
+            Want(Hud().Contains("shin guards: press F"), "it says what to put on: " + Hud());
+            Look("hot-air-gear");
+            app.Play.TestInput = i =>
+            {
+                var b = MarchBot.Input(app.Play.World);
+                (i.yaw, i.pitch, i.move, i.sprint, i.aim, i.fire, i.weapon, i.interact) = (b.yaw, b.pitch, b.move, b.sprint, b.aim, b.fire, b.weapon, b.interact);
+            };
+            Turn(12, () => app.Play.World.horde.wave > 0);
+            Look("hot-air-part");
+            Turn(25, () => app.Play.World.horde.downed > 1);
+            Turn(0.2);
+            Want(Hud().Contains("Popped 2") || Hud().Contains("Popped 3"), "it counts: " + Hud());
+            Look("hot-air-count");
+            Sim.MissionRules.EndMission(app.Play.World, 1, "hordeOver");
+            Turn(6, () => Doc.ById("hotAirCard") != null);
+            Want(Doc.ById("hotAirCard") != null, "a card at the end: " + Doc.ById("hotAirCard")?.TextContent);
+            Look("hot-air-end");
+            Doc.QueryAll("#hotAirCard button").First().Click();
+            Turn(2);
+            Want(Doc.ById("hotAirCard") == null && Sim.Protest.On(app.Play.World) && app.Play.World.t < 5, "and again is the same march");
+            app.Alone("hot-air", 12);
+            Turn(10);
+            Want(app.Play.World.officer.gear?.Count == Sim.Protest.GEAR.Length, "a film of it dresses itself");
             Want(faults == 0, $"{faults} faults in all");
             return faults;
         }

@@ -48,7 +48,7 @@ namespace PaidLeave.Front
             return with;
         }
         /// What the world of one call takes over from `StartOpts` as it is.
-        static readonly string[] AsGiven = { "levelId", "suspectAt", "site", "car", "traffic", "civilians", "horde", "temper", "officers", "time" };
+        static readonly string[] AsGiven = { "levelId", "suspectAt", "site", "car", "traffic", "civilians", "horde", "protest", "temper", "officers", "time" };
 
         partial void Start(Json o)
         {
