@@ -51,3 +51,5 @@ Memory in the bar fight: script 146 to 178 MB, C# 146 to 159 MB, Unity 527 MB, a
 `people-fix.patch`: what 966948d3d (faces and bodies) needs to compile: `Part` means `PaidLeave.Sculpting.Part` in People/Bodies, `Filter` means `PaidLeave.Three.Filter` in SculptBody.cs and FaceKit.cs.
 
 `csharp-start-fix.patch`: what 5bf43f7b3 needs to start with `--csharp`: `Sim.Content.Read` is set in AppUnity before App is made.
+
+`video-words-fix.patch`: on 0d4ae6871, `Core/App.cs` gives the incident video's sheet to the display. Without it the title card, captions and camera text only reach saved clips.
