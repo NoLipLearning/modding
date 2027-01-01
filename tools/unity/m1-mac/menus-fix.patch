@@ -1,0 +1,60 @@
+diff --git a/packages/unity/Assets/Scripts/Front/App/Menus.cs b/packages/unity/Assets/Scripts/Front/App/Menus.cs
+index f8d0d1ba1..9856cdc1c 100644
+--- a/packages/unity/Assets/Scripts/Front/App/Menus.cs
++++ b/packages/unity/Assets/Scripts/Front/App/Menus.cs
+@@ -6,6 +6,7 @@ using PaidLeave.Core;
+ 
+ namespace PaidLeave.Front
+ {
++    using FilmFile = PaidLeave.Core.FilmFile;
+     /// Every screen of the game and what its buttons do: the half of client/src/app.ts that has the save and the settings. The other
+     /// half makes the worlds and draws them; Core/Doors.cs is what the two know of each other. It wants the page to be there (`Doc.Open`).
+     ///
+diff --git a/packages/unity/Assets/Scripts/Front/App/MenusBugs.cs b/packages/unity/Assets/Scripts/Front/App/MenusBugs.cs
+index 4ee37eb7b..1c09863a9 100644
+--- a/packages/unity/Assets/Scripts/Front/App/MenusBugs.cs
++++ b/packages/unity/Assets/Scripts/Front/App/MenusBugs.cs
+@@ -3,6 +3,7 @@ using PaidLeave.Core;
+ 
+ namespace PaidLeave.Front
+ {
++    using FilmFile = PaidLeave.Core.FilmFile;
+     /// The bug report and the clip of the last seconds that goes with it, and the pause screen it is part of.
+     public sealed partial class Menus
+     {
+diff --git a/packages/unity/Assets/Scripts/Front/App/MenusClips.cs b/packages/unity/Assets/Scripts/Front/App/MenusClips.cs
+index a5a4a22ef..9a14e0e4a 100644
+--- a/packages/unity/Assets/Scripts/Front/App/MenusClips.cs
++++ b/packages/unity/Assets/Scripts/Front/App/MenusClips.cs
+@@ -5,6 +5,7 @@ using PaidLeave.Core;
+ 
+ namespace PaidLeave.Front
+ {
++    using FilmFile = PaidLeave.Core.FilmFile;
+     /// Share clip and the shift's reel: made out of sight, then kept with the player's downloads.
+     public sealed partial class Menus
+     {
+diff --git a/packages/unity/Assets/Scripts/Front/App/MenusScene.cs b/packages/unity/Assets/Scripts/Front/App/MenusScene.cs
+index be6e29a52..ec4ce788b 100644
+--- a/packages/unity/Assets/Scripts/Front/App/MenusScene.cs
++++ b/packages/unity/Assets/Scripts/Front/App/MenusScene.cs
+@@ -5,6 +5,7 @@ using PaidLeave.Core;
+ 
+ namespace PaidLeave.Front
+ {
++    using FilmFile = PaidLeave.Core.FilmFile;
+     /// Acting out a scene (the clock over the picture, and the card that sends the film), and what comes up in the corner during a
+     /// call: what was found, duels, Code 4 and the town's secrets.
+     public sealed partial class Menus
+diff --git a/packages/unity/Assets/Scripts/Front/App/MenusScores.cs b/packages/unity/Assets/Scripts/Front/App/MenusScores.cs
+index f3838d050..7f27ed862 100644
+--- a/packages/unity/Assets/Scripts/Front/App/MenusScores.cs
++++ b/packages/unity/Assets/Scripts/Front/App/MenusScores.cs
+@@ -5,6 +5,7 @@ using PaidLeave.Core;
+ 
+ namespace PaidLeave.Front
+ {
++    using FilmFile = PaidLeave.Core.FilmFile;
+     /// Rate the calls: the film of the call being scored, the score card, and what goes to the developers.
+     public sealed partial class Menus
+     {

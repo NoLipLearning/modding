@@ -1,0 +1,50 @@
+diff --git a/packages/native-sim/Walk.cs b/packages/native-sim/Walk.cs
+index 6b37becb2..960c92d5c 100644
+--- a/packages/native-sim/Walk.cs
++++ b/packages/native-sim/Walk.cs
+@@ -5,12 +5,24 @@ public sealed class Walk(Bounds bounds, Bounds[] solids)
+     public WalkDoor[] Doors = [];
+     public Action<int, Vec3>? Opened;
+     public Func<Vec3, double>? Height;
+-    public Vec3 Resolve(Vec3 p, double r, double doorRadius, bool barge = false)
++    const double Square = 6, Room = 1;
++    readonly Dictionary<(int, int, double), Bounds[]> near = new();
++    /// The walls within reach of a square of the town, in their own order, worked out once. A town has thousands.
++    Bounds[] Near(double x, double z, double r)
+     {
+-        for (int i = 0; i < Doors.Length; i++) if (Doors[i].TryOpen(p)) Opened?.Invoke(i, p);
+-        double x = p.X, z = p.Z;
+-        foreach (var s in solids)
++        int i = (int)Math.Floor(x / Square), j = (int)Math.Floor(z / Square);
++        if (near.TryGetValue((i, j, r), out var list)) return list;
++        double pad = r + Room + .01, x0 = i * Square - pad, x1 = (i + 1) * Square + pad, z0 = j * Square - pad, z1 = (j + 1) * Square + pad;
++        return near[(i, j, r)] = Array.FindAll(solids, s => s.MaxX >= x0 && s.MinX <= x1 && s.MaxZ >= z0 && s.MinZ <= z1);
++    }
++    /// `collide` in player.ts. False when somebody ends up further from where they stood than `room`.
++    static bool Push(Bounds[] walls, ref double x, ref double z, double r, double room)
++    {
++        double far = r + 1e-6, fromX = x, fromZ = z;
++        for (int i = 0; i < walls.Length; i++)
+         {
++            ref readonly var s = ref walls[i];
++            if (x < s.MinX - far || x > s.MaxX + far || z < s.MinZ - far || z > s.MaxZ + far) continue;
+             double nx = Js.Clamp(x, s.MinX, s.MaxX), nz = Js.Clamp(z, s.MinZ, s.MaxZ);
+             double dx = x - nx, dz = z - nz, d2 = dx * dx + dz * dz;
+             if (d2 >= r * r) continue;
+@@ -21,7 +33,16 @@ public sealed class Walk(Bounds bounds, Bounds[] solids)
+                 double min = Math.Min(Math.Min(l, right), Math.Min(b, f));
+                 if (min == l) x = s.MinX - r; else if (min == right) x = s.MaxX + r; else if (min == b) z = s.MinZ - r; else z = s.MaxZ + r;
+             }
++            if (Math.Abs(x - fromX) > room || Math.Abs(z - fromZ) > room) return false;
+         }
++        return true;
++    }
++    public Vec3 Resolve(Vec3 p, double r, double doorRadius, bool barge = false)
++    {
++        for (int i = 0; i < Doors.Length; i++) if (Doors[i].TryOpen(p)) Opened?.Invoke(i, p);
++        double x = p.X, z = p.Z;
++        // Nobody is pushed a metre by a wall unless they stood deep in one: then every wall is looked at, as before.
++        if (!Push(Near(x, z, r), ref x, ref z, r, Room)) { x = p.X; z = p.Z; Push(solids, ref x, ref z, r, double.PositiveInfinity); }
+         p = new(Js.Clamp(x, bounds.MinX, bounds.MaxX), p.Y, Js.Clamp(z, bounds.MinZ, bounds.MaxZ));
+         foreach (var door in Doors) p = door.Resolve(p, doorRadius, barge); return p;
+     }

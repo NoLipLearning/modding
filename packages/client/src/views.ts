@@ -1,4 +1,5 @@
 import { createSwarmView, type SwarmTargets, type SwarmView } from './render/swarmView';
+import { drawnDoor } from './render/carShapes';
 import { RAIL_TOP } from './render/railKit';
 import { act, performanceAt } from './render/expression';
 import { placeDoor } from './render/doorOff';
@@ -47,6 +48,7 @@ import type { NightLook } from './render/style';
 import { lookFrom } from './render/faceRig';
 import { officerLook } from './render/officerLooks';
 import { prebuild } from './render/sculpt';
+import { swell } from './render/swell';
 import { sculptAhead } from './render/sculpt/ahead';
 import { judgeCollar } from './render/courtKit';
 import { createHumanView, NECK, type HumanColors, type HumanView } from './render/humanView';
@@ -921,7 +923,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       ];
     },
     setBig(on) {
-      for (const h of this.people()) h?.setBig(on);
+      swell(this.people(), on);
     },
     prewarmBig(looks) {
       return [...looks, officerLook(0), ...walkers.map((h) => h.look()), ...MEDIC_LOOKS].some((l) =>
@@ -1135,7 +1137,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         h.carry.wear(c.wear);
         h.setBareHead(!!c.wear?.includes('bareHead'));
       });
-      if (level.sedanDoor) level.sedanDoor.rotation.y = f.driver.doorAngle;
+      if (level.sedanDoor) level.sedanDoor.rotation.y = drawnDoor(f.driver.doorAngle);
       (f.doors ?? []).forEach((a, i) => {
         const g = level.doors[i];
         const def = levelData.doors?.[i];

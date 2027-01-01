@@ -24,6 +24,8 @@ export const save = (name, data) => writeFileSync(`${OUT}/${name}.json`, JSON.st
 
 export async function launch() {
   return chromium.launch({
+    // Another browser than the one Playwright brings, such as the Edge that is on every Windows PC.
+    executablePath: process.env.CHROME,
     args: [
       '--use-gl=angle',
       '--use-angle=swiftshader',
@@ -38,7 +40,7 @@ export async function launch() {
 /** A new page with the probes in, and everything that went wrong in it collected in `errors`. */
 export async function openPage(
   browser,
-  { width = 1280, height = 720, zoom = 1, storage, query = '', noGL = true, fast = false } = {},
+  { width = 1280, height = 720, zoom = 1, storage, query = '', noGL = true, fast = false, first } = {},
 ) {
   const ctx = await browser.newContext({
     viewport: { width: Math.round(width / zoom), height: Math.round(height / zoom) },
@@ -51,6 +53,7 @@ export async function openPage(
     if (m.type() === 'error' && !/ERR_|Failed to load resource/.test(m.text()))
       errors.push(`console: ${m.text().slice(0, 300)}`);
   });
+  if (first) await page.addInitScript(first);
   if (fast) await page.addInitScript(fastClock);
   await page.addInitScript(probes);
   await page.addInitScript(

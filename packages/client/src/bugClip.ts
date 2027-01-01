@@ -13,6 +13,8 @@ export const CLIP_PERIOD_S = 20;
 /** Video quality: about 2.5 MB for 10 seconds. */
 const VIDEO_BPS = 2_000_000;
 const AUDIO_BPS = 96_000;
+/** How long a file may take to be finished. A slow disk or a virus scanner once needed more than 3 s, and the report went without it. */
+const FINISH_MS = 20_000;
 
 /** File types to try, best first: H.264 is encoded by the graphics chip on most computers. */
 export const CLIP_TYPES = [
@@ -143,7 +145,7 @@ export function createBugClipRecorder(
       const oldest = slots.reduce((a, b) => (b.ran > a.ran ? b : a));
       slots.splice(slots.indexOf(oldest), 1);
       end(oldest);
-      await Promise.race([oldest.stopped, new Promise((r) => setTimeout(r, 3000))]);
+      await Promise.race([oldest.stopped, new Promise((r) => setTimeout(r, FINISH_MS))]);
       if (!oldest.chunks.length) return null;
       const mime = oldest.rec.mimeType || type[0];
       return {
@@ -240,7 +242,10 @@ export function createCallRecorder(canvas: HTMLCanvasElement, audio: () => Media
     },
     async take() {
       const all = drop();
-      await Promise.race([Promise.all(all.map((s) => s.stopped)), new Promise((r) => setTimeout(r, 5000))]);
+      await Promise.race([
+        Promise.all(all.map((s) => s.stopped)),
+        new Promise((r) => setTimeout(r, FINISH_MS)),
+      ]);
       return all.flatMap((s) => {
         const mime = s.rec.mimeType || type![0];
         return s.chunks.length

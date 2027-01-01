@@ -1,0 +1,276 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using Microsoft.ClearScript;
+using Microsoft.ClearScript.V8;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+using Debug = UnityEngine.Debug;
+
+namespace PaidLeave
+{
+    /// The browser game itself (bridge/game.ts) inside Unity. It decides everything; Unity draws, plays the sound and
+    /// listens to the mouse and keys.
+    public sealed class Game : MonoBehaviour
+    {
+        /// How large the picture is; a film without a window has no screen to ask.
+        public static Vector2Int Size => filming ? new(1280, 720) : new(Screen.width, Screen.height);
+        static bool filming;
+
+        public Camera eye;
+        public Light moon;
+        public Shader paint;
+
+        V8ScriptEngine js;
+        Stage stage;
+        StoreUnity store;
+        NetUnity net;
+        VoiceUnity friends;
+        MenusUnity menus;
+        HudUnity hud;
+        Side side;
+        Listener ear;
+        double clock;
+
+        // Playing by itself, for the film, the speed test and the check against today's game.
+        Player actor;
+        Film film;
+        JObject view;
+        /// A call the browser's game was filmed in: the same presses, and a picture at the same moments.
+        JObject replay;
+        string proof, speed, profile;
+        /// A check that plays by a script of its own (tools/unity/stories): called once for every picture. It answers "" to go on,
+        /// "take <name>" for a picture, or "done".
+        bool story;
+        SoundUnity sound;
+        int seed, tick = -1, pictures, menuFor;
+        double endedAt = -1;
+        float yaw = Mathf.PI, pitch;
+        readonly List<float> frames = new(), draws = new();
+
+        ScriptObject Door => (ScriptObject)js.Global.GetProperty("game");
+
+        void Start()
+        {
+            QualitySettings.vSyncCount = 1;
+            var args = Environment.GetCommandLineArgs();
+            string Arg(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
+            if (args.Contains("--check")) { Check(Arg("--check-out")); return; }
+            if (Arg("--hear") is { } spoken) { Hear(spoken); return; }
+            (proof, speed, profile) = (Arg("--proof"), Arg("--speed"), Arg("--profile"));
+            var folder = Arg("--film");
+            filming = folder != null;
+            var alone = filming || speed != null;
+
+            var from = Stopwatch.StartNew();
+            js = Rules.Engine();
+            stage = new Stage(js, paint) { moon = moon };
+            // A film starts from an empty save, and leaves the player's own alone.
+            store = new StoreUnity(js, alone ? Path.Combine(Application.temporaryCachePath, "film " + Guid.NewGuid()) : null);
+            net = new NetUnity(js, alone);
+            menus = new MenusUnity(js, alone ? Path.Combine(Application.temporaryCachePath, "downloads") : null);
+            hud = new HudUnity(js);
+            side = new Side(Rules.Text("side.js"));
+            ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("side", side);
+            ear = new Listener(alone ? new MicHum(double.Parse(Arg("--hum") ?? "440")) : new MicUnity(), Path.Combine(Rules.Files, "listener"));
+            ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("mic", ear);
+            sound = SoundUnity.On(eye.gameObject, js, filming);
+            // Nobody listens to a check, and it may run at night.
+            if (alone) AudioListener.volume = 0;
+            var tapes = Eye.Tapes = new Tapes(sound.Mixer, Path.Combine(Application.temporaryCachePath, "films"));
+            ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("tapes", tapes);
+            stage.Late = () => tapes.Clipping;
+            sound.Card.Side = () => tapes.Side;
+            friends = new VoiceUnity(js, sound.Mixer, eye.transform, alone);
+            js.Execute("game.js", Rules.Text("game.js"));
+            stage.Begin();
+            Door.InvokeMethod("begin");
+            Debug.Log($"READY in {from.Elapsed.TotalSeconds:0.0} s");
+
+            if (filming)
+            {
+                film = gameObject.AddComponent<Film>();
+                if (Arg("--only") is { } o) film.only = Array.ConvertAll(o.Split(','), int.Parse);
+                film.Into(folder, eye, sound);
+                // Two games that play together keep the clock on the wall, not a film's own.
+                if (args.Contains("--live")) (Time.captureFramerate, QualitySettings.vSyncCount, Application.targetFrameRate) = (0, 0, 60);
+            }
+            if (speed != null) { QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; }
+            if (!alone) return;
+            // Only the menu, for so many pictures.
+            if (int.TryParse(Arg("--menu"), out menuFor)) return;
+            if (Arg("--story") is { } tale)
+            {
+                story = true;
+                if (film) film.asked = Arg("--moving") == null;
+                js.Execute(tale, File.ReadAllText(tale));
+                return;
+            }
+            seed = int.TryParse(Arg("--seed"), out var s) ? s : 12;
+            actor = new Player { gun = args.Contains("--gun") };
+            from.Restart();
+            if (Arg("--replay") is { } tape)
+            {
+                replay = JObject.Parse(File.ReadAllText(tape));
+                seed = (int)replay["seed"];
+                if (film) film.asked = Arg("--moving") == null;
+                Door.InvokeMethod("film", (string)replay["call"], seed, true);
+                Door.InvokeMethod("press", (string)replay["press"][0]);
+            }
+            else Door.InvokeMethod("film", Arg("--call") ?? "traffic-stop", seed);
+            Debug.Log($"OPENED in {from.Elapsed.TotalSeconds:0.0} s");
+        }
+
+        void Update()
+        {
+            if (stage == null) return;
+            var dt = Time.deltaTime;
+            clock += dt;
+            pictures++;
+            if (story) Tell();
+            if (actor != null) Act();
+            else if (!filming) menus.Input();
+            else menus.Fit();
+            var from = Stopwatch.StartNew();
+            stage.Draw(clock, dt, eye, filming);
+            // --profile=<file>: where the game's own code spends its time, for Chrome's or VS Code's profile viewer.
+            if (profile != null && pictures == 60) js.BeginCpuProfile("play", V8CpuProfileFlags.EnableSampleCollection);
+            if (speed != null && pictures > 60) { draws.Add((float)from.Elapsed.TotalMilliseconds); frames.Add(Time.unscaledDeltaTime); }
+            menus.Show(filming);
+            if (!menus.Open) hud.Show(filming);
+            // Now it is drawn as it is after this tick; one picture later the next shot may be going off.
+            if (replay != null && film && Door.InvokeMethod("tick") is int t && t != tick && replay["moments"].Any(m => (int)m["tick"] == t)) film.take = $"{t:00000}";
+            if (actor != null && (actor.Done || endedAt >= 0 && clock > endedAt + 3) || menuFor > 0 && pictures > menuFor) Finish();
+        }
+
+        void Tell()
+        {
+            var say = (string)js.Invoke("story", clock);
+            if (say == "done") { Finish(); story = false; }
+            else if (say.StartsWith("take ") && film) film.take = say[5..];
+            else if (say != "") Debug.Log("STORY " + say);
+        }
+
+        /// The player who plays by itself presses once for every tick of the rules.
+        void Act()
+        {
+            if ((int)Door.InvokeMethod("tick") is var now && now == tick) return;
+            if (replay != null) { Again(now); return; }
+            tick = now;
+            // Before its first tick a call has nothing to look at yet.
+            if (now < 1) return;
+            view = JObject.Parse((string)Door.InvokeMethod("view"));
+            if (endedAt < 0 && (bool)view["ended"]) endedAt = clock;
+            var p = new JObject();
+            actor.Press(p, view, ref yaw, ref pitch);
+            (p["yaw"], p["pitch"]) = ((double)yaw, (double)pitch);
+            Door.InvokeMethod("press", p.ToString(Formatting.None));
+        }
+
+        void Again(int now)
+        {
+            if (now > tick + 1 && now > 1) Debug.LogWarning($"replay: tick {tick} to {now} in one picture");
+            if (tick < 1 && now > 0) Door.InvokeMethod("keysAway");
+            tick = now;
+            foreach (var m in replay["moments"])
+                if ((int)m["tick"] == now)
+                {
+                    var hash = (string)Door.InvokeMethod("hash");
+                    Debug.Log($"MOMENT {replay["call"]} {now} {m["what"]}: {(hash == (string)m["hash"] ? "SAME" : $"DIFFERENT {hash} for {m["hash"]}")}");
+                    if (Array.IndexOf(Environment.GetCommandLineArgs(), "--shining") >= 0) Debug.Log("SHINING " + now + "\n" + (string)Door.InvokeMethod("shining"));
+                }
+            // The browser's pictures were taken with the sensor only just woken up; so are these.
+            if (!film || film.asked) LensFeature.Fresh = true;
+            var all = (JArray)replay["press"];
+            if (now < all.Count) { if (now > 0) Door.InvokeMethod("press", (string)all[now]); }
+            else if (endedAt < 0) endedAt = clock - 2.9;
+        }
+
+        void Finish()
+        {
+            var hash = (string)Door.InvokeMethod("hash");
+            if (proof != null)
+                File.WriteAllText(proof, new JObject { ["seed"] = seed, ["hash"] = hash, ["log"] = JArray.Parse((string)Door.InvokeMethod("log")) }.ToString(Formatting.None));
+            if (profile != null) using (var w = File.CreateText(profile)) js.EndCpuProfile("play").WriteJson(w);
+            if (speed != null)
+            {
+                frames.Sort();
+                draws.Sort();
+                Debug.Log($"DRAW middle {draws[draws.Count / 2]:0.0} ms, slowest 1% {draws[(int)(draws.Count * 0.99f)]:0.0}, worst {draws[^1]:0}, over 16 ms: {draws.Count(d => d > 16)} of {draws.Count}, of which the game's own code {stage.made / pictures:0.0}");
+                var n = frames.Count;
+                File.WriteAllText(speed, $"{SystemInfo.graphicsDeviceName}, {Screen.width}x{Screen.height}\n{n} frames, average {n / frames.Sum():0} a second, slowest 1% {1 / frames[(int)(n * 0.99f)]:0} a second, longest wait {frames[n - 1] * 1000:0} ms, waits over 50 ms: {frames.Count(f => f > 0.05f)}\n");
+            }
+            Debug.Log($"played {tick} ticks, hash {hash}, state {view?["state"]}, {stage.drawn} things on screen, styles missing {(string)Door.InvokeMethod("missing")}");
+            Debug.Log($"SOUND speakers asked {sound.asked} times, loudest {sound.loudest:0.00}; {(string)Door.InvokeMethod("voices")}");
+            if (side.Fault != "") Debug.LogWarning("side: " + side.Fault);
+            if (film) film.Stop();
+            (actor, menuFor, enabled) = (null, 0, false);
+            Application.Quit();
+        }
+
+        /// The fixed script every engine must finish the same way (build/check.mjs), and how long one tick takes.
+        /// What the listener makes of recordings (16,000 samples a second, bare floats), without a microphone.
+        void Hear(string files)
+        {
+            var from = Stopwatch.StartNew();
+            using (var ear = new Moonshine(Path.Combine(Rules.Files, "listener")))
+                foreach (var f in files.Split(','))
+                {
+                    var raw = File.ReadAllBytes(f);
+                    var pcm = new float[raw.Length / 4];
+                    Buffer.BlockCopy(raw, 0, pcm, 0, pcm.Length * 4);
+                    Debug.Log($"HEARD {Path.GetFileName(f)}: {ear.Hear(pcm)} ({from.ElapsedMilliseconds} ms)");
+                    from.Restart();
+                }
+            Application.Quit();
+        }
+
+        void Check(string to)
+        {
+            using var rules = new Rules();
+            var said = "";
+            foreach (var one in new[] { 7, 8, 11, 12 })
+            {
+                rules.Start("traffic-stop", one);
+                var watch = Stopwatch.StartNew();
+                double worst = 0;
+                for (var t = 0; t < 1800; t++)
+                {
+                    var p = new JObject { ["yaw"] = 3.0, ["pitch"] = 0 };
+                    if (t > 60 && t < 180) p["move"] = new JObject { ["x"] = 0, ["z"] = 1 };
+                    if (t == 300) p["line"] = "out";
+                    if (t == 600) p["line"] = "hands";
+                    if (t == 700) p["weapon"] = 2;
+                    if (t > 750 && t % 150 == 0) p["fire"] = true;
+                    var from = watch.Elapsed.TotalMilliseconds;
+                    rules.Tick(p.ToString(Formatting.None));
+                    worst = Math.Max(worst, watch.Elapsed.TotalMilliseconds - from);
+                }
+                said += $"{one} {rules.Hash()}  {watch.Elapsed.TotalMilliseconds / 1800:0.00} ms a tick, worst {worst:0.0}\n";
+            }
+            Debug.Log("CHECK\n" + said);
+            if (to != null) File.WriteAllText(to, said);
+            Application.Quit();
+        }
+
+        // Unity's WebRTC package takes itself down between this and OnDestroy.
+        void OnApplicationQuit() => friends?.Dispose();
+
+        void OnDestroy()
+        {
+            Eye.Shut();
+            ear?.Dispose();
+            side?.Dispose();
+            menus?.Dispose();
+            hud?.Dispose();
+            friends?.Dispose();
+            net?.Dispose();
+            store?.Dispose();
+            stage?.Dispose();
+            js?.Dispose();
+        }
+    }
+}

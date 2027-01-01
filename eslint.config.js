@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['**/node_modules/**', '**/dist/**', 'artifact/**', 'packages/desktop/server/**', 'prototype/**', '**/test-results/**', '**/playwright-report/**', '.superpowers/**', '.voices-cache/**'] },
+  { ignores: ['**/node_modules/**', '**/dist/**', 'artifact/**', 'packages/desktop/server/**', 'packages/unity/{generated,Library,Temp,Logs,Assets}/**', 'prototype/**', '**/test-results/**', '**/playwright-report/**', '.superpowers/**', '.voices-cache/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -41,6 +41,10 @@ export default tseslint.config(
   {
     files: ['tools/**/*.mjs'],
     languageOptions: { globals: { console: 'readonly', process: 'readonly' } },
+  },
+  {
+    files: ['packages/unity/build/*.mjs'],
+    languageOptions: { globals: { Buffer: 'readonly', console: 'readonly', process: 'readonly', fetch: 'readonly' } },
   },
   {
     files: ['packages/sim/src/**/*.ts'],

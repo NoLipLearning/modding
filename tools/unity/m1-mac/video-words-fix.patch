@@ -1,0 +1,35 @@
+diff --git a/packages/unity/Assets/Scripts/Core/App.cs b/packages/unity/Assets/Scripts/Core/App.cs
+index 76d55ee0a..12bd3c780 100644
+--- a/packages/unity/Assets/Scripts/Core/App.cs
++++ b/packages/unity/Assets/Scripts/Core/App.cs
+@@ -239,7 +239,20 @@ namespace PaidLeave.Core
+                 if (deps.settings.Quality == "auto" && (Desk.Mode == "play" || Desk.Mode == "video") && governor.Frame(dt * 1000) != null) Use(Graphics);
+                 Desk.Frame(dt, now);
+                 Room.Update(Desk.Mode == "play" && Desk.Now.Coop, films.Recording);
+-                if (Desk.Mode == "video") Video.Videos.Turn(dt);
++                if (filmWords && Desk.Mode != "video")
++                {
++                    filmWords = false;
++                    parts.Display?.Invoke(Array.Empty<double>(), "", true);
++                    Play.DisplayAgain();
++                }
++                if (Desk.Mode == "video")
++                {
++                    Video.Videos.Turn(dt);
++                    // Its words and cards go where the play's display goes, whole every time.
++                    var words = Video.Page.Screen;
++                    parts.Display?.Invoke(words.Orders.ToArray(), string.Join("\u0001", words.Book.List), true);
++                    filmWords = true;
++                }
+                 // A clip that is made draws by itself (`Begin`), and nobody else may.
+                 else if (Desk.Mode != "play" && Desk.Mode != "clip" && !Menus.MakingClip) Behind(dt, now / 1000);
+             }
+@@ -247,6 +260,8 @@ namespace PaidLeave.Core
+             return Video.Page.End();
+         }
+ 
++        /// The display shows the incident video's words.
++        bool filmWords;
+         readonly List<IPerson> away = new List<IPerson>();
+         /// The street behind the title screen: a slow drift from the level's `menuCam` towards `menuLook` (or the start point).
+         void Behind(double dt, double t)

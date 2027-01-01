@@ -1,0 +1,64 @@
+name: Unity co-op and saves
+# Do a Mac and Windows count a co-op call exactly as the server does? Every mission is played here on the real server with
+# a player in the engine Unity uses, and then played again on both.
+on:
+  pull_request:
+    paths:
+      - 'packages/unity/bridge/net.ts'
+      - 'packages/unity/bridge/sums.ts'
+      - 'packages/unity/bridge/store.ts'
+      - 'packages/unity/bridge/line.ts'
+      - 'packages/unity/build/net.mjs'
+      - 'packages/unity/build/page.mjs'
+      - 'packages/unity/build/said.mjs'
+      - 'packages/unity/build/version.mjs'
+      - 'packages/unity/Assets/Scripts/Net/**'
+      - 'packages/unity/Assets/Scripts/Store/**'
+      - 'packages/sim/src/snapshot.ts'
+      - 'packages/sim/src/net.ts'
+      - 'packages/client/src/net/coop.ts'
+      - 'tools/unity/net/**'
+      - '.github/workflows/unity-net.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: unity-net-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: npm ci
+      - run: npx tsx tools/unity/net/check.mjs every
+        env: { RECORD: played }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: played
+          path: |
+            played
+            packages/unity/generated/coop.js
+          retention-days: 3
+  again:
+    needs: server
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - uses: actions/download-artifact@v4
+        with: { name: played }
+      - run: dotnet run --project tools/unity/net/net.csproj -c Release -- packages/unity/generated packages/client/public/models again tools/unity/net/again.js played
+      # Saves: whole files whenever the plug is pulled.
+      - run: dotnet run --project tools/unity/net/net.csproj -c Release -- store

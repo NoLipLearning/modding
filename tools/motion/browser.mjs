@@ -71,6 +71,8 @@ export async function openStill(
 ) {
   const draw = await drawnBy();
   const browser = await chromium.launch({
+    // Another browser than the one Playwright brings, such as the Edge that is on every Windows PC.
+    executablePath: process.env.CHROME,
     headless: draw.headless,
     args: [...draw.args, '--mute-audio'],
     env: { ...process.env, ...draw.env, ...env },

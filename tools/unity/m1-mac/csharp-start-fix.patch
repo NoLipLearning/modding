@@ -1,0 +1,24 @@
+diff --git a/packages/unity/Assets/Scripts/Core/AppUnity.cs b/packages/unity/Assets/Scripts/Core/AppUnity.cs
+index da0e90b28..c84f09f40 100644
+--- a/packages/unity/Assets/Scripts/Core/AppUnity.cs
++++ b/packages/unity/Assets/Scripts/Core/AppUnity.cs
+@@ -49,6 +49,10 @@ namespace PaidLeave.Core
+             var alone = folder != null;
+             string Temp(string name) => Path.Combine(Application.temporaryCachePath, name);
+ 
++            // Before App is made: Mono reads the rules' lines (DriverPersonality) as soon as App's constructor is entered, before GameFiles has said where they are.
++            var content = Path.Combine(Rules.Files, "content");
++            Sim.Content.Read = path => File.ReadAllText(Path.Combine(content, path));
++
+             store = new Store(alone ? Temp("film " + Guid.NewGuid()) : Path.Combine(Application.persistentDataPath, "saves"));
+             if (store.Trouble != null) Debug.LogWarning("Saves: " + store.Trouble);
+             Kept.Use(store);
+@@ -69,7 +73,7 @@ namespace PaidLeave.Core
+ 
+             app = new App(new AppParts
+             {
+-                Content = Path.Combine(Rules.Files, "content"), Effects = effects.Effects, Screen = screen, Sound = sound.Card, Store = store,
++                Content = content, Effects = effects.Effects, Screen = screen, Sound = sound.Card, Store = store,
+                 Tapes = tapes, VideoTapes = new TapesUnity(tapes), Limp = limp, Display = under.Take, Keep = (path, name) => page.Page.Keep(name, path),
+                 Model = name => Path.Combine(Rules.Files, "models", Path.GetFileName(name)) is var p && File.Exists(p) ? File.ReadAllBytes(p) : null,
+                 Aspect = () => (double)Game.Size.x / Game.Size.y, Gpu = SystemInfo.graphicsDeviceName, Quit = Application.Quit, Wrong = Debug.LogException,

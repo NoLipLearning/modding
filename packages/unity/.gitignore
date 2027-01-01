@@ -1,0 +1,16 @@
+/[Ll]ibrary/
+/[Tt]emp/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Oo]bj/
+/generated/
+/Assets/Generated*
+/Assets/Resources*
+/Assets/StreamingAssets*
+/Assets/Plugins*
+/Assets/StreamingAssets/sound*
+*.csproj
+*.sln
+*.slnx
+/Assets/StreamingAssets/
+/Assets/StreamingAssets.meta

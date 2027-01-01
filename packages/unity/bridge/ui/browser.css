@@ -1,0 +1,127 @@
+/* What a browser does by itself, before the game's own style sheet: only for what the menus use. */
+html,
+body,
+div,
+section,
+p,
+ol,
+ul,
+h1,
+h2,
+h3,
+details,
+header,
+footer {
+  display: block;
+}
+p {
+  margin: 1em 0;
+}
+h1,
+h2,
+h3 {
+  margin: 0.83em 0;
+  font-weight: 700;
+}
+ol,
+ul {
+  margin: 1em 0;
+  padding-left: 40px;
+}
+ol {
+  list-style-type: decimal;
+}
+li,
+summary {
+  display: list-item;
+}
+b,
+strong {
+  font-weight: 700;
+}
+i,
+em {
+  font-style: italic;
+}
+a {
+  text-decoration: underline;
+  cursor: pointer;
+}
+summary {
+  list-style-type: disclosure-closed;
+}
+details[open] > summary {
+  list-style-type: disclosure-open;
+}
+details:not([open]) > :not(summary) {
+  display: none !important;
+}
+button,
+input,
+select {
+  display: inline-block;
+  box-sizing: border-box;
+  font-size: 13.3333px;
+  font-weight: 400;
+  font-family: Barlow;
+  line-height: normal;
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: left;
+}
+button {
+  text-align: center;
+  padding: 1px 6px;
+  border: 2px solid #6b6b6b;
+  background: #6b6b6b;
+  color: #fff;
+}
+input[type='range'] {
+  width: 129px;
+  height: 16px;
+  margin: 2px;
+}
+input::placeholder {
+  color: #757575;
+}
+option,
+optgroup {
+  display: none;
+}
+select {
+  white-space: nowrap;
+}
+nav,
+aside {
+  display: block;
+}
+textarea {
+  display: inline-block;
+  box-sizing: border-box;
+  padding: 2px;
+  font-family: Barlow;
+  font-size: 13.3333px;
+  font-weight: 400;
+  line-height: normal;
+  letter-spacing: normal;
+  white-space: pre-wrap;
+}
+input[type='checkbox'] {
+  width: 13px;
+  height: 13px;
+  margin: 3px 3px 3px 4px;
+}
+input[type='radio'] {
+  width: 13px;
+  height: 13px;
+  margin: 3px 3px 0 5px;
+}
+kbd,
+code {
+  font-family: 'IBM Plex Mono';
+}
+canvas,
+video,
+img {
+  display: inline;
+}

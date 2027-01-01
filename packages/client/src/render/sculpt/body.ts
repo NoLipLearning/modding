@@ -175,39 +175,43 @@ export function buildGrid(seg: SegmentDef, v: Variant, q: SculptQuality): Grid {
   const [bx, bz] = [(nx >> 2) + 1, (nz >> 2) + 1];
   const blocks = big ? bx * bz * ((ny >> 2) + 1) : 0;
   const [seen, block, blockSlot] = [new Uint8Array(blocks), new Float32Array(blocks), new Uint8Array(blocks)];
-  let n = 0;
-  for (let j = 0; j < ny; j++)
-    for (let k = 0; k < nz; k++)
-      for (let i = 0; i < nx; i++, n++) {
-        const x = ox + i * cell;
-        const y = oy + j * cell;
-        const z = oz + k * cell;
-        // Outside the segment's box nothing of it exists; keeps the padding empty.
-        const outside =
-          x < x0 - cell || x > x1 + cell || y < y0 - cell || y > y1 + cell || z < z0 - cell || z > z1 + cell;
-        if (outside) {
-          g.d[n] = cell;
-          continue;
-        }
-        if (big) {
-          // A big head has a lot of room round it: whole blocks far from the skin are sampled once.
-          const b = (((j >> 2) * bz + (k >> 2)) * bx + (i >> 2)) | 0;
-          if (!seen[b]) {
-            const mid = (a: number, o: number) => o + ((a >> 2) * 4 + 1.5) * cell;
-            const far = seg.sample(mid(i, ox), mid(j, oy), mid(k, oz), v);
-            seen[b] = 1;
-            block[b] = Math.abs(far) > cell * 5 ? far : 0;
-            blockSlot[b] = out.slot;
-          }
-          if (block[b]) {
-            g.d[n] = block[b]!;
-            g.slot[n] = blockSlot[b]!;
-            continue;
-          }
-        }
-        g.d[n] = seg.sample(x, y, z, v);
-        g.slot[n] = out.slot;
+  const mid = (a: number, o: number) => o + ((a >> 2) * 4 + 1.5) * cell;
+  /** One row of a big head: it has a lot of room round it, so whole blocks far from the skin are sampled once. */
+  const bigRow = (n: number, j: number, k: number, from: number, to: number) => {
+    const row = ((j >> 2) * bz + (k >> 2)) * bx;
+    for (let i = from; i < to;) {
+      const b = row + (i >> 2);
+      if (!seen[b]) {
+        const far = seg.sample(mid(i, ox), mid(j, oy), mid(k, oz), v);
+        seen[b] = 1;
+        block[b] = Math.abs(far) > cell * 5 ? far : 0;
+        blockSlot[b] = out.slot;
       }
+      const end = Math.min(((i >> 2) + 1) * 4, to);
+      const far = block[b]!;
+      for (; i < end; i++) {
+        g.d[n + i] = far || seg.sample(ox + i * cell, oy + j * cell, oz + k * cell, v);
+        g.slot[n + i] = far ? blockSlot[b]! : out.slot;
+      }
+    }
+  };
+  // Outside the segment's box nothing of it exists; keeps the padding empty.
+  const inside = (at: number, from: number, to: number) => at >= from - cell && at <= to + cell;
+  let [first, last] = [0, nx];
+  while (!inside(ox + first * cell, x0, x1)) first++;
+  while (!inside(ox + (last - 1) * cell, x0, x1)) last--;
+  g.d.fill(cell);
+  for (let j = 0, n = 0; j < ny; j++)
+    for (let k = 0; k < nz; k++, n += nx) {
+      const [y, z] = [oy + j * cell, oz + k * cell];
+      if (!inside(y, y0, y1) || !inside(z, z0, z1)) continue;
+      if (big) bigRow(n, j, k, first, last);
+      else
+        for (let i = first; i < last; i++) {
+          g.d[n + i] = seg.sample(ox + i * cell, y, z, v);
+          g.slot[n + i] = out.slot;
+        }
+    }
   return g;
 }
 
@@ -275,6 +279,22 @@ export function* shapesOf(c: SculptColors, q: SculptQuality): Generator<ShapeAns
     yield { key, name: seg.name, grid, mesh, tileKey: tileKey(seg, v, q), tile: getTile(seg, v, q) };
   }
 }
+/** Only the parts that wear a picture of clothes, a part of everybody in turn; a right limb wears the left one's. */
+export function* clothesOf(looks: readonly SculptColors[], q: SculptQuality): Generator<ShapeAnswer> {
+  const sent = new Set<string>();
+  for (const seg of SEGMENTS) {
+    if (!PARTS.includes(seg.name)) continue;
+    for (const c of looks) {
+      const v = variantFor(c);
+      const worn = tileKey(seg, v, q);
+      if (sent.has(worn)) continue;
+      sent.add(worn);
+      const { grid, mesh } = getBuilt(seg, v, q);
+      const key = `${seg.name}|${seg.variantKey(v)}|${q}`;
+      yield { key, name: seg.name, grid, mesh, tileKey: worn, tile: getTile(seg, v, q) };
+    }
+  }
+}
 /** Takes in a part made elsewhere, unless it has been needed and made here since. */
 export function adoptShape(a: ShapeAnswer): void {
   if (!cache.has(a.key)) cache.set(a.key, toBuilt(a.grid, a.mesh, a.name));
@@ -287,10 +307,20 @@ export function hasShapes(c: SculptColors): boolean {
     (seg) => cache.has(`${seg.name}|${seg.variantKey(v)}|${quality}`) && tiles.has(tileKey(seg, v, quality)),
   );
 }
+/** Whether the picture of this look's clothes can be put together. */
+export function hasClothes(c: SculptColors): boolean {
+  const v = variantFor(c);
+  return SEGMENTS.every((seg) => !PARTS.includes(seg.name) || tiles.has(tileKey(seg, v, quality)));
+}
 export const sculptQuality = (): SculptQuality => quality;
 const tiles = new Map<string, Uint8Array | null>();
 /** When the last one was made while the game ran: they are spread out over everybody. */
 let bakedAt = 0;
+/** Has a look's clothes painted beside the game (ahead.ts); false when nobody can. */
+let painter: ((c: SculptColors) => boolean) | null = null;
+export function setPainter(p: typeof painter): void {
+  painter = p;
+}
 /** A right limb wears the mirror image of the left one. */
 const tileKey = (seg: SegmentDef, v: Variant, q: SculptQuality) =>
   `${seg.name.replace(/R$/, 'L')}|${seg.variantKey(v)}|${v.wear ?? ''}${v.vest ? 'v' : ''}|${q}`;
@@ -594,6 +624,8 @@ export function createSculptBody(
   c: SculptColors,
   pivots: Partial<Record<PivotName, THREE.Object3D>>,
 ): SculptBody {
+  /** The clothes stay those of the look it was made with; `setLook` only changes their colours. */
+  const madeAs = { ...c };
   const variant = variantFor(c);
   const width = BUILD_WIDTH[c.build ?? 'average'];
   const q = quality;
@@ -909,10 +941,13 @@ export function createSculptBody(
     },
     update(t) {
       clock = t;
-      if (toBake.length && performance.now() - bakedAt > 30) {
-        getTile(toBake[0]!, variant, q);
-        picturize();
-        bakedAt = performance.now();
+      if (toBake.length) {
+        if (toBake.some((seg) => tiles.has(tileKey(seg, variant, q)))) picturize();
+        else if (!(q === quality && painter?.(madeAs)) && performance.now() - bakedAt > 30) {
+          getTile(toBake[0]!, variant, q);
+          picturize();
+          bakedAt = performance.now();
+        }
       }
       // One a frame: a round in the belly can reach four parts, and doing them all at once is a hitch.
       // A body just built or just healed (the video jumped to another moment) gets all its holes now.

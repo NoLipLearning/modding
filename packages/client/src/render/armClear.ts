@@ -47,18 +47,29 @@ const _want = new THREE.Vector3();
 const _a = new THREE.Vector3();
 const _q = new THREE.Quaternion();
 
-/** How deep a ball at `p` (in the part's own space) is in it, and the way out in `_n`. Rig units. */
-function depthIn(part: Part, p: THREE.Vector3, r: number, v: Variant): number {
+/** A body is at least this share as far away as the box it was made in (0.4 for a crop top of hair, `armClear.test.ts`). */
+export const AWAY = 0.3;
+/**
+ * How much deeper than it may sink a ball at `p` (in the part's own space) is in it, and the way out in `_n`. Rig units.
+ * At most `enough`: 0, and nothing in `_n`. Every arm asks about 15 times in a picture, and mostly nothing is near.
+ */
+function depthIn(part: Part, p: THREE.Vector3, r: number, v: Variant, enough: number): number {
   const seg = SEGMENT_BY_NAME.get(part)!;
   const [w, h] = chunkOf(part, v.big);
   const least = Math.min(w, h);
+  if (!v.big) {
+    const [x0, x1, y0, y1, z0, z1] = seg.box;
+    const [x, y, z] = [p.x / w, p.y / h, p.z / w];
+    if (Math.max(x0 - x, x - x1, y0 - y, y - y1, z0 - z, z - z1) * AWAY * least > r) return 0;
+  }
   const at = (x: number, y: number, z: number) => seg.sample(x / w, y / h, z / w, v) * least;
   const d = at(p.x, p.y, p.z);
-  if (d >= r) return 0;
+  const deep = r - d - SINK[part] / BODY_SCALE;
+  if (deep <= enough) return 0;
   _n.set(at(p.x + EPS, p.y, p.z) - d, at(p.x, p.y + EPS, p.z) - d, at(p.x, p.y, p.z + EPS) - d);
   if (_n.lengthSq() < 1e-12) _n.set(0, 0, 1);
   _n.normalize();
-  return r - d;
+  return deep;
 }
 
 /** What each arm was turned by last time: the shoulder's extra turn and the elbow's. */
@@ -117,7 +128,7 @@ export function clearArms(
         for (const part of ['neck', 'spine'] as const) {
           _a.copy(local);
           if (part === 'neck') _a.applyMatrix4(intoHead);
-          const d = depthIn(part, _a, r, v) - SINK[part] / BODY_SCALE;
+          const d = depthIn(part, _a, r, v, worst);
           if (d <= worst) continue;
           worst = d;
           lever = far;

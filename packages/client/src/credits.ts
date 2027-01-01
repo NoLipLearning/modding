@@ -128,6 +128,36 @@ export const CREDITS: readonly Credit[] = [
     licence: 'MIT and others',
     url: 'https://www.electronjs.org',
   },
+  {
+    what: 'Sound methods (desktop)',
+    who: 'The Chromium Authors',
+    licence: 'BSD 3-Clause',
+    url: 'https://www.chromium.org',
+  },
+  {
+    what: 'Sound directions (desktop)',
+    who: 'Bill Gardner and Keith Martin, MIT Media Lab',
+    licence: 'Free to use with credit',
+    url: 'https://sound.media.mit.edu/resources/KEMAR.html',
+  },
+  {
+    what: 'Sound file reader (desktop)',
+    who: 'NVorbis authors',
+    licence: 'MIT',
+    url: 'https://github.com/NVorbis/NVorbis',
+  },
+  {
+    what: 'Speech to words (Moonshine Tiny)',
+    who: 'Useful Sensors',
+    licence: 'MIT',
+    url: 'https://huggingface.co/onnx-community/moonshine-tiny-ONNX',
+  },
+  {
+    what: 'Speech to words program (desktop)',
+    who: 'ONNX Runtime, Microsoft',
+    licence: 'MIT',
+    url: 'https://onnxruntime.ai',
+  },
 ];
 
 /** Made here, by us: no outside source. */

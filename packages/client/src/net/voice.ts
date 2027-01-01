@@ -1,5 +1,5 @@
 import type { World } from '@ci/sim';
-import { addMicToClip, audioGraph, sfx } from '../audio/sfx';
+import { addMicToClip, audioGraph, friendGraph, sfx } from '../audio/sfx';
 import type { Coop } from './coop';
 import {
   callsFirst,
@@ -104,9 +104,9 @@ export function createVoice(coop: Coop, world: () => World | null) {
     return p;
   }
 
-  /** Routes a teammate's audio into the game's sound: in the air, and on the radio bus. */
+  /** Routes a teammate's audio to the speakers, in the air and on the radio, past everything that films. */
   function attach(p: Peer, stream: MediaStream): void {
-    const g = audioGraph();
+    const g = friendGraph();
     if (!g || p.src) return;
     // Chrome only feeds a remote WebRTC stream to Web Audio while a media element plays it.
     const el = new Audio();

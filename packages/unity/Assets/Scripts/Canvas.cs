@@ -1,0 +1,72 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using UnityEngine;
+
+namespace PaidLeave
+{
+    /// Pictures that today's game paints on a web canvas (faces, badges, signs), painted here from the same orders,
+    /// beside the game so that no picture has to wait. See bridge/page.ts for what an order looks like.
+    /// The painting itself is in Hud/Painter.cs; this is what Unity needs around it.
+    public sealed class Sheet
+    {
+        /// Read by the painters while the game goes on: more words means a new list, never a longer one.
+        public static volatile string[] Words = Array.Empty<string>();
+        public static System.Collections.Concurrent.ConcurrentDictionary<int, byte[]> Images => Painter.Images;
+        static readonly System.Collections.Concurrent.ConcurrentDictionary<int, Painter> all = new();
+
+        public Texture2D picture;
+        readonly bool flip;
+        readonly List<double[]> waiting = new();
+        readonly Painter painter = new();
+        Task<byte[]> busy;
+
+        public Sheet(int id, int w, int h, bool srgb, bool flip)
+        {
+            this.flip = flip;
+            picture = new Texture2D(w, h, TextureFormat.RGBA32, true, !srgb) { anisoLevel = 4, wrapMode = TextureWrapMode.Clamp };
+            Painter.Other = n => all.TryGetValue(n, out var p) ? p : null;
+            if (id > 0) all[id] = painter;
+        }
+
+        /// The letters for every font nobody brought along (signs, badges).
+        public static void Font(byte[] ttf) => Letters.Add("*", 400, ttf);
+
+        public void Draw(double[] orders) { if (orders.Length > 0) waiting.Add(orders); }
+
+        /// Starts on what is waiting, and shows what is done. True while there is more to come.
+        public bool Turn(bool now = false)
+        {
+            if (busy != null)
+            {
+                if (now) busy.Wait();
+                if (!busy.IsCompleted) return true;
+                var got = busy;
+                busy = null;
+                if (got.IsFaulted) Debug.LogError("canvas: " + got.Exception.InnerException);
+                else
+                {
+                    if (picture.width != painter.Wide || picture.height != painter.High) picture.Reinitialize(painter.Wide, painter.High, TextureFormat.RGBA32, true);
+                    picture.SetPixelData(got.Result, 0);
+                    picture.Apply(true);
+                }
+            }
+            if (waiting.Count == 0) return false;
+            var todo = waiting.ToArray();
+            waiting.Clear();
+            var words = Words;
+            busy = Task.Run(() => { foreach (var o in todo) painter.Run(o, words); return Read(); });
+            return !now || Turn(true);
+        }
+
+        byte[] Read()
+        {
+            var data = painter.Read();
+            if (!flip) return data;
+            var to = new byte[data.Length];
+            int row = painter.Wide * 4, h = painter.High;
+            for (var y = 0; y < h; y++) Buffer.BlockCopy(data, y * row, to, (h - 1 - y) * row, row);
+            return to;
+        }
+    }
+}

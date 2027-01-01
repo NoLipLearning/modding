@@ -13,6 +13,11 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
   `callsForACrew.test.ts`). New calls follow "The rules for every new call" in `docs/scenes.md`.
 - The finish line has not moved: a new friend plays 3 shifts without help, laughs every shift and wants to play tomorrow.
 
+## Unity (`packages/unity`)
+
+- Run Unity with its licence helper reachable: inside a sandbox it hangs for ten minutes without a clear error ("Licensing initialization failed" in the log).
+- If a plugin misses a library, Unity still compiles, then says "executeMethod class could not be found". Look for "will not be loaded" in the log. ClearScript needs `System.Runtime.CompilerServices.Unsafe` beside it.
+
 ## Testing
 
 - The game server checks every input against `WireInputSchema` and silently drops what does not fit. A new kind of pick or key needs a test through that check: the pretend co-op in `qa/coopNew.ts` skips it.
@@ -448,3 +453,14 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 - **Following something that moves is still the same walk** (Dec 27): `goTo` started afresh every time its goal moved, so a medic beside the rolling stretcher never noticed that they were caught on a door. Keep `moved` when the goal only shifts a little.
 - **Where help comes from must be out of sight** (Dec 27): a level without `hallExit` or `streetExit` (the data center) had the medics appear at the officer's own start. `walkInPoint` now looks for a spot nobody sees; use it for anybody who walks in.
 - An ease that is switched off by a condition needs its own ease: the medics' heads snapped 20 degrees when they got something to look at halfway through a turn (`life.ts`).
+- **`setValueAtTime(v, later)` on a fresh sound part is not `.value = v`** (Dec 27): taking them for the same made beeps too quiet in Unity's mixer. Comparing loudness band by band with Chromium found it; nobody would have by reading.
+- **V8 inside Unity swallows errors** (Dec 27): ClearScript's engine has its own `console` that writes nowhere, so `console ??= ...` never replaces it. `bridge/web.ts` sets it outright; without that a missing file or a crash looks like nothing at all.
+- **Browsers, Unity and Node work out sines a little differently** (Dec 27): the last digit differs, and a co-op call grows it into somebody standing elsewhere. Unity uses the server's sums now (`packages/unity/bridge/sums.ts`); the browser game still drifts and is put right by resyncs. Chromium 159 differs from Node in tangents, arctangents, arccosines and `exp` too, not only in sines, so `sums.ts` has them all; compare Unity with a browser only with those sums in both.
+- **A worker that quietly does nothing** (Dec 27): the browser game hires workers to make bodies ahead. Unity's stand-in for `Worker` only knew the one for lips and dropped the rest without a word, so medics and fire crews were made on the spot. A stand-in has to say no (`undefined`) to what it cannot do.
+- **A JSON copy cuts "the same object" apart** (Dec 27): code that asks `a.goal !== b.goal` behaves differently after `restore()`. Tie such pairs together again there (the medics' stretcher was one).
+- **A pretend bad line must keep its order** (Dec 27): one timer per message lets two swap, which TCP never does, and it looked just like a co-op fault. Take the next in line when a timer fires.
+- **"Nothing changed" must count pictures inside the picture** (Dec 27): Unity's menus skipped a page whose drawing orders were the same, and the in-call display hung in it as a picture, so it stood still while the "F8 Bug?" button was up. Words read from the game said all was well; only looking at the picture showed it.
+- **A stand-in page hides what it cannot do** (Dec 27): Unity's page had no `innerHTML`, so the horde's wave counter was simply not there and nothing complained. Playing the same script in the browser and in Unity (`tools/unity/stories`) and laying the pictures side by side showed it in a minute.
+- **A film's clock is not the wall's** (Dec 27): two games that play co-op in a check need `--live`, or each runs as fast as it can. And a check is not a player: with `--film` or `--speed` reports and numbers never leave the computer.
+- **Unity's WebRTC add-on uses a closed link's address again for the next one**, so the old link's "closed" arrives at the new one. Ask the link how it is, don't believe the news.
+- **A picture drawn on a canvas takes only `globalAlpha`**, not how see-through the last `fillStyle` was: the clip's sharp picture came out dark in Skia until the paint forgot the ink.

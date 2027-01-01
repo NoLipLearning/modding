@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 vi.mock('../src/audio/sfx', () => ({
   addMicToClip: () => {},
   audioGraph: () => null,
+  friendGraph: () => null,
   sfx: { squelch: () => {} },
 }));
 

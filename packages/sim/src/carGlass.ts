@@ -134,58 +134,119 @@ type Target = {
 /** A parked car that is part of the place has no name: it goes by where it stands. */
 export const parkedKey = (p: { x: number; z: number }): string => `at:${p.x.toFixed(1)},${p.z.toFixed(1)}`;
 
-/** The cars standing in this world, and which of the place's boxes they take the place of. */
-function carsNow(world: Place, boxes: readonly Box[]): { cars: Target[]; mine: Set<number> } {
-  const cars: Target[] = [];
-  const mine = new Set<number>();
-  const body: { i: number; b: Box }[] = [];
-  boxes.forEach((b, i) => b.tag === 'car' && body.push({ i, b }));
-  const claim = (p: { x: number; z: number }) => {
-    const own = body.filter(({ b }) => Math.hypot(b.center.x - p.x, b.center.z - p.z) < 0.6);
-    for (const { i } of own) mine.add(i);
-    return own.length > 0;
+/** Which of the place's boxes. */
+type Boxes = { has(i: number): boolean };
+type Body = { i: number; x: number; z: number };
+type Prop = World['level']['props'][number];
+/** What stays the same from one look to the next: the parked cars, and the boxes that are cars. */
+type Parked = {
+  props: World['level']['props'];
+  stop: Prop | undefined;
+  body: Body[];
+  /** Each parked car as rounds meet it with its own boxes; not the ones that are only a picture. */
+  here: { p: Prop; own: number[]; car: Target }[];
+  /** The last answer, and which of `here` were gone from their place in it. */
+  gone: string;
+  left: Target[];
+  mine: Set<number>;
+};
+const parkedIn = new WeakMap<readonly Box[], Parked>();
+
+const boxesAt = (body: readonly Body[], p: { x: number; z: number }): number[] => {
+  const own: number[] = [];
+  for (const b of body)
+    if (Math.abs(b.x - p.x) < 0.6 && Math.abs(b.z - p.z) < 0.6 && Math.hypot(b.x - p.x, b.z - p.z) < 0.6)
+      own.push(b.i);
+  return own;
+};
+
+/**
+ * Worked out once for a list of boxes, which nobody changes (`geometryNow` makes a new one when the stopped car
+ * moves): the HUD alone looks through car windows dozens of times a picture.
+ */
+function parkedAt(world: Place, boxes: readonly Box[]): Parked {
+  const known = parkedIn.get(boxes);
+  if (known?.props === world.level.props) return known;
+  const body: Body[] = [];
+  boxes.forEach((b, i) => b.tag === 'car' && body.push({ i, x: b.center.x, z: b.center.z }));
+  const cars = world.level.props.filter((p) => p.kind === 'car');
+  const here: Parked['here'] = [];
+  for (const p of cars) {
+    const own = boxesAt(body, p.pos);
+    // One with no box of its own is only a picture: rounds have always gone by it.
+    if (!own.length) continue;
+    const shape = GLAZING[bodyTypeOf((p.params ?? {}) as Drawn)];
+    const car = { key: parkedKey(p.pos), shape, pos: p.pos, yaw: p.rotY ?? 0, nose: 0, left: 0 };
+    here.push({ p, own, car });
+  }
+  const made: Parked = {
+    props: world.level.props,
+    stop: cars.find((p) => p.id === STOP_CAR),
+    body,
+    here,
+    gone: '',
+    left: here.map((h) => h.car),
+    mine: new Set(here.flatMap((h) => h.own)),
   };
-  const props = world.level.props.filter((p) => p.kind === 'car');
+  parkedIn.set(boxes, made);
+  return made;
+}
+
+/** The cars standing in this world, and which of the place's boxes they take the place of. */
+function carsNow(world: Place, boxes: readonly Box[]): { cars: Target[]; mine: Boxes } {
+  const parked = parkedAt(world, boxes);
+  const cars: Target[] = [];
+  const under: number[] = [];
   for (const v of world.cars) {
     // The fire engine and the railway's truck are left as they were: nobody in them can be hit.
     if (v.engine || v.hirail) continue;
-    const parked = v.id === STOP_CAR ? props.find((p) => p.id === STOP_CAR) : undefined;
+    const stop = v.id === STOP_CAR ? parked.stop : undefined;
     const type: BodyType = v.ambulance
       ? 'ambulance'
-      : parked
-        ? bodyTypeOf(parked.params as Drawn)
+      : stop
+        ? bodyTypeOf(stop.params as Drawn)
         : v.police
           ? v.suv
             ? 'patrolSuv'
             : 'sedan'
           : carTypeFor(trafficPlate(v.color), v.color ?? GREY);
-    claim(v.pos);
+    under.push(...boxesAt(parked.body, v.pos));
     const on = carOnGround(world.level, v.pos, v.yaw);
     cars.push({
       key: v.id,
       shape: GLAZING[type],
-      pos: { x: v.pos.x, y: parked ? v.pos.y : on.y, z: v.pos.z },
+      pos: { x: v.pos.x, y: stop ? v.pos.y : on.y, z: v.pos.z },
       yaw: v.yaw,
-      nose: parked ? 0 : on.nose,
-      left: parked ? 0 : on.left,
+      nose: stop ? 0 : on.nose,
+      left: stop ? 0 : on.left,
       vehicle: v,
     });
   }
-  for (const p of props) {
-    if (world.cars.some((v) => v.id === p.id && v.id === STOP_CAR)) continue;
-    if (world.cars.some((v) => Math.hypot(v.pos.x - p.pos.x, v.pos.z - p.pos.z) < 0.6)) continue;
-    // One with no box of its own is only a picture: rounds have always gone by it.
-    if (!claim(p.pos)) continue;
-    cars.push({
-      key: parkedKey(p.pos),
-      shape: GLAZING[bodyTypeOf((p.params ?? {}) as Drawn)],
-      pos: p.pos,
-      yaw: p.rotY ?? 0,
-      nose: 0,
-      left: 0,
+  // One that drives now, or that another car stands in the place of, is not parked there.
+  let gone = '';
+  if (world.cars.length)
+    parked.here.forEach(({ p }, i) => {
+      if (
+        world.cars.some(
+          (v) =>
+            (v.id === STOP_CAR && v.id === p.id) ||
+            (Math.abs(v.pos.x - p.pos.x) < 0.6 && Math.hypot(v.pos.x - p.pos.x, v.pos.z - p.pos.z) < 0.6),
+        )
+      )
+        gone += `${i} `;
     });
+  if (gone !== parked.gone) {
+    const out = new Set(gone.split(' '));
+    const left = parked.here.filter((_, i) => !out.has(String(i)));
+    parked.gone = gone;
+    parked.left = left.map((h) => h.car);
+    parked.mine = new Set(left.flatMap((h) => h.own));
   }
-  return { cars, mine };
+  const { left, mine } = parked;
+  return {
+    cars: cars.length ? [...cars, ...left] : left,
+    mine: under.length ? { has: (i) => mine.has(i) || under.includes(i) } : mine,
+  };
 }
 
 const bit = (pane: PaneName): number => 1 << PANES.indexOf(pane);
@@ -316,7 +377,7 @@ export function throughCars(
   origin: Vec3,
   dir: Vec3,
   max: number,
-): { metal: { dist: number; n: Vec3 } | null; panes: PaneHit[]; mine: Set<number> } {
+): { metal: { dist: number; n: Vec3 } | null; panes: PaneHit[]; mine: Boxes } {
   const { cars, mine } = carsNow(world, boxes);
   const panes: PaneHit[] = [];
   let metal: { dist: number; n: Vec3 } | null = null;
