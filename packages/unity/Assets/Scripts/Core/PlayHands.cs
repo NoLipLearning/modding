@@ -21,6 +21,8 @@ namespace PaidLeave.Core
         List<HandPose> handsOn = NoHands;
         (List<HandPose> hands, double t)? handsFrom;
         string handsDoing = "";
+        /// The arm they had hold of has gone: nothing is left to hold, so they go at once.
+        bool letGo;
         /// Where the K9's head is this frame, for the hand that pets him.
         readonly Vector3 crownAt = new Vector3(0, 0, 0);
         /// When the hands last did anything, for the small habits of standing about.
@@ -95,12 +97,13 @@ namespace PaidLeave.Core
             if (doing != handsDoing)
             {
                 handsFrom = handsOn.Count > 0 ? (handsOn, w.t) : ((List<HandPose>, double)?)null;
+                letGo = handsDoing is "cuff" or "haul" && doing == "" && d.holds?.HasHands == true;
                 handsDoing = doing;
             }
             if (handsFrom is { } from)
             {
                 // Somebody about to be cuffed can be right in front of the lens: hands are out of his face at once.
-                var k = (w.t - from.t) / (doing == "cuff" && d.holds?.HasHands == true || doing == "haul" ? 0.07 : PlayGestures.HAND_OVER_S);
+                var k = (w.t - from.t) / (doing == "cuff" && d.holds?.HasHands == true || doing == "haul" || letGo ? 0.07 : PlayGestures.HAND_OVER_S);
                 if (k >= 1 || k < 0 || !own.alive) handsFrom = null;
                 else next = PlayGestures.BlendHands(from.hands, next, k);
             }

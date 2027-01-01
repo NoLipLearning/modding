@@ -68,7 +68,7 @@ namespace PaidLeave.Town
             {
                 if (car.wreck == true && key.StartsWith("F:"))
                     continue;
-                var part = key.Swap(new Regex(@"^[LRFB]:"), "");
+                var part = key.Swap(Js.Rx(@"^[LRFB]:"), "");
                 // The cabin's own walls and dashboard: nobody sees them through dark glass.
                 if (part == "lining")
                     continue;

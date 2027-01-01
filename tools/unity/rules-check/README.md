@@ -8,7 +8,12 @@
 | `Plumbing` | copying, shared interfaces and field lists of those classes | the converter |
 | `Runtime` | lists, tables, JSON, dice, and sines and powers that give V8's exact numbers | by hand |
 
-Until the switch, the TypeScript is the original. Change it there and convert again; the first three rows are written over each time.
+**Changed by hand: do not convert over these files again.** The C# rules are the original now, and converting again would undo what was changed in them since. The converter stops unless it is given another folder (`OUT=<folder>`) or `--over`. So far:
+
+- `Sim/Driver/Turned.cs`: a man going down onto his chest still turns his back while he is cuffed.
+- `Sim/Shift.cs`: the calls of a shift take `handsOn` from it.
+
+Add a line here with every other change.
 
 ```bash
 node tools/unity/to-csharp/convert.mjs                                  # TypeScript to C#, about 15 seconds
@@ -18,6 +23,7 @@ node tools/unity/rules-check/compare.mjs shift/neighborhood:4 --ticks 19000
 node tools/unity/rules-check/compare.mjs horde/bar-fight:3
 node tools/unity/rules-check/compare.mjs bar-fight:5 --officers 2       # co-op
 node tools/unity/rules-check/compare.mjs bar-fight:7 --speed            # how long a tick takes
+node tools/unity/rules-check/compare.mjs all --seeds 7 --lines           # also which voice lines are read in ahead (Core/NextLines.cs)
 node tools/unity/rules-check/compare.mjs catalog                        # content/ as both read it
 ```
 

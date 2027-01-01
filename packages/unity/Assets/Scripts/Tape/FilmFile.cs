@@ -16,6 +16,10 @@ namespace PaidLeave
         public abstract void Finish();
         public abstract void Dispose();
 
+#if !(UNITY_STANDALONE_OSX || UNITY_EDITOR_OSX || UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN)
+        /// For a check without Unity.
+        public static Func<FilmFile> Other;
+#endif
         /// Null: this kind of computer has none that we know.
         public static FilmFile Make()
         {
@@ -24,7 +28,7 @@ namespace PaidLeave
 #elif UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             return new FilmWindows();
 #else
-            return null;
+            return Other?.Invoke();
 #endif
         }
     }

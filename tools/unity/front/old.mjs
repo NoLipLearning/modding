@@ -29,6 +29,8 @@ const { build } = (() => {
 const BRIDGE = { around: 'unity/bridge/ui/around.ts', web: 'unity/bridge/web.ts', canvas: 'unity/bridge/page.ts', dom: 'unity/bridge/ui/dom.ts', css: 'unity/bridge/ui/css.ts', window: 'unity/bridge/ui/window.ts', layout: 'unity/bridge/ui/layout.ts', paint: 'unity/bridge/ui/paint.ts' }; // prettier-ignore
 
 export { pageData };
+/** Faults of the old page that the C# does not have (docs/csharp-differences.md): `initial` was taken for a value. */
+const FIXED = { 'unity/bridge/ui/css.ts': [["if (v === 'inherit') v =", "if (v === 'initial') v = FIRST[n]!;\n    else if (v === 'inherit') v ="]] }; // prettier-ignore
 /** Everything of these files, by the names given, and the bridge's own under `BRIDGE`'s names. One call for each process: a page is one for all. */
 export async function old({ page = false, files = {}, swap = {} } = {}) {
   const lines = Object.entries(BRIDGE).map(([n, f]) => `export * as ${n} from './packages/${f}';`);
@@ -54,7 +56,7 @@ export async function old({ page = false, files = {}, swap = {} } = {}) {
     alias: Object.fromEntries(['director', 'shared', 'sim'].map((p) => [`@ci/${p}`, `${root}/packages/${p}/src/index.ts`])), // prettier-ignore
     nodePaths: [`${root}/node_modules`],
     outfile: out,
-    plugins: [swapped(swap), content, thePage(), said],
+    plugins: [swapped({ ...FIXED, ...swap }), content, thePage(), said],
   });
   // Node has some of a browser's things of its own, and the bridge puts its own in their place.
   const g = globalThis;

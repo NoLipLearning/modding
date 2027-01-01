@@ -434,10 +434,10 @@ namespace PaidLeave.Sim
         public object Copy() => new HeardFromResult(this);
     }
 
-    public sealed partial class Shape17 : ICopy
+    public sealed partial class Shape16 : ICopy
     {
-        public Shape17() { }
-        public Shape17(Shape17 o)
+        public Shape16() { }
+        public Shape16(Shape16 o)
         {
             if (o == null) return;
             id = o.id;
@@ -484,7 +484,7 @@ namespace PaidLeave.Sim
             hirail = o.hirail;
             half = o.half;
         }
-        public Shape17(Vehicle o)
+        public Shape16(Vehicle o)
         {
             if (o == null) return;
             id = o.id;
@@ -531,6 +531,6 @@ namespace PaidLeave.Sim
             hirail = o.hirail;
             half = o.half;
         }
-        public object Copy() => new Shape17(this);
+        public object Copy() => new Shape16(this);
     }
 }

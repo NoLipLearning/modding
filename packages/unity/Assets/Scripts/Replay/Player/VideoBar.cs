@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using PaidLeave.Front;
@@ -15,6 +16,18 @@ namespace PaidLeave.Replay
 
         public void Show() => ui.Show();
         public void Hide() => ui.Hide();
+        /// Where the buttons begin, on the 1280x720 page: the words of the video stay above it. The page is the whole window, the
+        /// picture 16 to 9 in the middle of it.
+        public double Top
+        {
+            get
+            {
+                var r = ui.Place;
+                if (r.H <= 0) return Draw.H;
+                var dots = Math.Min(Css.View.W / Draw.W, Css.View.H / Draw.H);
+                return dots > 0 ? Math.Min(Draw.H, (r.Y - (Css.View.H - Draw.H * dots) / 2) / dots) : Draw.H;
+            }
+        }
         public void SetMarks(double? from, double? to) => ui.SetMarks(from, to);
         public void SetTimeline(Plan plan) => ui.SetTimeline(plan.duration, Of(plan, "markers"), Of(plan, "chapters"));
         static IReadOnlyList<PaidLeave.Front.Json> Of(Plan plan, string what) =>

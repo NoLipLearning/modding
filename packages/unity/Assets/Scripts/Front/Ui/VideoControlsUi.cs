@@ -105,7 +105,7 @@ namespace PaidLeave.Front
             camSel.On("change", () => a.Camera(camSel.Value));
         }
 
-        string Place(double t) => $"calc(8px + (100% - 16px) * {Js.Str(Math.Min(1, Math.Max(0, t / duration)))})";
+        string Along(double t) => $"calc(8px + (100% - 16px) * {Js.Str(Math.Min(1, Math.Max(0, t / duration)))})";
         static string Of(IReadOnlyDictionary<string, string> all, string kind) => all.TryGetValue(kind, out var v) ? v : "undefined";
 
         /// Draws the colored event ticks on the scrub bar and the chapter buttons.
@@ -119,14 +119,14 @@ namespace PaidLeave.Front
                 var b = Doc.Create("button");
                 b.Type = "button";
                 b.ClassName = "tick " + kind;
-                b.Style["left"] = Place(t);
+                b.Style["left"] = Along(t);
                 b.Style["background"] = Of(KindColor, kind);
                 var text = $"{Doc.Mmss(t)} {Of(KindName, kind)}: {m["label"].Say()}";
                 b.SetAttribute("aria-label", text);
                 void Show()
                 {
                     tip.TextContent = text;
-                    tip.Style["left"] = Place(t);
+                    tip.Style["left"] = Along(t);
                     tip.Hidden = false;
                 }
                 b.On("mouseenter", Show);
@@ -148,10 +148,12 @@ namespace PaidLeave.Front
             var x = from ?? to ?? 0;
             var y = to ?? from ?? 0;
             range.Hidden = from == null && to == null;
-            range.Style["left"] = Place(Math.Min(x, y));
-            range.Style["width"] = from != null && to != null ? $"calc({Place(Math.Abs(y - x))} - 8px)" : "3px";
+            range.Style["left"] = Along(Math.Min(x, y));
+            range.Style["width"] = from != null && to != null ? $"calc({Along(Math.Abs(y - x))} - 8px)" : "3px";
         }
         public void Show() => root.Hidden = false;
+        /// Where the buttons are on the page; nothing wide or high while they are hidden.
+        public Place Place => root.GetBoundingClientRect();
         public void Hide()
         {
             root.Hidden = true;

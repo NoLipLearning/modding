@@ -67,10 +67,10 @@ namespace PaidLeave.Sim
         List<double> IWho2.ragdoll { get => ragdoll; set => ragdoll = value; }
     }
 
-    public sealed partial class Shape21 : ICopy
+    public sealed partial class Shape20 : ICopy
     {
-        public Shape21() { }
-        public Shape21(Shape21 o)
+        public Shape20() { }
+        public Shape20(Shape20 o)
         {
             if (o == null) return;
             pos = o.pos;
@@ -100,7 +100,7 @@ namespace PaidLeave.Sim
             trunkAt = o.trunkAt;
             strips = o.strips;
         }
-        public Shape21(FrameCars o)
+        public Shape20(FrameCars o)
         {
             if (o == null) return;
             pos = o.pos;
@@ -130,6 +130,6 @@ namespace PaidLeave.Sim
             trunkAt = o.trunkAt;
             strips = o.strips;
         }
-        public object Copy() => new Shape21(this);
+        public object Copy() => new Shape20(this);
     }
 }

@@ -431,8 +431,8 @@ namespace PaidLeave.People
     /// Faces by mood: a flat picture wrapped onto the skin of the sculpted head, so it stays crisp at any distance (faceKit.ts).
     public sealed class FaceKit
     {
-        /// What wounds have taken out of a face (`tornFace` in faceTorn.ts): the head's shape as it is now, and its slots. Nobody set it: nothing.
-        public static Func<BufferGeometry, float[], ITorn> TornFace;
+        /// What wounds have taken out of a face (`tornFace` in faceTorn.ts): the head's shape as it is now, and its slots.
+        public static Func<BufferGeometry, float[], ITorn> TornFace = FaceTorn.Of;
 
         static readonly Dictionary<string, PersonPaint> paints = new Dictionary<string, PersonPaint>();
         static bool Dark(int skin) => new Color(skin).GetHSL().l < 0.3;
@@ -462,7 +462,7 @@ namespace PaidLeave.People
         }
 
         /// Share the existing picture: only where it is read from near each dot eye moves. A few of these per material, however many people share it.
-        static readonly ConditionalWeakTable<PersonPaint, Dictionary<int, PersonPaint>> variants = new ConditionalWeakTable<PersonPaint, Dictionary<int, PersonPaint>>();
+        static readonly Beside<PersonPaint, Dictionary<int, PersonPaint>> variants = new Beside<PersonPaint, Dictionary<int, PersonPaint>>();
         static PersonPaint EyesOn(PersonPaint m, int eyes)
         {
             var set = variants.GetOrCreateValue(m);
@@ -474,7 +474,7 @@ namespace PaidLeave.People
 
         /// Slots the face may be drawn on: bare skin and the features sculpted into it.
         static bool OnFace(double s) => s == Slot.Skin || s == Slot.EyeWhite || s == Slot.Iris || s == Slot.Pupil || s == Slot.Lid || s == Slot.Lip || s == Slot.LipLine || s == Slot.Brow || s == Slot.Mouth;
-        static readonly ConditionalWeakTable<BufferAttribute, BufferGeometry> wraps = new ConditionalWeakTable<BufferAttribute, BufferGeometry>();
+        static readonly Beside<BufferAttribute, BufferGeometry> wraps = new Beside<BufferAttribute, BufferGeometry>();
         static readonly Vector3 centre = new Vector3(0, FaceStamps.CentreY, 0.13), size = new Vector3(FaceStamps.SizeX, FaceStamps.SizeY, 0.17);
 
         /// The patch of the head's skin the picture lands on (hats and open wounds are left out).
@@ -502,7 +502,7 @@ namespace PaidLeave.People
             }
             // The head sits unturned in the neck pivot: its space is the picture's.
             var g = Decal.Make(position, src.GetAttribute("normal"), kept, centre, size);
-            wraps.Add(position, g);
+            wraps.Set(position, g);
             return g;
         }
 

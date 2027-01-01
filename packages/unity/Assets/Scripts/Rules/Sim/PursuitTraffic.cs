@@ -63,9 +63,10 @@ namespace PaidLeave.Sim
                 // Turning or crossing: stop short of the road the chase is on, or (too close for that) carry on through.
                 // (Only stop where the stopping distance still leaves it short of the chase's path.)
                 if (near < ahead + 4.5) return "clear";
-                return new Table<object> {
-                    ["stopAt"] = new Table<object> { ["x"] = car.pos.x + fx * ahead, ["z"] = car.pos.z + fz * ahead },
+                var @short = new PursuitYieldResult {
+                    stopAt = new XZ { x = car.pos.x + fx * ahead, z = car.pos.z + fz * ahead },
                 };
+                return @short;
             }
             // In its lane beside the chase: over to the kerb, away from the middle, and stop. The spot is
             // worked out from the road (not from the car's own heading, which is still crooked after a turn).
@@ -81,12 +82,13 @@ namespace PaidLeave.Sim
             // The point on the middle line level with the car, then forward and out to the kerb.
             var t = (car.pos.x - rail.x[(int)at]) * ax + (car.pos.z - rail.z[(int)at]) * az;
             var off = Math.Max(p.style == "wrong" && side > 0 ? KERB_AT : YIELD_AT, Math.Abs(side));
-            return new Table<object> {
-                ["stopAt"] = new Table<object> {
-                    ["x"] = rail.x[(int)at] + ax * (t + go) + sx * off,
-                    ["z"] = rail.z[(int)at] + az * (t + go) + sz * off,
+            var kerb = new PursuitYieldResult {
+                stopAt = new XZ {
+                    x = rail.x[(int)at] + ax * (t + go) + sx * off,
+                    z = rail.z[(int)at] + az * (t + go) + sz * off,
                 },
             };
+            return kerb;
         }
 
         internal static List<XZ> BoxAxes(Vehicle c) =>

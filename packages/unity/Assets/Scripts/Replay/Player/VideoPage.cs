@@ -32,6 +32,8 @@ namespace PaidLeave.Replay
         public void Share(double start, double end) => screens().ShareMarked(start, end);
         public void ShowButtons() => bar.Show();
         public void HideButtons() => bar.Hide();
+        /// How far down the video's words may go: see `VideoBar.Top`.
+        public double Floor => bar.Top;
         public void SetTimeline(Plan plan) => bar.SetTimeline(plan);
         public void SetMarks(double? from, double? to) => bar.SetMarks(from, to);
         public void Update(VideoButtons s) => bar.Update(s);

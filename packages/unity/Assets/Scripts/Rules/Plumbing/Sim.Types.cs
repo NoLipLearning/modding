@@ -1480,7 +1480,7 @@ namespace PaidLeave.Sim
             hirail = o.hirail;
             half = o.half;
         }
-        public Vehicle(Shape17 o)
+        public Vehicle(Shape16 o)
         {
             if (o == null) return;
             id = o.id;
@@ -1527,7 +1527,7 @@ namespace PaidLeave.Sim
             hirail = o.hirail;
             half = o.half;
         }
-        public Vehicle(Shape21 o)
+        public Vehicle(Shape20 o)
         {
             if (o == null) return;
             pos = o.pos;

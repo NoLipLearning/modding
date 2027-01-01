@@ -28,7 +28,7 @@ namespace PaidLeave.Town
                 var h = 2166136261u;
                 foreach (var v in n)
                 {
-                    h = (h ^ (uint)(int)Js.Round(v * 1000)) * 16777619u;
+                    h = (h ^ (uint)Js.Int(Js.Round(v * 1000))) * 16777619u;
                     h ^= h >> 15;
                 }
                 return h;

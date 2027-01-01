@@ -1,34 +1,14 @@
 // The Unity side of Ragdolls.cs: hands its calls to Scripts/Limp.cs.
 #if UNITY_5_3_OR_NEWER
 using System;
-using Microsoft.ClearScript.JavaScript;
-using Microsoft.ClearScript.V8;
 
 namespace PaidLeave.People
 {
     public sealed class LimpPhysics : ILimpPhysics, IDisposable
     {
         readonly PaidLeave.Limp limp;
-        /// `Limp.Body` and `Limp.Things` only write into a JavaScript Float32Array, so they are given one and it is copied out.
-        readonly V8ScriptEngine js;
-        readonly bool ownJs;
-        readonly ITypedArray<float> fifteen;
-        ITypedArray<float> things;
-
-        public LimpPhysics(PaidLeave.Limp limp, V8ScriptEngine js = null)
-        {
-            this.limp = limp;
-            ownJs = js == null;
-            this.js = js ?? PaidLeave.Rules.Engine();
-            fifteen = Array(45);
-        }
-
-        ITypedArray<float> Array(int n) => (ITypedArray<float>)js.Evaluate("new Float32Array(" + n + ")");
-
-        public void Dispose()
-        {
-            if (ownJs) js.Dispose();
-        }
+        public LimpPhysics(PaidLeave.Limp limp) => this.limp = limp;
+        public void Dispose() => limp.Dispose();
 
         public void Room(float[] boxes, double ground) => limp.Room(boxes, ground);
         public void Thing(int id, float[] about, bool stays) => limp.Thing(id, about, stays);
@@ -45,20 +25,9 @@ namespace PaidLeave.People
         public void Step() => limp.Step();
         public void Put(int id, double x, double y, double z, double qx, double qy, double qz, double qw) => limp.Put(id, x, y, z, qx, qy, qz, qw);
 
-        public void Body(int who, float[] to)
-        {
-            // Left as it was for somebody there is no body for.
-            fifteen.Write(to, 0, (ulong)to.Length, 0);
-            limp.Body(who, fifteen);
-            fifteen.Read(0, (ulong)to.Length, to, 0);
-        }
-
-        public void Things(float[] to)
-        {
-            if (things == null || things.Length != (ulong)to.Length) things = Array(to.Length);
-            limp.Things(things);
-            things.Read(0, (ulong)to.Length, to, 0);
-        }
+        /// Left as it was for somebody there is no body for.
+        public void Body(int who, float[] to) => limp.Body(who, to);
+        public void Things(float[] to) => limp.Things(to);
     }
 }
 #endif

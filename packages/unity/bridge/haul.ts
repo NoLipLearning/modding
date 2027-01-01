@@ -2,7 +2,7 @@
  * Pulling somebody out of a brawl: the officer's hands on his arm, and the two of them hauling on it. Whether the hand can be
  * on him and what it does to both bodies is worked out in C# (Assets/Scripts/Haul.cs, `globalThis.hosts.grip`), laid on the
  * game's own bodies here. For the eye only: the rules say who has whom (`world.pull`), where they go and when he is loose
- * again. Out of arm's length there is no hand on him, and none is drawn. Without --new-pull, or in a browser, as ever.
+ * again. Out of arm's length there is no hand on him, and none is drawn. With --old-pull, or in a browser, as ever.
  */
 import * as THREE from 'three';
 import { BODY_SCALE, isHeld, RIG, type Frame, type World } from '@ci/sim';
@@ -28,8 +28,8 @@ const ARM = (RIG.upperArm + RIG.foreArm) * BODY_SCALE - 0.012;
 const HIGH = 0.8;
 /** How high an officer's shoulders are (m). */
 const SHOULDERS = 0.98;
-/** Where the player's own hands do it, from his lens (m): beside the middle, down, ahead. And how far they reach from it. */
-const OWN = { x: 0.16, y: -0.11, z: -0.6, long: 0.95 };
+/** Where the player's own hands do it, from his lens (m): low at his side, so that the man's hand isn't in front of his own face. And how far they reach from it. */
+const OWN = { x: 0.44, y: -0.3, z: -0.62, long: 0.95 };
 
 type Man = {
   id: string;

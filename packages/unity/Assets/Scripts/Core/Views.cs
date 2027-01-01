@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PaidLeave.Animals;
 using PaidLeave.CarPaint;
 using PaidLeave.GameSound;
@@ -35,6 +36,8 @@ namespace PaidLeave.Core
     /// What the old game had Unity do in its place (`elsewhere`), for whoever puts the game together. Anything left out is done the browser's way.
     public sealed class ViewsLent
     {
+        /// Another level is going to be on show, before anything is built or moves in it.
+        public Action<Level> level;
         public IHaze haze;
         public IWreckGround wrecks;
         public IMuzzleFlame flame;
@@ -223,6 +226,10 @@ namespace PaidLeave.Core
             (this.maxAniso, this.people, this.mouths, this.lent, levelData) = (maxAniso, people, mouths, lent ?? new ViewsLent(), first);
             lent = this.lent;
             Falls = lent.falls;
+            // What the town leaves to others, before the first street is built: cars that stand about, and furniture that can be knocked over.
+            PaidLeave.CarPaint.Standing.Hook();
+            Falls?.Install();
+            this.lent.level?.Invoke(first);
             faces = new OtherFaces(mouths);
             scene.Add(ShadowWarmer());
             underfoot = new UnderfootView(scene);
@@ -295,8 +302,14 @@ namespace PaidLeave.Core
 
         public void SetLevel(Level next)
         {
+            Finish();
+            PutLevel(next);
+        }
+        void PutLevel(Level next)
+        {
             props.Apply(null, new List<SimEvent>(), 0);
             if (next == levelData) return;
+            lent.level?.Invoke(next);
             fireDept.SetLevel(next);
             mess.SetLevel(next);
             // A call that only parks cars and hangs lamps on the map already on show: keep the town and add just those.
@@ -321,8 +334,89 @@ namespace PaidLeave.Core
             level = new LevelOnShow(whole, additions);
         }
 
+        // ---- A place that is built beside the game ----
+
+        /// `SetPlace` only notes what is asked for: it is built on a thread of its own while the game asks `Built` once a picture and leaves
+        /// everything here alone.
+        public bool Aside;
+        Action plan;
+        /// `begun`: the last one that was started, also when another place was asked for since.
+        System.Threading.Tasks.Task building, begun;
+        public bool Building => plan != null;
+        public bool Built(Action<Exception> wrong)
+        {
+            if (plan == null) return true;
+            building ??= begun = System.Threading.Tasks.Task.Run(plan);
+            // The pictures meanwhile are only a card, so wait here rather than let Unity do it: Unity fills the spare time of a picture with tidying
+            // up memory, and every thread stands still for that, the one that builds too.
+            try { if (!building.Wait(12)) return false; }
+            catch (AggregateException) { }
+            if (building.Exception is { } e) wrong?.Invoke(e.InnerException ?? e);
+            Finish();
+            return true;
+        }
+        /// Whoever can't wait for it.
+        public void Finish()
+        {
+            if (plan == null) return;
+            var (todo, was) = (plan, building);
+            (plan, building) = (null, null);
+            try { was?.Wait(); }
+            catch (AggregateException) { was = null; }
+            // Not begun, or it went wrong there: here, then.
+            if (was == null) todo();
+        }
+        public void SetPlace(NightLook next, string time, bool ownClock, Level to)
+        {
+            // All of it is there already.
+            if (plan == null && next == look && time == TimeOfDay.RenderTime() && to == levelData)
+            {
+                Place(next, time, ownClock, to, false);
+                return;
+            }
+            // Another one is still being built: this one comes after it, on the same thread, and nobody waits here.
+            if (!Aside) Finish();
+            // (Only while it runs: a finished one would keep its place in memory.)
+            var before = begun?.IsCompleted == false ? begun : null;
+            var wrong = begun?.IsFaulted == true;
+            begun = before;
+            var tries = 0;
+            building = null;
+            plan = () =>
+            {
+                var anew = tries++ > 0 || wrong;
+                try { before?.Wait(); }
+                catch (AggregateException) { anew = true; }
+                Place(next, time, ownClock, to, anew);
+            };
+            if (!Aside) Finish();
+        }
+        /// `SetLook` and `SetLevel` with the town built once instead of twice. `anew`: whatever is on show is not to be relied on.
+        void Place(NightLook next, string time, bool ownClock, Level to, bool anew)
+        {
+            var same = !anew && next == look && time == TimeOfDay.RenderTime();
+            TimeOfDay.SetRenderTime(time, ownClock);
+            if (!same)
+            {
+                look = next;
+                rain.rain.visible = look?.rain == true;
+                var ground = SharedLevel.SiteExtrasOf(to)?.@base ?? to;
+                if (ground != levelData)
+                {
+                    lent.level?.Invoke(ground);
+                    fireDept.SetLevel(ground);
+                    mess.SetLevel(ground);
+                }
+                Rebuild(ground);
+            }
+            PutLevel(to);
+            // The furniture's models too, which would otherwise wait for the first picture.
+            Falls?.Built();
+        }
+
         public void SetLook(NightLook next, string time = null, bool ownClock = false)
         {
+            Finish();
             var same = next == look && time == TimeOfDay.RenderTime();
             TimeOfDay.SetRenderTime(time, ownClock);
             if (same) return;
@@ -534,6 +628,9 @@ namespace PaidLeave.Core
             foreach (var list in spare.Values) Drop(list);
             spare.Clear();
         }
+
+        /// These people turn up soon: their bodies are made beside the game.
+        public void SculptAhead(IReadOnlyList<ILook> looks) => people.SculptAhead(looks.Select(Dressed).ToList());
 
         public void ReadyForAnything()
         {
@@ -984,6 +1081,8 @@ namespace PaidLeave.Core
             PlaceMedics(f);
             PlaceAnimals(f);
             PlaceGurney(f.ems);
+            Everybody = true;
+            bodies.Restart();
             PlaceWalkers(f);
             PlaceMotorists(f);
             // What the medics have put on people: once everybody is where they are going to be.
@@ -1163,6 +1262,39 @@ namespace PaidLeave.Core
             gurney.set(g.deck, g.load == true, g.load == true && !drip);
         }
 
+        /// Everybody a shift puts in the street, and how many of them have been asked for.
+        List<Look> town;
+        int met;
+        bool metLow;
+        /// Has the people of a shift's street sculpted beside the title screen, so that its first picture needn't wait for all of them at once. One after
+        /// another, so that the people of a call that is picked meanwhile don't wait long. Once a picture.
+        public void MeetTheTown()
+        {
+            if (town == null)
+            {
+                town = new List<Look>();
+                foreach (var (_, r) in Residents.RESIDENTS) town.Add(Dressed(r.look));
+                for (var i = 0; i < RoadworkRules.WORKERS.Count; i++) town.Add(Dressed(Looks.WorkLook(i)));
+                for (var i = 0; i < 16; i++) town.Add(Dressed(Looks.StreetLook(i)));
+                for (var i = 0; i < 14; i++) town.Add(MotoristLook(i));
+            }
+            if (metLow != BodyShapes.Low) (metLow, met) = (!metLow, 0);
+            if (PaidLeave.People.SculptAhead.Busy) PaidLeave.People.SculptAhead.Deliver();
+            else if (met < town.Count) people.SculptAhead(new[] { town[met++] });
+        }
+
+        /// Behind the loading card: only as many new bodies in one picture as go in this time (ms). `Everybody`: nobody had to wait in the last one.
+        const double BodyTime = 40;
+        readonly System.Diagnostics.Stopwatch bodies = new System.Diagnostics.Stopwatch();
+        public bool Gently;
+        public bool Everybody { get; private set; }
+        bool Enough()
+        {
+            if (!Gently || bodies.Elapsed.TotalMilliseconds < BodyTime) return false;
+            Everybody = false;
+            return true;
+        }
+
         static object WhoIs(FrameWalkers w) => w.who ?? (object)w.job;
 
         void PlaceWalkers(TypesFrame f)
@@ -1181,7 +1313,7 @@ namespace PaidLeave.Core
             }
             var gap = Math.Min(0.1, Math.Max(0, f.t - walkedAt));
             walkedAt = f.t;
-            while (walkers.Count < n)
+            while (walkers.Count < n && !Enough())
             {
                 // Passers-by are dressed by hand, the same for everyone who sees them.
                 var w = f.walkers[walkers.Count];
@@ -1192,6 +1324,7 @@ namespace PaidLeave.Core
                 walks.Add(new WalkerPosing());
                 walkerWas.Add(WhoIs(w));
             }
+            n = walkers.Count;
             for (var i = 0; i < n; i++)
             {
                 var w = f.walkers[i];
@@ -1216,6 +1349,15 @@ namespace PaidLeave.Core
             }
         }
 
+        /// Only the top half shows: an outfit and maybe a hat or glasses, no new colours.
+        static Look MotoristLook(int n)
+        {
+            var worn = Dressed(Looks.RollLook(n * 104729.0 + 7, "motorist"));
+            var l = WALKER_LOOKS[(n + 2) % WALKER_LOOKS.Length].Copy();
+            (l.outfit, l.outfitName, l.build, l.hat, l.glasses, l.woman) = (worn.outfit, worn.outfitName, worn.build, worn.hat, worn.glasses, n % 2 != 0);
+            return l;
+        }
+
         /// Somebody behind the wheel of each traffic car, in the same spot as the suspect in the stopped one.
         void PlaceMotorists(TypesFrame f)
         {
@@ -1226,18 +1368,13 @@ namespace PaidLeave.Core
                 motorists[motorists.Count - 1].Dispose();
                 motorists.RemoveAt(motorists.Count - 1);
             }
-            while (motorists.Count < driven.Count)
+            while (motorists.Count < driven.Count && !Enough())
             {
-                // Only the top half shows: an outfit and maybe a hat or glasses, no new colours.
-                var n = motorists.Count;
-                var worn = Dressed(Looks.RollLook(n * 104729.0 + 7, "motorist"));
-                var l = WALKER_LOOKS[(n + 2) % WALKER_LOOKS.Length].Copy();
-                (l.outfit, l.outfitName, l.build, l.hat, l.glasses, l.woman) = (worn.outfit, worn.outfitName, worn.build, worn.hat, worn.glasses, n % 2 != 0);
-                var h = people.Make(l, scene);
+                var h = people.Make(MotoristLook(motorists.Count), scene);
                 EmptyHands(h);
                 motorists.Add(h);
             }
-            for (var i = 0; i < driven.Count; i++)
+            for (var i = 0; i < motorists.Count; i++)
             {
                 var c = driven[i];
                 CrewPosing.Motorist(motorists[i], c, (c.hirail == true ? PaintedCars.RAIL_TOP : 0) + Terrain.CarSits(c.pos, c.yaw).y, f.t);

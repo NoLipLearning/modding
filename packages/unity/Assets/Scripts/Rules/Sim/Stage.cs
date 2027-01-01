@@ -387,7 +387,7 @@ namespace PaidLeave.Sim
             }
             if (old?.name == name && (old.release ?? 0) > t + 1) return;
             var part1 = (IExpressionCue)old ?? new ExpressionCue { previous = null };
-            var last = new Shape23(part1);
+            var last = new Shape22(part1);
             s.face = new ExpressionCue {
                 name = name,
                 from = t,

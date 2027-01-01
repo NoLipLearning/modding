@@ -399,7 +399,7 @@ namespace PaidLeave.Town
                         var type = new List<string> { "sedan", "hatch", "pickup" }[(int)(Math.Abs(Js.Round(at.x * 7 + at.z * 3 + (lm.color ?? 0))) % 3)];
                         StillCar(b, f, new StillCarsStillCar { color = lm.color ?? 0x1e2230, type = police ? "sedan" : type, police = police, wreck = lm.kind == "wreck",
                             // The cursed free car keeps its headlights on.
-                            headOn = new Regex(@"CURSED").Test(price ?? "") });
+                            headOn = Js.Rx(@"CURSED").Test(price ?? "") });
                         // A price in the window, readable from the side the car is parked toward.
                         if (Js.Truthy(price))
                             Board(price, 0xfff0a0, 1.3, 0.42, f, 0.9, 1.22, -0.2);

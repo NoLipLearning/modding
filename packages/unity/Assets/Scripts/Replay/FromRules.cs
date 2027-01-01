@@ -112,7 +112,7 @@ namespace PaidLeave.Replay
         {
             var s = Math.Floor(ClockBase(clock) + t);
             double hh = Math.Floor(s / 3600) % 24, mm = Math.Floor(s / 60) % 60, ss = s % 60;
-            return full ? $"2026-11-25 T{Two(hh)}:{Two(mm)}:{Two(ss)}Z" : $"{(long)hh}:{Two(mm)}:{Two(ss)}";
+            return full ? $"{PaidLeave.Front.CamDay.Text} T{Two(hh)}:{Two(mm)}:{Two(ss)}Z" : $"{(long)hh}:{Two(mm)}:{Two(ss)}";
         }
         public static double Feet(double m) => Num.Round(m * 3.281);
         static int WordsIn(string text) => Regex.Split(text.Trim(), @"\s+").Count(w => w.Length > 0);

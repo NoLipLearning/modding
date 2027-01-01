@@ -8,17 +8,17 @@ namespace PaidLeave.Core
 {
     /// The C# scene on the screen, through the bodycam's glass: `GameRenderer` of render/renderer.ts, for the live game and the incident video
     /// both. Nothing makes one yet; whoever starts the game without the script engine gives it a `Stage` that has none either.
-    public sealed class ScreenUnity : IVideoScreen, IPlayRenderer
+    public sealed class ScreenUnity : IAppScreen
     {
         readonly Stage stage;
         readonly Camera eye;
         /// LensFeature.cs measures the light itself, so what this one says of the exposure goes nowhere.
         readonly BodycamPass pass;
         double now;
-        bool warm, bloom = true;
+        bool bloom = true;
 
         /// Filming: wait for every painted picture, so that no still shows one half done.
-        public bool Filming;
+        public bool Filming { get; set; }
         /// The game goes on, but nothing is painted (`blind`).
         public bool Blind;
 
@@ -27,6 +27,9 @@ namespace PaidLeave.Core
             (this.stage, this.eye) = (stage, eye);
             pass = new BodycamPass(1280, 720, () => now * 1000, TimeOfDay.RenderTime);
         }
+
+        public double Share { set => stage.Share = value; }
+        public bool Settled => Blind || stage.Settled;
 
         /// Another call: the sensor starts over (`resetExposure`).
         public void ResetExposure() => LensFeature.Fresh = true;
@@ -38,16 +41,11 @@ namespace PaidLeave.Core
             eye.GetUniversalAdditionalCameraData().renderShadows = preset.Shadows;
         }
 
-        /// A face to make unreadable (`OverlayState.face`), or null: nobody's.
+        /// A face to make unreadable in this picture (`OverlayState.face`), or null: nobody's. After `Render`, which begins with nobody's.
         public void Blur(OverlayState.FaceSquares face) => stage.Face(face?.x ?? 0, face?.y ?? 0, face?.w ?? 0, face?.h ?? 0, face?.square ?? 1);
 
-        /// Unity builds shaders one way only, all that are loaded, so once is enough. What a shadow needs is among them.
-        public void Compile(Three.Scene scene, Three.PerspectiveCamera camera)
-        {
-            if (warm) return;
-            warm = true;
-            Shader.WarmupAllShaders();
-        }
+        /// Nothing to do ahead: `Shader.WarmupAllShaders` now and then crashes Unity itself with Direct3D 12 (one start in about eight on the PC).
+        public void Compile(Three.Scene scene, Three.PerspectiveCamera camera) { }
         public void Prewarm(Three.Scene scene, Three.PerspectiveCamera camera) => Compile(scene, camera);
         public void WarmShadows() { }
 
@@ -56,6 +54,7 @@ namespace PaidLeave.Core
         public void Render(Three.Scene scene, Three.PerspectiveCamera camera, PostParams post, double dt)
         {
             now += dt;
+            Blur(null);
             if (Blind)
             {
                 // What painting would have left behind for the next picture's hands and held things.

@@ -111,7 +111,7 @@ namespace PaidLeave
                 case 7: return new Shaper(this);
                 case 8: return new Squeeze(this);
                 case 9: return new Room(this);
-                case 10: return new Line(this);
+                case 10: return new WireEnd(this);
                 case 11: { var t = new Tap(this); taps.Add(t); return t; }
                 default: throw new ArgumentException("no part " + kind);
             }
@@ -146,7 +146,7 @@ namespace PaidLeave
                     case 23: { var k = on.Knobs[(int)o[i++]]; k.Toward((float)o[i++], o[i++], o[i++]); break; }
                     case 24: { var k = on.Knobs[(int)o[i++]]; i++; var t = o[i++]; var s = o[i++]; var n = (int)o[i++]; k.Follow(Some(o, ref i, n), t, s); break; }
                     case 25: on.Knobs[(int)o[i++]].Cancel(o[i++]); break;
-                    case 31: ((Line)on).Wire = Wire((int)o[i++]); break;
+                    case 31: ((WireEnd)on).Wire = Wire((int)o[i++]); break;
                     case 30: ((SoundPlace)on).Put((int)o[i++], o[i++]); break;
                     default: throw new ArgumentException("no order " + what);
                 }

@@ -11,6 +11,7 @@ namespace PaidLeave.People
     using Vector3 = PaidLeave.Three.Vector3;
     using Js = PaidLeave.Town.Js;
     using Points = PaidLeave.Three.Points;
+    using Line = PaidLeave.Three.Line;
     using Hit = PaidLeave.Sim.Hit;
 
     /// Bullet damage to the world. A round that lands on a wall, a car, a window or a bin chips it: a dark crater (or a dented hole with a

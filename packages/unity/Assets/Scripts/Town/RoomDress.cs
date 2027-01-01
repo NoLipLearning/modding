@@ -23,8 +23,8 @@ namespace PaidLeave.Town
 
     public static partial class RoomDress
     {
-        internal static string ThemeOf(Room r) => new Regex(@"^bar$", RegexOptions.IgnoreCase).Test(r.name) ? "bar" : new Regex(@"laundr|spin cycle",
-            RegexOptions.IgnoreCase).Test(r.name) ? "laundry" : new Regex(@"store|shop|lobby|front desk|back kitchen", RegexOptions.IgnoreCase).Test(r.name) ? "shop" : "home";
+        internal static string ThemeOf(Room r) => Js.Rx(@"^bar$", RegexOptions.IgnoreCase).Test(r.name) ? "bar" : Js.Rx(@"laundr|spin cycle",
+            RegexOptions.IgnoreCase).Test(r.name) ? "laundry" : Js.Rx(@"store|shop|lobby|front desk|back kitchen", RegexOptions.IgnoreCase).Test(r.name) ? "shop" : "home";
         public static void DressRooms(Level level, Object3D root)
         {
             var interior = level.interior;
@@ -203,7 +203,7 @@ namespace PaidLeave.Town
                         BufferGeometry Dome(double round, double rings) => new SphereGeometry(0.16, round, rings, 0, Math.PI * 2, Math.PI / 2).Scale(1, 0.55, 1);
                         Put(M(0xd8d2c6, 0.6), Plate(14), cx, H - 0.018, cz, 0, Plate(8));
                         Put(warm, Dome(12, 6), cx, H - 0.03, cz, 0, Dome(8, 2));
-                        if (new Regex(@"living|bed|room", RegexOptions.IgnoreCase).Test(room.name) && !new Regex(@"bath", RegexOptions.IgnoreCase).Test(room.name) && Math.Min(w, d) >= 2.8)
+                        if (Js.Rx(@"living|bed|room", RegexOptions.IgnoreCase).Test(room.name) && !Js.Rx(@"bath", RegexOptions.IgnoreCase).Test(room.name) && Math.Min(w, d) >= 2.8)
                         {
                             // In front of the couch where there is one, so the coffee table stands on it; else mid-room.
                             var sofa = interior.furniture.Find(f => f.kind == "sofa" && f.pos.x > a.minX && f.pos.x < a.maxX && f.pos.z > a.minZ && f.pos.z < a.maxZ);

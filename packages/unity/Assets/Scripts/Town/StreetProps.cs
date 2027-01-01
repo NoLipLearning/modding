@@ -37,7 +37,7 @@ namespace PaidLeave.Town
             m.self = new double[] { 0, 0, 1.2, 0, 0 };
             return (lampPaint = m);
         }
-        internal static bool IsLamp(Material m) => new Regex(@"^(lamp_|screen)").Test(m.name) && m.map == null && m.emissiveMap == null && !m.transparent;
+        internal static bool IsLamp(Material m) => Js.Rx(@"^(lamp_|screen)").Test(m.name) && m.map == null && m.emissiveMap == null && !m.transparent;
         /// Street props that never move, glued together. Each comes out of Blender in three to eight colours, and
         /// every colour of every bench and bin was a draw of its own: half of what a view of Main Street cost.
         /// Here all the plain colours in a map tile are one draw and all the lamps and screens another; glass keeps its own material.

@@ -33,7 +33,9 @@ namespace PaidLeave
         }
 
         /// The recordings, small models and pictures (build/setup.mjs).
-        public static string Files => Application.isEditor ? Path.GetFullPath("generated/streaming") : Application.streamingAssetsPath;
+        /// Asked once, at the start: Unity only answers on the game's own thread.
+        public static string Files => files ??= Application.isEditor ? Path.GetFullPath("generated/streaming") : Application.streamingAssetsPath;
+        static string files;
         public static string Text(string name) => Resources.Load<TextAsset>(name).text;
 
         public void Start(string call, int seed) => rules.InvokeMethod("start", call, seed);

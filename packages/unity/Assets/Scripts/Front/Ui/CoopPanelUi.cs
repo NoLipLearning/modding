@@ -102,9 +102,9 @@ namespace PaidLeave.Front
             codeIn.On("keydown", e => { if (e.Key == "Enter") Join(); });
             Get("copyLink").On("click", () =>
             {
-                var link = lan != null ? LanUi.Page(lan, coop.Code) : coop.JoinLink(coop.Code);
+                var link = lan != null ? LanUi.Code(lan, coop.Code) : coop.JoinLink(coop.Code);
                 ClipUi.CopyText(link, ok => Status(!ok ? link
-                    : lan != null ? "Link copied. Friends on your network can open it in a browser, no app needed." : "Invite link copied. Send it to your partner."));
+                    : lan != null ? "Code copied. Friends on your network type it under Join in their own game." : "Invite link copied. Send it to your partner."));
             });
             Get("coopStart").On("click", on.Start);
             Get("coopShift").On("click", on.StartShift);

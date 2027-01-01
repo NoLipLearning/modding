@@ -444,7 +444,7 @@ namespace PaidLeave.Sim
         public HitParts h;
     }
 
-    public sealed partial class Shape23
+    public sealed partial class Shape22
     {
         public string name;
         public double? from;
@@ -459,7 +459,7 @@ namespace PaidLeave.Sim
         public string take;
     }
 
-    public sealed partial class Shape24
+    public sealed partial class Shape23
     {
         public string start;
         public string label;

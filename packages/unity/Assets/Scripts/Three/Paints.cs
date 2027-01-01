@@ -9,6 +9,18 @@ namespace PaidLeave.Three
     public enum Filter { Nearest, Linear, LinearMipmapLinear }
 
     /// What a picture is made from: drawing orders, or plain dots.
+    /// What whoever draws remembers of a shape, a paint or a picture. Once its owner is `Dispose`d of (or nobody has it any more) the other side
+    /// of it is thrown away too (`SceneList.Clear`); an owner that is drawn again after that is simply handed over again.
+    internal abstract class Drawn
+    {
+        public int id;
+        public bool gone;
+        readonly WeakReference owner;
+        protected Drawn(object owner) { this.owner = new WeakReference(owner); }
+        public bool Left => gone || !owner.IsAlive;
+        public static void Drop(ref object drawer) { if (drawer is Drawn d) d.gone = true; drawer = null; }
+    }
+
     public sealed class Source { public Page canvas; public byte[] data; public int width, height, version; internal object drawer; }
 
     public class Texture
@@ -34,7 +46,8 @@ namespace PaidLeave.Three
             t.offset.Copy(offset); t.repeat.Copy(repeat); t.center.Copy(center);
             return t;
         }
-        public void Dispose() { }
+        /// A painted sheet can't be handed over twice, and copies share it: that one goes when nobody has it any more.
+        public void Dispose() { if (source.canvas == null) Drawn.Drop(ref source.drawer); }
     }
     public class CanvasTexture : Texture
     {
@@ -49,7 +62,7 @@ namespace PaidLeave.Three
         }
     }
 
-    public class Material
+    public class Material : Remembered
     {
         static int made;
         public int id { get; private set; } = ++made;
@@ -75,12 +88,12 @@ namespace PaidLeave.Three
         public Dictionary<string, object> userData = new Dictionary<string, object>();
         internal object drawer;
         public bool needsUpdate { set { } }
-        public void Dispose() { }
+        public void Dispose() => Drawn.Drop(ref drawer);
         public Material Clone()
         {
             var m = (Material)MemberwiseClone();
             m.id = ++made;
-            m.drawer = null;
+            (m.drawer, m.notes) = (null, null);
             m.userData = new Dictionary<string, object>(userData);
             m.color = color?.Clone();
             m.emissive = emissive?.Clone();
