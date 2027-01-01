@@ -319,7 +319,8 @@ export class Emitter {
         const c = this.conv(e(v, a.el), to.el, n);
         if (ty.same(a.el, to.el)) return { ...x, t: to };
         if (!x.fresh && n) this.ty.note(`copied list ${ty.str(a)} -> ${ty.str(to)} at ${this.where(n)}`);
-        return e(`${par(x, P.pri)}${x.t.n ? '?' : ''}${x.maybe ? '?' : ''}.ConvertAll${c.c === v || c.nul || (to.el.k === 'tuple' && c.tup) ? `<${ty.str(to.el)}>` : ''}(${v} => ${c.c})`, to, P.pri, { fresh: true });
+        const none = x.t.n || x.maybe || (n && ts.isPropertyAccessExpression(n) && this.mayMiss(n));
+        return e(`${par(x, P.pri)}${none ? '?' : ''}.ConvertAll${c.c === v || c.nul || (to.el.k === 'tuple' && c.tup) ? `<${ty.str(to.el)}>` : ''}(${v} => ${c.c})`, to, P.pri, { fresh: true });
       }
       case 'dict': {
         if (ty.same(a.v, to.v)) return x;

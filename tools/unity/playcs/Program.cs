@@ -16,9 +16,10 @@ using Path = System.IO.Path;
 /// dotnet run                      a traffic stop, 20 seconds
 /// dotnet run -- bar-fight 40      another call, that long
 /// dotnet run -- shift 60          a patrol shift
+/// dotnet run -- desk              one call and one shift from start to end, as the menus ask for them (Desk.cs)
 /// dotnet run -- every 15          each call there is; "bare" behind it: with every part left out that may be
 /// "real" behind it: with the real people, cars, town, hands, wires, spray and blood (Core/PlayLinks.cs) in place of stand-ins
-static class Program
+static partial class Program
 {
     /// Colours, fonts and the like, which come along with the words.
     static readonly System.Text.RegularExpressions.Regex Style = new(@"^(#|rgba?\(|\d+ ?\d*px|butt$|miter$|round$|source-over$|start$|center$|left$|right$|middle$|alphabetic$|none$)|\dpx ");
@@ -103,6 +104,7 @@ static class Program
     {
         var content = "content";
         while (!Directory.Exists(content + "/levels")) content = "../" + content;
+        if (args.Length > 0 && args[0] == "desk") return AtTheDesk(content);
         Content.Read = path => File.ReadAllText($"{content}/{path}");
         IEnumerable<string> All(string folder) => Directory.GetFiles($"{content}/{folder}", "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(File.ReadAllText);
         var book = PaidLeave.Replay.CallBook.Read(All("levels"), All("incidents"), All("real"));
@@ -147,13 +149,15 @@ static class Program
         Play play = null;
         if (real)
         {
-            views = new PaidLeave.Core.Views(book.Level("route9"), 8, new PaidLeave.People.PeopleMaker(), sound.Mouths, () => play?.World);
-            var chest = new PaidLeave.Views.ChestRig(views.camera);
             var flecks = new PaidLeave.Flecks();
+            var effects = new EffectsLent(flecks, new PaidLeave.Billows(flecks));
+            effects.Install();
+            views = new PaidLeave.Core.Views(book.Level("route9"), 8, new PaidLeave.People.PeopleMaker(), sound.Mouths, () => play?.World, effects.Lent);
+            var chest = new PaidLeave.Views.ChestRig(views.camera);
             var gore = new PaidLeave.People.Gore(views.scene, () => 1, () => views.level.root, () => views.camera.GetWorldPosition(new Vector3()),
-                () => play?.World == null ? new List<Box>() : PlayCams.SolidsOf(play.World.level), flecks);
-            answers["renderer.Render"] = _ => { views.scene.UpdateMatrixWorld(); return null; };
-            PlayLinks.Connect(deps, views, chest, gore, new PaidLeave.Views.TaserWires(views.scene), new PaidLeave.Views.SprayMist(views.scene, views.camera), deps.renderer);
+                () => effects.Solids, flecks);
+            answers["renderer.Render"] = _ => { views.scene.UpdateMatrixWorld(); effects.Drawn(); return null; };
+            PlayLinks.Connect(deps, views, chest, gore, new PaidLeave.Views.TaserWires(views.scene), new PaidLeave.Views.SprayMist(views.scene, views.camera, effects.Mist), deps.renderer);
         }
         play = new Play(deps);
 

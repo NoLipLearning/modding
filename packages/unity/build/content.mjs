@@ -1,5 +1,5 @@
 // The calls, levels and lines for the C# rules: content/ as it is, into the folder that goes into the finished game beside the
-// recordings (Replay/GameContent.cs reads it). With it goes one number for the rules, which a player says to the co-op server: it
+// recordings (Core/GameFiles.cs reads it). With it goes one number for the rules, which a player says to the co-op server: it
 // stays the same as long as the C# rules and the content do. Comments and the way a line is broken up don't change it.
 //   node build/content.mjs [folder, else generated/streaming/content]
 import { createHash } from 'node:crypto';

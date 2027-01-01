@@ -33,8 +33,18 @@ namespace PaidLeave.Replay
             return new CallBook(Sim.SharedCatalog.BuildCatalog(places, All(incidents)), Sim.SharedCatalog.BuildCatalog(places, All(real)).incidents);
         }
 
+        /// A level from the editor, played in place of its file until this is null again (`setTryOut`).
+        public Sim.Level TryOut;
+        /// A call from the player's own calls folder. It can be looked up like any other, and no shift sends it.
+        public void Add(Sim.IIncident call)
+        {
+            if (!byId.ContainsKey(call.id)) byId.Add(call.id, call);
+        }
+
+        /// The files as they are, for checking a call against them.
+        public Sim.Catalog Catalog => new Sim.Catalog { levels = levels, incidents = Incidents };
         /// Null when there is none.
-        public Sim.Level Level(string id) => id == null ? null : levels[id];
+        public Sim.Level Level(string id) => id == null ? null : TryOut?.id == id ? TryOut : levels[id];
         public Sim.IIncident Incident(string id) => id != null && byId.TryGetValue(id, out var i) ? i : null;
 
         /// `levelById`: recordings older than level names all ran on route9.
