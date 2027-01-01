@@ -194,6 +194,36 @@ static class Sweep
     }
 
     sealed class Place : Sim.ISceneCastIncCivilians { public string id { get; set; } public object Copy() => new Place { id = id }; }
+    /// The chaos bot, which also shoots at drones and flies the racing drone after the two thieves.
+    public static Action<PaidLeave.Sim.PlayerInput> Player(Play play)
+    {
+        var bot = PaidLeave.Sim.Chaos.ChaosBot(12);
+        return i =>
+        {
+            var (w, b) = (play.World, bot(play.World, 0));
+            foreach (var f in typeof(PaidLeave.Sim.PlayerInput).GetFields()) f.SetValue(i, f.GetValue(b));
+            if (w.fpv?.phase is "fly" or "tour" or "open")
+            {
+                // Flies the drone after one of the two and drops nets on them (packages/sim/test/fpvPilots.ts).
+                if (w.fpv.phase != "fly") { i.fire = false; return; }
+                var d = (w.fpv.runners[0].net != null ? 1 : w.fpv.runners[1].net != null ? 0 : (int)(w.t / 5) % 2) == 1 ? w.extras[0] : w.driver;
+                double ex = d.pos.x - w.fpv.pos.x, ez = d.pos.z - w.fpv.pos.z, far = Math.Sqrt(ex * ex + ez * ez);
+                i.yaw = far < 1.6 ? w.fpv.yaw : Math.Atan2(-ex, -ez) + 0.25 * Math.Sin(w.t * 1.7 + 1);
+                i.pitch = Math.Atan2(PaidLeave.Core.PlaySounds.Height(d.pos) + 1.75 - w.fpv.pos.y, Math.Max(far, 2));
+                i.move = new PaidLeave.Sim.XZ { x = 0, z = 1 };
+                (i.sprint, i.crouchToggle, i.aim, i.fire) = (false, false, false, far < 10 && w.tick % 6 == 0);
+                return;
+            }
+            var (me, near) = (w.officer.pos, w.swarm?.list.Where(d => d.st != "fall").OrderBy(d => Math.Pow(d.x - w.officer.pos.x, 2) + Math.Pow(d.y - w.officer.pos.y, 2) + Math.Pow(d.z - w.officer.pos.z, 2)).FirstOrDefault());
+            if (near == null) return;
+            double x = near.x - me.x, y = near.y - me.y - 1.4, z = near.z - me.z;
+            (i.yaw, i.pitch, i.aim, i.fire) = (Math.Atan2(-x, -z), Math.Atan2(y, Math.Sqrt(x * x + z * z)), true, true);
+        };
+    }
+
+    /// How often each recording was unpacked.
+    public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, int> Unpacked = new();
+
     public static void Fixed(Kit k)
     {
         // The microphone.
@@ -254,6 +284,15 @@ static class Sweep
         var bag = scene.children.First(c => c != body && c.visible);
         k.Want(top > 0.5 && Math.Abs(bag.position.y - PaidLeave.Town.Terrain.GroundY(bag.position.x, bag.position.z)) < 0.01, $"the bag stands on the hill ({bag.position.y:0.00} of {top:0.00} m)");
 
+        // The drone mission (Eric, Jan 1: "unplayable because of too much lag"): its voices pushed each other out and were unpacked without end.
+        k.App.Alone("real-drone-shoplifters", Seed);
+        k.App.Play.TestInput = Player(k.App.Play);
+        Unpacked.Clear();
+        for (var i = 0; i < 90 && !Sim.FpvRules.FpvFlying(k.App.Play.World); i++) k.Turn(1, null);
+        k.Turn(25, null);
+        k.App.Play.TestInput = null;
+        k.Want(Sim.FpvRules.FpvFlying(k.App.Play.World) && Unpacked.Count > 50 && Unpacked.Values.Sum(n => n - 1) < 5, $"in the air every voice is unpacked once ({Unpacked.Count} recordings, {Unpacked.Values.Sum(n => n - 1)} times more)");
+
         // The man in the library stays down when he shows his hands.
         k.App.Desk.Start(Call("real-third-time-today", Seed));
         k.App.Desk.Mode = "play";
@@ -268,12 +307,11 @@ static class Sweep
         }
         k.App.Menus.ToMenu();
 
-        // What hangs on a wall is a thing of its own, and little of the room is.
+        // What hangs on a wall is a thing of its own, and little of the room is. (Doors and the dark sheets on a wall go with it, and those reach the floor.)
         k.App.Desk.Start(Call("bar-fight", Seed));
         k.App.Desk.Mode = "play";
         k.Turn(1, null);
         int hung = 0, walls = 0, corners = 0, all = 0;
-        var low = double.PositiveInfinity;
         k.App.Views.scene.Traverse(o =>
         {
             if (o is not PaidLeave.Three.Mesh m) return;
@@ -282,10 +320,8 @@ static class Sweep
             if (o.name == PaidLeave.Town.Hung.Wall) walls++;
             if (o.name != PaidLeave.Town.Hung.Name) return;
             (hung, corners) = (hung + 1, corners + n);
-            m.geometry.ComputeBoundingBox();
-            low = Math.Min(low, m.geometry.boundingBox.min.y);
         });
-        k.Want(hung > 0 && walls > 0 && low > 0.5 && corners < all / 4, $"{hung} meshes of what hangs, from {low:0.00} m up, {corners} of {all} corners; {walls} of walls");
+        k.Want(hung > 0 && walls > 0 && corners < all / 4, $"{hung} meshes of what hangs, {corners} of {all} corners; {walls} of walls");
         k.App.Menus.ToMenu();
         k.Want(File.Exists(k.Content + "/../packages/client/public/menu/calls/data-center.webp"), "the data center has its picture");
 
