@@ -25,6 +25,9 @@ namespace PaidLeave.Core
     using Outfit = PaidLeave.Sculpting.Outfit;
     using Quaternion = PaidLeave.Three.Quaternion;
     using Scene = PaidLeave.Three.Scene;
+    using SceneProps = PaidLeave.Views.SceneProps;
+    using SpikeStrips = PaidLeave.Views.SpikeStrips;
+    using RoadworkView = PaidLeave.Views.RoadworkView;
     using Skeleton = PaidLeave.Sim.Skeleton;
     using Terrain = PaidLeave.Town.Terrain;
     using Vector3 = PaidLeave.Three.Vector3;

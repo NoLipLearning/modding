@@ -9,23 +9,18 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <NoWarn>CS1591;CS0162;CS0168;CS0219;CS0108;CS0649;CS1717;CS1718;CS1587</NoWarn>
     <Scripts>../../../packages/unity/Assets/Scripts</Scripts>
+    <UnityOnly>$(Scripts)/Rules.cs;$(Scripts)/Limp.cs;$(Scripts)/Stage.cs;$(Scripts)/Canvas.cs;$(Scripts)/Game.cs;$(Scripts)/TownAudition.cs;$(Scripts)/LensFeature.cs;$(Scripts)/Film.cs;$(Scripts)/Tape/Eye.cs</UnityOnly>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />
-    <Compile Include="$(Scripts)/Core/Play*.cs;$(Scripts)/Core/SceneList.cs;$(Scripts)/Core/Doors.cs;$(Scripts)/Core/WorldCopy.cs" />
-    <Compile Include="$(Scripts)/Audio/*.cs;$(Scripts)/Made/*.cs" />
-    <Compile Include="$(Scripts)/Sound/*.cs" Exclude="$(Scripts)/Sound/SoundUnity.cs;$(Scripts)/Sound/SoundCard.cs;$(Scripts)/Sound/NativeSound.cs" />
-    <Compile Include="$(Scripts)/Front/**/*.cs;$(Scripts)/Planner/*.cs;$(Scripts)/Store/Store.cs;$(Scripts)/Hud/Letters.cs;$(Scripts)/Hud/Painter.cs" />
-    <Compile Include="$(Scripts)/Replay/**/*.cs" Exclude="$(Scripts)/Replay/**/*Unity.cs" />
-    <Compile Include="$(Scripts)/Online/*.cs" Exclude="$(Scripts)/Online/OnlineUnity.cs" />
-    <Compile Include="$(Scripts)/Talk/*.cs" Exclude="$(Scripts)/Talk/TalkUnity.cs" />
-    <Compile Include="$(Scripts)/Three/*.cs;$(Scripts)/Shapes/*.cs;$(Scripts)/Items/*.cs;$(Scripts)/Cars/Models/*.cs;$(Scripts)/Town/*.cs;$(Scripts)/People/*.cs;$(Scripts)/Animals/*.cs" />
-    <Compile Include="$(Scripts)/Sculpt/*.cs" Exclude="$(Scripts)/Sculpt/SculptHost.cs" />
-    <Compile Include="$(Scripts)/HitSurfaces.cs;$(Scripts)/PelletTrails.cs;$(Scripts)/WaterGrid.cs;$(Scripts)/LensDrops.cs;$(Scripts)/CarPanes.cs" />
-    <Compile Include="$(Scripts)/Grip.cs;$(Scripts)/Balance.cs;$(Scripts)/Tug.cs;$(Scripts)/Haul.cs;$(Scripts)/ReplayCamera.cs" />
+    <!-- Every script that needs nothing of Unity's (as tools/unity/views has them). -->
+    <Compile Include="$(Scripts)/**/*.cs" Exclude="$(Scripts)/Rules/**/*.cs;$(Scripts)/**/*Unity.cs;$(Scripts)/**/*Host.cs;$(UnityOnly)" />
     <ProjectReference Include="rules/PlayRules.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.ClearScript.V8" Version="7.5.1.1" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
+    <PackageReference Include="NVorbis" Version="0.10.5" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="SkiaSharp" Version="3.119.4" />
     <PackageReference Include="SkiaSharp.HarfBuzz" Version="3.119.4" />
