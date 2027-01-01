@@ -32,7 +32,8 @@ namespace PaidLeave.Core
     /// What the old game had Unity do in its place (`elsewhere`), for whoever puts the game together. Anything left out is done the browser's way.
     public sealed class ViewsLent
     {
-        public IHaze haze;
+        /// One for each that has its own clouds.
+        public Func<IHaze> haze;
         public IWreckGround wrecks;
         public IMuzzleFlame flame;
         public IRainElsewhere rain;
@@ -242,12 +243,12 @@ namespace PaidLeave.Core
             cars.smokes = (c, t) => tyreSmoke.From(c.pos.x, c.pos.z, c.yaw, t);
             cars.digs = (c, t) => clods.Throw(c.pos.x, c.pos.z, c.yaw, c.speed, t);
             strips = new SpikeStrips(scene);
-            crashes = new CrashFx(scene, lent.haze);
-            booms = new BoomFx(scene, lent.haze, lent.wrecks);
+            crashes = new CrashFx(scene, lent.haze?.Invoke());
+            booms = new BoomFx(scene, lent.haze?.Invoke(), lent.wrecks);
             roadwork = new RoadworkView(scene);
             mess = new MessView(scene, lent.air);
             mess.SetLevel(first);
-            ram = new RamFx(scene, lent.haze);
+            ram = new RamFx(scene, lent.haze?.Invoke());
             fleet = new FleetView(scene, n => lent.air?.Puffs(n));
             litter = new LitterView(scene);
             fireDept = new FireDepartment(scene, people, faces, lent.air, Falls);

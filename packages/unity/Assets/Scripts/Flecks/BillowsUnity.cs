@@ -14,6 +14,8 @@ namespace PaidLeave
     {
         const int Batch = 64;
         readonly Billows billows;
+        /// What it draws, for the views in C# (Air.cs).
+        public Billows Core => billows;
         readonly Flecks place;
         readonly Material paint;
         readonly Mesh[] shapes;

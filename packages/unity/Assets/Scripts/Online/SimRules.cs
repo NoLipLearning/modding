@@ -84,7 +84,7 @@ namespace PaidLeave.Online
         public V3 Pos => new V3(Of.pos.x, Of.pos.y, Of.pos.z);
         public bool Crouch => Of.crouch;
         public bool Alive => Of.alive;
-        public bool Seated => Of.seated != null;
+        public bool Seated => Of.seated == true;
     }
 
     public sealed class SimWorld : IWorld

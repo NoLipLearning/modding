@@ -12,6 +12,8 @@ namespace PaidLeave
     public sealed class FlecksUnity : IDisposable
     {
         readonly Flecks flecks = new();
+        /// What it draws, for the views in C# (Air.cs).
+        public Flecks Core => flecks;
         readonly Mesh pieces, air;
         readonly Material solid, cloud;
         static readonly Bounds Anywhere = new(Vector3.zero, Vector3.one * 2000);

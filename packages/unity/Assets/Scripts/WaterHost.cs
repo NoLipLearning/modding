@@ -30,6 +30,14 @@ namespace PaidLeave
             return pools.Count - 1;
         }
 
+        /// A pool the C# side keeps itself (Flecks/AirUnity.cs). `r`, `g`, `b`: in light and not as on the screen.
+        public Pool Hang(WaterGrid grid, double lift, float r, float g, float b)
+        {
+            var p = new Pool { grid = grid, surface = new WaterSurface(grid, lift), color = new[] { r, g, b } };
+            pools.Add(p);
+            return p;
+        }
+
         /// Dry, and laid out again round (x, z). `floor`, `wall`: the height of every cell, and whether water can't go there.
         public void Place(int pool, double x, double z, object floor, object wall)
         {
