@@ -22,6 +22,7 @@
 - `Sim/Recorder.cs`: the recording has the clock the player saw, in a shift too (the same in TypeScript).
 - `Shared/TimeOfDay.cs`: the video's title card says the recording's hour (`CaptionAt`, the same in TypeScript).
 - `Director/Best.cs`: a best moment stops before the bodycam is switched off (`LitUntil`, the same in TypeScript).
+- `Sim/Mayhem.cs` (new, C# only, off unless the game starts with `--chaos`) and the lines that ask it in `Sim/CarHit.cs`, `Sim/Tumble.cs`, `Sim/Vehicle.cs`, `Sim/LimpCars.cs`: wilder falls and crashes.
 
 Add a line here with every other change.
 

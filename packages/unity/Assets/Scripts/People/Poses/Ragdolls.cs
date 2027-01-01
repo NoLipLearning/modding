@@ -1,6 +1,7 @@
 // From packages/unity/bridge/limp.ts
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PaidLeave.Sim;
 using PaidLeave.Three;
 using AddOptions = PaidLeave.Town.AddOptions;
@@ -22,6 +23,8 @@ namespace PaidLeave.People
         void Throw(int who, float[] now, float[] was, double dt);
         /// What a car is like from the side (see `CarSolid`), and then where they all are at the end of a tick.
         void Shape(int id, float[] line, double low, double high);
+        /// A car comes by here: what stands close to it takes part from now on.
+        void Wake(double x, double z);
         void Cars(float[] at);
         void Gun(int who, float[] from, float[] to, double turn);
         void Hit(int who, double x, double y, double z, double dx, double dy, double dz);
@@ -115,6 +118,8 @@ namespace PaidLeave.People
             public Vector3 home, half;
             public double size;
             public Still still;
+            /// By the road: a car can send it flying (Rules/Sim/Mayhem.cs).
+            public bool street;
         }
 
         sealed class Down
@@ -278,24 +283,24 @@ namespace PaidLeave.People
             public override void Flush(Object3D root, bool cast, double least = 20_000) => own.Flush(root, cast, least);
         }
 
-        readonly List<(Group group, double[] about, bool stays, Matrix4 rest, Still still)> pending =
-            new List<(Group, double[], bool, Matrix4, Still)>();
+        readonly List<(Group group, double[] about, bool stays, Matrix4 rest, Still still, bool street)> pending =
+            new List<(Group, double[], bool, Matrix4, Still, bool)>();
 
-        void Hold(Group group, Vector3 mid, Vector3 size, double ry, double kg, bool stays, Still c)
+        void Hold(Group group, Vector3 mid, Vector3 size, double ry, double kg, bool stays, Still c, bool street = false)
         {
             var rest = new Matrix4().MakeRotationY(ry).SetPosition(mid);
-            pending.Add((group, new[] { mid.x, mid.y, mid.z, size.x / 2, size.y / 2, size.z / 2, ry, kg }, stays, rest.Invert(), c));
+            pending.Add((group, new[] { mid.x, mid.y, mid.z, size.x / 2, size.y / 2, size.z / 2, ry, kg }, stays, rest.Invert(), c, street));
             // Out of the scene altogether: hundreds that are only hidden are still gone through in every picture.
             group.RemoveFromParent();
         }
 
         /// From now on the town's furniture and what stands on it can be knocked over. Before a level is built.
-        public void Install() => (Town.Loose.piece, Town.Loose.onTop) = (Piece, OnTop);
+        public void Install() => (Town.Loose.piece, Town.Loose.onTop, Town.Loose.street) = (Piece, OnTop, Street);
 
         /// A piece of furniture: what it is made of goes into the answer. Null: it can't be knocked.
         public Batch Piece(PaidLeave.Sim.Piece p, Object3D root)
         {
-            if (host == null || !TABLES.Contains(p.furniture)) return null;
+            if (host == null || !Mayhem.Loose(p.furniture)) return null;
             var g = new Group();
             root.Add(g);
             var s = SharedInterior.FURNITURE[p.furniture];
@@ -303,7 +308,21 @@ namespace PaidLeave.People
             var b = new WholeBatch(new Batch(), c);
             // What it is made of comes right after this call; by the first picture it is all in.
             later.Enqueue(() => b.Flush(g, true));
-            Hold(g, new Vector3(p.center.x, p.center.y, p.center.z), new Vector3(s.w, s.h, s.d), (p.turns ?? 0) * (Math.PI / 2), 18, true, c);
+            Hold(g, new Vector3(p.center.x, p.center.y, p.center.z), new Vector3(s.w, s.h, s.d), (p.turns ?? 0) * (Math.PI / 2), TABLES.Contains(p.furniture) ? 18 : 6, TABLES.Contains(p.furniture), c);
+            return b;
+        }
+
+        /// A bin, a mailbox or a flower pot by the road. Null: it stands fast.
+        public Batch Street(string kind, Town.BatchFrame f, Object3D root)
+        {
+            if (host == null || !Mayhem.Gives(kind)) return null;
+            var g = new Group();
+            root.Add(g);
+            var c = StillAt(root, f.x, f.z);
+            var b = new WholeBatch(new Batch(), c);
+            later.Enqueue(() => b.Flush(g, true));
+            var size = kind == "bin" ? new Vector3(0.6, 0.96, 0.66) : kind == "mailbox" ? new Vector3(0.24, 1.22, 0.5) : new Vector3(0.44, 0.78, 0.44);
+            Hold(g, new Vector3(f.x, size.y / 2, f.z), size, f.ry, kind == "bin" ? 11 : 8, false, c, true);
             return b;
         }
 
@@ -374,9 +393,10 @@ namespace PaidLeave.People
             level = w.level.id;
             var boxes = new List<float>();
             walls = new List<ClipSolid>();
-            foreach (var c in SharedInterior.LevelGeometry(w.level).colliders)
+            var geometry = SharedInterior.LevelGeometry(w.level);
+            // Chairs, sofas and benches as they are drawn: on the seat, not on a block as high as the back.
+            foreach (var c in geometry.colliders.FindAll(c => !Mayhem.Light(w.level, c)).SelectMany(c => LimpCars.SoftSeat(w.level, geometry, c)))
             {
-                if (TABLES.Exists(t => c.tag == $"furniture:{t}")) continue;
                 walls.Add(Wall(c));
                 boxes.AddRange(new[] { (float)c.center.x, (float)c.center.y, (float)c.center.z, (float)c.half.x, (float)c.half.y, (float)c.half.z });
             }
@@ -384,13 +404,14 @@ namespace PaidLeave.People
             things = new List<Knock>();
             for (var i = 0; i < pending.Count; i++)
             {
-                var (group, about, stays, inverse, still) = pending[i];
+                var (group, about, stays, inverse, still, street) = pending[i];
                 h.Thing(i, Floats(about), stays);
                 things.Add(new Knock
                 {
                     group = group,
                     rest = inverse,
                     still = still,
+                    street = street,
                     home = new Vector3().FromArray(about),
                     size = Math.Max(about[3], Math.Max(about[4], about[5])) * 2,
                     half = stays ? new Vector3().FromArray(about, 3) : null,
@@ -565,6 +586,7 @@ namespace PaidLeave.People
             Thrown(w, frames, n);
             // Also for somebody who joined long after it was all over.
             if (told != null && told.limp == Name(w) && at >= told.t) Heed();
+            if (Mayhem.On) Ploughs(w, f);
             if (at > until) return;
             var h = host;
             for (; shots < w.events.Count && w.events[shots].t <= at + 1e-6; shots++)
@@ -613,7 +635,8 @@ namespace PaidLeave.People
                 // Nearly a free fall first, led just enough to come down on the same side of things. Then the rules' body, which
                 // by now lies about there, has the last word.
                 b.ends = b.end;
-                b.end = Clipping.Freed(d.ragdoll, Solids());
+                // A table that flies off is not where the rules have it either.
+                b.end = Clipping.Freed(d.ragdoll, Mayhem.On ? walls : Solids());
                 h.Want(i, b.end, Math.Max(0.16, Math.Min(1, (at - b.at - 0.4) / 1.1)));
             }
             h.Step();
@@ -763,19 +786,42 @@ namespace PaidLeave.People
         /// What Unity has every car down as, by its place in the picture.
         readonly Dictionary<int, string> shapes = new Dictionary<int, string>();
 
+        /// The moving cars with something by the road close to them, by their place in the picture.
+        readonly HashSet<int> ploughs = new HashSet<int>();
+
+        void Ploughs(World w, TypesFrame f)
+        {
+            ploughs.Clear();
+            for (var i = 0; f.cars != null && i < f.cars.Count; i++)
+            {
+                var c = f.cars[i];
+                if (Math.Abs(c.speed) < 1) continue;
+                for (var k = 0; k < things.Count; k++)
+                {
+                    if (!things[k].street) continue;
+                    double dx = where[7 + k * 7] - c.pos.x, dz = where[9 + k * 7] - c.pos.z;
+                    if (dx * dx + dz * dz > 49) continue;
+                    ploughs.Add(i);
+                    host.Wake(c.pos.x, c.pos.z);
+                    (until, rest) = (Math.Max(until, at + SETTLE), at + SETTLE - 2);
+                    break;
+                }
+            }
+        }
+
         /// The cars close to somebody who was thrown, as the rules have them at the end of this tick.
         void Drive(World w, TypesFrame f)
         {
             var flying = new List<Down>();
             foreach (var (_, b) in bodies_)
                 if (b.thrown != null) flying.Add(b);
-            if (flying.Count == 0 && shapes.Count == 0) return;
+            if (flying.Count == 0 && shapes.Count == 0 && ploughs.Count == 0) return;
             var all = new List<double>();
             var shown = new HashSet<int>();
             for (var i = 0; f.cars != null && i < f.cars.Count; i++)
             {
                 var c = f.cars[i];
-                if (!flying.Exists(b => V8.Hypot(b.@out[6] - c.pos.x, b.@out[8] - c.pos.z) < 14)) continue;
+                if (!ploughs.Contains(i) && !flying.Exists(b => V8.Hypot(b.@out[6] - c.pos.x, b.@out[8] - c.pos.z) < 14)) continue;
                 var half = At(w.cars, i)?.half;
                 var s = RagdollCarSolid.CarSolid(new Vehicle
                 {
@@ -905,7 +951,7 @@ namespace PaidLeave.People
                     var i = a[0];
                     if (!(i >= 0 && i < things.Count && Math.Floor(i) == i)) continue;
                     var h = things[(int)i].home;
-                    if (V8.Hypot(a[1] - h.x, a[2] - h.y, a[3] - h.z) < 6) host.Put((int)i, a[1], a[2], a[3], a[4], a[5], a[6], a[7]);
+                    if (V8.Hypot(a[1] - h.x, a[2] - h.y, a[3] - h.z) < (Mayhem.On ? 60 : 6)) host.Put((int)i, a[1], a[2], a[3], a[4], a[5], a[6], a[7]);
                 }
                 Read();
                 where.CopyTo(whereWas, 0);

@@ -185,6 +185,15 @@ namespace PaidLeave.Core
             // The call opens outside, on the building, and comes up over the wall to the officer.
             var flyIn = f.swarm?.phase == "open" && mate == null ? Math.Min(1, f.t / Js.Or(w.incident.swarm?.open, 1)) : (double?)null;
             if (flyIn is { } far) PlayCams.SwarmOpen(cam, far);
+            var outside = Outside?.Invoke(f);
+            if (outside is { } film)
+            {
+                var lens = new R.Lens { pos = new R.V3(film.at.x, film.at.y, film.at.z) };
+                lens.LookAt(new R.V3(film.look.x, film.look.y, film.look.z));
+                lens.fov = film.fov;
+                PlayCams.Put(lens, cam);
+                fallK = 0;
+            }
             // Whoever plays is a person standing by the car (or on the roof), seen from out there.
             if (views.Officer is { } me)
             {
@@ -204,7 +213,7 @@ namespace PaidLeave.Core
             var camOff = cu >= 0 ? R.CamOff.Look(cu) : (R.CamOffLook?)null;
             if (camOff is { } off) Turned(cam, off.pitch, 0, off.roll);
             using (Timed.Of("sound")) Around(w, f, cam, held, flown);
-            using (Timed.Of("hands and tools")) HandsAndTools(w, f, own, r, cam, dt, still, camOff, meIdx, drone != null || flyIn != null || zoom is { } zz && zz.k > 0.12, mate == null && drone == null);
+            using (Timed.Of("hands and tools")) HandsAndTools(w, f, own, r, cam, dt, still, camOff, meIdx, outside != null || drone != null || flyIn != null || zoom is { } zz && zz.k > 0.12, mate == null && drone == null && outside == null);
             d.mist?.Update(still, cam.position);
             if (!Input.Paused)
             {
@@ -242,7 +251,7 @@ namespace PaidLeave.Core
             var muck = MuckRules.MuckAt(w.events, Me, w.t);
             d.renderer?.Render(views.Scene, cam, new R.PostParams
             {
-                damage = drone != null ? 0 : damage,
+                damage = drone != null || outside != null ? 0 : damage,
                 angVel = r.angVel * camFx,
                 rollShutter = r.rollShutter * camFx,
                 fx = camFx,
@@ -256,6 +265,7 @@ namespace PaidLeave.Core
                 fade = camOff?.black == true || SceneRules.SceneDark(w) ? 1
                     : w.officer.alive || mate != null ? 0 : Math.Min(w.officer.down != null ? 0.25 : 0.7, w.officer.deathT / 5),
             }, dt);
+            if (outside != null) return;
             using (Timed.Of("display: what it says")) Display(w, f, own, cam, dt, camOff, drone, flyIn != null, mate != null);
         }
 

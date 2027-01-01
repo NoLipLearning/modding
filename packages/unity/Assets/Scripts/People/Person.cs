@@ -537,7 +537,8 @@ namespace PaidLeave.People
             use.hold = Clench ? null : bones.gun.visible ? "gun" : bones.knife.visible ? "knife" : dressed.carry.Kind;
             use.doing = Clench ? ((string, string)?)null : net != null ? (InNet(t, 0), InNet(t, 1)) : doing != null ? (doing[0], doing[1]) : ((string, string)?)null;
             use.wheel = Clench ? (true, true) : wheel;
-            use.bent = (Math.Abs(bones.L.el.rotation.x), Math.Abs(bones.R.el.rotation.x));
+            // (Limp fingers hang: they opened and shut with every bend of a loose elbow.)
+            use.bent = poser.Limp ? (0, 0) : (Math.Abs(bones.L.el.rotation.x), Math.Abs(bones.R.el.rotation.x));
             fingers.Step(t, FaceRig.ViewerNear(bones.root.position), use);
             face.Sync(); // a wound on the head takes the face with it
             // Passers-by, drivers, partners: nobody tells them what to feel, but they blink and look about.

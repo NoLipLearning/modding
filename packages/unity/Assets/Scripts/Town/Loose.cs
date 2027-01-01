@@ -14,6 +14,8 @@ namespace PaidLeave.Town
         public static Func<Piece, Object3D, Batch> piece;
         /// The small things standing on it.
         public static Func<Piece, Object3D, Batch> onTop;
+        /// Something by the road that gives way to a car ("bin", "mailbox", "planter"): what it is made of goes in here.
+        public static Func<string, BatchFrame, Object3D, Batch> street;
         /// Rolling fire (Effects/), in place of the lumps here.
         public static Func<string, List<Seat>, FlameBody> fire;
         /// The cars that stand about as part of a place, made by the car models (Cars/Models): put into the group they are given.

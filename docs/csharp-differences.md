@@ -55,6 +55,8 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 
 - **Somebody being handcuffed turns his back to the officer** and so goes down away from him. In the old game he stayed face to face, and once the cuffs closed he dropped forward through the camera, which is 40 cm from him by then. It is the rules' own switch `handsOn` (`Rules/Sim/Driver/Turned.cs`), set where a call or shift begins (`CallDesk.cs`, `HostRooms.cs`), so a friend's copy has it too; a call hosted by the old server keeps the old way. Besides, his body is kept at least 20 cm from the lens however he goes down (`People/Poses/Cuffing.cs`), and the officer's hands are gone as soon as they let go. The bracelets no longer vanish for a picture as they close, and his wrists stay together while he goes down (they swung half a metre apart). Check: `dotnet run -c Release -- cuffs` in `tools/unity/playcs`.
 
+- **Wilder falls and crashes, off until Eric has seen them** (`--chaos`, `Rules/Sim/Mayhem.cs`): flying bodies bowl over whoever they hit, a car throws more people clear and higher, and bins, mailboxes, flower pots, tables and chairs fly off instead of standing fast. In the rules what was knocked away still stands in the way of people on foot, and everybody in a co-op game would need the same switch: both to be settled if it goes in. Film: `--csharp --film=<folder> --call=chaos:skittles|sidewalk|chairs --seconds=9`, with and without `--chaos`. Check: `dotnet run -c Release -- chaos` in `tools/unity/playcs`.
+
 ## Bug reports and their films
 
 - **A bug report carries the last forty lines of the game's log**, as the desktop app's do. Today's Unity build sends none. The player's own folder is written as `~`.
@@ -85,3 +87,8 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **Title screen**: one card at a time. **Credits** name what this game is built with.
 - **The car's computer** stands above the "F8 Bug?" button, and the horde's line goes under a radio message instead of over it.
 - **The horde** offers no lines to say to the man of the bar fight, and the note of a town secret goes under the horde's own line.
+- **Limp hands** (Eric, Jan 1) fold at the wrist only towards the palm or the back of the hand; the forearm turns first. In the old game a hand
+  on the floor or against a wall could fold up to 90 degrees sideways over the thumb. In the air they hang, and the fingers stay loose instead of
+  opening and shutting with the elbow. Check: `dotnet run -c Release -- wrists` in `tools/unity/playcs`.
+- **Chairs, toilets and benches** have a seat and a back for whoever falls on them. They were one block as high as the back, so people thrown onto
+  a row of chairs lay a metre up, on nothing. Unity's physics now has sofas in their real shape too (`SoftSeat` in `Rules/Sim/LimpCars.cs`).

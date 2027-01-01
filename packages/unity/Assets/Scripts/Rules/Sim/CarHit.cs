@@ -417,19 +417,22 @@ namespace PaidLeave.Sim
             double side,
             double hard,
             double off,
-            bool thrown = false
+            bool thrown = false,
+            bool passed = false
         )
         {
             var rng = world.rngFx;
             var corner = off > 0.7;
-            var clear = thrown || !corner && hard > CAR_HIT.launchFrom && rng.Next() < CAR_HIT.launch;
+            var clear = thrown || !corner && hard > CAR_HIT.launchFrom && rng.Next() < Mayhem.Launch;
             var go = hard * (clear ? rng.Range(1.5, 1.75) : corner ? rng.Range(0.4, 0.6) : rng.Range(0.25, 0.5));
             var up = clear ? 2.4 + hard * rng.Range(0.2, 0.32) : rng.Range(1.9, 2.7) + hard * 0.06;
+            // Knocked over by somebody who flies: never faster than that one came.
+            if (passed) (go, up) = (hard * rng.Range(0.85, 1.05), 1.7 + hard * rng.Range(0.1, 0.2));
             // Off a corner they go out to the side they were standing on.
             var @out = corner ? side * hard * rng.Range(0.1, 0.28) : rng.Range(-0.8, 0.8);
             // The usual speed limit on a limp body would take the turn out of them: a car is faster than that.
-            rd.style = new RagdollStyle(rd.style) { maxSpeed = 26 };
-            var v = new List<double> { dir.x * go + dir.z * @out, Math.Min(5.4, up), dir.z * go - dir.x * @out };
+            rd.style = Mayhem.Thrown(rd.style);
+            var v = new List<double> { dir.x * go + dir.z * @out, Math.Min(Mayhem.Up, up), dir.z * go - dir.x * @out };
             for (int o = 0; o < rd.pos.Length; o++) rd.prev[o] = rd.pos[o] - v[(int)((double)o % 3)] * H;
             var over = Math.Min(11, 3 + hard * 0.5) * rng.Range(0.8, 1.2);
             // Feet first from under them, the head back toward the car; thrown clear, either way over.
@@ -491,7 +494,7 @@ namespace PaidLeave.Sim
             var rd = p.kind == "suspect"
                 ? (Js.Truthy(p.i) ? world.extras[(int)(p.i - 1)] : world.driver).ragdoll
                 : world.bodies?[p.id]?.rd;
-            if (rd != null) Sweep(world, rd, dir, side, speed, 0.3, by == "blast");
+            if (rd != null) Sweep(world, rd, dir, side, speed, 0.3, by == "blast" || by == "body", by == "body");
             Note(world, new SceneCastIncCivilians { id = by }, p, "hit", speed, dir, false);
         }
 
@@ -610,6 +613,7 @@ namespace PaidLeave.Sim
         public static void UpdateCarHits(World world)
         {
             foreach (var car in world.cars.Each()) if (car.rail != null) StrikePeople(world, car);
+            Mayhem.Cars(world);
             StepReels(world);
             foreach (var (id, l) in (world.limps ?? new Table<WorldLimps>()).Entries())
                 if (world.t >= l.until) world.limps.Remove(id);

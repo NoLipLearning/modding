@@ -106,6 +106,9 @@ namespace PaidLeave.Sim
                 var e = events[(int)i];
                 if (e.type == "shot") Hear(world, rng, (XZ)e.from, SHOT_RANGE, "shot");
                 else if (e.type == "taser") Hear(world, rng, (XZ)e.a, TASE_RANGE, "taser");
+                // Somebody thrown through the air by a car: nobody stands by as if nothing happened.
+                else if (Mayhem.On && e.type == "carHit" && Js.Same(e.kind, "hit") && !Js.Same(e.car, "body"))
+                    Hear(world, rng, new XZ { x = ((Vec3)e.at).x, z = ((Vec3)e.at).z }, FIGHT_RANGE, "fight");
                 else if (e.type == "punch" && e.phase == "land")
                 {
                     // The punch has no position of its own: it is where whoever threw it stands.
