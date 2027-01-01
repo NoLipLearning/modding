@@ -317,7 +317,8 @@ namespace PaidLeave.CarPaint
             var lies = Math.Abs(flat.Y) > 0.93f;
             if (touched && !lies) p.w += V.Cross(flat.Y < 0 ? -flat : flat, V.UnitY) * 16 * dt;
             Walls(p);
-            if (touched) p.tired += STEP;
+            // (From its first landing on, little hops and all.)
+            if (touched || p.tired > 0) p.tired += STEP;
             // Leaning half on a car, half on the road: it stays as it leans.
             if (touched && p.tired > 2.5 && p.v.LengthSquared() < 0.3f)
             {
@@ -345,7 +346,7 @@ namespace PaidLeave.CarPaint
         void Lie(Part p)
         {
             (p.lays, p.tips) = (STEP, 0.8f);
-            p.metal ??= Metal(p.thing, 90);
+            p.metal ??= Metal(p.thing, 2000);
             p.near = new List<(Object3D, V, V)>();
             foreach (var o in root.children)
             {
@@ -403,6 +404,16 @@ namespace PaidLeave.CarPaint
                 clear = false;
                 p.v += way * 9 * dt;
             }
+            // And of boxes, posts and walls: no corner of it stays in one.
+            if (world()?.level is { } level)
+                foreach (var c in SharedInterior.LevelGeometry(level).colliders)
+                {
+                    if (c.center.y + c.half.y < p.at.Y + 0.05 || c.center.y - c.half.y > p.at.Y + 0.2) continue;
+                    if (Math.Abs(p.at.X - c.center.x) > c.half.x + 1.5 || Math.Abs(p.at.Z - c.center.z) > c.half.z + 1.5) continue;
+                    if (!Within(p.at, p.turn, p.half, new V((float)c.center.x, 0, (float)c.center.z), Q.Identity, new V((float)c.half.x, (float)c.half.y, (float)c.half.z), out var way)) continue;
+                    clear = false;
+                    p.v += way * 9 * dt;
+                }
             p.at.X += p.v.X * dt;
             p.at.Z += p.v.Z * dt;
             var lowest = float.NegativeInfinity;
