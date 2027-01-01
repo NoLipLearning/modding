@@ -100,6 +100,7 @@ namespace PaidLeave.Core
     {
         public readonly GameFiles Files;
         public readonly Views Views;
+        public readonly Gore Gore;
         public readonly Play Play;
         public readonly CallDesk Desk;
         public readonly LiveSounds Sounds;
@@ -149,7 +150,7 @@ namespace PaidLeave.Core
             weight = new Mover { Make = () => new Weight(() => Play?.World) };
             Views = new Views(MenuLevel(), 8, new PeopleMaker { weight = weight.Make }, Sounds.Engine.Mouths, () => Play?.World, lent);
             chest = new ChestRig(Views.camera);
-            var gore = new Gore(Views.scene, () => Settings.GoreAmount(deps.settings.Gore), () => Views.level.root,
+            var gore = Gore = new Gore(Views.scene, () => Settings.GoreAmount(deps.settings.Gore), () => Views.level.root,
                 () => Views.camera.GetWorldPosition(new Vector3()), () => parts.Effects.Solids, parts.Effects.Flecks);
             var wires = new TaserWires(Views.scene);
             var mist = new SprayMist(Views.scene, Views.camera, parts.Effects.Mist);

@@ -21,10 +21,10 @@ namespace PaidLeave.Models
         sealed class Spec { public double roof, fb, ft, rb, rt, rw, archR; }
         static Spec Of(string type) => type switch
         {
-            "hatch" => new Spec { roof = CAR_ROOF, fb = 0.95, ft = 0.7, rb = -2.08, rt = -1.88, rw = -1.45, archR = 0.42 },
-            "patrolSuv" => new Spec { roof = Suv.SUV_ROOF, fb = 0.95, ft = 0.62, rb = -2.2, rt = -1.98, rw = -1.45, archR = 0.42 },
-            "pickup" => new Spec { roof = CAR_ROOF, fb = 0.95, ft = 0.72, rb = -1.5, rt = -1.45, rw = -1.5, archR = 0.4 },
-            _ => new Spec { roof = CAR_ROOF, fb = 0.95, ft = 0.7, rb = -1.62, rt = -1.28, rw = -1.45, archR = 0.42 },
+            "hatch" => new Spec { roof = CAR_ROOF, fb = 0.95, ft = 0.7, rb = -2.08, rt = -1.88, rw = -1.45, archR = 0.385 },
+            "patrolSuv" => new Spec { roof = Suv.SUV_ROOF, fb = 0.95, ft = 0.62, rb = -2.2, rt = -1.98, rw = -1.45, archR = 0.385 },
+            "pickup" => new Spec { roof = CAR_ROOF, fb = 0.95, ft = 0.72, rb = -1.5, rt = -1.45, rw = -1.5, archR = 0.385 },
+            _ => new Spec { roof = CAR_ROOF, fb = 0.95, ft = 0.7, rb = -1.62, rt = -1.28, rw = -1.45, archR = 0.385 },
         };
 
         const double BELT = 0.96;
@@ -217,7 +217,7 @@ namespace PaidLeave.Models
             // Wheels: tyre, rim, dark spokes and a bright cap, outer face only.
             void wheel(double s, double wz)
             {
-                var wx = s * 0.86;
+                var wx = s * 0.84;
                 k.Cyl("rubber", 0.34, 0.24, 16, wx, 0.34, wz);
                 if (!police) { Trim.WheelFace(k, type, s, wz); return; }
                 k.Cyl("rim", 0.22, 0.25, 10, wx + s * 0.005, 0.34, wz);

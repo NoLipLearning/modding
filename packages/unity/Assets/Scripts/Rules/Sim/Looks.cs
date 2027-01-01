@@ -179,7 +179,7 @@ namespace PaidLeave.Sim
         /// <summary>The chance of each hat with an outfit (the rest: a cap now and then).</summary>
         internal static readonly Table<(string, double)?> HAT_FOR = new Table<(string, double)?> {
             ["jogger"] = ("cap", 0.5),
-            ["polo"] = ("visor", 0.6),
+            ["polo"] = ("cap", 0.3),
             ["hivis"] = ("hardhat", 0.5),
             ["tank"] = ("cap", 0.35),
             ["hoodie"] = ("beanie", 0.25),
@@ -242,7 +242,7 @@ namespace PaidLeave.Sim
                     bottom = 0x24262c,
                     hair = 0x3b2618,
                     hairdo = "bun",
-                    hat = "visor",
+                    hat = "cap",
                     build = "slim",
                 },
                 new StreetEntry {
@@ -360,7 +360,7 @@ namespace PaidLeave.Sim
                     bottom = 0xc8b48a,
                     hair = 0x0f0c0a,
                     hairdo = "buzz",
-                    hat = "visor",
+                    hat = "cap",
                 },
             },
         };
