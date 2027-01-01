@@ -763,7 +763,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `bloodTrail.ts` | A6 | partly done | GroundEffects.cs |
 | `bodyActing.ts` | A6 | partly done | `People/Poses/BodyActing.cs`, whole, not switched on |
 | `bodyFit.ts` | A6 | not started |  |
-| `bodyLight.ts` | A6 | not started |  |
+| `bodyLight.ts` | A6 | partly done | `People/Bodies/BodyLight.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `bodyShape.ts` | A6 | not started |  |
 | `bodycamPass.ts` | A9 | partly done | Replay/Pictures/BodycamPass.cs. Same answers as the old code; needs Unity check |
 | `boomFx.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
@@ -787,7 +787,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `civicKit.ts` | A7 | not started |  |
 | `civilianTrim.ts` | A6 | not started |  |
 | `clods.ts` | A7 | not started |  |
-| `clothHoles.ts` | A2 | partly done | HitHost.cs finds the holes, connected. Material text remains. Needs Unity check |
+| `clothHoles.ts` | A2 | partly done | `People/Bodies/LooseCloth.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `courtKit.ts` | A7 | not started |  |
 | `crashFx.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
 | `crashKit.ts` | A7 | not started |  |
@@ -806,15 +806,15 @@ Join each directory heading and filename for the repository path. A blank note m
 | `dyeSmoke.ts` | A5 | partly done | FireHost.cs, connected. Material remains. Needs Unity check |
 | `edgeKit.ts` | A7 | not started |  |
 | `elsewhere.ts` | A7 | not started | Hold shared work |
-| `expression.ts` | A6 | not started |  |
-| `expressionStyles.ts` | A6 | not started |  |
+| `expression.ts` | A6 | partly done | `People/Faces/Expression.cs`, same numbers as the browser, not switched on. Needs Unity check |
+| `expressionStyles.ts` | A6 | partly done | `People/Faces/ExpressionStyles.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `fabricFlecks.ts` | A6 | not started |  |
-| `faceActing.ts` | A6 | partly done | FaceMotion.cs |
-| `faceBend.ts` | A6 | not started |  |
-| `faceDraw.ts` | A6 | not started |  |
-| `faceKit.ts` | A6 | not started |  |
-| `faceRig.ts` | A6 | partly done | FaceMotion.cs |
-| `faceTorn.ts` | A6 | Claude Code owns it | Pepper spray or torn flesh |
+| `faceActing.ts` | A6 | partly done | `People/Faces/FaceActing.cs`, same numbers as the browser, not switched on. Needs Unity check |
+| `faceBend.ts` | A6 | partly done | `People/Faces/FaceBend.cs`, same numbers as the browser, not switched on. Needs Unity check |
+| `faceDraw.ts` | A6 | partly done | `People/Faces/FaceDraw.cs`, same numbers as the browser, not switched on. Needs Unity check |
+| `faceKit.ts` | A6 | partly done | `People/Faces/FaceKit.cs`, same numbers as the browser, not switched on. Needs Unity check |
+| `faceRig.ts` | A6 | partly done | `People/Faces/FaceRig.cs`, same numbers as the browser, not switched on. Needs Unity check |
+| `faceTorn.ts` | A6 | partly done | `People/Faces/FaceTorn.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `fireCrewKit.ts` | A6 | not started |  |
 | `fireDepartment.ts` | A7 | not started |  |
 | `fireEngine.ts` | A7 | not started | Hold shared work |
@@ -831,21 +831,21 @@ Join each directory heading and filename for the repository path. A blank note m
 | `fpvDrone.ts` | A14 | partly done | Job 1 · Drones.cs |
 | `fpvPilot.ts` | A6 | not started |  |
 | `fuelPlace.ts` | A7 | not started |  |
-| `gaze.ts` | A6 | not started |  |
+| `gaze.ts` | A6 | partly done | `Views/Gaze.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `gestureKeys.ts` | A6 | partly done | `People/Poses/GestureKeys.cs`, whole, not switched on |
 | `gestures.ts` | A6 | partly done | `People/Poses/Gestures.cs`, whole, not switched on |
 | `gore.ts` | A6 | partly done | GroundEffects.cs |
-| `goreStyle.ts` | A6 | not started |  |
+| `goreStyle.ts` | A6 | partly done | `People/Bodies/GoreStyles.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `grips.ts` | A6 | not started |  |
 | `groundKit.ts` | A7 | not started | Hold shared work |
 | `groundLimbs.ts` | A6 | partly done | `People/Poses/GroundLimbs.cs`, whole, not switched on |
 | `handClearance.ts` | A6 | not started |  |
 | `handGrips.ts` | A6 | not started |  |
 | `handMath.ts` | A6 | not started |  |
-| `handMotion.ts` | A6 | partly done | Job 1 · Viewmodel.cs |
+| `handMotion.ts` | A6 | partly done | `Items/HandMotion.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `handPoses.ts` | A6 | not started |  |
 | `handProps.ts` | A6 | not started |  |
-| `handPunch.ts` | A6 | not started |  |
+| `handPunch.ts` | A6 | partly done | `Items/HandPunch.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `handRig.ts` | A6 | not started |  |
 | `handSculpt.ts` | A6 | not started |  |
 | `handSleeve.ts` | A6 | not started |  |
@@ -946,7 +946,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `streetBuilt.ts` | A7 | not started |  |
 | `streetKit.ts` | A7 | not started |  |
 | `streetProps.ts` | A7 | not started |  |
-| `stump.ts` | A6 | partly done | GroundEffects.cs |
+| `stump.ts` | A6 | partly done | `People/Bodies/Stumps.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `style.ts` | A7 | not started |  |
 | `suvShape.ts` | A7 | not started | Hold shared work |
 | `swarmView.ts` | A14 | partly done | Job 1 · Drones.cs |
@@ -983,13 +983,13 @@ Join each directory heading and filename for the repository path. A blank note m
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `ahead.ts` | A6 | not started |  |
+| `ahead.ts` | A6 | partly done | `People/Bodies/SculptAhead.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `anatomy.ts` | A6 | not started |  |
-| `bigHead.ts` | A6 | not started |  |
-| `body.ts` | A6 | not started |  |
+| `bigHead.ts` | A6 | partly done | `People/Bodies/BigHeads.cs`, same numbers as the browser, not switched on. Needs Unity check |
+| `body.ts` | A6 | partly done | `People/Bodies/SculptBody.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `carve.ts` | A6 | not started |  |
 | `clothDetail.ts` | A6 | not started |  |
-| `dots.ts` | A6 | not started |  |
+| `dots.ts` | A6 | partly done | `People/Bodies/Dots.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `edges.ts` | A6 | not started |  |
 | `fabric.ts` | A6 | not started |  |
 | `hatLine.ts` | A6 | not started |  |
