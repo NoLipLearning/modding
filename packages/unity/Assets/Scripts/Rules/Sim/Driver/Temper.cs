@@ -186,6 +186,14 @@ namespace PaidLeave.Sim
         /// <summary>Close enough that the officer has taken his measure.</summary>
         internal const double SEEN_M = 9;
 
+        /// <summary>Somebody fired in the last 15 seconds.</summary>
+        internal static bool ShotsLately(World world)
+        {
+            for (var i = world.events.Count - 1; i >= 0 && world.t - world.events[i].t < 15; i--)
+                if (world.events[i].type == "shot") return true;
+            return false;
+        }
+
         /// <summary>Each tick: the numbers may flip the temperament. Returns the flip (and says nothing: the caller does).</summary>
         public static Flip2 UpdateTemper(World world, bool aimed)
         {
@@ -198,6 +206,8 @@ namespace PaidLeave.Sim
             if (FpvRules.FpvFlying(world)) return null;
             var flip = Wanted(d, aimed, world.t - d.lastCmd < 12);
             if (flip == null || flip.to == T.kind) return null;
+            // Nobody settles down while shots are still ringing in their ears.
+            if (T.kind != "calm" && (flip.to == "calm" || flip.to == "drunk") && ShotsLately(world)) return null;
             var from = T.kind;
             T.kind = flip.to;
             T.flipAt = world.t;

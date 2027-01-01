@@ -531,10 +531,11 @@ namespace PaidLeave.People
 
         /// How far they are let down into the seat, and when that was last looked at.
         double sunk, sunkAt;
+        public double Sunk => sunk;
         static readonly Matrix4 inSeat = new Matrix4();
 
         /// After the pose: under the car's roof and out of the seat behind them.
-        public void FitRoof(double t, bool inCar)
+        public void FitRoof(double t, bool inCar, SeatRoom.Seat? seat = null, double ahead = 0)
         {
             var dt = t - sunkAt;
             sunkAt = t;

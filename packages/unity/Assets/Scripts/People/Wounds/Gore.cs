@@ -146,6 +146,11 @@ namespace PaidLeave.People
             ShowPellets();
         }
 
+        /// How many rounds left their mark on this body.
+        public int Hits(IPerson h) => Of(h).hits.Count;
+        /// Marks on walls and things.
+        public int Marks => impacts.Count;
+
         public void Mend(IPerson h)
         {
             var root = h.Bones[Joint.Root];

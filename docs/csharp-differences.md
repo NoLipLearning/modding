@@ -103,6 +103,14 @@ Copied as they are, though they look like faults (for Eric to decide on later):
   a row of chairs lay a metre up, on nothing. Unity's physics now has sofas in their real shape too (`SoftSeat` in `Rules/Sim/LimpCars.cs`).
 - **Harder car crashes, on since Eric said yes to them on Jan 1** (`--old-crashes` turns them off, `Rules/Sim/Smash.cs`): a struck car is shoved and spun and takes along who
   and what is in its way; metal folds, hoods, lids, light bars and ladders come off, with sparks, glass and steam. More in `docs/unity-port.md`, "Cars".
+- **Your own team** can be shot: a round leaves a wound where it lands, and a second one finds them on the ground.
+- **A driver going for a weapon** walks back and leans into the car for it instead of having it in the hand.
+- **An open car door** is solid for everybody, and arms of people in cars stay out of the door, the wheel and the dash (`People/Poses/SeatRoom.cs`).
+- **Medics and officers** never share a spot: backup kneels beside them to cuff and then steps back. Nobody calms down right after a shot.
+- **The K9** comes only when called, and **the talk list** drops what has been answered or no longer fits.
+- **Voices**: each person keeps one speed (and so one pitch) all call, whatever the mood; the bodycam's mic bends loud voices about half as hard.
+- **The share video** is only made when somebody asks for it.
+- **Wheels** fill their arches, and ordinary people wear caps instead of bare visors.
 
 ## New in the C# game
 

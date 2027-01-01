@@ -496,10 +496,16 @@ namespace PaidLeave.People
 
         /// In a car. An arm held out in front there has the wheel in its hand.
         bool driving;
-        public void FitRoof(double t, bool inCar)
+        readonly SeatRoom room = new SeatRoom();
+        bool roomy;
+        public void FitRoof(double t, bool inCar, SeatRoom.Seat? seat = null, double ahead = 0)
         {
             driving = inCar;
             poser.FitRoof(t, inCar);
+            roomy = inCar && seat != null;
+            if (!roomy) return;
+            var doing = poser.Doing;
+            room.Keep(bones, t, bones.root.position.y + poser.Sunk, ahead, seat.Value, i => OnWheel(bones.arms[i]) && (doing == null || doing[i] == null));
         }
         public void Jolt(double t, double k, double dx, double dz, double up = 1, double side = 0)
         {
@@ -554,15 +560,15 @@ namespace PaidLeave.People
                 }
             sculpt.Cover(dressed.carry.Suited);
             sculpt.Update(t);
-            var wheel = (driving && OnWheel(bones.L), driving && OnWheel(bones.R));
-            // Hands come off the wheel and go back to it, they don't click.
+            var wheel = roomy ? room.On : (driving && OnWheel(bones.L), driving && OnWheel(bones.R));
+            // Hands come off the wheel and go back to it, they don't click. (With a door beside them, `SeatRoom` lays them on it.)
             var since = t - wheelAt;
             wheelAt = t;
             for (var i = 0; i < 2; i++)
             {
                 var (on, had) = ((i == 0 ? wheel.Item1 : wheel.Item2) ? 1.0 : 0, wheelK[i]);
                 wheelK[i] = since < 0 || since > 0.5 ? on : had + Math.Max(-since / WHEEL_S, Math.Min(since / WHEEL_S, on - had));
-                if (wheelK[i] > 0 && !poser.Limp) bones.arms[i].hand.quaternion.Slerp(Grips.WHEEL_WRISTS[i], wheelK[i]);
+                if (!roomy && wheelK[i] > 0 && !poser.Limp) bones.arms[i].hand.quaternion.Slerp(Grips.WHEEL_WRISTS[i], wheelK[i]);
             }
             var carrier = poser.Bag.carrier;
             dressed.CarriedBy(carrier?.forward, carrier?.away);

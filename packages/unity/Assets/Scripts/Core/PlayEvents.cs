@@ -66,6 +66,8 @@ namespace PaidLeave.Core
         /// 'down' event) stays quiet.
         void ShotLands(World w, SimEvent e)
         {
+            // Somebody in uniform who is down already says nothing about it (`officerHit` does the rest).
+            if (Shot(e) is { kind: "civilian" } cop && cop.id.StartsWith("officer:", StringComparison.Ordinal)) Sfx?.Thud(P(cop.p));
             if (!(Shot(e) is { kind: "driver" } hit)) return;
             Sfx?.Thud(P(hit.p));
             if (Hurt(w, e).hp > 0) Reaction(w, e, "yelp", pick => Sfx.Voice(ShotVoices, P(hit.p), 0.95, 0.1, pick), false);

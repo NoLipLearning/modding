@@ -19,8 +19,9 @@ using Sim = PaidLeave.Sim;
 /// ALONE=pages        a picture of each menu page and of the horde's first wave, in the folder SHOTS names (Whole.cs)
 /// ALONE=room         co-op from the menus: this game hosts, a friend joins, drops out and comes back; a call with its review and video, a shift; leaving, a closed room and a cut line in the middle of a call
 /// ALONE=fixed        faults that were found and mended, each looked at once so that it stays away
+/// ALONE=reported     what Eric reported from playing, each fault looked at once (Reported.cs)
 /// SEED=5             another run of the same
-static class Sweep
+static partial class Sweep
 {
     public sealed class Kit
     {
@@ -29,6 +30,8 @@ static class Sweep
         public Action<bool, string> Want;
         public Action<double, Func<bool>> Turn;
         public Func<int> Faults;
+        /// How many clips were begun so far.
+        public Func<int> Films;
         /// What was asked for and is not there.
         public SortedSet<string> Missing;
         /// Errors that somebody caught without a word.
@@ -108,7 +111,8 @@ static class Sweep
         var t = 0.0;
         var at = (-1.0, "");
         var still = 0.0;
-        while (k.App.Desk.Mode == "video" && t < 400)
+        // (Long enough for the longest call, 13 minutes of it.)
+        while (k.App.Desk.Mode == "video" && t < 600)
         {
             k.Turn(1, () => k.App.Desk.Mode != "video");
             t++;
