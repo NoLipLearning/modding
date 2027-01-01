@@ -164,6 +164,8 @@ namespace PaidLeave.Replay
         }
         LensRoom room;
         Sim.Level shown;
+        /// The scene on show; null before the first video.
+        public Sim.Level OnShow => shown;
         public ILensRoom Room => room?.level == shown ? room : room = new LensRoom(shown);
 
         // ---- One picture ----
