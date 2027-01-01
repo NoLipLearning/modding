@@ -249,6 +249,15 @@ namespace PaidLeave.Views
         /// Skin and glove colours of the officer's hands.
         public void SetHandLook(HandLook look)
         {
+            own = look;
+            Paint(guarded ? GUARDED : own);
+        }
+        /// Riot gloves go over the whole hand.
+        static readonly HandLook GUARDED = new HandLook { skin = 0x1a1c24, glove = 0x1a1c24, guard = 0x39435a, whole = true };
+        HandLook own = HandSculpt.DEFAULT_HAND_LOOK;
+        bool guarded;
+        void Paint(HandLook look)
+        {
             hands.SetLook(look);
             foreach (var m in offHand) HandSculpt.PaintHand(m.geometry, look);
             jointed[0].SetLook(look);
@@ -294,6 +303,10 @@ namespace PaidLeave.Views
         {
             inside.Wear(worn);
             pepperParts.Sprayer(RiotGear.HasWand(worn));
+            var gloves = worn != null && worn.Contains("riotArms");
+            if (gloves == guarded) return;
+            guarded = gloves;
+            Paint(guarded ? GUARDED : own);
         }
 
         /// Which long gun is in the hands (weapon 4).

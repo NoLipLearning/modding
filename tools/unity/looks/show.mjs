@@ -46,6 +46,8 @@ window.draw=async(name)=>{
   if(!m.basic)mat.flatShading=m.flat;
   if(mat.map&&(m.rep[0]!==1||m.rep[1]!==1)){mat.map=mat.map.clone();mat.map.repeat.set(...m.rep)}
   if(m.color)mat.color.setRGB(...m.color);if(m.glow&&mat.emissive){mat.emissive.setRGB(...m.glow);mat.emissiveIntensity=m.lit}
+  // Glow tinted by the painted corners (self in Paints.cs), without it a dark glove comes out white.
+  if(m.c&&m.self?.[0]&&mat.emissive)mat.onBeforeCompile=(h)=>{h.fragmentShader=h.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=vColor.rgb;')};
   const q=new THREE.Mesh(g,mat);q.castShadow=m.shadow;q.receiveShadow=!m.clear;q.renderOrder=m.order;q.frustumCulled=false;scene.add(q)}
  r.render(scene,cam);return true};
 window.ready=true</script>`;
