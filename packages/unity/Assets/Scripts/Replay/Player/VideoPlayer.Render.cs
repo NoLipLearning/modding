@@ -265,8 +265,9 @@ namespace PaidLeave.Replay
             if (flight != null) cutaway.Clear(eye, new[] { flight.tip, flight.end });
             else if (ReplayLens.Place != null || orbitT < cutAt || orbitT - cutAt >= Cutaway.Every)
             {
+                var fresh = cutAt < 0 || orbitT < cutAt;
                 cutAt = orbitT;
-                cutaway.Clear(eye, focus);
+                cutaway.Circle(eye, focus, fresh);
             }
             else cutaway.Again();
         }
