@@ -45,6 +45,7 @@ static class Quiet
         public void Picture(int id, int w, int h, double[] orders, IReadOnlyList<string> words, PictureLook how) { }
         public void Dots(int id, byte[] data) { }
         public void Image(int id, byte[] data) { }
+        public void Let(Left what, int id) { }
         public void Fur(int id, IReadOnlyDictionary<string, double[]> coat, float[] table, int wide, int high) { }
         public void Sky(IReadOnlyDictionary<string, object> numbers) { }
         public void Sky(Color plain) { }

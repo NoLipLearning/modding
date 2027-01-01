@@ -30,7 +30,7 @@ namespace PaidLeave.Replay
 
         // ---- The footage ----
 
-        sealed class Kept { public int Film, Run; public Sim.Recording Of; public JObject Review; public Recording Read; }
+        sealed class Kept { public int Film, Run; public Sim.Recording Of; public JObject Review; public Recording Read; public Task<Recording> Work; }
         readonly List<Kept> kept = new List<Kept>();
         int films, run;
 
@@ -38,11 +38,29 @@ namespace PaidLeave.Replay
         /// give it back here; the footage itself is far too long to go through a text.
         public Words Keep(Sim.Recording r, Sim.Review review)
         {
-            var k = kept.Find(x => x.Of == r);
-            if (k == null) kept.Add(k = new Kept { Of = r, Film = ++films });
-            k.Run = run;
+            var k = Had(r);
             k.Review = JObject.Parse(Sim.Json.Write(review));
             return Words.Object(("film", k.Film), ("incidentId", r.incidentId), ("seed", r.seed), ("duration", r.duration));
+        }
+        /// Gets a finished call's footage ready for the video beside the game, so that nothing waits for it at the end of the shift.
+        public void Ahead(Sim.Recording r)
+        {
+            Had(r);
+            // In a shift without an end the rules throw the oldest away too.
+            var unheard = kept.FindAll(k => k.Review == null);
+            if (unheard.Count > 8) kept.Remove(unheard[0]);
+        }
+        Kept Had(Sim.Recording r)
+        {
+            var k = kept.Find(x => x.Of == r);
+            if (k == null)
+            {
+                // Lists of its own: whoever made the recording may still be writing in his.
+                var own = new Sim.Recording(r) { frames = new List<Sim.TypesFrame>(r.frames), events = new List<Sim.SimEvent>(r.events) };
+                kept.Add(k = new Kept { Of = r, Film = ++films, Work = Task.Run(() => VideoRules.Copy(own)) });
+            }
+            k.Run = run;
+            return k;
         }
         /// Another call or shift begins. The footage of the last two stays: a clip or a rating of them may still be on its way.
         public void Forget()
@@ -62,7 +80,14 @@ namespace PaidLeave.Replay
             if (rec["film"] is { IsNumber: true } n)
             {
                 var k = kept.Find(x => x.Film == (int)n.Number) ?? throw new InvalidOperationException("The footage of this call is gone.");
-                return (k.Read ??= rules.Take(k.Of), k.Review);
+                if (k.Read == null)
+                {
+                    Recording copy;
+                    try { copy = k.Work.GetAwaiter().GetResult(); }
+                    catch (Exception) { copy = VideoRules.Copy(k.Of); }
+                    (k.Read, k.Work) = (rules.Take(k.Of, copy), null);
+                }
+                return (k.Read, k.Review);
             }
             return (Json.Read<Recording>(rec.ToString()), JObject.Parse(review.ToString()));
         }

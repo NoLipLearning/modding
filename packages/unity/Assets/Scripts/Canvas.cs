@@ -8,7 +8,7 @@ namespace PaidLeave
     /// Pictures that today's game paints on a web canvas (faces, badges, signs), painted here from the same orders,
     /// beside the game so that no picture has to wait. See bridge/page.ts for what an order looks like.
     /// The painting itself is in Hud/Painter.cs; this is what Unity needs around it.
-    public sealed class Sheet
+    public sealed class Sheet : IDisposable
     {
         /// Read by the painters while the game goes on: more words means a new list, never a longer one.
         public static volatile string[] Words = Array.Empty<string>();
@@ -21,14 +21,27 @@ namespace PaidLeave
         readonly bool flip;
         readonly List<double[]> waiting = new();
         readonly Painter painter = new();
+        readonly int id;
         Task<byte[]> busy;
 
         public Sheet(int id, int w, int h, bool srgb, bool flip)
         {
-            this.flip = flip;
+            (this.id, this.flip) = (id, flip);
             picture = new Texture2D(w, h, TextureFormat.RGBA32, true, !srgb) { anisoLevel = 4, wrapMode = TextureWrapMode.Clamp };
             Painter.Other = n => all.TryGetValue(n, out var p) ? p : null;
             if (id > 0) all[id] = painter;
+        }
+
+        static readonly int Putting = Three.Page.Order("putImageData");
+
+        /// Its picture goes, and what it was painted on once the painter has put his brush down.
+        public void Dispose()
+        {
+            UnityEngine.Object.Destroy(picture);
+            if (id > 0) all.TryRemove(id, out _);
+            waiting.Clear();
+            if (busy is { IsCompleted: false }) busy.ContinueWith(_ => painter.Dispose());
+            else painter.Dispose();
         }
 
         /// The letters for every font nobody brought along (signs, badges).
@@ -57,7 +70,14 @@ namespace PaidLeave
             var todo = waiting.ToArray();
             waiting.Clear();
             var words = book ?? Words;
-            busy = Task.Run(() => { foreach (var o in todo) painter.Run(o, words); return Read(); });
+            var ours = book != null;
+            busy = Task.Run(() =>
+            {
+                foreach (var o in todo) painter.Run(o, words);
+                // Dots handed over from C# are for one sheet, once.
+                if (ours) foreach (var o in todo) for (var i = 0; i < o.Length; i += 2 + (int)o[i + 1]) if ((int)o[i] == Putting) Images.TryRemove((int)o[i + 2], out _);
+                return Read();
+            });
             return !now || Turn(true);
         }
 

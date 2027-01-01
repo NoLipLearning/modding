@@ -160,7 +160,7 @@ namespace PaidLeave.Core
             deps.sculptAhead = looks => Views.SculptAhead(looks);
             Play = new Play(deps);
 
-            Desk = new CallDesk(Play, Views, Files, this, () => Menus, (r, v) => Video.Videos.Keep(r, v), () => Video.Videos.Forget());
+            Desk = new CallDesk(Play, Views, Files, this, () => Menus, (r, v) => Video.Videos.Keep(r, v), () => Video.Videos.Forget()) { Ahead = r => Video.Videos.Ahead(r) };
             Video = new VideoKit(new VideoNeeds
             {
                 Views = Views, Gore = gore, Chest = chest, Wires = wires, Mist = mist, Book = Files.Book, Screen = parts.Screen,
@@ -282,6 +282,8 @@ namespace PaidLeave.Core
             chest.Set(0, 0, 0, 0, 0, false);
             chest.CamOff(0, 0, 0);
             var probing = deps.settings.Quality == "auto" && !probe.Done;
+            // Not while the speed is measured: it takes up a part of the computer.
+            if (!probing) Views.MeetTheTown();
             // A film covers all of this; only the speed check still needs it drawn.
             if (Menus.FilmCovers && !probing) return;
             // The last call's people (or nobody's suspect, arms out, waiting for a first one) aren't extras here.

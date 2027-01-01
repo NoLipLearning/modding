@@ -39,8 +39,9 @@ sealed class Tell
     string Floats(float[] l) { foreach (var f in l) floats.Write(f); at += l.Length; return $"{at - l.Length},{l.Length}"; }
     string Floats(int[] l) { foreach (var f in l) floats.Write((float)f); at += l.Length; return $"{at - l.Length},{l.Length}"; }
 
-    static string Told(List<double> o)
+    static string Told(Page page)
     {
+        var o = page.orders;
         var to = new List<string>();
         for (var i = 0; i < o.Count;)
         {
@@ -48,7 +49,7 @@ sealed class Tell
             var n = (int)o[i + 1];
             var a = o.GetRange(i + 2, n).Select(S).ToArray();
             string W(int k) => S(Page.Words[(int)o[i + 2 + k]]);
-            if (name == "putImageData") a[0] = Sum(Page.Images[(int)o[i + 2]]).ToString();
+            if (name == "putImageData") a[0] = Sum(page.images[(int)o[i + 2]]).ToString();
             else if (name == "drawImage") a[0] = "0";
             else if (Wordy.Contains(name) && n > 0)
             {
@@ -75,7 +76,7 @@ sealed class Tell
             {
                 pics[t.source] = i = P.Count;
                 var s = t.source;
-                P.Add($"{{\"w\":{S(s.canvas?.width ?? s.width)},\"h\":{S(s.canvas?.height ?? s.height)},\"orders\":{(s.canvas == null ? "null" : Told(s.canvas.orders))},\"data\":{(s.data == null ? "null" : Sum(s.data).ToString())}}}");
+                P.Add($"{{\"w\":{S(s.canvas?.width ?? s.width)},\"h\":{S(s.canvas?.height ?? s.height)},\"orders\":{(s.canvas == null ? "null" : Told(s.canvas))},\"data\":{(s.data == null ? "null" : Sum(s.data).ToString())}}}");
             }
             if (t.matrixAutoUpdate) t.UpdateMatrix();
             var e = t.matrix.elements;

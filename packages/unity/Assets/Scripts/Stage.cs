@@ -681,7 +681,8 @@ namespace PaidLeave
             lips?.Dispose();
             if (town) UnityEngine.Object.Destroy(town.gameObject);
             foreach (var f in forms.Values) UnityEngine.Object.Destroy(f.mesh);
-            foreach (var l in looks.Values) { UnityEngine.Object.Destroy(l.mat); if (l.table) UnityEngine.Object.Destroy(l.table); }
+            foreach (var l in looks.Values) Drop(l);
+            foreach (var s in sheets.Values) s.Dispose();
         }
     }
 

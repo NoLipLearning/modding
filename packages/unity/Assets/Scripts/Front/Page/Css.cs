@@ -579,7 +579,9 @@ namespace PaidLeave.Front
                     v = Long(bits[1], Fill(bits[2], s)).FirstOrDefault(x => x.name == Look.Name(n)).value ?? "";
                 }
                 else v = Fill(v, s);
-                if (v == "inherit") v = up?[n] ?? (First.TryGetValue(Look.Name(n), out var f) ? f : "");
+                if (v == "inherit") v = up?[n] ?? (First.TryGetValue(Look.Name(n), out var g) ? g : "");
+                // Back to what it is when nobody says anything.
+                else if (v == "initial") v = First.TryGetValue(Look.Name(n), out var f) ? f : null;
                 s[n] = v;
             }
             // Sizes given in letters go by the letters of what it is in.

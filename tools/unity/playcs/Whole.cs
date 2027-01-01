@@ -204,6 +204,75 @@ static partial class Program
             Want(faults == 0, $"{faults} faults in all");
             return faults;
         }
+        // ALONE=memory: calls one after the other, twice round. What Unity is given to keep must not grow with them.
+        if (Environment.GetEnvironmentVariable("ALONE") == "memory")
+        {
+            var kept = new Counted();
+            answers["screen.Render"] = a => { kept.Draw((PaidLeave.Three.Scene)a[0], (PaidLeave.Three.PerspectiveCamera)a[1]); effects.Drawn(); return null; };
+            answers["screen.Draw"] = a => { kept.Draw(((IViews)a[0]).scene, ((IViews)a[0]).camera); effects.Drawn(); return null; };
+            var first = 0L;
+            for (var round = 0; round < 3; round++)
+            {
+                foreach (var call in new[] { "birch-produce", "bar-fight", "bank-heist" })
+                {
+                    app.Alone(call, 12);
+                    Turn(4);
+                    GC.Collect(); GC.WaitForPendingFinalizers();
+                    Turn(4);
+                    Console.WriteLine($"     {call}: {kept}; worst picture {worst:0} ms");
+                    worst = 0;
+                }
+                if (round == 0) first = kept.bytes;
+            }
+            Want(kept.let > 0 && kept.missing == 0, $"{kept.let} things let go of, {kept.missing} of them still wanted");
+            Want(kept.bytes < first * 1.15, $"after nine calls Unity keeps {kept.bytes / 1e6:0} MB, after three it was {first / 1e6:0}");
+            Want(faults == 0, $"{faults} faults in all");
+            return faults;
+        }
+        // ALONE=stops: a shift to its end, and every picture that holds the game up.
+        if (Environment.GetEnvironmentVariable("ALONE") == "stops")
+        {
+            var kept = new Counted();
+            var draw = new Stopwatch();
+            void Shown(PaidLeave.Three.Scene scene, PaidLeave.Three.PerspectiveCamera eye) { draw.Start(); kept.Draw(scene, eye); draw.Stop(); effects.Drawn(); }
+            answers["screen.Render"] = a => { Shown((PaidLeave.Three.Scene)a[0], (PaidLeave.Three.PerspectiveCamera)a[1]); return null; };
+            answers["screen.Draw"] = a => { Shown(((IViews)a[0]).scene, ((IViews)a[0]).camera); return null; };
+            var chaos = Sim.Chaos.ChaosBot(7);
+            // Somebody looks at the title screen for a few seconds, as anybody does.
+            for (var wait = Stopwatch.StartNew(); wait.Elapsed.TotalSeconds < 8;) { Turn(1 / 60.0); System.Threading.Thread.Sleep(8); }
+            var start = Stopwatch.StartNew();
+            app.Desk.StartShift(Json.Object(("seed", 4), ("driverMode", "random"), ("twists", "random"), ("ragdoll", "floppy"), ("length", 600), ("early", true)));
+            Console.WriteLine($"     starting: {start.Elapsed.TotalMilliseconds:0} ms");
+            app.Desk.Mode = "play";
+            app.Play.Input.Resume();
+            (string, double) At() => (app.Desk.Mode, app.Play.Shift?.t ?? 0);
+            void Look(int pictures)
+            {
+                for (var i = 0; i < pictures; i++)
+                {
+                    (worst, n2) = (0, 0);
+                    draw.Reset();
+                    var gcs = GC.CollectionCount(2);
+                    Turn(1 / 30.0);
+                    if (worst > 60) Console.WriteLine($"     {At()} picture {i}: {worst:0} ms, {draw.Elapsed.TotalMilliseconds:0} of it handing over, {GC.CollectionCount(2) - gcs} big tidyings; {app.Play.World?.incident.id} {app.Play.Shift?.call?.incident.id}");
+                }
+            }
+            Look(60 * 30);
+            app.Play.Autopilot = (shift, w) =>
+            {
+                var to = shift != null && shift.call == null ? shift.calls.Find(c => c.state == "enRoute") : null;
+                if (to == null) return chaos(w, 0);
+                (w.officer.seated, w.officer.pos) = (null, new Sim.Vec3(to.at));
+                return Sim.WorldRules.EmptyInput(w);
+            };
+            Console.WriteLine("     fast forward");
+            for (var i = 0; i < 2400 && app.Desk.Mode == "play"; i++) { app.Play.Advance(1); Look(3); }
+            Console.WriteLine("     its best moments");
+            Look(300);
+            app.Video.Videos.Exit();
+            Look(60);
+            return faults;
+        }
         // ALONE=horde: only that.
         if (Environment.GetEnvironmentVariable("ALONE") == "horde")
         {

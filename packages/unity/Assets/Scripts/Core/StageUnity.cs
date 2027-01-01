@@ -87,6 +87,14 @@ namespace PaidLeave
         }
         void ISceneHost.Dots(int id, byte[] data) { var t = sheets[id].picture; t.SetPixelData(data, 0); t.Apply(true); }
         void ISceneHost.Image(int id, byte[] data) => Sheet.Images[id] = data;
+        /// Unity never throws these away by itself.
+        void ISceneHost.Let(Left what, int id)
+        {
+            if (what == Left.Shape) { if (forms.Remove(id, out var f)) UnityEngine.Object.Destroy(f.mesh); }
+            else if (what == Left.Paint) { if (looks.Remove(id, out var l)) Drop(l); }
+            else if (sheets.Remove(id, out var s)) s.Dispose();
+        }
+        static void Drop(Look l) { UnityEngine.Object.Destroy(l.mat); if (l.table) UnityEngine.Object.Destroy(l.table); }
         void ISceneHost.Fur(int id, IReadOnlyDictionary<string, double[]> coat, float[] table, int wide, int high) => Coat(id, coat, table, wide, high);
 
         void ISceneHost.Sky(IReadOnlyDictionary<string, object> numbers)

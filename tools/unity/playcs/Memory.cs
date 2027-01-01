@@ -1,0 +1,92 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using PaidLeave.Core;
+using PaidLeave.Three;
+
+/// Stands where Unity does (Stage.cs) and counts what it would have to keep. Anything drawn, or left standing, that was let go of is a fault.
+sealed class Counted : ISceneHost
+{
+    public readonly HashSet<int> shapes = new(), paints = new(), pictures = new();
+    readonly Dictionary<int, PaintLook> looks = new();
+    readonly Dictionary<int, (int shape, int paint)> standing = new();
+    readonly SceneList list;
+    public long bytes;
+    readonly Dictionary<int, long> size = new();
+    public int missing, let;
+    public Counted() { list = new SceneList(this) { leads = true }; }
+
+    void Is(int id, long n) { if (size.TryGetValue(id, out var was)) bytes -= was; bytes += size[id] = n; }
+    public void Shape(int id, int kind, float[] at, float[] n, float[] uv, float[] c, int cSize, int[] index, float[] bone, float[] weight, float[] rest)
+    {
+        shapes.Add(id);
+        // What Unity keeps: place, upright, colour, picture place, and what is there of the rest.
+        Is(id, at.Length / 3 * (12 + 12 + 16 + (uv != null ? 8 : 0) + (bone != null ? 32 : 0) + (rest != null ? 12 : 0)) + (index?.Length ?? at.Length / 3) * 4);
+    }
+    public void Dress(int id, float[] edge, float[] cloth, float[] paint, float[] mask) { }
+    public void Parts(int id, (int start, int count)[] parts) { }
+    public void Paint(int id, PaintLook p) { paints.Add(id); looks[id] = p; }
+    public void Picture(int id, int w, int h, double[] orders, IReadOnlyList<string> words, PictureLook how) { pictures.Add(id); Is(id, w * h * 4L * 4 / 3); }
+    public void Dots(int id, byte[] data) { }
+    public void Image(int id, byte[] data) { }
+    public void Fur(int id, IReadOnlyDictionary<string, double[]> coat, float[] table, int wide, int high) { }
+    public void Sky(IReadOnlyDictionary<string, object> numbers) { }
+    public void Sky(Color plain) { }
+    public void Let(Left what, int id)
+    {
+        let++;
+        if (size.Remove(id, out var n)) bytes -= n;
+        if (!(what == Left.Shape ? shapes : what == Left.Paint ? paints : pictures).Remove(id)) missing++;
+        if (what == Left.Paint) looks.Remove(id);
+    }
+
+    public void Draw(Scene scene, PerspectiveCamera eye)
+    {
+        if (list.roots.Count != 1 || list.roots[0] != scene) { list.roots.Clear(); list.roots.Add(scene); }
+        (list.fog, list.background) = (scene.fog, scene.background as Color);
+        if (eye.parent == null) eye.UpdateMatrixWorld();
+        list.Collect(eye);
+        Read(list.numbers);
+        foreach (var (shape, paint) in standing.Values) Has(shape, paint);
+    }
+    void Has(int shape, int paint)
+    {
+        if (!shapes.Contains(shape) || !looks.TryGetValue(paint, out var p)) { missing++; return; }
+        foreach (var m in new[] { p.map, p.shines, p.cloth }) if (m != 0 && !pictures.Contains(m)) missing++;
+    }
+    /// Goes through the list as Stage.cs does.
+    void Read(float[] n)
+    {
+        for (var i = 0; ;)
+        {
+            var what = (int)n[i++];
+            if (what == 0) return;
+            if (what == 13) { standing.Remove((int)n[i++]); continue; }
+            var keep = 0;
+            if (what == 12) { keep = (int)n[i]; i += 2; what = 1; }
+            switch (what)
+            {
+                case 2: i += 8; break;
+                case 3: i += 6; break;
+                case 4: i += 15; break;
+                case 5: i += 8; break;
+                case 6: i += 4; break;
+                case 7: case 10: i++; break;
+                case 11: Has((int)n[i], (int)n[i + 1]); i += 4 + (int)n[i + 3]; break;
+                case 1:
+                    Has((int)n[i], (int)n[i + 1]);
+                    if (keep != 0) standing[keep] = ((int)n[i], (int)n[i + 1]);
+                    var flags = (int)n[i + 4];
+                    i += 18;
+                    if ((flags & 2) != 0) i += 36;
+                    if ((flags & 4) != 0) i += 1 + 12 * (int)n[i];
+                    if ((flags & 8) != 0) i += 5 + 4 * (int)n[i];
+                    if ((flags & 64) != 0) i += 8 + 5 * (int)n[i];
+                    if ((flags & 16) != 0) i += 1 + ((flags & 32) != 0 ? 15 : 12) * (int)n[i];
+                    break;
+                default: throw new Exception("the list goes wrong at " + what);
+            }
+        }
+    }
+    public override string ToString() => $"{shapes.Count} shapes, {paints.Count} paints, {pictures.Count} pictures, {bytes / 1e6:0} MB; the game itself {GC.GetTotalMemory(true) / 1e6:0} MB";
+}

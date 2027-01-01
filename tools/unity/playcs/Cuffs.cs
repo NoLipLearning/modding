@@ -1,4 +1,5 @@
-// Is anybody's body ever in the officer's lens while he is cuffed, and in the seconds after?
+// Is anybody's body ever in the officer's lens while he is cuffed and just after, and do the cuffs stay on and his wrists together?
+// TELL=1: how far apart his wrists are (cm), picture by picture.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -75,7 +76,8 @@ static partial class Program
                 d.t = way == "tased" ? 1.1 : 0;
                 d.ragdoll = null;
             }
-            double near = 9, when = 0, inside = 0, jump = 0;
+            double near = 9, when = 0, inside = 0, jump = 0, apart = 0;
+            var bare = 0;
             Vector3 last = null, step = null;
             for (var n = 0; n < 60 * 9; n++)
             {
@@ -94,18 +96,30 @@ static partial class Program
                 views.scene.UpdateMatrixWorld();
                 var lens = views.camera.GetWorldPosition(new Vector3());
                 var s = Skin(views.driver.Bones, lens);
+                // From the click on: both bracelets in every picture, and the wrists together until he is down.
+                if (d.state == "cuffed")
+                {
+                    object Inside(object of, string name) => of.GetType().GetField(name, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(of);
+                    var rings = (Mesh[])Inside(Inside(views.driver.Dressed, "cuffs"), "rings");
+                    if (rings[0]?.visible != true || rings[1]?.visible != true) bare++;
+                    var h = views.driver.Bones;
+                    var gap = h.L.hand.GetWorldPosition(new Vector3()).DistanceTo(h.R.hand.GetWorldPosition(new Vector3()));
+                    apart = Math.Max(apart, gap);
+                    if (Environment.GetEnvironmentVariable("TELL") != null) Console.Write($"{gap * 100:0} ");
+                }
                 // How much the lens changes its speed from one picture to the next: a jerk.
                 var now = last == null ? null : lens.Clone().Sub(last);
                 if (now != null && step != null) jump = Math.Max(jump, now.DistanceTo(step));
                 (last, step) = (lens, now);
                 if (d.state == "cuffed" && since < 0) since = w.t;
-                if (s < near) (near, when) = (s, since < 0 ? -1 : w.t - since);
+                if ((since < 0 || w.t - since < 1.1) && s < near) (near, when) = (s, since < 0 ? -1 : w.t - since);
                 if (s < 0.2) inside += 1 / 60.0;
-                if (since >= 0 && w.t - since > 1.1) break;
+                if (since >= 0 && w.t - since > 3.5) break;
             }
             play.Stop();
-            if (near < 0.2) bad++;
-            Console.WriteLine($"{(near < 0.2 ? "BAD " : "ok  ")}{way,-11}turned {front:0.0}, {far:0.00} m: nearest {near:0.00} m {(when < 0 ? "before they close" : $"{when:0.00} s after")}, too near for {inside:0.00} s, lens jerks {jump * 100:0.0} cm, he is {d.state}, his head {V8.Cos(V8.Atan2(him.pos.x - d.pos.x, him.pos.z - d.pos.z) - d.yaw) * (d.state == "cuffed" && d.onFeet != true ? 1 : 0):0.0} towards the officer{(since < 0 ? " (never cuffed)" : "")}");
+            var wrong = near < 0.2 || bare > 0 || apart > 0.32;
+            if (wrong) bad++;
+            Console.WriteLine($"{(wrong ? "BAD " : "ok  ")}{way,-11}turned {front:0.0}, {far:0.00} m: nearest {near:0.00} m {(when < 0 ? "before they close" : $"{when:0.00} s after")}, too near for {inside:0.00} s, lens jerks {jump * 100:0.0} cm, {bare} pictures without the cuffs, wrists at most {apart * 100:0} cm apart, he is {d.state}, his head {V8.Cos(V8.Atan2(him.pos.x - d.pos.x, him.pos.z - d.pos.z) - d.yaw) * (d.state == "cuffed" && d.onFeet != true ? 1 : 0):0.0} towards the officer{(since < 0 ? " (never cuffed)" : "")}");
         }
         Console.WriteLine($"{bad} bad");
         return bad;

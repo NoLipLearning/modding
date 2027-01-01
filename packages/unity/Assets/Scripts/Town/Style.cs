@@ -168,7 +168,7 @@ namespace PaidLeave.Town
             }
             return m;
         }
-        internal static readonly JsMap<Material, Material> converted = new JsMap<Material, Material>();
+        internal static readonly Beside<Material, Material> converted = new Beside<Material, Material>();
         /// Swaps every standard material under `root` (a loaded model) for its toon equivalent, in place.
         public static void ToonifyTree(Object3D root)
         {

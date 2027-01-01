@@ -24,9 +24,12 @@ namespace PaidLeave.Three
         static int made;
         public readonly int id = ++made;
         public List<double> orders = new List<double>();
-        /// The words the orders speak of by number, shared by every sheet, and the pictures made dot by dot.
+        /// The words the orders speak of by number, shared by every sheet.
         public static readonly List<string> Words = new List<string>();
-        public static readonly List<byte[]> Images = new List<byte[]>();
+        static int dotted;
+        /// Made dot by dot for this sheet, by number, until they are handed over.
+        public readonly Dictionary<int, byte[]> images = new Dictionary<int, byte[]>();
+        internal int Image(byte[] dots) { images[dotted] = dots; return dotted++; }
         static readonly Dictionary<string, int> known = new Dictionary<string, int>();
         internal static int Word(string s)
         {
@@ -167,7 +170,7 @@ namespace PaidLeave.Three
         public void FillText(string s, double x, double y, double w = 0) => canvas.Put("fillText", Page.Word(s), x, y, w);
         public void StrokeText(string s, double x, double y, double w = 0) => canvas.Put("strokeText", Page.Word(s), x, y, w);
         public ImageData CreateImageData(double w, double h) => new ImageData { width = (int)w, height = (int)h, data = new byte[(int)w * (int)h * 4] };
-        public void PutImageData(ImageData i, double x, double y) { Page.Images.Add(i.data); canvas.Put("putImageData", Page.Images.Count - 1, i.width, i.height, x, y); }
+        public void PutImageData(ImageData i, double x, double y) { canvas.Put("putImageData", canvas.Image(i.data), i.width, i.height, x, y); }
         public void DrawImage(Page from, params double[] a) => canvas.Put("drawImage", a.Prepend(from.id).ToArray());
         /// A number as a browser's list of dots keeps it: rounded (halves to the even one) and held between 0 and 255.
         public static byte Dot(double v) => (byte)Math.Max(0, Math.Min(255, Math.Round(v, MidpointRounding.ToEven)));

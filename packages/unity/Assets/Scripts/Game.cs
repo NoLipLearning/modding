@@ -109,7 +109,8 @@ namespace PaidLeave
             // A film starts from an empty save, and leaves the player's own alone.
             // So does somebody who walks through the menus alone; that one has played before.
             var walking = alone ? null : Arg("--menu-walk");
-            store = new StoreUnity(js, alone ? Path.Combine(Application.temporaryCachePath, "film " + Guid.NewGuid()) : walking != null ? MenuWalkUnity.Saves() : null);
+            string saves = null;
+            store = new StoreUnity(js, alone ? Path.Combine(Application.temporaryCachePath, "film " + Guid.NewGuid()) : walking != null ? saves = Arg("--walk-again") ?? MenuWalkUnity.Saves() : null);
             net = new NetUnity(js, alone);
             // Off until Eric has seen it: the menus in C#. Never in a film or a speed test; the old switch always wins.
             var native = args.Contains("--native-menus") && !args.Contains("--old-menus") && !alone;
@@ -180,7 +181,7 @@ namespace PaidLeave
                 ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("audio", nativeSound);
             }
             // Nobody listens to a check, and it may run at night.
-            if (alone) AudioListener.volume = 0;
+            if (alone || walking != null) AudioListener.volume = 0;
             var tapes = Eye.Tapes = new Tapes(sound.Mixer, Path.Combine(Application.temporaryCachePath, "films"));
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("tapes", tapes);
             // --old-reports: bug reports, their film and the numbers as the browser's own code has them, to compare.
@@ -195,7 +196,7 @@ namespace PaidLeave
             doors?.Open(Application.Quit);
             if (walking != null)
             {
-                walk = new MenuWalkUnity(js, native, walking);
+                walk = new MenuWalkUnity(js, native, walking, saves, Arg("--walk-career"));
                 StartCoroutine(walk.Go());
             }
             Debug.Log($"READY in {from.Elapsed.TotalSeconds:0.0} s");
@@ -496,6 +497,8 @@ namespace PaidLeave
             friends?.Dispose();
             net?.Dispose();
             store?.Dispose();
+            // Only now the save is on the disk and free for the next one.
+            walk?.StartAgain();
             stage?.Dispose();
             js?.Dispose();
         }

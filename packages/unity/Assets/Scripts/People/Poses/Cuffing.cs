@@ -88,6 +88,7 @@ namespace PaidLeave.People
 
         static Driver Suspect(World w, int id) => id == 0 ? w.driver : id <= w.extras.Count ? w.extras[id - 1] : null;
         static Vec3 Spot(World w, int id) => id < Holds.WALKER_ID ? Suspect(w, id)?.pos : id - Holds.WALKER_ID < w.walkers.Count ? w.walkers[id - Holds.WALKER_ID].pos : null;
+        static bool InCuffs(World w, int id) => id < Holds.WALKER_ID ? Suspect(w, id)?.state == "cuffed" : StreetStop.InCuffs(w.walkers[id - Holds.WALKER_ID]);
         static double Far(Vec3 a, Vec3 b) => V8.Hypot(a.x - b.x, a.z - b.z);
 
         /// The officer who has hold of `id`: the rules take whoever is nearest to him.
@@ -172,7 +173,8 @@ namespace PaidLeave.People
             if (all.TryGetValue(id, out var g))
             {
                 if (!close.TryGetValue(g.oi, out var c)) close[g.oi] = c = new Close { last = f.t };
-                (c.body, c.t) = (who.Bones, f.t);
+                c.body = who.Bones;
+                if (!g.over) c.t = f.t;
                 c.way.Copy(g.way);
             }
             if (free && (cuffed || all.ContainsKey(id))) Apart(who.Bones);
@@ -261,7 +263,9 @@ namespace PaidLeave.People
             var drop = V8.Atan2(g.look.y - g.lens.y, BACK);
             _in[0] = (float)Fight(w, id, g.prog);
             _in[1] = free ? 1 : 0;
-            _in[2] = cuffed ? 1 : 0;
+            // The picture runs a little behind the rules: for one or two of them they are on and it does not know yet. That is not torn loose.
+            var done = cuffed || g.over && InCuffs(w, id);
+            _in[2] = done ? 1 : 0;
             (_in[3], _in[4], _in[5]) = ((float)UPPER, (float)FORE, (float)((UPPER + FORE) * 1.2));
             // Crossed, Grip sees him in a mirror: the arm it calls the left one is his right.
             var flip = g.crossed ? -1 : 1;
@@ -317,7 +321,8 @@ namespace PaidLeave.People
             if (!cuffed && who is IPerson person)
             {
                 bool l = o[23] != 0, r = o[24] != 0;
-                if (l || r) person.Dressed.SetCuffs(true, (g.crossed ? 'R' : 'L', r));
+                if (done) person.Dressed.SetCuffs(true);
+                else if (l || r) person.Dressed.SetCuffs(true, (g.crossed ? 'R' : 'L', r));
                 else person.Dressed.SetCuffs(false);
             }
             return free;

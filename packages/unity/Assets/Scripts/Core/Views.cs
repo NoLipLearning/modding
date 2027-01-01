@@ -1174,6 +1174,27 @@ namespace PaidLeave.Core
             gurney.set(g.deck, g.load == true, g.load == true && !drip);
         }
 
+        /// Everybody a shift puts in the street, and how many of them have been asked for.
+        List<Look> town;
+        int met;
+        bool metLow;
+        /// Has the people of a shift's street sculpted beside the title screen, so that its first picture needn't wait for all of them at once. One after
+        /// another, so that the people of a call that is picked meanwhile don't wait long. Once a picture.
+        public void MeetTheTown()
+        {
+            if (town == null)
+            {
+                town = new List<Look>();
+                foreach (var (_, r) in Residents.RESIDENTS) town.Add(Dressed(r.look));
+                for (var i = 0; i < RoadworkRules.WORKERS.Count; i++) town.Add(Dressed(Looks.WorkLook(i)));
+                for (var i = 0; i < 16; i++) town.Add(Dressed(Looks.StreetLook(i)));
+                for (var i = 0; i < 14; i++) town.Add(MotoristLook(i));
+            }
+            if (metLow != BodyShapes.Low) (metLow, met) = (!metLow, 0);
+            if (PaidLeave.People.SculptAhead.Busy) PaidLeave.People.SculptAhead.Deliver();
+            else if (met < town.Count) people.SculptAhead(new[] { town[met++] });
+        }
+
         static object WhoIs(FrameWalkers w) => w.who ?? (object)w.job;
 
         void PlaceWalkers(TypesFrame f)
@@ -1227,6 +1248,15 @@ namespace PaidLeave.Core
             }
         }
 
+        /// Only the top half shows: an outfit and maybe a hat or glasses, no new colours.
+        static Look MotoristLook(int n)
+        {
+            var worn = Dressed(Looks.RollLook(n * 104729.0 + 7, "motorist"));
+            var l = WALKER_LOOKS[(n + 2) % WALKER_LOOKS.Length].Copy();
+            (l.outfit, l.outfitName, l.build, l.hat, l.glasses, l.woman) = (worn.outfit, worn.outfitName, worn.build, worn.hat, worn.glasses, n % 2 != 0);
+            return l;
+        }
+
         /// Somebody behind the wheel of each traffic car, in the same spot as the suspect in the stopped one.
         void PlaceMotorists(TypesFrame f)
         {
@@ -1239,12 +1269,7 @@ namespace PaidLeave.Core
             }
             while (motorists.Count < driven.Count)
             {
-                // Only the top half shows: an outfit and maybe a hat or glasses, no new colours.
-                var n = motorists.Count;
-                var worn = Dressed(Looks.RollLook(n * 104729.0 + 7, "motorist"));
-                var l = WALKER_LOOKS[(n + 2) % WALKER_LOOKS.Length].Copy();
-                (l.outfit, l.outfitName, l.build, l.hat, l.glasses, l.woman) = (worn.outfit, worn.outfitName, worn.build, worn.hat, worn.glasses, n % 2 != 0);
-                var h = people.Make(l, scene);
+                var h = people.Make(MotoristLook(motorists.Count), scene);
                 EmptyHands(h);
                 motorists.Add(h);
             }
