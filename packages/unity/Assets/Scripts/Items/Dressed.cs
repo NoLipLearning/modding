@@ -75,6 +75,10 @@ namespace PaidLeave.Items
                 case "head": return bones.brow;
                 case "hips": return bones.hips;
                 case "handL": return bones.L.hand;
+                case "armL": return bones.L.sh;
+                case "armR": return bones.R.sh;
+                case "foreL": return bones.L.el;
+                case "foreR": return bones.R.el;
                 case "thighL": return bones.LL.hip;
                 case "thighR": return bones.RL.hip;
                 case "footL": case "shinL": return bones.LL.knee;
