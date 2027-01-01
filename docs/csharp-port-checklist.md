@@ -78,7 +78,7 @@ On `claude/project-thread-ev4um2`. **Needs Unity check**: nothing of this has ru
 - Eleven scenes compared number by number in ClearScript (`node tools/unity/effects/check.mjs`): ten the same to the last digit or within 0.004 mm, running flames within 0.015 mm.
 - Five real calls (eight plays) with old and new: same state hash, and the same sum over everything handed over to be drawn (every tenth picture). These calls have no fire crew, so foam, hoses and running fire are only covered by the scenes.
 - The digests in `port-tests/hits.mjs` and `water.mjs` moved because the hooks were added to those files; `reference/typescript` is unchanged.
-- Still TypeScript on purpose: who a pellet hits (`pellets.ts`), pictures of bullet holes (`impactArt.ts`, `impacts.ts`), exactly where a round meets a building, scorch marks and the materials' own shader text.
+- Still TypeScript on purpose: who a pellet hits (`pellets.ts`), scorch marks and the materials' own shader text.
 
 ### A8 · on-screen display, menus, settings and saves (Claude, December 31)
 
@@ -747,7 +747,7 @@ Join each directory heading and filename for the repository path. A blank note m
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `aidScene.ts` | A6 | not started |  |
+| `aidScene.ts` | A6 | partly done | `People/Wounds/AidScene.cs`, compared with the browser over 354 pictures (`tools/unity/wounds`), the same; not switched on. Needs Unity check |
 | `ambulance.ts` | A7 | not started | Hold shared work |
 | `ambulanceShape.ts` | A7 | not started | Hold shared work |
 | `anchorKit.ts` | A7 | partly done | Town/AnchorKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
@@ -760,8 +760,8 @@ Join each directory heading and filename for the repository path. A blank note m
 | `bankKit.ts` | A7 | partly done | Town/BankKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `bankRoom.ts` | A7 | partly done | Town/BankRoom.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `batch.ts` | A11 | not started |  |
-| `bloodSplats.ts` | A6 | partly done | GroundEffects.cs |
-| `bloodTrail.ts` | A6 | partly done | GroundEffects.cs |
+| `bloodSplats.ts` | A6 | partly done | `Views/BloodSplats.cs`, compared with the browser over 354 pictures (`tools/unity/wounds`), the same; not switched on. Needs Unity check |
+| `bloodTrail.ts` | A6 | partly done | `People/Wounds/BloodTrail.cs`, compared with the browser over 354 pictures (`tools/unity/wounds`), the same; not switched on. Needs Unity check |
 | `bodyActing.ts` | A6 | partly done | `People/Poses/BodyActing.cs`, whole, not switched on |
 | `bodyFit.ts` | A6 | not started |  |
 | `bodyLight.ts` | A6 | partly done | `People/Bodies/BodyLight.cs`, same numbers as the browser, not switched on. Needs Unity check |
@@ -809,7 +809,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `elsewhere.ts` | A7 | not started | Hold shared work |
 | `expression.ts` | A6 | partly done | `People/Faces/Expression.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `expressionStyles.ts` | A6 | partly done | `People/Faces/ExpressionStyles.cs`, same numbers as the browser, not switched on. Needs Unity check |
-| `fabricFlecks.ts` | A6 | not started |  |
+| `fabricFlecks.ts` | A6 | partly done | `People/Wounds/FabricFlecks.cs`, compared with the browser over 354 pictures (`tools/unity/wounds`), the same; not switched on. Needs Unity check |
 | `faceActing.ts` | A6 | partly done | `People/Faces/FaceActing.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `faceBend.ts` | A6 | partly done | `People/Faces/FaceBend.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `faceDraw.ts` | A6 | partly done | `People/Faces/FaceDraw.cs`, same numbers as the browser, not switched on. Needs Unity check |
@@ -835,7 +835,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `gaze.ts` | A6 | partly done | `Views/Gaze.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `gestureKeys.ts` | A6 | partly done | `People/Poses/GestureKeys.cs`, whole, not switched on |
 | `gestures.ts` | A6 | partly done | `People/Poses/Gestures.cs`, whole, not switched on |
-| `gore.ts` | A6 | partly done | GroundEffects.cs |
+| `gore.ts` | A6 | partly done | `People/Wounds/Gore.cs`, compared with the browser over 354 pictures (`tools/unity/wounds`), the same; not switched on. Needs Unity check |
 | `goreStyle.ts` | A6 | partly done | `People/Bodies/GoreStyles.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `grips.ts` | A6 | not started |  |
 | `groundKit.ts` | A7 | partly done | Town/GroundKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
@@ -862,7 +862,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `houseKit.ts` | A7 | partly done | Town/HouseKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `humanDetail.ts` | A6 | not started |  |
 | `humanView.ts` | A6 | partly done | `People/Person.cs`, `People/PeopleMaker.cs`, whole, not switched on |
-| `impactArt.ts` | A2 | not started |  |
+| `impactArt.ts` | A2 | partly done | `People/Wounds/ImpactArt.cs`, compared with the browser over 354 pictures (`tools/unity/wounds`), the same; not switched on. Needs Unity check |
 | `impactBounds.ts` | A2 | partly done | HitHost.cs boxes, connected. The exact hit remains. Needs Unity check |
 | `impacts.ts` | A2 | partly done | Flecks.cs handles debris. Hold shared host |
 | `interiorClutter.ts` | A7 | partly done | Town/InteriorClutter.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
