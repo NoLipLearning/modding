@@ -125,6 +125,8 @@ export const page = (html) =>
       ['id="micTestBtn">Test microphone', 'id="micTestSet">Test microphone'],
       // It leaves out what only Chrome can do: always listening, through Google.
       ['<div class="field"> <span class="lbl" id="voiceCommandsLbl">', '<div class="field" style="display: none"><span class="lbl" id="voiceCommandsLbl">'],
+      // There is one kind of people here; the browser game's blocks were not brought over.
+      ['<div class="field"> <label for="bodiesSel">', '<div class="field" style="display: none"><label for="bodiesSel">'],
       [`<option value="browser"> the browser's speech service (Chrome/Edge, sends your audio to it) </option>`, ''],
     ],
     'index.html',

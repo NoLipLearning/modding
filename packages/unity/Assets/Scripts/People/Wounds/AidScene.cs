@@ -136,6 +136,7 @@ namespace PaidLeave.People
             if (tmp.LengthSq() < 0.01) tmp.Set(0, 0, 1);
             tmp.Normalize();
             bagAt.Set(wound.x + tmp.x * 0.35 - tmp.z * 0.45, 0, wound.z + tmp.z * 0.35 + tmp.x * 0.45);
+            bagAt.y = Terrain.GroundY(bagAt.x, bagAt.z);
             bag.rotation.y = Math.Atan2(tmp.x, tmp.z) + 0.5;
             bag.visible = pad.visible = true;
             foreach (var x in tapes) x.visible = false;
@@ -154,13 +155,13 @@ namespace PaidLeave.People
             if (t >= T_DONE || eye != null && eye.DistanceTo(wound) > 3.2) { Finish(); return; }
             // 1. The bag drops in, bounces once, and the lid flips open.
             var k = Math.Min(1, t / T_BAG);
-            bag.position.Set(bagAt.x, (1 - k) * (1 - k) * 0.7 + Math.Abs(Math.Sin(k * 6.3)) * 0.05 * (1 - k), bagAt.z);
+            bag.position.Set(bagAt.x, bagAt.y + (1 - k) * (1 - k) * 0.7 + Math.Abs(Math.Sin(k * 6.3)) * 0.05 * (1 - k), bagAt.z);
             lid.rotation.x = -1.9 * Smooth(t, T_BAG, T_BAG + 0.3);
             // 2. The pad comes out of the bag and onto the wound.
             var p = Smooth(t, T_BAG + 0.2, T_PAD);
             var press = t > T_PAD ? Math.Max(0, Math.Sin((t - T_PAD) * 7)) * 0.012 : 0;
             tmp.Copy(wound).AddScaledVector(facing, 0.03 - press);
-            pad.position.Set(bagAt.x, 0.25, bagAt.z).Lerp(tmp, p);
+            pad.position.Set(bagAt.x, bagAt.y + 0.25, bagAt.z).Lerp(tmp, p);
             pad.position.y += Math.Sin(p * Math.PI) * 0.18;
             pad.quaternion.SetFromUnitVectors(FORWARD, facing);
             pad.visible = t > T_BAG + 0.2;
@@ -190,6 +191,8 @@ namespace PaidLeave.People
             spot = null;
             bag.visible = pad.visible = false;
             scene.Add(pad);
+            // Taken off the limb of the last one, whose size it had taken on.
+            pad.scale.SetScalar(1);
             foreach (var a in arms) a.g.visible = false;
         }
         /// Things left on show (the bag and the dressing).

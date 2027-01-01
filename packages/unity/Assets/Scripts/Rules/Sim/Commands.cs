@@ -14,6 +14,12 @@ namespace PaidLeave.Sim
 
     public static class Commands
     {
+        /// <summary>
+        /// He lies there because the scene has him lie there, and the scene goes on whatever he is ordered: he does not get up for it.
+        /// </summary>
+        internal static bool StaysDown(World w) =>
+            w.driver.state == "standing" && w.driver.stage?.body == "lie" && SceneRules.SceneNow(w)?.ignores?.Contains("order") == true;
+
         /// <summary>Every order, question and radio call: wheel label, what the officer says, and its group.</summary>
         public static readonly Table<CommandInfo> COMMANDS = new Table<CommandInfo> {
             ["out"] = new CommandInfo {
@@ -353,6 +359,14 @@ namespace PaidLeave.Sim
                     break;
                 case "hands":
                     d.compliance += 22 * factor;
+                    if (StaysDown(world))
+                    {
+                        if (d.compliance < 40) break;
+                        DriverActions.DropPhone(world);
+                        StageRules.RunAct(world, new PersonAct { who = "driver", @do = "throwHands", secs = 4 });
+                        DriverActions.DriverSay(world, "Okay! Okay! My hands are up!", true);
+                        break;
+                    }
                     if (d.compliance >= 40 && (st == "standing" || st == "holding"))
                     {
                         DriverActions.DropPhone(world);
@@ -362,6 +376,11 @@ namespace PaidLeave.Sim
                     break;
                 case "stop":
                     d.compliance += 8 * factor;
+                    if (StaysDown(world))
+                    {
+                        if (d.compliance >= 45) DriverActions.DriverSay(world, "Alright, I ain't moving!", true);
+                        break;
+                    }
                     if (st == "flee" && d.compliance >= 50 && world.rng.Next() < 0.3 * DriverMood.MoodFactor(world))
                     {
                         DriverActions.SetState(world, "hands_up");
@@ -376,7 +395,7 @@ namespace PaidLeave.Sim
                 case "turn":
                 case "walkback":
                     d.compliance += 8 * factor;
-                    if (st != "hands_up" && st != "standing") break;
+                    if (st != "hands_up" && st != "standing" || StaysDown(world)) break;
                     if (d.compliance >= (id == "turn" ? 35 : 40))
                     {
                         // Walking back is done with his back to you, so it turns him around too.

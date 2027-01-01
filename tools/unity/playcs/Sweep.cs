@@ -17,6 +17,7 @@ using Sim = PaidLeave.Sim;
 /// ALONE=buttons      every button, list and slider of every screen
 /// ALONE=modes        (or one of modes:keys, pause, rideBtn, spikeBtn, swarmBtn, shiftBtn, roam, horde) shifts of every kind, the horde to its end, pause, restart and quit, every key in a call, saves after a restart
 /// ALONE=room         co-op from the menus: this game hosts, a friend joins, drops out and comes back; a call with its review and video, a shift, the horde
+/// ALONE=fixed        faults that were found and mended, each looked at once so that it stays away
 /// SEED=5             another run of the same
 static class Sweep
 {
@@ -175,6 +176,78 @@ static class Sweep
             catch (Exception e) { k.Want(false, $"{id}: {e}"); k.App.Play.Autopilot = null; k.App.Menus.ToMenu(); }
             Console.WriteLine($"{(k.Faults() == before ? "GOOD" : "BAD ")} {id}");
         }
+    }
+
+    // ---- What was mended ----
+
+    sealed class Deaf : PaidLeave.Talk.IListenWorker
+    {
+        public int Loads;
+        public Action<PaidLeave.Talk.WorkerNews> OnMessage { get; set; }
+        public Action OnError { get; set; }
+        public void Load() => Loads++;
+        public void Hear(int id, float[] samples) => OnMessage(Loads < 2 ? new() { type = "failed", id = id, why = "broken" } : new() { type = "heard", id = id, text = "hands up" });
+    }
+
+    public static void Fixed(Kit k)
+    {
+        // The microphone.
+        k.Want(Settings.Read(Json.Parse("{\"micListener\":\"browser\"}")).MicListener == "offline", "a browser game's save listens on this computer");
+        k.Want(PaidLeave.Talk.VoiceCommands.Normalize("Don\u2019t move!") == "don't move", "a curly apostrophe is heard as a plain one");
+        var (deaf, heard) = (new Deaf(), new List<string>());
+        var ear = new PaidLeave.Talk.OfflineListener(() => deaf);
+        for (var i = 0; i < 2; i++) ear.Hear(new PaidLeave.Talk.Clip { samples = new float[10] }, heard.Add);
+        k.Want(heard.Count == 2 && heard[0] == null && heard[1] == "hands up", "the listener broke once and hears again");
+
+        // The first aid bag on a hill.
+        var hill = k.App.Files.Book.LevelOf("hillside");
+        PaidLeave.Town.Terrain.SetTerrain(hill);
+        double top = 0, hx = 0, hz = 0;
+        for (var x = -60; x <= 60; x += 4)
+            for (var z = -60; z <= 60; z += 4)
+                if (PaidLeave.Town.Terrain.GroundY(x, z) is var h && h > top) (top, hx, hz) = (h, x, z);
+        var (scene, body) = (new PaidLeave.Three.Scene(), new PaidLeave.Three.Group());
+        scene.Add(body);
+        body.position.Set(hx, top, hz);
+        var aid = new PaidLeave.People.AidScene(scene);
+        for (var i = 0; i < 2; i++) aid.Start(null, body, new PaidLeave.Three.Vector3(hx + 1, top + 1.3, hz), false);
+        var bag = scene.children.First(c => c != body && c.visible);
+        k.Want(top > 0.5 && Math.Abs(bag.position.y - PaidLeave.Town.Terrain.GroundY(bag.position.x, bag.position.z)) < 0.01, $"the bag stands on the hill ({bag.position.y:0.00} of {top:0.00} m)");
+
+        // The man in the library stays down when he shows his hands.
+        k.App.Desk.Start(Call("real-third-time-today", Seed));
+        k.App.Desk.Mode = "play";
+        k.App.Play.Input.Resume();
+        k.Turn(1, null);
+        var w = k.App.Play.World;
+        foreach (var order in new[] { "hands", "hands", "hands", "stop", "turn" })
+        {
+            Sim.Commands.IssueCommand(w, order);
+            k.App.Play.Advance(1.5);
+            k.Want(w.driver.state == "standing" && w.driver.stage.body == "lie" && !w.driver.facingAway, $"told \"{order}\" the man in the library stays down ({w.driver.state}, {w.driver.stage.body}, will {w.driver.compliance:0})");
+        }
+        k.App.Menus.ToMenu();
+
+        // What hangs on a wall is a thing of its own, and little of the room is.
+        k.App.Desk.Start(Call("bar-fight", Seed));
+        k.App.Desk.Mode = "play";
+        k.Turn(1, null);
+        int hung = 0, walls = 0, corners = 0, all = 0;
+        var low = double.PositiveInfinity;
+        k.App.Views.scene.Traverse(o =>
+        {
+            if (o is not PaidLeave.Three.Mesh m) return;
+            var n = (int)(m.geometry.attributes.position?.count ?? 0);
+            all += n;
+            if (o.name == PaidLeave.Town.Hung.Wall) walls++;
+            if (o.name != PaidLeave.Town.Hung.Name) return;
+            (hung, corners) = (hung + 1, corners + n);
+            m.geometry.ComputeBoundingBox();
+            low = Math.Min(low, m.geometry.boundingBox.min.y);
+        });
+        k.Want(hung > 0 && walls > 0 && low > 0.5 && corners < all / 4, $"{hung} meshes of what hangs, from {low:0.00} m up, {corners} of {all} corners; {walls} of walls");
+        k.App.Menus.ToMenu();
+        k.Want(File.Exists(k.Content + "/../packages/client/public/menu/calls/data-center.webp"), "the data center has its picture");
     }
 
     // ---- Buttons ----

@@ -90,6 +90,14 @@ namespace PaidLeave.Replay
                 Cast(cam, t);
                 Cast(t, cam);
             }
+            // With a wall or a ceiling gone, its posters and lamps would hang in the air.
+            if (!hidden.Exists(o => o.name == Town.Hung.Wall)) return;
+            foreach (var o in level.Everything())
+            {
+                if (o.name != Town.Hung.Name || !o.visible) continue;
+                o.visible = false;
+                hidden.Add(o);
+            }
         }
 
         /// Hides again what the last `Clear` hid, without a single sight line: the camera moves only a little between

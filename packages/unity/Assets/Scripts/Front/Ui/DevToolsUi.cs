@@ -99,7 +99,7 @@ namespace PaidLeave.Front
             // A count that keeps climbing call after call means something is never let go.
             var m = d.Memory();
             Doc.ById("devMemory").TextContent =
-                $"Now: {Js.Str(m.geometries)} shapes, {Js.Str(m.textures)} pictures, {Js.Str(m.programs)} shaders. " +
+                $"Now: {Js.Str(m.geometries)} shapes, {Js.Str(m.textures)} pictures, {Js.Str(m.programs)} paints. " +
                 $"When the game opened: {Js.Str(first.geometries)}, {Js.Str(first.textures)}, {Js.Str(first.programs)}. " +
                 "If these keep growing after every call, tell Claude.";
             Doc.ById("devVoices").TextContent = d.Voices();

@@ -30,6 +30,7 @@ namespace PaidLeave.Core
 
         public double Share { set => stage.Share = value; }
         public bool Settled => Blind || stage.Settled;
+        public (double shapes, double pictures, double paints) Kept => stage.Kept;
 
         /// Another call: the sensor starts over (`resetExposure`).
         public void ResetExposure() => LensFeature.Fresh = true;

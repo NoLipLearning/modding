@@ -21,6 +21,8 @@ namespace PaidLeave.Core
         /// Behind the loading card: how long (ms) new things may take in one picture (0: as long as it takes), and whether all of them are there.
         double Share { set; }
         bool Settled { get; }
+        /// What it holds on to at the moment, for the developer menu: shapes, pictures, and paints.
+        (double shapes, double pictures, double paints) Kept { get; }
     }
     /// The microphone with its listener (Talk/TalkUnity.cs).
     public interface IAppTalk
@@ -534,8 +536,7 @@ namespace PaidLeave.Core
             Views.SetUniform(uniform.Top, uniform.Bottom);
         }
         public void ResetExposure() => parts.Screen.ResetExposure();
-        /// Unity does not say; the developer menu shows noughts.
-        public (double geometries, double textures, double programs) Memory => (0, 0, 0);
+        public (double geometries, double textures, double programs) Memory => parts.Screen.Kept;
         public double? Fps => governor.AvgMs > 0 ? 1000 / governor.AvgMs : (double?)null;
         public (double top, double height) Picture => (0, PageWindow.Top.H);
 

@@ -64,5 +64,13 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 ## Everybody and everything in the picture (`views.ts`)
 
 - **The medic's bag** is not built anew when a mask or pads are merely not mentioned any more.
-- **Blood splats** have no comic ink line or shine yet, and fall the same way for everybody in a co-op call.
+- **Blood splats** have no ink line or shine (the old game shows those only with the test look `comic`), and fall the same way for everybody in a co-op call.
 - **Walls hidden for a camera** come back in the next picture, not in the same one.
+
+## Put right after the move (Jan 1, 2027)
+
+- **Settings that did nothing** are gone: how round people are, and the choice of a listener (there is one, and it needs no internet).
+- **Somebody already lying down** answers "hands" and "stop" where he lies instead of starting to walk or turn.
+- **Things that hang on a wall** go with the wall when a camera circling a room hides it.
+- **The best fall** of a video isn't filmed by a partner who stands with his camera against something.
+- **The data center** has a picture in the list of calls.

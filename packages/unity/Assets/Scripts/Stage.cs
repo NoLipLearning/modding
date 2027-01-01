@@ -32,6 +32,7 @@ namespace PaidLeave
         readonly Dictionary<int, Form> forms = new();
         readonly Dictionary<int, Look> looks = new();
         readonly Dictionary<int, Sheet> sheets = new();
+        public (double shapes, double pictures, double paints) Kept => (forms.Count, sheets.Count, looks.Count);
         readonly List<Light> lamps = new();
         readonly MaterialPropertyBlock block = new();
         readonly Matrix4x4[] bones = new Matrix4x4[64];

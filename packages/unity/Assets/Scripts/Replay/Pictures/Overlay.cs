@@ -449,8 +449,9 @@ namespace PaidLeave.Replay
                 if (s.paused) Txt(ctx, "❚❚ PAUSED", 28, 70, 16, "#ffffff");
                 if (s.jumped != 0 && f == null)
                 {
-                    var m = Js.Str(Math.Floor(s.jumped / 60));
-                    var sec = Js.Str(Js.Round(s.jumped % 60)).PadLeft(2, '0');
+                    var all = Js.Round(s.jumped);
+                    var m = Js.Str(Math.Floor(all / 60));
+                    var sec = Js.Str(all % 60).PadLeft(2, '0');
                     Txt(ctx, $"▶▶ {m}:{sec} LATER", 28, 96, 16, "#ffffff", "left", Display, "700");
                 }
                 if (!s.clip) Timeline(ctx, s);

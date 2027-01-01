@@ -330,7 +330,7 @@ namespace PaidLeave.Town
             wallGroup.Traverse(o =>
                 {
                     if (o is Mesh m)
-                        m.shadowFat = 0.08;
+                        (m.shadowFat, m.name) = (0.08, Hung.Wall);
             });
             var glass = ToonUnique(new ToonOpts { color = 0x0b1420, raw = true, roughness = 0.05, metalness = 0.4, transparent = true, opacity = 0.35, depthWrite = false });
             var panes = geo.glass.Map(g => new BoxGeometry(g.half.x * 2, g.half.y * 2, g.half.z * 2).Translate(g.center.x, g.center.y, g.center.z));
@@ -386,7 +386,7 @@ namespace PaidLeave.Town
             }
             if (ceilings.Count != 0)
             {
-                MakeMesh(BufferGeometry.Merge(ceilings), Std(0xe4e0d8, 0.95), V(0, 0, 0), root, false);
+                MakeMesh(BufferGeometry.Merge(ceilings), Std(0xe4e0d8, 0.95), V(0, 0, 0), root, false).name = Hung.Wall;
                 // An unseen sheet over the ceiling and the wall tops keeps the sun out: without it daylight fell through
                 // every roof, and (level with the ceiling) left a bright strip along the top of the walls.
                 var unseen = new MeshBasicMaterial { colorWrite = false, depthWrite = false, side = Side.Double };
@@ -394,10 +394,14 @@ namespace PaidLeave.Town
                 foreach (var g in Js.Cat<BufferGeometry>(ceilings, shades))
                     g.Dispose();
             }
-            furnishings.Flush(root, true, BUILT_UP);
+            // What stands in the rooms holds up what stands on it, also what Loose.cs took out to be knocked over.
+            var hung = new Hung();
+            foreach (var p in geo.pieces)
+                if (p.kind == "furniture") hung.Stands(p.center.x, p.center.y, p.center.z, p.half.x, p.half.y, p.half.z);
+            furnishings.FlushRoom(root, true, BUILT_UP, hung);
             DressOutside(inside, root);
-            DressRooms(level, root);
-            return Clutter(level, geo.pieces, root);
+            DressRooms(level, root, hung);
+            return Clutter(level, geo.pieces, root, hung);
         }
     }
 

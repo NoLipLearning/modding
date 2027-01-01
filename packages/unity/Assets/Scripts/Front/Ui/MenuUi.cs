@@ -204,7 +204,6 @@ namespace PaidLeave.Front
                 });
             }
             Choice("ragdollSel", settings.Ragdoll, v => settings.Ragdoll = v);
-            Choice("bodiesSel", settings.Bodies, v => settings.Bodies = v);
             syncLive = BindLiveSettings("qualitySel", "volumeRange", "voiceRange", "sensRange", settings, on.OnChange);
             syncComfort = BindComfort();
             syncGraphics = BindGraphics(() =>

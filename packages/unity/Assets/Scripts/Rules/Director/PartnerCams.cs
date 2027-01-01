@@ -313,6 +313,24 @@ namespace PaidLeave.Sim
             );
         }
 
+        /// <summary>Right up against a wall, a door or a fridge: that is all there is in the picture, wherever the action is.</summary>
+        internal static bool AgainstSomething(Func<Vec3, Vec3, bool> clear, Vec3 eye, OfficerFrame o)
+        {
+            const double near = 0.6;
+            var shut = 0;
+            foreach (var aside in new[] { -0.4, 0, 0.4 })
+            {
+                var flat = near * V8.Cos(o.pitch);
+                var to = new Vec3 {
+                    x = eye.x - V8.Sin(o.yaw + aside) * flat,
+                    y = eye.y + V8.Sin(o.pitch) * near,
+                    z = eye.z - V8.Cos(o.yaw + aside) * flat,
+                };
+                if (!clear(eye, to)) shut++;
+            }
+            return shut >= 2;
+        }
+
         /// <summary>How well each officer's camera shows a moment, 0 to 1 (a little more with a nudge).</summary>
         internal static List<double> ScoresFor(IHordeShape rec, TypesFrame f, DirectorPartnerCamsMoment m, Level level)
         {
@@ -347,6 +365,7 @@ namespace PaidLeave.Sim
                             y = o.pos.y + (o.seated == true ? 1.22 + (o.perch ?? 0) : o.crouch ? 0.92 : EYE),
                         };
                     var d = V8.Hypot(at.x - eye.x, at.z - eye.z);
+                    if (level != null && drone == null && AgainstSomething((a, b) => SightRules.ClearAt(level, f, a, b), eye, o)) return 0d;
                     if (level != null && d > 0.6)
                     {
                         // Up to just in front of them: what they lie on or lean against does not hide them.

@@ -661,6 +661,8 @@ namespace PaidLeave.People
             given[i] = lAt;
             // Somebody who joins later finds him lying there.
             if (f.t - lAt > FRESH) return;
+            var from = Shown(f, i).pos;
+            if (Hilly(w, from.x, from.z, 1, 0, -1.5, 0, 1.5) || Hilly(w, from.x, from.z, 0, 1, -1.5, 1.5)) return;
             // The last two ticks he was on his feet.
             var up = new List<TypesFrame>();
             for (var k = Math.Max(0, n - 9); k < n; k++)
@@ -723,6 +725,14 @@ namespace PaidLeave.People
             }
         }
 
+        /// Unity's ground is flat. Who goes down on a hill stays with the rules, which know how high it is.
+        static bool Hilly(World w, double x, double z, double dx, double dz, params double[] along)
+        {
+            foreach (var d in along)
+                if (Math.Abs(SharedTerrain.HeightAt(w.level, x + dx * d, z + dz * d)) > 0.12) return true;
+            return false;
+        }
+
         /// Everybody a car hit just now. They start from the rules' body, one tick after it: by then it is known how fast that goes.
         void Thrown(World w, List<TypesFrame> frames, int n)
         {
@@ -739,11 +749,7 @@ namespace PaidLeave.People
                 var was = LimpOf(w.civilians, last, who);
                 if ((given.TryGetValue(i, out var had) && had == e.t) || now == null || was == null) continue;
                 given[i] = e.t;
-                // Unity's ground is flat. On a hill he stays with the rules.
-                var hill = false;
-                foreach (var d in new double[] { -4, 0, 6, 14 })
-                    hill |= Math.Abs(SharedTerrain.HeightAt(w.level, e.at.x + e.dir.x * d, e.at.z + e.dir.z * d)) > 0.12;
-                if (hill) continue;
+                if (Hilly(w, e.at.x, e.at.z, e.dir.x, e.dir.z, -4, 0, 6, 14)) continue;
                 var o = Floats(now);
                 host.Throw(i, o, Floats(was), f.t - last.t);
                 var close = walls.FindAll(s =>

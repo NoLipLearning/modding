@@ -12,6 +12,8 @@
 
 - `Sim/Driver/Turned.cs`: a man going down onto his chest still turns his back while he is cuffed.
 - `Sim/Shift.cs`: the calls of a shift take `handsOn` from it.
+- `Sim/Commands.cs`: somebody a scene has lying down answers orders without getting up (`StaysDown`).
+- `Director/PartnerCams.cs`, `Director/Best.cs`: a partner's camera against something isn't picked (`AgainstSomething`).
 
 Add a line here with every other change.
 
