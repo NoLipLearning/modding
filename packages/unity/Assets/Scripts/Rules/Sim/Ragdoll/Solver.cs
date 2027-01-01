@@ -916,7 +916,7 @@ namespace PaidLeave.Sim
                 }
                 else
                 {
-                    prev[(int)(o + 1)] = pos[(int)(o + 1)] - (pos[(int)(o + 1)] - prev[(int)(o + 1)]) * (1 - f);
+                    prev[(int)(o + 1)] = pos[(int)(o + 1)] - (pos[(int)(o + 1)] - prev[(int)(o + 1)]) * (1 - (Mayhem.Flies(rd) ? 0.02 : f));
                 }
             }
         }

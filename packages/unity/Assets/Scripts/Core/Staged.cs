@@ -22,6 +22,7 @@ namespace PaidLeave.Core
             var was = 0.0;
             var hands = false;
             var flung = 0;
+            var awake = new HashSet<Walker>();
 
             void Person(double x, double z, double yaw)
             {
@@ -42,7 +43,7 @@ namespace PaidLeave.Core
                 case "skittles":
                     Cruiser(0, -8);
                     for (var row = 0; row < 5; row++)
-                        for (var i = row / 4; i <= row - row / 4; i++) Person((i - row / 2.0) * 0.95, 24 + row * 0.95, Math.PI + (i - row / 2.0) * 0.3);
+                        for (var i = row / 4; i <= row - row / 4; i++) Person((i - row / 2.0) * 0.9, 24 + row * 1.25, Math.PI + (i - row / 2.0) * 0.3);
                     break;
                 case "sidewalk":
                     Cruiser(-45, -76.5, -Math.PI / 2);
@@ -65,8 +66,22 @@ namespace PaidLeave.Core
 
             play.TestInput = i =>
             {
-                foreach (var (who, x, z, yaw) in pins)
+                for (var n = 0; n < pins.Count; n++)
                 {
+                    var (who, x, z, yaw) = pins[n];
+                    if (awake.Contains(who)) continue;
+                    // The car is close: one after the other they see it. Some put their hands up, as if that helps, and the rest run.
+                    // From then on they are the rules'.
+                    var near = car == null || car.speed < 4 ? 99 : V8.Hypot(x - car.pos.x, z - car.pos.z) - 2.4;
+                    if (near < (n * 7 % 5) * 0.9 + (walk ? 7 : 4.5))
+                    {
+                        awake.Add(who);
+                        var from = new XZ { x = car.pos.x, z = car.pos.z };
+                        who.waitT = null;
+                        who.yaw = V8.Atan2(from.x - x, from.z - z);
+                        who.react = new Reaction { mode = n % 3 == 0 ? "freeze" : "flee", t = 6, then = 4, speed = 3.4 + n % 3 * 0.4, from = from, why = "fight" };
+                        continue;
+                    }
                     if (who.down == true || CarHit.Reeling(w, Raycast.WalkerId(w.walkers.IndexOf(who)))) continue;
                     (who.pos.x, who.pos.z, who.yaw, who.react, who.waitT) = (x, z, yaw, null, 1);
                 }
@@ -83,10 +98,10 @@ namespace PaidLeave.Core
                 }
                 if (w.t < 0.5) return;
                 i.yaw = VehicleRules.SeatYaw(car);
-                var fast = walk ? 13 : 14;
+                var fast = walk ? 13 : 12;
                 // What he runs into is the rules' business: stopped dead once, he stays there.
                 hands |= car.speed < was * 0.55;
-                var far = walk ? 80 : 26;
+                var far = walk ? 80 : 30;
                 var braking = Along() + 2.4 > far;
                 if (hands || braking)
                 {
@@ -105,11 +120,22 @@ namespace PaidLeave.Core
 
             play.Outside = f =>
             {
+                var (from, look, fov) = Seen(f);
+                // Whoever holds the camera feels every hit a little.
+                var hit = w.events.FindLast(e => e.type == "carHit" && e.t <= f.t);
+                var k = hit == null ? 0 : 0.11 * Math.Exp(-7 * (f.t - hit.t)) * Math.Sin(f.t * 55);
+                look.y += k;
+                look.x += k * 0.6;
+                return (from, look, fov);
+            };
+
+            (Vec3 at, Vec3 look, double fov) Seen(TypesFrame f)
+            {
                 var at = f.cars != null && f.cars.Count > 0 && car != null ? f.cars[f.cars.Count - 1].pos : null;
                 switch (name)
                 {
                     case "skittles":
-                        return (new Vec3 { x = 4.8, y = 1.35, z = 35 }, new Vec3 { x = 0, y = 0.9, z = Math.Max(14, Math.Min(26.5, at.z + 3)) }, 52);
+                        return (new Vec3 { x = 5.6, y = 1.5, z = 37.5 }, new Vec3 { x = 0, y = 0.9, z = Math.Max(14, Math.Min(28, at.z + 3)) }, 52);
                     case "sidewalk":
                     {
                         // Not past the railway crossing, whose barrier would be in front of it all.
@@ -118,7 +144,7 @@ namespace PaidLeave.Core
                     default:
                         return (new Vec3 { x = -27, y = 1.5, z = -21.6 }, new Vec3 { x = -22.4, y = 0.6, z = -19.4 }, 58);
                 }
-            };
+            }
         }
     }
 }

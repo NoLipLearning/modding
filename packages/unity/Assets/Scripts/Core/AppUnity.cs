@@ -84,6 +84,11 @@ namespace PaidLeave.Core
             stage = new Stage(null, game.paint) { moon = game.moon };
             page = new PageUnity(alone ? Temp("downloads") : null) { Now = () => clock };
             hud = new HudUnity();
+            // Until something is on the menus' sheet it is clear, or Unity lays a grey haze over every picture.
+            var clear = new Texture2D(1, 1, TextureFormat.RGBA32, false, true);
+            clear.SetPixel(0, 0, Color.clear);
+            clear.Apply();
+            Shader.SetGlobalTexture("_HudSheet", clear);
             states = new ReadyUnity(Arg("--trace-states"), args.Contains("--cold"), args.Contains("--ready-at-once"));
             under = hud.UnderPage();
             page.Below = under.Below;

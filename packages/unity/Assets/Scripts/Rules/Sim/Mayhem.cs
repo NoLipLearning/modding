@@ -35,17 +35,31 @@ namespace PaidLeave.Sim
 
         /// <summary>How often a car throws somebody clear, and how fast they can go up at most (m/s).</summary>
         internal static double Launch => On ? 0.45 : CarHit.CAR_HIT.launch;
-        internal static double Up => On ? 7 : 5.4;
+        internal static double Up => On ? 5.6 : 5.4;
 
         /// <summary>A body this fast (m/s) bowls people over, this near (m), and this many within `SECS`.</summary>
         internal const double FAST = 3.2;
-        internal const double REACH = 0.75;
+        internal const double REACH = 0.55;
         internal const double MOST = 9;
         internal const double SECS = 4;
 
         /// <summary>What the one who is hit gets of the speed, and what the one who hits keeps.</summary>
         internal const double PASSED = 0.7;
         internal const double KEPT = 0.7;
+
+        /// <summary>
+        /// Whoever was just hit takes nobody along yet (s): one knocks over the next, and a crowd does not go up all at once.
+        /// </summary>
+        internal const double FIRST = 0.12;
+
+        /// <summary>How a body flies that was thrown: it comes down harder, bounces, and its arms and legs go round all the way.</summary>
+        internal static RagdollStyle Thrown(RagdollStyle s) =>
+            On ? new RagdollStyle(s) { maxSpeed = 26, gravity = s.gravity * GRAVITY, bounce = 0.42, damping = 0.997 } : new RagdollStyle(s) { maxSpeed = 26 };
+
+        /// <summary>People look about 1.5 m tall: at the usual pull they seem to hang in the air. Unity's side has the same (`Limp.cs`).</summary>
+        public const double GRAVITY = 1.3;
+
+        internal static bool Flies(Ragdoll rd) => On && rd.style.maxSpeed > 20;
 
         internal static readonly double H = RagdollBody.TICK / RagdollBody.SUBSTEPS;
 
@@ -56,7 +70,7 @@ namespace PaidLeave.Sim
             List<OnFoot> up = null;
             void Flies(string id, Ragdoll rd)
             {
-                if (rd == null || rd.sleeping) return;
+                if (rd == null || rd.sleeping || rd.brace != null && world.t - rd.brace.Value < FIRST) return;
                 foreach (var part in new[] { RagdollBody.P.neck, RagdollBody.P.pelvis })
                 {
                     var o = (int)part * 3;

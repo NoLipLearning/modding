@@ -438,6 +438,11 @@ namespace PaidLeave
             var from = Stopwatch.GetTimestamp();
             var m = Made(who, nowIs, wasThere, dt, 26, out var p, out var v);
             m.thrown = true;
+            if (wild)
+            {
+                // They slide and bounce, and come down as hard as in the rules (Mayhem.cs).
+                (cloth.dynamicFriction, cloth.staticFriction, cloth.bounciness) = (0.45f, 0.5f, 0.35f);
+            }
             void Go(Bone b, int a, int z)
             {
                 var r = p[z] - p[a];
@@ -705,6 +710,7 @@ namespace PaidLeave
         {
             m.t += Tick;
             var own = 1 - m.hold;
+            if (wild) foreach (var b in m.bones) b.body.AddForce(Vector3.down * (9.81f * ((float)Sim.Mayhem.GRAVITY - 1)), ForceMode.Acceleration);
             if (m.stiff) Shake(m);
             else
             {
