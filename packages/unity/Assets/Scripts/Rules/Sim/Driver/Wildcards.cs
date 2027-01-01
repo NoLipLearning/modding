@@ -196,7 +196,7 @@ namespace PaidLeave.Sim
                     d.reachGun = true;
                     d.beatDone = true;
                     DriverActions.SetState(world, "reaching");
-                    world.events.Add(new SimEvent { t = world.t, type = "reach" });
+                    world.events.Add(ReachIn.Event(world));
                     DriverActions.DriverSay(world, "Psych!", true);
                 }
                 return;
@@ -227,7 +227,7 @@ namespace PaidLeave.Sim
                     d.reachGun = true;
                     d.beatDone = true;
                     DriverActions.SetState(world, "reaching");
-                    world.events.Add(new SimEvent { t = world.t, type = "reach" });
+                    world.events.Add(ReachIn.Event(world));
                     DriverActions.DriverSay(world, "Backup piece, baby!", true);
                 }
                 return;
@@ -281,7 +281,7 @@ namespace PaidLeave.Sim
                 d.reachGun = true;
                 d.beatDone = true;
                 DriverActions.SetState(world, "reaching");
-                world.events.Add(new SimEvent { t = world.t, type = "reach" });
+                world.events.Add(ReachIn.Event(world));
                 DriverActions.DriverSay(world, "Surprise, I'm alive!", true);
             }
         }

@@ -185,10 +185,13 @@ namespace PaidLeave.Front
             ToMenu();
         }
 
+        /// Nobody plays, so nobody needs the bug button in the picture.
+        public bool Filmed;
+
         partial void TurnBugs(PlayState now, double ms)
         {
-            // The bug button stays in the corner everywhere, except over the bug report it opens.
-            var bugOpen = BugOpen;
+            // The bug button stays in the corner everywhere, except over the bug report it opens and in a film.
+            var bugOpen = BugOpen || Filmed;
             if (bugHint != null && bugHint.Hidden != bugOpen) bugHint.Hidden = bugOpen;
             // A clip taken but not sent goes with its report: the next report must not get the old video.
             if (!pauseUi.Visible) pendingClip = null;

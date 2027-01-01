@@ -26,16 +26,27 @@ namespace PaidLeave.People
         static readonly Beside<BufferGeometry, Runs> known = new Beside<BufferGeometry, Runs>();
 
         /// Everything met between `from` and `far` metres along `dir` (one long), nearest first. Shapes with several paints are left out.
-        public static List<RayHit> Cast(IReadOnlyList<Mesh> meshes, Vector3 from, Vector3 dir, double far)
+        /// `wanted` is only asked about what is near the line.
+        public static List<RayHit> Cast(IReadOnlyList<Mesh> meshes, Vector3 from, Vector3 dir, double far, Func<Mesh, bool> wanted = null)
         {
             var hits = new List<RayHit>();
             var world = new Matrix4();
-            foreach (var m in meshes)
+            for (var n = 0; n < meshes.Count; n++)
             {
+                var m = meshes[n];
                 if (m.geometry?.attributes.position == null || m.material == null) continue;
-                if (!(m is InstancedMesh many)) { Meet(m, -1, m.matrixWorld, from, dir, far, hits); continue; }
+                var many = m as InstancedMesh;
+                if (many == null)
+                {
+                    if (!Passes(m, null, 0, from, dir, far) || wanted != null && !wanted(m)) continue;
+                    Meet(m, -1, m.matrixWorld, from, dir, far, hits);
+                    continue;
+                }
+                bool? asked = null;
                 for (var i = 0; i < many.count; i++)
                 {
+                    if (!Passes(m, many.instanceMatrix.array, i * 16, from, dir, far)) continue;
+                    if (wanted != null && !(asked ??= wanted(m))) break;
                     many.GetMatrixAt(i, world);
                     Meet(m, i, world.Premultiply(m.matrixWorld), from, dir, far, hits);
                 }
@@ -48,6 +59,43 @@ namespace PaidLeave.People
             var sorted = new List<RayHit>(order.Length);
             foreach (var i in order) sorted.Add(hits[i]);
             return sorted;
+        }
+
+        /// Whether the line may come near it (a bullet asks it of everything in town): never no for what `Meet` would look at, as there is some
+        /// room to spare. `copy`: the matrix of one copy, from `at` on, or null.
+        static bool Passes(Mesh m, float[] copy, int at, Vector3 from, Vector3 dir, double far)
+        {
+            var g = m.geometry;
+            if (g.boundingSphere == null) g.ComputeBoundingSphere();
+            var s = g.boundingSphere;
+            double x = s.center.x, y = s.center.y, z = s.center.z, r = s.radius;
+            if (copy != null)
+            {
+                double Long(int k) { double a = copy[at + k], b = copy[at + k + 1], c = copy[at + k + 2]; return a * a + b * b + c * c; }
+                double cx = x, cy = y, cz = z;
+                x = copy[at] * cx + copy[at + 4] * cy + copy[at + 8] * cz + copy[at + 12];
+                y = copy[at + 1] * cx + copy[at + 5] * cy + copy[at + 9] * cz + copy[at + 13];
+                z = copy[at + 2] * cx + copy[at + 6] * cy + copy[at + 10] * cz + copy[at + 14];
+                r *= Math.Sqrt(Long(0) + Long(4) + Long(8));
+            }
+            var e = m.matrixWorld.elements;
+            r *= Math.Sqrt(e[0] * e[0] + e[1] * e[1] + e[2] * e[2] + e[4] * e[4] + e[5] * e[5] + e[6] * e[6] + e[8] * e[8] + e[9] * e[9] + e[10] * e[10]);
+            var dx = e[0] * x + e[4] * y + e[8] * z + e[12] - from.x;
+            var dy = e[1] * x + e[5] * y + e[9] * z + e[13] - from.y;
+            var dz = e[2] * x + e[6] * y + e[10] * z + e[14] - from.z;
+            var along = Math.Max(0, Math.Min(far, dx * dir.x + dy * dir.y + dz * dir.z));
+            (dx, dy, dz) = (dx - dir.x * along, dy - dir.y * along, dz - dir.z * along);
+            r += 0.01;
+            // (Not "greater than": with a size that is no number it has to be looked at.)
+            return !(dx * dx + dy * dy + dz * dz > r * r);
+        }
+
+        /// Measures a shape beside the game, so that the first bullet need not measure the whole town.
+        public static void Ready(BufferGeometry g)
+        {
+            if (g?.attributes.position == null) return;
+            if (g.boundingSphere == null) g.ComputeBoundingSphere();
+            RunsOf(g);
         }
 
         static Runs RunsOf(BufferGeometry g)

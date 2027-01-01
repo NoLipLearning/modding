@@ -61,7 +61,7 @@ namespace PaidLeave.Core
             (Flecks, this.billows) = (flecks, billows);
             chips = new FleckChips(flecks, () => Solids);
             Mist = new Sprayed(this);
-            Lent = new ViewsLent { level = SetLevel, haze = new Hazes(this), wrecks = new Wrecks(this), flame = new Muzzle(this), rain = new Raining(this), air = new Air(this) };
+            Lent = new ViewsLent { level = SetLevel, haze = new Hazes(this), wrecks = new Wrecks(this), flame = new Muzzle(this), rain = new Raining(this), air = new Air(this), chips = chips };
         }
 
         /// Burning people and ground fires (Town/Flamess.cs) and what falls off a car (CarBits) come here too. Once, before the first level is built.

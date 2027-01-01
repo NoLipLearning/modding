@@ -231,6 +231,7 @@ namespace PaidLeave.Sim
                 if (p.x - R < b.minX || p.x + R > b.maxX || p.z - R < b.minZ || p.z + R > b.maxZ) return true;
                 foreach (var s in ColliderGrid.SolidsNearPoint(solids, p.x, p.z, R))
                 {
+                    if (Mayhem.Soft(world, s)) continue;
                     var dx = p.x - Math.Max(s.minX, Math.Min(p.x, s.maxX));
                     var dz = p.z - Math.Max(s.minZ, Math.Min(p.z, s.maxZ));
                     if (dx * dx + dz * dz < R * R) return true;
@@ -445,6 +446,7 @@ namespace PaidLeave.Sim
             {
                 // The pursuit moves its own cars (see `pursuit.ts`).
                 if (car.rail != null) continue;
+                if (Smash.Shoved(world, car)) continue;
                 if (MessRules.Sliding(world, car)) continue;
                 if (car.loading == true)
                 {
@@ -520,6 +522,7 @@ namespace PaidLeave.Sim
                 {
                     car.drift = null;
                     var hard = Math.Abs(car.speed);
+                    double? kept = null;
                     if (hard > 6)
                     {
                         world.events.Add(
@@ -535,7 +538,9 @@ namespace PaidLeave.Sim
                         var hit = Touched(world, car);
                         if (hit != null)
                         {
+                            kept = Smash.Hit(world, hit.other, hit.at, V8.Sin(course) * car.speed, V8.Cos(course) * car.speed, Smash.Weight(car));
                             CarDents.DentAt(car, hit.at, hard);
+                            Smash.Near(world, car, hit.at, hard);
                             if (hit.other != null && hit.other.rail == null) CarDents.DentAt(hit.other, hit.at, hard);
                         }
                         if (car.ai == null && !ByCrew(car)) TownJokes.HitBuilding(world, car.pos);
@@ -543,7 +548,7 @@ namespace PaidLeave.Sim
                     var hitAt = car.speed;
                     car.pos = was.pos;
                     car.yaw = was.yaw;
-                    car.speed = -car.speed * 0.15;
+                    car.speed = kept is { } part ? car.speed * part * 0.85 : -car.speed * 0.15;
                     // A player's car glances off the way a hit corner pushes it, rather than freezing square on.
                     if (car.ai == null && !ByCrew(car)) Glance(world, car, hitAt);
                     // A player pressing on against a wall for a few seconds is wedged: back on the road (plan W5).
@@ -613,6 +618,7 @@ namespace PaidLeave.Sim
             {
                 foreach (var s in ColliderGrid.SolidsNearPoint(solids, p.x, p.z, R))
                 {
+                    if (Mayhem.Soft(world, s)) continue;
                     var x = Math.Max(s.minX, Math.Min(p.x, s.maxX));
                     var z = Math.Max(s.minZ, Math.Min(p.z, s.maxZ));
                     if (V8.Pow(p.x - x, 2) + V8.Pow(p.z - z, 2) < R * R)
@@ -731,7 +737,7 @@ namespace PaidLeave.Sim
             var b = world.level.bounds;
             if (p.x < b.minX || p.x > b.maxX || p.z < b.minZ || p.z > b.maxZ) return true;
             foreach (var s in SharedInterior.LevelGeometry(world.level).solids)
-                if (p.x > s.minX && p.x < s.maxX && p.z > s.minZ && p.z < s.maxZ) return true;
+                if (p.x > s.minX && p.x < s.maxX && p.z > s.minZ && p.z < s.maxZ && !Mayhem.Soft(world, s)) return true;
             foreach (var other in world.cars)
             {
                 if (other == car) continue;

@@ -456,13 +456,13 @@ namespace PaidLeave
             Moving++;
         }
 
-        /// Dust off a surface: a few quick puffs straight out, and a cloud that hangs there and thins away.
-        public void Dust(uint seed, Vector3 at, Vector3 n, int many, Vector3 color)
+        /// Dust off a surface: a few quick puffs straight out, and a cloud that hangs there and thins away (not when `brief`).
+        public void Dust(uint seed, Vector3 at, Vector3 n, int many, Vector3 color, bool brief = false)
         {
             var d = new Dice(seed);
             // Ground to powder it is paler than the thing itself.
             var pale = Vector3.Lerp(color, new Vector3(0.9f), 0.3f);
-            for (var i = 0; i < many * 3 + 2; i++)
+            for (var i = 0; i < (brief ? many * 2 : many * 3 + 2); i++)
             {
                 var quick = i < many * 2;
                 var p = new Puff
@@ -883,6 +883,8 @@ namespace PaidLeave
             }
         }
 
+        /// For the checks: sparks in the air.
+        public int Glowing { get { var n = 0; foreach (var s in sparks) if (s.life > 0) n++; return n; } }
         /// Where every piece is, for the checks: place, and 1 if it lies still.
         public List<(Vector3 at, bool still, bool stays)> All()
         {

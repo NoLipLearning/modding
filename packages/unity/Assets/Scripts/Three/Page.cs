@@ -21,7 +21,7 @@ namespace PaidLeave.Three
         }
         public static int Order(string name) => (int)Enum.Parse(typeof(Do), name);
         static int made;
-        public readonly int id = ++made;
+        public readonly int id = System.Threading.Interlocked.Increment(ref made);
         public List<double> orders = new List<double>();
         /// The words the orders speak of by number, shared by every sheet.
         public static readonly List<string> Words = new List<string>();

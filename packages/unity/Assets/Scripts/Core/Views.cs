@@ -44,6 +44,8 @@ namespace PaidLeave.Core
         public IRainElsewhere rain;
         /// Smoke, steam, water and fire in the air.
         public IAirFx air;
+        /// Chips, sparks, glass and dust off a crash.
+        public IChips chips;
         /// Falls on Unity's physics (`Install()` comes before the first level is built); null: the rules' own bodies.
         public Ragdolls falls;
         /// Reads the dog's model; null: the models folder.
@@ -129,9 +131,15 @@ namespace PaidLeave.Core
         public IReadOnlyList<IPerson> extras => others;
         public IReadOnlyList<IPerson> civilians => bystanders;
         public IReadOnlyList<IPerson> teammates => mates;
+        /// The two medics, for the checks.
+        public IReadOnlyList<IPerson> Medics => medics;
 
         /// The cars' springs, for whoever connects the computers of a co-op call.
         public SprungCars Springs => springs;
+        /// What flies off crashed cars, for the checks; null without `Smash.On`.
+        public SmashFx Crashes => cars.smash;
+        /// For checks: what came off a car and does not lie still yet.
+        public IEnumerable<string> Restless => cars.Restless;
         public readonly Ragdolls Falls;
 
         readonly IPeople people;
@@ -248,6 +256,10 @@ namespace PaidLeave.Core
             props = new SceneProps(scene);
             springs = new SprungCars(world);
             cars = new MovingCars(scene, springs);
+            Cars.Sinks = Smash.On ? 0.55f : 0.28f;
+            Cars.Drops = Smash.On;
+            if (Smash.On) cars.Panels(world);
+            if (Smash.On && lent.chips != null) cars.smash = new SmashFx(scene, lent.chips, lent.air?.Puffs(SmashFx.Most));
             tyreSmoke = new TyreSmoke(scene, lent.air?.Puffs(44));
             clods = new Clods(scene);
             cars.smokes = (c, t) => tyreSmoke.From(c.pos.x, c.pos.z, c.yaw, t);
@@ -286,6 +298,11 @@ namespace PaidLeave.Core
             var v = new LevelView(next, maxAniso, scene, look, only);
             Hills.Set(next);
             OffWalls.SetWalls(next);
+            if (only == null)
+            {
+                AtRest.Settle(v);
+                Impacts.Ready(v.root);
+            }
             return v;
         }
 
@@ -701,6 +718,7 @@ namespace PaidLeave.Core
             if (id == "k9:handler") return handler;
             if (id.StartsWith("medic:", StringComparison.Ordinal)) return At(medics, id.Substring(6));
             if (id.StartsWith("fire:", StringComparison.Ordinal)) return At(fireDept.Crew, id.Substring(5));
+            if (id.StartsWith("officer:", StringComparison.Ordinal)) return At(mates, id.Substring(8));
             var wi = (int)Raycast.WalkerIndex(id);
             return wi >= 0 ? wi < walkers.Count ? walkers[wi] : null : Bystander(id);
         }
@@ -729,6 +747,13 @@ namespace PaidLeave.Core
                 var was = wasHit.TryGetValue(e.id, out var w) ? w : (double.PositiveInfinity, double.PositiveInfinity);
                 wasHit[e.id] = (Math.Min(was.Item1, e.t), e.dead == true ? Math.Min(was.Item2, e.t) : was.Item2);
             }
+            else if (e.type == "officerHit")
+            {
+                var id = Others.OfficerWho(e.oi ?? 0);
+                wasHit[id] = (e.t, e.hp <= 0 ? e.t : double.PositiveInfinity);
+            }
+            // On their feet again.
+            else if (e.type == "officerUp" && wasHit.TryGetValue(Others.OfficerWho(e.oi ?? 0), out var hurt)) wasHit[Others.OfficerWho(e.oi ?? 0)] = (hurt.Item1, double.PositiveInfinity);
             // Somebody new.
             else if (e.type == "hordeSpawn") wasHit.Remove(e.id);
             posing.Note(e);
@@ -976,7 +1001,7 @@ namespace PaidLeave.Core
                 h.Update(f.t);
                 h.SetFace(new FaceInput
                 {
-                    mood = o.alive ? null : "out", opening = open, expression = o.alive ? f.acting?[who]?.expression : null, t = f.t,
+                    mood = o.alive ? CivFace(who, false) : "out", opening = open, expression = o.alive ? f.acting?[who]?.expression : null, t = f.t,
                     speaking = slot == null ? null : mouths.Speaking(slot),
                 });
                 return;
@@ -985,7 +1010,7 @@ namespace PaidLeave.Core
             h.Dressed.carry.Hold(up && o.bottle == true ? "extinguisher" : shown);
             h.Dressed.tools.Set(shown != null ? 0 : (int)o.weapon, o.recoil, f.t, recorded, o.lg);
             posing.Pose(h, i, o, f, levelData.doors, x);
-            faces.Show(h, who, f, 501 + i, b.root.position.x, b.root.position.z, posing.Yaw, null, up ? null : o.lying == true ? "pain" : "out", slot);
+            faces.Show(h, who, f, 501 + i, b.root.position.x, b.root.position.z, posing.Yaw, null, up ? CivFace(who, false) : o.lying == true ? "pain" : "out", slot);
             // After the pose: the box goes where his hands are now.
             FpvPilot.DressPilot(h, up && flies ? f.fpv : null, f.t);
             RiotGear.Steady(h.Dressed, posing.Yaw);

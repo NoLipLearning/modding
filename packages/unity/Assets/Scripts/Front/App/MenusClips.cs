@@ -52,43 +52,9 @@ namespace PaidLeave.Front
             prep = null;
             makingClip = false;
         }
-        /// Call when a call's review comes up. Off under `?test`.
-        partial void SchedulePrep()
-        {
-            StopPrep();
-            if (AddressUi.Has("test")) return;
-            prepTimer = Clock.SetTimeout(() =>
-            {
-                prepTimer = 0;
-                PrepClip();
-            }, 1200);
-        }
-        void PrepClip()
-        {
-            if (prep != null || clipRun != null || Mode != "review" || lastShift != null || lastCall == null || lastReview == null) return;
-            if (d.Videos.CannotClip() != null) return;
-            var rec = lastCall["recording"];
-            var format = ClipFormatUi.Now;
-            var range = ClipRange(lastCall, null);
-            var key = ClipKey(rec, range, format);
-            if (clipReady?.key == key) return;
-            d.Videos.Start(rec, lastReview, Officer, true);
-            var me = new Prep { Key = key, Job = new ClipJob() };
-            prep = me;
-            makingClip = true;
-            me.Job.Progress = p => me.OnProgress?.Invoke(p);
-            me.Done = Making(me.Job, job => d.Videos.MakeClip(range.start, range.end, format, true, job));
-            me.Done.Then(made =>
-            {
-                if (prep != me) return;
-                prep = null;
-                makingClip = false;
-                if (made.film == null) return;
-                clipReady = (key, made.film);
-                // The best moment loops under the news card while the player reads.
-                if (Mode == "review") ReviewUi.ShowAutoReplay(made.film.Path);
-            });
-        }
+        /// The best moment used to be filmed behind every review, in case somebody pressed Share: the film was on show while it was
+        /// made, and it read as the game sharing by itself. Now a clip is only made when the player asks for one.
+        partial void SchedulePrep() => StopPrep();
 
         partial void ShareClip((double start, double end)? marked)
         {

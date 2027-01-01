@@ -14,6 +14,11 @@ namespace PaidLeave.Sim
 
     public static class Commands
     {
+        /// <summary>Orders about where somebody's body goes, and what they say to one they do not follow yet.</summary>
+        internal static readonly List<string> BODY = new List<string> { "hands", "knees", "ground", "stop" };
+
+        internal const string WHY = "Why? What for?";
+
         /// <summary>
         /// He lies there because the scene has him lie there, and the scene goes on whatever he is ordered: he does not get up for it.
         /// </summary>
@@ -235,6 +240,8 @@ namespace PaidLeave.Sim
         public static bool CanSearch(World w)
         {
             var d = w.driver;
+            // Not through the shut doors of the ambulance.
+            if (Ems.OnGurney(w, Js.Truthy(w.si) ? $"extra{Js.Str(w.si)}" : "driver")) return false;
             return w.officer.alive && w.proc.searchedAt < 0 && Near(w, 1.9) && (DriverMood.SUBMITTING.Contains(d.state) || d.state == "tased" && d.t > 1 || d.state == "down" && d.hp > 0);
         }
 
@@ -454,6 +461,9 @@ namespace PaidLeave.Sim
                             true
                         );
                     }
+                    // Not yet: the first time they say so, rather than stand there as if nobody had spoken.
+                    else if (rep == 1 && st == "standing" && world.incident.real == null)
+                        DriverActions.DriverSay(world, WHY, true);
                     break;
                 case "behind":
                     if (st == "struggling") StopResisting(world, aimed, dist, rep.Value);

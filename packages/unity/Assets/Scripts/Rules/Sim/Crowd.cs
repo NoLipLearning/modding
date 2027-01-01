@@ -106,6 +106,9 @@ namespace PaidLeave.Sim
                 var e = events[(int)i];
                 if (e.type == "shot") Hear(world, rng, (XZ)e.from, SHOT_RANGE, "shot");
                 else if (e.type == "taser") Hear(world, rng, (XZ)e.a, TASE_RANGE, "taser");
+                // Somebody thrown through the air by a car: nobody stands by as if nothing happened.
+                else if (Mayhem.On && e.type == "carHit" && Js.Same(e.kind, "hit") && !Js.Same(e.car, "body"))
+                    Hear(world, rng, new XZ { x = ((Vec3)e.at).x, z = ((Vec3)e.at).z }, FIGHT_RANGE, "fight");
                 else if (e.type == "punch" && e.phase == "land")
                 {
                     // The punch has no position of its own: it is where whoever threw it stands.
@@ -260,7 +263,7 @@ namespace PaidLeave.Sim
                     var a = w.pos;
                     var b = other.pos;
                     if (V8.Hypot(a.x - b.x, a.z - b.z) > 2.6 || V8.Hypot(b.x - at.x, b.z - at.z) <= range) continue;
-                    if (SharedInterior.LevelGeometry(world.level).solids.Exists(
+                    if (Mayhem.Left(world).solids.Exists(
                             s => Math.Max(a.x, b.x) >= s.minX
                             && Math.Min(a.x, b.x) <= s.maxX
                             && Math.Max(a.z, b.z) >= s.minZ
@@ -389,7 +392,7 @@ namespace PaidLeave.Sim
                 var z0 = w.pos.z;
                 w.pos.x += dx * speed * Types.DT;
                 w.pos.z += dz * speed * Types.DT;
-                var solids = SharedInterior.LevelGeometry(world.level).solids;
+                var solids = Mayhem.Left(world).solids;
                 WalkRules.OpenDoors(world, w.pos);
                 Player.Collide(w.pos, 0.35, solids, world.level.bounds);
                 Doors.CollideDoors(world, w.pos, 0.3);

@@ -34,6 +34,7 @@ namespace PaidLeave.Core
                 if (!Mine(e) && Own.Contains(e.type) && officers) OnMateEvent(w, e);
                 else OnEvent(w, e);
             }
+            Landings(w);
         }
 
         void Kick(double pitch, double yaw) => Input.Kick(pitch, yaw);
@@ -68,6 +69,8 @@ namespace PaidLeave.Core
         /// 'down' event) stays quiet.
         void ShotLands(World w, SimEvent e)
         {
+            // Somebody in uniform who is down already says nothing about it (`officerHit` does the rest).
+            if (Shot(e) is { kind: "civilian" } cop && cop.id.StartsWith("officer:", StringComparison.Ordinal)) Sfx?.Thud(P(cop.p));
             if (!(Shot(e) is { kind: "driver" } hit)) return;
             Sfx?.Thud(P(hit.p));
             if (Hurt(w, e).hp > 0) Reaction(w, e, "yelp", pick => Sfx.Voice(ShotVoices, P(hit.p), 0.95, 0.1, pick), false);
@@ -717,6 +720,39 @@ namespace PaidLeave.Core
                 StartGesture(e.how == "kick" || e.how == "wedge" ? "kick" : e.open == true ? "doorPush" : "doorPull", e.t);
         }
 
+        double lastBang = -9;
+        readonly Dictionary<string, double> flying = new Dictionary<string, double>();
+
+        /// With `Mayhem.On`: metal is heard and dust is seen when a car runs into somebody, not only them.
+        void Bang(World w, SimEvent e)
+        {
+            if (w.cars.Find(c => c.id == e.car as string) == null || e.speed < 5 || w.t - lastBang < 0.25) return;
+            lastBang = w.t;
+            d.gore?.ApplyEvent(e, d.views.Driver);
+            Sfx?.BodyHit(new V3(e.at.x, 0.8, e.at.z), (double)e.speed);
+        }
+
+        /// With `Mayhem.On`: whoever comes down out of the air is heard, and the dust flies.
+        void Landings(World w)
+        {
+            if (!Sim.Mayhem.On) return;
+            if (w.bodies == null) { flying.Clear(); return; }
+            foreach (var (id, b) in w.bodies.Entries())
+            {
+                var o = (int)RagdollBody.P.pelvis * 3;
+                double x = b.rd.pos[o], z = b.rd.pos[o + 2], high = b.rd.pos[o + 1] - SharedTerrain.HeightAt(w.level, x, z);
+                if (high > 0.75) flying[id] = Math.Max(high, flying.TryGetValue(id, out var had) ? had : 0);
+                else if (high < 0.38 && flying.TryGetValue(id, out var from))
+                {
+                    flying.Remove(id);
+                    if (from < 1) continue;
+                    var at = new V3(x, 0.2, z);
+                    Sfx?.BodyHit(at, 5 + from * 2, false);
+                    d.gore?.ApplyEvent(new SimEvent { t = w.t, type = "bodyLands", who = id, at = new Vec3 { x = x, y = 0, z = z } }, d.views.Driver);
+                }
+            }
+        }
+
         void CarHit(World w, SimEvent e)
         {
             var at = new V3(e.at.x, 0.8, e.at.z);
@@ -731,6 +767,7 @@ namespace PaidLeave.Core
                 Sfx?.Thud(at);
                 if (e.dead != true && e.who as string != MeId) Sfx?.Voice(new[] { "fear_squeal", "hit_yelp_sharp", "pain_high_voice" }, at, 1, 0.3);
                 else if (e.dead == true) Sfx?.Crash(at);
+                if (Sim.Mayhem.On) Bang(w, e);
             }
             // Whoever is behind the wheel feels it through the car.
             if (w.cars.Find(c => c.id == e.car as string)?.seats.Contains(Me) != true) return;

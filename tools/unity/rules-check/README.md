@@ -23,6 +23,22 @@
 - `Sim/Recorder.cs`: the recording has the clock the player saw, in a shift too (the same in TypeScript).
 - `Shared/TimeOfDay.cs`: the video's title card says the recording's hour (`CaptionAt`, the same in TypeScript).
 - `Director/Best.cs`: a best moment stops before the bodycam is switched off (`LitUntil`, the same in TypeScript).
+- `Sim/Mayhem.cs` (new, C# only, off unless the game starts with `--chaos`) and the lines that ask it in `Sim/CarHit.cs`, `Sim/Tumble.cs`, `Sim/Vehicle.cs`, `Sim/LimpCars.cs`: wilder falls and crashes.
+- `Sim/Smash.cs` (new, C# only, off with `--old-crashes`; this check leaves it off), the two places that ask it in `Sim/Vehicle.cs`, and `Vehicle.shunt` in `Plumbing/Sim.Types.cs`: a car that is run into is shoved.
+- Only faster, with the same numbers (`AGAINST=<the copy before it> compare.mjs all --seeds 7` after any more of this): `Runtime/V8.cs` (sines up to 16 turns), `Sim/Player.cs` (`Edges`), `Sim/Doors.cs` (`DoorFar`), `Sim/Walk.cs`, `Sim/Nav.cs`, `Sim/Ems.cs`, `Sim/EmsCrew.cs`, `Sim/FireCrew.cs`, `Sim/CotPath.cs` (`CotAcross`), `Sim/ColliderGrid.cs` (`SolidsNearPoint`), `Sim/Raycast.cs`, `Sim/Skeleton.cs`, `Sim/Ragdoll/Solver.cs`, `Shared/Terrain.cs`.
+- `Sim/Raycast.cs`, `Combat.cs`, `Shotgun.cs`, `Rifle.cs`: a round meets an officer's real body, standing or limp, and leaves a wound there.
+- `Sim/Driver/ReachIn.cs` (new), `Ai.cs`, `Wildcards.cs`, `Twists.cs`, `Scene.cs`, `Skeleton.cs`, `Director/Plan.cs`: a driver who goes for something walks back to the car and leans in for it, or takes it from the waistband.
+- `Sim/PersonalSpace.cs`, `K9.cs`: an open car door is solid, and medics and backup keep clear of it.
+- `Sim/PersonalSpace.cs` (`RoundDoorEdge`), `Driver/ReachIn.cs`, `Driver/Ai.cs`: a driver who reaches into the car walks round the edge of the open door, and straightens up before he turns to you.
+- `Sim/Ems.cs`, `Backup.cs`: nobody cuffs somebody the medics are lifting or have on the stretcher; the medics wait for cuffs that are going on.
+- `Sim/Walk.cs`, `Backup.cs`: everybody on foot goes wide round the edge of an open car door (not in Real Calls).
+- `Sim/EmsBeside.cs` (`KneelsToCuff`, `Reaches`), `EmsPatient.cs`: officer and medic kneel on opposite sides of somebody, measured where the picture puts them; medics stay on the patient's side of a counter.
+- `Sim/EmsBeside.cs`, `Ems.cs`, `Backup.cs`, `PersonalSpace.cs`: whoever cuffs somebody the medics treat kneels in a spot of their own, and backup stands back before the patient is carried off.
+- `Sim/Driver/Temper.cs`: nobody calms down within 15 seconds of a shot.
+- `Sim/K9.cs`: dispatch says the dog can be had; he only comes when called.
+- `Sim/Menu.cs`, `Commands.cs`, `Mission.cs`, `Driver/Lines.cs`: what can be said fits what has been said and done.
+- `Sim/Dialogue/Floor.cs`, `Delivery.cs`: a person's lines all play at one speed, closer to how they were recorded.
+- `Sim/Looks.cs`: caps instead of bare visors on ordinary people.
 
 Add a line here with every other change.
 
@@ -35,6 +51,7 @@ node tools/unity/rules-check/compare.mjs horde/bar-fight:3
 node tools/unity/rules-check/compare.mjs bar-fight:5 --officers 2       # co-op
 node tools/unity/rules-check/compare.mjs bar-fight:7 --speed            # how long a tick takes
 node tools/unity/rules-check/compare.mjs all --seeds 7 --lines           # also which voice lines are read in ahead (Core/NextLines.cs)
+AGAINST=<another copy of the repo> node tools/unity/rules-check/compare.mjs all --seeds 7   # against the C# there: for making it faster
 node tools/unity/rules-check/compare.mjs catalog                        # content/ as both read it
 ```
 

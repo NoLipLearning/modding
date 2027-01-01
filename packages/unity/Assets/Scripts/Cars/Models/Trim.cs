@@ -21,7 +21,7 @@ namespace PaidLeave.Models
         public static void WheelFace(Kit k, string type, double s, double z)
         {
             var u = type == "sedan" ? 0 : type == "hatch" ? 170 : 340;
-            Face(k, Solid.Circle(0.22, 16), s * 0.982, 0.34, z, (s * Math.PI) / 2, u + 3, 4, 162, 162);
+            Face(k, Solid.Circle(0.22, 16), s * 0.962, 0.34, z, (s * Math.PI) / 2, u + 3, 4, 162, 162);
         }
         /// The middle of an ordinary car's steering wheel: well under the chin and within reach of the hands.
         static readonly (double x, double y, double z) WHEEL = (0.42, 0.89, 0.46);

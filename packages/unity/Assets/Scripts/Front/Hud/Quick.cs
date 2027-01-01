@@ -82,7 +82,9 @@ namespace PaidLeave.Front
             // Nobody is told to show their hands with a sky full of drones.
             if (q.lines.Length == 0 || w.Swarm && !w.Scene) return;
             // The list is that of a moment ago; what the lines say is of now.
-            var lines = q.lines = q.lines.Select(l => w.Of(l.Id) ?? l).ToArray();
+            var lines = q.lines = q.lines.Select(l => w.Of(l.Id) ?? l).Where(l => !string.IsNullOrEmpty(l.Label)).ToArray();
+            // Just said, and nothing to say in its place yet.
+            if (lines.Length == 0) return;
             var n = lines.Length;
             var sel = q.Sel;
             var rowH = Scale.Fs(24);

@@ -98,6 +98,7 @@ namespace PaidLeave.Core
     {
         public readonly GameFiles Files;
         public readonly Views Views;
+        public readonly Gore Gore;
         public readonly Play Play;
         public readonly CallDesk Desk;
         public readonly LiveSounds Sounds;
@@ -145,7 +146,7 @@ namespace PaidLeave.Core
             weight = new Mover { Make = () => new Weight(() => Play?.World) };
             Views = new Views(MenuLevel(), 8, new PeopleMaker { weight = weight.Make }, Sounds.Engine.Mouths, () => Play?.World, lent);
             chest = new ChestRig(Views.camera);
-            var gore = new Gore(Views.scene, () => Settings.GoreAmount(deps.settings.Gore), () => Views.level.root,
+            var gore = Gore = new Gore(Views.scene, () => Settings.GoreAmount(deps.settings.Gore), () => Views.level.root,
                 () => Views.camera.GetWorldPosition(new Vector3()), () => parts.Effects.Solids, parts.Effects.Flecks);
             var wires = new TaserWires(Views.scene);
             var mist = new SprayMist(Views.scene, Views.camera, parts.Effects.Mist);
@@ -442,11 +443,15 @@ namespace PaidLeave.Core
                 SettingsChanged();
             }
             Doc.ById("menu").Hidden = true;
+            Menus.Filmed = true;
             // Nobody presses the start button, and that is what wakes the sound.
             Sounds.MarkCall();
             Sounds.Wake();
             // The horde is not a call of its own, but something that happens in the bar.
             var horde = call == "horde";
+            var scene = call.StartsWith("chaos:") ? call.Substring(6) : null;
+            var crash = call.StartsWith("crash:") ? call.Substring(6) : null;
+            if (scene != null || crash != null) call = Staged.Call;
             // "Hot Air", the march in inflatable suits.
             var march = call is "hot-air" or "hot-air:clip" or "hot-air:mess" or "hot-air:full" or "hot-air:above";
             // "crowd:60": that many people before the bar (Rules/Sim/Mobs.cs).
@@ -477,6 +482,12 @@ namespace PaidLeave.Core
             Desk.Mode = "play";
             untidy = true;
             Sounds.Scene("world");
+            if (scene != null || crash != null)
+            {
+                deps.settings.CamFx = 0;
+                if (crash != null) StagedCrashes.Begin(Play, crash); else Staged.Begin(Play, scene);
+                return;
+            }
             if (call is "hot-air:clip" or "hot-air:mess" or "hot-air:full" or "hot-air:above")
             {
                 if (call == "hot-air:clip") MarchFilm.Begin(Play);

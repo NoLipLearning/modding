@@ -55,12 +55,12 @@ static partial class Program
             string Play(bool crowds)
             {
                 var world = Make(7, crowds);
-                var bot = Chaos.ChaosBot(7);
+                var bot = PaidLeave.Sim.Chaos.ChaosBot(7);
                 var said = new SortedSet<string>();
                 for (var t = 0; t < 30 * 60 && !WorldRules.IsFinished(world); t++)
                 {
                     WorldRules.Step(world, bot(world, 0));
-                    if (t % 30 == 0) foreach (var s in Chaos.Sanity(world)) said.Add(s[0]);
+                    if (t % 30 == 0) foreach (var s in PaidLeave.Sim.Chaos.Sanity(world)) said.Add(s[0]);
                 }
                 return string.Join(", ", said);
             }

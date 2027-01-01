@@ -64,9 +64,12 @@ namespace PaidLeave.Sim
         internal static void Flail(Ragdoll rd, double t, double from, double floor)
         {
             var s = t - from;
+            // Thrown, they fight it for as long as they fly.
+            var wild = Mayhem.Flies(rd);
+            var (mill, end) = wild ? (1.5, 2) : (BRACE.mill, BRACE.end);
             double At(double i, double x) => rd.pos[(int)(i * 3 + x)];
             double Speed(double i, double x) => (At(i, x) - rd.prev[(int)(i * 3 + x)]) / H;
-            if (s > BRACE.end
+            if (s > end
                 || rd.tased != null
                 || rd.drive != null
                 || rd.handsBehind
@@ -80,7 +83,7 @@ namespace PaidLeave.Sim
             var part1 = v > 0.2 ? new List<object> { vx / v, vz / v } : new List<object> { 0d, 0d };
             var dx = part1[0];
             var dz = part1[1];
-            var ease = Math.Min(1, s / 0.06) * Math.Min(1, (BRACE.end - s) / 0.2);
+            var ease = Math.Min(1, s / 0.06) * Math.Min(1, (end - s) / 0.2);
             foreach (var item in ARMS.Each())
             {
                 var shoulder = item[0];
@@ -90,7 +93,7 @@ namespace PaidLeave.Sim
                 var own = new List<double> { 0, 1, 2 }.ConvertAll(x => Speed(shoulder, x));
                 var go = new List<double> { 0, 1, 2 }.ConvertAll(x => At(hand, x) - At(shoulder, x));
                 List<double> want = null;
-                if (s < BRACE.mill)
+                if (s < mill)
                 {
                     // Round the shoulder, in the plane they are falling in: one arm a little behind the other.
                     var w = BRACE.spin * (side > 0 ? 1 : 0.8);
@@ -130,11 +133,11 @@ namespace PaidLeave.Sim
                 var hip = item[1];
                 var side = item[2];
                 if (Js.Truthy(rd.limp.At(foot))) continue;
-                var kick = side * V8.Cos(s * 16) * 2.4;
+                var kick = side * V8.Cos(s * 16) * (wild ? 5 : 2.4);
                 RagdollForces.Steer(
                     rd,
                     new List<double> { foot },
-                    0.2 * ease,
+                    (wild ? 0.5 : 0.2) * ease,
                     _3 => (IStagePieceOff)new StagePieceOff {
                         x = Speed(hip, 0) + (double)dx * kick,
                         y = null,
