@@ -171,6 +171,12 @@ namespace PaidLeave.Sim
                 world.k9 = null;
                 return;
             }
+            // On a stop nobody brings a dog nobody asked for: dispatch says he can be had (`Offer`).
+            if (!force && !K9CalmRules.IsCrisis(world))
+            {
+                world.k9 = null;
+                return;
+            }
             var car = K9CalmRules.IsCrisis(world)
                 ? Suspects.MainSuspect(world).pos
                 : Points.PointAt(world, "suspectCar");
@@ -275,6 +281,7 @@ namespace PaidLeave.Sim
                 world.level.bounds
             );
             VehicleRules.CollideCars(world, p, r);
+            PersonalSpace.OffCarDoor(world, p, 0, null, false, true);
         }
 
         /// <summary>The same for the dog and for his handler, for whoever else moves them.</summary>
@@ -511,8 +518,24 @@ namespace PaidLeave.Sim
             world.k9.since = world.t;
         }
 
+        internal const string OFFER_LINE = "Copy, Twelve. You can ask for the K9. He finds people. Mostly people with food.";
+
+        /// <summary>
+        /// On some stops dispatch says the dog is free, and "K9" goes on the short list for a while. He used to walk up by
+        /// himself half a minute in ("why did the dog randomly show up unprompted").
+        /// </summary>
+        internal static void Offer(World world)
+        {
+            if (world.t < ARRIVE_S || world.t - Types.DT >= ARRIVE_S) return;
+            if (!StopRules.IsStop(world) || world.opts.k9 == false || world.opts.patrol == true || !K9FindRules.CanCallDog(world)) return;
+            if (RngRules.CreateRng(Js.Ushr(Js.Xor32(world.seed, 0x9d09), 0)).Next() >= K9_CHANCE || Menu.PastTalk(world)) return;
+            MissionRules.Radio(world, OFFER_LINE);
+            Commands.Follow(world, new List<string> { "k9" });
+        }
+
         public static void UpdateK9(World world)
         {
+            Offer(world);
             var k = world.k9;
             if (k == null || k.phase == "gone") return;
             var was = new Vec3(k.dog.pos);

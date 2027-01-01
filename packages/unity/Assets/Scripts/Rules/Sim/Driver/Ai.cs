@@ -137,7 +137,7 @@ namespace PaidLeave.Sim
                 return;
             }
             DriverActions.SetState(world, "reaching");
-            world.events.Add(new SimEvent { t = world.t, type = "reach" });
+            world.events.Add(ReachIn.Event(world));
             DriverActions.DriverSay(world, DriverLines.FreshLine(world, "reach"), true);
         }
 
@@ -511,10 +511,22 @@ namespace PaidLeave.Sim
                     break;
                 }
                 case "reaching":
-                    target = SkeletonRules.POSES["reach"];
+                {
+                    // Back to the open door first, if it is the car he goes for.
+                    var to = ReachIn.Going(world, prevT);
+                    if (to != null)
+                    {
+                        yawT = to.Value;
+                        yawRate = 9;
+                        break;
+                    }
+                    var car = ReachIn.DoorWay(world) != null;
+                    var goesFor = world.incident.reachItem?[d.intent];
+                    target = SkeletonRules.POSES[car ? "reachIn" : goesFor == "knife" ? "reach" : "waistband"];
                     // The hand going for the waistband is the wind-up; the item shows a second later.
-                    if (prevT == 0) Tells.TellNow(world, "draw", 1);
-                    yawT = ahead - Math.PI / 2;
+                    if (prevT <= 0) Tells.TellNow(world, "draw", 1);
+                    // Turned half away, so that the hand is on the far side of him.
+                    yawT = car || goesFor == "knife" ? ahead - Math.PI / 2 : faceYaw + 0.9;
                     if (d.t > 1 && !d.gunOut && !d.knifeOut && !d.phoneOut)
                     {
                         var item = d.reachGun == true
@@ -552,6 +564,7 @@ namespace PaidLeave.Sim
                         }
                     }
                     break;
+                }
                 case "holding":
                     target = SkeletonRules.POSES["holdPhone"];
                     yawT = faceYaw;
@@ -907,7 +920,7 @@ namespace PaidLeave.Sim
             }
             if (Js.Truthy(world.scene?.pose)) target = SceneRules.ScenePose(world, target);
             // A hand sliding to the waistband (the draw wind-up) shows whatever he was doing.
-            if (Tells.WindingUp(d, "draw")) target = SkeletonRules.POSES["reach"];
+            if (Tells.WindingUp(d, "draw") && d.state != "reaching") target = SkeletonRules.POSES["waistband"];
             if (d.state == "hands_up" || d.state == "standing")
             {
                 if (d.facingAway && !waiting)

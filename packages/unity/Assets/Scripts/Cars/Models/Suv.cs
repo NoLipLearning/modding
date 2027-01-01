@@ -32,7 +32,7 @@ namespace PaidLeave.Models
         }
 
         /// The back wheels' arches, and how far forward and back the cabin is hollow.
-        static readonly (double z, double r) ARCH = (-1.45, 0.43);
+        static readonly (double z, double r) ARCH = (-1.45, 0.39);
         static readonly (double front, double back) HOLLOW = (0.88, -1.58);
         const double BOTTOM = 0.36;
 
@@ -46,8 +46,8 @@ namespace PaidLeave.Models
             s.LineTo(0.03, FOOTWELL.under);
             s.LineTo(0.94, FOOTWELL.under);
             s.LineTo(0.97, bot);
-            s.LineTo(1.45 - 0.43, bot);
-            s.Arc(1.45, bot, 0.43, Math.PI, 0, true);
+            s.LineTo(1.45 - 0.39, bot);
+            s.Arc(1.45, bot, 0.39, Math.PI, 0, true);
             s.LineTo(2.26, bot);
             // Nose: a rolled bumper, an upright grille face, a crowned bonnet.
             s.CurveTo(2.4, 0.4, 2.4, 0.56);

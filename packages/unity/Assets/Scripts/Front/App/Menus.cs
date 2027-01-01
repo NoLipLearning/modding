@@ -344,8 +344,10 @@ namespace PaidLeave.Front
             menu.Hide();
         }
         /// The review or the shift report is about to come up.
+        double readingAt;
         void Reading()
         {
+            if (Mode != "review") readingAt = Clock.Now;
             Mode = "review";
             sounds.Scene("quiet");
         }

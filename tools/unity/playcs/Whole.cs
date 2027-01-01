@@ -224,7 +224,7 @@ static partial class Program
         }
         // ALONE=calls:0/4, buttons, modes, room: Sweep.cs.
         var alone = Environment.GetEnvironmentVariable("ALONE") ?? "";
-        if (alone.StartsWith("calls:") || alone.StartsWith("modes") || alone is "buttons" or "room" or "fixed")
+        if (alone.StartsWith("calls:") || alone.StartsWith("modes") || alone is "buttons" or "room" or "fixed" or "reported")
         {
             var kit = new Sweep.Kit { Shot = Shot, App = app, Made = made, Site = site, Content = content, Want = Want, Turn = Turn, Faults = () => faults, Missing = missing, Display = () => words, Browsed = () => browsed };
             Sweep.Listen(kit);
@@ -232,6 +232,7 @@ static partial class Program
             else if (alone.StartsWith("modes")) Sweep.Modes(kit, alone.Length > 6 ? alone[6..] : "");
             else if (alone == "room") Sweep.Room(kit, ours);
             else if (alone == "fixed") Sweep.Fixed(kit);
+            else if (alone == "reported") Sweep.Reported(kit);
             else
             {
                 var part = alone[6..].Split('/');

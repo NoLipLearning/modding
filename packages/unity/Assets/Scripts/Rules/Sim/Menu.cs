@@ -157,11 +157,34 @@ namespace PaidLeave.Sim
             "holding",
         };
 
+        /// <summary>
+        /// The stop has stopped being about a taillight: shot, tased, a weapon out, run off, or a pistol pointed at them
+        /// now. "Know why I stopped you?" was still on top after a taser.
+        /// </summary>
+        public static bool PastTalk(World w)
+        {
+            var d = w.driver;
+            return d.wounded
+                || d.tasedCount > 0
+                || d.ragdolled
+                || d.gunOut
+                || d.knifeOut
+                || d.fledOnce
+                || d.state == "flee"
+                || w.officer.weapon == 1 && w.officer.aimBlend > 0.6 && DriverActions.AimedAtDriver(w);
+        }
+
+        /// <summary>Badly hurt: what they need is a medic, not an order or a question.</summary>
+        internal static bool Hurt(World w) => w.driver.wounded && w.driver.state is "prone" or "down" or "cuffed";
+
         internal static readonly Table<Func<World, bool>> FITS = new Table<Func<World, bool>> {
-            ["why"] = w => w.driver.state == "in_car"
-            || w.driver.state == "standing",
-            ["license"] = w => ON_FEET.Contains(w.driver.state),
-            ["explain"] = w => ON_FEET.Contains(w.driver.state),
+            ["why"] = w => (w.driver.state == "in_car"
+            || w.driver.state == "standing") && !PastTalk(w),
+            ["record"] = w => !PastTalk(w),
+            ["license"] = w => ON_FEET.Contains(w.driver.state) && !PastTalk(w),
+            ["explain"] = w => ON_FEET.Contains(w.driver.state) && !PastTalk(w),
+            ["whose"] = w => !PastTalk(w),
+            ["sobriety"] = w => !PastTalk(w),
             ["weapons"] = w => w.proc.searchedAt < 0,
             ["stash"] = w => w.proc.searchedAt < 0,
         };
@@ -219,6 +242,11 @@ namespace PaidLeave.Sim
         {
             if (CiviliansTarget.CommandTarget(w).kind == "civilian") return new List<string>(CIV_ORDERS);
             var d = w.driver;
+            // Down with a hole in them, or with a medic at work on them: no orders left, but for the hands on the way to cuffs.
+            if (w.incident.real == null && d.wounded && d.state == "prone")
+                return d.handsBehind || w.ems?.medics.Exists(m => !m.gone && SharedMath.Dist2d(m.pos, d.pos) < 2.5) == true
+                    ? new List<string>()
+                    : new List<string> { "behind" };
             // Once his back is turned, "Turn around" makes way for "Walk back".
             var list = d.facingAway
                 ? ORDERS[d.state].ConvertAll(id => id == "turn" ? "walkback" : id)
@@ -262,7 +290,7 @@ namespace PaidLeave.Sim
             if (id == "search") return Commands.CanSearch(w);
             if (id == "cuff") return Interactions.CanCuff(w);
             if (id == "warn" || id == "ticket") return StopRules.CanEndStop(w);
-            if (id == "sobriety") return StopRules.CanSobriety(w);
+            if (id == "sobriety") return StopRules.CanSobriety(w) && LineFits(w, id);
             if (id == "k9") return K9FindRules.CanCallDog(w);
             if (id == "runLicense") return StopRules.CanRunByRadio(w);
             if (id == "laptop") return StopRules.CanRunByLaptop(w);
@@ -289,6 +317,7 @@ namespace PaidLeave.Sim
         {
             var d = w.driver;
             if (d.gunOut || d.knifeOut || d.phoneOut || d.tell != null) return true;
+            if (PastTalk(w)) return true;
             if (d.state == "exiting" && w.proc.lastOrder != "out") return true;
             if (d.temper.kind == "hostile" || d.mood.anger > 55 || d.mood.panic > 60) return true;
             // Off a traffic stop (a robbery, a shoplifter) the person is a suspect from the start.
@@ -427,7 +456,7 @@ namespace PaidLeave.Sim
             var d = w.driver;
             if (!DialogueTalk.TALKABLE.Contains(d.state)) return null;
             // Face down or on his knees and not yet cuffed: finish that first. Small talk can wait.
-            if (d.state == "prone" || d.state == "kneeling") return null;
+            if (d.state == "prone" || d.state == "kneeling" || w.incident.real == null && Hurt(w)) return null;
             if (d.story != null)
             {
                 var worked = d.mood.anger > 55
@@ -519,7 +548,7 @@ namespace PaidLeave.Sim
             }
             AvailableOrders(w).ForAll(Add);
             // Keep the established one-key default. Optional small talk is also on the full wheel.
-            if (!replying)
+            if (!replying && (w.incident.real != null || !PastTalk(w)))
             {
                 foreach (var id in DialogueCheckin.CheckinLines(w))
                 {

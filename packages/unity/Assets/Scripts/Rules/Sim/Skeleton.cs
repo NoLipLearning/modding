@@ -347,6 +347,39 @@ namespace PaidLeave.Sim
                     ["kneeR"] = 0.2,
                 }
             ),
+            // In through the open door of a car, both hands out of sight: knees bent, flat back, under the roof.
+            ["reachIn"] = Pose(
+                new Table<double?> {
+                    ["hipsY"] = 0.84,
+                    ["spineX"] = 1.25,
+                    ["headX"] = -0.35,
+                    ["shRx"] = -1.75,
+                    ["shRz"] = 0.1,
+                    ["elR"] = -0.25,
+                    ["shLx"] = -1.2,
+                    ["shLz"] = 0.1,
+                    ["elL"] = -0.7,
+                    ["hipLx"] = -0.55,
+                    ["kneeL"] = 0.95,
+                    ["hipRx"] = -0.35,
+                    ["kneeR"] = 0.8,
+                }
+            ),
+            // A hand round to the back of the belt, the other held off.
+            ["waistband"] = Pose(
+                new Table<double?> {
+                    ["spineX"] = 0.1,
+                    ["headX"] = 0.05,
+                    ["shRx"] = 0.55,
+                    ["shRz"] = -0.12,
+                    ["elR"] = -1.05,
+                    ["shLx"] = -0.5,
+                    ["shLz"] = 0.1,
+                    ["elL"] = -0.7,
+                    ["hipLx"] = -0.1,
+                    ["kneeL"] = 0.15,
+                }
+            ),
             ["snack"] = Pose(
                 new Table<double?> { ["shRx"] = -0.5, ["shRz"] = -0.3, ["elR"] = -0.85, ["headX"] = 0.15 }
             ),
