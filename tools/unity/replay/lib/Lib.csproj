@@ -13,7 +13,7 @@
     <Compile Include="$(Scripts)/Front/**/*.cs;$(Scripts)/Store/Store.cs" Exclude="$(Scripts)/**/*Unity.cs" />
     <Compile Include="$(Scripts)/ReplayCamera.cs;$(Scripts)/Core/Doors.cs" />
     <Compile Include="obj/Names.cs" />
-    <Compile Include="$(Scripts)/Replay/**/*.cs;$(Scripts)/Online/**/*.cs;$(Scripts)/Talk/**/*.cs;$(Scripts)/Audio/**/*.cs;$(Scripts)/Planner/**/*.cs" Exclude="$(Scripts)/**/*Unity.cs;$(Scripts)/**/*Host.cs" />
+    <Compile Include="$(Scripts)/Replay/**/*.cs;$(Scripts)/Online/**/*.cs;$(Scripts)/Talk/**/*.cs;$(Scripts)/Audio/**/*.cs;$(Scripts)/Planner/**/*.cs" Exclude="$(Scripts)/**/*Unity.cs;$(Scripts)/**/*Host.cs;$(Scripts)/Replay/Cameras/ThingThree.cs;$(Scripts)/Replay/Player/VideoScene.cs;$(Scripts)/Replay/Player/VideoKit.cs" />
     <ProjectReference Include="../../rules-check/Rules.csproj" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>
