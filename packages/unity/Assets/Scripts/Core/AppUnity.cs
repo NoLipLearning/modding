@@ -38,7 +38,17 @@ namespace PaidLeave.Core
         readonly bool alone;
         readonly string speed;
         readonly System.Collections.Generic.List<float> waits = new(), works = new();
-        readonly System.Collections.Generic.List<string> slow = new();
+        readonly System.Collections.Generic.List<(double ms, string what)> slow = new();
+        /// Only the 60 longest pictures are written down: makes room for one of `ms`, if it is one of them.
+        bool Longest(double ms)
+        {
+            if (slow.Count < 60) return true;
+            var least = 0;
+            for (var i = 1; i < slow.Count; i++) if (slow[i].ms < slow[least].ms) least = i;
+            if (slow[least].ms >= ms) return false;
+            slow.RemoveAt(least);
+            return true;
+        }
         (double at, float work, int sweeps, string parts, string ran) before;
         double ready, first = -1;
         int swept;
@@ -201,8 +211,8 @@ namespace PaidLeave.Core
                 }
                 // Unity says how long a picture took once the next one begins, so what it was made of is kept until then.
                 var all = Time.unscaledDeltaTime * 1000;
-                if (pictures > 1 && all > 33 && slow.Count < 60)
-                    slow.Add(FormattableString.Invariant($"  {before.at:0.0} s, picture {pictures - 1}: {all:0.0} ms, our C# {before.work:0.0}{before.ran}, {(GC.CollectionCount(0) > before.sweeps ? "memory swept" : "no sweep")}; {before.parts}"));
+                if (pictures > 1 && all > 33 && Longest(all))
+                    slow.Add((all, FormattableString.Invariant($"  {before.at:0.0} s, picture {pictures - 1}: {all:0.0} ms, our C# {before.work:0.0}{before.ran}, {(GC.CollectionCount(0) > before.sweeps ? "memory swept" : "no sweep")}; {before.parts}")));
                 before = (clock, work, GC.CollectionCount(0), Timed.Last, ranFrom < 0 || work < 33 ? "" : FormattableString.Invariant($" (the processor worked on it for {Ran() - ranFrom:0} of them)"));
             }
             if (until >= 0 && clock > until)
@@ -256,7 +266,7 @@ namespace PaidLeave.Core
                 + $"made ready beside it: {Beforehand.Made} pieces in {Beforehand.Took:0.0} s{(Beforehand.Done ? "" : ", not done yet")}\n"
                 + $"memory: C# {GC.GetTotalMemory(false) / 1048576} MB, Unity {UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576} MB, swept {GC.CollectionCount(0) - swept} times\n"
                 + $"what our C# is made of, in an average picture:\n{Timed.Say()}"
-                + $"{states.Said}\npictures over 33 ms, from the very first on, {slow.Count} written down (what is not our C# is Unity and the graphics card):\n{string.Join("\n", slow)}\n";
+                + $"{states.Said}\npictures over 33 ms, from the very first on, the {slow.Count} longest (what is not our C# is Unity and the graphics card):\n{string.Join("\n", slow.Select(x => x.what))}\n";
         }
 
         /// From `OnApplicationQuit`: the seat in a co-op game is kept, and the last numbers go out.

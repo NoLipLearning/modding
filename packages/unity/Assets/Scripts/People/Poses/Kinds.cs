@@ -67,7 +67,7 @@ namespace PaidLeave.People
     public interface IBodyParts
     {
         /// How far outside a part a spot is, in that joint's space (rig units; below 0: in it).
-        double Depth(string part, Vector3 at);
+        double Depth(Joint part, Vector3 at);
         /// What the arms stay out of: the shape of the head and chest.
         PaidLeave.Sculpting.Variant Shape { get; }
         void SetAnkle(int side, Quaternion q);

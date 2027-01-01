@@ -114,13 +114,14 @@ namespace PaidLeave.Sim
         /// <summary>Ray vs capsule (segment a-b, radius r). Returns distance or -1. (Inigo Quilez's formulation.)</summary>
         internal static double RayCapsule(Vec3 ro, Vec3 rd, Vec3 a, Vec3 b, double r)
         {
-            var ba = SharedMath.Sub(b, a);
-            var oa = SharedMath.Sub(ro, a);
-            var baba = SharedMath.Dot(ba, ba);
-            var bard = SharedMath.Dot(ba, rd);
-            var baoa = SharedMath.Dot(ba, oa);
-            var rdoa = SharedMath.Dot(rd, oa);
-            var oaoa = SharedMath.Dot(oa, oa);
+            // Thousands of these a second: the same sums as with `SharedMath`, in the same order, with nothing made.
+            double bax = b.x - a.x, bay = b.y - a.y, baz = b.z - a.z;
+            double oax = ro.x - a.x, oay = ro.y - a.y, oaz = ro.z - a.z;
+            var baba = bax * bax + bay * bay + baz * baz;
+            var bard = bax * rd.x + bay * rd.y + baz * rd.z;
+            var baoa = bax * oax + bay * oay + baz * oaz;
+            var rdoa = rd.x * oax + rd.y * oay + rd.z * oaz;
+            var oaoa = oax * oax + oay * oay + oaz * oaz;
             var A = baba - bard * bard;
             var B = baba * rdoa - baoa * bard;
             var C = baba * oaoa - baoa * baoa - r * r * baba;
@@ -131,11 +132,12 @@ namespace PaidLeave.Sim
                 var y = baoa + t * bard;
                 if (y > 0 && y < baba && t >= 0) return t;
             }
-            foreach (var cap in new List<Vec3> { a, b })
+            for (var end = 0; end < 2; end++)
             {
-                var oc = SharedMath.Sub(ro, cap);
-                var bb = SharedMath.Dot(rd, oc);
-                var cc = SharedMath.Dot(oc, oc) - r * r;
+                var cap = end == 0 ? a : b;
+                double ocx = ro.x - cap.x, ocy = ro.y - cap.y, ocz = ro.z - cap.z;
+                var bb = rd.x * ocx + rd.y * ocy + rd.z * ocz;
+                var cc = ocx * ocx + ocy * ocy + ocz * ocz - r * r;
                 var hh = bb * bb - cc;
                 if (hh >= 0)
                 {
@@ -478,7 +480,8 @@ namespace PaidLeave.Sim
             Vec3 origin,
             Vec3 rd,
             double far,
-            Func<HitVolume, bool> skip = null
+            Func<HitVolume, bool> skip = null,
+            List<HitVolume> volumes = null
         )
         {
             if (GoesPast(skel.hips?.p, origin, rd, far)) return null;
@@ -486,7 +489,7 @@ namespace PaidLeave.Sim
             Met near = null;
             Met rim = null;
             var head = false;
-            foreach (var v in SkeletonRules.HitVolumes(skel, big))
+            foreach (var v in volumes ?? SkeletonRules.HitVolumes(skel, big))
             {
                 if (skip(v)) continue;
                 var t = RayCapsule(origin, rd, v.a, v.b, v.r);
@@ -521,6 +524,12 @@ namespace PaidLeave.Sim
         /// <summary>The walker index a civilian id names, or -1 for a real civilian.</summary>
         public static double WalkerIndex(string id) => id.Starts("walker:") ? Js.Num(id.Slice(7)) : -1;
 
+        /// Bodies worked out for several looks at one and the same moment (the camera's four every picture), or null: nobody may move meanwhile.
+        [ThreadStatic] static Dictionary<object, (Skeleton, List<HitVolume>)> still;
+        [ThreadStatic] static Dictionary<object, (Skeleton, List<HitVolume>)> spare;
+        public static void HoldStill() { still = spare ??= new Dictionary<object, (Skeleton, List<HitVolume>)>(); still.Clear(); }
+        public static void Move() { still?.Clear(); still = null; }
+
         /// <summary>Casts against the driver's body parts, the level's colliders and the ground plane (y = 0).</summary>
         public static IBodyHitOrRayHitOrRayHit2 Raycast_(
             World world,
@@ -542,7 +551,15 @@ namespace PaidLeave.Sim
                 (d, si) =>
                 {
                     if (Js.Truthy(si) && d.escaped) return;
-                    var skel = SuspectSkeleton(d);
+                    if (d.ragdoll == null && GoesPast(d.pos, origin, rd, best?.dist ?? maxDist)) return;
+                    List<HitVolume> volumes = null;
+                    Skeleton skel;
+                    if (still != null && still.TryGetValue(d, out var had)) (skel, volumes) = had;
+                    else
+                    {
+                        skel = SuspectSkeleton(d);
+                        if (still != null) still[d] = (skel, volumes = SkeletonRules.HitVolumes(skel, big));
+                    }
                     var h = MeetBody(
                         skel,
                         big,
@@ -550,7 +567,8 @@ namespace PaidLeave.Sim
                         rd,
                         best?.dist ?? maxDist,
                         v => d.lost != null
-                        && Limbs.PartLost(d, v.part, v.hand ?? false)
+                        && Limbs.PartLost(d, v.part, v.hand ?? false),
+                        volumes
                     );
                     if (h != null)
                     {
@@ -570,8 +588,15 @@ namespace PaidLeave.Sim
                 var limp = Bodies.BodyOf(world, c.id);
                 // In a crowd (Mobs.cs, Protest.cs) that leaves too many: standing up, an ordinary body ends well within two metres.
                 if (limp == null && GoesPast(c.pos, origin, rd, best?.dist ?? maxDist, !big && (c.mob != null || c.suit is { size: < 1.2 }) ? 2 : 5)) continue;
-                var skel = limp ?? SkeletonRules.ForwardKinematics(c.pose, c.pos, c.yaw);
-                var h = MeetBody(skel, big, origin, rd, best?.dist ?? maxDist);
+                List<HitVolume> volumes = null;
+                Skeleton skel;
+                if (still != null && still.TryGetValue(c, out var had)) (skel, volumes) = had;
+                else
+                {
+                    skel = limp ?? SkeletonRules.ForwardKinematics(c.pose, c.pos, c.yaw);
+                    if (still != null) still[c] = (skel, volumes = SkeletonRules.HitVolumes(skel, big));
+                }
+                var h = MeetBody(skel, big, origin, rd, best?.dist ?? maxDist, null, volumes);
                 if (h != null)
                 {
                     best = Js.Make(new RayHit { kind = "civilian", id = c.id }, o2 =>

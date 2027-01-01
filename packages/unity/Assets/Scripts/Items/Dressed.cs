@@ -308,6 +308,23 @@ namespace PaidLeave.Items
         {
             cuffs.Update();
             if (bones.smoke.visible && bones.smoke.children.Count == 0) bones.smoke.Add(Smokes.Cigarette());
+            // Out of the picture only their shadow shows it: every fourth picture will do.
+            if (++waited < 4 && Views.Unseen.Is(bones.root, bones.neck)) Views.Unseen.LeaveOut(bones.root, bones.neck, drape ??= Drape);
+            else Drape();
+            var two = busy || bones.gun.visible || bones.knife.visible ? null : carry.InBoth;
+            var both = two != null && SecondHand.Take(bones.L, two.kind, two.spot, HandSize) > 0.5;
+            carry.Phone(bones.phone.visible);
+            carry.Update(t, bag.carrier);
+            foreach (var f in flying) Fly(f, t, floor);
+            return both;
+        }
+
+        int waited;
+        Action drape;
+        /// Everything that hangs over the legs, laid round them as they are now.
+        void Drape()
+        {
+            waited = 0;
             // In a blow-up suit anything hanging over the legs is tucked up: a lifted knee would push it out through the front.
             bool was = tucked;
             tucked = carry.Suited;
@@ -324,12 +341,6 @@ namespace PaidLeave.Items
             // Put on over the rest later (a gown).
             foreach (var g in carry.Worn)
                 if (g.parent == bones.hips && g.children.Count != 0 && g.children[0].name == Skirt.LAID) Skirt.DrapeSkirt((Mesh)g.children[0], bones.legs, Loose);
-            var two = busy || bones.gun.visible || bones.knife.visible ? null : carry.InBoth;
-            var both = two != null && SecondHand.Take(bones.L, two.kind, two.spot, HandSize) > 0.5;
-            carry.Phone(bones.phone.visible);
-            carry.Update(t, bag.carrier);
-            foreach (var f in flying) Fly(f, t, floor);
-            return both;
         }
 
         static void Fly(Flying f, double t, Func<double, double, double> floor)

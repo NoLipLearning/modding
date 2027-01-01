@@ -148,7 +148,7 @@ static class Program
         return made;
     }
 
-    static readonly string[] Orders = (string[])typeof(Page).GetField("Orders", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
+    static readonly string[] Orders = Enum.GetNames(typeof(Page).GetNestedType("Do", BindingFlags.NonPublic));
     static readonly HashSet<string> Wordy = new() { "fillStyle", "strokeStyle", "lineCap", "lineJoin" };
     /// (A half in the third place goes up in the browser and down here: one part in a thousand of how clear a line is.)
     static bool Alike(string a, string b)
