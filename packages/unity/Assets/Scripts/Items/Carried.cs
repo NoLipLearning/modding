@@ -346,14 +346,15 @@ namespace PaidLeave.Items
             glare.parent.matrixWorld.Decompose(new Vector3(), turn, scale);
             way.Set(0, 0, 1).ApplyQuaternion(turn);
             double level = Math.Min((0.8 - Math.Abs(way.y)) / 0.25, (at.y - Town.Terrain.GroundY(at.x, at.z) - 0.55) / 0.2);
-            level = Math.Min(1, level);
+            double on = Math.Max(0, way.Dot(new Vector3().SetFromMatrixPosition(camera).Sub(at).Normalize()));
+            // Looked into, it was a pale shape with a sharp edge over half the picture: the glare is all there is to see then.
+            level = Math.Min(Math.Min(1, level), (0.97 - on) / 0.12);
             foreach (var o in glare.parent.children)
             {
                 if (o.name != BEAM) continue;
                 o.visible = level > 0.02;
                 if (o.visible) o.scale.SetScalar(level);
             }
-            double on = Math.Max(0, way.Dot(new Vector3().SetFromMatrixPosition(camera).Sub(at).Normalize()));
             glare.matrixWorld.Compose(at, new Quaternion().SetFromRotationMatrix(camera), scale.SetScalar(0.12 + 1.5 * Math.Pow(on, 6)));
         }
 
