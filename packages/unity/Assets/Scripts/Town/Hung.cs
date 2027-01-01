@@ -15,6 +15,8 @@ namespace PaidLeave.Town
         public const string Name = "hung", Wall = "inside wall", Props = "streetProps", Tall = "tall furniture", Low = "low furniture", Outside = "outside of a wall", Sheet = "sheet";
         /// Taller than this is too tall to see over.
         const double Over = 1.7;
+        /// From here up it belongs to the ceiling.
+        const double Beam = 2.9;
         /// Lower than this it stands, or may as well; closer than this two things touch.
         const double Floor = 0.6, Near = 0.04, Cell = 0.7;
 
@@ -76,9 +78,26 @@ namespace PaidLeave.Town
             // And what nothing else holds up: the long rails of a cell's bars.
             var rest = new Hung(floor);
             foreach (var b in told) rest.Put(b);
-            with.UnionWith(rest.Of(parts.Where(g => !with.Contains(g))));
+            // (The beams of a ceiling are not a pillar's, they stay with the ceiling.)
+            with.UnionWith(rest.Of(parts.Where(g => !with.Contains(g))).Where(g => g.boundingBox.min.y - (floor ?? 0) < Beam));
             return with;
         }
+
+        /// Tall things apart from each other: a pillar, a row of cells, the panels of a wall. What touches is one thing.
+        internal static List<HashSet<BufferGeometry>> Each(HashSet<BufferGeometry> tall)
+        {
+            var all = new List<(Box3 box, HashSet<BufferGeometry> with)>();
+            foreach (var g in tall)
+            {
+                var b = g.boundingBox;
+                var with = new HashSet<BufferGeometry> { g };
+                foreach (var (_, other) in all.FindAll(o => Touch(o.box, b))) with.UnionWith(other);
+                all.RemoveAll(o => with.Contains(First(o.with)));
+                foreach (var o in with) all.Add((o.boundingBox, with));
+            }
+            return all.Select(o => o.with).Distinct().ToList();
+        }
+        static BufferGeometry First(HashSet<BufferGeometry> all) { foreach (var g in all) return g; return null; }
 
         /// Whether a part outdoors is on a wall of a place that can be walked into: corner stones, window frames, a cornice.
         internal static Predicate<BufferGeometry> OnWalls(Sim.Level level)

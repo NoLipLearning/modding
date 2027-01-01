@@ -16,10 +16,35 @@ static class Orbit
     const int W = 960, H = 540;
     static int n;
     static double since = 1;
+    /// ORBIT_EVERY=0.12: seconds between two pictures.
+    static readonly double every = double.Parse(Environment.GetEnvironmentVariable("ORBIT_EVERY") ?? "0.7", System.Globalization.CultureInfo.InvariantCulture);
+    static readonly Vector3 was = new Vector3();
+    static readonly Dictionary<Object3D, int> went = new Dictionary<Object3D, int>();
+    static HashSet<Object3D> gone = new HashSet<Object3D>();
+    /// Says which pieces of the town go and come back more than once in one circle of the camera.
+    static void Blinks(IViews views)
+    {
+        var at = new Vector3().SetFromMatrixPosition(views.camera.matrixWorld);
+        var fresh = at.DistanceTo(was) > 1;
+        was.Copy(at);
+        if (fresh) went.Clear();
+        var now = new HashSet<Object3D>();
+        views.level.root.Traverse(o => { if (o is Mesh && !o.visible) now.Add(o); });
+        foreach (var o in now)
+        {
+            if (fresh || gone.Contains(o)) continue;
+            went[o] = went.GetValueOrDefault(o) + 1;
+            if (went[o] != 2) continue;
+            var b = new Box3().SetFromObject(o);
+            Console.WriteLine($"     blinks: '{o.name}' in '{o.parent?.name}' x {b.min.x:0.0}..{b.max.x:0.0} y {b.min.y:0.0}..{b.max.y:0.0} z {b.min.z:0.0}..{b.max.z:0.0}");
+        }
+        gone = now;
+    }
     public static void Look(IViews views, double dt, string folder, string call)
     {
+        Blinks(views);
         since += dt;
-        if (since < 0.7) return;
+        if (since < every) return;
         since = 0;
         Take(views.scene, views.camera, $"{folder}/{call}-{n++:00}");
         if (Environment.GetEnvironmentVariable("ORBIT_ROUND") is { } places && n == 1) foreach (var place in places.Split(' ')) Round(views, place, folder);
@@ -157,6 +182,8 @@ static class Orbit
             }
         }
 
+        var close = far.Count(x => x < 1.2) * 100.0 / far.Length;
+        if (close > 20) Console.WriteLine($"     close: {close:0}% of {System.IO.Path.GetFileName(to)} is less than 1.2 m away, '{things[whose.Where((w, i) => w >= 0 && far[i] < 1.2).GroupBy(w => w).OrderByDescending(x => x.Count()).First().Key].name}'");
         using var image = SkiaSharp.SKImage.FromPixelCopy(new SkiaSharp.SKImageInfo(W, H, SkiaSharp.SKColorType.Rgba8888, SkiaSharp.SKAlphaType.Premul), dots, W * 4);
         using var png = image.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
         File.WriteAllBytes(to + ".png", png.ToArray());
