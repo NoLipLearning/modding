@@ -99,7 +99,7 @@ namespace PaidLeave.Sim
     }
 
     /// <summary>
-    /// "Hot Air": the No Bosses march comes down Mill Road to the station, everybody in an inflatable suit. Pepper spray runs
+    /// "Hot Air": the Paid Leave for All march comes down Mill Road to the station, everybody in an inflatable suit. Pepper spray runs
     /// off the front; the one way in is the fan on their behind. It runs on the horde's clockwork (waves, the police line,
     /// how it ends) with other people in it, held by Mobs.cs so that they keep out of each other.
     /// </summary>
@@ -117,9 +117,9 @@ namespace PaidLeave.Sim
         public static readonly string[] GEAR = { "riotLegs", "riotArmor", "riotArms", "riotMask", "riotHelmet", "riotShield" };
         const int SIGNS = 12;
 
-        /// <summary>Ticks between one "No boss-es" of the whole march and the next.</summary>
+        /// <summary>Ticks between one "Paid leave for all" of the whole march and the next.</summary>
         const int CHANT = 54;
-        static readonly string[] CHANTS = { "No bosses!", "No! Boss! Es!", "Whose street? Mill Street!", "We're not leaving! We can't sit down!", "What do we want? Air!", "Louder! I can't hear in this thing!" };
+        static readonly string[] CHANTS = { "Paid leave for all!", "You get it! Why can't we?", "Whose street? Mill Street!", "We're not leaving! We can't sit down!", "What do we want? Air!", "Louder! I can't hear in this thing!" };
         static readonly string[] FRONT_LINES = { "It's waterproof, man.", "Ha! Nothing.", "You got it on the window.", "Did you just spray a @?", "Keep going, it was dusty." };
         static readonly string[] BLIND_LINES = { "I can't see! Who's got me?", "Which way's the road?", "It's all orange!", "Somebody wipe me!" };
         static readonly string[] IN_LINES = { "What was that? What'd you do?", "Hey. Hey! That's my fan!", "Oh no. Oh, it's in here.", "Get off my fan!" };
@@ -175,7 +175,7 @@ namespace PaidLeave.Sim
             o.yaw = Math.PI / 2;
             // (No flashlight in broad daylight: in a fog it makes a glowing middle, like a fire.)
             foreach (var x in world.officers) (x.pepper, x.weapon, x.fl) = (TANK, 0, false);
-            Radio(world, "Dispatch: Unit 12, the No Bosses march is on Mill Road. The riot gear is rented. Put it on.");
+            Radio(world, "Dispatch: Unit 12, the Paid Leave for All march is on Mill Road. They want what you've got. Riot gear's in the van.");
         }
 
         static void Radio(World world, string text) => world.events.Add(new SimEvent { t = world.t, type = "radio", text = text });

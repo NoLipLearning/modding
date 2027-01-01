@@ -49,8 +49,8 @@ namespace PaidLeave.Front
     {
         const double LOW = 0.62;
         const string BestKey = "ci.hotAirBest";
-        /// Until Eric has seen it: `--hot-air` beside `--csharp` (Core/AppUnity.cs) puts it in the menus.
-        public static bool Offered => AddressUi.Has("hotAir");
+        /// In the menus for everybody (Eric's yes, Jan 1).
+        public static bool Offered => true;
 
         static string Piece(string name) => name switch
         {

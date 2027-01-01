@@ -141,7 +141,6 @@ static partial class Program
         }
         LanCheck.RealRoom ours = null;
         var watch = Stopwatch.StartNew();
-        if (Environment.GetEnvironmentVariable("ALONE") == "hot-air") AddressUi.Search = "hotAir=1";
         var app = new App(new AppParts
         {
             Say = s => Console.WriteLine("     " + s), Aside = (Environment.GetEnvironmentVariable("ALONE") ?? "") is "stops" or "loading", Content = content, Calls = made + "/calls", OpenCalls = () => { }, Effects = effects, Screen = Make<IAppScreen>("screen"), Sound = card, Store = store, Tapes = new Tapes(card.Mixer, made + "/films"),

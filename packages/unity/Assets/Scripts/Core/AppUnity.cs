@@ -107,8 +107,6 @@ namespace PaidLeave.Core
                 try { Directory.CreateDirectory(calls); }
                 catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Debug.LogWarning("The calls folder: " + e.Message); }
             Doc.Browse = Application.OpenURL;
-            // --hot-air: the march in inflatable suits is in the menus (Front/Hud/HotAirHud.cs).
-            if (args.Contains("--hot-air")) PaidLeave.Front.AddressUi.Search = "hotAir=1";
             app = new App(new AppParts
             {
                 Aside = !alone, Content = Path.Combine(Rules.Files, "content"), Calls = calls, OpenCalls = calls == null ? (Action)null : () => Application.OpenURL(new Uri(calls).AbsoluteUri), Effects = effects.Effects, Screen = screen, Sound = sound.Card, Store = store,

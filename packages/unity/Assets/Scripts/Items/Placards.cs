@@ -9,14 +9,14 @@ namespace PaidLeave.Items
 {
     using Mesh = PaidLeave.Three.Mesh;
 
-    /// Cardboard on a stick ("placard0" and up in `hold`). No party, no politician, nobody's real slogan: these people are against bosses, and a little
-    /// against each other.
+    /// Cardboard on a stick ("placard0" and up in `hold`). No party, no politician, nobody's real slogan: these people want paid leave like the department has,
+    /// and a little less of each other.
     public static class Placards
     {
         public static readonly string[] SAYS =
         {
-            "NO\nBOSSES", "I USED\nPTO FOR\nTHIS", "MY OTHER\nSUIT IS\nA SUIT", "NOT A\nHANDLE", "HONK IF\nSALARIED", "THIS IS\nMY BACK",
-            "ASK ME\nABOUT\nMY FAN", "I CAN'T\nSEE", "WRONG\nMARCH", "BOSSES ARE\nPEOPLE TOO\n(NO)", "DO NOT\nSPRAY\nHOLE", "WE HAVE\nSNACKS",
+            "PAID\nLEAVE\nFOR ALL", "I USED\nPTO FOR\nTHIS", "MY OTHER\nSUIT IS\nA SUIT", "NOT A\nHANDLE", "HONK IF\nSALARIED", "THIS IS\nMY BACK",
+            "ASK ME\nABOUT\nMY FAN", "I CAN'T\nSEE", "WRONG\nMARCH", "THE COPS\nGET IT!", "DO NOT\nSPRAY\nHOLE", "WE HAVE\nSNACKS",
         };
         static readonly (string ink, string board)[] PAINT = { ("#16141a", "#f6dfb4"), ("#b3241c", "#f2efe6"), ("#1d1b22", "#f2d34a"), ("#1c4fa0", "#f2efe6") };
         public static string Kind(int i) => "placard" + i % SAYS.Length;
