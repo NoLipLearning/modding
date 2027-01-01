@@ -61,7 +61,9 @@ namespace PaidLeave.Core
             var shadow = (int)(full ? System.Math.Max(2048, quality.ShadowMap) : quality.ShadowMap);
             // The sun's sheet holds a near and a far picture, each half as wide as the sheet.
             if (pipe.mainLightShadowmapResolution != shadow * 2) pipe.mainLightShadowmapResolution = shadow * 2;
-            if (pipe.additionalLightsShadowmapResolution != shadow) pipe.additionalLightsShadowmapResolution = shadow;
+            // The lamps stay at least as fine as High: at 1024 there were soft stripes on the ceiling inside a car.
+            var lamps = System.Math.Max(2048, shadow);
+            if (pipe.additionalLightsShadowmapResolution != lamps) pipe.additionalLightsShadowmapResolution = lamps;
         }
 #if UNITY_EDITOR
         static bool kept;

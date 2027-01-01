@@ -15,7 +15,7 @@ namespace PaidLeave.Core
     ///
     /// For a look without hands: `--csharp --film=<folder> [--call=traffic-stop] [--seed=12] [--seconds=30]` starts that call by itself,
     /// walks up to the driver, talks, and quits. `--speed=<file>` in place of `--film` does the same in the window, as fast as it can, and
-    /// writes down how fast that was. `--quality=low|medium|high|ultra` picks the graphics; a speed test has High without it, as Auto would change on the way.
+    /// writes down how fast that was. `--quality=low|medium|high|ultra` picks the graphics, High without it: Auto takes the steady 33 ms of a film for a slow computer and steps down.
     public sealed class AppUnity : IDisposable
     {
         readonly Store store;
@@ -125,7 +125,7 @@ namespace PaidLeave.Core
                 film.Into(folder, eye, sound);
             }
             var call = Arg("--call") ?? "traffic-stop";
-            app.Alone(call, int.TryParse(Arg("--seed"), out var s) ? s : 12, Arg("--quality") ?? (speed != null ? "high" : null));
+            app.Alone(call, int.TryParse(Arg("--seed"), out var s) ? s : 12, Arg("--quality") ?? "high");
             until = double.TryParse(Arg("--seconds"), out var n) ? n : 30;
         }
 

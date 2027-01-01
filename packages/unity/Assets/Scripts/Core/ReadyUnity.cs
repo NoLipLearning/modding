@@ -7,7 +7,7 @@ using UnityEngine.Experimental.Rendering;
 namespace PaidLeave.Core
 {
     /// Has the graphics card make what it will need a little at a time from the first picture on, so that the first shot, fire or siren does
-    /// not stop the game. Which things those are was written down by a game that was played with `--trace-states=<file>`; that file goes in
+    /// not stop the game. Which things those are was written down by a game that was played with `--trace-states=<file>` in a build made with `--development`; that file goes in
     /// packages/unity/states under the name of the computer and its graphics, as `Name` has it. Without one for this computer nothing is done.
     /// Never `Shader.WarmupAllShaders`: it crashes Unity with Direct3D 12 now and then. `--cold` leaves it out, to compare.
     public sealed class ReadyUnity : IDisposable
@@ -29,7 +29,7 @@ namespace PaidLeave.Core
                 // What an earlier game wrote there stays in it.
                 all = new GraphicsStateCollection();
                 if (File.Exists(trace)) all.LoadFromFile(trace);
-                if (!all.BeginTrace()) Debug.LogWarning("STATES this computer can't write them down");
+                if (!Debug.isDebugBuild || !all.BeginTrace()) Debug.LogWarning("STATES nothing will be written down: this needs a build made with --development, and a graphics card that can do it");
                 return;
             }
             var file = Path.Combine(Rules.Files, "states", Name);

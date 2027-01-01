@@ -25,7 +25,7 @@ The same three are in the editor under the "Paid Leave PD" menu. The built game 
 
 - `--film=<folder> --proof=<file> --seed=12`: plays itself, saves pictures, sound and every key press
 - `--speed=<file>`: plays itself as fast as it can and writes down the frame rate (with `--csharp` too, where `--quality=low|medium|high|ultra` picks the graphics)
-- `--csharp --trace-states=<file>`: writes down what the graphics card had to make, for `states/` (see `Core/ReadyUnity.cs`); `--cold` starts without it
+- `--csharp --trace-states=<file>`: in a build made with `--development`, writes down what the graphics card had to make, for `states/` (see `Core/ReadyUnity.cs`); `--cold` starts without it
 - `-batchmode -nographics --check --check-out=<file>`: the fixed script for all four drivers
 
 `node build/check.mjs <proof file>` plays the same presses in today's rules: they must end exactly the same.

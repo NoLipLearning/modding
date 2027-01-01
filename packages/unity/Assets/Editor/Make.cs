@@ -182,6 +182,8 @@ namespace PaidLeave
             var native = Array.IndexOf(args, "--native") >= 0;
             var all = UnityEditor.Build.NamedBuildTarget.Standalone;
             var (backend, strip) = (PlayerSettings.GetScriptingBackend(all), PlayerSettings.GetManagedStrippingLevel(all));
+            // --development: the only kind of build in which Unity lets `--trace-states` write anything down. It listens for the editor on the network, so Windows may ask about its firewall.
+            var options = Array.IndexOf(args, "--development") >= 0 ? BuildOptions.Development : BuildOptions.None;
             BuildReport r;
             try
             {
@@ -190,7 +192,7 @@ namespace PaidLeave
                     PlayerSettings.SetScriptingBackend(all, ScriptingImplementation.IL2CPP);
                     PlayerSettings.SetManagedStrippingLevel(all, ManagedStrippingLevel.Minimal);
                 }
-                r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, target = target, locationPathName = to });
+                r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, target = target, locationPathName = to, options = options });
             }
             finally
             {
