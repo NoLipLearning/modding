@@ -17,6 +17,7 @@ using Path = System.IO.Path;
 /// dotnet run -- bar-fight 40      another call, that long
 /// dotnet run -- shift 60          a patrol shift
 /// dotnet run -- desk              one call and one shift from start to end, as the menus ask for them (Desk.cs)
+/// node whole.mjs                  the whole game from the title screen to the video (Whole.cs)
 /// dotnet run -- every 15          each call there is; "bare" behind it: with every part left out that may be
 /// "real" behind it: with the real people, cars, town, hands, wires, spray and blood (Core/PlayLinks.cs) in place of stand-ins
 static partial class Program
@@ -105,6 +106,7 @@ static partial class Program
         var content = "content";
         while (!Directory.Exists(content + "/levels")) content = "../" + content;
         if (args.Length > 0 && args[0] == "desk") return AtTheDesk(content);
+        if (args.Length > 2 && args[0] == "whole") return Whole(content, args[1], args[2]);
         Content.Read = path => File.ReadAllText($"{content}/{path}");
         IEnumerable<string> All(string folder) => Directory.GetFiles($"{content}/{folder}", "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(File.ReadAllText);
         var book = PaidLeave.Replay.CallBook.Read(All("levels"), All("incidents"), All("real"));

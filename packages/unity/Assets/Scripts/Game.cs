@@ -27,6 +27,8 @@ namespace PaidLeave
         public Light moon;
         public Shader paint;
 
+        /// --csharp: the whole game without the script engine. Then nothing else here is made.
+        Core.AppUnity whole;
         V8ScriptEngine js;
         Stage stage;
         StoreUnity store;
@@ -82,6 +84,12 @@ namespace PaidLeave
             string Arg(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
             if (args.Contains("--check")) { Check(Arg("--check-out")); return; }
             if (Arg("--hear") is { } spoken) { Hear(spoken); return; }
+            if (args.Contains("--csharp"))
+            {
+                filming = Arg("--film") != null;
+                whole = new Core.AppUnity(this);
+                return;
+            }
             (proof, speed, profile) = (Arg("--proof"), Arg("--speed"), Arg("--profile"));
             // Optional test report. CreateNew prevents overwriting another run.
             visualAudit = Arg("--visual-audit");
@@ -293,6 +301,7 @@ namespace PaidLeave
 
         void Update()
         {
+            whole?.Picture(Time.deltaTime);
             if (stage == null) return;
             var dt = Time.deltaTime;
             clock += dt;
@@ -464,6 +473,7 @@ namespace PaidLeave
         // Unity's WebRTC package takes itself down between this and OnDestroy.
         void OnApplicationQuit()
         {
+            whole?.Quit();
             friends?.Dispose();
             if (stage == null) return;
             // What a browser does when its page closes: the seat in a co-op game is kept, and the last numbers go out.
@@ -472,6 +482,7 @@ namespace PaidLeave
 
         void OnDestroy()
         {
+            whole?.Dispose();
             if (busy != null) SampleBusy(true);
             Eye.Shut();
             ear?.Dispose();

@@ -7,7 +7,7 @@ namespace PaidLeave.Talk
     /// Talking to suspects with your own voice, put together for Unity: the computer's microphone (MicUnity.cs), the listener
     /// (Moonshine.cs) on its own thread, mic mode and voice control. Takes the place of Listener.cs and bridge/mic.ts: never
     /// have both, or two of them share one microphone.
-    public sealed class TalkUnity : IDisposable
+    public sealed class TalkUnity : Core.IAppTalk, IDisposable
     {
         /// `IMic` under the name this folder has for it.
         sealed class Microphone : IMicrophone

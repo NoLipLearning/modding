@@ -11,13 +11,15 @@ namespace PaidLeave.Online
     /// The co-op room and friends' voices, whole and without the script engine: the line to the server, the room for the menus, the links
     /// between players, the microphone and the sound. Takes the place of Net/NetUnity.cs's lines and bridge/net.ts and voice.ts; never
     /// have both. Every picture: `Begin` first of all, `Update` once the play has moved.
-    public sealed class RoomUnity : IDisposable
+    public sealed class RoomUnity : IAppRoom, IDisposable
     {
         readonly OnlineUnity online;
         readonly VoiceUnity friends;
         readonly Links links;
         readonly FriendSound sound;
         public Room Room { get; }
+        ICoopRoom IAppRoom.Room => Room;
+        IRoomVoice IAppRoom.Voice => Voice;
         public RoomVoice Voice { get; }
         /// For the play: `Pump`, `SendInput`, `Predicted`.
         public Coop Coop => online.Coop;

@@ -1,0 +1,355 @@
+using System;
+using System.Collections.Generic;
+using PaidLeave.CarPaint;
+using PaidLeave.Front;
+using PaidLeave.People;
+using PaidLeave.Replay;
+using PaidLeave.Talk;
+using PaidLeave.Town;
+using PaidLeave.Views;
+using Json = PaidLeave.Front.Json;
+using Sim = PaidLeave.Sim;
+using Vector3 = PaidLeave.Three.Vector3;
+
+namespace PaidLeave.Core
+{
+    /// The screen: for the live game and for the video (ScreenUnity.cs).
+    public interface IAppScreen : IVideoScreen, IPlayRenderer
+    {
+        void SetQuality(QualityPreset preset);
+        void ResetExposure();
+    }
+    /// The microphone with its listener (Talk/TalkUnity.cs).
+    public interface IAppTalk
+    {
+        MicSound Sound { get; }
+        Mic Mic { get; }
+        VoiceCommands Voice { get; }
+        VoiceStore Voices { get; }
+        void Begin();
+    }
+    /// The co-op room with its voices (Online/RoomUnity.cs).
+    public interface IAppRoom
+    {
+        ICoopRoom Room { get; }
+        IRoomVoice Voice { get; }
+        void Begin(double now);
+        void Update(bool playing, bool filming);
+        void Bye();
+    }
+
+    /// What the computer lends the game. The page (`Doc.Open`) and the saves (`Kept.Use`) are there before the game is made.
+    public sealed class AppParts
+    {
+        /// The folder with the levels, calls and lines (build/content.mjs).
+        public string Content;
+        public bool Demo;
+        /// Smoke, water and chips, and who draws them: `Effects.Drawn` is his to call, after the picture.
+        public EffectsLent Effects;
+        public IAppScreen Screen;
+        public SoundCard Sound;
+        public Store Store;
+        /// May be null: nothing is filmed.
+        public Tapes Tapes;
+        public ITapes VideoTapes;
+        /// Falls on Unity's physics; null: the rules' own.
+        public ILimpPhysics Limp;
+        public Func<MicDeps, Action<Heard>, IAppTalk> Talk;
+        public Func<App, IAppRoom> Room;
+        /// Gets where the footage is (`Videos.Footage`).
+        public Func<Func<Json, string>, IReports> Reports;
+        /// The drawn display (`DisplayUnder.Take`).
+        public Action<double[], string, bool> Display;
+        /// Puts a finished film where the player finds it: path and name.
+        public Func<string, string, bool> Keep;
+        /// A file of the models folder, or null.
+        public Func<string, byte[]> Model;
+        /// How wide the picture is for its height.
+        public Func<double> Aspect = () => 16 / 9.0;
+        public string Gpu;
+        public Action Quit;
+        public Action<Exception> Wrong = e => throw e;
+    }
+
+    /// The whole game without the script engine: makes every part once and runs the pictures (`createApp` of client/src/app.ts). The calls are
+    /// CallDesk.cs, the menus Front/App/Menus.cs, the play Play.cs, the video Replay/Player/VideoKit.cs. Knows nothing about Unity.
+    public sealed class App : IDeskPicture, IHintStore
+    {
+        public readonly GameFiles Files;
+        public readonly Views Views;
+        public readonly Play Play;
+        public readonly CallDesk Desk;
+        public readonly LiveSounds Sounds;
+        public readonly IAppTalk Talk;
+        public readonly IAppRoom Room;
+        public readonly VideoKit Video;
+        public readonly Menus Menus;
+
+        readonly AppParts parts;
+        readonly PlayDeps deps;
+        readonly ChestRig chest;
+        readonly IReports reports;
+        readonly Mover weight;
+        /// Who makes the falls, or null.
+        readonly Ragdolls falls;
+        /// The level on show.
+        Sim.Level level;
+        double clock;
+
+        sealed class Mover { public Func<IMover> Make; }
+
+        public App(AppParts parts)
+        {
+            this.parts = parts;
+            var settings = Settings.Load();
+            governor = new PerfGovernor(settings.Quality == "auto" || settings.Quality == "custom" ? "medium" : settings.Quality);
+            deps = new PlayDeps { settings = settings };
+            BodyShapes.Low = Graphics.Sculpt == "low";
+
+            Files = new GameFiles(parts.Content, null, parts.Demo);
+
+            // The hooks by which the town, the cars, the people and the effects find each other. All of them before the first level.
+            StreetModels.file = parts.Model;
+            Loose.level = Files.Book.Level;
+            Standing.Hook();
+            BodyLight.LitLevel = TimeOfDay.LitLevel;
+            Poser.On = true;
+            parts.Effects.Install();
+            var lent = parts.Effects.Lent;
+            lent.level += l => level = l;
+            if (parts.Limp != null)
+            {
+                lent.falls = falls = new Ragdolls(() => Play?.World, parts.Limp, true);
+                falls.Install();
+            }
+
+            Sounds = new LiveSounds(parts.Sound, () => deps.settings, () => Play?.World, () => level);
+            Sounds.Engine.Wrong = parts.Wrong;
+            if (parts.Tapes != null) Sounds.Films(parts.Tapes);
+
+            weight = new Mover { Make = () => new Weight(() => Play?.World) };
+            Views = new Views(MenuLevel(), 8, new PeopleMaker { weight = weight.Make }, Sounds.Engine.Mouths, () => Play?.World, lent);
+            chest = new ChestRig(Views.camera);
+            var gore = new Gore(Views.scene, () => Settings.GoreAmount(deps.settings.Gore), () => Views.level.root,
+                () => Views.camera.GetWorldPosition(new Vector3()), () => parts.Effects.Solids, parts.Effects.Flecks);
+            var wires = new TaserWires(Views.scene);
+            var mist = new SprayMist(Views.scene, Views.camera, parts.Effects.Mist);
+
+            // The microphone is made before the play, which says only when it is made itself what to ask of it.
+            var asks = new MicDeps { enabled = () => false, key = () => "", allowed = _ => false, label = id => id, act = (a, b, c) => { }, blocked = () => true };
+            Action<Heard> heard = _ => { };
+            Talk = parts.Talk(asks, h => heard(h));
+            deps.voice = onHeard => { heard = onHeard; return Talk.Voice; };
+            deps.mic = from =>
+            {
+                (asks.context, asks.session, asks.enabled, asks.key, asks.allowed) = (from.context, from.session, from.enabled, from.key, from.allowed);
+                (asks.label, asks.act, asks.blocked, asks.listener) = (from.label, from.act, from.blocked, from.listener);
+                return Talk.Mic;
+            };
+            deps.said = Talk.Voices;
+            deps.hints = this;
+            deps.rideAlongDone = () => Menus?.RideAlongDone == true;
+            deps.dressHands = look =>
+            {
+                if (look == null) Menus.Dress();
+                else WeaponModels.SetSleeveColor(look.outfit == "judge" ? 0x222224 : look.outfit == "robe" || look.outfit == "hoodie" ? look.top : look.skin);
+            };
+            deps.sound = Sounds.Engine;
+            deps.show = parts.Display;
+            deps.now = () => clock;
+            PlayLinks.Connect(deps, Views, chest, gore, wires, mist, parts.Screen);
+            Play = new Play(deps);
+
+            Desk = new CallDesk(Play, Views, Files, this, () => Menus, (r, v) => Video.Videos.Keep(r, v), () => Video.Videos.Forget());
+            Video = new VideoKit(new VideoNeeds
+            {
+                Views = Views, Gore = gore, Chest = chest, Wires = wires, Mist = mist, Book = Files.Book, Screen = parts.Screen,
+                Sound = Sounds.Engine, Turns = Sounds.Turns, Own = Talk.Voices, Voices = Sounds.Engine.Tone, Films = new Films(parts.VideoTapes),
+                Heard = () => parts.Tapes, Keep = parts.Keep, Memory = new Remembers(parts.Store), Screens = () => Menus,
+            });
+            Room = parts.Room(this);
+            reports = parts.Reports(Video.Videos.Footage);
+            TakeMouse();
+            Menus = new Menus(new MenuDoors
+            {
+                Calls = Desk, Sounds = Sounds, Room = Room.Room, Voice = Room.Voice, Videos = Video.Videos, Reports = reports,
+                Films = new FilmDoor(parts.Tapes, Video.Films, () => true, s => parts.Wrong(new InvalidOperationException(s))),
+                Contents = Files.Contents, Mic = new MicInput(Talk.Sound), MicTest = MicTest.Hooks(Talk.Sound, Talk.Voices),
+                DrawLivery = CarPicture.Draw, FreeMouse = Play.Input.Loose, Quit = parts.Quit,
+            });
+            deps.settings = Menus.Settings;
+            SettingsChanged();
+            (reports as ReportDoor)?.Watch(Menus.Context);
+            Clock.Settle();
+        }
+
+        /// The mouse, when it is not on the page. The keys the play hears by itself.
+        void TakeMouse()
+        {
+            var hands = Play.Input;
+            PageWindow.Held = () => hands.Held;
+            PageWindow.GameMove = (dx, dy) => { if (hands.Held || Desk.Mode == "play" || Desk.Mode == "video") hands.Move(dx, dy); };
+            PageWindow.GameButton = hands.Button;
+            PageWindow.GameScroll = hands.Scroll;
+            PageWindow.GameAway = hands.Away;
+            PageWindow.GameLoose = hands.Loose;
+        }
+
+        /// The level of the call that is picked in the menu.
+        Sim.Level MenuLevel() => Files.Book.LevelOf(Files.Book.IncidentOf(deps.settings.Mission).level);
+
+        // ---- One picture ----
+
+        /// `dt` in seconds, `now` the page's clock in thousandths (the one that `Clock.Ring` was told). Afterwards whoever draws the smoke and
+        /// the water does so. True: a picture of a clip was handed over, and has to be rendered at once.
+        public bool Frame(double dt, double now)
+        {
+            clock = now;
+            Views.camera.aspect = parts.Aspect();
+            Room.Begin(now / 1000);
+            Talk.Begin();
+            Sounds.Begin(now);
+            try
+            {
+                Video.Page.Begin();
+                if (deps.settings.Quality == "auto" && (Desk.Mode == "play" || Desk.Mode == "video") && governor.Frame(dt * 1000) != null) Use(Graphics);
+                Desk.Frame(dt, now);
+                var making = Menus.MakingClip;
+                Room.Update(Desk.Mode == "play" && Desk.Now.Coop, Video.Page.Making != 0);
+                if (Desk.Mode == "video" || Desk.Mode == "clip" || making) Video.Videos.Turn(dt);
+                else if (Desk.Mode != "play") Behind(dt, now / 1000);
+            }
+            finally { Sounds.End(); }
+            return Video.Page.End();
+        }
+
+        readonly List<IPerson> away = new List<IPerson>();
+        /// The street behind the title screen: a slow drift from the level's `menuCam` towards `menuLook` (or the start point).
+        void Behind(double dt, double t)
+        {
+            var cam = Views.camera;
+            Views.level.Update(t);
+            var points = MenuLevel().points;
+            Sim.Vec3 from = points["menuCam"], to = points["menuLook"] ?? points["playerStart"];
+            double fx = from?.x ?? -1.2, fy = from?.y ?? 1.45, fz = from?.z ?? -7;
+            cam.position.Set(fx + Math.Sin(t * 0.07) * 1.5, fy, fz + Math.Sin(t * 0.05) * 1.2);
+            cam.LookAt(to?.x ?? 0, to == null || to.y == 0 ? 1 : to.y, to?.z ?? 0);
+            Views.FlashUpdate(dt);
+            // Nothing is held out in front of the title screen, and the chest light stays off.
+            chest.Set(0, 0, 0, 0, 0, false);
+            chest.CamOff(0, 0, 0);
+            var probing = deps.settings.Quality == "auto" && !probe.Done;
+            // A film covers all of this; only the speed check still needs it drawn.
+            if (Menus.FilmCovers && !probing) return;
+            // The last call's people (or nobody's suspect, arms out, waiting for a first one) aren't extras here.
+            away.Clear();
+            void Hide(IPerson p)
+            {
+                if (p == null || !p.Bones.root.visible) return;
+                p.Bones.root.visible = false;
+                away.Add(p);
+            }
+            Hide(Views.driver);
+            foreach (var p in Views.extras) Hide(p);
+            foreach (var p in Views.civilians) Hide(p);
+            var work = System.Diagnostics.Stopwatch.StartNew();
+            Views.BeforeDraw(cam);
+            parts.Screen.Render(Views.scene, cam, new PostParams(), dt);
+            foreach (var p in away) p.Bones.root.visible = true;
+            if (!probing || !(probe.Feed(work.Elapsed.TotalMilliseconds) is { } ms)) return;
+            governor.Reset(PerfProbe.Preset(ms, parts.Gpu));
+            Use(Graphics);
+        }
+
+        /// For a film or a check: this call by itself, with somebody who walks up to the driver and talks to them.
+        public void Alone(string call, double seed)
+        {
+            Doc.ById("menu").Hidden = true;
+            Desk.Start(Json.Object(("mission", call), ("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll)));
+            Desk.Mode = "play";
+            var todo = new Queue<(double at, Action<Sim.PlayerInput> what)>(new (double, Action<Sim.PlayerInput>)[]
+            {
+                (2, i => i.command = "hands"), (4, i => i.ask = "why"), (6, i => i.command = "license"), (8.5, i => i.command = "out"),
+            });
+            Play.TestInput = i =>
+            {
+                var w = Play.World;
+                double dx = w.driver.pos.x - w.officer.pos.x, dz = w.driver.pos.z - w.officer.pos.z, far = Math.Sqrt(dx * dx + dz * dz);
+                (i.yaw, i.pitch) = (Math.Atan2(-dx, -dz), Math.Atan2(-0.1, Math.Max(far, 0.5)));
+                i.move = new Sim.XZ { x = 0, z = far > 2 ? 1 : 0 };
+                while (todo.Count > 0 && w.t >= todo.Peek().at) todo.Dequeue().what(i);
+            };
+        }
+
+        // ---- The graphics ----
+
+        readonly PerfGovernor governor;
+        /// Auto's first guess comes from timing a few pictures of the menu; again each time Auto is picked.
+        PerfProbe probe = new PerfProbe();
+        bool wasAuto = true;
+        string used;
+
+        public QualityPreset Graphics
+        {
+            get
+            {
+                var s = deps.settings;
+                return s.Quality == "custom" ? s.Custom : QualityPreset.Of(s.Quality == "auto" ? governor.Quality : s.Quality);
+            }
+        }
+        void Use(QualityPreset q)
+        {
+            if (q.Key == used) return;
+            used = q.Key;
+            BodyShapes.Low = q.Sculpt == "low";
+            parts.Screen.SetQuality(q);
+            Views.level.SetShadowMapSize(q.ShadowMap);
+        }
+        /// The volumes follow by themselves (LiveSounds.cs).
+        public void SettingsChanged()
+        {
+            if (Menus != null) deps.settings = Menus.Settings;
+            var quality = deps.settings.Quality;
+            if (quality != "auto" && quality != "custom") governor.Reset(quality);
+            if (quality == "auto" && !wasAuto)
+            {
+                probe = new PerfProbe();
+                governor.Reset("medium");
+            }
+            wasAuto = quality == "auto";
+            Use(Graphics);
+        }
+        public void CosmeticsChanged(Uniform uniform, Livery livery)
+        {
+            PaintedCars.SetLivery(livery.Id);
+            WeaponModels.SetSleeveColor(uniform.Sleeve);
+            Views.SetUniform(uniform.Top, uniform.Bottom);
+        }
+        public void ResetExposure() => parts.Screen.ResetExposure();
+        /// Unity does not say; the developer menu shows noughts.
+        public (double geometries, double textures, double programs) Memory => (0, 0, 0);
+        public double? Fps => governor.AvgMs > 0 ? 1000 / governor.AvgMs : (double?)null;
+        public (double top, double height) Picture => (0, PageWindow.Top.H);
+
+        // ---- The hints ----
+
+        bool IHintStore.Enabled => deps.settings.Hints;
+        int IHintStore.Uses(string id) => (int)(Menus?.HintUses(id) ?? 0);
+        void IHintStore.Use(string id) => Menus?.HintUsed(id);
+
+        sealed class Remembers : IVideoMemory
+        {
+            readonly Store store;
+            public Remembers(Store store) => this.store = store;
+            public string Get(string name) => store.Get(name);
+            public void Set(string name, string text) => store.Set(name, text);
+        }
+
+        /// The game is being closed.
+        public void Closing()
+        {
+            Menus.Closing();
+            Room.Bye();
+        }
+    }
+}

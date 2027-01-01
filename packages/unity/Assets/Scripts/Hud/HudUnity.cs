@@ -15,10 +15,17 @@ namespace PaidLeave
         readonly HudSheet sheet = new(1);
         Texture2D picture;
 
-        public HudUnity(V8ScriptEngine js)
+        /// For the game without a script engine (Core/AppUnity.cs).
+        public HudUnity()
         {
             foreach (var f in JArray.Parse(Resources.Load<TextAsset>("hud/fonts").text))
                 Letters.Add((string)f["name"], (int)f["weight"], Resources.Load<TextAsset>("hud/" + (string)f["file"]).bytes);
+        }
+        /// The display while the page is C# and no script draws it: whoever draws it gives it to `Take` of this.
+        public DisplayUnder UnderPage() => new DisplayUnder(sheet);
+
+        public HudUnity(V8ScriptEngine js) : this()
+        {
             js.Execute("globalThis.hosts ??= {}");
             ((ScriptObject)js.Global.GetProperty("hosts")).SetProperty("hud", sheet);
         }

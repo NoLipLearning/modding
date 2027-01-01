@@ -8,7 +8,7 @@ namespace PaidLeave.Core
 {
     /// The C# scene on the screen, through the bodycam's glass: `GameRenderer` of render/renderer.ts, for the live game and the incident video
     /// both. Nothing makes one yet; whoever starts the game without the script engine gives it a `Stage` that has none either.
-    public sealed class ScreenUnity : IVideoScreen, IPlayRenderer
+    public sealed class ScreenUnity : IAppScreen
     {
         readonly Stage stage;
         readonly Camera eye;

@@ -43,6 +43,7 @@ namespace PaidLeave.Replay
     public sealed class VideoKit
     {
         public readonly Videos Videos;
+        public readonly Films Films;
         public readonly VideoPlayer Player;
         public readonly VideoPage Page;
         public readonly VideoScene Scene;
@@ -51,7 +52,7 @@ namespace PaidLeave.Replay
 
         public VideoKit(VideoNeeds n)
         {
-            book = n.Book;
+            (book, Films) = (n.Book, n.Films);
             var rules = new VideoRules(n.Book);
             Page = new VideoPage(n.Films, new VideoBar(), n.Screens, n.Keep, n.Heard);
             Scene = new VideoScene(n.Views, n.Gore, n.Chest, n.Book, n.Voices, n.Screen, Page, n.Wires != null, n.Mist != null);

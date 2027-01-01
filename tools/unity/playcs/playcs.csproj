@@ -9,7 +9,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Program.cs;Desk.cs" />
+    <Compile Include="Program.cs;Desk.cs;Whole.cs" />
     <!-- The whole game but for what needs Unity, and the rules on their own, as Unity builds them. -->
     <ProjectReference Include="../views/views.csproj" />
     <ProjectReference Include="../rules-check/Rules.csproj" />
