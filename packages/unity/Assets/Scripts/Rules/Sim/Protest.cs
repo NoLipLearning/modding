@@ -743,6 +743,9 @@ namespace PaidLeave.Sim
             if (l > FENCE && c.suit.act != "leave") (c.pos.x, c.pos.z) = (CENTER.x + x / l * FENCE, CENTER.z + z / l * FENCE);
         }
 
+        /// <summary>How close a blown up suit comes to an officer: a little nearer than where a charge bounces off them.</summary>
+        public static double Room(Civilian c) => 0.55 + 0.45 * c.suit.size;
+
         /// <summary>Balloons are wide: they squash up against each other, no closer. A line stays a line.</summary>
         static void Apart(World world, List<Civilian> all)
         {
@@ -759,6 +762,20 @@ namespace PaidLeave.Sim
                     Solid(world, a);
                     Solid(world, b);
                 }
+            // And an arm's length off an officer, or the bodycam looks at the inside of a duck.
+            foreach (var o in world.officers)
+            {
+                if (!o.alive || o.away == true) continue;
+                foreach (var c in all)
+                {
+                    if (!Up(c) || c.suit.act == "fly") continue;
+                    double x = c.pos.x - o.pos.x, z = c.pos.z - o.pos.z, d = V8.Hypot(x, z), room = Room(c);
+                    if (d >= room || d < 1e-4) continue;
+                    var k = (room - d) / d * 0.5;
+                    (c.pos.x, c.pos.z) = (c.pos.x + x * k, c.pos.z + z * k);
+                    Solid(world, c);
+                }
+            }
         }
 
         // ---- Lunch ----

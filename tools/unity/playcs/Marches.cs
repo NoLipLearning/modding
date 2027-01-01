@@ -63,7 +63,7 @@ static partial class Program
             var w = March(book, seed, n);
             var times = new List<double>();
             var told = 0;
-            double deep = 0, most = 0, wide = 0;
+            double deep = 0, most = 0, wide = 0, close = 0, looks = 0;
             var ways = new Dictionary<string, int>();
             while (!w.mission.ended && w.t < 420)
             {
@@ -79,6 +79,8 @@ static partial class Program
                 }
                 var up = w.civilians.Where(c => c.suit != null && c.state != "gone" && c.state != "down").ToList();
                 most = Math.Max(most, up.Count);
+                looks++;
+                if (up.Any(c => c.suit.act != "fly" && w.officers.Any(o => o.alive && Math.Sqrt(Math.Pow(c.pos.x - o.pos.x, 2) + Math.Pow(c.pos.z - o.pos.z, 2)) < 0.7 * (0.55 + 0.45 * c.suit.size)))) close++;
                 if (w.tick % 15 == 0) foreach (var c in up)
                 {
                     if (double.IsNaN(c.pos.x + c.pos.y + c.yaw) || c.pose.Any(double.IsNaN)) deep = double.NaN;
@@ -94,6 +96,7 @@ static partial class Program
             Check(ways.GetValueOrDefault("sick") is > 1 and < 40, $"some throw up ({ways.GetValueOrDefault("sick")})");
             foreach (var k in new[] { "fly", "waddle", "roll", "shed" }) Check(ways.ContainsKey(k), k);
             Check(!double.IsNaN(deep), "nobody is nowhere");
+            Check(close / looks < 0.01, $"no suit stands in the bodycam ({close / looks * 100:0.0}% of the time)");
         }
         if (only != "saved") return bad;
 
