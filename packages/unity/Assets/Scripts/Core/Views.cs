@@ -340,12 +340,13 @@ namespace PaidLeave.Core
         /// everything here alone.
         public bool Aside;
         Action plan;
-        System.Threading.Tasks.Task building;
+        /// `begun`: the last one that was started, also when another place was asked for since.
+        System.Threading.Tasks.Task building, begun;
         public bool Building => plan != null;
         public bool Built(Action<Exception> wrong)
         {
             if (plan == null) return true;
-            building ??= System.Threading.Tasks.Task.Run(plan);
+            building ??= begun = System.Threading.Tasks.Task.Run(plan);
             // The pictures meanwhile are only a card, so wait here rather than let Unity do it: Unity fills the spare time of a picture with tidying
             // up memory, and every thread stands still for that, the one that builds too.
             try { if (!building.Wait(12)) return false; }
@@ -367,9 +368,27 @@ namespace PaidLeave.Core
         }
         public void SetPlace(NightLook next, string time, bool ownClock, Level to)
         {
-            Finish();
+            // All of it is there already.
+            if (plan == null && next == look && time == TimeOfDay.RenderTime() && to == levelData)
+            {
+                Place(next, time, ownClock, to, false);
+                return;
+            }
+            // Another one is still being built: this one comes after it, on the same thread, and nobody waits here.
+            if (!Aside) Finish();
+            // (Only while it runs: a finished one would keep its place in memory.)
+            var before = begun?.IsCompleted == false ? begun : null;
+            var wrong = begun?.IsFaulted == true;
+            begun = before;
             var tries = 0;
-            plan = () => Place(next, time, ownClock, to, tries++ > 0);
+            building = null;
+            plan = () =>
+            {
+                var anew = tries++ > 0 || wrong;
+                try { before?.Wait(); }
+                catch (AggregateException) { anew = true; }
+                Place(next, time, ownClock, to, anew);
+            };
             if (!Aside) Finish();
         }
         /// `SetLook` and `SetLevel` with the town built once instead of twice. `anew`: whatever is on show is not to be relied on.

@@ -250,7 +250,12 @@ namespace PaidLeave.Core
                 if (!loading && deps.settings.Quality == "auto" && (Desk.Mode == "play" || Desk.Mode == "video") && governor.Frame(dt * 1000) != null) Use(Graphics);
                 Desk.Frame(dt, now);
                 // Left before it was there.
-                if (loading && Desk.Mode != "play") Loaded();
+                if (loading && Desk.Mode != "play")
+                {
+                    // The title screen can wait for what is still being built, a video can't.
+                    if (Desk.Mode == "video" || Desk.Mode == "clip") Views.Finish();
+                    Loaded();
+                }
                 if (loading) card.Draw(dt, parts.Display);
                 Room.Update(Desk.Mode == "play" && Desk.Now.Coop, films.Recording);
                 if (filmWords && Desk.Mode != "video")
@@ -259,6 +264,8 @@ namespace PaidLeave.Core
                     parts.Display?.Invoke(Array.Empty<double>(), "", true);
                     Play.DisplayAgain();
                 }
+                var behind = Desk.Mode != "play" && Desk.Mode != "video" && Desk.Mode != "clip" && !Menus.MakingClip;
+                if (!behind) Unveil();
                 if (Desk.Mode == "video")
                 {
                     Video.Videos.Turn(dt);
@@ -268,7 +275,7 @@ namespace PaidLeave.Core
                     filmWords = true;
                 }
                 // A clip that is made draws by itself (`Begin`), and nobody else may.
-                else if (Desk.Mode != "play" && Desk.Mode != "clip" && !Menus.MakingClip) Behind(dt, now / 1000);
+                else if (behind) Behind(dt, now / 1000);
             }
             finally { Sounds.End(); }
             return Video.Page.End();
@@ -324,12 +331,28 @@ namespace PaidLeave.Core
         }
         void Loaded()
         {
-            Views.Finish();
             (loading, drawing, waits, Views.Gently, parts.Screen.Share) = (false, false, 0, false, 0);
             since.Reset();
             built.Reset();
             card.Again();
             Play.DisplayAgain();
+        }
+
+        /// The same for the street behind the menus: dark until it is there, and the menus go on meanwhile. `veiled`: it can't be seen yet;
+        /// `handing`: some of it is still on its way to whoever draws.
+        bool veiled, handing;
+        void Veil()
+        {
+            (veiled, handing) = (true, true);
+            card.Dark(parts.Display);
+        }
+        void Unveil()
+        {
+            if (!handing) return;
+            if (!loading) parts.Screen.Share = 0;
+            if (veiled && Desk.Mode != "play") parts.Display?.Invoke(Array.Empty<double>(), "", true);
+            (veiled, handing) = (false, false);
+            built.Reset();
         }
 
         /// Co-op hosted on this computer.
@@ -340,6 +363,19 @@ namespace PaidLeave.Core
         /// The street behind the title screen: a slow drift from the level's `menuCam` towards `menuLook` (or the start point).
         void Behind(double dt, double t)
         {
+            if (Views.Building)
+            {
+                Veil();
+                built.Reset();
+                if (!Views.Built(parts.Wrong)) return;
+                // The settings may have changed meanwhile.
+                Views.level.SetShadowMapSize(Graphics.ShadowMap);
+            }
+            if (handing)
+            {
+                built.Start();
+                parts.Screen.Share = veiled ? LoadShare : 8;
+            }
             var cam = Views.camera;
             Views.level.Update(t);
             var points = MenuLevel().points;
@@ -351,11 +387,11 @@ namespace PaidLeave.Core
             // Nothing is held out in front of the title screen, and the chest light stays off.
             chest.Set(0, 0, 0, 0, 0, false);
             chest.CamOff(0, 0, 0);
-            var probing = deps.settings.Quality == "auto" && !probe.Done;
+            var probing = deps.settings.Quality == "auto" && !probe.Done && !handing;
             // Not while the speed is measured: it takes up a part of the computer.
-            if (!probing) Views.MeetTheTown();
+            if (!probing && !handing) Views.MeetTheTown();
             // A film covers all of this; only the speed check still needs it drawn.
-            if (Menus.FilmCovers && !probing) return;
+            if (Menus.FilmCovers && !probing && !handing) return;
             // The last call's people (or nobody's suspect, arms out, waiting for a first one) aren't extras here.
             away.Clear();
             void Hide(IPerson p)
@@ -371,6 +407,12 @@ namespace PaidLeave.Core
             Views.BeforeDraw(cam);
             parts.Screen.Render(Views.scene, cam, new PostParams(), dt);
             foreach (var p in away) p.Bones.root.visible = true;
+            if (handing && parts.Screen.Settled) Unveil();
+            else if (veiled && built.Elapsed.TotalSeconds > LoadMost)
+            {
+                veiled = false;
+                parts.Display?.Invoke(Array.Empty<double>(), "", true);
+            }
             if (!probing || !(probe.Feed(work.Elapsed.TotalMilliseconds) is { } ms)) return;
             governor.Reset(PerfProbe.Preset(ms, parts.Gpu));
             Use(Graphics);

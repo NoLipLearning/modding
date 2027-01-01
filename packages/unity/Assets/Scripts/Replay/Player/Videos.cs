@@ -62,11 +62,14 @@ namespace PaidLeave.Replay
             k.Run = run;
             return k;
         }
-        /// Another call or shift begins. The footage of the last two stays: a clip or a rating of them may still be on its way.
+        /// Another call or shift begins, and the footage of the one before goes: half a gigabyte after a long shift. Only its last call stays,
+        /// without the video's copy, because a rating of it may still be on its way.
         public void Forget()
         {
             run++;
-            kept.RemoveAll(k => k.Run < run - 2);
+            var last = kept.FindLast(k => k.Run == run - 1);
+            kept.RemoveAll(k => k != last);
+            if (last != null) (last.Read, last.Work) = (null, null);
         }
         /// The whole footage as JSON, for a report; or null when it is gone.
         public string Footage(Words rec) =>
@@ -83,7 +86,7 @@ namespace PaidLeave.Replay
                 if (k.Read == null)
                 {
                     Recording copy;
-                    try { copy = k.Work.GetAwaiter().GetResult(); }
+                    try { copy = k.Work?.GetAwaiter().GetResult() ?? VideoRules.Copy(k.Of); }
                     catch (Exception) { copy = VideoRules.Copy(k.Of); }
                     (k.Read, k.Work) = (rules.Take(k.Of, copy), null);
                 }

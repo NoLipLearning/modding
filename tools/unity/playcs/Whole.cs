@@ -288,6 +288,36 @@ static partial class Program
             if (Environment.GetEnvironmentVariable("ALONE") == "loading")
             {
                 Turn(2);
+                // And back to the title screen: its street is built while the menus go on.
+                void Title(string what, double most)
+                {
+                    var (all, from) = (new List<double>(), Stopwatch.StartNew());
+                    app.Desk.Stop();
+                    app.Desk.Mode = "menu";
+                    app.Desk.ShowLevel("traffic-stop", true);
+                    all.Add(from.Elapsed.TotalMilliseconds);
+                    var dark = 0;
+                    for (var i = 0; i < 2000; i++)
+                    {
+                        (worst, n2) = (0, 0);
+                        Turn(1 / 30.0);
+                        all.Add(worst);
+                        if (orders > 0) dark++;
+                        else if (!app.Views.Building) break;
+                        System.Threading.Thread.Sleep(Math.Max(0, 16 - (int)worst));
+                    }
+                    Want(!app.Views.Building && orders == 0, $"{what}: the street behind the title is there after {from.Elapsed.TotalSeconds:0.0} s, {dark} dark pictures");
+                    Want(all.Max() < most, $"{what}: longest pictures {string.Join(" ", all.OrderByDescending(x => x).Take(5).Select(x => x.ToString("0")))} ms");
+                }
+                Title("from a shift", 500);
+                Turn(1);
+                app.Desk.StartShift(Json.Object(("seed", 5), ("driverMode", "random"), ("twists", "random"), ("ragdoll", "floppy"), ("length", 600), ("early", true)));
+                app.Desk.Mode = "play";
+                app.Play.Input.Resume();
+                Turn(0.3);
+                Want(app.Views.Building, "a second shift is still being built");
+                Title("left while it was built", 500);
+                Want(kept.missing == 0, $"{kept.missing} things drawn that were let go of");
                 foreach (var id in new[] { "bar-fight", "traffic-stop", "bank-heist" })
                 {
                     app.Desk.Stop();

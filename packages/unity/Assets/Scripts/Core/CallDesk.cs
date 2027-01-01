@@ -404,8 +404,9 @@ namespace PaidLeave.Core
 
         public void ShowLevel(string mission, bool plain)
         {
-            if (plain) views.SetLook(null);
-            views.SetLevel(book.LevelOf(book.IncidentOf(mission).level));
+            var level = book.LevelOf(book.IncidentOf(mission).level);
+            if (plain || !on) views.SetPlace(null, null, false, level);
+            else views.SetLevel(level);
         }
         public void SetTryOut(Json level) => files.TryOut(level);
         public void SettingsChanged() => picture.SettingsChanged();

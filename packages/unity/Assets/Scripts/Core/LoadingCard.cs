@@ -19,6 +19,15 @@ namespace PaidLeave.Core
 
         public void Again() => (t, line) = (0, line + 1);
 
+        /// Nothing but its dark: behind the menus, which have words of their own.
+        public void Dark(Action<double[], string, bool> display)
+        {
+            on.Book.Empty();
+            on.Pen.ClearRect(0, 0, on.Width, on.Height);
+            on.Pen.FillStyle = "#04060b";
+            on.Pen.FillRect(0, 0, on.Width, on.Height);
+            display?.Invoke(on.Orders.ToArray(), string.Join("\u0001", on.Book.List), true);
+        }
         public void Draw(double dt, Action<double[], string, bool> display)
         {
             t += dt;
