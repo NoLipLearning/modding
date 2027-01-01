@@ -93,6 +93,8 @@ namespace PaidLeave.Sim
                 incident = Mobs.Incident(rest.opts.horde == true && !Protest.Asked(rest.opts) ? (IIncident)Horde.HordeIncident(incident, (rest.opts as WorldOpts)?.crowds == true) : incident, Mobs.Of(rest.opts)),
                 rng = rng,
                 rngFx = rngFx,
+                toppled = rest.toppled,
+                knocked = rest.knocked,
             };
         }
     }

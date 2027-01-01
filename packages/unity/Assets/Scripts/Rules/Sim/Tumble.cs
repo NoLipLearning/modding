@@ -76,6 +76,7 @@ namespace PaidLeave.Sim
         /// <summary>One tick, after every body and every stumble has moved.</summary>
         public static void StepTumble(World world)
         {
+            Mayhem.Bodies(world);
             AgainDown(world);
             if (Protest.StaysDown(world) || world.bodies == null && world.reels == null && world.driver.ragdoll == null)
                 return;

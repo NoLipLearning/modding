@@ -51,6 +51,7 @@ namespace PaidLeave.People
         readonly Func<Vector3> eye;
         readonly LensDrops lens = new LensDrops();
         readonly FabricFlecks threads;
+        readonly Flecks flecks;
         readonly MeshToonMaterial blood, rim;
         readonly Material hole = new MeshBasicMaterial { color = 0x050505, polygonOffset = true, polygonOffsetFactor = -2 };
         readonly List<BufferGeometry> blobs = Liquid.SplashBlobs();
@@ -76,7 +77,7 @@ namespace PaidLeave.People
         /// ceilings, for what flies off to land on. `flecks`: the ones that FlecksUnity.cs draws.
         public Gore(Object3D scene, Func<double> amount, Func<Object3D> level, Func<Vector3> eye, Func<IReadOnlyList<Box>> solids, Flecks flecks)
         {
-            (this.scene, this.amount, this.level, this.eye) = (scene, amount, level, eye);
+            (this.scene, this.amount, this.level, this.eye, this.flecks) = (scene, amount, level, eye, flecks);
             blood = Liquid.LiquidMaterial(new Color(Liquid.LIQUID.blood.pool));
             rim = Style.ToonUnique(new ToonOpts { color = 0x4a0a08, raw = true, roughness = 0.55, polygonOffset = true, polygonOffsetFactor = -2 });
             // An exit wound's torn edge: a circle with every other rim point pulled in.
@@ -500,6 +501,12 @@ namespace PaidLeave.People
                         impacts.Hit(e, particles);
                     break;
                 case "carThump": Thump(e, particles); break;
+                // Only with `Mayhem.On`: the dust out of their clothes, and off the road where they land.
+                case "carHit":
+                case "bodyLands":
+                    if (particles && e.at != null)
+                        flecks.Dust(Liquid.Hash32(Js.Round(e.t * 100), Js.Round(e.at.x * 50)), new((float)e.at.x, e.type == "carHit" ? 0.7f : 0.03f, (float)e.at.z), System.Numerics.Vector3.UnitY, 3, new(0.62f, 0.58f, 0.54f), true);
+                    break;
                 case "critterHit": case "k9Hit": Animal(e, particles); break;
                 case "carGlass": impacts.Glass(e, particles); break;
                 case "spray": if (particles) impacts.Spray(e); break;

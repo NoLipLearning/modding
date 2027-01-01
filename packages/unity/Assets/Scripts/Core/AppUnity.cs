@@ -95,6 +95,11 @@ namespace PaidLeave.Core
             stage = new Stage(null, game.paint) { moon = game.moon };
             page = new PageUnity(alone ? Temp("downloads") : null) { Now = () => clock };
             hud = new HudUnity();
+            // Until something is on the menus' sheet it is clear, or Unity lays a grey haze over every picture.
+            var clear = new Texture2D(1, 1, TextureFormat.RGBA32, false, true);
+            clear.SetPixel(0, 0, Color.clear);
+            clear.Apply();
+            Shader.SetGlobalTexture("_HudSheet", clear);
             states = new ReadyUnity(Arg("--trace-states"), args.Contains("--cold"), args.Contains("--ready-at-once"));
             under = hud.UnderPage();
             page.Below = under.Below;
@@ -105,10 +110,14 @@ namespace PaidLeave.Core
             sound = SoundUnity.On(eye.gameObject, folder != null);
             if (alone) AudioListener.volume = 0;
             var tapes = Eye.Tapes = new Tapes(sound.Mixer, Temp("films"));
+            // --chaos: wilder falls and crashes (Rules/Sim/Mayhem.cs). Before anything of a level is made. --call=chaos:skittles and others: Staged.cs.
+            Sim.Mayhem.On = args.Contains("--chaos");
+            // Harder car crashes (Rules/Sim/Smash.cs); --old-crashes: as they were. --call=crash:wall and others: StagedCrashes.cs.
+            Sim.Smash.On = !args.Contains("--old-crashes");
             // --crowds: more people in the streets and round the calls (Rules/Sim/Gather.cs).
             Sim.Gather.On = args.Contains("--crowds");
             // --old-bodies: falls as the rules' own physics has them.
-            if (!args.Contains("--old-bodies")) limp = new LimpPhysics(new Limp());
+            if (!args.Contains("--old-bodies")) limp = new LimpPhysics(new Limp { wild = Sim.Mayhem.On });
 
             talk = new TalkUnity(alone ? new MicHum(440) : (IMic)new MicUnity(), Path.Combine(Rules.Files, "listener"), store, (mic, live) => room?.ToClip(mic, live));
             // The player's own calls lie beside the saves. A film plays without them.
@@ -211,6 +220,7 @@ namespace PaidLeave.Core
                 var w = app.Play.World;
                 Debug.Log($"played {w?.tick} ticks of {w?.incident.id}, {stage.drawn} things on screen, {faults} bad pictures, mode {app.Desk.Mode}");
                 Debug.Log($"SOUND speakers asked {sound.asked} times, loudest {sound.loudest:0.00}");
+                if (limp != null) Debug.Log(limp.Told);
                 if (film != null) film.Stop();
                 if (speed != null) File.WriteAllText(speed, Speed());
                 until = -1;
