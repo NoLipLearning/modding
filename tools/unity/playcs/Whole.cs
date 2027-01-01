@@ -69,6 +69,8 @@ static partial class Program
         var effects = new EffectsLent(flecks, new Billows(flecks));
         var card = new SoundCard(made, 48000, null);
         int drawn = 0, display = 0;
+        // What the last drawing of the display came with.
+        var (words, orders, afresh) = ("", 0, false);
         answers["screen.Render"] = a => { drawn++; ((PaidLeave.Three.Scene)a[0]).UpdateMatrixWorld(); effects.Drawn(); return null; };
         answers["screen.Draw"] = a => { drawn++; ((IViews)a[0]).scene.UpdateMatrixWorld(); effects.Drawn(); return null; };
         answers["room.Room"] = _ => Make<ICoopRoom>("coop");
@@ -86,7 +88,7 @@ static partial class Program
         var app = new App(new AppParts
         {
             Content = content, Calls = made + "/calls", OpenCalls = () => { }, Effects = effects, Screen = Make<IAppScreen>("screen"), Sound = card, Store = store, Tapes = new Tapes(card.Mixer, made + "/films"),
-            VideoTapes = Make<PaidLeave.Replay.ITapes>("tapes"), Display = (o, w, fresh) => display++, Keep = (p, n) => true,
+            VideoTapes = Make<PaidLeave.Replay.ITapes>("tapes"), Display = (o, w, fresh) => { display++; if (fresh) words = w; else words += w; (orders, afresh) = (o.Length, afresh || fresh); }, Keep = (p, n) => true,
             Model = f => File.Exists(site + "/models/" + f) ? File.ReadAllBytes(site + "/models/" + f) : Directory.GetFiles(site + "/models", Path.GetFileName(f), SearchOption.AllDirectories).Select(File.ReadAllBytes).FirstOrDefault(),
             Talk = new Talker(), Room = _ => Make<IAppRoom>("room"), Reports = _ => Make<IReports>("reports"), Quit = () => { }, Wrong = Wrong,
         });
@@ -147,6 +149,22 @@ static partial class Program
             Turn(20);
             Want(app.Play.World.horde != null, $"the horde is there, {app.Play.World.events.Count(e => e.type == "shot")} shots");
             Told("the horde");
+            Want(faults == 0, $"{faults} faults in all");
+            return faults;
+        }
+        // ALONE=bar-fight: he goes in and up to them.
+        if (Environment.GetEnvironmentVariable("ALONE") == "bar-fight")
+        {
+            app.Alone("bar-fight", 12);
+            var near = 99.0;
+            Turn(30, () =>
+            {
+                var w = app.Play.World;
+                near = Math.Min(near, Math.Sqrt(Math.Pow(w.officer.pos.x - w.driver.pos.x, 2) + Math.Pow(w.officer.pos.z - w.driver.pos.z, 2)));
+                return near < 2.2;
+            });
+            Want(near < 2.2, $"the officer comes up to him in the bar: {near:0.0} m, {app.Play.World.t:0} s in");
+            Want(CamDay.Text == "2026-11-28", $"the camera's day is the story's: {CamDay.Text}");
             Want(faults == 0, $"{faults} faults in all");
             return faults;
         }
@@ -253,7 +271,9 @@ static partial class Program
             b?.Click();
         }
         Press("watch");
-        Turn(20);
+        Turn(3);
+        Want(orders > 0 && words.Contains("2026") | words.Contains("NOVEMBER", StringComparison.OrdinalIgnoreCase), $"its title card has words: {words.Replace('\u0001', ' ')[..Math.Min(160, words.Length)]}");
+        Turn(17);
         Want(app.Desk.Mode == "video", $"its incident video plays ({app.Desk.Mode})");
         Told("the video");
         app.Video.Videos.Exit();
@@ -261,6 +281,14 @@ static partial class Program
         Press("menu");
         Turn(1);
         Want(app.Desk.Mode == "menu", "back at the title screen");
+        Want(orders == 0, "nothing of the video is left on the display");
+        // A second call, and its own display comes up whole.
+        afresh = false;
+        app.Desk.Start(Json.Object(("mission", "bar-fight"), ("seed", 5), ("driverMode", "random"), ("twists", "random"), ("ragdoll", "floppy")));
+        app.Desk.Mode = "play";
+        app.Play.Input.Resume();
+        Turn(3);
+        Want(afresh && orders > 0 && app.Play.DisplayReads().Contains("2026-11-28"), $"a second call has its display, with its own day: {app.Play.DisplayReads().Split('\n').FirstOrDefault(x => x.Contains("2026"))}");
         app.Desk.StartShift(Json.Object(("seed", 4), ("driverMode", "random"), ("twists", "random"), ("ragdoll", "floppy"), ("length", 600), ("early", true)));
         app.Desk.Mode = "play";
         app.Play.Input.Resume();

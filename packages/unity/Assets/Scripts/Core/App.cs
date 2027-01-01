@@ -241,7 +241,20 @@ namespace PaidLeave.Core
                 if (deps.settings.Quality == "auto" && (Desk.Mode == "play" || Desk.Mode == "video") && governor.Frame(dt * 1000) != null) Use(Graphics);
                 Desk.Frame(dt, now);
                 Room.Update(Desk.Mode == "play" && Desk.Now.Coop, films.Recording);
-                if (Desk.Mode == "video") Video.Videos.Turn(dt);
+                if (filmWords && Desk.Mode != "video")
+                {
+                    filmWords = false;
+                    parts.Display?.Invoke(Array.Empty<double>(), "", true);
+                    Play.DisplayAgain();
+                }
+                if (Desk.Mode == "video")
+                {
+                    Video.Videos.Turn(dt);
+                    // Its words and cards go where the play's display goes, whole every time.
+                    var words = Video.Page.Screen;
+                    parts.Display?.Invoke(words.Orders.ToArray(), string.Join("\u0001", words.Book.List), true);
+                    filmWords = true;
+                }
                 // A clip that is made draws by itself (`Begin`), and nobody else may.
                 else if (Desk.Mode != "play" && Desk.Mode != "clip" && !Menus.MakingClip) Behind(dt, now / 1000);
             }
@@ -251,6 +264,8 @@ namespace PaidLeave.Core
 
         /// Co-op hosted on this computer.
         readonly Online.LanServer lan;
+        /// The display shows the incident video's words.
+        bool filmWords;
         readonly List<IPerson> away = new List<IPerson>();
         /// The street behind the title screen: a slow drift from the level's `menuCam` towards `menuLook` (or the start point).
         void Behind(double dt, double t)
@@ -319,15 +334,15 @@ namespace PaidLeave.Core
                 (0.5, i => i.command = "hands"), (3, i => i.ask = "why"), (6, i => i.command = "license"), (10, i => i.command = "out"),
             });
             double there = -1, yaw = double.NaN;
-            // Until he has left the seat he was in.
-            Sim.Vec3 seat = null;
+            // To somebody who is not in a car, round walls and through doors.
+            var way = new List<Sim.Vec3>();
+            double look = -1;
             Play.TestInput = i =>
             {
                 var w = Play.World;
                 Sim.Vec3 me = w.officer.pos, him = w.driver.pos;
                 double To(double x, double z) => Math.Atan2(me.x - x, me.z - z);
-                seat ??= new Sim.Vec3(him);
-                var seated = Math.Abs(him.x - seat.x) + Math.Abs(him.z - seat.z) < 0.3;
+                var seated = w.driver.state == "in_car";
                 // In his car the way goes round it: out beside it on his side, along it, and then to his window.
                 double sin = Math.Sin(w.driver.yaw), cos = Math.Cos(w.driver.yaw), dx = me.x - him.x, dz = me.z - him.z;
                 double ahead = dx * sin + dz * cos, left = dx * cos - dz * sin;
@@ -340,6 +355,12 @@ namespace PaidLeave.Core
                     if (ahead < -1 || left < 0.9) (a, l) = left < Lane - 0.35 ? (Math.Max(ahead, -4), Lane) : (-0.3, Lane);
                     (x, z) = (him.x + sin * a + cos * l, him.z + cos * a - sin * l);
                     walk = Math.Abs(ahead - 0.15) > 0.25 || Math.Abs(left - 1.25) > 0.25;
+                }
+                else if (walk)
+                {
+                    if (w.t >= look) (way, look) = (Sim.Nav.FindPath(w.level, me, him) ?? new List<Sim.Vec3>(), w.t + 1);
+                    while (way.Count > 1 && Math.Abs(way[0].x - me.x) + Math.Abs(way[0].z - me.z) < 0.6) way.RemoveAt(0);
+                    if (way.Count > 0) (x, z) = (way[0].x, way[0].z);
                 }
                 if (!walk) (x, z) = (him.x, him.z);
                 if (there < 0 && (!walk || !seated)) there = w.t;

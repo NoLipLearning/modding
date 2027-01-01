@@ -173,6 +173,8 @@ namespace PaidLeave.Core
             (state.Dt, state.Now) = (dt, now);
             News();
             screens().Turn(Now);
+            // Between the calls of a shift the last one's day stays.
+            if (Mode == "play" && on && play.World is { } w && w.opts.patrol != true) CamDay.Of(w.incident.intro);
             if (Mode != "play" || !on || !play.Frame(dt)) return;
             var over = (object)play.Shift ?? play.World;
             if (over == null || over == told) return;
