@@ -32,6 +32,8 @@ namespace PaidLeave
         readonly Dictionary<int, Form> forms = new();
         readonly Dictionary<int, Look> looks = new();
         readonly Dictionary<int, Sheet> sheets = new();
+        public (double shapes, double pictures, double paints) Kept =>
+            scene?.Held is { } held && engine == null ? (held.shapes, held.pictures, held.paints) : (forms.Count, sheets.Count, looks.Count);
         readonly List<Light> lamps = new();
         readonly MaterialPropertyBlock block = new();
         readonly Matrix4x4[] bones = new Matrix4x4[64];
@@ -62,6 +64,7 @@ namespace PaidLeave
             (this.engine, this.paint) = (engine, paint);
             Sheet.Font(Resources.Load<TextAsset>("letters").bytes);
             Sheet.Lean = engine == null;
+            Three.Pen.Wide = (font, words) => Letters.Read(font).Shape(words, out _);
             // Without a script engine everything is drawn from C# (`Show` in Core/StageUnity.cs).
             if (engine == null) return;
             engine.AddHostObject("host", this);

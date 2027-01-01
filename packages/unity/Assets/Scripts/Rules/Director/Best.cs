@@ -150,7 +150,9 @@ namespace PaidLeave.Sim
                                     DirectorPartnerCams.ViewScore(later, end)
                                 );
                                 var eye = new Vec3(o.pos) { y = o.pos.y + 1.4 };
-                                if (v > view && clear(index, f0, eye, At(body, DirectorLimpBodies.NECK)))
+                                if (v > view
+                                    && clear(index, f0, eye, At(body, DirectorLimpBodies.NECK))
+                                    && !DirectorPartnerCams.AgainstSomething((a, b) => clear(index, f0, a, b), eye, o))
                                     (cam, view) = (oi, v);
                             }
                         );

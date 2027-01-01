@@ -25,7 +25,7 @@ namespace PaidLeave.Town
     {
         internal static string ThemeOf(Room r) => Js.Rx(@"^bar$", RegexOptions.IgnoreCase).Test(r.name) ? "bar" : Js.Rx(@"laundr|spin cycle",
             RegexOptions.IgnoreCase).Test(r.name) ? "laundry" : Js.Rx(@"store|shop|lobby|front desk|back kitchen", RegexOptions.IgnoreCase).Test(r.name) ? "shop" : "home";
-        public static void DressRooms(Level level, Object3D root)
+        public static void DressRooms(Level level, Object3D root, Hung hung)
         {
             var interior = level.interior;
             if (interior == null)
@@ -348,7 +348,7 @@ namespace PaidLeave.Town
                     }
                 }
             }
-            batch.Flush(root, false, BUILT_UP);
+            batch.FlushRoom(root, false, BUILT_UP, hung);
         }
     }
 

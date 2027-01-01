@@ -36,6 +36,8 @@ namespace PaidLeave.Replay
         /// The security camera's tag, on a security shot ("QUIK FUEL").
         public string secTag;
         public List<Caption> captions = new List<Caption>();
+        /// The player's "Caption size".
+        public double captionPx = 22;
         /// The footage is the drone's right now.
         public JToken fpv;
         public Plan plan;
@@ -119,8 +121,8 @@ namespace PaidLeave.Replay
         /// Said and shown only when the player has opted in to face blur.
         public const string FaceObscured = "The driver's face has been obscured.";
 
-        /// The drone's own display (`drawFpvHud` in hud/fpvHud.ts): the pen, the flight, the time, and whether it is played live.
-        public static Action<Pen, JToken, double, bool> DrawFpvHud = (ctx, f, t, play) => FpvHud.DrawFpvHud(ctx, FpvFacts.Read(PaidLeave.Front.Json.Parse(f.ToString(Newtonsoft.Json.Formatting.None))), t, play);
+        /// The drone's own display (`drawFpvHud` in hud/fpvHud.ts): the pen, the flight, the time, and where the player's buttons begin.
+        public static Action<Pen, JToken, double, double> DrawFpvHud = (ctx, f, t, floor) => FpvHud.DrawFpvHud(ctx, FpvFacts.Read(PaidLeave.Front.Json.Parse(f.ToString(Newtonsoft.Json.Formatting.None))), t, false, null, floor);
 
         static (double x, double y)? Project(OverlayState.Lens cam, V3 p)
         {
@@ -298,7 +300,7 @@ namespace PaidLeave.Replay
         }
 
         /// Department-style rings on the live footage: a white outer and a coloured inner ring, with a label.
-        static void DrawHighlights(Pen ctx, OverlayState s)
+        static void DrawHighlights(Pen ctx, OverlayState s, double words)
         {
             foreach (var h in s.plan.highlights)
             {
@@ -314,7 +316,8 @@ namespace PaidLeave.Replay
                 Ring(ctx, x, y, r + 6, "#ffffff", 2);
                 Ring(ctx, x, y, r, h.color, 4);
                 var lx = Math.Min(W - 40, Math.Max(40, x));
-                var ly = y - r - 22 < 150 ? y + r + 30 : y - r - 22;
+                // Never on the subtitles, which end above the player's buttons.
+                var ly = Math.Min(words - 18, y - r - 22 < 150 ? y + r + 30 : y - r - 22);
                 ctx.Font = "700 18px \"Barlow Condensed\",sans-serif";
                 var w = ctx.MeasureText(h.label) + 20;
                 ctx.FillStyle = "rgba(0,0,0,.65)";
@@ -432,10 +435,10 @@ namespace PaidLeave.Replay
             else
             {
                 blurred = Camera(ctx, s);
-                DrawCaptions(ctx, s.captions, s.t, Math.Min(H - 90, Math.Max(H / 2, s.floor - 18)));
+                var words = DrawCaptions(ctx, s.captions, s.t, Math.Min(H - 90, Math.Max(H / 2, s.floor - 18)), s.captionPx);
                 var f = s.frozen;
                 var black = s.camOff?.black == true;
-                if (f == null && !s.orbit && !black && !s.dark) DrawHighlights(ctx, s);
+                if (f == null && !s.orbit && !black && !s.dark) DrawHighlights(ctx, s, words);
                 if (f != null && !s.orbit) FreezeFrame(ctx, s, f);
                 if (s.bullet != null)
                 {
@@ -449,8 +452,9 @@ namespace PaidLeave.Replay
                 if (s.paused) Txt(ctx, "❚❚ PAUSED", 28, 70, 16, "#ffffff");
                 if (s.jumped != 0 && f == null)
                 {
-                    var m = Js.Str(Math.Floor(s.jumped / 60));
-                    var sec = Js.Str(Js.Round(s.jumped % 60)).PadLeft(2, '0');
+                    var all = Js.Round(s.jumped);
+                    var m = Js.Str(Math.Floor(all / 60));
+                    var sec = Js.Str(all % 60).PadLeft(2, '0');
                     Txt(ctx, $"▶▶ {m}:{sec} LATER", 28, 96, 16, "#ffffff", "left", Display, "700");
                 }
                 if (!s.clip) Timeline(ctx, s);
@@ -469,7 +473,7 @@ namespace PaidLeave.Replay
             if (s.fpv == null && s.orbit) return false;
             if (s.fpv == null && (s.angle == "dash" || s.angle == "sec")) FromHud.LowRes(ctx);
             var blurred = s.faceBlur && PixelateHead(ctx, s);
-            if (s.fpv != null) DrawFpvHud(ctx, s.fpv, s.t, false);
+            if (s.fpv != null) DrawFpvHud(ctx, s.fpv, s.t, s.floor);
             else if (s.angle == "dash") DrawDashcamOverlay(ctx, s.t, Now(s));
             else if (s.angle == "sec") DrawSecurityOverlay(ctx, s.t, Now(s), s.secTag ?? "CAM 2");
             else if (s.angle == "dog") DrawDogcamOverlay(ctx, s.t, Now(s));
@@ -520,7 +524,7 @@ namespace PaidLeave.Replay
             ctx.Restore();
             if (u == 1)
                 Txt(ctx, (shot.OtherText("gun") == "shotgun" ? "PRIMARY PELLET" : "SHOT PATH") + "  /  " + Js.Str(FromRules.Feet(distance)) + " FT",
-                    W / 2, 132, 19, "#ffca55", "center", Display, "700");
+                    W / 2, 148, 19, "#ffca55", "center", Display, "700");
         }
     }
 }

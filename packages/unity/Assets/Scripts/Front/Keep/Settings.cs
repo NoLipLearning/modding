@@ -89,7 +89,8 @@ namespace PaidLeave.Front
             // A browser's speech service does those; build/said.mjs turns them off for Unity too.
             s.VoiceCommands = false;
             s.MicMode = On(raw["micMode"]);
-            s.MicListener = One(raw["micListener"], "offline", "browser");
+            // A browser's listener is nowhere but in a browser: a save brought over from one listens on this computer from here on.
+            s.MicListener = "offline";
             s.ShareNumbers = NotOff(raw["shareNumbers"]);
             s.BugClips = NotOff(raw["bugClips"]);
             s.Bodies = One(raw["bodies"], "models", "boxes");

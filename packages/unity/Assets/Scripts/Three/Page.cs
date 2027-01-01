@@ -172,8 +172,17 @@ namespace PaidLeave.Three
         public Gradient CreateLinearGradient(double a, double b, double c, double d) => new Gradient(new[] { a, b, c, d });
         public Gradient CreateRadialGradient(double a, double b, double c, double d, double e, double f) => new Gradient(new[] { a, b, c, d, e, f });
         double Px() { var m = Regex.Match(font, @"([\d.]+)px"); return m.Success ? double.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) : 10; }
-        /// Close enough for fitting a word on a sign.
-        public TextSize MeasureText(string s) => new TextSize { width = s.Length * Px() * 0.5, actualBoundingBoxAscent = Px() * 0.7, actualBoundingBoxDescent = Px() * 0.2 };
+        /// How wide words are in a font (`700 18px "Barlow"`), from whoever paints them; any thread may ask. Until it is set, a guess.
+        public static Func<string, string, double> Wide;
+        static readonly System.Collections.Concurrent.ConcurrentDictionary<(string, string), double> widths = new System.Collections.Concurrent.ConcurrentDictionary<(string, string), double>();
+        static readonly Regex Size = new Regex(@"[\d.]+px");
+        /// Signs try many sizes of the same letters, so they are measured once, at 100 dots.
+        double Across(string s)
+        {
+            if (Wide == null) return s.Length * Px() * 0.5;
+            return widths.GetOrAdd((Size.Replace(font, "100px", 1), s), k => Wide(k.Item1, k.Item2)) * Px() / 100;
+        }
+        public TextSize MeasureText(string s) => new TextSize { width = Across(s), actualBoundingBoxAscent = Px() * 0.7, actualBoundingBoxDescent = Px() * 0.2 };
         public void FillText(string s, double x, double y, double w = 0) => canvas.Put(Page.Do.fillText, Page.Word(s), x, y, w);
         public void StrokeText(string s, double x, double y, double w = 0) => canvas.Put(Page.Do.strokeText, Page.Word(s), x, y, w);
         public ImageData CreateImageData(double w, double h) => new ImageData { width = (int)w, height = (int)h, data = new byte[(int)w * (int)h * 4] };

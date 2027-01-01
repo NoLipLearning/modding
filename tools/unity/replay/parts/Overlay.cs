@@ -10,7 +10,7 @@ class overlay : IPart
         var plan = Json.Read<Plan>(input["plan"]!.ToString(Newtonsoft.Json.Formatting.None));
         FromHud.Out = (double)input["out"]!;
         var page = FilmPen.Sheet(Draw.W * FromHud.Out, Draw.H * FromHud.Out);
-        Overlay.DrawFpvHud = (ctx, f, t, play) => ctx.FillText($"FPV {f.ToString(Newtonsoft.Json.Formatting.None)} {Js.Str(t)} {Js.Str(play)}", 0, 0);
+        Overlay.DrawFpvHud = (ctx, f, t, floor) => ctx.FillText($"FPV {f.ToString(Newtonsoft.Json.Formatting.None)} {Js.Str(t)} False", 0, 0);
         return input["states"]!.Select(s =>
         {
             Clock.Random = FilmPen.Row((double)s["seed"]!);

@@ -72,6 +72,7 @@ static partial class Program
         byte[] Missed(string f) { lock (missing) missing.Add(f); return null; }
         var sheet = new MenuSheet(_ => { }, () => "") { File = f => File.Exists(Path.Combine(site, f)) ? File.ReadAllBytes(Path.Combine(site, f)) : Missed("picture " + f), Downloads = made };
         Pen.Wide = sheet.Wide;
+        PaidLeave.Three.Pen.Wide = sheet.Wide;
         Pen.Forget();
         var to = new PageSheet(sheet);
         (Doc.Host, Painting.Host) = (to, to);
@@ -193,13 +194,14 @@ static partial class Program
         Told("the title screen");
         // ALONE=calls:0/4, buttons, modes, room: Sweep.cs.
         var alone = Environment.GetEnvironmentVariable("ALONE") ?? "";
-        if (alone.StartsWith("calls:") || alone.StartsWith("modes") || alone is "buttons" or "room")
+        if (alone.StartsWith("calls:") || alone.StartsWith("modes") || alone is "buttons" or "room" or "fixed")
         {
             var kit = new Sweep.Kit { App = app, Made = made, Site = site, Content = content, Want = Want, Turn = Turn, Faults = () => faults, Missing = missing, Display = () => words, Browsed = () => browsed };
             Sweep.Listen(kit);
             if (alone == "buttons") Sweep.Buttons(kit);
             else if (alone.StartsWith("modes")) Sweep.Modes(kit, alone.Length > 6 ? alone[6..] : "");
             else if (alone == "room") Sweep.Room(kit, ours);
+            else if (alone == "fixed") Sweep.Fixed(kit);
             else
             {
                 var part = alone[6..].Split('/');
@@ -207,6 +209,40 @@ static partial class Program
                 else Sweep.Calls(kit, 0, 1, alone[6..]);
             }
             Sweep.Done(kit);
+            return faults;
+        }
+        // ALONE=pages: a picture of each page of the menu, and of the horde's first wave, in the folder SHOTS names.
+        if (alone == "pages")
+        {
+            var folder = Environment.GetEnvironmentVariable("SHOTS") ?? made;
+            Directory.CreateDirectory(folder);
+            Painter shown = null;
+            void Shot(string name)
+            {
+                Turn(0.5);
+                for (var i = 0; i < 10; i++) { Turn(0.05); if (sheet.Turn(true) is { } now) shown = now; }
+                using var image = SkiaSharp.SKImage.FromPixelCopy(new SkiaSharp.SKImageInfo(shown.Wide, shown.High, SkiaSharp.SKColorType.Rgba8888, SkiaSharp.SKAlphaType.Premul), shown.Dots, shown.Wide * 4);
+                using var png = image.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+                File.WriteAllBytes($"{folder}/{name}.png", png.ToArray());
+            }
+            Shot("first");
+            if (Doc.ById("browserSaveNo") is { } no) { no.Click(); Shot("first-answered"); }
+            foreach (var page in new[] { "settings", "locker", "credits" }) { Doc.QueryAll($"[data-go={page}]").First().Click(); Shot(page); if (page != "settings") { PageWindow.Move(640, 400); PageWindow.Wheel(5000); Shot(page + "-below"); } Doc.QueryAll(".back").First(b => b.GetBoundingClientRect().W > 0).Click(); }
+            Doc.QueryAll("[data-go=settings]").First().Click();
+            Doc.ById("setTabAll")?.Click();
+            foreach (var id in new[] { "micListenerSel", "gfxScale", "captionSel" })
+                if (Doc.ById(id) is { } row)
+                {
+                    if (row.Closest("details") is { } fold) fold.Open = true;
+                    Turn(0.1);
+                    PageWindow.Move(640, 400); PageWindow.Wheel(row.GetBoundingClientRect().Y - 300);
+                    Shot("settings-" + id);
+                }
+            Doc.ById("menu").Hidden = true;
+            app.Desk.Start(Json.Object(("mission", "bar-fight"), ("seed", 5), ("driverMode", "comply"), ("twists", "random"), ("ragdoll", "floppy"), ("horde", true)));
+            app.Desk.Mode = "play"; app.Play.Input.Resume();
+            Turn(8, () => Doc.QueryAll("*").Any(e => e.Children.Count() == 0 && e.TextContent == "WAVE 1"));
+            Shot("horde");
             return faults;
         }
         // ALONE=lan: hosting co-op on this computer, in real time (about a minute).

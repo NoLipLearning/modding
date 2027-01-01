@@ -399,7 +399,7 @@ namespace PaidLeave.Core
                 },
                 Hint = hint != null,
                 Outline = target != null ? F.Outline.ScreenBox(target, project) : null,
-                Faces = wheel.Quick.Lines.Count > 0 ? F.OffFaces.FacesOnScreen(HeadsSeen(), eye, project) : (IReadOnlyList<F.Box>)Array.Empty<F.Box>(),
+                Faces = wheel.Quick.Lines.Count > 0 ? KeptFree(w, F.OffFaces.FacesOnScreen(HeadsSeen(), eye, project)) : (IReadOnlyList<F.Box>)Array.Empty<F.Box>(),
                 Waypoint = way,
                 Captions = captions,
                 Hits = hitMarks,
@@ -427,6 +427,12 @@ namespace PaidLeave.Core
             Problem = m.problem, Loading = m.loading != null, Thinking = m.thinking, Holding = m.holding, What = m.what, Quiet = m.quiet, Reported = m.reported,
             Level = m.level, Text = m.text, Chip = m.chip, Menu = m.labels, Sel = m.sel,
         };
+        /// The readout on the back of the taser in your hand is kept free of the talk list as a face is.
+        static IReadOnlyList<F.Box> KeptFree(World w, List<F.Box> faces)
+        {
+            if (w.officer.weapon == 2) faces.Add(new F.Box(770, 445, 858, 510));
+            return faces;
+        }
         IEnumerable<F.HeadSeen> HeadsSeen()
         {
             foreach (var h in d.views.People())

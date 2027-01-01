@@ -64,5 +64,22 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 ## Everybody and everything in the picture (`views.ts`)
 
 - **The medic's bag** is not built anew when a mask or pads are merely not mentioned any more.
-- **Blood splats** have no comic ink line or shine yet, and fall the same way for everybody in a co-op call.
+- **Blood splats** have no ink line or shine (the old game shows those only with the test look `comic`), and fall the same way for everybody in a co-op call.
 - **Walls hidden for a camera** come back in the next picture, not in the same one.
+
+## Put right after the move (Jan 1, 2027)
+
+- **Settings that did nothing** are gone: how round people are, and the choice of a listener (there is one, and it needs no internet).
+- **Somebody already lying down** answers "hands" and "stop" where he lies instead of starting to walk or turn.
+- **Things that hang on a wall** go with the wall when a camera circling a room hides it.
+- **The best fall** of a video isn't filmed by a partner who stands with his camera against something.
+- **The data center** has a picture in the list of calls.
+- **The sky** of a call is the sky of its hour, in the call, its video and behind an open front door (Duck Pond, the noise complaint and others were grey or black).
+- **The fields by the church** have no black holes, and a headlamp on somebody lying down throws no beam.
+- **Key hints** don't say again what the prompt already says, and letters on signs are measured before they are painted, so they fit.
+- **A camera circling a room** leaves no window panes, panels or lamps hanging in the air where a wall was taken away.
+- **The incident video**: the drone's display and every label stay above the buttons and off the subtitles, and "Caption size" counts there too.
+- **The horde** has no radio call, task list or "Code 4" of the bar fight; on patrol with no call running there is no "Code 4" either.
+- **A ticket** for somebody who was stopped for nothing in particular names no reason (it said "{reason}").
+- **The talk list** keeps off the readout on the taser.
+- **Title screen**: one card at a time. **Credits** name what this game is built with.
