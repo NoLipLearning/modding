@@ -168,6 +168,7 @@ namespace PaidLeave.Core
                 Heard = () => Sounds.Engine.Sfx.Record() ? parts.Tapes : null, Keep = parts.Keep, Memory = new Remembers(parts.Store), Screens = () => Menus,
             });
             Room = parts.Room(this);
+            lan = new Online.LanServer(Files, parts.Wrong);
             reports = parts.Reports(Video.Videos.Footage);
             films = new FilmDoor(parts.Tapes, Video.Films, Sounds.Engine.Sfx.Record, s => parts.Wrong(new InvalidOperationException(s)));
             TakeMouse();
@@ -177,7 +178,7 @@ namespace PaidLeave.Core
                 Calls = Desk, Sounds = Sounds, Room = Room.Room, Voice = Room.Voice, Videos = Video.Videos, Reports = reports,
                 Films = films,
                 Contents = Files.Contents, Mic = new MicInput(Talk.Sound), MicTest = MicTest.Hooks(Talk.Sound, Talk.Voices),
-                DrawLivery = CarPicture.Draw, FreeMouse = Play.Input.Loose, OpenCallsFolder = parts.OpenCalls, Quit = parts.Quit,
+                DrawLivery = CarPicture.Draw, FreeMouse = Play.Input.Loose, OpenCallsFolder = parts.OpenCalls, Lan = lan, Quit = parts.Quit,
             });
             deps.settings = Menus.Settings;
             SettingsChanged();
@@ -228,6 +229,7 @@ namespace PaidLeave.Core
         {
             clock = now;
             Views.camera.aspect = parts.Aspect();
+            lan.Turn();
             Room.Begin(now / 1000);
             // Another level has other cars.
             Room.Connect(Views.Springs, Views.Falls);
@@ -247,6 +249,8 @@ namespace PaidLeave.Core
             return Video.Page.End();
         }
 
+        /// Co-op hosted on this computer.
+        readonly Online.LanServer lan;
         readonly List<IPerson> away = new List<IPerson>();
         /// The street behind the title screen: a slow drift from the level's `menuCam` towards `menuLook` (or the start point).
         void Behind(double dt, double t)
@@ -419,6 +423,7 @@ namespace PaidLeave.Core
         {
             Menus.Closing();
             Room.Bye();
+            lan.Dispose();
         }
     }
 }

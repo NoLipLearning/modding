@@ -28,7 +28,7 @@ namespace PaidLeave.Core
     public sealed class CallDesk : ICalls, IRoomPlay
     {
         /// The town between the calls.
-        const string PatrolMap = "neighborhood";
+        internal const string PatrolMap = "neighborhood";
         /// With no moments to show after a shift, this much of its last call is shown.
         const double TalkSeconds = 8;
 

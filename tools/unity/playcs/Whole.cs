@@ -78,7 +78,9 @@ static partial class Program
         answers["reports.System"] = _ => "a check";
         // A call of the player's own, and a file that is none.
         Directory.CreateDirectory(made + "/calls");
-        File.WriteAllText(made + "/calls/mine.json", File.ReadAllText(content + "/incidents/traffic-stop.json").Replace("\"id\": \"traffic-stop\"", "\"id\": \"my-stop\""));
+        var mine = Json.Parse(File.ReadAllText(content + "/incidents/traffic-stop.json"));
+        mine["id"] = "my-stop";
+        File.WriteAllText(made + "/calls/mine.json", mine.ToString());
         File.WriteAllText(made + "/calls/broken.json", "{ no");
         var watch = Stopwatch.StartNew();
         var app = new App(new AppParts
@@ -131,6 +133,13 @@ static partial class Program
         Turn(3);
         Want(app.Desk.Mode == "menu" && Shows("menu"), "the title screen is there");
         Told("the title screen");
+        // ALONE=lan: hosting co-op on this computer, in real time (about a minute).
+        if (Environment.GetEnvironmentVariable("ALONE") == "lan")
+        {
+            LanCheck.Run(app.Files, Want);
+            Want(faults == 0, $"{faults} faults in all");
+            return faults;
+        }
         // ALONE=horde: only that.
         if (Environment.GetEnvironmentVariable("ALONE") == "horde")
         {
