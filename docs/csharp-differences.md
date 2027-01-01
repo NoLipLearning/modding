@@ -47,3 +47,9 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **Ambulance windows:** every ambulance has panes of its own, so shooting out one leaves the others whole.
 - **Things worn for one call** keep their size when a person's look changes in the middle of it.
 - **Weave of hanging cloth** is drawn by Unity's own paint (`Paint.shader`), in the same amounts as the browser's.
+
+## Bug reports and their films
+
+- **A bug report carries the last forty lines of the game's log**, as the desktop app's do. Today's Unity build sends none. The player's own folder is written as `~`.
+- **A film that could not be written** is removed from the disk at once. Today's Unity build leaves the piece until the game closes.
+- **The footage of the last two calls** can still be sent after the next one began, and never goes with the wrong call.
