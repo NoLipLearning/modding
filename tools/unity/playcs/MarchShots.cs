@@ -1,6 +1,7 @@
 // Photographs of the march as the game itself draws it, without Unity: a round is played by the bot of Marches.cs with the real Play and Views,
 // and every kind of thing that happens to a suit is photographed once, a moment after. Every triangle near it is written down for march.mjs to draw.
 //   dotnet run -c Release -- march shots <folder> [seconds] [seed]     then     node march.mjs <folder> 1200
+//   "march clip <folder> 20 12": the twenty second film (Core/MarchFilm.cs) through the bodycam, twice a second.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -18,7 +19,7 @@ using Vec3 = PaidLeave.Sim.Vec3;
 
 static partial class Program
 {
-    static int MarchShots(PaidLeave.Replay.CallBook book, string content, string folder, double seconds, double seed)
+    static int MarchShots(PaidLeave.Replay.CallBook book, string content, string folder, double seconds, double seed, bool clip = false)
     {
         Directory.CreateDirectory(folder);
         PaidLeave.People.Poser.On = true;
@@ -50,6 +51,7 @@ static partial class Program
             var b = PaidLeave.Core.MarchBot.Input(w, 0);
             (i.move, i.yaw, i.pitch, i.fire, i.aim, i.sprint, i.interact, i.weapon) = (b.move, b.yaw, b.pitch, b.fire, b.aim, b.sprint, b.interact, b.weapon);
         };
+        if (clip) PaidLeave.Core.MarchFilm.Begin(play);
         // How long after each the picture is best (s).
         var wait = new Dictionary<string, double> { ["fan"] = 0.15, ["drip"] = 0.3, ["sick"] = 0.6, ["fill"] = 1.2, ["fly"] = 0.35, ["trail"] = 0.15, ["burst"] = 0.25, ["land"] = 0.3, ["boing"] = 0.05, ["sag"] = 0.9, ["shed"] = 0.9, ["waddle"] = 1.2, ["roll"] = 0.9 };
         var plan = new List<(double at, string name, string who)>();
@@ -75,7 +77,8 @@ static partial class Program
             for (; seen < w.events.Count; seen++)
             {
                 var e = w.events[seen];
-                if (e.type != "suit") continue;
+                if (clip && e.type == "suit") Console.WriteLine($"{e.t,6:0.0} {e.id} {e.kind} {e.phase}");
+                if (clip || e.type != "suit") continue;
                 had[e.phase] = had.GetValueOrDefault(e.phase) + 1;
                 if (had[e.phase] == 1 || had[e.phase] == 3 && e.phase != "drip") plan.Add((w.t + wait.GetValueOrDefault(e.phase, 0.3), $"{e.phase}-{had[e.phase]}", e.id));
             }
@@ -89,7 +92,9 @@ static partial class Program
                 Take(name, new Vector3(c.pos.x + Math.Sin(a) * far, c.pos.y + 1.9 * c.suit.size, c.pos.z + Math.Cos(a) * far), new Vector3(c.pos.x, c.pos.y + 0.9 * c.suit.size, c.pos.z), 14);
                 Console.WriteLine($"{w.t,6:0.0} {name} {who} {c.suit.kind} {c.state} {c.suit.act}");
             }
-            if (n % 900 == 600)
+            // The short film: what the bodycam sees, twice a second.
+            if (clip && n % 30 == 0) Photo.Write(System.IO.Path.Combine(folder, $"cam-{w.t:00.0}.tri"), views.scene, views.camera, views.camera.fov, new Vector3(w.officer.pos.x, 0, w.officer.pos.z), 22);
+            if (!clip && n % 900 == 600)
             {
                 var all = w.civilians.Where(c => c.suit != null && c.state != "gone").ToList();
                 if (all.Count == 0) continue;

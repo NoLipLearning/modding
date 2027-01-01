@@ -31,10 +31,13 @@ namespace PaidLeave.Items
                 group.Add(big = RiotGear.Fogger());
                 // Turned in a little, so the wearer sees the can beside the fist.
                 big.rotation.Set(0.06, 0.3, 0);
+                // About the middle of the grip, so that it stays in the fist.
+                var held = GripSpace(0, 0, 0);
+                big.position.Copy(held).Sub(held.ApplyEuler(big.rotation));
                 big.Traverse(o => { o.frustumCulled = false; o.castShadow = false; });
             }
             (big.visible, can.visible) = (on, !on);
-            muzzle = on ? RiotGear.NOSE.Clone().ApplyEuler(big.rotation) : canMuzzle;
+            muzzle = on ? RiotGear.NOSE.Clone().ApplyEuler(big.rotation).Add(big.position) : canMuzzle;
         }
         readonly Group button, guard;
         readonly Vector3 bt;

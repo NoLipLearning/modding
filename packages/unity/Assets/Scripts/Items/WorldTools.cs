@@ -89,7 +89,12 @@ namespace PaidLeave.Items
         public void Sprayer(bool on)
         {
             if (on == (big?.visible == true)) return;
-            if (big == null) models[2].Add(big = RiotGear.Fogger());
+            if (big == null)
+            {
+                models[2].Add(big = RiotGear.Fogger());
+                // Down in the fist, so that it closes round the top of the handle, by the trigger.
+                big.position.y = -0.035;
+            }
             (big.visible, can.visible) = (on, !on);
         }
         void Show() { for (var i = 0; i < models.Length; i++) models[i].visible = i == Tool - 1; }

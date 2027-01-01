@@ -207,6 +207,13 @@ static class Program
                 }
             }
         });
+        // The fist round the handle of the big can, from both sides.
+        Shot("fist", new[] { 0, 1.0, 3.0 }, new[] { 0, 0.75, 0.0 }, 30, 1900, 900, g =>
+        {
+            var worn = RiotGear.ALL.Take(5).ToArray();
+            Officer(g, 0, -0.75, 0, 1.57, worn, "idle", Aim, 3);
+            Officer(g, 1, 0.75, 0, -1.57, worn, "idle", Aim, 3);
+        });
         // The heads in the worst places: looking down, up, over each shoulder, running, and flat on their back.
         Shot("moves", new[] { -0.3, 1.45, 5.4 }, new[] { -0.3, 0.95, 0.0 }, 28, 1900, 900, g =>
         {

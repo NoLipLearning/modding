@@ -197,8 +197,9 @@ namespace PaidLeave.Core
             // Whoever plays is a person standing by the car (or on the roof), seen from out there.
             if (views.Officer is { } me)
             {
-                me.Root.visible = flyIn != null ? flyIn < 0.93 : drone != null;
-                if (drone != null || flyIn != null)
+                var filmed = outside != null && OutsideMe;
+                me.Root.visible = flyIn != null ? flyIn < 0.93 : drone != null || filmed;
+                if (drone != null || flyIn != null || filmed)
                 {
                     me.Root.position.Set(own.pos.x, own.pos.y, own.pos.z);
                     me.Root.rotation.y = own.yaw + Math.PI;

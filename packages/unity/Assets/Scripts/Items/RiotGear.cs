@@ -268,11 +268,11 @@ namespace PaidLeave.Items
             const double Z = -0.118, R = 0.052;
             b.Box(0.032, 0.125, 0.044, black, 0, WeaponModels.GRIP.y, WeaponModels.GRIP.z, WeaponModels.GRIP.tilt, 0, 0, 0.008);
             // The head over both, the nozzle, the trigger and its pin.
-            b.Box(0.04, 0.034, 0.16, black, 0, 0.022, -0.05, 0, 0, 0, 0.01);
+            b.Box(0.04, 0.05, 0.235, black, 0, 0.014, -0.022, 0, 0, 0, 0.012);
             b.Limb(black, V(0, 0.022, -0.12), V(0, 0.022, -0.185), 0.018);
             b.Add(new CylinderGeometry(0.019, 0.027, 0.03, 16), red, 0, 0.022, -0.2, -H);
-            b.Box(0.012, 0.048, 0.01, red, 0, -0.022, -0.026, 0.3, 0, 0, 0.004);
-            b.Add(new TorusGeometry(0.013, 0.0028, 6, 16), steel, 0.03, 0.03, -0.03, 0, H);
+            b.Box(0.014, 0.052, 0.011, red, 0, -0.032, -0.012, 0.3, 0, 0, 0.004);
+            b.Add(new TorusGeometry(0.013, 0.0028, 6, 16), steel, 0.031, 0.022, -0.03, 0, H);
             // The can: collar, shoulder, body, foot.
             b.Add(new CylinderGeometry(0.026, 0.026, 0.022, 18), steel, 0, -0.003, Z);
             b.Add(new SphereGeometry(R, 22, 8, 0, Math.PI * 2, 0, H).Scale(1, 0.55, 1), orange, 0, -0.04, Z);
