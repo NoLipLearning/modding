@@ -41,9 +41,9 @@ namespace PaidLeave.Core
             switch (name)
             {
                 case "skittles":
-                    Cruiser(0, -8);
-                    for (var row = 0; row < 5; row++)
-                        for (var i = row / 4; i <= row - row / 4; i++) Person((i - row / 2.0) * 0.9, 24 + row * 1.25, Math.PI + (i - row / 2.0) * 0.3);
+                    Cruiser(0, -12);
+                    // Two by two down the road, none of them out of the way.
+                    for (var n = 0; n < 14; n++) Person((n % 2 == 0 ? -0.5 : 0.5) + (n * 5 % 7 - 3) * 0.06, 20 + n * 0.85, Math.PI + (n * 3 % 5 - 2) * 0.25);
                     break;
                 case "sidewalk":
                     Cruiser(-45, -76.5, -Math.PI / 2);
@@ -98,10 +98,10 @@ namespace PaidLeave.Core
                 }
                 if (w.t < 0.5) return;
                 i.yaw = VehicleRules.SeatYaw(car);
-                var fast = walk ? 13 : 12;
+                var fast = 13;
                 // What he runs into is the rules' business: stopped dead once, he stays there.
                 hands |= car.speed < was * 0.55;
-                var far = walk ? 80 : 30;
+                var far = walk ? 80 : 37;
                 var braking = Along() + 2.4 > far;
                 if (hands || braking)
                 {
@@ -135,11 +135,11 @@ namespace PaidLeave.Core
                 switch (name)
                 {
                     case "skittles":
-                        return (new Vec3 { x = 5.6, y = 1.5, z = 37.5 }, new Vec3 { x = 0, y = 0.9, z = Math.Max(14, Math.Min(28, at.z + 3)) }, 52);
+                        return (new Vec3 { x = 7.5, y = 1.5, z = 35 }, new Vec3 { x = 0, y = 1, z = Math.Max(21, Math.Min(34, at.z + 4)) }, 54);
                     case "sidewalk":
                     {
                         // Not past the railway crossing, whose barrier would be in front of it all.
-                        return (new Vec3 { x = Math.Max(at.x - 9, -88.4), y = 1.5, z = -80.6 }, new Vec3 { x = Math.Max(at.x - 1.5, -83), y = 0.7, z = -74.6 }, 55);
+                        return (new Vec3 { x = Math.Max(at.x - 10, -88.4), y = 1.7, z = -82.5 }, new Vec3 { x = Math.Max(at.x - 4, -88.3), y = 1.1, z = -74.6 }, 62);
                     }
                     default:
                         return (new Vec3 { x = -27, y = 1.5, z = -21.6 }, new Vec3 { x = -22.4, y = 0.6, z = -19.4 }, 58);

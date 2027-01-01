@@ -426,6 +426,7 @@ namespace PaidLeave.Sim
             var clear = thrown || !corner && hard > CAR_HIT.launchFrom && rng.Next() < Mayhem.Launch;
             var go = hard * (clear ? rng.Range(1.5, 1.75) : corner ? rng.Range(0.4, 0.6) : rng.Range(0.25, 0.5));
             var up = clear ? 2.4 + hard * rng.Range(0.2, 0.32) : rng.Range(1.9, 2.7) + hard * 0.06;
+            if (clear && !thrown) up += Mayhem.High(rng);
             // Knocked over by somebody who flies: never faster than that one came.
             if (passed) (go, up) = (hard * rng.Range(0.85, 1.05), 1.7 + hard * rng.Range(0.1, 0.2));
             // Off a corner they go out to the side they were standing on.
@@ -435,6 +436,8 @@ namespace PaidLeave.Sim
             var v = new List<double> { dir.x * go + dir.z * @out, Math.Min(Mayhem.Up, up), dir.z * go - dir.x * @out };
             for (int o = 0; o < rd.pos.Length; o++) rd.prev[o] = rd.pos[o] - v[(int)((double)o % 3)] * H;
             var over = Math.Min(11, 3 + hard * 0.5) * rng.Range(0.8, 1.2);
+            // Into the air without a turn they come down standing up.
+            if (Mayhem.On && thrown && !passed) over = Math.Max(over, 8.5);
             // Feet first from under them, the head back toward the car; thrown clear, either way over.
             double way = clear && rng.Next() < 0.5 ? 1 : -1;
             RagdollForces.Cartwheel(

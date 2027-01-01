@@ -145,9 +145,9 @@ namespace PaidLeave.People
         }
 
         /// How a limp hand hangs on its arm: turned about its own length, then folded towards the palm (or the back of the hand, below 0).
-        public sealed class Hang { public double turn, fold; public int way; }
+        public sealed class Hang { public double turn, fold; public int way; public readonly Vector3 at = new Vector3(), v = new Vector3(); }
         /// The furthest a hand folds at the wrist, either way (radians), and how fast a limp one turns or folds (radians a second).
-        const double Fold = 1.3, Flop = 18;
+        const double Fold = 1.3, Flop = 26;
         static readonly Vector3 _down = new Vector3(0, -1, 0), _long = new Vector3(0, 1, 0), _across = new Vector3(0, 0, 1);
         static readonly Vector3 _dir = new Vector3();
         static readonly Quaternion _swing = new Quaternion();
@@ -180,38 +180,64 @@ namespace PaidLeave.People
         static void Lay(Quaternion q, int side, double turn, double fold) =>
             q.SetFromAxisAngle(_long, turn).Multiply(_swing.SetFromAxisAngle(_across, side == 0 ? -fold : fold));
 
-        /// A limp hand, start to end: it hangs (`k`: how much), keeps out of `near` and the floor, and does all of that as a wrist can.
+        /// The furthest a limp hand hangs towards its palm in the air, and how far the forearm turns for it (radians). Slower than one that is pushed.
+        const double Slack = 0.38, Round = 1.5, Swings = 7;
+        /// What counts as pushed (radians), and how far back a hand is pushed at most.
+        const double Pushed = 0.03, Back = 1.15;
+        static readonly Quaternion _free = new Quaternion();
+
+        /// A limp hand, start to end. In the air it hangs nearly straight and a little towards the palm, down and behind the arm as that flies
+        /// (`k`: how much). Only what is in its way, `near` or the floor, bends it further or back, and then as a wrist can.
         /// `was`: how it was drawn `dt` seconds ago; it gets no further than a hand flops in that time.
         public static void LimpHand(Object3D parent, Vector3 at, Quaternion q, int side, double k, IReadOnlyList<Solid> near, Hang was, double dt)
         {
             var points = side == 0 ? HAND_POINTS_L : HAND_POINTS_R;
-            Droop(parent, at, q, k);
+            var soon = dt > 0 && dt < 0.1;
+            var (turn, fold) = Trail(parent, at, side, was, soon ? dt : 0);
+            (turn, fold) = (turn * k, fold * k);
+            Lay(q, side, turn, fold);
+            _free.Copy(q);
             BendClear(parent, at, q, points, near);
+            BendOut(parent, at, q, points);
+            var pushed = q.AngleTo(_free) > Pushed;
+            if (!pushed) { q.Copy(_free); was.way = 0; }
             // Turned about its length it may touch somewhere else: a few times round, and it lies.
-            var (turn, fold) = (0.0, 0.0);
-            for (var i = 0; i < 4; i++)
+            for (var i = 0; pushed && i < 4; i++)
             {
-                BendOut(parent, at, q, points);
+                if (i > 0) BendOut(parent, at, q, points);
                 (turn, fold) = Wrist(q, side, ref was.way);
+                if (fold < -Back) Lay(q, side, turn, fold = -Back);
             }
-            if (dt > 0 && dt < 0.1)
+            if (soon)
             {
-                double Near(double to, double from) => from + Math.Max(-Flop * dt, Math.Min(Flop * dt, to - from));
-                (turn, fold) = (Near(turn, was.turn), Near(fold, was.fold));
+                var far = (pushed ? Flop : Swings) * dt;
+                // Bent back by the floor it straightens as fast as it was bent.
+                var let = was.fold < 0 ? Flop * dt : far;
+                double Near(double to, double from, double most) => from + Math.Max(-most, Math.Min(most, to - from));
+                (turn, fold) = (Near(turn, was.turn, far), Near(fold, was.fold, let));
                 Lay(q, side, turn, fold);
             }
             (was.turn, was.fold) = (turn, fold);
         }
 
-        /// Nobody holds a limp hand up: off the floor it hangs from the wrist. `k`: how much of it.
-        public static void Droop(Object3D parent, Vector3 at, Quaternion q, double k)
+        /// Where a limp hand hangs with nothing in its way: down, and behind the way the wrist goes. Turned so that it gets there by its palm.
+        static (double turn, double fold) Trail(Object3D parent, Vector3 at, int side, Hang was, double dt)
         {
             _r.Copy(at).ApplyMatrix4(parent.matrixWorld);
-            var u = Math.Max(0, Math.Min(1, (_r.y - Hills.Y(_r.x, _r.z) - 0.25) / 0.3)) * k;
-            if (u <= 0) return;
+            if (dt > 0) was.v.Lerp(_dir.Copy(_r).Sub(was.at).MultiplyScalar(1 / dt), 0.3);
+            else was.v.Set(0, 0, 0);
+            was.at.Copy(_r);
             parent.matrixWorld.Decompose(_p, _q, _s);
-            _dir.Copy(_down).ApplyQuaternion(_q.Invert()).MultiplyScalar(0.7 * u).Add(_down).Normalize();
-            q.Premultiply(_swing.SetFromUnitVectors(_down, _dir));
+            _dir.Copy(was.v).MultiplyScalar(-0.2).Add(_down).Normalize().ApplyQuaternion(_q.Invert());
+            double x = _dir.x, z = _dir.z, flat = V8.Hypot(x, z);
+            if (flat < 1e-3) return (0, 0);
+            var palm = side == 0 ? -1 : 1;
+            var to = Math.Atan2(-palm * z, palm * x);
+            // Straight over its back both ways round are as far: it stays on the side it was.
+            if (Math.Abs(to) > 2.5 && Math.Abs(was.turn) > 0.3) to = Math.Abs(to) * Math.Sign(was.turn);
+            var turn = Math.Max(-Round, Math.Min(Round, to));
+            var u = Math.Min(1, flat / 0.6);
+            return (turn * u * u * (3 - 2 * u), Slack * flat * Math.Max(0, Math.Cos(to - turn)));
         }
 
         /// How far a hand or foot of the fallen may sink into a cushion or a mattress (m).

@@ -38,7 +38,7 @@ namespace PaidLeave
             public Vector3[] want, wantV;
             public GameObject all;
         }
-        sealed class Prop { public Rigidbody body; public Vector3 at; public Quaternion turn; public bool stays, over; }
+        sealed class Prop { public Rigidbody body; public Vector3 at; public Quaternion turn; public bool stays, over; public readonly Dictionary<Man, float> by = new(); }
 
         /// Set before the first room: tables and chairs fly as far as they are knocked, instead of going back to their place.
         public bool wild;
@@ -152,7 +152,14 @@ namespace PaidLeave
             }
             else
             {
-                Box(Vector3.zero, Vector3.Max(half * 2, Vector3.one * 0.012f));
+                if (wild && f[7] > 2 && f[7] < 7)
+                {
+                    // A chair: a seat and its back, not a block as high as the back that people come to rest on.
+                    var seat = Mathf.Min(0.495f, half.y * 2);
+                    Box(new(0, seat / 2 - half.y, 0), new(half.x * 2, seat, half.z * 2));
+                    Box(new(0, seat / 2, 0.03f - half.z), new(half.x * 2, half.y * 2 - seat, 0.06f));
+                }
+                else Box(Vector3.zero, Vector3.Max(half * 2, Vector3.one * 0.012f));
                 r.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
                 r.angularDamping = 0.6f;
                 // Squeezed between him and a table a mug pops out. It is not fired through the wall.
@@ -176,6 +183,39 @@ namespace PaidLeave
         }
 
         static bool Overlap(Collider own, Prop x, Collider c, Vector3 at, Quaternion turn) => Physics.ComputePenetration(own, x.at, x.turn, c, at, turn, out _, out _);
+
+        /// With `wild`: whoever comes flying into a chair, a bin or the like sends it off ahead of him and goes on, instead of landing on it.
+        void Plough(Man m)
+        {
+            var v = m.hips.body.linearVelocity;
+            foreach (var x in things)
+            {
+                if (x.stays || x.body.mass < 2 || !x.body.gameObject.activeSelf) continue;
+                if (x.by.TryGetValue(m, out var since))
+                {
+                    // By now they have parted. From here on they can lie against each other.
+                    if (since >= 0 && m.t > since + 0.6f) { Part(x, m, false); x.by[m] = -1; }
+                    continue;
+                }
+                if (v.sqrMagnitude < 2.5f * 2.5f) continue;
+                var gap = 1f;
+                foreach (var b in new[] { m.hips, m.chest, m.head, m.shin[0], m.shin[1] }) gap = Mathf.Min(gap, (x.body.worldCenterOfMass - b.body.worldCenterOfMass).magnitude);
+                if (gap > 0.62f) continue;
+                x.by[m] = m.t;
+                Part(x, m, true);
+                // Mostly out to the side he is not on, and up: behind a row of chairs there is often a wall.
+                var ahead = new Vector3(v.x, 0, v.z);
+                var side = Vector3.Cross(Vector3.up, ahead.normalized);
+                var off = Vector3.Dot(x.body.worldCenterOfMass - m.hips.body.worldCenterOfMass, side);
+                var out_ = off == 0 ? 1 : Mathf.Sign(off);
+                x.body.linearVelocity = ahead * 0.35f + side * (out_ * (1.4f + v.magnitude * 0.25f)) + Vector3.up * (1.8f + v.magnitude * 0.22f);
+                x.body.angularVelocity = side * 5 - ahead.normalized * (out_ * 6) + Vector3.up * (out_ * 3);
+            }
+        }
+        static void Part(Prop x, Man m, bool apart)
+        {
+            foreach (var b in m.bones) Meet(x.body, b.body, !apart);
+        }
 
         /// A car comes by (`wild`): what stands within reach of it takes part.
         public void Wake(double x, double z)
@@ -227,6 +267,7 @@ namespace PaidLeave
                 x.body.transform.SetPositionAndRotation(x.at, x.turn);
                 x.body.Sleep();
                 x.over = false;
+                x.by.Clear();
             }
         }
 
@@ -628,6 +669,7 @@ namespace PaidLeave
                     c.body.MovePosition(Vector3.Lerp(c.body.position, c.to, 1f / (Steps - n)));
                     c.body.MoveRotation(Quaternion.Slerp(c.body.rotation, c.turn, 1f / (Steps - n)));
                 }
+                if (wild) foreach (var m in bodies.Values) if (m.thrown && !m.led) Plough(m);
                 if (!wild) foreach (var x in things) if (x.stays && x.body.gameObject.activeSelf) Spring(x);
                 if (gun) Lead();
                 physics.Simulate(Tick);
@@ -709,7 +751,10 @@ namespace PaidLeave
         void Flung(Man m, int left)
         {
             m.t += Tick;
-            var own = 1 - m.hold;
+            // The further he is from where the rules have him, the harder he goes after it: nothing holds him up that the rules know nothing of.
+            var hold = m.hold;
+            if (wild && m.want != null) hold = Mathf.Max(hold, Mathf.Clamp01(((m.want[Pelvis] - m.wantV[Pelvis] * (left * Tick) - m.hips.body.transform.TransformPoint(m.points[Pelvis].at)).magnitude - 0.2f) / 0.5f));
+            var own = 1 - hold;
             if (wild) foreach (var b in m.bones) b.body.AddForce(Vector3.down * (9.81f * ((float)Sim.Mayhem.GRAVITY - 1)), ForceMode.Acceleration);
             if (m.stiff) Shake(m);
             else
@@ -729,9 +774,9 @@ namespace PaidLeave
             {
                 var (b, at) = m.points[i];
                 var here = b.body.transform.TransformPoint(at);
-                var pull = m.hold * (i is Pelvis or Neck ? 1 : 0.6f + 0.4f * m.hold);
+                var pull = hold * (i is Pelvis or Neck ? 1 : 0.6f + 0.4f * hold);
                 var e = m.want[i] - m.wantV[i] * ((left - 1) * Tick) - here;
-                var a = Vector3.ClampMagnitude(e * (110 + 190 * m.hold) + (m.wantV[i] - b.body.GetPointVelocity(here)) * (13 + 11 * m.hold), 60 + 140 * m.hold) * pull;
+                var a = Vector3.ClampMagnitude(e * (110 + 190 * hold) + (m.wantV[i] - b.body.GetPointVelocity(here)) * (13 + 11 * hold), 60 + 140 * hold) * pull;
                 b.body.AddForceAtPosition(a * b.body.mass / Shares(m, b), here);
             }
         }

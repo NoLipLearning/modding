@@ -55,14 +55,21 @@ static partial class Program
             if (only != null && only != name) continue;
             Mayhem.On = on;
             answers.Clear();
-            var sound = new Engine(new Quiet(), new Random(1).NextDouble, new Desk.Numbers(1, 0));
+            Play play = null;
+            // WAV=<folder with sfx/*.ogg>: what is heard goes into <scene>-on.raw there (48 kHz, stereo, 32-bit floats).
+            var wav = Environment.GetEnvironmentVariable("WAV");
+            var card = wav == null ? null : new PaidLeave.SoundCard(wav, 48000, null) { Patient = true };
+            var live = card == null ? null : new LiveSounds(card, () => new F.Settings(), () => play?.World, () => null, new Random(1).NextDouble);
+            live?.Engine.Sfx.Begin(card.Now());
+            var heard = new List<float>();
+            var part = new float[1600];
+            var sound = live?.Engine ?? new Engine(new Quiet(), new Random(1).NextDouble, new Desk.Numbers(1, 0));
             var clock = 0.0;
             var deps = new PlayDeps
             {
                 renderer = Make<IPlayRenderer>("renderer"), settings = new F.Settings(), hints = new Learned(), sound = sound,
                 random = new Random(2).NextDouble, now = () => clock, show = (o, t, anew) => { },
             };
-            Play play = null;
             var flecks = new PaidLeave.Flecks();
             var effects = new EffectsLent(flecks, new PaidLeave.Billows(flecks));
             effects.Install();
@@ -87,9 +94,13 @@ static partial class Program
             for (var n = 0; n < 60 * 10; n++)
             {
                 clock += 1000 / 60.0;
-                sound.Tick(clock);
+                if (live != null) live.Begin(clock); else sound.Tick(clock);
                 play.Frame(1 / 60.0);
-                sound.Settle();
+                if (live == null) sound.Settle();
+                else { live.End(); card.Mixer.Fill(part, 2); heard.AddRange(part); }
+                // SHOTS=<folder>, and TIMES=2,2.1,2.2 to choose: what the film's camera sees, for shots.mjs to draw.
+                if (on && Environment.GetEnvironmentVariable("SHOTS") is { } shots && Array.Exists((Environment.GetEnvironmentVariable("TIMES") ?? "2,2.5,3,3.5,4,4.5,5,6").Split(','), x => (int)Math.Round(double.Parse(x, System.Globalization.CultureInfo.InvariantCulture) * 60) == n))
+                    Shots.Write(System.IO.Path.Combine(shots, $"{name}-{n / 60.0:00.00}.tri"), views.scene, views.camera, views.camera.fov, name == "chairs" ? new(-22.4, 0, -19.5) : name == "skittles" ? new(0, 0, 27) : new(-76, 0, -75), name == "chairs" ? 4 : 15);
                 for (; seen < w.events.Count; seen++)
                 {
                     var e = w.events[seen];
@@ -110,6 +121,8 @@ static partial class Program
                 }
                 if (w.cars.Count > 0 && n % 60 == 0 && n > 0) Console.Write($" car {w.cars.Last().pos.x:0.0},{w.cars.Last().pos.z:0.0} at {w.cars.Last().speed:0.0};");
             }
+            if (live != null)
+                File.WriteAllBytes(System.IO.Path.Combine(wav, $"{name}-{(on ? "on" : "off")}.raw"), heard.SelectMany(BitConverter.GetBytes).ToArray());
             Console.WriteLine();
             // Lying still on the ground, or up again: nobody in the air.
             var floats = (w.bodies ?? new Table<Fallen>()).Entries().Where(x => x.Item2.rd.pos[(int)RagdollBody.P.pelvis * 3 + 1] > (name == "chairs" ? 0.8 : 0.45) && (x.Item2.rd.sleeping || name == "chairs")).Select(x => x.Item1).ToList();

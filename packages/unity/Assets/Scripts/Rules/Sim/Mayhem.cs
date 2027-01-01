@@ -34,13 +34,16 @@ namespace PaidLeave.Sim
         public static bool On;
 
         /// <summary>How often a car throws somebody clear, and how fast they can go up at most (m/s).</summary>
-        internal static double Launch => On ? 0.45 : CarHit.CAR_HIT.launch;
-        internal static double Up => On ? 5.6 : 5.4;
+        internal static double Launch => On ? 0.7 : CarHit.CAR_HIT.launch;
+        internal static double Up => On ? 7.5 : 5.4;
+
+        /// <summary>Now and then a car sends somebody up like a rocket: that much faster (m/s).</summary>
+        internal static double High(Rng rng) => On && rng.Next() < 0.35 ? 2.6 : 0;
 
         /// <summary>A body this fast (m/s) bowls people over, this near (m), and this many within `SECS`.</summary>
         internal const double FAST = 3.2;
         internal const double REACH = 0.55;
-        internal const double MOST = 9;
+        internal const double MOST = 14;
         internal const double SECS = 4;
 
         /// <summary>What the one who is hit gets of the speed, and what the one who hits keeps.</summary>
