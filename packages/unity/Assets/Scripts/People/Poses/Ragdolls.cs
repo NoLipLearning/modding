@@ -756,6 +756,7 @@ namespace PaidLeave.People
                 var end = b.end[k] + (r[k] - b.end[k]) * exact;
                 to[k] = (float)(b.from[k] + (end - b.from[k]) * lean);
             }
+            if (lean < 1) Mayhem.Round(w, to);
             host.Want(i, to, 1);
             // From the last tick on it is the rules' own, to the millimetre.
             b.lean = lean >= 1 ? 1 : 0;
@@ -894,6 +895,9 @@ namespace PaidLeave.People
         /// Unity goes by numbers: suspects have their own, everybody else gets one from here on.
         const int OTHERS = 100;
         readonly Dictionary<string, int> numbers = new Dictionary<string, int>();
+
+        /// For the checks: his number in Unity.
+        public int NumberOf(string who) => Number(who);
 
         int Number(string who)
         {
@@ -1036,12 +1040,16 @@ namespace PaidLeave.People
             for (var k = pots.Count - 1; k >= 0; k--)
             {
                 var x = things[pots[k]];
-                if (!x.off && !bodies_.Exists(b => b.b.thrown != null && V8.Hypot(b.b.@out[6] - x.home.x, b.b.@out[8] - x.home.z) < 1.5)) continue;
+                // (Near a hill Unity does not have him, and he would come to lie in it: it goes off the other way.)
+                var by = x.off ? null : f.walkers?.Find(p => p.body != null && V8.Hypot(p.body[6] - x.home.x, p.body[8] - x.home.z) < 1.1)?.body;
+                if (!x.off && by == null && !bodies_.Exists(b => b.b.thrown != null && V8.Hypot(b.b.@out[6] - x.home.x, b.b.@out[8] - x.home.z) < 1.5)) continue;
                 if (!x.off)
                 {
                     x.off = true;
                     about.Add(pots[k]);
-                    host.Kick(pots[k], 0, 0, 0);
+                    double dx = by == null ? 0 : x.home.x - by[6], dz = by == null ? 0 : x.home.z - by[8], far = Math.Max(0.01, V8.Hypot(dx, dz));
+                    if (by != null) host.Wake(x.home.x, x.home.z);
+                    host.Kick(pots[k], dx / far * 3, by == null ? 0 : 1, dz / far * 3);
                     (until, rest) = (Math.Max(until, at + SETTLE), at + SETTLE - 2);
                 }
                 pots.RemoveAt(k);

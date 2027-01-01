@@ -18,7 +18,7 @@ static partial class Program
     static IEnumerable<string> Knocked(World w, Real real, Level level, IIncident call, bool on, string name)
     {
         if (!on) { if (w.knocked != null) yield return "things were knocked away with the switch off"; yield break; }
-        if (name != "skittles" && !name.StartsWith("tumbles") && !(w.knocked?.Count >= 2)) { yield return "nothing was knocked away"; yield break; }
+        if (name != "skittles" && !name.Contains(':') && !(w.knocked?.Count >= 2)) { yield return "nothing was knocked away"; yield break; }
         if (w.knocked == null) yield break;
         var g = SharedInterior.LevelGeometry(w.level);
         bool Blocks(World x, double i)
@@ -39,13 +39,16 @@ static partial class Program
         if (told < w.knocked.Count) yield return $"{w.knocked.Count} things knocked away, the picture was told of {told}";
     }
 
+    /// So many runs of people thrown at chairs and tables. SEATS=<n> for more: each has others, from other sides.
+    static readonly int SEATS = int.TryParse(Environment.GetEnvironmentVariable("SEATS"), out var n) ? n : 3;
+
     static int Chaos(PaidLeave.Replay.CallBook book, string content, string only)
     {
         if (!PhysX()) { Console.WriteLine("PhysX is not built yet: sh tools/unity/physx/build.sh"); return 1; }
         Poser.On = true;
         var bad = 0;
-        foreach (var name in Staged.Names.Concat(Enumerable.Range(1, 4).Select(i => "tumbles:" + i)))
-        foreach (var on in name.StartsWith("tumbles") ? new[] { true } : name == "chairs" ? new[] { false, true, true } : new[] { false, true })
+        foreach (var name in Staged.Names.Concat(Enumerable.Range(1, 4).Select(i => "tumbles:" + i)).Concat(Enumerable.Range(1, SEATS).Select(i => "seats:" + i)))
+        foreach (var on in name.Contains(':') ? new[] { true } : name == "chairs" ? new[] { false, true, true } : new[] { false, true })
         {
             if (only != null && only != name && only != name.Split(':')[0]) continue;
             if (!on && Environment.GetEnvironmentVariable("ONLY") == "on") continue;
@@ -125,7 +128,7 @@ static partial class Program
                 File.WriteAllBytes(System.IO.Path.Combine(wav, $"{name}-{(on ? "on" : "off")}.raw"), heard.SelectMany(BitConverter.GetBytes).ToArray());
             Console.WriteLine();
             // Lying still on the ground (or, thrown at furniture, on a table), or up again: nobody in the air.
-            var floats = (w.bodies ?? new Table<Fallen>()).Entries().Where(x => x.Item2.rd.pos[(int)RagdollBody.P.pelvis * 3 + 1] > (name == "chairs" ? 0.8 : name.StartsWith("tumbles") ? 1 : 0.45) && (x.Item2.rd.sleeping || name == "chairs")).Select(x => x.Item1).ToList();
+            var floats = (w.bodies ?? new Table<Fallen>()).Entries().Where(x => x.Item2.rd.pos[(int)RagdollBody.P.pelvis * 3 + 1] > (name == "chairs" ? 0.8 : name.Contains(':') ? 1.2 : 0.45) && (x.Item2.rd.sleeping || name == "chairs")).Select(x => x.Item1).ToList();
             var wrong = floats.Count > 0 || (on ? far.Count < 2 && name != "sidewalk" || name == "sidewalk" && (w.toppled?.Count ?? 0) < 3 : w.toppled != null);
             if (name == "chairs") { Console.WriteLine($"    chairs hit: {chairs.Count} of 6"); wrong |= on && chairs.Count < 2; }
             foreach (var why in Knocked(w, real, fresh.Level(call.level), call, on, name)) { wrong = true; Console.WriteLine("    " + why); }
@@ -140,7 +143,7 @@ static partial class Program
             var hit = w.events.FindLast(e => e.type == "carHit");
             var apart = sunk.Apart(w, falls);
             if (hit != null && w.t > hit.t + 5 && apart.Count > 0) { wrong = true; Console.WriteLine("    drawn elsewhere than the rules have them: " + string.Join(", ", apart)); }
-            if (on && sunk.Bad(name.StartsWith("tumbles"))) wrong = true;
+            if (on && sunk.Bad(name.Contains(':'))) wrong = true;
             Console.WriteLine("    how deep: " + sunk.Said());
             Console.WriteLine("    the rules' own bodies: " + rules.Said());
             Console.WriteLine("    " + real.own.Told);

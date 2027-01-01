@@ -32,6 +32,7 @@ static partial class Program
         public readonly HashSet<int> thrown = new();
         public readonly HashSet<int> here = new();
         public readonly List<int> kicked = new();
+        public readonly HashSet<int> led = new();
         public float[] cars = Array.Empty<float>();
         public int woken, heavy;
         public Real() => own = new(new PaidLeave.Limp { wild = Mayhem.On });
@@ -54,8 +55,8 @@ static partial class Program
         public void Gun(int who, float[] from, float[] to, double turn) => own.Gun(who, from, to, turn);
         public void Hit(int who, double x, double y, double z, double dx, double dy, double dz) => own.Hit(who, x, y, z, dx, dy, dz);
         public void Want(int who, float[] at, double hold) => own.Want(who, at, hold);
-        public void Follow(int who) => own.Follow(who);
-        public void Free(int who) { here.Remove(who); own.Free(who); }
+        public void Follow(int who) { led.Add(who); own.Follow(who); }
+        public void Free(int who) { here.Remove(who); led.Remove(who); own.Free(who); }
         public void Step() => own.Step();
         public void Put(int id, double x, double y, double z, double qx, double qy, double qz, double qw) => own.Put(id, x, y, z, qx, qy, qz, qw);
         public void Body(int who, float[] to) => own.Body(who, to);
@@ -99,13 +100,14 @@ static partial class Program
 
         readonly Dictionary<string, (double last, int n)> runs = new();
         (int n, string who) longest;
+        int inThings; // the longest that somebody was in a chair or a table
         int firm; // the longest that somebody was more than 7 cm in a wall or a car
-        bool drawn;
+        bool drawn, now;
 
         void Note(string what, double deep, double t, string who)
         {
             if (deep < 0.005) return;
-            if (deep > MOST && Environment.GetEnvironmentVariable("LIST") is { } list && (list == what || list == "all") && drawn) Console.WriteLine($"    OVER {t:0.00} {what} {deep * 100:0} cm {who}");
+            if (deep > MOST && Environment.GetEnvironmentVariable("LIST") is { } list && (list == what || list == "all") && drawn != (Environment.GetEnvironmentVariable("OWN") != null)) Console.WriteLine($"    OVER {t:0.00} {what} {deep * 100:0} cm {who}{(now ? " (led)" : "")}");
             worst.TryGetValue(what, out var w);
             // Lying on each other soft flesh gives a little.
             if (deep > (what == "people" ? 0.09 : MOST))
@@ -114,6 +116,7 @@ static partial class Program
                 var pair = what + " " + System.Text.RegularExpressions.Regex.Replace(who, " (head|trunk|arm|leg)", "");
                 runs.TryGetValue(pair, out var run);
                 runs[pair] = run = (t, t - run.last < 0.05 ? run.n + 1 : 1);
+                if (what == "things") inThings = Math.Max(inThings, run.n);
                 if (run.n > longest.n) longest = (run.n, $"{pair} at {t:0.0}");
             }
             if (deep > 0.07 && what is ("walls" or "cars"))
@@ -179,7 +182,7 @@ static partial class Program
                             d = Math.Min(Box(l - new V(0, seat / 2 - half.Y, 0), new(half.X, seat / 2, half.Z)), Box(l - new V(0, seat / 2, .03f - half.Z), new(half.X, half.Y - seat / 2, .03f)));
                         }
                         else d = Box(l, half);
-                        More(ref thing, ref tw, r - d, $"{part} in thing {i} ({a[7]:0} kg)");
+                        More(ref thing, ref tw, r - d, $"{part} in thing {i} ({a[7]:0} kg{(real.kicked.Contains(i) ? ", loose" : "")})");
                     }
                 }
                 for (var i = 0; i + 4 < real.cars.Length; i += 5)
@@ -203,6 +206,12 @@ static partial class Program
                     foreach (var (p, r, part) in balls[n])
                         foreach (var (o, r2, part2) in balls[m]) More(ref body, ref bw, r + r2 - (p - o).Length(), $"{part} in {all[m].who} {part2}");
                 }
+                if (falls == null && Environment.GetEnvironmentVariable("SPOT") is { } spot && spot == who && (thing > MOST && w.frames.Count % 10 == 0 || f.t > 9.95))
+                {
+                    Console.WriteLine($"    SPOT {f.t:0.00} {tw}: " + string.Join(" ", Enumerable.Range(0, 15).Select(k => $"{k}:{all[n].b[k * 3]:0.00},{all[n].b[k * 3 + 1]:0.00},{all[n].b[k * 3 + 2]:0.00}")));
+                    foreach (var c in SharedInterior.LevelGeometry(w.level).colliders) if (Math.Abs(c.center.x - hips.X) < 1.8 && Math.Abs(c.center.z - hips.Z) < 1.8) Console.WriteLine($"      {c.tag} {c.center.x - c.half.x:0.00}..{c.center.x + c.half.x:0.00} {c.center.y - c.half.y:0.00}..{c.center.y + c.half.y:0.00} {c.center.z - c.half.z:0.00}..{c.center.z + c.half.z:0.00} {(w.knocked?.Contains(SharedInterior.LevelGeometry(w.level).colliders.IndexOf(c)) == true ? "gone" : "")}");
+                }
+                now = falls != null && real.led.Contains(falls.NumberOf(who));
                 Note("floor", floor, f.t, fw); Note("walls", wall, f.t, ww); Note("things", thing, f.t, tw); Note("cars", car, f.t, cw); Note("people", body, f.t, bw);
             }
         }
@@ -241,7 +250,7 @@ static partial class Program
 
         public string Said() => string.Join("; ", worst.Select(x => $"{x.Key} {x.Value.deep * 100:0} cm at {x.Value.t:0.0} ({x.Value.who}), {x.Value.ticks} over")) + $"; longest {longest.n} ticks {longest.who}";
         /// Two that meet at 50 km/h are in each other for a picture or three. Longer than that somebody sees it.
-        /// `heap`: two thrown on top of each other, or on a flower pot, still overlap now and then while one gets up (`tumbles`); with a wall or a car never by more than 7 cm.
-        public bool Bad(bool heap) => longest.n > (heap ? 40 : 4) || firm > 4;
+        /// `heap`: two thrown on top of each other, or on a flower pot, still overlap now and then while one gets up (`tumbles`); with a wall or a car never by more than 7 cm, and a chair he lands on is out of him within half a second.
+        public bool Bad(bool heap) => longest.n > (heap ? 40 : 4) || firm > 4 || inThings > 13;
     }
 }

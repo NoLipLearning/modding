@@ -38,7 +38,7 @@ static class Hands
     /// `Palms` it was 2143.)
     public const int ALLOWED = 750;
     /// And this many in other people, in 40 s of a full bar. (Before `OffWalls.OthersBy` it was 392.)
-    public const int CLOSE = 120;
+    public const int CLOSE = 70;
 
     /// How a hand sits on its forearm: folded over the thumb or little finger, towards the palm (+) or the back (-), and turned about its length (degrees).
     public static (double side, double fold, double twist) Bent(Quaternion q, int s)
@@ -350,6 +350,7 @@ static partial class Program
                     {
                         var (deep, whom) = Hands.InOthers(near, p, s);
                         if (deep < 2.5) continue;
+                        if (Environment.GetEnvironmentVariable("PAIR") is { } one && one == $"{i}{"LR"[s]}") Console.WriteLine($"    PAIR {n} {deep:0.0} in {whom} doing {p.Poser.Doing?[s]} / {views.People().Select(h => h as Person).ElementAt(whom)?.Poser.Doing?[0]} {views.People().Select(h => h as Person).ElementAt(whom)?.Poser.Doing?[1]} apart {p.Bones.root.position.DistanceTo((views.People().ElementAt(whom) as Person).Bones.root.position):0.00}");
                         if (how == "crowd") intoOthers++;
                         var pair = $"{i}{"LR"[s]} in {whom}";
                         through.TryGetValue(pair, out var t);

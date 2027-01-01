@@ -106,6 +106,111 @@ namespace PaidLeave.Sim
             if (v * way < 0) rd.prev[o] += v * how;
         }
 
+        /// <summary>From joint to joint, and how far (m) a corner may press into the flesh there.</summary>
+        static readonly (int a, int b, double r)[] BONES =
+        {
+            ((int)RagdollBody.P.neck, (int)RagdollBody.P.head, 0.13), ((int)RagdollBody.P.pelvis, (int)RagdollBody.P.neck, 0.11),
+            ((int)RagdollBody.P.shoulderL, (int)RagdollBody.P.elbowL, 0.05), ((int)RagdollBody.P.elbowL, (int)RagdollBody.P.handL, 0.05),
+            ((int)RagdollBody.P.shoulderR, (int)RagdollBody.P.elbowR, 0.05), ((int)RagdollBody.P.elbowR, (int)RagdollBody.P.handR, 0.05),
+            ((int)RagdollBody.P.hipL, (int)RagdollBody.P.kneeL, 0.08), ((int)RagdollBody.P.kneeL, (int)RagdollBody.P.footL, 0.05),
+            ((int)RagdollBody.P.hipR, (int)RagdollBody.P.kneeR, 0.08), ((int)RagdollBody.P.kneeR, (int)RagdollBody.P.footR, 0.05),
+        };
+
+        /// <summary>
+        /// No bone goes through a table, a seat or a corner. The joints are kept out of every box, each by its own nearest way: an elbow
+        /// over the table and a hand under its edge were both fine, and the arm between them went right through. The whole bone is moved
+        /// out by the nearest way for all of it.
+        /// </summary>
+        internal static void BonesOut(Ragdoll rd, List<Box> boxes, double[] budget, byte[] contact)
+        {
+            foreach (var (a, b, r) in BONES)
+                foreach (var box in boxes)
+                {
+                    if (box.tag == "car") continue;
+                    var left = Math.Min(budget[a], budget[b]);
+                    if (left <= 0) break;
+                    if (!Through(rd.pos, a * 3, b * 3, r, box, out var axis, out var way, out var deep, out var at)) continue;
+                    var by = Math.Min(deep, left);
+                    double wa = 1 - at, wb = at, all = wa * wa + wb * wb;
+                    foreach (var (j, w) in new[] { (a, wa), (b, wb) })
+                    {
+                        budget[j] -= by * w / all;
+                        rd.pos[j * 3 + axis] += way * by * w / all;
+                        rd.prev[j * 3 + axis] += way * by * w / all;
+                        Stopped(rd, j * 3 + axis, way, w);
+                        contact[j] = (byte)(contact[j] | 2);
+                    }
+                }
+        }
+
+        /// <summary>
+        /// Whether the bone from `a` to `b`, `r` thick, goes through this box. The nearest way out for all of it: along `axis`, to the side
+        /// `way`, `deep` metres, and how far down the bone (0 to 1) its deepest spot is.
+        /// </summary>
+        static bool Through(double[] pos, int a, int b, double r, Box box, out int axis, out double way, out double deep, out double at)
+        {
+            (axis, way, deep, at) = (-1, 0, double.PositiveInfinity, 0);
+            (double c, double h) Side(int k) => k == 0 ? (box.center.x, box.half.x) : k == 1 ? (box.center.y, box.half.y) : (box.center.z, box.half.z);
+            // The stretch of it that is inside the box.
+            double from = 0, to = 1;
+            for (var k = 0; k < 3; k++)
+            {
+                var (c, h) = Side(k);
+                double p = pos[a + k] - c, d = pos[b + k] - pos[a + k];
+                h += r;
+                if (Math.Abs(d) < 1e-9)
+                {
+                    if (Math.Abs(p) >= h) return false;
+                    continue;
+                }
+                double s = (-h - p) / d, e = (h - p) / d;
+                from = Math.Max(from, Math.Min(s, e));
+                to = Math.Min(to, Math.Max(s, e));
+                if (to - from < 1e-3) return false;
+            }
+            for (var k = 0; k < 3; k++)
+            {
+                var (c, h) = Side(k);
+                double s = pos[a + k] + (pos[b + k] - pos[a + k]) * from - c, e = pos[a + k] + (pos[b + k] - pos[a + k]) * to - c;
+                double up = h + r - Math.Min(s, e), down = h + r + Math.Max(s, e);
+                if (up < deep) (deep, axis, way, at) = (up, k, 1, s < e ? from : to);
+                // Nothing goes down into the ground.
+                if (down < deep && !(k == 1 && c - h < 0.3)) (deep, axis, way, at) = (down, k, -1, s > e ? from : to);
+            }
+            return deep > 0;
+        }
+
+        /// <summary>
+        /// The same for a body in the picture, on its way from where Unity has it to where the rules have it: round what stands between, and
+        /// not through it. Everything that is not knocked away is solid, as it is in the rules.
+        /// </summary>
+        public static void Round(World world, float[] body)
+        {
+            var pos = new double[body.Length];
+            for (var i = 0; i < pos.Length; i++) pos[i] = body[i];
+            var boxes = new List<Box>();
+            foreach (var b in Left(world).colliders)
+                if (b.tag != "car" && Math.Abs(b.center.x - pos[6]) < b.half.x + 1.2 && Math.Abs(b.center.z - pos[8]) < b.half.z + 1.2
+                    && b.center.y + b.half.y > 0.1 && b.center.y - b.half.y < pos[7] + 1.2) boxes.Add(b);
+            if (boxes.Count == 0) return;
+            boxes = Chairs(boxes);
+            for (var pass = 0; pass < 6; pass++)
+            {
+                var moved = false;
+                foreach (var (a, b, r) in BONES)
+                    foreach (var box in boxes)
+                    {
+                        if (!Through(pos, a * 3, b * 3, r, box, out var axis, out var way, out var deep, out var at)) continue;
+                        double wa = 1 - at, wb = at, all = wa * wa + wb * wb;
+                        pos[a * 3 + axis] += way * deep * wa / all;
+                        pos[b * 3 + axis] += way * deep * wb / all;
+                        moved |= deep > 0.005;
+                    }
+                if (!moved) break;
+            }
+            for (var i = 0; i < pos.Length; i++) body[i] = (float)pos[i];
+        }
+
         internal static readonly double H = RagdollBody.TICK / RagdollBody.SUBSTEPS;
 
         /// <summary>One tick, after every body has moved. Not in a horde round: there it would be a cheat (see `Tumble.cs`).</summary>
@@ -202,6 +307,21 @@ namespace PaidLeave.Sim
         /// <summary>Looked that far ahead (s).</summary>
         internal const double AHEAD = 1.5 / 30;
 
+        /// <summary>A chair is a seat (this high, m) with a back, for whoever comes down on it. As one block, as high as its back, it had people lie in the air over the seat. Unity's side has the same (`Limp.Thing`).</summary>
+        const double SEAT = 0.495;
+        static readonly WeakMap<Box, Box[]> parts = new WeakMap<Box, Box[]>();
+
+        /// <summary>The boxes a limp body can touch, with every chair in two.</summary>
+        internal static List<Box> Chairs(List<Box> near)
+        {
+            if (!On || !near.Exists(b => b.tag == "furniture:chair" && parts.Get(b) != null)) return near;
+            var all = new List<Box>(near.Count + 4);
+            foreach (var b in near)
+                if (b.tag == "furniture:chair" && parts.Get(b) is { } two) all.AddRange(two);
+                else all.Add(b);
+            return all;
+        }
+
         static readonly WeakMap<LevelGeometry, List<double>> loose = new WeakMap<LevelGeometry, List<double>>();
 
         /// <summary>The numbers of all that can be knocked away, out of the level's boxes.</summary>
@@ -210,7 +330,25 @@ namespace PaidLeave.Sim
             var all = loose.Get(g);
             if (all != null) return all;
             all = new List<double>();
-            for (var i = 0; i < g.colliders.Count; i++) if (Light(level, g.colliders[i])) all.Add(i);
+            for (var i = 0; i < g.colliders.Count; i++)
+            {
+                var b = g.colliders[i];
+                if (!Light(level, b)) continue;
+                all.Add(i);
+                if (b.tag != "furniture:chair" || b.half.y * 2 < SEAT + 0.1) continue;
+                // Its back is on the side away from where it is turned to.
+                var turn = (g.pieces.Find(p => p.center.x == b.center.x && p.center.z == b.center.z).turns ?? 0) * (Math.PI / 2);
+                double x = -Js.Round(V8.Sin(turn)), z = -Js.Round(V8.Cos(turn)), low = b.center.y - b.half.y, back = b.half.y - SEAT / 2;
+                parts.Set(b, new[]
+                {
+                    new Box(b) { center = new Vec3 { x = b.center.x, y = low + SEAT / 2, z = b.center.z }, half = new Vec3 { x = b.half.x, y = SEAT / 2, z = b.half.z } },
+                    new Box(b)
+                    {
+                        center = new Vec3 { x = b.center.x + x * (b.half.x - 0.03), y = low + SEAT + back, z = b.center.z + z * (b.half.z - 0.03) },
+                        half = new Vec3 { x = x == 0 ? b.half.x : 0.03, y = back, z = z == 0 ? b.half.z : 0.03 },
+                    },
+                });
+            }
             loose.Set(g, all);
             return all;
         }
@@ -274,6 +412,7 @@ namespace PaidLeave.Sim
         static bool Room(World world, LevelGeometry g, int i, double least, Ragdoll him, ref Vec3 go, List<double> all, List<double> row)
         {
             var v = V8.Hypot(go.x, go.z);
+            var first = i;
             if (v < least) return false;
             bool Free(double x, double z)
             {
@@ -290,7 +429,7 @@ namespace PaidLeave.Sim
                 for (var k = 0; k < g.colliders.Count; k++)
                 {
                     var o = g.colliders[k];
-                    if (k == i || world.knocked?.Contains(k) == true) continue;
+                    if (k == i || k == first || world.knocked?.Contains(k) == true) continue;
                     if (o.center.y + o.half.y < b.center.y - b.half.y + 0.1 || o.center.y - o.half.y > b.center.y + b.half.y) continue;
                     if (!(Math.Abs(o.center.x - ax) < o.half.x + w && Math.Abs(o.center.z - az) < o.half.z + d) || row.Contains(k)) continue;
                     if (!all.Contains(k) || row.Count + next.Count > 5) return false;

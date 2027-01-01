@@ -338,8 +338,13 @@ namespace PaidLeave.People
             noPop.Apply(f.t);
             if (hung) bones.held.quaternion.Identity();
             else TipHeld(f.t);
-            OffWalls.Stands(this, bones, f.t);
+            if (girth == null || !ReferenceEquals(girthOf, body.Shape) && f.t > girthAt + 1) (girth, girthOf, girthAt) = (OffWalls.Girth(body), body.Shape, f.t);
+            OffWalls.Stands(this, bones, girth, f.t);
         }
+        /// How big he is round, for other people's hands.
+        (double, double, double, double)[] girth;
+        object girthOf;
+        double girthAt;
 
         readonly Palms palms = new Palms();
         readonly Quaternion[] handWas = new Quaternion[2];
