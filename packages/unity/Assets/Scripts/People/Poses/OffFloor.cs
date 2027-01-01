@@ -145,9 +145,11 @@ namespace PaidLeave.People
         }
 
         /// How a limp hand hangs on its arm: turned about its own length, then folded towards the palm (or the back of the hand, below 0).
-        public sealed class Hang { public double turn, fold; public int way; public readonly Vector3 at = new Vector3(), v = new Vector3(); }
+        public sealed class Hang { public double turn, fold; public int way; public bool pushed; public readonly Vector3 at = new Vector3(), v = new Vector3(); }
         /// The furthest a hand folds at the wrist, either way (radians), and how fast a limp one turns or folds (radians a second).
         const double Fold = 1.3, Flop = 26;
+        /// The same for the hand of somebody who has hold of himself.
+        const double Firm = 14;
         static readonly Vector3 _down = new Vector3(0, -1, 0), _long = new Vector3(0, 1, 0), _across = new Vector3(0, 0, 1);
         static readonly Vector3 _dir = new Vector3();
         static readonly Quaternion _swing = new Quaternion();
@@ -177,7 +179,7 @@ namespace PaidLeave.People
             Lay(q, side, turn, fold);
             return (turn, fold);
         }
-        static void Lay(Quaternion q, int side, double turn, double fold) =>
+        internal static void Lay(Quaternion q, int side, double turn, double fold) =>
             q.SetFromAxisAngle(_long, turn).Multiply(_swing.SetFromAxisAngle(_across, side == 0 ? -fold : fold));
 
         /// The furthest a limp hand hangs towards its palm in the air, and how far the forearm turns for it (radians). Slower than one that is pushed.
@@ -217,7 +219,43 @@ namespace PaidLeave.People
                 (turn, fold) = (Near(turn, was.turn, far), Near(fold, was.fold, let));
                 Lay(q, side, turn, fold);
             }
-            (was.turn, was.fold) = (turn, fold);
+            (was.turn, was.fold, was.pushed) = (turn, fold, pushed);
+        }
+
+        /// The hand of somebody who poses, held as `q` says: out of the floor as a wrist can, never sideways over the thumb. Kept in `was` too, so that a
+        /// body that goes limp starts from there.
+        public static void FirmHand(Object3D parent, Vector3 at, Quaternion q, int side, Hang was, double dt)
+        {
+            var points = side == 0 ? HAND_POINTS_L : HAND_POINTS_R;
+            _free.Copy(q);
+            BendOut(parent, at, q, points);
+            var pushed = q.AngleTo(_free) > Pushed;
+            var soon = dt > 0 && dt < 0.1;
+            // Which way it folds already is the way it goes on folding: nobody leans on the back of his hand.
+            if (!pushed) { q.Copy(_free); was.way = 0; }
+            else if (was.way == 0) was.way = -1;
+            for (var i = 0; pushed && i < 4; i++)
+            {
+                if (i > 0) BendOut(parent, at, q, points);
+                var (turn, fold) = Wrist(q, side, ref was.way);
+                if (fold < -Back) Lay(q, side, turn, -Back);
+            }
+            // As `LimpHand` counts: about its own length, then the fold.
+            var thumb = _axis.Set(0, 0, 1).ApplyQuaternion(q);
+            var to = Math.Atan2(thumb.x, thumb.z);
+            var bend = Math.Acos(Math.Max(-1, Math.Min(1, -_dir.Copy(_down).ApplyQuaternion(q).y))) * (_axis.Set(side == 0 ? -1 : 1, 0, 0).ApplyQuaternion(q).y < 0 ? -1 : 1);
+            // To the floor and off it again it goes as fast as a hand does, not at once.
+            if (soon && (pushed || was.pushed))
+            {
+                double far = Firm * dt, off = Math.IEEERemainder(to - was.turn, 2 * Math.PI);
+                was.pushed = pushed || Math.Abs(off) > far || Math.Abs(bend - was.fold) > far;
+                (to, bend) = (was.turn + Math.Max(-far, Math.Min(far, off)), was.fold + Math.Max(-far, Math.Min(far, bend - was.fold)));
+                Lay(q, side, to, bend);
+            }
+            else was.pushed = pushed;
+            (was.turn, was.fold) = (to, bend);
+            was.at.Copy(at).ApplyMatrix4(parent.matrixWorld);
+            was.v.Set(0, 0, 0);
         }
 
         /// Where a limp hand hangs with nothing in its way: down, and behind the way the wrist goes. Turned so that it gets there by its palm.
