@@ -212,7 +212,7 @@ namespace PaidLeave.Sim
             return got.ConvertAll(
                 g =>
                 {
-                    var dur = recs[(int)g.index].duration;
+                    var dur = LitUntil(recs[(int)g.index]);
                     var len = Math.Min(dur, LEAD_S + TAIL_S);
                     var start = Math.Max(0, Math.Min(g.peak - LEAD_S, dur - len));
                     var part = new BestPart { index = g.index, start = start, end = start + len, label = g.label };
@@ -224,6 +224,16 @@ namespace PaidLeave.Sim
                     return new BestPart(part) { slow = slow, cam = g.fall.cam };
                 }
             );
+        }
+
+        /// <summary>After the button is pressed the picture is still there for this long (client/src/render/camOff.ts).</summary>
+        const double CAM_OFF_CUT_S = 0.12;
+
+        /// <summary>Until when a recording has a picture: a moment late in a call ended on black once the bodycam was switched off.</summary>
+        static double LitUntil(PlanBestRecs rec)
+        {
+            var off = rec.events.Find(e => e.type == "camOff");
+            return off != null ? Math.Min(rec.duration, off.t + CAM_OFF_CUT_S) : rec.duration;
         }
 
         /// <summary>How fast a moment plays at footage time `t`.</summary>

@@ -140,11 +140,13 @@ namespace PaidLeave.Replay
             ctx.Restore();
         }
 
+        /// How much of the words is to be seen: they come and go through black.
+        public static double ReelClear(double p, double total) => Fade(p, 0.15, 0.15, total);
         public static void DrawReelCard(Pen ctx, ReelCardInfo c, double p, double total)
         {
             Black(ctx);
             ctx.Save();
-            ctx.GlobalAlpha = Fade(p, 0.15, 0.15, total);
+            ctx.GlobalAlpha = ReelClear(p, total);
             Txt(ctx, c.of > 1 ? $"BEST MOMENTS · {c.n} OF {c.of}" : "BEST MOMENT", W / 2, 250, 26, "#ff7a70", "center", Display, "700");
             var y = 330 + Title(ctx, c.title, 40, 330, 46) * 46 + 20;
             Txt(ctx, $"{Upper(c.label)} · GRADE {c.grade}", W / 2, y, 20, Overlay.SealGold, "center", Display);

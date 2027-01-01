@@ -20,6 +20,8 @@
 - `Sim/Modifiers.cs`: takes a list of words too (a co-op shift hosted with mutators on crashed).
 - `Sim/Interactions.cs`, `Sim/Mission.cs`: no Code 4 and no camera switched off between two calls (the same in TypeScript).
 - `Sim/Recorder.cs`: the recording has the clock the player saw, in a shift too (the same in TypeScript).
+- `Shared/TimeOfDay.cs`: the video's title card says the recording's hour (`CaptionAt`, the same in TypeScript).
+- `Director/Best.cs`: a best moment stops before the bodycam is switched off (`LitUntil`, the same in TypeScript).
 
 Add a line here with every other change.
 

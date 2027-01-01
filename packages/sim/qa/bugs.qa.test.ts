@@ -10,7 +10,7 @@ import {
   stepShift,
   toRecording,
 } from '../src/index';
-import { clockAt } from '@ci/shared';
+import { captionAt, clockAt } from '@ci/shared';
 import { CATALOG } from '../test/content';
 import { canClear } from '../src/interactions';
 import { leadOfficer } from '../src/backup';
@@ -96,5 +96,15 @@ describe('Jan 1: the video told another time than the bodycam in play', () => {
     expect(clock('dusk')).toBe(clockAt('dusk', inc.clock));
     expect(clock('night')).toBe(inc.clock);
     expect(clock()).toBe(inc.clock);
+  });
+});
+
+describe('Jan 1: the title card of the video still had the hour of the call', () => {
+  test.each(CATALOG.incidents.filter((i) => i.clock).map((i) => [i.id, i] as const))('%s', (_id, inc) => {
+    const own = inc.briefing.caption;
+    expect(captionAt(own, inc.clock, inc.clock)).toBe(own);
+    const said = /\b\d{2}:\d{2}$/;
+    if (said.test(own)) expect(captionAt(own, '14:15:00', inc.clock)).toBe(own.replace(said, '14:15'));
+    else expect(own).not.toMatch(/\d:\d{2}/);
   });
 });

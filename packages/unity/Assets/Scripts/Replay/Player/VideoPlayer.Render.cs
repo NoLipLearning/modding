@@ -70,9 +70,13 @@ namespace PaidLeave.Replay
             if (plan == null || rec == null || review == null) return;
             if (show != null && show.el < FromRules.ReelCardS)
             {
-                picture.ReelCard(CardOf(show.parts, show.k, true), show.el, FromRules.ReelCardS);
+                RenderCard(show);
                 return;
             }
+            RenderFootage(dt);
+        }
+        void RenderFootage(double dt)
+        {
             FollowCut();
             var cam = Cam3D;
             var reconstruction = phase == "play" ? frozen?.orbit : null;

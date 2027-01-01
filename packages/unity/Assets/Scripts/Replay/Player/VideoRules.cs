@@ -77,7 +77,7 @@ namespace PaidLeave.Replay
             if (Town.TimeOfDay.RenderTime() == null && Sim.SharedTimeOfDay.OwnSky(incident.env, incident.clock)) level = new Sim.Level(level) { env = incident.env };
             var call = new VideoCall
             {
-                level = level, title = incident.title, intro = incident.intro, caption = incident.briefing.caption,
+                level = level, title = incident.title, intro = incident.intro, caption = Sim.SharedTimeOfDay.CaptionAt(incident.briefing.caption, film.clock, incident.clock),
                 securityTag = SecurityTag(site, r.levelId ?? ""),
                 swarmTargets = incident.swarm?.targets is { } t ? JToken.Parse(Sim.Json.Write(t)) : null,
                 surfaceAt = (x, z) => Sim.SharedLevel.SurfaceAt(level, x, z),

@@ -375,11 +375,43 @@ static partial class Program
             var finished = app.Play.Shift.calls.FindAll(c => c.recording != null && asPlayed.ContainsKey(c.recording.seed));
             app.Video.Videos.Exit();
             app.Desk.Mode = "video";
+            // The best moments, one behind the other: a picture that takes long must not find the screen dark, for it stays up meanwhile.
+            if (finished.Count > 1)
+            {
+                var reel = app.Video.Player;
+                var plan = Sim.DirectorBest.PlanBest(finished.ConvertAll(c => new Sim.PlanBestRecs { events = c.recording.events, frames = c.recording.frames, duration = c.recording.duration }));
+                var best = plan.ConvertAll(b => Json.Object(
+                    ("rec", app.Video.Videos.Keep(finished[(int)b.index].recording, Sim.ReviewRules.ComputeReview(finished[(int)b.index].recording))), ("review", Json.Object()),
+                    ("start", b.start), ("end", b.end), ("label", b.label)));
+                var black = plan.ConvertAll(_ => 0);
+                var (ended, held, clear) = (false, new List<string>(), 0.0);
+                app.Desk.Mode = "video";
+                app.Video.Videos.PlayBest(best, 0, () => ended = true);
+                for (var i = 0; i < 900 && !ended; i++)
+                {
+                    (worst, n2) = (0, 0);
+                    Turn(1 / 31.0);
+                    if (worst > 30) held.Add($"{i}: {worst:0} ms at {clear:0.00}");
+                    if (worst > 120 && i > 0) Want(clear > 0.9, $"best moments: {worst:0} ms with {clear:0.00} of the card or the footage to be seen meanwhile");
+                    clear = reel.Seen;
+                    if (reel.Showing is { card: false } now)
+                    {
+                        var of = finished[(int)plan[now.k].index].recording;
+                        var off = of.events.Find(e => e.type == "camOff");
+                        if (off != null && PaidLeave.Replay.CamOff.Look(reel.Time - off.t + PaidLeave.Replay.FromRulesCameras.CamOffPress).black || Sim.SceneRules.DarkAt(of.events, reel.Time)) black[now.k]++;
+                    }
+                }
+                for (var k = 0; k < plan.Count; k++)
+                    Want(black[k] < 3, $"best moment {k + 1}, {finished[(int)plan[k].index].incidentId} {plan[k].start:0.0} to {plan[k].end:0.0} of {finished[(int)plan[k].index].recording.duration:0.0} s: {black[k]} of 30 pictures a second are black");
+                Want(ended, $"the best moments of {best.Count} calls end; long pictures: {string.Join(", ", held)}");
+            }
+            app.Desk.Mode = "video";
             foreach (var c in finished)
             {
                 var (r, was) = (c.recording, asPlayed[c.recording.seed]);
                 app.Video.Videos.Start(app.Video.Videos.Keep(r, Sim.ReviewRules.ComputeReview(r)), Json.Object(), 0);
                 Turn(0.2);
+                if (Environment.GetEnvironmentVariable("SHOTS") != null) Shot("title-" + r.incidentId);
                 Want((r.clock, Sky()) == was, $"{r.incidentId}, {app.Play.Shift.time}: the video has the clock and sky of the play: {was}, {r.clock}, {Sky()}");
                 app.Video.Videos.Exit();
             }

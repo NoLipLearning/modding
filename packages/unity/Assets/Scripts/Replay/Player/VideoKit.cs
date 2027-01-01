@@ -60,7 +60,7 @@ namespace PaidLeave.Replay
             Sound = new VideoSound(n.Sound, n.Turns, n.Own, () => Under(Scene.OnShow), () => Page.Making);
             var tools = new ChestReplay(n.Chest, Scene, Sound, n.Wires, n.Mist);
             Player = new VideoPlayer(rules, Scene, Sound, Page, Scene, tools,
-                p => new ReplayVoices(Sound, l => p.Place(l.e, l.voice), p.Skips), new HeardLines(n.Memory));
+                p => new ReplayVoices(Sound, l => p.Place(l.e, l.voice), p.Skips), new HeardLines(n.Memory)) { ReadyBehindCards = true };
             bar.Player = Player;
             Scene.Follow(Player.Cam3D);
             Videos = new Videos(Player, Page, rules, () => n.Films.Tapes.Can);

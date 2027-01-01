@@ -47,7 +47,15 @@ import { createFireSound, WET_S, yellerName } from '../audio/fireSound';
 import { createPieceSounds } from '../audio/pieceSounds';
 import { raccoonChatter, raccoonEvent } from '../audio/raccoonSounds';
 import { sceneSound } from '../audio/sceneSound';
-import { callClock, isPhoneVoice, suspectSlot, siteLevel, type SimEvent, type Vec3 } from '@ci/shared';
+import {
+  callClock,
+  captionAt,
+  isPhoneVoice,
+  suspectSlot,
+  siteLevel,
+  type SimEvent,
+  type Vec3,
+} from '@ci/shared';
 import { createCameraRig } from '../camera/rig';
 import { rideOf } from '../camera/ride';
 import { pelletShots } from '../render/pellets';
@@ -914,7 +922,7 @@ export function createVideoPlayer(d: VideoDeps) {
           d.renderer.ctx,
           {
             title: incident.title,
-            caption: incident.briefing.caption,
+            caption: captionAt(incident.briefing.caption, rec.clock, incident.clock),
             ...(clock ? { clock } : {}),
             at: start,
             faceBlur: blur,
@@ -1537,7 +1545,7 @@ export function createVideoPlayer(d: VideoDeps) {
       dark: dark && !secOn,
       ...(dark ? { later: laterAt(rec.events, t) } : {}),
       faceBlur: d.faceBlur(),
-      caption: incident.briefing.caption,
+      caption: captionAt(incident.briefing.caption, rec.clock, incident.clock),
       ...(bare() ? { clip: true } : {}),
     });
     if (bare()) return;

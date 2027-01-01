@@ -59,6 +59,13 @@ describe('your three best moments', () => {
     expect(parts.reduce((s, p) => s + bestSeconds(p), 0)).toBeLessThan(30);
   });
 
+  test('a moment at the very end of a call stops before the bodycam goes black', () => {
+    const late = rec([shot(97), { t: 99.2, type: 'camOff' } as never], 101);
+    const [p] = planBest([late]);
+    expect(p!.end).toBeLessThan(99.2 + 0.19);
+    expect(p!.end - p!.start).toBeCloseTo(8);
+  });
+
   test('a shift of one call can fill the list with different moments; a quiet one shows nothing', () => {
     const one = planBest([rec([shot(20), { t: 90, type: 'taser', hit: true } as never])]);
     expect(one).toHaveLength(2);

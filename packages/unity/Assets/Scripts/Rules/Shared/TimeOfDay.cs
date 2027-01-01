@@ -122,5 +122,9 @@ namespace PaidLeave.Sim
             var rest = Js.Truthy(Js.Let(clock.SplitBy(":").Slice(1).Join(":"), out var t1)) ? t1 : "14:07";
             return $"{Js.Str(CLOCK_HOURS[time]).PadLeft(2, '0')}:{rest}";
         }
+
+        /// <summary>The line on a video's title card, with the time the bodycam showed instead of the call's own (`own`).</summary>
+        public static string CaptionAt(string caption, string clock, string own) =>
+            Js.Truthy(clock) && clock != own ? System.Text.RegularExpressions.Regex.Replace(caption, @"\b[0-9]{2}:[0-9]{2}\z", clock.Substring(0, 5)) : caption;
     }
 }
