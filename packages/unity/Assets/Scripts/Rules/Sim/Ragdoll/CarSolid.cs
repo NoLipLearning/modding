@@ -245,6 +245,34 @@ namespace PaidLeave.Sim
 
         internal static readonly double H = RagdollBody.TICK / RagdollBody.SUBSTEPS;
 
+        /// <summary>Slower than this (m/s) a car runs over nobody: whoever lies half under its side slides out.</summary>
+        internal const double CRAWL = 1.5;
+
+        /// <summary>That much (m) in a substep, so that he slides and doesn't jump.</summary>
+        internal const double SLIDE = 0.01;
+
+        /// <summary>
+        /// The outline stops where the metal does, 20 cm up, and somebody lying flat is lower: he lay with his side in the sill of a car that
+        /// stood there or was shoved onto him. With `Mayhem.On` a car that (nearly) stands goes down to the road.
+        /// </summary>
+        static Touch Sill(CarSolid c, double lx, double ly, double lz, double r, Touch t)
+        {
+            var low = c.line[0][1];
+            return !Mayhem.On || t.depth > 0 || ly >= low || ly + r < low - 0.1 || Math.Abs(c.speed) > CRAWL ? t : Touch(c, lx, low + 0.01, lz, r);
+        }
+
+        /// <summary>Whether any of him is in the metal, its sill included: a car that was shoved sideways onto a sleeper has no speed of its own.</summary>
+        internal static bool In(CarSolid c, double[] pos)
+        {
+            double s = V8.Sin(c.yaw), k = V8.Cos(c.yaw);
+            for (int i = 0; i < RagdollBody.PARTICLE_COUNT; i++)
+            {
+                double dx = pos[i * 3] - c.x, dz = pos[i * 3 + 2] - c.z, lx = dx * k - dz * s, ly = pos[i * 3 + 1] - c.y, lz = dx * s + dz * k, r = RagdollBody.PARTICLE_RADIUS[i];
+                if (Sill(c, lx, ly, lz, r, Touch(c, lx, ly, lz, r)).depth > 0.03) return true;
+            }
+            return false;
+        }
+
         /// <summary>Bounce off sheet metal, and how much of the sliding it takes away each substep.</summary>
         internal const double SPRING = 0.28;
 
@@ -287,6 +315,8 @@ namespace PaidLeave.Sim
                         dx * s + dz * k,
                         RagdollBody.PARTICLE_RADIUS[i]
                     );
+                    var sill = t.depth <= 0;
+                    if (sill) t = Sill(c, dx * k - dz * s, pos[(int)(o + 1)] - c.y, dx * s + dz * k, RagdollBody.PARTICLE_RADIUS[i], t);
                     if (t.depth <= 0) continue;
                     var nx = t.nx * k + t.nz * s;
                     var nz = t.nz * k - t.nx * s;
@@ -308,7 +338,7 @@ namespace PaidLeave.Sim
                     vx -= (vx - nx * slip) * PAINT;
                     vy -= (vy - ny * slip) * PAINT;
                     vz -= (vz - nz * slip) * PAINT;
-                    var @out = Math.Min(PUSH, t.depth);
+                    var @out = Math.Min(sill ? SLIDE : PUSH, t.depth);
                     pos[(int)o] = pos[(int)o] + nx * @out;
                     pos[(int)(o + 1)] = pos[(int)(o + 1)] + ny * @out;
                     pos[(int)(o + 2)] = pos[(int)(o + 2)] + nz * @out;
