@@ -450,8 +450,8 @@ namespace PaidLeave.Core
         }
 
         /// For a film or a check: this call by itself, with somebody who walks up to the driver and talks to them.
-        /// `quality`: with this graphics setting; null: as the settings say.
-        public void Alone(string call, double seed, string quality = null)
+        /// `quality`: with this graphics setting; null: as the settings say. `rough`: with somebody who shoots, chases and flies instead (Rough.cs).
+        public void Alone(string call, double seed, string quality = null, bool rough = false)
         {
             if (quality != null)
             {
@@ -516,6 +516,7 @@ namespace PaidLeave.Core
             {
                 (0.5, i => i.command = "hands"), (3, i => i.ask = "why"), (6, i => i.command = "license"), (10, i => i.command = "out"),
             });
+            if (rough) { Play.TestInput = Rough.Of(Play, seed); return; }
             double there = -1, yaw = double.NaN;
             // To somebody who is not in a car, round walls and through doors.
             var way = new List<Sim.Vec3>();

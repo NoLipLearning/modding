@@ -23,6 +23,15 @@ namespace PaidLeave.Views
 
         public static readonly IReadOnlyList<(int a, int b, bool rim)> CORDS = Cords();
         public static readonly IReadOnlyList<int> RIM = Rim();
+        /// The same cords as plain numbers, where the first number of each end is: the sums below go over them thousands of times a picture.
+        internal static readonly int[] from = From(c => c.a * 3), till = From(c => c.b * 3);
+        static readonly bool[] edge = From(c => c.rim);
+        static T[] From<T>(Func<(int a, int b, bool rim), T> part)
+        {
+            var to = new T[CORDS.Count];
+            for (var c = 0; c < to.Length; c++) to[c] = part(CORDS[c]);
+            return to;
+        }
         static readonly bool[] onRim = OnRim();
 
         static (int, int, bool)[] Cords()
@@ -136,13 +145,29 @@ namespace PaidLeave.Views
         /// Knots and cords out of one body part: a cord counts too, or a head comes up through the mesh.
         void Clear(double[] ends, int e, Limb l)
         {
+            // Nearly all of it is nowhere near this part: a box round the part settles that before the real sum.
+            var wide = l.r + 1e-6;
+            double x0 = Math.Min(ends[e], ends[e + 3]) - wide, x1 = Math.Max(ends[e], ends[e + 3]) + wide;
+            double y0 = Math.Min(ends[e + 1], ends[e + 4]) - wide, y1 = Math.Max(ends[e + 1], ends[e + 4]) + wide;
+            double z0 = Math.Min(ends[e + 2], ends[e + 5]) - wide, z1 = Math.Max(ends[e + 2], ends[e + 5]) + wide;
+            var pos = this.pos;
             for (var o = 0; o < N * 3; o += 3)
-                if (Inside(pos[o], pos[o + 1], pos[o + 2], ends, e, l)) Push(o);
-            for (var c = 0; c < CORDS.Count; c++)
             {
-                var (a, b, _) = CORDS[c];
-                int i = a * 3, j = b * 3;
-                if (Inside(((double)pos[i] + pos[j]) / 2, ((double)pos[i + 1] + pos[j + 1]) / 2, ((double)pos[i + 2] + pos[j + 2]) / 2, ends, e, l))
+                double y = pos[o + 1];
+                if (y < y0 || y > y1) continue;
+                double x = pos[o], z = pos[o + 2];
+                if (x < x0 || x > x1 || z < z0 || z > z1) continue;
+                if (Inside(x, y, z, ends, e, l)) Push(o);
+            }
+            int[] from = NetCloth.from, till = NetCloth.till;
+            for (var c = 0; c < from.Length; c++)
+            {
+                int i = from[c], j = till[c];
+                var y = ((double)pos[i + 1] + pos[j + 1]) / 2;
+                if (y < y0 || y > y1) continue;
+                double x = ((double)pos[i] + pos[j]) / 2, z = ((double)pos[i + 2] + pos[j + 2]) / 2;
+                if (x < x0 || x > x1 || z < z0 || z > z1) continue;
+                if (Inside(x, y, z, ends, e, l))
                 {
                     Push(i);
                     Push(j);
@@ -242,13 +267,17 @@ namespace PaidLeave.Views
 
         /// `drawn`: how far the edge is pulled together (0 to 1). `heap`: how far all of it is in a heap (0 to 1), at `to`.
         /// `held`: knots in somebody's hands.
-        public void Step(double dt, IReadOnlyList<Limb> limbs, double floor, double drawn, double heap = 0, Vector3 to = null, IReadOnlyList<Held> held = null)
+        /// `most`: sixtieths of a second at a time. After a slow picture it catches up no further than that, or its own work makes the next one slow too.
+        public void Step(double dt, IReadOnlyList<Limb> limbs, double floor, double drawn, double heap = 0, Vector3 to = null, IReadOnlyList<Held> held = null, int most = 3)
         {
             var rounded = Math.Floor(dt / STEP + 0.5);
-            var n = (int)Math.Min(8, Math.Max(1, rounded));
+            var n = (int)Math.Min(most, Math.Max(1, rounded));
             var from = olds == limbs.Count ? old : null;
             Grow(ref before, limbs.Count * 6);
             Grow(ref after, limbs.Count * 6);
+            var pos = this.pos;
+            int[] begins = NetCloth.from, ends = till;
+            double min = GAP * 0.22, max0 = GAP * (1 - 0.35 * heap), max1 = GAP * (1 - 0.77 * drawn) * (1 - 0.35 * heap);
             for (var s = 1; s <= n; s++)
             {
                 Between(before, from, limbs, (double)(s - 1) / n);
@@ -281,15 +310,13 @@ namespace PaidLeave.Views
                         pos[o + 1] = (float)(pos[o + 1] + (hand.at.y - pos[o + 1]) * pull);
                         pos[o + 2] = (float)(pos[o + 2] + (hand.at.z - pos[o + 2]) * pull);
                     }
-                    for (var c = 0; c < CORDS.Count; c++)
+                    for (var c = 0; c < begins.Length; c++)
                     {
-                        var (a, b, rim) = CORDS[c];
-                        int i = a * 3, j = b * 3;
+                        int i = begins[c], j = ends[c];
                         double dx = (double)pos[j] - pos[i], dy = (double)pos[j + 1] - pos[i + 1], dz = (double)pos[j + 2] - pos[i + 2];
+                        var max = edge[c] ? max1 : max0;
                         var d = Math.Sqrt(dx * dx + dy * dy + dz * dz);
                         if (d == 0) d = 1e-5;
-                        var max = GAP * (rim ? 1 - 0.77 * drawn : 1) * (1 - 0.35 * heap);
-                        var min = GAP * 0.22;
                         var want = d > max ? max : d < min ? min : d;
                         if (want == d) continue;
                         var f = (d - want) / d * 0.48;
