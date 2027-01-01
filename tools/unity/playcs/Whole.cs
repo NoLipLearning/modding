@@ -177,6 +177,8 @@ static partial class Program
             on.Orders.AddRange(last);
             return on;
         }
+        // A speed test lists every picture that took longer (ms): SLOW_FROM.
+        var slowFrom = double.Parse(Environment.GetEnvironmentVariable("SLOW_FROM") ?? "33");
         void Turn(double seconds, Func<bool> until = null)
         {
             for (var i = 0; i < seconds * 30 && until?.Invoke() != true; i++)
@@ -187,6 +189,7 @@ static partial class Program
                 try { using (PaidLeave.Core.Timed.Of("the rest of a picture")) app.Frame(1 / 30.0, clock); PaidLeave.Core.Timed.Next(); } catch (Exception e) { Wrong(e); }
                 PageWindow.Paint(clock / 1000, Under());
                 var ms = t.Elapsed.TotalMilliseconds;
+                if (PaidLeave.Core.Timed.On && ms > slowFrom) Console.WriteLine($"     picture {n2 + 1}: {ms:0} ms; {PaidLeave.Core.Timed.Last}");
                 (sum, n2, worst) = (sum + ms, n2 + 1, Math.Max(worst, ms));
                 var heard = new float[3200];
                 card.Mixer.Fill(heard, 2);
@@ -268,7 +271,8 @@ static partial class Program
             foreach (var call in (Environment.GetEnvironmentVariable("CALL") ?? "traffic-stop,bar-fight").Split(','))
             {
                 app.Alone(call, 12);
-                Turn(6);
+                // START=1: from the very first picture on.
+                if (Environment.GetEnvironmentVariable("START") == null) Turn(6);
                 (sum, n2, worst) = (0, 0, 0);
                 var (bytes, sweeps) = (GC.GetAllocatedBytesForCurrentThread(), GC.CollectionCount(0));
                 Console.WriteLine($"SPEED {call}");

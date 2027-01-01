@@ -55,15 +55,21 @@ namespace PaidLeave.Core
             if (shift != null && net != null) Follow();
             if (world == null) return false;
             if (!Input.Paused) Input.Tick(dt);
-            voice?.Want(d.settings.VoiceCommands && !d.settings.MicMode && !Input.Paused && world.officer.alive);
-            mic?.Update(dt);
-            if (!Input.Paused) warmSpeech.Warm(world, d.sound?.Clips);
+            using (Timed.Of("microphone"))
+            {
+                voice?.Want(d.settings.VoiceCommands && !d.settings.MicMode && !Input.Paused && world.officer.alive);
+                mic?.Update(dt);
+            }
+            using (Timed.Of("voices: made ready ahead")) if (!Input.Paused) warmSpeech.Warm(world, d.sound?.Clips);
             var held = net == null && Input.Paused;
             double alpha;
             using (Timed.Of("rules")) alpha = Frozen ? 1 : loop.Advance(dt, held);
             var w = world;
-            if (shift != null) OnShift(w, held);
-            else carRadio?.Stop();
+            using (Timed.Of("shift"))
+            {
+                if (shift != null) OnShift(w, held);
+                else carRadio?.Stop();
+            }
             NewEvents(w);
             MoveSpeakers(w.t);
             var n = w.frames.Count;
@@ -71,7 +77,7 @@ namespace PaidLeave.Core
             var k = net != null ? Math.Min(1, net.SinceTick() / (Types.DT * 1000)) : alpha;
             var t = n >= 2 ? w.frames[n - 2].t + k * Types.DT : w.t;
             var f = n >= 2 ? PlayFrames.FrameAt(w.frames, t) : n == 1 ? w.frames[0] : null;
-            if (f != null) Picture(w, f, t, dt, held);
+            using (Timed.Of("camera and the rest of play")) if (f != null) Picture(w, f, t, dt, held);
             damage = Math.Max(0, damage - dt * 0.6);
             foreach (var m in hitMarks) m.Age += dt;
             if (hitMarks.Count > 0 && hitMarks[0].Age > F.HitDir.HitMarkS) hitMarks.RemoveAll(m => m.Age > F.HitDir.HitMarkS);
@@ -221,10 +227,11 @@ namespace PaidLeave.Core
             lastCarYaw = seat?.yaw ?? double.NaN;
             views.Level?.Strobe(w.t);
             views.Level?.ShiftAt(shift == null ? (double?)null : shift.opts.freeRoam == true ? shift.t / 3600 % 1 : shift.t / shift.length);
-            d.gore?.Update(still);
+            using (Timed.Of("wounds")) d.gore?.Update(still);
             views.Flashes?.Update(dt);
             if (warmNext)
             {
+                using var timed = Timed.Of("a new place made ready");
                 // A new place (plan W15): build every shader it needs now, while the screen is still changing over, so none is built the
                 // first time the player turns to look at something.
                 warmNext = false;

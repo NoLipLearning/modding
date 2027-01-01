@@ -400,6 +400,7 @@ namespace PaidLeave.Core
         /// Shared and kept ones have an owner, so they stay.
         void Clear()
         {
+            using var timed = Timed.Of("scene: letting go of old things");
             var left = Most;
             HashSet<int> used = null;
             bool Used(int id)

@@ -223,6 +223,7 @@ namespace PaidLeave.Core
                 + $"{waits.Count} pictures, {1000 / waits.Average():0} a second, {faults} bad\n"
                 + $"a whole picture: {Of(waits)}\nour C#: {Of(works)}\n"
                 + $"start: {ready:0.0} s to make the game, {first:0.0} s from the double click to the first picture\n"
+                + $"made ready beside it: {Beforehand.Made} pieces in {Beforehand.Took:0.0} s{(Beforehand.Done ? "" : ", not done yet")}\n"
                 + $"memory: C# {GC.GetTotalMemory(false) / 1048576} MB, Unity {UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576} MB, swept {GC.CollectionCount(0) - swept} times\n"
                 + $"what our C# is made of, in an average picture:\n{Timed.Say()}"
                 + $"{states.Said}\npictures over 33 ms, from the very first on, {slow.Count} written down (what is not our C# is Unity and the graphics card):\n{string.Join("\n", slow)}\n";

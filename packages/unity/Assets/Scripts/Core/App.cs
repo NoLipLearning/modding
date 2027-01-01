@@ -251,6 +251,7 @@ namespace PaidLeave.Core
                 // Behind the loading card the pictures are slow on purpose: no reason to draw it all rougher.
                 if (!loading && deps.settings.Quality == "auto" && (Desk.Mode == "play" || Desk.Mode == "video") && governor.Frame(dt * 1000) != null) Use(Graphics);
                 Desk.Frame(dt, now);
+                if (untidy) { untidy = false; Tidy(); }
                 // Left before it was there.
                 if (loading && Desk.Mode != "play")
                 {
@@ -326,11 +327,22 @@ namespace PaidLeave.Core
                 var (all, after) = (since.Elapsed.TotalSeconds, built.Elapsed.TotalSeconds);
                 parts.Say?.Invoke($"LOADED in {all:0.0} s and {waits} pictures: built {all - after:0.0}, handed over {handed:0.0}, people {after - handed:0.0}{(late ? ", not waited for the rest" + (parts.Screen.Settled ? "" : " of the street") + (Views.Everybody ? "" : " of the people") : "")}");
                 Loaded();
+                Tidy();
                 return false;
             }
             Views.Gently = true;
             return false;
         }
+        /// Building a place leaves up to a gigabyte behind that nobody has any more. Swept up by itself, that held up a picture in the first
+        /// seconds of a call (77 ms in the bar fight on the PC), so it is done while nothing moves yet. Not for a call of a shift: that one begins
+        /// in the middle of play.
+        static void Tidy()
+        {
+            using var timed = Timed.Of("sweeping up after building");
+            GC.Collect();
+        }
+        /// A call that began without the card: after its first picture, which is a slow one anyway.
+        bool untidy;
         void Loaded()
         {
             (loading, drawing, waits, Views.Gently, parts.Screen.Share) = (false, false, 0, false, 0);
@@ -439,6 +451,7 @@ namespace PaidLeave.Core
             if (horde) (what["horde"], what["driverMode"]) = (true, "comply");
             Desk.Start(what);
             Desk.Mode = "play";
+            untidy = true;
             Sounds.Scene("world");
             if (horde)
             {

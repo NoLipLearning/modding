@@ -29,6 +29,7 @@ namespace PaidLeave.Core
             for (; seen < w.events.Count; seen++)
             {
                 var e = w.events[seen];
+                using var timed = Timed.On ? Timed.Of("event: " + e.type) : default;
                 var officers = (e.type != "speak" || e.who as string == "officer") && (e.type != "shot" || e.by as string == "officer");
                 if (!Mine(e) && Own.Contains(e.type) && officers) OnMateEvent(w, e);
                 else OnEvent(w, e);
