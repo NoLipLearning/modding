@@ -16,8 +16,9 @@ using Path = System.IO.Path;
 /// dotnet run                      a traffic stop, 20 seconds
 /// dotnet run -- bar-fight 40      another call, that long
 /// dotnet run -- shift 60          a patrol shift
+/// dotnet run -- desk              one call and one shift from start to end, as the menus ask for them (Desk.cs)
 /// dotnet run -- every 15          each call there is; "bare" behind it: with every part left out that may be
-static class Program
+static partial class Program
 {
     /// Colours, fonts and the like, which come along with the words.
     static readonly System.Text.RegularExpressions.Regex Style = new(@"^(#|rgba?\(|\d+ ?\d*px|butt$|miter$|round$|source-over$|start$|center$|left$|right$|middle$|alphabetic$|none$)|\dpx ");
@@ -100,6 +101,7 @@ static class Program
     {
         var content = "content";
         while (!Directory.Exists(content + "/levels")) content = "../" + content;
+        if (args.Length > 0 && args[0] == "desk") return AtTheDesk(content);
         Content.Read = path => File.ReadAllText($"{content}/{path}");
         IEnumerable<string> All(string folder) => Directory.GetFiles($"{content}/{folder}", "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(File.ReadAllText);
         var book = PaidLeave.Replay.CallBook.Read(All("levels"), All("incidents"), All("real"));

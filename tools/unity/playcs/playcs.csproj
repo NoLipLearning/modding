@@ -12,7 +12,7 @@
     <UnityOnly>$(Scripts)/Rules.cs;$(Scripts)/Limp.cs;$(Scripts)/Stage.cs;$(Scripts)/Canvas.cs;$(Scripts)/Game.cs;$(Scripts)/TownAudition.cs;$(Scripts)/LensFeature.cs;$(Scripts)/Film.cs;$(Scripts)/Tape/Eye.cs</UnityOnly>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Program.cs" />
+    <Compile Include="Program.cs;Desk.cs" />
     <!-- Every script that needs nothing of Unity's (as tools/unity/views has them). -->
     <Compile Include="$(Scripts)/**/*.cs" Exclude="$(Scripts)/Rules/**/*.cs;$(Scripts)/**/*Unity.cs;$(Scripts)/**/*Host.cs;$(UnityOnly)" />
     <ProjectReference Include="rules/PlayRules.csproj" />
