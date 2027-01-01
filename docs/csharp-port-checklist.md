@@ -78,13 +78,14 @@ On `claude/project-thread-ev4um2`. **Needs Unity check**: nothing of this has ru
 - Eleven scenes compared number by number in ClearScript (`node tools/unity/effects/check.mjs`): ten the same to the last digit or within 0.004 mm, running flames within 0.015 mm.
 - Five real calls (eight plays) with old and new: same state hash, and the same sum over everything handed over to be drawn (every tenth picture). These calls have no fire crew, so foam, hoses and running fire are only covered by the scenes.
 - The digests in `port-tests/hits.mjs` and `water.mjs` moved because the hooks were added to those files; `reference/typescript` is unchanged.
-- Still TypeScript on purpose: who a pellet hits (`pellets.ts`), pictures of bullet holes (`impactArt.ts`, `impacts.ts`), exactly where a round meets a building, scorch marks and the materials' own shader text.
+- Still TypeScript on purpose: who a pellet hits (`pellets.ts`), scorch marks and the materials' own shader text.
 
 ### A8 · on-screen display, menus, settings and saves (Claude, December 31)
 
 Code in `Assets/Scripts/Front/`, comparison in [tools/unity/front](../tools/unity/front/README.md). **Needs Unity check**: nothing of it has been compiled or run in Unity yet.
 
 - **On-screen display: can be switched on** with `--native-hud`; `--old-hud` always wins. It takes one text a picture (3.6 KB). Off by default until Eric has seen it. Films made inside the game still use the old one, and so do the two counters of the horde and the raccoons.
+- **Menus: can be switched on** with `--native-menus`; `--old-menus` always wins, and films and speed tests never use them. The play is still the script's (bridge/front/half.ts), and only the C# side writes the save and the settings then. Off by default until Eric has seen it; not yet run in Unity. One run through without Unity: `node tools/unity/menus/native.mjs`. In Unity: start the built game with `--native-menus --menu-walk=<folder>` (and once with `--menu-walk` alone for today's menus); it uses a save of its own, clicks through title, call, pause, review and video, and leaves pictures and `walk.txt` with what worked and the time each picture took.
 - **Menu screens, layout, painting, mouse and keys of the page:** written, same answers as the old code, not switched on. They need the menu half of `app.ts`, which is being written.
 - **Settings, keys, saves, daily, ranks:** the same. The one-time import of a browser career is in `Keep/BrowserSave.cs`.
 - `Menus/PageUnity.cs` shows a C# page in Unity. The level editor's panel uses it too.
@@ -566,11 +567,11 @@ Join each directory heading and filename for the repository path. A blank note m
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `app.ts` | A11 | not started |  |
-| `beta.ts` | A13 | not started |  |
-| `bugClip.ts` | A13 | partly done | Tapes.cs handles capture |
+| `app.ts` | A11 | partly done | The menus' half is Front/App. Off by default (`--native-menus`); needs Unity check |
+| `beta.ts` | A13 | partly done | Net/Desk.cs; Core/ReportDoor.cs, FilmDoor.cs and ReportsUnity.cs; checked by tools/unity/doors. Waits for the C# start of the game; needs Unity check |
+| `bugClip.ts` | A13 | partly done | Tape/Moments.cs; Core/ReportDoor.cs, FilmDoor.cs and ReportsUnity.cs; checked by tools/unity/doors. Waits for the C# start of the game; needs Unity check |
 | `chestCues.ts` | A4 | partly done | Audio/ToolSounds.cs and Replay/ChestCues.cs |
-| `content.ts` | B1 | not started |  |
+| `content.ts` | B1 | partly done | `Core/GameFiles.cs` reads every call, case and level from the game's files; not connected |
 | `cosmetics.ts` | A8 | partly done | Front/Keep/Cosmetics.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `credits.ts` | A8 | partly done | Front/Keep/Credits.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `daily.ts` | A8 | partly done | Front/Keep/Daily.cs. Same answers as the old code. Not switched on yet; needs Unity check |
@@ -588,9 +589,9 @@ Join each directory heading and filename for the repository path. A blank note m
 | `play.ts` | A11 | partly done | `Core/Play*.cs`, a whole call plays without a script engine (`tools/unity/playcs`); not connected |
 | `quality.ts` | A8 | partly done | Front/Keep/Quality.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `raccoonHud.ts` | A8 | partly done | Front/Hud/RaccoonHud.cs. Same answers as the old code. Not switched on yet; needs Unity check |
-| `report.ts` | A13 | partly done | Reports.cs transports reports |
+| `report.ts` | A13 | partly done | Net/Desk.cs; Core/ReportDoor.cs, FilmDoor.cs and ReportsUnity.cs; checked by tools/unity/doors. Waits for the C# start of the game; needs Unity check |
 | `saves.ts` | A8 | partly done | Front/Keep/Saves.cs. Same answers as the old code. Not switched on yet; needs Unity check |
-| `sentry.ts` | A13 | partly done | Reports.cs transports reports |
+| `sentry.ts` | A13 | partly done | Net/Reports.cs; Core/ReportDoor.cs, FilmDoor.cs and ReportsUnity.cs; checked by tools/unity/doors. Waits for the C# start of the game; needs Unity check |
 | `settings.ts` | A8 | partly done | Front/Keep/Settings.cs. Same answers as the old code. Not switched on yet; needs Unity check |
 | `swarmCam.ts` | A9 | partly done | Replay/Cameras/SwarmCam.cs. Same answers as the old code; needs Unity check |
 | `taserScene.ts` | A6 | not started |  |
@@ -746,7 +747,7 @@ Join each directory heading and filename for the repository path. A blank note m
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `aidScene.ts` | A6 | not started |  |
+| `aidScene.ts` | A6 | partly done | `People/Wounds/AidScene.cs`, compared with the browser over 354 pictures (`tools/unity/wounds`), the same; not switched on. Needs Unity check |
 | `ambulance.ts` | A7 | not started | Hold shared work |
 | `ambulanceShape.ts` | A7 | not started | Hold shared work |
 | `anchorKit.ts` | A7 | partly done | Town/AnchorKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
@@ -759,11 +760,11 @@ Join each directory heading and filename for the repository path. A blank note m
 | `bankKit.ts` | A7 | partly done | Town/BankKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `bankRoom.ts` | A7 | partly done | Town/BankRoom.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `batch.ts` | A11 | not started |  |
-| `bloodSplats.ts` | A6 | partly done | GroundEffects.cs |
-| `bloodTrail.ts` | A6 | partly done | GroundEffects.cs |
+| `bloodSplats.ts` | A6 | partly done | `Views/BloodSplats.cs`, compared with the browser over 354 pictures (`tools/unity/wounds`), the same; not switched on. Needs Unity check |
+| `bloodTrail.ts` | A6 | partly done | `People/Wounds/BloodTrail.cs`, compared with the browser over 354 pictures (`tools/unity/wounds`), the same; not switched on. Needs Unity check |
 | `bodyActing.ts` | A6 | partly done | `People/Poses/BodyActing.cs`, whole, not switched on |
 | `bodyFit.ts` | A6 | not started |  |
-| `bodyLight.ts` | A6 | not started |  |
+| `bodyLight.ts` | A6 | partly done | `People/Bodies/BodyLight.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `bodyShape.ts` | A6 | not started |  |
 | `bodycamPass.ts` | A9 | partly done | Replay/Pictures/BodycamPass.cs. Same answers as the old code; needs Unity check |
 | `boomFx.ts` | A5 | Claude Code owns it | Crash, explosion or weather effects |
@@ -806,15 +807,15 @@ Join each directory heading and filename for the repository path. A blank note m
 | `dyeSmoke.ts` | A5 | partly done | FireHost.cs, connected. Material remains. Needs Unity check |
 | `edgeKit.ts` | A7 | partly done | Town/EdgeKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `elsewhere.ts` | A7 | not started | Hold shared work |
-| `expression.ts` | A6 | not started |  |
-| `expressionStyles.ts` | A6 | not started |  |
-| `fabricFlecks.ts` | A6 | not started |  |
-| `faceActing.ts` | A6 | partly done | FaceMotion.cs |
-| `faceBend.ts` | A6 | not started |  |
-| `faceDraw.ts` | A6 | not started |  |
-| `faceKit.ts` | A6 | not started |  |
-| `faceRig.ts` | A6 | partly done | FaceMotion.cs |
-| `faceTorn.ts` | A6 | Claude Code owns it | Pepper spray or torn flesh |
+| `expression.ts` | A6 | partly done | `People/Faces/Expression.cs`, same numbers as the browser, not switched on. Needs Unity check |
+| `expressionStyles.ts` | A6 | partly done | `People/Faces/ExpressionStyles.cs`, same numbers as the browser, not switched on. Needs Unity check |
+| `fabricFlecks.ts` | A6 | partly done | `People/Wounds/FabricFlecks.cs`, compared with the browser over 354 pictures (`tools/unity/wounds`), the same; not switched on. Needs Unity check |
+| `faceActing.ts` | A6 | partly done | `People/Faces/FaceActing.cs`, same numbers as the browser, not switched on. Needs Unity check |
+| `faceBend.ts` | A6 | partly done | `People/Faces/FaceBend.cs`, same numbers as the browser, not switched on. Needs Unity check |
+| `faceDraw.ts` | A6 | partly done | `People/Faces/FaceDraw.cs`, same numbers as the browser, not switched on. Needs Unity check |
+| `faceKit.ts` | A6 | partly done | `People/Faces/FaceKit.cs`, same numbers as the browser, not switched on. Needs Unity check |
+| `faceRig.ts` | A6 | partly done | `People/Faces/FaceRig.cs`, same numbers as the browser, not switched on. Needs Unity check |
+| `faceTorn.ts` | A6 | partly done | `People/Faces/FaceTorn.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `fireCrewKit.ts` | A6 | not started |  |
 | `fireDepartment.ts` | A7 | not started |  |
 | `fireEngine.ts` | A7 | not started | Hold shared work |
@@ -831,21 +832,21 @@ Join each directory heading and filename for the repository path. A blank note m
 | `fpvDrone.ts` | A14 | partly done | Job 1 · Drones.cs |
 | `fpvPilot.ts` | A6 | not started |  |
 | `fuelPlace.ts` | A7 | partly done | Town/FuelPlace.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
-| `gaze.ts` | A6 | not started |  |
+| `gaze.ts` | A6 | partly done | `Views/Gaze.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `gestureKeys.ts` | A6 | partly done | `People/Poses/GestureKeys.cs`, whole, not switched on |
 | `gestures.ts` | A6 | partly done | `People/Poses/Gestures.cs`, whole, not switched on |
-| `gore.ts` | A6 | partly done | GroundEffects.cs |
-| `goreStyle.ts` | A6 | not started |  |
+| `gore.ts` | A6 | partly done | `People/Wounds/Gore.cs`, compared with the browser over 354 pictures (`tools/unity/wounds`), the same; not switched on. Needs Unity check |
+| `goreStyle.ts` | A6 | partly done | `People/Bodies/GoreStyles.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `grips.ts` | A6 | not started |  |
 | `groundKit.ts` | A7 | partly done | Town/GroundKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `groundLimbs.ts` | A6 | partly done | `People/Poses/GroundLimbs.cs`, whole, not switched on |
 | `handClearance.ts` | A6 | not started |  |
 | `handGrips.ts` | A6 | not started |  |
 | `handMath.ts` | A6 | not started |  |
-| `handMotion.ts` | A6 | partly done | Job 1 · Viewmodel.cs |
+| `handMotion.ts` | A6 | partly done | `Items/HandMotion.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `handPoses.ts` | A6 | not started |  |
 | `handProps.ts` | A6 | not started |  |
-| `handPunch.ts` | A6 | not started |  |
+| `handPunch.ts` | A6 | partly done | `Items/HandPunch.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `handRig.ts` | A6 | not started |  |
 | `handSculpt.ts` | A6 | not started |  |
 | `handSleeve.ts` | A6 | not started |  |
@@ -861,7 +862,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `houseKit.ts` | A7 | partly done | Town/HouseKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `humanDetail.ts` | A6 | not started |  |
 | `humanView.ts` | A6 | partly done | `People/Person.cs`, `People/PeopleMaker.cs`, whole, not switched on |
-| `impactArt.ts` | A2 | not started |  |
+| `impactArt.ts` | A2 | partly done | `People/Wounds/ImpactArt.cs`, compared with the browser over 354 pictures (`tools/unity/wounds`), the same; not switched on. Needs Unity check |
 | `impactBounds.ts` | A2 | partly done | HitHost.cs boxes, connected. The exact hit remains. Needs Unity check |
 | `impacts.ts` | A2 | partly done | Flecks.cs handles debris. Hold shared host |
 | `interiorClutter.ts` | A7 | partly done | Town/InteriorClutter.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
@@ -983,13 +984,13 @@ Join each directory heading and filename for the repository path. A blank note m
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `ahead.ts` | A6 | not started |  |
+| `ahead.ts` | A6 | partly done | `People/Bodies/SculptAhead.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `anatomy.ts` | A6 | not started |  |
-| `bigHead.ts` | A6 | not started |  |
-| `body.ts` | A6 | not started |  |
+| `bigHead.ts` | A6 | partly done | `People/Bodies/BigHeads.cs`, same numbers as the browser, not switched on. Needs Unity check |
+| `body.ts` | A6 | partly done | `People/Bodies/SculptBody.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `carve.ts` | A6 | not started |  |
 | `clothDetail.ts` | A6 | not started |  |
-| `dots.ts` | A6 | not started |  |
+| `dots.ts` | A6 | partly done | `People/Bodies/Dots.cs`, same numbers as the browser, not switched on. Needs Unity check |
 | `edges.ts` | A6 | not started |  |
 | `fabric.ts` | A6 | not started |  |
 | `hatLine.ts` | A6 | not started |  |
@@ -1097,7 +1098,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `page.ts` | X1 | not needed | Browser or engine shim. Retire after consumers |
 | `parcel.ts` | X1 | not needed | Browser or engine shim. Retire after consumers |
 | `places.ts` | A11 | not started | Replace work before retiring worker engine |
-| `play.ts` | A11 | partly done | `Core/Play*.cs`, a whole call plays without a script engine (`tools/unity/playcs`); not connected |
+| `play.ts` | A11 | partly done | Game.cs still invokes TS |
 | `record.ts` | A9 | partly done | Tapes.cs |
 | `renderer.ts` | A11 | partly done | Stage.cs |
 | `replayCamera.ts` | A9 | partly done | Replay/Cameras/DesktopLens.cs. Same answers as the old code; needs Unity check |

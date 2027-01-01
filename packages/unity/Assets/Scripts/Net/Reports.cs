@@ -78,7 +78,7 @@ namespace PaidLeave
             _ = Go(e, "event", null, 60);
         }
         /// The player's own folder says who they are.
-        static string Plain(string s)
+        public static string Plain(string s)
         {
             var me = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
             s = string.IsNullOrEmpty(me) ? s : s.Replace(me, "~").Replace(me.Replace('\\', '/'), "~");

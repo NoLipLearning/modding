@@ -13,7 +13,7 @@ namespace PaidLeave
     public sealed class BillowsUnity : IDisposable
     {
         const int Batch = 64;
-        readonly Billows billows;
+        public readonly Billows billows;
         readonly Flecks place;
         readonly Material paint;
         readonly Mesh[] shapes;
