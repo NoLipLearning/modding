@@ -35,7 +35,7 @@ static class Program
     static double[] L(JToken t) => t.Select(x => (double)x).ToArray();
     static double[] D(float[] f) => Array.ConvertAll(f, x => (double)x);
 
-    static readonly string[] Orders = (string[])typeof(Page).GetField("Orders", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).GetValue(null);
+    static readonly string[] Orders = Enum.GetNames(typeof(Page).GetNestedType("Do", System.Reflection.BindingFlags.NonPublic));
     static readonly HashSet<string> Wordy = new() { "fillText", "strokeText", "fillStyle", "strokeStyle", "lineCap", "lineJoin", "shadowColor", "globalCompositeOperation", "font", "textAlign", "textBaseline", "filter" };
     static void Picture(string what, JArray a, List<double> o)
     {
