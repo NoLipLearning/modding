@@ -138,6 +138,34 @@ static partial class Program
                 Console.WriteLine($"     {w.t:0} s: the driver is {w.driver.state}; the officer is {dx * sin + dz * cos:0.00} m ahead of him and {dx * cos - dz * sin:0.00} m to his left, at {w.officer.pos.y:0.00}");
             }
             Told("a call by itself");
+            // Hands that take hold: a man cuffed, and (with a second officer there) one pulled out of a bar fight.
+            foreach (var call in new[] { "traffic-stop", "bar-fight" })
+            {
+                (cuffing, hauling) = (0, 0);
+                app.Desk.Start(Json.Object(("mission", call), ("seed", 12), ("driverMode", "random"), ("twists", "random"), ("ragdoll", "floppy")));
+                app.Desk.Mode = "play";
+                // Somebody beside him, or the fight is not pulled apart but broken up.
+                if (call == "bar-fight") app.Play.World.officers.Add(new Sim.Officer(app.Play.World.officer));
+                var most = 0.0;
+                app.Play.TestInput = i =>
+                {
+                    var w = app.Play.World;
+                    var him = w.driver;
+                    double dx = w.officer.pos.x - him.pos.x, dz = w.officer.pos.z - him.pos.z, far = Math.Sqrt(dx * dx + dz * dz);
+                    most = Math.Max(most, w.officer.cuffProg);
+                    (i.yaw, i.pitch) = (Math.Atan2(dx, dz), -0.4);
+                    i.move = new Sim.XZ { x = 0, z = far > 1.1 ? 1 : 0 };
+                    if (call == "bar-fight") i.interact = w.tick % 20 == 0 && Sim.DriverPull.PullHere(w) != null;
+                    else
+                    {
+                        i.interact = far < 1.7 && him.state is "prone" or "kneeling";
+                        if (w.tick % 90 == 60) i.command = him.state == "in_car" ? "out" : "ground";
+                    }
+                };
+                Turn(75, () => cuffing + hauling > 60);
+                Console.WriteLine($"     {call}: hands on a man while cuffing him {cuffing} pictures ({most:0.00} done), while pulling him out of a fight {hauling}, {app.Play.World?.t:0} s in, he is {app.Play.World?.driver.state}");
+                Want(cuffing + hauling > 20, "the officer's hands take hold");
+            }
             // The car is solid, whichever side he runs at it from.
             app.Alone("traffic-stop", 12);
             for (var side = 0; side < 12; side++)
@@ -217,12 +245,6 @@ static partial class Program
         Turn(1);
         Told("to its end");
         Want(faults == 0, $"{faults} faults in all");
-        // Two men hauling on each other in a bar: walk up and pull.
-        app.Alone("bar-fight", 12);
-        app.Play.TestInput = null;
-        Finish(60);
-        Console.WriteLine($"     hands on a man while cuffing him: {cuffing} pictures; pulling one out of a fight: {hauling}");
-        Want(cuffing > 0 && hauling > 0, "the officer's hands take hold");
         app.Closing();
         return faults;
     }
