@@ -12,6 +12,16 @@ namespace PaidLeave.Sim
         public double at;
         /// <summary>It has come to rest: from then on whoever is in it only sits there for a moment.</summary>
         public double? still;
+        /// <summary>Back to its lane: from (x0, z0) facing yaw0 to (x1, z1) facing yaw1, since `goes`, taking `secs`.</summary>
+        public double? goes;
+        public double secs;
+        public double x0;
+        public double z0;
+        public double yaw0;
+        public double x1;
+        public double z1;
+        public double yaw1;
+        public double next;
     }
 
     public sealed partial class Vehicle
@@ -102,8 +112,10 @@ namespace PaidLeave.Sim
                 car.speed = 0;
                 car.drift = null;
                 // Who plays has the wheel back at once.
-                if (car.ai != null && world.t < still + SITS) return true;
-                car.shunt = null;
+                if (car.ai == null || car.ai.mode != "drive") car.shunt = null;
+                else if (s.goes != null) Home(world, car, s);
+                // (Every two seconds he looks whether there is a way back to the road.)
+                else if (world.t >= still + SITS && (world.tick + car.id.Length) % 60 == 0) Way(world, car, s, still);
                 return car.ai != null;
             }
             // The tyres: they let it roll on, and hold hard against going sideways.
@@ -125,6 +137,104 @@ namespace PaidLeave.Sim
             Show(car, s);
             Sweep(world, car, s);
             return true;
+        }
+
+        /// <summary>
+        /// A driver in traffic looks for a way back to the lane: a curve from where the car stands to some way down its route, with nothing
+        /// in it. If there is none the wreck stays, and is towed once nobody is about to see it: a car as good as new drives on.
+        /// </summary>
+        static void Way(World world, Vehicle car, Shunt s, double still)
+        {
+            var pts = world.level.routes?.Find(r => r.id == car.ai.route)?.points;
+            if (pts == null) { car.shunt = null; return; }
+            int n = pts.Count, leg = 0;
+            double best = double.PositiveInfinity, at = 0;
+            for (var i = 0; i < n; i++)
+            {
+                XZ a = pts[i], b = pts[(i + 1) % n];
+                var l = Js.Or(V8.Hypot(b.x - a.x, b.z - a.z), 1);
+                var k = Math.Max(0, Math.Min(l, ((car.pos.x - a.x) * (b.x - a.x) + (car.pos.z - a.z) * (b.z - a.z)) / l));
+                var d = V8.Hypot(a.x + (b.x - a.x) * k / l - car.pos.x, a.z + (b.z - a.z) * k / l - car.pos.z);
+                if (d >= best) continue;
+                (best, leg, at) = (d, i, k);
+            }
+            // So far down the route from there: where, which way, and the point it goes to next.
+            (double x, double z, double yaw, double next) Down(double far)
+            {
+                var (i, k) = (leg, at + far);
+                for (var guard = 0; guard < n; guard++)
+                {
+                    XZ a = pts[i], b = pts[(i + 1) % n];
+                    var l = Js.Or(V8.Hypot(b.x - a.x, b.z - a.z), 1);
+                    if (k <= l) return (a.x + (b.x - a.x) * k / l, a.z + (b.z - a.z) * k / l, V8.Atan2(b.x - a.x, b.z - a.z), (i + 1) % n);
+                    k -= l;
+                    i = (i + 1) % n;
+                }
+                return (pts[i].x, pts[i].z, car.yaw, (i + 1) % n);
+            }
+            foreach (var far in new double[] { 8, 13, 19, 26 })
+            {
+                var to = Down(far);
+                (s.x0, s.z0, s.yaw0) = (car.pos.x, car.pos.z, car.yaw);
+                (s.x1, s.z1, s.yaw1, s.next) = (to.x, to.z, to.yaw, to.next);
+                var free = true;
+                var ghost = new Vehicle(car) { pos = new Vec3(car.pos) };
+                var length = 0.0;
+                for (var k = 1; k <= 24 && free; k++)
+                {
+                    var (x, z, yaw) = Along(s, k / 24.0);
+                    length += V8.Hypot(x - ghost.pos.x, z - ghost.pos.z);
+                    (ghost.pos.x, ghost.pos.z, ghost.yaw) = (x, z, yaw);
+                    // (Where it stands it may touch what it was shoved against.)
+                    free = k < 3 || !VehicleRules.Hits(world, ghost);
+                }
+                if (!free) continue;
+                (s.goes, s.secs) = (world.t, length / 4.5 + 0.8);
+                return;
+            }
+            if (world.t < still + 20) return;
+            foreach (var far in new double[] { 30, 60, 90, 120 })
+            {
+                var to = Down(far);
+                bool Near(Vec3 p, double d) => V8.Hypot(p.x - to.x, p.z - to.z) < d;
+                if (world.officers.Exists(o => Near(o.pos, 45) || V8.Hypot(o.pos.x - car.pos.x, o.pos.z - car.pos.z) < 45)) continue;
+                if (world.cars.Exists(c => c != car && Near(c.pos, 9))) continue;
+                car.pos = new Vec3(car.pos) { x = to.x, z = to.z };
+                (car.yaw, car.ai.next, car.dents, car.shunt, car.speed) = (to.yaw, to.next, null, null, 2);
+                return;
+            }
+        }
+
+        /// <summary>Where it is on its way back, `k` from 0 to 1: off the way it faces, and into the lane the way that runs.</summary>
+        static (double x, double z, double yaw) Along(Shunt s, double k)
+        {
+            var l = Math.Max(5, V8.Hypot(s.x1 - s.x0, s.z1 - s.z0) * 1.1);
+            double ax = V8.Sin(s.yaw0) * l, az = V8.Cos(s.yaw0) * l, bx = V8.Sin(s.yaw1) * l, bz = V8.Cos(s.yaw1) * l;
+            double k2 = k * k, k3 = k2 * k;
+            double At(double p, double m, double q, double o) => (2 * k3 - 3 * k2 + 1) * p + (k3 - 2 * k2 + k) * m + (3 * k2 - 2 * k3) * q + (k3 - k2) * o;
+            double Goes(double p, double m, double q, double o) => (6 * k2 - 6 * k) * p + (3 * k2 - 4 * k + 1) * m + (6 * k - 6 * k2) * q + (3 * k2 - 2 * k) * o;
+            return (At(s.x0, ax, s.x1, bx), At(s.z0, az, s.z1, bz), V8.Atan2(Goes(s.x0, ax, s.x1, bx), Goes(s.z0, az, s.z1, bz)));
+        }
+
+        static void Home(World world, Vehicle car, Shunt s)
+        {
+            var k = Math.Min(1, (world.t - s.goes.Value) / s.secs);
+            // (Sets off gently.)
+            var (x, z, yaw) = Along(s, k * k * (1.6 - 0.6 * k) );
+            var ghost = new Vehicle(car) { pos = new Vec3(car.pos) { x = x, z = z }, yaw = yaw };
+            var near = world.officers.Exists(o => o.alive && o.seated != true && MessRules.Gap(ghost, o.pos) < 0.6) || CarHit.OnFoot(world).Exists(p => MessRules.Gap(ghost, p.pos) < 0.4);
+            if (near || world.t - s.goes > 1 && VehicleRules.Hits(world, ghost))
+            {
+                // Somebody is in the way by now: it waits, and looks again.
+                (s.goes, s.still, car.speed) = (null, world.t, 0);
+                return;
+            }
+            car.speed = V8.Hypot(x - car.pos.x, z - car.pos.z) / Types.DT;
+            car.pos = ghost.pos;
+            car.yaw = SharedMath.WrapAngle(yaw);
+            if (k < 1) return;
+            car.ai.next = s.next;
+            (car.ai.off, car.ai.blockedT, car.shunt) = (null, null, null);
         }
 
         /// <summary>It was shoved into something itself.</summary>

@@ -15,8 +15,71 @@ using F = PaidLeave.Front;
 
 static partial class Program
 {
+    /// A shift in which the patrol car rams whatever drives about, for two and a half minutes, and then a minute of peace: do the cars of the
+    /// town drive on, and does the same seed give the same town? Rules only. (Scene name `town`.)
+    static int Town(string content, int? only)
+    {
+        var book = PaidLeave.Replay.CallBook.Read(Directory.GetFiles($"{content}/levels", "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(File.ReadAllText), Calls2(content), Array.Empty<string>());
+        (string say, double went, int shunts, string end) Go(int seed, bool on)
+        {
+            var shift = ShiftRules.CreateShift(book.Level("neighborhood"), new ShiftOpts { seed = seed, incidents = new List<IIncident> { book.Incident(Staged.Call) }, freeRoam = true });
+            var w = shift.patrol;
+            var mine = w.cars[0];
+            (mine.seats[0], w.officer.seated) = (0, true);
+            var rng = new Random(seed);
+            var went = new Dictionary<string, double>();
+            int shunts = 0, crashes = 0, thrown = 0, seen = 0;
+            Vehicle aim = null;
+            for (var n = 0; n < 210 * 30; n++)
+            {
+                var ram = n < 150 * 30;
+                if (ram && n % 240 == 0)
+                {
+                    // Behind, beside or in front of one that drives, pointed at it.
+                    var there = w.cars.FindAll(c => c.ai != null && c.ambulance != true);
+                    aim = there.Count > 0 ? there[rng.Next(there.Count)] : null;
+                    for (var k = 0; aim != null && k < 24; k++)
+                    {
+                        var a = rng.NextDouble() * 6.283;
+                        mine.pos = new Vec3 { x = aim.pos.x - Math.Sin(a) * 16, y = 0, z = aim.pos.z - Math.Cos(a) * 16 };
+                        (mine.yaw, mine.speed, mine.drift, mine.shunt) = (a, 0, null, null);
+                        if (!VehicleRules.CarBlocked(w, mine)) break;
+                    }
+                    mine.speed = 17;
+                }
+                var to = aim == null ? 0 : Math.Atan2(aim.pos.x - mine.pos.x, aim.pos.z - mine.pos.z);
+                if (ram && aim != null && mine.speed > 10) mine.yaw = to;
+                var was = w.cars.ToDictionary(c => c.id, c => (c.pos.x, c.pos.z));
+                var held = w.cars.Count(c => c.shunt != null);
+                ShiftRules.StepShift(shift, new List<PlayerInput> { new PlayerInput { yaw = mine.yaw, move = new XZ { x = 0, z = ram ? 1 : 0 } } });
+                shunts += Math.Max(0, w.cars.Count(c => c.shunt != null) - held);
+                for (; seen < w.events.Count; seen++) { if (w.events[seen].type == "carCrash") crashes++; if (w.events[seen].type == "carHit") thrown++; }
+                if (!ram) foreach (var c in w.cars) if (c.ai != null && was.TryGetValue(c.id, out var p)) went[c.id] = went.GetValueOrDefault(c.id) + Math.Min(2, Math.Sqrt((c.pos.x - p.x) * (c.pos.x - p.x) + (c.pos.z - p.z) * (c.pos.z - p.z)));
+            }
+            var stuck = went.Count(p => p.Value < 20);
+            return ($"{crashes} crashes, {shunts} shoved, {thrown} people hit; in the last minute {went.Count} cars drove {(went.Count == 0 ? 0 : went.Values.Average()):0} m each, {stuck} under 20 m", went.Count == 0 ? 0 : went.Values.Average(), shunts, string.Join(" ", w.cars.Select(c => $"{c.pos.x:R},{c.pos.z:R},{c.yaw:R}")));
+        }
+        var bad = 0;
+        foreach (var seed in only is { } one ? new[] { one } : new[] { 3, 8, 21 })
+        {
+            Smash.On = false;
+            var off = Go(seed, false);
+            Smash.On = true;
+            var on = Go(seed, true);
+            var again = Go(seed, true);
+            Smash.On = false;
+            Console.WriteLine($"town {seed}, as it is: {off.say}\ntown {seed}, crumple:  {on.say}");
+            if (on.end != again.end) { bad++; Console.WriteLine("BAD: not the same twice"); }
+            if (on.shunts == 0 || on.went < off.went * 0.6) { bad++; Console.WriteLine("BAD: nobody was shoved, or the town came to a stop"); }
+        }
+        return bad;
+    }
+    static string Arg0(string[] args, string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?.Substring(name.Length + 1);
+    static IEnumerable<string> Calls2(string content) => new[] { File.ReadAllText($"{content}/incidents/{Staged.Call}.json") };
+
     static int Crash(string content, string[] args)
     {
+        if (args.Contains("town")) return Town(content, Arg0(args, "seed") is { } s0 ? int.Parse(s0) : (int?)null);
         string Arg(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?.Substring(name.Length + 1);
         var names = StagedCrashes.Names.Where(n => args.Contains(n)).ToArray();
         if (names.Length == 0) names = StagedCrashes.Names;
