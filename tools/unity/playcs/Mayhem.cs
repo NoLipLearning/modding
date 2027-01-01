@@ -26,6 +26,8 @@ static partial class Program
         public void Throw(int who, float[] now, float[] was, double dt) { at[who] = now; thrown.Add(who); }
         public void Shape(int id, float[] line, double low, double high) => cars++;
         public void Wake(double x, double z) => woken++;
+        public readonly List<(int id, int who)> kicked = new();
+        public void Kick(int id, int who, double x, double y, double z) => kicked.Add((id, who));
         public void Cars(float[] at) { }
         public void Gun(int who, float[] from, float[] to, double turn) { }
         public void Hit(int who, double x, double y, double z, double dx, double dy, double dz) { }
@@ -45,12 +47,39 @@ static partial class Program
         }
     }
 
+    static readonly Dictionary<string, string> before = new();
+
+    /// What was knocked away is in nobody's way, somebody who joins has it too, and the picture was told of each.
+    static IEnumerable<string> Knocked(World w, Stiff stiff, Level level, IIncident call, bool on, string name)
+    {
+        if (!on) { if (w.knocked != null) yield return "things were knocked away with the switch off"; yield break; }
+        if (name != "skittles" && !(w.knocked?.Count >= 2)) { yield return "nothing was knocked away"; yield break; }
+        if (w.knocked == null) yield break;
+        var g = SharedInterior.LevelGeometry(w.level);
+        bool Blocks(World x, double i)
+        {
+            var b = g.colliders[(int)i];
+            var now = StopCar.GeometryNow(x);
+            return now.solids.Count != g.solids.Count || now.colliders.Count != g.colliders.Count
+                || now.solids.Exists(s => s.minX < b.center.x && s.maxX > b.center.x && s.minZ < b.center.z && s.maxZ > b.center.z && s.maxX - s.minX < 3);
+        }
+        var late = SnapshotRules.Restore(level, call, SnapshotRules.Snapshot(w));
+        foreach (var i in w.knocked)
+        {
+            if (Blocks(w, i)) yield return $"box {i} is knocked away and still in the way";
+            if (Blocks(late, i)) yield return $"box {i} is in the way of somebody who joined later";
+        }
+        if (w.knocked.Distinct().Count() != w.knocked.Count) yield return "something was knocked away twice";
+        var told = stiff.kicked.Select(k => k.id).Distinct().Count();
+        if (told < w.knocked.Count) yield return $"{w.knocked.Count} things knocked away, the picture was told of {told}";
+    }
+
     static int Chaos(PaidLeave.Replay.CallBook book, string content, string only)
     {
         Poser.On = true;
         var bad = 0;
         foreach (var name in Staged.Names)
-        foreach (var on in new[] { false, true })
+        foreach (var on in name == "chairs" ? new[] { false, true, true } : new[] { false, true })
         {
             if (only != null && only != name) continue;
             Mayhem.On = on;
@@ -128,8 +157,16 @@ static partial class Program
             var floats = (w.bodies ?? new Table<Fallen>()).Entries().Where(x => x.Item2.rd.pos[(int)RagdollBody.P.pelvis * 3 + 1] > (name == "chairs" ? 0.8 : 0.45) && (x.Item2.rd.sleeping || name == "chairs")).Select(x => x.Item1).ToList();
             var wrong = floats.Count > 0 || (on ? far.Count < 2 && name != "sidewalk" || name == "sidewalk" && (w.toppled?.Count ?? 0) < 3 : w.toppled != null);
             if (name == "chairs") { Console.WriteLine($"    chairs hit: {chairs.Count} of 6"); wrong |= on && chairs.Count < 4; }
+            foreach (var why in Knocked(w, stiff, fresh.Level(call.level), call, on, name)) { wrong = true; Console.WriteLine("    " + why); }
+            if (on)
+            {
+                // The same call once more: in co-op both players' copies must have knocked over the same things.
+                var list = string.Join(" ", w.knocked ?? new());
+                if (before.TryGetValue(name, out var was) && was != list) { wrong = true; Console.WriteLine($"    another run knocked over something else: {was} / {list}"); }
+                before[name] = list;
+            }
             if (wrong) bad++;
-            Console.WriteLine($"{(wrong ? "BAD " : "ok  ")}{name}, {(on ? "wild" : "as it is")}: {far.Count} people went down, highest {string.Join(" ", high.Select(h => $"{h.Key} {h.Value:0.0}/{far[h.Key]:0.0}"))} (m up/away); {w.toppled?.Count ?? 0} things knocked away; Unity got {stiff.things.Count} things ({stiff.heavy} big), {stiff.thrown.Count} bodies, {stiff.woken} wakes, {stiff.cars} car shapes; floating: {string.Join(", ", floats)}");
+            Console.WriteLine($"{(wrong ? "BAD " : "ok  ")}{name}, {(on ? "wild" : "as it is")}: {far.Count} people went down, highest {string.Join(" ", high.Select(h => $"{h.Key} {h.Value:0.0}/{far[h.Key]:0.0}"))} (m up/away); {w.toppled?.Count ?? 0} street things run over, {w.knocked?.Count ?? 0} knocked out of the way; Unity got {stiff.things.Count} things ({stiff.heavy} big), {stiff.thrown.Count} bodies, {stiff.woken} wakes, {stiff.cars} car shapes; floating: {string.Join(", ", floats)}");
         }
         Mayhem.On = false;
         return bad;

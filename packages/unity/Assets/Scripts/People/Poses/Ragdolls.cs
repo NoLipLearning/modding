@@ -25,6 +25,9 @@ namespace PaidLeave.People
         void Shape(int id, float[] line, double low, double high);
         /// A car comes by here: what stands close to it takes part from now on.
         void Wake(double x, double z);
+        /// The rules say this thing is out of its place: from here on it goes where it is pushed, off with this speed (m/s; none: as it lies).
+        /// `who` (-1: nobody) goes through it for a moment instead of landing on it.
+        void Kick(int id, int who, double x, double y, double z);
         void Cars(float[] at);
         void Gun(int who, float[] from, float[] to, double turn);
         void Hit(int who, double x, double y, double z, double dx, double dy, double dz);
@@ -117,6 +120,10 @@ namespace PaidLeave.People
             public Matrix4 rest;
             public Vector3 home, half;
             public double size;
+            /// Out of its place, as the rules have it (`World.knocked`).
+            public bool off;
+            /// When somebody's foot last met it.
+            public double foot = -9;
             public Still still;
             /// By the road: a car can send it flying (Rules/Sim/Mayhem.cs).
             public bool street;
@@ -382,11 +389,14 @@ namespace PaidLeave.People
             slide = null;
             shots = w.events.Count;
             bodies_.Clear();
+            about.Clear();
+            heard = 0;
             given.Clear();
             shapes.Clear();
             if (w.level.id == level && pending.Count == 0)
             {
                 h.Again();
+                foreach (var x in things) x.off = false;
                 Settle();
                 return;
             }
@@ -586,7 +596,11 @@ namespace PaidLeave.People
             Thrown(w, frames, n);
             // Also for somebody who joined long after it was all over.
             if (told != null && told.limp == Name(w) && at >= told.t) Heed();
-            if (Mayhem.On) Ploughs(w, f);
+            if (Mayhem.On)
+            {
+                Ploughs(w, f);
+                Kicked(w, f);
+            }
             if (at > until) return;
             var h = host;
             for (; shots < w.events.Count && w.events[shots].t <= at + 1e-6; shots++)
@@ -807,6 +821,71 @@ namespace PaidLeave.People
                     break;
                 }
             }
+        }
+
+        /// How many of `World.knocked` Unity has heard of.
+        int heard;
+        /// What lies about, for `Feet`.
+        readonly List<int> about = new List<int>();
+
+        /// What the rules say was knocked out of its place since last time (Rules/Sim/Mayhem.cs).
+        void Kicked(World w, TypesFrame f)
+        {
+            var all = w.knocked;
+            // Put right by the server it may be a tick behind what was seen here.
+            for (; heard < (all?.Count ?? 0); heard++)
+            {
+                var b = SharedInterior.LevelGeometry(w.level).colliders[(int)all[heard]];
+                var i = things.FindIndex(x => Math.Abs(x.home.x - b.center.x) < 0.01 && Math.Abs(x.home.z - b.center.z) < 0.01 && Math.Abs(x.home.y - b.center.y) < 0.5 && x.size > 0.4);
+                if (i < 0) continue;
+                things[i].off = true;
+                about.Add(i);
+                var e = w.events.FindLast(x => x.type == "coneHit" && x.dir != null && x.t > at - FRESH && x.pos is Vec3 p && p.x == b.center.x && p.z == b.center.z);
+                double vx = 0, vz = 0;
+                var who = -1;
+                // Cars run into it themselves.
+                if (e != null && e.kind as string == "body" && e.dir is Vec3 v)
+                {
+                    (vx, vz) = (v.x, v.z);
+                    var near = 2.0;
+                    foreach (var (n, d) in bodies_)
+                    {
+                        var far = V8.Hypot(d.@out[6] - b.center.x, d.@out[8] - b.center.z);
+                        if (far < near) (near, who) = (far, n);
+                    }
+                }
+                host.Kick(i, who, vx, 0, vz);
+                (until, rest) = (Math.Max(until, at + SETTLE), at + SETTLE - 2);
+            }
+            Feet(w, f);
+        }
+
+        /// Whoever walks into what lies about kicks it out of his way: in the rules there is nothing there any more.
+        void Feet(World w, TypesFrame f)
+        {
+            if (about.Count == 0) return;
+            void Foot(Vec3 p, IReadOnlyList<double> body)
+            {
+                if (p == null || body != null) return;
+                foreach (var i in about)
+                {
+                    var x = things[i];
+                    if (at < x.foot + 0.25) continue;
+                    double dx = where[7 + i * 7] - p.x, dy = where[8 + i * 7] - p.y, dz = where[9 + i * 7] - p.z, far = V8.Hypot(dx, dz);
+                    if (far > 0.3 + x.size * 0.3 || dy < -0.3 || dy > 1.2) continue;
+                    x.foot = at;
+                    var k = far > 0.01 ? 1.6 / far : 0;
+                    host.Wake(p.x, p.z);
+                    host.Kick(i, -1, dx * k, 0.7, dz * k);
+                    (until, rest) = (Math.Max(until, at + 4), at + 3);
+                }
+            }
+            Foot(f.officer.pos, f.officer.body);
+            foreach (var o in f.others ?? new List<OfficerFrame>()) Foot(o.pos, o.body);
+            foreach (var c in f.civilians ?? new List<FrameCivilians>()) Foot(c.pos, c.body);
+            foreach (var c in f.walkers ?? new List<FrameWalkers>()) Foot(c.pos, c.body);
+            for (var i = 0; i <= w.extras.Count; i++)
+                if (Shown(f, i) is { } d) Foot(d.pos, d.ragdoll);
         }
 
         /// The cars close to somebody who was thrown, as the rules have them at the end of this tick.

@@ -2,6 +2,8 @@
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { Buffer } from 'node:buffer';
+import { URL } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const [folder, wide = '640'] = process.argv.slice(2);
 const three = new URL('../../../node_modules/three/build/', import.meta.url);
@@ -36,7 +38,7 @@ for (const n of readdirSync(folder)
   .sort())
   writeFileSync(
     `${folder}/${n.replace('.tri', '.jpg')}`,
-    Buffer.from((await tab.evaluate((n) => window.draw(n), n)).split(',')[1], 'base64'),
+    Buffer.from((await tab.evaluate((n) => globalThis.draw(n), n)).split(',')[1], 'base64'),
   );
 await browser.close();
 server.close();

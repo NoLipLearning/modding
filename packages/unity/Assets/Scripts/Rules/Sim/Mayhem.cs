@@ -7,6 +7,17 @@ namespace PaidLeave.Sim
     {
         /// <summary>With `Mayhem.On`: the street things a car has been through (their numbers in `Mayhem.Street`).</summary>
         public List<double> toppled;
+        /// <summary>
+        /// With `Mayhem.On`: everything that was knocked out of its place, by its number among the boxes of the level
+        /// (`LevelGeometry.colliders`). From then on it is in nobody's way: see `Mayhem.Left`. It only grows.
+        /// </summary>
+        public List<double> knocked;
+    }
+
+    public sealed partial class Rest2
+    {
+        public List<double> toppled;
+        public List<double> knocked;
     }
 
     /// <summary>Something by the road that gives way to a car.</summary>
@@ -69,7 +80,9 @@ namespace PaidLeave.Sim
         /// <summary>One tick, after every body has moved. Not in a horde round: there it would be a cheat (see `Tumble.cs`).</summary>
         public static void Bodies(World world)
         {
-            if (!On || world.horde != null) return;
+            if (!On) return;
+            Things(world);
+            if (world.horde != null) return;
             List<OnFoot> up = null;
             void Flies(string id, Ragdoll rd)
             {
@@ -110,6 +123,111 @@ namespace PaidLeave.Sim
             Flies("suspect:0", world.driver.ragdoll);
             for (var i = 0; i < world.extras.Count; i++) Flies($"suspect:{i + 1}", world.extras[i].ragdoll);
         }
+
+        // ---- What gets knocked out of its place ----
+
+        /// <summary>This fast (m/s) a part of a limp body takes a chair along; and a table or something by the road.</summary>
+        internal const double CHAIR = 2.2;
+        internal const double TABLE = 3.2;
+
+        /// <summary>That near to it (m).</summary>
+        internal const double TOUCH = 0.12;
+
+        static readonly WeakMap<LevelGeometry, List<double>> loose = new WeakMap<LevelGeometry, List<double>>();
+
+        /// <summary>The numbers of all that can be knocked away, out of the level's boxes.</summary>
+        static List<double> LooseOnes(Level level, LevelGeometry g)
+        {
+            var all = loose.Get(g);
+            if (all != null) return all;
+            all = new List<double>();
+            for (var i = 0; i < g.colliders.Count; i++) if (Light(level, g.colliders[i])) all.Add(i);
+            loose.Set(g, all);
+            return all;
+        }
+
+        /// <summary>
+        /// A limp body that goes into a chair, a table or a bin sends it off. That it is gone is the rules' to say, and everybody in a
+        /// co-op call says the same; where it ends up is Unity's, and the first player's copy has the last word (`Ragdolls.Tell`).
+        /// </summary>
+        static void Things(World world)
+        {
+            var g = SharedInterior.LevelGeometry(world.level);
+            var all = LooseOnes(world.level, g);
+            if (all.Count == 0) return;
+            void Into(Ragdoll rd)
+            {
+                if (rd == null || rd.sleeping) return;
+                var hips = (int)RagdollBody.P.pelvis * 3;
+                foreach (var i in all)
+                {
+                    var b = g.colliders[(int)i];
+                    if (Math.Abs(b.center.x - rd.pos[hips]) > 2.2 || Math.Abs(b.center.z - rd.pos[hips + 2]) > 2.2 || world.knocked?.Contains(i) == true) continue;
+                    var least = b.tag == "furniture:chair" ? CHAIR : TABLE;
+                    for (var o = 0; o + 2 < rd.pos.Length; o += 3)
+                    {
+                        if (Math.Abs(rd.pos[o] - b.center.x) > b.half.x + TOUCH || Math.Abs(rd.pos[o + 2] - b.center.z) > b.half.z + TOUCH
+                            || Math.Abs(rd.pos[o + 1] - b.center.y) > b.half.y + TOUCH) continue;
+                        double vx = (rd.pos[o] - rd.prev[o]) / H, vy = (rd.pos[o + 1] - rd.prev[o + 1]) / H, vz = (rd.pos[o + 2] - rd.prev[o + 2]) / H;
+                        if (vx * vx + vy * vy + vz * vz < least * least) continue;
+                        // The hips say where he is going; a hand may be on its way back.
+                        Knock(world, i, b, new Vec3 { x = (rd.pos[hips] - rd.prev[hips]) / H, y = 0, z = (rd.pos[hips + 2] - rd.prev[hips + 2]) / H }, "body");
+                        break;
+                    }
+                }
+            }
+            foreach (var (_, b) in (world.bodies ?? new Table<Fallen>()).Entries()) Into(b.rd);
+            Into(world.driver.ragdoll);
+            foreach (var x in world.extras) Into(x.ragdoll);
+        }
+
+        static void Knock(World world, double i, Box b, Vec3 v, string by)
+        {
+            (world.knocked ??= new List<double>()).Add(i);
+            world.events.Add(
+                new SimEvent { t = world.t, type = "coneHit", kind = by, dir = v, pos = new Vec3 { x = b.center.x, y = b.center.y, z = b.center.z } }
+            );
+        }
+
+        sealed class Gone { public List<double> knocked; public LevelGeometry left; }
+        static readonly WeakMap<LevelGeometry, Gone> gone = new WeakMap<LevelGeometry, Gone>();
+
+        /// <summary>
+        /// The level's boxes without what was knocked away. The lists keep their length and order (see `Jump.SolidTops`):
+        /// what is gone is put down outside the level.
+        /// </summary>
+        public static LevelGeometry Left(World world, LevelGeometry g)
+        {
+            var now = world?.knocked;
+            if (!On || now == null || now.Count == 0) return g;
+            var had = gone.Get(g);
+            if (had != null && had.knocked.Count == now.Count)
+            {
+                var same = true;
+                for (var k = now.Count - 1; same && k >= 0; k--) same = had.knocked[k] == now[k];
+                if (same) return had.left;
+            }
+            double x = world.level.bounds.minX - 20, z = world.level.bounds.minZ - 20;
+            var left = new LevelGeometry(g) { solids = new List<IAabb>(g.solids), colliders = new List<Box>(g.colliders) };
+            foreach (var i in now)
+            {
+                if (!(i >= 0 && i < g.colliders.Count)) continue;
+                var b = g.colliders[(int)i];
+                left.colliders[(int)i] = new Box(b) { center = new Vec3 { x = x, y = b.center.y, z = z } };
+                for (var k = 0; k < g.solids.Count; k++)
+                {
+                    var s = g.solids[k];
+                    double w = (s.maxX - s.minX) / 2, d = (s.maxZ - s.minZ) / 2;
+                    if (Math.Abs(s.minX + w - b.center.x) < 0.01 && Math.Abs(s.minZ + d - b.center.z) < 0.01 && Math.Abs(w - b.half.x) < 0.05 && Math.Abs(d - b.half.z) < 0.05)
+                        left.solids[k] = new Aabb { minX = x - w, maxX = x + w, minZ = z - d, maxZ = z + d };
+                }
+            }
+            gone.Set(g, new Gone { knocked = new List<double>(now), left = left });
+            return left;
+        }
+
+        /// <summary>The level's own boxes as they stand now, for whoever does not ask for the stopped car's (`StopCar.GeometryNow`).</summary>
+        public static LevelGeometry Left(World world) => Left(world, SharedInterior.LevelGeometry(world.level));
 
         // ---- Things by the road ----
 
@@ -198,6 +316,16 @@ namespace PaidLeave.Sim
                     if (MessRules.Gap(car, new XZ { x = it.x, z = it.z }) > it.r) continue;
                     (world.toppled ??= new List<double>()).Add(i);
                     if (car.rail == null) car.speed *= 0.97;
+                    var g = SharedInterior.LevelGeometry(world.level);
+                    var box = LooseOnes(world.level, g).FindIndex(k => Math.Abs(g.colliders[(int)k].center.x - it.x) < 0.01 && Math.Abs(g.colliders[(int)k].center.z - it.z) < 0.01);
+                    if (box >= 0)
+                    {
+                        var k = LooseOnes(world.level, g)[box];
+                        // Somebody flew into it before the car came.
+                        if (world.knocked?.Contains(k) != true)
+                            Knock(world, k, g.colliders[(int)k], new Vec3 { x = V8.Sin(car.yaw) * car.speed, y = 0, z = V8.Cos(car.yaw) * car.speed }, "car");
+                        continue;
+                    }
                     world.events.Add(
                         new SimEvent { t = world.t, type = "coneHit", pos = new Vec3 { x = it.x, y = 0.5, z = it.z } }
                     );

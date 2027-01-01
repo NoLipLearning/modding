@@ -18,6 +18,7 @@ namespace PaidLeave.People
         public void Throw(int who, float[] now, float[] was, double dt) => limp.Throw(who, now, was, dt);
         public void Shape(int id, float[] line, double low, double high) => limp.Shape(id, line, low, high);
         public void Wake(double x, double z) => limp.Wake(x, z);
+        public void Kick(int id, int who, double x, double y, double z) => limp.Kick(id, who, x, y, z);
         public void Cars(float[] at) => limp.Cars(at);
         public void Gun(int who, float[] from, float[] to, double turn) => limp.Gun(who, from, to, turn);
         public void Hit(int who, double x, double y, double z, double dx, double dy, double dz) => limp.Hit(who, x, y, z, dx, dy, dz);

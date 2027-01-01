@@ -57,7 +57,7 @@ Copied as they are, though they look like faults (for Eric to decide on later):
   In the air a hand hangs down and trails behind the wrist, so its back leads. Only a wall or the floor can push it further. Look at any moment
   without Unity: `SHOTS=<folder> TIMES=2.3,2.5 dotnet run -c Release -- chaos chairs`, then `node shots.mjs <folder>`; `WAV=<folder>` writes the sound.
 
-- **Wilder falls and crashes, off until Eric has seen them** (`--chaos`, `Rules/Sim/Mayhem.cs`): flying bodies bowl over whoever they hit, a car throws more people clear and higher, and bins, mailboxes, flower pots, tables and chairs fly off instead of standing fast. In the rules what was knocked away still stands in the way of people on foot, and everybody in a co-op game would need the same switch: both to be settled if it goes in. Film: `--csharp --film=<folder> --call=chaos:skittles|sidewalk|chairs --seconds=9`, with and without `--chaos`. Check: `dotnet run -c Release -- chaos` in `tools/unity/playcs`.
+- **Wilder falls and crashes, off until Eric has seen them** (`--chaos`, `Rules/Sim/Mayhem.cs`): flying bodies bowl over whoever they hit, a car throws more people clear and higher, and bins, mailboxes, flower pots, tables and chairs fly off instead of standing fast. What is knocked away is the rules' to say (`World.knocked`), the same on every screen in a co-op game, and from then on it is in nobody's way; walkers kick it aside. Everybody in a co-op game needs the same switch. Film: `--csharp --film=<folder> --call=chaos:skittles|sidewalk|chairs --seconds=9`, with and without `--chaos`. Check: `dotnet run -c Release -- chaos` in `tools/unity/playcs`.
 
 ## Bug reports and their films
 
