@@ -121,7 +121,7 @@ namespace PaidLeave.Front
             coopHud.Style["top"] = top;
             coopHud.ClassList.Toggle("lost", lost);
             coopHud.Data["lag"] = lost ? "bad" : d.Room.Lag()["grade"].Say();
-            coopHud.TextContent = lost ? "Connection lost. Your seat is saved. Getting you back in." : CoopHudUi.Text(d.Room, d.Voice);
+            coopHud.TextContent = lost ? "Connection lost. Your seat is saved. Getting you back in. Esc: leave" : CoopHudUi.Text(d.Room, d.Voice);
         }
 
         /// The pause screen's team voices: a volume and mute per teammate, and what is wrong if anything.
@@ -143,6 +143,15 @@ namespace PaidLeave.Front
                 if (!now.Coop)
                 {
                     coopHud.Hidden = true;
+                    return;
+                }
+                // Out of the room with its call still on the screen: nothing moves it any more.
+                if (d.Room.Status == "idle")
+                {
+                    pauseUi.Hide();
+                    StopPlay();
+                    ToCoop();
+                    RoomSays("You left the room.");
                     return;
                 }
                 d.Voice.Update();

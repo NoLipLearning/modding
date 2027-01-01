@@ -75,7 +75,8 @@ namespace PaidLeave.Sim
         /// still a danger (armed, running, or hiding). An extra who just stands there doesn't hold the call open.
         /// </summary>
         public static bool CanClear(World w) =>
-            !w.mission.ended
+            w.opts.patrol != true
+            && !w.mission.ended
             && w.officer.alive
             && !SceneRules.SceneHasCall(w)
             && !ClosingRules.HurtUnsaid(w)
@@ -377,7 +378,7 @@ namespace PaidLeave.Sim
                 ClosingRules.LeaveIt(world);
                 MissionRules.EndMission(world, 2.4, "cleared");
             }
-            else if (input.clear && !world.mission.ended && world.officer.alive)
+            else if (input.clear && world.opts.patrol != true && !world.mission.ended && world.officer.alive)
                 world.mission.refused = new OfficerRefused { t = world.t, why = ClearRefusal(world) };
         }
 

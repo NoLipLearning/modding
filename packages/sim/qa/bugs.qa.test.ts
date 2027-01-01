@@ -1,5 +1,14 @@
 import { describe, expect, test } from 'vitest';
-import { addOfficer, createWorld, emptyInput, step } from '../src/index';
+import {
+  addOfficer,
+  createShift,
+  createWorld,
+  emptyInput,
+  endMission,
+  shiftWorld,
+  step,
+  stepShift,
+} from '../src/index';
 import { CATALOG } from '../test/content';
 import { canClear } from '../src/interactions';
 import { leadOfficer } from '../src/backup';
@@ -59,4 +68,17 @@ describe('Dec 22: an overdose nobody treats', () => {
     },
     60_000,
   );
+});
+
+describe('Jan 1: the picture stayed black between two calls', () => {
+  test('Code 4 on patrol ends nothing and refuses nothing', () => {
+    const shift = createShift(CATALOG.levels['neighborhood']!, { seed: 12, incidents: CATALOG.incidents });
+    const w = shift.patrol;
+    for (let i = 0; i < 30 * 25; i++)
+      stepShift(shift, [{ ...emptyInput(shiftWorld(shift)), clear: i % 30 === 0 && !shift.call }]);
+    expect(w.mission.ended).toBe(false);
+    expect(w.mission.refused).toBeUndefined();
+    endMission(w, 3, 'escaped');
+    expect(w.mission.ended).toBe(false);
+  });
 });

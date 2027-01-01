@@ -17,7 +17,7 @@ using Sim = PaidLeave.Sim;
 /// ALONE=buttons      every button, list and slider of every screen
 /// ALONE=modes        (or one of modes:keys, pause, rideBtn, spikeBtn, swarmBtn, shiftBtn, roam, horde) shifts of every kind, the horde to its end, pause, restart and quit, every key in a call, saves after a restart
 /// ALONE=pages        a picture of each menu page and of the horde's first wave, in the folder SHOTS names (Whole.cs)
-/// ALONE=room         co-op from the menus: this game hosts, a friend joins, drops out and comes back; a call with its review and video, a shift, the horde
+/// ALONE=room         co-op from the menus: this game hosts, a friend joins, drops out and comes back; a call with its review and video, a shift; leaving, a closed room and a cut line in the middle of a call
 /// ALONE=fixed        faults that were found and mended, each looked at once so that it stays away
 /// SEED=5             another run of the same
 static class Sweep
@@ -676,6 +676,74 @@ static class Sweep
         if (!Seen("#leaveBtn").Any()) { ToCoop(); Until(() => false, 0.5); }
         Press("leaveBtn");
         k.Want(Until(() => Seen("#lanHostBtn").Any(), 5), $"and the room is closed ({Says()})");
+
+        // A new room, for what follows.
+        Press("lanHostBtn");
+        k.Want(Until(() => ours.Coop.Code.Length == 4, 6), $"another room: {ours.Coop.Code} ({Says()})");
+        (room, host) = LanUi.ReadJoinCode(Doc.ById("lobbyCode").TextContent);
+        friend = new LanCheck.Player(app.Files, LanUi.Ws(new LanUi.Host("127.0.0.1", host.Port)), 1.3);
+        friend.Coop.Join(room, "Ben");
+        k.Want(Until(() => ours.Coop.Players.Count == 2, 6), "the friend comes in again");
+        // Somebody goes in the middle of a call. The friend: it goes on without him.
+        void Call()
+        {
+            if (!Seen("#coopStart").Any()) { ToCoop(); Until(() => false, 0.5); }
+            Press("coopStart");
+            k.Want(Until(() => Both() && Mode() == "play", 10), $"another call ({Mode()}, {ours.Coop.Status}, {friend.Coop.Status}) {Says()}");
+            Until(() => false, 1);
+        }
+        Call();
+        friend.Coop.Leave();
+        var t0 = app.Play.World.t;
+        Until(() => false, 2);
+        k.Want(Mode() == "play" && app.Play.World.t > t0 + 1, $"the friend leaves a call and it goes on ({Mode()}, {app.Play.World?.t - t0:0.0} s)");
+        // Us, by a button that is hidden then.
+        Doc.ById("leaveBtn").Click();
+        Until(() => false, 1);
+        k.Want(Mode() == "menu" && Says() == "You left the room.", $"we leave in the middle of a call ({Mode()}: {Says()})");
+        // The friend hosts, we are on his call, and he closes the room; then again, and his line is cut without a word.
+        string no = null;
+        foreach (var told in new[] { true, false })
+        {
+            using var his = new LanServer(app.Files, e => no = e.ToString());
+            LanUi.Host at = null;
+            his.HostLan((h, why) => (at, no) = (h, why));
+            k.Want(at != null, $"the friend hosts {no}");
+            if (at == null) return;
+            var local = new LanUi.Host("127.0.0.1", at.Port);
+            friend = new LanCheck.Player(app.Files, LanUi.Ws(local), 1.3);
+            friend.Also = his.Turn;
+            friend.Coop.Host("Ben", Json.Object(("incidentId", "traffic-stop")));
+            k.Want(Until(() => friend.Coop.Code.Length == 4, 5), "his room");
+            Server.Use(LanUi.Ws(local));
+            ours.Coop.Join(friend.Coop.Code, "Ann");
+            k.Want(Until(() => friend.Coop.Players.Count == 2, 5), "we are in it");
+            friend.Coop.Start(Json.Object(("incidentId", "traffic-stop"), ("seed", 12)));
+            k.Want(Until(() => Both() && Mode() == "play", 10), $"on his call ({Mode()})");
+            Until(() => false, 1);
+            if (told)
+            {
+                his.StopLan();
+                k.Want(Until(() => Mode() == "menu", 5), $"he closes the room: we are in the menu ({Mode()}: {Says()})");
+                k.Want(Says().StartsWith("The room is gone"), $"and know why: {Says()}");
+            }
+            else
+            {
+                friend.Coop.Leave();
+                t0 = app.Play.World.t;
+                Until(() => false, 2);
+                k.Want(Mode() == "play" && app.Play.World.t > t0 + 1 && ours.Coop.IsHost, $"only he leaves: it goes on and we are the host ({Mode()}, {app.Play.World?.t - t0:0.0} s, {ours.Coop.IsHost})");
+                friend.Also = null;
+                ours.Cut();
+                Until(() => false, 2);
+                var hud = Doc.ById("coopHud");
+                k.Want(!hud.Hidden && hud.TextContent.StartsWith("Connection lost"), $"the line is cut: {hud.TextContent}");
+                PageWindow.Key("Escape", true); Until(() => false, 0.5);
+                Press("pauseQuit"); Press("pauseYes");
+                k.Want(Until(() => Mode() == "menu", 5) && ours.Coop.Status == CoopStatus.Idle, $"and Esc gets us out ({Mode()}, {ours.Coop.Status})");
+            }
+            Server.Use(null);
+        }
     }
 
     public static void Done(Kit k)

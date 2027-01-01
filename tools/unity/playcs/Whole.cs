@@ -325,6 +325,62 @@ static partial class Program
             Want(faults == 0, $"{faults} faults in all");
             return faults;
         }
+        // ALONE=shift: a whole shift by the chaos bot, quickly (SEED=12, LENGTH=720 s): how long the picture is black, and what stays in memory.
+        if (Environment.GetEnvironmentVariable("ALONE") == "shift")
+        {
+            double Of(string name, double or) => double.TryParse(Environment.GetEnvironmentVariable(name), out var v) ? v : or;
+            app.Desk.StartShift(Json.Object(("seed", Of("SEED", 12)), ("driverMode", "random"), ("twists", "random"), ("ragdoll", "floppy"), ("length", Of("LENGTH", 720)), ("early", true)));
+            app.Desk.Mode = "play";
+            app.Play.Input.Resume();
+            var chaos = Sim.Chaos.ChaosBot(Of("SEED", 12));
+            app.Play.Autopilot = (shift, w) =>
+            {
+                var to = shift != null && shift.call == null ? shift.calls.Find(c => c.state == "enRoute") : null;
+                if (to == null) return chaos(w, 0);
+                (w.officer.seated, w.officer.pos) = (null, new Sim.Vec3(to.at));
+                return Sim.WorldRules.EmptyInput(w);
+            };
+            var (dark, longest, next, before, seen) = (0.0, 0.0, 0.0, GC.GetTotalAllocatedBytes(), "");
+            for (var i = 0; i < Of("LENGTH", 720) * 60 && app.Desk.Mode == "play"; i++)
+            {
+                var s = app.Play.Shift;
+                var (w, now) = (app.Play.World, s.t);
+                var said = $"{w.incident.id}, ended {w.mission.ended} {w.mission.endReason}";
+                var m = w.mission;
+                var u = PaidLeave.Replay.CamOff.Clock(m.ended, m.endReason, m.endAt, w.t);
+                if (u >= 0 && PaidLeave.Replay.CamOff.Look(u).black || Sim.SceneRules.SceneDark(w)) (dark, seen) = (dark + 1 / 30.0, said);
+                else
+                {
+                    if (dark > 0) Console.WriteLine($"     black for {dark:0.0} s until {now:0} s: {seen}");
+                    (longest, dark) = (Math.Max(longest, dark), 0);
+                }
+                if (now >= next)
+                {
+                    var all = GC.GetTotalAllocatedBytes() - before;
+                    Console.WriteLine($"     {now:0} s: {GC.GetTotalMemory(true) / 1048576.0:0} MB kept, {all / 1048576.0:0} MB made and mostly let go of so far; patrol {s.patrol.frames.Count} pictures kept, this call {(s.call ?? s.patrol).frames.Count}; calls {string.Join(" ", s.calls.Select(c => c.state))}");
+                    next += 120;
+                }
+                app.Play.Advance(1 / 30.0);
+                if (i % 15 == 0) Turn(1 / 1000.0);
+            }
+            // What of it is footage: the rules' own, and the copy the video reads.
+            long Live() => GC.GetTotalMemory(true);
+            var had = Live();
+            var reels = (System.Collections.IList)app.Video.Videos.GetType().GetField("kept", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(app.Video.Videos);
+            var (frames, count) = (0, reels.Count);
+            foreach (var k in reels)
+            {
+                frames += ((Sim.Recording)k.GetType().GetField("Of").GetValue(k)).frames.Count;
+                foreach (var n in new[] { "Work", "Read" }) k.GetType().GetField(n).SetValue(k, null);
+            }
+            var bare = Live();
+            reels.Clear();
+            foreach (var c in app.Play.Shift?.calls ?? new List<Sim.ShiftCall>()) c.recording = null;
+            Console.WriteLine($"     at the end {had / 1048576} MB; {count} films of {frames} pictures: the video's copies {(had - bare) / 1048576} MB, the rules' own {(bare - Live()) / 1048576} MB");
+            Want(longest < 1.5, $"the picture was never black for longer than {longest:0.0} s");
+            Want(faults == 0, $"{faults} faults in all");
+            return faults;
+        }
         // ALONE=stops: a shift to its end, and every picture that holds the game up. ALONE=loading: only how calls and shifts begin behind their card.
         if (Environment.GetEnvironmentVariable("ALONE") is "stops" or "loading")
         {

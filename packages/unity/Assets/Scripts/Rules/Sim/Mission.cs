@@ -32,6 +32,8 @@ namespace PaidLeave.Sim
             if (world.mission.ended) return;
             // The horde arena ends only when the officer goes down.
             if (world.opts.horde == true && reason != "hordeOver") return;
+            // Between calls there is no call to end: the camera went off and the picture stayed black until the next one.
+            if (world.opts.patrol == true && HasCamOff(reason)) return;
             world.mission.ended = true;
             world.mission.endAt = world.t + (HasCamOff(reason) ? Math.Max(delay, CAM_OFF_SECONDS) : delay);
             world.mission.endReason = reason;

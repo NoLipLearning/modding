@@ -18,6 +18,7 @@
 - `Sim/Commands.cs`: a ticket without a reason (`Filled`).
 - `Sim/Horde.cs`: the bar fight's radio call isn't given.
 - `Sim/Modifiers.cs`: takes a list of words too (a co-op shift hosted with mutators on crashed).
+- `Sim/Interactions.cs`, `Sim/Mission.cs`: no Code 4 and no camera switched off between two calls (the same in TypeScript).
 
 Add a line here with every other change.
 
