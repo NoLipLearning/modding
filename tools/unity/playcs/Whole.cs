@@ -87,6 +87,7 @@ static partial class Program
 
         var clock = 0.0;
         double worst = 0, sum = 0;
+        var loud = 0f;
         var n2 = 0;
         void Turn(double seconds, Func<bool> until = null)
         {
@@ -99,15 +100,26 @@ static partial class Program
                 PageWindow.Paint(clock / 1000, new Sheet { Width = 1280, Height = 720 });
                 var ms = t.Elapsed.TotalMilliseconds;
                 (sum, n2, worst) = (sum + ms, n2 + 1, Math.Max(worst, ms));
-                card.Mixer.Fill(new float[3200], 2);
+                var heard = new float[3200];
+                card.Mixer.Fill(heard, 2);
+                foreach (var v in heard) loud = Math.Max(loud, Math.Abs(v));
             }
         }
-        void Told(string what) { Console.WriteLine($"     {what}: {drawn} pictures of the street, {display} of the display, {sum / Math.Max(1, n2):0.0} ms each, worst {worst:0}"); (drawn, display, sum, n2, worst) = (0, 0, 0, 0, 0); }
+        void Told(string what) { Console.WriteLine($"     {what}: {drawn} pictures of the street, {display} of the display, {sum / Math.Max(1, n2):0.0} ms each, worst {worst:0}, loudest {loud:0.00}"); Want(loud > 0.01 || what == "the title screen", "it is heard"); (drawn, display, sum, n2, worst, loud) = (0, 0, 0, 0, 0, 0); }
         bool Shows(string id) => Doc.ById(id) is { } e && e.GetBoundingClientRect().W > 0;
 
         Turn(3);
         Want(app.Desk.Mode == "menu" && Shows("menu"), "the title screen is there");
         Told("the title screen");
+        // ALONE=1: as a film in Unity starts it, past the start button.
+        if (Environment.GetEnvironmentVariable("ALONE") != null)
+        {
+            app.Alone("traffic-stop", 12);
+            Turn(15);
+            Told("a call by itself");
+            Want(faults == 0, $"{faults} faults in all");
+            return faults;
+        }
         Doc.ById("startBtn").Click();
         Want(app.Desk.Mode == "play" && app.Play.World != null, $"the start button starts {app.Play.World?.incident.id}");
         var bot = Sim.Chaos.ChaosBot(7);

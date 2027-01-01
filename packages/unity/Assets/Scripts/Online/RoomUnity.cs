@@ -48,7 +48,7 @@ namespace PaidLeave.Online
             scene = new SceneRoom(Room, () => play.Showing != null);
         }
 
-        public void Connect(SprungCars cars, People.Ragdolls falls) => scene.Connect(cars, falls);
+        public void Connect(CarPaint.SprungCars cars, People.Ragdolls falls) => scene.Connect(cars, falls);
         public People.CoopRoom Falls() => scene.Falls();
         public void Key(string code, bool down, bool repeat)
         {

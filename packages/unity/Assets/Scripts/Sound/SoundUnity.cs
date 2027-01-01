@@ -45,6 +45,7 @@ namespace PaidLeave
             var some = new float[(int)picture * 2];
             picture -= (int)picture;
             card.Mixer.Fill(some, 2);
+            foreach (var x in some) if (x > loudest) loudest = x;
             return some;
         }
         volatile bool filming;

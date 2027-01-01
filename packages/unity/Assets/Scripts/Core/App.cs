@@ -282,8 +282,12 @@ namespace PaidLeave.Core
         public void Alone(string call, double seed)
         {
             Doc.ById("menu").Hidden = true;
+            // Nobody presses the start button, and that is what wakes the sound.
+            Sounds.MarkCall();
+            Sounds.Wake();
             Desk.Start(Json.Object(("mission", call), ("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll)));
             Desk.Mode = "play";
+            Sounds.Scene("world");
             var todo = new Queue<(double at, Action<Sim.PlayerInput> what)>(new (double, Action<Sim.PlayerInput>)[]
             {
                 (2, i => i.command = "hands"), (4, i => i.ask = "why"), (6, i => i.command = "license"), (8.5, i => i.command = "out"),
