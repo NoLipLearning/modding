@@ -859,7 +859,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `hillFeet.ts` | A6 | partly done | `People/Poses/HillFeet.cs`, whole, not switched on |
 | `hillPlace.ts` | A7 | partly done | Town/HillPlace.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `hitStars.ts` | A2 | partly done | HitHost.cs, connected. Mesh remains. Needs Unity check |
-| `holds.ts` | A6 | partly done | `People/Poses/Holds.cs`, whole, not switched on |
+| `holds.ts` | A6 | written | `People/Poses/Holds.cs`, `HoldsLink` in `Core/PlayLinks.cs`; on with `--csharp` |
 | `homeKit.ts` | A7 | partly done | Town/HomeKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `houseKit.ts` | A7 | partly done | Town/HouseKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `humanDetail.ts` | A6 | not started |  |
@@ -1090,7 +1090,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `faces.ts` | A9 | partly done | Hud.hlsl handles replay blur |
 | `flecks.ts` | A2 | Claude Code owns it | Flecks host |
 | `game.ts` | A11 | partly done | Game.cs still invokes TS |
-| `grip.ts` | A6 | partly done | Grip.cs |
+| `grip.ts` | A6 | written | Grip.cs, `People/Poses/Cuffing.cs`; on with `--csharp` |
 | `hud.ts` | A8 | partly done | HudUnity.cs |
 | `limp.ts` | A6 | Claude Code owns it | Runovers |
 | `line.ts` | A10 | partly done | Online/Lines.cs. Same answers as the old code; needs Unity check |
@@ -1111,7 +1111,8 @@ Join each directory heading and filename for the repository path. A blank note m
 | `stage.ts` | A11 | partly done | Stage.cs |
 | `store.ts` | A8 | partly done | StoreUnity.cs. Preserve co-op recovery across restarts |
 | `sums.ts` | B1 | partly done | V8.cs |
-| `tug.ts` | A6 | Claude Code owns it | Grab. Tug.cs exists |
+| `tug.ts` | A6 | written | Tug.cs, `People/Poses/Pull.cs`; on with `--csharp` |
+| `haul.ts` | A6 | written | Haul.cs, `People/Poses/Hauling.cs`; on with `--csharp`, off with `--old-pull` |
 | `video.ts` | A9 | partly done | VideoUnity.cs |
 | `videoBar.ts` | A9 | not started |  |
 | `voice.ts` | A10 | partly done | Online/Links.cs. Same answers as the old code; needs Unity check |

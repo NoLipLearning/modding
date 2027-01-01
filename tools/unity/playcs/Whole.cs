@@ -76,15 +76,20 @@ static partial class Program
         answers["coop.Me"] = _ => -1;
         answers["reports.Build"] = _ => "check 2027";
         answers["reports.System"] = _ => "a check";
+        // A call of the player's own, and a file that is none.
+        Directory.CreateDirectory(made + "/calls");
+        File.WriteAllText(made + "/calls/mine.json", File.ReadAllText(content + "/incidents/traffic-stop.json").Replace("\"id\": \"traffic-stop\"", "\"id\": \"my-stop\""));
+        File.WriteAllText(made + "/calls/broken.json", "{ no");
         var watch = Stopwatch.StartNew();
         var app = new App(new AppParts
         {
-            Content = content, Effects = effects, Screen = Make<IAppScreen>("screen"), Sound = card, Store = store, Tapes = new Tapes(card.Mixer, made + "/films"),
+            Content = content, Calls = made + "/calls", OpenCalls = () => { }, Effects = effects, Screen = Make<IAppScreen>("screen"), Sound = card, Store = store, Tapes = new Tapes(card.Mixer, made + "/films"),
             VideoTapes = Make<PaidLeave.Replay.ITapes>("tapes"), Display = (o, w, fresh) => display++, Keep = (p, n) => true,
             Model = f => File.Exists(site + "/models/" + f) ? File.ReadAllBytes(site + "/models/" + f) : Directory.GetFiles(site + "/models", Path.GetFileName(f), SearchOption.AllDirectories).Select(File.ReadAllBytes).FirstOrDefault(),
             Talk = new Talker(), Room = _ => Make<IAppRoom>("room"), Reports = _ => Make<IReports>("reports"), Quit = () => { }, Wrong = Wrong,
         });
         Want(true, $"everything is made, in {watch.Elapsed.TotalSeconds:0.0} s");
+        Want(app.Files.Contents.Community?.Count == 2, $"the calls folder: {string.Join(", ", app.Files.Contents.Community?.Select(c => c.ToString().Length > 160 ? c.ToString()[..160] : c.ToString()) ?? Array.Empty<string>())}");
 
         // How often the officer's own hands had hold of somebody, and any of them that is nowhere.
         int cuffing = 0, hauling = 0;
@@ -126,6 +131,16 @@ static partial class Program
         Turn(3);
         Want(app.Desk.Mode == "menu" && Shows("menu"), "the title screen is there");
         Told("the title screen");
+        // ALONE=horde: only that.
+        if (Environment.GetEnvironmentVariable("ALONE") == "horde")
+        {
+            app.Alone("horde", 12);
+            Turn(20);
+            Want(app.Play.World.horde != null, $"the horde is there, {app.Play.World.events.Count(e => e.type == "shot")} shots");
+            Told("the horde");
+            Want(faults == 0, $"{faults} faults in all");
+            return faults;
+        }
         // ALONE=traffic-stop: as a film in Unity starts it, past the start button.
         if (Environment.GetEnvironmentVariable("ALONE") != null)
         {
@@ -145,7 +160,12 @@ static partial class Program
                 app.Desk.Start(Json.Object(("mission", call), ("seed", 12), ("driverMode", "random"), ("twists", "random"), ("ragdoll", "floppy")));
                 app.Desk.Mode = "play";
                 // Somebody beside him, or the fight is not pulled apart but broken up.
-                if (call == "bar-fight") app.Play.World.officers.Add(new Sim.Officer(app.Play.World.officer));
+                if (call == "bar-fight")
+                {
+                    var w = app.Play.World;
+                    w.officers.Add(new Sim.Officer(w.officer));
+                    w.officer.pos = new Sim.Vec3 { x = w.driver.pos.x + 1.7, y = w.driver.pos.y, z = w.driver.pos.z + 0.4 };
+                }
                 var most = 0.0;
                 app.Play.TestInput = i =>
                 {
@@ -155,6 +175,8 @@ static partial class Program
                     most = Math.Max(most, w.officer.cuffProg);
                     (i.yaw, i.pitch) = (Math.Atan2(dx, dz), -0.4);
                     i.move = new Sim.XZ { x = 0, z = far > 1.1 ? 1 : 0 };
+                    // Once he has him, at arm's length: tables and people are in the way of one who only walks straight.
+                    if (call == "bar-fight" && w.pull?.held?["driver"] != null) w.officer.pos = new Sim.Vec3 { x = him.pos.x + 1.05, y = him.pos.y, z = him.pos.z };
                     if (call == "bar-fight") i.interact = w.tick % 20 == 0 && Sim.DriverPull.PullHere(w) != null;
                     else
                     {

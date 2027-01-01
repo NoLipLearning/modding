@@ -51,6 +51,9 @@ namespace PaidLeave.Core
         /// The folder with the levels, calls and lines (build/content.mjs).
         public string Content;
         public bool Demo;
+        /// The player's own calls, and how that folder is opened for them; null: there is none.
+        public string Calls;
+        public Action OpenCalls;
         /// Smoke, water and chips, and who draws them: `Effects.Drawn` is his to call, after the picture.
         public EffectsLent Effects;
         public IAppScreen Screen;
@@ -115,7 +118,7 @@ namespace PaidLeave.Core
             deps = new PlayDeps { settings = settings };
             BodyShapes.Low = Graphics.Sculpt == "low";
 
-            Files = new GameFiles(parts.Content, null, parts.Demo);
+            Files = new GameFiles(parts.Content, parts.Calls, parts.Demo);
 
             // The hooks by which the town, the cars, the people and the effects find each other. All of them before the first level.
             StreetModels.file = parts.Model;
@@ -174,7 +177,7 @@ namespace PaidLeave.Core
                 Calls = Desk, Sounds = Sounds, Room = Room.Room, Voice = Room.Voice, Videos = Video.Videos, Reports = reports,
                 Films = films,
                 Contents = Files.Contents, Mic = new MicInput(Talk.Sound), MicTest = MicTest.Hooks(Talk.Sound, Talk.Voices),
-                DrawLivery = CarPicture.Draw, FreeMouse = Play.Input.Loose, Quit = parts.Quit,
+                DrawLivery = CarPicture.Draw, FreeMouse = Play.Input.Loose, OpenCallsFolder = parts.OpenCalls, Quit = parts.Quit,
             });
             deps.settings = Menus.Settings;
             SettingsChanged();
@@ -289,9 +292,24 @@ namespace PaidLeave.Core
             // Nobody presses the start button, and that is what wakes the sound.
             Sounds.MarkCall();
             Sounds.Wake();
-            Desk.Start(Json.Object(("mission", call), ("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll)));
+            // The horde is not a call of its own, but something that happens in the bar.
+            var horde = call == "horde";
+            var what = Json.Object(("mission", horde ? "bar-fight" : call), ("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll));
+            if (horde) (what["horde"], what["driverMode"]) = (true, "comply");
+            Desk.Start(what);
             Desk.Mode = "play";
             Sounds.Scene("world");
+            if (horde)
+            {
+                // Against a crowd, somebody who runs about and shoots.
+                var bot = Sim.Chaos.ChaosBot(seed);
+                Play.TestInput = i =>
+                {
+                    var b = bot(Play.World, 0);
+                    (i.yaw, i.pitch, i.move, i.sprint, i.aim, i.fire, i.reload, i.weapon) = (b.yaw, b.pitch, b.move, b.sprint, b.aim, b.fire, b.reload, b.weapon);
+                };
+                return;
+            }
             var todo = new Queue<(double after, Action<Sim.PlayerInput> what)>(new (double, Action<Sim.PlayerInput>)[]
             {
                 (0.5, i => i.command = "hands"), (3, i => i.ask = "why"), (6, i => i.command = "license"), (10, i => i.command = "out"),
