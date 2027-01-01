@@ -92,5 +92,9 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **Limp hands** (Eric, Jan 1) fold at the wrist only towards the palm or the back of the hand; the forearm turns first. In the old game a hand
   on the floor or against a wall could fold up to 90 degrees sideways over the thumb. In the air they hang, and the fingers stay loose instead of
   opening and shutting with the elbow. Check: `dotnet run -c Release -- wrists` in `tools/unity/playcs`.
+- **Everybody's hands** (Eric, Jan 1) turn and bend for what they do (`People/Poses/Palms.cs`): palms to the front with the hands up or to stop
+  somebody, up in a shrug, down on a lap. In the old game a hand was always in line with its forearm, thumb up. Runners and people throwing a
+  punch make fists, and hands no longer jump when they let go of a steering wheel. The arms are where they were. Check: `dotnet run -c Release -- hands`
+  in `tools/unity/playcs`; `tools/unity/people/compare.sh` tells hands apart from the rest.
 - **Chairs, toilets and benches** have a seat and a back for whoever falls on them. They were one block as high as the back, so people thrown onto
   a row of chairs lay a metre up, on nothing. Unity's physics now has sofas in their real shape too (`SoftSeat` in `Rules/Sim/LimpCars.cs`).
