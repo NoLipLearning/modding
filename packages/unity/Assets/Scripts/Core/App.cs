@@ -86,6 +86,8 @@ namespace PaidLeave.Core
         public string Gpu;
         public Action Quit;
         public Action<Exception> Wrong = e => throw e;
+        /// For the log.
+        public Action<string> Say;
     }
 
     /// The whole game without the script engine: makes every part once and runs the pictures (`createApp` of client/src/app.ts). The calls are
@@ -244,7 +246,8 @@ namespace PaidLeave.Core
             try
             {
                 Video.Page.Begin();
-                if (deps.settings.Quality == "auto" && (Desk.Mode == "play" || Desk.Mode == "video") && governor.Frame(dt * 1000) != null) Use(Graphics);
+                // Behind the loading card the pictures are slow on purpose: no reason to draw it all rougher.
+                if (!loading && deps.settings.Quality == "auto" && (Desk.Mode == "play" || Desk.Mode == "video") && governor.Frame(dt * 1000) != null) Use(Graphics);
                 Desk.Frame(dt, now);
                 // Left before it was there.
                 if (loading && Desk.Mode != "play") Loaded();
@@ -274,21 +277,28 @@ namespace PaidLeave.Core
         // ---- Before a call or shift is there ----
 
         bool loading, drawing;
-        double loadedFor;
+        /// Real time since it began, and since the place was built.
+        readonly System.Diagnostics.Stopwatch since = new System.Diagnostics.Stopwatch(), built = new System.Diagnostics.Stopwatch();
+        double handed;
+        int waits;
         readonly LoadingCard card = new LoadingCard();
         /// How much of a picture's time (ms) new things may take meanwhile, and how long (s) it may last once the place is built.
-        const double LoadShare = 14, LoadMost = 6;
+        const double LoadShare = 45, LoadMost = 2.5;
         /// Once a picture before the play has its turn. True: it has to wait. First the place is built beside the game, then it is handed to
         /// whoever draws in small shares, and then the play begins behind the card, until everybody in the street has a body.
         bool Loads(double dt)
         {
             if (!loading) return false;
+            if (!since.IsRunning) since.Restart();
+            waits++;
             if (!Views.Built(parts.Wrong))
             {
-                (drawing, loadedFor) = (false, 0);
+                drawing = false;
+                built.Reset();
                 return true;
             }
-            loadedFor += dt;
+            built.Start();
+            var late = built.Elapsed.TotalSeconds > LoadMost;
             parts.Screen.Share = LoadShare;
             if (!drawing)
             {
@@ -298,11 +308,14 @@ namespace PaidLeave.Core
                 Views.level.Update(clock / 1000);
                 Views.BeforeDraw(cam);
                 parts.Screen.Render(Views.scene, cam, new PostParams(), dt);
-                drawing = parts.Screen.Settled || loadedFor > LoadMost;
+                drawing = parts.Screen.Settled || late;
+                handed = built.Elapsed.TotalSeconds;
                 return true;
             }
-            if (Views.Gently && Views.Everybody && parts.Screen.Settled || loadedFor > LoadMost)
+            if (Views.Gently && Views.Everybody && parts.Screen.Settled || late)
             {
+                var (all, after) = (since.Elapsed.TotalSeconds, built.Elapsed.TotalSeconds);
+                parts.Say?.Invoke($"LOADED in {all:0.0} s and {waits} pictures: built {all - after:0.0}, handed over {handed:0.0}, people {after - handed:0.0}{(late ? ", not waited for the rest" + (parts.Screen.Settled ? "" : " of the street") + (Views.Everybody ? "" : " of the people") : "")}");
                 Loaded();
                 return false;
             }
@@ -312,7 +325,9 @@ namespace PaidLeave.Core
         void Loaded()
         {
             Views.Finish();
-            (loading, drawing, loadedFor, Views.Gently, parts.Screen.Share) = (false, false, 0, false, 0);
+            (loading, drawing, waits, Views.Gently, parts.Screen.Share) = (false, false, 0, false, 0);
+            since.Reset();
+            built.Reset();
             card.Again();
             Play.DisplayAgain();
         }

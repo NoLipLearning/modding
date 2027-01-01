@@ -1060,6 +1060,7 @@ namespace PaidLeave.Core
             PlaceAnimals(f);
             PlaceGurney(f.ems);
             Everybody = true;
+            bodies.Restart();
             PlaceWalkers(f);
             PlaceMotorists(f);
             // What the medics have put on people: once everybody is where they are going to be.
@@ -1260,14 +1261,16 @@ namespace PaidLeave.Core
             else if (met < town.Count) people.SculptAhead(new[] { town[met++] });
         }
 
-        /// Behind the loading card: only a few new bodies in one picture. `Everybody`: nobody had to wait in the last one.
+        /// Behind the loading card: only as many new bodies in one picture as go in this time (ms). `Everybody`: nobody had to wait in the last one.
+        const double BodyTime = 40;
+        readonly System.Diagnostics.Stopwatch bodies = new System.Diagnostics.Stopwatch();
         public bool Gently;
         public bool Everybody { get; private set; }
-        int Few(int all, int have)
+        bool Enough()
         {
-            if (!Gently || all <= have + 1) return all;
+            if (!Gently || bodies.Elapsed.TotalMilliseconds < BodyTime) return false;
             Everybody = false;
-            return have + 1;
+            return true;
         }
 
         static object WhoIs(FrameWalkers w) => w.who ?? (object)w.job;
@@ -1288,8 +1291,7 @@ namespace PaidLeave.Core
             }
             var gap = Math.Min(0.1, Math.Max(0, f.t - walkedAt));
             walkedAt = f.t;
-            n = Few(n, walkers.Count);
-            while (walkers.Count < n)
+            while (walkers.Count < n && !Enough())
             {
                 // Passers-by are dressed by hand, the same for everyone who sees them.
                 var w = f.walkers[walkers.Count];
@@ -1300,6 +1302,7 @@ namespace PaidLeave.Core
                 walks.Add(new WalkerPosing());
                 walkerWas.Add(WhoIs(w));
             }
+            n = walkers.Count;
             for (var i = 0; i < n; i++)
             {
                 var w = f.walkers[i];
@@ -1343,14 +1346,13 @@ namespace PaidLeave.Core
                 motorists[motorists.Count - 1].Dispose();
                 motorists.RemoveAt(motorists.Count - 1);
             }
-            var n1 = Few(driven.Count, motorists.Count);
-            while (motorists.Count < n1)
+            while (motorists.Count < driven.Count && !Enough())
             {
                 var h = people.Make(MotoristLook(motorists.Count), scene);
                 EmptyHands(h);
                 motorists.Add(h);
             }
-            for (var i = 0; i < n1; i++)
+            for (var i = 0; i < motorists.Count; i++)
             {
                 var c = driven[i];
                 CrewPosing.Motorist(motorists[i], c, (c.hirail == true ? PaintedCars.RAIL_TOP : 0) + Terrain.CarSits(c.pos, c.yaw).y, f.t);

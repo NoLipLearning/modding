@@ -97,7 +97,7 @@ namespace PaidLeave.Core
                 Aside = !alone, Content = Path.Combine(Rules.Files, "content"), Calls = calls, OpenCalls = calls == null ? (Action)null : () => Application.OpenURL(new Uri(calls).AbsoluteUri), Effects = effects.Effects, Screen = screen, Sound = sound.Card, Store = store,
                 Tapes = tapes, VideoTapes = new TapesUnity(tapes), Limp = limp, Haul = !args.Contains("--old-pull"), Display = under.Take, Keep = (path, name) => page.Page.Keep(name, path),
                 Model = name => Path.Combine(Rules.Files, "models", Path.GetFileName(name)) is var p && File.Exists(p) ? File.ReadAllBytes(p) : null,
-                Aspect = () => (double)Game.Size.x / Game.Size.y, Gpu = SystemInfo.graphicsDeviceName, Quit = Application.Quit, Wrong = Debug.LogException,
+                Aspect = () => (double)Game.Size.x / Game.Size.y, Gpu = SystemInfo.graphicsDeviceName, Quit = Application.Quit, Wrong = Debug.LogException, Say = Debug.Log,
                 Talk = talk,
                 Room = a => room = new RoomUnity(() => a.Menus, a.Desk, WorldOf(a), a.Files.Book, store, a.Files.Number, a.Sounds.Engine, sound.Mixer, a.Talk.Sound, eye.transform, alone),
                 Reports = footage => (reports = new ReportsUnity(alone, store, footage)).Door,
