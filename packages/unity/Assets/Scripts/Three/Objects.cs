@@ -7,7 +7,7 @@ namespace PaidLeave.Three
     public class Object3D
     {
         static int made;
-        public readonly int id = ++made;
+        public readonly int id = System.Threading.Interlocked.Increment(ref made);
         public string name = "";
         public Object3D parent;
         public readonly List<Object3D> children = new List<Object3D>();

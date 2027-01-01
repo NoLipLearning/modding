@@ -18,7 +18,7 @@ static class Shots
         for (var i = 0; i < 3; i++) a[i] = new Vector3();
         void Shape(Mesh m, Matrix4 world, Color tint)
         {
-            var g = m.geometry;
+            var g = m.geometry?.instead ?? m.geometry;
             var p = g?.GetAttribute("position");
             if (p == null) return;
             var c = g.GetAttribute("color");

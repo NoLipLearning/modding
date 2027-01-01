@@ -34,9 +34,8 @@ static class Hands
 
     public static object Inside(object of, string name, bool open = false) => of.GetType().GetField(name, BindingFlags.Instance | (open ? BindingFlags.Public : BindingFlags.NonPublic)).GetValue(of);
 
-    /// More wrong hands than this and the check fails. (Hands cuffed under somebody lying on his back are pressed some 4 cm into it: 550 of them. Before
-    /// `Palms` it was 2143.)
-    public const int ALLOWED = 750;
+    /// More wrong hands than this and the check fails. (Before `Palms` it was 2143.)
+    public const int ALLOWED = 250;
     /// And this many in other people, in 40 s of a full bar. (Before `OffWalls.OthersBy` it was 392.)
     public const int CLOSE = 70;
 
@@ -91,6 +90,13 @@ static class Hands
                 to.UpdateWorldMatrix(true, false);
                 deep = Math.Max(deep, -p.Body.Depth(j, to.WorldToLocal(at.Clone())) * Rig.Scale);
             }
+        }
+        // Lying on his back on his own cuffed hands: nobody sees them there, and his weight is on them. 5 cm more may be pressed into him.
+        if (doing == "lying" && deep > 0)
+        {
+            var hand = new Vector3(0, -0.17 * Rig.HandSize, 0.01).ApplyMatrix4(arm.hand.matrixWorld);
+            var up = new Vector3(0, 0, 1).TransformDirection(p.Bones.spine.matrixWorld).y;
+            if (up > 0.7 && hand.y - Hills.Y(hand.x, hand.z) < 0.12 && p.Bones.hips.WorldToLocal(hand).z < 0) deep = Math.Max(0, deep - 0.05);
         }
         // Hands up: the palms are for whoever he faces to see.
         var away = 0.0;

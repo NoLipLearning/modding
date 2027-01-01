@@ -422,7 +422,7 @@ namespace PaidLeave.People
                 var up = shoulderAt.SetFromMatrixPosition(R.sh.matrixWorld).y - hips.GetWorldPosition(hipsAt).y;
                 if (up > 0.15)
                 {
-                    BagClear.ClearBag(R, hung, bones, body.Depth, nearby.Count > 0 ? bagWall : null, bag, t, raised);
+                    BagClear.ClearBag(R, hung, bones, body, nearby.Count > 0 ? bagWall : null, bag, t, raised);
                     return true;
                 }
             }
@@ -445,6 +445,7 @@ namespace PaidLeave.People
         double limpness = 1, floppedAt = -9;
         readonly OffFloor.Hang[] hang = { new OffFloor.Hang(), new OffFloor.Hang() };
 
+        readonly OffSelf offSelf = new OffSelf();
         /// The last thing that is done to a pose or a fall: the hands (and limp feet) lie on the ground, not in it.
         void OffTheFloor(bool limp)
         {
@@ -548,6 +549,7 @@ namespace PaidLeave.People
             Settle(t);
             noPop.Follow(t);
             if (body.HardHead) OffFloor.LollOver(neck);
+            offSelf.Clear(bones, body, t);
             OffTheFloor(true);
         }
 
@@ -567,10 +569,11 @@ namespace PaidLeave.People
 
         /// How far they are let down into the seat, and when that was last looked at.
         double sunk, sunkAt;
+        public double Sunk => sunk;
         static readonly Matrix4 inSeat = new Matrix4();
 
         /// After the pose: under the car's roof and out of the seat behind them.
-        public void FitRoof(double t, bool inCar)
+        public void FitRoof(double t, bool inCar, SeatRoom.Seat? seat = null, double ahead = 0)
         {
             var dt = t - sunkAt;
             sunkAt = t;

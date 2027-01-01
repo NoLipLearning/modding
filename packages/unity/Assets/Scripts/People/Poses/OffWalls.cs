@@ -155,7 +155,7 @@ namespace PaidLeave.People
             var at = new Vector3();
             for (var i = 0; i < Parts.Length; i++)
             {
-                var (_, name, from, to, wide, deep) = Parts[i];
+                var (on, _, from, to, wide, deep) = Parts[i];
                 // How far it is to the skin to each side, at the thickest spot.
                 double Far(double dx, double dz)
                 {
@@ -163,7 +163,7 @@ namespace PaidLeave.People
                     for (var k = 1; k < 5; k++)
                     {
                         var far = 0.0;
-                        while (far < 0.6 && body.Depth(name, at.Set(dx * (far + 0.015), from + (to - from) * k / 5, dz * (far + 0.015))) < 0) far += 0.015;
+                        while (far < 0.6 && body.Depth(on, at.Set(dx * (far + 0.015), from + (to - from) * k / 5, dz * (far + 0.015))) < 0) far += 0.015;
                         most = Math.Max(most, far);
                     }
                     return most;

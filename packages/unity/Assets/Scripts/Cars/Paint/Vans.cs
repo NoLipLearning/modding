@@ -136,9 +136,10 @@ namespace PaidLeave.CarPaint
                 cabs.Add(Hinge("ambulanceCabDoor", $"ambulance cab {side}", side * front.x, front.z));
                 Plane(cabs[cabs.Count - 1], s["cab"], 0.5, 0.5, side * 0.008, 0.93, -0.42, side * Math.PI / 2);
             }
+            var setGlass = CarWindows.Setter(group, "ambulance", out var pane);
             return new CarView
             {
-                group = group, red = red, blue = blue, setGlass = CarWindows.Setter(group, "ambulance"),
+                group = group, red = red, blue = blue, setGlass = setGlass, pane = pane,
                 openBack = (l, r) => { doors[0].rotation.y = -l; doors[1].rotation.y = r; },
                 openCab = (l, r) => { cabs[0].rotation.y = -l; cabs[1].rotation.y = r; },
             };

@@ -456,9 +456,20 @@ namespace PaidLeave.Three
         public Box3 Union(Box3 b) { min.Min(b.min); max.Max(b.max); return this; }
         public Box3 SetFromBufferAttribute(BufferAttribute a)
         {
-            MakeEmpty();
-            var p = new Vector3();
-            for (var i = 0; i < a.count; i++) ExpandByPoint(p.FromBufferAttribute(a, i));
+            double ax = double.PositiveInfinity, ay = ax, az = ax, bx = double.NegativeInfinity, by = bx, bz = bx;
+            var l = a.array;
+            for (int k = 0, step = a.itemSize; k + step <= l.Length; k += step)
+            {
+                double x = l[k], y = l[k + 1], z = l[k + 2];
+                if (!(x >= ax)) ax = x;
+                if (!(y >= ay)) ay = y;
+                if (!(z >= az)) az = z;
+                if (!(x <= bx)) bx = x;
+                if (!(y <= by)) by = y;
+                if (!(z <= bz)) bz = z;
+            }
+            min.Set(ax, ay, az);
+            max.Set(bx, by, bz);
             return this;
         }
         public Vector3 GetCenter(Vector3 to) => IsEmpty() ? to.Set(0, 0, 0) : to.AddVectors(min, max).MultiplyScalar(0.5);

@@ -98,6 +98,7 @@ namespace PaidLeave.Core
     {
         public readonly GameFiles Files;
         public readonly Views Views;
+        public readonly Gore Gore;
         public readonly Play Play;
         public readonly CallDesk Desk;
         public readonly LiveSounds Sounds;
@@ -145,7 +146,7 @@ namespace PaidLeave.Core
             weight = new Mover { Make = () => new Weight(() => Play?.World) };
             Views = new Views(MenuLevel(), 8, new PeopleMaker { weight = weight.Make }, Sounds.Engine.Mouths, () => Play?.World, lent);
             chest = new ChestRig(Views.camera);
-            var gore = new Gore(Views.scene, () => Settings.GoreAmount(deps.settings.Gore), () => Views.level.root,
+            var gore = Gore = new Gore(Views.scene, () => Settings.GoreAmount(deps.settings.Gore), () => Views.level.root,
                 () => Views.camera.GetWorldPosition(new Vector3()), () => parts.Effects.Solids, parts.Effects.Flecks);
             var wires = new TaserWires(Views.scene);
             var mist = new SprayMist(Views.scene, Views.camera, parts.Effects.Mist);
@@ -433,8 +434,8 @@ namespace PaidLeave.Core
         }
 
         /// For a film or a check: this call by itself, with somebody who walks up to the driver and talks to them.
-        /// `quality`: with this graphics setting; null: as the settings say.
-        public void Alone(string call, double seed, string quality = null)
+        /// `quality`: with this graphics setting; null: as the settings say. `rough`: with somebody who shoots, chases and flies instead (Rough.cs).
+        public void Alone(string call, double seed, string quality = null, bool rough = false)
         {
             if (quality != null)
             {
@@ -449,17 +450,65 @@ namespace PaidLeave.Core
             // The horde is not a call of its own, but something that happens in the bar.
             var horde = call == "horde";
             var scene = call.StartsWith("chaos:") ? call.Substring(6) : null;
-            if (scene != null) call = Staged.Call;
-            var what = Json.Object(("mission", horde ? "bar-fight" : call), ("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll));
+            var crash = call.StartsWith("crash:") ? call.Substring(6) : null;
+            if (scene != null || crash != null) call = Staged.Call;
+            // "Hot Air", the march in inflatable suits.
+            var march = call is "hot-air" or "hot-air:clip" or "hot-air:full" or "hot-air:above";
+            // "crowd:60": that many people before the bar (Rules/Sim/Mobs.cs).
+            var crowd = call.StartsWith("crowd:") ? int.Parse(call.Split(':')[1]) : -1;
+            var beside = call.EndsWith(":side");
+            if (crowd >= 0) call = "bar-fight";
+            // "look:park-streaker": a call from above, with everybody who came to look (Rules/Sim/Gather.cs). "look:street": the town as a shift begins.
+            var above = call.StartsWith("look:");
+            if (above) call = call.Substring(5);
+            if (call == "street")
+            {
+                Desk.StartShift(Json.Object(("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll), ("time", "day")));
+                Desk.Mode = "play";
+                untidy = true;
+                Sounds.Scene("world");
+                CrowdFilm.Street(Play);
+                return;
+            }
+            var what = Json.Object(("mission", horde || march ? "bar-fight" : call), ("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll));
             if (horde) (what["horde"], what["driverMode"]) = (true, "comply");
+            if (crowd >= 0) what["driverMode"] = "comply";
+            if (crowd > 0) what["mobs"] = CrowdFilm.Plans(crowd);
+            if (march) (what["horde"], what["protest"], what["driverMode"]) = (true, true, "comply");
             Desk.Start(what);
             Desk.Mode = "play";
             untidy = true;
             Sounds.Scene("world");
-            if (scene != null)
+            if (scene != null || crash != null)
             {
                 deps.settings.CamFx = 0;
-                Staged.Begin(Play, scene);
+                if (crash != null) StagedCrashes.Begin(Play, crash); else Staged.Begin(Play, scene);
+                return;
+            }
+            if (call is "hot-air:clip" or "hot-air:full" or "hot-air:above")
+            {
+                if (call == "hot-air:clip") MarchFilm.Begin(Play);
+                else if (call == "hot-air:above") MarchFilm.Above(Play);
+                else MarchFilm.Full(Play);
+                return;
+            }
+            if (march)
+            {
+                Play.TestInput = i =>
+                {
+                    var b = MarchBot.Input(Play.World);
+                    (i.yaw, i.pitch, i.move, i.sprint, i.aim, i.fire, i.weapon, i.interact) = (b.yaw, b.pitch, b.move, b.sprint, b.aim, b.fire, b.weapon, b.interact);
+                };
+                return;
+            }
+            if (above)
+            {
+                CrowdFilm.Above(Play);
+                return;
+            }
+            if (crowd >= 0)
+            {
+                CrowdFilm.Begin(Play, beside);
                 return;
             }
             if (horde)
@@ -477,6 +526,7 @@ namespace PaidLeave.Core
             {
                 (0.5, i => i.command = "hands"), (3, i => i.ask = "why"), (6, i => i.command = "license"), (10, i => i.command = "out"),
             });
+            if (rough) { Play.TestInput = Rough.Of(Play, seed); return; }
             double there = -1, yaw = double.NaN;
             // To somebody who is not in a car, round walls and through doors.
             var way = new List<Sim.Vec3>();

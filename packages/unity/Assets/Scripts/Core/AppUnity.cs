@@ -16,6 +16,7 @@ namespace PaidLeave.Core
     /// For a look without hands: `--csharp --film=<folder> [--call=traffic-stop] [--seed=12] [--seconds=30]` starts that call by itself,
     /// walks up to the driver, talks, and quits. `--speed=<file>` in place of `--film` does the same in the window, as fast as it can, and
     /// writes down how fast that was. `--quality=low|medium|high|ultra` picks the graphics, High without it: Auto takes the steady 33 ms of a film for a slow computer and steps down.
+    /// `--bot`: somebody who shoots, chases and throws nets instead of talking (Rough.cs).
     public sealed class AppUnity : IDisposable
     {
         readonly Store store;
@@ -42,8 +43,18 @@ namespace PaidLeave.Core
         readonly bool alone;
         readonly string speed;
         readonly System.Collections.Generic.List<float> waits = new(), works = new();
-        readonly System.Collections.Generic.List<string> slow = new();
-        (double at, float work, int sweeps, string parts) before;
+        readonly System.Collections.Generic.List<(double ms, string what)> slow = new();
+        /// Only the 60 longest pictures are written down: makes room for one of `ms`, if it is one of them.
+        bool Longest(double ms)
+        {
+            if (slow.Count < 60) return true;
+            var least = 0;
+            for (var i = 1; i < slow.Count; i++) if (slow[i].ms < slow[least].ms) least = i;
+            if (slow[least].ms >= ms) return false;
+            slow.RemoveAt(least);
+            return true;
+        }
+        (double at, float work, int sweeps, string parts, string ran) before;
         double ready, first = -1;
         int swept;
         readonly TalkUnity talk;
@@ -106,6 +117,10 @@ namespace PaidLeave.Core
             var tapes = Eye.Tapes = new Tapes(sound.Mixer, Temp("films"));
             // --chaos: wilder falls and crashes (Rules/Sim/Mayhem.cs). Before anything of a level is made. --call=chaos:skittles and others: Staged.cs.
             Sim.Mayhem.On = args.Contains("--chaos");
+            // Harder car crashes (Rules/Sim/Smash.cs); --old-crashes: as they were. --call=crash:wall and others: StagedCrashes.cs.
+            Sim.Smash.On = !args.Contains("--old-crashes");
+            // --crowds: more people in the streets and round the calls (Rules/Sim/Gather.cs).
+            Sim.Gather.On = args.Contains("--crowds");
             // --old-bodies: falls as the rules' own physics has them.
             if (!args.Contains("--old-bodies")) limp = new LimpPhysics(new Limp { wild = Sim.Mayhem.On });
             // A film of a staged scene says how deep anybody is in anything (Sunk.cs): in the log, and in sunk.txt beside the pictures.
@@ -148,7 +163,7 @@ namespace PaidLeave.Core
                 film.Into(folder, eye, sound);
             }
             var call = Arg("--call") ?? "traffic-stop";
-            app.Alone(call, int.TryParse(Arg("--seed"), out var s) ? s : 12, Arg("--quality") ?? "high");
+            app.Alone(call, int.TryParse(Arg("--seed"), out var s) ? s : 12, Arg("--quality") ?? "high", args.Contains("--bot"));
             until = double.TryParse(Arg("--seconds"), out var n) ? n : 30;
         }
 
@@ -176,6 +191,7 @@ namespace PaidLeave.Core
                 Clock.Ring(clock * 1000);
             }
             var from = System.Diagnostics.Stopwatch.GetTimestamp();
+            var ranFrom = speed == null ? 0 : Ran();
             try
             {
                 using (Timed.Of("the rest of a picture")) app.Frame(dt, clock * 1000);
@@ -213,9 +229,9 @@ namespace PaidLeave.Core
                 }
                 // Unity says how long a picture took once the next one begins, so what it was made of is kept until then.
                 var all = Time.unscaledDeltaTime * 1000;
-                if (pictures > 1 && all > 33 && slow.Count < 60)
-                    slow.Add(FormattableString.Invariant($"  {before.at:0.0} s, picture {pictures - 1}: {all:0.0} ms, our C# {before.work:0.0}, {(GC.CollectionCount(0) > before.sweeps ? "memory swept" : "no sweep")}; {before.parts}"));
-                before = (clock, work, GC.CollectionCount(0), Timed.Last);
+                if (pictures > 1 && all > 33 && Longest(all))
+                    slow.Add((all, FormattableString.Invariant($"  {before.at:0.0} s, picture {pictures - 1}: {all:0.0} ms, our C# {before.work:0.0}{before.ran}, {(GC.CollectionCount(0) > before.sweeps ? "memory swept" : "no sweep")}; {before.parts}")));
+                before = (clock, work, GC.CollectionCount(0), Timed.Last, ranFrom < 0 || work < 33 ? "" : FormattableString.Invariant($" (the processor worked on it for {Ran() - ranFrom:0} of them)"));
             }
             if (until >= 0 && clock > until)
             {
@@ -236,6 +252,16 @@ namespace PaidLeave.Core
             }
         }
 
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern IntPtr GetCurrentThread();
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool GetThreadTimes(IntPtr thread, out long made, out long ended, out long system, out long own);
+        /// How long the processor really worked for the game's own thread so far (ms, in steps of about 16). A stop in which it hardly worked was a
+        /// wait: for the disk, for another thread, or because another program had the processor. -1: can't be told here.
+        static double Ran() => GetThreadTimes(GetCurrentThread(), out _, out _, out var system, out var own) ? (system + own) / 10000d : -1;
+#else
+        static double Ran() => -1;
+#endif
+
         /// What the speed test found, in thousandths of a second. "Our C#" is the game's own part of a picture, without Unity's and the graphics card's.
         string Speed()
         {
@@ -251,14 +277,20 @@ namespace PaidLeave.Core
             const string made = "Mono";
 #endif
             if (waits.Count == 0) return "no pictures were timed: give it more --seconds\n";
+            // The worst moment of the run, which an average hides.
+            var seconds = new System.Collections.Generic.List<int>();
+            double into = 0;
+            foreach (var x in waits) { var k = (int)(into / 1000); while (seconds.Count <= k) seconds.Add(0); seconds[k]++; into += x; }
+            if (seconds.Count > 1) seconds.RemoveAt(seconds.Count - 1);
             return $"{made}, {SystemInfo.graphicsDeviceName}, {SystemInfo.graphicsDeviceType}, {Screen.width}x{Screen.height}, {app.Graphics.Key}\n"
                 + $"{waits.Count} pictures, {1000 / waits.Average():0} a second, {faults} bad\n"
                 + $"a whole picture: {Of(waits)}\nour C#: {Of(works)}\n"
+                + $"the slowest second: {seconds.Min()} pictures, {seconds.IndexOf(seconds.Min())} s after the first one counted; seconds under 60 pictures: {seconds.Count(x => x < 60)} of {seconds.Count}\n"
                 + $"start: {ready:0.0} s to make the game, {first:0.0} s from the double click to the first picture\n"
                 + $"made ready beside it: {Beforehand.Made} pieces in {Beforehand.Took:0.0} s{(Beforehand.Done ? "" : ", not done yet")}\n"
                 + $"memory: C# {GC.GetTotalMemory(false) / 1048576} MB, Unity {UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576} MB, swept {GC.CollectionCount(0) - swept} times\n"
                 + $"what our C# is made of, in an average picture:\n{Timed.Say()}"
-                + $"{states.Said}\npictures over 33 ms, from the very first on, {slow.Count} written down (what is not our C# is Unity and the graphics card):\n{string.Join("\n", slow)}\n";
+                + $"{states.Said}\npictures over 33 ms, from the very first on, the {slow.Count} longest (what is not our C# is Unity and the graphics card):\n{string.Join("\n", slow.Select(x => x.what))}\n";
         }
 
         /// From `OnApplicationQuit`: the seat in a co-op game is kept, and the last numbers go out.

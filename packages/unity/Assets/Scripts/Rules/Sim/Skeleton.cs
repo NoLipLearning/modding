@@ -347,6 +347,39 @@ namespace PaidLeave.Sim
                     ["kneeR"] = 0.2,
                 }
             ),
+            // In through the open door of a car, both hands out of sight: knees bent, flat back, under the roof.
+            ["reachIn"] = Pose(
+                new Table<double?> {
+                    ["hipsY"] = 0.84,
+                    ["spineX"] = 1.25,
+                    ["headX"] = -0.35,
+                    ["shRx"] = -1.75,
+                    ["shRz"] = 0.1,
+                    ["elR"] = -0.25,
+                    ["shLx"] = -1.2,
+                    ["shLz"] = 0.1,
+                    ["elL"] = -0.7,
+                    ["hipLx"] = -0.55,
+                    ["kneeL"] = 0.95,
+                    ["hipRx"] = -0.35,
+                    ["kneeR"] = 0.8,
+                }
+            ),
+            // A hand round to the back of the belt, the other held off.
+            ["waistband"] = Pose(
+                new Table<double?> {
+                    ["spineX"] = 0.1,
+                    ["headX"] = 0.05,
+                    ["shRx"] = 0.55,
+                    ["shRz"] = -0.12,
+                    ["elR"] = -1.05,
+                    ["shLx"] = -0.5,
+                    ["shLz"] = 0.1,
+                    ["elL"] = -0.7,
+                    ["hipLx"] = -0.1,
+                    ["kneeL"] = 0.15,
+                }
+            ),
             ["snack"] = Pose(
                 new Table<double?> { ["shRx"] = -0.5, ["shRz"] = -0.3, ["elR"] = -0.85, ["headX"] = 0.15 }
             ),
@@ -680,29 +713,30 @@ namespace PaidLeave.Sim
         {
             var c = V8.Cos(a);
             var s = V8.Sin(a);
-            return new List<double> { 1, 0, 0, 0, c, -s, 0, s, c };
+            return new List<double>(9) { 1, 0, 0, 0, c, -s, 0, s, c };
         }
 
         internal static List<double> Ry(double a)
         {
             var c = V8.Cos(a);
             var s = V8.Sin(a);
-            return new List<double> { c, 0, s, 0, 1, 0, -s, 0, c };
+            return new List<double>(9) { c, 0, s, 0, 1, 0, -s, 0, c };
         }
 
         internal static List<double> Rz(double a)
         {
             var c = V8.Cos(a);
             var s = V8.Sin(a);
-            return new List<double> { c, -s, 0, s, c, 0, 0, 0, 1 };
+            return new List<double>(9) { c, -s, 0, s, c, 0, 0, 0, 1 };
         }
 
         public static List<double> Mul(List<double> a, List<double> b)
         {
-            var o = new List<double> { 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+            // Made at its full size: a list that grows is three.
+            var o = new List<double>(9);
             for (int r = 0; r < 3; r++)
                 for (int c = 0; c < 3; c++)
-                    o.Put(r * 3 + c, a[r * 3] * b[c] + a[r * 3 + 1] * b[3 + c] + a[r * 3 + 2] * b[6 + c]);
+                    o.Add(a[r * 3] * b[c] + a[r * 3 + 1] * b[3 + c] + a[r * 3 + 2] * b[6 + c]);
             return o;
         }
 

@@ -14,9 +14,14 @@ static partial class Program
 {
     static readonly Dictionary<string, string> before = new();
 
+    const string MENUS = "route9";
+
     /// What was knocked away is in nobody's way, somebody who joins has it too, and the picture was told of each.
     static IEnumerable<string> Knocked(World w, Measured real, Level level, IIncident call, bool on, string name)
     {
+        var boxes = SharedInterior.LevelGeometry(w.level).colliders;
+        foreach (var t in real.things)
+            if (t[7] == 18 && !boxes.Exists(b => Math.Abs(b.center.x - t[0]) < 0.1 && Math.Abs(b.center.z - t[2]) < 0.1)) yield return $"a table nobody can see, at {t[0]:0.0},{t[2]:0.0}";
         if (!on) { if (w.knocked != null) yield return "things were knocked away with the switch off"; yield break; }
         if (name != "skittles" && !name.Contains(':') && !(w.knocked?.Count >= 2)) { yield return "nothing was knocked away"; yield break; }
         if (w.knocked == null) yield break;
@@ -53,6 +58,8 @@ static partial class Program
             if (only != null && only != name && only != name.Split(':')[0]) continue;
             if (!on && Environment.GetEnvironmentVariable("ONLY") == "on") continue;
             Mayhem.On = on;
+            // CRUMPLE=1: with the harder car crashes, as in the game.
+            Smash.On = Environment.GetEnvironmentVariable("CRUMPLE") == "1";
             answers.Clear();
             Play play = null;
             // WAV=<folder with sfx/*.ogg>: what is heard goes into <scene>-on.raw there (48 kHz, stereo, 32-bit floats).
@@ -80,9 +87,11 @@ static partial class Program
             var ticks = 0;
             PaidLeave.Town.Loose.level = id => SharedLevel.LoadLevel(Json.Read(File.ReadAllText(System.IO.Path.Combine(content, "levels", id + ".json"))));
             // Everything about the level afresh: what gives way is worked out once for each.
-            var fresh = PaidLeave.Replay.CallBook.Read(Directory.GetFiles($"{content}/levels", "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(File.ReadAllText), new[] { File.ReadAllText($"{content}/incidents/{Staged.Call}.json") }, Array.Empty<string>());
+            var fresh = PaidLeave.Replay.CallBook.Read(Directory.GetFiles($"{content}/levels", "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(File.ReadAllText), new[] { Staged.Call, "ride-along" }.Select(x => File.ReadAllText($"{content}/incidents/{x}.json")).ToArray(), Array.Empty<string>());
             var call = fresh.Incident(Staged.Call);
-            var views = new PaidLeave.Core.Views(fresh.Level(call.level), 8, new PeopleMaker(), sound.Mouths, () => play?.World, effects.Lent);
+            // As in the game: first the street behind the menus, then the place of the call.
+            var views = new PaidLeave.Core.Views(fresh.Level(MENUS), 8, new PeopleMaker(), sound.Mouths, () => play?.World, effects.Lent);
+            views.SetLevel(fresh.Level(call.level));
             var gore = new Gore(views.scene, () => 1, () => views.level.root, () => views.camera.GetWorldPosition(new PaidLeave.Three.Vector3()), () => effects.Solids, flecks);
             PlayLinks.Connect(deps, views, new PaidLeave.Views.ChestRig(views.camera), gore, new PaidLeave.Views.TaserWires(views.scene), new PaidLeave.Views.SprayMist(views.scene, views.camera, effects.Mist), deps.renderer);
             play = new Play(deps);
@@ -144,6 +153,20 @@ static partial class Program
             // Five seconds after the last hit everybody is drawn where the rules have him, for rounds, cuffs and medics to find.
             var hit = w.events.FindLast(e => e.type == "carHit");
             var apart = sunk.Apart(w, falls);
+            if (on && name == "chairs")
+            {
+                // The next call in the same town, with things of its own by the road: the chairs are still there to be landed on.
+                var (chairs0, town, seeds) = (real.things.Count, fresh.Level(call.level), 0);
+                foreach (var site in town.sites.FindAll(s => s.adds != null && s.kinds.Contains("roadside")))
+                {
+                    var w2 = WorldRules.CreateWorld(town, fresh.Incident("ride-along"), new WorldOpts { siteDef = site, seed = 30 + seeds++, driverMode = "random", twists = "none", time = "day" });
+                    views.SetLevel(w2.level);
+                    play.Start(w2);
+                    for (var n = 0; n < 6; n++) { clock += 1000 / 60.0; sound.Tick(clock); play.Frame(1 / 60.0); sound.Settle(); }
+                    if (site.adds.colliders?.Find(c => !real.room.Exists(r => Math.Abs(r.at.X - c.center.x) < 1 && Math.Abs(r.at.Z - c.center.z) < 1) && !real.cars.Chunk(5).Any(r => r.Length == 5 && Math.Abs(r[1] - c.center.x) < 1 && Math.Abs(r[3] - c.center.z) < 1)) is { } air) { wrong = true; Console.WriteLine($"    the next call, at {site.id}: one falls right through its {air.tag} at {air.center.x:0.0},{air.center.z:0.0}"); }
+                    if (real.things.Count < chairs0) { wrong = true; Console.WriteLine($"    the next call, at {site.id}, has {real.things.Count} things to knock over, not {chairs0}"); }
+                }
+            }
             if (hit != null && w.t > hit.t + 5 && apart.Count > 0) { wrong = true; Console.WriteLine("    drawn elsewhere than the rules have them: " + string.Join(", ", apart)); }
             if (on && sunk.Bad(name.Contains(':'))) wrong = true;
             Console.WriteLine("    how deep: " + sunk.Said());
@@ -152,7 +175,7 @@ static partial class Program
             if (wrong) bad++;
             Console.WriteLine($"{(wrong ? "BAD " : "ok  ")}{name}, {(on ? "wild" : "as it is")}: {far.Count} people went down, highest {string.Join(" ", high.Select(h => $"{h.Key} {h.Value:0.0}/{far[h.Key]:0.0}"))} (m up/away); {w.toppled?.Count ?? 0} street things run over, {w.knocked?.Count ?? 0} knocked out of the way; Unity got {real.things.Count} things ({real.heavy} big), {real.thrown.Count} bodies, {real.woken} wakes, {real.shapes.Count} car shapes; floating: {string.Join(", ", floats)}");
         }
-        Mayhem.On = false;
+        Mayhem.On = Smash.On = false;
         return bad;
     }
 }

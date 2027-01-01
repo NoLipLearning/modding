@@ -22,14 +22,18 @@ namespace PaidLeave.Three
         }
         public BufferAttribute(double[] list, double itemSize) : this(new List<double>(list), itemSize) { }
         public double GetX(double i) => array[(int)i * itemSize];
+        public double GetX(int i) => array[i * itemSize];
         public double GetY(double i) => array[(int)i * itemSize + 1];
+        public double GetY(int i) => array[i * itemSize + 1];
         public double GetZ(double i) => array[(int)i * itemSize + 2];
+        public double GetZ(int i) => array[i * itemSize + 2];
         public double GetW(double i) => array[(int)i * itemSize + 3];
         public BufferAttribute SetX(double i, double v) { array[(int)i * itemSize] = (float)v; return this; }
         public BufferAttribute SetY(double i, double v) { array[(int)i * itemSize + 1] = (float)v; return this; }
         public BufferAttribute SetZ(double i, double v) { array[(int)i * itemSize + 2] = (float)v; return this; }
         public BufferAttribute SetXY(double i, double x, double y) { var k = (int)i * itemSize; array[k] = (float)x; array[k + 1] = (float)y; return this; }
         public BufferAttribute SetXYZ(double i, double x, double y, double z) { var k = (int)i * itemSize; array[k] = (float)x; array[k + 1] = (float)y; array[k + 2] = (float)z; return this; }
+        public BufferAttribute SetXYZ(int i, double x, double y, double z) { var k = i * itemSize; array[k] = (float)x; array[k + 1] = (float)y; array[k + 2] = (float)z; return this; }
         public BufferAttribute SetXYZW(double i, double x, double y, double z, double w) { SetXYZ(i, x, y, z); array[(int)i * itemSize + 3] = (float)w; return this; }
         public double GetComponent(double i, double k) => array[(int)i * itemSize + (int)k];
         public BufferAttribute SetComponent(double i, double k, double v) { array[(int)i * itemSize + (int)k] = (float)v; return this; }
@@ -76,9 +80,11 @@ namespace PaidLeave.Three
     {
         public sealed class Part { public int start, count, materialIndex; }
         static int made;
-        public readonly int id = ++made;
+        public readonly int id = System.Threading.Interlocked.Increment(ref made);
         public string name = "";
         internal object drawer;
+        /// Drawn in place of this one, for somebody far away; everything else still asks this one.
+        public BufferGeometry instead;
         public Index index;
         public Attributes attributes = new Attributes();
         public List<Part> groups = new List<Part>();
@@ -150,12 +156,18 @@ namespace PaidLeave.Three
             boundingSphere ??= new Sphere();
             var p = attributes.position;
             if (p == null) return;
-            new Box3().SetFromBufferAttribute(p).GetCenter(boundingSphere.center);
-            double far = 0;
-            var v = new Vector3();
-            for (var i = 0; i < p.count; i++) far = Math.Max(far, boundingSphere.center.DistanceToSquared(v.FromBufferAttribute(p, i)));
+            box.SetFromBufferAttribute(p).GetCenter(boundingSphere.center);
+            double far = 0, x = boundingSphere.center.x, y = boundingSphere.center.y, z = boundingSphere.center.z;
+            var at = p.array;
+            for (int k = 0, step = p.itemSize; k + step <= at.Length; k += step)
+            {
+                double dx = x - at[k], dy = y - at[k + 1], dz = z - at[k + 2], d = dx * dx + dy * dy + dz * dz;
+                if (!(d <= far)) far = d;
+            }
             boundingSphere.radius = Math.Sqrt(far);
         }
+        [ThreadStatic] static Box3 working;
+        static Box3 box => working ??= new Box3();
         /// Normals from the triangles as they lie; corners that are shared get the middle of their faces.
         public void ComputeVertexNormals()
         {
@@ -164,14 +176,22 @@ namespace PaidLeave.Three
             var n = attributes.normal;
             if (n == null || n.count != p.count) SetAttribute("normal", n = new BufferAttribute(new float[p.count * 3], 3));
             else Array.Clear(n.array, 0, n.array.Length);
-            Vector3 a = new Vector3(), b = new Vector3(), c = new Vector3();
-            var many = index?.count ?? p.count / 3 * 3;
-            for (var i = 0; i < many; i += 3)
+            float[] at = p.array, to = n.array;
+            int size = p.itemSize, wide = n.itemSize;
+            var order = index?.array;
+            var many = order?.Length ?? p.count / 3 * 3;
+            for (var i = 0; i + 2 < many; i += 3)
             {
-                int ia = index?.array[i] ?? i, ib = index?.array[i + 1] ?? i + 1, ic = index?.array[i + 2] ?? i + 2;
-                a.FromBufferAttribute(p, ia); b.FromBufferAttribute(p, ib); c.FromBufferAttribute(p, ic);
-                c.Sub(b); a.Sub(b); c.Cross(a);
-                foreach (var k in stackalloc[] { ia, ib, ic }) n.SetXYZ(k, n.GetX(k) + c.x, n.GetY(k) + c.y, n.GetZ(k) + c.z);
+                int ia = i, ib = i + 1, ic = i + 2;
+                if (order != null) { ia = order[ia]; ib = order[ib]; ic = order[ic]; }
+                int a = ia * size, b = ib * size, c = ic * size;
+                double bx = at[b], by = at[b + 1], bz = at[b + 2];
+                double cx = at[c] - bx, cy = at[c + 1] - by, cz = at[c + 2] - bz, ax = at[a] - bx, ay = at[a + 1] - by, az = at[a + 2] - bz;
+                double x = cy * az - cz * ay, y = cz * ax - cx * az, z = cx * ay - cy * ax;
+                a = ia * wide; b = ib * wide; c = ic * wide;
+                to[a] = (float)(to[a] + x); to[a + 1] = (float)(to[a + 1] + y); to[a + 2] = (float)(to[a + 2] + z);
+                to[b] = (float)(to[b] + x); to[b + 1] = (float)(to[b + 1] + y); to[b + 2] = (float)(to[b + 2] + z);
+                to[c] = (float)(to[c] + x); to[c + 1] = (float)(to[c + 1] + y); to[c + 2] = (float)(to[c + 2] + z);
             }
             NormalizeNormals();
             n.needsUpdate = true;
@@ -179,8 +199,13 @@ namespace PaidLeave.Three
         public void NormalizeNormals()
         {
             var n = attributes.normal;
-            var v = new Vector3();
-            for (var i = 0; i < n.count; i++) { v.FromBufferAttribute(n, i).Normalize(); n.SetXYZ(i, v.x, v.y, v.z); }
+            var l = n.array;
+            for (int k = 0, step = n.itemSize; k + step <= l.Length; k += step)
+            {
+                double x = l[k], y = l[k + 1], z = l[k + 2], r = Math.Sqrt(x * x + y * y + z * z);
+                r = 1 / (r == 0 ? 1 : r);
+                l[k] = (float)(x * r); l[k + 1] = (float)(y * r); l[k + 2] = (float)(z * r);
+            }
         }
         /// Every triangle with corners of its own.
         public BufferGeometry ToNonIndexed()

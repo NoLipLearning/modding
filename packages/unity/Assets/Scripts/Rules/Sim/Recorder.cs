@@ -148,6 +148,7 @@ namespace PaidLeave.Sim
                 seated = o.seated == true ? true : (bool?)null,
                 perch = o.seated == true && Js.Truthy(o.perch) ? o.perch : (double?)null,
                 lying = o.down != null ? true : (bool?)null,
+                wear = o.gear?.Count > 0 ? o.gear : null,
             }, o1 =>
             {
                 o1.Assign(Bodies.BodyFrame(world, $"officer:{Js.Str(world.officers.IndexOf(o))}"));
@@ -552,6 +553,7 @@ namespace PaidLeave.Sim
                     {
                         o3.Assign(Bodies.BodyFrame(world, c.id));
                         o3.Assign(StageFrame(c.stage, world.t));
+                        Protest.Frame(c, o3);
                     })
                 );
                 if (world.pieces != null) {

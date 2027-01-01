@@ -63,6 +63,8 @@ Copied as they are, though they look like faults (for Eric to decide on later):
   between him and a wall hops free (`Limp.Hop`). Arms and hands keep off the real size of people close by (`OffWalls.Girth`, not behind the switch). Check: `SEATS=8 dotnet run -c Release -- chaos` throws some 140 people at chairs and tables.
   A film of a staged scene writes `sunk.txt` beside its pictures: who is how deep in what, tick by tick (`Core/Sunk.cs`). `--call=chaos:chairs:front` films the chairs from straight ahead.
 - **Nobody holds his arms into whoever stands right in front of him** (Jan 1, C# only): crossed or half raised arms hang until there is room (`Poser.MakeRoom`). To see here what a film in Unity sees: `ALONE=film CALL=bar-fight TIMES=19,19.2 SHOTS=<folder> node tools/unity/playcs/whole.mjs`, then `shots.mjs`.
+- **Everything solid for a falling body is what is drawn** (Jan 1, C# only): what belonged to a place that was taken down is forgotten (`Ragdolls.Forget`), a town that stays for the next call keeps its chairs, and the cars parked for that one call are solid in it. `chaos chairs` checks all three.
+- **A limp arm lies on its own thigh or belly, not in it** (Jan 1, C# only): `People/Poses/OffSelf.cs`, checked by `hands`. Whoever lies on his own cuffed hands may press them 5 cm deeper into his back, where nobody sees them.
 
 ## Bug reports and their films
 
@@ -105,3 +107,17 @@ Copied as they are, though they look like faults (for Eric to decide on later):
   that was 392 pictures, now 95, mostly quick swings. The same check counts them.
 - **Chairs, toilets and benches** have a seat and a back for whoever falls on them. They were one block as high as the back, so people thrown onto
   a row of chairs lay a metre up, on nothing. Unity's physics now has sofas in their real shape too (`SoftSeat` in `Rules/Sim/LimpCars.cs`).
+- **Harder car crashes, on since Eric said yes to them on Jan 1** (`--old-crashes` turns them off, `Rules/Sim/Smash.cs`): a struck car is shoved and spun and takes along who
+  and what is in its way; metal folds, hoods, lids, light bars and ladders come off, with sparks, glass and steam. More in `docs/unity-port.md`, "Cars".
+- **Your own team** can be shot: a round leaves a wound where it lands, and a second one finds them on the ground.
+- **A driver going for a weapon** walks back and leans into the car for it instead of having it in the hand.
+- **An open car door** is solid for everybody, and arms of people in cars stay out of the door, the wheel and the dash (`People/Poses/SeatRoom.cs`).
+- **Medics and officers** never share a spot: backup kneels beside them to cuff and then steps back. Nobody calms down right after a shot.
+- **The K9** comes only when called, and **the talk list** drops what has been answered or no longer fits.
+- **Voices**: each person keeps one speed (and so one pitch) all call, whatever the mood; the bodycam's mic bends loud voices about half as hard.
+- **The share video** is only made when somebody asks for it.
+- **Wheels** fill their arches, and ordinary people wear caps instead of bare visors.
+
+## New in the C# game
+
+- **Big crowds** (`Rules/Sim/Mobs.cs`): up to 100 more people at a call that asks for them with `WorldOpts.mobs`. With `--crowds` (off by default) people gather round 34 calls and friends walk the streets in groups (`Rules/Sim/Gather.cs`), and the horde has twice as many rioters, with as few as before swinging at once. Real Calls stay as they are. People further away have a simpler body and are posed less often (`Core/Glances.cs`, `People/Bodies/Rough.cs`), which changes nothing in the rules. See it: `--csharp --crowds --call=look:park-streaker`, `look:street`, `horde`, or `crowd:60`. Check: `dotnet run -c Release -- crowd` (also `crowd calls 0/4` and `crowd film`) in `tools/unity/playcs`.

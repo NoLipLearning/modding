@@ -287,7 +287,7 @@ namespace PaidLeave.Sim
             var up = winded && weapon != "pistol" && !arg.dead;
             DropPerson(world, id, FALLS[weapon], new Drop { zone = zone, blow = arg.blow, dead = arg.dead, up = up });
             // Finished off where they lay counts too: the review used to say a dead bystander had recovered.
-            var killed = arg.dead && world.horde == null && !world.events.Exists(
+            var killed = arg.dead && !Protest.StaysDown(world) && !world.events.Exists(
                 e => e.type == "civilianHit"
                 && e.id == id
                 && e.dead == true
@@ -328,7 +328,8 @@ namespace PaidLeave.Sim
         {
             var x = rd.pos[(int)(RagdollBody.P.pelvis * 3)];
             var z = rd.pos[(int)(RagdollBody.P.pelvis * 3 + 2)];
-            if (Mayhem.On) Mayhem.Aside(world, rd, ref x, ref z);
+            if (Mayhem.Apart) Mayhem.Aside(world, rd, ref x, ref z);
+            if (Smash.On) Smash.Clear(world, ref x, ref z);
             var target = RagdollBody.ParticlesFromSkeleton(
                 SkeletonRules.ForwardKinematics(
                     SkeletonRules.POSES["crawl"],
@@ -340,7 +341,7 @@ namespace PaidLeave.Sim
             rd.drive = new RagdollDrive { target = target, strength = Math.Min(1, 0.4 + s / RISE_S) };
             rd.sleeping = false;
             // Whoever lies on him rolls off, instead of him getting up through them.
-            if (Mayhem.On) foreach (var o in LimpCars.LimpBeside(world, rd)) o.sleeping = false;
+            if (Mayhem.Apart) foreach (var o in LimpCars.LimpBeside(world, rd)) o.sleeping = false;
             if (world.rngFx.Next() < 0.1) RagdollForces.Twitch(rd, world.rngFx, rd.style.twitch * 0.3);
             double off = 0;
             for (int i = 0; i < target.Length; i++) off = Math.Max(off, Math.Abs(rd.pos[i] - target[i]));
@@ -469,7 +470,7 @@ namespace PaidLeave.Sim
                 var rd = b.rd;
                 // Nobody gets to their feet on a car: they have to come off it first.
                 if (b.upAt != null && LimpCars.OnCar(rd)) b.upAt = Math.Max(b.upAt.Value, world.t + LimpCars.OFF_CAR_S);
-                if (Mayhem.On && b.upAt != null && Mayhem.Waits(world, id, b)) b.upAt = world.t + 0.5;
+                if (Mayhem.Apart && b.upAt != null && Mayhem.Waits(world, id, b)) b.upAt = world.t + 0.5;
                 if (b.upAt != null && world.t >= b.upAt.Value && Rise(world, rd, world.t - b.upAt.Value))
                 {
                     StandUp(world, id, rd);

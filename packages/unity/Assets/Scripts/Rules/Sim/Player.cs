@@ -110,7 +110,8 @@ namespace PaidLeave.Sim
             var o = world.officer;
             foreach (var c in world.civilians)
             {
-                if (c.state == "gone" || c.state == "down") continue;
+                // A crowd makes way (Mobs.cs): nobody is ever walled in by people.
+                if (c.state == "gone" || c.state == "down" || c.mob != null) continue;
                 var dx = o.pos.x - c.pos.x;
                 var dz = o.pos.z - c.pos.z;
                 var dist = V8.Hypot(dx, dz);
@@ -178,10 +179,14 @@ namespace PaidLeave.Sim
         public static void Collide(Vec3 p, double r, List<IAabb> solids, IAabb bounds)
         {
             var far = r + 1e-6;
-            foreach (var s in solids.Each())
+            // Asked by everybody on foot, many times a step, of every wall in town: plain numbers, read in a row.
+            var edges = Edges(solids);
+            for (int i = 0, e = 0; i < solids.Count; i++, e += 4)
             {
                 // Most of the town is nowhere near.
-                if (p.x < s.minX - far || p.x > s.maxX + far || p.z < s.minZ - far || p.z > s.maxZ + far) continue;
+                if (p.x < edges[e] - far || p.x > edges[e + 1] + far || p.z < edges[e + 2] - far || p.z > edges[e + 3] + far)
+                    continue;
+                var s = solids[i];
                 var nx = SharedMath.Clamp(p.x, s.minX, s.maxX);
                 var nz = SharedMath.Clamp(p.z, s.minZ, s.maxZ);
                 var dx = p.x - nx;
@@ -209,6 +214,26 @@ namespace PaidLeave.Sim
             }
             p.x = SharedMath.Clamp(p.x, bounds.minX, bounds.maxX);
             p.z = SharedMath.Clamp(p.z, bounds.minZ, bounds.maxZ);
+        }
+
+        static readonly WeakMap<List<IAabb>, double[]> edgesOf = new WeakMap<List<IAabb>, double[]>();
+
+        /// <summary>The four edges of every box of a list, which never change once it is made (least and most x, then z).</summary>
+        static double[] Edges(List<IAabb> solids)
+        {
+            var e = edgesOf.Get(solids);
+            if (e != null && e.Length == solids.Count * 4) return e;
+            e = new double[solids.Count * 4];
+            for (var i = 0; i < solids.Count; i++)
+            {
+                var s = solids[i];
+                e[i * 4] = s.minX;
+                e[i * 4 + 1] = s.maxX;
+                e[i * 4 + 2] = s.minZ;
+                e[i * 4 + 3] = s.maxZ;
+            }
+            edgesOf.Set(solids, e);
+            return e;
         }
 
         /// <summary>Officers on a co-op call don't walk through each other: this one steps aside.</summary>

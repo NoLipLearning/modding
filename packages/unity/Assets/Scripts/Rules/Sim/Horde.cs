@@ -168,6 +168,10 @@ namespace PaidLeave.Sim
             gunDamage = new List<double> { 10, 18 },
         };
 
+        /// <summary>With `--crowds` (Gather.cs): twice as many come and are up at once. As few as ever swing at the same time.</summary>
+        static readonly (double pool, double alive, double bodies, double wave) BIG = (44, 26, 14, 2);
+        static bool Big(World world) => (world.opts as WorldOpts)?.crowds == true;
+
         /// <summary>
         /// Role weights per wave, the one table (index = wave - 1, the last row is used from then on).
         /// The leader is not rolled: each wave has exactly one, and at least one circler is guaranteed.
@@ -279,10 +283,10 @@ namespace PaidLeave.Sim
         };
 
         /// <summary>The horde's pool of bystander slots, made from one of the call's own (give these to the incident).</summary>
-        public static List<T> HordeCivilians<T>(T template) where T : IRecordingCivilians
+        public static List<T> HordeCivilians<T>(T template, double? pool = null) where T : IRecordingCivilians
         {
             return Js.Range<T>(
-                HORDE.pool,
+                pool ?? HORDE.pool,
                 (_, i) => Js.Make(Js.Copy(template), o1 =>
                 {
                     o1.id = $"h{Js.Str(i)}";
@@ -295,11 +299,11 @@ namespace PaidLeave.Sim
         public const string HORDE_INCIDENT = "bar-fight";
 
         /// <summary>That call with its bystanders swapped for the rioter pool (solo start, co-op server and restore).</summary>
-        public static I HordeIncident<I>(I incident) where I : IHordeShape
+        public static I HordeIncident<I>(I incident, bool big = false) where I : IHordeShape
         {
             return Js.Make(Js.Copy(incident), o1 =>
             {
-                o1.civilians = HordeCivilians(incident.civilians[0]);
+                o1.civilians = HordeCivilians(incident.civilians[0], big ? BIG.pool : (double?)null);
             });
         }
 
@@ -332,7 +336,8 @@ namespace PaidLeave.Sim
                 roleRng = RngRules.CreateRng(Js.Ushr(Js.Xor32(world.seed, 0x40de5), 0)).State(),
                 rolePlan = new List<string>(),
             };
-            LayProps(world);
+            if (Protest.Asked(world.opts)) Protest.Start(world);
+            else LayProps(world);
         }
 
         /// <summary>Six things to pick up, scattered round the arena.</summary>
@@ -466,7 +471,7 @@ namespace PaidLeave.Sim
             c.pose = SkeletonRules.POSES["agitated"].Slice();
             c.blend = SkeletonRules.POSES["agitated"].Slice();
             var shootout = h.wave >= SPECIALS.shootoutEvery && h.wave % SPECIALS.shootoutEvery == 0;
-            var tough = h.wave % SPECIALS.toughEvery == 0 && h.toSpawn == WaveSize(h.wave);
+            var tough = h.wave % SPECIALS.toughEvery == 0 && h.toSpawn == WaveSize(h.wave) * (Big(world) ? BIG.wave : 1);
             var wedding = h.wave % SPECIALS.weddingEvery == 0;
             var role = h.rolePlan?.Shift() ?? "attacker";
             if (tough) c.hp = SPECIALS.toughHp;
@@ -558,6 +563,11 @@ namespace PaidLeave.Sim
                     o.pos.z = h.center.z + oz / ol * HORDE.fence;
                 }
             }
+            if (h.protest != null)
+            {
+                Protest.Update(world);
+                return;
+            }
             var fighters = world.civilians.FindAll(c => c.fighter != null || c.state == "gone");
             var up = fighters.FindAll(c => c.fighter != null && c.state != "down" && c.state != "gone");
             // Waves.
@@ -569,7 +579,7 @@ namespace PaidLeave.Sim
             if (h.nextWaveAt >= 0 && world.t >= h.nextWaveAt)
             {
                 h.wave++;
-                h.toSpawn = WaveSize(h.wave);
+                h.toSpawn = WaveSize(h.wave) * (Big(world) ? BIG.wave : 1);
                 h.nextWaveAt = -1;
                 var stream = RngRules.CreateRng(h.roleRng ?? 0);
                 h.rolePlan = PlanRoles(stream, h.wave, h.toSpawn);
@@ -613,8 +623,8 @@ namespace PaidLeave.Sim
                 c => c.fighter != null
                 && c.state == "down"
             ).SortJs((a, b) => a.fighter.downAt - b.fighter.downAt);
-            for (int i = 0; i < down.Count - HORDE.bodyCap; i++) ClearBody(world, down[i]);
-            if (h.toSpawn > 0 && up.Count < HORDE.aliveCap && world.tick % 10 == 0)
+            for (int i = 0; i < down.Count - (Big(world) ? BIG.bodies : HORDE.bodyCap); i++) ClearBody(world, down[i]);
+            if (h.toSpawn > 0 && up.Count < (Big(world) ? BIG.alive : HORDE.aliveCap) && world.tick % 10 == 0)
             {
                 var free = world.civilians.Find(c => c.state == "gone");
                 if (free != null) Spawn(world, free);
@@ -696,6 +706,7 @@ namespace PaidLeave.Sim
             c.state = "gone";
             c.pos = new Vec3 { x = c.pos.x, y = -200, z = c.pos.z };
             c.fighter = null;
+            c.suit = null;
             world.events.Add(new SimEvent { t = world.t, type = "hordeCleared", id = c.id });
         }
 

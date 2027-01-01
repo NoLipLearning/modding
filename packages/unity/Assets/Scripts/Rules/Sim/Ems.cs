@@ -46,6 +46,8 @@ namespace PaidLeave.Sim
         public double? squeezed;
         /// <summary>Where the patient was when they planned their way over, and where each of them goes.</summary>
         public Vec3 plannedAt;
+        /// <summary>When the medic last had to pick another place to kneel.</summary>
+        public double? replanned;
         public Stations plan;
         /// <summary>How far medic 1 is with the back of the ambulance, or both are with the lift, and since when.</summary>
         public double part;
@@ -707,7 +709,10 @@ namespace PaidLeave.Sim
                 return;
             }
             var p1 = EmsPatient.PatientPos(world, e.patient);
-            if (e.plan == null || e.plannedAt == null || SharedMath.Dist2d(e.plannedAt, p1) > 0.4)
+            // Or an officer has knelt down in the medic's place meanwhile: another one, a second at the soonest after the last.
+            var taken = e.plan != null && !EmsBeside.NobodyKneels(world, e.plan.treat) && world.t - (e.replanned ?? -9) > 1;
+            if (taken) e.replanned = world.t;
+            if (e.plan == null || e.plannedAt == null || taken || SharedMath.Dist2d(e.plannedAt, p1) > 0.4)
             {
                 e.plannedAt = new Vec3(p1);
                 e.plan = EmsPatient.Stations(world, e);
@@ -719,7 +724,7 @@ namespace PaidLeave.Sim
             // A locked door in the way: they wait for the officer to open it.
             double locked = world.doors.IndexWhere(
                 (st, i) => st.locked
-                && e.medics.Exists(m => Doors.DoorDistance(world, i, m.pos) < 1.2)
+                && e.medics.Exists(m => !Doors.DoorFar(world.level.doors[(int)i], m.pos, 1.2) && Doors.DoorDistance(world, i, m.pos) < 1.2)
             );
             if (locked >= 0)
             {
@@ -917,6 +922,8 @@ namespace PaidLeave.Sim
                         && Math.Abs(SharedMath.WrapAngle(m.yaw - faces[(int)i])) < 0.25
                     );
                     if (!set.TrueForAll(x => x)) return;
+                    // Cuffs going on right now: they wait for that, and do not lift him out of the officer's hands.
+                    if (t < 8 && world.officers.Exists(o => o.cuffProg > 0 && SharedMath.Dist2d(o.pos, p) < 1.9)) return;
                     PackUp(e, a);
                     var from = new Vec3(EmsPatient.PatientPos(world, e.patient));
                     // Off the ground and straightened out.

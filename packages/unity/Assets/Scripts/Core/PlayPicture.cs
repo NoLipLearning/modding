@@ -113,7 +113,7 @@ namespace PaidLeave.Core
             LineUp(w);
             using (Timed.Of("people and cars")) views.ApplyFrame(f);
             if (f.critters?.up != null) Moments?.RaccoonChatter(f.critters.up, f.t, P(f.officer.pos));
-            views.ApplySwarm(f, w.incident.swarm?.targets ?? noTargets);
+            using (Timed.Of("swarm drones")) views.ApplySwarm(f, w.incident.swarm?.targets ?? noTargets);
             views.Strips?.SetGhost(Spikes.StripGhost(w, Me));
             var own = net != null ? OwnFrame(f) : f.officer;
             // Other players, and the backup officer once he's on the call.
@@ -197,24 +197,25 @@ namespace PaidLeave.Core
             // Whoever plays is a person standing by the car (or on the roof), seen from out there.
             if (views.Officer is { } me)
             {
-                me.Root.visible = flyIn != null ? flyIn < 0.93 : drone != null;
-                if (drone != null || flyIn != null)
+                var filmed = outside != null && OutsideMe;
+                me.Root.visible = flyIn != null ? flyIn < 0.93 : drone != null || filmed;
+                if (drone != null || flyIn != null || filmed)
                 {
                     me.Root.position.Set(own.pos.x, own.pos.y, own.pos.z);
                     me.Root.rotation.y = own.yaw + Math.PI;
-                    views.DrawOfficer(me, Me, own, f, false);
+                    using (Timed.Of("the officer, seen from outside")) views.DrawOfficer(me, Me, own, f, false);
                 }
             }
             if (f.fpv != null || fpvWas) views.ApplyFpv(f, flown);
             fpvWas = f.fpv != null;
-            views.SceneProps?.Apply(w.incident, w.events, w.t);
+            using (Timed.Of("things of the scene")) views.SceneProps?.Apply(w.incident, w.events, w.t);
             // The officer switches the bodycam off by hand at the end of a cleared / escaped call.
             var cu = R.CamOff.Clock(w.mission.ended, w.mission.endReason, w.mission.endAt, t);
             var camOff = cu >= 0 ? R.CamOff.Look(cu) : (R.CamOffLook?)null;
             if (camOff is { } off) Turned(cam, off.pitch, 0, off.roll);
             using (Timed.Of("sound")) Around(w, f, cam, held, flown);
             using (Timed.Of("hands and tools")) HandsAndTools(w, f, own, r, cam, dt, still, camOff, meIdx, outside != null || drone != null || flyIn != null || zoom is { } zz && zz.k > 0.12, mate == null && drone == null && outside == null);
-            d.mist?.Update(still, cam.position);
+            using (Timed.Of("mist")) d.mist?.Update(still, cam.position);
             if (!Input.Paused)
             {
                 var since = w.trip?.hitAt is { } hitAt ? w.t - hitAt : double.NegativeInfinity;
@@ -226,16 +227,16 @@ namespace PaidLeave.Core
             Sfx?.TripHum(Input.Paused ? 0 : trip);
             var prevPhase = stepPhase;
             stepPhase += V8.Hypot(w.officer.vel.x, w.officer.vel.z) * dt * 2.3;
-            if (Math.Floor(prevPhase / Math.PI) != Math.Floor(stepPhase / Math.PI)) Sfx?.Step(SharedLevel.SurfaceAt(w.level, w.officer.pos.x, w.officer.pos.z));
-            Moments?.Cars(P(w.officer.pos), PlaySounds.Cars(w.cars, heardCars), held);
+            if (Math.Floor(prevPhase / Math.PI) != Math.Floor(stepPhase / Math.PI)) using (Timed.Of("sound")) Sfx?.Step(SharedLevel.SurfaceAt(w.level, w.officer.pos.x, w.officer.pos.z));
+            using (Timed.Of("sound")) Moments?.Cars(P(w.officer.pos), PlaySounds.Cars(w.cars, heardCars), held);
             // Driving turns the bodycam with the car.
             var seat = VehicleRules.SeatOf(w, w.officers.IndexOf(w.officer))?.car;
             if (seat != null && !double.IsNaN(lastCarYaw)) Input.Kick(0, SharedMath.WrapAngle(seat.yaw - lastCarYaw));
             // Just sat down: look out of the windshield, as the rules have the officer do.
             else if (seat != null) Input.Face(VehicleRules.SeatYaw(seat));
             lastCarYaw = seat?.yaw ?? double.NaN;
-            views.Level?.Strobe(w.t);
-            views.Level?.ShiftAt(shift == null ? (double?)null : shift.opts.freeRoam == true ? shift.t / 3600 % 1 : shift.t / shift.length);
+            using (Timed.Of("the town's lights")) views.Level?.Strobe(w.t);
+            using (Timed.Of("the time of day")) views.Level?.ShiftAt(shift == null ? (double?)null : shift.opts.freeRoam == true ? shift.t / 3600 % 1 : shift.t / shift.length);
             using (Timed.Of("wounds")) d.gore?.Update(still);
             views.Flashes?.Update(dt);
             if (warmNext)
@@ -307,9 +308,12 @@ namespace PaidLeave.Core
             var left = tasers.Before(w);
             if (chest != null)
             {
+                Raycast.HoldStill();
                 chest.Moving(o.yaw, o.pitch, V8.Hypot(o.vel.x, o.vel.z),
                     own.alive && own.weapon != 0 ? PlayCams.ToolClearance(w, cam.position, cam.quaternion) : double.PositiveInfinity,
                     own.alive && own.fl && own.seated != true ? PlayCams.BeamClearance(w, cam.position, cam.quaternion) : double.PositiveInfinity, d.settings.CamFx);
+                Raycast.Move();
+                chest.Wearing(own.alive && own.seated != true && there ? own.wear : null);
                 chest.SprayState((int)o.pepper);
                 chest.LongGunLook(o.longGun?.id);
                 chest.Set(weapon, own.aimBlend, own.recoil, r.bobX * 0.6, r.bobY, own.fl && own.seated != true, reload, still, w.tick);
@@ -337,6 +341,7 @@ namespace PaidLeave.Core
             ShowProps(w);
             // Both hands are on the patient: the weapon is out of sight until the dressing is on.
             if (d.gore?.Aiding() == true || away) chest?.CamOff(1, 0, 0);
+            if (Outside != null) chest?.NoHands();
             tasers.After(w, still);
             cues?.Update(new S.ToolState
             {
@@ -392,7 +397,8 @@ namespace PaidLeave.Core
             // A new player's first three shifts always show the marker, whatever the setting (plan W12).
             var wp = idle ? null : (set.Waypoints || shift?.opts.early == true || shift?.opts.firstShift == true ? F.Waypoint.WaypointFor(places) : null) ?? F.Waypoint.HelpWaypoint(places, lostFor);
             F.HudState.Way way = null;
-            if (wp != null)
+            // The march comes to you.
+            if (wp != null && !Protest.On(w))
             {
                 double dx = wp.Pos.X - o.pos.x, dz = wp.Pos.Z - o.pos.z;
                 var side = dx * Math.Cos(o.yaw) - dz * Math.Sin(o.yaw) < 0 ? -1 : 1;

@@ -65,6 +65,8 @@ namespace PaidLeave.People
         static readonly Quaternion _turn = new Quaternion();
         static readonly Vector3 _scale = new Vector3();
 
+        static readonly (Joint joint, Matrix4 into, double far)[] near = new (Joint, Matrix4, double)[Parts.Length];
+
         static readonly Vector3 _along = new Vector3();
         static readonly Vector3 _side = new Vector3();
         static readonly Quaternion _hq = new Quaternion();
@@ -174,11 +176,11 @@ namespace PaidLeave.People
             return best;
         }
 
-        /// Moves the arm so that what hangs from its fist is clear of the body and the ground. `depth` says how far outside
+        /// Moves the arm so that what hangs from its fist is clear of the body and the ground. `body.Depth` says how far outside
         /// a part of the body a spot is (its joint's space), `wall` how deep a spot is in a wall (world space).
         /// `raised` is how far the pose has the arm up in front, 0 (it hangs) to 1. A `hugged` thing is held to the chest
         /// in one arm instead: it rests on the body, whichever way the arm turns it.
-        public static void ClearBag(Arm arm, Hung hung, Bones piv, Func<string, Vector3, double> depth, Func<Vector3, double> wall, BagHold was, double t, double raised)
+        public static void ClearBag(Arm arm, Hung hung, Bones piv, IBodyParts body, Func<Vector3, double> wall, BagHold was, double t, double raised)
         {
             var spot = hung.spot;
             var shell = hung.shell;
@@ -225,22 +227,27 @@ namespace PaidLeave.People
             spot.parent.matrixWorld.Decompose(new Vector3(), new Quaternion(), _scale);
             var size = _scale.x;
             var lowest = BottomOf(shell, quat) * size;
-            var near = new (string name, Matrix4 into, double far)[Parts.Length];
             for (var i = 0; i < Parts.Length; i++)
             {
                 var (joint, reach) = Parts[i];
-                near[i] = (Bones.Names[(int)joint], piv[joint].matrixWorld.Clone().Invert(), reach + 0.05);
+                near[i] = (joint, (near[i].into ?? new Matrix4()).Copy(piv[joint].matrixWorld).Invert(), reach + 0.05);
             }
             // How far a bag at `at` has to go before it can be clear of the body (m).
             double InBody(Vector3 at, List<Vector3> points)
             {
-                double d = -1;
-                foreach (var (name, into, far) in near)
+                double d = -1, ox = at.x, oy = at.y, oz = at.z;
+                foreach (var (part, into, far) in near)
+                {
+                    var e = into.elements;
+                    double e0 = e[0], e1 = e[1], e2 = e[2], e4 = e[4], e5 = e[5], e6 = e[6], e8 = e[8], e9 = e[9], e10 = e[10], e12 = e[12], e13 = e[13], e14 = e[14], most = far * far;
                     for (var i = 0; i < points.Count; i++)
                     {
-                        _p.Copy(points[i]).Add(at).ApplyMatrix4(into);
-                        if (_p.LengthSq() < far * far) d = Math.Max(d, gap - depth(name, _p) * Rig.Scale);
+                        var p = points[i];
+                        double x = p.x + ox, y = p.y + oy, z = p.z + oz;
+                        double px = e0 * x + e4 * y + e8 * z + e12, py = e1 * x + e5 * y + e9 * z + e13, pz = e2 * x + e6 * y + e10 * z + e14;
+                        if (px * px + py * py + pz * pz < most) d = Math.Max(d, gap - body.Depth(part, _p.Set(px, py, pz)) * Rig.Scale);
                     }
+                }
                 return d;
             }
             // Where the fist goes with the bag `front` of the way round to the front, and how far out it had to be moved.

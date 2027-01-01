@@ -244,7 +244,8 @@ namespace PaidLeave.People
             h.ApplyPose(SkeletonRules.POSES[c.hirail == true ? "sitHand" : "sit"]);
             h.Bones.root.position.Set(c.pos.x + SEAT_X * k + SEAT_Z * s, y, c.pos.z - SEAT_X * s + SEAT_Z * k);
             h.Bones.root.rotation.Set(0, c.yaw, 0);
-            h.FitRoof(t, true);
+            // His hand is out of the window.
+            h.FitRoof(t, true, c.hirail == true ? (SeatRoom.Seat?)null : SeatRoom.Seat.Driver, c.yaw);
         }
     }
 
@@ -287,7 +288,7 @@ namespace PaidLeave.People
                         break;
                     }
                 h.ApplyPose(SkeletonRules.POSES[across < 0 ? "ride" : "sit"]);
-                h.FitRoof(f.t, true);
+                h.FitRoof(f.t, true, across < 0 ? SeatRoom.Seat.Beside : SeatRoom.Seat.Driver, turn);
                 return;
             }
             var who = Sim.Others.OfficerWho(i);
@@ -314,13 +315,19 @@ namespace PaidLeave.People
             else if (has is { } lift) pose = new List<double>(LiftCrew.LiftPose(FramePosing.Officer(o), lift.w, f.t, i));
             else if (on is { } hold) pose = Holds.BentTo(FramePosing.Officer(new OfficerFrame(o) { aimBlend = 0, crouch = false }), hold);
             else pose = OfficerAct.Lay(FramePosing.Officer(o), arm, f.t);
+            // A riot shield is held up in front, unless that arm is needed for something else.
+            var guard = up && has == null && on == null && flying == null && !hose && !bottle && arm == null && o.weapon != 4 && o.wear?.Contains("riotShield") == true;
+            if (guard) pose = new List<double>(pose) { [PoseKey.ShLx] = -0.75, [PoseKey.ShLz] = 0.25, [PoseKey.ElL] = -1.0 };
+            // The big can is worked from the chest, not along the eye: both hands stay below the gas mask.
+            if (up && o.weapon == 3 && has == null && on == null && arm == null && Items.RiotGear.HasFogger(o.wear))
+                pose = new List<double>(pose) { [PoseKey.ShRx] = pose[PoseKey.ShRx] + 0.5 * o.aimBlend, [PoseKey.ElR] = pose[PoseKey.ElR] - 0.12 * o.aimBlend, [PoseKey.ShLx] = pose[PoseKey.ShLx] + (guard ? 0 : 0.42 * o.aimBlend) };
             x.eyes = null;
             Yaw = has is { } l ? o.yaw + Math.PI + SharedMath.WrapAngle(l.yaw - o.yaw - Math.PI) * l.w : (on?.yaw ?? o.yaw) + Math.PI;
             FramePosing.Others(h, who, f, 501 + i, new FramePosing.Other
             {
                 pose = pose, limp = o.body, x = has?.x ?? on?.x ?? o.pos.x, z = has?.z ?? on?.z ?? o.pos.z,
                 yaw = Yaw,
-                armsHeld = up && (o.weapon != 0 || hose || bottle || has != null || on != null),
+                armsHeld = up && (guard || o.weapon != 0 || hose || bottle || has != null || on != null),
                 clasp = flying != null, face = up ? null : o.lying == true ? "pain" : "out",
             }, x);
             if (on != null) Holds.Mate(i, h);

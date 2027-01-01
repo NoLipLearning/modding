@@ -91,7 +91,7 @@ static class Orbit
         }
     }
 
-    static void Take(Scene scene, PerspectiveCamera cam, string to)
+    public static void Take(Scene scene, PerspectiveCamera cam, string to, PaidLeave.Flecks flecks = null, PaidLeave.Billows billows = null)
     {
         var top = new ThingThree(scene);
         top.UpdateWorld();
@@ -136,6 +136,60 @@ static class Orbit
                     }
                 }
             }
+
+        if (flecks != null) Loose();
+
+        // What Unity draws beside the scene: chips and glass, sparks, dust (Flecks.cs), and lumps of smoke and steam (Billows.cs). No soft edges.
+        void Loose()
+        {
+            const int P = PaidLeave.Flecks.PieceNumbers, A = PaidLeave.Flecks.AirNumbers;
+            static Vector3 From(float[] m, int i) => new Vector3(-m[i], m[i + 1], m[i + 2]);
+            var n = flecks.DrawPieces();
+            flecks.Changed = true;
+            for (var i = 0; i + 2 < n; i += 3) Fill(From(flecks.PieceMesh, i * P), From(flecks.PieceMesh, (i + 1) * P), From(flecks.PieceMesh, (i + 2) * P), new double[] { flecks.PieceMesh[i * P + 6], flecks.PieceMesh[i * P + 7], flecks.PieceMesh[i * P + 8] }, PaidLeave.Three.Side.Double, 1, -1);
+            var e = cam.matrixWorld.elements;
+            System.Numerics.Vector3 Mirrored(int k) => new((float)-e[k], (float)e[k + 1], (float)e[k + 2]);
+            scene.Traverse(o => { if (o.name == "radiatorSteam" || o.name == "haze" || o.name == "tyreSmoke") o.onBeforeRender?.Invoke(); });
+            billows?.Draw(new((float)e[12], (float)e[13], (float)e[14]));
+            var ball = new IcosahedronGeometry(1, 1).GetAttribute("position");
+            for (var k = 0; billows != null && k < billows.Many[PaidLeave.Billows.Cloud]; k++)
+            {
+                var l = billows.Lumps[PaidLeave.Billows.Cloud][k];
+                Vector3 Of(int i)
+                {
+                    var v = new System.Numerics.Vector4((float)ball.GetX(i), (float)ball.GetY(i), (float)ball.GetZ(i), 1);
+                    return new Vector3(-System.Numerics.Vector4.Dot(l.x, v), System.Numerics.Vector4.Dot(l.y, v), System.Numerics.Vector4.Dot(l.z, v));
+                }
+                for (var i = 0; i + 2 < ball.count; i += 3) Fill(Of(i), Of(i + 1), Of(i + 2), new double[] { l.color.X, l.color.Y, l.color.Z }, PaidLeave.Three.Side.Double, 1, -1);
+            }
+            n = flecks.DrawAir(Mirrored(12), Mirrored(0), Mirrored(4));
+            var m = flecks.AirMesh;
+            for (var i = 0; i + 3 < n; i += 4)
+            {
+                var c = new[] { From(m, i * A), From(m, (i + 1) * A), From(m, (i + 2) * A), From(m, (i + 3) * A) };
+                var colour = new double[] { m[i * A + 3], m[i * A + 4], m[i * A + 5] };
+                if (m[i * A + 10] > 0)
+                {
+                    // A puff: three discs in one another.
+                    var mid = new Vector3().Copy(c[0]).Add(c[2]).MultiplyScalar(0.5);
+                    Vector3 x = new Vector3().Copy(c[3]).Sub(c[0]).MultiplyScalar(0.5), y = new Vector3().Copy(c[1]).Sub(c[0]).MultiplyScalar(0.5);
+                    Vector3 Rim(double w, double r) => new Vector3().Copy(mid).AddScaledVector(x, Math.Cos(w) * r).AddScaledVector(y, Math.Sin(w) * r);
+                    for (var r = 0.9; r > 0.2; r -= 0.3)
+                        for (var j = 0; j < 10; j++) Fill(mid, Rim(j * Math.PI / 5, r), Rim((j + 1) * Math.PI / 5, r), colour, PaidLeave.Three.Side.Double, 0.3 * m[i * A + 6], -1);
+                    continue;
+                }
+                // (At least a dot wide, as the glow round it makes it in the game.)
+                if (m[i * A + 10] == 0)
+                {
+                    var side = new Vector3().Copy(c[1]).Sub(c[0]);
+                    var far = new Vector3().Copy(c[0]).Sub(cam.position).Length();
+                    side.MultiplyScalar(Math.Max(0, far * 0.0035 / Math.Max(1e-6, side.Length()) - 1) / 2);
+                    c[0].Sub(side); c[1].Add(side); c[2].Add(side); c[3].Sub(side);
+                }
+                Fill(c[0], c[1], c[2], colour, PaidLeave.Three.Side.Double, 0.999, -1);
+                Fill(c[0], c[2], c[3], colour, PaidLeave.Three.Side.Double, 0.999, -1);
+            }
+        }
 
         void Fill(Vector3 a, Vector3 b, Vector3 c, double[] colour, PaidLeave.Three.Side side, double solid, int who)
         {

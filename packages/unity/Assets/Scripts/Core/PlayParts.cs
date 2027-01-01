@@ -168,12 +168,15 @@ namespace PaidLeave.Core
         void Set(int weapon, double aim, double recoil, double bobX, double bobY, bool flashlight, double reload, double dt, double tick);
         /// Where the view points, how fast you move, how close a wall is, and how near whatever the flashlight lands on. Before `Set`.
         void Moving(double yaw, double pitch, double speed, double wall, double beam, double fx);
+        /// What they have on, for riot gear seen from inside. Before `Set`.
+        void Wearing(List<string> worn);
         /// A fright (shot at, hit): the hands shake for a few seconds. 0 to 1.
         void Rattle(double amount);
         /// Skin and glove colours of the officer's hands.
         void SetHandLook(HandLook look);
         /// Bodycam-off sequence: gun lowers, the gloved left hand reaches for the camera. After `Set`, like all below.
         void CamOff(double lower, double reach, double press);
+        void NoHands();
         /// The big hook, `u` seconds after its wind-up started (negative = none).
         void Punch(double u, string hand);
         /// Both hands shove forward, `u` seconds after the shove (negative = none).

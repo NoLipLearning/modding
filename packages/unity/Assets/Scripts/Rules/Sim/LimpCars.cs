@@ -108,7 +108,11 @@ namespace PaidLeave.Sim
                 && close.Exists(c => V8.Hypot(c.pos.x - b.center.x, c.pos.z - b.center.z) < 0.6);
             return new LimpAmongResult {
                 colliders = colliders.Exists(Same) ? colliders.FindAll(b => !Same(b)) : colliders,
-                cars = close.ConvertAll(c => RagdollCarSolid.CarSolid(new CarSolidCar(c) { pos = Stands(world, c) })),
+                cars = close.ConvertAll(c => {
+                    var solid = RagdollCarSolid.CarSolid(new CarSolidCar(c) { pos = Stands(world, c) });
+                    if (c.shunt is { } s && s.still == null) solid.across = s.x * V8.Cos(c.yaw) - s.z * V8.Sin(c.yaw);
+                    return solid;
+                }),
             };
         }
 
@@ -201,7 +205,7 @@ namespace PaidLeave.Sim
             {
                 var fast = Math.Abs(car.speed);
                 if (!Near(rd, car.pos.x, car.pos.z, (car.half?.z ?? 2.4) + 1.2)) continue;
-                if (rd.sleeping && (fast > 0.2 || Mayhem.On && RagdollCarSolid.In(RagdollCarSolid.CarSolid(new CarSolidCar(car) { pos = Stands(world, car) }), rd.pos)))
+                if (rd.sleeping && (fast > 0.2 || Mayhem.Apart && RagdollCarSolid.In(RagdollCarSolid.CarSolid(new CarSolidCar(car) { pos = Stands(world, car) }), rd.pos)))
                 {
                     rd.sleeping = false;
                     rd.calmTime = 0;

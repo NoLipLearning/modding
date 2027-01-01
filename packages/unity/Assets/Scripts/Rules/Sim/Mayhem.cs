@@ -45,6 +45,9 @@ namespace PaidLeave.Sim
         /// <summary>Everybody in a co-op call needs the same answer. Set before the first level is built.</summary>
         public static bool On;
 
+        /// <summary>Limp bodies keep out of each other, also with the normal falls: a hard crash (`Smash.On`) throws several people at once.</summary>
+        public static bool Apart => On || Smash.On;
+
         /// <summary>How often a car throws somebody clear, and how fast they can go up at most (m/s).</summary>
         internal static double Launch => On ? 0.6 : CarHit.CAR_HIT.launch;
         internal static double Up => On ? 6 : 5.4;

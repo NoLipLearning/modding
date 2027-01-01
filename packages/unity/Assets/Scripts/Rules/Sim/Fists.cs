@@ -478,7 +478,7 @@ namespace PaidLeave.Sim
                         || wasStaggered
                         && world.rng.Next() < PUNCH.knockDown * 2)
                     {
-                        Bodies.DropPerson(world, c.id, "takedown", new Drop { up = world.horde == null && c.hp > 0 });
+                        Bodies.DropPerson(world, c.id, "takedown", new Drop { up = !Protest.StaysDown(world) && c.hp > 0 });
                         c.state = "down";
                         c.t = 0;
                         world.events.Add(

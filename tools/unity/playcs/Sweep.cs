@@ -19,8 +19,9 @@ using Sim = PaidLeave.Sim;
 /// ALONE=pages        a picture of each menu page and of the horde's first wave, in the folder SHOTS names (Whole.cs)
 /// ALONE=room         co-op from the menus: this game hosts, a friend joins, drops out and comes back; a call with its review and video, a shift; leaving, a closed room and a cut line in the middle of a call
 /// ALONE=fixed        faults that were found and mended, each looked at once so that it stays away
+/// ALONE=reported     what Eric reported from playing, each fault looked at once (Reported.cs)
 /// SEED=5             another run of the same
-static class Sweep
+static partial class Sweep
 {
     public sealed class Kit
     {
@@ -29,6 +30,8 @@ static class Sweep
         public Action<bool, string> Want;
         public Action<double, Func<bool>> Turn;
         public Func<int> Faults;
+        /// How many clips were begun so far.
+        public Func<int> Films;
         /// What was asked for and is not there.
         public SortedSet<string> Missing;
         /// Errors that somebody caught without a word.
@@ -108,7 +111,8 @@ static class Sweep
         var t = 0.0;
         var at = (-1.0, "");
         var still = 0.0;
-        while (k.App.Desk.Mode == "video" && t < 400)
+        // (Long enough for the longest call, 13 minutes of it.)
+        while (k.App.Desk.Mode == "video" && t < 600)
         {
             k.Turn(1, () => k.App.Desk.Mode != "video");
             t++;
@@ -194,33 +198,6 @@ static class Sweep
     }
 
     sealed class Place : Sim.ISceneCastIncCivilians { public string id { get; set; } public object Copy() => new Place { id = id }; }
-    /// The chaos bot, which also shoots at drones and flies the racing drone after the two thieves.
-    public static Action<PaidLeave.Sim.PlayerInput> Player(Play play)
-    {
-        var bot = PaidLeave.Sim.Chaos.ChaosBot(12);
-        return i =>
-        {
-            var (w, b) = (play.World, bot(play.World, 0));
-            foreach (var f in typeof(PaidLeave.Sim.PlayerInput).GetFields()) f.SetValue(i, f.GetValue(b));
-            if (w.fpv?.phase is "fly" or "tour" or "open")
-            {
-                // Flies the drone after one of the two and drops nets on them (packages/sim/test/fpvPilots.ts).
-                if (w.fpv.phase != "fly") { i.fire = false; return; }
-                var d = (w.fpv.runners[0].net != null ? 1 : w.fpv.runners[1].net != null ? 0 : (int)(w.t / 5) % 2) == 1 ? w.extras[0] : w.driver;
-                double ex = d.pos.x - w.fpv.pos.x, ez = d.pos.z - w.fpv.pos.z, far = Math.Sqrt(ex * ex + ez * ez);
-                i.yaw = far < 1.6 ? w.fpv.yaw : Math.Atan2(-ex, -ez) + 0.25 * Math.Sin(w.t * 1.7 + 1);
-                i.pitch = Math.Atan2(PaidLeave.Core.PlaySounds.Height(d.pos) + 1.75 - w.fpv.pos.y, Math.Max(far, 2));
-                i.move = new PaidLeave.Sim.XZ { x = 0, z = 1 };
-                (i.sprint, i.crouchToggle, i.aim, i.fire) = (false, false, false, far < 10 && w.tick % 6 == 0);
-                return;
-            }
-            var (me, near) = (w.officer.pos, w.swarm?.list.Where(d => d.st != "fall").OrderBy(d => Math.Pow(d.x - w.officer.pos.x, 2) + Math.Pow(d.y - w.officer.pos.y, 2) + Math.Pow(d.z - w.officer.pos.z, 2)).FirstOrDefault());
-            if (near == null) return;
-            double x = near.x - me.x, y = near.y - me.y - 1.4, z = near.z - me.z;
-            (i.yaw, i.pitch, i.aim, i.fire) = (Math.Atan2(-x, -z), Math.Atan2(y, Math.Sqrt(x * x + z * z)), true, true);
-        };
-    }
-
     /// How often each recording was unpacked.
     public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, int> Unpacked = new();
 
@@ -286,7 +263,7 @@ static class Sweep
 
         // The drone mission (Eric, Jan 1: "unplayable because of too much lag"): its voices pushed each other out and were unpacked without end.
         k.App.Alone("real-drone-shoplifters", Seed);
-        k.App.Play.TestInput = Player(k.App.Play);
+        k.App.Play.TestInput = Rough.Of(k.App.Play, Seed);
         Unpacked.Clear();
         for (var i = 0; i < 90 && !Sim.FpvRules.FpvFlying(k.App.Play.World); i++) k.Turn(1, null);
         k.Turn(25, null);

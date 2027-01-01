@@ -91,10 +91,17 @@ namespace PaidLeave.Items
         List<string> kindsNow = new List<string>();
         string wornKey = "";
         Feet shod;
-        bool strapped;
+        bool strapped, hooded;
+        /// A riot shield is in the left fist.
+        public bool Shielded { get; private set; }
+        /// Inside a blow-up suit.
+        public bool Suited { get; private set; }
+        /// Something closed goes over the whole head (a suit, a riot helmet): no hair of theirs fits beside it.
+        public Action<bool> OnHood;
         void Dress()
         {
-            foreach (var w in worn) PartKits.DropModel(w.g);
+            // (The shapes of a blow-up suit belong to everybody in the same one.)
+            foreach (var w in worn) if (Inflatable.Shares(w.g)) w.g.RemoveFromParent(); else PartKits.DropModel(w.g);
             worn.Clear();
             foreach (var k in kindsNow)
                 if (Carried.WEARS[k] is Worn def)
@@ -138,8 +145,11 @@ namespace PaidLeave.Items
                     now.L = f.L ?? now.L;
                     now.R = f.R ?? now.R;
                 }
-            bool strap = kinds.Exists(Brawl.PRESSES);
+            bool strap = kinds.Exists(Brawl.PRESSES), hood = kinds.Exists(Inflatable.Hoods);
+            Shielded = kinds.Contains("riotShield");
+            Suited = Inflatable.KindOf(kinds) != null;
             kindsNow = new List<string>(kinds);
+            if (hood != hooded) OnHood?.Invoke(hooded = hood);
             // Only when the body changes: it builds the whole of it again.
             if (now?.L != shod?.L || now?.R != shod?.R || strap != strapped) onBody?.Invoke(shod = now, strapped = strap);
             Dress();
@@ -193,25 +203,36 @@ namespace PaidLeave.Items
         {
             list ??= new List<Litter>();
             if (Same(list)) return;
+            // What lies where it lay stays: in a march something is dropped every few seconds.
+            var n = 0;
+            while (n < list.Count && n < shown.Count && list[n].Equals(shown[n])) n++;
+            for (var i = n; i < models.Count; i++)
+                if (models[i] is { } gone) { if (Inflatable.Shares(gone)) gone.RemoveFromParent(); else PartKits.DropModel(gone); }
+            models.RemoveRange(n, models.Count - n);
             shown = new List<Litter>(list);
-            foreach (var m in models) PartKits.DropModel(m);
-            models.Clear();
-            foreach (var l in list)
+            for (var i = n; i < list.Count; i++)
             {
-                var m = Carried.BuildHold(l.item);
-                if (m == null) continue;
-                m.position.Set(l.x, l.y, l.z);
-                m.rotation.y = l.ry;
-                if (l.item == "lostShoe") m.scale.SetScalar(1.45);
-                double lies = Brawl.LIES[l.item];
-                if (lies != 0)
-                {
-                    m.rotation.Set(Math.PI / 2, l.ry, l.item == "bigFish" ? Math.PI / 2 : 0, "YXZ");
-                    m.position.y += lies;
-                }
-                scene.Add(m);
+                var m = Lay(list[i]);
+                if (m != null) scene.Add(m);
                 models.Add(m);
             }
+        }
+        static Group Lay(Litter l)
+        {
+            var m = l.item.StartsWith(Inflatable.LIMP, StringComparison.Ordinal) ? Inflatable.Limp(l.item) : Carried.BuildHold(l.item);
+            if (m == null) return null;
+            m.position.Set(l.x, l.y, l.z);
+            m.rotation.y = l.ry;
+            if (l.item == "lostShoe") m.scale.SetScalar(1.45);
+            var sign = l.item.StartsWith("placard", StringComparison.Ordinal);
+            if (sign) m.scale.SetScalar(Grips.GRIPS[l.item]?.size ?? 1);
+            var lies = sign ? Placards.LIES : Brawl.LIES[l.item];
+            if (lies != 0)
+            {
+                m.rotation.Set(Math.PI / 2, l.ry, l.item == "bigFish" ? Math.PI / 2 : 0, "YXZ");
+                m.position.y += lies;
+            }
+            return m;
         }
         bool Same(List<Litter> list)
         {

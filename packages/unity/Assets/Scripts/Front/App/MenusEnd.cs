@@ -29,6 +29,12 @@ namespace PaidLeave.Front
                 // No review, career or XP: a results line, then back to the title screen.
                 var me = Now.Me;
                 StopPlay();
+                if (HotAirFacts.Read(call["horde"]) is { } march)
+                {
+                    ToMenu();
+                    hotAirHud.Finish(march, me, d.Room.HasWorld ? (Action)null : () => Start(FreshSeed(lastRun)));
+                    return;
+                }
                 var text = hordeHud.Finish(HordeFacts.Read(call["horde"]), me);
                 ToMenu();
                 HordeToast(text);
@@ -277,6 +283,8 @@ namespace PaidLeave.Front
             {
                 if (e.Code != code || e.Repeat || e.CtrlKey || e.MetaKey || e.AltKey) return;
                 if (Mode != "review" || Doc.ById("review").Hidden) return;
+                // R and C reload and crouch in play: a press still meant for that does nothing here.
+                if (Clock.Now - readingAt < 1500) return;
                 if (e.Target?.Closest("input, textarea, select") != null) return;
                 e.PreventDefault();
                 then(e);

@@ -44,6 +44,8 @@ namespace PaidLeave.Core
         public IRainElsewhere rain;
         /// Smoke, steam, water and fire in the air.
         public IAirFx air;
+        /// Chips, sparks, glass and dust off a crash.
+        public IChips chips;
         /// Falls on Unity's physics (`Install()` comes before the first level is built); null: the rules' own bodies.
         public Ragdolls falls;
         /// Reads the dog's model; null: the models folder.
@@ -129,9 +131,15 @@ namespace PaidLeave.Core
         public IReadOnlyList<IPerson> extras => others;
         public IReadOnlyList<IPerson> civilians => bystanders;
         public IReadOnlyList<IPerson> teammates => mates;
+        /// The two medics, for the checks.
+        public IReadOnlyList<IPerson> Medics => medics;
 
         /// The cars' springs, for whoever connects the computers of a co-op call.
         public SprungCars Springs => springs;
+        /// What flies off crashed cars, for the checks; null without `Smash.On`.
+        public SmashFx Crashes => cars.smash;
+        /// For checks: what came off a car and does not lie still yet.
+        public IEnumerable<string> Restless => cars.Restless;
         public readonly Ragdolls Falls;
 
         readonly IPeople people;
@@ -231,6 +239,7 @@ namespace PaidLeave.Core
             Falls?.Install();
             this.lent.level?.Invoke(first);
             faces = new OtherFaces(mouths);
+            glances = new Glances((i, f) => PlaceBystander(bystanders[i], i, f));
             scene.Add(ShadowWarmer());
             underfoot = new UnderfootView(scene);
             whole = Build(first);
@@ -247,6 +256,10 @@ namespace PaidLeave.Core
             props = new SceneProps(scene);
             springs = new SprungCars(world);
             cars = new MovingCars(scene, springs);
+            Cars.Sinks = Smash.On ? 0.55f : 0.28f;
+            Cars.Drops = Smash.On;
+            if (Smash.On) cars.Panels(world);
+            if (Smash.On && lent.chips != null) cars.smash = new SmashFx(scene, lent.chips, lent.air?.Puffs(SmashFx.Most));
             tyreSmoke = new TyreSmoke(scene, lent.air?.Puffs(44));
             clods = new Clods(scene);
             cars.smokes = (c, t) => tyreSmoke.From(c.pos.x, c.pos.z, c.yaw, t);
@@ -285,6 +298,11 @@ namespace PaidLeave.Core
             var v = new LevelView(next, maxAniso, scene, look, only);
             Hills.Set(next);
             OffWalls.SetWalls(next);
+            if (only == null)
+            {
+                AtRest.Settle(v);
+                Impacts.Ready(v.root);
+            }
             return v;
         }
 
@@ -700,6 +718,7 @@ namespace PaidLeave.Core
             if (id == "k9:handler") return handler;
             if (id.StartsWith("medic:", StringComparison.Ordinal)) return At(medics, id.Substring(6));
             if (id.StartsWith("fire:", StringComparison.Ordinal)) return At(fireDept.Crew, id.Substring(5));
+            if (id.StartsWith("officer:", StringComparison.Ordinal)) return At(mates, id.Substring(8));
             var wi = (int)Raycast.WalkerIndex(id);
             return wi >= 0 ? wi < walkers.Count ? walkers[wi] : null : Bystander(id);
         }
@@ -728,6 +747,13 @@ namespace PaidLeave.Core
                 var was = wasHit.TryGetValue(e.id, out var w) ? w : (double.PositiveInfinity, double.PositiveInfinity);
                 wasHit[e.id] = (Math.Min(was.Item1, e.t), e.dead == true ? Math.Min(was.Item2, e.t) : was.Item2);
             }
+            else if (e.type == "officerHit")
+            {
+                var id = Others.OfficerWho(e.oi ?? 0);
+                wasHit[id] = (e.t, e.hp <= 0 ? e.t : double.PositiveInfinity);
+            }
+            // On their feet again.
+            else if (e.type == "officerUp" && wasHit.TryGetValue(Others.OfficerWho(e.oi ?? 0), out var hurt)) wasHit[Others.OfficerWho(e.oi ?? 0)] = (hurt.Item1, double.PositiveInfinity);
             // Somebody new.
             else if (e.type == "hordeSpawn") wasHit.Remove(e.id);
             posing.Note(e);
@@ -917,6 +943,9 @@ namespace PaidLeave.Core
         /// A call made after a real video: its moves are the video's.
         bool Real => speechScene.StartsWith("real-", StringComparison.Ordinal);
 
+        /// Who of a big crowd is posed anew in this picture (Core/Glances.cs).
+        readonly Glances glances;
+
         void PlaceBystander(IPerson h, int i, TypesFrame f)
         {
             var c = f.civilians != null && i < f.civilians.Count ? f.civilians[i] : null;
@@ -944,6 +973,10 @@ namespace PaidLeave.Core
             h.Dressed.carry.Hold(c.phone || c.body != null ? null : c.hold);
             h.Dressed.carry.Wear(c.wear);
             h.SetBareHead(c.wear != null && c.wear.Contains("bareHead"));
+            // A suit for two is a person twice as big; out of it they are themselves again.
+            var suited = Inflatable.KindOf(c.wear) != null;
+            h.Bones.root.scale.SetScalar(PaidLeave.People.Rig.Scale * (suited ? c.size ?? 1 : 1));
+            if (suited) Inflatable.Show(h.Dressed.carry, c.air ?? 1, c.haze ?? 0, c.sick ?? 0, c.wet ?? 0, h.Rough > ((c.size ?? 1) > 1 ? 1 : 0));
             Holds.Bystander(id, h, f, c.body == null);
         }
 
@@ -958,13 +991,15 @@ namespace PaidLeave.Core
             var flies = f.fpv != null && FpvRules.FpvPilot(f.fpv, i);
             b.gun.visible = o.alive && o.seated != true && o.weapon != 0 && !flies;
             var x = new FramePosing.Extra { voice = open & 3, elsewhere = o.seated == true ? null : Limp(who, f, o.body) };
+            h.Dressed.carry.Wear(o.seated == true ? RiotGear.InCar(o.wear) : o.wear);
+            h.Dressed.tools.Sprayer(RiotGear.HasFogger(o.wear));
             if (o.seated == true)
             {
                 posing.Pose(h, i, o, f, levelData.doors, x);
                 h.Update(f.t);
                 h.SetFace(new FaceInput
                 {
-                    mood = o.alive ? null : "out", opening = open, expression = o.alive ? f.acting?[who]?.expression : null, t = f.t,
+                    mood = o.alive ? CivFace(who, false) : "out", opening = open, expression = o.alive ? f.acting?[who]?.expression : null, t = f.t,
                     speaking = slot == null ? null : mouths.Speaking(slot),
                 });
                 return;
@@ -973,9 +1008,10 @@ namespace PaidLeave.Core
             h.Dressed.carry.Hold(up && o.bottle == true ? "extinguisher" : shown);
             h.Dressed.tools.Set(shown != null ? 0 : (int)o.weapon, o.recoil, f.t, recorded, o.lg);
             posing.Pose(h, i, o, f, levelData.doors, x);
-            faces.Show(h, who, f, 501 + i, b.root.position.x, b.root.position.z, posing.Yaw, null, up ? null : o.lying == true ? "pain" : "out", slot);
+            faces.Show(h, who, f, 501 + i, b.root.position.x, b.root.position.z, posing.Yaw, null, up ? CivFace(who, false) : o.lying == true ? "pain" : "out", slot);
             // After the pose: the box goes where his hands are now.
             FpvPilot.DressPilot(h, up && flies ? f.fpv : null, f.t);
+            RiotGear.Steady(h.Dressed, posing.Yaw);
         }
 
         // ---- Every picture ----
@@ -1067,7 +1103,10 @@ namespace PaidLeave.Core
                 if (d != null) PlaceSuspect(others[i], d, f, i + 1);
             }
             LayLimbs(f);
-            for (var i = 0; i < bystanders.Count; i++) PlaceBystander(bystanders[i], i, f);
+            glances.Begin(f, camera, civDefs);
+            for (var i = 0; i < bystanders.Count; i++)
+                if (glances.Skips(bystanders[i], i, f)) glances.Move(bystanders[i], f.civilians[i]);
+                else PlaceBystander(bystanders[i], i, f);
             PlaceDoors(f);
             PlaceCars(f);
             level.ApplyPieces(f.pieces, f.t);
@@ -1326,6 +1365,12 @@ namespace PaidLeave.Core
             }
             n = walkers.Count;
             for (var i = 0; i < n; i++)
+                if (!glances.Waits(walkers[i], f.walkers[i], i, f, camera, late ??= PlaceWalker)) PlaceWalker(i, f, glances.Gap(walkers[i], gap));
+        }
+        Action<int, TypesFrame, double> late;
+
+        void PlaceWalker(int i, TypesFrame f, double gap)
+        {
             {
                 var w = f.walkers[i];
                 var h = walkers[i];

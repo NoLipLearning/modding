@@ -78,7 +78,7 @@ namespace PaidLeave.Sim
         {
             Mayhem.Bodies(world);
             AgainDown(world);
-            if (world.horde != null || world.bodies == null && world.reels == null && world.driver.ragdoll == null)
+            if (Protest.StaysDown(world) || world.bodies == null && world.reels == null && world.driver.ragdoll == null)
                 return;
             var movers = new List<Mover>();
             foreach (var (id, b) in (world.bodies ?? new Table<Fallen>()).Entries()) Falling(world, id, b.rd, movers);
