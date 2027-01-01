@@ -9,9 +9,10 @@ No tick means nobody has looked at it closely in Unity yet; most of those run th
 
 Known to be missing:
 
-- Crash reports and the video of a bug report go to Sentry (`bridge/sentry.ts`, `Net/Reports.cs`) from a build that was given `SENTRY_DSN` when the game was bundled (Eric said yes on Dec 28; the address is not in this repository). A crash goes by itself, a video only when the player presses Send. Friends' voices are on no film (`friendGraph` in `audio/sfx.ts`), and such a build leaves no video file on the player's computer unless they tick the box. A build without the address sends nothing and puts the video in the player's Downloads. A crash of Unity itself is not reported.
+- Crash reports and the video of a bug report go to Sentry (`bridge/sentry.ts`, `Net/Reports.cs`) from a build that was given `SENTRY_DSN` when the game was bundled (Eric said yes on Dec 28; the address is not in this repository). A crash goes by itself, a video only when the player presses Send. Friends' voices are on no film (`friendGraph` in `audio/sfx.ts`; check: `tools/unity/stories/coop.sh friends`, then `tones.py` on the video), and such a build leaves no video file on the player's computer unless they tick the box. A build without the address sends nothing and puts the video in the player's Downloads. A crash of Unity itself is not reported.
 - Bug reports, their film, scores and the anonymous numbers are C# (`Tape/Moments.cs`, `Net/Desk.cs`; `bridge/bugs.ts` gives them the names `app.ts` knows). `--old-reports` runs the browser's own code. `node tools/unity/reports/compare.mjs` holds the two against each other without Unity. Four things did not work in Unity before: a scored call went without its replay, a report did not say what kind of computer it came from, a film that took more than two minutes to send was given up, and nobody was told that the game ends (the quit number, and your seat in a co-op game). A crash now also says which call and seed it was.
 - Films and clips on Windows (`Assets/Scripts/Tape/FilmWindows.cs`) are written but nobody has run them.
+- The player's own voice is not on a bug video in Unity (in the browser it is, unless they are muted).
 - Voice commands that listen all the time: they use Chrome's own service. Mic mode (hold and talk) is there.
 
 Not tried yet:
@@ -331,7 +332,7 @@ Every screen is REDO: today it is HTML in `packages/client/index.html`, styled b
 - [x] The plan of the video. RUN `packages/director`
 - [ ] The player: rebuilt scenes, cameras, chapters `video/player.ts`, `video/frames.ts`, `video/cutaway.ts`, `video/chestReplay.ts`, `video/dogCam.ts`, `video/fixedCams.ts`, `video/clipCards.ts`, `video/heardLines.ts`, `video/replayVoices.ts`
 - [x] What is written over it. REDO (canvas) `video/overlay.ts` · buttons and timeline `ui/videoControls.ts`
-- [ ] Saving a clip, wide and 9:16, with sound. REDO, needs another encoder `video/clipEncoder.ts`, `video/webm.ts`, `video/export.ts`, `video/vertical.ts`, `video/clipFormat.ts`, `audio/clipTape.ts`, `ui/clipUi.ts`
+- [x] Saving a clip, wide and 9:16, with sound. REDO, needs another encoder `video/clipEncoder.ts`, `video/webm.ts`, `video/export.ts`, `video/vertical.ts`, `video/clipFormat.ts`, `audio/clipTape.ts`, `ui/clipUi.ts`
 
 ## 10. Everything around it
 

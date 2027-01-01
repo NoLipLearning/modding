@@ -8,7 +8,7 @@ using F = PaidLeave.Front;
 namespace PaidLeave.Core
 {
     using Player = PaidLeave.Sim.Player;
-
+    using Stride = PaidLeave.Sim.Stride;
     /// What the display, the wheels and the hints (Assets/Scripts/Front) have to know of the call, straight from the rules. Until now
     /// packages/unity/bridge/front/*.ts worked this out in TypeScript and sent it over as a text.
     public static class PlayFacts
@@ -261,7 +261,7 @@ namespace PaidLeave.Core
         {
             var o = w.officer;
             if (!o.alive || o.seated == true || w.opts.patrol == true) return null;
-            var eye = Player.EyeOf(o);
+            var eye = Sim.Player.EyeOf(o);
             double Far(Vec3 p) => V8.Hypot(p.x - o.pos.x, p.z - o.pos.z);
             var suspects = new List<F.OutlineFacts.Person>();
             var i = -1;

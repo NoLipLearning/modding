@@ -133,6 +133,8 @@ function still(root: THREE.Object3D, x: number, z: number): Still {
   let c = open.get(key);
   if (!c) {
     c = { batch: new Batch(), group: new THREE.Group(), broken: false };
+    // Not a part of the place: town.ts leaves it out when it counts.
+    c.group.userData.loose = true;
     root.add(c.group);
     // What it is made of comes right after this call; by the first picture it is all in.
     if (!open.size)

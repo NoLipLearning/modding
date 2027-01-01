@@ -9,7 +9,13 @@ import '../../../packages/unity/bridge/places';
 import { decorateLevel, loadLevel } from '@ci/shared';
 import { buildLevelView } from '../../../packages/client/src/render/levelView';
 import { buildSet, SET_KINDS } from '../../../packages/client/src/render/setKit';
+import { createFlashLights } from '../../../packages/client/src/render/lights';
+import { solidsOf } from '../../../packages/client/src/render/ceilings';
+import { createRoadworkView } from '../../../packages/client/src/render/roadworkView';
+import { createSceneProps } from '../../../packages/client/src/render/sceneProps';
+import { createSpikeStrips } from '../../../packages/client/src/render/spikeStrip';
 import { NIGHT_LOOKS } from '../../../packages/client/src/render/style';
+import { setTerrain } from '../../../packages/client/src/render/terrain';
 import { setRenderTime } from '../../../packages/client/src/render/timeOfDay';
 
 type Any = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -169,6 +175,22 @@ export async function build(what: string, arg: string, times: number[] | string[
       [geos, G] = [new Map(), []];
       return tell(s.group, out);
     });
+  }
+  if (kind === 'small') {
+    // What lies about in the street and moves: `small.json` says where everything is at each of its moments.
+    const scene = new THREE.Scene();
+    const level = JSON.parse(arg) as never;
+    setTerrain(level);
+    const [props, strips, works, lights] = [createSceneProps(scene), createSpikeStrips(scene), createRoadworkView(scene), createFlashLights(scene)];
+    return (times as unknown as Any[]).map((m) => {
+      props.apply(m.incident, m.events, m.t);
+      strips.apply(m.strips);
+      strips.setGhost(m.ghost);
+      works.apply(m.works ?? undefined, m.t);
+      lights.flash(m.flash, m.which);
+      lights.update(0.03);
+      return tell(scene, out);
+    }).concat(JSON.stringify(solidsOf(level).map((b) => [b.center.x, b.center.y, b.center.z, b.half.x, b.half.y, b.half.z]))); // prettier-ignore
   }
   setRenderTime(a === 'own' ? null : (a as 'day'));
   const scene = new THREE.Scene();
