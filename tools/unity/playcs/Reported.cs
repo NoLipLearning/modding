@@ -49,7 +49,7 @@ static partial class Sweep
     public static void Reported(Kit k)
     {
         var only = Environment.GetEnvironmentVariable("ONLY") ?? "";
-        foreach (var (name, check) in new (string, Action<Kit>)[] { ("partner", Partner), ("reach", Reaches), ("doors", CarDoorStops), ("talk", TalkFits), ("dog", DogWaits), ("wheels", Wheels) })
+        foreach (var (name, check) in new (string, Action<Kit>)[] { ("partner", Partner), ("reach", Reaches), ("doors", CarDoorStops), ("talk", TalkFits), ("dog", DogWaits), ("wheels", Wheels), ("seat", SeatedHands) })
             if (only == "" || only.Split(',').Contains(name)) check(k);
     }
 
@@ -108,18 +108,39 @@ static partial class Sweep
         k.Turn(1, null);
         Picture(k, "side", (1.5, 1.0, 7), (-4.6, 0.6, 7), 14, 45);
         Picture(k, "rear", (-1.5, 1.3, 2.5), (-4.6, 0.5, 7), 14, 50);
-        k.App.Views.scene.Traverse(o =>
-        {
-            if (o is PaidLeave.Three.Mesh m && m.visible && m.geometry != null && Environment.GetEnvironmentVariable("FLAT") != null)
-            {
-                if (m.geometry.GetAttribute("position") == null) return;
-                m.geometry.ComputeBoundingBox();
-                if (m is PaidLeave.Three.InstancedMesh im) { Console.WriteLine($"INST {m.name} {m.material?.GetType().Name} {im.count} in {m.parent?.name}"); return; }
-                var b = m.geometry.boundingBox.Clone().ApplyMatrix4(m.matrixWorld);
-                if (b.max.x - b.min.x < 4 && b.max.z - b.min.z < 4 && b.min.x > -4 && b.max.x < 0 && b.min.z > 5.5 && b.max.z < 11) Console.WriteLine($"FLAT {m.name} {m.material?.GetType().Name} x {b.min.x:0.0}..{b.max.x:0.0} z {b.min.z:0.0}..{b.max.z:0.0} y {b.max.y:0.00} in {m.parent?.name}/{m.parent?.parent?.name} {m.geometry.GetType().Name}");
-            }
-        });
         Picture(k, "unit", (1.5, 1.0, -2), (-4.6, 0.6, -2), 14, 45);
+    }
+
+    // "suspects hands and fingers go through door and steering wheel and dash board"
+    static void SeatedHands(Kit k)
+    {
+        double worst = 0; string where = "", at = ""; int pictures = 0, off = 0;
+        foreach (var seed in new[] { Seed, 11, 29 })
+        {
+            var w = Begin(k, "traffic-stop", seed);
+            var d = w.driver;
+            w.officer.pos = new Sim.Vec3 { x = d.pos.x + 1.5, y = 0, z = d.pos.z };
+            var asked = 0;
+            for (var n = 0; n < 240 && d.state == "in_car"; n++)
+            {
+                if (n % 30 == 5 && Sim.Menu.QuickLines(w).FindAll(l => Sim.Commands.COMMANDS[l] != null && l is not ("out" or "hands")) is { Count: > 0 } lines) Sim.Commands.IssueCommand(w, lines[asked++ % lines.Count]);
+                k.Turn(0.1, null);
+                var b = k.App.Views.driver.Bones;
+                b.root.UpdateWorldMatrix(true, true);
+                var back = new PaidLeave.Three.Matrix4().Identity().SetPosition(d.pos.x, b.root.position.y, d.pos.z).Invert();
+                for (var i = 0; i < 2; i++)
+                    foreach (var far in new[] { 0.0, -0.08, -0.15 })
+                    {
+                        var p = new PaidLeave.Three.Vector3(0, far, 0).ApplyMatrix4(b.arms[i].hand.matrixWorld).ApplyMatrix4(back);
+                        var deep = Math.Max(p.x - 0.42, p.y > 0.8 && p.y < 1.06 ? p.z - 0.52 : -1);
+                        pictures++;
+                        if (deep > 0.02) off++;
+                        if (deep > worst) { worst = deep; where = $"{p.x:0.00} {p.y:0.00} {p.z:0.00}"; at = $"seed {seed} {w.t:0.0} s"; }
+                    }
+                if (seed == Seed && n % 20 == 10) Picture(k, $"{n:000}", (d.pos.x + 0.62, 1.5, d.pos.z + 0.25), (d.pos.x - 0.05, 0.9, d.pos.z + 0.3), 6, 60);
+            }
+        }
+        k.Want(worst < 0.03, $"his hands stay out of the door and the dash: {off} of {pictures} looks in them, deepest {worst * 100:0} cm ({where}, {at})");
     }
 
     // "why did the dog reandomly show up unprompted"

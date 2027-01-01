@@ -481,10 +481,16 @@ namespace PaidLeave.People
 
         /// In a car. An arm held out in front there has the wheel in its hand.
         bool driving;
-        public void FitRoof(double t, bool inCar)
+        readonly SeatRoom room = new SeatRoom();
+        bool roomy;
+        public void FitRoof(double t, bool inCar, SeatRoom.Seat? seat = null, double ahead = 0)
         {
             driving = inCar;
             poser.FitRoof(t, inCar);
+            roomy = inCar && seat != null;
+            if (!roomy) return;
+            var doing = poser.Doing;
+            room.Keep(bones, t, bones.root.position.y + poser.Sunk, ahead, seat.Value, i => OnWheel(bones.arms[i]) && (doing == null || doing[i] == null));
         }
         public void Jolt(double t, double k, double dx, double dz, double up = 1, double side = 0)
         {
@@ -527,9 +533,9 @@ namespace PaidLeave.People
                     stumps[i].quaternion.Copy(pivot.quaternion);
                 }
             sculpt.Update(t);
-            var wheel = (driving && OnWheel(bones.L), driving && OnWheel(bones.R));
-            if (wheel.Item1) bones.L.hand.quaternion.Copy(Grips.WHEEL_WRISTS[0]);
-            if (wheel.Item2) bones.R.hand.quaternion.Copy(Grips.WHEEL_WRISTS[1]);
+            var wheel = roomy ? room.On : (driving && OnWheel(bones.L), driving && OnWheel(bones.R));
+            if (!roomy && wheel.Item1) bones.L.hand.quaternion.Copy(Grips.WHEEL_WRISTS[0]);
+            if (!roomy && wheel.Item2) bones.R.hand.quaternion.Copy(Grips.WHEEL_WRISTS[1]);
             var carrier = poser.Bag.carrier;
             dressed.CarriedBy(carrier?.forward, carrier?.away);
             use.both = dressed.Update(t, poser.Free || driving, Hills.Y);

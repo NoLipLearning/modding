@@ -244,7 +244,8 @@ namespace PaidLeave.People
             h.ApplyPose(SkeletonRules.POSES[c.hirail == true ? "sitHand" : "sit"]);
             h.Bones.root.position.Set(c.pos.x + SEAT_X * k + SEAT_Z * s, y, c.pos.z - SEAT_X * s + SEAT_Z * k);
             h.Bones.root.rotation.Set(0, c.yaw, 0);
-            h.FitRoof(t, true);
+            // His hand is out of the window.
+            h.FitRoof(t, true, c.hirail == true ? (SeatRoom.Seat?)null : SeatRoom.Seat.Driver, c.yaw);
         }
     }
 
@@ -287,7 +288,7 @@ namespace PaidLeave.People
                         break;
                     }
                 h.ApplyPose(SkeletonRules.POSES[across < 0 ? "ride" : "sit"]);
-                h.FitRoof(f.t, true);
+                h.FitRoof(f.t, true, across < 0 ? SeatRoom.Seat.Beside : SeatRoom.Seat.Driver, turn);
                 return;
             }
             var who = Sim.Others.OfficerWho(i);
