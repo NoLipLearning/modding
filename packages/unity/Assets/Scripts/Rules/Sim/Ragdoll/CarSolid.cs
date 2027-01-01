@@ -18,6 +18,8 @@ namespace PaidLeave.Sim
         public double yaw;
         /// <summary>Metres a second along its nose.</summary>
         public double speed;
+        /// <summary>And to its side, while it is being shoved (`Smash.cs`).</summary>
+        public double across;
         /// <summary>Half its width low down and at the roof.</summary>
         public double low;
         public double high;
@@ -258,7 +260,7 @@ namespace PaidLeave.Sim
         static Touch Sill(CarSolid c, double lx, double ly, double lz, double r, Touch t)
         {
             var low = c.line[0][1];
-            return !Mayhem.On || t.depth > 0 || ly >= low || ly + r < low - 0.1 || Math.Abs(c.speed) > CRAWL ? t : Touch(c, lx, low + 0.01, lz, r);
+            return !Mayhem.Apart || t.depth > 0 || ly >= low || ly + r < low - 0.1 || Math.Abs(c.speed) > CRAWL ? t : Touch(c, lx, low + 0.01, lz, r);
         }
 
         /// <summary>Whether any of him is in the metal, its sill included: a car that was shoved sideways onto a sleeper has no speed of its own.</summary>
@@ -301,8 +303,9 @@ namespace PaidLeave.Sim
                 var s = V8.Sin(c.yaw);
                 var k = V8.Cos(c.yaw);
                 var back = (RagdollBody.SUBSTEPS - 1 - sub) * H * c.speed;
-                var cx = c.x - s * back;
-                var cz = c.z - k * back;
+                var aside = (RagdollBody.SUBSTEPS - 1 - sub) * H * c.across;
+                var cx = c.x - s * back - k * aside;
+                var cz = c.z - k * back + s * aside;
                 for (int i = 0; i < RagdollBody.PARTICLE_COUNT; i++)
                 {
                     double o = i * 3;
@@ -322,9 +325,9 @@ namespace PaidLeave.Sim
                     var nz = t.nz * k - t.nx * s;
                     var ny = t.ny;
                     // Speed against the metal, not against the road.
-                    var vx = (pos[(int)o] - prev[(int)o]) / H - s * c.speed;
+                    var vx = (pos[(int)o] - prev[(int)o]) / H - s * c.speed - k * c.across;
                     var vy = (pos[(int)(o + 1)] - prev[(int)(o + 1)]) / H;
-                    var vz = (pos[(int)(o + 2)] - prev[(int)(o + 2)]) / H - k * c.speed;
+                    var vz = (pos[(int)(o + 2)] - prev[(int)(o + 2)]) / H - k * c.speed + s * c.across;
                     var into = vx * nx + vy * ny + vz * nz;
                     if (into < 0)
                     {
@@ -338,13 +341,13 @@ namespace PaidLeave.Sim
                     vx -= (vx - nx * slip) * PAINT;
                     vy -= (vy - ny * slip) * PAINT;
                     vz -= (vz - nz * slip) * PAINT;
-                    var @out = Math.Min(sill ? SLIDE : PUSH, t.depth);
+                    var @out = Math.Min(sill ? SLIDE + Math.Abs(c.across) * H : PUSH, t.depth);
                     pos[(int)o] = pos[(int)o] + nx * @out;
                     pos[(int)(o + 1)] = pos[(int)(o + 1)] + ny * @out;
                     pos[(int)(o + 2)] = pos[(int)(o + 2)] + nz * @out;
-                    prev[(int)o] = pos[(int)o] - (vx + s * c.speed) * H;
+                    prev[(int)o] = pos[(int)o] - (vx + s * c.speed + k * c.across) * H;
                     prev[(int)(o + 1)] = pos[(int)(o + 1)] - vy * H;
-                    prev[(int)(o + 2)] = pos[(int)(o + 2)] - (vz + k * c.speed) * H;
+                    prev[(int)(o + 2)] = pos[(int)(o + 2)] - (vz + k * c.speed - s * c.across) * H;
                     rd.sleeping = false;
                     rd.calmTime = 0;
                     // Lying against its wheel is not being on it.

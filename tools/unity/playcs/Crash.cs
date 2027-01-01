@@ -188,7 +188,7 @@ static partial class Program
                 Orbit.Take(views.scene, views.camera, $"{shots}/{name}-{(on ? "on" : "off")}-{next:00}", flecks, billows);
                 next++;
             }
-            if (Mayhem.On)
+            if (on)
             {
                 var deep = sunk.Bad(false);
                 Console.WriteLine($"{(deep ? "BAD " : "ok  ")}{name}, limp bodies: {sunk.Said()}");

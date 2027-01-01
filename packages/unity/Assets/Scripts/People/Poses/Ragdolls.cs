@@ -650,7 +650,7 @@ namespace PaidLeave.People
                 Ploughs(w, f);
                 Kicked(w, f);
             }
-            if (Mayhem.On) Beside(w, f);
+            if (Mayhem.Apart) Beside(w, f);
             if (at > until) return;
             var h = host;
             for (; shots < w.events.Count && w.events[shots].t <= at + 1e-6; shots++)
@@ -673,7 +673,7 @@ namespace PaidLeave.People
                 if (b.thrown != null)
                 {
                     var r = LimpOf(w.civilians, f, b.thrown);
-                    if (Mayhem.On && r != null)
+                    if (Mayhem.Apart && r != null)
                     {
                         Lead(w, f, i, b, r);
                         continue;
@@ -714,7 +714,7 @@ namespace PaidLeave.People
             {
                 b.@out.CopyTo(b.was, 0);
                 h.Body(i, b.@out);
-                if (Mayhem.On && b.thrown != null) continue;
+                if (Mayhem.Apart && b.thrown != null) continue;
                 var (from, to) = b.thrown != null ? (LANDED, STILL) : (LED, LIES);
                 b.lean = Math.Max(0, Math.Min(1, (at - b.at - from) / (to - from)));
                 if (b.lean == 1) h.Follow(i);

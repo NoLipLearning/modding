@@ -33,7 +33,7 @@ namespace PaidLeave.Sim
     }
 
     /// <summary>
-    /// Harder car crashes, written in C# only, and off unless the game is started with `--crumple`: Eric sees a clip first.
+    /// Harder car crashes, written in C# only, and on unless the game is started with `--old-crashes` (Eric said yes to the clip, Jan 1).
     /// Here is the part of it that is a rule: a car that is run into gets shoved and spun, and takes along who and what is in its way,
     /// the next car too. What bends, breaks and comes off is for the eye, and follows from the dents (Cars/Cars.cs, Cars/Paint).
     /// </summary>
@@ -48,6 +48,25 @@ namespace PaidLeave.Sim
         internal const double ALONG = 5;
         internal const double TURNS = 2.6;
         internal const double MOST_SPIN = 3.4;
+
+        /// <summary>Somebody who gets up beside a car does it clear of the metal: this far (m).</summary>
+        internal const double UP = 0.4;
+
+        internal static void Clear(World world, ref double x, ref double z)
+        {
+            foreach (var car in world.cars.Each())
+            {
+                var half = car.half ?? VehicleRules.CAR_HALF;
+                double s = V8.Sin(car.yaw), c = V8.Cos(car.yaw), dx = x - car.pos.x, dz = z - car.pos.z;
+                double ax = dx * c - dz * s, az = dx * s + dz * c;
+                double ox = half.x + UP - Math.Abs(ax), oz = half.z + UP - Math.Abs(az);
+                if (ox <= 0 || oz <= 0) continue;
+                if (ox < oz) ax += ax < 0 ? -ox : ox;
+                else az += az < 0 ? -oz : oz;
+                x = car.pos.x + ax * c + az * s;
+                z = car.pos.z - ax * s + az * c;
+            }
+        }
 
         /// <summary>So fast a crash makes people beside it stumble, and so fast it takes them off their feet (m/s).</summary>
         internal const double JUMP = 9;

@@ -101,8 +101,8 @@ namespace PaidLeave.Core
             var tapes = Eye.Tapes = new Tapes(sound.Mixer, Temp("films"));
             // --chaos: wilder falls and crashes (Rules/Sim/Mayhem.cs). Before anything of a level is made. --call=chaos:skittles and others: Staged.cs.
             Sim.Mayhem.On = args.Contains("--chaos");
-            // --crumple: harder car crashes (Rules/Sim/Smash.cs). --call=crash:wall and others: StagedCrashes.cs.
-            Sim.Smash.On = args.Contains("--crumple");
+            // Harder car crashes (Rules/Sim/Smash.cs); --old-crashes: as they were. --call=crash:wall and others: StagedCrashes.cs.
+            Sim.Smash.On = !args.Contains("--old-crashes");
             // --old-bodies: falls as the rules' own physics has them.
             if (!args.Contains("--old-bodies")) limp = new LimpPhysics(new Limp { wild = Sim.Mayhem.On });
 

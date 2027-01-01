@@ -4,12 +4,12 @@ using PaidLeave.Sim;
 
 namespace PaidLeave.Core
 {
-    /// Car crashes put in place for a short film: `--csharp --film=<folder> --call=crash:wall`, with and without `--crumple`
+    /// Car crashes put in place for a short film: `--csharp --film=<folder> --call=crash:wall`, with and without `--old-crashes`
     /// (Rules/Sim/Smash.cs). Who drives where is arranged here; what comes of it is the rules' and the cars' own.
     /// It starts after half a second, and is over by the ninth. tools/unity/playcs draws them without Unity (`-- crash`).
     public static class StagedCrashes
     {
-        public static readonly string[] Names = { "wall", "tbone", "row", "ambulance", "kinds" };
+        public static readonly string[] Names = { "wall", "tbone", "row", "ambulance", "kinds", "ladder" };
 
         /// Before the first picture of a call that has just begun.
         public static void Begin(Play play, string name)
@@ -66,6 +66,8 @@ namespace PaidLeave.Core
                     top = 18;
                     break;
                 case "row":
+                // (The same, seen from higher up: the ladder on its roof.)
+                case "ladder":
                     Mine(1, -14, 0, "engine");
                     // (The colour says what kind it is: a small one, a pickup, an ordinary one. See `PaintedCars`.)
                     Stands("a", 0.4, 17, 0.06, "", 0x2a9a8a);
@@ -161,6 +163,7 @@ namespace PaidLeave.Core
                     "wall" => (P(-13.4, 2.6, -136), P(-20.4, 0.8, -138.6), 50),
                     "kinds" => (P(0.2, 6.5, 26), P(0, 0.3, 14), 60),
                     "row" => (P(8.3, 2.6, 21.5), P(0.9, 0.9, Math.Max(13, Math.Min(21.5, at.z + 9))), 62),
+                    "ladder" => (P(-7, 6.5, 15), P(0.3, 1.8, 10.5), 62),
                     "ambulance" => (P(-10.5, 3, 28.5), P(1, 0.6, 26.5), 62),
                     _ => (P(5.4, 2.3, 34.5), P(0, 0.9, Math.Max(13, Math.Min(27, at.z + 9))), 50),
                 };

@@ -23,7 +23,7 @@
 - `Shared/TimeOfDay.cs`: the video's title card says the recording's hour (`CaptionAt`, the same in TypeScript).
 - `Director/Best.cs`: a best moment stops before the bodycam is switched off (`LitUntil`, the same in TypeScript).
 - `Sim/Mayhem.cs` (new, C# only, off unless the game starts with `--chaos`) and the lines that ask it in `Sim/CarHit.cs`, `Sim/Tumble.cs`, `Sim/Vehicle.cs`, `Sim/LimpCars.cs`: wilder falls and crashes.
-- `Sim/Smash.cs` (new, C# only, off unless the game starts with `--crumple`), the two places that ask it in `Sim/Vehicle.cs`, and `Vehicle.shunt` in `Plumbing/Sim.Types.cs`: a car that is run into is shoved.
+- `Sim/Smash.cs` (new, C# only, off with `--old-crashes`; this check leaves it off), the two places that ask it in `Sim/Vehicle.cs`, and `Vehicle.shunt` in `Plumbing/Sim.Types.cs`: a car that is run into is shoved.
 
 Add a line here with every other change.
 

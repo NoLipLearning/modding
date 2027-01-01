@@ -70,7 +70,7 @@ namespace PaidLeave.CarPaint
         /// it does so in. Whoever draws smoke and chips hangs in here.
         public Action<FrameCars, double> smokes, digs;
 
-        /// With `--crumple`: hoods, trunk lids, light bars and ladders that come off. Or null.
+        /// With `Smash.On`: hoods, trunk lids, light bars and ladders that come off. Or null.
         LoosePanels panels;
 
         /// For checks: the hoods, lids and bars off their cars that do not lie still yet.

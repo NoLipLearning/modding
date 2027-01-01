@@ -50,6 +50,8 @@ static partial class Program
             if (only != null && only != name && only != name.Split(':')[0]) continue;
             if (!on && Environment.GetEnvironmentVariable("ONLY") == "on") continue;
             Mayhem.On = on;
+            // CRUMPLE=1: with the harder car crashes, as in the game.
+            Smash.On = Environment.GetEnvironmentVariable("CRUMPLE") == "1";
             answers.Clear();
             Play play = null;
             // WAV=<folder with sfx/*.ogg>: what is heard goes into <scene>-on.raw there (48 kHz, stereo, 32-bit floats).
@@ -147,7 +149,7 @@ static partial class Program
             if (wrong) bad++;
             Console.WriteLine($"{(wrong ? "BAD " : "ok  ")}{name}, {(on ? "wild" : "as it is")}: {far.Count} people went down, highest {string.Join(" ", high.Select(h => $"{h.Key} {h.Value:0.0}/{far[h.Key]:0.0}"))} (m up/away); {w.toppled?.Count ?? 0} street things run over, {w.knocked?.Count ?? 0} knocked out of the way; Unity got {real.things.Count} things ({real.heavy} big), {real.thrown.Count} bodies, {real.woken} wakes, {real.shapes.Count} car shapes; floating: {string.Join(", ", floats)}");
         }
-        Mayhem.On = false;
+        Mayhem.On = Smash.On = false;
         return bad;
     }
 }

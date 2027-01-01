@@ -101,5 +101,5 @@ Copied as they are, though they look like faults (for Eric to decide on later):
   that was 392 pictures, now 95, mostly quick swings. The same check counts them.
 - **Chairs, toilets and benches** have a seat and a back for whoever falls on them. They were one block as high as the back, so people thrown onto
   a row of chairs lay a metre up, on nothing. Unity's physics now has sofas in their real shape too (`SoftSeat` in `Rules/Sim/LimpCars.cs`).
-- **Harder car crashes, off until Eric has seen them** (`--crumple`, `Rules/Sim/Smash.cs`): a struck car is shoved and spun and takes along who
+- **Harder car crashes, on since Eric said yes to them on Jan 1** (`--old-crashes` turns them off, `Rules/Sim/Smash.cs`): a struck car is shoved and spun and takes along who
   and what is in its way; metal folds, hoods, lids, light bars and ladders come off, with sparks, glass and steam. More in `docs/unity-port.md`, "Cars".

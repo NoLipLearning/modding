@@ -340,9 +340,9 @@ namespace PaidLeave
 
         // ---- the body on its four springs ----
 
-        /// How far in a bumper sits after the hardest hit (m): as far as the metal behind it went, which is further with `--crumple`.
+        /// How far in a bumper sits after the hardest hit (m): as far as the metal behind it went, which is further with `Smash.On`.
         public static float Sinks = 0.28f;
-        /// With `--crumple` a bumper that tears falls off: one that hung on by a bolt in front of a folded nose leaned on nothing.
+        /// With `Smash.On` a bumper that tears falls off: one that hung on by a bolt in front of a folded nose leaned on nothing.
         public static bool Drops;
 
         struct Lean { public float heave, pitch, roll; }
