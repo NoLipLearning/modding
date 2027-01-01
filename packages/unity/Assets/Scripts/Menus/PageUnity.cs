@@ -30,8 +30,8 @@ namespace PaidLeave
         public Func<double> Now;
 
         /// Opens the game's whole page (index.html and styles.css, from `page.json`). `downloads`: where what the player saves goes,
-        /// if not to their own Downloads.
-        public PageUnity(string downloads = null)
+        /// if not to their own Downloads. `rolls`: with the films in the menus.
+        public PageUnity(string downloads = null, bool rolls = true)
         {
             Now = wall;
             if (downloads != null) sheet.Downloads = downloads;
@@ -39,7 +39,7 @@ namespace PaidLeave
                 Letters.Add((string)f["name"], (int)f["weight"], Resources.Load<TextAsset>("hud/" + (string)f["file"]).bytes);
             var folder = Rules.Files;
             sheet.File = f => Path.Combine(folder, f) is var p && File.Exists(p) ? File.ReadAllBytes(p) : null;
-            films = new FilmsUnity(sheet, Front.Film.Heard);
+            films = new FilmsUnity(sheet, Front.Film.Heard, rolls);
             Clock.Fault = Debug.LogException;
             Front.Pen.Wide = sheet.Wide;
             Front.Pen.Forget();
@@ -148,6 +148,8 @@ namespace PaidLeave
             if (Keyboard.current != null) Keyboard.current.onTextInput -= Typed;
             Application.focusChanged -= Focus;
             (Doc.Host, Painting.Host) = (null, null);
+            Shader.SetGlobalVector(Box, Vector4.zero);
+            Shader.SetGlobalTexture(Sheet, Texture2D.blackTexture);
             films.Dispose();
             sheet.Dispose();
             if (picture != null) UnityEngine.Object.Destroy(picture);
