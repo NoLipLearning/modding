@@ -5249,6 +5249,7 @@ namespace PaidLeave.Sim
             traffic = o.traffic;
             crowd = o.crowd;
             horde = o.horde;
+            mobs = o.mobs;
             t = o.t;
             tick = o.tick;
             secretT = o.secretT;

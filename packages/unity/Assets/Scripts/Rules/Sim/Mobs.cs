@@ -1,0 +1,656 @@
+// Written for the C# game: the old one has no crowds like these.
+using System;
+using System.Collections.Generic;
+
+namespace PaidLeave.Sim
+{
+    // (Only what is an ICopy is written into a snapshot: Runtime/Json.cs.)
+
+    /// <summary>A crowd somebody asks for, as plain data: from it every computer makes the same people.</summary>
+    public sealed partial class MobPlan : ICopy
+    {
+        public object Copy() => MemberwiseClone();
+        public string id;
+        /// <summary>How many people, the middle of where they stand and how far from it (m).</summary>
+        public double n;
+        public XZ at;
+        public double r;
+        /// <summary>The way they face; left out: whatever there is to see.</summary>
+        public double? yaw;
+        /// <summary>"gawk" (onlookers), "protest" (they chant and press forward) or "held" (somebody else moves them).</summary>
+        public string mood;
+        /// <summary>Shown in captions.</summary>
+        public string name;
+        /// <summary>Where nobody may stand: a doorway, a way through. Doors are kept clear without asking.</summary>
+        public List<MobClear> clear;
+    }
+
+    public sealed partial class MobClear : ICopy
+    {
+        public object Copy() => MemberwiseClone();
+        public double x;
+        public double z;
+        public double r;
+    }
+
+    /// <summary>What makes a bystander one of a crowd.</summary>
+    public sealed partial class Mob : ICopy
+    {
+        public object Copy() => MemberwiseClone();
+        public string plan;
+        public string mood;
+        /// <summary>Somebody else decides what they do: the crowd only keeps people out of each other.</summary>
+        public bool held;
+        /// <summary>stand, film, chant; flinch, duck, flee, look (back at it, from a distance), home.</summary>
+        public string act;
+        /// <summary>Something has happened and they notice at `at`; they do `then` until `until`.</summary>
+        public string then;
+        public double at;
+        public double until;
+        public double speed;
+        /// <summary>Where they belong, and what they run from or look at.</summary>
+        public XZ home;
+        public XZ from;
+        public XZ look;
+        /// <summary>How easily they scare (0 to 1), and their own beat.</summary>
+        public double nerve;
+        public double beat;
+        /// <summary>Running round something: turned by this much (radians), and for how long they have been stuck (s).</summary>
+        public double bend;
+        public double stuck;
+        /// <summary>No second stumble before this.</summary>
+        public double sure;
+    }
+
+    public sealed partial class MobState : ICopy
+    {
+        public object Copy() => MemberwiseClone();
+        /// <summary>The crowd's own row of dice, and how many of `world.events` it has seen.</summary>
+        public double rng;
+        public double seen;
+        /// <summary>Who tripped over whom so far.</summary>
+        public double trips;
+    }
+
+    public sealed partial class WorldOpts
+    {
+        /// <summary>Crowds at this call (Mobs.cs). None: the call as it always was.</summary>
+        public List<MobPlan> mobs;
+    }
+
+    public sealed partial class Civilian
+    {
+        /// <summary>One of a crowd (Mobs.cs).</summary>
+        public Mob mob;
+    }
+
+    public sealed partial class World
+    {
+        public MobState mobs;
+    }
+
+    public sealed partial class Rest2
+    {
+        public MobState mobs;
+    }
+
+    /// <summary>
+    /// Big crowds. Everybody in one is a bystander like any other, so a round, a taser, spray, a car and the camera treat
+    /// them the same. What is different is the brain: one look at what happened for the whole crowd, and for each person
+    /// only what is near them, so that a hundred cost little. Dice come from the crowd's own row, never from `world.rng`.
+    /// </summary>
+    public static class Mobs
+    {
+        /// <summary>The most people in all crowds of a call together.</summary>
+        public const int MOST = 100;
+        /// <summary>The most of them a stumble may have on the ground at once. Whoever is hit still falls.</summary>
+        public const int MOST_TRIPPED = 12;
+
+        const string ID = "mob:";
+        const double SEED_MIX = 0x3b0b5;
+        /// <summary>How much room somebody takes up, and how near a runner has to come to bump into them (m).</summary>
+        const double ROOM = 0.62, BUMP = 0.5;
+        /// <summary>Standing in a crowd they are this far apart (m).</summary>
+        const double APART = 0.8;
+        const double R = 0.28;
+        /// <summary>Nobody stands nearer than this to a door, to the officers' start or to what the call is about (m).</summary>
+        const double DOOR = 1.9, START = 2.2;
+
+        public static List<MobPlan> Of(IWorldOpts opts) => (opts as WorldOpts)?.mobs;
+        public static bool Is(string id) => id.StartsWith(ID, StringComparison.Ordinal);
+
+        /// <summary>Everybody in every crowd: the same call with them added to its bystanders.</summary>
+        public static IIncident Incident(IIncident incident, List<MobPlan> plans)
+        {
+            if (plans == null || plans.Count == 0) return incident;
+            var all = (incident.civilians ?? new List<CivilianDef>()).FindAll(c => !Is(c.id));
+            var some = all.Count > 0 ? all[0] : null;
+            var n = 0;
+            foreach (var p in plans)
+                for (var k = 0; k < p.n && n < MOST; k++, n++)
+                    all.Add(new CivilianDef {
+                        id = ID + n,
+                        name = p.name ?? (p.mood == "gawk" ? "Onlooker" : "Protester"),
+                        start = some?.start ?? "playerStart",
+                        exit = some?.exit ?? "playerStart",
+                        odds = new Table<double?> { ["calm"] = 1 },
+                        asHappened = "calm",
+                    });
+            var copy = (IIncident)incident.Copy();
+            copy.civilians = all;
+            return copy;
+        }
+
+        /// <summary>Puts them in place as the call is made. Whoever finds no room is not there.</summary>
+        public static void Begin(World world)
+        {
+            var plans = Of(world.opts);
+            if (plans == null || plans.Count == 0) return;
+            var rng = RngRules.CreateRng(Js.Ushr(Js.Xor32(world.seed, SEED_MIX), 0));
+            var taken = new List<XZ>();
+            foreach (var c in world.civilians) taken.Add(c.pos);
+            var n = 0;
+            foreach (var p in plans)
+                for (var k = 0; k < p.n && n < MOST; k++, n++)
+                {
+                    var at = Spot(world, p, rng, taken);
+                    if (at == null) continue;
+                    taken.Add(at);
+                    world.civilians.Add(Person(world, p, ID + n, at, rng));
+                }
+            world.mobs = new MobState { rng = rng.State(), seen = world.events.Count };
+        }
+
+        /// <summary>Thick in the middle and thin at the edge, as crowds are.</summary>
+        static Vec3 Spot(World world, MobPlan p, Rng rng, List<XZ> taken)
+        {
+            for (var go = 0; go < 60; go++)
+            {
+                var a = rng.Range(0, Math.PI * 2);
+                var r = p.r * V8.Pow(rng.Next(), 0.6);
+                var at = new Vec3 { x = p.at.x + V8.Sin(a) * r, y = 0, z = p.at.z + V8.Cos(a) * r };
+                if (!Nav.Walkable(world.level, at, at) || Blocked(world, p, at)) continue;
+                if (taken.Exists(t => Near(t, at, APART))) continue;
+                at.y = SharedTerrain.HeightAt(world.level, at.x, at.z);
+                return at;
+            }
+            return null;
+        }
+
+        static bool Near(XZ a, XZ b, double r)
+        {
+            double x = a.x - b.x, z = a.z - b.z;
+            return x * x + z * z < r * r;
+        }
+
+        static bool Blocked(World world, MobPlan p, XZ at)
+        {
+            if (p?.clear != null) foreach (var c in p.clear) if (V8.Hypot(at.x - c.x, at.z - c.z) < c.r) return true;
+            foreach (var o in world.officers) if (Near(o.pos, at, START)) return true;
+            if (Near(world.driver.pos, at, START)) return true;
+            foreach (var c in world.cars) if (Near(c.pos, at, 3)) return true;
+            return AtDoor(world, at);
+        }
+
+        static bool AtDoor(World world, XZ at)
+        {
+            if (world.level.doors == null) return false;
+            foreach (var d in world.level.doors) if (Near(d.hinge, at, DOOR)) return true;
+            return false;
+        }
+
+        static Civilian Person(World world, MobPlan p, string id, Vec3 at, Rng rng)
+        {
+            var pose = SkeletonRules.POSES["idle"];
+            var look = new XZ { x = world.officer.pos.x, z = world.officer.pos.z };
+            var films = p.mood == "gawk" && rng.Next() < 0.35;
+            return new Civilian {
+                id = id,
+                name = p.name ?? (p.mood == "gawk" ? "Onlooker" : "Protester"),
+                behavior = films ? "film" : "calm",
+                state = "idle",
+                pos = at,
+                yaw = p.yaw ?? V8.Atan2(look.x - at.x, look.z - at.z),
+                hp = 100,
+                pose = pose.Slice(),
+                blend = pose.Slice(),
+                path = new List<Vec3>(),
+                told = new Table<double?>(),
+                phoneOut = films,
+                mob = new Mob {
+                    plan = p.id,
+                    mood = p.mood,
+                    held = p.mood == "held",
+                    act = films ? "film" : p.mood == "protest" ? "chant" : "stand",
+                    home = new XZ { x = at.x, z = at.z },
+                    look = look,
+                    nerve = rng.Next(),
+                    beat = rng.Range(0, Math.PI * 2),
+                    until = rng.Range(1, 6),
+                },
+            };
+        }
+
+        static bool Up(Civilian c) => c.state != "down" && c.state != "gone";
+
+        /// <summary>Everybody near this spot gets a fright: the nearest first, and it runs through the crowd from there.</summary>
+        public static void Scare(World world, double x, double z, double r, string kind = "shot")
+        {
+            if (world.mobs == null) return;
+            var rng = RngRules.CreateRng(world.mobs.rng);
+            Hear(world, rng, x, z, r, kind);
+            world.mobs.rng = rng.State();
+        }
+
+        static void Hear(World world, Rng rng, double x, double z, double r, string kind)
+        {
+            foreach (var c in world.civilians)
+            {
+                var m = c.mob;
+                if (m == null || m.held || !Up(c)) continue;
+                var d = Math.Sqrt((c.pos.x - x) * (c.pos.x - x) + (c.pos.z - z) * (c.pos.z - z));
+                if (d > r) continue;
+                // A shot sends nearly everybody off. Anything less, only those right beside it; the others jump, and then look.
+                var close = 1 - d / r;
+                var scared = kind == "shot" ? 0.45 + close * 0.6 : close * 0.9 - 0.15;
+                var roll = rng.Next() * 0.7 + (1 - m.nerve) * 0.3;
+                if (m.act == "flee" && roll >= scared) continue;
+                m.then = roll < scared ? (kind == "shot" && rng.Next() < 0.18 ? "duck" : "flee") : "flinch";
+                m.at = world.t + d / 16 + rng.Range(0.05, 0.4);
+                m.from = new XZ { x = x, z = z };
+                m.speed = rng.Range(2.9, 4.4);
+                m.bend = 0;
+                m.stuck = 0;
+            }
+        }
+
+        /// <summary>What has happened since the last tick, once for everybody.</summary>
+        static void Listen(World world, Rng rng)
+        {
+            var s = world.mobs;
+            for (var i = (int)s.seen; i < world.events.Count; i++)
+            {
+                var e = world.events[i];
+                if (e.type == "shot" && e.from is XZ gun) Hear(world, rng, gun.x, gun.z, 30, "shot");
+                else if (e.type == "taser" && e.a is XZ a) Hear(world, rng, a.x, a.z, 9, "taser");
+                else if (e.type == "carHit" && e.at is XZ hit) Hear(world, rng, hit.x, hit.z, 12, "car");
+                else if (e.type == "civilianHit" && Js.Same(e.weapon, "spray") && world.civilians.Find(q => q.id == e.id) is { } hurt)
+                    Hear(world, rng, hurt.pos.x, hurt.pos.z, 4, "spray");
+            }
+            s.seen = world.events.Count;
+        }
+
+        // Who is where, by square metre. Filled anew every tick, so it holds nothing from one call to the next.
+        sealed class Floor
+        {
+            const int SIZE = 512;
+            readonly int[] head = new int[SIZE];
+            int[] next = new int[128];
+            public readonly List<Civilian> all = new List<Civilian>();
+            static int Key(int x, int z) => (x * 73856093 ^ z * 19349663) & (SIZE - 1);
+            public void Fill(World world)
+            {
+                all.Clear();
+                Array.Fill(head, -1);
+                foreach (var c in world.civilians)
+                {
+                    if (c.state == "gone" || c.pos.y < -1) continue;
+                    var i = all.Count;
+                    all.Add(c);
+                    if (i == next.Length) Array.Resize(ref next, i * 2);
+                    var k = Key((int)Math.Floor(c.pos.x), (int)Math.Floor(c.pos.z));
+                    (next[i], head[k]) = (head[k], i);
+                }
+            }
+            /// Everybody within a metre, by their number in `all`. Two squares may share a drawer, so the caller measures.
+            public void Beside(XZ p, List<int> to)
+            {
+                to.Clear();
+                int x = (int)Math.Floor(p.x), z = (int)Math.Floor(p.z);
+                for (var i = x - 1; i <= x + 1; i++)
+                    for (var j = z - 1; j <= z + 1; j++)
+                        for (var n = head[Key(i, j)]; n >= 0; n = next[n])
+                            if (Near(all[n].pos, p, 1) && !to.Contains(n)) to.Add(n);
+            }
+        }
+        [ThreadStatic] static Floor floor;
+        [ThreadStatic] static List<int> beside;
+
+        /// <summary>One tick for every crowd, after the other bystanders have had theirs.</summary>
+        public static void Update(World world)
+        {
+            var s = world.mobs;
+            if (s == null) return;
+            var rng = RngRules.CreateRng(s.rng);
+            Listen(world, rng);
+            floor ??= new Floor();
+            beside ??= new List<int>();
+            floor.Fill(world);
+            var down = 0;
+            Civilian fallen = null;
+            foreach (var c in floor.all)
+                if (c.state == "down")
+                {
+                    down++;
+                    if (c.hp > 0) fallen = c;
+                }
+            var solids = StopCar.GeometryNow(world).solids;
+            foreach (var c in world.civilians)
+            {
+                var m = c.mob;
+                if (m == null || c.state == "gone") continue;
+                if (!m.held) c.t += Types.DT;
+                if (Ems.OnGurney(world, c.id))
+                {
+                    c.stride = null;
+                    continue;
+                }
+                if (c.state == "down")
+                {
+                    if (!m.held) Show(c, SkeletonRules.POSES["down"], c.yaw, 0, 9);
+                    continue;
+                }
+                double x = c.pos.x, z = c.pos.z;
+                var reeling = CarHit.Reeling(world, c.id);
+                var own = !m.held && !reeling;
+                if (own) Think(world, c, rng, fallen);
+                var (vx, vz) = own ? Want(world, c) : (0, 0);
+                Press(world, c, rng, ref vx, ref vz, ref down);
+                // Somebody next to them took them along.
+                if (c.state == "down") continue;
+                if (vx != 0 || vz != 0)
+                {
+                    c.pos.x += vx * Types.DT;
+                    c.pos.z += vz * Types.DT;
+                    Player.Collide(c.pos, R, solids, world.level.bounds);
+                    Doors.CollideDoors(world, c.pos, R);
+                    VehicleRules.CollideCars(world, c.pos, R);
+                    c.pos.y = SharedTerrain.HeightAt(world.level, c.pos.x, c.pos.z);
+                }
+                if (m.held) continue;
+                double gx = (c.pos.x - x) / Types.DT, gz = (c.pos.z - z) / Types.DT;
+                if (own) Stuck(c, Math.Sqrt(vx * vx + vz * vz), Math.Sqrt(gx * gx + gz * gz));
+                var push = reeling && world.going != null ? world.going[c.id] : null;
+                var speed = push != null ? Math.Sqrt(push.vx * push.vx + push.vz * push.vz) : Math.Sqrt(gx * gx + gz * gz);
+                var moves = own && speed > 0.7 && (m.act == "flee" || m.act == "home");
+                var to = m.act == "flee" || m.act == "home" ? null : m.act == "flinch" || m.act == "duck" ? m.from : m.look;
+                var yaw = moves ? V8.Atan2(gx, gz) : to != null && !reeling ? V8.Atan2(to.x - c.pos.x, to.z - c.pos.z) : c.yaw;
+                Show(c, Pose(world, c, reeling), yaw, speed, m.act == "flinch" || m.act == "duck" ? 14 : 7);
+            }
+            s.rng = rng.State();
+        }
+
+        static void Act(Civilian c, string act, double until)
+        {
+            var m = c.mob;
+            m.act = act;
+            m.until = until;
+            c.phoneOut = act == "film" || act == "look" && c.behavior == "film";
+            c.scared = act == "flee" || act == "duck";
+        }
+
+        static void Think(World world, Civilian c, Rng rng, Civilian fallen)
+        {
+            var m = c.mob;
+            var t = world.t;
+            if (c.state == "handsUp" || c.state == "kneel")
+            {
+                // Nobody has looked at them for a while: that was that.
+                if (c.t < 20) return;
+                (c.state, c.t) = ("idle", 0);
+            }
+            if (m.then != null && t >= m.at)
+            {
+                var then = m.then;
+                m.then = null;
+                Act(c, then, t + (then == "flee" ? rng.Range(2.2, 4.2) : then == "duck" ? rng.Range(1.2, 2.4) : rng.Range(0.45, 0.9)));
+                return;
+            }
+            if (t < m.until) return;
+            switch (m.act)
+            {
+                case "duck":
+                    Act(c, "flee", t + rng.Range(2, 4));
+                    return;
+                case "flee":
+                    // Far enough: turn round, and is that thing still recording?
+                    m.look = m.from;
+                    Act(c, "look", t + rng.Range(3, 8));
+                    return;
+                case "look":
+                    Act(c, "home", t + 12);
+                    return;
+                case "home":
+                    // Could not get back: this will do.
+                    m.home = new XZ { x = c.pos.x, z = c.pos.z };
+                    break;
+            }
+            // What is there to see? Somebody on the ground beats everything.
+            XZ see = world.officer.pos;
+            if (fallen != null && fallen != c && Near(fallen.pos, c.pos, 14)) see = fallen.pos;
+            else if (world.opts.patrol != true && Near(world.driver.pos, c.pos, 25) && rng.Next() < 0.5) see = world.driver.pos;
+            m.look = new XZ { x = see.x, z = see.z };
+            var films = c.behavior == "film" || fallen != null && rng.Next() < 0.25;
+            Act(c, films ? "film" : m.mood == "protest" && rng.Next() < 0.7 ? "chant" : "stand", t + rng.Range(2, 6));
+        }
+
+        /// <summary>Which way they want to go, and how fast (m/s).</summary>
+        static (double, double) Want(World world, Civilian c)
+        {
+            var m = c.mob;
+            if (c.state == "handsUp" || c.state == "kneel" || m.act == "duck") return (0, 0);
+            double x, z, v;
+            if (m.act == "flee" || m.act == "flinch")
+            {
+                (x, z) = (c.pos.x - m.from.x, c.pos.z - m.from.z);
+                v = m.act == "flee" ? m.speed : 0.9;
+            }
+            else if (m.act == "look") return (0, 0);
+            else
+            {
+                (x, z) = (m.home.x - c.pos.x, m.home.z - c.pos.z);
+                if (m.mood == "protest" && m.act != "home")
+                {
+                    // They surge, a row at a time, toward whoever they are shouting at.
+                    double lx = m.look.x - m.home.x, lz = m.look.z - m.home.z, far = Math.Sqrt(lx * lx + lz * lz);
+                    var k = far < 1.5 ? 0 : 0.9 * Math.Max(0, V8.Sin(world.t * 0.9 - far * 0.35)) / far;
+                    x += lx * k;
+                    z += lz * k;
+                }
+                var off = Math.Sqrt(x * x + z * z);
+                if (off < (m.act == "home" ? 0.4 : 0.25))
+                {
+                    if (m.act == "home") m.until = world.t;
+                    return (0, 0);
+                }
+                v = m.act == "home" && off > 2 ? 1.5 : Math.Min(1.1, off * 1.5);
+            }
+            var l = Math.Sqrt(x * x + z * z);
+            if (l < 0.01) return (0, 0);
+            if (c.sore != null) v *= Gait.LIMP_PACE;
+            (x, z) = (x / l, z / l);
+            if (m.bend != 0)
+            {
+                double s = V8.Sin(m.bend), k = V8.Cos(m.bend);
+                (x, z) = (x * k + z * s, z * k - x * s);
+            }
+            return (x * v, z * v);
+        }
+
+        static void Stuck(Civilian c, double want, double got)
+        {
+            var m = c.mob;
+            if (want < 1 || got > want * 0.4)
+            {
+                m.stuck = 0;
+                return;
+            }
+            m.stuck += Types.DT;
+            if (m.stuck < 0.25) return;
+            m.stuck = 0;
+            // Along the wall, to their own side; then further round.
+            m.bend = Math.Abs(m.bend) > 2.5 ? 0 : m.bend + (m.beat > Math.PI ? 0.9 : -0.9);
+        }
+
+        /// <summary>People keep out of each other. A runner bumps whoever stands there, and trips over whoever lies there.</summary>
+        static void Press(World world, Civilian c, Rng rng, ref double vx, ref double vz, ref int down)
+        {
+            var m = c.mob;
+            floor.Beside(c.pos, beside);
+            var v = Math.Sqrt(vx * vx + vz * vz);
+            double px = 0, pz = 0;
+            foreach (var n in beside)
+            {
+                var o = floor.all[n];
+                if (o == c || o.state == "gone") continue;
+                double x = c.pos.x - o.pos.x, z = c.pos.z - o.pos.z;
+                var d = Math.Sqrt(x * x + z * z);
+                var ahead = v > 2 && -(x * vx + z * vz) > 0.3 * d * v;
+                if (o.state == "down")
+                {
+                    if (ahead && d < BUMP && world.t >= m.sure)
+                    {
+                        m.sure = world.t + 1.5;
+                        if (down < MOST_TRIPPED && rng.Next() < 0.8) Trip(world, c, vx / v, vz / v, v, ref down);
+                        if (c.state == "down") return;
+                    }
+                    continue;
+                }
+                if (d >= ROOM) continue;
+                if (ahead && d < BUMP && o.mob != null && !o.mob.held && world.t >= m.sure)
+                {
+                    m.sure = world.t + 0.8;
+                    var roll = rng.Next();
+                    if (roll < 0.25 && down < MOST_TRIPPED) Trip(world, o, vx / v, vz / v, v, ref down);
+                    else if (roll < 0.7)
+                    {
+                        CarHit.Reel(world, o.id, new XZ { x = vx / v, z = vz / v }, 1.4);
+                        o.stagger = CarHit.CAR_HIT.reel;
+                    }
+                    (vx, vz) = (vx * 0.5, vz * 0.5);
+                }
+                // On top of each other: each to their own side.
+                if (d < 0.01) (x, z, d) = (V8.Sin(m.beat), V8.Cos(m.beat), 1);
+                var k = (ROOM - Math.Min(d, ROOM)) / ROOM * 3.2 / d;
+                px += x * k;
+                pz += z * k;
+            }
+            void Off(Vec3 o, double room, ref double ax, ref double az)
+            {
+                if (!Near(o, c.pos, room)) return;
+                double x = c.pos.x - o.x, z = c.pos.z - o.z, d = Math.Max(0.05, Math.Sqrt(x * x + z * z));
+                ax += x / d * (room - d) * 5;
+                az += z / d * (room - d) * 5;
+            }
+            if (world.driver.ragdoll == null) Off(world.driver.pos, 0.7, ref px, ref pz);
+            foreach (var d in world.extras) if (d.ragdoll == null) Off(d.pos, 0.7, ref px, ref pz);
+            foreach (var o in world.officers)
+            {
+                if (!o.alive || o.seated == true || o.away == true || !Near(o.pos, c.pos, 0.95)) continue;
+                double x = c.pos.x - o.pos.x, z = c.pos.z - o.pos.z, d = Math.Max(0.05, Math.Sqrt(x * x + z * z));
+                // An officer coming through is let through, to the side they are on.
+                double ox = o.vel.x, oz = o.vel.z, going = Math.Sqrt(ox * ox + oz * oz);
+                if (going > 0.5)
+                {
+                    double side = (x * oz - z * ox) < 0 ? -1 : 1;
+                    (x, z) = (x / d + oz / going * side * 1.5, z / d - ox / going * side * 1.5);
+                    d = Math.Max(0.05, Math.Sqrt(x * x + z * z));
+                }
+                var k = (0.95 - Math.Min(0.95, V8.Hypot(c.pos.x - o.pos.x, c.pos.z - o.pos.z))) * 5 / d;
+                px += x * k;
+                pz += z * k;
+            }
+            var p = Math.Sqrt(px * px + pz * pz);
+            if (p < 0.12) return;
+            var most = Math.Min(1, 2.2 / p);
+            vx += px * most;
+            vz += pz * most;
+        }
+
+        static void Trip(World world, Civilian c, double x, double z, double v, ref int down)
+        {
+            var i = world.civilians.IndexOf(c);
+            down++;
+            world.mobs.trips++;
+            HandsOn.KnockOver(world, new OnFoot { kind = "civ", i = i, id = c.id, pos = c.pos }, new XZ { x = x, z = z }, Math.Min(3.2, v * 0.8));
+        }
+
+        static List<double> Pose(World world, Civilian c, bool reeling)
+        {
+            var poses = SkeletonRules.POSES;
+            if (reeling) return poses[HandsOn.Blinded(world, c.id) ? "idle" : "shoved"];
+            if (c.state == "handsUp" || c.state == "kneel") return poses[c.state];
+            switch (c.mob.act)
+            {
+                case "flee": return poses["run"];
+                case "duck": return CiviliansAi.COWER;
+                case "flinch": return poses["shoved"];
+                case "film": return poses["holdPhone"];
+                case "look": return poses[c.phoneOut ? "holdPhone" : "idle"];
+                // Fists go up and down, not all at once.
+                case "chant": return poses[V8.Sin(world.t * 5 + c.mob.beat) > -0.2 ? "agitated" : "idle"];
+                default: return poses["idle"];
+            }
+        }
+
+        /// <summary>Eases them into a pose, turned that way, with the legs going as fast as they really move.</summary>
+        public static void Show(Civilian c, List<double> to, double yaw, double speed, double ease)
+        {
+            c.yaw = SharedMath.WrapAngle(c.yaw + SharedMath.WrapAngle(yaw - c.yaw) * (1 - V8.Exp(-6 * Types.DT)));
+            var k = 1 - V8.Exp(-ease * Types.DT);
+            for (var i = 0; i < to.Count; i++) c.blend[i] += (to[i] - c.blend[i]) * k;
+            var pose = c.blend.Slice();
+            c.stagger = Math.Max(0, c.stagger - Types.DT);
+            var stepping = c.stride != null;
+            c.stride = null;
+            if (c.state != "down" && speed > Gait.WALK_FROM && speed < 12 && c.blend[0] > 0.75)
+            {
+                if (!stepping) c.runPhase = Gait.SetOff(c.runPhase);
+                c.runPhase += Types.DT * Gait.StrideRate(speed);
+                c.stride = new Stride { phase = c.runPhase, amt = Gait.StrideAmount(speed), limp = c.sore, held = c.phoneOut ? "LR" : null };
+                Gait.Swing(pose, c.stride);
+            }
+            c.pose = pose;
+        }
+
+        /// <summary>Back on their feet: away from here, or straight back to whoever moves them.</summary>
+        public static void GotUp(World world, Civilian c)
+        {
+            (c.state, c.t) = ("idle", 0);
+            var m = c.mob;
+            if (m.held) return;
+            m.from = new XZ { x = world.officer.pos.x, z = world.officer.pos.z };
+            m.then = null;
+            // Slow enough not to bowl the next one over, or it would never end.
+            m.speed = 1.9;
+            Act(c, "flee", world.t + 2 + m.nerve * 2);
+        }
+
+        /// <summary>An officer's order. "Get back" goes for whoever stands beside them as well. False: nothing of the crowd's.</summary>
+        public static bool Order(World world, Civilian c, string id)
+        {
+            if (c.mob.held) return true;
+            var o = world.officer.pos;
+            if (id == "comeHere")
+            {
+                var me = c.mob;
+                double ax = c.pos.x - o.x, az = c.pos.z - o.z, l = Math.Max(0.1, Math.Sqrt(ax * ax + az * az));
+                me.home = new XZ { x = o.x + ax / l * 1.3, z = o.z + az / l * 1.3 };
+                c.state = "idle";
+                Act(c, "home", world.t + 8);
+                return true;
+            }
+            if (id != "leave" && id != "getBack") return false;
+            foreach (var x in world.civilians)
+            {
+                var m = x.mob;
+                if (m == null || m.held || !Up(x) || x != c && !Near(x.pos, c.pos, 2.5)) continue;
+                double dx = x.pos.x - o.x, dz = x.pos.z - o.z, d = Math.Max(0.1, Math.Sqrt(dx * dx + dz * dz));
+                m.home = new XZ { x = x.pos.x + dx / d * 4, z = x.pos.z + dz / d * 4 };
+                x.state = "idle";
+                Act(x, "home", world.t + 4);
+            }
+            return true;
+        }
+    }
+}

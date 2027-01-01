@@ -85,3 +85,7 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **Title screen**: one card at a time. **Credits** name what this game is built with.
 - **The car's computer** stands above the "F8 Bug?" button, and the horde's line goes under a radio message instead of over it.
 - **The horde** offers no lines to say to the man of the bar fight, and the note of a town secret goes under the horde's own line.
+
+## New in the C# game
+
+- **Big crowds** (`Rules/Sim/Mobs.cs`): up to 100 more people at a call that asks for them with `WorldOpts.mobs`. Nothing asks for them yet. Check: `dotnet run -c Release -- crowd` in `tools/unity/playcs`.

@@ -174,6 +174,7 @@ namespace PaidLeave.Sim
 
         public static World CreateWorld(Level level, IIncident incident, IWorldOpts opts)
         {
+            incident = Mobs.Incident(incident, Mobs.Of(opts));
             var equipment = opts.equipment ?? EquipmentRules.DEFAULT_EQUIPMENT;
             // The call's own pieces stand at the place it happens (see shared stage.ts).
             var site = opts.patrol == true
@@ -378,6 +379,7 @@ namespace PaidLeave.Sim
             StageRules.StartStage(world);
             DriverPile.StartPile(world);
             FpvRules.PlaceFpv(world);
+            Mobs.Begin(world);
             if (opts.horde == true) Horde.StartHorde(world);
             return world;
         }
@@ -780,6 +782,7 @@ namespace PaidLeave.Sim
                     StopRules.UpdateStop(world);
                     CiviliansAi.UpdateCivilians(world);
                     Horde.UpdateHorde(world);
+                    Mobs.Update(world);
                     Heat.UpdateHeat(world);
                 },
                 false
