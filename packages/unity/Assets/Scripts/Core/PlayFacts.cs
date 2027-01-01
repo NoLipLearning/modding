@@ -7,6 +7,8 @@ using F = PaidLeave.Front;
 
 namespace PaidLeave.Core
 {
+    using Player = PaidLeave.Sim.Player;
+
     /// What the display, the wheels and the hints (Assets/Scripts/Front) have to know of the call, straight from the rules. Until now
     /// packages/unity/bridge/front/*.ts worked this out in TypeScript and sent it over as a text.
     public static class PlayFacts
