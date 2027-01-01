@@ -69,6 +69,10 @@ namespace PaidLeave.CarPaint
         /// it does so in. Whoever draws smoke and chips hangs in here.
         public Action<FrameCars, double> smokes, digs;
 
+        /// With `--crumple`: hoods, trunk lids, light bars and ladders that come off. Or null.
+        LoosePanels panels;
+        public LoosePanels Panels(Func<World> world) => panels = new LoosePanels(root, world) { bending = dents.Bending };
+
         public MovingCars(Object3D parent, ICarSprings springs = null)
         {
             this.springs = springs;
@@ -112,6 +116,7 @@ namespace PaidLeave.CarPaint
             if (l.rig != null) Park(l.rig);
             root.Remove(l.view.group);
             dents.Forget(l.view.group);
+            panels?.Forget(l.view.group);
             // Only what is this car's own: the other shapes are shared by every car of its type.
             l.view.group.Traverse(o => { if (o.userData.ContainsKey("ownShape")) (o as Mesh)?.geometry?.Dispose(); });
         }
@@ -181,6 +186,7 @@ namespace PaidLeave.CarPaint
             springs?.Picture(cars ?? Array.Empty<FrameCars>(), t);
             springs?.Marks((ax, az, bx, bz, dark, wide) => (dark < 0 ? ruts : skids).Lay(ax, az, bx, bz, dark, wide));
             for (var i = 0; i < many; i++) One(cars[i], live[i], i, t, eye, ph, on);
+            panels?.Step(t);
         }
 
         void One(FrameCars c, Live l, int i, double t, (double x, double z)? eye, double ph, bool on)
@@ -209,11 +215,14 @@ namespace PaidLeave.CarPaint
             var went = AxleTurn.Drove(l.at, (c.pos.x, c.pos.z), c.yaw);
             l.steer = AxleTurn.Steered(l.steer, went, c.yaw - (l.at?.yaw ?? c.yaw), engine ? 4.2 : 2.8);
             l.wheels.Roll(went, l.steer);
+            // (Dented before it came into the picture.)
+            var old = l.at is not { } had || Js.Hypot(had.x - c.pos.x, had.z - c.pos.z) > 3;
             l.at = (c.pos.x, c.pos.z, c.yaw);
             var hurt = c.dents?.Count ?? 0;
             if (hurt > l.dented)
             {
                 dents.Hit(l.view.group, c.dents.GetRange(l.dented, hurt - l.dented), engine ? FireCrewRules.ENGINE_HALF.z : van ? VehicleRules.AMBULANCE_HALF.z : (double?)null);
+                panels?.Hit(l.view, c, c.dents.GetRange(l.dented, hurt - l.dented), t, old);
                 l.dented = hurt;
             }
             var blink = c.blink ?? 0;
@@ -230,6 +239,7 @@ namespace PaidLeave.CarPaint
                 c.yaw,
                 (Bit(1) + Bit(3) - Bit(0) - Bit(2)) * 0.02 + body.Item3 * sway + sits.left + w.lean);
             springs?.Placed(i, g, sway);
+            panels?.Placed(l.view, c, t);
             if (c.wreck != null) return;
 
             var v = l.view;
@@ -245,7 +255,7 @@ namespace PaidLeave.CarPaint
                 var since = c.trunkAt is { } at ? t - at : double.PositiveInfinity;
                 var open = since < 0 || since >= Spikes.TRUNK_OPEN_S ? 0 : Math.Min(1, Math.Min(since / 0.35, (Spikes.TRUNK_OPEN_S - since) / 0.5));
                 v.lid.rotation.x = -open * 1.25;
-                v.inside.visible = open > 0.05;
+                v.inside.visible = open > 0.05 || panels?.Open(g) == true;
                 for (var n = 0; n < v.strips.Count; n++) v.strips[n].visible = n < (c.strips ?? 0);
             }
             int red = c.lights && ph < 0.5 && on ? 1 : 0, blue = c.lights && ph >= 0.5 && on ? 1 : 0;

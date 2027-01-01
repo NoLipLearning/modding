@@ -247,6 +247,7 @@ namespace PaidLeave.Core
             props = new SceneProps(scene);
             springs = new SprungCars(world);
             cars = new MovingCars(scene, springs);
+            if (Smash.On) cars.Panels(world);
             tyreSmoke = new TyreSmoke(scene, lent.air?.Puffs(44));
             clods = new Clods(scene);
             cars.smokes = (c, t) => tyreSmoke.From(c.pos.x, c.pos.z, c.yaw, t);

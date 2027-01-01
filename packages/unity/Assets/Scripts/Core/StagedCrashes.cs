@@ -158,11 +158,11 @@ namespace PaidLeave.Core
                 Vec3 P(double x, double y, double z) => new Vec3 { x = x, y = y, z = z };
                 return name switch
                 {
-                    "wall" => (P(-15.4, 1.7, -133.2), P(-21, 1, Math.Max(-139, Math.Min(-127, at.z - 4))), 55),
-                    "kinds" => (P(-0.3, 3.4, 27.5), P(0.2, 0.3, 15), 62),
-                    "row" => (P(9.2, 2.2, 31), P(1, 0.9, Math.Max(12, Math.Min(25, at.z + 6))), 55),
-                    "ambulance" => (P(6.3, 1.7, 25), P(0.6, 1, Math.Max(12, Math.Min(21, at.z + 4))), 55),
-                    _ => (P(5.8, 1.6, 28.5), P(0.2, 0.9, Math.Max(13, Math.Min(25, at.z + 4))), 55),
+                    "wall" => (P(-14.6, 1.9, -131.2), P(-21.4, 1.1, Math.Max(-138, Math.Min(-127, at.z - 1.5))), 50),
+                    "kinds" => (P(0.2, 6.5, 26), P(0, 0.3, 14), 60),
+                    "row" => (P(8.3, 2.6, 21.5), P(0.9, 0.9, Math.Max(13, Math.Min(21.5, at.z + 9))), 62),
+                    "ambulance" => (P(6.3, 1.7, 26), P(0.6, 1, Math.Max(12, Math.Min(21, at.z + 4))), 58),
+                    _ => (P(5.4, 2.3, 34.5), P(0, 0.9, Math.Max(13, Math.Min(27, at.z + 9))), 50),
                 };
             }
         }

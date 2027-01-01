@@ -1,5 +1,6 @@
 // The harder car crashes (Rules/Sim/Smash.cs): the scenes of Core/StagedCrashes.cs, with the real town, cars and people.
 // dotnet run -c Release -- crash [wall|tbone|row|ambulance|kinds|all] [off|on|both] [shots=<folder>] [at=2.1,2.3,3] [chaos]
+// cam=x,y,z,x,y,z,fov looks from there to there instead.
 // With `shots` it draws what stands in the scene at those moments (Orbit.cs), without Unity.
 using System;
 using System.Collections.Generic;
@@ -53,6 +54,11 @@ static partial class Program
             var w = WorldRules.CreateWorld(fresh.Level(call.level), call, new WorldOpts { seed = 12, driverMode = "random", twists = "none", time = "day" });
             play.Start(w);
             StagedCrashes.Begin(play, name);
+            if (Arg("cam") is { } cam)
+            {
+                var n = cam.Split(',').Select(v => double.Parse(v, CultureInfo.InvariantCulture)).ToArray();
+                play.Outside = _ => (new Vec3 { x = n[0], y = n[1], z = n[2] }, new Vec3 { x = n[3], y = n[4], z = n[5] }, n[6]);
+            }
             var seen = 0;
             var next = 0;
             var slowest = 0.0;
