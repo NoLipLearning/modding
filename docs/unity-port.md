@@ -410,7 +410,7 @@ is (`cuffProg`) and how it ends; the drawing in the browser stays as it was.
 - `Assets/Scripts/Grip.cs`: the arms and hands themselves, no Unity types. `GripHost.cs`: its door (`hosts.grip`). `bridge/grip.ts`: lays it on the game's own
   bodies, moves the officer's lens in behind the man, and gives the officer's hands their pose. The places it hooks into are in `client/src/render/holds.ts`.
 - `--old-hands` draws it as the browser does, to compare.
-- `WorldOpts.handsOn` (off): a kneeling suspect, or one with his hands up, turns his back for it (`sim/src/driver/turned.ts`). This one is a rule,
+- `WorldOpts.handsOn` (off in the old game, on in the C# one): a kneeling suspect, or one with his hands up, turns his back for it (`sim/src/driver/turned.ts`). This one is a rule,
   so both players in co-op must have it on. Without it the hands still work, from the front.
 - A loose body lying on its chest has its arms pulled back too. On its back only the officer's hands follow.
 - Without Unity: `node tools/unity/grip/film.mjs traffic-stop --mode comply --from 69.2 --for 2.2 --time day` films it in the browser with this very C# answering

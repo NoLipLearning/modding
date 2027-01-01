@@ -464,7 +464,7 @@ static class Sweep
         // To its end by the same bot, as far as the host's keys go.
         var bot = Sim.Chaos.ChaosBot(Seed);
         app.Play.Autopilot = (_, x) => bot(x, 0);
-        var over = Until(() => Mode() != "play", 75);
+        var over = Until(() => Mode() != "play", 30);
         app.Play.Autopilot = null;
         if (over)
         {

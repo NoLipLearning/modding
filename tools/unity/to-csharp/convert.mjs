@@ -14,6 +14,11 @@ import { print, H, I, i, G, g, L } from './print.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const src = path.resolve(process.env.FROM ?? root);
 const out = path.resolve(process.env.OUT ?? path.join(root, 'packages/unity/Assets/Scripts/Rules'));
+// The C# is the original by now, and has changes of its own that the TypeScript has not: see "Changed by hand" in rules-check/README.md.
+if (!process.env.OUT && !process.argv.includes('--over')) {
+  console.error('This would undo the changes made by hand in Rules/. Convert into another folder with OUT=<folder>, or say --over.');
+  process.exit(1);
+}
 const PACKAGES = { shared: 'Shared', sim: '', director: 'Director' };
 /** Files written by hand in C# (see Runtime/). */
 const HAND = new Set(['sim/src/rng.ts']);

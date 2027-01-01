@@ -1,4 +1,4 @@
-// From packages/sim/src/shift.ts
+// From packages/sim/src/shift.ts, changed by hand since: converting it again would undo that (tools/unity/rules-check/README.md)
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
@@ -1291,6 +1291,7 @@ namespace PaidLeave.Sim
                     seed = c.seed,
                     time = shift.time,
                     inShift = true,
+                    handsOn = shift.patrol.opts.handsOn,
                     briefed = c.briefed == true ? true : (bool?)null,
                     storyVars = c.storyVars != null ? c.storyVars : null,
                     driverMode = tut != null
