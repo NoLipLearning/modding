@@ -35,6 +35,8 @@ static class Sweep
         public SortedDictionary<string, int> Quiet = new();
         /// The words the display was last drawn with.
         public Func<string> Display, Browsed;
+        /// A picture of the page, in the folder SHOTS names.
+        public Action<string> Shot;
     }
 
     static double Seed => double.Parse(Environment.GetEnvironmentVariable("SEED") ?? "12");
@@ -701,6 +703,9 @@ static class Sweep
         Doc.ById("leaveBtn").Click();
         Until(() => false, 1);
         k.Want(Mode() == "menu" && Says() == "You left the room.", $"we leave in the middle of a call ({Mode()}: {Says()})");
+        var line = Doc.ById("coopStatus").GetBoundingClientRect();
+        k.Want(line.H > 0 && line.Y > 0 && line.Y + line.H < 720, $"and the line that says so is on the screen ({line.Y:0} to {line.Y + line.H:0} of 720)");
+        if (Environment.GetEnvironmentVariable("SHOTS") != null) k.Shot("left-the-room");
         // The friend hosts, we are on his call, and he closes the room; then again, and his line is cut without a word.
         string no = null;
         foreach (var told in new[] { true, false })

@@ -73,8 +73,8 @@ namespace PaidLeave.Replay
             // A site made on the spot (an on-view stop) comes with the recording.
             var site = film.site ?? (string.IsNullOrEmpty(r.siteId) ? null : place.sites?.Find(s => s.id == r.siteId));
             var level = Sim.SharedLevel.SiteLevel(place, site);
-            // A call at dawn has a sky of its own, in its video too.
-            if (Sim.SharedTimeOfDay.OwnSky(incident.env, incident.clock)) level = new Sim.Level(level) { env = incident.env };
+            // A call at dawn has a sky of its own, in its video too; in a shift it was played under the shift's.
+            if (Town.TimeOfDay.RenderTime() == null && Sim.SharedTimeOfDay.OwnSky(incident.env, incident.clock)) level = new Sim.Level(level) { env = incident.env };
             var call = new VideoCall
             {
                 level = level, title = incident.title, intro = incident.intro, caption = incident.briefing.caption,

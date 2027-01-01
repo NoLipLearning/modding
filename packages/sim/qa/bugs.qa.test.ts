@@ -8,7 +8,9 @@ import {
   shiftWorld,
   step,
   stepShift,
+  toRecording,
 } from '../src/index';
+import { clockAt } from '@ci/shared';
 import { CATALOG } from '../test/content';
 import { canClear } from '../src/interactions';
 import { leadOfficer } from '../src/backup';
@@ -80,5 +82,19 @@ describe('Jan 1: the picture stayed black between two calls', () => {
     expect(w.mission.refused).toBeUndefined();
     endMission(w, 3, 'escaped');
     expect(w.mission.ended).toBe(false);
+  });
+});
+
+describe('Jan 1: the video told another time than the bodycam in play', () => {
+  const inc = CATALOG.incidents.find((i) => i.id === 'end-of-the-pier')!;
+  const clock = (time?: 'day' | 'dusk' | 'night') => {
+    const w = createWorld(CATALOG.levels[inc.level]!, inc, { seed: 1, driverMode: 'comply', time });
+    return toRecording(w).clock;
+  };
+  test('by day and at dusk the recording has the hour of the shift, else the hour of the call', () => {
+    expect(clock('day')).toBe(clockAt('day', inc.clock));
+    expect(clock('dusk')).toBe(clockAt('dusk', inc.clock));
+    expect(clock('night')).toBe(inc.clock);
+    expect(clock()).toBe(inc.clock);
   });
 });

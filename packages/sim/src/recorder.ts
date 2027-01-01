@@ -17,6 +17,7 @@ import { risingName } from './rising';
 import { easeShown } from './shown';
 import { defOf } from './driver/personality';
 import { hugsBag, type StageBody } from './stage';
+import { clockAt } from '@ci/shared';
 import type { Grading, Incident, Intent, SimEvent, Site, Temper } from '@ci/shared';
 import { seatHeading } from './stopCar';
 import { stripsIn } from './spikes';
@@ -514,7 +515,7 @@ export function toRecording(world: World): Recording {
       : {}),
     temper: world.driver.temper.start,
     ...(stopInfo(world) ? { stop: stopInfo(world)! } : {}),
-    ...(world.incident.clock ? { clock: world.incident.clock } : {}),
+    ...(shiftClock(world) ? { clock: shiftClock(world) } : {}),
     ...(world.opts.mods?.length ? { mods: [...world.opts.mods] } : {}),
     ...(world.officers.length > 1 ? { officers: world.officers.map((o, i) => officerName(o, i)) } : {}),
     ...(world.extras.length
@@ -533,6 +534,13 @@ export function toRecording(world: World): Recording {
         }
       : {}),
   };
+}
+
+/** The bodycam clock the officer saw: the shift's hour by day and at dusk, else the call's own (`shownClock` in the client). */
+function shiftClock(world: World): string | undefined {
+  return world.time && world.time !== 'night'
+    ? clockAt(world.time, world.incident.clock)
+    : world.incident.clock || undefined;
 }
 
 function stopInfo(world: World): Recording['stop'] | null {

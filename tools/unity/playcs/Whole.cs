@@ -202,11 +202,22 @@ static partial class Program
         Turn(3);
         Want(app.Desk.Mode == "menu" && Shows("menu"), "the title screen is there");
         Told("the title screen");
+        var folder = Environment.GetEnvironmentVariable("SHOTS") ?? made;
+        Directory.CreateDirectory(folder);
+        Painter shown = null;
+        void Shot(string name)
+        {
+            Turn(0.5);
+            for (var i = 0; i < 10; i++) { Turn(0.05); if (sheet.Turn(true) is { } now) shown = now; }
+            using var image = SkiaSharp.SKImage.FromPixelCopy(new SkiaSharp.SKImageInfo(shown.Wide, shown.High, SkiaSharp.SKColorType.Rgba8888, SkiaSharp.SKAlphaType.Premul), shown.Dots, shown.Wide * 4);
+            using var png = image.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+            File.WriteAllBytes($"{folder}/{name}.png", png.ToArray());
+        }
         // ALONE=calls:0/4, buttons, modes, room: Sweep.cs.
         var alone = Environment.GetEnvironmentVariable("ALONE") ?? "";
         if (alone.StartsWith("calls:") || alone.StartsWith("modes") || alone is "buttons" or "room" or "fixed")
         {
-            var kit = new Sweep.Kit { App = app, Made = made, Site = site, Content = content, Want = Want, Turn = Turn, Faults = () => faults, Missing = missing, Display = () => words, Browsed = () => browsed };
+            var kit = new Sweep.Kit { Shot = Shot, App = app, Made = made, Site = site, Content = content, Want = Want, Turn = Turn, Faults = () => faults, Missing = missing, Display = () => words, Browsed = () => browsed };
             Sweep.Listen(kit);
             if (alone == "buttons") Sweep.Buttons(kit);
             else if (alone.StartsWith("modes")) Sweep.Modes(kit, alone.Length > 6 ? alone[6..] : "");
@@ -224,17 +235,6 @@ static partial class Program
         // ALONE=pages: a picture of each page of the menu, and of the horde's first wave, in the folder SHOTS names.
         if (alone == "pages")
         {
-            var folder = Environment.GetEnvironmentVariable("SHOTS") ?? made;
-            Directory.CreateDirectory(folder);
-            Painter shown = null;
-            void Shot(string name)
-            {
-                Turn(0.5);
-                for (var i = 0; i < 10; i++) { Turn(0.05); if (sheet.Turn(true) is { } now) shown = now; }
-                using var image = SkiaSharp.SKImage.FromPixelCopy(new SkiaSharp.SKImageInfo(shown.Wide, shown.High, SkiaSharp.SKColorType.Rgba8888, SkiaSharp.SKAlphaType.Premul), shown.Dots, shown.Wide * 4);
-                using var png = image.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
-                File.WriteAllBytes($"{folder}/{name}.png", png.ToArray());
-            }
             Shot("first");
             if (Doc.ById("browserSaveNo") is { } no) { no.Click(); Shot("first-answered"); }
             foreach (var page in new[] { "settings", "locker", "credits" }) { Doc.QueryAll($"[data-go={page}]").First().Click(); Shot(page); if (page != "settings") { PageWindow.Move(640, 400); PageWindow.Wheel(5000); Shot(page + "-below"); } Doc.QueryAll(".back").First(b => b.GetBoundingClientRect().W > 0).Click(); }
@@ -325,11 +325,11 @@ static partial class Program
             Want(faults == 0, $"{faults} faults in all");
             return faults;
         }
-        // ALONE=shift: a whole shift by the chaos bot, quickly (SEED=12, LENGTH=720 s): how long the picture is black, and what stays in memory.
+        // ALONE=shift: a whole shift by the chaos bot, quickly (SEED=12, LENGTH=720 s, TIME=day, dusk or night): how long the picture is black, and what stays in memory.
         if (Environment.GetEnvironmentVariable("ALONE") == "shift")
         {
             double Of(string name, double or) => double.TryParse(Environment.GetEnvironmentVariable(name), out var v) ? v : or;
-            app.Desk.StartShift(Json.Object(("seed", Of("SEED", 12)), ("driverMode", "random"), ("twists", "random"), ("ragdoll", "floppy"), ("length", Of("LENGTH", 720)), ("early", true)));
+            app.Desk.StartShift(Json.Object(("seed", Of("SEED", 12)), ("driverMode", "random"), ("twists", "random"), ("ragdoll", "floppy"), ("length", Of("LENGTH", 720)), ("early", true), ("time", Environment.GetEnvironmentVariable("TIME") ?? "day")));
             app.Desk.Mode = "play";
             app.Play.Input.Resume();
             var chaos = Sim.Chaos.ChaosBot(Of("SEED", 12));
@@ -340,6 +340,14 @@ static partial class Program
                 (w.officer.seated, w.officer.pos) = (null, new Sim.Vec3(to.at));
                 return Sim.WorldRules.EmptyInput(w);
             };
+            // The clock on the bodycam and the sky over each call, to hold its video against.
+            var asPlayed = new Dictionary<double, (string clock, string sky)>();
+            var hidden = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance;
+            string Sky()
+            {
+                var whole = app.Views.GetType().GetField("whole", hidden).GetValue(app.Views);
+                return ((Sim.LevelEnv)whole.GetType().GetField("env", hidden).GetValue(whole)).background?.ToString();
+            }
             var (dark, longest, next, before, seen) = (0.0, 0.0, 0.0, GC.GetTotalAllocatedBytes(), "");
             for (var i = 0; i < Of("LENGTH", 720) * 60 && app.Desk.Mode == "play"; i++)
             {
@@ -360,8 +368,20 @@ static partial class Program
                     Console.WriteLine($"     {now:0} s: {GC.GetTotalMemory(true) / 1048576.0:0} MB kept, {all / 1048576.0:0} MB made and mostly let go of so far; patrol {s.patrol.frames.Count} pictures kept, this call {(s.call ?? s.patrol).frames.Count}; calls {string.Join(" ", s.calls.Select(c => c.state))}");
                     next += 120;
                 }
+                if (s.call != null && w == s.call && w.scene?.clock == null && app.Views.Everybody) asPlayed[w.seed] = (PaidLeave.Town.TimeOfDay.ShownClock(w.incident.clock), Sky());
                 app.Play.Advance(1 / 30.0);
                 if (i % 15 == 0) Turn(1 / 1000.0);
+            }
+            var finished = app.Play.Shift.calls.FindAll(c => c.recording != null && asPlayed.ContainsKey(c.recording.seed));
+            app.Video.Videos.Exit();
+            app.Desk.Mode = "video";
+            foreach (var c in finished)
+            {
+                var (r, was) = (c.recording, asPlayed[c.recording.seed]);
+                app.Video.Videos.Start(app.Video.Videos.Keep(r, Sim.ReviewRules.ComputeReview(r)), Json.Object(), 0);
+                Turn(0.2);
+                Want((r.clock, Sky()) == was, $"{r.incidentId}, {app.Play.Shift.time}: the video has the clock and sky of the play: {was}, {r.clock}, {Sky()}");
+                app.Video.Videos.Exit();
             }
             // What of it is footage: the rules' own, and the copy the video reads.
             long Live() => GC.GetTotalMemory(true);

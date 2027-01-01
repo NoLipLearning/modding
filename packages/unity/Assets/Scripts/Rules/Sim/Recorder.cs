@@ -664,7 +664,7 @@ namespace PaidLeave.Sim
                 callKind = when1 ? Pacing.CallKind(world.incident) : null,
                 temper = world.driver.temper.start,
                 stop = StopInfo(world) != null ? StopInfo(world) : null,
-                clock = Js.Truthy(world.incident.clock) ? world.incident.clock : null,
+                clock = ShiftClock(world),
                 mods = Js.Truthy(world.opts.mods?.Count) ? new List<string>(world.opts.mods) : null,
                 officers = world.officers.Count > 1 ? world.officers.Map((o, i) => OfficerName(o, i)) : null,
                 extras = world.extras.Count != 0
@@ -685,6 +685,11 @@ namespace PaidLeave.Sim
                     : null,
             };
         }
+
+        /// <summary>The bodycam clock the officer saw: the shift's hour by day and at dusk, else the call's own (`ShownClock` in Town/TimeOfDay.cs).</summary>
+        internal static string ShiftClock(World world) =>
+            Js.Truthy(world.time) && world.time != "night" ? SharedTimeOfDay.ClockAt(world.time, world.incident.clock ?? "02:14:07")
+            : Js.Truthy(world.incident.clock) ? world.incident.clock : null;
 
         internal static RecordingStop StopInfo(World world)
         {
