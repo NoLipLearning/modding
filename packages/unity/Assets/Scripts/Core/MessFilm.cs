@@ -14,7 +14,7 @@ namespace PaidLeave.Core
         static readonly (string kind, double far, double left, double turn)[] CAST =
         {
             ("pickle", 2.4, 0.9, 0), ("lobster", 9.4, -0.6, 0), ("frog", 5.4, -2.6, 0.5), ("duck", 3.4, -2.6, Math.PI), ("axolotl", 4.6, -3.6, Math.PI - 0.6),
-            ("cow", 4.4, 0.6, 1.75), ("pigeon", 4.6, 2, 1.75), ("donut", 7.4, 1.6, 0.3), ("cactus", 8, -0.9, 0), ("cow", 8.2, 2.1, 0.4), ("duck", 7.3, -1.5, 0), ("pigeon", 8.6, -1.7, 0),
+            ("cow", 4.4, 0.6, 2.75), ("pigeon", 4.9, 2.4, 1.2), ("donut", 7.4, 1.6, 0.3), ("cactus", 8, -0.9, 0), ("cow", 8.2, 2.1, 0.4), ("duck", 7.3, -1.5, 0), ("pigeon", 8.6, -1.7, 0),
         };
         const double FACE = 1, SLIP = 3.2, FAN = 6, LUNCH = 9.6, BALL = 12.2, TIGHT = 17;
 
@@ -89,7 +89,7 @@ namespace PaidLeave.Core
                 if (c.suit == null || c.state == "gone" || ids.Contains(c.id) || ids.Count >= CAST.Length) continue;
                 var n = ids.Count;
                 (c.pos, c.yaw) = (new Vec3 { x = Spot(n).x, y = c.pos.y, z = Spot(n).z }, Face(n));
-                (c.suit.kind, c.suit.role) = (CAST[n].kind, "march");
+                (c.suit.kind, c.suit.role, c.suit.coming) = (CAST[n].kind, "march", false);
                 if (n is 0 or 3 or 5) c.suit.sign = null;
                 ids.Add(c.id);
             }
@@ -105,6 +105,9 @@ namespace PaidLeave.Core
             bool Once(string what, double at) => t >= at && done.Add(what);
             Suit S(int n) => Who(n)?.suit;
             if (Once("gone", FAN + 1) && S(1) is { act: "walk" } gone) (gone.act, gone.at, gone.way, gone.left) = ("leave", t, "waddle", t);
+            // (Out of the way of what comes next.)
+            if (Once("off", SLIP + 2.2) && S(0) is { act: "walk" } off) (off.act, off.at, off.way, off.left) = ("leave", t, "waddle", t);
+            if (t > TIGHT + 0.4 && S(2) is { act: "walk" or "spent" } rolled && Once("rolled", TIGHT)) (rolled.act, rolled.at, rolled.way, rolled.left) = ("leave", t, "waddle", t);
             // What the spray leaves on the road, on the way the other one will come.
             if (Once("wet", SLIP - 0.4)) for (var n = 0; n < 3; n++) Protest.Spill(w, from.x + ahead.x * 2.6 - ahead.z * 0.6, from.z + ahead.z * 2.6 + ahead.x * 0.6, 0.4);
             // Comes for the officer straight through what is on the road.
@@ -141,7 +144,7 @@ namespace PaidLeave.Core
             if (fan) look = Protest.Fan(at);
             i.aim = i.fire = face || fan;
             // A step back from the one who comes running, a step nearer for the fan, and back again.
-            double wantFar = t < SLIP ? 0 : t < FAN - 1 ? -1.3 : t < FAN + 2 ? 1.3 : t < BALL - 1 ? 0.7 : 1, wantLeft = t > FAN - 1 && t < LUNCH - 1 ? -1.9 : t < SLIP + 1 ? 0 : -0.5;
+            double wantFar = t < SLIP ? 0 : t < FAN - 1 ? -2.6 : t < FAN + 2 ? 1.3 : t < BALL - 1 ? 0.7 : 1, wantLeft = t > FAN - 1 && t < LUNCH - 1 ? -1.9 : t < SLIP + 1 ? 0 : -0.5;
             double wx = from.x + ahead.x * wantFar + ahead.z * wantLeft - o.pos.x, wz = from.z + ahead.z * wantFar - ahead.x * wantLeft - o.pos.z, l = Math.Sqrt(wx * wx + wz * wz);
             if (t > TIGHT - 1.4)
             {

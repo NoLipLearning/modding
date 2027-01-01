@@ -682,9 +682,11 @@ namespace PaidLeave
             }
         }
 
+        /// What the last but one number says of something wet that isn't blood (Liquid in Cloud.shader).
+        static class Liquid { public const float Stream = -2, Drop = -3, Puddle = -4; }
         /// Numbers to a corner: place, colour and how thick, then across, up, seed and size (0 for a spark: it glows by itself, -1 for a drop),
         /// and how far in front of the surface it came from, so that it is not cut off there.
-        public const int AirNumbers = 12, AirQuads = Puffs + Sparks + Drops + Mists + RainDrops * 2 + Beads + Puddles;
+        public const int AirNumbers = 12, AirQuads = Puffs + Sparks + Drops + Mists + RainDrops * 2 + Beads + 12 + Puddles;
         public float[] AirMesh = new float[AirQuads * 4 * AirNumbers];
         readonly (float far, int which)[] order = new (float, int)[Puffs + Mists];
 
@@ -733,6 +735,15 @@ namespace PaidLeave
                 var (at, v) = (new Vector3(-p.at.X, p.at.Y, p.at.Z), new Vector3(-p.v.X, p.v.Y, p.v.Z));
                 var side = Vector3.Cross(v, at - eye);
                 if (side.LengthSquared() < 1e-9f) continue;
+                if (p.mark < 0)
+                {
+                    // Clear and nearly round: water holds itself together.
+                    var half = MathF.Min(p.wide, (at - eye).Length() * 0.02f);
+                    var long_ = Vector3.Normalize(v) * half * (1 + MathF.Min(1.1f, v.Length() * 0.22f));
+                    side = Vector3.Normalize(side) * half;
+                    Quad(at - long_ - side, at - long_ + side, at + long_ + side, at + long_ - side, p.color, 1, i * 0.618f % 1, Liquid.Drop);
+                    continue;
+                }
                 // One that nearly touches the lens stays a drop.
                 var wide = MathF.Min(p.wide, (at - eye).Length() * 0.03f);
                 side = Vector3.Normalize(side) * wide;
@@ -769,34 +780,59 @@ namespace PaidLeave
                     var x = Vector3.Normalize(MathF.Abs(n.Y) < 0.9f ? Vector3.Cross(n, Vector3.UnitY) : Vector3.Cross(n, new Vector3(p.lie, 0, 1)));
                     var (s, y) = (x * size, Vector3.Cross(n, x) * size * 0.8f);
                     at += n * p.lift;
-                    Quad(at - s - y, at - s + y, at + s + y, at + s - y, p.color, 1, 1, -1);
+                    Quad(at - s - y, at - s + y, at + s + y, at + s - y, p.color, MathF.Min(1, (Lies - p.age) / Dries), p.lie + 0.5f, Liquid.Puddle);
                 }
                 for (var i = 0; i < Beads; i++)
                 {
                     ref var a = ref beads[i];
                     if (!a.live) continue;
+                    ref var j = ref jets[a.jet];
+                    var young = j.on && a.after < 0;
+                    // The newest of it still hangs on the nozzle.
+                    if (young) Strand(Seen(j.from, j.from, j.seed, 0), Lens(a), 0.45f * j.wide, a.Wide, 0, a.Far, a.seq + 1 - (a.age / Beat), a.seq, a);
+                    if (a.seq == 0 || !beads[a.before].live || beads[a.before].seed != a.seed || beads[a.before].seq != a.seq - 1) continue;
                     ref var b = ref beads[a.before];
-                    var (at, v) = (a.At, a.Way);
-                    (at.X, v.X) = (-at.X, -v.X);
-                    var side = Vector3.Cross(v, at - eye);
-                    if (side.LengthSquared() < 1e-9f) continue;
-                    side = Vector3.Normalize(side) * a.Wide;
-                    if (b.live && a.seq > 0 && b.seed == a.seed && b.seq == a.seq - 1 && !a.Loose)
-                    {
-                        // The one before it is further along.
-                        var (to, w) = (b.At, b.Way);
-                        (to.X, w.X) = (-to.X, -w.X);
-                        var next = Vector3.Cross(w, to - eye);
-                        if (next.LengthSquared() < 1e-9f) continue;
-                        next = Vector3.Normalize(next) * (b.Loose ? b.Wide * 0.3f : b.Wide);
-                        Rope(at - side, at + side, to + next, to - next, a.color);
-                        continue;
-                    }
-                    if (!a.Loose) continue;
-                    // Further out it falls apart into long drops.
-                    var tip = Vector3.Normalize(v) * a.Wide;
-                    var tail = tip * (2.2f + 2 * a.dice);
-                    Quad(at - tail - side, at - tail + side, at + tip + side, at + tip - side, a.color, 1, (tail.Length() + a.Wide) / (2 * a.Wide), -1);
+                    Strand(Lens(a), Lens(b), a.Wide, b.Wide, a.Far, b.Far, a.seq, b.seq, a);
+                }
+
+                // The first bit of it goes along with the hand, so that it never comes loose from the can.
+                Vector3 Lens(in Bead a) => Seen(a.At, a.from, a.seed, a.age, a.jet);
+                Vector3 Seen(Vector3 at, Vector3 from, uint seed, float age, int which = -1)
+                {
+                    if (which >= 0 && jets[which].seed == seed && age < 0.12f) at += (jets[which].from - from) * (1 - age / 0.12f);
+                    return new Vector3(-at.X, at.Y, at.Z);
+                }
+                // How thick the line is drawn there, square to where it runs: the same for the two pieces that meet.
+                Vector3 Square(Vector3 way, Vector3 at, float wide)
+                {
+                    var side = Vector3.Cross(way, at - eye);
+                    return side.LengthSquared() < 1e-12f ? right * wide : Vector3.Normalize(side) * wide;
+                }
+                Vector3 Runs(in Bead a)
+                {
+                    var (p, q) = (Lens(a), Lens(a));
+                    if (a.after >= 0 && beads[a.after].live && beads[a.after].seed == a.seed) p = Lens(beads[a.after]);
+                    else if (jets[a.jet].on) p = Seen(jets[a.jet].from, jets[a.jet].from, 0, 0);
+                    if (a.seq > 0 && beads[a.before].live && beads[a.before].seed == a.seed && beads[a.before].seq == a.seq - 1) q = Lens(beads[a.before]);
+                    return q - p;
+                }
+                void Strand(Vector3 p, Vector3 q, float wp, float wq, float kp, float kq, float up_, float uq, in Bead a)
+                {
+                    // (Wider than the water: the torn edge and the mist beside it are painted in there.)
+                    const float room = 2.2f;
+                    var nozzle = uq == a.seq;
+                    var (x, y) = (Square(nozzle ? q - p : Runs(a), p, wp * room), Square(Runs(nozzle ? a : beads[a.before]), q, wq * room));
+                    var s = a.seed % 97 / 97f;
+                    // Its own number along the water, so that what is painted on it flies with it.
+                    var color = a.color;
+                    Corner(p - x, color, kp, up_, 0, s); Corner(p + x, color, kp, up_, 1, s); Corner(q + y, color, kq, uq, 1, s); Corner(q - y, color, kq, uq, 0, s);
+                }
+                void Corner(Vector3 at, Vector3 color, float far, float u, float v, float seed)
+                {
+                    var m = AirMesh;
+                    (m[o], m[o + 1], m[o + 2], m[o + 3], m[o + 4], m[o + 5], m[o + 6]) = (at.X, at.Y, at.Z, color.X, color.Y, color.Z, far);
+                    (m[o + 7], m[o + 8], m[o + 9], m[o + 10], m[o + 11]) = (u, v, seed, Liquid.Stream, 0);
+                    o += AirNumbers;
                 }
             }
 
@@ -832,8 +868,6 @@ namespace PaidLeave
                 }
             }
 
-            // Round across and the same all along: every corner lies in the middle of a drop.
-            void Rope(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 color) => Four(a, b, c, d, color, 1, 0.5f, -1, 0);
             void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 color, float thick, float seed, float r) => Four(a, b, c, d, color, thick, seed, r, 1);
             void Four(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 color, float thick, float seed, float r, float end)
             {

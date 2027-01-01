@@ -121,6 +121,8 @@ static partial class Program
                 }
             }
         }
+        // `EVERY=5` in front: a picture of every fifth one, to look at how something moves.
+        var every = int.Parse(Environment.GetEnvironmentVariable("EVERY") ?? "30");
         for (var n = 0; n < 60 * seconds && !w.mission.ended; n++)
         {
             clock += 1000 / 60.0;
@@ -150,7 +152,7 @@ static partial class Program
             }
             // The short film: what the bodycam sees, twice a second.
             if (clip && n % 60 == 0) Console.WriteLine($"{w.t,6:0.0} puddles {string.Join(" ", flecks.Lying().OrderBy(p => -p.r).Take(3).Select(p => $"{p.r:0.00}@{p.at.Y:0.00}"))} of {flecks.Lying().Count}");
-            if (clip && n % 30 == 0) Photo.Write(System.IO.Path.Combine(folder, $"cam-{w.t:00.0}.tri"), views.scene, views.camera, views.camera.fov, above ? views.camera.position.Clone() : new Vector3(w.officer.pos.x, 0, w.officer.pos.z), 22);
+            if (clip && n % every == 0) Photo.Write(System.IO.Path.Combine(folder, $"cam-{w.t:00.00}.tri"), views.scene, views.camera, views.camera.fov, above ? views.camera.position.Clone() : new Vector3(w.officer.pos.x, 0, w.officer.pos.z), 22);
             if (!clip && n % 900 == 600)
             {
                 var all = w.civilians.Where(c => c.suit != null && c.state != "gone").ToList();
@@ -261,9 +263,11 @@ static partial class Program
                 else if (o is Mesh mesh && !(o is Line || o is LineSegments)) Shape(mesh, mesh.matrixWorld, white);
                 foreach (var x in o.children) Go(x);
             }
+            var liquid = new List<float>();
             Go(scene);
             Wet();
-            // What flies and what is wet (Flecks), with no shader: a drop is an oval, a rope a strip with a light down one side, a cloud only a speck.
+            File.WriteAllBytes(file + "w", System.Runtime.InteropServices.MemoryMarshal.AsBytes(liquid.ToArray().AsSpan()).ToArray());
+            // What flies and what is wet (Flecks), with no shader: a drop is an oval, a cloud only a speck. Stream, drops and puddles go in a file of their own: march.mjs paints them as the game does.
             void Wet()
             {
                 if (wet == null) return;
@@ -277,14 +281,9 @@ static partial class Program
                     var (p0, p1, p2, p3) = (P(0), P(1), P(2), P(3));
                     var mid = (p0 + p1 + p2 + p3) / 4;
                     if (!Near(new Vector3(mid.X, mid.Y, mid.Z))) continue;
+                    if (m[o + 10] < -1.5f) { for (var k = 0; k < 4 * PaidLeave.Flecks.AirNumbers; k++) liquid.Add(m[o + k]); continue; }
                     var (r, gr, bl, thick, size) = (m[o + 3], m[o + 4], m[o + 5], m[o + 6], m[o + 10]);
                     void Tri(System.Numerics.Vector3 x, System.Numerics.Vector3 y, System.Numerics.Vector3 z, float light) { foreach (var q in new[] { x, y, z }) Corner(q.X, q.Y, q.Z, r * light, gr * light, bl * light); }
-                    if (size < 0 && m[o + 2 * PaidLeave.Flecks.AirNumbers + 7] < 0.5f)
-                    {
-                        var (e, f) = (System.Numerics.Vector3.Lerp(p0, p1, 0.3f), System.Numerics.Vector3.Lerp(p3, p2, 0.3f));
-                        Tri(p0, e, f, 2.2f); Tri(p0, f, p3, 2.2f); Tri(e, p1, p2, 1); Tri(e, p2, f, 1);
-                        continue;
-                    }
                     var (ax, ay) = ((p3 - p0) / 2, (p1 - p0) / 2);
                     if (size > 0) (ax, ay) = (ax * thick * 0.25f, ay * thick * 0.25f);
                     for (var k = 0; k < 8; k++)

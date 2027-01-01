@@ -61,8 +61,8 @@ namespace PaidLeave.Core
             };
         }
 
-        /// `--call=hot-air:above --seconds=24`: the same biggest crowd, seen from outside. Eight seconds over their heads, eight at the height of their feet, and eight beside the
-        /// officer as they spray. To see what a bodycam in the middle of it never shows: feet that slide, hands that go into the next suit.
+        /// `--call=hot-air:above --seconds=24`: the same biggest crowd, seen from outside. Fourteen seconds beside the officer as they come, five over their heads and five at the height of their feet. (Beside the
+        /// officer as they spray.) To see what a bodycam in the middle of it never shows: feet that slide, hands that go into the next suit.
         public static void Above(Play play)
         {
             Full(play);
@@ -76,10 +76,15 @@ namespace PaidLeave.Core
                 double x = 0, z = 0, n = 0;
                 foreach (var c in w.civilians)
                     if (c.suit != null && c.state != "gone" && c.suit.act == "walk") (x, z, n) = (x + c.pos.x, z + c.pos.z, n + 1);
-                if (n > 0) mid = mid == null ? new Vec3 { x = x / n, y = me.y, z = z / n } : new Vec3 { x = mid.x + (x / n - mid.x) * 0.02, y = me.y, z = mid.z + (z / n - mid.z) * 0.02 };
+                if (n > 0) mid = mid == null ? new Vec3 { x = x / n, y = me.y, z = z / n } : new Vec3 { x = mid.x + (x / n - mid.x) * 0.05, y = me.y, z = mid.z + (z / n - mid.z) * 0.05 };
                 var at = mid ?? me;
-                if (f.t < 8) return (new Vec3 { x = at.x + 7 - f.t * 0.3, y = at.y + 4.2, z = at.z + 6 }, new Vec3 { x = at.x, y = at.y + 0.6, z = at.z }, 56);
-                if (f.t < 16) return (new Vec3 { x = at.x + 6.5, y = at.y + 0.75, z = at.z + 5 - (f.t - 8) * 0.5 }, new Vec3 { x = at.x, y = at.y + 0.6, z = at.z }, 46);
+                // From the middle of the crossing, where no tree or wall gets in the way.
+                XZ c0 = w.horde.center;
+                double ox = c0.x - at.x, oz = c0.z - at.z, l = Math.Max(0.1, Math.Sqrt(ox * ox + oz * oz));
+                if (l < 1) (ox, oz, l) = (1, 0, 1);
+                if (f.t >= 14 && f.t < 19) return (new Vec3 { x = c0.x + ox / l * 3, y = at.y + 5, z = c0.z + oz / l * 3 }, new Vec3 { x = at.x, y = at.y + 0.6, z = at.z }, 56);
+                if (f.t >= 19) return (new Vec3 { x = c0.x + ox / l * 5, y = at.y + 0.75, z = c0.z + oz / l * 5 }, new Vec3 { x = at.x, y = at.y + 0.6, z = at.z }, 46);
+                // First they come: from behind the officer, who waits for them.
                 return (new Vec3 { x = me.x + 2.4, y = me.y + 2, z = me.z + 2.4 }, new Vec3 { x = me.x - 0.6, y = me.y + 0.8, z = me.z - 0.6 }, 56);
             };
         }
@@ -102,7 +107,7 @@ namespace PaidLeave.Core
                 c.pos = new Vec3 { x = from.x - far, y = c.pos.y, z = from.z + left };
                 c.yaw = -Math.PI / 2;
                 c.suit.kind = KINDS[ids.Count];
-                c.suit.role = "march";
+                (c.suit.role, c.suit.coming) = ("march", false);
                 ids.Add(c.id);
             }
             Civilian Who(int n) => n < ids.Count ? w.civilians.Find(c => c.id == ids[n]) : null;

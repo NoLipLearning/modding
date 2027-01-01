@@ -952,6 +952,8 @@ namespace PaidLeave.Core
             var suited = Inflatable.KindOf(c.wear) != null;
             h.Bones.root.scale.SetScalar(PaidLeave.People.Rig.Scale * (suited ? c.size ?? 1 : 1));
             if (suited) Inflatable.Show(h.Dressed.carry, c.air ?? 1, c.haze ?? 0, c.sick ?? 0, c.wet ?? 0, h.Rough > ((c.size ?? 1) > 1 ? 1 : 0));
+            // Shrunk tight the cloth goes where they look: a turned head would put the nose through it, beside the window.
+            if (suited && c.air is < 0.6) h.Bones.neck.rotation.y = SharedMath.Clamp(h.Bones.neck.rotation.y, -0.12, 0.12);
             Holds.Bystander(id, h, f, c.body == null);
         }
 

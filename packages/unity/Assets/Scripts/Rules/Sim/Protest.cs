@@ -51,6 +51,12 @@ namespace PaidLeave.Sim
         public string way;
         public XZ exit;
         public double left;
+        /// <summary>Not at the crossing yet: on their way there from somewhere nobody could see.</summary>
+        public bool coming;
+        /// <summary>On the way somewhere: where they were a moment ago, and until when they go round what they hung on.</summary>
+        public XZ mark;
+        public double hung = -1;
+        public double hangs;
         public double spin;
         public bool bare;
         /// <summary>Hurt for real (a round): they stay where they are.</summary>
@@ -75,6 +81,8 @@ namespace PaidLeave.Sim
         public double broke = -1;
         public double litter;
         public double clearAt = -1;
+        /// <summary>Where this wave comes from: round a corner.</summary>
+        public XZ from;
         /// <summary>Somebody in the crowd is talking until then.</summary>
         public double talkTo;
     }
@@ -108,7 +116,7 @@ namespace PaidLeave.Sim
         public const int POOL = 34;
         /// <summary>The crossing in front of the station.</summary>
         static readonly XZ CENTER = new XZ { x = 4, z = -80 };
-        const double FENCE = 22, REACH = 2.4, FRONT = 3.2, PUFF = 0.34, FLOAT = 3.2, OUT = 36, TANK = 60;
+        const double FENCE = 22, REACH = 2.4, FRONT = 3.2, PUFF = 0.34, FLOAT = 3.2, TANK = 60;
         public static readonly string[] SUITS = { "duck", "pigeon", "lobster", "axolotl", "pickle", "cow", "donut", "cactus", "frog" };
         public const int LOOKS = 5;
         /// <summary>The march is this many waves long. Then everybody has gone home.</summary>
@@ -468,7 +476,7 @@ namespace PaidLeave.Sim
                 }
                 else if (left == 0 && h.nextWaveAt < 0)
                 {
-                    h.nextWaveAt = world.t + 7;
+                    h.nextWaveAt = world.t + 3.5;
                     world.events.Add(new SimEvent { t = world.t, type = "hordeWave", wave = h.wave, cleared = true });
                 }
             }
@@ -477,7 +485,7 @@ namespace PaidLeave.Sim
                 h.wave++;
                 h.nextWaveAt = -1;
                 h.toSpawn = Size(h.wave);
-                (p.done, p.broke) = (0, -1);
+                (p.done, p.broke, p.from) = (0, -1, null);
                 p.kind = h.wave == 1 ? "march" : h.wave == 2 ? "guards" : h.wave >= LAST ? "parade" : // (The riot always comes, and last before the parade: it is what all of it grows into.)
                     h.wave == 4 ? "riot" : p.order.Find(k => k != "riot");
                 foreach (var o in world.officers)
@@ -519,22 +527,84 @@ namespace PaidLeave.Sim
 
         static readonly XZ[] WAYS = { new XZ { x = -17, z = -80 }, new XZ { x = 25, z = -79 }, new XZ { x = 0, z = -60 }, new XZ { x = 0, z = -99 } };
 
+        /// <summary>An officer could see somebody standing there (wherever they look right now: heads turn).</summary>
+        public static bool Seen(World world, Vec3 p, double size = 1, bool spare = false)
+        {
+            foreach (var o in world.officers)
+            {
+                if (!o.alive || o.away == true || SharedMath.Dist2d(o.pos, p) > 90) continue;
+                var eye = Player.EyeOf(o);
+                foreach (var y in size > 1 ? TALL : HIGH)
+                    foreach (var side in spare ? WIDE : SIDES)
+                    {
+                        // (Both sides of them as well: a balloon is wide.)
+                        double x = p.x - eye.x, z = p.z - eye.z, l = Math.Max(0.1, V8.Hypot(x, z));
+                        if (Raycast.LineOfSight(world, eye, new Vec3 { x = p.x - z / l * side * size, y = p.y + y, z = p.z + x / l * side * size }, true)) return true;
+                    }
+            }
+            return false;
+        }
+        static readonly double[] HIGH = { 0.6, 1.9 }, TALL = { 0.6, 2, 3.8 }, SIDES = { 0, -0.6, 0.6 }, WIDE = { 0, -0.6, 0.6, -0.3, 0.3, -1, 1 };
+
+        /// <summary>Not in some nook: a step to every side is free.</summary>
+        static bool Open(World world, Vec3 p)
+        {
+            for (var i = 0; i < 4; i++)
+                if (!Nav.Walkable(world.level, p, new Vec3 { x = p.x + (i == 0 ? 1.4 : i == 1 ? -1.4 : 0), y = 0, z = p.z + (i == 2 ? 1.4 : i == 3 ? -1.4 : 0) })) return false;
+            return true;
+        }
+
+        /// <summary>A place round some corner that one can walk from or to (`by`), out of every officer's sight and as near to `like` as it gets. None: null.</summary>
+        static XZ Hidden(World world, Rng rng, Vec3 by, XZ like, Vec3 notPast = null)
+        {
+            var found = new List<(double far, XZ at)>();
+            for (var i = 0; i < 60; i++)
+            {
+                double a = rng.Range(0, Math.PI * 2), r = rng.Range(15, 52);
+                var q = new Vec3 { x = CENTER.x + V8.Sin(a) * r, y = 0, z = CENTER.z + V8.Cos(a) * r };
+                if (!Nav.Walkable(world.level, q, q)) continue;
+                q.y = SharedTerrain.HeightAt(world.level, q.x, q.z);
+                if (!Open(world, q) || Seen(world, q, 1, true)) continue;
+                var far = V8.Hypot(q.x - like.x, q.z - like.z);
+                if (notPast != null && (q.x - by.x) * (notPast.x - by.x) + (q.z - by.z) * (notPast.z - by.z) > 0) far += 15;
+                found.Add((far, new XZ { x = q.x, z = q.z }));
+            }
+            found.Sort((a, b) => a.far != b.far ? a.far.CompareTo(b.far) : a.at.x.CompareTo(b.at.x));
+            for (var i = 0; i < found.Count && i < 4; i++)
+            {
+                var path = Nav.FindPath(world.level, new Vec3 { x = found[i].at.x, y = 0, z = found[i].at.z }, by);
+                if (path == null || path.Count == 0) continue;
+                double long_ = V8.Hypot(path[0].x - found[i].at.x, path[0].z - found[i].at.z);
+                for (var k = 1; k < path.Count; k++) long_ += SharedMath.Dist2d(path[k - 1], path[k]);
+                if (long_ < 75) return found[i].at;
+            }
+            return null;
+        }
+
         static void Arrive(World world, Civilian c, Rng rng)
         {
             var h = world.horde;
             var p = h.protest;
-            var n = h.toSpawn--;
-            // All of them down the same road, one march.
+            // All of them from the same corner, one march. Nobody appears where an officer could see it: then they come from another one, or a moment later.
             var way = WAYS[(int)(Math.Floor(h.wave * 7 + world.seed) % WAYS.Length)];
+            var mid = new Vec3 { x = CENTER.x, y = 0, z = CENTER.z };
+            var big = p.kind == "parade" && h.toSpawn == Size(h.wave);
             Vec3 at = null;
-            for (var i = 0; i < 12 && at == null; i++)
+            for (var i = 0; i < 8 && at == null && p.from != null; i++)
             {
-                var q = new Vec3 { x = way.x + rng.Range(-4, 4), y = 0, z = way.z + rng.Range(-4, 4) };
-                if (Nav.Walkable(world.level, q, q)) at = q;
+                var q = new Vec3 { x = p.from.x + rng.Range(-3, 3), y = 0, z = p.from.z + rng.Range(-3, 3) };
+                if (!Nav.Walkable(world.level, q, q)) continue;
+                q.y = SharedTerrain.HeightAt(world.level, q.x, q.z);
+                // (On this side of every fence, and with room round them.)
+                if (!Open(world, q) || Seen(world, q, big ? 2 : 1, true) || !(Nav.FindPath(world.level, q, mid) is { Count: > 0 } path)) continue;
+                (at, c.path) = (q, path);
             }
-            at ??= new Vec3 { x = CENTER.x, y = 0, z = CENTER.z };
-            at.y = SharedTerrain.HeightAt(world.level, at.x, at.z);
-            var big = p.kind == "parade" && n == Size(h.wave);
+            if (at == null)
+            {
+                p.from = Hidden(world, rng, mid, way);
+                return;
+            }
+            var n = h.toSpawn--;
             var role = big ? "parade" : p.kind switch
             {
                 "march" => "march",
@@ -546,16 +616,18 @@ namespace PaidLeave.Sim
             var was = p.kind == "pairs" || p.kind == "conga" ? Last(world, role, p.kind == "pairs" ? 1 : 5) : null;
             (c.state, c.t, c.hp, c.pos) = ("idle", 0, 100, at);
             c.yaw = V8.Atan2(CENTER.x - at.x, CENTER.z - at.z);
-            (c.path, c.goal, c.scared, c.phoneOut, c.stagger, c.stride) = (new List<Vec3>(), null, false, false, 0, null);
+            (c.goal, c.scared, c.phoneOut, c.stagger, c.stride) = (null, false, false, 0, null);
             c.pose = SkeletonRules.POSES["idle"].Slice();
             c.blend = c.pose.Slice();
             c.suit = new Suit
             {
-                kind = SUITS[(int)Math.Floor(rng.Next() * SUITS.Length)], role = role, act = "walk", at = world.t, size = big ? 2 : 1,
+                kind = SUITS[(int)Math.Floor(rng.Next() * SUITS.Length)], coming = true, role = role, act = "walk", at = world.t, size = big ? 2 : 1,
                 sign = !big && role != "riot" && rng.Next() < 0.6 ? "placard" + Js.Str(Math.Floor(rng.Next() * SIGNS)) : null,
                 beat = rng.Range(0, 6.28), veer = rng.Next() < 0.5 ? -1 : 1, until = world.t,
                 look = Math.Floor(rng.Next() * LOOKS), wary = role == "march" ? 0 : Math.Min(0.9, 0.3 + h.wave * 0.06), behind = was?.id, bumped = world.t + rng.Range(0, 3) - 4,
             };
+            // What it is all about ("PAID LEAVE FOR ALL"): one of the first of every part has it, whatever else they wrote.
+            if (!big && role != "riot" && n >= Size(h.wave) - 1) c.suit.sign = "placard0";
             world.events.Add(new SimEvent { t = world.t, type = "hordeSpawn", id = c.id });
             if (big) Says(world, c, new[] { "MAKE WAY FOR THE @!" }, rng, 0);
         }
@@ -674,7 +746,8 @@ namespace PaidLeave.Sim
             var o = Horde.NearestOfficer(world, c.pos);
             double ox = o.pos.x - c.pos.x, oz = o.pos.z - c.pos.z, d = Math.Max(0.01, V8.Hypot(ox, oz));
             var blind = s.blind > world.t;
-            var lead = s.behind != null ? Ahead(world, c) : null;
+            // (In a line once they are all there.)
+            var lead = s.behind != null && !s.coming ? Ahead(world, c) : null;
             if (s.act == "charge")
             {
                 Charge(world, c, o, ox, oz, d, since, rng);
@@ -720,13 +793,19 @@ namespace PaidLeave.Sim
             }
             else
             {
-                if (s.to == null && world.t >= s.until || s.to != null && (world.t >= s.until || V8.Hypot(s.to.x - c.pos.x, s.to.z - c.pos.z) < 0.6)) Wander(world, c, rng);
+                if (s.coming)
+                {
+                    Coming(world, c);
+                    if (c.state == "gone") return;
+                }
+                else if (s.to == null && world.t >= s.until || s.to != null && (world.t >= s.until || V8.Hypot(s.to.x - c.pos.x, s.to.z - c.pos.z) < 0.6)) Wander(world, c, rng);
                 if (s.to != null)
                 {
                     double x = s.to.x - c.pos.x, z = s.to.z - c.pos.z, l = Math.Max(0.05, V8.Hypot(x, z));
-                    var v = blind ? 1.3 : s.role == "conga" ? 1.25 : s.size > 1 ? 0.8 : 0.95;
-                    (vx, vz) = (x / l * v, z / l * v);
-                    yaw = V8.Atan2(x, z);
+                    var v = blind ? 1.3 : s.coming ? 2.8 : s.role == "conga" ? 1.25 : s.size > 1 ? 0.8 : 0.95;
+                    var go = s.coming ? Round(world, c, x / l, z / l) : new XZ { x = x / l, z = z / l };
+                    (vx, vz) = (go.x * v, go.z * v);
+                    yaw = V8.Atan2(go.x, go.z);
                 }
                 // Once they know, they keep their front to you. You are quicker than a balloon.
                 if (!blind && s.role != "conga" && d < 6 && s.wary > 0)
@@ -751,6 +830,49 @@ namespace PaidLeave.Sim
             var n = 0;
             foreach (var c in world.civilians) if (c.suit?.act == "charge") n++;
             return n;
+        }
+
+        /// <summary>The way they want to go, or round whatever they hang on (the ways know nothing of parked cars).</summary>
+        static XZ Round(World world, Civilian c, double x, double z)
+        {
+            var s = c.suit;
+            if (world.tick % 30 == 0)
+            {
+                if (s.mark != null && V8.Hypot(s.mark.x - c.pos.x, s.mark.z - c.pos.z) < 0.3)
+                {
+                    if (s.hung > world.t - 2) s.veer = -s.veer;
+                    s.hung = world.t + 1.4;
+                    s.hangs++;
+                }
+                s.mark = new XZ { x = c.pos.x, z = c.pos.z };
+            }
+            if (s.hung < world.t) return new XZ { x = x, z = z };
+            double sin = V8.Sin(s.veer * 1.5), cos = V8.Cos(s.veer * 1.5);
+            return new XZ { x = x * cos + z * sin, z = z * cos - x * sin };
+        }
+
+        /// <summary>To the crossing, round the corners, at a good pace.</summary>
+        static void Coming(World world, Civilian c)
+        {
+            var s = c.suit;
+            // Lost on the way, and nobody has seen them yet: they try again from somewhere else.
+            if (world.t > s.at + 35 && world.tick % 10 == 0 && !Seen(world, c.pos, s.size))
+            {
+                world.horde.toSpawn++;
+                world.horde.protest.from = null;
+                Horde.ClearBody(world, c);
+                return;
+            }
+            // (A new way now and then: the others push, and round a corner a balloon hangs on easily.)
+            if (world.tick % 60 == 0) c.path = Nav.FindPath(world.level, c.pos, new Vec3 { x = CENTER.x, y = 0, z = CENTER.z }) ?? c.path;
+            while (c.path.Count > 0 && SharedMath.Dist2d(c.path[0], c.pos) < 0.5) c.path.RemoveAt(0);
+            if (c.path.Count == 0 || V8.Hypot(c.pos.x - CENTER.x, c.pos.z - CENTER.z) < 9)
+            {
+                (s.coming, s.to, s.until) = (false, null, world.t);
+                c.path = new List<Vec3>();
+                return;
+            }
+            (s.to, s.until) = (new XZ { x = c.path[0].x, z = c.path[0].z }, world.t + 6);
         }
 
         static void Wander(World world, Civilian c, Rng rng)
@@ -782,11 +904,12 @@ namespace PaidLeave.Sim
         }
         static void Solid(World world, Civilian c)
         {
-            var r = Math.Min(0.6, 0.4 * c.suit.size);
+            // (Whoever hangs on something pulls their belly in.)
+            var r = c.suit.hung > world.t ? 0.3 : c.suit.coming || c.suit.act == "leave" ? 0.4 : Math.Min(0.6, 0.4 * c.suit.size);
             Player.Collide(c.pos, r, StopCar.GeometryNow(world).solids, world.level.bounds);
             VehicleRules.CollideCars(world, c.pos, r);
             double x = c.pos.x - CENTER.x, z = c.pos.z - CENTER.z, l = V8.Hypot(x, z);
-            if (l > FENCE && c.suit.act != "leave") (c.pos.x, c.pos.z) = (CENTER.x + x / l * FENCE, CENTER.z + z / l * FENCE);
+            if (l > FENCE && c.suit.act != "leave" && !c.suit.coming) (c.pos.x, c.pos.z) = (CENTER.x + x / l * FENCE, CENTER.z + z / l * FENCE);
         }
 
         /// <summary>How close a blown up suit comes to an officer: an arm's length. Only a charge comes closer.</summary>
@@ -955,35 +1078,45 @@ namespace PaidLeave.Sim
             var s = c.suit;
             if (s.exit == null)
             {
-                var far = double.PositiveInfinity;
-                foreach (var w in WAYS)
+                // Round the next corner, and not past the officer who has the can.
+                s.exit = Hidden(world, rng, c.pos, s.hangs > 2 ? WAYS[(int)Math.Floor(rng.Next() * WAYS.Length)] : new XZ { x = c.pos.x, z = c.pos.z }, Horde.NearestOfficer(world, c.pos).pos);
+                if (s.exit == null)
                 {
-                    var l = V8.Hypot(w.x - c.pos.x, w.z - c.pos.z);
-                    // Not past the officer who has the can.
-                    var o = Horde.NearestOfficer(world, c.pos);
-                    if ((w.x - c.pos.x) * (o.pos.x - c.pos.x) + (w.z - c.pos.z) * (o.pos.z - c.pos.z) > 0) l += 8;
-                    if (l < far) (far, s.exit) = (l, new XZ { x = w.x, z = w.z });
+                    var far = double.NegativeInfinity;
+                    foreach (var w in WAYS)
+                    {
+                        var l = SharedMath.Dist2d(Horde.NearestOfficer(world, c.pos).pos, new Vec3 { x = w.x, y = 0, z = w.z });
+                        if (l > far) (far, s.exit) = (l, new XZ { x = w.x, z = w.z });
+                    }
                 }
+                s.to = null;
                 c.path = Nav.FindPath(world.level, c.pos, new Vec3 { x = s.exit.x, y = 0, z = s.exit.z }) ?? new List<Vec3>();
             }
-            while (c.path.Count > 1 && SharedMath.Dist2d(c.path[0], c.pos) < 0.8) c.path.RemoveAt(0);
-            // At the crossing's edge they go straight on, out of sight.
+            else if (world.tick % 60 == 0) c.path = Nav.FindPath(world.level, c.pos, new Vec3 { x = s.exit.x, y = 0, z = s.exit.z }) ?? c.path;
+            while (c.path.Count > 1 && SharedMath.Dist2d(c.path[0], c.pos) < 0.5) c.path.RemoveAt(0);
             var at = c.path.Count > 0 ? new XZ { x = c.path[0].x, z = c.path[0].z } : s.exit;
-            double ex = s.exit.x - CENTER.x, ez = s.exit.z - CENTER.z;
-            if (V8.Hypot(s.exit.x - c.pos.x, s.exit.z - c.pos.z) < 1.5) (c.path, s.to) = (new List<Vec3>(), new XZ { x = s.exit.x + ex, z = s.exit.z + ez });
-            if (s.to != null && c.path.Count == 0) at = s.to;
-            if (V8.Hypot(c.pos.x - CENTER.x, c.pos.z - CENTER.z) > OUT || world.t > s.left + 28)
+            // Gone as soon as nobody can see it. An officer who came along: on to the next corner.
+            var there = V8.Hypot(s.exit.x - c.pos.x, s.exit.z - c.pos.z) < 1.5;
+            if ((there || world.t > s.left + 14 && world.tick % 10 == 0) && !Seen(world, c.pos, s.size) || world.t > s.left + 150)
             {
                 Horde.ClearBody(world, c);
+                return;
+            }
+            // Or it will not work this way: another one.
+            if (there || s.hangs > 0 && s.hangs % 3 == 0)
+            {
+                s.hangs++;
+                s.exit = null;
                 return;
             }
             double x = at.x - c.pos.x, z = at.z - c.pos.z, d = Math.Max(0.05, V8.Hypot(x, z));
             var blind = s.blind > world.t;
             var v = s.bare ? 4.4 : s.way == "roll" ? 2.9 : blind ? 1.2 : s.size > 1 ? 1.4 : 1.9;
             var was = new Vec3(c.pos);
-            Go(world, c, x / d * v, z / d * v);
+            var go = Round(world, c, x / d, z / d);
+            Go(world, c, go.x * v, go.z * v);
             var went = V8.Hypot(c.pos.x - was.x, c.pos.z - was.z) / Types.DT;
-            var yaw = V8.Atan2(x, z);
+            var yaw = V8.Atan2(go.x, go.z);
             if (s.way == "roll" && !s.bare)
             {
                 Rolled(c, went, 9);

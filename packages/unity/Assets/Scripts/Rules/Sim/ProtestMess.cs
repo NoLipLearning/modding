@@ -278,7 +278,8 @@ namespace PaidLeave.Sim
             (p[12], p[13], p[14], p[15]) = (-0.2 * (1 - up), 0.35 * (1 - up), -0.2 * (1 - up), 0.35 * (1 - up));
             p[0] += up * 0.16;
             p[3] = V8.Sin(since * 5) * 0.12;
-            p[5] = V8.Sin(since * 11) * 0.5;
+            // (A small shake: with a larger one the nose comes out through the cloth.)
+            p[5] = V8.Sin(since * 11) * 0.12;
             var v = up > 0 ? 1.5 : 0;
             Steps(world, c, V8.Sin(c.yaw) * v, V8.Cos(c.yaw) * v);
             Mobs.Show(c, p, c.yaw + s.veer * 0.05, 0, 22);

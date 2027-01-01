@@ -43,6 +43,9 @@ namespace PaidLeave.Core
         void HitFrom(ISimEventAtOrVec3OrXZ at) => hitMarks.Add(new F.HitMark { X = at.x, Z = at.z });
         Vector3 Muzzle() => d.chest != null ? V(d.chest.MuzzleWorld()) : d.views.Camera.position;
 
+        /// The same for a film from outside, where I am somebody in the picture and not two hands before the lens.
+        Vector3 MyCan() => OutsideMe && Outside != null && d.views.Officer?.Tip() is { } tip ? tip : Muzzle();
+
         static Vector3 Three(PaidLeave.Replay.V3 v) => new Vector3(v.x, v.y, v.z);
 
         void SprayFrom(Vector3 nozzle, SimEvent e, World w, Func<Vector3> held = null)
@@ -111,7 +114,9 @@ namespace PaidLeave.Core
                     break;
                 case "spray":
                     Sfx?.Spray(at);
-                    SprayFrom(V(at), e, w);
+                    // Out of the can in their hand.
+                    Vector3 Can() => Of(d.views.Teammates, e.oi ?? 0)?.Tip() ?? V(MatePos(w, e));
+                    SprayFrom(Can(), e, w, Can);
                     break;
                 case "extinguisher":
                     if (e.phase != "puff") break;
@@ -284,7 +289,7 @@ namespace PaidLeave.Core
                 case "spray":
                     Sfx?.Spray();
                     d.chest?.SprayPressed();
-                    SprayFrom(Muzzle(), e, w, Muzzle);
+                    SprayFrom(MyCan(), e, w, MyCan);
                     break;
                 case "extinguisher":
                     if (e.phase == "puff")

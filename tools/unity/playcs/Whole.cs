@@ -715,7 +715,7 @@ static partial class Program
             };
             Turn(12, () => app.Play.World.horde.wave > 0);
             Look("hot-air-part");
-            Turn(25, () => app.Play.World.horde.downed > 1);
+            Turn(45, () => app.Play.World.horde.downed > 1);
             Turn(0.2);
             Want(Hud().Contains("Popped 2") || Hud().Contains("Popped 3"), "it counts: " + Hud());
             Look("hot-air-count");

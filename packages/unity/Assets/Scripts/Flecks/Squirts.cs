@@ -18,6 +18,8 @@ namespace PaidLeave
         struct Jet
         {
             public Vector3 from, to, color, n;
+            /// Where the nozzle was and where it pointed a picture ago: what left in between is spread over the way from there.
+            public Vector3 was, aimed;
             public float age, flow, next, wide, floor, off;
             public int seq, last;
             public uint seed;
@@ -30,20 +32,23 @@ namespace PaidLeave
             public Vector3 from, v, color, n;
             public float age, T, wide, dice;
             public uint seed;
-            public int seq, before;
+            public int seq, before, after, jet;
             public byte ends;
             public bool live;
             public float floor;
             public Vector3 At => from + v * age - Vector3.UnitY * (0.5f * Fall * age * age);
             public Vector3 Way => v - Vector3.UnitY * (Fall * age);
-            /// Pressed out thin, and fatter as it slows down.
-            public float Wide => wide * (0.55f + 0.75f * MathF.Min(1, age / T));
-            public bool Loose => age / T > 0.62f + 0.3f * dice;
+            /// How far it has come: 0 at the nozzle, 1 where it lands.
+            public float Far => MathF.Min(1, age / T);
+            /// Pressed out thin; the air gets into it on the way, and it opens up.
+            public float Wide => wide * (0.45f + 1.15f * Far);
+            /// From here on it is torn into strands, and drops fly beside it.
+            public bool Loose => Far > 0.62f + 0.3f * dice;
         }
         struct Puddle
         {
             public Vector3 at, n, color;
-            public float r, age, lie, lift;
+            public float r, age, lie, lift, want;
             /// Runs out quickly, dries up slowly.
             public float Swell => MathF.Min(1, 0.45f + age * 2.2f) * MathF.Min(1, (Lies - age) / Dries);
         }
@@ -61,6 +66,8 @@ namespace PaidLeave
             if (Stopped(eye, nozzle, out _, out _)) nozzle = eye;
             jets[jet % jets.Length] = new Jet { seed = seed, from = nozzle, flow = flow, wide = wide, color = color, floor = floor, on = true };
             Aim(jet, nozzle, to, ends, body);
+            ref var j = ref jets[jet % jets.Length];
+            (j.was, j.aimed) = (j.from, j.to);
             Wet = true;
             return jet++;
         }
@@ -90,7 +97,10 @@ namespace PaidLeave
                 ref var p = ref puddles[i];
                 if (p.r <= 0) continue;
                 if ((p.age += dt) >= Lies) p.r = 0; else Wet = true;
+                // It spreads, it doesn't jump.
+                p.r += (p.want - p.r) * MathF.Min(1, dt * 7);
             }
+            Together();
             for (var i = 0; i < Beads; i++)
             {
                 ref var b = ref beads[i];
@@ -105,28 +115,55 @@ namespace PaidLeave
                 if (!j.on) continue;
                 Wet = true;
                 j.age += dt;
-                for (; j.next <= j.age && j.next < j.flow; j.next += Beat) Out(ref j, j.age - j.next);
+                for (; j.next <= j.age && j.next < j.flow; j.next += Beat) Out(ref j, j.age - j.next, i, MathF.Min(1, (j.age - j.next) / MathF.Max(dt, 1e-4f)));
+                (j.was, j.aimed) = (j.from, j.to);
                 if (j.age >= j.flow) j.on = false;
             }
         }
 
-        void Out(ref Jet j, float late)
+        /// Two that touch are one.
+        void Together()
+        {
+            for (var i = 0; i < puddles.Length; i++)
+            {
+                ref var a = ref puddles[i];
+                if (a.r <= 0) continue;
+                for (var k = i + 1; k < puddles.Length; k++)
+                {
+                    ref var b = ref puddles[k];
+                    if (b.r <= 0 || Vector3.Dot(a.n, b.n) < 0.9f || (a.color - b.color).LengthSquared() > 0.02f || MathF.Abs(Vector3.Dot(a.at - b.at, a.n)) > 0.05f) continue;
+                    if ((a.at - b.at).Length() > (a.r + b.r) * 0.62f) continue;
+                    var (x, y) = (a.want * a.want, b.want * b.want);
+                    a.at = (a.at * x + b.at * y) / (x + y);
+                    a.r = MathF.Max(a.r, b.r);
+                    a.want = MathF.Min(Most(a.n), MathF.Sqrt(x + y));
+                    a.age = MathF.Min(a.age, b.age);
+                    b.r = 0;
+                }
+            }
+        }
+        static float Most(Vector3 n) => MathF.Abs(n.Y) > 0.9f ? 0.5f : 0.16f;
+
+        /// `back`: how much of a picture ago it left.
+        void Out(ref Jet j, float late, int which, float back)
         {
             var d = new Dice(unchecked(j.seed + (uint)j.seq * 7919));
-            var way = j.to - j.from;
+            var start = Vector3.Lerp(j.from, j.was, back);
+            var way = Vector3.Lerp(j.to, j.aimed, back) - start;
             var far = MathF.Max(0.05f, way.Length());
             var T = MathF.Max(0.05f, far / Rush);
             // It comes with a cough and ends with a dribble.
             var push = MathF.Min(1, 0.6f + j.next * 7) * (j.next > j.flow - 0.06f ? 0.75f : 1);
-            // The hand is never quite still, and a rope of water shows it: a slow snake, and every drop a little off.
-            var t = j.next * 23 + j.seed % 64;
-            var snake = new Vector3(MathF.Sin(t), MathF.Sin(t * 1.31f + 2), MathF.Cos(t * 0.87f)) * 0.022f + d.Ball() * 0.016f;
+            // The hand is never quite still, and a stream shows it: a slow bend. (Anything quicker looks like a bent wire.)
+            var t = j.next * 11 + j.seed % 64;
+            var snake = new Vector3(MathF.Sin(t), MathF.Sin(t * 1.31f + 2), MathF.Cos(t * 0.87f)) * 0.012f;
             T /= push;
             beads[bead % Beads] = new Bead
             {
-                from = j.from, v = way / T + Vector3.UnitY * (0.5f * Fall * T) + snake * Rush, age = late, T = T, color = j.color * (0.9f + 0.2f * d.Roll()), n = j.n,
-                wide = j.wide * (0.85f + 0.3f * d.Roll()), dice = d.Roll(), seed = j.seed, before = j.last, seq = j.seq++, ends = j.ends, live = true, floor = j.floor,
+                from = start, v = way / T + Vector3.UnitY * (0.5f * Fall * T) + snake * Rush, age = late, T = T, color = j.color, n = j.n,
+                wide = j.wide, dice = d.Roll(), seed = j.seed, before = j.last, after = -1, jet = which, seq = j.seq++, ends = j.ends, live = true, floor = j.floor,
             };
+            if (j.seq > 1) beads[j.last].after = bead % Beads;
             j.last = bead++ % Beads;
         }
 
@@ -138,22 +175,35 @@ namespace PaidLeave
             if (b.ends == 0)
             {
                 // Out of push: it only falls.
-                Fling(at, v * (0.45f + 0.2f * b.dice) + d.Ball() * 0.35f, b.Wide * 0.75f, b.color, b.floor);
+                for (var i = 0; i < 2; i++) Fling(at + d.Ball() * b.Wide, v * (0.3f + 0.3f * d.Roll()) + d.Ball() * 0.6f, b.wide * (0.25f + 0.4f * d.Roll()), b.color, b.floor);
+                if (b.seq % 3 == 0) Spatter(ref d, at, v * 0.25f, b);
                 return;
             }
             var n = b.n;
             at += n * 0.01f;
             // Some of it comes back off, most of it runs down.
-            for (var i = b.seq % 2; i < 2; i++)
+            if (b.seq % 2 == 0) Spatter(ref d, at, n * 0.7f, b);
+            for (var i = 0; i < 2; i++)
             {
                 var back = Vector3.Normalize(v - n * (2 * Vector3.Dot(v, n)) * 0.8f + d.Ball() * 9);
                 if (Vector3.Dot(back, n) < 0.1f) back = Vector3.Normalize(back + n * (0.3f - Vector3.Dot(back, n)));
-                Fling(at, back * (0.5f + 1.3f * d.Roll()) + Vector3.UnitY * 0.3f, b.wide * (0.3f + 0.35f * d.Roll()), b.color, b.floor);
+                Fling(at, back * (0.5f + 1.3f * d.Roll()) + Vector3.UnitY * 0.3f, b.wide * (0.14f + 0.3f * d.Roll() * d.Roll()), b.color, b.floor);
             }
-            if (b.seq % 3 == 0) Fling(at + d.Ball() * 0.09f + n * 0.05f, n * 0.25f + d.Ball() * 0.12f, b.wide * 0.6f, b.color, b.floor);
+            if (b.seq % 3 == 0) Fling(at + d.Ball() * 0.09f + n * 0.05f, n * 0.25f + d.Ball() * 0.12f, b.wide * 0.4f, b.color, b.floor);
             // What runs down somebody is on the ground before you have looked: one puddle round their feet.
             if (b.ends == 1 && b.seq % 2 == 0 && at.Y - b.floor < 2.5f) { var to = at + n * 0.1f + d.Ball() * 0.16f; Puddled(new Vector3(to.X, b.floor, to.Z), Vector3.UnitY, b.wide * 2.6f, b.color); }
             if (b.ends == 2 && b.seq % 3 == 0) Puddled(at, n, b.wide * 2.2f, b.color);
+        }
+
+        /// The finest of it hangs there for a moment.
+        void Spatter(ref Dice d, Vector3 at, Vector3 v, in Bead b)
+        {
+            puffs[puff++ % Puffs] = new Puff
+            {
+                at = at, v = v + d.Ball() * 0.5f, color = Vector3.Lerp(b.color, Vector3.One, 0.25f), r0 = b.wide * 1.2f, r1 = b.wide * (4 + 4 * d.Roll()), life = 0.3f + 0.35f * d.Roll(),
+                thick = 0.4f, turn = d.Roll() * 6.28f, spin = d.Both(), seed = d.Roll(), n = Vector3.UnitY, off = -99,
+            };
+            InAir++;
         }
 
         /// A drop on its own (Flecks.Step moves it), which grows the puddle it lands in.
@@ -164,20 +214,17 @@ namespace PaidLeave
         }
         void Puddled(Vector3 at, Vector3 n, float r, Vector3 color)
         {
-            // A puddle is darker than what falls in it.
-            color *= 0.55f;
             for (var i = 0; i < puddles.Length; i++)
             {
                 ref var p = ref puddles[i];
-                if (p.r <= 0 || p.age > Lies - Dries || (p.at - at).Length() > p.r + 0.11f || Vector3.Dot(p.n, n) < 0.9f || (p.color - color).LengthSquared() > 0.02f) continue;
+                if (p.r <= 0 || p.age > Lies - Dries || (p.at - at).Length() > p.want + 0.09f || Vector3.Dot(p.n, n) < 0.9f || (p.color - color).LengthSquared() > 0.02f) continue;
                 // More in the same one: wider, and a little over to where it came down. (Drops next to it run into it, or there would be nothing but dots.)
-                var most = MathF.Abs(n.Y) > 0.9f ? 0.42f : 0.16f;
-                p.at += (at - p.at) * 0.04f;
-                p.r = MathF.Min(most, MathF.Sqrt(p.r * p.r + r * r * 1.6f));
+                p.at += (at - p.at) * 0.03f;
+                p.want = MathF.Min(Most(n), MathF.Sqrt(p.want * p.want + r * r * 1.6f));
                 p.age = MathF.Min(p.age, 2);
                 return;
             }
-            puddles[laid % Puddles] = new Puddle { at = at, n = n, r = r, color = color, lie = (laid * 0.37f) % 1 - 0.5f, lift = 0.008f + laid % 8 * 0.0008f };
+            puddles[laid % Puddles] = new Puddle { at = at, n = n, r = r * 0.5f, want = r, color = color, lie = (laid * 0.37f) % 1 - 0.5f, lift = 0.008f + laid % 8 * 0.0008f };
             laid++;
             Wet = true;
         }

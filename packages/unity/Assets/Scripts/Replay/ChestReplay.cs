@@ -55,9 +55,9 @@ namespace PaidLeave.Replay
         /// Where the nozzle is by now, while it runs. None: it stays where it was.
         public Func<V3> held;
         /// What comes out of the can: as the riot gear's big one, or the one on everybody's belt.
-        public const int PEPPER = 0xc8641e;
+        public const int PEPPER = 0xe87a1c;
         public static Stream Spray(V3 nozzle, V3 eye, V3 to, bool hit, bool big, double floor, Func<V3> held) =>
-            new Stream { nozzle = nozzle, eye = eye, to = to, hit = hit, floor = floor, held = held, color = PEPPER, flow = big ? 0.4 : 0.55, wide = big ? 0.027 : 0.015 };
+            new Stream { nozzle = nozzle, eye = eye, to = to, hit = hit, floor = floor, held = held, color = PEPPER, flow = big ? 0.4 : 0.55, wide = big ? 0.036 : 0.021 };
     }
 
     /// The clouds of spray and powder (client/src/render/sprayMist.ts). `powder`: a colour, null for pepper; `thick` goes with it.
