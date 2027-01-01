@@ -72,7 +72,7 @@ namespace PaidLeave.Core
             var n = f.civilians?.Count ?? 0;
             for (var i = 0; i < n; i++)
             {
-                if (i >= defs.Count || !Mobs.Is(defs[i].id) && !(defs[i].id.Length > 1 && defs[i].id[0] == 'h' && char.IsDigit(defs[i].id[1]))) { if (i < all.Count) all[i] = null; continue; }
+                if (i >= defs.Count || !Mobs.Is(defs[i].id) && !(Gather.On && defs[i].id.Length > 1 && defs[i].id[0] == 'h' && char.IsDigit(defs[i].id[1]))) { if (i < all.Count) all[i] = null; continue; }
                 while (all.Count <= i) all.Add(null);
                 var s = all[i];
                 if (s == null)
@@ -86,6 +86,7 @@ namespace PaidLeave.Core
                 s.far = dx * dx + dz * dz;
                 byDistance.Add(s);
             }
+            People.FaceRig.Afar = Gather.On || byDistance.Count > 0;
             byDistance.Sort(nearer);
             (People.FaceRig.PerPicture, People.FaceRig.Patience) = On && byDistance.Count > 12 ? (3, 0.5) : (7, 0.25);
             waiting.Clear();
@@ -121,7 +122,7 @@ namespace PaidLeave.Core
         /// Passers-by, in the same way: simpler when far away, and then not posed anew in every picture. True: this one keeps the pose they have.
         public bool Waits(IPerson h, FrameWalkers w, int i, TypesFrame f, PerspectiveCamera camera, Action<int, TypesFrame, double> pose)
         {
-            if (!On) return false;
+            if (!On || !Gather.On) return false;
             if (!passers.TryGetValue(h, out var s))
             {
                 passers.Add(h, s = new One());
@@ -153,7 +154,7 @@ namespace PaidLeave.Core
             return false;
         }
         /// How long since this one was posed (s), for how far their legs have gone.
-        public double Gap(IPerson h, double gap) => On && passers.TryGetValue(h, out var s) && s.gap > gap && s.gap < 0.3 ? s.gap : gap;
+        public double Gap(IPerson h, double gap) => On && Gather.On && passers.TryGetValue(h, out var s) && s.gap > gap && s.gap < 0.3 ? s.gap : gap;
         readonly System.Runtime.CompilerServices.ConditionalWeakTable<IPerson, One> passers = new System.Runtime.CompilerServices.ConditionalWeakTable<IPerson, One>();
 
         void Done(One s)

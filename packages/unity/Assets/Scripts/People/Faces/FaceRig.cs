@@ -156,6 +156,8 @@ namespace PaidLeave.People
         static int drawn;
         /// How many of those further off, and how long one may wait before they are drawn whatever the number (s). Fewer and longer in a crowd.
         public static int PerPicture = 7;
+        /// Larger pupils further away, or a frightened crowd is all white eyes. Only with crowds (Core/Glances.cs).
+        public static bool Afar;
         public static double Patience = 0.25;
         /// For checks: how many faces have been drawn so far.
         public static int FacesDrawn { get; private set; }
@@ -279,7 +281,7 @@ namespace PaidLeave.People
             }
             var big = false;
             foreach (var h in front) big |= h.r > OneRound && Hypot(h.x, h.y - FaceBend.MouthY) < h.r + 0.05;
-            using (PaidLeave.Core.Timed.Of("faces")) FaceDraw.DrawFace(pic.g, a, style, Rubber, runs, Max(0, Min(1, (t - mouthAt) / 2.5)), torn?.Invoke(), big, Max(0, Min(1, (away - 4) / 6)));
+            using (PaidLeave.Core.Timed.Of("faces")) FaceDraw.DrawFace(pic.g, a, style, Rubber, runs, Max(0, Min(1, (t - mouthAt) / 2.5)), torn?.Invoke(), big, Afar ? Max(0, Min(1, (away - 4) / 6)) : 0);
             pic.tex.needsUpdate = true;
             drawn++;
             FacesDrawn++;
