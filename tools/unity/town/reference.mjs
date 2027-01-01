@@ -1,4 +1,3 @@
-/* global Buffer */
 // The browser game's own town, written down for compare.mjs.
 // node tools/unity/town/reference.mjs OUT [what...]   what: neighborhood:night, neighborhood:day, set:stool:0 (the first way in sets.json)...
 import { Buffer } from 'node:buffer';

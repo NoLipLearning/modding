@@ -369,8 +369,24 @@ namespace PaidLeave.Sim
             foreach (var (k, v) in named)
                 if (v != null && fields.TryGetValue(k, out var f)) f.SetValue(o, To(f.FieldType, v));
                 else if (k == "gaze" && raw is ITable && fields.TryGetValue(k, out var eyes)) eyes.SetValue(o, StageRules.STRAIGHT_AHEAD);
+            if (o is SimEvent e) Settle(e);
             return o;
         }
+
+        /// <summary>Places and hits an event holds under a name that can also be a word or a number: of the classes the live game puts there.</summary>
+        static void Settle(SimEvent e)
+        {
+            if (e.hit is ITable hit && hit.Has("kind")) e.hit = To<Hit>(hit);
+            e.from = Spot(e.from);
+            e.to = Spot(e.to);
+            e.a = Spot(e.a);
+            e.n = Spot(e.n);
+            e.who = Spot(e.who);
+            e.by = Spot(e.by);
+            e.car = Spot(e.car);
+        }
+        static object Spot(object x) =>
+            !(x is ITable t) || !t.Has("x") || !t.Has("z") ? x : t.Has("y") ? To<Vec3>(t) : (object)To<XZ>(t);
 
         static object Numbers(Type el, object raw)
         {
