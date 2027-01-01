@@ -165,6 +165,9 @@ static partial class Program
                 if (before.TryGetValue(name, out var was) && was != list) { wrong = true; Console.WriteLine($"    another run knocked over something else: {was} / {list}"); }
                 before[name] = list;
             }
+            // Four seconds after the last hit nobody is drawn anywhere but where the rules have him, for cuffs and medics to find.
+            var hit = w.events.FindLast(e => e.type == "carHit");
+            if (hit != null && w.t > hit.t + 4 && stiff.at.Count > 0) { wrong = true; Console.WriteLine($"    still drawn by Unity: {string.Join(" ", stiff.at.Keys)}"); }
             if (wrong) bad++;
             Console.WriteLine($"{(wrong ? "BAD " : "ok  ")}{name}, {(on ? "wild" : "as it is")}: {far.Count} people went down, highest {string.Join(" ", high.Select(h => $"{h.Key} {h.Value:0.0}/{far[h.Key]:0.0}"))} (m up/away); {w.toppled?.Count ?? 0} street things run over, {w.knocked?.Count ?? 0} knocked out of the way; Unity got {stiff.things.Count} things ({stiff.heavy} big), {stiff.thrown.Count} bodies, {stiff.woken} wakes, {stiff.cars} car shapes; floating: {string.Join(", ", floats)}");
         }

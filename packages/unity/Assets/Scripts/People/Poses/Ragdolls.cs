@@ -623,8 +623,8 @@ namespace PaidLeave.People
                 {
                     var r = LimpOf(w.civilians, f, b.thrown);
                     var who = i < OTHERS ? Suspect(w, i) : null;
-                    // On his feet again, in cuffs, or lying just as the rules have him for a while already.
-                    if (b.back < 0 && (r == null || who?.handsBehind == true || at > b.at + STILL + 0.3)) b.back = at;
+                    // On his feet again, in cuffs, somebody about to lay hands on him, or lying just as the rules have him for a while already.
+                    if (b.back < 0 && (r == null || who?.handsBehind == true || at > b.at + STILL + 0.3 || (at > b.at + LANDED && Helped(f, r[6], r[8])))) b.back = at;
                     if (r == null || (b.back >= 0 && at > b.back + BACK))
                     {
                         h.Free(i);
@@ -666,6 +666,16 @@ namespace PaidLeave.People
             Read();
             Stir();
             if (rest > 0 && at >= rest - 0.01) Tell(w);
+        }
+
+        /// An officer or a medic on his feet this close to him: what they reach for is the rules' body, so that is the one to show.
+        static bool Helped(TypesFrame f, double x, double z)
+        {
+            bool Near(Vec3 p, IReadOnlyList<double> body) => p != null && body == null && V8.Hypot(p.x - x, p.z - z) < 1.8;
+            if (Near(f.officer.pos, f.officer.body)) return true;
+            if (f.others != null) foreach (var o in f.others) if (Near(o.pos, o.body)) return true;
+            if (f.ems?.medics != null) foreach (var m in f.ems.medics) if (Near(m.pos, m.body)) return true;
+            return false;
         }
 
         /// His first tick on the way down: from here Unity has a body for him.
