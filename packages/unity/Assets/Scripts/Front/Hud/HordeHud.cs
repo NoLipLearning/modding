@@ -49,6 +49,7 @@ namespace PaidLeave.Front
         readonly bool showStats;
         string banner = "", previous = "";
         double bannerUntil, bestWave;
+        string place;
         int seen;
         int? last;
 
@@ -101,6 +102,9 @@ namespace PaidLeave.Front
                 var m = stats();
                 html += $"<br><span style=\"font:12px monospace;color:#9f9\">up {Js.Str(h.Up)} · bodies {Js.Str(h.Bodies)} · geometries {(m is { } g ? Js.Str(g.geometries) : "?")} · textures {(m is { } x ? Js.Str(x.textures) : "?")}</span>";
             }
+            // Under a radio line, which has the top of the screen.
+            var top = Draw.RadioStrip() is { } radio ? $"{Js.Str(Js.Round((radio.Bottom + 8) / Draw.H * PageWindow.Top.H))}px" : "18px";
+            if (top != place) el.Style["top"] = place = top;
             if (html == previous) return;
             el.InnerHTML = html;
             previous = html;

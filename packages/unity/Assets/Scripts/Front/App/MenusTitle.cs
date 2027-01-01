@@ -104,6 +104,7 @@ namespace PaidLeave.Front
                 BrowserVoiceOn = () => sounds.BrowserVoice, SetBrowserVoice = on => sounds.BrowserVoice = on,
             });
             WhenSaveShows(devTools.Refresh);
+            menu.Shown += page => { if (page == "dev") devTools.Refresh(); };
         }
 
         partial void PinStop(ref Json stop)

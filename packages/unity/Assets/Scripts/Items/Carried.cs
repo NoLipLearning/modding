@@ -335,14 +335,16 @@ namespace PaidLeave.Items
         /// The name of a lamp's glare, which is turned to whoever looks.
         public const string GLARE = "wear:glare", BEAM = "wear:beam";
         /// Turns the glare of a headlamp to the camera, once a picture and after the bodies stand. Its place is in the world, not on its parent.
-        /// The beam gets short, and goes, as he looks up or down steeply: of somebody lying on his back it stood in the sky as a big grey wedge.
+        /// The beam gets short, and goes, as he looks up or down steeply, and near the ground: of
+        /// somebody lying on his back it stood in the sky as a big grey wedge.
         public static void Glare(Object3D glare, Matrix4 camera)
         {
             Vector3 at = glare.GetWorldPosition(new Vector3()), way = new Vector3(), scale = new Vector3();
             var turn = new Quaternion();
             glare.parent.matrixWorld.Decompose(new Vector3(), turn, scale);
             way.Set(0, 0, 1).ApplyQuaternion(turn);
-            double level = Math.Min(1, (0.8 - Math.Abs(way.y)) / 0.25);
+            double level = Math.Min((0.8 - Math.Abs(way.y)) / 0.25, (at.y - Town.Terrain.GroundY(at.x, at.z) - 0.55) / 0.2);
+            level = Math.Min(1, level);
             foreach (var o in glare.parent.children)
             {
                 if (o.name != BEAM) continue;
