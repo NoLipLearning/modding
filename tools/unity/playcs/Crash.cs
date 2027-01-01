@@ -20,7 +20,7 @@ static partial class Program
     static int Town(string content, int? only)
     {
         var book = PaidLeave.Replay.CallBook.Read(Directory.GetFiles($"{content}/levels", "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(File.ReadAllText), Calls2(content), Array.Empty<string>());
-        (string say, double went, int shunts, string end) Go(int seed, bool on)
+        (string say, double went, int shunts, string end) Go(int seed, bool on, bool joins = false)
         {
             var shift = ShiftRules.CreateShift(book.Level("neighborhood"), new ShiftOpts { seed = seed, incidents = new List<IIncident> { book.Incident(Staged.Call) }, freeRoam = true });
             var w = shift.patrol;
@@ -32,6 +32,14 @@ static partial class Program
             Vehicle aim = null;
             for (var n = 0; n < 210 * 30; n++)
             {
+                // A friend joins in the middle of a crash: they get the shift as text, and from there on their own copy has to go the same way.
+                if (joins && n > 600 && w.cars.Exists(c => c.shunt is { } s && s.still == null))
+                {
+                    joins = false;
+                    shift = ShiftSnapshotRules.RestoreShift(shift.level, shift.opts.incidents, Json.Read<ShiftSnapshot>(Json.Write(ShiftSnapshotRules.ShiftSnapshot(shift))));
+                    (w, aim) = (shift.patrol, aim == null ? null : shift.patrol.cars.Find(c => c.id == aim.id));
+                    mine = w.cars[0];
+                }
                 var ram = n < 150 * 30;
                 if (ram && n % 240 == 0)
                 {
@@ -66,10 +74,10 @@ static partial class Program
             var off = Go(seed, false);
             Smash.On = true;
             var on = Go(seed, true);
-            var again = Go(seed, true);
+            var again = Go(seed, true, true);
             Smash.On = false;
             Console.WriteLine($"town {seed}, as it is: {off.say}\ntown {seed}, crumple:  {on.say}");
-            if (on.end != again.end) { bad++; Console.WriteLine("BAD: not the same twice"); }
+            if (on.end != again.end) { bad++; Console.WriteLine("BAD: not the same for a friend who joined in a crash"); }
             if (on.shunts == 0 || on.went < off.went * 0.6) { bad++; Console.WriteLine("BAD: nobody was shoved, or the town came to a stop"); }
         }
         return bad;
