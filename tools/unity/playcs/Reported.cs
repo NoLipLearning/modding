@@ -49,7 +49,7 @@ static partial class Sweep
     public static void Reported(Kit k)
     {
         var only = Environment.GetEnvironmentVariable("ONLY") ?? "";
-        foreach (var (name, check) in new (string, Action<Kit>)[] { ("partner", Partner), ("reach", Reaches), ("doors", CarDoorStops), ("talk", TalkFits), ("dog", DogWaits), ("wheels", Wheels), ("seat", SeatedHands) })
+        foreach (var (name, check) in new (string, Action<Kit>)[] { ("partner", Partner), ("reach", Reaches), ("doors", CarDoorStops), ("talk", TalkFits), ("dog", DogWaits), ("wheels", Wheels), ("seat", SeatedHands), ("voices", RealVoices) })
             if (only == "" || only.Split(',').Contains(name)) check(k);
     }
 
@@ -143,6 +143,36 @@ static partial class Sweep
         k.Want(worst < 0.03, $"his hands stay out of the door and the dash: {off} of {pictures} looks in them, deepest {worst * 100:0} cm ({where}, {at})");
     }
 
+    // "stuff sound robotic", "some audio sounds off"
+    static void RealVoices(Kit k)
+    {
+        var (voices, lines, worst) = (0, 0, 0.0);
+        var odd = new List<string>();
+        foreach (var call in new[] { "traffic-stop", "bar-fight", "donut-heist" })
+        {
+            var w = Begin(k, call, Seed);
+            var d = w.driver;
+            w.officer.pos = new Sim.Vec3 { x = d.pos.x + 1.5, y = 0, z = d.pos.z };
+            var asked = 0;
+            for (var n = 0; n < 400; n++)
+            {
+                // Calm at first, then drunk, then out of their wits: it is still the same person talking.
+                (d.temper.kind, d.mood.panic) = n < 130 ? ("calm", 0) : n < 260 ? ("drunk", 20) : ("calm", 100);
+                if (n % 40 == 5 && Sim.Menu.QuickLines(w).FindAll(l => Sim.Commands.COMMANDS[l] != null && l != "hands") is { Count: > 0 } some) Sim.Commands.IssueCommand(w, some[asked++ % some.Count]);
+                k.Turn(0.1, null);
+            }
+            foreach (var one in w.events.Where(e => e.type == "speak" && e.dur != null).GroupBy(e => $"{e.who} {e.si} {e.civ}"))
+            {
+                var speeds = one.Select(e => e.rate ?? 1).Distinct().ToList();
+                (voices, lines) = (voices + 1, lines + one.Count());
+                worst = Math.Max(worst, speeds.Max(r => Math.Abs(r - 1)));
+                if (speeds.Count > 1) odd.Add($"{call} {one.Key}: {string.Join(", ", speeds)}");
+            }
+        }
+        k.Want(lines > 10 && odd.Count == 0, $"{voices} people said {lines} lines, each in one voice all call {string.Join("; ", odd)}");
+        k.Want(worst < 0.1, $"and nobody is more than {worst * 100:0}% off how they were recorded");
+    }
+
     // "why did the dog reandomly show up unprompted"
     static void DogWaits(Kit k)
     {
@@ -231,7 +261,7 @@ static partial class Sweep
     // "i cant actually shoot my team"
     static void Partner(Kit k)
     {
-        foreach (var (high, zone, dies) in new[] { (0.8, "torso", false), (0.25, "leg", false), (1.25, "head", true) })
+        foreach (var (high, zone, dies) in new[] { (0.8, "torso", false), (0.1, "leg", false), (1.25, "head", true) })
         {
             var w = Begin(k, "traffic-stop", Seed);
             var (mate, i) = Backup(k, w);
