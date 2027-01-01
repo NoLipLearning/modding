@@ -545,7 +545,9 @@ namespace PaidLeave.Sim
                         else d.phoneOut = true;
                         world.events.Add(new SimEvent { t = world.t, type = "reveal", item = item });
                     }
-                    if (d.t > 1) yawT = faceYaw;
+                    // Up first, and only then round: turning bent over, his face went past the road.
+                    if (car && d.t > 1) target = SkeletonRules.POSES[d.phoneOut ? "holdPhone" : "idle"];
+                    if (d.t > (car ? 1.25 : 1)) yawT = faceYaw;
                     if (d.t > 1.45)
                     {
                         if (d.gunOut || d.knifeOut)

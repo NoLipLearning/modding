@@ -49,7 +49,7 @@ static partial class Sweep
     public static void Reported(Kit k)
     {
         var only = Environment.GetEnvironmentVariable("ONLY") ?? "";
-        foreach (var (name, check) in new (string, Action<Kit>)[] { ("partner", Partner), ("reach", Reaches), ("doors", CarDoorStops), ("talk", TalkFits), ("dog", DogWaits), ("wheels", Wheels), ("seat", SeatedHands), ("voices", RealVoices), ("share", NoFilmUnasked) })
+        foreach (var (name, check) in new (string, Action<Kit>)[] { ("partner", Partner), ("reach", Reaches), ("doors", CarDoorStops), ("talk", TalkFits), ("dog", DogWaits), ("wheels", Wheels), ("seat", SeatedHands), ("voices", RealVoices), ("share", NoFilmUnasked), ("round", RoundTheDoor), ("crew", OwnPlaces), ("calm", NotCalm) })
             if (only == "" || only.Split(',').Contains(name)) check(k);
     }
 
@@ -271,6 +271,94 @@ static partial class Sweep
         }
         k.Want(deepest < 0.45, $"his hand gets to the seat: {deepest:0.00} m from the middle of it");
         k.Want(d.state is "armed" or "holding", $"and he comes out with something ({d.state})");
+    }
+
+    // He walked through the open door on his way to lean in.
+    static void RoundTheDoor(Kit k)
+    {
+        foreach (var (x, z) in new[] { (-2.2, 9.2), (-2.6, 9.8), (-1.6, 9.0), (-2.6, 6.0), (-1.2, 7.8) })
+        {
+            var w = Begin(k, "traffic-stop", Seed);
+            var d = w.driver;
+            Sim.DriverActions.StartExit(w);
+            k.Turn(3, null);
+            (d.waistGun, d.beatDone) = (false, true);
+            d.pos = new Sim.Vec3 { x = x, y = 0, z = z };
+            w.officer.pos = new Sim.Vec3 { x = -0.5, y = 0, z = 3.5 };
+            Sim.DriverActions.SetState(w, "reaching");
+            w.events.Add(Sim.ReachIn.Event(w));
+            var near = 9.0;
+            for (var n = 0; n < 220 && d.state == "reaching"; n++)
+            {
+                k.App.Play.Advance(1.0 / 30);
+                if (Sim.PersonalSpace.OpenCarDoor(w) is not { } door) continue;
+                double ex = door[1].x - door[0].x, ez = door[1].z - door[0].z;
+                var t = Math.Clamp(((d.pos.x - door[0].x) * ex + (d.pos.z - door[0].z) * ez) / (ex * ex + ez * ez), 0, 1);
+                if (d.t < 0) near = Math.Min(near, Math.Sqrt(Math.Pow(d.pos.x - door[0].x - ex * t, 2) + Math.Pow(d.pos.z - door[0].z - ez * t, 2)));
+            }
+            var at = Sim.Points.PointAt(w, "driverSeat");
+            // Beside the seat there is only room to squeeze along the door: shoulder to it, not in it.
+            k.Want(near > 0.15 && d.state != "reaching" && Sim.SharedMath.Dist2d(d.pos, at) < 1.4, $"from {x}, {z} he goes round the door, {near:0.00} m from it at the nearest, and is at the seat ({Sim.SharedMath.Dist2d(d.pos, at):0.0} m, {d.state})");
+        }
+    }
+
+    // Unit 14 and the medic knelt in the same spot.
+    static void OwnPlaces(Kit k)
+    {
+        // `late`: Unit 14 comes running with the cuffs just as the medic gets there.
+        foreach (var (call, seed, late) in new[] { ("traffic-stop", Seed, false), ("traffic-stop", 11, true), ("traffic-stop", 29, true), ("traffic-stop", 5, true), ("donut-heist", Seed, false), ("donut-heist", 7, true) })
+        {
+            var w = Begin(k, call, seed);
+            var d = w.driver;
+            if (d.state == "in_car") { Sim.DriverActions.StartExit(w); k.Turn(3, null); }
+            (d.beatDone, d.intent) = (true, "comply");
+            Sim.DriverActions.SetState(w, "prone");
+            d.wounded = true;
+            w.officer.pos = new Sim.Vec3 { x = d.pos.x + 4, y = 0, z = d.pos.z };
+            Backup(k, w);
+            Sim.Ems.RequestEms(w, true);
+            w.ems.dueAt = w.t + 3;
+            var (least, when, cuffed, treated) = (9.0, 0.0, false, false);
+            var inside = 0.0;
+            var ran = !late;
+            for (var n = 0; n < 45 * 30; n++)
+            {
+                k.App.Play.Advance(1.0 / 30);
+                if (!ran && w.ems?.medics.Exists(m => m.seat == null && Sim.SharedMath.Dist2d(m.pos, d.pos) < 3.5) == true)
+                {
+                    ran = true;
+                    Sim.DriverActions.SetState(w, "prone");
+                    d.t = 2;
+                    w.officers.Find(o => o.ai != null).pos = new Sim.Vec3 { x = d.pos.x + 1.5, y = 0, z = d.pos.z - 5 };
+                }
+                cuffed |= d.state == "cuffed";
+                treated |= w.ems?.phase == "treat";
+                foreach (var m in w.ems?.medics ?? new List<Sim.Medic>())
+                    if (!m.gone && m.seat == null)
+                        foreach (var o in w.officers)
+                            if (o.ai?.phase == "onFoot" && Sim.SharedMath.Dist2d(o.pos, m.pos) is var far)
+                            {
+                                if (far < least) (least, when) = (far, w.t);
+                                if (far < 0.45) inside += 1.0 / 30;
+                            }
+            }
+            k.Want(inside < 0.15, $"{call} {seed}{(late ? ", running in" : "")}: Unit 14 and the medics keep out of each other ({least:0.00} m at the nearest, at {when:0} s; {inside:0.0} s in each other; cuffed {cuffed}, treated {treated})");
+        }
+    }
+
+    // "They're calming down." three seconds after the shots.
+    static void NotCalm(Kit k)
+    {
+        var w = Begin(k, "traffic-stop", Seed);
+        var d = w.driver;
+        (d.temper.kind, d.temper.start, d.mood.panic, d.mood.anger) = ("nervous", "calm", 5, 5);
+        w.events.Add(new Sim.SimEvent { t = w.t, type = "shot", by = "officer" });
+        var at = w.t;
+        bool Said() => w.events.Exists(e => e.type == "mood" && e.to == "calm");
+        for (var n = 0; n < 10; n++) { k.App.Play.Advance(1); (d.mood.panic, d.mood.anger) = (5, 5); }
+        k.Want(!Said(), $"nobody is called calm {w.t - at:0} s after a shot");
+        for (var n = 0; n < 10; n++) { k.App.Play.Advance(1); (d.mood.panic, d.mood.anger) = (5, 5); }
+        k.Want(Said(), "but later he is");
     }
 
     // "i cant actually shoot my team"

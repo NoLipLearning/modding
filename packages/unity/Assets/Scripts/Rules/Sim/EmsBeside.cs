@@ -44,6 +44,49 @@ namespace PaidLeave.Sim
         public static bool NobodyAt(World world, Vec3 p) =>
             world.officers.TrueForAll(o => o.away == true || o.down != null || SharedMath.Dist2d(o.pos, p) > APART);
 
+        /// <summary>Nobody is putting the cuffs on right there.</summary>
+        internal static bool NobodyKneels(World world, Vec3 p) =>
+            world.officers.TrueForAll(o => o.cuffProg <= 0 || o.down != null || SharedMath.Dist2d(o.pos, p) > APART);
+
+        /// <summary>
+        /// Where an officer kneels to cuff somebody the medics are at, or are coming to: as near as he can get to where he
+        /// is without kneeling in one of them. Null: where he is will do.
+        /// </summary>
+        public static Vec3 BesideMedics(World world, Officer o, Vec3 them)
+        {
+            var e = world.ems;
+            if (e == null) return null;
+            var full = e.medics.FindAll(m => !m.gone && m.seat == null && m.down != true).ConvertAll(m => m.pos);
+            if (e.plan != null && SharedMath.Dist2d(e.plan.treat, them) < 2) full.Add(e.plan.treat);
+            bool Clear(Vec3 p) => full.TrueForAll(q => SharedMath.Dist2d(p, q) > APART + 0.1);
+            if (Clear(o.pos)) return null;
+            return Js.Range<Vec3>(12, (_, i) => EmsCrew.Ahead(them, i * Math.PI / 6, 1.15))
+                .FindAll(p => Free(world, p) && Clear(p))
+                .SortJs((a, b) => SharedMath.Dist2d(a, o.pos) - SharedMath.Dist2d(b, o.pos)).At(0);
+        }
+
+        /// <summary>Where an officer with nothing left to do there stands back to; null when no medic is at work with them.</summary>
+        public static Vec3 OutOfTheWay(World world, Officer o, Vec3 them)
+        {
+            var e = world.ems;
+            var crew = e?.medics.FindAll(m => !m.gone && m.seat == null && SharedMath.Dist2d(m.pos, them) < 6).ConvertAll(m => m.pos);
+            if (crew == null || crew.Count == 0) return null;
+            // Not through a medic on the way there either: he would only stand against them.
+            bool Clear(Vec3 p) => crew.TrueForAll(q => Js.Range<double>(5, (_, i) => (i + 1) / 5.0).TrueForAll(k =>
+                V8.Hypot(o.pos.x + (p.x - o.pos.x) * k - q.x, o.pos.z + (p.z - o.pos.z) * k - q.z) > Math.Min(0.7, SharedMath.Dist2d(o.pos, q) - 0.01)));
+            var kept = new List<Vec3>(crew);
+            if (e.gurney?.visible == true)
+            {
+                // The stretcher, and the way he is carried to it.
+                var g = e.gurney.pos;
+                kept.Add(g);
+                kept.Add(new Vec3 { x = (g.x + them.x) / 2, y = g.y, z = (g.z + them.z) / 2 });
+            }
+            return Js.Range<Vec3>(16, (_, i) => EmsCrew.Ahead(them, i * Math.PI / 8, 2.8))
+                .FindAll(p => Free(world, p) && Nav.Walkable(world.level, o.pos, p) && kept.TrueForAll(q => SharedMath.Dist2d(p, q) > 1.3) && Clear(p))
+                .SortJs((a, b) => SharedMath.Dist2d(a, o.pos) - SharedMath.Dist2d(b, o.pos)).At(0);
+        }
+
         /// <summary>Level with the chest first, then the belly, the shoulder and the thigh; past the head; past the feet.</summary>
         internal static readonly List<double> ALONG = new List<double> { 0.3, 0.05, 0.5, -0.25, -0.5 };
 

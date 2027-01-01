@@ -34,6 +34,7 @@ namespace PaidLeave.Sim
             staged = o.staged;
             squeezed = o.squeezed;
             plannedAt = o.plannedAt;
+            replanned = o.replanned;
             plan = o.plan;
             part = o.part;
             partAt = o.partAt;

@@ -14,7 +14,7 @@ namespace PaidLeave.Sim
 
         /// <summary>How quickly he goes (m/s), and the longest he tries (s).</summary>
         internal const double PACE = 2.6;
-        internal const double TRIES = 2.5;
+        internal const double TRIES = 4;
 
         /// <summary>Where he stands to lean in, as a share of the way from the seat to where he gets out.</summary>
         internal const double SILL = 0.72;
@@ -63,6 +63,9 @@ namespace PaidLeave.Sim
             }
             var stand = Points.PointAt(world, "driverStand");
             d.doorAngle = SharedMath.Damp(d.doorAngle, -1.05, 7, Types.DT);
+            // On the wrong side of the open door: round its edge, not through it.
+            var round = PersonalSpace.RoundDoorEdge(world, d.pos, at);
+            if (round != null) return DriverActions.Chase(world, round, PACE);
             if (SharedMath.Dist2d(d.pos, stand) > 0.3 && SharedMath.Dist2d(d.pos, at) > SharedMath.Dist2d(stand, at) + 0.05)
                 return DriverActions.Chase(world, stand, PACE);
             // The last step, in past the door.

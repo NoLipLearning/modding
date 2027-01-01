@@ -295,8 +295,10 @@ namespace PaidLeave.Sim
             world.officers.ForAll(
                 (o, i) =>
                 {
-                    if (o.ai?.phase == "onFoot" && o.alive && o.seated != true && o.cuffProg <= 0 && o.down == null && Near(o.pos))
-                        @out.Add(new Upright { id = $"officer:{i}", pos = o.pos });
+                    if (!o.alive || o.seated == true || o.down != null || !Near(o.pos)) return;
+                    // Whoever is putting the cuffs on, a player too, stays where they kneel and is walked round.
+                    if (o.cuffProg > 0) @out.Add(new Upright { id = $"officer:{i}", pos = o.pos, @fixed = true });
+                    else if (o.ai?.phase == "onFoot") @out.Add(new Upright { id = $"officer:{i}", pos = o.pos });
                 }
             );
             if (world.k9 is { phase: not ("waiting" or "gone") } k9 && k9.handler.down != true)
@@ -410,6 +412,25 @@ namespace PaidLeave.Sim
             var x1 = CAR_DOOR.x - V8.Sin(a) * CAR_DOOR.w;
             var z1 = CAR_DOOR.z - V8.Cos(a) * CAR_DOOR.w;
             return new List<Vec3> { At(CAR_DOOR.x, CAR_DOOR.z), At(x1, z1) };
+        }
+
+        /// <summary>Where to walk first to get from `from` to `to` without going through the open door; null when it is not in between.</summary>
+        internal static Vec3 RoundDoorEdge(World world, Vec3 from, Vec3 to)
+        {
+            var door = OpenCarDoor(world);
+            if (door == null) return null;
+            var (h, e) = (door[0], door[1]);
+            var l = V8.Hypot(e.x - h.x, e.z - h.z);
+            var (ex, ez) = ((e.x - h.x) / l, (e.z - h.z) / l);
+            double Along(Vec3 p) => (p.x - h.x) * ex + (p.z - h.z) * ez;
+            double Off(Vec3 p) => (p.x - h.x) * ez - (p.z - h.z) * ex;
+            var (a, b) = (Off(from), Off(to));
+            if (a * b >= 0) return null;
+            var through = Along(from) + (Along(to) - Along(from)) * a / (a - b);
+            if (through < -BODY || through > l + BODY + 0.1) return null;
+            // Just past the edge, a hair onto the far side, so that he does not stop level with it.
+            var (u, n) = (l + BODY + 0.3, b > 0 ? 0.1 : -0.1);
+            return new Vec3 { x = h.x + ex * u + ez * n, y = 0, z = h.z + ez * u - ex * n };
         }
 
         /// <summary>

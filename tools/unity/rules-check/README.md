@@ -25,6 +25,9 @@
 - `Sim/Raycast.cs`, `Combat.cs`, `Shotgun.cs`, `Rifle.cs`: a round meets an officer's real body, standing or limp, and leaves a wound there.
 - `Sim/Driver/ReachIn.cs` (new), `Ai.cs`, `Wildcards.cs`, `Twists.cs`, `Scene.cs`, `Skeleton.cs`, `Director/Plan.cs`: a driver who goes for something walks back to the car and leans in for it, or takes it from the waistband.
 - `Sim/PersonalSpace.cs`, `K9.cs`: an open car door is solid, and medics and backup keep clear of it.
+- `Sim/PersonalSpace.cs` (`RoundDoorEdge`), `Driver/ReachIn.cs`, `Driver/Ai.cs`: a driver who reaches into the car walks round the edge of the open door, and straightens up before he turns to you.
+- `Sim/EmsBeside.cs`, `Ems.cs`, `Backup.cs`, `PersonalSpace.cs`: whoever cuffs somebody the medics treat kneels in a spot of their own, and backup stands back before the patient is carried off.
+- `Sim/Driver/Temper.cs`: nobody calms down within 15 seconds of a shot.
 - `Sim/K9.cs`: dispatch says the dog can be had; he only comes when called.
 - `Sim/Menu.cs`, `Commands.cs`, `Mission.cs`, `Driver/Lines.cs`: what can be said fits what has been said and done.
 - `Sim/Dialogue/Floor.cs`, `Delivery.cs`: a person's lines all play at one speed, closer to how they were recorded.

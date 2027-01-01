@@ -760,7 +760,9 @@ namespace PaidLeave.Sim
             {
                 // You cover, he cuffs.
                 input1.weapon = 0;
-                if (dist < 1.5 && Interactions.CanCuff(world))
+                var beside = dist < 2.2 ? EmsBeside.BesideMedics(world, o, d.pos) : null;
+                if (beside != null && o.cuffProg <= 0) MoveTo(world, o, brain, input1, beside, 0.1);
+                else if (dist < 1.5 && Interactions.CanCuff(world))
                 {
                     input1.interact = true;
                     input1.move = new XZ { x = 0, z = 0 };
@@ -782,7 +784,10 @@ namespace PaidLeave.Sim
             else if (done)
             {
                 input1.weapon = 0;
-                MoveTo(world, o, brain, input1, d.pos, 2.6);
+                // The medics have him: out of their way, or they carry him right through the officer.
+                var back = dist < 2.5 ? EmsBeside.OutOfTheWay(world, o, d.pos) : null;
+                if (back != null) MoveTo(world, o, brain, input1, back, 0.15);
+                else MoveTo(world, o, brain, input1, d.pos, 2.6);
             }
             else if (hold != null)
             {

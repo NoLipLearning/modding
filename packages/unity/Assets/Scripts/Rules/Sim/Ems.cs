@@ -46,6 +46,8 @@ namespace PaidLeave.Sim
         public double? squeezed;
         /// <summary>Where the patient was when they planned their way over, and where each of them goes.</summary>
         public Vec3 plannedAt;
+        /// <summary>When the medic last had to pick another place to kneel.</summary>
+        public double? replanned;
         public Stations plan;
         /// <summary>How far medic 1 is with the back of the ambulance, or both are with the lift, and since when.</summary>
         public double part;
@@ -707,7 +709,10 @@ namespace PaidLeave.Sim
                 return;
             }
             var p1 = EmsPatient.PatientPos(world, e.patient);
-            if (e.plan == null || e.plannedAt == null || SharedMath.Dist2d(e.plannedAt, p1) > 0.4)
+            // Or an officer has knelt down in the medic's place meanwhile: another one, a second at the soonest after the last.
+            var taken = e.plan != null && !EmsBeside.NobodyKneels(world, e.plan.treat) && world.t - (e.replanned ?? -9) > 1;
+            if (taken) e.replanned = world.t;
+            if (e.plan == null || e.plannedAt == null || taken || SharedMath.Dist2d(e.plannedAt, p1) > 0.4)
             {
                 e.plannedAt = new Vec3(p1);
                 e.plan = EmsPatient.Stations(world, e);
