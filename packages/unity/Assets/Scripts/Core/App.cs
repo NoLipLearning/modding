@@ -442,6 +442,7 @@ namespace PaidLeave.Core
                 SettingsChanged();
             }
             Doc.ById("menu").Hidden = true;
+            Menus.Filmed = true;
             // Nobody presses the start button, and that is what wakes the sound.
             Sounds.MarkCall();
             Sounds.Wake();

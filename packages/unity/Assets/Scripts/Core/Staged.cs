@@ -21,7 +21,7 @@ namespace PaidLeave.Core
             var pins = new List<(Walker who, double x, double z, double yaw)>();
             var was = 0.0;
             var hands = false;
-            var thrown = false;
+            var flung = 0;
 
             void Person(double x, double z, double yaw)
             {
@@ -41,22 +41,18 @@ namespace PaidLeave.Core
             {
                 case "skittles":
                     Cruiser(0, -8);
-                    for (var row = 0; row < 4; row++)
-                        for (var i = 0; i <= row; i++) Person((i - row / 2.0) * 0.95, 24 + row * 0.95, Math.PI + (i - row / 2.0) * 0.3);
-                    // And some who thought they were far enough away.
-                    Person(-1.0, 30.2, 2.6);
-                    Person(0.2, 31, 3.1);
-                    Person(1.3, 30, 3.7);
+                    for (var row = 0; row < 5; row++)
+                        for (var i = row / 4; i <= row - row / 4; i++) Person((i - row / 2.0) * 0.95, 24 + row * 0.95, Math.PI + (i - row / 2.0) * 0.3);
                     break;
                 case "sidewalk":
                     Cruiser(-45, -76.5, -Math.PI / 2);
-                    Person(-83.2, -74.2, Math.PI / 2);
-                    Person(-84.1, -74.9, Math.PI / 2 + 0.4);
+                    Person(-70.2, -74.6, Math.PI / 2);
+                    Person(-77.4, -74.3, Math.PI / 2 + 0.4);
                     break;
                 case "chairs":
-                    Person(-19.8, -18.95, -Math.PI / 2);
-                    Person(-25.6, -18.9, Math.PI / 2);
-                    Person(-26.3, -19.5, Math.PI / 2);
+                    Person(-23.5, -20.9, 0);
+                    Person(-21.3, -21.1, 0);
+                    Person(-22.4, -22.3, 0);
                     // Nobody is to walk into the picture to ask about it.
                     w.officer.pos = new Vec3 { x = -23, y = w.officer.pos.y, z = -60 };
                     break;
@@ -71,15 +67,18 @@ namespace PaidLeave.Core
             {
                 foreach (var (who, x, z, yaw) in pins)
                 {
-                    if (who.down == true || CarHit.Reeling(w, Raycast.WalkerId(w.walkers.IndexOf(who))) || thrown && name == "chairs") continue;
+                    if (who.down == true || CarHit.Reeling(w, Raycast.WalkerId(w.walkers.IndexOf(who)))) continue;
                     (who.pos.x, who.pos.z, who.yaw, who.react, who.waitT) = (x, z, yaw, null, 1);
                 }
                 if (name == "chairs")
                 {
-                    if (w.t < 2 || thrown) return;
-                    thrown = true;
-                    var him = CarHit.OnFoot(w).Find(p => p.id == Raycast.WalkerId(w.walkers.IndexOf(pins[0].who)));
-                    if (him != null) CarHit.BowlOver(w, him, new XZ { x = -1, z = 0 }, 8.5, "body");
+                    // One after the other into the row of chairs by the wall.
+                    while (flung < pins.Count && w.t >= 2 + flung * 0.55)
+                    {
+                        var id = Raycast.WalkerId(w.walkers.IndexOf(pins[flung++].who));
+                        var him = CarHit.OnFoot(w).Find(p => p.id == id);
+                        if (him != null) CarHit.BowlOver(w, him, new XZ { x = 0, z = 1 }, 6.5, "blast");
+                    }
                     return;
                 }
                 if (w.t < 0.5) return;
@@ -87,7 +86,7 @@ namespace PaidLeave.Core
                 var fast = walk ? 13 : 14;
                 // What he runs into is the rules' business: stopped dead once, he stays there.
                 hands |= car.speed < was * 0.55;
-                var far = walk ? 92 : 26;
+                var far = walk ? 80 : 26;
                 var braking = Along() + 2.4 > far;
                 if (hands || braking)
                 {
@@ -110,14 +109,14 @@ namespace PaidLeave.Core
                 switch (name)
                 {
                     case "skittles":
-                        return (new Vec3 { x = 5.2, y = 1.45, z = 35.5 }, new Vec3 { x = 0, y = 0.9, z = Math.Max(14, Math.Min(26.5, at.z + 3)) }, 52);
+                        return (new Vec3 { x = 4.8, y = 1.35, z = 35 }, new Vec3 { x = 0, y = 0.9, z = Math.Max(14, Math.Min(26.5, at.z + 3)) }, 52);
                     case "sidewalk":
                     {
-                        var x = Math.Max(at.x, -88);
-                        return (new Vec3 { x = x - 9, y = 1.5, z = -80.6 }, new Vec3 { x = x - 1.5, y = 0.7, z = -74.6 }, 55);
+                        // Not past the railway crossing, whose barrier would be in front of it all.
+                        return (new Vec3 { x = Math.Max(at.x - 9, -88.4), y = 1.5, z = -80.6 }, new Vec3 { x = Math.Max(at.x - 1.5, -83), y = 0.7, z = -74.6 }, 55);
                     }
                     default:
-                        return (new Vec3 { x = -27.2, y = 1.75, z = -22.6 }, new Vec3 { x = -23.4, y = 0.6, z = -18.8 }, 66);
+                        return (new Vec3 { x = -27, y = 1.5, z = -21.6 }, new Vec3 { x = -22.4, y = 0.6, z = -19.4 }, 58);
                 }
             };
         }

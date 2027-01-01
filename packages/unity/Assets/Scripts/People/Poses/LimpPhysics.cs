@@ -9,6 +9,7 @@ namespace PaidLeave.People
         readonly PaidLeave.Limp limp;
         public LimpPhysics(PaidLeave.Limp limp) => this.limp = limp;
         public void Dispose() => limp.Dispose();
+        public string Told => limp.Told;
 
         public void Room(float[] boxes, double ground) => limp.Room(boxes, ground);
         public void Thing(int id, float[] about, bool stays) => limp.Thing(id, about, stays);

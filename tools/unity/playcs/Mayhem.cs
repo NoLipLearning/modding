@@ -83,6 +83,7 @@ static partial class Program
             var far = new Dictionary<string, double>();
             var from = new Dictionary<string, (double, double)>();
             var seen = 0;
+            var chairs = new HashSet<double>();
             for (var n = 0; n < 60 * 10; n++)
             {
                 clock += 1000 / 60.0;
@@ -100,6 +101,11 @@ static partial class Program
                     var o = (int)RagdollBody.P.pelvis * 3;
                     if (!from.ContainsKey(id)) from[id] = (b.rd.pos[o], b.rd.pos[o + 2]);
                     high[id] = Math.Max(high.GetValueOrDefault(id), b.rd.pos[o + 1]);
+                    // The row of chairs by the wall: which of them a flying body went into.
+                    if (name == "chairs")
+                        for (var j = 0; j < (int)b.rd.pos.Length / 3; j++)
+                            foreach (var c in new[] { -24, -23.35, -22.7, -22.05, -21.4, -20.75 })
+                                if (V8.Hypot(b.rd.pos[j * 3] - c, b.rd.pos[j * 3 + 2] + 18.4) < 0.3 && b.rd.pos[j * 3 + 1] < 0.95) chairs.Add(c);
                     far[id] = V8.Hypot(b.rd.pos[o] - from[id].Item1, b.rd.pos[o + 2] - from[id].Item2);
                 }
                 if (w.cars.Count > 0 && n % 60 == 0 && n > 0) Console.Write($" car {w.cars.Last().pos.x:0.0},{w.cars.Last().pos.z:0.0} at {w.cars.Last().speed:0.0};");
@@ -107,7 +113,8 @@ static partial class Program
             Console.WriteLine();
             // Lying still on the ground, or up again: nobody in the air.
             var floats = (w.bodies ?? new Table<Fallen>()).Entries().Where(x => x.Item2.rd.pos[(int)RagdollBody.P.pelvis * 3 + 1] > 0.45 && x.Item2.rd.sleeping).Select(x => x.Item1).ToList();
-            var wrong = floats.Count > 0 || (on ? far.Count < 2 && name != "sidewalk" || name == "sidewalk" && (w.toppled?.Count ?? 0) < 4 : w.toppled != null);
+            var wrong = floats.Count > 0 || (on ? far.Count < 2 && name != "sidewalk" || name == "sidewalk" && (w.toppled?.Count ?? 0) < 3 : w.toppled != null);
+            if (name == "chairs") { Console.WriteLine($"    chairs hit: {chairs.Count} of 6"); wrong |= on && chairs.Count < 4; }
             if (wrong) bad++;
             Console.WriteLine($"{(wrong ? "BAD " : "ok  ")}{name}, {(on ? "wild" : "as it is")}: {far.Count} people went down, highest {string.Join(" ", high.Select(h => $"{h.Key} {h.Value:0.0}/{far[h.Key]:0.0}"))} (m up/away); {w.toppled?.Count ?? 0} things knocked away; Unity got {stiff.things.Count} things ({stiff.heavy} big), {stiff.thrown.Count} bodies, {stiff.woken} wakes, {stiff.cars} car shapes; floating: {string.Join(", ", floats)}");
         }

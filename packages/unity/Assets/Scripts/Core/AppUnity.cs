@@ -199,6 +199,7 @@ namespace PaidLeave.Core
                 var w = app.Play.World;
                 Debug.Log($"played {w?.tick} ticks of {w?.incident.id}, {stage.drawn} things on screen, {faults} bad pictures, mode {app.Desk.Mode}");
                 Debug.Log($"SOUND speakers asked {sound.asked} times, loudest {sound.loudest:0.00}");
+                if (limp != null) Debug.Log(limp.Told);
                 if (film != null) film.Stop();
                 if (speed != null) File.WriteAllText(speed, Speed());
                 until = -1;
