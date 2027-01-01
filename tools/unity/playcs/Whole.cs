@@ -174,6 +174,7 @@ static partial class Program
 
         var clock = 0.0;
         double worst = 0, sum = 0;
+        var each = new List<double>();
         var loud = 0f;
         var n2 = 0;
         // The display under the page, for a picture of both.
@@ -201,6 +202,7 @@ static partial class Program
                 var ms = t.Elapsed.TotalMilliseconds;
                 if (PaidLeave.Core.Timed.On && ms > slowFrom) Console.WriteLine($"     picture {n2 + 1}: {ms:0} ms; {PaidLeave.Core.Timed.Last}");
                 (sum, n2, worst) = (sum + ms, n2 + 1, Math.Max(worst, ms));
+                if (Environment.GetEnvironmentVariable("ALONE") == "speed") each.Add(ms);
                 var heard = new float[3200];
                 // Unity mixes on a thread of its own, but whoever starts a sound waits for it.
                 using (PaidLeave.Core.Timed.Of("mixing the sound (beside the game)")) card.Mixer.Fill(heard, 2);
@@ -290,10 +292,11 @@ static partial class Program
                 kept.by.Clear();
                 // BOT=1: the chaos bot plays it, and shoots at drones, so that something happens. SKIP=70: so many seconds go by first.
                 if (double.TryParse(Environment.GetEnvironmentVariable("SKIP"), out var skip)) { app.Play.TestInput = null; app.Play.Advance(skip); }
-                if (Environment.GetEnvironmentVariable("BOT") != null) app.Play.TestInput = Sweep.Player(app.Play);
+                if (Environment.GetEnvironmentVariable("BOT") != null) app.Play.TestInput = PaidLeave.Core.Rough.Of(app.Play, 12);
                 // START=1: from the very first picture on.
                 if (Environment.GetEnvironmentVariable("START") == null) Turn(6);
                 (sum, n2, worst) = (0, 0, 0);
+                each.Clear();
                 Sweep.Unpacked.Clear();
                 var (bytes, sweeps) = (GC.GetAllocatedBytesForCurrentThread(), GC.CollectionCount(0));
                 Console.WriteLine($"SPEED {call}");
@@ -320,7 +323,9 @@ static partial class Program
                 Console.WriteLine($"     for Unity, a picture (most): {string.Join(", ", typeof(Counted.Load).GetFields().Select(f => $"{f.Name} {(long)f.GetValue(all) / pics} ({f.GetValue(most)})"))}");
                 foreach (var (who, n) in kept.by.OrderByDescending(x => x.Value.loose).Take(6).Concat(kept.by.OrderByDescending(x => x.Value.corners).Take(5))) Console.WriteLine($"       {who}: {n.loose / pics:0.0} loose, {n.corners / pics:0} corners sent a picture");
                 Console.WriteLine($"     {call}: {sum / n2:0.00} ms a picture, worst {worst:0}, {(GC.GetAllocatedBytesForCurrentThread() - bytes) / 1024.0 / n2:0} KB of new memory each, swept {GC.CollectionCount(0) - sweeps} times");
-                table.Add((sum / Math.Max(1, n2), $"{sum / Math.Max(1, n2),6:0.00} ms, longest {worst,4:0}; loose {all.loose / pics,4} ({most.loose,4}), corners {all.looseCorners / pics / 1000,4}k ({most.looseCorners / 1000,4}k), standing {most.stands,5}, corners {most.standCorners / 1000,5}k, sent {all.sentCorners / pics,5} ({most.sentCorners / 1000,4}k)  {call}"));
+                // The heaviest stretch of 60 pictures: half of them took longer than this (a memory sweep here and there doesn't count).
+                var heavy = Enumerable.Range(0, Math.Max(1, each.Count / 60)).Select(i => (ms: each.Skip(i * 60).Take(60).OrderBy(x => x).ElementAtOrDefault(30), i)).Max();
+                table.Add((heavy.ms, $"{sum / Math.Max(1, n2),6:0.00} ms, heaviest {heavy.ms,5:0.0} at picture {heavy.i * 60,4}, longest {worst,4:0}; loose {all.loose / pics,4} ({most.loose,4}), corners {all.looseCorners / pics / 1000,4}k ({most.looseCorners / 1000,4}k), standing {most.stands,5}, corners {most.standCorners / 1000,5}k, sent {all.sentCorners / pics,5} ({most.sentCorners / 1000,4}k)  {call}"));
                 if (asked != "all") Console.Write(PaidLeave.Core.Timed.Say());
                 PaidLeave.Core.Timed.On = false;
             }
