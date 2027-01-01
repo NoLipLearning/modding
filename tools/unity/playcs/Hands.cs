@@ -24,7 +24,7 @@ static class Hands
     /// What is played, for how long (s), and what the officer does there.
     public static readonly (string call, double secs, string how)[] Calls =
     {
-        ("traffic-stop", 26, "cuff"), ("bar-fight", 40, "shoot"), ("grill-incident", 30, "watch"), ("gas-station-armed", 16, "hands"), ("noise-complaint", 16, "watch"), ("bake-sale", 16, "cuff"),
+        ("traffic-stop", 26, "cuff"), ("bar-fight", 40, "shoot"), ("grill-incident", 30, "watch"), ("gas-station-armed", 16, "hands"), ("noise-complaint", 16, "watch"), ("bake-sale", 16, "cuff"), ("bar-fight", 40, "crowd"),
     };
     /// Further than a wrist goes (degrees), a joint further than that in one picture, and this deep (cm) in the own body or the floor.
     const double SIDE = 30, PALM = 80, BACK = 70, TWIST = 95, SNAP = 20, DEEP = 2.5;
@@ -37,6 +37,8 @@ static class Hands
     /// More wrong hands than this and the check fails. (Hands cuffed under somebody lying on his back are pressed some 4 cm into it: 550 of them. Before
     /// `Palms` it was 2143.)
     public const int ALLOWED = 750;
+    /// And this many in other people, in 40 s of a full bar. (Before `OffWalls.OthersBy` it was 392.)
+    public const int CLOSE = 120;
 
     /// How a hand sits on its forearm: folded over the thumb or little finger, towards the palm (+) or the back (-), and turned about its length (degrees).
     public static (double side, double fold, double twist) Bent(Quaternion q, int s)
@@ -111,6 +113,29 @@ static class Hands
             }
         }
         return new[] { side, Math.Max(0, fold), Math.Max(0, -fold), twist, jump, deep * 100, floor * 100, away, back, shut };
+    }
+
+    static readonly Joint[] Parts = { Joint.Neck, Joint.Spine, Joint.Hips, Joint.ShoulderL, Joint.ElbowL, Joint.HandL, Joint.ShoulderR, Joint.ElbowR, Joint.HandR };
+    /// How deep (cm) one hand or forearm of somebody is in somebody else close by. The Mac's film of Jan 1 had a hand right through an arm in the bar.
+    public static (double deep, int whom) InOthers(List<(int n, Person p)> all, Person p, int s)
+    {
+        double most = 0;
+        var whom = -1;
+        var arm = p.Bones.arms[s];
+        foreach (var (n, o) in all)
+        {
+            if (o == p || o.Poser.Limp || o.Bones.root.position.DistanceTo(p.Bones.root.position) > 1.6) continue;
+            foreach (var (j, y) in new[] { (arm.hand, -0.09), (arm.hand, -0.17), (arm.hand, -0.25), (arm.el, -0.07), (arm.el, -0.14) })
+            {
+                var at = new Vector3(0, y * (j == arm.hand ? Rig.HandSize : 1), 0).ApplyMatrix4(j.matrixWorld);
+                foreach (var part in Parts)
+                {
+                    var d = -o.Body.Depth(part, o.Bones[part].WorldToLocal(at.Clone())) * Rig.Scale * 100;
+                    if (d > most) (most, whom) = (d, n);
+                }
+            }
+        }
+        return (most, whom);
     }
 
     public static void Count(Dictionary<(string, int), (int n, int bad, double worst)> all, List<Found> found, string call, int n, string who, string doing, double[] by, string pose)
@@ -225,10 +250,12 @@ static partial class Program
         var all = new Dictionary<(string, int), (int, int, double)>();
         var found = new List<Hands.Found>();
         var some = new SortedDictionary<string, List<string>>(StringComparer.Ordinal);
+        var intoOthers = 0;
         var clockOf = System.Diagnostics.Stopwatch.StartNew();
-        foreach (var (call, secs, how) in Hands.Calls)
+        foreach (var (call, secs, how0) in Hands.Calls)
         {
             if (wanted.Count > 0 ? !wanted.Any(x => x.call == call) : only != null && only != call) continue;
+            var how = Environment.GetEnvironmentVariable("HOW") ?? how0;
             answers.Clear();
             Play play = null;
             var sound = new Engine(new Quiet(), new Random(1).NextDouble, new Desk.Numbers(1, 0));
@@ -248,24 +275,25 @@ static partial class Program
             HoldsLink.Install(() => play?.World);
             play = new Play(deps);
             var incident = book.Incident(call);
-            var w = WorldRules.CreateWorld(book.Level(incident.level), incident, new WorldOpts { seed = 5, driverMode = how == "shoot" ? "fight" : "comply", twists = "none", handsOn = true, time = "day" });
+            var w = WorldRules.CreateWorld(book.Level(incident.level), incident, new WorldOpts { seed = int.Parse(Environment.GetEnvironmentVariable("SEED") ?? (how == "crowd" ? "1" : "5")), driverMode = how == "shoot" ? "fight" : "comply", twists = "none", handsOn = true, time = "day" });
             play.Start(w);
             var todo = new List<(double at, Action<PlayerInput> what)> { (3, i => i.ask = "why"), (6, i => i.command = "license"), (9, i => i.command = "out"), (12, i => i.command = "hands") };
             if (how == "shoot") todo = new() { (4, i => i.command = "hands"), (7, i => i.weapon = 1), (9, i => i.fire = true), (9.4, i => i.fire = true), (9.8, i => i.fire = true), (11, i => i.weapon = 0), (13, i => i.command = "hands") };
             if (how == "hands") todo = new() { (3, i => i.command = "hands"), (8, i => i.command = "knees") };
-            if (how == "watch") todo = new() { (6, i => i.command = "hands") };
+            if (how is "watch" or "crowd") todo = new() { (6, i => i.command = "hands") };
             play.TestInput = i =>
             {
                 double dx = w.driver.pos.x - w.officer.pos.x, dz = w.driver.pos.z - w.officer.pos.z, far = Math.Sqrt(dx * dx + dz * dz);
                 i.yaw = Math.Atan2(-dx, -dz);
                 i.pitch = Math.Atan2(-0.1, Math.Max(far, 0.5));
-                i.move = new XZ { x = 0, z = far > (how == "cuff" && w.t > 14 ? 0.9 : how == "watch" ? 4 : 2) ? 1 : 0 };
+                i.move = new XZ { x = 0, z = far > (how == "cuff" && w.t > 14 ? 0.9 : how is "watch" or "crowd" ? 4 : 2) ? 1 : 0 };
                 i.aim = how == "shoot" && w.t > 7.5 && w.t < 11;
                 i.interact = how == "cuff" && w.t > 15;
                 while (todo.Count > 0 && w.t >= todo[0].at) { todo[0].what(i); todo.RemoveAt(0); }
             };
             var was = new Dictionary<Person, (Quaternion[] q, Vector3 at, double speed)>();
             var last = new Dictionary<string, int>();
+            var through = new SortedDictionary<string, (int n, int from, double deep)>(StringComparer.Ordinal);
             for (var n = 0; n < secs * 60; n++)
             {
                 clock += 1000 / 60.0;
@@ -301,6 +329,8 @@ static partial class Program
                     {
                         var by = Hands.Faulty(p, s, q?[s], doing);
                         var does = p.Poser.Doing?[s];
+                        // (Only for how close they stand together.)
+                        if (how == "crowd") continue;
                         Hands.Count(all, found, call, n, $"{who}{"LR"[s]}", doing, by, $"{does} {p.Dressed.carry.Kind}".Trim());
                         // One of each now and then, to look at.
                         var key = does == null ? p.Dressed.carry.Kind is { } c ? "holding " + c : doing : "doing " + does;
@@ -313,13 +343,28 @@ static partial class Program
                     }
                     was[p] = (now, at, speed);
                 }
+                if (wanted.Count > 0 || n == 0) continue;
+                var near = views.People().Select((h, i) => (i, p: h as Person)).Where(x => x.p != null && x.p.Bones.root.visible && x.p.Bones.root.position.y > -2).ToList();
+                foreach (var (i, p) in near)
+                    for (var s = 0; s < 2 && !p.Poser.Limp; s++)
+                    {
+                        var (deep, whom) = Hands.InOthers(near, p, s);
+                        if (deep < 2.5) continue;
+                        if (how == "crowd") intoOthers++;
+                        var pair = $"{i}{"LR"[s]} in {whom}";
+                        through.TryGetValue(pair, out var t);
+                        through[pair] = (t.n + 1, deep > t.deep ? n : t.from, Math.Max(t.deep, deep));
+                    }
             }
             play.Stop();
+            if (through.Count > 0) Console.WriteLine("  through somebody else: " + string.Join("; ", through.Select(x => $"{x.Key} {x.Value.n} pictures, {x.Value.deep:0} cm at {x.Value.from}")));
             Console.WriteLine($"{call}: {was.Count} people, medics {w.ems?.ToString() != null}, suspect {w.driver.state}, {clockOf.Elapsed.TotalSeconds:0} s so far");
         }
         if (wanted.Count > 0) return 0;
         var wrong = Hands.Tell(all, found, some);
         Console.WriteLine($"{(wrong <= Hands.ALLOWED ? "ok " : "BAD")} {wrong} hands are wrong (at most {Hands.ALLOWED})");
-        return wrong <= Hands.ALLOWED ? 0 : 1;
+        if (only != null) return wrong <= Hands.ALLOWED ? 0 : 1;
+        Console.WriteLine($"{(intoOthers <= Hands.CLOSE ? "ok " : "BAD")} hands or forearms more than 2.5 cm in somebody who stands close by, in the bar: {intoOthers} (at most {Hands.CLOSE})");
+        return wrong <= Hands.ALLOWED && intoOthers <= Hands.CLOSE ? 0 : 1;
     }
 }

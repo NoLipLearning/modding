@@ -97,6 +97,8 @@ Copied as they are, though they look like faults (for Eric to decide on later):
   somebody, up in a shrug, down on a lap. In the old game a hand was always in line with its forearm, thumb up. Runners and people throwing a
   punch make fists, and hands no longer jump when they let go of a steering wheel. The arms are where they were. Check: `dotnet run -c Release -- hands`
   in `tools/unity/playcs`; `tools/unity/people/compare.sh` tells hands apart from the rest.
+- **Hands keep out of people who stand close by** (`OffWalls.OthersBy`): they went right through an arm or a face next to them. In 40 s of a full bar
+  that was 392 pictures, now 95, mostly quick swings. The same check counts them.
 - **Chairs, toilets and benches** have a seat and a back for whoever falls on them. They were one block as high as the back, so people thrown onto
   a row of chairs lay a metre up, on nothing. Unity's physics now has sofas in their real shape too (`SoftSeat` in `Rules/Sim/LimpCars.cs`).
 - **Harder car crashes, off until Eric has seen them** (`--crumple`, `Rules/Sim/Smash.cs`): a struck car is shoved and spun and takes along who

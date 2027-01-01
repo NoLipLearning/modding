@@ -293,11 +293,16 @@ namespace PaidLeave.People
         readonly Func<Vector3, double> bagWall;
         static readonly Func<double, double, double> ground = Hills.Y;
 
-        ArmClear.Walls WallsHere()
+        /// The same and the people beside him.
+        readonly List<Solid> close = new List<Solid>();
+        ArmClear.Walls WallsHere(double t)
         {
             spine.UpdateWorldMatrix(true, false);
             nearby = OffWalls.SolidsBy(shoulderAt.SetFromMatrixPosition(spine.matrixWorld));
-            if (nearby.Count == 0) return null;
+            close.Clear();
+            close.AddRange(nearby);
+            OffWalls.OthersBy(shoulderAt, this, t, close);
+            if (close.Count == 0) return null;
             spine.GetWorldQuaternion(chestTurn).Invert();
             return wallDepth;
         }
@@ -305,7 +310,7 @@ namespace PaidLeave.People
         double WallDepth(Vector3 p, Object3D sh, double r, Vector3 o)
         {
             shoulderAt.Copy(sh.position).ApplyMatrix4(spine.matrixWorld);
-            var d = OffWalls.DeepIn(nearby, p.ApplyMatrix4(spine.matrixWorld), shoulderAt, r * Rig.Scale, o);
+            var d = OffWalls.DeepIn(close, p.ApplyMatrix4(spine.matrixWorld), shoulderAt, r * Rig.Scale, o);
             if (d != 0) o.ApplyQuaternion(chestTurn);
             return d / Rig.Scale;
         }
@@ -324,7 +329,7 @@ namespace PaidLeave.People
         {
             fold.Apply(bones.arms, folded, !string.IsNullOrEmpty(Finger(f, 0)), !string.IsNullOrEmpty(Finger(f, 1)), f.t);
             var corners = Apart(f.t) ? noCorners : body.PropCorners();
-            ArmClear.ClearArms(bones, body.Shape, corners, around, f.t, WallsHere());
+            ArmClear.ClearArms(bones, body.Shape, corners, around, f.t, WallsHere(f.t), close.Count > nearby.Count);
             // Only then: a turned hand must not push an arm somewhere else.
             Hold(a, f, folded);
             OffTheFloor(false);
@@ -333,6 +338,7 @@ namespace PaidLeave.People
             noPop.Apply(f.t);
             if (hung) bones.held.quaternion.Identity();
             else TipHeld(f.t);
+            OffWalls.Stands(this, bones, f.t);
         }
 
         readonly Palms palms = new Palms();
