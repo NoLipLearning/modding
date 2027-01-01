@@ -83,7 +83,7 @@ namespace PaidLeave.CarPaint
                 case "ambulanceWreck": { var v = Ambulance(parent); Burn(v.group); return v; }
                 case "fireEngine": return FireEngine(parent);
                 case "railTruck": return RailTruck(parent);
-                case "car": return Car(new CarLook { color = color, headOn = true, plate = $"KX-{Js.Str(color % 9000 + 1000)}" }, parent);
+                case "car": return Car(Common(color), parent);
                 case "police":
                 case "suv":
                     var car = Car(new CarLook { color = 0x101216, police = true, headOn = true, plate = "HC-0012", type = kind == "suv" ? "patrolSuv" : null }, parent);
@@ -92,6 +92,9 @@ namespace PaidLeave.CarPaint
                 default: throw new ArgumentException($"no such vehicle: {kind}");
             }
         }
+
+        /// An ordinary car in traffic, by its colour.
+        internal static CarLook Common(double color) => new CarLook { color = color, headOn = true, plate = $"KX-{Js.Str(color % 9000 + 1000)}" };
 
         static BoxGeometry lampGeo;
         static MeshBasicMaterial lampPaint;
