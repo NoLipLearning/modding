@@ -10,54 +10,13 @@ static partial class Program
 {
     static World March(PaidLeave.Replay.CallBook book, double seed, int officers = 1)
     {
-        var incident = Horde.HordeIncident(book.Incident(Horde.HORDE_INCIDENT));
+        var incident = book.Incident(Horde.HORDE_INCIDENT);
         var w = WorldRules.CreateWorld(book.Level(incident.level), incident, Protest.Opts(new WorldOpts { seed = seed, driverMode = "comply", twists = "random", handsOn = true }));
         for (var i = 1; i < officers; i++) WorldRules.AddOfficer(w, "Friend " + i);
         return w;
     }
 
-    /// Gets dressed, walks round behind the nearest one and sprays into the fan. `front`: sprays them in the face only.
-    static PlayerInput MarchInput(World w, int who, bool front = false)
-    {
-        var o = w.officers[who];
-        var i = new PlayerInput { move = new XZ(), yaw = o.yaw, pitch = o.pitch };
-        if (o.gear == null || o.gear.Count < Protest.GEAR.Length) { i.interact = w.tick % 8 < 4; return i; }
-        if (o.weapon != 3) { i.weapon = 3; return i; }
-        Civilian best = null;
-        var near = double.PositiveInfinity;
-        foreach (var c in w.civilians)
-        {
-            var s = c.suit;
-            if (s == null || c.state == "gone" || s.bare || s.hurt || s.act is "fill" or "fly" or "out" or "shed" or "leave") continue;
-            var d = SharedMath.Dist2d(c.pos, o.pos) + (Protest.Covered(w, c) ? 6 : 0) + ((w.civilians.IndexOf(c) + who) % w.officers.Count == 0 ? 0 : 4);
-            if (d < near) (near, best) = (d, c);
-        }
-        if (best == null) return i;
-        var f = new XZ { x = Math.Sin(best.yaw), z = Math.Cos(best.yaw) };
-        var side = front ? 1 : -1;
-        double tx = best.pos.x + f.x * 1.5 * side - o.pos.x, tz = best.pos.z + f.z * 1.5 * side - o.pos.z;
-        // Round them, not through them.
-        double bx = best.pos.x - o.pos.x, bz = best.pos.z - o.pos.z, bd = Math.Max(0.1, Math.Sqrt(bx * bx + bz * bz));
-        var at = front ? new Vec3 { x = best.pos.x, y = best.pos.y + 1.1, z = best.pos.z } : Protest.Fan(best);
-        if (best.state == "down") at.y = best.pos.y + 0.3;
-        var eye = Player.EyeOf(o);
-        double ax = at.x - eye.x, ay = at.y - eye.y, az = at.z - eye.z;
-        i.yaw = Math.Atan2(-ax, -az);
-        i.pitch = Math.Atan2(ay, Math.Sqrt(ax * ax + az * az));
-        var l = Math.Sqrt(tx * tx + tz * tz);
-        if (l > 0.25)
-        {
-            (tx, tz) = (tx / l, tz / l);
-            if (bd < 1.6 && tx * bx + tz * bz > 0) (tx, tz) = (tx + -bz / bd * 1.2, tz + bx / bd * 1.2);
-            double fx = -Math.Sin(i.yaw), fz = -Math.Cos(i.yaw);
-            i.move = new XZ { x = tx * -fz + tz * fx, z = tx * fx + tz * fz };
-            i.sprint = bd > 5;
-        }
-        i.fire = bd < 2.3;
-        i.aim = i.fire;
-        return i;
-    }
-    static void StepAll(World w, bool front = false) => WorldRules.StepAll(w, Enumerable.Range(0, w.officers.Count).Select(n => MarchInput(w, n, front)).ToList());
+    static void StepAll(World w, bool front = false) => WorldRules.StepAll(w, Enumerable.Range(0, w.officers.Count).Select(n => PaidLeave.Core.MarchBot.Input(w, n, front)).ToList());
     static string Everybody(World w) => string.Join(";", w.civilians.Select(c => $"{c.id},{c.state},{c.pos.x:R},{c.pos.z:R},{c.yaw:R},{c.suit?.act},{c.suit?.sick:R}"));
 
     static int Marches(PaidLeave.Replay.CallBook book, string only)

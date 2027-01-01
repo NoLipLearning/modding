@@ -447,12 +447,24 @@ namespace PaidLeave.Core
             Sounds.Wake();
             // The horde is not a call of its own, but something that happens in the bar.
             var horde = call == "horde";
-            var what = Json.Object(("mission", horde ? "bar-fight" : call), ("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll));
+            // "Hot Air", the march in inflatable suits.
+            var march = call == "hot-air";
+            var what = Json.Object(("mission", horde || march ? "bar-fight" : call), ("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll));
             if (horde) (what["horde"], what["driverMode"]) = (true, "comply");
+            if (march) (what["horde"], what["protest"], what["driverMode"]) = (true, true, "comply");
             Desk.Start(what);
             Desk.Mode = "play";
             untidy = true;
             Sounds.Scene("world");
+            if (march)
+            {
+                Play.TestInput = i =>
+                {
+                    var b = MarchBot.Input(Play.World);
+                    (i.yaw, i.pitch, i.move, i.sprint, i.aim, i.fire, i.weapon, i.interact) = (b.yaw, b.pitch, b.move, b.sprint, b.aim, b.fire, b.weapon, b.interact);
+                };
+                return;
+            }
             if (horde)
             {
                 // Against a crowd, somebody who runs about and shoots.
