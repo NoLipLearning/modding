@@ -488,12 +488,29 @@ namespace PaidLeave.Sim
                     x.look != null || dressed[$"extra{Js.Str(i + 1)}"] != null ? 1 : 2
                 )
             );
+            // In a crowd (Mobs.cs) nobody wears what somebody else there does, and there are only so many vests in a town.
+            var seen = new HashSet<(string, double)>();
+            var vests = 0;
+            ILook Crowd(string id)
+            {
+                ILook l = null;
+                for (var go = 0; go < 60; go++)
+                {
+                    l = RollLook(seed, go == 0 ? $"civ:{id}" : $"civ:{id}:{go}");
+                    if (l.outfit == "hivis" && vests >= 3) continue;
+                    if (seen.Contains((l.outfit, l.top))) continue;
+                    break;
+                }
+                seen.Add((l.outfit, l.top));
+                if (l.outfit == "hivis") vests++;
+                return l;
+            }
             var civilians = (incident.civilians ?? new List<CivilianDef>()).ConvertAll(
                 c =>
                 {
                     // Horde slots copy one bystander's look; the cast dresses each one fresh.
                     var t = Cast.CastFor(seed, c.id);
-                    var own = RollLook(seed, $"civ:{c.id}");
+                    var own = Mobs.Is(c.id) ? Crowd(c.id) : RollLook(seed, $"civ:{c.id}");
                     if (t != null) return Mine(Cast.DressAs(own, t, seed, c.id), null, 0);
                     // A written bystander keeps their clothes; one the call didn't name a sex for gets a rolled one.
                     var sex = (c.sex ?? c.look?.sex) ?? own.sex;

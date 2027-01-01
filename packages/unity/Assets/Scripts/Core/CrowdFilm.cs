@@ -19,8 +19,24 @@ namespace PaidLeave.Core
             Vec3 a = new Vec3(o.pos), b = new Vec3(d.pos);
             double x = b.x - a.x, z = b.z - a.z, far = System.Math.Max(0.1, System.Math.Sqrt(x * x + z * z));
             (x, z) = (x / far, z / far);
-            play.Outside = f => (new Vec3 { x = a.x - x * 15, y = a.y + 11, z = a.z - z * 15 }, new Vec3 { x = (a.x + b.x) / 2, y = a.y + 0.5, z = (a.z + b.z) / 2 }, 62);
+            // Further back if some of them stand across the street behind the officer.
+            var back = play.World.civilians.Exists(c => c.mob != null && (c.pos.x - a.x) * x + (c.pos.z - a.z) * z < -8) ? 21 : 15;
+            play.Outside = f => (new Vec3 { x = a.x - x * back, y = a.y + back * 0.73, z = a.z - z * back }, new Vec3 { x = (a.x + b.x) / 2, y = a.y + 0.5, z = (a.z + b.z) / 2 }, 62);
             play.TestInput = i => (i.yaw, i.pitch) = (o.yaw, 0);
+        }
+
+        /// `horde:above`: the third wave, from behind and above an officer whom nothing hurts, so that all of them are in the picture.
+        public static void Horde(Play play)
+        {
+            play.World.horde.wave = 2;
+            Vec3 at = null;
+            play.Outside = f =>
+            {
+                var o = play.World.officer.pos;
+                // After them, but slowly.
+                at = at == null ? new Vec3(o) : new Vec3 { x = at.x + (o.x - at.x) * 0.04, y = o.y, z = at.z + (o.z - at.z) * 0.04 };
+                return (new Vec3 { x = at.x + 10, y = at.y + 6, z = at.z - 4 }, new Vec3 { x = at.x, y = at.y + 0.6, z = at.z }, 58);
+            };
         }
 
         /// Along Main Street.

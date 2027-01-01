@@ -26,7 +26,7 @@ namespace PaidLeave.Sim
         public static bool On;
 
         /// <summary>So many more people walk about town during a shift, two to four of them together.</summary>
-        public const int STREETS = 64;
+        public const int STREETS = 48;
 
         /// <summary>Who they are, and how many.</summary>
         static readonly Dictionary<string, (string name, int n)> CALLS = new Dictionary<string, (string, int)>
@@ -102,7 +102,7 @@ namespace PaidLeave.Sim
         }
 
         /// <summary>A group stands this far from what there is to see (m), this tight, and at most so many of them together.</summary>
-        static readonly double[] FAR = { 8, 10.5, 13 };
+        static readonly double[] FAR = { 8, 10.5, 13, 16.5 };
         const double ROUND = 4.2;
         const int TOGETHER = 16;
         /// <summary>Kept free: the officer's way to the suspect, and the lanes cars drive in (m to each side).</summary>
@@ -119,7 +119,9 @@ namespace PaidLeave.Sim
             // Nothing to be seen through a wall: they gather round where the officers come, and look at the building.
             var middle = room == null && incident.id != "end-of-the-pier" ? suspect : officer;
             var left = who.n;
-            var spots = Spots(level, middle, officer, clear);
+            // Trouble inside: nobody in their right mind waits at the door.
+            var spots = Spots(level, middle, officer, clear, room != null ? 7 : 0);
+            if (spots.Count < 2 && room != null) spots = Spots(level, middle, officer, clear, 0);
             for (var k = 0; k < spots.Count && left > 0; k++)
             {
                 var n = Math.Min(left, k == spots.Count - 1 ? TOGETHER : Math.Max(5, Math.Min(TOGETHER, who.n * 2 / 3)));
@@ -144,7 +146,7 @@ namespace PaidLeave.Sim
         }
 
         /// <summary>In the open, off the road: the two or three best places round it, away from each other.</summary>
-        static List<XZ> Spots(Level level, XZ middle, XZ officer, List<MobClear> clear)
+        static List<XZ> Spots(Level level, XZ middle, XZ officer, List<MobClear> clear, double doors)
         {
             var found = new List<(XZ at, double room)>();
             foreach (var far in FAR)
@@ -152,6 +154,7 @@ namespace PaidLeave.Sim
                 {
                     var a = k * Math.PI / 8;
                     var at = new XZ { x = middle.x + V8.Sin(a) * far, z = middle.z + V8.Cos(a) * far };
+                    if (doors > 0 && level.doors?.Exists(d => V8.Hypot(d.hinge.x - at.x, d.hinge.z - at.z) < doors) == true) continue;
                     double free = 0;
                     for (var i = -3; i <= 3; i++)
                         for (var j = -3; j <= 3; j++)
@@ -169,7 +172,7 @@ namespace PaidLeave.Sim
         /// <summary>Somebody can stand here, under the sky, and no car comes by.</summary>
         static bool Open(Level level, XZ at, List<MobClear> clear)
         {
-            if (!Nav.Walkable(level, at, at) || SharedInterior.RoomAt(level, at.x, at.z) != null || OnRoad(level, at) || InWater(level, at)) return false;
+            if (!Nav.Walkable(level, at, at) || Tight(level, at) || SharedInterior.RoomAt(level, at.x, at.z) != null || OnRoad(level, at) || InWater(level, at)) return false;
             foreach (var c in clear) if ((c.x - at.x) * (c.x - at.x) + (c.z - at.z) * (c.z - at.z) < c.r * c.r) return false;
             return true;
         }
@@ -184,6 +187,92 @@ namespace PaidLeave.Sim
             return V8.Hypot(was.x - to.x, was.z - to.z) < 1.5 && far < V8.Hypot(to.x - from.x, to.z - from.z) * 1.6 + 6;
         }
 
+        sealed class Clutter { public readonly List<(double x, double z, double r)> all = new List<(double x, double z, double r)>(); }
+        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Level, Clutter> clutter = new System.Runtime.CompilerServices.ConditionalWeakTable<Level, Clutter>();
+        /// <summary>What the rules know nothing of, or only the trunk of: branches at the height of a head, signs, carts.</summary>
+        static List<(double x, double z, double r)> ClutterOf(Level level) => clutter.GetValue(level, l =>
+        {
+            var c = new Clutter();
+            foreach (var p in l.props)
+            {
+                double Num(string k) => p.@params?[k] is double v ? v : 0;
+                if (p.kind == "tree") c.all.Add((p.pos.x, p.pos.z, Num("h") > 0 ? Math.Min(2.4, 0.9 + Num("h") * 0.12) : 1.55 * (Num("s") > 0 ? Num("s") : 1)));
+                else if (p.kind == "prop" && !(p.@params?["model"] is string m && FLAT.Contains(m))) c.all.Add((p.pos.x, p.pos.z, 0.45));
+            }
+            return c;
+        }).all;
+        static readonly HashSet<string> FLAT = new HashSet<string> { "manhole", "storm_drain", "speed_bump" };
+
+        /// <summary>No room to stand without an arm in something.</summary>
+        public static bool Tight(Level level, XZ at)
+        {
+            foreach (var (x, z, r) in ClutterOf(level)) if ((at.x - x) * (at.x - x) + (at.z - z) * (at.z - z) < (r + 0.3) * (r + 0.3)) return true;
+            var p = new Vec3 { x = at.x, y = 0, z = at.z };
+            Player.Collide(p, 0.5, SharedInterior.LevelGeometry(level).solids, level.bounds);
+            return p.x != at.x || p.z != at.z;
+        }
+        /// <summary>Out of the branches and round the signs.</summary>
+        public static void RoundThings(Level level, Vec3 p)
+        {
+            foreach (var (tx, tz, r) in ClutterOf(level))
+            {
+                double x = p.x - tx, z = p.z - tz, d = x * x + z * z;
+                if (d >= r * r || d < 1e-8) continue;
+                // A little each tick, so that nobody jumps.
+                d = Math.Sqrt(d);
+                var k = Math.Min(r - d, 0.07) / d;
+                (p.x, p.z) = (p.x + x * k, p.z + z * k);
+            }
+        }
+
+        /// <summary>
+        /// Passers-by keep out of each other. Whoever comes the other way is passed on the right, in good time; nobody gets nearer than a pair of shoulders.
+        /// They still walk to the same corners, so each finds back to the line by themselves.
+        /// </summary>
+        public static void Apart(World world)
+        {
+            const double NEAR = 0.68, AHEAD = 3.2;
+            var all = world.walkers;
+            for (var i = 0; i < all.Count; i++)
+            {
+                var a = all[i];
+                if (!Strolls(a)) continue;
+                double px = 0, pz = 0, fx = V8.Sin(a.yaw), fz = V8.Cos(a.yaw);
+                for (var j = 0; j < all.Count; j++)
+                {
+                    var b = all[j];
+                    if (j == i || b.down == true) continue;
+                    double x = b.pos.x - a.pos.x, z = b.pos.z - a.pos.z;
+                    if (x > AHEAD || x < -AHEAD || z > AHEAD || z < -AHEAD) continue;
+                    var d = Math.Sqrt(x * x + z * z);
+                    if (d < NEAR)
+                    {
+                        // Half of it each; all of it where the other one stays put.
+                        var k = (NEAR - d) * (Strolls(b) ? 0.5 : 1);
+                        if (d < 0.01) { px += i < j ? k : -k; continue; }
+                        px -= x / d * k;
+                        pz -= z / d * k;
+                    }
+                    double on = x * fx + z * fz, side = x * fz - z * fx;
+                    // Coming towards them (or standing there), and in the way: over to the right.
+                    if (on > 0 && on < AHEAD && Math.Abs(side) < 0.8 && V8.Cos(a.yaw - b.yaw) < 0.2)
+                    {
+                        var k = (1 - on / AHEAD) * 0.03 + 0.006;
+                        px -= fz * k;
+                        pz += fx * k;
+                    }
+                }
+                var l = Math.Sqrt(px * px + pz * pz);
+                if (l < 1e-4) continue;
+                var most = Math.Min(1, 0.06 / l);
+                a.pos.x += px * most;
+                a.pos.z += pz * most;
+                VehicleRules.CollideCars(world, a.pos, Traffic.WALKER_R);
+                Player.Collide(a.pos, Traffic.WALKER_R, ColliderGrid.SolidsNearPoint(SharedInterior.LevelGeometry(world.level).solids, a.pos.x, a.pos.z, 1), world.level.bounds);
+            }
+        }
+        static bool Strolls(Walker w) => w.down != true && w.stop == null && w.post == null && w.job == null && w.ride == null && w.life?.leans == null;
+
         /// <summary>In the duck pond.</summary>
         public static bool InWater(Level level, XZ at) =>
             level.landmarks?.Exists(l => l.kind == "pond" && l.to != null && at.x > Math.Min(l.at.x, l.to.x) - 0.7 && at.x < Math.Max(l.at.x, l.to.x) + 0.7
@@ -191,6 +280,10 @@ namespace PaidLeave.Sim
 
         public static bool OnRoad(Level level, XZ at)
         {
+            // The asphalt itself, closed off or not (people stood about in the road before the bank).
+            if (level.surfaces != null)
+                foreach (var s in level.surfaces)
+                    if (s.kind == "road" && at.x > s.area.minX - 0.3 && at.x < s.area.maxX + 0.3 && at.z > s.area.minZ - 0.3 && at.z < s.area.maxZ + 0.3) return true;
             if (level.routes == null) return false;
             foreach (var r in level.routes)
                 for (var i = 0; i < r.points.Count; i++)

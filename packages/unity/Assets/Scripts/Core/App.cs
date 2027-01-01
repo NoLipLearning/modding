@@ -446,7 +446,7 @@ namespace PaidLeave.Core
             Sounds.MarkCall();
             Sounds.Wake();
             // The horde is not a call of its own, but something that happens in the bar.
-            var horde = call == "horde";
+            var horde = call.StartsWith("horde");
             // "crowd:60": that many people before the bar (Rules/Sim/Mobs.cs).
             var crowd = call.StartsWith("crowd:") ? int.Parse(call.Split(':')[1]) : -1;
             var beside = call.EndsWith(":side");
@@ -483,11 +483,14 @@ namespace PaidLeave.Core
             }
             if (horde)
             {
+                var high = call == "horde:above";
+                if (high) CrowdFilm.Horde(Play);
                 // Against a crowd, somebody who runs about and shoots.
                 var bot = Sim.Chaos.ChaosBot(seed);
                 Play.TestInput = i =>
                 {
                     var b = bot(Play.World, 0);
+                    if (high) Play.World.officer.hp = 100;
                     (i.yaw, i.pitch, i.move, i.sprint, i.aim, i.fire, i.reload, i.weapon) = (b.yaw, b.pitch, b.move, b.sprint, b.aim, b.fire, b.reload, b.weapon);
                 };
                 return;
@@ -559,6 +562,8 @@ namespace PaidLeave.Core
             if (q.Key == used) return;
             used = q.Key;
             BodyShapes.Low = q.Sculpt == "low";
+            // Fewer of a crowd move in one picture on a slow computer; what they do stays the same.
+            Glances.Most = q.Sculpt == "low" ? 6 : q.ShadowMap < 2048 ? 9 : 12;
             parts.Screen.SetQuality(q);
             Views.level.SetShadowMapSize(q.ShadowMap);
         }

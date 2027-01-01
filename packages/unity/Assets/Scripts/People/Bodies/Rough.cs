@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 using PaidLeave.Sculpting;
 using PaidLeave.Three;
 using Index = PaidLeave.Three.Index;
@@ -17,16 +18,30 @@ namespace PaidLeave.People
         /// For each corner which one of the real shape it is.
         readonly int[] pick;
         readonly BufferAttribute position;
+        /// The front of a head, as smooth as an egg instead of with a nose: in hard light from one side the few corners left of a nose throw dark
+        /// patches over the cheek. Null for everything else.
+        readonly float[] egg;
         readonly Index index;
 
-        static readonly ConditionalWeakTable<Built, Rough[]> made = new ConditionalWeakTable<Built, Rough[]>();
+        static readonly ConditionalWeakTable<Built, Task<Rough>[]> made = new ConditionalWeakTable<Built, Task<Rough>[]>();
+        /// Worked out beside the game: it takes long, and only the shape as it was built is looked at.
+        public static void Ahead(Built b)
+        {
+            var all = made.GetValue(b, _ => new Task<Rough>[Cells.Length]);
+            var (mesh, head) = (b.part.mesh, b.part.seg.kind == Segment.Kind.Neck);
+            for (var level = 0; level < all.Length; level++)
+            {
+                var l = level;
+                all[l] ??= Task.Run(() => new Rough(mesh, Cells[l], head, l == 0));
+            }
+        }
         /// Shared by everybody with this shape.
         public static Rough Of(Built b, int level)
         {
-            var all = made.GetValue(b, _ => new Rough[Cells.Length]);
-            return all[level] ??= new Rough(b.part.mesh, Cells[level], b.part.seg.kind == Segment.Kind.Neck, level == 0);
+            Ahead(b);
+            return made.TryGetValue(b, out var all) ? all[level].Result : null;
         }
-        public static bool Has(Built b, int level) => made.TryGetValue(b, out var all) && all[level] != null;
+        public static bool Has(Built b, int level) => made.TryGetValue(b, out var all) && all[level]?.IsCompleted == true;
 
         /// `head`: the face lies close on the front of it. That side keeps all its corners (`fine`), or sinks in a little, or it would stick through.
         Rough(Sculpting.Mesh m, double cell, bool head, bool fine)
@@ -83,6 +98,24 @@ namespace PaidLeave.People
                 for (var k = 0; k < 3; k++) at[c * 3 + k] = (float)(p[j + k] - n[j + k] * sunk);
             }
             position = new BufferAttribute(at, 3);
+            if (head)
+            {
+                double low = double.PositiveInfinity, high = double.NegativeInfinity;
+                for (var i = 0; i < count; i++) (low, high) = (Math.Min(low, p[i * 3 + 1]), Math.Max(high, p[i * 3 + 1]));
+                var (middle, much) = ((low + high) / 2, fine ? 0.6 : 0.9);
+                egg = new float[pick.Length * 3];
+                for (var c = 0; c < pick.Length; c++)
+                {
+                    var j = pick[c] * 3;
+                    double x = p[j], y = (p[j + 1] - middle) * 0.6, z = p[j + 2], l = Math.Sqrt(x * x + y * y + z * z);
+                    // Only as far as it is front: ears and the back of the head stay as they are.
+                    var k = l < 1e-6 || z <= 0 ? 0 : much * Math.Min(1, z / FRONT / 2);
+                    x = n[j] * (1 - k) + (k > 0 ? x / l * k : 0); y = n[j + 1] * (1 - k) + (k > 0 ? y / l * k : 0); z = n[j + 2] * (1 - k) + (k > 0 ? z / l * k : 0);
+                    l = Math.Sqrt(x * x + y * y + z * z);
+                    if (l < 1e-6) (x, y, z, l) = (n[j], n[j + 1], n[j + 2], 1);
+                    (egg[c * 3], egg[c * 3 + 1], egg[c * 3 + 2]) = ((float)(x / l), (float)(y / l), (float)(z / l));
+                }
+            }
             var to = new List<int>();
             var seen = new HashSet<(int, int, int)>();
             for (var t = 0; t + 2 < m.index.Length; t += 3)
@@ -106,6 +139,7 @@ namespace PaidLeave.People
             foreach (var name in new[] { "normal", "color", "pdCloth4", "pdPaint", "pdEdge", "skinIndex", "skinWeight" })
             {
                 if (whole.GetAttribute(name) is not { } from) continue;
+                if (name == "normal" && egg != null) { g.SetAttribute(name, new BufferAttribute(egg, 3)); continue; }
                 var size = from.itemSize;
                 var to = new float[pick.Length * size];
                 for (var i = 0; i < pick.Length; i++) Array.Copy(from.array, pick[i] * size, to, i * size, size);

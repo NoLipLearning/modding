@@ -128,6 +128,40 @@ static partial class Program
         string All(World w) => string.Join(";", w.civilians.Select(c => $"{c.id},{c.state},{c.pos.x:R},{c.pos.z:R},{c.yaw:R}"));
         Check(All(a) == All(b), "two computers show the same crowd 13 s later");
 
+        // Nobody wears what somebody else there does.
+        var worn = Looks.CallLooks(a.incident, a.seed).civilians.Where((_, i) => Mobs.Is(a.incident.civilians[i].id)).Select(l => (l.outfit, l.top)).ToList();
+        Check(worn.Count - worn.Distinct().Count() <= 2, $"sixty people in {worn.Distinct().Count()} different outfits, {worn.Count(l => l.outfit == "hivis")} in a yellow vest");
+
+        // Somebody left out of a picture who is in it after all may leave somebody else out in turn: that stopped the horde dead on the Mac.
+        {
+            PaidLeave.Three.Object3D cam = new PaidLeave.Three.Object3D(), root = new PaidLeave.Three.Object3D(), neck = new PaidLeave.Three.Object3D();
+            new PaidLeave.Three.Scene().Add(root);
+            root.Add(neck);
+            var moved = 0;
+            string wrong = null;
+            try
+            {
+                PaidLeave.Views.Unseen.Lens(cam);
+                PaidLeave.Views.Unseen.LeaveOut(root, neck, () => { if (moved++ == 0) PaidLeave.Views.Unseen.LeaveOut(root, neck, () => moved++); });
+                PaidLeave.Views.Unseen.DrawnFrom(cam);
+            }
+            catch (Exception e) { wrong = e.Message; }
+            Check(wrong == null && moved == 2, $"whoever turns out to be in the picture gets their face, those found out late too ({wrong ?? moved + " of 2"})");
+        }
+
+        // Onlookers: still in their own corner after a minute, off the road, and never quite still.
+        var bank = book.Incident("bank-heist");
+        var g = WorldRules.CreateWorld(book.Level("neighborhood"), bank, new WorldOpts { seed = 7, driverMode = "random", twists = "asHappened", crowds = true });
+        var (chats, strolls, start) = (0, 0, g.civilians.Where(c => c.mob != null).ToDictionary(c => c.id, c => new Vec3(c.pos)));
+        for (var k = 0; k < 900; k++)
+        {
+            WorldRules.Step(g, Idle(g));
+            if (k % 30 == 0) { chats += g.civilians.Count(c => c.mob?.act == "chat"); strolls += g.civilians.Count(c => c.mob != null && c.stride != null); }
+        }
+        var calm = g.civilians.Where(c => c.mob != null && c.mob.act != "flee" && c.state == "idle").ToList();
+        Check(chats > 30 && strolls > 10, $"onlookers chat and shuffle about ({chats / 30.0:0.0} talking and {strolls / 30.0:0.0} walking at any moment, of {start.Count})");
+        Check(g.events.Any(e => e.type == "shot") || calm.All(c => !Gather.OnRoad(g.level, c.pos)), $"and stay off the road ({calm.Count(c => Gather.OnRoad(g.level, c.pos))} on it{(g.events.Any(e => e.type == "shot") ? ", after shots" : "")})");
+
         // Nobody is left standing in somebody else, in a wall or in a doorway.
         var q = Crowd(book, 60);
         bool Door(World w, Civilian c) => w.level.doors?.Any(d => SharedMath.Dist2d(d.hinge, c.pos) < 1) == true;
@@ -141,13 +175,16 @@ static partial class Program
         var s = Crowd(book, 60);
         for (var k = 0; k < 60; k++) WorldRules.Step(s, CrowdInput(s, true));
         Mobs.Scare(s, s.officer.pos.x, s.officer.pos.z, 30);
-        int ran = 0, fell = 0;
+        int ran = 0, fell = 0, mixed = 0;
         for (var k = 0; k < 150; k++)
         {
             WorldRules.Step(s, CrowdInput(s, true));
+            var on = s.civilians.Where(c => c.mob != null && c.state != "down" && c.state != "gone").ToList();
+            for (var i = 0; i < on.Count; i++) for (var j = i + 1; j < on.Count; j++) if (SharedMath.Dist2d(on[i].pos, on[j].pos) < 0.42) mixed++;
             ran = Math.Max(ran, s.civilians.Count(c => c.mob?.act == "flee"));
             fell = Math.Max(fell, s.civilians.Count(c => c.mob != null && c.state == "down"));
         }
+        Check(mixed < 10, $"nobody runs through anybody ({mixed} times a pair was within 42 cm, in 5 s)");
         Check(ran >= 30, $"a shot sends most of sixty running ({ran})");
         Check(fell >= 2 && fell <= 30, $"some fall over each other ({fell} on the ground at once, {s.mobs.trips} trips)");
         for (var k = 0; k < 900; k++) WorldRules.Step(s, CrowdInput(s, true));
@@ -164,6 +201,23 @@ static partial class Program
             WorldRules.Step(p, i);
         }
         var far = SharedMath.Dist2d(from, p.officer.pos);
+        // A shift's streets: groups and whoever comes the other way keep their distance.
+        var shift = ShiftRules.CreateShift(book.Level("neighborhood"), new ShiftOpts { seed = 12, time = "day", crowds = true, driverMode = "random", twists = "random", length = 600, names = new List<string> { "Unit 12" }, incidents = new List<IIncident> { inc } });
+        var street = shift.patrol;
+        int near = 0, pairs = 0, tree = 0;
+        for (var k = 0; k < 1800; k++)
+        {
+            WorldRules.Step(street, Idle(street));
+            if (k < 60) continue;
+            var on = street.walkers.Where(x => x.down != true && x.brain != null && x.post == null && x.job == null && x.stop == null).ToList();
+            for (var i = 0; i < on.Count; i++) for (var j = i + 1; j < on.Count; j++)
+            {
+                var d = SharedMath.Dist2d(on[i].pos, on[j].pos);
+                if (d < 2) pairs++;
+                if (d < 0.5) near++;
+            }
+        }
+        Check(pairs > 1000 && near < pairs / 200, $"passers-by keep out of each other ({near} of {pairs} times two of them met)");
         Check(far > 12, $"an officer walks straight through a hundred people ({far:0.0} m in 8 s)");
         return bad;
     }

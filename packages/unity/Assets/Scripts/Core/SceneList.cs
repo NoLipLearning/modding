@@ -82,7 +82,10 @@ namespace PaidLeave.Core
         readonly List<Pictured> pictures = new List<Pictured>();
         public (int shapes, int paints, int pictures) Held => (shapes.Count, paints.Count, pictures.Count);
         sealed class Kept { public int n, id, rev, paint, flags, still, turn, place; public double order, many; public bool on; public Quiet group; }
-        sealed class Thing { public readonly double[] from = new double[10], world = new double[16]; public bool placed; public int rev, over, turn; public Kept[] kept; public Quiet quiet; public int fur = -1, coat; }
+        sealed class Thing { public readonly double[] from = new double[10], world = new double[16]; public bool placed; public int rev, over, turn; public Kept[] kept; public Quiet quiet; public int fur = -1, coat; public Said said; }
+        /// What was written down for somebody of a crowd when they were last looked at, where the places are in it, and where they stood.
+        sealed class Said { public float[] numbers = new float[2048]; public int length, turn = -1; public readonly List<int> places = new List<int>(); public readonly Matrix4 back = new Matrix4(); }
+        Said saying;
         /// Something that says it doesn't change (`Object3D.still`), or one version of a thing in there.
         sealed class Quiet
         {
@@ -162,11 +165,14 @@ namespace PaidLeave.Core
             Place(o, t);
         }
 
+        bool Same(Object3D o, Thing t) => o.held && o.alive && t.said != null && t.said.turn == turn - 1;
+
         void PlaceShown(Object3D o)
         {
             if (!o.visible) return;
             var t = Of(o);
             Place(o, t);
+            if (o.away || Same(o, t)) return;
             if (o.still && t.quiet is { settled: true } q && q.passed == turn - 1 && q.changed == o.changed && q.walked == t.rev) { Versions(q); return; }
             if (o is LOD l) l.Update(at);
             var c = o.children;
@@ -462,6 +468,10 @@ namespace PaidLeave.Core
             Hand(o, t, m, part, kind);
             if (fresh) given.Stop();
         }
+        /// Of whoever is being written down.
+        int rough;
+        static double Long(double[] e) => Math.Sqrt(Math.Max(e[0] * e[0] + e[1] * e[1] + e[2] * e[2], Math.Max(e[4] * e[4] + e[5] * e[5] + e[6] * e[6], e[8] * e[8] + e[9] * e[9] + e[10] * e[10])));
+        static Sphere Round(BufferGeometry g) { g.ComputeBoundingSphere(); return g.boundingSphere; }
         void Hand(Mesh o, Thing t, Material m, int part, int kind)
         {
             var id = Paint(m);
@@ -473,15 +483,23 @@ namespace PaidLeave.Core
             var skin = (o as SkinnedMesh)?.skeleton != null ? (SkinnedMesh)o : null;
             var holes = live?.holes is { count: > 0 } h ? h : null;
             var marks = live?.marks is { count: > 0 } k ? k : null;
-            var flags = (o.castShadow ? Shadow : 0) | (live?.bend != null ? Bent : 0) | (skin != null ? Boned : 0) | (holes != null ? Holed : 0) | (inst != null ? Many : 0) | (inst?.instanceColor != null ? Tinted : 0) | (marks != null ? Marked : 0);
+            var shade = o.castShadow;
+            if (rough > 0 && (o.geometry.boundingSphere ?? Round(o.geometry)) is { } ball)
+            {
+                var size = ball.radius * Long(o.matrixWorld.elements);
+                if (rough > 1 && size < 0.025) return;
+                shade &= size > (rough > 1 ? 0.09 : 0.05);
+            }
+            var flags = (shade ? Shadow : 0) | (live?.bend != null ? Bent : 0) | (skin != null ? Boned : 0) | (holes != null ? Holed : 0) | (inst != null ? Many : 0) | (inst?.instanceColor != null ? Tinted : 0) | (marks != null ? Marked : 0);
             var form = Shape(o.geometry.instead ?? o.geometry, kind, part >= 0);
             if (form == null) return;
             if (quiet != null) quiet.paints.Add(m);
-            if (kind != 1 && kind != 4 && (flags & ~(Shadow | Many | Tinted)) == 0) { if (Stands(o, t, part, form, id, flags)) return; }
+            if (kind != 1 && kind != 4 && (flags & ~(Shadow | Many | Tinted)) == 0 && saying == null) { if (Stands(o, t, part, form, id, flags)) return; }
             else Always(o);
             Push(1, form.id, id);
             Push(part, kind, flags);
             Push(o.renderOrder);
+            saying?.places.Add(length);
             Push(o.matrixWorld);
             if (live?.bend is { } b) { Push(b.a); Push(b.b); Push(b.c); Push(b.toHead); Push(b.fromHead); }
             if (skin != null)
@@ -515,6 +533,7 @@ namespace PaidLeave.Core
             for (var i = 0; i < inst.count; i++)
             {
                 inst.GetMatrixAt(i, one);
+                saying?.places.Add(length);
                 Push(one.Premultiply(o.matrixWorld));
                 if (inst.instanceColor is { } c) Push(c.array[i * 3], c.array[i * 3 + 1], c.array[i * 3 + 2]);
             }
@@ -523,6 +542,7 @@ namespace PaidLeave.Core
         void Herd(Flock o, Thing t, int id)
         {
             Always(o);
+            lamp = true;
             if (o.count == 0) return;
             if (t.fur != o.version || t.coat != id) { (t.fur, t.coat) = (o.version, id); host.Fur(id, o.coat, o.table, o.wide, o.high); }
             var form = Shape(o.geometry, 0, false);
@@ -555,6 +575,8 @@ namespace PaidLeave.Core
             }
             if (!(o is Light l)) return;
             Always(o);
+            // Where a lamp is isn't written down as a place: nobody with one is held.
+            lamp = true;
             if (o is PointLight p)
             {
                 if (p.intensity <= 0) return;
@@ -582,10 +604,63 @@ namespace PaidLeave.Core
 
         void Below(Object3D o) { var c = o.children; for (var i = 0; i < c.Count; i++) Walk(c[i]); }
 
+        bool lamp;
+        /// Somebody of a crowd: written down as it is handed over, and said again as long as they are held.
+        void Alive(Object3D o, Thing t)
+        {
+            if (o.away)
+            {
+                // As good as the last time they were in it, as long as they are held.
+                if (!o.held) t.said = null;
+                else if (t.said != null && t.said.turn == turn - 1) t.said.turn = turn;
+                return;
+            }
+            if (Same(o, t))
+            {
+                t.said.turn = turn;
+                Again(t.said, o.matrixWorld);
+                return;
+            }
+            var s = t.said ??= new Said();
+            s.places.Clear();
+            var start = length;
+            lamp = false;
+            var all = whole;
+            (whole, saying, rough) = (true, s, o.rough);
+            Look(o, t);
+            Below(o);
+            (saying, rough) = (null, 0);
+            s.turn = whole && !lamp ? turn : -1;
+            whole &= all;
+            s.length = length - start;
+            if (s.numbers.Length < s.length) s.numbers = new float[s.length * 5 / 4];
+            Array.Copy(numbers, start, s.numbers, 0, s.length);
+            for (var i = 0; i < s.places.Count; i++) s.places[i] -= start;
+            s.back.Copy(o.matrixWorld).Invert();
+        }
+        void Again(Said s, Matrix4 now)
+        {
+            while (length + s.length > numbers.Length) Array.Resize(ref numbers, numbers.Length * 2);
+            Array.Copy(s.numbers, 0, numbers, length, s.length);
+            // From where they stood then to where they are now.
+            var e = one.MultiplyMatrices(now, s.back).elements;
+            foreach (var place in s.places)
+            {
+                var k = length + place;
+                for (var c = 0; c < 4; c++)
+                {
+                    double x = numbers[k + c], y = numbers[k + 4 + c], z = numbers[k + 8 + c], w = c == 3 ? 1 : 0;
+                    for (var r = 0; r < 3; r++) numbers[k + r * 4 + c] = (float)(e[r] * x + e[r + 4] * y + e[r + 8] * z + e[r + 12] * w);
+                }
+            }
+            length += s.length;
+        }
+
         void Walk(Object3D o)
         {
             if (!o.visible) return;
             var t = Of(o);
+            if (o.alive && quiet == null && saying == null) { Alive(o, t); return; }
             var lod = o as LOD;
             // Something that stands still, or one of the versions of a thing that does.
             if (o.still && quiet == null || lod != null && quiet != null)

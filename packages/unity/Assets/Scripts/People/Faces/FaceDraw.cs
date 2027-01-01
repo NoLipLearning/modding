@@ -48,7 +48,7 @@ namespace PaidLeave.People
         static double Py(double y) => (0.5 - (y - 0.16) / 0.24) * 384;
 
         /// `mouth`: blood in the mouth, 0 to 1. `torn`: what is gone altogether. `wideHole`: hit by the mouth with something bigger than one handgun round.
-        public static void DrawFace(Pen g, FaceFrame a, FaceStyle st, double rubber, List<Bleed> runs = null, double mouth = 0, ITorn torn = null, bool wideHole = false)
+        public static void DrawFace(Pen g, FaceFrame a, FaceStyle st, double rubber, List<Bleed> runs = null, double mouth = 0, ITorn torn = null, bool wideHole = false, double off = 0)
         {
             runs ??= none;
             var old = st.old == true;
@@ -122,10 +122,12 @@ namespace PaidLeave.People
                 }
                 double big = (1.05 + 0.14 * a.pop * rubber) * (old ? 0.93 : 1);
                 double white = Clamp(Max(Ease(0.98, 1.16, (a.el + a.er) / 2), a.white));
+                // Small dots in big whites are fear up close, but blank eyes from across the street: the further off, the less so.
+                var wide = white * (1 - 0.35 * off);
                 double rx = 0.0175 * big,
                     ry = 0.0245 * big;
-                double wx = Mix(rx, rx + 0.0085, white),
-                    wy = Mix(ry, ry + 0.0065, white) * (1 + 0.12 * Max(0, op - 1));
+                double wx = Mix(rx, rx + 0.0085, wide),
+                    wy = Mix(ry, ry + 0.0065, wide) * (1 + 0.12 * Max(0, op - 1));
                 // The lids close over a round eye: the upper one falls past the middle, the cheek lifts the lower.
                 double shut = Clamp(1 - op / 0.94);
                 double top = ey + Mix(wy * 1.25, -0.006 + 0.012 * a.sq, Ease(0, 1, shut));
@@ -153,6 +155,7 @@ namespace PaidLeave.People
                         g.globalAlpha = 1;
                     }
                     double small = Mix(1, 0.6 * a.pupil, white) * (a.pupil > 1 ? Mix(Pow(a.pupil, 0.5), 1, white) : 1);
+                    small = Max(small, Min(1, small + (0.85 - small) * off));
                     double sx = ex + a.gx * Mix(0.009, 0.0115, white) - s * a.cross * Mix(0.006, 0.0095, white),
                         sy = ey + a.gy * Mix(0.007, 0.0125, white);
                     if (white > 0.02)

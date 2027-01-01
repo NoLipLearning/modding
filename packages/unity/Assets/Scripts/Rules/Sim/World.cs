@@ -736,6 +736,7 @@ namespace PaidLeave.Sim
             MessRules.UpdateMess(world);
             PursuitTries.UpdateTries(world);
             Traffic.UpdateWalkers(world);
+            if ((world.opts as WorldOpts)?.crowds == true) Gather.Apart(world);
             Fires.UpdateFires(world);
             FireCrewRules.UpdateFireCrew(world);
             SmokeRules.UpdateSmoke(world);

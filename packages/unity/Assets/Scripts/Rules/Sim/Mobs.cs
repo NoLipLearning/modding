@@ -113,7 +113,9 @@ namespace PaidLeave.Sim
         const string ID = "mob:";
         const double SEED_MIX = 0x3b0b5;
         /// <summary>How much room somebody takes up, and how near a runner has to come to bump into them (m).</summary>
-        const double ROOM = 0.62, BUMP = 0.5;
+        const double ROOM = 0.7, BUMP = 0.62;
+        /// <summary>Nobody gets nearer to anybody than this, whatever they want: standing, and when one of the two runs, with arms and legs going (m).</summary>
+        const double BODY = 0.5, RUNNING = 0.6;
         /// <summary>Standing in a crowd they are this far apart (m).</summary>
         const double APART = 0.8;
         const double R = 0.28;
@@ -186,7 +188,7 @@ namespace PaidLeave.Sim
                 var a = rng.Range(0, Math.PI * 2);
                 var r = p.r * V8.Pow(rng.Next(), 0.6);
                 var at = new Vec3 { x = p.at.x + V8.Sin(a) * r, y = 0, z = p.at.z + V8.Cos(a) * r };
-                if (!Nav.Walkable(world.level, at, at) || Blocked(world, p, at)) continue;
+                if (!Nav.Walkable(world.level, at, at) || Blocked(world, p, at) || Gather.Tight(world.level, at)) continue;
                 if (taken.Exists(t => Near(t, at, APART))) continue;
                 at.y = SharedTerrain.HeightAt(world.level, at.x, at.z);
                 return at;
@@ -375,6 +377,8 @@ namespace PaidLeave.Sim
                 var own = !m.held && !reeling;
                 if (own) Think(world, c, rng, fallen);
                 var (vx, vz) = own ? Want(world, c) : (0, 0);
+                // The ones who scare easily run blind: into whoever stands there, and over whoever lies there.
+                if (own && m.act == "flee" && m.nerve < 0.45) Round(c, ref vx, ref vz);
                 Press(world, c, rng, ref vx, ref vz, ref down);
                 // Somebody next to them took them along.
                 if (c.state == "down") continue;
@@ -382,10 +386,8 @@ namespace PaidLeave.Sim
                 {
                     c.pos.x += vx * Types.DT;
                     c.pos.z += vz * Types.DT;
-                    Player.Collide(c.pos, R, solids, world.level.bounds);
-                    Doors.CollideDoors(world, c.pos, R);
-                    VehicleRules.CollideCars(world, c.pos, R);
-                    c.pos.y = SharedTerrain.HeightAt(world.level, c.pos.x, c.pos.z);
+                    Gather.RoundThings(world.level, c.pos);
+                    Settle(world, c, solids);
                 }
                 if (m.held) continue;
                 double gx = (c.pos.x - x) / Types.DT, gz = (c.pos.z - z) / Types.DT;
@@ -397,7 +399,55 @@ namespace PaidLeave.Sim
                 var yaw = moves ? V8.Atan2(gx, gz) : to != null && !reeling ? V8.Atan2(to.x - c.pos.x, to.z - c.pos.z) : c.yaw;
                 Show(c, Pose(world, c, reeling), yaw, speed, m.act == "flinch" || m.act == "duck" ? 14 : 7);
             }
+            Part(world, solids);
             s.rng = rng.State();
+        }
+
+        /// <summary>After everybody has moved: whoever is still inside somebody else goes half the way out, and so does the other.</summary>
+        static void Part(World world, List<IAabb> solids)
+        {
+            for (var round = 0; round < 3; round++)
+            {
+                var any = false;
+                for (var i = 0; i < floor.all.Count; i++)
+                {
+                    var c = floor.all[i];
+                    if (!Stands(world, c)) continue;
+                    floor.Beside(c.pos, beside);
+                    foreach (var n in beside)
+                    {
+                        var o = floor.all[n];
+                        // Each pair once; those who aren't of the crowd stay where they are.
+                        if (n == i || c.mob == null || o.mob != null && n < i || !Stands(world, o)) continue;
+                        double x = c.pos.x - o.pos.x, z = c.pos.z - o.pos.z, d = Math.Sqrt(x * x + z * z);
+                        var room = Runs(c) || Runs(o) ? RUNNING : BODY;
+                        if (d >= room - 1e-4) continue;
+                        if (d < 0.01) (x, z, d) = (V8.Sin(c.mob.beat), V8.Cos(c.mob.beat), 1);
+                        // Twenty centimetres a tick at most.
+                        var k = Math.Min(0.2, room - d) / d * (o.mob != null ? 0.5 : 1);
+                        c.pos.x += x * k;
+                        c.pos.z += z * k;
+                        Settle(world, c, solids);
+                        if (o.mob != null)
+                        {
+                            o.pos.x -= x * k;
+                            o.pos.z -= z * k;
+                            Settle(world, o, solids);
+                        }
+                        any = true;
+                    }
+                }
+                if (!any) return;
+            }
+        }
+        static bool Stands(World world, Civilian c) => Up(c) && !Ems.OnGurney(world, c.id);
+        static bool Runs(Civilian c) => c.mob?.act == "flee";
+        static void Settle(World world, Civilian c, List<IAabb> solids)
+        {
+            Player.Collide(c.pos, R, solids, world.level.bounds);
+            Doors.CollideDoors(world, c.pos, R);
+            VehicleRules.CollideCars(world, c.pos, R);
+            c.pos.y = SharedTerrain.HeightAt(world.level, c.pos.x, c.pos.z);
         }
 
         static void Act(Civilian c, string act, double until)
@@ -450,8 +500,43 @@ namespace PaidLeave.Sim
             if (fallen != null && fallen != c && Near(fallen.pos, c.pos, 14)) see = fallen.pos;
             else if (world.opts.patrol != true && Near(world.driver.pos, c.pos, 25) && rng.Next() < 0.5) see = world.driver.pos;
             m.look = new XZ { x = see.x, z = see.z };
+            if (m.mood == "gawk" && Idles(world, c, rng, fallen != null)) return;
             var films = c.behavior == "film" || fallen != null && rng.Next() < 0.25;
             Act(c, films ? "film" : m.mood == "protest" && rng.Next() < 0.7 ? "chant" : "stand", t + rng.Range(2, 6));
+        }
+
+        /// <summary>Onlookers don't just stand there: a word with whoever is next to them, or a few steps for a better view.</summary>
+        static bool Idles(World world, Civilian c, Rng rng, bool trouble)
+        {
+            var m = c.mob;
+            var roll = rng.Next();
+            if (roll < (trouble ? 0.15 : 0.4))
+            {
+                Civilian by = null;
+                foreach (var o in floor.all)
+                    if (o != c && o.mob != null && Up(o) && Near(o.pos, c.pos, 2.2) && (by == null || Near(o.pos, c.pos, V8.Hypot(by.pos.x - c.pos.x, by.pos.z - c.pos.z)))) by = o;
+                if (by == null) return false;
+                m.look = new XZ { x = by.pos.x, z = by.pos.z };
+                Act(c, "chat", world.t + rng.Range(2, 4.5));
+                // And they turn to listen, if they are only standing there.
+                if (by.mob.act == "stand" && by.mob.then == null)
+                {
+                    by.mob.look = new XZ { x = c.pos.x, z = c.pos.z };
+                    Act(by, "listen", m.until + 0.4);
+                }
+                return true;
+            }
+            if (roll > 0.72) return false;
+            var a = rng.Range(0, Math.PI * 2);
+            var r = rng.Range(0.8, 2);
+            var at = new Vec3 { x = m.home.x + V8.Sin(a) * r, y = 0, z = m.home.z + V8.Cos(a) * r };
+            var plan = Of(world.opts)?.Find(p => p.id == m.plan);
+            // Never out of their own corner: where nobody may stand at the start, nobody goes later.
+            if (plan == null || !Near(plan.at, at, plan.r) || Blocked(world, plan, at) || Gather.Tight(world.level, at) || !Nav.Walkable(world.level, c.pos, at)) return false;
+            foreach (var o in floor.all) if (o != c && Near(o.pos, at, APART)) return false;
+            m.home = new XZ { x = at.x, z = at.z };
+            Act(c, "home", world.t + 6);
+            return true;
         }
 
         /// <summary>Which way they want to go, and how fast (m/s).</summary>
@@ -495,6 +580,30 @@ namespace PaidLeave.Sim
                 (x, z) = (x * k + z * s, z * k - x * s);
             }
             return (x * v, z * v);
+        }
+
+        /// <summary>A runner sees whoever stands in the way and goes round, as far as there is time. In the thick of it there isn't.</summary>
+        static void Round(Civilian c, ref double vx, ref double vz)
+        {
+            const double SEES = 2.4, WIDE = 0.75;
+            var v = Math.Sqrt(vx * vx + vz * vz);
+            if (v < 1) return;
+            double fx = vx / v, fz = vz / v, turn = 0;
+            foreach (var o in floor.all)
+            {
+                double x = o.pos.x - c.pos.x, z = o.pos.z - c.pos.z;
+                if (x > SEES || x < -SEES || z > SEES || z < -SEES || o == c) continue;
+                // Whoever runs along with them is no obstacle.
+                if (Runs(o) && o.state != "down") continue;
+                double on = x * fx + z * fz, side = x * fz - z * fx;
+                if (on < 0.2 || on > SEES || Math.Abs(side) > WIDE) continue;
+                var way = Math.Abs(side) < 0.05 ? (c.mob.beat > Math.PI ? 1 : -1) : side > 0 ? -1 : 1;
+                turn += way * (1 - on / SEES) * (1 - Math.Abs(side) / WIDE) * 1.6;
+            }
+            if (turn == 0) return;
+            turn = Math.Max(-0.9, Math.Min(0.9, turn));
+            double ax = fx + fz * turn, az = fz - fx * turn, l = Math.Sqrt(ax * ax + az * az);
+            (vx, vz) = (ax / l * v, az / l * v);
         }
 
         static void Stuck(Civilian c, double want, double got)
@@ -541,13 +650,19 @@ namespace PaidLeave.Sim
                 {
                     m.sure = world.t + 0.8;
                     var roll = rng.Next();
-                    if (roll < 0.25 && down < MOST_TRIPPED) Trip(world, o, vx / v, vz / v, v, ref down);
+                    if (roll < 0.35 && down < MOST_TRIPPED) Trip(world, o, vx / v, vz / v, v, ref down);
                     else if (roll < 0.7)
                     {
                         CarHit.Reel(world, o.id, new XZ { x = vx / v, z = vz / v }, 1.4);
                         o.stagger = CarHit.CAR_HIT.reel;
                     }
                     (vx, vz) = (vx * 0.5, vz * 0.5);
+                    // Now and then it is the runner who goes down.
+                    if (roll > 0.85 && down < MOST_TRIPPED)
+                    {
+                        Trip(world, c, vx / v, vz / v, v, ref down);
+                        if (c.state == "down") return;
+                    }
                 }
                 // On top of each other: each to their own side.
                 if (d < 0.01) (x, z, d) = (V8.Sin(m.beat), V8.Cos(m.beat), 1);
@@ -606,6 +721,7 @@ namespace PaidLeave.Sim
                 case "duck": return CiviliansAi.COWER;
                 case "flinch": return poses["shoved"];
                 case "film": return poses["holdPhone"];
+                case "chat": return poses["converse"];
                 case "look": return poses[c.phoneOut ? "holdPhone" : "idle"];
                 // Fists go up and down, not all at once.
                 case "chant": return poses[V8.Sin(world.t * 5 + c.mob.beat) > -0.2 ? "agitated" : "idle"];
@@ -627,7 +743,7 @@ namespace PaidLeave.Sim
             {
                 if (!stepping) c.runPhase = Gait.SetOff(c.runPhase);
                 c.runPhase += Types.DT * Gait.StrideRate(speed);
-                c.stride = new Stride { phase = c.runPhase, amt = Gait.StrideAmount(speed), limp = c.sore, held = c.phoneOut ? "LR" : null };
+                c.stride = new Stride { phase = c.runPhase, amt = c.mob != null ? Math.Min(0.66, Gait.StrideAmount(speed)) : Gait.StrideAmount(speed), limp = c.sore, held = c.phoneOut ? "LR" : null };
                 Gait.Swing(pose, c.stride);
             }
             c.pose = pose;
