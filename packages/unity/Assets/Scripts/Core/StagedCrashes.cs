@@ -127,7 +127,6 @@ namespace PaidLeave.Core
                     }
                     return;
                 }
-                if (w.t < 0.5) return;
                 i.yaw = VehicleRules.SeatYaw(car);
                 // What he runs into is the rules' business: after that he only brakes.
                 hands |= car.speed < was * 0.7;
@@ -136,7 +135,8 @@ namespace PaidLeave.Core
                     i.move = new XZ { x = 0, z = car.speed > 0.5 ? -1 : 0 };
                     return;
                 }
-                car.speed = Math.Min(top, car.speed + 13.0 / 30);
+                // (At full speed from the start: pushed up to it in two seconds, an ambulance rears up on its back wheels.)
+                car.speed = top;
                 was = car.speed;
                 i.move = new XZ { x = 0, z = 1 };
             };
