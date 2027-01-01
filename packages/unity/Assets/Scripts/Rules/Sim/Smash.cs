@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace PaidLeave.Sim
 {
     /// <summary>A car that was run into, on its way: how fast over the ground (m/s), how fast it turns (rad/s), since when.</summary>
-    public sealed class Shunt
+    public sealed class Shunt : ICopy
     {
         public double x;
         public double z;
@@ -22,6 +22,8 @@ namespace PaidLeave.Sim
         public double z1;
         public double yaw1;
         public double next;
+        /// <summary>Only what can be copied is written down for a friend who joins (Runtime/Json.cs).</summary>
+        public object Copy() => MemberwiseClone();
     }
 
     public sealed partial class Vehicle
