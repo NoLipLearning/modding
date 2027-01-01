@@ -15,7 +15,7 @@ namespace PaidLeave.Core
         /// LensFeature.cs measures the light itself, so what this one says of the exposure goes nowhere.
         readonly BodycamPass pass;
         double now;
-        bool warm, bloom = true;
+        bool bloom = true;
 
         /// Filming: wait for every painted picture, so that no still shows one half done.
         public bool Filming { get; set; }
@@ -41,13 +41,8 @@ namespace PaidLeave.Core
         /// A face to make unreadable in this picture (`OverlayState.face`), or null: nobody's. After `Render`, which begins with nobody's.
         public void Blur(OverlayState.FaceSquares face) => stage.Face(face?.x ?? 0, face?.y ?? 0, face?.w ?? 0, face?.h ?? 0, face?.square ?? 1);
 
-        /// Unity builds shaders one way only, all that are loaded, so once is enough. What a shadow needs is among them.
-        public void Compile(Three.Scene scene, Three.PerspectiveCamera camera)
-        {
-            if (warm) return;
-            warm = true;
-            Shader.WarmupAllShaders();
-        }
+        /// Nothing to do ahead: `Shader.WarmupAllShaders` now and then crashes Unity itself with Direct3D 12 (one start in about eight on the PC).
+        public void Compile(Three.Scene scene, Three.PerspectiveCamera camera) { }
         public void Prewarm(Three.Scene scene, Three.PerspectiveCamera camera) => Compile(scene, camera);
         public void WarmShadows() { }
 
