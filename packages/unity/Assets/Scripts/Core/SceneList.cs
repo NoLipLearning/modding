@@ -540,7 +540,7 @@ namespace PaidLeave.Core
         {
             if (o is Mesh x)
             {
-                if (o.name == "sky") { skySeen = true; if (leads && x.material is ShaderMaterial s) host.Sky(s.uniforms); return; }
+                if (o.name == "sky") { skySeen = true; o.onBeforeRender?.Invoke(); if (leads && x.material is ShaderMaterial s) host.Sky(s.uniforms); return; }
                 var kind = o is Points ? 1 : o is LineSegments ? 3 : o is Line ? 2 : o is Sprite ? 4 : 0;
                 if (o.onBeforeRender != null) { Always(o); o.onBeforeRender(); }
                 if (x.material is ArtMaterial { art: 3 } lens) { Always(o); Push(10, lens.sting); return; }

@@ -334,12 +334,14 @@ namespace PaidLeave.Items
         public static readonly Quaternion Q0 = new Quaternion();
         /// The name of a lamp's glare, which is turned to whoever looks.
         public const string GLARE = "wear:glare", BEAM = "wear:beam";
+        /// On whoever can wear one: an `Action` that is handed the camera's place.
+        public const string LAMPS = "lamps";
         /// Turns the glare of a headlamp to the camera, once a picture and after the bodies stand. Its place is in the world, not on its parent.
         /// The beam gets short, and goes, as he looks up or down steeply, and near the ground: of
         /// somebody lying on his back it stood in the sky as a big grey wedge.
         public static void Glare(Object3D glare, Matrix4 camera)
         {
-            Vector3 at = glare.GetWorldPosition(new Vector3()), way = new Vector3(), scale = new Vector3();
+            Vector3 at = glare.position.Clone().ApplyMatrix4(glare.parent.matrixWorld), way = new Vector3(), scale = new Vector3();
             var turn = new Quaternion();
             glare.parent.matrixWorld.Decompose(new Vector3(), turn, scale);
             way.Set(0, 0, 1).ApplyQuaternion(turn);
@@ -511,6 +513,7 @@ namespace PaidLeave.Items
                     glare.position.Set(0, y, d + 0.05);
                     // Faces the camera, and grows the more squarely the lamp points at it: `Glare`, once a picture.
                     glare.name = GLARE;
+                    glare.matrixWorldAutoUpdate = false;
                     foreach (var m in new[] { beam, glare })
                     {
                         m.castShadow = m.receiveShadow = false;
