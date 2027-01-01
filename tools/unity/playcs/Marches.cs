@@ -5,7 +5,8 @@ using System.Linq;
 using PaidLeave.Sim;
 
 /// "Hot Air", the march in inflatable suits (Rules/Sim/Protest.cs): a whole round played by somebody who goes for the fans.
-/// `dotnet run -c Release -- march`; "march tell" says what happened when.
+/// `dotnet run -c Release -- march 8` (a seed; odd ones have two officers), "march saved" (co-op copies, spraying the front);
+/// "march tell" says what happened when. Run them side by side.
 static partial class Program
 {
     static World March(PaidLeave.Replay.CallBook book, double seed, int officers = 1)
@@ -60,18 +61,52 @@ static partial class Program
     static void StepAll(World w, bool front = false) => WorldRules.StepAll(w, Enumerable.Range(0, w.officers.Count).Select(n => MarchInput(w, n, front)).ToList());
     static string Everybody(World w) => string.Join(";", w.civilians.Select(c => $"{c.id},{c.state},{c.pos.x:R},{c.pos.z:R},{c.yaw:R},{c.suit?.act},{c.suit?.sick:R}"));
 
+    static string world_downs(Officer o) => $"{o.hp:0} {o.away}";
     static int Marches(PaidLeave.Replay.CallBook book, string only)
     {
         var bad = 0;
         void Check(bool ok, string what) { if (!ok) bad++; Console.WriteLine($"{(ok ? "ok  " : "BAD ")} {what}"); }
-        foreach (var (seed, n) in only == "tell" ? new[] { (7.0, 1) } : new[] { (7.0, 1), (8.0, 1), (21.0, 2) })
+        if (only == "odd")
+        {
+            // A taser, a shove and a grab for the gun, each on somebody in a suit who stands right there.
+            foreach (var what in new[] { "taser", "shove", "gun", "bare" })
+            {
+                var w = March(book, 3);
+                while (w.t < (what == "bare" ? 37 : 9)) WorldRules.Step(w, what == "bare" ? new PlayerInput { move = new XZ(), yaw = 1.5 } : MarchInput(w, 0));
+                var c = w.civilians.First(x => x.suit != null && x.state != "gone" && x.suit.act == "walk");
+                var o = w.officer;
+                var (from, downs, acts) = (w.events.Count, 0, new HashSet<string>());
+                for (var k = 0; k < 360; k++)
+                {
+                    if (k < 40) { c.suit.to = null; c.suit.until = w.t + 1; o.pos = new Vec3 { x = c.pos.x + Math.Sin(c.yaw) * 1.1, y = c.pos.y, z = c.pos.z + Math.Cos(c.yaw) * 1.1 }; }
+                    double x = c.pos.x - o.pos.x, z = c.pos.z - o.pos.z;
+                    var i = new PlayerInput { move = new XZ(), yaw = Math.Atan2(-x, -z), pitch = -0.15 };
+                    if (what == "taser") { i.weapon = 2; i.fire = k % 30 == 20 && k < 40; }
+                    if (what == "shove") { i.weapon = 0; i.shove = k % 30 == 20 && k < 40; }
+                    if (what == "gun") { i.weapon = 1; i.aim = true; i.fire = k % 20 == 10; }
+                    if (what == "bare" && k == 20) { c.suit.dose = 1; c.suit.end = "burst"; c.suit.act = "fill"; c.suit.at = w.t; }
+                    if (what == "bare" && k > 21 && c.suit?.act == "fill") { c.suit.end = "burst"; o.pos = new Vec3 { x = c.pos.x + 1, y = c.pos.y, z = c.pos.z }; }
+                    WorldRules.Step(w, i);
+                    if (c.state == "down") downs++;
+                    if (c.suit != null) acts.Add(c.suit.act);
+                }
+                var seen = w.events.Skip(from).GroupBy(e => e.type).Select(g => $"{g.Key} {g.Count()}");
+                Console.WriteLine($"     {what}: on the ground {downs / 30.0:0.0} s, {string.Join(",", acts)}, now {c.state}/{c.suit?.act}; {string.Join(", ", seen)}");
+                if (what != "bare") Check(w.events.Skip(from).All(e => e.type != "shot") && c.suit?.hurt != true, $"{what}: nobody is shot, nobody is hurt");
+                if (what is "taser" or "shove") Check(w.events.Skip(from).Any(e => e.type == what || e.type == "fist" || e.type == "stumble"), $"{what} happens");
+                if (what is "taser") Check(downs > 0 && c.state != "down", "tased: falls over and gets up again");
+                if (what == "bare") Check(o.hp < 100, "without the mask a burst suit is no fun");
+            }
+            return bad;
+        }
+        foreach (var (seed, n) in only == "saved" ? new (double, int)[0] : int.TryParse(only, out var one) ? new[] { ((double)one, one % 2 + 1) } : new[] { (7.0, 1) })
         {
             var w = March(book, seed, n);
             var times = new List<double>();
             var told = 0;
             double deep = 0, most = 0, wide = 0;
             var ways = new Dictionary<string, int>();
-            while (!w.mission.ended && w.t < 900)
+            while (!w.mission.ended && w.t < 420)
             {
                 var s = Stopwatch.StartNew();
                 StepAll(w);
@@ -91,16 +126,17 @@ static partial class Program
                     wide = Math.Max(wide, Math.Sqrt(Math.Pow(c.pos.x - w.horde.center.x, 2) + Math.Pow(c.pos.z - w.horde.center.z, 2)));
                 }
             }
+            if (!w.mission.ended) foreach (var c in w.civilians.Where(c => c.suit != null && c.state != "gone")) { var o = w.officer; Console.WriteLine($"     stuck {c.id} {c.suit.kind} {c.suit.role} {c.state} {c.suit.act} {c.suit.way} at {c.pos.x:0.0},{c.pos.z:0.0} since {c.suit.at:0} behind {c.suit.behind} dose {c.suit.dose:0.00} covered {Protest.Covered(w, c)}; officer {o.pos.x:0.0},{o.pos.z:0.0} pepper {o.pepper} weapon {o.weapon} alive {o.alive} down {world_downs(o)}"); }
             var late = times.Skip(100).OrderBy(x => x).ToList();
             Console.WriteLine($"     seed {seed}, {n} playing: {w.t:0} s, waves {w.horde.wave}, done {w.horde.downed}, at most {most} up, left behind {w.litter?.Count ?? 0}; {string.Join(" ", ways.Select(k => k.Key + " " + k.Value))}; a step {late.Average():0.00} ms, slowest 1 in 100 {late[late.Count * 99 / 100]:0.00}");
             Check(w.mission.ended && w.horde.wave == Protest.LAST && w.officers.Exists(o => o.alive), $"the march is over and the officers are still there ({w.mission.endReason})");
             Check(!w.civilians.Any(c => c.suit != null && c.state != "gone"), $"the street is empty ({w.civilians.Count(c => c.suit != null && c.state != "gone")} left)");
             Check(w.litter?.Any(l => l.item.StartsWith("limp:")) == true && w.litter.Any(l => l.item.StartsWith("placard")), "suits and signs stay behind");
-            Check(ways.GetValueOrDefault("sick") is > 1 and < 60, $"some throw up ({ways.GetValueOrDefault("sick")})");
+            Check(ways.GetValueOrDefault("sick") is > 1 and < 40, $"some throw up ({ways.GetValueOrDefault("sick")})");
             foreach (var k in new[] { "fly", "waddle", "roll", "shed" }) Check(ways.ContainsKey(k), k);
             Check(!double.IsNaN(deep), "nobody is nowhere");
         }
-        if (only == "tell") return bad;
+        if (only != "saved") return bad;
 
         // From the front it only ever runs off.
         var q = March(book, 5);

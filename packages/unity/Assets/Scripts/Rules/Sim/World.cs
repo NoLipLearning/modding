@@ -642,6 +642,7 @@ namespace PaidLeave.Sim
                                 world,
                                 HoseHoldRules.HoldHose(world, Grab.UpdateGrab(world, i, keyed))
                             );
+                            input = Protest.Hands(world, input);
                             var seated = VehicleRules.UpdateSeated(world, input);
                             if (!seated) Player.UpdateOfficerMovement(world, input);
                             OfficerWounds.UpdateWounds(world, input);
@@ -839,7 +840,7 @@ namespace PaidLeave.Sim
             StageRules.SettleFaces(world);
             if (world.incident.real == null) DialogueAttention.UpdateAttention(world);
             MissionRules.UpdateMission(world);
-            Nudge.UpdateNudge(world, inputs);
+            if (!Protest.On(world)) Nudge.UpdateNudge(world, inputs);
             ShotsFiredRules.UpdateShotsFired(world);
             ClosingRules.UpdateClosing(world);
             DialogueFloor.UpdateFloor(world);

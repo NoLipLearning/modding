@@ -42,7 +42,7 @@ namespace PaidLeave.Sim
         /// <summary>When they last spoke up.</summary>
         public double spoke = -9;
         /// <summary>Which colour and wear of that animal (Items/Inflatable.cs `STATES`).</summary>
-        public int look;
+        public double look;
         /// <summary>Lunch: when it comes up (-1: it stays down), and how far it is down the inside of the window (0..1). `wet`: the same for pepper on the outside.</summary>
         public double sickAt = -1;
         public double sick;
@@ -75,6 +75,8 @@ namespace PaidLeave.Sim
         public double broke = -1;
         public double litter;
         public double clearAt = -1;
+        /// <summary>Somebody in the crowd is talking until then.</summary>
+        public double talkTo;
     }
 
     public sealed partial class Civilian { public Suit suit; }
@@ -106,7 +108,7 @@ namespace PaidLeave.Sim
         public const int POOL = 34;
         /// <summary>The crossing in front of the station.</summary>
         static readonly XZ CENTER = new XZ { x = 4, z = -80 };
-        const double FENCE = 22, REACH = 2.4, FRONT = 3.2, PUFF = 0.34, FLOAT = 2.6, OUT = 36;
+        const double FENCE = 22, REACH = 2.4, FRONT = 3.2, PUFF = 0.34, FLOAT = 2.6, OUT = 36, TANK = 60;
         public static readonly string[] SUITS = { "duck", "pigeon", "lobster", "axolotl", "pickle", "cow", "donut", "cactus", "frog" };
         public const int LOOKS = 5;
         /// <summary>The march is this many waves long. Then everybody has gone home.</summary>
@@ -128,6 +130,7 @@ namespace PaidLeave.Sim
         static readonly string[] BUMP_LINES = { "Sorry!", "Was that a car?", "Who's that?", "Is this still the march?" };
         static readonly string[] LOST_LINES = { "Is that supposed to happen?", "Why's the @ flying?", "Wait, are we losing?", "Did anybody bring water?", "Does this thing have a zipper?" };
         static readonly string[] PANIC_LINES = { "Everybody off the street!", "They're doing the fans!", "Go! Go! I can't bend my knees!", "My deposit!", "Where's the van? Who's got the van?" };
+        static readonly string[] CHEER_LINES = { "We got one!", "He's down! Is he okay?", "I hit a cop with my belly!", "Did you get that on video?" };
         static readonly string[] HOME_LINES = { "I'm going home.", "I only came for the snacks.", "I've got work tomorrow.", "Nope. I'm done.", "My mom's parked on Fifth.", "I'm not getting that deposit back." };
 
         public static bool On(World world) => world.horde?.protest != null;
@@ -161,10 +164,12 @@ namespace PaidLeave.Sim
                 (order[i], order[j]) = (order[j], order[i]);
             }
             h.protest = new ProtestState { phase = "gear", at = world.t, rng = rng.State(), order = order, chantAt = world.t + 4 };
+            // The bar fight this street is borrowed from never happens.
+            (world.incident.triggers ?? new List<Trigger>()).ForAll((_, i) => world.mission.triggersFired.Put(i, true));
             var o = world.officer;
             o.pos = new Vec3 { x = CENTER.x + 9, y = 0, z = CENTER.z - 5 };
             o.yaw = Math.PI / 2;
-            foreach (var x in world.officers) (x.pepper, x.weapon) = (60, 0);
+            foreach (var x in world.officers) (x.pepper, x.weapon) = (TANK, 0);
             Radio(world, "Dispatch: Unit 12, the No Bosses march is on Mill Road. The riot gear is rented. Put it on.");
         }
 
@@ -173,6 +178,15 @@ namespace PaidLeave.Sim
             world.events.Add(new SimEvent { t = world.t, type = "suit", id = c.id, kind = c.suit.kind, phase = phase, at = new Vec3(c.pos) });
 
         // ---- Getting dressed ----
+
+        /// <summary>The guns stay in the van for this one: whoever reaches for one has the can in their hand.</summary>
+        public static PlayerInput Hands(World world, PlayerInput input)
+        {
+            if (!On(world)) return input;
+            var o = world.officer;
+            if (input.weapon == 1 || input.weapon == 4 || input.aim && o.weapon == 0 && input.weapon == null) return new PlayerInput(input) { weapon = 3 };
+            return input;
+        }
 
         /// <summary>The use key puts on the next piece, one at a time. True: the key was for that.</summary>
         public static bool PutOn(World world, bool pressed)
@@ -266,7 +280,7 @@ namespace PaidLeave.Sim
                 su.by = world.officers.IndexOf(o);
                 su.haze = Math.Max(su.haze, Math.Min(0.3, su.dose * 0.3));
                 Happens(world, who, "fan");
-                if (su.dose >= 0.5 && rng.Next() < 0.16) Queasy(world, who, rng.Range(0.3, 1.2));
+                if (su.dose >= 0.5 && rng.Next() < 0.05) Queasy(world, who, rng.Range(0.3, 1.2));
                 if (su.dose >= 1 - 1e-9) Fill(world, who, rng);
                 else
                 {
@@ -300,7 +314,7 @@ namespace PaidLeave.Sim
             s.behind = null;
             Sign(world, c);
             world.horde.protest.done++;
-            if (rng.Next() < 0.35) Queasy(world, c, rng.Range(0.9, 1.6));
+            if (rng.Next() < 0.17) Queasy(world, c, rng.Range(0.9, 1.6));
             // The first one always flies: that is how you find out.
             var r = rng.Next();
             s.end = world.horde.downed == 0 || s.size > 1 || r < 0.5 ? "fly" : r < 0.75 ? "burst" : "sag";
@@ -314,7 +328,7 @@ namespace PaidLeave.Sim
                 if (o.suit != null && !o.suit.bare && o != c && Up(o) && SharedMath.Dist2d(o.pos, c.pos) < 9)
                 {
                     o.suit.wary = Math.Min(1, o.suit.wary + 0.12);
-                    if (rng.Next() < 0.07) Queasy(world, o, rng.Range(1, 4));
+                    if (rng.Next() < 0.015) Queasy(world, o, rng.Range(1, 4));
                     // Not what they signed up for.
                     else if (world.horde.wave > 1 && o.suit.act == "walk" && o.suit.size <= 1 && rng.Next() < 0.05) Leave(world, o, rng);
                 }
@@ -337,8 +351,13 @@ namespace PaidLeave.Sim
         static void Says(World world, Civilian c, string[] lines, Rng rng, double again)
         {
             if (world.t < c.suit.spoke + again) return;
+            var text = lines[(int)Math.Floor(rng.Next() * lines.Length)].Replace("@", c.suit.kind);
+            // One at a time: what has to wait its turn is no longer about anything by then.
+            var p = world.horde.protest;
+            if (world.t < p.talkTo) return;
+            p.talkTo = world.t + 0.7 + text.Length * 0.065;
             c.suit.spoke = world.t;
-            CiviliansAi.CivSay(world, c, lines[(int)Math.Floor(rng.Next() * lines.Length)].Replace("@", c.suit.kind), again == 0);
+            CiviliansAi.CivSay(world, c, text, again == 0);
         }
 
         // ---- The march ----
@@ -351,6 +370,9 @@ namespace PaidLeave.Sim
             var p = h.protest;
             var rng = RngRules.CreateRng(p.rng);
             foreach (var o in world.officers) Dressed(world, o);
+            // The tanks get their pressure back while nobody is squeezing. Slowly enough to think about the next one.
+            if (world.tick % 4 == 0)
+                foreach (var o in world.officers) if (o.pepper < TANK && (world.tick % 20 == 0 || world.t > o.nextShot + 0.7)) o.pepper++;
             if (p.phase == "gear")
             {
                 // They wait for nobody for ever.
@@ -398,7 +420,7 @@ namespace PaidLeave.Sim
             if (p.phase == "march" && h.wave > 0 && h.toSpawn <= 0)
             {
                 // Past this the rest of them have had enough, one after the other.
-                if (p.broke < 0 && p.done >= Size(h.wave) * (h.wave < 3 ? 0.8 : 0.6))
+                if (p.broke < 0 && p.done >= Size(h.wave) * (h.wave < 3 ? 0.7 : 0.6))
                 {
                     p.broke = world.t;
                     if (h.wave > 1) Radio(world, h.wave >= LAST ? "Dispatch: they're breaking up. Let them go." : "Dispatch: that one's had enough. Some of them are leaving.");
@@ -429,7 +451,7 @@ namespace PaidLeave.Sim
                 p.kind = h.wave == 1 ? "march" : h.wave == 2 ? "guards" : h.wave >= LAST ? "parade" : p.order[(int)((h.wave - 3) % p.order.Count)];
                 foreach (var o in world.officers)
                 {
-                    o.pepper = 60;
+                    o.pepper = TANK;
                     if (o.alive) o.hp = 100;
                 }
                 world.events.Add(new SimEvent { t = world.t, type = "hordeWave", wave = h.wave, cleared = false });
@@ -501,7 +523,7 @@ namespace PaidLeave.Sim
                 kind = SUITS[(int)Math.Floor(rng.Next() * SUITS.Length)], role = role, act = "walk", at = world.t, size = big ? 2 : 1,
                 sign = !big && role != "riot" && rng.Next() < 0.6 ? "placard" + Js.Str(Math.Floor(rng.Next() * SIGNS)) : null,
                 beat = rng.Range(0, 6.28), veer = rng.Next() < 0.5 ? -1 : 1, until = world.t,
-                look = (int)Math.Floor(rng.Next() * LOOKS), wary = role == "march" ? 0 : Math.Min(0.9, 0.3 + h.wave * 0.06), behind = was?.id, bumped = world.t + rng.Range(0, 3) - 4,
+                look = Math.Floor(rng.Next() * LOOKS), wary = role == "march" ? 0 : Math.Min(0.9, 0.3 + h.wave * 0.06), behind = was?.id, bumped = world.t + rng.Range(0, 3) - 4,
             };
             world.events.Add(new SimEvent { t = world.t, type = "hordeSpawn", id = c.id });
             if (big) Says(world, c, new[] { "MAKE WAY FOR THE @!" }, rng, 0);
@@ -764,7 +786,7 @@ namespace PaidLeave.Sim
             foreach (var o in world.civilians)
             {
                 if (o == c || o.suit == null || o.suit.bare || !Up(o) || SharedMath.Dist2d(o.pos, c.pos) > 4) continue;
-                if (rng.Next() < 0.28) Queasy(world, o, rng.Range(0.8, 2.6));
+                if (rng.Next() < 0.1) Queasy(world, o, rng.Range(0.8, 2.6));
                 else if (!told && o.suit.act == "walk")
                 {
                     told = true;
@@ -822,7 +844,7 @@ namespace PaidLeave.Sim
             (s.behind, s.left) = (null, world.t);
             Sign(world, c);
             Says(world, c, HOME_LINES, rng, 1);
-            Happens(world, c, s.way);
+            Happens(world, c, s.way == "shed" ? "unzip" : s.way);
             (s.act, s.at) = (s.way == "shed" ? "shed" : "leave", world.t);
         }
 
@@ -989,7 +1011,14 @@ namespace PaidLeave.Sim
             world.events.Add(new SimEvent { t = world.t, type = "officerHit", hp = o.hp, by = "fist", at = new XZ { x = c.pos.x, z = c.pos.z }, oi = who });
             Fists.OfficerFistsOf(o).reel = 0.35;
             world.events.Add(new SimEvent { t = world.t, type = "officerStagger", oi = who });
-            if (o.hp <= 0) OfficerDown.OfficerFalls(world, o, c.pos);
+            if (o.hp <= 0)
+            {
+                // Nobody is carried off by a balloon animal: flat on their back for a while, everybody cheers, and up again.
+                o.hp = 60;
+                OfficerDown.OfficerFalls(world, o, c.pos, 4.5);
+                var near = Nearest(world, c, 12, q => q.suit.act == "walk") ?? c;
+                Says(world, near, CHEER_LINES, rng, 1);
+            }
             else if (big || !held && rng.Next() < 0.15) OfficerDown.OfficerFalls(world, o, c.pos, 1.6);
         }
 
@@ -1109,6 +1138,15 @@ namespace PaidLeave.Sim
         /// <summary>It pops: everybody round it is knocked off their feet, and gets a noseful through their own fan.</summary>
         static void Burst(World world, Civilian c, Rng rng, double r)
         {
+            // That is what the mask is for.
+            foreach (var o in world.officers)
+                if (o.alive && !Wears(o, "riotMask") && SharedMath.Dist2d(o.pos, c.pos) < r)
+                {
+                    o.hp = Math.Max(5, o.hp - 15);
+                    Fists.OfficerFistsOf(o).reel = 0.5;
+                    double oi = world.officers.IndexOf(o);
+                    world.events.Add(new SimEvent { t = world.t, type = "officerStagger", oi = oi > 0 ? oi : (double?)null });
+                }
             foreach (var o in world.civilians)
             {
                 if (o == c || !Sprayable(o) || !Up(o)) continue;
@@ -1133,7 +1171,7 @@ namespace PaidLeave.Sim
 
         // ---- What the picture needs ----
 
-        static string Name(string kind, int look) => "suit:" + kind + (look == 0 ? "" : ":" + look);
+        static string Name(string kind, double look) => "suit:" + kind + (look == 0 ? "" : ":" + Js.Str(look));
         static string Worn(Suit s) => Name(s.kind, s.look);
         static readonly Table<List<string>> WORN = Worn();
         static Table<List<string>> Worn()
@@ -1148,7 +1186,7 @@ namespace PaidLeave.Sim
             var s = c.suit;
             if (s == null || c.state == "gone") return;
             if (s.bare) return;
-            f.wear = WORN[s.kind + s.look];
+            f.wear = WORN[s.kind + Js.Str(s.look)];
             if (s.sick > 0) f.sick = Js.Round(s.sick * 50) / 50;
             if (s.wet > 0) f.wet = Js.Round(s.wet * 50) / 50;
             f.hold = Up(c) && s.act != "fill" ? s.sign : null;
