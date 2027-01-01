@@ -66,7 +66,7 @@ static class Orbit
         }
     }
 
-    static void Take(Scene scene, PerspectiveCamera cam, string to)
+    public static void Take(Scene scene, PerspectiveCamera cam, string to)
     {
         var top = new ThingThree(scene);
         top.UpdateWorld();
