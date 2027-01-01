@@ -85,6 +85,7 @@ On `claude/project-thread-ev4um2`. **Needs Unity check**: nothing of this has ru
 Code in `Assets/Scripts/Front/`, comparison in [tools/unity/front](../tools/unity/front/README.md). **Needs Unity check**: nothing of it has been compiled or run in Unity yet.
 
 - **On-screen display: can be switched on** with `--native-hud`; `--old-hud` always wins. It takes one text a picture (3.6 KB). Off by default until Eric has seen it. Films made inside the game still use the old one, and so do the two counters of the horde and the raccoons.
+- **Menus: can be switched on** with `--native-menus`; `--old-menus` always wins, and films and speed tests never use them. The play is still the script's (bridge/front/half.ts), and only the C# side writes the save and the settings then. Off by default until Eric has seen it; not yet run in Unity. One run through without Unity: `node tools/unity/menus/native.mjs`. In Unity: start the built game with `--native-menus --menu-walk=<folder>` (and once with `--menu-walk` alone for today's menus); it uses a save of its own, clicks through title, call, pause, review and video, and leaves pictures and `walk.txt` with what worked and the time each picture took.
 - **Menu screens, layout, painting, mouse and keys of the page:** written, same answers as the old code, not switched on. They need the menu half of `app.ts`, which is being written.
 - **Settings, keys, saves, daily, ranks:** the same. The one-time import of a browser career is in `Keep/BrowserSave.cs`.
 - `Menus/PageUnity.cs` shows a C# page in Unity. The level editor's panel uses it too.
@@ -566,7 +567,7 @@ Join each directory heading and filename for the repository path. A blank note m
 
 | File | Job | Status | Evidence or reason |
 | --- | --- | --- | --- |
-| `app.ts` | A11 | not started |  |
+| `app.ts` | A11 | partly done | The menus' half is Front/App. Off by default (`--native-menus`); needs Unity check |
 | `beta.ts` | A13 | not started |  |
 | `bugClip.ts` | A13 | partly done | Tapes.cs handles capture |
 | `chestCues.ts` | A4 | partly done | Audio/ToolSounds.cs and Replay/ChestCues.cs |

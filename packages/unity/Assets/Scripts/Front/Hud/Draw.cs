@@ -189,6 +189,8 @@ namespace PaidLeave.Front
         static Strip strip;
         /// Where the radio strip was drawn last (null: none up), so what shares the top of the screen can move clear.
         public static Strip RadioStrip() => strip;
+        /// The script's own display draws the strip, and it ends here; null: none is up. Only `Bottom` is known then.
+        public static void StripIs(double? bottom) => strip = bottom is { } b ? new Strip { Left = 0, Right = W, Bottom = b } : null;
 
         /// How to use an open wheel: under it, or above it when tall captions reach that far up and the radio leaves room there.
         /// With neither free it stays away, rather than print over words.

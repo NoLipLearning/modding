@@ -47,6 +47,17 @@ export const bar = {
     );
   },
 };
+/** In the whole game they are a web page's, or part of the page in C# (bridge/front/videoControls.ts). */
+export const controls = {
+  name: 'controls',
+  setup(b) {
+    b.onResolve({ filter: /\/ui\/videoControls$/ }, ({ importer }) =>
+      /[\\/]video[\\/]player\.ts$/.test(importer)
+        ? { path: resolve(here, '../bridge/front/videoControls.ts') }
+        : undefined,
+    );
+  },
+};
 /** A call's display goes to C# when Unity has one there: bridge/front/display.ts is between play.ts and the old one. */
 export const display = {
   name: 'display',
