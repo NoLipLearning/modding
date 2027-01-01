@@ -139,7 +139,7 @@ namespace PaidLeave
                 if (!old) torn++;
             }
             // It goes at once when the hit was that hard, or when it hung already.
-            if (p.state == 1 && p.deep >= Goes) p.off = true;
+            if (p.state == 1 && p.deep >= (Drops ? Tears : Goes)) p.off = true;
         }
         void Cap(Car c, int end, int side, bool old)
         {
@@ -340,6 +340,11 @@ namespace PaidLeave
 
         // ---- the body on its four springs ----
 
+        /// How far in a bumper sits after the hardest hit (m): as far as the metal behind it went, which is further with `Smash.On`.
+        public static float Sinks = 0.28f;
+        /// With `Smash.On` a bumper that tears falls off: one that hung on by a bolt in front of a folded nose leaned on nothing.
+        public static bool Drops;
+
         struct Lean { public float heave, pitch, roll; }
 
         sealed class Car
@@ -524,7 +529,7 @@ namespace PaidLeave
             public void Hang(Part p, float x)
             {
                 var rest = shape.beam[p.end > 0 ? 0 : 1];
-                p.seat = rest - new V3(0, 0, p.end * 0.28f * Math.Min(1, p.deep));
+                p.seat = rest - new V3(0, 0, p.end * Sinks * Math.Min(1, p.deep));
                 // It lets go where it was hit.
                 p.side = x > 0.05f ? -1 : 1;
                 p.held = new V3(p.side * Bolt * p.half.x, 0.03f, 0);
@@ -710,6 +715,13 @@ namespace PaidLeave
                     }
                     else foreach (var o in order) Bump(o, p, arm, at, o == c);
                 }
+            }
+            // A bent one doesn't come to stand like an arch: it topples onto its flat side.
+            if (Drops && p.state == 2 && p.kind == 0 && touching > 0)
+            {
+                var up = p.turn.Of(new V3(0, 1, 0));
+                if (up.y < 0) up *= -1;
+                if (up.y < 0.97f) p.w += up.Cross(new V3(0, 1, 0)) * (14 * Step);
             }
             p.at += p.v * Step;
             if (p.kind == 0) p.turn = p.turn.On(p.w, Step);

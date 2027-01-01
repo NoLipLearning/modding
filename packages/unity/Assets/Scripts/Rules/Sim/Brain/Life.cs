@@ -770,7 +770,7 @@ namespace PaidLeave.Sim
             w.pos.z += dz * k;
             if (!through)
             {
-                var solids = SharedInterior.LevelGeometry(world.level).solids;
+                var solids = Mayhem.Left(world).solids;
                 Player.Collide(w.pos, 0.3, solids, world.level.bounds);
             }
             FaceToward(w, x, z, 8);
@@ -1127,7 +1127,7 @@ namespace PaidLeave.Sim
             var k = Math.Max(-0.16, Math.Min(0.16, push));
             w.pos.x += rx * k;
             w.pos.z += rz * k;
-            Player.Collide(w.pos, 0.3, SharedInterior.LevelGeometry(world.level).solids, world.level.bounds);
+            Player.Collide(w.pos, 0.3, Mayhem.Left(world).solids, world.level.bounds);
         }
 
         // --- one tick -------------------------------------------------------------------------------
@@ -1187,7 +1187,7 @@ namespace PaidLeave.Sim
                         var len = Js.Or(V8.Hypot(dx, dz), 1);
                         w.pos.x += dx / len * 1.4 * Types.DT;
                         w.pos.z += dz / len * 1.4 * Types.DT;
-                        var solids = SharedInterior.LevelGeometry(world.level).solids;
+                        var solids = Mayhem.Left(world).solids;
                         Player.Collide(w.pos, 0.3, solids, world.level.bounds);
                         w.phase += Types.DT * 5;
                     }
@@ -1225,7 +1225,7 @@ namespace PaidLeave.Sim
                         l.t = p.dwell[0] + rng.Next() * (p.dwell[1] - p.dwell[0]);
                         l.rng = rng.State();
                         l.leans = null;
-                        var solids = SharedInterior.LevelGeometry(world.level).solids;
+                        var solids = Mayhem.Left(world).solids;
                         if (l.act == "smoke"
                             && p.wall != null
                             && l.home != null

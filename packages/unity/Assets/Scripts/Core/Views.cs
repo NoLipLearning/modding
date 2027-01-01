@@ -44,6 +44,8 @@ namespace PaidLeave.Core
         public IRainElsewhere rain;
         /// Smoke, steam, water and fire in the air.
         public IAirFx air;
+        /// Chips, sparks, glass and dust off a crash.
+        public IChips chips;
         /// Falls on Unity's physics (`Install()` comes before the first level is built); null: the rules' own bodies.
         public Ragdolls falls;
         /// Reads the dog's model; null: the models folder.
@@ -134,6 +136,10 @@ namespace PaidLeave.Core
 
         /// The cars' springs, for whoever connects the computers of a co-op call.
         public SprungCars Springs => springs;
+        /// What flies off crashed cars, for the checks; null without `Smash.On`.
+        public SmashFx Crashes => cars.smash;
+        /// For checks: what came off a car and does not lie still yet.
+        public IEnumerable<string> Restless => cars.Restless;
         public readonly Ragdolls Falls;
 
         readonly IPeople people;
@@ -250,6 +256,10 @@ namespace PaidLeave.Core
             props = new SceneProps(scene);
             springs = new SprungCars(world);
             cars = new MovingCars(scene, springs);
+            Cars.Sinks = Smash.On ? 0.55f : 0.28f;
+            Cars.Drops = Smash.On;
+            if (Smash.On) cars.Panels(world);
+            if (Smash.On && lent.chips != null) cars.smash = new SmashFx(scene, lent.chips, lent.air?.Puffs(SmashFx.Most));
             tyreSmoke = new TyreSmoke(scene, lent.air?.Puffs(44));
             clods = new Clods(scene);
             cars.smokes = (c, t) => tyreSmoke.From(c.pos.x, c.pos.z, c.yaw, t);

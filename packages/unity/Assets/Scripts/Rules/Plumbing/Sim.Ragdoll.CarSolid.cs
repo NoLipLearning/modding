@@ -16,6 +16,7 @@ namespace PaidLeave.Sim
             z = o.z;
             yaw = o.yaw;
             speed = o.speed;
+            across = o.across;
             low = o.low;
             high = o.high;
             @long = o.@long;
