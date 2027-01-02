@@ -14,7 +14,9 @@ static partial class Program
 {
     static int Scuffles(PaidLeave.Replay.CallBook book, string content)
     {
-        Mayhem.On = Scuffle.On = true;
+        // As the game is: the wilder falls only with CHAOS=1.
+        Mayhem.On = Environment.GetEnvironmentVariable("CHAOS") == "1";
+        Smash.On = Scuffle.On = true;
         PaidLeave.People.Poser.On = true;
         var bad = 0;
         void Say(bool ok, string what) { if (!ok) bad++; Console.WriteLine((ok ? "ok  " : "BAD ") + what); }
@@ -103,7 +105,7 @@ static partial class Program
                 var w = Made(seed, "fight");
                 for (var n = 0; n < 30 * 5; n++) { if (w.t < 1) Stand(w, "hands_up"); WorldRules.Step(w, Keys(w, 5, false)); if (w.scuffle != null) { off++; break; } }
             }
-            Say(off == 0, $"{off} fight it without --scuffle");
+            Say(off == 0, $"{off} fight it with --old-cuffs");
             Scuffle.On = true;
         }
 

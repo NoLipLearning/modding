@@ -1,4 +1,4 @@
-// Written in C#, not in the old game. Off unless the game is started with `--scuffle`: Eric sees a clip first.
+// Written in C#, not in the old game. On unless the game is started with `--old-cuffs` (Eric said yes to the clip, Jan 1).
 using System;
 using System.Collections.Generic;
 

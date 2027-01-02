@@ -88,6 +88,7 @@ static partial class Program
             var sunk = new Sunk(real);
             var rules = new Sunk(real);
             var ticks = 0;
+            var arms = new OwnArms();
             PaidLeave.Town.Loose.level = id => SharedLevel.LoadLevel(Json.Read(File.ReadAllText(System.IO.Path.Combine(content, "levels", id + ".json"))));
             // Everything about the level afresh: what gives way is worked out once for each.
             var fresh = PaidLeave.Replay.CallBook.Read(Directory.GetFiles($"{content}/levels", "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(File.ReadAllText), new[] { Staged.Call, "ride-along" }.Select(x => File.ReadAllText($"{content}/incidents/{x}.json")).ToArray(), Array.Empty<string>());
@@ -122,6 +123,8 @@ static partial class Program
                 if (on && Environment.GetEnvironmentVariable("SHOTS") is { } shots && Array.Exists((Environment.GetEnvironmentVariable("TIMES") ?? "2,2.5,3,3.5,4,4.5,5,6").Split(','), x => (int)Math.Round(double.Parse(x, System.Globalization.CultureInfo.InvariantCulture) * 60) == n))
                     Shots.Write(System.IO.Path.Combine(shots, $"{name}-{n / 60.0:00.00}.tri"), views.scene, views.camera, views.camera.fov, name == "chairs" ? new(-22.4, 0, -19.5) : name == "cuffs" ? views.camera.GetWorldPosition(new()) : name == "skittles" ? new(0, 0, 27) : new(-76, 0, -75), name == "chairs" ? 4 : 15);
                 if (w.frames.Count > ticks) { ticks = w.frames.Count; sunk.Look(w, falls); rules.Look(w, null); }
+                var drawn = (List<PaidLeave.People.IPerson>)views.GetType().GetField("walkers", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(views);
+                for (var i = 0; i < drawn.Count; i++) arms.Look(w, "walker:" + i, drawn[i]);
                 for (; seen < w.events.Count; seen++)
                 {
                     var e = w.events[seen];
@@ -178,6 +181,7 @@ static partial class Program
             if (on && sunk.Bad(name.Contains(':'))) wrong = true;
             Console.WriteLine("    how deep: " + sunk.Said());
             Console.WriteLine("    the rules' own bodies: " + rules.Said());
+            Console.WriteLine("    own arms: " + arms.Said());
             Console.WriteLine("    " + limp.Told);
             if (wrong) bad++;
             Console.WriteLine($"{(wrong ? "BAD " : "ok  ")}{name}, {(on ? "wild" : "as it is")}: {far.Count} people went down, highest {string.Join(" ", high.Select(h => $"{h.Key} {h.Value:0.0}/{far[h.Key]:0.0}"))} (m up/away); {w.toppled?.Count ?? 0} street things run over, {w.knocked?.Count ?? 0} knocked out of the way; Unity got {real.things.Count} things ({real.heavy} big), {real.thrown.Count} bodies, {real.woken} wakes, {real.shapes.Count} car shapes; floating: {string.Join(", ", floats)}");
