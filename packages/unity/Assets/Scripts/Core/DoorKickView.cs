@@ -5,13 +5,15 @@ namespace PaidLeave.Core
 {
     internal sealed class DoorKickView
     {
+        /// A leg that kicks the door. Off until it reaches the door and looks like a leg: `--new-kick`.
+        internal static bool On;
         Group boot;
         PerspectiveCamera owner;
 
         // A lifted door also emits a kick event, but only a successful officer kick sets this timer.
         static (double lift, double strike) Motion(World w, int seat)
         {
-            if (seat < 0 || seat >= w.officers.Count) return (0, 0);
+            if (!On || seat < 0 || seat >= w.officers.Count) return (0, 0);
             var o = w.officers[seat];
             if (!o.alive || o.seated == true || o.away == true) return (0, 0);
             return DoorKickMotion.Sample(w.t, o.kickReadyAt, PaidLeave.Sim.Doors.KICK_COOLDOWN);

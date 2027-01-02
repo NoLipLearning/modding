@@ -8,6 +8,8 @@ namespace PaidLeave.Core
     /// One pair per local bodycam. The car carries both grips through pitch, roll and bumps.
     internal sealed class DrivingHands
     {
+        /// Hands on the wheel. Off until they look right: `--new-wheel`. (The tool is put away in the car either way.)
+        internal static bool On;
         readonly Group column = new Group();
         readonly Group[] palms = new Group[2];
         readonly Mesh[] sleeves = new Mesh[2];

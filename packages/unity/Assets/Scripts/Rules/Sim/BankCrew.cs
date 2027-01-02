@@ -1,11 +1,13 @@
 namespace PaidLeave.Sim
 {
-    internal static class BankCrew
+    public static class BankCrew
     {
+        /// The two robbers work as a team. Off until the rest of the bank is built and Eric has said yes: `--new-bank`.
+        public static bool On;
         static bool Ready(Driver d) => BankChoice.Fighting(d.state, d.gunOut, d.hp, d.ragdoll != null);
 
         // AsSuspect swaps the lead and first extra for the second shooter's turn.
-        internal static bool Active(World w) => w.incident.id == "bank-heist" &&
+        internal static bool Active(World w) => On && w.incident.id == "bank-heist" &&
             (w.si == 0 || w.si == 1) && w.extras.Count > 0 && Ready(w.driver) && Ready(w.extras[0]);
 
         internal static int Contact(World w, out Vec3 approach)

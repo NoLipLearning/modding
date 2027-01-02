@@ -372,7 +372,7 @@ namespace PaidLeave.Core
             var ride = seated && own.alive && there && !away ? VehicleRules.SeatOf(w, meIdx) : null;
             var driving = ride != null && ride.seat == 0 && ride.car.police ? ride.car : null;
             var cabin = driving == null ? null : (d.views as ViewsLink)?.PatrolAt(driving.pos.x, driving.pos.z);
-            if (cabin != null) steering ??= new DrivingHands();
+            if (cabin != null && DrivingHands.On) steering ??= new DrivingHands();
             steering?.Show(cabin, driving?.steer ?? 0);
             chest?.PistolState(o.ammo == 0);
             var left = tasers.Before(w);

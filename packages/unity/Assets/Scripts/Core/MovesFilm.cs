@@ -17,6 +17,8 @@ namespace PaidLeave.Core
             play.NoRadio = true;
             // The list of keys lies over a third of the picture.
             play.Input.ShowHelp = false;
+            // Both are off in the game for now; their films are there to judge them.
+            if (what == "wheel") DrivingHands.On = true; else if (what == "kick") DoorKickView.On = true;
             if (what == "wheel") Wheel(play); else if (what == "drive") Drive(play); else if (what == "wires") Wires(play); else Kick(play, partner);
         }
 

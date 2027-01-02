@@ -154,6 +154,10 @@ namespace PaidLeave.Core
             Sim.Mayhem.On = !args.Contains("--old-falls");
             // Somebody may fight the handcuffs (Rules/Sim/Scuffle.cs); --old-cuffs: nobody does. To film it: --call=chaos:cuffs.
             Sim.Scuffle.On = !args.Contains("--old-cuffs");
+            // Not good enough yet, so only when asked for: hands on the wheel, the leg that kicks a door, two bank robbers as a team.
+            DrivingHands.On = args.Contains("--new-wheel");
+            DoorKickView.On = args.Contains("--new-kick");
+            Sim.BankCrew.On = args.Contains("--new-bank");
             // Getting dressed for the riot seen from outside (Core/SuitUp.cs); off until Eric has seen a clip.
             Sim.Protest.SuitUp = args.Contains("--suit-up");
             // Harder car crashes (Rules/Sim/Smash.cs); --old-crashes: as they were. --call=crash:wall and others: StagedCrashes.cs.
