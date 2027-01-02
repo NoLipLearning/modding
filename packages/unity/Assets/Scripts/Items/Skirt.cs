@@ -125,20 +125,65 @@ namespace PaidLeave.Items
             return g;
         }
 
-        /// Normals, the same on both sides of the seam up the back.
+        /// Normals, the same on both sides of the seam up the back. What `ComputeVertexNormals` gives, worked out in one go round the rings: for a
+        /// net like this one the six triangles round a corner come down to the two halves of a hexagon. (A crew in long coats asks for it all the time.)
         public static void Even(BufferGeometry g)
         {
-            g.ComputeVertexNormals();
-            var n = g.GetAttribute("normal");
-            var l = n.array;
+            var p = g.GetAttribute("position").array;
+            var normal = g.attributes.normal;
+            if (normal == null || normal.array.Length != p.Length) g.SetAttribute("normal", normal = new BufferAttribute(new float[p.Length], 3));
+            var to = normal.array;
             const int w = (ROUND + 1) * 3, seam = ROUND * 3;
-            for (var i = 0; i + w <= l.Length; i += w)
+            Net(p, to, 0, ROUND, ROUND + 1, p.Length / w, true);
+            for (var r = 0; r + w <= p.Length; r += w)
             {
-                a.Set((double)l[i] + l[i + seam], (double)l[i + 1] + l[i + seam + 1], (double)l[i + 2] + l[i + seam + 2]).Normalize();
-                l[i] = l[i + seam] = (float)a.x;
-                l[i + 1] = l[i + seam + 1] = (float)a.y;
-                l[i + 2] = l[i + seam + 2] = (float)a.z;
+                to[r + seam] = to[r];
+                to[r + seam + 1] = to[r + 1];
+                to[r + seam + 2] = to[r + 2];
             }
+            normal.needsUpdate = true;
+        }
+        /// The normals of a net: `rows` of `many` corners, one row every `step` corners from `start` on. `closed`: it goes all the way round.
+        internal static void Net(float[] p, float[] to, int start, int many, int step, int rows, bool closed)
+        {
+            int w = step * 3;
+            for (var row = 0; row < rows; row++)
+            {
+                int r = start * 3 + row * w, end = r + many * 3;
+                bool up = row > 0, down = row + 1 < rows;
+                for (var v = r; v < end; v += 3)
+                {
+                    bool left = closed || v > r, right = closed || v + 3 < end;
+                    int lw = v > r ? v - 3 : end - 3, rt = v + 3 < end ? v + 3 : r;
+                    double x = p[v], y = p[v + 1], z = p[v + 2], nx = 0, ny = 0, nz = 0;
+                    // (Along an open edge the corner itself stands in for the ones that are not there.)
+                    double rx = 0, ry = 0, rz = 0, lx = 0, ly = 0, lz = 0, ux = 0, uy = 0, uz = 0, ax = 0, ay = 0, az = 0, dx = 0, dy = 0, dz = 0, bx = 0, by = 0, bz = 0;
+                    if (right) { rx = p[rt] - x; ry = p[rt + 1] - y; rz = p[rt + 2] - z; }
+                    if (left) { lx = p[lw] - x; ly = p[lw + 1] - y; lz = p[lw + 2] - z; }
+                    if (up)
+                    {
+                        ux = p[v - w] - x; uy = p[v - w + 1] - y; uz = p[v - w + 2] - z;
+                        if (right) { ax = p[rt - w] - x; ay = p[rt - w + 1] - y; az = p[rt - w + 2] - z; }
+                    }
+                    if (down)
+                    {
+                        dx = p[v + w] - x; dy = p[v + w + 1] - y; dz = p[v + w + 2] - z;
+                        if (left) { bx = p[lw + w] - x; by = p[lw + w + 1] - y; bz = p[lw + w + 2] - z; }
+                    }
+                    Cross(ax - dx, ay - dy, az - dz, ux - rx, uy - ry, uz - rz, ref nx, ref ny, ref nz);
+                    Cross(lx - dx, ly - dy, lz - dz, bx - ux, by - uy, bz - uz, ref nx, ref ny, ref nz);
+                    double far = Math.Sqrt(nx * nx + ny * ny + nz * nz), k = far > 0 ? 1 / far : 0;
+                    to[v] = (float)(nx * k);
+                    to[v + 1] = (float)(ny * k);
+                    to[v + 2] = (float)(nz * k);
+                }
+            }
+        }
+        static void Cross(double ax, double ay, double az, double bx, double by, double bz, ref double x, ref double y, ref double z)
+        {
+            x += ay * bz - az * by;
+            y += az * bx - ax * bz;
+            z += ax * by - ay * bx;
         }
 
         /// The leg as it is drawn: how thick with its trousers on, from the bone.
@@ -175,11 +220,31 @@ namespace PaidLeave.Items
             }
         }
 
+        /// A turn, in nine numbers: for so many corners that is quicker than the four of a quaternion.
+        struct Spin
+        {
+            double a, b, c, d, e, f, g, h, i;
+            public Spin(Quaternion q)
+            {
+                double x = q.x, y = q.y, z = q.z, w = q.w;
+                (a, b, c) = (1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w));
+                (d, e, f) = (2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w));
+                (g, h, i) = (2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y));
+            }
+            public void Turn(ref double x, ref double y, ref double z)
+            {
+                double vx = x, vy = y, vz = z;
+                x = a * vx + b * vy + c * vz;
+                y = d * vx + e * vy + f * vz;
+                z = g * vx + h * vy + i * vz;
+            }
+        }
+
         /// One leg as the cloth sees it.
         struct Limb
         {
-            public Vector3 hip, knee;
-            public Quaternion turn, bend;
+            public double hx, hy, hz, kx, ky, kz;
+            public Spin turn, bend;
             /// How far the cloth in front slides down the thigh, and how far the thigh is lifted.
             public double slide, lift;
             public Bone thigh, shin;
@@ -279,7 +344,9 @@ namespace PaidLeave.Items
                 Keep(lay, ref n, knee.quaternion);
                 lay[n++] = hip.position.y;
                 ref var m = ref limbs[l];
-                (m.hip, m.knee, m.turn, m.bend) = (hip.position, knee.position, hip.quaternion, knee.quaternion);
+                (m.hx, m.hy, m.hz) = (hip.position.x, hip.position.y, hip.position.z);
+                (m.kx, m.ky, m.kz) = (knee.position.x, knee.position.y, knee.position.z);
+                (m.turn, m.bend) = (new Spin(hip.quaternion), new Spin(knee.quaternion));
                 a.Copy(knee.position).ApplyQuaternion(hip.quaternion).Add(hip.position);
                 b.Set(0, -People.Rig.ShinLong, 0).ApplyQuaternion(knee.quaternion).ApplyQuaternion(hip.quaternion).Add(a);
                 m.thigh = new Bone(hip.position, a, THIGH);
@@ -303,20 +370,20 @@ namespace PaidLeave.Items
                     if (share == 0) continue;
                     ref var m = ref limbs[k];
                     if (onThigh == 0) { px += x * share; py += y * share; pz += z * share; continue; }
-                    double ax = x - m.hip.x, ay = y - m.hip.y, az = z - m.hip.z;
+                    double ax = x - m.hx, ay = y - m.hy, az = z - m.hz;
                     if (onShin != 0)
                     {
-                        double qx = ax - m.knee.x, qy = ay - m.knee.y, qz = az - m.knee.z;
-                        Turn(m.bend, ref qx, ref qy, ref qz);
-                        ax += (qx + m.knee.x - ax) * onShin;
-                        ay += (qy + m.knee.y - ay) * onShin;
-                        az += (qz + m.knee.z - az) * onShin;
+                        double qx = ax - m.kx, qy = ay - m.ky, qz = az - m.kz;
+                        m.bend.Turn(ref qx, ref qy, ref qz);
+                        ax += (qx + m.kx - ax) * onShin;
+                        ay += (qy + m.ky - ay) * onShin;
+                        az += (qz + m.kz - az) * onShin;
                     }
                     ay -= m.slide * at[c + 6];
-                    Turn(m.turn, ref ax, ref ay, ref az);
-                    px += (x + (ax + m.hip.x - x) * onThigh) * share;
-                    py += (y + (ay + m.hip.y - y) * onThigh) * share;
-                    pz += (z + (az + m.hip.z - z) * onThigh) * share;
+                    m.turn.Turn(ref ax, ref ay, ref az);
+                    px += (x + (ax + m.hx - x) * onThigh) * share;
+                    py += (y + (ay + m.hy - y) * onThigh) * share;
+                    pz += (z + (az + m.hz - z) * onThigh) * share;
                 }
                 for (var k = 0; k < 2; k++)
                 {
@@ -347,16 +414,8 @@ namespace PaidLeave.Items
                 }
             posed.needsUpdate = true;
             Even(g);
-            g.ComputeBoundingSphere();
+            g.boundingSphere = null; // (worked out again by whoever asks: nobody does in most pictures)
         }
 
-        static void Turn(Quaternion q, ref double x, ref double y, ref double z)
-        {
-            double qx = q.x, qy = q.y, qz = q.z, qw = q.w, vx = x, vy = y, vz = z;
-            double tx = 2 * (qy * vz - qz * vy), ty = 2 * (qz * vx - qx * vz), tz = 2 * (qx * vy - qy * vx);
-            x = vx + qw * tx + qy * tz - qz * ty;
-            y = vy + qw * ty + qz * tx - qx * tz;
-            z = vz + qw * tz + qx * ty - qy * tx;
-        }
     }
 }

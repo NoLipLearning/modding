@@ -362,6 +362,7 @@ namespace PaidLeave.People
             slosh.Step(dt0, _way.x, _way.y, _way.z, 1 - 0.8 * Max(0, Min(1, (tall - 0.6) / 0.2)));
             dt0 = jump ? 0 : dt;
             _way.Copy(slosh.off).ApplyQuaternion(_q).MultiplyScalar(2.2 * Rubber);
+            actor.Coarse = Afar && away > 8;
             if (jump)
             {
                 actor.Forget();
