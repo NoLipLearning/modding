@@ -289,8 +289,8 @@ static partial class Program
             Want(faults == 0, $"{faults} faults in all");
             return faults;
         }
-        // CROWDS=1: as `--crowds`.
-        PaidLeave.Sim.Gather.On = Environment.GetEnvironmentVariable("CROWDS") != null;
+        // Big crowds, as in the game. CROWDS=0: as `--small-crowds`.
+        PaidLeave.Sim.Gather.On = Environment.GetEnvironmentVariable("CROWDS") != "0";
         // ALONE=runners: a shot goes off, and everybody runs. Are those on their feet in each other, as they are drawn (arms too)? CALL=..., WHO=1: who and when.
         if (Environment.GetEnvironmentVariable("ALONE") == "runners")
         {
@@ -312,7 +312,7 @@ static partial class Program
                 }
                 return rods;
             }
-            int pairs = 0, trips = 0, overAll = 0, overThem = 0, inWalls = 0, onTheSpot = 0, flashes = 0, crouched = 0, among = 0, rose = 0;
+            int pairs = 0, trips = 0, overAll = 0, overThem = 0, inWalls = 0, onTheSpot = 0, flashes = 0, crouched = 0, among = 0, wades = 0, rose = 0;
             static double In(PaidLeave.Sim.Vec3 c, PaidLeave.Sim.Vec3 half, double x, double y, double z) => Math.Min(half.x - Math.Abs(x - c.x), Math.Min(half.y - Math.Abs(y - c.y), half.z - Math.Abs(z - c.z)));
             static bool Cross(double cx, double cz, double hx, double hz, double ax, double az, double bx, double bz)
             {
@@ -403,6 +403,15 @@ static partial class Program
                         return (inside, what);
                     }
                     static bool By(PaidLeave.Sim.Civilian c, PaidLeave.Sim.Civilian o) => Math.Abs(c.pos.x - o.pos.x) < 2 && Math.Abs(c.pos.z - o.pos.z) < 2;
+                    // Somebody who wades through a heap of them, between two bodies at once.
+                    foreach (var (c, _) in up)
+                    {
+                        if (c.mob?.act != "flee") continue;
+                        var at = down.Where(d => lain[d.c.id] > 6 && By(c, d.c) && d.rods.Any(l => Enumerable.Range(0, 6).Any(g => PaidLeave.Sim.V8.Hypot(l.a.x + (l.b.x - l.a.x) * g / 5 - c.pos.x, l.a.z + (l.b.z - l.a.z) * g / 5 - c.pos.z) < 0.65))).Select(d => d.c.id).ToList();
+                        if (at.Count < 2) continue;
+                        wades++;
+                        if (who) Console.WriteLine($"     {call} {w.t:0.00} {c.id} wades among {string.Join(" ", at)}");
+                    }
                     // Somebody who crouches in the middle of those who lie there.
                     foreach (var (c, rods) in up)
                         if (c.mob?.act == "duck" || c.state is "kneel" or "cower")
@@ -499,6 +508,7 @@ static partial class Program
             Want(flashes == 0, $"nobody's pose flashes for one picture ({flashes} times)");
             Want(onTheSpot < 30, $"nobody runs on the spot ({onTheSpot} times)");
             Want(crouched < 20 && among < 20, $"nobody crouches inside somebody who lies there ({crouched} times), nor between two of them ({among} times)");
+            Want(wades < 10, $"nor runs through a heap of them ({wades} times)");
             Want(rose < 10, $"nobody gets up inside somebody else ({rose} times)");
             return faults;
         }

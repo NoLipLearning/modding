@@ -26,7 +26,7 @@ namespace PaidLeave.Sim
     /// </summary>
     public static class Gather
     {
-        /// <summary>The game's own switch (`--crowds`). Only who starts a call or a shift reads it; from there it goes by the options.</summary>
+        /// <summary>The game's own switch (off with `--small-crowds`). Only who starts a call or a shift reads it; from there it goes by the options.</summary>
         public static bool On;
         /// <summary>What goes into the options as `crowd`. Fixed for the whole call or shift, so both players in co-op and a replay have the same people.</summary>
         public static double? Share;

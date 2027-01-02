@@ -12,7 +12,7 @@ namespace PaidLeave.Core
         /// In the street before the bar, where the officers arrive.
         public static Json Plans(int n) => Json.Parse("[{\"id\":\"film\",\"n\":" + n + ",\"at\":{\"x\":-10.5,\"z\":-42},\"r\":9,\"mood\":\"protest\"}]");
 
-        /// Who would come to look at this call, with or without `--crowds`: so that a film before and one after have their camera in the same spot.
+        /// Who would come to look at this call, with or without `--small-crowds`: so that a film before and one after have their camera in the same spot.
         static System.Collections.Generic.List<MobPlan> Who(World w) =>
             Gather.Plans(w.level, w.incident, w.opts, new XZ { x = w.officer.pos.x, z = w.officer.pos.z }, new XZ { x = w.driver.pos.x, z = w.driver.pos.z }) ?? new System.Collections.Generic.List<MobPlan>();
 

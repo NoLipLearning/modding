@@ -168,7 +168,7 @@ namespace PaidLeave.Sim
             gunDamage = new List<double> { 10, 18 },
         };
 
-        /// <summary>With `--crowds` (Gather.cs): twice as many come and are up at once. As few as ever swing at the same time.</summary>
+        /// <summary>With big crowds (Gather.cs): twice as many come and are up at once. As few as ever swing at the same time.</summary>
         static readonly (double pool, double alive, double bodies, double wave) BIG = (44, 26, 14, 2);
         /// <summary>Between a street as before and a big one, by how much of the crowd the computer can hold.</summary>
         static double More(World world, double usual, double big) => usual + Math.Round((big - usual) * Gather.Of(world));

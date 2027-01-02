@@ -371,6 +371,13 @@ namespace PaidLeave.Sim
                 return Clear(x, z);
             }
             bool Clear(double x, double z) => Least(lying, x, z, out _, out _) > 0.55 && Least(landing, x, z, out _, out _) > 0.55;
+            /// How far from here to one of those lines.
+            public double To(int i, double px, double pz)
+            {
+                var (ax, az, bx, bz) = lying[i];
+                double dx = bx - ax, dz = bz - az, k = Math.Max(0, Math.Min(1, ((px - ax) * dx + (pz - az) * dz) / Math.Max(1e-6, dx * dx + dz * dz)));
+                return Math.Sqrt((px - ax - dx * k) * (px - ax - dx * k) + (pz - az - dz * k) * (pz - az - dz * k));
+            }
             static double Least(List<(double ax, double az, double bx, double bz)> lying, double px, double pz, out double ox, out double oz)
             {
                 var least = 9.0;
@@ -446,6 +453,8 @@ namespace PaidLeave.Sim
                 var own = !m.held && !reeling;
                 if (own) Think(world, c, rng, fallen);
                 var (vx, vz) = own ? Want(world, c) : (0, 0);
+                // Nobody runs into a heap of them: round all of it, before they are in it.
+                if (own && m.act == "flee" && world.t >= m.outBy && Heap(c, vx, vz) && Out(world, c, solids)) (vx, vz) = Want(world, c);
                 // The ones who scare easily run blind into whoever stands there. Everybody sees who lies there, just not always in time.
                 if (own && m.act == "flee") Round(c, m.nerve < 0.45, ref vx, ref vz);
                 var want = Math.Sqrt(vx * vx + vz * vz);
@@ -863,6 +872,23 @@ namespace PaidLeave.Sim
             // No way on: down they go, with their back to the wall.
             m.bend = 0;
             if (m.act == "flee") Act(c, "duck", world.t + 1 + m.nerve * 1.5);
+        }
+
+        /// <summary>Two or more of them lie in the next few steps, and one of them right in the way.</summary>
+        static bool Heap(Civilian c, double vx, double vz)
+        {
+            const double AHEAD = 1.3;
+            var v = Math.Sqrt(vx * vx + vz * vz);
+            // (Two lines each.)
+            if (v < 1 || floor.lying.Count < 4) return false;
+            double x = vx / v, z = vz / v;
+            var blocked = false;
+            for (var far = 0.3; !blocked && far <= AHEAD; far += 0.25) blocked = floor.Lying(c.pos.x + x * far, c.pos.z + z * far, out _, out _) < LIE - 0.1;
+            if (!blocked) return false;
+            var n = 0;
+            for (var i = 0; i + 1 < floor.lying.Count; i += 2)
+                if (Math.Min(floor.To(i, c.pos.x + x * AHEAD, c.pos.z + z * AHEAD), floor.To(i + 1, c.pos.x + x * AHEAD, c.pos.z + z * AHEAD)) < 1.1) n++;
+            return n > 1;
         }
 
         /// <summary>In among the fallen: the way out that is least out of their way, and they run there. False: there is none.</summary>
