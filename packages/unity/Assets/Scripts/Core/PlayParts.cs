@@ -179,8 +179,8 @@ namespace PaidLeave.Core
         /// Bodycam-off sequence: gun lowers, the gloved left hand reaches for the camera. After `Set`, like all below.
         void CamOff(double lower, double reach, double press);
         void NoHands();
-        /// The big hook, `u` seconds after its wind-up started (negative = none).
-        void Punch(double u, string hand);
+        /// A punch, `u` seconds after its wind-up started (negative = none). `blow`: jab, cross or haymaker (Combo.cs), or null for the old hook.
+        void Punch(double u, string hand, string blow = null);
         /// Both hands shove forward, `u` seconds after the shove (negative = none).
         void Shove(double u);
         /// The arm gestures (door, radio, cuffs, point...); empty hides them.

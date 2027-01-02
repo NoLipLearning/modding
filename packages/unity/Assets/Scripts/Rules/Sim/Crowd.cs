@@ -87,11 +87,13 @@ namespace PaidLeave.Sim
         internal const double SEED_MIX = 0xc20d1d;
 
         /// <summary>The pose name the picture should use for a walker right now (undefined: walk or run as normal).</summary>
-        public static string CrowdPose(Walker w)
+        public static string CrowdPose(Walker w, World world = null)
         {
             var r = w.react;
+            // Just out of the handcuffs.
+            if (r != null && r.mode == "return" && r.delay > 0 && w.down != true) return r.delay % 0.5 > 0.25 ? "rubWrists" : "rubWrists2";
             if (r == null || r.delay > 0 || w.down == true) return null;
-            return r.mode == "duck" ? "kneel" : r.mode == "freeze" ? "handsUp" : r.mode == "film" ? "holdPhone" : null;
+            return r.mode == "duck" ? "kneel" : r.mode == "freeze" ? HandsUp.StreetPose(world, $"walker:{Js.Str(world?.walkers.IndexOf(w) ?? 0)}", 0) : r.mode == "film" ? "holdPhone" : null;
         }
 
         /// <summary>Looks at the events since last tick and starts reactions. Cheap on a quiet tick.</summary>
@@ -309,7 +311,8 @@ namespace PaidLeave.Sim
             if (r.delay > 0)
             {
                 r.delay -= Types.DT;
-                return false;
+                // Just out of the handcuffs: they stand and rub their wrists first.
+                return r.mode == "return";
             }
             r.home ??= new XZ { x = w.pos.x, z = w.pos.z };
             r.t -= Types.DT;

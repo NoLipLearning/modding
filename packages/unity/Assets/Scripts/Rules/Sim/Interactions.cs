@@ -98,6 +98,8 @@ namespace PaidLeave.Sim
             var chance = Fists.TakedownBonus(d, TAKEDOWN_CHANCE[d.state] ?? 0);
             var wasRising = d.state == "rising";
             Combat.NoteForce(world, "takedown");
+            // Whoever can be grabbed is wrestled down, and may slip out of it. One with a weapon in his hand is rushed.
+            if (Scuffle.Tackle(world, chance)) return;
             if (world.rng.Next() < chance)
             {
                 DriverActions.DropGun(world);
@@ -206,7 +208,7 @@ namespace PaidLeave.Sim
             if (Js.Truthy(pull)) return pull;
             var found = CrewRules.FindHere(w);
             if (found != null) return $"F  {found.label}";
-            if (CanTakedown(w)) return "F  Take down";
+            if (CanTakedown(w)) return w.driver.state == "flee" && Scuffle.On ? "F  Grab him!" : "F  Take down";
             var hose = HoseHoldRules.HoseHint(w);
             if (Js.Truthy(hose)) return hose;
             var ext = ExtinguisherRules.ExtinguisherHint(w);
@@ -337,7 +339,11 @@ namespace PaidLeave.Sim
             if ((input.interact || o.autoCuff) && CanCuff(world) && !busy)
             {
                 // A suspect fighting on the ground takes longer to get the cuffs on.
-                var cuffS = world.driver.state == "struggling" ? 2.6 : world.driver.handsBehind ? 1.1 : 1.6;
+                // On his knees with his hands up, he brings them behind his back as he is taken by the wrists: an officer bent over him
+                // can't fetch them from beside his head.
+                var knees = world.opts.handsOn == true && world.driver.state == "kneeling";
+                if (knees) world.driver.handsBehind = true;
+                var cuffS = world.driver.state == "struggling" ? 2.6 : knees ? 1.4 : world.driver.handsBehind ? 1.1 : 1.6;
                 o.cuffProg += Types.DT / cuffS;
                 if (Scuffle.Starts(world)) return;
                 if (o.cuffProg > 0.55 && DriverTwists.HasTwist(world, "pullAway"))
