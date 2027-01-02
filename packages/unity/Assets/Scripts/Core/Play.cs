@@ -489,6 +489,7 @@ namespace PaidLeave.Core
             d.gore?.Reset();
             cues?.Reset();
             mateTool.Clear();
+            steering?.Show(null, 0);
             tasers.Reset();
             d.mist?.Clear();
         }

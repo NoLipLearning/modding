@@ -127,6 +127,21 @@ namespace PaidLeave.CarPaint
             l.view.group.Traverse(o => { if (o.userData.ContainsKey("ownShape")) (o as Mesh)?.geometry?.Dispose(); });
         }
 
+        internal Group PatrolAt(double x, double z)
+        {
+            Group nearest = null;
+            double best = 2.25;
+            foreach (var car in live)
+            {
+                if (car.at is not { } p || !(car.key == "suv" || car.key.StartsWith("police:"))) continue;
+                double dx = p.x - x, dz = p.z - z, distance = dx * dx + dz * dz;
+                if (distance >= best) continue;
+                best = distance;
+                nearest = car.view.group;
+            }
+            return nearest;
+        }
+
         static string KindOf(FrameCars c) =>
             c.ambulance == true ? (c.engine == true ? "fireEngine" : c.wreck != null ? "ambulanceWreck" : "ambulance")
             : c.hirail == true ? "railTruck"
