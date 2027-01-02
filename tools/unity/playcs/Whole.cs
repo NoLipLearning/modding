@@ -808,6 +808,7 @@ static partial class Program
             // Whoever is in the street, and whether it is still them after a call: made anew they held up its last picture, a black one.
             List<PaidLeave.People.IPerson> Street() => ((List<PaidLeave.People.IPerson>)app.Views.GetType().GetField("walkers", hidden).GetValue(app.Views)).ToList();
             var (street, patrolled, strangers, closed) = (new List<PaidLeave.People.IPerson>(), true, 0, 0);
+            var (lateOnes, slowest, wrongly) = (0, 0, 0);
             var (dark, longest, next, before, seen) = (0.0, 0.0, 0.0, GC.GetTotalAllocatedBytes(), "");
             for (var i = 0; i < Of("LENGTH", 720) * 60 && app.Desk.Mode == "play"; i++)
             {
@@ -830,7 +831,20 @@ static partial class Program
                 }
                 if (s.call != null && w == s.call && w.scene?.clock == null && app.Views.Everybody) asPlayed[w.seed] = (PaidLeave.Town.TimeOfDay.ShownClock(w.incident.clock), Sky());
                 app.Play.Advance(1 / 30.0);
-                if (app.Play.Shift.call != null && patrolled) (street, patrolled) = (Street(), false);
+                if (app.Play.Shift.call != null && patrolled)
+                {
+                    (street, patrolled) = (Street(), false);
+                    // Whoever was not ready in time puts on their own clothes within a second of pictures.
+                    object Mine(string name) => app.Views.GetType().GetField(name, hidden).GetValue(app.Views);
+                    int Late() => ((System.Collections.ICollection)Mine("later")).Count;
+                    lateOnes += Late();
+                    var turns = 0;
+                    for (; Late() > 0 && turns < 200; turns++) Turn(1 / 1000.0);
+                    slowest = Math.Max(slowest, turns);
+                    var (asked, them) = ((List<PaidLeave.Sculpting.Look>)Mine("civLooks"), (List<PaidLeave.People.IPerson>)Mine("bystanders"));
+                    for (var k = 0; k < Math.Min(asked.Count, them.Count); k++)
+                        if (asked[k] is { } l && (l.top, l.bottom, l.skin, l.hair, l.outfitName, l.woman, l.build, l.hat) != (them[k].Look.top, them[k].Look.bottom, them[k].Look.skin, them[k].Look.hair, them[k].Look.outfitName, them[k].Look.woman, them[k].Look.build, them[k].Look.hat)) wrongly++;
+                }
                 if (i % 15 == 0 || app.Play.Shift.call == null && !patrolled) Turn(1 / 1000.0);
                 if (app.Play.Shift.call == null && !patrolled && app.Desk.Mode == "play")
                 {
@@ -839,6 +853,7 @@ static partial class Program
                 }
             }
             Want(closed > 0 && street.Count > 0 && strangers == 0, $"after {closed} calls the same {street.Count} people are in the street, {strangers} made anew");
+            Want(wrongly == 0 && slowest < 200, $"{lateOnes} people were not ready as a call began; all in their own clothes {slowest} pictures later at most, {wrongly} not");
             var finished = app.Play.Shift.calls.FindAll(c => c.recording != null && asPlayed.ContainsKey(c.recording.seed));
             app.Video.Videos.Exit();
             app.Desk.Mode = "video";

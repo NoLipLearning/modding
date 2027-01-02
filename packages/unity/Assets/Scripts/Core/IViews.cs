@@ -49,6 +49,9 @@ namespace PaidLeave.Core
 
         // ---- Made ahead, so that nothing stalls. Each does one thing and says whether there was one to do. ----
 
+        /// Whoever is not sculpted yet is dressed a picture later: one each time `DressNext` is asked.
+        bool Soon { get; set; }
+        bool DressNext();
         bool PrewarmBody(IReadOnlyList<ILook> looks);
         bool PrewarmShapes(IReadOnlyList<ILook> looks);
         bool PrewarmBig(IReadOnlyList<ILook> looks);

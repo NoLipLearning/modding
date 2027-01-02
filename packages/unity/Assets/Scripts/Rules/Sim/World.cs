@@ -197,7 +197,7 @@ namespace PaidLeave.Sim
             incident = Mobs.Incident(incident, Mobs.Of(opts));
             // The walking grid for this call's level, built now while the call loads rather than the first
             // time someone walks somewhere (which stalled a frame mid-call).
-            Nav.NavGrid(lv);
+            Nav.Ahead(lv);
             var locks = incident.lockedDoors ?? new List<string>();
             var sticks = incident.stickyDoors ?? new List<string>();
             var onFoot = incident.roles.driver.onFoot == true;

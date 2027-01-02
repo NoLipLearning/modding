@@ -109,6 +109,37 @@ namespace PaidLeave.Sim
         {
             var hit = cache.Get(level);
             if (hit != null) return hit;
+            System.Threading.Tasks.Task<NavGrid> under;
+            lock (ahead) under = ahead.Get(level);
+            if (under == null) return Keep(level, Work(level));
+            var done = under.Result;
+            lock (ahead) ahead.Delete(level);
+            return Keep(level, done);
+        }
+
+        static NavGrid Keep(Level level, NavGrid g)
+        {
+            cache.Set(level, g);
+            return g;
+        }
+
+        static readonly WeakMap<Level, System.Threading.Tasks.Task<NavGrid>> ahead = new WeakMap<Level, System.Threading.Tasks.Task<NavGrid>>();
+
+        /// <summary>
+        /// Works the grid out beside the game: in the step that begins a call it held a picture up for a tenth of a second and more. Whoever
+        /// asks for it first waits for the rest, so the rules see the same either way.
+        /// </summary>
+        public static void Ahead(Level level)
+        {
+            if (cache.Get(level) != null) return;
+            lock (ahead) if (ahead.Get(level) != null) return;
+            // (Its walls here: there must only ever be one of each.)
+            SharedInterior.LevelGeometry(level);
+            lock (ahead) ahead.Set(level, System.Threading.Tasks.Task.Run(() => Work(level)));
+        }
+
+        static NavGrid Work(Level level)
+        {
             var b = level.bounds;
             var w = Math.Ceiling((b.maxX - b.minX) / CELL);
             var h = Math.Ceiling((b.maxZ - b.minZ) / CELL);
@@ -146,7 +177,7 @@ namespace PaidLeave.Sim
                 }
             }
             var N = w * h;
-            var g = new NavGrid {
+            return new NavGrid {
                 minX = b.minX,
                 minZ = b.minZ,
                 w = w,
@@ -160,8 +191,6 @@ namespace PaidLeave.Sim
                 stamp = 0,
                 heap = new Heap(),
             };
-            cache.Set(level, g);
-            return g;
         }
 
         /// <summary>Flood-fills the free cells into numbered areas, moving the same way a path can (no corner cutting).</summary>

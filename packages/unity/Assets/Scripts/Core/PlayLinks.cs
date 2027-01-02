@@ -98,6 +98,8 @@ namespace PaidLeave.Core
         public void SetExtras(List<ILook> looks) => views.SetExtras(looks);
         public void SetTeammates(IReadOnlyList<string> names, int me, IReadOnlyList<ILook> looks) => views.SetTeammates(names, me, looks);
         public void SetBig(bool on) => views.SetBig(on);
+        public bool Soon { set => views.Soon = value; }
+        public bool DressNext() => views.DressNext();
         public bool PrewarmBody(IReadOnlyList<ILook> looks) => views.PrewarmBody(looks);
         public bool PrewarmShapes(IReadOnlyList<ILook> looks) => views.PrewarmShapes(looks);
         public bool PrewarmBig(IReadOnlyList<ILook> looks) => views.PrewarmBig(looks);

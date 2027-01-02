@@ -214,6 +214,9 @@ namespace PaidLeave.Sim
             return new List<double> { -1.45, 0, 1.45 }.ConvertAll(z => CarPoint(car, new XZ { x = 0, z = z }));
         }
 
+        /// <summary>How far from the car's middle the last of its circles can be.</summary>
+        static double Reach(Vehicle car) => Math.Max(1.45, car.half?.z ?? 0);
+
         internal const double R = 1;
 
         /// <summary>True when the car, where it is now, would touch a wall, another car or the map edge.</summary>
@@ -240,6 +243,9 @@ namespace PaidLeave.Sim
                 {
                     // Ambient cars ghost through each other at crossings rather than locking up.
                     if (other == car || car.ai != null && other.ai != null) continue;
+                    // Nowhere near: looking for a place for the ambulance asks this thousands of times in one step.
+                    var near = Reach(other) + R * 2 + 0.01;
+                    if (Math.Abs(p.x - other.pos.x) > near || Math.Abs(p.z - other.pos.z) > near) continue;
                     foreach (var q in Circles(other)) if (V8.Hypot(p.x - q.x, p.z - q.z) < R * 2) return true;
                 }
             }

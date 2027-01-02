@@ -373,7 +373,7 @@ namespace PaidLeave.Core
             {
                 one.Clear();
                 one.Add(inp);
-                ShiftRules.StepShift(shift, one);
+                using (Timed.Of("the rules of a shift")) ShiftRules.StepShift(shift, one);
                 Follow();
             }
             else if (world != null && CrewInput != null)
@@ -433,8 +433,10 @@ namespace PaidLeave.Core
             d.said?.NewCall();
             // A new call plays from its first event; a patrol world we haven't drawn yet (a resync) from now.
             seen = seenIn.Get(w) is int was ? was : w == shift.patrol ? w.events.Count : SameScene.EventsPast(new SimWorld(w), net != null);
-            d.views.SetLevel(w.level);
-            Dress(w);
+            using (Timed.Of("a call begins: the place")) d.views.SetLevel(w.level);
+            d.views.Soon = true;
+            try { using (Timed.Of("a call begins: its people")) Dress(w); }
+            finally { d.views.Soon = false; }
             // Anything built ahead that this call did not use goes.
             d.views.DropPrewarmed();
             warmQueue.Clear();
@@ -465,8 +467,9 @@ namespace PaidLeave.Core
         /// to do (arriving used to freeze the game for a moment).
         void PrewarmCall()
         {
-            if (shift == null || shift.call != null) return;
-            var c = shift.calls.Find(x => x.state == "enRoute");
+            if (shift == null || d.views.DressNext() || shift.call != null) return;
+            // From the first ring on: a call round the corner leaves little time once it is taken.
+            var c = shift.calls.Find(x => x.state == "enRoute") ?? shift.calls.Find(x => x.state == "offered");
             // Free diverted calls before their spares fill the next call's slots.
             if (c != warming)
             {
@@ -495,9 +498,8 @@ namespace PaidLeave.Core
                         // Where people can walk there is worked out beside the game: it held a picture up for 0.17 s. Should the unit get there first, the rules
                         // work it out themselves, to the same result.
                         var there = SharedLevel.SiteLevel(shift.level, SharedStageSite.DressSite(shift.level, site, inc));
-                        // (Its walls here: there must only ever be one of each.)
-                        SharedInterior.LevelGeometry(there);
-                        System.Threading.Tasks.Task.Run(() => Nav.NavGrid(there));
+                        Nav.Ahead(there);
+                        System.Threading.Tasks.Task.Run(() => Town.Ceilings.SolidsOf(there));
                     }
                 }
             }

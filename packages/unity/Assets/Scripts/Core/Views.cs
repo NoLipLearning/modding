@@ -468,7 +468,75 @@ namespace PaidLeave.Core
             DressOwn();
         }
 
-        public void SetDriverLook(ILook look) => driver.SetLook(Dressed(look));
+        public void SetDriverLook(ILook look)
+        {
+            if (!Soon) DressAll();
+            var l = Dressed(look);
+            later.RemoveAll(x => x.h == driver);
+            if (Soon && !BodyShapes.HasBody(l)) later.Insert(0, (driver, l));
+            else driver.SetLook(l);
+        }
+
+        // ---- Dressed a picture later ----
+
+        /// A call begins whose people could not be sculpted on the way there (no drive, or a car pulled over): they stand there as somebody from the
+        /// street and change one a picture (`DressNext`). All of them at once held that picture up for a quarter of a second.
+        public bool Soon
+        {
+            get => soon;
+            set
+            {
+                soon = value;
+                standMan = standWoman = null;
+                // The helper begins at the other end.
+                if (!value && later.Count > 0) people.SculptAhead(Enumerable.Reverse(later).Select(x => x.look).ToList());
+            }
+        }
+        bool soon;
+        readonly List<(IPerson h, Look look)> later = new List<(IPerson, Look)>();
+
+        /// A few thousandths of a second of it a picture, at least one part or one person. False when nobody is left.
+        public bool DressNext()
+        {
+            if (later.Count == 0) return false;
+            var since = System.Diagnostics.Stopwatch.StartNew();
+            do
+            {
+                // (The helper may have made somebody else's meanwhile.)
+                var at = later.FindIndex(x => BodyShapes.HasBody(x.look));
+                if (at < 0) BodyShapes.PrebuildBody(later[0].look);
+                else
+                {
+                    var (h, look) = later[at];
+                    later.RemoveAt(at);
+                    h.SetLook(look);
+                }
+            } while (later.Count > 0 && since.Elapsed.TotalMilliseconds < DressTime);
+            return true;
+        }
+        const double DressTime = 5;
+        void DressAll()
+        {
+            foreach (var (h, look) in later) h.SetLook(look);
+            later.Clear();
+        }
+
+        /// Somebody from the street of the same sex, whose body is there already if there is one; the same one for this whole call. (Nobody's is when the
+        /// quality has changed since.)
+        Look StandIn(Look look)
+        {
+            ref var mine = ref (look.woman ? ref standWoman : ref standMan);
+            if (mine != null) return mine;
+            foreach (var h in walkers.Concat(motorists))
+            {
+                if (h.Look.big || h.Look.woman != look.woman) continue;
+                mine ??= h.Look;
+                if (!BodyShapes.HasBody(h.Look)) continue;
+                return mine = h.Look;
+            }
+            return mine ??= look;
+        }
+        Look standMan, standWoman;
 
         public void SetSpeechScene(string id, double seed = 0)
         {
@@ -480,8 +548,9 @@ namespace PaidLeave.Core
         }
 
         static void EmptyHands(IPerson h) => h.Bones.gun.visible = h.Bones.knife.visible = h.Bones.phone.visible = false;
-        static void Drop(List<IPerson> list)
+        void Drop(List<IPerson> list)
         {
+            later.RemoveAll(x => list.Contains(x.h));
             foreach (var h in list) h?.Dispose();
             list.Clear();
         }
@@ -489,7 +558,13 @@ namespace PaidLeave.Core
         /// Somebody who looks like this: built ahead if there is one, else built now.
         IPerson Take(Look look)
         {
-            if (!spare.TryGetValue(Key(look), out var list) || list.Count == 0) return people.Make(look, scene);
+            if (!spare.TryGetValue(Key(look), out var list) || list.Count == 0)
+            {
+                if (!Soon || BodyShapes.HasBody(look)) return people.Make(look, scene);
+                var late = people.Make(StandIn(look), scene);
+                later.Add((late, look));
+                return late;
+            }
             var h = list[list.Count - 1];
             list.RemoveAt(list.Count - 1);
             h.Bones.root.visible = true;
@@ -505,6 +580,7 @@ namespace PaidLeave.Core
 
         public void SetCivilians(IReadOnlyList<CivilianDef> defs, IReadOnlyList<ILook> looks = null)
         {
+            if (!Soon) DressAll();
             defs ??= Array.Empty<CivilianDef>();
             var dressed = AllDressed(looks);
             if (defs == civDefs && Alike(dressed, civLooks)) return;
@@ -520,6 +596,7 @@ namespace PaidLeave.Core
 
         public void SetExtras(IReadOnlyList<ILook> looks)
         {
+            if (!Soon) DressAll();
             var dressed = AllDressed(looks);
             var key = string.Join("|", dressed.ConvertAll(Key)) + "#" + dressed.Count;
             if (key == extraKey || extraKey == "" && dressed.Count == 0) return;
