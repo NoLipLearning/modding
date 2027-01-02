@@ -42,6 +42,26 @@ static partial class Sweep
         }
         k.Want(heard.Count > 20 && !heard.Any(night.IsMatch), $"nor do the questions of every call say it ({heard.Count} lines{string.Concat(heard.Where(h => night.IsMatch(h)).Distinct().Select(h => ", " + h))})");
 
+        // Live at 14:05, and 14:15 in the video and on its title card.
+        foreach (var time in new[] { "day", "dusk", "night" })
+        {
+            var s = Sim.ShiftRules.CreateShift(k.App.Files.Book.LevelOf("neighborhood"), new Sim.ShiftOpts { seed = 12, time = time, driverMode = "random", twists = "random", length = 600, names = new List<string> { "Unit 12" }, incidents = k.App.Files.ShiftCalls.FindAll(c => c.id == "traffic-stop") });
+            void Go(int ticks) { for (var i = 0; i < ticks; i++) Sim.ShiftRules.StepShift(s, new List<Sim.PlayerInput> { Sim.WorldRules.EmptyInput(Sim.ShiftRules.ShiftWorld(s)) }); }
+            s.nextCallAt = 1e9;
+            Go(30 * 75);
+            s.patrol.cars.Find(c => c.ai?.mode == "drive").ai.mode = "stopped";
+            Go(30 * 20);
+            var w = s.call;
+            k.Want(w != null && w.t > 10, $"a stop runs in a shift by {time}");
+            if (w == null) continue;
+            var rec = Sim.Recorder.ToRecording(w);
+            double Seconds(string c) { var p = c.Split(':').Select(x => double.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); return p[0] * 3600 + p[1] * 60 + p[2]; }
+            var live = Seconds(PaidLeave.Core.PlayFacts.Stamp(w, s));
+            var card = Sim.SharedTimeOfDay.CaptionAt(w.incident.briefing.caption, rec.clock, w.incident.clock);
+            if (time == "night") k.Want(rec.clock == w.incident.clock && card == w.incident.briefing.caption, $"by night the video keeps the hour the narrator reads out ({rec.clock})");
+            else k.Want(Math.Abs(Seconds(rec.clock) - live) <= 1 && card.EndsWith(rec.clock.Substring(0, 5)), $"by {time} the video's clock is the one the player saw ({rec.clock}, live {TimeSpan.FromSeconds(live):hh\\:mm\\:ss}; card \"{card}\")");
+        }
+
         // Dispatch read the plate out twice, because the driver had talked over half of it.
         (int plays, int cuts, int told) Radio(double over, Func<bool> gone = null)
         {
