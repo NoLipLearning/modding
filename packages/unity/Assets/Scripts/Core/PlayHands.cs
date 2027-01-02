@@ -62,7 +62,9 @@ namespace PaidLeave.Core
             var hauling = own.alive && own.seated != true ? d.holds?.Haul(oi, cam) : null;
             if (w.officer.cuffProg > 0)
             {
-                next = d.holds?.Hands(oi, cam) ?? PlayGestures.CuffLook(w.officer.cuffProg, w.t);
+                // Cuffs that are about to come off somebody are still on them, not in his own hands.
+                var off = w.walkers.Exists(x => x.stop?.phase == "cuffed" && x.stop.by == oi && SharedMath.Dist2d(x.pos, w.officer.pos) < 2.4);
+                next = d.holds?.Hands(oi, cam) ?? (off ? NoHands : PlayGestures.CuffLook(w.officer.cuffProg, w.t));
                 doing = "cuff";
             }
             else if (hauling != null)

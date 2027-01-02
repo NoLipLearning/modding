@@ -50,6 +50,8 @@ namespace PaidLeave.People
             public double side;
             public int oi;
             public int? yank;
+            /// Whose yank it was: a suspect's number.
+            public int si;
         }
         /// Something loud: where, how loud (1: a shot), how far off it still makes people jump (m), who made it and who it hit.
         struct Bang
@@ -151,6 +153,7 @@ namespace PaidLeave.People
                 // Torn off the officer's gun he is pushed back like by a shove; and every yank goes through the two of them.
                 if (e.type == "grab" && e.phase == "win") told.Add(new Told { t = e.t });
                 if (e.type == "grab" && e.phase == "yank") told.Add(new Told { t = e.t, yank = (int)(e.oi ?? 0) });
+                if (e.type == "scuffle" && e.phase == "yank") told.Add(new Told { t = e.t, yank = (int)(e.oi ?? 0), si = (int)(e.si ?? 0) });
                 if (e.type == "punch" && e.phase == "land" && Js.Truthy(e.hit) && e.by as string == "officer" && Js.Truthy(e.target))
                     told.Add(new Told { t = e.t, who = e.target == "driver" ? "suspect:" + Js.Str(e.si ?? 0) : e.target, side = e.hand == "L" ? -0.1 : 0.1, oi = (int)(e.oi ?? 0) });
             }
@@ -256,10 +259,10 @@ namespace PaidLeave.People
                 if (e.t <= at + SAME || e.t > t + SAME) continue;
                 if (e.yank is { } yank)
                 {
-                    var his = name == "suspect:0";
+                    var his = name == "suspect:" + Js.Str((double)e.si);
                     var o = yank != 0 ? Other(frame, yank) : frame.officer;
-                    var d = frame.driver.pos;
-                    if (o == null || (!his && name != "officer:" + Js.Str((double)yank))) continue;
+                    var d = (e.si == 0 ? frame.driver : frame.extras != null && e.si <= frame.extras.Count ? frame.extras[e.si - 1] : null)?.pos;
+                    if (o == null || d == null || (!his && name != "officer:" + Js.Str((double)yank))) continue;
                     var l = Js.Or(V8.Hypot(d.x - o.pos.x, d.z - o.pos.z), 1);
                     blows.Add(new Blow { t = e.t, k = his ? 0.4 : 0.3, dx = (d.x - o.pos.x) / l, dz = (d.z - o.pos.z) / l, up = 1, side = 0 });
                     continue;

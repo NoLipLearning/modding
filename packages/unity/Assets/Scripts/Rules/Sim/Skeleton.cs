@@ -331,6 +331,83 @@ namespace PaidLeave.Sim
                     ["elR"] = -1.6,
                 }
             ),
+            // An officer has hold of him by the arms and wants him on the ground: wide on his feet, low, and shoving back.
+            ["grappled"] = Pose(
+                new Table<double?> {
+                    ["hipsY"] = 0.88,
+                    ["spineX"] = 0.42,
+                    ["headX"] = -0.2,
+                    ["shLx"] = -1.05,
+                    ["shLz"] = 0.35,
+                    ["elL"] = -0.75,
+                    ["shRx"] = -1.05,
+                    ["shRz"] = -0.35,
+                    ["elR"] = -0.75,
+                    ["hipLx"] = -0.6,
+                    ["kneeL"] = 0.75,
+                    ["hipRx"] = 0.25,
+                    ["kneeR"] = 0.55,
+                }
+            ),
+            // The same from behind: he leans away from it, elbows out.
+            ["grabbedBehind"] = Pose(
+                new Table<double?> {
+                    ["hipsY"] = 0.9,
+                    ["spineX"] = 0.5,
+                    ["headX"] = -0.3,
+                    ["shLx"] = -0.2,
+                    ["shLz"] = 0.75,
+                    ["elL"] = -1.3,
+                    ["shRx"] = -0.2,
+                    ["shRz"] = -0.75,
+                    ["elR"] = -1.3,
+                    ["hipLx"] = -0.65,
+                    ["kneeL"] = 0.7,
+                    ["hipRx"] = 0.35,
+                    ["kneeR"] = 0.4,
+                }
+            ),
+            // Out from under an arm: bent double, arms in.
+            ["duckOut"] = Pose(
+                new Table<double?> {
+                    ["hipsY"] = 0.72,
+                    ["spineX"] = 1.05,
+                    ["headX"] = -0.35,
+                    ["shLx"] = -0.5,
+                    ["shLz"] = -0.2,
+                    ["elL"] = -1.7,
+                    ["shRx"] = -0.5,
+                    ["shRz"] = 0.2,
+                    ["elR"] = -1.7,
+                    ["hipLx"] = -1,
+                    ["kneeL"] = 1.25,
+                    ["hipRx"] = -0.6,
+                    ["kneeR"] = 1.15,
+                }
+            ),
+            // Just out of the handcuffs: one hand round the other wrist, in front of the belly, and a little further along it.
+            ["rubWrists"] = Pose(
+                new Table<double?> {
+                    ["headX"] = 0.3,
+                    ["shLx"] = -0.62,
+                    ["shLz"] = -0.5,
+                    ["elL"] = -1,
+                    ["shRx"] = -0.5,
+                    ["shRz"] = 0.62,
+                    ["elR"] = -1.05,
+                }
+            ),
+            ["rubWrists2"] = Pose(
+                new Table<double?> {
+                    ["headX"] = 0.34,
+                    ["shLx"] = -0.5,
+                    ["shLz"] = -0.62,
+                    ["elL"] = -1.05,
+                    ["shRx"] = -0.66,
+                    ["shRz"] = 0.46,
+                    ["elR"] = -0.95,
+                }
+            ),
             ["reach"] = Pose(
                 new Table<double?> {
                     ["spineX"] = 0.85,

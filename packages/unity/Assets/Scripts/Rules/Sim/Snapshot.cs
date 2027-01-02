@@ -97,6 +97,7 @@ namespace PaidLeave.Sim
                 knocked = rest.knocked,
                 scuffle = rest.scuffle,
                 scuffled = rest.scuffled,
+                grabbed = rest.grabbed,
             };
         }
     }

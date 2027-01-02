@@ -122,6 +122,7 @@ static partial class Program
         if (args.Length > 0 && args[0] == "cuffs") return Cuffs(book, content, args.Length > 1 ? args[1] : null);
         if (args.Length > 0 && args[0] == "chaos") return Chaos(book, content, args.Length > 1 ? args[1] : null);
         if (args.Length > 0 && args[0] == "scuffles") return Scuffles(book, content);
+        if (args.Length > 0 && args[0] == "takedowns") return Takedowns(book, content, args.Length > 1 ? args[1] : null);
         if (args.Length > 0 && args[0] == "wrists") return Wrists.Run();
         if (args.Length > 0 && args[0] == "patients") return CuffedPatients(args.Length > 1 ? args[1] : null);
         if (args.Length > 0 && args[0] == "crash") return Crash(content, args.Skip(1).ToArray());

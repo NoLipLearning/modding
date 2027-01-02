@@ -299,7 +299,9 @@ namespace PaidLeave.Sim
             if (!DECAY_EXEMPT.Contains(d.state) && world.t - d.lastCmd > 8)
                 d.compliance = Math.Max(5, d.compliance - 1 * Types.DT);
 
-            switch (d.state)
+            var grip = Scuffle.Held(world);
+            if (grip != null) (target, yawT, yawRate, poseRate) = (grip.Value.pose, grip.Value.yaw, 12, grip.Value.rate);
+            else switch (d.state)
             {
                 case "in_car":
                     target = Js.Truthy(d.slump) ? SkeletonRules.POSES["slump"] : SkeletonRules.POSES["sit"];

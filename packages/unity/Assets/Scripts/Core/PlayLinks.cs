@@ -215,6 +215,7 @@ namespace PaidLeave.Core
             new PaidLeave.People.Cuffing(world).Install();
             new PaidLeave.People.Pull(world).Install();
             if (haul) new PaidLeave.People.Hauling(world).Install();
+            if (haul) new PaidLeave.People.Clinch(world).Install();
         }
 
         static List<HandPose> Poses(IReadOnlyList<PaidLeave.People.HandPose> all)
