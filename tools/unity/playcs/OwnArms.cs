@@ -40,6 +40,19 @@ sealed class OwnArms
         var phase = body == null ? w.rising?[id] != null ? "on hands and knees" : null : body.upAt is double up && w.t >= up ? "pushing up" : "limp";
         if (phase == null) return;
         var (deep, what) = Of(p);
+        // Well on his way up with a hand still on his own back: the arm went the wrong way round.
+        if (phase == "pushing up")
+            for (var s0 = 0; s0 < 2; s0++)
+            {
+                p.Bones.spine.WorldToLocal(b.Set(0, -0.1 * PaidLeave.People.Rig.HandSize, 0).ApplyMatrix4(p.Bones.arms[s0].hand.matrixWorld));
+                a.SetFromMatrixPosition(p.Bones.arms[s0].sh.matrixWorld);
+                p.Bones.spine.WorldToLocal(a);
+                if (b.z > a.z - 0.1 || Math.Abs(b.x) > Math.Abs(a.x) + 0.05) continue;
+                behind++;
+                if (w.t < w.bodies[id].upAt + 0.9) continue;
+                late[id] = late.GetValueOrDefault(id) + 1;
+                if (Environment.GetEnvironmentVariable("ARMS") is { } two && (two == "all" || two == id)) Console.WriteLine($"    BACK {w.t:0.00} {id} {(s0 == 0 ? "left" : "right")} {b.x:0.00} {b.y:0.00} {b.z:0.00}, by the rules{string.Concat(new[] { 3, 4, 5, 6, 7, 8, 1, 2 }.Select(q => $" {body.rd.pos[q * 3]:0.00},{body.rd.pos[q * 3 + 1]:0.00},{body.rd.pos[q * 3 + 2]:0.00}"))} to{string.Concat(new[] { 3, 4, 5, 6, 7, 8 }.Select(q => $" {body.rd.drive?.target[q * 3]:0.00},{body.rd.drive?.target[q * 3 + 1]:0.00},{body.rd.drive?.target[q * 3 + 2]:0.00}"))}");
+            }
         var key = phase + id;
         seen.TryGetValue(phase, out var s);
         runs[key] = deep > MOST ? runs.GetValueOrDefault(key) + 1 : 0;
@@ -47,5 +60,10 @@ sealed class OwnArms
         seen[phase] = (s.ticks + 1, s.over + (deep > MOST ? 1 : 0), Math.Max(s.deep, deep), deep > s.deep ? $"{id} at {w.t:0.0}, {what}" : s.who, 0, Math.Max(s.longest, runs[key]));
     }
 
-    public string Said() => string.Join("; ", seen.OrderBy(x => x.Key).Select(x => $"{x.Key} {x.Value.over} of {x.Value.ticks} pictures, {x.Value.longest} in a row, worst {x.Value.deep * 100:0} ({x.Value.who})"));
+    int behind;
+    readonly Dictionary<string, int> late = new();
+    /// In how many pictures somebody had a hand on his own back when he was nearly up.
+    public int Late => late.Values.Sum();
+
+    public string Said() => $"a hand on his own back while pushing up {behind} pictures, when nearly up {string.Join(" ", late.Select(x => $"{x.Key} {x.Value}"))}; " + string.Join("; ", seen.OrderBy(x => x.Key).Select(x => $"{x.Key} {x.Value.over} of {x.Value.ticks} pictures, {x.Value.longest} in a row, worst {x.Value.deep * 100:0} ({x.Value.who})"));
 }

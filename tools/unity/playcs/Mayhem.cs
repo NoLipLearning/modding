@@ -179,6 +179,8 @@ static partial class Program
             }
             if (hit != null && w.t > hit.t + 5 && apart.Count > 0) { wrong = true; Console.WriteLine("    drawn elsewhere than the rules have them: " + string.Join(", ", apart)); }
             if (on && sunk.Bad(name.Contains(':'))) wrong = true;
+            // Nearly on hands and knees, and a hand still on his own back: a slow swing round may show for a moment (without `ArmsRound` it is 200 to 440).
+            if (Mayhem.Apart && arms.Late > 45) { wrong = true; Console.WriteLine($"    people who are nearly up have a hand on their own back in {arms.Late} pictures"); }
             Console.WriteLine("    how deep: " + sunk.Said());
             Console.WriteLine("    the rules' own bodies: " + rules.Said());
             Console.WriteLine("    own arms: " + arms.Said());
