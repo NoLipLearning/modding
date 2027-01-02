@@ -57,7 +57,7 @@ namespace PaidLeave.People
             var dt = t - last;
             last = t;
             var cut = dt < 0 || dt > 0.5;
-            b.spine.UpdateWorldMatrix(true, true);
+            b.PlaceJoints(Joint.Spine);
             for (var i = 0; i < 2; i++)
             {
                 var (to, bend) = Aim(b, i, o);

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using PaidLeave.Core;
 using PaidLeave.Three;
@@ -62,6 +63,7 @@ sealed class Counted : ISceneHost
         if (eye.parent == null) eye.UpdateMatrixWorld();
         load = new();
         list.Collect(eye);
+        if (told != null) Sum(scene);
         Read(list.numbers);
         foreach (var (many, all) in pieces.Values) (load.stands, load.standCorners) = (load.stands + many, load.standCorners + all);
     }
@@ -125,6 +127,39 @@ sealed class Counted : ISceneHost
         packed.Rest();
         var (a, b) = (awake.Read(), packed.Read());
         return !a.AsSpan().SequenceEqual(b) ? "painted on again it is not the same" : a.All(x => x == 0) ? "nothing was painted" : null;
+    }
+
+    /// HASH=file: one number for how everybody stands in each picture, with all that hangs on them, so that two versions of the same game can be
+    /// compared (`cmp`). Not what Unity is told: bodies are made beside the game, and when one is ready differs from run to run.
+    readonly StreamWriter told = Environment.GetEnvironmentVariable("HASH") is { Length: > 0 } file ? Steady(file) : null;
+    /// Who is posed anew in which picture goes by real time as well, so that stands still here.
+    static StreamWriter Steady(string file)
+    {
+        PaidLeave.Core.Glances.Clock = () => 0;
+        return new StreamWriter(file) { AutoFlush = true };
+    }
+    /// HASHAT=334: everything in that picture, to see what the difference is.
+    readonly int at = int.TryParse(Environment.GetEnvironmentVariable("HASHAT"), out var n) ? n : -1;
+    int summed;
+    void Sum(Scene scene)
+    {
+        ulong Of(ulong sum, double n) => (sum ^ (uint)BitConverter.SingleToInt32Bits((float)n)) * 1099511628211UL;
+        var (all, people) = (0UL, 0);
+        summed++;
+        foreach (var who in scene.children)
+        {
+            if (!who.visible || !who.userData.ContainsKey("person")) continue;
+            people++;
+            who.Traverse(o =>
+            {
+                if (o is Mesh) return;
+                var sum = 14695981039346656037UL;
+                foreach (var n in new[] { o.position.x, o.position.y, o.position.z, o.quaternion.x, o.quaternion.y, o.quaternion.z, o.quaternion.w, o.scale.x, o.scale.y, o.scale.z }) sum = Of(sum, n);
+                all += sum;
+                if (at == summed) Console.WriteLine($"THING {people} '{o.parent?.name}' > '{o.name}' {o.position.x:R} {o.position.y:R} {o.position.z:R}, {o.quaternion.x:R} {o.quaternion.y:R} {o.quaternion.z:R} {o.quaternion.w:R}, {o.scale.x:R} {o.scale.y:R} {o.scale.z:R}");
+            });
+        }
+        told.WriteLine($"{people} {all:x}");
     }
 
     /// Goes through the list as Stage.cs does.

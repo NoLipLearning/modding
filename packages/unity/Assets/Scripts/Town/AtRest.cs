@@ -15,7 +15,9 @@ namespace PaidLeave.Town
     {
         public static int Settle(LevelView view)
         {
-            var moves = new HashSet<Object3D>(view.Moving());
+            // With everything they hang in: the bank's vault is a call's own piece, deep in the bank.
+            var moves = new HashSet<Object3D>();
+            foreach (var m in view.Moving()) for (var o = m; o != null; o = o.parent) moves.Add(o);
             var all = new List<(Object3D thing, int from, int to)>();
             view.Update(0);
             view.ShiftAt(0);
@@ -70,7 +72,7 @@ namespace PaidLeave.Town
         }
 
         static double Seen(Material p) => p != null && p.visible && p.opacity > 0.001 ? 1 : 0;
-        internal static void Look(Object3D o, List<double> to)
+        public static void Look(Object3D o, List<double> to)
         {
             to.Add(o.visible ? 1 : 0);
             to.Add(o.children.Count);
@@ -82,6 +84,8 @@ namespace PaidLeave.Town
                 to.Add(m.geometry.id);
                 to.Add(m.geometry.attributes.position?.version ?? -1);
                 if (m.materials == null) to.Add(Seen(m.material)); else foreach (var p in m.materials) to.Add(Seen(p));
+                // Many of the same: the ducks on the pond swim by where each copy is, not by where the thing is.
+                if (o is InstancedMesh many) { to.Add(many.count); to.Add(many.instanceMatrix.version); to.Add(many.instanceColor?.version ?? 0); }
             }
             foreach (var c in o.children) Look(c, to);
         }
