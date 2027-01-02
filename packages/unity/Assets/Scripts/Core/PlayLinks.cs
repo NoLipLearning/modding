@@ -83,6 +83,7 @@ namespace PaidLeave.Core
         }
 
         public Scene Scene => views.scene;
+        internal Group PatrolAt(double x, double z) => (views as Views)?.PatrolAt(x, z);
         public PerspectiveCamera Camera => views.camera;
         public IPlayPerson Driver => PersonLink.Of(views.driver);
         public IPlayPerson Officer => PersonLink.Of(views.officer);

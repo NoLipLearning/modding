@@ -51,14 +51,31 @@ namespace PaidLeave.Models
             k.Box("dash", 0.42, 0.07, 0.16, 0.4, 1.09, 0.66);
             Flat(k, "gauge", 0.34, 0.06, 0.4, 1.02, 0.575);
             Flat(k, "screen", 0.18, 0.07, 0, 1.0, 0.575);
-            foreach (var x in new[] { -0.55, 0.62 }) k.Box("chrome", 0.1, 0.04, 0.02, x, 1.02, 0.575);
+            // Keep the dial faces and display in their recesses, pointing toward -Z.
+            foreach (var side in Sides)
+            {
+                k.Box("trim", .016, .09, .042, .4 + side * .18, 1.02, .564);
+                k.Box("trim", .014, .1, .044, side * .10, 1, .563);
+                k.Cyl("chrome", .016, .026, 10, side * .10, .924, .535, Math.PI / 2, 0, 0);
+            }
+            k.Box("trim", .375, .014, .046, .4, .977, .562);
+            k.Box("dash", .24, .21, .29, 0, .858, .69);
+            k.Box("trim", .22, .095, .025, 0, .90, .535);
+            for (int i = -2; i <= 2; i++)
+                k.Box(i == 0 ? "buckle" : "chrome", .023, .016, .013, i * .032, .878, .519);
+            foreach (var x in new[] { -.68, -.25, .704 })
+            {
+                k.Box("trim", .137, .068, .03, x, 1.01, .569);
+                for (int i = -1; i <= 1; i++)
+                    k.Box("chrome", .112, .005, .015, x, 1.01 + i * .016, .548);
+            }
             // Console between the seats, with the shifter.
             k.Box("trim", 0.2, 0.55, 0.75, 0, 0.7, 0.05);
             k.Cyl("chrome", 0.012, 0.12, 6, 0, 1.03, 0.25, 0, 0, 0);
             k.Put("trim", Solid.Sphere(0.03, 8, 6), Place.Moved(0, 1.1, 0.25));
             // Steering wheel on its column, tilted toward the driver.
-            var column = Place.X(0.42, 0.42, 0.89, 0.16);
-            k.Put("trim", Solid.Torus(0.17, 0.018, 6, 18), column);
+            var column = Place.X(SteeringGrip.Tilt, SteeringGrip.X, SteeringGrip.Y, SteeringGrip.Z);
+            k.Put("trim", Solid.Torus(SteeringGrip.Radius, 0.018, 10, 32), column);
             k.Put("trim", Solid.Cylinder(0.045, 0.045, 0.05, 10), column * Place.X(Math.PI / 2));
             k.Put("trim", Solid.Box(0.32, 0.025, 0.015), column);
             k.Put("trim", Solid.Cylinder(0.03, 0.03, 0.44, 8), column * Place.X(Math.PI / 2, 0, 0, 0.23));

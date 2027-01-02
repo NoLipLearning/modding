@@ -92,6 +92,9 @@ The live first flight uses navigation and bounded footsteps instead of assigning
 ## Coordinated bank robbery
 
 In bank-heist only, two active armed robbers share visible contacts. The lead holds cover and prioritizes the front when officers split up. The second prioritizes the rear and can approach a reported entrance when blocked. Coordination ends when either stops fighting. No changes to the bag carrier, negotiation, damage or weapon timing. Needs Unity check.
+## Driving the patrol car (#715)
+
+Seated bodycams hide held tools while keeping the selection. In the live driver view, gloved hands follow the rim on the cruiser and SUV. Raised instrument bezels, vents and radio controls give the dash depth. Needs Unity check.
 
 ## Bug reports and their films
 
