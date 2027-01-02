@@ -314,7 +314,8 @@ static partial class Program
                 }
                 return rods;
             }
-            int pairs = 0, trips = 0, overAll = 0, overThem = 0, inWalls = 0, onTheSpot = 0, flashes = 0, crouched = 0, among = 0, wades = 0, rose = 0;
+            var jogs = new Dictionary<string, int>();
+            int held = 0, pairs = 0, trips = 0, overAll = 0, overThem = 0, inWalls = 0, onTheSpot = 0, flashes = 0, crouched = 0, among = 0, wades = 0, rose = 0;
             static double In(PaidLeave.Sim.Vec3 c, PaidLeave.Sim.Vec3 half, double x, double y, double z) => Math.Min(half.x - Math.Abs(x - c.x), Math.Min(half.y - Math.Abs(y - c.y), half.z - Math.Abs(z - c.z)));
             static bool Cross(double cx, double cz, double hx, double hz, double ax, double az, double bx, double bz)
             {
@@ -333,9 +334,11 @@ static partial class Program
                 int over = 0, longest = 0; double most = 0; var mostBy = "";
                 app.Alone(call, 12);
                 Turn(5.5);
-                for (var k = 0; k < 7 * 30; k++)
+                var (posed, there, pics) = (PaidLeave.Core.Glances.All, app.Play.World.civilians.Count(c => c.mob != null), 0);
+                for (var k = 0; k < double.Parse(Environment.GetEnvironmentVariable("SECONDS_LONG") ?? "12") * 30; k++)
                 {
                     Turn(1 / rate);
+                    pics++;
                     app.Views.scene.UpdateMatrixWorld(true);
                     var w = app.Play.World;
                     // Up for one picture and down again: somebody's pose flashes.
@@ -379,13 +382,16 @@ static partial class Program
                         if (c.mob == null) continue;
                         if (Environment.GetEnvironmentVariable("WHO") is { } one && (one == "all" || one == c.id)) Console.WriteLine($"     . {w.t:0.00} {c.id} {c.state} {c.mob.act} {c.pos.x:0.00} {c.pos.z:0.00} yaw {c.yaw:0.0} bend {c.mob.bend:0.0} stuck {c.mob.stuck:0.00} stride {c.stride?.amt:0.00} lying {lain[c.id]} rising {(w.rising?[c.id] is { } up0 ? $"{up0.x:0.00} {up0.z:0.00}" : "")} body {w.bodies?[c.id]?.rd != null} up {w.bodies?[c.id]?.upAt:0.00}{(w.bodies?[c.id]?.rd is { } r0 ? $" head {r0.pos[(int)PaidLeave.Sim.RagdollBody.P.head * 3]:0.00} {r0.pos[(int)PaidLeave.Sim.RagdollBody.P.head * 3 + 2]:0.00} hips {r0.pos[(int)PaidLeave.Sim.RagdollBody.P.pelvis * 3]:0.00} {r0.pos[(int)PaidLeave.Sim.RagdollBody.P.pelvis * 3 + 2]:0.00}" : "")}");
                         if (!past.TryGetValue(c.id, out var way)) past[c.id] = way = new();
-                        if (c.mob.act != "flee" || c.state == "down" || c.stride == null) { way.Clear(); continue; }
+                        if (c.mob.act != "flee" || c.state != "idle" || PaidLeave.Sim.RisingRules.RisingNow(w, c.id) != null || PaidLeave.Sim.CarHit.Reeling(w, c.id)) { way.Clear(); continue; }
                         way.Add((c.pos.x, c.pos.z));
                         // Legs going for half a second, and hardly anywhere.
                         if (way.Count <= 15) continue;
                         var was = way[^16];
                         if (Math.Sqrt(Math.Pow(was.x - c.pos.x, 2) + Math.Pow(was.z - c.pos.z, 2)) > 0.25) continue;
+                        held++;
+                        if (c.stride == null) continue;
                         still++;
+                        jogs[call + " " + c.id] = jogs.GetValueOrDefault(call + " " + c.id) + 1;
                         if (who) Console.WriteLine($"     {call} {w.t:0.00} {c.id} runs on the spot, {c.pos.x:0.00} {c.pos.z:0.00}");
                     }
                     var up = w.civilians.Select((c, i) => (c, h: app.Views.civilians[i])).Where(q => q.h.Bones.root.visible && q.c.state is not ("gone" or "down") && PaidLeave.Sim.RisingRules.RisingNow(w, q.c.id) == null && !(w.bodies?[q.c.id]?.rd != null)).Select(q => (q.c, rods: Rods(q.h.Bones))).ToList();
@@ -498,6 +504,9 @@ static partial class Program
                 }
                 if (Environment.GetEnvironmentVariable("WHO") != null) foreach (var c in app.Play.World.civilians) if (c.state is not ("idle" or "gone") || c.mob?.act == "duck") Console.WriteLine($"     at the end {c.id} {c.state} {c.mob?.act} wedged {c.mob?.wedged} {c.pos.x:0.00} {c.pos.z:0.00}");
                 trips += (int)app.Play.World.mobs.trips;
+                // What a crowd costs: only some of them are worked out anew for a picture (Core/Glances.cs).
+                var share = (PaidLeave.Core.Glances.All - posed) / (double)pics;
+                Want(share < 11 + 0.14 * there, $"{call}: {share:0.0} of {there} people worked out in a picture");
                 Console.WriteLine($"     {call}: {over} times in {runs.Count} pairs, the longest {longest} pictures, deepest {most:0.00} m ({mostBy}), trips {app.Play.World.mobs.trips}; " + string.Join(", ", by.Select(x => $"{x.Key} {x.Value}")));
                 Console.WriteLine($"     {call}: legs through the fallen {across}, fallen in a wall or window {walls}, running on the spot {still}");
                 overAll += over;
@@ -508,7 +517,10 @@ static partial class Program
             Want(inWalls == 0, $"nobody falls into a wall or through a window ({inWalls} times)");
             if (Environment.GetEnvironmentVariable("CALL") == null) Want(trips >= 40, $"enough of them fall over each other to be funny ({trips} in four scenes)");
             Want(flashes == 0, $"nobody's pose flashes for one picture ({flashes} times)");
-            Want(onTheSpot < 30, $"nobody runs on the spot ({onTheSpot} times)");
+            // Everybody needs a third of a second to see that there is a wall. Nobody needs longer, or runs at it again and again.
+            var jogger = jogs.OrderByDescending(x => x.Value).FirstOrDefault();
+            Want(jogger.Value < 16 && onTheSpot < 80, $"nobody runs on the spot for long ({onTheSpot} pictures in all, the longest {jogger.Value}: {jogger.Key})");
+            Want(held < 150, $"nor stands stuck while they want to get away ({held} times, at a wall, a post or a closed door)");
             Want(crouched < 20 && among < 20, $"nobody crouches inside somebody who lies there ({crouched} times), nor between two of them ({among} times)");
             Want(wades < 10, $"nor runs through a heap of them ({wades} times)");
             Want(rose < 10, $"nobody gets up inside somebody else ({rose} times)");
@@ -553,7 +565,7 @@ static partial class Program
                 var sunk = unity == null ? null : new PaidLeave.Core.Sunk(unity);
                 var looked = 0;
                 var since = new Dictionary<string, int>();
-                for (var k = 0; k < 7 * 30; k++)
+                for (var k = 0; k < double.Parse(Environment.GetEnvironmentVariable("SECONDS_LONG") ?? "12") * 30; k++)
                 {
                     Turn(1 / rate);
                     app.Views.scene.UpdateMatrixWorld(true);
@@ -635,6 +647,7 @@ static partial class Program
                 PaidLeave.Core.Timed.Memory = GC.GetAllocatedBytesForCurrentThread;
                 PaidLeave.Core.Timed.Begin();
                 var (most, all, pics) = (new Counted.Load(), new Counted.Load(), 0);
+                var posed = PaidLeave.Core.Glances.All;
                 Counted.Load seen = null;
                 Turn(double.Parse(Environment.GetEnvironmentVariable("SECONDS_LONG") ?? "20"), () =>
                 {
@@ -651,6 +664,7 @@ static partial class Program
                 });
                 pics = Math.Max(1, pics);
                 Console.WriteLine($"     {Sweep.Unpacked.Values.Sum()} recordings unpacked, {Sweep.Unpacked.Values.Sum(n => n - 1)} of them not for the first time");
+                Console.WriteLine($"     {(PaidLeave.Core.Glances.All - posed) / (double)pics:0.0} people of the crowd posed in a picture, {app.Views.civilians.Count} there");
                 Console.WriteLine($"     until {app.Play.World.t:0} s, {app.Desk.Mode}");
                 Console.WriteLine($"     for Unity, a picture (most): {string.Join(", ", typeof(Counted.Load).GetFields().Select(f => $"{f.Name} {(long)f.GetValue(all) / pics} ({f.GetValue(most)})"))}");
                 foreach (var (who, n) in kept.by.OrderByDescending(x => x.Value.loose).Take(6).Concat(kept.by.OrderByDescending(x => x.Value.corners).Take(5))) Console.WriteLine($"       {who}: {n.loose / pics:0.0} loose, {n.corners / pics:0} corners sent a picture");

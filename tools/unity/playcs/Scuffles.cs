@@ -21,6 +21,18 @@ static partial class Program
         var bad = 0;
         void Say(bool ok, string what) { if (!ok) bad++; Console.WriteLine((ok ? "ok  " : "BAD ") + what); }
 
+        // An incident video jumps back by minutes while he lies there: his shins must still be somewhere.
+        {
+            var (feet, sane) = (new PaidLeave.People.Steps(), true);
+            foreach (var dt in new[] { 0.033, -92.2, 0.033, 300, 0, -0.5, 0.033 })
+                foreach (var (high, pitch) in new[] { (0.05, 1.5), (0.4, 0.0) })
+                {
+                    var bend = feet.Through(0, high, pitch, dt);
+                    sane &= bend >= 0 && bend <= 0.9;
+                }
+            Say(sane, "the knees stay whole when a video jumps to another moment");
+        }
+
         // 1. The rules: who taps wins, who only holds the key loses, and a world put back half way goes on the same.
         var call = book.Incident("traffic-stop");
         World Made(int seed, string mode) => WorldRules.CreateWorld(book.Level(call.level), call, new WorldOpts { seed = seed, driverMode = mode, twists = "none", handsOn = true, time = "day" });

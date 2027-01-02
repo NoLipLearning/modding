@@ -523,4 +523,7 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
   check and did nothing in the film. Whatever a picture begins or ends with goes in a method that both call (`LampsFrom`, `LampsTo`).
 - **"Every second" with `tick % 60` is everybody in the same tick** (Jan 2): forty rioters all looked for their way at once, every two seconds, and that one step
   took ten times as long. Give each their own moment (`Turn` in Protest.cs). An average hides it: look at the slowest steps (`march steps` in tools/unity/playcs).
+- **A test that watches a crowd for a few seconds misses what goes wrong later.** Runners who jogged at a wall did it 5 to 10 seconds after the shot, and the check stopped at 7. And "is this way open?" has to ask everything that stops somebody (walls, closed doors, cars, posts, the end of the town), or they run at the one it forgot.
 - **Clearing out memory ourselves was worse than leaving it to Unity** (Jan 2): a little at the end of each picture (`GCMode.Manual` and `CollectIncremental`) gave the riot 45 to 49 pictures a second on the PC, with 278 to 391 clearings. Unity by itself: 61 to 63, with 46. Making less new memory is what helps. It only shows in Unity, and was found because both ways were in one build, to be timed side by side.
+- **Anything that eases with `Exp(-k * dt)` must ask first whether time jumped** (Jan 2): an incident video goes back by minutes, `Exp(920)` is
+  infinite, and the knees of somebody lying there were no number any more. Jumps (dt below 0 or over 0.2) go straight to the goal.
