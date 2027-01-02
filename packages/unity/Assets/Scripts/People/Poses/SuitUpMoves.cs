@@ -35,7 +35,7 @@ namespace PaidLeave.People
             ["riotLegs"] = new[] { (0.16, Shin(true)), (0.46, Shin(true)), (0.62, Shin(false)), (0.92, Shin(false)) },
             ["riotArmor"] = new[] { (0.18, OVER), (0.3, OVER), (0.46, Tug(0.28)), (0.6, Tug(-0.28)), (0.74, Tug(0.2)), (0.92, Tug(0)) },
             ["riotArms"] = new[] { (0.16, Strap(true)), (0.42, Strap(true)), (0.58, Strap(false)), (0.9, Strap(false)) },
-            ["riotMask"] = new[] { (0.16, Face(-0.1)), (0.3, Face(0.38)), (0.5, Face(-0.28, 0.1)), (0.66, Face(0.1)), (0.92, Face(0)) },
+            ["riotMask"] = new[] { (0.16, Face(-0.1)), (0.3, Face(0.38)), (0.5, Face(-0.12, 0.1)), (0.66, Face(0.1)), (0.92, Face(0)) },
             ["riotHelmet"] = new[] { (0.16, CROWN), (0.28, CROWN), (0.4, Face(0.32, 0.9)), (0.56, Shake(0.55)), (0.7, Shake(-0.55)), (0.84, Shake(0.4)), (0.98, Shake(0)) },
             ["riotShield"] = new[] { (0.22, Knock(false)), (0.4, Knock(true)), (0.56, Knock(false)), (0.72, Knock(true)), (0.88, Knock(false)), (1.5, Knock(false)) },
         };
