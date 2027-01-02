@@ -585,9 +585,12 @@ namespace PaidLeave.Sim
             foreach (var c in opts.civilians == false ? new List<Civilian>() : world.civilians)
             {
                 if (c.state == "gone") continue;
-                var limp = Bodies.BodyOf(world, c.id);
+                // Somebody who lies out of the way: seen before their whole body is worked out, for every ray anew.
+                var lies = world.bodies?[c.id]?.rd;
+                if (lies != null && GoesPast(Bodies.PelvisOf(lies), origin, rd, best?.dist ?? maxDist)) continue;
+                var limp = lies == null || still != null && still.ContainsKey(c) ? null : Bodies.BodyOf(world, c.id);
                 // In a crowd (Mobs.cs, Protest.cs) that leaves too many: standing up, an ordinary body ends well within two metres.
-                if (limp == null && GoesPast(c.pos, origin, rd, best?.dist ?? maxDist, !big && (c.mob != null || c.suit is { size: < 1.2 }) ? 2 : 5)) continue;
+                if (lies == null && GoesPast(c.pos, origin, rd, best?.dist ?? maxDist, !big && (c.mob != null || c.suit is { size: < 1.2 }) ? 2 : 5)) continue;
                 List<HitVolume> volumes = null;
                 Skeleton skel;
                 if (still != null && still.TryGetValue(c, out var had)) (skel, volumes) = had;
