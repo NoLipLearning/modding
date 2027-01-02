@@ -60,6 +60,7 @@ namespace PaidLeave.Core
             return true;
         }
         (double at, float work, int sweeps, string parts, string ran, double steps) before;
+        readonly bool unswept = Environment.GetCommandLineArgs().Contains("--unswept");
         double ready, first = -1;
         int swept;
         /// Steps of the rules up to the last picture.
@@ -202,7 +203,7 @@ namespace PaidLeave.Core
                 Clock.Ring(clock * 1000);
             }
             var from = System.Diagnostics.Stopwatch.GetTimestamp();
-            var ranFrom = speed == null ? 0 : Ran();
+            var around = speed == null ? default : Around.Now();
             try
             {
                 using (Timed.Of("the rest of a picture")) app.Frame(dt, clock * 1000);
@@ -236,6 +237,14 @@ namespace PaidLeave.Core
                 lifted = clock;
             }
             behindCard = app.Waiting;
+            // --speed with --unswept: no memory is swept while the play is timed, to see which stops come from sweeping. For measuring only: it
+            // grows by some 50 MB a second, so from 4 GB on it is swept again, and the report says so.
+            if (speed != null && unswept)
+            {
+                var rest = !behindCard && GC.GetTotalMemory(false) < 4L << 30;
+                var mode = rest ? UnityEngine.Scripting.GarbageCollector.Mode.Disabled : UnityEngine.Scripting.GarbageCollector.Mode.Enabled;
+                if (UnityEngine.Scripting.GarbageCollector.GCMode != mode) UnityEngine.Scripting.GarbageCollector.GCMode = mode;
+            }
             // The first pictures make the town and everybody in it.
             if (speed != null && !behindCard)
             {
@@ -252,7 +261,7 @@ namespace PaidLeave.Core
                 if (pictures > 1 && all > 33 && Longest(all))
                     slow.Add((all, FormattableString.Invariant($"  {before.at - lifted:0.0} s, picture {pictures - 1}: {all:0.0} ms, our C# {before.work:0.0}{before.ran}, {(GC.CollectionCount(0) > before.sweeps ? "memory swept" : "no sweep")}, {before.steps:0} steps of the rules; {before.parts}")));
                 var tick = app.Play.World?.tick ?? 0;
-                before = (clock, work, GC.CollectionCount(0), Timed.Last, ranFrom < 0 || work < 33 ? "" : FormattableString.Invariant($" (the processor worked on it for {Ran() - ranFrom:0} of them)"), tick - steps);
+                before = (clock, work, GC.CollectionCount(0), Timed.Last, work < 25 ? "" : Around.Since(around), tick - steps);
                 steps = tick;
             }
             if (until >= 0 && !behindCard && clock > until)
@@ -274,16 +283,6 @@ namespace PaidLeave.Core
             }
         }
 
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern IntPtr GetCurrentThread();
-        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool GetThreadTimes(IntPtr thread, out long made, out long ended, out long system, out long own);
-        /// How long the processor really worked for the game's own thread so far (ms, in steps of about 16). A stop in which it hardly worked was a
-        /// wait: for the disk, for another thread, or because another program had the processor. -1: can't be told here.
-        static double Ran() => GetThreadTimes(GetCurrentThread(), out _, out _, out var system, out var own) ? (system + own) / 10000d : -1;
-#else
-        static double Ran() => -1;
-#endif
-
         /// What the speed test found, in thousandths of a second. "Our C#" is the game's own part of a picture, without Unity's and the graphics card's.
         string Speed()
         {
@@ -304,13 +303,13 @@ namespace PaidLeave.Core
             double into = 0;
             foreach (var x in waits) { var k = (int)(into / 1000); while (seconds.Count <= k) seconds.Add(0); seconds[k]++; into += x; }
             if (seconds.Count > 1) seconds.RemoveAt(seconds.Count - 1);
-            return $"{made}, {SystemInfo.graphicsDeviceName}, {SystemInfo.graphicsDeviceType}, {Screen.width}x{Screen.height}, {app.Graphics.Key}\n"
+            return $"{made}, {SystemInfo.graphicsDeviceName}, {SystemInfo.graphicsDeviceType}, {Screen.width}x{Screen.height}, {app.Graphics.Key}, {SystemInfo.processorType}, {SystemInfo.processorCount} threads\n"
                 + $"{waits.Count} pictures, {1000 / waits.Average():0} a second, {faults} bad\n"
                 + $"a whole picture: {Of(waits)}\nour C#: {Of(works)}\n"
                 + $"the slowest second: {seconds.Min()} pictures, {seconds.IndexOf(seconds.Min())} s after the first one counted; seconds under 60 pictures: {seconds.Count(x => x < 60)} of {seconds.Count}\n"
                 + $"start: {ready:0.0} s to make the game, {first:0.0} s from the double click to the first picture\n"
                 + $"made ready beside it: {Beforehand.Made} pieces in {Beforehand.Took:0.0} s{(Beforehand.Done ? "" : ", not done yet")}\n"
-                + $"memory: C# {GC.GetTotalMemory(false) / 1048576} MB, Unity {UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576} MB, swept {GC.CollectionCount(0) - swept} times\n"
+                + $"memory: C# {GC.GetTotalMemory(false) / 1048576} MB, Unity {UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576} MB, swept {GC.CollectionCount(0) - swept} times{(unswept ? " (--unswept: not meant to be)" : "")}\n"
                 + $"what our C# is made of, in an average picture:\n{Timed.Say()}"
                 + $"{states.Said}\npictures over 33 ms, from the very first on, the {slow.Count} longest (what is not our C# is Unity and the graphics card):\n{string.Join("\n", slow.Select(x => x.what))}\n";
         }
