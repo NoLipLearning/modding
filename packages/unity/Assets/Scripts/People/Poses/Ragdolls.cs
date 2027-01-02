@@ -151,7 +151,7 @@ namespace PaidLeave.People
             /// With `Mayhem.On`: when he began to be led to where the rules have him, and from where.
             public double led = -1;
             public float[] from;
-            public double over;
+            public double over, lift;
         }
 
         readonly Func<World> world;
@@ -339,7 +339,28 @@ namespace PaidLeave.People
         }
 
         /// From now on the town's furniture and what stands on it can be knocked over. Before a level is built.
-        public void Install() => (Town.Loose.piece, Town.Loose.onTop, Town.Loose.street) = (Piece, OnTop, Street);
+        public void Install()
+        {
+            (Town.Loose.piece, Town.Loose.onTop, Town.Loose.street) = (Piece, OnTop, Street);
+            Underfoot.things = Patches;
+        }
+
+        /// The soft dark patch under every chair, table and bin nearby. Small things stand on a table, or are too small to see one.
+        void Patches(Vector3 eye, List<Patch> into)
+        {
+            const double near = 16;
+            for (var i = 0; i < things.Count && where.Length >= 14 + i * 7; i++)
+            {
+                var x = things[i];
+                if (x.size < 0.4) continue;
+                var o = 7 + i * 7;
+                _p2.Set(where[o], where[o + 1], where[o + 2]);
+                if (_p2.DistanceToSquared(eye) > near * near) continue;
+                _q2.Set(where[o + 3], where[o + 4], where[o + 5], where[o + 6]);
+                if (Underfoot.Under(_p2, _q2, _half.Set(x.whole[0], x.whole[1], x.whole[2])) is { } p) into.Add(p);
+            }
+        }
+        readonly Vector3 _half = new Vector3();
 
         /// A piece of furniture: what it is made of goes into the answer. Null: it can't be knocked.
         public Batch Piece(PaidLeave.Sim.Piece p, Object3D root)
@@ -799,6 +820,9 @@ namespace PaidLeave.People
                     return;
                 }
                 (b.led, b.from, b.over) = (at - 1 / TICKS, (float[])b.@out.Clone(), BACK + Math.Min(0.6, off * 0.6));
+                // The rules have him on the other side of a low wall or a counter: he scrambles over it, not through it.
+                b.lift = Math.Max(Mayhem.Over(w, b.from, r), OverThings(b.from, r));
+                if (b.lift > 0) b.over += 0.3;
                 host.Follow(i);
             }
             double Soft(double x) => x * x * (3 - 2 * x);
@@ -810,10 +834,58 @@ namespace PaidLeave.People
                 var end = b.end[k] + (r[k] - b.end[k]) * exact;
                 to[k] = (float)(b.from[k] + (end - b.from[k]) * lean);
             }
-            if (lean < 1) Mayhem.Round(w, to);
+            if (b.lift > 0) for (var k = 1; k < 45; k += 3) to[k] += (float)(b.lift * Soft(Math.Min(1, 5 * Math.Min(lean, 1 - lean))));
+            if (lean < 1) Mayhem.Round(w, to, r);
             host.Want(i, to, 1);
             // From the last tick on it is the rules' own, to the millimetre.
             b.lean = lean >= 1 ? 1 : 0;
+        }
+
+        /// How far he must be lifted (m) to get over the tables and bins that lie on the way, as they lie now. (A chair he pushes along.)
+        double OverThings(float[] from, IReadOnlyList<double> to)
+        {
+            double lift = 0;
+            for (var i = 0; i < things.Count; i++)
+            {
+                var (o, half) = (7 + i * 7, things[i].whole);
+                if (half[3] < 12 || V8.Hypot(where[o] - from[6], where[o + 2] - from[8]) > 3) continue;
+                _p2.Set(where[o], where[o + 1], where[o + 2]);
+                _q2.Set(where[o + 3], where[o + 4], where[o + 5], where[o + 6]).Invert();
+                foreach (var part in new[] { 0, 1, 2 })
+                    for (var k = 1; k < 20; k++)
+                    {
+                        // As high as it takes: a little more each time until he is out of it.
+                        while (lift < 1.3)
+                        {
+                            _half.Set(from[part * 3] + (to[part * 3] - from[part * 3]) * k / 20, from[part * 3 + 1] + (to[part * 3 + 1] - from[part * 3 + 1]) * k / 20 + lift, from[part * 3 + 2] + (to[part * 3 + 2] - from[part * 3 + 2]) * k / 20);
+                            _half.Sub(_p2).ApplyQuaternion(_q2);
+                            if (Math.Abs(_half.x) > half[0] + 0.13 || Math.Abs(_half.y) > half[1] + 0.13 || Math.Abs(_half.z) > half[2] + 0.13) break;
+                            lift += 0.05;
+                        }
+                    }
+            }
+            return lift;
+        }
+
+        /// He lay still, and is off once more: shot where he lay. To the rules a table that was knocked over is gone, and he went right through it.
+        /// So Unity has him again, and there it is solid.
+        void Again(World w, int i, Down b, IReadOnlyList<double> r)
+        {
+            // Still on his way to where the rules have him: from where he is seen, off as fast as they say.
+            var midway = b.lean < 1;
+            var old = midway ? b.ends : b.end;
+            var now = midway ? b.end : Floats(r);
+            double Gone(int p) => V8.Hypot(now[p * 3] - old[p * 3], now[p * 3 + 1] - old[p * 3 + 1], now[p * 3 + 2] - old[p * 3 + 2]) * TICKS;
+            if (Gone(2) < 1.5 || Gone(2) > 30 || !about.Exists(k => V8.Hypot(where[7 + k * 7] - r[6], where[9 + k * 7] - r[8]) < 4)) return;
+            if (Hilly(w, r[6], r[8], 1, 0, -4, 0, 4) || Hilly(w, r[6], r[8], 0, 1, -4, 4)) return;
+            var o = Floats(r);
+            var from = (float[])old.Clone();
+            if (midway) for (var k = 0; k < 45; k++) (from[k], o[k]) = (b.@out[k], b.@out[k] + b.end[k] - b.ends[k]);
+            host.Free(i);
+            host.Throw(i, o, (float[])from.Clone(), 1.0 / TICKS);
+            Set(i, new Down { at = at, @out = o, was = from, end = now, ends = now, back = -1, lean = 0, thrown = b.thrown, walls = b.walls });
+            until = Math.Max(until, at + STILL + 2);
+            (until, rest) = (Math.Max(until, at + SETTLE + 8), at + SETTLE);
         }
 
         /// As long as this after the hit he can take to lie as the rules have him (s).
@@ -839,6 +911,7 @@ namespace PaidLeave.People
                     bodies_.RemoveAt(k--);
                 }
                 else if (Rises(w, b.thrown)) until = Math.Max(until, at + 1);
+                else if (b.lean == 1 || b.led >= 0) Again(w, i, b, LimpOf(w.civilians, f, b.thrown));
             }
             if (about.Count == 0 && !bodies_.Exists(x => x.b.thrown != null && x.b.led < 0)) return;
             void Lies(string who, IReadOnlyList<double> r)
@@ -1354,7 +1427,8 @@ namespace PaidLeave.People
             var n = Find(i);
             if (n < 0) return null;
             var b = bodies_[n].b;
-            var k = b.back < 0 ? 0 : Math.Max(0, Math.Min(1, (f.t - b.back) / BACK));
+            // (While he is led there, Unity has him: halfway between the two he would be in the wall he is led round.)
+            var k = b.back < 0 || Mayhem.Apart && b.thrown != null && b.lean < 1 ? 0 : Math.Max(0, Math.Min(1, (f.t - b.back) / BACK));
             double Soft(double x) => x * x * (3 - 2 * x);
             var lean = 1 - (1 - Soft(b.lean)) * (1 - Soft(k));
             var u = at > before ? Math.Max(0, Math.Min(1, (f.t - before) / (at - before))) : 1;

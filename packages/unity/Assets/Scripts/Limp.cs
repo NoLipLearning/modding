@@ -38,7 +38,7 @@ namespace PaidLeave
             public Vector3[] want, wantV;
             public GameObject all;
         }
-        sealed class Prop { public Rigidbody body; public Vector3 at; public Quaternion turn; public bool stays, over, free; public float push, mass; public Vector3 way, from; public readonly List<Vector3> shutWays = new(); public Vector3 clear; public Quaternion clearTurn; public readonly List<(Collider own, Collider other)> apart = new(); }
+        sealed class Prop { public Rigidbody body; public Vector3 at; public Quaternion turn; public bool stays, over, free; public float push, mass; public Vector3 way, from; public readonly List<Vector3> shutWays = new(); public Man through; public Vector3 clear; public Quaternion clearTurn; public readonly List<(Collider own, Collider other)> apart = new(); }
 
         /// Set before the first room: tables and chairs fly as far as they are knocked, instead of going back to their place.
         public bool wild;
@@ -314,7 +314,7 @@ namespace PaidLeave
         }
 
         /// In the rules nothing lies where he will lie. What does is knocked off sideways and tumbles, while he still rolls about. With him on
-        /// top it slides out from under him: nothing ever goes through him to get away.
+        /// top it slides out from under him: nothing goes through him to get away, unless it is well in him already.
         void Shoo(Man m)
         {
             // Not his own clock (`m.t`): that stands still once he gets up, and so did the chair in him.
@@ -337,6 +337,12 @@ namespace PaidLeave
                 }
                 way = Out(x, m.want, way);
                 // One push is not enough with all his weight on it and somebody else beside it.
+                // Well into him already (two thrown at once, or a chair he rolled over): his own arms and chest would hold it there. It slides out.
+                if (x.push <= 0 && Inside(x, Now(m), Vector3.zero, out _) > 0.11f)
+                {
+                    x.through = m;
+                    foreach (var b in m.bones) Meet(x.body, b.body, false);
+                }
                 if (x.push <= 0) Push(x, 0.35f, way * (2.6f + 0.4f * Mathf.Min(m.shooed, 4)));
             }
             if (any) m.shoo = Clock + 0.5f;
@@ -356,6 +362,8 @@ namespace PaidLeave
             x.body.GetComponents(own);
             foreach (var c in own) c.sharedMaterial = secs > 0 ? slick : hard;
             if (secs > 0) return;
+            if (x.through != null && bodies.ContainsValue(x.through)) foreach (var b in x.through.bones) Meet(x.body, b.body, true);
+            x.through = null;
             x.body.linearVelocity = new Vector3(v.x * 0.6f, 1.2f, v.z * 0.6f);
             x.body.angularVelocity = Vector3.Cross(Vector3.up, v) * 1.6f;
         }

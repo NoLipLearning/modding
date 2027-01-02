@@ -41,6 +41,7 @@ namespace PaidLeave.Sim
             shape = o.shape;
             turn = o.turn;
             slid = o.slid;
+            act = o.act;
         }
         public object Copy() => new TaseRun(this);
     }

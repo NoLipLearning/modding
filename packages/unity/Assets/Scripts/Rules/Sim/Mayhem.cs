@@ -118,9 +118,17 @@ namespace PaidLeave.Sim
         /// </summary>
         internal static void OneSide(List<Box> boxes, Box b, double[] pos, double x, double z, double[] @out)
         {
-            if (pos == null || b.half.y < 0.8) return;
+            var no = NotBy(boxes, b, pos, x, z, 0.15);
+            if (no >= 0) @out[no] = double.PositiveInfinity;
+        }
+
+        /// <summary>The way out of this wall that would bring that spot of him out on the other side of it from his hips, or -1. `near`: so near its end (m) it may go round.</summary>
+        static int NotBy(List<Box> boxes, Box b, double[] pos, double x, double z, double near)
+        {
+            // Over a low one somebody can hang with his legs on the other side; not with his hips well below the top of it.
+            if (pos == null || b.half.y < 0.8 && (b.half.y < 0.3 || b.center.y + b.half.y - pos[(int)RagdollBody.P.pelvis * 3 + 1] < 0.3)) return -1;
             var along = b.half.x > b.half.z;
-            if (Math.Min(b.half.x, b.half.z) > 0.3) return;
+            if (Math.Min(b.half.x, b.half.z) > 0.3) return -1;
             int h = (int)RagdollBody.P.pelvis * 3;
             // Round the end of it he can be on both sides.
             double End(double at, double mid, double half)
@@ -135,10 +143,13 @@ namespace PaidLeave.Sim
                         && Math.Abs(Math.Abs(end - (along ? d.center.x : d.center.z)) - (along ? d.half.x : d.half.z)) < 0.12) return 1;
                 return left;
             }
-            if (along ? End(x, b.center.x, b.half.x) < 0.4 || End(pos[h], b.center.x, b.half.x) < 0.1 : End(z, b.center.z, b.half.z) < 0.4 || End(pos[h + 2], b.center.z, b.half.z) < 0.1) return;
+            if (along ? End(x, b.center.x, b.half.x) < near || End(pos[h], b.center.x, b.half.x) < 0.1 : End(z, b.center.z, b.half.z) < near || End(pos[h + 2], b.center.z, b.half.z) < 0.1) return -1;
             var above = along ? pos[h + 2] > b.center.z : pos[h] > b.center.x;
-            @out[(along ? 4 : 0) + (above ? 0 : 1)] = double.PositiveInfinity;
+            return (along ? 4 : 0) + (above ? 0 : 1);
         }
+
+        /// <summary>The same for the whole bone from `a` to `b`, also where it goes round the end.</summary>
+        static int NotBy(List<Box> boxes, Box box, double[] pos, int a, int b) => NotBy(boxes, box, pos, (pos[a] + pos[b]) / 2, (pos[a + 2] + pos[b + 2]) / 2, double.NegativeInfinity);
 
         /// <summary>What was pushed out of something does not go on into it. `o`: which number of `pos`, `way`: which way it was pushed.</summary>
         internal static void Stopped(Ragdoll rd, int o, double way, double how)
@@ -170,7 +181,7 @@ namespace PaidLeave.Sim
                     if (box.tag == "car") continue;
                     var left = Math.Min(budget[a], budget[b]);
                     if (left <= 0) break;
-                    if (!Through(rd.pos, a * 3, b * 3, r, box, out var axis, out var way, out var deep, out var at)) continue;
+                    if (!Through(rd.pos, a * 3, b * 3, r, box, NotBy(boxes, box, rd.pos, a * 3, b * 3), out var axis, out var way, out var deep, out var at)) continue;
                     var by = Math.Min(deep, left);
                     double wa = 1 - at, wb = at, all = wa * wa + wb * wb;
                     foreach (var (j, w) in new[] { (a, wa), (b, wb) })
@@ -188,7 +199,7 @@ namespace PaidLeave.Sim
         /// Whether the bone from `a` to `b`, `r` thick, goes through this box. The nearest way out for all of it: along `axis`, to the side
         /// `way`, `deep` metres, and how far down the bone (0 to 1) its deepest spot is.
         /// </summary>
-        static bool Through(double[] pos, int a, int b, double r, Box box, out int axis, out double way, out double deep, out double at)
+        static bool Through(double[] pos, int a, int b, double r, Box box, int not, out int axis, out double way, out double deep, out double at)
         {
             (axis, way, deep, at) = (-1, 0, double.PositiveInfinity, 0);
             // (Asked for every bone and every box round it, twenty times a step: most are nowhere near.)
@@ -218,38 +229,89 @@ namespace PaidLeave.Sim
                 var (c, h) = Side(k);
                 double s = pos[a + k] + (pos[b + k] - pos[a + k]) * from - c, e = pos[a + k] + (pos[b + k] - pos[a + k]) * to - c;
                 double up = h + r - Math.Min(s, e), down = h + r + Math.Max(s, e);
-                if (up < deep) (deep, axis, way, at) = (up, k, 1, s < e ? from : to);
+                if (up < deep && not != k * 2 + 1) (deep, axis, way, at) = (up, k, 1, s < e ? from : to);
                 // Nothing goes down into the ground.
-                if (down < deep && !(k == 1 && c - h < 0.3)) (deep, axis, way, at) = (down, k, -1, s > e ? from : to);
+                if (down < deep && not != k * 2 && !(k == 1 && c - h < 0.3)) (deep, axis, way, at) = (down, k, -1, s > e ? from : to);
             }
             return deep > 0;
+        }
+
+        /// <summary>From the hips outwards.</summary>
+        static readonly (int a, int b)[] LONG =
+        {
+            ((int)RagdollBody.P.neck, (int)RagdollBody.P.head),
+            ((int)RagdollBody.P.shoulderL, (int)RagdollBody.P.elbowL), ((int)RagdollBody.P.elbowL, (int)RagdollBody.P.handL),
+            ((int)RagdollBody.P.shoulderR, (int)RagdollBody.P.elbowR), ((int)RagdollBody.P.elbowR, (int)RagdollBody.P.handR),
+            ((int)RagdollBody.P.hipL, (int)RagdollBody.P.kneeL), ((int)RagdollBody.P.kneeL, (int)RagdollBody.P.footL),
+            ((int)RagdollBody.P.hipR, (int)RagdollBody.P.kneeR), ((int)RagdollBody.P.kneeR, (int)RagdollBody.P.footR),
+        };
+
+        /// <summary>How far (m) he has to be lifted halfway from `from` to `to` (two bodies) to get over the low wall or the counter between them. 0: nothing there.</summary>
+        public static double Over(World world, IReadOnlyList<float> from, IReadOnlyList<double> to)
+        {
+            double lift = 0;
+            foreach (var b in Left(world).colliders)
+            {
+                var top = b.center.y + b.half.y;
+                if (b.tag == "car" || top > 1.3 || top < 0.3 || b.center.y - b.half.y > 0.5 || Math.Abs(b.center.x - from[6]) > b.half.x + 2.5 || Math.Abs(b.center.z - from[8]) > b.half.z + 2.5) continue;
+                // His hips, his neck or his head.
+                foreach (var part in new[] { RagdollBody.P.pelvis, RagdollBody.P.neck, RagdollBody.P.head })
+                    for (var k = 1; k < 20; k++)
+                    {
+                        var h = (int)part * 3;
+                        double x = from[h] + (to[h] - from[h]) * k / 20, y = from[h + 1] + (to[h + 1] - from[h + 1]) * k / 20, z = from[h + 2] + (to[h + 2] - from[h + 2]) * k / 20;
+                        if (Math.Abs(x - b.center.x) < b.half.x && Math.Abs(z - b.center.z) < b.half.z && y < top + 0.1) lift = Math.Max(lift, top + 0.25 - y);
+                    }
+            }
+            return lift;
         }
 
         /// <summary>
         /// The same for a body in the picture, on its way from where Unity has it to where the rules have it: round what stands between, and
         /// not through it. Everything that is not knocked away is solid, as it is in the rules.
         /// </summary>
-        public static void Round(World world, float[] body)
+        public static void Round(World world, float[] body, IReadOnlyList<double> whole)
         {
             var pos = new double[body.Length];
             for (var i = 0; i < pos.Length; i++) pos[i] = body[i];
+            // Halfway from one way of lying to another an arm is too short; drawn as long as it is, it stuck out into the wall.
+            void Long()
+            {
+                foreach (var (a, b) in LONG)
+                {
+                    double x = pos[b * 3] - pos[a * 3], y = pos[b * 3 + 1] - pos[a * 3 + 1], z = pos[b * 3 + 2] - pos[a * 3 + 2], now = V8.Hypot(x, y, z);
+                    if (now < 1e-3) continue;
+                    var k = V8.Hypot(whole[b * 3] - whole[a * 3], whole[b * 3 + 1] - whole[a * 3 + 1], whole[b * 3 + 2] - whole[a * 3 + 2]) / now;
+                    (pos[b * 3], pos[b * 3 + 1], pos[b * 3 + 2]) = (pos[a * 3] + x * k, pos[a * 3 + 1] + y * k, pos[a * 3 + 2] + z * k);
+                }
+            }
             var boxes = new List<Box>();
             foreach (var b in Left(world).colliders)
                 if (b.tag != "car" && Math.Abs(b.center.x - pos[6]) < b.half.x + 1.2 && Math.Abs(b.center.z - pos[8]) < b.half.z + 1.2
                     && b.center.y + b.half.y > 0.1 && b.center.y - b.half.y < pos[7] + 1.2) boxes.Add(b);
             if (boxes.Count == 0) return;
             boxes = Chairs(boxes);
-            for (var pass = 0; pass < 6; pass++)
+            for (var pass = 0; pass < 12; pass++)
             {
                 var moved = false;
+                Long();
                 foreach (var (a, b, r) in BONES)
                     foreach (var box in boxes)
                     {
-                        if (!Through(pos, a * 3, b * 3, r, box, out var axis, out var way, out var deep, out var at)) continue;
+                        if (!Through(pos, a * 3, b * 3, r, box, NotBy(boxes, box, pos, a * 3, b * 3), out var axis, out var way, out var deep, out var at)) continue;
                         double wa = 1 - at, wb = at, all = wa * wa + wb * wb;
                         pos[a * 3 + axis] += way * deep * wa / all;
                         pos[b * 3 + axis] += way * deep * wb / all;
                         moved |= deep > 0.005;
+                    }
+                // And the joints, as thick as they are: a head is more than the bone in it.
+                for (var i = 0; i < RagdollBody.PARTICLE_RADIUS.Count; i++)
+                    foreach (var box in boxes)
+                    {
+                        var m = RagdollSolver.WayOut(boxes, box, RagdollBody.PARTICLE_RADIUS[i], pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2], pos);
+                        if (m < 0) continue;
+                        pos[i * 3 + (m >> 1)] += m % 2 == 0 ? -RagdollSolver.depth : RagdollSolver.depth;
+                        moved |= RagdollSolver.depth > 0.005;
                     }
                 if (!moved) break;
             }

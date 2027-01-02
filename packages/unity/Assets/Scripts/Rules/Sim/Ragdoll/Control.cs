@@ -173,6 +173,9 @@ namespace PaidLeave.Sim
             }
             if (kind == "takedown")
                 RagdollForces.ApplyImpulse(rd, RagdollBody.P.neck, away, 2.5 * style.impulse * boost);
+            // On the ground already there is nobody to knock over: he jolts and slides. A shotgun used to throw him up to the windows.
+            if (push != null && Mayhem.On && Flat(w, rd))
+                push = new Push(push) { dir = new Vec3 { x = push.dir.x, y = push.dir.y * 0.4, z = push.dir.z }, speed = push.speed * 0.6, sweep = null };
             if (push != null)
             {
                 RagdollForces.ApplyImpulse(rd, push.particle, push.dir, push.speed * boost);
@@ -248,6 +251,15 @@ namespace PaidLeave.Sim
                 }
             );
             return true;
+        }
+
+        /// <summary>Down already: his seat is on the ground, or he lies over something, his neck no higher than that over his hips.</summary>
+        internal static bool Flat(World w, Ragdoll rd)
+        {
+            var hips = (int)(RagdollBody.P.pelvis * 3);
+            var y = rd.pos[hips + 1];
+            return y - SharedTerrain.HeightAt(w.level, rd.pos[hips], rd.pos[hips + 2]) < 0.45
+                || rd.pos[(int)(RagdollBody.P.neck * 3) + 1] - y < SITTING_UP;
         }
 
         /// <summary>Knock-back for a bullet hit at `part` along `dir`. `fall` (non-fatal knock-down) is gentler.</summary>
