@@ -28,13 +28,13 @@ static partial class Sweep
     }
 
     /// Stands in front of somebody and shoots them there, `high` metres up.
-    static void ShootAt(Kit k, Sim.World w, Sim.Vec3 who, double high, int weapon = 1)
+    static void ShootAt(Kit k, Sim.World w, Sim.Vec3 who, double high, int weapon = 1, double near = 2.2)
     {
         var o = w.officer;
         // From whichever side nothing else is in the way.
         for (var a = 0; a < 8; a++)
         {
-            o.pos = new Sim.Vec3 { x = who.x + Math.Sin(a * Math.PI / 4) * 2.2, y = 0, z = who.z + Math.Cos(a * Math.PI / 4) * 2.2 };
+            o.pos = new Sim.Vec3 { x = who.x + Math.Sin(a * Math.PI / 4) * near, y = 0, z = who.z + Math.Cos(a * Math.PI / 4) * near };
             var eye = Sim.Combat.OfficerEye(w);
             double dx = who.x - eye.x, dz = who.z - eye.z, dy = Sim.SharedTerrain.HeightAt(w.level, who.x, who.z) + high - eye.y;
             (o.yaw, o.pitch) = (Math.Atan2(-dx, -dz), Math.Atan2(dy, Math.Sqrt(dx * dx + dz * dz)));

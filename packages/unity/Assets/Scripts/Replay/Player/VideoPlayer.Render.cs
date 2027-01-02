@@ -94,8 +94,43 @@ namespace PaidLeave.Replay
             }
             return all.Find(x => x.Holds(t));
         }
-        /// No camera anywhere sees him: then there is nothing more to show.
-        bool NothingToSee => !Bare && OutNow() is { } down && down.Look(this) == null && !DashActive && !DogActive;
+        /// How long the picture has come from that other camera.
+        double ceiling;
+        const double Ceiling = 5;
+        /// Where the video goes on once that view has been seen, when he stays down to the end: just before the next still, shot or words of the
+        /// narrator, or at the end. Not for a viewer who chose this officer's camera while others were there.
+        double? Onwards(double dt)
+        {
+            if (Bare || t >= plan.duration - 0.5 || DashActive || DogActive || !(OutNow() is { } down)) { ceiling = 0; return null; }
+            if (down.Look(this) != null && (ceiling += dt) < Ceiling) return null;
+            if (down.to < double.MaxValue || sound.Now < narrating || rec.officers != null && !autoCam) return null;
+            var next = plan.duration - 0.01;
+            if (fi < plan.freezes.Count) next = Math.Min(next, plan.freezes[fi].t - 0.7);
+            if (vi < plan.voiceovers.Count) next = Math.Min(next, plan.voiceovers[vi].t - 0.7);
+            if (plan.shots?.Find(s => s.t > t) is { } bang) next = Math.Min(next, bang.t - 0.7);
+            return next > t + 0.3 ? next : (double?)null;
+        }
+
+        // Blood lands on the glass of one camera, and stays there when the picture changes to another.
+        readonly string[] dropOn = new string[BodycamPass.LensDrops];
+        readonly float[] dropAge = new float[BodycamPass.LensDrops], dropsHere = new float[BodycamPass.LensDrops * 4];
+        string glass = "";
+        float[] DropsOn(string now)
+        {
+            var all = picture.LensDrops;
+            if (all == null) return null;
+            for (var i = 0; i < dropOn.Length; i++)
+            {
+                var age = all[i * 4 + 3];
+                // (It fell before this picture, so on the camera of the one before.)
+                if (age >= 0 && (dropOn[i] == null || age < dropAge[i])) dropOn[i] = glass;
+                if (age < 0) dropOn[i] = null;
+                dropAge[i] = age;
+                for (var k = 0; k < 4; k++) dropsHere[i * 4 + k] = k == 3 && dropOn[i] != now ? -1 : all[i * 4 + k];
+            }
+            glass = now;
+            return dropsHere;
+        }
 
         /// How far round the reconstruction's camera is: 0 to 1.
         double OrbitU => (orbitT - 1.5) / Math.Max(0.1, (frozen?.hold ?? 5.5) - 1.5);
@@ -249,7 +284,7 @@ namespace PaidLeave.Replay
                 flash = flight != null ? flight.flight == 1 ? 0.26 * Math.Exp(-flight.after * 28) : 0.35 * Math.Exp(-flight.flight * 35) : 0,
                 recon = orbit && flight == null,
                 fade = camOff?.black == true || dark && !secOn ? 1 : 0,
-                drops = picture.LensDrops, smoke = picture.SmokeSeen(f, cam),
+                drops = DropsOn(dog ? "dog" : dashOn ? "dash" : secOn ? "sec" : drone != null ? "drone" : "body" + camIdx), smoke = picture.SmokeSeen(f, cam),
                 muck = bodycam ? rules.MuckAt(rec.events, camIdx, t) : null,
                 wet = bodycam ? Math.Max(0, 1 - Math.Max(0, t - wetAt) / FromRules.WetS) : 0,
             }, dt);

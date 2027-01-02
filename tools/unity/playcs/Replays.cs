@@ -60,12 +60,17 @@ static partial class Sweep
         {
             w = Begin(k, call, Seed);
             k.Turn(6, null);
+            // (Close enough for blood on the glass. The first round is seen from beside the bullet.)
+            foreach (var high in new[] { 9, 1.1 }) { ShootAt(k, w, w.driver.pos, high, 1, 1.1); k.Turn(0.3, null); }
             Sim.OfficerDown.OfficerFalls(w, w.officer, w.driver.pos);
             k.Turn(8, null);
             if (w.officer.down != null) w.officer.down.until = w.t;
             if (!Watch(k, call)) continue;
             var p = k.App.Video.Player;
-            double lying = 0, other = 0, run = 0, now = 0;
+            double lying = 0, other = 0, run = 0, now = 0, first = 0, last = 0, idle = 0;
+            var told = p.ThePlan.freezes.Select(x => x.t).Concat(p.ThePlan.voiceovers.Select(x => x.t)).Where(x => x > 7).ToList();
+            int own = 0, wrong = 0, there = 0;
+            static int Drops(float[] d) => d == null ? 0 : Enumerable.Range(0, d.Length / 4).Count(i => d[i * 4 + 3] >= 0);
             for (var i = 0; i < 4000 && k.App.Desk.Mode == "video" && p.Phase != "outro"; i++)
             {
                 k.Turn(0.1, null);
@@ -73,8 +78,13 @@ static partial class Sweep
                 if (p.Shot == "fall") { lying += 0.1; now += 0.1; if (i % 10 == 0) Still(k, $"{call}-fall-{p.Time:000.0}"); }
                 else { now = 0; if (p.Shot == "sec") { other += 0.1; if ((int)(other * 10) % 10 == 5) Still(k, $"{call}-sec-{p.Time:000.0}"); } }
                 run = Math.Max(run, now);
+                last = p.Time;
+                if (p.Shot == "sec") { if (first == 0) first = last; if (!told.Any(x => last > x - 1 && last < x + 5)) idle += 0.1; wrong += Drops(k.Lens().drops); there += Drops(k.App.Gore.Lens); }
+                else own += Drops(k.Lens().drops);
             }
             k.Want(lying > 0.5 && run < 4, $"{call}: the picture stays on the dead officer's camera for {run:0.0} s at the most (then {other:0.0} s from another)");
+            k.Want(other > 3 && idle < 6.5, $"{call}: the other camera has it for {other:0.0} s, {idle:0.0} s of it with nothing said or shown, from {first:0.0} to {last:0.0} s");
+            k.Want(own > 0 && there > 0 && wrong == 0, $"{call}: blood on the glass stays on the camera it fell on (seen there in {own} pictures, on the other in {wrong} of {there})");
             // The button lay over the newspaper's last line.
             k.Turn(1, null);
             k.Want(p.Phase == "outro", $"{call}: the video comes to its summary");

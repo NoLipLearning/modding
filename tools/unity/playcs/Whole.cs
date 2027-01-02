@@ -101,12 +101,14 @@ static partial class Program
         // What the last drawing of the display came with.
         var (words, orders, afresh) = ("", 0, false);
         var flickers = new Flickers();
+        PaidLeave.Replay.PostParams lens = null;
         answers["screen.Render"] = a => { drawn++; flickers.Seen((PaidLeave.Three.Scene)a[0], ((PaidLeave.Replay.PostParams)a[2]).flash, (double)a[3]); ((PaidLeave.Three.Scene)a[0]).UpdateMatrixWorld(); effects.Drawn(); return null; };
         // ORBIT=<folder>: pictures of the video's circling view (Orbit.cs).
         var circling = Environment.GetEnvironmentVariable("ORBIT");
         answers["screen.Draw"] = a =>
         {
             drawn++;
+            lens = (PaidLeave.Replay.PostParams)a[1];
             flickers.Seen(((IViews)a[0]).scene, ((PaidLeave.Replay.PostParams)a[1]).flash, (double)a[2]);
             ((IViews)a[0]).scene.UpdateMatrixWorld();
             if (circling != null && ((PaidLeave.Replay.PostParams)a[1]).recon) Orbit.Look((IViews)a[0], (double)a[2], circling, (Environment.GetEnvironmentVariable("ALONE") ?? "").Replace("calls:", ""));
@@ -260,7 +262,7 @@ static partial class Program
                 for (var k = 0; k < last.Length; k += 2 + (int)last[k + 1]) if (last[k] == (int)Order.strokeText && book[(int)last[k + 2]] == text) return true;
                 return false;
             }
-            var kit = new Sweep.Kit { Lowest = Lowest, Edged = Edged, Shot = Shot, App = app, Made = made, Site = site, Content = content, Want = Want, Turn = Turn, Faults = () => faults, Films = () => film, Missing = missing, Display = () => words, Browsed = () => browsed };
+            var kit = new Sweep.Kit { Lens = () => lens, Lowest = Lowest, Edged = Edged, Shot = Shot, App = app, Made = made, Site = site, Content = content, Want = Want, Turn = Turn, Faults = () => faults, Films = () => film, Missing = missing, Display = () => words, Browsed = () => browsed };
             Sweep.Listen(kit);
             if (alone == "buttons") Sweep.Buttons(kit);
             else if (alone.StartsWith("modes")) Sweep.Modes(kit, alone.Length > 6 ? alone[6..] : "");

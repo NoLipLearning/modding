@@ -396,7 +396,7 @@ namespace PaidLeave.Replay
             if (n == null) return;
             const double x = 150, w = W - 300;
             var head = WrapLines(ctx, n.headline, w - 40, 28);
-            var h = 74 + head.Count * 32;
+            var h = 84 + head.Count * 32;
             // Above the buttons, which covered its last line.
             var y = Math.Min(H - 70, s.floor - 8) - h;
             ctx.FillStyle = "#ece6d6";
