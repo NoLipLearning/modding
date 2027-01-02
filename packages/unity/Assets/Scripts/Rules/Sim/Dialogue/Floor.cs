@@ -428,6 +428,7 @@ namespace PaidLeave.Sim
         {
             var f = world.floor;
             e.t = world.t;
+            if (lane == "radio") e.text = Backup.TimeLeft(world, e.text);
             e.dur = LineSeconds(
                 e.text,
                 VoiceOf(e),
@@ -753,7 +754,21 @@ namespace PaidLeave.Sim
         public static bool Arrived(World w, string text) =>
             MedicsHere(w) && MEDICS_COMING.IsMatch(text)
             || w.ems?.staged != true && MEDICS_STAGING.IsMatch(text)
-            || BACKUP_COMING.IsMatch(text) && w.officers.Exists(o => o.ai?.onSceneAt >= 0);
+            || BACKUP_COMING.IsMatch(text) && w.officers.Exists(o => o.ai?.onSceneAt >= 0)
+            || w.backup != null && PLANNED.IsMatch(text);
+
+        /// <summary>The call's own "Unit 14 is en route to back you. E.T.A. four minutes.": old news once the officer has called for backup.</summary>
+        static readonly Regex PLANNED = Js.Re(@"\b(unit 14|fourteen|backup)\b.*\bminutes?\b", "i");
+
+        /// <summary>It still had the radio as the officer called, and the answer waited behind a line that nobody heard.</summary>
+        internal static void ForgetPlanned(World world)
+        {
+            var f = world.floor;
+            var n = f.now.radio;
+            if (n == null || !world.events.Exists(e => e.type == "radio" && e.t == n.from && PLANNED.IsMatch(e.text ?? ""))) return;
+            f.now["radio"] = null;
+            f.freeAt["radio"] = f.endedAt["radio"] = world.t;
+        }
 
         /// <summary>Once a tick: lines whose turn has come are said, and remarks that waited too long are let go.</summary>
         public static void UpdateFloor(World world)
