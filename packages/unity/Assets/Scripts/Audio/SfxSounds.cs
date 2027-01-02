@@ -771,6 +771,9 @@ namespace PaidLeave.GameSound
             {
                 // Pepper into the blades: they choke on it and come back.
                 case "fan": Hit(d, 0.3, 3200, 1500, 0.34, Pass.Band, 1.5); Beep(d, 210 * low, 0.28, 0.22, Wave.Saw, 120 * low); Beep(d, 120 * low, 0.3, 0.14, Wave.Saw, 205 * low, 0.26); break;
+                case "squirt": Spray(at); break;
+                case "snatch": Hit(d, 0.09, 1800, 5200, 0.4, Pass.Band, 3); Boing(210, 0.22); break;
+                case "giveback": Hit(d, 0.06, 2600, 900, 0.3, Pass.Band, 2.5); break;
                 case "drip": Hit(d, 0.12, 2400, 900, 0.16, Pass.Band, 2); break;
                 // The recordings, each in the voice of whoever is in there, out through a layer of vinyl.
                 case "coughfit": if (!Voice(new[] { "coughfit" }, at, 1, 0, pick)) Voice(new[] { "cough" }, at, 1, 0, pick); Hit(d, 0.1, 500, 200, 0.2, Pass.Low, 2); break;

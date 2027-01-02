@@ -56,6 +56,55 @@ namespace PaidLeave.Core
             };
         }
 
+        /// `--call=hot-air:thief --seconds=16`: somebody takes the can out of the player's hand and runs. Seen from outside until the chase, then through the bodycam.
+        public static void Thief(Play play)
+        {
+            double tick = -1;
+            play.NoRadio = true;
+            play.OutsideMe = true;
+            play.Outside = f =>
+            {
+                var o = play.World.officer.pos;
+                return (new Vec3 { x = o.x + 1.2, y = o.y + 1.6, z = o.z + 5 }, new Vec3 { x = o.x + 0.9, y = o.y + 0.75, z = o.z }, 58);
+            };
+            play.TestInput = i =>
+            {
+                var w = play.World;
+                var h = w.horde;
+                if (tick < 0)
+                {
+                    // All of them before the officer but one.
+                    Protest.AtOnce(w, 11);
+                    (h.wave, h.toSpawn) = (3, 0);
+                    var all = w.civilians.FindAll(c => c.suit != null && c.state != "gone");
+                    double fx = -Math.Sin(w.officer.yaw), fz = -Math.Cos(w.officer.yaw);
+                    for (var n = 0; n < all.Count; n++)
+                    {
+                        var (c, s) = (all[n], all[n].suit);
+                        double far = n == 0 ? -5.5 : 4.5 + n % 3 * 1.9, side = n == 0 ? 0.6 : (n - 5.5) * 1.05;
+                        c.pos = new Vec3 { x = w.officer.pos.x + fx * far - fz * side, y = c.pos.y, z = w.officer.pos.z + fz * far + fx * side };
+                        (s.coming, s.to, s.until, s.behind, s.role) = (false, null, w.t + 6 + n % 4, null, "march");
+                        c.yaw = Math.Atan2(w.officer.pos.x - c.pos.x, w.officer.pos.z - c.pos.z);
+                        c.path = new List<Vec3>();
+                    }
+                }
+                if (Protest.ThiefOf(w, w.officer) is { } who && w.t > who.suit.at + 1.5) play.Outside = null;
+                if (w.tick != tick)
+                {
+                    tick = w.tick;
+                    w.officer.gear ??= new List<string>(Protest.GEAR);
+                    if (w.officer.weapon != 3 && Protest.ThiefOf(w, w.officer) == null) w.officer.weapon = 3;
+                    h.protest.broke = -1;
+                    // (One is enough here.)
+                    h.protest.stealAt = w.t is > 2 and < 4 ? w.t : 999;
+                }
+                // They stand there with their back to the one who comes.
+                if (Protest.ThiefOf(w, w.officer) == null && w.t < 9) return;
+                var b = MarchBot.Input(w, 0);
+                (i.move, i.yaw, i.pitch, i.fire, i.aim, i.sprint, i.interact, i.weapon) = (b.move, b.yaw, b.pitch, b.fire, b.aim, b.sprint, b.interact, b.weapon);
+            };
+        }
+
         /// `--call=hot-air:full`: as many suits as there can be, all at once and nobody going home, with somebody already dressed who sprays. For measuring speed.
         public static void Full(Play play)
         {

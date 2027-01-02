@@ -201,6 +201,7 @@ static partial class Program
             double high = 0, deep = 0, most = 0, wide = 0, close = 0, looks = 0, row = 0;
             var (ways, who) = (new Dictionary<string, int>(), new Dictionary<string, int>());
             var there = new Dictionary<string, Vec3>();
+            var (mixed, longest, gone) = (0, 0, 0);
             var (popped, vanished, came, wait, since) = (0, 0, 0, 0.0, -1.0);
             while (!w.mission.ended && w.t < 480)
             {
@@ -217,6 +218,10 @@ static partial class Program
                     if (now) there[c.id] = new Vec3(c.pos); else there.Remove(c.id);
                     if (now && since >= 0 && !c.suit.coming) { wait = Math.Max(wait, w.t - since); since = -1; }
                 }
+                // Somebody took the can: it never lasts, and nobody else has it then.
+                var robbed = w.officers.Count(o => Protest.ThiefOf(w, o) != null);
+                if (robbed > 1 || w.officers.Exists(o => Protest.ThiefOf(w, o) != null && o.weapon == 3)) mixed++;
+                longest = Math.Max(longest, gone = robbed > 0 ? gone + 1 : 0);
                 for (; told < w.events.Count; told++)
                 {
                     var e = w.events[told];
@@ -247,6 +252,7 @@ static partial class Program
             Check(ways.GetValueOrDefault("sick") is > 8 and < 80, $"some throw up ({ways.GetValueOrDefault("sick")})");
             Check(popped == 0 && vanished == 0, $"nobody appears or vanishes in plain view ({came} came, {popped} appeared, {vanished} vanished)");
             Check(wait < 25, $"a wave is there soon ({wait:0.0} s at most till the first one is at the crossing)");
+            Check(ways.GetValueOrDefault("snatch") is >= 1 and < 9 && ways.GetValueOrDefault("giveback") == ways.GetValueOrDefault("snatch") && mixed == 0 && longest < 16 * 30, $"somebody runs off with the can, and it comes back every time ({ways.GetValueOrDefault("snatch")} times, {longest / 30.0:0.0} s at most)");
             foreach (var k in new[] { "fly", "waddle", "roll", "shed", "coughfit", "hurl", "slip", "tight", "ball" }) Check(ways.ContainsKey(k), k);
             Check(row > 1, $"they go over like dominoes ({row} in a row)");
             Check(high is > 2 and < 6, $"who flies leaves the ground ({high:0.0} m up)");

@@ -247,6 +247,8 @@ namespace PaidLeave.Sim
         {
             if (!On(world)) return input;
             var o = world.officer;
+            // Somebody has it (ProtestThief.cs).
+            if (ThiefOf(world, o) != null) return input.weapon is 1 or 3 or 4 ? new PlayerInput(input) { weapon = null } : input;
             if (input.weapon == 1 || input.weapon == 4 || input.aim && o.weapon == 0 && input.weapon == null) return new PlayerInput(input) { weapon = 3 };
             return input;
         }
@@ -362,7 +364,7 @@ namespace PaidLeave.Sim
                 else
                 {
                     // That tickles. They look round for it, but not at once: about long enough for a good burst.
-                    if (su.until < world.t + 5 && su.act != "charge") (su.to, su.until) = (null, world.t + 1.2);
+                    if (su.until < world.t + 5 && su.act is not ("charge" or "sneak" or "thief")) (su.to, su.until) = (null, world.t + 1.2);
                     Says(world, who, IN_LINES, rng, 5);
                 }
             }
@@ -388,7 +390,7 @@ namespace PaidLeave.Sim
         /// <summary>One less for this part, once each: whoever is on their way home already, or full, was counted then.</summary>
         static void Counts(World world, Suit s)
         {
-            if (s.act is "walk" or "charge" or "spent") world.horde.protest.done++;
+            if (s.act is "walk" or "charge" or "spent" or "sneak" or "thief") world.horde.protest.done++;
         }
 
         static void Fill(World world, Civilian c, Rng rng)
@@ -470,6 +472,7 @@ namespace PaidLeave.Sim
             Waves(world, rng);
             var mine = new List<Civilian>();
             foreach (var c in world.civilians) if (c.suit != null && c.state != "gone") mine.Add(c);
+            Thieves(world, mine);
             foreach (var c in mine)
             {
                 c.t += Types.DT;
@@ -517,7 +520,7 @@ namespace PaidLeave.Sim
             {
                 if (c.suit == null || c.state == "gone" || c.suit.hurt) continue;
                 here++;
-                if (c.suit.act == "walk" || c.suit.act == "charge" || c.suit.act == "spent" || c.suit.act is "fill" or "fly" or "tight" or "ball") left++;
+                if (c.suit.act == "walk" || c.suit.act == "charge" || c.suit.act == "spent" || c.suit.act is "sneak" or "thief" or "fill" or "fly" or "tight" or "ball") left++;
             }
             if (p.phase == "march" && h.wave > 0 && h.toSpawn <= 0)
             {
@@ -586,7 +589,7 @@ namespace PaidLeave.Sim
             {
                 if (c.mob?.held != true) continue;
                 if (c.state == "gone") return c;
-                if (c.suit?.act == "out" && world.t > c.suit.at + 6 && (old == null || c.suit.at < old.suit.at)) old = c;
+                if (c.suit?.act == "out" && world.t > c.suit.at + 6 && (old == null || c.suit.at < old.suit.at) && !Seen(world, c.pos, c.suit.size, true)) old = c;
             }
             if (old != null) Horde.ClearBody(world, old);
             return old;
@@ -733,6 +736,9 @@ namespace PaidLeave.Sim
         {
             var s = c.suit;
             var since = world.t - s.at;
+            // Off their feet or out of it: they let go of what was never theirs.
+            if (s.loot >= 0 && (s.act != "thief" || c.state == "down")) GiveBack(world, c, TANK);
+            if (s.act is "thief" or "sneak" && c.state == "down") (s.act, s.at, s.prey) = ("walk", world.t, -1);
             // The pepper in there only ever thins out once it is over.
             if (s.act == "out")
             {
@@ -819,6 +825,16 @@ namespace PaidLeave.Sim
             var blind = s.blind > world.t;
             // (In a line once they are all there.)
             var lead = s.behind != null && !s.coming ? Ahead(world, c) : null;
+            if (s.act == "sneak")
+            {
+                Sneak(world, c, since, rng);
+                return;
+            }
+            if (s.act == "thief")
+            {
+                Thief(world, c, since, rng);
+                return;
+            }
             if (s.act == "charge")
             {
                 Charge(world, c, o, ox, oz, d, since, rng);
@@ -944,7 +960,7 @@ namespace PaidLeave.Sim
         {
             var s = c.suit;
             // Lost on the way, and nobody has seen them yet: they try again from somewhere else.
-            if (world.t > s.at + 35 && Turn(world, s, 10) && !Seen(world, c.pos, s.size))
+            if (world.t > s.at + 35 && Turn(world, s, 10) && !Seen(world, c.pos, s.size, true))
             {
                 world.horde.toSpawn++;
                 world.horde.protest.from = null;
@@ -1187,7 +1203,7 @@ namespace PaidLeave.Sim
             var at = c.path.Count > 0 ? new XZ { x = c.path[0].x, z = c.path[0].z } : s.exit;
             // Gone as soon as nobody can see it. An officer who came along: on to the next corner.
             var there = V8.Hypot(s.exit.x - c.pos.x, s.exit.z - c.pos.z) < 1.5;
-            if ((there || world.t > s.left + 14 && Turn(world, s, 10)) && !Seen(world, c.pos, s.size) || world.t > s.left + 150)
+            if ((there || world.t > s.left + 14 && Turn(world, s, 10)) && !Seen(world, c.pos, s.size, true) || world.t > s.left + 150)
             {
                 Horde.ClearBody(world, c);
                 return;
@@ -1532,7 +1548,7 @@ namespace PaidLeave.Sim
             f.wear = WORN[s.kind + Js.Str(s.look)];
             if (s.sick > 0) f.sick = Js.Round(s.sick * 50) / 50;
             if (s.wet > 0) f.wet = Js.Round(s.wet * 50) / 50;
-            f.hold = Up(c) && s.act != "fill" ? s.sign : null;
+            f.hold = s.loot >= 0 ? "fogger" : Up(c) && s.act != "fill" ? s.sign : null;
             // Every cough goes through the whole balloon.
             f.air = Js.Round((s.air + (s.fit >= 0 ? Bark(world.t - s.fit) * 0.1 : 0)) * 50) / 50;
             f.haze = Js.Round(s.haze * 50) / 50;

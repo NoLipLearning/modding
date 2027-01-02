@@ -29,6 +29,8 @@ namespace PaidLeave.Views
             {
                 // Out of the fan like a fire hose, all the way to the road.
                 case "hurl": return new[] { One(0.74, 0.42, Math.PI, 1.7, 1.07, 1.3, 0.14, LUNCH), One(0.71, 0.42, Math.PI - 0.22, 1.25, 0.95, 1.1, 0.085, SOUP), One(0.76, 0.42, Math.PI + 0.26, 1.35, 0.95, 1.0, 0.075, LUNCH) };
+                // Somebody who has an officer's can, out in front of them.
+                case "squirt": return new[] { One(1.05, 0.75, 0, 2.6, 0.45, 0.8, 0.035, SOUP) };
                 case "rain": return new[] { One(0.5, 0.45, Math.PI, 0.5, 0.9, 0.28, 0.026, LUNCH) };
                 case "burst":
                 {
