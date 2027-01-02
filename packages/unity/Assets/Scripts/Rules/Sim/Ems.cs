@@ -61,6 +61,8 @@ namespace PaidLeave.Sim
         public double? clear;
         /// <summary>Told the officer the door is locked.</summary>
         public bool knocked;
+        /// <summary>Held up by a locked door just now.</summary>
+        public bool barred;
         /// <summary>Dispatch has been asked for another one while this one was pulling away.</summary>
         public bool? again;
         /// <summary>Somebody else has been driving their ambulance about since then; and they have given up on it.</summary>
@@ -583,8 +585,10 @@ namespace PaidLeave.Sim
             var yaw = go + (turns.First(
                 r => EmsPatient.CotFits(world, EmsCrew.Ahead(at, go + r, EmsCrew.GURNEY_REACH), go + r)
             ) ?? 0);
+            // The one who treats goes in front: in a hallway there is no getting past the stretcher.
+            var front = EmsCrew.Ahead(at, yaw, EmsCrew.GURNEY_REACH + 1.35);
             e.medics = new List<Medic> {
-                EmsCrew.NewMedic(EmsCrew.SideStep(at, yaw, 0.8), yaw),
+                EmsCrew.NewMedic(Nav.Walkable(world.level, at, front) ? front : EmsCrew.SideStep(at, yaw, 0.8), yaw),
                 EmsCrew.NewMedic(at, yaw),
             };
             e.gurney = new EmsCallGurney {
@@ -654,6 +658,24 @@ namespace PaidLeave.Sim
             return true;
         }
 
+        /// <summary>
+        /// The one with the stretcher lets the other one by first, where it is going to stand in their way: in a small flat
+        /// it was parked across the only way through, and the one who treats ran against it for twelve seconds.
+        /// </summary>
+        static bool AfterYou(World world, EmsCall e, Medic a, Medic b)
+        {
+            var far = SharedMath.Dist2d(b.pos, e.plan.push);
+            if (a.path.Count == 0 || far < 0.7 || far > 3.5 || (a.goal?.moved.stuck ?? 0) > 1) return false;
+            var cot = EmsCrew.Ahead(e.plan.push, e.plan.gurneyYaw, EmsCrew.GURNEY_REACH);
+            var from = a.pos;
+            foreach (var to in a.path)
+            {
+                if (EmsBeside.OffLine(cot, from, to) < 1 || EmsBeside.OffLine(e.plan.push, from, to) < 0.7) return true;
+                from = to;
+            }
+            return false;
+        }
+
         internal static void Approach(World world, EmsCall e, Vehicle car)
         {
             var a = e.medics.At(0);
@@ -720,6 +742,7 @@ namespace PaidLeave.Sim
             var there = EmsCrew.GoTo(world, a, e.plan.treat, e.plan.treatFace, 40);
             if (ready && Js.Truthy(e.squeezed))
                 EmsCrew.GoTo(world, b, EmsCrew.Ahead(e.plan.treat, e.plan.head, -0.75), e.plan.treatFace, 40);
+            else if (ready && AfterYou(world, e, a, b)) (b.path, b.goal) = (new List<Vec3>(), null);
             else if (ready) EmsCrew.GoTo(world, b, e.plan.push, e.plan.gurneyYaw, 40);
             // A locked door in the way: they wait for the officer to open it.
             double locked = world.doors.IndexWhere(
@@ -728,12 +751,25 @@ namespace PaidLeave.Sim
             );
             if (locked >= 0)
             {
-                foreach (var m in e.medics) if (m.goal != null) m.goal.at = world.t;
+                foreach (var m in e.medics)
+                {
+                    if (m.goal != null) m.goal.at = world.t;
+                    // (Standing there, not running on the spot against it.)
+                    if (m.path.Count != 0 && Doors.DoorDistance(world, locked, m.pos) < 0.9 && Doors.ShutDoorCrossing(world, m.pos, m.path[0]) != null) m.path = new List<Vec3>();
+                }
+                e.barred = true;
                 if (!e.knocked)
                 {
                     e.knocked = true;
                     EmsCare.MedicSay(world, "Door's locked, officer. Can you get it open?");
                 }
+                return;
+            }
+            // It is open: on they go, by a fresh look at the way.
+            if (e.barred)
+            {
+                e.barred = false;
+                foreach (var m in e.medics) if (m.path.Count == 0) m.goal = null;
                 return;
             }
             if (!there) return;
@@ -883,6 +919,9 @@ namespace PaidLeave.Sim
 
         internal const double HELD_AT = 0.62;
 
+        /// <summary>The fastest either of them steps with somebody in their hands (m/s).</summary>
+        internal const double LIFT_STEP = 4.5;
+
         internal static void Load(World world, EmsCall e, Vehicle car)
         {
             var a = e.medics.At(0);
@@ -917,6 +956,14 @@ namespace PaidLeave.Sim
                     var faces = ends
                         ? new List<double> { plan.head + Math.PI, plan.head }
                         : new List<double> { plan.treatFace, plan.treatFace };
+                    // (Each to the end they are nearer to: in a small flat the two of them changed places through one doorway,
+                    // and got in each other's way there for five seconds.)
+                    if (SharedMath.Dist2d(a.pos, spots[1]) + SharedMath.Dist2d(b.pos, spots[0]) + 0.5
+                        < SharedMath.Dist2d(a.pos, spots[0]) + SharedMath.Dist2d(b.pos, spots[1]))
+                    {
+                        spots.Reverse();
+                        faces.Reverse();
+                    }
                     var set = new List<Medic> { a, b }.Map(
                         (m, i) => EmsCrew.GoTo(world, m, spots[(int)i], faces[(int)i], 5)
                         && Math.Abs(SharedMath.WrapAngle(m.yaw - faces[(int)i])) < 0.25
@@ -984,6 +1031,7 @@ namespace PaidLeave.Sim
                             new Vec3 { x = at.x + g.pos.x - l.from.x, y = 0, z = at.z + g.pos.z - l.from.z },
                             g
                         );
+                        var had = new Vec3(m.pos);
                         m.pos = new Vec3 { x = at.x + dx + side.x * over, y = 0, z = at.z + dz + side.z * over };
                         // Backed up against a wall with them: along it, not into it.
                         Player.Collide(
@@ -992,6 +1040,9 @@ namespace PaidLeave.Sim
                             ColliderGrid.SolidsNearPoint(StopCar.GeometryNow(world).solids, m.pos.x, m.pos.z, 0.4),
                             world.level.bounds
                         );
+                        // (Past the post of a doorway in a few steps, not from one side of it to the other at once.)
+                        var hop = SharedMath.Dist2d(had, m.pos) / (LIFT_STEP * Types.DT);
+                        if (hop > 1) m.pos = new Vec3 { x = had.x + (m.pos.x - had.x) / hop, y = 0, z = had.z + (m.pos.z - had.z) / hop };
                         EmsCrew.Settle(m, EmsPose.LiftPose(up), 14);
                     }
                     if (t < HOLD_S + UP_S + ACROSS_S + DOWN_S + 0.1) return;

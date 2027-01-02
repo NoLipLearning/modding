@@ -3107,7 +3107,7 @@ section[data-screen='settings'][data-tab='quick'] .cols > div > :not([data-quick
 /* Pat-down result card (ui/searchToast.ts). */
 .searchToast {
   position: fixed;
-  right: 24px;
+  right: 72px;
   top: 30%;
   z-index: 5;
   min-width: 220px;

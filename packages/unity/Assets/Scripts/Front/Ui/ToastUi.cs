@@ -38,7 +38,6 @@ namespace PaidLeave.Front
             foreach (var id in new[] { "code4Toast", "searchToast", "secretToast" }) Doc.ById(id)?.Remove();
         }
 
-        static string Icon(string kind) => kind switch { "gun" => "🔫", "knife" => "🔪", "drugs" => "💊", "cash" => "💵", "junk" => "🗑️", _ => "undefined" };
         /// ui/searchToast.ts: what a pat-down turned up, `{ kind, text }` each.
         public static void Search(IReadOnlyList<Json> finds)
         {
@@ -47,7 +46,7 @@ namespace PaidLeave.Front
             if (finds.Count > 0)
             {
                 var ul = Doc.Create("ul");
-                foreach (var f in finds) ul.Append(Doc.El("li", f["kind"].Text, $"{Icon(f["kind"].Text)} {f["text"].Text}"));
+                foreach (var f in finds) ul.Append(Doc.El("li", f["kind"].Text, f["text"].Text));
                 all.Add(ul);
             }
             Card("searchToast", "searchToast", 5200, 6000, all.ToArray());

@@ -26,6 +26,12 @@ namespace PaidLeave.Sim
             alone = o.alone;
             path = o.path;
             stuck = o.stuck;
+            work = o.work;
+            step = o.step;
+            at = o.at;
+            did = o.did;
+            way = o.way;
+            gone = o.gone;
         }
         public object Copy() => new Stop(this);
     }

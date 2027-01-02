@@ -42,6 +42,7 @@ namespace PaidLeave.Sim
             @out = o.@out;
             clear = o.clear;
             knocked = o.knocked;
+            barred = o.barred;
             again = o.again;
             strayAt = o.strayAt;
             onFoot = o.onFoot;

@@ -335,7 +335,15 @@ namespace PaidLeave.Sim
             StreetLine Speak(double wi, string cue)
             {
                 var post = world.walkers[(int)wi].post;
-                var lines = post != null ? Own(post.id, cue) : Street(wi, cue);
+                List<string> For(string c) => post != null ? Own(post.id, c) : Street(wi, c);
+                // Asked what they are doing, they always have an answer.
+                if (cue == "ask")
+                {
+                    if (Speak(wi, "stare") is { } now) return now;
+                    if (Speak(wi, "pass") is { } small) return small;
+                    return new StreetLine { text = For("stare").At(0) ?? "I didn't do anything.", wi = wi };
+                }
+                var lines = For(cue);
                 var left = lines.FindAll(l => !st.said.Contains(l));
                 if (left.Count == 0) return (StreetLine)null;
                 var text = left[(int)(Modifiers.HashSeed(
@@ -352,7 +360,7 @@ namespace PaidLeave.Sim
             {
                 world.stopSays.Shift();
                 var line = world.t - next.t <= 4
-                && Can(world.walkers[(int)next.wi], next.wi) ? Speak(next.wi, next.cue) : null;
+                && Can(world.walkers[(int)next.wi], next.wi) ? (next.text != null ? new StreetLine { text = next.text, wi = next.wi } : Speak(next.wi, next.cue)) : null;
                 if (line != null) return line;
             }
 

@@ -329,7 +329,8 @@ namespace PaidLeave.Front
                 Extra("cues", 7, pen => Draw.Txt(pen, string.Join("  ·  ", w.Cues), W / 2, BarY() - 28, 15, "#ffd34d", "center", Draw.Display, "600"));
             // Not under the controls list, which used to print over it. A scene's choice stays to its right.
             var saidNo = new[] { w.MissionRefused, w.Refused }.Any(r => r != null && w.T - r.T < 3);
-            if (s.Wheel && near && w.Alive && !wheelOpen && !s.Paused && (!s.ShowHelp || w.Choosing))
+            // (Between calls the list is about somebody stopped on the street, and empty without one.)
+            if (s.Wheel && (near || w.Patrol) && w.Alive && !wheelOpen && !s.Paused && (!s.ShowHelp || w.Choosing))
                 Part("quick", 5, pen => DrawQuick(pen, BarY() - 50, L("talk"), saidNo, s.Faces, s.ShowHelp || s.ShowNotes));
             if (pr != "" && !wheelOpen) Part("prompt", 3, pen => Prompt.DrawPrompt(pen, Prompt.ParsePrompt(pr), W / 2, BarY() - 6, 19));
             if (s.Hint && !wheelOpen && !s.Paused) Extra("hint", 7, pen => DrawHint(pen, BarY() - 6 - (pr != "" ? Scale.Fs(46) : 0)));

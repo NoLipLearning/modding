@@ -216,6 +216,17 @@ namespace PaidLeave.Sim
                 foreach (var o in here.Each())
                     if (o.path.Count != 0 && (o.goal == "leave" || o.goal == "flee") && Math.Abs(o.pos.y - c.pos.y) < 1)
                         StepAside(world, c.pos, o.pos, o.path[0]);
+                // And for the medics with their stretcher: in a hallway they went through the two neighbours in it.
+                var e = world.ems;
+                if (e == null || e.patient == c.id) continue;
+                foreach (var m in e.medics)
+                {
+                    if (m.gone || m.seat != null || m.down == true || (m.path.Count == 0 && m.act != "drip")) continue;
+                    StepAside(world, c.pos, m.pos, m.path.At(0) ?? EmsCrew.Ahead(m.pos, m.yaw, 1));
+                }
+                if (e.grip && e.gurney.visible && e.medics.At(1)?.path.Count > 0)
+                    foreach (var z in new[] { 0.0, EmsCrew.CotHalf(e.gurney.tilt ?? 0) })
+                        StepAside(world, c.pos, EmsCrew.Ahead(e.gurney.pos, e.gurney.yaw, z), EmsCrew.Ahead(e.gurney.pos, e.gurney.yaw, z + 1));
             }
         }
 

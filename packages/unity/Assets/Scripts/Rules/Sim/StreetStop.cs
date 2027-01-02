@@ -41,6 +41,15 @@ namespace PaidLeave.Sim
         /// <summary>The way round what is between them and the officer they follow.</summary>
         public List<XZ> path;
         public double? stuck;
+        /// <summary>What is being done with them (see `StreetWork`): which, how far along, and when the next step may come.</summary>
+        public string work;
+        public double? step;
+        public double? at;
+        /// <summary>What has been done with them already.</summary>
+        public List<string> did;
+        /// <summary>The line they are walking, and how much of it they have done (m).</summary>
+        public XZ way;
+        public double? gone;
     }
 
     public static class StreetStop
@@ -129,12 +138,14 @@ namespace PaidLeave.Sim
             if (s.phase == "booked") return s.goIn != null ? "cuffedStand" : null;
             if (s.phase != "held") return null;
             if (world != null && Cuffing(world, w)) return "cuffedStand";
+            if (StreetWork.OnTheLine(w)) return "balance";
+            if (s.work == "search") return "handsUp";
             if (s.mood == "hands") return HandsUp.StreetPose(world, $"walker:{Js.Str(world?.walkers.IndexOf(w) ?? 0)}", world == null ? 0 : world.t - s.since);
             return s.mood == "phone" ? "holdPhone" : HandsUp.StreetNo(world, $"walker:{Js.Str(world?.walkers.IndexOf(w) ?? 0)}", world == null ? 0 : world.t - s.since);
         }
 
         /// <summary>Whoever the acting officer is facing and could do something about now, or -1.</summary>
-        internal static double Facing(World world)
+        public static double Facing(World world)
         {
             var o = world.officer;
             if (world.opts.freeRoam != true || !o.alive || o.seated == true || o.hose != null || o.weapon == 4)
@@ -219,9 +230,9 @@ namespace PaidLeave.Sim
             return busy ? "Handcuffing…" : "F  Hold: handcuff   F  Tap: let them go";
         }
 
-        internal static void Tell(World world, double wi, string cue)
+        internal static void Tell(World world, double wi, string cue, string text = null)
         {
-            (world.stopSays ??= new List<WorldStopSays>()).Add(new WorldStopSays { wi = wi, cue = cue, t = world.t });
+            (world.stopSays ??= new List<WorldStopSays>()).Add(new WorldStopSays { wi = wi, cue = cue, t = world.t, text = text });
         }
 
         internal static void Begin(World world, Walker w, double wi)
@@ -341,6 +352,8 @@ namespace PaidLeave.Sim
                 world.events.Add(new SimEvent { t = world.t, type = "streetCuffs", walker = wi, at = new Vec3(w.pos) });
                 MissionRules.OfficerSay(world, $"Dispatch, {(o.name ?? "Unit 12")}, one in custody.");
                 Tell(world, wi, "bump");
+                // Dispatch has a question, when nobody has turned anything up.
+                if (w.stop.did?.Count > 0) MissionRules.Radio(world, StreetWork.Deserved(world, s, wi) ? "Copy, twelve. One in custody." : "Twelve, for what?");
                 return true;
             }
             if (o.cuffProg <= 0) return false;
@@ -462,6 +475,57 @@ namespace PaidLeave.Sim
             if (Js.Truthy(way?.Count)) s.path = way.ConvertAll(p => new XZ { x = p.x, z = p.z });
         }
 
+        /// <summary>Nobody else comes this near to an officer and whoever they have stopped, or to the line between them (m).</summary>
+        internal const double ROOM = 1.5;
+
+        /// <summary>
+        /// Passers-by go round somebody who has been stopped: they crowded in, and stood in front of the officer's camera (film, Jan 2).
+        /// True when this was their step.
+        /// </summary>
+        internal static bool GiveRoom(World world, Walker w, double wi, List<XZ> walk)
+        {
+            foreach (var x in world.walkers)
+            {
+                if (x == w || x.stop == null || x.stop.phase != "held" && x.stop.phase != "cuffed") continue;
+                var o = world.officers.At(x.stop.by);
+                if (o == null || !o.alive || o.seated == true || V8.Hypot(o.pos.x - x.pos.x, o.pos.z - x.pos.z) > 7) continue;
+                if (V8.Hypot(w.pos.x - x.pos.x, w.pos.z - x.pos.z) > 10) continue;
+                XZ Off(XZ p)
+                {
+                    double ax = o.pos.x - x.pos.x, az = o.pos.z - x.pos.z, l = ax * ax + az * az;
+                    var k = l < 1e-6 ? 0 : Math.Max(0, Math.Min(1, ((p.x - x.pos.x) * ax + (p.z - x.pos.z) * az) / l));
+                    return new XZ { x = p.x - x.pos.x - ax * k, z = p.z - x.pos.z - az * k };
+                }
+                var off = Off(w.pos);
+                var d = V8.Hypot(off.x, off.z);
+                if (d > ROOM + 0.8) continue;
+                BrainLife.LifeDisturbed(w);
+                var (ux, uz) = d > 0.01 ? (off.x / d, off.z / d) : (1, 0);
+                double gx = 0, gz = 0;
+                if (walk != null && walk.Count > 0)
+                {
+                    // (A corner of their round that is in there: the next one.)
+                    for (var n = 0; n < walk.Count && Off(walk[(int)w.next]) is var c && V8.Hypot(c.x, c.z) < ROOM + 0.5; n++) w.next = (w.next + 1) % walk.Count;
+                    var to = walk[(int)w.next];
+                    var far = Js.Or(V8.Hypot(to.x - w.pos.x, to.z - w.pos.z), 1);
+                    (gx, gz) = ((to.x - w.pos.x) / far, (to.z - w.pos.z) / far);
+                }
+                var inward = gx * ux + gz * uz;
+                if (d >= ROOM && inward >= 0 && walk != null) return false;
+                // Along the edge of it, the way they were going; straight at it, left or right by who they are.
+                var along = gx * uz - gz * ux;
+                double side = Math.Abs(along) > 0.15 ? Math.Sign(along) : wi % 2 == 0 ? 1 : -1;
+                var push = d >= ROOM ? 0 : 1 + (ROOM - d) * 2;
+                double dx = uz * side + ux * push, dz = -ux * side + uz * push, h = V8.Hypot(dx, dz);
+                Traffic.StrollStep(world, w, new XZ { x = dx / h, z = dz / h });
+                w.pose = null;
+                Turn(w, new XZ { x = w.pos.x + dx, z = w.pos.z + dz }, 6);
+                w.phase += Types.DT * 7;
+                return true;
+            }
+            return false;
+        }
+
         internal static void Turn(Walker w, XZ to, double rate)
         {
             var yaw = V8.Atan2(to.x - w.pos.x, to.z - w.pos.z);
@@ -552,6 +616,7 @@ namespace PaidLeave.Sim
                 case "held":
                     w.react = null;
                     if (o == null || V8.Hypot(o.pos.x - w.pos.x, o.pos.z - w.pos.z) > LEFT) Release(w);
+                    else if (StreetWork.OnTheLine(w) && !Cuffing(world, w)) return true;
                     else if (Cuffing(world, w))
                         Turn(w, new XZ { x = 2 * w.pos.x - o.pos.x, z = 2 * w.pos.z - o.pos.z }, 9);
                     else Turn(w, o.pos, 6);
