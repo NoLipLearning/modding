@@ -63,6 +63,8 @@ namespace PaidLeave.Sim
         public double bend;
         /// <summary>Where they were at the end of the last tick, and where they began to count whether they get anywhere.</summary>
         public double lastX, lastZ, markX, markZ;
+        /// <summary>Somebody is falling against them: when it reaches them (0: nobody), which way and how hard.</summary>
+        public double topple, toppleX, toppleZ, toppleV;
         public double stuck;
         /// <summary>Ticks between two people on the ground with no way out.</summary>
         public double wedged;
@@ -483,8 +485,10 @@ namespace PaidLeave.Sim
                 var m = c.mob;
                 var got = Math.Sqrt((c.pos.x - m.lastX) * (c.pos.x - m.lastX) + (c.pos.z - m.lastZ) * (c.pos.z - m.lastZ)) / Types.DT;
                 (m.lastX, m.lastZ) = (c.pos.x, c.pos.z);
-                Stuck(world, c, want);
-                Show(c, Pose(world, c, reeling), yaw, Math.Min(speed, got), c.mob.act == "flinch" || c.mob.act == "duck" ? 14 : 7);
+                // Still getting up they aren't stuck, and their legs don't run.
+                var rises = world.rising?[c.id] != null;
+                Stuck(world, c, rises ? 0 : want);
+                Show(c, Pose(world, c, reeling), yaw, rises ? 0 : Math.Min(speed, got), c.mob.act == "flinch" || c.mob.act == "duck" ? 14 : 7);
             }
             shown.Clear();
             s.rng = rng.State();
@@ -815,6 +819,13 @@ namespace PaidLeave.Sim
         static void Press(World world, Civilian c, Rng rng, ref double vx, ref double vz, ref int down)
         {
             var m = c.mob;
+            // The next domino.
+            if (m.topple > 0 && world.t >= m.topple)
+            {
+                m.topple = 0;
+                if (down < MOST_TRIPPED) Trip(world, c, m.toppleX, m.toppleZ, m.toppleV, ref down);
+                if (c.state == "down") return;
+            }
             floor.Beside(c.pos, beside);
             var v = Math.Sqrt(vx * vx + vz * vz);
             double px = 0, pz = 0;
@@ -830,15 +841,15 @@ namespace PaidLeave.Sim
                 {
                     m.sure = world.t + 0.8;
                     var roll = rng.Next();
-                    if (roll < 0.35 && down < MOST_TRIPPED) Trip(world, o, vx / v, vz / v, v, ref down);
-                    else if (roll < 0.7)
+                    if (roll < 0.45 && down < MOST_TRIPPED) Trip(world, o, vx / v, vz / v, v, ref down);
+                    else if (roll < 0.75)
                     {
                         CarHit.Reel(world, o.id, new XZ { x = vx / v, z = vz / v }, 1.4);
                         o.stagger = CarHit.CAR_HIT.reel;
                     }
                     (vx, vz) = (vx * 0.5, vz * 0.5);
                     // Now and then it is the runner who goes down.
-                    if (roll > 0.85 && down < MOST_TRIPPED)
+                    if (roll > 0.7 && down < MOST_TRIPPED)
                     {
                         Trip(world, c, vx / v, vz / v, v, ref down);
                         if (c.state == "down") return;
@@ -855,7 +866,7 @@ namespace PaidLeave.Sim
             if (v > 2 && world.t >= m.sure && floor.lying.Count > 0 && floor.Lying(c.pos.x, c.pos.z, out var lx, out var lz) < CATCH && lx * vx + lz * vz < 0)
             {
                 m.sure = world.t + 1.5;
-                if (down < MOST_TRIPPED && rng.Next() < 0.8) Trip(world, c, vx / v, vz / v, v, ref down);
+                if (down < MOST_TRIPPED) Trip(world, c, vx / v, vz / v, v, ref down);
                 if (c.state == "down") return;
             }
             void Off(Vec3 o, double room, ref double ax, ref double az)
@@ -932,14 +943,16 @@ namespace PaidLeave.Sim
             // Right beside one they only stumble: whichever way they go down, their head would go through.
             if (Wall(c.pos.x, c.pos.z)) return;
             var found = false;
-            foreach (var turn in LANDS)
+            // No room to fly: then a shorter fall.
+            for (var room = 3.0; !found && room > 1.9; room -= 1) foreach (var turn in LANDS)
             {
                 double s = V8.Sin(turn), k = V8.Cos(turn), dx = x * k + z * s, dz = z * k - x * s;
                 var free = true;
                 // Falling people fly on for a metre or two.
-                for (var far = 0.7; free && far < 3; far += 0.45) free = floor.Free(c.pos.x + dx * far, c.pos.z + dz * far) && !Wall(c.pos.x + dx * far, c.pos.z + dz * far);
+                for (var far = 0.7; free && far < room + 0.7; far += 0.45) free = (far >= room || floor.Free(c.pos.x + dx * far, c.pos.z + dz * far)) && !Wall(c.pos.x + dx * far, c.pos.z + dz * far);
                 if (!free) continue;
                 (x, z, found) = (dx, dz, true);
+                if (room < 3) v = Math.Min(v, 2);
                 break;
             }
             if (!found) return;
@@ -949,6 +962,14 @@ namespace PaidLeave.Sim
             HandsOn.KnockOver(world, new OnFoot { kind = "civ", i = i, id = c.id, pos = c.pos }, new XZ { x = x, z = z }, Math.Min(3.2, v * 0.8));
             // Where they will lie, for the next one who trips this very tick.
             floor.landing.Add((c.pos.x + x * 0.8, c.pos.z + z * 0.8, c.pos.x + x * 2.6, c.pos.z + z * 2.6));
+            // Whoever stands right there is taken along, most of the time.
+            foreach (var o in floor.all)
+            {
+                if (o == c || o.mob == null || o.mob.held || o.mob.topple > 0 || !Up(o) || Kneels(o)) continue;
+                double ox = o.pos.x - c.pos.x, oz = o.pos.z - c.pos.z, on = ox * x + oz * z, side = Math.Abs(ox * z - oz * x);
+                if (on < 0.2 || on > 2.2 || side > 0.8 || o.mob.beat * 10 % 1 > 0.75) continue;
+                (o.mob.topple, o.mob.toppleX, o.mob.toppleZ, o.mob.toppleV) = (world.t + 0.1 + on * 0.12, x, z, Math.Max(2, v * 0.9));
+            }
         }
 
         static List<double> Pose(World world, Civilian c, bool reeling)

@@ -33,13 +33,16 @@ namespace PaidLeave.Core
         double lens;
 
         /// How long a pose may stand (s), a little under 1/30, 1/20, 1/12 and 1/4.
-        const double SOON = 0.031, NEXT = 0.048, LATER = 0.08, UNSEEN = 0.25, AWAY = 1.5;
+        const double SOON = 0.031, NEXT = 0.048, LATER = 0.08, UNSEEN = 0.25, AWAY = 1.5, RISES = 1.6;
 
         sealed class One
         {
             public double t = double.NegativeInfinity, wall, far, gap;
             public string pose;
-            public bool lay, phone;
+            public bool phone;
+            /// When they last lay on the ground. For `RISES` seconds after that they turn as a whole, and a kept pose would stand at an odd angle.
+            public double down = double.NegativeInfinity;
+            public bool Rises(double t, bool lies) { if (lies) down = t; return Math.Abs(t - down) < RISES; }
             public int i, rough;
             public bool now, unseen, changed, suited;
             public bool Away => unseen && far > 100 && Unseen.Behind(who.Bones.root);
@@ -139,8 +142,8 @@ namespace PaidLeave.Core
             double dx = w.pos.x - camera.position.x, dz = w.pos.z - camera.position.z;
             (s.far, s.i) = (dx * dx + dz * dz, i);
             Roughen(h, s);
-            var plain = s.who == h && w.down != true && w.body == null && string.IsNullOrEmpty(w.who) && !s.lay && s.pose == w.pose;
-            (s.who, s.lay, s.pose) = (h, w.down == true || w.body != null, w.pose);
+            var plain = s.who == h && w.down != true && w.body == null && string.IsNullOrEmpty(w.who) && !s.Rises(f.t, w.down == true || w.body != null) && s.pose == w.pose;
+            (s.who, s.pose) = (h, w.pose);
             if (plain && f.t >= s.t)
             {
                 s.unseen = Unseen.Is(h.Bones.root, h.Bones.neck);
@@ -180,10 +183,10 @@ namespace PaidLeave.Core
             Roughen(h, s);
             var c = f.civilians[i];
             var lies = c.body != null;
-            var still = !c.gone && !lies && !s.lay && c.phone == s.phone && c.expression == null;
+            var still = !c.gone && !s.Rises(f.t, lies) && c.phone == s.phone && c.expression == null;
             // Somebody new, who stands there as they were made.
             if (s.who != h) still = false;
-            (s.lay, s.phone, s.who) = (lies, c.phone, h);
+            (s.phone, s.who) = (c.phone, h);
             if (still && !s.now)
             {
                 Hold(h, s);

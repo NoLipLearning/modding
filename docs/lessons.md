@@ -514,3 +514,4 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 - **A speed-up of poses is proved picture by picture** (Jan 2): `HASH=file ALONE=speed CALL=<id> node tools/unity/playcs/whole.mjs` writes one number a picture
   for how everybody stands. Run the old version in a git worktree twice first: the same version has to agree with itself. Real time crept in through
   `Glances.Clock`, and in fights a few pictures still differ from run to run. `HASHAT=633` prints that picture, joint by joint.
+- **Every fix that keeps people apart also takes falls away** (Jan 2): after three rounds of "nobody runs into anybody" the crowd was clean and no longer funny. `ALONE=runners` now also wants at least 40 falls in its four scenes. And a pose that is kept for a picture to save time may only be kept while the whole body doesn't turn: people getting up flickered upright every second picture.
