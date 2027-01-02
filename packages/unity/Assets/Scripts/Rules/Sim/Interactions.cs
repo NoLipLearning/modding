@@ -346,17 +346,7 @@ namespace PaidLeave.Sim
                 }
                 if (o.cuffProg >= 1)
                 {
-                    o.cuffProg = 0;
-                    o.autoCuff = false;
-                    world.driver.onFeet = world.driver.state == "hands_up";
-                    DriverActions.SetState(world, "cuffed");
-                    world.events.Add(new SimEvent { t = world.t, type = "cuffed" });
-                    // A man who has just had the whole talk has said his piece about it.
-                    if (!SceneRules.TalkedOut(world)) DriverActions.CuffWords(world);
-                    MissionRules.OfficerSay(
-                        world,
-                        $"Dispatch, {(world.officer.ai != null ? world.officer.name ?? "Unit 14" : "Unit 12")}, one in custody."
-                    );
+                    InCustody(world, world.driver.state == "hands_up");
                 }
             }
             else
@@ -384,6 +374,22 @@ namespace PaidLeave.Sim
             }
             else if (input.clear && world.opts.patrol != true && !world.mission.ended && world.officer.alive)
                 world.mission.refused = new OfficerRefused { t = world.t, why = ClearRefusal(world) };
+        }
+
+        /// <summary>The cuffs are on him.</summary>
+        internal static void InCustody(World world, bool onFeet)
+        {
+            world.officer.cuffProg = 0;
+            world.officer.autoCuff = false;
+            world.driver.onFeet = onFeet;
+            DriverActions.SetState(world, "cuffed");
+            world.events.Add(new SimEvent { t = world.t, type = "cuffed" });
+            // A man who has just had the whole talk has said his piece about it.
+            if (!SceneRules.TalkedOut(world)) DriverActions.CuffWords(world);
+            MissionRules.OfficerSay(
+                world,
+                $"Dispatch, {(world.officer.ai != null ? world.officer.name ?? "Unit 14" : "Unit 12")}, one in custody."
+            );
         }
 
         /// <summary>Something the use key would do right now that needs both hands.</summary>
