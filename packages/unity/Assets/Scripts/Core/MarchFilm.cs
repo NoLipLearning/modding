@@ -137,7 +137,7 @@ namespace PaidLeave.Core
         }
 
         /// `--call=hot-air:hydrant --seconds=16`: one of them runs into the hydrant on the corner, seen from across the road, and the others slide down it.
-        public static void Hydrant(Play play)
+        public static void Hydrant(Play play, int many = 12)
         {
             double tick = -1;
             play.NoRadio = true;
@@ -151,7 +151,7 @@ namespace PaidLeave.Core
                 tick = w.tick;
                 if (first)
                 {
-                    Protest.AtOnce(w, 12);
+                    Protest.AtOnce(w, many);
                     (h.wave, h.toSpawn) = (3, 0);
                     w.officer.pos = new Vec3 { x = 1.5, y = w.officer.pos.y, z = -79 };
                     var all = w.civilians.FindAll(c => c.suit != null && c.state != "gone");
@@ -167,6 +167,34 @@ namespace PaidLeave.Core
                 var p = h.protest;
                 (p.stealAt, p.squashAt, p.broke) = (999, 999, -1);
                 if (w.t < 1) p.gushAt = 1;
+            };
+        }
+
+        /// `--call=hot-air:dance --seconds=20`: somebody puts a boombox down and they line up. The player waits for the turn and sprays along the row, then walks into the box.
+        public static void Dance(Play play)
+        {
+            Hydrant(play, 8);
+            var input = play.TestInput;
+            play.Outside = f =>
+            {
+                var m = play.World.horde.protest;
+                if (m.dance < 0 && m.box == null) return (new Vec3 { x = -3.5, y = 3.4, z = -85.5 }, new Vec3 { x = 3.2, y = 0.9, z = -77 }, 56);
+                double sin = Math.Sin(m.danceYaw), cos = Math.Cos(m.danceYaw);
+                return (new Vec3 { x = m.danceMid.x + sin * 6.4 + cos * 2, y = 2.7, z = m.danceMid.z + cos * 6.4 - sin * 2 }, new Vec3 { x = m.danceMid.x, y = 0.75, z = m.danceMid.z }, 56);
+            };
+            var tick = -1.0;
+            play.TestInput = i =>
+            {
+                var w = play.World;
+                var p = w.horde.protest;
+                if (w.tick != tick)
+                {
+                    if (tick < 0) input(i);
+                    tick = w.tick;
+                    w.officer.gear ??= new List<string>(Protest.GEAR);
+                    (p.stealAt, p.squashAt, p.gushAt, p.broke) = (999, 999, 999, -1);
+                    if (w.t < 1) p.danceAt = 1;
+                }
             };
         }
 

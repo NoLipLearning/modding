@@ -777,6 +777,25 @@ namespace PaidLeave.GameSound
                 case "gush": Hit(d, 0.3, 900, 200, 1, Pass.Low, 1); Boing(70, 0.7); break;
                 case "glide": Hit(d, 0.5, 2600, 700, 0.3, Pass.Band, 1.2); Boing(260, 0.25); break;
                 case "wash": Hit(d, 0.25, 3200, 1500, 0.2, Pass.Band, 1.5); break;
+                case "boxdown": Hit(d, 0.08, 700, 200, 0.5, Pass.Low, 1); Hit(d, 0.03, 4200, 2600, 0.3, Pass.Band, 3, 0.35); break;
+                case "boxoff": Beep(d, 420, 0.5, 0.5, Wave.Saw, 60); Hit(d, 0.12, 2600, 500, 0.5, Pass.Band, 1.5); break;
+                // The line dance, two beats at a time: a bass that walks, a thump, a clap, and a tune out of a small speaker (our own).
+                case "beat0": case "beat1": case "beat2": case "beat3":
+                {
+                    var bar = phase[4] - '0';
+                    double root = new[] { 98.0, 98.0, 130.8, 146.8 }[bar];
+                    var tune = new[] { new[] { 392.0, 493.9, 587.3, 493.9 }, new[] { 659.3, 587.3, 493.9, 0 }, new[] { 523.3, 659.3, 784.0, 659.3 }, new[] { 587.3, 523.3, 440.0, 370.0 } }[bar];
+                    for (var i = 0; i < 4; i++)
+                    {
+                        var at1 = i * 0.25;
+                        Beep(d, i % 2 == 0 ? root : root * 1.5, 0.17, 0.5, Wave.Saw, root, at1);
+                        if (tune[i] > 0) Beep(d, tune[i], 0.2, 0.3, Wave.Square, tune[i] * 0.995, at1);
+                        Hit(d, 0.04, 7200, 5200, 0.16, Pass.High, 1, at1 + 0.125);
+                    }
+                    Beep(d, 120, 0.14, 0.9, Wave.Sine, 44);
+                    Hit(d, 0.11, 1900, 1100, 0.7, Pass.Band, 1.4, 0.5);
+                    break;
+                }
                 case "giveback": Hit(d, 0.06, 2600, 900, 0.3, Pass.Band, 2.5); break;
                 case "drip": Hit(d, 0.12, 2400, 900, 0.16, Pass.Band, 2); break;
                 // The recordings, each in the voice of whoever is in there, out through a layer of vinyl.

@@ -486,7 +486,7 @@ namespace PaidLeave.Core
             var crash = call.StartsWith("crash:") ? call.Substring(6) : null;
             if (scene != null || crash != null) call = Staged.Call;
             // "Hot Air", the march in inflatable suits.
-            var march = call is "hot-air" or "hot-air:clip" or "hot-air:mess" or "hot-air:full" or "hot-air:above" or "hot-air:suit" or "hot-air:thief" or "hot-air:squash" or "hot-air:hydrant";
+            var march = call is "hot-air" or "hot-air:clip" or "hot-air:mess" or "hot-air:full" or "hot-air:above" or "hot-air:suit" or "hot-air:thief" or "hot-air:squash" or "hot-air:hydrant" or "hot-air:dance";
             // "crowd:60": that many people before the bar (Rules/Sim/Mobs.cs).
             var crowd = call.StartsWith("crowd:") ? int.Parse(call.Split(':')[1]) : -1;
             var beside = call.EndsWith(":side");
@@ -523,7 +523,7 @@ namespace PaidLeave.Core
             }
             // A name nobody knows would quietly play the first call there is.
             if (!horde && !march && Files.Book.Incident(call) == null)
-                throw new ArgumentException($"No such call or scene: \"{asked}\". Calls: {string.Join(", ", Files.Book.Catalog.incidents.Concat(Files.Book.Real).Select(i => i.id))}. Before a call: look:, pepper:, shift:. By themselves: horde, look:street, look:street:walk, hot-air, hot-air:clip, :mess, :full, :above, :suit, :thief, :squash, :hydrant, crowd:<number>, chaos:<scene>, crash:<scene>.");
+                throw new ArgumentException($"No such call or scene: \"{asked}\". Calls: {string.Join(", ", Files.Book.Catalog.incidents.Concat(Files.Book.Real).Select(i => i.id))}. Before a call: look:, pepper:, shift:. By themselves: horde, look:street, look:street:walk, hot-air, hot-air:clip, :mess, :full, :above, :suit, :thief, :squash, :hydrant, :dance, crowd:<number>, chaos:<scene>, crash:<scene>.");
             var what = Json.Object(("mission", horde || march ? "bar-fight" : call), ("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll));
             if (horde) (what["horde"], what["driverMode"]) = (true, "comply");
             if (crowd >= 0) what["driverMode"] = "comply";
@@ -539,10 +539,11 @@ namespace PaidLeave.Core
                 if (crash != null) StagedCrashes.Begin(Play, crash); else Staged.Begin(Play, scene);
                 return;
             }
-            if (call is "hot-air:clip" or "hot-air:mess" or "hot-air:full" or "hot-air:above" or "hot-air:suit" or "hot-air:thief" or "hot-air:squash" or "hot-air:hydrant")
+            if (call is "hot-air:clip" or "hot-air:mess" or "hot-air:full" or "hot-air:above" or "hot-air:suit" or "hot-air:thief" or "hot-air:squash" or "hot-air:hydrant" or "hot-air:dance")
             {
                 if (call == "hot-air:clip") MarchFilm.Begin(Play);
                 else if (call == "hot-air:suit") MarchFilm.Suit(Play);
+                else if (call == "hot-air:dance") MarchFilm.Dance(Play);
                 else if (call == "hot-air:hydrant") MarchFilm.Hydrant(Play);
                 else if (call == "hot-air:squash") MarchFilm.Squash(Play);
                 else if (call == "hot-air:thief") MarchFilm.Thief(Play);

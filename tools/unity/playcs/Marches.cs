@@ -261,6 +261,7 @@ static partial class Program
             Check(ways.GetValueOrDefault("snatch") is >= 1 and < 9 && ways.GetValueOrDefault("giveback") == ways.GetValueOrDefault("snatch") && mixed == 0 && longest < 16 * 30, $"somebody runs off with the can, and it comes back every time ({ways.GetValueOrDefault("snatch")} times, {longest / 30.0:0.0} s at most)");
             Check(ways.GetValueOrDefault("squash") is >= 1 and < 12, $"belly sandwiches ({ways.GetValueOrDefault("squash")})");
             Check(ways.GetValueOrDefault("gush") == 1 && ways.GetValueOrDefault("glide") is >= 3 and < 60, $"the hydrant goes off once and they slide ({ways.GetValueOrDefault("glide")} slides, {ways.GetValueOrDefault("wash")} windows washed), {slid.DefaultIfEmpty(0).Average():0.0} m each, {slid.DefaultIfEmpty(0).Max():0.0} at most");
+            Check(ways.GetValueOrDefault("boxdown") is >= 1 and < 8 && ways.GetValueOrDefault("beat0") >= 1, $"they line up and dance ({ways.GetValueOrDefault("boxdown")} times)");
             foreach (var k in new[] { "fly", "waddle", "roll", "shed", "coughfit", "hurl", "slip", "tight", "ball" }) Check(ways.ContainsKey(k), k);
             Check(row > 1, $"they go over like dominoes ({row} in a row)");
             Check(high is > 2 and < 6, $"who flies leaves the ground ({high:0.0} m up)");
