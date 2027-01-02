@@ -555,6 +555,25 @@ namespace PaidLeave.Sim
         /// <summary>Lifting: down for a grip, up with him, over, down onto the stretcher. `k` is how high he is held, 0 to 1.</summary>
         public static List<double> LiftPose(double k) => Mix(GRIP, HOLD, Ease(k));
 
+        /// <summary>Where these stand in a pose (`POSE_KEYS`): the arm is shoulder forward, shoulder out, elbow.</summary>
+        const int SPINE = 2, HEAD = 4, ARM_L = 6, ARM_R = 9;
+
+        /// <summary>Somebody cuffed on his front has his hands up on his back: bent over him less far, or the medic's face is in them.</summary>
+        internal static List<double> OverCuffs(World world, EmsCall e, Medic m, List<double> pose)
+        {
+            var d = EmsPatient.SuspectOf(world, e.patient);
+            // Up as soon as the cuffing starts: that is when the hands come up.
+            var cuffs = d != null && (d.state == "cuffed" || d.state == "prone" && world.officers.Exists(o => o.cuffProg > 0 && o.down == null && SharedMath.Dist2d(o.pos, d.pos) < 2));
+            if (!cuffs || m.act == "cpr" || pose[SPINE] < 0.4 || !EmsPatient.Lying(world, e.patient) || SharedMath.Dist2d(m.pos, d.pos) > 2) return pose;
+            var to = pose.Slice();
+            to[SPINE] -= 0.4;
+            to[HEAD] -= 0.3;
+            // The arms stay on him.
+            foreach (var at in new[] { ARM_L, ARM_R }) to[at] += 0.1;
+            foreach (var at in new[] { ARM_L + 2, ARM_R + 2 }) to[at] *= 0.7;
+            return to;
+        }
+
         /// <summary>How they hold themselves `t` seconds into `act`.</summary>
         public static List<double> MedicPose(string act, double t)
         {

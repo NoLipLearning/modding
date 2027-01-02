@@ -373,6 +373,30 @@ static partial class Sweep
                         deep = Math.Max(deep, r + u - Vec.Far(Vec.Mix(p, q, i / 8.0), Vec.Mix(s, t, n / 8.0)));
         return deep;
     }
+    /// How deep the brim of his cap is in the other one's head (m).
+    static double Brim(PaidLeave.People.Bones cap, PaidLeave.People.Bones head)
+    {
+        var (b, h) = (Put(cap.neck, 0, PaidLeave.People.Rig.HeadY + 0.06, 0.3), Put(head.neck, 0, PaidLeave.People.Rig.HeadY, 0));
+        return 0.21 + 0.03 - Vec.Far(b, h);
+    }
+
+    /// How deep the head of somebody bent over him is in his hands and forearms (m).
+    static double Face(PaidLeave.People.Bones head, PaidLeave.People.Bones him)
+    {
+        var h = Put(head.neck, 0, PaidLeave.People.Rig.HeadY, 0);
+        var deep = -9.0;
+        foreach (var a in him.arms)
+            for (var i = 0; i <= 4; i++)
+                deep = Math.Max(deep, 0.19 + 0.05 - Vec.Far(h, Vec.Mix(Put(a.hand, 0, 0, 0), Put(a.el, 0, 0, 0), i / 4.0)));
+        return deep;
+    }
+    static Vec Put(PaidLeave.Three.Object3D o, double x, double y, double z)
+    {
+        o.UpdateWorldMatrix(true, false);
+        var v = o.LocalToWorld(new PaidLeave.Three.Vector3(x, y, z));
+        return new Vec(v.x, v.y, v.z);
+    }
+
     readonly struct Vec
     {
         public readonly double X, Y, Z;
@@ -425,6 +449,8 @@ static partial class Sweep
             w.ems.dueAt = w.t + 3;
             var (worst, when, cuffed, treated, together) = (-9.0, 0.0, false, false, false);
             var (inside, onCot, squeezed) = (0.0, 0.0, 0.0);
+            var (brim, brims, face, faces) = (-9.0, 0.0, -9.0, 0.0);
+            var acts = new SortedSet<string>();
             var ran = !late;
             var shot = 0;
             for (var n = 0; n < 50 * 30; n++)
@@ -447,11 +473,25 @@ static partial class Sweep
                 for (var i = 0; i < crew.Count; i++)
                 {
                     var m = crew[i];
+                    if (!m.gone && m.seat == null && d.state == "cuffed" && w.ems.phase == "treat" && Sim.SharedMath.Dist2d(m.pos, d.pos) < 1.6)
+                    {
+                        var nose = Face(k.App.Views.Medics[i].Bones, k.App.Views.driver.Bones);
+                        face = Math.Max(face, nose);
+                        if (late && m.act == "wrap" && n % 20 == 0) Picture(k, $"wrap-{call}-{seed}-{n:0000}", (d.pos.x + 1.9, 1.5, d.pos.z + (call == "donut-heist" ? -1.9 : 1.9)), (d.pos.x, 0.4, d.pos.z), 5);
+                        if (nose > 0)
+                        {
+                            faces += 1.0 / 30;
+                            acts.Add(m.act);
+                        }
+                    }
                     if (m.gone || m.seat != null || Sim.SharedMath.Dist2d(m.pos, mate.pos) > 3) continue;
                     together |= mate.cuffProg > 0 && Sim.SharedMath.Dist2d(m.pos, d.pos) < 1.6;
                     var deep = Deep(k.App.Views.teammates[at].Bones, k.App.Views.Medics[i].Bones);
                     if (mate.cuffProg > 0 && SameSide(w, d, k.App.Views.teammates[at].Bones, k.App.Views.Medics[i].Bones) && OtherSideFree(w, d, k.App.Views.Medics[i].Bones)) squeezed += 1.0 / 30;
                     if (deep > worst) (worst, when) = (deep, w.t);
+                    var cap = Brim(k.App.Views.teammates[at].Bones, k.App.Views.Medics[i].Bones);
+                    brim = Math.Max(brim, cap);
+                    if (cap > 0) brims += 1.0 / 30;
                     // Hair and a cap stand out this far from the heads.
                     if (deep > -0.05)
                     {
@@ -462,6 +502,8 @@ static partial class Sweep
                 if (late && mate.cuffProg > 0 && shot++ % 9 == 0) Picture(k, $"crew-{call}-{seed}-{shot:000}", (d.pos.x + 1.9, 2.4, d.pos.z + (call == "donut-heist" ? -1.9 : 1.9)), (d.pos.x, 0.4, d.pos.z), 5);
             }
             k.Want(inside < 0.15, $"{call} {seed}{(late ? $", running in from {(fx == 99 ? "his feet" : $"{fx}")} {fz}" : "")}: Unit 14 and the medics as drawn keep out of each other ({worst:0.00} m deep at the worst, at {when:0} s; {inside:0.0} s in each other; cuffed {cuffed}, treated {treated}, side by side {together})");
+            k.Want(brims < 0.1, $"{call} {seed}{(late ? $", running in from {(fx == 99 ? "his feet" : $"{fx}")} {fz}" : "")}: the brim of his cap keeps off the medic's head ({brim:0.00} m in it at the worst, {brims:0.0} s)");
+            k.Want(faces < 0.1, $"{call} {seed}: the medic's face keeps out of his cuffed hands ({face:0.00} m in them at the worst, {faces:0.0} s; {string.Join(" ", acts)})");
             k.Want(squeezed < 0.2, $"{call} {seed}{(late ? $", running in from {(fx == 99 ? "his feet" : $"{fx}")} {fz}" : "")}: Unit 14 and the medic work on him from two sides ({squeezed:0.0} s squeezed in on one)");
             k.Want(onCot < 0.1, $"{call} {seed}: nobody cuffs him on the stretcher ({onCot:0.0} s)");
         }

@@ -224,6 +224,7 @@ namespace PaidLeave.People
                 var upright = _a.Set(0, 1, 0).ApplyQuaternion(_q).y > 0.6;
                 _look.Copy(g.look);
                 _lens.Copy(g.lens);
+                var back = BACK;
                 // On the ground: from the side of him, not over his head.
                 if (!upright)
                 {
@@ -237,12 +238,14 @@ namespace PaidLeave.People
                     if (medic != null)
                     {
                         _v.Set(medic.pos.x - _o.x, 0, medic.pos.z - _o.z);
-                        along = _v.Dot(_a) > -0.4 ? -0.45 : _v.Dot(side) * on < 0.2 ? 0.2 : 0.4;
+                        // And his head further back: a brim and a bun need room too.
+                        back = BACK + 0.15;
+                        along = _v.Dot(_a) > -0.4 ? -0.5 : _v.Dot(side) * on < 0.2 ? 0.2 : 0.4;
                     }
                     g.look.Copy(_o).Add(_a.MultiplyScalar(along)).SetY(_o.y + 0.1);
                 }
                 else g.look.Copy(_o).AddScaledVector(g.way, 0.2).SetY(_o.y + 0.22);
-                g.lens.Copy(g.look).AddScaledVector(g.way, BACK);
+                g.lens.Copy(g.look).AddScaledVector(g.way, back);
                 g.lens.y = Math.Max(by.pos.y + LOW, Math.Min(by.pos.y + HIGH, g.look.y + LENS_UP));
                 // From standing over him to down beside him in one move, not from one picture to the next.
                 if (g.w > 0)
