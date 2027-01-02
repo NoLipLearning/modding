@@ -132,12 +132,13 @@ namespace PaidLeave.Core
         /// waited is no longer "en route".
         void DispatchSays(SimEvent e, bool urgent = false)
         {
+            // (A march is never quiet: dispatch waits only for the chant that is on.)
             var text = e.text;
             Voiced(e, "dispatch", s => ShowCaption("DISPATCH", text, s, "radio"), 1, null, urgent, s =>
             {
                 captions.RemoveAll(c => c.Who == "DISPATCH" && c.Text == text);
                 if (s != null) ShowCaption("DISPATCH", text, s, "radio");
-            }, gone: () => world != null && DialogueFloor.Arrived(world, text), answer: DialogueFloor.Answers(text), fresh: () => text = world == null ? text : Backup.TimeLeft(world, text));
+            }, gone: () => world != null && DialogueFloor.Arrived(world, text), answer: DialogueFloor.Answers(text) || world != null && Protest.On(world), fresh: () => text = world == null ? text : Backup.TimeLeft(world, text));
         }
 
         /// Space: the radio line being read out (and any waiting behind it) is cut off and its strip goes away.

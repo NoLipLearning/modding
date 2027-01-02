@@ -610,13 +610,94 @@ namespace PaidLeave.Items
         const double WX = FACE_RX, WY = FACE_RY * TALL;
         const int STAGES = 14;
         static readonly Dictionary<(int, int), BufferGeometry> messes = new Dictionary<(int, int), BufferGeometry>();
-        /// What somebody had for lunch, on the inside of the window (`what` 0), or pepper on the outside (1): first it hits, then it slides, then it stands at the bottom.
+        /// Pepper on the outside of the window: one wet film that lies on the plastic, with a splat's ragged edge, and then runs down it. Cut out of a fine grid
+        /// where the drops run together, so it has no thickness and nothing stands off the glass.
+        static BufferGeometry Splash(int stage)
+        {
+            if (messes.TryGetValue((1, stage), out var made)) return made;
+            double t = (double)stage / STAGES, hit = Math.Min(1, 0.45 + t / 0.3), slide = Bits.Smooth(t, 0.2, 1);
+            var drops = new List<(double x, double y, double r, double tall)>();
+            void Drop(double x, double y, double r, double tall = 1) => drops.Add((x, y, r, tall));
+            Drop(0.01, 0.01 - slide * 0.07, 0.115 * hit, 1 + slide * 0.25);
+            for (var i = 0; i < 17; i++)
+            {
+                // Long thin fingers and short fat ones, and a few drops that flew on by themselves.
+                double a = i * Math.PI * 2 / 17 + 0.25 * Math.Sin(i * 5.1), wild = Math.Abs(Math.Sin(i * 2.7 + 0.6)), far = (0.1 + 0.11 * wild) * hit, r = 0.034 - 0.016 * wild;
+                double x = Math.Sin(a) * far, y = Math.Cos(a) * far * 1.1 - slide * 0.05;
+                Drop(x * 0.72, y * 0.72, r * 1.15);
+                Drop(x, y, r);
+                if (i % 4 == 1) Drop(x * 1.5, y * 1.5, r * 0.6);
+            }
+            // Runs, each at its own pace, with a fat drop at the end.
+            for (var i = 0; i < 7; i++)
+            {
+                double x = (i - 3) * 0.052 + 0.014 * Math.Sin(i * 4.3), from = -0.06, down = slide * (0.1 + 0.15 * Math.Abs(Math.Sin(i * 2.3 + 1)));
+                if (down < 0.01) continue;
+                for (var k = 0; k <= 6; k++) Drop(x + 0.004 * Math.Sin(k * 1.3 + i), from - down * k / 6, 0.0125);
+                Drop(x, from - down, 0.021, 1.35);
+            }
+            const int nx = 54, ny = 72;
+            const double EDGE = 1.0;
+            double High(double x, double y)
+            {
+                var sum = 0.0;
+                foreach (var d in drops)
+                {
+                    double dx = (x - d.x) / d.r, dy = (y - d.y) / (d.r * d.tall), q = dx * dx + dy * dy;
+                    if (q < 4) sum += Math.Pow(1 - q / 4, 2) * 1.78;
+                }
+                // Never past the rim.
+                double rim = 1 - Math.Sqrt(x * x / (WX * WX) + y * y / (WY * WY));
+                return Math.Min(Math.Min(sum, 2.6), EDGE + rim * 9);
+            }
+            var s = new Shell { raw = true };
+            Color edge = new Color(0xb9480a), thin = new Color(0xee7c1e), thick = new Color(0xffa63a), glint = new Color(0xfff1d8);
+            int Corner(double x, double y)
+            {
+                const double e = 0.006;
+                double h = High(x, y), lit = (High(x - e, y + e) - High(x + e, y - e)) * 0.5;
+                var c = new Color(0).Copy(edge).Lerp(thin, Math.Min(1, Math.Max(0, (h - EDGE) / 0.35))).Lerp(thick, Math.Min(1, Math.Max(0, (h - 1.5) / 1.1)) * 0.75);
+                // Wet: the side towards the sky shines, the other is darker.
+                c.Lerp(glint, Math.Min(0.8, Math.Max(0, -lit - 0.22) * 2.2)).MultiplyScalar(1 - Math.Min(0.25, Math.Max(0, lit) * 0.35));
+                return s.Put(new Vector3(x, y, Glass(x, y) + 0.005), c);
+            }
+            var grid = new double[nx + 1, ny + 1];
+            double X(int i) => (i * 2.0 / nx - 1) * WX;
+            double Y(int j) => (j * 2.0 / ny - 1) * WY;
+            for (var i = 0; i <= nx; i++) for (var j = 0; j <= ny; j++) grid[i, j] = High(X(i), Y(j));
+            var known = new Dictionary<(int, int, int, int), int>();
+            int At(int i, int j, int k, int l)
+            {
+                if ((i, j).CompareTo((k, l)) > 0) (i, j, k, l) = (k, l, i, j);
+                if (known.TryGetValue((i, j, k, l), out var v)) return v;
+                var f = i == k && j == l ? 0 : (EDGE - grid[i, j]) / (grid[k, l] - grid[i, j]);
+                return known[(i, j, k, l)] = Corner(X(i) + (X(k) - X(i)) * f, Y(j) + (Y(l) - Y(j)) * f);
+            }
+            var cut = new List<int>();
+            for (var i = 0; i < nx; i++)
+                for (var j = 0; j < ny; j++)
+                {
+                    cut.Clear();
+                    var way = new[] { (i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1) };
+                    for (var k = 0; k < 4; k++)
+                    {
+                        var ((a, b), (c, d)) = (way[k], way[(k + 1) % 4]);
+                        bool from = grid[a, b] >= EDGE, to = grid[c, d] >= EDGE;
+                        if (from) cut.Add(At(a, b, a, b));
+                        if (from != to) cut.Add(At(a, b, c, d));
+                    }
+                    for (var k = 2; k < cut.Count; k++) s.faces.AddRange(new[] { cut[0], cut[k - 1], cut[k] });
+                }
+            return messes[(1, stage)] = s.At(1);
+        }
+        /// What somebody had for lunch, on the inside of the window (`what` 0; 1 is the pepper on the outside): first it hits, then it slides, then it stands at the bottom.
         static BufferGeometry Mess(int what, int stage)
         {
+            if (what == 1) return Splash(stage);
             if (messes.TryGetValue((what, stage), out var g)) return g;
             var s = new Shell { raw = true };
-            double t = (double)stage / STAGES, hit = Math.Min(1, t / 0.22), slide = Bits.Smooth(t, 0.22, 1), face = what == 0 ? -0.014 : 0.012;
-            var ink = what == 0 ? new[] { 0xa9b53a, 0x86982c, 0xc9cc5e } : new[] { 0xe8701a, 0xcf5a10, 0xf59a3e };
+            double t = (double)stage / STAGES, hit = Math.Min(1, t / 0.22), slide = Bits.Smooth(t, 0.22, 1), face = -0.014;
+            var ink = new[] { 0xa9b53a, 0x86982c, 0xc9cc5e };
             var bits = new[] { 0xe8842a, 0xf4ead0, 0xc23a2a, 0x5f9a33, 0xe8842a };
             // Never past the rim.
             (double x, double y) In(double x, double y, double r)
@@ -629,7 +710,7 @@ namespace PaidLeave.Items
                 (x, y) = In(x, y, Math.Max(rx, ry));
                 if (rx > 0.004) s.Ball(hex, x, y, Glass(x, y) + face, rx, ry, thick, (0, -x * 1.9 / Math.Max(1, 1), 0));
             }
-            var lobes = what == 0 ? 11 : 8;
+            const int lobes = 11;
             for (var i = 0; i < lobes; i++)
             {
                 double a = i * Math.PI * 2 / lobes + 0.3 * Math.Sin(i * 5.1), far = (0.55 + 0.45 * Math.Abs(Math.Sin(i * 2.7))) * hit, big = (0.05 + 0.03 * Math.Abs(Math.Sin(i * 3.3))) * hit;
@@ -639,35 +720,32 @@ namespace PaidLeave.Items
                 Blob(ink[i % 2 == 0 ? 0 : 2], x, y - down, big * (1 - slide * 0.25), big * (1.1 + slide * 0.2));
             }
             if (hit > 0.3) Blob(ink[0], 0, -0.03 - slide * 0.2, 0.13 * hit, 0.12 * hit * (1 - slide * 0.3), 0.02);
-            if (what == 0)
+            for (var i = 0; i < 7; i++)
             {
-                for (var i = 0; i < 7; i++)
+                double x = Math.Sin(i * 2.4) * WX * 0.6 * hit, y = Math.Cos(i * 3.7) * WY * 0.45 * hit - slide * (0.1 + 0.04 * i);
+                (x, y) = In(x, Math.Max(-WY * 0.8, y), 0.03);
+                if (hit > 0.5) s.Add(new BoxGeometry(0.03, 0.022, 0.02), bits[i % 5], new Vector3(x, y, Glass(x, y) + face + 0.004), (i * 0.7, i * 1.3, i * 2.1));
+            }
+            // What came down stands in the bottom of the hood.
+            var level = -WY + WY * 0.85 * Bits.Smooth(slide, 0.1, 1);
+            if (slide > 0.12)
+            {
+                const int n = 24;
+                var first = s.at.Count;
+                for (var i = 0; i <= n; i++)
                 {
-                    double x = Math.Sin(i * 2.4) * WX * 0.6 * hit, y = Math.Cos(i * 3.7) * WY * 0.45 * hit - slide * (0.1 + 0.04 * i);
-                    (x, y) = In(x, Math.Max(-WY * 0.8, y), 0.03);
-                    if (hit > 0.5) s.Add(new BoxGeometry(0.03, 0.022, 0.02), bits[i % 5], new Vector3(x, y, Glass(x, y) + face + 0.004), (i * 0.7, i * 1.3, i * 2.1));
+                    var x = (i * 2.0 / n - 1) * WX * 0.985;
+                    var low = -WY * Math.Sqrt(Math.Max(0, 1 - x * x / (WX * WX)));
+                    var up = Math.Max(low, level + 0.012 * Math.Sin(i * 1.1) + 0.006 * Math.Sin(i * 2.9));
+                    foreach (var (y, z, c) in new[] { (low, 0.0, 1), ((low + up) / 2, 0.0, 0), (up, 0.0, 2), (up - 0.004, -0.16, 2) }) s.Put(new Vector3(x, y, Glass(x, y) + face + 0.004 + z), new Color(ink[c]).MultiplyScalar(1.05));
                 }
-                // What came down stands in the bottom of the hood.
-                var level = -WY + WY * 0.85 * Bits.Smooth(slide, 0.1, 1);
-                if (slide > 0.12)
-                {
-                    const int n = 24;
-                    var first = s.at.Count;
-                    for (var i = 0; i <= n; i++)
+                for (var i = 0; i < n; i++)
+                    for (var j = 0; j < 3; j++)
                     {
-                        var x = (i * 2.0 / n - 1) * WX * 0.985;
-                        var low = -WY * Math.Sqrt(Math.Max(0, 1 - x * x / (WX * WX)));
-                        var up = Math.Max(low, level + 0.012 * Math.Sin(i * 1.1) + 0.006 * Math.Sin(i * 2.9));
-                        foreach (var (y, z, c) in new[] { (low, 0.0, 1), ((low + up) / 2, 0.0, 0), (up, 0.0, 2), (up - 0.004, -0.16, 2) }) s.Put(new Vector3(x, y, Glass(x, y) + face + 0.004 + z), new Color(ink[c]).MultiplyScalar(1.05));
+                        int p = first + i * 4 + j, q = p + 4;
+                        s.faces.AddRange(new[] { p, q, q + 1, p, q + 1, p + 1 });
                     }
-                    for (var i = 0; i < n; i++)
-                        for (var j = 0; j < 3; j++)
-                        {
-                            int p = first + i * 4 + j, q = p + 4;
-                            s.faces.AddRange(new[] { p, q, q + 1, p, q + 1, p + 1 });
-                        }
-                    for (var i = 0; i < 6; i++) { var x = (i - 2.5) * 0.06; if (level > -WY * 0.75) s.Add(new BoxGeometry(0.032, 0.024, 0.02), bits[(i * 2) % 5], new Vector3(x, level - 0.03 - 0.03 * (i % 3), Glass(x, level) + face + 0.006), (i, i * 1.3, i * 0.6)); }
-                }
+                for (var i = 0; i < 6; i++) { var x = (i - 2.5) * 0.06; if (level > -WY * 0.75) s.Add(new BoxGeometry(0.032, 0.024, 0.02), bits[(i * 2) % 5], new Vector3(x, level - 0.03 - 0.03 * (i % 3), Glass(x, level) + face + 0.006), (i, i * 1.3, i * 0.6)); }
             }
             return messes[(what, stage)] = s.At(1);
         }
@@ -763,9 +841,10 @@ namespace PaidLeave.Items
             fan.Add(says);
             g.Add(fan);
         }
-        static MeshBasicMaterial clear, shine;
+        static MeshBasicMaterial clear, shine, film;
         static void Window(Group g, Piece p)
         {
+            film ??= new MeshBasicMaterial { vertexColors = true, transparent = true, opacity = 0.86, depthWrite = false, side = PaidLeave.Three.Side.Double };
             clear ??= new MeshBasicMaterial { color = new Color(0xdcecf4), transparent = true, opacity = 0.1, depthWrite = false, side = PaidLeave.Three.Side.Double };
             shine ??= new MeshBasicMaterial { color = new Color(0xffffff), transparent = true, opacity = 0.4, depthWrite = false, side = PaidLeave.Three.Side.Double };
             p.glass = new Group { name = "window" };
@@ -791,7 +870,7 @@ namespace PaidLeave.Items
             }
             p.glass.Add(new Mesh(pane, clear) { castShadow = false, receiveShadow = false, renderOrder = 4 }, new Mesh(streaks, shine) { castShadow = false, receiveShadow = false, renderOrder = 5 });
             p.lunch = new Mesh(Mess(0, 0), Vinyl(0)) { castShadow = false, receiveShadow = false, visible = false };
-            p.pepper = new Mesh(Mess(1, 0), Vinyl(0)) { castShadow = false, receiveShadow = false, visible = false };
+            p.pepper = new Mesh(Mess(1, 0), film) { castShadow = false, receiveShadow = false, visible = false, renderOrder = 6 };
             p.glass.Add(p.lunch, p.pepper);
             p.cloud = new Group { visible = false };
             p.glass.Add(p.cloud);

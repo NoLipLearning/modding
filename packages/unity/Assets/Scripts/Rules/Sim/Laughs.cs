@@ -9,6 +9,7 @@ namespace PaidLeave.Sim
     {
         /// <summary>Calls not listed are wry. Story cases are all loud.</summary>
         internal static readonly Table<string> TONES = new Table<string> {
+            [Protest.CALL] = "loud",
             ["park-streaker"] = "loud",
             ["gamer-welfare"] = "loud",
             ["drunk-disorderly"] = "loud",

@@ -28,7 +28,7 @@ static partial class Program
         var incident = book.Incident("park-streaker");
         return WorldRules.CreateWorld(book.Level(incident.level), incident, new WorldOpts { seed = seed, driverMode = "random", twists = "random", handsOn = true });
     }
-    static int MarchShots(PaidLeave.Replay.CallBook book, string content, string folder, double seconds, double seed, bool clip = false, bool full = false, bool above = false, bool mess = false, bool pepper = false)
+    static int MarchShots(PaidLeave.Replay.CallBook book, string content, string folder, double seconds, double seed, bool clip = false, bool full = false, bool above = false, bool mess = false, bool pepper = false, bool suit = false)
     {
         Directory.CreateDirectory(folder);
         PaidLeave.People.Poser.On = true;
@@ -59,7 +59,8 @@ static partial class Program
             var b = PaidLeave.Core.MarchBot.Input(w, 0);
             (i.move, i.yaw, i.pitch, i.fire, i.aim, i.sprint, i.interact, i.weapon) = (b.move, b.yaw, b.pitch, b.fire, b.aim, b.sprint, b.interact, b.weapon);
         };
-        if (above) PaidLeave.Core.MarchFilm.Above(play);
+        if (suit) PaidLeave.Core.MarchFilm.Suit(play);
+        else if (above) PaidLeave.Core.MarchFilm.Above(play);
         else if (full) PaidLeave.Core.MarchFilm.Full(play);
         else if (pepper) PaidLeave.Core.MessFilm.Ordinary(play);
         else if (mess) PaidLeave.Core.MessFilm.Begin(play);
