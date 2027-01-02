@@ -100,6 +100,7 @@ namespace PaidLeave.Core
         (int n, string who) longest;
         int inThings; // the longest that somebody was in a chair or a table
         int firm; // the longest that somebody was more than 7 cm in a wall or a car
+        int skulls, skull; // ticks that a head was in a chair or a table, and the longest of them in a row
         bool drawn, now;
 
         void Note(string what, double deep, double t, string who)
@@ -114,6 +115,8 @@ namespace PaidLeave.Core
                 var pair = what + " " + System.Text.RegularExpressions.Regex.Replace(who, " (head|trunk|arm|leg)", "");
                 runs.TryGetValue(pair, out var run);
                 runs[pair] = run = (t, t - run.last < 0.05 ? run.n + 1 : 1);
+                // Through his face is what everybody sees.
+                if (what == "things" && who.Contains(" head in ")) { skulls++; if (!runs.TryGetValue("skull " + who, out var r)) r = (t, 0); runs["skull " + who] = r = (t, t - r.last < 0.05 ? r.n + 1 : 1); skull = Math.Max(skull, r.n); }
                 if (what == "things") inThings = Math.Max(inThings, run.n);
                 if (run.n > longest.n) longest = (run.n, $"{pair} at {t:0.0}");
             }
@@ -251,9 +254,10 @@ namespace PaidLeave.Core
             return all;
         }
 
-        public string Said() => string.Join("; ", worst.Select(x => $"{x.Key} {x.Value.deep * 100:0} cm at {x.Value.t:0.0} ({x.Value.who}), {x.Value.ticks} over")) + $"; longest {longest.n} ticks {longest.who}; on their heads {heads.Count(x => x.Value > 9)} of {were.Count}, longest {(heads.Count == 0 ? 0 : heads.Values.Max() / 30.0):0.0} s";
+        public string Said() => string.Join("; ", worst.Select(x => $"{x.Key} {x.Value.deep * 100:0} cm at {x.Value.t:0.0} ({x.Value.who}), {x.Value.ticks} over")) + $"; longest {longest.n} ticks {longest.who}; heads in things {skulls} ticks, longest {skull}; on their heads {heads.Count(x => x.Value > 9)} of {were.Count}, longest {(heads.Count == 0 ? 0 : heads.Values.Max() / 30.0):0.0} s";
         /// Two that meet at 50 km/h are in each other for a picture or three. Longer than that somebody sees it.
         /// `heap`: two thrown on top of each other, or on a flower pot, still overlap now and then while one gets up (`tumbles`); with a wall or a car never by more than 7 cm, and a chair he lands on is out of him within half a second.
-        public bool Bad(bool heap) => longest.n > (heap ? 40 : 4) || firm > 4 || inThings > 13;
+        /// In the filmed scenes no chair goes through a head at all.
+        public bool Bad(bool heap) => longest.n > (heap ? 40 : 4) || firm > 4 || inThings > 13 || !heap && skull > 2;
     }
 }

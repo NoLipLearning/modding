@@ -193,6 +193,8 @@ static partial class Program
             }
             if (hit != null && w.t > hit.t + 5 && apart.Count > 0) { wrong = true; Console.WriteLine("    drawn elsewhere than the rules have them: " + string.Join(", ", apart)); }
             if (on && sunk.Bad(name.Contains(':'))) wrong = true;
+            // One step of the falls that takes this long is a hitch everybody feels (a search for a chair's way out took 530).
+            if (on && System.Text.RegularExpressions.Regex.Match(limp.Told, @"a picture, worst ([\d.]+)") is { Success: true } slow && double.Parse(slow.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) > 250) wrong = true;
             // Nearly on hands and knees, and a hand still on his own back: a slow swing round may show for a moment (without `ArmsRound` it is 200 to 440).
             if (Mayhem.Apart && arms.Late > 45) { wrong = true; Console.WriteLine($"    people who are nearly up have a hand on their own back in {arms.Late} pictures"); }
             Console.WriteLine("    how deep: " + sunk.Said());

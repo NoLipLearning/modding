@@ -38,7 +38,7 @@ namespace PaidLeave
             public Vector3[] want, wantV;
             public GameObject all;
         }
-        sealed class Prop { public Rigidbody body; public Vector3 at; public Quaternion turn; public bool stays, over, free; public float ghost; public Man of; public Vector3 clear; public Quaternion clearTurn; public readonly List<(Collider own, Collider other)> apart = new(); }
+        sealed class Prop { public Rigidbody body; public Vector3 at; public Quaternion turn; public bool stays, over, free; public float push, mass; public Vector3 way, from; public readonly List<Vector3> shutWays = new(); public Vector3 clear; public Quaternion clearTurn; public readonly List<(Collider own, Collider other)> apart = new(); }
 
         /// Set before the first room: tables and chairs fly as far as they are knocked, instead of going back to their place.
         public bool wild;
@@ -313,33 +313,51 @@ namespace PaidLeave
             return true;
         }
 
-        /// In the rules nothing lies where he will lie. What does is pushed off in one go, like somebody kicking it away, while he still rolls
-        /// about, and not by leading him through it. Harder when that was not enough.
+        /// In the rules nothing lies where he will lie. What does is knocked off sideways and tumbles, while he still rolls about. With him on
+        /// top it slides out from under him: nothing ever goes through him to get away.
         void Shoo(Man m)
         {
             // Not his own clock (`m.t`): that stands still once he gets up, and so did the chair in him.
             if (Clock < m.shoo) return;
-            var hopped = false;
+            var any = false;
             foreach (var x in things)
             {
                 if (!x.free || x.body.mass < 2 || !x.body.gameObject.activeSelf || Inside(x, m.want, Vector3.zero, out var way) is var far && far <= 0) continue;
-                if (!hopped) m.shooed++;
-                hopped = true;
+                if (!any) m.shooed++;
+                any = true;
+                // Off to the side of him, and not along him to his head.
+                var along = m.want[Neck] - m.want[Pelvis];
+                along.y = 0;
+                if (along.sqrMagnitude > 0.01f)
+                {
+                    along = along.normalized;
+                    var beside = way - Vector3.Dot(way, along) * along;
+                    if (beside.sqrMagnitude < 1e-4f) beside = new Vector3(along.z, 0, -along.x);
+                    way = beside.normalized + along * 0.01f;
+                }
                 way = Out(x, m.want, way);
-                var hard = 2.2f + 0.8f * Mathf.Min(m.shooed, 3);
-                x.body.linearVelocity = new Vector3(way.x * hard, 1.2f + 0.5f * Mathf.Min(m.shooed, 4), way.z * hard);
-                // Jammed between him and a wall it cannot go anywhere, and he would lie in it from then on: it hops out over him in one go.
-                // Sooner when it is in him already.
-                var stuck = Inside(x, Now(m), Vector3.zero, out _) > 0.08f;
-                if (m.shooed < (stuck ? 2 : 3) || far < 0.12f) continue;
-                var v = Hop(x, m, way, out var deep);
-                // Right through him is what nobody wants to see: he may roll on a little first. Not with it in him already.
-                if (deep > 0.12f && m.shooed < 6 && !stuck) continue;
-                x.body.angularVelocity = Vector3.zero;
-                Ghost(x, 0.35f, m);
+                // One push is not enough with all his weight on it and somebody else beside it.
+                if (x.push <= 0) Push(x, 0.35f, way * (2.6f + 0.4f * Mathf.Min(m.shooed, 4)));
             }
-            if (hopped) m.shoo = Clock + 0.5f;
+            if (any) m.shoo = Clock + 0.5f;
             else m.shooed = 0;
+        }
+
+        /// For so long (s) nothing but a wall stops it: heavy and slippery. After that it tumbles on, as light as it was. 0: that is now.
+        void Push(Prop x, float secs, Vector3 v)
+        {
+            if (x.push <= 0) x.mass = x.body.mass;
+            (x.push, x.way) = (secs, v);
+            if (secs > 0) x.from = x.body.position;
+            // Against a wall, or held there: another way next time.
+            else if ((x.body.position - x.from).sqrMagnitude < 0.04f) x.shutWays.Add(v.normalized);
+            else x.shutWays.Clear();
+            x.body.mass = secs > 0 ? 70 : x.mass;
+            x.body.GetComponents(own);
+            foreach (var c in own) c.sharedMaterial = secs > 0 ? slick : hard;
+            if (secs > 0) return;
+            x.body.linearVelocity = new Vector3(v.x * 0.6f, 1.2f, v.z * 0.6f);
+            x.body.angularVelocity = Vector3.Cross(Vector3.up, v) * 1.6f;
         }
 
         /// Seconds of falling so far, in whole steps.
@@ -350,50 +368,6 @@ namespace PaidLeave
             var now = new Vector3[15];
             for (var i = 0; i < 15; i++) now[i] = m.points[i].bone.body.transform.TransformPoint(m.points[i].at);
             return now;
-        }
-
-        /// The hop that brushes through him least, and through no wall.
-        Vector3 Hop(Prop x, Man m, Vector3 way, out float through)
-        {
-            through = 0;
-            // Over him as he lies there now, and not only where he is going to lie: a leg he still had in the air it went right through. And over the others.
-            var all = new List<Vector3[]>();
-            foreach (var o in bodies.Values) if ((o.hips.body.position - x.body.position).sqrMagnitude < 16) all.Add(Now(o));
-            var beside = things.FindAll(o => o != x && o.body.mass > 2 && o.body.gameObject.activeSelf && (o.body.position - x.body.position).sqrMagnitude < 16);
-            var best = new Vector3(way.x * 5, 2.8f, way.z * 5);
-            var least = float.PositiveInfinity;
-            var box = x.body.GetComponent<BoxCollider>();
-            foreach (var up in new[] { 1.5f, 2.8f, 4f, 5f })
-                for (var k = 0; k < 12; k++)
-                    foreach (var speed in new[] { 2.5f, 5f, 7f })
-                    {
-                        var v = Quaternion.Euler(0, k * 30, 0) * way * speed + Vector3.up * up;
-                        var cost = (1 - Vector3.Dot(v - Vector3.up * up, way) / speed) * 0.02f + up * 0.01f;
-                        var most = 0f;
-                        for (var t = 0.05f; t < 0.56f; t += 0.05f)
-                        {
-                            var moved = v * t + Vector3.down * (4.9f * (float)Sim.Mayhem.GRAVITY * t * t);
-                            var drawn = 0f;
-                            foreach (var now in all) drawn = Mathf.Max(drawn, Inside(x, now, moved, out _));
-                            most = Mathf.Max(most, drawn);
-                            cost += Inside(x, m.want, moved, out _) + 2 * drawn;
-                            foreach (var w in walls)
-                                if (Mathf.Abs(w.center.x - x.body.position.x) < w.size.x / 2 + 3 && Mathf.Abs(w.center.z - x.body.position.z) < w.size.z / 2 + 3
-                                    && Physics.ComputePenetration(box, x.body.position + moved + Vector3.up * 0.1f, x.body.rotation, w, Vector3.zero, Quaternion.identity, out _, out var deep)) cost += deep;
-                            // What stands in its way sends it back down on him.
-                            foreach (var o in beside)
-                                if (Physics.ComputePenetration(box, x.body.position + moved + Vector3.up * 0.1f, x.body.rotation, o.body.GetComponent<BoxCollider>(), o.body.position, o.body.rotation, out _, out var into)) cost += into;
-                        }
-                        if (cost < least) (least, best, through) = (cost, v, most);
-                    }
-            return best;
-        }
-
-        /// For so long (s) he is not in its way (everybody else is). 0: all are again.
-        void Ghost(Prop x, float secs, Man only = null)
-        {
-            (x.ghost, x.of) = (secs, only);
-            foreach (var m in bodies.Values) if (only == null || m == only) foreach (var b in m.bones) Meet(x.body, b.body, secs <= 0);
         }
 
         /// The way that is open to it: not into a wall, a car or something that stands there, and out from where he will lie. Best `way`, if it can.
@@ -411,6 +385,7 @@ namespace PaidLeave
                 float In(Collider c, Vector3 p, Quaternion q, float far) =>
                     Physics.ComputePenetration(box, at + d * far + Vector3.up * 0.1f, turn, c, p, q, out _, out var deep) ? deep : 0;
                 var cost = (1 - Vector3.Dot(d, from)) * 0.1f;
+                foreach (var shut in x.shutWays) if (Vector3.Dot(d, shut) > 0.6f) cost += 1;
                 for (var far = 0.3f; far < 1; far += 0.3f)
                 {
                     foreach (var w in walls) if (Mathf.Abs(w.center.x - at.x) < w.size.x / 2 + 2 && Mathf.Abs(w.center.z - at.z) < w.size.z / 2 + 2) cost += In(w, Vector3.zero, Quaternion.identity, far);
@@ -500,6 +475,9 @@ namespace PaidLeave
             Clear();
             foreach (var x in things)
             {
+                if (x.push > 0) Push(x, 0, Vector3.zero);
+                x.push = 0;
+                x.shutWays.Clear();
                 if (!x.body.isKinematic) (x.body.linearVelocity, x.body.angularVelocity) = (Vector3.zero, Vector3.zero);
                 x.body.transform.SetPositionAndRotation(x.at, x.turn);
                 if (!x.body.isKinematic) x.body.Sleep();
@@ -512,6 +490,8 @@ namespace PaidLeave
         /// Where one player's copy has a thing at rest: the others put it there too (bridge/limp.ts).
         public void Put(int id, double x, double y, double z, double qx, double qy, double qz, double qw)
         {
+            if (things[id].push > 0) Push(things[id], 0, Vector3.zero);
+            things[id].push = 0;
             var b = things[id].body;
             if (wild && b.isKinematic) (things[id].free, b.isKinematic) = (true, false);
             (b.linearVelocity, b.angularVelocity) = (Vector3.zero, Vector3.zero);
@@ -936,6 +916,7 @@ namespace PaidLeave
                 if (wild)
                     foreach (var x in things)
                         if (x.free && x.body.gameObject.activeSelf && !x.body.IsSleeping() && x.body.linearVelocity.sqrMagnitude > 0.1f) x.body.AddForce(Vector3.down * (9.81f * ((float)Sim.Mayhem.GRAVITY - 1)), ForceMode.Acceleration);
+                foreach (var x in things) if (x.push > 0) x.body.linearVelocity = new Vector3(x.way.x, Mathf.Min(x.body.linearVelocity.y, 0.5f), x.way.z);
                 if (gun) Lead();
                 physics.Simulate(Tick);
                 steps++;
@@ -944,7 +925,7 @@ namespace PaidLeave
             {
                 OutOfWalls();
                 foreach (var x in things)
-                    if (x.ghost > 0 && ((x.ghost -= Tick * Steps) <= 0 || x.of != null && x.ghost < 0.25f && Inside(x, Now(x.of), Vector3.zero, out _) <= 0)) Ghost(x, 0);
+                    if (x.push > 0 && (x.push -= Tick * Steps) <= 0) Push(x, 0, x.way);
                 foreach (var m in bodies.Values) if (m.thrown && m.want != null && (m.led || m.t > 0.8f)) Shoo(m);
             }
             pictures++;
