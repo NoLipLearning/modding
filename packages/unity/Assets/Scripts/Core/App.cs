@@ -493,6 +493,9 @@ namespace PaidLeave.Core
             // "pepper:park-streaker": that call, and the officer walks up to whoever is nearest and sprays them (MessFilm.cs).
             var pepper = call.StartsWith("pepper:");
             if (pepper) call = call.Substring(7);
+            // "gun:shotgun", "gun:beanbag:far": one weapon and what it does (GunsFilm.cs).
+            var gun = call.StartsWith("gun:") ? call.Split(':') : null;
+            if (gun != null) call = GunsFilm.Call;
             var above = call.StartsWith("look:");
             if (above) call = call.Substring(5);
             // "look:bank-heist:close": the biggest group of them, from the front.
@@ -521,10 +524,11 @@ namespace PaidLeave.Core
             }
             // A name nobody knows would quietly play the first call there is.
             if (!horde && !march && Files.Book.Incident(call) == null)
-                throw new ArgumentException($"No such call or scene: \"{asked}\". Calls: {string.Join(", ", Files.Book.Catalog.incidents.Concat(Files.Book.Real).Select(i => i.id))}. Before a call: look:, pepper:, shift:. By themselves: horde, look:street, look:street:walk, hot-air, hot-air:clip, :mess, :full, :above, crowd:<number>, chaos:<scene>, crash:<scene>.");
+                throw new ArgumentException($"No such call or scene: \"{asked}\". Calls: {string.Join(", ", Files.Book.Catalog.incidents.Concat(Files.Book.Real).Select(i => i.id))}. Before a call: look:, pepper:, shift:. By themselves: horde, look:street, look:street:walk, hot-air, hot-air:clip, :mess, :full, :above, gun:<beanbag, shotgun, rifle, pistol or spray>, crowd:<number>, chaos:<scene>, crash:<scene>.");
             var what = Json.Object(("mission", horde || march ? "bar-fight" : call), ("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll));
             if (horde) (what["horde"], what["driverMode"]) = (true, "comply");
             if (crowd >= 0) what["driverMode"] = "comply";
+            if (gun != null) (what["driverMode"], what["twists"]) = (GunsFilm.Mode(gun[1]), "none");
             if (crowd > 0) what["mobs"] = CrowdFilm.Plans(crowd);
             if (march) (what["horde"], what["protest"], what["driverMode"]) = (true, true, "comply");
             Desk.Start(what);
@@ -552,6 +556,11 @@ namespace PaidLeave.Core
                     var b = MarchBot.Input(Play.World);
                     (i.yaw, i.pitch, i.move, i.sprint, i.aim, i.fire, i.weapon, i.interact) = (b.yaw, b.pitch, b.move, b.sprint, b.aim, b.fire, b.weapon, b.interact);
                 };
+                return;
+            }
+            if (gun != null)
+            {
+                GunsFilm.Begin(Play, gun[1], gun.Contains("far"));
                 return;
             }
             if (pepper)

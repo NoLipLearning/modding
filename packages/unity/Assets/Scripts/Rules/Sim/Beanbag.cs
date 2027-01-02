@@ -9,8 +9,9 @@ namespace PaidLeave.Sim
     {
         /// <summary>
         /// Long guns fired from the hands (weapon 4). Plan 08, step L3: the beanbag shotgun. One heavy
-        /// beanbag per shot: inside the knock-down range a body hit puts a person flat without hurting them,
-        /// past it they only stagger, and a head hit is a serious injury. The review grades it like the taser.
+        /// beanbag per shot: a body hit puts a person flat without hurting them, however far off, and a head hit is a
+        /// serious injury. Changed by hand (Jan 2): past 15 m, and on anybody already down, it used to do nothing that
+        /// could be seen. The review grades it like the taser.
         /// The shotgun's own firing is in `shotgun.ts` (L4) and the rifle's in `rifle.ts` (L5).
         /// </summary>
         internal static EquipmentBeanbag BeanbagStats(World w) =>
@@ -127,6 +128,9 @@ namespace PaidLeave.Sim
                         down = cop >= 0,
                         critter = pest ? true : (bool?)null,
                         si = Js.Truthy(si) ? si : (double?)null,
+                        id = hit?.kind == "civilian" ? ((RayHit)hit).id : null,
+                        dir = dir,
+                        dist = hit?.dist,
                     }
                 );
                 return;
@@ -139,11 +143,8 @@ namespace PaidLeave.Sim
                 {
                     var d = world.driver;
                     var st = Suspects.SuspectAt(world, si1).state;
-                    var close = hit.dist <= bb.knockDownRange;
                     var head = ((BodyHit)hit).zone == "head";
-                    var down = (close
-                    || head)
-                    && STANDING.Contains(st);
+                    var down = STANDING.Contains(st);
                     var kills = head
                     && d.hp > 0
                     && d.hp <= bb.headDamage;
@@ -158,6 +159,9 @@ namespace PaidLeave.Sim
                             down = down,
                             zone = ((BodyHit)hit).zone,
                             si = Js.Truthy(si1) ? si1 : (double?)null,
+                            id = "driver",
+                            dir = dir,
+                            dist = hit.dist,
                         }
                     );
                     // One to the head can finish a man who was already badly hurt: he dies of it like of any other hit.
@@ -186,9 +190,18 @@ namespace PaidLeave.Sim
                         DriverActions.SetState(world, "tased");
                         DriverActions.DriverSay(world, world.rng.Pick(KNOCKED), true);
                     }
-                    else if (STANDING.Contains(st)) DriverActions.DriverSay(world, world.rng.Pick(STAGGER), true);
-                    else if (st == "in_car" && !Js.Truthy(d.slump))
-                        DriverActions.DriverSay(world, STAGGER[(int)(world.tick % STAGGER.Count)], true);
+                    else
+                    {
+                        // Already down: whatever still lies loose is knocked about, and whoever can feel it says so.
+                        if (d.ragdoll != null)
+                            RagdollControl.StartRagdoll(
+                                world,
+                                "beanbag",
+                                RagdollControl.ShotPush(world, ((BodyHit)hit).zone, (double)hit.part, dir, false, "beanbag")
+                            );
+                        if (d.hp > 0 && !Js.Truthy(d.slump))
+                            DriverActions.DriverSay(world, STAGGER[(int)(world.tick % STAGGER.Count)], true);
+                    }
                 }
             );
         }

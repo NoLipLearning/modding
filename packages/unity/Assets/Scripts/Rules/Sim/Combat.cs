@@ -856,7 +856,7 @@ namespace PaidLeave.Sim
         /// <summary>States in which he is already giving up: spraying him is over-aggressive.</summary>
         internal static readonly List<string> GIVING_UP = new List<string> { "hands_up", "kneeling", "prone" };
 
-        /// <summary>Pepper spray: a short cone. The first suspect or bystander in it takes the burst.</summary>
+        /// <summary>Pepper spray: a short cone, and everybody in it gets it, nearest first (Jan 2; it used to be only the nearest).</summary>
         internal static void Spray(World world, Vec3 eye, Vec3 fwd)
         {
             var o = world.officer;
@@ -892,11 +892,10 @@ namespace PaidLeave.Sim
                 );
                 return hit != null ? -1 : d;
             }
-            Best2 best = null;
+            var wet = new List<Best2>();
             void Consider(double d, double si, string civ = null)
             {
-                if (d >= 0 && (best == null || d < best.d))
-                    best = new Best2 { d = d, si = si, civ = Js.Truthy(civ) ? civ : null };
+                if (d >= 0) wet.Add(new Best2 { d = d, si = si, civ = Js.Truthy(civ) ? civ : null });
             }
             for (int si = 0; si <= world.extras.Count; si++)
             {
@@ -931,7 +930,8 @@ namespace PaidLeave.Sim
                     -1,
                     K9Hurt.K9_TAG
                 );
-            var hit1 = best;
+            Best2 hit1 = null;
+            foreach (var w in wet) if (hit1 == null || w.d < hit1.d) hit1 = w;
             var b1 = hit1 != null
                 ? new Vec3 { x = eye.x + fwd.x * hit1.d, y = eye.y + fwd.y * hit1.d, z = eye.z + fwd.z * hit1.d }
                 : new Vec3 { x = eye.x + fwd.x * pz.range, y = eye.y + fwd.y * pz.range, z = eye.z + fwd.z * pz.range };
@@ -944,15 +944,29 @@ namespace PaidLeave.Sim
                     a = eye,
                     b = b1,
                     si = Js.Truthy(si1) ? si1 : (double?)null,
+                    id = hit1 != null && hit1.civ == null ? "driver" : null,
                 }
             );
             if (hit1 == null) return;
+            Sprayed(world, hit1);
+            foreach (var w in wet)
+            {
+                // A partner standing by is only in it when it is really meant for them.
+                if (w != hit1 && w.civ?.Starts("officer:") != true) Sprayed(world, w);
+            }
+        }
+
+        /// <summary>One of those a burst reaches.</summary>
+        static void Sprayed(World world, Best2 hit1)
+        {
+            var o = world.officer;
             // The dog wants nothing to do with it: off he goes.
             if (hit1.civ == K9Hurt.K9_TAG)
             {
                 K9BoltRules.StartBolt(world, o.pos);
                 return;
             }
+            Coughs.Start(world, hit1.civ ?? (hit1.si > 0 ? $"extra{Js.Str(hit1.si)}" : "driver"));
             if (hit1.civ?.Starts("officer:") == true)
             {
                 HandsOn.SprayPerson(world, hit1.civ, "officer", o.pos);
@@ -980,7 +994,18 @@ namespace PaidLeave.Sim
                         DriverActions.DriverSay(world, lines[(int)(Js.Round(world.t * 30) % lines.Count)], true);
                         return;
                     }
-                    if (!SPRAYABLE.Contains(d.state)) return;
+                    if (!SPRAYABLE.Contains(d.state))
+                    {
+                        // On his knees he topples over; whoever lies there, is cuffed or is being held can only complain.
+                        if (d.hp <= 0 || Js.Truthy(d.slump)) return;
+                        if (d.state is "kneeling" or "rising" && d.ragdoll == null) DriverFight.Topple(world);
+                        DriverActions.DriverSay(
+                            world,
+                            world.rng.Pick(DriverYelps.PainOf(world, "sprayed", DriverYelps.SPRAY_LINES)),
+                            true
+                        );
+                        return;
+                    }
                     DriverActions.DropGun(world);
                     d.phoneOut = false;
                     // Dec 19: it blinds him (he flails, stumbles, fights through or quits) unless he was already giving up.
