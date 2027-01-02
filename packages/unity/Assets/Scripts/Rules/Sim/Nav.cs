@@ -165,38 +165,32 @@ namespace PaidLeave.Sim
         }
 
         /// <summary>Flood-fills the free cells into numbered areas, moving the same way a path can (no corner cutting).</summary>
-        internal static int[] LabelAreas(byte[] free, double w, double h)
+        internal static int[] LabelAreas(byte[] free, double wide, double high)
         {
-            var area = new int[(int)(w * h)];
-            var stack = new List<double>();
-            double id = 0;
-            for (int k0 = 0; k0 < w * h; k0++)
+            int w = (int)wide, h = (int)high, id = 0, n = 0;
+            var area = new int[w * h];
+            var stack = new int[1024];
+            for (int k0 = 0; k0 < area.Length; k0++)
             {
-                if (!Js.Truthy(free.At(k0)) || Js.Truthy(area.At(k0))) continue;
-                area[k0] = (int)++id;
-                stack.Add(k0);
-                while (stack.Count != 0)
+                if (free[k0] == 0 || area[k0] != 0) continue;
+                area[k0] = ++id;
+                stack[n++] = k0;
+                while (n > 0)
                 {
-                    var k = stack.Pop().Value;
-                    var ci = k % w;
-                    var cj = (k - ci) / w;
-                    var n0 = Js.Truthy(ci) ? ci - 1 : 0;
-                    var n1 = ci < w - 1 ? ci + 1 : ci;
-                    var m1 = cj < h - 1 ? cj + 1 : cj;
-                    for (double nj = Js.Truthy(cj) ? cj - 1 : 0; nj <= m1; nj++)
+                    int k = stack[--n], ci = k % w, cj = k / w;
+                    int n0 = ci > 0 ? ci - 1 : 0, n1 = ci < w - 1 ? ci + 1 : ci, m1 = cj < h - 1 ? cj + 1 : cj;
+                    // (At most eight more.)
+                    if (n + 8 > stack.Length) Array.Resize(ref stack, stack.Length * 2);
+                    for (int nj = cj > 0 ? cj - 1 : 0; nj <= m1; nj++)
                     {
-                        for (double ni = n0; ni <= n1; ni++)
+                        for (int ni = n0; ni <= n1; ni++)
                         {
                             var nk = nj * w + ni;
                             // (The cell itself has its number already.)
-                            if (Js.Truthy(area.At(nk)) || !Js.Truthy(free.At(nk))) continue;
-                            if (ni != ci
-                                && nj != cj
-                                && (!Js.Truthy(free.At(cj * w + ni))
-                                || !Js.Truthy(free.At(nj * w + ci))))
-                                continue;
-                            area[(int)nk] = (int)id;
-                            stack.Add(nk);
+                            if (area[nk] != 0 || free[nk] == 0) continue;
+                            if (ni != ci && nj != cj && (free[cj * w + ni] == 0 || free[nj * w + ci] == 0)) continue;
+                            area[nk] = id;
+                            stack[n++] = nk;
                         }
                     }
                 }

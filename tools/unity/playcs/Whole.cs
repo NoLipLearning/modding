@@ -939,6 +939,20 @@ static partial class Program
                 Turn(0.3);
                 Want(app.Views.Building, "a second shift is still being built");
                 Title("left while it was built", 500);
+                // A second shift in a town that is there already: its people too are made behind the card, not all of them in the first picture of play.
+                for (var again = 0; again < 2; again++)
+                {
+                    app.Desk.Stop();
+                    app.Desk.Mode = "menu";
+                    Turn(0.2);
+                    app.Desk.StartShift(Json.Object(("seed", 6 + again), ("driverMode", "random"), ("twists", "random"), ("ragdoll", "floppy"), ("length", 600), ("early", true), ("time", "dusk")));
+                    app.Desk.Mode = "play";
+                    app.Play.Input.Resume();
+                    Loading(again == 0 ? "a shift after that" : "one more in the same town");
+                    (worst, n2) = (0, 0);
+                    Turn(1);
+                    Want(worst < 150, $"and then no picture of its first second takes longer than {worst:0} ms");
+                }
                 Want(kept.missing == 0, $"{kept.missing} things drawn that were let go of");
                 foreach (var id in new[] { "bar-fight", "traffic-stop", "bank-heist" })
                 {

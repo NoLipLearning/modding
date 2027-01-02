@@ -490,7 +490,15 @@ namespace PaidLeave.Core
                     d.sculptAhead?.Invoke(Enumerable.Reverse(shapeQueue).ToList());
                     if (inc.trip != null) bigQueue.AddRange(shapeQueue);
                     var site = c.site ?? shift.level.sites?.Find(x => x.id == c.siteId);
-                    if (site != null) Nav.NavGrid(SharedLevel.SiteLevel(shift.level, SharedStageSite.DressSite(shift.level, site, inc)));
+                    if (site != null)
+                    {
+                        // Where people can walk there is worked out beside the game: it held a picture up for 0.17 s. Should the unit get there first, the rules
+                        // work it out themselves, to the same result.
+                        var there = SharedLevel.SiteLevel(shift.level, SharedStageSite.DressSite(shift.level, site, inc));
+                        // (Its walls here: there must only ever be one of each.)
+                        SharedInterior.LevelGeometry(there);
+                        System.Threading.Tasks.Task.Run(() => Nav.NavGrid(there));
+                    }
                 }
             }
             if (shapeQueue.Count > 0)
