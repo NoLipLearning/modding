@@ -130,6 +130,10 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **The K9** comes only when called, and **the talk list** drops what has been answered or no longer fits.
 - **Voices**: each person keeps one speed (and so one pitch) all call, whatever the mood; the bodycam's mic bends loud voices about half as hard.
 - **The share video** is only made when somebody asks for it.
+- **By day** nobody says "tonight" or "Late": another recorded line takes its place or it is left out (`Rules/Sim/Dialogue/Hours.cs`). A new night line in a call that can also happen by day goes in the list there.
+- **Dispatch** repeats a line only when it was talked over in its first quarter, and its caption goes away in between. What is no longer true (Unit 14 or the ambulance "en route" when they stand there) isn't said.
+- **The Internal Affairs card** has lines of its own for an officer who was shot or beaten, and for shots that hit nobody.
+- **Captions** stay left of the car's small screen; with big text the screen moves above them.
 - **Wheels** fill their arches, and ordinary people wear caps instead of bare visors.
 
 ## New in the C# game

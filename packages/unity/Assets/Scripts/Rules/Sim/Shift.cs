@@ -1286,6 +1286,10 @@ namespace PaidLeave.Sim
                 : new HeardFromResult();
         }
 
+        /// <summary>The camera's clock in a shift, in seconds of the day: it starts at 14:05, 19:05 or 23:55 and only counts on. Past midnight it is over 86400.</summary>
+        public static double DayClock(Shift shift) =>
+            (shift.time == "day" ? 14 * 60 + 5 : shift.time == "dusk" ? 19 * 60 + 5 : 23 * 60 + 55) * 60 + shift.t;
+
         internal static void StartCall(Shift shift, ShiftCall c)
         {
             Ems.EndPatrolEms(shift.patrol);
@@ -1298,6 +1302,7 @@ namespace PaidLeave.Sim
                     seed = c.seed,
                     time = shift.time,
                     inShift = true,
+                    startClock = DayClock(shift),
                     handsOn = shift.patrol.opts.handsOn,
                     crowds = (shift.patrol.opts as WorldOpts)?.crowds,
                     crowd = (shift.patrol.opts as WorldOpts)?.crowd,

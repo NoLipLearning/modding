@@ -48,17 +48,17 @@ namespace PaidLeave.Core
         }
 
         /// Puts a line in the queue; without sound it is as long as it takes to read. `then` hears when it starts, or null when it never does.
-        void Say(string text, string voice, bool urgent = false, double volume = 1, Vec3 from = null, string slot = null, Action<S.Spoken> then = null, Action<S.Spoken> again = null)
+        void Say(string text, string voice, bool urgent = false, double volume = 1, Vec3 from = null, string slot = null, Action<S.Spoken> then = null, Action<S.Spoken> again = null, Func<bool> gone = null)
         {
-            if (d.sound != null) d.sound.Speech.Say(text, voice, urgent, volume, From(from), slot, then, again);
+            if (d.sound != null) d.sound.Speech.Say(text, voice, urgent, volume, From(from), slot, then, again, gone);
             else then?.Invoke(new S.Spoken { Seconds = S.CaptionTime.LineSeconds(text) });
         }
         void SayCaption(string who, string text, string voice, string slot = null) => Say(text, voice, slot: slot, then: s => ShowCaption(who, text, s));
 
         /// Says a line of the rules. They have already decided when it starts and how long it lasts (`dur`), so it plays now; an event from an
         /// older recording without a length takes its turn in the queue the old way.
-        /// `again`, dispatch only: the line was talked over and starts again now. `as`: whose voice, when the event alone doesn't say.
-        void Voiced(SimEvent e, string voice, Action<S.Spoken> then, double volume = 1, Vec3 from = null, bool urgent = false, Action<S.Spoken> again = null, string @as = null)
+        /// `again`, dispatch only: the line was talked over as it began (null), and starts again (what plays). `gone`: no longer true. `as`: whose voice, when the event alone doesn't say.
+        void Voiced(SimEvent e, string voice, Action<S.Spoken> then, double volume = 1, Vec3 from = null, bool urgent = false, Action<S.Spoken> again = null, string @as = null, Func<bool> gone = null)
         {
             var slot = voice == "officer" ? null : @as ?? SharedVoiceCast.SpeakerSlot(world?.incident.id ?? "", e, world?.driver.personality?.id);
             // What was said is the rules' schedule, the same on every player's computer. A radio line that waits its turn below counts too:
@@ -71,7 +71,7 @@ namespace PaidLeave.Core
             // Dispatch always takes a turn in the queue: at once when nobody is talking, and again when talked over.
             if (e.dur == null || voice == "dispatch" || e.type == "radio" && SceneIsTalking)
             {
-                Say(e.text, voice, urgent, volume, from, slot, then, again);
+                Say(e.text, voice, urgent, volume, from, slot, then, again, gone);
                 return;
             }
             if (d.sound != null)
@@ -126,12 +126,13 @@ namespace PaidLeave.Core
             if (captions.Count > 3) captions.RemoveAt(0);
         }
 
-        /// Dispatch on the radio. Talked over, the line comes again later and its caption with it.
+        /// Dispatch on the radio. Talked over as it begins, the line and its caption go, and both come again later. Whoever has arrived while it
+        /// waited is no longer "en route".
         void DispatchSays(SimEvent e, bool urgent = false) => Voiced(e, "dispatch", s => ShowCaption("DISPATCH", e.text, s, "radio"), 1, null, urgent, s =>
         {
             captions.RemoveAll(c => c.Who == "DISPATCH" && c.Text == e.text);
-            ShowCaption("DISPATCH", e.text, s, "radio");
-        });
+            if (s != null) ShowCaption("DISPATCH", e.text, s, "radio");
+        }, gone: () => world != null && DialogueFloor.Arrived(world, e.text));
 
         /// Space: the radio line being read out (and any waiting behind it) is cut off and its strip goes away.
         bool SkipDispatch()

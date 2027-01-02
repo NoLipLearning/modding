@@ -202,7 +202,9 @@ namespace PaidLeave.Core
             else if (fpvWas && f.fpv == null) Input.Face(own.yaw);
             if (drone != null)
             {
-                PlayCams.FpvCamera(cam, drone, f, camFx);
+                // In the air the picture turns with the mouse at once. The drone itself is slower, and looked as if it did not listen (Eric, Jan 2).
+                var look = drone.phase == "fly" && steered && Autopilot == null && CrewInput == null && !Input.Paused ? Input.Looks : ((double, double)?)null;
+                PlayCams.FpvCamera(cam, drone, f, camFx, look);
                 fallK = 0;
             }
             var flown = drone != null && drone.phase != "open" ? Me : -1;

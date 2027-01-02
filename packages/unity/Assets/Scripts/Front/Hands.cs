@@ -442,6 +442,8 @@ namespace PaidLeave.Front
             pitch = Clamp(pitch + dPitch);
             yaw += dYaw;
         }
+        /// Where the player looks this very moment, which the rules hear of with their next step.
+        public (double yaw, double pitch) Looks => (yaw, pitch);
         /// Turns the view to where the rules want it (getting into a car faces the windshield).
         public void Face(double newYaw, double newPitch = 0) => (yaw, pitch) = (newYaw, newPitch);
         /// A line said out loud goes out with the next tick, like one from the wheel.

@@ -171,6 +171,8 @@ namespace PaidLeave.Sim
                 : null;
             if (Js.Truthy(own)) return own;
             var all = LinesOf(world, k);
+            var stock = k == "agit" && all == LINES["agit"];
+            all = Hours.Fitting(world.time, all);
             if (k == "gunOut" && world.driver != null && world.driver.state != "hands_up")
                 all = all.FindAll(l => !l.Starts("Hands are up"));
             var avoid = Math.Min(all.Count - 1, FRESH);
@@ -187,11 +189,11 @@ namespace PaidLeave.Sim
             var picked = world.rng.Pick(fresh.Count != 0 ? fresh : all);
             // The roadside set is an angry person's. Someone calm or nervous gets a line of their own
             // (picked with their own dice, after the draw above, so the call plays out the same).
-            if (k == "agit" && all == LINES["agit"] && world.driver != null)
+            if (stock && world.driver != null)
             {
                 var mild = DriverTemper.MildLine(
                     world.driver,
-                    l => ev.Slice(-400).Exists(e => e.type == "speak" && e.text == l)
+                    l => !Hours.Fits(world.time, l) || ev.Slice(-400).Exists(e => e.type == "speak" && e.text == l)
                 );
                 if (Js.Truthy(mild)) return mild;
             }

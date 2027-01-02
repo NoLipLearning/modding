@@ -194,13 +194,16 @@ namespace PaidLeave.Core
             Put(lens, cam);
         }
         /// Puts the camera in the drone `f` of this frame. The motors shake it a little, `shake` 0 to 1 is the player's own setting.
-        public static void FpvCamera(PerspectiveCamera cam, FpvFrame f, TypesFrame frame, double shake)
+        /// `look`: where its pilot looks, if that is known better than from the frame.
+        public static void FpvCamera(PerspectiveCamera cam, FpvFrame f, TypesFrame frame, double shake, (double yaw, double pitch)? look = null)
         {
             var t = frame.t;
             if (f.phase == "open") { Opening(cam, CrewSpots(frame), t - f.at); return; }
             var buzz = (0.0012 + f.throttle * 0.0022 + f.snow * 0.012) * shake;
             cam.position.Set(f.pos.x, f.pos.y + 0.05, f.pos.z);
-            turn.Set(f.pitch + Math.Sin(t * 97) * buzz, f.yaw + Math.Sin(t * 83 + 1) * buzz, f.roll + Math.Sin(t * 71 + 2) * buzz * 1.4, "YXZ");
+            // (Nose down when it speeds up, as the rules have it: `Look` in Fpv.cs.)
+            var (yaw, pitch) = look is { } l ? (l.yaw, Math.Max(-1.3, Math.Min(1.1, l.pitch)) - f.tilt[0] * 0.2) : (f.yaw, f.pitch);
+            turn.Set(pitch + Math.Sin(t * 97) * buzz, yaw + Math.Sin(t * 83 + 1) * buzz, f.roll + Math.Sin(t * 71 + 2) * buzz * 1.4, "YXZ");
             cam.quaternion.SetFromEuler(turn);
             var fov = FpvFov + Math.Min(12, f.speed * 0.6);
             if (Math.Abs(cam.fov - fov) <= 0.05) return;

@@ -689,10 +689,14 @@ namespace PaidLeave.Sim
             };
         }
 
-        /// <summary>The bodycam clock the officer saw: the shift's hour by day and at dusk, else the call's own (`ShownClock` in Town/TimeOfDay.cs).</summary>
-        internal static string ShiftClock(World world) =>
-            Js.Truthy(world.time) && world.time != "night" ? SharedTimeOfDay.ClockAt(world.time, world.incident.clock ?? "02:14:07")
-            : Js.Truthy(world.incident.clock) ? world.incident.clock : null;
+        /// <summary>The bodycam clock the officer saw: in a shift by day or at dusk the shift's own, which only counts on; else the call's own, which the narrator reads out.</summary>
+        internal static string ShiftClock(World world)
+        {
+            if (!Js.Truthy(world.time) || world.time == "night") return Js.Truthy(world.incident.clock) ? world.incident.clock : null;
+            if (!((world.opts as WorldOpts)?.startClock is { } start)) return SharedTimeOfDay.ClockAt(world.time, world.incident.clock ?? "02:14:07");
+            var s = Math.Floor(Math.Round(start * 1000) / 1000) % 86400;
+            return FormattableString.Invariant($"{Math.Floor(s / 3600):00}:{Math.Floor(s / 60) % 60:00}:{s % 60:00}");
+        }
 
         internal static RecordingStop StopInfo(World world)
         {

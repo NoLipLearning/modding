@@ -75,7 +75,7 @@ static partial class Program
         PaidLeave.Three.Pen.Wide = sheet.Wide;
         Pen.Forget();
         var to = new PageSheet(sheet);
-        (Doc.Host, Painting.Host) = (to, to);
+        (Doc.Host, Painting.Host) = (to, Environment.GetEnvironmentVariable("ALONE") == "menu" ? Sweep.Smooth(sheet, to) : to);
         Doc.Open(Json.Parse(File.ReadAllText(made + "/page.json")));
         PageWindow.Open();
         PageWindow.Size(1280, 720);
@@ -116,6 +116,8 @@ static partial class Program
             effects.Drawn();
             return null;
         };
+        var behindFilm = false;
+        answers["screen.set_Covered"] = a => { behindFilm = (bool)a[0]; return null; };
         answers["room.Room"] = _ => Make<ICoopRoom>("coop");
         answers["room.Voice"] = _ => Make<IRoomVoice>("voice");
         answers["coop.Me"] = _ => -1;
@@ -247,7 +249,7 @@ static partial class Program
         }
         // ALONE=calls:0/4, buttons, modes, room: Sweep.cs.
         var alone = Environment.GetEnvironmentVariable("ALONE") ?? "";
-        if (alone.StartsWith("calls:") || alone.StartsWith("modes") || alone is "buttons" or "room" or "fixed" or "reported" or "still")
+        if (alone.StartsWith("calls:") || alone.StartsWith("modes") || alone is "buttons" or "room" or "fixed" or "reported" or "still" or "menu")
         {
             double Row(string text)
             {
@@ -279,6 +281,7 @@ static partial class Program
             else if (alone == "fixed") Sweep.Fixed(kit);
             else if (alone == "reported") Sweep.Reported(kit);
             else if (alone == "still") Sweep.Still(kit);
+            else if (alone == "menu") Sweep.Menu(kit, sheet, () => drawn, () => behindFilm);
             else
             {
                 var part = alone[6..].Split('/');
@@ -840,7 +843,7 @@ static partial class Program
                     Console.WriteLine($"     {now:0} s: {GC.GetTotalMemory(true) / 1048576.0:0} MB kept, {all / 1048576.0:0} MB made and mostly let go of so far; patrol {s.patrol.frames.Count} pictures kept, this call {(s.call ?? s.patrol).frames.Count}; calls {string.Join(" ", s.calls.Select(c => c.state))}");
                     next += 120;
                 }
-                if (s.call != null && w == s.call && w.scene?.clock == null && app.Views.Everybody) asPlayed[w.seed] = (PaidLeave.Town.TimeOfDay.ShownClock(w.incident.clock), Sky());
+                if (s.call != null && w == s.call && w.scene?.clock == null && app.Views.Everybody) asPlayed[w.seed] = (s.time == "night" ? w.incident.clock : PaidLeave.Core.PlayFacts.Stamp(w, s).Substring(0, 8), Sky());
                 var wasOn = s.call != null;
                 // A line of dispatch's that nobody gets round to, as behind a talkative scene.
                 if (wasOn && i % 30 == 0) { app.Sounds.Engine.Speech.Say("Birch Market. Vendor won't pack up.", "dispatch"); app.Sounds.Engine.Speech.Say("Birch Market, 18 Market St.", "dispatch"); }

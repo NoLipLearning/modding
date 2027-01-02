@@ -26,6 +26,7 @@ namespace PaidLeave
         // The pictures in the page: the canvases it has in it, and the on-screen display when that is under the menu.
         readonly ConcurrentDictionary<int, Job> arts = new();
         readonly Dictionary<int, (Job job, Painter by)> hung = new();
+        int swept = -1;
         // Pictures from the game's own folder, by the number of their sheet. Opened the first time one is painted.
         readonly ConcurrentDictionary<int, string> stills = new();
         // Pictures that the page made itself, dot by dot, in the same way.
@@ -227,8 +228,13 @@ namespace PaidLeave
         /// The same.
         Painter Hang(Job a)
         {
-            foreach (var id in new List<int>(hung.Keys))
-                if (!arts.ContainsKey(id) && hung.Remove(id, out var old)) old.by.Dispose();
+            // Only before the first of a picture: what was hung in it already is still going to be painted.
+            if (swept != front.Painted)
+            {
+                swept = front.Painted;
+                foreach (var id in new List<int>(hung.Keys))
+                    if (!arts.ContainsKey(id) && hung.Remove(id, out var old)) old.by.Dispose();
+            }
             hung.TryGetValue(a.id, out var on);
             if (on.job == a) return on.by;
             if (on.by == null || on.job.size != a.size)

@@ -17,6 +17,9 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 
 - Run Unity with its licence helper reachable: inside a sandbox it hangs for ten minutes without a clear error ("Licensing initialization failed" in the log).
 - If a plugin misses a library, Unity still compiles, then says "executeMethod class could not be found". Look for "will not be loaded" in the log. ClearScript needs `System.Runtime.CompilerServices.Unsafe` beside it.
+- On a Mac `Mouse.delta` is a quarter of the way in points, on purpose (Unity's issue UUM-148888), so the view turned about eleven times less than in the browser game. All mouse ways go through `PageWindow.Came`.
+- Quick pictures do not mean a quick menu: our C# took under 0.1 ms, yet a highlight came a second late because the painter's own thread repainted the whole sheet at 3024x1718. Time that thread too (`MenuSheet.Took`, `ALONE=menu`).
+- A soft shadow goes under the shape as a blurred shape (`Painter.Shadow`), not as a drop shadow on a finished picture: that took almost a second for one menu page.
 - A see-through shader cannot read `_CameraDepthTexture` here: URP copies it only after everything see-through is drawn, and the lens's ink needs it that way. Hand over what the shader has to know instead (`Cloud.shader`: how far in front of its wall a puff is).
 - What the town draws is not always known to the rules: the park's slide was a picture with one solid pole, and people walked through it. Anything to walk round needs a place in `Gather.cs` (`LANDMARKS`, `WIDE`).
 - Something thrown against a box that stands on the floor can dip under the floor in the same step, miss the box's side and end up inside it. Push it out again after every correction (`Flecks.Free`).
@@ -542,8 +545,11 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 - **Dispatch's waiting lines never go stale** (Jan 2): behind a talkative call they were read out during the next one, with the old address. They are dropped when
   a call ends, and what the street said is dropped when one begins, captions too (`NewWords` in Core/Play.cs; `ALONE=shift` checks it).
 - **A shift is one day** (Jan 2): every call's story names its own day and hour, so the camera's stamp jumped from one week to the next within a shift. In play the stamp
-  counts on from the shift's start (`Stamp` in Core/PlayFacts.cs). The incident video keeps the story's day and hour, because the narrator's recordings say them out loud.
+  counts on from the shift's start (`Stamp` in Core/PlayFacts.cs). The incident video has the same clock by day and at dusk
+  (`startClock`, set in `StartCall`; `ONLY=daytime` compares them). By night it keeps the story's day and hour, because the narrator's recordings say them out loud.
 - **A list of pictures that was left and comes back has a hole in it** (Jan 2): after a call the street's last frame was from before the call, so for two pictures the camera
   stood where the officer had been then, and halfway. `before` in Core/Play.cs marks the last old one; `ALONE=shift` measures camera to officer after every change.
 - **In Unity every picture has to be handed its people and cars** (Jan 2): a picture without `renderer.Render` shows the town with nobody in it, and no check outside Unity sees
   that. Nothing new to show? Render the last one again (`lastPost` in Core/PlayPicture.cs).
+- **A call that can now happen at another hour brings its old hour's words along** (Jan 2): "I don't know. Late." at two in the afternoon. Whoever widens `when` or the hours of a
+  call reads its lines for the night first; `ONLY=daytime ALONE=reported` lists those a traffic stop can still say by day.

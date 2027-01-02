@@ -108,6 +108,23 @@ namespace PaidLeave.Sim
                 "Force was used. The department puts the amount at \"some\".",
                 "Force was used on the {who}, all of it the approved kind.",
             },
+            ["officerShot"] = new List<string> {
+                "The officer was shot. The department is investigating where the officer was standing.",
+                "The department would like to stress that most of the officer was not shot.",
+                "The officer stopped a bullet, and will be written up for not saving it as evidence.",
+            },
+            ["officerHurt"] = new List<string> {
+                "The officer lost a fight. The department has recorded it as a draw.",
+                "The {who} assaulted the officer, who has asked that the video be described as \"grainy\".",
+            },
+            ["shotsFired"] = new List<string> {
+                "Shots were fired and nobody was hit. The department calls this a success at both ends.",
+                "Several rounds were discharged. The department is confident they all landed somewhere.",
+            },
+            ["othersHurt"] = new List<string> {
+                "Somebody was hurt, and it was not the officer. Internal Affairs is checking twice.",
+                "People were hurt on this call. For once the department has nothing to explain, and is explaining it anyway.",
+            },
             ["clean"] = new List<string> {
                 "Nothing happened. Internal Affairs is suspicious.",
                 "No force was used. The officer has been asked to explain himself.",
@@ -181,6 +198,12 @@ namespace PaidLeave.Sim
                 ))
                 return Say("bystanderFist");
             if (r.verdict.tone != "none") return Say("force");
+            // No force of ours, but somebody else's: "nothing happened" is for calls where nothing did.
+            var hurt = ev.FindAll(e => e.type == "officerHit");
+            if (hurt.Exists(e => e.by == null || Js.Same(e.by, "gun"))) return Say("officerShot");
+            if (hurt.Count > 0) return Say("officerHurt");
+            if (ev.Exists(e => e.type == "civilianHit") || r.injured) return Say("othersHurt");
+            if (ev.Exists(e => e.type == "shot")) return Say("shotsFired");
             return Say("clean");
         }
     }

@@ -210,6 +210,9 @@ namespace PaidLeave.Front
 
         public sealed class Strip { public double Left, Right, Bottom; }
         static Strip strip;
+        static Box panel;
+        /// Where the captions were drawn last (null: none up).
+        public static Box CaptionPanel() => panel;
         /// Where the radio strip was drawn last (null: none up), so what shares the top of the screen can move clear.
         public static Strip RadioStrip() => strip;
         /// The script's own display draws the strip, and it ends here; null: none is up. Only `Bottom` is known then.
@@ -232,17 +235,18 @@ namespace PaidLeave.Front
 
         /// Subtitles along the bottom, like a film. Gives the top of their panel, so that other parts can sit above it.
         /// `radioTop`: dispatch has a strip of its own at the top (live play); `skipKey`: the key that skips it, shown there.
-        public static double DrawCaptions(Pen pen, IReadOnlyList<Caption> list, double now, double bottom = H - 40, double px = 22, bool radioTop = false, string skipKey = null)
+        public static double DrawCaptions(Pen pen, IReadOnlyList<Caption> list, double now, double bottom = H - 40, double px = 22, bool radioTop = false, string skipKey = null, double right = W)
         {
             var live = list.Where(c => c.Until > now).ToList();
-            strip = null;
+            (strip, panel) = (null, null);
             if (radioTop) DrawRadio(pen, live.LastOrDefault(c => c.Who == "DISPATCH"), px, skipKey);
             var active = radioTop ? live.Where(c => c.Who != "DISPATCH").ToList() : live;
             active = active.Skip(Math.Max(0, active.Count - MaxCaptions)).ToList();
             if (active.Count == 0) return bottom;
             var gap = Js.Round(px * 0.38);
             var lineH = px + gap;
-            var maxW = Math.Min(820, W * 0.62);
+            // As wide as `right` leaves it, both sides alike, but never so narrow that it becomes a column.
+            var maxW = Math.Min(Math.Min(820, W * 0.62), Math.Max(400, (right - 12 - W / 2) * 2 - px * 1.4));
             var size = Js.Str(px);
             string bold = $"700 {size}px \"Barlow\",sans-serif", thin = $"500 {size}px \"Barlow\",sans-serif";
             pen.Font = $"600 {size}px \"Barlow\",sans-serif";
@@ -274,6 +278,7 @@ namespace PaidLeave.Front
             }
             var panelW = widest + px * 1.4;
             var top = bottom - rows.Count * lineH - gap;
+            panel = new Box(W / 2 - panelW / 2, top, W / 2 + panelW / 2, bottom + gap);
             pen.FillStyle = "rgba(0,0,0,.5)";
             pen.BeginPath();
             pen.RoundRect(W / 2 - panelW / 2, top, panelW, bottom - top + gap, px * 0.4);

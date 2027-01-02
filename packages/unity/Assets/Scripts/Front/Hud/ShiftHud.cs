@@ -56,6 +56,12 @@ namespace PaidLeave.Front
             return $"{Js.Fixed(HudRead.Hypot(dx, dz) / 1000, 1)} km {Winds[(int)Js.Round(Math.Atan2(dx, -dz) / (Math.PI / 4)) & 7]}";
         }
 
+        /// Where it was drawn last (null: nobody sits in the car).
+        public static Box Mdt { get; private set; }
+        static double MdtWidth => Scale.Fs(300);
+        /// Where the car's terminal begins: the captions stay left of it.
+        public static double MdtLeft => Draw.W - 34 - MdtWidth;
+
         /// How many letters fit on one line of the car's terminal.
         const int MdtChars = 28;
         /// A long name or address on as many of its lines as it needs.
@@ -80,6 +86,7 @@ namespace PaidLeave.Front
             // Free roam ends when you say so, and it asks once before it does.
             if (s.ByeAt is { } bye && !s.Offered)
                 Prompt.DrawPrompt(pen, answerKey, "Press again to sign off", Draw.W / 2, Under(), 22, ring: Math.Max(0, 1 - (s.T - bye) / SignOffS));
+            Mdt = null;
             if (!s.Seated) return;
             const string bright = "#d8ffe2", dim = "rgba(216,255,226,.6)";
             var lines = new List<(string text, string color)> { ($"MDT  {(s.Name ?? "Unit 12").ToUpperInvariant()}", "#7fd69a") };
@@ -102,9 +109,12 @@ namespace PaidLeave.Front
             }
             else if (!s.Home) lines.Add(($"SHIFT {Hm(s.Length - s.T)} LEFT", dim));
             foreach (var id in s.Mods) lines.Add(($"+ {Mod.ById(id).Name.ToUpperInvariant()}", "#e8c26a"));
-            double bw = Scale.Fs(300), lh = Scale.Fs(22), bh = lines.Count * lh + 16;
+            double bw = MdtWidth, lh = Scale.Fs(22), bh = lines.Count * lh + 16;
             // Above the "F8 Bug?" button, which has the corner.
-            double x = Draw.W - 34 - bw, y = Draw.H - 60 - bh;
+            double x = MdtLeft, y = Draw.H - 60 - bh;
+            // And above a caption that reaches this far (with big text they can't be narrow enough to stay beside it).
+            if (Draw.CaptionPanel() is { } said && said.X1 > x - 8 && said.Y0 < y + bh + 8) y = said.Y0 - 8 - bh;
+            Mdt = new Box(x, y, x + bw, y + bh);
             pen.FillStyle = "rgba(8,14,10,.88)";
             pen.FillRect(x, y, bw, bh);
             pen.StrokeStyle = "rgba(160,170,165,.7)";

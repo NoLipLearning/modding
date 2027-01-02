@@ -276,6 +276,9 @@ namespace PaidLeave.Front
             Doc.Changed = true;
             Clock.Settle();
         }
+        /// How far the mouse came, in the units a browser tells it in, from what Unity says. That has nothing to do with how sharp the screen is or
+        /// how large the window. On a Mac Unity gives a quarter of it, by design (its issue UUM-148888).
+        public static (double dx, double dy) Came(double x, double y, bool mac) => mac ? (x * 4, -y * 4) : (x, -y);
         /// The mouse is there now, and came this far. While the game holds the mouse (`Held`), only the way counts.
         public static void Move(double toX, double toY, double dx = 0, double dy = 0)
         {
