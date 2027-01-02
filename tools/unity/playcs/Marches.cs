@@ -200,6 +200,7 @@ static partial class Program
             var told = 0;
             double high = 0, deep = 0, most = 0, wide = 0, close = 0, looks = 0, row = 0;
             var (ways, who) = (new Dictionary<string, int>(), new Dictionary<string, int>());
+            var (slideFrom, slid) = (new Dictionary<string, Vec3>(), new List<double>());
             var there = new Dictionary<string, Vec3>();
             var (mixed, longest, gone) = (0, 0, 0);
             var (popped, vanished, came, wait, since) = (0, 0, 0, 0.0, -1.0);
@@ -229,6 +230,11 @@ static partial class Program
                     if (only == "tell" && e.type is "suit" or "radio" or "hordeWave" or "riotGear" or "officerDown" or "end" or "civSay" or "speak" && e.phase is not ("fan" or "drip" or "boing"))
                         if (only == "tell") Console.WriteLine($"{e.t,6:0.0} {e.type} {e.id} {e.kind} {e.phase} {e.text} {(e.type == "hordeWave" ? e.wave + (e.cleared == true ? " cleared" : " comes") : "")}");
                 }
+                foreach (var c in w.civilians)
+                {
+                    if (c.suit?.glide != null && !slideFrom.ContainsKey(c.id)) slideFrom[c.id] = new Vec3(c.pos);
+                    else if (c.suit?.glide == null && slideFrom.Remove(c.id, out var at)) slid.Add(Math.Sqrt(Math.Pow(c.pos.x - at.x, 2) + Math.Pow(c.pos.z - at.z, 2)));
+                }
                 foreach (var c in w.civilians) row = Math.Max(row, c.suit?.tips ?? 0);
                 var up = w.civilians.Where(c => c.suit != null && c.state != "gone" && c.state != "down").ToList();
                 most = Math.Max(most, up.Count);
@@ -254,6 +260,7 @@ static partial class Program
             Check(wait < 25, $"a wave is there soon ({wait:0.0} s at most till the first one is at the crossing)");
             Check(ways.GetValueOrDefault("snatch") is >= 1 and < 9 && ways.GetValueOrDefault("giveback") == ways.GetValueOrDefault("snatch") && mixed == 0 && longest < 16 * 30, $"somebody runs off with the can, and it comes back every time ({ways.GetValueOrDefault("snatch")} times, {longest / 30.0:0.0} s at most)");
             Check(ways.GetValueOrDefault("squash") is >= 1 and < 12, $"belly sandwiches ({ways.GetValueOrDefault("squash")})");
+            Check(ways.GetValueOrDefault("gush") == 1 && ways.GetValueOrDefault("glide") is >= 3 and < 60, $"the hydrant goes off once and they slide ({ways.GetValueOrDefault("glide")} slides, {ways.GetValueOrDefault("wash")} windows washed), {slid.DefaultIfEmpty(0).Average():0.0} m each, {slid.DefaultIfEmpty(0).Max():0.0} at most");
             foreach (var k in new[] { "fly", "waddle", "roll", "shed", "coughfit", "hurl", "slip", "tight", "ball" }) Check(ways.ContainsKey(k), k);
             Check(row > 1, $"they go over like dominoes ({row} in a row)");
             Check(high is > 2 and < 6, $"who flies leaves the ground ({high:0.0} m up)");

@@ -136,6 +136,40 @@ namespace PaidLeave.Core
             };
         }
 
+        /// `--call=hot-air:hydrant --seconds=16`: one of them runs into the hydrant on the corner, seen from across the road, and the others slide down it.
+        public static void Hydrant(Play play)
+        {
+            double tick = -1;
+            play.NoRadio = true;
+            play.Outside = f => (new Vec3 { x = -5.5, y = 5.2, z = -85 }, new Vec3 { x = 3, y = 0.4, z = -75 }, 58);
+            play.TestInput = i =>
+            {
+                var w = play.World;
+                var h = w.horde;
+                if (w.tick == tick) return;
+                var first = tick < 0;
+                tick = w.tick;
+                if (first)
+                {
+                    Protest.AtOnce(w, 12);
+                    (h.wave, h.toSpawn) = (3, 0);
+                    w.officer.pos = new Vec3 { x = 1.5, y = w.officer.pos.y, z = -79 };
+                    var all = w.civilians.FindAll(c => c.suit != null && c.state != "gone");
+                    for (var n = 0; n < all.Count; n++)
+                    {
+                        var (c, s) = (all[n], all[n].suit);
+                        c.pos = new Vec3 { x = -2.5 + n % 4 * 2, y = c.pos.y, z = -75 + n / 4 * 2.3 };
+                        (s.coming, s.to, s.until, s.behind, s.role) = (false, null, w.t + 1, null, "march");
+                        c.path = new List<Vec3>();
+                    }
+                }
+                w.officer.gear ??= new List<string>(Protest.GEAR);
+                var p = h.protest;
+                (p.stealAt, p.squashAt, p.broke) = (999, 999, -1);
+                if (w.t < 1) p.gushAt = 1;
+            };
+        }
+
         /// `--call=hot-air:full`: as many suits as there can be, all at once and nobody going home, with somebody already dressed who sprays. For measuring speed.
         public static void Full(Play play)
         {

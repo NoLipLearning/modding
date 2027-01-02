@@ -364,7 +364,7 @@ namespace PaidLeave.Sim
                 else
                 {
                     // That tickles. They look round for it, but not at once: about long enough for a good burst.
-                    if (su.until < world.t + 5 && su.act is not ("charge" or "sneak" or "thief" or "squeeze" or "press")) (su.to, su.until) = (null, world.t + 1.2);
+                    if (su.until < world.t + 5 && su.act is not ("charge" or "sneak" or "thief" or "squeeze" or "press" or "gush")) (su.to, su.until) = (null, world.t + 1.2);
                     Says(world, who, IN_LINES, rng, 5);
                 }
             }
@@ -390,7 +390,7 @@ namespace PaidLeave.Sim
         /// <summary>One less for this part, once each: whoever is on their way home already, or full, was counted then.</summary>
         static void Counts(World world, Suit s)
         {
-            if (s.act is "walk" or "charge" or "spent" or "sneak" or "thief" or "squeeze" or "press") world.horde.protest.done++;
+            if (s.act is "walk" or "charge" or "spent" or "sneak" or "thief" or "squeeze" or "press" or "gush") world.horde.protest.done++;
         }
 
         static void Fill(World world, Civilian c, Rng rng)
@@ -474,6 +474,7 @@ namespace PaidLeave.Sim
             foreach (var c in world.civilians) if (c.suit != null && c.state != "gone") mine.Add(c);
             Thieves(world, mine);
             Squeezes(world, mine, rng);
+            Hydrants(world, mine, rng);
             foreach (var c in mine)
             {
                 c.t += Types.DT;
@@ -521,7 +522,7 @@ namespace PaidLeave.Sim
             {
                 if (c.suit == null || c.state == "gone" || c.suit.hurt) continue;
                 here++;
-                if (c.suit.act == "walk" || c.suit.act == "charge" || c.suit.act == "spent" || c.suit.act is "sneak" or "thief" or "squeeze" or "press" or "fill" or "fly" or "tight" or "ball") left++;
+                if (c.suit.act == "walk" || c.suit.act == "charge" || c.suit.act == "spent" || c.suit.act is "sneak" or "thief" or "squeeze" or "press" or "gush" or "fill" or "fly" or "tight" or "ball") left++;
             }
             if (p.phase == "march" && h.wave > 0 && h.toSpawn <= 0)
             {
@@ -739,7 +740,7 @@ namespace PaidLeave.Sim
             var since = world.t - s.at;
             // Off their feet or out of it: they let go of what was never theirs.
             if (s.loot >= 0 && (s.act != "thief" || c.state == "down")) GiveBack(world, c, TANK);
-            if (s.act is "thief" or "sneak" or "squeeze" or "press" && c.state == "down") Unpair(world, c);
+            if (s.act is "thief" or "sneak" or "squeeze" or "press" or "gush" && c.state == "down") Unpair(world, c);
             // The pepper in there only ever thins out once it is over.
             if (s.act == "out")
             {
@@ -798,7 +799,7 @@ namespace PaidLeave.Sim
             if (CarHit.Reeling(world, c.id))
             {
                 (s.to, s.until) = (null, world.t);
-                if (s.act is "charge" or "squeeze" or "press") Unpair(world, c, "spent");
+                if (s.act is "charge" or "squeeze" or "press" or "gush") Unpair(world, c, "spent");
                 Mobs.Show(c, Arms(SkeletonRules.POSES["shoved"], -0.9, 1.1, -0.9, 1.1), c.yaw, 0, 12);
                 return;
             }
@@ -834,6 +835,11 @@ namespace PaidLeave.Sim
             if (s.act == "press")
             {
                 Press(world, c, since, rng);
+                return;
+            }
+            if (s.act == "gush")
+            {
+                Gush(world, c, since, rng);
                 return;
             }
             if (s.act == "sneak")
