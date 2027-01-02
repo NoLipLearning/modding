@@ -54,7 +54,7 @@ namespace PaidLeave.Core
         double damage;
         /// Where recent hits on this officer came from (the red which-side arcs).
         readonly List<F.HitMark> hitMarks = new List<F.HitMark>();
-        double flash;
+        readonly PaidLeave.Views.Blowout flash = new PaidLeave.Views.Blowout();
         /// When somebody last cried out landing on a car.
         double lastOof = -9;
         // Road-rage horns: when each angry car is done (world seconds), so its honks play as one long lean.
@@ -270,7 +270,7 @@ namespace PaidLeave.Core
             reactLog.Clear();
             damage = 0;
             hitMarks.Clear();
-            flash = 0;
+            flash.Clear();
             trip = 0;
             wetAt = -99;
             stepPhase = 0;

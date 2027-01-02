@@ -281,8 +281,9 @@ namespace PaidLeave.CarPaint
                 // Seen from the driver's seat the bar is on the roof above you: it tints the cabin, it doesn't flood it. Stood at the SUV's
                 // open door, it mustn't paint the face you are talking to.
                 var k = seated ? 0.2 : (c.rear ?? 0) != 0 && far < 4 ? 0.12 : 1;
-                l.rig.red.intensity = red * 80 * k;
-                l.rig.blue.intensity = blue * 95 * k;
+                var (r, b) = c.lights ? Views.Flashing.Bar(t) : (0, 0);
+                l.rig.red.intensity = r * 80 * k;
+                l.rig.blue.intensity = b * 95 * k;
                 l.rig.cabin.intensity = seated ? 1.3 : 0;
             }
             if (v.red == null) return;

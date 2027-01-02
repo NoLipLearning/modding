@@ -198,7 +198,7 @@ namespace PaidLeave.Replay
             picture.Show(cam, new PostParams
             {
                 damage = Damage, angVel = TurnSpeed(), rollShutter = 0,
-                flash = flight != null ? flight.flight == 1 ? 0.26 * Math.Exp(-flight.after * 28) : 0.35 * Math.Exp(-flight.flight * 35) : orbit ? 0 : flash,
+                flash = flight != null ? flight.flight == 1 ? 0.26 * Math.Exp(-flight.after * 28) : 0.35 * Math.Exp(-flight.flight * 35) : 0,
                 recon = orbit && flight == null,
                 fade = camOff?.black == true || dark && !secOn ? 1 : 0,
                 drops = picture.LensDrops, smoke = picture.SmokeSeen(f, cam),
@@ -206,7 +206,6 @@ namespace PaidLeave.Replay
                 wet = bodycam ? Math.Max(0, 1 - Math.Max(0, t - wetAt) / FromRules.WetS) : 0,
             }, dt);
             cutaway.Restore();
-            flash = Math.Max(0, flash - dt * 10);
             shotNow = dog ? "dog" : dashOn ? "dash" : secOn ? "sec" : "body";
             faceBlurred = picture.Overlay(new OverlayState
             {
