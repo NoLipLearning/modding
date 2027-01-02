@@ -46,6 +46,7 @@
 - `Sim/Looks.cs`: caps instead of bare visors on ordinary people.
 - `Sim/Dialogue/Hours.cs` (new; asked in `World.cs`, `Talk.cs`, `Floor.cs`, `Driver/Lines.cs`): by day nobody says a line that only fits the night.
 - `Sim/Shift.cs`, `Sim/Recorder.cs` (and `startClock` in `Sim/Types.cs` and `Plumbing/Sim.Types.cs`): by day and at dusk a shift call's recording has the shift's own clock, so the incident video shows the time the player saw.
+- `Sim/Dialogue/Floor.cs`: dispatch answers what the officer asked for by radio in the gaps of a running talk (`ANSWER`), and "Medic 7 is staging nearby" is dropped once the medics come in.
 - `Sim/Dialogue/Floor.cs`: a radio line about Unit 14 on its way is dropped once Unit 14 is there.
 - `Sim/CoverStory.cs`, `Director/Spin.cs`: "nothing happened" only when nobody was hurt and nobody fired.
 

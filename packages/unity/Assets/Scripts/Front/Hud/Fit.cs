@@ -163,8 +163,15 @@ namespace PaidLeave.Front
         /// Where each part stood last: how big, and when it last had to be that small.
         static Dictionary<string, Was> last = new Dictionary<string, Was>();
 
+        /// The line that is being said, and whether it was up in the last picture too: nothing grows back in the middle of one. (The car's small screen
+        /// went up and down beside it.)
+        static string saying;
+        static bool held;
+        /// What is being said now, for a part that must keep its place meanwhile.
+        public static string Saying => saying;
+
         /// The first step a part may try now: the one it had to shrink to a moment ago, else its biggest.
-        static int StartAt(string name, double t) => last.TryGetValue(name, out var was) && t >= was.at && t - was.at < SettleS ? was.step : 0;
+        static int StartAt(string name, double t) => last.TryGetValue(name, out var was) && t >= was.at && (held || t - was.at < SettleS) ? was.step : 0;
 
         /// One go at placing every part with sizes from step `cap` down. Null when something that must be there has no room: then the
         /// parts before it took too much, and all have to start smaller.
@@ -200,9 +207,10 @@ namespace PaidLeave.Front
             return plan;
         }
 
-        /// Draws the parts, in the order given, sized so that none prints over another. `t`: the world's clock.
-        public static void LayOut(Pen pen, IReadOnlyList<Part> parts, double t)
+        /// Draws the parts, in the order given, sized so that none prints over another. `t`: the world's clock; `line`: what is being said.
+        public static void LayOut(Pen pen, IReadOnlyList<Part> parts, double t, string line = null)
         {
+            (held, saying) = (line != null && line == saying, line);
             var own = Scale.TextScale();
             if (own <= 1)
             {
@@ -217,7 +225,7 @@ namespace PaidLeave.Front
             var now = new Dictionary<string, Was>();
             void Keep(string name, int step)
             {
-                if (step > 0) now[name] = new Was { step = step, at = last.TryGetValue(name, out var was) && was.step == step && t - was.at < SettleS ? was.at : t };
+                if (step > 0) now[name] = new Was { step = step, at = last.TryGetValue(name, out var was) && was.step == step && (held || t - was.at < SettleS) ? was.at : t };
             }
             Keep("", cap);
             foreach (var p in order) if (plan.TryGetValue(p, out var x)) Keep(p.Name, x.step);

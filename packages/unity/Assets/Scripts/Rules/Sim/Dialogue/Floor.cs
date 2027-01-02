@@ -738,12 +738,21 @@ namespace PaidLeave.Sim
         static readonly Regex MEDICS_COMING = Js.Re(@"^Copy.* en route\b", "");
         static readonly Regex BACKUP_COMING = Js.Re(@"\b(unit 14|fourteen|backup)\b.*\b(en route|on the way|coming to you|minutes?|seconds out)\b", "i");
 
+        static readonly Regex MEDICS_STAGING = Js.Re(@"\bstaging nearby\b", "");
+
+        /// <summary>Dispatch answers what the officer asked for by radio.</summary>
+        static readonly Regex ANSWER = Js.Re(@"^(Copy\b|Unit 12, copy\b)", "");
+        /// <summary>The sound asks too: an answer doesn't wait there for the talk to pause.</summary>
+        public static bool Answers(string text) => ANSWER.IsMatch(text);
+
         /// <summary>
-        /// A radio line about somebody who is on their way, and they are here by now: an ambulance (Eric's report 587), or Unit 14. The sound
+        /// A radio line about somebody who is on their way, and they are here by now: an ambulance (Eric's report 587), or Unit 14. Or about
+        /// medics who wait down the street, and they have come in since. The sound
         /// asks too, for a line that is waiting for its turn there.
         /// </summary>
         public static bool Arrived(World w, string text) =>
             MedicsHere(w) && MEDICS_COMING.IsMatch(text)
+            || w.ems?.staged != true && MEDICS_STAGING.IsMatch(text)
             || BACKUP_COMING.IsMatch(text) && w.officers.Exists(o => o.ai?.onSceneAt >= 0);
 
         /// <summary>Once a tick: lines whose turn has come are said, and remarks that waited too long are let go.</summary>
@@ -791,13 +800,13 @@ namespace PaidLeave.Sim
             foreach (var lane in new List<string> { "talk", "radio" })
             {
                 if (f.now[lane] != null && f.now[lane].until <= world.t) f.now[lane] = null;
-                // The radio keeps its news until nobody is in the middle of a scene.
-                if (lane == "radio"
-                    && Js.Truthy(SceneRules.SceneSilences(world, new SceneSilencesLine { type = "radio" }, "wait")))
-                    continue;
+                // The radio keeps its news until nobody is in the middle of a scene. Only what the officer asked for himself is answered in
+                // between, after the usual wait for a gap: backup came to a long talk without a word from anybody.
+                var hush = lane == "radio" ? SceneRules.SceneSilences(world, new SceneSilencesLine { type = "radio" }, "wait") : null;
+                if (hush == "drop") continue;
                 for (; ; )
                 {
-                    double i = f.waiting.FindIndex(w => w.lane == lane);
+                    double i = f.waiting.FindIndex(w => w.lane == lane && (hush == null || w.aside != true && ANSWER.IsMatch(w.e.text)));
                     // Colour that is still waiting for a quiet moment never holds up news behind it.
                     if (i >= 0
                         && f.waiting[(int)i].aside == true

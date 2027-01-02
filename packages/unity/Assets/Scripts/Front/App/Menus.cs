@@ -338,6 +338,8 @@ namespace PaidLeave.Front
         {
             calls.Stop();
             sounds.StopSpeech();
+            // At once: the next picture is already the video or a card.
+            ToastUi.ClearCall();
         }
         /// A world was made: the player is in it.
         void Playing()

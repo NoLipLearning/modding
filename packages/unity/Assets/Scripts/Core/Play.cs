@@ -433,6 +433,8 @@ namespace PaidLeave.Core
         /// The rules are in another world that has no frame yet: what is on screen stays whole until there is one. Emptied at once, the car round the
         /// officer and the people were gone for one picture.
         bool arriving;
+        /// The picture is still of the place we come from.
+        public bool Arriving => arriving;
 
         /// Moves the view to the shift's current world when a call starts or ends.
         void Follow()

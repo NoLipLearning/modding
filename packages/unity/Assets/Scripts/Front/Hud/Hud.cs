@@ -383,7 +383,7 @@ namespace PaidLeave.Front
                     pen.FillRect(0, 0, W, H);
                     if (w.DeathT > 1.5) Draw.Txt(pen, "OFFICER DOWN", W / 2, H / 2, 46, "#ff6a60", "center", Draw.Display, "700");
                 });
-            Fit.LayOut(ctx, parts, w.T);
+            Fit.LayOut(ctx, parts, w.T, (s.Captions.LastOrDefault(c => c.Until > w.T && c.Who != "DISPATCH") ?? s.Captions.LastOrDefault(c => c.Until > w.T))?.Text);
         }
 
         /// A ring round the middle that fills up.

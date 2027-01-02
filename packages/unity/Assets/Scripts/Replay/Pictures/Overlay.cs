@@ -214,7 +214,7 @@ namespace PaidLeave.Replay
             return true;
         }
 
-        static void TitleCard(Pen ctx, bool faceBlur, string caption)
+        static void TitleCard(Pen ctx, bool faceBlur, string caption, double floor)
         {
             ctx.FillStyle = "#04060b";
             ctx.FillRect(0, 0, W, H);
@@ -227,7 +227,7 @@ namespace PaidLeave.Replay
             ctx.StrokeRect(W / 2 - 300, 440, 600, faceBlur ? 96 : 64);
             Txt(ctx, "WARNING: THIS VIDEO CONTAINS GRAPHIC CONTENT", W / 2, 478, 20, "#ff7a70", "center", Display, "700");
             if (faceBlur) Txt(ctx, FaceObscured, W / 2, 510, 16, "#d8d8d8", "center", Barlow, "500");
-            Txt(ctx, "Fictional agency. Footage generated from a game session.", W / 2, H - 120, 14, "rgba(255,255,255,.55)", "center");
+            Txt(ctx, "Fictional agency. Footage generated from a game session.", W / 2, Math.Min(H - 120, floor - 14), 14, "rgba(255,255,255,.55)", "center");
         }
 
         /// What the camera's clock counts from now: a scene can move the time of day on.
@@ -443,7 +443,7 @@ namespace PaidLeave.Replay
         {
             var blurred = false;
             s.face = null;
-            if (s.phase == "intro") TitleCard(ctx, s.faceBlur, s.caption);
+            if (s.phase == "intro") TitleCard(ctx, s.faceBlur, s.caption, s.floor);
             else if (s.phase == "dispatch") DispatchCard(ctx, s);
             else if (s.phase == "outro") SummaryCard(ctx, s);
             else
