@@ -61,6 +61,8 @@ namespace PaidLeave.Sim
         internal const double ARM = 0.75, DRAG = 2.4;
         /// <summary>It is over by now, whoever is ahead (s).</summary>
         internal const double LONGEST = 9;
+        /// <summary>How near him somebody is flattened when he goes down their way (m).</summary>
+        internal const double FLATTEN = 1.5;
 
         /// <summary>The officer at work is in one.</summary>
         public static bool Mine(World w) => w.scuffle != null && w.scuffle.oi == w.officers.IndexOf(w.officer);
@@ -186,6 +188,16 @@ namespace PaidLeave.Sim
             Event(world, "win");
             Interactions.InCustody(world, false);
             d.handsBehind = true;
+            // Whoever stands where he lands goes over with him.
+            double fx = d.pos.x - o.pos.x, fz = d.pos.z - o.pos.z;
+            foreach (var p in CarHit.OnFoot(world))
+            {
+                if (p.kind == "suspect" || p.kind == "officer") continue;
+                double x = p.pos.x - d.pos.x, z = p.pos.z - d.pos.z;
+                var l = V8.Hypot(x, z);
+                if (l < 0.05 || l > FLATTEN || (x * fx + z * fz) / l < 0) continue;
+                CarHit.BowlOver(world, p, new XZ { x = x / l, z = z / l }, 3, "blast");
+            }
         }
 
         /// <summary>He is loose: the officer staggers back, and he runs or squares up.</summary>

@@ -144,6 +144,14 @@ namespace PaidLeave.Core
                     double dx = d.pos.x - o.pos.x, dz = d.pos.z - o.pos.z;
                     (i.yaw, i.pitch) = w.t < 2 || V8.Hypot(dx, dz) < 0.2 ? (Math.PI, -0.35) : (V8.Atan2(-dx, -dz), d.ragdoll != null ? -0.85 : -0.35);
                     play.Input.ShowHelp = false;
+                    play.NoLines = true;
+                    // One of them wants to see it from close by, and stands where he is going to land.
+                    if (w.scuffle != null && !awake.Contains(pins[0].who))
+                    {
+                        var off = Math.Max(0.2, V8.Hypot(dx, dz));
+                        double Near(double from, double to) => from + Math.Max(-0.06, Math.Min(0.06, to - from));
+                        pins[0] = (pins[0].who, Near(pins[0].x, d.pos.x + dx / off * 1.1 + dz / off * 0.55), Near(pins[0].z, d.pos.z + dz / off * 1.1 - dx / off * 0.55), V8.Atan2(-dx, -dz));
+                    }
                     i.interact = w.t > 2 && (w.scuffle == null || (int)(w.t * 9) % 2 == 0);
                     return;
                 }

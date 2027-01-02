@@ -120,7 +120,8 @@ static partial class Program
             play.Start(w);
             var d = w.driver;
             play.TestInput = i => { var k = Keys(w, rate, false); (i.yaw, i.pitch, i.interact, i.shove) = (0, -0.45, k.interact, k.shove); };
-            double near = 9, began = -1, apart = 0, jump = 0;
+            double near = 9, began = -1, apart = 0, jump = 0, wide = 0, sunk = -9;
+            var lain = 0;
             Vector3 last = null, step = null;
             var times = (Environment.GetEnvironmentVariable("TIMES") ?? "0.3,0.8,1.3,2,2.6,3.2").Split(',').Select(x => double.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToList();
             for (var n = 0; n < 60 * 9; n++)
@@ -136,6 +137,12 @@ static partial class Program
                 var lens = views.camera.GetWorldPosition(new Vector3());
                 var h = views.driver.Bones;
                 near = Math.Min(near, Skin(h, lens));
+                // On the ground his cuffed hands lie on his back, not in it (the first third of a second they still come together).
+                if (d.ragdoll != null && d.state == "cuffed")
+                {
+                    var (gap, deep) = Patients.Of((PaidLeave.People.Person)views.driver);
+                    (lain, wide, sunk) = (lain + 1, lain < 20 ? wide : Math.Max(wide, gap), Math.Max(sunk, deep));
+                }
                 if (w.scuffle != null) apart = Math.Max(apart, h.L.hand.GetWorldPosition(new Vector3()).DistanceTo(h.R.hand.GetWorldPosition(new Vector3())));
                 var now = last == null ? null : lens.Clone().Sub(last);
                 if (now != null && step != null) jump = Math.Max(jump, now.DistanceTo(step));
@@ -147,7 +154,7 @@ static partial class Program
                 }
             }
             play.Stop();
-            Say(began > 0 && near >= 0.2, $"drawn, {way}, {rate:0} taps a second: {(began > 0 ? "he fights it" : "NO fight")}, nearest to the lens {near:0.00} m, lens jerks {jump * 100:0.0} cm, hands at most {apart * 100:0} cm apart, he is {d.state}");
+            Say(began > 0 && near >= 0.2 && (rate == 0 || lain > 60) && wide < 0.3 && sunk < 0.03, $"drawn, {way}, {rate:0} taps a second: {(began > 0 ? "he fights it" : "NO fight")}, nearest to the lens {near:0.00} m, lens jerks {jump * 100:0.0} cm, hands at most {apart * 100:0} cm apart, he is {d.state}; on the ground in cuffs for {lain} pictures: wrists {wide * 100:0} apart, hands {sunk * 100:0} into his back");
         }
         Console.WriteLine($"{bad} bad");
         return bad;

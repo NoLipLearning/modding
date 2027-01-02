@@ -457,7 +457,7 @@ namespace PaidLeave.People
             {
                 var a = bones.arms[i];
                 a.el.UpdateWorldMatrix(true, false);
-                if (limp)
+                if (limp && !body.Cuffed)
                 {
                     OffFloor.LimpHand(a.el, a.hand.position, a.hand.quaternion, i, limpness, near, hang[i], drawnAt - floppedAt);
                     continue;

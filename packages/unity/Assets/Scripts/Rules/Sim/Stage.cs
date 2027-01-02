@@ -1299,6 +1299,8 @@ namespace PaidLeave.Sim
             return @out;
         }
 
+        public static IReadOnlyList<double> HandsBack => ARM_POSES["handsBack"];
+
         /// <summary>The same pose with the hands cuffed behind the back.</summary>
         public static List<double> CuffedArms(List<double> from)
         {
