@@ -303,7 +303,7 @@ namespace PaidLeave.Front
             if (s.Waypoint is { } way && w.Alive && !s.Paused) Part("waypoint", 9, pen => Waypoint.DrawWaypoint(pen, way.Wp, way.Spot, way.Side, way.Dist));
             // The captions have a size setting of their own, which grew with the text size: it shrinks with it too.
             var capTop = H - 40;
-            Part("captions", 1, pen => capTop = Draw.DrawCaptions(pen, s.Captions, w.T, px: Js.Round(s.CaptionPx * (Scale.TextScale() / big)), radioTop: true, skipKey: "Space"));
+            Part("captions", 1, pen => capTop = Draw.DrawCaptions(pen, s.Captions, w.T, px: Js.Round(s.CaptionPx * (Scale.TextScale() / big)), radioTop: true, skipKey: "Space", right: w.Shift?.Seated == true ? ShiftHud.MdtLeft : W));
             double BarY() => Math.Min(H - 150, capTop - 34);
             // Lines and cues show only while someone is in front of you (never on patrol between calls). In a real call the buttons are
             // away while people are talking. A choice in a scene always shows, wherever the player looks: the talk waits for it.

@@ -103,7 +103,7 @@ namespace PaidLeave.Sim
                 : false;
             var lie = fact != null ? fact.lying && !fact.caught : hiding;
             var own = !lie && id == "license" ? DriverPersonality.LicenseLines(world) : null;
-            var lines = own ?? (lie && q.lie != null ? q.lie : q.truth);
+            var lines = Hours.Fitting(world.time, own ?? (lie && q.lie != null ? q.lie : q.truth));
             if (fact != null) fact.said = true;
             var said = DialogueStory.WithStoryRng(story, rng => DialogueStory.StoryText(story, rng.Pick(lines), fact));
             var answer = id == "why" ? DriverPersonality.FlavourWhy(world, said) : said;
@@ -438,9 +438,9 @@ namespace PaidLeave.Sim
             }
             var own = DriverPersonality.DefOf(d)?.lines[CHAT_MOMENT[k]] ?? new List<string>();
             var hook = k == "small" ? DriverPersonality.HookOf(d)?.small ?? new List<string>() : new List<string>();
-            var pool = new List<string>(own) { Js.Spread(hook) };
+            var pool = new List<string>(own) { Js.Spread(hook) }.FindAll(l => Hours.Fits(world.time, l));
             var text = pool.Count != 0 ? DriverPersonality.PickFresh(d, pool) : null;
-            var fallback = DialogueStory.COMMON.chat.reply[k][d.temper.kind];
+            var fallback = Hours.Fitting(world.time, DialogueStory.COMMON.chat.reply[k][d.temper.kind]);
             var regular = text ?? fallback[(int)Math.Floor(world.rng.Next() * fallback.Count)];
             DriverActions.DriverSay(world, (recall ?? DialoguePersonal.ChatVariant(world, k)) ?? regular, true);
         }

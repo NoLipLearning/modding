@@ -545,3 +545,5 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
   stood where the officer had been then, and halfway. `before` in Core/Play.cs marks the last old one; `ALONE=shift` measures camera to officer after every change.
 - **In Unity every picture has to be handed its people and cars** (Jan 2): a picture without `renderer.Render` shows the town with nobody in it, and no check outside Unity sees
   that. Nothing new to show? Render the last one again (`lastPost` in Core/PlayPicture.cs).
+- **A call that can now happen at another hour brings its old hour's words along** (Jan 2): "I don't know. Late." at two in the afternoon. Whoever widens `when` or the hours of a
+  call reads its lines for the night first; `ONLY=daytime ALONE=reported` lists those a traffic stop can still say by day.

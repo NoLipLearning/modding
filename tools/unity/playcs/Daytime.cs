@@ -1,0 +1,129 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using PaidLeave.Front;
+using PaidLeave.GameSound;
+using Sim = PaidLeave.Sim;
+
+/// What the PC saw go wrong in traffic stops by day (Jan 2).
+static partial class Sweep
+{
+    static void Daytime(Kit k)
+    {
+        // "What time is it?" "I don't know. Late." at two in the afternoon.
+        var recorded = new HashSet<string>(File.ReadAllLines(k.Made + "/recordings.txt"));
+        foreach (var (_, by) in Sim.Hours.BY_DAY.Entries())
+            k.Want(recorded.Contains("officer/" + Sim.SharedVoice.LineKey(by)), $"the officer has a recording of \"{by}\"");
+        var night = new Regex(@"\b(tonight|night|evening|dark|late)\b", RegexOptions.IgnoreCase);
+        // By day too: who is on duty later, three nights at the lake, a house with a light on, and what drunk and stoned drivers make of the hour.
+        var kept = new Regex("Dunmore|Is he working tonight|three nights|^Three nights|get dark|it's dark\\.$|Is it that pedal|I'm late|already|later");
+        Sim.World Stop(string time, string type, Sim.Level level = null)
+        {
+            var inc = k.App.Files.ShiftCalls.Find(c => c.id == "traffic-stop");
+            return Sim.WorldRules.CreateWorld(k.App.Files.Book.LevelOf(inc.level), inc, new Sim.WorldOpts { seed = 3, time = time, driverMode = "random", twists = "random", personality = type, inShift = true, storyVars = new Sim.Table<string> { ["stop"] = "patrol" } });
+        }
+        List<string> Texts(Sim.World w) => w.incident.scenes.SelectMany(s => s.nodes).SelectMany(n => (n.steps ?? new()).Select(x => x.say as string).Concat((n.fork?.choices ?? new()).SelectMany(c => new[] { c.say, c.label }))).Where(t => t != null).ToList();
+        var day = Stop("day", "wanted");
+        foreach (var t in Texts(day).Concat(day.incident.story.vars["from"]).Distinct())
+            if (night.IsMatch(t) && !kept.IsMatch(t)) k.Want(false, $"by day somebody can say \"{t}\"");
+        k.Want(Texts(day).Count > 1000 && Texts(Stop("night", "wanted")).Contains("I don't know. Late."), "by night they say what they always said");
+        k.Want(Sim.Hours.Fits("dusk", "How's your night going?") && !Sim.Hours.Fits("dusk", "It's two in the morning, man. Come on."), "dusk is late enough for \"night\", not for two in the morning");
+        var heard = new List<string>();
+        for (var i = 0; i < 60; i++)
+        {
+            day.floor = Stop("day", "over").floor;
+            day.events.Clear();
+            (day.t, day.mission.cmdReadyAt) = (i * 20, 0);
+            var id = new[] { "chat:small", "chat:sorry", "from", "drinking" }[i % 4];
+            Sim.DialogueTalk.TalkInput(day, id);
+            heard.AddRange(day.events.Where(e => e.text != null).Select(e => e.text));
+        }
+        k.Want(heard.Count > 20 && !heard.Any(night.IsMatch), $"nor do the questions of every call say it ({heard.Count} lines{string.Concat(heard.Where(h => night.IsMatch(h)).Distinct().Select(h => ", " + h))})");
+
+        // Dispatch read the plate out twice, because the driver had talked over half of it.
+        (int plays, int cuts, int told) Radio(double over, Func<bool> gone = null)
+        {
+            double now = 1;
+            var later = new List<(double at, Action go)>();
+            var q = new SpeechQueue(() => now, (s, go) => later.Add((now + s, go)), go => go());
+            void To(double t)
+            {
+                while (later.Where(l => l.at <= t).OrderBy(l => l.at).FirstOrDefault() is { go: not null } l) { later.Remove(l); now = Math.Max(now, l.at); l.go(); }
+                now = t;
+            }
+            int plays = 0, cuts = 0, told = 0;
+            if (gone != null) q.Reserve(3);
+            q.Add(new SpeechQueue.Job { Radio = true, Who = "dispatch", Text = "plate", Quiet = 1, Gone = gone, Play = () => { plays++; return new Spoken { Seconds = 7 }; }, Again = s => { if (s == null) cuts++; }, Then = s => told++ });
+            To(1 + over);
+            q.Reserve(3);
+            To(60);
+            return (plays, cuts, told);
+        }
+        k.Want(Radio(3.5).plays == 1, "half heard, a radio line is not read out again");
+        k.Want(Radio(0.8) is (2, 1, 1), $"cut off as it begins, it goes with its caption and comes back once ({Radio(0.8)})");
+        k.Want(Radio(0.8, () => true) is (0, 0, 1), $"and one that is no longer true isn't said ({Radio(0.8, () => true)})");
+
+        // "Unit 14 is en route, E.T.A. four minutes", 17 s after Unit 14 came.
+        const string coming = "Unit 14 is en route to back you. E.T.A. four minutes.", plate = "Registered to Marcus Hale.";
+        foreach (var here in new[] { false, true })
+        {
+            var w = Begin(k, "traffic-stop", Seed);
+            k.Turn(3, null);
+            if (here) { Backup(k, w); for (var i = 0; i < 300 && !w.officers.Exists(o => o.ai?.onSceneAt >= 0); i++) k.App.Play.Advance(1 / 30.0); }
+            foreach (var text in new[] { coming, plate })
+                w.floor.waiting.Add(new Sim.Waiting { e = new Sim.SimEvent { t = w.t, type = "radio", text = text }, asked = w.t, keepUntil = 1e9, lane = "radio" });
+            var from = w.events.Count;
+            for (var i = 0; i < 900 && !w.events.Skip(from).Any(e => e.text == plate); i++) k.App.Play.Advance(1 / 30.0);
+            var said = w.events.Skip(from).Where(e => e.type == "radio").Select(e => e.text).ToList();
+            k.Want(said.Contains(plate) && said.Contains(coming) == !here, here ? "with Unit 14 here, nobody says it is on its way" : "on its way, it is said");
+        }
+
+        // "Nothing happened. Internal Affairs is suspicious.", with the officer shot.
+        string Card(params Sim.SimEvent[] more)
+        {
+            var w = Begin(k, "traffic-stop", Seed);
+            k.Turn(1, null);
+            w.events.AddRange(more);
+            Sim.MissionRules.EndMission(w, 1, "test");
+            var rec = Sim.Recorder.ToRecording(w);
+            var r = Sim.ReviewRules.ComputeReview(rec);
+            return r.ia.cover;
+        }
+        bool Clean(string s) => new[] { "Nothing happened.", "No force was used.", "The call ended without incident." }.Any(s.StartsWith);
+        var shot = new Sim.SimEvent { t = 0.5, type = "shot", by = "driver" };
+        var none = Card();
+        k.Want(Clean(none), $"a call where nothing happened keeps its joke: \"{none}\"");
+        foreach (var (what, events) in new[] { ("the officer shot", new[] { shot, new Sim.SimEvent { t = 0.5, type = "officerHit", hp = 40 } }), ("the officer punched", new[] { new Sim.SimEvent { t = 0.5, type = "officerHit", hp = 90, by = "fist" } }), ("shots that hit nobody", new[] { shot }) })
+        {
+            var card = Card(events);
+            k.Want(!Clean(card) && !card.Contains("{"), $"{what}: \"{card}\"");
+        }
+
+        // The car's small screen lay over the end of Dozer's longer lines.
+        k.App.Menus.ToMenu();
+        k.Turn(0.3, null);
+        Doc.ById("rideBtn").Click();
+        k.Turn(1, null);
+        k.App.Desk.Mode = "play";
+        var play = k.App.Play;
+        var captions = (List<Caption>)play.GetType().GetField("captions", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(play);
+        foreach (var scale in new[] { 1, 1.5 })
+        {
+            k.App.Menus.Settings.TextScale = scale;
+            foreach (var n in new[] { 1, 3 })
+            {
+                play.World.officer.seated = true;
+                captions.Clear();
+                for (var i = 0; i < n; i++) captions.Add(new Caption("SGT. DOZER", "Car's right there. F to get in. Take your time, I'm not in a rush.", play.World.t + 30));
+                k.Turn(0.04, null);
+                var (said, mdt) = (Draw.CaptionPanel(), ShiftHud.Mdt);
+                k.Want(said != null && mdt != null && (said.X1 <= mdt.X0 || said.Y0 >= mdt.Y1), $"text {scale}x, {n} lines of Dozer: his caption ends at {said?.X1:0} and begins at {said?.Y0:0} down, the car's screen is from {mdt?.X0:0}, down to {mdt?.Y1:0}");
+                if (Environment.GetEnvironmentVariable("SHOTS") != null) k.Shot($"mdt-{scale}-{n}");
+            }
+        }
+        k.App.Menus.Settings.TextScale = 1;
+        k.App.Menus.ToMenu();
+    }
+}

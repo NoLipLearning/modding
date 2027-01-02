@@ -591,6 +591,7 @@ namespace PaidLeave.Sim
             opts ??= new SayOpts();
             var f = world.floor;
             var e = new SimEvent(line) { t = world.t };
+            e.text = Hours.Line(world, e.text);
             if (e.type == "ask" && f.spokenAsk == e.id) e.spoken = true;
             // The suspect and officer the code is acting as, the way their wrappers tag events made now.
             if (world.si > 0 && (e.type == "ask" || e.type == "speak" && Js.Same(e.who, "driver"))) e.si = world.si;
@@ -734,6 +735,17 @@ namespace PaidLeave.Sim
             && w.ems.phase != "driving"
             && w.ems.again != true;
 
+        static readonly Regex MEDICS_COMING = Js.Re(@"^Copy.* en route\b", "");
+        static readonly Regex BACKUP_COMING = Js.Re(@"\b(unit 14|fourteen|backup)\b.*\b(en route|on the way|coming to you|minutes?|seconds out)\b", "i");
+
+        /// <summary>
+        /// A radio line about somebody who is on their way, and they are here by now: an ambulance (Eric's report 587), or Unit 14. The sound
+        /// asks too, for a line that is waiting for its turn there.
+        /// </summary>
+        public static bool Arrived(World w, string text) =>
+            MedicsHere(w) && MEDICS_COMING.IsMatch(text)
+            || BACKUP_COMING.IsMatch(text) && w.officers.Exists(o => o.ai?.onSceneAt >= 0);
+
         /// <summary>Once a tick: lines whose turn has come are said, and remarks that waited too long are let go.</summary>
         public static void UpdateFloor(World world)
         {
@@ -758,9 +770,8 @@ namespace PaidLeave.Sim
                 {
                     // Help on its way, or a dog still sniffing, is no news once the call is over.
                     if (world.mission.ended && w.lane == "radio" && ON_THE_WAY.IsMatch(w.e.text)) return false;
-                    // Nor an ambulance on its way that has been standing here since (Eric's report 587).
-                    if (w.lane == "radio" && MedicsHere(world) && Js.Re(@"^Copy.* en route\b", "").IsMatch(w.e.text))
-                        return false;
+                    // Nor anybody on their way who has been standing here since.
+                    if (w.lane == "radio" && Arrived(world, w.e.text)) return false;
                     // Nor is what the call is about, to an officer who is in the middle of it.
                     if (w.lane == "radio"
                         && w.briefing == true

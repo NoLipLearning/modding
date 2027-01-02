@@ -20,14 +20,17 @@ namespace PaidLeave.GameSound
             public Action Stop, Done;
             /// How long the scene has to have been quiet before it starts (s); longer each time it is said again.
             public double Quiet;
-            /// For a line worth hearing whole: when people start talking over most of it, it is said again from the top at the next
-            /// quiet moment, and this is told.
+            /// For a line worth hearing: when people talk over it as it has only just begun, it is said again from the top at the next quiet
+            /// moment. This is told twice: null as it is cut off, and what plays when it starts again.
             public Action<Spoken> Again;
+            /// It is no longer true: asked before it starts, and then it isn't said at all.
+            public Func<bool> Gone;
             /// Told what started playing; null when the line was replaced, went stale or was cleared.
             public Action<Spoken> Then;
         }
-        /// A line cut off with less than this share of it heard is said again, at most so often, and never this long after it was due.
-        const double HeardEnough = 0.6, AgainWithin = 30;
+        /// A line cut off with less than this share of it heard is said again, at most so often, and never this long after it was due. (Its caption
+        /// is read long before that: at more than half, dispatch read out the same plate twice.)
+        const double HeardEnough = 0.25, AgainWithin = 30;
         const int AgainMax = 2;
         public const double VoiceGap = 0.25;
         const double StaleAfter = 6;
@@ -86,6 +89,11 @@ namespace PaidLeave.GameSound
             var t = now();
             queue.RemoveAll(q =>
             {
+                if (q.Job.Gone?.Invoke() == true)
+                {
+                    if (q.Tries == 0) Tell(q, null);
+                    return true;
+                }
                 if (q.Tries > 0) return !(t - q.At <= AgainWithin);
                 if (q.Job.Radio || q.Job.Urgent || t - q.At <= StaleAfter) return false;
                 Tell(q, null);
@@ -127,6 +135,7 @@ namespace PaidLeave.GameSound
             if (talk && job.Again != null && c.Item.Tries < AgainMax && t - c.From < c.Length * HeardEnough && t - c.Item.At < AgainWithin)
             {
                 c.Item.Tries++;
+                job.Again(null);
                 queue.Insert(0, c.Item);
             }
             freeAt = t + (job.Radio ? 0.1 : VoiceGap);
