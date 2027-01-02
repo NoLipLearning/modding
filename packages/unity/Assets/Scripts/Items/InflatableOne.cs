@@ -24,35 +24,42 @@ namespace PaidLeave.Items
 
         sealed class Seam
         {
-            readonly List<float> at = new List<float>(), n = new List<float>(), c = new List<float>(), glow = new List<float>(), bone = new List<float>(), weight = new List<float>();
-            readonly List<int> faces = new List<int>();
+            readonly float[] at, n, c, glow, bone, weight;
+            readonly int[] faces;
+            int corners, laid;
+            public Seam(List<BufferGeometry> all)
+            {
+                int many = 0, sides = 0;
+                foreach (var g in all) (many, sides) = (many + g.attributes.position.count, sides + (g.index?.array.Length ?? g.attributes.position.count));
+                (at, n, c, glow, bone, weight, faces) = (new float[many * 3], new float[many * 3], new float[many * 3], new float[many * 3], new float[many * 4], new float[many * 4], new int[sides]);
+            }
             /// `ink`: the one colour of all of it (null: its own).
             public void Add(BufferGeometry g, int b, Color ink = null, Color shine = null)
             {
-                var (first, p, m, paint) = (at.Count / 3, g.attributes.position, g.attributes.normal, g.attributes.color);
-                at.AddRange(p.array);
-                n.AddRange(m.array);
-                if (ink == null) c.AddRange(paint.array);
-                for (var i = 0; i < p.count; i++)
+                var (first, p) = (corners, g.attributes.position);
+                Array.Copy(p.array, 0, at, first * 3, p.count * 3);
+                Array.Copy(g.attributes.normal.array, 0, n, first * 3, p.count * 3);
+                if (ink == null) Array.Copy(g.attributes.color.array, 0, c, first * 3, p.count * 3);
+                for (var i = first; i < first + p.count; i++)
                 {
-                    if (ink != null) { c.Add((float)ink.r); c.Add((float)ink.g); c.Add((float)ink.b); }
-                    glow.Add((float)(shine?.r ?? 0)); glow.Add((float)(shine?.g ?? 0)); glow.Add((float)(shine?.b ?? 0));
-                    bone.Add(b); bone.Add(0); bone.Add(0); bone.Add(0);
-                    weight.Add(1); weight.Add(0); weight.Add(0); weight.Add(0);
+                    if (ink != null) (c[i * 3], c[i * 3 + 1], c[i * 3 + 2]) = ((float)ink.r, (float)ink.g, (float)ink.b);
+                    if (shine != null) (glow[i * 3], glow[i * 3 + 1], glow[i * 3 + 2]) = ((float)shine.r, (float)shine.g, (float)shine.b);
+                    (bone[i * 4], weight[i * 4]) = (b, 1);
                 }
-                if (g.index == null) for (var i = 0; i < p.count; i++) faces.Add(first + i);
-                else foreach (var i in g.index.array) faces.Add(first + i);
+                corners += p.count;
+                if (g.index == null) for (var i = 0; i < p.count; i++) faces[laid++] = first + i;
+                else foreach (var i in g.index.array) faces[laid++] = first + (int)i;
             }
             public BufferGeometry Done()
             {
                 var g = new BufferGeometry();
-                g.SetAttribute("position", new BufferAttribute(at.ToArray(), 3));
-                g.SetAttribute("normal", new BufferAttribute(n.ToArray(), 3));
-                g.SetAttribute("color", new BufferAttribute(c.ToArray(), 3));
-                g.SetAttribute("glow", new BufferAttribute(glow.ToArray(), 3));
-                g.SetAttribute("skinIndex", new BufferAttribute(bone.ToArray(), 4));
-                g.SetAttribute("skinWeight", new BufferAttribute(weight.ToArray(), 4));
-                g.index = new PaidLeave.Three.Index(faces.ToArray());
+                g.SetAttribute("position", new BufferAttribute(at, 3));
+                g.SetAttribute("normal", new BufferAttribute(n, 3));
+                g.SetAttribute("color", new BufferAttribute(c, 3));
+                g.SetAttribute("glow", new BufferAttribute(glow, 3));
+                g.SetAttribute("skinIndex", new BufferAttribute(bone, 4));
+                g.SetAttribute("skinWeight", new BufferAttribute(weight, 4));
+                g.index = new PaidLeave.Three.Index(faces);
                 return g;
             }
         }
@@ -63,8 +70,15 @@ namespace PaidLeave.Items
         {
             var taped = state == 3 && !CUTS[kind].ring && Taped(step);
             if (sewn.TryGetValue((kind, far, step, taped), out var g)) return g;
-            var s = new Seam();
-            for (var i = 0; i < PIECES.Length; i++) s.Add(Shape(kind, far ? "~" + PIECES[i] : PIECES[i], step), i);
+            var began = System.Diagnostics.Stopwatch.GetTimestamp();
+            var cloth = new List<BufferGeometry>();
+            foreach (var part in PIECES) cloth.Add(Shape(kind, far ? "~" + part : part, step));
+            var all = new List<BufferGeometry>(cloth) { frame };
+            if (step > 1) all.Add(disc);
+            if (!far) { all.Add(guard); all.Add(blades); }
+            if (taped) all.Add(Strips(kind));
+            var s = new Seam(all);
+            for (var i = 0; i < cloth.Count; i++) s.Add(cloth[i], i);
             int fan = PIECES.Length, turning = fan + 1;
             var dark = new Color(0x202026);
             s.Add(frame, fan, dark);
@@ -72,7 +86,33 @@ namespace PaidLeave.Items
             if (!far) { s.Add(guard, fan, dark); s.Add(blades, turning, dark); }
             // (The nylon of that state is not white: the tape on it has a colour of its own.)
             if (taped) { var (ink, under) = (new Color(0x9aa0a6), new Color(TINTS[3])); s.Add(Strips(kind), 0, new Color(ink.r / under.r, ink.g / under.g, ink.b / under.b)); }
-            return sewn[(kind, far, step, taped)] = s.Done();
+            g = sewn[(kind, far, step, taped)] = s.Done();
+            var took = (System.Diagnostics.Stopwatch.GetTimestamp() - began) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+            (Stitched, Longest) = (Stitched + 1, Math.Max(Longest, took));
+            return g;
+        }
+        /// For the checks: how many were sewn, and how long the slowest took (ms).
+        public static int Stitched { get; private set; }
+        public static double Longest { get; private set; }
+
+        // One suit is sewn a picture and no more: when a whole row of them loses air at once, the others wait a picture for theirs. In a picture where none
+        // is, the next one somebody will need is made ahead.
+        static double clock = double.NaN;
+        static bool free = true;
+        static readonly Queue<(string kind, bool far, int step, int state)> next = new Queue<(string, bool, int, int)>();
+        static bool Has(string kind, bool far, int step, int state) => sewn.ContainsKey((kind, far, step, state == 3 && !CUTS[kind].ring && Taped(step)));
+        static void Picture(double t)
+        {
+            if (t == clock) return;
+            clock = t;
+            while (free && next.Count > 0)
+            {
+                var (kind, far, step, state) = next.Dequeue();
+                if (Has(kind, far, step, state)) continue;
+                Together(kind, far, step, state);
+                break;
+            }
+            free = true;
         }
         static bool Taped(int step) => step > FULL * 0.9 && step <= FULL;
 
@@ -115,15 +155,26 @@ namespace PaidLeave.Items
             // (Nobody sees any of them: nothing to choose.)
             if (!on) return;
             for (var i = 1; on && i < one.hangs.Length; i++) on = Seen(one.hangs[i]);
+            if (on && (one.step != trunk.step || one.far != trunk.far))
+            {
+                if (!Has(trunk.kind, trunk.far, trunk.step, trunk.state))
+                {
+                    if (!free) { if (one.step < 0) return; goto wait; }
+                    free = false;
+                }
+                var way = one.step < 0 || trunk.step >= one.step ? 1 : -1;
+                (one.step, one.far) = (trunk.step, trunk.far);
+                one.mesh.geometry = Together(trunk.kind, trunk.far, trunk.step, trunk.state);
+                foreach (var to in new[] { way, -way }) if (trunk.step + to >= 0 && trunk.step + to <= MOST && next.Count < 60 && !Has(trunk.kind, trunk.far, trunk.step + to, trunk.state)) next.Enqueue((trunk.kind, trunk.far, trunk.step + to, trunk.state));
+                if (next.Count < 60 && !Has(trunk.kind, !trunk.far, trunk.step, trunk.state)) next.Enqueue((trunk.kind, !trunk.far, trunk.step, trunk.state));
+            }
+            wait:
             if (on != one.on)
             {
                 one.on = one.mesh.visible = on;
                 foreach (var p in one.pieces) p.skin.visible = !on;
                 trunk.works.visible = !on;
             }
-            if (!on || one.step == trunk.step && one.far == trunk.far) return;
-            (one.step, one.far) = (trunk.step, trunk.far);
-            one.mesh.geometry = Together(trunk.kind, trunk.far, trunk.step, trunk.state);
         }
     }
 }

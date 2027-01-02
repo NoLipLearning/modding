@@ -849,6 +849,7 @@ namespace PaidLeave.Items
         static void Turn(Group g, double t)
         {
             var p = (Piece)g.userData[PIECE];
+            Picture(t);
             // No air, no fan.
             p.blades.rotation.z = p.step > 2 ? -(t * 19 % (Math.PI * 2)) : 0;
             if (p.cloud.visible) Drift(p, t);

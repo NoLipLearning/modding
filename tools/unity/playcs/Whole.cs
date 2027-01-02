@@ -385,6 +385,7 @@ static partial class Program
                 PaidLeave.Core.Timed.On = false;
             }
             foreach (var (_, line) in table.OrderByDescending(x => x.ms)) Console.WriteLine("TABLE " + line);
+            if (PaidLeave.Items.Inflatable.Stitched > 0) Console.WriteLine($"     {PaidLeave.Items.Inflatable.Stitched} suits sewn, one a picture at most, the slowest {PaidLeave.Items.Inflatable.Longest:0.0} ms");
             return faults;
         }
         // ALONE=memory: calls one after the other, twice round. What Unity is given to keep must not grow with them.
