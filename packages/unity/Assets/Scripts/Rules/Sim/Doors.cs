@@ -178,7 +178,7 @@ namespace PaidLeave.Sim
 
         internal const double KICK_SWING = 4;
 
-        internal const double KICK_COOLDOWN = 0.9;
+        public const double KICK_COOLDOWN = 0.9;
 
         public static void DoorEvent(World world, double i, string how = null)
         {
