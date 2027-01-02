@@ -489,9 +489,11 @@ namespace PaidLeave.Sim
         internal static List<string> QuickLinesNow(World w)
         {
             var @out = new List<string>();
+            // (All five for somebody stopped on the street: the ticket was nowhere to be seen.)
+            var most = w.opts.patrol == true ? StreetWork.CHOICES.Count : 4;
             void Add(string id)
             {
-                if (Js.Truthy(id) && @out.Count < 4 && !@out.Contains(id) && (IsAsk(id) || CommandEnabled(w, id)))
+                if (Js.Truthy(id) && @out.Count < most && !@out.Contains(id) && (IsAsk(id) || CommandEnabled(w, id)))
                     @out.Add(id);
             }
             // Between calls: whoever has been stopped on the street.

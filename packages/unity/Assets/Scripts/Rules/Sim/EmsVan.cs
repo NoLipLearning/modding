@@ -683,6 +683,8 @@ namespace PaidLeave.Sim
             }
             m.path = new List<Vec3>();
             m.goal = null;
+            // (Round an open door, not through it.)
+            if (EmsCrew.RoundLeaf(world, m.pos, to, out _) is { } round) (to, d) = (round, SharedMath.Dist2d(m.pos, round));
             // Up to speed and down again, as anybody walks.
             var step = Math.Min(d, Math.Min(3.2, Math.Min(m.going + 0.4, Math.Max(0.6, d * 6))) * Types.DT);
             if (d > 0.05)

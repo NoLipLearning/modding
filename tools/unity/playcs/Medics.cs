@@ -27,7 +27,7 @@ static partial class Sweep
             var sums = new SortedDictionary<string, (double s, double first)>();
             void Add(string what, double s) { var has = sums.TryGetValue(what, out var x); sums[what] = (x.s + s, has ? x.first : w.t); }
             var phases = new List<string>();
-            double waited = 0, afoot = 0, began = w.t;
+            double waited = 0, upright = 0, afoot = 0, began = w.t;
             for (var n = 0; n < 110 * 30 && w.ems != null; n++)
             {
                 k.Turn(1.0 / 30, null);
@@ -35,6 +35,8 @@ static partial class Sweep
                 if (e == null) break;
                 // The officer opens up, as asked.
                 if (e.barred && (waited += 1.0 / 30) > 2) for (var q = 0; q < w.doors.Count; q++) if (w.doors[q].locked && Sim.Doors.DoorDistance(w, q, d.pos) < 4) w.doors[q].locked = false;
+                if (e.grip && (e.gurney.tilt ?? 0) > 0.5) upright += 1.0 / 30;
+                if (tell != null) Console.WriteLine($"     {w.t - began:0.00} cot {e.gurney.pos.x:0.00},{e.gurney.pos.z:0.00} yaw{e.gurney.yaw:0.00} tilt{e.gurney.tilt ?? 0:0.00} by {string.Join(" ", w.civilians.Where(c => c.state != "gone").Select(c => $"{c.id}:{c.pos.x:0.0},{c.pos.z:0.0}:{c.state}"))}");
                 if (phases.Count == 0 || phases[^1].Split(' ')[0] != e.phase) phases.Add($"{e.phase} {w.t - began:0}");
                 for (var i = 0; i < e.medics.Count; i++)
                 {
@@ -61,6 +63,16 @@ static partial class Sweep
                         Sim.Player.Collide(clear, 0.2, Sim.StopCar.GeometryNow(w).solids, w.level.bounds);
                         if (Sim.SharedMath.Dist2d(clear, now) > 0.02) Add($"in a wall {m.act}", 1.0 / 30);
                         if (w.cars.Exists(c2 => Sim.EmsCrew.Clearance(c2, now) < 0.05)) Add($"in a car {m.act}", 1.0 / 30);
+                        // Across the leaf of an open door since the last picture.
+                        for (var q = 0; q < w.doors.Count; q++)
+                        {
+                            if (!w.doors[q].open || w.doors[q].off != null || Math.Abs(w.doors[q].angle) < 0.3) continue;
+                            var leaf = Sim.Doors.DoorSegment(w.level.doors[q], w.doors[q].angle);
+                            double Side(Sim.Vec3 a, Sim.Vec3 b, Sim.Vec3 c3) => (b.x - a.x) * (c3.z - a.z) - (b.z - a.z) * (c3.x - a.x);
+                            if (Side(leaf[0], leaf[1], p.p) * Side(leaf[0], leaf[1], now) < 0 && Side(p.p, now, leaf[0]) * Side(p.p, now, leaf[1]) < 0) Add($"through an open door {m.act}", 1);
+                        }
+                        foreach (var by in w.civilians)
+                            if (by.state != "gone" && by.state != "down" && by.id != e.patient && Math.Abs(by.pos.y - now.y) < 1 && Sim.SharedMath.Dist2d(by.pos, now) < 0.35) Add($"in somebody {m.act}", 1.0 / 30);
                         if (p.act != m.act && (p.act, m.act) is ("walk", "stand") or ("stand", "walk")) Add("walk/stand flips", 1);
                         if (tell != null) Console.WriteLine($"     {w.t - began:0.00} m{i} {e.phase} {m.act} {now.x:0.00},{now.z:0.00} v{v:0.0} dir{Math.Atan2(vx, vz):0.0} yaw{m.yaw:0.0} path{m.path.Count} stuck{m.goal?.moved.stuck ?? 0} to {(m.path.Count > 0 ? $"{m.path[^1].x:0.0},{m.path[^1].z:0.0}" : "-")}");
                         was[i] = (now, m.yaw, vx, vz, v, m.act);
@@ -68,6 +80,7 @@ static partial class Sweep
                     else was[i] = (now, m.yaw, 0, 0, 0, m.act);
                 }
             }
+            k.Want(!sums.Keys.Any(x => x.StartsWith("through an open door")), $"{call}: not through an open door");
             double Sum(string what) => sums.Where(x => x.Key.StartsWith(what)).Sum(x => x.Value.s);
             double At(string phase) => phases.Find(x => x.StartsWith(phase + " ")) is string has ? double.Parse(has.Split(' ')[1]) : 999;
             k.Want(At("treat") <= soon, $"{call}: the medics are with the patient after {At("treat"):0} s ({soon} at most)");
@@ -76,6 +89,8 @@ static partial class Sweep
             k.Want(Sum("sideways going walk") + Sum("sideways placed drip") + Sum("sideways placed walk") <= 4, $"{call}: they look where they go ({Sum("sideways going walk") + Sum("sideways placed drip") + Sum("sideways placed walk"):0.0} s sideways)");
             k.Want(Sum("sideways going push") <= 3, $"{call}: the stretcher goes forwards ({Sum("sideways going push"):0.0} s sideways or backwards)");
             k.Want(Sum("in a wall") + Sum("in a car") <= 0.5, $"{call}: not in a wall or a car ({Sum("in a wall") + Sum("in a car"):0.0} s)");
+            k.Want(Sum("in somebody") <= 0.5, $"{call}: not in the people standing by ({Sum("in somebody"):0.0} s)");
+            k.Want(upright <= 6, $"{call}: the stretcher stands on its end {upright:0.0} s");
             if (tell == null) continue;
             Console.WriteLine($"     {call} {seed}: {afoot:0} s afoot; {string.Join(", ", phases)}");
             foreach (var (what, x) in sums) Console.WriteLine($"     {call} . {what}: {x.s:0.0} (first at {x.first - began:0.0})");

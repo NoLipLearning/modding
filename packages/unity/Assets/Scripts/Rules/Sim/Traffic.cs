@@ -903,6 +903,8 @@ namespace PaidLeave.Sim
                     RoadworkRules.StandAbout(world, w, dir => StrollStep(world, w, dir));
                     continue;
                 }
+                // An officer has somebody stopped here: round the two of them, not between them and the officer.
+                if (StreetStop.GiveRoom(world, w, wi, walks.Find(x => x.id == w.walk)?.points)) continue;
                 // NPC life: errands, idling at a bench or a shop door, chats, keeping clear of you.
                 if (!Js.Truthy(w.waitT) && BrainLife.LifeStep(world, w, wi)) continue;
                 if (Js.Truthy(w.waitT))

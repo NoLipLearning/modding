@@ -234,7 +234,7 @@ namespace PaidLeave.Sim
                 var e = world.ems;
                 var partner = m.act != "push" && e != null && (e.gurney.visible && CotDepth(m.pos, e.gurney) > -0.1
                 || e.medics.Exists(o => o != m && o.path.Count == 0 && o.act != "walk" && o.act != "stand" && SharedMath.Dist2d(o.pos, m.pos) < 1.3));
-                if (V8.Hypot(m.pos.x - to.x, m.pos.z - to.z) < 1 || was.stuck.Value > (partner ? 1 : 3)) m.path = new List<Vec3>();
+                if (V8.Hypot(m.pos.x - to.x, m.pos.z - to.z) < 1 || was.stuck.Value > (partner ? 0 : 3)) m.path = new List<Vec3>();
                 else m.path = EmsBeside.RoundPeople(world, m.pos, WayTo(world, m.pos, to));
                 was.t = world.t;
             }

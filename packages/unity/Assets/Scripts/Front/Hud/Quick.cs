@@ -99,7 +99,8 @@ namespace PaidLeave.Front
             var widest = indent + lines.Max(l => pen.MeasureText(l.Label));
             // Clear of someone standing at talking distance, and a long line still ends on the screen.
             var right = Draw.W - widest - 40;
-            var x = Math.Min(Draw.W / 2 + 104, right);
+            // (Somebody stopped on the street is nearer, and their arms stick out.)
+            var x = Math.Min(Draw.W / 2 + (lines[0].Id.StartsWith("ask:street:") ? 176 : 104), right);
             var tall = (n + 1) * rowH + Scale.Fs(14);
             if (faces != null && faces.Count > 0)
             {

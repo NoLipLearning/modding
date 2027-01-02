@@ -50,8 +50,8 @@
 - `Sim/Backup.cs`: `TimeLeft`, the seconds dispatch names are the ones really left (Unit 14 and Medic 7; only recorded wordings; under 2.5 s it says Unit 14 is on scene), and calling for backup drops the call's own "Unit 14 ... minutes" line (`PLANNED`, `ForgetPlanned` in Floor.cs).
 - `Sim/Dialogue/Floor.cs`: a radio line about Unit 14 on its way is dropped once Unit 14 is there.
 - `Sim/CoverStory.cs`, `Director/Spin.cs`: "nothing happened" only when nobody was hurt and nobody fired.
-- `Sim/StreetWork.cs` (new; asked in `StreetStop.cs`, `StreetTalk.cs`, `Menu.cs`, `World.cs`, `Traffic.cs`; pose `balance` in `Skeleton.cs`): somebody stopped on the street can be asked what they are up to, checked for ID, patted down, made to walk a line, or given a ticket.
-- `Sim/EmsCrew.cs`, `EmsVan.cs`, `Ems.cs`, `CotPath.cs`: medics go round an open door, pick up speed, take corners in a curve and look where they go; the free one doesn't get pinched beside the stretcher or run on the spot against something; the stretcher is hardly pushed backwards; in a hallway the one who treats goes first.
+- `Sim/StreetWork.cs` (new; asked in `StreetStop.cs`, `StreetTalk.cs`, `Menu.cs`, `World.cs`, `Traffic.cs`; pose `balance` in `Skeleton.cs`): somebody stopped on the street can be asked what they are up to, checked for ID, patted down, made to walk a line, or given a ticket; the quick list holds all five, and passers-by go round the two of them (`StreetStop.GiveRoom`).
+- `Sim/EmsCrew.cs`, `EmsVan.cs`, `Ems.cs`, `CotPath.cs`: medics go round an open door, pick up speed, take corners in a curve and look where they go; the free one doesn't get pinched beside the stretcher or run on the spot against something; the stretcher is hardly pushed backwards; in a hallway the one who treats goes first; for the lift each takes the end they are nearer to; people standing about step aside for them (`PersonalSpace.LetBy`).
 
 Add a line here with every other change.
 

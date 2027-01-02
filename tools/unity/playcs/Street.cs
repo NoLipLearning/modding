@@ -68,7 +68,7 @@ static partial class Sweep
 
         var calm = Who(i => !Sim.StreetWork.Drunk(W(), i) && Sim.StreetWork.Record(W(), i) != "warrant" && !Sim.StreetWork.Illegal(Sim.StreetWork.Pockets(W(), i)));
         k.Want(calm >= 0 && Held(calm), "somebody on the street is stopped");
-        k.Want(Ids().Length == 4, $"four things to do with them besides letting them go ({string.Join(", ", Ids())})");
+        k.Want(Ids().Length == 5, $"all five things to do with them are on the list at once ({string.Join(", ", Ids())})");
         var screen = app.Play.DisplayReads();
         k.Want(screen.Contains("Pat them down") && screen.Contains("let them go"), $"and they stand on the screen ({screen})");
         Picture(k, "street-choices", (W().officer.pos.x, 1.6, W().officer.pos.z), (W().walkers[calm].pos.x, 1.2, W().walkers[calm].pos.z));
@@ -76,10 +76,20 @@ static partial class Sweep
         {
             Before(calm);
             k.Want(Pick(id), $"\"{id}\" can be picked with the wheel and the talk key");
+            var close = 0.0;
             var (from, far, arms, t) = (new Sim.Vec3(W().walkers[calm].pos), 0.0, false, W().t);
             Go(45, () =>
             {
                 var w = W().walkers[calm];
+                // Nobody else between the two of them, or on top of them.
+                var o = W().officer.pos;
+                double ax = o.x - w.pos.x, az = o.z - w.pos.z, l2 = Math.Max(0.01, ax * ax + az * az);
+                if (W().walkers.Exists(x =>
+                {
+                    if (x == w || x.stop != null || x.post != null) return false;
+                    var q = Math.Max(0, Math.Min(1, ((x.pos.x - w.pos.x) * ax + (x.pos.z - w.pos.z) * az) / l2));
+                    return Math.Sqrt(Math.Pow(x.pos.x - w.pos.x - ax * q, 2) + Math.Pow(x.pos.z - w.pos.z - az * q, 2)) < 1;
+                })) close += 1.0 / 30;
                 far = Math.Max(far, Math.Sqrt(Math.Pow(w.pos.x - from.x, 2) + Math.Pow(w.pos.z - from.z, 2)));
                 if (!arms && Sim.StreetWork.OnTheLine(w) && far > 1.2) { arms = true; Picture(k, "street-line", (W().officer.pos.x, 1.6, W().officer.pos.z), (w.pos.x, 1, w.pos.z)); }
                 return w.stop?.work == null;
@@ -87,6 +97,7 @@ static partial class Sweep
             Go(1);
             Console.WriteLine($"     {id}, {W().t - t:0.0} s: {string.Join(" | ", heard)}");
             k.Want(heard.Count >= (id == "ask" ? 2 : 3) || id == "ticket" && heard.Count >= 2, $"\"{id}\": it is said, and answered ({heard.Count} lines)");
+            k.Want(close < 1.5, $"\"{id}\": passers-by keep clear of it ({close:0.0} s)");
             if (reply != null) k.Want(heard.Any(h => h.Contains(reply)), $"\"{id}\" comes to something ({reply})");
             if (id == "test") k.Want(arms && far > 2 && W().walkers[calm].down != true, $"somebody sober walks the line, {far:0.0} m out and back");
             if (id != "ticket") k.Want(!Ids().Contains("ask:street:" + id) && W().walkers[calm].stop != null, $"\"{id}\" is done and goes off the list");

@@ -468,6 +468,57 @@ namespace PaidLeave.Sim
             if (Js.Truthy(way?.Count)) s.path = way.ConvertAll(p => new XZ { x = p.x, z = p.z });
         }
 
+        /// <summary>Nobody else comes this near to an officer and whoever they have stopped, or to the line between them (m).</summary>
+        internal const double ROOM = 1.5;
+
+        /// <summary>
+        /// Passers-by go round somebody who has been stopped: they crowded in, and stood in front of the officer's camera (film, Jan 2).
+        /// True when this was their step.
+        /// </summary>
+        internal static bool GiveRoom(World world, Walker w, double wi, List<XZ> walk)
+        {
+            foreach (var x in world.walkers)
+            {
+                if (x == w || x.stop == null || x.stop.phase != "held" && x.stop.phase != "cuffed") continue;
+                var o = world.officers.At(x.stop.by);
+                if (o == null || !o.alive || o.seated == true || V8.Hypot(o.pos.x - x.pos.x, o.pos.z - x.pos.z) > 7) continue;
+                if (V8.Hypot(w.pos.x - x.pos.x, w.pos.z - x.pos.z) > 10) continue;
+                XZ Off(XZ p)
+                {
+                    double ax = o.pos.x - x.pos.x, az = o.pos.z - x.pos.z, l = ax * ax + az * az;
+                    var k = l < 1e-6 ? 0 : Math.Max(0, Math.Min(1, ((p.x - x.pos.x) * ax + (p.z - x.pos.z) * az) / l));
+                    return new XZ { x = p.x - x.pos.x - ax * k, z = p.z - x.pos.z - az * k };
+                }
+                var off = Off(w.pos);
+                var d = V8.Hypot(off.x, off.z);
+                if (d > ROOM + 0.8) continue;
+                BrainLife.LifeDisturbed(w);
+                var (ux, uz) = d > 0.01 ? (off.x / d, off.z / d) : (1, 0);
+                double gx = 0, gz = 0;
+                if (walk != null && walk.Count > 0)
+                {
+                    // (A corner of their round that is in there: the next one.)
+                    for (var n = 0; n < walk.Count && Off(walk[(int)w.next]) is var c && V8.Hypot(c.x, c.z) < ROOM + 0.5; n++) w.next = (w.next + 1) % walk.Count;
+                    var to = walk[(int)w.next];
+                    var far = Js.Or(V8.Hypot(to.x - w.pos.x, to.z - w.pos.z), 1);
+                    (gx, gz) = ((to.x - w.pos.x) / far, (to.z - w.pos.z) / far);
+                }
+                var inward = gx * ux + gz * uz;
+                if (d >= ROOM && inward >= 0 && walk != null) return false;
+                // Along the edge of it, the way they were going; straight at it, left or right by who they are.
+                var along = gx * uz - gz * ux;
+                double side = Math.Abs(along) > 0.15 ? Math.Sign(along) : wi % 2 == 0 ? 1 : -1;
+                var push = d >= ROOM ? 0 : 1 + (ROOM - d) * 2;
+                double dx = uz * side + ux * push, dz = -ux * side + uz * push, h = V8.Hypot(dx, dz);
+                Traffic.StrollStep(world, w, new XZ { x = dx / h, z = dz / h });
+                w.pose = null;
+                Turn(w, new XZ { x = w.pos.x + dx, z = w.pos.z + dz }, 6);
+                w.phase += Types.DT * 7;
+                return true;
+            }
+            return false;
+        }
+
         internal static void Turn(Walker w, XZ to, double rate)
         {
             var yaw = V8.Atan2(to.x - w.pos.x, to.z - w.pos.z);

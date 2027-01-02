@@ -919,6 +919,9 @@ namespace PaidLeave.Sim
 
         internal const double HELD_AT = 0.62;
 
+        /// <summary>The fastest either of them steps with somebody in their hands (m/s).</summary>
+        internal const double LIFT_STEP = 4.5;
+
         internal static void Load(World world, EmsCall e, Vehicle car)
         {
             var a = e.medics.At(0);
@@ -953,6 +956,14 @@ namespace PaidLeave.Sim
                     var faces = ends
                         ? new List<double> { plan.head + Math.PI, plan.head }
                         : new List<double> { plan.treatFace, plan.treatFace };
+                    // (Each to the end they are nearer to: in a small flat the two of them changed places through one doorway,
+                    // and got in each other's way there for five seconds.)
+                    if (SharedMath.Dist2d(a.pos, spots[1]) + SharedMath.Dist2d(b.pos, spots[0]) + 0.5
+                        < SharedMath.Dist2d(a.pos, spots[0]) + SharedMath.Dist2d(b.pos, spots[1]))
+                    {
+                        spots.Reverse();
+                        faces.Reverse();
+                    }
                     var set = new List<Medic> { a, b }.Map(
                         (m, i) => EmsCrew.GoTo(world, m, spots[(int)i], faces[(int)i], 5)
                         && Math.Abs(SharedMath.WrapAngle(m.yaw - faces[(int)i])) < 0.25
@@ -1020,6 +1031,7 @@ namespace PaidLeave.Sim
                             new Vec3 { x = at.x + g.pos.x - l.from.x, y = 0, z = at.z + g.pos.z - l.from.z },
                             g
                         );
+                        var had = new Vec3(m.pos);
                         m.pos = new Vec3 { x = at.x + dx + side.x * over, y = 0, z = at.z + dz + side.z * over };
                         // Backed up against a wall with them: along it, not into it.
                         Player.Collide(
@@ -1028,6 +1040,9 @@ namespace PaidLeave.Sim
                             ColliderGrid.SolidsNearPoint(StopCar.GeometryNow(world).solids, m.pos.x, m.pos.z, 0.4),
                             world.level.bounds
                         );
+                        // (Past the post of a doorway in a few steps, not from one side of it to the other at once.)
+                        var hop = SharedMath.Dist2d(had, m.pos) / (LIFT_STEP * Types.DT);
+                        if (hop > 1) m.pos = new Vec3 { x = had.x + (m.pos.x - had.x) / hop, y = 0, z = had.z + (m.pos.z - had.z) / hop };
                         EmsCrew.Settle(m, EmsPose.LiftPose(up), 14);
                     }
                     if (t < HOLD_S + UP_S + ACROSS_S + DOWN_S + 0.1) return;
