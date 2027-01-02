@@ -34,6 +34,8 @@ namespace PaidLeave.Items
             public bool limb, raw;
             /// A head is large: what the cuts say of anything above the shoulders is drawn this much higher.
             public double tall = 1;
+            BufferAttribute ink;
+            PaidLeave.Three.Index laid;
 
             public int Put(Vector3 p, Color c)
             {
@@ -113,12 +115,17 @@ namespace PaidLeave.Items
                 var p = new float[at.Count * 3];
                 for (var i = 0; i < at.Count; i++)
                 {
-                    var v = raw ? at[i] : limb ? Sleeve(at[i], air) : Trunk(at[i], air);
-                    (p[i * 3], p[i * 3 + 1], p[i * 3 + 2]) = ((float)v.x, (float)v.y, (float)v.z);
+                    var q = at[i];
+                    double x = q.x, y = q.y, z = q.z;
+                    if (!raw && limb) Sleeve(ref x, ref y, ref z, air);
+                    else if (!raw) Trunk(ref x, ref y, ref z, air);
+                    (p[i * 3], p[i * 3 + 1], p[i * 3 + 2]) = ((float)x, (float)y, (float)z);
                 }
+                // The colours and which corners make a triangle are the same however much air is in it: one list for all of them.
+                if (ink == null || ink.count != at.Count || laid.array.Length != faces.Count) (ink, laid) = (new BufferAttribute(paint.ToArray(), 3), new PaidLeave.Three.Index(faces.ToArray()));
                 g.SetAttribute("position", new BufferAttribute(p, 3));
-                g.SetAttribute("color", new BufferAttribute(paint.ToArray(), 3));
-                g.index = new PaidLeave.Three.Index(faces.ToArray());
+                g.SetAttribute("color", ink);
+                g.index = laid;
                 g.ComputeVertexNormals();
                 return g;
             }
@@ -129,47 +136,58 @@ namespace PaidLeave.Items
         /// Where a corner of the trunk goes with so much air: without any the cloth hangs on whoever is inside, and the animal's head flops down their back.
         static Vector3 Trunk(Vector3 p, double air)
         {
-            double r = Math.Sqrt(p.x * p.x + p.z * p.z), a = Math.Atan2(p.x, p.z);
+            double x = p.x, y = p.y, z = p.z;
+            Trunk(ref x, ref y, ref z, air);
+            return new Vector3(x, y, z);
+        }
+        static void Trunk(ref double px, ref double py, ref double pz, double air)
+        {
+            double r = Math.Sqrt(px * px + pz * pz), a = Math.Atan2(px, pz);
             if (air > 1)
             {
                 // Too much of it: rounder everywhere, most of all in the middle.
-                var k = 1 + (air - 1) * (0.62 + 0.4 * Math.Cos(Math.Min(1, Math.Abs(p.y - 0.25)) * 1.5));
-                return new Vector3(p.x * k, p.y + (p.y - 0.2) * (air - 1) * 0.35, p.z * k);
+                var k = 1 + (air - 1) * (0.62 + 0.4 * Math.Cos(Math.Min(1, Math.Abs(py - 0.25)) * 1.5));
+                (px, py, pz) = (px * k, py + (py - 0.2) * (air - 1) * 0.35, pz * k);
+                return;
             }
             // Where the cloth ends up with nothing in it. Round the window it keeps its shape: that seam is the stiffest thing on it.
-            var near = p.z < 0 ? 1 : Bits.Smooth(Math.Sqrt(Math.Pow(p.x / FACE_RX, 2) + Math.Pow((p.y - FACE_UP) / (FACE_RY * TALL), 2)), 1.1, 1.9);
+            var near = pz < 0 ? 1 : Bits.Smooth(Math.Sqrt(Math.Pow(px / FACE_RX, 2) + Math.Pow((py - FACE_UP) / (FACE_RY * TALL), 2)), 1.1, 1.9);
             // The body under it: wide at the shoulders, flat front to back, narrower and round at the head.
-            double head = Bits.Smooth(p.y, 0.44, 0.58), bx = 0.47 - 0.15 * head, bz = 0.3 + 0.045 * head;
+            double head = Bits.Smooth(py, 0.44, 0.58), bx = 0.47 - 0.15 * head, bz = 0.3 + 0.045 * head;
             var body = 1 / Math.Sqrt(Math.Pow(Math.Sin(a) / bx, 2) + Math.Pow(Math.Cos(a) / bz, 2));
-            var limp = r <= body ? r : body + (r - body) * 0.2 + 0.035 * Wrinkle(a, p.y) * Math.Min(1, (r - body) * 12) * near;
+            var limp = r <= body ? r : body + (r - body) * 0.2 + 0.035 * Wrinkle(a, py) * Math.Min(1, (r - body) * 12) * near;
             // It comes down in folds, and lies lower the further out it was.
-            var y = p.y - Math.Max(0, r - limp) * 0.4 * near + 0.02 * Math.Sin(p.y * 42 + a) * near;
-            double x = r > 1e-6 ? p.x * limp / r : 0, z = r > 1e-6 ? p.z * limp / r : 0;
+            var y = py - Math.Max(0, r - limp) * 0.4 * near + 0.02 * Math.Sin(py * 42 + a) * near;
+            double x = r > 1e-6 ? px * limp / r : 0, z = r > 1e-6 ? pz * limp / r : 0;
             const double brow = 1.06, crown = 1.24;
-            if (p.y > brow)
+            if (py > brow)
             {
                 // Over the top of the head, and what is left hangs down behind.
-                double u = (p.y - brow) / 0.62, over = Math.Min(1, u / 0.4), fall = Math.Max(0, u - 0.4) / 0.6, th = over * Math.PI / 2;
+                double u = (py - brow) / 0.62, over = Math.Min(1, u / 0.4), fall = Math.Max(0, u - 0.4) / 0.6, th = over * Math.PI / 2;
                 double flat = Math.Cos(th) * 0.9 + 0.1, hang = Bits.Smooth(fall, 0, 0.12);
                 (x, z) = (x * flat, z * flat - 0.04 * over);
-                y = brow + (crown - brow) * Math.Sin(th) + 0.01 * Wrinkle(a, p.y);
+                y = brow + (crown - brow) * Math.Sin(th) + 0.01 * Wrinkle(a, py);
                 // (Lying on its back there: what was in front is on top.)
-                var (ox, oz) = (p.x * 0.5, p.z * 0.32);
+                var (ox, oz) = (px * 0.5, pz * 0.32);
                 x += (ox - x) * hang;
                 y += (crown + 0.02 + oz * 0.5 - fall * fall * 0.3 - y) * hang;
                 z += (-0.12 - fall * 0.3 + oz * 0.45 - z) * hang;
             }
             var s = Bits.Smooth(air, 0, 1);
-            return new Vector3(x + (p.x - x) * s, y + (p.y - y) * s, z + (p.z - z) * s);
+            (px, py, pz) = (x + (px - x) * s, y + (py - y) * s, z + (pz - z) * s);
         }
-        static Vector3 Sleeve(Vector3 p, double air)
+        static void Sleeve(ref double px, ref double py, ref double pz, double air)
         {
-            if (air > 1) return new Vector3(p.x * (1 + (air - 1) * 0.7), p.y, p.z * (1 + (air - 1) * 0.7));
-            var arm = p.y < -10 ? 0 : 0.118;
-            double r = Math.Sqrt(p.x * p.x + p.z * p.z), a = Math.Atan2(p.x, p.z), s = Bits.Smooth(air, 0, 1);
-            var limp = r <= arm ? r : arm + (r - arm) * 0.25 + 0.012 * Wrinkle(a, p.y * 2);
+            if (air > 1)
+            {
+                (px, pz) = (px * (1 + (air - 1) * 0.7), pz * (1 + (air - 1) * 0.7));
+                return;
+            }
+            var arm = py < -10 ? 0 : 0.118;
+            double r = Math.Sqrt(px * px + pz * pz), a = Math.Atan2(px, pz), s = Bits.Smooth(air, 0, 1);
+            var limp = r <= arm ? r : arm + (r - arm) * 0.25 + 0.012 * Wrinkle(a, py * 2);
             var k = r > 1e-6 ? limp / r + (1 - limp / r) * s : 1;
-            return new Vector3(p.x * k, p.y - (1 - s) * 0.015, p.z * k);
+            (px, py, pz) = (px * k, py - (1 - s) * 0.015, pz * k);
         }
 
         static Color Ink(int hex) => Style.CapAlbedo(Style.Saturate(new Color(hex)).MultiplyScalar(Style.STYLE_LIGHT.albedoGain));

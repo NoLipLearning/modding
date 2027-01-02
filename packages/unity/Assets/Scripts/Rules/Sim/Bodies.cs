@@ -529,11 +529,12 @@ namespace PaidLeave.Sim
             var rd = world.bodies?[id]?.rd;
             if (rd == null) return new BodyFrameResult();
             var body = resting.Get(rd);
+            var had = body != null;
             if (body == null || !rd.sleeping)
             {
                 body = Js.From<double, double>(rd.pos, v => Js.Round(v * 10000) / 10000);
                 if (rd.sleeping) resting.Set(rd, body);
-                else resting.Delete(rd);
+                else if (had) resting.Delete(rd);
             }
             return new BodyFrameResult { body = body };
         }

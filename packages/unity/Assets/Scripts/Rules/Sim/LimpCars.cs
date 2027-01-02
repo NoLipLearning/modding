@@ -88,11 +88,22 @@ namespace PaidLeave.Sim
         }
 
         /// <summary>The boxes near enough to touch, sofas in their own shape.</summary>
-        internal static List<Box> BoxesBy(World world, Ragdoll rd) =>
-            StopCar.GeometryNow(world).colliders.FindAll(
-                b => Math.Abs(b.center.x - rd.pos[(int)(RagdollBody.P.pelvis * 3)]) < b.half.x + REACH
-                && Math.Abs(b.center.z - rd.pos[(int)(RagdollBody.P.pelvis * 3 + 2)]) < b.half.z + REACH
-            ).FlatMap(b => SoftSeat(world.level, StopCar.GeometryNow(world), b));
+        internal static List<Box> BoxesBy(World world, Ragdoll rd)
+        {
+            var now = StopCar.GeometryNow(world);
+            var all = now.colliders;
+            var hips = (int)RagdollBody.P.pelvis * 3;
+            double x = rd.pos[hips], z = rd.pos[hips + 2];
+            var near = new List<Box>();
+            for (var i = 0; i < all.Count; i++)
+            {
+                var b = all[i];
+                if (!(Math.Abs(b.center.x - x) < b.half.x + REACH && Math.Abs(b.center.z - z) < b.half.z + REACH)) continue;
+                if (b.tag != null && SHAPES.ContainsKey(b.tag)) near.AddRange(SoftSeat(world.level, now, b));
+                else near.Add(b);
+            }
+            return near;
+        }
 
         /// <summary>As far as `stepRagdoll` looks, and a bit (m).</summary>
         internal const double REACH = 2.5;
@@ -137,7 +148,7 @@ namespace PaidLeave.Sim
             }
             Look(world.driver.ragdoll);
             foreach (var x in world.extras.Each()) Look(x.ragdoll);
-            foreach (var id in Js.Keys(world.bodies)) Look(world.bodies[id].rd);
+            if (world.bodies != null) foreach (var (_, b) in world.bodies.Entries()) Look(b.rd);
             return @out;
         }
 

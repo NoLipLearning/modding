@@ -6,6 +6,8 @@ using PaidLeave.Sim;
 
 /// "Hot Air", the march in inflatable suits (Rules/Sim/Protest.cs): a whole round played by somebody who goes for the fans.
 /// `dotnet run -c Release -- march 8` (a seed; odd ones have two officers), "march saved" (co-op copies, spraying the front);
+/// "march steps" says what a step of the rules costs in the biggest crowd (the same one as the film hot-air:full), without drawing it;
+/// "march print" gives the whole march as one number, to show that something made quicker plays out just the same;
 /// "march tell" says what happened when. Run them side by side.
 static partial class Program
 {
@@ -21,10 +23,57 @@ static partial class Program
     static string Everybody(World w) => string.Join(";", w.civilians.Select(c => $"{c.id},{c.state},{c.pos.x:R},{c.pos.z:R},{c.yaw:R},{c.suit?.act},{c.suit?.sick:R}"));
 
     static string world_downs(Officer o) => $"{o.hp:0} {o.away}";
+    static int Steps(PaidLeave.Replay.CallBook book)
+    {
+        // (The first march only warms up.)
+        foreach (var seed in new[] { 12.0, 12, 1, 2 })
+        {
+            var (w, all, last, first) = (March(book, seed), false, new List<(double ms, double kb, double t)>(), seed == 12 && !warm);
+            while (w.t < 50)
+            {
+                w.officer.gear ??= new List<string>(Protest.GEAR);
+                w.officer.pepper = 60;
+                if (w.horde.wave == 1 && !all) (all, w.horde.toSpawn) = (true, Protest.POOL);
+                w.horde.protest.broke = -1;
+                var i = PaidLeave.Core.MarchBot.Input(w, 0);
+                var (swept, had, s) = (GC.CollectionCount(0), GC.GetAllocatedBytesForCurrentThread(), Stopwatch.StartNew());
+                WorldRules.Step(w, i);
+                var ms = s.Elapsed.TotalMilliseconds;
+                if (GC.CollectionCount(0) == swept) last.Add((ms, (GC.GetAllocatedBytesForCurrentThread() - had) / 1024.0, w.t));
+            }
+            warm = true;
+            if (first) continue;
+            Console.WriteLine($"     seed {seed}: ms a step (slowest), KB of new memory (most)");
+            foreach (var g in last.GroupBy(x => (int)(x.t / 5)))
+                Console.WriteLine($"     {g.Key * 5,3} s  {g.Average(x => x.ms):0.00} ({g.Max(x => x.ms):0.0})  {g.Average(x => x.kb):0} ({g.Max(x => x.kb):0})");
+            Console.WriteLine("     slowest: " + string.Join(", ", last.OrderByDescending(x => x.ms).Take(8).Select(x => $"{x.ms:0.0} ms at {x.t:0.00}")));
+        }
+        return 0;
+    }
+    static bool warm;
     static int Marches(PaidLeave.Replay.CallBook book, string only)
     {
         var bad = 0;
         void Check(bool ok, string what) { if (!ok) bad++; Console.WriteLine($"{(ok ? "ok  " : "BAD ")} {what}"); }
+        if (only == "steps") return Steps(book);
+        if (only == "print")
+        {
+            // The whole march as one number for each of some seeds, bodies and all: a change that is only meant to be quicker leaves them as they are.
+            foreach (var n in new[] { 1, 2, 3, 8, 12 })
+            {
+                var w = March(book, n, n % 2 + 1);
+                ulong h = 14695981039346656037;
+                void Add(double x) => h = (h ^ (ulong)BitConverter.DoubleToInt64Bits(x)) * 1099511628211;
+                while (!w.mission.ended && w.t < 240)
+                {
+                    StepAll(w);
+                    foreach (var c in w.civilians) { Add(c.pos.x); Add(c.pos.y); Add(c.pos.z); Add(c.yaw); }
+                    if (w.bodies != null) foreach (var (_, lying) in w.bodies.Entries()) foreach (var x in lying.rd.pos) Add(x);
+                }
+                Console.WriteLine($"     march {n}: {h:x16} ({w.events.Count} events)");
+            }
+            return 0;
+        }
         if (only == "odd")
         {
             // A taser, a shove and a grab for the gun, each on somebody in a suit who stands right there.

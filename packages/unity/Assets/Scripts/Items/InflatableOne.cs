@@ -22,16 +22,28 @@ namespace PaidLeave.Items
             return glowing[state] = Cloths.BodyLit(m);
         }
 
+        /// What is the same however much air is in a suit: its colours, which bone pulls at which corner and which corners make a triangle. That is three
+        /// quarters of it, and it was made anew for each of the twenty-two shapes a suit goes through: a megabyte each, in the middle of the riot (Jan 2).
+        sealed class Same
+        {
+            public BufferAttribute ink, glow, bone, weight;
+            public PaidLeave.Three.Index faces;
+        }
+        static readonly Dictionary<(string kind, bool far, bool lit, bool taped), Same> alike = new Dictionary<(string, bool, bool, bool), Same>();
+
         sealed class Seam
         {
             readonly float[] at, n, c, glow, bone, weight;
             readonly int[] faces;
+            Same same;
             int corners, laid;
-            public Seam(List<BufferGeometry> all)
+            public Seam(List<BufferGeometry> all, Same same)
             {
                 int many = 0, sides = 0;
                 foreach (var g in all) (many, sides) = (many + g.attributes.position.count, sides + (g.index?.array.Length ?? g.attributes.position.count));
-                (at, n, c, glow, bone, weight, faces) = (new float[many * 3], new float[many * 3], new float[many * 3], new float[many * 3], new float[many * 4], new float[many * 4], new int[sides]);
+                (at, n) = (new float[many * 3], new float[many * 3]);
+                if (same != null && same.ink.count == many && same.faces.count == sides) this.same = same;
+                else (c, glow, bone, weight, faces) = (new float[many * 3], new float[many * 3], new float[many * 4], new float[many * 4], new int[sides]);
             }
             /// `ink`: the one colour of all of it (null: its own).
             public void Add(BufferGeometry g, int b, Color ink = null, Color shine = null)
@@ -39,6 +51,8 @@ namespace PaidLeave.Items
                 var (first, p) = (corners, g.attributes.position);
                 Array.Copy(p.array, 0, at, first * 3, p.count * 3);
                 Array.Copy(g.attributes.normal.array, 0, n, first * 3, p.count * 3);
+                corners += p.count;
+                if (same != null) return;
                 if (ink == null) Array.Copy(g.attributes.color.array, 0, c, first * 3, p.count * 3);
                 for (var i = first; i < first + p.count; i++)
                 {
@@ -46,20 +60,24 @@ namespace PaidLeave.Items
                     if (shine != null) (glow[i * 3], glow[i * 3 + 1], glow[i * 3 + 2]) = ((float)shine.r, (float)shine.g, (float)shine.b);
                     (bone[i * 4], weight[i * 4]) = (b, 1);
                 }
-                corners += p.count;
                 if (g.index == null) for (var i = 0; i < p.count; i++) faces[laid++] = first + i;
                 else foreach (var i in g.index.array) faces[laid++] = first + (int)i;
             }
-            public BufferGeometry Done()
+            public BufferGeometry Done(out Same kept)
             {
+                kept = same ??= new Same
+                {
+                    ink = new BufferAttribute(c, 3), glow = new BufferAttribute(glow, 3), bone = new BufferAttribute(bone, 4), weight = new BufferAttribute(weight, 4),
+                    faces = new PaidLeave.Three.Index(faces),
+                };
                 var g = new BufferGeometry();
                 g.SetAttribute("position", new BufferAttribute(at, 3));
                 g.SetAttribute("normal", new BufferAttribute(n, 3));
-                g.SetAttribute("color", new BufferAttribute(c, 3));
-                g.SetAttribute("glow", new BufferAttribute(glow, 3));
-                g.SetAttribute("skinIndex", new BufferAttribute(bone, 4));
-                g.SetAttribute("skinWeight", new BufferAttribute(weight, 4));
-                g.index = new PaidLeave.Three.Index(faces);
+                g.SetAttribute("color", same.ink);
+                g.SetAttribute("glow", same.glow);
+                g.SetAttribute("skinIndex", same.bone);
+                g.SetAttribute("skinWeight", same.weight);
+                g.index = same.faces;
                 return g;
             }
         }
@@ -77,7 +95,8 @@ namespace PaidLeave.Items
             if (step > 1) all.Add(disc);
             if (!far) { all.Add(guard); all.Add(blades); }
             if (taped) all.Add(Strips(kind));
-            var s = new Seam(all);
+            var look = (kind, far, step > 1, taped);
+            var s = new Seam(all, alike.TryGetValue(look, out var was) ? was : null);
             for (var i = 0; i < cloth.Count; i++) s.Add(cloth[i], i);
             int fan = PIECES.Length, turning = fan + 1;
             var dark = new Color(0x202026);
@@ -86,7 +105,8 @@ namespace PaidLeave.Items
             if (!far) { s.Add(guard, fan, dark); s.Add(blades, turning, dark); }
             // (The nylon of that state is not white: the tape on it has a colour of its own.)
             if (taped) { var (ink, under) = (new Color(0x9aa0a6), new Color(TINTS[3])); s.Add(Strips(kind), 0, new Color(ink.r / under.r, ink.g / under.g, ink.b / under.b)); }
-            g = sewn[(kind, far, step, taped)] = s.Done();
+            g = sewn[(kind, far, step, taped)] = s.Done(out was);
+            alike[look] = was;
             var took = (System.Diagnostics.Stopwatch.GetTimestamp() - began) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
             (Stitched, Longest) = (Stitched + 1, Math.Max(Longest, took));
             return g;

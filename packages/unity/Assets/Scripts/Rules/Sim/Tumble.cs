@@ -88,20 +88,22 @@ namespace PaidLeave.Sim
                     if (d.ragdoll != null) Falling(world, $"suspect:{Js.Str(i)}", d.ragdoll, movers);
                 }
             );
-            var up = CarHit.OnFoot(world);
+            List<OnFoot> up = null;
             // Sent stumbling by a shove, not yet over.
             foreach (var (id, r) in (world.reels ?? new Table<Reel>()).Entries())
             {
                 if (r.blind == null && world.t >= r.at && V8.Hypot(r.vx, r.vz) > 1.2)
                 {
-                    var p = up.Find(q => q.id == id);
+                    var p = (up ??= CarHit.OnFoot(world)).Find(q => q.id == id);
                     if (p != null)
                         movers.Add(
                             new Mover { id = id, x = p.pos.x, z = p.pos.z, vx = r.vx, vz = r.vz, r = DOMINO.arms }
                         );
                 }
             }
-            if (movers.Count == 0) return;
+            // (Everybody lies still or only staggers a little: nobody to look for.)
+            if (!movers.Exists(m => V8.Hypot(m.vx, m.vz) >= DOMINO.fast)) return;
+            up ??= CarHit.OnFoot(world);
             var over = new JsSet<string>();
             foreach (var m in movers.Each())
             {

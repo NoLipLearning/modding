@@ -89,7 +89,7 @@ namespace PaidLeave.Sim
         /// Out of a wall on the side his hips are on. A wall is 10 cm thick and a head 50: by the nearest way out a head came through it
         /// on the other side and stayed there (Eric, Jan 1: nobody goes through things). `out`: how far it is to each side, -x +x -y +y -z +z.
         /// </summary>
-        internal static void OneSide(Box b, double[] pos, double x, double z, List<double> @out)
+        internal static void OneSide(Box b, double[] pos, double x, double z, double[] @out)
         {
             if (pos == null || b.half.y < 0.8) return;
             var along = b.half.x > b.half.z;

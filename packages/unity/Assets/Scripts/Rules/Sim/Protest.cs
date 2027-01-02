@@ -867,12 +867,18 @@ namespace PaidLeave.Sim
             return new XZ { x = x * cos + z * sin, z = z * cos - x * sin };
         }
 
+        /// <summary>
+        /// Every `every` ticks, and everybody at a moment of their own: with all of them looking for their way in the same tick, that one
+        /// tick took ten times as long and the picture stood still (Jan 2).
+        /// </summary>
+        static bool Turn(World world, Suit s, int every) => (world.tick + Math.Floor(s.beat * 9.5)) % every == 0;
+
         /// <summary>To the crossing, round the corners, at a good pace.</summary>
         static void Coming(World world, Civilian c)
         {
             var s = c.suit;
             // Lost on the way, and nobody has seen them yet: they try again from somewhere else.
-            if (world.t > s.at + 35 && world.tick % 10 == 0 && !Seen(world, c.pos, s.size))
+            if (world.t > s.at + 35 && Turn(world, s, 10) && !Seen(world, c.pos, s.size))
             {
                 world.horde.toSpawn++;
                 world.horde.protest.from = null;
@@ -880,7 +886,7 @@ namespace PaidLeave.Sim
                 return;
             }
             // (A new way now and then: the others push, and round a corner a balloon hangs on easily.)
-            if (world.tick % 60 == 0) c.path = Nav.FindPath(world.level, c.pos, new Vec3 { x = CENTER.x, y = 0, z = CENTER.z }) ?? c.path;
+            if (Turn(world, s, 60)) c.path = Nav.FindPath(world.level, c.pos, new Vec3 { x = CENTER.x, y = 0, z = CENTER.z }) ?? c.path;
             while (c.path.Count > 0 && SharedMath.Dist2d(c.path[0], c.pos) < 0.5) c.path.RemoveAt(0);
             if (c.path.Count == 0 || V8.Hypot(c.pos.x - CENTER.x, c.pos.z - CENTER.z) < 9)
             {
@@ -1108,12 +1114,12 @@ namespace PaidLeave.Sim
                 s.to = null;
                 c.path = Nav.FindPath(world.level, c.pos, new Vec3 { x = s.exit.x, y = 0, z = s.exit.z }) ?? new List<Vec3>();
             }
-            else if (world.tick % 60 == 0) c.path = Nav.FindPath(world.level, c.pos, new Vec3 { x = s.exit.x, y = 0, z = s.exit.z }) ?? c.path;
+            else if (Turn(world, s, 60)) c.path = Nav.FindPath(world.level, c.pos, new Vec3 { x = s.exit.x, y = 0, z = s.exit.z }) ?? c.path;
             while (c.path.Count > 1 && SharedMath.Dist2d(c.path[0], c.pos) < 0.5) c.path.RemoveAt(0);
             var at = c.path.Count > 0 ? new XZ { x = c.path[0].x, z = c.path[0].z } : s.exit;
             // Gone as soon as nobody can see it. An officer who came along: on to the next corner.
             var there = V8.Hypot(s.exit.x - c.pos.x, s.exit.z - c.pos.z) < 1.5;
-            if ((there || world.t > s.left + 14 && world.tick % 10 == 0) && !Seen(world, c.pos, s.size) || world.t > s.left + 150)
+            if ((there || world.t > s.left + 14 && Turn(world, s, 10)) && !Seen(world, c.pos, s.size) || world.t > s.left + 150)
             {
                 Horde.ClearBody(world, c);
                 return;
