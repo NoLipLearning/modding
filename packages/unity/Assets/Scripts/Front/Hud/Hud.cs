@@ -217,8 +217,13 @@ namespace PaidLeave.Front
             if (w.Trunk == null) return null;
             var held = w.Gun?.Id;
             var next = LongGuns.FirstOrDefault(id => Locker.LongGunUnlocked(id) && w.Trunk.Contains(id) && (held == null || Array.IndexOf(LongGuns, id) > Array.IndexOf(LongGuns, held)));
-            if (next != null) return $"{(held != null ? "Swap for" : "Take")} the {GunName(next)}";
-            if (held != null) return $"Put the {GunName(held)} back";
+            // What each of them does: the first one out of the trunk looks like a shotgun and only knocks people down.
+            if (next != null) return $"{(held != null ? "Swap for" : "Take")} the {GunName(next)} ({(next == "beanbag" ? "knocks down, no wounds" : next == "shotgun" ? "blows holes, best up close" : "goes right through")})";
+            if (held != null)
+            {
+                var later = Locker.Gears.Where(u => LongGuns.Contains(u.Id) && u.Ready && !Locker.LongGunUnlocked(u.Id)).OrderBy(u => u.Rank).FirstOrDefault();
+                return $"Put the {GunName(held)} back{(later != null ? $" ({later.Id} from {Locker.RankLabel(later.Rank)})" : "")}";
+            }
             // Nothing to take: say why instead of staying silent.
             var first = Locker.Gears.Where(u => u.Id != "pepper" && u.Ready && !Locker.LongGunUnlocked(u.Id)).OrderBy(u => u.Rank).FirstOrDefault();
             return first != null ? $"Long guns locked until {Locker.RankLabel(first.Rank)}" : null;
