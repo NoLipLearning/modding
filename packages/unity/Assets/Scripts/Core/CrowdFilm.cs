@@ -1,3 +1,4 @@
+using System.Linq;
 using PaidLeave.Sim;
 using Vec3 = PaidLeave.Sim.Vec3;
 using Json = PaidLeave.Front.Json;
@@ -82,6 +83,8 @@ namespace PaidLeave.Core
             // With an autopilot nothing happens by itself.
             play.Autopilot = null;
             var call = play.Shift.call;
+            // A call that never comes in a shift (a traffic stop doesn't, by itself).
+            if (call == null) return;
             MobPlan most = null;
             foreach (var p in Who(call)) if (most == null || p.n > most.n) most = p;
             if (most == null) return;
@@ -105,6 +108,30 @@ namespace PaidLeave.Core
         {
             // Main Street, the sidewalk before the shops.
             play.Outside = f => (new Vec3 { x = 0, y = 5, z = -72 }, new Vec3 { x = 0, y = 0, z = -40 }, 62);
+        }
+
+        /// `look:street:walk`: an ordinary shift on foot, round the sidewalk where most people are out. The radio isn't answered.
+        public static void Walk(Play play)
+        {
+            var w = play.World;
+            var most = w.walkers.GroupBy(x => x.walk).OrderByDescending(g => g.Count()).ThenBy(g => g.Key, System.StringComparer.Ordinal).First().Key;
+            var way = BrainLife.WalksOf(w.level).Find(x => x.id == most).points;
+            (w.officer.seated, w.officer.pos) = (null, new Vec3 { x = way[0].x, y = SharedTerrain.HeightAt(w.level, way[0].x, way[0].z), z = way[0].z });
+            var (next, step, was, still) = (1, 1, new Vec3(w.officer.pos), 0.0);
+            play.TestInput = i =>
+            {
+                var o = play.World.officer;
+                double dx = way[next].x - o.pos.x, dz = way[next].z - o.pos.z;
+                // Something stands in the way: back the way it came.
+                if (play.World.t - still > 2)
+                {
+                    if (System.Math.Abs(o.pos.x - was.x) + System.Math.Abs(o.pos.z - was.z) < 0.5) (step, next) = (-step, (next - step + way.Count) % way.Count);
+                    (still, was) = (play.World.t, new Vec3(o.pos));
+                }
+                else if (dx * dx + dz * dz < 2) next = (next + step + way.Count) % way.Count;
+                i.yaw = o.yaw + SharedMath.WrapAngle(System.Math.Atan2(-dx, -dz) - o.yaw) * 0.12;
+                i.move = new XZ { x = 0, z = 1 };
+            };
         }
 
         public static void Begin(Play play, bool side = false)
