@@ -114,7 +114,7 @@ namespace PaidLeave.People
             a.Set(half.x, 0, 0).ApplyQuaternion(turn);
             b.Set(0, half.y, 0).ApplyQuaternion(turn);
             at.Set(0, 0, half.z).ApplyQuaternion(turn);
-            var dark = 0.6 * Near(mid.y - Math.Abs(a.y) - Math.Abs(b.y) - Math.Abs(at.y) - Hills.Y(mid.x, mid.z), 0.06, 0.4);
+            var dark = 0.8 * Near(mid.y - Math.Abs(a.y) - Math.Abs(b.y) - Math.Abs(at.y) - Hills.Y(mid.x, mid.z), 0.06, 0.4);
             if (dark < 0.05) return null;
             // Along whichever side reaches furthest over the floor.
             var along = a;

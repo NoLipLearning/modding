@@ -161,6 +161,8 @@ namespace PaidLeave.Core
                     // One after the other, at a slant, into the row of chairs by the wall.
                     while (flung < pins.Count && w.t >= 2 + flung * 0.55)
                     {
+                        // (Once up again he goes his own way: put back where he started, he jumped there.)
+                        awake.Add(pins[flung].who);
                         var id = Raycast.WalkerId(w.walkers.IndexOf(pins[flung++].who));
                         var him = CarHit.OnFoot(w).Find(p => p.id == id);
                         if (him != null) CarHit.BowlOver(w, him, new XZ { x = 0.55, z = 0.84 }, 7, "blast");
