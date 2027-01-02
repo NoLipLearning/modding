@@ -47,11 +47,13 @@ sealed class OwnArms
                 p.Bones.spine.WorldToLocal(b.Set(0, -0.1 * PaidLeave.People.Rig.HandSize, 0).ApplyMatrix4(p.Bones.arms[s0].hand.matrixWorld));
                 a.SetFromMatrixPosition(p.Bones.arms[s0].sh.matrixWorld);
                 p.Bones.spine.WorldToLocal(a);
+                // Level with his shoulder or above it is beside his ear, coming round: that looks right (`panes:2`, along a wall).
+                if (b.y > a.y - 0.05) continue;
                 if (b.z > a.z - 0.1 || Math.Abs(b.x) > Math.Abs(a.x) + 0.05) continue;
                 behind++;
                 if (w.t < w.bodies[id].upAt + 0.9) continue;
                 late[id] = late.GetValueOrDefault(id) + 1;
-                if (Environment.GetEnvironmentVariable("ARMS") is { } two && (two == "all" || two == id)) Console.WriteLine($"    BACK {w.t:0.00} {id} {(s0 == 0 ? "left" : "right")} {b.x:0.00} {b.y:0.00} {b.z:0.00}, by the rules{string.Concat(new[] { 3, 4, 5, 6, 7, 8, 1, 2 }.Select(q => $" {body.rd.pos[q * 3]:0.00},{body.rd.pos[q * 3 + 1]:0.00},{body.rd.pos[q * 3 + 2]:0.00}"))} to{string.Concat(new[] { 3, 4, 5, 6, 7, 8 }.Select(q => $" {body.rd.drive?.target[q * 3]:0.00},{body.rd.drive?.target[q * 3 + 1]:0.00},{body.rd.drive?.target[q * 3 + 2]:0.00}"))}");
+                if (Environment.GetEnvironmentVariable("ARMS") is { } two && (two == "all" || two == id)) Console.WriteLine($"    BACK {w.t:0.00} {id} {(s0 == 0 ? "left" : "right")} {b.x:0.00} {b.y:0.00} {b.z:0.00} (shoulder {a.x:0.00} {a.y:0.00} {a.z:0.00}), by the rules{string.Concat(new[] { 3, 4, 5, 6, 7, 8, 1, 2 }.Select(q => $" {body.rd.pos[q * 3]:0.00},{body.rd.pos[q * 3 + 1]:0.00},{body.rd.pos[q * 3 + 2]:0.00}"))} to{string.Concat(new[] { 3, 4, 5, 6, 7, 8 }.Select(q => $" {body.rd.drive?.target[q * 3]:0.00},{body.rd.drive?.target[q * 3 + 1]:0.00},{body.rd.drive?.target[q * 3 + 2]:0.00}"))}");
             }
         var key = phase + id;
         seen.TryGetValue(phase, out var s);

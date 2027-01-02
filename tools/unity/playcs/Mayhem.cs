@@ -121,7 +121,21 @@ static partial class Program
                 else { live.End(); card.Mixer.Fill(part, 2); heard.AddRange(part); }
                 // SHOTS=<folder>, and TIMES=2,2.1,2.2 to choose: what the film's camera sees, for shots.mjs to draw.
                 if (on && Environment.GetEnvironmentVariable("SHOTS") is { } shots && Array.Exists((Environment.GetEnvironmentVariable("TIMES") ?? "2,2.5,3,3.5,4,4.5,5,6").Split(','), x => (int)Math.Round(double.Parse(x, System.Globalization.CultureInfo.InvariantCulture) * 60) == n))
-                    Shots.Write(System.IO.Path.Combine(shots, $"{name}-{n / 60.0:00.00}.tri"), views.scene, views.camera, views.camera.fov, name == "chairs" ? new(-22.4, 0, -19.5) : name == "cuffs" ? views.camera.GetWorldPosition(new()) : name == "skittles" ? new(0, 0, 27) : new(-76, 0, -75), name == "chairs" ? 4 : 15);
+                {
+                    // WATCH=<id>[@degrees]: from 2.5 m away, at that many degrees round them, while they lie and get up.
+                    if (Environment.GetEnvironmentVariable("WATCH")?.Split('@') is { } watch && w.bodies?[watch[0]]?.rd.pos is { } lies)
+                    {
+                        var there = new Vec3 { x = lies[6], y = lies[7] - 0.2, z = lies[8] };
+                        var turned = double.Parse(watch.ElementAtOrDefault(1) ?? "0") * Math.PI / 180;
+                        var eye = new PaidLeave.Three.Object3D();
+                        eye.position.Set(there.x + Math.Sin(turned) * 2, there.y + 1.6, there.z + Math.Cos(turned) * 2);
+                        // A camera looks the other way from everything else.
+                        eye.LookAt(new PaidLeave.Three.Vector3(there.x + Math.Sin(turned) * 4, there.y + 2.8, there.z + Math.Cos(turned) * 4));
+                        Shots.Write(System.IO.Path.Combine(shots, $"{name}-{n / 60.0:00.00}.tri"), views.scene, eye, 50, new(there.x, 0, there.z), 6);
+                    }
+                    else
+                        Shots.Write(System.IO.Path.Combine(shots, $"{name}-{n / 60.0:00.00}.tri"), views.scene, views.camera, views.camera.fov, name == "chairs" ? new(-22.4, 0, -19.5) : name == "cuffs" ? views.camera.GetWorldPosition(new()) : name == "skittles" ? new(0, 0, 27) : new(-76, 0, -75), name == "chairs" ? 4 : 15);
+                }
                 if (w.frames.Count > ticks) { ticks = w.frames.Count; sunk.Look(w, falls); rules.Look(w, null); }
                 var drawn = (List<PaidLeave.People.IPerson>)views.GetType().GetField("walkers", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(views);
                 for (var i = 0; i < drawn.Count; i++) arms.Look(w, "walker:" + i, drawn[i]);
