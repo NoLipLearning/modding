@@ -811,6 +811,8 @@ static partial class Program
             List<PaidLeave.People.IPerson> Street() => ((List<PaidLeave.People.IPerson>)app.Views.GetType().GetField("walkers", hidden).GetValue(app.Views)).ToList();
             var (street, patrolled, strangers, closed) = (new List<PaidLeave.People.IPerson>(), true, 0, 0);
             var (arrivals, elsewhere) = (0, new List<string>());
+            var (cuts, whole, emptied) = (0, 0, new List<string>());
+            int Shown() { int In(PaidLeave.Three.Object3D o) => o.visible ? 1 + o.children.Sum(In) : 0; return In(app.Views.scene); }
             List<Caption> Words() => (List<Caption>)app.Play.GetType().GetField("captions", hidden).GetValue(app.Play);
             var (stale, stamp, first, jumps) = (0, 0.0, 0.0, new List<string>());
             var (lateOnes, slowest, wrongly, nobodies, waiting, awaited, unseen) = (0, 0, 0, 0, 0, 0, 0);
@@ -840,8 +842,16 @@ static partial class Program
                 if (wasOn && i % 30 == 0) { app.Sounds.Engine.Speech.Say("Birch Market. Vendor won't pack up.", "dispatch"); app.Sounds.Engine.Speech.Say("Birch Market, 18 Market St.", "dispatch"); }
                 var oldWords = Words().ToList();
                 var oldWorld = app.Play.World;
+                whole = Shown();
                 if (!wasOn && i % 30 == 0) Words().Add(new Caption("DISPATCH", "Medic 7 is staging nearby.", app.Play.World.t + 5));
                 app.Play.Advance(1 / 30.0);
+                // No frame of the other world yet: the picture at the cut is the last one, whole, not the old place with nobody in it.
+                if (app.Play.World != oldWorld)
+                {
+                    Turn(1 / 1000.0);
+                    cuts++;
+                    if (Shown() != whole) emptied.Add($"{app.Play.World.incident.id} {whole} to {Shown()} things");
+                }
                 if (app.Play.World != oldWorld) stale += Words().Count(c => c.Text == "Medic 7 is staging nearby." || wasOn && oldWords.Contains(c));
                 var stamped = PaidLeave.Core.PlayFacts.Hud(app.Play.World, app.Play.Shift, false);
                 if (app.Play.World.scene?.clock == null)
@@ -860,6 +870,9 @@ static partial class Program
                 if (app.Play.Shift.call != null && patrolled)
                 {
                     (street, patrolled) = (Street(), false);
+                    // The call's first own picture.
+                    app.Play.Advance(1 / 30.0);
+                    Turn(1 / 1000.0);
                     // Whoever was not ready in time is there a few pictures later, and out of sight until then.
                     object Mine(string name) => app.Views.GetType().GetField(name, hidden).GetValue(app.Views);
                     int Late() => ((System.Collections.ICollection)Mine("later")).Count;
@@ -885,6 +898,7 @@ static partial class Program
                         awaited++;
                         if (faded < 1) unseen++;
                     }
+                    Dressed();
                     lateOnes += Late();
                     var turns = 0;
                     for (; (Late() > 0 || turns < 2) && turns < 200; turns++) { app.Play.Advance(1 / 30.0); Turn(1 / 1000.0); Dressed(); }
@@ -911,6 +925,7 @@ static partial class Program
             Want(closed > 0 && street.Count > 0 && strangers == 0, $"after {closed} calls the same {street.Count} people are in the street, {strangers} made anew");
             Want(wrongly == 0 && unseen == 0 && nobodies == 0 && slowest < 200, $"{lateOnes} people were not ready as a call began; all there {slowest} pictures later at most, {nobodies} never, {wrongly} seen in somebody else's clothes; {awaited} first pictures with somebody missing before the officer, {unseen} of them not dark");
             Want(elsewhere.Count == 0 && arrivals > 0, $"{arrivals} pictures right after a call began or ended, {elsewhere.Count} of them from somewhere else in town: {string.Join("; ", elsewhere.Take(5))}");
+            Want(emptied.Count == 0 && cuts > 1, $"{cuts} times a call began or ended, {emptied.Count} of them with a picture of the old place half empty: {string.Join("; ", emptied.Take(4))}");
             Want(stale == 0, $"{stale} old texts were still up as a call began or ended");
             Want(jumps.Count == 0 && first > 0, $"the camera's clock went on without a jump from {first / 3600:0.00} h to {stamp / 3600:0.00} h; jumps: {string.Join("; ", jumps.Take(4))}");
             Want(waiting == 0, $"{waiting} radio lines of a call that is over still wait to be said");

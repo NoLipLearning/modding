@@ -70,13 +70,15 @@ namespace PaidLeave.Core
                 if (shift != null) OnShift(w, held);
                 else carRadio?.Stop();
             }
+            // Back in the street after a call its last frames are from before that call, somewhere else in town: nothing is drawn or blended with those.
+            var n = w.frames.Count;
+            var news = n == 0 || w.frames[n - 1] == before ? 0 : n == 1 || w.frames[n - 2] == before ? 1 : 2;
+            if (arriving && news == 0) return shift.ended;
+            if (arriving) Arrive(w);
             NewEvents(w);
             MoveSpeakers(w.t);
-            var n = w.frames.Count;
             // On a co-op call ticks come from the server, so blend by the time since the last one.
             var k = net != null ? Math.Min(1, net.SinceTick() / (Types.DT * 1000)) : alpha;
-            // Back in the street after a call its last frames are from before that call, somewhere else in town: nothing is drawn or blended with those.
-            var news = n == 0 || w.frames[n - 1] == before ? 0 : n == 1 || w.frames[n - 2] == before ? 1 : 2;
             var t = news == 2 ? w.frames[n - 2].t + k * Types.DT : w.t;
             var f = news == 2 ? PlayFrames.FrameAt(w.frames, t) : news == 1 ? w.frames[n - 1] : null;
             using (Timed.Of("camera and the rest of play")) if (f != null) Picture(w, f, t, dt, held);

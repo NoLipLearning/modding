@@ -253,6 +253,7 @@ namespace PaidLeave.Core
         public void Start(World w, Coop coop = null)
         {
             world = w;
+            (before, arriving) = (null, false);
             net = coop;
             shift = null;
             d.views.SetTeammates(coop != null ? coop.Names : NoNames, coop?.Me ?? -1,
@@ -426,6 +427,9 @@ namespace PaidLeave.Core
 
         /// The last frame of this world from before we came (back) to it.
         TypesFrame before;
+        /// The rules are in another world that has no frame yet: what is on screen stays whole until there is one. Emptied at once, the car round the
+        /// officer and the people were gone for one picture.
+        bool arriving;
 
         /// Moves the view to the shift's current world when a call starts or ends.
         void Follow()
@@ -456,6 +460,12 @@ namespace PaidLeave.Core
             d.said?.NewCall();
             // A new call plays from its first event; a patrol world we haven't drawn yet (a resync) from now.
             seen = seenIn.Get(w) is int was ? was : w == shift.patrol ? w.events.Count : SameScene.EventsPast(new SimWorld(w), net != null);
+            arriving = true;
+        }
+        /// The place and the people of the world we are in now.
+        void Arrive(World w)
+        {
+            arriving = false;
             using (Timed.Of("a call begins: the place")) d.views.SetLevel(w.level);
             d.views.Soon = true;
             try { using (Timed.Of("a call begins: its people")) Dress(w); }
