@@ -42,7 +42,7 @@ namespace PaidLeave.Three
         void Size() { orders.Clear(); Put(Do.size, w, h); }
         /// The orders have been handed over. A sheet that is drawn again and again (a face) keeps its room for the next ones.
         internal void Told() { if (again) orders.Clear(); else (orders, again) = (new List<double>(), true); }
-        bool again;
+        internal bool again;
         Pen pen;
         public Pen GetContext() => pen ??= new Pen(this);
         internal void Put(Do what) { orders.Add((int)what); orders.Add(0); }

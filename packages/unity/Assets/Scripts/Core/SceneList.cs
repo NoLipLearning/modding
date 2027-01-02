@@ -75,7 +75,7 @@ namespace PaidLeave.Core
 
         sealed class Shaped : Three.Drawn { public Shaped(object of) : base(of) { } public int rev, turn, count, groups, drawn, changed; public Attributes list; public bool split; public readonly BufferAttribute[] of = new BufferAttribute[14]; public readonly int[] v = new int[14]; public int[] index; }
         sealed class Painted : Three.Drawn { public Painted(object of) : base(of) { } public int turn, shown, map, shines, cloth; public double[] was; public int many; }
-        sealed class Pictured : Three.Drawn { public Pictured(object of) : base(of) { } public int v = -1; }
+        sealed class Pictured : Three.Drawn { public Pictured(object of) : base(of) { } public int v = -1; public double[] drawn; }
         /// Everything that was handed over and not let go of.
         readonly List<Shaped> shapes = new List<Shaped>();
         readonly List<Painted> paints = new List<Painted>();
@@ -266,7 +266,17 @@ namespace PaidLeave.Core
 
         // ---- Paints ----
 
-        static readonly int Putting = Page.Order("putImageData"), Copying = Page.Order("drawImage");
+        static readonly int Putting = Page.Order("putImageData"), Copying = Page.Order("drawImage"), Wiping = Page.Order("size");
+        /// A sheet that starts clean and comes out as it is already: a dead face is drawn again in every picture, and only its blood still creeps, by a
+        /// millionth of a dot. Measured against what was drawn last, so that a slow creep adds up until it is drawn.
+        static bool Same(double[] drawn, Page c)
+        {
+            if (drawn == null || drawn.Length != c.orders.Count) return false;
+            for (var i = 0; i < drawn.Length; i++)
+                if (!(Math.Abs(drawn[i] - c.orders[i]) < 0.004)) return false;
+            return true;
+        }
+
         int Picture(Texture t)
         {
             // Copies of a picture (a longer line, a stripe turned a little) share what is painted on it.
@@ -285,10 +295,13 @@ namespace PaidLeave.Core
             }
             foreach (var (n, dots) in c.images) host.Image(first + n, dots);
             c.images.Clear();
+            if (Same(p.drawn, c)) { c.Told(); return p.id; }
             var orders = c.orders.ToArray();
+            var alone = c.again && orders.Length > 0 && orders[0] == Wiping;
             // Pictures and sheets that it speaks of by number are numbered from `first` on for whoever draws.
             for (var i = 0; i < orders.Length; i += 2 + (int)orders[i + 1])
-                if ((int)orders[i] is var what && (what == Putting || what == Copying)) orders[i + 2] += first;
+                if ((int)orders[i] is var what && (what == Putting || what == Copying)) { orders[i + 2] += first; alone = false; }
+            p.drawn = alone ? orders : null;
             host.Picture(p.id, (int)c.width, (int)c.height, orders, Page.Words, how);
             c.Told();
             return p.id;

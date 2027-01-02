@@ -544,6 +544,19 @@ namespace PaidLeave.Sim
         public static void HoldStill() { still = spare ??= new Dictionary<object, (Skeleton, List<HitVolume>)>(); still.Clear(); }
         public static void Move() { still?.Clear(); still = null; }
 
+        /// <summary>A passer-by, a medic or a firefighter is out of the ray's way: seen before their whole body is worked out, for every ray anew.</summary>
+        static bool Past(Ragdoll lies, Vec3 pos, Vec3 origin, Vec3 rd, double far, bool big) =>
+            lies != null ? GoesPast(Bodies.PelvisOf(lies), origin, rd, far, big ? 5 : Spread(lies)) : GoesPast(pos, origin, rd, far);
+
+        /// <summary>Somebody's body for a ray: the one that was worked out for the last ray, as long as everything holds still.</summary>
+        static (Skeleton, List<HitVolume>) Held(object who, Ragdoll lies, bool big, Func<Skeleton> stands)
+        {
+            if (still != null && still.TryGetValue(who, out var had)) return had;
+            var skel = lies != null ? RagdollSkeleton.RagdollSkeleton_(lies) : stands();
+            if (still == null) return (skel, null);
+            return still[who] = (skel, SkeletonRules.HitVolumes(skel, big));
+        }
+
         /// <summary>Casts against the driver's body parts, the level's colliders and the ground plane (y = 0).</summary>
         public static IBodyHitOrRayHitOrRayHit2 Raycast_(
             World world,
@@ -628,17 +641,17 @@ namespace PaidLeave.Sim
                 world.walkers.ForAll(
                     (w, i) =>
                     {
-                        var limp = Bodies.BodyOf(world, WalkerId(i));
-                        if (w.down == true && limp == null || StreetStop.OffStreet(w)) return;
-                        if (limp == null && GoesPast(w.pos, origin, rd, best?.dist ?? maxDist)) return;
-                        var skel = limp ?? (w.post != null
+                        var lies = world.bodies?[WalkerId(i)]?.rd;
+                        if (w.down == true && lies == null || StreetStop.OffStreet(w)) return;
+                        if (Past(lies, w.pos, origin, rd, best?.dist ?? maxDist, big)) return;
+                        var (skel, volumes) = Held(w, lies, big, () => w.post != null
                             ? SkeletonRules.ForwardKinematics(
                                 Residents.PostBody(world.level, w),
                                 new Vec3(w.pos) { y = w.pos.y + (w.up ?? 0) },
                                 w.yaw
                             )
                             : SkeletonRules.ForwardKinematics(SkeletonRules.POSES["idle"], w.pos, w.yaw));
-                        var h = MeetBody(skel, big, origin, rd, best?.dist ?? maxDist);
+                        var h = MeetBody(skel, big, origin, rd, best?.dist ?? maxDist, null, volumes);
                         if (h != null)
                         {
                             best = Js.Make(new RayHit { kind = "civilian", id = WalkerId(i) }, o3 =>
@@ -655,16 +668,17 @@ namespace PaidLeave.Sim
                 (world.ems?.medics ?? new List<Medic>()).ForAll(
                     (m, i) =>
                     {
-                        var limp = Bodies.BodyOf(world, $"medic:{Js.Str(i)}");
+                        var lies = world.bodies?[$"medic:{Js.Str(i)}"]?.rd;
                         // Sat in the ambulance, only a shot that can get in through its windows finds them.
-                        if (m.gone || m.seat != null && !Js.Truthy(opts.glass) || m.down == true && limp == null)
+                        if (m.gone || m.seat != null && !Js.Truthy(opts.glass) || m.down == true && lies == null)
                             return;
-                        var skel = limp ?? SkeletonRules.ForwardKinematics(
+                        if (Past(lies, m.pos, origin, rd, best?.dist ?? maxDist, big)) return;
+                        var (skel, volumes) = Held(m, lies, big, () => SkeletonRules.ForwardKinematics(
                             m.pose,
                             Js.Truthy(m.up) ? new Vec3(m.pos) { y = m.pos.y + m.up.Value } : m.pos,
                             m.yaw
-                        );
-                        var h = MeetBody(skel, big, origin, rd, best?.dist ?? maxDist);
+                        ));
+                        var h = MeetBody(skel, big, origin, rd, best?.dist ?? maxDist, null, volumes);
                         if (h != null)
                         {
                             best = Js.Make(new RayHit { kind = "civilian", id = $"medic:{Js.Str(i)}" }, o4 =>
@@ -681,14 +695,15 @@ namespace PaidLeave.Sim
                 (world.fireCrew?.men ?? new List<FireMan>()).ForAll(
                     (m, i) =>
                     {
-                        var limp = Bodies.BodyOf(world, $"fire:{Js.Str(i)}");
-                        if (m.gone || m.act == "down" && limp == null) return;
-                        var skel = limp ?? SkeletonRules.ForwardKinematics(
+                        var lies = world.bodies?[$"fire:{Js.Str(i)}"]?.rd;
+                        if (m.gone || m.act == "down" && lies == null) return;
+                        if (Past(lies, m.pos, origin, rd, best?.dist ?? maxDist, big)) return;
+                        var (skel, volumes) = Held(m, lies, big, () => SkeletonRules.ForwardKinematics(
                             FireCrewPose.CrewPose(m.act, world.t - m.since, i),
                             new Vec3(m.pos) { y = m.pos.y + (m.up ?? 0) },
                             m.yaw
-                        );
-                        var h = MeetBody(skel, big, origin, rd, best?.dist ?? maxDist);
+                        ));
+                        var h = MeetBody(skel, big, origin, rd, best?.dist ?? maxDist, null, volumes);
                         if (h != null)
                         {
                             best = Js.Make(new RayHit { kind = "civilian", id = $"fire:{Js.Str(i)}" }, o5 =>

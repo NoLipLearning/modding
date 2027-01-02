@@ -527,3 +527,5 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 - **Clearing out memory ourselves was worse than leaving it to Unity** (Jan 2): a little at the end of each picture (`GCMode.Manual` and `CollectIncremental`) gave the riot 45 to 49 pictures a second on the PC, with 278 to 391 clearings. Unity by itself: 61 to 63, with 46. Making less new memory is what helps. It only shows in Unity, and was found because both ways were in one build, to be timed side by side.
 - **Anything that eases with `Exp(-k * dt)` must ask first whether time jumped** (Jan 2): an incident video goes back by minutes, `Exp(920)` is
   infinite, and the knees of somebody lying there were no number any more. Jumps (dt below 0 or over 0.2) go straight to the goal.
+- **Faces of people lying dead were painted again in every picture** (Jan 2): only their blood still crept, by a millionth of a dot, and each
+  time 9,000 to 15,000 numbers were copied and painted. "Is it due?" isn't enough; ask "does it come out different?" too (`Same` in Core/SceneList.cs).

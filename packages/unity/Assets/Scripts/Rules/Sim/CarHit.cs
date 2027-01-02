@@ -91,12 +91,12 @@ namespace PaidLeave.Sim
 
         internal static bool OnFeet(Driver d) =>
             d.ragdoll == null
-            && !new List<string> { "in_car", "exiting", "prone", "down" }.Contains(d.state);
+            && d.state is not ("in_car" or "exiting" or "prone" or "down");
 
         /// <summary>Everybody standing out in the open, by the id a round finds them by (`suspect:0` and `officer:0` too).</summary>
         public static List<OnFoot> OnFoot(World world)
         {
-            var @out = new List<OnFoot>();
+            var @out = new List<OnFoot>(world.extras.Count + world.civilians.Count + world.walkers.Count + 12);
             void Add(string kind, double i, string id, Vec3 pos)
             {
                 if (pos.y - SharedTerrain.HeightAt(world.level, pos.x, pos.z) < 0.9) @out.Add(new OnFoot { kind = kind, i = i, id = id, pos = pos });

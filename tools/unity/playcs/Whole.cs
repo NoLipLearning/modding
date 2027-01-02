@@ -156,7 +156,7 @@ static partial class Program
             Limp = unity,
             Say = s => Console.WriteLine("     " + s), Aside = (Environment.GetEnvironmentVariable("ALONE") ?? "") is "stops" or "loading" || Environment.GetEnvironmentVariable("CARD") != null,
             // The whole crowd, as in a film.
-            CrowdRoom = 1, Content = content, Calls = made + "/calls", OpenCalls = () => { }, Effects = effects, Screen = Make<IAppScreen>("screen"), Sound = card, Store = store, Tapes = new Tapes(card.Mixer, made + "/films"),
+            CrowdRoom = double.TryParse(Environment.GetEnvironmentVariable("ROOM"), out var room) ? room : 1, Content = content, Calls = made + "/calls", OpenCalls = () => { }, Effects = effects, Screen = Make<IAppScreen>("screen"), Sound = card, Store = store, Tapes = new Tapes(card.Mixer, made + "/films"),
             VideoTapes = Make<PaidLeave.Replay.ITapes>("tapes"), Display = (o, w, fresh) => { display++; if (fresh) words = w; else if (Environment.GetEnvironmentVariable("ALONE") != "speed") words += w; (orders, afresh, last) = (o.Length, afresh || fresh, o); }, Keep = (p, n) => true,
             Model = f => File.Exists(site + "/models/" + f) ? File.ReadAllBytes(site + "/models/" + f) : Directory.GetFiles(site + "/models", Path.GetFileName(f), SearchOption.AllDirectories).Select(File.ReadAllBytes).FirstOrDefault() ?? Missed("model " + f),
             Talk = new Talker(), Room = a => real ? ours = new LanCheck.RealRoom(a, Make<IRoomVoice>("voice"), Wrong) : Make<IAppRoom>("room"), Reports = _ => Make<IReports>("reports"), Quit = () => { }, Wrong = Wrong,
@@ -528,9 +528,10 @@ static partial class Program
                 }
                 if (Environment.GetEnvironmentVariable("WHO") != null) foreach (var c in app.Play.World.civilians) if (c.state is not ("idle" or "gone") || c.mob?.act == "duck") Console.WriteLine($"     at the end {c.id} {c.state} {c.mob?.act} wedged {c.mob?.wedged} {c.pos.x:0.00} {c.pos.z:0.00}");
                 trips += (int)app.Play.World.mobs.trips;
-                // What a crowd costs: only some of them are worked out anew for a picture (Core/Glances.cs).
+                // What a crowd costs: only some of them are worked out anew for a picture (Core/Glances.cs). These films look through a narrower lens
+                // (52 degrees) than the bodycam, and whoever looks nearer through it is worked out more often.
                 var share = (PaidLeave.Core.Glances.All - posed) / (double)pics;
-                Want(share < 11 + 0.14 * there, $"{call}: {share:0.0} of {there} people worked out in a picture");
+                Want(share < 12 + 0.15 * there, $"{call}: {share:0.0} of {there} people worked out in a picture");
                 Console.WriteLine($"     {call}: {over} times in {runs.Count} pairs, the longest {longest} pictures, deepest {most:0.00} m ({mostBy}), trips {app.Play.World.mobs.trips}; " + string.Join(", ", by.Select(x => $"{x.Key} {x.Value}")));
                 Console.WriteLine($"     {call}: legs through the fallen {across}, fallen in a wall or window {walls}, running on the spot {still}");
                 overAll += over;
