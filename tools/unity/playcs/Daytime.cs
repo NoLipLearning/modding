@@ -225,14 +225,14 @@ static partial class Sweep
             if (pace == 0) w.floor.now["radio"] = null;
             var (from, at, here, asked) = (w.events.Count, w.t, 0.0, -9.0);
             Sim.Backup.RequestBackup(w, 5);
-            bool Said() => w.events.Skip(from).Any(e => e.type == "radio" && e.text.StartsWith("Copy, Unit 12. Unit 14 is en route"));
+            bool Said() => w.events.Skip(from).Any(e => e.type == "radio" && e.text.StartsWith("Copy, Unit 12. Unit 14 is "));
             // What counts is what the player hears: the caption comes with the voice.
             var heardAt = 0.0;
             captions = (List<Caption>)k.App.Play.GetType().GetField("captions", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(k.App.Play);
             for (var i = 0; i < 900 && here == 0 && heardAt == 0; i++)
             {
                 k.Turn(1 / 30.0, null);
-                if (captions.Exists(c => c.Who == "DISPATCH" && c.Text.StartsWith("Copy, Unit 12. Unit 14 is en route"))) heardAt = w.t;
+                if (captions.Exists(c => c.Who == "DISPATCH" && c.Text.StartsWith("Copy, Unit 12. Unit 14 is "))) heardAt = w.t;
                 // The player answers every so often; at 0 no choice comes to rest.
                 if (pace == 0 && w.scene?.forkAt >= 0) w.scene.forkAt = w.t;
                 if (pace > 0 && w.t - asked >= pace && Sim.SceneRules.SceneChoices(w).FirstOrDefault() is { } open) { Sim.SceneRules.SceneKeys(w, new Sim.SceneRulesShape { ask = open.id }); asked = w.t; }
@@ -242,6 +242,31 @@ static partial class Sweep
             var saidAt = w.events.Skip(from).FirstOrDefault(e => e.type == "radio" && e.text.StartsWith("Copy, Unit 12."))?.t ?? 0;
             // (At 0 the driver's plate is still being read out, and that it waits for.)
             k.Want(heardAt > 0 && heardAt - saidAt < (pace == 0 ? 7 : 3), $"and the player hears it at once, before Unit 14 is there (pace {pace}, {(heardAt > 0 ? $"{heardAt - saidAt:0.0} s after the rules said it" : "never")})");
+            var words = captions.Find(c => c.Who == "DISPATCH" && c.Text.StartsWith("Copy, Unit 12. Unit 14 is "))?.Text ?? "";
+            var (named, left) = (words.Contains("twenty") ? 20 : Sim.Js.ParseFloat(Regex.Match(words, @"\d+(?= seconds)").Value), w.backup.dueAt - w.t);
+            k.Want(Math.Abs(named - Math.Max(5, left)) <= 2.6, $"and it names the time that is left ({left:0.0} s: \"{words}\")");
+            k.Want(recorded.Contains("dispatch/" + Sim.SharedVoice.LineKey(words)), "in words that are recorded");
+
+            // Quick talk at the scene pushed dispatch's strip out after 3 s.
+            var show = k.App.Play.GetType().GetMethod("AddCaption", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            for (var n = 0; n < 5; n++) show.Invoke(k.App.Play, new object[] { new Caption("DRIVER", $"Line {n}.", w.t + 2) });
+            k.Want(captions.Exists(c => c.Text == words) && captions.Count(c => c.Who != "DISPATCH") == 3, "five quick lines at the car leave dispatch's strip where it is");
+        }
+
+        // The stop's own "Unit 14 is en route to back you. E.T.A. four minutes." had the radio when the officer called, and the answer waited behind it.
+        foreach (var late in new[] { false, true })
+        {
+            var w = Begin(k, "traffic-stop", Seed);
+            w.floor.waiting.Clear();
+            w.floor.now["radio"] = w.floor.now["talk"] = null;
+            (w.floor.freeAt["radio"], w.floor.endedAt["radio"], w.floor.convUntil) = (w.t, w.t, 0);
+            if (late) Sim.MissionRules.Radio(w, "Hold on.");
+            Sim.MissionRules.Radio(w, "Unit 14 is en route to back you. E.T.A. four minutes.");
+            var (from, at) = (w.events.Count, w.t);
+            Sim.Backup.RequestBackup(w, 5);
+            for (var i = 0; i < 300 && !w.events.Skip(from).Any(e => e.type == "radio" && e.text.StartsWith("Copy, Unit 12.")); i++) { w.t += 1 / 30.0; Sim.DialogueFloor.UpdateFloor(w); }
+            k.Want(w.t - at < 2.5 && !w.events.Skip(from).Any(e => e.text?.Contains("four minutes") == true), $"the answer doesn't wait behind the planned line {(late ? "that waits itself" : "that has just begun")} ({w.t - at:0.0} s), and that isn't said any more");
+            k.Want(Sim.DialogueFloor.Arrived(w, "Unit 14 is en route to back you. E.T.A. four minutes."), "nor does the sound still say it");
         }
 
         // "Okay, we are coming in." And then: "Medic 7 is staging nearby."

@@ -143,11 +143,26 @@ namespace PaidLeave.Sim
                 return;
             }
             world.backup = new BackupCall { calledAt = world.t, dueAt = world.t + BACKUP_ETA, spawned = false };
-            if (!quiet)
-                MissionRules.Radio(
-                    world,
-                    $"Copy, Unit 12. {BACKUP_NAME} is en route to you, about twenty seconds out."
-                );
+            if (quiet) return;
+            DialogueFloor.ForgetPlanned(world);
+            MissionRules.Radio(world, TimeLeft(world, $"Copy, Unit 12. {BACKUP_NAME} is en route to you, about twenty seconds out."));
+        }
+
+        static readonly Regex HOW_FAR = Js.Re(@"^Copy, Unit 12\. (Unit 14|Medic 7) is (still en route|en route to you), about \w+ seconds out\.$", "");
+
+        /// <summary>
+        /// Dispatch's "about twenty seconds out" with the time that is really left: the line may have waited, and Unit 14 stood there a second
+        /// later. Asked as the rules start it, and by the sound as it is heard. Any other line stays as it is.
+        /// </summary>
+        public static string TimeLeft(World w, string text)
+        {
+            var m = text == null ? null : HOW_FAR.Match(text);
+            if (m?.Success != true) return text;
+            var who = m.Groups[1].Value;
+            var due = who == BACKUP_NAME ? w.backup?.dueAt : w.ems?.dueAt;
+            if (due == null) return text;
+            var left = Math.Max(5, Js.Round((due.Value - w.t) / 5) * 5);
+            return who == BACKUP_NAME && left >= 20 ? text : $"Copy, Unit 12. {who} is still en route, about {Js.Str(left)} seconds out.";
         }
 
         /// <summary>The scene's anchor: the player's own patrol car if there is one, else where the call started.</summary>
