@@ -65,6 +65,7 @@ namespace PaidLeave.Core
                     w.officer.pos = new Vec3 { x = -23, y = w.officer.pos.y, z = -60 };
                     break;
                 case "cuffs":
+                    play.NoLines = play.NoRadio = true;
                     // On the road outside, two people close enough to be bumped.
                     Person(0.8, 21.5, -2.4);
                     Person(-0.85, 21.6, 2.4);
@@ -99,8 +100,9 @@ namespace PaidLeave.Core
                     }
                     if (who.down == true || CarHit.Reeling(w, Raycast.WalkerId(w.walkers.IndexOf(who))))
                     {
-                        // Bumped aside by the two with the handcuffs: he doesn't go back to where he stood.
-                        if (name == "cuffs") awake.Add(who);
+                        // Bumped aside by the two with the handcuffs: he goes on from there, or stays down.
+                        if (name == "cuffs" && who.down == true) awake.Add(who);
+                        else if (name == "cuffs") pins[n] = (who, who.pos.x, who.pos.z, who.yaw);
                         continue;
                     }
                     (who.pos.x, who.pos.z, who.yaw, who.react, who.waitT) = (x, z, yaw, null, 1);
@@ -144,13 +146,14 @@ namespace PaidLeave.Core
                     double dx = d.pos.x - o.pos.x, dz = d.pos.z - o.pos.z;
                     (i.yaw, i.pitch) = w.t < 2 || V8.Hypot(dx, dz) < 0.2 ? (Math.PI, -0.35) : (V8.Atan2(-dx, -dz), d.ragdoll != null ? -0.85 : -0.35);
                     play.Input.ShowHelp = false;
-                    play.NoLines = true;
-                    // One of them wants to see it from close by, and stands where he is going to land.
-                    if (w.scuffle != null && !awake.Contains(pins[0].who))
+                    // Both of them want to see it from close by, and stand where he is going to land.
+                    for (var n = 0; n < pins.Count && w.scuffle != null; n++)
                     {
+                        if (awake.Contains(pins[n].who)) continue;
                         var off = Math.Max(0.2, V8.Hypot(dx, dz));
+                        var side = n == 0 ? 0.6 : -0.6;
                         double Near(double from, double to) => from + Math.Max(-0.06, Math.Min(0.06, to - from));
-                        pins[0] = (pins[0].who, Near(pins[0].x, d.pos.x + dx / off * 1.1 + dz / off * 0.55), Near(pins[0].z, d.pos.z + dz / off * 1.1 - dx / off * 0.55), V8.Atan2(-dx, -dz));
+                        pins[n] = (pins[n].who, Near(pins[n].x, d.pos.x + dx / off * 1.1 + dz / off * side), Near(pins[n].z, d.pos.z + dz / off * 1.1 - dx / off * side), V8.Atan2(-dx, -dz));
                     }
                     i.interact = w.t > 2 && (w.scuffle == null || (int)(w.t * 9) % 2 == 0);
                     return;

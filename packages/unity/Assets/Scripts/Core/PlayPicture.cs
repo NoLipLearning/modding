@@ -478,7 +478,7 @@ namespace PaidLeave.Core
                 book.Empty();
                 (told, anew) = (0, true);
             }
-            var lines = PlayFacts.Quick(w, wheel.Quick.Lines);
+            var lines = NoLines ? new F.QuickFacts { Lines = Array.Empty<F.QuickLine>(), Also = Array.Empty<F.QuickLine>() } : PlayFacts.Quick(w, wheel.Quick.Lines);
             F.Hud.DrawQuick = (pen, bottom, key, high, faces, left) => F.Quick.DrawQuick(pen, lines, wheel.Quick, bottom, key, high, faces, left);
             F.Hud.DrawWheel = pen => F.Wheel.DrawWheel(pen, Orders(), wheel);
             F.Hud.DrawWheelTip = (pen, key, top) => F.Wheel.DrawWheelTip(pen, Orders(), wheel, key, top);
