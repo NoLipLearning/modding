@@ -156,6 +156,19 @@ namespace PaidLeave.Sim
         internal static IAabb Footprint(Vec3 c, Vec3 h) =>
             new Aabb { minX = c.x - h.x, maxX = c.x + h.x, minZ = c.z - h.z, maxZ = c.z + h.z };
 
+        public static QuikFuel? FuelShop(Level level)
+        {
+            if (level.id != "neighborhood") return null;
+            // SiteLevel can hide this room during another call in town.
+            foreach (var room in SharedLevel.EveryRoom(level))
+                if (room.id == "gs-store" && room.areas.Count == 1)
+                {
+                    var a = room.areas[0];
+                    return new QuikFuel(a.minX, a.maxX, a.minZ, a.maxZ);
+                }
+            return null;
+        }
+
         internal static readonly WeakMap<Level, LevelGeometry> cache = new WeakMap<Level, LevelGeometry>();
 
         /// <summary>
@@ -176,30 +189,34 @@ namespace PaidLeave.Sim
             if (inside != null)
             {
                 foreach (var w in inside.walls.Each()) BuildWall(w, inside, @out);
-                foreach (var f in inside.furniture.Each())
+                void Furnish(string kind, double x, double y, double z, double turns, object color)
                 {
-                    var spec = FURNITURE[f.kind];
-                    var turns = QuarterTurns(f.rotY ?? 0);
+                    var spec = FURNITURE[kind];
                     var part1 = Js.Truthy(turns % 2)
                         ? new List<object> { spec.d, spec.w }
                         : new List<object> { spec.w, spec.d };
                     var w = part1[0];
                     var d = part1[1];
-                    var center = new Vec3 { x = f.pos.x, y = f.pos.y + spec.h / 2, z = f.pos.z };
+                    var center = new Vec3 { x = x, y = y + spec.h / 2, z = z };
                     var half = new Vec3 { x = (double)w / 2, y = spec.h / 2, z = (double)d / 2 };
                     @out.pieces.Add(
                         new Piece {
                             kind = "furniture",
                             center = center,
                             half = half,
-                            furniture = f.kind,
+                            furniture = kind,
                             turns = turns,
-                            color = (object)f.color ?? spec.color,
+                            color = color ?? spec.color,
                         }
                     );
-                    @out.colliders.Add(new Box { center = center, half = half, tag = $"furniture:{f.kind}" });
+                    @out.colliders.Add(new Box { center = center, half = half, tag = $"furniture:{kind}" });
                     @out.solids.Add(Footprint(center, half));
                 }
+                foreach (var f in inside.furniture.Each())
+                    Furnish(f.kind, f.pos.x, f.pos.y, f.pos.z, QuarterTurns(f.rotY ?? 0), f.color);
+                if (FuelShop(level) is QuikFuel shop)
+                    foreach (var f in shop.Extra())
+                        Furnish(f.kind, f.x, 0, f.z, f.turns, null);
             }
             cache.Set(level, @out);
             return @out;

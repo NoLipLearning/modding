@@ -503,6 +503,7 @@ namespace PaidLeave.Town
             }
             // Things people left on the sidewalk: bottles and cans mostly, now and then a wallet, a baggie or a lost phone.
             var things = new List<string> { "bottle", "bottle", "can", "can", "can", "bottle", "baggie", "wallet", "licence", "phone" };
+            var shop = SharedInterior.FuelShop(level);
             var dropped = new List<StreetPropsPart>();
             foreach (var a in strips)
             {
@@ -516,6 +517,8 @@ namespace PaidLeave.Town
                     double z = a.minZ + 0.3 + rand() * Math.Max(0.1, d - 0.6);
                     double ry = rand() * Math.PI * 2;
                     var tip = (k == "bottle" || k == "can") && rand() < 0.5;
+                    // Consume every random draw before filtering, including the tilt.
+                    if (shop?.Contains(x, z, .3) == true) continue;
                     var put = new Matrix4().MakeRotationFromEuler(new Euler(0, ry, tip ? Math.PI / 2 : 0, "YXZ")).SetPosition(x, tip ? 0.034 : 0.012, z);
                     foreach (var part in ItemParts(k))
                         dropped.Push(new StreetPropsPart { mat = part.mat, geo = part.geo.ApplyMatrix4(put) });
@@ -532,23 +535,32 @@ namespace PaidLeave.Town
                 for (var i = 0; i < n; i++)
                     spots.Push(new WorldDetailSpot { x = a.minX + rand() * w, z = a.minZ + rand() * d, kind = rand() < 0.88 ? 0 : 1 });
             }
-            if (spots.Count != 0)
+            int visible = spots.Count;
+            if (shop is QuikFuel floor)
+                foreach (var spot in spots)
+                    if (floor.Contains(spot.x, spot.z, .16)) visible--;
+            if (visible > 0)
             {
-                var inst = new InstancedMesh(new PlaneGeometry(1, 1).RotateX(-Math.PI / 2), ToonUnique(new ToonOpts { roughness = 1, side = Side.Double }), spots.Count);
+                var inst = new InstancedMesh(new PlaneGeometry(1, 1).RotateX(-Math.PI / 2), ToonUnique(new ToonOpts { roughness = 1, side = Side.Double }), visible);
                 var leafCols = new List<double> { 0x4a3418, 0x6b4318, 0x3a2a14, 0x55511c, 0x2d3a18 };
                 var litterCols = new List<double> { 0xb8b4a8, 0x8a2a24, 0x2a4a7a, 0x9a9a92 };
                 var m = new Matrix4();
                 var q = new Quaternion();
                 var col = new Color();
-                spots.ForEach((s, i) =>
+                int index = 0;
+                spots.ForEach((s, _) =>
                     {
                         var lit = s.kind == 1;
                         double size = lit ? 0.1 + rand() * 0.12 : 0.1 + rand() * 0.08;
                         q.SetFromAxisAngle(new Vector3(0, 1, 0), rand() * Math.PI * 2);
+                        // Keep the same three draws for each spot outside the store.
+                        double tint = rand();
+                        if (shop?.Contains(s.x, s.z, .16) == true) return;
+                        int i = index++;
                         m.Compose(new Vector3(s.x, 0.016, s.z), q, new Vector3(size * (lit ? 1.2 : 1), 1, size * (lit ? 0.8 : 0.65)));
                         inst.SetMatrixAt(i, m);
                         List<double> cs = lit ? litterCols : leafCols;
-                        inst.SetColorAt(i, col.SetHex(cs[(int)Math.Floor(rand() * cs.Count)]));
+                        inst.SetColorAt(i, col.SetHex(cs[(int)Math.Floor(tint * cs.Count)]));
                 });
                 inst.receiveShadow = true;
                 @out.Add(inst);

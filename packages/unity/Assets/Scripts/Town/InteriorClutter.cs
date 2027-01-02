@@ -83,6 +83,7 @@ namespace PaidLeave.Town
                 Put(M(hex, 0.3), new CylinderGeometry(0.014 * big, 0.014 * big, 0.07 * big, 8), f, x, y + 0.235 * big, z);
                 Put(M(0xc9a24a, 0.4), new CylinderGeometry(0.016 * big, 0.016 * big, 0.012, 8), f, x, y + 0.275 * big, z);
             }
+            var fuel = SharedInterior.FuelShop(level);
             var trades = SharedLevel.EveryRoom(level).Filter(r => Js.Rx(@" shop$", RegexOptions.IgnoreCase).Test(r.name) && !Js.Rx(@"library", RegexOptions.IgnoreCase).Test(r.name));
             bool ShopAt(double x, double z) => trades.Some(r => r.areas.Some(a => x > a.minX && x < a.maxX && z > a.minZ && z < a.maxZ));
             foreach (var p in pieces)
@@ -94,6 +95,7 @@ namespace PaidLeave.Town
                 var isBar = Near("bar", p.center.x, p.center.z);
                 var isShop = !isBar && Near("store", p.center.x, p.center.z);
                 // A shop on Main Street that nobody calls from has its goods out too; only the library keeps books.
+                bool atFuelShop = fuel?.Contains(p.center.x, p.center.z) == true;
                 var trade = ShopAt(p.center.x, p.center.z);
                 var it_1 = SharedInterior.FURNITURE[kind];
                 var w = it_1.w;
@@ -138,6 +140,21 @@ namespace PaidLeave.Town
                     }
                     break;
                     case "counter":
+                    if (atFuelShop)
+                    {
+                        // The clerk stands on the +Z side. Keep the middle clear
+                        // and turn the little card display toward the customer.
+                        Box(dark, f, .42, .09, .32, .68, h + .045, 0);
+                        Box(steel, f, .07, .1, .06, .68, h + .14, 0);
+                        Box(dark, f, .36, .22, .05, .68, h + .30, 0);
+                        Box(M(0x82c6bf), f, .31, .17, .008, .68, h + .30, .029);
+                        Box(dark, f, .14, .06, .18, .32, h + .03, -.16);
+                        Box(M(0x82c6bf), f, .10, .006, .07, .32, h + .063, -.13);
+                        Box(M(0x8e3027), f, .58, .055, .30, -.78, h + .0275, -.05);
+                        for (int bar = 0; bar < 6; bar++)
+                            Box(M(goodsCols[bar]), f, .078, .05, .24, -1.01 + bar * .092, h + .08, -.05);
+                        break;
+                    }
                     if (isBar)
                     {
                         // Behind the bar: a row of bottles, a beer tap with its handles, glasses, a till.
@@ -183,6 +200,34 @@ namespace PaidLeave.Town
                     }
                     break;
                     case "shelf":
+                    if (atFuelShop)
+                    {
+                        // Group facings by flavour. The price strip sits on the
+                        // front edge of the board, not on the cartons.
+                        for (int row = 0; row < 4; row++)
+                        {
+                            double shelfY = QuikFuel.StockBase(row, h);
+                            Box(paper, f, w - .07, .024, .006, 0, shelfY - .015, d / 2 + .003);
+                            for (int slot = 0; slot < 7; slot++)
+                            {
+                                double at = (slot - 3) * .13;
+                                var pack = M(goodsCols[(row + slot / 3 + (int)(k * 6)) % goodsCols.Count]);
+                                if (row == 1)
+                                {
+                                    Cyl(pack, f, .052, .18, at, shelfY + .09, 0);
+                                    Cyl(steel, f, .052, .008, at, shelfY + .184, 0);
+                                }
+                                else
+                                {
+                                    double height = row == 0 ? .30 : row == 2 ? .25 : .21;
+                                    Box(pack, f, .119, height, .21, at, shelfY + height / 2, 0);
+                                    Box(paper, f, .082, .043, .004, at, shelfY + height * .65, .107);
+                                    Box(paper, f, .082, .043, .004, at, shelfY + height * .65, -.107);
+                                }
+                            }
+                        }
+                        break;
+                    }
                     if (isBar || isShop || trade)
                     {
                         // Bottles behind the bar, boxes and cans of stock in the shop.
@@ -218,6 +263,23 @@ namespace PaidLeave.Town
                     }
                     break;
                     case "fridge":
+                    if (atFuelShop)
+                    {
+                        // These rows fit inside the 23 cm recess of the drinks case.
+                        for (int row = 0; row < 4; row++)
+                        {
+                            double shelfY = QuikFuel.DrinkBase(row);
+                            Box(steel, f, w - .07, .02, .23, 0, shelfY - .01, d / 2 - .115);
+                            for (int slot = 0; slot < 6; slot++)
+                            {
+                                double at = (slot - 2.5) * .105;
+                                double drink = goodsCols[(slot / 3 + row + (int)(k * 6)) % goodsCols.Count];
+                                Bottle(f, at, shelfY, d / 2 - .1, drink);
+                                Cyl(paper, f, .035, .065, at, shelfY + .09, d / 2 - .1);
+                            }
+                        }
+                        break;
+                    }
                     for (var i = 0; i < 4; i++)
                         Box(M(Pick(cushions, Hs(i, k))), f, 0.06, 0.06, 0.006, -0.18 + i * 0.1, 1.3 + Hs(i, 4) * 0.2, d / 2 + 0.004);
                     break;

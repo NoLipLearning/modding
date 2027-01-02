@@ -70,7 +70,7 @@ namespace PaidLeave.Town
         internal static CylinderGeometry Cyl(double rt, double rb2, double h, double seg = 8) => new CylinderGeometry(rt, rb2, h, seg);
         /// Each furniture kind is chunky shaped boxes inside its footprint (local space: X across, Z depth,
         /// back at -Z), merged per material into the shared batch: cushions, drawers, handles, legs.
-        internal static void Furn(Piece p, Batch batch)
+        internal static void Furn(Piece p, Batch batch, bool fuelShop = false)
         {
             var kind = p.furniture;
             var spec = SharedInterior.FURNITURE[kind];
@@ -248,14 +248,27 @@ namespace PaidLeave.Town
                 {
                     Box(wood, 0.03, h, d, -w / 2 + 0.015, h / 2, 0);
                     Box(wood, 0.03, h, d, w / 2 - 0.015, h / 2, 0);
-                    Box(dark, w, h, 0.03, 0, h / 2, -d / 2 + 0.015);
+                    // The island shelves are stocked from both sides.
+                    if (!fuelShop) Box(dark, w, h, 0.03, 0, h / 2, -d / 2 + 0.015);
                     for (var k = 0; k < 5; k++)
-                        Box(m, w, 0.03, d, 0, 0.04 + (k * (h - 0.1)) / 4, 0);
+                        Box(m, w, 0.03, d, 0, QuikFuel.Board(k, h), 0);
                     Box(m, w + 0.04, 0.04, d + 0.04, 0, h - 0.02, 0);
                     break;
                 }
                 case "fridge":
                 {
+                    if (fuelShop)
+                    {
+                        // A dark cabinet recessed into the fridge footprint. Its
+                        // stock stands on the bright shelves in InteriorClutter.
+                        Box(black, w, h, d - .23, 0, h / 2, -.115);
+                        foreach (int side in new[] { -1, 1 })
+                            Box(steel, .035, h, .23, side * (w / 2 - .0175), h / 2, d / 2 - .115);
+                        Box(black, w - .07, .13, .23, 0, .065, d / 2 - .115);
+                        Box(Toon(0x197485), w - .07, .18, .23, 0, h - .09, d / 2 - .115);
+                        Box(light, w - .14, .04, .01, 0, h - .09, d / 2 + .005);
+                        break;
+                    }
                     Box(m, w, h - 0.06, d, 0, 0.03 + (h - 0.06) / 2, 0);
                     Box(dark, w - 0.06, 0.03, 0.02, 0, h * 0.64, d / 2 + 0.005);
                     foreach (var y in new List<double> { h * 0.78, h * 0.5 })
@@ -299,6 +312,7 @@ namespace PaidLeave.Town
             var geo = SharedInterior.LevelGeometry(level);
             var plaster = ToonUnique(new ToonOpts { map = tex["plaster"], color = 0xd9d2c4, roughness = 0.95 });
             var byColor = new JsMap<string, MeshToonMaterial>();
+            var shop = SharedInterior.FuelShop(level);
             var furnishings = new Batch();
             // Walls are merged by colour (a town of walk-in buildings is hundreds of wall blocks), with the
             // plaster texture laid in metres so it repeats the same on a short wall as on a long one.
@@ -306,7 +320,7 @@ namespace PaidLeave.Town
             foreach (var p in geo.pieces)
             {
                 if (p.kind == "furniture")
-                    Furn(p, Loose.piece?.Invoke(p, root) ?? furnishings);
+                    Furn(p, Loose.piece?.Invoke(p, root) ?? furnishings, shop?.Contains(p.center.x, p.center.z) == true);
             }
             var blocks = geo.pieces.Filter(p => p.kind != "furniture");
             var shapes = WallShapes(blocks);
