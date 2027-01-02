@@ -19,11 +19,18 @@ namespace PaidLeave.Core
         readonly Dictionary<int, (int si, int part)> stuck = new Dictionary<int, (int si, int part)>();
         readonly Func<int, PlayWireEnds> ends;
         World w;
+        readonly Action<PaidLeave.Views.WirePath> clip;
+        readonly Action<PaidLeave.Sim.Box> visit;
+        PaidLeave.Sim.Aabb area = new PaidLeave.Sim.Aabb();
+        PaidLeave.Views.WirePath strand;
+        List<PaidLeave.Sim.Box> solids, shut;
 
         public PlayTasers(IPlayViews views, IPlayChest chest, IPlayWires wires)
         {
             (this.views, this.chest, Wires) = (views, chest, wires);
             ends = Ends;
+            clip = Clip;
+            visit = Visit;
         }
 
         static Vector3 V(Vec3 p) => new Vector3(p.x, p.y, p.z);
@@ -78,7 +85,45 @@ namespace PaidLeave.Core
         public void After(World w, double dt)
         {
             this.w = w;
-            Wires?.Update(dt, ends, w.t);
+            var renderer = (Wires as WiresLink)?.Renderer;
+            if (renderer == null)
+            {
+                Wires?.Update(dt, ends, w.t);
+                return;
+            }
+            // Replays share this renderer. Only a live update owns this world's geometry.
+            renderer.Clip = clip;
+            try { Wires.Update(dt, ends, w.t); }
+            finally
+            {
+                renderer.Clip = null;
+                strand = null;
+                solids = shut = null;
+            }
+        }
+
+        void Clip(PaidLeave.Views.WirePath path)
+        {
+            // Ask once per picture, only when there are wires on screen.
+            if (solids == null)
+            {
+                solids = StopCar.GeometryNow(w).colliders;
+                shut = LimpCars.ShutDoors(w);
+            }
+            strand = path;
+            area.minX = path.minX;
+            area.maxX = path.maxX;
+            area.minZ = path.minZ;
+            area.maxZ = path.maxZ;
+            ColliderGrid.EachBoxOver(solids, area, visit);
+            foreach (var door in shut) Visit(door);
+        }
+
+        void Visit(PaidLeave.Sim.Box box)
+        {
+            var c = box.center;
+            var h = box.half;
+            strand.Box(c.x, c.y, c.z, h.x, h.y, h.z);
         }
         PlayWireEnds Ends(int oi)
         {

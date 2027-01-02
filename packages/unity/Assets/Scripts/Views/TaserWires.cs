@@ -26,7 +26,9 @@ namespace PaidLeave.Views
     /// are left on the ground afterwards.
     public sealed class TaserWires : ITaserWires
     {
-        const int N = 14;
+        const int N = WirePath.Count;
+        readonly WirePath path = new WirePath();
+        internal Action<WirePath> Clip;
         const double FLY_TIME = 0.07;
         const double LIE_FOR = 30;
         const int MAX_LYING = 4;
@@ -111,6 +113,7 @@ namespace PaidLeave.Views
             var flying = wr.fly < 1;
             // Taut while it flies and while the current runs; otherwise it hangs, more the closer you stand.
             var slack = flying || wr.live ? 0.02 : 0.1 + Math.Max(0, WIRE_LENGTH - dist) * 0.03;
+            bool blocked = false;
             var onGround = !wr.held && !wr.attached && !flying;
             for (var k = 0; k < 2; k++)
             {
@@ -140,13 +143,18 @@ namespace PaidLeave.Views
                         }
                         if (i > 0 && i < N - 1) tmp.y = Math.Max(ground, tmp.y);
                     }
-                    pos.SetXYZ(i, tmp.x, tmp.y, tmp.z);
+                    path.Set(i, tmp.x, tmp.y, tmp.z);
                 }
+                Clip?.Invoke(path);
+                blocked |= path.blocked;
+                for (int i = 0; i < N; i++)
+                    pos.SetXYZ(i, path.points[3 * i], path.points[3 * i + 1], path.points[3 * i + 2]);
                 pos.needsUpdate = true;
             }
             // A small blue spark jumps between the two probes while the current runs.
             var on = wr.live && wr.attached && Math.Floor(clock * 38) % 2 == 0;
-            wr.spark.visible = on;
+            // Keep consuming the usual spark jitter even when hidden.
+            wr.spark.visible = on && !blocked;
             if (on)
             {
                 var pos = wr.spark.geometry.attributes.position;
