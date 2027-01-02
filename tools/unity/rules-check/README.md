@@ -57,6 +57,7 @@
 - `Sim/Combo.cs`, `Sim/HandsUp.cs` (new, C# only, off with `--old-cuffs`; this check leaves them off): punches come as jab, straight right and haymaker (asked in `Fists.cs`, fields in `Plumbing/Sim.Types.cs`); people choose whether and how to put their hands up (asked in `Driver/Ai.cs`, `Commands.cs`, `Civilians/Ai.cs`, `Menu.cs`, `StreetStop.cs`, `Crowd.cs`, `Recorder.cs`, `OthersActing.cs`).
 - `Sim/Scuffle.cs`, `Sim/Interactions.cs`: a takedown is a struggle that can be lost (off with `--old-cuffs`).
 - `Shared/Stage.cs`, `Shared/ContentSchemas.cs`, `Sim/Stage.cs`: the arms `oneUp` and `bothUp` in a scene (the same in TypeScript).
+- `Sim/Driver/Ai.cs`: one of several who runs keeps going once he is out of the door, and only got away a street off. `Sim/CarHit.cs`: the fall says it was a car (`by`), so that other falls leave no blood.
 
 Add a line here with every other change.
 
