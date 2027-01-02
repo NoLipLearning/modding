@@ -251,6 +251,7 @@ namespace PaidLeave.Core
     public sealed class WiresLink : IPlayWires
     {
         readonly R.ITaserWires wires;
+        internal TaserWires Renderer => wires as TaserWires;
         readonly Func<int, R.WireEnds> ends;
         Func<int, PlayWireEnds> asked;
         public WiresLink(R.ITaserWires wires)

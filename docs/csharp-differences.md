@@ -3,6 +3,10 @@
 The old TypeScript is the reference: C# copies what it does, faults included. What is different anyway is listed here, one part
 of the game at a time, with the reason.
 
+## Taser wires in live C# calls (January 2)
+
+Each strand stops 3 mm before the first solid box along its drawn curve, including shut doors supplied by the existing door check. Either obstruction hides the probe spark. Moving back into the clear restores the lead if it is still attached. This only affects the picture. The rules still decide hits, shock duration and release. The old renderer and recorded playback retain their original behavior. Needs Unity check.
+
 ## Sound (A3 and A4, `packages/unity/Assets/Scripts/Audio`)
 
 | Different                                                                                                                             | Why                                                                                                      | Can you hear it? |

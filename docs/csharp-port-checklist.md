@@ -955,7 +955,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `swarmView.ts` | A14 | partly done | Job 1 · Drones.cs |
 | `swell.ts` | A6 | not started |  |
 | `taserModel.ts` | A6 | not started |  |
-| `taserWires.ts` | A6 | partly done | Tasers.cs |
+| `taserWires.ts` | A6 | partly done | Tasers.cs and Views/TaserWires.cs. Live C# wall clipping needs Unity check. See [differences](csharp-differences.md). |
 | `terrain.ts` | A7 | partly done | Town/Terrain.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `thirdTimeKit.ts` | A7 | partly done | Town/ThirdTimeKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `ticketPlace.ts` | A7 | partly done | Town/TicketPlace.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
