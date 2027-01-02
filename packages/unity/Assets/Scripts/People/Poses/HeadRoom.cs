@@ -49,35 +49,118 @@ namespace PaidLeave.People
             return deep;
         }
 
-        /// A hand on the patient's chest has no fingers in his face: the arm is turned out of it at the shoulder.
-        static void HandsOut(Bones b)
+        /// How far out of a face each arm is turned, in the chest's space.
+        sealed class Turned { public readonly Quaternion q = new Quaternion(); }
+
+        /// How deep the hand is in the face measured last (head, nose and mouth); `_from` is the spot on the hand.
+        static double InFace(Arm arm)
         {
-            foreach (var arm in b.arms)
-                for (var i = 0; i < 4; i++)
-                {
-                    arm.hand.UpdateWorldMatrix(true, false);
-                    var deep = 0.0;
-                    for (var j = 0; j < 3; j++)
-                    {
-                        arm.hand.LocalToWorld(_p.Set(0, -0.07 * j, 0));
-                        var d = FINGERS - _p.DistanceTo(_his);
-                        if (d <= deep) continue;
-                        deep = d;
-                        _from.Copy(_p);
-                    }
-                    if (deep <= 0.002) break;
-                    arm.sh.LocalToWorld(_p.Set(0, 0, 0));
-                    // From the shoulder to the finger now, and to where it has to go; both in the chest's space.
-                    _was2.Copy(b.spine.GetWorldQuaternion(_turn)).Invert();
-                    _to.SubVectors(_from, _his).Normalize().MultiplyScalar(deep * 1.1).Add(_from).Sub(_p).ApplyQuaternion(_was2).Normalize();
-                    _from.Sub(_p).ApplyQuaternion(_was2).Normalize();
-                    arm.sh.quaternion.Premultiply(_turn.SetFromUnitVectors(_from, _to));
-                }
+            arm.hand.UpdateWorldMatrix(true, false);
+            var deep = 0.0;
+            for (var j = 0; j < 4; j++)
+            {
+                arm.hand.LocalToWorld(_p.Set(0, -0.065 * j, 0));
+                var d = Math.Max(FINGERS - _p.DistanceTo(_his), Math.Max(ON_NOSE - _p.DistanceTo(_tip), ON_NOSE - _p.DistanceTo(_mask)));
+                if (d <= deep) continue;
+                deep = d;
+                _from.Copy(_p);
+            }
+            return deep;
         }
-        const double FINGERS = 0.25;
+
+        /// The same for the medic's own nose, so that the hand does not come up there instead.
+        static double InOwn(Bones b, Arm arm)
+        {
+            b.neck.LocalToWorld(_own.Set(0, Rig.HeadY, NOSE - 0.04));
+            var deep = 0.0;
+            for (var j = 0; j < 4; j++) deep = Math.Max(deep, ON_NOSE - arm.hand.LocalToWorld(_spot.Set(0, -0.065 * j, 0)).DistanceTo(_own));
+            return deep;
+        }
+
+        /// No fingers in the patient's face, nor in the other medic's: the arm is turned out of it at the shoulder, down
+        /// (the shortest way went over the nose and the eyes), and no faster than an arm moves.
+        static void HandsOut(Bones b, Kept k, IReadOnlyList<IPerson> patients, IReadOnlyList<IPerson> crew, double dt, bool cut)
+        {
+            for (var s = 0; s < 2; s++)
+            {
+                var (arm, had) = (b.arms[s], k.arms[s].q);
+                if (cut) had.Identity();
+                _raw.Copy(arm.sh.quaternion);
+                // Back to where the pose has it, a little; then out again as far as it takes.
+                var left = had.AngleTo(_none);
+                _want.Copy(had).Slerp(_none, left > 1e-4 ? Math.Min(1, ARM_BACK * dt / left) : 1);
+                arm.sh.quaternion.Copy(_want).Multiply(_raw);
+                for (var n = 0; n < 2; n++)
+                {
+                    var all = n == 0 ? patients : crew;
+                    for (var i = 0; i < all.Count; i++)
+                    {
+                        if (all[i] == null || all[i].Bones == b || !See(b, all[i].Bones)) continue;
+                        if (InFace(arm) <= 0.002) continue;
+                        arm.sh.LocalToWorld(_from.Set(0, 0, 0));
+                        _joint.Copy(_from);
+                        _was2.Copy(b.spine.GetWorldQuaternion(_turn)).Invert();
+                        _start.Copy(_want);
+                        double At(double u)
+                        {
+                            _want.Copy(_turn.Identity().Slerp(_all, u)).Multiply(_start);
+                            arm.sh.quaternion.Copy(_want).Multiply(_raw);
+                            return Math.Max(InFace(arm), InOwn(b, arm));
+                        }
+                        var clear = false;
+                        arm.hand.LocalToWorld(_hand.Set(0, -0.13, 0)).Sub(_joint).ApplyQuaternion(_was2).Normalize();
+                        // First towards the patient's lap, where the lower strap is, or else down at his own side, or out beside him.
+                        for (var way = 0; way < 3 && !clear; way++)
+                        {
+                            _to.LerpVectors(_neck, _hips, 1.3);
+                            if (way == 1) b.hips.LocalToWorld(_to.Set(s == 0 ? 0.3 : -0.3, -0.1, 0.1));
+                            if (way == 2) b.hips.LocalToWorld(_to.Set(s == 0 ? 0.7 : -0.7, 0.1, 0.3));
+                            _to.Sub(_joint).ApplyQuaternion(_was2).Normalize();
+                            _all.SetFromUnitVectors(_hand, _to);
+                            double best = 9, far = 1;
+                            for (var go = 1; go <= 8; go++)
+                            {
+                                var deep = At(go / 8.0);
+                                if (deep < best) (best, far) = (deep, go / 8.0);
+                                if (deep <= 0.002) break;
+                            }
+                            var near = far - 1 / 8.0;
+                            for (var go = 0; go < 4 && best <= 0.002; go++)
+                            {
+                                var mid = (near + far) / 2;
+                                if (At(mid) <= 0.002) far = mid;
+                                else near = mid;
+                            }
+                            if (best <= 0.03) { At(far); clear = true; }
+                        }
+                        if (clear) continue;
+                        // All go through the face itself: then the shortest way out of it.
+                        At(0);
+                        for (var go = 0; go < 6; go++)
+                        {
+                            var deep = InFace(arm);
+                            if (deep <= 0.002) break;
+                            arm.sh.LocalToWorld(_p.Set(0, 0, 0));
+                            _way.SubVectors(_hips, _neck).Normalize();
+                            _to.SubVectors(_from, _his).Normalize().Add(_way).Normalize().MultiplyScalar(deep * 1.3).Add(_from).Sub(_p).ApplyQuaternion(_was2).Normalize();
+                            _from.Sub(_p).ApplyQuaternion(_was2).Normalize();
+                            _want.Premultiply(_turn.SetFromUnitVectors(_from, _to));
+                            arm.sh.quaternion.Copy(_want).Multiply(_raw);
+                        }
+                    }
+                }
+                var step = had.AngleTo(_want);
+                if (!cut && step > ARM_RATE * dt) _want.Copy(_turn.Copy(had).Slerp(_want, ARM_RATE * dt / step));
+                had.Copy(_want);
+                arm.sh.quaternion.Copy(_want).Multiply(_raw);
+            }
+        }
+        const double FINGERS = 0.25, ON_NOSE = 0.16, ARM_RATE = 18, ARM_BACK = 2;
+        static readonly Quaternion _raw = new Quaternion(), _want = new Quaternion(), _none = new Quaternion(), _all = new Quaternion(), _start = new Quaternion();
+        static readonly Vector3 _way = new Vector3(), _tip = new Vector3(), _hand = new Vector3(), _joint = new Vector3(), _own = new Vector3(), _spot = new Vector3();
 
         /// How far a medic has straightened up and is drawn off his place, so that he never jerks.
-        sealed class Kept { public double lean, x, z, t = -9; }
+        sealed class Kept { public double lean, x, z, t = -9; public readonly Turned[] arms = { new Turned(), new Turned() }; }
         readonly Dictionary<Bones, Kept> all = new Dictionary<Bones, Kept>();
 
         /// How fast he gives way (rad/s, m/s), and how fast he comes back after it.
@@ -100,11 +183,12 @@ namespace PaidLeave.People
             Head(him, _his);
             him.neck.LocalToWorld(_neck.Set(0, 0, 0));
             him.neck.LocalToWorld(_mask.Set(0, Rig.HeadY - 0.05, MASK));
+            him.neck.LocalToWorld(_tip.Set(0, Rig.HeadY, NOSE - 0.04));
             return true;
         }
 
         /// Once per picture, when everybody is where the rest wants them. `patients` may have empty places in it.
-        public void Keep(Bones b, IReadOnlyList<IPerson> patients, double t)
+        public void Keep(Bones b, IReadOnlyList<IPerson> patients, IReadOnlyList<IPerson> crew, double t)
         {
             if (!all.TryGetValue(b, out var k)) all[b] = k = new Kept();
             if (!b.root.visible) { k.t = -9; return; }
@@ -163,8 +247,7 @@ namespace PaidLeave.People
             }
             (k.lean, k.x, k.z) = (lean, x, z);
             Put(b, lean, x, z);
-            foreach (var man in patients)
-                if (man != null && man.Bones != b && See(b, man.Bones)) HandsOut(b);
+            HandsOut(b, k, patients, crew, cut ? 0 : dt, cut);
             b.root.UpdateWorldMatrix(true, true);
         }
     }
