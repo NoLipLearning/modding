@@ -48,7 +48,10 @@ namespace PaidLeave.People
         const double Lead = 0.15;
         /// Swinging about after a knock: springy, on top of whatever the face is doing.
         const double SnapW = 15, SnapBounce = 0.26;
-        const double Step = 1.0 / 240;
+        const double Fine = 1.0 / 240;
+        /// One step of its clock (s). Three times as long for a face in a crowd some way off (`Coarse`): what it does in between is too small to see there.
+        double Step = Fine;
+        public bool Coarse { set => Step = value ? 3 * Fine : Fine; }
         static readonly int[] tinted = { FaceKey.bl, FaceKey.br, FaceKey.tl, FaceKey.tr, FaceKey.nose, FaceKey.sweat, FaceKey.tremble };
 
         /// A short push on top of the expression: a brow flash, a nod.
@@ -269,8 +272,8 @@ namespace PaidLeave.People
             t += Step;
             var at = input.at;
             var speaking = input.lips != null && at > 0 && at < input.lips.n / 100.0;
-            talk += ((speaking || input.rough != 0 ? 1 : 0) - talk) * 0.02;
-            swell += (talk * (0.55 * Min(1, lip.loud) - 0.16) - swell) * 0.025;
+            talk += ((speaking || input.rough != 0 ? 1 : 0) - talk) * 0.02 * (Step / Fine);
+            swell += (talk * (0.55 * Min(1, lip.loud) - 0.16) - swell) * 0.025 * (Step / Fine);
             if (input.mood != mood || input.under != under || (t > drift && mood != "out"))
             {
                 var fresh = input.mood != mood;
@@ -354,8 +357,8 @@ namespace PaidLeave.People
                 hits.Add(new Hit { from = t + 0.1, len = 2.8, hurt = true, c = FacePart.Of(cross: 0.8, el: -0.35, er: -0.2, open: 0.3, tongue: 0.9, clench: -1, side: 0.5, roll: 0.12) });
                 hits.Add(new Hit { from = t + 1.7, len = 0.16, hurt = true, c = FacePart.Of(yaw: 0.16, er: -0.8, slant: 1.2, st: 0.04) });
             }
-            shock += ((input.shock ? 1 : 0) - shock) * (input.shock ? 0.06 : 0.018);
-            zap += ((input.shock ? 1 : 0) - zap) * (input.shock ? 0.08 : 0.02);
+            shock += ((input.shock ? 1 : 0) - shock) * (input.shock ? 0.06 : 0.018) * (Step / Fine);
+            zap += ((input.shock ? 1 : 0) - zap) * (input.shock ? 0.08 : 0.02) * (Step / Fine);
             Settle(ref snap.pitch, ref snapV.pitch);
             Settle(ref snap.roll, ref snapV.roll);
             Settle(ref snap.yaw, ref snapV.yaw);
@@ -409,7 +412,7 @@ namespace PaidLeave.People
             for (var i = 0; i < hits.Count; i++) if (t < hits[i].from + hits[i].len) hits[left++] = hits[i];
             if (left < hits.Count) hits.RemoveRange(left, hits.Count - left);
         }
-        static void Settle(ref double at, ref double speed)
+        void Settle(ref double at, ref double speed)
         {
             speed += (-SnapW * SnapW * at - 2 * SnapBounce * SnapW * speed) * Step;
             at += speed * Step;

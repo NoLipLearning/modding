@@ -200,7 +200,7 @@ namespace PaidLeave.Items
                     double half = Fx(0.17);
                     var panel = Shared($"apron{half}|{v.belly}", () =>
                     {
-                        var g = new BoxGeometry(half * 2, Apron.FLAP.@long, 0.012, 34, 42);
+                        var g = new BoxGeometry(half * 2, Apron.FLAP.@long, 0.012, Apron.ACROSS - 1, Apron.DOWN - 1);
                         var p = g.GetAttribute("position");
                         for (var i = 0; i < p.count; i++)
                         {

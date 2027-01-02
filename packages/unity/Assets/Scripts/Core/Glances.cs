@@ -81,9 +81,11 @@ namespace PaidLeave.Core
         public Glances(Action<int, TypesFrame> pose, Func<int, TypesFrame, IReadOnlyList<double>> lies) => (this.pose, this.lies) = (pose, lies);
 
         int strolled;
+        double eyeX, eyeZ;
         public void Begin(TypesFrame f, PerspectiveCamera camera, IReadOnlyList<CivilianDef> defs)
         {
             now = f;
+            (eyeX, eyeZ) = (camera.position.x, camera.position.z);
             Posed = strolled = 0;
             making = Making;
             lens = Math.Tan(camera.fov * Math.PI / 360) / Math.Tan(35 * Math.PI / 180);
@@ -190,6 +192,41 @@ namespace PaidLeave.Core
             if (plain) strolled++;
             (h.Bones.root.alive, h.Bones.root.held, h.Bones.root.away) = (true, false, false);
             return false;
+        }
+        /// The fire crew and the medics, in the same way: a whole crew in long coats cost as much as a crowd. `plain`: they stand or walk, and do not lie, fall
+        /// or ride. `doing`: what they are at; something new is never waited for. True: they keep the pose they have and are only put where the rules have them.
+        /// `again` poses them after all, if the picture turns out to show them.
+        public bool Rests(IPerson h, bool plain, string doing, double x, double y, double z, double yaw, TypesFrame f, Action again)
+        {
+            if (!On) return false;
+            if (!passers.TryGetValue(h, out var s)) passers.Add(h, s = new One());
+            double dx = x - eyeX, dz = z - eyeZ;
+            s.far = dx * dx + dz * dz;
+            Roughen(h, s);
+            var risen = !s.Rises(f.t, !plain);
+            var same = plain && risen && s.who == h && s.pose == doing && f.t >= s.t;
+            (s.who, s.pose) = (h, doing);
+            if (same)
+            {
+                s.unseen = Unseen.Is(h.Bones.root, h.Bones.neck);
+                var due = Math.Max(f.t - s.t, wall - s.wall) / (s.Away ? AWAY : s.unseen ? UNSEEN : s.far > FAR * FAR ? LATER : s.far > NEAR * NEAR ? NEXT : s.far > BESIDE * BESIDE ? SOON : 1e-9);
+                if (due < 1 || due < 2 && strolled >= Most)
+                {
+                    h.Bones.root.position.Set(x, y, z);
+                    h.Bones.root.rotation.Set(0, yaw, 0);
+                    Hold(h, s);
+                    if (s.unseen) Unseen.LeaveOut(h.Bones.root, h.Bones.neck, () => { Fresh(h, s, f); again(); });
+                    return true;
+                }
+            }
+            Fresh(h, s, f);
+            if (same) strolled++;
+            return false;
+        }
+        void Fresh(IPerson h, One s, TypesFrame f)
+        {
+            (s.gap, s.t, s.wall) = (f.t - s.t, f.t, wall);
+            (h.Bones.root.alive, h.Bones.root.held, h.Bones.root.away) = (true, false, false);
         }
         /// How long since this one was posed (s), for how far their legs have gone.
         public double Gap(IPerson h, double gap) => On && passers.TryGetValue(h, out var s) && s.gap > gap && s.gap < 0.3 ? s.gap : gap;

@@ -276,6 +276,7 @@ namespace PaidLeave.Core
             fleet = new FleetView(scene, n => lent.air?.Puffs(n));
             litter = new LitterView(scene);
             fireDept = new FireDepartment(scene, people, faces, lent.air, Falls);
+            fireDept.Glances = glances;
             fireDept.SetLevel(first);
             dogCarry = new DogCarry(scene);
             racer = new FpvDrone(scene, Suspect);
@@ -1201,6 +1202,7 @@ namespace PaidLeave.Core
             litter.Apply(lies);
         }
 
+        readonly bool[] rests = new bool[MEDIC_LOOKS.Length];
         void PlaceMedics(TypesFrame f)
         {
             var crew = f.ems?.medics;
@@ -1228,22 +1230,29 @@ namespace PaidLeave.Core
                 var who = Others.MedicWho(i);
                 var face = m.down == true ? LyingFace(who) : SoreFace(who);
                 var slot = up == 0 ? "medic" : null;
-                CrewPosing.Medic(h, m, f, i, face, new FramePosing.Extra { voice = faces.Mouth(slot) & 3, look = eyes, elsewhere = Limp(who, f, m.body) });
-                faces.Show(h, who, f, 301 + i, m.pos.x, m.pos.z, m.yaw, eyes, face, slot);
+                var number = i;
+                void Pose()
+                {
+                    CrewPosing.Medic(h, m, f, number, face, new FramePosing.Extra { voice = faces.Mouth(slot) & 3, look = eyes, elsewhere = Limp(who, f, m.body) });
+                    faces.Show(h, who, f, 301 + number, m.pos.x, m.pos.z, m.yaw, eyes, face, slot);
+                }
+                rests[i] = glances.Rests(h, m.body == null && m.down != true, face ?? m.item, m.pos.x, Hills.Y(m.pos.x, m.pos.z) + (m.up ?? 0), m.pos.z, m.yaw, f, Pose);
+                if (!rests[i]) Pose();
             }
         }
 
         /// A medic's head keeps out of whoever he is bent over, once both are where they are drawn.
         void MedicsClear(TypesFrame f)
         {
-            if (f.ems?.medics == null || f.ems.medics.Count == 0) return;
+            if (f.ems?.medics == null || f.ems.medics.Count == 0 || medics.Count > 0 && Array.TrueForAll(rests, r => r)) return;
             patients.Clear();
             patients.Add(driver);
             patients.AddRange(others);
             patients.AddRange(bystanders);
             patients.AddRange(walkers);
             patients.AddRange(mates);
-            foreach (var h in medics) headRoom.Keep(h.Bones, patients, medics, f.t);
+            // (Whoever kept their pose has their head out of the way already.)
+            for (var i = 0; i < medics.Count; i++) if (!rests[i]) headRoom.Keep(medics[i].Bones, patients, medics, f.t);
         }
 
         RaccoonPack.Perch Perch(int oi)

@@ -243,6 +243,56 @@ static partial class Program
         return 0;
     }
 
+    static PaidLeave.Three.Mesh Worn(string outfit)
+    {
+        PaidLeave.Three.Mesh found = null;
+        new PaidLeave.People.Person(new PaidLeave.Sculpting.Look { outfitName = outfit }, new PaidLeave.Three.Scene()).Bones.root.Traverse(o => { if (o is PaidLeave.Three.Mesh m && m.geometry?.GetAttribute("rest") != null) found = m; });
+        return found;
+    }
+    /// A long coat over walking and sitting legs: its light and shade is worked out in a shorter way than for any other shape (`Skirt.Even`), and must look the same.
+    static void Coat(Action<bool, string> check)
+    {
+        foreach (var (name, fall) in new[] { ("coat", PaidLeave.Items.Skirt.COAT), ("robe", PaidLeave.Items.Skirt.ROBE), ("gown", PaidLeave.Items.Skirt.GOWN), ("apron", null) })
+        {
+            var mesh = fall == null ? Worn("apron") : new PaidLeave.Three.Mesh(PaidLeave.Items.Apron.OwnFlap(PaidLeave.Items.Skirt.SkirtShape(fall, new PaidLeave.Items.Skirt.Cut { belly = 1, wide = 1 }, (1, 1))), new PaidLeave.Three.MeshBasicMaterial());
+            var legs = new PaidLeave.People.Leg[2];
+            for (var k = 0; k < 2; k++)
+            {
+                legs[k] = new PaidLeave.People.Leg { hip = new PaidLeave.Three.Object3D(), knee = new PaidLeave.Three.Object3D() };
+                legs[k].hip.position.Set(k == 0 ? 0.1 : -0.1, -0.02, 0);
+                legs[k].knee.position.Set(0, -PaidLeave.People.Rig.Thigh, 0);
+            }
+            double least = 1;
+            var took = new Stopwatch();
+            const int Times = 1200; // (The second half is timed.)
+            for (var n = 0; n < Times; n++)
+            {
+                var sit = n % 3 == 2;
+                for (var k = 0; k < 2; k++)
+                {
+                    legs[k].hip.rotation.Set(sit ? -1.5 + 0.0003 * n : (k == 0 ? 1 : -1) * Math.Sin(n * 0.3) * 0.5, 0, 0);
+                    legs[k].knee.rotation.Set(sit ? 1.5 : 0.3 + 0.3 * Math.Sin(n * 0.3 + k), 0, 0);
+                }
+                if (n >= Times / 2) took.Start();
+                if (fall == null) PaidLeave.Items.Apron.DrapeFlap(mesh, legs);
+                else PaidLeave.Items.Skirt.DrapeSkirt(mesh, legs);
+                took.Stop();
+                if (n % 50 > 2) continue;
+                var got = mesh.geometry.GetAttribute("normal").array;
+                var plain = mesh.geometry.Clone();
+                plain.ComputeVertexNormals();
+                var want = plain.GetAttribute("normal").array;
+                const int seam = PaidLeave.Items.Skirt.ROUND;
+                // (Of an apron only the front: the edges, a centimetre wide, keep what they had, and the back is the front seen from behind.)
+                var face = 3 * PaidLeave.Items.Apron.ACROSS * PaidLeave.Items.Apron.DOWN;
+                for (var i = fall == null ? got.Length - 2 * face : 0; i + 2 < (fall == null ? got.Length - face : got.Length); i += 3)
+                    // (Up the back two corners share a spot, and the plain sum only knows half the triangles of each.)
+                    if (fall == null || i / 3 % (seam + 1) is > 0 and < seam) least = Math.Min(least, got[i] * (double)want[i] + got[i + 1] * (double)want[i + 1] + got[i + 2] * (double)want[i + 2]);
+            }
+            check(least > 0.9999, $"{name}: lit as any other shape ({Math.Acos(Math.Min(1, least)) * 180 / Math.PI:0.00} degrees off at most); laying it once takes {took.Elapsed.TotalMilliseconds * 2000 / Times:0} us for {mesh.geometry.GetAttribute("position").count} corners");
+        }
+    }
+
     static int Crowds(PaidLeave.Replay.CallBook book, string only, string part = "0/1")
     {
         if (only == "calls") return CrowdCalls(book, part);
@@ -253,6 +303,8 @@ static partial class Program
         var bad = 0;
         void Check(bool ok, string what) { if (!ok) bad++; Console.WriteLine($"{(ok ? "ok  " : "BAD ")} {what}"); }
 
+        if (only is "check" or "coat") Coat(Check);
+        if (only == "coat") return bad > 0 ? 1 : 0;
         if (only == "film")
         {
             // The recording for the incident video: everybody of the crowd is in it, and what it weighs.
