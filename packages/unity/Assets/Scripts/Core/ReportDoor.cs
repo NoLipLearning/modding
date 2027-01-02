@@ -17,11 +17,17 @@ namespace PaidLeave.Core
         readonly Reports films;
         readonly Func<Json, string> footage;
         readonly Queue<string> log = new Queue<string>();
+        readonly Outbox waiting;
+        readonly HashSet<string> under = new HashSet<string>();
 
         /// `films`: where films and crashes go, if this build has such a place. `footage`: a `recording` as the menus have it, whole and as
         /// JSON (`Videos.Footage`); null when it is gone.
-        public ReportDoor(Desk desk, Reports films, string build, string system, Func<Json, string> footage) =>
-            (this.desk, this.films, Build, System, this.footage) = (desk, films, build, system, footage);
+        /// `waiting`: where a bug report stays until the server has it.
+        public ReportDoor(Desk desk, Reports films, string build, string system, Func<Json, string> footage, Outbox waiting) =>
+            (this.desk, this.films, Build, System, this.footage, this.waiting) = (desk, films, build, system, footage, waiting);
+
+        /// How the computer is doing, for a bug report: its battery, what a picture costs, whether it has just woken up.
+        public Func<Json> Computer;
 
         public string Build { get; }
         public string System { get; }
@@ -53,18 +59,67 @@ namespace PaidLeave.Core
         public void Send(string kind, string text, Json context, Action<Json> then)
         {
             int id;
-            try { id = desk.Tell(Address("/report"), kind, text, "", context == null || context == Json.Null ? "" : context.ToString()); }
+            string kept = null;
+            try
+            {
+                var bug = kind == "bug";
+                if (bug && context != null && context != Json.Null) Add(context);
+                var body = desk.Body(kind, text, "", context == null || context == Json.Null ? "" : context.ToString());
+                // On the disk before it goes out, so nothing that happens now can lose it.
+                if (bug) under.Add(kept = waiting.Put(body));
+                id = desk.Post(Address("/report"), body);
+            }
             catch (Exception)
             {
-                Clock.Soon(() => then(Json.Object(("ok", false), ("reason", "offline"))));
+                if (kept != null) under.Remove(kept);
+                Clock.Soon(() => then(Json.Object(("ok", false), ("reason", "offline"), ("kept", kept != null))));
                 return;
             }
             Ask(() =>
             {
-                if (!(desk.Told(id) is { } said)) return false;
-                then(Json.Parse(said));
+                if (!(desk.Told(id, out var later) is { } said)) return false;
+                var answer = Json.Parse(said);
+                if (kept != null) answer["kept"] = Back(kept, later);
+                then(answer);
                 return true;
             });
+        }
+        void Add(Json context)
+        {
+            // What is told beside a report must not stop it.
+            try { if (Computer?.Invoke() is { } more) foreach (var n in more.Names) context[n] = more[n]; }
+            catch (Exception e) { Log("about the computer: " + e.Message); }
+        }
+        /// An answer came for the report kept as `id`. True: it stays, and goes out again later.
+        bool Back(string id, bool later)
+        {
+            under.Remove(id);
+            if (!later) waiting.Done(id);
+            return later;
+        }
+
+        /// From here on what could not be sent goes out by itself: soon after the game starts, and then one every minute or as fast as they are taken.
+        public void Resend(double first = 10000, double every = 60000)
+        {
+            Clock.SetTimeout(Next, first);
+            Clock.SetInterval(Next, every);
+
+            void Next()
+            {
+                if (under.Count > 0 || !(waiting.Next(under.Contains) is var (id, body))) return;
+                int ask;
+                try { ask = desk.Post(Address("/report"), body); }
+                catch (Exception) { return; }
+                under.Add(id);
+                Ask(() =>
+                {
+                    if (!(desk.Told(ask, out var later) is { } said)) return false;
+                    if (Back(id, later)) return true;
+                    Log("A bug report that had waited: " + said);
+                    Clock.SetTimeout(Next, 2000);
+                    return true;
+                });
+            }
         }
 
         public void SendFilm(string text, FilmFile film, string name, Json about, Json replay, string replayName, double waitMs, Action<string> then)

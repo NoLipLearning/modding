@@ -211,6 +211,8 @@ static partial class Program
         // RATE: so many pictures a second in a speed test.
         PaidLeave.Core.Glances.On = Environment.GetEnvironmentVariable("ALL_POSED") == null;
         var rate = double.Parse(Environment.GetEnvironmentVariable("RATE") ?? "30");
+        // STILL=1: the speakers never ask for anything, as when a Mac has slept or the headphones went.
+        var mute = false;
         void Turn(double seconds, Func<bool> until = null)
         {
             for (var i = 0; i < seconds * rate && until?.Invoke() != true; i++)
@@ -226,7 +228,7 @@ static partial class Program
                 if (Environment.GetEnvironmentVariable("ALONE") == "speed") each.Add(ms);
                 var heard = new float[3200];
                 // Unity mixes on a thread of its own, but whoever starts a sound waits for it.
-                using (PaidLeave.Core.Timed.Of("mixing the sound (beside the game)")) card.Mixer.Fill(heard, 2);
+                using (PaidLeave.Core.Timed.Of("mixing the sound (beside the game)")) if (!mute) card.Mixer.Fill(heard, 2);
                 foreach (var v in heard) loud = Math.Max(loud, Math.Abs(v));
             }
         }
@@ -678,6 +680,7 @@ static partial class Program
                     continue;
                 }
                 Console.WriteLine($"SPEED {call}");
+                mute = Environment.GetEnvironmentVariable("STILL") != null;
                 PaidLeave.Core.Timed.Memory = GC.GetAllocatedBytesForCurrentThread;
                 PaidLeave.Core.Timed.Begin();
                 var (most, all, pics) = (new Counted.Load(), new Counted.Load(), 0);

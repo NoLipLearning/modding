@@ -28,7 +28,10 @@ namespace PaidLeave
         // ---- Reports ----
 
         /// `kind`: bug, crash, rating or scene. `context`: JSON, what was being played. The answer: ask `Told`.
-        public int Tell(string url, string kind, string text, string stack, string context)
+        public int Tell(string url, string kind, string text, string stack, string context) => Post(url, Body(kind, text, stack, context));
+        public int Post(string url, string body) => posts.Send(url, body, "text/plain");
+        /// What the server is sent.
+        public string Body(string kind, string text, string stack, string context)
         {
             var o = new JObject { ["kind"] = kind, ["text"] = Cut(text, Words) };
             if (!string.IsNullOrEmpty(stack)) o["stack"] = Cut(stack, Stack);
@@ -39,16 +42,20 @@ namespace PaidLeave
                 if (c.ContainsKey("browser")) c["browser"] = "Unity on " + system;
                 o["context"] = c;
             }
-            return posts.Send(url, o.ToString(Formatting.None), "text/plain");
+            return o.ToString(Formatting.None);
         }
         static string Cut(string s, int n) => s.Length <= n ? s : s[..(char.IsHighSurrogate(s[n - 1]) ? n - 1 : n)];
 
         /// Null: still on its way. Then, as JSON, `ok` and the number of the issue, or why not.
-        public string Told(int id)
+        public string Told(int id) => Told(id, out _);
+        /// `later`: nobody got it, and the same report may well be taken another time.
+        public string Told(int id, out bool later)
         {
+            later = false;
             if (posts.Take(id) is not { } back) return null;
             var gap = back.IndexOf(' ');
             var status = int.Parse(back[..gap]);
+            later = status is 0 or 404 or 408 or 429 or >= 500;
             if (status == 0) return No("Couldn't reach the game server.");
             JObject said;
             try { said = JObject.Parse(back[(gap + 1)..]); } catch (JsonException) { said = new JObject(); }
