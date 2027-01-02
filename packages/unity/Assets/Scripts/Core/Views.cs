@@ -854,7 +854,16 @@ namespace PaidLeave.Core
 
         public void Jolt(SimEvent e)
         {
-            if (e.type == "shot" && e.hit is Hit hit && (hit.kind == "driver" || hit.kind == "civilian"))
+            // A beanbag shoves harder than a round does, and it takes the hat along.
+            if (e.type == "beanbag")
+            {
+                var h = e.id == "driver" ? Suspect((int)(e.si ?? 0)) : e.id == null ? null : BodyHit(e.id);
+                if (h == null || e.dir == null) return;
+                var at = h.Bones.root.position;
+                h.Jolt(e.t, 1.8, e.dir.x, e.dir.z, SharedMath.Clamp((e.b.y - at.y - 0.5) / 0.36, 0, 1.6));
+                if (e.zone == "head") h.Dressed.KnockOff(e.t, e.dir.x, e.dir.z, "all");
+            }
+            else if (e.type == "shot" && e.hit is Hit hit && (hit.kind == "driver" || hit.kind == "civilian"))
             {
                 var h = BodyHit(hit);
                 if (h == null) return;

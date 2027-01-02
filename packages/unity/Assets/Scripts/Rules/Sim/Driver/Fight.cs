@@ -512,7 +512,7 @@ namespace PaidLeave.Sim
                 until = t + Between(f, 7, 12) + (n - 1) * 2,
                 mode = mode,
                 endAt = t + (mode == "give" ? Between(f, 1.4, 3) : Between(f, 3.5, 7)),
-                tripAt = mode == "flee" && Next(f) < 0.35 ? t + Between(f, 1, 2.5) : -1,
+                tripAt = mode == "flee" && Next(f) < 0.6 ? t + Between(f, 1, 2.5) : -1,
                 phase = Between(f, 0, 6.28),
             };
             f.blind = blind;
@@ -552,6 +552,16 @@ namespace PaidLeave.Sim
             DriverActions.DriverSay(world, line, true);
         }
 
+        /// <summary>He goes over like a sack, hands on his eyes, and stays there.</summary>
+        internal static void Topple(World world)
+        {
+            var d = world.driver;
+            BlindTripped(world);
+            var limp = RagdollControl.StartRagdoll(world, "fall");
+            DriverActions.SetState(world, "prone");
+            world.events.Add(new SimEvent { t = world.t, type = "fall", pos = new Vec3(d.pos), ragdoll = limp });
+        }
+
         /// <summary>
         /// One tick of a blinded man who is standing: stumbling, coughing, swinging at where he thinks the
         /// officer is. Null once it has worn off (the ladder takes over). `fists` throws his hook.
@@ -587,7 +597,13 @@ namespace PaidLeave.Sim
             {
                 if (t >= b.endAt)
                 {
-                    QuitKneeling(world, giveLine);
+                    // Half of them find the ground with their face instead of their knees.
+                    if (Next(f) < 0.5)
+                    {
+                        Topple(world);
+                        DriverActions.DriverSay(world, giveLine, true);
+                    }
+                    else QuitKneeling(world, giveLine);
                     return null;
                 }
                 // Staggering about with his hands over his eyes.

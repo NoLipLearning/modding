@@ -136,6 +136,10 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **Captions** stay left of the car's small screen; with big text the screen moves above them.
 - **Wheels** fill their arches, and ordinary people wear caps instead of bare visors.
 
+- **The beanbag shotgun** knocks down whoever it hits at any range (in the browser only up to 15 m), and you see and hear it land: a flying bag that bounces off, a jolt, a yelp.
+- **Chunks** fly out of people again, smaller than they once were: from the shotgun, the rifle, and a pistol round on a spot already hit. The widest hole is smaller than in the browser.
+- **Pepper spray** gets everybody in the stream, not only the nearest. All of them cough, also on the ground or in cuffs; the blind trip over, or blunder into others and go down with them. A second burst floors a suspect who is still up.
+
 ## New in the C# game
 
 - **Big crowds** (`Rules/Sim/Mobs.cs`): up to 100 more people at a call that asks for them with `WorldOpts.mobs`. Eric said yes to them on Jan 1. The native build has them (`--small-crowds` turns them off); the ordinary build is too slow for them and only has them with `--crowds`. People gather round 34 calls and friends walk the streets in groups (`Rules/Sim/Gather.cs`), and the horde has twice as many rioters, with as few as before swinging at once. Real Calls stay as they are. People further away have a simpler body and are posed less often (`Core/Glances.cs`, `People/Bodies/Rough.cs`), which changes nothing in the rules. See it: `--csharp --call=look:park-streaker`, `look:street`, `horde`, or `crowd:60`. Check: `dotnet run -c Release -- crowd` (also `crowd calls 0/4` and `crowd film`) in `tools/unity/playcs`. How many come is settled before a call or shift begins, by how earlier ones ran on the host's computer: half at first, then a quarter to all of them (`Core/CrowdRoom.cs`, `--crowd-room=0.5` for always half).

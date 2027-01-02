@@ -761,6 +761,7 @@ namespace PaidLeave.Sim
                 BrainAttach.FeedBrains(world);
                 Bleed.UpdateBleed(world);
                 HandsOn.StepBlind(world);
+                Coughs.Step(world);
                 Bodies.StepBodies(world);
                 Tumble.StepTumble(world);
                 Recorder.RecordFrame(world);
@@ -856,6 +857,7 @@ namespace PaidLeave.Sim
             DialogueSilence.UpdateSilence(world);
             DialogueUnasked.UpdateUnasked(world);
             HandsOn.StepBlind(world);
+            Coughs.Step(world);
             Bleed.UpdateBleed(world);
             BrainAttach.FeedBrains(world);
             Bodies.StepBodies(world);

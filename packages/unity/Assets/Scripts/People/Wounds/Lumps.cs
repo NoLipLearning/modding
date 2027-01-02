@@ -13,6 +13,8 @@ namespace PaidLeave.People
         const int Max = 400, MaxStreaks = 60;
         static readonly int[] FLESH = { 0x7a0a0a, 0x5a0404, 0x9a1414, 0x6a0808 };
         const double Low = 0.006;
+        /// How big a chunk is, in lumps (0.02 m from its middle to its edge).
+        public static readonly (double least, double most) Chunk = (1.7, 2.9);
         /// One lump in this many that hits a wall sticks and slides down it.
         const int StickOneIn = 3;
 
@@ -58,7 +60,8 @@ namespace PaidLeave.People
 
         /// Throws `n` lumps out of `from` along `dir`. All randomness comes from `seed`, so a replay gives the same lumps; with `fly` false
         /// (seeking) they are placed where they would have come to rest. `area` is the colour of the clothes or skin that was hit.
-        public void Throw(Vector3 from, Vector3 dir, int n, uint seed, int area, bool fly)
+        /// `chunks`: pieces as big as a plum instead, which tumble slower and leave a streak on a wall more often.
+        public void Throw(Vector3 from, Vector3 dir, int n, uint seed, int area, bool fly, bool chunks = false)
         {
             double R() => Sculpting.Sums.Next(ref seed);
             if (n > 0) chips.Place();
@@ -77,23 +80,45 @@ namespace PaidLeave.People
                 var y = Math.Max(Terrain.GroundY(from.x, from.z) + Low, from.y + (R() - 0.5) * 0.04);
                 var z = from.z + (R() - 0.5) * 0.04;
                 // Mostly chunks, with the odd big one.
-                var big = (0.5 + R() * 0.9) * (R() < 0.2 ? 1.8 : 1);
+                var big = chunks ? Chunk.least + R() * (Chunk.most - Chunk.least) : (0.5 + R() * 0.9) * (R() < 0.2 ? 1.8 : 1);
                 size[i] = big;
                 (f[0], f[1], f[2], f[3], f[4], f[5], f[6]) = (i, (float)x, (float)y, (float)z, (float)vx, (float)vy, (float)vz);
                 f[13] = (float)big;
                 f[14] = (float)(big * (0.55 + R() * 0.35));
                 f[15] = (float)(big * (0.9 + R() * 0.5));
                 for (var j = 7; j < 10; j++) f[j] = (float)(R() * 6.28);
-                for (var j = 10; j < 13; j++) f[j] = (float)((R() - 0.5) * 14);
+                for (var j = 10; j < 13; j++) f[j] = (float)((R() - 0.5) * (chunks ? 9 : 14));
                 c.SetHex(R() < 0.62 ? FLESH[(int)Math.Floor(R() * FLESH.Length)] : area);
                 c.MultiplyScalar(0.8 + R() * 0.3);
                 (f[16], f[17], f[18]) = ((float)c.r, (float)c.g, (float)c.b);
-                f[19] = Math.Floor(R() * StickOneIn) == 0 ? 1 : 0;
+                f[19] = Math.Floor(R() * (chunks ? 2 : StickOneIn)) == 0 ? 1 : 0;
                 streakOf[i] = -1;
                 gobs.Throw(f, floor);
                 moving = true;
                 if (!fly) Step(1, i);
             }
+            Draw();
+        }
+
+        /// The little orange sack of a beanbag round, off whatever stopped it: back a little way, and down.
+        public void Bag(Vector3 from, Vector3 dir, uint seed, bool fly)
+        {
+            double R() => Sculpting.Sums.Next(ref seed);
+            chips.Place();
+            var i = head++ % Max;
+            used = Math.Min(Max, used + 1);
+            size[i] = 3.2;
+            streakOf[i] = -1;
+            var (back, side) = (1 + R() * 1.2, (R() - 0.5) * 1.6);
+            gobs.Throw(new[]
+            {
+                i, (float)(from.x - dir.x * 0.08), (float)from.y, (float)(from.z - dir.z * 0.08),
+                (float)(-dir.x * back - dir.z * side), (float)(1.2 + R()), (float)(-dir.z * back + dir.x * side),
+                (float)(R() * 6.28), (float)(R() * 6.28), (float)(R() * 6.28), (float)((R() - 0.5) * 24), (float)((R() - 0.5) * 24), (float)((R() - 0.5) * 24),
+                3.2f, 1.7f, 2.8f, 0.96f, 0.3f, 0.02f, 0,
+            }, FleckChips.Heights(from.x, from.z, 13));
+            moving = true;
+            if (!fly) Step(1, i);
             Draw();
         }
 

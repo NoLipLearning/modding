@@ -59,7 +59,7 @@ namespace PaidLeave.Sim
         public static readonly Blind2 BLIND = new Blind2 {
             secs = 4.5,
             pace = 1.15,
-            trips = 0.4,
+            trips = 0.6,
             officer = 4,
             sway = 0.45,
         };
@@ -309,9 +309,22 @@ namespace PaidLeave.Sim
                 // Straight into something: they bounce off it onto their back. Or over their own feet, forwards.
                 if (pace > 0.5 && s > 0.4 && got < pace * Types.DT * 0.2)
                     KnockOver(world, p, new XZ { x = -dir.x, z = -dir.z }, 1.8);
+                else if (pace > 0.3 && s > 0.4 && Blunders(world, p, dir)) KnockOver(world, p, dir, 1.6);
                 else if (b.trips == true && s > r.secs * 0.5) KnockOver(world, p, dir, 2);
             }
             if (world.reels.Keys().Count == 0) world.reels = null;
+        }
+
+        /// <summary>Blind, and straight into somebody else: down they go together.</summary>
+        static bool Blunders(World world, OnFoot p, XZ dir)
+        {
+            foreach (var q in CarHit.OnFoot(world))
+            {
+                if (q.id == p.id || Blinded(world, q.id)) continue;
+                double dx = q.pos.x - p.pos.x, dz = q.pos.z - p.pos.z, l = V8.Hypot(dx, dz);
+                if (l < 0.75 && dx * dir.x + dz * dir.z > l * 0.5 && Tumble.Into(world, q, dir, 1.9)) return true;
+            }
+            return false;
         }
 
         internal static void FaceWay(World world, OnFoot p, double yaw)
