@@ -1243,7 +1243,7 @@ namespace PaidLeave.Core
             patients.AddRange(bystanders);
             patients.AddRange(walkers);
             patients.AddRange(mates);
-            foreach (var h in medics) headRoom.Keep(h.Bones, patients, f.t);
+            foreach (var h in medics) headRoom.Keep(h.Bones, patients, medics, f.t);
         }
 
         RaccoonPack.Perch Perch(int oi)
