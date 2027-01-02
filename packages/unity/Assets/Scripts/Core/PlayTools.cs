@@ -135,6 +135,7 @@ namespace PaidLeave.Core
                 var e = w.floor.waiting[i].e;
                 clips.Soon(e.text, DialogueFloor.VoiceOf(e), SharedVoiceCast.SpeakerSlot(id, e, who));
             }
+            if (w.incident.dispatch.At(w.mission.dispatchIdx) is { } planned) clips.Soon(MissionRules.FillLine(w, planned.text), "dispatch");
             // A scripted scene (the Real Calls) knows what it says next, nearest first.
             if (FpvRules.FpvFlying(w))
             {

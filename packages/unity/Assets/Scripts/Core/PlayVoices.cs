@@ -134,11 +134,14 @@ namespace PaidLeave.Core
         {
             // (A march is never quiet: dispatch waits only for the chant that is on.)
             var text = e.text;
+            // What the call is about, the rules have said at the right moment, and the talk waits for it. Waiting for quiet here as well it came up to
+            // 16 s later, over people who were in the middle of it. Once the talk has begun it is no news any more.
+            var briefing = world?.incident.dispatch.At(0) is { } first && text == MissionRules.FillLine(world, first.text);
             Voiced(e, "dispatch", s => ShowCaption("DISPATCH", text, s, "radio"), 1, null, urgent, s =>
             {
                 captions.RemoveAll(c => c.Who == "DISPATCH" && c.Text == text);
                 if (s != null) ShowCaption("DISPATCH", text, s, "radio");
-            }, gone: () => world != null && DialogueFloor.Arrived(world, text), answer: DialogueFloor.Answers(text) || world != null && Protest.On(world), fresh: () => text = world == null ? text : Backup.TimeLeft(world, text));
+            }, gone: () => world != null && (DialogueFloor.Arrived(world, text) || briefing && SceneRules.SceneBegun(world)), answer: briefing || DialogueFloor.Answers(text) || world != null && Protest.On(world), fresh: () => text = world == null ? text : Backup.TimeLeft(world, text));
         }
 
         /// Space: the radio line being read out (and any waiting behind it) is cut off and its strip goes away.

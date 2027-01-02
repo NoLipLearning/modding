@@ -572,3 +572,6 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
   `ALONE=waste node tools/unity/playcs/whole.mjs` (half a minute, on GitHub with every change to the Unity scripts) fails when a picture takes more new memory than it should.
 - **Never wait for anything while the screen is dark** (Jan 2): as a shift ended the game waited for the last call's footage to be written out, 2 s of black on Eric's PC. The card of the best
   moments now comes first and everything slow happens behind it. `ALONE=shift` tells real time, not only the game's own clock, which stands still in a long picture and so never saw it.
+- **Recordings that are there at once hide late voices** (Jan 2): every check here gave the sound its recordings instantly and all one length, so nobody saw that first words were eaten by the murmur in
+  nearly every call and that the first radio line came up to 16 s late. `ALONE=ontime` (a minute) plays five calls with recordings of their true length that take a tenth of a second to read;
+  `ALONE=talk:0/3` tells it line by line for all calls.
