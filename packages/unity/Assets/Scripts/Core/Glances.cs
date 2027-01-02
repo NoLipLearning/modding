@@ -16,6 +16,8 @@ namespace PaidLeave.Core
         /// This many of the nearest are always posed, if they are this near (m).
         const int NEAREST = 8;
         const double BESIDE = 6;
+        /// ... or this near, of a crew that is at work.
+        const double CLOSE = 3;
         /// So many of the others at most in one picture, by the quality that is set (`AppUnity`): 12 for High.
         public static int Most = 12;
         /// From here on, and from here on (m), less often still.
@@ -44,7 +46,7 @@ namespace PaidLeave.Core
             public bool phone;
             /// How they stood when they were posed last, in the rules' own angles.
             public readonly List<double> stood = new List<double>();
-            public double yaw;
+            public double yaw, x, z;
             public bool still;
             /// What they showed on their face, and since when: something new is never waited for.
             public (string name, double from) felt;
@@ -209,17 +211,23 @@ namespace PaidLeave.Core
             if (same)
             {
                 s.unseen = Unseen.Is(h.Bones.root, h.Bones.neck);
-                var due = Math.Max(f.t - s.t, wall - s.wall) / (s.Away ? AWAY : s.unseen ? UNSEEN : s.far > FAR * FAR ? LATER : s.far > NEAR * NEAR ? NEXT : s.far > BESIDE * BESIDE ? SOON : 1e-9);
+                // Whoever stays where they are, and only works with their hands, can wait a step longer: no foot slides.
+                double mx = x - s.x, mz = z - s.z;
+                var stays = mx * mx + mz * mz < 0.0004 && Math.Abs(yaw - s.yaw) < 0.06;
+                var wait = s.Away ? AWAY : s.unseen ? UNSEEN : s.far > FAR * FAR ? stays ? REST : LATER : s.far > NEAR * NEAR ? stays ? LATER : NEXT
+                    : s.far > BESIDE * BESIDE ? stays ? NEXT : SOON : stays && s.far > CLOSE * CLOSE ? SOON : 1e-9;
+                var due = Math.Max(f.t - s.t, wall - s.wall) / wait;
                 if (due < 1 || due < 2 && strolled >= Most)
                 {
                     h.Bones.root.position.Set(x, y, z);
                     h.Bones.root.rotation.Set(0, yaw, 0);
                     Hold(h, s);
-                    if (s.unseen) Unseen.LeaveOut(h.Bones.root, h.Bones.neck, () => { Fresh(h, s, f); again(); });
+                    if (s.unseen) Unseen.LeaveOut(h.Bones.root, h.Bones.neck, () => { Fresh(h, s, f); (s.x, s.z, s.yaw) = (x, z, yaw); again(); });
                     return true;
                 }
             }
             Fresh(h, s, f);
+            (s.x, s.z, s.yaw) = (x, z, yaw);
             if (same) strolled++;
             return false;
         }
