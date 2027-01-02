@@ -143,7 +143,84 @@ static partial class Sweep
                 if (Environment.GetEnvironmentVariable("SHOTS") != null) k.Shot($"mdt-{scale}-{n}");
             }
         }
+        // With the biggest text the car's screen went up and down in the middle of a line: the line had shrunk beside something, which went away.
+        {
+            void Words(Pen p, double y) { p.Font = $"700 {Scale.Fs(40)}px \"Barlow\",sans-serif"; p.TextAlign = "left"; p.FillText("Follow the marker. Forward, back.", 100, y); }
+            var drawn = new List<double>();
+            Scale.SetTextScale(1.5);
+            void Lay(double t, bool other, string line)
+            {
+                var parts = new List<Fit.Part> { new Fit.Part { Name = "first", Rank = 0, Must = true, Ways = new Action<Pen>[] { p => Words(p, 200) } } };
+                if (other) parts.Insert(0, new Fit.Part { Name = "other", Rank = -1, Must = true, Ways = new Action<Pen>[] { p => { p.FillStyle = "#000"; p.FillRect(780, 100, 400, 200); } } });
+                parts.Add(new Fit.Part { Name = "told", Rank = 99, Art = true, Ways = new Action<Pen>[] { p => { } } });
+                var seen = 1.0;
+                parts[other ? 1 : 0].Ways[0] = p => { seen = Scale.TextScale(); Words(p, 200); };
+                Fit.LayOut(new Sheet().Pen, parts, t, line);
+                drawn.Add(seen);
+            }
+            Lay(5000, true, "a");
+            Lay(5003, false, "a");
+            Lay(5006, false, "a");
+            Lay(5006.1, false, "b");
+            Scale.SetTextScale(1);
+            k.Want(drawn[0] < 1.5 && drawn[1] == drawn[0] && drawn[2] == drawn[0] && drawn[3] == 1.5, $"big text that had to shrink keeps its size until the line is over ({string.Join(", ", drawn)})");
+        }
         k.App.Menus.Settings.TextScale = 1;
         k.App.Menus.ToMenu();
+
+        // Backup was called and nobody answered: the talk went on, and the answer waited until Unit 14 was there.
+        {
+            Sim.World w = null;
+            for (var seed = 1; seed < 12 && !(w?.scene?.on >= 0); seed++)
+            {
+                w = Begin(k, "traffic-stop", seed);
+                k.Turn(1, null);
+                for (var i = 0; i < 300 && !(w.scene?.on >= 0); i++)
+                {
+                    (w.officer.weapon, w.officer.pos) = (0, new Sim.Vec3 { x = w.driver.pos.x - Math.Cos(w.driver.yaw) * 1.8, y = 0, z = w.driver.pos.z + Math.Sin(w.driver.yaw) * 1.8 });
+                    k.App.Play.Advance(1 / 30.0);
+                }
+            }
+            bool Midst() => w.scene?.on >= 0 && Sim.SceneRules.SceneSilences(w, new Sim.SceneSilencesLine { type = "radio" }, "wait") == "wait";
+            for (var i = 0; i < 900 && !Midst(); i++) k.App.Play.Advance(1 / 30.0);
+            k.Want(Midst(), $"the talk at the car runs ({w.scene?.on}, {w.t:0.0} s)");
+            w.floor.waiting.Clear();
+            w.floor.now["radio"] = null;
+            var (from, at, here) = (w.events.Count, w.t, 0.0);
+            Sim.Backup.RequestBackup(w, 5);
+            bool Said() => w.events.Skip(from).Any(e => e.type == "radio" && e.text.StartsWith("Copy, Unit 12. Unit 14 is en route"));
+            for (var i = 0; i < 900 && !Said() && here == 0; i++)
+            {
+                k.App.Play.Advance(1 / 30.0);
+                // (The player lets no choice sit.)
+                if (w.scene?.forkAt >= 0) w.scene.forkAt = w.t;
+                if (w.officers.Exists(o => o.ai?.onSceneAt >= 0)) here = w.t;
+            }
+            k.Want(Said() && w.t - at < 16, $"a call for backup is answered in the middle of a talk ({(Said() ? $"after {w.t - at:0.0} s" : "never")})");
+        }
+
+        // "Okay, we are coming in." And then: "Medic 7 is staging nearby."
+        {
+            var w = Begin(k, "traffic-stop", Seed);
+            const string staging = "Unit 12, Medic 7 is staging nearby. Advise when the scene is secure.";
+            w.ems = new Sim.EmsCall { staged = true };
+            k.Want(!Sim.DialogueFloor.Arrived(w, staging), "while the medics wait down the street, dispatch says so");
+            w.ems.staged = false;
+            k.Want(Sim.DialogueFloor.Arrived(w, staging), "once they are coming in, not any more");
+        }
+
+        // The video's title card: nothing under the chapter buttons, at any size of theirs.
+        {
+            var pen = new Sheet().Pen;
+            foreach (var floor in new[] { 720.0, 590 })
+            {
+                pen.Sheet.Orders.Clear();
+                typeof(PaidLeave.Replay.Overlay).GetMethod("TitleCard", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).Invoke(null, new object[] { pen, true, "x", floor });
+                var o = pen.Sheet.Orders;
+                var low = 0.0;
+                for (var a = 0; a + 1 < o.Count; a += 2 + (int)o[a + 1]) if ((Order)(int)o[a] == Order.fillText) low = Math.Max(low, o[a + 4]);
+                k.Want(low < floor - 8 && low > 540, $"the last words of the title card stand above the buttons ({low:0} of {floor:0})");
+            }
+        }
     }
 }

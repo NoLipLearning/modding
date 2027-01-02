@@ -545,6 +545,8 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 - **A shift is one day** (Jan 2): every call's story names its own day and hour, so the camera's stamp jumped from one week to the next within a shift. In play the stamp
   counts on from the shift's start (`Stamp` in Core/PlayFacts.cs). The incident video has the same clock by day and at dusk
   (`startClock`, set in `StartCall`; `ONLY=daytime` compares them). By night it keeps the story's day and hour, because the narrator's recordings say them out loud.
+- **What a picture says has to belong to the place it shows** (Jan 2): when a call ends the rules are a picture or more ahead of the screen (`Play.Arriving`). Whatever reads the
+  shift for the screen waits for that, or its card lies over the old street. And big text never grows back while a line is being said (`line` in Front/Hud/Fit.cs).
 - **A list of pictures that was left and comes back has a hole in it** (Jan 2): after a call the street's last frame was from before the call, so for two pictures the camera
   stood where the officer had been then, and halfway. `before` in Core/Play.cs marks the last old one; `ALONE=shift` measures camera to officer after every change.
 - **In Unity every picture has to be handed its people and cars** (Jan 2): a picture without `renderer.Render` shows the town with nobody in it, and no check outside Unity sees

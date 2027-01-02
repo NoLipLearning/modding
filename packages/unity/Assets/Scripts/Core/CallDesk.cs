@@ -270,6 +270,8 @@ namespace PaidLeave.Core
         }
         void Results(Sim.Shift shift)
         {
+            // The card about a call comes with the street, not over the last picture of the call.
+            if (shift != null && !shift.ended && play.Arriving && resultOf.shift == shift) return;
             var done = 0;
             Sim.ShiftCall last = null;
             if (shift != null) foreach (var c in shift.calls) if (c.state == "done" && c.result != null) (done, last) = (done + 1, c);
