@@ -523,3 +523,4 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
   check and did nothing in the film. Whatever a picture begins or ends with goes in a method that both call (`LampsFrom`, `LampsTo`).
 - **"Every second" with `tick % 60` is everybody in the same tick** (Jan 2): forty rioters all looked for their way at once, every two seconds, and that one step
   took ten times as long. Give each their own moment (`Turn` in Protest.cs). An average hides it: look at the slowest steps (`march steps` in tools/unity/playcs).
+- **A test that watches a crowd for a few seconds misses what goes wrong later.** Runners who jogged at a wall did it 5 to 10 seconds after the shot, and the check stopped at 7. And "is this way open?" has to ask everything that stops somebody (walls, closed doors, cars, posts, the end of the town), or they run at the one it forgot.
