@@ -124,6 +124,7 @@ namespace PaidLeave.Core
 
         /// How the last picture was treated.
         R.PostParams lastPost;
+        readonly DoorKickView doorKickView = new DoorKickView();
         void Picture(World w, TypesFrame f, double t, double dt, bool held)
         {
             var (views, cam, camFx, still) = (d.views, d.views.Camera, d.settings.CamFx, Input.Paused ? 0 : dt);
@@ -146,6 +147,8 @@ namespace PaidLeave.Core
                 views.SetTeammates(w.officers.Select((o, i) => Recorder.OfficerName(o, i)).ToList(), watching >= 0 ? watching : Me,
                     w.opts.act != null ? w.officers.Select((_, i) => Costume(w, i)).ToList() : null);
                 views.ApplyTeammates(f);
+                for (int kicker = 0; kicker < views.Teammates.Count && kicker < w.officers.Count; kicker++)
+                    DoorKickView.Pose(w, kicker, views.Teammates[kicker], PlayCams.FrameOf(f, kicker));
             }
             var r = rig.Update(PlayCams.Seen(own, ownSeen), still, camFx, PlayCams.RideOf(f, own));
             // The first wave is a long way off: the picture closes in on it, and turns that way by itself.
@@ -230,6 +233,7 @@ namespace PaidLeave.Core
                     me.Root.position.Set(own.pos.x, own.pos.y, own.pos.z);
                     me.Root.rotation.y = own.yaw + Math.PI;
                     using (Timed.Of("the officer, seen from outside")) views.DrawOfficer(me, Me, own, f, false);
+                    DoorKickView.Pose(w, Me, me, own);
                 }
             }
             if (f.fpv != null || fpvWas) views.ApplyFpv(f, flown);
@@ -241,6 +245,9 @@ namespace PaidLeave.Core
             if (camOff is { } off) Turned(cam, off.pitch, 0, off.roll);
             using (Timed.Of("sound")) Around(w, f, cam, held, flown);
             using (Timed.Of("hands and tools")) HandsAndTools(w, f, own, r, cam, dt, still, camOff, meIdx, outside != null || drone != null || flyIn != null || zoom is { } zz && zz.k > 0.12, mate == null && drone == null && outside == null);
+            doorKickView.Show(w, meIdx, cam, mate == null && drone == null && outside == null &&
+                flyIn == null && camOff == null && !(zoom is { } scope && scope.k > .12) &&
+                PaidLeave.People.OfficerPosing.Up(own));
             using (Timed.Of("mist")) d.mist?.Update(still, cam.position);
             if (!Input.Paused)
             {
