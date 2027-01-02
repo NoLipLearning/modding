@@ -144,11 +144,13 @@ static partial class Program
         LanCheck.RealRoom ours = null;
         var watch = Stopwatch.StartNew();
         // Those who fall lie as Unity has them (its own physics, ../physx), and not only as the rules do. OWN=1: as the rules do.
-        var unity = Environment.GetEnvironmentVariable("ALONE") == "fallen" && Environment.GetEnvironmentVariable("OWN") == null && Program.PhysX() ? new Program.Real() : null;
+        var unity = Environment.GetEnvironmentVariable("ALONE") is "fallen" or "runners" && Environment.GetEnvironmentVariable("OWN") == null && Program.PhysX() ? new Program.Real() : null;
         var app = new App(new AppParts
         {
             Limp = unity,
-            Say = s => Console.WriteLine("     " + s), Aside = (Environment.GetEnvironmentVariable("ALONE") ?? "") is "stops" or "loading", Content = content, Calls = made + "/calls", OpenCalls = () => { }, Effects = effects, Screen = Make<IAppScreen>("screen"), Sound = card, Store = store, Tapes = new Tapes(card.Mixer, made + "/films"),
+            Say = s => Console.WriteLine("     " + s), Aside = (Environment.GetEnvironmentVariable("ALONE") ?? "") is "stops" or "loading",
+            // The whole crowd, as in a film.
+            CrowdRoom = 1, Content = content, Calls = made + "/calls", OpenCalls = () => { }, Effects = effects, Screen = Make<IAppScreen>("screen"), Sound = card, Store = store, Tapes = new Tapes(card.Mixer, made + "/films"),
             VideoTapes = Make<PaidLeave.Replay.ITapes>("tapes"), Display = (o, w, fresh) => { display++; if (fresh) words = w; else if (Environment.GetEnvironmentVariable("ALONE") != "speed") words += w; (orders, afresh, last) = (o.Length, afresh || fresh, o); }, Keep = (p, n) => true,
             Model = f => File.Exists(site + "/models/" + f) ? File.ReadAllBytes(site + "/models/" + f) : Directory.GetFiles(site + "/models", Path.GetFileName(f), SearchOption.AllDirectories).Select(File.ReadAllBytes).FirstOrDefault() ?? Missed("model " + f),
             Talk = new Talker(), Room = a => real ? ours = new LanCheck.RealRoom(a, Make<IRoomVoice>("voice"), Wrong) : Make<IAppRoom>("room"), Reports = _ => Make<IReports>("reports"), Quit = () => { }, Wrong = Wrong,
@@ -287,6 +289,79 @@ static partial class Program
         }
         // CROWDS=1: as `--crowds`.
         PaidLeave.Sim.Gather.On = Environment.GetEnvironmentVariable("CROWDS") != null;
+        // ALONE=runners: a shot goes off, and everybody runs. Are those on their feet in each other, as they are drawn (arms too)? CALL=..., WHO=1: who and when.
+        if (Environment.GetEnvironmentVariable("ALONE") == "runners")
+        {
+            PaidLeave.Sim.Gather.On = true;
+            static (double x, double y, double z) At(PaidLeave.Three.Object3D o, double up = 0) { var v = new PaidLeave.Three.Vector3(0, up, 0).ApplyMatrix4(o.matrixWorld); return (v.x, v.y, v.z); }
+            List<((double x, double y, double z) a, (double x, double y, double z) b, double r, string what)> Rods(PaidLeave.People.Bones b)
+            {
+                var rods = new List<((double, double, double), (double, double, double), double, string)> { (At(b.hips), At(b.neck), 0.16, "trunk"), (At(b.neck, 0.14), At(b.neck, 0.26), 0.19, "head") };
+                foreach (var (hip, knee) in new[] { (PaidLeave.People.Joint.HipL, PaidLeave.People.Joint.KneeL), (PaidLeave.People.Joint.HipR, PaidLeave.People.Joint.KneeR) })
+                {
+                    var shin = b.Rest(PaidLeave.People.Joint.Hips).y + b.Rest(hip).y + b.Rest(knee).y - 0.06;
+                    rods.Add((At(b[hip]), At(b[knee]), 0.08, "leg"));
+                    rods.Add((At(b[knee]), At(b[knee], -shin), 0.06, "leg"));
+                }
+                foreach (var (arm, elbow) in new[] { (PaidLeave.People.Joint.ShoulderL, PaidLeave.People.Joint.ElbowL), (PaidLeave.People.Joint.ShoulderR, PaidLeave.People.Joint.ElbowR) })
+                {
+                    rods.Add((At(b[arm]), At(b[elbow]), 0.05, "arm"));
+                    rods.Add((At(b[elbow]), At(b[elbow], -0.2), 0.05, "arm"));
+                }
+                return rods;
+            }
+            int pairs = 0, trips = 0, overAll = 0;
+            foreach (var call in (Environment.GetEnvironmentVariable("CALL") ?? "look:bank-heist:close,look:park-streaker:close,look:case-influencer-hostage:close,crowd:60:side").Split(','))
+            {
+                var runs = new Dictionary<string, (int last, int n)>();
+                var by = new SortedDictionary<string, int>();
+                int over = 0, longest = 0; double most = 0; var mostBy = "";
+                app.Alone(call, 12);
+                Turn(5.5);
+                for (var k = 0; k < 7 * 30; k++)
+                {
+                    Turn(1 / rate);
+                    app.Views.scene.UpdateMatrixWorld(true);
+                    var w = app.Play.World;
+                    var up = w.civilians.Select((c, i) => (c, h: app.Views.civilians[i])).Where(q => q.h.Bones.root.visible && q.c.state is not ("gone" or "down") && PaidLeave.Sim.RisingRules.RisingNow(w, q.c.id) == null && !(w.bodies?[q.c.id]?.rd != null)).Select(q => (q.c, rods: Rods(q.h.Bones))).ToList();
+                    for (var i = 0; i < up.Count; i++)
+                        for (var j = i + 1; j < up.Count; j++)
+                        {
+                            var (c, o) = (up[i].c, up[j].c);
+                            if (Math.Abs(c.pos.x - o.pos.x) > 1.6 || Math.Abs(c.pos.z - o.pos.z) > 1.6) continue;
+                            pairs++;
+                            double inside = 0; var what = "";
+                            foreach (var p in up[i].rods)
+                                foreach (var q in up[j].rods)
+                                {
+                                    var least = 9.0;
+                                    for (var g = 0; g <= 4; g++)
+                                        for (var n = 0; n <= 4; n++)
+                                        {
+                                            double u = g / 4.0, v = n / 4.0;
+                                            least = Math.Min(least, PaidLeave.Sim.V8.Hypot(p.a.x + (p.b.x - p.a.x) * u - q.a.x - (q.b.x - q.a.x) * v, p.a.y + (p.b.y - p.a.y) * u - q.a.y - (q.b.y - q.a.y) * v, p.a.z + (p.b.z - p.a.z) * u - q.a.z - (q.b.z - q.a.z) * v));
+                                        }
+                                    if (p.r + q.r - least > inside) (inside, what) = (p.r + q.r - least, string.CompareOrdinal(p.what, q.what) < 0 ? $"{p.what} in {q.what}" : $"{q.what} in {p.what}");
+                                }
+                            if (inside < 0.05) continue;
+                            over++;
+                            by[what] = by.GetValueOrDefault(what) + 1;
+                            var id = c.id + " " + o.id;
+                            var run = runs.GetValueOrDefault(id);
+                            runs[id] = run = (k, k - run.last <= 1 ? run.n + 1 : 1);
+                            longest = Math.Max(longest, run.n);
+                            if (inside > most) (most, mostBy) = (inside, $"{id} {what} at {w.t:0.0}");
+                            if (Environment.GetEnvironmentVariable("WHO") != null) Console.WriteLine($"     {call} {w.t:0.00} {id} {c.mob?.act ?? c.state} {o.mob?.act ?? o.state} {what} {inside:0.00}; apart {Math.Sqrt(Math.Pow(c.pos.x - o.pos.x, 2) + Math.Pow(c.pos.z - o.pos.z, 2)):0.00}");
+                        }
+                }
+                if (Environment.GetEnvironmentVariable("WHO") != null) foreach (var c in app.Play.World.civilians) if (c.state is not ("idle" or "gone") || c.mob?.act == "duck") Console.WriteLine($"     at the end {c.id} {c.state} {c.mob?.act} wedged {c.mob?.wedged} {c.pos.x:0.00} {c.pos.z:0.00}");
+                trips += (int)app.Play.World.mobs.trips;
+                Console.WriteLine($"     {call}: {over} times in {runs.Count} pairs, the longest {longest} pictures, deepest {most:0.00} m ({mostBy}), trips {app.Play.World.mobs.trips}; " + string.Join(", ", by.Select(x => $"{x.Key} {x.Value}")));
+                overAll += over;
+            }
+            Want(overAll < 40, $"those who run from a shot don't run into each other ({overAll} times of {pairs}, {trips} trips)");
+            return faults;
+        }
         // ALONE=fallen: sixty people run from a shot, and some go down. Do the drawn legs of those who run go through those who lie there, and do
         // these lie in each other? Measured on the joints as they are drawn, not by the places in the rules. SEED=12 alone, WHO=1: names and times.
         if (Environment.GetEnvironmentVariable("ALONE") == "fallen")
