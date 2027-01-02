@@ -33,6 +33,7 @@ namespace PaidLeave.Core
         }
         public void Thing(int id, float[] about, bool stays) { things.Add(about); if (about[7] > 2) heavy++; own.Thing(id, about, stays); }
         public void Again() => own.Again();
+        public void Shut(float[] b) => own.Shut(b);
         public void Fall(int who, float[] now, float[] was, double dt, int part, double x, double z) { here.Add(who); own.Fall(who, now, was, dt, part, x, z); }
         public void Throw(int who, float[] now, float[] was, double dt) { here.Add(who); thrown.Add(who); own.Throw(who, now, was, dt); }
         public void Shape(int id, float[] line, double low, double high) { shapes[id] = (line, low, high); own.Shape(id, line, low, high); }
@@ -70,6 +71,9 @@ namespace PaidLeave.Core
         public readonly SortedDictionary<string, (double deep, double t, string who, int ticks)> worst = new();
         public readonly Dictionary<string, double> far = new();
         public int ticks, bodies;
+        /// Ticks each of them stood on his head, near enough still: funny once, and odd when everybody does it.
+        public readonly Dictionary<string, int> heads = new();
+        readonly Dictionary<string, (double t, V hips)> were = new();
         public Sunk(Measured real) => this.real = real;
 
         /// Where its words go.
@@ -96,6 +100,7 @@ namespace PaidLeave.Core
         (int n, string who) longest;
         int inThings; // the longest that somebody was in a chair or a table
         int firm; // the longest that somebody was more than 7 cm in a wall or a car
+        int skulls, skull; // ticks that a head was in a chair or a table, and the longest of them in a row
         bool drawn, now;
 
         void Note(string what, double deep, double t, string who)
@@ -110,6 +115,8 @@ namespace PaidLeave.Core
                 var pair = what + " " + System.Text.RegularExpressions.Regex.Replace(who, " (head|trunk|arm|leg)", "");
                 runs.TryGetValue(pair, out var run);
                 runs[pair] = run = (t, t - run.last < 0.05 ? run.n + 1 : 1);
+                // Through his face is what everybody sees.
+                if (what == "things" && who.Contains(" head in ")) { skulls++; if (!runs.TryGetValue("skull " + who, out var r)) r = (t, 0); runs["skull " + who] = r = (t, t - r.last < 0.05 ? r.n + 1 : 1); skull = Math.Max(skull, r.n); }
                 if (what == "things") inThings = Math.Max(inThings, run.n);
                 if (run.n > longest.n) longest = (run.n, $"{pair} at {t:0.0}");
             }
@@ -148,13 +155,17 @@ namespace PaidLeave.Core
             {
                 var who = all[n].who;
                 var hips = new V((float)all[n].b[6], (float)all[n].b[7], (float)all[n].b[8]);
+                var skull = new V((float)all[n].b[0], (float)all[n].b[1], (float)all[n].b[2]);
+                var (head, feet) = (all[n].b[1], Math.Min(all[n].b[11 * 3 + 1], all[n].b[14 * 3 + 1]));
+                if (were.TryGetValue(who, out var old) && f.t - old.t < 0.05 && (hips - old.hips).Length() < 0.05 && hips.Y > head + 0.3 && hips.Y - head > MathF.Sqrt((hips.X - skull.X) * (hips.X - skull.X) + (hips.Z - skull.Z) * (hips.Z - skull.Z)) && feet > hips.Y) heads[who] = heads.GetValueOrDefault(who) + 1;
+                were[who] = (f.t, hips);
                 // Outside Unity (on a hill, or there long before) the rules are all there is.
                 double wall = 0, floor = 0, thing = 0, car = 0, body = 0;
                 string ww = who, tw = who, cw = who, bw = who, fw = who;
                 void More(ref double most, ref string name, double d, string why) { if (d > most) (most, name) = (d, $"{who} {why}"); }
                 foreach (var (p, r, part) in balls[n]) More(ref floor, ref fw, r - p.Y, part);
-                // (Window panes whether or not Unity was told of them: somebody hung through a shop window.)
-                foreach (var (c, half) in real.room.Concat(LimpCars.Panes(w.level).Select(g => (new V((float)g.center.x, (float)g.center.y, (float)g.center.z), new V((float)g.half.x, (float)g.half.y, (float)g.half.z)))))
+                // (Window panes and shut doors whether or not Unity was told of them: somebody hung through a shop window.)
+                foreach (var (c, half) in real.room.Concat(LimpCars.Panes(w.level).Concat(LimpCars.ShutDoors(w)).Select(g => (new V((float)g.center.x, (float)g.center.y, (float)g.center.z), new V((float)g.half.x, (float)g.half.y, (float)g.half.z)))))
                 {
                     if (Box(hips - c, half) > 1.7) continue;
                     foreach (var (p, r, part) in balls[n]) More(ref wall, ref ww, r - Box(p - c, half), $"{part} in {c.X:0.0},{c.Z:0.0} ({half.X * 2:0.0}x{half.Y * 2:0.0}x{half.Z * 2:0.0})");
@@ -243,9 +254,10 @@ namespace PaidLeave.Core
             return all;
         }
 
-        public string Said() => string.Join("; ", worst.Select(x => $"{x.Key} {x.Value.deep * 100:0} cm at {x.Value.t:0.0} ({x.Value.who}), {x.Value.ticks} over")) + $"; longest {longest.n} ticks {longest.who}";
+        public string Said() => string.Join("; ", worst.Select(x => $"{x.Key} {x.Value.deep * 100:0} cm at {x.Value.t:0.0} ({x.Value.who}), {x.Value.ticks} over")) + $"; longest {longest.n} ticks {longest.who}; heads in things {skulls} ticks, longest {skull}; on their heads {heads.Count(x => x.Value > 9)} of {were.Count}, longest {(heads.Count == 0 ? 0 : heads.Values.Max() / 30.0):0.0} s";
         /// Two that meet at 50 km/h are in each other for a picture or three. Longer than that somebody sees it.
         /// `heap`: two thrown on top of each other, or on a flower pot, still overlap now and then while one gets up (`tumbles`); with a wall or a car never by more than 7 cm, and a chair he lands on is out of him within half a second.
-        public bool Bad(bool heap) => longest.n > (heap ? 40 : 4) || firm > 4 || inThings > 13;
+        /// In the filmed scenes no chair goes through a head at all.
+        public bool Bad(bool heap) => longest.n > (heap ? 40 : 4) || firm > 4 || inThings > 13 || !heap && skull > 2;
     }
 }

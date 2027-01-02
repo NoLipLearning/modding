@@ -716,7 +716,7 @@ namespace PaidLeave.Sim
             if (@out[2] <= 0 || @out[3] <= 0) return -1;
             // Never the downward face of a box resting on the ground.
             if (under <= r + 1e-6) @out[2] = double.PositiveInfinity;
-            if (Mayhem.On) Mayhem.OneSide(b, hips, x, z, @out);
+            if (Mayhem.On) Mayhem.OneSide(boxes, b, hips, x, z, @out);
             int first = -1;
             int m = -1;
             for (int k = 0; k < 6; k++) if (first < 0 || @out[k] < @out[first]) first = k;

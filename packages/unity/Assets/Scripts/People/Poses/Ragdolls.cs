@@ -18,6 +18,8 @@ namespace PaidLeave.People
         /// A thing that can be knocked about: `[x, y, z, half x, half y, half z, turn, weight]`. Heavy ones spring back.
         void Thing(int id, float[] about, bool stays);
         void Again();
+        /// The doors that are shut from now on, boxes as in `Room`.
+        void Shut(float[] boxes);
         void Fall(int who, float[] now, float[] was, double dt, int part, double x, double z);
         /// Hit by a car: his last two ticks in the rules' own hands.
         void Throw(int who, float[] now, float[] was, double dt);
@@ -449,6 +451,7 @@ namespace PaidLeave.People
                 boxes.AddRange(new[] { (float)c.center.x, (float)c.center.y, (float)c.center.z, (float)c.half.x, (float)c.half.y, (float)c.half.z });
             }
             h.Room(boxes.ToArray(), 0);
+            (shut, fast) = (0, walls);
             // (Broken up by the last call, and not in this one's list: whole again.)
             foreach (var x in things) if (x.still.broken) Show(x.still, false);
             Forget();
@@ -471,6 +474,28 @@ namespace PaidLeave.People
             }
             Settle();
         }
+
+        /// The doors that are shut are walls. Only told when one of them opens or shuts.
+        void Doors(World w)
+        {
+            if (!Mayhem.Apart || fast == null) return;
+            var now = 1L;
+            for (var i = 0; i < w.doors.Count; i++)
+                if (!w.doors[i].open && w.doors[i].off == null && Math.Abs(w.doors[i].angle) <= 0.02) now = now * 1000003 + i;
+            if (now == shut) return;
+            shut = now;
+            walls = new List<ClipSolid>(fast);
+            var boxes = new List<float>();
+            foreach (var c in LimpCars.ShutDoors(w))
+            {
+                walls.Add(Wall(c));
+                boxes.AddRange(new[] { (float)c.center.x, (float)c.center.y, (float)c.center.z, (float)c.half.x, (float)c.half.y, (float)c.half.z });
+            }
+            host.Shut(boxes.ToArray());
+        }
+        long shut;
+        /// Without the doors.
+        List<ClipSolid> fast;
 
         static ClipSolid Wall(Box c) => new ClipSolid
         {
@@ -668,6 +693,7 @@ namespace PaidLeave.People
             var f = frames[n];
             before = at;
             at = f.t;
+            Doors(w);
             for (var i = 0; i <= w.extras.Count; i++)
                 if (Find(i) < 0) Fall(w, i, frames, n);
             Thrown(w, frames, n);

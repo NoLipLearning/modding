@@ -32,7 +32,7 @@ namespace PaidLeave.Sim
     }
 
     /// <summary>
-    /// Wilder falls and crashes, written in C# only, and off unless the game is started with `--chaos`: Eric sees a clip first.
+    /// Wilder falls and crashes, written in C# only, and on unless the game is started with `--old-falls` (Eric said yes to the clip, Jan 2).
     ///
     ///  - a body that flies takes along whoever it flies into, and that one the next;
     ///  - a car throws more people clear, and higher;
@@ -57,6 +57,33 @@ namespace PaidLeave.Sim
 
         /// <summary>Thrown clear they go about as fast as what hit them, as in a real crash: twice that looked like a cartoon (Eric, Jan 1).</summary>
         internal static double Clear(Rng rng, double hard) => hard * (On ? rng.Range(0.85, 1.1) : rng.Range(1.5, 1.75));
+
+        /// <summary>How fast somebody thrown clear goes over and round (radians a second). Not sideways: two of those land in each other.</summary>
+        internal static void Turn(Rng rng, ref double over, ref double twist) =>
+            (over, twist) = (rng.Range(5.5, 12), (twist < 0 ? -1 : 1) * rng.Range(1, 6));
+
+        /// <summary>
+        /// Nobody stays on his head: against a door or a wall he could stand there for seconds, straight up. Whichever way his feet lean they
+        /// go on, and he falls over. Somebody lying with his legs up on a bench is left alone.
+        /// </summary>
+        internal static void Topple(Ragdoll rd)
+        {
+            if (!Flies(rd) || rd.sleeping) return;
+            int head = (int)RagdollBody.P.head * 3, hips = (int)RagdollBody.P.pelvis * 3, l = (int)RagdollBody.P.footL * 3, r = (int)RagdollBody.P.footR * 3;
+            var p = rd.pos;
+            if (p[hips + 1] - p[head + 1] < Math.Max(0.25, V8.Hypot(p[hips] - p[head], p[hips + 2] - p[head + 2])) || Math.Min(p[l + 1], p[r + 1]) < p[hips + 1] - 0.1) return;
+            if (V8.Hypot(p[hips] - rd.prev[hips], p[hips + 1] - rd.prev[hips + 1], p[hips + 2] - rd.prev[hips + 2]) / H > 1.5) return;
+            double x = (p[l] + p[r]) / 2 - p[head], z = (p[l + 2] + p[r + 2]) / 2 - p[head + 2], far = V8.Hypot(x, z);
+            // Dead straight: to the side his shoulders are on.
+            if (far < 0.05) (x, z) = (p[(int)RagdollBody.P.shoulderR * 3] - p[(int)RagdollBody.P.shoulderL * 3], p[(int)RagdollBody.P.shoulderR * 3 + 2] - p[(int)RagdollBody.P.shoulderL * 3 + 2]);
+            far = Math.Max(1e-6, V8.Hypot(x, z));
+            foreach (var (o, k) in new[] { (hips, 0.6), (l, 1.0), (r, 1.0) })
+            {
+                rd.prev[o] -= x / far * TOPPLE * k / 30 * H;
+                rd.prev[o + 2] -= z / far * TOPPLE * k / 30 * H;
+            }
+        }
+        const double TOPPLE = 14;
 
         /// <summary>A body this fast (m/s) bowls people over, this near (m), and this many within `SECS`.</summary>
         internal const double FAST = 3.2;
@@ -89,14 +116,25 @@ namespace PaidLeave.Sim
         /// Out of a wall on the side his hips are on. A wall is 10 cm thick and a head 50: by the nearest way out a head came through it
         /// on the other side and stayed there (Eric, Jan 1: nobody goes through things). `out`: how far it is to each side, -x +x -y +y -z +z.
         /// </summary>
-        internal static void OneSide(Box b, double[] pos, double x, double z, double[] @out)
+        internal static void OneSide(List<Box> boxes, Box b, double[] pos, double x, double z, double[] @out)
         {
             if (pos == null || b.half.y < 0.8) return;
             var along = b.half.x > b.half.z;
             if (Math.Min(b.half.x, b.half.z) > 0.3) return;
             int h = (int)RagdollBody.P.pelvis * 3;
             // Round the end of it he can be on both sides.
-            double End(double at, double mid, double half) => half - Math.Abs(at - mid);
+            double End(double at, double mid, double half)
+            {
+                var left = half - Math.Abs(at - mid);
+                if (left > 0.4) return left;
+                // A shut door and the wall it is in are one: no end where they meet.
+                if (b.tag == "door") return 1;
+                var end = mid + (at > mid ? half : -half);
+                foreach (var d in boxes)
+                    if (d.tag == "door" && Math.Abs(along ? d.center.z - b.center.z : d.center.x - b.center.x) < 0.1
+                        && Math.Abs(Math.Abs(end - (along ? d.center.x : d.center.z)) - (along ? d.half.x : d.half.z)) < 0.12) return 1;
+                return left;
+            }
             if (along ? End(x, b.center.x, b.half.x) < 0.4 || End(pos[h], b.center.x, b.half.x) < 0.1 : End(z, b.center.z, b.half.z) < 0.4 || End(pos[h + 2], b.center.z, b.half.z) < 0.1) return;
             var above = along ? pos[h + 2] > b.center.z : pos[h] > b.center.x;
             @out[(along ? 4 : 0) + (above ? 0 : 1)] = double.PositiveInfinity;
@@ -225,6 +263,9 @@ namespace PaidLeave.Sim
         {
             if (!On) return;
             Things(world);
+            foreach (var (_, b) in (world.bodies ?? new Table<Fallen>()).Entries()) if (b.rd != null) Topple(b.rd);
+            if (world.driver.ragdoll != null) Topple(world.driver.ragdoll);
+            foreach (var x in world.extras) if (x.ragdoll != null) Topple(x.ragdoll);
             if (world.horde != null) return;
             List<OnFoot> up = null;
             void Flies(string id, Ragdoll rd)

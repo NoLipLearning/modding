@@ -289,7 +289,7 @@ namespace PaidLeave.Core
                 smoke = PlayCams.SmokeSeen(w.frames[w.frames.Count - 1], cam),
                 wet = Math.Max(0, 1 - Math.Max(0, w.t - wetAt) / S.Scenery.WetSeconds),
                 fade = missing || camOff?.black == true || SceneRules.SceneDark(w) ? 1
-                    : w.officer.alive || mate != null ? 0 : Math.Min(w.officer.down != null ? 0.25 : 0.7, w.officer.deathT / 5),
+                    : w.officer.alive || mate != null || outside != null ? 0 : Math.Min(w.officer.down != null ? 0.25 : 0.7, w.officer.deathT / 5),
             };
             d.renderer?.Render(views.Scene, cam, lastPost, dt);
             if (outside != null) return;

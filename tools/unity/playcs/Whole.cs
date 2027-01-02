@@ -130,6 +130,8 @@ static partial class Program
         File.WriteAllText(made + "/calls/mine.json", mine.ToString());
         File.WriteAllText(made + "/calls/broken.json", "{ no");
         // As the game starts: with the harder car crashes (OLD_CRASHES=1: without).
+        // The wilder falls, as in the game.
+        PaidLeave.Sim.Mayhem.On = Environment.GetEnvironmentVariable("OLD_FALLS") == null;
         PaidLeave.Sim.Smash.On = Environment.GetEnvironmentVariable("OLD_CRASHES") == null;
         // And with the fight over the handcuffs (OLD_CUFFS=1: without).
         PaidLeave.Sim.Scuffle.On = Environment.GetEnvironmentVariable("OLD_CUFFS") == null;
@@ -322,7 +324,7 @@ static partial class Program
         }
         // Few people, as in the game. CROWDS=1: as `--crowds`.
         PaidLeave.Sim.Gather.On = Environment.GetEnvironmentVariable("CROWDS") == "1";
-        // ALONE=runners: a shot goes off, and everybody runs. Are those on their feet in each other, as they are drawn (arms too)? CALL=..., WHO=1: who and when.
+        // ALONE=runners: a shot goes off, and everybody runs. Are those on their feet in each other, as they are drawn (arms too)? CALL=..., WHO=1: who and when; SEED=13: another crowd.
         if (Environment.GetEnvironmentVariable("ALONE") == "runners")
         {
             PaidLeave.Sim.Gather.On = true;
@@ -361,7 +363,7 @@ static partial class Program
                 var past = new Dictionary<string, List<(double x, double z)>>();
                 var heads = new Dictionary<string, (double a, double b)>();
                 int over = 0, longest = 0; double most = 0; var mostBy = "";
-                app.Alone(call, 12);
+                app.Alone(call, int.Parse(Environment.GetEnvironmentVariable("SEED") ?? "12"));
                 Turn(5.5);
                 var (posed, there, pics) = (PaidLeave.Core.Glances.All, app.Play.World.civilians.Count(c => c.mob != null), 0);
                 for (var k = 0; k < double.Parse(Environment.GetEnvironmentVariable("SECONDS_LONG") ?? "12") * 30; k++)
@@ -402,7 +404,8 @@ static partial class Program
                             var (p, q) = ((panel[0].x, panel[0].z), (panel[1].x, panel[1].z));
                             through = d.rods.Any(l => Side(p, q, l.a.x, l.a.z) * Side(p, q, l.b.x, l.b.z) < 0 && Side((l.a.x, l.a.z), (l.b.x, l.b.z), p.Item1, p.Item2) * Side((l.a.x, l.a.z), (l.b.x, l.b.z), q.Item1, q.Item2) < 0);
                         }
-                        if (!through) continue;
+                        // (Who stands with a hand at a door takes two pictures to get it away from there.)
+                        if (!through || lain[d.c.id] < 4) continue;
                         walls++;
                         if (who) Console.WriteLine($"     {call} {w.t:0.00} {d.c.id} hp {d.c.hp} by {string.Join(" ", w.events.Where(e => e.type == "civilianHit" && e.id == d.c.id).Select(e => e.by + "/" + e.weapon))} lies in a wall or a window, {d.c.pos.x:0.00} {d.c.pos.z:0.00}; " + string.Join(", ", g0.colliders.Where(b => b.half.y > 0.2 && Math.Abs(b.center.x - d.c.pos.x) < b.half.x + 1.5 && Math.Abs(b.center.z - d.c.pos.z) < b.half.z + 1.5).Select(b => $"{b.center.x:0.0} {b.center.y:0.0} {b.center.z:0.0} half {b.half.x:0.00} {b.half.y:0.00} {b.half.z:0.00}")));
                     }

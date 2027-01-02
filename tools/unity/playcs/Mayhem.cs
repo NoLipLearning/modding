@@ -54,7 +54,7 @@ static partial class Program
         if (!PhysX()) { Console.WriteLine("PhysX is not built yet: sh tools/unity/physx/build.sh"); return 1; }
         Poser.On = true;
         var bad = 0;
-        foreach (var name in Staged.Names.Concat(Enumerable.Range(1, 4).Select(i => "tumbles:" + i)).Concat(Enumerable.Range(1, SEATS).Select(i => "seats:" + i)).Concat(new[] { "panes:1", "panes:2" }))
+        foreach (var name in Staged.Names.Concat(Enumerable.Range(1, 4).Select(i => "tumbles:" + i)).Concat(Enumerable.Range(1, SEATS).Select(i => "seats:" + i)).Concat(new[] { "panes:1", "panes:2", "doors:1", "doors:2" }))
         foreach (var on in name.Contains(':') ? new[] { true } : name == "chairs" ? new[] { false, true, true } : new[] { false, true })
         {
             if (only != null && only != name && only != name.Split(':')[0]) continue;
@@ -134,7 +134,7 @@ static partial class Program
                         Shots.Write(System.IO.Path.Combine(shots, $"{name}-{n / 60.0:00.00}.tri"), views.scene, eye, 50, new(there.x, 0, there.z), 6);
                     }
                     else
-                        Shots.Write(System.IO.Path.Combine(shots, $"{name}-{n / 60.0:00.00}.tri"), views.scene, views.camera, views.camera.fov, name == "chairs" ? new(-22.4, 0, -19.5) : name == "cuffs" ? views.camera.GetWorldPosition(new()) : name == "skittles" ? new(0, 0, 27) : new(-76, 0, -75), name == "chairs" ? 4 : 15);
+                        Shots.Write(System.IO.Path.Combine(shots, $"{name}-{n / 60.0:00.00}.tri"), views.scene, views.camera, views.camera.fov, name == "chairs" ? new(-22.4, 0, -19.5) : name == "cuffs" ? views.camera.GetWorldPosition(new()) : name == "skittles" ? new(0, 0, 27) : name.Contains(':') ? views.camera.GetWorldPosition(new()) : new(-76, 0, -75), name == "chairs" ? 4 : 15);
                 }
                 if (w.frames.Count > ticks) { ticks = w.frames.Count; sunk.Look(w, falls); rules.Look(w, null); }
                 var drawn = (List<PaidLeave.People.IPerson>)views.GetType().GetField("walkers", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(views);
@@ -193,6 +193,8 @@ static partial class Program
             }
             if (hit != null && w.t > hit.t + 5 && apart.Count > 0) { wrong = true; Console.WriteLine("    drawn elsewhere than the rules have them: " + string.Join(", ", apart)); }
             if (on && sunk.Bad(name.Contains(':'))) wrong = true;
+            // One step of the falls that takes this long is a hitch everybody feels (a search for a chair's way out took 530).
+            if (on && System.Text.RegularExpressions.Regex.Match(limp.Told, @"a picture, worst ([\d.]+)") is { Success: true } slow && double.Parse(slow.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) > 250) wrong = true;
             // Nearly on hands and knees, and a hand still on his own back: a slow swing round may show for a moment (without `ArmsRound` it is 200 to 440).
             if (Mayhem.Apart && arms.Late > 45) { wrong = true; Console.WriteLine($"    people who are nearly up have a hand on their own back in {arms.Late} pictures"); }
             Console.WriteLine("    how deep: " + sunk.Said());

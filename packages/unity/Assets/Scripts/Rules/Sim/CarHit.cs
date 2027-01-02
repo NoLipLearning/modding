@@ -424,12 +424,15 @@ namespace PaidLeave.Sim
             if (Mayhem.On && thrown && !passed) over = Math.Max(over, 8.5);
             // Feet first from under them, the head back toward the car; thrown clear, either way over.
             double way = clear && rng.Next() < 0.5 ? 1 : -1;
+            var twist = side * (corner ? rng.Range(3, 8) : rng.Range(-2, 4));
+            // Not everybody the same half turn, head first into the door and onto his head.
+            if (Mayhem.On && thrown && !passed) Mayhem.Turn(rng, ref over, ref twist);
             RagdollForces.Cartwheel(
                 rd,
                 dir.x * way,
                 dir.z * way,
                 over,
-                side * (corner ? rng.Range(3, 8) : rng.Range(-2, 4))
+                twist
             );
             foreach (var hand in new List<double> {
                 RagdollBody.P.handL,
