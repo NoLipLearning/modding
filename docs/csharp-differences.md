@@ -74,6 +74,10 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **Window panes stop falling people** (Jan 2, C# only, on with the harder car crashes or the wilder falls): in the browser game they fall through the glass and stay hanging over the sill. Shots and eyes go through as before, and the glass does not break.
 - **Shut doors stop falling people** (Jan 2, C# only, with the harder car crashes or the wilder falls, `LimpCars.ShutDoors`): before, nothing but feet and shots asked about doors, and somebody thrown against a shut one lay half way through it. Open and swinging doors, and gates, give way as before. Check: `chaos doors:1` and `doors:2` in `tools/unity/playcs`.
 
+## Patrol handling (#715)
+
+Live player-driven patrol cars take a slower steering set, limit hard cornering at speed and slide on the handbrake. Steer into the slide for a quicker recovery. AI, crew vehicles, non-police cars and impact logic retain their own handling. Updated native rules require matching builds in co-op. Needs Unity check.
+
 ## Bug reports and their films
 
 - **A bug report carries the last forty lines of the game's log**, as the desktop app's do. Today's Unity build sends none. The player's own folder is written as `~`.
