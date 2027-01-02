@@ -534,5 +534,8 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 - **Films and timings start a call another way than a player does.** They pass "random" for the driver, the menu passes the setting ("as it happened"), so for a day nobody who played from the menu would have seen a big crowd. A feature that is switched on by default gets a check that presses the real button (`ALONE=modes:crowd node tools/unity/playcs/whole.mjs`).
 - **Whoever repeats a list with numbers in it must keep what the numbers stand for.** A held person was drawn from last picture's list after one of their paints had been let go of: an error in Unity and a lost picture. `ALONE=speed` now fails when anything is drawn that was let go of.
 - **The end and the beginning of a call each held one picture up for over half a second** (Jan 2): at its end the whole street was made anew, at its beginning everybody
-  there at once. People of the street now rest out of sight (`Rest` in Core/Views.cs), and whoever is not ready as a call begins changes clothes over the next pictures
-  (`DressNext`). `ALONE=shift` counts both. When you measure, look at single pictures: an average of 90 a second hid these.
+  there at once. People of the street now rest out of sight (`Rest` in Core/Views.cs). Whoever is not ready as a call begins is made in the
+  next pictures, those before the officer first and with the picture dark until they are there (`MakeNext`); a first try let them change clothes in plain sight, and
+  that was seen at once. `ALONE=shift` checks it. Measure as Eric plays: with bigger crowds and high quality. Look at single pictures: an average of 90 a second hid these.
+- **Dispatch's waiting lines never go stale** (Jan 2): behind a talkative call they were read out during the next one, with the old address. They are dropped when
+  a call ends (`ForgetRadio` in Audio/SpeechQueue.cs; `ALONE=shift` checks it).

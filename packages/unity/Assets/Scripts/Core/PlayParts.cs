@@ -78,7 +78,7 @@ namespace PaidLeave.Core
         void SetCivilians(List<CivilianDef> defs, List<ILook> looks);
         /// Builds one body ahead of time for a call the unit is driving to (hidden until the call uses it). True when it built one.
         bool Soon { set; }
-        bool DressNext();
+        bool MakeNext(TypesFrame f, OfficerFrame eye);
         bool PrewarmBody(IReadOnlyList<ILook> looks);
         /// Sculpts one part (a head, a trunk) these people will need, so no frame has a whole body to do. False when none is missing.
         bool PrewarmShapes(IReadOnlyList<ILook> looks);

@@ -90,7 +90,9 @@ namespace PaidLeave.Core
         void OnShift(World w, bool held)
         {
             for (; radioSeen < shift.radio.Count; radioSeen++) VoiceShiftLine(shift.radio[radioSeen], w.officer.pos);
-            PrewarmCall();
+            // A few things a picture when there is time for it: the way may be short.
+            var since = System.Diagnostics.Stopwatch.StartNew();
+            do PrewarmCall(); while (shift.call == null && shapeQueue.Count + warmQueue.Count > 0 && since.Elapsed.TotalMilliseconds < 4);
             // A call just accepted: the "on your way" sting.
             var taken = 0;
             foreach (var c in shift.calls) if (c.acceptedAt != null) taken++;
@@ -111,6 +113,8 @@ namespace PaidLeave.Core
             views.SetBig(high);
             views.Wearer(Me);
             LineUp(w);
+            bool missing;
+            using (Timed.Of("a call begins: who was not ready")) missing = views.MakeNext(f, net != null ? OwnFrame(f) : f.officer);
             using (Timed.Of("people and cars")) views.ApplyFrame(f);
             if (f.critters?.up != null) Moments?.RaccoonChatter(f.critters.up, f.t, P(f.officer.pos));
             using (Timed.Of("swarm drones")) views.ApplySwarm(f, w.incident.swarm?.targets ?? noTargets);
@@ -262,7 +266,7 @@ namespace PaidLeave.Core
                 muck = muck == null ? null : new R.PostParams.Muck { what = muck.what, k = muck.k },
                 smoke = PlayCams.SmokeSeen(w.frames[w.frames.Count - 1], cam),
                 wet = Math.Max(0, 1 - Math.Max(0, w.t - wetAt) / S.Scenery.WetSeconds),
-                fade = camOff?.black == true || SceneRules.SceneDark(w) ? 1
+                fade = missing || camOff?.black == true || SceneRules.SceneDark(w) ? 1
                     : w.officer.alive || mate != null ? 0 : Math.Min(w.officer.down != null ? 0.25 : 0.7, w.officer.deathT / 5),
             }, dt);
             if (outside != null) return;

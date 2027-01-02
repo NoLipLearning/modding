@@ -413,6 +413,7 @@ namespace PaidLeave.Core
             var w = ShiftRules.ShiftWorld(shift);
             if (w == world) return;
             if (shift.call == w) lastCall = w;
+            else d.sound?.Speech.ForgetRadio();
             if (world != null) seenIn.Set(world, seen);
             // Each world keeps its own clock: move captions still on screen onto the new one.
             var by = w.t - (world?.t ?? 0);
@@ -467,7 +468,7 @@ namespace PaidLeave.Core
         /// to do (arriving used to freeze the game for a moment).
         void PrewarmCall()
         {
-            if (shift == null || d.views.DressNext() || shift.call != null) return;
+            if (shift == null || shift.call != null) return;
             // From the first ring on: a call round the corner leaves little time once it is taken.
             var c = shift.calls.Find(x => x.state == "enRoute") ?? shift.calls.Find(x => x.state == "offered");
             // Free diverted calls before their spares fill the next call's slots.
@@ -483,6 +484,8 @@ namespace PaidLeave.Core
                 var inc = shift.opts.incidents.Find(i => i.id == c.incidentId);
                 if (inc != null)
                 {
+                    // Whoever comes to look as well.
+                    if (shift.patrol?.opts is WorldOpts { crowds: true } o) inc = Gather.Expected(inc, o.crowd);
                     var looks = Looks.CallLooks(inc, c.seed);
                     for (var i = 0; i < (inc.civilians?.Count ?? 0); i++)
                         if ((looks.civilians.At(i) ?? inc.civilians[i].look as ILook) is { } l) warmQueue.Add(l);

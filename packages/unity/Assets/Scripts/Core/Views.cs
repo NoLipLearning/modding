@@ -63,7 +63,7 @@ namespace PaidLeave.Core
         const double RESIDENTS_SEEN = 40;
         /// How long a hit shows on the face of somebody who is on their feet (again), and how long a tased face shakes.
         const double SORE_S = 1.5, TASED_FACE = 5;
-        const int SPARE_MAX = 10;
+        const int SPARE_MAX = 48;
 
         static Look Dress(int skin, int top, int bottom, int hair) => new Look { skin = skin, top = top, bottom = bottom, hair = hair };
         static readonly Look[] WALKER_LOOKS =
@@ -468,75 +468,64 @@ namespace PaidLeave.Core
             DressOwn();
         }
 
-        public void SetDriverLook(ILook look)
-        {
-            if (!Soon) DressAll();
-            var l = Dressed(look);
-            later.RemoveAll(x => x.h == driver);
-            if (Soon && !BodyShapes.HasBody(l)) later.Insert(0, (driver, l));
-            else driver.SetLook(l);
-        }
+        public void SetDriverLook(ILook look) => driver.SetLook(Dressed(look));
 
-        // ---- Dressed a picture later ----
+        // ---- Made a picture later ----
 
-        /// A call begins whose people could not be sculpted on the way there (no drive, or a car pulled over): they stand there as somebody from the
-        /// street and change one a picture (`DressNext`). All of them at once held that picture up for a quarter of a second.
+        /// A call begins whose bystanders could not be made on the way there: there was hardly any way. Whoever is in front of the officer is made
+        /// first, with the picture dark for as long as that takes, the others in the pictures after it (`MakeNext`). All of a crowd at once held
+        /// that picture up for a fifth of a second.
         public bool Soon
         {
             get => soon;
             set
             {
                 soon = value;
-                standMan = standWoman = null;
                 // The helper begins at the other end.
                 if (!value && later.Count > 0) people.SculptAhead(Enumerable.Reverse(later).Select(x => x.look).ToList());
             }
         }
         bool soon;
-        readonly List<(IPerson h, Look look)> later = new List<(IPerson, Look)>();
+        /// Stands in the row for everybody who is still to be made. Never seen.
+        IPerson nobody;
+        readonly List<(int i, Look look)> later = new List<(int, Look)>();
 
-        /// A few thousandths of a second of it a picture, at least one part or one person. False when nobody is left.
-        public bool DressNext()
+        /// Those the officer has before them first, nearest first: up to `Near` ms of them. Then a few ms of the others a picture.
+        public bool MakeNext(TypesFrame f, OfficerFrame eye)
         {
             if (later.Count == 0) return false;
             var since = System.Diagnostics.Stopwatch.StartNew();
-            do
+            (double far, bool seen) At(int i)
             {
-                // (The helper may have made somebody else's meanwhile.)
-                var at = later.FindIndex(x => BodyShapes.HasBody(x.look));
-                if (at < 0) BodyShapes.PrebuildBody(later[0].look);
-                else
-                {
-                    var (h, look) = later[at];
-                    later.RemoveAt(at);
-                    h.SetLook(look);
-                }
-            } while (later.Count > 0 && since.Elapsed.TotalMilliseconds < DressTime);
-            return true;
-        }
-        const double DressTime = 5;
-        void DressAll()
-        {
-            foreach (var (h, look) in later) h.SetLook(look);
-            later.Clear();
-        }
-
-        /// Somebody from the street of the same sex, whose body is there already if there is one; the same one for this whole call. (Nobody's is when the
-        /// quality has changed since.)
-        Look StandIn(Look look)
-        {
-            ref var mine = ref (look.woman ? ref standWoman : ref standMan);
-            if (mine != null) return mine;
-            foreach (var h in walkers.Concat(motorists))
-            {
-                if (h.Look.big || h.Look.woman != look.woman) continue;
-                mine ??= h.Look;
-                if (!BodyShapes.HasBody(h.Look)) continue;
-                return mine = h.Look;
+                if (f.civilians == null || i >= f.civilians.Count || eye == null) return (1e9, false);
+                double dx = f.civilians[i].pos.x - eye.pos.x, dz = f.civilians[i].pos.z - eye.pos.z, far = Math.Sqrt(dx * dx + dz * dz);
+                return (far, far < 3 || -Math.Sin(eye.yaw) * dx - Math.Cos(eye.yaw) * dz > far * 0.25);
             }
-            return mine ??= look;
+            bool Near((double far, bool seen) a) => a.seen && a.far < 25;
+            var line = later.Select(x => (x.i, x.look, at: At(x.i))).OrderBy(x => x.at.seen ? 0 : 1).ThenBy(x => x.at.far).ToList();
+            foreach (var (i, look, at) in line)
+            {
+                while (people.Prebuild(look)) { }
+                Put(i, look);
+                if (since.Elapsed.TotalMilliseconds > (Near(at) ? NearTime : LaterTime)) break;
+            }
+            // Once they have all been there it is over: turning round makes no dark picture.
+            return missing = missing && line.Exists(x => Near(x.at) && later.Exists(y => y.i == x.i));
         }
-        Look standMan, standWoman;
+        const double NearTime = 50, LaterTime = 5;
+        bool missing;
+
+        void Put(int i, Look look)
+        {
+            later.RemoveAll(x => x.i == i);
+            var h = people.Make(look, scene);
+            h.Bones.gun.visible = h.Bones.phone.visible = false;
+            bystanders[i] = h;
+        }
+        void MakeAll()
+        {
+            foreach (var (i, look) in later.ToList()) Put(i, look);
+        }
 
         public void SetSpeechScene(string id, double seed = 0)
         {
@@ -550,20 +539,22 @@ namespace PaidLeave.Core
         static void EmptyHands(IPerson h) => h.Bones.gun.visible = h.Bones.knife.visible = h.Bones.phone.visible = false;
         void Drop(List<IPerson> list)
         {
-            later.RemoveAll(x => list.Contains(x.h));
-            foreach (var h in list) h?.Dispose();
+            foreach (var h in list) if (h != nobody) h?.Dispose();
             list.Clear();
         }
 
         /// Somebody who looks like this: built ahead if there is one, else built now.
-        IPerson Take(Look look)
+        IPerson Take(Look look, bool soon = false)
         {
             if (!spare.TryGetValue(Key(look), out var list) || list.Count == 0)
             {
-                if (!Soon || BodyShapes.HasBody(look)) return people.Make(look, scene);
-                var late = people.Make(StandIn(look), scene);
-                later.Add((late, look));
-                return late;
+                if (!Soon || !soon) return people.Make(look, scene);
+                if (nobody == null)
+                {
+                    nobody = people.Make(OfficerDress(0), scene);
+                    nobody.Bones.root.visible = false;
+                }
+                return nobody;
             }
             var h = list[list.Count - 1];
             list.RemoveAt(list.Count - 1);
@@ -580,15 +571,19 @@ namespace PaidLeave.Core
 
         public void SetCivilians(IReadOnlyList<CivilianDef> defs, IReadOnlyList<ILook> looks = null)
         {
-            if (!Soon) DressAll();
+            if (!Soon) MakeAll();
             defs ??= Array.Empty<CivilianDef>();
             var dressed = AllDressed(looks);
             if (defs == civDefs && Alike(dressed, civLooks)) return;
             Drop(bystanders);
+            later.Clear();
+            missing = true;
             (civDefs, civLooks) = (defs, dressed);
             for (var i = 0; i < defs.Count; i++)
             {
-                var h = Take((i < dressed.Count ? dressed[i] : null) ?? Dressed(defs[i].look as ILook) ?? CIV_LOOKS[i % CIV_LOOKS.Length]);
+                var l = (i < dressed.Count ? dressed[i] : null) ?? Dressed(defs[i].look as ILook) ?? CIV_LOOKS[i % CIV_LOOKS.Length];
+                var h = Take(l, true);
+                if (h == nobody) later.Add((i, l));
                 h.Bones.gun.visible = h.Bones.phone.visible = false;
                 bystanders.Add(h);
             }
@@ -596,7 +591,6 @@ namespace PaidLeave.Core
 
         public void SetExtras(IReadOnlyList<ILook> looks)
         {
-            if (!Soon) DressAll();
             var dressed = AllDressed(looks);
             var key = string.Join("|", dressed.ConvertAll(Key)) + "#" + dressed.Count;
             if (key == extraKey || extraKey == "" && dressed.Count == 0) return;
@@ -1196,7 +1190,8 @@ namespace PaidLeave.Core
             LayLimbs(f);
             glances.Begin(f, camera, civDefs);
             for (var i = 0; i < bystanders.Count; i++)
-                if (glances.Skips(bystanders[i], i, f)) glances.Move(bystanders[i], f.civilians[i]);
+                if (bystanders[i] == nobody) continue;
+                else if (glances.Skips(bystanders[i], i, f)) glances.Move(bystanders[i], f.civilians[i]);
                 else PlaceBystander(bystanders[i], i, f);
             PlaceDoors(f);
             PlaceCars(f);
@@ -1450,7 +1445,7 @@ namespace PaidLeave.Core
         /// The people of the street while the unit is at a call, out of sight. All of them were made anew in the first picture after it, and the last one of
         /// the call, black because the bodycam is off, stayed up that long (0.2 to 0.5 s outside Unity).
         readonly Dictionary<string, IPerson> resting = new Dictionary<string, IPerson>();
-        const int RESTING_MAX = 64;
+        const int RESTING_MAX = 160;
         /// Who is not told by name or job is dressed by their place in the row.
         static string WalkerKey(int i, object who) => who == null ? "street " + i : who is string name ? "who " + name : "job " + who;
         void Rest(string key, IPerson h)

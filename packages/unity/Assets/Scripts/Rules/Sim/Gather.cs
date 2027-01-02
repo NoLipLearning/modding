@@ -261,7 +261,7 @@ namespace PaidLeave.Sim
             var room = SharedInterior.RoomAt(level, suspect.x, suspect.z);
             // Nothing to be seen through a wall: they gather round where the officers come, and look at the building.
             var middle = room == null && incident.id != "end-of-the-pier" ? suspect : officer;
-            var come = Math.Max(Math.Min(6, who.n), (int)Math.Round(who.n * Math.Max(0, Math.Min(1, (opts as WorldOpts)?.crowd ?? 1))));
+            var come = Come(who.n, (opts as WorldOpts)?.crowd);
             var left = come;
             // Trouble inside: nobody in their right mind waits at the door.
             var spots = Spots(level, middle, officer, clear, room != null ? 7 : 0);
@@ -274,6 +274,17 @@ namespace PaidLeave.Sim
             }
             return all.Count > 0 ? all : null;
         }
+
+        static int Come(int n, double? share) => Math.Max(Math.Min(6, n), (int)Math.Round(n * Math.Max(0, Math.Min(1, share ?? 1))));
+
+        /// <summary>
+        /// The call with as many onlookers as will come if there is room for all: how they look goes by their number alone, so their bodies can be made
+        /// before anybody knows where they stand.
+        /// </summary>
+        public static IIncident Expected(IIncident incident, double? share) =>
+            incident.real == null && incident.tutorial == null && CALLS.TryGetValue(incident.id, out var who)
+                ? Mobs.Incident(incident, new List<MobPlan> { new MobPlan { n = Come(who.n, share), name = who.name, mood = "gawk" } })
+                : incident;
 
         static List<MobClear> Way(Level level, XZ from, XZ to)
         {

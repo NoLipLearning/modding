@@ -140,24 +140,6 @@ namespace PaidLeave.People
             foreach (var seg in Segment.All) if (!cache.ContainsKey(seg.Key(v, Low)) || !tiles.ContainsKey(seg.TileKey(v, Low))) return false;
             return true;
         }
-        /// Whether somebody with this look can be put together without sculpting anything; the clothes may still be painted beside the game.
-        public static bool HasBody(Look c)
-        {
-            var v = Variant.For(c);
-            foreach (var seg in Segment.All) if (!cache.ContainsKey(seg.Key(v, Low))) return false;
-            return true;
-        }
-        /// Sculpts one part that `HasBody` still misses.
-        public static void PrebuildBody(Look c)
-        {
-            var v = Variant.For(c);
-            foreach (var seg in Segment.All)
-            {
-                if (cache.ContainsKey(seg.Key(v, Low))) continue;
-                Get(seg, v, Low);
-                return;
-            }
-        }
         /// Whether the picture of this look's clothes can be put together.
         public static bool HasClothes(Look c, bool? low = null)
         {

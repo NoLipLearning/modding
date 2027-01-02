@@ -102,7 +102,8 @@ static partial class Program
         var (words, orders, afresh) = ("", 0, false);
         var flickers = new Flickers();
         PaidLeave.Replay.PostParams lens = null;
-        answers["screen.Render"] = a => { drawn++; flickers.Seen((PaidLeave.Three.Scene)a[0], ((PaidLeave.Replay.PostParams)a[2]).flash, (double)a[3]); ((PaidLeave.Three.Scene)a[0]).UpdateMatrixWorld(); effects.Drawn(); return null; };
+        var faded = 0.0;
+        answers["screen.Render"] = a => { drawn++; faded = ((PaidLeave.Replay.PostParams)a[2]).fade; flickers.Seen((PaidLeave.Three.Scene)a[0], ((PaidLeave.Replay.PostParams)a[2]).flash, (double)a[3]); ((PaidLeave.Three.Scene)a[0]).UpdateMatrixWorld(); effects.Drawn(); return null; };
         // ORBIT=<folder>: pictures of the video's circling view (Orbit.cs).
         var circling = Environment.GetEnvironmentVariable("ORBIT");
         answers["screen.Draw"] = a =>
@@ -786,6 +787,7 @@ static partial class Program
         if (Environment.GetEnvironmentVariable("ALONE") == "shift")
         {
             double Of(string name, double or) => double.TryParse(Environment.GetEnvironmentVariable(name), out var v) ? v : or;
+            Sim.Gather.On = Environment.GetEnvironmentVariable("CROWDS") != "0";
             app.Desk.StartShift(Json.Object(("seed", Of("SEED", 12)), ("driverMode", "random"), ("twists", "random"), ("ragdoll", "floppy"), ("length", Of("LENGTH", 720)), ("early", true), ("time", Environment.GetEnvironmentVariable("TIME") ?? "day")));
             app.Desk.Mode = "play";
             app.Play.Input.Resume();
@@ -808,7 +810,7 @@ static partial class Program
             // Whoever is in the street, and whether it is still them after a call: made anew they held up its last picture, a black one.
             List<PaidLeave.People.IPerson> Street() => ((List<PaidLeave.People.IPerson>)app.Views.GetType().GetField("walkers", hidden).GetValue(app.Views)).ToList();
             var (street, patrolled, strangers, closed) = (new List<PaidLeave.People.IPerson>(), true, 0, 0);
-            var (lateOnes, slowest, wrongly) = (0, 0, 0);
+            var (lateOnes, slowest, wrongly, nobodies, waiting, awaited, unseen) = (0, 0, 0, 0, 0, 0, 0);
             var (dark, longest, next, before, seen) = (0.0, 0.0, 0.0, GC.GetTotalAllocatedBytes(), "");
             for (var i = 0; i < Of("LENGTH", 720) * 60 && app.Desk.Mode == "play"; i++)
             {
@@ -830,20 +832,49 @@ static partial class Program
                     next += 120;
                 }
                 if (s.call != null && w == s.call && w.scene?.clock == null && app.Views.Everybody) asPlayed[w.seed] = (PaidLeave.Town.TimeOfDay.ShownClock(w.incident.clock), Sky());
+                var wasOn = s.call != null;
+                // A line of dispatch's that nobody gets round to, as behind a talkative scene.
+                if (wasOn && i % 30 == 0) { app.Sounds.Engine.Speech.Say("Birch Market. Vendor won't pack up.", "dispatch"); app.Sounds.Engine.Speech.Say("Birch Market, 18 Market St.", "dispatch"); }
                 app.Play.Advance(1 / 30.0);
+                if (wasOn && app.Play.Shift.call == null)
+                {
+                    var queue = app.Sounds.Engine.Speech.GetType().GetField("queue", hidden).GetValue(app.Sounds.Engine.Speech);
+                    foreach (var q in (System.Collections.IEnumerable)queue.GetType().GetField("queue", hidden).GetValue(queue))
+                        if (((PaidLeave.GameSound.SpeechQueue.Job)q.GetType().GetField("Job", hidden).GetValue(q)).Radio) waiting++;
+                }
                 if (app.Play.Shift.call != null && patrolled)
                 {
                     (street, patrolled) = (Street(), false);
-                    // Whoever was not ready in time puts on their own clothes within a second of pictures.
+                    // Whoever was not ready in time is there a few pictures later, and out of sight until then.
                     object Mine(string name) => app.Views.GetType().GetField(name, hidden).GetValue(app.Views);
                     int Late() => ((System.Collections.ICollection)Mine("later")).Count;
+                    List<PaidLeave.People.IPerson> There() => (List<PaidLeave.People.IPerson>)Mine("bystanders");
+                    var asked = (List<PaidLeave.Sculpting.Look>)Mine("civLooks");
+                    string Worn(PaidLeave.Sculpting.Look l) => $"{l.top} {l.bottom} {l.skin} {l.hair} {l.outfitName} {l.woman} {l.build} {l.hat}";
+                    var opening = true;
+                    void Dressed()
+                    {
+                        var gone = false;
+                        for (var k = 0; k < Math.Min(asked.Count, There().Count); k++)
+                            if (asked[k] is { } l && There()[k].Bones.root.visible && Worn(l) != Worn(There()[k].Look)) wrongly++;
+                        // The picture lies between the last two.
+                        var f = app.Play.World.frames[Math.Max(0, app.Play.World.frames.Count - 2)];
+                        var officer = f.officer;
+                        for (var k = 0; k < There().Count && k < f.civilians.Count; k++)
+                        {
+                            double dx = f.civilians[k].pos.x - officer.pos.x, dz = f.civilians[k].pos.z - officer.pos.z, far = Math.Sqrt(dx * dx + dz * dz);
+                            gone |= There()[k] == Mine("nobody") && far < 24 && -Math.Sin(officer.yaw) * dx - Math.Cos(officer.yaw) * dz > far * 0.35;
+                        }
+                        // Only from the first picture on: whoever spins round right after it may see one of the others come.
+                        if (!(opening &= gone)) return;
+                        awaited++;
+                        if (faded < 1) unseen++;
+                    }
                     lateOnes += Late();
                     var turns = 0;
-                    for (; Late() > 0 && turns < 200; turns++) Turn(1 / 1000.0);
+                    for (; (Late() > 0 || turns < 2) && turns < 200; turns++) { app.Play.Advance(1 / 30.0); Turn(1 / 1000.0); Dressed(); }
                     slowest = Math.Max(slowest, turns);
-                    var (asked, them) = ((List<PaidLeave.Sculpting.Look>)Mine("civLooks"), (List<PaidLeave.People.IPerson>)Mine("bystanders"));
-                    for (var k = 0; k < Math.Min(asked.Count, them.Count); k++)
-                        if (asked[k] is { } l && (l.top, l.bottom, l.skin, l.hair, l.outfitName, l.woman, l.build, l.hat) != (them[k].Look.top, them[k].Look.bottom, them[k].Look.skin, them[k].Look.hair, them[k].Look.outfitName, them[k].Look.woman, them[k].Look.build, them[k].Look.hat)) wrongly++;
+                    nobodies += There().Count(h => h == Mine("nobody"));
                 }
                 if (i % 15 == 0 || app.Play.Shift.call == null && !patrolled) Turn(1 / 1000.0);
                 if (app.Play.Shift.call == null && !patrolled && app.Desk.Mode == "play")
@@ -853,7 +884,8 @@ static partial class Program
                 }
             }
             Want(closed > 0 && street.Count > 0 && strangers == 0, $"after {closed} calls the same {street.Count} people are in the street, {strangers} made anew");
-            Want(wrongly == 0 && slowest < 200, $"{lateOnes} people were not ready as a call began; all in their own clothes {slowest} pictures later at most, {wrongly} not");
+            Want(wrongly == 0 && unseen == 0 && nobodies == 0 && slowest < 200, $"{lateOnes} people were not ready as a call began; all there {slowest} pictures later at most, {nobodies} never, {wrongly} seen in somebody else's clothes; {awaited} first pictures with somebody missing before the officer, {unseen} of them not dark");
+            Want(waiting == 0, $"{waiting} radio lines of a call that is over still wait to be said");
             var finished = app.Play.Shift.calls.FindAll(c => c.recording != null && asPlayed.ContainsKey(c.recording.seed));
             app.Video.Videos.Exit();
             app.Desk.Mode = "video";
