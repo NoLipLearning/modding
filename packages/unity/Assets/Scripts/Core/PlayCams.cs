@@ -71,7 +71,7 @@ namespace PaidLeave.Core
         // ---- watch.ts: out for the call, the picture goes over to a partner's bodycam (plan O4) ----
 
         /// Officer `i`'s frame (the host is `f.officer`, the rest are `f.others` in order).
-        public static OfficerFrame FrameOf(TypesFrame f, int i) => i == 0 ? f.officer : f.others.At(i - 1);
+        public static OfficerFrame FrameOf(TypesFrame f, int i) => i == 0 ? f.officer : f.others == null ? null : f.others.At(i - 1);
         /// You are out (not just down, waiting for a revive): the call goes on without you.
         public static bool IsOut(OfficerFrame own) => !own.alive && own.lying != true;
         /// The partner to watch: `current` while they are still up, else the next one up after it, going round (`step` 1 moves on by one).
