@@ -47,7 +47,9 @@ sealed class Counted : ISceneHost
     public void Dress(int id, float[] edge, float[] cloth, float[] paint, float[] mask) { }
     public void Parts(int id, (int start, int count)[] parts) { }
     public void Paint(int id, PaintLook p) { paints.Add(id); looks[id] = p; }
-    public void Picture(int id, int w, int h, double[] orders, IReadOnlyList<string> words, PictureLook how) { pictures.Add(id); load.pictures++; if (wide.TryGetValue(id, out var was) && was != (w, h)) resized++; wide[id] = (w, h); Is(id, w * h * 4L * 4 / 3); }
+    /// What the last sheet of a face's size was painted from.
+    public double[] face;
+    public void Picture(int id, int w, int h, double[] orders, IReadOnlyList<string> words, PictureLook how) { if (w == 480) face = orders; pictures.Add(id); load.pictures++; if (wide.TryGetValue(id, out var was) && was != (w, h)) resized++; wide[id] = (w, h); Is(id, w * h * 4L * 4 / 3); }
     public void Dots(int id, byte[] data) { }
     public void Image(int id, byte[] data) { }
     public void Fur(int id, IReadOnlyDictionary<string, double[]> coat, float[] table, int wide, int high) { }

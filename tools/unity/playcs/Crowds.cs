@@ -326,6 +326,53 @@ static partial class Program
         check(moved == 1 && red == 1 && creeps is >= 10 and <= 50, $"one that moves, changes its colour or creeps is (creeping a tenth of a dot: {creeps} times)");
     }
 
+    /// The incident video goes back in time: somebody shot in the face, 30 seconds dead, is seen again half a second after the shot, and as they were
+    /// before it. What is on the face then has to be what belongs there.
+    static void JumpBack(Action<bool, string> check)
+    {
+        var scene = new PaidLeave.Three.Scene();
+        var dead = new PaidLeave.People.Person(new PaidLeave.Sculpting.Look(), scene);
+        var eye = new PaidLeave.Three.PerspectiveCamera(70, 1, 0.1, 100);
+        eye.position.Set(0, 1.5, 1.5);
+        eye.LookAt(0, 1.5, 0);
+        eye.UpdateMatrixWorld();
+        var host = new Counted();
+        PaidLeave.Three.Page page = null;
+        int off = 0, painted = 0, pictures = 0;
+        double[] At(double t, string mood)
+        {
+            dead.SetClock(t);
+            scene.UpdateMatrixWorld();
+            PaidLeave.People.FaceRig.LookFrom(eye, 1, t);
+            dead.SetFace(new PaidLeave.People.FaceInput { mood = mood });
+            if (page == null) scene.Traverse(o => { if (o is PaidLeave.Three.Mesh m && m.material?.map is { source: { canvas: { width: 480 } c } }) page = c; });
+            // (Nothing written down since: it wasn't drawn again.)
+            var wanted = page.orders.ToArray();
+            host.Draw(scene, eye);
+            pictures++;
+            if (host.load.pictures > 0) painted++;
+            // What this picture asked for is what is on the face, whether it was painted again or not.
+            if (wanted.Length > 0 && (wanted.Length != host.face.Length || Enumerable.Range(0, wanted.Length).Any(i => Math.Abs(wanted[i] - host.face[i]) > 0.004))) off++;
+            return host.face;
+        }
+        double[] Play(double from, double to, string mood) { var f = At(from, mood); for (var t = from + 1 / 60.0; t < to; t += 1 / 60.0) f = At(t, mood); return f; }
+        bool Like(double[] a, double[] b) => a.Length == b.Length && Enumerable.Range(0, a.Length).All(i => Math.Abs(a[i] - b[i]) < 0.5);
+        Play(0, 1, "calm");
+        dead.Carve(PaidLeave.People.Joint.Neck, new PaidLeave.Three.Vector3(0.05, 0.25, 0.25), 0.03, 7);
+        Play(1, 31, "out");
+        painted = pictures = 0;
+        var late = Play(31, 33, "out");
+        var still = painted;
+        var wasPictures = pictures;
+        var back = At(1.5, "out");
+        // (A jump settles straight into the new face, so the first half second after the shot, still moving, is not for comparing.)
+        double[] later = Play(1.5, 31, "out"), again = At(1.5, "out");
+        check(off == 0 && !Like(back, late) && Like(back, again) && Like(later, late), "a dead face goes back with the video: half a second after the shot it isn't the face of 30 s later, and that one comes again when its time comes");
+        check(still < wasPictures / 4, $"and lying there it is painted {still} times in {wasPictures} pictures");
+        dead.Heal();
+        check(!Like(Play(0.5, 1, "calm"), back) && off == 0, $"before the shot the face is whole again (a wrong face in {off} pictures)");
+    }
+
     static int Crowds(PaidLeave.Replay.CallBook book, string only, string part = "0/1")
     {
         if (only == "calls") return CrowdCalls(book, part);
@@ -336,7 +383,7 @@ static partial class Program
         var bad = 0;
         void Check(bool ok, string what) { if (!ok) bad++; Console.WriteLine($"{(ok ? "ok  " : "BAD ")} {what}"); }
 
-        if (only is "check" or "coat") { Coat(Check); Repaint(Check); }
+        if (only is "check" or "coat") { Coat(Check); Repaint(Check); JumpBack(Check); }
         if (only == "coat") return bad > 0 ? 1 : 0;
         if (only == "film")
         {
