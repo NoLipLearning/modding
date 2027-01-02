@@ -483,6 +483,8 @@ namespace PaidLeave.People
 
         // ---- a fall ----
 
+        static readonly Quaternion heel = new Quaternion();
+        static readonly Vector3 sideways = new Vector3(1, 0, 0);
         readonly Matrix4[] worlds = new Matrix4[Bones.Count];
         static readonly Matrix4 local = new Matrix4(), inverse = new Matrix4();
         static readonly Vector3 scale = new Vector3();
@@ -544,7 +546,9 @@ namespace PaidLeave.People
                 var e = worlds[(int)(i == 1 ? Joint.KneeR : Joint.KneeL)].elements;
                 var floor = Hills.Y(e[12] - e[4] * Rig.Shin * Rig.Scale, e[14] - e[6] * Rig.Shin * Rig.Scale);
                 var ankleY = (e[13] - e[5] * Rig.Shin * Rig.Scale - floor) / Rig.Scale;
-                steps.Loose(i, ankleY, Math.Atan2(-e[9], e[5]), 0.25);
+                var pitch = Math.Atan2(-e[9], e[5]);
+                steps.Loose(i, ankleY, pitch, 0.25);
+                bones.legs[i].knee.quaternion.Multiply(heel.SetFromAxisAngle(sideways, steps.Through(i, ankleY, pitch, t - drawnAt)));
             }
             Settle(t);
             noPop.Follow(t);
