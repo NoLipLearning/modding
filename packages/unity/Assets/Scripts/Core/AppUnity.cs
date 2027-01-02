@@ -36,6 +36,7 @@ namespace PaidLeave.Core
         readonly App app;
         readonly Film film;
         readonly ReadyUnity states;
+        readonly SweepUnity sweep;
         /// Nobody plays: a film or a speed test.
         readonly bool alone;
         /// Whether the last picture was behind the loading card, and when that went (`--card`).
@@ -54,9 +55,11 @@ namespace PaidLeave.Core
             slow.RemoveAt(least);
             return true;
         }
-        (double at, float work, int sweeps, string parts, string ran) before;
+        (double at, float work, int sweeps, string parts, string ran, double steps) before;
         double ready, first = -1;
         int swept;
+        /// Steps of the rules up to the last picture.
+        double steps;
         readonly TalkUnity talk;
         RoomUnity room;
         ReportsUnity reports;
@@ -106,6 +109,7 @@ namespace PaidLeave.Core
             clear.Apply();
             Shader.SetGlobalTexture("_HudSheet", clear);
             states = new ReadyUnity(Arg("--trace-states"), args.Contains("--cold"), args.Contains("--ready-at-once"));
+            sweep = new SweepUnity(args.Contains("--old-sweep"));
             under = hud.UnderPage();
             page.Below = under.Below;
             flecks = new FlecksUnity(game.paint);
@@ -203,6 +207,7 @@ namespace PaidLeave.Core
                 under.Show();
                 hud.Show(film != null);
             }
+            sweep.Turn();
             // The card has just gone: what counts begins here.
             if (speed != null && behindCard && !app.Waiting)
             {
@@ -216,7 +221,7 @@ namespace PaidLeave.Core
             if (speed != null && !behindCard)
             {
                 var work = (System.Diagnostics.Stopwatch.GetTimestamp() - from) * 1000f / System.Diagnostics.Stopwatch.Frequency;
-                if (++pictures is 1 or 61) { swept = GC.CollectionCount(0); Timed.Begin(); Timed.Last = ""; }
+                if (++pictures is 1 or 61) { swept = GC.CollectionCount(0); sweep.Begin(); steps = app.Play.World?.tick ?? 0; Timed.Begin(); Timed.Last = ""; }
                 else Timed.Next();
                 if (pictures > 60)
                 {
@@ -226,8 +231,10 @@ namespace PaidLeave.Core
                 // Unity says how long a picture took once the next one begins, so what it was made of is kept until then.
                 var all = Time.unscaledDeltaTime * 1000;
                 if (pictures > 1 && all > 33 && Longest(all))
-                    slow.Add((all, FormattableString.Invariant($"  {before.at - lifted:0.0} s, picture {pictures - 1}: {all:0.0} ms, our C# {before.work:0.0}{before.ran}, {(GC.CollectionCount(0) > before.sweeps ? "memory swept" : "no sweep")}; {before.parts}")));
-                before = (clock, work, GC.CollectionCount(0), Timed.Last, ranFrom < 0 || work < 33 ? "" : FormattableString.Invariant($" (the processor worked on it for {Ran() - ranFrom:0} of them)"));
+                    slow.Add((all, FormattableString.Invariant($"  {before.at - lifted:0.0} s, picture {pictures - 1}: {all:0.0} ms, our C# {before.work:0.0}{before.ran}, {(GC.CollectionCount(0) > before.sweeps ? "memory swept" : "no sweep")}, {before.steps:0} steps of the rules; {before.parts}")));
+                var tick = app.Play.World?.tick ?? 0;
+                before = (clock, work, GC.CollectionCount(0), Timed.Last, ranFrom < 0 || work < 33 ? "" : FormattableString.Invariant($" (the processor worked on it for {Ran() - ranFrom:0} of them)"), tick - steps);
+                steps = tick;
             }
             if (until >= 0 && !behindCard && clock > until)
             {
@@ -278,7 +285,7 @@ namespace PaidLeave.Core
                 + $"the slowest second: {seconds.Min()} pictures, {seconds.IndexOf(seconds.Min())} s after the first one counted; seconds under 60 pictures: {seconds.Count(x => x < 60)} of {seconds.Count}\n"
                 + $"start: {ready:0.0} s to make the game, {first:0.0} s from the double click to the first picture\n"
                 + $"made ready beside it: {Beforehand.Made} pieces in {Beforehand.Took:0.0} s{(Beforehand.Done ? "" : ", not done yet")}\n"
-                + $"memory: C# {GC.GetTotalMemory(false) / 1048576} MB, Unity {UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576} MB, swept {GC.CollectionCount(0) - swept} times\n"
+                + $"memory: C# {GC.GetTotalMemory(false) / 1048576} MB, Unity {UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576} MB, swept {GC.CollectionCount(0) - swept} times\n{sweep.Said}\n"
                 + $"what our C# is made of, in an average picture:\n{Timed.Say()}"
                 + $"{states.Said}\npictures over 33 ms, from the very first on, the {slow.Count} longest (what is not our C# is Unity and the graphics card):\n{string.Join("\n", slow.Select(x => x.what))}\n";
         }
@@ -298,6 +305,7 @@ namespace PaidLeave.Core
             Application.focusChanged -= talk.Focus;
             Eye.Shut();
             states.Dispose();
+            sweep.Dispose();
             reports.Dispose();
             talk.Dispose();
             limp?.Dispose();
