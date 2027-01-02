@@ -140,16 +140,42 @@ namespace PaidLeave.People
         static double swept;
         static readonly Vector3 _half = new Vector3();
 
-        /// From joint to joint: how far along it, and half how wide and deep (rig units).
-        static readonly (Joint on, double from, double to, double wide, double deep)[] Parts =
+        /// From joint to joint: how far along it, and half how wide and deep an everyday body is there (rig units).
+        static readonly (Joint on, string name, double from, double to, double wide, double deep)[] Parts =
         {
-            (Joint.Spine, -0.05, 0.42, 0.17, 0.12), (Joint.Neck, 0.08, 0.5, 0.2, 0.2),
-            (Joint.ShoulderL, 0.02, -0.3, 0.06, 0.06), (Joint.ElbowL, 0, -0.24, 0.05, 0.05), (Joint.HandL, 0, -0.24, 0.045, 0.045),
-            (Joint.ShoulderR, 0.02, -0.3, 0.06, 0.06), (Joint.ElbowR, 0, -0.24, 0.05, 0.05), (Joint.HandR, 0, -0.24, 0.045, 0.045),
+            (Joint.Spine, "spine", -0.05, 0.42, 0.17, 0.12), (Joint.Neck, "neck", 0.08, 0.5, 0.2, 0.2), (Joint.Hips, "hips", -0.12, 0.08, 0.16, 0.12),
+            (Joint.ShoulderL, "shoulderL", 0.02, -0.3, 0.06, 0.06), (Joint.ElbowL, "elbowL", 0, -0.24, 0.05, 0.05), (Joint.HandL, "handL", 0, -0.24, 0.045, 0.045),
+            (Joint.ShoulderR, "shoulderR", 0.02, -0.3, 0.06, 0.06), (Joint.ElbowR, "elbowR", 0, -0.24, 0.05, 0.05), (Joint.HandR, "handR", 0, -0.24, 0.045, 0.045),
         };
 
+        /// The same for this very body: a big man's belly and sleeves are twice an everyday one's.
+        public static (double x, double z, double wide, double deep)[] Girth(IBodyParts body)
+        {
+            var all = new (double, double, double, double)[Parts.Length];
+            var at = new Vector3();
+            for (var i = 0; i < Parts.Length; i++)
+            {
+                var (on, _, from, to, wide, deep) = Parts[i];
+                // How far it is to the skin to each side, at the thickest spot.
+                double Far(double dx, double dz)
+                {
+                    var most = 0.0;
+                    for (var k = 1; k < 5; k++)
+                    {
+                        var far = 0.0;
+                        while (far < 0.6 && body.Depth(on, at.Set(dx * (far + 0.015), from + (to - from) * k / 5, dz * (far + 0.015))) < 0) far += 0.015;
+                        most = Math.Max(most, far);
+                    }
+                    return most;
+                }
+                double l = Far(-1, 0), r = Far(1, 0), b = Far(0, -1), f = Far(0, 1);
+                all[i] = l + r < 0.03 || b + f < 0.03 ? (0, 0, wide, deep) : ((r - l) / 2, (f - b) / 2, (l + r) / 2, (b + f) / 2);
+            }
+            return all;
+        }
+
         /// He stands like this now.
-        public static void Stands(object who, Bones b, double t)
+        public static void Stands(object who, Bones b, (double x, double z, double wide, double deep)[] girth, double t)
         {
             if (!standing.TryGetValue(who, out var s))
             {
@@ -159,10 +185,11 @@ namespace PaidLeave.People
             b.PlaceJoints(Joint.Spine);
             for (var i = 0; i < Parts.Length; i++)
             {
-                var (on, from, to, wide, deep) = Parts[i];
+                var (on, _, from, to, _, _) = Parts[i];
+                var (mx, mz, wide, deep) = girth[i];
                 var x = s.parts[i];
                 b[on].matrixWorld.Decompose(_p, x.turn, _half);
-                _p.Set(0, (from + to) / 2, 0).ApplyMatrix4(b[on].matrixWorld);
+                _p.Set(mx, (from + to) / 2, mz).ApplyMatrix4(b[on].matrixWorld);
                 (x.x, x.y, x.z) = (_p.x, _p.y, _p.z);
                 (x.hx, x.hy, x.hz) = (wide * _half.x, Math.Abs(from - to) / 2 * _half.y, deep * _half.z);
             }
@@ -184,6 +211,28 @@ namespace PaidLeave.People
                 if (Math.Abs(chest.x - p.x) > Near || Math.Abs(chest.z - p.z) > Near || Math.Abs(chest.y - p.y) > Near) continue;
                 to.AddRange(v.parts);
             }
+        }
+
+        /// How much room there is in front of somebody's chest (`spine`) until the next person (m).
+        public static double RoomAhead(Object3D spine, object who, double t)
+        {
+            var room = 9.0;
+            _back.SetFromRotationMatrix(spine.matrixWorld).Invert();
+            _s.Set(0, 0.25, 0).ApplyMatrix4(spine.matrixWorld);
+            foreach (var (k, v) in standing)
+            {
+                if (k == who || Math.Abs(v.t - t) > 0.1 || Math.Abs(v.parts[0].x - _s.x) > Near || Math.Abs(v.parts[0].z - _s.z) > Near) continue;
+                for (var i = 0; i < v.parts.Length; i++)
+                {
+                    var s = v.parts[i];
+                    // His hands move about too much to go by, and his head is above.
+                    if (i == 1 || i == 5 || i == 8) continue;
+                    var thick = Math.Max(s.hx, s.hz);
+                    _p.Set(s.x - _s.x, s.y - _s.y, s.z - _s.z).ApplyQuaternion(_back);
+                    if (_p.z > 0 && Math.Abs(_p.x) < 0.24 + thick && Math.Abs(_p.y) < 0.2 + s.hy) room = Math.Min(room, _p.z - thick);
+                }
+            }
+            return room;
         }
 
         static readonly Vector3 _p = new Vector3();

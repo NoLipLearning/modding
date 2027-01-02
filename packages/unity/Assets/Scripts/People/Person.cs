@@ -604,6 +604,7 @@ namespace PaidLeave.People
         }
         public string Held => dressed.carry.Kind;
         public bool Settled => dressed.carry.Settled;
+        public bool Cuffed => dressed.Cuffed;
         public bool HardHead => look.hat == "fireHelmet" || (look.hairdo == "bun" && look.woman);
 
         Hung hung;

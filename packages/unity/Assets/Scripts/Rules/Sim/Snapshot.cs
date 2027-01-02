@@ -95,6 +95,8 @@ namespace PaidLeave.Sim
                 rngFx = rngFx,
                 toppled = rest.toppled,
                 knocked = rest.knocked,
+                scuffle = rest.scuffle,
+                scuffled = rest.scuffled,
             };
         }
     }

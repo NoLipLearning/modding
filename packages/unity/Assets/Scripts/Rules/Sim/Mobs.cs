@@ -919,6 +919,14 @@ namespace PaidLeave.Sim
             bool Wall(double ax, double az)
             {
                 foreach (var b in StopCar.GeometryNow(world).solids) if (ax > b.minX - 0.45 && ax < b.maxX + 0.45 && az > b.minZ - 0.45 && az < b.maxZ + 0.45) return true;
+                for (var i = 0; i < (world.level.doors?.Count ?? 0); i++)
+                {
+                    var door = world.level.doors[i];
+                    if (world.doors[i].off != null || Math.Abs(ax - door.hinge.x) > 2 || Math.Abs(az - door.hinge.z) > 2) continue;
+                    var panel = Doors.DoorSegment(door, world.doors[i].angle);
+                    var near = Doors.ClosestOnSegment(new Vec3 { x = ax, y = 0, z = az }, panel[0], panel[1]);
+                    if ((near.x - ax) * (near.x - ax) + (near.z - az) * (near.z - az) < 0.2) return true;
+                }
                 return false;
             }
             // Right beside one they only stumble: whichever way they go down, their head would go through.

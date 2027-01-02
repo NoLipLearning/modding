@@ -144,7 +144,7 @@ static partial class Program
         LanCheck.RealRoom ours = null;
         var watch = Stopwatch.StartNew();
         // Those who fall lie as Unity has them (its own physics, ../physx), and not only as the rules do. OWN=1: as the rules do.
-        var unity = Environment.GetEnvironmentVariable("ALONE") is "fallen" or "runners" && Environment.GetEnvironmentVariable("OWN") == null && Program.PhysX() ? new Program.Real() : null;
+        var unity = Environment.GetEnvironmentVariable("ALONE") is "fallen" or "runners" && Environment.GetEnvironmentVariable("OWN") == null && Program.PhysX() ? new PaidLeave.Core.Measured(new PaidLeave.People.LimpPhysics(new PaidLeave.Limp { wild = PaidLeave.Sim.Mayhem.On })) : null;
         var app = new App(new AppParts
         {
             Limp = unity,
@@ -341,6 +341,16 @@ static partial class Program
                     {
                         var through = d.rods.Any(l => g0.glass.Any(p => l.a.y > p.center.y - p.half.y && l.b.y > p.center.y - p.half.y && Cross(p.center.x, p.center.z, p.half.x, p.half.z, l.a.x, l.a.z, l.b.x, l.b.z))
                             || g0.colliders.Any(b => b.half.y > 0.2 && Math.Abs(b.center.x - l.a.x) < b.half.x + 2 && Math.Abs(b.center.z - l.a.z) < b.half.z + 2 && In(b.center, b.half, (l.a.x + l.b.x) / 2, (l.a.y + l.b.y) / 2, (l.a.z + l.b.z) / 2) > 0.03));
+                        for (var i = 0; !through && i < (w.level.doors?.Count ?? 0); i++)
+                        {
+                            var door = w.level.doors[i];
+                            if (w.doors[i].off != null || Math.Abs(door.hinge.x - d.c.pos.x) > 3 || Math.Abs(door.hinge.z - d.c.pos.z) > 3) continue;
+                            var panel = PaidLeave.Sim.Doors.DoorSegment(door, w.doors[i].angle);
+                            // A limb crosses a door if its two ends are on either side of it.
+                            static double Side((double x, double z) p, (double x, double z) q, double x, double z) => (q.x - p.x) * (z - p.z) - (q.z - p.z) * (x - p.x);
+                            var (p, q) = ((panel[0].x, panel[0].z), (panel[1].x, panel[1].z));
+                            through = d.rods.Any(l => Side(p, q, l.a.x, l.a.z) * Side(p, q, l.b.x, l.b.z) < 0 && Side((l.a.x, l.a.z), (l.b.x, l.b.z), p.Item1, p.Item2) * Side((l.a.x, l.a.z), (l.b.x, l.b.z), q.Item1, q.Item2) < 0);
+                        }
                         if (!through) continue;
                         walls++;
                         if (who) Console.WriteLine($"     {call} {w.t:0.00} {d.c.id} lies in a wall or a window, {d.c.pos.x:0.00} {d.c.pos.z:0.00}");
@@ -456,7 +466,7 @@ static partial class Program
             {
                 app.Alone("crowd:60:side", seed);
                 Turn(6);
-                var sunk = unity == null ? null : new Program.Sunk(unity);
+                var sunk = unity == null ? null : new PaidLeave.Core.Sunk(unity);
                 var looked = 0;
                 var since = new Dictionary<string, int>();
                 for (var k = 0; k < 7 * 30; k++)
@@ -912,6 +922,21 @@ static partial class Program
                 Turn(0.2);
             }
             Want(faults == 0, $"{faults} faults in all");
+            return faults;
+        }
+        // ALONE=film CALL=bar-fight SHOTS=<folder> TIMES=19,19.2: what a film in Unity (`--film`) sees at those seconds, for shots.mjs to draw.
+        if (Environment.GetEnvironmentVariable("ALONE") == "film")
+        {
+            app.Alone(Environment.GetEnvironmentVariable("CALL") ?? "bar-fight", 12);
+            (PaidLeave.Three.Scene scene, PaidLeave.Three.PerspectiveCamera eye) seen = default;
+            answers["screen.Render"] = a => { seen = ((PaidLeave.Three.Scene)a[0], (PaidLeave.Three.PerspectiveCamera)a[1]); seen.scene.UpdateMatrixWorld(); effects.Drawn(); return null; };
+            var at = 0.0;
+            foreach (var t in Environment.GetEnvironmentVariable("TIMES").Split(',').Select(x => double.Parse(x, System.Globalization.CultureInfo.InvariantCulture)))
+            {
+                for (; at < t - 0.01; at += 1 / 30.0) Turn(1 / 30.0);
+                var o = app.Play.World.officer.pos;
+                Shots.Write($"{Environment.GetEnvironmentVariable("SHOTS")}/film-{t:000.00}.tri", seen.scene, seen.eye, seen.eye.fov, new(o.x, 0, o.z), 7);
+            }
             return faults;
         }
         // ALONE=hot-air: the march in inflatable suits, from its button in the menu to the card at the end (SHOTS: a folder for pictures).
