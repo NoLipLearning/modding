@@ -15,6 +15,7 @@ namespace PaidLeave.Core
     // itself and the display on top.
     public sealed partial class Play
     {
+        DrivingHands steering;
         readonly F.Project project;
         readonly R.Officer ownSeen = new R.Officer();
         readonly R.TumbleCam tumble = new R.TumbleCam(Town.Terrain.GroundY);
@@ -329,7 +330,13 @@ namespace PaidLeave.Core
             var rd = o.reloadUntil - w.t;
             var rt = own.weapon == 2 ? w.equipment.taser.reloadTime : w.equipment.pistol.reloadTime;
             var reload = rd > 0 ? 1 - rd / rt : 0;
-            var weapon = own.alive ? (int)own.weapon : 0;
+            bool seated = own.seated == true;
+            var weapon = PaidLeave.Models.SteeringGrip.Tool(own.alive, seated, (int)own.weapon);
+            var ride = seated && own.alive && there && !away ? VehicleRules.SeatOf(w, meIdx) : null;
+            var driving = ride != null && ride.seat == 0 && ride.car.police ? ride.car : null;
+            var cabin = driving == null ? null : (d.views as ViewsLink)?.PatrolAt(driving.pos.x, driving.pos.z);
+            if (cabin != null) steering ??= new DrivingHands();
+            steering?.Show(cabin, driving?.steer ?? 0);
             chest?.PistolState(o.ammo == 0);
             var left = tasers.Before(w);
             if (chest != null)
@@ -366,8 +373,8 @@ namespace PaidLeave.Core
             ShowBulge(w);
             ShowProps(w);
             // Both hands are on the patient: the weapon is out of sight until the dressing is on.
-            if (d.gore?.Aiding() == true || away) chest?.CamOff(1, 0, 0);
-            if (Outside != null) chest?.NoHands();
+            if (seated || d.gore?.Aiding() == true || away) chest?.CamOff(1, 0, 0);
+            if (seated || Outside != null) chest?.NoHands();
             tasers.After(w, still);
             cues?.Update(new S.ToolState
             {

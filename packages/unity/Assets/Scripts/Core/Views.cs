@@ -156,6 +156,7 @@ namespace PaidLeave.Core
         readonly GroundLimbs groundLimbs;
         readonly SceneProps props;
         readonly MovingCars cars;
+        internal PaidLeave.Three.Group PatrolAt(double x, double z) => cars.PatrolAt(x, z);
         readonly SprungCars springs;
         readonly TyreSmoke tyreSmoke;
         readonly Clods clods;
