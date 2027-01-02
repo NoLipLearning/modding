@@ -31,6 +31,7 @@ namespace PaidLeave.Core
             var flung = 0;
             var awake = new HashSet<Walker>();
             var ways = new List<(double x, double z, double v)>();
+            var seen = new Dictionary<int, (Vec3 at, Vec3 look)>();
 
             void Person(double x, double z, double yaw)
             {
@@ -205,11 +206,46 @@ namespace PaidLeave.Core
                         // Not past the railway crossing, whose barrier would be in front of it all.
                         return (new Vec3 { x = Math.Max(at.x - 10, -88.4), y = 1.7, z = -82.5 }, new Vec3 { x = Math.Max(at.x - 4, -88.3), y = 1.1, z = -74.6 }, 62);
                     }
+                    case var _ when tumbles:
+                    {
+                        // They are all over town: three of them, one after the other, each from just before he flies.
+                        var n = Math.Min(f.t < 2.8 ? 0 : f.t < 4.7 ? 8 : 15, pins.Count - 1);
+                        if (!seen.TryGetValue(n, out var shot)) seen[n] = shot = Beside(w, pins[n].x, pins[n].z, ways[n].x, ways[n].z);
+                        return (new Vec3 { x = shot.at.x, y = shot.at.y, z = shot.at.z }, new Vec3 { x = shot.look.x, y = shot.look.y, z = shot.look.z }, 50);
+                    }
                     default:
                         if (front) return (new Vec3 { x = -21.9, y = 2.6, z = -22.3 }, new Vec3 { x = -21.9, y = 0.3, z = -18.7 }, 62);
                         return (new Vec3 { x = -27, y = 1.5, z = -21.6 }, new Vec3 { x = -22.4, y = 0.6, z = -19.4 }, 58);
                 }
             }
+        }
+
+        /// Where to stand to see somebody at (x, z) fly along (dx, dz): from the side, with nothing between, as far off as there is room.
+        static (Vec3 at, Vec3 look) Beside(World w, double x, double z, double dx, double dz)
+        {
+            var boxes = SharedInterior.LevelGeometry(w.level).colliders;
+            var look = new Vec3 { x = x + dx * 1.2, y = 0.7, z = z + dz * 1.2 };
+            bool Clear(Vec3 a, Vec3 b)
+            {
+                for (var i = 0; i <= 40; i++)
+                {
+                    double k = i / 40.0, px = a.x + (b.x - a.x) * k, py = a.y + (b.y - a.y) * k, pz = a.z + (b.z - a.z) * k;
+                    if (boxes.Exists(c => Math.Abs(px - c.center.x) < c.half.x + 0.15 && Math.Abs(py - c.center.y) < c.half.y + 0.1 && Math.Abs(pz - c.center.z) < c.half.z + 0.15)) return false;
+                }
+                return true;
+            }
+            Vec3 Near(Vec3 at, double side) => new() { x = at.x + (look.x - at.x) * 0.6 + dx * side, y = 1.2, z = at.z + (look.z - at.z) * 0.6 + dz * side };
+            foreach (var far in new[] { 4.5, 3.6, 2.8, 2.2 })
+                foreach (var turn in new[] { 90, -90, 115, -115, 70, -70, 140, -140, 165, -165 })
+                {
+                    double a = turn * Math.PI / 180, cx = dx * Math.Cos(a) - dz * Math.Sin(a), cz = dx * Math.Sin(a) + dz * Math.Cos(a);
+                    var at = new Vec3 { x = look.x + cx * far, y = 1.5, z = look.z + cz * far };
+                    // He, and where he comes down.
+                    if (Clear(at, new Vec3 { x = x - dx * 0.5, y = 1, z = z - dz * 0.5 }) && Clear(at, new Vec3 { x = x + dx * 0.9, y = 0.8, z = z + dz * 0.9 })
+                        // And no wall across half the picture.
+                        && Clear(at, Near(at, 1)) && Clear(at, Near(at, -1))) return (at, look);
+                }
+            return (new Vec3 { x = x - dx * 2, y = 1.9, z = z - dz * 2 }, look);
         }
 
         /// For the check, not for a film (`tumbles:1`, `tumbles:2`...): people all over town, each thrown at something that stands near him.

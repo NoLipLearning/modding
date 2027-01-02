@@ -71,6 +71,9 @@ namespace PaidLeave.Core
         public readonly SortedDictionary<string, (double deep, double t, string who, int ticks)> worst = new();
         public readonly Dictionary<string, double> far = new();
         public int ticks, bodies;
+        /// Ticks each of them stood on his head, near enough still: funny once, and odd when everybody does it.
+        public readonly Dictionary<string, int> heads = new();
+        readonly Dictionary<string, (double t, V hips)> were = new();
         public Sunk(Measured real) => this.real = real;
 
         /// Where its words go.
@@ -149,6 +152,10 @@ namespace PaidLeave.Core
             {
                 var who = all[n].who;
                 var hips = new V((float)all[n].b[6], (float)all[n].b[7], (float)all[n].b[8]);
+                var skull = new V((float)all[n].b[0], (float)all[n].b[1], (float)all[n].b[2]);
+                var (head, feet) = (all[n].b[1], Math.Min(all[n].b[11 * 3 + 1], all[n].b[14 * 3 + 1]));
+                if (were.TryGetValue(who, out var old) && f.t - old.t < 0.05 && (hips - old.hips).Length() < 0.05 && hips.Y > head + 0.3 && hips.Y - head > MathF.Sqrt((hips.X - skull.X) * (hips.X - skull.X) + (hips.Z - skull.Z) * (hips.Z - skull.Z)) && feet > hips.Y) heads[who] = heads.GetValueOrDefault(who) + 1;
+                were[who] = (f.t, hips);
                 // Outside Unity (on a hill, or there long before) the rules are all there is.
                 double wall = 0, floor = 0, thing = 0, car = 0, body = 0;
                 string ww = who, tw = who, cw = who, bw = who, fw = who;
@@ -244,7 +251,7 @@ namespace PaidLeave.Core
             return all;
         }
 
-        public string Said() => string.Join("; ", worst.Select(x => $"{x.Key} {x.Value.deep * 100:0} cm at {x.Value.t:0.0} ({x.Value.who}), {x.Value.ticks} over")) + $"; longest {longest.n} ticks {longest.who}";
+        public string Said() => string.Join("; ", worst.Select(x => $"{x.Key} {x.Value.deep * 100:0} cm at {x.Value.t:0.0} ({x.Value.who}), {x.Value.ticks} over")) + $"; longest {longest.n} ticks {longest.who}; on their heads {heads.Count(x => x.Value > 9)} of {were.Count}, longest {(heads.Count == 0 ? 0 : heads.Values.Max() / 30.0):0.0} s";
         /// Two that meet at 50 km/h are in each other for a picture or three. Longer than that somebody sees it.
         /// `heap`: two thrown on top of each other, or on a flower pot, still overlap now and then while one gets up (`tumbles`); with a wall or a car never by more than 7 cm, and a chair he lands on is out of him within half a second.
         public bool Bad(bool heap) => longest.n > (heap ? 40 : 4) || firm > 4 || inThings > 13;

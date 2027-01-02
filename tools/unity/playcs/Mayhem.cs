@@ -134,7 +134,7 @@ static partial class Program
                         Shots.Write(System.IO.Path.Combine(shots, $"{name}-{n / 60.0:00.00}.tri"), views.scene, eye, 50, new(there.x, 0, there.z), 6);
                     }
                     else
-                        Shots.Write(System.IO.Path.Combine(shots, $"{name}-{n / 60.0:00.00}.tri"), views.scene, views.camera, views.camera.fov, name == "chairs" ? new(-22.4, 0, -19.5) : name == "cuffs" ? views.camera.GetWorldPosition(new()) : name == "skittles" ? new(0, 0, 27) : new(-76, 0, -75), name == "chairs" ? 4 : 15);
+                        Shots.Write(System.IO.Path.Combine(shots, $"{name}-{n / 60.0:00.00}.tri"), views.scene, views.camera, views.camera.fov, name == "chairs" ? new(-22.4, 0, -19.5) : name == "cuffs" ? views.camera.GetWorldPosition(new()) : name == "skittles" ? new(0, 0, 27) : name.Contains(':') ? views.camera.GetWorldPosition(new()) : new(-76, 0, -75), name == "chairs" ? 4 : 15);
                 }
                 if (w.frames.Count > ticks) { ticks = w.frames.Count; sunk.Look(w, falls); rules.Look(w, null); }
                 var drawn = (List<PaidLeave.People.IPerson>)views.GetType().GetField("walkers", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(views);
