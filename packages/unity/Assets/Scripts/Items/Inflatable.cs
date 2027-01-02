@@ -651,14 +651,14 @@ namespace PaidLeave.Items
                 return Math.Min(Math.Min(sum, 2.6), EDGE + rim * 9);
             }
             var s = new Shell { raw = true };
-            Color edge = new Color(0xb9480a), thin = new Color(0xee7c1e), thick = new Color(0xffa63a), glint = new Color(0xfff1d8);
+            Color edge = new Color(0xa33c06), thin = new Color(0xd9640f), thick = new Color(0xe87f22), glint = new Color(0xfff1d8);
             int Corner(double x, double y)
             {
                 const double e = 0.006;
                 double h = High(x, y), lit = (High(x - e, y + e) - High(x + e, y - e)) * 0.5;
                 var c = new Color(0).Copy(edge).Lerp(thin, Math.Min(1, Math.Max(0, (h - EDGE) / 0.35))).Lerp(thick, Math.Min(1, Math.Max(0, (h - 1.5) / 1.1)) * 0.75);
-                // Wet: the side towards the sky shines, the other is darker.
-                c.Lerp(glint, Math.Min(0.8, Math.Max(0, -lit - 0.22) * 2.2)).MultiplyScalar(1 - Math.Min(0.25, Math.Max(0, lit) * 0.35));
+                // Wet: the side towards the sky shines a little. (Much of it, and it is a spoon of jam.)
+                c.Lerp(glint, Math.Min(0.3, Math.Max(0, -lit - 0.4) * 1.1)).MultiplyScalar(1 - Math.Min(0.1, Math.Max(0, lit) * 0.14));
                 return s.Put(new Vector3(x, y, Glass(x, y) + 0.005), c);
             }
             var grid = new double[nx + 1, ny + 1];
@@ -844,7 +844,7 @@ namespace PaidLeave.Items
         static MeshBasicMaterial clear, shine, film;
         static void Window(Group g, Piece p)
         {
-            film ??= new MeshBasicMaterial { vertexColors = true, transparent = true, opacity = 0.86, depthWrite = false, side = PaidLeave.Three.Side.Double };
+            film ??= new MeshBasicMaterial { vertexColors = true, transparent = true, opacity = 0.55, depthWrite = false, side = PaidLeave.Three.Side.Double };
             clear ??= new MeshBasicMaterial { color = new Color(0xdcecf4), transparent = true, opacity = 0.1, depthWrite = false, side = PaidLeave.Three.Side.Double };
             shine ??= new MeshBasicMaterial { color = new Color(0xffffff), transparent = true, opacity = 0.4, depthWrite = false, side = PaidLeave.Three.Side.Double };
             p.glass = new Group { name = "window" };
