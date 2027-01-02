@@ -73,7 +73,12 @@ namespace PaidLeave.Core
             // Back in the street after a call its last frames are from before that call, somewhere else in town: nothing is drawn or blended with those.
             var n = w.frames.Count;
             var news = n == 0 || w.frames[n - 1] == before ? 0 : n == 1 || w.frames[n - 2] == before ? 1 : 2;
-            if (arriving && news == 0) return shift.ended;
+            if (arriving && news == 0)
+            {
+                // (Unity forgets people and cars after every picture: they are handed over once more.)
+                if (lastPost != null) d.renderer?.Render(d.views.Scene, d.views.Camera, lastPost, 0);
+                return shift.ended;
+            }
             if (arriving) Arrive(w);
             NewEvents(w);
             MoveSpeakers(w.t);
@@ -108,6 +113,8 @@ namespace PaidLeave.Core
             if (Input.TakeHorn() && car != null) Sfx?.CarHorn();
         }
 
+        /// How the last picture was treated.
+        R.PostParams lastPost;
         void Picture(World w, TypesFrame f, double t, double dt, bool held)
         {
             var (views, cam, camFx, still) = (d.views, d.views.Camera, d.settings.CamFx, Input.Paused ? 0 : dt);
@@ -258,7 +265,7 @@ namespace PaidLeave.Core
                 d.renderer?.WarmShadows();
             }
             var muck = MuckRules.MuckAt(w.events, Me, w.t);
-            d.renderer?.Render(views.Scene, cam, new R.PostParams
+            lastPost = new R.PostParams
             {
                 damage = drone != null || outside != null ? 0 : damage,
                 angVel = r.angVel * camFx,
@@ -272,7 +279,8 @@ namespace PaidLeave.Core
                 wet = Math.Max(0, 1 - Math.Max(0, w.t - wetAt) / S.Scenery.WetSeconds),
                 fade = missing || camOff?.black == true || SceneRules.SceneDark(w) ? 1
                     : w.officer.alive || mate != null ? 0 : Math.Min(w.officer.down != null ? 0.25 : 0.7, w.officer.deathT / 5),
-            }, dt);
+            };
+            d.renderer?.Render(views.Scene, cam, lastPost, dt);
             if (outside != null) return;
             using (Timed.Of("display: what it says")) Display(w, f, own, cam, dt, camOff, drone, flyIn != null, mate != null);
         }

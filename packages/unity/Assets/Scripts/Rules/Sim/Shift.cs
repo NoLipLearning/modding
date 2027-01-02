@@ -336,6 +336,9 @@ namespace PaidLeave.Sim
         /// <summary>Why an on-view stop was made (the traffic stop's `reason` var).</summary>
         public const string ON_VIEW_REASON = "doing 58 in a 35";
 
+        /// <summary>Where a stop of your own is, in the list of calls. Nobody says it.</summary>
+        internal const string ON_VIEW = "on view";
+
         /// <summary>Seconds dispatch waits for an answer before giving the call to another unit.</summary>
         public const double OFFER_FOR = 30;
 
@@ -584,10 +587,11 @@ namespace PaidLeave.Sim
             // A call that is ringing or being answered is the job: a car that pulls over for the lights is not
             // a second one (playtest Dec 13: a stop took over a call that was never accepted).
             var busy = PendingCall(shift) != null;
-            shift.patrol.noPullover = busy;
+            // Nor does it pull over where there is no stop to run: it was taken out of the street, and nothing came of it.
+            shift.patrol.noPullover = busy || RoadsideCall(shift) == null || Roadside(shift) == null;
             var stopped = Traffic.PulledOver(shift.patrol);
             var run = shift.opts.pursuitRun == true;
-            if (stopped != null && busy)
+            if (stopped != null && shift.patrol.noPullover == true)
             {
                 // It had already pulled over as the call came in: let it carry on.
                 stopped.ai.mode = "drive";
@@ -1475,7 +1479,7 @@ namespace PaidLeave.Sim
                 EndShift(shift, "Chase over.");
                 return;
             }
-            Say(shift, "officer", $"{shift.patrol.officers[0].name}, clear from {c.place}.");
+            Say(shift, "officer", $"{shift.patrol.officers[0].name}, clear from {(c.place == ON_VIEW ? "the traffic stop" : c.place)}.");
         }
 
         /// <summary>A cruiser seats two: from this many officers the unit gets a second one (plan O6).</summary>
@@ -1536,14 +1540,18 @@ namespace PaidLeave.Sim
         }
 
         /// <summary>Now and then a car speeds past near the unit; it gets away if nobody lights it up in time.</summary>
-        /// <summary>The traffic stop this shift can run for a car you pull over (one that fits its time), if any.</summary>
+        /// <summary>
+        /// The traffic stop this shift can run for a car you pull over, if any: one that fits its time, else any. Dispatch only sends you to one
+        /// at its hour, but people speed by day too, and what they say at a stop of your own goes with any hour.
+        /// </summary>
         internal static IIncident RoadsideCall(Shift shift)
         {
-            return shift.opts.incidents.Find(
-                i => i.site.kind == "roadside"
-                && SharedTimeOfDay.RunsAt(i.when, shift.time)
-            );
+            return shift.opts.incidents.Find(i => i.site.kind == "roadside" && SharedTimeOfDay.RunsAt(i.when, shift.time))
+                ?? shift.opts.incidents.Find(i => i.site.kind == "roadside");
         }
+
+        /// <summary>The map's own roadside scene, which is staged round a car you pull over.</summary>
+        internal static Site Roadside(Shift shift) => shift.level.sites?.Find(s => s.kinds.Contains("roadside") && s.points?["suspectCar"] != null);
 
         internal static void UpdateSpeeder(Shift shift)
         {
@@ -1589,15 +1597,12 @@ namespace PaidLeave.Sim
         internal static void StartOnView(Shift shift, string carId)
         {
             var inc = RoadsideCall(shift);
-            var template = shift.level.sites?.Find(
-                s => s.kinds.Contains("roadside")
-                && s.points?["suspectCar"] != null
-            );
+            var template = Roadside(shift);
+            if (inc == null || template == null) return;
             double i = shift.patrol.cars.FindIndex(c => c.id == carId);
             var car = shift.patrol.cars[(int)i];
             shift.patrol.cars.Splice(i, 1);
             shift.speeder = null;
-            if (inc == null || template == null) return;
             var pending = PendingCall(shift);
             if (pending != null)
             {
@@ -1619,8 +1624,8 @@ namespace PaidLeave.Sim
                 siteId = site.id,
                 site = site,
                 kind = "Traffic stop",
-                place = "on view",
-                address = "on view",
+                place = ON_VIEW,
+                address = ON_VIEW,
                 seed = Math.Floor(shift.rng.Next() * V8.Pow(2, 31)),
                 storyVars = new Table<string> { ["reason"] = ON_VIEW_REASON, ["stop"] = "patrol" },
                 state = "enRoute",

@@ -416,6 +416,25 @@ static partial class Sweep
         // A ticket for somebody who was stopped for nothing in particular.
         var ticket = Sim.Commands.Filled(Sim.Commands.COMMANDS["ticket"].text, new Sim.Table<string>());
         k.Want(ticket == "I'm writing you a ticket.", $"a ticket without a reason: \"{ticket}\"");
+
+        // Pulling a car over is a stop at any hour; with none to run the car drives on. It was taken out of the street, and nothing happened.
+        foreach (var (time, call) in new[] { ("day", "traffic-stop"), ("dusk", "traffic-stop"), ("night", "traffic-stop"), ("day", "bar-fight") })
+        {
+            var s = Sim.ShiftRules.CreateShift(k.App.Files.Book.LevelOf("neighborhood"), new Sim.ShiftOpts { seed = 12, time = time, driverMode = "random", twists = "random", length = 600, names = new List<string> { "Unit 12" }, incidents = k.App.Files.ShiftCalls.FindAll(c => c.id == call) });
+            void Go() => Sim.ShiftRules.StepShift(s, new List<Sim.PlayerInput> { Sim.WorldRules.EmptyInput(Sim.ShiftRules.ShiftWorld(s)) });
+            Go();
+            s.nextCallAt = 1e9;
+            var car = s.patrol.cars.Find(c => c.ai?.mode == "drive");
+            car.ai.mode = "stopped";
+            Go();
+            if (call == "traffic-stop")
+            {
+                k.Want(s.call?.incident.id == "traffic-stop" && s.call.time == time, $"a car pulled over by {time} is a traffic stop");
+                typeof(Sim.ShiftRules).GetMethod("CloseCall", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static).Invoke(null, new object[] { s });
+                k.Want(s.radio.Exists(l => l.text == "Unit 12, clear from the traffic stop.") && !s.radio.Exists(l => l.text.Contains("on view")), $"and the radio says so: \"{s.radio[^1].text}\"");
+            }
+            else k.Want(s.call == null && s.patrol.cars.Contains(car) && car.ai.mode == "drive", "with no stop to run the car stays in the street and drives on");
+        }
     }
 
     // ---- Buttons ----

@@ -543,3 +543,5 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
   counts on from the shift's start (`Stamp` in Core/PlayFacts.cs). The incident video keeps the story's day and hour, because the narrator's recordings say them out loud.
 - **A list of pictures that was left and comes back has a hole in it** (Jan 2): after a call the street's last frame was from before the call, so for two pictures the camera
   stood where the officer had been then, and halfway. `before` in Core/Play.cs marks the last old one; `ALONE=shift` measures camera to officer after every change.
+- **In Unity every picture has to be handed its people and cars** (Jan 2): a picture without `renderer.Render` shows the town with nobody in it, and no check outside Unity sees
+  that. Nothing new to show? Render the last one again (`lastPost` in Core/PlayPicture.cs).

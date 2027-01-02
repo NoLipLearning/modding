@@ -848,9 +848,11 @@ static partial class Program
                 // No frame of the other world yet: the picture at the cut is the last one, whole, not the old place with nobody in it.
                 if (app.Play.World != oldWorld)
                 {
+                    var was = drawn;
                     Turn(1 / 1000.0);
                     cuts++;
-                    if (Shown() != whole) emptied.Add($"{app.Play.World.incident.id} {whole} to {Shown()} things");
+                    // (Not handed over again, Unity draws the town and nobody in it.)
+                    if (Shown() != whole || drawn == was) emptied.Add($"{app.Play.World.incident.id} {whole} to {Shown()} things");
                 }
                 if (app.Play.World != oldWorld) stale += Words().Count(c => c.Text == "Medic 7 is staging nearby." || wasOn && oldWords.Contains(c));
                 var stamped = PaidLeave.Core.PlayFacts.Hud(app.Play.World, app.Play.Shift, false);
@@ -915,11 +917,11 @@ static partial class Program
                 if (app.Play.World != oldWorld)
                     for (var k = 0; k < 4 && app.Desk.Mode == "play"; k++)
                     {
+                        app.Play.Advance(1 / 30.0);
                         var (was, eye, he) = (drawn, app.Views.camera.position, app.Play.World.officer.pos);
                         Turn(1 / 1000.0);
                         var off = Math.Sqrt(Math.Pow(eye.x - he.x, 2) + Math.Pow(eye.z - he.z, 2));
                         if (drawn > was && ++arrivals > 0 && off > 3) elsewhere.Add($"{app.Play.World.incident.id} {k}: {off:0} m");
-                        if (k < 3) app.Play.Advance(1 / 30.0);
                     }
             }
             Want(closed > 0 && street.Count > 0 && strangers == 0, $"after {closed} calls the same {street.Count} people are in the street, {strangers} made anew");
