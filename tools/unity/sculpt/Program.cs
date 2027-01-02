@@ -82,6 +82,8 @@ public static class Program
 
     public static int Main(string[] args)
     {
+        // The old game's officers have thinner arms.
+        PaidLeave.Sculpting.Anatomy.OfficerArms = PaidLeave.Sculpting.Anatomy.OwnArms = 1;
         var code = File.ReadAllText(args[0]);
         using var one = Engine(code, false, out _);
         using var two = Engine(code, true, out var side);

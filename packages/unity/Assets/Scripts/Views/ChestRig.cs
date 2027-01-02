@@ -508,12 +508,28 @@ namespace PaidLeave.Views
         /// A camera beside it all: no hands of his own in front of it. Call after everything else.
         public void NoHands() { foreach (var h in jointed) h.group.visible = false; }
 
+        double punchU = double.MaxValue;
+        bool inRun;
         static int Side(string side) => side == "L" ? 0 : 1;
 
         /// The big hook, `u` seconds after its wind-up started (negative = none); `side`: "L" or "R". Call after `Set`. Returns a camera roll.
-        public double Punch(double u, string side)
+        public double Punch(double u, string side, string blow = null)
         {
-            var f = HandPunch.Fist(u, side);
+            // His hands were still up from the punch before this one.
+            if (u >= 0 && u < punchU) inRun = punchU < 1.2;
+            else if (u < 0) inRun = false;
+            punchU = u < 0 ? double.MaxValue : u;
+            var f = blow == null ? HandPunch.Fist(u, side) : HandPunch.Blow(u, side, blow, inRun);
+            if (blow != null && HandPunch.Other(u, side, blow, inRun) is { visible: true } o)
+            {
+                var n = 1 - Side(side);
+                if (!taken[n])
+                {
+                    handQ.SetFromEuler(handE.Set(o.rx, o.ry, o.rz)).Multiply(NOSE_DOWN);
+                    jointed[n].Pose(o.x, o.y, o.z, handQ, HandPoses.POSES["fist"], PitchNow());
+                    jointed[n].group.visible = taken[n] = true;
+                }
+            }
             if (!f.visible) return 0;
             // Knuckles forward.
             handQ.SetFromEuler(handE.Set(f.rx, f.ry, f.rz)).Multiply(NOSE_DOWN);

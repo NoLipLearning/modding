@@ -1102,6 +1102,12 @@
           "id": "hands",
           "steps": [
             {
+              "act": {
+                "who": "driver",
+                "arms": "oneUp"
+              }
+            },
+            {
               "who": "driver",
               "say": "They're right here.",
               "acting": "innocent"
@@ -1175,7 +1181,7 @@
             {
               "act": {
                 "who": "driver",
-                "arms": "free"
+                "arms": "bothUp"
               }
             },
             {

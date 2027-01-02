@@ -134,10 +134,12 @@ namespace PaidLeave.Core
                 case "beanbag":
                     d.views.Flashes?.Flash(V(at), 0);
                     Sfx?.Shot(at);
-                    if (Js.Truthy(e.hit)) Sfx?.Thud(P(e.b));
+                    Sfx?.Boom(at);
+                    BagLands(w, e);
                     break;
                 case "spray":
                     Sfx?.Spray(at);
+                    Stung(w, e);
                     // Out of the can in their hand.
                     Vector3 Can() => Of(d.views.Teammates, e.oi ?? 0)?.Tip() ?? V(MatePos(w, e));
                     SprayFrom(Can(), e, w, Can);
@@ -283,8 +285,15 @@ namespace PaidLeave.Core
                 case "beanbag":
                     d.views.Flashes?.Flash(Muzzle(), 0, PlayCams.BagShot(e));
                     Sfx?.Shot();
-                    if (Js.Truthy(e.hit)) Sfx?.Thud(P(e.b));
-                    Kick(0.05 + chance() * 0.02, FromMid() * 0.03);
+                    // As big a bang and as big a shove as the other shotgun's: it is one.
+                    Sfx?.Boom();
+                    Kick(0.07 + chance() * 0.03, FromMid() * 0.05);
+                    BagLands(w, e);
+                    if (Js.Truthy(e.hit) || e.id != null)
+                    {
+                        Sfx?.HitConfirm();
+                        Shake(0.012, 0.02);
+                    }
                     break;
                 case "carGlass":
                     Sfx?.CarGlass(P(e.p));
@@ -312,6 +321,7 @@ namespace PaidLeave.Core
                 case "spray":
                     Sfx?.Spray();
                     d.chest?.SprayPressed();
+                    Stung(w, e);
                     SprayFrom(MyCan(), e, w, MyCan);
                     break;
                 case "extinguisher":
@@ -651,6 +661,22 @@ namespace PaidLeave.Core
             else if (other != null) Sfx?.Voice(ShotVoices, at, 0.95, 0.1, S.VoiceTone.Pick(e.id));
         }
 
+        /// A suspect with a face full of it yelps at once; the words come when he finds them. (Anybody else cries out with `civilianHit`.)
+        void Stung(World w, SimEvent e)
+        {
+            if (e.id == "driver" && Hurt(w, e).hp > 0) Reaction(w, e, "yelp", pick => Sfx.Voice(ShotVoices, DriverAt(w, e), 0.95, 0.1, pick), false);
+        }
+
+        /// Where a beanbag ends: a thump, the body it hit is shoved, and the bag drops off it.
+        void BagLands(World w, SimEvent e)
+        {
+            if (Js.Truthy(e.hit) || e.id != null) Sfx?.Thud(P(e.b));
+            // (His words come a beat later; anybody else cries out with `civilianHit`.)
+            if (e.id == "driver" && Hurt(w, e).hp > 0) Reaction(w, e, "yelp", pick => Sfx.Voice(ShotVoices, P(e.b), 0.95, 0.1, pick), false);
+            d.views.Jolt(e);
+            d.gore?.ApplyEvent(e, d.views.Driver);
+        }
+
         void OnShot(World w, SimEvent e)
         {
             var gun = !string.IsNullOrEmpty(e.gun);
@@ -698,15 +724,17 @@ namespace PaidLeave.Core
         {
             var ours = e.by as string == "officer";
             // Our own hook is drawn from the chest camera; a fist that lands is heard, and felt.
-            if (ours && mine && e.phase == "windup") fistAt = (e.t, e.hand);
+            if (ours && mine && e.phase == "windup") fistAt = (e.t, e.hand, e.kind as string);
             if (!ours && e.phase == "windup") Reaction(w, e, "gasp", p => QuietVoice(new[] { "punch_effort" }, DriverAt(w, e), 0.9, 0, p));
             Moments?.Fist(happening, SwungFrom(w, e), PlaySounds.PunchedAt(w, e, SuspectOf(w, e).pos));
             d.views.Jolt(e);
             if (e.phase != "land" || !Js.Truthy(e.hit) || !ours) return;
             if (mine)
             {
-                Kick(0.03 * d.settings.CamFx, (e.hand == "L" ? -1 : 1) * 0.045 * d.settings.CamFx);
-                d.chest?.Rattle(0.55);
+                var hard = Combo.Weight(e.kind as string) * d.settings.CamFx;
+                Kick(0.03 * hard, (e.hand == "L" ? -1 : 1) * 0.045 * hard);
+                if (e.kind as string == "haymaker") Shake(0.02, 0.12);
+                d.chest?.Rattle(e.kind as string == "jab" ? 0.3 : 0.55);
             }
             // Only the suspect grunts here: a bystander has words for it (`civSay`), and it isn't his face.
             if (e.target == "driver" && SuspectOf(w, e).hp > 0) Reaction(w, e, "yelp", p => QuietVoice(HitVoices, DriverAt(w, e), 0.9, 0.05, p));
