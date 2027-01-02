@@ -4,7 +4,8 @@ using PaidLeave.Three;
 namespace PaidLeave.People
 {
     /// A limp arm lies on its own thigh or belly, not in it: a fall knows the joints, not how thick the flesh round them is. The whole arm turns about its
-    /// shoulder, out the nearest way. Cuffed hands are left alone: they are held together, and mostly lain on.
+    /// shoulder, out the nearest way.
+    /// Cuffed arms don't flop about at all: they stay behind the back the way they are when he stands, or the chain would lie in his spine.
     public sealed class OffSelf
     {
         /// How far a hand may sink into a thigh or a belly (rig units), how far an arm turns for it, and how fast (radians, a second).
@@ -15,11 +16,35 @@ namespace PaidLeave.People
         static readonly Quaternion _q = new Quaternion(), _up = new Quaternion(), _all = new Quaternion(), _none = new Quaternion();
         readonly Quaternion[] turned = { new Quaternion(), new Quaternion() };
         double last = -9;
+        /// How far the arms are behind the back for the cuffs (0 to 1), and how long it takes somebody cuffed as he lies there.
+        double bound;
+        const double BindS = 0.4;
+        static readonly Euler _turn = new Euler();
+        static readonly Quaternion _to = new Quaternion();
+
+        void Behind(Bones b)
+        {
+            var k = bound * bound * (3 - 2 * bound);
+            var pose = PaidLeave.Sim.StageRules.HandsBack;
+            for (var s = 0; s < 2; s++)
+            {
+                var (arm, sh, el, hand) = (b.arms[s], s == 0 ? Joint.ShoulderL : Joint.ShoulderR, s == 0 ? Joint.ElbowL : Joint.ElbowR, s == 0 ? Joint.HandL : Joint.HandR);
+                arm.sh.position.Lerp(b.Rest(sh), k);
+                arm.el.position.Lerp(b.Rest(el), k);
+                arm.hand.position.Lerp(b.Rest(hand), k);
+                arm.sh.quaternion.Slerp(_to.SetFromEuler(_turn.Set(pose[s * 3], 0, pose[s * 3 + 1])), k);
+                arm.el.quaternion.Slerp(_to.SetFromEuler(_turn.Set(pose[s * 3 + 2], 0, 0)), k);
+                arm.hand.quaternion.Slerp(_none, k);
+            }
+        }
 
         public void Clear(Bones b, IBodyParts body, double t)
         {
             var dt = t - last;
             last = t;
+            var fresh = dt < 0 || dt > 0.2;
+            bound = fresh ? (body.Cuffed ? 1 : 0) : Math.Max(0, Math.Min(1, bound + (body.Cuffed ? dt : -dt) / BindS));
+            if (bound > 0) Behind(b);
             b.hips.UpdateWorldMatrix(true, true);
             for (var s = 0; s < 2; s++)
             {
@@ -61,7 +86,7 @@ namespace PaidLeave.People
                 var far = _q.AngleTo(_none);
                 if (far > Most) _q.Copy(_none.Clone().Slerp(_q, Most / far));
                 var gap = turned[s].AngleTo(_q);
-                if (dt < 0 || dt > 0.2) turned[s].Copy(_q);
+                if (fresh) turned[s].Copy(_q);
                 else if (gap > 1e-6) turned[s].Slerp(_q, Math.Min(1, Fast * dt / gap));
                 arm.sh.quaternion.Premultiply(turned[s]);
             }

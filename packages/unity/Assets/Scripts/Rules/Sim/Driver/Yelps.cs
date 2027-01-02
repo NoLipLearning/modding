@@ -184,6 +184,24 @@ namespace PaidLeave.Sim
             return (type?[kind] ?? pain?[id]?[kind]) ?? shared;
         }
 
+        static readonly System.Text.RegularExpressions.Regex KNELT = new System.Text.RegularExpressions.Regex(
+            @"\bknee off|\boff my (neck|back)|\bkneel on|\bon my chest|can't breathe", System.Text.RegularExpressions.RegexOptions.IgnoreCase
+        );
+        static readonly System.Text.RegularExpressions.Regex LAIN = new System.Text.RegularExpressions.Regex(
+            @"\bdown\b|\bground|\bfloor|\bunder me|\blay|\bget up|\blet me up|\byou're on\b|squish|squash|\bheavy|\bcurb|\bconcrete|\bgrass|\bshoe\b|\bglass",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase
+        );
+
+        /// <summary>
+        /// What somebody who is held can say: nothing about a knee on him while nobody kneels on him, and nothing about the ground while he stands.
+        /// </summary>
+        public static List<string> Fitting(List<string> lines, bool knelt, bool standing = false)
+        {
+            List<string> Left(List<string> from) => from.FindAll(l => (knelt || !KNELT.IsMatch(l)) && (!standing || !LAIN.IsMatch(l)));
+            var left = Left(lines);
+            return left.Count > 0 ? left : Left(STRUGGLE_LINES);
+        }
+
         /// <summary>One from a list with no dice spent: the same tick gives the same yelp on every machine.</summary>
         public static string Yelp(World world, List<string> list, double salt = 0)
         {

@@ -126,6 +126,8 @@ static partial class Program
         File.WriteAllText(made + "/calls/broken.json", "{ no");
         // As the game starts: with the harder car crashes (OLD_CRASHES=1: without).
         PaidLeave.Sim.Smash.On = Environment.GetEnvironmentVariable("OLD_CRASHES") == null;
+        // And with the fight over the handcuffs (OLD_CUFFS=1: without).
+        PaidLeave.Sim.Scuffle.On = Environment.GetEnvironmentVariable("OLD_CUFFS") == null;
         var real = (Environment.GetEnvironmentVariable("ALONE") ?? "") is { } part0 && (part0.StartsWith("modes") || part0 is "buttons" or "room" or "reported");
         answers["voice.Trouble"] = _ => "";
         // A camera that writes down what it was asked and always has its film at once.
