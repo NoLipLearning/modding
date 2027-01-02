@@ -41,4 +41,25 @@ static partial class Program
         Console.WriteLine(wrong == null ? "left out, and then seen after all: everybody and every face is moved" : "BAD  " + wrong);
         return wrong == null ? 0 : 1;
     }
+
+    sealed class UsesKept : PaidLeave.Front.IHintStore
+    {
+        readonly System.Collections.Generic.Dictionary<string, int> uses = new System.Collections.Generic.Dictionary<string, int>();
+        public int Written;
+        public bool Enabled => true;
+        public int Uses(string id) => uses.TryGetValue(id, out var n) ? n : 0;
+        public void Use(string id) { uses[id] = Uses(id) + 1; Written++; }
+    }
+    /// Running used to write the whole save anew in every single picture, to count it for a hint.
+    static int Hinted()
+    {
+        var store = new UsesKept();
+        var hints = new PaidLeave.Front.Hints(store);
+        var keys = new System.Collections.Generic.Dictionary<string, string>();
+        for (var i = 0; i < 600; i++)
+            hints.Update(new PaidLeave.Front.HintsFacts { World = 1, T = i / 60d, Done = new System.Collections.Generic.Dictionary<string, int>(), Alive = true, Pace = 6, State = "gone", Light = true }, 1 / 60d, keys, false, false);
+        var right = store.Written == PaidLeave.Front.Hints.HintUses;
+        Console.WriteLine($"{(right ? "" : "BAD  ")}ten seconds of running write the save {store.Written} times");
+        return right ? 0 : 1;
+    }
 }
