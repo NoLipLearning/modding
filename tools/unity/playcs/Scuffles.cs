@@ -110,6 +110,29 @@ static partial class Program
                 if (left.Count == 0 || left.Exists(l => l.Contains("knee off") || l.Contains("neck") && l.Contains("Get off"))) wrong++;
             }
             Say(calls > 20 && wrong == 0, $"{calls} calls with words of their own for it: {kept} lines fit somebody who stands, {wrong} calls where one doesn't");
+            // Dizzy after getting up, but not with a post or a wall in arm's reach: that looked like running at it.
+            {
+                var was = Smash.On;
+                Smash.On = Environment.GetEnvironmentVariable("OLD_CRASHES") == null;
+                var w = Made(1, "fight");
+                var solids = StopCar.GeometryNow(w).solids;
+                var (beside, room) = (0, 0);
+                w.driver.state = "standing";
+                foreach (var s in solids)
+                    foreach (var far in new[] { 0.32, 0.6, 3.0 })
+                    {
+                        var (x, z) = (s.minX - far, (s.minZ + s.maxZ) / 2);
+                        var gap = solids.Min(q => Math.Sqrt(Math.Pow(Math.Max(0, Math.Max(q.minX - x, x - q.maxX)), 2) + Math.Pow(Math.Max(0, Math.Max(q.minZ - z, z - q.maxZ)), 2)));
+                        if (gap == 0 || gap > 0.7 && gap < 0.8) continue;
+                        w.t += 1 / 30.0;
+                        w.reels = null;
+                        w.driver.pos = new Vec3 { x = x, y = SharedTerrain.HeightAt(w.level, x, z), z = z };
+                        if (!Woozy.Woozy_(w, "suspect:0", true)) continue;
+                        if (gap < 0.75) beside++; else room++;
+                    }
+                Say(beside == 0 && room > 20, $"dizzy after getting up: {beside} beside a post or a wall, {room} with room round them");
+                Smash.On = was;
+            }
             Scuffle.On = false;
             var off = 0;
             for (var seed = 1; seed <= 24; seed++)

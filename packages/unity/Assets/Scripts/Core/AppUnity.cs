@@ -128,9 +128,10 @@ namespace PaidLeave.Core
             Sim.Scuffle.On = !args.Contains("--old-cuffs");
             // Harder car crashes (Rules/Sim/Smash.cs); --old-crashes: as they were. --call=crash:wall and others: StagedCrashes.cs.
             Sim.Smash.On = !args.Contains("--old-crashes");
-            // More people in the streets and round the calls (Rules/Sim/Gather.cs); --small-crowds: as few as there were.
+            // More people in the streets and round the calls (Rules/Sim/Gather.cs) with --crowds or --crowd-room. Off until they run at
+            // 60 pictures a second on Eric's PC (Jan 1: a quarter of them cost 11 to 27 pictures a second there).
             // A film has all of them, a game as many as the computer can hold (CrowdRoom.cs). --crowd-room=0.5: always half.
-            Sim.Gather.On = !args.Contains("--small-crowds");
+            Sim.Gather.On = !args.Contains("--small-crowds") && (args.Contains("--crowds") || Arg("--crowd-room") != null);
             // --old-bodies: falls as the rules' own physics has them.
             if (!args.Contains("--old-bodies")) limp = new LimpPhysics(new Limp { wild = Sim.Mayhem.On });
             // A film of a staged scene says how deep anybody is in anything (Sunk.cs): in the log, and in sunk.txt beside the pictures.

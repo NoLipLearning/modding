@@ -307,8 +307,8 @@ static partial class Program
             Want(faults == 0, $"{faults} faults in all");
             return faults;
         }
-        // Big crowds, as in the game. CROWDS=0: as `--small-crowds`.
-        PaidLeave.Sim.Gather.On = Environment.GetEnvironmentVariable("CROWDS") != "0";
+        // Few people, as in the game. CROWDS=1: as `--crowds`.
+        PaidLeave.Sim.Gather.On = Environment.GetEnvironmentVariable("CROWDS") == "1";
         // ALONE=runners: a shot goes off, and everybody runs. Are those on their feet in each other, as they are drawn (arms too)? CALL=..., WHO=1: who and when.
         if (Environment.GetEnvironmentVariable("ALONE") == "runners")
         {

@@ -40,12 +40,27 @@ namespace PaidLeave.Sim
             return Js.Ushr(Js.Xor32(h, Js.Ushr(h, 15)), 0) / 4294967296d;
         }
 
+        /// <summary>
+        /// Nothing in arm's reach: no post, wall or car. Dizzy beside a post, somebody trod on the spot with an arm
+        /// across it, as if he ran at it, and sat down over it again (C# only, Jan 2). Beside one he is steady.
+        /// </summary>
+        static bool Open(World world, Vec3 pos)
+        {
+            const double reach = 0.75;
+            var at = new Vec3(pos);
+            Player.Collide(at, reach, StopCar.GeometryNow(world).solids, PersonalSpace.ANYWHERE);
+            VehicleRules.CollideCars(world, at, reach);
+            return V8.Hypot(at.x - pos.x, at.z - pos.z) < 0.01;
+        }
+
         /// <summary>They have just got their feet under them. `mayFall`: there is time for another go. True when they sway.</summary>
         public static bool Woozy_(World world, string id, bool mayFall)
         {
             if (world.horde != null || (world.reels?[id]?.until ?? -1) > world.t || Luck(id, world.t, 11) >= WOOZY.some)
                 return false;
             var way = Luck(id, world.t, 12) * Math.PI * 2;
+            if (Mayhem.Apart && (Bodies.PersonAt(world, id)?.who?.pos ?? CarHit.OnFoot(world).Find(q => q.id == id)?.pos) is { } pos && !Open(world, pos))
+                return false;
             var at = world.t + WOOZY.wait;
             var secs = Js.Re(@"^(fire|medic):", "").IsMatch(id) ? WOOZY.onDuty : WOOZY.secs;
             (world.reels ??= new Table<Reel>())[id] = new Reel {
