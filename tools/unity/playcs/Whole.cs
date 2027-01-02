@@ -973,6 +973,28 @@ static partial class Program
                 var black = plan.ConvertAll(_ => 0);
                 var (ended, held, clear) = (false, new List<string>(), 0.0);
                 app.Desk.Mode = "video";
+                // As a shift ends the last call's footage has only just begun to be written out: the card comes up meanwhile, in real time, and can be skipped.
+                var fresher = plan.ConvertAll(b => Json.Object(("rec", app.Video.Videos.Keep(new Sim.Recording(finished[(int)b.index].recording), Sim.ReviewRules.ComputeReview(finished[(int)b.index].recording))),
+                    ("review", Json.Object()), ("start", b.start), ("end", b.end), ("label", b.label)));
+                var (since, skipped) = (Stopwatch.StartNew(), false);
+                app.Video.Videos.PlayBest(fresher, 0, () => skipped = true);
+                while (reel.Seen < 0.9 && since.ElapsedMilliseconds < 9000) { Turn(1 / 60.0); System.Threading.Thread.Sleep(8); }
+                Want(since.ElapsedMilliseconds < 600, $"the card of the best moments is up after {since.ElapsedMilliseconds} ms, though the footage is still being written out");
+                app.Video.Videos.Exit();
+                Want(skipped, "and it can be skipped while it waits");
+                since.Restart();
+                app.Video.Videos.PlayBest(fresher, 0, () => ended = true);
+                while (reel.Showing is { card: true } && since.ElapsedMilliseconds < 20000)
+                {
+                    (worst, n2) = (0, 0);
+                    Turn(1 / 31.0);
+                    if (worst > 120) Want(clear > 0.9, $"the card that waits for its footage: {worst:0} ms with {clear:0.00} of it to be seen meanwhile");
+                    clear = reel.Seen;
+                    System.Threading.Thread.Sleep(8);
+                }
+                Want(reel.Showing is { card: false }, $"and the footage follows by itself, {since.ElapsedMilliseconds} ms after the shift ended");
+                app.Video.Videos.Exit();
+                (ended, clear) = (false, 0);
                 app.Video.Videos.PlayBest(best, 0, () => ended = true);
                 for (var i = 0; i < 900 && !ended; i++)
                 {
