@@ -353,7 +353,7 @@ namespace PaidLeave.Sim
                 case "toCover":
                 case "advance":
                 {
-                    if ((s.lost ?? 0) > 1)
+                    if ((s.lost ?? 0) > 1 && !(world.si == 0 && BankCrew.Active(world)))
                     {
                         // Nobody comes to him, so he goes to them: right up to where they are.
                         if (o.alive
@@ -421,6 +421,7 @@ namespace PaidLeave.Sim
                         Player.EyeOf(o)
                     );
                     if (t >= s.until
+                        && !(world.si == 0 && BankCrew.Active(world))
                         && MayAdvance(world, d)
                         && busy
                         && (SharedMath.Dist2d(d.pos, o.pos) > 7
@@ -531,6 +532,14 @@ namespace PaidLeave.Sim
             var seen = Raycast.LineOfSight(world, Raycast.Above(world, d.pos, SkeletonRules.CHEST_Y), Player.EyeOf(o));
             if (gap > RUSH_STOP || !seen)
             {
+                var destination = o.pos;
+                if (!seen && world.si == 1 && BankCrew.Active(world))
+                {
+                    // Only close on a reported entrance. Never chase a hidden player across the map.
+                    if (BankCrew.Contact(world, out var entry) < 0 || SharedMath.Dist2d(d.pos, entry) < 0.8)
+                        return new ShooterOut { pose = SkeletonRules.POSES["aim"], yaw = d.yaw };
+                    destination = entry;
+                }
                 if (s.phase != "advance")
                 {
                     s.phase = "advance";
@@ -538,7 +547,7 @@ namespace PaidLeave.Sim
                 }
                 return new ShooterOut {
                     pose = SkeletonRules.POSES["run"],
-                    yaw = Chase(world, o.pos, SHOOT.run * 1.1),
+                    yaw = Chase(world, destination, SHOOT.run * 1.1),
                     moved = true,
                 };
             }

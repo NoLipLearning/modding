@@ -542,6 +542,11 @@ namespace PaidLeave.Sim
                     }
                 }
             );
+            if (BankCrew.Active(world))
+            {
+                var contact = BankCrew.Contact(world, out _);
+                if (contact >= 0) return contact;
+            }
             return best;
         }
 
