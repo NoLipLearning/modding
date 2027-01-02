@@ -83,6 +83,19 @@ static partial class Program
                 for (var n = 0; n < 30 * 5; n++) { if (w.t < 1) Stand(w, "hands_up"); WorldRules.Step(w, Keys(w, 5, false)); if (w.scuffle != null) { calm++; break; } }
             }
             Say(calm <= 4, $"{calm} of 24 who gave up fight it after all (at most 4)");
+            // Nobody says "Get off my neck" with nobody on him, in any call, and whoever stands says nothing about the ground.
+            int calls = 0, kept = 0, wrong = 0;
+            foreach (var file in Directory.GetFiles(System.IO.Path.Combine(content, "incidents"), "*.json"))
+            {
+                IIncident inc;
+                try { inc = book.Incident(System.IO.Path.GetFileNameWithoutExtension(file)); } catch (Exception) { continue; }
+                if (inc?.pain?["driver"]?["held"] is not { } held) continue;
+                calls++;
+                var left = DriverYelps.Fitting(held, false, true);
+                kept += left.Count;
+                if (left.Count == 0 || left.Exists(l => l.Contains("knee off") || l.Contains("neck") && l.Contains("Get off"))) wrong++;
+            }
+            Say(calls > 20 && wrong == 0, $"{calls} calls with words of their own for it: {kept} lines fit somebody who stands, {wrong} calls where one doesn't");
             Scuffle.On = false;
             var off = 0;
             for (var seed = 1; seed <= 24; seed++)

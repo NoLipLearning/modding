@@ -216,7 +216,7 @@ namespace PaidLeave.Sim
         }
 
         static void Shout(World world) =>
-            DriverActions.DriverSay(world, world.rng.Pick(DriverYelps.PainOf(world, "held", DriverYelps.STRUGGLE_LINES)), true);
+            DriverActions.DriverSay(world, world.rng.Pick(DriverYelps.Fitting(DriverYelps.PainOf(world, "held", DriverYelps.STRUGGLE_LINES), false, true)), true);
 
         static void Event(World world, string phase)
         {
