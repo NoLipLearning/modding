@@ -89,7 +89,7 @@ namespace PaidLeave.Sim
         /// Out of a wall on the side his hips are on. A wall is 10 cm thick and a head 50: by the nearest way out a head came through it
         /// on the other side and stayed there (Eric, Jan 1: nobody goes through things). `out`: how far it is to each side, -x +x -y +y -z +z.
         /// </summary>
-        internal static void OneSide(Box b, double[] pos, double x, double z, List<double> @out)
+        internal static void OneSide(Box b, double[] pos, double x, double z, double[] @out)
         {
             if (pos == null || b.half.y < 0.8) return;
             var along = b.half.x > b.half.z;
@@ -153,6 +153,10 @@ namespace PaidLeave.Sim
         static bool Through(double[] pos, int a, int b, double r, Box box, out int axis, out double way, out double deep, out double at)
         {
             (axis, way, deep, at) = (-1, 0, double.PositiveInfinity, 0);
+            // (Asked for every bone and every box round it, twenty times a step: most are nowhere near.)
+            double x = box.center.x, z = box.center.z, wide = box.half.x + r, long_ = box.half.z + r;
+            if (pos[a] <= x - wide && pos[b] <= x - wide || pos[a] >= x + wide && pos[b] >= x + wide) return false;
+            if (pos[a + 2] <= z - long_ && pos[b + 2] <= z - long_ || pos[a + 2] >= z + long_ && pos[b + 2] >= z + long_) return false;
             (double c, double h) Side(int k) => k == 0 ? (box.center.x, box.half.x) : k == 1 ? (box.center.y, box.half.y) : (box.center.z, box.half.z);
             // The stretch of it that is inside the box.
             double from = 0, to = 1;
