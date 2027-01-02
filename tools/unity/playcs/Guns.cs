@@ -117,6 +117,11 @@ static partial class Program
     {
         Mayhem.On = Smash.On = Scuffle.On = true;
         int bad = 0, seeds = 4;
+        // The marker over the scene must not lie over whoever is aimed at.
+        PaidLeave.Front.WaypointSpot Mid(double off) => new PaidLeave.Front.WaypointSpot(PaidLeave.Front.Draw.W / 2 + off, PaidLeave.Front.Draw.H / 2, false);
+        var clear = PaidLeave.Front.Waypoint.InTheWay(Mid(10), 4) && !PaidLeave.Front.Waypoint.InTheWay(Mid(10), 0) && !PaidLeave.Front.Waypoint.InTheWay(Mid(400), 4);
+        Console.WriteLine($"{(clear ? "ok " : "BAD")} the marker stays out of the sights");
+        if (!clear) bad++;
         foreach (var (name, make) in Everybody(book))
         {
             if (only != null && !name.Contains(only)) continue;

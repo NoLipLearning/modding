@@ -31,6 +31,8 @@ namespace PaidLeave.Core
                 if (!set)
                 {
                     set = true;
+                    // The list of keys lies over a third of the picture.
+                    play.Input.ShowHelp = false;
                     // Out in the street, where the officer begins.
                     mark = new Vec3(o.pos);
                     yaw = Clear(w, mark, from);

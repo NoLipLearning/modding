@@ -1008,6 +1008,14 @@ namespace PaidLeave.Sim
                     }
                     DriverActions.DropGun(world);
                     d.phoneOut = false;
+                    // Blind already and given some more: that takes the legs from under him.
+                    if (d.fight?.blind != null && d.ragdoll == null)
+                    {
+                        d.fight.sprays += 1;
+                        DriverFight.Topple(world);
+                        DriverActions.DriverSay(world, world.rng.Pick(DriverYelps.PainOf(world, "sprayed", DriverYelps.SPRAY_LINES)), true);
+                        return;
+                    }
                     // Dec 19: it blinds him (he flails, stumbles, fights through or quits) unless he was already giving up.
                     if (DriverFight.SprayBlinds(world))
                     {

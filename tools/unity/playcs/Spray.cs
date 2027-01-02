@@ -44,7 +44,7 @@ static partial class Program
         }
         if (only != null) return bad;
         // Three in a row: one burst, and all three have it.
-        int all = 0, tries = 0, heaps = 0;
+        int all = 0, tries = 0, heaps = 0, twice = 0, floored = 0;
         for (var seed = 1; seed <= 8; seed++)
         {
             var call = book.Incident("drunk-disorderly");
@@ -73,7 +73,20 @@ static partial class Program
             var fell = new HashSet<string>();
             for (var n = 0; n < 240; n++) { Tick(w, Aimed(t, false, 3)); foreach (var c in near) if (c.state == "down") fell.Add(c.id); if (d.ragdoll != null || d.state == "prone") fell.Add("driver"); }
             heaps += fell.Count;
+            // Still up and still blind: a second burst puts him down.
+            if (d.fight?.blind == null || d.ragdoll != null || d.state is not ("standing" or "flee")) continue;
+            (o.pos.x, o.pos.z) = (d.pos.x, d.pos.z + 2);
+            for (var n = 0; n < 12; n++) { (o.pos.x, o.pos.z) = (d.pos.x, d.pos.z + 2); Tick(w, Aimed(t, false, 3)); }
+            if (d.fight?.blind == null || d.ragdoll != null) continue;
+            (o.pos.x, o.pos.z) = (d.pos.x, d.pos.z + 2);
+            var sofar = w.events.Count;
+            Tick(w, Aimed(t, true, 3));
+            if (!w.events.Skip(sofar).Any(e => e.type == "spray" && e.id == "driver")) continue;
+            twice++;
+            for (var n = 0; n < 6; n++) Tick(w, Aimed(t, false, 3));
+            if (d.ragdoll != null || d.state == "prone") floored++;
         }
+        Say(twice > 0 && floored == twice, $"a second burst      {floored}/{twice} of those still up and blind go down");
         Say(tries > 0 && all == tries, $"three in the stream  {all}/{tries} times all three have it; {heaps} of {tries * 3} go down");
         return bad;
     }
