@@ -564,3 +564,6 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
   waits for, stood still with it. `Speaking.cs` keeps it going, `Slept.cs` notices the sleep by the clock on the wall. Check: `ONLY=woken ALONE=reported`.
 - **A report is on the disk before it goes out** (Jan 2): the server refused Eric's seventh in ten minutes and his words were gone. `Net/Outbox.cs`; check: `tools/unity/doors/check.mjs`.
   And a low battery looks like lag: reports now carry the battery, the time of a picture and our own share of it, so read those before looking for a slow piece of code.
+- **A line for timing that stays in costs more than what it timed** (Jan 2): one in `Hud/Painter.cs` wrote a text for every drawing order, on a thread of its own, and in Unity
+  everybody waits while memory is swept: Eric's gas pump call fell from 71 pictures a second to 27. Speed tests here missed it, as they never painted the display. Now they do, and
+  `ALONE=waste node tools/unity/playcs/whole.mjs` (half a minute, on GitHub with every change to the Unity scripts) fails when a picture takes more new memory than it should.

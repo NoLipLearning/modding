@@ -138,7 +138,7 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 
 - **The beanbag shotgun** knocks down whoever it hits at any range (in the browser only up to 15 m), and you see and hear it land: a flying bag that bounces off, a jolt, a yelp.
 - **Chunks** fly out of people again, smaller than they once were: from the shotgun, the rifle, and a pistol round on a spot already hit. The widest hole is smaller than in the browser.
-- **Pepper spray** gets everybody in the stream, not only the nearest. All of them cough, also on the ground or in cuffs; the blind trip over, or blunder into others and go down with them.
+- **Pepper spray** gets everybody in the stream, not only the nearest. All of them cough, also on the ground or in cuffs; the blind trip over, or blunder into others and go down with them. A second burst floors a suspect who is still up.
 
 ## New in the C# game
 

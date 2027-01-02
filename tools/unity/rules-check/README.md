@@ -51,7 +51,7 @@
 - `Sim/Dialogue/Floor.cs`: a radio line about Unit 14 on its way is dropped once Unit 14 is there.
 - `Sim/CoverStory.cs`, `Director/Spin.cs`: "nothing happened" only when nobody was hurt and nobody fired.
 - `Sim/Beanbag.cs`: a beanbag puts anybody standing on the ground at any range, and shoves whoever lies there; its event says who it hit. (`playcs -- guns`)
-- `Sim/Combat.cs` (`Spray`), `HandsOn.cs`, `Driver/Fight.cs`, `Driver/Ai.cs`, `Coughs.cs` (new): pepper spray gets everybody in the stream, whoever they are and whatever they are doing; they cough for 9 seconds, trip more often and take others down with them. (`playcs -- spray`)
+- `Sim/Combat.cs` (`Spray`), `HandsOn.cs`, `Driver/Fight.cs`, `Driver/Ai.cs`, `Coughs.cs` (new): pepper spray gets everybody in the stream, whoever they are and whatever they are doing; they cough for 9 seconds, trip more often and take others down with them, and a second burst floors a suspect who is still up and blind. (`playcs -- spray`)
 
 Add a line here with every other change.
 

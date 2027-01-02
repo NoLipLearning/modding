@@ -459,7 +459,9 @@ namespace PaidLeave.People
             // Into the sky.
             if (e.dist == null) return;
             var dice = Liquid.Hash32(e.t, 41);
-            if (particles) flecks.Dust(dice, new((float)at.x, (float)at.y, (float)at.z), new((float)-dir.x, (float)-dir.y, (float)-dir.z), e.id != null ? 5 : 3, new(0.72f, 0.68f, 0.6f), true);
+            // Across a street a puff as large as life is a dot: it grows with how far off it is, so you see whether you got him.
+            var big = e.id != null ? Math.Max(1, Math.Min(3.2, (eye()?.DistanceTo(at) ?? 0) / 6)) : 1;
+            if (particles) flecks.Dust(dice, new((float)at.x, (float)at.y, (float)at.z), new((float)-dir.x, (float)-dir.y, (float)-dir.z), e.id != null ? 5 : 3, new(0.72f, 0.68f, 0.6f), true, (float)big);
             lumps.Bag(at, dir, dice, particles);
         }
 

@@ -305,7 +305,7 @@ namespace PaidLeave.Front
             var big = Scale.TextScale();
             Part("stamp", 0, pen => Draw.DrawBodycamOverlay(pen, w.T, w.Clock, w.Name?.ToUpperInvariant(), s.CamOff?.Rec ?? true));
             if (s.Outline != null && w.Alive && !s.Paused) Art(pen => Outline.DrawOutline(pen, s.Outline, w.T));
-            if (s.Waypoint is { } way && w.Alive && !s.Paused) Part("waypoint", 9, pen => Waypoint.DrawWaypoint(pen, way.Wp, way.Spot, way.Side, way.Dist));
+            if (s.Waypoint is { } way && w.Alive && !s.Paused && !Waypoint.InTheWay(way.Spot, w.Aim?.Weapon ?? 0)) Part("waypoint", 9, pen => Waypoint.DrawWaypoint(pen, way.Wp, way.Spot, way.Side, way.Dist));
             // The captions have a size setting of their own, which grew with the text size: it shrinks with it too.
             var capTop = H - 40;
             Part("captions", 1, pen => capTop = Draw.DrawCaptions(pen, s.Captions, w.T, px: Js.Round(s.CaptionPx * (Scale.TextScale() / big)), radioTop: true, skipKey: "Space", right: w.Shift?.Seated == true ? ShiftHud.MdtLeft : W));

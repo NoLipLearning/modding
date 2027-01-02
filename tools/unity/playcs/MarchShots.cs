@@ -165,6 +165,66 @@ static partial class Program
                 Of(person.Bones.neck);
             }
         }
+        // How often a hand is in the cloth of its own suit, or half through it: by the shape as it is drawn, not by what keeps the hands out.
+        PaidLeave.Items.Inflatable.HandsFree = Environment.GetEnvironmentVariable("OLD_HANDS") != "1";
+        var where = new Dictionary<string, int>();
+        var leaning = new Dictionary<string, (int n, double sum, int over)>();
+        double looked = 0, stuck = 0, signs = 0, through2 = 0;
+        var which = new Dictionary<string, (int all, int bad)>();
+        void Hands()
+        {
+            for (var i = 0; i < w.civilians.Count && i < views.civilians.Count; i++)
+            {
+                var c = w.civilians[i];
+                if (c.suit == null || c.state == "gone") continue;
+                var person = (PaidLeave.People.Person)views.civilians[i];
+                if (!person.Bones.root.visible) continue;
+                Mesh cloth = null;
+                person.Bones.spine.Traverse(o => { if (cloth == null && o is Mesh m && !(m is SkinnedMesh) && o.parent?.name.StartsWith("wear:suit:") == true && o.parent.parent == person.Bones.spine) cloth = m; });
+                if (cloth == null) continue;
+                cloth.UpdateWorldMatrix(true, false);
+                var back = new Matrix4().Copy(cloth.matrixWorld).Invert();
+                var key = $"{c.suit.kind} {c.state} {c.suit.act}";
+                Object3D sign = null;
+                person.Bones.held.Traverse(o => { if (o.visible && o.name == "hold:placard") sign = o; });
+                if (sign != null)
+                {
+                    sign.UpdateWorldMatrix(true, false);
+                    signs++;
+                    {
+                        var up = new Vector3(0, 1, 0).TransformDirection(sign.matrixWorld);
+                        leaning[c.state] = leaning.TryGetValue(c.state, out var l) ? (l.n + 1, l.sum + Math.Acos(Math.Min(1, up.y)) * 57.3, l.over + (up.y < 0.76 ? 1 : 0)) : (1, Math.Acos(Math.Min(1, up.y)) * 57.3, up.y < 0.76 ? 1 : 0);
+                    }
+                    var n = Array.FindIndex(new[] { (0, 0.2), (0, 0.45), (-0.28, 0.68), (0.28, 0.68), (-0.28, 1.05), (0.28, 1.05) }, s => Around(cloth.geometry, sign.LocalToWorld(new Vector3(s.Item1, s.Item2, 0)).ApplyMatrix4(back)) > 0.5);
+                    if (n >= 0) { through2++; where[$"{c.suit.kind} {n}"] = where.GetValueOrDefault($"{c.suit.kind} {n}") + 1; }
+                }
+                foreach (var arm in person.Bones.arms)
+                {
+                    arm.hand.UpdateWorldMatrix(true, false);
+                    var bad = false;
+                    foreach (var y in new[] { -0.06, -0.15, -0.24 }) bad |= Around(cloth.geometry, arm.hand.LocalToWorld(new Vector3(0, y, 0.01)).ApplyMatrix4(back)) > 0.5;
+                    looked++;
+                    if (bad) stuck++;
+                    var k = which.GetValueOrDefault(key);
+                    which[key] = (k.all + 1, k.bad + (bad ? 1 : 0));
+                }
+            }
+        }
+        // How much of everything round a spot is the inside of a shape: 1 in the middle of it, 0 outside.
+        static double Around(BufferGeometry g, Vector3 p)
+        {
+            var (at, index, sum) = (g.attributes.position.array, g.index.array, 0.0);
+            for (var i = 0; i + 2 < index.Length; i += 3)
+            {
+                int a = (int)index[i] * 3, b = (int)index[i + 1] * 3, c = (int)index[i + 2] * 3;
+                double ax = at[a] - p.x, ay = at[a + 1] - p.y, az = at[a + 2] - p.z, bx = at[b] - p.x, by = at[b + 1] - p.y, bz = at[b + 2] - p.z, cx = at[c] - p.x, cy = at[c + 1] - p.y, cz = at[c + 2] - p.z;
+                double la = Math.Sqrt(ax * ax + ay * ay + az * az), lb = Math.Sqrt(bx * bx + by * by + bz * bz), lc = Math.Sqrt(cx * cx + cy * cy + cz * cz);
+                var det = ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+                sum += 2 * Math.Atan2(det, la * lb * lc + (ax * bx + ay * by + az * bz) * lc + (bx * cx + by * cy + bz * cz) * la + (cx * ax + cy * ay + cz * az) * lb);
+            }
+            return Math.Abs(sum) / (4 * Math.PI);
+        }
+        var close = (Environment.GetEnvironmentVariable("CLOSE") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(double.Parse).ToList();
         // `EVERY=5` in front: a picture of every fifth one, to look at how something moves.
         var every = int.Parse(Environment.GetEnvironmentVariable("EVERY") ?? "30");
         for (var n = 0; n < 60 * seconds && !w.mission.ended; n++)
@@ -177,6 +237,7 @@ static partial class Program
             sound.Settle();
             if (above && n % 6 == 0) Feet();
             if (n % 6 == 0) Noses();
+            if (n % 30 == 0) Hands();
             for (; seen < w.events.Count; seen++)
             {
                 var e = w.events[seen];
@@ -194,6 +255,13 @@ static partial class Program
                 double a = c.yaw + (name.StartsWith("fan") || name.StartsWith("fly") || name.StartsWith("trail") ? 2.2 : 0.6), far = 4.2 * c.suit.size;
                 Take(name, new Vector3(c.pos.x + Math.Sin(a) * far, c.pos.y + 1.9 * c.suit.size, c.pos.z + Math.Cos(a) * far), new Vector3(c.pos.x, c.pos.y + 0.9 * c.suit.size, c.pos.z), 14);
                 Console.WriteLine($"{w.t,6:0.0} {name} {who} {c.suit.kind} {c.state} {c.suit.act}");
+            }
+            // `CLOSE=9,14` in front: one of each kind, from in front and near, at those seconds.
+            if (close.Count > 0 && w.t >= close[0])
+            {
+                close.RemoveAt(0);
+                foreach (var c in w.civilians.Where(c => c.suit != null && c.state == "idle").GroupBy(c => c.suit.kind).Select(k => k.OrderBy(c => c.suit.sign == null).First()).Take(9))
+                    Take($"close-{w.t:00}-{c.suit.kind}", new Vector3(c.pos.x + Math.Sin(c.yaw + 0.35) * 4 * c.suit.size, c.pos.y + 1.7 * c.suit.size, c.pos.z + Math.Cos(c.yaw + 0.35) * 4 * c.suit.size), new Vector3(c.pos.x, c.pos.y + 1.1 * c.suit.size, c.pos.z), 2.2);
             }
             // The short film: what the bodycam sees, twice a second.
             if (clip && n % 60 == 0) Console.WriteLine($"{w.t,6:0.0} puddles {string.Join(" ", flecks.Lying().OrderBy(p => -p.r).Take(3).Select(p => $"{p.r:0.00}@{p.at.Y:0.00}"))} of {flecks.Lying().Count}");
@@ -218,8 +286,13 @@ static partial class Program
         var late = took.Skip(200).OrderBy(x => x).ToList();
         Console.WriteLine($"a picture {late.Average():0.0} ms of C#, slowest 1 in 100 {late[late.Count * 99 / 100]:0.0}; {string.Join(" ", had.Select(k => k.Key + " " + k.Value))}");
         Console.WriteLine($"the nearest any face came to the window of its suit: {-through * 100:0.0} cm ({whose})");
+        Console.WriteLine($"hands in the cloth of their own suit {100 * stuck / Math.Max(1, looked):0.0}% of the time, signs {100 * through2 / Math.Max(1, signs):0.0}%: {string.Join(", ", which.Where(k => k.Value.bad > 0).OrderByDescending(k => k.Value.bad).Take(14).Select(k => $"{k.Key} {k.Value.bad}/{k.Value.all}"))}");
+        Console.WriteLine("signs lean from upright: " + string.Join(", ", leaning.Select(k => $"{k.Key} {k.Value.sum / k.Value.n:0} degrees, over 40 {100.0 * k.Value.over / k.Value.n:0}%")));
+        Console.WriteLine("signs: " + string.Join(", ", where.OrderByDescending(k => k.Value).Take(20).Select(k => $"{k.Key} {k.Value}")));
         foreach (var (k, v) in parts.OrderBy(k => -k.Value).Take(40)) Console.WriteLine($"{v * 100,7:0.0} {k}");
         if (through > -0.012) wrong.Add($"a face comes through the window: {whose}");
+        // Eric, Jan 2 (#709): "hands are clipping through costumesa". It was 14 to 30 % of the time.
+        if (looked > 200 && stuck / looked > 0.03) wrong.Add($"hands are in the cloth of their own suit {100 * stuck / looked:0.0}% of the time");
         // (The mess film begins in the middle of it: whoever comes later pops up in plain view.)
         if (mess && w.events.Any(e => e.type == "hordeSpawn" && e.t > 0)) wrong.Add("somebody appeared after the film began");
         foreach (var e in wrong.Take(5)) Console.WriteLine("BAD " + e);
